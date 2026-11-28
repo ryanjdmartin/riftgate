@@ -80,6 +80,12 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   too. So maybe even the tandem rotor isn't really cutting it for what the silhouette needs to
   be." And its name: "I don't love "class" since that sounds like a vehicle and not a drone, so
   I'll take suggestions."
+- 28 November, round two: "F is the coolest, but I think we can do better. Maybe a LITTLE more
+  evocative of a rhino. The gun on E makes sense, but it's too exposed. This thing needs to look
+  like a real solid, sturdy brute of a vehicle. Not graceful, strong. Weapons that don't look
+  like they'll get blown off. We should try a twinned version of the drone. The "brick" version
+  you have is ok, but it needs to strike a balance between sturdy and graceful. Where the main
+  unit is brute force, the drone has a little more finesse."
 
 ## The kit, decided
 
@@ -114,7 +120,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET4`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET5`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -145,10 +151,39 @@ an armoured body with its fans sunk in it.
   its fans, a chin sensor with a lit lens, and a two-pronged stun fork. On the sheet D carries
   the brick, E the drum and F the shield; any body fits any dock.
 
+His read is above: F the coolest and to be bettered, a little more of the rhino in it, a brute,
+its weapons buried; the Drone twinned, between sturdy and graceful.
+
+**Round three** (28 November; `docs/looks/minerva_white_rhino5.png`, `SHEET5`): three takes on F,
+the two great plates with the Drone between them. All three share a front: a low head carried
+forward of two massive shoulders (each front wheel boxed in, a casemate standing on the box), a
+narrow slit under a heavy brow, a blunt snout with two intake grilles, a wide square lip. The
+rhino is in that line and mass, the plates standing as the hump over the shoulders, and nowhere
+drawn. Each weapon is in its port form in an armoured embrasure in a casemate's face (where E's
+gun sat, buried), the third mount a collar sunk in the cab's roof. A keeper joins the plates'
+roots behind the cab, a lit slot in its face.
+
+- **G, the back.** F made a brute: the plates run long down the back, the hull's flanks carried
+  up, their tips raked forward over the shoulders; the Drone on a pad in the trench between them,
+  a charging arm from each plate. G alone wears the boss, Claude's: a low blunt block on the
+  snout where a horn was cut, of his "vengeful version of its species".
+- **H, the wedge.** The plates toed in from the tail to the cab, an arrowhead from above with the
+  field's throat at its point; a shorter, blunter head and a lip the vehicle's whole width.
+- **I, the shoulders.** The mass forward: two short tall slabs rake up over the front wheels out
+  of the casemates, their tips over the guns, the head low between them; behind, a long low back
+  with the Drone in a walled nest, its lids stood open.
+- **The Enforcer twinned, three bodies**, each a shaped hull and none a slab. The wasp: two fans
+  in tandem with a waist between, a keel under both drawn to a beak, a V tail. The kite: two fans
+  side by side on a swept wing, a tapered body, a fin and a tailplane. The twin-boom: two fans
+  hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane.
+  Each keeps the guarded fans, the lit lens and the stun fork, on slim skids. On the sheet G
+  carries the kite, H the wasp and I the twin-boom.
+
 ## Open for the session
 
-1. The look: D, E or F on round two's sheet, a mix of their parts, or his.
-2. The Enforcer's body: the brick, the shield or the drum, or his.
+1. The look: G, H or I on round three's sheet, a mix of their parts, or his; the boss on the
+   snout or none.
+2. The Enforcer's body: the wasp, the kite or the twin-boom, or his.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
 4. The designation, a session's draft from the roots he named: "TI-36W Threat Isolation Carrier".
 5. Name clashes wait on the component audit (his: "We'll audit the components after, since the

@@ -32,7 +32,7 @@ sheet.py. x right, y forward, z up, the ground at z = 0.
 import math
 
 from bl_low import rect
-from models_low import _beam, _chamfered, _minerva_vents, _poly, _spike, _sq, _wheel
+from models_low import _beam, _chamfered, _minerva_vents, _poly, _spike, _sq, _tube, _wheel
 
 MN = "minerva"
 FIELD = "amber.tesla"   # the projector's lit tip, a placeholder for the field's colour (gameplay information: checked when built)
@@ -358,6 +358,7 @@ def _slab_x(b, x0, x1, outline, material, label):
     area = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1] for i in range(len(ring)))
     if area < 0.0:
         ring.reverse()
+    x0, x1 = min(x0, x1), max(x0, x1)   # the outline is laid out for +x: the other way mirrors it along y
     return _beam(b, (x0, 0.0, 0.0), (x1, 0.0, 0.0), ring, ring, material, label)
 
 
@@ -771,10 +772,403 @@ def mnlook_rhino_drone_drum(b):
 mnlook_rhino_drone_drum.maker = MN
 
 
+## Round three (28 November), on Ryan's read of round two: "F is the coolest, but I think we can
+## do better. Maybe a LITTLE more evocative of a rhino. The gun on E makes sense, but it's too
+## exposed. This thing needs to look like a real solid, sturdy brute of a vehicle. Not graceful,
+## strong. Weapons that don't look like they'll get blown off"; and of the Drone, "We should try a
+## twinned version of the drone. The 'brick' version you have is ok, but it needs to strike a
+## balance between sturdy and graceful. Where the main unit is brute force, the drone has a
+## little more finesse."
+##
+## So three takes on F, the two great plates with the Drone between them, each a brute: a low
+## head carried forward of two massive shoulders (the front wheels boxed in, a casemate over
+## each), a wide square lip, and the plates standing as the hump over the shoulders, so the
+## rhino is in the line and the mass and nowhere drawn. Every weapon is in its port form
+## (models_low's variants) in an armoured embrasure in a casemate's face, as E's gun sat but
+## buried; the third mount is a collar sunk in the cab's roof.
+##
+##     mnlook_rhino_g   the back: F made a brute, the plates long down the back, their tips
+##                      raked over the shoulders, the Drone on a pad in the trench between them
+##     mnlook_rhino_h   the wedge: the plates toed in toward the cab, an arrowhead from above,
+##                      the Drone in the wide end of the trench
+##     mnlook_rhino_i   the shoulders: two short tall slabs raked up over the front wheels, the
+##                      head low between them, the Drone in a lidded nest on a long low back
+##     mnlook_rhino_drone_wasp   two fans in tandem with a waist between, a keel, a V tail
+##     mnlook_rhino_drone_kite   two fans side by side on a swept wing, a fin and a tailplane
+##     mnlook_rhino_drone_boom   two fans against a narrow pod behind a chevron brow, twin
+##                               booms to a tailplane
+
+PORT_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.7), "twin_barrel": ("twin_barrel_round", 0.7), "dish": ("dish_port", 0.7)}
+
+
+def _slab_z(b, z0, z1, outline, material, label):
+    """A plate cut to a plan `outline` of (x, y) points and extruded up from z0 to z1."""
+    ring = [(x, -y) for x, y in outline]
+    area = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1] for i in range(len(ring)))
+    if area < 0.0:
+        ring.reverse()
+    return _beam(b, (0.0, 0.0, z0), (0.0, 0.0, z1), ring, ring, material, label)
+
+
+def _brute_base(b, wy=33.0):
+    """The brute's lower works: the half-track's gear, the frame, the hull over the tracks to its
+    deck at z = 30, a fender ledge and heavy skirts down each track, the rear wall and its vents."""
+    _running_gear(b, -45.0, 6.0, 22.0, 17.0, 19.0, wy, 12.5, 12.0, 25.5)
+    b.loft([(-42.0, rect(0.0, 28.0, 8.0, 17.0)), (52.0, rect(0.0, 24.0, 8.0, 15.0))], "steel.dark", "frame")
+    b.loft([(-47.0, _chamfered(0.0, 46.0, 16.0, 27.0, 3.0)), (-42.0, _chamfered(0.0, 54.0, 15.0, 30.0, 3.0)), (16.0, _chamfered(0.0, 54.0, 15.0, 30.0, 3.0))], "steel.panel", "hull")
+    wall = b.loft([(-48.0, rect(0.0, 42.0, 17.0, 27.0)), (-44.0, rect(0.0, 42.0, 17.0, 27.0))], "steel.panel", "rear_wall")
+    _minerva_vents(b, [wall], (-10.5, 10.5), -48.0, 22.0, width=15.0, height=8.0, slats=4)
+    for s in (-1.0, 1.0):
+        b.box(min(s * 26.0, s * 32.4), max(s * 26.0, s * 32.4), -44.0, 9.0, 19.0, 21.6, "steel.plate", "fender")
+        _skirts(b, s, 31.0, ((-44.0, -30.0), (-32.0, -18.0), (-20.0, -6.0), (-8.0, 9.0)), 6.5, 19.4)
+        b.box(s * 17.5 - 1.6, s * 17.5 + 1.6, -48.7, -47.8, 23.0, 25.4, "amber.light", "tail_lamp")
+    b.box(-3.0, 3.0, -49.8, -47.6, 10.0, 14.0, "steel.dark", "tow_hook")
+
+
+def _shoulder(b, s, wy=33.0, wr=12.5, cx=25.75, w=15.5, y_face=43.0):
+    """A shoulder: the front wheel boxed in (a guard behind the tyre and one ahead of it, a
+    fender plate down its outer face) and a casemate standing on the box, its face at `y_face`."""
+    x, y0, y1 = s * cx, wy - 17.5, wy + 19.0
+    b.loft([(y0, rect(x, w, wr + 1.0, 27.5)), (y0 + 4.5, rect(x, w, 2.0 * wr + 1.0, 27.5)), (y1 - 7.0, rect(x, w, 2.0 * wr + 1.0, 27.5)),
+            (y1 - 2.5, rect(x, w, wr + 2.0, 25.5)), (y1, rect(x, w - 2.0, wr + 2.0, 19.5))], "steel.panel", "shoulder")
+    b.loft([(y0 + 1.0, _chamfered(x, w - 1.0, 27.5, 35.5, 3.0)), (y0 + 4.5, _chamfered(x, w, 27.5, 37.0, 3.5)), (y_face - 2.0, _chamfered(x, w, 27.5, 37.0, 3.5)),
+            (y_face, _chamfered(x, w - 0.6, 27.5, 36.0, 3.5))], "steel.panel", "casemate")
+    xo = x + s * (w / 2.0)
+    b.box(min(xo, xo + s * 1.4), max(xo, xo + s * 1.4), y0 + 2.0, y1 - 6.0, 16.0, 26.8, "steel.plate", "shoulder_fender")
+    b.box(min(xo + s * 0.2, xo + s * 1.7), max(xo + s * 0.2, xo + s * 1.7), y0 + 4.0, y_face - 3.0, 28.6, 32.6, "livery.livery2", "shoulder_band")
+    b.box(x - 2.6, x + 2.6, y1 - 0.2, y1 + 0.6, 15.4, 18.6, "amber.light", "lamp")
+    b.prism("z", x, wy - 5.0, 37.4, 3.6, 0.9, "steel.plate", 8, "casemate_hatch", phase=math.pi / 8)
+    b.box(x - 1.4, x + 1.4, wy + 2.0, wy + 4.0, 37.0, 38.6, "steel.dark", "periscope")
+
+
+def _embrasure(b, cx, cz, y, w=8.0, h=6.2, depth=4.5, t=1.7, hood=2.6):
+    """A square gun port standing out of a face at `y`: an armoured frame `t` thick round a dark
+    mouth, its hood carried further forward than its cheeks. Returns the socket on its floor."""
+    b.box(cx - w / 2.0, cx + w / 2.0, y - 0.2, y + 0.5, cz - h / 2.0, cz + h / 2.0, "bore.dark", "port_floor")
+    for sx in (-1.0, 1.0):
+        xc = cx + sx * (w / 2.0 + t / 2.0)
+        b.loft([(y - 0.5, rect(xc, t, cz - h / 2.0 - t, cz + h / 2.0 + t)), (y + depth, rect(xc, t, cz - h / 2.0 - t * 0.4, cz + h / 2.0 + t))], "steel.plate", "port_cheek")
+    b.box(cx - w / 2.0, cx + w / 2.0, y - 0.5, y + depth - 1.0, cz - h / 2.0 - t, cz - h / 2.0, "steel.plate", "port_sill")
+    b.box(cx - w / 2.0 - t - 0.5, cx + w / 2.0 + t + 0.5, y - 0.5, y + depth + hood, cz + h / 2.0, cz + h / 2.0 + t + 0.4, "livery.livery2", "port_hood")
+    return (cx, y + 0.8, cz)
+
+
+def _casemate_guns(b, y_face=43.0):
+    """The two forward mounts, each class in its port form in a casemate's embrasure."""
+    b.stock("hp_1", _embrasure(b, 25.75, 32.0, y_face), "barrel", scale=0.85, carries="rivet_gun", fits=PORT_FITS)
+    b.stock("hp_2", _embrasure(b, -25.75, 32.0, y_face), "rack", scale=0.85, carries="ankle_mortar", fits=PORT_FITS)
+
+
+def _head(b, tip=56.0, lip_w=40.0, lip_y=None, ears=True, boss=False):
+    """The head, carried low between the shoulders and forward of them: the cab under a heavy
+    brow, a narrow slit in its glacis behind a post and over a sill, a blunt snout with two
+    intake grilles on it, a wide square lip across its tip, and the third mount in a collar sunk
+    in the roof. `boss` stands a low blunt block on the snout between the grilles, the stump
+    where a horn was cut (Claude's, of his "vengeful version of its species": a rhino dehorned)."""
+    yb, yg = 33.0, 42.0
+    b.loft([(12.0, _chamfered(0.0, 36.0, 15.0, 33.0, 4.0)), (yb, _chamfered(0.0, 36.0, 15.0, 33.5, 4.0)), (yg, _chamfered(0.0, 34.0, 14.0, 25.5, 3.5)),
+            (tip - 4.0, _chamfered(0.0, 33.0, 13.0, 23.0, 3.0)), (tip, _chamfered(0.0, 30.0, 13.0, 19.5, 2.5))], "livery.livery2", "head")
+    b.loft([(yb + 3.0, rect(0.0, 20.0, 28.6, 31.3)), (yb + 6.2, rect(0.0, 20.0, 25.8, 28.5))], "glass.glass", "slit")
+    b.loft([(yb + 2.6, rect(0.0, 2.2, 29.0, 32.0)), (yb + 6.6, rect(0.0, 2.2, 25.5, 28.6))], "steel.plate", "slit_post")
+    b.loft([(yb + 6.4, rect(0.0, 26.0, 25.6, 28.2)), (yb + 8.4, rect(0.0, 26.0, 24.0, 26.4))], "steel.plate", "slit_sill")
+    b.loft([(yb - 3.5, rect(0.0, 31.0, 33.3, 35.8)), (yb + 2.4, rect(0.0, 30.0, 31.5, 33.5))], "steel.plate", "brow")
+    ya, yc = yg + 1.5, tip - 5.0
+    if yc - ya >= 3.0:
+        def top(y):
+            return 25.5 + (y - yg) * (23.0 - 25.5) / (tip - 4.0 - yg)
+        for s in (-1.0, 1.0):
+            b.loft([(ya, rect(s * 7.5, 5.4, top(ya) - 1.4, top(ya) + 0.45)), (yc, rect(s * 7.5, 5.4, top(yc) - 1.4, top(yc) + 0.45))], "steel.vent", "nostril")
+    else:
+        b.box(-9.0, 9.0, tip - 0.3, tip + 0.6, 14.0, 18.6, "steel.vent", "muzzle_grille")
+    if boss:
+        b.loft([(tip - 9.2, rect(0.0, 7.0, 23.2, 25.2)), (tip - 7.6, rect(0.0, 6.4, 23.0, 28.4)), (tip - 4.4, rect(0.0, 5.6, 22.4, 27.8)),
+                (tip - 2.6, rect(0.0, 6.6, 21.0, 23.6))], "steel.plate", "boss")
+    ly = tip - 1.0 if lip_y is None else lip_y
+    b.loft([(ly, rect(0.0, lip_w, 7.0, 16.0)), (ly + 3.0, rect(0.0, lip_w - 1.0, 7.5, 15.0)), (ly + 4.5, rect(0.0, lip_w - 4.0, 9.0, 13.5))], "steel.plate", "lip")
+    b.box(-lip_w / 2.0 + 1.5, lip_w / 2.0 - 1.5, ly + 0.3, ly + 2.6, 16.0, 16.6, "livery.livery2", "lip_band")
+    for s in (-1.0, 1.0):
+        b.box(s * 11.0 - 1.7, s * 11.0 + 1.7, ly + 3.6, ly + 6.4, 9.6, 12.8, "steel.dark", "tow_lug")
+        if ears:
+            b.loft([(14.0, rect(s * 13.0, 3.4, 33.0, 37.4)), (17.6, rect(s * 13.0, 3.4, 33.0, 34.8))], "steel.plate", "ear")
+    _tube(b, (0.0, 23.0, 33.2), (0.0, 23.0, 35.6), 5.6, 4.3, 8, "steel.plate", "mount_collar", floor_depth=0.6, phase=math.pi / 8)
+    b.pad("hp_3", (0.0, 23.0, 34.8), size=(6.0, 1.0))
+
+
+def _keeper(b, y0, y1, w, z_top=43.0):
+    """The keeper that joins the two plates' roots across the deck: an armoured block, a lit
+    slot in its face looking forward over the cab's roof, a grille on its top."""
+    b.loft([(y0, _chamfered(0.0, w, 30.0, z_top - 2.0, 3.0)), (y0 + 3.0, _chamfered(0.0, w, 30.0, z_top, 3.0)), (y1 - 2.0, _chamfered(0.0, w, 30.0, z_top, 3.0)),
+            (y1, _chamfered(0.0, w - 2.0, 30.0, z_top - 2.5, 3.0))], "steel.panel", "keeper")
+    b.box(-w / 2.0 + 5.0, w / 2.0 - 5.0, y1 - 0.2, y1 + 0.7, 34.8, 39.8, "steel.dark", "core_frame")
+    b.box(-w / 2.0 + 6.2, w / 2.0 - 6.2, y1 + 0.5, y1 + 1.1, 35.8, 38.8, FIELD, "core")
+    b.box(-w / 2.0 + 7.0, w / 2.0 - 7.0, y0 + 4.0, y1 - 4.0, z_top, z_top + 0.8, "steel.vent", "keeper_vent")
+
+
+def _blade(b, s, stations, w, coils, cap0, strip, edge):
+    """One of the two plates. `stations` are (y, cx, z0, z1) down its length, its section a
+    rectangle `w` across at each; `coils` the (y0, y1) runs of its windings, `cap0` where its
+    armoured cap starts, `strip` the run of the lit strip under the cap on its inner face, and
+    `edge` the run of the lit strip up its raked leading edge."""
+    b.loft([(y, rect(s * cx, w, z0, z1)) for y, cx, z0, z1 in stations], "steel.panel", "plate")
+
+    def at(y):
+        for (ya, ca, a0, a1), (yb, cb, b0, b1) in zip(stations, stations[1:]):
+            if ya <= y <= yb:
+                t = (y - ya) / (yb - ya)
+                return ca + (cb - ca) * t, a0 + (b0 - a0) * t, a1 + (b1 - a1) * t
+        raise ValueError("no station at %s" % y)
+
+    for ya, yb in coils:
+        (ca, a0, a1), (cb, b0, b1) = at(ya), at(yb)
+        b.loft([(ya, rect(s * ca, w + 1.8, a0, a1 + 0.8)), (yb, rect(s * cb, w + 1.8, b0, b1 + 0.8))], "steel.dark", "plate_coil")
+    caps = [(cap0,) + at(cap0)] + [st for st in stations if st[0] > cap0]
+    b.loft([(y, rect(s * cx, w + 1.4, z1 - 0.8, z1 + 1.6)) for y, cx, z0, z1 in caps], "steel.plate", "plate_cap")
+    (ca, a0, a1), (cb, b0, b1) = at(strip[0]), at(strip[1])
+    b.loft([(strip[0], rect(s * (ca - w / 2.0 - 0.35), 0.9, a1 - 5.2, a1 - 1.6)), (strip[1], rect(s * (cb - w / 2.0 - 0.35), 0.9, b1 - 5.2, b1 - 1.6))], FIELD, "plate_strip")
+    (ca, a0, a1), (cb, b0, b1) = at(edge[0]), at(edge[1])
+    _beam(b, (s * ca, edge[0], a0), (s * cb, edge[1], b0), _sq(w - 3.6, 1.1), _sq(w - 3.6, 1.1), FIELD, "plate_edge")
+
+
+def _dock_pad(b, cy, r, drone, k, dy=0.0, arms=None, z=30.0):
+    """The Drone's pad on the deck: a dark octagon, a hazard ring, the Drone on it, and (given a
+    wall's x and a reach) a charging arm from each side ending in a clamp."""
+    b.prism("z", 0.0, cy, z + 0.5, r, 1.0, "steel.dark", 8, "dock_pad", phase=math.pi / 8)
+    b.prism("z", 0.0, cy, z + 0.9, r - 1.6, 0.5, "steel.hazard", 8, "dock_mark", phase=math.pi / 8)
+    b.prism("z", 0.0, cy, z + 1.1, r - 2.8, 0.5, "bore.dark", 8, "dock_floor", phase=math.pi / 8)
+    _TWINS[drone](b, (0.0, cy + dy, z + 1.35), k)
+    if arms:
+        xw, reach = arms
+        for s in (-1.0, 1.0):
+            _beam(b, (s * xw, cy, z + 8.5), (s * (xw - reach), cy, z + 6.2), _sq(1.9, 1.5), _sq(1.5, 1.2), "steel.dark", "dock_arm")
+            ax = s * (xw - reach)
+            b.box(min(ax, ax - s * 1.7), max(ax, ax - s * 1.7), cy - 1.7, cy + 1.7, z + 4.8, z + 7.5, "steel.hazard", "dock_clamp")
+
+
+# The Drone twinned: three bodies with two fans, each a shaped hull, not a slab.
+
+def _fan(b, cx, cy, zr, R, k, h=1.9, tag=""):
+    """A fan in a shroud: an eight-sided band `h` deep (in the Drone's own units) with a livery
+    lip round its mouth, a dark floor, the hub and three blades, and a two-bar guard."""
+    n, zl = 8, zr + (h / 2.0 + 0.2) * k
+    for i in range(n):
+        a0, a1 = 2.0 * math.pi * i / n + math.pi / 8, 2.0 * math.pi * (i + 1) / n + math.pi / 8
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+        _beam(b, (cx + R * c0, cy + R * s0, zr), (cx + R * c1, cy + R * s1, zr), _sq(1.0 * k, h * k), _sq(1.0 * k, h * k), "steel.panel", "drone_shroud" + tag)
+        rl = R + 0.12 * k
+        _beam(b, (cx + rl * c0, cy + rl * s0, zl), (cx + rl * c1, cy + rl * s1, zl), _sq(0.7 * k, 0.42 * k), _sq(0.7 * k, 0.42 * k), "livery.livery2", "drone_lip" + tag)
+    b.prism("z", cx, cy, zr - h * k * 0.3, R - 0.2 * k, 0.25 * k, "bore.dark", 8, "drone_well" + tag, phase=math.pi / 8)
+    b.prism("z", cx, cy, zr - 0.05 * k, 0.8 * k, h * k * 0.75, "steel.dark", 6, "drone_hub" + tag)
+    for a in (0.3, 0.3 + math.pi * 2 / 3, 0.3 + math.pi * 4 / 3):
+        dx, dy = math.cos(a) * (R - 0.6 * k), math.sin(a) * (R - 0.6 * k)
+        _beam(b, (cx, cy, zr + 0.1 * k), (cx + dx, cy + dy, zr + 0.1 * k), _sq(0.85 * k, 0.2 * k), _sq(0.55 * k, 0.16 * k), "steel.plate", "drone_blade" + tag)
+    zg = zr + (h / 2.0 + 0.42) * k
+    for a in (math.pi / 4, -math.pi / 4):
+        dx, dy = math.cos(a) * R, math.sin(a) * R
+        _beam(b, (cx - dx, cy - dy, zg), (cx + dx, cy + dy, zg), _sq(0.28 * k, 0.26 * k), _sq(0.28 * k, 0.26 * k), "steel.dark", "drone_guard" + tag)
+
+
+def _eye(b, P, k, y, z, w=0.9):
+    """The Drone's lens, lit, on its nose."""
+    lx, ly, lz = P(0.0, y, z)
+    b.box(lx - w / 2.0 * k, lx + w / 2.0 * k, ly - 0.15 * k, ly + 0.3 * k, lz - 0.32 * k, lz + 0.32 * k, LENS, "drone_lens")
+
+
+def _fork(b, P, k, x, y0, y1, z):
+    """The stun fork: two slender prongs carried forward past the nose, each from a sleeve."""
+    for s in (-1.0, 1.0):
+        _beam(b, P(s * x, y0 - 1.6, z + 0.1), P(s * x, y0, z), _sq(0.6 * k, 0.6 * k), _sq(0.45 * k, 0.45 * k), "steel.plate", "drone_fork_root")
+        _spike(b, P(s * x, y0, z), P(s * x * 0.85, y1, z - 0.3), 0.24 * k, "steel.dark", "drone_prong")
+
+
+def _slim_skids(b, P, k, x, y0, y1, z_body, z_foot):
+    """Two slim skids, each on two raked struts, their toes turned up."""
+    for s in (-1.0, 1.0):
+        _beam(b, P(s * x, y0, z_foot), P(s * x, y1, z_foot), _sq(0.5 * k, 0.45 * k), _sq(0.5 * k, 0.45 * k), "steel.dark", "drone_skid")
+        _beam(b, P(s * x, y1, z_foot), P(s * x, y1 + 1.0, z_foot + 0.7), _sq(0.5 * k, 0.45 * k), _sq(0.4 * k, 0.35 * k), "steel.dark", "drone_skid_toe")
+        for y in (y0 + (y1 - y0) * 0.22, y0 + (y1 - y0) * 0.78):
+            _beam(b, P(s * (x - 0.7), y + 0.9, z_body), P(s * x, y, z_foot + 0.15), _sq(0.75 * k, 0.8 * k), _sq(0.65 * k, 0.65 * k), "steel.plate", "drone_strut")
+
+
+def _drone_frame(o, k, lift=3.8):
+    """A Drone's own axes at `o` and scale `k`: P maps a point to the world, S a spine section."""
+    ox, oy, oz = o
+    zr = oz + lift * k
+
+    def P(x, y, z):
+        return (ox + x * k, oy + y * k, zr + z * k)
+
+    def S(y, w, z0, z1, c):
+        return (oy + y * k, _chamfered(ox, w * k, zr + z0 * k, zr + z1 * k, c * k))
+
+    def plan(pts, s=1.0):
+        return [(ox + s * x * k, oy + y * k) for x, y in pts]
+
+    return ox, oy, zr, P, S, plan
+
+
+def _drone_wasp(b, o, k=1.0):
+    """The wasp: two fans in tandem, the rear the larger and a step higher, a waist between
+    them, a keel under both drawn forward to a beak and back to a V tail."""
+    ox, oy, zr, P, S, plan = _drone_frame(o, k)
+    _fan(b, ox, oy + 3.9 * k, zr, 2.7 * k, k, 1.8, "_f")
+    _fan(b, ox, oy - 3.9 * k, zr + 0.3 * k, 3.0 * k, k, 1.9, "_b")
+    b.loft([S(-8.4, 1.0, -1.3, -0.3, 0.25), S(-6.8, 2.2, -2.3, -0.8, 0.5), S(0.0, 2.8, -2.7, -1.0, 0.6), S(6.6, 2.6, -2.5, -1.0, 0.6),
+            S(8.6, 1.8, -2.2, -1.0, 0.45), S(10.4, 0.8, -1.9, -1.3, 0.2)], "steel.panel", "drone_keel")
+    b.loft([S(6.4, 2.6, -1.1, 0.75, 0.6), S(8.4, 1.8, -1.1, 0.0, 0.45), S(10.2, 0.8, -1.4, -0.9, 0.2)], "steel.plate", "drone_head")
+    b.loft([S(-1.3, 3.4, -1.0, 1.0, 0.7), S(-0.2, 3.8, -1.0, 1.5, 0.9), S(1.3, 3.4, -1.0, 1.0, 0.7)], "steel.plate", "drone_saddle")
+    bx, by, bz = P(0.0, -0.1, 1.5)
+    b.box(bx - 0.6 * k, bx + 0.6 * k, by - 0.4 * k, by + 0.4 * k, bz, bz + 0.25 * k, LENS, "drone_beacon")
+    b.loft([S(-8.8, 0.9, -0.5, 0.7, 0.2), S(-6.7, 2.4, -1.0, 1.2, 0.6)], "steel.plate", "drone_tail")
+    for s in (-1.0, 1.0):
+        _beam(b, P(s * 0.5, -7.3, 0.6), P(s * 2.2, -10.2, 2.1), _sq(0.34 * k, 1.9 * k), _sq(0.24 * k, 0.9 * k), "livery.livery2", "drone_fin")
+    _eye(b, P, k, 10.45, -1.6)
+    _fork(b, P, k, 0.95, 8.6, 12.6, -2.0)
+    _slim_skids(b, P, k, 2.0, -4.6, 3.6, -2.4, -3.55)
+
+
+def _drone_kite(b, o, k=1.0):
+    """The kite: two fans side by side on a swept wing, a tapered body between them drawn
+    forward to a beak, a swept fin and a small tailplane."""
+    ox, oy, zr, P, S, plan = _drone_frame(o, k)
+    for s, t in ((-1.0, "_l"), (1.0, "_r")):
+        _fan(b, ox + s * 5.8 * k, oy + 0.2 * k, zr + 0.25 * k, 2.8 * k, k, 1.8, t)
+        _slab_z(b, zr - 0.35 * k, zr + 0.75 * k, plan([(1.2, 5.0), (3.6, 3.3), (3.6, -1.9), (1.2, -2.6)], s), "steel.plate", "drone_wing")
+        _slab_z(b, zr + 0.75 * k, zr + 0.98 * k, plan([(1.2, 5.0), (3.6, 3.3), (3.6, 2.4), (1.2, 4.1)], s), "livery.livery2", "drone_wing_edge")
+    b.loft([S(-7.8, 0.9, -0.7, 0.4, 0.2), S(-3.4, 2.4, -1.7, 0.9, 0.6), S(1.2, 3.4, -2.1, 1.3, 0.9), S(5.0, 2.8, -2.0, 0.6, 0.7),
+            S(7.6, 1.5, -1.7, -0.3, 0.4), S(9.2, 0.7, -1.5, -0.8, 0.15)], "steel.panel", "drone_body")
+    sx, sy, sz = P(0.0, 0.0, 1.3)
+    b.box(sx - 0.5 * k, sx + 0.5 * k, sy - 2.6 * k, sy + 2.4 * k, sz, sz + 0.2 * k, "livery.livery2", "drone_stripe")
+    _beam(b, P(0.0, -4.0, 0.5), P(0.0, -8.4, 2.5), _sq(0.34 * k, 2.4 * k), _sq(0.24 * k, 1.1 * k), "livery.livery2", "drone_fin")
+    _slab_z(b, zr + 0.0 * k, zr + 0.35 * k, plan([(-2.6, -8.2), (2.6, -8.2), (1.0, -6.0), (-1.0, -6.0)]), "steel.plate", "drone_tailplane")
+    _eye(b, P, k, 9.25, -1.15)
+    _fork(b, P, k, 1.0, 7.4, 11.6, -1.75)
+    _slim_skids(b, P, k, 2.3, -3.6, 3.4, -1.9, -3.55)
+
+
+def _drone_boom(b, o, k=1.0):
+    """The twin-boom: two fans hard against a narrow pod, an armoured chevron across their
+    front from the pod's nose, a boom back from each fan to a fin, a tailplane joining the two."""
+    ox, oy, zr, P, S, plan = _drone_frame(o, k)
+    for s, t in ((-1.0, "_l"), (1.0, "_r")):
+        _fan(b, ox + s * 3.95 * k, oy + 0.5 * k, zr, 2.7 * k, k, 1.8, t)
+        _slab_z(b, zr - 0.45 * k, zr + 0.6 * k, plan([(0.7, 6.4), (7.0, 1.9), (6.5, 1.0), (0.7, 5.0)], s), "steel.plate", "drone_chevron")
+        _slab_z(b, zr + 0.6 * k, zr + 0.82 * k, plan([(0.7, 6.4), (7.0, 1.9), (6.8, 1.5), (0.7, 5.9)], s), "livery.livery2", "drone_chevron_edge")
+        _slab_z(b, zr - 0.4 * k, zr + 0.5 * k, plan([(0.9, 5.0), (0.9, 3.2), (3.2, 3.2)], s), "steel.panel", "drone_gusset")
+        _beam(b, P(s * 3.95, -2.3, 0.1), P(s * 3.3, -8.2, 0.5), _sq(1.0 * k, 0.9 * k), _sq(0.65 * k, 0.6 * k), "steel.plate", "drone_boom")
+        _beam(b, P(s * 3.3, -6.9, 0.6), P(s * 3.3, -9.2, 2.1), _sq(0.3 * k, 1.7 * k), _sq(0.22 * k, 0.8 * k), "livery.livery2", "drone_fin")
+    b.loft([S(-4.0, 1.4, -1.5, 0.8, 0.35), S(0.8, 2.0, -2.0, 1.2, 0.5), S(5.2, 1.9, -1.9, 0.7, 0.5), S(7.4, 1.2, -1.6, -0.2, 0.3),
+            S(8.8, 0.6, -1.4, -0.7, 0.15)], "steel.panel", "drone_pod")
+    tx, ty, tz = P(0.0, -8.0, 0.35)
+    b.box(tx - 3.5 * k, tx + 3.5 * k, ty - 0.5 * k, ty + 0.5 * k, tz, tz + 0.35 * k, "steel.panel", "drone_tailplane")
+    _eye(b, P, k, 8.85, -1.05)
+    _fork(b, P, k, 0.9, 7.0, 11.2, -1.6)
+    _slim_skids(b, P, k, 2.0, -3.4, 3.4, -1.0, -3.55)
+
+
+_TWINS = {"wasp": _drone_wasp, "kite": _drone_kite, "boom": _drone_boom}
+
+_BACK = [(-47.0, 22.5, 30.0, 36.0), (-41.0, 22.5, 30.0, 41.5), (-12.0, 22.5, 30.0, 50.5), (10.0, 22.5, 30.0, 54.5), (24.0, 22.5, 46.0, 55.5), (29.5, 22.5, 51.0, 54.5)]
+_WEDGE = [(-47.0, 22.6, 30.0, 36.0), (-41.0, 21.8, 30.0, 41.5), (-12.0, 18.0, 30.0, 50.5), (10.0, 15.1, 30.0, 54.5), (24.0, 13.3, 46.0, 55.5), (29.5, 12.5, 51.0, 54.5)]
+_SLAB = [(-12.0, 23.0, 30.0, 36.0), (-6.0, 23.0, 30.0, 43.0), (16.0, 23.0, 30.0, 53.0), (34.0, 23.0, 37.0, 56.5), (45.0, 23.0, 49.5, 58.0), (49.0, 23.0, 54.0, 57.5)]
+_BACK_COILS = [(-36.0, -32.0), (-27.0, -23.0), (-18.0, -14.0), (-8.0, -4.0), (1.0, 5.0)]
+
+
+def mnlook_rhino_g(b, drone="kite"):
+    """The back: F made a brute. The two plates run long down the back, the hull's own flanks
+    carried up, their tips raked forward over the shoulders, the keeper joining their roots
+    behind the cab; the Drone docks on a pad in the trench between them."""
+    _brute_base(b)
+    for s in (-1.0, 1.0):
+        _shoulder(b, s)
+        _blade(b, s, _BACK, 9.0, _BACK_COILS, -12.0, (-10.0, 9.0), (10.8, 23.4))
+        xo = s * 26.8
+        _slab_x(b, min(xo, xo + s * 1.2), max(xo, xo + s * 1.2), [(-46.0, 30.0), (-16.0, 30.0), (-16.0, 35.0), (-46.0, 39.5)], "livery.livery2", "plate_foot")
+    _head(b, tip=56.0, boss=True)
+    _casemate_guns(b)
+    _keeper(b, -1.0, 12.0, 36.0)
+    _dock_pad(b, -25.0, 14.5, drone, 1.15, dy=-1.5, arms=(18.0, 5.5))
+    b.box(-18.0, 18.0, -47.8, -45.6, 30.0, 34.5, "steel.plate", "tailgate")
+    b.box(-18.0, 18.0, -47.6, -45.8, 34.5, 35.0, "steel.hazard", "tailgate_lip")
+
+
+mnlook_rhino_g.maker = MN
+
+
+def mnlook_rhino_h(b, drone="wasp"):
+    """The wedge: the two plates toed in from the tail to the cab, an arrowhead from above with
+    the field's throat at its point; a blunt head and a lip the vehicle's whole width; the Drone
+    lies along the wide end of the trench."""
+    _brute_base(b)
+    for s in (-1.0, 1.0):
+        _shoulder(b, s)
+        _blade(b, s, _WEDGE, 9.0, _BACK_COILS, -12.0, (-10.0, 9.0), (10.8, 23.4))
+        b.box(min(s * 21.5, s * 26.4), max(s * 21.5, s * 26.4), -2.0, 13.0, 30.0, 33.4, "livery.livery2", "bin")
+        b.box(min(s * 21.1, s * 26.8), max(s * 21.1, s * 26.8), -2.4, 13.4, 33.4, 34.1, "steel.plate", "bin_lid")
+    _head(b, tip=50.0, lip_w=68.0, lip_y=52.2, ears=False)
+    _casemate_guns(b)
+    _keeper(b, -1.0, 12.0, 22.0)
+    _dock_pad(b, -27.0, 12.5, drone, 1.3, dy=-1.0, arms=(14.8, 8.0))
+    b.box(-17.0, 17.0, -47.8, -45.6, 30.0, 34.5, "steel.plate", "tailgate")
+    b.box(-17.0, 17.0, -47.6, -45.8, 34.5, 35.0, "steel.hazard", "tailgate_lip")
+
+
+mnlook_rhino_h.maker = MN
+
+
+def mnlook_rhino_i(b, drone="boom"):
+    """The shoulders: the mass forward. Two short tall slabs rake up over the front wheels out
+    of the casemates, their tips over the guns, the head low between them; behind, a long low
+    back, the Drone in a walled nest on it, its lids stood open."""
+    _brute_base(b)
+    for s in (-1.0, 1.0):
+        _shoulder(b, s)
+        _blade(b, s, _SLAB, 10.0, [(-3.0, 1.0), (5.0, 9.0), (11.5, 15.5)], 16.0, (0.0, 32.0), (34.6, 44.6))
+        b.loft([(-45.0, _chamfered(s * 18.5, 6.0, 30.0, 35.0, 1.5)), (-41.0, _chamfered(s * 18.5, 6.0, 30.0, 37.0, 1.5)), (-15.0, _chamfered(s * 18.5, 6.0, 30.0, 37.0, 1.5)),
+                (-12.0, _chamfered(s * 18.5, 6.0, 30.0, 35.0, 1.5))], "steel.panel", "nest_wall")
+        b.box(min(s * 15.0, s * 16.4), max(s * 15.0, s * 16.4), -43.5, -13.0, 37.0, 37.5, "steel.hazard", "nest_lip")
+        _leaf(b, -43.0, -15.0, (s * 18.0, 37.3), (s * 23.0, 47.0), 1.4, "livery.livery2", "nest_lid")
+        for y in (-37.0, -21.0):
+            _beam(b, (s * 24.5, y, 30.5), (s * 21.4, y, 43.6), _sq(1.0, 1.0), _sq(1.0, 1.0), "steel.dark", "nest_strut")
+        b.box(min(s * 22.0, s * 26.4), max(s * 22.0, s * 26.4), -11.0, -2.0, 30.0, 31.2, "steel.vent", "deck_vent")
+    _head(b, tip=54.0)
+    _casemate_guns(b)
+    _keeper(b, -9.0, 10.0, 36.0)
+    _dock_pad(b, -29.0, 13.5, drone, 1.25, dy=-1.0, arms=(15.5, 4.5))
+    b.box(-15.5, 15.5, -47.4, -45.2, 30.0, 33.5, "steel.plate", "nest_gate")
+
+
+mnlook_rhino_i.maker = MN
+
+
+def mnlook_rhino_drone_wasp(b):
+    """The wasp alone, enlarged four times."""
+    _drone_wasp(b, (0.0, 0.0, 0.0), 4.0)
+
+
+mnlook_rhino_drone_wasp.maker = MN
+
+
+def mnlook_rhino_drone_kite(b):
+    """The kite alone, enlarged four times."""
+    _drone_kite(b, (0.0, 0.0, 0.0), 4.0)
+
+
+mnlook_rhino_drone_kite.maker = MN
+
+
+def mnlook_rhino_drone_boom(b):
+    """The twin-boom alone, enlarged four times."""
+    _drone_boom(b, (0.0, 0.0, 0.0), 4.0)
+
+
+mnlook_rhino_drone_boom.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
-         "mnlook_rhino_drone_shield", "mnlook_rhino_drone_drum"]
+         "mnlook_rhino_drone_shield", "mnlook_rhino_drone_drum", "mnlook_rhino_g", "mnlook_rhino_h", "mnlook_rhino_i",
+         "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -831,5 +1225,22 @@ SHEET4 = {
         {"model": "mnlook_rhino_drone_brick", "label": "Enforcer, the brick", "views": _DRONE_VIEWS + ["skirmish"]},
         {"model": "mnlook_rhino_drone_shield", "label": "Enforcer, the shield", "views": _DRONE_VIEWS + ["skirmish"]},
         {"model": "mnlook_rhino_drone_drum", "label": "Enforcer, the drum", "views": _DRONE_VIEWS + ["skirmish"]},
+    ],
+}
+
+
+_BRUTE_VIEWS = ["codex", ("head on", 0, 12), "above", "skirmish", ("from the side", 90, 8), "rear"]
+_TWIN_VIEWS = ["codex", ("side", 90, 8), ("front", 0, 12), "above", "skirmish"]
+SHEET5 = {
+    "title": "The White Rhino, round three: F as a brute three ways, and the Enforcer twinned, 28 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino5.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_g", "label": "G, the back (kite; the boss)", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_h", "label": "H, the wedge (wasp)", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_i", "label": "I, the shoulders (twin-boom)", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_drone_wasp", "label": "Enforcer, the wasp", "views": _TWIN_VIEWS, "cell": (360, 300)},
+        {"model": "mnlook_rhino_drone_kite", "label": "Enforcer, the kite", "views": _TWIN_VIEWS, "cell": (360, 300)},
+        {"model": "mnlook_rhino_drone_boom", "label": "Enforcer, the twin-boom", "views": _TWIN_VIEWS, "cell": (360, 300)},
     ],
 }
