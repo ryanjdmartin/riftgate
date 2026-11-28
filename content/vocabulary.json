@@ -890,6 +890,22 @@
    }
   },
   {
+   "id": "caustic_coating",
+   "category": "status",
+   "name": "Caustic Coating",
+   "codex": "Weapons Gain:\n  Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage.",
+   "status": "implemented",
+   "design": {
+    "holes": "Ryan, 28 November, the Cottonmouth's Stalker I: \"Caustic Coating: Weapons Gain: Hit: Ignore 1 armour per stack. Then, if no armour remains, +2 damage.\" It lasts the skirmish (his: \"because no duration is defined\"). A buff, so a Purge takes stacks. The +2 is flat, once a hit, on any hit that leaves the foe no armour (an unarmoured foe's whole bite with one stack); Armour capitalised and ({N}) on the per-stack line by the text standard.",
+    "table": {
+     "kind": "buff",
+     "on": "machine",
+     "stacks": "Yes: 1 armour ignored a stack on every weapon hit, +2 once none remains",
+     "lasts": "The skirmish"
+    }
+   }
+  },
+  {
    "id": "spun_up",
    "category": "status",
    "name": "Spun Up",

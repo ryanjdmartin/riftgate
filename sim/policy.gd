@@ -706,6 +706,35 @@ func options_for(sk: Skirmish, i: int) -> Array:
 
 # ---------------------------------------------------------------- scoring
 
+## The hits a stack of a coating is reckoned to bite on in the fight left: a couple of shots, each on a
+## target and a neighbour (coating_worth).
+const COATING_HITS := 4.0
+
+
+## What a stack of a coating gained now is worth (Caustic Coating, the Cottonmouth's Stalker I, 28
+## November), in hull: its bonus on each of the hits to come while the machine carries none (one stack
+## is the whole bite on a foe with no armour), else its pierce on each while some foe's armour stands
+## past the stacks it holds, else nothing.
+func coating_worth(sk: Skirmish, ms: Skirmish.MechState, sid: String) -> float:
+	if not Effects.STATUS.has(sid):
+		return 0.0
+	var bite := 0.0
+	var pierce := 0.0
+	for eff in Effects.STATUS[sid].get("effects", []):
+		match str(eff.get("effect", "")):
+			"bare_bonus":
+				bite = maxf(bite, float(eff.get("value", 0)))
+			"pierce_armour":
+				pierce += float(eff.get("value", 0))
+	var have := Effects.stacks_of(ms.unit, sid)
+	if have <= 0:
+		return bite * COATING_HITS * HULL_WEIGHT
+	var thickest := 0
+	for foe in sk.field_foes():
+		thickest = maxi(thickest, foe.armour_total())
+	return pierce * COATING_HITS * HULL_WEIGHT if thickest > have else 0.0
+
+
 ## An attack on a foe, in foe hit points: what lands (capped at what the target, any
 ## neighbours and a Chain's Shocked conductors have left), the kill it makes as often as the
 ## roll makes it, the Ablating it leaves and a Chain's charge, less the hull the heat will burn and
@@ -713,9 +742,9 @@ func options_for(sk: Skirmish, i: int) -> Array:
 func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) -> float:
 	var quick := second_action(sk, ms, f)   # its machine's second action this round (the Needletail's)
 	var real := f
-	f = Effects.effective_face(ms.unit, f, target)
+	f = sk.live_face(ms, f, target)   # as the spend makes it over this foe: its passives, its last use's carry, its lone-target strikes (Skirmish.live_face)
 	var field := f.reach == Face.Reach.EVERY_FOE   # it targets the field: no foe takes an aimed strike (24 November)
-	var outcomes := damage_outcomes(ms, f, target, Skirmish.AREA_ALL if field else -1)
+	var outcomes := damage_outcomes(ms, f, target, Skirmish.AREA_ALL if field else -1, true)
 	var mean := _mean(outcomes)
 	var p_kill := _kill_odds(outcomes, target.hp)
 	var score := _capped(outcomes, target.hp)
@@ -825,6 +854,12 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 				each += suppress_worth(sk, foe) * HULL_WEIGHT if sid == "suppressed" else GAS_POINT
 			var outlives := (1.0 - p_kill) if foe == target else 1.0
 			score += outlives * float(f.volatile_gas) * each / float(pool.size())
+	# Stalker I (the Cottonmouth's, 28 November): a shot of the other shape from its machine's last use
+	# gains it a coating (Skirmish._shape_switched), worth the bite it opens on the hits to come.
+	var shape := sk.shot_shape(f, target)
+	if shape > 0 and ms.last_shape > 0 and shape != ms.last_shape:
+		for grant in Effects.shape_switch_grants(ms.unit):
+			score += coating_worth(sk, ms, str(grant[0]))
 	# Brittle (21 October): a point a stack on every team blow each foe reached takes while the
 	# stacks last on their clock, damage in hand for the team's blows (brittle_score).
 	if f.has(Face.Keyword.BRITTLE):
@@ -1799,9 +1834,9 @@ static func heat_of(ms: Skirmish.MechState, f: Face) -> int:
 ## `area` is the shape (Skirmish.AREA_ROW, AREA_COLUMN, AREA_ALL) of a foe past the strike's
 ## target, which takes that shape's number in place of the roll, through the same order (Ryan,
 ## 28 October): `f` is then the entry as aimed at the target, its grants already judged there.
-func damage_outcomes(ms: Skirmish.MechState, f: Face, target: Foe = null, area: int = -1) -> Array:
-	if area < 0:
-		f = Effects.effective_face(ms.unit, f, target)
+func damage_outcomes(ms: Skirmish.MechState, f: Face, target: Foe = null, area: int = -1, live: bool = false) -> Array:
+	if area < 0 and not live:
+		f = Effects.effective_face(ms.unit, f, target)   # `live`: the entry is the spend's already (Skirmish.live_face), its strikes and carry its own
 	var rolls: Array[int] = []
 	if area == Skirmish.AREA_SIDE:
 		rolls.append(Effects.side_strike(ms.unit, f, target))   # the foe to the right: the rifle's number (the Macaque's)

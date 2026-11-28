@@ -152,10 +152,13 @@ func armour_total() -> int:
 
 
 ## The armour a blow of this entry meets: none for a piece that ignores armour, a rule written
-## on it (Ryan, 15 November, where the Breach keyword stood), else the armour standing. A spill
-## is plain damage and meets it.
+## on it (Ryan, 15 November, where the Breach keyword stood), else the armour standing less what
+## its hits pierce (Caustic Coating's, a stack a point: Face.pierces). A spill is plain damage and
+## meets it.
 func armour_for(f: Face) -> int:
-	return 0 if f != null and f.ignores_armour else armour_total()
+	if f != null and f.ignores_armour:
+		return 0
+	return maxi(0, armour_total() - (f.pierces if f != null else 0))
 
 
 func on_field() -> bool:

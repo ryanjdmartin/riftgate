@@ -52,7 +52,7 @@ const SUPPORTED_EFFECTS := {
 	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat"],
 	"on_injury": ["no_destroy"],
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat")
@@ -501,6 +501,13 @@ const STATUS := {
 	# next weapon the machine spends, stacking, carried between turns until then (`spent_by`: the
 	# skirmish lifts every stack after a weapon's spend, equipment leaving them, since it only adds
 	# damage: Ryan, 26 October; a buff grants it with no rounds).
+	# Caustic Coating (the Cottonmouth's Stalker I, Ryan, 28 November: "Weapons Gain: Hit: Ignore 1 armour
+	# per stack. Then, if no armour remains, +2 damage"): a buff its machine gains as a weapon's use
+	# switches the drum's shape, lasting the skirmish (his: "Caustic Coating lasts the skirmish because no
+	# duration is defined"), a Purge taking stacks as from any buff. Its pierce is a point a stack on
+	# every hit of its weapons, an area's included; its bonus once (Face.pierces, Face.bare_bonus).
+	"caustic_coating": {"id": "caustic_coating", "name": "Caustic Coating", "description": "Weapons Gain: Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage.", "decay": "none",
+		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "pierce_armour", "value": 1, "weapon_only": true}, {"trigger": "static", "effect": "bare_bonus", "value": 2, "weapon_only": true}]},
 	"spun_up": {"id": "spun_up", "name": "Spun Up", "description": "The next weapon it spends deals {value} more a stack and takes every stack; equipment leaves them standing. Carried between turns until then.", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
 	# Ricochet (the Skua's, Ryan, 12 November: "After firing a weapon, it hits the primary target 1
@@ -1556,6 +1563,11 @@ static func attack(u, face: Face, dmg: int, heat: int, target = null, ctx: Dicti
 	# The Buzzard's zap, paid for this spend (Skirmish._pay_zap): a flat add beside Empowered's (Ryan,
 	# 18 November: "Put the bonus damage where Empowered goes in the damage calculation").
 	d_add += float(ctx.get("zap", 0))
+	# Caustic Coating's bite (the Cottonmouth's Stalker I, Ryan, 28 November: "Hit: Ignore 1 armour per
+	# stack. Then, if no armour remains, +2 damage"): an add on every hit of a coated weapon, an area's
+	# included, on a foe its pierce leaves no armour; a Ricochet's hit carries nothing of the weapon.
+	if face != null and face.bare_bonus > 0 and target is Foe and not bool(ctx.get("plain", false)) and (target as Foe).armour_for(face) == 0:
+		d_add += float(face.bare_bonus)
 	# The Whip Scorpion's heat scale (Ryan, 23 November: "Deals -50% damage at zero heat to +100% damage
 	# at max heat, scaling linearly"), a multiply after every add (Skirmish.firer_ctx).
 	d_mult *= float(ctx.get("heat_scale", 1.0))
@@ -2131,7 +2143,14 @@ static func effective_face(u, face: Face, target = null) -> Face:
 	var named := entry_name(u, base)   # the name a branch's step gives the piece (the Aile Blitzer)
 	# A weapon that empties the hopper strikes once for every Ore it holds (the Bullion Fragmenter).
 	var ore := stacks_of(u, "hopper") if base.empties_hopper else -1
-	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0:
+	# Caustic Coating (the Cottonmouth's Stalker I, Ryan, 28 November): the armour its weapon's hits
+	# pierce, a point a stack, and what each adds where none is left (Foe.armour_for, Effects.attack).
+	var pierced := armour_pierced(u, base, target)
+	var bare := bare_bonus_of(u, base, target)
+	# A reach over every foe carries no area (the rules' Every Foe): the drum's shape and a piece's
+	# own Spread and Penetrate fall away when a passive turns its shots on every foe (Spitter II).
+	var unshaped := r == Face.Reach.EVERY_FOE and (base.has_area() or granted.has(Face.Keyword.CLEAVE) or granted.has(Face.Keyword.PENETRATE))
+	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0 and pierced == 0 and bare == 0 and not unshaped:
 		return face
 	var c := base.duplicate_face() if base == face else base
 	c.reach = r
@@ -2174,7 +2193,68 @@ static func effective_face(u, face: Face, target = null) -> Face:
 		c.power = maxi(0, c.power + more)
 	if ore >= 0:
 		c.strikes = maxi(1, ore) * (c.split if c.split > 1 else 1)
+	if pierced > 0:
+		c.pierces = pierced
+	if bare > 0:
+		c.bare_bonus = bare
+	if unshaped:
+		c.remove_keyword(Face.Keyword.CLEAVE)
+		c.remove_keyword(Face.Keyword.PENETRATE)
 	return c
+
+
+## Does a live effect carry the machine's last used component into its use (carry_last, static: the
+## Cottonmouth's Spitter I, Ryan, 28 November; Skirmish._carried)?
+static func carries_last(u) -> bool:
+	for pair in _taking_part(u, "static", null):
+		if str(pair[0].get("effect", "")) == "carry_last":
+			return true
+	return false
+
+
+## The strikes a weapon's use makes where only its target would be hit (alone_strikes, static: the
+## Cottonmouth's Stalker II, Ryan, 28 November, "fire as 3x3 instead"), the largest grant's; 0 for none.
+static func alone_strikes(u, face: Face, target = null) -> int:
+	var n := 0
+	for pair in _taking_part(u, "static", face, target):
+		if str(pair[0].get("effect", "")) == "alone_strikes":
+			n = maxi(n, int(pair[0].get("value", 0)))
+	return n
+
+
+## What a use whose shape is the other of the last use's gains its machine (shape_switch, static: the
+## Cottonmouth's Stalker I, Ryan, 28 November, "gain 1 Caustic Coating"), as [status id, stacks].
+static func shape_switch_grants(u) -> Array:
+	var out: Array = []
+	for pair in _taking_part(u, "static", null):
+		var eff: Dictionary = pair[0]
+		if str(eff.get("effect", "")) == "shape_switch":
+			out.append([str(eff.get("value", "")), maxi(1, int(eff.get("stacks", 1))) * weight(pair[1])])
+	return out
+
+
+## The armour a weapon's hits pierce (pierce_armour, static: Caustic Coating's, the Cottonmouth's
+## Stalker I, Ryan, 28 November: "Ignore 1 armour per stack"), a point a stack, its `when` honoured.
+static func armour_pierced(u, face: Face, target = null) -> int:
+	if face == null or not face.is_weapon():
+		return 0
+	var n := 0
+	for pair in _taking_part(u, "static", face, target):
+		if str(pair[0].get("effect", "")) == "pierce_armour":
+			n += maxi(0, int(pair[0].get("value", 0))) * weight(pair[1])
+	return n
+
+
+## What each hit of a weapon adds on a foe its pierce leaves no armour (bare_bonus, static: Caustic
+## Coating's "Then, if no armour remains, +2 damage"), once whatever the stacks: the largest grant's.
+static func bare_bonus_of(u, face: Face, target = null) -> int:
+	if face == null or not face.is_weapon():
+		return 0
+	var n := 0
+	for pair in _taking_part(u, "static", face, target):
+		if str(pair[0].get("effect", "")) == "bare_bonus":
+			n = maxi(n, int(pair[0].get("value", 0)))
+	return n
 
 
 ## What a live effect adds to a weapon's own printed number (add_power, static, scoped to its piece

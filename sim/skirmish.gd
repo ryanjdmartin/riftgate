@@ -105,6 +105,8 @@ class MechState:
 	var killed_round: bool = false  # an attack of its own killed this round: what its passive reads as the round ends (on_round_kill: the Ammit's flare)
 	var offhand: int = -1           # the form its offhand holds, by its place in the cycle (Effects.offhand_forms: the Macaque's); -1 for none
 	var parried: int = 0            # what a Barrier and its armour have kept off foes' blows while its Parry stands this round (the Beam Buckler's)
+	var last_entry: int = -1        # the die entry it used last this skirmish, -1 before its first use: what Spitter I carries (the Cottonmouth's, Ryan, 28 November: "the last used component")
+	var last_shape: int = 0         # the shape of that use: AREA_ROW (a Spread shot, aimed at the front rank), AREA_COLUMN (Penetrate, at the back) or 0 (no shot): what Stalker I compares
 
 	## The heat it carries past its maximum, a stack a point (the reboot's Overheated).
 	func overheat_stacks() -> int:
@@ -1368,6 +1370,120 @@ func charge_lands(ms: MechState) -> bool:
 	return false
 
 
+## The entry as this machine spends it at this foe: Effects.effective_face, then what reads the
+## field and the machine's last use (the Cottonmouth's branches, Ryan, 28 November): Spitter I's
+## carry of the last used component's keywords and rules, and Stalker II's strikes where only the
+## target would be hit. The spend, the die over a foe and the bot all read it here. `raw` is the
+## entry as printed (or charged), never an effective copy.
+func live_face(ms: MechState, raw: Face, target = null) -> Face:
+	var f := Effects.effective_face(ms.unit, raw, target if target is Foe else null)
+	if f == null or not f.is_attack():
+		return f
+	f = _carried(ms, raw, f)
+	if target is Foe:
+		f = _alone_strikes(ms, f, target)
+	return f
+
+
+## Spitter I (the Cottonmouth's, Ryan, 28 November: "Commit: If the last used component had a different
+## name than this one, add its keywords and unique effects to this commit"): the component this machine
+## used last this skirmish, as printed, adds its keywords to the use, a number adding to the use's own
+## (his: "add, not replace"), each with its gate, and the rules it prints (Face.has_unique_rule's that
+## a shot can carry). Spread and Penetrate stay the drum's (his: "Spread and penetrate should still be
+## ignored"). Rapid and Instant ride like any keyword (his: "we have to watch the Rapid interaction").
+## Two of one component share its name and carry nothing; a buff's grant is its own use's.
+func _carried(ms: MechState, raw: Face, f: Face) -> Face:
+	if not Effects.carries_last(ms.unit) or ms.last_entry < 0 or ms.die == null or ms.last_entry >= ms.die.faces.size():
+		return f
+	var prev: Face = ms.die.faces[ms.last_entry]
+	if prev == null or prev.kind == Face.Kind.BLANK or prev.component.is_empty() or raw == null or prev.component == raw.component:
+		return f
+	var c := f.duplicate_face()
+	var carried := false
+	for kw in prev.keywords:
+		if kw == Face.Keyword.CLEAVE or kw == Face.Keyword.PENETRATE:
+			continue
+		if not (Face.ANY_KEYWORDS.has(kw) or (c.is_attack() != Face.SUPPORT_KEYWORDS.has(kw))):
+			continue
+		var had := c.has(kw)
+		var own := c.number_of(kw)
+		c.add_keyword(kw)
+		if Face.NUMBER_FIELDS.has(kw):
+			c.set_number(kw, (own if had else 0) + prev.number_of(kw))
+		var gname: String = Face.KEYWORD_NAMES.get(kw, "")
+		if not had and prev.gates.has(gname):
+			c.gates[gname] = prev.gates[gname]
+		carried = true
+	# The rules it prints that ride a shot (bible section 6's star): what the hits ignore, read off the
+	# foe, consume, hold or finish, and what the use lays on its own machine.
+	if prev.ignores_armour or prev.ignores_ward or prev.ignores_barrier:
+		c.ignores_armour = c.ignores_armour or prev.ignores_armour
+		c.ignores_ward = c.ignores_ward or prev.ignores_ward
+		c.ignores_barrier = c.ignores_barrier or prev.ignores_barrier
+		carried = true
+	if prev.power_per_missing > 0:
+		if c.power_per_missing <= 0:
+			c.per_missing = prev.per_missing
+		c.power_per_missing += prev.power_per_missing
+		carried = true
+	if not prev.consumes.is_empty() and c.consumes.is_empty():
+		c.consumes = prev.consumes
+		c.per_consumed = prev.per_consumed
+		carried = true
+	if not prev.holds.is_empty() and c.holds.is_empty():
+		c.holds = prev.holds
+		carried = true
+	if prev.finisher > 1 and prev.finisher > c.finisher:
+		c.finisher = prev.finisher
+		carried = true
+	for field in ["braces", "self_ablate", "kill_rerolls", "ammo_per_foe_hit"]:
+		if int(prev.get(field)) > 0:
+			c.set(field, int(c.get(field)) + int(prev.get(field)))
+			carried = true
+	return c if carried else f
+
+
+## Stalker II (the Cottonmouth's, Ryan, 28 November: "Commit: If only the target would be hit, fire as
+## 3x3 instead"): a weapon whose hits would land on its target alone strikes it the step's number of
+## times (his: "3x3 is three hits on one, by definition that there's nothing else to hit being the only
+## way the 3x3 procs"). A reach over every foe has no lone target.
+func _alone_strikes(ms: MechState, f: Face, target: Foe) -> Face:
+	var n := Effects.alone_strikes(ms.unit, f, target)
+	if n <= 1 or not f.is_weapon() or f.reaches_all or not target.alive():
+		return f
+	var hit := ridden_by(f, target, ms)
+	if hit.size() != 1 or hit[0] != target:
+		return f
+	var c := f.duplicate_face()
+	c.strikes = n
+	return c
+
+
+## A use's shape for Stalker I (the drum's, by the rank its shot is aimed at: the front rank's Spread,
+## the back rank's Penetrate): AREA_ROW, AREA_COLUMN, or 0 for a use that is no shot at a foe (a buff,
+## a reach over every foe).
+func shot_shape(f: Face, target) -> int:
+	if f == null or not f.is_weapon() or f.reaches_all or not (target is Foe):
+		return 0
+	return AREA_ROW if (target as Foe).rank == 0 else AREA_COLUMN
+
+
+## Stalker I (the Cottonmouth's, Ryan, 28 November: "Weapons Gain: Resolve: If the last used component
+## had a different shape than this one (spread vs. penetrate), gain 1 Caustic Coating"): as a weapon's
+## use resolves, a shape the other of the last use's gains its machine the step's status; a use with no
+## shape before it (a buff, the skirmish's first) gains nothing.
+func _shape_switched(ms: MechState, shape: int) -> void:
+	if shape == 0 or ms.last_shape == 0 or shape == ms.last_shape:
+		return
+	for grant in Effects.shape_switch_grants(ms.unit):
+		var sid := str(grant[0])
+		if not Effects.STATUS.has(sid):
+			continue
+		var m = Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "self", int(grant[1]), Effects.status_decay(Effects.STATUS[sid]))
+		if m != null:
+			log.append("%s switches its shape: %s ×%d" % [ms.unit.display_name, str(Effects.STATUS[sid]["name"]), Effects.stacks_of(ms.unit, sid)])
+
+
 ## The entry as it would be spent: its charged form whenever it goes out charged, else itself.
 func spend_face(ms: MechState) -> Face:
 	var f := ms.face()
@@ -1500,7 +1616,7 @@ func reach_of(ms: MechState, f: Face) -> int:
 ## Over a target, the keywords its rank grants too (the Cottonmouth's drum: Spread at the
 ## front, Penetrate at the back), as the spend will carry them.
 func shown_face(ms: MechState, f: Face, target: Foe = null) -> Face:
-	var sf := Effects.effective_face(ms.unit, f, target)
+	var sf := live_face(ms, f, target)
 	if sf != null and cannot_pay(ms, sf):
 		if sf == f:
 			sf = f.duplicate_face()
@@ -2364,13 +2480,14 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	var f := ms.face()
 	if f == null:
 		return false
+	var used_index := ms.face_index   # the entry this use spends: the last used component once it resolves (Spitter I's carry)
 	var price := f.charge_price()
 	var charged := charge_lands(ms)
 	var raw := spend_face(ms)   # the entry as spent, its charged form when a muster pays for it
 	f = raw
 	var turn := turn_entries(ms, f)   # where a one-of-each machine's die may turn once this is out (the Needletail's), read before the spend
 	var spent_kind := _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0   # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none (a Rapid or Instant spend, a blank)
-	f = Effects.effective_face(ms.unit, f, target if target is Foe else null)   # the entry as this machine's passives make it, over the foe it is aimed at
+	f = live_face(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries (live_face)
 	var once := Effects.once_taken(ms.unit, Effects.rewritten(ms.unit, raw), target if target is Foe else null)   # what holds once a turn, read before the spend lays anything
 	var advance := Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1   # the Negentropy Spinner's count, as it is spent: what its use's Resolve adds moves it nothing
 	if f.is_attack() and (not (target is Foe) or not targets_for_face(ms, raw).has(target)):
@@ -2657,6 +2774,14 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	# Resolve: Gain 1 Sustained Recoil"), once its hits and riders are done.
 	if f.kind != Face.Kind.BLANK and ms.alive():
 		Effects.fire(ms.unit, "on_use")
+	# Stalker I's switch read against the last use, then this use is the last used component (the
+	# Cottonmouth's branches, Ryan, 28 November): what Spitter I carries into the next.
+	if f.kind != Face.Kind.BLANK:
+		var shape := shot_shape(f, target)
+		if ms.alive():
+			_shape_switched(ms, shape)
+		ms.last_entry = used_index
+		ms.last_shape = shape
 	if not (f.acts_again() and Effects.one_of_each(ms.unit)):
 		ms.spends += 1   # on a one-of-each machine (the Needletail's) a Rapid or Instant spend is none of its spends (Ryan, 18 November: "rapid does not consume any of the spends")
 	# Its reboot's piece fired (the Whip Scorpion's Death Ray, Ryan, 23 November: "The death ray does

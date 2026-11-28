@@ -146,6 +146,18 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   Hypersonic Spike Tether, Instant at a heat more, then its Sonic Needles taking a point a stack
   off the attacks of the foe they are in; Chaos, its needles' bolt leaving its foe one stack in
   place of none, then its weapons dealing 1 more to a foe for each stack of Sonic Needle in it.
+  The Cottonmouth's, a tier one's, each on its drum: Stalker, a weapon's use whose shape is the
+  other of its last use's (the drum's, by the rank aimed at: Spread at the front, Penetrate at the
+  back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
+  the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
+  striking it three times, read as the use is committed. Spitter, the last component it used this
+  skirmish, when its name is another's than the one in use, adding its keywords to the use as it is
+  committed, a number adding to the use's own and a gate riding with its keyword, Rapid and
+  Instant among them, and the rules it prints that a shot can carry (what its hits ignore, the
+  missing-HP bonus, a consume, a pin, a finish, and the Armoured, the self-Ablate and the rerolls
+  its use lays), never its Spread or Penetrate, which stay the drum's, nor its tags; a buff carries
+  nothing; then the drum's shots reaching every foe, no area riding them. The last component used
+  is the machine's for the skirmish, a reboot leaving it as it was.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). A direction may be back in design, a planned draft:
   kept in content, its depth and its steps' effects unchecked against the engine, and never
@@ -1161,6 +1173,10 @@ On a foe:
   instead), and each counts as a debuff gained for the Paradox, as the gas itself does. It never
   decays of itself; a foe's cleanse takes it and a Ward turns it away. The round's preview shows
   it as it stands, drawing nothing.
+- **Caustic Coating** (buff, the Cottonmouth's Stalker I): every hit of its weapons, an area's
+  included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
+  foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
+  It lasts the skirmish; a Purge takes stacks as from any buff.
 - **Juggernaut Drive** (buff, the Wild Boar's passive waiting): gained as it gains a Barrier, one at a time; its
   next weapon attack ignores armour and lifts it, equipment leaving it standing. A purge takes it.
 - **Aile Boost**, **Aile Blitz**, **Aile Assault** (buffs, the Macaque's Aile Booster and its

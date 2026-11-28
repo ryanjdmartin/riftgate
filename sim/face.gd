@@ -148,6 +148,8 @@ var ignores_ward: bool = false     # an attack: a foe's Ward turns none of its m
 var ignores_barrier: bool = false  # an attack: a foe's Barrier takes none of its blows (the Inertia Drill's, the same day)
 var swaps: bool = false   # an attack: the spend takes a second target, another foe or an empty slot, and the two trade places; a rule written on the piece, no keyword (the Combat Translocator's; Ryan, 15 November: "Can be unique text, not a keyworded rider")
 var webs: bool = false    # an attack: each foe hit wears the piece's web, which bursts as the round ends into a Suppress on it and the foe beside it, each for its next turn (the Web Bomb's; Ryan, 15 November: "It's a unique effect, and the debuff can be renamed \"web bomb.\"")
+var pierces: int = 0      # the effective entry only, never printed: the armour each of its weapon's hits takes off a foe's before it counts (Caustic Coating's, a stack a point: the Cottonmouth's Stalker I, Ryan, 28 November; Foe.armour_for)
+var bare_bonus: int = 0   # the effective entry only, never printed: what each of its weapon's hits adds where a pierce leaves the foe no armour (Caustic Coating's 2; Effects.attack)
 var spills: bool = false  # the effective entry only, never printed: damage past a kill in the front rank carries into the foe behind (the Overrun Gearing's, a module's; Ryan, 15 November: "As a module only effect, this does not need to be a keyword"; Effects.grants_spill)
 var self_ablate: int = 0        # an attack: spending it sets its own machine Ablating, this many stacks (the Stoker's, the stock pass's landing, 22 October; a price in its own shield since Ablate, 15 November)
 var self_vent: int = 0          # an attack: spending it cools its own machine this much, once the spend's heat has landed (the Nemesis's Knuckles of Fury, Ryan, 23 November: "It deals damage and cools the Nemesis by 3")
@@ -601,6 +603,16 @@ func has(kw: int) -> bool:
 	return keywords.has(kw)
 
 
+## Takes a keyword off, its number and its gate with it (no area rides a reach over every foe:
+## Effects.effective_face).
+func remove_keyword(kw: int) -> void:
+	keywords.erase(kw)
+	var field: String = NUMBER_FIELDS.get(kw, "")
+	if not field.is_empty():
+		set(field, 0)
+	gates.erase(KEYWORD_NAMES.get(kw, ""))
+
+
 ## The number a numbered keyword carries here (Ablate's stacks, Spread's blow), 0 for a keyword
 ## it does not carry or one with no number.
 func number_of(kw: int) -> int:
@@ -808,6 +820,8 @@ func duplicate_face() -> Face:
 	f.swaps = swaps
 	f.webs = webs
 	f.spills = spills
+	f.pierces = pierces
+	f.bare_bonus = bare_bonus
 	f.empties_hopper = empties_hopper
 	f.braces = braces
 	f.cooldown = cooldown

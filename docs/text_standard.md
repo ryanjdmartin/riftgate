@@ -112,8 +112,10 @@ rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24
 defeated, On Reboot, Shield Broken, Hull Damaged,
 Skirmish Start, When it would gain X, When X would be reduced, At N stacks, On X as X is gained
 (his Golden's "On Suppressed", Drill Out's "On Burrowed"), Hit By Weapon, and a grant's block,
-"X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). "Lasts the skirmish."
-or "Lasts the battle." is a line of its own for what never counts down.
+"X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A status that names
+no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be the
+default, and if it was the battle it would say so"); "Lasts the battle." is a line of its own for
+what lasts past it, and "Lasts the skirmish." may say the default outright.
 - "As its turn ends it halves" → "Turn End: Reduce stacks by half, rounded down."
 
 **11. A status's timing lives in its tip.** (settled 22 November: his mark, 11-A)

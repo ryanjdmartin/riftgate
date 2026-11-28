@@ -54,6 +54,7 @@ CURRENCIES = OrderedDict([
     ("barrier", ("Barrier", "on a machine")),
     ("ward", ("Ward", "on a machine")),
     ("spun_up", ("Spun Up", "on a machine")),
+    ("caustic_coating", ("Caustic Coating", "on a machine")),
     ("ricochet", ("Ricochet", "on a machine")),
     ("phased", ("Phased", "on a machine")),
     ("sealed", ("Sealed", "on a machine")),
@@ -138,11 +139,15 @@ EFFECTS = {
     # it and its Quickdraw keeps a Spun Up a kill earns back.
     "hit_charge": [("sustained_recoil", "sets"), ("strikes", "reads")], "ignore_armour": [], "ignore_barrier": [],
     "restore_on_kill": [("kill", "reads"), ("spun_up", "sets")],
+    "shape_switch": [("rank", "reads"), ("caustic_coating", "sets")],   # the Cottonmouth's Stalker I (28 November): a switch of the drum's shape coats its weapons
+    "alone_strikes": [("strikes", "sets")],   # its Stalker II: three hits on a lone target
+    "carry_last": [],   # its Spitter I: the last used component's keywords and rules ride the next use (whatever they set, set again)
+    "set_reach": [],    # a reach changed (the Juggernaut's Indirect, the Cottonmouth's Spitter II on every foe): no currency of its own
 }
 TRIGGERS = {"on_hull_damage": "hull_damage", "on_heat_gain": "heat", "on_blocked": None, "on_shield_granted": "shield_granted", "on_buff_granted": None, "on_kill": "kill", "on_round_kill": "kill", "on_foe_killed": "kill",
             "on_foe_status": "paradox_feed", "on_stack": None, "on_attack": None, "static": None,
             "on_injury": None, "on_skirmish_start": None, "on_shield_gain": None, "on_damage": None, "on_struck": None, "on_turn_start": None, "on_use": None}
-CONDITIONS = {"target_status": None, "attacker_status": None, "target_rank": "rank", "self_status": None,
+CONDITIONS = {"target_status": None, "attacker_status": None, "target_rank": "rank", "self_status": None, "weapon": None,
               "target_no_intent": None, "shield_up": None, "target_unhurt": "missing_hp", "target_half": "missing_hp"}
 # A foe move's riders and effects, on machines.
 FOE_RIDERS = {"ablate": "ablating_mech", "brittle": "brittled_mech", "scorch": "scorched", "jam": "disabled", "corrupt": "corrupted", "expose": "exposure_mech"}
@@ -171,6 +176,7 @@ ENGINE_READERS = {
     "barrier": ["the next blow deals nothing"],
     "ward": ["no rider lands this round"],
     "spun_up": ["the next weapon spend +1 a stack"],
+    "caustic_coating": ["every weapon hit ignores a point of armour a stack, then +2 where none remains: most on armoured foes and areas"],
     "sustained_recoil": ["every weapon hit a stack, up to five; the hit that finds five deals double and consumes them: most on strikes and areas"],
     "ricochet": ["a strike of 1 more a stack at the target once a weapon has fired: most on riders a strike and on flat buffs; hull damage halves it"],
     "phased": ["granted as the round ends: out of reach of both sides through the next, and it acts"],

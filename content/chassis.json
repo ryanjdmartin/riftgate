@@ -1729,6 +1729,67 @@
      }
     ]
    },
+   "branches": [
+    {
+     "id": "stalker",
+     "name": "Stalker",
+     "design": {
+      "notes": "Ryan, 28 November: \"Stalker 1: Weapons Gain: Resolve: If the last used component had a different shape than this one (spread vs. penetrate), gain 1 Caustic Coating.\" \"Stalker 2: Weapons Gain: Commit: If only the target would be hit, fire as 3x3 instead.\" His the same day: the 3x3 is \"three hits on one, by definition that there's nothing else to hit being the only way the 3x3 procs\", and Caustic Coating \"lasts the skirmish because no duration is defined\". A shot's shape is the drum's, by the rank it is aimed at; a use with no shape before it (a buff, the skirmish's first) gains nothing (Claude's lean, standing). Spread and Penetrate take their capitals in the step's line, terms by the text standard's rule 15."
+     },
+     "steps": [
+      {
+       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape than this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "shape_switch",
+         "value": "caustic_coating",
+         "stacks": 1
+        }
+       ]
+      },
+      {
+       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3x3 instead.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "alone_strikes",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "spitter",
+     "name": "Spitter",
+     "design": {
+      "notes": "Ryan, 28 November: \"Spitter 1: Weapons Gain: Commit: If the last used component had a different name than this one, add its keywords and unique effects to this commit.\" \"Spitter 2: The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.\" His the same day: a carried number adds to the use's own (\"add, not replace\"), Spread and Penetrate stay the drum's (\"Spread and penetrate should still be ignored\"), unique effects are the piece's printed rules and never its tags (\"those are properties not effects\"), and Rapid rides (\"we have to watch the Rapid interaction ... the heat is flattened for the cottonmouth, so we have control\"). Spitter II is the Every Foe reach on its shots."
+     },
+     "steps": [
+      {
+       "description": "Weapons Gain:\n  Commit: If the last used component had a different name than this one, add its keywords and unique effects to this commit.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "carry_last"
+        }
+       ]
+      },
+      {
+       "description": "The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "set_reach",
+         "value": "every_foe",
+         "when": "weapon"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "flavour": ""
   },
   {
