@@ -1681,7 +1681,7 @@
    "hull": 20,
    "shield": 6,
    "movespeed": 6,
-   "heat_max": 12,
+   "heat_max": 10,
    "hardpoints": 4,
    "module_slots": 2,
    "armour": 0,
@@ -1701,14 +1701,14 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Every weapon and equipment it aims at a foe leaves the drum as the drum's shot: Indirect, 4, heat 6, with its own keywords. Aimed at the back rank the shot punches through (Penetrate 2); aimed at the front rank it sprays (Spread 2).",
+    "description": "Every weapon and equipment it aims at a foe leaves the drum as the drum's shot: Indirect, 3, heat 3, with its own keywords. Aimed at the back rank the shot punches through (Penetrate 1); aimed at the front rank it sprays (Spread 1).",
     "effects": [
      {
       "trigger": "static",
       "effect": "rewrite_weapon",
-      "value": 4,
+      "value": 3,
       "reach": "indirect",
-      "heat": 6,
+      "heat": 3,
       "tag": "ballistic"
      },
      {
@@ -1717,7 +1717,7 @@
       "value": "penetrate",
       "when": "target_rank",
       "rank": "back",
-      "number": 2
+      "number": 1
      },
      {
       "trigger": "static",
@@ -1725,7 +1725,7 @@
       "value": "cleave",
       "when": "target_rank",
       "rank": "front",
-      "number": 2
+      "number": 1
      }
     ]
    },

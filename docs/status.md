@@ -430,7 +430,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   (the bible's death row; `tools/death_floor.gd` reads each). Ryan has passed the Nemesis's
   kneel, the Clydesdale's face-plant, the Funnel-web, the Cassowary, the Whip Scorpion and the
   Ammit; the rest wait on his read, and some still cross parts as they lie (the to-do). The
-  Cottonmouth fires every weapon from its drum, its Integrated Volatile Gas Canister among them
+  Cottonmouth fires every weapon from its drum (since 28 November his numbers, a shot of 3, Spread
+  and Penetrate 1, heat 3 on a maximum of 10), its Integrated Volatile Gas Canister among them
   (27 November, his piece and his status; the rules' Volatile Gas, the bible's Cottonmouth row):
   each Sprite its shot hits takes a gas that turns into a random debuff as the round ends. The Honey Badger and the Wild Boar wear
   Minerva's vent, the Polar Bear's (16 and 17 November). The Echidna is built (20 November, his

@@ -341,7 +341,7 @@ whole. A second one renews to the larger count, never adds.
   weapon is: its keywords are its whole effect, no effect adds damage to it (Empowered, Spun
   Up), no primer rides it, and its heat is paid as a weapon's. A debuff's entry is read as it is
   spent: the Cottonmouth's drum fires every weapon and equipment it aims at a foe as its shot of
-  4, so a debuff through the drum is a weapon.
+  3, so a debuff through the drum is a weapon.
 - **The die's face**: the kinds are Direct, Indirect, Equipment, Shield, Vent and the blank, and
   every entry reads one way. One main mark at the top says what it is and holds what it
   delivers: a weapon's sight holds a strike's blow, its strikes beside it (×4); equipment's gear
@@ -687,8 +687,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   that many stacks of Sapped a strike, laid once the strikes are done.
 - **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
   hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
-  Canister is equipment, so the Cottonmouth's drum fires it as its shot (4, Indirect, heat 6,
-  Spread 2 at the front, Penetrate 2 at the back), the gas on every foe the shot hits.
+  Canister is equipment, so the Cottonmouth's drum fires it as its shot (3, Indirect, heat 3,
+  Spread 1 at the front, Penetrate 1 at the back), the gas on every foe the shot hits.
 - **Brittle** (with a number, the same on either side; Wainwright & Sutler's on-hit on ours):
   each foe hit gains that many stacks of Brittle a strike (Brittle 2: two stacks), laid once
   the strikes are done, so no strike of the spend feeds on what it lays. A foe's blow that
@@ -1727,8 +1727,8 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   keywords and effects it lacks). The
   Cottonmouth's replaces the shot of every weapon and equipment it aims at a foe whole, first,
   under every other change (Indirect,
-  a flat 4, heat 6, one blow, Ballistic, the entry's keywords, rules and tags kept),
-  Penetrate 2 when aimed at the back rank and Spread 2 at the front, shown on the die over the foe
+  a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept),
+  Penetrate 1 when aimed at the back rank and Spread 1 at the front, shown on the die over the foe
   it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
   damage runs with its heat, half at no heat to double at its maximum along a straight line, a
   multiply after every add and held at double past the maximum, read at the heat it holds as a

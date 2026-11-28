@@ -2509,7 +2509,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 				errs.append("%s: grant_keyword names no engine keyword ('%s')" % [where, kw])
 			elif vocabulary.get(kw, {}).get("status") != "implemented":
 				errs.append("%s: grant_keyword names '%s', which is not implemented yet" % [where, kw])
-			# A numbered keyword's grant may say its number (the drum's Spread 2), and an area
+			# A numbered keyword's grant may say its number (the drum's Spread 1), and an area
 			# keyword's must (Ryan, 28 October); a keyword with no number takes none.
 			var numbered := Face.NUMBER_FIELDS.has(Face.keyword_from_name(kw))
 			if eff.has("number") and (not numbered or int(eff["number"]) <= 0):

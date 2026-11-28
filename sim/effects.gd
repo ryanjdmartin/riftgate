@@ -1684,7 +1684,7 @@ static func granted_keywords(u, face: Face, target = null) -> Array[int]:
 
 
 ## The numbers a live passive's grants give a numbered keyword on this component (`number` on a
-## grant_keyword: the Cottonmouth's drum, Spread 2 at the front rank and Penetrate 2 at the back;
+## grant_keyword: the Cottonmouth's drum, Spread 1 at the front rank and Penetrate 1 at the back;
 ## Ryan, 28 October), keyword -> number, its `when` honoured as the grant's: the grant's number
 ## replaces the component's own (Ryan: the drum "forces the weapon into its own shape", so a
 ## Spread 1 shell leaves it at the drum's 2, never the higher of the two, "as that's gaming the
@@ -2138,7 +2138,7 @@ static func effective_face(u, face: Face, target = null) -> Face:
 	for kw in granted:
 		c.add_keyword(kw)
 		if numbers.has(kw):
-			c.set_number(kw, int(numbers[kw]))   # the grant's own number (the drum's Spread 2)
+			c.set_number(kw, int(numbers[kw]))   # the grant's own number (the drum's Spread 1)
 	for kw in raised.keys():
 		c.set_number(kw, int(raised[kw]))
 	for kw in added.keys():
@@ -3559,7 +3559,7 @@ static func effect_text(eff: Dictionary) -> String:
 			var kw := Face.keyword_from_name(str(v))
 			body = "gains %s" % (Face.keyword_label(kw) if kw > 0 else str(v))
 			if eff.has("number"):
-				body += " %d" % int(eff["number"])   # a numbered grant says its number (the drum's Spread 2)
+				body += " %d" % int(eff["number"])   # a numbered grant says its number (the drum's Spread 1)
 		"self_status":
 			var sn := str(STATUS.get(str(eff.get("status", "")), {}).get("name", str(eff.get("status", ""))))
 			body = "spent on a foe, lays %s %s on its own machine%s%s" % [sn, vs, " for each foe it reaches" if bool(eff.get("per_foe", false)) else "", (", up to %d" % int(eff["cap"])) if int(eff.get("cap", 0)) > 0 else ""]

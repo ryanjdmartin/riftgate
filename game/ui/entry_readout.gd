@@ -260,7 +260,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			lays.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
 		elif (Face.AREA_KEYWORDS.has(k) or k == Face.Keyword.CHAIN) and not f.is_debuff():
 			# Area by shape, numbered (Ryan, 28 October): what each foe past the target takes, its
-			# change from the component's own marked as every number's is (the drum's Spread 2);
+			# change from the component's own marked as every number's is (the drum's Spread 1);
 			# Chain's the same, what each Shocked conductor takes, plain (29 October: no strike is
 			# aimed at it, so its charge stands).
 			var counted := Templates.parts("term.count", {"term": label, "n": num(str(f.number_of(k)), f.number_of(k), base.number_of(k))})
