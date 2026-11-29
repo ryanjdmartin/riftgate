@@ -1890,6 +1890,15 @@ func buffed_or_coming(f: Foe, announced = null) -> bool:
 
 
 func _choose_foe_action(f: Foe, announced = null) -> void:
+	if Effects.has(f, "aloft"):
+		for a in f.actions:
+			if Foe.climbs(a):
+				# Up, its move is the one that climbed, coming down (Foe.climbs): no roll, and no
+				# Disrupt turns it, nothing reaching it while it is up; a stun holds it a round.
+				f.action = a
+				f.committed = true
+				f.last_special = ""
+				return
 	if f.counting() and f.charge <= 0:
 		# Its Countdown at 0: the move it counted toward is its move this round, ahead of a
 		# follow-up, which waits for the round after.
@@ -3045,8 +3054,9 @@ func _enemy_turn() -> void:
 		if not f.alive():
 			continue   # fallen earlier this turn (with its core, taken in by a merge), and does nothing
 		var skip := f.is_suppressed()
-		# A foe that stepped up this round has had its round, so it keeps its priming for its next.
-		var moves := not f.fresh
+		# A foe that stepped up this round has had its round, so it keeps its priming for its next,
+		# and a climb strikes nothing, so it keeps its priming for its dive.
+		var moves := not f.fresh and f.attacks()
 		if skip:
 			f.recovering = true   # its action lost to a stun: its stun resist lands as Numbed as its turn ends
 		if not skip and not f.fresh:   # a suppressed foe does nothing, and a web on it still bursts; one that stepped up this round has had its round
@@ -3061,7 +3071,7 @@ func _enemy_turn() -> void:
 			# Suppress or turned by a Disrupt names nothing, so either answer breaks the pair.
 			if f.alive() and f.action.has("then"):
 				f.next_move = str(f.action["then"])
-		if moves and not skip and f.attacks():
+		if moves and not skip:
 			Effects.spend_stacks(f, "primed", 1)   # a stoker's priming rides a move that strikes, a stack a move (15 November: the primers' format); a special or a move lost to a stun spends none
 		_turn_death_check()   # what its action felled, and the fight's end if its blow decided it: nothing ticks after that
 		if outcome != Outcome.NONE:
@@ -3153,6 +3163,15 @@ func _foe_turn(f: Foe) -> void:
 	if f.aims_at_one() and (t == null or not t.alive() or is_out(t, f)):
 		t = _repick(f)   # its machine fell, or is beyond its reach: the next in line
 	_acted.append(f)   # from its first blow, a suppress landing on it costs its next action
+	if f.climbing():
+		# It climbs (Foe.climbs): out of the dice's reach as it leaves the ground, landing nothing
+		# this turn; the next, its move holds (_choose_foe_action) and hits, and it comes down.
+		Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+		turn_specials.append({"foe": f, "name": str(f.action.get("name", "")), "kind": "climb", "seq": _seq})
+		_seq += 1
+		log.append("%s climbs out of reach" % f.display_name)
+		return
+	var dives := Foe.climbs(f.action) and Effects.has(f, "aloft")
 	if f.uses_count():
 		f.pending = {}   # its Countdown's move is used: the count is done
 		f.charge = 0
@@ -3181,6 +3200,9 @@ func _foe_turn(f: Foe) -> void:
 	else:
 		_strike(f, t)
 		swung = true
+	if dives and swung:
+		Effects.remove(f, "aloft")   # After Hit: it comes down, in reach again (Aloft's own line)
+		log.append("%s comes down" % f.display_name)
 	# What the move does also (16 November: a move is a short list of steps), each in order
 	# once the first is done, on the move's own pick where it has a target: a step on its own
 	# side acts whoever stands, and one aimed at a machine that fell to the blow, or is out of

@@ -128,8 +128,8 @@ A timed line opens with its label, then a colon: Turn Start, Turn End, Round Sta
 November), Round End, and a use's events (rule 31). "Its" never needs to say whose. Past those, the labels the tips use (his "The
 rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24 November): When
 defeated, Reboot, Shield Broken, Hull Damaged,
-Skirmish Start, When it would gain X, When X would be reduced, At N stacks, At 0 for a count run
-down (his "At 0:" of 29 November), X as X is gained
+Skirmish Start, When it would gain X, When X would be reduced, At N stacks (a count run down
+included: "At 0 stacks:"), X as X is gained
 (Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
 "X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
 is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). "Lasts the skirmish."
@@ -148,11 +148,13 @@ November: "I'd rather always use something objective like our Expose stacks wher
 clearly defined and spelled out explicitly. No guesswork then"). What lasts is a timer, its stacks
 what is left and its tip's label saying when one goes ("Turn Start: Reduce stacks by 1."). What
 comes later is a count with its tick, then what its 0 does, named (his line, 29 November: "Round
-Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"). A Sprite's
-Countdown is earned, thematic and really lethal ("to earn that, it needs to be REALLY lethal"), and
-runs while the Sprite acts: no move winds up (his, of a turn spent gathering: "None of these are
-even close to threatening enough to warrant that"). "This round" stays for the round under way
-(Parry, Essence, the Countdown's 0).
+Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"), its threshold in
+rule 10's form: "At 0 stacks: The Obsidian Tyrant uses Firestorm this round." A Sprite's Countdown
+is earned, thematic and really lethal ("to earn that, it needs to be REALLY lethal"), and runs
+while the Sprite acts: no move winds up in reach (his, of a turn spent gathering: "None of these
+are even close to threatening enough to warrant that"), the climbs aside, where the Sprite is out
+of reach ("Gain Aloft, then hit next turn"). "This round" stays for the round under way (Parry,
+Essence, the Countdown's 0).
 - "Gathers for two rounds, then 8 needles at once." → the move's needles alone: it lands as announced
 - "Lands in 2 rounds" → "Round Start: Reduce stacks by 1. / At 0: ..." on a chip
 

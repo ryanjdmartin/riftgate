@@ -1285,6 +1285,16 @@ func test_greedy_reads_a_countdown_a_core_and_a_last_act() -> void:
 	assert_true(is_equal_approx(Policy.disrupt_score(sk, tyrant), now * (1.0 - Policy.COUNTDOWN_DISCOUNT) * Policy.HULL_WEIGHT), "and so does a Disrupt, into its brace")
 	tyrant.pending = {}
 	tyrant.action = brace
+	# A climb on the ground (29 November): its dive the next turn, at a round's discount, what a
+	# kill, a stun or a Disrupt there stops.
+	var roc := Foe.make("roc_t", 100, 20)
+	roc.actions = [{"id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "aloft": true, "text": ""}]
+	roc.action = roc.actions[0]
+	assert_true(roc.climbing() and not roc.attacks(), "on the ground it climbs, landing nothing this turn")
+	assert_true(is_equal_approx(Policy.climb_threat(roc, null), 20.0 * Policy.COUNTDOWN_DISCOUNT), "its dive at a round's discount: %s" % Policy.climb_threat(roc, null))
+	assert_true(is_equal_approx(Policy.suppress_worth(null, roc), 20.0 * Policy.COUNTDOWN_DISCOUNT), "and a stun there is worth it: %s" % Policy.suppress_worth(null, roc))
+	Effects.stack(roc, Effects.STATUS["aloft"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	assert_eq(Policy.climb_threat(roc, null), 0.0, "up, its dive is this round's own threat")
 	# The core: guarded while all its parts stand, any one's fall opens it.
 	var s2 := Skirmish.new(1, 3)
 	s2.add_mech(_mech("A", Die.single(Face.attack(10, I)), 40, 100))

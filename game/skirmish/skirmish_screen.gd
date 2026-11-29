@@ -1551,7 +1551,7 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# The intent is this round's chosen attack: a sword, its damage, and a mark for a double
 	# strike; a suppressed foe shows no intent, only the status; a dead one
 	# threatens nothing.
-	v.intent_kind = "" if not foe.shows_intent() else Foe.kind_of(foe.action)
+	v.intent_kind = "" if not foe.shows_intent() else ("climb" if foe.climbing() else Foe.kind_of(foe.action))
 	var read := _intent_read(foe)   # the readout's chip is _intent_chip's, the same read
 	v.intent_value = read[0]
 	v.intent_note = read[1]
@@ -2669,7 +2669,7 @@ func _intent_chip(foe: Foe) -> Array:
 		return []
 	var read := _intent_read(foe)
 	var value: int = read[0]
-	return [Glyphs.intent_for(Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ENEMY, "intent", read[2]]
+	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ENEMY, "intent", read[2]]
 
 
 ## What a foe's intent says, read once for the field's chip and the readout's: [its number (the
@@ -2749,7 +2749,8 @@ func term_fills(u) -> Dictionary:
 	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
 	# Obsidian Tyrant uses Firestorm this round").
 	if u is Foe and (u as Foe).counting():
-		out["countdown"] = {"N": (u as Foe).charge, "sprite": (u as Foe).display_name, "move": str((u as Foe).pending.get("name", ""))}
+		var named := (u as Foe).display_name
+		out["countdown"] = {"N": (u as Foe).charge, "sprite": named if named.to_lower().begins_with("the ") else "the " + named, "move": str((u as Foe).pending.get("name", ""))}
 	return out
 
 

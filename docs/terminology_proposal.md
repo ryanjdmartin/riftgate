@@ -171,11 +171,13 @@ want."
 ### Settled 29 November
 
 **The Countdown.** (settled 29 November: his calls and his line; the bible's row on the earned count)
-No move winds up: every move lands the round it is announced ("every turn taken off by the enemy is
-a significant chunk of the fight played in complete safety"). The Obsidian Tyrant's Firestorm keeps
-a count on a chip, run at Round Start while the Tyrant fights on: "Round Start: Reduce stacks by 1.
-/ At 0: {sprite} uses {move} this round." (his line, the Tyrant and the Firestorm filled in a
-fight). The Knell and the Omen are debuffs on their target, striking at the end of its second turn;
+No move winds up in reach: a move lands the round it is announced ("every turn taken off by the
+enemy is a significant chunk of the fight played in complete safety"), but a climb, Aloft one turn
+and hitting the next ("they're different because the unit isn't just sitting there trying to get
+killed while it charges up"): "Gain Aloft, then hit next turn", the Rocs' Stoop and the Lancer's
+Jump. The Obsidian Tyrant's Firestorm and the Balloon's Self-Destruct keep a count on a chip, run at
+Round Start while their Sprite fights on: "Round Start: Reduce stacks by 1. / At 0 stacks: {sprite}
+uses {move} this round." (his line in rule 10's form, the Sprite and the move filled in a fight). The Knell and the Omen are debuffs on their target, striking at the end of its second turn;
 the Pilgrim's Approach unlocks its knife; a follow-up pair says nothing of itself ("Drop both").
 
 **Whom a rider names.** (settled 29 November: his word, "Go for each, your grammar makes sense")
@@ -406,3 +408,11 @@ up? Like, it takes a turn doing nothing? None of these are even close to threate
 warrant that." Built: no move gathers, the thirteen land as announced, the Firestorm's count runs at
 Round Start while the Tyrant acts, his line its tip; the Rocs' Aloft is planned; "At 0:" on the
 Knell, the Omen and the Approach as on his line.
+
+**29 November, in chat**, the tenth round. "Self destruct should still be a countdown, but in the
+same way as firestorm." "Jump and the climb should both grant aloft and then hit the next turn.
+Those shouldn't have changed, they're different because the unit isn't just sitting there trying
+to get killed while it charges up." Asked: "At 0 isn't used anywhere else? How do we normally
+declare such an event?" It was not: rule 10's form is "At N stacks", so every count says "At 0
+stacks:". Built: the climbs back (Aloft's After Hit), the Jump Aloft with them, the Balloon's
+Countdown, and the stun and the Disrupt at 0 said apart (none lands on the Tyrant then).

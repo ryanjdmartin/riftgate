@@ -124,6 +124,8 @@ func _fill(ids: Array, near: Rect2) -> void:
 ## "its caster" stands in.
 static func filled(id: String, codex: String, with: Dictionary = fills) -> String:
 	var f: Dictionary = with.get(id, {})
+	if f.has("sprite"):
+		codex = Templates.with_word(codex, "{sprite}", str(f["sprite"]))   # "the Balloon", capitalised where it opens a line
 	for key in f.keys():
 		codex = codex.replace("{%s}" % key, str(f[key]))
 	codex = Templates.with_self(codex)   # {self}: the unit open, by name, or "this Frame" (Templates.self_name)

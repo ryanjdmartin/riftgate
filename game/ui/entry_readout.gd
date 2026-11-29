@@ -414,6 +414,8 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(text_line("effect", Templates.say("move.last_act"), "attr"))   # its last act (15 October)
 	if bool(a.get("once", false)):
 		out.append(text_line("effect", Templates.say("move.once"), "attr"))   # a special used once (30 October)
+	if Foe.climbs(a):
+		out.append(text_line("effect", Templates.say("move.climbs"), "attr"))   # a climb (29 November): Aloft on the ground, the hit the next turn
 	var count := Foe.countdown_of(a)
 	if count > 0:
 		# A move a Countdown counts toward (29 November): the stacks it starts at, or in a fight the

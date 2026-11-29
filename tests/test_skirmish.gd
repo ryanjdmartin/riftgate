@@ -5445,12 +5445,13 @@ func test_a_countdown_runs_at_round_start_while_its_sprite_acts() -> void:
 	assert_eq(str(tyrant.action.get("id", "")), "jab", "its Jab meanwhile")
 
 
-## A foe that may be Aloft (the Roc's while its Stoop gathered, until the wind-ups went on 29
-## November: no move grants it now, and the engine still runs it), alone on its list or beside a
-## plain blow; _climb lays it by hand.
-func _climber(hp: int = 60, atk: int = 10, plain: bool = false) -> Foe:
+## A foe whose Stoop may climb (`aloft`, the Rocs' and the Lancer's Jump's), alone on its list or
+## beside a plain blow; _climb lays Aloft by hand, for the reach tests.
+func _climber(hp: int = 60, atk: int = 10, plain: bool = false, climbs := false) -> Foe:
 	var f := Foe.make("revenant", hp, atk)
 	f.actions = [{"id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""}]
+	if climbs:
+		f.actions[0]["aloft"] = true
 	if plain:
 		f.actions.append({"id": "talons", "name": "Talons", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""})
 	f.action = f.actions[0]
@@ -5459,6 +5460,77 @@ func _climber(hp: int = 60, atk: int = 10, plain: bool = false) -> Foe:
 
 func _climb(f: Foe) -> void:
 	Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+
+
+## A move that climbs (Ryan, 29 November: "Jump and the climb should both grant aloft and then hit
+## the next turn ... they're different because the unit isn't just sitting there trying to get
+## killed while it charges up"): the round it is announced its foe is on the ground, a target like
+## any, which is the window; as its turn comes it gains Aloft and lands nothing; the next round its
+## move holds, no die reaches it, and it hits, then comes down.
+func test_a_move_that_climbs_gains_aloft_and_hits_the_next_turn() -> void:
+	var sk := Skirmish.new(1, 2)
+	var a := _mech("A", Die.single(Face.attack(5, I)), 0, 100)
+	sk.add_mech(a)
+	var roc := _climber(60, 10, false, true)
+	var other := _ghoul(500, 0)
+	sk.add_foes([roc, other])
+	sk.begin()
+	sk.start_round()
+	assert_true(roc.climbing(), "announced on the ground, its move climbs this turn")
+	assert_false(roc.attacks(), "and lands no blow")
+	assert_true(roc.target == null and roc.acts_on_nobody(), "nor draws a pick: the pick is the dive's")
+	assert_eq(sk.incoming_for(sk.mechs[0]), 0, "nothing lands this round")
+	assert_true(sk.targets_for(0).has(roc), "on the ground, a target like any: the window")
+	sk.end_round()
+	assert_eq(a.hull, 100, "and nothing did")
+	assert_true(Effects.has(roc, "aloft"), "as its turn came it climbed")
+	assert_true("\n".join(sk.log).contains("climbs out of reach"), "the log says so")
+	sk.start_round()
+	assert_eq(str(roc.action.get("id", "")), "stoop", "up, its move holds: no roll")
+	assert_true(roc.attacks() and roc.target != null, "this turn it hits, on a pick drawn now")
+	assert_false(sk.targets_for(0).has(roc), "no die may be dropped on it")
+	assert_false(sk.assign(0, roc), "and a spend at it is refused")
+	sk.end_round()
+	assert_eq(100 - a.hull, 10, "its Stoop lands")
+	assert_false(Effects.has(roc, "aloft"), "and it came down")
+	sk.start_round()
+	assert_true(sk.targets_for(0).has(roc), "on the ground again, a target once more")
+	var trip := SaveGame._foe_from(JSON.parse_string(JSON.stringify(SaveGame._foe_dict(_climber(60, 10, false, true), sk))), sk)
+	assert_true(Foe.climbs(trip.actions[0]), "a save keeps the move that climbs")
+	# A stun on the ground takes the climb, and its dive with it; a web's stun while it is up holds
+	# the dive a round.
+	var s2 := Skirmish.new(1, 2)
+	var b := _mech("B", Die.single(Face.attack(1, L, K.SUPPRESS)), 0, 100)
+	s2.add_mech(b)
+	var r2 := _climber(60, 10, true, true)
+	s2.add_foes([r2, _ghoul(500, 0)])
+	s2.begin()
+	s2.start_round()
+	r2.action = r2.actions[0]
+	r2.target = null
+	assert_true(s2.assign(0, r2), "a stun on it while it climbs")
+	s2.end_round()
+	assert_false(Effects.has(r2, "aloft"), "it never left the ground")
+	assert_eq(b.hull, 100, "and nothing came down")
+	var s3 := Skirmish.new(1, 2)
+	var c := _mech("C", Die.single(Face.blank()), 0, 100)
+	s3.add_mech(c)
+	var r3 := _climber(60, 10, false, true)
+	s3.add_foes([r3, _ghoul(500, 0)])
+	s3.begin()
+	s3.start_round()
+	s3.end_round()
+	assert_true(Effects.has(r3, "aloft"), "up")
+	s3.start_round()
+	Effects.stack(r3, Effects.STATUS["suppressed"], Effects.SKIRMISH, "test", 1, Effects.status_decay(Effects.STATUS["suppressed"]))
+	s3.end_round()
+	assert_eq(c.hull, 100, "a stun while it is up holds the dive")
+	assert_true(Effects.has(r3, "aloft"), "and it stays up")
+	s3.start_round()
+	assert_eq(str(r3.action.get("id", "")), "stoop", "the held dive")
+	s3.end_round()
+	assert_eq(100 - c.hull, 10, "landing the round after")
+	assert_false(Effects.has(r3, "aloft"), "and it came down")
 
 
 ## Aloft (Ryan, 16 November: "I think the stoop can make it untargetable, yes"): no die may be

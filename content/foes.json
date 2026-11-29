@@ -349,22 +349,22 @@
     {
       "id": "roc", "name": "Roc", "faction": "waste",
       "design": { "fantasy": "The bird that carries off elephants, out of the desert's oldest stories (Ryan's bench of 3 November). Walls and water are nothing to it.", "niche": "It climbs for a round, Aloft where no die can be dropped on it (Ryan, 16 November: 'the stoop can make it untargetable, yes'; a buff of its own, never Phased, since what it carries still wears at it), and stoops, so the question is a kill, a Suppress or a Disrupt the round the climb is announced, a burn laid before it leaves, or a Barrier for the stoop. Winged. A flanker: made for a duel with one machine on the flank, never for a formation (Ryan, 9 November: a flanker is a duel, not a small pusher; 10 November: 'Duelists are as you see fit'). Hit points for three or four rounds of one light machine; no armour, which walls the lights whatever else a unit does. Every number a placeholder." },
-      "codex": "A bird big enough to shade a machine, alone on the flank. Its talons are plain, and its stoop comes down harder.",
+      "codex": "A bird big enough to shade a machine, alone on the flank. Its talons are plain. When it climbs no die can reach it, and it comes down a round later, harder: finish it before it leaves the ground, or stop that one blow.",
       "hp": 14, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "weight": 1, "text": "", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "That is not a cloud."
     },
     {
       "id": "night_roc", "name": "Night Roc", "faction": "waste", "tier": 2,
       "design": { "fantasy": "A roc that hunts at dusk. Tier two of the roc line: a bigger number and no twist of its own, its name a working one for his name pass (10 November)." },
-      "codex": "A bigger roc, and a harder stoop.",
+      "codex": "A bigger roc. It still climbs before it stoops.",
       "hp": 14, "attack": 5, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "weight": 1, "text": "", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "The shadow comes first. It always comes first."
     },
@@ -375,7 +375,7 @@
       "hp": 18, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "weight": 1, "text": "", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "We logged it as weather."
     },
@@ -636,11 +636,11 @@
     {
       "id": "balloon", "name": "Balloon", "faction": "peak", "tier": 3,
       "design": { "fantasy": "The balloon, the last of the bomb line: the countdown on the burst. Tier three of the bomb line." },
-      "codex": "The bomb that swells. Hurt, it bursts on every machine, scorching: kill it, suppress it, or shield everyone.",
+      "codex": "The bomb that swells. Hurt, it counts down to a burst on every machine, scorching: kill it before it reaches nought, or shield everyone.",
       "hp": 6, "attack": 10, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
         { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A lick of fire for {damage}. It scorches.", "status": "implemented" },
-        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "", "status": "implemented" }
+        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "countdown": 1, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It is not getting bigger. It is getting closer to done."
     },
@@ -1373,11 +1373,11 @@
     {
       "id": "lancer", "name": "The Lancer", "faction": "waste", "hero": true,
       "design": { "sprite": "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced horned helm, gripping a long ornate spear in both hands, its straight shaft angled forward and its butt behind her back foot", "variants": ["a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced horned helm, gripping a long ornate spear in both hands, its straight shaft angled forward and its butt behind her back foot", "a broad young man with light brown skin in sharp dragon-themed crimson armour and an open-faced horned helm, holding a long ornate spear upright in one hand, its straight shaft planted behind his heel", "a slim older man with pale skin and a grey goatee in sharp dragon-themed black armour and an open-faced horned helm, gripping a long ornate spear in both hands, crouched to leap", "a muscular woman with olive skin and a shaved head in sharp dragon-themed green armour and a horned circlet, holding a long ornate spear level in both hands", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced horned helm, holding a long ornate spear upright in front of her body in both hands, its straight shaft down the middle of her, its butt resting on the ground in front of her boots", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced helm with two small curved horns, holding a long ornate spear upright beside her in one gauntleted hand, its shaft one straight vertical pole from the blade at the top to the butt planted on the ground by her boot, her other hand a fist at her side", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced helm with two small curved horns, holding a long spear upright beside her in one hand, its shaft one straight vertical pole from the blade high above her head to the butt on the ground by her boot, her other hand a fist at her side", "the same tall woman with dark brown skin in sharp dragon-themed blue armour and a horned helm, standing tall and straight, holding her spear beside her with its head level with her shoulder and its butt on the ground, so the whole figure is her height", "the same tall woman with dark brown skin in sharp dragon-themed blue armour and a horned helm, standing tall, her spear held in one hand slanting across her body so its head is beside her shoulder and nothing rises above her helmet", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced helm with two small curved horns, standing straight, holding a short spear upright beside her, the spear no taller than she is, its head level with the top of her helmet"], "fantasy": "The one who jumps: Final Fantasy's dragoon, Legend of Dragoon's. A spear from a great height.", "niche": "Jump is announced this round and lands next, a plain blow since Breach was cut (15 November; a purge ahead of it is Ryan's open call), so the player has a round to answer the machine it named. Below half it dives for everything it has." },
-      "codex": "A spear and a long way up. It comes down on whoever it names, and when it is hurt it stops coming down gently.",
+      "codex": "A spear and a long way up. It leaves the ground on one round, out of reach, and comes down on the next. When it is hurt it stops coming down gently.",
       "hp": 22, "attack": 10, "rank": "front",
       "actions": [
         { "id": "thrust", "name": "Thrust", "kind": "attack", "weight": 2, "text": "A spear through the plating for {damage}.", "status": "implemented" },
-        { "id": "jump", "name": "Jump", "kind": "attack", "weight": 1, "text": "", "status": "implemented" },
+        { "id": "jump", "name": "Jump", "kind": "attack", "aloft": true, "weight": 1, "text": "", "status": "implemented" },
         { "id": "dragon_dive", "name": "Dragon Dive", "kind": "attack", "factor": 1.5, "weight": 2, "when": "below_half", "text": "Comes down with everything it has: {damage}.", "status": "implemented" }
       ],
       "flavour": "Look up. No, higher."

@@ -2554,10 +2554,12 @@ func test_a_split_is_validated_one_deep_and_read_into_the_foe() -> void:
 	db.foes.erase("split_test")
 
 
-## No move gathers (Ryan, 29 November, of the wind-ups: "Like, it takes a turn doing nothing? None of
-## these are even close to threatening enough to warrant that"): the validator refuses a climb or a
-## shown count on any move, and a Countdown is a blow's, its count 1 to 5, read into the foe.
-func test_no_move_gathers_and_a_countdown_is_a_blows() -> void:
+## No move winds up in reach (Ryan, 29 November, of the wind-ups: "Like, it takes a turn doing
+## nothing? None of these are even close to threatening enough to warrant that"), and a climb is
+## a blow's (the same day: "Jump and the climb should both grant aloft and then hit the next
+## turn"): a Countdown is a blow's, its count 1 to 5; a climb is a blow with no count; the shown
+## count's switch is gone; each is read into the foe.
+func test_a_countdown_and_a_climb_are_a_blows() -> void:
 	var db := _db()
 	var any_id: String = db.foes.keys()[0]
 	var said := func(move: Dictionary) -> String:
@@ -2572,24 +2574,35 @@ func test_no_move_gathers_and_a_countdown_is_a_blows() -> void:
 	var long: Dictionary = storm.duplicate()
 	long["countdown"] = 6
 	assert_true(str(said.call(long)).contains("1 to 5"), "its count 1 to 5")
-	var climb: Dictionary = storm.duplicate()
-	climb["aloft"] = true
-	assert_true(str(said.call(climb)).contains("no move gathers"), "no move climbs")
+	var counted_climb: Dictionary = storm.duplicate()
+	counted_climb["aloft"] = true
+	assert_true(str(said.call(counted_climb)).contains("no countdown"), "a climb waits on no count as well")
+	var stoop := {"id": "x_stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "x", "status": "implemented"}
+	assert_eq(said.call(stoop), "", "a blow that climbs validates")
 	var shown: Dictionary = storm.duplicate()
 	shown["countdown_shown"] = true
-	assert_true(str(said.call(shown)).contains("no move gathers"), "nor says whether its count shows: every count does")
+	assert_true(str(said.call(shown)).contains("countdown_shown is gone"), "nor says whether its count shows: every count does")
 	var spell := {"id": "x_fade", "name": "Fade", "kind": "defend", "effect": "brace", "value": 1, "countdown": 2, "weight": 1, "text": "x", "status": "implemented"}
 	assert_true(str(said.call(spell)).contains("belongs to an attack action"), "a Countdown is a blow's")
+	var lift: Dictionary = spell.duplicate()
+	lift.erase("countdown")
+	lift["aloft"] = true
+	assert_true(str(said.call(lift)).contains("belongs to an attack action"), "and so is a climb")
 	var f2: Dictionary = db.foes[any_id].duplicate(true)
-	f2["actions"] = [{"id": "x_jab", "name": "Jab", "kind": "attack", "weight": 1, "text": "x", "status": "implemented"}, storm]
+	f2["actions"] = [{"id": "x_jab", "name": "Jab", "kind": "attack", "weight": 1, "text": "x", "status": "implemented"}, storm, stoop]
 	db.foes["count_test"] = f2
 	var made := db.make_foe("count_test")
-	assert_eq(Foe.countdown_of(made.actions[1]), 3, "read into the foe")
+	assert_eq(Foe.countdown_of(made.actions[1]), 3, "a count read into the foe")
+	assert_true(Foe.climbs(made.actions[2]), "and a climb")
 	db.foes.erase("count_test")
+	var climbers := 0
 	for id in db.foes.keys():
 		for a in db.foes[id].get("actions", []):
 			if a is Dictionary:
-				assert_false(a.has("aloft") or a.has("countdown_shown"), "%s's %s gathers nothing" % [str(id), str(a.get("id", ""))])
+				assert_false(a.has("countdown_shown"), "%s's %s says nothing of its count's chip" % [str(id), str(a.get("id", ""))])
+				if bool(a.get("aloft", false)):
+					climbers += 1
+	assert_true(climbers >= 4, "the three Rocs' Stoop and the Lancer's Jump climb (%d)" % climbers)
 
 
 ## A fall is a short list of steps, as a move is (16 November): a blow with what it does also,

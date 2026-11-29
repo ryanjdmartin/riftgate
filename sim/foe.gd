@@ -346,9 +346,23 @@ static func is_attack_action(a: Dictionary) -> bool:
 	return kind_of(a) == "attack"
 
 
-## Is this round's chosen action a blow at a machine?
+## Is this round's chosen action a blow at a machine? A climb lands none (climbing).
 func attacks() -> bool:
-	return is_attack_action(action)
+	return is_attack_action(action) and not climbing()
+
+
+## Does the move climb (content `aloft`: the Rocs' Stoop, the Lancer's Jump; Ryan, 29 November:
+## "Jump and the climb should both grant aloft and then hit the next turn ... they're different
+## because the unit isn't just sitting there trying to get killed while it charges up")? Used on
+## the ground its foe gains Aloft and it lands nothing; the next turn, Aloft, it hits, and its foe
+## comes down (Aloft's After Hit).
+static func climbs(a: Dictionary) -> bool:
+	return bool(a.get("aloft", false))
+
+
+## Is this round's use of its move the climb: a move that climbs, its foe on the ground?
+func climbing() -> bool:
+	return climbs(action) and not Effects.has(self, "aloft")
 
 
 ## The stacks a Countdown toward this move starts at (`countdown`; Ryan, 29 November: "Round
@@ -593,7 +607,7 @@ static func step_value(a: Dictionary, effect: String) -> int:
 ## Does this round's move act on nobody in particular (one of UNTARGETED_EFFECTS)? It draws
 ## no pick: no arrow, no intent on anyone.
 func acts_on_nobody() -> bool:
-	return not lands_on_one(action) and not is_attack_action(action)
+	return climbing() or (not lands_on_one(action) and not is_attack_action(action))
 
 
 ## Is a move aimed at one machine: a blow that is no blow at every machine, or a special with
@@ -610,7 +624,7 @@ static func lands_on_one(a: Dictionary) -> bool:
 
 ## Is this round's move aimed at one machine (lands_on_one)? Its pick is its `target`.
 func aims_at_one() -> bool:
-	return lands_on_one(action)
+	return lands_on_one(action) and not climbing()   # a climb draws no pick: the pick is the dive's, the next turn
 
 
 ## Does it show a move this round: alive, on its own round (one that stepped up mid-round has

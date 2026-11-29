@@ -736,7 +736,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	# A kill ends the Countdown it runs, opens the core its fall unguards, and sets off its
 	# last act (the boss mechanics of 15 October; valued 22 October), of which only what a
 	# round's wait could save argues against the kill (last_act_deterrent, 18 November).
-	score += p_kill * (KILL_BONUS + (_threat_now(target, sk) + countdown_threat(target, sk)) * HULL_WEIGHT + core_opening(sk, target) - last_act_deterrent(sk, target, ms))
+	score += p_kill * (KILL_BONUS + (_threat_now(target, sk) + countdown_threat(target, sk) + climb_threat(target, sk)) * HULL_WEIGHT + core_opening(sk, target) - last_act_deterrent(sk, target, ms))
 	if f.has(Face.Keyword.LURE) or f.has(Face.Keyword.DISRUPT) or f.has(Face.Keyword.SHOCK):
 		# Every foe the riders reach: the target, the neighbours of a spread, the column of a
 		# penetrate, never a Chain's conductor (an arc is its blow alone, 18 November); a lure, a
@@ -2192,12 +2192,13 @@ func lure_score(sk: Skirmish, who: Skirmish.MechState, foes: Array) -> float:
 
 
 ## A disrupt on a foe about to strike (valued 22 October): the blow it will not land this round,
-## less the blow of the move the disrupt turns it to (Skirmish.disrupt_next). A Countdown it runs
-## goes on: a disrupt turns the round's move alone.
+## or the dive a climb turned on the ground never brings, less the blow of the move the disrupt
+## turns it to (Skirmish.disrupt_next). A Countdown it runs goes on: a disrupt turns the round's
+## move alone.
 static func disrupt_score(sk: Skirmish, foe: Foe) -> float:
 	if foe.stays_stunned() or not foe.alive() or foe.committed or foe.immune_to("disrupt"):
 		return 0.0   # an announced follow-up holds (2 November), and so does a move its foe is immune through: a disrupt turns nothing
-	var now := _threat_now(foe, sk)
+	var now := _threat_now(foe, sk) + climb_threat(foe, sk)
 	if foe.uses_count():
 		now *= 1.0 - COUNTDOWN_DISCOUNT   # at 0, its counted move waits a round, never goes
 	if now <= 0.0:
@@ -2224,13 +2225,25 @@ static func countdown_threat(f: Foe, sk: Skirmish = null) -> float:
 	return float(blow * maxi(1, int(f.pending.get("strikes", 1))) * machines) * pow(COUNTDOWN_DISCOUNT, float(f.charge))
 
 
-## What stopping a foe's next action is worth (a Suppress): this round's blow, of which a move its
-## Countdown reached 0 for keeps the most, held a round and landing the next. Nothing on a foe
-## already held.
+## A climb's dive as a threat now (Foe.climbs: on the ground its foe gains Aloft, and the next turn
+## it hits): its blow, on every machine for a blow at every machine, at COUNTDOWN_DISCOUNT for the
+## round it waits. What a kill, a Suppress or a Disrupt on the ground stops; nothing for a foe that
+## is not climbing.
+static func climb_threat(f: Foe, sk: Skirmish = null) -> float:
+	if not f.climbing() or not f.alive():
+		return 0.0
+	var machines: int = sk.live_mechs().size() if sk != null and f.has_keyword(f.action, "all") else 1
+	var blow := f.damage_of(f.action, sk.incoming_rally(f) if sk != null else 0)
+	return float(blow * f.strikes() * machines) * COUNTDOWN_DISCOUNT
+
+
+## What stopping a foe's next action is worth (a Suppress): this round's blow, or the dive a climb
+## stopped on the ground never brings, of which a move its Countdown reached 0 for keeps the most,
+## held a round and landing the next. Nothing on a foe already held.
 static func suppress_worth(sk: Skirmish, f: Foe) -> float:
 	if f.is_suppressed() or (sk != null and sk.cleanse_frees(f)):
 		return 0.0   # held already, or a cleanse picked on it lifts the stun before it acts (26 November)
-	var now := _threat_now(f, sk)
+	var now := _threat_now(f, sk) + climb_threat(f, sk)
 	return now * (1.0 - COUNTDOWN_DISCOUNT) if f.uses_count() else now
 
 

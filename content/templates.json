@@ -135,6 +135,7 @@
   {"id": "move.last_act", "text": "Lands the moment it falls", "fills": []},
   {"id": "move.once", "text": "Once a fight", "fills": []},
   {"id": "move.countdown", "text": "Countdown {n}", "fills": ["n"]},
+  {"id": "move.climbs", "text": "Gain Aloft, then hit next turn", "fills": []},
   {"id": "move.or", "text": "{first} or {next}", "fills": ["first", "next"]},
   {"id": "aim.strongest", "text": "the sturdiest Frame (Shield+Hull)", "fills": []},
   {"id": "aim.weakest", "text": "the flimsiest Frame (Shield+Hull)", "fills": []},

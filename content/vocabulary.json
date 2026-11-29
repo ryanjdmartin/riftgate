@@ -1905,10 +1905,10 @@
    "id": "countdown",
    "category": "foe",
    "name": "Countdown",
-   "codex": "Round Start: Reduce stacks by 1.\nAt 0: {sprite} uses {move} this round.",
+   "codex": "Round Start: Reduce stacks by 1.\nAt 0 stacks: {sprite} uses {move} this round.",
    "status": "implemented",
    "design": {
-    "holes": "Ryan's line, 29 November: \"Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.\" A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move gathers or winds up (his, the same day: \"What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety\"). Kept only where thematic and really lethal (his: \"to earn that, it needs to be REALLY lethal\"): the Obsidian Tyrant's Firestorm (\"this is a detonation so the countdown makes sense, especially since it has no particular target\"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so at 0 either holds the counted move a round. {sprite} is the Sprite open, by name, \"the Sprite\" in the list; {move} the move it counts toward, \"the move\" in the list."
+    "holes": "Ryan's line, 29 November: \"Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.\", its threshold in the standard's form (rule 10's At N stacks). A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move winds up in reach (his, the same day: \"What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety\"). Kept only where thematic and really lethal (his: \"to earn that, it needs to be REALLY lethal\"): the Obsidian Tyrant's Firestorm (\"this is a detonation so the countdown makes sense, especially since it has no particular target\") and the Balloon's Self-Destruct (\"Self destruct should still be a countdown, but in the same way as firestorm\"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun holds the counted move a round, and so does a Disrupt where one lands (none lands on the Tyrant then: its immunity). {sprite} is the Sprite open by its name with its article (the Balloon, the Obsidian Tyrant), \"the Sprite\" in the list; {move} the move it counts toward, \"the move\" in the list."
    }
   },
   {
@@ -2245,15 +2245,15 @@
    "id": "aloft",
    "category": "status",
    "name": "Aloft",
-   "codex": "Cannot be targeted or hit. Other statuses still count down.",
-   "status": "planned",
+   "codex": "Cannot be targeted or hit. Other statuses still count down.\nAfter Hit: Remove Aloft.",
+   "status": "implemented",
    "design": {
-    "holes": "Ryan, 16 November: \"I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape.\" And 17 November: \"I'd say the roc doesn't get splashed while aloft.\" Planned since 29 November: it was worn while the Rocs' Stoop gathered, and no move gathers now (his, of the wind-ups: \"None of these are even close to threatening enough to warrant that\"), so nothing grants it. The engine still runs it (Effects.STATUS aloft, Skirmish.out_of_reach): what it carries is its own, a web and a Mine on it included, and nothing new reaches it, with an aim or without. A form that would keep the climb with no turn taken off: Aloft from the Round Start its Stoop is its move until the Stoop lands, so the answer is a defence, never a kill. The name is a working one, his to change.",
+    "holes": "Ryan, 16 November: \"I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape.\" And 17 November: \"I'd say the roc doesn't get splashed while aloft.\" 29 November: \"Jump and the climb should both grant aloft and then hit the next turn. Those shouldn't have changed, they're different because the unit isn't just sitting there trying to get killed while it charges up.\" Content: aloft on a blow (Foe.climbs), the Rocs' Stoop and the Lancer's Jump: used on the ground its foe gains Aloft and lands nothing, and the next turn, up, its move holds and hits, then Aloft goes. Built on his second ruling as nothing new reaching it at all, with an aim or without, so equipment over every foe passes it by as a blast does and nothing breaks off a climb once it is up; what it carries is its own, a web and a Mine on it included, and a web's stun holds the dive a round. The name is a working one, his to change.",
     "table": {
      "kind": "buff",
      "on": "foe",
      "stacks": "No",
-     "lasts": "Nothing grants it today"
+     "lasts": "From the turn its move climbs until that move hits, the next turn"
     }
    }
   },
@@ -2293,7 +2293,7 @@
    "id": "knell",
    "category": "status",
    "name": "Knell",
-   "codex": "Turn End: Reduce stacks by 1.\nAt 0: Take a hit for 18 damage.",
+   "codex": "Turn End: Reduce stacks by 1.\nAt 0 stacks: Take a hit for 18 damage.",
    "status": "implemented",
    "design": {
     "holes": "The Reaper's doom (Ryan, 29 November: \"Both deaths knell and omen, to me, sound like statuses that the boss would apply to a target\"; \"apply a debuff that ticks down at the end of the target's turn. Two stacks, leaves you two turns to deal with it, maybe risking a reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their turns\"). Its blow is its own (Effects.STATUS knell's blow), a placeholder. It strikes after its caster falls, a status laid being its carrier's own. A Cleanse lifts it and a Ward turns it away. The text is a session's draft.",
@@ -2309,7 +2309,7 @@
    "id": "omen",
    "category": "status",
    "name": "Omen",
-   "codex": "Turn End: Reduce stacks by 1.\nAt 0: Take a hit for 12 damage.",
+   "codex": "Turn End: Reduce stacks by 1.\nAt 0 stacks: Take a hit for 12 damage.",
    "status": "implemented",
    "design": {
     "holes": "The Augur's doom, the Knell's shape (Ryan, 29 November). Its blow is its own, a placeholder. Her Harvest is a blow at every machine of its own and reads no Omen (his: \"that's just flavour text you wrote as mechanically it has nothing to do with Omen right now\"). The text is a session's draft.",
@@ -2325,7 +2325,7 @@
    "id": "approach",
    "category": "status",
    "name": "Approach",
-   "codex": "Resolve: Reduce stacks by 1.\nAt 0: Chef's Knife unlocks. No other move is used after.",
+   "codex": "Resolve: Reduce stacks by 1.\nAt 0 stacks: Chef's Knife unlocks. No other move is used after.",
    "status": "implemented",
    "design": {
     "holes": "The Pilgrim's walk, the Tonberry's (Ryan, 29 November: \"Tonberry I think is more of a countdown to UNLOCK it's stab move. After which it can stab as much as it wants. That's more or less how the original worked\"; of a countdown kept, \"to earn that, it needs to be REALLY lethal\"). 3 stacks from the fight's start, a placeholder; the knife's number is his to raise. An Ability: nothing strips it. It names the Chef's Knife, the one move locked behind it today; another carrier would take a fill. The text is a session's draft.",

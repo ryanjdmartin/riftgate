@@ -1200,14 +1200,16 @@ On a foe:
   back up once, whole, in its own slot, unless it self-destructed: once the spend that felled
   it is done, or at once to a tick; its round is over, as a split's half's is, and it comes back
   with no Mine. A Purge on the hit that fells it strips it first.
-- **Aloft** (buff, planned: nothing grants it, since no move gathers; a working name): the foe
+- **Aloft** (buff, a climbing foe's: the Rocs' Stoop, the Lancer's Jump; a working name): the foe
   is out of the team's reach. No die may be dropped on it, as a spend's target or a Swap's
   second, and nothing a spend lands with no aim reaches it either: a neighbour's Spread, a blow
   or a mark at every foe, Chain's ping, a Mine's blast beside it, a web's catch, a spill or a
   shove from the foe in front. What it carries is its own, which is what parts it from Phased:
   its Ablate and Vitriol tick and damage it, a web on it bursts on it and a Mine on it blows on
-  it. The foe is drawn as what no die reaches is, faint under a dashed edge, higher over its
-  shadow.
+  it. It begins as the move climbs, in the Sprites' turn of the round it was announced, and ends
+  after the move hits the next turn (After Hit). Nothing breaks off the climb once it is up; a
+  stun it carries up, a web's, holds the move a round, and the climb with it. The foe is drawn as
+  what no die reaches is, faint under a dashed edge, higher over its shadow.
 - **Numbed** (buff): the rounds until one stun lands. A stun on a Numbed foe strips a stack and
   lands nothing, so a foe with Numbed N takes N+1 stuns in a round. As a stunned foe recovers it
   gains its stun resist in stacks (content's `resist`; by its kind when content says none: 1, a
@@ -1423,15 +1425,20 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   Ability on its chip) announces its blow alone while a buff stands on it or a move announced
   ahead of it this round will lay one on it (a wall beside it, a brace, a rally or a Ward on
   every foe), and anything but its blow while none does. No foe flees the field but a loot-runner whose prize goes with it (the
-  one shape a flee may take; none is built, and no move flees). Every move lands the round it
-  is announced: none gathers or winds up, a turn taken off being a round the player plays in
-  safety. A blow may come by a Countdown instead of the roll, where it is thematic and really
-  lethal (the Obsidian Tyrant's Firestorm): a count on a chip, begun the first Round Start the
-  move's condition holds with no count running, at the move's count; a stack goes each Round
-  Start after while the foe acts as ever, and at 0 the move is its move that round. Used, the
-  count is done, to begin again the next Round Start its condition holds. A stun or a Disrupt
-  turns the round's move alone, so neither moves the count, and at 0 either holds the counted
-  move a round. A move may name a follow-up: once it lands, the
+  one shape a flee may take; none is built, and no move flees). A move lands the round it is
+  announced: none winds up where it can be hit, a turn taken off in reach being a round the
+  player plays in safety. A blow may climb (the Rocs' Stoop, the Lancer's Jump): announced on the
+  ground it draws no pick and lands nothing, and as its turn comes its foe gains Aloft (Aloft,
+  above); the next round the move holds, its pick drawn then, and it hits and comes down. The
+  round it is announced is the window: a kill, a Suppress or a Disrupt there takes the climb and
+  the hit with it. A blow may come by a Countdown instead of the roll, where it is thematic and
+  really lethal (the Obsidian Tyrant's Firestorm, the Balloon's Self-Destruct): a count on a chip,
+  begun the first Round Start the move's condition holds with no count running, at the move's
+  count; a stack goes each Round Start after while the foe acts as ever, and at 0 the move is its
+  move that round. Used, the count is done, to begin again the next Round Start its condition
+  holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun
+  holds the counted move a round, and so does a Disrupt where it lands (it lands on no foe immune
+  to it: An immunity, below, the Tyrant through Firestorm). A move may name a follow-up: once it lands, the
   move it names is its foe's next round's intent (the Matador's Red Capote, then Andalucia); a
   follow-up comes only that way, never by the roll, and a Suppress on the first move, or a
   Disrupt that turns it, means it never comes; once announced it cannot be Disrupted, only

@@ -49,9 +49,10 @@ Moved here from the briefs README's Aphelion bench with this brief.
   Lure, by its machine leaving the fight, or by a Disrupt. A redirect would be a fourth way, so it
   goes into that rule.
 - **Countdowns are built**: a Suppress holds one for a round, and a Disrupt breaks it off. A delay
-  is therefore a countdown on the foe, and its chip must read as ours. (29 November: no move gathers
-  now, the Countdown a count at Round Start toward one boss's move while it fights on, so the gather
-  a delay would have reused is gone and a delay is a mechanism of its own.)
+  is therefore a countdown on the foe, and its chip must read as ours. (29 November: no move winds up
+  in reach now; a climb, Aloft one turn and hitting the next, and a Countdown at Round Start while
+  its Sprite fights on are the two shapes left, so the gather a delay would have reused is gone and
+  a delay is a mechanism of its own.)
 - **A delay is a stun on a foe the team kills before the blow lands**, so it is priced as one (the
   stun row).
 - **Phased is built** (the Swallowtail's Mooring Screens, charged): cannot act, take damage or be

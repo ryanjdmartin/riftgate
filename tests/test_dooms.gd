@@ -6,10 +6,12 @@ extends TestCase
 ## and striking at the end of its second ("Two stacks, leaves you two turns to deal with it, maybe
 ## risking a reboot, and on the end of turn 2 it strikes with an animation, then the enemies take
 ## their turns"); the Pilgrim's Approach, unlocking its knife ("a countdown to UNLOCK it's stab
-## move. After which it can stab as much as it wants"); the moves that wound up, landing as
+## move. After which it can stab as much as it wants"); the moves that wound up in reach, landing as
 ## announced (his: "every turn taken off by the enemy is a significant chunk of the fight played in
-## complete safety"); and the Firestorm's Countdown, run at Round Start while the Tyrant acts ("Round
-## Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round").
+## complete safety"), the climbs aside ("Jump and the climb should both grant aloft and then hit the
+## next turn"); and the Countdowns, run at Round Start while their Sprite acts ("Round Start: Reduce
+## stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"; "Self destruct should still be
+## a countdown, but in the same way as firestorm").
 
 const L := Face.Reach.DIRECT
 
@@ -83,25 +85,74 @@ func test_the_pilgrims_knife_opens_after_its_approach_and_is_its_only_move_after
 	assert_eq(str(legal[0].get("id", "")), knife, "the knife, its only move after")
 
 
+## A content foe's move by its id, alone on its list.
+func _only(foe: Foe, id: String) -> Dictionary:
+	for a in foe.actions:
+		if str(a.get("id", "")) == id:
+			foe.actions = [a]
+			foe.action = a
+			return a
+	return {}
+
+
 func test_a_move_that_wound_up_lands_the_round_it_is_announced() -> void:
 	var db := ContentDB.load_default()
+	var needler := db.make_foe("great_needler")
+	var volley := _only(needler, "thousand_needles")
+	assert_false(volley.is_empty(), "the Great Needler's Thousand Needles")
+	assert_true(Foe.countdown_of(volley) == 0 and not Foe.climbs(volley), "no count of its own, and no climb")
+	var u := _mech("A", 0, 500)
+	var sk := _fight([u], [needler])
+	sk.start_round()
+	assert_false(needler.counting(), "nothing counts")
+	var hull := u.hull
+	sk.end_round()
+	assert_eq(hull - u.hull, needler.damage_of(volley), "it landed the round it was announced")
+
+
+func test_the_lancers_jump_climbs_and_hits_the_next_turn() -> void:
+	var db := ContentDB.load_default()
 	var lancer := db.make_foe("lancer")
-	var jump: Dictionary = {}
-	for a in lancer.actions:
-		if str(a.get("id", "")) == "jump":
-			jump = a
-	assert_false(jump.is_empty(), "the Lancer's Jump")
-	assert_eq(Foe.countdown_of(jump), 0, "no count of its own")
-	lancer.actions = [jump]
-	lancer.action = jump
+	var jump := _only(lancer, "jump")
+	assert_true(Foe.climbs(jump), "the Jump climbs")
 	var u := _mech("A", 0, 500)
 	var sk := _fight([u], [lancer])
 	sk.start_round()
-	assert_false(lancer.counting(), "nothing counts")
-	assert_eq(str(lancer.action.get("id", "")), "jump", "its Jump announced")
 	var hull := u.hull
 	sk.end_round()
-	assert_eq(hull - u.hull, lancer.damage_of(jump), "and landed that round")
+	assert_eq(u.hull, hull, "the round it is announced it leaves the ground, landing nothing")
+	assert_true(Effects.has(lancer, "aloft"), "Aloft")
+	sk.start_round()
+	sk.end_round()
+	assert_eq(hull - u.hull, lancer.damage_of(jump), "and comes down on the next")
+	assert_false(Effects.has(lancer, "aloft"), "on the ground again")
+
+
+func test_the_balloons_self_destruct_counts_down_once_it_is_hurt() -> void:
+	var db := ContentDB.load_default()
+	var balloon := db.make_foe("balloon")
+	var burst: Dictionary = {}
+	for a in balloon.actions:
+		if str(a.get("id", "")) == "self_destruct":
+			burst = a
+	var n := Foe.countdown_of(burst)
+	assert_true(n > 0, "its Self-Destruct comes by a Countdown: %d" % n)
+	var sk := _fight([_mech("A", 0, 900), _mech("B", 0, 900)], [balloon])
+	sk.start_round()
+	assert_false(balloon.counting(), "whole, nothing counts (its condition, below half)")
+	sk.end_round()
+	balloon.hp = maxi(1, balloon.hp_max / 2 - 1)
+	sk.start_round()
+	assert_true(balloon.counting() and balloon.charge == n, "hurt, the count begins at its number")
+	assert_ne(str(balloon.action.get("id", "")), "self_destruct", "and it acts as ever meanwhile")
+	for i in range(n):
+		sk.end_round()
+		if not balloon.alive():
+			break
+		sk.start_round()
+	assert_true(balloon.uses_count(), "at 0 it uses Self-Destruct this round")
+	sk.end_round()
+	assert_false(balloon.alive(), "and bursts")
 
 
 func test_the_firestorm_counts_from_its_queens_fall_while_the_tyrant_acts() -> void:
@@ -132,5 +183,7 @@ func test_the_firestorm_counts_from_its_queens_fall_while_the_tyrant_acts() -> v
 	assert_true(tyrant.uses_count(), "at 0 the Tyrant uses Firestorm this round")
 	var fills: Dictionary = {"countdown": {"N": tyrant.charge, "sprite": tyrant.display_name, "move": str(storm.get("name", ""))}}
 	var tip := KeywordTip.filled("countdown", str(db.vocabulary["countdown"]["codex"]), fills)
-	assert_true(tip.contains("At 0: %s uses %s this round." % [tyrant.display_name, str(storm.get("name", ""))]), "and the tip says so, by name: %s" % tip)
-	assert_true(KeywordTip.filled("countdown", str(db.vocabulary["countdown"]["codex"]), {}).contains("At 0: The Sprite uses the move this round."), "the list's tip names neither")
+	assert_true(tip.contains("At 0 stacks: %s uses %s this round." % [tyrant.display_name, str(storm.get("name", ""))]), "and the tip says so, by name: %s" % tip)
+	var bomb := KeywordTip.filled("countdown", str(db.vocabulary["countdown"]["codex"]), {"countdown": {"N": 0, "sprite": "the Balloon", "move": "Self-Destruct"}})
+	assert_true(bomb.contains("At 0 stacks: The Balloon uses Self-Destruct this round."), "a name with no article takes one, capitalised where the line opens: %s" % bomb)
+	assert_true(KeywordTip.filled("countdown", str(db.vocabulary["countdown"]["codex"]), {}).contains("At 0 stacks: The Sprite uses the move this round."), "the list's tip names neither")
