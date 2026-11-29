@@ -2980,8 +2980,8 @@ func test_a_buff_component_grants_its_status_through_the_round() -> void:
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(coil.describe(), "Empowered ×10", "the entry names the status and its stacks")
-	assert_eq(coil.number_text(), "×10", "the die shows the stacks")
+	assert_eq(coil.describe(), "Empowered 10", "the entry names the status and its stacks, \"Name N\" (rule 16)")
+	assert_eq(coil.number_text(), "10", "the die shows the stacks, a plain number: \"×\" only means times")
 	assert_true(coil.on_machines() and coil.is_equipment(), "a buff is equipment, spent on a machine")
 	assert_true(sk.assign(0, sk.mechs[1]), "spent on B")
 	assert_eq(Effects.stacks_of(b, "overcharged"), 10, "ten stacks on B")
@@ -8670,7 +8670,7 @@ func test_a_stepping_die_spins_once_then_steps_on_every_roll() -> void:
 func test_an_instant_entry_rolls_true_and_may_land_on_itself() -> void:
 	var spin := Face.from_dict({"kind": "buff", "status": "spun_up", "stacks": 1, "targets": "self", "keywords": ["instant"]})
 	assert_true(spin.has(K.INSTANT) and not spin.has_unique_rule(), "a keyword, never the star")
-	assert_eq(spin.describe(), "Spun Up ×1 instant (self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
+	assert_eq(spin.describe(), "Spun Up 1 instant (self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
 	for stepping in [true, false]:
 		var landed := {}
 		var said := ""

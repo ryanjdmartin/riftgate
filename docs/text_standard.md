@@ -199,8 +199,9 @@ weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
 - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
-"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Its build
-needs his eye on the phone.
+"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Built on the
+chips, their readouts ("Brittle 2"), the die's equipment and the codex; his eye on the phone is the
+to-do's.
 
 **18. A readout says what kind of act it is, by its name.** (settled 28 November: his mark, with his change)
 Attack N, Buff or Debuff, the same three words on both sides, in the title bar or on the line under
