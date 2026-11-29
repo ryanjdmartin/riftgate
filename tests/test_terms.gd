@@ -259,13 +259,13 @@ func test_a_tip_fills_the_sum_its_unit_carries() -> void:
 func test_every_tip_keeps_the_standards_shape() -> void:
 	var db := ContentDB.load_default()
 	var gone := RegEx.new()
-	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled)\\b")
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")   # "entry" since 29 November: "Go with component everywhere"
 	# Damage lands three ways, each its verb (Ryan, 24 November: "I like hit for N, suffer N damage,
 	# and lose N hull as the format examples that we want"): "take N damage" says none of them.
 	var took := RegEx.new()
 	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
 	var labels := ["Turn Start", "Turn End", "Round End", "Commit", "On Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
-		"When defeated", "On Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "On Suppressed", "On Burrowed",
+		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Suppressed", "Burrowed",
 		"Hit By Weapon", "Hit"]
 	var shown := 0
 	for kind in PauseMenu.GLOSSARY:
@@ -299,6 +299,9 @@ func test_every_tip_keeps_the_standards_shape() -> void:
 				else:
 					in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
 				assert_false(line.begins_with("On Hit:") or line.begins_with("On Weapon Hit:"), "%s: a grant's hit is \"Hit:\" in its block, a component's own too (rule 41): %s" % [id, line])
+				# A carrier's own event is bare too (Ryan's mark of 28 November, B: "Reboot:",
+				# "Suppressed:", "Burrowed:"), so no line of a tip opens with "On".
+				assert_false(line.begins_with("On "), "%s: an event is bare, never \"On X\" (rule 10): %s" % [id, line])
 				if str(kind[0]) == "status" and line.contains("{N}"):
 					assert_true(line.contains("per stack ({N})"), "%s: a status's {N} follows a per-stack amount: %s" % [id, line])
 				for label in labels:
@@ -396,6 +399,6 @@ func test_a_payoffs_number_is_its_statuss_own() -> void:
 	var db := ContentDB.load_default()
 	var tip := func(id: String) -> String: return str(db.vocabulary[id].get("codex", ""))
 	assert_true(tip.call("paradox").contains("At %d or more stacks" % int(Effects.STATUS["paradox"]["count"])), "Paradox's count: %s" % tip.call("paradox"))
-	assert_true(tip.call("sonic_needle").contains("At %d or more stacks: Chain %d fires" % [int(Effects.STATUS["sonic_needle"]["at"]), int(Effects.STATUS["sonic_needle"]["chain"])]), "the needle's count and Chain: %s" % tip.call("sonic_needle"))
+	assert_true(tip.call("sonic_needle").contains("At %d or more stacks: The Echidna fires Chain %d" % [int(Effects.STATUS["sonic_needle"]["at"]), int(Effects.STATUS["sonic_needle"]["chain"])]), "the needle's count and Chain: %s" % tip.call("sonic_needle"))
 	assert_eq(tip.call("essence").count("per %d Essence" % int(Effects.STATUS["essence"]["step"])), 2, "Essence's step, on both its flares: %s" % tip.call("essence"))
 

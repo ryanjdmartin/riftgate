@@ -11,8 +11,8 @@ const DIR := "res://content/"
 const MAX_AUTHORED_KEYWORDS := 3    # per authored face; upgrades may exceed this at runtime
 ## The machine buffs a spend may lay on its own machine (Face.self_statuses; the Storm Petrel's
 ## Hardlight Pulse and its branches, a Ward on itself in its Defence direction since 18 November;
-## the Macaque's offhand, its Beam Buckler's Barrier, Ward and Parry, Ryan, 19 November).
-const SELF_GRANTS := ["hardened", "ward", "charged", "supercooled", "primed", "overcharged", "braced", "regenerating", "barrier", "parry"]
+## the Macaque's offhand, its Beam Buckler's Barrier, Ward and Buckler Up, Ryan, 19 and 29 November).
+const SELF_GRANTS := ["hardened", "ward", "charged", "supercooled", "primed", "overcharged", "braced", "regenerating", "barrier", "buckler_up"]
 const MAX_MOVE := 6                 # a move in hexes, chassis or foe, is 1 to this (a placeholder bound, 28 October)
 ## The caveats a hunting composition may name (`hunts`): whom its pack locks. The fastest left on
 ## 16 November with nothing hunting by it (the rule of 12 November).
@@ -496,7 +496,7 @@ func make_foe(foe_id: String) -> Foe:
 	f.drains = bool(d.get("drains", false))   # its own too: every blow of its regrows what it took from the hull (the Vampire Lord's, 16 November)
 	f.strikes_when_buffed = bool(d.get("strikes_when_buffed", false))   # it strikes only with a buff on it or coming (the goblins', 20 November)
 	# What never lands on it (17 November, on Ryan's yes to the bench's rows): a Suppress or a
-	# Disrupt, always (true) or while the move it names gathers.
+	# Disrupt, always (true) or while the move it names is its move.
 	var im = d.get("immune", null)
 	if im is Dictionary:
 		for k in (im as Dictionary).keys():
@@ -540,9 +540,11 @@ func make_foe(foe_id: String) -> Foe:
 				if a.has(k):
 					act[k] = int(a[k])   # the stacks the rider lays a blow
 			if a.has("countdown"):
-				act["countdown"] = int(a["countdown"])
+				act["countdown"] = int(a["countdown"])   # the move comes by a Countdown of that many stacks alone (Skirmish._tick_countdown; the Obsidian Tyrant's Firestorm, the Balloon's Self-Destruct, 29 November)
 			if bool(a.get("aloft", false)):
-				act["aloft"] = true   # its foe is Aloft while the move gathers: no die may be dropped on it (the Roc's Stoop, 16 November)
+				act["aloft"] = true   # the move climbs: Aloft on the ground, the hit the next turn (Foe.climbs; the Rocs' Stoop, the Lancer's Jump)
+			if a.has("unlocks_after"):
+				act["unlocks_after"] = int(a["unlocks_after"])   # shut behind an Approach of that many stacks, then the foe's only move (the Pilgrim's Chef's Knife, 29 November)
 			if a.has("power"):
 				act["power"] = str(a["power"])   # a borrowed swing: its number is a status of the foe's own, what it took (30 October; Appropriated since 16 November)
 			if a.has("per_kill"):
@@ -559,6 +561,8 @@ func make_foe(foe_id: String) -> Foe:
 				act["refill"] = true   # a summon that calls back only what its pack has lost (the Wild Huntsman's Horn, 20 November)
 			if a.has("rounds"):
 				act["rounds"] = int(a["rounds"])   # a golden rage's rounds
+			if a.has("doom"):
+				act["doom"] = str(a["doom"])   # the doom it lays (the Reaper's Knell, the Augur's Omen, 29 November)
 		# What the move does also (16 November: a move is a short list of steps), each a special's
 		# effect with the fields it reads, speaking under the move's name.
 		var also := Foe.also_from(a.get("also", null), str(act["name"]))
@@ -3158,6 +3162,8 @@ func _validate_actions(where: String, f: Dictionary, errs: Array[String]) -> voi
 		# Huntsman's Horn: "a fallen rider rides back"), never more of the kind than rode out.
 		if a.has("refill") and (not (a["refill"] is bool) or str(a.get("effect", "")) != "summon"):
 			errs.append("%s: refill is true on a summon, which then calls back only what its pack has lost" % aw)
+		if a.has("countdown_shown"):
+			errs.append("%s: countdown_shown is gone (29 November): every Countdown shows on a chip" % aw)
 		if str(a.get("status", "")) == "implemented":
 			if str(a.get("kind", "")) != "attack":
 				# A defend, buff or debuff names an effect the engine runs and the fields it reads.
@@ -3175,7 +3181,7 @@ func _validate_actions(where: String, f: Dictionary, errs: Array[String]) -> voi
 							errs.append("%s: a cleanse's condition, if any, is ally_marked, got '%s'" % [aw, str(w)])
 				if int(a.get("weight", 1)) < 1:
 					errs.append("%s: value cannot be negative; count and weight are at least 1" % aw)
-				for key in ["factor", "strikes", "keywords", "countdown", "aloft"] + Foe.NUMBERED_RIDERS:
+				for key in ["factor", "strikes", "keywords", "countdown", "aloft", "unlocks_after"] + Foe.NUMBERED_RIDERS:
 					if a.has(key):
 						errs.append("%s: '%s' belongs to an attack action" % [aw, key])
 			else:
@@ -3196,13 +3202,17 @@ func _validate_actions(where: String, f: Dictionary, errs: Array[String]) -> voi
 					errs.append("%s: strikes must be at least 1" % aw)
 				if int(a.get("weight", 1)) < 1:
 					errs.append("%s: weight must be at least 1" % aw)
+				# A move a Countdown counts toward (29 November) comes at its 0 alone, a count on a chip
+				# from its first Round Start with its condition holding.
 				if a.has("countdown") and (int(a["countdown"]) < 1 or int(a["countdown"]) > 5):
-					errs.append("%s: countdown is the rounds a move gathers before it lands, 1 to 5" % aw)
-				# A move that climbs takes its foe out of the dice's reach while it gathers (16
-				# November, the Roc's Stoop): it gathers a round, so the round it is announced stays
-				# the window, and no longer, so no foe is out of reach two turns running.
-				if a.has("aloft") and (not (a["aloft"] is bool) or int(a.get("countdown", 0)) != 1):
-					errs.append("%s: aloft is true on a blow that gathers one round (countdown 1): its foe cannot be targeted while it climbs" % aw)
+					errs.append("%s: countdown is the stacks a Countdown toward the move starts at, 1 to 5" % aw)
+				# A move that climbs (29 November: "Jump and the climb should both grant aloft and then
+				# hit the next turn") takes two of its foe's turns, so it waits on no count as well.
+				if a.has("aloft") and (not (a["aloft"] is bool) or a.has("countdown")):
+					errs.append("%s: aloft is true on a blow with no countdown: it climbs one turn and hits the next" % aw)
+				# A move locked behind an Approach (29 November) waits that many of its foe's moves.
+				if a.has("unlocks_after") and (int(a["unlocks_after"]) < 1 or a.has("countdown")):
+					errs.append("%s: unlocks_after is the moves its foe makes before it opens, 1 or more, on a move with no countdown" % aw)
 				for k in a.get("keywords", []):
 					if Foe.SPECIALS_ONLY.has(str(k)):
 						errs.append("%s: '%s' is a special, never a rider on a blow (28 October)" % [aw, k])
@@ -3273,6 +3283,14 @@ static func _all_effects() -> Array:
 ## One effect's own fields, as the engine reads them: a special's, or a step's of a move's
 ## `also`, by the same rules. `a` carries the effect's fields (value, foe, count, rounds).
 func _validate_effect(aw: String, a: Dictionary, effect: String, errs: Array[String]) -> void:
+	# A doom (29 November) names the one it lays, and its stacks are its clock: value, 1 or more.
+	if effect == "doom":
+		if not Effects.DOOMS.has(str(a.get("doom", ""))):
+			errs.append("%s: a doom names the one it lays: doom, one of %s" % [aw, ", ".join(Effects.DOOMS)])
+		if int(a.get("value", 0)) < 1:
+			errs.append("%s: a doom's value is its stacks, its turns to strike: 1 or more" % aw)
+	elif a.has("doom"):
+		errs.append("%s: 'doom' belongs to a doom move" % aw)
 	# A priming and a regrowth say their number; a Barrier and a Ward say none (28 October).
 	if (effect == "prime" or effect == "regenerate") and int(a.get("value", 0)) < 1:
 		errs.append("%s: %s says its number: value, 1 or more" % [aw, effect])
@@ -3442,22 +3460,22 @@ func _validate_foes(errs: Array[String]) -> void:
 					errs.append("%s: strikes_when_buffed needs a blow for the rounds it holds a buff and a move that is no blow for the rest" % where)
 		# An immunity (Ryan, 15 November: "not as a blanket for all bosses, but for ones who need
 		# it for their fight to actually do something"): an Ability on the unit, a Suppress or a
-		# Disrupt that never lands on it, always or while the move it names gathers.
+		# Disrupt that never lands on it, always or while the move it names is its move.
 		if f.has("immune"):
 			var im = f["immune"]
 			if not (im is Dictionary) or (im as Dictionary).is_empty():
-				errs.append("%s: immune is an object: %s, each true or the id of a move of its own that gathers" % [where, " or ".join(Foe.IMMUNITIES)])
+				errs.append("%s: immune is an object: %s, each true or the id of a move of its own" % [where, " or ".join(Foe.IMMUNITIES)])
 			else:
 				for k in (im as Dictionary).keys():
 					if not Foe.IMMUNITIES.has(str(k)):
 						errs.append("%s: immune knows %s, got '%s'" % [where, ", ".join(Foe.IMMUNITIES), str(k)])
 					elif not (im[k] is bool and im[k]):
-						var gathers := false
+						var owns := false
 						for a in f.get("actions", []):
-							if a is Dictionary and str(a.get("id", "")) == str(im[k]) and int(a.get("countdown", 0)) > 0 and str(a.get("status", "")) == "implemented":
-								gathers = true
-						if not gathers:
-							errs.append("%s: immune %s is true, or the id of a move of its own that gathers (a countdown), got '%s'" % [where, str(k), str(im[k])])
+							if a is Dictionary and str(a.get("id", "")) == str(im[k]) and str(a.get("status", "")) == "implemented":
+								owns = true
+						if not owns:
+							errs.append("%s: immune %s is true, or the id of a move of its own, immune while it is its move, got '%s'" % [where, str(k), str(im[k])])
 		# A foe has no aim of its own (Ryan, 17 November: "the heat target is a property of the
 		# attack, not the dragon itself"): the word goes on the move.
 		if f.has("aim"):

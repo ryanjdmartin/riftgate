@@ -1321,7 +1321,7 @@
        ]
       },
       {
-       "description": "Its Beam Shield becomes the Beam Buckler, granting Barrier, Ward and Parry; its Aile Booster becomes the Aile Blitzer, its next weapon fired ignoring armour as well.",
+       "description": "Its Beam Shield becomes the Beam Buckler, granting Barrier, Ward and Buckler Up; its Aile Booster becomes the Aile Blitzer, its next weapon fired ignoring armour as well.",
        "effects": [
         {
          "trigger": "static",
@@ -1329,7 +1329,7 @@
          "id": "beam_buckler",
          "slot": "shield",
          "name": "Beam Buckler",
-         "description": "Gain Barrier, Ward, and Parry.",
+         "description": "Gain Barrier, Ward, and Buckler Up.",
          "riders": [
           {
            "trigger": "static",
@@ -1346,7 +1346,7 @@
           {
            "trigger": "static",
            "effect": "self_status",
-           "status": "parry",
+           "status": "buckler_up",
            "value": 1
           }
          ]
@@ -2240,7 +2240,7 @@
    "passive": {
     "id": "quick_turn_avionics_relay",
     "name": "Quick-turn Avionics Relay",
-    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to an entry of the other kind. Its second action may be a reboot.",
+    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to a component of the other kind. Its second action may be a reboot.",
     "effects": [
      {
       "trigger": "static",

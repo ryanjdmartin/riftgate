@@ -278,6 +278,24 @@ const STATUS := {
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
 	# play too, so everything it carries pauses where a Phased machine's acts on it
 	# (Skirmish.paused, 16 November).
+	# The dooms a foe lays on a machine (Ryan, 29 November: "Both deaths knell and omen, to me,
+	# sound like statuses that the boss would apply to a target"; "apply a debuff that ticks down at
+	# the end of the target's turn. Two stacks, leaves you two turns to deal with it, maybe risking a
+	# reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their
+	# turns"): a stack goes as its machine's turn ends, and the last one strikes it, a hit of the
+	# doom's own number (`blow`, a status's numbers being its own), before the foes' turn
+	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's.
+	"knell": {"id": "knell", "name": "Knell", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 18,
+		"tags": ["debuff"], "effects": []},
+	"omen": {"id": "omen", "name": "Omen", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 12,
+		"tags": ["debuff"], "effects": []},
+	# The Pilgrim's walk (Ryan, 29 November: "Tonberry I think is more of a countdown to UNLOCK it's
+	# stab move. After which it can stab as much as it wants"): a foe with a move locked behind it
+	# (`unlocks_after` on the move) carries its count from the fight's start, a stack going at the
+	# Resolve of each move it makes, so a stun holds it; at none the move unlocks and is the only
+	# move it makes after (Skirmish.legal_actions).
+	"approach": {"id": "approach", "name": "Approach", "description": "A stack goes at the Resolve of each move it makes; at none its locked move unlocks.", "decay": "none", "counted": true,
+		"tags": ["ability"], "effects": []},
 	"swallowed": {"id": "swallowed", "name": "Swallowed", "description": "Out of the fight: it cannot act, take damage or be targeted, and everything it carries waits, until its rounds run out, its swallower falls, or its swallower loses a quarter of its HP.", "stacking": "renew", "decay": "round_end", "timer": true,
 		"tags": ["debuff"], "effects": []},
 	# The swallow on its way (Ryan, 22 November: "Round end, swallow it?"): the machine stays in
@@ -340,11 +358,12 @@ const STATUS := {
 	# Aloft (the Roc's climb; Ryan, 16 November: "the stoop can make it untargetable, yes. I don't
 	# think I'd call it phased though, it should still take damage from its riders, unlike phased.
 	# So it's different, should be a different buff, could be unique to the Roc for now if nothing
-	# else has that shape"): worn while a move that climbs gathers (Foe.climbs). No die may be
-	# dropped on it and nothing a spend lands with no aim reaches it (17 November: "the roc
-	# doesn't get splashed while aloft"); what it carries still wears at it
-	# (Skirmish.out_of_reach). The name is a working one, his to change.
-	"aloft": {"id": "aloft", "name": "Aloft", "description": "Out of reach while it climbs: no die can be dropped on it, and nothing aimed elsewhere reaches it. What it carries still wears at it. It comes down as it strikes.", "decay": "none", "stacking": "renew",
+	# else has that shape"): worn while the Rocs' Stoop gathered, and granted by nothing since the
+	# wind-ups went (29 November; its term planned). No die may be dropped on it and nothing a
+	# spend lands with no aim reaches it (17 November: "the roc doesn't get splashed while
+	# aloft"); what it carries still wears at it (Skirmish.out_of_reach). The name is a working
+	# one, his to change.
+	"aloft": {"id": "aloft", "name": "Aloft", "description": "Out of reach: no die can be dropped on it, and nothing aimed elsewhere reaches it. What it carries still wears at it.", "decay": "none", "stacking": "renew",
 		"tags": ["buff"], "effects": []},
 	"appropriated": {"id": "appropriated", "name": "Appropriated", "description": "The number of the piece it took off a machine: its borrowed swing lands it, and spends it.", "decay": "none", "stacking": "renew", "counted": true,
 		"tags": ["ability"], "effects": []},
@@ -585,23 +604,26 @@ const STATUS := {
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}, {"trigger": "static", "effect": "ignore_armour", "value": 1}]},
 	"aile_assault": {"id": "aile_assault", "name": "Aile Assault", "description": "The next weapon it fires reaches as Indirect, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
-	# The Beam Buckler's Parry (Ryan, 19 November: "The first weapon fired next turn gains bonus
-	# damage equal to half of all damage blocked by this machine this round (rounded down)"; what is
-	# blocked, his answer the same day: what a Barrier and armour keep off a blow, never what its
-	# shield soaks). Two states under one name. Parry, through the round it is gained: the skirmish
-	# counts what a Barrier and its armour keep off each foe's blow on it (MechState.parried), and it
-	# goes as its machine's next turn starts. Then half of that count, rounded down, stands as
-	# parry_strike, a point a stack on its next strike (19 November: "Can we change it to 'next
-	# strike' instead?"), the first blow of the first weapon it fires that turn by the strike order,
-	# on its target, in Empowered's place in the blow; that weapon lifts it, and it goes as the turn
-	# ends if none fires.
-	"parry": {"id": "parry", "name": "Parry", "description": "What a Barrier and its armour keep off foes' blows this round is counted; next turn, its next strike deals half of it more, rounded down.", "decay": "round", "single": true, "stacking": "renew",
+	# The Beam Buckler's guard and its return (Ryan, 19 November: "The first weapon fired next turn
+	# gains bonus damage equal to half of all damage blocked by this machine this round (rounded
+	# down)"; what is blocked, his answer the same day: what a Barrier and armour keep off a blow,
+	# never what its shield soaks). Two statuses, two names, every count a stack (29 November:
+	# "Everything should be a stack"; "Let's go with 'Buckler Up' and Parry"). Buckler Up, through
+	# the round it is gained: each foe's blow on its machine gains it a stack of Parry a 2 damage its
+	# Barrier and its armour keep off that blow, rounded down a blow (his, the same day: "the numbers
+	# change was both meant as a slight nerf, and cleanup for gameplay clarity and expectations"),
+	# and it goes as its machine's next turn starts. Parry, the stacks: every hit of the next weapon
+	# its machine fires deals a point a stack more, that weapon lifting them, and they go as its
+	# turn ends if none fires.
+	"buckler_up": {"id": "buckler_up", "name": "Buckler Up", "description": "Each foe's blow on it gains it a Parry a 2 damage kept off that blow, by whatever prevents it but its shield. Goes as its next turn starts.", "decay": "round", "single": true, "stacking": "renew",
 		"tags": ["buff"], "effects": []},
-	"parry_strike": {"id": "parry_strike", "name": "Parry", "description": "Its next strike this turn deals {value} more a stack: the first weapon it fires, its first blow, on its target; that weapon lifts it, equipment leaving it standing. Gone as its turn ends.", "decay": "after_turn", "spent_by": "weapon", "counted": true, "stacking": "renew",
-		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1, "when": "first_blow"}]},
+	"parry": {"id": "parry", "name": "Parry", "description": "The next weapon it fires deals {value} more a stack on every hit, and lifts it; equipment leaves it standing. Gone as its turn ends.", "decay": "after_turn", "spent_by": "weapon", "counted": true,
+		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1, "when": "weapon"}]},
 }
 ## The statuses a buff component may grant: the machines' own (Braced is a foe's too, from its
 ## brace), never one only a foe carries.
+## The dooms a foe lays on a machine, each striking as its last stack goes (29 November).
+const DOOMS := ["knell", "omen"]
 const MECH_STATUSES := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost", "aile_blitz", "aile_assault"]
 
 
@@ -1595,6 +1617,42 @@ static func damage_taken(u, amount: int, source = null, weapon: bool = false, ai
 			"multiply_damage_taken":
 				mult *= pow(float(eff.get("value", 1)), n)
 	return maxi(0, int(roundf((amount + add) * mult)))
+
+
+## What the reductions a unit carries keep off a blow of `amount` (Ryan, 29 November, of Buckler
+## Up: "all forms of damage prevention, whatever that might be"): the blow with only the increases
+## it takes (Brittle, Shocked's double) less the blow with all of them (Hardened Light, a passive's
+## lower damage received), never below 0, read as damage_taken reads them. The shield's soak is no
+## prevention ("I don't think people reading would consider shield to be damage prevention"), nor
+## is armour, which the blow meets after; a caller adds what a Barrier and armour keep off.
+static func damage_reduced(u, amount: int, source = null, weapon: bool = false, aimed: bool = true, shield: int = -1) -> int:
+	if amount <= 0 and not weapon:
+		return 0
+	var add := 0.0
+	var mult := 1.0
+	var add_up := 0.0
+	var mult_up := 1.0
+	for pair in _taking_part(u, "static", null, source, {"shield": shield} if shield >= 0 else {}):
+		var eff: Dictionary = pair[0]
+		if bool(eff.get("aimed_only", false)) and not (aimed and weapon):
+			continue
+		var n: int = weight(pair[1])
+		if weapon and source != null and source.get("modifiers") != null:
+			n *= status_weight(source, (pair[1] as Modifier).id)
+		match str(eff.get("effect", "")):
+			"add_damage_taken":
+				var v := float(eff.get("value", 0)) * n
+				add += v
+				if v > 0.0:
+					add_up += v
+			"multiply_damage_taken":
+				var m := pow(float(eff.get("value", 1)), n)
+				mult *= m
+				if m > 1.0:
+					mult_up *= m
+	var up := maxi(0, int(roundf((amount + add_up) * mult_up)))
+	var all := maxi(0, int(roundf((amount + add) * mult)))
+	return maxi(0, up - all)
 
 
 ## How many times this unit's weapon strikes count each stack of `status_id` on what they hit

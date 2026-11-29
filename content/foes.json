@@ -31,7 +31,7 @@
       "actions": [
         { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "A knife from the crowd for {damage}.", "status": "implemented" },
         { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Raises a scrap shield over its neighbours: armour +{value} on itself and every foe beside it, until their next turn.", "status": "implemented" },
-        { "id": "warcry", "name": "Warcry", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" }
+        { "id": "warcry", "name": "Warcry", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "They have ranks. We do not know how they decide them. We suspect volume."
     },
@@ -53,29 +53,29 @@
       "hp": 7, "attack": 3, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
         { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
-        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" }
+        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "You hear them before the sensors do."
     },
     {
       "id": "warg", "name": "Warg", "faction": "meadow", "tier": 2,
       "design": { "fantasy": "The dire wolf's bigger cousin, the hunter of the hurt. Tier two of the wolf line." },
-      "codex": "A bigger wolf that picks the weakest machine on the field and runs it down.",
+      "codex": "A bigger wolf that picks the flimsiest machine on the field and runs it down.",
       "hp": 4, "attack": 4, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
         { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
-        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" }
+        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "The wolves learned which of us limps."
     },
     {
       "id": "alpha_warg", "name": "Alpha Warg", "faction": "meadow", "tier": 3,
       "design": { "fantasy": "The alpha, the pack's commander. Tier three of the wolf line." },
-      "codex": "The pack's leader. Its howl lifts every foe on the field, it marks one machine for the whole pack to turn on, Exposed, and it hunts the weakest machine.",
+      "codex": "The pack's leader. Its howl lifts every foe on the field, it marks one machine for the whole pack to turn on, Exposed, and it hunts the flimsiest machine.",
       "hp": 5, "attack": 5, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
         { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
-        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" },
+        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" },
         { "id": "mark_prey", "name": "Mark Prey", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The alpha marks its prey: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented" }
       ],
       "flavour": "When the big one howls, kill it or shield everyone. There is no third option."
@@ -146,7 +146,7 @@
     {
       "id": "mandragora", "name": "Mandragora", "faction": "meadow",
       "design": { "sprite": "a gnarled root creature with a screaming human face, root legs, leaves sprouting from its head", "variants": ["a gnarled pale root creature with clods of soil still clinging to its root legs, arched back mid-scream with its root arms flung wide and the mouth of its human face stretched open, leaves sprouting from its head", "a gnarled dark brown root creature crouched low on splayed root legs, lashing a long whip of root out ahead of it, its screaming human face twisted with fury, leaves sprouting from its head", "a gnarled root creature wreathed in trailing ivy with a crown of wilted purple flowers, hunched forward with its long root fingers clawed, its human face screaming", "a gnarled root creature with bark like old weathered skin and clusters of blood-red berries among the leaves on its head, lunging forward on its root legs with its root arms thrown back, its human face screaming"], "fantasy": "The screaming root, pulled up and furious.", "niche": "Back rank. Its scream leaves its killer Brittle (Ryan, 19 November: \"Mandragora can be brittle on killer for t1\"; the reroll it took until then went since \"denying rerolls is not the meadow's job, at least not on a ubiquitous enemy at a trigger you can't avoid\"), so who pulls it up is the choice: a machine no blow is drawn on this round, or one with plate to spare. Brittle 2, the least a status that halves may lay. Its lash corrupts (Ryan, 20 November: \"I'd give them corrupt on every blow. Then you have a decision to make: time the mandragora kills well to prevent the corruption bleed, or try and clear the goblins first so you're not worried about the brittle\"), the line's whole Root Lash with it." },
-      "codex": "A root with a face, and it screams. It stands behind the crowd, and its lash corrupts the entry a machine is showing; it saves the scream for when it is pulled up: the machine that kills one is left Brittle, and every blow it takes lands harder.",
+      "codex": "A root with a face, and it screams. It stands behind the crowd, and its lash corrupts the component a machine is showing; it saves the scream for when it is pulled up: the machine that kills one is left Brittle, and every blow it takes lands harder.",
       "hp": 3, "attack": 2, "rank": "back", "movespeed": 2,
       "on_death": { "act": { "name": "Scream", "effect": "brittle", "value": 2, "text": "Pulled up, it screams at its killer: Brittle ×{value}." } },
       "actions": [
@@ -157,7 +157,7 @@
     {
       "id": "mandrake", "name": "Mandrake", "faction": "meadow", "tier": 2,
       "design": { "fantasy": "The mandrake, the louder root. Tier two of the mandragora line: its scream reaches every machine (Ryan, 19 November: \"it's higher variations can brittle the whole team\")." },
-      "codex": "A mandragora with lungs. Its lash corrupts the entry a machine is showing, and its dying scream leaves every machine Brittle.",
+      "codex": "A mandragora with lungs. Its lash corrupts the component a machine is showing, and its dying scream leaves every machine Brittle.",
       "hp": 4, "attack": 3, "rank": "back", "movespeed": 2,
       "on_death": { "act": { "name": "Scream", "effect": "brittle_all", "value": 2, "text": "Pulled up, it screams: every machine Brittle ×{value}." } },
       "actions": [
@@ -184,7 +184,7 @@
       "hp": 12, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
         { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A raking claw for {damage}.", "status": "implemented" },
-        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the entry the machine shows is Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the component the machine shows is Jammed until its machine reboots.", "status": "implemented" }
       ],
       "flavour": "It is not purring. Check your instruments."
     },
@@ -195,7 +195,7 @@
       "hp": 13, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
         { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A raking claw for {damage}.", "status": "implemented" },
-        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the entry the machine shows is Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the component the machine shows is Jammed until its machine reboots.", "status": "implemented" }
       ],
       "flavour": "The first one was the kitten."
     },
@@ -206,7 +206,7 @@
       "hp": 16, "attack": 7, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
         { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A raking claw for {damage}.", "status": "implemented" },
-        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the entry the machine shows is Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the component the machine shows is Jammed until its machine reboots.", "status": "implemented" }
       ],
       "flavour": "You feel the whiskers before you see the cat."
     },
@@ -269,13 +269,13 @@
     {
       "id": "great_needler", "name": "Great Needler", "faction": "waste", "tier": 3,
       "design": { "fantasy": "The giant cactuar and its thousand needles, a countdown. Tier three of the needler line." },
-      "codex": "The big one. It gathers for two rounds and then looses every needle at once. Kill it, suppress it, or shield what it has picked. Its plain needles purge the machine before they land.",
+      "codex": "The big one. Now and then it looses every needle at once: kill it, suppress it, or shield what it has picked. Its plain needles purge the machine before they land.",
       "hp": 3, "attack": 5, "rank": "front", "movespeed": 3,
       "actions": [
         { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then exactly {damage} needles.", "status": "implemented" },
-        { "id": "thousand_needles", "name": "Thousand Needles", "kind": "attack", "factor": 2, "countdown": 2, "weight": 1, "text": "Gathers for two rounds, then {damage} needles at once.", "status": "implemented" }
+        { "id": "thousand_needles", "name": "Thousand Needles", "kind": "attack", "factor": 2, "weight": 1, "text": "", "status": "implemented" }
       ],
-      "flavour": "If it starts counting, you have two rounds."
+      "flavour": "We counted the needles afterwards. There were a thousand."
     },
     {
       "id": "antlion", "name": "Antlion", "faction": "waste",
@@ -337,7 +337,7 @@
     {
       "id": "gorgon", "name": "Gorgon", "faction": "waste", "tier": 3,
       "design": { "fantasy": "The gorgon, theft of entries by corruption on the back rank. Tier three of the cockatrice line." },
-      "codex": "The gaze that corrupts. Its peck leaves the component a machine is showing biting its owner, and its stone switches one off. Its last look is for whoever kills it: the entry that machine shows turns to stone too.",
+      "codex": "The gaze that corrupts. Its peck leaves the component a machine is showing biting its owner, and its stone switches one off. Its last look is for whoever kills it: the component that machine shows turns to stone too.",
       "hp": 6, "attack": 5, "rank": "back", "movespeed": 2, "winged": true,
       "on_death": { "act": { "name": "Dying Gaze", "effect": "jam", "text": "Her gaze outlives her: what her killer's die is showing turns to stone, until her killer reboots." } },
       "actions": [
@@ -353,7 +353,7 @@
       "hp": 14, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "Climbs out of reach for a round, where no die can be dropped on it, then stoops: {damage}.", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "That is not a cloud."
     },
@@ -364,7 +364,7 @@
       "hp": 14, "attack": 5, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "Climbs out of reach for a round, where no die can be dropped on it, then stoops: {damage}.", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "The shadow comes first. It always comes first."
     },
@@ -375,7 +375,7 @@
       "hp": 18, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "Climbs out of reach for a round, where no die can be dropped on it, then stoops: {damage}.", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "We logged it as weather."
     },
@@ -636,11 +636,11 @@
     {
       "id": "balloon", "name": "Balloon", "faction": "peak", "tier": 3,
       "design": { "fantasy": "The balloon, the last of the bomb line: the countdown on the burst. Tier three of the bomb line." },
-      "codex": "The bomb that swells. Its burst is announced a round ahead, then lands on every machine, scorching. One round to kill it, suppress it, or shield everyone.",
+      "codex": "The bomb that swells. Hurt, it counts down to a burst on every machine, scorching: kill it before it reaches nought, or shield everyone.",
       "hp": 6, "attack": 10, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
         { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A lick of fire for {damage}. It scorches.", "status": "implemented" },
-        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "countdown": 1, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "Swells for a round, then bursts for {damage} on every machine, scorching, and is gone.", "status": "implemented" }
+        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "countdown": 1, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It is not getting bigger. It is getting closer to done."
     },
@@ -702,11 +702,11 @@
     {
       "id": "red_dragon", "name": "Red Dragon", "faction": "peak", "tier": 3,
       "design": { "fantasy": "The red dragon, the Peak's capstone of the rank and file: its breath at the hottest machine, the scorch on everyone, the countdown. Tier three of the drake line. The word is its Breath's own since 17 November (Ryan: \"the heat target is a property of the attack, not the dragon itself\"); its Crush picks any machine." },
-      "codex": "The dragon. Its breath goes for the hottest machine, it scorches everyone at once, and its crush is announced a round ahead. Cool the machine its breath wants, shield it, or kill the dragon.",
+      "codex": "The dragon. Its breath goes for the hottest machine, it scorches everyone at once, and its crush hits hardest. Cool the machine its breath wants, shield it, or kill the dragon.",
       "hp": 6, "attack": 7, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
         { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "aim": "hottest", "text": "A gout of fire for {damage}, over the front rank. It scorches.", "status": "implemented" },
-        { "id": "crush", "name": "Crush", "kind": "attack", "factor": 1.4, "countdown": 1, "weight": 1, "text": "Rears for a round, then comes down on a machine for {damage}.", "status": "implemented" },
+        { "id": "crush", "name": "Crush", "kind": "attack", "factor": 1.4, "weight": 1, "text": "", "status": "implemented" },
         { "id": "flame_breath", "name": "Flame Breath", "kind": "debuff", "effect": "scorch_all", "value": 2, "weight": 1, "text": "Fire over every machine: every machine scorched, ×{value}.", "status": "implemented" }
       ],
       "flavour": "Every fire cave has one. This is why the cave is empty."
@@ -763,7 +763,7 @@
       "actions": [
         {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented"},
         {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented"},
-        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: IT COOLED DOWN. IT DID NOT CALM DOWN."
     },
@@ -775,7 +775,7 @@
       "actions": [
         {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented"},
         {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 5, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented"},
-        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 3, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 3, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "The smell arrives a round before it does. Use the round."
     },
@@ -787,7 +787,7 @@
       "hp": 28, "attack": 12, "rank": "back", "movespeed": 3,
       "actions": [
         { "id": "chain_lightning", "name": "Chain Lightning", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "text": "Chain Lightning leaps across the line: {damage} to every machine.", "status": "implemented" },
-        { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Bloodlust: every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" },
+        { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" },
         { "id": "lightning_shield", "name": "Lightning Shield", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Lightning Shield: armour +{value} on every foe in the fight until their next turn.", "status": "implemented" }
       ],
       "flavour": "The little ones listen to it. That is the whole problem."
@@ -812,7 +812,7 @@
       "actions": [
         { "id": "switch", "name": "Switch", "kind": "attack", "weight": 2, "text": "A whip of green wood for {damage}.", "status": "implemented" },
         { "id": "call_of_the_wild", "name": "Call of the Wild", "kind": "buff", "effect": "summon", "foe": "wolf", "count": 2, "weight": 1, "text": "Two dire wolves come to the call, into empty places at once, as many as there is room for.", "status": "implemented" },
-        { "id": "root_snare", "name": "Root Snare", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Roots take the entry its target shows: Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "root_snare", "name": "Root Snare", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Roots take the component its target shows: Jammed until its machine reboots.", "status": "implemented" }
       ],
       "flavour": "The wolves do not run from it. They run for it."
     },
@@ -831,12 +831,12 @@
     {
       "id": "reaper", "name": "The Reaper", "faction": "marsh", "elite": true, "wanders": true,
       "design": { "fantasy": "Every JRPG has a reaper; Persona's chained one is the homage (Ryan, 15 October: in, a trope by the tiers' own test; 24 October: the deadly hunter elite). The hunter elite: this one is going to kill a machine. A wanderer since 3 November (Ryan: \"Reaper might as well go full Persona and be a wanderer\"): Persona's Reaper comes to any floor once you linger, so it walks out of any rift.", "niche": "It hunts the weakest machine, fast, and its Knell is a telegraphed knife two rounds out, a plain blow since Breach was cut (15 November), which a Barrier, a Suppress or a Disrupt answers. A fight the detachment it catches cannot win, so the squad comes to it. Its Harvest is a sweep at every machine that corrupts the entry each shows, the weight a Barrier does not take (Ryan, 18 November: \"Reaper sweep seems like a good idea\"), so its scythe and its knell stay the single blows they were.", "notes": "Proposed 26 October; landed 30 October as a placeholder kit for Ryan's marks; to the wanderers 3 November, listed once under the Marsh and every domain's. Art picked and cut 18 October (art/foes/reaper)." },
-      "codex": "It walks out of any rift, picks a machine and comes for it, faster than anything else on the field. Its scythe is bad; the knell is worse: a blow named two rounds ahead. Whatever it catches alone, it kills alone.",
+      "codex": "It walks out of any rift, picks a machine and comes for it, faster than anything else on the field. Its scythe is bad; its knell is worse, a Knell on the machine it names. Whatever it catches alone, it kills alone.",
       "hp": 70, "attack": 12, "rank": "front", "movespeed": 3,
       "actions": [
         { "id": "scythe", "name": "Scythe", "kind": "attack", "weight": 2, "text": "The scythe, for {damage}.", "status": "implemented" },
-        { "id": "deaths_knell", "name": "Death's Knell", "kind": "attack", "factor": 1.5, "countdown": 2, "weight": 2, "text": "A bell rung for one machine: {damage}, two rounds on.", "status": "implemented" },
-        { "id": "harvest", "name": "Harvest", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "A cut that rots: {damage} to every machine, and the entry each shows is corrupted.", "status": "implemented" }
+        { "id": "deaths_knell", "name": "Death's Knell", "kind": "debuff", "effect": "doom", "doom": "knell", "value": 2, "weight": 2, "text": "The target gains 2 Knell.", "status": "implemented" },
+        { "id": "harvest", "name": "Harvest", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "A cut that rots: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented" }
       ],
       "flavour": "Gate order four, footnote: it is not that it has died. It is what died first."
     },
@@ -854,7 +854,7 @@
     {
       "id": "bane", "name": "The Bane", "faction": "peak", "elite": true,
       "design": {"fantasy": "Tolkien's Balrog by archetype, the shadow and flame on the mountain's bridge (Balrog is his coinage, so a name of ours: the Bane, for Durin's; Ryan, 3 November: \"Balrog yes\"). The Peak's hunter: it goes for the strongest, as it went for the wizard.", "niche": "Hunts the strongest machine, the fattest hull. Flame Whip burns, Shadow Blade is its great plain blow since Breach was cut (15 November), and below half Shadow and Flame scorches every machine. The tank is its prey, so the tank's heat is the question.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked. Not winged: its wings are the shadow's, and the Fell Rider is the winged hunter.", "sprite": "a colossal demon of shadow and fire, a mane of flame over a body of black smoke and cinder, a whip of fire in one hand and a sword of flame in the other, horned, drawn retro"},
-      "codex": "Shadow and flame, the size of a gate. It picks the strongest machine on the field and comes for it: a whip that leaves it ablating, a blade of shadow, and below half a fire that scorches everything. Keep the tank cool, or it is the first to go.",
+      "codex": "Shadow and flame, the size of a gate. It picks the sturdiest machine on the field and comes for it: a whip that leaves it ablating, a blade of shadow, and below half a fire that scorches everything. Keep the tank cool, or it is the first to go.",
       "hp": 54, "attack": 16, "armour": 1, "rank": "front", "size": 2, "movespeed": 2,
       "actions": [
         {"id": "flame_whip", "name": "Flame Whip", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["ablate"], "ablate": 2, "text": "The whip of flame: {damage}, and the machine Ablate ×2.", "status": "implemented"},
@@ -878,10 +878,10 @@
     {
       "id": "thunder_ape", "name": "The Thunder Ape", "faction": "peak", "elite": true,
       "design": {"fantasy": "Monster Hunter's Rajang by archetype, the golden ape of the volcano whose fury is lightning (Capcom's coinage, so a name of ours; Ryan, 3 November: a ubiquitous entry and unique, since the roster has few lightning foes; placed). Careful: his favourite series.", "niche": "Hunts the strongest machine, fast, as it goes for the biggest threat. Lightning Beam switches off the entry its target shows, the engine's nearest thing to a shock; Rampage is the multi-punch, three strikes at half; Golden Rage is the mode (Ryan's read, 4 November): for three rounds its blows hit 2 harder under a point of plate, until a quarter of its HP is knocked out of it, when it staggers and loses its next action, or a Suppress breaks it; a Purge strips it. So the round it roars is the window: shield through the gold, or burst it. Enemy Shock, telegraphed, is the bible's open question, and this is the foe to carry it when it is settled.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; its kit by his read of 4 November: \"the iconic moves are the spin, the multi-punch rampage, the lightning beam (which you have), and the cannonball dive. The golden rage is a mode, not an attack - it gets angry, transforms gaining power and armour, and transforms back after a time or getting staggered. It's a cycle that forces the player into a cycle of attack and defense, broken by a bold player with great timing. Not all of that translates into our game, but that's the read.\" Claude's translation: the mode a special (the golden effect: value its add, rounds its length, when calm so one rage at a time, weight 2 so it comes about a round in three while calm), the stagger the bold play's pay; Rampage the multi-punch; the beam kept; the Grab and Throw retired (a pin is Deviljho's). Left out of the three-move budget, for Ryan to swap in: the spin (a blow at every machine) and the cannonball dive (a dive from above). Every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked.", "sprite": "a hulking ape with a mane of black fur and two curling horns, lightning crackling between its fists and jaws, braced on its knuckles mid-charge, drawn retro"},
-      "codex": "A horned ape that spits lightning. It picks the strongest machine on the field and goes for it: a beam that jams the entry it shows, a rampage of three fists, and a roar that turns its fur gold. Gold, its blows hit harder and it wears a point of armour for three rounds, until a quarter of its HP is knocked out of it; then it staggers. Shield through the gold, or break it.",
+      "codex": "A horned ape that spits lightning. It picks the sturdiest machine on the field and goes for it: a beam that jams the component it shows, a rampage of three fists, and a roar that turns its fur gold. Gold, its blows hit harder and it wears a point of armour for three rounds, until a quarter of its HP is knocked out of it; then it staggers. Shield through the gold, or break it.",
       "hp": 54, "attack": 16, "rank": "front", "movespeed": 3,
       "actions": [
-        {"id": "lightning_beam", "name": "Lightning Beam", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "A beam of lightning: {damage}, and the entry it shows is Jammed until its machine reboots.", "status": "implemented"},
+        {"id": "lightning_beam", "name": "Lightning Beam", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "A beam of lightning: {damage}, and the component it shows is Jammed until its machine reboots.", "status": "implemented"},
         {"id": "rampage", "name": "Rampage", "kind": "attack", "strikes": 3, "factor": 0.4, "weight": 2, "text": "A rampage of fists: {damage}, three times.", "status": "implemented"},
         {"id": "golden_rage", "name": "Golden Rage", "kind": "buff", "effect": "golden", "rounds": 3, "weight": 2, "when": "calm", "text": "It roars and its fur goes gold: Gain 3 Golden.", "status": "implemented"}
       ],
@@ -890,11 +890,11 @@
     {
       "id": "rust_monster", "name": "The Rust Monster", "faction": "waste", "elite": true,
       "design": {"fantasy": "Dungeons and Dragons' rust monster by archetype, the beast that eats metal, and our machines are metal (Ryan, 3 November: D&D a property to pull from; placed). The Waste's theft, grown teeth.", "niche": "It aimed at a machine showing an intact weapon until 17 November, when every foe's own aim went: it picks any machine, and a bite or a brush on an entry that is no weapon is the roll's. Its bite purges before it lands (19 November, the Waste's lever on the leader whose weight is one great bite: it eats what a machine put up) and corrupts the entry shown; its antennae switch it off; when hurt it feeds and regrows. Redundancy on the die, the Waste's answer.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks, in the Roc's place (dropped: soft); every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked.", "sprite": "a low insectile beast with a plated carapace the colour of rust, two long feathery antennae waving ahead of it, a paddle tail, skittering on four legs, drawn retro"},
-      "codex": "It eats metal. Its bite purges a machine before it lands and corrupts the entry it is showing, its antennae switch one off, and when it is hurt it feeds and grows back. Keep a second weapon on the die.",
+      "codex": "It eats metal. Its bite purges a machine before it lands and corrupts the component it is showing, its antennae switch one off, and when it is hurt it feeds and grows back. Keep a second weapon on the die.",
       "hp": 64, "attack": 16, "rank": "front", "movespeed": 2,
       "actions": [
-        {"id": "rusting_bite", "name": "Rusting Bite", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "before": [{"effect": "dispel", "value": 1}], "text": "A bite that rusts: Purge 1, then {damage}, and the entry it shows is corrupted.", "status": "implemented"},
-        {"id": "antennae", "name": "Antennae", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The antennae brush a machine: the entry it shows is Jammed until its machine reboots.", "status": "implemented"},
+        {"id": "rusting_bite", "name": "Rusting Bite", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "before": [{"effect": "dispel", "value": 1}], "text": "A bite that rusts: Purge 1, then {damage}, and the component it shows is corrupted.", "status": "implemented"},
+        {"id": "antennae", "name": "Antennae", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The antennae brush a machine: the component it shows is Jammed until its machine reboots.", "status": "implemented"},
         {"id": "feed", "name": "Feed", "kind": "defend", "effect": "recover", "value": 6, "weight": 1, "when": "missing_hull", "text": "It feeds on what it bit off: recovers {value} HP.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K, amended: secure your weapons. Appendix N: from this too."
@@ -914,10 +914,10 @@
     {
       "id": "fell_rider", "name": "The Fell Rider", "faction": "marsh", "elite": true,
       "design": {"fantasy": "Tolkien's Nazgûl on the fell beast by archetype (his coinages, so a name of ours; Ryan, 3 November: \"Nazgul is good\", the mount his to settle: the fell beast is Claude's lean, winged, so the Marsh has a hunter that crosses the walls the team holds; the horse at tier one would be a second entry with the same kit, and neither mount the Witch-king at the gate, a blitz rather than a hunt). The Marsh's hunter now the Reaper wanders. The Black Rider was its working name until it met Megami Tensei's Fiend of that name.", "niche": "Winged, it crosses walls and water, and it hunts the strongest machine, the bearer. Its blade corrupts the entry shown, its shriek costs the team a reroll, and below half the Black Breath lands on every machine. A wall is no answer to it; the kill is.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked. The mount settled 4 November (Ryan): the fell beast at every tier, since flying is its map identity, no horse at the lower tiers, and no Witch-king, whose silhouette is the Skeleton King's.", "sprite": "a black-cloaked rider with no face in its hood astride a vast leathery winged beast with a long neck and a toothed maw, a long pale blade in its hand, drawn retro"},
-      "codex": "A rider with no face on a beast with wings. Walls and water are nothing to it, and it comes for the strongest machine on the field: a blade that corrupts the entry it shows, a shriek that takes a reroll from the team and saps every machine, and below half a breath that reaches everything. There is no hiding from it; kill it.",
+      "codex": "A rider with no face on a beast with wings. Walls and water are nothing to it, and it comes for the sturdiest machine on the field: a blade that corrupts the component it shows, a shriek that takes a reroll from the team and saps every machine, and below half a breath that reaches everything. There is no hiding from it; kill it.",
       "hp": 48, "attack": 16, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        {"id": "fell_blade", "name": "Fell Blade", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A pale blade: {damage}, and the entry it shows is corrupted.", "status": "implemented"},
+        {"id": "fell_blade", "name": "Fell Blade", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A pale blade: {damage}, and the component it shows is corrupted.", "status": "implemented"},
         {"id": "shriek", "name": "Shriek", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "sap_all", "value": 1}], "text": "A shriek that stops the heart: the team has {value} fewer reroll next round, and every machine is Sapped, each hit a point lower through its next turn.", "status": "implemented"},
         {"id": "black_breath", "name": "Black Breath", "kind": "attack", "factor": 0.4, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "The Black Breath: {damage} to every machine.", "status": "implemented"}
       ],
@@ -931,18 +931,18 @@
       "actions": [
         {"id": "collect_call", "name": "Collect Call", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 3, "weight": 1, "text": "The collected rise: three revenants, into empty places at once, as many as there is room for.", "status": "implemented"},
         {"id": "reach", "name": "Reach", "kind": "attack", "weight": 2, "text": "A long cold hand: {damage}.", "status": "implemented"},
-        {"id": "show_collection", "name": "Show Collection", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "It reaches for everything: {damage} to every machine, and the entry each shows is corrupted.", "status": "implemented"}
+        {"id": "show_collection", "name": "Show Collection", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "It reaches for everything: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented"}
       ],
       "flavour": "Gate order four, appendix: it is not collecting for anyone. That is the worst part."
     },
     {
       "id": "world_eater", "name": "The World Eater", "faction": "peak", "elite": true, "wanders": true,
       "design": {"fantasy": "Monster Hunter's Deviljho by archetype, the invader that barges into any hunt and fights whoever is there (Capcom's coinage, so a name of ours; Ryan, 3 November: \"Jho (wanderer)\", the original invader to a true fan; 4 November, its in-world epithets as the name: \"World Eater, The Endless Hunger, The Great Devourer, and the Pickle\", the World Eater Claude's pick, the Pickle the fans' joke, which the register plays straight; the id world_eater since 9 November). The roster's second saurian after the Obsidian Tyrant, kept apart by its kit. Careful: his favourite series.", "niche": "It pushes for the gate at speed and tramples whatever it meets. Chomp; Dragon Breath, a blow at every machine that corrupts the entry shown, dragonblight's own effect, the element knocked off your weapon; below half the Pin, a blow that leaves the machine Brittle, Defense Down by archetype: every blow it takes lands two harder, so the pack's blows after the pin bite, and half of it stands for the next turn's. Its hunger has no clean piece yet: merge is the King Gel's and it comes alone.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked. Ryan, 4 November: \"I would probably rework the below half attack into a form of its pin, since that inflicts Defense Down in game, something we don't have.\" So Savage Bite is the Pin: a blow, and its rider lays Brittle (a point more on every blow the machine takes a stack; Crushed until 15 November and whole through the next round, on the halving clock of the team's own since, so alone it is a point on its next bite); a Ward turns it away, an ally's Cleanse lifts it, a shield takes the extra first. The forms not taken: its armour counting for nothing through the round (nothing on a car) and its shield halved (fiddly at single digits).", "sprite": "a huge hunched saurian with a massive jaw of crooked teeth, spines down its back, a thick tail, scars all over its dark green hide, stamping forward with its head low, drawn retro"},
-      "codex": "It walks out of any rift hungry, and it goes for the gate at a run. Its bite is bad; its breath is worse, a blow at every machine that corrupts the entry it shows. Below half it pins: a blow, and the machine is Brittle, every blow it takes landing two harder until the stacks halve away. Cleanse the pinned, or shield it, and get in its way with everything.",
+      "codex": "It walks out of any rift hungry, and it goes for the gate at a run. Its bite is bad; its breath is worse, a blow at every machine that corrupts the component it shows. Below half it pins: a blow, and the machine is Brittle, every blow it takes landing two harder until the stacks halve away. Cleanse the pinned, or shield it, and get in its way with everything.",
       "hp": 50, "attack": 16, "armour": 1, "rank": "front", "size": 2, "movespeed": 3,
       "actions": [
         {"id": "chomp", "name": "Chomp", "kind": "attack", "weight": 2, "text": "The jaws, for {damage}.", "status": "implemented"},
-        {"id": "dragon_breath", "name": "Dragon Breath", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "Dragon breath over every machine: {damage} each, and the entry each shows is corrupted.", "status": "implemented"},
+        {"id": "dragon_breath", "name": "Dragon Breath", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "Dragon breath over every machine: {damage} each, and the component each shows is corrupted.", "status": "implemented"},
         {"id": "pin", "name": "Pin", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["brittle"], "brittle": 2, "when": "below_half", "text": "It pins: {damage}, and the machine Brittle ×2.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix M: if it is in your hunt, it is your hunt now."
@@ -954,7 +954,7 @@
       "hp": 20, "attack": 8, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
         {"id": "lance", "name": "Lance", "kind": "attack", "swarm": 1, "weight": 2, "text": "A lance from the Hunt for {damage}: more for every other rider standing.", "status": "implemented"},
-        {"id": "frost", "name": "Frost", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Frost in its wake: {damage}, and the entry it shows is Jammed until its machine reboots.", "status": "implemented"}
+        {"id": "frost", "name": "Frost", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Frost in its wake: {damage}, and the component it shows is Jammed until its machine reboots.", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: they are not from the Marsh. They are not from anywhere."
     },
@@ -973,10 +973,10 @@
     {
       "id": "shuffler", "name": "The Shuffler", "faction": "marsh", "elite": true, "wanders": true,
       "design": {"fantasy": "Darkest Dungeon's Shambler by archetype, the thing that comes when the light is out, in any hall (Ryan, 3 November: \"Shambler should be on the table\"). The Shuffler since 4 November, Ryan's name, which winks at its game's shuffle of the party too; the id shuffler since 9 November. A wanderer: a Fracture is its dark, so it walks out of any rift.", "niche": "Every other move spawns two Shuffler Spawn, so the fight fills while it stands; Dark Caress corrupts; below half it fractures, a blow at every machine. The sudden swarm the elites' definition named. Its shuffle of the party has no analogue, since machines hold no rank, so the spawn is its curveball.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked.", "sprite": "a shapeless mass of dark flesh and eyes dragging itself forward on a dozen tentacles, pale growths budding from its sides, drawn retro"},
-      "codex": "A shapeless thing that comes in the dark. It buds: two spawn every time it chooses to, into any empty place. Its caress corrupts the entry a machine shows, and below half it comes apart at everything. Kill it before the line is all spawn.",
+      "codex": "A shapeless thing that comes in the dark. It buds: two spawn every time it chooses to, into any empty place. Its caress corrupts the component a machine shows, and below half it comes apart at everything. Kill it before the line is all spawn.",
       "hp": 48, "attack": 15, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "dark_caress", "name": "Dark Caress", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A dark caress: {damage}, and the entry it shows is corrupted.", "status": "implemented"},
+        {"id": "dark_caress", "name": "Dark Caress", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A dark caress: {damage}, and the component it shows is corrupted.", "status": "implemented"},
         {"id": "spawn", "name": "Spawn", "kind": "buff", "effect": "summon", "foe": "shuffler_spawn", "count": 2, "weight": 2, "text": "It buds: two Shuffler Spawn, into empty places at once, as many as there is room for.", "status": "implemented"},
         {"id": "fracture", "name": "Fracture", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It comes apart: {damage} to every machine.", "status": "implemented"}
       ],
@@ -1000,7 +1000,7 @@
       "actions": [
         {"id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A claw, for {damage}.", "status": "implemented"},
         {"id": "mend", "name": "Mend", "kind": "defend", "effect": "heal", "value": 4, "weight": 1, "when": "ally_hurt", "text": "It licks the wound: heals the most hurt of its own for {value} HP.", "status": "implemented"},
-        {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "A roar: every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix L, amended: he brought a friend."
     },
@@ -1008,11 +1008,11 @@
     {
       "id": "rotbloom", "name": "Rotbloom", "faction": "meadow", "tier": 2,
       "design": {"fantasy": "The genre's Malboro by archetype (Final Fantasy's coinage, so a name of ours; Rotbloom is a working name): a bloated maw-plant whose breath carries every ailment at once. It stays beside Floraison (Ryan, 24 October: mechanically very different, and a different silhouette). To the rank and file 3 November (Ryan: the Malboro is a species, no named entity, and \"could be a rank and file\"; tier two and up): the Meadow's massive at tiers two and three, its bed a formation, Bad Breath the twist.", "niche": "Bad Breath lays everything at once on every machine: Burning, Scorched, a switched-off entry and a corrupted one. Cleanse is the answer and a Ward the prevention; below half it seeds the ground with mandragoras, the Meadow's numbers.", "notes": "Landed 30 October as a boss, a runnable placeholder kit for Ryan's marks (the slate, docs/bosses_proposal.md); a massive rank and file since 3 November, its escorts retired and its bed a formation at tiers two and three; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked (design.sprite is the forge's brief).", "sprite": "a colossal bloated plant creature squatting on a mass of thick roots, a huge round maw ringed with dripping fangs gaping in its swollen body, a mass of writhing tendrils bursting from its sides, sickly green and yellow-brown blotched hide, a foul cloud seeping from its mouth", "variants": ["a colossal bloated plant creature squatting on a mass of thick roots, a huge round maw ringed with dripping fangs gaping in its swollen body, a mass of writhing tendrils bursting from its sides, sickly green and yellow-brown blotched hide, a foul cloud seeping from its mouth", "a colossal swollen bulb of a plant monster with no eyes, its whole front a wide fanged mouth, a crown of thick tendrils lashing forward, its hide a mottled sickly green with weeping yellow sores, a haze of spores around it", "a colossal rotting flower monster rearing up on a knot of roots, its petals peeled back from a round mouth of needle teeth, dozens of tendrils hanging from it like a beard, dull green and brown, a foul mist pouring out between its teeth", "a colossal squat plant beast like a giant gourd with a mouth, tendrils coiled round it and reaching out on every side, its sickly green skin stretched tight and blotched brown, a dripping fanged mouth breathing out a cloud of rot"]},
-      "codex": "A walking bloom of rot. Its breath carries everything at once: every machine it reaches is left ablating, runs hot, loses the entry it is showing and has it corrupted. Cleanse what it lays; a Ward keeps it off. Hurt badly, it seeds the ground.",
+      "codex": "A walking bloom of rot. Its breath carries everything at once: every machine it reaches is left ablating, runs hot, loses the component it is showing and has it corrupted. Cleanse what it lays; a Ward keeps it off. Hurt badly, it seeds the ground.",
       "hp": 40, "attack": 7, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
         {"id": "lash", "name": "Tendrils", "kind": "attack", "factor": 0.6, "strikes": 2, "weight": 2, "text": "Tendrils, twice: {damage} each.", "status": "implemented"},
-        {"id": "bad_breath", "name": "Bad Breath", "kind": "attack", "factor": 0.3, "weight": 1, "keywords": ["all", "ablate", "scorch", "jam", "corrupt"], "ablate": 1, "scorch": 1, "corrupt": 1, "text": "Bad Breath over every machine: {damage} each, and each one Ablate, scorched, the entry it shows Jammed and corrupted.", "status": "implemented"},
+        {"id": "bad_breath", "name": "Bad Breath", "kind": "attack", "factor": 0.3, "weight": 1, "keywords": ["all", "ablate", "scorch", "jam", "corrupt"], "ablate": 1, "scorch": 1, "corrupt": 1, "text": "Bad Breath over every machine: {damage} each, and each one Ablate, scorched, the component it shows Jammed and corrupted.", "status": "implemented"},
         {"id": "seedfall", "name": "Seedfall", "kind": "buff", "effect": "summon", "foe": "mandragora", "count": 2, "weight": 1, "when": "below_half", "text": "Below half, it seeds the ground: two mandragoras join the fight.", "status": "implemented"}
       ],
       "flavour": "Gate order one, amended again: if it is green and it smells like that, masks on."
@@ -1036,8 +1036,8 @@
       "hp": 60, "attack": 16, "armour": 1, "rank": "front", "movespeed": 1,
       "actions": [
         {"id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "His own sword, for {damage}.", "status": "implemented"},
-        {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "Knocks loose what a machine is showing, for {damage}, and takes it: that entry is Jammed until its machine reboots, and he is Appropriated at its number, to swing next round.", "status": "implemented"},
-        {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "Swings what he took, at its own number; anything that was no weapon is a fake, for 1.", "status": "implemented"}
+        {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "If the component the target shows is a Weapon, gain stacks of Appropriated equal to its damage. Otherwise, gain 1 Appropriated.", "status": "implemented"},
+        {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "Hits for 1 damage per stack of Appropriated.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: secure your weapons. Appendix L: he means all of them."
     },
@@ -1049,8 +1049,8 @@
       "parts": ["piercing_eye", "prising_eye"], "guard": "all", "regrow_parts": 3,
       "actions": [
         {"id": "haft", "name": "Haft", "kind": "attack", "weight": 2, "text": "The haft comes down for {damage}.", "status": "implemented"},
-        {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Its eyes blaze: every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"},
-        {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "countdown": 2, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It rises, and falls two rounds on: {damage} to every machine.", "status": "implemented"}
+        {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"},
+        {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the axe in the dune is not a landmark. Report it as hostile."
     },
@@ -1070,7 +1070,7 @@
       "codex": "An eye in the Fallen Weapon's blade. While it and its twin stand, the weapon cannot be hurt. Its stare jams what a machine is showing.",
       "hp": 8, "attack": 8, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "gaze", "name": "Gaze", "kind": "attack", "weight": 1, "keywords": ["jam"], "text": "A stare that jams what a machine is showing: {damage}, and that entry is Jammed until its machine reboots.", "status": "implemented"}
+        {"id": "gaze", "name": "Gaze", "kind": "attack", "weight": 1, "keywords": ["jam"], "text": "A stare that jams what a machine is showing: {damage}, and that component is Jammed until its machine reboots.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: do not meet its eye. It will meet yours."
     },
@@ -1089,13 +1089,13 @@
     {
       "id": "gargantuan_king", "name": "The Gargantuan King", "faction": "peak",
       "design": {"fantasy": "The King Behemoth by archetype, the form Final Fantasy names a boss, the Book of Job's beast and the genre's (Ryan: an FF homage is incomplete without it). Renamed 3 November (Ryan: Behemoth is too on the nose for players even where the name is allowed, as Ifrit and Shiva were; he wants a name in the vein of the word that became the adjective for the thing, with King on it: \"Dreadnought King, Gargantuan King, Monstrosity King, Colossal King, and so on\"): the Gargantuan King is Claude's pick of his pattern, Rabelais's giant, a working name for his name pass; the id gargantuan_king since 9 November. Art picked.", "niche": "Meteor as it dies: every machine takes it the moment it falls, so the team shields first and kills after. Below half it lowers its horns a round before it charges, a plain blow since Breach was cut (15 November): the Peak's telegraph, which a shield answers.", "notes": "Landed 30 October as a runnable placeholder kit for Ryan's marks (the slate, docs/bosses_proposal.md); every number a placeholder. The first foe to carry a last act. Its Gore is a pair since 18 November, two strikes of half its attack (Ryan, of the two pairs proposed under his lean on how the leaders strike: \"go ahead with both\"): a Barrier takes one of them and plate comes off each, and the Charge stays its whole blow.", "sprite": "a colossal four-legged horned beast of the mountain, shoulders like a bull's under a mane of stone-grey quills, two great horns sweeping forward, cracks of molten light in its dark hide", "variants": ["a colossal horned beast of the mountain crouched low and about to charge, shoulders like a bull's under a mane of stone-grey quills, two great horns sweeping forward, cracks of molten light in its dark hide", "a colossal horned quadruped beast down on all fours, its long horizontal body built like a bull crossed with a lion, bellowing with its head raised, a mane of stone-grey quills, two great horns sweeping forward, cracks of molten light in its dark hide", "a colossal horned quadruped beast down on all fours, its long horizontal body built like a bull crossed with a lion, roaring with a meteor of fire gathering above its horns, a mane of stone-grey quills, cracks of molten light in its dark hide", "a colossal horned quadruped beast down on all fours, its long horizontal body built like a bull crossed with a lion, pawing the ground with one huge clawed foreleg and a long spiked tail lashing, a mane of stone-grey quills, cracks of molten light in its dark hide"]},
-      "codex": "A beast the size of a hill, cracked with fire. It gores, it scorches, and below half it lowers its horns a round before it charges. When it falls, Meteor falls on every machine: shield up, then kill it.",
+      "codex": "A beast the size of a hill, cracked with fire. It gores, it scorches, and below half it charges. When it falls, Meteor falls on every machine: shield up, then kill it.",
       "hp": 72, "attack": 11, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "on_death": { "blow": { "name": "Meteor", "factor": 1.0, "keywords": ["all"], "text": "As it falls, Meteor: {damage} to every machine." } },
       "actions": [
         {"id": "gore", "name": "Gore", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "Horns: {damage}, twice.", "status": "implemented"},
         {"id": "flame", "name": "Flame", "kind": "attack", "factor": 0.75, "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "Fire from the throat: {damage}, and the machine scorched ×2.", "status": "implemented"},
-        {"id": "charge", "name": "Charge", "kind": "attack", "factor": 1.25, "countdown": 1, "weight": 2, "when": "below_half", "text": "It lowers its horns: {damage} next round.", "status": "implemented"}
+        {"id": "charge", "name": "Charge", "kind": "attack", "factor": 1.25, "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: THEY BROUGHT FIRE. WE BROUGHT BIGGER FIRE. Small print: it brought a meteor."
     },
@@ -1138,24 +1138,24 @@
     {
       "id": "marsh_serpent", "name": "The Marsh Serpent", "faction": "marsh",
       "design": {"fantasy": "Final Fantasy VII's Midgar Zolom by archetype, the great serpent that lives in the marsh (Zolom is the series' coinage, so a name of ours; Ryan, 4 November: \"so is Marsh Serpent\", the Marsh's fourth boss, since more than three is fine). Its famous toss would be the third swallow after Floraison's and Whirlsand, so it coils instead.", "niche": "Bite, two fangs since 19 November (a pair by its fantasy, on the lean that a leader strikes slightly towards strikes); Coil, half again its blow a round out, the squeeze; below half, Beta, its breath at every machine, corrupting the entry each shows. A telegraph the shield answers and a breath the Ward does.", "notes": "Landed 4 November as a runnable placeholder kit for Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked. Beta wears the genre's name, the move's own.", "sprite": "a colossal dark green serpent rearing out of black water, its hood flared, fangs bared, its coils filling the marsh behind it, drawn retro"},
-      "codex": "A serpent the length of the marsh. Its bite is bad, its coil worse: a squeeze named a round ahead. Below half it breathes Beta over every machine, and the entry each one shows is corrupted. Shield the coil; Ward the breath.",
+      "codex": "A serpent the length of the marsh. Its bite is bad, its coil worse. Below half it breathes Beta over every machine, and the component each one shows is corrupted. Shield the coil; Ward the breath.",
       "hp": 72, "attack": 14, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
         {"id": "bite", "name": "Bite", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "The fangs: {damage}, twice.", "status": "implemented"},
-        {"id": "coil", "name": "Coil", "kind": "attack", "factor": 1.5, "countdown": 1, "weight": 2, "text": "It coils: {damage} next round, the squeeze.", "status": "implemented"},
-        {"id": "beta", "name": "Beta", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Beta: {damage} to every machine, and the entry each shows is corrupted.", "status": "implemented"}
+        {"id": "coil", "name": "Coil", "kind": "attack", "factor": 1.5, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "beta", "name": "Beta", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Beta: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: it was in the marsh before the marsh was."
     },
     {
       "id": "emperor_scorpion", "name": "The Emperor Scorpion", "faction": "waste",
       "design": {"fantasy": "Golden Sun: The Lost Age's King Scorpion by archetype, the Yampi Desert's boss (Camelot's, so a name of ours: the emperor scorpion is the real animal, and the king of the sand reads through it); the first Golden Sun homage on the foes' side, on Ryan's word of 4 November (\"If there's an iconic golden sun boss or elite candidate, we should include it. Whether that's the waste boss or something else\"), in the desert it came from. Its moves by the original's: Twin Shear, Paralytail (the paralysis a disable, the Waste's interrupt on the die) and Desert Gasp (its breath over the party), its Poison Tail folded into the gasp's corrupt; its burrow and the Scoop that drops the party into its lair left out, since the Mantis Ant and the Sandworm line burrow already.", "niche": "The Waste's third boss: fixed pressure on the die (a disable, then corrupt on every entry shown) under two pincers, a point of plate by its carapace (a boss's armour by its fantasy, 2 November), no countdown and no parts, so it is the Waste's plain brawl beside the Colossus's swallow and the Weapon's eyes.", "notes": "Numbers placeholders: 48 HP and attack 7 as the slate's bosses at tier one, scaled by the tier. Escorts the tier's Antlions and Needlers (its brood; a scorpion carries its young on its back). The name is Claude's pick for Ryan's name pass; The King Scorpion straight is the other option. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked.", "sprite": "a huge armoured desert scorpion, dun and black, pincers raised wide, the segmented tail curled high over its back with a glistening sting, half risen out of a dune"},
-      "codex": "The sand's own emperor, a scorpion the size of a gatehouse. Its pincers shear twice; its tail stings the entry you show into silence and leaves its venom burning; below half it gasps the desert over every machine, and the gasp corrupts. Shield the stung, and kill it before the sand turns.",
+      "codex": "The sand's own emperor, a scorpion the size of a gatehouse. Its pincers shear twice; its tail stings the component you show into silence and leaves its venom burning; below half it gasps the desert over every machine, and the gasp corrupts. Shield the stung, and kill it before the sand turns.",
       "hp": 60, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
         {"id": "twin_shear", "name": "Twin Shear", "kind": "attack", "strikes": 2, "factor": 0.6, "weight": 2, "text": "The pincers: {damage}, twice.", "status": "implemented"},
-        {"id": "paralytail", "name": "Paralytail", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam", "ablate"], "ablate": 2, "text": "The tail: {damage}, the entry it shows Jammed until its machine reboots, and the machine Ablate ×2.", "status": "implemented"},
-        {"id": "desert_gasp", "name": "Desert Gasp", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Desert gasp over every machine: {damage} each, and the entry each shows is corrupted.", "status": "implemented"}
+        {"id": "paralytail", "name": "Paralytail", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam", "ablate"], "ablate": 2, "text": "The tail: {damage}, the component it shows Jammed until its machine reboots, and the machine Ablate ×2.", "status": "implemented"},
+        {"id": "desert_gasp", "name": "Desert Gasp", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Desert gasp over every machine: {damage} each, and the component each shows is corrupted.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix W: if the sand moves and there is no wind, it is not the wind."
     },
@@ -1185,10 +1185,10 @@
     {
       "id": "storm_orb", "name": "Storm Orb", "faction": "waste",
       "design": {"fantasy": "The Star Magician's Thunder Ball by archetype, the Jupiter caster among its orbs, the least durable and the one the guides leave for last.", "niche": "Lightning on the die: Spark Plasma switches off the entry shown, Shine Plasma reaches every machine for less. Last in the kill order, by design.", "notes": "Landed 4 November; a placeholder kit, every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py).", "sprite": "a yellow-white orb crackling with arcs of lightning, drawn retro"},
-      "codex": "The orb that spits lightning. Spark Plasma switches off the entry a machine shows; Shine Plasma reaches everyone for less. It dies easily, so it is usually left for last.",
+      "codex": "The orb that spits lightning. Spark Plasma switches off the component a machine shows; Shine Plasma reaches everyone for less. It dies easily, so it is usually left for last.",
       "hp": 6, "attack": 5, "rank": "back", "movespeed": 2, "tier": 2,
       "actions": [
-        {"id": "spark_plasma", "name": "Spark Plasma", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "Spark Plasma: {damage}, and the entry it shows is Jammed until its machine reboots.", "status": "implemented"},
+        {"id": "spark_plasma", "name": "Spark Plasma", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "Spark Plasma: {damage}, and the component it shows is Jammed until its machine reboots.", "status": "implemented"},
         {"id": "shine_plasma", "name": "Shine Plasma", "kind": "attack", "factor": 0.4, "weight": 1, "keywords": ["all"], "text": "Shine Plasma: {damage} to every machine.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: it hums before it fires. That is the only warning you get."
@@ -1231,11 +1231,11 @@
     {
       "id": "pilgrim", "name": "The Pilgrim", "faction": "waste", "elite": true,
       "design": {"fantasy": "Final Fantasy's Tonberry by archetype, the little lantern-bearer everyone dreads (the series' coinage, so a name of ours: the Pilgrim, for its slow walk with the lantern; Ryan, 15 October: the Tonberry everyone hates). Keep the dread, drop the unfairness: the countdown shown is the fairness. To the elites 3 November (Ryan: \"Tonberry is an obvious elite\"): the Waste's hunter he marked on 24 October, walking a hex a turn after the nearest machine, the Tonberry's own joke, slow and sure.", "niche": "It hunts the nearest machine at a walk, so the map can outrun it for a while and the meter cannot. Its knife comes on a countdown of two and purges before it lands (18 November: Purge 1 and then the blow, a Ward the answer), so the team sees it walking and no Barrier readied in those rounds takes it; below half, Karma, two points heavier for every foe the team has killed this fight. Kill order turns over: the Pilgrim before its needlers, or the grudge grows with every kill.", "notes": "Landed 30 October as a boss, a runnable placeholder kit (Ryan: \"Yes to all waiting bosses\"); an elite since 3 November, its escorts retired and three Needlers its wake at every tier so Karma has fuel; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked. The move names, Chef's Knife and Karma, are the genre's plain words, for Ryan's name pass.", "sprite": "a small hunched green creature in a brown hooded monk's robe shuffling forward, a lit lantern held out in one hand and a long kitchen knife in the other, its yellow eyes glinting under the hood", "variants": ["a small hunched green creature in a brown hooded monk's robe shuffling forward, a lit lantern held out in one hand and a long kitchen knife in the other, its yellow eyes glinting under the hood"]},
-      "codex": "Small, slow and patient. It picks the nearest machine and walks toward it with a lantern and a knife, and you will see the knife coming two rounds out; it purges the machine before it lands. Below half it remembers every one of its own you have killed, and the blow grows with them: kill it first, or leave its needlers be. Nothing stuns it: it keeps coming.",
+      "codex": "Small, slow and patient. It picks the nearest machine and walks toward it with a lantern and a knife, and once its Approach is done it uses nothing but the knife, purging the machine before each cut. Below half it remembers every one of its own you have killed, and the blow grows with them. Nothing stuns it: it keeps coming.",
       "hp": 60, "attack": 11, "armour": 0, "rank": "front", "movespeed": 1, "immune": {"suppress": true},
       "actions": [
         {"id": "lantern", "name": "Lantern", "kind": "attack", "weight": 2, "text": "A swing of the lantern, for {damage}.", "status": "implemented"},
-        {"id": "chefs_knife", "name": "Chef's Knife", "kind": "attack", "factor": 2.0, "countdown": 2, "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "It walks closer: in two rounds the knife, Purge 1 and then {damage}.", "status": "implemented"},
+        {"id": "chefs_knife", "name": "Chef's Knife", "kind": "attack", "factor": 2.0, "unlocks_after": 3, "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented"},
         {"id": "karma", "name": "Karma", "kind": "attack", "per_kill": 2, "weight": 2, "when": "below_half", "text": "Karma: {damage}, a point for every foe you have killed this fight.", "status": "implemented"}
       ],
       "flavour": "Gate order nine: if it is walking toward you, you are already late."
@@ -1255,13 +1255,13 @@
     {
       "id": "ruby_colossus", "name": "The Ruby Colossus", "faction": "waste",
       "design": {"fantasy": "Final Fantasy VII's Ruby Weapon by archetype (WEAPON is the series' coinage, so a name of ours; the Ruby Colossus a working name): the red colossus buried in the desert round the Gold Saucer, its tentacles in the sand, whose Whirlsand blew a party member out of the fight. The Waste's third boss since 2 November (Ryan: \"Ruby weapon is cool\"), in the Djinn's place.", "niche": "A boss in parts with no guard: its two tentacles hit on their own, one from below and one twice, and grow back three rounds after they fall, so every die is a choice between the arms and the body. Whirlsand buries a machine (a swallow: two rounds, until the Colossus falls, or until it has lost a quarter of its HP since). Below half, Ultima gathers for three rounds and lands on every machine. Dig the machine out by focus on the body, kill the arm from below or eat its blows, and shield everything for Ultima.", "notes": "Landed 2 November as a runnable placeholder kit for Ryan's marks; every number a placeholder. Its tentacles' blows of 6 and 4 and a regrowth of two rounds walled the stock teams alone at tiers two and three (docs/measurements.md, 2 November): 4, 3 and three rounds since, on the what-if. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked. Its escort a Basilisk and a Pit Antlion at tier two, Gorgons, the Antlion Queen and a Pit Antlion at tier three: stone and pits beside a buried machine, so the tempo it takes is pressed.", "sprite": "a colossal crimson beast half-buried in desert sand, a hunched armoured torso with a horned head and a long tail, two thick red tentacles rising out of the sand on either side", "variants": ["a colossal crimson beast half-buried in desert sand, a hunched armoured torso with a horned head and a long tail, two thick red tentacles rising out of the sand on either side, a sandstorm behind it"]},
-      "codex": "A red colossus that sleeps under the sand and wakes for the fight. Its two tentacles strike on their own and grow back when cut; its Whirlsand buries a machine until it falls or is bled a quarter of its HP; below half it gathers Ultima, three rounds to shield for, and no Disrupt breaks it off. The arms or the body: every die chooses.",
+      "codex": "A red colossus that sleeps under the sand and wakes for the fight. Its two tentacles strike on their own and grow back when cut; its Whirlsand buries a machine until it falls or is bled a quarter of its HP; below half it casts Ultima on every machine, and no Disrupt turns it. The arms or the body: every die chooses.",
       "hp": 40, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["burrowing_tentacle", "thrashing_tentacle"], "regrow_parts": 3, "immune": {"disrupt": "ultima"},
       "actions": [
         {"id": "big_claw", "name": "Big Claw", "kind": "attack", "weight": 2, "text": "A claw the size of a machine, for {damage}.", "status": "implemented"},
         {"id": "whirlsand", "name": "Whirlsand", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": "The sand opens and takes a machine: out of the fight for {value} rounds, until the Colossus falls, or until it has lost a quarter of its HP.", "status": "implemented"},
-        {"id": "ultima", "name": "Ultima", "kind": "attack", "factor": 1.25, "countdown": 3, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It gathers Ultima: three rounds on, {damage} to every machine.", "status": "implemented"}
+        {"id": "ultima", "name": "Ultima", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the red hill is not a hill. Do not camp on the red hill."
     },
@@ -1288,12 +1288,12 @@
     {
       "id": "phantom_train", "name": "The Phantom Train", "faction": "marsh",
       "design": {"fantasy": "Final Fantasy VI's Phantom Train by archetype, the ghost train that carries the dead (the old stories' ghost train, so the name stays). Yes to the slate's last five, 30 October.", "niche": "It runs down what stands in front of it, and its whistle calls two Ghosts up to ride, summoners calling summoners while it stands; below half it builds steam for a round and runs over every machine. The passengers or the engine: kill order and burst.", "notes": "Landed 30 October as a runnable placeholder kit (Ryan: \"Yes to all waiting bosses\"); every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked.", "sprite": "a black steam locomotive bursting out of fog, a grinning skull-like face on its smokebox, ghostly green fire in its firebox, pale spirits trailing from its funnel", "variants": ["a black steam locomotive bursting out of fog, a grinning skull-like face on its smokebox, ghostly green fire in its firebox, pale spirits trailing from its funnel"]},
-      "codex": "A train that runs on the dead. It runs over whatever stands in front of it, its whistle calls Ghosts up to ride, and below half it builds steam for a round before it runs over every machine at once.",
+      "codex": "A train that runs on the dead. It runs over whatever stands in front of it, its whistle calls Ghosts up to ride, and below half it runs over every machine at once.",
       "hp": 72, "attack": 12, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
         {"id": "run_down", "name": "Run Down", "kind": "attack", "weight": 2, "text": "Full steam into the machine: {damage}.", "status": "implemented"},
         {"id": "whistle", "name": "Whistle", "kind": "buff", "effect": "summon", "foe": "ghost", "count": 2, "weight": 1, "text": "The whistle: two Ghosts come up to ride.", "status": "implemented"},
-        {"id": "last_run", "name": "Last Run", "kind": "attack", "factor": 0.75, "countdown": 1, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It builds steam: next round, {damage} to every machine.", "status": "implemented"}
+        {"id": "last_run", "name": "Last Run", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four does not cover trains. Gate order four did not expect trains."
     },
@@ -1312,13 +1312,13 @@
     {
       "id": "obsidian_tyrant", "name": "The Obsidian Tyrant", "faction": "peak",
       "design": {"fantasy": "Chrono Trigger's Black Tyrano by archetype, the great saurian and the queen who rides it (Chrono Trigger's coinage, so a name of ours). Yes to the slate's last five, 30 October.", "niche": "A boss in parts with a rider: the beast is Guarded while the Saurian Queen stands, and once she falls it counts down five rounds to a firestorm on every machine. Kill her, then race the count, or shield the whole team for the blast.", "notes": "Landed 30 October as a runnable placeholder kit (Ryan: \"Yes to all waiting bosses\"); every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked. Its countdown opens on a condition that reads a fallen part (part_fallen), built for it.", "sprite": "a towering black tyrannosaur with skin like volcanic glass, lava glowing in the cracks of its hide, jaws open, a robed reptilian queen with a jewelled headdress riding high on its back", "variants": ["a towering black tyrannosaur with skin like volcanic glass, lava glowing in the cracks of its hide, jaws open, a robed reptilian queen with a jewelled headdress riding high on its back"]},
-      "codex": "A volcano-black saurian with a rider on its back. While she stands, nothing you throw at it lands. Once she falls, it counts down from five, and at nought it breathes fire on every machine. No Disrupt breaks the count off; a stun only holds it a round.",
+      "codex": "A volcano-black saurian with a rider on its back. While she stands, nothing you throw at it lands. Once she falls, it counts down from five as it fights, and at nought it breathes fire on every machine, then counts again. No Disrupt turns the fire; a stun only holds it a round.",
       "hp": 72, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["saurian_queen"], "guard": "all", "immune": {"disrupt": "firestorm"},
       "actions": [
         {"id": "crunch", "name": "Crunch", "kind": "attack", "weight": 2, "text": "Jaws, for {damage}.", "status": "implemented"},
         {"id": "roar", "name": "Roar", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "brittle_all", "value": 2}], "text": "A roar that shakes the plate loose: the team has {value} fewer reroll next round, and every machine Brittle ×2.", "status": "implemented"},
-        {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "Its rider down, it counts from five: at nought, {damage} to every machine, each one scorched ×2.", "status": "implemented"}
+        {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the countdown is not a bluff. Count with it."
     },
@@ -1329,7 +1329,7 @@
       "hp": 18, "attack": 10, "rank": "back", "movespeed": 1,
       "actions": [
         {"id": "lash", "name": "Lash", "kind": "attack", "weight": 2, "text": "A whip of light, for {damage}.", "status": "implemented"},
-        {"id": "goad", "name": "Goad", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "goad", "name": "Goad", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: shoot the rider. The rest follows, eventually."
     },
@@ -1373,11 +1373,11 @@
     {
       "id": "lancer", "name": "The Lancer", "faction": "waste", "hero": true,
       "design": { "sprite": "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced horned helm, gripping a long ornate spear in both hands, its straight shaft angled forward and its butt behind her back foot", "variants": ["a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced horned helm, gripping a long ornate spear in both hands, its straight shaft angled forward and its butt behind her back foot", "a broad young man with light brown skin in sharp dragon-themed crimson armour and an open-faced horned helm, holding a long ornate spear upright in one hand, its straight shaft planted behind his heel", "a slim older man with pale skin and a grey goatee in sharp dragon-themed black armour and an open-faced horned helm, gripping a long ornate spear in both hands, crouched to leap", "a muscular woman with olive skin and a shaved head in sharp dragon-themed green armour and a horned circlet, holding a long ornate spear level in both hands", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced horned helm, holding a long ornate spear upright in front of her body in both hands, its straight shaft down the middle of her, its butt resting on the ground in front of her boots", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced helm with two small curved horns, holding a long ornate spear upright beside her in one gauntleted hand, its shaft one straight vertical pole from the blade at the top to the butt planted on the ground by her boot, her other hand a fist at her side", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced helm with two small curved horns, holding a long spear upright beside her in one hand, its shaft one straight vertical pole from the blade high above her head to the butt on the ground by her boot, her other hand a fist at her side", "the same tall woman with dark brown skin in sharp dragon-themed blue armour and a horned helm, standing tall and straight, holding her spear beside her with its head level with her shoulder and its butt on the ground, so the whole figure is her height", "the same tall woman with dark brown skin in sharp dragon-themed blue armour and a horned helm, standing tall, her spear held in one hand slanting across her body so its head is beside her shoulder and nothing rises above her helmet", "a tall woman with dark brown skin in sharp dragon-themed blue armour and an open-faced helm with two small curved horns, standing straight, holding a short spear upright beside her, the spear no taller than she is, its head level with the top of her helmet"], "fantasy": "The one who jumps: Final Fantasy's dragoon, Legend of Dragoon's. A spear from a great height.", "niche": "Jump is announced this round and lands next, a plain blow since Breach was cut (15 November; a purge ahead of it is Ryan's open call), so the player has a round to answer the machine it named. Below half it dives for everything it has." },
-      "codex": "A spear and a long way up. It leaves the ground on one round and comes down on the next, on whoever it named. When it is hurt it stops coming down gently.",
+      "codex": "A spear and a long way up. It leaves the ground on one round, out of reach, and comes down on the next. When it is hurt it stops coming down gently.",
       "hp": 22, "attack": 10, "rank": "front",
       "actions": [
         { "id": "thrust", "name": "Thrust", "kind": "attack", "weight": 2, "text": "A spear through the plating for {damage}.", "status": "implemented" },
-        { "id": "jump", "name": "Jump", "kind": "attack", "weight": 1, "countdown": 1, "text": "Leaves the ground; lands next round for {damage}.", "status": "implemented" },
+        { "id": "jump", "name": "Jump", "kind": "attack", "aloft": true, "weight": 1, "text": "", "status": "implemented" },
         { "id": "dragon_dive", "name": "Dragon Dive", "kind": "attack", "factor": 1.5, "weight": 2, "when": "below_half", "text": "Comes down with everything it has: {damage}.", "status": "implemented" }
       ],
       "flavour": "Look up. No, higher."
@@ -1397,12 +1397,12 @@
     {
       "id": "augur", "name": "The Augur", "faction": "marsh", "hero": true,
       "design": {"sprite": "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, holding the staff upright beside her with one hand at its middle, one blade high above her head and the other down by her boots", "variants": ["a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, holding the staff upright beside her with one hand at its middle, one blade high above her head and the other down by her boots", "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, both hands on the staff as she holds it level across her waist, a crescent blade at the left end and a crescent blade at the right end", "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, mid-swing with both hands on the staff, the upper blade sweeping high behind her shoulder and the lower blade cutting low in front of her knees", "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, the staff planted upright beside her with its lower blade by her boot and its upper blade over her head, her free hand raised with pale green omen-light between the fingers"], "fantasy": "Clair Obscur's Sciel by archetype (Ryan, 16 October): the reader of fate who marks a foe and collects later, her twin-bladed scythe her defining feature (a staff with a reaping blade at each end, spun and thrown). Ryan's name, 16 October: the Augur read omens for Rome. Her look is ours: a laced leather vest, shirt, trousers and boots, bare-headed, the bone charms, the long crescent blades (Ryan's notes of 18 October over three rounds, each asking for less cloth and bigger blades; the hero style prompt's robes and flowing cloth, and this text's own words for what she must not wear, were what kept drawing them, so her renders take a prompt of their own that names only what she wears).", "niche": "The Marsh's back rank, in the Necromancer's place (dumped 16 October, the weakest homage). Her omen is the countdown: named at one machine as the round opens, it lands two rounds on, so the warning is the whole fight (shield that machine, Suppress or Disrupt her, or reach her first). Below half every omen comes due at once, on every machine, the next round: the countdown and the every-machine blow on one move.", "notes": "Working names (Reap, Omen, Harvest). The twin scythe matters in the art (Ryan): both blades must read in every take."},
-      "codex": "A reader of omens at the back. She names a machine and its doom lands two rounds on, so the warning is the whole fight: shield it, hold her, or reach her first. Hurt, she calls every omen due at once, on everyone.",
+      "codex": "A reader of omens at the back. She names a machine with an Omen. Hurt, she reaps everyone at once.",
       "hp": 18, "attack": 6, "rank": "back",
       "actions": [
         {"id": "reap", "name": "Reap", "kind": "attack", "weight": 2, "text": "The twin scythe thrown and caught, for {damage}.", "status": "implemented"},
-        {"id": "omen", "name": "Omen", "kind": "attack", "factor": 2.0, "countdown": 2, "weight": 2, "text": "An omen read on one machine: {damage}, two rounds on.", "status": "implemented"},
-        {"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "countdown": 1, "keywords": ["all"], "weight": 2, "when": "below_half", "text": "Every omen comes due: {damage} to every machine, next round.", "status": "implemented"}
+        {"id": "omen", "name": "Omen", "kind": "debuff", "effect": "doom", "doom": "omen", "value": 2, "weight": 2, "text": "The target gains 2 Omen.", "status": "implemented"},
+        {"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "keywords": ["all"], "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "She told us which one would fall. She was right, and she was patient."
     },

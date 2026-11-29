@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 213 implemented, 5 planned, 0 idea.
+Status: 217 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -22,8 +22,8 @@ Nothing reduces or adds to it. | implemented |
 | **Hull** | Damage that gets past shield removes hull. Hull never recovers during a battle. At zero the machine is a wreck to be salvaged after the battle. | implemented |
 | **HP** | A foe's health. What gets past its armour takes HP off, and at zero the foe falls. A machine's health is its hull. | implemented |
 | **Shield** | Enemy damage hits shield before hull. A shield absorbs its number: a blow costs it its damage, and whatever it cannot absorb passes to the hull, armour coming off it there. Nothing mends a shield by itself: a reboot brings it back whole, and a component, a module or a passive may add to one that still stands, up to the chassis maximum. A shield at nothing is Broken, and takes none until its machine reboots. The shield is full as every fight opens, as the heat starts at zero; nothing returns on the map. | implemented |
-| **Heat** | A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of your turn, before the enemy acts, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn. | implemented |
-| **Reroll** | Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as your turn ends, for the next round. | implemented |
+| **Heat** | A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of the Frames' turn, before the Sprites act, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn. | implemented |
+| **Reroll** | Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as the Frames' turn ends, for the next round. | implemented |
 | **Rift Pressure** | Ticks once per battlefield phase, never inside a fight. It fills at the ramp's beat (3 turns, 2 from Convergence 8), a turn short of its peak as a battle opens, and the beat halves once at the Rupture. When full it resets and peaks: the rift and every tear open before the peak each send 2 packs, a hunting pack comes out of the rift every second peak, and new tears open, each peak's nearer the wall. It never stops: the boss's seal breaking does not quiet it. | implemented |
 | **Rupture meter** | Fills by the menace of the packs you kill, in any fight however it ends, toward the tier's Fractures (three, four or five), each later one costing more. The last, the Rupture, takes the packs the field opens with and the rift's first two peaks send, one lone patrol left over, and 4 more for each elite the tier's Fractures bring. The Rupture breaks the boss's seal, and nothing else does: a cleared field is breathing room until the next peak. | implemented |
 | **Fracture** | A step of the Rupture meter, paid out as a fight ends. At the Fractures the tier names (tier one's first; tier two's first and third; tier three's first, second and fourth) an elite emerges at the rift, the lead domain's elites in turn and never twice in a battle. The last Fracture is the Rupture. | implemented |
@@ -32,7 +32,7 @@ Nothing reduces or adds to it. | implemented |
 | **Armour** | A chassis number taken off every blow that reaches the hull, flat, never a percentage: a blow on bare hull and what passes a shield alike. A blow at or under the armour does nothing to the hull. Shield is not armoured: a blow on shield costs the shield its full damage. | implemented |
 | **Ore** | Machine store, the Honey Badger's hopper: every foe its weapons damage puts an Ore in it, up to three, and every raise its upgrades grant adds to that. Its Bullion Fragmenter empties it, a strike for every Ore, and puts none back. Lasts the skirmish; never decays, and no cleanse or Purge touches it. | implemented |
 | **Muster** | Machine store, the Swallowtail's: a charge its Integrated components spend for their charged forms. Every die that rolls fills it a sliver, about thirty rolls a charge, and a kill by its own guns five rolls' worth; stored up to its cap. Starts each fight empty and never decays; a store, so no Purge touches it. With a charge up, its Integrated components go out charged unasked, unless the charged form has nowhere to land; then the plain form goes out and the charge waits. | implemented |
-| **Ammo** | The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, an entry that is both 3, once. With too little left, a gun cannot be spent (DRY). | implemented |
+| **Ammo** | The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, a component that is both 3, once. With too little left, a gun cannot be spent (DRY). | implemented |
 | **Momentum** | Maximum 10.
 Gained by Burrowed and Applied Momentum.
 Drained by Applied Momentum. | implemented |
@@ -41,10 +41,10 @@ Drained by Applied Momentum. | implemented |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Component** | A piece of kit on a machine, and one entry on its die. There is no generic kit: every entry on a die is a component, or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do. | implemented |
+| **Component** | A piece of kit on a machine, shown on its die. There is no generic kit: everything on a die is a component or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do. | implemented |
 | **Hardpoint** | A free slot on the chassis. Any component fits any hardpoint. On the model a hardpoint is a socket where the component mounts. | implemented |
 | **Integrated component** | A component built into the chassis. Always on the die and uses no hardpoint. Cannot be removed, sold or built. No other Frame carries it. | implemented |
-| **Empty hardpoint** | A hardpoint with nothing in it is an entry on the die that does nothing when it comes up. Nothing fills it for you. | implemented |
+| **Empty hardpoint** | A hardpoint with nothing in it comes up blank on the die and does nothing. Nothing fills it for you. | implemented |
 | **Module** | Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two, three on the Clydesdale), and a module is never spent: it is always working. | implemented |
 
 ## Component Kind
@@ -64,31 +64,27 @@ Resolve: The target and the second target swap places. Massive Sprites cannot mo
 | **Volatile** | Commit: Lose {N} Hull. | implemented |
 | **Shield cost** | Commit: Lose {N} Shield.
 Cannot be used without enough Shield. | implemented |
-| **Targets** | Which Frames this can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
-| **Cooldown** | Resolve: This entry goes dark for the rest of the round and the next {N} rounds.
-A dark entry can be rolled but not used. | implemented |
+| **Targets** | Which Frames a component can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
+| **Cooldown** | Resolve: The used component goes dark for the rest of the round and the next {N} rounds. | implemented |
 | **Gather** | Resolve: Every other Sprite's Mine merges into the target's Mine. | implemented |
-| **Detonate** | Resolve: The target's Mine goes off, including this use's addition. | implemented |
+| **Detonate** | Resolve: The target's Mine goes off, including what the detonating use adds to it. | implemented |
 | **On itself** | Resolve: {self} gains the status shown. Where shown: once per Sprite hit, up to the cap shown. | implemented |
-| **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different entry. It can act again. | implemented |
-| **Rolls its die** | Resolve: The target's die rerolls onto a different entry. A used die cannot reroll. | implemented |
+| **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different component. It can act again. | implemented |
+| **Rolls its die** | Resolve: The target's die rerolls onto a different component. A used die cannot reroll. | implemented |
 | **Rerolls a kill** | Resolve: If any Sprite hit was defeated, gain {N} rerolls. | implemented |
 | **Grants a reroll** | Resolve: Gain {N} rerolls. | implemented |
-| **Vents all** | Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the entry. | implemented |
-| **Fires the shield** | Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the entry. | implemented |
+| **Vents all** | Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the component. | implemented |
+| **Fires the shield** | Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the component. | implemented |
 | **Passes heat** | Resolve: Move all of {self}'s Heat to the target. The target gains 1 stack of the shown status per Y Heat moved, rounded down. | implemented |
-| **Grows with missing HP** | Commit: +X damage per Y HP the target is missing, as shown on the entry. | implemented |
+| **Grows with missing HP** | Commit: +X damage per Y HP the target is missing, as shown on the component. | implemented |
 | **Finisher** | Commit: If the target is at or below half Max HP, double base damage. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
-| **Consumes** | Hit: If a weapon, consume all stacks of the named status on the Sprite hit. +{N} damage per stack consumed.
-Commit: If equipment, consume up to {N} of the named count from {self}. Gain 1 stack of the granted status per one consumed.
-Equipment cannot be used with nothing to consume. | implemented |
-| **Ablates its firer** | Resolve: Apply {N} Ablate to {self}. | implemented |
+| **Ablates its firer** | Resolve: {self} gains {N} Ablate. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
-| **Empties the hopper** | Commit: Consume all Ore. Hit once per Ore consumed. No Ore is gained from these hits.
+| **Empties the hopper** | Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.
 Cannot be used without Ore. | implemented |
-| **Braces** | Resolve: Apply {N} Armoured to {self}. | implemented |
+| **Braces** | Resolve: {self} gains {N} Armoured. | implemented |
 | **Strikes** | Hits per use. Each hit deals full damage and is reduced by Armour separately. | implemented |
 
 ## Reach
@@ -98,8 +94,8 @@ Cannot be used without Ore. | implemented |
 | **Direct** | Targets front-rank Sprites, back-rank Sprites with nothing in front, and Exposed Sprites. | implemented |
 | **Indirect** | Targets any Sprite. | implemented |
 | **Every Sprite** | Hits every Sprite for full damage. No hit is Targeted. | implemented |
-| **Every Frame** | Applies to every Frame, including this one. | implemented |
-| **Every Other Frame** | Applies to every Frame except this one. | implemented |
+| **Every Frame** | Applies to every Frame, including {self}. | implemented |
+| **Every Other Frame** | Applies to every Frame except {self}. | implemented |
 
 ## Keyword
 
@@ -107,21 +103,21 @@ Cannot be used without Ore. | implemented |
 |---|---|---|
 | **Spread** | Also hits all Sprites beside the target, dealing {N} damage. | implemented |
 | **Penetrate** | Also hits all other Sprites in the same column, dealing {N} damage. | implemented |
-| **Cryo** | Resolve: Apply {N} Cryo per hit to each Sprite hit. | implemented |
-| **Ablate** | Resolve: Apply {N} Ablate per hit to each unit hit. | implemented |
+| **Cryo** | Resolve: Each Sprite hit gains {N} Cryo per hit. | implemented |
+| **Ablate** | Resolve: Each unit hit gains {N} Ablate per hit. | implemented |
 | **Lure** | Hit: Change intended target to {self}. | implemented |
-| **Shock** | Resolve: Apply Shocked to each Sprite hit. | implemented |
-| **Expose** | Resolve: Apply 2 Exposed to each unit hit. | implemented |
-| **Disrupt** | Resolve: Sprites hit switch to the next move they can use, keeping their target. | implemented |
-| **Suppress** | Resolve: Apply Suppressed to each Sprite hit. | implemented |
-| **Brittle** | Resolve: Apply {N} Brittle per hit to each unit hit. | implemented |
-| **Sap** | Resolve: Apply {N} Sapped per hit to each Sprite hit. | implemented |
+| **Shock** | Resolve: Each Sprite hit gains Shocked. | implemented |
+| **Expose** | Resolve: Each unit hit gains 2 Exposed. | implemented |
+| **Disrupt** | Resolve: Each Sprite hit switches to the next move it can use, keeping its target. | implemented |
+| **Suppress** | Resolve: Each Sprite hit gains Suppressed. | implemented |
+| **Brittle** | Resolve: Each unit hit gains {N} Brittle per hit. | implemented |
+| **Sap** | Resolve: Each Sprite hit gains {N} Sapped per hit. | implemented |
 | **Chain** | Resolve: All Sprites with Shock lose {N} HP. | implemented |
-| **Rapid** | Resolve: Reroll this die for free, never onto this entry. This entry goes dark for the rest of the round. | implemented |
-| **Instant** | Resolve: Reroll this die for free. May land on this entry again. | implemented |
-| **Jam** | Resolve: Apply Jammed to the entry shown by each Frame hit. | implemented |
-| **Destroy** | After Hit: If Hull damage was dealt, destroy the entry the target's die shows. | implemented |
-| **Corrupt** | Resolve: Apply {N} Corrupted per hit to the entry shown by each Frame hit. | implemented |
+| **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round. | implemented |
+| **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
+| **Jam** | Resolve: The component shown by each Frame hit gains Jammed. | implemented |
+| **Destroy** | After Hit: If Hull damage was dealt, destroy the component the target's die shows. | implemented |
+| **Corrupt** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
 
@@ -131,19 +127,19 @@ Cannot be used without Ore. | implemented |
 |---|---|---|
 | **Juggernaut Drive** | Weapons Gain:
   Ignores Armour.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Juggernaut Drive. | implemented |
 | **Numbed** | When Suppressed would be applied: Prevent it and reduce stacks by 1.
 Turn End: Reduce stacks by 1. | implemented |
-| **Paradox** | At 5 or more stacks: Reduce stacks to 0 and gain Suppressed. | implemented |
-| **Shocked** | Hit By Weapon: If targeted, consume to double damage received, before applying defensive effects.
+| **Paradox** | At 5 or more stacks: Gain Suppressed, then remove all Paradox. | implemented |
+| **Shocked** | Hit By Weapon: If targeted, double damage received before applying defensive effects, then remove Shocked.
 Conducts Chain. | implemented |
-| **Pinned** | When Brittle would be reduced: Consumed to prevent it.
-Turn End: If there is no Brittle, removed. | implemented |
-| **Seared** | When Ablate would be reduced: Consumed to prevent it.
-Turn End: Removed. | implemented |
+| **Pinned** | When Brittle would be reduced: Prevent it, then remove Pinned.
+Turn End: If there is no Brittle, remove Pinned. | implemented |
+| **Seared** | When Ablate would be reduced: Prevent it, then remove Seared.
+Turn End: Remove Seared. | implemented |
 | **Sapped** | Attacks Gain:
   Hit: -1 damage dealt per stack ({N}).
-Turn End: Reduce stacks to 0. | implemented |
+Turn End: Remove all Sapped. | implemented |
 | **Exposed** | All armour is negated.
 Exposed Sprites can be targeted regardless of reach.
 Sprites are forced to target an Exposed Frame at round start.
@@ -155,81 +151,82 @@ Turn End: Reduce stacks by half, rounded down. | implemented |
 Cooling disabled.
 Turn End: Gain 3 Heat.
 Weapons Gain:
-  Resolve: Removed.
-On Reboot: Removed. | implemented |
+  Resolve: Remove Sealed.
+Reboot: Remove Sealed. | implemented |
 | **Changed Over** | The die rolls the second battery, not the first.
 Lasts the battle. | implemented |
-| **Cryo** | Hit By Weapon: Consume all stacks. The attacker loses 1 Heat per stack ({N}). | implemented |
+| **Cryo** | Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo. | implemented |
 | **Armoured** | +1 Armour per stack ({N}).
-Turn Start: Reduce stacks to 0. | implemented |
+Turn Start: Remove all Armoured. | implemented |
 | **Hardened Light** | When Hit: If Shield is up, -1 damage received per stack ({N}).
-Shield Broken: Reduce stacks to 0. | implemented |
+Shield Broken: Remove all Hardened Light. | implemented |
 | **Primed** | Attacks Gain:
-  Resolve: Apply 1 Ablate per hit to each unit hit, then reduce stacks by 1. | implemented |
-| **Jammed** | This entry comes up blank.
-On Reboot: Removed. | implemented |
+  Resolve: Each unit hit gains 1 Ablate per hit, then reduce stacks by 1. | implemented |
+| **Jammed** | The Jammed component comes up blank.
+Reboot: Remove Jammed. | implemented |
 | **Corrupted** | Commit: Suffer 3 damage per stack ({N}).
-On Reboot: Reduce stacks to 0. | implemented |
+Reboot: Remove all Corrupted. | implemented |
 | **Phased** | Cannot be targeted, damaged, or affected in any way by non-Phased units.
-Round End: Removed. | implemented |
+Round End: Remove Phased. | implemented |
+| **Phasing** | Round End: Gain Phased. | implemented |
 | **Ablate** | Turn End: Suffer 1 damage per stack ({N}), then reduce stacks by 1. | implemented |
-| **Suppressed** | May not act.
-Turn End: Removed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
+| **Suppressed** | Cannot act.
+Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented |
-| **Web Bomb** | Round End: Consumed to apply Suppressed to this Sprite and the nearest Sprite to its right in the same rank, or to its left if none. | implemented |
+| **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented |
 | **Spun Up** | Weapons Gain:
-  Commit: Consume all stacks to gain +1 damage per stack ({N}). | implemented |
+  Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented |
 | **Ricochet** | Weapons Gain:
-  Resolve: Hit the target again once per stack ({N}) for 1 damage. No effect of the weapon applies.
+  Resolve: {self} hits the target once per stack ({N}) for 1 damage.
 Hull Damaged: Reduce stacks by half, rounded down.
 Lasts the skirmish. | implemented |
 | **Essence** | Skirmish Start: Gain 1 Empowered per 5 Essence.
 Round End: If {self} killed a Sprite this round, gain 1 Empowered per 5 Essence.
 Lasts the battle. | implemented |
-| **Offhand** | Uses on a Sprite Gain:
+| **Offhand** | Weapons and Debuffs Gain:
   The armament shown.
   Resolve: Switch to the next armament.
 Skirmish Start: Switch to the first armament. | implemented |
 | **Aile Boost** | Weapons Gain:
   Indirect.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Aile Boost. | implemented |
 | **Aile Blitz** | Weapons Gain:
   Indirect.
   Ignores Armour.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Aile Blitz. | implemented |
 | **Aile Assault** | Weapons Gain:
   Indirect.
-  Resolve: Consumed. | implemented |
-| **Parry** | Counts damage prevented by Armour and Barrier from Sprite hits this round.
-Turn Start: The first weapon hit this turn gains +1 damage per 2 damage counted.
-Resolve: If a weapon was used, consumed.
-Turn End: Removed. | implemented |
+  Resolve: Remove Aile Assault. | implemented |
+| **Parry** | Weapons Gain:
+  Commit: Gain +1 damage per stack ({N}), then remove all Parry.
+Turn End: Remove all Parry. | implemented |
+| **Buckler Up** | When Hit: For every 2 damage prevented, gain 1 Parry.
+Turn Start: Remove Buckler Up. | implemented |
 | **Essence Flare** | Empowered on any unit is not reduced.
-Round End: Removed. | implemented |
+Round End: Remove Essence Flare. | implemented |
 | **Brittle** | When Hit: +1 damage received per stack ({N}).
 Turn Start: Reduce stacks by half, rounded down. | implemented |
-| **Destroyed component** | This entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.
-After the battle: an Integrated component is rebuilt, a hardpoint's component is lost. | implemented |
-| **Mine** | Uses aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.
-When defeated: The Mine goes off, hitting every Sprite around it for 1 damage per stack ({N}), with its riders. | implemented |
+| **Destroyed component** | The destroyed component is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not. | implemented |
+| **Mine** | Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
+When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented |
 | **Rage** | Immune to all Debuffs.
 Fixed: Knuckles of Fury
 Reboot disabled.
-At 0 Heat: Consumed to Reboot immediately. | implemented |
+At 0 Heat: Reboot immediately, then remove Rage. | implemented |
 | **Ore** | At 3 Ore, base Armour increases by 1. | implemented |
-| **Scorched** | Uses on a Sprite Gain:
+| **Scorched** | Weapons and Debuffs Gain:
   Commit: +1 Heat per stack ({N}).
-Turn End: Reduce stacks to 0. | implemented |
+Turn End: Remove all Scorched. | implemented |
 | **Overheated** | Stacks equal Heat above Max Heat.
 Turn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.
-On Reboot: Reduce stacks to 0.
+Reboot: Remove all Overheated.
 Cannot be cleansed. | implemented |
 | **Broken** | Applied when Shield reaches 0. Shield cannot be gained.
-Removed when a Reboot restores Shield.
+Broken is removed when a Reboot restores Shield.
 Cannot be cleansed. | implemented |
 | **Rebooting** | Applied by dragging the die of a Frame that has used nothing this turn onto REBOOT. Shield and Heat drop to 0 at once.
-Turn Start: Consumed to restore Shield to max and remove Broken. | implemented |
+Turn Start: Restore Shield to max and remove Broken, then remove Rebooting. | implemented |
 | **Enraged** | Attacks Gain:
   Hit: +1 damage dealt per stack ({N}).
 Lasts the skirmish. | implemented |
@@ -237,24 +234,29 @@ Lasts the skirmish. | implemented |
   Hit: +2 damage dealt.
 +1 Armour.
 Gain Suppressed upon losing 25% Max HP since the start of the effect.
-On Suppressed: Reduce stacks to 0.
+Suppressed: Remove all Golden.
 Turn End: Reduce stacks by 1. | implemented |
-| **Undying** | When defeated: Consumed to return with full HP, acting from next round. | implemented |
+| **Undying** | When defeated: Return with full HP, acting from next round, then remove Undying. | implemented |
 | **Aloft** | Cannot be targeted or hit. Other statuses still count down.
-Removed when its gathered move lands. | implemented |
-| **Appropriated** | Holds the stolen component's number: a weapon's damage, otherwise 1.
-Consumed by the next Borrowed Blade, which deals this number. | implemented |
+After Hit: Remove Aloft. | implemented |
+| **Appropriated** | Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated. | implemented |
 | **Swallowed** | Cannot act. All ongoing effects are paused.
 Immune to all damage. Cannot be targeted or hit by anything.
 Round End: Reduce stacks by 1.
-Reduce stacks to 0 upon {caster} losing 25% Max HP since the start of the effect.
+Remove all Swallowed upon {caster} losing 25% Max HP since the start of the effect.
 Cannot be cleansed. | implemented |
+| **Knell** | Turn End: Reduce stacks by 1.
+At 0 stacks: Take a hit for 18 damage. | implemented |
+| **Omen** | Turn End: Reduce stacks by 1.
+At 0 stacks: Take a hit for 12 damage. | implemented |
+| **Approach** | Resolve: Reduce stacks by 1.
+At 0 stacks: Chef's Knife unlocks. No other move is used after. | implemented |
 | **Guarded** | Immune to all damage while every part stands. | implemented |
 | **Ability** | A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented |
-| **Barrier** | When Hit: Consumed to reduce damage to 0.
-Turn Start: Removed. | implemented |
+| **Barrier** | When Hit: If the hit would deal damage, negate the damage, then remove Barrier.
+Turn Start: Remove Barrier. | implemented |
 | **Ward** | Blocks every Debuff and Purge from the other side. Damage still applies.
-Turn Start: Removed. | implemented |
+Turn Start: Remove Ward. | implemented |
 | **Charged** | Weapons Gain:
   Shock.
   Resolve: Reduce stacks by 1. | implemented |
@@ -266,18 +268,18 @@ Turn Start: Removed. | implemented |
 Fixed: Inertia Drill
 Turn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.
 Inertia Drill Gains:
-  Resolve: Removed. | implemented |
+  Resolve: Remove Burrowed. | implemented |
 | **Applied Momentum** | Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented |
 | **Frozen Momentum** | Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented |
 | **Heated Momentum** | Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented |
-| **Frozen** | When Cryo would be consumed: Consumed to prevent it. Consume 1 Numbed, if any. | implemented |
-| **Drill Out** | Removed when Applied Momentum returns to the Mole.
-On Burrowed: Removed. | implemented |
+| **Frozen** | Hit By Weapon: If Cryo would be removed, prevent it, then remove Frozen. Reduce Numbed by 1. | implemented |
+| **Drill Out** | Drill Out is removed when Applied Momentum returns to the Mole.
+Burrowed: Remove Drill Out. | implemented |
 | **Sonic Needle** | Conducts Chain.
-At 3 or more stacks: Chain 2 fires. Reduce stacks to 0. | implemented |
+At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | implemented |
 
 ## Formation
 
@@ -293,17 +295,17 @@ At 3 or more stacks: Chain 2 fires. Reduce stacks to 0. | implemented |
 | Term | Codex | Status |
 |---|---|---|
 | **Movespeed** | Move in hexes: how far a machine goes in an action, a step a hex. Water costs a ground machine two; a hovercraft and a flyer cross it at one; walls are the flyer's alone. | implemented |
-| **Walk** | The map shows where every pack will walk on the enemy's turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one. | implemented |
-| **Fight** | Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until your next turn. | implemented |
-| **Spent** | A machine that has fought this turn is spent: it cannot move or fight again until your next turn. A machine whose passive grants a second action has two before it is spent. | implemented |
+| **Walk** | The map shows where every pack will walk on the Sprites' turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one. | implemented |
+| **Fight** | Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until the Frames' next turn. | implemented |
+| **Spent** | A machine that has fought this turn is spent: it cannot move or fight again until the Frames' next turn. A machine whose passive grants a second action has two before it is spent. | implemented |
 | **Carry** | A machine that carries (the Swallowtail's Muster Deck) lifts the machines on the hexes beside it when it moves: they travel as a ring round it and land as a block, each where it rode from it, keeping whatever move and action they had. It cannot stop where a rider would land on a hex it cannot stand on (NO ROOM). A caught machine does not ride. | implemented |
-| **Caught** | A machine a hunter has caught fights it first on your turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked. | implemented |
+| **Caught** | A machine a hunter has caught fights it first on the Frames' turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked. | implemented |
 | **Engage range** | A hunter catches what stands beside where its walk ends: the engage range, one hex, the same reach every unit has on the map, so a machine joins a fight on a pack beside it and a hunter catches its prey beside it. No ring is drawn: a hunter wears a chip with the machine it comes for. No pack joins a fight; one pack is one fight. | implemented |
-| **Behaviour** | A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, weakest, strongest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on your next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it. | implemented |
+| **Behaviour** | A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on the Frames' next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it. | implemented |
 | **Pack** | An enemy hex is a pack: a composition on one hex, its members listed on a hold, wearing its lead's picture, hunting when its composition says so, walking at its slowest member's pace. Its hold says first how many machines it is a fight for, its threat rating; a pusher walks to a segment of the wall of its own. A fight is the one pack you attack. A boss is one unit on one hex. | implemented |
 | **Footprint** | Every unit covers one hex, the boss included: it is occupied, counts for range, and is a tap target. The gate and the rift are wider structures. | implemented |
 | **Structure** | Gate and rift hexes are structures wider than one hex. Nobody stands on them. A pack that ends its walk beside a gate hex or a wall hex strikes the gate. A tear is a mouth, not a structure: its hex can be walked and stood on. | implemented |
-| **Spawn** | At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the enemy's turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment. | implemented |
+| **Spawn** | At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the Sprites' turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment. | implemented |
 | **Composition** | What the rift sends and what stands on the field when a battle starts: a patrol (a few foes, a fight for one machine or a pair), a formation (the body's fight), an elite leading its own, or a boss's escort. A composition is one pack on one hex: its members, listed on a hold, unpack into the fight together and come back by member. Each domain writes its compositions by tier, each dealt across a band of the ramp; the ramp sets how many stand at the start, never how thick they are. | implemented |
 | **Patrol** | The small composition: a few foes, a fight for one machine or for a pair, the threat rating its hold shows. Its threat rating says where it makes for: 1 the wall's ends, 2 between the ends and the middle. | implemented |
 | **Formation** | The body's composition: a fight for three machines, the threat rating its hold shows. It makes for the middle of the wall. 1 stands before it at the start (2 from Convergence 3, 3 from 8). A domain's tier writes its formations; the lead's and the guest's come in turn. | implemented |
@@ -384,29 +386,28 @@ At 3 or more stacks: Chain 2 fires. Reduce stacks to 0. | implemented |
 | **Immune** | Immune to the effect named on the chip. | implemented |
 | **Drain** | After Hit: Heal HP equal to the Hull damage dealt. | implemented |
 | **Timid** | Attacks only while carrying a Buff, or with a Buff announced for it. | implemented |
-| **Swallow** | Round End: Apply {N} Swallowed to the target.
-Cannot target the last Frame able to act. | implemented |
+| **Swallow** | Round End: The target gains {N} Swallowed. | implemented |
 | **Golden Rage** | Turn End: Gain {N} Golden.
 Only usable while not Golden. | implemented |
 | **Merge** | Absorbs every other Sprite of the named kinds, healing the HP they had left, up to Max HP.
 Gain {N} Empowered per Sprite absorbed. | implemented |
 | **Aim** | How a Sprite picks its target at round start, shown as its arrow.
-Strongest: most Hull plus Shield.
-Weakest: least Hull plus Shield.
+Sturdiest: most Shield plus Hull.
+Flimsiest: least Shield plus Hull.
 Hottest: most Heat.
 Most buffed: most Buff stacks.
 No word: any Frame. Ties are random.
 Never targets a Frame its hits would already wreck while another stands. | implemented |
-| **Self-Destruct** | Resolve: This Sprite is removed. It cannot return. | implemented |
+| **Self-Destruct** | Resolve: The Sprite making the move is removed. It cannot return. | implemented |
 | **Every Frame** | Hits every Frame. No target, so Lure cannot move it. | implemented |
-| **Last Act** | When defeated: Use this move at once. A single-target move hits the Frame that killed it, or nothing if no Frame did. | implemented |
+| **Last Gasp** | When defeated: Use the Last Gasp move at once. A single-target Last Gasp hits the Frame that killed the Sprite, or nothing if no Frame did. | implemented |
 | **Parts** | A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated. | implemented |
-| **Countdown** | Lands {N} rounds after it is announced. Nothing hits while it gathers.
-Suppress delays it 1 round. Disrupt cancels it. | implemented |
+| **Countdown** | Round Start: Reduce stacks by 1.
+At 0 stacks: {sprite} uses {move} this round. | implemented |
 | **Follow-up** | Names the move its Sprite announces next round. Suppress or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted. | implemented |
 | **Grudge** | +1 damage per Sprite the team has killed this skirmish. | implemented |
-| **Sprite move** | Each round every Sprite picks a move and a target before your turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor. | implemented |
-| **Scorch** | Resolve: Apply {N} Scorched per hit to each Frame hit. | implemented |
+| **Sprite move** | Each round every Sprite picks a move and a target before the Frames' turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor. | implemented |
+| **Scorch** | Resolve: Each Frame hit gains {N} Scorched per hit. | implemented |
 | **Menace** | A pack's threat rating: a patrol 1 or 2, a formation 3, an elite or a boss 4. The Rupture meter, Anathema and salvage count it. Killing a pack pays its remaining Menace. | implemented |
 | **Elite** | A unique Sprite leading its own pack, rated 4 Menace, arriving at a Fracture. It stands at the battle's tier. | implemented |
 | **Seal** | The boss cannot be attacked or join a skirmish until the Rupture breaks its seal. | implemented |
@@ -455,7 +456,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Instant** (implemented): Ryan, 12 November: "the rapid no cooldown pieces change to a new keyword: Instant (reroll after use, can land on itself)". Every Instant piece carries a limiter, which the validator holds content to: a cooldown, heat, Volatile or a shield cost, or the store a charged form spends; a piece locked on a stepping die has the cylinder's odds (the Spin-Up's), and a piece Instant only while its machine rages has its heat (the Nemesis's Knuckles of Fury). An entry is Rapid or Instant, never both.
 - **Jam** (implemented): Disable until 15 November (Ryan: "Rename to Jammed"); the rider follows the pattern, Jam lays Jammed.
 - **Destroy** (implemented): No foe carries it (Ryan, 15 November: "This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does.
-- **Immune** (implemented): Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something." Content: immune on a foe, suppress or disrupt, each true or the id of a move of its own that gathers. Three carriers since 17 November, on his yes to the bench's rows: the Pilgrim, Suppress, whose dread is that it keeps coming; the Obsidian Tyrant, Disrupt while Firestorm gathers, and the Ruby Colossus, Disrupt while Ultima gathers, whose rounds of warning are the fight. A session's draft, his to write.
+- **Immune** (implemented): Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something." Content: immune on a foe, suppress or disrupt, each true or the id of a move of its own, immune while it is its move. Three carriers since 17 November, on his yes to the bench's rows: the Pilgrim, Suppress, whose dread is that it keeps coming; the Obsidian Tyrant, Disrupt while Firestorm is its move, and the Ruby Colossus, Disrupt while Ultima is its move, the moves that are their fights (a gather each until the wind-ups went, 29 November). A session's draft, his to write.
 - **Drain** (implemented): The Vampire Lord's (30 October), its bite and, below half, a drain at every machine. The genre's word (Drain), and the soft counter section 2 asks for: Ablating never stops healing. The hull alone, so the shield answers it: a drain of shield and hull walled the slowest trio at every HP tried, the shield, its answer to every blow, doing nothing against the heal. A rider on its blows until 16 November, and the unit's own Ability since, on Ryan's mark of 15 November ("This should be moved to an ability on the unit since it's on every attack. Like the Nob"): a chip on the foe, every blow of its, and no word on the blow. The text is a session's draft, his to write.
 - **Timid** (implemented): Ryan, 20 November: "goblins only attack when they have any buff, or are predicted to get one" and "If a goblin is getting a shield from its peer in the intent, it should queue an attack". The foes announce in the order they strike, so a goblin reads the moves already out ahead of it, never one after it. The name is his (20 November: "Rename Safety in Numbers to Timid"); the text a session's draft.
 - **Swallow** (implemented): Floraison's (30 October). The rounds, 1 to 3, are the move's, and no damage lands on the machine while it is held. The early release (31 October, Ryan agreeing Claude's lean): a quarter of the swallower's HP lost since the swallow, Clair Obscur's stagger in its smallest form, a round of the team's focus; the swallower loses nothing else, since a lost action on top would be a stun. A machine let go in the player's turn acts that round.
@@ -477,6 +478,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Jammed** (implemented): Disabled until 15 November (Ryan: "Rename to Jammed"). The engine's own name for an entry switched off, by a jam or by a cooldown, stays disabled.
 - **Corrupted** (implemented): The bite is the status's own number in the engine's table, a placeholder.
 - **Phased** (implemented): Ryan's rule, 19 November: "Phased: Cannot be targeted, damaged, or affected in any way by non-phased units"; wanted "more core than niche". His three readings, 27 November: a status already on a unit is the unit's own, an effect's source being the unit that lands it now; every effect has a unit as its source; the two guards stay (the last foe standing never fades, none is out two rounds running). So only a Phased unit reaches a Phased unit, on both sides, an ally's help included; everything it carries acts on it, its heat burns it and its own entry's costs land. When it is granted is his of 15 November: "all sources of Phased should say "at the end of this round, grant Phased.""; "it's a safe reboot if you can pull it off. All phased granters need to be gated, it should be earned, with the caveat that you have to survive the current round". Engine ids phased and phasing, the wait a source lays, a buff a Purge takes. It may spend on itself (19 November: "I didn't count self targeting as targeting. A technicality"). Retired with the form it replaced (out of reach of both sides): its heat not burning it, its statuses ticking and taking nothing, an entry's bite blocked, his rulings of 16 November. The reactive form, granted at once, is a trial (TRIALS, PHASED); more foes and pieces that phase are proposed first (docs/domain_statuses_proposal.md).
+- **Phasing** (implemented): The wait for Phased (Effects.STATUS phasing), the chip on a dashed edge a source lays as it grants Phased, which lands as the round ends (Ryan, 15 November: "all sources of Phased should say 'at the end of this round, grant Phased'"). Its own tip on his mark of 28 November (the terminology page's wait for Phased, B), where it had opened Phased's. A Purge takes it as a buff; a unit wrecked or defeated before the round ends gains nothing, unsaid. The tip is a session's draft, his B.
 - **Ablate** (implemented): Engine ids ablating (a foe's) and ablating_mech (a machine's). Ryan's rule, 15 November, in the place of Burning as heat on a machine: "hits shield first, I think. Pretty deadly otherwise. Bypasses armour when damaging hull"; "Tick of ablate ignores barrier yes". A Phased machine takes no point and its stack fades all the same, and a Swallowed one's stacks wait (Ryan, 16 November: "Everything ticks during phased. It doesn't take damage but it's a way of waiting out a debuff"; "Swallowed it's out of play so everything should pause"). The foes' numbers are still the ones sized as heat, his to set. A session's draft, his to write.
 - **Vitriol** (implemented): Only the funnel-web's passive lays it; a keyword that ever carries it shares the word. Whether a tick passes Guarded is the parts' question, as Ablating's is. The word Corroded is kept for a foe's damage over time on machines.
 - **Web Bomb** (implemented): The burst catches the next foe to act beside it in its rank, the one to its left when none stands to its right; on a foe already suppressed it is wasted, and each half feeds the Paradox as the Suppress keyword's does. Named for its piece and its rider no keyword since 15 November (Ryan: "I don't think the rider needs to be listed as a keyword. It's a unique effect, and the debuff can be renamed \"web bomb.\""); the id is the engine's.
@@ -487,7 +489,8 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Aile Boost** (implemented): Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach"; "Next weapon strike -> Next weapon fired. Applies to the whole spend"; "Booster's buff is the booster's name". The text is a session's draft.
 - **Aile Blitz** (implemented): Ryan, 19 November: "Aile Booster -> Aile Blitzer: 'Rapid. Next weapon strike gains Indirect reach and ignores armour.'"; its name his ("'Aile Blitz'"). The text is a session's draft.
 - **Aile Assault** (implemented): Ryan, 19 November: "Aile Booster -> Aile Assaulter: 'Rapid. Next weapon strike gains Indirect reach. Gain 1 Empowered.'"; its name his ("'Aile Assault'"). The text is a session's draft.
-- **Parry** (implemented): Ryan, 19 November: "Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: "Can we change it to 'next strike' instead?" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October ("No reward for being struck that scales with the enemy's blows"): his of 19 November, "The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful". The text is a session's draft.
+- **Parry** (implemented): Ryan, 19 November: "Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: "Can we change it to 'next strike' instead?" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October ("No reward for being struck that scales with the enemy's blows"): his of 19 November, "The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful". Since 29 November two statuses, every count a stack (Ryan: "Everything should be a stack, writing Parry and Appropriated as 'values' felt wrong"; "Let's go with 'Buckler Up' and Parry"): Buckler Up, what the Buckler grants, turns each blow's blocked damage into Parry, a stack a 2 of it rounded down a blow, and Parry adds a point a stack to every hit of the next weapon (his: "the numbers change was both meant as a slight nerf, and cleanup for gameplay clarity and expectations"); one status could not hold both, its Turn End taking the Buckler's grant before a Sprite hit it. His of the same day, on every hit: "I think we try Parry like this and if the rifle is busted like I thought, or multi hit weapons are just crazy, we dial it back." The text is his of 29 November, in stacks.
+- **Buckler Up** (implemented): The Beam Buckler's guard (Ryan, 29 November: "Let's go with 'Buckler Up' and Parry"), granted with its Barrier and Ward in the Frames' turn and standing through the Sprites' turn: each blow's damage kept off, by anything that prevents it (his: "Buckler up should proc on all forms of damage prevention, whatever that might be. Don't want to add something just to have to go back to this list"), gains its machine 1 Parry a 2 of it, rounded down a blow: what a lower damage received keeps off (Hardened Light, a passive's), the whole blow a Barrier negates, and what armour takes. Never the shield's soak: "I don't think people reading would consider shield to be damage prevention." His line, in stacks.
 - **Essence Flare** (implemented): Ryan, 12 November: "No Empowered decays this round. And I mean none, not ally or enemy." Pinned Empowered until 15 November, a chip on every unit holding Empowered and the round's own rule; then his: "This is not pinned empowered, this is an Ammit specific buff. I would give it to the Ammit only, even though it affects the whole battlefield"; "Grants the no-decay state which is represented as a buff on the Ammit called Essence Flare." That a Purge ends the hold follows from its being a buff.
 - **Sustained Recoil** (implemented): Ryan, 26 November: "Sustained Recoil (Resource): Max 5 stacks. At 5 stacks, the next weapon hit deals double damage." Every weapon hit, an area's included, adds a stack; the hit that finds five consumes them all. Its bar has five cells, glowing and pulsing whole while full (his: "indicating the next shot is the sixth"). The six-shot count it replaced (shots) is git's.
 - **Brittle** (implemented): Engine ids brittled (a foe's) and brittled_mech (a machine's). Flak on a foe (Wainwright & Sutler's on-hit, 19 October) and Crushed on a machine (the World Eater's pin, 4 November, Monster Hunter's Defense Down by archetype; Ryan: "that inflicts Defense Down in game, something we don't have") until 15 November, folded on Ryan's mark ("We could consider making this one symmetrical and folding it into Flak as well, changing the name so it works on both sides") and his "agreed, brittle". One clock, the halving: a machine's stood whole through the next round until then, so a foe's Brittle 1 was the pack's for the turn it was laid in and gone by the next, and a foe lays 2 at the least since 16 November (Ryan: "Buffs and debuffs that decay at end of round should just have a minimum of 2"; the validator holds a foe's moves to it, and our own pieces are not held to it: "The minimum 2 is different for the player since they can sequence. So I wouldn't make it a blanket rule"). Adds before multiplies and before armour, to a weapon's blow of 0 too (Ryan, 25 October: "Flak and overcharge exist in part to get past armour"), so a Shocked foe carrying Brittle takes blow plus Brittle, doubled. Numbers are placeholders; Brittle beside Empowered at a point a stack each may read too strong, the two read together on the Prairie Dog's rows. A session's draft, his to write. It halves as its carrier's turn starts since 16 November (his four places, Brittle with what ends at a turn's start; at the round's end until then, no blow apart).
@@ -540,9 +543,9 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Aim** (implemented): Content: aim on a move aimed at one machine, never on a foe (Ryan, 17 November: "the heat target is a property of the attack, not the dragon itself"; his go on the three words the same day: "if it's the strongest/weakest/hottest table from above, then yes I agree and you can go ahead"); when on a move is the condition that lets a foe pick it, and a special never fires twice running. The strongest and the weakest have no carrier yet, and the most buffed is a session's keep for the Djinn's Unmake (the bible's section 12). The codex and the words on a move's target line are a session's drafts, his to write in his terminology pass.
 - **Self-Destruct** (implemented): A property of a foe's attack action. A self-destructing foe counts as a kill like any other.
 - **Every Frame** (implemented): A property of a foe's attack action. Its number is per machine, so a move with it is priced well under a single blow from the same foe. The name is a working one.
-- **Last Act** (implemented): Content: on_death.blow, an attack's shape (name, factor, strikes, keywords), beside or instead of a split. The Gargantuan King's Meteor (30 October). A short list of steps since 16 November, on Ryan's mark of 15 November ('foes who, say buff others on death, or debuff on death'): the blow may carry also, and on_death.act is one special in a blow's place with its own also, each an effect a fall may do (Foe.FALL_EFFECTS). Carriers of more than a blow since 17 November, on his yes to the bench: the Mandragora line's scream, the Gorgon's dying gaze, the Salamander's embers and the Lich's, which takes back the readiness it gave (unready_all, a fall's by sense). The codex is a session's draft for them; it and the term's word are his ('maybe rename to something more interesting'). A single blow lands on the machine that made the kill since 17 November, as a curse does (Ryan, of the Dread Knight's Death Throes: 'yes, hit its killer, if it has one'); it followed the foe's own pick until then.
+- **Last Gasp** (implemented): Content: on_death.blow, an attack's shape (name, factor, strikes, keywords), beside or instead of a split. The Gargantuan King's Meteor (30 October). A short list of steps since 16 November, on Ryan's mark of 15 November ('foes who, say buff others on death, or debuff on death'): the blow may carry also, and on_death.act is one special in a blow's place with its own also, each an effect a fall may do (Foe.FALL_EFFECTS). Carriers of more than a blow since 17 November, on his yes to the bench: the Mandragora line's scream, the Gorgon's dying gaze, the Salamander's embers and the Lich's, which takes back the readiness it gave (unready_all, a fall's by sense). The codex is a session's draft for them. The word is his: Last Gasp, his pick on the terminology page of 28 November, for Last Act ('maybe rename to something more interesting'). A single blow lands on the machine that made the kill since 17 November, as a curse does (Ryan, of the Dread Knight's Death Throes: 'yes, hit its killer, if it has one'); it followed the foe's own pick until then.
 - **Parts** (implemented): Content: parts (foe ids), guard (all or any), regrow_parts (rounds). Parts are found by pack and type, one deep, and each takes a cell of its pack's grid. The Fallen Weapon's two eyes and the Obsidian Tyrant's rider (30 October); a move may open once a part has fallen (part_fallen).
-- **Countdown** (implemented): The foe stays on the field while it gathers; its pick holds while the machine stands, and a Lure moves it.
+- **Countdown** (implemented): Ryan's line, 29 November: "Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.", its threshold in the standard's form (rule 10's At N stacks). A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move winds up in reach (his, the same day: "What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety"). Kept only where thematic and really lethal (his: "to earn that, it needs to be REALLY lethal"): the Obsidian Tyrant's Firestorm ("this is a detonation so the countdown makes sense, especially since it has no particular target") and the Balloon's Self-Destruct ("Self destruct should still be a countdown, but in the same way as firestorm"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun holds the counted move a round, and so does a Disrupt where one lands (none lands on the Tyrant then: its immunity). {sprite} is the Sprite open by its name with its article (the Balloon, the Obsidian Tyrant), "the Sprite" in the list; {move} the move it counts toward, "the move" in the list.
 - **Follow-up** (implemented): Content: then, on the first move, naming the second (30 October). One deep: a follow-up names none of its own and comes only after the move that names it, never by the roll. A borrowed swing with nothing taken is no follow-up, and the roll decides. Off the player's list since 15 November (Ryan: "I don't think we need to explicitly spell this out for the player. A backend pattern is ok, and it will become obvious through play and mastery by the player"): the engine's pattern, with no term and no row in the list; a move's own readout still says what it names next.
 - **Grudge** (implemented): The Pilgrim's Karma (30 October), the Tonberry's Everyone's Grudge under a name of ours. Content: per_kill on an attack, the points a kill. Every fall counts but a foe that went whole (a burst, a part falling with its core) and one taken in by a merge.
 - **Sprite move** (implemented): A foe's whole brain is its weighted draw and its pick; none plans ahead.
@@ -553,7 +556,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Finisher** (implemented): A working name. The Coriolis Accelerator's slope as one step (Ryan, 11 November: "is there a way to make the pinion driver simpler but fill the same purpose"); its factor is the entry's own (finisher), a placeholder.
 - **Fixed** (implemented): Ryan, 24 November, for the third case in a week (the Nemesis's Rage, the Mole's burrow, the Whip Scorpion's reboot that puts the Death Ray on its die): "It might want a keyword: 'Fixed: Knuckles of Fury'. Fixed: Only the specified component may be used." The kit word it would have met became Integrated the same day ("I'd rather change Fixed a chassis locked components to Integrated"). A word of the text: each piece's own engine path holds its die to its one component.
 - **Gated** (implemented): Suppress alone carries a gate today. A working name for Ryan's name pass.
-- **Consumes** (implemented): A mine laid from it eats its arrival's stacks. The equipment's form is the Quintessence Tap's (12 November, the Soul Siphon then), the engine's spends and spends_up_to; its text is a session's draft.
 - **Ablates its firer** (implemented): A working name for Ryan's name pass. It was fuel for a machine that wanted heat while a machine's Burning was heat; since Ablate (15 November) it is a price alone, the component pass's to read.
 - **Ignores Armour** (implemented): Ryan, 15 November, with Breach cut on both sides: "I would remove Breach from the player's side. Ignores armour can be an explicitly written out property"; "the player armour piercing pieces should be higher tier, obviously, or gated, I think. Else they become obvious best faces for certain domains". On the Ammit's Soulcutter Talons, the Wild Boar's next weapon after a Barrier, and the Overclocked Railgun, whose tier is the component pass's. A session's draft, his to write.
 - **Empties the hopper** (implemented): Ryan, 20 November: "Empties the hopper, striking once for every load emptied. Grants no Ore." "Fragmenter is a dead face with no Ore." The numbers are placeholders.
@@ -570,9 +572,12 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Rebooting** (implemented): The reboot (Ryan, 13 November; folded in 15 November), a state of the machine and no status of the engine's table. A session's draft, his to write.
 - **Enraged** (implemented): The rage's value and the Nob's numbers are placeholders. Permanent for the fight, as built (Ryan, 4 November: "Nob permanent"; Claude's lean, since an elite's job is to make the player change plan). The rage is the foe's own from the start since 8 November: it was a Bellow, the Nob's opening move, so its first round fed nothing (Ryan: "It's not innate? ... That is so unbelievably incorrect").
 - **Golden** (implemented): Monster Hunter's Rajang by archetype, Ryan's read of 4 November (the golden rage "is a mode, not an attack ... a cycle that forces the player into a cycle of attack and defense, broken by a bold player with great timing"). Claude's translation: the window is the decision, shield through its rounds or burst a quarter of its HP through the extra plate to stagger it; the lost action is the bold play's pay, where the swallow's release loses none (the stun row's care; the exit if it reads as a free stun). The add is the move's value and the plate a point; numbers placeholders.
-- **Aloft** (implemented): Ryan, 16 November: "I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape." And 17 November: "I'd say the roc doesn't get splashed while aloft." Content: aloft on a blow that gathers one round. Built on his second ruling as nothing new reaching it at all, with an aim or without, so equipment over every foe passes it by as a blast does and nothing breaks off a climb once it is up; what it carries is its own, a web and a Mine on it included. The name is a working one, his to change.
+- **Aloft** (implemented): Ryan, 16 November: "I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape." And 17 November: "I'd say the roc doesn't get splashed while aloft." 29 November: "Jump and the climb should both grant aloft and then hit the next turn. Those shouldn't have changed, they're different because the unit isn't just sitting there trying to get killed while it charges up." Content: aloft on a blow (Foe.climbs), the Rocs' Stoop and the Lancer's Jump: used on the ground its foe gains Aloft and lands nothing, and the next turn, up, its move holds and hits, then Aloft goes. Built on his second ruling as nothing new reaching it at all, with an aim or without, so equipment over every foe passes it by as a blast does and nothing breaks off a climb once it is up; what it carries is its own, a web and a Mine on it included, and a web's stun holds the dive a round. The name is a working one, his to change.
 - **Appropriated** (implemented): Ryan's mark of 15 November on the steal rider: "Doesn't need to be it's own rider. It grants Jammed on the target, and Gilgamesh gains Appropriated with the value. The ability should be renamed to Collect." Built 16 November as the first move written in steps: a blow that jams, then a step of its own (appropriate). His Ability, a count on his chip that follows what he holds (Ryan, the same day, of the purgeable buff a session had read from "gains": "I think Appropriated is a balance read. Maybe make it his ability, a number that fluctuates depending on what he's currently holding"). The swing is one strike at the piece's number, whatever strikes the piece had, and no keyword of the piece rides it. The steal rider and the foe's own field for what it held left the engine with it. The text is a session's draft.
 - **Swallowed** (implemented): Out of play, so everything it carries pauses (Ryan, 16 November: "Swallowed it's out of play so everything should pause"), where a Phased machine's ticks on: its Ablating, Scorched and Sapped wait, its Empowered and Brittle do not halve, its Regenerating pays nothing, it neither cools nor regenerates, a buff of its own holds nothing on the field (Essence Flare), and every timed status on it, a cooldown and a jam among them, moves a round later for each round's end it sits out: the rounds it sat out never came for it. Let go as its swallow's rounds run out, it is back before that round's end is read, the end it was owed from the round it was taken in; let go sooner, it goes on from where it stood. The swallow's own rounds run. It burns nothing while it is out and burns the turn it is back. A session's reads: an event of its fight still reaches it (a foe felled banks an Ammit's Essence), and a reboot it had begun before it was taken still recovers as the next round opens, the second half of a turn already given. Nothing cleanses it.
+- **Knell** (implemented): The Reaper's doom (Ryan, 29 November: "Both deaths knell and omen, to me, sound like statuses that the boss would apply to a target"; "apply a debuff that ticks down at the end of the target's turn. Two stacks, leaves you two turns to deal with it, maybe risking a reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their turns"). Its blow is its own (Effects.STATUS knell's blow), a placeholder. It strikes after its caster falls, a status laid being its carrier's own. A Cleanse lifts it and a Ward turns it away. The text is a session's draft.
+- **Omen** (implemented): The Augur's doom, the Knell's shape (Ryan, 29 November). Its blow is its own, a placeholder. Her Harvest is a blow at every machine of its own and reads no Omen (his: "that's just flavour text you wrote as mechanically it has nothing to do with Omen right now"). The text is a session's draft.
+- **Approach** (implemented): The Pilgrim's walk, the Tonberry's (Ryan, 29 November: "Tonberry I think is more of a countdown to UNLOCK it's stab move. After which it can stab as much as it wants. That's more or less how the original worked"; of a countdown kept, "to earn that, it needs to be REALLY lethal"). 3 stacks from the fight's start, a placeholder; the knife's number is his to raise. An Ability: nothing strips it. It names the Chef's Knife, the one move locked behind it today; another carrier would take a fill. The text is a session's draft.
 - **Ability** (implemented): Ryan, 8 November, of the Nob's rage: "Nob, and any other enemies with a passive ability, should have an unpurgable passive chip that points out what's going on. Plus, that's how slay the Spire works, where he comes from. It's not a Buff, it's not a Debuff, it's labelled as an Ability, so it doesn't get purged. Can use this for player units as well, like the armadillo's form. Golden rage should be an ability chip too." The tile is a placeholder look, to judge on the phone (RIFTGATE_ABILITY_DEBUG=1).
 - **Ward** (implemented): A foe's move that lays a debuff without a blow is a rider too (Ryan, 25 October: "Should stop all riders, even from non-damaging attacks"), so a Stoke, a Stone, an Eruption on every machine and a Diamond Dust all pass a warded machine by. A foe's Ward (28 October) turns the team's marks (Effects.TEAM_MARKS), and since 2 November a stun and a Purge too, on either side, and stands (Ryan: nothing but damage lands on a Warded foe; the exception that let a stun through went with Numbed's roll).
 - **Menace** (implemented): One weight for the three tallies, flat by tier; salvage's growth by tier and what a boss pays are the economy pass's to set, the boss's four a placeholder.

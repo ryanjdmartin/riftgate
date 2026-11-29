@@ -80,11 +80,17 @@ static func self_of(u) -> String:
 static func with_self(text: String, values: Dictionary = {}) -> String:
 	if text.find("{self}") < 0:
 		return text
-	var who := str(values["self"]) if values.has("self") else self_word()
+	return with_word(text, "{self}", str(values["self"]) if values.has("self") else self_word())
+
+
+## `text` with every `token` as `who`, capitalised where it opens the text, a line or a block's
+## line, or follows a label's colon or a full stop (with_self's, and a tip's {sprite} with no
+## unit open, KeywordTip.filled).
+static func with_word(text: String, token: String, who: String) -> String:
 	var out := ""
 	var i := 0
 	while true:
-		var at := text.find("{self}", i)
+		var at := text.find(token, i)
 		if at < 0:
 			out += text.substr(i)
 			break
@@ -92,7 +98,7 @@ static func with_self(text: String, values: Dictionary = {}) -> String:
 		var before := text.substr(0, at)
 		var opens := before.is_empty() or before.ends_with("\n") or before.ends_with("\n  ") or before.ends_with(": ") or before.ends_with(". ")
 		out += (who.substr(0, 1).to_upper() + who.substr(1)) if opens else who
-		i = at + "{self}".length()
+		i = at + token.length()
 	return out
 
 

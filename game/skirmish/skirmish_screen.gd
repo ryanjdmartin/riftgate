@@ -1511,7 +1511,7 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	var entry: Dictionary = ContentDB.load_default().foes.get(foe.content_id, {})
 	v.flip_h = bool(entry.get("flip", false))
 	v.hover = WINGED_LIFT if bool(entry.get("winged", false)) else 0.0   # what flies floats over its shadow
-	# Aloft (the Roc while its Stoop gathers, 16 November): no die may be dropped on it, so it is
+	# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may be dropped on it, so it is
 	# drawn as what is out of the fight is, a faint ghost under a dashed edge, and higher over its
 	# shadow. A first cut, to judge running (RIFTGATE_ALOFT_DEBUG=1 holds every foe so). A Phased
 	# foe (17 November) is drawn the same, where it stands, while it is out of reach: the fight
@@ -1551,8 +1551,7 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# The intent is this round's chosen attack: a sword, its damage, and a mark for a double
 	# strike; a suppressed foe shows no intent, only the status; a dead one
 	# threatens nothing.
-	v.intent_kind = "" if not foe.shows_intent() else Foe.kind_of(foe.action)
-	# A move still gathering (a countdown) shows the blow it will land; its rounds are a chip.
+	v.intent_kind = "" if not foe.shows_intent() else ("climb" if foe.climbing() else Foe.kind_of(foe.action))
 	var read := _intent_read(foe)   # the readout's chip is _intent_chip's, the same read
 	v.intent_value = read[0]
 	v.intent_note = read[1]
@@ -1597,7 +1596,7 @@ static func _ricochets(ms: Skirmish.MechState, f: Face) -> int:
 ## What a machine's Parry returns on the weapon it shows, on its next strike alone (the Beam
 ## Buckler's, 19 November): its stacks for a weapon, none for anything else.
 static func _parry_of(ms: Skirmish.MechState, f: Face) -> int:
-	return Effects.stacks_of(ms.unit, "parry_strike") if ms != null and f != null and f.is_weapon() else 0
+	return Effects.stacks_of(ms.unit, "parry") if ms != null and f != null and f.is_weapon() else 0
 
 
 ## The armament its machine's offhand holds, riding the entry when it is a weapon or equipment aimed
@@ -1710,11 +1709,11 @@ func _foe_abilities(foe: Foe) -> Array:
 			_foe_chip_colour("appropriated"), "ability"])
 	for what in Foe.IMMUNITIES:
 		# An immunity (17 November): what of the team's never lands on it, always or while the
-		# move it names gathers, so a die's struck chip has its reason on the foe itself.
+		# move it names is its move, so a die's struck chip has its reason on the foe itself.
 		if not foe.immune.has(what):
 			continue
 		var held = foe.immune[what]
-		var tail := "" if held is bool else " while %s gathers" % EntryReadout._move_name(foe, str(held))
+		var tail := "" if held is bool else " while %s is its move" % EntryReadout._move_name(foe, str(held))
 		rows.append(["lock", "", ("Ability, Immune: no Suppress lands on it%s" if what == "suppress" else "Ability, Immune: no Disrupt turns it%s") % tail, _foe_chip_colour("guarded"), "ability"])
 	if Effects.has(foe, "guarded"):
 		# A boss in parts (15 October): the lock while its parts stand, so the zero its die
@@ -1728,7 +1727,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		# November: a fall is a short list of steps), and the foe's own page says the rest.
 		var la := foe.fall()
 		var strikes := Foe.is_attack_action(la)
-		var said := "Ability, Last Act: %s" % str(la.get("name", ""))
+		var said := "Ability, %s: %s" % [str(ContentDB.load_default().vocabulary.get("last_act", {}).get("name", "")), str(la.get("name", ""))]   # the term's own word, content's (Last Gasp, 28 November)
 		if strikes:
 			said += ", %d%s" % [foe.damage_of(la), (" at %s" % str(ContentDB.load_default().vocabulary.get("all", {}).get("name", ""))) if Array(la.get("keywords", [])).has("all") else ""]
 		rows.append(["skull", str(foe.damage_of(la)) if strikes else "", said, Palette.ENEMY, "ability"])
@@ -1795,24 +1794,21 @@ func _foe_rows(foe: Foe) -> Array:
 		# lets its machine go, a quarter of its HP counted from the swallow.
 		var left := Skirmish.swallow_left(foe)
 		rows.append([status_glyph("swallowed"), str(left), "Swallow: holds %s, %d more damage frees it" % [holding.unit.display_name, left], Palette.ENEMY])
-	if foe.gathering():
-		# A countdown (15 October): the warning glyph and the rounds before it lands.
-		var when := "next round" if foe.charge == 1 else "in %d rounds" % foe.charge
-		rows.append(["warning", str(foe.charge), "Countdown: %s lands %s" % [str(foe.pending.get("name", "")), when], Palette.ENEMY])
+	if foe.counting():
+		# Its Countdown (Ryan, 29 November: "Round Start: Reduce stacks by 1. At 0: The Obsidian
+		# Tyrant uses Firestorm this round"): the warning glyph and its stacks, 0 through the round
+		# the move is used, so the chip says why that move is its intent.
+		rows.append(["warning", str(foe.charge), "%s %d: %s" % [str(ContentDB.load_default().vocabulary.get("countdown", {}).get("name", "")), foe.charge, str(foe.pending.get("name", ""))], Palette.ENEMY])
 	if Effects.has(foe, "aloft"):
-		# Aloft (the Roc while its Stoop gathers, 16 November): no die may be dropped on it. The
-		# chip beside its countdown says why the foe is no target; a Purge that reaches it takes it.
+		# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may
+		# be dropped on it, and the chip says why the foe is no target; a Purge that reaches it takes it.
 		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.STATUS["aloft"]["name"]), _foe_chip_colour("aloft")))
 	if Skirmish.foe_phased(foe):
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
 		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.STATUS["phased"]["name"]), _foe_chip_colour("phased")))
-	if foe.committed:
-		# An announced follow-up (2 November): committed, so no Disrupt turns it; a Suppress still takes
-		# it. The chip says what the player may do about it and names no term: the pattern is the
-		# engine's, off the list since 15 November (Ryan: "I don't think we need to explicitly spell
-		# this out for the player. A backend pattern is ok").
-		rows.append(["lock", "", "Committed to %s: no Disrupt turns it" % str(foe.action.get("name", "")), Palette.ENEMY])
+	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
+	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
 		# Armoured, the machines' status (16 October; Braced until 18 October): their chip's
 		# glyph, with the armour every grant adds (its own brace, a Protect).
@@ -1832,7 +1828,7 @@ func _foe_rows(foe: Foe) -> Array:
 	# shows. The chip pulses on a dashed edge until the rally lands, so it never reads as one
 	# the foe carries by hue alone; a foe showing no blow wears none, its move gaining nothing.
 	var coming := sk.incoming_rally(foe)
-	var shows_blow := foe.shows_intent() and (foe.attacks() or foe.gathering())
+	var shows_blow := foe.shows_intent() and foe.attacks()
 	var rally_chip := shows_blow and coming > 0
 	if shows_blow and (coming > 0 or PREVIEW_DEBUG):
 		var who: Array[String] = []
@@ -2050,7 +2046,9 @@ static func status_glyph(id: String) -> String:
 			return "barrier"
 		"ward":
 			return "ward"
-		"spun_up", "parry", "parry_strike":
+		"buckler_up":
+			return "kite"   # the Buckler's guard, a shield's mark (29 November)
+		"spun_up", "parry":
 			return "spin"   # the Parry's return is Spun Up's kind: the next weapon deals more
 		"aile_boost", "aile_blitz", "aile_assault":
 			return "rapid"   # the Aile Booster's dash
@@ -2147,8 +2145,9 @@ func _mech_rows(i: int) -> Array:
 			abilities.append([glyph, count, "Ability, " + named, colour, "ability"])
 		elif id == "phasing":
 			# Phased on its way (15 November: granted as the round ends): a status to come, so a
-			# preview chip, as a rally's Empowered is on a foe.
-			rows.append(status_row(id, glyph, "", "Phased as this round ends, if it stands", colour, "preview"))
+			# preview chip, as a rally's Empowered is on a foe. The wait is its own term, its tip
+			# "Round End: Gain Phased." (Ryan's mark of 28 November, B), so its name is all it says.
+			rows.append(status_row(id, glyph, "", str(d[0]), colour, "preview"))
 		elif id == "swallowing":
 			# Swallowed on its way (22 November: it lands as the round ends): a preview chip, its count the rounds it will be out.
 			rows.append(status_row(id, glyph, str(stacks), "Swallowed %d as this round ends" % stacks, colour, "preview"))
@@ -2670,15 +2669,14 @@ func _intent_chip(foe: Foe) -> Array:
 		return []
 	var read := _intent_read(foe)
 	var value: int = read[0]
-	return [Glyphs.intent_for(Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ENEMY, "intent", read[2]]
+	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ENEMY, "intent", read[2]]
 
 
 ## What a foe's intent says, read once for the field's chip and the readout's: [its number (the
 ## engine's, Skirmish.intent_value), the mark for more strikes than one, its riders]. A move that
-## strikes, or is still gathering to, carries the mark and the riders; any other shows its number
-## alone.
+## strikes carries the mark and the riders; any other shows its number alone.
 func _intent_read(foe: Foe) -> Array:
-	var blow := foe.attacks() or foe.gathering()
+	var blow := foe.attacks()
 	# A blow's Expose lays nothing while a machine stands Exposed or another's is out ahead of it
 	# (Skirmish.expose_rider_lands): its mark is off the chip for that round.
 	var inert: Array = ["expose"] if Foe.is_attack_action(foe.action) and foe.has_keyword(foe.action, "expose") and not sk.expose_rider_lands(foe) else []
@@ -2748,6 +2746,11 @@ func term_fills(u) -> Dictionary:
 				if Skirmish.swallow_source(foe) == m.source:
 					f["caster"] = foe.display_name
 		out[term] = f
+	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
+	# Obsidian Tyrant uses Firestorm this round").
+	if u is Foe and (u as Foe).counting():
+		var named := (u as Foe).display_name
+		out["countdown"] = {"N": (u as Foe).charge, "sprite": named if named.to_lower().begins_with("the ") else "the " + named, "move": str((u as Foe).pending.get("name", ""))}
 	return out
 
 

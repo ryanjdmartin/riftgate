@@ -104,7 +104,6 @@ class MechState:
 	var ray_from: int = -1          # the entry its die showed before its reboot piece came up (the Whip Scorpion's Death Ray, Skirmish.reboot_mech); -1 while it is not up
 	var killed_round: bool = false  # an attack of its own killed this round: what its passive reads as the round ends (on_round_kill: the Ammit's flare)
 	var offhand: int = -1           # the form its offhand holds, by its place in the cycle (Effects.offhand_forms: the Macaque's); -1 for none
-	var parried: int = 0            # what a Barrier and its armour have kept off foes' blows while its Parry stands this round (the Beam Buckler's)
 
 	## The heat it carries past its maximum, a stack a point (the reboot's Overheated).
 	func overheat_stacks() -> int:
@@ -386,6 +385,8 @@ func begin() -> void:
 		reinforcements.clear()
 	_refresh_guards()
 	_refresh_allies()
+	for f in field_foes():
+		_arm_lock(f)
 	state = State.ROUND_START
 	# Passives that fire once as the fight begins.
 	for ms in live_mechs():
@@ -396,6 +397,15 @@ func begin() -> void:
 
 
 # ---------------------------------------------------------------- queries
+
+## A foe with a move locked behind an Approach (`unlocks_after` on the move: the Pilgrim's Chef's
+## Knife, 29 November) carries that many stacks from the fight's start.
+func _arm_lock(f: Foe) -> void:
+	for a in f.actions:
+		var n := int(a.get("unlocks_after", 0))
+		if n > 0 and not Effects.has(f, "approach"):
+			Effects.stack(f, Effects.STATUS["approach"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.DECAY_NONE)
+
 
 ## Every foe on the field once. A massive foe sits in both slots of its column.
 func field_foes() -> Array[Foe]:
@@ -839,7 +849,7 @@ func shut_gates(ms: MechState, f: Face, foe: Foe) -> Array[int]:
 		if not Effects.gate_holds(ms.unit, f, k, foe):
 			out.append(k)
 		elif k == Face.Keyword.DISRUPT and (foe.committed or foe.immune_to("disrupt")):
-			out.append(k)   # an announced follow-up holds (2 November), and so does a gather its foe is immune through: the chip struck over it
+			out.append(k)   # an announced follow-up holds (2 November), and so does a move its foe is immune through: the chip struck over it
 		elif k == Face.Keyword.SUPPRESS and foe.immune_to("suppress"):
 			out.append(k)   # no stun lands on a foe immune to it: the chip struck over it
 	return out
@@ -908,11 +918,11 @@ func foe_blow(f: Foe) -> int:
 	return f.damage_of(f.action, incoming_rally(f))
 
 
-## The number a foe's intent shows: the blow as it would land (foe_blow) for a move that strikes
-## or is still gathering to, its move's own value for any other (a rally's, a mend's). The one
-## read for the field's chip and the readout's.
+## The number a foe's intent shows: the blow as it would land (foe_blow) for a move that strikes,
+## its move's own value for any other (a rally's, a mend's). The one read for the field's chip and
+## the readout's.
 func intent_value(f: Foe) -> int:
-	return foe_blow(f) if f.attacks() or f.gathering() else int(f.action.get("value", 0))
+	return foe_blow(f) if f.attacks() else int(f.action.get("value", 0))
 
 
 ## What the rallies on their way to a foe add to its move (rallies_on), each at its move's value.
@@ -925,15 +935,14 @@ func incoming_rally(x: Foe) -> int:
 
 ## The foes whose rally reaches this one before its move lands this round: every other foe on
 ## the field rallying this round (rallies_now) and acting ahead of it. Nothing reaches a foe that
-## has acted, one that stepped up this round (its next move is next round's), or a countdown still
-## gathering, whose blow lands in a later round: its intent shows what it would deal now (Ryan, 8
-## November: "It shouldn't forecast rounds in the future. Show what it would deal at the current
-## game state"). A rallier killed, Suppressed or Disrupted drops out at once, so the intents do
+## has acted or one that stepped up this round (its next move is next round's): its intent shows
+## what it would deal now (Ryan, 8 November: "It shouldn't forecast rounds in the future. Show
+## what it would deal at the current game state"). A rallier killed, Suppressed or Disrupted drops out at once, so the intents do
 ## too; once a rally lands it is the foe's own Empowered. A rally passes by a Phased foe its
 ## rallier cannot reach (own_side).
 func rallies_on(x: Foe) -> Array[Foe]:
 	var out: Array[Foe] = []
-	if x == null or not x.alive() or x.fresh or _acted.has(x) or x.gathering():
+	if x == null or not x.alive() or x.fresh or _acted.has(x):
 		return out
 	for r in field_foes():
 		if r == x:
@@ -944,9 +953,9 @@ func rallies_on(x: Foe) -> Array[Foe]:
 
 
 ## Will this foe's move this round rally the others: a rally, the foe alive and yet to act, not
-## Suppressed, not gathering and not stepped up this round.
+## Suppressed and not stepped up this round.
 func rallies_now(r: Foe) -> bool:
-	if r == null or not r.alive() or r.fresh or r.stays_stunned() or r.gathering() or _acted.has(r):
+	if r == null or not r.alive() or r.fresh or r.stays_stunned() or _acted.has(r):
 		return false
 	return not Foe.is_attack_action(r.action) and str(r.action.get("effect", "")) == "rally"
 
@@ -1289,12 +1298,13 @@ static func _give_back(u, held: Array) -> void:
 ## with `amount` (the blow as it arrives, before a Barrier) and `barred`. No blow of a foe's
 ## passes a shield or armour (Ryan, 15 November: "Sure, let's cut breach").
 func _blow_on(ms: MechState, amount: int, source: Foe, shield: int, barrier: bool) -> Dictionary:
-	var arrived := Effects.damage_taken(ms.unit, amount, source, false, true, maxi(0, shield))
-	arrived *= Effects.hot_hits(ms.unit, ms.heat, ms.heat_max)   # a hit on it doubled past half its heat (the Whip Scorpion's)
+	var hot := Effects.hot_hits(ms.unit, ms.heat, ms.heat_max)   # a hit on it doubled past half its heat (the Whip Scorpion's)
+	var arrived := Effects.damage_taken(ms.unit, amount, source, false, true, maxi(0, shield)) * hot
 	var barred := arrived > 0 and barrier
 	var r := _blow(shield, ms.unit.armour, 0 if barred else arrived)
 	r["amount"] = arrived
 	r["barred"] = barred
+	r["reduced"] = Effects.damage_reduced(ms.unit, amount, source, false, true, maxi(0, shield)) * hot   # what its reductions kept off, before a Barrier and armour
 	return r
 
 
@@ -1377,8 +1387,9 @@ func spend_face(ms: MechState) -> Face:
 
 
 ## Is this foe out of `by`'s reach right now, `by` the unit that lands the thing asked about: a
-## machine for its spend, a foe for a Mine or a web it carries? Two ways. A foe Aloft (the Roc
-## while its Stoop gathers, Ryan, 16 November: "the stoop can make it untargetable ... it
+## machine for its spend, a foe for a Mine or a web it carries? Two ways. A foe Aloft (no move
+## grants it since the wind-ups went, 29 November; the Roc's Stoop was its first, Ryan, 16
+## November: "the stoop can make it untargetable ... it
 ## should still take damage from its riders, unlike phased"; 17 November: "the roc doesn't get
 ## splashed while aloft"), whoever asks: it is no target of a spend, a Swap's second included,
 ## and nothing a spend lands with no aim reaches it either, a neighbour's Spread, a blow or a
@@ -1578,7 +1589,6 @@ func start_round() -> void:
 	# and before the foes announce, so their blows are drawn against the armour that will stand.
 	for ms in mechs:
 		if not paused(ms):
-			_parry_returns(ms)   # what its Parry counted last round stands as the next weapon's add, before the Parry goes with its turn's opening
 			Effects.turn_opens(ms.unit, round)   # its turn starts: Armoured, a Barrier and a Ward go, its Brittle halves, and an Exposed whose round is past falls
 	# The turn begins with what cooling a machine is granted (a module's, a passive's, a
 	# status's: a chassis has none of its own since the reboot), one log line for all.
@@ -1650,8 +1660,7 @@ func start_round() -> void:
 	for f in field_foes():
 		f.fresh = false   # a half that stepped up last round acts from this one
 		f.freed = false
-		# A move gathered last round holds, and so does its pick while the machine stands.
-		var carried := not f.pending.is_empty()
+		_tick_countdown(f, announced)
 		_choose_foe_action(f, announced)
 		# Its pick among its own (Ryan, 26 November: "Intents pick their target at round start"),
 		# past what the casters announced ahead of it cover; a stun a cleanse ahead of it will lift
@@ -1661,8 +1670,8 @@ func start_round() -> void:
 		announced.append(f)
 		if not f.aims_at_one():
 			f.target = null   # nothing of it lands on one machine: no pick, and no draw
-		elif not (carried and f.target != null and (f.target as MechState).alive() and not is_out(f.target as MechState, f)):
-			f.target = _pick_mech_target(f, _doomed(ahead))   # a pick that fell, or went out of its reach as the round ended (Phased, where the foe is not), is drawn again
+		else:
+			f.target = _pick_mech_target(f, _doomed(ahead))
 		_draw_blows(f, ahead)
 	state = State.ASSIGN
 	_refresh_freed()
@@ -1681,12 +1690,9 @@ func _doomed(ahead: Dictionary) -> Array:
 ## A foe's blows this round walked through the machines they would land on as the picks are
 ## drawn, each machine's shield, Barrier and hull carried from the blows before it, as the
 ## forecast reads them: a blow at every machine on each it reaches (targetable_mechs), any
-## other on its pick. A special, a suppressed foe and a countdown still gathering land nothing
-## this round.
+## other on its pick. A special and a suppressed foe land nothing this round.
 func _draw_blows(f: Foe, ahead: Dictionary) -> void:
 	if not f.attacks() or foe_blow(f) <= 0 or f.stays_stunned():
-		return
-	if not f.pending.is_empty() and f.charge > 0:
 		return
 	var on: Array = []
 	if f.hits_all():
@@ -1711,9 +1717,21 @@ func _draw_blows(f: Foe, ahead: Dictionary) -> void:
 func legal_actions(f: Foe, announced = null) -> Array:
 	var legal: Array = []
 	var follow := Foe.follow_ups(f.actions)
+	# A move locked behind an Approach (the Pilgrim's Chef's Knife; Ryan, 29 November: "a countdown
+	# to UNLOCK it's stab move. After which it can stab as much as it wants"): shut while a stack
+	# stands, and once none does, the only move the foe makes.
+	var locked := Effects.has(f, "approach")
+	if not locked:
+		for a in f.actions:
+			if int(a.get("unlocks_after", 0)) > 0 and _when_holds(f, a, announced):
+				return [a]
 	for a in f.actions:
+		if locked and int(a.get("unlocks_after", 0)) > 0:
+			continue   # still locked: its Approach stands
 		if follow.has(str(a.get("id", ""))):
 			continue   # a follow-up comes only after the move that names it (30 October)
+		if Foe.countdown_of(a) > 0:
+			continue   # a move a Countdown counts toward comes at its 0 alone (_tick_countdown)
 		if Foe.does(a, "drain_rerolls") and drain_announced(f, announced) >= REROLLS_PER_ROUND:
 			continue   # the drains already out take every reroll a round gives (Ryan, 15 November: "mandragoras shouldn't try to scream away 3 rerolls, they should be smarter than that when declaring intents")
 		if Foe.does(a, "swallow") and swallowable(f).size() < 2:
@@ -1755,7 +1773,11 @@ func legal_actions(f: Foe, announced = null) -> Array:
 		# two, the Thief's Mug; a blow whose rider is a second Expose, the Piercing Eye's Gaze),
 		# so a foe never reaches for a move its own condition shuts; then any blow at all.
 		for a in f.actions:
-			if Foe.is_attack_action(a) and not follow.has(str(a.get("id", ""))) and _when_holds(f, a, announced) and not (bool(a.get("once", false)) and f.spent_once.has(str(a.get("id", "")))):
+			if Foe.is_attack_action(a) and not follow.has(str(a.get("id", ""))) and Foe.countdown_of(a) == 0 and _when_holds(f, a, announced) and not (bool(a.get("once", false)) and f.spent_once.has(str(a.get("id", "")))):
+				legal.append(a)
+	if legal.is_empty():
+		for a in f.actions:
+			if Foe.is_attack_action(a) and Foe.countdown_of(a) == 0:
 				legal.append(a)
 	if legal.is_empty():
 		for a in f.actions:
@@ -1836,8 +1858,8 @@ func drain_announced(f: Foe, announced = null) -> int:
 	for o in said:
 		if o == f or not o.alive() or not o.on_field() or not Foe.does(o.action, "drain_rerolls"):
 			continue
-		if o.fresh or o.is_suppressed() or (not o.pending.is_empty() and o.charge > 0):
-			continue   # stepped up this round with no move out, held this round, or still gathering: it takes nothing yet
+		if o.fresh or o.is_suppressed():
+			continue   # stepped up this round with no move out, or held this round: it takes nothing yet
 		for st in Foe.effects_of(o.action):
 			if str(st.get("effect", "")) == "drain_rerolls":
 				out += maxi(0, int(st.get("value", 0)))
@@ -1856,8 +1878,8 @@ func buffed_or_coming(f: Foe, announced = null) -> bool:
 	for o in said:
 		if o == f or not o.alive() or not o.on_field():
 			continue
-		if o.fresh or o.is_suppressed() or (not o.pending.is_empty() and o.charge > 0):
-			continue   # stepped up with no move out, held this round, or still gathering: it lays nothing yet
+		if o.fresh or o.is_suppressed():
+			continue   # stepped up with no move out, or held this round: it lays nothing yet
 		for st in Foe.effects_of(o.action):
 			var e := str(st.get("effect", ""))
 			if e in ["brace_all", "rally", "ward_all"]:
@@ -1868,8 +1890,21 @@ func buffed_or_coming(f: Foe, announced = null) -> bool:
 
 
 func _choose_foe_action(f: Foe, announced = null) -> void:
-	if not f.pending.is_empty():
-		f.action = f.pending   # a countdown move holds until it lands
+	if Effects.has(f, "aloft"):
+		for a in f.actions:
+			if Foe.climbs(a):
+				# Up, its move is the one that climbed, coming down (Foe.climbs): no roll, and no
+				# Disrupt turns it, nothing reaching it while it is up; a stun holds it a round.
+				f.action = a
+				f.committed = true
+				f.last_special = ""
+				return
+	if f.counting() and f.charge <= 0:
+		# Its Countdown at 0: the move it counted toward is its move this round, ahead of a
+		# follow-up, which waits for the round after.
+		f.action = f.pending
+		f.committed = false
+		f.last_special = "" if f.attacks() else str(f.action.get("id", ""))
 		return
 	# A follow-up (30 October): the move its last move named in `then` comes now, announced like
 	# any; a borrowed swing with nothing taken has nothing to swing, and the roll decides.
@@ -1882,19 +1917,35 @@ func _choose_foe_action(f: Foe, announced = null) -> void:
 				f.action = a
 				f.committed = true   # announced a round ahead, so no Disrupt turns it (Ryan, 2 November): the first move was the window
 				f.last_special = "" if f.attacks() else str(f.action.get("id", ""))
-				_begin_countdown(f)
 				return
 	f.choose_from(legal_actions(f, announced), rng)
 	f.last_special = "" if f.attacks() else str(f.action.get("id", ""))
-	_begin_countdown(f)
 
 
-## A move with a countdown starts gathering as it is announced (15 October).
-func _begin_countdown(f: Foe) -> void:
-	var n := Foe.countdown_of(f.action)
-	if n > 0:
-		f.pending = f.action
-		f.charge = n
+## The Countdown (Ryan, 29 November: "Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant
+## uses Firestorm this round"), a count on a chip toward a move of the foe's own (`countdown`, the
+## Firestorm), run as the round opens, before its move is chosen, while the foe acts as ever. It
+## starts at the move's count the first Round Start the move's condition holds with no count
+## running, and a stack goes each Round Start after; at 0 the move is its move that round
+## (_choose_foe_action), and once it is used the count is done, to start again the next Round
+## Start its condition holds. Nothing else moves it: a stun or a Disrupt on its foe turns the
+## round's move alone, and at 0 holds the counted move a round.
+func _tick_countdown(f: Foe, announced = null) -> void:
+	if f.counting():
+		if f.charge > 0:
+			f.charge -= 1
+			if f.charge == 0:
+				log.append("%s's Countdown reaches 0: %s this round" % [f.display_name, str(f.pending.get("name", ""))])
+		return
+	for a in f.actions:
+		var n := Foe.countdown_of(a)
+		if n <= 0 or (bool(a.get("once", false)) and f.spent_once.has(str(a.get("id", "")))):
+			continue
+		if _when_holds(f, a, announced):
+			f.pending = a
+			f.charge = n
+			log.append("%s's Countdown begins at %d: %s at 0" % [f.display_name, n, str(a.get("name", ""))])
+			return
 
 
 ## Does a move's condition hold right now? One word or a list meaning any (Foe.WHENS).
@@ -1960,10 +2011,12 @@ func _purge_foe(by: String, foe: Foe, n: int, turned = null) -> void:
 		log.append("%s purges %s ×%d: %s" % [by, foe.display_name, n, ", ".join(touched)])
 
 
-## A foe's Barrier (28 October): the next weapon blow it takes deals nothing, the blow's riders
-## landing; a debuff pops nothing. True when this blow was the one it took.
-func _barrier_eats(foe: Foe, weapon: bool) -> bool:
-	if not weapon or not Effects.has(foe, "barrier"):
+## A foe's Barrier (28 October): the next weapon blow that would deal damage deals nothing, the
+## blow's riders landing; a debuff pops nothing, nor a blow of nothing (Ryan, 29 November: "When
+## Hit: If the hit would deal damage, negate the damage, then remove Barrier", the Frames' rule
+## too). `would` is the blow before the Barrier and armour. True when this blow was the one it took.
+func _barrier_eats(foe: Foe, weapon: bool, would: int = 1) -> bool:
+	if not weapon or would <= 0 or not Effects.has(foe, "barrier"):
 		return false
 	Effects.remove(foe, "barrier")
 	log.append("%s's Barrier takes the blow" % foe.display_name)
@@ -2101,7 +2154,7 @@ func _draw_missing_ally_picks() -> void:
 
 
 ## Would a cleanse picked on this foe lift a stun before it acts this round: one is cast ahead of it
-## in the order they strike, by a caster alive, not fresh, gathering nothing, yet to act and
+## in the order they strike, by a caster alive, not fresh, yet to act and
 ## unstunned (or freed in turn). A stun it carries is freed (_is_freed), and one laid on it now
 ## would not hold (the bot's suppress_worth). Never in the foes' own turn, where the cleanse lifts
 ## the stun itself.
@@ -2112,7 +2165,7 @@ func cleanse_frees(x: Foe) -> bool:
 	var at := order.find(x)
 	for i in range(maxi(0, at)):
 		var c: Foe = order[i]
-		if c.ally_pick != x or not c.alive() or c.fresh or c.gathering() or _acted.has(c) or not Foe.does(c.action, "cleanse"):
+		if c.ally_pick != x or not c.alive() or c.fresh or _acted.has(c) or not Foe.does(c.action, "cleanse"):
 			continue
 		if c.is_suppressed() and not _is_freed(c):
 			continue
@@ -2746,7 +2799,7 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 			# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
 			# buffs and the Parry's return.
 			if f.is_weapon():
-				for id in ["aile_boost", "aile_blitz", "aile_assault", "parry_strike"]:
+				for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
 					if Effects.remove(ms.unit, id):
 						log.append("%s: its %s is spent" % [ms.unit.display_name, str(Effects.STATUS[id]["name"])])
 			# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
@@ -2942,6 +2995,7 @@ func _end_player_turn() -> void:
 	# as the turn ends are banked, up to its cap, for the next round while it still fights.
 	banked = mini(rerolls_left, bank_cap())
 	_ablate_mechs()
+	_doom_mechs()
 	_seal_heat()
 	_burn_overheated()
 	# The machines' turn ends: a machine's Empowered halves (Ryan, 16 November: "Empowered
@@ -3000,18 +3054,24 @@ func _enemy_turn() -> void:
 		if not f.alive():
 			continue   # fallen earlier this turn (with its core, taken in by a merge), and does nothing
 		var skip := f.is_suppressed()
-		# A countdown still gathering carries its priming to the blow it lands, and a foe that
-		# stepped up this round has had its round, so it keeps it for its next.
-		var moves := not f.fresh and not f.gathering()
+		# A foe that stepped up this round has had its round, so it keeps its priming for its next,
+		# and a climb strikes nothing, so it keeps its priming for its dive.
+		var moves := not f.fresh and f.attacks()
 		if skip:
 			f.recovering = true   # its action lost to a stun: its stun resist lands as Numbed as its turn ends
 		if not skip and not f.fresh:   # a suppressed foe does nothing, and a web on it still bursts; one that stepped up this round has had its round
 			_foe_turn(f)
+			# Its Approach at the move's Resolve (29 November): a stack a move it makes, so a stun
+			# that takes its move holds the count; at none its locked move is open.
+			if f.alive() and Effects.has(f, "approach"):
+				Effects.spend_stacks(f, "approach", 1)
+				if not Effects.has(f, "approach"):
+					log.append("%s's Approach is done: its locked move is open" % f.display_name)
 			# A move that landed names its follow-up for next round (30 October); one lost to a
 			# Suppress or turned by a Disrupt names nothing, so either answer breaks the pair.
-			if f.alive() and not f.gathering() and f.action.has("then"):
+			if f.alive() and f.action.has("then"):
 				f.next_move = str(f.action["then"])
-		if moves and not skip and f.attacks():
+		if moves and not skip:
 			Effects.spend_stacks(f, "primed", 1)   # a stoker's priming rides a move that strikes, a stack a move (15 November: the primers' format); a special or a move lost to a stun spends none
 		_turn_death_check()   # what its action felled, and the fight's end if its blow decided it: nothing ticks after that
 		if outcome != Outcome.NONE:
@@ -3092,35 +3152,29 @@ func _turn_death_check() -> void:
 	_check_outcome()
 
 
-## One foe's action in the enemy's turn: its pick (or a new one, its machine gone), its
-## countdown gathering, its blow at one machine or at every machine, or its special in place of
-## a blow; then a self-destruct spends it. With no machine standing to strike (every one
-## fallen or beyond its reach, Swallowed or Phased where it is not) only its blow is lost: its
-## countdown gathers, a special on its own side acts, and the turn goes on to the foes after
-## it, whose ticks, webs and specials are their own (the mechanics audit's 13, 27 October).
+## One foe's action in the enemy's turn: its pick (or a new one, its machine gone), its blow at
+## one machine or at every machine, or its special in place of a blow; then a self-destruct spends
+## it. With no machine standing to strike (every one fallen or beyond its reach, Swallowed or
+## Phased where it is not) only its blow is lost: a special on its own side acts, and the turn
+## goes on to the foes after it, whose ticks, webs and specials are their own (the mechanics
+## audit's 13, 27 October). The move its Countdown reached 0 for, used, ends the count.
 func _foe_turn(f: Foe) -> void:
 	var t := f.target as MechState
 	if f.aims_at_one() and (t == null or not t.alive() or is_out(t, f)):
 		t = _repick(f)   # its machine fell, or is beyond its reach: the next in line
 	_acted.append(f)   # from its first blow, a suppress landing on it costs its next action
-	if not f.pending.is_empty():
-		if f.charge > 0:
-			# A countdown move gathers this turn and lands when its count runs out; the
-			# plaque names it as it begins, so the warning has a voice (15 October).
-			if f.charge == Foe.countdown_of(f.pending):
-				turn_specials.append({"foe": f, "name": str(f.pending.get("name", "")), "kind": "charge", "seq": _seq})
-				_seq += 1
-				if Foe.climbs(f.pending):
-					# It leaves the dice's reach as it begins to gather, and comes down as the move
-					# lands: the round it was announced was the window.
-					Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
-					log.append("%s climbs out of reach" % f.display_name)
-			f.charge -= 1
-			var when := "next round" if f.charge == 0 else "in %d rounds" % (f.charge + 1)
-			log.append("%s gathers: %s lands %s" % [f.display_name, str(f.pending.get("name", "")), when])
-			return
-		f.pending = {}   # it lands now
-		Effects.remove(f, "aloft")   # and a foe that climbed for it is back in reach
+	if f.climbing():
+		# It climbs (Foe.climbs): out of the dice's reach as it leaves the ground, landing nothing
+		# this turn; the next, its move holds (_choose_foe_action) and hits, and it comes down.
+		Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+		turn_specials.append({"foe": f, "name": str(f.action.get("name", "")), "kind": "climb", "seq": _seq})
+		_seq += 1
+		log.append("%s climbs out of reach" % f.display_name)
+		return
+	var dives := Foe.climbs(f.action) and Effects.has(f, "aloft")
+	if f.uses_count():
+		f.pending = {}   # its Countdown's move is used: the count is done
+		f.charge = 0
 	# What its blow does before it lands (`before`, 18 November: the Pilgrim's knife purges
 	# first), each step in order on the move's own pick: the blow meets the machine as they
 	# leave it. A blow with no machine to strike does none of them.
@@ -3146,6 +3200,9 @@ func _foe_turn(f: Foe) -> void:
 	else:
 		_strike(f, t)
 		swung = true
+	if dives and swung:
+		Effects.remove(f, "aloft")   # After Hit: it comes down, in reach again (Aloft's own line)
+		log.append("%s comes down" % f.display_name)
 	# What the move does also (16 November: a move is a short list of steps), each in order
 	# once the first is done, on the move's own pick where it has a target: a step on its own
 	# side acts whoever stands, and one aimed at a machine that fell to the blow, or is out of
@@ -3168,7 +3225,7 @@ func _foe_turn(f: Foe) -> void:
 ## October; at the round's end since 16 November, his: "moved to End of Round and be
 ## repositioned as a double suppress on a delay, not suppress one this turn and one the next",
 ## with no cooldown): a Suppress on the webbed foe and one on the foe beside it (web_catch),
-## each for its next turn, a countdown it gathers held a round. Every foe's own turn has ended
+## each for its next turn. Every foe's own turn has ended
 ## by then, so the stun meets the Numbed the foe ends the round with: one the team stunned this
 ## round has just gained its Numbed, and the web strips a stack of it and stuns nothing. A foe
 ## already Suppressed for its next turn gains nothing, and a Ward turns the stun away. The web
@@ -3233,11 +3290,15 @@ func foes_beside(f: Foe) -> Array[Foe]:
 	return out
 
 
-## A foe's blows on one machine: each strike lands on its own, against the shield the one
-## before left, and each carries the move's riders unless a Ward turns them away.
+## A foe's blows on one machine, a move's use with a Frame's events (Ryan, 29 November: "Build the
+## Resolve"): each hit lands on its own, against the shield the one before left, with what the
+## hit itself does (a drain, a Destroy, what the struck machine lays on its striker); then, every
+## hit done, the move's Resolve lays its riders (_resolve_riders). So no hit of a move feeds on
+## what the move lays, as no hit of a Frame's use does, and the riders' tips say Resolve on both
+## sides.
 func _strike(f: Foe, t: MechState) -> void:
-	var turned := false
 	var standing := f.alive()   # a fall's last act strikes from a foe already down, and strikes whole
+	var landed := 0   # the hits that reached the machine, each laying its riders' stacks at Resolve
 	for s in range(f.strikes()):
 		if not t.alive():
 			break   # the enemy's turn is sequenced as it happens (Ryan, 4 November): a wreck takes no more
@@ -3248,6 +3309,7 @@ func _strike(f: Foe, t: MechState) -> void:
 		_damage_mech(t, f.damage(), f)
 		if turn_events.size() == events_before:
 			break   # a machine out of the fight took nothing, and nothing rides it
+		landed += 1
 		var ev: Dictionary = turn_events[turn_events.size() - 1]
 		# A drain (the Vampire Lord's, 30 October; its own Ability since 16 November, every blow
 		# of its, Foe.drains): the striker regrows what the blow took from the
@@ -3260,65 +3322,71 @@ func _strike(f: Foe, t: MechState) -> void:
 			f.hp = mini(f.hp_max, f.hp + dealt)
 			if f.hp > had:
 				log.append("%s drains %d" % [f.display_name, f.hp - had])
-		# A Ward turns away every rider a foe's blows lay this round; the damage has landed. What the
-		# machine lays on its striker is its own, no rider of the blow, and lands after it either way.
-		if Effects.has(t.unit, "ward"):
-			if t.alive() and _rides(f) and not turned:
-				log.append("%s: the Ward turns %s's riders away" % [t.unit.display_name, f.display_name])
-				turned = true
-			_struck_by(t, f)
-			continue
-		# A raging machine takes no debuff (the Nemesis's Rage, Ryan, 23 November: "Immune to all
-		# debuffs"): the riders that lay one land nothing on it; a Destroy lays none, and lands.
-		var calm := not Effects.raging(t.unit)
-		if not calm and t.alive() and _rides(f) and not turned:
-			log.append("%s's Rage turns %s's debuffs away" % [t.unit.display_name, f.display_name])
-			turned = true
-		if f.has_keyword(f.action, "scorch") and t.alive() and calm:
-			var ns := f.rider(f.action, "scorch")
-			_fire_on(t, "scorched", ns, f)
-			log.append("%s scorches %s ×%d" % [f.display_name, t.unit.display_name, ns])
-		if f.has_keyword(f.action, "ablate") and t.alive() and calm:
-			var nb := f.rider(f.action, "ablate")
-			_fire_on(t, "ablating_mech", nb, f)
-			log.append("%s lays Ablating ×%d on %s" % [f.display_name, nb, t.unit.display_name])
-		# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
-		# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
-		# stack (_enemy_turn).
-		if Effects.stacks_of(f, "primed") > 0 and t.alive() and calm:
-			_fire_on(t, "ablating_mech", 1, f)
-			log.append("%s, primed, lays Ablating ×1 on %s" % [f.display_name, t.unit.display_name])
-		if f.has_keyword(f.action, "jam") and t.alive() and t.face_index >= 0 and calm:
-			# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
-			Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
-			log.append("%s jams %s's %s" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe()])
-		if f.has_keyword(f.action, "corrupt") and t.alive() and t.face_index >= 0 and calm:
-			# The entry the die shows is corrupted for the fight: it bites when spent.
-			Effects.corrupt_entry(t.unit, t.face_index, "foe:" + f.content_id, f.rider(f.action, "corrupt"))
-			log.append("%s corrupts %s's %s (×%d)" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe(), Effects.corrupt_stacks(t.unit, t.face_index)])
-		if f.has_keyword(f.action, "brittle") and t.alive() and calm:
-			# Brittle on the machine (15 November; the World Eater's pin, a crush until then): a
-			# point more on every blow it takes a stack, so the pack's blows after this one land
-			# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
-			var nc := f.rider(f.action, "brittle")
-			_fire_on(t, "brittled_mech", nc, f)
-			log.append("%s lays Brittle ×%d on %s: every blow it takes lands harder" % [f.display_name, nc, t.unit.display_name])
-		if f.has_keyword(f.action, "expose") and t.alive() and not _any_exposed() and calm:
-			# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
-			# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
-			# rider lands nothing while a machine stands Exposed, and the whole field's fire still
-			# comes every other round at the most.
-			_expose_mech(f, t)
-		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0:
+		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and not Effects.has(t.unit, "ward"):
 			# Destroy (Ryan, 15 November: "a boss-level rider, that destroys the visible face if it
-			# damages hull at all"): any of the blow on the hull, past shield, armour and a Barrier,
-			# and the entry the die shows is destroyed. What it did rides on the event: the console
-			# says a component was destroyed (Jenny's information lines, 8 October).
+			# damages hull at all"), its hit's own (After Hit): any of the blow on the hull, past
+			# shield, armour and a Barrier, and the entry the die shows is destroyed; a Ward turns it
+			# away, a Rage does not. What it did rides on the event: the console says a component was
+			# destroyed (Jenny's information lines, 8 October).
 			ev["component"] = apply_injury(t)
 			ev["injured"] = str(ev["component"]) == "destroyed"
-		# The blow and its riders done, what the struck machine lays on its striker (on_struck: the
-		# echidna's needle), whose bolt may fell it before its next blow.
+		# The blow done, what the struck machine lays on its striker (on_struck: the echidna's
+		# needle), whose bolt may fell it before its next blow.
 		_struck_by(t, f)
+	_resolve_riders(f, t, landed)
+
+
+## A foe's move's Resolve on one machine (29 November): the riders its `landed` hits earned, felled
+## or not, a stack a hit of every status a rider lays, the entry the die shows jammed or corrupted,
+## Exposed once. A Ward turns them all away; a raging machine takes no debuff (the Nemesis's Rage,
+## Ryan, 23 November: "Immune to all debuffs"); a machine the hits wrecked takes none.
+func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
+	if landed <= 0 or not t.alive():
+		return
+	# A Ward turns away every rider a foe's blows lay this round; the damage has landed.
+	if Effects.has(t.unit, "ward"):
+		if _rides(f):
+			log.append("%s: the Ward turns %s's riders away" % [t.unit.display_name, f.display_name])
+		return
+	if Effects.raging(t.unit):
+		if _rides(f):
+			log.append("%s's Rage turns %s's debuffs away" % [t.unit.display_name, f.display_name])
+		return
+	if f.has_keyword(f.action, "scorch"):
+		var ns := f.rider(f.action, "scorch") * landed
+		_fire_on(t, "scorched", ns, f)
+		log.append("%s scorches %s ×%d" % [f.display_name, t.unit.display_name, ns])
+	if f.has_keyword(f.action, "ablate"):
+		var nb := f.rider(f.action, "ablate") * landed
+		_fire_on(t, "ablating_mech", nb, f)
+		log.append("%s lays Ablating ×%d on %s" % [f.display_name, nb, t.unit.display_name])
+	# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
+	# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
+	# stack (_enemy_turn).
+	if Effects.stacks_of(f, "primed") > 0:
+		_fire_on(t, "ablating_mech", landed, f)
+		log.append("%s, primed, lays Ablating ×%d on %s" % [f.display_name, landed, t.unit.display_name])
+	if f.has_keyword(f.action, "jam") and t.face_index >= 0:
+		# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
+		Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
+		log.append("%s jams %s's %s" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe()])
+	if f.has_keyword(f.action, "corrupt") and t.face_index >= 0:
+		# The entry the die shows is corrupted for the fight: it bites when spent.
+		Effects.corrupt_entry(t.unit, t.face_index, "foe:" + f.content_id, f.rider(f.action, "corrupt") * landed)
+		log.append("%s corrupts %s's %s (×%d)" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe(), Effects.corrupt_stacks(t.unit, t.face_index)])
+	if f.has_keyword(f.action, "brittle"):
+		# Brittle on the machine (15 November; the World Eater's pin, a crush until then): a
+		# point more on every blow it takes a stack, so the pack's blows after this move land
+		# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
+		var nc := f.rider(f.action, "brittle") * landed
+		_fire_on(t, "brittled_mech", nc, f)
+		log.append("%s lays Brittle ×%d on %s: every blow it takes lands harder" % [f.display_name, nc, t.unit.display_name])
+	if f.has_keyword(f.action, "expose") and not _any_exposed():
+		# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
+		# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
+		# rider lands nothing while a machine stands Exposed, and the whole field's fire still
+		# comes every other round at the most.
+		_expose_mech(f, t)
 
 
 
@@ -3498,6 +3566,29 @@ func _ablate_mechs() -> void:
 			var mended := _gain_shield(ms, regrow)
 			if mended > 0:
 				log.append("%s regenerates %d shield" % [ms.unit.display_name, mended])
+
+
+## The dooms a foe laid on the machines (the Reaper's Knell, the Augur's Omen; Ryan, 29 November:
+## "on the end of turn 2 it strikes with an animation, then the enemies take their turns"): as the
+## player's turn ends, after the Ablate, a stack of each goes, and the last one strikes its machine,
+## a hit of the doom's own number (its `blow`) through its Barrier, its shield and its armour as any
+## hit, landed with the turn's end before the foes' turn and shown with it (ablations). Nothing
+## reads a striker: its caster may have fallen, and the doom is its carrier's own.
+func _doom_mechs() -> void:
+	for ms in live_mechs():
+		if paused(ms):
+			continue   # Swallowed: its doom waits with everything it carries
+		for id in Effects.DOOMS:
+			if not ms.alive() or not Effects.has(ms.unit, id):
+				continue
+			Effects.spend_stacks(ms.unit, id, 1)
+			if Effects.has(ms.unit, id):
+				continue
+			var shield_before := ms.unit.shield
+			var hull_before := ms.unit.hull
+			_doom_hit(ms, int(Effects.STATUS[id].get("blow", 0)), id)
+			ablations.append({"mech": mechs.find(ms), "points": shield_before - ms.unit.shield + hull_before - ms.unit.hull,
+				"shield_lost": shield_before - ms.unit.shield, "hull_lost": hull_before - ms.unit.hull, "shield": ms.unit.shield, "hull": ms.unit.hull, "doom": id})
 
 
 ## What a machine's Ablating takes as its turn ends: the shield first ("hits shield first, I
@@ -3728,7 +3819,7 @@ func _drill_ticks() -> void:
 		if blow > 0:
 			var before := foe.hp
 			var dealt := plain_blow_on(foe, blow, by)
-			if _barrier_eats(foe, true):
+			if _barrier_eats(foe, true, Effects.damage_taken(foe, blow, by.unit if by != null else null)):
 				dealt = 0
 			foe.hp -= dealt
 			log.append("the drill in %s strikes it for %d" % [foe.display_name, clampi(dealt, 0, maxi(0, before))])
@@ -4164,7 +4255,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 ## took, barred: whether a Barrier took it}.
 func _land_blow(foe: Foe, blow: int, by: Unit, weapon: bool, aimed: bool, armour: int, strike: int, kind: String, eats := true) -> Dictionary:
 	var taken := Effects.damage_taken(foe, blow, by, weapon, aimed)
-	var barred := eats and _barrier_eats(foe, weapon)   # a piece that ignores Barrier passes it by (the Inertia Drill's)
+	var barred := eats and _barrier_eats(foe, weapon, taken)   # a piece that ignores Barrier passes it by (the Inertia Drill's)
 	if barred:
 		taken = 0   # its riders land all the same
 	var armoured := mini(taken, armour)
@@ -4215,8 +4306,9 @@ func _shove(ms: MechState, f: Face, h: Hits) -> void:
 		if back == null or back == front or not back.alive() or out_of_reach(back, ms):
 			continue
 		var before := back.hp
-		var dealt := plain_blow_on(back, ceili(float(front.hp_max) * float(pct) / 100.0), ms)
-		if _barrier_eats(back, true):
+		var shove := ceili(float(front.hp_max) * float(pct) / 100.0)
+		var dealt := plain_blow_on(back, shove, ms)
+		if _barrier_eats(back, true, Effects.damage_taken(back, shove, ms.unit)):
 			dealt = 0
 		back.hp -= dealt
 		_note_blow(back, maxi(1, f.strikes), dealt, "shove")   # after the strikes
@@ -4685,7 +4777,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 		a["name"] = f.action["name"]
 	var effect := str(a.get("effect", ""))
 	var value := int(a.get("value", 0))
-	if effect in ["ablate", "jam", "brittle", "dispel", "swallow", "expose", "appropriate"] and (t == null or (not first and (not t.alive() or is_out(t, f)))):
+	if effect in ["ablate", "jam", "brittle", "dispel", "swallow", "expose", "appropriate", "doom"] and (t == null or (not first and (not t.alive() or is_out(t, f)))):
 		log.append("%s: %s, and no machine stands to take it" % [f.display_name, str(a.get("name", effect))])
 		return
 	if first:
@@ -4819,6 +4911,17 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			else:
 				_fire_on(t, "ablating_mech", maxi(1, value), f)
 				log.append("%s: %s, Ablating ×%d on %s" % [f.display_name, str(a.get("name", "stokes")), maxi(1, value), t.unit.display_name])
+		"doom":
+			# A doom on its target (the Reaper's Knell, the Augur's Omen; Ryan, 29 November: "apply a
+			# debuff that ticks down at the end of the target's turn. Two stacks"): the move's value
+			# in stacks of the doom it names, striking as its last goes (_doom_mechs). A Ward or a
+			# Rage turns it away, as any debuff.
+			var doom := str(a.get("doom", ""))
+			if not _turned_by(t).is_empty():
+				log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", doom)), t.unit.display_name, _turned_by(t)])
+			elif Effects.DOOMS.has(doom):
+				_fire_on(t, doom, maxi(1, value), f)
+				log.append("%s: %s, %s ×%d on %s" % [f.display_name, str(a.get("name", doom)), str(Effects.STATUS[doom]["name"]), maxi(1, value), t.unit.display_name])
 		"brittle":
 			# Brittle on its target, a curse (the Mandragora's scream on its killer, 19 November):
 			# a point more on every blow a foe lands on it a stack, halving as its turn starts.
@@ -5777,7 +5880,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 func _mine_blow(foe: Foe, blow: int, beat: int, verb: String) -> void:
 	var hp_before := foe.hp
 	var taken := Effects.damage_taken(foe, blow, null, true, false)
-	if _barrier_eats(foe, true):
+	if _barrier_eats(foe, true, taken):
 		taken = 0   # its riders land all the same
 	taken = maxi(0, taken - foe.armour_total())
 	foe.hp -= taken
@@ -5977,22 +6080,6 @@ func _turn_offhand(ms: MechState) -> void:
 	log.append("%s's offhand turns: %s" % [ms.unit.display_name, Effects.held_form(ms.unit)])
 
 
-## The Parry's return as its machine's turn opens (the Beam Buckler's, Ryan, 19 November: "The first
-## weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this
-## round (rounded down)"): half of what it counted, rounded down, stands as the first weapon's add
-## this turn, a point a stack on every strike, lifted by that weapon and gone as the turn ends if
-## none fires; the count starts again with the next Parry. Before the turn's opening takes the Parry.
-func _parry_returns(ms: MechState) -> void:
-	var count := ms.parried
-	ms.parried = 0
-	if not Effects.has(ms.unit, "parry") or not ms.alive():
-		return
-	var back := int(count / 2.0)
-	if back <= 0:
-		log.append("%s's Parry turned nothing aside" % ms.unit.display_name)
-		return
-	Effects.stack(ms.unit, Effects.STATUS["parry_strike"], Effects.SKIRMISH, "parry", back, Effects.DECAY_AFTER_TURN)
-	log.append("%s's Parry returns: its first weapon this turn deals %d more a strike" % [ms.unit.display_name, back])
 
 
 ## A strike's rider landing on its foe once the strikes are done, felled or not (death is the
@@ -6318,9 +6405,8 @@ func _disrupt(foes: Array) -> void:
 			log.append("%s is committed to %s, and nothing turns it" % [foe.display_name, str(foe.action.get("name", ""))])
 			continue
 		if foe.immune_to("disrupt"):
-			# Its own Ability (Foe.immune): a gather no Disrupt breaks off, the warning being the
-			# fight (the Obsidian Tyrant's Firestorm, the Ruby Colossus's Ultima); a Suppress
-			# still holds it a round.
+			# Its own Ability (Foe.immune): a move no Disrupt turns, the fight's own (the Obsidian
+			# Tyrant's Firestorm, the Ruby Colossus's Ultima); a Suppress still holds it a round.
 			log.append("%s is immune: no Disrupt turns it from %s" % [foe.display_name, str(foe.action.get("name", ""))])
 			continue
 		var next := disrupt_next(foe)
@@ -6329,13 +6415,9 @@ func _disrupt(foes: Array) -> void:
 			continue
 		var was := str(foe.action.get("name", ""))
 		var aimed: bool = foe.aims_at_one()   # the move it leaves held a pick, its intent, shown
-		foe.pending = {}   # a gathered move is broken off
-		foe.charge = 0
-		Effects.remove(foe, "aloft")   # and a foe that climbed for it comes down with it
-		foe.action = next
+		foe.action = next   # a Countdown it runs is untouched: at 0, its move waits a round
 		foe.last_special = "" if foe.attacks() else str(foe.action.get("id", ""))
 		foe.ally_pick = _pick_ally(foe, _casters_ahead(foe))   # its new move draws its own pick among its own, the player's shift
-		_begin_countdown(foe)
 		# Its pick holds (Ryan, 26 October: the intent moves on a Disrupt "only if the disrupt would
 		# result in an invalid target"): a new one when the machine is gone or beyond its reach, or
 		# when the move it leaves aimed at no one machine (a brace, a blow at every machine) and so
@@ -6858,15 +6940,7 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 	var barred := bool(r["barred"])
 	if barred:
 		Effects.remove(ms.unit, "barrier")
-	# The Parry's count (the Beam Buckler's, Ryan, 19 November: "half of all damage blocked by this
-	# machine this round"; blocked, his answer that day: what a Barrier and armour keep off it, never
-	# its shield's soak): the whole blow a Barrier took, and what its armour took off what passed the
-	# shield, while the Parry stands.
-	if Effects.has(ms.unit, "parry"):
-		var kept := (brought if barred else 0) + int(r["armoured"])
-		if kept > 0:
-			ms.parried += kept
-			log.append("%s parries %d (%d this round)" % [ms.unit.display_name, kept, ms.parried])
+	_buckle(ms, r)
 	var had_shield := ms.unit.shield > 0
 	ms.unit.shield = r["shield"]
 	ms.unit.hull -= r["through"]
@@ -6893,6 +6967,39 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 		log.append("%s hits %s: shield -%d, hull -%d%s" % [source.display_name, ms.unit.display_name, r["absorbed"], r["through"], armoured])
 	else:
 		log.append("%s %s %s: hull -%d%s" % [source.display_name, verb, ms.unit.display_name, r["through"], armoured])
+	if int(r["through"]) > 0:
+		_hull_damaged(ms)
+
+
+## Buckler Up (the Beam Buckler's, Ryan, 19 November: "half of all damage blocked by this machine
+## this round"; 29 November: "Buckler up should proc on all forms of damage prevention, whatever
+## that might be"): what a blow's reductions kept off it (`r` is _blow_on's), the whole blow a
+## Barrier took, and what its armour took off what passed the shield, never its shield's soak ("I
+## don't think people reading would consider shield to be damage prevention"), a stack of Parry a 2
+## of it, rounded down the blow ("For every 2 damage prevented"), standing for its next weapon.
+func _buckle(ms: MechState, r: Dictionary) -> void:
+	if not Effects.has(ms.unit, "buckler_up"):
+		return
+	var kept := int(r.get("reduced", 0)) + (int(r["amount"]) if bool(r["barred"]) else 0) + int(r["armoured"])
+	var gained := int(kept / 2.0)
+	if gained > 0:
+		Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained, Effects.DECAY_AFTER_TURN)
+		log.append("%s parries %d: Parry %d" % [ms.unit.display_name, kept, Effects.stacks_of(ms.unit, "parry")])
+
+
+## A doom's strike on its machine (_doom_mechs): a hit of `amount` through its reductions, its
+## Barrier, its shield and its armour as any hit, with no striker to read, Phased or not, the doom
+## being its own; Buckler Up counts it, and Hull Damaged answers it.
+func _doom_hit(ms: MechState, amount: int, id: String) -> void:
+	var r := _blow_on(ms, amount, null, ms.unit.shield, Effects.has(ms.unit, "barrier"))
+	if bool(r["barred"]):
+		Effects.remove(ms.unit, "barrier")
+	_buckle(ms, r)
+	ms.unit.shield = r["shield"]
+	ms.unit.hull -= r["through"]
+	_note_break(ms)
+	var said := "the Barrier takes it" if bool(r["barred"]) else ("shield -%d, hull -%d" % [r["absorbed"], r["through"]])
+	log.append("%s's %s strikes: %s" % [ms.unit.display_name, str(Effects.STATUS[id]["name"]), said])
 	if int(r["through"]) > 0:
 		_hull_damaged(ms)
 

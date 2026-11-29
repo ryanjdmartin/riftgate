@@ -70,7 +70,7 @@ const NEEDLE_PROGRESS := 0.5     # a Sonic Needle short of its bolt: its share o
 const BRITTLE_WEIGHT := 0.5         # a stack of Brittle, as the point it adds to each team blow the foe is likely to take while it lasts
 const SWAP_WEIGHT := 0.25        # a foe brought into the front rank by a swap, as a share of its kill and its threat: it stands exposed to Direct fire
 const BUNCH_WEIGHT := 0.75       # what a swap adds to an ally's area entry this round, as a share: the ally may still spend elsewhere
-const COUNTDOWN_DISCOUNT := 0.75 # a gathering blow's worth now, for each round it still gathers: it lands later, and the fight may end first
+const COUNTDOWN_DISCOUNT := 0.75 # a Countdown's blow's worth now, for each round its count still runs: it lands later, and the fight may end first
 const OPEN_CORE_WEIGHT := 0.5    # a part's kill that opens its core, as a share of the core's kill and threat: the core still has to be hit
 const SHIELD_LOSS_WEIGHT := 0.5  # a point of shield a last act takes, in foe hit points: it recharges out of fights, where hull does not
 const EXPOSE_WEIGHT := 0.5       # Exposed on a foe: its armour off each team blow likely before it fades, and a back-rank foe in Direct reach, as a share
@@ -733,10 +733,10 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		var right := sk.right_of(target, ms)
 		if right != null and right.alive():
 			score += _capped(damage_outcomes(ms, f, right, Skirmish.AREA_SIDE), right.hp)
-	# A kill ends the countdown it gathers, opens the core its fall unguards, and sets off its
+	# A kill ends the Countdown it runs, opens the core its fall unguards, and sets off its
 	# last act (the boss mechanics of 15 October; valued 22 October), of which only what a
 	# round's wait could save argues against the kill (last_act_deterrent, 18 November).
-	score += p_kill * (KILL_BONUS + (_threat_now(target, sk) + countdown_threat(target, sk)) * HULL_WEIGHT + core_opening(sk, target) - last_act_deterrent(sk, target, ms))
+	score += p_kill * (KILL_BONUS + (_threat_now(target, sk) + countdown_threat(target, sk) + climb_threat(target, sk)) * HULL_WEIGHT + core_opening(sk, target) - last_act_deterrent(sk, target, ms))
 	if f.has(Face.Keyword.LURE) or f.has(Face.Keyword.DISRUPT) or f.has(Face.Keyword.SHOCK):
 		# Every foe the riders reach: the target, the neighbours of a spread, the column of a
 		# penetrate, never a Chain's conductor (an arc is its blow alone, 18 November); a lure, a
@@ -1184,8 +1184,8 @@ func self_grant_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe
 					worth += ward_score(sk, ms)
 			"charged":
 				worth += float(n) * _raw_attack_mean(ms)
-			"parry":
-				if not Effects.has(ms.unit, "parry"):
+			"buckler_up":
+				if not Effects.has(ms.unit, "buckler_up"):
 					worth += parry_worth(sk, ms)
 			_:
 				# Any other machine status (the Macaque's offhand: Armoured, a Barrier, Empowered), at
@@ -1199,9 +1199,10 @@ func self_grant_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe
 	return worth
 
 
-## What a Parry is worth (the Beam Buckler's, Ryan, 19 November): half, rounded down, of what its
-## Barrier and its armour would keep off this round's blows aimed at it, the Barrier taking the
-## first whole, on its next strike alone. Placeholders, as every weight.
+## What Buckler Up is worth (the Beam Buckler's, Ryan, 19 November; a stack a 2 damage kept off a
+## blow since 29 November): the Parry its Barrier and its armour would earn off this round's blows
+## aimed at it, half of each blow's, rounded down, the Barrier taking the first whole, a point a
+## stack on its next weapon's hits. Placeholders, as every weight.
 func parry_worth(sk: Skirmish, ms: Skirmish.MechState) -> float:
 	var kept := 0
 	var barred := false
@@ -1212,10 +1213,10 @@ func parry_worth(sk: Skirmish, ms: Skirmish.MechState) -> float:
 			var blow := sk.foe_blow(foe)
 			if not barred:
 				barred = true
-				kept += blow
+				kept += int(blow / 2.0)
 			elif ms.unit.shield <= 0:
-				kept += mini(blow, ms.unit.armour)
-	return float(int(kept / 2.0))
+				kept += int(mini(blow, ms.unit.armour) / 2.0)
+	return float(kept)
 
 
 ## A team reroll's worth, the one yardstick for a reroll gained (equipment's, a kill's), paid (an
@@ -2190,45 +2191,60 @@ func lure_score(sk: Skirmish, who: Skirmish.MechState, foes: Array) -> float:
 	return (float(after["hull"]) - float(before["hull"])) * HULL_WEIGHT + float(int(before["deaths"]) - int(after["deaths"])) * DEATH_WEIGHT + steps * HULL_WEIGHT
 
 
-## A disrupt on a foe about to strike, or gathering a countdown it breaks off (15 October;
-## valued 22 October): the blow it will not land, this round's or the countdown's at its
-## discount, less the blow of the move the disrupt turns it to (Skirmish.disrupt_next), when that
-## lands this round.
+## A disrupt on a foe about to strike (valued 22 October): the blow it will not land this round,
+## or the dive a climb turned on the ground never brings, less the blow of the move the disrupt
+## turns it to (Skirmish.disrupt_next). A Countdown it runs goes on: a disrupt turns the round's
+## move alone.
 static func disrupt_score(sk: Skirmish, foe: Foe) -> float:
 	if foe.stays_stunned() or not foe.alive() or foe.committed or foe.immune_to("disrupt"):
-		return 0.0   # an announced follow-up holds (2 November), and so does a gather its foe is immune through: a disrupt turns nothing
-	var now := countdown_threat(foe, sk) if foe.gathering() else _threat_now(foe, sk)
+		return 0.0   # an announced follow-up holds (2 November), and so does a move its foe is immune through: a disrupt turns nothing
+	var now := _threat_now(foe, sk) + climb_threat(foe, sk)
+	if foe.uses_count():
+		now *= 1.0 - COUNTDOWN_DISCOUNT   # at 0, its counted move waits a round, never goes
 	if now <= 0.0:
 		return 0.0
 	var next := sk.disrupt_next(foe)
 	if next.is_empty():
 		return 0.0
 	var instead := 0.0
-	if Foe.is_attack_action(next) and Foe.countdown_of(next) == 0:
+	if Foe.is_attack_action(next):
 		var machines: int = sk.live_mechs().size() if foe.has_keyword(next, "all") else 1
 		instead = float(foe.damage_of(next, sk.incoming_rally(foe)) * maxi(1, int(next.get("strikes", 1))) * machines)
 	return maxf(0.0, now - instead) * HULL_WEIGHT
 
 
-## A gathering countdown's blow as a threat now (the boss mechanics of 15 October): the blow it
-## will land when its count runs out, on every machine for a blow at every machine, at
-## COUNTDOWN_DISCOUNT for each round it still gathers, one more while it is held this round.
-## Nothing for a foe gathering nothing.
+## A running Countdown's blow as a threat now (Skirmish._tick_countdown): the blow of the move it
+## counts toward, on every machine for a blow at every machine, at COUNTDOWN_DISCOUNT for each
+## round its count still runs. Nothing with no count running, nor at 0, where the move is the
+## round's own (_threat_now).
 static func countdown_threat(f: Foe, sk: Skirmish = null) -> float:
-	if not f.gathering() or not f.alive():
+	if not f.counting() or f.charge <= 0 or not f.alive():
 		return 0.0
-	var machines: int = sk.live_mechs().size() if sk != null and f.reaches_every_machine() else 1
-	var rounds := f.charge + (1 if f.stays_stunned() else 0)
-	var blow := sk.foe_blow(f) if sk != null else f.damage()
-	return float(blow * f.strikes() * machines) * pow(COUNTDOWN_DISCOUNT, float(rounds))
+	var machines: int = sk.live_mechs().size() if sk != null and f.has_keyword(f.pending, "all") else 1
+	var blow := f.damage_of(f.pending, sk.incoming_rally(f) if sk != null else 0)
+	return float(blow * maxi(1, int(f.pending.get("strikes", 1))) * machines) * pow(COUNTDOWN_DISCOUNT, float(f.charge))
 
 
-## What stopping a foe's next action is worth (a Suppress): this round's blow, and on a gathering
-## countdown the round it is held, its blow landing a round later. Nothing on a foe already held.
+## A climb's dive as a threat now (Foe.climbs: on the ground its foe gains Aloft, and the next turn
+## it hits): its blow, on every machine for a blow at every machine, at COUNTDOWN_DISCOUNT for the
+## round it waits. What a kill, a Suppress or a Disrupt on the ground stops; nothing for a foe that
+## is not climbing.
+static func climb_threat(f: Foe, sk: Skirmish = null) -> float:
+	if not f.climbing() or not f.alive():
+		return 0.0
+	var machines: int = sk.live_mechs().size() if sk != null and f.has_keyword(f.action, "all") else 1
+	var blow := f.damage_of(f.action, sk.incoming_rally(f) if sk != null else 0)
+	return float(blow * f.strikes() * machines) * COUNTDOWN_DISCOUNT
+
+
+## What stopping a foe's next action is worth (a Suppress): this round's blow, or the dive a climb
+## stopped on the ground never brings, of which a move its Countdown reached 0 for keeps the most,
+## held a round and landing the next. Nothing on a foe already held.
 static func suppress_worth(sk: Skirmish, f: Foe) -> float:
 	if f.is_suppressed() or (sk != null and sk.cleanse_frees(f)):
 		return 0.0   # held already, or a cleanse picked on it lifts the stun before it acts (26 November)
-	return _threat_now(f, sk) + countdown_threat(f, sk) * (1.0 - COUNTDOWN_DISCOUNT)
+	var now := _threat_now(f, sk) + climb_threat(f, sk)
+	return now * (1.0 - COUNTDOWN_DISCOUNT) if f.uses_count() else now
 
 
 ## What a foe's fall opens (a boss in parts, 15 October; valued 22 October): the core it leaves
@@ -2481,7 +2497,7 @@ static func purges_coming(sk: Skirmish, who: Skirmish.MechState) -> int:
 		return 0
 	var n := 0
 	for f in sk.field_foes():
-		if not f.alive() or f.stays_stunned() or not f.intends() or f.gathering() or f.target != who:
+		if not f.alive() or f.stays_stunned() or not f.intends() or f.target != who:
 			continue
 		if str(f.action.get("effect", "")) == "dispel":
 			n += maxi(1, int(f.action.get("value", 1)))
@@ -2498,9 +2514,8 @@ const PRICED_MOVES := ["rally", "cleanse", "barrier", "ward_all", "prime", "rege
 ## What the move a foe shows does beside its blow, in the points _threat_now counts (the
 ## score's over HULL_WEIGHT, since every reader weighs a threat as hull): its own special
 ## where the move is one the reads below do not already price, and every step it does also.
-## Nothing while it gathers: a countdown's steps land with its blow.
 static func steps_threat(f: Foe, sk: Skirmish) -> float:
-	if sk == null or not f.intends() or f.stays_stunned() or f.gathering():
+	if sk == null or not f.intends() or f.stays_stunned():
 		return 0.0
 	var pick: Skirmish.MechState = f.target as Skirmish.MechState
 	if pick != null and (not pick.alive() or Skirmish.is_out(pick, f)):
@@ -2542,13 +2557,12 @@ static func web_stuns(f: Foe) -> bool:
 	return left <= 0
 
 
-## The blow a foe lands at its next action, read as the one it shows: its blow now, a
-## gathering one included, on every machine for a blow at every machine, or its base attack
-## when it shows a special.
+## The blow a foe lands at its next action, read as the one it shows: its blow now, on every
+## machine for a blow at every machine, or its base attack when it shows a special.
 static func _threat_next(f: Foe, sk: Skirmish) -> float:
 	if not f.intends():
 		return 0.0
-	if f.attacks() or f.gathering():
+	if f.attacks():
 		var machines: int = sk.live_mechs().size() if f.reaches_every_machine() else 1
 		return float(sk.foe_blow(f) * f.strikes() * machines)
 	return float(f.attack)
@@ -2747,7 +2761,7 @@ func ward_score(sk: Skirmish, who: Skirmish.MechState) -> float:
 	# Every step of a move that is an effect, its own special or what it does also (16
 	# November: a move is a short list of steps).
 	for a in sk.field_foes():
-		if not a.alive() or a.stays_stunned() or a.gathering():
+		if not a.alive() or a.stays_stunned():
 			continue
 		var on_it: bool = a.target == who
 		for st in Foe.effects_of(a.action):
