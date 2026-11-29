@@ -171,20 +171,22 @@ want."
 ### Open since 29 November
 
 **The Countdown.**
-His note of 29 November: "My issue with countdown as such a ubiquitous thing is: 1. UI clutter 2.
-The same hand-holding that the codex used to do, telling the player what to do 3. It takes away an
-avenue of player mastery, the knowledge aspect that makes roguelikes fun. I think for some thematic
-things, it makes sense, like the Tonberry stab, since it literally does that in the the game. But to
-earn that, it needs to be REALLY lethal." Seventeen moves carry one today. The lean: it stays on the
-few whose count is their fantasy and whose blow is lethal (the Pilgrim's Chef's Knife, his example;
-his call on the Augur's Omen, the Reaper's Death's Knell and the Obsidian Tyrant's Firestorm, which
-counts from five), its tip "Resolve: Reduce Countdown by 1. / At 0: {move} lands.", the count taking
-in the landing turn. The rest become a wind-up move and its strike, a pair the engine already runs
-(Collect, then Borrowed Blade): this round's intent shows the wind-up, the next round's the strike,
-and no chip counts it; a longer wind-up is its move again. Their counterplay moves with them: a
-Suppress or a Disrupt on the wind-up breaks the pair, where today a Suppress holds a count and a
-Disrupt breaks it off. A pair also says itself today, "Then X, next round" on the wind-up's readout
-and a Committed chip through the strike's round.
+His notes of 29 November: as a ubiquitous thing it is "UI clutter", "the same hand-holding that the
+codex used to do", and "it takes away an avenue of player mastery"; it stays where it is thematic
+and "REALLY lethal". His calls since: the Obsidian Tyrant's Firestorm keeps its count ("this is a
+detonation so the countdown makes sense, especially since it has no particular target"); the
+Reaper's Death's Knell and the Augur's Omen become debuffs on their target ("Two stacks, leaves you
+two turns to deal with it, maybe risking a reboot, and on the end of turn 2 it strikes with an
+animation, then the enemies take their turns"); the Pilgrim's count unlocks its Chef's Knife,
+which it then uses as much as it likes ("That's more or less how the original worked"). Open:
+- the Knell's and the Omen's numbers, each its own (rule 24): today's 18 and 12, a hit;
+- whether a Knell or an Omen still strikes once its caster has fallen (the lean: yes, a status
+  laid being its carrier's own);
+- the Augur's Harvest, every Omen striking at once (the lean);
+- the Pilgrim's count, how long and what ticks it (the lean: 3, at its Resolve, so a Suppress
+  holds it), and the knife its move every turn after;
+- the other twelve moves (the Lancer's Jump, the Rocs' Stoop, the Red Dragon's Crush and the rest)
+  become a wind-up and its strike, the engine's pairs:
 - **A:** A pair shows its intents alone: the "Then" line and the Committed chip go, the rhythm the
   player's to learn.
 - **B:** A pair keeps the "Then" line, read on a tap, and loses the chip.
@@ -402,3 +404,8 @@ Asked: "So countdown is just a telegraph? Do we even need it?"
 **29 November, in chat**, the sixth round. "Component" everywhere in shown text, "entry" retired
 ("Go with component everywhere"), an empty hardpoint coming up blank. The Countdown kept only for
 thematic moves that are really lethal; the rest's form is a call (section 4).
+
+**29 November, in chat**, the seventh round. The Knell and the Omen as debuffs, the Firestorm kept,
+the Pilgrim's count an unlock (section 4). The Firestorm's line, which said its five composed
+lines again in prose, is empty: "Did we do the text pass on the foe moves yet? Because firestorm's
+text is ATROCIOUS." The pass on the moves' lines is next, once the countdown moves are rebuilt.

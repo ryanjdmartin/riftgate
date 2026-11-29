@@ -1318,7 +1318,7 @@
       "actions": [
         {"id": "crunch", "name": "Crunch", "kind": "attack", "weight": 2, "text": "Jaws, for {damage}.", "status": "implemented"},
         {"id": "roar", "name": "Roar", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "brittle_all", "value": 2}], "text": "A roar that shakes the plate loose: the team has {value} fewer reroll next round, and every machine Brittle ×2.", "status": "implemented"},
-        {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "Its rider down, it counts from five: at nought, {damage} to every machine, each one scorched ×2.", "status": "implemented"}
+        {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the countdown is not a bluff. Count with it."
     },
