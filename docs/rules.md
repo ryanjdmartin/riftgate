@@ -363,7 +363,8 @@ whole. A second one renews to the larger count, never adds.
   the same box. A dark entry does nothing, and the die shows its own face dimmed under a veil of
   stripes, a plate on its foot with the clock and its turns left (a cooldown, Rapid's own
   switch-off) or the reboot's mark, the stripes heavier and in the red-red (a foe's jam). How each
-  mark is drawn is `tools/die_sheet.gd`'s sheet and the bible's section 6.
+  mark is drawn is `tools/die_sheet.gd`'s sheet and `game/ui/glyphs.gd`; why, the bible's
+  section 6.
 
 ### Reach
 - **Direct** reaches the front rank, a back-rank foe whose column's front slot is empty, and
@@ -825,9 +826,9 @@ Enraged, a module's Empowered or Armoured): a
 stack is a stack, whatever granted it.
 
 Every status on a unit says what it is, wherever it shows: a **buff**, which a Purge reaches,
-wears a wedge pointing up off its chip's top at the left, and its hold line begins "Buff"; a
+wears a wedge pointing up off its chip's top, and its hold line begins "Buff"; a
 **debuff**, laid by the other side, wears a wedge pointing down off its chip's bottom at the
-right, and its line begins "Debuff"; an Ability its solid tile and "Ability". A term's tip heads a
+opposite corner, and its line begins "Debuff"; an Ability its solid tile and "Ability". A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and
 ABILITIES.
 

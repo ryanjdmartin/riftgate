@@ -33,6 +33,17 @@ and the climax without the battle's orchestra, the horns' break-ins in the strin
 bells, no horns' melody in the climax, a soft sub on the roots for the cellos and the contrabass.
 
     tools/spriter/.venv/bin/python tools/soundforge/far_sketches.py      # the pair (and a set, when there is one), then far8.json beside the pairs
+
+Notes the rounds above do not quote, kept here since the design bible's track table was cut to a
+line a track (29 November); each is Ryan's, with what it settled:
+  - 30 October: "lets work on the original map version": the map half made minimal from its first
+    sketch.
+  - "the full bells are actually ok here": the bells full in the climax, calm in the groove and the
+    lift.
+  - of the climax, "too full and close to the battle version": its strings and horns went; the harp and
+    the bells stayed, the tune on the plucked string.
+  - "far bank flipped doesn't work": the shipped track as the map half under a new battle half: tried
+    and retired.
 """
 import json
 import os

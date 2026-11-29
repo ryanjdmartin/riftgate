@@ -286,8 +286,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider
   on what it aims at foes, its Aile Booster a Rapid lunge to Indirect; Duelist and Valkyrie its
   directions, the Parry the Duelist's capstone, its return on the next strike alone; its
-  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker). The Giant Petrel's kit, the Musk Ox
-  and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is his lean
+  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker). The Musk Ox
+  and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
   (16 November: the Honey Badger, the Wild Boar, the Mole and the lure tank; on 20 November the
@@ -548,7 +548,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    once its decisions are rows and content. The locked pieces' footing first (its own session
    since 20 November; the Cassowary's redesign built 26 November, the Cottonmouth's and the
    Skua's branch rounds with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
-   unfinished (the Needletail, the Giant Petrel, the Musk Ox) and the gunship, the tier-one
+   unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
    fronts (Minerva's lure tank, an Aphelion tier one), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (`docs/briefs/refit_pass.md`): his word on the first battle's
@@ -596,23 +596,26 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   republishes while he is on the page.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`.
-  The file is at v0.687 on `claude/gameplay-terminology-tooltips-rug879` (29 November: the
-  targeting row's sturdiest and flimsiest, his pick; no move winds up in reach, the climbs kept,
-  and the Countdown at Round Start, his line), unpublished. Published at v0.684 on 28 November from this file (the page's Version 535: the last two
-  Phased readings his, a lay in answer to a Phased foe's hit and Exposed with Phased, off
-  section 12, and the terminology line's table rows of the 27th: no status growing itself, a
-  payoff's number its status's own), onto v0.683 (Version 534, from `47d2d08f`, checked
+  Cut to summaries on his go of 28 and 29 November (its first row says the form: the
+  decision, its reason and what reopens it, a quote of his only where the wording is the rule
+  or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
+  rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
+  this file (the page's Version 537), onto v0.685 (Version 536, from `82097d87`, checked
   against the live page byte for byte first; a publish not built on the live version is
-  refused, so a merge's base is the live page's own file). Before republishing,
+  refused, so a merge's base is the live page's own file). The file is at v0.687 since, unpublished
+  (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
+  riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
+  winds up in reach, the earned count, the dooms and the Pilgrim's Approach). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
   live source with the tool's wrapper line, its trailing newline and `</body></html>`
   stripped): check BASE against the live page byte for byte first. After main merges in,
   check the tables script's run against the file's tables before keeping it: a row it
-  reverts belongs to a branch not yet landed. A publish is refused until the session has viewed
-  the live page, which is too long to read whole: the refusal counts as the view, and the merge's
-  result (its version bumped past both sides) goes up next.
+  reverts belongs to a branch not yet landed. A publish is refused until the session has Read
+  every line of the saved live source, in chunks under the read cap (the whole page is about
+  200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
+  resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
   files from `tools/hangar_data.py`'s printed map. Unpublished from
   `claude/formation-pass-feedback-rlvx5x`: four tier-one stock dice and the vocabulary's Seam,

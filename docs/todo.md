@@ -165,7 +165,6 @@ pieces, so each stands on the footing in the first line.
 
 **Built, unfinished**, a design session each for kit and visual design, his to start:
 
-- [ ] The Giant Petrel's kit ("Placeholder model, unrefined kit"; its model built 12 November): under the reboot its gifts are actions, and an action costs its receiver heat, so its tempo is worth most on cool allies
 - [ ] The Musk Ox: its Unrestricted Expenditure is a stand-in since Sweep went, his to settle; its forge reloads by its trickle, the Recuperator's refund and the Quick Reload now that no die spends a shield or a vent, so its ammo is read again
 - [ ] The gunship (`ws_gunship.md`, "very rough right now and might need to go back to the drawing board"), Wainwright & Sutler's tenth
 
