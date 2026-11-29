@@ -127,6 +127,7 @@ static func filled(id: String, codex: String, with: Dictionary = fills) -> Strin
 	for key in f.keys():
 		codex = codex.replace("{%s}" % key, str(f[key]))
 	codex = Templates.with_self(codex)   # {self}: the unit open, by name, or "this Frame" (Templates.self_name)
+	codex = Templates.with_word(codex, "{sprite}", "the Sprite")   # a Sprite named by its name where one is open (the Countdown's, Ryan's line of 29 November)
 	return codex.replace(" ({N})", "").replace("{N}", "N").replace("{caster}", "its caster").replace("{move}", "the move")
 
 

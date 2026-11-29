@@ -6,8 +6,10 @@ extends TestCase
 ## and striking at the end of its second ("Two stacks, leaves you two turns to deal with it, maybe
 ## risking a reboot, and on the end of turn 2 it strikes with an animation, then the enemies take
 ## their turns"); the Pilgrim's Approach, unlocking its knife ("a countdown to UNLOCK it's stab
-## move. After which it can stab as much as it wants"); a wind-up that shows no count, broken by a
-## stun; and a count kept on a chip (the Firestorm's), the landing turn counted.
+## move. After which it can stab as much as it wants"); the moves that wound up, landing as
+## announced (his: "every turn taken off by the enemy is a significant chunk of the fight played in
+## complete safety"); and the Firestorm's Countdown, run at Round Start while the Tyrant acts ("Round
+## Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round").
 
 const L := Face.Reach.DIRECT
 
@@ -81,7 +83,7 @@ func test_the_pilgrims_knife_opens_after_its_approach_and_is_its_only_move_after
 	assert_eq(str(legal[0].get("id", "")), knife, "the knife, its only move after")
 
 
-func test_a_wind_up_shows_no_count_and_a_stun_breaks_it() -> void:
+func test_a_move_that_wound_up_lands_the_round_it_is_announced() -> void:
 	var db := ContentDB.load_default()
 	var lancer := db.make_foe("lancer")
 	var jump: Dictionary = {}
@@ -89,22 +91,46 @@ func test_a_wind_up_shows_no_count_and_a_stun_breaks_it() -> void:
 		if str(a.get("id", "")) == "jump":
 			jump = a
 	assert_false(jump.is_empty(), "the Lancer's Jump")
+	assert_eq(Foe.countdown_of(jump), 0, "no count of its own")
 	lancer.actions = [jump]
 	lancer.action = jump
-	var sk := _fight([_mech("A", 0, 500)], [lancer])
+	var u := _mech("A", 0, 500)
+	var sk := _fight([u], [lancer])
 	sk.start_round()
-	assert_true(lancer.winding_up(), "it winds up, no count on a chip")
-	assert_false(bool(jump.get("countdown_shown", false)), "its count is not shown")
-	Effects.stack(lancer, Effects.STATUS["suppressed"], Effects.SKIRMISH, "test", 1, Effects.status_decay(Effects.STATUS["suppressed"]))
+	assert_false(lancer.counting(), "nothing counts")
+	assert_eq(str(lancer.action.get("id", "")), "jump", "its Jump announced")
+	var hull := u.hull
 	sk.end_round()
-	assert_true(lancer.pending.is_empty(), "a stun breaks the wind-up: its move is lost")
+	assert_eq(hull - u.hull, lancer.damage_of(jump), "and landed that round")
 
 
-func test_a_count_kept_on_a_chip_takes_in_the_landing_turn() -> void:
-	var foe := Foe.make("revenant", 300, 3)
-	foe.action = {"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "countdown": 2, "countdown_shown": true, "text": ""}
-	var sk := _fight([_mech("A", 0, 500)], [foe])
-	foe.action = {"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "countdown": 2, "countdown_shown": true, "text": ""}
-	sk._begin_countdown(foe)
-	assert_false(foe.winding_up(), "a count on a chip is no wind-up")
-	assert_eq(foe.count_shown(), 3, "two turns gathering and the one it lands on")
+func test_the_firestorm_counts_from_its_queens_fall_while_the_tyrant_acts() -> void:
+	var db := ContentDB.load_default()
+	var tyrant := db.make_foe("obsidian_tyrant")
+	var storm: Dictionary = {}
+	for a in tyrant.actions:
+		if str(a.get("id", "")) == "firestorm":
+			storm = a
+	var n := Foe.countdown_of(storm)
+	assert_true(n > 0, "the Firestorm comes by a Countdown: %d" % n)
+	var queen := db.make_foe("saurian_queen")
+	var sk := _fight([_mech("A", 0, 900), _mech("B", 0, 900)], [tyrant, queen])
+	sk.start_round()
+	assert_false(tyrant.counting(), "nothing counts while its queen stands (its condition, part_fallen)")
+	sk.end_round()
+	queen.hp = 0
+	sk._turn_death_check()
+	assert_eq(sk.parts_down(tyrant), 1, "the queen fallen")
+	sk.start_round()
+	assert_true(tyrant.counting(), "its queen fallen, the count begins")
+	assert_eq(tyrant.charge, n, "at the Firestorm's count")
+	assert_ne(str(tyrant.action.get("id", "")), "firestorm", "and the Tyrant acts as ever meanwhile")
+	for i in range(n):
+		sk.end_round()
+		sk.start_round()
+	assert_eq(tyrant.charge, 0, "a stack each Round Start after")
+	assert_true(tyrant.uses_count(), "at 0 the Tyrant uses Firestorm this round")
+	var fills: Dictionary = {"countdown": {"N": tyrant.charge, "sprite": tyrant.display_name, "move": str(storm.get("name", ""))}}
+	var tip := KeywordTip.filled("countdown", str(db.vocabulary["countdown"]["codex"]), fills)
+	assert_true(tip.contains("At 0: %s uses %s this round." % [tyrant.display_name, str(storm.get("name", ""))]), "and the tip says so, by name: %s" % tip)
+	assert_true(KeywordTip.filled("countdown", str(db.vocabulary["countdown"]["codex"]), {}).contains("At 0: The Sprite uses the move this round."), "the list's tip names neither")

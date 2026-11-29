@@ -880,7 +880,7 @@ func test_a_move_may_open_once_a_part_has_fallen() -> void:
 	core.content_id = "tyrant"
 	core.part_ids = ["rider"]
 	core.guard = "all"
-	core.actions = [_move("crunch"), _move("firestorm", {"countdown": 5, "keywords": ["all"], "when": ["part_fallen"]})]
+	core.actions = [_move("crunch"), _move("firestorm", {"keywords": ["all"], "when": ["part_fallen"]})]
 	var rider := Foe.make("rider", 10, 3, true)
 	rider.content_id = "rider"
 	sk.add_foes([core, rider])

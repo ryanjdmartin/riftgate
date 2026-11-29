@@ -74,7 +74,7 @@ const TABLE := {
 	"corrupted": ["corrupt", "enemy"], "jammed": ["blank", "enemy"],
 	"risen": ["star", "enemy"], "regenerating": ["regenerating", "guard"], "swallowed": ["swallowed", "enemy"],
 	"appropriated": ["taken", "enemy"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
-	"aloft": ["aloft", "guard"],   # a foe climbed out of the dice's reach while its move gathers (the Roc's, 16 November), with what keeps a blow off
+	"aloft": ["aloft", "guard"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November), with what keeps a blow off
 	"ability": ["", "plain"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
 	"overheated": ["heat", "heat"], "broken": ["shieldbreak", "guard"], "rebooting": ["shield_vent", "plain"],   # the reboot's three states (13 November), read off the gauges: no status of the engine's table
 	# A foe's moves: the keywords they carry, the list's last heading. A foe-side word without a row

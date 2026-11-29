@@ -520,7 +520,7 @@ at 11 and 12 its drain out-heals a squad.
 
 **The Peak.** Its signature is the hard hit on a telegraph, and at tier one no rank
 carried one once the Magma Elemental's breach and its countdown had gone. The Bomb's burst
-is that hit now, half again its number, 6, shown a round ahead by a hurt bomb: kill it
+is that hit now, half again its number, 6, announced by a hurt bomb the round it lands (no move gathers since 29 November): kill it
 outright, leave it alone or shield what it picked. A shield for the telegraph is the
 Peak's own answer, so a Barrier's work there is by design. Sizing: the magma vent fields
 two Drakes behind for one (2.7% to 6.1%); the Obsidian Tyrant strikes for 10 and its

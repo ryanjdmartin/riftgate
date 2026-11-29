@@ -2202,8 +2202,8 @@ func test_an_aim_is_a_moves_word_on_a_move_aimed_at_one_machine() -> void:
 
 
 ## An immunity is a foe's own Ability (17 November): a Suppress or a Disrupt, each always or
-## while a move of its own that gathers is named.
-func test_an_immunity_names_what_never_lands_and_a_move_that_gathers() -> void:
+## while a move of its own it names is its move.
+func test_an_immunity_names_what_never_lands_and_a_move_of_its_own() -> void:
 	var db := _fresh()
 	var f: Dictionary = db.foes["revenant"].duplicate(true)
 	f["actions"] = [{"id": "claw", "name": "Claw", "kind": "attack", "weight": 1, "text": "", "status": "implemented"},
@@ -2214,15 +2214,16 @@ func test_an_immunity_names_what_never_lands_and_a_move_that_gathers() -> void:
 		assert_false(e.begins_with("foe test_walker"), "both forms validate clean: %s" % e)
 	var made := db.make_foe("test_walker")
 	assert_true(made.immune_to("suppress"), "always immune to the stun")
-	assert_false(made.immune_to("disrupt"), "and to a Disrupt only while its storm gathers")
-	made.pending = made.actions[1]
+	made.action = made.actions[0]
+	assert_false(made.immune_to("disrupt"), "and to a Disrupt only while its storm is its move")
+	made.action = made.actions[1]
 	assert_true(made.immune_to("disrupt"), "which it then is")
 	f["immune"] = {"purge": true}
 	assert_true(_refused(db, "foe test_walker", "immune knows"), "an immunity the engine does not know is refused")
-	f["immune"] = {"disrupt": "claw"}
-	assert_true(_refused(db, "foe test_walker", "a move of its own that gathers"), "and a move that does not gather")
+	f["immune"] = {"disrupt": "gust"}
+	assert_true(_refused(db, "foe test_walker", "a move of its own"), "and a move it does not have")
 	f["immune"] = {"suppress": false}
-	assert_true(_refused(db, "foe test_walker", "a move of its own that gathers"), "and a false, which says nothing")
+	assert_true(_refused(db, "foe test_walker", "a move of its own"), "and a false, which says nothing")
 	f["immune"] = {}
 	assert_true(_refused(db, "foe test_walker", "immune is an object"), "and an empty one")
 
@@ -2553,42 +2554,42 @@ func test_a_split_is_validated_one_deep_and_read_into_the_foe() -> void:
 	db.foes.erase("split_test")
 
 
-## A move that climbs (16 November, the Roc's Stoop: its foe is Aloft, no target of a die, while
-## the move gathers) is a blow that gathers one round, and content reads it into the foe.
-func test_a_move_that_climbs_is_a_blow_that_gathers_one_round() -> void:
+## No move gathers (Ryan, 29 November, of the wind-ups: "Like, it takes a turn doing nothing? None of
+## these are even close to threatening enough to warrant that"): the validator refuses a climb or a
+## shown count on any move, and a Countdown is a blow's, its count 1 to 5, read into the foe.
+func test_no_move_gathers_and_a_countdown_is_a_blows() -> void:
 	var db := _db()
 	var any_id: String = db.foes.keys()[0]
 	var said := func(move: Dictionary) -> String:
 		var f: Dictionary = db.foes[any_id].duplicate(true)
 		(f["actions"] as Array).append(move)
-		db.foes["climb_test"] = f
-		var errs := db.validate().filter(func(e) -> bool: return e.begins_with("foe climb_test"))
-		db.foes.erase("climb_test")
+		db.foes["count_test"] = f
+		var errs := db.validate().filter(func(e) -> bool: return e.begins_with("foe count_test"))
+		db.foes.erase("count_test")
 		return "\n".join(errs)
-	var stoop := {"id": "x_stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "x", "status": "implemented"}
-	assert_eq(said.call(stoop), "", "a blow that gathers a round may climb")
-	var long: Dictionary = stoop.duplicate()
-	long["countdown"] = 2
-	assert_true(str(said.call(long)).contains("gathers one round"), "never two: no foe is out of the dice's reach two turns running")
-	var plain: Dictionary = stoop.duplicate()
-	plain.erase("countdown")
-	assert_true(str(said.call(plain)).contains("gathers one round"), "and never with no gather: the round it is announced is the window")
-	var spell := {"id": "x_fade", "name": "Fade", "kind": "defend", "effect": "brace", "value": 1, "aloft": true, "weight": 1, "text": "x", "status": "implemented"}
-	assert_true(str(said.call(spell)).contains("belongs to an attack action"), "it is a blow's")
+	var storm := {"id": "x_storm", "name": "Storm", "kind": "attack", "factor": 1.5, "countdown": 3, "weight": 1, "text": "x", "status": "implemented"}
+	assert_eq(said.call(storm), "", "a blow a Countdown counts toward validates")
+	var long: Dictionary = storm.duplicate()
+	long["countdown"] = 6
+	assert_true(str(said.call(long)).contains("1 to 5"), "its count 1 to 5")
+	var climb: Dictionary = storm.duplicate()
+	climb["aloft"] = true
+	assert_true(str(said.call(climb)).contains("no move gathers"), "no move climbs")
+	var shown: Dictionary = storm.duplicate()
+	shown["countdown_shown"] = true
+	assert_true(str(said.call(shown)).contains("no move gathers"), "nor says whether its count shows: every count does")
+	var spell := {"id": "x_fade", "name": "Fade", "kind": "defend", "effect": "brace", "value": 1, "countdown": 2, "weight": 1, "text": "x", "status": "implemented"}
+	assert_true(str(said.call(spell)).contains("belongs to an attack action"), "a Countdown is a blow's")
 	var f2: Dictionary = db.foes[any_id].duplicate(true)
-	f2["actions"] = [stoop]
-	db.foes["climb_test"] = f2
-	var made := db.make_foe("climb_test")
-	assert_true(Foe.climbs(made.actions[0]), "read into the foe")
-	db.foes.erase("climb_test")
-	# The pieces that carry it today: every one a blow that gathers a round.
-	var carriers := 0
+	f2["actions"] = [{"id": "x_jab", "name": "Jab", "kind": "attack", "weight": 1, "text": "x", "status": "implemented"}, storm]
+	db.foes["count_test"] = f2
+	var made := db.make_foe("count_test")
+	assert_eq(Foe.countdown_of(made.actions[1]), 3, "read into the foe")
+	db.foes.erase("count_test")
 	for id in db.foes.keys():
 		for a in db.foes[id].get("actions", []):
-			if a is Dictionary and bool(a.get("aloft", false)):
-				carriers += 1
-				assert_eq(int(a.get("countdown", 0)), 1, "%s's %s gathers one round" % [str(id), str(a.get("id", ""))])
-	assert_true(carriers >= 1, "a foe in content climbs (%d)" % carriers)
+			if a is Dictionary:
+				assert_false(a.has("aloft") or a.has("countdown_shown"), "%s's %s gathers nothing" % [str(id), str(a.get("id", ""))])
 
 
 ## A fall is a short list of steps, as a move is (16 November): a blow with what it does also,

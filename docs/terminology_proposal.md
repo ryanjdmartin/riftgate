@@ -170,12 +170,13 @@ want."
 
 ### Settled 29 November
 
-**The Countdown.** (settled 29 November: his calls; the bible's row on the earned count)
-Kept on a chip only on the Obsidian Tyrant's Firestorm, the count taking in the landing turn
-("Resolve: Reduce Countdown by 1. / At 0: {move} lands."); the Knell and the Omen debuffs on their
-target, striking at the end of its second turn; the Pilgrim's Approach unlocking its knife; every
-other gathering a wind-up with no count, a stun breaking it; a follow-up pair saying nothing of
-itself ("Drop both").
+**The Countdown.** (settled 29 November: his calls and his line; the bible's row on the earned count)
+No move winds up: every move lands the round it is announced ("every turn taken off by the enemy is
+a significant chunk of the fight played in complete safety"). The Obsidian Tyrant's Firestorm keeps
+a count on a chip, run at Round Start while the Tyrant fights on: "Round Start: Reduce stacks by 1.
+/ At 0: {sprite} uses {move} this round." (his line, the Tyrant and the Firestorm filled in a
+fight). The Knell and the Omen are debuffs on their target, striking at the end of its second turn;
+the Pilgrim's Approach unlocks its knife; a follow-up pair says nothing of itself ("Drop both").
 
 **Whom a rider names.** (settled 29 November: his word, "Go for each, your grammar makes sense")
 Whom first, then what it gains: "Resolve: Each unit hit gains {N} Brittle per hit." (rule 16).
@@ -398,3 +399,10 @@ text is ATROCIOUS." The pass on the moves' lines is next, once the countdown mov
 flavour text you wrote as mechanically it has nothing to do with Omen right now": the Augur's
 Harvest is a wind-up like the rest, its line gone; "Drop both": a pair's "Then" line and its
 Committed chip go. Built: the Knell and the Omen, the Approach, the wind-ups, the Firestorm's count.
+
+**29 November, in chat**, the ninth round. "Still too ambiguous. Round Start: Reduce stacks by 1.
+At 0: The Obsidian Tyrant uses Firestorm this round." And of the wind-ups: "What do you mean wind
+up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to
+warrant that." Built: no move gathers, the thirteen land as announced, the Firestorm's count runs at
+Round Start while the Tyrant acts, his line its tip; the Rocs' Aloft is planned; "At 0:" on the
+Knell, the Omen and the Approach as on his line.

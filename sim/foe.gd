@@ -56,8 +56,8 @@ var joined: bool = false         # it joined its pack in the fight (a Gel's half
 var boss: bool = false           # a domain's boss (content: a faction's `boss`), whatever its size: big is an attribute of any tier (15 October)
 var on_death: Dictionary = {}    # {"summon": foe id, "count": n}: destroyed, it splits, that many of the named foe stepping up in its place at once (the Gel)
 var fresh: bool = false          # stepped up mid-round (a split's half): its round is over, so it shows no intent and acts from the next round
-var pending: Dictionary = {}     # a countdown move it is gathering (`countdown` on the move): it holds until it lands
-var charge: int = 0              # rounds before the pending move lands; at 0 it lands this round
+var pending: Dictionary = {}     # the move its Countdown counts toward (`countdown` on the move; Skirmish._tick_countdown), {} with none running
+var charge: int = 0              # its Countdown's stacks: one goes each Round Start, and at 0 the pending move is its move that round
 var part_ids: Array = []         # a core's parts (content `parts`): the foes of its pack that stand beside it
 var guard: String = ""          # a core takes no damage while "all" its parts stand, or while "any" does
 var regrow_parts: int = 0        # rounds after a part falls before it grows back, while the core stands (0: never)
@@ -70,7 +70,7 @@ var swallow_mark: int = -1       # its HP as it swallowed a machine, -1 holding 
 var wanders: bool = false        # an elite any domain's Fracture may send, drawn by chance (Gilgamesh, 31 October and 2 November)
 var rage: int = 0                # what every shield, vent or equipment entry the team spends adds to its blows while it stands, its own from the fight's start (content's `rage`: the Goblin Nob, 3 November; innate since 8 November)
 var golden_mark: int = -1        # its HP as it went gold (golden, 4 November: the Thunder Ape), -1 while calm: a quarter of its HP lost since breaks the rage
-var immune: Dictionary = {}      # what of the team's never lands on it (content's `immune`; Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something"): "suppress" or "disrupt" (IMMUNITIES), each true, always, or the id of a move of its own, while that move gathers
+var immune: Dictionary = {}      # what of the team's never lands on it (content's `immune`; Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something"): "suppress" or "disrupt" (IMMUNITIES), each true, always, or the id of a move of its own, while that move is its move
 var drains: bool = false         # every blow of its own regrows it by what the blow took from the hull (content's `drains`: the Vampire Lord's, an Ability on the unit since 16 November, Ryan: "This should be moved to an ability on the unit since it's on every attack. Like the Nob"; a rider on its blows until then)
 var strikes_when_buffed: bool = false   # it strikes only with a buff on it or one coming, and with none does anything but strike (content's `strikes_when_buffed`: the goblins', Ryan, 20 November: "goblins only attack when they have any buff, or are predicted to get one"), an Ability on its chip
 
@@ -78,15 +78,15 @@ var strikes_when_buffed: bool = false   # it strikes only with a buff on it or o
 const IMMUNITIES := ["suppress", "disrupt"]
 
 
-## Is it immune to this (IMMUNITIES) right now: always, or while the move its immunity names
-## gathers, from the round that move is announced to the round it lands?
+## Is it immune to this (IMMUNITIES) right now: always, or while the move its immunity names is
+## its move this round (the Obsidian Tyrant's Firestorm, the Ruby Colossus's Ultima)?
 func immune_to(what: String) -> bool:
 	if not immune.has(what):
 		return false
 	var held = immune[what]
 	if held is bool:
 		return held
-	return not pending.is_empty() and str(pending.get("id", "")) == str(held)
+	return str(action.get("id", "")) == str(held)
 
 
 ## The words a move aimed at one machine may carry for whom it goes for (`aim`): the most or the
@@ -346,23 +346,17 @@ static func is_attack_action(a: Dictionary) -> bool:
 	return kind_of(a) == "attack"
 
 
-## Is this round's chosen action a blow at a machine? A move still gathering lands no blow
-## this round (its countdown).
+## Is this round's chosen action a blow at a machine?
 func attacks() -> bool:
-	return is_attack_action(action) and not gathering()
+	return is_attack_action(action)
 
 
-## The rounds a move gathers before it lands (`countdown`, 15 October): announced as the round
-## opens, it lands that many rounds later, the warning shown the whole time (the Lancer's
-## Jump, one round; a Tonberry's walk or a Tyrano's five to zero, longer).
+## The stacks a Countdown toward this move starts at (`countdown`; Ryan, 29 November: "Round
+## Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"): the move
+## comes by its count alone, never by the roll, while its foe acts as ever (Skirmish._tick_countdown).
+## 0 for a move with no count.
 static func countdown_of(a: Dictionary) -> int:
 	return maxi(0, int(a.get("countdown", 0)))
-
-
-## Does the move take its foe out of the dice's reach while it gathers (content `aloft`, on a
-## blow with a countdown: the Roc's Stoop, 16 November)?
-static func climbs(a: Dictionary) -> bool:
-	return bool(a.get("aloft", false)) and countdown_of(a) > 0
 
 
 ## The word for a fall with no name of its own: its term's, content's (Last Gasp, 28 November).
@@ -454,25 +448,15 @@ func has_parts() -> bool:
 	return not part_ids.is_empty()
 
 
-## Is it gathering a move that lands in a later round?
-func gathering() -> bool:
-	return not pending.is_empty() and charge > 0
+## Is a Countdown running on it (Skirmish._tick_countdown)?
+func counting() -> bool:
+	return not pending.is_empty()
 
 
-## Is it winding up a move that shows no count (Ryan, 29 November: the countdown "as such a
-## ubiquitous thing" is "UI clutter", "hand-holding" and "takes away an avenue of player mastery";
-## kept on a chip only where `countdown_shown`, thematic and "REALLY lethal")? Its intent shows the
-## wind-up alone, no number and no arrow, and the strike shows the round it lands; the rhythm is
-## the player's to learn. A Suppress on it breaks the wind-up (Skirmish._enemy_turn).
-func winding_up() -> bool:
-	return gathering() and not bool(pending.get("countdown_shown", false))
-
-
-## The count its chip shows, the Sprite's turns until the move lands, the landing turn counted
-## (Ryan, 29 November: "At 0: the move lands", the count taking in the landing turn): its gathering
-## turns left and the one it lands on; 0 when nothing gathers.
-func count_shown() -> int:
-	return charge + 1 if not pending.is_empty() else 0
+## Is this round's move the one its Countdown reached 0 for? A stun holds it a round and never
+## cancels it: the count stands at 0 until the move is used.
+func uses_count() -> bool:
+	return counting() and charge <= 0 and str(action.get("id", "")) == str(pending.get("id", ""))
 
 
 func damage() -> int:
@@ -654,7 +638,7 @@ func stays_stunned() -> bool:
 
 ## Does this foe show intent on a machine (the funnel-web's ambush read, 18 October, as the
 ## HUD draws the arrows): alive, not suppressed or freed of its stun (shows_intent), and its
-## arrow on it, its pick or a blow at every machine, a gathering countdown included. A foe on a
+## arrow on it, its pick or a blow at every machine. A foe on a
 ## special that acts on nobody in particular shows intent on no machine, whatever its pick, and no
 ## foe shows any on a machine it cannot reach (Effects.reaches: a Phased machine, where the foe is
 ## not Phased), a blow at every machine passing that one by. `u` is the machine's Unit.
@@ -718,8 +702,8 @@ func hits_all() -> bool:
 	return attacks() and has_keyword(action, "all")
 
 
-## Does its move reach every machine, landing this round or still gathering? The screen's read
-## for the arrows and the hold, where the engine's own is hits_all.
+## Does its move reach every machine? The screen's read for the arrows and the hold, where the
+## engine's own is hits_all.
 func reaches_every_machine() -> bool:
 	return is_attack_action(action) and has_keyword(action, "all")
 

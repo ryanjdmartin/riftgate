@@ -124,11 +124,12 @@ adjacent"): the Mine's blast, the one text that needs it, said "around".
 ### When
 
 **10. Event labels.** (settled 22 and 23 November: his word)
-A timed line opens with its label, then a colon: Turn Start, Turn End, Round End, and a use's
-events (rule 31). "Its" never needs to say whose. Past those, the labels the tips use (his "The
+A timed line opens with its label, then a colon: Turn Start, Turn End, Round Start (his line of 29
+November), Round End, and a use's events (rule 31). "Its" never needs to say whose. Past those, the labels the tips use (his "The
 rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24 November): When
 defeated, Reboot, Shield Broken, Hull Damaged,
-Skirmish Start, When it would gain X, When X would be reduced, At N stacks, X as X is gained
+Skirmish Start, When it would gain X, When X would be reduced, At N stacks, At 0 for a count run
+down (his "At 0:" of 29 November), X as X is gained
 (Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
 "X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
 is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). "Lasts the skirmish."
@@ -140,19 +141,20 @@ A text that applies a status gives its name and number, and states a time only w
 changes it.
 - "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "Gain 3 Golden."
 
-**12. A time is a count with its tick written.** (settled 29 November: his word, "Build the Resolve")
+**12. A time is a count with its tick written.** (settled 29 November: his word, "Build the Resolve",
+and his Countdown line)
 No line says "in 2 rounds" or "for 2 rounds", which leave open whether this round counts (his, 28
 November: "I'd rather always use something objective like our Expose stacks where the tick is
 clearly defined and spelled out explicitly. No guesswork then"). What lasts is a timer, its stacks
 what is left and its tip's label saying when one goes ("Turn Start: Reduce stacks by 1."). What
-lands later is a Countdown where one is earned, thematic and really lethal (his, 29 November: "to
-earn that, it needs to be REALLY lethal"), its number the Sprite's turns until the move lands, the
-landing turn counted, ticking at its Resolve (rule 31), so a Suppress holds it: "Resolve: Reduce
-Countdown by 1. / At 0: {move} lands." Every other wind-up shows no count: its rhythm is the
-player's to learn ("It takes away an avenue of player mastery"). "This round" stays for the round
-under way (Parry, Essence).
-- "Gathers for two rounds, then 8 needles at once." → the move's needles, and "Countdown 2" on its intent
-- "Lands in 2 rounds" → "Countdown 2"
+comes later is a count with its tick, then what its 0 does, named (his line, 29 November: "Round
+Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"). A Sprite's
+Countdown is earned, thematic and really lethal ("to earn that, it needs to be REALLY lethal"), and
+runs while the Sprite acts: no move winds up (his, of a turn spent gathering: "None of these are
+even close to threatening enough to warrant that"). "This round" stays for the round under way
+(Parry, Essence, the Countdown's 0).
+- "Gathers for two rounds, then 8 needles at once." → the move's needles alone: it lands as announced
+- "Lands in 2 rounds" → "Round Start: Reduce stacks by 1. / At 0: ..." on a chip
 
 **13. Round, skirmish, battle.** (settled 22 November: his mark, 13-A)
 A *round* is the Frames' turn plus the Sprites' turn, a *skirmish* one pack fought to the end, a *battle*
@@ -281,11 +283,10 @@ Spread, Penetrate, Instant and "Ignores Armour" are always on, so they are writt
 *Commit*: the target is chosen, before any hit. *On Hit* and *When Hit*: as each hit lands.
 *After Hit* and *After Being Hit*: once that hit's damage is known. *Resolve*: every hit done;
 riders land here, so no hit of a use feeds on what the use lays. A Sprite's move is a use with the
-same events ("Build the Resolve"): its riders land at its Resolve, and a move that only gathers
-resolves too.
+same events ("Build the Resolve"): its riders land at its Resolve.
 
 **32. When a status acts.** (settled 22 November: his word)
-Turn Start, Turn End, Round End, and when it is removed ("Hit By Weapon: If targeted, double damage
+Turn Start, Turn End, Round Start, Round End, and when it is removed ("Hit By Weapon: If targeted, double damage
 received before applying defensive effects, then remove Shocked").
 
 **33. Conditions.** (settled 22 November: his word)

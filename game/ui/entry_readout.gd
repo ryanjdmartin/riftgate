@@ -415,10 +415,10 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	if bool(a.get("once", false)):
 		out.append(text_line("effect", Templates.say("move.once"), "attr"))   # a special used once (30 October)
 	var count := Foe.countdown_of(a)
-	if count > 0 and bool(a.get("countdown_shown", false)):
-		# Its count, where it shows one (29 November), the landing turn counted; a wind-up's rhythm
-		# is the player's to learn, so a move with none says nothing of it.
-		var left := f.count_shown() if live and not f.pending.is_empty() and f.pending.get("id", "") == a.get("id", "") else count + 1
+	if count > 0:
+		# A move a Countdown counts toward (29 November): the stacks it starts at, or in a fight the
+		# stacks left while its count runs.
+		var left := f.charge if live and f.counting() and str(f.pending.get("id", "")) == str(a.get("id", "")) else count
 		out.append(text_line("effect", Templates.say("move.countdown", {"n": left}), "attr"))
 	# A follow-up pair says nothing of itself (Ryan, 29 November, of the "Then" line and the Committed
 	# chip: "Drop both"): the rhythm is the player's to learn, each move's intent shown in its round.

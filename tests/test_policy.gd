@@ -1245,40 +1245,46 @@ func test_greedy_swaps_to_bunch_foes_under_an_allys_spread() -> void:
 	assert_eq(Policy.bunching_score(sk, sk.mechs[0], b, Vector2i(0, 1)), 0.0, "and a swap after it bunches for nobody")
 
 
-## The boss mechanics for the bot (15 October; valued 22 October): a gathering countdown's blow
-## is worth breaking off with a Disrupt, holding a round with a Suppress and ending with a kill,
-## at its discount a round still to gather; a part whose fall opens its core is worth a share of
+## The boss mechanics for the bot (15 October; valued 22 October): a running Countdown's blow is
+## worth ending with a kill, at its discount for each round its count still runs, and at 0 a
+## Suppress or a Disrupt holds it a round, worth the delay; a part whose fall opens its core is worth a share of
 ## the core, and nothing once the core is open or while another part keeps it guarded; a last
 ## act costs its blow on the machines it lands on, so the kill that sets it off is worth less.
 func test_greedy_reads_a_countdown_a_core_and_a_last_act() -> void:
 	var pol := Policy.make(Policy.GREEDY)
 	var sk := Skirmish.new(1, 3)
 	sk.add_mech(_mech("A", Die.single(Face.attack(10, I)), 40, 100))
-	var lancer := Foe.make("lancer_t", 100, 40)
-	var jump := {"id": "jump", "name": "Jump", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "countdown": 2, "text": ""}
-	lancer.actions = [jump, {"id": "brace", "name": "Brace", "kind": "defend", "effect": "brace", "value": 1, "weight": 1, "text": ""}]
+	var tyrant := Foe.make("tyrant_t", 100, 40)
+	var storm := {"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "countdown": 2, "text": ""}
+	var brace := {"id": "brace", "name": "Brace", "kind": "defend", "effect": "brace", "value": 1, "weight": 1, "text": ""}
+	tyrant.actions = [storm, brace]
 	var plain := _ghoul(100, 10)
-	sk.add_foes([lancer, plain])
+	sk.add_foes([tyrant, plain])
 	sk.begin()
 	sk.start_round()
-	lancer.action = jump
-	lancer.pending = jump
-	lancer.charge = 2
-	lancer.target = sk.mechs[0]
-	lancer.last_special = ""   # whatever the round drew, the brace is open to a disrupt
-	assert_true(lancer.gathering() and not lancer.attacks(), "gathering two rounds, no blow this one")
-	var gathered := Policy.countdown_threat(lancer, sk)
-	assert_true(is_equal_approx(gathered, 40.0 * 0.75 * 0.75), "its blow at the discount of two rounds: %s" % gathered)
-	assert_true(is_equal_approx(Policy.disrupt_score(sk, lancer), gathered * Policy.HULL_WEIGHT), "a Disrupt breaks it off, into a brace")
-	assert_true(Policy.suppress_worth(sk, lancer) > 0.0 and Policy.suppress_worth(sk, lancer) < gathered, "a Suppress holds it a round, worth the delay")
-	assert_eq(Policy.countdown_threat(plain, sk), 0.0, "a foe gathering nothing")
+	assert_true(tyrant.counting() and tyrant.charge == 2, "its count begins at 2")
+	assert_eq(str(tyrant.action.get("id", "")), "brace", "and it braces meanwhile, the Storm no roll's")
+	var counted := Policy.countdown_threat(tyrant, sk)
+	assert_true(is_equal_approx(counted, 40.0 * 0.75 * 0.75), "its Storm at the discount of two rounds: %s" % counted)
+	assert_eq(Policy.countdown_threat(plain, sk), 0.0, "a foe with no count running")
 	var kill := Face.attack(200, I)
 	var gun := Face.attack(200, I)
-	var with_count := pol.attack_score(sk, sk.mechs[0], kill, lancer)
-	lancer.pending = {}
-	lancer.charge = 0
-	lancer.action = lancer.actions[1]
-	assert_true(with_count > pol.attack_score(sk, sk.mechs[0], gun, lancer), "and a kill ends it, worth more than the same kill on a foe gathering nothing")
+	var with_count := pol.attack_score(sk, sk.mechs[0], kill, tyrant)
+	tyrant.pending = {}
+	tyrant.charge = 0
+	assert_true(with_count > pol.attack_score(sk, sk.mechs[0], gun, tyrant), "and a kill ends it, worth more than the same kill on a foe with no count")
+	# At 0 its Storm is the round's move, which a Suppress or a Disrupt holds a round, never cancels.
+	tyrant.pending = storm
+	tyrant.action = storm
+	tyrant.target = sk.mechs[0]
+	tyrant.last_special = ""
+	assert_eq(Policy.countdown_threat(tyrant, sk), 0.0, "at 0 the Storm is the round's own threat, no count's")
+	var now := Policy._threat_now(tyrant, sk)
+	assert_true(now > 0.0, "and a threat now: %s" % now)
+	assert_true(is_equal_approx(Policy.suppress_worth(sk, tyrant), now * (1.0 - Policy.COUNTDOWN_DISCOUNT)), "a Suppress holds it a round, worth the delay")
+	assert_true(is_equal_approx(Policy.disrupt_score(sk, tyrant), now * (1.0 - Policy.COUNTDOWN_DISCOUNT) * Policy.HULL_WEIGHT), "and so does a Disrupt, into its brace")
+	tyrant.pending = {}
+	tyrant.action = brace
 	# The core: guarded while all its parts stand, any one's fall opens it.
 	var s2 := Skirmish.new(1, 3)
 	s2.add_mech(_mech("A", Die.single(Face.attack(10, I)), 40, 100))
@@ -1479,14 +1485,6 @@ func test_a_foes_threat_counts_every_step_of_its_move() -> void:
 	assert_true(is_equal_approx(Policy._threat_now(thief, sk), 4.0 / Policy.HULL_WEIGHT), "its four on the hurt one")
 	Effects.stack(ally, Effects.STATUS["ablating"], Effects.SKIRMISH, "test", 2, Effects.status_decay(Effects.STATUS["ablating"]))
 	assert_true(is_equal_approx(Policy._threat_now(thief, sk), (4.0 + 2.0) / Policy.HULL_WEIGHT), "and the two stacks it would lift off the same foe: %s" % Policy._threat_now(thief, sk))
-	# A move still gathering lands its steps with its blow: nothing now but the countdown.
-	var slow := mug.duplicate()
-	slow["countdown"] = 1
-	thief.action = slow
-	thief.pending = slow
-	thief.charge = 1
-	thief.target = me
-	assert_eq(Policy.steps_threat(thief, sk), 0.0, "a gathering move's steps wait for its blow")
 
 
 

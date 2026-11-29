@@ -4471,39 +4471,32 @@ func test_a_foes_adds_land_on_every_strike_of_a_move_whatever_its_factor() -> vo
 	assert_eq(f.damage_of({"id": "tap", "name": "Tap", "kind": "attack", "factor": 0.1, "strikes": 1, "weight": 1, "keywords": [], "text": ""}), 0, "and never below nothing")
 
 
-func test_a_suppress_takes_a_kindled_move_and_a_countdown_carries_its_rally_to_the_blow() -> void:
-	# A Suppress spends none of a foe's Empowered, which halves on its own clock (4 November); a
-	# countdown gathering carries what stands to the blow it lands, and its intent shows what it
-	# would deal now, never a rally of a round before it lands (Ryan, 8 November: "It shouldn't
-	# forecast rounds in the future. Show what it would deal at the current game state").
-	var sk := Skirmish.new(5, 3)
+func test_a_suppress_takes_a_kindled_move_and_spends_none_of_its_empowered() -> void:
+	# A Suppress spends none of a foe's Empowered, which halves on its own clock (4 November), and
+	# an intent shows what it would deal now, never a rally still to land (Ryan, 8 November: "It
+	# shouldn't forecast rounds in the future. Show what it would deal at the current game state").
+	var sk := Skirmish.new(5, 2)
 	var m := _mech("A", Die.single(Face.blank()), 0, 500)
 	sk.add_mech(m)
-	var lancer := _gatherer(30, 1)
 	var g := _ghoul(500, 10)
 	var lord := _ghoul(500, 1)
 	lord.actions = [_special("buff", "rally", {"value": 4})]
 	lord.action = lord.actions[0]
-	sk.add_foes([lancer, g, lord])
+	sk.add_foes([g, lord])
 	sk.begin()
-	assert_eq(sk.front, [lancer, g, lord], "the rallier acts last")
+	assert_eq(sk.front, [g, lord], "the rallier acts last")
 	sk.start_round()
-	assert_true(lancer.gathering(), "the lancer gathers")
-	assert_eq(sk.foe_blow(lancer), 30, "its Jump shows what it would deal now: no rally of this round")
 	assert_eq(sk.foe_blow(g), 10, "the ghoul acts before the rally: its blow this round is plain")
 	sk.end_round()
 	assert_eq(m.hull, 490, "the ghoul's plain 10")
-	assert_eq(Effects.foe_attack_bonus(lancer), 4, "the lancer's turn had ended, gathering, before the rally landed: it carries all four")
-	assert_eq(Effects.foe_attack_bonus(g), 4, "and so does the ghoul")
+	assert_eq(Effects.foe_attack_bonus(g), 4, "the rally landed after the ghoul's turn: it carries all four")
 	assert_eq(Effects.foe_attack_bonus(lord), 2, "the rallier's own share halved as its turn ended")
 	sk.start_round()
 	lord.action = Foe.basic_action()
 	Effects.grant_for_rounds(g, Effects.STATUS["suppressed"], "mech", sk.round)
-	assert_eq(sk.foe_blow(lancer), 34, "the Jump lands lifted by the four it carried")
 	sk.end_round()
-	assert_eq(m.hull, 490 - 34 - 3, "the lifted Jump and the lord's 1 with the two it kept of its own rally; the ghoul lost its move")
+	assert_eq(m.hull, 490 - 3, "the lord's 1 with the two it kept of its own rally; the ghoul lost its move")
 	assert_eq(Effects.stacks_of(g, "kindled"), 2, "a Suppress spends none of its Empowered, which halves as the turn it lost ends")
-	assert_eq(Effects.stacks_of(lancer, "kindled"), 2, "nor does the Jump spend the lancer's")
 
 
 func test_a_special_spends_no_empowered_and_it_halves_as_its_turn_ends() -> void:
@@ -5382,86 +5375,95 @@ func test_a_bursting_blow_at_every_machine_lands_on_each_and_spends_the_striker_
 	assert_eq("\n".join(sk.log).count("bursts, and is gone"), 1, "once, after every machine took it")
 
 
-func test_a_countdown_blow_at_every_machine_gathers_then_lands_on_each() -> void:
-	# The Augur's Harvest (16 October): a countdown and `all` on one move, announced one round and
-	# landing on every machine the next.
+func test_a_blow_at_every_machine_lands_on_each_the_round_it_is_announced() -> void:
+	# The Augur's Harvest (16 October), `all` on one move: announced as the round opens, it lands on
+	# every machine in the Sprites' turn of that round, as every move does (no move gathers, 29
+	# November).
 	var sk := Skirmish.new(1, 1)
 	var a := _mech("A", Die.single(Face.attack(10, L)), 0, 100)
 	var b := _mech("B", Die.single(Face.attack(10, L)), 10, 100)
 	sk.add_mech(a)
 	sk.add_mech(b)
 	var augur := Foe.make("augur", 500, 20)
-	augur.actions = [{"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "countdown": 1, "text": ""}]
+	augur.actions = [{"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "text": ""}]
 	augur.action = augur.actions[0]
 	sk.add_foes([augur])
 	sk.begin()
 	sk.start_round()
-	assert_true(augur.gathering(), "announced, it gathers")
-	assert_false(augur.hits_all(), "and strikes nobody yet")
-	assert_true(augur.reaches_every_machine(), "though its arrows already reach every machine")
-	assert_eq(sk.incoming_for(sk.mechs[0]) + sk.incoming_for(sk.mechs[1]), 0, "nothing lands this round")
-	sk.end_round()
-	assert_eq(a.hull + b.hull, 200, "and nothing did")
-	sk.start_round()
-	assert_true(augur.hits_all(), "the next round it lands on every machine")
+	assert_true(augur.hits_all(), "announced, it lands on every machine this round")
 	assert_eq(sk.incoming_for(sk.mechs[0]), 20, "the forecast counts it on the first")
 	assert_eq(sk.incoming_for(sk.mechs[1]), 20, "and on the second")
 	sk.end_round()
 	assert_eq(a.hull, 80, "the bare machine took it")
 	assert_eq(b.shield, 0, "the shield took ten of the other's")
 	assert_eq(b.hull, 90, "and ten passed")
-	assert_true(augur.pending.is_empty(), "spent")
 
 
-## A foe whose one move gathers `countdown` rounds; `shown`, its count on a chip, which a stun holds
-## where a wind-up with none it breaks (29 November).
-func _gatherer(atk: int, countdown: int, shown := false) -> Foe:
-	var f := Foe.make("lancer", 500, atk)
-	f.actions = [{"id": "jump", "name": "Jump", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "countdown": countdown, "text": ""}]
-	if shown:
-		f.actions[0]["countdown_shown"] = true
+## A foe whose blow is a plain Jab, a quarter of its attack, and whose Storm comes by a Countdown
+## of `countdown` stacks alone (Ryan, 29 November: "Round Start: Reduce stacks by 1. At 0: The
+## Obsidian Tyrant uses Firestorm this round"), at every machine where `all`.
+func _counter(atk: int, countdown: int, all := false) -> Foe:
+	var f := Foe.make("revenant", 500, atk)
+	f.actions = [{"id": "jab", "name": "Jab", "kind": "attack", "factor": 0.25, "strikes": 1, "weight": 1, "keywords": [], "text": ""},
+		{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"] if all else [], "countdown": countdown, "text": ""}]
 	f.action = f.actions[0]
 	return f
 
 
-func test_a_countdown_move_gathers_a_round_then_lands() -> void:
-	# The Lancer's Jump (15 October): announced as the round opens, it lands the next.
+## The Countdown (Ryan, 29 November, of the wind-ups it replaces: "every turn taken off by the enemy is
+## a significant chunk of the fight played in complete safety"): it begins the first Round Start its
+## move's condition holds, a stack goes each Round Start after while its Sprite acts as ever, and at 0
+## the move is the Sprite's move that round; used, the count is done and begins again.
+func test_a_countdown_runs_at_round_start_while_its_sprite_acts() -> void:
 	var sk := Skirmish.new(1, 1)
 	var a := _mech("A", Die.single(Face.attack(10, L)), 0, 100)
 	sk.add_mech(a)
-	var lancer := _gatherer(30, 1)
-	sk.add_foes([lancer])
+	var tyrant := _counter(20, 2)
+	sk.add_foes([tyrant])
 	sk.begin()
 	sk.start_round()
-	assert_true(lancer.gathering(), "announced, it gathers")
-	assert_eq(sk.incoming_for(sk.mechs[0]), 0, "nothing lands this round")
+	assert_true(tyrant.counting(), "its count begins as the first round opens, its move's condition holding")
+	assert_eq(tyrant.charge, 2, "at the move's count")
+	assert_eq(str(tyrant.action.get("id", "")), "jab", "and it acts as ever meanwhile: the counted move is no roll's")
+	assert_eq(sk.incoming_for(sk.mechs[0]), 5, "its Jab lands this round")
 	sk.end_round()
-	assert_eq(a.hull, 100, "and nothing did")
-	assert_true(sk.turn_specials.any(func(s): return str(s["kind"]) == "charge" and str(s["name"]) == "Jump"), "the plaque names it as it begins")
+	assert_eq(a.hull, 95, "and did")
 	sk.start_round()
-	assert_false(lancer.gathering(), "the next round it lands")
-	assert_eq(sk.incoming_for(sk.mechs[0]), 30, "and the forecast says so")
+	assert_eq(tyrant.charge, 1, "a stack goes at Round Start")
+	assert_eq(str(tyrant.action.get("id", "")), "jab", "its Jab again")
+	sk.end_round()
+	assert_eq(a.hull, 90, "landing again")
+	sk.start_round()
+	assert_eq(tyrant.charge, 0, "at 0")
+	assert_true(tyrant.uses_count(), "its Storm is its move this round")
+	assert_eq(sk.incoming_for(sk.mechs[0]), 20, "and the forecast says so")
 	sk.end_round()
 	assert_eq(a.hull, 70, "it landed")
-	assert_true(lancer.pending.is_empty(), "spent")
+	assert_false(tyrant.counting(), "used, the count is done")
+	sk.start_round()
+	assert_eq(tyrant.charge, 2, "and begins again the next Round Start its condition holds")
+	assert_eq(str(tyrant.action.get("id", "")), "jab", "its Jab meanwhile")
 
 
-## A foe whose blow climbs for a round and then stoops (the Roc's Stoop, built as a test's own),
-## alone on its list or beside a plain blow.
+## A foe that may be Aloft (the Roc's while its Stoop gathered, until the wind-ups went on 29
+## November: no move grants it now, and the engine still runs it), alone on its list or beside a
+## plain blow; _climb lays it by hand.
 func _climber(hp: int = 60, atk: int = 10, plain: bool = false) -> Foe:
 	var f := Foe.make("revenant", hp, atk)
-	f.actions = [{"id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "countdown": 1, "aloft": true, "text": ""}]
+	f.actions = [{"id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""}]
 	if plain:
 		f.actions.append({"id": "talons", "name": "Talons", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""})
 	f.action = f.actions[0]
 	return f
 
 
-## The Roc's climb (Ryan, 16 November: "I think the stoop can make it untargetable, yes"): the
-## round its stoop is announced it is a target like any, which is the window. As it begins to
-## gather it is Aloft, and through the player's next turn no die may be dropped on it. It comes
-## down as the stoop lands.
-func test_a_foe_that_climbs_is_no_target_while_its_blow_gathers() -> void:
+func _climb(f: Foe) -> void:
+	Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+
+
+## Aloft (Ryan, 16 November: "I think the stoop can make it untargetable, yes"): no die may be
+## dropped on it, whoever asks, while its blow lands as ever.
+func test_a_foe_aloft_is_no_target() -> void:
 	var sk := Skirmish.new(1, 2)
 	var a := _mech("A", Die.single(Face.attack(5, I)), 0, 100)
 	sk.add_mech(a)
@@ -5470,14 +5472,9 @@ func test_a_foe_that_climbs_is_no_target_while_its_blow_gathers() -> void:
 	sk.add_foes([roc, other])
 	sk.begin()
 	sk.start_round()
-	assert_true(roc.gathering(), "announced, it gathers")
-	assert_false(Skirmish.out_of_reach(roc), "the round the climb is announced it is still on the ground")
-	assert_true(sk.targets_for(0).has(roc), "and a target like any: the window")
-	sk.end_round()
-	assert_true(Effects.has(roc, "aloft"), "as it begins to gather it climbs")
-	assert_true("\n".join(sk.log).contains("climbs out of reach"), "the log says so")
-	sk.start_round()
-	assert_true(Skirmish.out_of_reach(roc), "through the player's next turn it is out of the dice's reach")
+	assert_true(sk.targets_for(0).has(roc), "on the ground it is a target like any")
+	_climb(roc)
+	assert_true(Skirmish.out_of_reach(roc), "aloft, it is out of the dice's reach")
 	assert_false(sk.targets_for(0).has(roc), "no die may be dropped on it")
 	assert_true(sk.targets_for(0).has(other), "the foe beside it is a target as ever")
 	Effects.grant_for_rounds(a, Effects.STATUS["phased"], "test", sk.round)
@@ -5487,12 +5484,10 @@ func test_a_foe_that_climbs_is_no_target_while_its_blow_gathers() -> void:
 	assert_eq(roc.hp, 60, "so nothing aimed touched it")
 	var hull := a.hull
 	sk.end_round()
-	assert_eq(hull - a.hull, 10, "its stoop lands")
-	assert_false(Effects.has(roc, "aloft"), "and it is back in reach")
+	assert_eq(hull - a.hull, 10, "its blow lands")
+	Effects.remove(roc, "aloft")
 	sk.start_round()
-	assert_true(sk.targets_for(0).has(roc), "the round after, announcing again, it is a target once more")
-	var trip := SaveGame._foe_from(JSON.parse_string(JSON.stringify(SaveGame._foe_dict(_climber(), sk))), sk)
-	assert_true(Foe.climbs(trip.actions[0]), "a save keeps the move that climbs")
+	assert_true(sk.targets_for(0).has(roc), "down, it is a target once more")
 
 
 ## Aloft is a buff of its own, never Phased (Ryan, 16 November: "it should still take damage
@@ -5513,9 +5508,10 @@ func test_a_foe_aloft_takes_what_it_carries_and_nothing_that_lands_elsewhere() -
 	sk.add_foes([roc, other])
 	sk.begin()
 	sk.start_round()
+	_climb(roc)
 	Effects.stack(roc, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
 	sk.end_round()
-	assert_true(Skirmish.out_of_reach(roc), "it has climbed")
+	assert_true(Skirmish.out_of_reach(roc), "it is up")
 	var after_first := roc.hp
 	assert_true(after_first < 60, "its Ablating took its points as its turn ended, climb or no (%d)" % after_first)
 	sk.start_round()
@@ -5538,8 +5534,7 @@ func test_a_foe_aloft_takes_what_it_carries_and_nothing_that_lands_elsewhere() -
 	s2.add_foes([r2, _ghoul(500, 0), _ghoul(500, 0)])
 	s2.begin()
 	s2.start_round()
-	s2.end_round()
-	s2.start_round()
+	_climb(r2)
 	assert_true(Skirmish.out_of_reach(r2), "aloft")
 	assert_eq(r2.column, 0, "the heaviest hitter stands left")
 	var next_to: Foe = s2.front[1]
@@ -5552,8 +5547,7 @@ func test_a_foe_aloft_takes_what_it_carries_and_nothing_that_lands_elsewhere() -
 	assert_eq(s2.web_catch(next_to), far, "a web on the foe beside it catches the foe on the other side")
 
 
-## Nothing breaks off a climb once it is up: a Disrupt over every foe passes the climber by, as
-## every spend with no aim does, so the round the climb is announced is the window.
+## A Disrupt over every foe passes a foe Aloft by, as every spend with no aim does.
 func test_a_disrupt_over_every_foe_passes_a_climber_by() -> void:
 	var sk := Skirmish.new(1, 2)
 	sk.add_mech(_mech("A", Die.single(Face.attack(1, E, K.DISRUPT)), 0, 100))
@@ -5564,11 +5558,8 @@ func test_a_disrupt_over_every_foe_passes_a_climber_by() -> void:
 	sk.begin()
 	sk.start_round()
 	roc.action = roc.actions[0]
-	roc.pending = roc.action
-	roc.charge = 1
-	sk.end_round()
-	sk.start_round()
-	assert_true(Skirmish.out_of_reach(roc), "it has climbed, its stoop coming")
+	_climb(roc)
+	assert_true(Skirmish.out_of_reach(roc), "it is up, its stoop coming")
 	assert_true(sk.assign(0, other), "a Disrupt over every foe, dropped on the foe beside it")
 	assert_true(Effects.has(roc, "aloft"), "does not reach it: it is still up")
 	assert_eq(str(roc.action.get("id", "")), "stoop", "and its stoop still comes")
@@ -5578,10 +5569,10 @@ func test_a_disrupt_over_every_foe_passes_a_climber_by() -> void:
 ## An immunity (Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for
 ## their fight to actually do something"), a foe's own Ability. A Suppress never lands on a foe
 ## immune to it, from a die, a web or a Paradox, and it gains no Numbed for it. A Disrupt never
-## turns a foe from the move its immunity names while that move gathers, from the round it is
-## announced to the round it lands; a Suppress still holds it a round. The die's own mark is
-## struck over a foe it will do nothing to, and the bot prices neither.
-func test_an_immune_foe_takes_no_stun_and_a_gather_it_is_immune_through_is_not_turned() -> void:
+## turns a foe from the move its immunity names while that move is its move (the Firestorm at its
+## Countdown's 0); a Suppress still holds it a round. The die's own mark is struck over a foe it
+## will do nothing to, and the bot prices neither.
+func test_an_immune_foe_takes_no_stun_and_a_move_it_is_immune_through_is_not_turned() -> void:
 	var sk := Skirmish.new(1, 2)
 	var a := _mech("A", Die.single(Face.attack(1, L, K.SUPPRESS)), 0, 500)
 	var b := _mech("B", Die.single(Face.blank()), 0, 500)
@@ -5609,41 +5600,46 @@ func test_an_immune_foe_takes_no_stun_and_a_gather_it_is_immune_through_is_not_t
 	assert_eq(hull - (a.hull + b.hull), 10, "it strikes, as the foe beside it does")
 	var trip := SaveGame._foe_from(JSON.parse_string(JSON.stringify(SaveGame._foe_dict(walker, sk))), sk)
 	assert_true(trip.immune_to("suppress"), "a save keeps the immunity")
-	# A gather its foe is immune through.
+	# A move its foe is immune through: the Storm at its Countdown's 0, and nothing before.
 	var s2 := Skirmish.new(1, 2)
-	s2.add_mech(_mech("A", Die.single(Face.attack(1, L, K.DISRUPT)), 0, 500))
-	s2.add_mech(_mech("B", Die.single(Face.attack(1, L, K.SUPPRESS)), 0, 500))
-	var tyrant := _ghoul(500, 5)
-	tyrant.actions = [{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1000, "keywords": [], "countdown": 2, "countdown_shown": true, "text": ""}, Foe.basic_action()]
-	tyrant.action = tyrant.actions[1]
+	var da := _mech("A", Die.single(Face.attack(1, L, K.DISRUPT)), 0, 500)
+	var db := _mech("B", Die.single(Face.attack(1, L, K.SUPPRESS)), 0, 500)
+	s2.add_mech(da)
+	s2.add_mech(db)
+	var tyrant := _counter(20, 1)
+	tyrant.actions.append({"id": "thrust", "name": "Thrust", "kind": "attack", "factor": 0.5, "strikes": 1, "weight": 1, "keywords": [], "text": ""})
 	tyrant.immune = {"disrupt": "storm"}
-	assert_false(tyrant.immune_to("disrupt"), "gathering nothing, it is immune to nothing")
 	s2.add_foes([tyrant])
 	s2.begin()
 	s2.start_round()
-	assert_eq(str(tyrant.action.get("id", "")), "storm", "it announces its storm, at that weight")
-	assert_true(tyrant.immune_to("disrupt"), "and is immune from the round the storm is announced")
+	assert_eq(tyrant.charge, 1, "its count begins")
+	assert_false(tyrant.immune_to("disrupt"), "its move this round another, it is immune to nothing")
+	var was := str(tyrant.action.get("id", ""))
+	assert_true(s2.assign(0, tyrant), "a Disrupt dropped on it")
+	assert_ne(str(tyrant.action.get("id", "")), was, "turns the round's move")
+	assert_eq(tyrant.charge, 1, "and never the count")
+	s2.end_round()
+	s2.start_round()
+	assert_true(tyrant.uses_count(), "at 0 its Storm is its move")
+	assert_true(tyrant.immune_to("disrupt"), "and it is immune")
 	assert_true(s2.shut_gates(s2.mechs[0], s2.mechs[0].face(), tyrant).has(K.DISRUPT), "the die's Disrupt is struck over it")
 	assert_eq(Policy.disrupt_score(s2, tyrant), 0.0, "and the bot prices none")
 	assert_true(s2.assign(0, tyrant), "a Disrupt dropped on it")
 	assert_eq(str(tyrant.action.get("id", "")), "storm", "turns nothing")
-	assert_eq(tyrant.charge, 2, "and breaks nothing off")
 	assert_true("\n".join(s2.log).contains("no Disrupt turns it"), "the log says why: %s" % s2.log[s2.log.size() - 1])
 	assert_true(s2.assign(1, tyrant), "a Suppress still lands")
 	assert_true(tyrant.is_suppressed(), "and holds the storm a round")
+	var held := da.hull + db.hull
 	s2.end_round()
-	assert_eq(tyrant.charge, 2, "held: the count has not moved")
+	assert_eq(da.hull + db.hull, held, "held: nothing landed")
+	assert_true(tyrant.counting() and tyrant.charge == 0, "the count stands at 0")
 	s2.start_round()
+	assert_true(tyrant.uses_count() and tyrant.immune_to("disrupt"), "its Storm again, and immune again")
 	s2.end_round()
+	assert_eq(held - (da.hull + db.hull), 20, "it lands")
+	assert_false(tyrant.counting(), "and the count is done")
 	s2.start_round()
-	assert_eq(tyrant.charge, 1, "then it gathers on")
-	assert_true(tyrant.immune_to("disrupt"), "immune still, the round before it lands")
-	s2.end_round()
-	s2.start_round()
-	s2.end_round()
-	tyrant.pending = {}
-	tyrant.action = tyrant.actions[1]
-	assert_false(tyrant.immune_to("disrupt"), "and once the storm has landed, no longer")
+	assert_false(tyrant.immune_to("disrupt"), "and once the storm has landed, no longer, its count begun again")
 
 
 ## A foe whose blow fades it (the Spectre's Hex Bolt, a blow and then a step, `phase`), built
@@ -6562,60 +6558,57 @@ func test_a_swallow_aimed_at_a_machine_phased_at_once_picks_again_as_any_attack(
 		assert_eq(Skirmish.is_swallowed(picked), squad == 3, "the machine its pick moved to is, while another stands in its reach (a squad of %d)" % squad)
 
 
-func test_a_longer_countdown_holds_its_pick_and_a_suppress_holds_its_blow() -> void:
+func test_a_stun_at_0_holds_the_counted_move_a_round() -> void:
 	var sk := Skirmish.new(1, 1)
 	var a := _mech("A", Die.single(Face.attack(10, L, K.SUPPRESS)), 0, 100)
 	var b := _mech("B", Die.single(Face.attack(10, L)), 0, 100)
 	sk.add_mech(a)
 	sk.add_mech(b)
-	var walker := _gatherer(20, 2, true)   # its count on a chip, which a stun holds (29 November)
-	sk.add_foes([walker])
+	var tyrant := _counter(20, 2, true)
+	sk.add_foes([tyrant])
 	sk.begin()
 	sk.start_round()
-	var picked = walker.target
-	assert_eq(walker.charge, 2, "two rounds to go")
+	assert_eq(tyrant.charge, 2, "two stacks")
 	sk.end_round()
 	sk.start_round()
-	assert_eq(walker.target, picked, "the pick holds while it gathers")
-	assert_eq(walker.charge, 1, "one to go")
+	assert_eq(tyrant.charge, 1, "one")
 	sk.end_round()
 	sk.start_round()
-	assert_false(walker.gathering(), "it lands this round")
-	assert_true(sk.assign(0, walker), "unless a suppress lands first")
+	assert_true(tyrant.uses_count(), "at 0, its Storm this round")
+	var hull := a.hull + b.hull
+	assert_true(sk.assign(0, tyrant), "unless a suppress lands first")
 	sk.end_round()
-	assert_eq(a.hull + b.hull, 200, "suppressed, it held its blow")
-	assert_false(walker.pending.is_empty(), "and holds it still")
+	assert_eq(a.hull + b.hull, hull, "suppressed, it held its Storm")
+	assert_true(tyrant.counting() and tyrant.charge == 0, "the count standing at 0")
 	sk.start_round()
-	assert_eq(walker.action.get("id", ""), "jump", "the held move, not a new pick")
+	assert_true(tyrant.uses_count(), "the held Storm, not a new roll")
 	sk.end_round()
-	assert_eq(a.hull + b.hull, 180, "the next round it lands")
+	assert_eq(hull - (a.hull + b.hull), 40, "the next round it lands on every machine")
 
 
-func test_a_disrupt_breaks_off_a_gathering_move() -> void:
+func test_a_disrupt_turns_the_rounds_move_and_never_the_count() -> void:
 	var sk := Skirmish.new(1, 1)
 	var a := _mech("A", Die.single(Face.attack(0, L, K.DISRUPT)), 0, 100)
 	sk.add_mech(a)
-	var lancer := _gatherer(30, 1)
-	lancer.actions.append({"id": "thrust", "name": "Thrust", "kind": "attack", "factor": 0.5, "strikes": 1, "weight": 1, "keywords": [], "text": ""})
-	sk.add_foes([lancer])
+	var tyrant := _counter(20, 2)
+	tyrant.actions.append({"id": "thrust", "name": "Thrust", "kind": "attack", "factor": 0.75, "strikes": 1, "weight": 1, "keywords": [], "text": ""})
+	sk.add_foes([tyrant])
 	sk.begin()
 	sk.start_round()
-	lancer.action = lancer.actions[0]
-	lancer.pending = lancer.action
-	lancer.charge = 1
-	assert_true(sk.assign(0, lancer), "disrupted while it gathers")
-	assert_true(lancer.pending.is_empty(), "the jump is broken off")
-	assert_eq(lancer.action.get("id", ""), "thrust", "its other move instead")
+	tyrant.action = tyrant.actions[0]   # its Jab
+	assert_true(sk.assign(0, tyrant), "disrupted while its count runs")
+	assert_eq(str(tyrant.action.get("id", "")), "thrust", "its other move instead, never the counted one")
+	assert_eq(tyrant.charge, 2, "and the count untouched")
 	sk.end_round()
 	assert_eq(a.hull, 85, "the thrust lands this round")
-	# A fight saved mid-gather resumes with the count.
-	var held := _gatherer(30, 2)
-	held.pending = held.actions[0]
-	held.charge = 2
+	# A fight saved mid-count resumes with it.
+	var held := _counter(20, 2)
+	held.pending = held.actions[1]
+	held.charge = 1
 	var back := SaveGame._foe_from(JSON.parse_string(JSON.stringify(SaveGame._foe_dict(held, sk))), sk)
-	assert_true(back.gathering(), "the save keeps the move gathering")
-	assert_eq(back.charge, 2, "and its count")
-	assert_eq(Foe.countdown_of(back.pending), 2, "a whole number")
+	assert_true(back.counting(), "the save keeps the count")
+	assert_eq(back.charge, 1, "and its stacks")
+	assert_eq(str(back.pending.get("id", "")), "storm", "toward its move")
 
 
 ## A cleanse that follows a heal in one move has the heal's patient (the Cleric's Cure, Ryan's
@@ -7566,14 +7559,9 @@ func test_an_ambush_lays_its_status_on_a_foe_showing_no_intent_on_it_a_stack_per
 	at_a.action = {"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "text": ""}
 	at_a.target = other
 	assert_true(at_a.intent_on(a), "a blow at every machine is aimed at the ambusher too")
-	at_a.pending = at_a.action
-	at_a.charge = 1
-	assert_true(at_a.intent_on(a), "gathering as much as landing")
 	at_a.action = at_a.actions[0]
-	at_a.pending = at_a.action
-	at_a.charge = 2
 	at_a.target = me
-	assert_true(at_a.intent_on(a), "a countdown aimed at it shows intent")
+	assert_true(at_a.intent_on(a), "a blow aimed at it shows intent")
 	at_a.target = other
 	assert_false(at_a.intent_on(a), "and one aimed elsewhere shows none")
 
@@ -7905,28 +7893,26 @@ func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_
 	assert_eq(Effects.stacks_of(g, "paradox"), 2, "the burst's Suppressed counts as the Suppress keyword's: the meter counts it too")
 
 
-func test_a_web_holds_a_gathering_countdown_a_round() -> void:
+func test_a_webs_stun_takes_the_rounds_move_and_the_count_runs_on() -> void:
 	var sk := Skirmish.new(1, 1)
 	var a := _mech("A", Die.single(_webber(Face.attack(0, L))), 0, 100)
 	sk.add_mech(a)
-	var walker := _gatherer(20, 2, true)   # its count on a chip, which a stun holds (29 November)
-	sk.add_foes([walker])
+	var tyrant := _counter(20, 2)
+	sk.add_foes([tyrant])
 	sk.begin()
 	sk.start_round()
-	assert_true(sk.assign(0, walker), "web the gatherer")
+	assert_true(sk.assign(0, tyrant), "web it")
 	sk.end_round()
-	assert_eq(walker.charge, 1, "it gathered a round")
-	assert_true(walker.is_suppressed(), "and the burst holds it")
+	assert_eq(a.hull, 95, "its Jab lands")
+	assert_true(tyrant.is_suppressed(), "and the burst holds it")
 	sk.start_round()
+	assert_eq(tyrant.charge, 1, "the count runs on all the same")
 	sk.end_round()
-	assert_eq(walker.charge, 1, "held: the countdown did not move")
+	assert_eq(a.hull, 95, "the round it was held, nothing")
 	sk.start_round()
+	assert_true(tyrant.uses_count(), "at 0, on time")
 	sk.end_round()
-	assert_eq(walker.charge, 0, "then it gathers on")
-	assert_eq(a.hull, 100, "nothing has landed")
-	sk.start_round()
-	sk.end_round()
-	assert_eq(a.hull, 80, "it lands a round later than it would have")
+	assert_eq(a.hull, 75, "its Storm lands")
 
 
 func test_an_attacker_status_condition_reads_the_foe_striking() -> void:
