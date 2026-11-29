@@ -104,7 +104,6 @@ class MechState:
 	var ray_from: int = -1          # the entry its die showed before its reboot piece came up (the Whip Scorpion's Death Ray, Skirmish.reboot_mech); -1 while it is not up
 	var killed_round: bool = false  # an attack of its own killed this round: what its passive reads as the round ends (on_round_kill: the Ammit's flare)
 	var offhand: int = -1           # the form its offhand holds, by its place in the cycle (Effects.offhand_forms: the Macaque's); -1 for none
-	var parried: int = 0            # what a Barrier and its armour have kept off foes' blows while its Parry stands this round (the Beam Buckler's)
 
 	## The heat it carries past its maximum, a stack a point (the reboot's Overheated).
 	func overheat_stacks() -> int:
@@ -1578,7 +1577,6 @@ func start_round() -> void:
 	# and before the foes announce, so their blows are drawn against the armour that will stand.
 	for ms in mechs:
 		if not paused(ms):
-			_parry_returns(ms)   # what its Parry counted last round stands as the next weapon's add, before the Parry goes with its turn's opening
 			Effects.turn_opens(ms.unit, round)   # its turn starts: Armoured, a Barrier and a Ward go, its Brittle halves, and an Exposed whose round is past falls
 	# The turn begins with what cooling a machine is granted (a module's, a passive's, a
 	# status's: a chassis has none of its own since the reboot), one log line for all.
@@ -2746,7 +2744,7 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 			# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
 			# buffs and the Parry's return.
 			if f.is_weapon():
-				for id in ["aile_boost", "aile_blitz", "aile_assault", "parry_strike"]:
+				for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
 					if Effects.remove(ms.unit, id):
 						log.append("%s: its %s is spent" % [ms.unit.display_name, str(Effects.STATUS[id]["name"])])
 			# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
@@ -5988,22 +5986,6 @@ func _turn_offhand(ms: MechState) -> void:
 	log.append("%s's offhand turns: %s" % [ms.unit.display_name, Effects.held_form(ms.unit)])
 
 
-## The Parry's return as its machine's turn opens (the Beam Buckler's, Ryan, 19 November: "The first
-## weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this
-## round (rounded down)"): half of what it counted, rounded down, stands as the first weapon's add
-## this turn, a point a stack on every strike, lifted by that weapon and gone as the turn ends if
-## none fires; the count starts again with the next Parry. Before the turn's opening takes the Parry.
-func _parry_returns(ms: MechState) -> void:
-	var count := ms.parried
-	ms.parried = 0
-	if not Effects.has(ms.unit, "parry") or not ms.alive():
-		return
-	var back := int(count / 2.0)
-	if back <= 0:
-		log.append("%s's Parry turned nothing aside" % ms.unit.display_name)
-		return
-	Effects.stack(ms.unit, Effects.STATUS["parry_strike"], Effects.SKIRMISH, "parry", back, Effects.DECAY_AFTER_TURN)
-	log.append("%s's Parry returns: its first weapon this turn deals %d more a strike" % [ms.unit.display_name, back])
 
 
 ## A strike's rider landing on its foe once the strikes are done, felled or not (death is the
@@ -6869,15 +6851,17 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 	var barred := bool(r["barred"])
 	if barred:
 		Effects.remove(ms.unit, "barrier")
-	# The Parry's count (the Beam Buckler's, Ryan, 19 November: "half of all damage blocked by this
+	# Buckler Up (the Beam Buckler's, Ryan, 19 November: "half of all damage blocked by this
 	# machine this round"; blocked, his answer that day: what a Barrier and armour keep off it, never
 	# its shield's soak): the whole blow a Barrier took, and what its armour took off what passed the
-	# shield, while the Parry stands.
-	if Effects.has(ms.unit, "parry"):
+	# shield, a stack of Parry a 2 of it, rounded down this blow (29 November: "For every 2 damage
+	# prevented"; "Everything should be a stack"), the Parry standing for the next weapon it fires.
+	if Effects.has(ms.unit, "buckler_up"):
 		var kept := (brought if barred else 0) + int(r["armoured"])
-		if kept > 0:
-			ms.parried += kept
-			log.append("%s parries %d (%d this round)" % [ms.unit.display_name, kept, ms.parried])
+		var gained := int(kept / 2.0)
+		if gained > 0:
+			Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained, Effects.DECAY_AFTER_TURN)
+			log.append("%s parries %d: Parry %d" % [ms.unit.display_name, kept, Effects.stacks_of(ms.unit, "parry")])
 	var had_shield := ms.unit.shield > 0
 	ms.unit.shield = r["shield"]
 	ms.unit.hull -= r["through"]

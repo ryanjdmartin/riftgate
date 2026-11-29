@@ -52,7 +52,8 @@ const TABLE := {
 	"rage": ["rapid", "heat"],   # the Nemesis's Rage (23 November): its Knuckles Instant, the fists' mark, in heat's group
 	"charged": ["shocked", "heat"], "supercooled": ["cryo", "guard"],
 	"brittled": ["brittle", "heat"], "vitriol": ["vitriol", "heat"], "spun_up": ["spin", "heat"], "ricochet": ["ricochet", "heat"],
-	"parry": ["spin", "heat"],   # the Beam Buckler's (19 November): what it blocks, next turn's first weapon's add, in Spun Up's family
+	"parry": ["spin", "heat"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, in Spun Up's family
+	"buckler_up": ["kite", "guard"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry, a shield's mark beside Barrier and Ward
 	"offhand": ["star", "plain"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")
 	"aile_boost": ["rapid", "plain"], "aile_blitz": ["rapid", "plain"], "aile_assault": ["rapid", "plain"],   # the Aile Booster's dash, the Rapid piece's own mark
 	"burrowed": ["seal", "guard"], "drill_out": ["spin", "plain"],   # the Mole's (16 November): its armoured form under, the shell's mark and family; its drill out of its bore
@@ -87,7 +88,7 @@ const TABLE := {
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
 ## An engine status keyed apart from its term: a machine's Ablating, the Badger's hopper.
-const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed", "hopper": "hopper_property", "parry_strike": "parry"}
+const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed", "hopper": "hopper_property"}
 
 ## Terms never matched in prose: names a shown text uses as a plain word in their place
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,

@@ -11,8 +11,8 @@ const DIR := "res://content/"
 const MAX_AUTHORED_KEYWORDS := 3    # per authored face; upgrades may exceed this at runtime
 ## The machine buffs a spend may lay on its own machine (Face.self_statuses; the Storm Petrel's
 ## Hardlight Pulse and its branches, a Ward on itself in its Defence direction since 18 November;
-## the Macaque's offhand, its Beam Buckler's Barrier, Ward and Parry, Ryan, 19 November).
-const SELF_GRANTS := ["hardened", "ward", "charged", "supercooled", "primed", "overcharged", "braced", "regenerating", "barrier", "parry"]
+## the Macaque's offhand, its Beam Buckler's Barrier, Ward and Buckler Up, Ryan, 19 and 29 November).
+const SELF_GRANTS := ["hardened", "ward", "charged", "supercooled", "primed", "overcharged", "braced", "regenerating", "barrier", "buckler_up"]
 const MAX_MOVE := 6                 # a move in hexes, chassis or foe, is 1 to this (a placeholder bound, 28 October)
 ## The caveats a hunting composition may name (`hunts`): whom its pack locks. The fastest left on
 ## 16 November with nothing hunting by it (the rule of 12 November).

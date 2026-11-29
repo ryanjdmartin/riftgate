@@ -107,7 +107,7 @@
   {"id": "entry.allies_only", "text": "(allies only)", "fills": []},
   {"id": "hold.next_chamber", "text": "A roll or reroll steps it to {place}, {name}", "fills": ["place", "name"]},
   {"id": "hold.turns_to", "text": "Spent, its die turns to {place}, {name}, and it acts again", "fills": ["place", "name"]},
-  {"id": "hold.parry", "text": "Parry: its next strike deals {n} more", "fills": ["n"]},
+  {"id": "hold.parry", "text": "Parry: +{n} damage dealt", "fills": ["n"]},
   {"id": "hold.offhand", "text": "{name}: {line}", "fills": ["name", "line"]},
   {"id": "hold.ricochet", "text": {"one": "Ricochet: after it fires it hits its target {n} more time for 1", "other": "Ricochet: after it fires it hits its target {n} more times for 1"}, "fills": ["n"], "count": "n"},
   {"id": "hold.zap", "text": "Zap: pays {cost} shield as it fires, +{add} on its every blow", "fills": ["cost", "add"]},

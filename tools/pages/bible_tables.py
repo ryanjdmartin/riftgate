@@ -52,8 +52,7 @@ VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe")
 ENGINE_ALIASES = {"kindled": "overcharged",   # the foes' Empowered, one term with the machines' (26 November)
                   "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure",   # the same word on the other body
                   "phasing": "phased",   # the wait for Phased, which is granted as the round ends (15 November)
-                  "swallowing": "swallowed",   # the wait for Swallowed, which lands as the round ends (22 November)
-                  "parry_strike": "parry"}   # the Parry's return, next turn's first weapon's add, under the same name (19 November)
+                  "swallowing": "swallowed"}   # the wait for Swallowed, which lands as the round ends (22 November)
 
 # Printed rules, read off a component's face.
 PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),

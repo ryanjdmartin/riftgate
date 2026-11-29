@@ -1184,8 +1184,8 @@ func self_grant_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe
 					worth += ward_score(sk, ms)
 			"charged":
 				worth += float(n) * _raw_attack_mean(ms)
-			"parry":
-				if not Effects.has(ms.unit, "parry"):
+			"buckler_up":
+				if not Effects.has(ms.unit, "buckler_up"):
 					worth += parry_worth(sk, ms)
 			_:
 				# Any other machine status (the Macaque's offhand: Armoured, a Barrier, Empowered), at
@@ -1199,9 +1199,10 @@ func self_grant_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe
 	return worth
 
 
-## What a Parry is worth (the Beam Buckler's, Ryan, 19 November): half, rounded down, of what its
-## Barrier and its armour would keep off this round's blows aimed at it, the Barrier taking the
-## first whole, on its next strike alone. Placeholders, as every weight.
+## What Buckler Up is worth (the Beam Buckler's, Ryan, 19 November; a stack a 2 damage kept off a
+## blow since 29 November): the Parry its Barrier and its armour would earn off this round's blows
+## aimed at it, half of each blow's, rounded down, the Barrier taking the first whole, a point a
+## stack on its next weapon's hits. Placeholders, as every weight.
 func parry_worth(sk: Skirmish, ms: Skirmish.MechState) -> float:
 	var kept := 0
 	var barred := false
@@ -1212,10 +1213,10 @@ func parry_worth(sk: Skirmish, ms: Skirmish.MechState) -> float:
 			var blow := sk.foe_blow(foe)
 			if not barred:
 				barred = true
-				kept += blow
+				kept += int(blow / 2.0)
 			elif ms.unit.shield <= 0:
-				kept += mini(blow, ms.unit.armour)
-	return float(int(kept / 2.0))
+				kept += int(mini(blow, ms.unit.armour) / 2.0)
+	return float(kept)
 
 
 ## A team reroll's worth, the one yardstick for a reroll gained (equipment's, a kill's), paid (an

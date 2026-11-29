@@ -1036,8 +1036,8 @@
       "hp": 60, "attack": 16, "armour": 1, "rank": "front", "movespeed": 1,
       "actions": [
         {"id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "His own sword, for {damage}.", "status": "implemented"},
-        {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "Gain Appropriated equal to the damage of the entry the target shows, or 1 if it is not a Weapon.", "status": "implemented"},
-        {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "Deals damage equal to Appropriated.", "status": "implemented"}
+        {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "Gain stacks of Appropriated equal to the damage of the entry the target shows, or 1 if it is not a Weapon.", "status": "implemented"},
+        {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "Hits for 1 damage per stack of Appropriated.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: secure your weapons. Appendix L: he means all of them."
     },

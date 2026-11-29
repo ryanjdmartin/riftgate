@@ -989,15 +989,31 @@
    "id": "parry",
    "category": "status",
    "name": "Parry",
-   "codex": "Counts damage prevented by Armour and Barrier from Sprite hits this round.\nTurn Start: The first weapon hit this turn gains +1 damage per 2 damage counted.\nResolve: If a weapon was used, consumed.\nTurn End: Removed.",
+   "codex": "Weapons Gain:\n  Commit: Gain +1 damage per stack ({N}), then remove all Parry.\nTurn End: Remove all Parry.",
    "status": "implemented",
    "design": {
-    "holes": "Ryan, 19 November: \"Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'\" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: \"Can we change it to 'next strike' instead?\" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October (\"No reward for being struck that scales with the enemy's blows\"): his of 19 November, \"The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful\". The text is a session's draft.",
+    "holes": "Ryan, 19 November: \"Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'\" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: \"Can we change it to 'next strike' instead?\" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October (\"No reward for being struck that scales with the enemy's blows\"): his of 19 November, \"The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful\". Since 29 November two statuses, every count a stack (Ryan: \"Everything should be a stack, writing Parry and Appropriated as 'values' felt wrong\"; \"Let's go with 'Buckler Up' and Parry\"): Buckler Up, what the Buckler grants, turns each blow's blocked damage into Parry, a stack a 2 of it rounded down a blow, and Parry adds a point a stack to every hit of the next weapon (his: \"the numbers change was both meant as a slight nerf, and cleanup for gameplay clarity and expectations\"); one status could not hold both, its Turn End taking the Buckler's grant before a Sprite hit it. The text is his of 29 November, in stacks.",
     "table": {
      "kind": "buff",
      "on": "machine",
-     "stacks": "No: one Parry, counting through its round, then its return, its number half of what it counted, spent whole by the next weapon",
-     "lasts": "Its round, then the next turn until a weapon fires"
+     "stacks": "Yes: a stack a 2 damage its Barrier and its armour keep off a blow while Buckler Up stands, spent whole by the next weapon",
+     "lasts": "Until the next weapon it fires, or its next turn's end"
+    }
+   }
+  },
+  {
+   "id": "buckler_up",
+   "category": "status",
+   "name": "Buckler Up",
+   "codex": "When Hit: For every 2 damage prevented by Armour and Barrier, gain 1 Parry.\nTurn Start: Remove Buckler Up.",
+   "status": "implemented",
+   "design": {
+    "holes": "The Beam Buckler's guard (Ryan, 29 November: \"Let's go with 'Buckler Up' and Parry\"), granted with its Barrier and Ward in the Frames' turn and standing through the Sprites' turn: each blow's damage its Barrier and its armour keep off, never its shield's soak, gains its machine 1 Parry a 2 of it, rounded down a blow. His line, in stacks: \"When Hit: For every 2 damage prevented, increase the value of Parry by 1.\" The words \"by Armour and Barrier\" are a session's, for the shield's soak counting nothing.",
+    "table": {
+     "kind": "buff",
+     "on": "machine",
+     "stacks": "No: one Buckler Up, renewed by the next Buckler",
+     "lasts": "Until its next turn starts"
     }
    }
   },
@@ -1889,7 +1905,7 @@
    "id": "countdown",
    "category": "foe",
    "name": "Countdown",
-   "codex": "While above 0, the move gathers and nothing hits.\nResolve: Reduce Countdown by 1.\nAt 0, the move lands on its next turn.",
+   "codex": "Resolve: Reduce Countdown by 1.\nAt 0, the move lands on its next turn.",
    "status": "implemented",
    "design": {
     "holes": "The foe stays on the field while it gathers; its pick holds while the machine stands, and a Lure moves it."
@@ -2255,7 +2271,7 @@
    "id": "appropriated",
    "category": "status",
    "name": "Appropriated",
-   "codex": "Borrowed Blade deals damage equal to Appropriated, then Appropriated is removed.",
+   "codex": "Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated.",
    "status": "implemented",
    "design": {
     "holes": "Ryan's mark of 15 November on the steal rider: \"Doesn't need to be it's own rider. It grants Jammed on the target, and Gilgamesh gains Appropriated with the value. The ability should be renamed to Collect.\" Built 16 November as the first move written in steps: a blow that jams, then a step of its own (appropriate). His Ability, a count on his chip that follows what he holds (Ryan, the same day, of the purgeable buff a session had read from \"gains\": \"I think Appropriated is a balance read. Maybe make it his ability, a number that fluctuates depending on what he's currently holding\"). The swing is one strike at the piece's number, whatever strikes the piece had, and no keyword of the piece rides it. The steal rider and the foe's own field for what it held left the engine with it. The text is a session's draft.",

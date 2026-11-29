@@ -195,22 +195,6 @@ but no attack, and a Sprite's Barrier stops them today.
   Mine's blast and the shove pass a Barrier from then on.
 - **B:** "When Hit: If the hit deals damage, consumed to reduce it to 0.", as built.
 
-**Parry, one status.**
-His text of 29 November: "When Hit: For every 2 damage prevented, increase the value of Parry by 1.
-/ Weapons Gain: / Commit: Gain damage equal to Parry, then remove all Parry. / Turn End: Remove all
-Parry." The Beam Buckler grants Parry in the Frames' turn, so "Turn End: Remove all Parry." takes it
-at the end of that same turn, before a Sprite hits it, and a second use that turn (a Rapid one)
-would spend it at 0. The engine keeps two states for this: the Buckler's, counting through the
-Sprites' turn and gone as the Frame's next turn starts, and the bank that turn's first weapon
-spends. Two consequences of his words beside: counted a hit at a time, two hits that each prevent
-3 give 2, where today's running count gives 3; and gained at Commit, every hit of that weapon takes
-it, where today only its first does.
-- **A:** Two names, his lines on the bank: Parrying, what the Buckler grants ("When Hit: For every
-  2 damage prevented, gain 1 Parry. / Turn Start: Remove Parrying."), and Parry ("Weapons Gain: /
-  Commit: Gain damage equal to Parry, then remove all Parry. / Turn End: Remove all Parry.").
-- **B:** One name, kept past the turn it is gained: "Turn End: If Parry was not gained this turn,
-  remove all Parry.", a Rapid weapon after the Buckler still spending it at 0.
-
 **Consumes.**
 His question of 29 November: "Ok what is 'consumes' actually from?" Two pieces carry it, one rule
 each, hence its two lines: the Backdraft Charge, an Arsenal weapon (+1 damage per Ablate on the
@@ -233,6 +217,25 @@ Sprite" on a Sprite (rule 3).
   "including {self}"; `{self}` keeping "this Frame" and "this Sprite" where nothing else names it.
 - **B:** The same, and `{self}` with no unit open reads "the Frame carrying it", on a Sprite "the
   Sprite carrying it".
+
+**The Countdown's landing.**
+His note of 29 November: "It doesn't need the first line, and the second line needs to name the
+move, not say 'the move lands.' Landing on the next turn is so confusing to a player, what does
+that mean? It uses the sprites turn? It just happens at the start of turn? If it's zero, it
+disappears, so any indication of what happened is gone?" As built, the count ticks at the Resolve
+of each turn its Sprite gathers, and the move lands on the first turn after the count reaches 0,
+in its Sprite's place in the strike order, as that turn's move; the chip goes at 0, so through the
+landing round only the intent shows it. Either way the move is its Sprite's move that turn, a
+Suppress holds the count, and the tip names the move (the move's name on a Sprite's chip, "the
+move" in the list). The Lancer's Jump, which lands the round after it is announced:
+- **A:** The count takes in the landing turn, and the move lands the moment it reaches 0. Round 1:
+  Countdown 2, its turn takes it to 1. Round 2: its turn takes it to 0, and Jump lands. "Resolve:
+  Reduce Countdown by 1. / At 0: Jump lands." Every number shown rises by one; nothing lands sooner
+  or later.
+- **B:** The count is the turns before the landing, and the chip stays up at 0 through the landing
+  round. Round 1: Countdown 1, its turn takes it to 0. Round 2: Countdown 0, and Jump lands on its
+  turn. "Resolve: Reduce Countdown by 1. / At 0: Jump lands on its turn." The numbers stay; the 0
+  still asks which turn.
 
 ### Settled 28 November
 
@@ -403,3 +406,10 @@ move should list the number it grants"). His two patterns: "do this, then remove
 "consume to", and the effect named within itself, never "this"; thirty-nine tips swept to them
 (rule 14). Asked: Parry written as one status, Consumes, and the eleven tips that still say "this"
 (section 4).
+
+**29 November, in chat**, the third round. Parry is two statuses, every count a stack ("Everything
+should be a stack, writing Parry and Appropriated as 'values' felt wrong"; "Let's go with 'Buckler
+Up' and Parry"): Buckler Up gains a Parry a 2 damage kept off each blow, and every hit of the next
+weapon deals a point a stack more ("the numbers change was both meant as a slight nerf, and cleanup
+for gameplay clarity and expectations"). Appropriated and Collect speak in stacks. The Countdown's
+first line is gone; its landing is a call (section 4).

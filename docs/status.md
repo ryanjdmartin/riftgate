@@ -147,7 +147,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1528 tests, 407,992 checks, green on Godot 4.8-beta4 (29 November, a Sprite move's Resolve). The runner fails a run
+- Tests: 1528 tests, 408,010 checks, green on Godot 4.8-beta4 (29 November, Buckler Up and Parry). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -584,7 +584,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 21, 29 November: his marks of the 28th and two rounds of his answers of the 29th folded, a Sprite's move given Resolve, his "then remove" and naming patterns on thirty-nine tips; open: rule 35, the rider's "all" or "each", Barrier's attack or damage, Parry as one status, Consumes and the tips that still say "this"): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 21, 29 November: his marks of the 28th and his answers of the 29th folded, a Sprite's move given Resolve, his "then remove" and naming patterns on thirty-nine tips, Buckler Up and Parry as stacks; open: the Countdown's landing): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,

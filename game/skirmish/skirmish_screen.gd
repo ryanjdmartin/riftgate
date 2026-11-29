@@ -1597,7 +1597,7 @@ static func _ricochets(ms: Skirmish.MechState, f: Face) -> int:
 ## What a machine's Parry returns on the weapon it shows, on its next strike alone (the Beam
 ## Buckler's, 19 November): its stacks for a weapon, none for anything else.
 static func _parry_of(ms: Skirmish.MechState, f: Face) -> int:
-	return Effects.stacks_of(ms.unit, "parry_strike") if ms != null and f != null and f.is_weapon() else 0
+	return Effects.stacks_of(ms.unit, "parry") if ms != null and f != null and f.is_weapon() else 0
 
 
 ## The armament its machine's offhand holds, riding the entry when it is a weapon or equipment aimed
@@ -2051,7 +2051,9 @@ static func status_glyph(id: String) -> String:
 			return "barrier"
 		"ward":
 			return "ward"
-		"spun_up", "parry", "parry_strike":
+		"buckler_up":
+			return "kite"   # the Buckler's guard, a shield's mark (29 November)
+		"spun_up", "parry":
 			return "spin"   # the Parry's return is Spun Up's kind: the next weapon deals more
 		"aile_boost", "aile_blitz", "aile_assault":
 			return "rapid"   # the Aile Booster's dash

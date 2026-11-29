@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 214 implemented, 5 planned, 0 idea.
+Status: 215 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -202,10 +202,11 @@ Skirmish Start: Switch to the first armament. | implemented |
 | **Aile Assault** | Weapons Gain:
   Indirect.
   Resolve: Remove Aile Assault. | implemented |
-| **Parry** | Counts damage prevented by Armour and Barrier from Sprite hits this round.
-Turn Start: The first weapon hit this turn gains +1 damage per 2 damage counted.
-Resolve: If a weapon was used, consumed.
-Turn End: Removed. | implemented |
+| **Parry** | Weapons Gain:
+  Commit: Gain +1 damage per stack ({N}), then remove all Parry.
+Turn End: Remove all Parry. | implemented |
+| **Buckler Up** | When Hit: For every 2 damage prevented by Armour and Barrier, gain 1 Parry.
+Turn Start: Remove Buckler Up. | implemented |
 | **Essence Flare** | Empowered on any unit is not reduced.
 Round End: Remove Essence Flare. | implemented |
 | **Brittle** | When Hit: +1 damage received per stack ({N}).
@@ -243,7 +244,7 @@ Turn End: Reduce stacks by 1. | implemented |
 | **Undying** | When defeated: Return with full HP, acting from next round, then remove Undying. | implemented |
 | **Aloft** | Cannot be targeted or hit. Other statuses still count down.
 Aloft is removed when its gathered move lands. | implemented |
-| **Appropriated** | Borrowed Blade deals damage equal to Appropriated, then Appropriated is removed. | implemented |
+| **Appropriated** | Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated. | implemented |
 | **Swallowed** | Cannot act. All ongoing effects are paused.
 Immune to all damage. Cannot be targeted or hit by anything.
 Round End: Reduce stacks by 1.
@@ -401,8 +402,7 @@ Never targets a Frame its hits would already wreck while another stands. | imple
 | **Every Frame** | Hits every Frame. No target, so Lure cannot move it. | implemented |
 | **Last Gasp** | When defeated: Use this move at once. A single-target move hits the Frame that killed it, or nothing if no Frame did. | implemented |
 | **Parts** | A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated. | implemented |
-| **Countdown** | While above 0, the move gathers and nothing hits.
-Resolve: Reduce Countdown by 1.
+| **Countdown** | Resolve: Reduce Countdown by 1.
 At 0, the move lands on its next turn. | implemented |
 | **Follow-up** | Names the move its Sprite announces next round. Suppress or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted. | implemented |
 | **Grudge** | +1 damage per Sprite the team has killed this skirmish. | implemented |
@@ -489,7 +489,8 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Aile Boost** (implemented): Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach"; "Next weapon strike -> Next weapon fired. Applies to the whole spend"; "Booster's buff is the booster's name". The text is a session's draft.
 - **Aile Blitz** (implemented): Ryan, 19 November: "Aile Booster -> Aile Blitzer: 'Rapid. Next weapon strike gains Indirect reach and ignores armour.'"; its name his ("'Aile Blitz'"). The text is a session's draft.
 - **Aile Assault** (implemented): Ryan, 19 November: "Aile Booster -> Aile Assaulter: 'Rapid. Next weapon strike gains Indirect reach. Gain 1 Empowered.'"; its name his ("'Aile Assault'"). The text is a session's draft.
-- **Parry** (implemented): Ryan, 19 November: "Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: "Can we change it to 'next strike' instead?" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October ("No reward for being struck that scales with the enemy's blows"): his of 19 November, "The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful". The text is a session's draft.
+- **Parry** (implemented): Ryan, 19 November: "Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: "Can we change it to 'next strike' instead?" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October ("No reward for being struck that scales with the enemy's blows"): his of 19 November, "The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful". Since 29 November two statuses, every count a stack (Ryan: "Everything should be a stack, writing Parry and Appropriated as 'values' felt wrong"; "Let's go with 'Buckler Up' and Parry"): Buckler Up, what the Buckler grants, turns each blow's blocked damage into Parry, a stack a 2 of it rounded down a blow, and Parry adds a point a stack to every hit of the next weapon (his: "the numbers change was both meant as a slight nerf, and cleanup for gameplay clarity and expectations"); one status could not hold both, its Turn End taking the Buckler's grant before a Sprite hit it. The text is his of 29 November, in stacks.
+- **Buckler Up** (implemented): The Beam Buckler's guard (Ryan, 29 November: "Let's go with 'Buckler Up' and Parry"), granted with its Barrier and Ward in the Frames' turn and standing through the Sprites' turn: each blow's damage its Barrier and its armour keep off, never its shield's soak, gains its machine 1 Parry a 2 of it, rounded down a blow. His line, in stacks: "When Hit: For every 2 damage prevented, increase the value of Parry by 1." The words "by Armour and Barrier" are a session's, for the shield's soak counting nothing.
 - **Essence Flare** (implemented): Ryan, 12 November: "No Empowered decays this round. And I mean none, not ally or enemy." Pinned Empowered until 15 November, a chip on every unit holding Empowered and the round's own rule; then his: "This is not pinned empowered, this is an Ammit specific buff. I would give it to the Ammit only, even though it affects the whole battlefield"; "Grants the no-decay state which is represented as a buff on the Ammit called Essence Flare." That a Purge ends the hold follows from its being a buff.
 - **Sustained Recoil** (implemented): Ryan, 26 November: "Sustained Recoil (Resource): Max 5 stacks. At 5 stacks, the next weapon hit deals double damage." Every weapon hit, an area's included, adds a stack; the hit that finds five consumes them all. Its bar has five cells, glowing and pulsing whole while full (his: "indicating the next shot is the sixth"). The six-shot count it replaced (shots) is git's.
 - **Brittle** (implemented): Engine ids brittled (a foe's) and brittled_mech (a machine's). Flak on a foe (Wainwright & Sutler's on-hit, 19 October) and Crushed on a machine (the World Eater's pin, 4 November, Monster Hunter's Defense Down by archetype; Ryan: "that inflicts Defense Down in game, something we don't have") until 15 November, folded on Ryan's mark ("We could consider making this one symmetrical and folding it into Flak as well, changing the name so it works on both sides") and his "agreed, brittle". One clock, the halving: a machine's stood whole through the next round until then, so a foe's Brittle 1 was the pack's for the turn it was laid in and gone by the next, and a foe lays 2 at the least since 16 November (Ryan: "Buffs and debuffs that decay at end of round should just have a minimum of 2"; the validator holds a foe's moves to it, and our own pieces are not held to it: "The minimum 2 is different for the player since they can sequence. So I wouldn't make it a blanket rule"). Adds before multiplies and before armour, to a weapon's blow of 0 too (Ryan, 25 October: "Flak and overcharge exist in part to get past armour"), so a Shocked foe carrying Brittle takes blow plus Brittle, doubled. Numbers are placeholders; Brittle beside Empowered at a point a stack each may read too strong, the two read together on the Prairie Dog's rows. A session's draft, his to write. It halves as its carrier's turn starts since 16 November (his four places, Brittle with what ends at a turn's start; at the round's end until then, no blow apart).

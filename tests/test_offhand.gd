@@ -348,11 +348,15 @@ func test_a_branch_rewrites_a_buffs_status_and_a_buff_lays_its_own_grant() -> vo
 	assert_eq(Effects.stacks_of(v, "braced"), 0, "a rider on what it aims at foes rides no buff")
 
 
-func test_the_parry_counts_what_a_barrier_and_armour_keep_off_and_pays_half_next_turn() -> void:
+## The Beam Buckler's two statuses (Ryan, 29 November: "Everything should be a stack"; "Let's go
+## with 'Buckler Up' and Parry"): Buckler Up turns each blow's blocked damage into Parry, a stack a 2
+## of it rounded down that blow, and every hit of the next weapon deals a point a stack more ("the
+## numbers change was both meant as a slight nerf, and cleanup for gameplay clarity").
+func test_buckler_up_turns_each_blows_blocked_damage_into_parry_and_the_next_weapon_spends_it_on_every_hit() -> void:
 	var buckler := {"trigger": "static", "effect": "offhand", "id": "buckler", "slot": "shield", "name": "Buckler", "description": "",
 		"riders": [{"trigger": "static", "effect": "self_status", "status": "barrier", "value": 1},
 			{"trigger": "static", "effect": "self_status", "status": "ward", "value": 1},
-			{"trigger": "static", "effect": "self_status", "status": "parry", "value": 1}]}
+			{"trigger": "static", "effect": "self_status", "status": "buckler_up", "value": 1}]}
 	var u := _mech("Line", Die.of([_gun(3, 2), _gun(3)]), [buckler], 0)
 	u.armour = 2
 	var a := Foe.make("revenant", 300, 6)
@@ -361,55 +365,53 @@ func test_the_parry_counts_what_a_barrier_and_armour_keep_off_and_pays_half_next
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 1
 	assert_true(sk.assign(0, a), "a gun on the buckler")
-	for id in ["barrier", "ward", "parry"]:
+	for id in ["barrier", "ward", "buckler_up"]:
 		assert_true(Effects.has(u, id), "it gains %s" % id)
-	assert_eq(Effects.stacks_of(u, "parry_strike"), 0, "nothing to fire on yet: the Parry pays next turn")
+	assert_eq(Effects.stacks_of(u, "parry"), 0, "no Parry until a blow is kept off")
 	var hull := u.hull
 	sk.end_round()
 	assert_eq(u.hull, hull - 4, "the Barrier took the first blow whole, its armour 2 off the second")
-	assert_eq(ms.parried, 6 + 2, "the count: 6 the Barrier kept off, 2 the armour")
+	assert_eq(Effects.stacks_of(u, "parry"), 3 + 1, "a stack a 2 kept off, each blow its own: 3 off the Barrier's 6, 1 off the armour's 2")
 	sk.start_round()
-	assert_false(Effects.has(u, "parry"), "the Parry goes as its turn opens")
-	assert_eq(Effects.stacks_of(u, "parry_strike"), 4, "half of 8 stands for the first weapon")
-	assert_eq(Effects.status_kind("parry_strike"), "buff", "a buff")
+	assert_false(Effects.has(u, "buckler_up"), "Buckler Up goes as its turn opens")
+	assert_eq(Effects.stacks_of(u, "parry"), 4, "the Parry stands for the next weapon")
+	assert_eq(Effects.status_kind("parry"), "buff", "a buff")
 	ms.face_index = 0
 	var before := a.hp
 	assert_true(sk.assign(0, a), "two strikes")
-	assert_eq(before - a.hp, (3 + 4) + 3, "4 more on its next strike alone (19 November: \"Can we change it to 'next strike' instead?\")")
-	assert_eq(Effects.stacks_of(u, "parry_strike"), 0, "lifted by that weapon")
+	assert_eq(before - a.hp, (3 + 4) * 2, "4 more on every hit of the weapon")
+	assert_eq(Effects.stacks_of(u, "parry"), 0, "lifted by that weapon")
 
 
-func test_an_unspent_parry_goes_with_its_turn_and_a_shield_soaks_nothing_into_it() -> void:
+func test_an_odd_point_kept_off_a_blow_gains_nothing_and_an_unspent_parry_goes_with_its_turn() -> void:
 	var u := _mech("Line", Die.single(_gun(3)), [], 20)
-	u.armour = 2
+	u.armour = 3
 	var a := Foe.make("revenant", 300, 6)
 	var sk := _fight([u], [a])
-	var ms: Skirmish.MechState = sk.mechs[0]
-	Effects.stack(u, Effects.STATUS["parry"], Effects.SKIRMISH, "test", 1, Effects.DECAY_ROUND)
+	Effects.stack(u, Effects.STATUS["buckler_up"], Effects.SKIRMISH, "test", 1, Effects.DECAY_ROUND)
 	sk.end_round()
-	assert_eq(ms.parried, 0, "a blow its shield took whole: nothing blocked by Barrier or armour")
+	assert_eq(Effects.stacks_of(u, "parry"), 0, "a blow its shield took whole: nothing kept off by Barrier or armour")
 	u.shield = 0
 	sk.start_round()
-	assert_eq(Effects.stacks_of(u, "parry_strike"), 0, "nothing counted, nothing returned")
-	Effects.stack(u, Effects.STATUS["parry"], Effects.SKIRMISH, "test", 1, Effects.DECAY_ROUND)
+	Effects.stack(u, Effects.STATUS["buckler_up"], Effects.SKIRMISH, "test", 1, Effects.DECAY_ROUND)
 	sk.end_round()
-	assert_eq(ms.parried, 2, "its armour's 2")
+	assert_eq(Effects.stacks_of(u, "parry"), 1, "its armour's 3: one stack, the odd point gone with the blow")
 	sk.start_round()
-	assert_eq(Effects.stacks_of(u, "parry_strike"), 1, "half of 2")
+	assert_eq(Effects.stacks_of(u, "parry"), 1, "standing into its turn")
 	sk.end_round()
-	assert_eq(Effects.stacks_of(u, "parry_strike"), 0, "no weapon fired: gone with the turn")
+	assert_eq(Effects.stacks_of(u, "parry"), 0, "no weapon fired: gone with the turn")
 
 
-func test_a_save_keeps_the_offhands_form_and_the_parrys_count() -> void:
+func test_a_save_keeps_the_offhands_form_and_the_parry() -> void:
 	var u := _mech("Line", Die.single(_gun(1)))
 	var foe := _dummy()
 	var sk := _fight([u], [foe])
 	assert_true(sk.assign(0, foe), "a spend")
-	sk.mechs[0].parried = 5
+	Effects.stack(u, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", 5, Effects.DECAY_AFTER_TURN)
 	var back := SaveGame.clone_skirmish(sk)
 	assert_eq(back.mechs[0].offhand, 1, "the place in the cycle")
 	assert_eq(Effects.held_form(back.mechs[0].unit), "Sword", "and the form's chip")
-	assert_eq(back.mechs[0].parried, 5, "and the Parry's count")
+	assert_eq(Effects.stacks_of(back.mechs[0].unit, "parry"), 5, "and the Parry's stacks")
 
 
 func test_the_validator_holds_a_form_to_its_shape() -> void:

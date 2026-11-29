@@ -249,7 +249,7 @@ landed, lost to a stun or skipped.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
   stack and a swallow taken this round lands after, and a web bursts.
 - **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
-  and a Parry's return by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
+  and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
   its machine's reboot.
 What works in the other side's turn ends as its own turn starts, and what works in its own
@@ -410,9 +410,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Spread's left and then its right, then Penetrate's other rank, a twin slot's other half with
   its pair, then the Beam Rifle's foe to the right; Chain's ping comes after them all, as the use
   resolves. It is the calculation's
-  alone: the screen shows a strike's blows landing together, on its beat. What waits on a
-  machine's next strike lands on its spend's first blow alone, its first strike's on its target,
-  and on none of that strike's area (the Parry's return).
+  alone: the screen shows a strike's blows landing together, on its beat.
 - **Riders land after the hits**: each hit's Cryo and Brittle gather on its own foe and land
   once its weapon's hits are done, an application a hit, so no hit of a single-target weapon
   cashes or feeds on what the weapon lays (a ×2 Cryo 1 leaves Cryo 2 and cools nothing; a ×3
@@ -790,7 +788,7 @@ and the entry's reads of the foe as any later strike's, so a 4 strikes as a 4 an
 as 2, 1, 2 and 1, and what buffs one strike never reaches the other; the entry's riders land with
 it. A Ricochet's hits come after the spend's strikes and set off neither. On equipment the rifle's
 and the sword's blows deal nothing and their riders land, as an area on equipment does. The shield: once the spend is done, Armoured 2 on its machine. Upgraded
-forms: the Beam Buckler grants Barrier, Ward and Parry (below); the Beam Bazooka gives each strike
+forms: the Beam Buckler grants Barrier, Ward and Buckler Up (below); the Beam Bazooka gives each strike
 Spread 2 and Penetrate 2, added to any the weapon carries; the Beam Pavise grants 1 Armoured and 1
 more for every foe the spend struck, its area's included. **The Aile Booster** (the Macaque's,
 Rapid, on itself, heat 1): it grants Aile Boost; its Duelist II makes it the Aile Blitzer,
@@ -1154,14 +1152,14 @@ On a foe:
   branches'): one at a time, carried between turns until the next weapon its machine fires, which
   reaches as Indirect for every strike of its spend and lifts it, equipment reaching as its own and
   leaving it standing. Aile Blitz's weapon ignores armour too.
-- **Parry** (buff, the Macaque's Beam Buckler): through the round it is gained, what a Barrier
-  and its machine's armour keep off foes' blows is counted (the whole blow a Barrier takes, what
-  armour takes off what passes the shield; never what the shield soaks). As its machine's next turn
-  starts it goes, and half of that count, rounded down, stands under the same name as its next
-  strike's add that turn: the first blow of the first weapon it fires, on its target (The strike
-  order, above), in Empowered's place in the blow, a point a stack. That weapon lifts it, equipment
-  leaving it, and it goes as the turn ends if no weapon fires. The die shows it in the weapon's
-  passive box, never in its number.
+- **Buckler Up** (buff, the Macaque's Beam Buckler): through the round it is gained, each foe's
+  blow on its machine gains it a stack of Parry for every 2 damage a Barrier and its armour keep
+  off that blow, rounded down a blow (the whole blow a Barrier takes, what armour takes off what
+  passes the shield; never what the shield soaks). It goes as its machine's next turn starts.
+- **Parry** (buff, from Buckler Up): every hit of the next weapon its machine fires deals a point
+  more a stack, its area's hits too. That weapon lifts it, equipment leaving it, and it goes as
+  its machine's turn ends if no weapon fires. The die shows it in the weapon's passive box, never
+  in its number.
 - **Empowered** (buff, Rally): lands on every foe on the field the moment the rally does, its
   rallier too, the rally's value in stacks, and every blow the foe lands hits a point harder a stack, each
   strike of its move, as a machine's weapon does. It halves as its own turn ends, its action done, rounded down,
