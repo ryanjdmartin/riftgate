@@ -596,20 +596,20 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. File at v0.686, one edit ahead of the page.
-  Published at v0.685 on 29 November from this file (the page's Version 536: the first
-  summaries), onto v0.684 (Version 535, from `94eaef0d`, checked against the live page byte
-  for byte first; a publish not built on the live version is refused, so a merge's base is
-  the live page's own file). Before republishing,
+  rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
+  this file (the page's Version 537), onto v0.685 (Version 536, from `82097d87`, checked
+  against the live page byte for byte first; a publish not built on the live version is
+  refused, so a merge's base is the live page's own file). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
   live source with the tool's wrapper line, its trailing newline and `</body></html>`
   stripped): check BASE against the live page byte for byte first. After main merges in,
   check the tables script's run against the file's tables before keeping it: a row it
-  reverts belongs to a branch not yet landed. A publish is refused until the session has viewed
-  the live page, which is too long to read whole: the refusal counts as the view, and the merge's
-  result (its version bumped past both sides) goes up next.
+  reverts belongs to a branch not yet landed. A publish is refused until the session has Read
+  every line of the saved live source, in chunks under the read cap (the whole page is about
+  200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
+  resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
   files from `tools/hangar_data.py`'s printed map. Unpublished from
   `claude/formation-pass-feedback-rlvx5x`: four tier-one stock dice and the vocabulary's Seam,
