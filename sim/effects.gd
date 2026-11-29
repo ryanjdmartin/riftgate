@@ -2172,6 +2172,8 @@ static func reads_intent(u, face: Face = null) -> bool:
 static func effective_face(u, face: Face, target = null, carried: Face = null) -> Face:
 	if face == null:
 		return null
+	if face.printed != null:
+		face = face.printed   # an entry already made effective starts again from its printed self (Face.printed)
 	var base := rewritten(u, face, carried)
 	var r := effective_reach(u, face)
 	var granted := granted_keywords(u, base, target)
@@ -2267,6 +2269,7 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	if unshaped:
 		c.remove_keyword(Face.Keyword.CLEAVE)
 		c.remove_keyword(Face.Keyword.PENETRATE)
+	c.printed = face
 	return c
 
 

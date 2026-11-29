@@ -424,17 +424,17 @@ func test_greedy_values_a_gated_stun_where_it_lands_and_prices_what_a_consumer_e
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var on_marked := pol.attack_score(sk, ms, gun, marked)
 	var on_plain := pol.attack_score(sk, ms, gun, plain)
-	var open_part := on_marked - pol.expected_damage(ms, gun, marked)
-	var shut_part := on_plain - pol.expected_damage(ms, gun, plain)
+	var open_part := on_marked - pol.expected_damage(sk, ms, gun, marked)
+	var shut_part := on_plain - pol.expected_damage(sk, ms, gun, plain)
 	assert_true(open_part > shut_part + 1.0, "the stun counts only where the gate is open (%s against %s)" % [open_part, shut_part])
 	var charge := Face.attack(2, L)
 	charge.consumes = "ablating"
 	charge.per_consumed = 1
 	var plain_charge := Face.attack(2, L)
 	Effects.stack(plain, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
-	assert_eq(int(pol.damage_outcomes(ms, charge, plain)[0][0]), 5, "the bot reads the blow with the three stacks in")
-	var eat := pol.attack_score(sk, ms, charge, plain) - pol.expected_damage(ms, charge, plain)
-	var keep := pol.attack_score(sk, ms, plain_charge, plain) - pol.expected_damage(ms, plain_charge, plain)
+	assert_eq(int(pol.damage_outcomes(sk, ms, charge, plain)[0][0]), 5, "the bot reads the blow with the three stacks in")
+	var eat := pol.attack_score(sk, ms, charge, plain) - pol.expected_damage(sk, ms, charge, plain)
+	var keep := pol.attack_score(sk, ms, plain_charge, plain) - pol.expected_damage(sk, ms, plain_charge, plain)
 	assert_true(eat < keep, "and gives up the ticks the stacks would have dealt (%s against %s)" % [eat, keep])
 
 
@@ -476,12 +476,12 @@ func test_the_bot_reads_a_shocked_foe_as_taking_double() -> void:
 	sk.start_round()
 	var pol := Policy.make(Policy.GREEDY)
 	var ms: Skirmish.MechState = sk.mechs[0]
-	assert_eq(pol.expected_damage(ms, f, g), 20.0, "plain")
+	assert_eq(pol.expected_damage(sk, ms, f, g), 20.0, "plain")
 	Effects.stack(g, Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
-	assert_eq(pol.expected_damage(ms, f, g), 40.0, "doubled while the shock stands")
+	assert_eq(pol.expected_damage(sk, ms, f, g), 40.0, "doubled while the shock stands")
 	var burst := Face.attack(20, L)
 	burst.strikes = 3
-	assert_eq(pol.expected_damage(ms, burst, g), 80.0, "only the first of three blows is doubled")
+	assert_eq(pol.expected_damage(sk, ms, burst, g), 80.0, "only the first of three blows is doubled")
 
 
 ## A flat buff lands on every strike, so the bot counts Empowered once a strike of the ally's
@@ -943,10 +943,10 @@ func test_the_bot_reads_a_foes_barrier_ward_priming_and_regrowth() -> void:
 	var a: Skirmish.MechState = sk.mechs[0]
 	var b: Skirmish.MechState = sk.mechs[1]
 	Effects.stack(g1, Effects.foe_barrier(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
-	assert_eq(pol.expected_damage(a, gun, g1), 0.0, "a Barrier eats a weapon's first blow")
+	assert_eq(pol.expected_damage(sk, a, gun, g1), 0.0, "a Barrier eats a weapon's first blow")
 	var twice := Face.attack(10, L)
 	twice.strikes = 2
-	assert_eq(pol.expected_damage(a, twice, g1), 10.0, "and the second lands")
+	assert_eq(pol.expected_damage(sk, a, twice, g1), 10.0, "and the second lands")
 	var bare := pol.attack_score(sk, b, torch, g2)
 	var bare_gun := pol.attack_score(sk, a, gun, g2)
 	Effects.stack(g2, Effects.foe_ward(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
@@ -1761,7 +1761,7 @@ func test_the_bot_reads_a_chains_arcs() -> void:
 	for foe in [a, b]:
 		Effects.stack(foe, Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
 	assert_true(absf(pol.arcs_worth(sk, ms, gun, aim, 0.0) - 4.0) < 0.001, "two conductors: Chain 2 flat each, no strike aimed at them (21 November: the arcs read apart)")
-	assert_eq(pol.damage_outcomes(ms, gun, a), [[8.0, 1.0]], "the same foe aimed at: the blow doubled")
+	assert_eq(pol.damage_outcomes(sk, ms, gun, a), [[8.0, 1.0]], "the same foe aimed at: the blow doubled")
 	lead = pol.attack_score(sk, ms, gun, aim) - pol.attack_score(sk, ms, plain, aim)
 	assert_true(absf(lead - 4.0) < 0.001, "two conductors, Chain 2 each: %f" % lead)
 
@@ -1786,9 +1786,9 @@ func test_the_bot_reads_each_foe_past_the_target_at_its_shapes_number() -> void:
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_HALF)
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var pol := Policy.new()
-	assert_eq(pol.damage_outcomes(ms, sweep, aim), [[6.0, 1.0]], "the clean target: the roll alone")
-	assert_eq(pol.damage_outcomes(ms, sweep, marked, Skirmish.AREA_ROW), [[4.0, 1.0]], "the marked neighbour: Spread 2, the point its status earns, its Brittle")
-	assert_eq(pol.damage_outcomes(ms, sweep, plain, Skirmish.AREA_ROW), [[2.0, 1.0]], "the plain one: Spread 2")
+	assert_eq(pol.damage_outcomes(sk, ms, sweep, aim), [[6.0, 1.0]], "the clean target: the roll alone")
+	assert_eq(pol.damage_outcomes(sk, ms, sweep, marked, Skirmish.AREA_ROW), [[4.0, 1.0]], "the marked neighbour: Spread 2, the point its status earns, its Brittle")
+	assert_eq(pol.damage_outcomes(sk, ms, sweep, plain, Skirmish.AREA_ROW), [[2.0, 1.0]], "the plain one: Spread 2")
 	var before := pol.attack_score(sk, ms, sweep, aim)
 	sweep.cleave = 4
 	assert_true(pol.attack_score(sk, ms, sweep, aim) > before, "a bigger Spread is worth more")
@@ -1799,5 +1799,5 @@ func test_the_bot_reads_each_foe_past_the_target_at_its_shapes_number() -> void:
 	var dry := charge.duplicate_face()
 	dry.consumes = ""
 	Effects.stack(plain, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
-	var lost: float = pol.attack_score(sk, ms, dry, aim) + float(pol.damage_outcomes(ms, charge, plain, Skirmish.AREA_ROW)[0][0]) - float(pol.damage_outcomes(ms, dry, plain, Skirmish.AREA_ROW)[0][0]) - pol.attack_score(sk, ms, charge, aim)
+	var lost: float = pol.attack_score(sk, ms, dry, aim) + float(pol.damage_outcomes(sk, ms, charge, plain, Skirmish.AREA_ROW)[0][0]) - float(pol.damage_outcomes(sk, ms, dry, plain, Skirmish.AREA_ROW)[0][0]) - pol.attack_score(sk, ms, charge, aim)
 	assert_true(lost > 0.0, "the neighbour's Ablating eaten costs the ticks it would have dealt: %f" % lost)

@@ -593,7 +593,7 @@ func test_a_blow_grows_with_its_targets_missing_hull() -> void:
 	sk.begin()
 	sk.start_round()
 	var pol := Policy.make(Policy.GREEDY)
-	assert_eq(pol.expected_damage(sk.mechs[0], gun, hurt), 25.0, "the bot reads 25")
+	assert_eq(pol.expected_damage(sk, sk.mechs[0], gun, hurt), 25.0, "the bot reads 25")
 	sk.assign(0, sk.front[0])
 	assert_eq(hurt.hp, 105, "and 25 lands")
 
@@ -1386,7 +1386,7 @@ func test_a_weapon_that_ignores_armour_takes_nothing_off_for_it() -> void:
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_eq(sk.shown_number(ms, gun, plate), 20, "the forecast shows the whole blow")
-	var outcomes := Policy.make(Policy.GREEDY).damage_outcomes(ms, gun, plate)
+	var outcomes := Policy.make(Policy.GREEDY).damage_outcomes(sk, ms, gun, plate)
 	assert_eq(int(outcomes[0][0]), 20, "and the bot reads it whole")
 	assert_true(sk.assign(0, plate), "fired")
 	assert_eq(plate.hp, 80, "the armour took none of it")
@@ -4998,7 +4998,7 @@ func test_a_foes_armour_comes_off_every_blow_but_never_a_burn() -> void:
 	assert_true("\n".join(sk.log).contains("(armour -%d)" % (2 * first.armour)), "the log says what the armour took: %s" % sk.log[sk.log.size() - 1])
 	# Armour read by the bot too: the expected damage is what gets past it.
 	var pol := Policy.make(Policy.GREEDY)
-	assert_eq(pol.expected_damage(sk.mechs[0], burst, second), float(2 * (15 - second.armour)), "the bot reads the armour")
+	assert_eq(pol.expected_damage(sk, sk.mechs[0], burst, second), float(2 * (15 - second.armour)), "the bot reads the armour")
 	# A blow smaller than the armour does nothing; a burn ignores it.
 	var tap := Face.attack(5, L, K.ABLATE)
 	var s2 := Skirmish.new(1, 1)
@@ -6923,7 +6923,7 @@ func test_the_die_over_a_guarded_core_shows_nothing_and_the_bot_values_nothing()
 	assert_true(Effects.has(core, "guarded"), "guarded")
 	assert_eq(sk.shown_number(ms, ms.face(), core), 0, "the die shows nothing over it")
 	var best := 0.0
-	for o in Policy.make(Policy.GREEDY).damage_outcomes(ms, ms.face(), core):
+	for o in Policy.make(Policy.GREEDY).damage_outcomes(sk, ms, ms.face(), core):
 		best = maxf(best, float(o[0]))
 	assert_eq(best, 0.0, "and the bot values hitting it at nothing")
 	Effects.remove(core, "guarded")
@@ -7727,13 +7727,13 @@ func test_a_weapons_blow_of_0_takes_the_foes_brittle_before_its_armour() -> void
 		var pol := Policy.make(Policy.GREEDY)
 		if weapon == "debuff":
 			assert_eq(sk.shown_number(ms, shown, g), 0, "a debuff shows none, Brittle or not")
-			assert_eq(pol.expected_damage(ms, shown, g), 0.0, "and the bot reads none")
+			assert_eq(pol.expected_damage(sk, ms, shown, g), 0.0, "and the bot reads none")
 			assert_true(sk.assign(0, g), "the debuff spent")
 			assert_eq(g.hp, 100, "and it deals nothing")
 		else:
 			assert_eq(shown.number_text(), "1", "a 1 halved is 1, never below one")
 			assert_eq(sk.shown_number(ms, shown, g), 3, "over the foe a strike shows its 1 and the 3 Brittle, the armour off")
-			assert_eq(pol.expected_damage(ms, shown, g), 6.0, "and the bot reads both strikes")
+			assert_eq(pol.expected_damage(sk, ms, shown, g), 6.0, "and the bot reads both strikes")
 			assert_true(sk.assign(0, g), "the gun spent")
 			assert_eq(g.hp, 94, "each strike of 1 takes the Brittle, then loses the armour: 3 twice")
 
@@ -8845,7 +8845,7 @@ func test_sustained_recoil_stacks_a_weapon_hit_and_the_hit_that_finds_five_doubl
 	sk.start_round()
 	ms.face_index = 0
 	assert_eq(sk.shown_number_text(ms, ms.face(), g), "20", "the die shows it doubled")
-	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
+	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(sk, ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
 	var was := g.hp
 	assert_true(sk.assign(0, g), "the sixth")
 	assert_eq(was - g.hp, 20, "deals double")
@@ -11219,7 +11219,7 @@ func test_ricochet_strikes_again_for_one_a_stack_after_each_shot() -> void:
 	assert_true(sk.assign(0, a), "a gun of 5 on three stacks")
 	assert_eq(a.hp, 92, "its 5, then three strikes of 1")
 	var bot := Policy.make(Policy.GREEDY, 1)
-	assert_eq(bot.damage_outcomes(ms, gun, sk.front[1]), [[8.0, 1.0]], "the bot counts them")
+	assert_eq(bot.damage_outcomes(sk, ms, gun, sk.front[1]), [[8.0, 1.0]], "the bot counts them")
 	var kinds: Array = []
 	for b in sk.spend_blows:
 		kinds.append(str(b["kind"]))

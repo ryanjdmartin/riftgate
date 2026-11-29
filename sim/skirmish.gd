@@ -1141,7 +1141,7 @@ func pending_volatile(ms: MechState) -> int:
 	var f := ms.face()
 	if f == null or ms.assigned:
 		return 0
-	return spend_bite(ms.unit, Effects.effective_face(ms.unit, f))
+	return spend_bite(ms.unit, entry_in_use(ms, f))
 
 
 ## The hull a volatile entry costs its owner per spend, the number its Volatile carries (a
@@ -1372,7 +1372,7 @@ func charge_lands(ms: MechState) -> bool:
 	if cf.is_attack():
 		return not targets_for_face(ms, cf).is_empty()
 	if cf.on_machines():
-		var eff := Effects.effective_face(ms.unit, cf)
+		var eff := entry_in_use(ms, cf)
 		if cf.reaches_all:
 			if cf.not_acted:
 				for who in machine_targets_for(ms, eff):
@@ -1383,16 +1383,21 @@ func charge_lands(ms: MechState) -> bool:
 	return false
 
 
-## The entry as this machine spends it at this foe: Effects.effective_face, the piece its last use
-## carries in where Spitter I says so (carried_from), then Stalker II's strikes where only the target
-## would be hit (the Cottonmouth's branches, Ryan, 28 November). The spend, the die over a foe, the
-## Swap's second target, the Lure's arrows and the bot all read it here. `raw` is the entry as
-## printed (or charged), never an effective copy.
-func live_face(ms: MechState, raw: Face, target = null) -> Face:
-	var f := Effects.effective_face(ms.unit, raw, target if target is Foe else null, carried_from(ms, raw))
-	if f != null and f.is_attack() and target is Foe:
-		f = _alone_strikes(ms, f, target)
-	return f
+## The entry as this machine uses it, over the foe it is aimed at: the one reading of an entry in a
+## fight. Effects.effective_face (its form, the drum's rewrite, every passive's grant and change),
+## with the piece its last use carries in where Spitter I says so (carried_from), then Stalker II's
+## strikes where only the target would be hit (the Cottonmouth's branches, Ryan, 28 November). The
+## use, the die, the screen and the bot all read the entry here and nowhere else (tests/test_pipeline.gd
+## holds them to it). Any entry may be given: one already in use starts again from its printed entry
+## (Face.printed), so a second reading is the first, never the first applied twice.
+func entry_in_use(ms: MechState, f: Face, target = null) -> Face:
+	if f == null:
+		return null
+	var raw := f.printed if f.printed != null else f
+	var e := Effects.effective_face(ms.unit, raw, target if target is Foe else null, carried_from(ms, raw))
+	if e != null and e.is_attack() and target is Foe:
+		e = _alone_strikes(ms, e, target)
+	return e
 
 
 ## Spitter I (the Cottonmouth's, Ryan, 29 November, always on: "If the last used component was a weapon
@@ -1524,7 +1529,7 @@ func swap_targets(first: Foe, carries: bool = false, by: MechState = null) -> Ar
 ## Does this entry, spent now, take a second target (a Swap)?
 func needs_second(ms: MechState) -> bool:
 	var f := ms.face()
-	return f != null and live_face(ms, f).swaps
+	return f != null and entry_in_use(ms, f).swaps
 
 
 ## Whether this machine's Swap carries a rider beside it (the Combat Translocator's Shock; Ryan,
@@ -1535,7 +1540,7 @@ func swap_carries(ms: MechState) -> bool:
 	var f := ms.face()
 	if f == null:
 		return false
-	var ef := live_face(ms, f)
+	var ef := entry_in_use(ms, f)
 	return ef.swaps and not ef.keywords.is_empty()
 
 
@@ -1557,7 +1562,7 @@ func targets_for_face(ms: MechState, f: Face) -> Array[Foe]:
 				continue
 			if anyone or in_direct_reach(foe):
 				out.append(foe)
-	var ef := live_face(ms, f)
+	var ef := entry_in_use(ms, f)
 	# A Swap moves its target, and a massive foe fills its column and stays (the Dingo's row).
 	# A Swap that carries a rider beside it may still name a foe it cannot move (the Combat
 	# Translocator's Shock, Ryan, 11 November: "not dead versus ... massives and bosses that can't
@@ -1583,7 +1588,7 @@ func reach_of(ms: MechState, f: Face) -> int:
 ## Over a target, the keywords its rank grants too (the Cottonmouth's drum: Spread at the
 ## front, Penetrate at the back), as the spend will carry them.
 func shown_face(ms: MechState, f: Face, target: Foe = null) -> Face:
-	var sf := live_face(ms, f, target)
+	var sf := entry_in_use(ms, f, target)
 	if sf != null and cannot_pay(ms, sf):
 		if sf == f:
 			sf = f.duplicate_face()
@@ -2508,7 +2513,7 @@ func can_assign(mech_index: int, target) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null:
 		return false
 	var raw := spend_face(ms)
-	var f := live_face(ms, raw)
+	var f := entry_in_use(ms, raw)
 	if f.is_attack():
 		return target is Foe and targets_for_face(ms, raw).has(target)
 	if f.on_machines():
@@ -2585,7 +2590,7 @@ func can_spend(mech_index: int) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null or ms.face().kind == Face.Kind.BLANK:
 		return false
 	var raw := spend_face(ms)
-	var f := live_face(ms, raw)
+	var f := entry_in_use(ms, raw)
 	if f.is_attack():
 		return not targets_for_face(ms, raw).is_empty()
 	if f.on_machines():
@@ -2632,9 +2637,9 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	f = raw
 	var turn := turn_entries(ms, f)   # where a one-of-each machine's die may turn once this is out (the Needletail's), read before the spend
 	var spent_kind := _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0   # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none (a Rapid or Instant spend, a blank)
-	f = live_face(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries (live_face)
+	f = entry_in_use(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries (entry_in_use)
 	var shape := shot_shape(f, target)   # its shape by the rank aimed at, read before a hit can fell its target or a Swap move it (Stalker I's)
-	var once := Effects.once_taken(ms.unit, Effects.rewritten(ms.unit, raw), target if target is Foe else null)   # what holds once a turn, read before the spend lays anything
+	var once := Effects.once_taken(ms.unit, f, target if target is Foe else null)   # what holds once a turn, read before the spend lays anything
 	var advance := Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1   # the Negentropy Spinner's count, as it is spent: what its use's Resolve adds moves it nothing
 	if f.is_attack() and (not (target is Foe) or not targets_for_face(ms, raw).has(target)):
 		return false
@@ -4711,7 +4716,7 @@ func _lured(ms: MechState, aimed: Foe) -> Array[Foe]:
 		aimed = targets[0]
 	if aimed == null or not targets.has(aimed):
 		return out
-	var ef := live_face(ms, f, aimed)
+	var ef := entry_in_use(ms, f, aimed)
 	if not ef.has(Face.Keyword.LURE):
 		return out
 	for foe in ridden_by(ef, aimed, ms):
@@ -5417,7 +5422,7 @@ func turn_entries(ms: MechState, spent: Face) -> Array[int]:
 
 ## An entry's kind for the turn: 1 a weapon, 2 equipment (a buff or a debuff), 0 neither.
 func _turn_kind(ms: MechState, f: Face) -> int:
-	var as_fired := Effects.rewritten(ms.unit, f)
+	var as_fired := entry_in_use(ms, f)
 	if as_fired == null:
 		return 0
 	return 1 if as_fired.is_weapon() else (2 if as_fired.is_equipment() else 0)

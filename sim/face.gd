@@ -140,6 +140,7 @@ var short: bool = false       # shown only: its machine cannot pay the entry's p
 var renamed: String = ""      # shown only: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
 var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip until then): the hull a spend bites its owner, past shield and armour, before the component acts; it may wreck it (a numbered keyword since the stock pass's engine, 22 October; a constant of 10 before)
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
+var printed: Face = null      # an entry in use (Skirmish.entry_in_use, Effects.effective_face): the printed entry it was made from, which a second reading starts from; null on a printed entry
 var extra_lines: Array = []   # the effective entry only, a merge's (the Cottonmouth's Spitter I): a further line of a keyword it carries, under a condition its own line lacks, each {keyword, number, gate}; a keyword lands where any of its lines would (Effects.gate_holds)
 var holds: String = ""        # an attack: the status its target keeps through this round's end, its halving skipped (the Hollow-point Harpoon's pin on Brittle)
 var consumes: String = ""     # an attack: the status it consumes on its target, every stack, a point more a stack before the multiplies (the Backdraft Charge's Ablating, 22 October)...
@@ -925,6 +926,7 @@ func duplicate_face() -> Face:
 	f.renamed = renamed
 	f.gates = gates.duplicate(true)
 	f.extra_lines = extra_lines.duplicate(true)
+	f.printed = printed
 	f.consumes = consumes
 	f.holds = holds
 	f.per_consumed = per_consumed

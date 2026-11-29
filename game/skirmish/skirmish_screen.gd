@@ -1126,7 +1126,7 @@ func _refresh(save: bool = true) -> void:
 		if f != null and f.is_attack():
 			targets = sk.targets_for_face(dm, f)
 		elif f != null and f.on_machines():
-			support = sk.machine_targets_for(dm, Effects.effective_face(dm.unit, f))
+			support = sk.machine_targets_for(dm, sk.entry_in_use(dm, f))
 
 	var pairs: Array = []   # [left view, right view, left foe, right foe]: the twin slots shown this refresh
 	for col in range(sk.columns):
@@ -1211,7 +1211,7 @@ func _refresh(save: bool = true) -> void:
 			var rv: UnitView = p[1]
 			if df == null or not df.is_attack() or not (lv.highlight and rv.highlight):
 				continue
-			var ef := sk.live_face(dm, df, p[2])
+			var ef := sk.entry_in_use(dm, df, p[2])
 			if not (ef.has_area() or ef.reaches_all):
 				continue
 			lv.highlight = false

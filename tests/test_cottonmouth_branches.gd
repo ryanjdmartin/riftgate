@@ -144,7 +144,7 @@ func test_a_lone_target_takes_three_strikes() -> void:
 	var sk := _fight([u], [lone])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 0
-	assert_eq(sk.live_face(ms, ms.face(), lone).strikes, 3, "nothing beside it, nothing behind: the shot fires as 3x3")
+	assert_eq(sk.entry_in_use(ms, ms.face(), lone).strikes, 3, "nothing beside it, nothing behind: the shot fires as 3x3")
 	assert_true(_use(sk, 0, lone), "fired")
 	assert_eq(lone.hp, 21, "three hits of 3 on the one foe")
 
@@ -156,7 +156,7 @@ func test_a_target_with_company_in_its_shape_takes_one() -> void:
 	var sk := _fight([u], [a, b])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 0
-	var lf := sk.live_face(ms, ms.face(), a)
+	var lf := sk.entry_in_use(ms, ms.face(), a)
 	assert_eq(lf.strikes, 1, "a foe beside it in the Spread: the shot as ever")
 	assert_true(lf.has(K.CLEAVE), "with the shape's Spread")
 
@@ -176,15 +176,15 @@ func test_spitter_merges_the_last_components_keywords_a_number_adding() -> void:
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_true(_use(sk, 0, foe), "the embers first")
 	ms.face_index = 1
-	var lf := sk.live_face(ms, ms.face(), foe)
+	var lf := sk.entry_in_use(ms, ms.face(), foe)
 	assert_eq(lf.number_of(K.ABLATE), 2, "its Ablate rides the flak")
 	assert_eq(lf.number_of(K.BRITTLE), 3, "and its Brittle adds to the flak's own (his: \"add, not replace\")")
 	assert_eq(lf.number_of(K.CLEAVE), 3, "plain on both: a match, one line at the sum, Spread too with no drum to drop it (his: \"merge anything that's a match\")")
 	assert_eq(flak.number_of(K.BRITTLE), 2, "the die keeps the flak as printed")
 	assert_true(_use(sk, 1, foe), "the flak")
 	ms.face_index = 2
-	assert_eq(sk.live_face(ms, ms.face(), foe).number_of(K.BRITTLE), 2, "a flak after a flak: one name, nothing carried")
-	assert_eq(sk.live_face(ms, ms.face(), foe).number_of(K.ABLATE), 0, "and nothing from the embers before it")
+	assert_eq(sk.entry_in_use(ms, ms.face(), foe).number_of(K.BRITTLE), 2, "a flak after a flak: one name, nothing carried")
+	assert_eq(sk.entry_in_use(ms, ms.face(), foe).number_of(K.ABLATE), 0, "and nothing from the embers before it")
 
 
 func test_the_drum_drops_a_carried_spread_and_penetrate_as_it_drops_the_uses_own() -> void:
@@ -198,13 +198,13 @@ func test_the_drum_drops_a_carried_spread_and_penetrate_as_it_drops_the_uses_own
 	var sk := _fight([u], [front, back])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 0
-	var own := sk.live_face(ms, ms.face(), back)
+	var own := sk.entry_in_use(ms, ms.face(), back)
 	assert_true(own.number_of(K.PENETRATE) == 1 and not own.has(K.CLEAVE), "the spray's own Spread and Penetrate gone: at the back, the drum's Penetrate 1 alone")
 	assert_true(_use(sk, 0, front), "the spray")
 	ms.face_index = 1
-	var at_front := sk.live_face(ms, ms.face(), front)
+	var at_front := sk.entry_in_use(ms, ms.face(), front)
 	assert_true(at_front.number_of(K.CLEAVE) == 1 and not at_front.has(K.PENETRATE), "carried to the front: the drum's Spread 1, the spray's Spread and Penetrate dropped (his: \"the drum should always be ignoring those\")")
-	var at_back := sk.live_face(ms, ms.face(), back)
+	var at_back := sk.entry_in_use(ms, ms.face(), back)
 	assert_true(at_back.number_of(K.PENETRATE) == 1 and not at_back.has(K.CLEAVE), "at the back: the drum's Penetrate 1")
 	assert_eq([at_front.power, at_front.heat, at_front.number_of(K.ABLATE)], [3, 3, 1], "the drum's shot, the spray's Ablate riding")
 
@@ -222,17 +222,17 @@ func test_spitter_carries_a_gate_rapid_and_printed_rules_and_nothing_from_a_buff
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_true(_use(sk, 0, foe), "the battery")
 	ms.face_index = 3
-	var lf := sk.live_face(ms, ms.face(), foe)
+	var lf := sk.entry_in_use(ms, ms.face(), foe)
 	assert_true(lf.has(K.SUPPRESS) and lf.gates.has("suppress"), "its Suppress rides with its gate")
 	assert_true(_use(sk, 1, foe), "the railgun")
 	ms.face_index = 3
-	assert_true(sk.live_face(ms, ms.face(), foe).ignores_armour, "its printed rule rides: the plain gun ignores armour")
+	assert_true(sk.entry_in_use(ms, ms.face(), foe).ignores_armour, "its printed rule rides: the plain gun ignores armour")
 	assert_true(_use(sk, 2, foe), "the pulse gun")
 	ms.face_index = 3
-	assert_true(sk.live_face(ms, ms.face(), foe).has(K.RAPID), "its Rapid rides (his: \"we have to watch the Rapid interaction\")")
+	assert_true(sk.entry_in_use(ms, ms.face(), foe).has(K.RAPID), "its Rapid rides (his: \"we have to watch the Rapid interaction\")")
 	assert_true(_use(sk, 4, sk.mechs[0]), "a buff on itself")
 	ms.face_index = 3
-	lf = sk.live_face(ms, ms.face(), foe)
+	lf = sk.entry_in_use(ms, ms.face(), foe)
 	assert_true(not lf.has(K.RAPID) and not lf.ignores_armour, "the buff is the last used now, and it carries nothing")
 
 
@@ -249,10 +249,10 @@ func test_a_carried_rule_comes_whole_and_a_match_adds_its_count() -> void:
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_true(_use(sk, 0, foe), "the Coriolis-like gun")
 	ms.face_index = 2
-	var plain := sk.live_face(ms, ms.face(), foe)
+	var plain := sk.entry_in_use(ms, ms.face(), foe)
 	assert_eq([plain.power_per_missing, plain.per_missing], [1, 5], "the plain gun takes the rule whole")
 	ms.face_index = 1
-	var both := sk.live_face(ms, ms.face(), foe)
+	var both := sk.entry_in_use(ms, ms.face(), foe)
 	assert_eq([both.power_per_missing, both.per_missing], [2, 5], "one with the same rule: a match, its count added")
 
 
@@ -280,7 +280,7 @@ func test_a_carried_swap_takes_its_second_target_and_a_carried_lure_its_arrows()
 	ms.assigned = false
 	a.target = sk.mechs[1]
 	assert_true(sk.lure_turns(ms, a).has(a), "the plain gun carries the Lure: the foe aiming at the ally would turn")
-	assert_eq(sk.live_face(ms, ms.face(), a).braces, 1, "and the whistle's brace")
+	assert_eq(sk.entry_in_use(ms, ms.face(), a).braces, 1, "and the whistle's brace")
 
 
 func test_spitter_merges_into_a_pieces_form_from_the_last_ones() -> void:
@@ -292,7 +292,7 @@ func test_spitter_merges_into_a_pieces_form_from_the_last_ones() -> void:
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_true(_use(sk, 0, foe), "the embers, as the branch remakes them")
 	ms.face_index = 1
-	var lf := sk.live_face(ms, ms.face(), foe)
+	var lf := sk.entry_in_use(ms, ms.face(), foe)
 	assert_eq([lf.power, lf.number_of(K.SAP)], [5, 2], "the plain gun fires as its form")
 	assert_eq(lf.number_of(K.CRYO), 2, "with the embers' form merged in")
 	assert_false(lf.has(K.ABLATE), "never their printed Ablate, which no use of them fires")
@@ -311,11 +311,11 @@ func test_the_carry_survives_a_reboot_and_ends_with_the_skirmish() -> void:
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 1
-	assert_eq(sk.live_face(ms, ms.face(), sk.field_foes()[0]).number_of(K.ABLATE), 2, "the embers are still the last used (his lean, confirmed: \"Your two leans are correct\")")
+	assert_eq(sk.entry_in_use(ms, ms.face(), sk.field_foes()[0]).number_of(K.ABLATE), 2, "the embers are still the last used (his lean, confirmed: \"Your two leans are correct\")")
 	var next := _fight([u], [_foe()])
 	var ns: Skirmish.MechState = next.mechs[0]
 	ns.face_index = 1
-	assert_eq(next.live_face(ns, ns.face(), next.field_foes()[0]).number_of(K.ABLATE), 0, "a new skirmish: nothing used in it yet")
+	assert_eq(next.entry_in_use(ns, ns.face(), next.field_foes()[0]).number_of(K.ABLATE), 0, "a new skirmish: nothing used in it yet")
 
 
 func test_a_line_under_another_condition_is_its_own_and_a_match_merges() -> void:
@@ -382,7 +382,7 @@ func test_spitter_ii_turns_every_shot_on_every_foe_and_no_area_rides() -> void:
 	var sk := _fight([u], [a, b, c])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 0
-	var lf := sk.live_face(ms, ms.face(), a)
+	var lf := sk.entry_in_use(ms, ms.face(), a)
 	assert_true(lf.reaches_all, "the shot reaches every foe")
 	assert_false(lf.has_area(), "no Spread or Penetrate rides a reach over every foe")
 	assert_true(_use(sk, 0, a), "fired")
@@ -457,4 +457,4 @@ func test_the_bot_reads_the_drums_heat() -> void:
 	var u := _mech([can], [DRUM])
 	var sk := _fight([u], [_foe()])
 	var ms: Skirmish.MechState = sk.mechs[0]
-	assert_eq(Policy.heat_of(ms, ms.die.faces[0]), 3, "a piece printing no heat fires at the drum's 3")
+	assert_eq(Policy.heat_of(sk, ms, ms.die.faces[0]), 3, "a piece printing no heat fires at the drum's 3")
