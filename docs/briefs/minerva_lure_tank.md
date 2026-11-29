@@ -86,6 +86,10 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   like they'll get blown off. We should try a twinned version of the drone. The "brick" version
   you have is ok, but it needs to strike a balance between sturdy and graceful. Where the main
   unit is brute force, the drone has a little more finesse."
+- 29 November, round three: "Ok, the good is that it looks like a beast now. The bad is it also
+  looks like a dump truck. Can you try a couple versions without the fins? All three current ones
+  have good elements on the front end, wheels, and guns. Make sure you're making vents into real
+  Minervan vents."
 
 ## The kit, decided
 
@@ -120,7 +124,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET5`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET6`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -179,10 +183,38 @@ roots behind the cab, a lit slot in its face.
   Each keeps the guarded fans, the lit lens and the stun fork, on slim skids. On the sheet G
   carries the kite, H the wasp and I the twin-boom.
 
+His read is above: a beast now, and a dump truck, the two plates and the open trench between them
+its bed; the front end, the wheels and the guns good on all three.
+
+**Round four** (29 November; `docs/looks/minerva_white_rhino6.png`, `SHEET6`): round three's
+front end on all three (the head, the shoulders and their casemates, the buried guns, the lip),
+and no fins behind it. The back is a closed armoured mass, the emitter part of it and the
+Drone's home sunk in it. Every vent is the Minervan vent (the bible's lean of 16 November): two
+big ones in the rear wall, the snout's two intakes where the snout is long enough, and each
+take's own; no flat grille anywhere. The emitter's lit faces are cores in rings, a lit panel
+the size of a window having read as one.
+
+- **J, the hump.** The emitter is a horseshoe magnet laid on its back: its yoke, wound with three
+  coils, stands as the hump behind the head, and a stub pole comes forward from each end of it
+  over the shoulders, a lit core in each one's face. Two vents in the hump's rear slope. Behind
+  it a closed back, the Drone's bay sunk in it, its two lids folded flat over the flanks. It
+  wears the boss.
+- **K, the crown.** The emitter is a great wound ring lying on the back with its axis up, so the
+  field is thrown up and over as an Indirect piece is: eight windings round it, a lit post in
+  each corner of its bore, its front lip raised to a cowl. The Drone nests in the bore. The
+  short blunt head and the full-width lip.
+- **L, the turret.** The emitter is the gun of a heavy turret on a barbette: a wide stub
+  projector wound with two coils between armoured cheeks, three lit cores in its mouth. The
+  Drone lives in a bay in the turret's bustle, two vents in the bustle's rear face, and the
+  third mount is a collar in the turret's roof.
+
+The three twinned Enforcers stand as round three drew them (he has not picked): J carries the
+kite, K the twin-boom, L the wasp.
+
 ## Open for the session
 
-1. The look: G, H or I on round three's sheet, a mix of their parts, or his; the boss on the
-   snout or none.
+1. The look: J, K or L on round four's sheet, a mix of their parts, or his; the boss on the
+   snout or none. Round three's front end, wheels and guns stand (his of 29 November).
 2. The Enforcer's body: the wasp, the kite or the twin-boom, or his.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
 4. The designation, a session's draft from the roots he named: "TI-36W Threat Isolation Carrier".
