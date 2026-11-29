@@ -2962,7 +2962,7 @@ static func _widest(sk: Skirmish, areas: Array) -> float:
 		var f: Face = a[1]
 		var most := 0.0
 		for t in sk.targets_for_face(m, f):
-			var ef := Effects.effective_face(m.unit, f, t)
+			var ef := sk.live_face(m, f, t)
 			if not ef.has_area():
 				continue
 			var shapes := sk.area_shapes(ef, t)

@@ -11894,6 +11894,29 @@ func test_a_numbered_grant_sets_the_keywords_number() -> void:
 	assert_eq(Effects.effect_text(DRUM_PASSIVE["effects"][2]), "aimed at the front rank: gains spread 7", "the grant's text carries its number")
 
 
+## The drum's shape is the shot's whole (Ryan, 29 November: "the drum should always be ignoring
+## those"): a piece's own Spread and Penetrate never leave the drum, at either rank.
+func test_the_drum_drops_a_pieces_own_spread_and_penetrate() -> void:
+	var sk := Skirmish.new(1, 3)
+	var both := Face.attack(4, L, [K.CLEAVE, K.PENETRATE, K.ABLATE])
+	both.cleave = 9
+	both.penetrate = 9
+	var u := _mech("A", Die.of([both]), 40, 100)
+	u.grant_passive(DRUM_PASSIVE)
+	sk.add_mech(u)
+	sk.add_foes([_ghoul(100), _ghoul(100), _ghoul(100), _archer(100), _archer(100), _archer(100)])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var at_front := sk.shown_face(ms, both, sk.front[1])
+	assert_true(at_front.cleave == 7 and not at_front.has(K.PENETRATE), "at the front: the drum's Spread 7, its own Penetrate gone")
+	var at_back := sk.shown_face(ms, both, sk.back[1])
+	assert_true(at_back.penetrate == 7 and not at_back.has(K.CLEAVE), "at the back: the drum's Penetrate 7, its own Spread gone")
+	var unaimed := sk.shown_face(ms, both)
+	assert_true(not unaimed.has_area() and unaimed.has(K.ABLATE), "unaimed: no shape at all, its other keywords kept")
+	assert_true(both.has(K.CLEAVE) and both.cleave == 9, "the die keeps the piece as printed")
+
+
 # ---------------------------------------------------------------- the undo
 
 ## The undo (Ryan, 2 November: "undo to your last roll"): every spend since the last roll can

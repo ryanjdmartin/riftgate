@@ -603,6 +603,69 @@ func has(kw: int) -> bool:
 	return keywords.has(kw)
 
 
+## The rules an entry prints beside its keywords, each a field (the die's star: has_unique_rule reads
+## them, with a gate, a finish past one and the two below), and the counts a rule is read with, which
+## go with it onto an entry that lacks it (merge_from). A spill is the effective entry's alone and a
+## charged form is what a muster buys, so neither is merged.
+const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finisher", "consumes", "holds",
+	"front_status", "disrupts_attackers", "self_ablate", "self_vent", "ignores_armour", "ignores_ward",
+	"ignores_barrier", "swaps", "webs", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
+	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
+	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat"]
+const RULE_STEPS := {"vents_all": ["power_per_heat", "per_heat"], "spends_shield": ["power_per_shield", "per_shield"],
+	"power_per_missing": ["per_missing"], "consumes": ["per_consumed"], "front_status": ["front_stacks"],
+	"spends_magazine": ["magazine_min"], "spends": ["spends_up_to"], "passes_heat": ["heat_per_stack"]}
+
+
+## Whether a field holds nothing: false, nought, an empty name or an empty list.
+static func _blank(v) -> bool:
+	match typeof(v):
+		TYPE_BOOL:
+			return not v
+		TYPE_INT, TYPE_FLOAT:
+			return v == 0
+		TYPE_STRING, TYPE_STRING_NAME, TYPE_ARRAY, TYPE_DICTIONARY:
+			return v.is_empty()
+	return v == null
+
+
+## Another entry merged into this one (the Cottonmouth's Spitter I; Ryan, 29 November: "grab
+## everything on the previous one and merge it with the current one"): every keyword it carries, a
+## number adding to this one's own (his "add, not replace"), plain wherever either carries it plain;
+## and every rule it prints, a flag either's, a count added (a finish the larger), a status or a
+## store this one's where it names its own, a list both's. What this entry is and costs stays its
+## own: its kind, reach, number, heat, strikes, cooldown, shield cost, Volatile, tags and component.
+func merge_from(other: Face) -> void:
+	for kw in other.keywords:
+		var had := has(kw)
+		var sum := number_of(kw) + other.number_of(kw)
+		add_keyword(kw)
+		if NUMBER_FIELDS.has(kw):
+			set_number(kw, sum)
+		var gname: String = KEYWORD_NAMES[kw]
+		if not other.gates.has(gname):
+			gates.erase(gname)   # plain on the other: it lands wherever either would land it
+		elif not had:
+			gates[gname] = other.gates[gname]
+	for field in RULE_FIELDS:
+		var mine = get(field)
+		var theirs = other.get(field)
+		if _blank(theirs):
+			continue
+		if _blank(mine):
+			set(field, theirs.duplicate(true) if theirs is Array else theirs)
+			for step in RULE_STEPS.get(field, []):
+				set(step, other.get(step))
+		elif mine is int:
+			set(field, maxi(mine, theirs) if field == "finisher" else mine + theirs)
+		elif mine is Array:
+			var both: Array = mine.duplicate(true)
+			for x in theirs:
+				if not both.has(x):
+					both.append(x)
+			set(field, both)
+
+
 ## Takes a keyword off, its number and its gate with it (no area rides a reach over every foe:
 ## Effects.effective_face).
 func remove_keyword(kw: int) -> void:
@@ -665,19 +728,20 @@ func acts_again() -> bool:
 	return has(Keyword.RAPID) or has(Keyword.INSTANT)
 
 
-## A rule printed on the entry rather than a keyword (bible section 6: the die's star chip):
+## A rule printed on the entry rather than a keyword (bible section 6: the die's star chip), any
+## field of RULE_FIELDS, so a rule that shows the star is one Spitter I carries (merge_from):
 ## Vents all, the missing-hull bonus, the hopper, the brace, a count it spends for its stacks or
 ## a status it holds on every unit (the Quintessence Tap's), the heat it passes (the Puffin's dump). A roll that may land on itself is Instant's, a
 ## keyword since 12 November, never the star. A cooldown is a cost the die prints with its clock, a reload the ammo the die
 ## prints with its shells (Ryan, 2 November), and a shield's cooling the number under its steam
 ## (3 November), so none of them is.
 func has_unique_rule() -> bool:
-	return vents_all or spends_shield or power_per_missing > 0 or finisher > 1 or not gates.is_empty() or not consumes.is_empty() or not holds.is_empty() or not front_status.is_empty() or disrupts_attackers or self_ablate > 0 or self_vent > 0 or ignores_armour or ignores_ward or ignores_barrier or swaps or webs or spills or empties_hopper or braces > 0 \
-		or turns_die or not advances_by.is_empty() or team_rerolls > 0 or gathers_mines or detonates \
-		or fills_shield or cools_all or act_again or not charged.is_empty() \
-		or ammo_per_foe_hit > 0 or spends_magazine \
-		or not self_statuses.is_empty() or action_price > 0 or rolls_target or kill_rerolls > 0 \
-		or not spends.is_empty() or not holds_all.is_empty() or passes_heat
+	if finisher > 1 or not gates.is_empty() or spills or not charged.is_empty():
+		return true
+	for field in RULE_FIELDS:
+		if field != "finisher" and not _blank(get(field)):
+			return true
+	return false
 
 
 ## Whether the entry prints a cooldown: one round or more.

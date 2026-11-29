@@ -151,13 +151,15 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
   the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
   striking it three times, read as the use is committed. Spitter, the last component it used this
-  skirmish, when its name is another's than the one in use, adding its keywords to the use as it is
-  committed, a number adding to the use's own and a gate riding with its keyword, Rapid and
-  Instant among them, and the rules it prints that a shot can carry (what its hits ignore, the
-  missing-HP bonus, a consume, a pin, a finish, and the Armoured, the self-Ablate and the rerolls
-  its use lays), never its Spread or Penetrate, which stay the drum's, nor its tags; a buff carries
-  nothing; then the drum's shots reaching every foe, no area riding them. The last component used
-  is the machine's for the skirmish, a reboot leaving it as it was.
+  skirmish, a weapon or a debuff whose name is another's than the use's, merged into a weapon or
+  debuff use as it is committed, before the drum makes it the shot: every keyword it carries, Rapid
+  and Instant among them, a number adding to the use's own and plain where either carries it plain,
+  and every rule it prints (the die's star), a count adding to the use's own and the step it is read
+  in coming with it, a flag or a named status the use already has standing as it is; a piece a
+  branch remakes merges as its form. The use's kind, reach, number, heat, strikes, costs and tags
+  stay its own, and a Spread or Penetrate carried falls away with the use's own (the drum, below);
+  a buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
+  component used is the machine's for the skirmish, a reboot leaving it as it was.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). A direction may be back in design, a planned draft:
   kept in content, its depth and its steps' effects unchecked against the engine, and never
@@ -1743,9 +1745,9 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   keywords and effects it lacks). The
   Cottonmouth's replaces the shot of every weapon and equipment it aims at a foe whole, first,
   under every other change (Indirect,
-  a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept),
-  Penetrate 1 when aimed at the back rank and Spread 1 at the front, shown on the die over the foe
-  it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
+  a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
+  Spread and Penetrate, its shape being the shot's whole), Penetrate 1 when aimed at the back rank
+  and Spread 1 at the front, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
   damage runs with its heat, half at no heat to double at its maximum along a straight line, a
   multiply after every add and held at double past the maximum, read at the heat it holds as a
   shot begins (before a Vents all shot fires it); the die's number and the bot read it the same

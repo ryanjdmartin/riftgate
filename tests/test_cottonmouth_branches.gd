@@ -1,15 +1,17 @@
 extends TestCase
 
-## The Cottonmouth's branches (Ryan, 28 November), on synthetic passives and pieces: Stalker I's
+## The Cottonmouth's branches (Ryan, 28 and 29 November), on synthetic passives and pieces: Stalker I's
 ## Caustic Coating gained as a weapon's use switches shape (Spread at the front rank, Penetrate at the
 ## back) from the last use's, none after a use with no shape; the coating's pierce, a point of armour a
 ## stack on every hit, and its flat +2 on a hit that leaves no armour, an area's hit included; Stalker
-## II's three strikes where only the target would be hit; Spitter I's carry of the last used
-## component's keywords (a number adding to the use's own, Spread and Penetrate left to the drum, a
-## gate with its keyword, Rapid riding) and its printed rules, nothing from a component of the same
-## name or a buff; Spitter II's shots on every foe, no area riding them; and the machine's memory of
-## its last use carried by a copy. The statuses are the engine's; the passives and their numbers are
-## the test's.
+## II's three strikes where only the target would be hit; Spitter I's carry, the last used weapon or
+## debuff of another name merged whole into the use (Face.merge_from: every keyword, a number adding to
+## the use's own, plain where either carries it plain, and every rule the star shows, a count adding
+## and its step with it), never from a buff or a piece of the same name, the drum dropping a carried
+## Spread and Penetrate as it drops the use's own, into a piece's form as a branch remakes it, read by
+## the Swap's second target and the Lure's arrows, through a reboot and never into the next skirmish;
+## Spitter II's shots on every foe, no area riding them; and the machine's memory of its last use
+## carried by a copy. The statuses are the engine's; the passives and their numbers are the test's.
 
 const L := Face.Reach.DIRECT
 const I := Face.Reach.INDIRECT
@@ -27,6 +29,16 @@ const SPITTER_II := {"id": "test_spitter_2", "name": "Test Spitter II", "descrip
 const SHAPES := {"id": "test_shapes", "name": "Test Shapes", "description": "", "effects": [
 	{"trigger": "static", "effect": "grant_keyword", "value": "penetrate", "when": "target_rank", "rank": "back", "number": 1},
 	{"trigger": "static", "effect": "grant_keyword", "value": "cleave", "when": "target_rank", "rank": "front", "number": 1}]}
+## A whole drum: every weapon and debuff aimed at a foe as its shot, Indirect, 3, heat 3, with the shape
+## of the rank it is aimed at.
+const DRUM := {"id": "test_drum", "name": "Test Drum", "description": "", "effects": [
+	{"trigger": "static", "effect": "rewrite_weapon", "value": 3, "reach": "indirect", "heat": 3, "tag": "ballistic"},
+	{"trigger": "static", "effect": "grant_keyword", "value": "penetrate", "when": "target_rank", "rank": "back", "number": 1},
+	{"trigger": "static", "effect": "grant_keyword", "value": "cleave", "when": "target_rank", "rank": "front", "number": 1}]}
+## A branch remaking two pieces whole (piece_form, the Prairie Dog's pattern).
+const FORMS := {"id": "test_forms", "name": "Test Forms", "description": "", "effects": [
+	{"trigger": "static", "effect": "piece_form", "entry": "embers", "name": "Embers Form", "face": {"kind": "attack", "reach": "indirect", "power": 1, "keywords": ["cryo"], "cryo": 2, "heat": 0}},
+	{"trigger": "static", "effect": "piece_form", "entry": "plain", "name": "Plain Form", "face": {"kind": "attack", "reach": "indirect", "power": 5, "keywords": ["sap"], "sap": 2, "heat": 1}}]}
 
 
 func _gun(power: int, id: String, kws: Array = []) -> Face:
@@ -148,14 +160,14 @@ func test_a_target_with_company_in_its_shape_takes_one() -> void:
 	assert_true(lf.has(K.CLEAVE), "with the shape's Spread")
 
 
-func test_spitter_carries_the_last_components_keywords_a_number_adding() -> void:
+func test_spitter_merges_the_last_components_keywords_a_number_adding() -> void:
 	var embers := _gun(1, "embers", [K.ABLATE, K.BRITTLE, K.CLEAVE])
 	embers.ablate = 2
 	embers.brittle = 1
 	embers.cleave = 2
-	var flak := _gun(2, "flak", [K.BRITTLE])
+	var flak := _gun(2, "flak", [K.BRITTLE, K.CLEAVE])
 	flak.brittle = 2
-	var flak2 := _gun(2, "flak", [K.BRITTLE])
+	var flak2 := _gun(2, "flak", [K.BRITTLE, K.CLEAVE])
 	flak2.brittle = 2
 	var u := _mech([embers, flak, flak2], [SPITTER_I])
 	var foe := _foe()
@@ -166,11 +178,35 @@ func test_spitter_carries_the_last_components_keywords_a_number_adding() -> void
 	var lf := sk.live_face(ms, ms.face(), foe)
 	assert_eq(lf.number_of(K.ABLATE), 2, "its Ablate rides the flak")
 	assert_eq(lf.number_of(K.BRITTLE), 3, "and its Brittle adds to the flak's own (his: \"add, not replace\")")
-	assert_false(lf.has(K.CLEAVE), "its Spread left to the drum (his: \"Spread and penetrate should still be ignored\")")
+	assert_eq(lf.number_of(K.CLEAVE), 3, "everything merges, Spread too, with no drum to drop it (his: \"grab everything on the previous one\")")
+	assert_eq([lf.power, lf.component], [2, "flak"], "the use's own number and name")
+	assert_eq(flak.number_of(K.BRITTLE), 2, "the die keeps the flak as printed")
 	assert_true(_use(sk, 1, foe), "the flak")
 	ms.face_index = 2
 	assert_eq(sk.live_face(ms, ms.face(), foe).number_of(K.BRITTLE), 2, "a flak after a flak: one name, nothing carried")
 	assert_eq(sk.live_face(ms, ms.face(), foe).number_of(K.ABLATE), 0, "and nothing from the embers before it")
+
+
+func test_the_drum_drops_a_carried_spread_and_penetrate_as_it_drops_the_uses_own() -> void:
+	var spray := _gun(1, "spray", [K.CLEAVE, K.PENETRATE, K.ABLATE])
+	spray.cleave = 4
+	spray.penetrate = 4
+	spray.ablate = 1
+	var u := _mech([spray, _gun(2, "plain")], [DRUM, SPITTER_I])
+	var front := _foe()
+	var back := _foe(30, 0, true)
+	var sk := _fight([u], [front, back])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	var own := sk.live_face(ms, ms.face(), back)
+	assert_true(own.number_of(K.PENETRATE) == 1 and not own.has(K.CLEAVE), "the spray's own Spread and Penetrate gone: at the back, the drum's Penetrate 1 alone")
+	assert_true(_use(sk, 0, front), "the spray")
+	ms.face_index = 1
+	var at_front := sk.live_face(ms, ms.face(), front)
+	assert_true(at_front.number_of(K.CLEAVE) == 1 and not at_front.has(K.PENETRATE), "carried to the front: the drum's Spread 1, the spray's Spread and Penetrate dropped (his: \"the drum should always be ignoring those\")")
+	var at_back := sk.live_face(ms, ms.face(), back)
+	assert_true(at_back.number_of(K.PENETRATE) == 1 and not at_back.has(K.CLEAVE), "at the back: the drum's Penetrate 1")
+	assert_eq([at_front.power, at_front.heat, at_front.number_of(K.ABLATE)], [3, 3, 1], "the drum's shot, the spray's Ablate riding")
 
 
 func test_spitter_carries_a_gate_rapid_and_printed_rules_and_nothing_from_a_buff() -> void:
@@ -198,6 +234,135 @@ func test_spitter_carries_a_gate_rapid_and_printed_rules_and_nothing_from_a_buff
 	ms.face_index = 3
 	lf = sk.live_face(ms, ms.face(), foe)
 	assert_true(not lf.has(K.RAPID) and not lf.ignores_armour, "the buff is the last used now, and it carries nothing")
+
+
+func test_a_carried_count_adds_and_its_step_comes_with_it() -> void:
+	var coriolis := _gun(2, "coriolis")
+	coriolis.power_per_missing = 1
+	coriolis.per_missing = 5
+	var twin := _gun(2, "twin")
+	twin.power_per_missing = 1
+	twin.per_missing = 10
+	var u := _mech([coriolis, twin, _gun(2, "plain")], [SPITTER_I])
+	var foe := _foe()
+	var sk := _fight([u], [foe])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, foe), "the Coriolis-like gun")
+	ms.face_index = 2
+	var plain := sk.live_face(ms, ms.face(), foe)
+	assert_eq([plain.power_per_missing, plain.per_missing], [1, 5], "the plain gun takes the rule with its step")
+	ms.face_index = 1
+	var both := sk.live_face(ms, ms.face(), foe)
+	assert_eq([both.power_per_missing, both.per_missing], [2, 10], "one with the rule already: the count adds, its own step stands")
+
+
+func test_a_carried_swap_takes_its_second_target_and_a_carried_lure_its_arrows() -> void:
+	var translocator := _gun(0, "translocator", [K.SHOCK])
+	translocator.swaps = true
+	var whistle := _gun(0, "whistle", [K.LURE])
+	whistle.braces = 1
+	var u := _mech([translocator, whistle, _gun(2, "plain")], [SPITTER_I])
+	var ally := _mech([_gun(1, "ally_gun")])
+	var a := _foe()
+	var b := _foe()
+	var sk := _fight([u, ally], [a, b])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	ms.assigned = false
+	assert_true(sk.assign(0, a, b), "the translocator swaps two")
+	ms.face_index = 2
+	ms.assigned = false
+	assert_true(sk.needs_second(ms), "the plain gun carries the Swap: it takes a second target")
+	assert_false(sk.assign(0, a), "and is refused without one")
+	assert_true(sk.assign(0, a, b), "and spent with one")
+	assert_true(_use(sk, 1, a), "the whistle")
+	ms.face_index = 2
+	ms.assigned = false
+	a.target = sk.mechs[1]
+	assert_true(sk.lure_turns(ms, a).has(a), "the plain gun carries the Lure: the foe aiming at the ally would turn")
+	assert_eq(sk.live_face(ms, ms.face(), a).braces, 1, "and the whistle's brace")
+
+
+func test_spitter_merges_into_a_pieces_form_from_the_last_ones() -> void:
+	var embers := _gun(1, "embers", [K.ABLATE])
+	embers.ablate = 2
+	var u := _mech([embers, _gun(2, "plain")], [FORMS, SPITTER_I])
+	var foe := _foe()
+	var sk := _fight([u], [foe])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, foe), "the embers, as the branch remakes them")
+	ms.face_index = 1
+	var lf := sk.live_face(ms, ms.face(), foe)
+	assert_eq([lf.power, lf.number_of(K.SAP)], [5, 2], "the plain gun fires as its form")
+	assert_eq(lf.number_of(K.CRYO), 2, "with the embers' form merged in")
+	assert_false(lf.has(K.ABLATE), "never their printed Ablate, which no use of them fires")
+
+
+func test_the_carry_survives_a_reboot_and_ends_with_the_skirmish() -> void:
+	var embers := _gun(1, "embers", [K.ABLATE])
+	embers.ablate = 2
+	var u := _mech([embers, _gun(2, "plain")], [SPITTER_I])
+	var sk := _fight([u], [_foe()])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, sk.field_foes()[0]), "the embers")
+	sk.end_round()
+	sk.start_round()
+	assert_true(sk.reboot_mech(0), "a reboot")
+	sk.end_round()
+	sk.start_round()
+	ms.face_index = 1
+	assert_eq(sk.live_face(ms, ms.face(), sk.field_foes()[0]).number_of(K.ABLATE), 2, "the embers are still the last used (his lean, confirmed: \"Your two leans are correct\")")
+	var next := _fight([u], [_foe()])
+	var ns: Skirmish.MechState = next.mechs[0]
+	ns.face_index = 1
+	assert_eq(next.live_face(ns, ns.face(), next.field_foes()[0]).number_of(K.ABLATE), 0, "a new skirmish: nothing used in it yet")
+
+
+func test_the_merge_keeps_the_use_its_own_and_lands_a_keyword_wherever_either_would() -> void:
+	var prev := Face.attack(9, Face.Reach.EVERY_FOE, [K.RAPID])
+	prev.heat = 5
+	prev.cooldown = 2
+	prev.strikes = 3
+	prev.volatile = 4
+	prev.shield_cost = 2
+	prev.tags = ["melee"]
+	prev.component = "prev"
+	var f := _gun(2, "cur")
+	f.heat = 1
+	f.merge_from(prev)
+	assert_true(f.has(K.RAPID), "the keyword lands")
+	assert_eq([f.power, f.reach, f.heat, f.cooldown, f.strikes, f.volatile, f.shield_cost, f.component], [2, I, 1, -1, 1, 0, 0, "cur"], "what the use is and costs stays its own")
+	assert_true(f.tags.is_empty(), "and its tags, properties not effects (his)")
+	var gated := _gun(1, "gated", [K.SUPPRESS])
+	gated.gates = {"suppress": {"when": "target_status", "status": "brittled"}}
+	var open := _gun(1, "open", [K.SUPPRESS])
+	var g := gated.duplicate_face()
+	g.merge_from(open)
+	assert_true(g.gates.is_empty(), "plain on the last one: plain, landing wherever either would")
+	var o := open.duplicate_face()
+	o.merge_from(gated)
+	assert_true(o.gates.is_empty(), "plain on the use: plain")
+	var c := _gun(1, "c")
+	c.merge_from(gated)
+	assert_true(c.has(K.SUPPRESS) and c.gates.has("suppress"), "a keyword the use lacks comes with its gate")
+
+
+func test_every_rule_the_star_shows_is_one_the_merge_carries() -> void:
+	for field in Face.RULE_FIELDS:
+		var f := Face.attack(1, I)
+		match typeof(f.get(field)):
+			TYPE_BOOL:
+				f.set(field, true)
+			TYPE_INT:
+				f.set(field, 2)
+			TYPE_STRING:
+				f.set(field, "brittled")
+			TYPE_ARRAY:
+				f.set(field, [{"status": "hardened", "stacks": 1, "cap": 0}])
+		assert_true(f.has_unique_rule(), "%s shows the star" % field)
+		var g := Face.attack(1, I)
+		g.merge_from(f)
+		assert_eq(g.get(field), f.get(field), "%s is carried" % field)
 
 
 func test_spitter_ii_turns_every_shot_on_every_foe_and_no_area_rides() -> void:

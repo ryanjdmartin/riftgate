@@ -2101,11 +2101,11 @@ static func reads_intent(u, face: Face = null) -> bool:
 ## The component as it is right now for this machine: its own entry, unless a live passive
 ## changes its reach or grants it a keyword, in
 ## which case a copy carrying all of it. What the resolver spends, the bot weighs and the
-## screen draws; the die keeps the real one.
-static func effective_face(u, face: Face, target = null) -> Face:
+## screen draws; the die keeps the real one. `carried`, the piece its use carries in (rewritten).
+static func effective_face(u, face: Face, target = null, carried: Face = null) -> Face:
 	if face == null:
 		return null
-	var base := rewritten(u, face)
+	var base := rewritten(u, face, carried)
 	var r := effective_reach(u, face)
 	var granted := granted_keywords(u, base, target)
 	if raging(u) and base.component == rage_piece(u) and not base.has(Face.Keyword.INSTANT) and not granted.has(Face.Keyword.INSTANT):
@@ -2204,7 +2204,7 @@ static func effective_face(u, face: Face, target = null) -> Face:
 
 
 ## Does a live effect carry the machine's last used component into its use (carry_last, static: the
-## Cottonmouth's Spitter I, Ryan, 28 November; Skirmish._carried)?
+## Cottonmouth's Spitter I, Ryan, 28 November; Skirmish.carried_from)?
 static func carries_last(u) -> bool:
 	for pair in _taking_part(u, "static", null):
 		if str(pair[0].get("effect", "")) == "carry_last":
@@ -2300,12 +2300,19 @@ static func grants_spill(u, face: Face, target = null) -> bool:
 
 ## An entry spent at a foe as a live rewrite fires it (the Cottonmouth's Adaptive Munitions Drum,
 ## Ryan's go of 19 October): every weapon and debuff leaves as the drum's shot, its number flat, its reach and its heat
-## the rewrite's, one blow, its tag added, and its keywords, rules and other tags kept. Any
-## other entry, or none, is the face itself. Read first, under every other passive's change.
-static func rewritten(u, face: Face) -> Face:
+## the rewrite's, one blow, its tag added, and its keywords, rules and other tags kept but its own
+## Spread and Penetrate (the drum's shape is the shot's whole). Any other entry, or none, is the
+## face itself. Read first, under every other passive's change. `carried` is the piece a use
+## carries in (Spitter I's, Skirmish.carried_from): a weapon or a debuff, merged into a weapon or a
+## debuff as its form, before the drum makes it the shot.
+static func rewritten(u, face: Face, carried: Face = null) -> Face:
 	face = piece_form(u, face)
 	if face == null or not face.is_attack():
 		return face
+	var from := piece_form(u, carried)
+	if from != null and from.is_attack():
+		face = face.duplicate_face()
+		face.merge_from(from)
 	# Read alone, never through every static effect's gate: a reach condition asks the reach,
 	# and the reach asks this (so a rewrite never keys on reach, as set_reach never does).
 	for m in live(u):
@@ -2365,6 +2372,11 @@ static func _rewrite(face: Face, eff: Dictionary) -> Face:
 		c.reach = rr
 	c.heat = maxi(0, int(eff.get("heat", c.heat)))
 	c.strikes = 1
+	# The drum's shape is the shot's whole (Ryan, 28 October: "it forces the weapon into its own shape";
+	# 29 November: "the drum should always be ignoring those"): a piece's own Spread and Penetrate fall
+	# away, and the drum's grants lay its shape by the rank aimed at.
+	c.remove_keyword(Face.Keyword.CLEAVE)
+	c.remove_keyword(Face.Keyword.PENETRATE)
 	var tag := str(eff.get("tag", ""))
 	if not tag.is_empty() and not c.tags.has(tag):
 		c.tags.append(tag)

@@ -1370,77 +1370,29 @@ func charge_lands(ms: MechState) -> bool:
 	return false
 
 
-## The entry as this machine spends it at this foe: Effects.effective_face, then what reads the
-## field and the machine's last use (the Cottonmouth's branches, Ryan, 28 November): Spitter I's
-## carry of the last used component's keywords and rules, and Stalker II's strikes where only the
-## target would be hit. The spend, the die over a foe and the bot all read it here. `raw` is the
-## entry as printed (or charged), never an effective copy.
+## The entry as this machine spends it at this foe: Effects.effective_face, the piece its last use
+## carries in where Spitter I says so (carried_from), then Stalker II's strikes where only the target
+## would be hit (the Cottonmouth's branches, Ryan, 28 November). The spend, the die over a foe, the
+## Swap's second target, the Lure's arrows and the bot all read it here. `raw` is the entry as
+## printed (or charged), never an effective copy.
 func live_face(ms: MechState, raw: Face, target = null) -> Face:
-	var f := Effects.effective_face(ms.unit, raw, target if target is Foe else null)
-	if f == null or not f.is_attack():
-		return f
-	f = _carried(ms, raw, f)
-	if target is Foe:
+	var f := Effects.effective_face(ms.unit, raw, target if target is Foe else null, carried_from(ms, raw))
+	if f != null and f.is_attack() and target is Foe:
 		f = _alone_strikes(ms, f, target)
 	return f
 
 
-## Spitter I (the Cottonmouth's, Ryan, 28 November: "Commit: If the last used component had a different
-## name than this one, add its keywords and unique effects to this commit"): the component this machine
-## used last this skirmish, as printed, adds its keywords to the use, a number adding to the use's own
-## (his: "add, not replace"), each with its gate, and the rules it prints (Face.has_unique_rule's that
-## a shot can carry). Spread and Penetrate stay the drum's (his: "Spread and penetrate should still be
-## ignored"). Rapid and Instant ride like any keyword (his: "we have to watch the Rapid interaction").
-## Two of one component share its name and carry nothing; a buff's grant is its own use's.
-func _carried(ms: MechState, raw: Face, f: Face) -> Face:
-	if not Effects.carries_last(ms.unit) or ms.last_entry < 0 or ms.die == null or ms.last_entry >= ms.die.faces.size():
-		return f
+## Spitter I (the Cottonmouth's, Ryan, 29 November: "Commit: If the last used component was a weapon or
+## debuff, and had a different name than this component, add its keywords and unique effects to this
+## one"): the last component this machine used this skirmish, a reboot between or not, when it is
+## another than `raw`; null when it is the same, when nothing was used yet or when the machine carries
+## nothing. The pipeline merges it in, weapon or debuff into weapon or debuff (Effects.rewritten:
+## "grab everything on the previous one and merge it with the current one").
+func carried_from(ms: MechState, raw: Face) -> Face:
+	if raw == null or not Effects.carries_last(ms.unit) or ms.die == null or ms.last_entry < 0 or ms.last_entry >= ms.die.faces.size():
+		return null
 	var prev: Face = ms.die.faces[ms.last_entry]
-	if prev == null or prev.kind == Face.Kind.BLANK or prev.component.is_empty() or raw == null or prev.component == raw.component:
-		return f
-	var c := f.duplicate_face()
-	var carried := false
-	for kw in prev.keywords:
-		if kw == Face.Keyword.CLEAVE or kw == Face.Keyword.PENETRATE:
-			continue
-		if not (Face.ANY_KEYWORDS.has(kw) or (c.is_attack() != Face.SUPPORT_KEYWORDS.has(kw))):
-			continue
-		var had := c.has(kw)
-		var own := c.number_of(kw)
-		c.add_keyword(kw)
-		if Face.NUMBER_FIELDS.has(kw):
-			c.set_number(kw, (own if had else 0) + prev.number_of(kw))
-		var gname: String = Face.KEYWORD_NAMES.get(kw, "")
-		if not had and prev.gates.has(gname):
-			c.gates[gname] = prev.gates[gname]
-		carried = true
-	# The rules it prints that ride a shot (bible section 6's star): what the hits ignore, read off the
-	# foe, consume, hold or finish, and what the use lays on its own machine.
-	if prev.ignores_armour or prev.ignores_ward or prev.ignores_barrier:
-		c.ignores_armour = c.ignores_armour or prev.ignores_armour
-		c.ignores_ward = c.ignores_ward or prev.ignores_ward
-		c.ignores_barrier = c.ignores_barrier or prev.ignores_barrier
-		carried = true
-	if prev.power_per_missing > 0:
-		if c.power_per_missing <= 0:
-			c.per_missing = prev.per_missing
-		c.power_per_missing += prev.power_per_missing
-		carried = true
-	if not prev.consumes.is_empty() and c.consumes.is_empty():
-		c.consumes = prev.consumes
-		c.per_consumed = prev.per_consumed
-		carried = true
-	if not prev.holds.is_empty() and c.holds.is_empty():
-		c.holds = prev.holds
-		carried = true
-	if prev.finisher > 1 and prev.finisher > c.finisher:
-		c.finisher = prev.finisher
-		carried = true
-	for field in ["braces", "self_ablate", "kill_rerolls", "ammo_per_foe_hit"]:
-		if int(prev.get(field)) > 0:
-			c.set(field, int(c.get(field)) + int(prev.get(field)))
-			carried = true
-	return c if carried else f
+	return prev if prev != null and prev.component != raw.component else null
 
 
 ## Stalker II (the Cottonmouth's, Ryan, 28 November: "Commit: If only the target would be hit, fire as
@@ -1557,7 +1509,7 @@ func swap_targets(first: Foe, carries: bool = false, by: MechState = null) -> Ar
 ## Does this entry, spent now, take a second target (a Swap)?
 func needs_second(ms: MechState) -> bool:
 	var f := ms.face()
-	return f != null and Effects.effective_face(ms.unit, f).swaps
+	return f != null and live_face(ms, f).swaps
 
 
 ## Whether this machine's Swap carries a rider beside it (the Combat Translocator's Shock; Ryan,
@@ -1568,7 +1520,7 @@ func swap_carries(ms: MechState) -> bool:
 	var f := ms.face()
 	if f == null:
 		return false
-	var ef := Effects.effective_face(ms.unit, f)
+	var ef := live_face(ms, f)
 	return ef.swaps and not ef.keywords.is_empty()
 
 
@@ -1590,7 +1542,7 @@ func targets_for_face(ms: MechState, f: Face) -> Array[Foe]:
 				continue
 			if anyone or in_direct_reach(foe):
 				out.append(foe)
-	var ef := Effects.effective_face(ms.unit, f)
+	var ef := live_face(ms, f)
 	# A Swap moves its target, and a massive foe fills its column and stays (the Dingo's row).
 	# A Swap that carries a rider beside it may still name a foe it cannot move (the Combat
 	# Translocator's Shock, Ryan, 11 November: "not dead versus ... massives and bosses that can't
@@ -4507,7 +4459,7 @@ func _lured(ms: MechState, aimed: Foe) -> Array[Foe]:
 		aimed = targets[0]
 	if aimed == null or not targets.has(aimed):
 		return out
-	var ef := Effects.effective_face(ms.unit, f, aimed)
+	var ef := live_face(ms, f, aimed)
 	if not ef.has(Face.Keyword.LURE):
 		return out
 	for foe in ridden_by(ef, aimed, ms):
