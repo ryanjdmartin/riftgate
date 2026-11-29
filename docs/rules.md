@@ -500,7 +500,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   that lands as the enemy's turn replays, or under a codex, opens nothing. The whole die as the
   fight has it is the die's double-tap; as it stands between fights, the codex's (double-tap the
   machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
-  a foe's move carries (Every Machine, Countdown, Last Act and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
+  a foe's move carries (Every Machine, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
   wears one colour on the die, on its chip and in text, its group's: heat's red-orange for
@@ -1441,12 +1441,12 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   whole field's fire every other round at the most.
 - **Its target**, for a move aimed at one machine, drawn as the round opens and shown as its
   arrow: any machine, level, unless the move carries a word for whom it goes for. The words
-  are the strongest and the weakest (the most and the least hull and shield together), the
+  are the sturdiest and the flimsiest (the most and the least Shield and Hull together), the
   hottest (the most heat) and the most buffed (the most stacks of buffs). A tie is drawn level
   among the tied, so a field that is level picks anyone and no word falls back on another.
   The word is the move's: a foe has none of its own, and one may carry a seeking breath and a
   plain claw. The Red Dragon's Breath and the Black Mage's Fire and Flare go for the hottest
-  and the Djinn's Unmake for the most buffed; no move carries the strongest or the weakest
+  and the Djinn's Unmake for the most buffed; no move carries the sturdiest or the flimsiest
   yet. A move at every machine or at nobody (a brace, a regrow, a rally, a scorch all) draws no
   pick and shows no arrow; one on one of its own draws its pick there (below). A
   machine that stands Exposed comes before every word (Exposed, above). The
@@ -1966,7 +1966,7 @@ a stat.
   by the share still standing: its rating's strike times the heads it holds over the heads it took the
   field with, rounded down, at least 1; grown past that count, its rating and no more. The gate is the look
   and the bar's name; the whole wall is the target, so no line plugs it.
-- **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, weakest, strongest or slowest; never
+- **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, flimsiest, sturdiest or slowest; never
   the Prairie Dog, never a machine another hunter already hunts), keep it while it stands, and
   walk to stand beside it; a hunter that finds every machine hunted pushes for the wall
   as a pusher does until one is free, and turns on it then (the log says so). One hunter a
@@ -2302,7 +2302,7 @@ and nothing scales a pack.
   has none its pushing patrols and formations by their ratings); `lead`, a foe id in
   the grid whose sprite the pack wears, an elite composition's its elite (absent: the first in
   reading order, front left to right, then back); `hunts`, the caveat its pack hunts by
-  (nearest, weakest, strongest or slowest; absent: it pushes), never on an escort, which
+  (nearest, flimsiest, sturdiest or slowest; absent: it pushes), never on an escort, which
   walks with its boss; a foe carries no hunt and no ring; `ramp`, `[lo, hi]`, the
   Convergences it is dealt at, both held (absent: every one): a battle, the quick campaign and the
   Fractures' elites deal only the compositions whose gate holds their ramp, and where a domain's

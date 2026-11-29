@@ -1728,7 +1728,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		# November: a fall is a short list of steps), and the foe's own page says the rest.
 		var la := foe.fall()
 		var strikes := Foe.is_attack_action(la)
-		var said := "Ability, Last Act: %s" % str(la.get("name", ""))
+		var said := "Ability, %s: %s" % [str(ContentDB.load_default().vocabulary.get("last_act", {}).get("name", "")), str(la.get("name", ""))]   # the term's own word, content's (Last Gasp, 28 November)
 		if strikes:
 			said += ", %d%s" % [foe.damage_of(la), (" at %s" % str(ContentDB.load_default().vocabulary.get("all", {}).get("name", ""))) if Array(la.get("keywords", [])).has("all") else ""]
 		rows.append(["skull", str(foe.damage_of(la)) if strikes else "", said, Palette.ENEMY, "ability"])
@@ -2147,8 +2147,9 @@ func _mech_rows(i: int) -> Array:
 			abilities.append([glyph, count, "Ability, " + named, colour, "ability"])
 		elif id == "phasing":
 			# Phased on its way (15 November: granted as the round ends): a status to come, so a
-			# preview chip, as a rally's Empowered is on a foe.
-			rows.append(status_row(id, glyph, "", "Phased as this round ends, if it stands", colour, "preview"))
+			# preview chip, as a rally's Empowered is on a foe. The wait is its own term, its tip
+			# "Round End: Gain Phased." (Ryan's mark of 28 November, B), so its name is all it says.
+			rows.append(status_row(id, glyph, "", str(d[0]), colour, "preview"))
 		elif id == "swallowing":
 			# Swallowed on its way (22 November: it lands as the round ends): a preview chip, its count the rounds it will be out.
 			rows.append(status_row(id, glyph, str(stacks), "Swallowed %d as this round ends" % stacks, colour, "preview"))

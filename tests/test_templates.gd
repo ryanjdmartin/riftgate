@@ -8,7 +8,7 @@ extends TestCase
 ## the values the code gives, in the form its count picks. Synthetic templates where the rule is
 ## the filling's, never an entry's words.
 
-const PREFIXES := ["rule", "entry", "readout", "target", "kind", "gate", "rank", "cost", "hold", "state", "move", "aim", "when", "foe_target", "term", "count", "self", "ability"]
+const PREFIXES := ["rule", "entry", "readout", "target", "kind", "gate", "rank", "cost", "hold", "state", "move", "aim", "when", "foe_target", "term", "count", "self", "ability", "hunt"]
 
 
 ## Every template id written out in the engine's and the screens' code.
@@ -44,6 +44,8 @@ func _by_engine_word() -> Dictionary:
 		out["aim." + str(w)] = true
 	for w in Foe.WHENS:
 		out["when." + str(w)] = true
+	for w in ContentDB.HUNT_CAVEATS:
+		out["hunt." + str(w)] = true   # a hunter's caveat on the map, its word the aim's (28 November)
 	for k in EntryReadout.MOVE_TARGETS.values():
 		if str(k) != "every_machine":   # said by the term's name (Every Machine)
 			out["foe_target." + str(k)] = true

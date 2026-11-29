@@ -31,7 +31,7 @@
       "actions": [
         { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "A knife from the crowd for {damage}.", "status": "implemented" },
         { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Raises a scrap shield over its neighbours: armour +{value} on itself and every foe beside it, until their next turn.", "status": "implemented" },
-        { "id": "warcry", "name": "Warcry", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" }
+        { "id": "warcry", "name": "Warcry", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "They have ranks. We do not know how they decide them. We suspect volume."
     },
@@ -53,29 +53,29 @@
       "hp": 7, "attack": 3, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
         { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
-        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" }
+        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "You hear them before the sensors do."
     },
     {
       "id": "warg", "name": "Warg", "faction": "meadow", "tier": 2,
       "design": { "fantasy": "The dire wolf's bigger cousin, the hunter of the hurt. Tier two of the wolf line." },
-      "codex": "A bigger wolf that picks the weakest machine on the field and runs it down.",
+      "codex": "A bigger wolf that picks the flimsiest machine on the field and runs it down.",
       "hp": 4, "attack": 4, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
         { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
-        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" }
+        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "The wolves learned which of us limps."
     },
     {
       "id": "alpha_warg", "name": "Alpha Warg", "faction": "meadow", "tier": 3,
       "design": { "fantasy": "The alpha, the pack's commander. Tier three of the wolf line." },
-      "codex": "The pack's leader. Its howl lifts every foe on the field, it marks one machine for the whole pack to turn on, Exposed, and it hunts the weakest machine.",
+      "codex": "The pack's leader. Its howl lifts every foe on the field, it marks one machine for the whole pack to turn on, Exposed, and it hunts the flimsiest machine.",
       "hp": 5, "attack": 5, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
         { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
-        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" },
+        { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" },
         { "id": "mark_prey", "name": "Mark Prey", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The alpha marks its prey: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented" }
       ],
       "flavour": "When the big one howls, kill it or shield everyone. There is no third option."
@@ -763,7 +763,7 @@
       "actions": [
         {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented"},
         {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented"},
-        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: IT COOLED DOWN. IT DID NOT CALM DOWN."
     },
@@ -775,7 +775,7 @@
       "actions": [
         {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented"},
         {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 5, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented"},
-        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 3, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 3, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "The smell arrives a round before it does. Use the round."
     },
@@ -787,7 +787,7 @@
       "hp": 28, "attack": 12, "rank": "back", "movespeed": 3,
       "actions": [
         { "id": "chain_lightning", "name": "Chain Lightning", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "text": "Chain Lightning leaps across the line: {damage} to every machine.", "status": "implemented" },
-        { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Bloodlust: every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented" },
+        { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Bloodlust: Every Sprite gains {value} Empowered.", "status": "implemented" },
         { "id": "lightning_shield", "name": "Lightning Shield", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Lightning Shield: armour +{value} on every foe in the fight until their next turn.", "status": "implemented" }
       ],
       "flavour": "The little ones listen to it. That is the whole problem."
@@ -854,7 +854,7 @@
     {
       "id": "bane", "name": "The Bane", "faction": "peak", "elite": true,
       "design": {"fantasy": "Tolkien's Balrog by archetype, the shadow and flame on the mountain's bridge (Balrog is his coinage, so a name of ours: the Bane, for Durin's; Ryan, 3 November: \"Balrog yes\"). The Peak's hunter: it goes for the strongest, as it went for the wizard.", "niche": "Hunts the strongest machine, the fattest hull. Flame Whip burns, Shadow Blade is its great plain blow since Breach was cut (15 November), and below half Shadow and Flame scorches every machine. The tank is its prey, so the tank's heat is the question.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked. Not winged: its wings are the shadow's, and the Fell Rider is the winged hunter.", "sprite": "a colossal demon of shadow and fire, a mane of flame over a body of black smoke and cinder, a whip of fire in one hand and a sword of flame in the other, horned, drawn retro"},
-      "codex": "Shadow and flame, the size of a gate. It picks the strongest machine on the field and comes for it: a whip that leaves it ablating, a blade of shadow, and below half a fire that scorches everything. Keep the tank cool, or it is the first to go.",
+      "codex": "Shadow and flame, the size of a gate. It picks the sturdiest machine on the field and comes for it: a whip that leaves it ablating, a blade of shadow, and below half a fire that scorches everything. Keep the tank cool, or it is the first to go.",
       "hp": 54, "attack": 16, "armour": 1, "rank": "front", "size": 2, "movespeed": 2,
       "actions": [
         {"id": "flame_whip", "name": "Flame Whip", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["ablate"], "ablate": 2, "text": "The whip of flame: {damage}, and the machine Ablate ×2.", "status": "implemented"},
@@ -878,7 +878,7 @@
     {
       "id": "thunder_ape", "name": "The Thunder Ape", "faction": "peak", "elite": true,
       "design": {"fantasy": "Monster Hunter's Rajang by archetype, the golden ape of the volcano whose fury is lightning (Capcom's coinage, so a name of ours; Ryan, 3 November: a ubiquitous entry and unique, since the roster has few lightning foes; placed). Careful: his favourite series.", "niche": "Hunts the strongest machine, fast, as it goes for the biggest threat. Lightning Beam switches off the entry its target shows, the engine's nearest thing to a shock; Rampage is the multi-punch, three strikes at half; Golden Rage is the mode (Ryan's read, 4 November): for three rounds its blows hit 2 harder under a point of plate, until a quarter of its HP is knocked out of it, when it staggers and loses its next action, or a Suppress breaks it; a Purge strips it. So the round it roars is the window: shield through the gold, or burst it. Enemy Shock, telegraphed, is the bible's open question, and this is the foe to carry it when it is settled.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; its kit by his read of 4 November: \"the iconic moves are the spin, the multi-punch rampage, the lightning beam (which you have), and the cannonball dive. The golden rage is a mode, not an attack - it gets angry, transforms gaining power and armour, and transforms back after a time or getting staggered. It's a cycle that forces the player into a cycle of attack and defense, broken by a bold player with great timing. Not all of that translates into our game, but that's the read.\" Claude's translation: the mode a special (the golden effect: value its add, rounds its length, when calm so one rage at a time, weight 2 so it comes about a round in three while calm), the stagger the bold play's pay; Rampage the multi-punch; the beam kept; the Grab and Throw retired (a pin is Deviljho's). Left out of the three-move budget, for Ryan to swap in: the spin (a blow at every machine) and the cannonball dive (a dive from above). Every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked.", "sprite": "a hulking ape with a mane of black fur and two curling horns, lightning crackling between its fists and jaws, braced on its knuckles mid-charge, drawn retro"},
-      "codex": "A horned ape that spits lightning. It picks the strongest machine on the field and goes for it: a beam that jams the entry it shows, a rampage of three fists, and a roar that turns its fur gold. Gold, its blows hit harder and it wears a point of armour for three rounds, until a quarter of its HP is knocked out of it; then it staggers. Shield through the gold, or break it.",
+      "codex": "A horned ape that spits lightning. It picks the sturdiest machine on the field and goes for it: a beam that jams the entry it shows, a rampage of three fists, and a roar that turns its fur gold. Gold, its blows hit harder and it wears a point of armour for three rounds, until a quarter of its HP is knocked out of it; then it staggers. Shield through the gold, or break it.",
       "hp": 54, "attack": 16, "rank": "front", "movespeed": 3,
       "actions": [
         {"id": "lightning_beam", "name": "Lightning Beam", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "A beam of lightning: {damage}, and the entry it shows is Jammed until its machine reboots.", "status": "implemented"},
@@ -914,7 +914,7 @@
     {
       "id": "fell_rider", "name": "The Fell Rider", "faction": "marsh", "elite": true,
       "design": {"fantasy": "Tolkien's Nazgûl on the fell beast by archetype (his coinages, so a name of ours; Ryan, 3 November: \"Nazgul is good\", the mount his to settle: the fell beast is Claude's lean, winged, so the Marsh has a hunter that crosses the walls the team holds; the horse at tier one would be a second entry with the same kit, and neither mount the Witch-king at the gate, a blitz rather than a hunt). The Marsh's hunter now the Reaper wanders. The Black Rider was its working name until it met Megami Tensei's Fiend of that name.", "niche": "Winged, it crosses walls and water, and it hunts the strongest machine, the bearer. Its blade corrupts the entry shown, its shriek costs the team a reroll, and below half the Black Breath lands on every machine. A wall is no answer to it; the kill is.", "notes": "Landed 3 November as a placeholder kit on Ryan's marks; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py) until a render is picked. The mount settled 4 November (Ryan): the fell beast at every tier, since flying is its map identity, no horse at the lower tiers, and no Witch-king, whose silhouette is the Skeleton King's.", "sprite": "a black-cloaked rider with no face in its hood astride a vast leathery winged beast with a long neck and a toothed maw, a long pale blade in its hand, drawn retro"},
-      "codex": "A rider with no face on a beast with wings. Walls and water are nothing to it, and it comes for the strongest machine on the field: a blade that corrupts the entry it shows, a shriek that takes a reroll from the team and saps every machine, and below half a breath that reaches everything. There is no hiding from it; kill it.",
+      "codex": "A rider with no face on a beast with wings. Walls and water are nothing to it, and it comes for the sturdiest machine on the field: a blade that corrupts the entry it shows, a shriek that takes a reroll from the team and saps every machine, and below half a breath that reaches everything. There is no hiding from it; kill it.",
       "hp": 48, "attack": 16, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
         {"id": "fell_blade", "name": "Fell Blade", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A pale blade: {damage}, and the entry it shows is corrupted.", "status": "implemented"},
@@ -1000,7 +1000,7 @@
       "actions": [
         {"id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A claw, for {damage}.", "status": "implemented"},
         {"id": "mend", "name": "Mend", "kind": "defend", "effect": "heal", "value": 4, "weight": 1, "when": "ally_hurt", "text": "It licks the wound: heals the most hurt of its own for {value} HP.", "status": "implemented"},
-        {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "A roar: every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "A roar: Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix L, amended: he brought a friend."
     },
@@ -1049,7 +1049,7 @@
       "parts": ["piercing_eye", "prising_eye"], "guard": "all", "regrow_parts": 3,
       "actions": [
         {"id": "haft", "name": "Haft", "kind": "attack", "weight": 2, "text": "The haft comes down for {damage}.", "status": "implemented"},
-        {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Its eyes blaze: every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"},
+        {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Its eyes blaze: Every Sprite gains {value} Empowered.", "status": "implemented"},
         {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "countdown": 2, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It rises, and falls two rounds on: {damage} to every machine.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the axe in the dune is not a landmark. Report it as hostile."
@@ -1329,7 +1329,7 @@
       "hp": 18, "attack": 10, "rank": "back", "movespeed": 1,
       "actions": [
         {"id": "lash", "name": "Lash", "kind": "attack", "weight": 2, "text": "A whip of light, for {damage}.", "status": "implemented"},
-        {"id": "goad", "name": "Goad", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every foe on the field hits {value} harder, itself too, fading by half each round.", "status": "implemented"}
+        {"id": "goad", "name": "Goad", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: shoot the rider. The rest follows, eventually."
     },

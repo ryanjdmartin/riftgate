@@ -44,7 +44,7 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
 - **As written:**
   - Brittle: "When Hit: +1 damage received per stack ({N}). / Turn Start: Reduce stacks by half, rounded down."
   - Shocked: "Hit By Weapon: If targeted, consume to double damage received, before applying defensive effects. / Conducts Chain."
-  - Golden: "Attacks Gain: / Hit: +2 damage dealt. / +1 Armour. / Gain Suppressed upon losing 25% Max HP since the start of the effect. / On Suppressed: Reduce stacks to 0. / Turn End: Reduce stacks by 1."
+  - Golden: "Attacks Gain: / Hit: +2 damage dealt. / +1 Armour. / Gain Suppressed upon losing 25% Max HP since the start of the effect. / Suppressed: Reduce stacks to 0. / Turn End: Reduce stacks by 1."
   - Penetrate: "Also hits all other Sprites in the same column, dealing {N} damage."
 
 ## 2. The rules
@@ -81,36 +81,44 @@ its carrier says `{self}`.
 - "Its weapons deal +1 damage to a foe carrying Cryo." → "{self}'s weapons deal +1 damage to a Sprite carrying Cryo."
 - "Hit: Change intended target to this Frame." (Lure) → "Hit: Change intended target to {self}.", on the Nemesis's die "to the Nemesis"
 
-**4. The player is "you".**
-The two halves of a round are "your turn" and "the Sprites' turn".
-- "at the end of the player's turn" → "at the end of your turn"
+**4. A round's halves are the Frames' turn and the Sprites' turn.**
+Each side by rule 1's word, on the map as in a skirmish (his note of 28 November: "The Frames'
+turn"); "you" stays for the player where a line needs one ("the packs you kill"). Ally and enemy
+stay out, rule 1 having retired "enemy" (the HUD's ENEMY PHASE aside).
+- "at the end of the player's turn" → "at the end of the Frames' turn"
+- "on the enemy's turn" → "on the Sprites' turn"
 
-**5. A Sprite makes moves.**
-Its *intent* is the move it's showing this round. The word "action" goes, and the term "Foe
-action" becomes "Sprite move" (renamed with rule 1).
-- "skips its telegraphed action" → "skips its move"
+**5. A Sprite's turn, and the move it makes.**
+Its *turn* is when it acts, its Turn Start and Turn End around it; its *move* is what it does, a
+named act (Bloodlust), and its *intent* the move it shows this round. A Sprite that loses its act
+"May not act": its turn still comes, so what it carries still ticks (Suppressed itself goes at its
+Turn End). The word "action" goes, and the term "Foe action" becomes "Sprite move" (renamed with
+rule 1).
+- "skips its telegraphed action" → "May not act."
 
 ### Whom
 
-**6. One format for the target line.**
+**6. One format for the target line.** (settled 28 November: his mark)
 It's "Target:" plus the group, and for a weapon, its reach after a comma. Terms keep their
 capitals and everything else is sentence case. A move aimed at a place keeps its plain words
 ("Target: Empty places").
 - "Every foe" → "Every Sprite"
 - "One of its own" → "Another Sprite"
 
-**7. "The target" and "each Sprite hit".**
+**7. "The target" and "each Sprite hit".** (settled 28 November: his mark)
 *The target* is the one unit the use or move is aimed at. *Each Sprite hit* (or *each unit hit*) is
 every unit it lands on: the target plus anything its area reaches. The tips use both.
 - "every foe the entry reaches is Exposed" → "Resolve: Apply 2 Exposed to each unit hit."
 
 **8. Area words.**
 *Beside* means left or right in the same rank. *Behind* and *in front of* mean the other rank of
-the same column. *Around* means all of those.
-- "every foe round its slot" → "every Sprite around it"
+the same column. *Adjacent* means all of those, never a corner (his note of 28 November, "Every
+adjacent"): the Mine's blast, the one text that needs it, said "around".
+- "every foe round its slot" → "every Sprite adjacent to it"
 
 **9. The attack's targeting word goes on its target line.** (settled 19 November: built)
-"Target: The hottest Frame" and its kin. The four words wait on his sign-off (section 4).
+"Target: The hottest Frame" and its kin: the sturdiest Frame (Shield+Hull), the flimsiest Frame
+(Shield+Hull), the hottest Frame and the most buffed Frame, his picks of 28 November (section 4).
 
 ### When
 
@@ -118,10 +126,11 @@ the same column. *Around* means all of those.
 A timed line opens with its label, then a colon: Turn Start, Turn End, Round End, and a use's
 events (rule 31). "Its" never needs to say whose. Past those, the labels the tips use (his "The
 rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24 November): When
-defeated, On Reboot, Shield Broken, Hull Damaged,
-Skirmish Start, When it would gain X, When X would be reduced, At N stacks, On X as X is gained
-(his Golden's "On Suppressed", Drill Out's "On Burrowed"), Hit By Weapon, and a grant's block,
-"X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). "Lasts the skirmish."
+defeated, Reboot, Shield Broken, Hull Damaged,
+Skirmish Start, When it would gain X, When X would be reduced, At N stacks, X as X is gained
+(Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
+"X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
+is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). "Lasts the skirmish."
 or "Lasts the battle." is a line of its own for what never counts down.
 - "As its turn ends it halves" → "Turn End: Reduce stacks by half, rounded down."
 
@@ -130,10 +139,16 @@ A text that applies a status gives its name and number, and states a time only w
 changes it.
 - "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "It roars and its fur goes gold: Gain 3 Golden."
 
-**12. Looking ahead.**
-Use "this round" and "next round". Something that lands later is "in 2 rounds"; something that
-lasts is "for 2 rounds".
-- "two rounds on" → "in 2 rounds"
+**12. A time is a count with its tick written.**
+No line says "in 2 rounds" or "for 2 rounds", which leave open whether this round counts (his, 28
+November: "I'd rather always use something objective like our Expose stacks where the tick is
+clearly defined and spelled out explicitly. No guesswork then"). What lasts is a timer, its stacks
+what is left and its tip's label saying when one goes ("Turn Start: Reduce stacks by 1."). What
+lands later is a Countdown, its number the acts its Sprite gathers before the move lands, its tip
+saying so: it ticks as its Sprite acts, so a Suppress holds it. "This round" stays for the round
+under way (Parry, Essence).
+- "Gathers for two rounds, then 8 needles at once." → the move's needles, and "Countdown 2" on its intent
+- "Lands in 2 rounds" → "Countdown 2"
 
 **13. Round, skirmish, battle.** (settled 22 November: his mark, 13-A)
 A *round* is your turn plus the Sprites' turn, a *skirmish* one pack fought to the end, a *battle*
@@ -152,29 +167,32 @@ A Cleanse or a Purge *removes*.
 
 ### What things are called
 
-**15. A term is written with its capitals.**
+**15. A term is written with its capitals.** (settled 28 November: his mark)
 That way it shows in its colour and can be tapped. Ordinary words stay lowercase.
 - "every machine scorched, ×4" → "Apply 4 Scorched." (the target on its own line, rule 6)
 
-**16. A label writes stacks "Name N"; a sentence puts the number first.**
+**16. A label writes stacks "Name N"; a sentence puts the number first.** (settled 28 November: his mark)
 "Ablate 2" on a chip and on a keyword's line on the die; "Apply 1 Ablate" and "Gain 3 Golden" in a
 sentence, his word of 23 November ("Apply N Ablate, yes. Not Ablate 1. It's shorthand for 'Apply N
 stacks of Ablate.'"). "×" only means times, as in a weapon's hits or a multiplier. "+" and "−" only
 mean a change to a number.
 - "Grants Empowered ×2" → "Gain 2 Empowered"
 
-**17. A chip shows its stack count as a plain number.**
-"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. This one
+**17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
+"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Its build
 needs his eye on the phone.
 
-**18. A readout's first line says what kind of act it is.**
-Attack N, Buff, Debuff or Defend, the same four words on both sides.
-- "Grants Empowered ×2" (the first line of a buff) → "Buff"
+**18. A readout says what kind of act it is, by its name.** (settled 28 November: his mark, with his change)
+Attack N, Buff, Debuff or Defend, in the title bar or on the line under the name (his: "it can be
+in the title bar or somewhere otherwise called out by the name"). Defend is a Sprite move that
+guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate, Phase); a
+Frame's components are weapons and equipment, so its readouts say Attack N, Buff or Debuff.
+- "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
-**19. A keyword's line matches its chip on the die.**
+**19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
-**20. Each stat has one label, spelled out.**
+**20. Each stat has one label, spelled out.** (settled 28 November: his mark)
 HP stays the only abbreviation.
 - "ATK 4 // ARM 1" → "ATTACK 4 // ARMOUR 1"
 
@@ -203,21 +221,29 @@ word for a resource that is gone once paid (rerolls, Ore).
 - A status's numbers are its own, never the move's or the passive's that laid it.
 - It names no piece that carries it, and never repeats its heading.
 
-**25. Rule numbers are digits, and rates use "per".**
+**25. Rule numbers are digits, and rates use "per".** (settled 28 November: his mark)
+"For each" stays where a long rule follows the count (his note: "'for each' is still correct in
+certain scenarios, such as 'For each stack, {long explanation}.'").
 - "a point a stack" → "1 per stack"
 
-**26. Repeat the noun.**
-- "a machine's as the player's turn ends, a foe's as its own turn does" → "a Frame's Empowered at the end of your turn, and a Sprite's at the end of its own turn"
+**26. Repeat the noun, a sentence each.** (settled 28 November: his mark, with his change)
+Two facts are two sentences, each naming its own noun, so no clause leans on another's words
+(his: "This should be two independent sentences. Avoid extended prose where the ambiguities of
+language can cause even the slightest confusion").
+- "a machine's as the player's turn ends, a foe's as its own turn does" → "A Frame's Empowered halves at the end of your turn. A Sprite's Empowered halves at the end of its own turn."
 
-**27. A move's line keeps its voice.**
+**27. A move's line keeps its voice.** (settled 28 November: his mark, with his change)
 The flavour stays as written. Any rule it states follows these rules, and by rule 11 a status it
-lays is named, not explained.
-- "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Bloodlust: every Sprite, itself included, gains 2 Empowered."
+lays is named, not explained. A group says whom it holds and no more: Every Sprite takes in the
+one that moves (his: "'itself included' not needed. It says Every, not Other, so no more needs be
+said"). A move's name is its Sprite's own, so moves that work alike need not share one (his, 28
+November: "the move is part of their identity. It's not Pokemon").
+- "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Bloodlust: Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)
 The lore stays word for word, and advice is cut entirely.
 
-**29. Retired words leave.**
+**29. Retired words leave.** (settled 28 November: his mark)
 These follow from rulings he has already made: shields and vents as pieces (but the Musk Ox's
 reload and machines in design), overshield, Retaliate, a chassis's cooling, "braces" (Armoured),
 "burning" for Ablate, "enemy", "falls"; and since, "foe" and "machine" (rule 1), "blow", "strike"
@@ -253,11 +279,14 @@ of Spread and Penetrate fire every event but the target's.
 ### Phrases
 
 **35. Common phrases.**
-"If a weapon was used" on what a weapon's use spends, "If this was an attack" where either side's
-attack spends it; "When it would gain X: Prevent it" for what stops a status landing; "Cannot be
+"If this component is a Weapon" and "If this component is Equipment" on a component's own line
+that its kind decides (Consumes; his note of 28 November: "It probably needs to be like 'if this
+component is a Weapon'"); "If a weapon was used" on a status a use spends (Parry), a status being
+no component; "When it would gain X: Prevent it" for what stops a status landing; "Cannot be
 cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24); X and Y for an
 entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry"); "Only X
 available." gave way to "Fixed: X" for a die held to one component (24 November).
+- "Hit: If a weapon, consume all stacks of the named status on the Sprite hit." (Consumes) → "Hit: If this component is a Weapon, consume all stacks of the named status on the Sprite hit."
 - "Resolve: If triggered, reduce stacks by 1." → "Resolve: If a weapon was used, reduce stacks by 1."
 
 **36. A reach over every Sprite targets the field.** (settled 24 November: his word)
@@ -276,7 +305,7 @@ should be the baboon applying it, as the source").
 - "Cannot reboot by choice." → "Reboot disabled."
 - "When another Debuff is applied: Gain 1 stack per stack applied." (Paradox) → the line leaves the tip; the Baboon's passive lays the stacks
 
-**38. Game nouns are capitalised.**
+**38. Game nouns are capitalised.** (settled 28 November: his mark)
 His lines of 24 November write Heat, Max Heat, Debuffs and Reboot with capitals, beside Armour
 and Max HP: so do Shield, Hull, HP, Buff and Debuff. "Damage" stays lowercase, as his lines have it.
 

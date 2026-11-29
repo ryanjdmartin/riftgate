@@ -659,7 +659,7 @@
    "id": "sealed",
    "category": "status",
    "name": "Sealed",
-   "codex": "+3 Armour.\nCooling disabled.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Removed.\nOn Reboot: Removed.",
+   "codex": "+3 Armour.\nCooling disabled.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Removed.\nReboot: Removed.",
    "status": "implemented",
    "design": {
     "holes": "One chip, renewing, never stacking: the armour it grants is tied to the form. The numbers are placeholders.",
@@ -755,7 +755,7 @@
    "id": "jammed",
    "category": "status",
    "name": "Jammed",
-   "codex": "This entry comes up blank.\nOn Reboot: Removed.",
+   "codex": "This entry comes up blank.\nReboot: Removed.",
    "status": "implemented",
    "design": {
     "holes": "Disabled until 15 November (Ryan: \"Rename to Jammed\"). The engine's own name for an entry switched off, by a jam or by a cooldown, stays disabled.",
@@ -771,7 +771,7 @@
    "id": "corrupted",
    "category": "status",
    "name": "Corrupted",
-   "codex": "Commit: Suffer 3 damage per stack ({N}).\nOn Reboot: Reduce stacks to 0.",
+   "codex": "Commit: Suffer 3 damage per stack ({N}).\nReboot: Reduce stacks to 0.",
    "status": "implemented",
    "design": {
     "holes": "The bite is the status's own number in the engine's table, a placeholder.",
@@ -797,6 +797,16 @@
      "stacks": "No",
      "lasts": "Granted as the round ends, to a machine that stands; until the next round's end"
     }
+   }
+  },
+  {
+   "id": "phasing",
+   "category": "status",
+   "name": "Phasing",
+   "codex": "Round End: Gain Phased.",
+   "status": "implemented",
+   "design": {
+    "holes": "The wait for Phased (Effects.STATUS phasing), the chip on a dashed edge a source lays as it grants Phased, which lands as the round ends (Ryan, 15 November: \"all sources of Phased should say 'at the end of this round, grant Phased'\"). Its own tip on his mark of 28 November (the terminology page's wait for Phased, B), where it had opened Phased's. A Purge takes it as a buff; a unit wrecked or defeated before the round ends gains nothing, unsaid. The tip is a session's draft, his B."
    }
   },
   {
@@ -1169,7 +1179,7 @@
    "id": "pack_behaviour",
    "category": "battlefield",
    "name": "Behaviour",
-   "codex": "A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, weakest, strongest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on your next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it.",
+   "codex": "A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on your next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it.",
    "status": "implemented",
    "design": {
     "holes": "Push and hunt are the only behaviours; the hunters' caveats are placeholders."
@@ -1829,7 +1839,7 @@
    "id": "aim",
    "category": "foe",
    "name": "Aim",
-   "codex": "How a Sprite picks its target at round start, shown as its arrow.\nStrongest: most Hull plus Shield.\nWeakest: least Hull plus Shield.\nHottest: most Heat.\nMost buffed: most Buff stacks.\nNo word: any Frame. Ties are random.\nNever targets a Frame its hits would already wreck while another stands.",
+   "codex": "How a Sprite picks its target at round start, shown as its arrow.\nSturdiest: most Shield plus Hull.\nFlimsiest: least Shield plus Hull.\nHottest: most Heat.\nMost buffed: most Buff stacks.\nNo word: any Frame. Ties are random.\nNever targets a Frame its hits would already wreck while another stands.",
    "status": "implemented",
    "design": {
     "holes": "Content: aim on a move aimed at one machine, never on a foe (Ryan, 17 November: \"the heat target is a property of the attack, not the dragon itself\"; his go on the three words the same day: \"if it's the strongest/weakest/hottest table from above, then yes I agree and you can go ahead\"); when on a move is the condition that lets a foe pick it, and a special never fires twice running. The strongest and the weakest have no carrier yet, and the most buffed is a session's keep for the Djinn's Unmake (the bible's section 12). The codex and the words on a move's target line are a session's drafts, his to write in his terminology pass."
@@ -1858,11 +1868,11 @@
   {
    "id": "last_act",
    "category": "foe",
-   "name": "Last Act",
+   "name": "Last Gasp",
    "codex": "When defeated: Use this move at once. A single-target move hits the Frame that killed it, or nothing if no Frame did.",
    "status": "implemented",
    "design": {
-    "holes": "Content: on_death.blow, an attack's shape (name, factor, strikes, keywords), beside or instead of a split. The Gargantuan King's Meteor (30 October). A short list of steps since 16 November, on Ryan's mark of 15 November ('foes who, say buff others on death, or debuff on death'): the blow may carry also, and on_death.act is one special in a blow's place with its own also, each an effect a fall may do (Foe.FALL_EFFECTS). Carriers of more than a blow since 17 November, on his yes to the bench: the Mandragora line's scream, the Gorgon's dying gaze, the Salamander's embers and the Lich's, which takes back the readiness it gave (unready_all, a fall's by sense). The codex is a session's draft for them; it and the term's word are his ('maybe rename to something more interesting'). A single blow lands on the machine that made the kill since 17 November, as a curse does (Ryan, of the Dread Knight's Death Throes: 'yes, hit its killer, if it has one'); it followed the foe's own pick until then."
+    "holes": "Content: on_death.blow, an attack's shape (name, factor, strikes, keywords), beside or instead of a split. The Gargantuan King's Meteor (30 October). A short list of steps since 16 November, on Ryan's mark of 15 November ('foes who, say buff others on death, or debuff on death'): the blow may carry also, and on_death.act is one special in a blow's place with its own also, each an effect a fall may do (Foe.FALL_EFFECTS). Carriers of more than a blow since 17 November, on his yes to the bench: the Mandragora line's scream, the Gorgon's dying gaze, the Salamander's embers and the Lich's, which takes back the readiness it gave (unready_all, a fall's by sense). The codex is a session's draft for them. The word is his: Last Gasp, his pick on the terminology page of 28 November, for Last Act ('maybe rename to something more interesting'). A single blow lands on the machine that made the kill since 17 November, as a curse does (Ryan, of the Dread Knight's Death Throes: 'yes, hit its killer, if it has one'); it followed the foe's own pick until then."
    }
   },
   {
@@ -2133,7 +2143,7 @@
    "id": "overheated",
    "category": "status",
    "name": "Overheated",
-   "codex": "Stacks equal Heat above Max Heat.\nTurn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.\nOn Reboot: Reduce stacks to 0.\nCannot be cleansed.",
+   "codex": "Stacks equal Heat above Max Heat.\nTurn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.\nReboot: Reduce stacks to 0.\nCannot be cleansed.",
    "status": "implemented",
    "design": {
     "holes": "The reboot's (Ryan, 13 November: \"an uncleanseable debuff on the unit, a stack for every point of heat\"), read off the gauge and no status of the engine's table. A session's draft, his to write. The hull a stack burns is the trial's OVERHEAT dial, one the game's.",
@@ -2197,7 +2207,7 @@
    "id": "golden",
    "category": "status",
    "name": "Golden",
-   "codex": "Attacks Gain:\n  Hit: +2 damage dealt.\n+1 Armour.\nGain Suppressed upon losing 25% Max HP since the start of the effect.\nOn Suppressed: Reduce stacks to 0.\nTurn End: Reduce stacks by 1.",
+   "codex": "Attacks Gain:\n  Hit: +2 damage dealt.\n+1 Armour.\nGain Suppressed upon losing 25% Max HP since the start of the effect.\nSuppressed: Reduce stacks to 0.\nTurn End: Reduce stacks by 1.",
    "status": "implemented",
    "design": {
     "holes": "Monster Hunter's Rajang by archetype, Ryan's read of 4 November (the golden rage \"is a mode, not an attack ... a cycle that forces the player into a cycle of attack and defense, broken by a bold player with great timing\"). Claude's translation: the window is the decision, shield through its rounds or burst a quarter of its HP through the extra plate to stagger it; the lost action is the bold play's pay, where the swallow's release loses none (the stun row's care; the exit if it reads as a free stun). The add is the move's value and the plate a point; numbers placeholders.",
@@ -2545,7 +2555,7 @@
    "id": "drill_out",
    "category": "status",
    "name": "Drill Out",
-   "codex": "Removed when Applied Momentum returns to the Mole.\nOn Burrowed: Removed.",
+   "codex": "Removed when Applied Momentum returns to the Mole.\nBurrowed: Removed.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 16 November: \"It returns to the Mole when it burrows, taking the debuff with it\"; 18 November, \"Build the toggle\". The text is a session's draft.",

@@ -365,10 +365,15 @@ static func climbs(a: Dictionary) -> bool:
 	return bool(a.get("aloft", false)) and countdown_of(a) > 0
 
 
+## The word for a fall with no name of its own: its term's, content's (Last Gasp, 28 November).
+static func _fall_word() -> String:
+	return str(ContentDB.load_default().vocabulary.get("last_act", {}).get("name", ""))
+
+
 ## A last act as an attack action (content `on_death.blow`, 15 October: the Gargantuan King's Meteor),
 ## shaped like any move so the blow reads through the same rules, with what it does also.
 static func death_blow_from(b: Dictionary) -> Dictionary:
-	var out := {"id": "last_act", "name": str(b.get("name", "Last Act")), "kind": "attack", "factor": float(b.get("factor", 1.0)),
+	var out := {"id": "last_act", "name": str(b.get("name", _fall_word())), "kind": "attack", "factor": float(b.get("factor", 1.0)),
 		"strikes": maxi(1, int(b.get("strikes", 1))), "weight": 1, "keywords": Array(b.get("keywords", [])), "text": str(b.get("text", ""))}
 	for k in NUMBERED_RIDERS:
 		if b.has(k):
@@ -381,7 +386,7 @@ static func death_blow_from(b: Dictionary) -> Dictionary:
 ## like any special, with what it does also.
 static func fall_act_from(a: Dictionary) -> Dictionary:
 	var effect := str(a.get("effect", ""))
-	var out := {"id": "last_act", "name": str(a.get("name", "Last Act")), "kind": effect_kind(effect), "effect": effect,
+	var out := {"id": "last_act", "name": str(a.get("name", _fall_word())), "kind": effect_kind(effect), "effect": effect,
 		"value": int(a.get("value", 0)), "weight": 1, "text": str(a.get("text", ""))}
 	for k in ["count", "rounds"]:
 		if a.has(k):

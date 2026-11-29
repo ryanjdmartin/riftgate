@@ -265,7 +265,7 @@ func test_every_tip_keeps_the_standards_shape() -> void:
 	var took := RegEx.new()
 	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
 	var labels := ["Turn Start", "Turn End", "Round End", "Commit", "On Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
-		"When defeated", "On Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "On Suppressed", "On Burrowed",
+		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Suppressed", "Burrowed",
 		"Hit By Weapon", "Hit"]
 	var shown := 0
 	for kind in PauseMenu.GLOSSARY:
@@ -299,6 +299,9 @@ func test_every_tip_keeps_the_standards_shape() -> void:
 				else:
 					in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
 				assert_false(line.begins_with("On Hit:") or line.begins_with("On Weapon Hit:"), "%s: a grant's hit is \"Hit:\" in its block, a component's own too (rule 41): %s" % [id, line])
+				# A carrier's own event is bare too (Ryan's mark of 28 November, B: "Reboot:",
+				# "Suppressed:", "Burrowed:"), so no line of a tip opens with "On".
+				assert_false(line.begins_with("On "), "%s: an event is bare, never \"On X\" (rule 10): %s" % [id, line])
 				if str(kind[0]) == "status" and line.contains("{N}"):
 					assert_true(line.contains("per stack ({N})"), "%s: a status's {N} follows a per-stack amount: %s" % [id, line])
 				for label in labels:

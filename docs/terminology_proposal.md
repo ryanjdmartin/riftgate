@@ -168,74 +168,69 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
-### Open since 26 November
+### Open since 28 November
 
 **Whom a rider names.**
-His ask of 26 November: "Some keywords are missing 'to all targets hit' which I thought was
-implied but now think is worth the extra words." Built as "to each unit hit" (rule 41), since
-*the target* is the one unit a use is aimed at and only its hit is Targeted (rule 7), so "targets
-hit" could read as the aimed one alone.
-- **A:** "to each unit hit", as built.
-  - "Resolve: Apply {N} Brittle per hit." → "Resolve: Apply {N} Brittle per hit to each unit hit."
-- **B:** "to all targets hit", his words.
-  - "Resolve: Apply {N} Brittle per hit." → "Resolve: Apply {N} Brittle per hit to all targets hit."
+His ask of 28 November, on "to each unit hit" (rule 41): "'Resolve: All units hit gain {N} Brittle
+per hit.' This probably changes other things as well. We should try to do 'target -> effect'
+style descriptions wherever we can." Whom first, then what it gains, so "Apply N X" (rule 16's
+sentence) gives way wherever a line lays on another unit: the riders (Brittle, Cryo, Ablate,
+Sapped, Scorched, Corrupted, Primed's grant), a buff's readout ("Grants Empowered ×2"
+becomes "The target gains 2 Empowered"), a Sprite move's lays and Consumes. "Gain N X" stays bare
+for the carrier (rule 37). Two holes. A rider counts the hits on each unit (a use with Spread and
+the Beam Sword's second hit lays twice on the target and once beside it), and "all units hit gain
+N per hit" can read as N for every hit of the use on each of them; "each" keeps the count on the
+unit. And rule 7, agreed the same night, says "each unit hit".
+- **A:** "All units hit gain", his words.
+  - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: All units hit gain {N} Brittle per hit."
+- **B:** "Each unit hit gains", rule 7's word.
+  - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
 **Barrier's hit line.**
-On a Sprite only a weapon's hit spends a Barrier; on a Frame a Sprite's attack does, a Sprite
-having no weapons. His line, "When Hit: Consumed to reduce damage to 0.", reads for both, where
-rule 41 puts Hit By Weapon on what only a weapon's hit sets off.
-- **A:** One line for both sides, his, as it reads.
-- **B:** Split by side: "Hit By Weapon: Consumed to reduce damage to 0." on a Sprite's Barrier, his
-  line on a Frame's.
+His note of 28 November: "Maybe just 'Attacked: Reduce incoming damage to 0, then consume
+Barrier.'" As built a Barrier stops one hit, the first that deals damage, and the rest of the
+attack lands; "Attacked" reads as the whole attack. It also leaves out the hits no attack makes
+that spend a Sprite's Barrier today (a Mine's blast, the Wild Boar's shove). An equipment's hit
+deals no damage, so a Barrier never meets one on either side, and the old line already reads for
+both without a split.
+- **A:** "Attacked: Consumed to reduce the attack's damage to 0.", the engine changing so one
+  Barrier stops every hit of the attack that spends it.
+- **B:** "When Hit: Consumed to reduce damage to 0.", one hit as built, and a Sprite's Barrier
+  waiting for a hit that deals damage, as a Frame's does.
 
-**The carrier's own "On".**
-Rule 41 took "On" off a grant's events ("On Hit" became "Hit:" inside a block). The labels of a
-unit's own events keep it: On Reboot (Jammed), On Suppressed (his Golden), On Burrowed (his Drill
-Out), since they are the carrier's events and no grant's.
-- **A:** Keep "On" on the carrier's own events.
-- **B:** Drop it there too: "Reboot:", "Suppressed:", "Burrowed:".
+### Settled 28 November
 
-**Parry as a block.**
-Parry's add lands on the first weapon hit of the Frame's next turn, a grant a later event opens,
-which no block says today: "Turn Start: The first weapon hit this turn gains +1 damage per 2
-damage counted." and "Resolve: If a weapon was used, consumed."
-- **A:** Leave Parry's lines as they read.
-- **B:** A block its turn's start opens, "Turn Start: Weapons Gain:" over "Hit: +1 damage dealt
-  per 2 damage counted." and "Resolve: Consumed.", which widens it from the first hit to every
-  hit of the turn's first weapon.
+**The carrier's own "On".** (settled 28 November: his mark, B)
+A carrier's own event is bare, as a grant's are: "Reboot:" (Sealed, Jammed, Corrupted, Overheated),
+"Suppressed:" (Golden), "Burrowed:" (the Mole's pin), rule 10.
 
-**The Knuckles' Instant.**
-His line on the Knuckles of Fury, "During Rage, gain Instant.", could live on Rage as a grant
-under rule 41: "Knuckles of Fury Gains:" over "Instant." It stays on the Knuckles until his word.
-- **A:** Keep it on the Knuckles, his line.
-- **B:** Move it onto Rage as a block.
+**Parry as a block.** (settled 28 November: his mark, A)
+Parry's lines read as they do.
 
-**Sapped's grant.**
-His Sapped example read "Weapons Gain:". It is built as "Attacks Gain:", since a Sprite carries
-Sapped and has no weapons, and an attack is a weapon's use or an attack move (rule 21).
-- **A:** "Attacks Gain:", as built.
-- **B:** "Weapons Gain:", his example.
+**The Knuckles' Instant.** (settled 28 November: his mark, A)
+"During Rage, gain Instant." stays on the Knuckles of Fury.
 
-**The wait for Phased.**
-While a Frame waits for its Phased to land (Phasing, its chip on a dashed edge), the chip opens
-Phased's own tip.
-- **A:** Keep Phased's tip on the wait.
-- **B:** The wait its own tip: "Round End: Gain Phased."
+**Sapped's grant.** (settled 28 November: his mark, A)
+"Attacks Gain:", since a Sprite carries Sapped.
 
-**Names.**
-- **Aloft.** The Roc's climb out of reach, a working name. Pick: Keep · Soaring · Airborne
-- **Last Act.** What a Sprite does when defeated ("maybe rename to something more interesting").
-  Pick: Swan Song · Parting Shot · Last Gasp · Keep
-- **The attack's words.** On the target line: "the strongest Frame", "the weakest Frame",
-  "the hottest Frame", "the most buffed Frame". Pick: Sign off · Change
-- **Immune.** The drafted name for a Sprite's ability that one of your effects never lands on.
-  Pick: Sign off · Change
-- **The four falls.** Drafted names: Scream, Dying Gaze, Unbound, Embers. Pick: Sign off ·
-  Change
-- **The moves that Expose.** Drafted names: Kill Order, Mark Prey, Transfix, Command, Name the
-  Quarry. Pick: Sign off · Change
-- **Ablative Plating, Ward Plate and Ram Frame.** Module names beside the keywords Ablate and Ward
-  and the word Frame. Pick: Keep them · Rename
+**The wait for Phased.** (settled 28 November: his mark, B)
+Phasing is its own term: "Round End: Gain Phased."
+
+**Names.** (settled 28 November: his picks)
+- Aloft keeps its name.
+- Last Act is Last Gasp.
+- The attack's words are the sturdiest Frame and the flimsiest Frame, "(Shield+Hull)" on the
+  target line, the hottest and the most buffed kept (his: "Strongest and weakest don't really
+  convey healthiness, which is the targeting rule"); a map hunter's caveat by the same measure
+  takes the same words.
+- Immune is signed off.
+- The four falls (Scream, Dying Gaze, Unbound, Embers) are signed off as move names, each its
+  Sprite's own (his: "These are just move names, right? ... the move is part of their identity.
+  It's not Pokemon"; rule 27).
+- The moves that Expose (Kill Order, Mark Prey, Transfix, Command, Name the Quarry) are signed
+  off, the same way.
+- Ablative Plating, Ward Plate and Ram Frame keep their names (his: "No point renaming something
+  if we aren't sure its sticking around").
 
 ## 5. What this round changed
 
@@ -338,3 +333,16 @@ the meaning is just the stacks"); Golden is +2 whatever laid it, its move saying
 release on its swallower's fall goes unsaid ("implied ... from common sense"), and so does a
 Shock or a Brittle on a hit that deals nothing.
 
+
+**28 November, on the page** (32 marks, folded the 29th). Agreed: rules 6, 7, 15, 16, 17, 19, 20,
+25, 29 and 38, rule 25 with his note that "for each" stays before a long rule ("For each stack,
+{long explanation}."). Changed: rule 18, the kind in the title bar or beside the name ("Also what
+is 'Defend'?": a Sprite move that guards or mends its own side); rule 26, two sentences ("Avoid
+extended prose where the ambiguities of language can cause even the slightest confusion"); rule
+27, no "itself included" ("It says Every, not Other"), the ten rallies now "Every Sprite gains
+{value} Empowered." Asked: rule 4 ("The Frames' turn, or 'ally and enemy.' Where is this used"),
+rule 5 ("Can't this just be turn?"), rule 8 ("Every adjacent - where is this used?"), rule 12
+(the tick spelled out, as Exposed's), rule 35 ("Where is this?"), each now a lean on his words
+with the uses and the holes in chat; the rider's "target -> effect" and Barrier's "Attacked", the
+two calls open (section 4). The calls and names he settled are section 4's: the carrier's events
+bare, Phasing its own tip, Last Gasp, the sturdiest and the flimsiest, the rest kept or signed off.

@@ -895,7 +895,10 @@ func _behaviour_line(u: Unit) -> Dictionary:
 	match u.behaviour:
 		"hunt":
 			var prey := battle.field.unit_by_id(u.prey)
-			return _said("Hunts", "the %s: %s" % [u.hunts, prey.display_name if prey != null else "nobody yet"])
+			# Its caveat in the skirmish aim's words, the same measure (Ryan, 28 November: "Strongest and
+			# weakest don't really convey healthiness"): the sturdiest and the flimsiest by Shield and Hull.
+			var caveat := Templates.say("hunt." + u.hunts) if Templates.has("hunt." + u.hunts) else u.hunts
+			return _said("Hunts", "%s: %s" % [caveat, prey.display_name if prey != null else "nobody yet"])
 		_:
 			# What leaving it alone costs: its strike at the wall, by its threat rating and what a
 			# fight has left of it (Battlefield.strike_of; Ryan, 10 November).

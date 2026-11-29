@@ -147,7 +147,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1527 tests, 407,721 checks, green on Godot 4.8-beta4 (27 November, a payoff's number its status's own). The runner fails a run
+- Tests: 1527 tests, 407,987 checks, green on Godot 4.8-beta4 (29 November, Ryan's terminology marks of the 28th). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -212,8 +212,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   patrol 1, a heavy patrol 2, a formation 3, an elite and a boss 4) that is also its menace;
   129 foes, 21 of them elites and 8 heroes; thirteen bosses; two moves planned (the Warrior's
   Cover, the Martial Artist's Counter). The names of the newest moves and falls, the words
-  for an aim and the term Immune are a session's drafts for Ryan's codex and terminology
-  pass. Tier one's foes are sized for the reboot and the higher tiers' are not (The numbers,
+  for an aim (the sturdiest and the flimsiest) and the term Immune are Ryan's picks of 28
+  November on the terminology page. Tier one's foes are sized for the reboot and the higher tiers' are not (The numbers,
   below). Detail: the rules' Foes;
   the bible's rows on the foes' rule set, targeting, Exposed and Phased.
 - **The machines.** Five makers and 27 chassis, 26 of them dealt (eleven at tier one, eleven at
@@ -584,7 +584,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 18, 27 November, rule 37's line that no status grows itself, rule 3 settled ({self}) beside the seven calls the rounds of 26 November left open, ready for his marks): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 19, 29 November: his 32 marks of the 28th folded, seven left open, rules 4, 5, 8, 12 and 35 as leans on his notes and the rider's "target -> effect" and Barrier's "Attacked" as calls): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
@@ -593,7 +593,8 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   republishes while he is on the page.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`.
-  Published at v0.684 on 28 November from this file (the page's Version 535: the last two
+  The file is at v0.685 on `claude/gameplay-terminology-tooltips-rug879` (29 November: the
+  targeting row's sturdiest and flimsiest, his pick), unpublished. Published at v0.684 on 28 November from this file (the page's Version 535: the last two
   Phased readings his, a lay in answer to a Phased foe's hit and Exposed with Phased, off
   section 12, and the terminology line's table rows of the 27th: no status growing itself, a
   payoff's number its status's own), onto v0.683 (Version 534, from `47d2d08f`, checked
