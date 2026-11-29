@@ -804,6 +804,7 @@ mnlook_rhino_drone_drum.maker = MN
 ##                               booms to a tailplane
 
 PORT_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.7), "twin_barrel": ("twin_barrel_round", 0.7), "dish": ("dish_port", 0.7)}
+HOOD_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.6), "twin_barrel": ("twin_barrel_round", 0.6), "dish": ("dish_port", 0.6, -2.0)}   # the Kite's nose mount's
 
 
 def _slab_z(b, z0, z1, outline, material, label):
@@ -864,11 +865,14 @@ def _casemate_guns(b, y_face=43.0):
     b.stock("hp_2", _embrasure(b, -25.75, 32.0, y_face), "rack", scale=0.85, carries="ankle_mortar", fits=PORT_FITS)
 
 
-def _head(b, tip=56.0, lip_w=40.0, lip_y=None, ears=True, boss=False, collar=True):
+def _head(b, tip=56.0, lip_w=40.0, lip_y=None, ears=True, boss=False, collar=True, flush=False, hood=None):
     """The head, carried low between the shoulders and forward of them: the cab under a heavy
     brow, a narrow slit in its glacis behind a post and over a sill, a blunt snout with a
     Minervan vent each side of its top where it is long enough (the nostrils), a wide square lip
-    across its tip, and the third mount in a collar sunk in the roof (`collar`). `boss` stands a low blunt block on the snout between the grilles, the stump
+    across its tip, and the third mount in a collar sunk in the roof (`collar`). `flush` sinks the
+    snout's vents level with it. `hood` ("bare" or "fitted") puts the third mount on the snout
+    instead, as the Kite's nose mount is made: a low armoured hood on the centreline, the weapon
+    in its port form coming out of a round bore in the hood's mouth, a gun in it when fitted. `boss` stands a low blunt block on the snout between the grilles, the stump
     where a horn was cut (Claude's, of his "vengeful version of its species": a rhino dehorned)."""
     yb, yg = 33.0, 42.0
     head = b.loft([(12.0, _chamfered(0.0, 36.0, 15.0, 33.0, 4.0)), (yb, _chamfered(0.0, 36.0, 15.0, 33.5, 4.0)), (yg, _chamfered(0.0, 34.0, 14.0, 25.5, 3.5)),
@@ -883,7 +887,7 @@ def _head(b, tip=56.0, lip_w=40.0, lip_y=None, ears=True, boss=False, collar=Tru
         ym = (ya + yc) / 2.0
         zm = 25.5 + (ym - yg) * (23.0 - 25.5) / (tip - 4.0 - yg)
         for s, t in ((-1.0, "l"), (1.0, "r")):
-            _minervan(b, [head], (s * 7.8, ym, zm), -fall, 6.6, min(yc - ya, 7.0), 3, "nostril_" + t, out=1.0)
+            _minervan(b, [head], (s * 7.8, ym, zm), -fall, 6.6, min(yc - ya, 7.0), 3, "nostril_" + t, out=0.0 if flush else 1.0, proud=0.25 if flush else 0.6)
     if boss:
         b.loft([(tip - 9.2, rect(0.0, 7.0, 23.2, 25.2)), (tip - 7.6, rect(0.0, 6.4, 23.0, 28.4)), (tip - 4.4, rect(0.0, 5.6, 22.4, 27.8)),
                 (tip - 2.6, rect(0.0, 6.6, 21.0, 23.6))], "steel.plate", "boss")
@@ -897,6 +901,16 @@ def _head(b, tip=56.0, lip_w=40.0, lip_y=None, ears=True, boss=False, collar=Tru
     if collar:
         _tube(b, (0.0, 23.0, 33.2), (0.0, 23.0, 35.6), 5.6, 4.3, 8, "steel.plate", "mount_collar", floor_depth=0.6, phase=math.pi / 8)
         b.pad("hp_3", (0.0, 23.0, 34.8), size=(6.0, 1.0))
+    if hood:
+        zl, yp, yl = 25.1, 47.0, 49.5   # the weapon's line, the mount point, the hood's lip
+        blister = b.loft([(42.0, _chamfered(0.0, 6.4, 24.4, 25.9, 0.6)), (45.0, _chamfered(0.0, 7.6, 23.4, zl + 2.9, 1.7)), (yl, _chamfered(0.0, 7.6, 22.4, zl + 2.9, 1.7))],
+                         "steel.plate", "hood_port")
+        b.cut([blister, head], (0.0, yp - 0.4, zl), (0.0, yl + 0.1, zl), 2.15, 8, phase=math.pi / 8)
+        _tube(b, (0.0, yp - 0.4, zl), (0.0, yl + 0.05, zl), 2.75, 2.1, 8, "steel.dark", "hood_port_bore", floor_depth=0.3, phase=math.pi / 8)
+        if hood == "fitted":
+            b.stock("hp_3", (0.0, yp, zl), "barrel", scale=0.6, carries="rivet_gun", fits=HOOD_FITS)
+        else:
+            b.pin("hp_3", (0.0, yp, zl), scale=0.6, carries="", fits=HOOD_FITS)
 
 
 def _keeper(b, y0, y1, w, z_top=43.0):
@@ -1186,14 +1200,15 @@ mnlook_rhino_drone_boom.maker = MN
 ##     mnlook_rhino_l   the turret: the emitter is a wide stub projector between armoured cheeks
 ##                      in the face of a heavy turret, the Drone in a bay in the turret's bustle
 
-def _minervan(b, cutting, face, alpha, width, height, slats, tag, out=2.0):
+def _minervan(b, cutting, face, alpha, width, height, slats, tag, out=2.0, proud=0.6):
     """A Minervan vent on a face that rises `alpha` degrees toward the front (90 a rear face, 0 a
     top, less than nothing a face that falls toward the front): the dark housing standing `out`
     of the face at `face`, its stripe rim, its heavy louvres a little open, heat banked in its
-    floor. models_low's _minerva_vents is this on a rear face."""
+    floor. models_low's _minerva_vents is this on a rear face. `out` nothing and `proud` small
+    sink it flush, the rim alone a little over the face."""
     a = math.radians(alpha)
     o = (face[0], face[1] - math.sin(a) * out, face[2] + math.cos(a) * out)
-    return _vent(b, cutting, o, alpha, width, height, slats, "louvre_%s_" % tag, 10.0, 60.0, heat="vent_heat_" + tag)
+    return _vent(b, cutting, o, alpha, width, height, slats, "louvre_%s_" % tag, 10.0, 60.0, proud=proud, heat="vent_heat_" + tag)
 
 
 def _core(b, cx, y, cz, r, tag):
@@ -1297,14 +1312,19 @@ def mnlook_rhino_k(b, drone="boom"):
 mnlook_rhino_k.maker = MN
 
 
-def mnlook_rhino_l(b, drone="wasp"):
-    """The turret: the emitter is the gun of a heavy turret on a barbette, a wide stub projector
-    wound with two coils between armoured cheeks, three lit cores in its mouth; the Drone lives in a bay in the
-    turret's bustle, its lids folded flat, and the third mount is a collar in the turret's roof."""
+def _turret_rhino(b, emitter="stub", third="roof", fitted=False, drone="wasp", lip_w=68.0, flush=True):
+    """L and what follows from it: the brute's front end, a heavy turret on a barbette with the
+    Drone's bay in its bustle and two vents in the bustle's rear face. `emitter` is the turret's
+    gun: "stub", a wide stub projector wound with two coils between armoured cheeks, three lit
+    cores in its mouth; or "prongs", J's two poles on L's turret, a pair of square pole pieces
+    carried forward over the cab's roof, each wound with two coils and drawn down to a shoe with
+    a lit core, a thin lit strip down each one's inner face. `third` is where the third mount is: "roof",
+    a collar in the turret's roof; "hood", coming out of the hood (_head); "face", an embrasure in
+    the turret's face between the prongs. `fitted` shows a gun in it, to see it worn."""
     _brute_base(b)
     for s in (-1.0, 1.0):
         _shoulder(b, s)
-    _head(b, tip=54.0, collar=False)
+    _head(b, tip=54.0, lip_w=lip_w, collar=False, flush=flush, hood=(("fitted" if fitted else "bare") if third == "hood" else None))
     _casemate_guns(b)
     ph = math.pi / 8
     b.prism("z", 0.0, -14.0, 32.0, 21.5, 4.0, "steel.panel", 8, "barbette", phase=ph)
@@ -1321,29 +1341,109 @@ def mnlook_rhino_l(b, drone="wasp"):
         for s in (-1.0, 1.0):
             b.loft([(-33.5, rect(s * 8.7, 1.4, top(-33.5), top(-33.5) + 0.5)), (-9.5, rect(s * 8.7, 1.4, top(-9.5), top(-9.5) + 0.5))], "steel.hazard", "bay_lip")
             _leaf(b, -33.0, -10.0, (s * 9.8, 47.4), (s * 17.6, 49.0), 1.0, "livery.livery2", "bay_lid")
-            b.loft([(2.0, rect(s * 16.5, 6.0, 34.0, 48.0)), (14.0, rect(s * 16.5, 6.0, 37.6, 46.5)), (19.0, rect(s * 16.5, 5.0, 39.5, 44.0))], "steel.panel", "mantlet_cheek")
         _TWINS[drone](b, (0.0, -23.8, 41.4), 1.1)
-        b.loft([(8.0, rect(0.0, 24.0, 38.6, 47.0)), (20.0, rect(0.0, 24.0, 38.6, 47.0))], "steel.plate", "emitter")
-        for y0, y1 in ((11.0, 13.6), (15.6, 18.2)):
-            b.box(-13.0, 13.0, y0, y1, 38.0, 47.7, "steel.dark", "emitter_coil")
-        b.loft([(19.5, rect(0.0, 24.0, 38.6, 47.0)), (24.5, rect(0.0, 30.0, 37.8, 48.6))], "steel.dark", "emitter_mouth")
-        b.box(-13.4, 13.4, 24.4, 24.8, 39.0, 47.4, "bore.dark", "emitter_back")
-        for x in (-8.6, 0.0, 8.6):
-            _core(b, x, 24.7, 43.2, 3.7, "emitter")
         for x, t in ((-8.5, "tl"), (8.5, "tr")):
             _minervan(b, [turret], (x, -38.0, 38.6), 90.0, 13.0, 7.0, 3, t, out=2.5)
-        _tube(b, (0.0, -3.0, top(-3.0) - 0.3), (0.0, -3.0, top(-3.0) + 2.0), 5.6, 4.3, 8, "steel.plate", "mount_collar", floor_depth=0.6, phase=ph)
-        b.pad("hp_3", (0.0, -3.0, top(-3.0) + 1.2), size=(6.0, 1.0))
+        if emitter == "stub":
+            for s in (-1.0, 1.0):
+                b.loft([(2.0, rect(s * 16.5, 6.0, 34.0, 48.0)), (14.0, rect(s * 16.5, 6.0, 37.6, 46.5)), (19.0, rect(s * 16.5, 5.0, 39.5, 44.0))], "steel.panel", "mantlet_cheek")
+            b.loft([(8.0, rect(0.0, 24.0, 38.6, 47.0)), (20.0, rect(0.0, 24.0, 38.6, 47.0))], "steel.plate", "emitter")
+            for y0, y1 in ((11.0, 13.6), (15.6, 18.2)):
+                b.box(-13.0, 13.0, y0, y1, 38.0, 47.7, "steel.dark", "emitter_coil")
+            b.loft([(19.5, rect(0.0, 24.0, 38.6, 47.0)), (24.5, rect(0.0, 30.0, 37.8, 48.6))], "steel.dark", "emitter_mouth")
+            b.box(-13.4, 13.4, 24.4, 24.8, 39.0, 47.4, "bore.dark", "emitter_back")
+            for x in (-8.6, 0.0, 8.6):
+                _core(b, x, 24.7, 43.2, 3.7, "emitter")
+        else:
+            for s in (-1.0, 1.0):
+                x = s * 11.0
+                # A prong: square at its root, drawn down over its last third to a blunt shoe, so the pair read as tines.
+                b.loft([(2.0, rect(x, 9.0, 38.4, 47.4)), (19.0, rect(x, 9.0, 38.4, 47.4)), (31.0, rect(x, 7.4, 39.6, 45.4))], "steel.panel", "prong")
+                for y0, y1 in ((10.5, 13.5), (15.5, 18.5)):
+                    b.box(x - 5.3, x + 5.3, y0, y1, 37.8, 48.0, "steel.dark", "prong_coil")
+                b.box(x - 4.1, x + 4.1, 30.4, 32.4, 39.1, 45.9, "steel.dark", "prong_shoe")
+                _core(b, x, 32.4, 42.5, 2.9, "prong")
+                b.loft([(20.0, rect(x, 6.0, 47.2, 47.6)), (29.5, rect(x, 5.0, 45.5, 45.9))], "livery.livery2", "prong_band")
+                b.loft([(20.0, rect(x - s * 4.7, 0.7, 42.2, 43.6)), (30.0, rect(x - s * 3.95, 0.7, 41.9, 43.3))], FIELD, "prong_strip")
+                b.loft([(2.0, rect(s * 17.6, 4.4, 34.0, 48.0)), (9.0, rect(s * 17.6, 4.4, 36.0, 46.5)), (13.0, rect(s * 17.6, 3.6, 38.5, 44.0))], "steel.panel", "mantlet_cheek")
+            if third != "face":
+                b.box(-6.5, 6.5, 10.6, 11.3, 38.4, 43.8, "bore.dark", "throat")
+        if third == "roof":
+            _tube(b, (0.0, -3.0, top(-3.0) - 0.3), (0.0, -3.0, top(-3.0) + 2.0), 5.6, 4.3, 8, "steel.plate", "mount_collar", floor_depth=0.6, phase=ph)
+            b.pad("hp_3", (0.0, -3.0, top(-3.0) + 1.2), size=(6.0, 1.0))
+        else:
+            b.prism("z", 0.0, -3.0, top(-3.0) + 0.45, 4.6, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
+        if third == "face":
+            socket = _embrasure(b, 0.0, 40.6, 11.0, w=6.0, h=5.0, depth=3.0, t=1.3, hood=1.6)
+            if fitted:
+                b.stock("hp_3", socket, "barrel", scale=0.7, carries="rivet_gun", fits=PORT_FITS)
+            else:
+                b.pin("hp_3", socket, scale=0.7, carries="", fits=PORT_FITS)
+
+
+def mnlook_rhino_l(b, drone="wasp"):
+    """The turret: the emitter is the gun of a heavy turret on a barbette, a wide stub projector
+    wound with two coils between armoured cheeks, three lit cores in its mouth; the Drone lives
+    in a bay in the turret's bustle, its lids folded flat, and the third mount is a collar in the
+    turret's roof. As round four drew it: the narrower lip, the snout's vents standing."""
+    _turret_rhino(b, "stub", "roof", drone=drone, lip_w=40.0, flush=False)
 
 
 mnlook_rhino_l.maker = MN
+
+
+## Round five (29 November), on Ryan's read of round four: "I like L the most. I want the
+## full-width bumper from K. Sink the hood vents in so they're more flush. I wonder about either
+## putting the third mount coming out of the hood, or blending J and L kind of, with a pronged
+## look, not sure."
+##
+## So L stands, with K's lip the vehicle's whole width and the snout's two vents sunk level with
+## it, and his two wonderings are drawn beside it to be judged (_turret_rhino):
+##
+##     mnlook_rhino_l2   L as picked, the third mount still the collar in the turret's roof
+##     mnlook_rhino_m    the third mount coming out of the hood, a gun fitted to show it
+##     mnlook_rhino_n    J and L blended: the turret's gun is two prongs, the third mount in an
+##                       embrasure between them, a gun fitted to show it
+##     mnlook_rhino_o    the prongs, and the third mount out of the hood, bare as the stock is
+
+def mnlook_rhino_l2(b):
+    """L as picked: K's full-width lip, the snout's vents flush, the third mount in the turret's roof."""
+    _turret_rhino(b, "stub", "roof")
+
+
+mnlook_rhino_l2.maker = MN
+
+
+def mnlook_rhino_m(b):
+    """L with the third mount coming out of the hood, a gun fitted in it."""
+    _turret_rhino(b, "stub", "hood", fitted=True)
+
+
+mnlook_rhino_m.maker = MN
+
+
+def mnlook_rhino_n(b):
+    """J and L blended: the pronged emitter on the turret, the third mount between the prongs, a gun fitted."""
+    _turret_rhino(b, "prongs", "face", fitted=True)
+
+
+mnlook_rhino_n.maker = MN
+
+
+def mnlook_rhino_o(b):
+    """The pronged emitter, the third mount coming out of the hood, bare."""
+    _turret_rhino(b, "prongs", "hood")
+
+
+mnlook_rhino_o.maker = MN
 
 
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
          "mnlook_rhino_drone_shield", "mnlook_rhino_drone_drum", "mnlook_rhino_g", "mnlook_rhino_h", "mnlook_rhino_i",
-         "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom", "mnlook_rhino_j", "mnlook_rhino_k", "mnlook_rhino_l"]
+         "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom", "mnlook_rhino_j", "mnlook_rhino_k", "mnlook_rhino_l",
+         "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -1429,5 +1529,18 @@ SHEET6 = {
         {"model": "mnlook_rhino_j", "label": "J, the hump (bay, kite)", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_k", "label": "K, the crown (bore, twin-boom)", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_l", "label": "L, the turret (bustle, wasp)", "views": _BRUTE_VIEWS},
+    ],
+}
+
+
+SHEET7 = {
+    "title": "The White Rhino, round five: L with K's bumper and flush hood vents, the third mount and the prongs tried, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino7.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_l2", "label": "L as picked", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_m", "label": "M, hood mount (fitted)", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_n", "label": "N, prongs, mount between", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_o", "label": "O, prongs, hood (bare)", "views": _BRUTE_VIEWS},
     ],
 }

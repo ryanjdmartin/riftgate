@@ -90,6 +90,9 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   looks like a dump truck. Can you try a couple versions without the fins? All three current ones
   have good elements on the front end, wheels, and guns. Make sure you're making vents into real
   Minervan vents."
+- 29 November, round four, his pick: "I like L the most. I want the full-width bumper from K. Sink
+  the hood vents in so they're more flush. I wonder about either putting the third mount coming
+  out of the hood, or blending J and L kind of, with a pronged look, not sure."
 
 ## The kit, decided
 
@@ -124,7 +127,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET6`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET7`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -211,10 +214,36 @@ the size of a window having read as one.
 The three twinned Enforcers stand as round three drew them (he has not picked): J carries the
 kite, K the twin-boom, L the wasp.
 
+His pick is above: L, the turret, with K's full-width bumper and the hood's vents sunk flush, and
+two things he wondered about, the third mount coming out of the hood, or J and L blended with a
+pronged look.
+
+**Round five** (29 November; `docs/looks/minerva_white_rhino7.png`, `SHEET7`): L with his two
+changes on every row (the lip the vehicle's whole width; the snout's two vents sunk level with
+it, their rims alone over the hood), and his two wonderings drawn to be judged. One builder
+makes them all (`_turret_rhino`: its emitter, its third mount's place, a gun fitted or none).
+
+- **L as picked.** The wide stub projector, the third mount still the collar in the turret's
+  roof.
+- **M, the hood mount.** The third mount comes out of the hood as the Kite's nose mount is made:
+  a low armoured hood on the snout's centreline between the two vents, the weapon in its port
+  form coming out of a round bore in the hood's mouth. Drawn with a gun fitted, to see it worn;
+  the stock's Shoring Jack shows nothing there.
+- **N, the prongs, the mount between them.** J and L blended: the turret's gun is J's two poles,
+  a pair of square pole pieces carried forward over the cab's roof, each wound with two coils
+  and drawn down over its last third to a shoe with a lit core. The third mount is an armoured
+  embrasure in the turret's face between them, so a weapon there lies inside the prongs; drawn
+  with a gun fitted.
+- **O, the prongs, the hood mount.** Both at once, the hood mount bare as the stock wears it.
+
+Every row carries the wasp in the bustle's bay.
+
 ## Open for the session
 
-1. The look: J, K or L on round four's sheet, a mix of their parts, or his; the boss on the
-   snout or none. Round three's front end, wheels and guns stand (his of 29 November).
+1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
+   guns, with K's full-width bumper and the hood's vents flush. Open on round five's sheet: its
+   emitter, the wide stub or the two prongs; and the third mount's place, the turret's roof, the
+   hood, or between the prongs.
 2. The Enforcer's body: the wasp, the kite or the twin-boom, or his.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
 4. The designation, a session's draft from the roots he named: "TI-36W Threat Isolation Carrier".
