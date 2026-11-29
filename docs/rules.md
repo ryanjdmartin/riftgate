@@ -150,15 +150,14 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   other of its last use's (the drum's, by the rank aimed at: Spread at the front, Penetrate at the
   back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
   the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
-  striking it three times, read as the use is committed. Spitter, the last component it used this
-  skirmish, a weapon or a debuff whose name is another's than the use's, merged into a weapon or
-  debuff use as it is committed, before the drum makes it the shot: every keyword it carries, Rapid
-  and Instant among them, a number adding to the use's own and plain where either carries it plain,
-  and every rule it prints (the die's star), a count adding to the use's own and the step it is read
-  in coming with it, a flag or a named status the use already has standing as it is; a piece a
-  branch remakes merges as its form. The use's kind, reach, number, heat, strikes, costs and tags
-  stay its own, and a Spread or Penetrate carried falls away with the use's own (the drum, below);
-  a buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
+  striking it three times, read as the use is committed. Spitter, always on: the last component it
+  used this skirmish, a weapon or a debuff, appended to each of its weapons and debuffs of another
+  name before the drum makes it the shot, every match merged: its keywords, Rapid and Instant among
+  them, each line joining the use's line of that keyword under the same condition, its number
+  added, and standing as a line of its own under another (the keyword lands where any of its lines
+  would), and the rules it prints (the die's star), each joining the use's under the same terms,
+  its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
+  A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). A direction may be back in design, a planned draft:
@@ -1739,7 +1738,9 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   the passive's condition alone; every strike that reaches it lays it, on a foe the spend fells
   too (A spend's order), a blow of nothing included, unless the passive's text asks for a weapon's hit (the funnel-web's Vitriol).
 - A passive may change an entry's reach, grant it a keyword or move its range; the entry as
-  changed is what is spent, shown and weighed, while the die keeps the real one. A numbered
+  changed is what is spent, shown and weighed, while the die keeps the real one. An entry carries
+  one line of a keyword under one condition, whatever put it there: what a grant, a primer or a
+  carry brings joins the line the entry already has, and only another condition makes a second. A numbered
   keyword's grant says its number, and on an entry already carrying the keyword the grant's
   number replaces the entry's own (the drum forces the weapon into its shape, and adds only the
   keywords and effects it lacks). The

@@ -2303,8 +2303,8 @@ static func grants_spill(u, face: Face, target = null) -> bool:
 ## the rewrite's, one blow, its tag added, and its keywords, rules and other tags kept but its own
 ## Spread and Penetrate (the drum's shape is the shot's whole). Any other entry, or none, is the
 ## face itself. Read first, under every other passive's change. `carried` is the piece a use
-## carries in (Spitter I's, Skirmish.carried_from): a weapon or a debuff, merged into a weapon or a
-## debuff as its form, before the drum makes it the shot.
+## carries in (Spitter I's, Skirmish.carried_from): a weapon or a debuff, appended to a weapon or a
+## debuff as its form, every match merged (Face.merge_from), before the drum makes it the shot.
 static func rewritten(u, face: Face, carried: Face = null) -> Face:
 	face = piece_form(u, face)
 	if face == null or not face.is_attack():
@@ -2385,15 +2385,19 @@ static func _rewrite(face: Face, eff: Dictionary) -> Face:
 
 ## Does a gated keyword land on this foe (the stock pass's engine, 22 October)? A keyword with
 ## no gate always does; a gated one (the face's `gates`, keyword name to condition) where the
-## condition holds on the foe, read through the effects' conditions with the foe in hand. The
-## spend reads it before its own riders, so a gate never opens on what the same spend lays.
+## condition holds on the foe, read through the effects' conditions with the foe in hand; one with
+## further lines (a merge's, Face.extra_lines) where any of its lines would. The spend reads it
+## before its own riders, so a gate never opens on what the same spend lays.
 static func gate_holds(u, f: Face, kw: int, foe) -> bool:
-	if f == null or f.gates.is_empty():
+	if f == null or (f.gates.is_empty() and f.extra_lines.is_empty()):
 		return true
 	var g = f.gates.get(Face.KEYWORD_NAMES.get(kw, ""), null)
-	if not (g is Dictionary):
+	if not (g is Dictionary) or _holds(u, g, f, foe):
 		return true
-	return _holds(u, g, f, foe)
+	for line in f.extra_lines:
+		if int(line["keyword"]) == kw and ((line["gate"] as Dictionary).is_empty() or _holds(u, line["gate"], f, foe)):
+			return true
+	return false
 
 
 ## A gate in words, for the hold's line ("on a foe carrying Brittle").

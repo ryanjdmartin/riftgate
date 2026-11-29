@@ -1382,12 +1382,13 @@ func live_face(ms: MechState, raw: Face, target = null) -> Face:
 	return f
 
 
-## Spitter I (the Cottonmouth's, Ryan, 29 November: "Commit: If the last used component was a weapon or
-## debuff, and had a different name than this component, add its keywords and unique effects to this
-## one"): the last component this machine used this skirmish, a reboot between or not, when it is
+## Spitter I (the Cottonmouth's, Ryan, 29 November, always on: "If the last used component was a weapon
+## or debuff, and had a different name than this component, add its keywords and unique effects to
+## this one"): the last component this machine used this skirmish, a reboot between or not, when it is
 ## another than `raw`; null when it is the same, when nothing was used yet or when the machine carries
-## nothing. The pipeline merges it in, weapon or debuff into weapon or debuff (Effects.rewritten:
-## "grab everything on the previous one and merge it with the current one").
+## nothing. The pipeline appends it, weapon or debuff to weapon or debuff (Effects.rewritten,
+## Face.merge_from: "take the previous one, and append it to the new one, and merge anything that's a
+## match").
 func carried_from(ms: MechState, raw: Face) -> Face:
 	if raw == null or not Effects.carries_last(ms.unit) or ms.die == null or ms.last_entry < 0 or ms.last_entry >= ms.die.faces.size():
 		return null

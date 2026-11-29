@@ -132,7 +132,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1546 tests, 407,950 checks, green on Godot 4.8-beta4 (29 November, Spitter I's carry one plain merge). The runner fails a run
+- Tests: 1546 tests, 407,953 checks, green on Godot 4.8-beta4 (29 November, Spitter I always on, a keyword's line under another condition its own). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -533,8 +533,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    once its decisions are rows and content. The locked pieces' footing first (its own session
    since 20 November; the Cassowary's redesign built 26 November; the Cottonmouth's
    Integrated Volatile Gas Canister and its model's five barrels built 27 November, its numbers and its
-   branches (Stalker, Spitter) on 28 November, Spitter I's carry one plain merge on 29 November (his
-   line; the drum drops a piece's own Spread and Penetrate);
+   branches (Stalker, Spitter) on 28 November, Spitter I's carry on 29 November (his line, always on:
+   the last piece appended, every match merged; the drum drops a piece's own Spread and Penetrate);
    the Skua's round with Ryan; the Clydesdale's two picks), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Giant Petrel, the Musk Ox) and the gunship, the tier-one
    fronts (Minerva's lure tank, an Aphelion tier one), Claude's first rounds on his directions

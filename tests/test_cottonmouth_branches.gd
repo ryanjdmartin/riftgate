@@ -5,11 +5,12 @@ extends TestCase
 ## back) from the last use's, none after a use with no shape; the coating's pierce, a point of armour a
 ## stack on every hit, and its flat +2 on a hit that leaves no armour, an area's hit included; Stalker
 ## II's three strikes where only the target would be hit; Spitter I's carry, the last used weapon or
-## debuff of another name merged whole into the use (Face.merge_from: every keyword, a number adding to
-## the use's own, plain where either carries it plain, and every rule the star shows, a count adding
-## and its step with it), never from a buff or a piece of the same name, the drum dropping a carried
-## Spread and Penetrate as it drops the use's own, into a piece's form as a branch remakes it, read by
-## the Swap's second target and the Lure's arrows, through a reboot and never into the next skirmish;
+## debuff of another name appended to the use and every match merged (Face.merge_from: a keyword line
+## under the same condition adding its number, one under another condition a line of its own, a rule
+## under the same terms adding its count), always on, never from a buff or a piece of the same name,
+## the drum dropping a carried Spread and Penetrate as it drops the use's own, into a piece's form as a
+## branch remakes it, read by the Swap's second target and the Lure's arrows, through a reboot and
+## never into the next skirmish;
 ## Spitter II's shots on every foe, no area riding them; and the machine's memory of its last use
 ## carried by a copy. The statuses are the engine's; the passives and their numbers are the test's.
 
@@ -178,8 +179,7 @@ func test_spitter_merges_the_last_components_keywords_a_number_adding() -> void:
 	var lf := sk.live_face(ms, ms.face(), foe)
 	assert_eq(lf.number_of(K.ABLATE), 2, "its Ablate rides the flak")
 	assert_eq(lf.number_of(K.BRITTLE), 3, "and its Brittle adds to the flak's own (his: \"add, not replace\")")
-	assert_eq(lf.number_of(K.CLEAVE), 3, "everything merges, Spread too, with no drum to drop it (his: \"grab everything on the previous one\")")
-	assert_eq([lf.power, lf.component], [2, "flak"], "the use's own number and name")
+	assert_eq(lf.number_of(K.CLEAVE), 3, "plain on both: a match, one line at the sum, Spread too with no drum to drop it (his: \"merge anything that's a match\")")
 	assert_eq(flak.number_of(K.BRITTLE), 2, "the die keeps the flak as printed")
 	assert_true(_use(sk, 1, foe), "the flak")
 	ms.face_index = 2
@@ -236,13 +236,13 @@ func test_spitter_carries_a_gate_rapid_and_printed_rules_and_nothing_from_a_buff
 	assert_true(not lf.has(K.RAPID) and not lf.ignores_armour, "the buff is the last used now, and it carries nothing")
 
 
-func test_a_carried_count_adds_and_its_step_comes_with_it() -> void:
+func test_a_carried_rule_comes_whole_and_a_match_adds_its_count() -> void:
 	var coriolis := _gun(2, "coriolis")
 	coriolis.power_per_missing = 1
 	coriolis.per_missing = 5
 	var twin := _gun(2, "twin")
 	twin.power_per_missing = 1
-	twin.per_missing = 10
+	twin.per_missing = 5
 	var u := _mech([coriolis, twin, _gun(2, "plain")], [SPITTER_I])
 	var foe := _foe()
 	var sk := _fight([u], [foe])
@@ -250,10 +250,10 @@ func test_a_carried_count_adds_and_its_step_comes_with_it() -> void:
 	assert_true(_use(sk, 0, foe), "the Coriolis-like gun")
 	ms.face_index = 2
 	var plain := sk.live_face(ms, ms.face(), foe)
-	assert_eq([plain.power_per_missing, plain.per_missing], [1, 5], "the plain gun takes the rule with its step")
+	assert_eq([plain.power_per_missing, plain.per_missing], [1, 5], "the plain gun takes the rule whole")
 	ms.face_index = 1
 	var both := sk.live_face(ms, ms.face(), foe)
-	assert_eq([both.power_per_missing, both.per_missing], [2, 10], "one with the rule already: the count adds, its own step stands")
+	assert_eq([both.power_per_missing, both.per_missing], [2, 5], "one with the same rule: a match, its count added")
 
 
 func test_a_carried_swap_takes_its_second_target_and_a_carried_lure_its_arrows() -> void:
@@ -318,33 +318,42 @@ func test_the_carry_survives_a_reboot_and_ends_with_the_skirmish() -> void:
 	assert_eq(next.live_face(ns, ns.face(), next.field_foes()[0]).number_of(K.ABLATE), 0, "a new skirmish: nothing used in it yet")
 
 
-func test_the_merge_keeps_the_use_its_own_and_lands_a_keyword_wherever_either_would() -> void:
-	var prev := Face.attack(9, Face.Reach.EVERY_FOE, [K.RAPID])
-	prev.heat = 5
-	prev.cooldown = 2
-	prev.strikes = 3
-	prev.volatile = 4
-	prev.shield_cost = 2
-	prev.tags = ["melee"]
-	prev.component = "prev"
-	var f := _gun(2, "cur")
-	f.heat = 1
-	f.merge_from(prev)
-	assert_true(f.has(K.RAPID), "the keyword lands")
-	assert_eq([f.power, f.reach, f.heat, f.cooldown, f.strikes, f.volatile, f.shield_cost, f.component], [2, I, 1, -1, 1, 0, 0, "cur"], "what the use is and costs stays its own")
-	assert_true(f.tags.is_empty(), "and its tags, properties not effects (his)")
-	var gated := _gun(1, "gated", [K.SUPPRESS])
-	gated.gates = {"suppress": {"when": "target_status", "status": "brittled"}}
-	var open := _gun(1, "open", [K.SUPPRESS])
-	var g := gated.duplicate_face()
-	g.merge_from(open)
-	assert_true(g.gates.is_empty(), "plain on the last one: plain, landing wherever either would")
-	var o := open.duplicate_face()
-	o.merge_from(gated)
-	assert_true(o.gates.is_empty(), "plain on the use: plain")
-	var c := _gun(1, "c")
-	c.merge_from(gated)
-	assert_true(c.has(K.SUPPRESS) and c.gates.has("suppress"), "a keyword the use lacks comes with its gate")
+func test_a_line_under_another_condition_is_its_own_and_a_match_merges() -> void:
+	var on_brittle := {"when": "target_status", "status": "brittled"}
+	var on_ablating := {"when": "target_status", "status": "ablating", "stacks": 2}
+	var battery := _gun(1, "battery", [K.SUPPRESS])
+	battery.gates = {"suppress": on_brittle}
+	var charge := _gun(1, "charge", [K.SUPPRESS])
+	charge.gates = {"suppress": on_ablating}
+	var stun := _gun(1, "stun", [K.SUPPRESS])
+	var open := stun.duplicate_face()
+	open.merge_from(battery)
+	assert_true(open.gates.is_empty() and open.extra_lines.size() == 1, "a plain Suppress and a gated one: two lines, never merged (his: \"those should not get merged\")")
+	var both := charge.duplicate_face()
+	both.merge_from(battery)
+	assert_eq(both.keyword_lines().map(func(l: Dictionary) -> Dictionary: return l["gate"]), [on_ablating, on_brittle], "two conditions: a line each")
+	var twice := battery.duplicate_face()
+	twice.merge_from(battery)
+	assert_true(twice.extra_lines.is_empty() and twice.gates["suppress"] == on_brittle, "the same condition: one line")
+	var u := _mech([both])
+	var brittle := _foe()
+	var ablating := _foe()
+	var bare := _foe()
+	var sk := _fight([u], [brittle, ablating, bare])
+	Effects.stack(brittle, Effects.STATUS["brittled"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	Effects.stack(ablating, Effects.STATUS["ablating"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
+	assert_true(Effects.gate_holds(u, both, K.SUPPRESS, brittle), "it lands where the first line would")
+	assert_true(Effects.gate_holds(u, both, K.SUPPRESS, ablating), "and where the second would")
+	assert_false(Effects.gate_holds(u, both, K.SUPPRESS, bare), "and nowhere neither would")
+	assert_eq(sk.shut_gates(sk.mechs[0], both, bare), [K.SUPPRESS], "so the die strikes its chip over a bare Sprite alone")
+	assert_true(both.has_unique_rule(), "the die stars its conditions")
+	assert_eq(both.describe().count("suppress"), 2, "and the readout says both lines")
+	var embers := _gun(1, "embers", [K.ABLATE])
+	embers.ablate = 2
+	var lit := _gun(1, "lit", [K.ABLATE])
+	lit.ablate = 1
+	lit.merge_from(embers)
+	assert_true(lit.number_of(K.ABLATE) == 3 and lit.extra_lines.is_empty(), "plain on both: a match, one line at the sum, no math left to the player")
 
 
 func test_every_rule_the_star_shows_is_one_the_merge_carries() -> void:

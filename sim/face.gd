@@ -140,6 +140,7 @@ var short: bool = false       # shown only: its machine cannot pay the entry's p
 var renamed: String = ""      # shown only: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
 var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip until then): the hull a spend bites its owner, past shield and armour, before the component acts; it may wreck it (a numbered keyword since the stock pass's engine, 22 October; a constant of 10 before)
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
+var extra_lines: Array = []   # the effective entry only, a merge's (the Cottonmouth's Spitter I): a further line of a keyword it carries, under a condition its own line lacks, each {keyword, number, gate}; a keyword lands where any of its lines would (Effects.gate_holds)
 var holds: String = ""        # an attack: the status its target keeps through this round's end, its halving skipped (the Hollow-point Harpoon's pin on Brittle)
 var consumes: String = ""     # an attack: the status it consumes on its target, every stack, a point more a stack before the multiplies (the Backdraft Charge's Ablating, 22 October)...
 var per_consumed: int = 1     # ...the damage a stack consumed adds
@@ -604,17 +605,25 @@ func has(kw: int) -> bool:
 
 
 ## The rules an entry prints beside its keywords, each a field (the die's star: has_unique_rule reads
-## them, with a gate, a finish past one and the two below), and the counts a rule is read with, which
-## go with it onto an entry that lacks it (merge_from). A spill is the effective entry's alone and a
-## charged form is what a muster buys, so neither is merged.
+## them, with a gate, a finish past one and the two below). A spill is the effective entry's alone and
+## a charged form is what a muster buys, so neither is merged.
 const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finisher", "consumes", "holds",
 	"front_status", "disrupts_attackers", "self_ablate", "self_vent", "ignores_armour", "ignores_ward",
 	"ignores_barrier", "swaps", "webs", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat"]
-const RULE_STEPS := {"vents_all": ["power_per_heat", "per_heat"], "spends_shield": ["power_per_shield", "per_shield"],
-	"power_per_missing": ["per_missing"], "consumes": ["per_consumed"], "front_status": ["front_stacks"],
-	"spends_magazine": ["magazine_min"], "spends": ["spends_up_to"], "passes_heat": ["heat_per_stack"]}
+## A rule read with more than its own field: its count, what a match adds, and its terms, what two
+## lines of it must share to be one. Any other rule is a flag, a count or a named status alone.
+const RULE_PARTS := {
+	"vents_all": {"count": "power_per_heat", "terms": ["per_heat"]},
+	"spends_shield": {"count": "power_per_shield", "terms": ["per_shield"]},
+	"power_per_missing": {"count": "power_per_missing", "terms": ["per_missing"]},
+	"consumes": {"count": "per_consumed", "terms": ["consumes"]},
+	"front_status": {"count": "front_stacks", "terms": ["front_status"]},
+	"spends": {"count": "spends_up_to", "terms": ["spends"]},
+	"passes_heat": {"count": "", "terms": ["heat_per_stack"]},
+	"spends_magazine": {"count": "", "terms": ["magazine_min"]},
+}
 
 
 ## Whether a field holds nothing: false, nought, an empty name or an empty list.
@@ -629,41 +638,81 @@ static func _blank(v) -> bool:
 	return v == null
 
 
-## Another entry merged into this one (the Cottonmouth's Spitter I; Ryan, 29 November: "grab
-## everything on the previous one and merge it with the current one"): every keyword it carries, a
-## number adding to this one's own (his "add, not replace"), plain wherever either carries it plain;
-## and every rule it prints, a flag either's, a count added (a finish the larger), a status or a
-## store this one's where it names its own, a list both's. What this entry is and costs stays its
-## own: its kind, reach, number, heat, strikes, cooldown, shield cost, Volatile, tags and component.
+## Every keyword line the entry carries: one a keyword, at its number and under its gate ({} where it
+## always lands), then each further line a merge appended (extra_lines, marked `extra`).
+func keyword_lines() -> Array:
+	var out: Array = []
+	for k in keywords:
+		out.append({"keyword": k, "number": number_of(k), "gate": gates.get(KEYWORD_NAMES[k], {})})
+	for l in extra_lines:
+		out.append((l as Dictionary).merged({"extra": true}))
+	return out
+
+
+## Another entry appended to this one, anything that matches merged (the Cottonmouth's Spitter I; Ryan,
+## 29 November: "take the previous one, and append it to the new one, and merge anything that's a
+## match"): each of its keyword lines one with this one's of that keyword under the same condition,
+## its number added ("add, not replace"), and a line of its own under another ("If one has ablate,
+## and the other has ablate with a condition, those should not get merged"); each rule it prints one
+## with this one's under the same terms, its count added.
 func merge_from(other: Face) -> void:
-	for kw in other.keywords:
-		var had := has(kw)
-		var sum := number_of(kw) + other.number_of(kw)
-		add_keyword(kw)
-		if NUMBER_FIELDS.has(kw):
-			set_number(kw, sum)
-		var gname: String = KEYWORD_NAMES[kw]
-		if not other.gates.has(gname):
-			gates.erase(gname)   # plain on the other: it lands wherever either would land it
-		elif not had:
-			gates[gname] = other.gates[gname]
+	for line in other.keyword_lines():
+		_append_line(int(line["keyword"]), int(line["number"]), line["gate"])
 	for field in RULE_FIELDS:
-		var mine = get(field)
 		var theirs = other.get(field)
 		if _blank(theirs):
 			continue
-		if _blank(mine):
-			set(field, theirs.duplicate(true) if theirs is Array else theirs)
-			for step in RULE_STEPS.get(field, []):
-				set(step, other.get(step))
-		elif mine is int:
-			set(field, maxi(mine, theirs) if field == "finisher" else mine + theirs)
-		elif mine is Array:
-			var both: Array = mine.duplicate(true)
-			for x in theirs:
-				if not both.has(x):
-					both.append(x)
-			set(field, both)
+		var parts: Dictionary = RULE_PARTS.get(field, {})
+		var count: String = parts.get("count", field if theirs is int else "")
+		var terms: Array = parts.get("terms", [field] if theirs is String else [])
+		if _blank(get(field)):
+			for part in [field, count] + terms:
+				if not part.is_empty():
+					var v = other.get(part)
+					set(part, v.duplicate(true) if v is Array else v)
+		elif theirs is Array:
+			_append_listed(field, theirs)
+		elif terms.all(func(t: String) -> bool: return get(t) == other.get(t)) and not count.is_empty():
+			set(count, int(get(count)) + int(other.get(count)))
+		# a flag is its own match; the same rule under other terms has one field to stand in, so this
+		# one's stands (no two pieces that can meet print one so)
+
+
+## One keyword line onto this entry: its number added to the line of that keyword under the same
+## condition, or a line of its own.
+func _append_line(kw: int, n: int, gate: Dictionary) -> void:
+	var gname: String = KEYWORD_NAMES[kw]
+	if not has(kw):
+		add_keyword(kw)
+		set_number(kw, n)
+		if not gate.is_empty():
+			gates[gname] = gate.duplicate(true)
+		return
+	if gates.get(gname, {}) == gate:
+		set_number(kw, number_of(kw) + n)
+		return
+	for l in extra_lines:
+		if int(l["keyword"]) == kw and l["gate"] == gate:
+			l["number"] = int(l["number"]) + n
+			return
+	extra_lines.append({"keyword": kw, "number": n, "gate": gate.duplicate(true)})
+
+
+## A listed rule's entries appended (what a spend lays on its own machine), each one matching an
+## entry here in all but its stacks adding its stacks to it.
+func _append_listed(field: String, theirs: Array) -> void:
+	var mine: Array = (get(field) as Array).duplicate(true)
+	for x in theirs:
+		var joined := false
+		if x is Dictionary:
+			for y in mine:
+				if y is Dictionary and y.merged({"stacks": 0}, true) == (x as Dictionary).merged({"stacks": 0}, true):
+					y["stacks"] = int(y.get("stacks", 0)) + int(x.get("stacks", 0))
+					joined = true
+					break
+		if not joined:
+			mine.append(x.duplicate(true) if x is Dictionary else x)
+	set(field, mine)
 
 
 ## Takes a keyword off, its number and its gate with it (no area rides a reach over every foe:
@@ -674,6 +723,7 @@ func remove_keyword(kw: int) -> void:
 	if not field.is_empty():
 		set(field, 0)
 	gates.erase(KEYWORD_NAMES.get(kw, ""))
+	extra_lines = extra_lines.filter(func(l: Dictionary) -> bool: return int(l["keyword"]) != kw)
 
 
 ## The number a numbered keyword carries here (Ablate's stacks, Spread's blow), 0 for a keyword
@@ -729,14 +779,15 @@ func acts_again() -> bool:
 
 
 ## A rule printed on the entry rather than a keyword (bible section 6: the die's star chip), any
-## field of RULE_FIELDS, so a rule that shows the star is one Spitter I carries (merge_from):
+## field of RULE_FIELDS, so a rule that shows the star is one Spitter I carries (merge_from), or a
+## gate, a keyword's line under a condition (one that a merge appends among them):
 ## Vents all, the missing-hull bonus, the hopper, the brace, a count it spends for its stacks or
 ## a status it holds on every unit (the Quintessence Tap's), the heat it passes (the Puffin's dump). A roll that may land on itself is Instant's, a
 ## keyword since 12 November, never the star. A cooldown is a cost the die prints with its clock, a reload the ammo the die
 ## prints with its shells (Ryan, 2 November), and a shield's cooling the number under its steam
 ## (3 November), so none of them is.
 func has_unique_rule() -> bool:
-	if finisher > 1 or not gates.is_empty() or spills or not charged.is_empty():
+	if finisher > 1 or not gates.is_empty() or not extra_lines.is_empty() or spills or not charged.is_empty():
 		return true
 	for field in RULE_FIELDS:
 		if field != "finisher" and not _blank(get(field)):
@@ -873,6 +924,7 @@ func duplicate_face() -> Face:
 	f.short = short
 	f.renamed = renamed
 	f.gates = gates.duplicate(true)
+	f.extra_lines = extra_lines.duplicate(true)
 	f.consumes = consumes
 	f.holds = holds
 	f.per_consumed = per_consumed
@@ -1208,30 +1260,22 @@ func describe() -> String:
 				s += " " + Templates.say("rule.webs")
 			if spills:
 				s += " " + Templates.say("rule.spills")
-			for k in keywords:
+			for line in keyword_lines():
 				# A numbered keyword with its number: the stacks each blow leaves (Ablate, Cryo,
 				# Brittle, Sap), Purge N's stacks off each buff (the audit's thirteenth bug, 8
 				# November), what each foe past the target or each conductor takes (area by shape
-				# and Chain; a debuff's deals nothing).
+				# and Chain; a debuff's deals nothing). Each line of it, under its own condition.
+				var k := int(line["keyword"])
 				var n := -1
-				match k:
-					Keyword.ABLATE:
-						n = ablate
-					Keyword.CRYO:
-						n = cryo
-					Keyword.BRITTLE:
-						n = brittle
-					Keyword.SAP:
-						n = sap
-					Keyword.VOLATILE_GAS:
-						n = volatile_gas
-					Keyword.DISPEL:
-						n = maxi(1, dispel)
+				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS]:
+					n = int(line["number"])
+				elif k == Keyword.DISPEL:
+					n = maxi(1, int(line["number"]))
 				if (AREA_KEYWORDS.has(k) or k == Keyword.CHAIN) and not is_debuff():
-					n = number_of(k)
+					n = int(line["number"])
 				s += " " + (Templates.say("term.count", {"term": keyword_label(k), "n": n}) if n >= 0 else keyword_label(k))
-				if gates.has(KEYWORD_NAMES[k]):
-					s += " " + Templates.say("entry.gated", {"gate": Effects.gate_text(gates[KEYWORD_NAMES[k]])})   # a gated keyword says where it lands
+				if not (line["gate"] as Dictionary).is_empty():
+					s += " " + Templates.say("entry.gated", {"gate": Effects.gate_text(line["gate"])})   # a gated keyword says where it lands
 			if vents_all:
 				s += " " + (Templates.say("rule.vents_all_per_heat", {"n": power_per_heat, "per": per_heat}) if power_per_heat > 0 else Templates.say("rule.vents_all"))
 			if spends_shield:
