@@ -344,7 +344,7 @@
    "id": "juggernaut",
    "category": "status",
    "name": "Juggernaut Drive",
-   "codex": "Weapons Gain:\n  Ignores Armour.\n  Resolve: Consumed.",
+   "codex": "Weapons Gain:\n  Ignores Armour.\n  Resolve: Remove Juggernaut Drive.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 11 November: \"After gaining Barrier, its next weapon attack gains Breach. The next attack breach will need to be represented by a purgeable buff, I'd just call it 'Juggernaut Breach.'\" 15 November, Breach cut on our side: 'Change to explicit \"ignores armour.\"', so the state shows under the passive's own name and the word Breach is gone from the game.",
@@ -376,7 +376,7 @@
    "id": "paradox",
    "category": "status",
    "name": "Paradox",
-   "codex": "At 5 or more stacks: Reduce stacks to 0 and gain Suppressed.",
+   "codex": "At 5 or more stacks: Gain Suppressed, then remove all Paradox.",
    "status": "implemented",
    "design": {
     "holes": "The count is a placeholder (Ryan, 11 November: \"we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole\"); a stack a debuff stack since that day, at five.",
@@ -563,7 +563,7 @@
    "id": "shocked",
    "category": "status",
    "name": "Shocked",
-   "codex": "Hit By Weapon: If targeted, consume to double damage received, before applying defensive effects.\nConducts Chain.",
+   "codex": "Hit By Weapon: If targeted, double damage received before applying defensive effects, then remove Shocked.\nConducts Chain.",
    "status": "implemented",
    "design": {
     "holes": "",
@@ -579,7 +579,7 @@
    "id": "pinned",
    "category": "status",
    "name": "Pinned",
-   "codex": "When Brittle would be reduced: Consumed to prevent it.\nTurn End: If there is no Brittle, removed.",
+   "codex": "When Brittle would be reduced: Prevent it, then remove Pinned.\nTurn End: If there is no Brittle, remove Pinned.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 11 November: \"The Flak pin should be its own status that gets applied for one turn. I assume we're going to want a similar one for burning as well.\" Pinned Flak until 15 November, and what it holds Brittle since; the name is his (\"Just \\\"Pinned.\\\"\").",
@@ -595,7 +595,7 @@
    "id": "seared",
    "category": "status",
    "name": "Seared",
-   "codex": "When Ablate would be reduced: Consumed to prevent it.\nTurn End: Removed.",
+   "codex": "When Ablate would be reduced: Prevent it, then remove Seared.\nTurn End: Remove Seared.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 11 November: coded in beside Brittle's pin, \"since the Mastema will want it as a fitted piece, if nothing else\". No piece lays it yet. The name is his, 15 November: \"Rename 'Seared.'\"",
@@ -611,7 +611,7 @@
    "id": "sapped",
    "category": "status",
    "name": "Sapped",
-   "codex": "Attacks Gain:\n  Hit: -1 damage dealt per stack ({N}).\nTurn End: Reduce stacks to 0.",
+   "codex": "Attacks Gain:\n  Hit: -1 damage dealt per stack ({N}).\nTurn End: Remove all Sapped.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 11 November: \"I'd like to code in Weaken ... Weaken (debuff): Deals 1 less damage per stack with attacks ... Weaken can apply to both sides, it's not a bad soft CC from the foes to apply\"; then \"Weaken can change till after it's next turn then, instead of round end. Let's use Sapped.\" So a foe's Sapped laid in its turn reaches the machine's next attack.",
@@ -659,7 +659,7 @@
    "id": "sealed",
    "category": "status",
    "name": "Sealed",
-   "codex": "+3 Armour.\nCooling disabled.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Removed.\nReboot: Removed.",
+   "codex": "+3 Armour.\nCooling disabled.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Remove Sealed.\nReboot: Remove Sealed.",
    "status": "implemented",
    "design": {
     "holes": "One chip, renewing, never stacking: the armour it grants is tied to the form. The numbers are placeholders.",
@@ -691,7 +691,7 @@
    "id": "cryoed",
    "category": "status",
    "name": "Cryo",
-   "codex": "Hit By Weapon: Consume all stacks. The attacker loses 1 Heat per stack ({N}).",
+   "codex": "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo.",
    "status": "implemented",
    "design": {
     "holes": "Engine id cryoed, since the keyword holds cryo; the player reads Cryo on both.",
@@ -707,7 +707,7 @@
    "id": "braced",
    "category": "status",
    "name": "Armoured",
-   "codex": "+1 Armour per stack ({N}).\nTurn Start: Reduce stacks to 0.",
+   "codex": "+1 Armour per stack ({N}).\nTurn Start: Remove all Armoured.",
    "status": "implemented",
    "design": {
     "holes": "The engine id stays braced. One clock on both sides, the opening of its side's next turn (Ryan, 15 November: \"The common \"end\" state between both sides is \"start of their next turn.\"\"; 16 November, of a machine's, which went at the round's end until then: \"Armoured we should change so its end is symmetrical on both sides. Probably means until \"start of its next turn.\"\"). A machine's goes as the round opens, before the foes announce, so no blow lands between its old end and its new one. It takes no rounds from any grant.",
@@ -723,7 +723,7 @@
    "id": "hardened",
    "category": "status",
    "name": "Hardened Light",
-   "codex": "When Hit: If Shield is up, -1 damage received per stack ({N}).\nShield Broken: Reduce stacks to 0.",
+   "codex": "When Hit: If Shield is up, -1 damage received per stack ({N}).\nShield Broken: Remove all Hardened Light.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 18 November: \"no innate shield armour. The Pulse grants one Hardened Light at tier 1. Hardened Light only decays when the shield breaks, and has a cap of 3 stacks\"; \"The reboot breaks it yes. When it breaks, it loses all of them. If it's weak, we'll buff it, but this is the best shape that doesn't add any weird exceptions. It contains high points and low points and that makes it interesting and healthy\". Shield armour, never armour, so an Expose leaves it (\"It's the only tank not weak to Expose\"), and it takes nothing off a blow on bare hull, a tick or a burn. What reopens it: a Purge proving too threatening, which moves it to a resource bar in place of a buff (his word the same day). His name of 17 November; the session's Hardened before it, a stack off each turn start for a day.",
@@ -755,7 +755,7 @@
    "id": "jammed",
    "category": "status",
    "name": "Jammed",
-   "codex": "This entry comes up blank.\nReboot: Removed.",
+   "codex": "This entry comes up blank.\nReboot: Remove Jammed.",
    "status": "implemented",
    "design": {
     "holes": "Disabled until 15 November (Ryan: \"Rename to Jammed\"). The engine's own name for an entry switched off, by a jam or by a cooldown, stays disabled.",
@@ -771,7 +771,7 @@
    "id": "corrupted",
    "category": "status",
    "name": "Corrupted",
-   "codex": "Commit: Suffer 3 damage per stack ({N}).\nReboot: Reduce stacks to 0.",
+   "codex": "Commit: Suffer 3 damage per stack ({N}).\nReboot: Remove all Corrupted.",
    "status": "implemented",
    "design": {
     "holes": "The bite is the status's own number in the engine's table, a placeholder.",
@@ -787,7 +787,7 @@
    "id": "phased",
    "category": "status",
    "name": "Phased",
-   "codex": "Cannot be targeted, damaged, or affected in any way by non-Phased units.\nRound End: Removed.",
+   "codex": "Cannot be targeted, damaged, or affected in any way by non-Phased units.\nRound End: Remove Phased.",
    "status": "implemented",
    "design": {
     "holes": "Ryan's rule, 19 November: \"Phased: Cannot be targeted, damaged, or affected in any way by non-phased units\"; wanted \"more core than niche\". His three readings, 27 November: a status already on a unit is the unit's own, an effect's source being the unit that lands it now; every effect has a unit as its source; the two guards stay (the last foe standing never fades, none is out two rounds running). So only a Phased unit reaches a Phased unit, on both sides, an ally's help included; everything it carries acts on it, its heat burns it and its own entry's costs land. When it is granted is his of 15 November: \"all sources of Phased should say \"at the end of this round, grant Phased.\"\"; \"it's a safe reboot if you can pull it off. All phased granters need to be gated, it should be earned, with the caveat that you have to survive the current round\". Engine ids phased and phasing, the wait a source lays, a buff a Purge takes. It may spend on itself (19 November: \"I didn't count self targeting as targeting. A technicality\"). Retired with the form it replaced (out of reach of both sides): its heat not burning it, its statuses ticking and taking nothing, an entry's bite blocked, his rulings of 16 November. The reactive form, granted at once, is a trial (TRIALS, PHASED); more foes and pieces that phase are proposed first (docs/domain_statuses_proposal.md).",
@@ -829,7 +829,7 @@
    "id": "suppressed",
    "category": "status",
    "name": "Suppressed",
-   "codex": "Cannot act.\nTurn End: Removed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss.",
+   "codex": "Cannot act.\nTurn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss.",
    "status": "implemented",
    "design": {
     "holes": "",
@@ -861,7 +861,7 @@
    "id": "webbed",
    "category": "status",
    "name": "Web Bomb",
-   "codex": "Round End: Consumed to apply Suppressed to this Sprite and the nearest Sprite to its right in the same rank, or to its left if none.",
+   "codex": "Round End: Apply Suppressed to this Sprite and the nearest Sprite to its right in the same rank, or to its left if none, then remove Web Bomb.",
    "status": "implemented",
    "design": {
     "holes": "The burst catches the next foe to act beside it in its rank, the one to its left when none stands to its right; on a foe already suppressed it is wasted, and each half feeds the Paradox as the Suppress keyword's does. Named for its piece and its rider no keyword since 15 November (Ryan: \"I don't think the rider needs to be listed as a keyword. It's a unique effect, and the debuff can be renamed \\\"web bomb.\\\"\"); the id is the engine's.",
@@ -877,7 +877,7 @@
    "id": "spun_up",
    "category": "status",
    "name": "Spun Up",
-   "codex": "Weapons Gain:\n  Commit: Consume all stacks to gain +1 damage per stack ({N}).",
+   "codex": "Weapons Gain:\n  Commit: Gain +1 damage per stack ({N}), then remove all Spun Up.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 26 November: \"Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers\", and his line \"Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})\". Spent whole by the next weapon, equipment leaving it (26 October).",
@@ -893,7 +893,7 @@
    "id": "ricochet",
    "category": "status",
    "name": "Ricochet",
-   "codex": "Weapons Gain:\n  Resolve: Hit the target again once per stack ({N}) for 1 damage. No effect of the weapon applies.\nHull Damaged: Reduce stacks by half, rounded down.\nLasts the skirmish.",
+   "codex": "Weapons Gain:\n  Resolve: {self} hits the target once per stack ({N}) for 1 damage.\nHull Damaged: Reduce stacks by half, rounded down.\nLasts the skirmish.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 12 November: \"Ricochet (buff): After firing a weapon, it hits the primary target 1 more time per stack, dealing 1 damage each time and applying all effects other than area keywords\"; \"I'm leaving what applies in the ricochets open, if applying unique effects N more times is broken, then we dial it back and explicitly say 'keywords' instead of 'effects'\"; 11 November: \"Lose half stacks of Ricochet on any hull damage\". His first thought, a Ricochet on every foe a weapon hits, he dropped with Sweep. Claude's readings, built on his go and his to move: 1 in place of the entry's number and of its reads of the foe, the firer's adds on it; half rounded down at each blow, bite or overheat that takes hull, so a lone stack is lost; no cap; a buff a Purge takes.",
@@ -941,7 +941,7 @@
    "id": "aile_boost",
    "category": "status",
    "name": "Aile Boost",
-   "codex": "Weapons Gain:\n  Indirect.\n  Resolve: Consumed.",
+   "codex": "Weapons Gain:\n  Indirect.\n  Resolve: Remove Aile Boost.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 19 November: \"Rapid. Next weapon strike gains Indirect reach\"; \"Next weapon strike -> Next weapon fired. Applies to the whole spend\"; \"Booster's buff is the booster's name\". The text is a session's draft.",
@@ -957,7 +957,7 @@
    "id": "aile_blitz",
    "category": "status",
    "name": "Aile Blitz",
-   "codex": "Weapons Gain:\n  Indirect.\n  Ignores Armour.\n  Resolve: Consumed.",
+   "codex": "Weapons Gain:\n  Indirect.\n  Ignores Armour.\n  Resolve: Remove Aile Blitz.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 19 November: \"Aile Booster -> Aile Blitzer: 'Rapid. Next weapon strike gains Indirect reach and ignores armour.'\"; its name his (\"'Aile Blitz'\"). The text is a session's draft.",
@@ -973,7 +973,7 @@
    "id": "aile_assault",
    "category": "status",
    "name": "Aile Assault",
-   "codex": "Weapons Gain:\n  Indirect.\n  Resolve: Consumed.",
+   "codex": "Weapons Gain:\n  Indirect.\n  Resolve: Remove Aile Assault.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 19 November: \"Aile Booster -> Aile Assaulter: 'Rapid. Next weapon strike gains Indirect reach. Gain 1 Empowered.'\"; its name his (\"'Aile Assault'\"). The text is a session's draft.",
@@ -1005,7 +1005,7 @@
    "id": "essence_flare",
    "category": "status",
    "name": "Essence Flare",
-   "codex": "Empowered on any unit is not reduced.\nRound End: Removed.",
+   "codex": "Empowered on any unit is not reduced.\nRound End: Remove Essence Flare.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 12 November: \"No Empowered decays this round. And I mean none, not ally or enemy.\" Pinned Empowered until 15 November, a chip on every unit holding Empowered and the round's own rule; then his: \"This is not pinned empowered, this is an Ammit specific buff. I would give it to the Ammit only, even though it affects the whole battlefield\"; \"Grants the no-decay state which is represented as a buff on the Ammit called Essence Flare.\" That a Purge ends the hold follows from its being a buff.",
@@ -1889,7 +1889,7 @@
    "id": "countdown",
    "category": "foe",
    "name": "Countdown",
-   "codex": "Lands {N} rounds after it is announced. Nothing hits while it gathers.\nSuppress delays it 1 round. Disrupt cancels it.",
+   "codex": "While above 0, the move gathers and nothing hits.\nResolve: Reduce Countdown by 1.\nAt 0, the move lands on its next turn.",
    "status": "implemented",
    "design": {
     "holes": "The foe stays on the field while it gathers; its pick holds while the machine stands, and a Lure moves it."
@@ -2029,7 +2029,7 @@
    "id": "hopper_property",
    "category": "component_property",
    "name": "Empties the hopper",
-   "codex": "Commit: Consume all Ore. Hit once per Ore consumed. No Ore is gained from these hits.\nCannot be used without Ore.",
+   "codex": "Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.\nCannot be used without Ore.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 20 November: \"Empties the hopper, striking once for every load emptied. Grants no Ore.\" \"Fragmenter is a dead face with no Ore.\" The numbers are placeholders."
@@ -2079,7 +2079,7 @@
    "id": "rage",
    "category": "status",
    "name": "Rage",
-   "codex": "Immune to all Debuffs.\nFixed: Knuckles of Fury\nReboot disabled.\nAt 0 Heat: Consumed to Reboot immediately.",
+   "codex": "Immune to all Debuffs.\nFixed: Knuckles of Fury\nReboot disabled.\nAt 0 Heat: Reboot immediately, then remove Rage.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 23 November: \"When the Nemesis starts its turn with heat at or over max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs. The only component available is Knuckles of Fury\"; \"Rage ends when the Nemesis' heat reaches zero, at which point it immediately reboots, regardless of how it got there.\" Its debuffs are the statuses a foe lays on a machine, the ones a Cleanse lifts. Its heat comes from the blows it takes and its own blows a foe's armour or Barrier takes whole, by the rules its rage was banked by from 11 November. The text is a session's draft.",
@@ -2127,7 +2127,7 @@
    "id": "scorched",
    "category": "status",
    "name": "Scorched",
-   "codex": "Weapons and Debuffs Gain:\n  Commit: +1 Heat per stack ({N}).\nTurn End: Reduce stacks to 0.",
+   "codex": "Weapons and Debuffs Gain:\n  Commit: +1 Heat per stack ({N}).\nTurn End: Remove all Scorched.",
    "status": "implemented",
    "design": {
     "holes": "Placeholder numbers.",
@@ -2143,7 +2143,7 @@
    "id": "overheated",
    "category": "status",
    "name": "Overheated",
-   "codex": "Stacks equal Heat above Max Heat.\nTurn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.\nReboot: Reduce stacks to 0.\nCannot be cleansed.",
+   "codex": "Stacks equal Heat above Max Heat.\nTurn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.\nReboot: Remove all Overheated.\nCannot be cleansed.",
    "status": "implemented",
    "design": {
     "holes": "The reboot's (Ryan, 13 November: \"an uncleanseable debuff on the unit, a stack for every point of heat\"), read off the gauge and no status of the engine's table. A session's draft, his to write. The hull a stack burns is the trial's OVERHEAT dial, one the game's.",
@@ -2159,7 +2159,7 @@
    "id": "broken",
    "category": "status",
    "name": "Broken",
-   "codex": "Applied when Shield reaches 0. Shield cannot be gained.\nRemoved when a Reboot restores Shield.\nCannot be cleansed.",
+   "codex": "Applied when Shield reaches 0. Shield cannot be gained.\nBroken is removed when a Reboot restores Shield.\nCannot be cleansed.",
    "status": "implemented",
    "design": {
     "holes": "The reboot's (Ryan, 13 November: \"the unit cannot gain shield by any method\"; \"you can break yourself\"), a state of the machine and no status of the engine's table. A session's draft, his to write.",
@@ -2175,7 +2175,7 @@
    "id": "rebooting",
    "category": "status",
    "name": "Rebooting",
-   "codex": "Applied by dragging the die of a Frame that has used nothing this turn onto REBOOT. Shield and Heat drop to 0 at once.\nTurn Start: Consumed to restore Shield to max and remove Broken.",
+   "codex": "Applied by dragging the die of a Frame that has used nothing this turn onto REBOOT. Shield and Heat drop to 0 at once.\nTurn Start: Restore Shield to max and remove Broken, then remove Rebooting.",
    "status": "implemented",
    "design": {
     "holes": "The reboot (Ryan, 13 November; folded in 15 November), a state of the machine and no status of the engine's table. A session's draft, his to write.",
@@ -2207,7 +2207,7 @@
    "id": "golden",
    "category": "status",
    "name": "Golden",
-   "codex": "Attacks Gain:\n  Hit: +2 damage dealt.\n+1 Armour.\nGain Suppressed upon losing 25% Max HP since the start of the effect.\nSuppressed: Reduce stacks to 0.\nTurn End: Reduce stacks by 1.",
+   "codex": "Attacks Gain:\n  Hit: +2 damage dealt.\n+1 Armour.\nGain Suppressed upon losing 25% Max HP since the start of the effect.\nSuppressed: Remove all Golden.\nTurn End: Reduce stacks by 1.",
    "status": "implemented",
    "design": {
     "holes": "Monster Hunter's Rajang by archetype, Ryan's read of 4 November (the golden rage \"is a mode, not an attack ... a cycle that forces the player into a cycle of attack and defense, broken by a bold player with great timing\"). Claude's translation: the window is the decision, shield through its rounds or burst a quarter of its HP through the extra plate to stagger it; the lost action is the bold play's pay, where the swallow's release loses none (the stun row's care; the exit if it reads as a free stun). The add is the move's value and the plate a point; numbers placeholders.",
@@ -2223,7 +2223,7 @@
    "id": "risen",
    "category": "status",
    "name": "Undying",
-   "codex": "When defeated: Consumed to return with full HP, acting from next round.",
+   "codex": "When defeated: Return with full HP, acting from next round, then remove Undying.",
    "status": "implemented",
    "design": {
     "holes": "",
@@ -2239,7 +2239,7 @@
    "id": "aloft",
    "category": "status",
    "name": "Aloft",
-   "codex": "Cannot be targeted or hit. Other statuses still count down.\nRemoved when its gathered move lands.",
+   "codex": "Cannot be targeted or hit. Other statuses still count down.\nAloft is removed when its gathered move lands.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 16 November: \"I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape.\" And 17 November: \"I'd say the roc doesn't get splashed while aloft.\" Content: aloft on a blow that gathers one round. Built on his second ruling as nothing new reaching it at all, with an aim or without, so equipment over every foe passes it by as a blast does and nothing breaks off a climb once it is up; what it carries is its own, a web and a Mine on it included. The name is a working one, his to change.",
@@ -2255,7 +2255,7 @@
    "id": "appropriated",
    "category": "status",
    "name": "Appropriated",
-   "codex": "Holds the stolen component's number: a weapon's damage, otherwise 1.\nConsumed by the next Borrowed Blade, which deals this number.",
+   "codex": "Borrowed Blade deals damage equal to Appropriated, then Appropriated is removed.",
    "status": "implemented",
    "design": {
     "holes": "Ryan's mark of 15 November on the steal rider: \"Doesn't need to be it's own rider. It grants Jammed on the target, and Gilgamesh gains Appropriated with the value. The ability should be renamed to Collect.\" Built 16 November as the first move written in steps: a blow that jams, then a step of its own (appropriate). His Ability, a count on his chip that follows what he holds (Ryan, the same day, of the purgeable buff a session had read from \"gains\": \"I think Appropriated is a balance read. Maybe make it his ability, a number that fluctuates depending on what he's currently holding\"). The swing is one strike at the piece's number, whatever strikes the piece had, and no keyword of the piece rides it. The steal rider and the foe's own field for what it held left the engine with it. The text is a session's draft.",
@@ -2271,7 +2271,7 @@
    "id": "swallowed",
    "category": "status",
    "name": "Swallowed",
-   "codex": "Cannot act. All ongoing effects are paused.\nImmune to all damage. Cannot be targeted or hit by anything.\nRound End: Reduce stacks by 1.\nReduce stacks to 0 upon {caster} losing 25% Max HP since the start of the effect.\nCannot be cleansed.",
+   "codex": "Cannot act. All ongoing effects are paused.\nImmune to all damage. Cannot be targeted or hit by anything.\nRound End: Reduce stacks by 1.\nRemove all Swallowed upon {caster} losing 25% Max HP since the start of the effect.\nCannot be cleansed.",
    "status": "implemented",
    "design": {
     "holes": "Out of play, so everything it carries pauses (Ryan, 16 November: \"Swallowed it's out of play so everything should pause\"), where a Phased machine's ticks on: its Ablating, Scorched and Sapped wait, its Empowered and Brittle do not halve, its Regenerating pays nothing, it neither cools nor regenerates, a buff of its own holds nothing on the field (Essence Flare), and every timed status on it, a cooldown and a jam among them, moves a round later for each round's end it sits out: the rounds it sat out never came for it. Let go as its swallow's rounds run out, it is back before that round's end is read, the end it was owed from the round it was taken in; let go sooner, it goes on from where it stood. The swallow's own rounds run. It burns nothing while it is out and burns the turn it is back. A session's reads: an event of its fight still reaches it (a foe felled banks an Ammit's Essence), and a reboot it had begun before it was taken still recovers as the next round opens, the second half of a turn already given. Nothing cleanses it.",
@@ -2313,7 +2313,7 @@
    "id": "barrier",
    "category": "status",
    "name": "Barrier",
-   "codex": "When Hit: Consumed to reduce damage to 0.\nTurn Start: Removed.",
+   "codex": "When Hit: Reduce damage to 0, then remove Barrier.\nTurn Start: Remove Barrier.",
    "status": "implemented",
    "design": {
     "holes": "",
@@ -2329,7 +2329,7 @@
    "id": "ward",
    "category": "status",
    "name": "Ward",
-   "codex": "Blocks every Debuff and Purge from the other side. Damage still applies.\nTurn Start: Removed.",
+   "codex": "Blocks every Debuff and Purge from the other side. Damage still applies.\nTurn Start: Remove Ward.",
    "status": "implemented",
    "design": {
     "holes": "A foe's move that lays a debuff without a blow is a rider too (Ryan, 25 October: \"Should stop all riders, even from non-damaging attacks\"), so a Stoke, a Stone, an Eruption on every machine and a Diamond Dust all pass a warded machine by. A foe's Ward (28 October) turns the team's marks (Effects.TEAM_MARKS), and since 2 November a stun and a Purge too, on either side, and stands (Ryan: nothing but damage lands on a Warded foe; the exception that let a stun through went with Numbed's roll).",
@@ -2459,7 +2459,7 @@
    "id": "burrowed",
    "category": "status",
    "name": "Burrowed",
-   "codex": "+1 Armour.\nFixed: Inertia Drill\nTurn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.\nInertia Drill Gains:\n  Resolve: Removed.",
+   "codex": "+1 Armour.\nFixed: Inertia Drill\nTurn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.\nInertia Drill Gains:\n  Resolve: Remove Burrowed.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 16 November: \"Instead of Reboot, it Burrows. While burrowed, it gains a unpurgable buff called 'Burrowed'\"; an unpurgeable buff is labelled an Ability by his rule of 8 November. Its turns under his of 24 November: \"When burrowed, it gains 50% shield regen, 50% cooling, and 50% Momentum generation\", \"50% of the final numbers, but represented as flat numbers\"; \"Burrow does not bank. But it does gain the 1 Armour.\" The text is a session's draft.",
@@ -2539,7 +2539,7 @@
    "id": "frozen",
    "category": "status",
    "name": "Frozen",
-   "codex": "When Cryo would be consumed: Consumed to prevent it. Consume 1 Numbed, if any.",
+   "codex": "Hit By Weapon: If Cryo would be removed, prevent it, then remove Frozen. Reduce Numbed by 1.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 24 November, the Glacial Mole's: \"Frozen: Debuff. When any amount of Cryo would be consumed, consume 1 Numbed instead, if any, then remove Frozen\"; \"It gets the cooling. It is preserved regardless of numbed existing.\" His words, not yet signed on the Text tab.",
@@ -2555,7 +2555,7 @@
    "id": "drill_out",
    "category": "status",
    "name": "Drill Out",
-   "codex": "Removed when Applied Momentum returns to the Mole.\nBurrowed: Removed.",
+   "codex": "Drill Out is removed when Applied Momentum returns to the Mole.\nBurrowed: Remove Drill Out.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 16 November: \"It returns to the Mole when it burrows, taking the debuff with it\"; 18 November, \"Build the toggle\". The text is a session's draft.",
@@ -2571,7 +2571,7 @@
    "id": "sonic_needle",
    "category": "status",
    "name": "Sonic Needle",
-   "codex": "Conducts Chain.\nAt 3 or more stacks: Chain 2 fires. Reduce stacks to 0.",
+   "codex": "Conducts Chain.\nAt 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 20 November: \"Sonic Needle - Conducts Chain. On 3 stacks, the Echidna fires Chain 2, then consume all stacks on this foe\"; his answers that day: the bolt is \"targeted at nothing. So the foe that hit 3 stacks and procced it would take 2 by definition\", and a stack a strike. Its branches tweak it: the Spiker's sap (1 less on the foe's attacks a stack) and Chaos's bolt leaving its foe one stack in place of none (Ryan, 21 November: \"reduce stacks to 1\"). The text is a session's draft.",

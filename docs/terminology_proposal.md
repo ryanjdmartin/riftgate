@@ -195,6 +195,45 @@ but no attack, and a Sprite's Barrier stops them today.
   Mine's blast and the shove pass a Barrier from then on.
 - **B:** "When Hit: If the hit deals damage, consumed to reduce it to 0.", as built.
 
+**Parry, one status.**
+His text of 29 November: "When Hit: For every 2 damage prevented, increase the value of Parry by 1.
+/ Weapons Gain: / Commit: Gain damage equal to Parry, then remove all Parry. / Turn End: Remove all
+Parry." The Beam Buckler grants Parry in the Frames' turn, so "Turn End: Remove all Parry." takes it
+at the end of that same turn, before a Sprite hits it, and a second use that turn (a Rapid one)
+would spend it at 0. The engine keeps two states for this: the Buckler's, counting through the
+Sprites' turn and gone as the Frame's next turn starts, and the bank that turn's first weapon
+spends. Two consequences of his words beside: counted a hit at a time, two hits that each prevent
+3 give 2, where today's running count gives 3; and gained at Commit, every hit of that weapon takes
+it, where today only its first does.
+- **A:** Two names, his lines on the bank: Parrying, what the Buckler grants ("When Hit: For every
+  2 damage prevented, gain 1 Parry. / Turn Start: Remove Parrying."), and Parry ("Weapons Gain: /
+  Commit: Gain damage equal to Parry, then remove all Parry. / Turn End: Remove all Parry.").
+- **B:** One name, kept past the turn it is gained: "Turn End: If Parry was not gained this turn,
+  remove all Parry.", a Rapid weapon after the Buckler still spending it at 0.
+
+**Consumes.**
+His question of 29 November: "Ok what is 'consumes' actually from?" Two pieces carry it, one rule
+each, hence its two lines: the Backdraft Charge, an Arsenal weapon (+1 damage per Ablate on the
+Sprite hit, the Ablate taken; it Suppresses a Sprite holding 2 or more), and the Ammit's
+Quintessence Tap (up to 5 of the Ammit's Essence spent for as much Empowered).
+- **A:** Each piece says its own rule, and the keyword goes: the Backdraft Charge "Hit: +1 damage
+  per Ablate on the Sprite hit, then remove all Ablate.", the Quintessence Tap "Commit: Gain 1
+  Empowered per Essence, up to 5, then remove that Essence."
+- **B:** Keep the keyword, its two lines in his words.
+
+**Naming in place of "this".**
+His pattern of 29 November ("call out what gets interacted with, without using 'this' as the
+identifier") reaches eleven tips beyond those swept: Jammed and Destroyed component ("This entry"),
+Rapid, Instant and Cooldown ("this die", "this entry"), the Mine and Web Bomb ("this Sprite"),
+Self-Destruct, Last Gasp ("Use this move"), Every Frame and Every Other Frame ("this one"), Targets
+and Detonate. And `{self}` reads "this Frame" where no unit is open (the list, a store) and "this
+Sprite" on a Sprite (rule 3).
+- **A:** Name each: "The Jammed entry comes up blank.", "Reroll {self}'s die for free, never onto the
+  Rapid entry.", "aimed at the Sprite carrying the Mine", "Use the Last Gasp move at once.",
+  "including {self}"; `{self}` keeping "this Frame" and "this Sprite" where nothing else names it.
+- **B:** The same, and `{self}` with no unit open reads "the Frame carrying it", on a Sprite "the
+  Sprite carrying it".
+
 ### Settled 28 November
 
 **The carrier's own "On".** (settled 28 November: his mark, B)
@@ -353,3 +392,14 @@ decide to add that to moves"), the rallies first. Rule 4 settled ("Sure, as you 
 rule 38 with Weapon and Equipment, the tips that name them his to edit; Scream stays shared ("Same
 is fine"). Asked: whether a Sprite's move should have Resolve too (rule 12's Countdown); the rider
 and Barrier calls, written again (section 4).
+
+**29 November, in chat**, the second round. "Build the Resolve": a Sprite's move is a use with a
+Frame's events, its riders at its Resolve, and the Countdown ticks there ("Resolve: Reduce
+Countdown by 1."), so a Suppress holds it unsaid; rule 12 settled. Ricochet's hit is the Frame's
+own, "like how the echidna does it": "{self} hits the target once per stack ({N}) for 1 damage."
+Appropriated is his line ("Borrowed Blade deals damage equal to Appropriated, then Appropriated is
+removed."), and Collect lists the number it grants ("We don't need to list what its holding. The
+move should list the number it grants"). His two patterns: "do this, then remove" in place of
+"consume to", and the effect named within itself, never "this"; thirty-nine tips swept to them
+(rule 14). Asked: Parry written as one status, Consumes, and the eleven tips that still say "this"
+(section 4).

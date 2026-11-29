@@ -3233,11 +3233,15 @@ func foes_beside(f: Foe) -> Array[Foe]:
 	return out
 
 
-## A foe's blows on one machine: each strike lands on its own, against the shield the one
-## before left, and each carries the move's riders unless a Ward turns them away.
+## A foe's blows on one machine, a move's use with a Frame's events (Ryan, 29 November: "Build the
+## Resolve"): each hit lands on its own, against the shield the one before left, with what the
+## hit itself does (a drain, a Destroy, what the struck machine lays on its striker); then, every
+## hit done, the move's Resolve lays its riders (_resolve_riders). So no hit of a move feeds on
+## what the move lays, as no hit of a Frame's use does, and the riders' tips say Resolve on both
+## sides.
 func _strike(f: Foe, t: MechState) -> void:
-	var turned := false
 	var standing := f.alive()   # a fall's last act strikes from a foe already down, and strikes whole
+	var landed := 0   # the hits that reached the machine, each laying its riders' stacks at Resolve
 	for s in range(f.strikes()):
 		if not t.alive():
 			break   # the enemy's turn is sequenced as it happens (Ryan, 4 November): a wreck takes no more
@@ -3248,6 +3252,7 @@ func _strike(f: Foe, t: MechState) -> void:
 		_damage_mech(t, f.damage(), f)
 		if turn_events.size() == events_before:
 			break   # a machine out of the fight took nothing, and nothing rides it
+		landed += 1
 		var ev: Dictionary = turn_events[turn_events.size() - 1]
 		# A drain (the Vampire Lord's, 30 October; its own Ability since 16 November, every blow
 		# of its, Foe.drains): the striker regrows what the blow took from the
@@ -3260,65 +3265,71 @@ func _strike(f: Foe, t: MechState) -> void:
 			f.hp = mini(f.hp_max, f.hp + dealt)
 			if f.hp > had:
 				log.append("%s drains %d" % [f.display_name, f.hp - had])
-		# A Ward turns away every rider a foe's blows lay this round; the damage has landed. What the
-		# machine lays on its striker is its own, no rider of the blow, and lands after it either way.
-		if Effects.has(t.unit, "ward"):
-			if t.alive() and _rides(f) and not turned:
-				log.append("%s: the Ward turns %s's riders away" % [t.unit.display_name, f.display_name])
-				turned = true
-			_struck_by(t, f)
-			continue
-		# A raging machine takes no debuff (the Nemesis's Rage, Ryan, 23 November: "Immune to all
-		# debuffs"): the riders that lay one land nothing on it; a Destroy lays none, and lands.
-		var calm := not Effects.raging(t.unit)
-		if not calm and t.alive() and _rides(f) and not turned:
-			log.append("%s's Rage turns %s's debuffs away" % [t.unit.display_name, f.display_name])
-			turned = true
-		if f.has_keyword(f.action, "scorch") and t.alive() and calm:
-			var ns := f.rider(f.action, "scorch")
-			_fire_on(t, "scorched", ns, f)
-			log.append("%s scorches %s ×%d" % [f.display_name, t.unit.display_name, ns])
-		if f.has_keyword(f.action, "ablate") and t.alive() and calm:
-			var nb := f.rider(f.action, "ablate")
-			_fire_on(t, "ablating_mech", nb, f)
-			log.append("%s lays Ablating ×%d on %s" % [f.display_name, nb, t.unit.display_name])
-		# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
-		# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
-		# stack (_enemy_turn).
-		if Effects.stacks_of(f, "primed") > 0 and t.alive() and calm:
-			_fire_on(t, "ablating_mech", 1, f)
-			log.append("%s, primed, lays Ablating ×1 on %s" % [f.display_name, t.unit.display_name])
-		if f.has_keyword(f.action, "jam") and t.alive() and t.face_index >= 0 and calm:
-			# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
-			Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
-			log.append("%s jams %s's %s" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe()])
-		if f.has_keyword(f.action, "corrupt") and t.alive() and t.face_index >= 0 and calm:
-			# The entry the die shows is corrupted for the fight: it bites when spent.
-			Effects.corrupt_entry(t.unit, t.face_index, "foe:" + f.content_id, f.rider(f.action, "corrupt"))
-			log.append("%s corrupts %s's %s (×%d)" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe(), Effects.corrupt_stacks(t.unit, t.face_index)])
-		if f.has_keyword(f.action, "brittle") and t.alive() and calm:
-			# Brittle on the machine (15 November; the World Eater's pin, a crush until then): a
-			# point more on every blow it takes a stack, so the pack's blows after this one land
-			# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
-			var nc := f.rider(f.action, "brittle")
-			_fire_on(t, "brittled_mech", nc, f)
-			log.append("%s lays Brittle ×%d on %s: every blow it takes lands harder" % [f.display_name, nc, t.unit.display_name])
-		if f.has_keyword(f.action, "expose") and t.alive() and not _any_exposed() and calm:
-			# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
-			# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
-			# rider lands nothing while a machine stands Exposed, and the whole field's fire still
-			# comes every other round at the most.
-			_expose_mech(f, t)
-		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0:
+		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and not Effects.has(t.unit, "ward"):
 			# Destroy (Ryan, 15 November: "a boss-level rider, that destroys the visible face if it
-			# damages hull at all"): any of the blow on the hull, past shield, armour and a Barrier,
-			# and the entry the die shows is destroyed. What it did rides on the event: the console
-			# says a component was destroyed (Jenny's information lines, 8 October).
+			# damages hull at all"), its hit's own (After Hit): any of the blow on the hull, past
+			# shield, armour and a Barrier, and the entry the die shows is destroyed; a Ward turns it
+			# away, a Rage does not. What it did rides on the event: the console says a component was
+			# destroyed (Jenny's information lines, 8 October).
 			ev["component"] = apply_injury(t)
 			ev["injured"] = str(ev["component"]) == "destroyed"
-		# The blow and its riders done, what the struck machine lays on its striker (on_struck: the
-		# echidna's needle), whose bolt may fell it before its next blow.
+		# The blow done, what the struck machine lays on its striker (on_struck: the echidna's
+		# needle), whose bolt may fell it before its next blow.
 		_struck_by(t, f)
+	_resolve_riders(f, t, landed)
+
+
+## A foe's move's Resolve on one machine (29 November): the riders its `landed` hits earned, felled
+## or not, a stack a hit of every status a rider lays, the entry the die shows jammed or corrupted,
+## Exposed once. A Ward turns them all away; a raging machine takes no debuff (the Nemesis's Rage,
+## Ryan, 23 November: "Immune to all debuffs"); a machine the hits wrecked takes none.
+func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
+	if landed <= 0 or not t.alive():
+		return
+	# A Ward turns away every rider a foe's blows lay this round; the damage has landed.
+	if Effects.has(t.unit, "ward"):
+		if _rides(f):
+			log.append("%s: the Ward turns %s's riders away" % [t.unit.display_name, f.display_name])
+		return
+	if Effects.raging(t.unit):
+		if _rides(f):
+			log.append("%s's Rage turns %s's debuffs away" % [t.unit.display_name, f.display_name])
+		return
+	if f.has_keyword(f.action, "scorch"):
+		var ns := f.rider(f.action, "scorch") * landed
+		_fire_on(t, "scorched", ns, f)
+		log.append("%s scorches %s ×%d" % [f.display_name, t.unit.display_name, ns])
+	if f.has_keyword(f.action, "ablate"):
+		var nb := f.rider(f.action, "ablate") * landed
+		_fire_on(t, "ablating_mech", nb, f)
+		log.append("%s lays Ablating ×%d on %s" % [f.display_name, nb, t.unit.display_name])
+	# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
+	# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
+	# stack (_enemy_turn).
+	if Effects.stacks_of(f, "primed") > 0:
+		_fire_on(t, "ablating_mech", landed, f)
+		log.append("%s, primed, lays Ablating ×%d on %s" % [f.display_name, landed, t.unit.display_name])
+	if f.has_keyword(f.action, "jam") and t.face_index >= 0:
+		# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
+		Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
+		log.append("%s jams %s's %s" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe()])
+	if f.has_keyword(f.action, "corrupt") and t.face_index >= 0:
+		# The entry the die shows is corrupted for the fight: it bites when spent.
+		Effects.corrupt_entry(t.unit, t.face_index, "foe:" + f.content_id, f.rider(f.action, "corrupt") * landed)
+		log.append("%s corrupts %s's %s (×%d)" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe(), Effects.corrupt_stacks(t.unit, t.face_index)])
+	if f.has_keyword(f.action, "brittle"):
+		# Brittle on the machine (15 November; the World Eater's pin, a crush until then): a
+		# point more on every blow it takes a stack, so the pack's blows after this move land
+		# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
+		var nc := f.rider(f.action, "brittle") * landed
+		_fire_on(t, "brittled_mech", nc, f)
+		log.append("%s lays Brittle ×%d on %s: every blow it takes lands harder" % [f.display_name, nc, t.unit.display_name])
+	if f.has_keyword(f.action, "expose") and not _any_exposed():
+		# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
+		# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
+		# rider lands nothing while a machine stands Exposed, and the whole field's fire still
+		# comes every other round at the most.
+		_expose_mech(f, t)
 
 
 

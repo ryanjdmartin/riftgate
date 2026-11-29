@@ -9215,6 +9215,29 @@ func _breaker() -> Dictionary:
 		{"trigger": "on_blocked", "effect": "gain_heat", "value": 2}]}
 
 
+## A Sprite's move is a use with a Frame's events (Ryan, 29 November: "Build the Resolve"): its
+## riders land once its hits on the machine are done, a stack a hit, so its second hit never
+## feeds on the Brittle its first lays, and a Ward turns the lot away.
+func test_a_sprites_riders_land_at_its_moves_resolve_a_stack_a_hit() -> void:
+	var sk := Skirmish.new(1)
+	var m := _mech("A", Die.single(Face.attack(1, L)), 0, 1000)
+	sk.add_mech(m)
+	var foe := _ghoul(500, 3)
+	sk.add_foes([foe])
+	sk.begin()
+	var ms := sk.mechs[0]
+	foe.action = {"id": "maul", "name": "Maul", "kind": "attack", "factor": 1.0, "strikes": 2, "weight": 1, "keywords": ["brittle"], "brittle": 1, "text": ""}
+	var blow := foe.damage()
+	var hull := m.hull
+	sk._strike(foe, ms)
+	assert_eq(hull - m.hull, 2 * blow, "two hits of %d: the second takes nothing from the first's Brittle" % blow)
+	assert_eq(Effects.stacks_of(m, "brittled_mech"), 2, "then its Resolve lays a stack a hit")
+	Effects.remove(m, "brittled_mech")
+	Effects.grant_buff(m, "ward", 1, "test", sk.round)
+	sk._strike(foe, ms)
+	assert_eq(Effects.stacks_of(m, "brittled_mech"), 0, "a Ward turns the move's riders away")
+
+
 func test_every_hit_it_takes_banks_one_whatever_it_dealt_and_hull_damage_adds_its_own() -> void:
 	var sk := Skirmish.new(1)
 	var m := _mech("A", Die.single(Face.attack(1, L)), 5, 1000)

@@ -1796,9 +1796,10 @@ func _foe_rows(foe: Foe) -> Array:
 		var left := Skirmish.swallow_left(foe)
 		rows.append([status_glyph("swallowed"), str(left), "Swallow: holds %s, %d more damage frees it" % [holding.unit.display_name, left], Palette.ENEMY])
 	if foe.gathering():
-		# A countdown (15 October): the warning glyph and the rounds before it lands.
-		var when := "next round" if foe.charge == 1 else "in %d rounds" % foe.charge
-		rows.append(["warning", str(foe.charge), "Countdown: %s lands %s" % [str(foe.pending.get("name", "")), when], Palette.ENEMY])
+		# A countdown (15 October): the warning glyph and its count, the move it gathers named; the
+		# term's tip says when it ticks (its Resolve, 29 November: "Build the Resolve"), so the chip
+		# names no rounds (the text standard's rule 12).
+		rows.append(["warning", str(foe.charge), "%s %d: %s" % [str(ContentDB.load_default().vocabulary.get("countdown", {}).get("name", "")), foe.charge, str(foe.pending.get("name", ""))], Palette.ENEMY])
 	if Effects.has(foe, "aloft"):
 		# Aloft (the Roc while its Stoop gathers, 16 November): no die may be dropped on it. The
 		# chip beside its countdown says why the foe is no target; a Purge that reaches it takes it.

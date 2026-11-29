@@ -86,7 +86,7 @@ Commit: If equipment, consume up to {N} of the named count from {self}. Gain 1 s
 Equipment cannot be used with nothing to consume. | implemented |
 | **Ablates its firer** | Resolve: Apply {N} Ablate to {self}. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
-| **Empties the hopper** | Commit: Consume all Ore. Hit once per Ore consumed. No Ore is gained from these hits.
+| **Empties the hopper** | Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.
 Cannot be used without Ore. | implemented |
 | **Braces** | Resolve: Apply {N} Armoured to {self}. | implemented |
 | **Strikes** | Hits per use. Each hit deals full damage and is reduced by Armour separately. | implemented |
@@ -131,19 +131,19 @@ Cannot be used without Ore. | implemented |
 |---|---|---|
 | **Juggernaut Drive** | Weapons Gain:
   Ignores Armour.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Juggernaut Drive. | implemented |
 | **Numbed** | When Suppressed would be applied: Prevent it and reduce stacks by 1.
 Turn End: Reduce stacks by 1. | implemented |
-| **Paradox** | At 5 or more stacks: Reduce stacks to 0 and gain Suppressed. | implemented |
-| **Shocked** | Hit By Weapon: If targeted, consume to double damage received, before applying defensive effects.
+| **Paradox** | At 5 or more stacks: Gain Suppressed, then remove all Paradox. | implemented |
+| **Shocked** | Hit By Weapon: If targeted, double damage received before applying defensive effects, then remove Shocked.
 Conducts Chain. | implemented |
-| **Pinned** | When Brittle would be reduced: Consumed to prevent it.
-Turn End: If there is no Brittle, removed. | implemented |
-| **Seared** | When Ablate would be reduced: Consumed to prevent it.
-Turn End: Removed. | implemented |
+| **Pinned** | When Brittle would be reduced: Prevent it, then remove Pinned.
+Turn End: If there is no Brittle, remove Pinned. | implemented |
+| **Seared** | When Ablate would be reduced: Prevent it, then remove Seared.
+Turn End: Remove Seared. | implemented |
 | **Sapped** | Attacks Gain:
   Hit: -1 damage dealt per stack ({N}).
-Turn End: Reduce stacks to 0. | implemented |
+Turn End: Remove all Sapped. | implemented |
 | **Exposed** | All armour is negated.
 Exposed Sprites can be targeted regardless of reach.
 Sprites are forced to target an Exposed Frame at round start.
@@ -155,34 +155,34 @@ Turn End: Reduce stacks by half, rounded down. | implemented |
 Cooling disabled.
 Turn End: Gain 3 Heat.
 Weapons Gain:
-  Resolve: Removed.
-Reboot: Removed. | implemented |
+  Resolve: Remove Sealed.
+Reboot: Remove Sealed. | implemented |
 | **Changed Over** | The die rolls the second battery, not the first.
 Lasts the battle. | implemented |
-| **Cryo** | Hit By Weapon: Consume all stacks. The attacker loses 1 Heat per stack ({N}). | implemented |
+| **Cryo** | Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo. | implemented |
 | **Armoured** | +1 Armour per stack ({N}).
-Turn Start: Reduce stacks to 0. | implemented |
+Turn Start: Remove all Armoured. | implemented |
 | **Hardened Light** | When Hit: If Shield is up, -1 damage received per stack ({N}).
-Shield Broken: Reduce stacks to 0. | implemented |
+Shield Broken: Remove all Hardened Light. | implemented |
 | **Primed** | Attacks Gain:
   Resolve: Apply 1 Ablate per hit to each unit hit, then reduce stacks by 1. | implemented |
 | **Jammed** | This entry comes up blank.
-Reboot: Removed. | implemented |
+Reboot: Remove Jammed. | implemented |
 | **Corrupted** | Commit: Suffer 3 damage per stack ({N}).
-Reboot: Reduce stacks to 0. | implemented |
+Reboot: Remove all Corrupted. | implemented |
 | **Phased** | Cannot be targeted, damaged, or affected in any way by non-Phased units.
-Round End: Removed. | implemented |
+Round End: Remove Phased. | implemented |
 | **Phasing** | Round End: Gain Phased. | implemented |
 | **Ablate** | Turn End: Suffer 1 damage per stack ({N}), then reduce stacks by 1. | implemented |
 | **Suppressed** | Cannot act.
-Turn End: Removed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
+Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented |
-| **Web Bomb** | Round End: Consumed to apply Suppressed to this Sprite and the nearest Sprite to its right in the same rank, or to its left if none. | implemented |
+| **Web Bomb** | Round End: Apply Suppressed to this Sprite and the nearest Sprite to its right in the same rank, or to its left if none, then remove Web Bomb. | implemented |
 | **Spun Up** | Weapons Gain:
-  Commit: Consume all stacks to gain +1 damage per stack ({N}). | implemented |
+  Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented |
 | **Ricochet** | Weapons Gain:
-  Resolve: Hit the target again once per stack ({N}) for 1 damage. No effect of the weapon applies.
+  Resolve: {self} hits the target once per stack ({N}) for 1 damage.
 Hull Damaged: Reduce stacks by half, rounded down.
 Lasts the skirmish. | implemented |
 | **Essence** | Skirmish Start: Gain 1 Empowered per 5 Essence.
@@ -194,20 +194,20 @@ Lasts the battle. | implemented |
 Skirmish Start: Switch to the first armament. | implemented |
 | **Aile Boost** | Weapons Gain:
   Indirect.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Aile Boost. | implemented |
 | **Aile Blitz** | Weapons Gain:
   Indirect.
   Ignores Armour.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Aile Blitz. | implemented |
 | **Aile Assault** | Weapons Gain:
   Indirect.
-  Resolve: Consumed. | implemented |
+  Resolve: Remove Aile Assault. | implemented |
 | **Parry** | Counts damage prevented by Armour and Barrier from Sprite hits this round.
 Turn Start: The first weapon hit this turn gains +1 damage per 2 damage counted.
 Resolve: If a weapon was used, consumed.
 Turn End: Removed. | implemented |
 | **Essence Flare** | Empowered on any unit is not reduced.
-Round End: Removed. | implemented |
+Round End: Remove Essence Flare. | implemented |
 | **Brittle** | When Hit: +1 damage received per stack ({N}).
 Turn Start: Reduce stacks by half, rounded down. | implemented |
 | **Destroyed component** | This entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.
@@ -217,20 +217,20 @@ When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 dama
 | **Rage** | Immune to all Debuffs.
 Fixed: Knuckles of Fury
 Reboot disabled.
-At 0 Heat: Consumed to Reboot immediately. | implemented |
+At 0 Heat: Reboot immediately, then remove Rage. | implemented |
 | **Ore** | At 3 Ore, base Armour increases by 1. | implemented |
 | **Scorched** | Weapons and Debuffs Gain:
   Commit: +1 Heat per stack ({N}).
-Turn End: Reduce stacks to 0. | implemented |
+Turn End: Remove all Scorched. | implemented |
 | **Overheated** | Stacks equal Heat above Max Heat.
 Turn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.
-Reboot: Reduce stacks to 0.
+Reboot: Remove all Overheated.
 Cannot be cleansed. | implemented |
 | **Broken** | Applied when Shield reaches 0. Shield cannot be gained.
-Removed when a Reboot restores Shield.
+Broken is removed when a Reboot restores Shield.
 Cannot be cleansed. | implemented |
 | **Rebooting** | Applied by dragging the die of a Frame that has used nothing this turn onto REBOOT. Shield and Heat drop to 0 at once.
-Turn Start: Consumed to restore Shield to max and remove Broken. | implemented |
+Turn Start: Restore Shield to max and remove Broken, then remove Rebooting. | implemented |
 | **Enraged** | Attacks Gain:
   Hit: +1 damage dealt per stack ({N}).
 Lasts the skirmish. | implemented |
@@ -238,24 +238,23 @@ Lasts the skirmish. | implemented |
   Hit: +2 damage dealt.
 +1 Armour.
 Gain Suppressed upon losing 25% Max HP since the start of the effect.
-Suppressed: Reduce stacks to 0.
+Suppressed: Remove all Golden.
 Turn End: Reduce stacks by 1. | implemented |
-| **Undying** | When defeated: Consumed to return with full HP, acting from next round. | implemented |
+| **Undying** | When defeated: Return with full HP, acting from next round, then remove Undying. | implemented |
 | **Aloft** | Cannot be targeted or hit. Other statuses still count down.
-Removed when its gathered move lands. | implemented |
-| **Appropriated** | Holds the stolen component's number: a weapon's damage, otherwise 1.
-Consumed by the next Borrowed Blade, which deals this number. | implemented |
+Aloft is removed when its gathered move lands. | implemented |
+| **Appropriated** | Borrowed Blade deals damage equal to Appropriated, then Appropriated is removed. | implemented |
 | **Swallowed** | Cannot act. All ongoing effects are paused.
 Immune to all damage. Cannot be targeted or hit by anything.
 Round End: Reduce stacks by 1.
-Reduce stacks to 0 upon {caster} losing 25% Max HP since the start of the effect.
+Remove all Swallowed upon {caster} losing 25% Max HP since the start of the effect.
 Cannot be cleansed. | implemented |
 | **Guarded** | Immune to all damage while every part stands. | implemented |
 | **Ability** | A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented |
-| **Barrier** | When Hit: Consumed to reduce damage to 0.
-Turn Start: Removed. | implemented |
+| **Barrier** | When Hit: Reduce damage to 0, then remove Barrier.
+Turn Start: Remove Barrier. | implemented |
 | **Ward** | Blocks every Debuff and Purge from the other side. Damage still applies.
-Turn Start: Removed. | implemented |
+Turn Start: Remove Ward. | implemented |
 | **Charged** | Weapons Gain:
   Shock.
   Resolve: Reduce stacks by 1. | implemented |
@@ -267,18 +266,18 @@ Turn Start: Removed. | implemented |
 Fixed: Inertia Drill
 Turn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.
 Inertia Drill Gains:
-  Resolve: Removed. | implemented |
+  Resolve: Remove Burrowed. | implemented |
 | **Applied Momentum** | Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented |
 | **Frozen Momentum** | Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented |
 | **Heated Momentum** | Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented |
-| **Frozen** | When Cryo would be consumed: Consumed to prevent it. Consume 1 Numbed, if any. | implemented |
-| **Drill Out** | Removed when Applied Momentum returns to the Mole.
-Burrowed: Removed. | implemented |
+| **Frozen** | Hit By Weapon: If Cryo would be removed, prevent it, then remove Frozen. Reduce Numbed by 1. | implemented |
+| **Drill Out** | Drill Out is removed when Applied Momentum returns to the Mole.
+Burrowed: Remove Drill Out. | implemented |
 | **Sonic Needle** | Conducts Chain.
-At 3 or more stacks: Chain 2 fires. Reduce stacks to 0. | implemented |
+At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | implemented |
 
 ## Formation
 
@@ -402,8 +401,9 @@ Never targets a Frame its hits would already wreck while another stands. | imple
 | **Every Frame** | Hits every Frame. No target, so Lure cannot move it. | implemented |
 | **Last Gasp** | When defeated: Use this move at once. A single-target move hits the Frame that killed it, or nothing if no Frame did. | implemented |
 | **Parts** | A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated. | implemented |
-| **Countdown** | Lands {N} rounds after it is announced. Nothing hits while it gathers.
-Suppress delays it 1 round. Disrupt cancels it. | implemented |
+| **Countdown** | While above 0, the move gathers and nothing hits.
+Resolve: Reduce Countdown by 1.
+At 0, the move lands on its next turn. | implemented |
 | **Follow-up** | Names the move its Sprite announces next round. Suppress or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted. | implemented |
 | **Grudge** | +1 damage per Sprite the team has killed this skirmish. | implemented |
 | **Sprite move** | Each round every Sprite picks a move and a target before the Frames' turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor. | implemented |

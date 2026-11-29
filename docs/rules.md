@@ -418,7 +418,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   cashes or feeds on what the weapon lays (a ×2 Cryo 1 leaves Cryo 2 and cools nothing; a ×3
   Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, Ablate, Suppress, the Web Bomb's web, a
   passive's lays, Purge and a primer's rider with them, in the order the hits earned
-  them; Shock, Expose, Lure and Disrupt land after the blow.
+  them; Shock, Expose, Lure and Disrupt land after the blow. A foe's move is a use with the same
+  events: its riders land on a machine once its hits there are done (its Resolve), a stack a hit
+  of what it lays, while its drain and its Destroy stay each hit's own, and a countdown ticks at
+  the Resolve of each move it gathers.
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
   on its target, then every hit's riders, then the death check; then the spend ends, then what
   its kills bring back. Everything a hit does lands before the death check, on a foe it fells

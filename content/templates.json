@@ -134,7 +134,7 @@
   {"id": "move.target_aimed", "text": "{target}, {aim}", "fills": ["target", "aim"]},
   {"id": "move.last_act", "text": "Lands the moment it falls", "fills": []},
   {"id": "move.once", "text": "Once a fight", "fills": []},
-  {"id": "move.countdown", "text": {"one": "Lands next round", "other": "Lands in {n} rounds"}, "fills": ["n"], "count": "n"},
+  {"id": "move.countdown", "text": "Countdown {n}", "fills": ["n"]},
   {"id": "move.then", "text": "Then {move}, next round", "fills": ["move"]},
   {"id": "move.only_after", "text": "Only after {move}", "fills": ["move"]},
   {"id": "move.or", "text": "{first} or {next}", "fills": ["first", "next"]},

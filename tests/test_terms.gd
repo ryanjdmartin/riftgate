@@ -399,6 +399,6 @@ func test_a_payoffs_number_is_its_statuss_own() -> void:
 	var db := ContentDB.load_default()
 	var tip := func(id: String) -> String: return str(db.vocabulary[id].get("codex", ""))
 	assert_true(tip.call("paradox").contains("At %d or more stacks" % int(Effects.STATUS["paradox"]["count"])), "Paradox's count: %s" % tip.call("paradox"))
-	assert_true(tip.call("sonic_needle").contains("At %d or more stacks: Chain %d fires" % [int(Effects.STATUS["sonic_needle"]["at"]), int(Effects.STATUS["sonic_needle"]["chain"])]), "the needle's count and Chain: %s" % tip.call("sonic_needle"))
+	assert_true(tip.call("sonic_needle").contains("At %d or more stacks: The Echidna fires Chain %d" % [int(Effects.STATUS["sonic_needle"]["at"]), int(Effects.STATUS["sonic_needle"]["chain"])]), "the needle's count and Chain: %s" % tip.call("sonic_needle"))
 	assert_eq(tip.call("essence").count("per %d Essence" % int(Effects.STATUS["essence"]["step"])), 2, "Essence's step, on both its flares: %s" % tip.call("essence"))
 

@@ -25,9 +25,9 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
   what that thing gains on lines indented two spaces, its events bare ("Hit:", "Resolve:"), drawn
   beside a bar. **Hit By Weapon** labels what only a weapon's hit sets off on the unit hit (rule 41).
 - **Stacks.** "Apply N X" lays stacks, number first ("Apply 2 Brittle"); "Gain N X" on itself;
-  "Reduce stacks by 1", "by half, rounded down", "to 0". A status that never stacks says
-  "Consumed" when its own effect uses it up ("At 0 Heat: Consumed to Reboot immediately") and
-  "Removed" when it simply ends ("Turn Start: Removed."). A chip and a keyword on the die say
+  "Reduce stacks by 1", "by half, rounded down". What a status's effect uses up goes after the
+  effect ("At 0 Heat: Reboot immediately, then remove Rage."), and what ends is named ("Turn
+  Start: Remove Ward.", "Remove all Sapped" where it stacks). A chip and a keyword on the die say
   "X N". A timer's stacks are its clock, never its strength.
 - **Damage.** "Hit for N" is a hit: Shield, then Armour, with Barrier, Brittle and When Hit. "Suffer
   N damage" is not a hit: Shield first and nothing else. "Lose N Hull" comes off Hull alone (rule 39).
@@ -43,8 +43,8 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
   Equipment, Buff, Debuff, Reboot.
 - **As written:**
   - Brittle: "When Hit: +1 damage received per stack ({N}). / Turn Start: Reduce stacks by half, rounded down."
-  - Shocked: "Hit By Weapon: If targeted, consume to double damage received, before applying defensive effects. / Conducts Chain."
-  - Golden: "Attacks Gain: / Hit: +2 damage dealt. / +1 Armour. / Gain Suppressed upon losing 25% Max HP since the start of the effect. / Suppressed: Reduce stacks to 0. / Turn End: Reduce stacks by 1."
+  - Shocked: "Hit By Weapon: If targeted, double damage received before applying defensive effects, then remove Shocked. / Conducts Chain."
+  - Golden: "Attacks Gain: / Hit: +2 damage dealt. / +1 Armour. / Gain Suppressed upon losing 25% Max HP since the start of the effect. / Suppressed: Remove all Golden. / Turn End: Reduce stacks by 1."
   - Penetrate: "Also hits all other Sprites in the same column, dealing {N} damage."
 
 ## 2. The rules
@@ -139,14 +139,15 @@ A text that applies a status gives its name and number, and states a time only w
 changes it.
 - "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "Gain 3 Golden."
 
-**12. A time is a count with its tick written.**
+**12. A time is a count with its tick written.** (settled 29 November: his word, "Build the Resolve")
 No line says "in 2 rounds" or "for 2 rounds", which leave open whether this round counts (his, 28
 November: "I'd rather always use something objective like our Expose stacks where the tick is
 clearly defined and spelled out explicitly. No guesswork then"). What lasts is a timer, its stacks
 what is left and its tip's label saying when one goes ("Turn Start: Reduce stacks by 1."). What
-lands later is a Countdown, its number the acts its Sprite gathers before the move lands, its tip
-saying so: it ticks as its Sprite acts, so a Suppress holds it. "This round" stays for the round
-under way (Parry, Essence).
+lands later is a Countdown, its number the acts its Sprite gathers before the move lands, ticking
+at its Resolve (rule 31), so a Suppress, which takes the act, holds it: "Resolve: Reduce Countdown
+by 1." (his question of 29 November: "Should sprites also have 'resolve?'"). "This round" stays for
+the round under way (Parry, Essence).
 - "Gathers for two rounds, then 8 needles at once." → the move's needles, and "Countdown 2" on its intent
 - "Lands in 2 rounds" → "Countdown 2"
 
@@ -155,15 +156,20 @@ A *round* is the Frames' turn plus the Sprites' turn, a *skirmish* one pack foug
 the whole map. "Skirmish" is the noun; "fight" stays only as a verb.
 - "It lasts the fight" → "Lasts the skirmish."
 
-**14. A stack changes by "reduce stacks"; a status that never stacks is consumed or removed.** (settled 23 and 24 November: his word)
-"Reduce stacks by 1", "Reduce stacks by half, rounded down", "Reduce stacks to 0". No plural to
-adjust. A status that never stacks has no stacks to reduce ("Rage is a buff status that isn't
-stacked. So non-stacking statuses shouldn't say 'reduce to 0,' they can just say 'Consumed' or
-'Removed' just like Shock"): "Consumed" when its own effect spends it, "Removed" when it ends.
-A Cleanse or a Purge *removes*.
+**14. A stack changes by "reduce stacks"; what ends is removed by name, after its effect.** (settled 23 and 24 November: his word; 29 November, his patterns)
+"Reduce stacks by 1", "Reduce stacks by half, rounded down". No plural to adjust. What a status's
+effect uses up goes after the effect, "do this, then remove", never "consume to", so the effect
+is plainly done even where its removal is prevented (his, 29 November: "switching from 'consume
+to...' to 'do this, then remove.' It helps with the confusion we had before as to whether an
+effect still does its thing if its consumption is prevented"). What ends is named, never "it" or
+"this" ("naming the effect name within itself, when applicable. I think we should specifically
+call out what gets interacted with, without using 'this' as the identifier"): "Remove all X" for
+a status that stacks, "Remove X" for one that never does (his of 23 November: "non-stacking
+statuses shouldn't say 'reduce to 0'"). A Cleanse or a Purge *removes*.
 - "a stack fades" → "Reduce stacks by 1."
-- "Turn Start: Reduce stacks to 0." (Ward) → "Turn Start: Removed."
-- "When its heat reaches nothing, the Rage ends and it reboots at once." → "At 0 Heat: Consumed to Reboot immediately."
+- "Turn Start: Removed." (Ward) → "Turn Start: Remove Ward."
+- "When its heat reaches nothing, the Rage ends and it reboots at once." → "At 0 Heat: Reboot immediately, then remove Rage."
+- "Commit: Consume all stacks to gain +1 damage per stack ({N})." (Spun Up) → "Commit: Gain +1 damage per stack ({N}), then remove all Spun Up."
 
 ### What things are called
 
@@ -261,14 +267,16 @@ rule says exactly when it acts. "These are not replacements for actual code hook
 Spread, Penetrate, Instant and "Ignores Armour" are always on, so they are written bare.
 - "Penetrate" → "Also hits all other Sprites in the same column, dealing {N} damage."
 
-**31. A use's events, in order.** (settled 22 November: his words, Commit and Resolve)
+**31. A use's events, in order.** (settled 22 November: his words, Commit and Resolve; 29 November, his word, both sides)
 *Commit*: the target is chosen, before any hit. *On Hit* and *When Hit*: as each hit lands.
 *After Hit* and *After Being Hit*: once that hit's damage is known. *Resolve*: every hit done;
-riders land here, so no hit of a use feeds on what the use lays.
+riders land here, so no hit of a use feeds on what the use lays. A Sprite's move is a use with the
+same events ("Build the Resolve"): its riders land at its Resolve, and a move that only gathers
+resolves too.
 
 **32. When a status acts.** (settled 22 November: his word)
-Turn Start, Turn End, Round End, and when it is consumed ("When Hit: If targeted, consume to
-double damage received").
+Turn Start, Turn End, Round End, and when it is removed ("Hit By Weapon: If targeted, double damage
+received before applying defensive effects, then remove Shocked").
 
 **33. Conditions.** (settled 22 November: his word)
 Inside the line: "If any Sprite hit was defeated", "If damage dealt", "If targeted". The extra hits
@@ -370,6 +378,6 @@ its source follows from where it comes from, so a line names only what differs:
   is worth the extra words"), in rule 7's words, since *the target* is the one unit a use is aimed
   at and only its hit is Targeted (rule 40).
 - "On Hit: -1 damage dealt per stack ({N})." (Sapped) → "Attacks Gain: / Hit: -1 damage dealt per stack ({N})."
-- "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Reduce stacks to 0."
-- "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: Consume all stacks."
+- "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Remove all Spun Up."
+- "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo."
 - "Resolve: Apply {N} Brittle per hit." → "Resolve: Apply {N} Brittle per hit to each unit hit."
