@@ -104,7 +104,7 @@ class MechState:
 	var ray_from: int = -1          # the entry its die showed before its reboot piece came up (the Whip Scorpion's Death Ray, Skirmish.reboot_mech); -1 while it is not up
 	var killed_round: bool = false  # an attack of its own killed this round: what its passive reads as the round ends (on_round_kill: the Ammit's flare)
 	var offhand: int = -1           # the form its offhand holds, by its place in the cycle (Effects.offhand_forms: the Macaque's); -1 for none
-	var last_entry: int = -1        # the die entry it used last this skirmish, -1 before its first use: what Spitter I carries (the Cottonmouth's, Ryan, 28 November: "the last used component")
+	var last_used: Face = null      # the die entry it used last this skirmish, null before its first use: what Spitter I carries (the Cottonmouth's, Ryan, 28 November: "the last used component"), the entry itself, so a die that folds or turns keeps it
 	var last_shape: int = 0         # the shape of that use: AREA_ROW (a Spread shot, aimed at the front rank), AREA_COLUMN (Penetrate, at the back) or 0 (no shot): what Stalker I compares
 
 	## The heat it carries past its maximum, a stack a point (the reboot's Overheated).
@@ -1427,9 +1427,9 @@ func entry_in_use(ms: MechState, f: Face, target = null) -> Face:
 ## Face.merge_from: "take the previous one, and append it to the new one, and merge anything that's a
 ## match").
 func carried_from(ms: MechState, raw: Face) -> Face:
-	if raw == null or not Effects.carries_last(ms.unit) or ms.die == null or ms.last_entry < 0 or ms.last_entry >= ms.die.faces.size():
+	if raw == null or not Effects.carries_last(ms.unit) or ms.last_used == null:
 		return null
-	var prev: Face = ms.die.faces[ms.last_entry]
+	var prev: Face = ms.last_used
 	return prev if prev != null and prev.component != raw.component else null
 
 
@@ -3025,7 +3025,7 @@ func _resolve(use: Use) -> void:
 	if f.kind != Face.Kind.BLANK:
 		if ms.alive():
 			_shape_switched(ms, shape)
-		ms.last_entry = used_index
+		ms.last_used = ms.die.faces[used_index] if used_index >= 0 and used_index < ms.die.faces.size() else null
 		ms.last_shape = shape
 	if not (f.acts_again() and Effects.one_of_each(ms.unit)):
 		ms.spends += 1   # on a one-of-each machine (the Needletail's) a Rapid or Instant spend is none of its spends (Ryan, 18 November: "rapid does not consume any of the spends")

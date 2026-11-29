@@ -478,7 +478,7 @@ static func _skirmish_dict(sk: Skirmish, field: Battlefield) -> Dictionary:
 		mechs.append({"unit": ms.unit.id, "heat": ms.heat, "heat_max": ms.heat_max, "face_index": ms.face_index,
 			"locked": ms.locked, "assigned": ms.assigned, "free_rerolls": ms.free_rerolls, "ammo": ms.ammo, "ammo_max": ms.ammo_max,
 			"hot_entry": ms.hot_entry, "spends": ms.spends, "rebooting": ms.rebooting, "ray_from": ms.ray_from, "shield_broken": ms.shield_broken, "overheated": ms.overheated,
-			"killed_round": ms.killed_round, "offhand": ms.offhand, "last_entry": ms.last_entry, "last_shape": ms.last_shape})
+			"killed_round": ms.killed_round, "offhand": ms.offhand, "last_entry": ms.die.faces.find(ms.last_used) if ms.last_used != null else -1, "last_shape": ms.last_shape})
 	var packs: Array = []
 	for sq in sk.packs:
 		packs.append(sq.id)
@@ -651,7 +651,8 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 		ms.overheated = bool(md.get("overheated", false))
 		ms.killed_round = bool(md.get("killed_round", false))   # an attack of its own killed this round: its passive's flare as the round ends (16 November)
 		ms.offhand = int(md.get("offhand", -1))   # the offhand's form by its place in the cycle (the Macaque's, 19 November); its chip rides the unit's modifiers
-		ms.last_entry = int(md.get("last_entry", -1))   # the entry it used last this skirmish (the Cottonmouth's Spitter I)
+		var last := int(md.get("last_entry", -1))   # the entry it used last this skirmish (the Cottonmouth's Spitter I), by its place on the die
+		ms.last_used = ms.die.faces[last] if last >= 0 and last < ms.die.faces.size() else null
 		ms.last_shape = int(md.get("last_shape", 0))    # that use's shape (its Stalker I)
 	sk.packs.clear()
 	for pid in d.get("packs", []):

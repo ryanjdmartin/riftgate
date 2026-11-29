@@ -396,7 +396,7 @@ func test_the_last_use_is_carried_by_a_copy() -> void:
 	var sk := _fight([u], [front, back])
 	assert_true(_use(sk, 1, back), "a shot at the back rank")
 	var copy: Skirmish = SaveGame.clone_skirmish(sk)
-	assert_eq([copy.mechs[0].last_entry, copy.mechs[0].last_shape], [1, Skirmish.AREA_COLUMN], "the copy knows the last use and its shape")
+	assert_eq([copy.mechs[0].die.faces.find(copy.mechs[0].last_used), copy.mechs[0].last_shape], [1, Skirmish.AREA_COLUMN], "the copy knows the last use and its shape")
 
 
 func test_the_bot_counts_a_switch_worth_its_coating() -> void:

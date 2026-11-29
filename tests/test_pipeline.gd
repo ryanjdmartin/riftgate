@@ -50,7 +50,7 @@ func test_a_second_reading_is_the_first() -> void:
 			var front: Foe = sk.field_foes()[0]
 			var back: Foe = sk.field_foes()[2]
 			for last in range(-1, ms.die.faces.size()):
-				ms.last_entry = last   # each entry as the last used, for what a use carries
+				ms.last_used = ms.die.faces[last] if last >= 0 else null   # each entry as the last used, for what a use carries
 				for at in range(ms.die.faces.size()):
 					var raw: Face = ms.die.faces[at]
 					for target in [null, front, back]:
