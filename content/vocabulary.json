@@ -84,7 +84,7 @@
    "id": "heat",
    "category": "resource",
    "name": "Heat",
-   "codex": "A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of your turn, before the enemy acts, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn.",
+   "codex": "A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of the Frames' turn, before the Sprites act, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn.",
    "status": "implemented",
    "design": {
     "holes": "Heat does nothing below the cap. Consider effects at high heat short of overflow. No chassis cools: the reboot vents, and a cooling a piece grants must stay below a typical weapon's heat or heat never matters (tuning)."
@@ -94,7 +94,7 @@
    "id": "reroll",
    "category": "resource",
    "name": "Reroll",
-   "codex": "Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as your turn ends, for the next round.",
+   "codex": "Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as the Frames' turn ends, for the next round.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -829,7 +829,7 @@
    "id": "suppressed",
    "category": "status",
    "name": "Suppressed",
-   "codex": "May not act.\nTurn End: Removed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss.",
+   "codex": "Cannot act.\nTurn End: Removed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss.",
    "status": "implemented",
    "design": {
     "holes": "",
@@ -925,7 +925,7 @@
    "id": "offhand",
    "category": "status",
    "name": "Offhand",
-   "codex": "Uses on a Sprite Gain:\n  The armament shown.\n  Resolve: Switch to the next armament.\nSkirmish Start: Switch to the first armament.",
+   "codex": "Weapons and Debuffs Gain:\n  The armament shown.\n  Resolve: Switch to the next armament.\nSkirmish Start: Switch to the first armament.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 19 November: \"Only its offhand swaps\"; \"It cycles after a spend\"; \"remove the manual weapon cycle\"; the spends that carry its rider turn it, his answer of the same day. The chip takes its armament's name and line (Beam Rifle, Beam Sword, Beam Shield, and the branches' Saber, Buckler, Bazooka and Pavise), each the passive's or a step's. The text is a session's draft.",
@@ -1083,7 +1083,7 @@
    "id": "mine",
    "category": "status",
    "name": "Mine",
-   "codex": "Uses aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.\nWhen defeated: The Mine goes off, hitting every Sprite around it for 1 damage per stack ({N}), with its riders.",
+   "codex": "Weapons and Debuffs aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.\nWhen defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 9 November: \"the lammergeier basically converts all hits to AoE hits, at the cost of a delay until Death\". One Mine a spend at a flat 2 (\"then look at per hit later if it's weak\"); its riders the spend's whole result on the foe (\"the mine should take the entire result of the spend, then apply it. So a 3-hit flak that burns 1 per hit if the target is under 50% HP, would result in adding a 2 damage mine with 3 flak, and 0-3 burn\"), every hit's stacks as its machine deepened and doubled them and a gated keyword where its gate held (\"if a gate is met when fired only, then apply it\"); the numbered ones add up and the rest ride once; Chain rides as its arcs (Claude's lean, which he took); in the enemy's turn a Mine's Disrupt does nothing; a Suppress rides as fired, each foe the blast meets judging its own Numbed (Claude's read; Ryan: \"Your reads are correct\"). A mark the team laid: a Ward turns it away, a foe's cleanse takes it, the Paradox counts it. A foe taken into a merge hands its Mine to the merger.",
@@ -1119,7 +1119,7 @@
    "id": "intent",
    "category": "battlefield",
    "name": "Walk",
-   "codex": "The map shows where every pack will walk on the enemy's turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one.",
+   "codex": "The map shows where every pack will walk on the Sprites' turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one.",
    "status": "implemented",
    "design": {
     "holes": "A pack with no way to the gate waits, and the map says so."
@@ -1129,7 +1129,7 @@
    "id": "contact",
    "category": "battlefield",
    "name": "Fight",
-   "codex": "Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until your next turn.",
+   "codex": "Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until the Frames' next turn.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1139,7 +1139,7 @@
    "id": "spent",
    "category": "battlefield",
    "name": "Spent",
-   "codex": "A machine that has fought this turn is spent: it cannot move or fight again until your next turn. A machine whose passive grants a second action has two before it is spent.",
+   "codex": "A machine that has fought this turn is spent: it cannot move or fight again until the Frames' next turn. A machine whose passive grants a second action has two before it is spent.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1159,7 +1159,7 @@
    "id": "caught",
    "category": "battlefield",
    "name": "Caught",
-   "codex": "A machine a hunter has caught fights it first on your turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked.",
+   "codex": "A machine a hunter has caught fights it first on the Frames' turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1179,7 +1179,7 @@
    "id": "pack_behaviour",
    "category": "battlefield",
    "name": "Behaviour",
-   "codex": "A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on your next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it.",
+   "codex": "A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on the Frames' next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it.",
    "status": "implemented",
    "design": {
     "holes": "Push and hunt are the only behaviours; the hunters' caveats are placeholders."
@@ -1219,7 +1219,7 @@
    "id": "spawn",
    "category": "battlefield",
    "name": "Spawn",
-   "codex": "At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the enemy's turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment.",
+   "codex": "At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the Sprites' turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1919,7 +1919,7 @@
    "id": "foe_action",
    "category": "foe",
    "name": "Sprite move",
-   "codex": "Each round every Sprite picks a move and a target before your turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor.",
+   "codex": "Each round every Sprite picks a move and a target before the Frames' turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor.",
    "status": "implemented",
    "design": {
     "holes": "A foe's whole brain is its weighted draw and its pick; none plans ahead."
@@ -2127,7 +2127,7 @@
    "id": "scorched",
    "category": "status",
    "name": "Scorched",
-   "codex": "Uses on a Sprite Gain:\n  Commit: +1 Heat per stack ({N}).\nTurn End: Reduce stacks to 0.",
+   "codex": "Weapons and Debuffs Gain:\n  Commit: +1 Heat per stack ({N}).\nTurn End: Reduce stacks to 0.",
    "status": "implemented",
    "design": {
     "holes": "Placeholder numbers.",

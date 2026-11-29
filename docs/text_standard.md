@@ -39,8 +39,8 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
 - **Shape.** Technical lines, not prose: "Fixed: Knuckles of Fury", "Reboot disabled.",
   "Cooling disabled." Precise and succinct, one effect a line, no semicolon. It names no other
   rule that may change, no piece that carries it, and never its own heading. Game nouns are
-  capitalised as his lines write them: Heat, Max Heat, Shield, Hull, HP, Max HP, Armour, Buff,
-  Debuff, Reboot.
+  capitalised as his lines write them: Heat, Max Heat, Shield, Hull, HP, Max HP, Armour, Weapon,
+  Equipment, Buff, Debuff, Reboot.
 - **As written:**
   - Brittle: "When Hit: +1 damage received per stack ({N}). / Turn Start: Reduce stacks by half, rounded down."
   - Shocked: "Hit By Weapon: If targeted, consume to double damage received, before applying defensive effects. / Conducts Chain."
@@ -81,20 +81,20 @@ its carrier says `{self}`.
 - "Its weapons deal +1 damage to a foe carrying Cryo." → "{self}'s weapons deal +1 damage to a Sprite carrying Cryo."
 - "Hit: Change intended target to this Frame." (Lure) → "Hit: Change intended target to {self}.", on the Nemesis's die "to the Nemesis"
 
-**4. A round's halves are the Frames' turn and the Sprites' turn.**
+**4. A round's halves are the Frames' turn and the Sprites' turn.** (settled 29 November: his word, "Sure, as you say")
 Each side by rule 1's word, on the map as in a skirmish (his note of 28 November: "The Frames'
 turn"); "you" stays for the player where a line needs one ("the packs you kill"). Ally and enemy
 stay out, rule 1 having retired "enemy" (the HUD's ENEMY PHASE aside).
 - "at the end of the player's turn" → "at the end of the Frames' turn"
 - "on the enemy's turn" → "on the Sprites' turn"
 
-**5. A Sprite's turn, and the move it makes.**
+**5. A Sprite's turn, and the move it makes.** (settled 29 November: his word, with his change)
 Its *turn* is when it acts, its Turn Start and Turn End around it; its *move* is what it does, a
-named act (Bloodlust), and its *intent* the move it shows this round. A Sprite that loses its act
-"May not act": its turn still comes, so what it carries still ticks (Suppressed itself goes at its
-Turn End). The word "action" goes, and the term "Foe action" becomes "Sprite move" (renamed with
-rule 1).
-- "skips its telegraphed action" → "May not act."
+named act (Bloodlust), and its *intent* the move it shows this round. A unit that loses its act
+"Cannot act.", and its status's own decay line says when it acts again (his: "Just say 'Cannot
+act.' The decay line should cover the 'next' part"). The word "action" goes, and the term "Foe
+action" becomes "Sprite move" (renamed with rule 1).
+- "skips its telegraphed action" → "Cannot act."
 
 ### Whom
 
@@ -110,7 +110,7 @@ capitals and everything else is sentence case. A move aimed at a place keeps its
 every unit it lands on: the target plus anything its area reaches. The tips use both.
 - "every foe the entry reaches is Exposed" → "Resolve: Apply 2 Exposed to each unit hit."
 
-**8. Area words.**
+**8. Area words.** (settled 29 November: his word)
 *Beside* means left or right in the same rank. *Behind* and *in front of* mean the other rank of
 the same column. *Adjacent* means all of those, never a corner (his note of 28 November, "Every
 adjacent"): the Mine's blast, the one text that needs it, said "around".
@@ -137,7 +137,7 @@ or "Lasts the battle." is a line of its own for what never counts down.
 **11. A status's timing lives in its tip.** (settled 22 November: his mark, 11-A)
 A text that applies a status gives its name and number, and states a time only when that source
 changes it.
-- "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "It roars and its fur goes gold: Gain 3 Golden."
+- "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "Gain 3 Golden."
 
 **12. A time is a count with its tick written.**
 No line says "in 2 rounds" or "for 2 rounds", which leave open whether this round counts (his, 28
@@ -151,7 +151,7 @@ under way (Parry, Essence).
 - "Lands in 2 rounds" → "Countdown 2"
 
 **13. Round, skirmish, battle.** (settled 22 November: his mark, 13-A)
-A *round* is your turn plus the Sprites' turn, a *skirmish* one pack fought to the end, a *battle*
+A *round* is the Frames' turn plus the Sprites' turn, a *skirmish* one pack fought to the end, a *battle*
 the whole map. "Skirmish" is the noun; "fight" stays only as a verb.
 - "It lasts the fight" → "Lasts the skirmish."
 
@@ -183,10 +183,11 @@ mean a change to a number.
 needs his eye on the phone.
 
 **18. A readout says what kind of act it is, by its name.** (settled 28 November: his mark, with his change)
-Attack N, Buff, Debuff or Defend, in the title bar or on the line under the name (his: "it can be
-in the title bar or somewhere otherwise called out by the name"). Defend is a Sprite move that
-guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate, Phase); a
-Frame's components are weapons and equipment, so its readouts say Attack N, Buff or Debuff.
+Attack N, Buff or Debuff, the same three words on both sides, in the title bar or on the line under
+the name (his: "it can be in the title bar or somewhere otherwise called out by the name"). A
+Sprite move that guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate,
+Phase) is a Buff, as a Frame's equipment that does so is (his, 29 November: "Why is it Defend and
+not buff like components?"); its intent keeps the shield mark, so a guard reads apart from a rally.
 - "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
 **19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
@@ -230,15 +231,17 @@ certain scenarios, such as 'For each stack, {long explanation}.'").
 Two facts are two sentences, each naming its own noun, so no clause leans on another's words
 (his: "This should be two independent sentences. Avoid extended prose where the ambiguities of
 language can cause even the slightest confusion").
-- "a machine's as the player's turn ends, a foe's as its own turn does" → "A Frame's Empowered halves at the end of your turn. A Sprite's Empowered halves at the end of its own turn."
+- "a machine's as the player's turn ends, a foe's as its own turn does" → "A Frame's Empowered halves at the end of the Frames' turn. A Sprite's Empowered halves at the end of its own turn."
 
-**27. A move's line keeps its voice.** (settled 28 November: his mark, with his change)
-The flavour stays as written. Any rule it states follows these rules, and by rule 11 a status it
-lays is named, not explained. A group says whom it holds and no more: Every Sprite takes in the
+**27. A move's line is its rule.** (settled 28 November: his mark, with his change; 29 November, his word)
+No prose: the flavour leaves a move's lines (his, 29 November: "That's the prose we should be
+cutting. That's flavour text, if we decide to add that to moves"), so a move's flavour, if moves
+get one, is a text of its own. Its rule follows these rules, and by rule 11 a status it lays is
+named, not explained. A group says whom it holds and no more: Every Sprite takes in the
 one that moves (his: "'itself included' not needed. It says Every, not Other, so no more needs be
 said"). A move's name is its Sprite's own, so moves that work alike need not share one (his, 28
 November: "the move is part of their identity. It's not Pokemon").
-- "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Bloodlust: Every Sprite gains 2 Empowered."
+- "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)
 The lore stays word for word, and advice is cut entirely.
@@ -307,7 +310,8 @@ should be the baboon applying it, as the source").
 
 **38. Game nouns are capitalised.** (settled 28 November: his mark)
 His lines of 24 November write Heat, Max Heat, Debuffs and Reboot with capitals, beside Armour
-and Max HP: so do Shield, Hull, HP, Buff and Debuff. "Damage" stays lowercase, as his lines have it.
+and Max HP: so do Shield, Hull, HP, Weapon, Equipment, Buff and Debuff (his, 29 November: "Add
+Weapon, Equipment, Buff, and Debuff to the capital list"). "Damage" stays lowercase, as his lines have it.
 
 ### Damage
 
@@ -354,8 +358,8 @@ its source follows from where it comes from, so a line names only what differs:
   part of the grant or not. And note that this lets us get rid of 'on' and simplify our verbs a lot
   to be more clear"). The game draws a block in from the line above, beside a bar. "Attacks Gain"
   where a Sprite may carry the status (rule 21: an attack is a weapon's use or an attack move),
-  "Weapons Gain" where only a Frame does, "Uses on a Sprite Gain" for a weapon's or equipment's use
-  on a Sprite, a piece's name for one piece ("Inertia Drill Gains"). A component's own hit is
+  "Weapons Gain" where only a Frame does, "Weapons and Debuffs Gain" for a weapon's or a debuff's use
+  on a Sprite (his, 29 November: "That should say 'Weapons and Debuffs'"), a piece's name for one piece ("Inertia Drill Gains"). A component's own hit is
   "Hit:" too (Lure). "On Weapon Hit", a day old, goes with "On Hit".
 - *Hit By Weapon* labels what only a weapon's hit sets off on the unit hit, so an equipment's hit
   never reads as one (his: "I was avoiding the nuance between a weapon hit and an equipment hit

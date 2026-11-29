@@ -171,32 +171,29 @@ want."
 ### Open since 28 November
 
 **Whom a rider names.**
-His ask of 28 November, on "to each unit hit" (rule 41): "'Resolve: All units hit gain {N} Brittle
-per hit.' This probably changes other things as well. We should try to do 'target -> effect'
-style descriptions wherever we can." Whom first, then what it gains, so "Apply N X" (rule 16's
-sentence) gives way wherever a line lays on another unit: the riders (Brittle, Cryo, Ablate,
-Sapped, Scorched, Corrupted, Primed's grant), a buff's readout ("Grants Empowered ×2"
-becomes "The target gains 2 Empowered"), a Sprite move's lays and Consumes. "Gain N X" stays bare
-for the carrier (rule 37). Two holes. A rider counts the hits on each unit (a use with Spread and
-the Beam Sword's second hit lays twice on the target and once beside it), and "all units hit gain
-N per hit" can read as N for every hit of the use on each of them; "each" keeps the count on the
-unit. And rule 7, agreed the same night, says "each unit hit".
+A rider is what a weapon leaves on what it hits, after its hits. Today: "Resolve: Apply 2 Brittle per
+hit to each unit hit." His ask of 28 November writes whom first: "Resolve: All units hit gain {N}
+Brittle per hit. ... We should try to do 'target -> effect' style descriptions wherever we can."
+The one word to settle is "all" or "each". A weapon that hits twice with Spread hits the target and
+the Sprites beside it twice each, so each gains 4 Brittle (2 per hit, 2 hits on it). "All units hit
+gain 2 per hit" can read as the use's 6 hits counted once for everyone; "each unit hit gains 2 per
+hit" counts the hits on each one, and "each" is rule 7's word. The same form then reaches every
+line that lays a status on another unit: Exposed's rider ("Each unit hit gains 2 Exposed"), a
+buff's readout ("Grants Empowered ×2" becomes "The target gains 2 Empowered"), a Sprite move's lays
+and Consumes; "Gain N X" stays for the unit itself.
 - **A:** "All units hit gain", his words.
   - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: All units hit gain {N} Brittle per hit."
 - **B:** "Each unit hit gains", rule 7's word.
   - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
 **Barrier's hit line.**
-His note of 28 November: "Maybe just 'Attacked: Reduce incoming damage to 0, then consume
-Barrier.'" As built a Barrier stops one hit, the first that deals damage, and the rest of the
-attack lands; "Attacked" reads as the whole attack. It also leaves out the hits no attack makes
-that spend a Sprite's Barrier today (a Mine's blast, the Wild Boar's shove). An equipment's hit
-deals no damage, so a Barrier never meets one on either side, and the old line already reads for
-both without a split.
-- **A:** "Attacked: Consumed to reduce the attack's damage to 0.", the engine changing so one
-  Barrier stops every hit of the attack that spends it.
-- **B:** "When Hit: Consumed to reduce damage to 0.", one hit as built, and a Sprite's Barrier
-  waiting for a hit that deals damage, as a Frame's does.
+His answer of 29 November: "When Hit does work, but Debuffs hit too. That's the problem. Probably
+'When Hit: If the hit was an attack...'" As built a Barrier stops the first hit that deals damage,
+so a Debuff's hit, dealing none, never spends it; a Mine's blast and the Wild Boar's shove are hits
+but no attack, and a Sprite's Barrier stops them today.
+- **A:** "When Hit: If the hit was an attack, consumed to reduce damage to 0.", his line, and the
+  Mine's blast and the shove pass a Barrier from then on.
+- **B:** "When Hit: If the hit deals damage, consumed to reduce it to 0.", as built.
 
 ### Settled 28 November
 
@@ -346,3 +343,13 @@ rule 5 ("Can't this just be turn?"), rule 8 ("Every adjacent - where is this use
 with the uses and the holes in chat; the rider's "target -> effect" and Barrier's "Attacked", the
 two calls open (section 4). The calls and names he settled are section 4's: the carrier's events
 bare, Phasing its own tip, Last Gasp, the sturdiest and the flimsiest, the rest kept or signed off.
+
+**29 November, in chat**, on the report. Defend is a Buff on a Sprite's readout, as a Frame's
+equipment is ("Why is it Defend and not buff like components?"), its intent keeping the shield
+mark. "Uses on a Sprite" is "Weapons and Debuffs" ("That should say 'Weapons and Debuffs'"). A
+move's lines lose their prose ("That's the prose we should be cutting. That's flavour text, if we
+decide to add that to moves"), the rallies first. Rule 4 settled ("Sure, as you say"), rule 5 with
+"Cannot act." ("The decay line should cover the 'next' part"), rule 8 with "adjacent" ("Yes"),
+rule 38 with Weapon and Equipment, the tips that name them his to edit; Scream stays shared ("Same
+is fine"). Asked: whether a Sprite's move should have Resolve too (rule 12's Countdown); the rider
+and Barrier calls, written again (section 4).

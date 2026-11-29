@@ -787,7 +787,7 @@
       "hp": 28, "attack": 12, "rank": "back", "movespeed": 3,
       "actions": [
         { "id": "chain_lightning", "name": "Chain Lightning", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "text": "Chain Lightning leaps across the line: {damage} to every machine.", "status": "implemented" },
-        { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Bloodlust: Every Sprite gains {value} Empowered.", "status": "implemented" },
+        { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" },
         { "id": "lightning_shield", "name": "Lightning Shield", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Lightning Shield: armour +{value} on every foe in the fight until their next turn.", "status": "implemented" }
       ],
       "flavour": "The little ones listen to it. That is the whole problem."
@@ -1000,7 +1000,7 @@
       "actions": [
         {"id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A claw, for {damage}.", "status": "implemented"},
         {"id": "mend", "name": "Mend", "kind": "defend", "effect": "heal", "value": 4, "weight": 1, "when": "ally_hurt", "text": "It licks the wound: heals the most hurt of its own for {value} HP.", "status": "implemented"},
-        {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "A roar: Every Sprite gains {value} Empowered.", "status": "implemented"}
+        {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix L, amended: he brought a friend."
     },
@@ -1049,7 +1049,7 @@
       "parts": ["piercing_eye", "prising_eye"], "guard": "all", "regrow_parts": 3,
       "actions": [
         {"id": "haft", "name": "Haft", "kind": "attack", "weight": 2, "text": "The haft comes down for {damage}.", "status": "implemented"},
-        {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Its eyes blaze: Every Sprite gains {value} Empowered.", "status": "implemented"},
+        {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"},
         {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "countdown": 2, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It rises, and falls two rounds on: {damage} to every machine.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the axe in the dune is not a landmark. Report it as hostile."

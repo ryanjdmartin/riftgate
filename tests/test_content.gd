@@ -1936,7 +1936,7 @@ func test_the_foe_actions_run_and_the_validator_knows_their_shape() -> void:
 		if str(a.get("effect", "")) == "recover":
 			mend = a
 	assert_false(mend.is_empty(), "the foe read here carries a defend that recovers")
-	assert_true(said.contains("%s\nDefend · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend, aimed at itself: %s" % said)
+	assert_true(said.contains("%s\nBuff · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself: %s" % said)
 	assert_true(said.contains(str(mend.get("text", "")).replace("{value}", str(int(mend.get("value", 0))))), "with its number filled in")
 
 

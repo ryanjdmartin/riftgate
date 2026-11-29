@@ -584,7 +584,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 19, 29 November: his 32 marks of the 28th folded, seven left open, rules 4, 5, 8, 12 and 35 as leans on his notes and the rider's "target -> effect" and Barrier's "Attacked" as calls): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 20, 29 November: his marks of the 28th and his answers of the 29th folded, four left open: rule 12 (a Sprite move's Resolve, the Countdown's tick), rule 35 (his own words for the tips that name a weapon or equipment), the rider's "all" or "each" and Barrier's attack or damage): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,

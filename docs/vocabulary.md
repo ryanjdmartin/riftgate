@@ -22,8 +22,8 @@ Nothing reduces or adds to it. | implemented |
 | **Hull** | Damage that gets past shield removes hull. Hull never recovers during a battle. At zero the machine is a wreck to be salvaged after the battle. | implemented |
 | **HP** | A foe's health. What gets past its armour takes HP off, and at zero the foe falls. A machine's health is its hull. | implemented |
 | **Shield** | Enemy damage hits shield before hull. A shield absorbs its number: a blow costs it its damage, and whatever it cannot absorb passes to the hull, armour coming off it there. Nothing mends a shield by itself: a reboot brings it back whole, and a component, a module or a passive may add to one that still stands, up to the chassis maximum. A shield at nothing is Broken, and takes none until its machine reboots. The shield is full as every fight opens, as the heat starts at zero; nothing returns on the map. | implemented |
-| **Heat** | A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of your turn, before the enemy acts, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn. | implemented |
-| **Reroll** | Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as your turn ends, for the next round. | implemented |
+| **Heat** | A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of the Frames' turn, before the Sprites act, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn. | implemented |
+| **Reroll** | Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as the Frames' turn ends, for the next round. | implemented |
 | **Rift Pressure** | Ticks once per battlefield phase, never inside a fight. It fills at the ramp's beat (3 turns, 2 from Convergence 8), a turn short of its peak as a battle opens, and the beat halves once at the Rupture. When full it resets and peaks: the rift and every tear open before the peak each send 2 packs, a hunting pack comes out of the rift every second peak, and new tears open, each peak's nearer the wall. It never stops: the boss's seal breaking does not quiet it. | implemented |
 | **Rupture meter** | Fills by the menace of the packs you kill, in any fight however it ends, toward the tier's Fractures (three, four or five), each later one costing more. The last, the Rupture, takes the packs the field opens with and the rift's first two peaks send, one lone patrol left over, and 4 more for each elite the tier's Fractures bring. The Rupture breaks the boss's seal, and nothing else does: a cleared field is breathing room until the next peak. | implemented |
 | **Fracture** | A step of the Rupture meter, paid out as a fight ends. At the Fractures the tier names (tier one's first; tier two's first and third; tier three's first, second and fourth) an elite emerges at the rift, the lead domain's elites in turn and never twice in a battle. The last Fracture is the Rupture. | implemented |
@@ -174,7 +174,7 @@ Reboot: Reduce stacks to 0. | implemented |
 Round End: Removed. | implemented |
 | **Phasing** | Round End: Gain Phased. | implemented |
 | **Ablate** | Turn End: Suffer 1 damage per stack ({N}), then reduce stacks by 1. | implemented |
-| **Suppressed** | May not act.
+| **Suppressed** | Cannot act.
 Turn End: Removed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented |
@@ -188,7 +188,7 @@ Lasts the skirmish. | implemented |
 | **Essence** | Skirmish Start: Gain 1 Empowered per 5 Essence.
 Round End: If {self} killed a Sprite this round, gain 1 Empowered per 5 Essence.
 Lasts the battle. | implemented |
-| **Offhand** | Uses on a Sprite Gain:
+| **Offhand** | Weapons and Debuffs Gain:
   The armament shown.
   Resolve: Switch to the next armament.
 Skirmish Start: Switch to the first armament. | implemented |
@@ -212,14 +212,14 @@ Round End: Removed. | implemented |
 Turn Start: Reduce stacks by half, rounded down. | implemented |
 | **Destroyed component** | This entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.
 After the battle: an Integrated component is rebuilt, a hardpoint's component is lost. | implemented |
-| **Mine** | Uses aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.
-When defeated: The Mine goes off, hitting every Sprite around it for 1 damage per stack ({N}), with its riders. | implemented |
+| **Mine** | Weapons and Debuffs aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.
+When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented |
 | **Rage** | Immune to all Debuffs.
 Fixed: Knuckles of Fury
 Reboot disabled.
 At 0 Heat: Consumed to Reboot immediately. | implemented |
 | **Ore** | At 3 Ore, base Armour increases by 1. | implemented |
-| **Scorched** | Uses on a Sprite Gain:
+| **Scorched** | Weapons and Debuffs Gain:
   Commit: +1 Heat per stack ({N}).
 Turn End: Reduce stacks to 0. | implemented |
 | **Overheated** | Stacks equal Heat above Max Heat.
@@ -294,17 +294,17 @@ At 3 or more stacks: Chain 2 fires. Reduce stacks to 0. | implemented |
 | Term | Codex | Status |
 |---|---|---|
 | **Movespeed** | Move in hexes: how far a machine goes in an action, a step a hex. Water costs a ground machine two; a hovercraft and a flyer cross it at one; walls are the flyer's alone. | implemented |
-| **Walk** | The map shows where every pack will walk on the enemy's turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one. | implemented |
-| **Fight** | Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until your next turn. | implemented |
-| **Spent** | A machine that has fought this turn is spent: it cannot move or fight again until your next turn. A machine whose passive grants a second action has two before it is spent. | implemented |
+| **Walk** | The map shows where every pack will walk on the Sprites' turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one. | implemented |
+| **Fight** | Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until the Frames' next turn. | implemented |
+| **Spent** | A machine that has fought this turn is spent: it cannot move or fight again until the Frames' next turn. A machine whose passive grants a second action has two before it is spent. | implemented |
 | **Carry** | A machine that carries (the Swallowtail's Muster Deck) lifts the machines on the hexes beside it when it moves: they travel as a ring round it and land as a block, each where it rode from it, keeping whatever move and action they had. It cannot stop where a rider would land on a hex it cannot stand on (NO ROOM). A caught machine does not ride. | implemented |
-| **Caught** | A machine a hunter has caught fights it first on your turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked. | implemented |
+| **Caught** | A machine a hunter has caught fights it first on the Frames' turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked. | implemented |
 | **Engage range** | A hunter catches what stands beside where its walk ends: the engage range, one hex, the same reach every unit has on the map, so a machine joins a fight on a pack beside it and a hunter catches its prey beside it. No ring is drawn: a hunter wears a chip with the machine it comes for. No pack joins a fight; one pack is one fight. | implemented |
-| **Behaviour** | A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on your next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it. | implemented |
+| **Behaviour** | A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on the Frames' next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it. | implemented |
 | **Pack** | An enemy hex is a pack: a composition on one hex, its members listed on a hold, wearing its lead's picture, hunting when its composition says so, walking at its slowest member's pace. Its hold says first how many machines it is a fight for, its threat rating; a pusher walks to a segment of the wall of its own. A fight is the one pack you attack. A boss is one unit on one hex. | implemented |
 | **Footprint** | Every unit covers one hex, the boss included: it is occupied, counts for range, and is a tap target. The gate and the rift are wider structures. | implemented |
 | **Structure** | Gate and rift hexes are structures wider than one hex. Nobody stands on them. A pack that ends its walk beside a gate hex or a wall hex strikes the gate. A tear is a mouth, not a structure: its hex can be walked and stood on. | implemented |
-| **Spawn** | At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the enemy's turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment. | implemented |
+| **Spawn** | At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the Sprites' turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment. | implemented |
 | **Composition** | What the rift sends and what stands on the field when a battle starts: a patrol (a few foes, a fight for one machine or a pair), a formation (the body's fight), an elite leading its own, or a boss's escort. A composition is one pack on one hex: its members, listed on a hold, unpack into the fight together and come back by member. Each domain writes its compositions by tier, each dealt across a band of the ramp; the ramp sets how many stand at the start, never how thick they are. | implemented |
 | **Patrol** | The small composition: a few foes, a fight for one machine or for a pair, the threat rating its hold shows. Its threat rating says where it makes for: 1 the wall's ends, 2 between the ends and the middle. | implemented |
 | **Formation** | The body's composition: a fight for three machines, the threat rating its hold shows. It makes for the middle of the wall. 1 stands before it at the start (2 from Convergence 3, 3 from 8). A domain's tier writes its formations; the lead's and the guest's come in turn. | implemented |
@@ -406,7 +406,7 @@ Never targets a Frame its hits would already wreck while another stands. | imple
 Suppress delays it 1 round. Disrupt cancels it. | implemented |
 | **Follow-up** | Names the move its Sprite announces next round. Suppress or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted. | implemented |
 | **Grudge** | +1 damage per Sprite the team has killed this skirmish. | implemented |
-| **Sprite move** | Each round every Sprite picks a move and a target before your turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor. | implemented |
+| **Sprite move** | Each round every Sprite picks a move and a target before the Frames' turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor. | implemented |
 | **Scorch** | Resolve: Apply {N} Scorched per hit to each Frame hit. | implemented |
 | **Menace** | A pack's threat rating: a patrol 1 or 2, a formation 3, an elite or a boss 4. The Rupture meter, Anathema and salvage count it. Killing a pack pays its remaining Menace. | implemented |
 | **Elite** | A unique Sprite leading its own pack, rated 4 Menace, arriving at a Fracture. It stands at the battle's tier. | implemented |

@@ -4,7 +4,7 @@
   {"id": "kind.attack", "text": "Attack {n}", "fills": ["n"]},
   {"id": "kind.debuff", "text": "Debuff", "fills": []},
   {"id": "kind.buff", "text": "Buff", "fills": []},
-  {"id": "kind.defend", "text": "Defend", "fills": []},
+  {"id": "kind.defend", "text": "Buff", "fills": []},
   {"id": "count.strikes", "text": "×{n}", "fills": ["n"]},
   {"id": "readout.grants", "text": "Grants {status} ×{n}", "fills": ["status", "n"]},
   {"id": "readout.grants_round_end", "text": "Round End: Gain {status}", "fills": ["status"]},
