@@ -109,6 +109,8 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   not in livery colours. Can the livery stripes on the outer treads be raised armour panels like
   on the guns? How would the turret look with its top face made level, or at least not so much
   of a rise to the prongs?"
+- 29 November, round eight: "Top level for sure. Can I see both with their prongs pushed farther
+  apart? And with the root blocks back on?"
 
 ## The kit, decided
 
@@ -143,7 +145,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET10`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET11`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -312,15 +314,33 @@ His four questions are above, and round eight answers each on the sheet.
   roots gone into the roof, for Q's prongs and for P's; and, beside it, a low rise of 1.5 to Q's
   prongs where round seven had 3.5.
 
+His answer is above: the top level, settled; and for both sizes the prongs pushed farther apart
+and the root blocks back on.
+
+**Round nine** (29 November; `docs/looks/minerva_white_rhino11.png`, `SHEET11`): the level top,
+for Q's prongs and P's, the prongs pushed apart and the root blocks back on. "The root blocks"
+are read as round six's cheeks, the block standing outboard of each prong's root, not the yoke
+across their tops (that would stand proud of the level roof). Each block's outer face is flush
+with the turret's side (a tenth inside, so the faces never fight), so the turret stays square
+with the treads; within that width the blocks and the spacing share one room, and the prongs go
+as far apart as the blocks leave them: their centres 14.4 out where round eight's were 12.5 and
+12, the gap 14.8 between Q's (11 in round eight, 15 in round six) and 16.8 between P's (12 in
+round eight), Q's blocks 4 across and P's 5. Head on, the cores stand 15 per cent farther apart
+on Q than in round eight and 20 per cent on P; round eight's two are on the sheet below them.
+Under the level roof the blocks stand half a unit below the prongs' tops, where round six's
+stood 0.7 above their roots (that turret's face rose over its prongs), so they read as a step on
+each front corner more than as blocks.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
    guns, with K's full-width bumper, the hood's vents flush, the third mount coming out of the
    hood ("Hood mount yes") and the rear as wide as the front or a little more; the turret's
    sides square with the treads, the prongs set in toward the centre; the Drone's bay under two
-   sliding halves, the Drone on a lift. Open on round eight's sheet: the prongs ("probably"), P's
-   size or Q's ("I don't hate Q"); the turret's top, level or a low rise; whether the turret's
-   sides stand where he meant; and his word on the pocket doors and the treads' raised panels.
+   sliding halves, the Drone on a lift; the turret's top level with the prongs' tops ("Top level
+   for sure"). Open on round nine's sheet: the prongs ("probably"), P's size or Q's ("I don't hate
+   Q"), pushed apart with the root blocks back on; whether the turret's sides stand where he
+   meant; and his word on the pocket doors and the treads' raised panels.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
    the best"); its finish waits on the model.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.

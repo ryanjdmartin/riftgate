@@ -1554,7 +1554,8 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
     turret's bustle, two vents in the bustle's rear face. `d` is the turret's and the prongs'
     sizes (_PRONGS): each prong square at its root, wound with two coils, drawn down over its
     last third to a dark shoe with a lit core, a thin lit strip down its inner face; a yoke
-    across the two at their roots; a cheek outboard of each root unless `d` leaves them off.
+    across the two at their roots; a cheek outboard of each root (a root block, `cw` across, 5 unless
+    `d` says) unless `d` leaves them off.
     Where `d` asks for it (`slide`) the turret's roof runs level over its bustle and the Drone's
     bay is _lift_bay's, drawn in the state `bay` names; otherwise the bay wears round six's lids."""
     _brute_base(b, wide=True, panels=d.get("panels", False))
@@ -1611,8 +1612,9 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
             zm = (z0 + z1) / 2.0
             b.loft([(ya, rect(x - s * (half(ya) + 0.2), 0.7, zm - 0.8, zm + 0.8)), (yb, rect(x - s * (half(yb) + 0.2), 0.7, zm - 0.9, zm + 0.7))], FIELD, "prong_strip")
             if d.get("cheeks", True):
-                xc = s * (d["pcx"] + w / 2.0 + 2.5)
-                b.loft([(2.0, rect(xc, 5.0, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, 5.0, 36.0, z1 - 0.8)), (14.0, rect(xc, 4.0, z0 + 0.2, z1 - 4.0))], "steel.panel", "mantlet_cheek")
+                cw = d.get("cw", 5.0)
+                xc = s * (d["pcx"] + w / 2.0 + cw / 2.0)
+                b.loft([(2.0, rect(xc, cw, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, cw, 36.0, z1 - 0.8)), (14.0, rect(xc, cw - 1.0, z0 + 0.2, z1 - 4.0))], "steel.panel", "mantlet_cheek")
         gap = d["pcx"] - w / 2.0
         b.box(-gap, gap, 10.6, 11.3, z0, z0 + hh * 0.6, "bore.dark", "throat")
         if d.get("yoke", True):
@@ -1738,6 +1740,37 @@ def mnlook_rhino_t_up(b):
 mnlook_rhino_t_up.maker = MN
 
 
+## Round nine (29 November), on Ryan's read of round eight: "Top level for sure. Can I see both
+## with their prongs pushed farther apart? And with the root blocks back on?"
+##
+## So the turret's top is level with the prongs' tops (settled), and for both sizes the prongs are
+## pushed apart and the root blocks (round six's cheeks, standing outboard of each prong's root)
+## are back on, their outer faces flush with the turret's sides (a tenth inside, so the two faces
+## never fight), so the turret stays square with the treads (his of round six). Within that width
+## the blocks and the spacing share one room: the prongs go as far apart as the blocks leave them,
+## their centres 14.4 out, the gap 14.8 between Q's (round eight's 11, round six's 15) and 16.8
+## between P's (round eight's 12), Q's blocks 4 across and P's 5.
+
+_PRONGS["q5"] = dict(_PRONGS["q3"], pcx=14.4, cheeks=True, cw=4.0)
+_PRONGS["p5"] = dict(_PRONGS["p3"], pcx=14.4, cheeks=True, cw=5.0)
+
+
+def mnlook_rhino_w(b):
+    """Q's prongs on the level top, pushed apart, the root blocks back on and flush with the turret's sides."""
+    _pronged_rhino(b, _PRONGS["q5"])
+
+
+mnlook_rhino_w.maker = MN
+
+
+def mnlook_rhino_x(b):
+    """P's prongs on the level top, pushed apart, the root blocks back on and flush with the turret's sides."""
+    _pronged_rhino(b, _PRONGS["p5"])
+
+
+mnlook_rhino_x.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -1745,7 +1778,7 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom", "mnlook_rhino_j", "mnlook_rhino_k", "mnlook_rhino_l",
          "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q",
          "mnlook_rhino_r", "mnlook_rhino_s", "mnlook_rhino_s_shut", "mnlook_rhino_s_up",
-         "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up"]
+         "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -1885,5 +1918,18 @@ SHEET10 = {
         {"model": "mnlook_rhino_t_up", "label": "Platform raised", "views": _STATE_VIEWS},
         {"model": "mnlook_rhino_t", "label": "Turret turned 40", "views": [("codex angle", 45, 30, {"turret": 40}), ("from above", 180, 75, {"turret": 40}),
                                                                         ("skirmish angle", 155, 48, {"turret": 40})]},
+    ],
+}
+
+
+SHEET11 = {
+    "title": "The White Rhino, round nine: the top level, the prongs pushed apart, the root blocks back on, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino11.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_w", "label": "Q, apart, root blocks", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_x", "label": "P, apart, root blocks", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_t", "label": "Q as round eight", "views": [("head on", 0, 12), "above", "codex"]},
+        {"model": "mnlook_rhino_v", "label": "P as round eight", "views": [("head on", 0, 12), "above", "codex"]},
     ],
 }
