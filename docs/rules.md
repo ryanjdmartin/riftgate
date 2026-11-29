@@ -998,9 +998,9 @@ On a machine:
   ally at once, and every piece that grants one carries a cooldown of 1, so it sits out the
   round after its spend: the Halo Projector and the Blast Door, self or ally, and the Wild
   Boar's Breaching Plow, on itself.
-  A foe's, from its own special: the next blow of a weapon the team lands on it deals no damage,
-  the blow's riders landing and a Shock it carried spent; equipment pops nothing; until it pops
-  or its next turn starts.
+  A foe's, from its own special: the next blow that would deal it damage deals none (a weapon's,
+  a Mine's blast, a shove, a drill's tick), the blow's riders landing and a Shock it carried spent;
+  equipment and a blow of nothing pop nothing; until it pops or its next turn starts.
 - **Ward** (buff): no rider a foe lays lands on this machine this round, from a blow or from a
   move of its own (ablate, scorch, jam, corrupt, destroy, purge); a blow's damage lands. Until its next turn starts. The Decoherence
   Veil grants it, self or ally. A foe's, from a special that wards every foe on the field: no mark

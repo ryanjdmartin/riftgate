@@ -168,55 +168,7 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
-### Open since 28 November
-
-**Whom a rider names.**
-A rider is what a weapon leaves on what it hits, after its hits. Today: "Resolve: Apply 2 Brittle per
-hit to each unit hit." His ask of 28 November writes whom first: "Resolve: All units hit gain {N}
-Brittle per hit. ... We should try to do 'target -> effect' style descriptions wherever we can."
-The one word to settle is "all" or "each". A weapon that hits twice with Spread hits the target and
-the Sprites beside it twice each, so each gains 4 Brittle (2 per hit, 2 hits on it). "All units hit
-gain 2 per hit" can read as the use's 6 hits counted once for everyone; "each unit hit gains 2 per
-hit" counts the hits on each one, and "each" is rule 7's word. The same form then reaches every
-line that lays a status on another unit: Exposed's rider ("Each unit hit gains 2 Exposed"), a
-buff's readout ("Grants Empowered ×2" becomes "The target gains 2 Empowered"), a Sprite move's lays
-and Consumes; "Gain N X" stays for the unit itself.
-- **A:** "All units hit gain", his words.
-  - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: All units hit gain {N} Brittle per hit."
-- **B:** "Each unit hit gains", rule 7's word.
-  - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
-
-**Barrier's hit line.**
-His answer of 29 November: "When Hit does work, but Debuffs hit too. That's the problem. Probably
-'When Hit: If the hit was an attack...'" As built a Barrier stops the first hit that deals damage,
-so a Debuff's hit, dealing none, never spends it; a Mine's blast and the Wild Boar's shove are hits
-but no attack, and a Sprite's Barrier stops them today.
-- **A:** "When Hit: If the hit was an attack, consumed to reduce damage to 0.", his line, and the
-  Mine's blast and the shove pass a Barrier from then on.
-- **B:** "When Hit: If the hit deals damage, consumed to reduce it to 0.", as built.
-
-**Consumes.**
-His question of 29 November: "Ok what is 'consumes' actually from?" Two pieces carry it, one rule
-each, hence its two lines: the Backdraft Charge, an Arsenal weapon (+1 damage per Ablate on the
-Sprite hit, the Ablate taken; it Suppresses a Sprite holding 2 or more), and the Ammit's
-Quintessence Tap (up to 5 of the Ammit's Essence spent for as much Empowered).
-- **A:** Each piece says its own rule, and the keyword goes: the Backdraft Charge "Hit: +1 damage
-  per Ablate on the Sprite hit, then remove all Ablate.", the Quintessence Tap "Commit: Gain 1
-  Empowered per Essence, up to 5, then remove that Essence."
-- **B:** Keep the keyword, its two lines in his words.
-
-**Naming in place of "this".**
-His pattern of 29 November ("call out what gets interacted with, without using 'this' as the
-identifier") reaches eleven tips beyond those swept: Jammed and Destroyed component ("This entry"),
-Rapid, Instant and Cooldown ("this die", "this entry"), the Mine and Web Bomb ("this Sprite"),
-Self-Destruct, Last Gasp ("Use this move"), Every Frame and Every Other Frame ("this one"), Targets
-and Detonate. And `{self}` reads "this Frame" where no unit is open (the list, a store) and "this
-Sprite" on a Sprite (rule 3).
-- **A:** Name each: "The Jammed entry comes up blank.", "Reroll {self}'s die for free, never onto the
-  Rapid entry.", "aimed at the Sprite carrying the Mine", "Use the Last Gasp move at once.",
-  "including {self}"; `{self}` keeping "this Frame" and "this Sprite" where nothing else names it.
-- **B:** The same, and `{self}` with no unit open reads "the Frame carrying it", on a Sprite "the
-  Sprite carrying it".
+### Open since 29 November
 
 **The Countdown's landing.**
 His note of 29 November: "It doesn't need the first line, and the second line needs to name the
@@ -236,6 +188,25 @@ move" in the list). The Lancer's Jump, which lands the round after it is announc
   round. Round 1: Countdown 1, its turn takes it to 0. Round 2: Countdown 0, and Jump lands on its
   turn. "Resolve: Reduce Countdown by 1. / At 0: Jump lands on its turn." The numbers stay; the 0
   still asks which turn.
+
+### Settled 29 November
+
+**Whom a rider names.** (settled 29 November: his word, "Go for each, your grammar makes sense")
+Whom first, then what it gains: "Resolve: Each unit hit gains {N} Brittle per hit." (rule 16).
+
+**Barrier's hit line.** (settled 29 November: his line)
+"When Hit: If the hit would deal damage, negate the damage, then remove Barrier." (his: "I think the
+negate is important over zero, so it doesn't read as 'reduce it to zero, but then brittle can bring
+it back up'"); a Sprite's Barrier waits for a hit that would deal damage, as a Frame's did.
+
+**Consumes.** (settled 29 November: his word)
+No term: "It probably doesn't need to be, it's self evident I think, and better explained in line
+as a special effect." The Backdraft Charge says "Hit: +1 damage per Ablate on the Sprite hit, then
+remove all Ablate.", the Quintessence Tap "Costs N Essence" beside its grant.
+
+**Naming in place of "this".** (settled 29 November: his word, "Go ahead and fix the 'this' tips")
+Each tip names what it acts on ("The Jammed entry comes up blank.", "including {self}"); `{self}`
+keeps "this Frame" and "this Sprite" where nothing else names it (A).
 
 ### Settled 28 November
 
@@ -413,3 +384,9 @@ Up' and Parry"): Buckler Up gains a Parry a 2 damage kept off each blow, and eve
 weapon deals a point a stack more ("the numbers change was both meant as a slight nerf, and cleanup
 for gameplay clarity and expectations"). Appropriated and Collect speak in stacks. The Countdown's
 first line is gone; its landing is a call (section 4).
+
+**29 November, in chat**, the fourth round. "Go for each, your grammar makes sense": the riders and
+every lay on another unit whom first. Barrier is his line, a Sprite's waiting for a hit that would
+deal damage ("Barrier should only stop damaging attacks, and only stop the damage from those
+attacks"). The tips that said "this" name what they act on ("Go ahead and fix the 'this' tips").
+Consumes leaves the list, each piece saying its rule in line. Open: the Countdown's landing.

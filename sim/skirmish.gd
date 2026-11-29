@@ -1958,10 +1958,12 @@ func _purge_foe(by: String, foe: Foe, n: int, turned = null) -> void:
 		log.append("%s purges %s ×%d: %s" % [by, foe.display_name, n, ", ".join(touched)])
 
 
-## A foe's Barrier (28 October): the next weapon blow it takes deals nothing, the blow's riders
-## landing; a debuff pops nothing. True when this blow was the one it took.
-func _barrier_eats(foe: Foe, weapon: bool) -> bool:
-	if not weapon or not Effects.has(foe, "barrier"):
+## A foe's Barrier (28 October): the next weapon blow that would deal damage deals nothing, the
+## blow's riders landing; a debuff pops nothing, nor a blow of nothing (Ryan, 29 November: "When
+## Hit: If the hit would deal damage, negate the damage, then remove Barrier", the Frames' rule
+## too). `would` is the blow before the Barrier and armour. True when this blow was the one it took.
+func _barrier_eats(foe: Foe, weapon: bool, would: int = 1) -> bool:
+	if not weapon or would <= 0 or not Effects.has(foe, "barrier"):
 		return false
 	Effects.remove(foe, "barrier")
 	log.append("%s's Barrier takes the blow" % foe.display_name)
@@ -3737,7 +3739,7 @@ func _drill_ticks() -> void:
 		if blow > 0:
 			var before := foe.hp
 			var dealt := plain_blow_on(foe, blow, by)
-			if _barrier_eats(foe, true):
+			if _barrier_eats(foe, true, Effects.damage_taken(foe, blow, by.unit if by != null else null)):
 				dealt = 0
 			foe.hp -= dealt
 			log.append("the drill in %s strikes it for %d" % [foe.display_name, clampi(dealt, 0, maxi(0, before))])
@@ -4173,7 +4175,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 ## took, barred: whether a Barrier took it}.
 func _land_blow(foe: Foe, blow: int, by: Unit, weapon: bool, aimed: bool, armour: int, strike: int, kind: String, eats := true) -> Dictionary:
 	var taken := Effects.damage_taken(foe, blow, by, weapon, aimed)
-	var barred := eats and _barrier_eats(foe, weapon)   # a piece that ignores Barrier passes it by (the Inertia Drill's)
+	var barred := eats and _barrier_eats(foe, weapon, taken)   # a piece that ignores Barrier passes it by (the Inertia Drill's)
 	if barred:
 		taken = 0   # its riders land all the same
 	var armoured := mini(taken, armour)
@@ -4224,8 +4226,9 @@ func _shove(ms: MechState, f: Face, h: Hits) -> void:
 		if back == null or back == front or not back.alive() or out_of_reach(back, ms):
 			continue
 		var before := back.hp
-		var dealt := plain_blow_on(back, ceili(float(front.hp_max) * float(pct) / 100.0), ms)
-		if _barrier_eats(back, true):
+		var shove := ceili(float(front.hp_max) * float(pct) / 100.0)
+		var dealt := plain_blow_on(back, shove, ms)
+		if _barrier_eats(back, true, Effects.damage_taken(back, shove, ms.unit)):
 			dealt = 0
 		back.hp -= dealt
 		_note_blow(back, maxi(1, f.strikes), dealt, "shove")   # after the strikes
@@ -5786,7 +5789,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 func _mine_blow(foe: Foe, blow: int, beat: int, verb: String) -> void:
 	var hp_before := foe.hp
 	var taken := Effects.damage_taken(foe, blow, null, true, false)
-	if _barrier_eats(foe, true):
+	if _barrier_eats(foe, true, taken):
 		taken = 0   # its riders land all the same
 	taken = maxi(0, taken - foe.armour_total())
 	foe.hp -= taken

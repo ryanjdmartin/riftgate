@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 215 implemented, 5 planned, 0 idea.
+Status: 214 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -64,11 +64,10 @@ Resolve: The target and the second target swap places. Massive Sprites cannot mo
 | **Volatile** | Commit: Lose {N} Hull. | implemented |
 | **Shield cost** | Commit: Lose {N} Shield.
 Cannot be used without enough Shield. | implemented |
-| **Targets** | Which Frames this can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
-| **Cooldown** | Resolve: This entry goes dark for the rest of the round and the next {N} rounds.
-A dark entry can be rolled but not used. | implemented |
+| **Targets** | Which Frames a component can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
+| **Cooldown** | Resolve: The used entry goes dark for the rest of the round and the next {N} rounds. | implemented |
 | **Gather** | Resolve: Every other Sprite's Mine merges into the target's Mine. | implemented |
-| **Detonate** | Resolve: The target's Mine goes off, including this use's addition. | implemented |
+| **Detonate** | Resolve: The target's Mine goes off, including what the detonating use adds to it. | implemented |
 | **On itself** | Resolve: {self} gains the status shown. Where shown: once per Sprite hit, up to the cap shown. | implemented |
 | **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different entry. It can act again. | implemented |
 | **Rolls its die** | Resolve: The target's die rerolls onto a different entry. A used die cannot reroll. | implemented |
@@ -81,14 +80,11 @@ A dark entry can be rolled but not used. | implemented |
 | **Finisher** | Commit: If the target is at or below half Max HP, double base damage. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
-| **Consumes** | Hit: If a weapon, consume all stacks of the named status on the Sprite hit. +{N} damage per stack consumed.
-Commit: If equipment, consume up to {N} of the named count from {self}. Gain 1 stack of the granted status per one consumed.
-Equipment cannot be used with nothing to consume. | implemented |
-| **Ablates its firer** | Resolve: Apply {N} Ablate to {self}. | implemented |
+| **Ablates its firer** | Resolve: {self} gains {N} Ablate. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
 | **Empties the hopper** | Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.
 Cannot be used without Ore. | implemented |
-| **Braces** | Resolve: Apply {N} Armoured to {self}. | implemented |
+| **Braces** | Resolve: {self} gains {N} Armoured. | implemented |
 | **Strikes** | Hits per use. Each hit deals full damage and is reduced by Armour separately. | implemented |
 
 ## Reach
@@ -98,8 +94,8 @@ Cannot be used without Ore. | implemented |
 | **Direct** | Targets front-rank Sprites, back-rank Sprites with nothing in front, and Exposed Sprites. | implemented |
 | **Indirect** | Targets any Sprite. | implemented |
 | **Every Sprite** | Hits every Sprite for full damage. No hit is Targeted. | implemented |
-| **Every Frame** | Applies to every Frame, including this one. | implemented |
-| **Every Other Frame** | Applies to every Frame except this one. | implemented |
+| **Every Frame** | Applies to every Frame, including {self}. | implemented |
+| **Every Other Frame** | Applies to every Frame except {self}. | implemented |
 
 ## Keyword
 
@@ -107,21 +103,21 @@ Cannot be used without Ore. | implemented |
 |---|---|---|
 | **Spread** | Also hits all Sprites beside the target, dealing {N} damage. | implemented |
 | **Penetrate** | Also hits all other Sprites in the same column, dealing {N} damage. | implemented |
-| **Cryo** | Resolve: Apply {N} Cryo per hit to each Sprite hit. | implemented |
-| **Ablate** | Resolve: Apply {N} Ablate per hit to each unit hit. | implemented |
+| **Cryo** | Resolve: Each Sprite hit gains {N} Cryo per hit. | implemented |
+| **Ablate** | Resolve: Each unit hit gains {N} Ablate per hit. | implemented |
 | **Lure** | Hit: Change intended target to {self}. | implemented |
-| **Shock** | Resolve: Apply Shocked to each Sprite hit. | implemented |
-| **Expose** | Resolve: Apply 2 Exposed to each unit hit. | implemented |
-| **Disrupt** | Resolve: Sprites hit switch to the next move they can use, keeping their target. | implemented |
-| **Suppress** | Resolve: Apply Suppressed to each Sprite hit. | implemented |
-| **Brittle** | Resolve: Apply {N} Brittle per hit to each unit hit. | implemented |
-| **Sap** | Resolve: Apply {N} Sapped per hit to each Sprite hit. | implemented |
+| **Shock** | Resolve: Each Sprite hit gains Shocked. | implemented |
+| **Expose** | Resolve: Each unit hit gains 2 Exposed. | implemented |
+| **Disrupt** | Resolve: Each Sprite hit switches to the next move it can use, keeping its target. | implemented |
+| **Suppress** | Resolve: Each Sprite hit gains Suppressed. | implemented |
+| **Brittle** | Resolve: Each unit hit gains {N} Brittle per hit. | implemented |
+| **Sap** | Resolve: Each Sprite hit gains {N} Sapped per hit. | implemented |
 | **Chain** | Resolve: All Sprites with Shock lose {N} HP. | implemented |
-| **Rapid** | Resolve: Reroll this die for free, never onto this entry. This entry goes dark for the rest of the round. | implemented |
-| **Instant** | Resolve: Reroll this die for free. May land on this entry again. | implemented |
-| **Jam** | Resolve: Apply Jammed to the entry shown by each Frame hit. | implemented |
+| **Rapid** | Resolve: Reroll the die for free, never onto the Rapid entry. The Rapid entry goes dark for the rest of the round. | implemented |
+| **Instant** | Resolve: Reroll the die for free. May land on the Instant entry again. | implemented |
+| **Jam** | Resolve: The entry shown by each Frame hit gains Jammed. | implemented |
 | **Destroy** | After Hit: If Hull damage was dealt, destroy the entry the target's die shows. | implemented |
-| **Corrupt** | Resolve: Apply {N} Corrupted per hit to the entry shown by each Frame hit. | implemented |
+| **Corrupt** | Resolve: The entry shown by each Frame hit gains {N} Corrupted per hit. | implemented |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
 
@@ -165,8 +161,8 @@ Turn Start: Remove all Armoured. | implemented |
 | **Hardened Light** | When Hit: If Shield is up, -1 damage received per stack ({N}).
 Shield Broken: Remove all Hardened Light. | implemented |
 | **Primed** | Attacks Gain:
-  Resolve: Apply 1 Ablate per hit to each unit hit, then reduce stacks by 1. | implemented |
-| **Jammed** | This entry comes up blank.
+  Resolve: Each unit hit gains 1 Ablate per hit, then reduce stacks by 1. | implemented |
+| **Jammed** | The Jammed entry comes up blank.
 Reboot: Remove Jammed. | implemented |
 | **Corrupted** | Commit: Suffer 3 damage per stack ({N}).
 Reboot: Remove all Corrupted. | implemented |
@@ -178,7 +174,7 @@ Round End: Remove Phased. | implemented |
 Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented |
-| **Web Bomb** | Round End: Apply Suppressed to this Sprite and the nearest Sprite to its right in the same rank, or to its left if none, then remove Web Bomb. | implemented |
+| **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented |
 | **Spun Up** | Weapons Gain:
   Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented |
 | **Ricochet** | Weapons Gain:
@@ -211,9 +207,8 @@ Turn Start: Remove Buckler Up. | implemented |
 Round End: Remove Essence Flare. | implemented |
 | **Brittle** | When Hit: +1 damage received per stack ({N}).
 Turn Start: Reduce stacks by half, rounded down. | implemented |
-| **Destroyed component** | This entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.
-After the battle: an Integrated component is rebuilt, a hardpoint's component is lost. | implemented |
-| **Mine** | Weapons and Debuffs aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.
+| **Destroyed component** | The destroyed entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not. | implemented |
+| **Mine** | Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
 When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented |
 | **Rage** | Immune to all Debuffs.
 Fixed: Knuckles of Fury
@@ -252,7 +247,7 @@ Remove all Swallowed upon {caster} losing 25% Max HP since the start of the effe
 Cannot be cleansed. | implemented |
 | **Guarded** | Immune to all damage while every part stands. | implemented |
 | **Ability** | A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented |
-| **Barrier** | When Hit: Reduce damage to 0, then remove Barrier.
+| **Barrier** | When Hit: If the hit would deal damage, negate the damage, then remove Barrier.
 Turn Start: Remove Barrier. | implemented |
 | **Ward** | Blocks every Debuff and Purge from the other side. Damage still applies.
 Turn Start: Remove Ward. | implemented |
@@ -385,8 +380,7 @@ At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | 
 | **Immune** | Immune to the effect named on the chip. | implemented |
 | **Drain** | After Hit: Heal HP equal to the Hull damage dealt. | implemented |
 | **Timid** | Attacks only while carrying a Buff, or with a Buff announced for it. | implemented |
-| **Swallow** | Round End: Apply {N} Swallowed to the target.
-Cannot target the last Frame able to act. | implemented |
+| **Swallow** | Round End: The target gains {N} Swallowed. | implemented |
 | **Golden Rage** | Turn End: Gain {N} Golden.
 Only usable while not Golden. | implemented |
 | **Merge** | Absorbs every other Sprite of the named kinds, healing the HP they had left, up to Max HP.
@@ -398,16 +392,16 @@ Hottest: most Heat.
 Most buffed: most Buff stacks.
 No word: any Frame. Ties are random.
 Never targets a Frame its hits would already wreck while another stands. | implemented |
-| **Self-Destruct** | Resolve: This Sprite is removed. It cannot return. | implemented |
+| **Self-Destruct** | Resolve: The Sprite making the move is removed. It cannot return. | implemented |
 | **Every Frame** | Hits every Frame. No target, so Lure cannot move it. | implemented |
-| **Last Gasp** | When defeated: Use this move at once. A single-target move hits the Frame that killed it, or nothing if no Frame did. | implemented |
+| **Last Gasp** | When defeated: Use the Last Gasp move at once. A single-target Last Gasp hits the Frame that killed the Sprite, or nothing if no Frame did. | implemented |
 | **Parts** | A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated. | implemented |
 | **Countdown** | Resolve: Reduce Countdown by 1.
 At 0, the move lands on its next turn. | implemented |
 | **Follow-up** | Names the move its Sprite announces next round. Suppress or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted. | implemented |
 | **Grudge** | +1 damage per Sprite the team has killed this skirmish. | implemented |
 | **Sprite move** | Each round every Sprite picks a move and a target before the Frames' turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor. | implemented |
-| **Scorch** | Resolve: Apply {N} Scorched per hit to each Frame hit. | implemented |
+| **Scorch** | Resolve: Each Frame hit gains {N} Scorched per hit. | implemented |
 | **Menace** | A pack's threat rating: a patrol 1 or 2, a formation 3, an elite or a boss 4. The Rupture meter, Anathema and salvage count it. Killing a pack pays its remaining Menace. | implemented |
 | **Elite** | A unique Sprite leading its own pack, rated 4 Menace, arriving at a Fracture. It stands at the battle's tier. | implemented |
 | **Seal** | The boss cannot be attacked or join a skirmish until the Rupture breaks its seal. | implemented |
@@ -556,7 +550,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Finisher** (implemented): A working name. The Coriolis Accelerator's slope as one step (Ryan, 11 November: "is there a way to make the pinion driver simpler but fill the same purpose"); its factor is the entry's own (finisher), a placeholder.
 - **Fixed** (implemented): Ryan, 24 November, for the third case in a week (the Nemesis's Rage, the Mole's burrow, the Whip Scorpion's reboot that puts the Death Ray on its die): "It might want a keyword: 'Fixed: Knuckles of Fury'. Fixed: Only the specified component may be used." The kit word it would have met became Integrated the same day ("I'd rather change Fixed a chassis locked components to Integrated"). A word of the text: each piece's own engine path holds its die to its one component.
 - **Gated** (implemented): Suppress alone carries a gate today. A working name for Ryan's name pass.
-- **Consumes** (implemented): A mine laid from it eats its arrival's stacks. The equipment's form is the Quintessence Tap's (12 November, the Soul Siphon then), the engine's spends and spends_up_to; its text is a session's draft.
 - **Ablates its firer** (implemented): A working name for Ryan's name pass. It was fuel for a machine that wanted heat while a machine's Burning was heat; since Ablate (15 November) it is a price alone, the component pass's to read.
 - **Ignores Armour** (implemented): Ryan, 15 November, with Breach cut on both sides: "I would remove Breach from the player's side. Ignores armour can be an explicitly written out property"; "the player armour piercing pieces should be higher tier, obviously, or gated, I think. Else they become obvious best faces for certain domains". On the Ammit's Soulcutter Talons, the Wild Boar's next weapon after a Barrier, and the Overclocked Railgun, whose tier is the component pass's. A session's draft, his to write.
 - **Empties the hopper** (implemented): Ryan, 20 November: "Empties the hopper, striking once for every load emptied. Grants no Ore." "Fragmenter is a dead face with no Ore." The numbers are placeholders.

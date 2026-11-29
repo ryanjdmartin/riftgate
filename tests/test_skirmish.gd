@@ -1458,7 +1458,7 @@ func test_a_consumer_eats_its_targets_stacks_and_stuns_at_its_threshold() -> voi
 	Effects.stack(hot, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
 	Effects.stack(warm, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 1)
 	var ms: Skirmish.MechState = sk.mechs[0]
-	assert_true(charge.describe().contains("consumes Ablate, +1 a stack"), "the hold says what it eats: %s" % charge.describe())
+	assert_true(charge.describe().contains("Hit: +1 damage per Ablate on the Sprite hit, then remove all Ablate."), "the hold says what it eats, in line: %s" % charge.describe())
 	assert_eq(sk.shown_number(ms, charge, hot), 5, "over three stacks the die shows 2 and 3")
 	assert_eq(sk.shown_number(ms, charge, warm), 3, "over one, 2 and 1")
 	assert_eq(sk.shut_gates(ms, charge, warm), [K.SUPPRESS] as Array[int], "one stack is under the threshold: the chip struck")
@@ -2852,6 +2852,25 @@ func test_stacks_a_hot_machine_applies_run_deeper() -> void:
 	assert_eq(Effects.extra_stacks(z, "ablating", 19), 0, "under one step, nothing")
 	assert_eq(Effects.extra_stacks(z, "ablating", 100), 5, "five steps at 100")
 	assert_true(Effects.effect_text({"trigger": "on_stack", "effect": "add_stacks", "value": 1, "per_heat": 20}).begins_with("every stack this machine applies is 1 deeper for every 20 heat it carries"), "reads as a sentence")
+
+
+## A Barrier negates the first hit that would deal damage (Ryan, 29 November: "When Hit: If the
+## hit would deal damage, negate the damage, then remove Barrier"): a hit of nothing leaves it
+## standing, on a Sprite as on a Frame.
+func test_a_sprites_barrier_waits_for_a_hit_that_would_deal_damage() -> void:
+	var sk := Skirmish.new(1)
+	var m := _mech("A", Die.single(Face.attack(3, L)), 0, 100)
+	sk.add_mech(m)
+	var foe := _ghoul(50, 1)
+	sk.add_foes([foe])
+	sk.begin()
+	Effects.stack(foe, Effects.foe_barrier(), Effects.SKIRMISH, "test", 1, Effects.DECAY_TURN_ALL)
+	var hp := foe.hp
+	var r: Dictionary = sk._land_blow(foe, 0, m, true, true, 0, 1, "strike")
+	assert_true(Effects.has(foe, "barrier") and not bool(r["barred"]), "a weapon's hit of nothing leaves the Barrier standing")
+	r = sk._land_blow(foe, 3, m, true, true, 0, 1, "strike")
+	assert_true(bool(r["barred"]) and not Effects.has(foe, "barrier"), "the first hit that would deal damage spends it")
+	assert_eq(foe.hp, hp, "and that hit deals nothing")
 
 
 ## The Pocket Paradox as a meter (Ryan, 10 October): a foe gains Paradox for each other status

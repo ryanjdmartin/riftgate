@@ -21,10 +21,11 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
 - **Labels.** A timed line opens with its label and a colon, then a capital (rules 10 and 31).
   An always-on line has none.
 - **Conditions** sit inside the line: "When Hit: If targeted, ...". **Riders** land at Resolve and
-  name whom: "to each unit hit". **A grant is a block**: "Attacks Gain:" or "Weapons Gain:", then
+  name whom first: "Each unit hit gains 2 Exposed." **A grant is a block**: "Attacks Gain:" or "Weapons Gain:", then
   what that thing gains on lines indented two spaces, its events bare ("Hit:", "Resolve:"), drawn
   beside a bar. **Hit By Weapon** labels what only a weapon's hit sets off on the unit hit (rule 41).
-- **Stacks.** "Apply N X" lays stacks, number first ("Apply 2 Brittle"); "Gain N X" on itself;
+- **Stacks.** Whom first, then what it gains, number first ("Each unit hit gains 2 Brittle");
+  "Gain N X" on the carrier itself;
   "Reduce stacks by 1", "by half, rounded down". What a status's effect uses up goes after the
   effect ("At 0 Heat: Reboot immediately, then remove Rage."), and what ends is named ("Turn
   Start: Remove Ward.", "Remove all Sapped" where it stacks). A chip and a keyword on the die say
@@ -108,7 +109,7 @@ capitals and everything else is sentence case. A move aimed at a place keeps its
 **7. "The target" and "each Sprite hit".** (settled 28 November: his mark)
 *The target* is the one unit the use or move is aimed at. *Each Sprite hit* (or *each unit hit*) is
 every unit it lands on: the target plus anything its area reaches. The tips use both.
-- "every foe the entry reaches is Exposed" → "Resolve: Apply 2 Exposed to each unit hit."
+- "every foe the entry reaches is Exposed" → "Resolve: Each unit hit gains 2 Exposed."
 
 **8. Area words.** (settled 29 November: his word)
 *Beside* means left or right in the same rank. *Behind* and *in front of* mean the other rank of
@@ -175,14 +176,20 @@ statuses shouldn't say 'reduce to 0'"). A Cleanse or a Purge *removes*.
 
 **15. A term is written with its capitals.** (settled 28 November: his mark)
 That way it shows in its colour and can be tapped. Ordinary words stay lowercase.
-- "every machine scorched, ×4" → "Apply 4 Scorched." (the target on its own line, rule 6)
+- "every machine scorched, ×4" → "Each Frame hit gains 4 Scorched."
 
-**16. A label writes stacks "Name N"; a sentence puts the number first.** (settled 28 November: his mark)
-"Ablate 2" on a chip and on a keyword's line on the die; "Apply 1 Ablate" and "Gain 3 Golden" in a
-sentence, his word of 23 November ("Apply N Ablate, yes. Not Ablate 1. It's shorthand for 'Apply N
-stacks of Ablate.'"). "×" only means times, as in a weapon's hits or a multiplier. "+" and "−" only
-mean a change to a number.
-- "Grants Empowered ×2" → "Gain 2 Empowered"
+**16. A label writes stacks "Name N"; a sentence names whom, then the number first.** (settled 28 November: his mark; 29 November, his word)
+"Ablate 2" on a chip and on a keyword's line on the die; in a sentence, whom first and then what it
+gains, the number before the name (his ask of 28 November, "We should try to do 'target -> effect'
+style descriptions wherever we can", and his word of 29 November on "each": "Go for each, your
+grammar makes sense"): "Each unit hit gains 1 Ablate", "The target gains 2 Empowered", and "Gain 3
+Golden" on the carrier itself. "Each" keeps a count on its own unit: a weapon that hits twice with
+Spread hits the target and both Sprites beside it twice each, and "Each unit hit gains 2 Brittle
+per hit" can only mean 4 on each. His word of 23 November stands under it ("Apply N Ablate, yes.
+Not Ablate 1. It's shorthand for 'Apply N stacks of Ablate.'"). "×" only means times, as in a
+weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
+- "Grants Empowered ×2" → "The target gains 2 Empowered"
+- "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
 "2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Its build
@@ -289,16 +296,15 @@ of Spread and Penetrate fire every event but the target's.
 
 ### Phrases
 
-**35. Common phrases.**
-"If this component is a Weapon" and "If this component is Equipment" on a component's own line
-that its kind decides (Consumes; his note of 28 November: "It probably needs to be like 'if this
-component is a Weapon'"); "If a weapon was used" on a status a use spends (Parry), a status being
-no component; "When it would gain X: Prevent it" for what stops a status landing; "Cannot be
-cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24); X and Y for an
-entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry"); "Only X
-available." gave way to "Fixed: X" for a die held to one component (24 November).
-- "Hit: If a weapon, consume all stacks of the named status on the Sprite hit." (Consumes) → "Hit: If this component is a Weapon, consume all stacks of the named status on the Sprite hit."
-- "Resolve: If triggered, reduce stacks by 1." → "Resolve: If a weapon was used, reduce stacks by 1."
+**35. Common phrases.** (settled 29 November: his words)
+A piece's own rule is written in line on the piece, no term standing for it (his, 29 November, of
+Consumes: "It probably doesn't need to be, it's self evident I think, and better explained in line
+as a special effect"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
+line says "if a weapon was used"; "When it would gain X: Prevent it" for what stops a status
+landing; "Cannot be cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24);
+X and Y for an entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry");
+"Only X available." gave way to "Fixed: X" for a die held to one component (24 November).
+- "Hit: If a weapon, consume all stacks of the named status on the Sprite hit. +{N} damage per stack consumed." (Consumes) → the Backdraft Charge's own line, "Hit: +1 damage per Ablate on the Sprite hit, then remove all Ablate."
 
 **36. A reach over every Sprite targets the field.** (settled 24 November: his word)
 "A weapon that hits every sprite, for that reason, should probably be coded as none are targeted,
@@ -373,11 +379,11 @@ its source follows from where it comes from, so a line names only what differs:
   never reads as one (his: "I was avoiding the nuance between a weapon hit and an equipment hit
   ... We should use 'Hit By Weapon:' and 'On Weapon Hit:' where applicable"). When Hit stays for
   every hit: a Sprite's attack on a Frame, an equipment's hit.
-- A rider names whom it lands on: "to each unit hit", "to each Sprite hit" or "to each Frame hit"
-  (his: "Some keywords are missing 'to all targets hit' which I thought was implied but now think
-  is worth the extra words"), in rule 7's words, since *the target* is the one unit a use is aimed
-  at and only its hit is Targeted (rule 40).
+- A rider names whom it lands on, first: "Each unit hit gains", "Each Sprite hit gains" or "Each
+  Frame hit gains" (his: "Some keywords are missing 'to all targets hit' which I thought was
+  implied but now think is worth the extra words"; "target -> effect", rule 16), in rule 7's words,
+  since *the target* is the one unit a use is aimed at and only its hit is Targeted (rule 40).
 - "On Hit: -1 damage dealt per stack ({N})." (Sapped) → "Attacks Gain: / Hit: -1 damage dealt per stack ({N})."
 - "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Remove all Spun Up."
 - "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo."
-- "Resolve: Apply {N} Brittle per hit." → "Resolve: Apply {N} Brittle per hit to each unit hit."
+- "Resolve: Apply {N} Brittle per hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
