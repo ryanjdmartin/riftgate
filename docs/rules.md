@@ -1153,9 +1153,10 @@ On a foe:
   reaches as Indirect for every strike of its spend and lifts it, equipment reaching as its own and
   leaving it standing. Aile Blitz's weapon ignores armour too.
 - **Buckler Up** (buff, the Macaque's Beam Buckler): through the round it is gained, each foe's
-  blow on its machine gains it a stack of Parry for every 2 damage a Barrier and its armour keep
-  off that blow, rounded down a blow (the whole blow a Barrier takes, what armour takes off what
-  passes the shield; never what the shield soaks). It goes as its machine's next turn starts.
+  blow on its machine gains it a stack of Parry for every 2 damage kept off that blow, by whatever
+  prevents it, rounded down a blow: what a lower damage received keeps off (Hardened Light), the
+  whole blow a Barrier negates, what armour takes off what passes the shield; never what the
+  shield soaks. It goes as its machine's next turn starts.
 - **Parry** (buff, from Buckler Up): every hit of the next weapon its machine fires deals a point
   more a stack, its area's hits too. That weapon lifts it, equipment leaving it, and it goes as
   its machine's turn ends if no weapon fires. The die shows it in the weapon's passive box, never

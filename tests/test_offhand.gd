@@ -383,6 +383,21 @@ func test_buckler_up_turns_each_blows_blocked_damage_into_parry_and_the_next_wea
 	assert_eq(Effects.stacks_of(u, "parry"), 0, "lifted by that weapon")
 
 
+## Every form of damage prevention counts, the shield's soak aside (Ryan, 29 November: "Buckler up
+## should proc on all forms of damage prevention, whatever that might be"; "I don't think people
+## reading would consider shield to be damage prevention"): a lower damage received is prevention.
+func test_buckler_up_counts_a_lower_damage_received_and_never_the_shields_soak() -> void:
+	var u := _mech("Line", Die.single(_gun(3)), [], 20)
+	var a := Foe.make("revenant", 300, 6)
+	var sk := _fight([u], [a])
+	Effects.stack(u, Effects.STATUS["buckler_up"], Effects.SKIRMISH, "test", 1, Effects.DECAY_ROUND)
+	Effects.stack(u, Effects.STATUS["hardened"], Effects.SKIRMISH, "test", 2, Effects.status_decay(Effects.STATUS["hardened"]))
+	var shield := u.shield
+	sk.end_round()
+	assert_eq(shield - u.shield, 6 - 2, "Hardened Light kept 2 off the blow, the shield soaked the rest")
+	assert_eq(Effects.stacks_of(u, "parry"), 1, "the 2 kept off gains a Parry; what the shield soaked gains none")
+
+
 func test_an_odd_point_kept_off_a_blow_gains_nothing_and_an_unspent_parry_goes_with_its_turn() -> void:
 	var u := _mech("Line", Die.single(_gun(3)), [], 20)
 	u.armour = 3

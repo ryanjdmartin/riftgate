@@ -1288,12 +1288,13 @@ static func _give_back(u, held: Array) -> void:
 ## with `amount` (the blow as it arrives, before a Barrier) and `barred`. No blow of a foe's
 ## passes a shield or armour (Ryan, 15 November: "Sure, let's cut breach").
 func _blow_on(ms: MechState, amount: int, source: Foe, shield: int, barrier: bool) -> Dictionary:
-	var arrived := Effects.damage_taken(ms.unit, amount, source, false, true, maxi(0, shield))
-	arrived *= Effects.hot_hits(ms.unit, ms.heat, ms.heat_max)   # a hit on it doubled past half its heat (the Whip Scorpion's)
+	var hot := Effects.hot_hits(ms.unit, ms.heat, ms.heat_max)   # a hit on it doubled past half its heat (the Whip Scorpion's)
+	var arrived := Effects.damage_taken(ms.unit, amount, source, false, true, maxi(0, shield)) * hot
 	var barred := arrived > 0 and barrier
 	var r := _blow(shield, ms.unit.armour, 0 if barred else arrived)
 	r["amount"] = arrived
 	r["barred"] = barred
+	r["reduced"] = Effects.damage_reduced(ms.unit, amount, source, false, true, maxi(0, shield)) * hot   # what its reductions kept off, before a Barrier and armour
 	return r
 
 
@@ -6855,12 +6856,13 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 	if barred:
 		Effects.remove(ms.unit, "barrier")
 	# Buckler Up (the Beam Buckler's, Ryan, 19 November: "half of all damage blocked by this
-	# machine this round"; blocked, his answer that day: what a Barrier and armour keep off it, never
-	# its shield's soak): the whole blow a Barrier took, and what its armour took off what passed the
-	# shield, a stack of Parry a 2 of it, rounded down this blow (29 November: "For every 2 damage
-	# prevented"; "Everything should be a stack"), the Parry standing for the next weapon it fires.
+	# machine this round"; 29 November: "Buckler up should proc on all forms of damage prevention,
+	# whatever that might be"): what its reductions kept off the blow, the whole blow a Barrier took,
+	# and what its armour took off what passed the shield, never its shield's soak ("I don't think
+	# people reading would consider shield to be damage prevention"), a stack of Parry a 2 of it,
+	# rounded down this blow ("For every 2 damage prevented"), standing for its next weapon.
 	if Effects.has(ms.unit, "buckler_up"):
-		var kept := (brought if barred else 0) + int(r["armoured"])
+		var kept := int(r.get("reduced", 0)) + (brought if barred else 0) + int(r["armoured"])
 		var gained := int(kept / 2.0)
 		if gained > 0:
 			Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained, Effects.DECAY_AFTER_TURN)

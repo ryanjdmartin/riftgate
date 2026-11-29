@@ -596,7 +596,7 @@ const STATUS := {
 	# and it goes as its machine's next turn starts. Parry, the stacks: every hit of the next weapon
 	# its machine fires deals a point a stack more, that weapon lifting them, and they go as its
 	# turn ends if none fires.
-	"buckler_up": {"id": "buckler_up", "name": "Buckler Up", "description": "Each foe's blow on it gains it a Parry a 2 damage its Barrier and its armour keep off that blow. Goes as its next turn starts.", "decay": "round", "single": true, "stacking": "renew",
+	"buckler_up": {"id": "buckler_up", "name": "Buckler Up", "description": "Each foe's blow on it gains it a Parry a 2 damage kept off that blow, by whatever prevents it but its shield. Goes as its next turn starts.", "decay": "round", "single": true, "stacking": "renew",
 		"tags": ["buff"], "effects": []},
 	"parry": {"id": "parry", "name": "Parry", "description": "The next weapon it fires deals {value} more a stack on every hit, and lifts it; equipment leaves it standing. Gone as its turn ends.", "decay": "after_turn", "spent_by": "weapon", "counted": true,
 		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1, "when": "weapon"}]},
@@ -1596,6 +1596,42 @@ static func damage_taken(u, amount: int, source = null, weapon: bool = false, ai
 			"multiply_damage_taken":
 				mult *= pow(float(eff.get("value", 1)), n)
 	return maxi(0, int(roundf((amount + add) * mult)))
+
+
+## What the reductions a unit carries keep off a blow of `amount` (Ryan, 29 November, of Buckler
+## Up: "all forms of damage prevention, whatever that might be"): the blow with only the increases
+## it takes (Brittle, Shocked's double) less the blow with all of them (Hardened Light, a passive's
+## lower damage received), never below 0, read as damage_taken reads them. The shield's soak is no
+## prevention ("I don't think people reading would consider shield to be damage prevention"), nor
+## is armour, which the blow meets after; a caller adds what a Barrier and armour keep off.
+static func damage_reduced(u, amount: int, source = null, weapon: bool = false, aimed: bool = true, shield: int = -1) -> int:
+	if amount <= 0 and not weapon:
+		return 0
+	var add := 0.0
+	var mult := 1.0
+	var add_up := 0.0
+	var mult_up := 1.0
+	for pair in _taking_part(u, "static", null, source, {"shield": shield} if shield >= 0 else {}):
+		var eff: Dictionary = pair[0]
+		if bool(eff.get("aimed_only", false)) and not (aimed and weapon):
+			continue
+		var n: int = weight(pair[1])
+		if weapon and source != null and source.get("modifiers") != null:
+			n *= status_weight(source, (pair[1] as Modifier).id)
+		match str(eff.get("effect", "")):
+			"add_damage_taken":
+				var v := float(eff.get("value", 0)) * n
+				add += v
+				if v > 0.0:
+					add_up += v
+			"multiply_damage_taken":
+				var m := pow(float(eff.get("value", 1)), n)
+				mult *= m
+				if m > 1.0:
+					mult_up *= m
+	var up := maxi(0, int(roundf((amount + add_up) * mult_up)))
+	var all := maxi(0, int(roundf((amount + add) * mult)))
+	return maxi(0, up - all)
 
 
 ## How many times this unit's weapon strikes count each stack of `status_id` on what they hit

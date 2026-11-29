@@ -390,3 +390,11 @@ every lay on another unit whom first. Barrier is his line, a Sprite's waiting fo
 deal damage ("Barrier should only stop damaging attacks, and only stop the damage from those
 attacks"). The tips that said "this" name what they act on ("Go ahead and fix the 'this' tips").
 Consumes leaves the list, each piece saying its rule in line. Open: the Countdown's landing.
+
+**29 November, in chat**, the fifth round. Buckler Up counts every form of damage prevention, the
+shield's soak aside ("Buckler up should proc on all forms of damage prevention, whatever that might
+be. Don't want to add something just to have to go back to this list. I don't think people reading
+would consider shield to be damage prevention"), his line back as he wrote it. Parry stays on every
+hit for now ("I think we try Parry like this and if the rifle is busted like I thought, or multi
+hit weapons are just crazy, we dial it back"). Collect says "component" and "If ... Otherwise ...".
+Asked: "So countdown is just a telegraph? Do we even need it?"
