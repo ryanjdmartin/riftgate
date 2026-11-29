@@ -2065,7 +2065,7 @@ func test_the_playtest_set_obeys_the_targeting_rules() -> void:
 	g.kin = 3
 	assert_eq(g.damage(), int(swarmer["attack"]) + 3 * swarm, "four on the field hit for the blow and three kin's swarm each")
 	var entry := own.codex_for_foe(g)
-	assert_true(_moves_text(own, entry).contains("Attack %d (+%d a kin standing)" % [int(swarmer["attack"]), swarm]), "the codex says the swarm, at its own number with no kin: %s" % _moves_text(own, entry))
+	assert_true(_moves_text(own, entry).contains("Attack %d (+%d per other Sprite of its kind)" % [int(swarmer["attack"]), swarm]), "the codex says the swarm, at its own number with no kin: %s" % _moves_text(own, entry))
 	for fid in db.factions.keys():
 		for t in [1, 2, 3]:
 			for c in db.compositions(str(fid), t, "formation"):
@@ -2196,7 +2196,7 @@ func test_an_aim_is_a_moves_word_on_a_move_aimed_at_one_machine() -> void:
 		return "\n".join(out)
 	assert_true(str(said.call(foe.actions[0], false, "")).contains("Target: The hottest Frame"), "the codex: its word is the target's line (%s)" % str(said.call(foe.actions[0], false, "")))
 	assert_true(str(said.call(foe.actions[0], true, "Skua")).contains("Target: Skua, the hottest Frame"), "a fight: the machine it picked, then its word")
-	assert_true(str(said.call(foe.actions[1], false, "")).contains("Target: Any machine"), "a blow with no word says any machine")
+	assert_true(str(said.call(foe.actions[1], false, "")).contains("Target: Any Frame"), "a blow with no word says Any Frame")
 	assert_true(str(said.call(foe.actions[1], true, "Skua")).contains("Target: Skua") and not str(said.call(foe.actions[1], true, "Skua")).contains("Skua,"), "and in a fight the machine alone")
 	assert_true(str(said.call(foe.actions[2], false, "")).contains("Target: The most buffed Frame"), "a special aimed at one machine says its word the same way")
 

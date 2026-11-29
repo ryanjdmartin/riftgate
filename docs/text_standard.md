@@ -102,7 +102,8 @@ action" becomes "Sprite move" (renamed with rule 1).
 **6. One format for the target line.** (settled 28 November: his mark)
 It's "Target:" plus the group, and for a weapon, its reach after a comma. Terms keep their
 capitals and everything else is sentence case. A move aimed at a place keeps its plain words
-("Target: Empty places").
+("Target: Empty places"). Built on the die's target lines and on every Sprite move's: whom it acts
+on, its condition ("When any Sprite is hurt") and its once and Last Gasp lines.
 - "Every foe" → "Every Sprite"
 - "One of its own" → "Another Sprite"
 
