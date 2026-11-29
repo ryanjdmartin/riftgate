@@ -593,12 +593,14 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   republishes while he is on the page.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`.
-  Published at v0.684 on 28 November from this file (the page's Version 535: the last two
-  Phased readings his, a lay in answer to a Phased foe's hit and Exposed with Phased, off
-  section 12, and the terminology line's table rows of the 27th: no status growing itself, a
-  payoff's number its status's own), onto v0.683 (Version 534, from `47d2d08f`, checked
-  against the live page byte for byte first; a publish not built on the live version is
-  refused, so a merge's base is the live page's own file). Before republishing,
+  It is being cut to summaries on his go of 29 November (its first row says the form: the
+  decision, its reason and what reopens it, a quote of his only where the wording is the rule
+  or sets its strength): the track table and the ten longest rows are done, 142,000 words
+  down to 121,000, and the 115 other rows over 300 words wait on his read of the style (the
+  to-do). Published at v0.685 on 29 November from this file (the page's Version 536: those
+  first summaries), onto v0.684 (Version 535, from `94eaef0d`, checked against the live page
+  byte for byte first; a publish not built on the live version is refused, so a merge's base
+  is the live page's own file). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
