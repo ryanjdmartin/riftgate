@@ -112,10 +112,10 @@ func test_a_readout_keeps_its_parts() -> void:
 	var e: Dictionary = Templates.table().get("readout.grants", {})
 	assert_false(e.is_empty(), "the grant's template is content's")
 	var parts := Templates.parts("readout.grants", {"status": "Empowered", "n": moved})
-	assert_eq(parts.size(), 2, "the words and the number: %s" % str(parts))
+	assert_eq(parts.size(), 3, "the words, the number and the words after it: %s" % str(parts))
 	assert_eq(int(parts[1]["trend"]), 1, "the number keeps its trend")
 	assert_false(str(parts[1]["text"]).contains("{"), "and is filled: %s" % str(parts[1]["text"]))
-	assert_true(str(parts[0]["text"]).contains("Empowered"), "a value given as words runs with the words around it")
+	assert_true(str(parts[2]["text"]).contains("Empowered"), "a value given as words runs with the words around it")
 
 
 func test_the_die_readout_reads_its_words_from_content() -> void:

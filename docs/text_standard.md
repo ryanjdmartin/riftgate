@@ -208,9 +208,12 @@ the name (his: "it can be in the title bar or somewhere otherwise called out by 
 Sprite move that guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate,
 Phase) is a Buff, as a Frame's equipment that does so is (his, 29 November: "Why is it Defend and
 not buff like components?"); its intent keeps the shield mark, so a guard reads apart from a rally.
+Built on both sides: a component's readout and codex row say "Buff", and what it grants is a line
+under its target, whom first ("The target gains 2 Empowered", rule 16).
 - "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
 **19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
+Built: a gate, the component's own rule, follows it ("Suppress on a Sprite carrying Brittle").
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
 **20. Each stat has one label, spelled out.** (settled 28 November: his mark)

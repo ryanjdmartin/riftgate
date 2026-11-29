@@ -908,7 +908,7 @@ func test_a_dies_readout_shows_the_entry_showing_with_its_effects_listed() -> vo
 	assert_eq(str(lines[0]["place"]), "I", "beside its place on the die")
 	var sf := s.sk.shown_face(ms, gun)
 	var n := s.sk.shown_number(ms, sf)
-	assert_eq(texts, [texts[0], "Attack %d ×2" % n, "Heat %d" % sf.heat, "Target: Sprite, Indirect", "Spread 2", "Apply Ablate 2 on hit", "Tags: Beam, Flame"],
+	assert_eq(texts, [texts[0], "Attack %d ×2" % n, "Heat %d" % sf.heat, "Target: Sprite, Indirect", "Spread 2", "Ablate 2", "Tags: Beam, Flame"],
 		"a line a mark on the die, in the order a spend runs it, its numbers as the die prints them, and no source listed: %s" % str(texts))
 	var attack: Array = lines[1]["parts"]
 	assert_eq([int(attack[1]["trend"]), bool(attack[1]["gain"])], [1, true], "the blow moved up by the passive, the machine's gain: coloured, never explained")
@@ -990,7 +990,7 @@ func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	var texts: Array[String] = []
 	for l in lines:
 		texts.append(str(l["text"]))
-	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Apply Ablate 2 on hit · Rapid", "Test: a passive's line."],
+	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "Test: a passive's line."],
 		"its name, its attributes, its keywords, its rules: %s" % str(texts))
 	assert_eq([str(lines[0]["type"]), str(lines[0]["tags"])], ["Weapon", "Beam, Flame"], "its type, then its tags, beside its name")
 	var types := {}
@@ -1030,21 +1030,39 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	var lines := EntryReadout.effects_of(probe)
 	assert_eq(str(lines[0]["text"]), "Debuff ×2", "a debuff prints no number")
 	assert_eq(str(lines[1]["text"]), "Target: Sprite, Indirect", "a weapon's target and reach")
-	assert_eq(str(lines[2]["text"]), "Apply Suppress %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider says where it lands")
+	assert_eq(str(lines[2]["text"]), "Suppress %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider is its chip, then where it lands (rule 19)")
+	assert_eq(Effects.gate_text(probe.gates["suppress"]), "on a Sprite carrying %s" % str(Effects.STATUS["brittled"]["name"]), "its gate in Sprite's word")
+	var plain := Face.attack(3, Face.Reach.DIRECT, [Face.Keyword.ABLATE])
+	plain.ablate = 2
+	assert_true(EntryReadout.effects_of(plain).any(func(l: Dictionary) -> bool: return str(l["text"]) == "Ablate 2"), "an ungated keyword's line is its chip, \"Ablate 2\" (rule 19)")
 	assert_eq(str(EntryReadout.effects_of(Face.empty_slot())[0]["text"]), "Comes up blank: nothing fills it", "an empty hardpoint says what it does, its name the title")
 	var wreck := Face.blank()
 	wreck.component = str(db.components.keys()[0])
 	assert_eq(str(EntryReadout.effects_of(wreck)[0]["text"]), "Destroyed: comes up blank for the rest of the battle", "and a destroyed one what is left of it")
 	assert_eq(str(EntryReadout.lines_for(wreck, 2, -1, wreck, [], [], db)[0]["text"]), db.component_name(wreck.component).to_upper(), "its name still the title")
+	# A buff's readout says its kind by its name, as a Sprite's buff move does (Ryan's mark of 28
+	# November, the text standard's rule 18), and what it grants whom first under its target (rule 16).
 	var coil := Face.buff("overcharged", 2)
-	assert_eq(str(EntryReadout.effects_of(coil)[0]["text"]), "Grants %s ×2" % str(Effects.STATUS["overcharged"]["name"]), "a buff grants its status")
+	var coiled: Array[String] = []
+	for l in EntryReadout.effects_of(coil):
+		coiled.append(str(l["text"]))
+	assert_eq(coiled[0], "Buff", "a buff says its kind first: %s" % str(coiled))
+	var gains := "The target gains 2 %s" % str(Effects.STATUS["overcharged"]["name"])
+	assert_true(coiled.has(gains), "and what it grants on a line of its own: %s" % str(coiled))
+	assert_true(coiled.find(gains) == coiled.find("Target: Any Frame") + 1, "under its target: %s" % str(coiled))
+	var team := Face.buff("overcharged", 2)
+	team.targets = Face.Target.EVERY_OTHER_ALLY
+	var teamed: Array[String] = []
+	for l in EntryReadout.effects_of(team):
+		teamed.append(str(l["text"]))
+	assert_true(teamed.has("%s gains 2 %s" % [str(db.vocabulary["every_other_ally"]["name"]), str(Effects.STATUS["overcharged"]["name"])]), "a grant over every other Frame names the group: %s" % str(teamed))
 	var shroud := Face.buff("", 1)
 	shroud.disrupts_attackers = true
 	var said: Array[String] = []
 	for l in EntryReadout.effects_of(shroud):
 		said.append(str(l["text"]))
 	assert_eq(said[0], "Buff", "a buff that grants no status says its kind, as a debuff does: %s" % str(said))
-	assert_false(said.any(func(t: String) -> bool: return t.begins_with("Grants")), "and no Grants line with no name: %s" % str(said))
+	assert_false(said.any(func(t: String) -> bool: return t.contains(" gains ")), "and no grant line with no name: %s" % str(said))
 	var u := Unit.new()
 	u.grant_passive({"id": "t_spill", "name": "Spill", "description": "Damage past a kill spills behind.", "effects": [{"trigger": "static", "effect": "spillover", "value": 1}]})
 	var gun := Face.attack(4)

@@ -1423,7 +1423,7 @@ func test_a_gated_suppress_lands_only_where_its_gate_holds() -> void:
 	sk.begin()
 	sk.start_round()
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_HALF)
-	assert_true(gun.describe().contains("(on a foe carrying Brittle)"), "the hold's line says where it lands: %s" % gun.describe())
+	assert_true(gun.describe().contains("(on a Sprite carrying Brittle)"), "the hold's line says where it lands: %s" % gun.describe())
 	assert_true(gun.has_unique_rule(), "a gate is a printed rule, the star")
 	assert_eq(sk.shut_gates(sk.mechs[0], gun, plain), [K.SUPPRESS] as Array[int], "over a foe with no Brittle the chip is struck")
 	assert_true(sk.shut_gates(sk.mechs[0], gun, marked).is_empty(), "over a foe carrying Brittle it is lit")
