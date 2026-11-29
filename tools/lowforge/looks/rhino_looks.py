@@ -1863,6 +1863,57 @@ def mnlook_rhino_p11(b):
 mnlook_rhino_p11.maker = MN
 
 
+## Round twelve (29 November), on Ryan's read of round eleven: "Ok actually go back to the round 8
+## turret shape, but pull them in, a bit further than you just did."
+##
+## So the turret is round eight's again, its front corners its own chamfers with no root blocks and
+## no yoke across the prongs' roots (round eight had neither; this deep, the yoke would lie back on
+## the roof behind the windings), and the prongs, their shapes round eight's and nine's, slide seven
+## back into it where round eleven's slid four: the first winding (4.5 to 8) starts just ahead of
+## the roof's front edge and sits on the nose's slope, the second (10.5 to 14) crosses the
+## turret's face, the band, the strip, the taper and the shoe seven nearer (Q's tips at 34.5, P's
+## at 31), their roots buried under the roof. Whether the prongs keep round nine's spacing was not
+## said, so each size is drawn both ways: set in as round eight had them, and apart as round nine.
+
+_IN = dict(proot=-5.0, coils=((4.5, 8.0), (10.5, 14.0)))
+_PRONGS["q8"] = dict(_PRONGS["q3"], ptaper=19.0, ptip=34.5, **_IN)
+_PRONGS["p8"] = dict(_PRONGS["p3"], ptaper=17.0, ptip=31.0, **_IN)
+_PRONGS["q8w"] = dict(_PRONGS["q8"], pcx=14.4)
+_PRONGS["p8w"] = dict(_PRONGS["p8"], pcx=14.4)
+
+
+def mnlook_rhino_q12(b):
+    """Round eight's turret, Q's prongs set in as round eight had them, pulled seven into the turret."""
+    _pronged_rhino(b, _PRONGS["q8"])
+
+
+mnlook_rhino_q12.maker = MN
+
+
+def mnlook_rhino_q12w(b):
+    """Round eight's turret, Q's prongs apart as round nine had them, pulled seven into the turret."""
+    _pronged_rhino(b, _PRONGS["q8w"])
+
+
+mnlook_rhino_q12w.maker = MN
+
+
+def mnlook_rhino_p12(b):
+    """Round eight's turret, P's prongs set in as round eight had them, pulled seven into the turret."""
+    _pronged_rhino(b, _PRONGS["p8"])
+
+
+mnlook_rhino_p12.maker = MN
+
+
+def mnlook_rhino_p12w(b):
+    """Round eight's turret, P's prongs apart as round nine had them, pulled seven into the turret."""
+    _pronged_rhino(b, _PRONGS["p8w"])
+
+
+mnlook_rhino_p12w.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -1871,7 +1922,8 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q",
          "mnlook_rhino_r", "mnlook_rhino_s", "mnlook_rhino_s_shut", "mnlook_rhino_s_up",
          "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x",
-         "mnlook_rhino_y", "mnlook_rhino_z", "mnlook_rhino_q11", "mnlook_rhino_p11"]
+         "mnlook_rhino_y", "mnlook_rhino_z", "mnlook_rhino_q11", "mnlook_rhino_p11",
+         "mnlook_rhino_q12", "mnlook_rhino_q12w", "mnlook_rhino_p12", "mnlook_rhino_p12w"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -2052,5 +2104,18 @@ SHEET13 = {
         {"model": "mnlook_rhino_p11", "label": "P, pulled in", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_w", "label": "Q as round nine", "views": _COMPARE9},
         {"model": "mnlook_rhino_x", "label": "P as round nine", "views": _COMPARE9},
+    ],
+}
+
+
+SHEET14 = {
+    "title": "The White Rhino, round twelve: round eight's turret, the prongs pulled seven into it, set in or apart, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino14.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_q12", "label": "Q, set in, pulled in 7", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_q12w", "label": "Q, apart, pulled in 7", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_p12", "label": "P, set in, pulled in 7", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_p12w", "label": "P, apart, pulled in 7", "views": _BRUTE_VIEWS},
     ],
 }

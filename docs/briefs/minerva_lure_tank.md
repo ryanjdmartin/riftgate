@@ -117,6 +117,8 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
 - 29 November, of round ten: "Oh, sorry that's not what I meant by stubbier. I meant literally
   don't change their shapes from round nine, just pull them in a bit so the detailing overlaps
   and blends in with the turret core."
+- 29 November, round eleven: "Ok actually go back to the round 8 turret shape, but pull them in, a
+  bit further than you just did."
 
 ## The kit, decided
 
@@ -151,7 +153,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET13`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET14`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -366,6 +368,18 @@ yoke stands right behind the first winding, overlapping it by one as in rounds s
 the root blocks' backs stay blended. Much deeper and the yoke would sink into the roof. Round
 nine's two are drawn below for the comparison.
 
+His read is above: round eight's turret again, the prongs pulled in further than four.
+
+**Round twelve** (29 November; `docs/looks/minerva_white_rhino14.png`, `SHEET14`): the turret is
+round eight's, its front corners its own chamfers, no root blocks and no yoke (round eight had
+neither; this deep, the yoke would lie back on the roof behind the windings). The prongs, their
+shapes round eight's and nine's, slide seven back into it where round eleven's slid four: the
+first winding (4.5 to 8) starts just ahead of the roof's front edge and sits on the nose's slope,
+the second (10.5 to 14) crosses the turret's face, and the band, the strip, the taper and the shoe
+come seven nearer (Q's tips at 34.5, P's at 31), their roots buried under the roof. Whether the
+prongs keep round nine's spacing was not said, so each size is drawn both ways: set in as round
+eight had them (centres 12.5 out for Q's, 12 for P's) and apart as round nine (14.4).
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
@@ -373,10 +387,10 @@ nine's two are drawn below for the comparison.
    hood ("Hood mount yes") and the rear as wide as the front or a little more; the turret's
    sides square with the treads, the prongs set in toward the centre; the Drone's bay under two
    sliding halves, the Drone on a lift; the turret's top level with the prongs' tops ("Top level
-   for sure"); the prongs pushed apart with the root blocks back on (round nine). Open on round
-   eleven's sheet: the prongs ("probably"), P's size or Q's ("I don't hate Q"), pulled into the
-   turret, with the yoke back and the blocks blended in; whether the turret's sides stand where he
-   meant; and his word on the pocket doors and the treads' raised panels.
+   for sure"); round eight's turret, no root blocks and no yoke, the prongs pulled into it (round
+   twelve). Open on round twelve's sheet: the prongs ("probably"), P's size or Q's ("I don't hate
+   Q"), set in or apart, pulled in seven; whether the turret's sides stand where he meant; and his
+   word on the pocket doors and the treads' raised panels.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
    the best"); its finish waits on the model.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
