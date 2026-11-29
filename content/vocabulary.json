@@ -1905,10 +1905,10 @@
    "id": "countdown",
    "category": "foe",
    "name": "Countdown",
-   "codex": "Resolve: Reduce Countdown by 1.\nAt 0, the move lands on its next turn.",
+   "codex": "Resolve: Reduce Countdown by 1.\nAt 0: {move} lands.",
    "status": "implemented",
    "design": {
-    "holes": "The foe stays on the field while it gathers; its pick holds while the machine stands, and a Lure moves it."
+    "holes": "The foe stays on the field while it gathers; its pick holds while the machine stands, and a Lure moves it. Kept on a chip only where thematic and really lethal since 29 November (Ryan: \"My issue with countdown as such a ubiquitous thing is: 1. UI clutter 2. The same hand-holding that the codex used to do, telling the player what to do 3. It takes away an avenue of player mastery, the knowledge aspect that makes roguelikes fun\"; \"to earn that, it needs to be REALLY lethal\"): the Obsidian Tyrant's Firestorm (\"this is a detonation so the countdown makes sense, especially since it has no particular target\"). Every other gathering is a wind-up its intent shows with no count. The count takes in the landing turn, so the move lands as it reaches 0; {move} is the move it gathers, \"the move\" in the list."
    }
   },
   {
@@ -2286,6 +2286,54 @@
      "on": "machine",
      "stacks": "Renews: a timer",
      "lasts": "Laid as the round ends, a stack going as each round ends, ended early by its swallower falling or losing a quarter of its HP"
+    }
+   }
+  },
+  {
+   "id": "knell",
+   "category": "status",
+   "name": "Knell",
+   "codex": "Turn End: Reduce stacks by 1.\nAt 0 stacks: Take a hit for 18 damage.",
+   "status": "implemented",
+   "design": {
+    "holes": "The Reaper's doom (Ryan, 29 November: \"Both deaths knell and omen, to me, sound like statuses that the boss would apply to a target\"; \"apply a debuff that ticks down at the end of the target's turn. Two stacks, leaves you two turns to deal with it, maybe risking a reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their turns\"). Its blow is its own (Effects.STATUS knell's blow), a placeholder. It strikes after its caster falls, a status laid being its carrier's own. A Cleanse lifts it and a Ward turns it away. The text is a session's draft.",
+    "table": {
+     "kind": "debuff",
+     "on": "machine",
+     "stacks": "Yes: its clock, the turns before it strikes",
+     "lasts": "Until it strikes, or a Cleanse lifts it"
+    }
+   }
+  },
+  {
+   "id": "omen",
+   "category": "status",
+   "name": "Omen",
+   "codex": "Turn End: Reduce stacks by 1.\nAt 0 stacks: Take a hit for 12 damage.",
+   "status": "implemented",
+   "design": {
+    "holes": "The Augur's doom, the Knell's shape (Ryan, 29 November). Its blow is its own, a placeholder. Her Harvest is a blow at every machine of its own and reads no Omen (his: \"that's just flavour text you wrote as mechanically it has nothing to do with Omen right now\"). The text is a session's draft.",
+    "table": {
+     "kind": "debuff",
+     "on": "machine",
+     "stacks": "Yes: its clock, the turns before it strikes",
+     "lasts": "Until it strikes, or a Cleanse lifts it"
+    }
+   }
+  },
+  {
+   "id": "approach",
+   "category": "status",
+   "name": "Approach",
+   "codex": "Resolve: Reduce stacks by 1.\nAt 0 stacks: Chef's Knife unlocks. No other move is used after.",
+   "status": "implemented",
+   "design": {
+    "holes": "The Pilgrim's walk, the Tonberry's (Ryan, 29 November: \"Tonberry I think is more of a countdown to UNLOCK it's stab move. After which it can stab as much as it wants. That's more or less how the original worked\"; of a countdown kept, \"to earn that, it needs to be REALLY lethal\"). 3 stacks from the fight's start, a placeholder; the knife's number is his to raise. An Ability: nothing strips it. It names the Chef's Knife, the one move locked behind it today; another carrier would take a fill. The text is a session's draft.",
+    "table": {
+     "kind": "ability",
+     "on": "foe",
+     "stacks": "Yes: the moves left before its locked move opens",
+     "lasts": "Until its locked move unlocks"
     }
    }
   },

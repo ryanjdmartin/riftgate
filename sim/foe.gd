@@ -459,6 +459,22 @@ func gathering() -> bool:
 	return not pending.is_empty() and charge > 0
 
 
+## Is it winding up a move that shows no count (Ryan, 29 November: the countdown "as such a
+## ubiquitous thing" is "UI clutter", "hand-holding" and "takes away an avenue of player mastery";
+## kept on a chip only where `countdown_shown`, thematic and "REALLY lethal")? Its intent shows the
+## wind-up alone, no number and no arrow, and the strike shows the round it lands; the rhythm is
+## the player's to learn. A Suppress on it breaks the wind-up (Skirmish._enemy_turn).
+func winding_up() -> bool:
+	return gathering() and not bool(pending.get("countdown_shown", false))
+
+
+## The count its chip shows, the Sprite's turns until the move lands, the landing turn counted
+## (Ryan, 29 November: "At 0: the move lands", the count taking in the landing turn): its gathering
+## turns left and the one it lands on; 0 when nothing gathers.
+func count_shown() -> int:
+	return charge + 1 if not pending.is_empty() else 0
+
+
 func damage() -> int:
 	return damage_of(action)
 
@@ -556,7 +572,7 @@ func strikes() -> int:
 const ACTION_EFFECTS := {
 	"defend": ["brace", "recover", "heal", "brace_all", "brace_beside", "cleanse", "barrier", "regenerate", "phase"],
 	"buff": ["revive_once", "revive_once_ally", "summon", "rally", "prime", "ward_all", "merge", "golden", "appropriate"],
-	"debuff": ["drain_rerolls", "ablate", "jam", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel", "swallow", "expose", "unready_all"],
+	"debuff": ["drain_rerolls", "ablate", "jam", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel", "swallow", "expose", "unready_all", "doom"],
 }
 
 ## Foe effects that act on nobody in particular, so a lure has nothing to turn and no machine

@@ -127,7 +127,7 @@ static func filled(id: String, codex: String, with: Dictionary = fills) -> Strin
 	for key in f.keys():
 		codex = codex.replace("{%s}" % key, str(f[key]))
 	codex = Templates.with_self(codex)   # {self}: the unit open, by name, or "this Frame" (Templates.self_name)
-	return codex.replace(" ({N})", "").replace("{N}", "N").replace("{caster}", "its caster")
+	return codex.replace(" ({N})", "").replace("{N}", "N").replace("{caster}", "its caster").replace("{move}", "the move")
 
 
 func _screen() -> Rect2:

@@ -5413,9 +5413,13 @@ func test_a_countdown_blow_at_every_machine_gathers_then_lands_on_each() -> void
 	assert_true(augur.pending.is_empty(), "spent")
 
 
-func _gatherer(atk: int, countdown: int) -> Foe:
+## A foe whose one move gathers `countdown` rounds; `shown`, its count on a chip, which a stun holds
+## where a wind-up with none it breaks (29 November).
+func _gatherer(atk: int, countdown: int, shown := false) -> Foe:
 	var f := Foe.make("lancer", 500, atk)
 	f.actions = [{"id": "jump", "name": "Jump", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "countdown": countdown, "text": ""}]
+	if shown:
+		f.actions[0]["countdown_shown"] = true
 	f.action = f.actions[0]
 	return f
 
@@ -5610,7 +5614,7 @@ func test_an_immune_foe_takes_no_stun_and_a_gather_it_is_immune_through_is_not_t
 	s2.add_mech(_mech("A", Die.single(Face.attack(1, L, K.DISRUPT)), 0, 500))
 	s2.add_mech(_mech("B", Die.single(Face.attack(1, L, K.SUPPRESS)), 0, 500))
 	var tyrant := _ghoul(500, 5)
-	tyrant.actions = [{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1000, "keywords": [], "countdown": 2, "text": ""}, Foe.basic_action()]
+	tyrant.actions = [{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1000, "keywords": [], "countdown": 2, "countdown_shown": true, "text": ""}, Foe.basic_action()]
 	tyrant.action = tyrant.actions[1]
 	tyrant.immune = {"disrupt": "storm"}
 	assert_false(tyrant.immune_to("disrupt"), "gathering nothing, it is immune to nothing")
@@ -6564,7 +6568,7 @@ func test_a_longer_countdown_holds_its_pick_and_a_suppress_holds_its_blow() -> v
 	var b := _mech("B", Die.single(Face.attack(10, L)), 0, 100)
 	sk.add_mech(a)
 	sk.add_mech(b)
-	var walker := _gatherer(20, 2)
+	var walker := _gatherer(20, 2, true)   # its count on a chip, which a stun holds (29 November)
 	sk.add_foes([walker])
 	sk.begin()
 	sk.start_round()
@@ -7905,7 +7909,7 @@ func test_a_web_holds_a_gathering_countdown_a_round() -> void:
 	var sk := Skirmish.new(1, 1)
 	var a := _mech("A", Die.single(_webber(Face.attack(0, L))), 0, 100)
 	sk.add_mech(a)
-	var walker := _gatherer(20, 2)
+	var walker := _gatherer(20, 2, true)   # its count on a chip, which a stun holds (29 November)
 	sk.add_foes([walker])
 	sk.begin()
 	sk.start_round()

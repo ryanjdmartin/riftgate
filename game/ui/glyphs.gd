@@ -698,6 +698,8 @@ static func intent_for(kind: String) -> String:
 	match kind:
 		"defend":
 			return "kite"
+		"windup":
+			return "warning"   # a move winding up, what comes unsaid (29 November)
 		"heal":
 			return "heart"
 		"buff":

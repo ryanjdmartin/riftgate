@@ -543,6 +543,10 @@ func make_foe(foe_id: String) -> Foe:
 				act["countdown"] = int(a["countdown"])
 			if bool(a.get("aloft", false)):
 				act["aloft"] = true   # its foe is Aloft while the move gathers: no die may be dropped on it (the Roc's Stoop, 16 November)
+			if bool(a.get("countdown_shown", false)):
+				act["countdown_shown"] = true   # its count on a chip (Ryan, 29 November: kept where thematic and "REALLY lethal", the Obsidian Tyrant's Firestorm); every other gathering is a wind-up the player learns
+			if a.has("unlocks_after"):
+				act["unlocks_after"] = int(a["unlocks_after"])   # shut behind an Approach of that many stacks, then the foe's only move (the Pilgrim's Chef's Knife, 29 November)
 			if a.has("power"):
 				act["power"] = str(a["power"])   # a borrowed swing: its number is a status of the foe's own, what it took (30 October; Appropriated since 16 November)
 			if a.has("per_kill"):
@@ -559,6 +563,8 @@ func make_foe(foe_id: String) -> Foe:
 				act["refill"] = true   # a summon that calls back only what its pack has lost (the Wild Huntsman's Horn, 20 November)
 			if a.has("rounds"):
 				act["rounds"] = int(a["rounds"])   # a golden rage's rounds
+			if a.has("doom"):
+				act["doom"] = str(a["doom"])   # the doom it lays (the Reaper's Knell, the Augur's Omen, 29 November)
 		# What the move does also (16 November: a move is a short list of steps), each a special's
 		# effect with the fields it reads, speaking under the move's name.
 		var also := Foe.also_from(a.get("also", null), str(act["name"]))
@@ -3175,7 +3181,7 @@ func _validate_actions(where: String, f: Dictionary, errs: Array[String]) -> voi
 							errs.append("%s: a cleanse's condition, if any, is ally_marked, got '%s'" % [aw, str(w)])
 				if int(a.get("weight", 1)) < 1:
 					errs.append("%s: value cannot be negative; count and weight are at least 1" % aw)
-				for key in ["factor", "strikes", "keywords", "countdown", "aloft"] + Foe.NUMBERED_RIDERS:
+				for key in ["factor", "strikes", "keywords", "countdown", "aloft", "countdown_shown", "unlocks_after"] + Foe.NUMBERED_RIDERS:
 					if a.has(key):
 						errs.append("%s: '%s' belongs to an attack action" % [aw, key])
 			else:
@@ -3198,6 +3204,11 @@ func _validate_actions(where: String, f: Dictionary, errs: Array[String]) -> voi
 					errs.append("%s: weight must be at least 1" % aw)
 				if a.has("countdown") and (int(a["countdown"]) < 1 or int(a["countdown"]) > 5):
 					errs.append("%s: countdown is the rounds a move gathers before it lands, 1 to 5" % aw)
+				if a.has("countdown_shown") and (not (a["countdown_shown"] is bool) or not a.has("countdown")):
+					errs.append("%s: countdown_shown is true on a move with a countdown, its count on a chip" % aw)
+				# A move locked behind an Approach (29 November) waits that many of its foe's moves.
+				if a.has("unlocks_after") and (int(a["unlocks_after"]) < 1 or a.has("countdown")):
+					errs.append("%s: unlocks_after is the moves its foe makes before it opens, 1 or more, on a move with no countdown" % aw)
 				# A move that climbs takes its foe out of the dice's reach while it gathers (16
 				# November, the Roc's Stoop): it gathers a round, so the round it is announced stays
 				# the window, and no longer, so no foe is out of reach two turns running.
@@ -3273,6 +3284,14 @@ static func _all_effects() -> Array:
 ## One effect's own fields, as the engine reads them: a special's, or a step's of a move's
 ## `also`, by the same rules. `a` carries the effect's fields (value, foe, count, rounds).
 func _validate_effect(aw: String, a: Dictionary, effect: String, errs: Array[String]) -> void:
+	# A doom (29 November) names the one it lays, and its stacks are its clock: value, 1 or more.
+	if effect == "doom":
+		if not Effects.DOOMS.has(str(a.get("doom", ""))):
+			errs.append("%s: a doom names the one it lays: doom, one of %s" % [aw, ", ".join(Effects.DOOMS)])
+		if int(a.get("value", 0)) < 1:
+			errs.append("%s: a doom's value is its stacks, its turns to strike: 1 or more" % aw)
+	elif a.has("doom"):
+		errs.append("%s: 'doom' belongs to a doom move" % aw)
 	# A priming and a regrowth say their number; a Barrier and a Ward say none (28 October).
 	if (effect == "prime" or effect == "regenerate") and int(a.get("value", 0)) < 1:
 		errs.append("%s: %s says its number: value, 1 or more" % [aw, effect])

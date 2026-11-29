@@ -147,7 +147,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1530 tests, 407,987 checks, green on Godot 4.8-beta4 (29 November, Buckler Up counting every form of prevention). The runner fails a run
+- Tests: 1535 tests, 408,074 checks, green on Godot 4.8-beta4 (29 November, the countdown's rework). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -584,7 +584,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 23, 29 November: his marks of the 28th and four rounds of his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry"; open: the Countdown, kept only where thematic and really lethal): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 25, 29 November: his marks of the 28th and four rounds of his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, wind-ups with no count, the Firestorm's count); none open): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,

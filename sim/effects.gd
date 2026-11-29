@@ -278,6 +278,24 @@ const STATUS := {
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
 	# play too, so everything it carries pauses where a Phased machine's acts on it
 	# (Skirmish.paused, 16 November).
+	# The dooms a foe lays on a machine (Ryan, 29 November: "Both deaths knell and omen, to me,
+	# sound like statuses that the boss would apply to a target"; "apply a debuff that ticks down at
+	# the end of the target's turn. Two stacks, leaves you two turns to deal with it, maybe risking a
+	# reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their
+	# turns"): a stack goes as its machine's turn ends, and the last one strikes it, a hit of the
+	# doom's own number (`blow`, a status's numbers being its own), before the foes' turn
+	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's.
+	"knell": {"id": "knell", "name": "Knell", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 18,
+		"tags": ["debuff"], "effects": []},
+	"omen": {"id": "omen", "name": "Omen", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 12,
+		"tags": ["debuff"], "effects": []},
+	# The Pilgrim's walk (Ryan, 29 November: "Tonberry I think is more of a countdown to UNLOCK it's
+	# stab move. After which it can stab as much as it wants"): a foe with a move locked behind it
+	# (`unlocks_after` on the move) carries its count from the fight's start, a stack going at the
+	# Resolve of each move it makes, so a stun holds it; at none the move unlocks and is the only
+	# move it makes after (Skirmish.legal_actions).
+	"approach": {"id": "approach", "name": "Approach", "description": "A stack goes at the Resolve of each move it makes; at none its locked move unlocks.", "decay": "none", "counted": true,
+		"tags": ["ability"], "effects": []},
 	"swallowed": {"id": "swallowed", "name": "Swallowed", "description": "Out of the fight: it cannot act, take damage or be targeted, and everything it carries waits, until its rounds run out, its swallower falls, or its swallower loses a quarter of its HP.", "stacking": "renew", "decay": "round_end", "timer": true,
 		"tags": ["debuff"], "effects": []},
 	# The swallow on its way (Ryan, 22 November: "Round end, swallow it?"): the machine stays in
@@ -603,6 +621,8 @@ const STATUS := {
 }
 ## The statuses a buff component may grant: the machines' own (Braced is a foe's too, from its
 ## brace), never one only a foe carries.
+## The dooms a foe lays on a machine, each striking as its last stack goes (29 November).
+const DOOMS := ["knell", "omen"]
 const MECH_STATUSES := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost", "aile_blitz", "aile_assault"]
 
 

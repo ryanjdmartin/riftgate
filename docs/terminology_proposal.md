@@ -168,30 +168,14 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
-### Open since 29 November
-
-**The Countdown.**
-His notes of 29 November: as a ubiquitous thing it is "UI clutter", "the same hand-holding that the
-codex used to do", and "it takes away an avenue of player mastery"; it stays where it is thematic
-and "REALLY lethal". His calls since: the Obsidian Tyrant's Firestorm keeps its count ("this is a
-detonation so the countdown makes sense, especially since it has no particular target"); the
-Reaper's Death's Knell and the Augur's Omen become debuffs on their target ("Two stacks, leaves you
-two turns to deal with it, maybe risking a reboot, and on the end of turn 2 it strikes with an
-animation, then the enemies take their turns"); the Pilgrim's count unlocks its Chef's Knife,
-which it then uses as much as it likes ("That's more or less how the original worked"). Open:
-- the Knell's and the Omen's numbers, each its own (rule 24): today's 18 and 12, a hit;
-- whether a Knell or an Omen still strikes once its caster has fallen (the lean: yes, a status
-  laid being its carrier's own);
-- the Augur's Harvest, every Omen striking at once (the lean);
-- the Pilgrim's count, how long and what ticks it (the lean: 3, at its Resolve, so a Suppress
-  holds it), and the knife its move every turn after;
-- the other twelve moves (the Lancer's Jump, the Rocs' Stoop, the Red Dragon's Crush and the rest)
-  become a wind-up and its strike, the engine's pairs:
-- **A:** A pair shows its intents alone: the "Then" line and the Committed chip go, the rhythm the
-  player's to learn.
-- **B:** A pair keeps the "Then" line, read on a tap, and loses the chip.
-
 ### Settled 29 November
+
+**The Countdown.** (settled 29 November: his calls; the bible's row on the earned count)
+Kept on a chip only on the Obsidian Tyrant's Firestorm, the count taking in the landing turn
+("Resolve: Reduce Countdown by 1. / At 0: {move} lands."); the Knell and the Omen debuffs on their
+target, striking at the end of its second turn; the Pilgrim's Approach unlocking its knife; every
+other gathering a wind-up with no count, a stun breaking it; a follow-up pair saying nothing of
+itself ("Drop both").
 
 **Whom a rider names.** (settled 29 November: his word, "Go for each, your grammar makes sense")
 Whom first, then what it gains: "Resolve: Each unit hit gains {N} Brittle per hit." (rule 16).
@@ -409,3 +393,8 @@ thematic moves that are really lethal; the rest's form is a call (section 4).
 the Pilgrim's count an unlock (section 4). The Firestorm's line, which said its five composed
 lines again in prose, is empty: "Did we do the text pass on the foe moves yet? Because firestorm's
 text is ATROCIOUS." The pass on the moves' lines is next, once the countdown moves are rebuilt.
+
+**29 November, in chat**, the eighth round. "All fine except harvest, I'm pretty sure that's just
+flavour text you wrote as mechanically it has nothing to do with Omen right now": the Augur's
+Harvest is a wind-up like the rest, its line gone; "Drop both": a pair's "Then" line and its
+Committed chip go. Built: the Knell and the Omen, the Approach, the wind-ups, the Firestorm's count.

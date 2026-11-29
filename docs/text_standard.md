@@ -145,10 +145,12 @@ No line says "in 2 rounds" or "for 2 rounds", which leave open whether this roun
 November: "I'd rather always use something objective like our Expose stacks where the tick is
 clearly defined and spelled out explicitly. No guesswork then"). What lasts is a timer, its stacks
 what is left and its tip's label saying when one goes ("Turn Start: Reduce stacks by 1."). What
-lands later is a Countdown, its number the acts its Sprite gathers before the move lands, ticking
-at its Resolve (rule 31), so a Suppress, which takes the act, holds it: "Resolve: Reduce Countdown
-by 1." (his question of 29 November: "Should sprites also have 'resolve?'"). "This round" stays for
-the round under way (Parry, Essence).
+lands later is a Countdown where one is earned, thematic and really lethal (his, 29 November: "to
+earn that, it needs to be REALLY lethal"), its number the Sprite's turns until the move lands, the
+landing turn counted, ticking at its Resolve (rule 31), so a Suppress holds it: "Resolve: Reduce
+Countdown by 1. / At 0: {move} lands." Every other wind-up shows no count: its rhythm is the
+player's to learn ("It takes away an avenue of player mastery"). "This round" stays for the round
+under way (Parry, Essence).
 - "Gathers for two rounds, then 8 needles at once." → the move's needles, and "Countdown 2" on its intent
 - "Lands in 2 rounds" → "Countdown 2"
 

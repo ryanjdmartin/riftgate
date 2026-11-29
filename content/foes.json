@@ -273,7 +273,7 @@
       "hp": 3, "attack": 5, "rank": "front", "movespeed": 3,
       "actions": [
         { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then exactly {damage} needles.", "status": "implemented" },
-        { "id": "thousand_needles", "name": "Thousand Needles", "kind": "attack", "factor": 2, "countdown": 2, "weight": 1, "text": "Gathers for two rounds, then {damage} needles at once.", "status": "implemented" }
+        { "id": "thousand_needles", "name": "Thousand Needles", "kind": "attack", "factor": 2, "countdown": 2, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "If it starts counting, you have two rounds."
     },
@@ -353,7 +353,7 @@
       "hp": 14, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "Climbs out of reach for a round, where no die can be dropped on it, then stoops: {damage}.", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "That is not a cloud."
     },
@@ -364,7 +364,7 @@
       "hp": 14, "attack": 5, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "Climbs out of reach for a round, where no die can be dropped on it, then stoops: {damage}.", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "The shadow comes first. It always comes first."
     },
@@ -375,7 +375,7 @@
       "hp": 18, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
         { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
-        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "Climbs out of reach for a round, where no die can be dropped on it, then stoops: {damage}.", "status": "implemented" }
+        { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "We logged it as weather."
     },
@@ -640,7 +640,7 @@
       "hp": 6, "attack": 10, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
         { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A lick of fire for {damage}. It scorches.", "status": "implemented" },
-        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "countdown": 1, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "Swells for a round, then bursts for {damage} on every machine, scorching, and is gone.", "status": "implemented" }
+        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "countdown": 1, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It is not getting bigger. It is getting closer to done."
     },
@@ -706,7 +706,7 @@
       "hp": 6, "attack": 7, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
         { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "aim": "hottest", "text": "A gout of fire for {damage}, over the front rank. It scorches.", "status": "implemented" },
-        { "id": "crush", "name": "Crush", "kind": "attack", "factor": 1.4, "countdown": 1, "weight": 1, "text": "Rears for a round, then comes down on a machine for {damage}.", "status": "implemented" },
+        { "id": "crush", "name": "Crush", "kind": "attack", "factor": 1.4, "countdown": 1, "weight": 1, "text": "", "status": "implemented" },
         { "id": "flame_breath", "name": "Flame Breath", "kind": "debuff", "effect": "scorch_all", "value": 2, "weight": 1, "text": "Fire over every machine: every machine scorched, ×{value}.", "status": "implemented" }
       ],
       "flavour": "Every fire cave has one. This is why the cave is empty."
@@ -831,11 +831,11 @@
     {
       "id": "reaper", "name": "The Reaper", "faction": "marsh", "elite": true, "wanders": true,
       "design": { "fantasy": "Every JRPG has a reaper; Persona's chained one is the homage (Ryan, 15 October: in, a trope by the tiers' own test; 24 October: the deadly hunter elite). The hunter elite: this one is going to kill a machine. A wanderer since 3 November (Ryan: \"Reaper might as well go full Persona and be a wanderer\"): Persona's Reaper comes to any floor once you linger, so it walks out of any rift.", "niche": "It hunts the weakest machine, fast, and its Knell is a telegraphed knife two rounds out, a plain blow since Breach was cut (15 November), which a Barrier, a Suppress or a Disrupt answers. A fight the detachment it catches cannot win, so the squad comes to it. Its Harvest is a sweep at every machine that corrupts the entry each shows, the weight a Barrier does not take (Ryan, 18 November: \"Reaper sweep seems like a good idea\"), so its scythe and its knell stay the single blows they were.", "notes": "Proposed 26 October; landed 30 October as a placeholder kit for Ryan's marks; to the wanderers 3 November, listed once under the Marsh and every domain's. Art picked and cut 18 October (art/foes/reaper)." },
-      "codex": "It walks out of any rift, picks a machine and comes for it, faster than anything else on the field. Its scythe is bad; the knell is worse: a blow named two rounds ahead. Whatever it catches alone, it kills alone.",
+      "codex": "It walks out of any rift, picks a machine and comes for it, faster than anything else on the field. Its scythe is bad; its knell is worse, a Knell on the machine it names. Whatever it catches alone, it kills alone.",
       "hp": 70, "attack": 12, "rank": "front", "movespeed": 3,
       "actions": [
         { "id": "scythe", "name": "Scythe", "kind": "attack", "weight": 2, "text": "The scythe, for {damage}.", "status": "implemented" },
-        { "id": "deaths_knell", "name": "Death's Knell", "kind": "attack", "factor": 1.5, "countdown": 2, "weight": 2, "text": "A bell rung for one machine: {damage}, two rounds on.", "status": "implemented" },
+        { "id": "deaths_knell", "name": "Death's Knell", "kind": "debuff", "effect": "doom", "doom": "knell", "value": 2, "weight": 2, "text": "The target gains 2 Knell.", "status": "implemented" },
         { "id": "harvest", "name": "Harvest", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "A cut that rots: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented" }
       ],
       "flavour": "Gate order four, footnote: it is not that it has died. It is what died first."
@@ -1050,7 +1050,7 @@
       "actions": [
         {"id": "haft", "name": "Haft", "kind": "attack", "weight": 2, "text": "The haft comes down for {damage}.", "status": "implemented"},
         {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"},
-        {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "countdown": 2, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It rises, and falls two rounds on: {damage} to every machine.", "status": "implemented"}
+        {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "countdown": 2, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the axe in the dune is not a landmark. Report it as hostile."
     },
@@ -1095,7 +1095,7 @@
       "actions": [
         {"id": "gore", "name": "Gore", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "Horns: {damage}, twice.", "status": "implemented"},
         {"id": "flame", "name": "Flame", "kind": "attack", "factor": 0.75, "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "Fire from the throat: {damage}, and the machine scorched ×2.", "status": "implemented"},
-        {"id": "charge", "name": "Charge", "kind": "attack", "factor": 1.25, "countdown": 1, "weight": 2, "when": "below_half", "text": "It lowers its horns: {damage} next round.", "status": "implemented"}
+        {"id": "charge", "name": "Charge", "kind": "attack", "factor": 1.25, "countdown": 1, "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: THEY BROUGHT FIRE. WE BROUGHT BIGGER FIRE. Small print: it brought a meteor."
     },
@@ -1142,7 +1142,7 @@
       "hp": 72, "attack": 14, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
         {"id": "bite", "name": "Bite", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "The fangs: {damage}, twice.", "status": "implemented"},
-        {"id": "coil", "name": "Coil", "kind": "attack", "factor": 1.5, "countdown": 1, "weight": 2, "text": "It coils: {damage} next round, the squeeze.", "status": "implemented"},
+        {"id": "coil", "name": "Coil", "kind": "attack", "factor": 1.5, "countdown": 1, "weight": 2, "text": "", "status": "implemented"},
         {"id": "beta", "name": "Beta", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Beta: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: it was in the marsh before the marsh was."
@@ -1231,11 +1231,11 @@
     {
       "id": "pilgrim", "name": "The Pilgrim", "faction": "waste", "elite": true,
       "design": {"fantasy": "Final Fantasy's Tonberry by archetype, the little lantern-bearer everyone dreads (the series' coinage, so a name of ours: the Pilgrim, for its slow walk with the lantern; Ryan, 15 October: the Tonberry everyone hates). Keep the dread, drop the unfairness: the countdown shown is the fairness. To the elites 3 November (Ryan: \"Tonberry is an obvious elite\"): the Waste's hunter he marked on 24 October, walking a hex a turn after the nearest machine, the Tonberry's own joke, slow and sure.", "niche": "It hunts the nearest machine at a walk, so the map can outrun it for a while and the meter cannot. Its knife comes on a countdown of two and purges before it lands (18 November: Purge 1 and then the blow, a Ward the answer), so the team sees it walking and no Barrier readied in those rounds takes it; below half, Karma, two points heavier for every foe the team has killed this fight. Kill order turns over: the Pilgrim before its needlers, or the grudge grows with every kill.", "notes": "Landed 30 October as a boss, a runnable placeholder kit (Ryan: \"Yes to all waiting bosses\"); an elite since 3 November, its escorts retired and three Needlers its wake at every tier so Karma has fuel; every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked. The move names, Chef's Knife and Karma, are the genre's plain words, for Ryan's name pass.", "sprite": "a small hunched green creature in a brown hooded monk's robe shuffling forward, a lit lantern held out in one hand and a long kitchen knife in the other, its yellow eyes glinting under the hood", "variants": ["a small hunched green creature in a brown hooded monk's robe shuffling forward, a lit lantern held out in one hand and a long kitchen knife in the other, its yellow eyes glinting under the hood"]},
-      "codex": "Small, slow and patient. It picks the nearest machine and walks toward it with a lantern and a knife, and you will see the knife coming two rounds out; it purges the machine before it lands. Below half it remembers every one of its own you have killed, and the blow grows with them: kill it first, or leave its needlers be. Nothing stuns it: it keeps coming.",
+      "codex": "Small, slow and patient. It picks the nearest machine and walks toward it with a lantern and a knife, and once its Approach is done it uses nothing but the knife, purging the machine before each cut. Below half it remembers every one of its own you have killed, and the blow grows with them. Nothing stuns it: it keeps coming.",
       "hp": 60, "attack": 11, "armour": 0, "rank": "front", "movespeed": 1, "immune": {"suppress": true},
       "actions": [
         {"id": "lantern", "name": "Lantern", "kind": "attack", "weight": 2, "text": "A swing of the lantern, for {damage}.", "status": "implemented"},
-        {"id": "chefs_knife", "name": "Chef's Knife", "kind": "attack", "factor": 2.0, "countdown": 2, "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "It walks closer: in two rounds the knife, Purge 1 and then {damage}.", "status": "implemented"},
+        {"id": "chefs_knife", "name": "Chef's Knife", "kind": "attack", "factor": 2.0, "unlocks_after": 3, "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented"},
         {"id": "karma", "name": "Karma", "kind": "attack", "per_kill": 2, "weight": 2, "when": "below_half", "text": "Karma: {damage}, a point for every foe you have killed this fight.", "status": "implemented"}
       ],
       "flavour": "Gate order nine: if it is walking toward you, you are already late."
@@ -1261,7 +1261,7 @@
       "actions": [
         {"id": "big_claw", "name": "Big Claw", "kind": "attack", "weight": 2, "text": "A claw the size of a machine, for {damage}.", "status": "implemented"},
         {"id": "whirlsand", "name": "Whirlsand", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": "The sand opens and takes a machine: out of the fight for {value} rounds, until the Colossus falls, or until it has lost a quarter of its HP.", "status": "implemented"},
-        {"id": "ultima", "name": "Ultima", "kind": "attack", "factor": 1.25, "countdown": 3, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It gathers Ultima: three rounds on, {damage} to every machine.", "status": "implemented"}
+        {"id": "ultima", "name": "Ultima", "kind": "attack", "factor": 1.25, "countdown": 3, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the red hill is not a hill. Do not camp on the red hill."
     },
@@ -1293,7 +1293,7 @@
       "actions": [
         {"id": "run_down", "name": "Run Down", "kind": "attack", "weight": 2, "text": "Full steam into the machine: {damage}.", "status": "implemented"},
         {"id": "whistle", "name": "Whistle", "kind": "buff", "effect": "summon", "foe": "ghost", "count": 2, "weight": 1, "text": "The whistle: two Ghosts come up to ride.", "status": "implemented"},
-        {"id": "last_run", "name": "Last Run", "kind": "attack", "factor": 0.75, "countdown": 1, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It builds steam: next round, {damage} to every machine.", "status": "implemented"}
+        {"id": "last_run", "name": "Last Run", "kind": "attack", "factor": 0.75, "countdown": 1, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four does not cover trains. Gate order four did not expect trains."
     },
@@ -1312,13 +1312,13 @@
     {
       "id": "obsidian_tyrant", "name": "The Obsidian Tyrant", "faction": "peak",
       "design": {"fantasy": "Chrono Trigger's Black Tyrano by archetype, the great saurian and the queen who rides it (Chrono Trigger's coinage, so a name of ours). Yes to the slate's last five, 30 October.", "niche": "A boss in parts with a rider: the beast is Guarded while the Saurian Queen stands, and once she falls it counts down five rounds to a firestorm on every machine. Kill her, then race the count, or shield the whole team for the blast.", "notes": "Landed 30 October as a runnable placeholder kit (Ryan: \"Yes to all waiting bosses\"); every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py), a reminder until a render is picked. Its countdown opens on a condition that reads a fallen part (part_fallen), built for it.", "sprite": "a towering black tyrannosaur with skin like volcanic glass, lava glowing in the cracks of its hide, jaws open, a robed reptilian queen with a jewelled headdress riding high on its back", "variants": ["a towering black tyrannosaur with skin like volcanic glass, lava glowing in the cracks of its hide, jaws open, a robed reptilian queen with a jewelled headdress riding high on its back"]},
-      "codex": "A volcano-black saurian with a rider on its back. While she stands, nothing you throw at it lands. Once she falls, it counts down from five, and at nought it breathes fire on every machine. No Disrupt breaks the count off; a stun only holds it a round.",
+      "codex": "A volcano-black saurian with a rider on its back. While she stands, nothing you throw at it lands. Once she falls, it counts down from six, and at nought it breathes fire on every machine. No Disrupt breaks the count off; a stun only holds it a round.",
       "hp": 72, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["saurian_queen"], "guard": "all", "immune": {"disrupt": "firestorm"},
       "actions": [
         {"id": "crunch", "name": "Crunch", "kind": "attack", "weight": 2, "text": "Jaws, for {damage}.", "status": "implemented"},
         {"id": "roar", "name": "Roar", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "brittle_all", "value": 2}], "text": "A roar that shakes the plate loose: the team has {value} fewer reroll next round, and every machine Brittle ×2.", "status": "implemented"},
-        {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "", "status": "implemented"}
+        {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "countdown_shown": true, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the countdown is not a bluff. Count with it."
     },
@@ -1377,7 +1377,7 @@
       "hp": 22, "attack": 10, "rank": "front",
       "actions": [
         { "id": "thrust", "name": "Thrust", "kind": "attack", "weight": 2, "text": "A spear through the plating for {damage}.", "status": "implemented" },
-        { "id": "jump", "name": "Jump", "kind": "attack", "weight": 1, "countdown": 1, "text": "Leaves the ground; lands next round for {damage}.", "status": "implemented" },
+        { "id": "jump", "name": "Jump", "kind": "attack", "weight": 1, "countdown": 1, "text": "", "status": "implemented" },
         { "id": "dragon_dive", "name": "Dragon Dive", "kind": "attack", "factor": 1.5, "weight": 2, "when": "below_half", "text": "Comes down with everything it has: {damage}.", "status": "implemented" }
       ],
       "flavour": "Look up. No, higher."
@@ -1397,12 +1397,12 @@
     {
       "id": "augur", "name": "The Augur", "faction": "marsh", "hero": true,
       "design": {"sprite": "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, holding the staff upright beside her with one hand at its middle, one blade high above her head and the other down by her boots", "variants": ["a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, holding the staff upright beside her with one hand at its middle, one blade high above her head and the other down by her boots", "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, both hands on the staff as she holds it level across her waist, a crescent blade at the left end and a crescent blade at the right end", "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, mid-swing with both hands on the staff, the upper blade sweeping high behind her shoulder and the lower blade cutting low in front of her knees", "a lean young woman with olive skin and a long black braid, bare-headed, in a sleeveless fitted leather vest of dark green laced up the front over a grey long-sleeved shirt, a wide belt hung with a cord of carved bone charms, close-fitting dark trousers tucked into knee-high boots, her legs plain to see from belt to boot, carrying a double-ended scythe staff: a long wooden pole with a great curved reaper's blade at the top end and an identical great curved reaper's blade at the bottom end, both blades long thin crescents, the staff planted upright beside her with its lower blade by her boot and its upper blade over her head, her free hand raised with pale green omen-light between the fingers"], "fantasy": "Clair Obscur's Sciel by archetype (Ryan, 16 October): the reader of fate who marks a foe and collects later, her twin-bladed scythe her defining feature (a staff with a reaping blade at each end, spun and thrown). Ryan's name, 16 October: the Augur read omens for Rome. Her look is ours: a laced leather vest, shirt, trousers and boots, bare-headed, the bone charms, the long crescent blades (Ryan's notes of 18 October over three rounds, each asking for less cloth and bigger blades; the hero style prompt's robes and flowing cloth, and this text's own words for what she must not wear, were what kept drawing them, so her renders take a prompt of their own that names only what she wears).", "niche": "The Marsh's back rank, in the Necromancer's place (dumped 16 October, the weakest homage). Her omen is the countdown: named at one machine as the round opens, it lands two rounds on, so the warning is the whole fight (shield that machine, Suppress or Disrupt her, or reach her first). Below half every omen comes due at once, on every machine, the next round: the countdown and the every-machine blow on one move.", "notes": "Working names (Reap, Omen, Harvest). The twin scythe matters in the art (Ryan): both blades must read in every take."},
-      "codex": "A reader of omens at the back. She names a machine and its doom lands two rounds on, so the warning is the whole fight: shield it, hold her, or reach her first. Hurt, she calls every omen due at once, on everyone.",
+      "codex": "A reader of omens at the back. She names a machine with an Omen. Hurt, she reaps everyone at once.",
       "hp": 18, "attack": 6, "rank": "back",
       "actions": [
         {"id": "reap", "name": "Reap", "kind": "attack", "weight": 2, "text": "The twin scythe thrown and caught, for {damage}.", "status": "implemented"},
-        {"id": "omen", "name": "Omen", "kind": "attack", "factor": 2.0, "countdown": 2, "weight": 2, "text": "An omen read on one machine: {damage}, two rounds on.", "status": "implemented"},
-        {"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "countdown": 1, "keywords": ["all"], "weight": 2, "when": "below_half", "text": "Every omen comes due: {damage} to every machine, next round.", "status": "implemented"}
+        {"id": "omen", "name": "Omen", "kind": "debuff", "effect": "doom", "doom": "omen", "value": 2, "weight": 2, "text": "The target gains 2 Omen.", "status": "implemented"},
+        {"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "countdown": 1, "keywords": ["all"], "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "She told us which one would fall. She was right, and she was patient."
     },

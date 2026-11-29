@@ -1055,6 +1055,11 @@ On a machine:
   reboot's drop lighting it, or a Cleanse lifts it; no clock ends it, and its veil carries the
   reboot's mark in place of a count. A cooldown is no debuff: the spend's own price, its chip
   saying no Debuff and wearing no wedge.
+- **Knell** and **Omen** (debuffs, the Reaper's and the Augur's dooms): a foe's move lays 2 on a
+  machine; a stack goes as its turn ends, and the last strikes it as that turn ends, before the
+  foes' turn, a hit of the doom's own number through its Barrier, shield and armour, shown with the
+  turn's end. Its caster's fall leaves it standing; a Cleanse lifts it; a Ward turns it away as it
+  is laid.
 - **Corrupted** (debuff): each spend of the entry bites its owner 3 a stack, shield first,
   no armour off it; it lasts until the machine reboots, the reboot's drop healing every
   corrupted entry as it lights a jam, or a Cleanse lifts it.
@@ -1125,7 +1130,7 @@ On a foe:
   then a stack fades; it never finishes a foe. The funnel-web's Ambush lays it, a stack per
   weapon hit, as its text says; a web or a lure lays none.
 - **The Web Bomb** (debuff, the mark its piece leaves): as the round ends the web bursts: it is
-  Suppressed, losing its next turn (a countdown it gathers is held a round),
+  Suppressed, losing its next turn (a wind-up it gathers is broken, a count on a chip held a round),
   and so is the foe beside it in its rank, its right-hand neighbour, or with none standing
   there its left-hand one. Every foe acts in the round the web is laid, so it stops nothing
   already announced: it is a double stun a round ahead. Each stun is like any other, each for
@@ -1425,18 +1430,23 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   ahead of it this round will lay one on it (a wall beside it, a brace, a rally or a Ward on
   every foe), and anything but its blow while none does. No foe flees the field but a loot-runner whose prize goes with it (the
   one shape a flee may take; none is built, and no move flees). A move may
-  carry a countdown: it gathers, landing that many rounds after it is announced, and nothing
-  hits meanwhile; its pick holds while the machine stands; Suppress holds it a round, Disrupt
-  breaks it off, and the foe stays on the field. A blow that gathers one round may climb (the
-  Rocs' Stoop): its foe is Aloft while it gathers (Aloft, above), on the field and out of the
-  team's reach, where no Suppress or Disrupt finds it. A move may name a follow-up: once it lands, the
+  gather: it winds up, landing that many rounds after it is announced, and nothing hits
+  meanwhile; its pick holds while the machine stands. A wind-up shows its intent alone, a mark with
+  no number and no arrow, and its strike shows the round it lands: the rhythm is the player's to
+  learn, no count on a chip; a Suppress breaks it and a Disrupt breaks it off. A count stands on a
+  chip only where the move is thematic and really lethal (the Obsidian Tyrant's Firestorm): it
+  counts the foe's turns to the landing, the landing turn among them, a turn going at the Resolve
+  of each it gathers, so a Suppress holds it, and the move lands as it reaches 0. A blow that
+  gathers one round may climb (the Rocs' Stoop): its foe is Aloft while it gathers (Aloft,
+  above), on the field and out of the team's reach, where no Suppress or Disrupt finds it. A move may name a follow-up: once it lands, the
   move it names is its foe's next round's intent (the Matador's Red Capote, then Andalucia); a
   follow-up comes only that way, never by the roll, and a Suppress on the first move, or a
   Disrupt that turns it, means it never comes; once announced it cannot be Disrupted, only
-  Suppressed (its chip says it is committed and that no Disrupt turns it, and a Disrupt held
-  over the foe shows its chip struck through), so the first move is the window. It is the
-  engine's pattern and no term of the player's list: a move's readout says what it names next,
-  and nothing calls it a follow-up. A borrowed swing with nothing taken is no follow-up, and the
+  Suppressed, so the first move is the window. Nothing says a pair: no readout names what follows
+  or what it follows, and no chip says it is committed, the pattern the player's to learn. A move
+  may be locked behind an Approach (the Pilgrim's Chef's Knife): its foe opens the fight with that
+  many stacks, a stack going at the Resolve of each move it makes, and at none the move unlocks
+  and is the only move it makes after. A borrowed swing with nothing taken is no follow-up, and the
   roll decides. A swallow is never drawn while fewer than two machines stand
   in the fight, nor a merge while nothing of its kinds stands on the field, nor an Expose while
   another foe's is out this round or a machine stands Exposed: one machine at a time, and the
@@ -1702,7 +1712,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
 - Conditions: the reach is direct or
   indirect; the target carries a debuff; an ally is in the fight; the component carries a tag;
   the target shows no intent on this machine (the funnel-web's: a foe shows intent as its
-  arrow is drawn, on its pick or on every machine, a gathering countdown included, and none
+  arrow is drawn, on its pick or on every machine, a count on a chip included, and none (a wind-up draws none)
   when aimed at another machine, Suppressed with no cleanse to free it first, or on a special
   that acts on nobody in particular; read at the spend, before the spend's own riders, each foe
   reached judged alone); the rank the spend is aimed at (the Cottonmouth's grants, judged on the aim), and on
