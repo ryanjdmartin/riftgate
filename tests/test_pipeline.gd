@@ -118,6 +118,18 @@ func test_the_die_and_the_bot_read_what_lands() -> void:
 	assert_true(checked > 1000, "every stock entry aimed at a foe read (%d)" % checked)
 
 
+## Every keyword that lays a status lands it somewhere: a rider at the use's Resolve, in its place in
+## the order (Skirmish.RIDER_ORDER), or after the blow, on every Sprite the hits reached (Shock and
+## Expose, Skirmish._after_blow). A new one added to the table without a place fails here.
+func test_every_keyword_that_lays_a_status_lands_it() -> void:
+	var after_blow := [Face.Keyword.SHOCK, Face.Keyword.EXPOSE]
+	var homeless: Array[String] = []
+	for k in Face.KEYWORD_STATUS.keys():
+		if not after_blow.has(k) and not Skirmish.RIDER_ORDER.has(Face.KEYWORD_NAMES[k]):
+			homeless.append(Face.KEYWORD_NAMES[k])
+	assert_eq(homeless, [] as Array[String], "each lands as a rider or after the blow")
+
+
 static func _set_up(sk: Skirmish, target: Foe, cond: String) -> void:
 	for f in sk.field_foes():
 		f.armour = 2 if cond == "armour" else 0

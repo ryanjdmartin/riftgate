@@ -124,6 +124,25 @@ class MechState:
 		return unit.hull > 0
 
 
+## The order a hit's riders land in (_queue_riders), which a Ward reads, turning the first: each a
+## keyword that lays its status (its number in stacks), the stun, or a rule a piece prints (the Web
+## Bomb's web, the Harpoon's pin).
+const RIDER_ORDER := ["ablate", "suppress", "web", "cryo", "sap", "brittle", "volatile_gas", "pin", "dispel"]
+
+
+## What a use's hits lay, gathered as each hit lands and landed at its Resolve (rule 31: "riders land
+## here, so no hit of a use feeds on what the use lays"): each rider in the order the hits earned it,
+## and what they put on each Sprite, told once each at the end.
+class Riders:
+	var queued: Array[Callable] = []   # every rider the hits earn, in order (Ryan, 3 November)
+	var gained := {}                   # Sprite -> the statuses the use put on it, an application each (never a stack or a hit)
+	var turned := {}                   # Sprite -> the marks its Ward turned away, told once at the end (28 October)
+	var laid := {}                     # Sprite -> what a lay put on it, for its tell
+	var webbed: Array[Foe] = []        # the Sprites the Web Bomb's web caught
+	var told_shut := {}                # the Sprites a condition turned a keyword from, told once
+	var doubled := 1                   # the stacks the use lays, multiplied (an on_attack multiply_stacks)
+
+
 ## What a weapon's or a debuff's hits did (_hit), for the spend that fired them to tell them and pay
 ## for them (_finish_hits).
 class Hits:
@@ -4133,8 +4152,9 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	h.reach = reach_of(ms, f)
 	h.aimed_back = target.rank == 1
 	var touched: Array = []    # every foe the blows reached, felled or not, for Shock, Expose, Lure and Disrupt
-	var gained := {}           # foe -> the statuses this spend put on it, told once each at the end (an application, never a stack or a strike)
-	var turned := {}           # foe -> the marks its Ward turned away this spend, told once at the end (28 October)
+	var rs := Riders.new()     # what the hits lay, landed at the use's Resolve
+	var gained := rs.gained
+	var turned := rs.turned
 	# A vent-on-fire attack fires the machine's whole heat into the blow: its bonus is read now and
 	# the gauge emptied before the strikes land.
 	var fired := heat_bonus(ms, f) + shield_bonus(ms, f)
@@ -4179,14 +4199,14 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	var shut: Dictionary = judged["shut"]
 	var landed_as: Dictionary = judged["landing"]
 	var judged_hp: Dictionary = judged["hp"]   # each foe's HP as the hit judged it, for a condition on it
-	var laid := {}
-	var webbed: Array[Foe] = []
-	var riders: Array[Callable] = []   # every rider the strikes earn, in order, landed once the strikes are done (Ryan, 3 November)
-	var doubled := Effects.stack_multiplier(ms.unit, f, target)   # the stacks this spend lays, multiplied (an on_attack multiply_stacks)
+	var laid := rs.laid
+	var webbed: Array[Foe] = rs.webbed
+	var riders: Array[Callable] = rs.queued
+	rs.doubled = Effects.stack_multiplier(ms.unit, f, target)
+	var doubled := rs.doubled
 	var hit_heat := Effects.hit_heat(ms.unit, f, target)   # the heat each hit gives its machine (the Incinerator's)
 	var spend_heat := Effects.hit_heat(ms.unit, f, target, true)   # and what it gives once a spend, on the spend's first hit
 	var spend_heated := false   # that heat given: once a spend
-	var told_shut := {}   # the foes a gate turned the keyword from, told once
 	var split := maxi(1, f.split)    # a split: the hits it doubles, each base halved (Effects.split_of; the Split-cycle Breech, a module)
 	# One shape of weapon (Sweep, the one multi-target mode, went on 12 November): its hits all on
 	# the target, an area's shape riding each, every hit's riders, then the death check.
@@ -4415,32 +4435,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			# Every rider lands on the foe its strike struck, felled or not (Ryan, 3 November: "the
 			# point is to show that the riders hit, AND it dies"; death is the spend's last check, so
 			# the preview shows them beside the skull and no trigger goes unfired).
-			# The entry as its keywords land on this foe (_judge): a keyword under a condition lands where a
-			# line of it holds, at the sum of the lines that do, and one no line lands is told once.
-			var rf: Face = landed_as.get(foe, f)
-			if rides and shut.has(foe) and foe.alive() and not told_shut.has(foe):
-				told_shut[foe] = true
-				for k in shut[foe]:
-					log.append("%s's %s does not land on %s (%s)" % [ms.unit.display_name, Face.keyword_label(k), foe.display_name, Effects.gate_text(f.gates.get(Face.KEYWORD_NAMES[k], {}))])
-			if rides and rf.has(Face.Keyword.ABLATE):
-				# Ablate is a numbered keyword (Ryan, 18 October): the stacks it says, whatever the
-				# blow dealt (it was a stack per 10 of the damage, rounded up, until then).
-				var ablate_laid := _stacks_from(ms, "ablating", rf.ablate) * doubled
-				riders.append(func() -> void: _land_rider(foe, "ablating", ablate_laid, gained, turned))
-				if into_mine:
-					h.mine_stack("ablating", ablate_laid)
-			if rides and rf.has(Face.Keyword.SUPPRESS):
-				riders.append(func() -> void:
-					if _suppress(foe, turned):
-						_note_status(gained, foe, "suppressed"))
-				if into_mine:
-					h.mine_flag(Face.Keyword.SUPPRESS)   # fired through its gate: each foe the blast meets judges its own Numbed
-			# The Web Bomb's web (18 October; its piece's own rule since 15 November): the foe wears
-			# its mark, one web however often it is webbed, and the skirmish bursts it as the round
-			# ends (_burst_webs). No Mine carries it: a rule one piece prints is that
-			# piece's.
-			if rides and f.webs:
-				riders.append(func() -> void: _land_web(foe, gained, turned, webbed))
+			# When Hit, on the Sprite: a weapon's hit cashes its Cryo (Cryo's own rule).
 			# Cryo (20 October): a weapon's hit spends every stack the foe carries (Ryan, 25
 			# October), and the hitter cools for them once the spend's own heat has landed (below);
 			# equipment spends none. The blow's own Cryo lands with the riders, so a spend never
@@ -4456,50 +4451,11 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					log.append("%s's Frozen keeps its Cryo" % foe.display_name)
 				else:
 					Effects.remove(foe, "cryoed")
-			if rides and rf.has(Face.Keyword.CRYO):
-				var cryo_laid := _stacks_from(ms, "cryoed", rf.cryo) * doubled
-				riders.append(func() -> void: _land_rider(foe, "cryoed", cryo_laid, gained, turned))
-				if into_mine:
-					h.mine_stack("cryoed", cryo_laid)
-			# Brittle (Ryan's go, 19 October; built 21 October): each foe hit gains the keyword's
-			# number in stacks a strike, with the riders, so no strike of the spend feeds on what
-			# it lays (Ryan, 3 November: "5,5,5 makes way more sense to me").
-			# Sap (the Baboon's Redshift Emitter, 11 November): Sapped laid as Brittle is, with the riders.
-			if rides and rf.has(Face.Keyword.SAP):
-				var sap_laid := _stacks_from(ms, "sapped", rf.sap) * doubled
-				riders.append(func() -> void: _land_rider(foe, "sapped", sap_laid, gained, turned))
-				if into_mine:
-					h.mine_stack("sapped", sap_laid)
-			if rides and rf.has(Face.Keyword.BRITTLE):
-				var brittle_laid := _stacks_from(ms, "brittled", rf.brittle) * doubled
-				riders.append(func() -> void: _land_rider(foe, "brittled", brittle_laid, gained, turned))
-				if into_mine:
-					h.mine_stack("brittled", brittle_laid)
-			# Volatile Gas (the Cottonmouth's Canister, Ryan, 27 November): laid as Sap is, with the
-			# riders; it turns into other debuffs as the round ends (_transform_gas).
-			if rides and rf.has(Face.Keyword.VOLATILE_GAS):
-				var gas_laid := _stacks_from(ms, "gassed", rf.volatile_gas) * doubled
-				riders.append(func() -> void: _land_rider(foe, "gassed", gas_laid, gained, turned))
-				if into_mine:
-					h.mine_stack("gassed", gas_laid)
-			# A pin (the Hollow-point Harpoon's; Ryan, 16 November: "the next time it would decay, it
-			# doesn't"): laid after what the spend lays, spent by the decay it stops (Effects.spend_hold)
-			# or gone as its foe's turn ends where it held nothing (19 November).
-			if rides and not f.holds.is_empty():
-				var held_id := f.holds
-				riders.append(func() -> void:
-					var holder: String = Effects.HOLDERS[held_id]
-					if foe.alive() and Effects.stack(foe, Effects.STATUS[holder], Effects.SKIRMISH, "mech", 1, Effects.status_decay(Effects.STATUS[holder])) != null:
-						log.append("%s is %s: the next time its %s would decay, it does not" % [foe.display_name, str(Effects.STATUS[holder]["name"]), str(Effects.STATUS[held_id]["name"])])
-						_foe_gained_status(foe, holder))
-			# Purge (the player's, 28 October): every buff the foe carries but Numbed and Guarded,
-			# with the riders, equipment's included; a foe the blow killed loses its Getting Back
-			# Up, so it stays down.
-			if rides and rf.has(Face.Keyword.DISPEL):
-				var purged := maxi(1, rf.dispel)
-				riders.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, turned))
-				if into_mine:
-					h.mine["dispel"] = int(h.mine["dispel"]) + purged
+			# What the hit lays, queued for the use's Resolve in the order the riders land (_queue_riders),
+			# as its keywords land on this Sprite (_judge: a keyword under a condition where a line of it
+			# holds, at the sum of the lines that do).
+			if rides:
+				_queue_riders(ms, f, landed_as.get(foe, f), foe, into_mine, shut, rs, h)
 			if into_mine and f.has(Face.Keyword.CHAIN) and not f.is_debuff():
 				h.mine["chain"] = int(h.mine["chain"]) + maxi(0, f.chain)   # every hit's arc number
 			if not touched.has(foe):
@@ -4708,6 +4664,64 @@ func _entry_effects(ms: MechState, f: Face, target: Foe, second = null) -> void:
 		# come out Shocked).
 		if second is Foe and (second as Foe).alive() and f.has(Face.Keyword.SHOCK):
 			_shock(second, ms)
+
+
+## The riders a use's hit lays on a Sprite, each as it says on the entry as it lands there (`rf`,
+## _judge's), queued for the use's Resolve in the order they land (RIDER_ORDER), so a Ward turns the
+## first of them; each a Mine's too on the use's target. A keyword a condition turns away is told
+## once a Sprite.
+func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, shut: Dictionary, rs: Riders, h: Hits) -> void:
+	if shut.has(foe) and foe.alive() and not rs.told_shut.has(foe):
+		rs.told_shut[foe] = true
+		for k in shut[foe]:
+			log.append("%s's %s does not land on %s (%s)" % [ms.unit.display_name, Face.keyword_label(k), foe.display_name, Effects.gate_text(f.gates.get(Face.KEYWORD_NAMES[k], {}))])
+	for rider in RIDER_ORDER:
+		match rider:
+			"suppress":
+				if rf.has(Face.Keyword.SUPPRESS):
+					var turned := rs.turned
+					var gained := rs.gained
+					rs.queued.append(func() -> void:
+						if _suppress(foe, turned):
+							_note_status(gained, foe, "suppressed"))
+					if into_mine:
+						h.mine_flag(Face.Keyword.SUPPRESS)   # fired through its gate: each foe the blast meets judges its own Numbed
+			"web":
+				# The Web Bomb's web (18 October; its piece's own rule since 15 November): the foe
+				# wears its mark, one web however often it is webbed, and the skirmish bursts it as the
+				# round ends (_burst_webs). No Mine carries it: a rule one piece prints is that piece's.
+				if f.webs:
+					rs.queued.append(func() -> void: _land_web(foe, rs.gained, rs.turned, rs.webbed))
+			"pin":
+				# A pin (the Hollow-point Harpoon's; Ryan, 16 November: "the next time it would decay,
+				# it doesn't"): laid after what the use lays, spent by the decay it stops
+				# (Effects.spend_hold) or gone as its foe's turn ends where it held nothing.
+				if not f.holds.is_empty():
+					var held_id := f.holds
+					rs.queued.append(func() -> void:
+						var holder: String = Effects.HOLDERS[held_id]
+						if foe.alive() and Effects.stack(foe, Effects.STATUS[holder], Effects.SKIRMISH, "mech", 1, Effects.status_decay(Effects.STATUS[holder])) != null:
+							log.append("%s is %s: the next time its %s would decay, it does not" % [foe.display_name, str(Effects.STATUS[holder]["name"]), str(Effects.STATUS[held_id]["name"])])
+							_foe_gained_status(foe, holder))
+			"dispel":
+				# Purge (28 October): every buff the foe carries but Numbed and Guarded, equipment's
+				# included; a foe the hit killed loses its Getting Back Up, so it stays down.
+				if rf.has(Face.Keyword.DISPEL):
+					var purged := maxi(1, rf.dispel)
+					rs.queued.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, rs.turned))
+					if into_mine:
+						h.mine["dispel"] = int(h.mine["dispel"]) + purged
+			_:
+				# A keyword that lays its status (Face.KEYWORD_STATUS), its number in stacks a hit,
+				# whatever the hit dealt (Ablate since 18 October, Brittle, Cryo, Sap, Volatile Gas): the
+				# rule text's "Each Sprite hit gains N X".
+				var k := Face.keyword_from_name(rider)
+				if rf.has(k):
+					var sid: String = Face.KEYWORD_STATUS[k]
+					var n := _stacks_from(ms, sid, rf.number_of(k)) * rs.doubled
+					rs.queued.append(func() -> void: _land_rider(foe, sid, n, rs.gained, rs.turned))
+					if into_mine:
+						h.mine_stack(sid, n)
 
 
 ## A hit's riders landing (Ryan, 3 November: "a multi-hit weapon with Shock would apply it after
