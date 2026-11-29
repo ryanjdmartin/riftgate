@@ -157,15 +157,16 @@ func test_self_names_the_unit_a_text_is_about() -> void:
 
 
 
-## A Sprite move's composed words follow the gameplay text's standard (docs/text_standard.md):
+## A Sprite move's composed words, and a component's rule, hold and state words, follow the gameplay
+## text's standard (docs/text_standard.md):
 ## whom it acts on (foe_target.*) names its group by who is in it (rule 2: "Every foe" became
 ## "Every Sprite", "One of its own" "Another Sprite", rule 6), and its condition (when.*), its aim
-## and its move lines say none of the words the standard retired (rules 1, 13, 22: foe, machine,
-## enemy, blow, strike, falls; "fight" a verb alone). What the words say is Ryan's; this holds
-## their shape.
-func test_a_sprite_moves_words_keep_the_standards_shape() -> void:
+## and its move lines say none of the words the standard retired (rules 1, 2, 13, 21, 22 and 29:
+## foe, machine, enemy, ally, blow, strike, braces, falls; "fight" a verb alone). What the words say
+## is Ryan's; this holds their shape.
+func test_the_composed_words_keep_the_standards_shape() -> void:
 	var gone := RegEx.new()
-	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fallen|fell|felled|its own)\\b")
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fallen|fell|felled|its own|ally|allies|ally's|braces)\\b")
 	var noun := RegEx.new()
 	noun.compile("(?i)\\b(a|the|each|per|this|that) fight\\b")
 	var read := 0
@@ -173,7 +174,8 @@ func test_a_sprite_moves_words_keep_the_standards_shape() -> void:
 	for key in db.templates.keys():
 		var id := str(key)
 		var e: Dictionary = db.templates[key]
-		if not id.begins_with("foe_target.") and not id.begins_with("when.") and not id.begins_with("move.") and not id.begins_with("aim."):
+		if not id.begins_with("foe_target.") and not id.begins_with("when.") and not id.begins_with("move.") and not id.begins_with("aim.") \
+				and not id.begins_with("rule.") and not id.begins_with("entry.") and not id.begins_with("hold.") and not id.begins_with("state."):
 			continue
 		read += 1
 		var forms: Array = (e["text"] as Dictionary).values() if e["text"] is Dictionary else [e["text"]]
