@@ -458,3 +458,18 @@ func test_the_bot_reads_the_drums_heat() -> void:
 	var sk := _fight([u], [_foe()])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_eq(Policy.heat_of(sk, ms, ms.die.faces[0]), 3, "a piece printing no heat fires at the drum's 3")
+
+
+## Stalker II's three hits each split where a module splits the shot (the Split-cycle Breech's: a hit
+## two of half its number), so a lone target takes six of the halves, as three hits would.
+func test_a_lone_targets_three_hits_each_split() -> void:
+	const SPLIT := {"id": "test_split", "name": "Test Split", "description": "", "effects": [
+		{"trigger": "on_attack", "effect": "split_strikes", "value": 2}]}
+	var u := _mech([_gun(4, "gun_a")], [SHAPES, STALKER_II, SPLIT])
+	var lone := _foe(60)
+	var sk := _fight([u], [lone])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	assert_eq(sk.entry_in_use(ms, ms.face(), lone).strikes, 6, "three hits, each two halves")
+	assert_true(_use(sk, 0, lone), "fired")
+	assert_eq(lone.hp, 48, "six hits of 2")

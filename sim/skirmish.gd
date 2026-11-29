@@ -1445,7 +1445,7 @@ func _alone_strikes(ms: MechState, f: Face, target: Foe) -> Face:
 	if hit.size() != 1 or hit[0] != target:
 		return f
 	var c := f.duplicate_face()
-	c.strikes = n
+	c.strikes = n * maxi(1, f.split)   # a split's halving serves each of them (the Split-cycle Breech's: each hit two of half its number)
 	return c
 
 
