@@ -1840,6 +1840,8 @@ static func heat_of(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> int:
 func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe = null, area: int = -1) -> Array:
 	if area < 0:
 		f = sk.entry_in_use(ms, f, target)   # the entry as used at this foe, whatever was handed in (Skirmish.entry_in_use)
+		if f.reach == Face.Reach.EVERY_FOE:
+			area = Skirmish.AREA_ALL   # a reach over every foe targets the field: no hit of it is aimed, so none doubles on a Shock (rule 36)
 	var rolls: Array[int] = []
 	if area == Skirmish.AREA_SIDE:
 		rolls.append(Effects.side_strike(ms.unit, f, target))   # the foe to the right: the rifle's number (the Macaque's)
@@ -1863,7 +1865,7 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 	var n := float(maxi(1, f.strikes))
 	var damaging := not f.is_debuff()
 	# A foe's Barrier (28 October) takes the first blow of a weapon whole, an area's included.
-	var barred := damaging and target != null and Effects.has(target, "barrier")
+	var barred := damaging and target != null and not f.ignores_barrier and Effects.has(target, "barrier")
 	for v in rolls:
 		# A split's halving of the base (rounded down, never below one), then the firer's modifiers
 		# judged on this foe, then its own reads.

@@ -2,9 +2,9 @@ extends TestCase
 
 ## The one reading of an entry in a fight (Skirmish.entry_in_use): the use, the die, the screen and
 ## the bot read an entry through it and nowhere else, so what the die shows, what the bot weighs and
-## what lands are one entry; and a reading of an entry already read is the first, never the first
-## applied twice (Face.printed). Run over every chassis, every branch build it may hold and its stock
-## die, at a Sprite in each rank, with a last use behind it for the carries.
+## what lands are one entry; a reading of an entry already read is the first, never the first applied
+## twice (Face.printed); and the die's number and the bot's read match what each use lands. Run over
+## every chassis, every branch build it may hold and its stock die, at a Sprite in each rank.
 
 const READERS := ["res://sim/skirmish.gd", "res://sim/policy.gd"]
 const SCREENS := "res://game"
@@ -63,6 +63,67 @@ func test_a_second_reading_is_the_first() -> void:
 							assert_eq(_read(twice), _read(once), "%s %s, %s at %s after %d: a second reading is the first" % [cid, str(build), raw.component, "nothing" if target == null else "rank %d" % (target as Foe).rank, last])
 							return
 	assert_true(checked > 1000, "every chassis's entries read (%d)" % checked)
+
+
+## The die's number and the bot's reading against what lands, for every stock entry aimed at a foe,
+## on a Sprite plain, armoured, Brittle, Shocked or behind a Barrier, in either rank. The die shows a
+## hit's number before the Sprite's own Shock and Barrier, whose chips say them; the bot reads the
+## whole use. A Mine's blast and a Chain's ping are hits of their own, never the use's, so an entry
+## that sets one off is read for its own hits alone where one would fire.
+func test_the_die_and_the_bot_read_what_lands() -> void:
+	var db := ContentDB.load_default()
+	var bot := Policy.make(Policy.GREEDY, 1)
+	var wrong: Array[String] = []
+	var checked := 0
+	for cid in db.chassis.keys():
+		if str(db.chassis[cid].get("status", "")) == "planned":
+			continue
+		for build in db.branch_builds(cid):
+			var size := db.make_mech(cid, 0, Vector2i.ZERO, null, [], build).die.faces.size()
+			for cond in ["plain", "armour", "brittle", "shock", "barrier"]:
+				for rank in [0, 1]:
+					for at in range(size):
+						var u := db.make_mech(cid, 0, Vector2i.ZERO, null, [], build)
+						var sk := Skirmish.new(5, 3)
+						sk.add_mech(u)
+						var foes: Array = []
+						for i in range(6):
+							foes.append(Foe.make("revenant", 60, 0, i >= 3))
+						sk.add_foes(foes)
+						sk.begin()
+						sk.start_round()
+						var ms: Skirmish.MechState = sk.mechs[0]
+						ms.face_index = at
+						var raw: Face = ms.die.faces[at]
+						if raw == null or not raw.is_attack():
+							continue
+						var target: Foe = sk.front[1] if rank == 0 else sk.back[1]
+						_set_up(sk, target, cond)
+						if not sk.can_assign(0, target):
+							continue
+						var used := sk.entry_in_use(ms, raw, target)
+						if used.detonates or (cond == "shock" and used.has(Face.Keyword.CHAIN)):
+							continue
+						var shown := sk.shown_face(ms, raw, target)
+						var die_total := sk.shown_number(ms, shown, target) * maxi(1, shown.strikes)
+						var reads := bot.expected_damage(sk, ms, raw, target)
+						var before := target.hp
+						sk.assign(0, target)
+						var lost := before - target.hp
+						checked += 1
+						var die_reads: bool = cond == "shock" or cond == "barrier" or die_total == lost
+						if not die_reads or absf(reads - float(lost)) > 0.01:
+							wrong.append("%s %s %s, %s at rank %d: the die %d, the bot %.1f, landed %d" % [cid, str(build), raw.component, cond, rank, die_total, reads, lost])
+	assert_eq(wrong, [] as Array[String], "the die and the bot read what lands")
+	assert_true(checked > 1000, "every stock entry aimed at a foe read (%d)" % checked)
+
+
+static func _set_up(sk: Skirmish, target: Foe, cond: String) -> void:
+	for f in sk.field_foes():
+		f.armour = 2 if cond == "armour" else 0
+	var lay := {"brittle": "brittled", "shock": "shocked", "barrier": "barrier"}
+	if lay.has(cond):
+		Effects.stack(target, Effects.STATUS[lay[cond]], Effects.SKIRMISH, "test", 2 if cond == "brittle" else 1, Effects.DECAY_NONE)
 
 
 ## What a reading says: its words (every line, its gates and rules) and the numbers the use fires with.
