@@ -36,7 +36,7 @@ const TABLE := {
 	"destroy": ["crack", "enemy"],   # the rider that destroys the entry showing (15 November): the destroyed component's own mark
 	# Rules on a component.
 	"targets": ["", "plain"], "strikes": ["", "plain"],
-	"gated": ["", "plain"], "fixed": ["", "plain"], "consumes": ["", "plain"], "power_per_missing": ["", "plain"], "finisher": ["", "plain"],
+	"gated": ["", "plain"], "fixed": ["", "plain"], "power_per_missing": ["", "plain"], "finisher": ["", "plain"],
 	"cooldown": ["cooldown", "plain"],
 	"hopper_property": ["hopper", "plain"],
 	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"], "brace_property": ["shield", "guard"],
@@ -54,7 +54,10 @@ const TABLE := {
 	"charged": ["shocked", "heat"], "supercooled": ["cryo", "guard"],
 	"brittled": ["brittle", "heat"], "vitriol": ["vitriol", "heat"], "gassed": ["gas", "plain"], "spun_up": ["spin", "heat"], "ricochet": ["ricochet", "heat"],
 	"caustic_coating": ["caustic", "heat"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder, with Empowered's group; its own mark, a drop
-	"parry": ["spin", "heat"],   # the Beam Buckler's (19 November): what it blocks, next turn's first weapon's add, in Spun Up's family
+	"parry": ["spin", "heat"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, in Spun Up's family
+	"buckler_up": ["kite", "guard"],
+	"knell": ["skull", "enemy"], "omen": ["eye", "enemy"],   # the dooms a Sprite lays on a Frame (29 November)
+	"approach": ["lock", "enemy"],   # the Pilgrim's walk, its knife locked behind it (29 November)   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry, a shield's mark beside Barrier and Ward
 	"offhand": ["star", "plain"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")
 	"aile_boost": ["rapid", "plain"], "aile_blitz": ["rapid", "plain"], "aile_assault": ["rapid", "plain"],   # the Aile Booster's dash, the Rapid piece's own mark
 	"burrowed": ["seal", "guard"], "drill_out": ["spin", "plain"],   # the Mole's (16 November): its armoured form under, the shell's mark and family; its drill out of its bore
@@ -66,14 +69,14 @@ const TABLE := {
 	"mine": ["mine", "heat"],
 	"essence": ["essence", "heat"], "essence_flare": ["essence_flare", "heat"],   # the Ammit's count and its Tap's buff (12 and 15 November), with Empowered's group: what hits harder
 	"braced": ["shield", "guard"], "barrier": ["barrier", "guard"], "ward": ["ward", "guard"], "hardened": ["hardened", "guard"],
-	"phased": ["phased", "guard"], "guarded": ["lock", "guard"], "sealed": ["seal", "guard"], "ore_plate": ["hopper", "guard"], "changed_over": ["reroll", "plain"],
+	"phased": ["phased", "guard"], "phasing": ["phased", "guard"], "guarded": ["lock", "guard"], "sealed": ["seal", "guard"], "ore_plate": ["hopper", "guard"], "changed_over": ["reroll", "plain"],
 	"suppressed": ["suppress", "guard"], "webbed": ["web", "guard"],
 	"numbed": ["numbed", "guard"], "paradox": ["paradox", "guard"], "cryoed": ["cryo", "guard"],
 	"exposure": ["exposed", "harm"], "pinned": ["pin_brittle", "heat"], "sapped": ["sap", "guard"], "juggernaut": ["juggernaut", "heat"], "seared": ["pin_ablate", "heat"], "destroyed_component": ["crack", "harm"],
 	"corrupted": ["corrupt", "enemy"], "jammed": ["blank", "enemy"],
 	"risen": ["star", "enemy"], "regenerating": ["regenerating", "guard"], "swallowed": ["swallowed", "enemy"],
 	"appropriated": ["taken", "enemy"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
-	"aloft": ["aloft", "guard"],   # a foe climbed out of the dice's reach while its move gathers (the Roc's, 16 November), with what keeps a blow off
+	"aloft": ["aloft", "guard"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November), with what keeps a blow off
 	"ability": ["", "plain"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
 	"overheated": ["heat", "heat"], "broken": ["shieldbreak", "guard"], "rebooting": ["shield_vent", "plain"],   # the reboot's three states (13 November), read off the gauges: no status of the engine's table
 	# A foe's moves: the keywords they carry, the list's last heading. A foe-side word without a row
@@ -89,7 +92,7 @@ const TABLE := {
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
 ## An engine status keyed apart from its term: a machine's Ablating, the Badger's hopper.
-const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "phasing": "phased", "swallowing": "swallowed", "hopper": "hopper_property", "parry_strike": "parry"}
+const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed", "hopper": "hopper_property"}
 
 ## Terms never matched in prose: names a shown text uses as a plain word in their place
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,

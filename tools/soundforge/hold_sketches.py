@@ -87,6 +87,30 @@ through one master at one gain.
 
     tools/spriter/.venv/bin/python tools/soundforge/hold_sketches.py          # the sets and the pair, then hold27.json beside the pairs (about four minutes on four cores; `hv` the set alone)
     tools/spriter/.venv/bin/python tools/soundforge/hold_sketches.py hx       # the named sets only (hx, hk, hw, and full for the pair)
+
+Notes the rounds above do not quote, kept here since the design bible's track table was cut to a
+line a track (29 November); each is Ryan's, with what it settled:
+  - "I liked V and Q ... The fill worked fine": the pair loops without J, and V and Q stay.
+  - 30 October: "No double time. Do how it was, but the first 14 bars": K as it was at its slower tempo;
+    its length came down from there to the eight bars above.
+  - "with the -6 is actually perfect": the lifts' backing guitar 6 dB down.
+  - "I was wrong about M, it needs to go with how it ships, but add the crunch synth to it": M as it
+    ships, with the crunch synth's line added (since moved to the bass).
+  - 10 November: "L descent is good now": the second lift's instruments joining M's descent.
+  - 31 October: "bell calm and tine piano for first lift, add tine piano to second lift": the map half's
+    lifts as they were, the first lift's bell calmer and both lifts' riff on the tine piano.
+  - "bring back the other backing voices like the sub and so on, I just meant the single harp on the
+    walk": the map's K keeps its backing (the sub, the timpani, the piano's solo over its chords, the
+    pads); only the harp on its walk went.
+  - 2 November, of the harp, the plucked string, the sub and the synth bass: "go synth bass": the map's
+    K walks on the synth bass.
+  - "needs the minimalist treatment, cut a voice out of each section (i.e. start with one voice, end
+    with 1 less than it has)": the map's climax a voice lighter in each of its three sets.
+  - 4 November: "K keeps its punchy sub, thats the signature there", then "I didn't mean K, I meant F
+    keeps it's old sub bass": F keeps its punchy sub where the Omnific took the bass.
+  - 4 November: "C lift - synth lead can go": the first lift's synth lead out.
+  - 6 November: "C is perfect how it is now": the first lift without its backing guitar, its riff on the
+    one bass.
 """
 import json
 import os

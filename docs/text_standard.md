@@ -12,7 +12,8 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
 ## 1. A tip at a glance
 
 - **Words.** *Frame* is ours, *Sprite* theirs, *unit* either; Frame and Sprite are capitalised and
-  never tappable. A Frame *uses* a component, and each blow that lands is a *hit*. A Sprite is
+  never tappable. A piece names its own Frame `{self}`: its name where one is open ("the
+  Nemesis"), "this Frame" where none is (rule 3). A Frame *uses* a component, and each blow that lands is a *hit*. A Sprite is
   *defeated*, and the Frame that did it *killed* it; a Frame is *wrecked*, a component *destroyed*.
   A chassis's built-in components are *Integrated*; *Fixed: X* means only X may be used.
   Never foe, machine, enemy, blow, strike, shot, falls or felled; "spend" only for a resource paid
@@ -20,13 +21,14 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
 - **Labels.** A timed line opens with its label and a colon, then a capital (rules 10 and 31).
   An always-on line has none.
 - **Conditions** sit inside the line: "When Hit: If targeted, ...". **Riders** land at Resolve and
-  name whom: "to each unit hit". **A grant is a block**: "Attacks Gain:" or "Weapons Gain:", then
+  name whom first: "Each unit hit gains 2 Exposed." **A grant is a block**: "Attacks Gain:" or "Weapons Gain:", then
   what that thing gains on lines indented two spaces, its events bare ("Hit:", "Resolve:"), drawn
   beside a bar. **Hit By Weapon** labels what only a weapon's hit sets off on the unit hit (rule 41).
-- **Stacks.** "Apply N X" lays stacks, number first ("Apply 2 Brittle"); "Gain N X" on itself;
-  "Reduce stacks by 1", "by half, rounded down", "to 0". A status that never stacks says
-  "Consumed" when its own effect uses it up ("At 0 Heat: Consumed to Reboot immediately") and
-  "Removed" when it simply ends ("Turn Start: Removed."). A chip and a keyword on the die say
+- **Stacks.** Whom first, then what it gains, number first ("Each unit hit gains 2 Brittle");
+  "Gain N X" on the carrier itself;
+  "Reduce stacks by 1", "by half, rounded down". What a status's effect uses up goes after the
+  effect ("At 0 Heat: Reboot immediately, then remove Rage."), and what ends is named ("Turn
+  Start: Remove Ward.", "Remove all Sapped" where it stacks). A chip and a keyword on the die say
   "X N". A timer's stacks are its clock, never its strength.
 - **Damage.** "Hit for N" is a hit: Shield, then Armour, with Barrier, Brittle and When Hit. "Suffer
   N damage" is not a hit: Shield first and nothing else. "Lose N Hull" comes off Hull alone (rule 39).
@@ -35,15 +37,15 @@ section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
 - **Numbers.** Digits; rates use "per". A status's numbers are its own, never the move's or the
   passive's that laid it. `{N}` fills with the unit's current sum and goes only on a per-stack
   line ("+1 damage per stack ({N})"); in a keyword's tip it is the keyword's number.
-- **Shape.** Technical lines, not prose: "Only Knuckles of Fury available.", "Reboot disabled.",
+- **Shape.** Technical lines, not prose: "Fixed: Knuckles of Fury", "Reboot disabled.",
   "Cooling disabled." Precise and succinct, one effect a line, no semicolon. It names no other
   rule that may change, no piece that carries it, and never its own heading. Game nouns are
-  capitalised as his lines write them: Heat, Max Heat, Shield, Hull, HP, Max HP, Armour, Buff,
-  Debuff, Reboot.
+  capitalised as his lines write them: Heat, Max Heat, Shield, Hull, HP, Max HP, Armour, Weapon,
+  Equipment, Buff, Debuff, Reboot.
 - **As written:**
   - Brittle: "When Hit: +1 damage received per stack ({N}). / Turn Start: Reduce stacks by half, rounded down."
-  - Shocked: "When Hit: If targeted, consume to double damage received, before applying defensive effects. / Conducts Chain."
-  - Golden: "On Hit: +2 damage dealt. / +1 Armour. / Gain Suppressed upon losing 25% Max HP since the start of the effect. / On Suppressed: Reduce stacks to 0. / Turn End: Reduce stacks by 1."
+  - Shocked: "Hit By Weapon: If targeted, double damage received before applying defensive effects, then remove Shocked. / Conducts Chain."
+  - Golden: "Attacks Gain: / Hit: +2 damage dealt. / +1 Armour. / Gain Suppressed upon losing 25% Max HP since the start of the effect. / Suppressed: Remove all Golden. / Turn End: Reduce stacks by 1."
   - Penetrate: "Also hits all other Sprites in the same column, dealing {N} damage."
 
 ## 2. The rules
@@ -67,107 +69,152 @@ buff on your whole team and a Sprite's attack on it. Built on the target lines a
 - "Any ally or self" → "Any Frame"
 - "Every Ally" → "Every Frame"
 
-**3. A piece calls the Frame it's on "this Frame".**
-That covers components, passives and modules (rule 1's word). A status's own lines name no
-carrier: they say what happens to it ("Gain 1 Brittle", rule 37).
-- "Its weapons deal +1 damage to a foe carrying Cryo." → "This Frame's weapons deal +1 damage to a Sprite carrying Cryo."
+**3. A piece names the Frame it's on: `{self}`.** (settled 27 November: his word)
+A component, a passive, an upgrade, a module and a tip say `{self}` for the Frame they are on
+(his: "Use self everywhere, it's more future proof"). It reads as the Frame's name wherever one
+is open, "the Nemesis", since a roster holds one of each chassis (his: "I want to lock in only
+ever having one of a chassis. Then, we can be more specific, instead of 'this frame' we can use
+'the Nemesis'"), and as "this Frame" where none is: the glossary, a piece in the stores. A
+Sprite is never named, two of one being their design: on one, `{self}` reads "this Sprite".
+It takes a capital where it opens a line or follows a label. A status's own lines still name no
+carrier where they say what happens to it ("Gain 1 Brittle", rule 37); a condition that needs
+its carrier says `{self}`.
+- "Its weapons deal +1 damage to a foe carrying Cryo." → "{self}'s weapons deal +1 damage to a Sprite carrying Cryo."
+- "Hit: Change intended target to this Frame." (Lure) → "Hit: Change intended target to {self}.", on the Nemesis's die "to the Nemesis"
 
-**4. The player is "you".**
-The two halves of a round are "your turn" and "the Sprites' turn".
-- "at the end of the player's turn" → "at the end of your turn"
+**4. A round's halves are the Frames' turn and the Sprites' turn.** (settled 29 November: his word, "Sure, as you say")
+Each side by rule 1's word, on the map as in a skirmish (his note of 28 November: "The Frames'
+turn"); "you" stays for the player where a line needs one ("the packs you kill"). Ally and enemy
+stay out, rule 1 having retired "enemy" (the HUD's ENEMY PHASE aside).
+- "at the end of the player's turn" → "at the end of the Frames' turn"
+- "on the enemy's turn" → "on the Sprites' turn"
 
-**5. A Sprite makes moves.**
-Its *intent* is the move it's showing this round. The word "action" goes, and the term "Foe
+**5. A Sprite's turn, and the move it makes.** (settled 29 November: his word, with his change)
+Its *turn* is when it acts, its Turn Start and Turn End around it; its *move* is what it does, a
+named act (Bloodlust), and its *intent* the move it shows this round. A unit that loses its act
+"Cannot act.", and its status's own decay line says when it acts again (his: "Just say 'Cannot
+act.' The decay line should cover the 'next' part"). The word "action" goes, and the term "Foe
 action" becomes "Sprite move" (renamed with rule 1).
-- "skips its telegraphed action" → "skips its move"
+- "skips its telegraphed action" → "Cannot act."
 
 ### Whom
 
-**6. One format for the target line.**
+**6. One format for the target line.** (settled 28 November: his mark)
 It's "Target:" plus the group, and for a weapon, its reach after a comma. Terms keep their
 capitals and everything else is sentence case. A move aimed at a place keeps its plain words
 ("Target: Empty places").
 - "Every foe" → "Every Sprite"
 - "One of its own" → "Another Sprite"
 
-**7. "The target" and "each Sprite hit".**
+**7. "The target" and "each Sprite hit".** (settled 28 November: his mark)
 *The target* is the one unit the use or move is aimed at. *Each Sprite hit* (or *each unit hit*) is
 every unit it lands on: the target plus anything its area reaches. The tips use both.
-- "every foe the entry reaches is Exposed" → "Resolve: Apply 2 Exposed to each unit hit."
+- "every foe the entry reaches is Exposed" → "Resolve: Each unit hit gains 2 Exposed."
 
-**8. Area words.**
+**8. Area words.** (settled 29 November: his word)
 *Beside* means left or right in the same rank. *Behind* and *in front of* mean the other rank of
-the same column. *Around* means all of those.
-- "every foe round its slot" → "every Sprite around it"
+the same column. *Adjacent* means all of those, never a corner (his note of 28 November, "Every
+adjacent"): the Mine's blast, the one text that needs it, said "around".
+- "every foe round its slot" → "every Sprite adjacent to it"
 
 **9. The attack's targeting word goes on its target line.** (settled 19 November: built)
-"Target: The hottest Frame" and its kin. The four words wait on his sign-off (section 4).
+"Target: The hottest Frame" and its kin: the sturdiest Frame (Shield+Hull), the flimsiest Frame
+(Shield+Hull), the hottest Frame and the most buffed Frame, his picks of 28 November (section 4).
 
 ### When
 
 **10. Event labels.** (settled 22 and 23 November: his word)
-A timed line opens with its label, then a colon: Turn Start, Turn End, Round End, and a use's
-events (rule 31). "Its" never needs to say whose. Past those, the labels the tips use (his "The
+A timed line opens with its label, then a colon: Turn Start, Turn End, Round Start (his line of 29
+November), Round End, and a use's events (rule 31). "Its" never needs to say whose. Past those, the labels the tips use (his "The
 rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24 November): When
-defeated, On Reboot, Shield Broken, Hull Damaged,
-Skirmish Start, When it would gain X, When X would be reduced, At N stacks, On X as X is gained
-(his Golden's "On Suppressed", Drill Out's "On Burrowed"), Hit By Weapon, and a grant's block,
-"X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A status that names
-no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be the
-default, and if it was the battle it would say so"); "Lasts the battle." is a line of its own for
-what lasts past it, and "Lasts the skirmish." may say the default outright.
+defeated, Reboot, Shield Broken, Hull Damaged,
+Skirmish Start, When it would gain X, When X would be reduced, At N stacks (a count run down
+included: "At 0 stacks:"), X as X is gained
+(Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
+"X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
+is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). A status
+that names no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be
+the default, and if it was the battle it would say so"); "Lasts the battle." is a line of its own
+for what lasts past it, and "Lasts the skirmish." may say the default outright.
 - "As its turn ends it halves" → "Turn End: Reduce stacks by half, rounded down."
 
 **11. A status's timing lives in its tip.** (settled 22 November: his mark, 11-A)
 A text that applies a status gives its name and number, and states a time only when that source
 changes it.
-- "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "It roars and its fur goes gold: Gain 3 Golden."
+- "It roars and its fur goes gold: its blows hit 2 harder ... for three rounds" → "Gain 3 Golden."
 
-**12. Looking ahead.**
-Use "this round" and "next round". Something that lands later is "in 2 rounds"; something that
-lasts is "for 2 rounds".
-- "two rounds on" → "in 2 rounds"
+**12. A time is a count with its tick written.** (settled 29 November: his word, "Build the Resolve",
+and his Countdown line)
+No line says "in 2 rounds" or "for 2 rounds", which leave open whether this round counts (his, 28
+November: "I'd rather always use something objective like our Expose stacks where the tick is
+clearly defined and spelled out explicitly. No guesswork then"). What lasts is a timer, its stacks
+what is left and its tip's label saying when one goes ("Turn Start: Reduce stacks by 1."). What
+comes later is a count with its tick, then what its 0 does, named (his line, 29 November: "Round
+Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"), its threshold in
+rule 10's form: "At 0 stacks: The Obsidian Tyrant uses Firestorm this round." A Sprite's Countdown
+is earned, thematic and really lethal ("to earn that, it needs to be REALLY lethal"), and runs
+while the Sprite acts: no move winds up in reach (his, of a turn spent gathering: "None of these
+are even close to threatening enough to warrant that"), the climbs aside, where the Sprite is out
+of reach ("Gain Aloft, then hit next turn"). "This round" stays for the round under way (Parry,
+Essence, the Countdown's 0).
+- "Gathers for two rounds, then 8 needles at once." → the move's needles alone: it lands as announced
+- "Lands in 2 rounds" → "Round Start: Reduce stacks by 1. / At 0: ..." on a chip
 
 **13. Round, skirmish, battle.** (settled 22 November: his mark, 13-A)
-A *round* is your turn plus the Sprites' turn, a *skirmish* one pack fought to the end, a *battle*
+A *round* is the Frames' turn plus the Sprites' turn, a *skirmish* one pack fought to the end, a *battle*
 the whole map. "Skirmish" is the noun; "fight" stays only as a verb.
 - "It lasts the fight" → "Lasts the skirmish."
 
-**14. A stack changes by "reduce stacks"; a status that never stacks is consumed or removed.** (settled 23 and 24 November: his word)
-"Reduce stacks by 1", "Reduce stacks by half, rounded down", "Reduce stacks to 0". No plural to
-adjust. A status that never stacks has no stacks to reduce ("Rage is a buff status that isn't
-stacked. So non-stacking statuses shouldn't say 'reduce to 0,' they can just say 'Consumed' or
-'Removed' just like Shock"): "Consumed" when its own effect spends it, "Removed" when it ends.
-A Cleanse or a Purge *removes*.
+**14. A stack changes by "reduce stacks"; what ends is removed by name, after its effect.** (settled 23 and 24 November: his word; 29 November, his patterns)
+"Reduce stacks by 1", "Reduce stacks by half, rounded down". No plural to adjust. What a status's
+effect uses up goes after the effect, "do this, then remove", never "consume to", so the effect
+is plainly done even where its removal is prevented (his, 29 November: "switching from 'consume
+to...' to 'do this, then remove.' It helps with the confusion we had before as to whether an
+effect still does its thing if its consumption is prevented"). What ends is named, never "it" or
+"this" ("naming the effect name within itself, when applicable. I think we should specifically
+call out what gets interacted with, without using 'this' as the identifier"): "Remove all X" for
+a status that stacks, "Remove X" for one that never does (his of 23 November: "non-stacking
+statuses shouldn't say 'reduce to 0'"). A Cleanse or a Purge *removes*.
 - "a stack fades" → "Reduce stacks by 1."
-- "Turn Start: Reduce stacks to 0." (Ward) → "Turn Start: Removed."
-- "When its heat reaches nothing, the Rage ends and it reboots at once." → "At 0 Heat: Consumed to Reboot immediately."
+- "Turn Start: Removed." (Ward) → "Turn Start: Remove Ward."
+- "When its heat reaches nothing, the Rage ends and it reboots at once." → "At 0 Heat: Reboot immediately, then remove Rage."
+- "Commit: Consume all stacks to gain +1 damage per stack ({N})." (Spun Up) → "Commit: Gain +1 damage per stack ({N}), then remove all Spun Up."
 
 ### What things are called
 
-**15. A term is written with its capitals.**
+**15. A term is written with its capitals.** (settled 28 November: his mark)
 That way it shows in its colour and can be tapped. Ordinary words stay lowercase.
-- "every machine scorched, ×4" → "Apply 4 Scorched." (the target on its own line, rule 6)
+- "every machine scorched, ×4" → "Each Frame hit gains 4 Scorched."
 
-**16. A label writes stacks "Name N"; a sentence puts the number first.**
-"Ablate 2" on a chip and on a keyword's line on the die; "Apply 1 Ablate" and "Gain 3 Golden" in a
-sentence, his word of 23 November ("Apply N Ablate, yes. Not Ablate 1. It's shorthand for 'Apply N
-stacks of Ablate.'"). "×" only means times, as in a weapon's hits or a multiplier. "+" and "−" only
-mean a change to a number.
-- "Grants Empowered ×2" → "Gain 2 Empowered"
+**16. A label writes stacks "Name N"; a sentence names whom, then the number first.** (settled 28 November: his mark; 29 November, his word)
+"Ablate 2" on a chip and on a keyword's line on the die; in a sentence, whom first and then what it
+gains, the number before the name (his ask of 28 November, "We should try to do 'target -> effect'
+style descriptions wherever we can", and his word of 29 November on "each": "Go for each, your
+grammar makes sense"): "Each unit hit gains 1 Ablate", "The target gains 2 Empowered", and "Gain 3
+Golden" on the carrier itself. "Each" keeps a count on its own unit: a weapon that hits twice with
+Spread hits the target and both Sprites beside it twice each, and "Each unit hit gains 2 Brittle
+per hit" can only mean 4 on each. His word of 23 November stands under it ("Apply N Ablate, yes.
+Not Ablate 1. It's shorthand for 'Apply N stacks of Ablate.'"). "×" only means times, as in a
+weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
+- "Grants Empowered ×2" → "The target gains 2 Empowered"
+- "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
-**17. A chip shows its stack count as a plain number.**
-"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. This one
+**17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
+"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Its build
 needs his eye on the phone.
 
-**18. A readout's first line says what kind of act it is.**
-Attack N, Buff, Debuff or Defend, the same four words on both sides.
-- "Grants Empowered ×2" (the first line of a buff) → "Buff"
+**18. A readout says what kind of act it is, by its name.** (settled 28 November: his mark, with his change)
+Attack N, Buff or Debuff, the same three words on both sides, in the title bar or on the line under
+the name (his: "it can be in the title bar or somewhere otherwise called out by the name"). A
+Sprite move that guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate,
+Phase) is a Buff, as a Frame's equipment that does so is (his, 29 November: "Why is it Defend and
+not buff like components?"); its intent keeps the shield mark, so a guard reads apart from a rally.
+- "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
-**19. A keyword's line matches its chip on the die.**
+**19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
-**20. Each stat has one label, spelled out.**
+**20. Each stat has one label, spelled out.** (settled 28 November: his mark)
 HP stays the only abbreviation.
 - "ATK 4 // ARM 1" → "ATTACK 4 // ARMOUR 1"
 
@@ -196,25 +243,36 @@ word for a resource that is gone once paid (rerolls, Ore).
 - A status's numbers are its own, never the move's or the passive's that laid it.
 - It names no piece that carries it, and never repeats its heading.
 
-**25. Rule numbers are digits, and rates use "per".**
+**25. Rule numbers are digits, and rates use "per".** (settled 28 November: his mark)
+"For each" stays where a long rule follows the count (his note: "'for each' is still correct in
+certain scenarios, such as 'For each stack, {long explanation}.'").
 - "a point a stack" → "1 per stack"
 
-**26. Repeat the noun.**
-- "a machine's as the player's turn ends, a foe's as its own turn does" → "a Frame's Empowered at the end of your turn, and a Sprite's at the end of its own turn"
+**26. Repeat the noun, a sentence each.** (settled 28 November: his mark, with his change)
+Two facts are two sentences, each naming its own noun, so no clause leans on another's words
+(his: "This should be two independent sentences. Avoid extended prose where the ambiguities of
+language can cause even the slightest confusion").
+- "a machine's as the player's turn ends, a foe's as its own turn does" → "A Frame's Empowered halves at the end of the Frames' turn. A Sprite's Empowered halves at the end of its own turn."
 
-**27. A move's line keeps its voice.**
-The flavour stays as written. Any rule it states follows these rules, and by rule 11 a status it
-lays is named, not explained.
-- "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Bloodlust: every Sprite, itself included, gains 2 Empowered."
+**27. A move's line is its rule.** (settled 28 November: his mark, with his change; 29 November, his word)
+No prose: the flavour leaves a move's lines (his, 29 November: "That's the prose we should be
+cutting. That's flavour text, if we decide to add that to moves"), so a move's flavour, if moves
+get one, is a text of its own. Its rule follows these rules, and by rule 11 a status it lays is
+named, not explained. A group says whom it holds and no more: Every Sprite takes in the
+one that moves (his: "'itself included' not needed. It says Every, not Other, so no more needs be
+said"). A move's name is its Sprite's own, so moves that work alike need not share one (his, 28
+November: "the move is part of their identity. It's not Pokemon").
+- "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)
 The lore stays word for word, and advice is cut entirely.
 
-**29. Retired words leave.**
+**29. Retired words leave.** (settled 28 November: his mark)
 These follow from rulings he has already made: shields and vents as pieces (but the Musk Ox's
 reload and machines in design), overshield, Retaliate, a chassis's cooling, "braces" (Armoured),
 "burning" for Ablate, "enemy", "falls"; and since, "foe" and "machine" (rule 1), "blow", "strike"
-and "shot" (rule 21), and "take N damage" (rule 39).
+and "shot" (rule 21), "take N damage" (rule 39), and "entry": what the die shows is a component
+(his, 29 November: "Go with component everywhere"), and an empty hardpoint comes up blank.
 
 ### Timing
 
@@ -225,14 +283,15 @@ rule says exactly when it acts. "These are not replacements for actual code hook
 Spread, Penetrate, Instant and "Ignores Armour" are always on, so they are written bare.
 - "Penetrate" → "Also hits all other Sprites in the same column, dealing {N} damage."
 
-**31. A use's events, in order.** (settled 22 November: his words, Commit and Resolve)
+**31. A use's events, in order.** (settled 22 November: his words, Commit and Resolve; 29 November, his word, both sides)
 *Commit*: the target is chosen, before any hit. *On Hit* and *When Hit*: as each hit lands.
 *After Hit* and *After Being Hit*: once that hit's damage is known. *Resolve*: every hit done;
-riders land here, so no hit of a use feeds on what the use lays.
+riders land here, so no hit of a use feeds on what the use lays. A Sprite's move is a use with the
+same events ("Build the Resolve"): its riders land at its Resolve.
 
 **32. When a status acts.** (settled 22 November: his word)
-Turn Start, Turn End, Round End, and when it is consumed ("When Hit: If targeted, consume to
-double damage received").
+Turn Start, Turn End, Round Start, Round End, and when it is removed ("Hit By Weapon: If targeted, double damage
+received before applying defensive effects, then remove Shocked").
 
 **33. Conditions.** (settled 22 November: his word)
 Inside the line: "If any Sprite hit was defeated", "If damage dealt", "If targeted". The extra hits
@@ -245,13 +304,15 @@ of Spread and Penetrate fire every event but the target's.
 
 ### Phrases
 
-**35. Common phrases.**
-"If a weapon was used" on what a weapon's use spends, "If this was an attack" where either side's
-attack spends it; "When it would gain X: Prevent it" for what stops a status landing; "Cannot be
-cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24); X and Y for an
-entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry"); "Only X
-available." gave way to "Fixed: X" for a die held to one component (24 November).
-- "Resolve: If triggered, reduce stacks by 1." → "Resolve: If a weapon was used, reduce stacks by 1."
+**35. Common phrases.** (settled 29 November: his words)
+A piece's own rule is written in line on the piece, no term standing for it (his, 29 November, of
+Consumes: "It probably doesn't need to be, it's self evident I think, and better explained in line
+as a special effect"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
+line says "if a weapon was used"; "When it would gain X: Prevent it" for what stops a status
+landing; "Cannot be cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24);
+X and Y for an entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry");
+"Only X available." gave way to "Fixed: X" for a die held to one component (24 November).
+- "Hit: If a weapon, consume all stacks of the named status on the Sprite hit. +{N} damage per stack consumed." (Consumes) → the Backdraft Charge's own line, "Hit: +1 damage per Ablate on the Sprite hit, then remove all Ablate."
 
 **36. A reach over every Sprite targets the field.** (settled 24 November: his word)
 "A weapon that hits every sprite, for that reason, should probably be coded as none are targeted,
@@ -262,13 +323,17 @@ hits (`docs/rules.md`, Every Foe).
 "You're still writing prose and not technical lines": a line states the rule, no "its" and no
 clause it can do without. A status's trigger lives on what grants it: the Nemesis's passive says
 "Turn Start: If at Max Heat or higher, remove all Debuffs and gain Rage.", and Rage says what it
-does.
-- "Its Knuckles of Fury are its only component, and gain Instant." → "Only Knuckles of Fury available." (Rage) and "During Rage, gain Instant." (the Knuckles)
+does. So a status never grows itself: its stacks come from what lays them, which says so (his,
+27 November, of Paradox: "I don't think stacks should be able to multiply themselves, so it
+should be the baboon applying it, as the source").
+- "Its Knuckles of Fury are its only component, and gain Instant." → "Fixed: Knuckles of Fury" (Rage) and "During Rage, gain Instant." (the Knuckles)
 - "Cannot reboot by choice." → "Reboot disabled."
+- "When another Debuff is applied: Gain 1 stack per stack applied." (Paradox) → the line leaves the tip; the Baboon's passive lays the stacks
 
-**38. Game nouns are capitalised.**
+**38. Game nouns are capitalised.** (settled 28 November: his mark)
 His lines of 24 November write Heat, Max Heat, Debuffs and Reboot with capitals, beside Armour
-and Max HP: so do Shield, Hull, HP, Buff and Debuff. "Damage" stays lowercase, as his lines have it.
+and Max HP: so do Shield, Hull, HP, Weapon, Equipment, Buff and Debuff (his, 29 November: "Add
+Weapon, Equipment, Buff, and Debuff to the capital list"). "Damage" stays lowercase, as his lines have it.
 
 ### Damage
 
@@ -315,18 +380,18 @@ its source follows from where it comes from, so a line names only what differs:
   part of the grant or not. And note that this lets us get rid of 'on' and simplify our verbs a lot
   to be more clear"). The game draws a block in from the line above, beside a bar. "Attacks Gain"
   where a Sprite may carry the status (rule 21: an attack is a weapon's use or an attack move),
-  "Weapons Gain" where only a Frame does, "Uses on a Sprite Gain" for a weapon's or equipment's use
-  on a Sprite, a piece's name for one piece ("Inertia Drill Gains"). A component's own hit is
+  "Weapons Gain" where only a Frame does, "Weapons and Debuffs Gain" for a weapon's or a debuff's use
+  on a Sprite (his, 29 November: "That should say 'Weapons and Debuffs'"), a piece's name for one piece ("Inertia Drill Gains"). A component's own hit is
   "Hit:" too (Lure). "On Weapon Hit", a day old, goes with "On Hit".
 - *Hit By Weapon* labels what only a weapon's hit sets off on the unit hit, so an equipment's hit
   never reads as one (his: "I was avoiding the nuance between a weapon hit and an equipment hit
   ... We should use 'Hit By Weapon:' and 'On Weapon Hit:' where applicable"). When Hit stays for
   every hit: a Sprite's attack on a Frame, an equipment's hit.
-- A rider names whom it lands on: "to each unit hit", "to each Sprite hit" or "to each Frame hit"
-  (his: "Some keywords are missing 'to all targets hit' which I thought was implied but now think
-  is worth the extra words"), in rule 7's words, since *the target* is the one unit a use is aimed
-  at and only its hit is Targeted (rule 40).
+- A rider names whom it lands on, first: "Each unit hit gains", "Each Sprite hit gains" or "Each
+  Frame hit gains" (his: "Some keywords are missing 'to all targets hit' which I thought was
+  implied but now think is worth the extra words"; "target -> effect", rule 16), in rule 7's words,
+  since *the target* is the one unit a use is aimed at and only its hit is Targeted (rule 40).
 - "On Hit: -1 damage dealt per stack ({N})." (Sapped) → "Attacks Gain: / Hit: -1 damage dealt per stack ({N})."
-- "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Reduce stacks to 0."
-- "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: Consume all stacks."
-- "Resolve: Apply {N} Brittle per hit." → "Resolve: Apply {N} Brittle per hit to each unit hit."
+- "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Remove all Spun Up."
+- "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo."
+- "Resolve: Apply {N} Brittle per hit." → "Resolve: Each unit hit gains {N} Brittle per hit."

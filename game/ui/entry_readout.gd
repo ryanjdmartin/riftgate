@@ -91,7 +91,7 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 			out.append(marked(text_line("state", str(st[0])), [st[1]]))
 		else:
 			out.append(text_line("state", str(st)))
-	var codex := str(comp.get("codex", ""))
+	var codex := Templates.with_self(str(comp.get("codex", "")))   # {self}: the Frame whose die it is, by name (Templates.self_name)
 	if not codex.is_empty():
 		out.append(text_line("codex", codex))
 	out.append_array(effects_of(f, shown, base, cooldown))
@@ -407,6 +407,8 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 			whom = everyone   # the term, as a blow at every machine says it
 		elif key == "any_machine":
 			whom = at_target if live and not target.is_empty() else _anyone(word_for)
+		elif live and not target.is_empty() and Foe.ALLY_PICKED.has(str(a.get("effect", ""))):
+			whom = target   # in a fight, its pick among its own, drawn as the round opened (26 November)
 		else:
 			whom = Templates.say("foe_target." + key)
 		out.append(text_line("effect", kind, "attr"))
@@ -415,17 +417,16 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(text_line("effect", Templates.say("move.last_act"), "attr"))   # its last act (15 October)
 	if bool(a.get("once", false)):
 		out.append(text_line("effect", Templates.say("move.once"), "attr"))   # a special used once (30 October)
+	if Foe.climbs(a):
+		out.append(text_line("effect", Templates.say("move.climbs"), "attr"))   # a climb (29 November): Aloft on the ground, the hit the next turn
 	var count := Foe.countdown_of(a)
 	if count > 0:
-		var left := f.charge if live and f.gathering() and f.pending.get("id", "") == a.get("id", "") else count
+		# A move a Countdown counts toward (29 November): the stacks it starts at, or in a fight the
+		# stacks left while its count runs.
+		var left := f.charge if live and f.counting() and str(f.pending.get("id", "")) == str(a.get("id", "")) else count
 		out.append(text_line("effect", Templates.say("move.countdown", {"n": left}), "attr"))
-	# A follow-up (30 October): the pair says itself, so the second never reads as a move of the roll.
-	var follows := str(a.get("then", ""))
-	if not follows.is_empty():
-		out.append(text_line("effect", Templates.say("move.then", {"move": _move_name(f, follows)}), "attr"))
-	for o in f.actions:
-		if str(o.get("then", "")) == str(a.get("id", "")) and not str(a.get("id", "")).is_empty():
-			out.append(text_line("effect", Templates.say("move.only_after", {"move": str(o.get("name", ""))}), "attr"))
+	# A follow-up pair says nothing of itself (Ryan, 29 November, of the "Then" line and the Committed
+	# chip: "Drop both"): the rhythm is the player's to learn, each move's intent shown in its round.
 	var whens := Foe.whens_of(a)
 	if not whens.is_empty():
 		var said := ""

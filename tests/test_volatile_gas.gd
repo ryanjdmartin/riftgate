@@ -20,8 +20,9 @@ const GAS := "gassed"
 const PLAIN := ["ablating", "brittled", "cryoed", "exposure", "sapped", "shocked", "suppressed", "vitriol"]
 const NEEDLES := {"id": "test_needles", "name": "Test Needles", "description": "", "effects": [
 	{"trigger": "static", "effect": "needles", "status": "sonic_needle", "at": 3, "chain": 2}]}
+## A Paradox meter, a stack for every debuff stack gained; the count is Paradox's own (its status's).
 const METER := {"id": "test_meter", "name": "Test Meter", "description": "", "effects": [
-	{"trigger": "on_foe_status", "effect": "paradox", "value": 3}]}
+	{"trigger": "on_foe_status", "effect": "paradox"}]}
 ## A drum's rewrite (the shape a passive may force on every weapon and equipment aimed at a foe),
 ## its spray at the front rank.
 const DRUM := {"id": "test_drum", "name": "Test Drum", "description": "", "effects": [
@@ -278,9 +279,10 @@ func test_a_needle_it_becomes_is_its_machines_the_bolt_at_its_count() -> void:
 func test_a_paradox_it_becomes_is_its_meters_the_stun_at_its_count() -> void:
 	var foe := _foe()
 	var sk := _fight([_mech(Die.single(Face.blank()), METER)], [foe])
-	_lay(foe, "paradox", 1)
+	var count := int(Effects.STATUS["paradox"]["count"])
+	_lay(foe, "paradox", count - 2)
 	sk._gas_becomes(foe, "paradox")
-	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "a stack of the meter")
+	assert_eq(Effects.stacks_of(foe, "paradox"), count - 1, "a stack of the meter")
 	sk._gas_becomes(foe, "brittled")
 	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "a debuff it became is a debuff gained: the meter counts it, and at its count the stacks go")
 	# As the round ends whatever a stack becomes brings a foe at the meter's count less one to it,
@@ -289,7 +291,7 @@ func test_a_paradox_it_becomes_is_its_meters_the_stun_at_its_count() -> void:
 	for s in range(1, 41):
 		var f := _foe()
 		var fight := _fight([_mech(Die.single(Face.blank()), METER)], [f], s)
-		_lay(f, "paradox", 2)
+		_lay(f, "paradox", count - 1)
 		_lay(f, GAS, 1)
 		fight.end_round()
 		if not fight._suppressed_through(f, fight.round + 1):

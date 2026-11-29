@@ -344,8 +344,7 @@
     "effects": [
      {
       "trigger": "on_foe_status",
-      "effect": "paradox",
-      "value": 5
+      "effect": "paradox"
      }
     ]
    },
@@ -613,9 +612,7 @@
      {
       "trigger": "static",
       "effect": "needles",
-      "status": "sonic_needle",
-      "at": 3,
-      "chain": 2
+      "status": "sonic_needle"
      }
     ]
    },
@@ -750,7 +747,7 @@
      },
      "steps": [
       {
-       "description": "The first strike from this machine on a Brittle foe each turn is Rapid.",
+       "description": "The first strike from {self} on a Brittle foe each turn is Rapid.",
        "effects": [
         {
          "trigger": "static",
@@ -796,7 +793,7 @@
      },
      "steps": [
       {
-       "description": "This machine's weapon strikes count Brittle twice.",
+       "description": "{self}'s weapon strikes count Brittle twice.",
        "effects": [
         {
          "trigger": "static",
@@ -1151,15 +1148,13 @@
       "trigger": "on_skirmish_start",
       "effect": "stack_status",
       "value": "overcharged",
-      "per_stack": "essence",
-      "stack_step": 5
+      "per_stack": "essence"
      },
      {
       "trigger": "on_round_kill",
       "effect": "stack_status",
       "value": "overcharged",
-      "per_stack": "essence",
-      "stack_step": 5
+      "per_stack": "essence"
      }
     ]
    },
@@ -1200,7 +1195,7 @@
    "passive": {
     "id": "exothermic_suite",
     "name": "Exothermic Suite",
-    "description": "Heat is the suite's power. Every stack this machine applies, to a foe, an ally or itself, is one deeper for every 5 heat it carries. Numbed excepted, as always.",
+    "description": "Heat is the suite's power. Every stack {self} applies, to a foe, an ally or itself, is one deeper for every 5 heat it carries. Numbed excepted, as always.",
     "effects": [
      {
       "trigger": "on_stack",
@@ -1326,7 +1321,7 @@
        ]
       },
       {
-       "description": "Its Beam Shield becomes the Beam Buckler, granting Barrier, Ward and Parry; its Aile Booster becomes the Aile Blitzer, its next weapon fired ignoring armour as well.",
+       "description": "Its Beam Shield becomes the Beam Buckler, granting Barrier, Ward and Buckler Up; its Aile Booster becomes the Aile Blitzer, its next weapon fired ignoring armour as well.",
        "effects": [
         {
          "trigger": "static",
@@ -1334,7 +1329,7 @@
          "id": "beam_buckler",
          "slot": "shield",
          "name": "Beam Buckler",
-         "description": "Gain Barrier, Ward, and Parry.",
+         "description": "Gain Barrier, Ward, and Buckler Up.",
          "riders": [
           {
            "trigger": "static",
@@ -1351,7 +1346,7 @@
           {
            "trigger": "static",
            "effect": "self_status",
-           "status": "parry",
+           "status": "buckler_up",
            "value": 1
           }
          ]
@@ -2308,7 +2303,7 @@
    "passive": {
     "id": "quick_turn_avionics_relay",
     "name": "Quick-turn Avionics Relay",
-    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to an entry of the other kind. Its second action may be a reboot.",
+    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to a component of the other kind. Its second action may be a reboot.",
     "effects": [
      {
       "trigger": "static",
