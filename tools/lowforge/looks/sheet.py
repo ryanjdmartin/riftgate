@@ -16,7 +16,8 @@ A module's SHEET:
              "out": "docs/looks/minerva_siege.png", "cell": (320, 320),
              "rows": [{"model": "mnlook_siege", "label": "The H-tank", "views": ["codex", "above", ("side", 90, 8)]}]}
 
-A view is a name from VIEWS below or (label, yaw, pitch); a row may carry its own "cell". Yaw 0 is
+A view is a name from VIEWS below or (label, yaw, pitch), or (label, yaw, pitch, {joint: degrees})
+to shoot it with that joint turned to its left, as the game aims a turret; a row may carry its own "cell". Yaw 0 is
 head on, 45 the codex's front three-quarter, 90 its flank with the nose to the right and 180 its
 tail; the pitch is the camera's tilt down, so 180 and 75 are from above, nose up. `--project` builds, imports and renders in
 another copy of the project (its own .godot), so several rounds built side by side never meet in one
@@ -106,18 +107,20 @@ def main():
             w, h = r.get("cell", sheet.get("cell", (320, 320)))
             maker = getattr(getattr(module, r["model"]), "maker", "minerva")
             for v in r["views"]:
-                label, yaw, pitch = VIEWS[v] if isinstance(v, str) else v
+                v = VIEWS[v] if isinstance(v, str) else v
+                label, yaw, pitch = v[:3]
+                pose = [str(x) for pair in (v[3].items() if len(v) > 3 else ()) for x in pair][:2]   # one joint and its turn
                 png = os.path.join(work, "%s_%d_%d.png" % (r["model"], len(cells), ri))
                 ok, out = run(wrap + [godot, "--path", project, "--rendering-method", "gl_compatibility", "--resolution", "360x640",
                                       "-s", "tools/lowforge/looks/look_shot.gd", "--", r["model"], maker, png,
-                                      str(yaw), str(pitch), str(int(w)), str(int(h))], cwd=project, seconds=180)
+                                      str(yaw), str(pitch), str(int(w)), str(int(h))] + pose, cwd=project, seconds=180)
                 if not ok or not os.path.exists(png):
                     print(out[-2000:])
                     sys.exit("sheet: %s did not render (%s)" % (r["model"], label))
                 cells.append((ri, "%s: %s" % (r["label"], label) if r.get("label") else label, png))
                 if a.raw:
                     os.makedirs(a.raw, exist_ok=True)
-                    shutil.copy(png, os.path.join(a.raw, "%s_%s.png" % (r["model"], label.replace(" ", "_"))))
+                    shutil.copy(png, os.path.join(a.raw, "%s_%s%s.png" % (r["model"], label.replace(" ", "_"), "_turned" if pose else "")))
     finally:
         if not a.keep:
             folder = os.path.join(project, "art", "models")

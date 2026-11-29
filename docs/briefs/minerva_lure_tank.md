@@ -104,6 +104,11 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual
   launch animation would have the launch platform rise up from within the bay for the drone to
   take off from, and sink back in once it docks."
+- 29 November, round seven, four questions: "Does the turret actually rotate? Can the sliding
+  doors slide INTO the body, so that they're slightly inset when closed instead of outset? And
+  not in livery colours. Can the livery stripes on the outer treads be raised armour panels like
+  on the guns? How would the turret look with its top face made level, or at least not so much
+  of a rise to the prongs?"
 
 ## The kit, decided
 
@@ -138,7 +143,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET9`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET10`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -287,14 +292,35 @@ platform down, the Drone docked), then shut (the halves met over the Drone) and 
 platform at the roof on four rams, the Drone clear to take off). The model's joints are named
 for the act to come: `door_l`, `door_r`, `lift`.
 
+His four questions are above, and round eight answers each on the sheet.
+
+**Round eight** (29 November; `docs/looks/minerva_white_rhino10.png`, `SHEET10`):
+
+- **The turret turns.** It stands on a joint at its ring, and the game's view already turns such
+  a joint onto a target before a spend (`MechView3D.aim_at`), so the built machine traverses to
+  throw its field; the hull's own guns do not ride it and aim with the hull. It has the room all
+  the way round: its body passes the casemates by a unit, and the prongs pass over their
+  periscopes, lowered for it, by 0.8. The sheet's last row shoots it turned 40 degrees (the look
+  tools take a joint and a turn now).
+- **Pocket doors.** The bay's two halves run back into the turret's body and are plain steel:
+  shut, they sit a little under the roof's plane inside a dark rebate, their meeting edges
+  striped; open, only a sliver of each one's edge shows in its slot. No rail stands on the roof.
+- **Raised panels on the treads.** Every skirt plate is steel, and the livery stands on them as
+  raised armour panels, two a side, as the casemates wear their bands. The rear measures 72.4
+  over them to the front's 70.4.
+- **The turret's top.** Level with the prongs' tops from its bustle forward, the yoke over their
+  roots gone into the roof, for Q's prongs and for P's; and, beside it, a low rise of 1.5 to Q's
+  prongs where round seven had 3.5.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
    guns, with K's full-width bumper, the hood's vents flush, the third mount coming out of the
    hood ("Hood mount yes") and the rear as wide as the front or a little more; the turret's
    sides square with the treads, the prongs set in toward the centre; the Drone's bay under two
-   sliding halves, the Drone on a lift. Open on round seven's sheet: the prongs ("probably"), P's
-   size or Q's ("I don't hate Q"), and whether the turret's sides stand where he meant.
+   sliding halves, the Drone on a lift. Open on round eight's sheet: the prongs ("probably"), P's
+   size or Q's ("I don't hate Q"); the turret's top, level or a low rise; whether the turret's
+   sides stand where he meant; and his word on the pocket doors and the treads' raised panels.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
    the best"); its finish waits on the model.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
