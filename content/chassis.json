@@ -2240,7 +2240,7 @@
    "passive": {
     "id": "quick_turn_avionics_relay",
     "name": "Quick-turn Avionics Relay",
-    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to an entry of the other kind. Its second action may be a reboot.",
+    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to a component of the other kind. Its second action may be a reboot.",
     "effects": [
      {
       "trigger": "static",

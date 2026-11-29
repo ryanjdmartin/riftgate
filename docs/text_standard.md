@@ -263,7 +263,8 @@ The lore stays word for word, and advice is cut entirely.
 These follow from rulings he has already made: shields and vents as pieces (but the Musk Ox's
 reload and machines in design), overshield, Retaliate, a chassis's cooling, "braces" (Armoured),
 "burning" for Ablate, "enemy", "falls"; and since, "foe" and "machine" (rule 1), "blow", "strike"
-and "shot" (rule 21), and "take N damage" (rule 39).
+and "shot" (rule 21), "take N damage" (rule 39), and "entry": what the die shows is a component
+(his, 29 November: "Go with component everywhere"), and an empty hardpoint comes up blank.
 
 ### Timing
 

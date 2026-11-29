@@ -584,7 +584,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 22 (published), 29 November: his marks of the 28th and four rounds of his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line; open: the Countdown's landing): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 23, 29 November: his marks of the 28th and four rounds of his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry"; open: the Countdown, kept only where thematic and really lethal): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,

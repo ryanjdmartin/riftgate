@@ -259,7 +259,7 @@ func test_a_tip_fills_the_sum_its_unit_carries() -> void:
 func test_every_tip_keeps_the_standards_shape() -> void:
 	var db := ContentDB.load_default()
 	var gone := RegEx.new()
-	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled)\\b")
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")   # "entry" since 29 November: "Go with component everywhere"
 	# Damage lands three ways, each its verb (Ryan, 24 November: "I like hit for N, suffer N damage,
 	# and lose N hull as the format examples that we want"): "take N damage" says none of them.
 	var took := RegEx.new()

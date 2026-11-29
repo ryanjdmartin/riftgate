@@ -170,24 +170,24 @@ want."
 
 ### Open since 29 November
 
-**The Countdown's landing.**
-His note of 29 November: "It doesn't need the first line, and the second line needs to name the
-move, not say 'the move lands.' Landing on the next turn is so confusing to a player, what does
-that mean? It uses the sprites turn? It just happens at the start of turn? If it's zero, it
-disappears, so any indication of what happened is gone?" As built, the count ticks at the Resolve
-of each turn its Sprite gathers, and the move lands on the first turn after the count reaches 0,
-in its Sprite's place in the strike order, as that turn's move; the chip goes at 0, so through the
-landing round only the intent shows it. Either way the move is its Sprite's move that turn, a
-Suppress holds the count, and the tip names the move (the move's name on a Sprite's chip, "the
-move" in the list). The Lancer's Jump, which lands the round after it is announced:
-- **A:** The count takes in the landing turn, and the move lands the moment it reaches 0. Round 1:
-  Countdown 2, its turn takes it to 1. Round 2: its turn takes it to 0, and Jump lands. "Resolve:
-  Reduce Countdown by 1. / At 0: Jump lands." Every number shown rises by one; nothing lands sooner
-  or later.
-- **B:** The count is the turns before the landing, and the chip stays up at 0 through the landing
-  round. Round 1: Countdown 1, its turn takes it to 0. Round 2: Countdown 0, and Jump lands on its
-  turn. "Resolve: Reduce Countdown by 1. / At 0: Jump lands on its turn." The numbers stay; the 0
-  still asks which turn.
+**The Countdown.**
+His note of 29 November: "My issue with countdown as such a ubiquitous thing is: 1. UI clutter 2.
+The same hand-holding that the codex used to do, telling the player what to do 3. It takes away an
+avenue of player mastery, the knowledge aspect that makes roguelikes fun. I think for some thematic
+things, it makes sense, like the Tonberry stab, since it literally does that in the the game. But to
+earn that, it needs to be REALLY lethal." Seventeen moves carry one today. The lean: it stays on the
+few whose count is their fantasy and whose blow is lethal (the Pilgrim's Chef's Knife, his example;
+his call on the Augur's Omen, the Reaper's Death's Knell and the Obsidian Tyrant's Firestorm, which
+counts from five), its tip "Resolve: Reduce Countdown by 1. / At 0: {move} lands.", the count taking
+in the landing turn. The rest become a wind-up move and its strike, a pair the engine already runs
+(Collect, then Borrowed Blade): this round's intent shows the wind-up, the next round's the strike,
+and no chip counts it; a longer wind-up is its move again. Their counterplay moves with them: a
+Suppress or a Disrupt on the wind-up breaks the pair, where today a Suppress holds a count and a
+Disrupt breaks it off. A pair also says itself today, "Then X, next round" on the wind-up's readout
+and a Committed chip through the strike's round.
+- **A:** A pair shows its intents alone: the "Then" line and the Committed chip go, the rhythm the
+  player's to learn.
+- **B:** A pair keeps the "Then" line, read on a tap, and loses the chip.
 
 ### Settled 29 November
 
@@ -398,3 +398,7 @@ would consider shield to be damage prevention"), his line back as he wrote it. P
 hit for now ("I think we try Parry like this and if the rifle is busted like I thought, or multi
 hit weapons are just crazy, we dial it back"). Collect says "component" and "If ... Otherwise ...".
 Asked: "So countdown is just a telegraph? Do we even need it?"
+
+**29 November, in chat**, the sixth round. "Component" everywhere in shown text, "entry" retired
+("Go with component everywhere"), an empty hardpoint coming up blank. The Countdown kept only for
+thematic moves that are really lethal; the rest's form is a call (section 4).

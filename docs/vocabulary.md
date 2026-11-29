@@ -32,7 +32,7 @@ Nothing reduces or adds to it. | implemented |
 | **Armour** | A chassis number taken off every blow that reaches the hull, flat, never a percentage: a blow on bare hull and what passes a shield alike. A blow at or under the armour does nothing to the hull. Shield is not armoured: a blow on shield costs the shield its full damage. | implemented |
 | **Ore** | Machine store, the Honey Badger's hopper: every foe its weapons damage puts an Ore in it, up to three, and every raise its upgrades grant adds to that. Its Bullion Fragmenter empties it, a strike for every Ore, and puts none back. Lasts the skirmish; never decays, and no cleanse or Purge touches it. | implemented |
 | **Muster** | Machine store, the Swallowtail's: a charge its Integrated components spend for their charged forms. Every die that rolls fills it a sliver, about thirty rolls a charge, and a kill by its own guns five rolls' worth; stored up to its cap. Starts each fight empty and never decays; a store, so no Purge touches it. With a charge up, its Integrated components go out charged unasked, unless the charged form has nowhere to land; then the plain form goes out and the charge waits. | implemented |
-| **Ammo** | The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, an entry that is both 3, once. With too little left, a gun cannot be spent (DRY). | implemented |
+| **Ammo** | The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, a component that is both 3, once. With too little left, a gun cannot be spent (DRY). | implemented |
 | **Momentum** | Maximum 10.
 Gained by Burrowed and Applied Momentum.
 Drained by Applied Momentum. | implemented |
@@ -41,10 +41,10 @@ Drained by Applied Momentum. | implemented |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Component** | A piece of kit on a machine, and one entry on its die. There is no generic kit: every entry on a die is a component, or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do. | implemented |
+| **Component** | A piece of kit on a machine, shown on its die. There is no generic kit: everything on a die is a component or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do. | implemented |
 | **Hardpoint** | A free slot on the chassis. Any component fits any hardpoint. On the model a hardpoint is a socket where the component mounts. | implemented |
 | **Integrated component** | A component built into the chassis. Always on the die and uses no hardpoint. Cannot be removed, sold or built. No other Frame carries it. | implemented |
-| **Empty hardpoint** | A hardpoint with nothing in it is an entry on the die that does nothing when it comes up. Nothing fills it for you. | implemented |
+| **Empty hardpoint** | A hardpoint with nothing in it comes up blank on the die and does nothing. Nothing fills it for you. | implemented |
 | **Module** | Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two, three on the Clydesdale), and a module is never spent: it is always working. | implemented |
 
 ## Component Kind
@@ -65,18 +65,18 @@ Resolve: The target and the second target swap places. Massive Sprites cannot mo
 | **Shield cost** | Commit: Lose {N} Shield.
 Cannot be used without enough Shield. | implemented |
 | **Targets** | Which Frames a component can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
-| **Cooldown** | Resolve: The used entry goes dark for the rest of the round and the next {N} rounds. | implemented |
+| **Cooldown** | Resolve: The used component goes dark for the rest of the round and the next {N} rounds. | implemented |
 | **Gather** | Resolve: Every other Sprite's Mine merges into the target's Mine. | implemented |
 | **Detonate** | Resolve: The target's Mine goes off, including what the detonating use adds to it. | implemented |
 | **On itself** | Resolve: {self} gains the status shown. Where shown: once per Sprite hit, up to the cap shown. | implemented |
-| **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different entry. It can act again. | implemented |
-| **Rolls its die** | Resolve: The target's die rerolls onto a different entry. A used die cannot reroll. | implemented |
+| **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different component. It can act again. | implemented |
+| **Rolls its die** | Resolve: The target's die rerolls onto a different component. A used die cannot reroll. | implemented |
 | **Rerolls a kill** | Resolve: If any Sprite hit was defeated, gain {N} rerolls. | implemented |
 | **Grants a reroll** | Resolve: Gain {N} rerolls. | implemented |
-| **Vents all** | Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the entry. | implemented |
-| **Fires the shield** | Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the entry. | implemented |
+| **Vents all** | Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the component. | implemented |
+| **Fires the shield** | Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the component. | implemented |
 | **Passes heat** | Resolve: Move all of {self}'s Heat to the target. The target gains 1 stack of the shown status per Y Heat moved, rounded down. | implemented |
-| **Grows with missing HP** | Commit: +X damage per Y HP the target is missing, as shown on the entry. | implemented |
+| **Grows with missing HP** | Commit: +X damage per Y HP the target is missing, as shown on the component. | implemented |
 | **Finisher** | Commit: If the target is at or below half Max HP, double base damage. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
@@ -113,11 +113,11 @@ Cannot be used without Ore. | implemented |
 | **Brittle** | Resolve: Each unit hit gains {N} Brittle per hit. | implemented |
 | **Sap** | Resolve: Each Sprite hit gains {N} Sapped per hit. | implemented |
 | **Chain** | Resolve: All Sprites with Shock lose {N} HP. | implemented |
-| **Rapid** | Resolve: Reroll the die for free, never onto the Rapid entry. The Rapid entry goes dark for the rest of the round. | implemented |
-| **Instant** | Resolve: Reroll the die for free. May land on the Instant entry again. | implemented |
-| **Jam** | Resolve: The entry shown by each Frame hit gains Jammed. | implemented |
-| **Destroy** | After Hit: If Hull damage was dealt, destroy the entry the target's die shows. | implemented |
-| **Corrupt** | Resolve: The entry shown by each Frame hit gains {N} Corrupted per hit. | implemented |
+| **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round. | implemented |
+| **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
+| **Jam** | Resolve: The component shown by each Frame hit gains Jammed. | implemented |
+| **Destroy** | After Hit: If Hull damage was dealt, destroy the component the target's die shows. | implemented |
+| **Corrupt** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
 
@@ -162,7 +162,7 @@ Turn Start: Remove all Armoured. | implemented |
 Shield Broken: Remove all Hardened Light. | implemented |
 | **Primed** | Attacks Gain:
   Resolve: Each unit hit gains 1 Ablate per hit, then reduce stacks by 1. | implemented |
-| **Jammed** | The Jammed entry comes up blank.
+| **Jammed** | The Jammed component comes up blank.
 Reboot: Remove Jammed. | implemented |
 | **Corrupted** | Commit: Suffer 3 damage per stack ({N}).
 Reboot: Remove all Corrupted. | implemented |
@@ -207,7 +207,7 @@ Turn Start: Remove Buckler Up. | implemented |
 Round End: Remove Essence Flare. | implemented |
 | **Brittle** | When Hit: +1 damage received per stack ({N}).
 Turn Start: Reduce stacks by half, rounded down. | implemented |
-| **Destroyed component** | The destroyed entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not. | implemented |
+| **Destroyed component** | The destroyed component is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not. | implemented |
 | **Mine** | Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
 When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented |
 | **Rage** | Immune to all Debuffs.

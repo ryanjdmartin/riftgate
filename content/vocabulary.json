@@ -433,7 +433,7 @@
    "id": "rapid",
    "category": "keyword",
    "name": "Rapid",
-   "codex": "Resolve: Reroll the die for free, never onto the Rapid entry. The Rapid entry goes dark for the rest of the round.",
+   "codex": "Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round.",
    "status": "implemented",
    "design": {
     "holes": "Its limiter is its own switch-off, the entry dark for the rest of the round (Ryan, 12 November: \"rapid gets its innate cooldown zero back without the explicit display\"), which no cleanse lifts; a Rapid vent is never below tier three and a Rapid shield never below tier two (the bible's Rapid row)."
@@ -443,7 +443,7 @@
    "id": "instant",
    "category": "keyword",
    "name": "Instant",
-   "codex": "Resolve: Reroll the die for free. May land on the Instant entry again.",
+   "codex": "Resolve: Reroll the die for free. May land on the Instant component again.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 12 November: \"the rapid no cooldown pieces change to a new keyword: Instant (reroll after use, can land on itself)\". Every Instant piece carries a limiter, which the validator holds content to: a cooldown, heat, Volatile or a shield cost, or the store a charged form spends; a piece locked on a stepping die has the cylinder's odds (the Spin-Up's), and a piece Instant only while its machine rages has its heat (the Nemesis's Knuckles of Fury). An entry is Rapid or Instant, never both."
@@ -453,7 +453,7 @@
    "id": "jam",
    "category": "keyword",
    "name": "Jam",
-   "codex": "Resolve: The entry shown by each Frame hit gains Jammed.",
+   "codex": "Resolve: The component shown by each Frame hit gains Jammed.",
    "status": "implemented",
    "design": {
     "holes": "Disable until 15 November (Ryan: \"Rename to Jammed\"); the rider follows the pattern, Jam lays Jammed."
@@ -463,7 +463,7 @@
    "id": "destroy",
    "category": "keyword",
    "name": "Destroy",
-   "codex": "After Hit: If Hull damage was dealt, destroy the entry the target's die shows.",
+   "codex": "After Hit: If Hull damage was dealt, destroy the component the target's die shows.",
    "status": "implemented",
    "design": {
     "holes": "No foe carries it (Ryan, 15 November: \"This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does."
@@ -503,7 +503,7 @@
    "id": "corrupt",
    "category": "keyword",
    "name": "Corrupt",
-   "codex": "Resolve: The entry shown by each Frame hit gains {N} Corrupted per hit.",
+   "codex": "Resolve: The component shown by each Frame hit gains {N} Corrupted per hit.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -755,7 +755,7 @@
    "id": "jammed",
    "category": "status",
    "name": "Jammed",
-   "codex": "The Jammed entry comes up blank.\nReboot: Remove Jammed.",
+   "codex": "The Jammed component comes up blank.\nReboot: Remove Jammed.",
    "status": "implemented",
    "design": {
     "holes": "Disabled until 15 November (Ryan: \"Rename to Jammed\"). The engine's own name for an entry switched off, by a jam or by a cooldown, stays disabled.",
@@ -1069,7 +1069,7 @@
    "id": "destroyed_component",
    "category": "status",
    "name": "Destroyed component",
-   "codex": "The destroyed entry is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.",
+   "codex": "The destroyed component is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.",
    "status": "implemented",
    "design": {
     "holes": "No foe carries Destroy yet, so nothing is destroyed in play (Ryan, 15 November: \"Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). The campaign's hangar screen is not built."
@@ -1695,7 +1695,7 @@
    "id": "cooldown",
    "category": "component_property",
    "name": "Cooldown",
-   "codex": "Resolve: The used entry goes dark for the rest of the round and the next {N} rounds.",
+   "codex": "Resolve: The used component goes dark for the rest of the round and the next {N} rounds.",
    "status": "implemented",
    "design": {
     "holes": "A price as heat is. Counted after the round of the spend since 12 November (Ryan: \"change the count so 1 is how I intended\"; the round of the spend counted from 14 October, when a weapon's 1 cost nothing, the die spent for the round anyway). The city's battlefield abilities count their own cooldowns in phases."
@@ -1735,7 +1735,7 @@
    "id": "ally_action",
    "category": "component_property",
    "name": "An ally's action",
-   "codex": "Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different entry. It can act again.",
+   "codex": "Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different component. It can act again.",
    "status": "implemented",
    "design": {
     "holes": "Its price is the lever if it reads as Rapid embodied in a machine (the bible's Kestrel row); the order is the play, the ally spending first."
@@ -1745,7 +1745,7 @@
    "id": "rolls_target",
    "category": "component_property",
    "name": "Rolls its die",
-   "codex": "Resolve: The target's die rerolls onto a different entry. A used die cannot reroll.",
+   "codex": "Resolve: The target's die rerolls onto a different component. A used die cannot reroll.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1775,7 +1775,7 @@
    "id": "component",
    "category": "kit",
    "name": "Component",
-   "codex": "A piece of kit on a machine, and one entry on its die. There is no generic kit: every entry on a die is a component, or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do.",
+   "codex": "A piece of kit on a machine, shown on its die. There is no generic kit: everything on a die is a component or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do.",
    "status": "implemented",
    "design": {
     "holes": "Multi-slot components were set aside as invisible complexity."
@@ -1805,7 +1805,7 @@
    "id": "empty_hardpoint",
    "category": "kit",
    "name": "Empty hardpoint",
-   "codex": "A hardpoint with nothing in it is an entry on the die that does nothing when it comes up. Nothing fills it for you.",
+   "codex": "A hardpoint with nothing in it comes up blank on the die and does nothing. Nothing fills it for you.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1945,7 +1945,7 @@
    "id": "vents_all",
    "category": "component_property",
    "name": "Vents all",
-   "codex": "Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the entry.",
+   "codex": "Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the component.",
    "status": "implemented",
    "design": {
     "holes": "Only the first shot of a chain fires the heat."
@@ -1955,7 +1955,7 @@
    "id": "spends_shield",
    "category": "component_property",
    "name": "Fires the shield",
-   "codex": "Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the entry.",
+   "codex": "Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the component.",
    "status": "implemented",
    "design": {
     "holes": "Its carrier the Buzzard's Shield-burner Cannon (Ryan, 18 November: it breaks the shield, and no zap rides it: \"It can't, since the shield will be empty\"). Never beside Vents all on one entry (the validator). The codex is a session's draft."
@@ -1975,7 +1975,7 @@
    "id": "power_per_missing",
    "category": "component_property",
    "name": "Grows with missing HP",
-   "codex": "Commit: +X damage per Y HP the target is missing, as shown on the entry.",
+   "codex": "Commit: +X damage per Y HP the target is missing, as shown on the component.",
    "status": "implemented",
    "design": {
     "holes": "Both numbers are the entry's own (power_per_missing and per_missing), placeholders."
@@ -2455,7 +2455,7 @@
    "id": "ammo",
    "category": "resource",
    "name": "Ammo",
-   "codex": "The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, an entry that is both 3, once. With too little left, a gun cannot be spent (DRY).",
+   "codex": "The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, a component that is both 3, once. With too little left, a gun cannot be spent (DRY).",
    "status": "implemented",
    "design": {
     "holes": "Never a buff, so no Purge reaches it. If ammo runs plentiful, the vents' and shields' reloads or the trickle come down."
