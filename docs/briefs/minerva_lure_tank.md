@@ -97,6 +97,13 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   Extending over the cab a bit, but not just longer, also thicker too - might mean changing the
   "turret" dimensions too. Make sure the rear section is either the same width as the front, or
   slightly more. Oh also I liked the twin-boom drone the best."
+- 29 November, round six: "I don't hate Q, but I would say for both that you should keep the
+  sides of the turret square with the treads and not grow it horizontally to fit the expanded
+  prongs, instead pushing them towards the center."
+- 29 November, the Drone's bay: "Instead of bay doors for the drone, it looks like we should have
+  room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual
+  launch animation would have the launch platform rise up from within the bay for the drone to
+  take off from, and sink back in once it docks."
 
 ## The kit, decided
 
@@ -131,7 +138,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET8`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET9`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -259,12 +266,35 @@ bay cut to it. The prongs and the turret that carries them are scaled up two way
 - **Q, bigger still.** Each prong 14 across and 13 deep, twice round five's section, their shoes
   over the glacis' foot; the turret 56 across, near the hull's 60, and 53 high.
 
+His read is above: Q not hated, and for both the turret's sides kept square with the treads, the
+prongs pushed toward the centre and the turret not grown across to fit them; then the bay's two
+halves to slide, and a launch platform to rise out of the bay.
+
+**Round seven** (29 November; `docs/looks/minerva_white_rhino9.png`, `SHEET9`): both sizes of
+prong on a turret whose width is the treads' and not the prongs'. "Square with the treads" is
+read as round five had it, the turret's sides standing over the middle of each tread (25.5 out
+now the treads are, 51 across) and running straight from bustle to face; his to correct if he
+meant their inner or outer edge. The prongs are set in toward the centre to fit (the gap between
+them 12 for P's and 11 for Q's, where round six had 15), and the cheeks outboard of their roots
+are gone, the turret's own corners doing their work. The turret still stands taller for the
+thicker prongs.
+
+The Drone's bay (`_lift_bay`): the turret's roof runs level over its bustle; two armoured halves
+slide apart across it on a rail ahead of the well and one behind (the roof has the room: each
+half 9.7 across, 10 of flat roof either side), their meeting edges striped; and the Drone stands
+on a platform on a lift. The sheet draws it open on the two main rows (the halves apart, the
+platform down, the Drone docked), then shut (the halves met over the Drone) and raised (the
+platform at the roof on four rams, the Drone clear to take off). The model's joints are named
+for the act to come: `door_l`, `door_r`, `lift`.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
    guns, with K's full-width bumper, the hood's vents flush, the third mount coming out of the
-   hood ("Hood mount yes") and the rear as wide as the front or a little more. Open on round
-   six's sheet: the prongs ("probably"), and their size and the turret's, P or Q or his.
+   hood ("Hood mount yes") and the rear as wide as the front or a little more; the turret's
+   sides square with the treads, the prongs set in toward the centre; the Drone's bay under two
+   sliding halves, the Drone on a lift. Open on round seven's sheet: the prongs ("probably"), P's
+   size or Q's ("I don't hate Q"), and whether the turret's sides stand where he meant.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
    the best"); its finish waits on the model.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
@@ -276,6 +306,8 @@ bay cut to it. The prongs and the turret that carries them are scaled up two way
 
 ## What the session hands back
 
-On his pick of a look, the model and the Drone's model built and judged running; the engine for
-the Drone, Inverted Polarity and the lock's Suppress, with the bot's price for them; the content out of
+On his pick of a look, the model and the Drone's model built and judged running, the launch
+among its acts (his of 29 November: the bay's halves slide apart, the platform rises out of the
+bay for the Drone to take off from, and sinks back in once it docks); the engine for the Drone,
+Inverted Polarity and the lock's Suppress, with the bot's price for them; the content out of
 planned, the rules' terms and the vocabulary's, and this brief retired.

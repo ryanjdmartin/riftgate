@@ -1462,17 +1462,66 @@ _PRONGS = {
               pcx=13.5, pw=12.0, pz0=38.8, pz1=50.3, ptaper=24.0, ptip=38.0, core=3.9),
     "q": dict(bar=26.5, w_rear=44.0, w_mid=54.0, w_front=56.0, w_nose=50.0, z_rear=45.5, z_back=49.5, z_front=53.0, z_nose=48.0,
               pcx=14.5, pw=14.0, pz0=38.8, pz1=51.8, ptaper=26.0, ptip=41.5, core=4.4),
+    # Round seven: the same two prongs on a turret whose width is the treads' and not the prongs'. Its sides stand over
+    # the middle of each tread (25.5 out, as round five's stood over its treads at 22) and run straight from its bustle
+    # to its face; the prongs are set in toward the centre to fit it, and the turret's own corners are their cheeks.
+    "p2": dict(bar=24.0, w_rear=45.0, w_mid=51.0, w_front=51.0, w_nose=47.0, z_rear=44.5, z_back=48.0, z_front=51.5, z_nose=46.5,
+               pcx=12.0, pw=12.0, pz0=38.8, pz1=50.3, ptaper=24.0, ptip=38.0, core=3.9, cheeks=False, slide=True),
+    "q2": dict(bar=24.0, w_rear=45.0, w_mid=51.0, w_front=51.0, w_nose=47.0, z_rear=45.5, z_back=49.5, z_front=53.0, z_nose=48.0,
+               pcx=12.5, pw=14.0, pz0=38.8, pz1=51.8, ptaper=26.0, ptip=41.5, core=4.4, cheeks=False, slide=True),
 }
 
 
-def _pronged_rhino(b, d, fitted=False, drone="boom"):
+def _lift_bay(b, turret, zr, drone, state="open", cy=-22.0, hw=9.5, hl=12.5, depth=8.8):
+    """The Drone's bay in a level roof at height `zr` (Ryan, 29 November: "Instead of bay doors for
+    the drone, it looks like we should have room to do sliding halves instead, which is more
+    Minerva. Even cooler would be if the eventual launch animation would have the launch platform
+    rise up from within the bay for the drone to take off from, and sink back in once it docks"):
+    a well cut in `turret`; two armoured halves that slide apart across the roof, a rail ahead of
+    the well and one behind it (door_l, door_r), their meeting edges striped; and a platform on a
+    lift (lift), the Drone on it. `state` draws it "shut" (the halves met over the Drone), "open"
+    (the halves apart, the platform down, the Drone docked) or "raised" (the platform at the roof
+    on its four rams, the Drone clear to take off)."""
+    zf = zr - depth
+    b.cut([turret], (0.0, cy, zf + 1.0), (0.0, cy, zr + 3.0), 0.0, section=[(-hw, -hl), (hw, -hl), (hw, hl), (-hw, hl)])
+    b.box(-hw + 0.2, hw - 0.2, cy - hl + 0.2, cy + hl - 0.2, zf, zf + 0.4, "bore.dark", "bay_floor")
+    for y in (cy - hl - 0.9, cy + hl + 0.9):
+        b.box(-2.0 * hw - 1.4, 2.0 * hw + 1.4, y - 0.45, y + 0.45, zr, zr + 0.8, "steel.dark", "door_rail")
+    off = 0.15 if state == "shut" else hw + 0.7
+    for s, t in ((-1.0, "l"), (1.0, "r")):
+        with b.joint("door_" + t, (s * off, cy, zr), slide=(s, 0.0, 0.0)):
+            x0, x1 = sorted((s * off, s * (off + hw + 0.2)))
+            b.box(x0, x1, cy - hl - 0.4, cy + hl + 0.4, zr + 0.15, zr + 1.5, "steel.plate", "door")
+            x0, x1 = sorted((s * off, s * (off + 1.1)))
+            b.box(x0, x1, cy - hl - 0.4, cy + hl + 0.4, zr + 1.5, zr + 1.95, "steel.hazard", "door_edge")
+            x0, x1 = sorted((s * (off + 2.4), s * (off + hw - 1.0)))
+            b.box(x0, x1, cy - hl + 2.0, cy + hl - 2.0, zr + 1.5, zr + 1.75, "livery.livery2", "door_panel")
+    rise = (depth - 1.4) if state == "raised" else 0.0
+    zp = zf + 0.4 + rise
+    with b.joint("lift", (0.0, cy, zf + 0.4), slide=(0.0, 0.0, 1.0)):
+        b.box(-hw + 0.6, hw - 0.6, cy - hl + 0.6, cy + hl - 0.6, zp, zp + 1.0, "steel.plate", "lift_pad")
+        b.box(-hw + 2.2, hw - 2.2, cy - hl + 2.2, cy + hl - 2.2, zp + 1.0, zp + 1.12, "bore.dark", "lift_deck")
+        for s in (-1.0, 1.0):
+            x0, x1 = sorted((s * (hw - 0.6), s * (hw - 1.6)))
+            b.box(x0, x1, cy - hl + 0.6, cy + hl - 0.6, zp + 1.0, zp + 1.2, "steel.hazard", "lift_edge")
+            b.box(s * 2.3 - 0.8, s * 2.3 + 0.8, cy - hl + 3.0, cy + hl - 3.0, zp + 1.12, zp + 1.4, "steel.dark", "lift_rail")
+        _TWINS[drone](b, (0.0, cy - 1.15, zp + 1.4), 1.15)
+    if rise:
+        for sx in (-1.0, 1.0):
+            for sy in (-1.0, 1.0):
+                b.prism("z", sx * (hw - 2.6), cy + sy * (hl - 3.2), zf + 0.4 + rise / 2.0, 1.1, rise, "steel.dark", 8, "lift_ram")
+
+
+def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
     """The White Rhino as his picks of 29 November stand: the brute's front end with K's lip and
     the hood's vents flush, the third mount coming out of the hood, the rear built wide, a heavy
     turret on a barbette whose gun is two prongs, the Drone (the twin-boom) in a bay in the
     turret's bustle, two vents in the bustle's rear face. `d` is the turret's and the prongs'
     sizes (_PRONGS): each prong square at its root, wound with two coils, drawn down over its
     last third to a dark shoe with a lit core, a thin lit strip down its inner face; a yoke
-    across the two at their roots; a cheek outboard of each root."""
+    across the two at their roots; a cheek outboard of each root unless `d` leaves them off.
+    Where `d` asks for it (`slide`) the turret's roof runs level over its bustle and the Drone's
+    bay is _lift_bay's, drawn in the state `bay` names; otherwise the bay wears round six's lids."""
     _brute_base(b, wide=True)
     for s in (-1.0, 1.0):
         _shoulder(b, s)
@@ -1482,22 +1531,25 @@ def _pronged_rhino(b, d, fitted=False, drone="boom"):
     b.prism("z", 0.0, -14.0, 32.0, d["bar"], 4.0, "steel.panel", 8, "barbette", phase=ph)
     b.prism("z", 0.0, -14.0, 34.0, d["bar"] - 1.5, 0.8, "steel.dark", 8, "turret_ring", phase=ph)
 
+    slide = d.get("slide", False)
+    rows = ([(-40.0, d["w_rear"], d["z_rear"], 4.0), (-35.0, d["w_mid"], d["z_back"], 5.0)] + ([(-8.0, d["w_front"], d["z_back"], 5.5)] if slide else [])
+            + [(4.0, d["w_front"], d["z_front"], 6.0), (11.0, d["w_nose"], d["z_nose"], 5.0)])
+
     def roof(y):
-        if y < -35.0:
-            return d["z_rear"] + (y + 40.0) / 5.0 * (d["z_back"] - d["z_rear"])
-        return d["z_back"] + (y + 35.0) * (d["z_front"] - d["z_back"]) / 39.0
+        return _lerp_row(rows, y)[2]
 
     with b.joint("turret", (0.0, -14.0, 34.0)):
-        turret = b.loft([(-40.0, _chamfered(0.0, d["w_rear"], 34.0, d["z_rear"], 4.0)), (-35.0, _chamfered(0.0, d["w_mid"], 34.0, d["z_back"], 5.0)),
-                         (4.0, _chamfered(0.0, d["w_front"], 34.0, d["z_front"], 6.0)), (11.0, _chamfered(0.0, d["w_nose"], 34.0, d["z_nose"], 5.0))], "steel.panel", "turret")
-        # The bay in the bustle, the Drone in it, its lids folded flat, and the bustle's two vents.
-        zf = roof(-24.0) - 6.0
-        b.cut([turret], (0.0, -24.0, zf + 1.0), (0.0, -24.0, zf + 9.0), 0.0, section=[(-9.5, -12.5), (9.5, -12.5), (9.5, 12.5), (-9.5, 12.5)])
-        b.box(-9.3, 9.3, -36.3, -11.7, zf, zf + 0.4, "bore.dark", "bay_floor")
-        for s in (-1.0, 1.0):
-            b.loft([(y, rect(s * 10.2, 1.4, roof(y), roof(y) + 0.5)) for y in (-36.5, -35.0, -11.5)], "steel.hazard", "bay_lip")
-            _leaf(b, -35.0, -12.0, (s * 11.4, roof(-24.0) + 0.9), (s * 20.6, roof(-24.0) + 2.6), 1.0, "livery.livery2", "bay_lid")
-        _TWINS[drone](b, (0.0, -25.15, zf + 0.4), 1.15)
+        turret = b.loft([(y, _chamfered(0.0, w, 34.0, z1, c)) for y, w, z1, c in rows], "steel.panel", "turret")
+        if slide:   # the bay under two sliding halves, the Drone on a lift
+            _lift_bay(b, turret, d["z_back"], drone, bay)
+        else:       # the bay under two lids folded flat, as round six drew it
+            zf = roof(-24.0) - 6.0
+            b.cut([turret], (0.0, -24.0, zf + 1.0), (0.0, -24.0, zf + 9.0), 0.0, section=[(-9.5, -12.5), (9.5, -12.5), (9.5, 12.5), (-9.5, 12.5)])
+            b.box(-9.3, 9.3, -36.3, -11.7, zf, zf + 0.4, "bore.dark", "bay_floor")
+            for s in (-1.0, 1.0):
+                b.loft([(y, rect(s * 10.2, 1.4, roof(y), roof(y) + 0.5)) for y in (-36.5, -35.0, -11.5)], "steel.hazard", "bay_lip")
+                _leaf(b, -35.0, -12.0, (s * 11.4, roof(-24.0) + 0.9), (s * 20.6, roof(-24.0) + 2.6), 1.0, "livery.livery2", "bay_lid")
+            _TWINS[drone](b, (0.0, -25.15, zf + 0.4), 1.15)
         for x, t in ((-9.5, "tl"), (9.5, "tr")):
             _minervan(b, [turret], (x, -40.0, 34.0 + (d["z_rear"] - 34.0) * 0.47), 90.0, 14.0, 7.5, 3, t, out=2.5)
         b.prism("z", 0.0, -3.0, roof(-3.0) + 0.45, 4.6, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
@@ -1523,8 +1575,9 @@ def _pronged_rhino(b, d, fitted=False, drone="boom"):
             b.loft([(ya, rect(x, w * 0.66, crown(ya) - 0.15, crown(ya) + 0.25)), (yb, rect(x, w * 0.55, crown(yb) - 0.15, crown(yb) + 0.25))], "livery.livery2", "prong_band")
             zm = (z0 + z1) / 2.0
             b.loft([(ya, rect(x - s * (half(ya) + 0.2), 0.7, zm - 0.8, zm + 0.8)), (yb, rect(x - s * (half(yb) + 0.2), 0.7, zm - 0.9, zm + 0.7))], FIELD, "prong_strip")
-            xc = s * (d["pcx"] + w / 2.0 + 2.5)
-            b.loft([(2.0, rect(xc, 5.0, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, 5.0, 36.0, z1 - 0.8)), (14.0, rect(xc, 4.0, z0 + 0.2, z1 - 4.0))], "steel.panel", "mantlet_cheek")
+            if d.get("cheeks", True):
+                xc = s * (d["pcx"] + w / 2.0 + 2.5)
+                b.loft([(2.0, rect(xc, 5.0, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, 5.0, 36.0, z1 - 0.8)), (14.0, rect(xc, 4.0, z0 + 0.2, z1 - 4.0))], "steel.panel", "mantlet_cheek")
         gap = d["pcx"] - w / 2.0
         b.box(-gap, gap, 10.6, 11.3, z0, z0 + hh * 0.6, "bore.dark", "throat")
         span = 2.0 * (d["pcx"] + w / 2.0) + 1.0
@@ -1547,12 +1600,61 @@ def mnlook_rhino_q(b):
 mnlook_rhino_q.maker = MN
 
 
+## Round seven (29 November), on Ryan's read of round six: "I don't hate Q, but I would say for
+## both that you should keep the sides of the turret square with the treads and not grow it
+## horizontally to fit the expanded prongs, instead pushing them towards the center."
+##
+## So the turret's width is the treads' and not the prongs' (_PRONGS' "p2" and "q2"): its sides
+## stand over the middle of each tread, as round five's did, and run straight from bustle to
+## face; both sizes of prong are set in toward the centre to fit it, the gap between them
+## narrower, and the cheeks outboard of their roots are gone, the turret's corners doing their work.
+##
+## And, the same day, of the Drone's bay: "Instead of bay doors for the drone, it looks like we
+## should have room to do sliding halves instead, which is more Minerva. Even cooler would be if
+## the eventual launch animation would have the launch platform rise up from within the bay for
+## the drone to take off from, and sink back in once it docks." So the turret's roof runs level
+## over its bustle, the bay's two lids are two halves that slide apart across it on rails, and
+## the Drone stands on a platform on a lift (_lift_bay), drawn shut, open and raised.
+
+def mnlook_rhino_r(b):
+    """P's prongs on the turret kept square with the treads, set in toward the centre."""
+    _pronged_rhino(b, _PRONGS["p2"])
+
+
+mnlook_rhino_r.maker = MN
+
+
+def mnlook_rhino_s(b):
+    """Q's prongs on the turret kept square with the treads, set in toward the centre."""
+    _pronged_rhino(b, _PRONGS["q2"])
+
+
+mnlook_rhino_s.maker = MN
+
+
+def mnlook_rhino_s_shut(b):
+    """Q's prongs set in, the bay shut: the two halves met over the Drone."""
+    _pronged_rhino(b, _PRONGS["q2"], bay="shut")
+
+
+mnlook_rhino_s_shut.maker = MN
+
+
+def mnlook_rhino_s_up(b):
+    """Q's prongs set in, the platform raised to the roof, the Drone clear to take off."""
+    _pronged_rhino(b, _PRONGS["q2"], bay="raised")
+
+
+mnlook_rhino_s_up.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
          "mnlook_rhino_drone_shield", "mnlook_rhino_drone_drum", "mnlook_rhino_g", "mnlook_rhino_h", "mnlook_rhino_i",
          "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom", "mnlook_rhino_j", "mnlook_rhino_k", "mnlook_rhino_l",
-         "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q"]
+         "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q",
+         "mnlook_rhino_r", "mnlook_rhino_s", "mnlook_rhino_s_shut", "mnlook_rhino_s_up"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -1662,5 +1764,18 @@ SHEET8 = {
     "rows": [
         {"model": "mnlook_rhino_p", "label": "P, bigger", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_q", "label": "Q, bigger still", "views": _BRUTE_VIEWS},
+    ],
+}
+
+
+SHEET9 = {
+    "title": "The White Rhino, round seven: the turret square with the treads, the prongs set in; the bay's sliding halves and its lift, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino9.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_r", "label": "P's prongs, set in", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_s", "label": "Q's prongs, set in", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_s_shut", "label": "Bay shut", "views": ["above", "skirmish", "rear"]},
+        {"model": "mnlook_rhino_s_up", "label": "Platform raised", "views": ["above", "skirmish", "rear"]},
     ],
 }
