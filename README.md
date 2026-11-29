@@ -213,11 +213,14 @@ godot --path .
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/export_vocabulary.gd
 # the bible's two vocabulary tables (buffs and debuffs; keywords and their counts), after any content change
 python3 tools/pages/bible_tables.py
-# the bible republished when another session moved the live page: a three-way merge row by row.
-# BASE is the last publish both started from, THEIRS the saved live source with the tool's
-# wrapper line, its trailing newline and </body></html> stripped; a row it cannot settle keeps
-# conflict markers and is named on stderr
+# the bible republished when another session moved the live page, or a branch's bible merged with
+# main's (git's line merge conflicts on every row beside one either side rewrote): a three-way merge
+# row by row. BASE is the last publish both started from (for a branch, the merge base's file),
+# THEIRS the saved live source with the tool's wrapper line, its trailing newline and </body></html>
+# stripped (or the other branch's file); a row either side changed is never dropped, and a row it
+# cannot settle keeps conflict markers and is named on stderr
 python3 tools/pages/bible_merge.py BASE.html docs/design-bible.html THEIRS.html > merged.html
+python3 tools/pages/bible_merge.py --self-test   # its cases, after any change to it
 # who sets and who reads every status and resource, from content (--write rewrites docs/synergy_map.md)
 python3 tools/synergy_map.py --write
 # the roster analysis as its page (status has the link)
