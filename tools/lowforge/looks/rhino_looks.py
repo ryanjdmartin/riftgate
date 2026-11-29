@@ -1555,7 +1555,10 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
     sizes (_PRONGS): each prong square at its root, wound with two coils, drawn down over its
     last third to a dark shoe with a lit core, a thin lit strip down its inner face; a yoke
     across the two at their roots; a cheek outboard of each root (a root block, `cw` across, 5 unless
-    `d` says) unless `d` leaves them off.
+    `d` says) unless `d` leaves them off. `d` may also bury the prongs' roots under the roof
+    (`proot`), place their windings (`coils`) and where their band and strip start (`band0`), place
+    the yoke (`yoke_y`, and `yoke_z` its bottom and its top at each end against the prongs' tops),
+    and ramp each root block's back down into the turret's chamfered corner over `blend`.
     Where `d` asks for it (`slide`) the turret's roof runs level over its bustle and the Drone's
     bay is _lift_bay's, drawn in the state `bay` names; otherwise the bay wears round six's lids."""
     _brute_base(b, wide=True, panels=d.get("panels", False))
@@ -1595,31 +1598,52 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
         zs0, zs1 = z0 + hh * 0.12, z1 - hh * 0.22   # the shoe's end of the taper
 
         def crown(y):
-            return z1 - (y - yt) / (yp - yt) * (z1 - zs1)
+            return z1 - max(0.0, y - yt) / (yp - yt) * (z1 - zs1)
 
         def half(y):
-            return w / 2.0 - (y - yt) / (yp - yt) * w * 0.1
+            return w / 2.0 - max(0.0, y - yt) / (yp - yt) * w * 0.1
 
         for s in (-1.0, 1.0):
             x = s * d["pcx"]
-            b.loft([(2.0, rect(x, w, z0, z1)), (yt, rect(x, w, z0, z1)), (yp, rect(x, w * 0.8, zs0, zs1))], "steel.panel", "prong")
-            for y0, y1 in ((11.5, 15.0), (17.5, 21.0)):
+            if "proot" in d:   # its root deep in the turret, under the roof, rising to meet it at the roof's front edge
+                root = [(d["proot"], rect(x, w, z0, z1 - 1.2)), (4.0, rect(x, w, z0, z1))]
+            else:
+                root = [(2.0, rect(x, w, z0, z1))]
+            b.loft(root + [(yt, rect(x, w, z0, z1)), (yp, rect(x, w * 0.8, zs0, zs1))], "steel.panel", "prong")
+            for y0, y1 in d.get("coils", ((11.5, 15.0), (17.5, 21.0))):
                 b.box(x - w / 2.0 - 0.9, x + w / 2.0 + 0.9, y0, y1, z0 - 0.6, z1 + 0.6, "steel.dark", "prong_coil")
             b.box(x - w * 0.4 - 0.5, x + w * 0.4 + 0.5, yp - 0.6, yp + 1.6, zs0 - 0.5, zs1 + 0.5, "steel.dark", "prong_shoe")
             _core(b, x, yp + 1.6, (zs0 + zs1) / 2.0, d["core"], "prong")
-            ya, yb = yt + 1.0, yp - 1.5
-            b.loft([(ya, rect(x, w * 0.66, crown(ya) - 0.15, crown(ya) + 0.25)), (yb, rect(x, w * 0.55, crown(yb) - 0.15, crown(yb) + 0.25))], "livery.livery2", "prong_band")
+            ya, yb = d.get("band0", yt + 1.0), yp - 1.5
+            runs = [ya] + ([yt] if ya < yt < yb else []) + [yb]   # a station where the crown starts to fall
             zm = (z0 + z1) / 2.0
-            b.loft([(ya, rect(x - s * (half(ya) + 0.2), 0.7, zm - 0.8, zm + 0.8)), (yb, rect(x - s * (half(yb) + 0.2), 0.7, zm - 0.9, zm + 0.7))], FIELD, "prong_strip")
+
+            def f(y):
+                return (y - ya) / (yb - ya)
+
+            b.loft([(y, rect(x, w * (0.66 - 0.11 * f(y)), crown(y) - 0.15, crown(y) + 0.25)) for y in runs], "livery.livery2", "prong_band")
+            b.loft([(y, rect(x - s * (half(y) + 0.2), 0.7, zm - 0.8 - 0.1 * f(y), zm + 0.8 - 0.1 * f(y))) for y in runs], FIELD, "prong_strip")
             if d.get("cheeks", True):
                 cw = d.get("cw", 5.0)
                 xc = s * (d["pcx"] + w / 2.0 + cw / 2.0)
-                b.loft([(2.0, rect(xc, cw, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, cw, 36.0, z1 - 0.8)), (14.0, rect(xc, cw - 1.0, z0 + 0.2, z1 - 4.0))], "steel.panel", "mantlet_cheek")
+                st = [(2.0, rect(xc, cw, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, cw, 36.0, z1 - 0.8)), (14.0, rect(xc, cw - 1.0, z0 + 0.2, z1 - 4.0))]
+                if d.get("blend"):   # its back ramped down into the turret's chamfered corner, a little under it
+                    yr = 2.0 - d["blend"]
+                    _, wr, zr, cr = _lerp_row(rows, yr)
+                    xl, xr = xc - cw / 2.0, xc + cw / 2.0
+
+                    def under(xx):
+                        return zr - max(0.0, abs(xx) - (wr / 2.0 - cr)) - 0.3
+
+                    st = [(yr, [(xl, 34.0), (xr, 34.0), (xr, under(xr)), (xl, under(xl))])] + st
+                b.loft(st, "steel.panel", "mantlet_cheek")
         gap = d["pcx"] - w / 2.0
         b.box(-gap, gap, 10.6, 11.3, z0, z0 + hh * 0.6, "bore.dark", "throat")
         if d.get("yoke", True):
             span = 2.0 * (d["pcx"] + w / 2.0) + 1.0
-            b.loft([(7.0, rect(0.0, span, z1 - 0.4, z1 + 1.6)), (12.5, rect(0.0, span, z1 - 0.4, z1 + 1.0))], "steel.plate", "prong_yoke")
+            y0, y1 = d.get("yoke_y", (7.0, 12.5))
+            lo, hi0, hi1 = d.get("yoke_z", (-0.4, 1.6, 1.0))
+            b.loft([(y0, rect(0.0, span, z1 + lo, z1 + hi0)), (y1, rect(0.0, span, z1 + lo, z1 + hi1))], "steel.plate", "prong_yoke")
 
 
 def mnlook_rhino_p(b):
@@ -1771,6 +1795,40 @@ def mnlook_rhino_x(b):
 mnlook_rhino_x.maker = MN
 
 
+## Round ten (29 November), on Ryan's read of round nine: "Ok I think they need to be pulled into
+## the turret more, so they're stubbier and the detailing starts closer to the root. And bring back
+## that piece that was in between them at the top. And try to blend the back of the root blocks in
+## a bit."
+##
+## So both sizes of prong are pulled back into the turret, their roots buried under the roof and
+## their tips eight and a half (Q) and seven (P) nearer, stubbier for it; their windings start at
+## the yoke, the livery band and the lit strip right after them, and the taper starts sooner. The
+## yoke, the piece across their roots between them at the top (rounds six and seven), is back,
+## its top 0.4 over the level roof as it stood 0.4 over those turrets' faces, deep enough that it
+## bridges the top of the gap. And each root block's back ramps down into the turret's chamfered
+## corner over nine units, sinking under it, where it had stood up off the roof.
+
+_STUB = dict(proot=-2.0, coils=((9.0, 12.0), (13.5, 16.5)), band0=17.5, yoke=True, yoke_y=(3.0, 8.5), yoke_z=(-2.6, 0.4, -0.2), blend=9.0)
+_PRONGS["q6"] = dict(_PRONGS["q5"], ptaper=22.5, ptip=33.0, **_STUB)
+_PRONGS["p6"] = dict(_PRONGS["p5"], ptaper=21.0, ptip=31.0, **_STUB)
+
+
+def mnlook_rhino_y(b):
+    """Q's prongs pulled into the turret, stubbier, the yoke back, the root blocks blended in."""
+    _pronged_rhino(b, _PRONGS["q6"])
+
+
+mnlook_rhino_y.maker = MN
+
+
+def mnlook_rhino_z(b):
+    """P's prongs pulled into the turret, stubbier, the yoke back, the root blocks blended in."""
+    _pronged_rhino(b, _PRONGS["p6"])
+
+
+mnlook_rhino_z.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -1778,7 +1836,8 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom", "mnlook_rhino_j", "mnlook_rhino_k", "mnlook_rhino_l",
          "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q",
          "mnlook_rhino_r", "mnlook_rhino_s", "mnlook_rhino_s_shut", "mnlook_rhino_s_up",
-         "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x"]
+         "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x",
+         "mnlook_rhino_y", "mnlook_rhino_z"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -1931,5 +1990,19 @@ SHEET11 = {
         {"model": "mnlook_rhino_x", "label": "P, apart, root blocks", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_t", "label": "Q as round eight", "views": [("head on", 0, 12), "above", "codex"]},
         {"model": "mnlook_rhino_v", "label": "P as round eight", "views": [("head on", 0, 12), "above", "codex"]},
+    ],
+}
+
+
+_COMPARE = [("from the side", 90, 8), "codex", "rear"]
+SHEET12 = {
+    "title": "The White Rhino, round ten: the prongs pulled into the turret, the yoke back, the root blocks blended in, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino12.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_y", "label": "Q, stubbier", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_z", "label": "P, stubbier", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_w", "label": "Q as round nine", "views": _COMPARE},
+        {"model": "mnlook_rhino_x", "label": "P as round nine", "views": _COMPARE},
     ],
 }
