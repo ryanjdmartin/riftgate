@@ -602,10 +602,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
   this file (the page's Version 537), onto v0.685 (Version 536, from `82097d87`, checked
   against the live page byte for byte first; a publish not built on the live version is
-  refused, so a merge's base is the live page's own file). The file is at v0.687 since, unpublished
+  refused, so a merge's base is the live page's own file). The file is at v0.688 since, unpublished
   (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
   riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
-  winds up in reach, the earned count, the dooms and the Pilgrim's Approach). Before republishing,
+  winds up in reach, the earned count, the dooms and the Pilgrim's Approach; then the siege
+  battery's two lines on Ryan's direction of that day, Minerva's roster row and the Musk Ox's). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved

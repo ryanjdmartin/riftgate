@@ -1,6 +1,6 @@
 # Brief: the siege battery, Ryan's H-tank (new chassis)
 
-<!-- hangar: {"kind": "chassis", "maker": "minerva", "tier": 3, "status": "parked", "slot": true, "name": "the siege battery"} -->
+<!-- hangar: {"kind": "chassis", "maker": "minerva", "tier": 3, "status": "session", "slot": true, "name": "the siege battery"} -->
 
 The session designs Minerva's treaded tier-three capstone from Ryan's old pitch of a gargantuan
 H-tank with two massive turrets, and finds the charge that makes the player decide when to fire
@@ -8,8 +8,10 @@ them. The working label "the siege battery" stays; the name is Ryan's. Minerva's
 three, the battlecruiser, has a brief of its own (`minerva_battlecruiser.md`), which also holds
 the broadside first proposed here.
 
-**Status**: direction, parked on Ryan's charge brief (20 October) to pick up later; his pitch 15
-October, the shells proposed 17 October and given to Wainwright & Sutler, 20 October. **Maker**: Minerva. **Proposed tier**: three.
+**Status**: in session since 29 November, on Ryan's direction of that day (below), Claude's round of
+the same day waiting on his calls; his pitch 15 October, the shells proposed 17 October and given to
+Wainwright & Sutler 20 October, parked on his charge brief of 20 October until 29 November.
+**Maker**: Minerva. **Proposed tier**: three.
 **Read first**: `docs/briefs/README.md`; `minerva_battlecruiser.md`; the bible's rows on
 cooldowns (section 8), the makers table and the size classes (section 7), and the ways of
 moving (section 4).
@@ -141,65 +143,11 @@ needs to live the tanks identity, the build openers. Since this is a tier 3, we 
 rule breaks, and if its a Minervan capstone even better. Something about needing ammo, and a
 way of recharging it faster... Do all the tanks guns use ammo? Is that the gimmick?"
 
-**Claude's third round** (17 October): yes, all of them, and the gimmick is that it runs on
-shells where every other machine runs on heat. The passive breaks the heat rule for one
-machine: its weapons add no heat and each costs a shell from its magazine, the turrets several;
-a vent spent on it reloads shells instead of cooling (so much vented a shell). What that gives:
-
-- The turrets' limit without a cooldown: a turret's shot is three shells of eight (placeholders),
-  so "fire now or hold" is "is this target worth three of what I have, against the vents I will
-  see". Two turret shots back to back are possible, at the price of everything else going quiet
-  and the magazine dry, which is the capstone doing its job once a fight and the choice the
-  test asks for.
-- The build openers, both from other makers: every vent in the game is its loader (the Blowout
-  Stack, the Coolant Jacket, the Puffin's shield that vents, a Rapid vent reloading and acting
-  again, the piece to watch), and every hot gun in the game is cold on it (the Overclocked
-  Railgun's 40 heat becomes one shell), so the hottest pieces have a home that pays in shells.
-  A tier-three module may widen the magazine.
-- The read: its heat gauge is a magazine, shown in shells; the foes' Burning and Scorched still
-  land on a small heat gauge of its own, so the Peak keeps its answer to it.
-- The identity test: a new price (shells), a change to what two kinds of piece do (weapons and
-  vents), two routes in, two payoffs.
-
-Holes: a dry gun is an entry that cannot be spent that turn, so a die of four guns and no vent
-wastes its turn once the magazine is empty (the heat build's overheat by another name:
-mismatch costs time, never ability, since vents, shields and buffs still spend); short fights
-are free and long ones are where it bites, the inverse of heat, which is right for a siege
-machine; a Rapid vent on it is a free reload with the turn given back (the Rapid limiter row);
-the magazine's size and the turrets' price are the whole balance; and whether shells carry
-between fights (a battle-long magazine, reloaded at the gate or from loot) is a dial, kept
-per fight in the first cut.
-
-Bench: shells on the turrets only, heat on the hardpoints (two gauges on one phone machine,
-and the hot guns lose their home); a locked loader entry in place of vents reloading (the
-reload becomes die luck, and other makers' vents lose their route in); steady aim and ripe
-target (above).
-
-**Ryan, fourth round** (18 October), in his words: "If we do the ammo version, I would just add a
-new ammo bar under or replacing the heat bar, to make it clear it's a resource and avoid
-interacting with other game effects. The only issue I have with it is that it really feels like a
-W&S design..."
-
-Claude's reading: the ammo bar of its own is better than the third round's "heat gauge shown in
-shells", since the Peak's Burning and Scorched then land on a heat gauge the machine still has
-and the shells touch nothing else; the heat gauge stays, small, for the foes' fire. On the feel:
-what makes a magazine Minervan rather than Wainwright & Sutler's is the register, not the
-mechanic. Wainwright & Sutler count rounds because they are poor (a revolver's six, a boiler's
-pressure); Minerva would count shells because its guns are too big to feed any other way, so the
-text says autoloader, breech and magazine, the reload is the coolant cycle racking a shell (a
-vent spent on it), and the numbers are heavy (a turret shot three shells of eight). If that does
-not carry it for Ryan, the alternatives are to give shells to Wainwright & Sutler's gunship or
-revolver later and find the battery another "when" (the telegraph hunter, or firing drops its
-guard, above), or to run the shells and judge the feel in play, since the look of the bar and the
-words on it are what read as a maker.
-
-**Ryan, fifth round** (20 October, in the Wainwright & Sutler session; the briefs README's damage
-dealers note): the all-shells machine reads to him as a Wainwright & Sutler tier three, and Claude
-agreed there that it is that maker's artillery tenth (the cold price the heat row asked for, on
-the maker whose kit is cold, the carrier's resupply its loader), a brief of its own when he says
-so. So the shells leave this brief, and the battery's charge is open again among the earlier
-candidates: firing drops its guard, the magazine as a per-fight count, the telegraph hunter, or
-none.
+**The shells** (Claude's third round, 17 October; Ryan's fourth and fifth, 18 and 20 October): every
+gun of the battery firing shells in place of heat, a vent its reload. Ryan read the all-shells
+machine as Wainwright & Sutler's ("it really feels like a W&S design"), and it landed there on 21
+October as the Musk Ox, so the shells left this brief and its charge was open again. The rounds in
+full: `git show 83fe653:docs/briefs/minerva_siege_battery.md`.
 
 **Ryan, sixth round** (20 October), in his words: "The tier 3 tank, brief something like 'using
 components adds one charge, up to a max. Each of the cannons spends charge to gain power, such as
@@ -207,32 +155,138 @@ armour piercing at one charge, penetrate with two charge, and so on, and perhaps
 increases with each charge spent as well.' That will be good enough for now so that we can pick
 it up again later."
 
-What it settles: the charge is his, built by spending, any component a charge up to a cap, and
+What it settled: the charge is his, built by spending, any component a charge up to a cap, and
 spent by the turrets for power in steps (armour piercing at one, Penetrate at two, more above),
-perhaps a longer cooldown the more spent; the design is parked here until he picks it up. Notes
-for then, Claude's: a charge a spend accrues at the die's pace, three or four a round with Rapid
-in the kit, so the cap and the steps set how often the top shot comes, and the "when" is which
-step to fire at (a cheap shot now or the Penetrate later); the cooldown rising with the spend is
-the price per die the cooldown row wants; the Polar Bear's seal and the Nemesis's rage are the
-stores this resembles, so its chip is a count like theirs; the engine has a count on a machine
-(a store), a cooldown property not yet built, and nothing that reads a store to change a
-weapon's keywords and number by steps, which is the new piece.
+perhaps a longer cooldown the more spent. Its fill by spending is replaced by his direction of 29
+November (below); his steps and the rising cooldown are read in Claude's round of that day.
+
+## Ryan's direction (29 November)
+
+In his words: "I want to work on the Minervan siege battery. Passive: every time its die rolls,
+and every time another machine commits a die on it, it gains Power (resource). Enough power
+grants it a Charge. It can hold two Charges, represented by two separate segments on its resource
+bar. It has two integrated pieces: / A Penetrate cannon / A Spread cannon / The hook is, each cannon
+consumes 1 Charge to fire, then goes on cooldown. However, if two Charges are available, the
+cannon consume both for a boosted effect. It doesn't have to be terribly complicated. But the
+trick is finding a hook that makes the cannon choice(a) interesting."
+
+What it settles: the charge fills from its die's rolls and the team's uses on it, in place of the
+fill by spending of 20 October; a store of two Charges on a bar of two segments, filled by Power;
+two Integrated cannons, a Penetrate and a Spread; a shot spends one Charge, or both while two are
+held, for a boosted effect, unasked (the bible's row: what a machine does, it does unasked); a
+cooldown after each shot. Open: the hook that makes the choice interesting, and the numbers.
+
+## Claude's round (29 November)
+
+**The pace** (`tools/siege_pace_model.py`, apart from content: a die of six, the two cannons and
+four hardpoints; 1 Power a roll and 1 an ally's use, 3 a Charge; cooldowns 1 plain and 2
+boosted; each fight from empty; a direction, never a balance read):
+
+- Its round roll alone gives about one plain shot in six rounds, the first in round four: the clock
+  is a floor and never the engine, so the fill is no cooldown in disguise (steady aim's hole of
+  16 October).
+- Fed (a reroll a round with it unlocked, an ally's use every other round), about two shots in six
+  rounds and three in eight, the first in round two; fed hard (two rerolls and a use every round),
+  two and a half in six.
+- Once fed, a cannon that shows lit finds a Charge waiting four times in five and both a third to
+  half the time, and the cap loses half a Charge's Power to nearly two a fight: the die is the
+  bottleneck (two entries in six, each dark after its shot), so the shot goes out whenever a
+  cannon shows and the boost whenever the bar is full. The die says when, not the player: the hole
+  the hook answers.
+- Holding for the boost alone fires fewer Charges, the cap losing Power while the die offers no
+  cannon, so a push to fire plain is built in. The cooldowns trim about a shot in ten and tilt the
+  mix toward boosts; a hardpoint more or fewer moves the count about as much.
+
+**What follows from his rule as stated** (no questions):
+
+- Two held always fire boosted, so a plain shot is chosen while one is held, before the second
+  lands; Power past two Charges is lost.
+- A team reroll rolls every unlocked, unspent die, so it loads on each one it is unlocked and
+  unspent for: locking it to keep a cannon showing gives that Power up, and spending it first gives
+  up the rerolls after.
+- An ally's use aimed at it leaves its die where it is, so a Barrier dropped on it can bring the
+  second Charge in under a cannon already showing, where a reroll would move it: the order of
+  spends is a decision.
+- Rapid and Instant pieces on its hardpoints load it, each spend a roll; the Reheat Uplink loads it
+  twice on an unspent die (a use on it and a roll), and so does the Immelmann Booster's second
+  action.
+- A cannon with no Charge, or dark, is a dead entry, and the reroll that moves it loads it.
+- Its reboot turn loads: the round's roll came before it, and a Barrier on its bare hull is a use
+  on it.
+
+**Where his words give two answers or none** (his calls):
+
+1. "Commits a die on it": a use whose target is the battery (a buff or a Barrier dropped on it),
+   Claude's reading; or an ally's die given to it whatever it shows, a new spend (a loader) that
+   would make every blank on the team ammunition. And a grant over the squad (Every Ally): Claude
+   reads none, since it is aimed at the team, as a reach over every Sprite targets the field.
+2. The cooldowns: Claude's placeholders 1 after a plain shot and 2 after a boosted one, his
+   "perhaps the cooldown increases with each charge spent as well" of 20 October.
+3. Each fight from empty (the Muster's reason: a fill that starts over is never farmed), Claude's
+   lean, or kept through the battle.
+4. Heat on the cannons: Claude's lean none, their price the Charge and the clock, since a third
+   cost on the foot reads badly on a phone; its heat is its hardpoints'.
+5. The numbers: Power a roll, a use and a Charge (the model's 1, 1 and 3).
+
+**The cannons** (Claude's lean):
+
+- The front turret, the Penetrate cannon: Direct, its shot flat through the front into the back,
+  ignoring armour (his armour piercing of 20 October, placed on the breaker; a rule written on a
+  tier-three locked piece, gated by its Charge).
+- The rear turret, the Spread cannon: Indirect, firing over the front turret, so it reaches a back
+  rank wide.
+- Double-barrelled read as the Charges: a plain shot is one barrel, a boosted shot both, ×2. So the
+  which reads off the field (armour and a column for the breaker, a crowd on either rank for the
+  barrage), and the boost off its target: a foe's Barrier eats one barrel and the other lands,
+  armour comes off each of the barrage's barrels, and Brittle adds to each.
+
+**The hook: both barrels open its guard** (Claude's lean). A boosted shot leaves the battery's
+armour counting for nothing through the enemy's turn: Exposed 1 on itself at its Resolve, whose
+stack goes as its next turn opens, before the foes pick, so it draws no fire (or the same as a rule
+written on the piece). A plain shot leaves it closed.
+
+- What it answers: a full bar stops firing the first time a cannon shows. The foes have already
+  picked and shown who they are aimed at, and the round's preview with the die in hand shows what
+  the open hull would take, so the boost waits for a round that allows it, and the Power the cap
+  loses meanwhile is the price of waiting.
+- The team covers it: a Barrier on it covers the boost and loads it in the same drop; a Cleanse
+  lifts it (the Baboon's Retrocausal Shroud also Disrupts every foe aimed at it); a lure draws the
+  blows off it; a shot that kills the foes aimed at it covers itself. An ally's Armoured does
+  nothing on an open hull.
+- It closes two holes at once: firing drops its guard (16 October) fired every round against a
+  pack that never aimed at it, which the Charges now limit; and the Charges become the die's clock
+  once fed, which the guard answers.
+- Its bite grows through a fight: armour comes off only what passes the shield, so while the
+  shield holds a boost costs little, and the read is late in the fight.
+
+**The bench** (each his to overrule):
+
+- Kill or pin: the barrage Saps every foe it hits, so the which reads the intents (blunt the rank
+  about to strike, or break the column). Claude's second: it makes the biggest guns in the game a
+  defensive piece, and the which already reads armour and the ranks.
+- The bar sets the shot: the plain and boosted forms two tools (his armour piercing at one Charge
+  and Penetrate at two), so the second Charge closes the plain shot's window. Set aside: a boost
+  that loses what the plain shot had reads as a penalty when it goes out unasked.
+- Counter-battery: the boost lands harder on a foe aimed at the battery. Set aside: whom the foes
+  pick is mostly level, so the player can hardly shift it.
+- Bracketing: each gun's shot ranges its foes for the other gun's boost. Set aside: the one-two the
+  Musk Ox row refused for its Recuperator.
+- The ranging round, a Rapid plain shot whose free roll loads it: Rapid on a big gun, and a loop
+  that feeds itself.
 
 ## Open for the session
 
-1. The charge, on Ryan's brief above: the cap, the steps and their keywords, whether the cooldown
-   grows with the spend; the earlier candidates (firing drops its guard, the magazine, the
-   telegraph hunter) are the bench.
-2. The two turrets: their numbers, their reach (the rear's height read as a reach), what
-   "double-barreled" means on the die.
-3. The passive: ~~Ryan's "Massive Chassis: terrain penalties don't apply", its worth at the
-   slowest move~~ no penalties remain (the movement proposal, 28 October: ground is ground and
-   water the one priced hex); the charge as the passive stands.
+1. The hook: both barrels open its guard, or a bench line (Claude's round above).
+2. The two cannons: front and rear as above (his to swap), their reach, ignoring armour on the
+   breaker, both barrels as the boost, and their numbers.
+3. His calls on the holes above: what a commit is, the cooldowns, a fight's start, heat on the
+   cannons, the Power numbers.
 4. Its size: gargantuan, drawn bigger than the assault class (the Carrier's question too); the
    look tests of 15 November draw it at 168 by 216, beside the Wild Boar.
-5. Its numbers and its way of moving.
+5. Its numbers and its way of moving: the slowest machine in the game.
 6. Its look: where its four fixed mounts go, from the second round's three (15 November), and
    whether the rear half still stands too tall; or another round.
+7. The names: Power and Charge are his; Charge sits beside the Charged buff in the keywords list.
 
 ## What the session hands back
 

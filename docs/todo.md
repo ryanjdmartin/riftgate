@@ -196,7 +196,7 @@ pieces, so each stands on the footing in the first line.
 
 **Parked or unrefined, on his word:**
 
-- [ ] The siege battery, Ryan's H-tank (`minerva_siege_battery.md`), parked until he picks it up
+- [ ] The siege battery, Ryan's H-tank (`minerva_siege_battery.md`): in session on his direction of 29 November, Claude's round waiting on his calls
 - [ ] The time-shifter (`aphelion_time_shifter.md`: "delaying and redirecting blows", "an entire unexplored area"): the delay, the bank, stasis; Aphelion's open tenth if it wants it
 - [ ] The Magpie, a working name, Kestrel's support engine (`kestrel_magpie.md`: the thief, the mimic, the cache), its tier open and its slot open to another design
 - [ ] The Snowy Owl, Kestrel's stealth unit (`kestrel_owl.md`), leaning to Cryo; whether stealth is a new rule or Phased's, which now acts while only what is Phased reaches it
