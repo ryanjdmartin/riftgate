@@ -1829,6 +1829,40 @@ def mnlook_rhino_z(b):
 mnlook_rhino_z.maker = MN
 
 
+## Round eleven (29 November), on Ryan's correction of round ten: "Oh, sorry that's not what I meant
+## by stubbier. I meant literally don't change their shapes from round nine, just pull them in a
+## bit so the detailing overlaps and blends in with the turret core."
+##
+## So round ten's shortening is set aside (its prongs were cut down and their detailing crowded;
+## it still rebuilds as drawn) and round nine's prongs, their shapes untouched, slide four back
+## into the turret: their first winding (7.5 to 11) now sits on the nose's slope, half sunk in it,
+## ending at the turret's face, the second just past the face, the band, the strip, the taper and
+## the shoe four nearer with them. Their roots are buried under the roof, rising to meet it at its
+## front edge, so no top lies in the roof's plane; the part that shows is round nine's. Round ten's
+## yoke stands behind the first winding, overlapping it by one as in rounds six and seven, and its
+## root blocks' backs stay blended. Much deeper and the yoke sinks into the roof.
+
+_PULL = dict(proot=-2.0, coils=((7.5, 11.0), (13.5, 17.0)), yoke=True, yoke_y=(3.0, 8.5), yoke_z=(-2.6, 0.4, -0.2), blend=9.0)
+_PRONGS["q7"] = dict(_PRONGS["q5"], ptaper=22.0, ptip=37.5, **_PULL)
+_PRONGS["p7"] = dict(_PRONGS["p5"], ptaper=20.0, ptip=34.0, **_PULL)
+
+
+def mnlook_rhino_q11(b):
+    """Round nine's Q prongs, unchanged in shape, pulled four into the turret; the yoke back, the root blocks blended."""
+    _pronged_rhino(b, _PRONGS["q7"])
+
+
+mnlook_rhino_q11.maker = MN
+
+
+def mnlook_rhino_p11(b):
+    """Round nine's P prongs, unchanged in shape, pulled four into the turret; the yoke back, the root blocks blended."""
+    _pronged_rhino(b, _PRONGS["p7"])
+
+
+mnlook_rhino_p11.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -1837,7 +1871,7 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q",
          "mnlook_rhino_r", "mnlook_rhino_s", "mnlook_rhino_s_shut", "mnlook_rhino_s_up",
          "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x",
-         "mnlook_rhino_y", "mnlook_rhino_z"]
+         "mnlook_rhino_y", "mnlook_rhino_z", "mnlook_rhino_q11", "mnlook_rhino_p11"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -2004,5 +2038,19 @@ SHEET12 = {
         {"model": "mnlook_rhino_z", "label": "P, stubbier", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_w", "label": "Q as round nine", "views": _COMPARE},
         {"model": "mnlook_rhino_x", "label": "P as round nine", "views": _COMPARE},
+    ],
+}
+
+
+_COMPARE9 = [("from the side", 90, 8), "codex", "above"]
+SHEET13 = {
+    "title": "The White Rhino, round eleven: round nine's prongs pulled into the turret, the yoke back, the root blocks blended in, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino13.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_q11", "label": "Q, pulled in", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_p11", "label": "P, pulled in", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_w", "label": "Q as round nine", "views": _COMPARE9},
+        {"model": "mnlook_rhino_x", "label": "P as round nine", "views": _COMPARE9},
     ],
 }
