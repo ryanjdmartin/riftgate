@@ -816,18 +816,23 @@ def _slab_z(b, z0, z1, outline, material, label):
     return _beam(b, (0.0, 0.0, z0), (0.0, 0.0, z1), ring, ring, material, label)
 
 
-def _brute_base(b, wy=33.0):
+def _brute_base(b, wy=33.0, wide=False):
     """The brute's lower works: the half-track's gear, the frame, the hull over the tracks to its
-    deck at z = 30, a fender ledge and heavy skirts down each track, the rear wall and its vents."""
-    _running_gear(b, -45.0, 6.0, 22.0, 17.0, 19.0, wy, 12.5, 12.0, 25.5)
+    deck at z = 30, a fender ledge and heavy skirts down each track, the rear wall and its vents.
+    `wide` sets the tracks out on the front wheels' line and the hull, its rear wall and its vents
+    out with them, the fender carried forward to the shoulder, so the rear stands a little wider
+    than the front over its skirts (72.6 to the shoulders' 70.4: Ryan, 29 November, "Make sure
+    the rear section is either the same width as the front, or slightly more")."""
+    tx, hw, ww, vx, vw, f0, f1, sk, fy = (25.5, 60.0, 50.0, 12.5, 20.0, 29.5, 35.9, 34.5, 16.5) if wide else (22.0, 54.0, 44.0, 11.0, 18.0, 26.0, 32.4, 31.0, 9.0)
+    _running_gear(b, -45.0, 6.0, tx, 17.0, 19.0, wy, 12.5, 12.0, 25.5)
     b.loft([(-42.0, rect(0.0, 28.0, 8.0, 17.0)), (52.0, rect(0.0, 24.0, 8.0, 15.0))], "steel.dark", "frame")
-    b.loft([(-47.0, _chamfered(0.0, 46.0, 16.0, 27.0, 3.0)), (-42.0, _chamfered(0.0, 54.0, 15.0, 30.0, 3.0)), (16.0, _chamfered(0.0, 54.0, 15.0, 30.0, 3.0))], "steel.panel", "hull")
-    wall = b.loft([(-48.0, rect(0.0, 44.0, 16.5, 28.0)), (-44.0, rect(0.0, 44.0, 16.5, 28.0))], "steel.panel", "rear_wall")
-    _minerva_vents(b, [wall], (-11.0, 11.0), -48.0, 22.3, width=18.0, height=10.0, slats=4)
+    b.loft([(-47.0, _chamfered(0.0, hw - 8.0, 16.0, 27.0, 3.0)), (-42.0, _chamfered(0.0, hw, 15.0, 30.0, 3.0)), (16.0, _chamfered(0.0, hw, 15.0, 30.0, 3.0))], "steel.panel", "hull")
+    wall = b.loft([(-48.0, rect(0.0, ww, 16.5, 28.0)), (-44.0, rect(0.0, ww, 16.5, 28.0))], "steel.panel", "rear_wall")
+    _minerva_vents(b, [wall], (-vx, vx), -48.0, 22.3, width=vw, height=10.0, slats=4)
     for s in (-1.0, 1.0):
-        b.box(min(s * 26.0, s * 32.4), max(s * 26.0, s * 32.4), -44.0, 9.0, 19.0, 21.6, "steel.plate", "fender")
-        _skirts(b, s, 31.0, ((-44.0, -30.0), (-32.0, -18.0), (-20.0, -6.0), (-8.0, 9.0)), 6.5, 19.4)
-        b.box(s * 29.6 - 1.6, s * 29.6 + 1.6, -44.8, -44.0, 19.3, 21.3, "amber.light", "tail_lamp")
+        b.box(min(s * f0, s * f1), max(s * f0, s * f1), -44.0, fy, 19.0, 21.6, "steel.plate", "fender")
+        _skirts(b, s, sk, ((-44.0, -30.0), (-32.0, -18.0), (-20.0, -6.0), (-8.0, 9.0)), 6.5, 19.4)
+        b.box(s * (f1 - 2.8) - 1.6, s * (f1 - 2.8) + 1.6, -44.8, -44.0, 19.3, 21.3, "amber.light", "tail_lamp")
     b.box(-3.0, 3.0, -49.8, -47.6, 10.0, 14.0, "steel.dark", "tow_hook")
 
 
@@ -1438,12 +1443,116 @@ def mnlook_rhino_o(b):
 mnlook_rhino_o.maker = MN
 
 
+## Round six (29 November), on Ryan's read of round five: "Hood mount yes. Prongs, probably, but
+## can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too -
+## might mean changing the "turret" dimensions too. Make sure the rear section is either the same
+## width as the front, or slightly more. Oh also I liked the twin-boom drone the best."
+##
+## So the third mount comes out of the hood and the Drone is the twin-boom, both settled; the
+## rear is built wide (_brute_base), a little over the front; and the prongs and the turret that
+## carries them are scaled up two ways for his pick (_pronged_rhino, from _PRONGS):
+##
+##     mnlook_rhino_p   bigger: the prongs half as thick again and a third longer, their shoes
+##                      over the slit, the turret wider and taller to carry them
+##     mnlook_rhino_q   bigger still: twice the first prongs' section, their shoes over the
+##                      glacis' foot, the turret near the hull's width
+
+_PRONGS = {
+    "p": dict(bar=24.5, w_rear=40.0, w_mid=50.0, w_front=52.0, w_nose=46.0, z_rear=44.5, z_back=48.0, z_front=51.5, z_nose=46.5,
+              pcx=13.5, pw=12.0, pz0=38.8, pz1=50.3, ptaper=24.0, ptip=38.0, core=3.9),
+    "q": dict(bar=26.5, w_rear=44.0, w_mid=54.0, w_front=56.0, w_nose=50.0, z_rear=45.5, z_back=49.5, z_front=53.0, z_nose=48.0,
+              pcx=14.5, pw=14.0, pz0=38.8, pz1=51.8, ptaper=26.0, ptip=41.5, core=4.4),
+}
+
+
+def _pronged_rhino(b, d, fitted=False, drone="boom"):
+    """The White Rhino as his picks of 29 November stand: the brute's front end with K's lip and
+    the hood's vents flush, the third mount coming out of the hood, the rear built wide, a heavy
+    turret on a barbette whose gun is two prongs, the Drone (the twin-boom) in a bay in the
+    turret's bustle, two vents in the bustle's rear face. `d` is the turret's and the prongs'
+    sizes (_PRONGS): each prong square at its root, wound with two coils, drawn down over its
+    last third to a dark shoe with a lit core, a thin lit strip down its inner face; a yoke
+    across the two at their roots; a cheek outboard of each root."""
+    _brute_base(b, wide=True)
+    for s in (-1.0, 1.0):
+        _shoulder(b, s)
+    _head(b, tip=54.0, lip_w=68.0, ears=False, collar=False, flush=True, hood="fitted" if fitted else "bare")
+    _casemate_guns(b)
+    ph = math.pi / 8
+    b.prism("z", 0.0, -14.0, 32.0, d["bar"], 4.0, "steel.panel", 8, "barbette", phase=ph)
+    b.prism("z", 0.0, -14.0, 34.0, d["bar"] - 1.5, 0.8, "steel.dark", 8, "turret_ring", phase=ph)
+
+    def roof(y):
+        if y < -35.0:
+            return d["z_rear"] + (y + 40.0) / 5.0 * (d["z_back"] - d["z_rear"])
+        return d["z_back"] + (y + 35.0) * (d["z_front"] - d["z_back"]) / 39.0
+
+    with b.joint("turret", (0.0, -14.0, 34.0)):
+        turret = b.loft([(-40.0, _chamfered(0.0, d["w_rear"], 34.0, d["z_rear"], 4.0)), (-35.0, _chamfered(0.0, d["w_mid"], 34.0, d["z_back"], 5.0)),
+                         (4.0, _chamfered(0.0, d["w_front"], 34.0, d["z_front"], 6.0)), (11.0, _chamfered(0.0, d["w_nose"], 34.0, d["z_nose"], 5.0))], "steel.panel", "turret")
+        # The bay in the bustle, the Drone in it, its lids folded flat, and the bustle's two vents.
+        zf = roof(-24.0) - 6.0
+        b.cut([turret], (0.0, -24.0, zf + 1.0), (0.0, -24.0, zf + 9.0), 0.0, section=[(-9.5, -12.5), (9.5, -12.5), (9.5, 12.5), (-9.5, 12.5)])
+        b.box(-9.3, 9.3, -36.3, -11.7, zf, zf + 0.4, "bore.dark", "bay_floor")
+        for s in (-1.0, 1.0):
+            b.loft([(y, rect(s * 10.2, 1.4, roof(y), roof(y) + 0.5)) for y in (-36.5, -35.0, -11.5)], "steel.hazard", "bay_lip")
+            _leaf(b, -35.0, -12.0, (s * 11.4, roof(-24.0) + 0.9), (s * 20.6, roof(-24.0) + 2.6), 1.0, "livery.livery2", "bay_lid")
+        _TWINS[drone](b, (0.0, -25.15, zf + 0.4), 1.15)
+        for x, t in ((-9.5, "tl"), (9.5, "tr")):
+            _minervan(b, [turret], (x, -40.0, 34.0 + (d["z_rear"] - 34.0) * 0.47), 90.0, 14.0, 7.5, 3, t, out=2.5)
+        b.prism("z", 0.0, -3.0, roof(-3.0) + 0.45, 4.6, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
+        # The prongs.
+        w, z0, z1, yt, yp = d["pw"], d["pz0"], d["pz1"], d["ptaper"], d["ptip"]
+        hh = z1 - z0
+        zs0, zs1 = z0 + hh * 0.12, z1 - hh * 0.22   # the shoe's end of the taper
+
+        def crown(y):
+            return z1 - (y - yt) / (yp - yt) * (z1 - zs1)
+
+        def half(y):
+            return w / 2.0 - (y - yt) / (yp - yt) * w * 0.1
+
+        for s in (-1.0, 1.0):
+            x = s * d["pcx"]
+            b.loft([(2.0, rect(x, w, z0, z1)), (yt, rect(x, w, z0, z1)), (yp, rect(x, w * 0.8, zs0, zs1))], "steel.panel", "prong")
+            for y0, y1 in ((11.5, 15.0), (17.5, 21.0)):
+                b.box(x - w / 2.0 - 0.9, x + w / 2.0 + 0.9, y0, y1, z0 - 0.6, z1 + 0.6, "steel.dark", "prong_coil")
+            b.box(x - w * 0.4 - 0.5, x + w * 0.4 + 0.5, yp - 0.6, yp + 1.6, zs0 - 0.5, zs1 + 0.5, "steel.dark", "prong_shoe")
+            _core(b, x, yp + 1.6, (zs0 + zs1) / 2.0, d["core"], "prong")
+            ya, yb = yt + 1.0, yp - 1.5
+            b.loft([(ya, rect(x, w * 0.66, crown(ya) - 0.15, crown(ya) + 0.25)), (yb, rect(x, w * 0.55, crown(yb) - 0.15, crown(yb) + 0.25))], "livery.livery2", "prong_band")
+            zm = (z0 + z1) / 2.0
+            b.loft([(ya, rect(x - s * (half(ya) + 0.2), 0.7, zm - 0.8, zm + 0.8)), (yb, rect(x - s * (half(yb) + 0.2), 0.7, zm - 0.9, zm + 0.7))], FIELD, "prong_strip")
+            xc = s * (d["pcx"] + w / 2.0 + 2.5)
+            b.loft([(2.0, rect(xc, 5.0, 34.0, d["z_front"] - 0.5)), (9.0, rect(xc, 5.0, 36.0, z1 - 0.8)), (14.0, rect(xc, 4.0, z0 + 0.2, z1 - 4.0))], "steel.panel", "mantlet_cheek")
+        gap = d["pcx"] - w / 2.0
+        b.box(-gap, gap, 10.6, 11.3, z0, z0 + hh * 0.6, "bore.dark", "throat")
+        span = 2.0 * (d["pcx"] + w / 2.0) + 1.0
+        b.loft([(7.0, rect(0.0, span, z1 - 0.4, z1 + 1.6)), (12.5, rect(0.0, span, z1 - 0.4, z1 + 1.0))], "steel.plate", "prong_yoke")
+
+
+def mnlook_rhino_p(b):
+    """The prongs bigger: half as thick again, their shoes over the slit."""
+    _pronged_rhino(b, _PRONGS["p"])
+
+
+mnlook_rhino_p.maker = MN
+
+
+def mnlook_rhino_q(b):
+    """The prongs bigger still: their shoes over the glacis' foot, the turret near the hull's width."""
+    _pronged_rhino(b, _PRONGS["q"])
+
+
+mnlook_rhino_q.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
          "mnlook_rhino_drone_shield", "mnlook_rhino_drone_drum", "mnlook_rhino_g", "mnlook_rhino_h", "mnlook_rhino_i",
          "mnlook_rhino_drone_wasp", "mnlook_rhino_drone_kite", "mnlook_rhino_drone_boom", "mnlook_rhino_j", "mnlook_rhino_k", "mnlook_rhino_l",
-         "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o"]
+         "mnlook_rhino_l2", "mnlook_rhino_m", "mnlook_rhino_n", "mnlook_rhino_o", "mnlook_rhino_p", "mnlook_rhino_q"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -1542,5 +1651,16 @@ SHEET7 = {
         {"model": "mnlook_rhino_m", "label": "M, hood mount (fitted)", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_n", "label": "N, prongs, mount between", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_o", "label": "O, prongs, hood (bare)", "views": _BRUTE_VIEWS},
+    ],
+}
+
+
+SHEET8 = {
+    "title": "The White Rhino, round six: hood mount, twin-boom, the rear as wide as the front, the prongs and turret bigger two ways, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino8.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_p", "label": "P, bigger", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_q", "label": "Q, bigger still", "views": _BRUTE_VIEWS},
     ],
 }

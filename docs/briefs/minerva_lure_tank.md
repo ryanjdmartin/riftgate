@@ -93,6 +93,10 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
 - 29 November, round four, his pick: "I like L the most. I want the full-width bumper from K. Sink
   the hood vents in so they're more flush. I wonder about either putting the third mount coming
   out of the hood, or blending J and L kind of, with a pronged look, not sure."
+- 29 November, round five: "Hood mount yes. Prongs, probably, but can we make them bigger?
+  Extending over the cab a bit, but not just longer, also thicker too - might mean changing the
+  "turret" dimensions too. Make sure the rear section is either the same width as the front, or
+  slightly more. Oh also I liked the twin-boom drone the best."
 
 ## The kit, decided
 
@@ -127,7 +131,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET7`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET8`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -238,13 +242,31 @@ makes them all (`_turret_rhino`: its emitter, its third mount's place, a gun fit
 
 Every row carries the wasp in the bustle's bay.
 
+His answers are above: the hood mount yes; the prongs probably, bigger, longer and thicker both,
+the turret's size to follow them; the rear as wide as the front or a little more; the twin-boom
+the Drone.
+
+**Round six** (29 November; `docs/looks/minerva_white_rhino8.png`, `SHEET8`): O carried on. The
+third mount comes out of the hood, bare as the stock wears it. The rear is built wide: the
+tracks out on the front wheels' line, the hull, its rear wall and its two vents out with them,
+the fender carried forward to the shoulder, so the rear measures a little over the front across
+its skirts (72.6 to the shoulders' 70.4). The Drone in the bustle's bay is the twin-boom, the
+bay cut to it. The prongs and the turret that carries them are scaled up two ways
+(`_pronged_rhino`, from `_PRONGS`), a yoke across the two at their roots:
+
+- **P, bigger.** Each prong 12 across and 11.5 deep where round five's were 9 square, their shoes
+  over the slit; the turret 52 across at its face and 51.5 high.
+- **Q, bigger still.** Each prong 14 across and 13 deep, twice round five's section, their shoes
+  over the glacis' foot; the turret 56 across, near the hull's 60, and 53 high.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
-   guns, with K's full-width bumper and the hood's vents flush. Open on round five's sheet: its
-   emitter, the wide stub or the two prongs; and the third mount's place, the turret's roof, the
-   hood, or between the prongs.
-2. The Enforcer's body: the wasp, the kite or the twin-boom, or his.
+   guns, with K's full-width bumper, the hood's vents flush, the third mount coming out of the
+   hood ("Hood mount yes") and the rear as wide as the front or a little more. Open on round
+   six's sheet: the prongs ("probably"), and their size and the turret's, P or Q or his.
+2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
+   the best"); its finish waits on the model.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.
 4. The designation, a session's draft from the roots he named: "TI-36W Threat Isolation Carrier".
 5. Name clashes wait on the component audit (his: "We'll audit the components after, since the
