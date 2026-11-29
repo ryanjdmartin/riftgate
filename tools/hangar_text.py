@@ -489,6 +489,17 @@ def drawn_moves():
     return out
 
 
+def drawn_falls():
+    """A dealt foe's fall, the blow or the act it makes as it is defeated, each as (move, is an act)."""
+    foes = load("foes")["entries"]
+    dealt = dealt_foes(foes, load("factions")["entries"])
+    out = []
+    for e in foes:
+        fall = e["on_death"] if e["id"] in dealt and isinstance(e.get("on_death"), dict) else {}
+        out += [(fall[k], k == "act") for k in ("blow", "act") if isinstance(fall.get(k), dict)]
+    return out
+
+
 def of_moves(n):
     return "%d move%s" % (n, "" if n == 1 else "s")
 
@@ -518,6 +529,13 @@ def template_drawn(problems):
     for effect, key in pairs:
         if effect in opens:
             carry["foe_target." + key] = carry.get("foe_target." + key, 0) + opens[effect]
+    # A Last Gasp at one Frame names its killer (move_lines): a blow not at every Frame, or an act
+    # whose effect is aimed at any one.
+    targets = dict(pairs)
+    for fall, act in drawn_falls():
+        one = targets.get(fall.get("effect", ""), "any_machine") == "any_machine" if act else "all" not in fall.get("keywords", [])
+        if one:
+            carry["foe_target.killer"] = carry.get("foe_target.killer", 0) + 1
     out = {}
     for e in load("templates")["entries"]:
         tid = e["id"]

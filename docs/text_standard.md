@@ -265,6 +265,9 @@ named, not explained. A group says whom it holds and no more: Every Sprite takes
 one that moves (his: "'itself included' not needed. It says Every, not Other, so no more needs be
 said"). A move's name is its Sprite's own, so moves that work alike need not share one (his, 28
 November: "the move is part of their identity. It's not Pokemon").
+Built on every dealt move: a blow's prose leaves whole, its composed lines saying it (Attack N, its
+target, its riders), and a move that does more says it a line an effect ("Gain 1 Armoured." / "Every
+Sprite beside it gains 1 Armoured.").
 - "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)

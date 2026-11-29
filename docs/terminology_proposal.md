@@ -117,7 +117,8 @@ The move lines, the templates, the passives and the modules follow, kind by kind
 ## 4. Calls that aren't rules
 
 The questions the tips' drafts raised (23 November), each settled since and kept for the record,
-then the calls the rounds of 26 November left open, then the names the to-do routes here.
+then the calls the rounds of 26 November left open, then the names the to-do routes here; the one
+call open stands before the rounds settled on 28 and 29 November.
 
 **A rider's event.** (settled 23 November: his word)
 Resolve, Primed's line too: "Riders can be resolve, you're correct that matches better to what
@@ -167,6 +168,20 @@ stays for what passes the Shield too.
 
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
+
+### Open
+
+**Every Sprite on a Sprite's own move.** (open, 29 November: the build of rule 6)
+A rally, a wall over every Sprite and a ward now read "Target: Every Sprite", as the rallies' lines
+already said "Every Sprite gains 2 Empowered". The words are a term's name, so a tap opens it, and its
+only tip is the weapon reach's: "Hits every Sprite for full damage. No hit is Targeted." Every Frame
+has the same two uses as two entries under one name (the reach, "Applies to every Frame, including
+{self}.", and a Sprite move's, "Hits every Frame. No target, so Lure cannot move it."), and a tap
+shows both.
+**A:** Mirror it: a Sprite move's entry named Every Sprite, "Applies to every Sprite.", so a tap on
+either side shows both.
+**B:** Leave it: the reach's tip opens over a Sprite's rally.
+Lean: A.
 
 ### Settled 29 November
 

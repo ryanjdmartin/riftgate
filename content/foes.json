@@ -7,8 +7,8 @@
       "codex": "The Meadow's rank and file. Small, loud and never alone: they lock scrap shields with whatever stands beside them, and a goblin only stabs from behind one.",
       "hp": 4, "attack": 4, "rank": "front", "movespeed": 2, "strikes_when_buffed": true,
       "actions": [
-        { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "A knife from the crowd for {damage}.", "status": "implemented" },
-        { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Raises a scrap shield over its neighbours: armour +{value} on itself and every foe beside it, until their next turn.", "status": "implemented" }
+        { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Gain {value} Armoured.\nEvery Sprite beside it gains {value} Armoured.", "status": "implemented" }
       ],
       "flavour": "They don't run. They don't have to. You'll get tired first."
     },
@@ -18,8 +18,8 @@
       "codex": "A bigger goblin with a harder knife. It braces when it is not stabbing, so the line takes a blow more to clear.",
       "hp": 3, "attack": 5, "rank": "front", "movespeed": 2, "strikes_when_buffed": true,
       "actions": [
-        { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "A knife from the crowd for {damage}.", "status": "implemented" },
-        { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Raises a scrap shield over its neighbours: armour +{value} on itself and every foe beside it, until their next turn.", "status": "implemented" }
+        { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Gain {value} Armoured.\nEvery Sprite beside it gains {value} Armoured.", "status": "implemented" }
       ],
       "flavour": "Gate order one still stands. Add: some of the green ones carry doors now."
     },
@@ -29,8 +29,8 @@
       "codex": "The goblin that shouts. It stands in the front and rallies the rest, so the line hits harder while it lives.",
       "hp": 4, "attack": 6, "rank": "front", "movespeed": 2, "strikes_when_buffed": true,
       "actions": [
-        { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "A knife from the crowd for {damage}.", "status": "implemented" },
-        { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Raises a scrap shield over its neighbours: armour +{value} on itself and every foe beside it, until their next turn.", "status": "implemented" },
+        { "id": "stab", "name": "Stab", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "shield_wall", "name": "Shield Wall", "kind": "defend", "effect": "brace_beside", "value": 1, "weight": 1, "text": "Gain {value} Armoured.\nEvery Sprite beside it gains {value} Armoured.", "status": "implemented" },
         { "id": "warcry", "name": "Warcry", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "They have ranks. We do not know how they decide them. We suspect volume."
@@ -41,8 +41,8 @@
       "codex": "The goblin the line answers to. It keeps to the back and points: the machine it names stands Exposed, and next round the whole warband turns on it, its armour counting for nothing. Reach it, or stop it the round it points.",
       "hp": 5, "attack": 5, "rank": "back", "movespeed": 2,
       "actions": [
-        { "id": "hatchet", "name": "Hatchet", "kind": "attack", "weight": 2, "text": "A hatchet from the back for {damage}.", "status": "implemented" },
-        { "id": "kill_order", "name": "Kill Order", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "Points out one machine: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented" }
+        { "id": "hatchet", "name": "Hatchet", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "kill_order", "name": "Kill Order", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The target gains 2 Exposed.", "status": "implemented" }
       ],
       "flavour": "The one in the crown does not stab. It points, and then all of them stab."
     },
@@ -52,7 +52,7 @@
       "codex": "Runs in threes and picks the slowest machine on the field. It closes fast, and once it has caught something it does not let go until it is dead.",
       "hp": 7, "attack": 3, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
-        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
+        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "You hear them before the sensors do."
@@ -63,7 +63,7 @@
       "codex": "A bigger wolf that picks the flimsiest machine on the field and runs it down.",
       "hp": 4, "attack": 4, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
-        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
+        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" }
       ],
       "flavour": "The wolves learned which of us limps."
@@ -74,9 +74,9 @@
       "codex": "The pack's leader. Its howl lifts every foe on the field, it marks one machine for the whole pack to turn on, Exposed, and it hunts the flimsiest machine.",
       "hp": 5, "attack": 5, "rank": "front", "movespeed": 4, "role": "hunter",
       "actions": [
-        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Teeth in the hull for {damage}.", "status": "implemented" },
+        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "howl", "name": "Howl", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" },
-        { "id": "mark_prey", "name": "Mark Prey", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The alpha marks its prey: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented" }
+        { "id": "mark_prey", "name": "Mark Prey", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The target gains 2 Exposed.", "status": "implemented" }
       ],
       "flavour": "When the big one howls, kill it or shield everyone. There is no third option."
     },
@@ -87,7 +87,7 @@
       "hp": 4, "attack": 1, "rank": "front", "movespeed": 2,
       "on_death": { "summon": "gel_half", "count": 2, "pair": true },
       "actions": [
-        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["ablate"], "ablate": 1, "text": "Flows over the hull: {damage}, and the machine Ablate ×1.", "status": "implemented" }
+        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["ablate"], "ablate": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "Count them after, not before."
     },
@@ -97,7 +97,7 @@
       "codex": "Half of a Gel. Smaller, weaker, and there are two of them.",
       "hp": 2, "attack": 0, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "engulf", "name": "Engulf", "kind": "debuff", "effect": "ablate", "value": 1, "weight": 2, "text": "Flows over the hull: the machine Ablate ×{value}.", "status": "implemented" }
+        { "id": "engulf", "name": "Engulf", "kind": "debuff", "effect": "ablate", "value": 1, "weight": 2, "text": "The target gains {value} Ablate.", "status": "implemented" }
       ],
       "flavour": "Told you."
     },
@@ -108,7 +108,7 @@
       "hp": 6, "attack": 2, "rank": "front", "movespeed": 2,
       "on_death": { "summon": "bubble_gel_half", "count": 2, "pair": true },
       "actions": [
-        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle"], "brittle": 2, "text": "Flows over the hull: {damage}, and the machine Brittle ×2.", "status": "implemented" }
+        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle"], "brittle": 2, "text": "", "status": "implemented" }
       ],
       "flavour": "It does not hurt much. It makes the next thing hurt."
     },
@@ -118,7 +118,7 @@
       "codex": "Half of a Bubble Gel. Smaller, and still fizzing.",
       "hp": 3, "attack": 1, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle"], "brittle": 1, "text": "Flows over the hull: {damage}, and the machine Brittle ×1.", "status": "implemented" }
+        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle"], "brittle": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "Two of them now. Both fizzing."
     },
@@ -129,7 +129,7 @@
       "hp": 6, "attack": 2, "armour": 2, "rank": "front", "movespeed": 2,
       "on_death": { "summon": "molten_gel_half", "count": 2, "pair": true },
       "actions": [
-        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle", "ablate"], "brittle": 2, "ablate": 2, "text": "Burns over the hull: {damage}, and the machine Brittle ×2 and Ablate ×2.", "status": "implemented" }
+        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle", "ablate"], "brittle": 2, "ablate": 2, "text": "", "status": "implemented" }
       ],
       "flavour": "Field note: the crust is the easy part."
     },
@@ -139,7 +139,7 @@
       "codex": "Half of a Molten Gel: a thinner crust, the same burn.",
       "hp": 3, "attack": 1, "armour": 1, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle", "ablate"], "brittle": 1, "ablate": 1, "text": "Burns over the hull: {damage}, and the machine Brittle ×1 and Ablate ×1.", "status": "implemented" }
+        { "id": "engulf", "name": "Engulf", "kind": "attack", "weight": 2, "keywords": ["brittle", "ablate"], "brittle": 1, "ablate": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "Still hot."
     },
@@ -148,9 +148,9 @@
       "design": { "sprite": "a gnarled root creature with a screaming human face, root legs, leaves sprouting from its head", "variants": ["a gnarled pale root creature with clods of soil still clinging to its root legs, arched back mid-scream with its root arms flung wide and the mouth of its human face stretched open, leaves sprouting from its head", "a gnarled dark brown root creature crouched low on splayed root legs, lashing a long whip of root out ahead of it, its screaming human face twisted with fury, leaves sprouting from its head", "a gnarled root creature wreathed in trailing ivy with a crown of wilted purple flowers, hunched forward with its long root fingers clawed, its human face screaming", "a gnarled root creature with bark like old weathered skin and clusters of blood-red berries among the leaves on its head, lunging forward on its root legs with its root arms thrown back, its human face screaming"], "fantasy": "The screaming root, pulled up and furious.", "niche": "Back rank. Its scream leaves its killer Brittle (Ryan, 19 November: \"Mandragora can be brittle on killer for t1\"; the reroll it took until then went since \"denying rerolls is not the meadow's job, at least not on a ubiquitous enemy at a trigger you can't avoid\"), so who pulls it up is the choice: a machine no blow is drawn on this round, or one with plate to spare. Brittle 2, the least a status that halves may lay. Its lash corrupts (Ryan, 20 November: \"I'd give them corrupt on every blow. Then you have a decision to make: time the mandragora kills well to prevent the corruption bleed, or try and clear the goblins first so you're not worried about the brittle\"), the line's whole Root Lash with it." },
       "codex": "A root with a face, and it screams. It stands behind the crowd, and its lash corrupts the component a machine is showing; it saves the scream for when it is pulled up: the machine that kills one is left Brittle, and every blow it takes lands harder.",
       "hp": 3, "attack": 2, "rank": "back", "movespeed": 2,
-      "on_death": { "act": { "name": "Scream", "effect": "brittle", "value": 2, "text": "Pulled up, it screams at its killer: Brittle ×{value}." } },
+      "on_death": { "act": { "name": "Scream", "effect": "brittle", "value": 2, "text": "The target gains {value} Brittle." } },
       "actions": [
-        { "id": "root_lash", "name": "Root Lash", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A whip of root for {damage}; the component the machine is showing bites when spent.", "status": "implemented" }
+        { "id": "root_lash", "name": "Root Lash", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "Earplugs are issued. Earplugs do not help."
     },
@@ -159,9 +159,9 @@
       "design": { "fantasy": "The mandrake, the louder root. Tier two of the mandragora line: its scream reaches every machine (Ryan, 19 November: \"it's higher variations can brittle the whole team\")." },
       "codex": "A mandragora with lungs. Its lash corrupts the component a machine is showing, and its dying scream leaves every machine Brittle.",
       "hp": 4, "attack": 3, "rank": "back", "movespeed": 2,
-      "on_death": { "act": { "name": "Scream", "effect": "brittle_all", "value": 2, "text": "Pulled up, it screams: every machine Brittle ×{value}." } },
+      "on_death": { "act": { "name": "Scream", "effect": "brittle_all", "value": 2, "text": "Every Frame gains {value} Brittle." } },
       "actions": [
-        { "id": "root_lash", "name": "Root Lash", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A whip of root for {damage}; the component the machine is showing bites when spent.", "status": "implemented" }
+        { "id": "root_lash", "name": "Root Lash", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "The screaming is not the attack. The screaming is what it does to your plan."
     },
@@ -170,10 +170,10 @@
       "design": { "fantasy": "The alraune, the genre's flower woman, here a root that steals an entry. Tier three of the mandragora line, its scream on every machine as the Mandrake's is." },
       "codex": "The flowering root. Its lash corrupts and its shriek jams the component a machine's die is showing, and it screams as it dies: every machine left Brittle.",
       "hp": 5, "attack": 5, "rank": "back", "movespeed": 2,
-      "on_death": { "act": { "name": "Scream", "effect": "brittle_all", "value": 2, "text": "Pulled up, it screams: every machine Brittle ×{value}." } },
+      "on_death": { "act": { "name": "Scream", "effect": "brittle_all", "value": 2, "text": "Every Frame gains {value} Brittle." } },
       "actions": [
-        { "id": "root_lash", "name": "Root Lash", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A whip of root for {damage}; the component the machine is showing bites when spent.", "status": "implemented" },
-        { "id": "shriek", "name": "Shriek", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Turns what one machine's die is showing to wood, until that machine reboots.", "status": "implemented" }
+        { "id": "root_lash", "name": "Root Lash", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "", "status": "implemented" },
+        { "id": "shriek", "name": "Shriek", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The component shown by the target gains Jammed.", "status": "implemented" }
       ],
       "flavour": "Pretty, from a distance. Keep the distance."
     },
@@ -183,8 +183,8 @@
       "codex": "A cat the size of a truck that hunts the edge of the field alone. Its claws are plain; its whiskers are not: what they touch stops working, so mind what your die is showing when they land.",
       "hp": 12, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A raking claw for {damage}.", "status": "implemented" },
-        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the component the machine shows is Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "", "status": "implemented" }
       ],
       "flavour": "It is not purring. Check your instruments."
     },
@@ -194,8 +194,8 @@
       "codex": "A bigger cat with longer whiskers. Mind what your die is showing.",
       "hp": 13, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A raking claw for {damage}.", "status": "implemented" },
-        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the component the machine shows is Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "", "status": "implemented" }
       ],
       "flavour": "The first one was the kitten."
     },
@@ -205,8 +205,8 @@
       "codex": "The biggest of the cats. Its claws go deeper and its whiskers still stop whatever they touch.",
       "hp": 16, "attack": 7, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A raking claw for {damage}.", "status": "implemented" },
-        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Its whiskers crack for {damage}, and the component the machine shows is Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "whisker_lash", "name": "Whisker Lash", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "", "status": "implemented" }
       ],
       "flavour": "You feel the whiskers before you see the cat."
     },
@@ -216,8 +216,8 @@
       "codex": "A tree that walks, and it is older than the city. Fills a whole column; nothing behind it can be reached until it falls, and it grows back what you cut.",
       "hp": 14, "attack": 6, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        { "id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "A branch the size of a girder, for {damage}.", "status": "implemented" },
-        { "id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 2, "weight": 1, "when": "missing_hull", "text": "Recovers {value} HP.", "status": "implemented" }
+        { "id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 2, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented" }
       ],
       "flavour": "Gate order one still applies. Bring a bigger saw."
     },
@@ -227,9 +227,9 @@
       "codex": "A treant gone dark in the rift's shade. It walks like the first and grows back what you cut, and when it is hurt its roots come up under every machine.",
       "hp": 40, "attack": 8, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "A branch the size of a girder, for {damage}.", "status": "implemented"},
-        {"id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 4, "weight": 1, "when": "missing_hull", "text": "Recovers {value} HP.", "status": "implemented"},
-        {"id": "root_storm", "name": "Root Storm", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Roots come up everywhere: {damage} to every machine.", "status": "implemented"}
+        {"id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 4, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented"},
+        {"id": "root_storm", "name": "Root Storm", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "The second grove came in at dusk. Nobody saw it come."
     },
@@ -239,9 +239,9 @@
       "codex": "A treant rimed white, older than the others and slower to die. It recovers more than they do, and below half its roots come up under every machine.",
       "hp": 48, "attack": 9, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "A branch the size of a girder, for {damage}.", "status": "implemented"},
-        {"id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 5, "weight": 1, "when": "missing_hull", "text": "Recovers {value} HP.", "status": "implemented"},
-        {"id": "root_storm", "name": "Root Storm", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Roots come up everywhere: {damage} to every machine.", "status": "implemented"}
+        {"id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 5, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented"},
+        {"id": "root_storm", "name": "Root Storm", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order one, appended: if it is white and it is coming at you, it is still not a tree."
     },
@@ -252,7 +252,7 @@
       "codex": "A cactus the height of a man, in the pose of someone running, and nobody has ever seen one move. Its needles are the same count, every time, and they purge the machine before they land.",
       "hp": 4, "attack": 4, "rank": "front", "movespeed": 3,
       "actions": [
-        { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then exactly {damage} needles.", "status": "implemented" }
+        { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented" }
       ],
       "flavour": "Appendix K: do not take your eyes off the cactus."
     },
@@ -262,7 +262,7 @@
       "codex": "A needler whose needles stay in. Its blow purges the machine before it lands, and corrupts the component the machine is showing.",
       "hp": 3, "attack": 4, "rank": "front", "movespeed": 3,
       "actions": [
-        { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then exactly {damage} barbed needles; the one it is showing bites when spent.", "status": "implemented" }
+        { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented" }
       ],
       "flavour": "Count the needles. Then count the ones you cannot find."
     },
@@ -272,7 +272,7 @@
       "codex": "The big one. Now and then it looses every needle at once: kill it, suppress it, or shield what it has picked. Its plain needles purge the machine before they land.",
       "hp": 3, "attack": 5, "rank": "front", "movespeed": 3,
       "actions": [
-        { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then exactly {damage} needles.", "status": "implemented" },
+        { "id": "needles", "name": "Needles", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented" },
         { "id": "thousand_needles", "name": "Thousand Needles", "kind": "attack", "factor": 2, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "We counted the needles afterwards. There were a thousand."
@@ -283,8 +283,8 @@
       "codex": "Waits under the sand for whatever is slowest and does not let go. Hurt it and it digs in, and what is dug in is hard to hit.",
       "hp": 6, "attack": 6, "rank": "front", "movespeed": 2, "role": "hunter",
       "actions": [
-        { "id": "mandibles", "name": "Mandibles", "kind": "attack", "weight": 2, "text": "Jaws close on the hull for {damage}.", "status": "implemented" },
-        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 2, "weight": 1, "when": "below_half", "text": "Digs in: armour +{value} until its next turn.", "status": "implemented" }
+        { "id": "mandibles", "name": "Mandibles", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 2, "weight": 1, "when": "below_half", "text": "Gain {value} Armoured.", "status": "implemented" }
       ],
       "flavour": "The sand moved. Nobody else saw the sand move."
     },
@@ -294,8 +294,8 @@
       "codex": "An antlion whose burrow swallows the next blow whole. Pop the barrier with a cheap blow, then hit it.",
       "hp": 8, "attack": 7, "rank": "front", "movespeed": 2, "role": "hunter",
       "actions": [
-        { "id": "mandibles", "name": "Mandibles", "kind": "attack", "weight": 2, "text": "Jaws close for {damage}.", "status": "implemented" },
-        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "barrier", "weight": 1, "when": "below_half", "text": "Sinks into the sand: the next weapon blow on it deals nothing.", "status": "implemented" }
+        { "id": "mandibles", "name": "Mandibles", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "barrier", "weight": 1, "when": "below_half", "text": "Gain Barrier.", "status": "implemented" }
       ],
       "flavour": "The sand moved. Then the sand had jaws."
     },
@@ -305,9 +305,9 @@
       "codex": "The queen of the pit. Its Devour is a bite that feeds it, three hit points back each time; hurt, it digs in behind three points of plate.",
       "hp": 9, "attack": 8, "rank": "front", "movespeed": 2, "role": "hunter",
       "actions": [
-        { "id": "mandibles", "name": "Mandibles", "kind": "attack", "weight": 2, "text": "Jaws close on the hull for {damage}.", "status": "implemented" },
-        { "id": "devour", "name": "Devour", "kind": "attack", "weight": 1, "also": [{"effect": "recover", "value": 3}], "text": "A bite for {damage} that feeds her: she recovers 3 HP.", "status": "implemented" },
-        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "below_half", "text": "Digs in: armour +{value} until its next turn.", "status": "implemented" }
+        { "id": "mandibles", "name": "Mandibles", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "devour", "name": "Devour", "kind": "attack", "weight": 1, "also": [{"effect": "recover", "value": 3}], "text": "Resolve: Heal 3 HP.", "status": "implemented" },
+        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "below_half", "text": "Gain {value} Armoured.", "status": "implemented" }
       ],
       "flavour": "Everything in the badlands is something's lunch. This is the something."
     },
@@ -317,8 +317,8 @@
       "codex": "A bird with a lizard's tail that stands behind the others and stares. What it stares at stops working: whatever the machine's die is showing is stone until its next turn.",
       "hp": 4, "attack": 3, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "peck", "name": "Peck", "kind": "attack", "weight": 2, "text": "A beak like a pick, for {damage}.", "status": "implemented" },
-        { "id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Turns what one machine's die is showing to stone, until that machine reboots.", "status": "implemented" }
+        { "id": "peck", "name": "Peck", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The component shown by the target gains Jammed.", "status": "implemented" }
       ],
       "flavour": "Don't look at it. No, the other way."
     },
@@ -328,9 +328,9 @@
       "codex": "A cockatrice with the stone gaze: its stone switches off the component a machine is showing, and its stare holds a machine still for the rest of the pack, Exposed.",
       "hp": 5, "attack": 4, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "peck", "name": "Peck", "kind": "attack", "weight": 2, "text": "A beak like a pick, for {damage}.", "status": "implemented" },
-        { "id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Turns what one machine's die is showing to stone, until that machine reboots.", "status": "implemented" },
-        { "id": "transfix", "name": "Transfix", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "Its stare holds one machine still: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented" }
+        { "id": "peck", "name": "Peck", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The component shown by the target gains Jammed.", "status": "implemented" },
+        { "id": "transfix", "name": "Transfix", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The target gains 2 Exposed.", "status": "implemented" }
       ],
       "flavour": "It looks at what you are pointing at it. Then that stops working."
     },
@@ -339,10 +339,10 @@
       "design": { "fantasy": "The gorgon, theft of entries by corruption on the back rank. Tier three of the cockatrice line." },
       "codex": "The gaze that corrupts. Its peck leaves the component a machine is showing biting its owner, and its stone switches one off. Its last look is for whoever kills it: the component that machine shows turns to stone too.",
       "hp": 6, "attack": 5, "rank": "back", "movespeed": 2, "winged": true,
-      "on_death": { "act": { "name": "Dying Gaze", "effect": "jam", "text": "Her gaze outlives her: what her killer's die is showing turns to stone, until her killer reboots." } },
+      "on_death": { "act": { "name": "Dying Gaze", "effect": "jam", "text": "The component shown by the target gains Jammed." } },
       "actions": [
-        { "id": "peck", "name": "Peck", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A beak like a pick, for {damage}; the component the machine is showing bites when spent.", "status": "implemented" },
-        { "id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Turns what one machine's die is showing to stone, until that machine reboots.", "status": "implemented" }
+        { "id": "peck", "name": "Peck", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "", "status": "implemented" },
+        { "id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The component shown by the target gains Jammed.", "status": "implemented" }
       ],
       "flavour": "The Waste takes what you have. This one takes it and leaves it in you."
     },
@@ -352,7 +352,7 @@
       "codex": "A bird big enough to shade a machine, alone on the flank. Its talons are plain. When it climbs no die can reach it, and it comes down a round later, harder: finish it before it leaves the ground, or stop that one blow.",
       "hp": 14, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
-        { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
+        { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "That is not a cloud."
@@ -363,7 +363,7 @@
       "codex": "A bigger roc. It still climbs before it stoops.",
       "hp": 14, "attack": 5, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
-        { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
+        { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "The shadow comes first. It always comes first."
@@ -374,7 +374,7 @@
       "codex": "The greatest of the rocs. One stoop of it is a siege gun.",
       "hp": 18, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker", "winged": true,
       "actions": [
-        { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "Talons for {damage}.", "status": "implemented" },
+        { "id": "talons", "name": "Talons", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "We logged it as weather."
@@ -385,8 +385,8 @@
       "codex": "Most of it is under the sand. The part that is not is a ring of teeth the width of a road, and its maw closes hard. Hurt it and it digs in.",
       "hp": 14, "attack": 6, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        { "id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "text": "The ring closes for {damage}.", "status": "implemented" },
-        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "missing_hull", "text": "Digs in: armour +{value} until its next turn.", "status": "implemented" }
+        { "id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "missing_hull", "text": "Gain {value} Armoured.", "status": "implemented" }
       ],
       "flavour": "Appendix K, last page: if the sand is moving toward you, it is too late to read this."
     },
@@ -396,9 +396,9 @@
       "codex": "A sandworm the colour of the desert at night. It digs in when hurt, and below half the ground heaves under every machine.",
       "hp": 44, "attack": 9, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "text": "The ring closes for {damage}.", "status": "implemented"},
-        {"id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "missing_hull", "text": "Digs in: armour +{value} until its next turn.", "status": "implemented"},
-        {"id": "quake", "name": "Quake", "kind": "attack", "factor": 0.25, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "The ground heaves: {damage} to every machine.", "status": "implemented"}
+        {"id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "missing_hull", "text": "Gain {value} Armoured.", "status": "implemented"},
+        {"id": "quake", "name": "Quake", "kind": "attack", "factor": 0.25, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the dune moved at night. The dune is not a dune."
     },
@@ -408,9 +408,9 @@
       "codex": "A sandworm bleached by the salt flats, the oldest of its line. It digs in deeper, and below half the ground heaves under every machine.",
       "hp": 52, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "text": "The ring closes for {damage}.", "status": "implemented"},
-        {"id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 4, "weight": 1, "when": "missing_hull", "text": "Digs in: armour +{value} until its next turn.", "status": "implemented"},
-        {"id": "quake", "name": "Quake", "kind": "attack", "factor": 0.25, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "The ground heaves: {damage} to every machine.", "status": "implemented"}
+        {"id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 4, "weight": 1, "when": "missing_hull", "text": "Gain {value} Armoured.", "status": "implemented"},
+        {"id": "quake", "name": "Quake", "kind": "attack", "factor": 0.25, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "The salt flats have no dunes. Something keeps making them."
     },
@@ -421,7 +421,7 @@
       "codex": "The rank and file of the Marsh. Slow, stupid and never alone: six arrive for every one you put down, and they walk straight at the nearest thing with a heartbeat.",
       "hp": 3, "attack": 3, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "Tears at anything in reach for {damage}.", "status": "implemented" }
+        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" }
       ],
       "flavour": "They don't run. They don't have to. You'll get tired first."
     },
@@ -431,8 +431,8 @@
       "codex": "A revenant that knits itself back together. Hurt, it regenerates, a little less at each action: burst it, or purge the mending.",
       "hp": 5, "attack": 4, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "Tears at anything in reach for {damage}.", "status": "implemented" },
-        { "id": "grave_mend", "name": "Grave Mend", "kind": "defend", "effect": "regenerate", "value": 2, "weight": 1, "when": "missing_hull", "text": "Knits itself: Regenerating {value}, a point a stack at each of its actions, a stack fading each.", "status": "implemented" }
+        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "grave_mend", "name": "Grave Mend", "kind": "defend", "effect": "regenerate", "value": 2, "weight": 1, "when": "missing_hull", "text": "Gain {value} Regenerating.", "status": "implemented" }
       ],
       "flavour": "You can hear it mending. Finish it before it finishes."
     },
@@ -442,8 +442,8 @@
       "codex": "A revenant long in the ground and the harder for it. Hurt, it knits faster than a wight: burst it, or purge the mending.",
       "hp": 7, "attack": 5, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "Tears at anything in reach for {damage}.", "status": "implemented" },
-        { "id": "grave_mend", "name": "Grave Mend", "kind": "defend", "effect": "regenerate", "value": 3, "weight": 1, "when": "missing_hull", "text": "Knits itself: Regenerating {value}, a point a stack at each of its actions, a stack fading each.", "status": "implemented" }
+        { "id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "grave_mend", "name": "Grave Mend", "kind": "defend", "effect": "regenerate", "value": 3, "weight": 1, "when": "missing_hull", "text": "Gain {value} Regenerating.", "status": "implemented" }
       ],
       "flavour": "The old ones are heavier. Nobody has said why."
     },
@@ -452,11 +452,11 @@
       "design": { "fantasy": "The lich, the Marsh's commander: a backliner of its own since 10 November, no rung of the revenant's line (Ryan: 'its no longer a revenant. It's its own thing ... a lich its own backliner to pair with it'); it stands behind the Draugr at tier three. Its sprite is still the Revenant's in another hue, a placeholder until it has art of its own. Its Dark Rite, a delayed heal on a countdown, is planned until the engine has a special with a countdown (Ryan, 28 October, mentioned a delayed heal; not built here)." },
       "codex": "The dead that commands the dead. It readies an ally to get back up once, names one machine for all of them to turn on, Exposed, and strikes from the back. Kill it and what it readied will not get back up. Reach it, or purge what it readies.",
       "hp": 6, "attack": 4, "rank": "back", "movespeed": 2,
-      "on_death": { "act": { "name": "Unbound", "effect": "unready_all", "text": "What it readied falls with it: every foe it readied to get back up will not." } },
+      "on_death": { "act": { "name": "Unbound", "effect": "unready_all", "text": "Remove Undying from every Sprite it gave Undying." } },
       "actions": [
-        { "id": "soul_bolt", "name": "Soul Bolt", "kind": "attack", "weight": 2, "text": "A bolt of cold for {damage}.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once_ally", "weight": 1, "when": "ally_unready", "text": "Readies one of its own, never itself: the next time it falls it gets back up, whole, once.", "status": "implemented" },
-        { "id": "command", "name": "Command", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "It names one machine for all the dead: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented" }
+        { "id": "soul_bolt", "name": "Soul Bolt", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once_ally", "weight": 1, "when": "ally_unready", "text": "The target gains Undying.", "status": "implemented" },
+        { "id": "command", "name": "Command", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The target gains 2 Exposed.", "status": "implemented" }
       ],
       "flavour": "It does not fight. It makes sure the others do not stop."
     },
@@ -466,8 +466,8 @@
       "codex": "Keeps to the back rank behind a wall of the dead and keeps the wall standing. Anything that can reach past the front is worth more here than anywhere else.",
       "hp": 4, "attack": 3, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "hex_bolt", "name": "Hex Bolt", "kind": "attack", "weight": 2, "text": "A bolt of grave-light for {damage}.", "status": "implemented" },
-        { "id": "raise", "name": "Raise", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 1, "weight": 1, "text": "Raises a revenant into an empty place at once.", "status": "implemented" }
+        { "id": "hex_bolt", "name": "Hex Bolt", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "raise", "name": "Raise", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 1, "weight": 1, "text": "Summon 1 Revenant.", "status": "implemented" }
       ],
       "flavour": "Kill the one holding the light."
     },
@@ -477,9 +477,9 @@
       "codex": "A ghost that keeps its dead clean. Its hallow strips what the team has laid on one of its own, Ablate, Brittle and Shock alike: kill it first, or cash the marks before it acts. When it throws its bolt it fades after: Phased through the next round, out of reach and striking all the same. Reach it on a round it stands solid.",
       "hp": 6, "attack": 4, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "hex_bolt", "name": "Hex Bolt", "kind": "attack", "weight": 2, "also": [{"effect": "phase"}], "text": "A bolt of grave-light for {damage}, and it fades as the round ends: Phased through the next.", "status": "implemented" },
-        { "id": "raise", "name": "Raise", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 1, "weight": 1, "text": "Raises a revenant into an empty place at once.", "status": "implemented" },
-        { "id": "hallow", "name": "Hallow", "kind": "defend", "effect": "cleanse", "weight": 1, "when": "ally_marked", "text": "Takes every mark the team laid off the most-marked of its own.", "status": "implemented" }
+        { "id": "hex_bolt", "name": "Hex Bolt", "kind": "attack", "weight": 2, "also": [{"effect": "phase"}], "text": "Round End: Gain Phased.", "status": "implemented" },
+        { "id": "raise", "name": "Raise", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 1, "weight": 1, "text": "Summon 1 Revenant.", "status": "implemented" },
+        { "id": "hallow", "name": "Hallow", "kind": "defend", "effect": "cleanse", "weight": 1, "when": "ally_marked", "text": "Cleanse the target.", "status": "implemented" }
       ],
       "flavour": "Debuffs are hard here. Write that on the gate."
     },
@@ -489,9 +489,9 @@
       "codex": "The spectre's elder. Its bolt corrupts the component a machine is showing, it raises the dead, and it keeps them clean of the team's marks. When it throws its bolt it fades after: Phased through the next round, out of reach and striking all the same.",
       "hp": 8, "attack": 5, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "hex_bolt", "name": "Hex Bolt", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "also": [{"effect": "phase"}], "text": "A bolt of grave-light for {damage}; the component the machine is showing bites when spent, and the wraith fades as the round ends: Phased through the next.", "status": "implemented" },
-        { "id": "raise", "name": "Raise", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 1, "weight": 1, "text": "Raises a revenant into an empty place at once.", "status": "implemented" },
-        { "id": "hallow", "name": "Hallow", "kind": "defend", "effect": "cleanse", "weight": 1, "when": "ally_marked", "text": "Takes every mark the team laid off the most-marked of its own.", "status": "implemented" }
+        { "id": "hex_bolt", "name": "Hex Bolt", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "also": [{"effect": "phase"}], "text": "Round End: Gain Phased.", "status": "implemented" },
+        { "id": "raise", "name": "Raise", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 1, "weight": 1, "text": "Summon 1 Revenant.", "status": "implemented" },
+        { "id": "hallow", "name": "Hallow", "kind": "defend", "effect": "cleanse", "weight": 1, "when": "ally_marked", "text": "Cleanse the target.", "status": "implemented" }
       ],
       "flavour": "Three jobs, one ghost. Reach it."
     },
@@ -501,8 +501,8 @@
       "codex": "A knight that died in its armour and kept the armour. Hits hard, takes little, and the first time you put it down it gets back up.",
       "hp": 5, "attack": 4, "armour": 1, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "cleaver", "name": "Cleaver", "kind": "attack", "weight": 2, "text": "A sword longer than it is tall, for {damage}.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole, once.", "status": "implemented" }
+        { "id": "cleaver", "name": "Cleaver", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Gain Undying.", "status": "implemented" }
       ],
       "flavour": "It saluted. Then it got up again."
     },
@@ -512,8 +512,8 @@
       "codex": "A giant that died in its armour and was buried in a barrow too small for it. It fills a whole column, and hurt, it knits itself back together over three rounds.",
       "hp": 20, "attack": 7, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "grave_cleaver", "name": "Grave Cleaver", "kind": "attack", "weight": 2, "text": "A rusted cleaver the size of a door, for {damage}.", "status": "implemented"},
-        {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 3, "weight": 1, "when": "missing_hull", "text": "Its bones knit: Regenerating {value}, a point a stack at each of its actions, a stack fading each.", "status": "implemented"}
+        {"id": "grave_cleaver", "name": "Grave Cleaver", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 3, "weight": 1, "when": "missing_hull", "text": "Gain {value} Regenerating.", "status": "implemented"}
       ],
       "flavour": "Gate order four: nothing that has died passes the wall. Including that."
     },
@@ -523,9 +523,9 @@
       "codex": "A barrow giant in ash-white plate. It knits its wounds, and once hurt it readies itself to get back up, whole, the first time it falls.",
       "hp": 36, "attack": 8, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "grave_cleaver", "name": "Grave Cleaver", "kind": "attack", "weight": 2, "text": "A rusted cleaver the size of a door, for {damage}.", "status": "implemented"},
-        {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 3, "weight": 1, "when": "missing_hull", "text": "Its bones knit: Regenerating {value}, a point a stack at each of its actions, a stack fading each.", "status": "implemented"},
-        {"id": "rise_again", "name": "Rise Again", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole, once.", "status": "implemented"}
+        {"id": "grave_cleaver", "name": "Grave Cleaver", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 3, "weight": 1, "when": "missing_hull", "text": "Gain {value} Regenerating.", "status": "implemented"},
+        {"id": "rise_again", "name": "Rise Again", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Gain Undying.", "status": "implemented"}
       ],
       "flavour": "We buried it twice. The second time we watched."
     },
@@ -535,9 +535,9 @@
       "codex": "A barrow giant in black iron, the charnel house's own. It knits its wounds faster, and once hurt it readies itself to get back up, whole, the first time it falls.",
       "hp": 40, "attack": 9, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "grave_cleaver", "name": "Grave Cleaver", "kind": "attack", "weight": 2, "text": "A rusted cleaver the size of a door, for {damage}.", "status": "implemented"},
-        {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 4, "weight": 1, "when": "missing_hull", "text": "Its bones knit: Regenerating {value}, a point a stack at each of its actions, a stack fading each.", "status": "implemented"},
-        {"id": "rise_again", "name": "Rise Again", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole, once.", "status": "implemented"}
+        {"id": "grave_cleaver", "name": "Grave Cleaver", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 4, "weight": 1, "when": "missing_hull", "text": "Gain {value} Regenerating.", "status": "implemented"},
+        {"id": "rise_again", "name": "Rise Again", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Gain Undying.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix M: the big ones get up too. Plan for twice."
     },
@@ -547,9 +547,9 @@
       "codex": "A zombie knight that guards the rest: its grave guard armours every foe on the field until their next turn, and it gets back up once.",
       "hp": 12, "attack": 7, "armour": 1, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "cleaver", "name": "Cleaver", "kind": "attack", "weight": 2, "text": "A sword longer than it is tall, for {damage}.", "status": "implemented" },
-        { "id": "grave_guard", "name": "Grave Guard", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Every foe on its side is Armoured +{value} until their next turn.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole, once.", "status": "implemented" }
+        { "id": "cleaver", "name": "Cleaver", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "grave_guard", "name": "Grave Guard", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Armoured.", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Gain Undying.", "status": "implemented" }
       ],
       "flavour": "The knight stands in front. Everything behind it is harder to hurt while it does."
     },
@@ -560,8 +560,8 @@
       "hp": 16, "attack": 8, "armour": 1, "rank": "front", "movespeed": 2,
       "on_death": { "blow": { "name": "Death Throes", "factor": 1, "strikes": 1 } },
       "actions": [
-        { "id": "cleaver", "name": "Cleaver", "kind": "attack", "weight": 2, "text": "A sword longer than it is tall, for {damage}.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole, once.", "status": "implemented" }
+        { "id": "cleaver", "name": "Cleaver", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 1, "when": "missing_hull", "text": "Gain Undying.", "status": "implemented" }
       ],
       "flavour": "It dies the way it fought. Twice, if you let it."
     },
@@ -571,8 +571,8 @@
       "codex": "A rider with its head under its arm, alone at the edge of the field. Put it down and it gets back up, once, if it had the time to ready itself: kill it fast, or kill it twice.",
       "hp": 9, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "A long blade from the saddle for {damage}.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 3, "when": "missing_hull", "once": true, "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole. It rises once a fight.", "status": "implemented" }
+        { "id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 3, "when": "missing_hull", "once": true, "text": "Gain Undying.", "status": "implemented" }
       ],
       "flavour": "It had nothing to look with, and it found us anyway."
     },
@@ -582,8 +582,8 @@
       "codex": "A rider longer dead and harder to keep down. It still rises only once.",
       "hp": 10, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "A long blade from the saddle for {damage}.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 3, "when": "missing_hull", "once": true, "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole. It rises once a fight.", "status": "implemented" }
+        { "id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 3, "when": "missing_hull", "once": true, "text": "Gain Undying.", "status": "implemented" }
       ],
       "flavour": "It carries the head like a lantern."
     },
@@ -593,8 +593,8 @@
       "codex": "The oldest of the riders. Kill it fast or kill it twice, and neither is easy.",
       "hp": 12, "attack": 7, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "A long blade from the saddle for {damage}.", "status": "implemented" },
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 3, "when": "missing_hull", "once": true, "text": "Readies itself once it is hurt: the next time it falls it gets back up, whole. It rises once a fight.", "status": "implemented" }
+        { "id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once", "weight": 3, "when": "missing_hull", "once": true, "text": "Gain Undying.", "status": "implemented" }
       ],
       "flavour": "It stopped at our gate. We did not open."
     },
@@ -604,9 +604,9 @@
       "codex": "A cathedral of ribs that walks. Fills a whole column; nothing behind it can be reached until it falls, and it does not fall quickly. Hurt it badly enough and the ribs start to fly.",
       "hp": 48, "attack": 18, "armour": 1, "rank": "front", "size": 2, "movespeed": 1, "winged": true, "elite": true,
       "actions": [
-        { "id": "tail_sweep", "name": "Tail Sweep", "kind": "attack", "weight": 2, "text": "A rib the size of a girder, for {damage}.", "status": "implemented" },
-        { "id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 3, "weight": 1, "when": "missing_hull", "text": "Recovers {value} HP.", "status": "implemented" },
-        { "id": "bone_storm", "name": "Bone Storm", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Ribs fly: {damage} to every machine.", "status": "implemented" }
+        { "id": "tail_sweep", "name": "Tail Sweep", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 3, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented" },
+        { "id": "bone_storm", "name": "Bone Storm", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "Gate order four still applies. Bring more gun."
     },
@@ -617,8 +617,8 @@
       "codex": "A ball of fire with a face, and it comes straight for you. Hurt it and it swells; a swollen bomb bursts and takes itself with it.",
       "hp": 4, "attack": 4, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "A lick of fire for {damage}. It scorches.", "status": "implemented" },
-        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 1.5, "weight": 3, "keywords": ["self_destruct"], "when": "below_half", "text": "Bursts for {damage}, and is gone.", "status": "implemented" }
+        { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "", "status": "implemented" },
+        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 1.5, "weight": 3, "keywords": ["self_destruct"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "If it starts to swell, you have already made the wrong call."
     },
@@ -628,8 +628,8 @@
       "codex": "A bomb that bursts on everyone: hurt, its self-destruct lands on every machine in the fight. Kill it whole, or suppress it.",
       "hp": 5, "attack": 9, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A lick of fire for {damage}. It scorches.", "status": "implemented" },
-        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "weight": 3, "keywords": ["self_destruct", "all"], "when": "below_half", "text": "Bursts for {damage} on every machine, and is gone.", "status": "implemented" }
+        { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" },
+        { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "weight": 3, "keywords": ["self_destruct", "all"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "The small ones you shield against. The grenade you kill before it gets the idea."
     },
@@ -639,7 +639,7 @@
       "codex": "The bomb that swells. Hurt, it counts down to a burst on every machine, scorching: kill it before it reaches nought, or shield everyone.",
       "hp": 6, "attack": 10, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A lick of fire for {damage}. It scorches.", "status": "implemented" },
+        { "id": "flare_up", "name": "Flare Up", "kind": "attack", "factor": 0.34, "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" },
         { "id": "self_destruct", "name": "Self-Destruct", "kind": "attack", "factor": 0.5, "countdown": 1, "weight": 3, "keywords": ["self_destruct", "all", "scorch"], "scorch": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It is not getting bigger. It is getting closer to done."
@@ -649,9 +649,9 @@
       "design": { "sprite": "a long low red lizard crawling on all four legs close to the ground, glowing lava cracks across its scales, flames running along its spine", "variants": ["a long low red lizard crawling on all four legs close to the ground, glowing lava cracks across its scales and flames running along its spine, its head raised and its jaws open to bite", "a long low dark red lizard with a crest of jagged black horns and flames running along its spine, rearing its front half up off the ground and hissing, its tail curled behind it", "a long low red lizard armoured in plates of cooled black lava with glowing cracks between them, lunging forward close to the ground with its jaws wide and smoke trailing from its nostrils", "a long low orange-red lizard with a frill around its neck spread wide like a fan of flame, crouched low on all four legs with glowing lava cracks across its scales, its tail lashing"], "fantasy": "The lizard that lives in the fire. Its hide burns what touches it.", "niche": "Front rank, scorching blows, and a hide that burns back. The melee machines pay to hit it.", "notes": "Ember Hide, a foe-side retaliate, is planned: it waits on section 12's question of Retaliate for the foes' counters." },
       "codex": "A lizard the size of a car that lives in the lava and does not notice. Its bites burn, and when it dies its embers scatter over every machine.",
       "hp": 6, "attack": 3, "rank": "front", "movespeed": 2,
-      "on_death": { "act": { "name": "Embers", "effect": "scorch_all", "value": 1, "text": "Its embers scatter as it falls: every machine scorched, ×{value}." } },
+      "on_death": { "act": { "name": "Embers", "effect": "scorch_all", "value": 1, "text": "Every Frame gains {value} Scorched." } },
       "actions": [
-        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "A burning bite for {damage}. It scorches.", "status": "implemented" }
+        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "Do not pet the lizard."
     },
@@ -661,7 +661,7 @@
       "codex": "A salamander that scorches deeper: three stacks a bite, so every gun the machine fires next turn runs three hotter.",
       "hp": 8, "attack": 6, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 3, "text": "A burning bite for {damage}. It scorches, ×3.", "status": "implemented" }
+        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 3, "text": "", "status": "implemented" }
       ],
       "flavour": "The bite is the small problem. The next turn is the big one."
     },
@@ -671,8 +671,8 @@
       "codex": "A salamander that lights the rest: its stoke primes every other foe, so their next blows leave the machine Ablate. Kill it first, or Ward what they are aimed at.",
       "hp": 9, "attack": 7, "rank": "front", "movespeed": 2,
       "actions": [
-        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A burning bite for {damage}. It scorches.", "status": "implemented" },
-        { "id": "stoke_the_pack", "name": "Stoke the Pack", "kind": "buff", "effect": "prime", "value": 1, "weight": 1, "when": "others_on_field", "text": "Lights the others: every other foe is Primed {value}, its next blows leaving Ablate 1.", "status": "implemented" }
+        { "id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" },
+        { "id": "stoke_the_pack", "name": "Stoke the Pack", "kind": "buff", "effect": "prime", "value": 1, "weight": 1, "when": "others_on_field", "text": "Every other Sprite gains {value} Primed.", "status": "implemented" }
       ],
       "flavour": "One of them is the match. Find the match."
     },
@@ -682,8 +682,8 @@
       "codex": "Stands at the back and breathes fire over the front rank; the front rank exists so it can. What it hits runs hot.",
       "hp": 4, "attack": 3, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "A gout of fire for {damage}, over the front rank. It scorches.", "status": "implemented" },
-        { "id": "stoke", "name": "Stoke", "kind": "debuff", "effect": "ablate", "value": 1, "weight": 1, "text": "Sets a machine Ablate, ×{value}.", "status": "implemented" }
+        { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "", "status": "implemented" },
+        { "id": "stoke", "name": "Stoke", "kind": "debuff", "effect": "ablate", "value": 1, "weight": 1, "text": "The target gains {value} Ablate.", "status": "implemented" }
       ],
       "flavour": "If the sky turns orange, that's not the sunset."
     },
@@ -693,9 +693,9 @@
       "codex": "A drake that dives: beside its breath and its stoke, a blow at half again its bite. The spike the Barrier is for.",
       "hp": 5, "attack": 6, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "A gout of fire for {damage}, over the front rank. It scorches.", "status": "implemented" },
-        { "id": "dive", "name": "Dive", "kind": "attack", "factor": 1.5, "weight": 1, "text": "Drops on a machine for {damage}.", "status": "implemented" },
-        { "id": "stoke", "name": "Stoke", "kind": "debuff", "effect": "ablate", "value": 4, "weight": 1, "text": "Sets a machine Ablate, ×{value}.", "status": "implemented" }
+        { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" },
+        { "id": "dive", "name": "Dive", "kind": "attack", "factor": 1.5, "weight": 1, "text": "", "status": "implemented" },
+        { "id": "stoke", "name": "Stoke", "kind": "debuff", "effect": "ablate", "value": 4, "weight": 1, "text": "The target gains {value} Ablate.", "status": "implemented" }
       ],
       "flavour": "When it climbs, it is not leaving."
     },
@@ -705,9 +705,9 @@
       "codex": "The dragon. Its breath goes for the hottest machine, it scorches everyone at once, and its crush hits hardest. Cool the machine its breath wants, shield it, or kill the dragon.",
       "hp": 6, "attack": 7, "rank": "back", "movespeed": 2, "winged": true,
       "actions": [
-        { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "aim": "hottest", "text": "A gout of fire for {damage}, over the front rank. It scorches.", "status": "implemented" },
+        { "id": "breath", "name": "Breath", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "aim": "hottest", "text": "", "status": "implemented" },
         { "id": "crush", "name": "Crush", "kind": "attack", "factor": 1.4, "weight": 1, "text": "", "status": "implemented" },
-        { "id": "flame_breath", "name": "Flame Breath", "kind": "debuff", "effect": "scorch_all", "value": 2, "weight": 1, "text": "Fire over every machine: every machine scorched, ×{value}.", "status": "implemented" }
+        { "id": "flame_breath", "name": "Flame Breath", "kind": "debuff", "effect": "scorch_all", "value": 2, "weight": 1, "text": "Every Frame gains {value} Scorched.", "status": "implemented" }
       ],
       "flavour": "Every fire cave has one. This is why the cave is empty."
     },
@@ -717,8 +717,8 @@
       "codex": "Three heads on one hound, alone on the flank. All three bite at once, or one head mauls and leaves the guns running hot: read which is coming.",
       "hp": 10, "attack": 4, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "three_heads", "name": "Three Heads", "kind": "attack", "strikes": 3, "factor": 0.34, "weight": 2, "text": "Three heads bite for {damage} each.", "status": "implemented" },
-        { "id": "maul", "name": "Maul", "kind": "attack", "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "One head mauls for {damage}. It scorches.", "status": "implemented" }
+        { "id": "three_heads", "name": "Three Heads", "kind": "attack", "strikes": 3, "factor": 0.34, "weight": 2, "text": "", "status": "implemented" },
+        { "id": "maul", "name": "Maul", "kind": "attack", "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" }
       ],
       "flavour": "One head watches the die. Two watch you."
     },
@@ -728,8 +728,8 @@
       "codex": "A bigger hound with three hotter mouths.",
       "hp": 14, "attack": 6, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "three_heads", "name": "Three Heads", "kind": "attack", "strikes": 3, "factor": 0.34, "weight": 2, "text": "Three heads bite for {damage} each.", "status": "implemented" },
-        { "id": "maul", "name": "Maul", "kind": "attack", "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "One head mauls for {damage}. It scorches.", "status": "implemented" }
+        { "id": "three_heads", "name": "Three Heads", "kind": "attack", "strikes": 3, "factor": 0.34, "weight": 2, "text": "", "status": "implemented" },
+        { "id": "maul", "name": "Maul", "kind": "attack", "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" }
       ],
       "flavour": "Count the heads again."
     },
@@ -739,8 +739,8 @@
       "codex": "The largest of the hounds. Its maul leaves the guns hotter than any.",
       "hp": 18, "attack": 7, "rank": "front", "movespeed": 3, "role": "flanker",
       "actions": [
-        { "id": "three_heads", "name": "Three Heads", "kind": "attack", "strikes": 3, "factor": 0.34, "weight": 2, "text": "Three heads bite for {damage} each.", "status": "implemented" },
-        { "id": "maul", "name": "Maul", "kind": "attack", "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "One head mauls for {damage}. It scorches.", "status": "implemented" }
+        { "id": "three_heads", "name": "Three Heads", "kind": "attack", "strikes": 3, "factor": 0.34, "weight": 2, "text": "", "status": "implemented" },
+        { "id": "maul", "name": "Maul", "kind": "attack", "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented" }
       ],
       "flavour": "It does not guard the fire. It walks it."
     },
@@ -750,8 +750,8 @@
       "codex": "A walking slab of black rock with lava in every crack. Its fist lands every round until it is dead. When it is hurt the cracks vent on everyone.",
       "hp": 14, "attack": 6, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        { "id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented" },
-        { "id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 2, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented" }
+        { "id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 2, "weight": 1, "when": "below_half", "text": "Every Frame gains {value} Scorched.", "status": "implemented" }
       ],
       "flavour": "They brought fire. We brought bigger fire. It brought the mountain."
     },
@@ -761,8 +761,8 @@
       "codex": "A magma elemental cooled to blue-black basalt and no kinder for it. It stokes every other foe on the field, and below half its cracks vent on every machine.",
       "hp": 48, "attack": 9, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented"},
-        {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented"},
+        {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "when": "below_half", "text": "Every Frame gains {value} Scorched.", "status": "implemented"},
         {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: IT COOLED DOWN. IT DID NOT CALM DOWN."
@@ -773,8 +773,8 @@
       "codex": "A magma elemental crusted yellow with sulphur, the hottest of its line. It stokes the others harder, and below half its cracks vent on every machine.",
       "hp": 56, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "A fist of slag for {damage}.", "status": "implemented"},
-        {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 5, "weight": 1, "when": "below_half", "text": "The cracks vent: every machine scorched, ×{value}.", "status": "implemented"},
+        {"id": "slag_fist", "name": "Slag Fist", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "eruption", "name": "Eruption", "kind": "debuff", "effect": "scorch_all", "value": 5, "weight": 1, "when": "below_half", "text": "Every Frame gains {value} Scorched.", "status": "implemented"},
         {"id": "stoke_the_forge", "name": "Stoke the Forge", "kind": "buff", "effect": "rally", "value": 3, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "The smell arrives a round before it does. Use the round."
@@ -786,9 +786,9 @@
       "codex": "The goblin the others follow, riding a wolf the size of a pony. It keeps to the back and makes the crowd in front of it worse: lightning that leaps from machine to machine, a bloodlust that sharpens every knife, a crackling shield on every hide. Kill it first, if you can reach it.",
       "hp": 28, "attack": 12, "rank": "back", "movespeed": 3,
       "actions": [
-        { "id": "chain_lightning", "name": "Chain Lightning", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "text": "Chain Lightning leaps across the line: {damage} to every machine.", "status": "implemented" },
+        { "id": "chain_lightning", "name": "Chain Lightning", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "text": "", "status": "implemented" },
         { "id": "bloodlust", "name": "Bloodlust", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented" },
-        { "id": "lightning_shield", "name": "Lightning Shield", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Lightning Shield: armour +{value} on every foe in the fight until their next turn.", "status": "implemented" }
+        { "id": "lightning_shield", "name": "Lightning Shield", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Armoured.", "status": "implemented" }
       ],
       "flavour": "The little ones listen to it. That is the whole problem."
     },
@@ -798,9 +798,9 @@
       "codex": "Older than the Treant, and it has learned to hate the saw. Fills a whole column and grows back five of what you cut each time it stops to think; badly hurt, the roots come up under every machine.",
       "hp": 50, "attack": 16, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        { "id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "A branch the size of a girder, for {damage}.", "status": "implemented" },
-        { "id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 5, "weight": 1, "when": "missing_hull", "text": "Recovers {value} HP.", "status": "implemented" },
-        { "id": "root_storm", "name": "Root Storm", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Roots come up everywhere: {damage} to every machine.", "status": "implemented" }
+        { "id": "limb", "name": "Limb", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "recover", "name": "Recover", "kind": "defend", "effect": "recover", "value": 5, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented" },
+        { "id": "root_storm", "name": "Root Storm", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "Gate order one, amended: if it is green, old and angry, send for the engineers."
     },
@@ -810,9 +810,9 @@
       "codex": "The forest's lord, walking with its pack. While it stands the wolves keep coming, two at a call, and its roots snare whatever your machines are about to use. The wolves are the symptom; it is the cause.",
       "hp": 16, "attack": 8, "rank": "back", "movespeed": 2,
       "actions": [
-        { "id": "switch", "name": "Switch", "kind": "attack", "weight": 2, "text": "A whip of green wood for {damage}.", "status": "implemented" },
-        { "id": "call_of_the_wild", "name": "Call of the Wild", "kind": "buff", "effect": "summon", "foe": "wolf", "count": 2, "weight": 1, "text": "Two dire wolves come to the call, into empty places at once, as many as there is room for.", "status": "implemented" },
-        { "id": "root_snare", "name": "Root Snare", "kind": "debuff", "effect": "jam", "weight": 1, "text": "Roots take the component its target shows: Jammed until its machine reboots.", "status": "implemented" }
+        { "id": "switch", "name": "Switch", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "call_of_the_wild", "name": "Call of the Wild", "kind": "buff", "effect": "summon", "foe": "wolf", "count": 2, "weight": 1, "text": "Summon up to 2 Dire Wolves.", "status": "implemented" },
+        { "id": "root_snare", "name": "Root Snare", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The component shown by the target gains Jammed.", "status": "implemented" }
       ],
       "flavour": "The wolves do not run from it. They run for it."
     },
@@ -822,9 +822,9 @@
       "codex": "The Sandworm's elder, and the sand is its. Fills a whole column, and its maw purges a machine before it closes; it digs in when it is hurt, and heaves the ground under every machine once it is badly hurt. The needlers round it are its teeth.",
       "hp": 44, "attack": 11, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        { "id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then the ring closes for {damage}.", "status": "implemented" },
-        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 4, "weight": 1, "when": "missing_hull", "text": "Digs in: armour +{value} until its next turn.", "status": "implemented" },
-        { "id": "quake", "name": "Quake", "kind": "attack", "factor": 0.6, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "The ground heaves: {damage} to every machine.", "status": "implemented" }
+        { "id": "maw", "name": "Maw", "kind": "attack", "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented" },
+        { "id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 4, "weight": 1, "when": "missing_hull", "text": "Gain {value} Armoured.", "status": "implemented" },
+        { "id": "quake", "name": "Quake", "kind": "attack", "factor": 0.6, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "Field manual, appendix K, last line: when the sand moves, you are already standing on it."
     },
@@ -834,9 +834,9 @@
       "codex": "It walks out of any rift, picks a machine and comes for it, faster than anything else on the field. Its scythe is bad; its knell is worse, a Knell on the machine it names. Whatever it catches alone, it kills alone.",
       "hp": 70, "attack": 12, "rank": "front", "movespeed": 3,
       "actions": [
-        { "id": "scythe", "name": "Scythe", "kind": "attack", "weight": 2, "text": "The scythe, for {damage}.", "status": "implemented" },
-        { "id": "deaths_knell", "name": "Death's Knell", "kind": "debuff", "effect": "doom", "doom": "knell", "value": 2, "weight": 2, "text": "The target gains 2 Knell.", "status": "implemented" },
-        { "id": "harvest", "name": "Harvest", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "A cut that rots: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented" }
+        { "id": "scythe", "name": "Scythe", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "deaths_knell", "name": "Death's Knell", "kind": "debuff", "effect": "doom", "doom": "knell", "value": 2, "weight": 2, "text": "The target gains {value} Knell.", "status": "implemented" },
+        { "id": "harvest", "name": "Harvest", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "", "status": "implemented" }
       ],
       "flavour": "Gate order four, footnote: it is not that it has died. It is what died first."
     },
@@ -846,8 +846,8 @@
       "codex": "A goblin grown big and angry. Every shield you raise, every vent you spend and every piece of equipment you use makes its club hit a point harder, for good. Its bash leaves you scorched. Kill it fast, or play through the heat.",
       "hp": 60, "attack": 11, "rank": "front", "movespeed": 2, "rage": 1,
       "actions": [
-        {"id": "rush", "name": "Rush", "kind": "attack", "factor": 1.25, "weight": 2, "text": "A rush with the club, for {damage}.", "status": "implemented"},
-        {"id": "skull_bash", "name": "Skull Bash", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "Skull Bash: {damage}, and the machine scorched.", "status": "implemented"}
+        {"id": "rush", "name": "Rush", "kind": "attack", "factor": 1.25, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "skull_bash", "name": "Skull Bash", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order one, footnote: the big one gets angrier the more careful you are."
     },
@@ -857,9 +857,9 @@
       "codex": "Shadow and flame, the size of a gate. It picks the sturdiest machine on the field and comes for it: a whip that leaves it ablating, a blade of shadow, and below half a fire that scorches everything. Keep the tank cool, or it is the first to go.",
       "hp": 54, "attack": 16, "armour": 1, "rank": "front", "size": 2, "movespeed": 2,
       "actions": [
-        {"id": "flame_whip", "name": "Flame Whip", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["ablate"], "ablate": 2, "text": "The whip of flame: {damage}, and the machine Ablate ×2.", "status": "implemented"},
-        {"id": "shadow_blade", "name": "Shadow Blade", "kind": "attack", "weight": 2, "text": "The blade of shadow, for {damage}.", "status": "implemented"},
-        {"id": "shadow_and_flame", "name": "Shadow and Flame", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "scorch"], "scorch": 1, "when": "below_half", "text": "Shadow and flame: {damage} to every machine, each one scorched.", "status": "implemented"}
+        {"id": "flame_whip", "name": "Flame Whip", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["ablate"], "ablate": 2, "text": "", "status": "implemented"},
+        {"id": "shadow_blade", "name": "Shadow Blade", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "shadow_and_flame", "name": "Shadow and Flame", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "scorch"], "scorch": 1, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order seven: nothing passes the bridge. It was written for the other side."
     },
@@ -869,9 +869,9 @@
       "codex": "The magma elementals' lord, waist-deep in its own fire. Its hammer scorches what it hits. When it sinks, its plate thickens for a round and two sons of flame come up beside it, then it surfaces: shield up for the sons, then back to the lord.",
       "hp": 55, "attack": 18, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "hammer", "name": "The Hammer", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "The hammer of slag: {damage}, and the machine scorched.", "status": "implemented"},
-        {"id": "submerge", "name": "Submerge", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "missing_hull", "then": "sons_of_flame", "text": "It sinks into the fire: armour +{value} until its next turn, and the Sons of Flame come next round.", "status": "implemented"},
-        {"id": "sons_of_flame", "name": "Sons of Flame", "kind": "buff", "effect": "summon", "foe": "salamander", "count": 2, "weight": 1, "text": "Two sons of flame rise from the fire, into empty places at once, as many as there is room for.", "status": "implemented"}
+        {"id": "hammer", "name": "The Hammer", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["scorch"], "scorch": 1, "text": "", "status": "implemented"},
+        {"id": "submerge", "name": "Submerge", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "when": "missing_hull", "then": "sons_of_flame", "text": "Gain {value} Armoured.", "status": "implemented"},
+        {"id": "sons_of_flame", "name": "Sons of Flame", "kind": "buff", "effect": "summon", "foe": "salamander", "count": 2, "weight": 1, "text": "Summon up to 2 Salamanders.", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: THEY BROUGHT FIRE. Footnote: the fire brought a hammer."
     },
@@ -881,9 +881,9 @@
       "codex": "A horned ape that spits lightning. It picks the sturdiest machine on the field and goes for it: a beam that jams the component it shows, a rampage of three fists, and a roar that turns its fur gold. Gold, its blows hit harder and it wears a point of armour for three rounds, until a quarter of its HP is knocked out of it; then it staggers. Shield through the gold, or break it.",
       "hp": 54, "attack": 16, "rank": "front", "movespeed": 3,
       "actions": [
-        {"id": "lightning_beam", "name": "Lightning Beam", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "A beam of lightning: {damage}, and the component it shows is Jammed until its machine reboots.", "status": "implemented"},
-        {"id": "rampage", "name": "Rampage", "kind": "attack", "strikes": 3, "factor": 0.4, "weight": 2, "text": "A rampage of fists: {damage}, three times.", "status": "implemented"},
-        {"id": "golden_rage", "name": "Golden Rage", "kind": "buff", "effect": "golden", "rounds": 3, "weight": 2, "when": "calm", "text": "It roars and its fur goes gold: Gain 3 Golden.", "status": "implemented"}
+        {"id": "lightning_beam", "name": "Lightning Beam", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "", "status": "implemented"},
+        {"id": "rampage", "name": "Rampage", "kind": "attack", "strikes": 3, "factor": 0.4, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "golden_rage", "name": "Golden Rage", "kind": "buff", "effect": "golden", "rounds": 3, "weight": 2, "when": "calm", "text": "Gain 3 Golden.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix M: it is not a monkey. Do not call it a monkey."
     },
@@ -893,9 +893,9 @@
       "codex": "It eats metal. Its bite purges a machine before it lands and corrupts the component it is showing, its antennae switch one off, and when it is hurt it feeds and grows back. Keep a second weapon on the die.",
       "hp": 64, "attack": 16, "rank": "front", "movespeed": 2,
       "actions": [
-        {"id": "rusting_bite", "name": "Rusting Bite", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "before": [{"effect": "dispel", "value": 1}], "text": "A bite that rusts: Purge 1, then {damage}, and the component it shows is corrupted.", "status": "implemented"},
-        {"id": "antennae", "name": "Antennae", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The antennae brush a machine: the component it shows is Jammed until its machine reboots.", "status": "implemented"},
-        {"id": "feed", "name": "Feed", "kind": "defend", "effect": "recover", "value": 6, "weight": 1, "when": "missing_hull", "text": "It feeds on what it bit off: recovers {value} HP.", "status": "implemented"}
+        {"id": "rusting_bite", "name": "Rusting Bite", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented"},
+        {"id": "antennae", "name": "Antennae", "kind": "debuff", "effect": "jam", "weight": 1, "text": "The component shown by the target gains Jammed.", "status": "implemented"},
+        {"id": "feed", "name": "Feed", "kind": "defend", "effect": "recover", "value": 6, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K, amended: secure your weapons. Appendix N: from this too."
     },
@@ -905,9 +905,9 @@
       "codex": "A dead king with a crown and a mace, and his court comes when he calls. He cleaves twice, raises revenants from the mud, and readies his knights to get back up. Kill him before the court, or the court never stays down.",
       "hp": 28, "attack": 7, "armour": 1, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "cleave", "name": "Cleave", "kind": "attack", "factor": 0.6, "strikes": 2, "weight": 2, "text": "The mace, twice: {damage} each.", "status": "implemented"},
-        {"id": "raise_the_dead", "name": "Raise the Dead", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 2, "weight": 1, "text": "Two revenants rise from the mud, into empty places at once, as many as there is room for.", "status": "implemented"},
-        {"id": "rise", "name": "Rise", "kind": "buff", "effect": "revive_once_ally", "weight": 1, "when": "ally_unready", "text": "Rise: one of its own is readied to get back up once when it falls.", "status": "implemented"}
+        {"id": "cleave", "name": "Cleave", "kind": "attack", "factor": 0.6, "strikes": 2, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "raise_the_dead", "name": "Raise the Dead", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 2, "weight": 1, "text": "Summon up to 2 Revenants.", "status": "implemented"},
+        {"id": "rise", "name": "Rise", "kind": "buff", "effect": "revive_once_ally", "weight": 1, "when": "ally_unready", "text": "The target gains Undying.", "status": "implemented"}
       ],
       "flavour": "Gate order four, appendix: the crown does not make it alive. It makes the others listen."
     },
@@ -917,9 +917,9 @@
       "codex": "A rider with no face on a beast with wings. Walls and water are nothing to it, and it comes for the sturdiest machine on the field: a blade that corrupts the component it shows, a shriek that takes a reroll from the team and saps every machine, and below half a breath that reaches everything. There is no hiding from it; kill it.",
       "hp": 48, "attack": 16, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        {"id": "fell_blade", "name": "Fell Blade", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A pale blade: {damage}, and the component it shows is corrupted.", "status": "implemented"},
-        {"id": "shriek", "name": "Shriek", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "sap_all", "value": 1}], "text": "A shriek that stops the heart: the team has {value} fewer reroll next round, and every machine is Sapped, each hit a point lower through its next turn.", "status": "implemented"},
-        {"id": "black_breath", "name": "Black Breath", "kind": "attack", "factor": 0.4, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "The Black Breath: {damage} to every machine.", "status": "implemented"}
+        {"id": "fell_blade", "name": "Fell Blade", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "", "status": "implemented"},
+        {"id": "shriek", "name": "Shriek", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "sap_all", "value": 1}], "text": "The team has {value} fewer reroll next round.\nEvery Frame gains 1 Sapped.", "status": "implemented"},
+        {"id": "black_breath", "name": "Black Breath", "kind": "attack", "factor": 0.4, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: it did not come over the wall. It came over the wall's wall."
     },
@@ -929,9 +929,9 @@
       "codex": "Tall, cloaked, and its head is a cage with a light in it. It comes with the heads it has collected, and it collects more: three dead rise when it calls, its reach is long, and below half it reaches for everything at once. Kill it before the line fills, or join the collection.",
       "hp": 36, "attack": 10, "rank": "back", "movespeed": 2,
       "actions": [
-        {"id": "collect_call", "name": "Collect Call", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 3, "weight": 1, "text": "The collected rise: three revenants, into empty places at once, as many as there is room for.", "status": "implemented"},
-        {"id": "reach", "name": "Reach", "kind": "attack", "weight": 2, "text": "A long cold hand: {damage}.", "status": "implemented"},
-        {"id": "show_collection", "name": "Show Collection", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "It reaches for everything: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented"}
+        {"id": "collect_call", "name": "Collect Call", "kind": "buff", "effect": "summon", "foe": "revenant", "count": 3, "weight": 1, "text": "Summon up to 3 Revenants.", "status": "implemented"},
+        {"id": "reach", "name": "Reach", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "show_collection", "name": "Show Collection", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, appendix: it is not collecting for anyone. That is the worst part."
     },
@@ -941,9 +941,9 @@
       "codex": "It walks out of any rift hungry, and it goes for the gate at a run. Its bite is bad; its breath is worse, a blow at every machine that corrupts the component it shows. Below half it pins: a blow, and the machine is Brittle, every blow it takes landing two harder until the stacks halve away. Cleanse the pinned, or shield it, and get in its way with everything.",
       "hp": 50, "attack": 16, "armour": 1, "rank": "front", "size": 2, "movespeed": 3,
       "actions": [
-        {"id": "chomp", "name": "Chomp", "kind": "attack", "weight": 2, "text": "The jaws, for {damage}.", "status": "implemented"},
-        {"id": "dragon_breath", "name": "Dragon Breath", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "Dragon breath over every machine: {damage} each, and the component each shows is corrupted.", "status": "implemented"},
-        {"id": "pin", "name": "Pin", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["brittle"], "brittle": 2, "when": "below_half", "text": "It pins: {damage}, and the machine Brittle ×2.", "status": "implemented"}
+        {"id": "chomp", "name": "Chomp", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "dragon_breath", "name": "Dragon Breath", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["all", "corrupt"], "corrupt": 1, "text": "", "status": "implemented"},
+        {"id": "pin", "name": "Pin", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["brittle"], "brittle": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix M: if it is in your hunt, it is your hunt now."
     },
@@ -953,8 +953,8 @@
       "codex": "They ride behind the Huntsman across the sky and take the slowest. Each lance hits harder for every other rider still up, and their frost jams whatever a machine is showing. Thin them, and the Hunt is only its Huntsman.",
       "hp": 20, "attack": 8, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        {"id": "lance", "name": "Lance", "kind": "attack", "swarm": 1, "weight": 2, "text": "A lance from the Hunt for {damage}: more for every other rider standing.", "status": "implemented"},
-        {"id": "frost", "name": "Frost", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "Frost in its wake: {damage}, and the component it shows is Jammed until its machine reboots.", "status": "implemented"}
+        {"id": "lance", "name": "Lance", "kind": "attack", "swarm": 1, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "frost", "name": "Frost", "kind": "attack", "factor": 0.5, "weight": 1, "keywords": ["jam"], "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: they are not from the Marsh. They are not from anywhere."
     },
@@ -964,9 +964,9 @@
       "codex": "The one at the head of the Hunt. It names the quarry, Exposed, with every lance turned on it, and its horn calls a fallen rider back into the chase. Bring it down and nothing answers the horn.",
       "hp": 24, "attack": 10, "rank": "front", "movespeed": 3, "winged": true,
       "actions": [
-        {"id": "lance", "name": "Lance", "kind": "attack", "weight": 2, "text": "The Huntsman's lance for {damage}.", "status": "implemented"},
-        {"id": "quarry", "name": "Name the Quarry", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The Huntsman names the quarry: it stands Exposed through the next round, its armour counting for nothing and every foe's targeted move turned on it.", "status": "implemented"},
-        {"id": "horn", "name": "Sound the Horn", "kind": "buff", "effect": "summon", "foe": "wild_hunt_rider", "count": 1, "refill": true, "weight": 1, "text": "The horn sounds: a fallen rider rides back where there's room, never more than rode out.", "status": "implemented"}
+        {"id": "lance", "name": "Lance", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "quarry", "name": "Name the Quarry", "kind": "debuff", "effect": "expose", "weight": 1, "when": "others_on_field", "text": "The target gains 2 Exposed.", "status": "implemented"},
+        {"id": "horn", "name": "Sound the Horn", "kind": "buff", "effect": "summon", "foe": "wild_hunt_rider", "count": 1, "refill": true, "weight": 1, "text": "Summon 1 Rider of the Wild Hunt.\nNever more than rode out.", "status": "implemented"}
       ],
       "flavour": "Gate order four, second footnote: if you hear the horn, it has already chosen."
     },
@@ -976,9 +976,9 @@
       "codex": "A shapeless thing that comes in the dark. It buds: two spawn every time it chooses to, into any empty place. Its caress corrupts the component a machine shows, and below half it comes apart at everything. Kill it before the line is all spawn.",
       "hp": 48, "attack": 15, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "dark_caress", "name": "Dark Caress", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "A dark caress: {damage}, and the component it shows is corrupted.", "status": "implemented"},
-        {"id": "spawn", "name": "Spawn", "kind": "buff", "effect": "summon", "foe": "shuffler_spawn", "count": 2, "weight": 2, "text": "It buds: two Shuffler Spawn, into empty places at once, as many as there is room for.", "status": "implemented"},
-        {"id": "fracture", "name": "Fracture", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It comes apart: {damage} to every machine.", "status": "implemented"}
+        {"id": "dark_caress", "name": "Dark Caress", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "text": "", "status": "implemented"},
+        {"id": "spawn", "name": "Spawn", "kind": "buff", "effect": "summon", "foe": "shuffler_spawn", "count": 2, "weight": 2, "text": "Summon up to 2 Shuffler Spawn.", "status": "implemented"},
+        {"id": "fracture", "name": "Fracture", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, last line, written in a different hand: do not let the lights go out."
     },
@@ -988,7 +988,7 @@
       "codex": "A bud off the Shuffler, with teeth. Each one lashes harder for every other one standing.",
       "hp": 3, "attack": 2, "rank": "front", "movespeed": 2,
       "actions": [
-        {"id": "lash", "name": "Lash", "kind": "attack", "swarm": 1, "weight": 2, "text": "A lash for {damage}: more for every other spawn standing.", "status": "implemented"}
+        {"id": "lash", "name": "Lash", "kind": "attack", "swarm": 1, "weight": 2, "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: count them again."
     },
@@ -998,8 +998,8 @@
       "codex": "Gilgamesh's beast, and it minds him. It mends him when he is hurt and roars him on; kill it first, or the fight with him never ends.",
       "hp": 12, "attack": 4, "rank": "back", "movespeed": 1,
       "actions": [
-        {"id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "A claw, for {damage}.", "status": "implemented"},
-        {"id": "mend", "name": "Mend", "kind": "defend", "effect": "heal", "value": 4, "weight": 1, "when": "ally_hurt", "text": "It licks the wound: heals the most hurt of its own for {value} HP.", "status": "implemented"},
+        {"id": "claw", "name": "Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "mend", "name": "Mend", "kind": "defend", "effect": "heal", "value": 4, "weight": 1, "when": "ally_hurt", "text": "The target heals {value} HP.", "status": "implemented"},
         {"id": "roar", "name": "Roar", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix L, amended: he brought a friend."
@@ -1011,9 +1011,9 @@
       "codex": "A walking bloom of rot. Its breath carries everything at once: every machine it reaches is left ablating, runs hot, loses the component it is showing and has it corrupted. Cleanse what it lays; a Ward keeps it off. Hurt badly, it seeds the ground.",
       "hp": 40, "attack": 7, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "lash", "name": "Tendrils", "kind": "attack", "factor": 0.6, "strikes": 2, "weight": 2, "text": "Tendrils, twice: {damage} each.", "status": "implemented"},
-        {"id": "bad_breath", "name": "Bad Breath", "kind": "attack", "factor": 0.3, "weight": 1, "keywords": ["all", "ablate", "scorch", "jam", "corrupt"], "ablate": 1, "scorch": 1, "corrupt": 1, "text": "Bad Breath over every machine: {damage} each, and each one Ablate, scorched, the component it shows Jammed and corrupted.", "status": "implemented"},
-        {"id": "seedfall", "name": "Seedfall", "kind": "buff", "effect": "summon", "foe": "mandragora", "count": 2, "weight": 1, "when": "below_half", "text": "Below half, it seeds the ground: two mandragoras join the fight.", "status": "implemented"}
+        {"id": "lash", "name": "Tendrils", "kind": "attack", "factor": 0.6, "strikes": 2, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "bad_breath", "name": "Bad Breath", "kind": "attack", "factor": 0.3, "weight": 1, "keywords": ["all", "ablate", "scorch", "jam", "corrupt"], "ablate": 1, "scorch": 1, "corrupt": 1, "text": "", "status": "implemented"},
+        {"id": "seedfall", "name": "Seedfall", "kind": "buff", "effect": "summon", "foe": "mandragora", "count": 2, "weight": 1, "when": "below_half", "text": "Summon up to 2 Mandragoras.", "status": "implemented"}
       ],
       "flavour": "Gate order one, amended again: if it is green and it smells like that, masks on."
     },
@@ -1023,9 +1023,9 @@
       "codex": "A walking flower whose head is a mouth. It strikes in combos, three blows and then five, and now and then it swallows a machine whole: out of the fight for two rounds, until Floraison falls, or until it has taken a quarter of its HP since. A Ward keeps it off; hitting it hard gets the machine back.",
       "hp": 72, "attack": 10, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "thorn_combo", "name": "Thorn Combo", "kind": "attack", "factor": 0.5, "strikes": 3, "weight": 2, "text": "A three-blow combo of thorned limbs: {damage}, three times.", "status": "implemented"},
-        {"id": "swallow", "name": "Swallow", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": "Swallows one machine whole: out of the fight for {value} rounds, until Floraison falls, or until it takes a quarter of its HP. Never the last machine standing.", "status": "implemented"},
-        {"id": "full_bloom", "name": "Full Bloom", "kind": "attack", "factor": 0.5, "strikes": 5, "weight": 2, "when": "below_half", "text": "Below half, the full combo: {damage}, five times.", "status": "implemented"}
+        {"id": "thorn_combo", "name": "Thorn Combo", "kind": "attack", "factor": 0.5, "strikes": 3, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "swallow", "name": "Swallow", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": "Round End: The target gains {value} Swallowed.\nNever the last Frame able to act.", "status": "implemented"},
+        {"id": "full_bloom", "name": "Full Bloom", "kind": "attack", "factor": 0.5, "strikes": 5, "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order one, footnote: some of the flowers bite. Count your machines after."
     },
@@ -1035,9 +1035,9 @@
       "codex": "A swordsman who collects swords, and who walks out of any rift. He knocks the weapon out of a machine's hands and takes it, and next round he swings it back at its own number. If what he took was no weapon, the swing is a fake. Mind what your dice are showing when he comes for them.",
       "hp": 60, "attack": 16, "armour": 1, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "His own sword, for {damage}.", "status": "implemented"},
+        {"id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
         {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "If the component the target shows is a Weapon, gain stacks of Appropriated equal to its damage. Otherwise, gain 1 Appropriated.", "status": "implemented"},
-        {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "Hits for 1 damage per stack of Appropriated.", "status": "implemented"}
+        {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: secure your weapons. Appendix L: he means all of them."
     },
@@ -1048,7 +1048,7 @@
       "hp": 40, "attack": 11, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["piercing_eye", "prising_eye"], "guard": "all", "regrow_parts": 3,
       "actions": [
-        {"id": "haft", "name": "Haft", "kind": "attack", "weight": 2, "text": "The haft comes down for {damage}.", "status": "implemented"},
+        {"id": "haft", "name": "Haft", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
         {"id": "drive", "name": "Drive", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"},
         {"id": "the_fall", "name": "The Fall", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
@@ -1060,7 +1060,7 @@
       "codex": "An eye in the Fallen Weapon's blade. While it and its twin stand, the weapon cannot be hurt. Its stare is the one that strikes, and what it strikes stands Exposed.",
       "hp": 8, "attack": 8, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "gaze", "name": "Gaze", "kind": "attack", "weight": 1, "keywords": ["expose"], "text": "A stare with weight behind it: {damage}, and the machine it lands on stands Exposed through the next round.", "status": "implemented"}
+        {"id": "gaze", "name": "Gaze", "kind": "attack", "weight": 1, "keywords": ["expose"], "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: do not meet its eye. It will meet yours."
     },
@@ -1070,7 +1070,7 @@
       "codex": "An eye in the Fallen Weapon's blade. While it and its twin stand, the weapon cannot be hurt. Its stare jams what a machine is showing.",
       "hp": 8, "attack": 8, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "gaze", "name": "Gaze", "kind": "attack", "weight": 1, "keywords": ["jam"], "text": "A stare that jams what a machine is showing: {damage}, and that component is Jammed until its machine reboots.", "status": "implemented"}
+        {"id": "gaze", "name": "Gaze", "kind": "attack", "weight": 1, "keywords": ["jam"], "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: do not meet its eye. It will meet yours."
     },
@@ -1080,9 +1080,9 @@
       "codex": "A dead bullfighter still working the ring. When it raises its cape it hardens for a round, and the flurry always comes next: four strikes at one machine. Meet it with plate, not paint; or stop the cape and the flurry never comes.",
       "hp": 72, "attack": 12, "armour": 0, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "estocada", "name": "Estocada", "kind": "attack", "weight": 2, "text": "The sword, for {damage}.", "status": "implemented"},
-        {"id": "red_capote", "name": "Red Capote", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "then": "andalucia", "text": "The cape: armour +{value} until its next turn, and Andalucia comes next round.", "status": "implemented"},
-        {"id": "andalucia", "name": "Andalucia", "kind": "attack", "factor": 0.5, "strikes": 4, "weight": 1, "text": "Andalucia: a flurry of {damage}, four times, at one machine.", "status": "implemented"}
+        {"id": "estocada", "name": "Estocada", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "red_capote", "name": "Red Capote", "kind": "defend", "effect": "brace", "value": 3, "weight": 1, "then": "andalucia", "text": "Gain {value} Armoured.", "status": "implemented"},
+        {"id": "andalucia", "name": "Andalucia", "kind": "attack", "factor": 0.5, "strikes": 4, "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote two: do not charge the cape."
     },
@@ -1091,10 +1091,10 @@
       "design": {"fantasy": "The King Behemoth by archetype, the form Final Fantasy names a boss, the Book of Job's beast and the genre's (Ryan: an FF homage is incomplete without it). Renamed 3 November (Ryan: Behemoth is too on the nose for players even where the name is allowed, as Ifrit and Shiva were; he wants a name in the vein of the word that became the adjective for the thing, with King on it: \"Dreadnought King, Gargantuan King, Monstrosity King, Colossal King, and so on\"): the Gargantuan King is Claude's pick of his pattern, Rabelais's giant, a working name for his name pass; the id gargantuan_king since 9 November. Art picked.", "niche": "Meteor as it dies: every machine takes it the moment it falls, so the team shields first and kills after. Below half it lowers its horns a round before it charges, a plain blow since Breach was cut (15 November): the Peak's telegraph, which a shield answers.", "notes": "Landed 30 October as a runnable placeholder kit for Ryan's marks (the slate, docs/bosses_proposal.md); every number a placeholder. The first foe to carry a last act. Its Gore is a pair since 18 November, two strikes of half its attack (Ryan, of the two pairs proposed under his lean on how the leaders strike: \"go ahead with both\"): a Barrier takes one of them and plate comes off each, and the Charge stays its whole blow.", "sprite": "a colossal four-legged horned beast of the mountain, shoulders like a bull's under a mane of stone-grey quills, two great horns sweeping forward, cracks of molten light in its dark hide", "variants": ["a colossal horned beast of the mountain crouched low and about to charge, shoulders like a bull's under a mane of stone-grey quills, two great horns sweeping forward, cracks of molten light in its dark hide", "a colossal horned quadruped beast down on all fours, its long horizontal body built like a bull crossed with a lion, bellowing with its head raised, a mane of stone-grey quills, two great horns sweeping forward, cracks of molten light in its dark hide", "a colossal horned quadruped beast down on all fours, its long horizontal body built like a bull crossed with a lion, roaring with a meteor of fire gathering above its horns, a mane of stone-grey quills, cracks of molten light in its dark hide", "a colossal horned quadruped beast down on all fours, its long horizontal body built like a bull crossed with a lion, pawing the ground with one huge clawed foreleg and a long spiked tail lashing, a mane of stone-grey quills, cracks of molten light in its dark hide"]},
       "codex": "A beast the size of a hill, cracked with fire. It gores, it scorches, and below half it charges. When it falls, Meteor falls on every machine: shield up, then kill it.",
       "hp": 72, "attack": 11, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
-      "on_death": { "blow": { "name": "Meteor", "factor": 1.0, "keywords": ["all"], "text": "As it falls, Meteor: {damage} to every machine." } },
+      "on_death": { "blow": { "name": "Meteor", "factor": 1.0, "keywords": ["all"], "text": "" } },
       "actions": [
-        {"id": "gore", "name": "Gore", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "Horns: {damage}, twice.", "status": "implemented"},
-        {"id": "flame", "name": "Flame", "kind": "attack", "factor": 0.75, "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "Fire from the throat: {damage}, and the machine scorched ×2.", "status": "implemented"},
+        {"id": "gore", "name": "Gore", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "flame", "name": "Flame", "kind": "attack", "factor": 0.75, "weight": 1, "keywords": ["scorch"], "scorch": 2, "text": "", "status": "implemented"},
         {"id": "charge", "name": "Charge", "kind": "attack", "factor": 1.25, "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Recruitment poster: THEY BROUGHT FIRE. WE BROUGHT BIGGER FIRE. Small print: it brought a meteor."
@@ -1105,9 +1105,9 @@
       "codex": "A tortoise whose shell is a small volcano. When it withdraws, its plate thickens for a round and the quake always comes next: every machine shaken and scorched. Shield up in the hard round; or stop the withdraw and the ground stays still.",
       "hp": 50, "attack": 12, "armour": 1, "armour_step": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "Jaws like a vice, for {damage}.", "status": "implemented"},
-        {"id": "withdraw", "name": "Withdraw", "kind": "defend", "effect": "brace", "value": 2, "weight": 1, "then": "earthquake", "text": "Into the shell: armour +{value} until its next turn, and Earthquake comes next round.", "status": "implemented"},
-        {"id": "earthquake", "name": "Earthquake", "kind": "attack", "factor": 0.6, "weight": 1, "keywords": ["all", "scorch"], "scorch": 1, "text": "Earthquake: {damage} to every machine, each one scorched.", "status": "implemented"}
+        {"id": "bite", "name": "Bite", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "withdraw", "name": "Withdraw", "kind": "defend", "effect": "brace", "value": 2, "weight": 1, "then": "earthquake", "text": "Gain {value} Armoured.", "status": "implemented"},
+        {"id": "earthquake", "name": "Earthquake", "kind": "attack", "factor": 0.6, "weight": 1, "keywords": ["all", "scorch"], "scorch": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Recruitment poster, the reverse: it is not a hill. Stop parking on it."
     },
@@ -1117,9 +1117,9 @@
       "codex": "Six arms, six blades, and a body that coils round the whole column. Her six strikes come one after another, so a shield stops the first and the rest reach the hull: plate answers her. Below half she calls Fire on every machine.",
       "hp": 72, "attack": 11, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "six_blades", "name": "Six Blades", "kind": "attack", "factor": 0.3, "strikes": 6, "weight": 2, "text": "Six blades, one after another: {damage}, six times.", "status": "implemented"},
-        {"id": "flame_lash", "name": "Flame Lash", "kind": "attack", "factor": 0.75, "weight": 1, "keywords": ["ablate"], "ablate": 2, "text": "A lash of flame: {damage}, and the machine Ablate ×2.", "status": "implemented"},
-        {"id": "fire", "name": "Fire", "kind": "attack", "factor": 0.6, "weight": 2, "keywords": ["all", "scorch"], "scorch": 1, "when": "below_half", "text": "Fire: {damage} to every machine, each one scorched.", "status": "implemented"}
+        {"id": "six_blades", "name": "Six Blades", "kind": "attack", "factor": 0.3, "strikes": 6, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "flame_lash", "name": "Flame Lash", "kind": "attack", "factor": 0.75, "weight": 1, "keywords": ["ablate"], "ablate": 2, "text": "", "status": "implemented"},
+        {"id": "fire", "name": "Fire", "kind": "attack", "factor": 0.6, "weight": 2, "keywords": ["all", "scorch"], "scorch": 1, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Recruitment poster, the back: six arms. Count them again. Six."
     },
@@ -1129,9 +1129,9 @@
       "codex": "An ant the size of a house with a mantis's blades. When it burrows, its plate thickens for a round and it comes up under a machine next round: stop the burrow, or shield what it is under.",
       "hp": 72, "attack": 13, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "mandibles", "name": "Mandibles", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "The mandibles close: {damage}, twice.", "status": "implemented"},
-        {"id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 2, "weight": 1, "when": "missing_hull", "then": "upheaval", "text": "It goes under: armour +{value} until its next turn, and Upheaval comes next round.", "status": "implemented"},
-        {"id": "upheaval", "name": "Upheaval", "kind": "attack", "factor": 1.25, "weight": 1, "text": "It comes up under a machine: {damage}.", "status": "implemented"}
+        {"id": "mandibles", "name": "Mandibles", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "burrow", "name": "Burrow", "kind": "defend", "effect": "brace", "value": 2, "weight": 1, "when": "missing_hull", "then": "upheaval", "text": "Gain {value} Armoured.", "status": "implemented"},
+        {"id": "upheaval", "name": "Upheaval", "kind": "attack", "factor": 1.25, "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order one, footnote: the ground is not supposed to do that."
     },
@@ -1141,9 +1141,9 @@
       "codex": "A serpent the length of the marsh. Its bite is bad, its coil worse. Below half it breathes Beta over every machine, and the component each one shows is corrupted. Shield the coil; Ward the breath.",
       "hp": 72, "attack": 14, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "bite", "name": "Bite", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "The fangs: {damage}, twice.", "status": "implemented"},
+        {"id": "bite", "name": "Bite", "kind": "attack", "factor": 0.5, "strikes": 2, "weight": 2, "text": "", "status": "implemented"},
         {"id": "coil", "name": "Coil", "kind": "attack", "factor": 1.5, "weight": 2, "text": "", "status": "implemented"},
-        {"id": "beta", "name": "Beta", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Beta: {damage} to every machine, and the component each shows is corrupted.", "status": "implemented"}
+        {"id": "beta", "name": "Beta", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four, footnote: it was in the marsh before the marsh was."
     },
@@ -1153,9 +1153,9 @@
       "codex": "The sand's own emperor, a scorpion the size of a gatehouse. Its pincers shear twice; its tail stings the component you show into silence and leaves its venom burning; below half it gasps the desert over every machine, and the gasp corrupts. Shield the stung, and kill it before the sand turns.",
       "hp": 60, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "twin_shear", "name": "Twin Shear", "kind": "attack", "strikes": 2, "factor": 0.6, "weight": 2, "text": "The pincers: {damage}, twice.", "status": "implemented"},
-        {"id": "paralytail", "name": "Paralytail", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam", "ablate"], "ablate": 2, "text": "The tail: {damage}, the component it shows Jammed until its machine reboots, and the machine Ablate ×2.", "status": "implemented"},
-        {"id": "desert_gasp", "name": "Desert Gasp", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "Desert gasp over every machine: {damage} each, and the component each shows is corrupted.", "status": "implemented"}
+        {"id": "twin_shear", "name": "Twin Shear", "kind": "attack", "strikes": 2, "factor": 0.6, "weight": 2, "text": "", "status": "implemented"},
+        {"id": "paralytail", "name": "Paralytail", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam", "ablate"], "ablate": 2, "text": "", "status": "implemented"},
+        {"id": "desert_gasp", "name": "Desert Gasp", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all", "corrupt"], "corrupt": 1, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix W: if the sand moves and there is no wind, it is not the wind."
     },
@@ -1165,9 +1165,9 @@
       "codex": "A star-mage with a ring of orbs, and the orbs are the fight. While its Warding Orb floats it cannot be hurt; its Mending Orb heals whoever is worst off; its Storm Orb spits lightning; and it calls Fuming Orbs that burst on a machine. Kill them in the right order, and the mage is nothing.",
       "hp": 36, "attack": 15, "rank": "back", "movespeed": 2, "parts": ["warding_orb"], "guard": "all", "regrow_parts": 3,
       "actions": [
-        {"id": "ice_missile", "name": "Ice Missile", "kind": "attack", "weight": 2, "text": "Ice Missile: {damage}.", "status": "implemented"},
-        {"id": "mystic_call", "name": "Mystic Call", "kind": "buff", "effect": "summon", "foe": "fuming_orb", "count": 2, "weight": 1, "text": "Two Fuming Orbs blink in, into empty places at once, as many as there is room for.", "status": "implemented"},
-        {"id": "blue_bolt", "name": "Blue Bolt", "kind": "attack", "factor": 0.4, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Blue Bolt: {damage} to every machine.", "status": "implemented"}
+        {"id": "ice_missile", "name": "Ice Missile", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "mystic_call", "name": "Mystic Call", "kind": "buff", "effect": "summon", "foe": "fuming_orb", "count": 2, "weight": 1, "text": "Summon up to 2 Fuming Orbs.", "status": "implemented"},
+        {"id": "blue_bolt", "name": "Blue Bolt", "kind": "attack", "factor": 0.4, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: ignore the mage. Count the orbs."
     },
@@ -1177,8 +1177,8 @@
       "codex": "The orb that guards the mage. While it floats the Astromancer cannot be hurt; break it, and it is three rounds before another forms. Its aura braces every foe on the field.",
       "hp": 12, "attack": 8, "rank": "front", "movespeed": 2,
       "actions": [
-        {"id": "guard_aura", "name": "Guard Aura", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "text": "Guard Aura: every foe on the field is Armoured 1 until their next turn.", "status": "implemented"},
-        {"id": "glint", "name": "Glint", "kind": "attack", "factor": 0.5, "weight": 1, "text": "A glint of light: {damage}.", "status": "implemented"}
+        {"id": "guard_aura", "name": "Guard Aura", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "text": "Every Sprite gains {value} Armoured.", "status": "implemented"},
+        {"id": "glint", "name": "Glint", "kind": "attack", "factor": 0.5, "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the shiny one is not the problem. The shiny one is why the problem is still alive."
     },
@@ -1188,8 +1188,8 @@
       "codex": "The orb that spits lightning. Spark Plasma switches off the component a machine shows; Shine Plasma reaches everyone for less. It dies easily, so it is usually left for last.",
       "hp": 6, "attack": 5, "rank": "back", "movespeed": 2, "tier": 2,
       "actions": [
-        {"id": "spark_plasma", "name": "Spark Plasma", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "Spark Plasma: {damage}, and the component it shows is Jammed until its machine reboots.", "status": "implemented"},
-        {"id": "shine_plasma", "name": "Shine Plasma", "kind": "attack", "factor": 0.4, "weight": 1, "keywords": ["all"], "text": "Shine Plasma: {damage} to every machine.", "status": "implemented"}
+        {"id": "spark_plasma", "name": "Spark Plasma", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["jam"], "text": "", "status": "implemented"},
+        {"id": "shine_plasma", "name": "Shine Plasma", "kind": "attack", "factor": 0.4, "weight": 1, "keywords": ["all"], "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: it hums before it fires. That is the only warning you get."
     },
@@ -1199,8 +1199,8 @@
       "codex": "The orb that heals. Each round one of its own, whoever is worst off, gets some back. Kill it first, or nothing you do sticks.",
       "hp": 6, "attack": 3, "rank": "back", "movespeed": 2, "tier": 2,
       "actions": [
-        {"id": "earnest_ply", "name": "Earnest Ply", "kind": "defend", "effect": "heal", "value": 6, "weight": 2, "when": "ally_hurt", "text": "Earnest Ply: heals the most hurt of its own for {value} HP.", "status": "implemented"},
-        {"id": "glimmer", "name": "Glimmer", "kind": "attack", "factor": 0.5, "weight": 1, "text": "A glimmer: {damage}.", "status": "implemented"}
+        {"id": "earnest_ply", "name": "Earnest Ply", "kind": "defend", "effect": "heal", "value": 6, "weight": 2, "when": "ally_hurt", "text": "The target heals {value} HP.", "status": "implemented"},
+        {"id": "glimmer", "name": "Glimmer", "kind": "attack", "factor": 0.5, "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: whatever you just did, it is undoing it. Kill it first."
     },
@@ -1210,8 +1210,8 @@
       "codex": "The orb that bursts. It comes two at a time when the mage calls, and it goes off on a machine. Kill it first, or shield what it has picked.",
       "hp": 4, "attack": 6, "rank": "front", "movespeed": 2, "tier": 2,
       "actions": [
-        {"id": "fume", "name": "Fume", "kind": "attack", "factor": 0.5, "weight": 1, "text": "Fume: {damage}.", "status": "implemented"},
-        {"id": "burst", "name": "Burst", "kind": "attack", "factor": 1.5, "weight": 2, "keywords": ["self_destruct"], "text": "It bursts for {damage}, and is gone.", "status": "implemented"}
+        {"id": "fume", "name": "Fume", "kind": "attack", "factor": 0.5, "weight": 1, "text": "", "status": "implemented"},
+        {"id": "burst", "name": "Burst", "kind": "attack", "factor": 1.5, "weight": 2, "keywords": ["self_destruct"], "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: it is not angry at you. It is angry at everything, and you are nearest."
     },
@@ -1222,9 +1222,9 @@
       "codex": "The Gels' king, and it eats its own. It calls every Gel on the field into itself, healing what they had left and hitting harder for each one, so kill the Gels before it does. Below half it simply falls on everything.",
       "hp": 72, "attack": 11, "armour": 0, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "dissolve", "name": "Dissolve", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["brittle", "ablate"], "brittle": 2, "ablate": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Purge 1, then it dissolves into the hull: {damage}, and the machine Brittle ×2 and Ablate ×2.", "status": "implemented"},
-        {"id": "merge", "name": "Merge", "kind": "buff", "effect": "merge", "foe": ["gel", "gel_half", "bubble_gel", "bubble_gel_half", "molten_gel", "molten_gel_half"], "value": 1, "weight": 2, "text": "Every Gel on the field is taken in: it regrows the HP they had left, and its next move hits {value} harder for each.", "status": "implemented"},
-        {"id": "belly_flop", "name": "Belly Flop", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It falls on everything: {damage} to every machine.", "status": "implemented"}
+        {"id": "dissolve", "name": "Dissolve", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["brittle", "ablate"], "brittle": 2, "ablate": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented"},
+        {"id": "merge", "name": "Merge", "kind": "buff", "effect": "merge", "foe": ["gel", "gel_half", "bubble_gel", "bubble_gel_half", "molten_gel", "molten_gel_half"], "value": 1, "weight": 2, "text": "Merge every other Gel.", "status": "implemented"},
+        {"id": "belly_flop", "name": "Belly Flop", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the big one is not a different species. It is all the small ones you missed."
     },
@@ -1234,9 +1234,9 @@
       "codex": "Small, slow and patient. It picks the nearest machine and walks toward it with a lantern and a knife, and once its Approach is done it uses nothing but the knife, purging the machine before each cut. Below half it remembers every one of its own you have killed, and the blow grows with them. Nothing stuns it: it keeps coming.",
       "hp": 60, "attack": 11, "armour": 0, "rank": "front", "movespeed": 1, "immune": {"suppress": true},
       "actions": [
-        {"id": "lantern", "name": "Lantern", "kind": "attack", "weight": 2, "text": "A swing of the lantern, for {damage}.", "status": "implemented"},
+        {"id": "lantern", "name": "Lantern", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
         {"id": "chefs_knife", "name": "Chef's Knife", "kind": "attack", "factor": 2.0, "unlocks_after": 3, "weight": 2, "before": [{"effect": "dispel", "value": 1}], "text": "Commit: Purge 1 on the target.", "status": "implemented"},
-        {"id": "karma", "name": "Karma", "kind": "attack", "per_kill": 2, "weight": 2, "when": "below_half", "text": "Karma: {damage}, a point for every foe you have killed this fight.", "status": "implemented"}
+        {"id": "karma", "name": "Karma", "kind": "attack", "per_kill": 2, "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order nine: if it is walking toward you, you are already late."
     },
@@ -1246,9 +1246,9 @@
       "codex": "A spirit of the deep desert, bound to no lamp. Its blade is plain; its wishing is not: it unmakes a stack of every buff a machine carries, and hurt, it hides behind a mirage that eats the next blow. Reach it, pop the mirage cheaply, and spend a buff before it unmakes it.",
       "hp": 6, "attack": 3, "rank": "back",
       "actions": [
-        {"id": "scimitar", "name": "Scimitar", "kind": "attack", "weight": 2, "text": "A curved blade of smoke, for {damage}.", "status": "implemented"},
-        {"id": "unmake", "name": "Unmake", "kind": "debuff", "effect": "dispel", "weight": 2, "when": "machine_buffed", "aim": "buffed", "text": "It unmakes a wish: Purge 1 on the machine carrying the most buffs, a stack off every buff it carries.", "status": "implemented"},
-        {"id": "mirage", "name": "Mirage", "kind": "defend", "effect": "barrier", "weight": 1, "when": "missing_hull", "text": "It slips into a mirage: the next weapon blow on it deals nothing.", "status": "implemented"}
+        {"id": "scimitar", "name": "Scimitar", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "unmake", "name": "Unmake", "kind": "debuff", "effect": "dispel", "weight": 2, "when": "machine_buffed", "aim": "buffed", "text": "Purge 1 on the target.", "status": "implemented"},
+        {"id": "mirage", "name": "Mirage", "kind": "defend", "effect": "barrier", "weight": 1, "when": "missing_hull", "text": "Gain Barrier.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: do not make a wish. Do not ask what it meant by that."
     },
@@ -1259,8 +1259,8 @@
       "hp": 40, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["burrowing_tentacle", "thrashing_tentacle"], "regrow_parts": 3, "immune": {"disrupt": "ultima"},
       "actions": [
-        {"id": "big_claw", "name": "Big Claw", "kind": "attack", "weight": 2, "text": "A claw the size of a machine, for {damage}.", "status": "implemented"},
-        {"id": "whirlsand", "name": "Whirlsand", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": "The sand opens and takes a machine: out of the fight for {value} rounds, until the Colossus falls, or until it has lost a quarter of its HP.", "status": "implemented"},
+        {"id": "big_claw", "name": "Big Claw", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "whirlsand", "name": "Whirlsand", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": "Round End: The target gains {value} Swallowed.\nNever the last Frame able to act.", "status": "implemented"},
         {"id": "ultima", "name": "Ultima", "kind": "attack", "factor": 1.25, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the red hill is not a hill. Do not camp on the red hill."
@@ -1271,7 +1271,7 @@
       "codex": "A tentacle of the Ruby Colossus, under the sand until it strikes. Its lash comes up from below. Cut, it grows back.",
       "hp": 10, "attack": 7, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "from_below", "name": "From Below", "kind": "attack", "weight": 1, "text": "Up through the sand: {damage}.", "status": "implemented"}
+        {"id": "from_below", "name": "From Below", "kind": "attack", "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the sand moved. Move."
     },
@@ -1281,7 +1281,7 @@
       "codex": "A tentacle of the Ruby Colossus, thrashing. Two blows a round, each paying armour. Cut, it grows back.",
       "hp": 10, "attack": 5, "rank": "front", "movespeed": 1,
       "actions": [
-        {"id": "thrash", "name": "Thrash", "kind": "attack", "strikes": 2, "weight": 1, "text": "Two lashes of {damage}.", "status": "implemented"}
+        {"id": "thrash", "name": "Thrash", "kind": "attack", "strikes": 2, "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: it has more arms than you have shields."
     },
@@ -1291,8 +1291,8 @@
       "codex": "A train that runs on the dead. It runs over whatever stands in front of it, its whistle calls Ghosts up to ride, and below half it runs over every machine at once.",
       "hp": 72, "attack": 12, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "actions": [
-        {"id": "run_down", "name": "Run Down", "kind": "attack", "weight": 2, "text": "Full steam into the machine: {damage}.", "status": "implemented"},
-        {"id": "whistle", "name": "Whistle", "kind": "buff", "effect": "summon", "foe": "ghost", "count": 2, "weight": 1, "text": "The whistle: two Ghosts come up to ride.", "status": "implemented"},
+        {"id": "run_down", "name": "Run Down", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "whistle", "name": "Whistle", "kind": "buff", "effect": "summon", "foe": "ghost", "count": 2, "weight": 1, "text": "Summon up to 2 Ghosts.", "status": "implemented"},
         {"id": "last_run", "name": "Last Run", "kind": "attack", "factor": 0.75, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four does not cover trains. Gate order four did not expect trains."
@@ -1303,9 +1303,9 @@
       "codex": "It feeds. Every bite that reaches the hull heals it, it readies itself to rise once more after it falls, and below half it drinks from every machine at once. Shield what it bites, ablate it, and stop it readying.",
       "hp": 56, "attack": 10, "armour": 0, "rank": "front", "movespeed": 1, "drains": true,
       "actions": [
-        {"id": "drain", "name": "Drain", "kind": "attack", "weight": 2, "text": "A bite for {damage}.", "status": "implemented"},
-        {"id": "undying", "name": "Undying", "kind": "buff", "effect": "revive_once", "once": true, "weight": 1, "when": "missing_hull", "text": "It readies itself: when it falls it gets back up once, whole.", "status": "implemented"},
-        {"id": "blood_feast", "name": "Blood Feast", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "It drinks from every machine: {damage} each.", "status": "implemented"}
+        {"id": "drain", "name": "Drain", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "undying", "name": "Undying", "kind": "buff", "effect": "revive_once", "once": true, "weight": 1, "when": "missing_hull", "text": "Gain Undying.", "status": "implemented"},
+        {"id": "blood_feast", "name": "Blood Feast", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "Gate order four: nothing that has died passes the wall. It is still waiting to be asked in."
     },
@@ -1316,8 +1316,8 @@
       "hp": 72, "attack": 10, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["saurian_queen"], "guard": "all", "immune": {"disrupt": "firestorm"},
       "actions": [
-        {"id": "crunch", "name": "Crunch", "kind": "attack", "weight": 2, "text": "Jaws, for {damage}.", "status": "implemented"},
-        {"id": "roar", "name": "Roar", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "brittle_all", "value": 2}], "text": "A roar that shakes the plate loose: the team has {value} fewer reroll next round, and every machine Brittle ×2.", "status": "implemented"},
+        {"id": "crunch", "name": "Crunch", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "roar", "name": "Roar", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "brittle_all", "value": 2}], "text": "The team has {value} fewer reroll next round.\nEvery Frame gains 2 Brittle.", "status": "implemented"},
         {"id": "firestorm", "name": "Firestorm", "kind": "attack", "factor": 1.5, "countdown": 5, "weight": 12, "keywords": ["all", "scorch"], "scorch": 2, "when": "part_fallen", "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: the countdown is not a bluff. Count with it."
@@ -1328,7 +1328,7 @@
       "codex": "The Tyrant's rider. While she stands, nothing you throw at the beast lands. Her lash stings, her goad drives the others, and her fall starts the count.",
       "hp": 18, "attack": 10, "rank": "back", "movespeed": 1,
       "actions": [
-        {"id": "lash", "name": "Lash", "kind": "attack", "weight": 2, "text": "A whip of light, for {damage}.", "status": "implemented"},
+        {"id": "lash", "name": "Lash", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
         {"id": "goad", "name": "Goad", "kind": "buff", "effect": "rally", "value": 2, "weight": 1, "when": "others_on_field", "text": "Every Sprite gains {value} Empowered.", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: shoot the rider. The rest follows, eventually."
@@ -1340,9 +1340,9 @@
       "codex": "The one in front. A sword longer than your machine is tall, swung once a round and meant, and when it is hurt it stops picking targets.",
       "hp": 24, "attack": 10, "rank": "front",
       "actions": [
-        { "id": "slash", "name": "Slash", "kind": "attack", "weight": 2, "text": "One enormous swing for {damage}.", "status": "implemented" },
+        { "id": "slash", "name": "Slash", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "cover", "name": "Cover", "kind": "defend", "effect": "interpose", "weight": 1, "text": "Steps in front of whoever you aimed at.", "status": "planned" },
-        { "id": "cleave", "name": "Cleave", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Swings through everything: {damage} to every machine.", "status": "implemented" }
+        { "id": "cleave", "name": "Cleave", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It looked at the gate like it was a door."
     },
@@ -1352,10 +1352,10 @@
       "codex": "No sword, no armour, and it does not need either. Every strike is two, it breathes its wounds closed between rounds, and when it is hurt it stops counting.",
       "hp": 20, "attack": 8, "rank": "front",
       "actions": [
-        { "id": "flurry", "name": "Flurry", "kind": "attack", "strikes": 2, "weight": 2, "text": "Two blows of {damage}, one after the other.", "status": "implemented" },
+        { "id": "flurry", "name": "Flurry", "kind": "attack", "strikes": 2, "weight": 2, "text": "", "status": "implemented" },
         { "id": "counter", "name": "Counter", "kind": "defend", "effect": "counter", "weight": 1, "text": "Whatever strikes it up close is struck back.", "status": "planned" },
-        { "id": "chakra", "name": "Chakra", "kind": "defend", "effect": "recover", "value": 4, "weight": 1, "when": "missing_hull", "text": "Breathes {value} HP back.", "status": "implemented" },
-        { "id": "hundred_fists", "name": "Hundred Fists", "kind": "attack", "factor": 0.5, "strikes": 3, "weight": 2, "when": "below_half", "text": "Three blows of {damage} at anything, too fast to count.", "status": "implemented" }
+        { "id": "chakra", "name": "Chakra", "kind": "defend", "effect": "recover", "value": 4, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented" },
+        { "id": "hundred_fists", "name": "Hundred Fists", "kind": "attack", "factor": 0.5, "strikes": 3, "weight": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It bowed first. That was the warning."
     },
@@ -1365,8 +1365,8 @@
       "codex": "It does not hit hard. It takes things: a reroll here, the weapon you were about to use there. Hurt, it puts on a show: a blow at every machine.",
       "hp": 18, "attack": 8, "rank": "front",
       "actions": [
-        { "id": "mug", "name": "Mug", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "also": [{"effect": "drain_rerolls", "value": 1}], "text": "A blow for {damage} that corrupts the component the machine is showing, and a hand in the team's pocket: a reroll off next round.", "status": "implemented" },
-        { "id": "showtime", "name": "Showtime", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "Showtime: {damage} to every machine.", "status": "implemented" }
+        { "id": "mug", "name": "Mug", "kind": "attack", "weight": 2, "keywords": ["corrupt"], "corrupt": 1, "also": [{"effect": "drain_rerolls", "value": 1}], "text": "Resolve: The team has 1 fewer reroll next round.", "status": "implemented" },
+        { "id": "showtime", "name": "Showtime", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["all"], "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "Check your pockets. Check the gun."
     },
@@ -1376,9 +1376,9 @@
       "codex": "A spear and a long way up. It leaves the ground on one round, out of reach, and comes down on the next. When it is hurt it stops coming down gently.",
       "hp": 22, "attack": 10, "rank": "front",
       "actions": [
-        { "id": "thrust", "name": "Thrust", "kind": "attack", "weight": 2, "text": "A spear through the plating for {damage}.", "status": "implemented" },
+        { "id": "thrust", "name": "Thrust", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
         { "id": "jump", "name": "Jump", "kind": "attack", "aloft": true, "weight": 1, "text": "", "status": "implemented" },
-        { "id": "dragon_dive", "name": "Dragon Dive", "kind": "attack", "factor": 1.5, "weight": 2, "when": "below_half", "text": "Comes down with everything it has: {damage}.", "status": "implemented" }
+        { "id": "dragon_dive", "name": "Dragon Dive", "kind": "attack", "factor": 1.5, "weight": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "Look up. No, higher."
     },
@@ -1388,9 +1388,9 @@
       "codex": "It hardly fights. It stands behind the dead and keeps them standing, the worst hurt healed first and cleansed of your marks, itself among them. Reach it or lose the fight slowly. When it is hurt it has one spell left, and it is a big one.",
       "hp": 18, "attack": 4, "rank": "back",
       "actions": [
-        { "id": "dia", "name": "Dia", "kind": "attack", "weight": 2, "text": "A lance of white light for {damage}.", "status": "implemented" },
-        { "id": "cure", "name": "Cure", "kind": "defend", "effect": "heal", "value": 4, "also": [{"effect": "cleanse"}], "weight": 1, "when": "ally_hurt", "text": "Heals the most hurt of its own for {value} HP, and lifts every mark the team laid on it.", "status": "implemented" },
-        { "id": "holy", "name": "Holy", "kind": "attack", "factor": 3.0, "weight": 2, "when": "below_half", "text": "Everything it has, as light: {damage}.", "status": "implemented" }
+        { "id": "dia", "name": "Dia", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "cure", "name": "Cure", "kind": "defend", "effect": "heal", "value": 4, "also": [{"effect": "cleanse"}], "weight": 1, "when": "ally_hurt", "text": "The target heals {value} HP.\nCleanse the target.", "status": "implemented" },
+        { "id": "holy", "name": "Holy", "kind": "attack", "factor": 3.0, "weight": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],
       "flavour": "It healed the thing that was eating the gate. Then it looked at us."
     },
@@ -1400,8 +1400,8 @@
       "codex": "A reader of omens at the back. She names a machine with an Omen. Hurt, she reaps everyone at once.",
       "hp": 18, "attack": 6, "rank": "back",
       "actions": [
-        {"id": "reap", "name": "Reap", "kind": "attack", "weight": 2, "text": "The twin scythe thrown and caught, for {damage}.", "status": "implemented"},
-        {"id": "omen", "name": "Omen", "kind": "debuff", "effect": "doom", "doom": "omen", "value": 2, "weight": 2, "text": "The target gains 2 Omen.", "status": "implemented"},
+        {"id": "reap", "name": "Reap", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
+        {"id": "omen", "name": "Omen", "kind": "debuff", "effect": "doom", "doom": "omen", "value": 2, "weight": 2, "text": "The target gains {value} Omen.", "status": "implemented"},
         {"id": "harvest", "name": "Harvest", "kind": "attack", "factor": 1.0, "keywords": ["all"], "weight": 2, "when": "below_half", "text": "", "status": "implemented"}
       ],
       "flavour": "She told us which one would fall. She was right, and she was patient."
@@ -1412,9 +1412,9 @@
       "codex": "A hat, a robe, and fire. It picks the machine that is already running hot and makes it hotter, and it can scorch everyone at once. When it is hurt it stops throwing fire and starts throwing the mountain.",
       "hp": 18, "attack": 8, "rank": "back",
       "actions": [
-        { "id": "fire", "name": "Fire", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "aim": "hottest", "text": "Fire for {damage}, at the hottest machine. It scorches.", "status": "implemented" },
-        { "id": "fira", "name": "Fira", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "text": "Every machine scorched, ×{value}.", "status": "implemented" },
-        { "id": "flare", "name": "Flare", "kind": "attack", "factor": 2.0, "weight": 2, "when": "below_half", "aim": "hottest", "text": "Everything it has, as fire: {damage}.", "status": "implemented" }
+        { "id": "fire", "name": "Fire", "kind": "attack", "weight": 2, "keywords": ["scorch"], "scorch": 2, "aim": "hottest", "text": "", "status": "implemented" },
+        { "id": "fira", "name": "Fira", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "text": "Every Frame gains {value} Scorched.", "status": "implemented" },
+        { "id": "flare", "name": "Flare", "kind": "attack", "factor": 2.0, "weight": 2, "when": "below_half", "aim": "hottest", "text": "", "status": "implemented" }
       ],
       "flavour": "The hat is not the problem. Stop shooting the hat."
     },
@@ -1424,9 +1424,9 @@
       "codex": "A small figure in the back rank whose circle calls what answers it: Skaði, whose frost bites the component every machine shows, and once it is hurt, Surtr, whose fire scorches the whole field. Reach the back rank before the circle opens.",
       "hp": 16, "attack": 4, "rank": "back",
       "actions": [
-        { "id": "ruin", "name": "Ruin", "kind": "attack", "weight": 2, "text": "A word that cracks plating, for {damage}.", "status": "implemented" },
-        { "id": "diamond_dust", "name": "Diamond Dust", "kind": "debuff", "effect": "corrupt_all", "value": 1, "weight": 1, "text": "Skaði answers the circle: the component every machine shows is frostbitten, and bites whoever spends it.", "status": "implemented" },
-        { "id": "pyroclasm", "name": "Pyroclasm", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "when": "below_half", "text": "Surtr answers the circle: every machine scorched, ×{value}.", "status": "implemented" }
+        { "id": "ruin", "name": "Ruin", "kind": "attack", "weight": 2, "text": "", "status": "implemented" },
+        { "id": "diamond_dust", "name": "Diamond Dust", "kind": "debuff", "effect": "corrupt_all", "value": 1, "weight": 1, "text": "The component shown by every Frame gains {value} Corrupted.", "status": "implemented" },
+        { "id": "pyroclasm", "name": "Pyroclasm", "kind": "debuff", "effect": "scorch_all", "value": 4, "weight": 1, "when": "below_half", "text": "Every Frame gains {value} Scorched.", "status": "implemented" }
       ],
       "flavour": "It raised one hand. The ground answered."
     },
@@ -1450,7 +1450,7 @@
       "id": "cleric_promoted", "promotes": "cleric", "size": 2, "rank": "front", "hp": 36, "armour": 2,
       "design": { "fantasy": "The Cleric's class change, met at the finale: the classic White Wizard, the healer that readies the party to get back up (Ryan, 16 October: appropriately threatening).", "notes": "Its own entry (bible section 9): what the class change adds, its size, its armour and one move more; the rest, its name included, is its hero's, read as the content loads (ContentDB._resolve_promotions). Its one move more: Reraise on its allies (Ryan, 16 October). Its art is its hero's boss register." },
       "actions": [
-        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once_ally", "weight": 1, "when": "ally_unready", "text": "Readies one of its own, never itself: the next time it falls it gets back up, whole, once.", "status": "implemented" }
+        { "id": "reraise", "name": "Reraise", "kind": "buff", "effect": "revive_once_ally", "weight": 1, "when": "ally_unready", "text": "The target gains Undying.", "status": "implemented" }
       ]
     },
     {

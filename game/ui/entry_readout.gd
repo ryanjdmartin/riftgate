@@ -398,6 +398,7 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var word_for := "" if aim.is_empty() else (Templates.say("aim." + aim) if Templates.has("aim." + aim) else aim)
 	var at_target := "" if target.is_empty() else (Templates.say("move.target_aimed", {"target": target, "aim": word_for}) if not word_for.is_empty() else target)
 	var everyone := str(db.vocabulary.get("all", {}).get("name", "all"))   # the term, so it reads as one (Terms)
+	var falls := str(a.get("id", "")) == "last_act"   # its Last Gasp, used when it is defeated
 	if Foe.is_attack_action(a):
 		var line := Templates.parts("kind.attack", {"n": num(str(dmg), dmg, own) if live else str(dmg)})
 		if not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a))):
@@ -412,6 +413,8 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(parts_line("effect", line, "attr"))
 		if Array(a.get("keywords", [])).has("all"):
 			out.append(text_line("effect", Templates.say("move.target", {"whom": everyone}), "attr"))
+		elif falls:
+			out.append(text_line("effect", Templates.say("move.target", {"whom": Templates.say("foe_target.killer")}), "attr"))   # a Last Gasp at one Frame lands on its killer
 		else:
 			out.append(text_line("effect", Templates.say("move.target", {"whom": at_target if live and not target.is_empty() else _anyone(word_for)}), "attr"))
 	else:
@@ -420,6 +423,8 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		var whom := ""
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
+		elif key == "any_machine" and falls:
+			whom = Templates.say("foe_target.killer")   # a Last Gasp at one Frame lands on its killer (the term's tip)
 		elif key == "any_machine":
 			whom = at_target if live and not target.is_empty() else _anyone(word_for)
 		elif live and not target.is_empty() and Foe.ALLY_PICKED.has(str(a.get("effect", ""))):
@@ -456,9 +461,11 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		if Foe.NUMBERED_RIDERS.has(str(k)):
 			label = Templates.say("term.count", {"term": label, "n": f.rider(a, str(k))})
 		out.append(text_line("effect", label, "kw"))
+	# Its line is its rule (Ryan's mark of 28 November, the text standard's rule 27), one effect a
+	# line (rule 24): a line break in the move's text starts the next.
 	var text := str(a.get("text", "")).replace("{damage}", str(dmg)).replace("{value}", str(int(a.get("value", 0))))
-	if not text.is_empty():
-		out.append(text_line("rule", text, "rule"))
+	for line in text.split("\n", false):
+		out.append(text_line("rule", line, "rule"))
 	return out
 
 

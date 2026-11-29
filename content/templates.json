@@ -155,6 +155,7 @@
   {"id": "foe_target.empty_places", "text": "Empty places", "fills": []},
   {"id": "foe_target.kinds_on_field", "text": "Every other Sprite of the named kinds", "fills": []},
   {"id": "foe_target.any_machine", "text": "Any Frame", "fills": []},
+  {"id": "foe_target.killer", "text": "The Frame that killed it", "fills": []},
   {"id": "foe_target.team_rerolls", "text": "The team's rerolls", "fills": []},
   {"id": "foe_target.every_foe_readied", "text": "Every Sprite it gave Undying", "fills": []},
   {"id": "when.below_half", "text": "when at half Max HP or less", "fills": []},
