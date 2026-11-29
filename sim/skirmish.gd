@@ -2618,37 +2618,87 @@ func assign(mech_index: int, target = null, second = null) -> bool:
 	return true
 
 
+## A use, from the die dropped on its target to its die's turn after, in the text standard's events
+## (rule 31): Commit, the target chosen and the use's price paid before any hit; its effect, the hits
+## of one aimed at a foe and what each brings; Resolve, every hit done, what the use lays and what it
+## spends; then the die, its cooldown, Rapid's or Instant's roll and the Relay's turn. Each phase is
+## its own function below, reading this record.
+class Use:
+	var index: int = -1          # the machine's place in the squad
+	var ms: MechState
+	var at: int = -1             # the die entry used: the last used component once it resolves (Spitter I's carry)
+	var printed: Face            # the entry as printed, or its charged form where a muster pays for it
+	var entry: Face              # the entry as used over its target (Skirmish.entry_in_use)
+	var target = null            # a Sprite, a Frame, or nothing
+	var second = null            # a Swap's second target
+	var shape: int = 0           # its shot's shape by the rank aimed at (Stalker I's), read before a hit can fell or move its target
+	var once: Array = []         # the once-a-turn rules it takes, read before it lays anything
+	var advance: int = -1        # the Negentropy Spinner's count as it is used: what its own Resolve adds moves it nothing
+	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Needletail's), read before the use
+	var spent_kind: int = 0      # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none
+	var charged := false         # a muster pays for its charged form (the Swallowtail's)
+	var price: int = 0           # the charges that form costs
+	var killed: int = 0          # the Sprites its hits killed, arcs and spills included (a kill trigger)
+	var wrecked := false         # its own price wrecked its machine: it acts no further
+
+
 func _assign(mech_index: int, target = null, second = null) -> bool:
 	if state != State.ASSIGN:
 		return false
 	last_acts.clear()
 	spend_blows.clear()
 	_shoved.clear()
+	var use := _commit(mech_index, target, second)
+	if use == null:
+		return false
+	if use.wrecked:
+		use.ms.assigned = true
+		_check_outcome()
+		return true
+	_take_effect(use)
+	_resolve(use)
+	_after_use(use)
+	return true
+
+
+## Commit (rule 31: "the target is chosen, before any hit"): the entry read over its target, the
+## target checked against it, and its price paid, its shield cost, a corrupted entry's bite, a
+## volatile one's hull and a muster's charges. Null where the use may not be made.
+func _commit(mech_index: int, target, second) -> Use:
 	var ms := mechs[mech_index]
 	if not ms.alive() or ms.assigned:
-		return false
+		return null
 	var f := ms.face()
 	if f == null:
-		return false
-	var used_index := ms.face_index   # the entry this use spends: the last used component once it resolves (Spitter I's carry)
-	var price := f.charge_price()
-	var charged := charge_lands(ms)
-	var raw := spend_face(ms)   # the entry as spent, its charged form when a muster pays for it
+		return null
+	var use := Use.new()
+	use.index = mech_index
+	use.ms = ms
+	use.at = ms.face_index
+	use.target = target
+	use.second = second
+	use.price = f.charge_price()
+	use.charged = charge_lands(ms)
+	var raw := spend_face(ms)   # the entry as used, its charged form when a muster pays for it
+	use.printed = raw
 	f = raw
-	var turn := turn_entries(ms, f)   # where a one-of-each machine's die may turn once this is out (the Needletail's), read before the spend
-	var spent_kind := _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0   # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none (a Rapid or Instant spend, a blank)
-	f = entry_in_use(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries (entry_in_use)
-	var shape := shot_shape(f, target)   # its shape by the rank aimed at, read before a hit can fell its target or a Swap move it (Stalker I's)
-	var once := Effects.once_taken(ms.unit, f, target if target is Foe else null)   # what holds once a turn, read before the spend lays anything
-	var advance := Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1   # the Negentropy Spinner's count, as it is spent: what its use's Resolve adds moves it nothing
+	use.turn = turn_entries(ms, f)
+	use.spent_kind = _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0
+	f = entry_in_use(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries
+	use.entry = f
+	use.shape = shot_shape(f, target)
+	use.once = Effects.once_taken(ms.unit, f, target if target is Foe else null)
+	use.advance = Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1
+	var charged := use.charged
+	var price := use.price
 	if f.is_attack() and (not (target is Foe) or not targets_for_face(ms, raw).has(target)):
-		return false
+		return null
 	# A Swap takes its second target with it (Ryan, 21 October: drag to the first, drop, then
 	# tap the second): another foe or an empty slot, never a massive foe.
 	if f.swaps and not swap_targets(target, swap_carries(ms), ms).has(second):
-		return false
+		return null
 	if f.on_machines() and not machine_targets_for(ms, f).has(target if target is MechState else ms):
-		return false
+		return null
 	# A shield cost (Ryan, 26 October: "if you don't have the shield, the face cannot be played,
 	# and overshield does cheat it out at the cost of using two actions for one effect"): taken
 	# first, from the shield as it stands; short of it the entry is locked
@@ -2656,7 +2706,7 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	var toll := f.shield_cost
 	if toll > 0:
 		if ms.unit.shield < toll:
-			return false
+			return null
 		ms.unit.shield -= toll
 		_note_break(ms)   # a cost may take its own machine's last point ("you can break yourself")
 		log.append("%s: %s costs shield %d" % [ms.unit.display_name, f.describe(), toll])
@@ -2675,9 +2725,8 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 			_hull_damaged(ms)
 		if not ms.alive():
 			log.append("%s is wrecked by its own corrupted component" % ms.unit.display_name)
-			ms.assigned = true
-			_check_outcome()
-			return true
+			use.wrecked = true
+			return use
 	# A volatile component bites too, hull outright: shield and armour never see it (the
 	# Arsenal's keyword, 28 September). It fires whatever the component is, so a volatile
 	# shield costs hull to raise. A machine it finishes acts no further.
@@ -2688,18 +2737,27 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 		_hull_damaged(ms)
 		if not ms.alive():
 			log.append("%s is wrecked by its own volatile component" % ms.unit.display_name)
-			ms.assigned = true
-			_check_outcome()
-			return true
+			use.wrecked = true
+			return use
 	if charged:
 		# The muster spent (the Swallowtail's): the charged form's price, a charge a muster.
 		Effects.spend_stacks(ms.unit, "muster", price * maxi(1, int(Effects.muster_rule(ms.unit).get("value", 30))))
 		log.append("%s spends a muster: %s" % [ms.unit.display_name, f.describe()])
-	var killed := 0        # the foes a weapon's spend felled, arcs and spills included (a kill trigger)
+	return use
+
+
+## The use's effect: a shield's, a vent's or a buff's on the machines it lands on, or the hits of one
+## aimed at a foe (_spend_at: On Hit, When Hit and After Hit as each lands, the riders gathered for
+## Resolve). The spend's order (Ryan, 7 November): its hits, their riders, the death check, the
+## spend's end, then what its kills bring back, so the returns wait until Resolve.
+func _take_effect(use: Use) -> void:
+	var ms := use.ms
+	var f := use.entry
+	var target = use.target
+	var second = use.second
+	var mech_index := use.index
 	if f.kind != Face.Kind.BLANK and not f.is_weapon():
 		_feed_rage(ms, f)   # a shield, a vent or equipment feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November)
-	# The spend's order (Ryan, 7 November): its hits, their riders, the death check, the spend's
-	# end, then what its kills bring back; so the returns wait until the match is done.
 	_holding_returns = true
 	_killer = ms
 	match f.kind:
@@ -2841,51 +2899,69 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 			if not f.self_statuses.is_empty() and ms.alive():
 				_self_grants(ms, f, 0)
 		Face.Kind.ATTACK:
-			# A weapon's use takes the machine's Spun Up whole, equipment leaving it (Ryan, 26 October:
-			# "Spun up only interacts with damage"), once its hits are done.
-			var kills_before := team_kills   # the spend's kills are counted at its death check (is_kill)
+			var kills_before := team_kills   # the use's kills are counted at its death check (is_kill)
 			if target != null:
 				# A Mine laid, the gather, the detonation and the Swap land in the rider phase,
 				# before the death check, on a target the hit felled too (_spend_at).
 				_spend_at(mech_index, ms, f, target, second)
-			# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
-			# Supercooled, which rode it as its keywords (Effects.effective_face); a salvo is one
-			# fire, and equipment spends nothing.
-			if f.is_weapon():
-				_spend_primers(ms)
-			killed = team_kills - kills_before
-			_after_kills(ms, killed)
-			# The Spindrift Salvo's kill rider (the Giant Petrel's, Ryan's go of 21 October; built 30
-			# October): a spend that kills gives the team its rerolls this round, banked if unspent.
-			if f.kill_rerolls > 0 and killed > 0:
-				rerolls_left += f.kill_rerolls
-				log.append("%s: the kill brings the team %d reroll%s" % [ms.unit.display_name, f.kill_rerolls, "" if f.kill_rerolls == 1 else "s"])
-			# What the spend lays on its own spender (the Storm Petrel's lure and its branches, 17
-			# November: Hardened for each foe it reached, Charged): after the primers, so a weapon
-			# that grants Charged never spends the stack it has just laid.
-			if not f.self_statuses.is_empty() and target is Foe and ms.alive():
-				_self_grants(ms, f, _reached_last)
-			# A use that kills keeps it where a branch says so (the Cassowary's Quickdraw I, Ryan, 26
-			# November: "Weapons Gain: On Kill: Restore Spun Up if consumed").
-			if f.is_weapon() and Effects.has(ms.unit, "spun_up"):
-				if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
-					log.append("%s: the kill restores its Spun Up" % ms.unit.display_name)
-				elif Effects.remove(ms.unit, "spun_up"):
-					log.append("%s: its Spun Up is spent" % ms.unit.display_name)
-			if f.is_weapon() and Effects.remove(ms.unit, "juggernaut"):
-				log.append("%s: its Juggernaut Drive is spent" % ms.unit.display_name)
-			# What waits on the next weapon fired goes with it, every strike of its spend having had it
-			# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
-			# buffs and the Parry's return.
-			if f.is_weapon():
-				for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
-					if Effects.remove(ms.unit, id):
-						log.append("%s: its %s is spent" % [ms.unit.display_name, str(Effects.STATUS[id]["name"])])
-			# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
-			# spends that carry its rider, his answer that day): every weapon and equipment spent at a
-			# foe takes its next form up, a Rapid second spend riding the form after.
-			if target != null and ms.alive():
-				_turn_offhand(ms)
+			use.killed = team_kills - kills_before
+
+
+## Resolve (rule 31: "every hit done"): what a weapon or debuff's use spends and earns once its hits
+## are done (the primers, its kills, what it lays on itself, Spun Up, the Juggernaut Drive, what
+## waits on the next weapon, the offhand's turn), what its kills bring back, then what every use does
+## as it ends: a hold on the field, the brace, its own fire, the once-a-turn marks, a form's shift,
+## every use's own Resolve (on_use), Stalker I's switch and the last used component, the spends
+## counted, a reboot its piece or its rage brings.
+func _resolve(use: Use) -> void:
+	var ms := use.ms
+	var f := use.entry
+	var raw := use.printed
+	var target = use.target
+	var killed := use.killed
+	var once := use.once
+	var shape := use.shape
+	var used_index := use.at
+	if f.kind == Face.Kind.ATTACK:
+		# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
+		# Supercooled, which rode it as its keywords (Effects.effective_face); a salvo is one
+		# fire, and equipment spends nothing.
+		if f.is_weapon():
+			_spend_primers(ms)
+		_after_kills(ms, killed)
+		# The Spindrift Salvo's kill rider (the Giant Petrel's, Ryan's go of 21 October; built 30
+		# October): a spend that kills gives the team its rerolls this round, banked if unspent.
+		if f.kill_rerolls > 0 and killed > 0:
+			rerolls_left += f.kill_rerolls
+			log.append("%s: the kill brings the team %d reroll%s" % [ms.unit.display_name, f.kill_rerolls, "" if f.kill_rerolls == 1 else "s"])
+		# What the spend lays on its own spender (the Storm Petrel's lure and its branches, 17
+		# November: Hardened for each foe it reached, Charged): after the primers, so a weapon
+		# that grants Charged never spends the stack it has just laid.
+		if not f.self_statuses.is_empty() and target is Foe and ms.alive():
+			_self_grants(ms, f, _reached_last)
+		# A weapon's use takes the machine's Spun Up whole, equipment leaving it (Ryan, 26 October:
+		# "Spun up only interacts with damage"), unless a use that kills keeps it where a branch says
+		# so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill: Restore Spun Up
+		# if consumed").
+		if f.is_weapon() and Effects.has(ms.unit, "spun_up"):
+			if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
+				log.append("%s: the kill restores its Spun Up" % ms.unit.display_name)
+			elif Effects.remove(ms.unit, "spun_up"):
+				log.append("%s: its Spun Up is spent" % ms.unit.display_name)
+		if f.is_weapon() and Effects.remove(ms.unit, "juggernaut"):
+			log.append("%s: its Juggernaut Drive is spent" % ms.unit.display_name)
+		# What waits on the next weapon fired goes with it, every strike of its spend having had it
+		# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
+		# buffs and the Parry's return.
+		if f.is_weapon():
+			for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
+				if Effects.remove(ms.unit, id):
+					log.append("%s: its %s is spent" % [ms.unit.display_name, str(Effects.STATUS[id]["name"])])
+		# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
+		# spends that carry its rider, his answer that day): every weapon and equipment spent at a
+		# foe takes its next form up, a Rapid second spend riding the form after.
+		if target != null and ms.alive():
+			_turn_offhand(ms)
 	_holding_returns = false
 	_killer = null
 	_release_returns()   # the spend is done with the field: what its kills bring back stands now
@@ -2944,6 +3020,17 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 		_reboot_now(ms, "its %s has fired" % _piece_name(ms, raw.component))
 	for m in mechs:
 		_rage_cooled(m)
+
+
+## The die after the use: a cooldown or Rapid's own dark, Rapid's or Instant's roll and the machine
+## acting again, or the Relay's turn of a one-of-each die; then the fight read, ended the moment it
+## is decided.
+func _after_use(use: Use) -> void:
+	var ms := use.ms
+	var f := use.entry
+	var advance := use.advance
+	var spent_kind := use.spent_kind
+	var turn := use.turn
 	# A cooldown (Ryan, 14 October; counted after the round of the spend since 12 November:
 	# "change the count so 1 is how I intended"): the entry is dark for the rest of this round and
 	# for the rounds it prints after it, shown on the die with the rounds left. Rapid's own
@@ -2995,7 +3082,6 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	_refresh_allies()
 	_keep_ally_picks()   # a pick among the foes' own whose foe the spend felled draws again, and the stuns' freed read follows
 	_check_outcome()
-	return true
 
 
 func end_round() -> int:
