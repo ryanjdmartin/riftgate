@@ -283,8 +283,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider
   on what it aims at foes, its Aile Booster a Rapid lunge to Indirect; Duelist and Valkyrie its
   directions, the Parry the Duelist's capstone, its return on the next strike alone; its
-  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker). The Giant Petrel's kit, the Musk Ox
-  and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is his lean
+  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker). The Musk Ox
+  and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
   (16 November: the Honey Badger, the Wild Boar, the Mole and the lure tank; on 20 November the
@@ -545,7 +545,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    once its decisions are rows and content. The locked pieces' footing first (its own session
    since 20 November; the Cassowary's redesign built 26 November, the Cottonmouth's and the
    Skua's branch rounds with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
-   unfinished (the Needletail, the Giant Petrel, the Musk Ox) and the gunship, the tier-one
+   unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
    fronts (Minerva's lure tank, an Aphelion tier one), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (`docs/briefs/refit_pass.md`): his word on the first battle's
