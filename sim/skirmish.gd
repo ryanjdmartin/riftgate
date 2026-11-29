@@ -2318,7 +2318,7 @@ func can_assign(mech_index: int, target) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null:
 		return false
 	var raw := spend_face(ms)
-	var f := Effects.effective_face(ms.unit, raw)
+	var f := live_face(ms, raw)
 	if f.is_attack():
 		return target is Foe and targets_for_face(ms, raw).has(target)
 	if f.on_machines():
@@ -2393,7 +2393,7 @@ func can_spend(mech_index: int) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null or ms.face().kind == Face.Kind.BLANK:
 		return false
 	var raw := spend_face(ms)
-	var f := Effects.effective_face(ms.unit, raw)
+	var f := live_face(ms, raw)
 	if f.is_attack():
 		return not targets_for_face(ms, raw).is_empty()
 	if f.on_machines():
@@ -2441,6 +2441,7 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	var turn := turn_entries(ms, f)   # where a one-of-each machine's die may turn once this is out (the Needletail's), read before the spend
 	var spent_kind := _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0   # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none (a Rapid or Instant spend, a blank)
 	f = live_face(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries (live_face)
+	var shape := shot_shape(f, target)   # its shape by the rank aimed at, read before a hit can fell its target or a Swap move it (Stalker I's)
 	var once := Effects.once_taken(ms.unit, Effects.rewritten(ms.unit, raw), target if target is Foe else null)   # what holds once a turn, read before the spend lays anything
 	var advance := Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1   # the Negentropy Spinner's count, as it is spent: what its use's Resolve adds moves it nothing
 	if f.is_attack() and (not (target is Foe) or not targets_for_face(ms, raw).has(target)):
@@ -2730,7 +2731,6 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	# Stalker I's switch read against the last use, then this use is the last used component (the
 	# Cottonmouth's branches, Ryan, 28 November): what Spitter I carries into the next.
 	if f.kind != Face.Kind.BLANK:
-		var shape := shot_shape(f, target)
 		if ms.alive():
 			_shape_switched(ms, shape)
 		ms.last_entry = used_index
@@ -2875,6 +2875,7 @@ func _transform_gas() -> void:
 				log.append("%s's Volatile Gas has nothing it may become" % foe.display_name)
 				break
 			_gas_becomes(foe, pool[rng.randi_range(0, pool.size() - 1)])
+	_clear_dead()   # a needle it became may fire its bolt: the dead cleared before the round's outcome is read
 
 
 ## The debuffs a stack of Volatile Gas on this Sprite may become now (the gas's `becomes`): never
@@ -3847,6 +3848,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	var lays: Dictionary = judged["lays"]
 	var reads: Dictionary = judged["reads"]
 	var shut: Dictionary = judged["shut"]
+	var landed_as: Dictionary = judged["landing"]
 	var judged_hp: Dictionary = judged["hp"]   # each foe's HP as the hit judged it, for a condition on it
 	var laid := {}
 	var webbed: Array[Foe] = []
@@ -4084,18 +4086,21 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			# Every rider lands on the foe its strike struck, felled or not (Ryan, 3 November: "the
 			# point is to show that the riders hit, AND it dies"; death is the spend's last check, so
 			# the preview shows them beside the skull and no trigger goes unfired).
-			if rides and f.has(Face.Keyword.ABLATE):
+			# The entry as its keywords land on this foe (_judge): a keyword under a condition lands where a
+			# line of it holds, at the sum of the lines that do, and one no line lands is told once.
+			var rf: Face = landed_as.get(foe, f)
+			if rides and shut.has(foe) and foe.alive() and not told_shut.has(foe):
+				told_shut[foe] = true
+				for k in shut[foe]:
+					log.append("%s's %s does not land on %s (%s)" % [ms.unit.display_name, Face.keyword_label(k), foe.display_name, Effects.gate_text(f.gates.get(Face.KEYWORD_NAMES[k], {}))])
+			if rides and rf.has(Face.Keyword.ABLATE):
 				# Ablate is a numbered keyword (Ryan, 18 October): the stacks it says, whatever the
 				# blow dealt (it was a stack per 10 of the damage, rounded up, until then).
-				var ablate_laid := _stacks_from(ms, "ablating", f.ablate) * doubled
+				var ablate_laid := _stacks_from(ms, "ablating", rf.ablate) * doubled
 				riders.append(func() -> void: _land_rider(foe, "ablating", ablate_laid, gained, turned))
 				if into_mine:
 					h.mine_stack("ablating", ablate_laid)
-			if rides and f.has(Face.Keyword.SUPPRESS) and shut.get(foe, []).has(Face.Keyword.SUPPRESS):
-				if foe.alive() and not told_shut.has(foe):
-					told_shut[foe] = true
-					log.append("%s's suppress does not land on %s (%s)" % [ms.unit.display_name, foe.display_name, Effects.gate_text(f.gates.get("suppress", {}))])
-			elif rides and f.has(Face.Keyword.SUPPRESS):
+			if rides and rf.has(Face.Keyword.SUPPRESS):
 				riders.append(func() -> void:
 					if _suppress(foe, turned):
 						_note_status(gained, foe, "suppressed"))
@@ -4122,8 +4127,8 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					log.append("%s's Frozen keeps its Cryo" % foe.display_name)
 				else:
 					Effects.remove(foe, "cryoed")
-			if rides and f.has(Face.Keyword.CRYO):
-				var cryo_laid := _stacks_from(ms, "cryoed", f.cryo) * doubled
+			if rides and rf.has(Face.Keyword.CRYO):
+				var cryo_laid := _stacks_from(ms, "cryoed", rf.cryo) * doubled
 				riders.append(func() -> void: _land_rider(foe, "cryoed", cryo_laid, gained, turned))
 				if into_mine:
 					h.mine_stack("cryoed", cryo_laid)
@@ -4131,20 +4136,20 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			# number in stacks a strike, with the riders, so no strike of the spend feeds on what
 			# it lays (Ryan, 3 November: "5,5,5 makes way more sense to me").
 			# Sap (the Baboon's Redshift Emitter, 11 November): Sapped laid as Brittle is, with the riders.
-			if rides and f.has(Face.Keyword.SAP):
-				var sap_laid := _stacks_from(ms, "sapped", f.sap) * doubled
+			if rides and rf.has(Face.Keyword.SAP):
+				var sap_laid := _stacks_from(ms, "sapped", rf.sap) * doubled
 				riders.append(func() -> void: _land_rider(foe, "sapped", sap_laid, gained, turned))
 				if into_mine:
 					h.mine_stack("sapped", sap_laid)
-			if rides and f.has(Face.Keyword.BRITTLE):
-				var brittle_laid := _stacks_from(ms, "brittled", f.brittle) * doubled
+			if rides and rf.has(Face.Keyword.BRITTLE):
+				var brittle_laid := _stacks_from(ms, "brittled", rf.brittle) * doubled
 				riders.append(func() -> void: _land_rider(foe, "brittled", brittle_laid, gained, turned))
 				if into_mine:
 					h.mine_stack("brittled", brittle_laid)
 			# Volatile Gas (the Cottonmouth's Canister, Ryan, 27 November): laid as Sap is, with the
 			# riders; it turns into other debuffs as the round ends (_transform_gas).
-			if rides and f.has(Face.Keyword.VOLATILE_GAS):
-				var gas_laid := _stacks_from(ms, "gassed", f.volatile_gas) * doubled
+			if rides and rf.has(Face.Keyword.VOLATILE_GAS):
+				var gas_laid := _stacks_from(ms, "gassed", rf.volatile_gas) * doubled
 				riders.append(func() -> void: _land_rider(foe, "gassed", gas_laid, gained, turned))
 				if into_mine:
 					h.mine_stack("gassed", gas_laid)
@@ -4161,8 +4166,8 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			# Purge (the player's, 28 October): every buff the foe carries but Numbed and Guarded,
 			# with the riders, equipment's included; a foe the blow killed loses its Getting Back
 			# Up, so it stays down.
-			if rides and f.has(Face.Keyword.DISPEL):
-				var purged := maxi(1, f.dispel)
+			if rides and rf.has(Face.Keyword.DISPEL):
+				var purged := maxi(1, rf.dispel)
 				riders.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, turned))
 				if into_mine:
 					h.mine["dispel"] = int(h.mine["dispel"]) + purged
@@ -4200,7 +4205,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 		var n := Effects.add_loads(ms.unit, per_foe * damaged.size())
 		if n > 0:
 			log.append("%s fills the hopper: +%d (%d)" % [ms.unit.display_name, n, Effects.stacks_of(ms.unit, "hopper")])
-	_after_blow(ms, f, touched, gained, turned)
+	_after_blow(ms, f, touched, gained, turned, shut)
 	if blocked > 0:
 		_blows_blocked(ms, blocked)
 	# What lands after the blow rides a Mine once.
@@ -4337,6 +4342,7 @@ func _judge(ms: MechState, f: Face, foes: Array) -> Dictionary:
 	var lays := {}
 	var reads := {}
 	var shut := {}
+	var landing := {}   # foe -> the entry as its keywords land on it (Effects.landing_face), where a condition changes it
 	var hp := {}
 	for foe in foes:
 		var l := Effects.laid_statuses(ms.unit, f, foe)
@@ -4344,9 +4350,13 @@ func _judge(ms: MechState, f: Face, foes: Array) -> Dictionary:
 			lays[foe] = l
 		reads[foe] = [f.missing_bonus(foe), Effects.stacks_of(foe, f.consumes) if not f.consumes.is_empty() else 0]
 		hp[foe] = foe.hp   # the HP a condition on it reads for every blow of the hit (the Kite's opener, its lock's finish)
-		if f.has(Face.Keyword.SUPPRESS) and not Effects.gate_holds(ms.unit, f, Face.Keyword.SUPPRESS, foe):
-			shut[foe] = [Face.Keyword.SUPPRESS]
-	return {"lays": lays, "reads": reads, "shut": shut, "hp": hp}
+		var lf := Effects.landing_face(ms.unit, f, foe)
+		if lf != f:
+			landing[foe] = lf
+			var turned_away: Array = f.keywords.filter(func(k: int) -> bool: return not lf.has(k))
+			if not turned_away.is_empty():
+				shut[foe] = turned_away
+	return {"lays": lays, "reads": reads, "shut": shut, "hp": hp, "landing": landing}
 
 
 ## What an entry does past its blow, landed in the rider phase before the death check, on a
@@ -4394,17 +4404,19 @@ func _land_riders(ms: MechState, riders: Array[Callable], laid: Dictionary, webb
 ## shocking hit never spends its own), Expose (through the next round, a second refreshing it),
 ## Disrupt then Lure (so an entry carrying both ends with the foe's new move aimed at the
 ## spender); then what a Ward turned away, told, and every status gained, for what reads it.
-func _after_blow(ms: MechState, f: Face, touched: Array, gained: Dictionary, turned: Dictionary) -> void:
+func _after_blow(ms: MechState, f: Face, touched: Array, gained: Dictionary, turned: Dictionary, shut: Dictionary = {}) -> void:
+	# Each on the foes its condition, if it has one, lets it land on (`shut`, _judge's).
+	var on := func(k: int) -> Array: return touched.filter(func(foe) -> bool: return not (shut.get(foe, []) as Array).has(k))
 	if f.has(Face.Keyword.SHOCK):
-		for foe in touched:
+		for foe in on.call(Face.Keyword.SHOCK):
 			_shock(foe, ms, turned)
 	if f.has(Face.Keyword.EXPOSE):
-		for foe in touched:
+		for foe in on.call(Face.Keyword.EXPOSE):
 			_expose(foe, ms, turned)
 	if f.has(Face.Keyword.DISRUPT):
-		_disrupt(touched)
+		_disrupt(on.call(Face.Keyword.DISRUPT))
 	if f.has(Face.Keyword.LURE):
-		_lure(ms, touched)
+		_lure(ms, on.call(Face.Keyword.LURE))
 	_tell_turned(turned)
 	for foe in gained.keys():
 		for status_id in gained[foe]:

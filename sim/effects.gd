@@ -1698,9 +1698,10 @@ static func granted_keywords(u, face: Face, target = null) -> Array[int]:
 ## The numbers a live passive's grants give a numbered keyword on this component (`number` on a
 ## grant_keyword: the Cottonmouth's drum, Spread 1 at the front rank and Penetrate 1 at the back;
 ## Ryan, 28 October), keyword -> number, its `when` honoured as the grant's: the grant's number
-## replaces the component's own (Ryan: the drum "forces the weapon into its own shape", so a
-## Spread 1 shell leaves it at the drum's 2, never the higher of the two, "as that's gaming the
-## build"). A grant with no number gives none (an area keyword it adds then says one, as a
+## sets the component's own unless the grant `adds` (added_numbers): a branch's later step
+## stating a keyword anew at its new number (the Hardlight Pulse's Chain 2, then 3). The drum's
+## shots never meet it: the rewrite drops a piece's own Spread and Penetrate first (_rewrite), so
+## its shape is always the grant's alone. A grant with no number gives none (an area keyword it adds then says one, as a
 ## synthetic entry does), and changes nothing on a keyword the component already carries.
 static func granted_numbers(u, face: Face, target = null) -> Dictionary:
 	var out := {}
@@ -2111,7 +2112,7 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	if raging(u) and base.component == rage_piece(u) and not base.has(Face.Keyword.INSTANT) and not granted.has(Face.Keyword.INSTANT):
 		granted.append(Face.Keyword.INSTANT)   # the Nemesis's Knuckles of Fury, Instant while it rages (Ryan, 23 November: "When in Rage, it has Instant")
 	var numbers := granted_numbers(u, base, target)
-	# A numbered grant on a keyword the entry already carries sets its number (the drum's shape).
+	# A numbered grant on a keyword the entry already carries sets its number (a step's Chain 3 over its Chain 2).
 	var raised := {}
 	for kw in numbers.keys():
 		if base.has(kw) and int(numbers[kw]) != base.number_of(kw):
@@ -2389,15 +2390,30 @@ static func _rewrite(face: Face, eff: Dictionary) -> Face:
 ## further lines (a merge's, Face.extra_lines) where any of its lines would. The spend reads it
 ## before its own riders, so a gate never opens on what the same spend lays.
 static func gate_holds(u, f: Face, kw: int, foe) -> bool:
+	return f == null or not f.has(kw) or landing_face(u, f, foe).has(kw)
+
+
+## The entry as its keywords land on this foe: itself where none carries a condition; else a copy,
+## each keyword at the sum of its lines whose condition holds there (its own line and a merge's
+## further ones, Face.keyword_lines), gone where none does, and no condition left on it. The hit
+## judges it once, before it lands (Skirmish._judge), so a use never opens its own gate.
+static func landing_face(u, f: Face, foe) -> Face:
 	if f == null or (f.gates.is_empty() and f.extra_lines.is_empty()):
-		return true
-	var g = f.gates.get(Face.KEYWORD_NAMES.get(kw, ""), null)
-	if not (g is Dictionary) or _holds(u, g, f, foe):
-		return true
-	for line in f.extra_lines:
-		if int(line["keyword"]) == kw and ((line["gate"] as Dictionary).is_empty() or _holds(u, line["gate"], f, foe)):
-			return true
-	return false
+		return f
+	var sums := {}
+	for line in f.keyword_lines():
+		var k := int(line["keyword"])
+		if (line["gate"] as Dictionary).is_empty() or _holds(u, line["gate"], f, foe):
+			sums[k] = int(sums.get(k, 0)) + int(line["number"])
+	var c := f.duplicate_face()
+	for k in f.keywords:
+		if not sums.has(k):
+			c.remove_keyword(k)
+		elif Face.NUMBER_FIELDS.has(k):
+			c.set_number(k, int(sums[k]))
+	c.gates = {}
+	c.extra_lines = []
+	return c
 
 
 ## A gate in words, for the hold's line ("on a foe carrying Brittle").

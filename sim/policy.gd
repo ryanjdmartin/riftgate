@@ -740,9 +740,9 @@ func coating_worth(sk: Skirmish, ms: Skirmish.MechState, sid: String) -> float:
 ## roll makes it, the Ablating it leaves and a Chain's charge, less the hull the heat will burn and
 ## the shield the splash will cost. Suppress counts the blow it stops.
 func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) -> float:
-	var quick := second_action(sk, ms, f)   # its machine's second action this round (the Needletail's)
 	var real := f
 	f = sk.live_face(ms, f, target)   # as the spend makes it over this foe: its passives, its last use's carry, its lone-target strikes (Skirmish.live_face)
+	var quick := not f.acts_again() and second_action(sk, ms, real)   # its machine's second action this round (the Needletail's), none where the use acts again of its own, a carried Rapid included
 	var field := f.reach == Face.Reach.EVERY_FOE   # it targets the field: no foe takes an aimed strike (24 November)
 	var outcomes := damage_outcomes(ms, f, target, Skirmish.AREA_ALL if field else -1, true)
 	var mean := _mean(outcomes)
@@ -973,7 +973,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	var pct := Effects.shove_share(ms.unit)
 	if pct > 0 and f.is_weapon() and target.rank == 0 and not target.is_massive():
 		var back := sk.foe_at(1, target.column)
-		if back != null and back.alive() and Skirmish.reaches(ms, back) and expected_damage(ms, f, target) > 0.0:
+		if back != null and back.alive() and Skirmish.reaches(ms, back) and _mean(damage_outcomes(ms, f, target, -1, true)) > 0.0:
 			score += minf(float(back.hp), float(ceili(float(target.hp_max) * float(pct) / 100.0)))
 	return score - volatile_cost(sk, ms, f) - cooldown_cost(ms, f, score)
 
@@ -1818,7 +1818,7 @@ static func heat_of(ms: Skirmish.MechState, f: Face) -> int:
 		return f.heat   # a printed heat on a piece spent on machines, landing as it is (the Musk Ox's quick reload)
 	if ms.ammo_max > 0 and f != null and not f.is_debuff():
 		return Effects.debuff_heat(ms.unit, f)   # a forging machine's gun: only a foe's debuff heats it
-	var added := int(Effects.attack(ms.unit, f, 0, f.heat)["heat"])
+	var added := int(Effects.attack(ms.unit, f, 0, Effects.rewritten(ms.unit, f).heat)["heat"])   # at the heat it fires at: a drum's shot's, whatever the piece prints (the Cottonmouth's)
 	if f.vents_all:
 		added -= ms.heat
 	added += Effects.hit_heat(ms.unit, f) * maxi(1, f.strikes) + Effects.hit_heat(ms.unit, f, null, true)   # the heat its hits give it, the target's alone, and once a spend (the Incinerator's)

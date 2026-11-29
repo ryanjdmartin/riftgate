@@ -410,3 +410,51 @@ func test_the_bot_counts_a_switch_worth_its_coating() -> void:
 	assert_true(bot.coating_worth(sk, ms, COAT) > 0.0, "the first stack is worth its bite")
 	_coat(u, 1)
 	assert_eq(bot.coating_worth(sk, ms, COAT), 0.0, "a stack more is worth nothing while no foe wears armour")
+
+
+## The shape is the rank the use was aimed at, read before its hit fells the target.
+func test_a_kill_keeps_the_shape_it_was_aimed_at() -> void:
+	var u := _mech([_gun(9, "gun_a"), _gun(9, "gun_b")], [STALKER_I])
+	var sk := _fight([u], [_foe(5), _foe(30), _foe(5, 0, true), _foe(30, 0, true)])
+	var front_weak: Foe = sk.field_foes()[0]
+	var front: Foe = sk.field_foes()[1]
+	var back_weak: Foe = sk.field_foes()[2]
+	assert_true(_use(sk, 0, front_weak), "a front shot that kills")
+	assert_false(front_weak.alive(), "the target fell")
+	assert_true(_use(sk, 1, front), "the front again")
+	assert_eq(Effects.stacks_of(u, COAT), 0, "front after a front kill: the same shape, nothing")
+	assert_true(_use(sk, 0, back_weak), "a back shot that kills")
+	assert_eq(Effects.stacks_of(u, COAT), 1, "Spread to Penetrate, the kill or no")
+	assert_true(_use(sk, 1, front), "the front")
+	assert_eq(Effects.stacks_of(u, COAT), 2, "and Penetrate to Spread after a back kill")
+
+
+## A keyword under a condition lands where a line of it holds, at the sum of the lines that do,
+## whatever the keyword (the gate was Suppress's alone).
+func test_a_numbered_keyword_lands_by_its_lines() -> void:
+	var gated := _gun(1, "gated", [K.ABLATE])
+	gated.ablate = 2
+	gated.gates = {"ablate": {"when": "target_status", "status": "brittled"}}
+	var plain := _gun(1, "plain", [K.ABLATE])
+	plain.ablate = 1
+	var u := _mech([gated, plain], [SPITTER_I])
+	var bare := _foe()
+	var brittle := _foe()
+	var sk := _fight([u], [bare, brittle])
+	Effects.stack(brittle, Effects.STATUS["brittled"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	assert_true(_use(sk, 0, bare), "the gated gun at a Sprite without Brittle")
+	assert_eq(Effects.stacks_of(bare, "ablating"), 0, "its Ablate does not land")
+	assert_true(_use(sk, 1, bare), "the plain gun, the gated one's line carried")
+	assert_eq(Effects.stacks_of(bare, "ablating"), 1, "its own line alone lands: 1")
+	assert_true(_use(sk, 0, brittle), "the gated gun again, the plain one's line carried")
+	assert_eq(Effects.stacks_of(brittle, "ablating"), 3, "on a Brittle Sprite both lines land: 2 and 1")
+
+
+## The bot counts the heat a drum's shot fires at, whatever its piece prints.
+func test_the_bot_reads_the_drums_heat() -> void:
+	var can := _gun(0, "can")
+	can.heat = 0
+	var u := _mech([can], [DRUM])
+	var sk := _fight([u], [_foe()])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_eq(Policy.heat_of(ms, ms.die.faces[0]), 3, "a piece printing no heat fires at the drum's 3")

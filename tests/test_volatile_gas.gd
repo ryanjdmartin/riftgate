@@ -337,3 +337,21 @@ func test_the_bot_counts_the_gas_a_debuff_to_come_and_nothing_on_a_ward() -> voi
 	assert_true(gas > nothing, "the gas is worth a debuff to come (%.2f over %.2f)" % [gas, nothing])
 	Effects.grant_buff(foe, "ward", 1, "test", sk.round)
 	assert_eq(snappedf(bot.attack_score(sk, ms, can, foe), 0.001), snappedf(bot.attack_score(sk, ms, bare, foe), 0.001), "a Ward turns it away: worth nothing")
+
+
+## A bolt the gas sets off as the round ends is followed by the death check: the last Sprite it
+## fells ends the fight there.
+func test_a_bolt_the_gas_fires_fells_and_the_fight_is_read() -> void:
+	var fired := 0
+	for seed_value in range(1, 80):
+		var foe := _foe(2)
+		var sk := _fight([_mech(Die.single(Face.blank()), NEEDLES)], [foe], seed_value)
+		_lay(foe, "sonic_needle", 2)
+		_lay(foe, GAS, 1)
+		sk.end_round()
+		if foe.hp > 0:
+			continue
+		fired += 1
+		assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "seed %d: the bolt felled the last Sprite and the fight is won" % seed_value)
+		assert_true(sk.field_foes().is_empty(), "seed %d: and it stands no longer" % seed_value)
+	assert_true(fired > 0, "some seed draws the needle")

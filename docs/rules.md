@@ -1741,9 +1741,8 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   changed is what is spent, shown and weighed, while the die keeps the real one. An entry carries
   one line of a keyword under one condition, whatever put it there: what a grant, a primer or a
   carry brings joins the line the entry already has, and only another condition makes a second. A numbered
-  keyword's grant says its number, and on an entry already carrying the keyword the grant's
-  number replaces the entry's own (the drum forces the weapon into its shape, and adds only the
-  keywords and effects it lacks). The
+  keyword's grant says its number: one that adds joins the entry's own, and one that states the
+  keyword anew sets it (a branch's later step at its new number). The
   Cottonmouth's replaces the shot of every weapon and equipment it aims at a foe whole, first,
   under every other change (Indirect,
   a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
