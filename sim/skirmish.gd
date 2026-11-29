@@ -2933,8 +2933,8 @@ func _paradoxer(foe: Foe) -> MechState:
 func _gas_becomes(foe: Foe, sid: String) -> void:
 	var name := str(Effects.STATUS[sid]["name"])
 	if sid == "suppressed":
+		log.append("%s's Volatile Gas becomes %s" % [foe.display_name, name])   # said whether it lands or a Numbed takes it (Ryan, 29 November: "it just needs to be called out")
 		if _suppress(foe, null, true):
-			log.append("%s's Volatile Gas becomes %s" % [foe.display_name, name])
 			_foe_gained_status(foe, "suppressed")
 		return
 	if Effects.turns_mark(foe, sid):
