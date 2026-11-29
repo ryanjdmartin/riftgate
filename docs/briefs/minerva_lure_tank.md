@@ -119,6 +119,11 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   and blends in with the turret core."
 - 29 November, round eleven: "Ok actually go back to the round 8 turret shape, but pull them in, a
   bit further than you just did."
+- 29 November, round twelve, his pick: "Ok I like Q, set in, pulled in, but let's pull in 9
+  instead. I think it needs a little something on the turret face between the prongs, a bit of
+  detail or geometry or something. And if there's any way for the drone bay to not go all the way
+  to the back chamfer, just a little bit of space so it doesn't look like it's falling into
+  nothing from the 3/4 angle?"
 
 ## The kit, decided
 
@@ -153,7 +158,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET14`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET15`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -380,17 +385,36 @@ come seven nearer (Q's tips at 34.5, P's at 31), their roots buried under the ro
 prongs keep round nine's spacing was not said, so each size is drawn both ways: set in as round
 eight had them (centres 12.5 out for Q's, 12 for P's) and apart as round nine (14.4).
 
+His pick is above: Q's prongs, set in, pulled in, nine instead of seven; something on the turret's
+face between the prongs; a little roof between the bay and the back chamfer.
+
+**Round thirteen** (29 November; `docs/looks/minerva_white_rhino15.png`, `SHEET15`):
+
+- **Q, set in, pulled in nine.** The first winding (2.5 to 6) crosses the roof's front edge, the
+  second (8.5 to 12) the turret's face, the tips at 32.5; the shapes are round eight's.
+- **The focus.** On the face between the prongs stands the field's focus, an armoured housing four
+  out of the face, its top raked forward under two dark ribs, a lit slot in a dark frame on its
+  face, below the prongs' tops. It reads head on and from above; from the codex angle the near
+  prong hides most of the face, as it hides anything there that stands below the prongs' tops.
+- **The bay off the back chamfer.** The bay comes forward two and a half (its middle at -19.5),
+  so three of level roof lie between its back edge and the back chamfer; the hatch comes forward
+  with it, a little smaller, and the prongs' buried roots stop short of the bay.
+
+The sheet has a close row (head on, codex, rear three-quarter at a larger size) and round
+twelve's Q set in for the comparison.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
    guns, with K's full-width bumper, the hood's vents flush, the third mount coming out of the
    hood ("Hood mount yes") and the rear as wide as the front or a little more; the turret's
-   sides square with the treads, the prongs set in toward the centre; the Drone's bay under two
-   sliding halves, the Drone on a lift; the turret's top level with the prongs' tops ("Top level
-   for sure"); round eight's turret, no root blocks and no yoke, the prongs pulled into it (round
-   twelve). Open on round twelve's sheet: the prongs ("probably"), P's size or Q's ("I don't hate
-   Q"), set in or apart, pulled in seven; whether the turret's sides stand where he meant; and his
-   word on the pocket doors and the treads' raised panels.
+   sides square with the treads; the Drone's bay under two sliding halves, the Drone on a lift;
+   the turret's top level with the prongs' tops ("Top level for sure"); round eight's turret, no
+   root blocks and no yoke; the emitter two prongs, Q's (14 across, 13 deep), set in toward the
+   centre and pulled nine into the turret ("I like Q, set in, pulled in, but let's pull in 9
+   instead"). Open on round thirteen's sheet: the focus between the prongs and the bay's roof
+   behind it; his word on the pocket doors and the treads' raised panels. The turret's sides
+   stand over the middle of each tread, as asked of him in round seven and never corrected.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
    the best"); its finish waits on the model.
 3. The Drone's full name, without "class" (his of 28 November); Enforcer stands in gameplay text.

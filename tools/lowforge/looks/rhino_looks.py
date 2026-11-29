@@ -1558,7 +1558,9 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
     `d` says) unless `d` leaves them off. `d` may also bury the prongs' roots under the roof
     (`proot`), place their windings (`coils`) and where their band and strip start (`band0`), place
     the yoke (`yoke_y`, and `yoke_z` its bottom and its top at each end against the prongs' tops),
-    and ramp each root block's back down into the turret's chamfered corner over `blend`.
+    and ramp each root block's back down into the turret's chamfered corner over `blend`; stand the
+    field's focus on the face between the prongs (`focus`); and move the bay (`bay_cy`, its middle)
+    and the hatch (`hatch`, its place and size).
     Where `d` asks for it (`slide`) the turret's roof runs level over its bustle and the Drone's
     bay is _lift_bay's, drawn in the state `bay` names; otherwise the bay wears round six's lids."""
     _brute_base(b, wide=True, panels=d.get("panels", False))
@@ -1580,7 +1582,7 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
     with b.joint("turret", (0.0, -14.0, 34.0)):
         turret = b.loft([(y, _chamfered(0.0, w, 34.0, z1, c)) for y, w, z1, c in rows], "steel.panel", "turret")
         if slide:   # the bay under two sliding halves, the Drone on a lift
-            _lift_bay(b, turret, d["z_back"], drone, bay, pocket=d.get("pocket", False))
+            _lift_bay(b, turret, d["z_back"], drone, bay, cy=d.get("bay_cy", -22.0), pocket=d.get("pocket", False))
         else:       # the bay under two lids folded flat, as round six drew it
             zf = roof(-24.0) - 6.0
             b.cut([turret], (0.0, -24.0, zf + 1.0), (0.0, -24.0, zf + 9.0), 0.0, section=[(-9.5, -12.5), (9.5, -12.5), (9.5, 12.5), (-9.5, 12.5)])
@@ -1591,7 +1593,8 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
             _TWINS[drone](b, (0.0, -25.15, zf + 0.4), 1.15)
         for x, t in ((-9.5, "tl"), (9.5, "tr")):
             _minervan(b, [turret], (x, -40.0, 34.0 + (d["z_rear"] - 34.0) * 0.47), 90.0, 14.0, 7.5, 3, t, out=2.5)
-        b.prism("z", 0.0, -3.0, roof(-3.0) + 0.45, 4.6, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
+        hy, hr = d.get("hatch", (-3.0, 4.6))
+        b.prism("z", 0.0, hy, roof(hy) + 0.45, hr, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
         # The prongs.
         w, z0, z1, yt, yp = d["pw"], d["pz0"], d["pz1"], d["ptaper"], d["ptip"]
         hh = z1 - z0
@@ -1639,6 +1642,17 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
                 b.loft(st, "steel.panel", "mantlet_cheek")
         gap = d["pcx"] - w / 2.0
         b.box(-gap, gap, 10.6, 11.3, z0, z0 + hh * 0.6, "bore.dark", "throat")
+        if d.get("focus"):   # the field's focus on the turret's face between the prongs: an armoured housing standing four out of
+            # the face, its top raked forward under two dark ribs, a lit slot in a dark frame on its face
+            fw, yf = 2.0 * gap - 3.0, 15.0
+            zf0, zf1, rake = z0 + 0.8, z0 + hh * 0.66, 2.4
+            b.loft([(10.8, rect(0.0, fw, zf0, zf1)), (yf, rect(0.0, fw, zf0, zf1 - rake))], "steel.plate", "focus")
+            for t in (0.3, 0.65):
+                yr, zt = 10.8 + (yf - 10.8) * t, zf1 - rake * t
+                b.box(-fw / 2.0 - 0.2, fw / 2.0 + 0.2, yr - 0.45, yr + 0.45, zt - 1.2, zt + 0.35, "steel.dark", "focus_rib")
+            zc = (zf0 + zf1 - rake) / 2.0
+            b.box(-fw / 2.0 + 0.9, fw / 2.0 - 0.9, yf - 0.15, yf + 0.15, zc - 1.6, zc + 1.6, "steel.dark", "focus_frame")
+            b.box(-fw / 2.0 + 1.5, fw / 2.0 - 1.5, yf, yf + 0.3, zc - 0.5, zc + 0.5, FIELD, "focus_slot")
         if d.get("yoke", True):
             span = 2.0 * (d["pcx"] + w / 2.0) + 1.0
             y0, y1 = d.get("yoke_y", (7.0, 12.5))
@@ -1914,6 +1928,30 @@ def mnlook_rhino_p12w(b):
 mnlook_rhino_p12w.maker = MN
 
 
+## Round thirteen (29 November), on Ryan's pick of round twelve: "Ok I like Q, set in, pulled in,
+## but let's pull in 9 instead. I think it needs a little something on the turret face between the
+## prongs, a bit of detail or geometry or something. And if there's any way for the drone bay to
+## not go all the way to the back chamfer, just a little bit of space so it doesn't look like it's
+## falling into nothing from the 3/4 angle?"
+##
+## So Q's prongs, set in as round eight had them, slide nine into the turret: the first winding
+## (2.5 to 6) crosses the roof's front edge, the second (8.5 to 12) the turret's face, the tips at
+## 32.5. On the face between them stands the field's focus, an armoured housing four out of the face
+## with its top raked forward under two dark ribs, a lit slot in a dark frame on its face. And the bay comes forward two and a half (its
+## middle at -19.5), so three of level roof lie between its back edge and the back chamfer; the
+## hatch comes forward with it, a little smaller, and the prongs' buried roots stop short of it.
+
+_PRONGS["q9"] = dict(_PRONGS["q3"], ptaper=17.0, ptip=32.5, proot=-5.0, coils=((2.5, 6.0), (8.5, 12.0)), focus=True, bay_cy=-19.5, hatch=(-1.5, 4.0))
+
+
+def mnlook_rhino_q13(b):
+    """Q's prongs set in, pulled nine into round eight's turret, the focus between them, the bay forward of the back chamfer."""
+    _pronged_rhino(b, _PRONGS["q9"])
+
+
+mnlook_rhino_q13.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -1923,7 +1961,8 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_r", "mnlook_rhino_s", "mnlook_rhino_s_shut", "mnlook_rhino_s_up",
          "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x",
          "mnlook_rhino_y", "mnlook_rhino_z", "mnlook_rhino_q11", "mnlook_rhino_p11",
-         "mnlook_rhino_q12", "mnlook_rhino_q12w", "mnlook_rhino_p12", "mnlook_rhino_p12w"]
+         "mnlook_rhino_q12", "mnlook_rhino_q12w", "mnlook_rhino_p12", "mnlook_rhino_p12w",
+         "mnlook_rhino_q13"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -2117,5 +2156,17 @@ SHEET14 = {
         {"model": "mnlook_rhino_q12w", "label": "Q, apart, pulled in 7", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_p12", "label": "P, set in, pulled in 7", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_p12w", "label": "P, apart, pulled in 7", "views": _BRUTE_VIEWS},
+    ],
+}
+
+
+SHEET15 = {
+    "title": "The White Rhino, round thirteen: Q set in, pulled nine in, the focus between the prongs, the bay off the back chamfer, 29 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino15.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_q13", "label": "Q, set in, pulled in 9", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_q13", "label": "Close", "views": [("head on", 0, 12), "codex", "rear"], "cell": (520, 520)},
+        {"model": "mnlook_rhino_q12", "label": "As round twelve", "views": [("head on", 0, 12), "codex", "rear"]},
     ],
 }
