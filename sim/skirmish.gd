@@ -747,14 +747,6 @@ func can_withdraw() -> bool:
 	return false
 
 
-## A plain blow of `amount` on a foe (the Wild Boar's shove): no keyword and no Shock read, through
-## what the foe takes and its armour; nothing on a Guarded core, as every blow there. The Storm
-## Petrel's zap was dealt so until its rework of 17 November.
-static func plain_blow_on(foe: Foe, amount: int, by: MechState) -> int:
-	if foe == null or amount <= 0:
-		return 0
-	return maxi(0, Effects.damage_taken(foe, amount, by.unit if by != null else null) - foe.armour_total())
-
 
 ## What a vent-on-fire attack adds to every blow from the heat it fires: its power_per_heat
 ## for each `per_heat` the machine carries right now (the Heliographic Death Ray; the Buzzard's cannon first, 28 September;
@@ -849,11 +841,9 @@ func shown_number(ms: MechState, f: Face, target: Foe = null) -> int:
 	var add := heat_bonus(ms, f) + shield_bonus(ms, f)   # what the entry prints from its firer, inside the pipeline
 	var own := (f.missing_bonus(target) + f.consume_bonus(target)) if not f.is_debuff() else 0   # the foe's own reads, flat after it (the blow's order)
 	# A split entry (the Skua's) shows a hit's blow: its base halved, rounded down, never below one, then the buffs.
-	var d := int(Effects.attack(ms.unit, f, split_share(f.power + add, f.split), 0, target, firer_ctx(ms, f))["damage"]) + own
+	var d := int(hit_number(ms, f, split_share(f.power + add, f.split), target, firer_ctx(ms, f), own)["damage"])
 	if target != null:
-		if not f.is_debuff():
-			d = Effects.damage_taken(target, d, ms.unit, true, false)   # every add and multiply it takes (its Brittle, a Guarded core's nothing) but a Shocked doubling, the foe's own chip
-		d = maxi(0, d - target.armour_for(f))
+		d = int(hit_taken(target, d, ms.unit, not f.is_debuff(), false, target.armour_for(f), false)["taken"])   # every add and multiply it takes (its Brittle, a Guarded core's nothing) but a Shocked doubling and a Barrier, the Sprite's own chips
 	return d
 
 
@@ -4111,10 +4101,7 @@ func _drill_ticks() -> void:
 		var blow := int(tick.get("blow", 0))
 		if blow > 0:
 			var before := foe.hp
-			var dealt := plain_blow_on(foe, blow, by)
-			if _barrier_eats(foe, true, Effects.damage_taken(foe, blow, by.unit if by != null else null)):
-				dealt = 0
-			foe.hp -= dealt
+			var dealt := _land_plain(foe, blow, 0, "")
 			log.append("the drill in %s strikes it for %d" % [foe.display_name, clampi(dealt, 0, maxi(0, before))])
 		var left := 0
 		if by != null:
@@ -4288,8 +4275,8 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			ctx["plain"] = true   # a Ricochet's hit: none of the entry's own damage rules (Effects.attack)
 		if at == 0 and not everyone:
 			ctx["first_blow"] = true   # the spend's first blow, its first strike's on its target (the strike order): a next strike's add lands on it alone (the Parry's return); a reach over every foe has no target for it
-		var modded := Effects.attack(ms.unit, f, number, heat, target, ctx)
-		var dmg: int = int(modded["damage"]) + (0 if bounce else _foe_reads(f, reads, target, not struck_once.has(target)))
+		var modded := hit_number(ms, f, number, target, ctx, 0 if bounce else _foe_reads(f, reads, target, not struck_once.has(target)), heat)
+		var dmg: int = modded["damage"]
 		if at == 0:
 			h.heat += modded["heat"]   # heat is paid once a spend, every modifier's with it (the rules: a blow)
 		h.vent += modded["vent"]
@@ -4476,15 +4463,54 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 ## screen as `kind` in `strike`. Returns {taken: what came off its HP, armoured: what the armour
 ## took, barred: whether a Barrier took it}.
 func _land_blow(foe: Foe, blow: int, by: Unit, weapon: bool, aimed: bool, armour: int, strike: int, kind: String, eats := true) -> Dictionary:
-	var taken := Effects.damage_taken(foe, blow, by, weapon, aimed)
-	var barred := eats and _barrier_eats(foe, weapon, taken)   # a piece that ignores Barrier passes it by (the Inertia Drill's)
+	var t := hit_taken(foe, blow, by, weapon, aimed, armour, eats)   # a piece that ignores Barrier passes it by (the Inertia Drill's)
+	if bool(t["barred"]):
+		_barrier_eats(foe, weapon)   # it pops; the hit's riders land all the same
+	foe.hp -= int(t["taken"])
+	_note_blow(foe, strike, int(t["taken"]), kind, weapon)
+	return t
+
+
+## A hit no use makes on a Sprite (the text standard's rule 40: a Mine's blast, the spill past a kill,
+## the Wild Boar's shove, the drill's tick): its number alone, no Frame's bonus and no Shock read,
+## meeting the Sprite's own Brittle, a Barrier and its Armour (hit_taken), off its HP; nothing on a
+## Guarded core, as every hit there. `kind` records it for the screen in `strike`, where a use is under
+## way; a drill's tick, on the Sprite's own turn, records nothing. Returns what came off its HP.
+func _land_plain(foe: Foe, n: int, strike: int, kind: String) -> int:
+	if foe == null or n <= 0:
+		return 0
+	var t := hit_taken(foe, n, null, true, false, foe.armour_total(), true)
+	if bool(t["barred"]):
+		_barrier_eats(foe, true)   # it pops
+	foe.hp -= int(t["taken"])
+	if not kind.is_empty():
+		_note_blow(foe, strike, int(t["taken"]), kind)
+	return int(t["taken"])
+
+
+## A hit's number on a Sprite before its defences (the blow's order, Ryan, 28 October): `number`, a
+## split's share already taken, through the firer's pipeline on this Sprite (Effects.attack, read
+## with `ctx`), then the Sprite's own reads, flat (`reads`: its missing HP, and on its first hit of
+## the use a consumer's stacks). With `heat`, the heat the use adds through the firer's modifiers.
+## The hit itself, the die and the bot all read a hit's number here: {"damage", "heat", "vent"}.
+static func hit_number(ms: MechState, f: Face, number: int, foe: Foe, ctx: Dictionary = {}, reads: int = 0, heat: int = 0) -> Dictionary:
+	var modded := Effects.attack(ms.unit, f, number, heat, foe, ctx)
+	return {"damage": int(modded["damage"]) + (0 if f.is_debuff() else reads), "heat": modded["heat"], "vent": modded["vent"]}
+
+
+## What a Sprite takes of a hit's number, its own read last (the blow's order): its Brittle and its
+## own statuses (Effects.damage_taken; a Shocked Sprite takes a weapon's hit `aimed` at it double),
+## a Barrier taking a weapon's hit that would deal damage whole where `barrier` lets it meet one
+## (Ryan, 29 November: "When Hit: If the hit would deal damage, negate the damage, then remove
+## Barrier"), then its Armour (`armour`), flat. Read alike by the hit (_land_blow, which applies it),
+## the die and the bot; nothing changes here. {"taken", "armoured", "barred"}.
+static func hit_taken(foe: Foe, n: int, by: Unit, weapon: bool, aimed: bool, armour: int, barrier: bool) -> Dictionary:
+	var taken := Effects.damage_taken(foe, n, by, weapon, aimed)
+	var barred := barrier and weapon and taken > 0 and Effects.has(foe, "barrier")
 	if barred:
-		taken = 0   # its riders land all the same
+		taken = 0
 	var armoured := mini(taken, armour)
-	taken -= armoured
-	foe.hp -= taken
-	_note_blow(foe, strike, taken, kind, weapon)
-	return {"taken": taken, "armoured": armoured, "barred": barred}
+	return {"taken": taken - armoured, "armoured": armoured, "barred": barred}
 
 
 ## The end of a spend's hits, in the spend's order (Ryan, 7 November: the hits and their riders,
@@ -4529,11 +4555,7 @@ func _shove(ms: MechState, f: Face, h: Hits) -> void:
 			continue
 		var before := back.hp
 		var shove := ceili(float(front.hp_max) * float(pct) / 100.0)
-		var dealt := plain_blow_on(back, shove, ms)
-		if _barrier_eats(back, true, Effects.damage_taken(back, shove, ms.unit)):
-			dealt = 0
-		back.hp -= dealt
-		_note_blow(back, maxi(1, f.strikes), dealt, "shove")   # after the strikes
+		var dealt := _land_plain(back, shove, maxi(1, f.strikes), "shove")   # after the strikes
 		h.dealt += clampi(dealt, 0, maxi(0, before))
 		log.append("%s drives %s into %s for %d" % [ms.unit.display_name, front.display_name, back.display_name, dealt])
 
@@ -5046,7 +5068,7 @@ static func _foe_reads(f: Face, reads: Dictionary, foe: Foe, first: bool) -> int
 func _side_blow(ms: MechState, f: Face, side: int, prints: int, split: int, foe: Foe, ctx: Dictionary = {}) -> int:
 	if f.is_debuff():
 		return 0
-	return int(Effects.attack(ms.unit, f, split_share(side + prints, split), 0, foe, ctx)["damage"])
+	return int(hit_number(ms, f, split_share(side + prints, split), foe, ctx)["damage"])
 
 
 ## The foe to the right of `foe` in its rank (the Beam Rifle's, Ryan, 19 November: "the foe to the
@@ -5075,7 +5097,7 @@ func right_of(foe: Foe, by: MechState = null) -> Foe:
 func _area_blow(ms: MechState, f: Face, shape: int, foe: Foe, prints: int, split: int, ctx: Dictionary = {}) -> int:
 	if f.is_debuff():
 		return 0   # a debuff deals nothing under any effect (Effects.attack), its areas' blows included
-	return int(Effects.attack(ms.unit, f, split_share(area_number(f, shape) + prints, split), 0, foe, ctx)["damage"])
+	return int(hit_number(ms, f, split_share(area_number(f, shape) + prints, split), foe, ctx)["damage"])
 
 
 ## What a blow's pipeline reads of a foe in place of its own state: the HP its hit judged it at,
@@ -6227,12 +6249,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 ## nobody (so no Shock is read or spent), for the screen a "mine" blow of the beat.
 func _mine_blow(foe: Foe, blow: int, beat: int, verb: String) -> void:
 	var hp_before := foe.hp
-	var taken := Effects.damage_taken(foe, blow, null, true, false)
-	if _barrier_eats(foe, true, taken):
-		taken = 0   # its riders land all the same
-	taken = maxi(0, taken - foe.armour_total())
-	foe.hp -= taken
-	_note_blow(foe, beat, taken, "mine")
+	var taken := _land_plain(foe, blow, beat, "mine")   # its riders land all the same
 	mine_tally["damage"] += clampi(taken, 0, maxi(0, hp_before))
 	log.append("the Mine %s %s for %d" % [verb, foe.display_name, taken])
 
@@ -6494,7 +6511,7 @@ func _spill(ms: MechState, f: Face, foe: Foe, amount: int, hit: Array[Foe], stri
 	var behind: Foe = back[foe.column] if foe.column >= 0 and foe.column < columns else null
 	if (amount <= 0 and not whole) or behind == null or not behind.alive() or hit.has(behind) or out_of_reach(behind, ms):
 		return
-	var behind_taken := int(_land_blow(behind, amount, ms.unit, true, false, behind.armour_total(), strike, "spill")["taken"])
+	var behind_taken := _land_plain(behind, amount, strike, "spill")
 	log.append("%s spills over: %d into %s" % [ms.unit.display_name, behind_taken, behind.display_name])
 
 

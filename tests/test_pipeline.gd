@@ -107,6 +107,12 @@ func test_the_die_and_the_bot_read_what_lands() -> void:
 						var shown := sk.shown_face(ms, raw, target)
 						var die_total := sk.shown_number(ms, shown, target) * maxi(1, shown.strikes)
 						var reads := bot.expected_damage(sk, ms, raw, target)
+						# Each Sprite past the target, in the shape it stands in: the bot's read of it.
+						var past := {}
+						var shapes := sk.area_shapes(used, target, ms) if used.reach != Face.Reach.EVERY_FOE else {}
+						for foe in sk.ridden_by(used, target, ms):
+							if foe != target:
+								past[foe] = [foe.hp, float(_mean(bot.damage_outcomes(sk, ms, used, foe, int(shapes.get(foe, Skirmish.AREA_ALL)))))]
 						var before := target.hp
 						sk.assign(0, target)
 						var lost := before - target.hp
@@ -114,6 +120,10 @@ func test_the_die_and_the_bot_read_what_lands() -> void:
 						var die_reads: bool = cond == "shock" or cond == "barrier" or die_total == lost
 						if not die_reads or absf(reads - float(lost)) > 0.01:
 							wrong.append("%s %s %s, %s at rank %d: the die %d, the bot %.1f, landed %d" % [cid, str(build), raw.component, cond, rank, die_total, reads, lost])
+						for foe in past.keys():
+							var took: int = int(past[foe][0]) - (foe as Foe).hp
+							if absf(float(past[foe][1]) - float(took)) > 0.01:
+								wrong.append("%s %s %s, %s at rank %d, a Sprite past the target: the bot %.1f, landed %d" % [cid, str(build), raw.component, cond, rank, float(past[foe][1]), took])
 	assert_eq(wrong, [] as Array[String], "the die and the bot read what lands")
 	assert_true(checked > 1000, "every stock entry aimed at a foe read (%d)" % checked)
 
@@ -127,6 +137,13 @@ func test_every_keyword_that_lays_a_status_lands_it_as_a_rider() -> void:
 		if not Skirmish.RIDER_ORDER.has(Face.KEYWORD_NAMES[k]):
 			homeless.append(Face.KEYWORD_NAMES[k])
 	assert_eq(homeless, [] as Array[String], "each lands as a rider")
+
+
+static func _mean(outcomes: Array) -> float:
+	var total := 0.0
+	for o in outcomes:
+		total += float(o[0]) * float(o[1])
+	return total
 
 
 static func _set_up(sk: Skirmish, target: Foe, cond: String) -> void:

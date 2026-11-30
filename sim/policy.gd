@@ -1856,61 +1856,71 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 	var scale := Effects.heat_damage_multiple(ms.unit, ms.heat, ms.heat_max)   # the Whip Scorpion's heat scale, at the heat it holds
 	if scale != 1.0:
 		zctx["heat_scale"] = scale
-	# The foe's own reads (the blow's order, 28 October): its missing hull on every blow, and the
-	# stacks a consumer eats on it on the first, flat after the firer's pipeline, as the resolver lands them.
-	var own := f.missing_bonus(target) if not f.is_debuff() else 0   # every blow's
-	var eats := f.consume_bonus(target) if not f.is_debuff() else 0   # the first blow's alone
+	# Every hit read as the use lands it (Skirmish.hit_number, then Skirmish.hit_taken): the Sprite's
+	# own reads, its missing HP on every hit and a consumer's stacks on its first, flat after the
+	# firer's pipeline; its Brittle; a Shocked Sprite's double on the first hit aimed at it alone (an
+	# area's hit, an arc's, never: 29 October); a Barrier taking the first weapon hit that would deal
+	# damage whole, an area's included; then its Armour, so a braced Sprite is worth less to a volume
+	# weapon.
+	var own := f.missing_bonus(target) if not f.is_debuff() else 0
+	var eats := f.consume_bonus(target) if not f.is_debuff() else 0
 	var out: Array = []
 	var w := 1.0 / rolls.size()
 	var n := float(maxi(1, f.strikes))
 	var damaging := not f.is_debuff()
-	# A foe's Barrier (28 October) takes the first blow of a weapon whole, an area's included.
-	var barred := damaging and target != null and not f.ignores_barrier and Effects.has(target, "barrier")
+	var arm := target.armour_for(f) if target != null else 0
+	var barrier := not f.ignores_barrier   # a piece that ignores Barrier passes it by (the Inertia Drill's)
+	var taken := func(number: int, aimed: bool, meets: bool) -> int:
+		if target == null:
+			return maxi(0, number - arm)
+		return int(Skirmish.hit_taken(target, number, ms.unit, damaging, aimed, arm, meets and barrier)["taken"])
+	var barred := func(number: int, aimed: bool) -> bool:
+		return target != null and bool(Skirmish.hit_taken(target, number, ms.unit, damaging, aimed, arm, barrier)["barred"])
 	for v in rolls:
-		# A split's halving of the base (rounded down, never below one), then the firer's modifiers
-		# judged on this foe, then its own reads.
-		var dmg: int = int(Effects.attack(ms.unit, f, Skirmish.split_share(v + fired, f.split), 0, target, zctx.duplicate())["damage"]) + own
-		# The foe's own statuses read last: a Shocked foe takes the first blow aimed at it double
-		# (a foe past the target, an area's or an arc's, never: 29 October), and its Brittle adds to
-		# every blow of a weapon, a strike of 0 included. Then its armour comes off every blow, so
-		# a braced foe is worth less to a volume weapon.
-		var arm := target.armour_for(f) if target != null else 0
-		var later := maxi(0, (Effects.damage_taken(target, dmg, ms.unit, true, false) if target != null and damaging else dmg) - arm)   # every add and multiply but a Shocked doubling: its Brittle, a Guarded core's nothing
+		var base := Skirmish.split_share(v + fired, f.split)
+		var dmg := int(Skirmish.hit_number(ms, f, base, target, zctx.duplicate(), own)["damage"])
+		var later: int = taken.call(dmg, false, false)   # a hit after the first: no Shock read, the Barrier gone
 		if area >= 0:
-			out.append([float(later) * (maxf(0.0, n - 1.0) if barred else n), w])   # no strike aimed at it: no Shock read
+			# A Sprite past the target: its shape's number, none of its hits aimed at it, its first eating
+			# a consumer's stacks; the Barrier takes the first of them that would deal damage.
+			var opened := int(Skirmish.hit_number(ms, f, base, target, zctx.duplicate(), own + eats)["damage"])
+			var first_area: int = taken.call(opened, false, true)
+			out.append([float(first_area) + float(later) * maxf(0.0, n - 1.0), w])
 			continue
-		# The spend's first blow, its first strike's on its target, reads what waits on the next strike
-		# (the Parry's return, 19 November), as the resolver hands it.
+		# The use's first hit, its first strike's on its target, reads what waits on the next strike
+		# (the Parry's return, 19 November), as the hit is handed it.
 		var fctx := zctx.duplicate()
 		fctx["first_blow"] = true
 		# The store its weapon hits charge, full (the Cassowary's Sustained Recoil at 5): this use's
-		# first hit doubles, as the resolver walks it (Skirmish._hit).
+		# first hit doubles, as the hit walks it (Skirmish._hit).
 		if damaging and Effects.charge_full(ms.unit):
 			fctx["charged"] = float(Effects.hit_charge(ms.unit)["times"])
-		var opening: int = int(Effects.attack(ms.unit, f, Skirmish.split_share(v + fired, f.split), 0, target, fctx)["damage"]) + own
-		var first := maxi(0, (Effects.damage_taken(target, opening + eats, ms.unit, damaging) if target != null else opening + eats) - arm)
-		if barred:
-			first = 0
-		# The sword's hit again after every strike (the Macaque's offhand, 19 November): a strike of
-		# its own, its share of the strike's number rounded down, through the firer's pipeline and the
-		# foe's reads, then the foe's Brittle and armour.
+		var opening := int(Skirmish.hit_number(ms, f, base, target, fctx, own + eats)["damage"])
+		var first: int = taken.call(opening, true, true)
+		var popped: bool = barred.call(opening, true)
+		# The Barrier that a first hit of nothing left standing takes the next that deals damage.
+		var rest := float(later) * maxf(0.0, n - 1.0)
+		if not popped and barrier and later > 0 and n > 1.0 and target != null and damaging and Effects.has(target, "barrier"):
+			rest = float(later) * maxf(0.0, n - 2.0)
+		# The sword's hit again after every strike (the Macaque's offhand, 19 November): a hit of its
+		# own, its share of the strike's number rounded down, through the firer's pipeline and the
+		# Sprite's reads, then its Brittle and its Armour.
 		var again := Effects.strike_again(ms.unit, f, target) if target != null and f.reach != Face.Reach.EVERY_FOE else 0
 		var echoed := 0.0
 		if again > 0:
-			var echo_base := floori(Skirmish.split_share(v + fired, f.split) * again / 100.0)
-			var echo := int(Effects.attack(ms.unit, f, echo_base, 0, target, zctx.duplicate())["damage"]) + own
-			echoed = float(maxi(0, (Effects.damage_taken(target, echo, ms.unit, damaging, false) if damaging else 0) - arm)) * n
+			var echo := int(Skirmish.hit_number(ms, f, floori(base * again / 100.0), target, zctx.duplicate(), own)["damage"])
+			echoed = float(taken.call(echo, false, false)) * n
 		# Ricochet (the Skua's, 12 November; 25 November, the machine's alone): once the weapon's
 		# strikes are done, a hit of 1 more a stack at its target, through the firer's pipeline, none
-		# of the entry's own rules, then the foe's Brittle and its own armour.
+		# of the entry's own rules, then the Sprite's Brittle and its own Armour.
 		var bounced := 0.0
 		var stacks := Effects.stacks_of(ms.unit, "ricochet") if f.is_weapon() and target != null and f.reach != Face.Reach.EVERY_FOE else 0
 		if stacks > 0:
 			var bctx := zctx.duplicate()
 			bctx["plain"] = true
-			var one := int(Effects.attack(ms.unit, f, 1, 0, target, bctx)["damage"])
-			bounced = float(maxi(0, Effects.damage_taken(target, one, ms.unit, true, false) - target.armour_total())) * stacks
-		out.append([float(first) + float(later) * maxf(0.0, n - 1.0) + bounced + echoed, w])
+			var one := int(Skirmish.hit_number(ms, f, 1, target, bctx)["damage"])
+			bounced = float(Skirmish.hit_taken(target, one, ms.unit, true, false, target.armour_total(), false)["taken"]) * stacks
+		out.append([float(first) + rest + bounced + echoed, w])
 	return out
 
 
