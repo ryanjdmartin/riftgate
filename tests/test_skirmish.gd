@@ -3210,7 +3210,7 @@ func test_a_shield_cost_is_paid_first_and_locks_the_entry_while_the_shield_is_sh
 func test_a_spend_legality_is_one_list_of_where_the_entry_may_land() -> void:
 	var sk := Skirmish.new(1, 3)
 	var gun := Face.attack(10, L)
-	var guard := Face.shield(10)
+	var guard := Face.buff("braced", 1, 1)
 	sk.add_mech(_mech("A", Die.of([gun, guard]), 40, 100))
 	sk.add_mech(_mech("B", Die.single(Face.blank()), 40, 100))
 	sk.add_foes([_ghoul(100), _ghoul(100), _ghoul(100), _archer(100), _archer(100), _archer(100)])
@@ -3229,7 +3229,7 @@ func test_a_spend_legality_is_one_list_of_where_the_entry_may_land() -> void:
 	raw = sk.spend_face(ms)
 	var ef := sk.entry_in_use(ms, raw)
 	var machines: Array = sk.landing_targets(ms, raw, ef)
-	assert_eq(machines, Array(sk.machine_targets_for(ms, ef)), "a shield's list is the machines its chip allows")
+	assert_eq(machines, Array(sk.machine_targets_for(ms, ef)), "a buff's list is the machines its chip allows")
 	assert_eq(sk.can_assign(0, null), machines.has(ms), "itself when none is named")
 	assert_eq(sk.can_assign(0, sk.mechs[1]), machines.has(sk.mechs[1]), "an ally where the list holds it")
 	var blank: Skirmish.MechState = sk.mechs[1]

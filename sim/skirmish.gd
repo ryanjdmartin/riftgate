@@ -2524,10 +2524,12 @@ func can_assign(mech_index: int, target) -> bool:
 	return _may_land(ms, raw, entry_in_use(ms, raw), target)
 
 
-## Where entry `f` (as used; `raw` as printed) may land now: the foes its machine may spend an
-## attack on (targets_for_face), the machines a shield, a vent or a buff may go to, its own among
-## them where its chip allows (machine_targets_for); nowhere for a blank. The one list of a spend's
-## legality, asked whether it holds the target in hand (_may_land) and whether it holds any (can_spend).
+## Where entry `f` (as used; `raw` as printed) may land now: the foes its machine may spend a
+## weapon or a debuff on (targets_for_face); the machines a buff may go to, its own among them where
+## its chip allows (machine_targets_for; an Integrated shield or vent, which the engine still runs
+## for the two pieces that are one, lands as a buff does); nowhere for a blank. The one list of a
+## spend's legality, asked whether it holds the target in hand (_may_land) and whether it holds any
+## (can_spend).
 func landing_targets(ms: MechState, raw: Face, f: Face) -> Array:
 	if f.is_attack():
 		return targets_for_face(ms, raw)
@@ -2536,9 +2538,9 @@ func landing_targets(ms: MechState, raw: Face, f: Face) -> Array:
 	return []
 
 
-## Whether entry `f` may land on `target` now (landing_targets): a foe for an attack; a machine for
-## a shield, a vent or a buff, itself when none is named. The one check, asked by can_assign for
-## the screen's drag and by the use's commit before it acts.
+## Whether entry `f` may land on `target` now (landing_targets): a foe for a weapon or a debuff; a
+## machine for a buff, itself when none is named. The one check, asked by can_assign for the
+## screen's drag and by the use's commit before it acts.
 func _may_land(ms: MechState, raw: Face, f: Face, target) -> bool:
 	if f.is_attack() and not target is Foe:
 		return false
