@@ -687,7 +687,10 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   (the vocabulary content, the fourteen single-carrier terms and the Stoker's Ablate out of the
   glossary with each piece's rule in line; the chassis content, the component rules pass's
   capitals; the readouts, each rule's line as the die now prints it; the text inventory; and the
-  briefs, their stamp alone). Every branch the hangar has
+  briefs, their stamp alone). Version 370 (30 November, branch `claude/inspiring-tesla-ghum2q`)
+  adds only the renders manifest and the first front and rear pictures of the eight modelled
+  chassis whose cards showed no portrait (Mole, Echidna, White Rhino, Macaque, Cassowary,
+  Cottonmouth, Swallowtail, Musk Ox); until that branch lands, a publish from main drops them. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. The collections as read for it:
   `text` and `edits` empty, `designs` his two notes of 5 November (both already briefed), since
   cleared on his word. Not yet on it: Ryan's ten passes of 30 November in the ledger (`d1be0717`,
