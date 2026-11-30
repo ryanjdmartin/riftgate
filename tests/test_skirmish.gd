@@ -12236,6 +12236,39 @@ func test_spread_and_penetrate_together_reach_the_plus_and_a_twin_takes_its_shap
 	assert_eq(Skirmish.area_number(lance, Skirmish.AREA_COLUMN), 1, "Penetrate's 1")
 
 
+## The strike's footprint is one walk (the audit's Structure 4): the riders' foes, the blow's and
+## the shapes read it alike, in the strike order, and a reach over every foe reads the field's.
+func test_the_strike_footprint_is_one_walk_for_the_riders_the_blow_and_the_shapes() -> void:
+	var sk := Skirmish.new(1, 3)
+	var burst := Face.attack(6, I, [K.CLEAVE, K.PENETRATE])
+	burst.cleave = 2
+	burst.penetrate = 2
+	var bolt := Face.attack(4, I, [K.CHAIN])
+	var salvo := Face.attack(2, I)
+	salvo.reaches_all = true
+	sk.add_mech(_mech("A", Die.of([burst, bolt, salvo]), 40, 100))
+	sk.add_foes([_ghoul(100), _ghoul(100), _ghoul(100), _archer(100), _archer(100), _archer(100)])
+	sk.begin()
+	sk.start_round()
+	var aim: Foe = sk.front[1]
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_eq(Array(sk.reached_by(burst, aim, ms)), [aim, sk.front[0], sk.front[2], sk.back[1]], "the plus in the strike order: the target, Spread's left and right, Penetrate's other rank")
+	assert_eq(sk.area_shapes(burst, aim, ms).keys(), [sk.front[0], sk.front[2], sk.back[1]], "the shapes walk the same, the target apart")
+	assert_eq(sk.area_shapes(burst, aim, ms).values(), [Skirmish.AREA_ROW, Skirmish.AREA_ROW, Skirmish.AREA_COLUMN], "each in its shape")
+	assert_eq(Array(sk.ridden_by(burst, aim, ms)), Array(sk.reached_by(burst, aim, ms)), "with no Chain, the riders' foes are the blow's")
+	# A conductor past the plus: the blow reaches it last, the arc apart; the riders never.
+	Effects.stack(sk.back[2], Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1)
+	assert_eq(Array(sk.reached_by(bolt, aim, ms)), [aim, sk.back[2]], "Chain's conductor after the footprint")
+	assert_eq(Array(sk.ridden_by(bolt, aim, ms)), [aim], "and no rider's foe")
+	assert_true(sk.area_shapes(bolt, aim, ms).is_empty(), "nor a shape")
+	# A reach over every foe: the field's order, front then back, every foe in the reach's shape.
+	assert_eq(Array(sk.reached_by(salvo, aim, ms)), [aim, sk.front[0], sk.front[2], sk.back[0], sk.back[1], sk.back[2]], "the target, then the field in its order")
+	var shapes := sk.area_shapes(salvo, aim, ms)
+	assert_eq(shapes.keys(), [sk.front[0], sk.front[2], sk.back[0], sk.back[1], sk.back[2]], "the shapes the same")
+	for foe in shapes:
+		assert_eq(int(shapes[foe]), Skirmish.AREA_ALL, "each the reach's own")
+
+
 ## A numbered grant (the drum's, Ryan, 28 October) gives the keyword its number; on an entry
 ## already carrying it, the grant's number replaces the entry's own (Ryan: the drum "forces the
 ## weapon into its own shape"; the higher of the two would be "gaming the build").

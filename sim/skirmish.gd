@@ -1484,7 +1484,7 @@ func spend_face(ms: MechState) -> Face:
 ## What either carries is its own: its Ablating and Vitriol tick and damage it, a web on it
 ## bursts on it and a Mine on it blows on it. Unsaid, as a machine that is not Phased reads
 ## it. Every list of the foes a spend reaches is read through here (targets_for_face,
-## swap_targets, reached_by, area_shapes, conducting_foes, right_of, web_catch), so the bot
+## swap_targets, _footprint, conducting_foes, right_of, web_catch), so the bot
 ## and the screen read the same.
 static func out_of_reach(foe: Foe, by = null) -> bool:
 	return foe != null and (Effects.has(foe, "aloft") or not reaches(by, foe))
@@ -5144,57 +5144,81 @@ func _lured(ms: MechState, aimed: Foe) -> Array[Foe]:
 	return out
 
 
-## Every foe one strike of an entry reaches from its target, each once: the target, a Spread's
-## neighbours in its rank, a Penetrate's other rank of its column; a foe killed this round
-## still standing in its slot included, as the strikes find it. A foe out of its machine's
-## reach (out_of_reach: Aloft, or Phased where the machine `by` is not) is passed over by all
-## of it; unsaid, as a machine that is not Phased reads it. The resolver and the bot read the
-## same list.
-## The strike's own footprint, the foes a spend's riders land on (Ryan, 18 November: "take riders
-## off chain. Thematically it's a lightning arc, not part of the impact"): its target and every foe
-## an area of it reaches (area_shapes), never a foe Chain's arc alone strikes; a conductor an area
-## reaches is in it, and takes the arc besides (21 November). What a lure's turn, a Shock, a mark
-## and a passive's lay are read over, and the blows the resolver lands before the arcs.
-func ridden_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
-	var shapes := area_shapes(f, target, by)
-	var out: Array[Foe] = []
-	for foe in reached_by(f, target, by):
-		if foe == target or shapes.has(foe):
-			out.append(foe)
-	return out
-
-
-func reached_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
-	var hit: Array[Foe] = [target]
-	# A reach over every foe in the fight (the Shift Whistle, a lure-all), front and back.
-	if f.reaches_all:
-		for foe in field_foes():
-			if not hit.has(foe) and not out_of_reach(foe, by):
-				hit.append(foe)
-		return hit
-	# In the strike order (Ryan, 19 November: "Center -> Left -> Right for Spread, and Center ->
-	# Front/Rear for penetrate. Spread always computes before Penetrate"): the target, then Spread's
-	# left and its right, then Penetrate's other rank, each with its twin, an area blow reaching a
-	# twin slot whole; Chain's conductors last.
+## The strike's own footprint past its target: every foe one strike of an entry reaches from it,
+## each once, with the shape it stands in (area by shape, numbered: Ryan, 28 October), as [foe,
+## shape]. One walk, in the strike order (Ryan, 19 November: "Center -> Left -> Right for Spread,
+## and Center -> Front/Rear for penetrate. Spread always computes before Penetrate"): the target's
+## own twin, then Spread's left and its right, then Penetrate's other rank, each with its twin, an
+## area blow reaching a twin slot whole (26 October) where the machine `by` that fires reaches that
+## half (reaches). AREA_ROW is beside the target in its rank (Spread's), AREA_COLUMN the other rank
+## of its column (Penetrate's), a twin slot's other half as the half it pairs with (the target's own
+## twin beside it in the row, or the column's when the entry reaches no row). A reach over every
+## foe (the Shift Whistle's lure-all, the Musk Ox's salvo) is every foe in the fight, front and
+## back, in the field's order, each in its area's shape or AREA_ALL. A foe out of its machine's
+## reach (out_of_reach: Aloft, or Phased where `by` is not) is passed over by all of it, a Phased
+## half of a twin slot among them; unsaid, as a machine that is not Phased reads it. A foe killed
+## this round still standing in its slot is in it, as the strikes find it. Chain's conductors are
+## struck apart (conductors), never a shape of the strike. The resolver and the bot read this one
+## walk, as ridden_by, reached_by and area_shapes give it.
+func _footprint(f: Face, target: Foe, by: MechState = null) -> Array:
+	var out: Array = []
+	if f == null or target == null:
+		return out
+	var seen: Array[Foe] = [target]
 	var area := f.has_area()
-	if area:
-		_pair_with(hit, target, by)
+	# The slots the strike reaches past its target, in the strike order: [the slot's foe, its
+	# shape, whether its twin alone is reached], the target's own slot for its twin first.
+	var slots: Array = [[target, AREA_ROW if f.reaches_row() else AREA_COLUMN, true]]
 	if f.reaches_row():
 		for c in [target.column - 1, target.column + 1]:
 			if c >= 0 and c < columns:
-				var n := foe_at(target.rank, c)
-				if n != null and not hit.has(n) and not out_of_reach(n, by):
-					hit.append(n)
-					if area:
-						_pair_with(hit, n, by)
+				slots.append([foe_at(target.rank, c), AREA_ROW, false])
 	if f.reaches_column():
-		var other := foe_at(1 - target.rank, target.column)
-		if other != null and not hit.has(other) and not out_of_reach(other, by):
-			hit.append(other)
-			if area:
-				_pair_with(hit, other, by)
-	# Chain's conductors last (conductors), each once in the list a spend counts its foes by; a
-	# conductor a shape reached is struck by both (21 November), the arc apart (_hit).
+		slots.append([foe_at(1 - target.rank, target.column), AREA_COLUMN, false])
+	for s in slots:
+		var foe: Foe = s[0]
+		var shape: int = s[1]
+		if foe == null:
+			continue
+		if not s[2]:
+			if seen.has(foe) or out_of_reach(foe, by):
+				continue
+			seen.append(foe)
+			out.append([foe, shape])
+		# Its twin right after it, the slot reached whole, where `by` reaches that half.
+		var t := twin_of(foe)
+		if area and t != null and not seen.has(t) and reaches(by, t):
+			seen.append(t)
+			out.append([t, shape])
+	if f.reaches_all:
+		var shaped := {}
+		for e in out:
+			shaped[e[0]] = e[1]
+		out = []
+		for foe in field_foes():
+			if foe != target and not out_of_reach(foe, by):
+				out.append([foe, shaped.get(foe, AREA_ALL)])
+	return out
+
+
+## The strike's own footprint, the foes a spend's riders land on (Ryan, 18 November: "take riders
+## off chain. Thematically it's a lightning arc, not part of the impact"): its target and every foe
+## an area of it reaches (_footprint), in the strike order, never a foe Chain's arc alone strikes; a
+## conductor an area reaches is in it, and takes the arc besides (21 November). What a lure's turn,
+## a Shock, a mark and a passive's lay are read over, and the blows the resolver lands before the arcs.
+func ridden_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
+	var out: Array[Foe] = [target]
+	for e in _footprint(f, target, by):
+		out.append(e[0])
+	return out
+
+
+## Every foe one strike of an entry reaches from its target, each once, in the list a spend counts
+## its foes by: the strike's own footprint (ridden_by), then Chain's conductors (conductors); a
+## conductor a shape reached is struck by both (21 November), the arc apart (_hit). The resolver
+## and the bot read the same list.
+func reached_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
+	var hit := ridden_by(f, target, by)
 	for foe in conductors(f, target, by):
 		if not hit.has(foe):
 			hit.append(foe)
@@ -5255,40 +5279,15 @@ func conducting_foes(but: Foe, by = null) -> Array[Foe]:
 	return out
 
 
-## The shape each foe one strike reaches past its target stands in (area by shape, numbered:
-## Ryan, 28 October), for the number it takes in place of the roll: AREA_ROW beside the target
-## in its rank (Spread's), AREA_COLUMN the other rank of its column (Penetrate's), a twin slot's other half as the half it pairs with (the target's own twin beside it
-## in the row, or the column's when the entry reaches no row), AREA_ALL any other foe a reach over
-## every foe adds. Chain's conductors are struck apart (conductors), never a shape of the strike.
-## The target is not in it, nor a foe out of the reach of the machine `by` that fires
-## (out_of_reach), a Phased half of a twin slot among them. The resolver and the bot read the same map.
+## The shape each foe one strike reaches past its target stands in (_footprint), for the number
+## it takes in place of the roll (area_number); the target is not in it. The resolver and the bot
+## read the same map.
 func area_shapes(f: Face, target: Foe, by: MechState = null) -> Dictionary:
 	var out := {}
-	if f == null or target == null:
-		return out
-	if f.reaches_row():
-		for c in [target.column - 1, target.column + 1]:
-			if c >= 0 and c < columns:
-				var n := foe_at(target.rank, c)
-				if n != null and n != target and not out.has(n) and not out_of_reach(n, by):
-					out[n] = AREA_ROW
-	if f.reaches_column():
-		var other := foe_at(1 - target.rank, target.column)
-		if other != null and other != target and not out.has(other) and not out_of_reach(other, by):
-			out[other] = AREA_COLUMN
-	if f.has_area():
-		for foe in out.keys():
-			var t := twin_of(foe)
-			if t != null and t != target and not out.has(t) and reaches(by, t):
-				out[t] = out[foe]
-		var pair := twin_of(target)
-		if pair != null and not out.has(pair) and reaches(by, pair):
-			out[pair] = AREA_ROW if f.reaches_row() else AREA_COLUMN
-	if f.reaches_all:
-		for foe in field_foes():
-			if foe != target and not out.has(foe) and not out_of_reach(foe, by):
-				out[foe] = AREA_ALL
+	for e in _footprint(f, target, by):
+		out[e[0]] = e[1]
 	return out
+
 
 
 ## The number a foe in a shape takes in place of the roll: the row's (Spread's), the column's
@@ -5387,14 +5386,6 @@ func _pay_zap(ms: MechState, f: Face) -> int:
 	log.append("%s pays %d shield into the blow, +%d" % [ms.unit.display_name, cost, dmg])
 	_note_break(ms)
 	return dmg
-
-
-## The twin of `foe` joins `hit` right after it, the slot reached whole: an area blow's (26
-## October), where the machine `by` that fires reaches that half (reaches).
-func _pair_with(hit: Array[Foe], foe: Foe, by: MechState = null) -> void:
-	var t := twin_of(foe)
-	if t != null and not hit.has(t) and reaches(by, t):
-		hit.append(t)
 
 
 ## A foe's defend, buff or debuff action, resolved in its turn in place of a blow (the ten
