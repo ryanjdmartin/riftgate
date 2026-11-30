@@ -1247,7 +1247,7 @@ func forecast(ms: MechState, extra_shield: int = 0) -> Dictionary:
 ## passive holds (a blank or a broken entry has nothing left to break). The forecast's read;
 ## the blow itself is _strike's.
 func destroys(f: Foe, ms: MechState) -> bool:
-	if f == null or not f.has_keyword(f.action, "destroy") or Effects.has(ms.unit, "ward"):
+	if f == null or not f.has_keyword(f.action, "destroy") or not _turned_by(ms, false).is_empty():
 		return false
 	var showing := ms.face()
 	return showing != null and showing.kind != Face.Kind.BLANK and not Effects.no_destroy(ms.unit, showing)
@@ -1285,7 +1285,7 @@ func blows_on(ms: MechState, f: Foe, walk: Dictionary) -> Array:
 ## The stacks a foe's move purges from this machine before its blow lands (its `before`
 ## steps: the Pilgrim's knife, 18 November), nothing where a Ward turns a purge away.
 func purge_ahead(f: Foe, ms: MechState) -> int:
-	if f == null or ms == null or Effects.has(ms.unit, "ward"):
+	if f == null or ms == null or not _turned_by(ms, false).is_empty():
 		return 0
 	var n := 0
 	for st in Foe.before_of(f.action):
@@ -3616,7 +3616,7 @@ func _strike(f: Foe, t: MechState) -> void:
 			f.hp = mini(f.hp_max, f.hp + dealt)
 			if f.hp > had:
 				log.append("%s drains %d" % [f.display_name, f.hp - had])
-		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and not Effects.has(t.unit, "ward"):
+		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and _turned_by(t, false).is_empty():
 			# Destroy (Ryan, 15 November: "a boss-level rider, that destroys the visible face if it
 			# damages hull at all"), its hit's own (After Hit): any of the blow on the hull, past
 			# shield, armour and a Barrier, and the entry the die shows is destroyed; a Ward turns it
@@ -3637,14 +3637,11 @@ func _strike(f: Foe, t: MechState) -> void:
 func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 	if landed <= 0 or not t.alive():
 		return
-	# A Ward turns away every rider a foe's blows lay this round; the damage has landed.
-	if Effects.has(t.unit, "ward"):
+	# A Ward or a Rage turns away every rider a foe's blows lay (each a debuff); the damage has landed.
+	var by := _turned_by(t)
+	if not by.is_empty():
 		if _rides(f):
-			log.append("%s: the Ward turns %s's riders away" % [t.unit.display_name, f.display_name])
-		return
-	if Effects.raging(t.unit):
-		if _rides(f):
-			log.append("%s's Rage turns %s's debuffs away" % [t.unit.display_name, f.display_name])
+			log.append("%s's %s turns %s's riders away" % [t.unit.display_name, by, f.display_name])
 		return
 	if f.has_keyword(f.action, "scorch"):
 		var ns := f.rider(f.action, "scorch") * landed
@@ -3963,8 +3960,12 @@ func expose_rider_lands(f: Foe) -> bool:
 	return not expose_announced(f, ahead)
 
 
-func _fire_on(t: MechState, id: String, n: int, f: Foe) -> void:
-	Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS[id]))
+## A status a Sprite lays on a machine (every debuff of its riders and its moves): nothing where the
+## machine turns it away (_turned_by, the one question); true when it landed.
+func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
+	if not _turned_by(t).is_empty():
+		return false
+	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS[id])) != null
 
 
 ## Refused at every state: there is no withdrawal (can_withdraw, the long wall brief 3.5).
@@ -5283,9 +5284,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 		"ablate":
 			# A Ward turns away every rider a foe lays on its machine, a special's as a blow's
 			# (Ryan, 25 October: "Should stop all riders, even from non-damaging attacks").
-			if not _turned_by(t).is_empty():
-				log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "stokes")), t.unit.display_name, _turned_by(t)])
-			else:
+			if not _move_turned(f, t, a, "stokes"):
 				_fire_on(t, "ablating_mech", maxi(1, value), f)
 				log.append("%s: %s, Ablating ×%d on %s" % [f.display_name, str(a.get("name", "stokes")), maxi(1, value), t.unit.display_name])
 		"doom":
@@ -5294,17 +5293,15 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# in stacks of the doom it names, striking as its last goes (_doom_mechs). A Ward or a
 			# Rage turns it away, as any debuff.
 			var doom := str(a.get("doom", ""))
-			if not _turned_by(t).is_empty():
-				log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", doom)), t.unit.display_name, _turned_by(t)])
+			if _move_turned(f, t, a, doom):
+				pass
 			elif Effects.DOOMS.has(doom):
 				_fire_on(t, doom, maxi(1, value), f)
 				log.append("%s: %s, %s ×%d on %s" % [f.display_name, str(a.get("name", doom)), str(Effects.STATUS[doom]["name"]), maxi(1, value), t.unit.display_name])
 		"brittle":
 			# Brittle on its target, a curse (the Mandragora's scream on its killer, 19 November):
 			# a point more on every blow a foe lands on it a stack, halving as its turn starts.
-			if not _turned_by(t).is_empty():
-				log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "curses")), t.unit.display_name, _turned_by(t)])
-			else:
+			if not _move_turned(f, t, a, "curses"):
 				_fire_on(t, "brittled_mech", maxi(1, value), f)
 				log.append("%s: %s, Brittle ×%d on %s" % [f.display_name, str(a.get("name", "curses")), maxi(1, value), t.unit.display_name])
 		"brittle_all":
@@ -5313,8 +5310,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# machine by unless the foe is Phased too.
 			var cracked: Array[String] = []
 			for ms in targetable_mechs(f):
-				if not _turned_by(ms).is_empty():
-					log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "curses")), ms.unit.display_name, _turned_by(ms)])
+				if _move_turned(f, ms, a, "curses"):
 					continue
 				_fire_on(ms, "brittled_mech", maxi(1, value), f)
 				cracked.append(ms.unit.display_name)
@@ -5324,8 +5320,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# attacks a point lower a stack through its next turn, gone as that turn ends.
 			var sapped: Array[String] = []
 			for ms in targetable_mechs(f):
-				if not _turned_by(ms).is_empty():
-					log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "saps")), ms.unit.display_name, _turned_by(ms)])
+				if _move_turned(f, ms, a, "saps"):
 					continue
 				_fire_on(ms, "sapped", maxi(1, value), f)
 				sapped.append(ms.unit.display_name)
@@ -5335,14 +5330,12 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 		"expose":
 			# Exposed on a machine (Ryan, 15 November): a move of its own here, a rider on a blow in
 			# _strike. A Ward turns it away as it turns every rider.
-			if not _turned_by(t).is_empty():
-				log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "exposes")), t.unit.display_name, _turned_by(t)])
-			else:
+			if not _move_turned(f, t, a, "exposes"):
 				_expose_mech(f, t, str(a.get("name", "exposes")))
 		"jam":
 			# The entry the die shows is Jammed, switched off until the machine reboots, no blow.
-			if not _turned_by(t).is_empty():
-				log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "hushes")), t.unit.display_name, _turned_by(t)])
+			if _move_turned(f, t, a, "hushes"):
+				pass
 			elif t.face_index >= 0:
 				Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
 				log.append("%s: %s, %s's %s is jammed" % [f.display_name, str(a.get("name", "hushes")), t.unit.display_name, t.die.faces[t.face_index].describe()])
@@ -5353,9 +5346,10 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# Gilgamesh gains Appropriated with the value"): the foe gains Appropriated, the number
 			# of the entry the machine's die shows, a weapon's printed blow and 1 for anything
 			# else, the fake. What it held is replaced: one piece at a time. It acts on the
-			# machine, so a Ward turns it away as it turns the jam it follows.
-			if Effects.has(t.unit, "ward"):
-				log.append("%s: %s, and %s's Ward turns it away" % [f.display_name, str(a.get("name", "takes")), t.unit.display_name])
+			# machine, so a Ward turns it away as it turns the jam it follows; it lays no debuff, so a
+			# Rage does not.
+			if _move_turned(f, t, a, "takes", false):
+				pass
 			elif t.face_index >= 0:
 				var taken: Face = t.die.faces[t.face_index]
 				Effects.remove(f, "appropriated")
@@ -5445,16 +5439,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			log.append("%s: %s, Regenerating ×%d" % [f.display_name, str(a.get("name", "knits")), Effects.stacks_of(f, "regenerating")])
 		"dispel":
 			# A hero's or a boss's Purge N (17 October; numbered 2 November): no blow, every buff N
-			# stacks down, the stores kept.
-			if Effects.has(t.unit, "ward"):
-				log.append("%s: %s, and %s's Ward turns it away" % [f.display_name, str(a.get("name", "purges")), t.unit.display_name])
-			else:
+			# stacks down, the stores kept. A Ward turns it away; it lays no debuff, so a Rage does not.
+			if not _move_turned(f, t, a, "purges", false):
 				_purge(t, f, maxi(1, value))
 		"scorch_all":
 			var names: Array[String] = []
 			for ms in targetable_mechs(f):
-				if not _turned_by(ms).is_empty():
-					log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "erupts")), ms.unit.display_name, _turned_by(ms)])
+				if _move_turned(f, ms, a, "erupts"):
 					continue
 				_fire_on(ms, "scorched", maxi(1, value), f)
 				names.append(ms.unit.display_name)
@@ -5462,8 +5453,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 		"corrupt_all":
 			var hit_names: Array[String] = []
 			for ms in targetable_mechs(f):
-				if not _turned_by(ms).is_empty():
-					log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", "unravels")), ms.unit.display_name, _turned_by(ms)])
+				if _move_turned(f, ms, a, "unravels"):
 					continue
 				if ms.face_index >= 0:
 					Effects.corrupt_entry(ms.unit, ms.face_index, "foe:" + f.content_id, maxi(1, value))
@@ -5473,14 +5463,29 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			log.append("%s: %s" % [f.display_name, str(a.get("name", "acts"))])
 
 
-## What turns a foe's debuff away from a machine: its Ward, which turns every rider, or its Rage
-## (the Nemesis's, Ryan, 23 November: "Immune to all debuffs"); "" for nothing.
-static func _turned_by(ms: MechState) -> String:
+## What turns a Sprite's act away from a machine, the one question for every act on one (a blow's
+## riders at its Resolve, its Destroy, every move's own, a purge, a take, a swallow, and the forecast's
+## reads of them): its Ward, whatever the act (the rules, Ward: "no rider a foe lays lands on this
+## machine ..., from a blow or from a move of its own"; "On either side a Ward turns the whole thing
+## and stands"), or its Rage, a debuff (the Nemesis's, Ryan, 23 November: "Immune to all debuffs",
+## a swallow's Swallowing among them); a `debuff` false is an act that lays none (a Destroy, a purge,
+## a take). "" for nothing.
+static func _turned_by(ms: MechState, debuff := true) -> String:
 	if Effects.has(ms.unit, "ward"):
 		return "Ward"
-	if Effects.raging(ms.unit):
+	if debuff and Effects.raging(ms.unit):
 		return "Rage"
 	return ""
+
+
+## Whether a Sprite's move is turned away from this machine (_turned_by), told in the move's words
+## when it is.
+func _move_turned(f: Foe, ms: MechState, a: Dictionary, verb: String, debuff := true) -> bool:
+	var by := _turned_by(ms, debuff)
+	if by.is_empty():
+		return false
+	log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", verb)), ms.unit.display_name, by])
+	return true
 
 
 ## The one a Reraise on an ally picks, as the round opens (26 November): a live foe on the field
@@ -5864,9 +5869,8 @@ static func swallow_source(f: Foe) -> String:
 ## beyond its reach.
 func _swallow(f: Foe, t: MechState, rounds: int) -> void:
 	var what := str(f.action.get("name", "swallows"))
-	if Effects.has(t.unit, "ward"):
-		log.append("%s: %s, and %s's Ward turns it away" % [f.display_name, what, t.unit.display_name])
-		return
+	if _move_turned(f, t, f.action, "swallows"):
+		return   # Swallowing is a debuff (the rules, Swallowed): a Ward or a Rage turns it away
 	if is_out(t, f) or Effects.has(t.unit, "swallowing") or swallowable(f).size() < 2:
 		log.append("%s: %s, and finds nothing it may take" % [f.display_name, what])
 		return

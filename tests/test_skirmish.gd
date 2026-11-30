@@ -8453,7 +8453,7 @@ func test_a_ward_turns_away_every_rider_for_the_round() -> void:
 	assert_eq(m.hull, 90, "the damage landed")
 	assert_eq(Effects.stacks_of(m, "scorched"), 0, "no scorch")
 	assert_eq(Effects.corrupt_stacks(m, 0), 0, "no corruption")
-	assert_true("\n".join(sk.log).contains("the Ward turns storm's riders away"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A's Ward turns storm's riders away"), "the log says so")
 	assert_true(Effects.has(m, "ward"), "it stands past the round's end")
 	sk.start_round()
 	assert_false(Effects.has(m, "ward"), "and its next turn's start takes it")

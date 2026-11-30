@@ -1044,7 +1044,8 @@ On a machine:
   included, and one from a striker already down; a tick, a bite and a burn are no blow. Its
   branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it rages,
   before its die rolls: every debuff on it lifts (what a Cleanse lifts), and none lands on it
-  while it rages, a foe's riders and its moves turned away with a line in the log; its die rolls
+  while it rages, a foe's riders and its moves that lay one turned away with a line in the log, a
+  swallow among them; a Destroy, a purge and a take lay none, and land as on any machine; its die rolls
   among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
   again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and

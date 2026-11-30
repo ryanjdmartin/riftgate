@@ -168,3 +168,140 @@ func test_a_golden_stagger_is_a_suppress_like_any() -> void:
 	sk._stagger(warded, "reels")
 	assert_false(warded.is_suppressed(), "a Ward turns it away")
 	assert_true("\n".join(sk.log).contains("Ward turns away Suppressed"), "told as every turned mark is")
+
+
+# ---------------------------------------------------------------- the Sprites' side
+
+## Each Sprite move that acts on a Frame, true where it lays a debuff: a Ward turns every one away
+## (the rules, Ward: "no rider a foe lays lands on this machine ..., from a blow or from a move of
+## its own"), a Rage every one that lays a debuff ("Immune to all debuffs"), a swallow's Swallowing
+## among them, and not a purge or a take, which lay none (Skirmish._turned_by, the one question).
+const MOVES := {
+	"ablate": true, "doom": true, "brittle": true, "brittle_all": true, "sap_all": true,
+	"expose": true, "jam": true, "scorch_all": true, "corrupt_all": true, "swallow": true,
+	"appropriate": false, "dispel": false,
+}
+
+
+func _frame(name: String) -> Unit:
+	var u := Unit.mech(0, name, Vector2i.ZERO)
+	u.shield = 0
+	u.shield_max = 0
+	u.hull = 100
+	u.hull_max = 100
+	u.die = Die.single(Face.attack(3, I))
+	return u
+
+
+## A fight where one Sprite's move is `effect` on Frame A, guarded by `guard` ("ward", "rage" or
+## ""), played through the Sprites' turn. Returns [the fight, A, the Sprite].
+func _move_on_frame(effect: String, guard: String) -> Array:
+	var sk := Skirmish.new(1, 3)
+	var a := _frame("A")
+	sk.add_mech(a)
+	sk.add_mech(_frame("B"))
+	var caster := Foe.make("revenant", 900, 0)
+	var move := {"id": effect, "name": effect.capitalize(), "kind": "debuff", "effect": effect, "value": 2, "weight": 1, "text": ""}
+	if effect == "doom":
+		move["doom"] = "knell"
+	caster.actions = [move]
+	sk.add_foes([caster])
+	sk.begin()
+	sk.start_round()
+	Effects.grant_buff(a, "barrier", 1, "test", sk.round)   # a buff for a purge to find
+	if guard == "ward":
+		Effects.grant_buff(a, "ward", 1, "test", sk.round)
+	elif guard == "rage":
+		Effects.stack(a, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+		sk.mechs[0].heat = 3
+	caster.action = move
+	caster.target = sk.mechs[0]
+	sk.end_round()
+	return [sk, a, caster]
+
+
+## Did the move land anything on A (or, for a take, on its Sprite from A)?
+static func _move_landed(effect: String, a: Unit, caster: Foe) -> bool:
+	match effect:
+		"ablate":
+			return Effects.stacks_of(a, "ablating_mech") > 0
+		"doom":
+			return Effects.has(a, "knell")
+		"brittle", "brittle_all":
+			return Effects.stacks_of(a, "brittled_mech") > 0
+		"sap_all":
+			return Effects.has(a, "sapped")
+		"expose":
+			return Effects.has(a, "exposure_mech")
+		"jam":
+			return Effects.is_entry_disabled(a, 0) or Effects.jams_waiting(a) > 0
+		"scorch_all":
+			return Effects.stacks_of(a, "scorched") > 0
+		"corrupt_all":
+			return Effects.corrupt_stacks(a, 0) > 0
+		"appropriate":
+			return Effects.has(caster, "appropriated")
+		"dispel":
+			return not Effects.has(a, "barrier")
+		"swallow":
+			return Effects.has(a, "swallowing") or Effects.has(a, "swallowed")
+	return false
+
+
+func test_a_frames_ward_turns_every_sprite_move_away_and_stands() -> void:
+	for effect in MOVES.keys():
+		var fight := _move_on_frame(effect, "")
+		assert_true(_move_landed(effect, fight[1], fight[2]), "%s lands on a bare Frame" % effect)
+		fight = _move_on_frame(effect, "ward")
+		var sk: Skirmish = fight[0]
+		assert_false(_move_landed(effect, fight[1], fight[2]), "%s: a Ward turns it away" % effect)
+		assert_true(Effects.has(fight[1], "ward"), "%s: and the Ward stands" % effect)
+		assert_true("\n".join(sk.log).contains("A's Ward turns it away"), "%s: told: %s" % [effect, "\n".join(sk.log)])
+
+
+func test_a_rage_turns_every_debuff_a_sprite_lays_and_nothing_else() -> void:
+	for effect in MOVES.keys():
+		var fight := _move_on_frame(effect, "rage")
+		var sk: Skirmish = fight[0]
+		var debuff: bool = MOVES[effect]
+		assert_eq(_move_landed(effect, fight[1], fight[2]), not debuff, "%s: %s" % [effect, "a Rage turns a debuff away" if debuff else "it lays no debuff: a Rage turns nothing"])
+		if debuff:
+			assert_true("\n".join(sk.log).contains("A's Rage turns it away"), "%s: told" % effect)
+
+
+func test_a_blows_riders_meet_the_same_question() -> void:
+	for guard in ["ward", "rage"]:
+		var sk := Skirmish.new(1, 3)
+		var a := _frame("A")
+		sk.add_mech(a)
+		sk.add_mech(_frame("B"))
+		var storm := Foe.make("storm", 900, 5)
+		storm.actions = [{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["scorch", "ablate", "jam", "corrupt", "brittle", "destroy"], "text": ""}]
+		sk.add_foes([storm])
+		sk.begin()
+		sk.start_round()
+		if guard == "ward":
+			Effects.grant_buff(a, "ward", 1, "test", sk.round)
+		else:
+			Effects.stack(a, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+			sk.mechs[0].heat = 3
+		storm.action = storm.actions[0]
+		storm.target = sk.mechs[0]
+		var hull := a.hull
+		sk.end_round()
+		assert_true(a.hull < hull, "%s: the blow's damage lands" % guard)
+		for id in ["scorched", "ablating_mech", "brittled_mech"]:
+			assert_false(Effects.has(a, id), "%s turns %s away" % [guard, id])
+		assert_false(Effects.is_entry_disabled(a, 0) or Effects.jams_waiting(a) > 0, "%s turns the jam away" % guard)
+		assert_eq(Effects.corrupt_stacks(a, 0), 0, "%s turns the corruption away" % guard)
+		assert_eq(a.damaged_faces.has(0), guard == "rage", "the Destroy: a Ward turns it away, a Rage does not (it lays no debuff)")
+		assert_true("\n".join(sk.log).contains("A's %s turns storm's riders away" % ("Ward" if guard == "ward" else "Rage")), "%s: told once" % guard)
+
+
+func test_a_cleanse_lifts_a_doom_and_a_rage_turns_one() -> void:
+	for doom in Effects.DOOMS:
+		var u := _frame("A")
+		Effects.stack(u, Effects.STATUS[doom], Effects.SKIRMISH, "foe:test", 2, Effects.DECAY_NONE)
+		assert_true(Effects.cleanse(u).size() == 1 and not Effects.has(u, doom), "%s: a Cleanse lifts it (the rules: \"a Cleanse lifts it\")" % doom)
+		Effects.stack(u, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+		assert_true(Effects.stack(u, Effects.STATUS[doom], Effects.SKIRMISH, "foe:test", 2, Effects.DECAY_NONE) == null, "%s: none lands on a raging Frame" % doom)

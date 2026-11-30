@@ -284,11 +284,12 @@ const STATUS := {
 	# reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their
 	# turns"): a stack goes as its machine's turn ends, and the last one strikes it, a hit of the
 	# doom's own number (`blow`, a status's numbers being its own), before the foes' turn
-	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's.
+	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's. A
+	# Cleanse lifts it (the rules, Knell and Omen: "a Cleanse lifts it"), so a Rage turns it too.
 	"knell": {"id": "knell", "name": "Knell", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 18,
-		"tags": ["debuff"], "effects": []},
+		"tags": ["debuff", CLEANSABLE], "effects": []},
 	"omen": {"id": "omen", "name": "Omen", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 12,
-		"tags": ["debuff"], "effects": []},
+		"tags": ["debuff", CLEANSABLE], "effects": []},
 	# The Pilgrim's walk (Ryan, 29 November: "Tonberry I think is more of a countdown to UNLOCK it's
 	# stab move. After which it can stab as much as it wants"): a foe with a move locked behind it
 	# (`unlocks_after` on the move) carries its count from the fight's start, a stack going at the
