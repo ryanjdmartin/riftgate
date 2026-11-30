@@ -608,7 +608,7 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
   rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
-  this file (the page's Version 537), onto v0.685 (Version 536, from `82097d87`, checked
+  this file (the page's Version 537, from `29b40b6e`: the next merge's BASE), onto v0.685 (Version 536, from `82097d87`, checked
   against the live page byte for byte first; a publish not built on the live version is
   refused, so a merge's base is the live page's own file). The file is at v0.687 since, unpublished
   (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
