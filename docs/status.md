@@ -123,7 +123,7 @@ document's job and every command are in `README.md`.
   November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
   session's A), and the line landed on main on the same word; then every Sprite's page was cut to
   rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
-  standard's words.
+  standard's words, landed on main on his "Yes to both" the same day.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
