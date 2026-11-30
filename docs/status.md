@@ -582,7 +582,9 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    re-deal proper as a table in chat first, the component pass, what prices a round (parked
    on his word).
 4. **The skirmish code audit's structural steps** (`docs/skirmish_audit.md`): the bot's
-   mirrors onto the engine, statuses as data, the Face, each checked by the behaviour trace.
+   mirrors onto the engine (its hit, its riders' reads, the spill and the blast done 29 and 30
+   November; the salvo's arithmetic and a last act's blow left), statuses as data, the Face, each
+   checked by the behaviour trace.
    Then the 200-seed matrix on the desk machine, the first read of the roster as it stands.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
    next reads (the bible's pricing row); the heat session (`docs/briefs/heat_pillar.md`).
@@ -643,7 +645,10 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 362 (30 November): the Sprite pages to
+  files from `tools/hangar_data.py`'s printed map. Version 363 (30 November): `claude/wns-tier-swap`
+  with main merged in (`601e41a0`), on Ryan's "keep going with all", two files moved (the briefs and
+  the text inventory), the page main's, the collections as at 362 (`text` and `edits` empty,
+  `designs` his two notes of 5 November). Version 362 (30 November): the Sprite pages to
   rule 28, two files moved (the foes content and the text), on his "Yes to both". Version 361
   (30 November): main at `beaf3bc7`
   (the terminology builds and Every Sprite) with `claude/wns-tier-swap` at `a483476b`, a union

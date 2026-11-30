@@ -4117,6 +4117,37 @@ func _drill_ticks() -> void:
 		_turn_death_check()
 
 
+## The hits a use lands, in the order they land, each a place of its own on the screen: every strike,
+## the sword's hit again after each (Effects.strike_again), then the Ricochet's. The one order _hit
+## lands and a read of a use ahead counts (use_gains).
+## Ricochet (the Skua's, Ryan, 12 November: "After firing a weapon, it hits the primary target 1 more
+## time per stack"; 25 November, of its four reads: buffs "yes-no-no-yes", with "riders on skua ...
+## has plenty of abuse cases without being able to stack Brittle to infinity"): once the weapon's
+## strikes are done, a hit of 1 more a stack at the target alone, Targeted. Each is the Frame's, never
+## the weapon's: its number 1 in place of the entry's, the firer's pipeline on it (its buffs, passives
+## and modules), the foe's own Brittle, Armour and Barrier; nothing of the weapon, so no damage rule
+## it prints (its finish, its reads), no Ignores Armour or Barrier, no rider, no passive's lay, no
+## spill and nothing into a Mine. Read as the spend begins, so a stack the spend earns bounces none
+## of it. A reach over every foe targets the field (Ryan, 12 November: "Target all shouldn't need a
+## target in the same way that sweep didn't"; 24 November: "should probably be coded as none are
+## targeted, since its targeting the field. Important semantics"): no hit of it is aimed at a foe,
+## the one the die was dropped on included, so it doubles and spends no Shock, sets off no Chain,
+## feeds no Mine and lands no next strike's add, and with no target neither the hit again nor a
+## Ricochet follows.
+func hit_order(ms: MechState, f: Face, target: Foe) -> Array[int]:
+	var everyone := f.reach == Face.Reach.EVERY_FOE
+	var again := 0 if everyone else Effects.strike_again(ms.unit, f, target)
+	var bounces := Effects.stacks_of(ms.unit, "ricochet") if f.is_weapon() and not everyone else 0
+	var order: Array[int] = []
+	for s in range(maxi(1, f.strikes)):
+		order.append(HIT_STRIKE)
+		if again > 0:
+			order.append(HIT_AGAIN)
+	for b in range(bounces):
+		order.append(HIT_BOUNCE)
+	return order
+
+
 ## One weapon's or debuff's hits on its target, shared by every spend at a foe (the plain one, the
 ## salvo, a pass's release) and paying for none of it: every strike is its own blow (its own number,
 ## its keywords and passives), landing on every foe the component reaches; then its Resolve: the
@@ -4185,37 +4216,13 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# the target, an area's shape riding each, every hit's riders, then the death check.
 	var struck_once := {}            # every foe a blow of the spend has met, for what a foe reads on its first
 	var blocked := 0                 # the weapon's blows a living foe's armour or Barrier took whole (on_blocked)
-	# Ricochet (the Skua's, Ryan, 12 November: "After firing a weapon, it hits the primary target 1
-	# more time per stack"; 25 November, of its four reads: buffs "yes-no-no-yes", with "riders on
-	# skua ... has plenty of abuse cases without being able to stack Brittle to infinity"): once the
-	# weapon's strikes are done, a hit of 1 more a stack at the target alone, Targeted. Each is the
-	# Frame's, never the weapon's: its number 1 in place of the entry's, the firer's pipeline on it
-	# (its buffs, passives and modules), the foe's own Brittle, Armour and Barrier; nothing of the
-	# weapon, so no damage rule it prints (its finish, its reads), no Ignores Armour or Barrier, no
-	# rider, no passive's lay, no spill and nothing into a Mine. Read as the spend begins, so a
-	# stack the spend earns bounces none of it.
-	var strikes := maxi(1, f.strikes)
-	# A reach over every foe targets the field (Ryan, 12 November: "Target all shouldn't need a
-	# target in the same way that sweep didn't"; 24 November: "should probably be coded as none are
-	# targeted, since its targeting the field. Important semantics"): no hit of it is aimed at a
-	# foe, the one the die was dropped on included, so it doubles and spends no Shock, sets off no
-	# Chain, feeds no Mine and lands no next strike's add, and with no target no Ricochet follows.
-	var bounces := Effects.stacks_of(ms.unit, "ricochet") if f.is_weapon() and not everyone else 0
 	# The store a weapon's hits charge (the Cassowary's Sustained Recoil, Ryan, 26 November: "On Hit:
 	# If Sustained Recoil is 5, consume all to double damage dealt. Otherwise, gain 1"; "it boosts the
 	# hit, not the whole spend, and further hits in the same spend start counting again"): every hit
 	# of the weapon's, an area's and a hit again's among them (the extra hits fire every event but the
 	# target's), in the order they land. A Ricochet's hit is the Frame's, never the weapon's.
 	var charge := Effects.hit_charge(ms.unit) if f.is_weapon() else {}
-	# The hits in the order they land, each a place of its own on the screen: every strike, the
-	# sword's hit again after each, then the Ricochet's.
-	var order: Array[int] = []
-	for s in range(strikes):
-		order.append(HIT_STRIKE)
-		if again > 0:
-			order.append(HIT_AGAIN)
-	for b in range(bounces):
-		order.append(HIT_BOUNCE)
+	var order := hit_order(ms, f, target)   # the hits in the order they land, each a place of its own on the screen
 	var spread := hit                # the foes a strike reaches and the shapes they stand in, for the strikes between the hits on the target alone
 	var spread_shapes := shapes
 	var strike := -1                 # the entry's own strike a hit belongs to
@@ -4480,13 +4487,20 @@ func _land_blow(foe: Foe, blow: int, by: Unit, weapon: bool, aimed: bool, armour
 func _land_plain(foe: Foe, n: int, strike: int, kind: String) -> int:
 	if foe == null or n <= 0:
 		return 0
-	var t := hit_taken(foe, n, null, true, false, foe.armour_total(), true)
+	var t := plain_hit(foe, n)
 	if bool(t["barred"]):
 		_barrier_eats(foe, true)   # it pops
 	foe.hp -= int(t["taken"])
 	if not kind.is_empty():
 		_note_blow(foe, strike, int(t["taken"]), kind)
 	return int(t["taken"])
+
+
+## A hit no use makes on a Sprite (the rules' rule 40: "brings its number alone and meets the Sprite's
+## own Armour"), through its Brittle, a Barrier and its armour: what it takes (hit_taken's). The one
+## reading of such a hit, _land_plain's and the bot's (a spill's).
+static func plain_hit(foe: Foe, n: int) -> Dictionary:
+	return hit_taken(foe, n, null, true, false, foe.armour_total(), true)
 
 
 ## A hit's number on a Sprite before its defences (the blow's order, Ryan, 28 October): `number`, a
@@ -4672,62 +4686,157 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 		rs.told_shut[foe] = true
 		for k in shut[foe]:
 			log.append("%s's %s does not land on %s (%s)" % [ms.unit.display_name, Face.keyword_label(k), foe.display_name, Effects.gate_text(f.gates.get(Face.KEYWORD_NAMES[k], {}))])
-	for rider in RIDER_ORDER:
-		match rider:
+	for m in hit_marks(f, rf, passive, first_hit):
+		var sid := str(m["status"])
+		match str(m["rider"]):
 			"lays":
-				# A stack a hit, a debuff's included, unless the passive asks for a weapon's hit (the
-				# Ambush's Vitriol, its text says so: Ryan, 25 October) or for a Sprite's first hit of the
-				# use alone; one with its stacks past the heat maximum reads the gauge as it lands.
-				for pair in passive:
-					if bool(pair[2]) and f.is_debuff():
-						continue
-					if (pair as Array).size() > 4 and bool(pair[4]) and not first_hit:
-						continue
-					var sid := str(pair[0])
-					var plain := int(pair[1])
-					var hot := int(pair[3]) if (pair as Array).size() > 3 else 0
-					rs.queued.append(func() -> void: _lay(foe, sid, _stacks_from(ms, sid, hot if hot > 0 and ms.heat > ms.heat_max else plain) * rs.doubled, rs))
-					if into_mine:
-						h.mine_stack(sid, _stacks_from(ms, sid, plain) * rs.doubled)
+				# A stack a hit; one with its stacks past the heat maximum reads the gauge as it lands.
+				var plain := int(m["n"])
+				var hot := int(m["hot"])
+				rs.queued.append(func() -> void: _lay(foe, sid, _stacks_from(ms, sid, hot if hot > 0 and ms.heat > ms.heat_max else plain) * rs.doubled, rs))
+				if into_mine:
+					h.mine_stack(sid, _stacks_from(ms, sid, plain) * rs.doubled)
 			"web":
 				# The Web Bomb's web (its piece's own rule since 15 November): one web however often the
 				# Sprite is webbed, bursting as the round ends (_burst_webs). No Mine carries it: a rule one
 				# piece prints is that piece's.
-				if f.webs:
-					rs.queued.append(func() -> void: _lay(foe, "webbed", 1, rs))
+				rs.queued.append(func() -> void: _lay(foe, sid, 1, rs))
 			"pin":
 				# A pin (the Hollow-point Harpoon's; Ryan, 16 November: "the next time it would decay,
 				# it doesn't"): spent by the decay it stops (Effects.spend_hold), or gone as its Sprite's
 				# turn ends where it held nothing.
-				if not f.holds.is_empty():
-					var held_id := f.holds
-					rs.queued.append(func() -> void:
-						var holder: String = Effects.HOLDERS[held_id]
-						if _lay(foe, holder, 1, rs) > 0:
-							log.append("%s is %s: the next time its %s would decay, it does not" % [foe.display_name, str(Effects.STATUS[holder]["name"]), str(Effects.STATUS[held_id]["name"])]))
+				var held_id := str(m["holds"])
+				rs.queued.append(func() -> void:
+					if _lay(foe, sid, 1, rs) > 0:
+						log.append("%s is %s: the next time its %s would decay, it does not" % [foe.display_name, str(Effects.STATUS[sid]["name"]), str(Effects.STATUS[held_id]["name"])]))
 			"dispel":
 				# Purge (28 October): every buff the Sprite carries but Numbed and Guarded; one the hit
 				# killed loses its Getting Back Up, so it stays down. A Ward turns it away.
-				if rf.has(Face.Keyword.DISPEL):
-					var purged := maxi(1, rf.dispel)
-					rs.queued.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, rs))
-					if into_mine:
-						h.mine["dispel"] = int(h.mine["dispel"]) + purged
+				var purged := int(m["n"])
+				rs.queued.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, rs))
+				if into_mine:
+					h.mine["dispel"] = int(h.mine["dispel"]) + purged
 			_:
-				# A keyword that lays its status (Face.KEYWORD_STATUS): its number in stacks a hit,
-				# whatever the hit dealt, or one where the status counts once (Shocked, Exposed, the stun).
-				var k := Face.keyword_from_name(rider)
-				if not rf.has(k):
-					continue
-				var sid: String = Face.KEYWORD_STATUS[k]
+				# A keyword that lays its status: its number in stacks a hit, whatever the hit dealt, or one
+				# where the status counts once (Shocked, Exposed, the stun).
 				var once := Effects.counts_once(sid)
-				var n := 1 if once else _stacks_from(ms, sid, rf.number_of(k)) * rs.doubled
+				var n := 1 if once else _stacks_from(ms, sid, int(m["n"])) * rs.doubled
 				rs.queued.append(func() -> void: _lay(foe, sid, n, rs))
 				if into_mine:
 					if once:
-						h.mine_flag(k)   # each foe the blast meets judges its own
+						h.mine_flag(int(m["keyword"]))   # each foe the blast meets judges its own
 					else:
 						h.mine_stack(sid, n)
+
+
+## The marks one hit of an entry lays on a Sprite, in the order they land (RIDER_ORDER): the one list
+## a hit queues (_queue_riders) and a read of a use ahead counts (use_gains). Each {"rider", "status",
+## "n" (its number a hit, one for a mark that counts once), "hot" (a passive lay's number past the
+## heat maximum, read as it lands)}; a pin names what it holds ("holds"), a keyword's names it
+## ("keyword"), and the Purge is {"rider": "dispel", "n": its number}. `rf` is the entry as its
+## keywords land on this Sprite (Effects.landing_face), `passive` its machine's lays on it
+## (Effects.laid_statuses: the Ambush's Vitriol where a weapon hits, the needles), `first_hit` whether
+## this is the use's first hit on it (a lay asked for once a use).
+static func hit_marks(f: Face, rf: Face, passive: Array, first_hit: bool) -> Array:
+	var out: Array = []
+	for rider in RIDER_ORDER:
+		match rider:
+			"lays":
+				for pair in passive:
+					if bool(pair[2]) and f.is_debuff():
+						continue   # a lay that asks for a weapon's hit (the Ambush's, its text says so: Ryan, 25 October)
+					if (pair as Array).size() > 4 and bool(pair[4]) and not first_hit:
+						continue   # a lay on a Sprite's first hit of the use alone
+					out.append({"rider": rider, "status": str(pair[0]), "n": int(pair[1]), "hot": int(pair[3]) if (pair as Array).size() > 3 else 0})
+			"web":
+				if f.webs:
+					out.append({"rider": rider, "status": "webbed", "n": 1, "hot": 0})
+			"pin":
+				if not f.holds.is_empty():
+					out.append({"rider": rider, "status": str(Effects.HOLDERS[f.holds]), "n": 1, "hot": 0, "holds": f.holds})
+			"dispel":
+				if rf.has(Face.Keyword.DISPEL):
+					out.append({"rider": rider, "status": "", "n": maxi(1, rf.dispel), "hot": 0})
+			_:
+				var k := Face.keyword_from_name(rider)
+				if rf.has(k):
+					var sid: String = Face.KEYWORD_STATUS[k]
+					out.append({"rider": rider, "status": sid, "n": 1 if Effects.counts_once(sid) else rf.number_of(k), "hot": 0, "keyword": k})
+	return out
+
+
+## What laying `n` of a status on this Sprite would gain it now (_lay's count, read ahead of it: the
+## one reading of a lay for whoever weighs one before it lands, the bot). Nothing where a Ward turns
+## it (unless its source ignores Ward), and nothing for a stun the Sprite is immune to or is Suppressed
+## for already, nor for a Paradox no machine in the fight lays on it; `n` stuns land one once they
+## outnumber its Numbed stacks (each strips one in its place); one for a mark that counts once and is
+## new to it, nothing for one it carries; else its stacks. `spent`: the use's own hits take the
+## Sprite's mark before this lands (a weapon's hit aimed at it spends its Shock), so it carries none.
+func lay_gain(foe: Foe, sid: String, n: int, through_ward := false, spent := false) -> int:
+	if foe == null or n <= 0 or not Effects.STATUS.has(sid) or Effects.turns_mark(foe, sid, through_ward):
+		return 0
+	var held := Effects.has(foe, sid) and not spent
+	if sid == "suppressed":
+		var next := _round_over or _acted.has(foe) or foe.fresh
+		if foe.immune_to("suppress") or _suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
+			return 0
+		return 1
+	if sid == "paradox" and _paradoxer(foe) == null:
+		return 0
+	if Effects.counts_once(sid):
+		return 0 if held else 1
+	return n
+
+
+## What a use's own hits and marks would gain its target, read ahead (status -> what lay_gain counts):
+## every hit's riders on it (hit_marks, each a hit in hit_order but a Ricochet's), at the stacks its
+## machine lays them now (a passive's deepening, the use's multiplier), its Shock spent by the use's
+## own hit where a weapon aims at it; the Mine its machine leaves; the drill's mark. The bot's read
+## of what a use lays on its target and feeds a Paradox, held to what lands (tests/test_lays.gd).
+func use_gains(ms: MechState, f: Face, target: Foe) -> Dictionary:
+	var laid := {}
+	if f == null or target == null or not f.is_attack():
+		return {}
+	var rf := Effects.landing_face(ms.unit, f, target)
+	var passive := Effects.laid_statuses(ms.unit, f, target)
+	var doubled := Effects.stack_multiplier(ms.unit, f, target)
+	var order := hit_order(ms, f, target)
+	# The gauge as the riders land: what the hits bring on it (the Incinerator's heat, once a spend),
+	# a gun that vents it all having emptied it first.
+	var heat := (0 if f.vents_all else ms.heat) + Effects.hit_heat(ms.unit, f, target, true) + Effects.hit_heat(ms.unit, f, target) * order.size()
+	var first := true
+	for step in order:
+		if step == HIT_BOUNCE:
+			continue   # a Ricochet's hit carries nothing of the weapon
+		for m in hit_marks(f, rf, passive, first):
+			var sid := str(m["status"])
+			var n := 0
+			match str(m["rider"]):
+				"dispel":
+					continue   # the Purge lays nothing
+				"web", "pin":
+					n = 1
+				"lays":
+					var base := int(m["hot"]) if int(m["hot"]) > 0 and heat > ms.heat_max else int(m["n"])
+					n = (base + Effects.extra_stacks(ms.unit, sid, heat)) * doubled
+				_:
+					n = 1 if Effects.counts_once(sid) else (int(m["n"]) + Effects.extra_stacks(ms.unit, sid, heat)) * doubled
+			laid[sid] = int(laid.get(sid, 0)) + n
+		first = false
+	var mine := Effects.mine_damage(ms.unit)
+	if mine > 0 and target.rank >= 0:
+		laid["mine"] = int(laid.get("mine", 0)) + mine   # one Mine a spend on its target (_lay_mine)
+	var burrow := Effects.burrow_rule(ms.unit)
+	if not burrow.is_empty() and f.component == str(burrow.get("piece", "")):
+		var drill := str(Effects.momentum_of(ms.unit, f)["status"])
+		laid[drill] = int(laid.get(drill, 0)) + 1   # the drill's mark (_drill)
+	var aimed := not f.is_debuff() and f.reach != Face.Reach.EVERY_FOE   # a weapon's hit on its target spends its Shock first
+	var out := {}
+	for sid in laid.keys():
+		var got := lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, aimed and sid == "shocked")
+		if got > 0:
+			out[sid] = got
+	return out
 
 
 ## A use's riders landing at its Resolve (Ryan, 3 November: "a multi-hit weapon with Shock would

@@ -81,6 +81,15 @@ a finding alone leaves the habit to grow the next one.
    unspent dice; the engine itself keeps two models of the round (`forecast` beside
    `preview_round`) and copies `end_round` into the preview. The Skua's halving needed four
    edits today for this reason. Each mirror asks the engine instead, through shared helpers.
+   *The bot's half begun 29 and 30 November: a hit's number and what a Sprite takes of it are
+   `Skirmish.hit_number` and `hit_taken`, the die's, the bot's and the hit's alike; what a use's
+   hits lay on their target is `use_gains` (over `hit_order` and `hit_marks`, the hit's own lists)
+   and one lay's gain `lay_gain`, the Paradox feed, Shock, the web, Expose, Brittle, the gas, the
+   needles and a passive's lays read through them; a spill is `plain_hit`; the Cryo cash every foe
+   a weapon reaches. Each read is held to what lands by a sweep over every stock entry
+   (`tests/test_pipeline.gd`, `tests/test_lays.gd`). A Mine's blast is the same plain hit, its
+   riders through the same reads. Still the bot's own: the salvo's arithmetic and a last act's
+   blow on the machines.*
 3. **Hidden flags in place of arguments.** `_salvo_strike`, `_blast_strike`, the `_spend_*`
    three added today, `_strike_no`, `_holding_returns` cleared as a side effect, `_reinforcing`,
    and the pipeline's process-wide `recording` and `muted`. Each changes behaviour deep inside a

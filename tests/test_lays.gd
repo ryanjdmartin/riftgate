@@ -305,3 +305,126 @@ func test_a_cleanse_lifts_a_doom_and_a_rage_turns_one() -> void:
 		assert_true(Effects.cleanse(u).size() == 1 and not Effects.has(u, doom), "%s: a Cleanse lifts it (the rules: \"a Cleanse lifts it\")" % doom)
 		Effects.stack(u, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
 		assert_true(Effects.stack(u, Effects.STATUS[doom], Effects.SKIRMISH, "foe:test", 2, Effects.DECAY_NONE) == null, "%s: none lands on a raging Frame" % doom)
+
+
+# ---------------------------------------------------------------- the read ahead
+
+## A fight that records what each Sprite gained as every source closed (_close_lays's count, the one
+## the Paradox reads), for a read ahead to be held to.
+class Recorder extends Skirmish:
+	var gains := {}   # Sprite -> {status: what it gained}
+
+	func _foe_gained_status(foe: Foe, status_id: String, n: int = 1) -> void:
+		var got: Dictionary = gains.get(foe, {})
+		got[status_id] = int(got.get(status_id, 0)) + n
+		gains[foe] = got
+		super(foe, status_id, n)
+
+
+## The bot's read of what a use gains its target (Skirmish.use_gains) against what lands, for every
+## chassis, every branch build it may hold and its stock die, at a Sprite in each rank, bare, Shocked,
+## Exposed, Warded, Numbed or Brittle. A Paradox's own stacks are its meter's lay, never the use's, and
+## a gather's or a detonation's Mines are the Mines', so neither is read here.
+func test_the_read_of_what_a_use_lays_is_what_lands() -> void:
+	var db := ContentDB.load_default()
+	var wrong: Array[String] = []
+	var checked := 0
+	var marked := 0   # the uses that laid something on their target
+	for cid in db.chassis.keys():
+		if str(db.chassis[cid].get("status", "")) == "planned":
+			continue
+		for build in db.branch_builds(cid):
+			var size := db.make_mech(cid, 0, Vector2i.ZERO, null, [], build).die.faces.size()
+			for cond in ["plain", "shocked", "exposed", "warded", "numbed", "brittle"]:
+				for rank in [0, 1]:
+					for at in range(size):
+						var u := db.make_mech(cid, 0, Vector2i.ZERO, null, [], build)
+						var sk := Recorder.new(5, 3)
+						sk.add_mech(u)
+						var foes: Array = []
+						for i in range(6):
+							foes.append(Foe.make("revenant", 60, 0, i >= 3))
+						sk.add_foes(foes)
+						sk.begin()
+						sk.start_round()
+						var ms: Skirmish.MechState = sk.mechs[0]
+						ms.face_index = at
+						var raw: Face = ms.die.faces[at]
+						if raw == null or not raw.is_attack():
+							continue
+						var target: Foe = sk.front[1] if rank == 0 else sk.back[1]
+						_condition(target, cond)
+						if not sk.can_assign(0, target):
+							continue
+						var used := sk.entry_in_use(ms, raw, target)
+						if used.gathers_mines or used.detonates:
+							continue
+						var reads := sk.use_gains(ms, used, target)
+						reads.erase("paradox")
+						sk.gains.clear()
+						var second = null
+						if used.swaps:
+							var seconds := sk.swap_targets(target, sk.swap_carries(ms), ms)
+							second = seconds[0] if not seconds.is_empty() else null
+						if not sk.assign(0, target, second):
+							continue
+						var landed: Dictionary = (sk.gains.get(target, {}) as Dictionary).duplicate()
+						landed.erase("paradox")
+						checked += 1
+						if not landed.is_empty():
+							marked += 1
+						if reads != landed:
+							wrong.append("%s %s %s, %s at rank %d: read %s, landed %s" % [cid, str(build), raw.component, cond, rank, str(reads), str(landed)])
+	assert_eq(wrong, [] as Array[String], "the read of what a use lays is what lands")
+	assert_true(checked > 1000, "every stock entry aimed at a foe read (%d)" % checked)
+	assert_true(marked > 300, "and hundreds of them lay a mark (%d of %d)" % [marked, checked])
+
+
+static func _condition(foe: Foe, cond: String) -> void:
+	match cond:
+		"shocked":
+			Effects.stack(foe, Effects.STATUS["shocked"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+		"exposed":
+			Effects.stack(foe, Effects.STATUS["exposure"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
+		"warded":
+			Effects.stack(foe, Effects.foe_ward(), Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_ROUND)
+		"numbed":
+			Effects.stack(foe, Effects.STATUS["numbed"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+		"brittle":
+			Effects.stack(foe, Effects.STATUS["brittled"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
+
+
+## The read of one lay (Skirmish.lay_gain) against _lay itself, for every mark the team lays and the
+## stun, on a Sprite bare, carrying it already, Warded (a source ignoring Ward or not), Numbed (one
+## stun and two) and immune to the stun.
+func test_the_read_of_a_lay_is_the_lay() -> void:
+	var wrong: Array[String] = []
+	for sid in Effects.TEAM_MARKS + ["suppressed"]:
+		for cond in ["plain", "carries", "warded", "through", "numbed", "immune"]:
+			for n in [1, 2]:
+				var foe := Foe.make("revenant", 60, 0)
+				var sk := _fight([_mech([Face.blank()], [METER])], [foe])
+				match cond:
+					"carries":
+						var first := Skirmish.Lays.new()
+						sk._lay(foe, sid, 1, first)
+						sk._close_lays(first)
+					"warded", "through":
+						_ward(foe)
+					"numbed":
+						Effects.stack(foe, Effects.STATUS["numbed"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+					"immune":
+						foe.immune["suppress"] = true
+				var read := sk.lay_gain(foe, sid, n, cond == "through")
+				var lays := Skirmish.Lays.new()
+				lays.through_ward = cond == "through"
+				var got := 0
+				if sid == "suppressed":
+					for i in range(n):
+						got += sk._lay(foe, sid, 1, lays)   # the stun a lay at a time, as every hit lays it
+				else:
+					got = sk._lay(foe, sid, n, lays)
+				sk._close_lays(lays)
+				if read != got:
+					wrong.append("%s ×%d, %s: read %d, laid %d" % [sid, n, cond, read, got])
+	assert_eq(wrong, [] as Array[String], "the read of a lay is what the lay gains")

@@ -768,6 +768,9 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	# last act (the boss mechanics of 15 October; valued 22 October), of which only what a
 	# round's wait could save argues against the kill (last_act_deterrent, 18 November).
 	score += p_kill * (KILL_BONUS + (_threat_now(target, sk) + countdown_threat(target, sk) + climb_threat(target, sk)) * HULL_WEIGHT + core_opening(sk, target) - last_act_deterrent(sk, target, ms))
+	# What the use's hits and marks gain its target, the engine's own read (Skirmish.use_gains, held to
+	# what lands): every rider at its stacks, a Shock its own hit spends and lays again, a Ward's turn.
+	var gains := sk.use_gains(ms, f, target)
 	if f.has(Face.Keyword.LURE) or f.has(Face.Keyword.DISRUPT) or f.has(Face.Keyword.SHOCK):
 		# Every foe the riders reach: the target, the neighbours of a spread, the column of a
 		# penetrate, never a Chain's conductor (an arc is its blow alone, 18 November); a lure, a
@@ -783,12 +786,10 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		if f.has(Face.Keyword.SHOCK):
 			# Each foe left standing takes the team's next strike aimed at it double: the blow
 			# shock_cash reads, capped at what the foe will have left. A charge already on a foe
-			# this blow does not spend is worth nothing more.
+			# this blow does not spend, or one its Ward turns away, is worth nothing more.
 			for foe in hit:
-				if Effects.has(foe, "shocked") and f.is_debuff():
+				if not (gains.has("shocked") if foe == target else sk.lay_gain(foe, "shocked", 1, f.ignores_ward) > 0):
 					continue
-				if Effects.turns_mark(foe, "shocked", f.ignores_ward):
-					continue   # its Ward turns the Shock away (28 October)
 				var left := maxf(0.0, float(foe.hp) - mean)
 				score += ((1.0 - p_kill) if foe == target else 1.0) * minf(left, shock_cash(sk, ms, foe))
 	if f.spills and target.rank == 0 and not target.is_massive():
@@ -799,10 +800,11 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 				var spill := maxi(0, int(o[0]) - target.hp)
 				if spill <= 0:
 					continue
+				spill = int(Skirmish.plain_hit(behind, spill)["taken"])   # a hit no use makes: its Brittle, a Barrier and its armour (the rules' rule 40)
 				score += float(o[1]) * minf(float(spill), float(behind.hp))
 				if spill >= behind.hp:
 					score += float(o[1]) * (KILL_BONUS + _threat_now(behind, sk) * HULL_WEIGHT)
-	var suppress_open := f.has(Face.Keyword.SUPPRESS) and Effects.gate_holds(ms.unit, f, Face.Keyword.SUPPRESS, target) and not target.immune_to("suppress")
+	var suppress_open := f.has(Face.Keyword.SUPPRESS) and Effects.gate_holds(ms.unit, f, Face.Keyword.SUPPRESS, target) and not target.immune_to("suppress") and not Effects.turns_mark(target, "suppressed", f.ignores_ward)
 	if suppress_open:
 		# A stun on a Numbed foe strips a stack and lands nothing (2 November), so each is a step
 		# toward the one that lands: worth the stopped blow over the stuns still needed. A gated
@@ -845,7 +847,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	# at the odds it outlives the hit.
 	if f.has(Face.Keyword.VOLATILE_GAS):
 		for foe in sk.ridden_by(f, target, ms):
-			if not foe.alive() or Effects.turns_mark(foe, "gassed", f.ignores_ward):
+			if not foe.alive() or sk.lay_gain(foe, "gassed", maxi(1, f.volatile_gas), f.ignores_ward) <= 0:
 				continue
 			var pool := sk.gas_pool(foe)
 			if pool.is_empty():
@@ -873,7 +875,6 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	# funnel-web's Ambush, 18 October): a stack per strike, worth its ticks over the actions to
 	# come on the hull the blow leaves, at the odds the foe outlives the blow. A lay that asks for
 	# a weapon's hit (the Ambush's) gets nothing from equipment.
-	var laid_apps := 0
 	var needled := str(Effects.needle_rule(ms.unit).get("status", ""))
 	var hot_after := ms.heat + heat_of(sk, ms, f) > ms.heat_max   # the spend takes it past its maximum (a lay that reads Overheated)
 	for foe in sk.ridden_by(f, target, ms):
@@ -887,7 +888,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		for pair in lays:
 			if bool(pair[2]) and f.is_debuff():
 				continue
-			if Effects.turns_mark(foe, str(pair[0]), f.ignores_ward):
+			if sk.lay_gain(foe, str(pair[0]), maxi(1, int(pair[1])), f.ignores_ward) <= 0:
 				continue   # its Ward turns the lay away (28 October)
 			# A lay past the maximum lays its own stacks where the spend takes it there (the
 			# Incinerator's 3 Ablate), and a lay once a spend lays once on each foe, whatever the strikes.
@@ -899,24 +900,31 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 				score += survives * needle_worth(sk, ms, foe, n * times, left)   # the Echidna's needles: the bolt they bring
 			else:
 				score += survives * dot_payout(str(pair[0]), n * times, left) * VITRIOL_WEIGHT
-			if foe == target:
-				laid_apps += 1
-	# The statuses this blow applies feed any machine's Paradox meter (the Baboon's Pocket
-	# Paradox, a meter since 10 October): the share of a knock-out they move on this foe.
-	var apps := int(f.has(Face.Keyword.ABLATE)) + int(f.has(Face.Keyword.SHOCK)) + int(suppress_open) + int(f.webs) + int(f.has(Face.Keyword.BRITTLE)) + laid_apps
-	if apps > 0:
-		score += _paradox_share(sk, target, apps) * (1.0 - p_kill) * _threat_now(target, sk) * HULL_WEIGHT
-	if f.has(Face.Keyword.ABLATE) and not Effects.turns_mark(target, "ablating", f.ignores_ward):
+	# The debuff stacks this use gains its target feed any machine's Paradox meter (the Baboon's
+	# Pocket Paradox: a stack for every stack of another debuff gained, a mark that never stacks one,
+	# nothing for one it carries already): the share of a knock-out they move on this foe.
+	var fed := 0
+	for sid in gains.keys():
+		if str(sid) != "paradox" and Effects.status_kind(str(sid)) == "debuff":
+			fed += int(gains[sid])
+	if fed > 0:
+		score += _paradox_share(sk, target, fed) * (1.0 - p_kill) * _threat_now(target, sk) * HULL_WEIGHT
+	if f.has(Face.Keyword.ABLATE) and gains.has("ablating"):
 		# Ablate N leaves N stacks that tick N, N-1, ... 1 over the actions to come (Ryan, 18
 		# October: a numbered keyword, a damage point a stack); the tick is read from the status.
 		# Every strike lays its stacks, so a split or multi-strike gun's add up first.
 		var per := float(Effects.STATUS["ablating"]["effects"][0]["value"])
 		var laid_ablate := f.ablate * maxi(1, f.strikes)
 		score += (1.0 - p_kill) * per * float(laid_ablate * (laid_ablate + 1)) / 2.0 * ABLATE_WEIGHT
-	# Cryo (20 October): a weapon's hit cashes the foe's stacks for cooling, worth what a vent
-	# of that much would be on the hitter.
-	if not f.is_debuff() and Effects.has(target, "cryoed"):
-		score += vent_score(sk, ms, Effects.stacks_of(target, "cryoed") * Skirmish.cryo_cool())
+	# Cryo (20 October): a weapon's hit cashes the stacks of every foe it reaches for cooling (the
+	# hit's own rule, Skirmish._hit), worth what a vent of that much would be on the hitter.
+	if not f.is_debuff():
+		var thawed := 0
+		for foe in sk.ridden_by(f, target, ms):
+			if foe.alive():
+				thawed += Effects.stacks_of(foe, "cryoed")
+		if thawed > 0:
+			score += vent_score(sk, ms, thawed * Skirmish.cryo_cool())
 	score += hopper_score(sk, ms, f, target)
 	if f.braces > 0:
 		score += brace_score(sk, ms, f.braces)
@@ -1072,7 +1080,7 @@ func needle_worth(sk: Skirmish, ms: Skirmish.MechState, foe: Foe, n: int, left: 
 	if rule.is_empty() or n <= 0:
 		return 0.0
 	var sid := str(rule["status"])
-	if Effects.turns_mark(foe, sid):
+	if sk.lay_gain(foe, sid, n) <= 0:
 		return 0.0
 	var at := int(rule["at"])
 	var keeps := int(rule.get("keeps", 0))
@@ -1529,16 +1537,18 @@ func blast_worth(sk: Skirmish, mine: Dictionary, at: Foe, centre: bool) -> float
 	var ablate := int((r.get("stacks", {}) as Dictionary).get("ablating", 0))
 	var worth := 0.0
 	for foe in met:
-		var taken := maxi(0, Effects.damage_taken(foe, dmg, null, true, false) - foe.armour_total())
+		var taken := int(Skirmish.plain_hit(foe, dmg)["taken"])   # a hit no use makes, the engine's (Skirmish._mine_blow): its Brittle, a Barrier and its armour
 		worth += minf(float(taken), float(foe.hp))
 		if taken >= foe.hp:
 			worth += KILL_BONUS + _threat_now(foe, sk) * HULL_WEIGHT
 			continue
-		if ablate > 0:
+		# Its riders, each through the engine's read of a lay (a Ward turns them away, a Shock the foe
+		# carries already gains nothing); its stun as a use's is weighed, a step a Numbed stack.
+		if ablate > 0 and sk.lay_gain(foe, "ablating", ablate) > 0:
 			worth += per * float(ablate * (ablate + 1)) / 2.0 * ABLATE_WEIGHT
-		if kws.has("suppress"):
-			worth += _threat_now(foe, sk) * HULL_WEIGHT
-		if kws.has("shock"):
+		if kws.has("suppress") and not foe.immune_to("suppress") and not Effects.turns_mark(foe, "suppressed"):
+			worth += _threat_now(foe, sk) * HULL_WEIGHT / float(Effects.stacks_of(foe, "numbed") + 1)
+		if kws.has("shock") and sk.lay_gain(foe, "shocked", 1) > 0:
 			worth += minf(float(foe.hp - taken), _team_raw_attack_mean(sk)) * SHOCK_WEIGHT
 		if kws.has("expose"):
 			worth += expose_score(sk, foe)
@@ -1558,7 +1568,7 @@ static func _mine_sum(a: Dictionary, b: Dictionary) -> Dictionary:
 ## fades (one a live machine, this round's rest and the next), and for a back-rank foe its
 ## formation hides, its kill and threat brought into Direct reach, as a share.
 func expose_score(sk: Skirmish, foe: Foe) -> float:
-	if foe == null or not foe.alive() or Effects.has(foe, "exposure") or Effects.turns_mark(foe, "exposure"):
+	if foe == null or not foe.alive() or sk.lay_gain(foe, "exposure", 1) <= 0:
 		return 0.0
 	var blows := float(sk.live_mechs().size())
 	var score := float(foe.armour_total()) * blows * HULL_WEIGHT * EXPOSE_WEIGHT
@@ -1575,7 +1585,7 @@ func expose_score(sk: Skirmish, foe: Foe) -> float:
 ## it: half, or a stack less), a blow a machine on the target and half that elsewhere. Damage
 ## in hand, at BRITTLE_WEIGHT.
 func brittle_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, left: float, is_target: bool) -> float:
-	if f == null or not f.has(Face.Keyword.BRITTLE) or left <= 0.0 or Effects.turns_mark(foe, "brittled", f.ignores_ward):
+	if f == null or not f.has(Face.Keyword.BRITTLE) or left <= 0.0 or sk.lay_gain(foe, "brittled", maxi(1, f.brittle), f.ignores_ward) <= 0:
 		return 0.0
 	var stacks := f.brittle + Effects.extra_stacks(ms.unit, "brittled", ms.heat)
 	var now := float(maxi(0, f.strikes - 1))
@@ -2600,7 +2610,7 @@ static func steps_threat(f: Foe, sk: Skirmish) -> float:
 ## afresh; nothing for a foe the burst will not stun (web_stuns), and nothing on a foe already
 ## webbed.
 func web_score(sk: Skirmish, target: Foe) -> float:
-	if Effects.has(target, "webbed") or Effects.turns_mark(target, "webbed"):
+	if sk.lay_gain(target, "webbed", 1) <= 0:
 		return 0.0
 	var score := 0.0
 	for foe in [target, sk.web_catch(target)]:
@@ -2930,10 +2940,10 @@ func _attack_mean(sk: Skirmish, who: Skirmish.MechState) -> float:
 	return total / float(faces.size())
 
 
-## What `apps` statuses landing on a foe move toward a Paradox knock-out: the share of the
+## What `fed` debuff stacks gained by a foe move toward a Paradox knock-out: the share of the
 ## stacks it still needs, whole when they trip it, at its odds of not shrugging it off.
-## Nothing without a machine running the meter.
-static func _paradox_share(sk: Skirmish, target: Foe, apps: int) -> float:
+## Nothing without a machine running the meter, nor where the Paradox itself would not land.
+static func _paradox_share(sk: Skirmish, target: Foe, fed: int) -> float:
 	var adds := 0
 	var at := 0
 	for ms in sk.live_mechs():
@@ -2942,10 +2952,10 @@ static func _paradox_share(sk: Skirmish, target: Foe, apps: int) -> float:
 			continue
 		adds += meter[0]
 		at = meter[1] if at == 0 else mini(at, meter[1])
-	if at <= 0 or apps <= 0 or not target.alive() or Effects.turns_mark(target, "paradox") or target.immune_to("suppress"):
+	if at <= 0 or fed <= 0 or not target.alive() or sk.lay_gain(target, "paradox", 1) <= 0 or target.immune_to("suppress"):
 		return 0.0   # a Ward turns the Paradox itself away (28 October), and the stun it ends in lands on no foe immune to it
 	var need := maxi(1, at - Effects.stacks_of(target, "paradox"))
-	return minf(1.0, float(apps * adds) / float(need)) / float(Effects.stacks_of(target, "numbed") + 1)
+	return minf(1.0, float(fed * adds) / float(need)) / float(Effects.stacks_of(target, "numbed") + 1)
 
 
 ## What a swap is worth (the Dingo's Combat Translocator, a first reading of 21 October): a foe
