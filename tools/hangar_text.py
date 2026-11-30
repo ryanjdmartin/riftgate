@@ -50,7 +50,7 @@ FILES = ["vocabulary", "chassis", "components", "modules", "foes", "factions", "
 KINDS = [
     {"id": "term", "label": "Keywords and statuses", "group": "category",
      "what": "A term's entry: the rule as the player reads it.",
-     "where": "The keywords list in the pause menu, and the tip a tap on the term opens over any text. A status chip's meaning is this entry."},
+     "where": "The tip a tap on the term opens over any text, and a status chip's meaning. The keywords list in the pause menu holds the shared ones: a piece's own term, a boss's, a family's and a spoiler stay out (the vocabulary's glossary, since 30 November), and a keyword that lays a status is listed in that status's entry."},
     {"id": "chassis_codex", "label": "Chassis codex", "group": "maker",
      "what": "A machine's history, in its maker's voice.",
      "where": "The codex (a double-tap on a machine), under its name and designation."},
@@ -131,7 +131,7 @@ NOT_LISTED = [
 # A key outside this and the slot table fails the check, so a new text key is classified here
 # or given a slot before the page can lose sight of it.
 OTHER_KEYS = {
-    "vocabulary.entries": {"id", "category", "name", "status"},
+    "vocabulary.entries": {"id", "category", "name", "status", "glossary"},   # glossary: false, or the id of the status a keyword is listed with (30 November), never shown
     "chassis.entries": {"id", "name", "maker", "size", "status"},
     "chassis.makers": {"id", "name", "style", "voice", "sponsorship"},
     "components.entries": {"id", "name", "maker", "shape", "sound", "status"},

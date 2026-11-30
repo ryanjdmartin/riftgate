@@ -1080,15 +1080,23 @@ func test_the_keywords_list_holds_every_term_the_dice_print() -> void:
 		for e in kind["entries"]:
 			names[str(e[0])] = str(e[1])
 			ids[str(e[2])] = true
+			for kw in e[3]:
+				names[db.term_name(str(kw))] = str(db.vocabulary[kw].get("codex", ""))
+				ids[str(kw)] = true
+	# Every keyword the dice print is listed, on its own or in the entry of the status it lays, but
+	# those the list leaves out, a piece's own (Ryan, 30 November: "The glossary should be the place
+	# for holistic learning").
+	var out := func(id: String) -> bool: return db.vocabulary.get(id, {}).get("glossary", null) is bool
 	for k in Face.KEYWORD_NAMES.keys():
-		if k != Face.Keyword.NONE:
+		if k != Face.Keyword.NONE and not out.call(str(Face.KEYWORD_NAMES[k])):
 			var term := str(db.vocabulary[Face.KEYWORD_NAMES[k]]["name"])
 			assert_true(names.has(term) and not str(names[term]).is_empty(), "%s listed with its codex" % term)
 	for r in ["direct", "indirect"]:
 		assert_true(names.has(str(db.vocabulary[r]["name"])), "%s listed" % r)
 	for sid in Face.KEYWORD_STATUS.values():
-		var st := str(Effects.STATUS[sid]["name"])
-		assert_true(names.has(st), "the status %s listed" % st)
+		if not out.call(Terms.of_status(str(sid))):
+			var st := str(Effects.STATUS[sid]["name"])
+			assert_true(names.has(st), "the status %s listed" % st)
 	for id in db.vocabulary.keys():
 		if str(db.vocabulary[id].get("status", "")) != "implemented":
 			assert_false(ids.has(id), "the planned %s is never shown" % id)

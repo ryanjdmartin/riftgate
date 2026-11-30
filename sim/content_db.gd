@@ -1757,6 +1757,26 @@ func _validate_vocabulary(errs: Array[String]) -> void:
 			errs.append("vocabulary %s: unknown category %s" % [id, e.get("category", "")])
 		if not VALID_STATUS.has(e.get("status", "")):
 			errs.append("vocabulary %s: status must be one of %s" % [id, str(VALID_STATUS)])
+		# The keywords list holds the game's shared words (Ryan, 30 November: "The glossary should be
+		# the place for holistic learning ... not a comprehensive list of every game mechanic"):
+		# `glossary` false leaves a term out, its tip kept, and design.glossary says why; a
+		# keyword's names the status it lays, and its line is listed in that status's entry.
+		if e.has("glossary"):
+			var g = e["glossary"]
+			var dd = e.get("design", {})
+			if g is bool and not g:
+				if not (dd is Dictionary) or str(dd.get("glossary", "")).strip_edges().is_empty():
+					errs.append("vocabulary %s: a term out of the keywords list says why (design.glossary)" % id)
+			elif g is String:
+				var host: Dictionary = vocabulary.get(g, {})
+				if host.is_empty() or str(host.get("category", "")) != "status":
+					errs.append("vocabulary %s: glossary names %s, no status" % [id, g])
+				elif host.has("glossary"):
+					errs.append("vocabulary %s: glossary names %s, a status the list does not hold" % [id, g])
+				if not ["keyword", "foe"].has(str(e.get("category", ""))):
+					errs.append("vocabulary %s: only a keyword is listed with the status it lays" % id)
+			else:
+				errs.append("vocabulary %s: glossary is false or the id of the status it is listed with (a listed term carries none)" % id)
 	# Engine keywords and vocabulary keywords must agree in both directions.
 	for k in Face.KEYWORD_NAMES.keys():
 		if k == Face.Keyword.NONE:

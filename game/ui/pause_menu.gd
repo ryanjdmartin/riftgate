@@ -466,8 +466,21 @@ class BusyMask extends Control:
 ## first, then the buffs, the debuffs and the abilities, each under its own heading.
 const STATUS_GROUPS := [["", "STATUSES"], ["buff", "BUFFS // A PURGE TAKES THEM"], ["debuff", "DEBUFFS"], ["ability", "ABILITIES // NOTHING STRIPS THEM"]]
 
+## The list holds the game's shared words (Ryan, 30 November: "The glossary should be the place
+## for holistic learning, its a help tool for humans, not a comprehensive list of every game
+## mechanic. It also spoils hidden or undiscovered content"): a term whose vocabulary entry sets
+## `glossary` false stays out, its tip still opened by its chip and its name, and a keyword that
+## names the status it lays is listed in that status's entry. Each entry is [name, codex, id, the
+## keywords listed with it].
 static func glossary(db: ContentDB) -> Array:
 	var out: Array = []
+	var listed_with: Dictionary = {}   # a status's id -> the keywords that lay it
+	for id in db.vocabulary.keys():
+		var g = db.vocabulary[id].get("glossary", null)
+		if g is String and str(db.vocabulary[id].get("status", "")) == "implemented":
+			var held: Array = listed_with.get(g, [])
+			held.append(str(id))
+			listed_with[g] = held
 	for kind in GLOSSARY:
 		var entries: Array = []
 		for id in db.vocabulary.keys():
@@ -475,7 +488,11 @@ static func glossary(db: ContentDB) -> Array:
 			if str(e.get("category", "")) == str(kind[0]) and str(e.get("status", "")) == "implemented":
 				if str(kind[0]) == "foe" and not Terms.has(str(id)):
 					continue
-				entries.append([str(e.get("name", id)), Templates.with_self(str(e.get("codex", "")), {"self": Templates.say("self.none")}), str(id)])   # the glossary reads {self} as "this Frame": no unit is open
+				if e.has("glossary"):
+					continue   # out of the list, or listed with the status it lays
+				var folded: Array = listed_with.get(str(id), [])
+				folded.sort_custom(func(a: String, b: String) -> bool: return db.term_name(a).naturalnocasecmp_to(db.term_name(b)) < 0)
+				entries.append([str(e.get("name", id)), Templates.with_self(str(e.get("codex", "")), {"self": Templates.say("self.none")}), str(id), folded])   # the glossary reads {self} as "this Frame": no unit is open
 		entries.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
 		if entries.is_empty():
 			continue
@@ -495,22 +512,33 @@ static func glossary(db: ContentDB) -> Array:
 
 ## The keywords page's scroller: a heading a kind, then each term's icon and name in its colour
 ## over its codex line (Terms; Ryan, 30 October), the terms a line names highlighted and opening
-## their own entries where they stand (KeywordTip), as everywhere.
+## their own entries where they stand (KeywordTip), as everywhere. A keyword listed with the
+## status it lays follows that status's lines, under its own kind's caption as its tip has it.
 func _keywords_list() -> ScrollContainer:
 	var sc := _scroller()
 	var col: VBoxContainer = sc.get_child(0)
 	var width := WIDTH - 48.0 - 20.0   # inside the panel's margins, clear of the bar
-	for kind in glossary(ContentDB.load_default()):
+	var db := ContentDB.load_default()
+	for kind in glossary(db):
 		var head := Hud.label(str(kind["title"]), 15, Palette.HUD, Hud.mono())
 		col.add_child(head)
 		for e in kind["entries"]:
 			var term := EntryReadout.new()   # a name over its line, close together
-			var said: Array = [EntryReadout.term_line(str(e[2]))]
-			for line in KeywordTip.filled(str(e[2]), str(e[1]), {}).split("\n"):
-				said.append(EntryReadout.prose_line(line, 17, Palette.INK.lerp(Palette.MUTED, 0.35)))
+			var said: Array = []
+			_say_term(said, str(e[2]), str(e[1]))
+			for kw in e[3]:
+				said.append({"style": "caption", "text": str(Terms.entry(str(kw), db)["heading"]), "parts": [], "place": ""})
+				_say_term(said, str(kw), Templates.with_self(str(db.vocabulary[kw].get("codex", "")), {"self": Templates.say("self.none")}))
 			term.set_lines(said, width)
 			col.add_child(term)
 	return sc
+
+
+## A term's icon and name over its codex's lines, onto `said`.
+static func _say_term(said: Array, id: String, codex: String) -> void:
+	said.append(EntryReadout.term_line(id))
+	for line in KeywordTip.filled(id, codex, {}).split("\n"):
+		said.append(EntryReadout.prose_line(line, 17, Palette.INK.lerp(Palette.MUTED, 0.35)))
 
 
 

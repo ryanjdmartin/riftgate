@@ -226,8 +226,10 @@
    "name": "Every Frame",
    "codex": "Applies to every Frame, including {self}.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Every Foe's mirror on the team's side (2 November; a targeting mode since 4 November); a working name. Its mark is the three hexes under a low arch, its own cell lit (Ryan, 4 November: 'the difference is whether the center one is lit or not, its two modes, even if the every ally doesn't actually exist in game, yet'): no piece carries it yet. Never a vent's (the validator)."
+    "holes": "Every Foe's mirror on the team's side (2 November; a targeting mode since 4 November); a working name. Its mark is the three hexes under a low arch, its own cell lit (Ryan, 4 November: 'the difference is whether the center one is lit or not, its two modes, even if the every ally doesn't actually exist in game, yet'): no piece carries it yet. Never a vent's (the validator).",
+    "glossary": "Out of the keywords list until a component targets every Frame: none does. Its tip stays on its mark."
    }
   },
   {
@@ -246,6 +248,7 @@
    "name": "Cryo",
    "codex": "Resolve: Each Sprite hit gains {N} Cryo per hit.",
    "status": "implemented",
+   "glossary": "cryoed",
    "design": {
     "holes": "Other pieces may lay it (marked for reuse as a healthier ally cooling than a vent). A rider on the mark is benched until the roster has room. The cooling a stack is a placeholder."
    }
@@ -256,6 +259,7 @@
    "name": "Ablate",
    "codex": "Resolve: Each unit hit gains {N} Ablate per hit.",
    "status": "implemented",
+   "glossary": "ablating",
    "design": {
     "holes": "Its number rides on the face beside the keyword (ablate), and the validator asks for it. Burn until 15 November: the word is Ryan's, for an eroding that is not only fire (\"Ablating or ablate is very clinical, it fits the military notation, and evokes eating though armour to me\"). A session's draft, his to write."
    }
@@ -276,6 +280,7 @@
    "name": "Shock",
    "codex": "Resolve: Each Sprite hit gains Shocked.",
    "status": "implemented",
+   "glossary": "shocked",
    "design": {
     "holes": ""
    }
@@ -286,6 +291,7 @@
    "name": "Expose",
    "codex": "Resolve: Each unit hit gains 2 Exposed.",
    "status": "implemented",
+   "glossary": "exposure",
    "design": {
     "holes": "The formation word exposed stays rules text, so the status's id is exposure. The foes' half is Ryan's of 15 November (the vocabulary pass's fourth and fifth rounds), built 16 November: a tier-two foe's at the least, the validator refusing it on anything dealt at tier one (\"only in formations that feel thematic and fair, so that the player has tools to answer by that point\"), and one out at a time (\"Enemy units should be smart enough to only try to Expose one player unit at a time\"). Its carriers since 17 November: the Goblin Warchief, the Basilisk, the Alpha Warg, the Lich and the Rider of the Wild Hunt, each a move of its own, and the Piercing Eye, whose Gaze carries it as a rider. A blow's Expose lays nothing while a machine stands Exposed, so a foe whose one move it is marks every other round at the most. The foes' text is a session's draft, his to write."
    }
@@ -306,6 +312,7 @@
    "name": "Suppress",
    "codex": "Resolve: Each Sprite hit gains Suppressed.",
    "status": "implemented",
+   "glossary": "suppressed",
    "design": {
     "holes": ""
    }
@@ -316,6 +323,7 @@
    "name": "Brittle",
    "codex": "Resolve: Each unit hit gains {N} Brittle per hit.",
    "status": "implemented",
+   "glossary": "brittled",
    "design": {
     "holes": "Its number rides on the face beside the keyword (brittle), and the validator asks for it. Flak on our side and Crush on the foes' until 15 November, one word on both since (Ryan: \"Crushed and flak - agreed, brittle\"). The word names the state, so a piece that lays it reads Brittle 2 and the Flak pieces keep their names; a verb for it is his to pick if he wants one. A session's draft, his to write."
    }
@@ -326,6 +334,7 @@
    "name": "Sap",
    "codex": "Resolve: Each Sprite hit gains {N} Sapped per hit.",
    "status": "implemented",
+   "glossary": "sapped",
    "design": {
     "holes": "The keyword that lays Ryan's Sapped (11 November), first on the Baboon's Redshift Emitter."
    }
@@ -336,8 +345,10 @@
    "name": "Volatile Gas",
    "codex": "Resolve: Apply {N} Volatile Gas per hit to each Sprite hit.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "The keyword that lays Ryan's Volatile Gas (27 November), first on the Cottonmouth's Volatile Gas Canister: \"On Hit: Apply 1 Volatile Gas\", in the standard's form (riders land at Resolve). Its number rides on the face beside it (volatile_gas), as Sap's does. The name shares its first word with Volatile, the hull cost a component prints; the text's matcher takes the longer name first."
+    "holes": "The keyword that lays Ryan's Volatile Gas (27 November), first on the Cottonmouth's Volatile Gas Canister: \"On Hit: Apply 1 Volatile Gas\", in the standard's form (riders land at Resolve). Its number rides on the face beside it (volatile_gas), as Sap's does. The name shares its first word with Volatile, the hull cost a component prints; the text's matcher takes the longer name first.",
+    "glossary": "Out of the keywords list: the Cottonmouth's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -346,6 +357,7 @@
    "name": "Juggernaut Drive",
    "codex": "Weapons Gain:\n  Ignores Armour.\n  Resolve: Remove Juggernaut Drive.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 11 November: \"After gaining Barrier, its next weapon attack gains Breach. The next attack breach will need to be represented by a purgeable buff, I'd just call it 'Juggernaut Breach.'\" 15 November, Breach cut on our side: 'Change to explicit \"ignores armour.\"', so the state shows under the passive's own name and the word Breach is gone from the game.",
     "table": {
@@ -353,7 +365,8 @@
      "on": "machine",
      "stacks": "No: one, whatever grants it",
      "lasts": "Until its next weapon attack"
-    }
+    },
+    "glossary": "Out of the keywords list: the Wild Boar's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -378,6 +391,7 @@
    "name": "Paradox",
    "codex": "At 5 or more stacks: Gain Suppressed, then remove all Paradox.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The count is a placeholder (Ryan, 11 November: \"we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole\"); a stack a debuff stack since that day, at five.",
     "table": {
@@ -385,7 +399,8 @@
      "on": "foe",
      "stacks": "Yes: one for every debuff stack gained; at five or more it Suppresses and clears",
      "lasts": "The skirmish; never decays"
-    }
+    },
+    "glossary": "Out of the keywords list: the Baboon's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -404,9 +419,11 @@
    "name": "Shield cost",
    "codex": "Commit: Lose {N} Shield.\nCannot be used without enough Shield.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "fantasy": "Ryan, 26 October: a price paid in the buffer, which overshield cheats out at the cost of two actions for one effect; the first entry with a condition on its play, so advanced pieces may follow.",
-    "holes": "No piece carries it yet; the numbers are content's."
+    "holes": "No piece carries it yet; the numbers are content's.",
+    "glossary": "Out of the keywords list until a component carries one: none has since shields left the die. Its tip stays on its name."
    }
   },
   {
@@ -455,6 +472,7 @@
    "name": "Jam",
    "codex": "Resolve: The component shown by each Frame hit gains Jammed.",
    "status": "implemented",
+   "glossary": "jammed",
    "design": {
     "holes": "Disable until 15 November (Ryan: \"Rename to Jammed\"); the rider follows the pattern, Jam lays Jammed."
    }
@@ -465,8 +483,10 @@
    "name": "Destroy",
    "codex": "After Hit: If Hull damage was dealt, destroy the component the target's die shows.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "No foe carries it (Ryan, 15 November: \"This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does."
+    "holes": "No foe carries it (Ryan, 15 November: \"This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does.",
+    "glossary": "Out of the keywords list until a Sprite carries it (none does; a boss-level rider, Ryan, 15 November). Its tip stays on its name."
    }
   },
   {
@@ -475,8 +495,10 @@
    "name": "Immune",
    "codex": "Immune to the effect named on the chip.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Ryan, 15 November: \"not as a blanket for all bosses, but for ones who need it for their fight to actually do something.\" Content: immune on a foe, suppress or disrupt, each true or the id of a move of its own, immune while it is its move. Three carriers since 17 November, on his yes to the bench's rows: the Pilgrim, Suppress, whose dread is that it keeps coming; the Obsidian Tyrant, Disrupt while Firestorm is its move, and the Ruby Colossus, Disrupt while Ultima is its move, the moves that are their fights (a gather each until the wind-ups went, 29 November). A session's draft, his to write."
+    "holes": "Ryan, 15 November: \"not as a blanket for all bosses, but for ones who need it for their fight to actually do something.\" Content: immune on a foe, suppress or disrupt, each true or the id of a move of its own, immune while it is its move. Three carriers since 17 November, on his yes to the bench's rows: the Pilgrim, Suppress, whose dread is that it keeps coming; the Obsidian Tyrant, Disrupt while Firestorm is its move, and the Ruby Colossus, Disrupt while Ultima is its move, the moves that are their fights (a gather each until the wind-ups went, 29 November). A session's draft, his to write.",
+    "glossary": "Out of the keywords list: the bosses', the Pilgrim's and the Mole's own (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -485,8 +507,10 @@
    "name": "Drain",
    "codex": "After Hit: Heal HP equal to the Hull damage dealt.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "The Vampire Lord's (30 October), its bite and, below half, a drain at every machine. The genre's word (Drain), and the soft counter section 2 asks for: Ablating never stops healing. The hull alone, so the shield answers it: a drain of shield and hull walled the slowest trio at every HP tried, the shield, its answer to every blow, doing nothing against the heal. A rider on its blows until 16 November, and the unit's own Ability since, on Ryan's mark of 15 November (\"This should be moved to an ability on the unit since it's on every attack. Like the Nob\"): a chip on the foe, every blow of its, and no word on the blow. The text is a session's draft, his to write."
+    "holes": "The Vampire Lord's (30 October), its bite and, below half, a drain at every machine. The genre's word (Drain), and the soft counter section 2 asks for: Ablating never stops healing. The hull alone, so the shield answers it: a drain of shield and hull walled the slowest trio at every HP tried, the shield, its answer to every blow, doing nothing against the heal. A rider on its blows until 16 November, and the unit's own Ability since, on Ryan's mark of 15 November (\"This should be moved to an ability on the unit since it's on every attack. Like the Nob\"): a chip on the foe, every blow of its, and no word on the blow. The text is a session's draft, his to write.",
+    "glossary": "Out of the keywords list: the Vampire Lord's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -495,8 +519,10 @@
    "name": "Timid",
    "codex": "Attacks only while carrying a Buff, or with a Buff announced for it.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Ryan, 20 November: \"goblins only attack when they have any buff, or are predicted to get one\" and \"If a goblin is getting a shield from its peer in the intent, it should queue an attack\". The foes announce in the order they strike, so a goblin reads the moves already out ahead of it, never one after it. The name is his (20 November: \"Rename Safety in Numbers to Timid\"); the text a session's draft."
+    "holes": "Ryan, 20 November: \"goblins only attack when they have any buff, or are predicted to get one\" and \"If a goblin is getting a shield from its peer in the intent, it should queue an attack\". The foes announce in the order they strike, so a goblin reads the moves already out ahead of it, never one after it. The name is his (20 November: \"Rename Safety in Numbers to Timid\"); the text a session's draft.",
+    "glossary": "Out of the keywords list: the goblins' own (Ryan, 30 November: \"Timid is a goblin thing, doesn't need to be there\"). Its tip stays on its chip."
    }
   },
   {
@@ -505,6 +531,7 @@
    "name": "Corrupt",
    "codex": "Resolve: The component shown by each Frame hit gains {N} Corrupted per hit.",
    "status": "implemented",
+   "glossary": "corrupted",
    "design": {
     "holes": ""
    }
@@ -515,8 +542,10 @@
    "name": "Swallow",
    "codex": "Round End: The target gains {N} Swallowed.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Floraison's (30 October). The rounds, 1 to 3, are the move's, and no damage lands on the machine while it is held. The early release (31 October, Ryan agreeing Claude's lean): a quarter of the swallower's HP lost since the swallow, Clair Obscur's stagger in its smallest form, a round of the team's focus; the swallower loses nothing else, since a lost action on top would be a stun. A machine let go in the player's turn acts that round."
+    "holes": "Floraison's (30 October). The rounds, 1 to 3, are the move's, and no damage lands on the machine while it is held. The early release (31 October, Ryan agreeing Claude's lean): a quarter of the swallower's HP lost since the swallow, Clair Obscur's stagger in its smallest form, a round of the team's focus; the swallower loses nothing else, since a lost action on top would be a stun. A machine let go in the player's turn acts that round.",
+    "glossary": "Out of the keywords list: the bosses' own, the Floraison's and the Ruby Colossus's (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -525,8 +554,10 @@
    "name": "Golden Rage",
    "codex": "Turn End: Gain {N} Golden.\nOnly usable while not Golden.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "The Thunder Ape's (4 November); see Golden. Its weight is content's, 2 so it comes about a round in three while calm."
+    "holes": "The Thunder Ape's (4 November); see Golden. Its weight is content's, 2 so it comes about a round in three while calm.",
+    "glossary": "Out of the keywords list: the Thunder Ape's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -581,6 +612,7 @@
    "name": "Pinned",
    "codex": "When Brittle would be reduced: Prevent it, then remove Pinned.\nTurn End: If there is no Brittle, remove Pinned.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 11 November: \"The Flak pin should be its own status that gets applied for one turn. I assume we're going to want a similar one for burning as well.\" Pinned Flak until 15 November, and what it holds Brittle since; the name is his (\"Just \\\"Pinned.\\\"\").",
     "table": {
@@ -588,7 +620,8 @@
      "on": "foe",
      "stacks": "Never: a second pin refreshes it",
      "lasts": "Until the halving it stops"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -597,6 +630,7 @@
    "name": "Seared",
    "codex": "When Ablate would be reduced: Prevent it, then remove Seared.\nTurn End: Remove Seared.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 11 November: coded in beside Brittle's pin, \"since the Mastema will want it as a fitted piece, if nothing else\". No piece lays it yet. The name is his, 15 November: \"Rename 'Seared.'\"",
     "table": {
@@ -604,7 +638,8 @@
      "on": "foe",
      "stacks": "Never: a second pin refreshes it",
      "lasts": "Until the fade it stops"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -629,6 +664,7 @@
    "name": "Volatile Gas",
    "codex": "Round End: Transform into another random debuff.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 27 November: \"Volatile Gas (Debuff): Round End: Transform into another random debuff.\" His implementation rules, not for the player: \"Can be any debuff that players can use, including exclusive ones like Vitriol where they make sense\"; \"if a non stacked debuff exists on a unit already (like shock), don't choose that one. Otherwise, everything is fair game and stacks\"; \"Suppress is obviously the high roll. If it's too easy, then we remove it\"; and \"it's fair to include conditional statuses if the condition is met. So pinned if the sprite hit has Brittle, sonic needle if the echidna is in the fight and functional, etc. Paradox if the baboon is present and functional, then.\" Built so: each stack draws its own debuff, each as likely, after every other end-of-round effect, from Ablate, Brittle, Cryo, Sapped, Shocked, Exposed, Suppressed and Vitriol, with Pinned on a Sprite carrying Brittle, Seared on one carrying Ablate, a Sonic Needle while the Echidna that lays them is in the fight and reaches it, and Paradox while a machine with the meter does; never one it carries that does not stack, nor one it is immune to; each lands as the team's mark does (a Ward turns it away). Left out, a session's lean: the Mine (its blast is the hit that laid it), the Web Bomb's mark (the high roll twice over), and the Mole's drill forms (their condition is the drill being in that Sprite). The round's preview draws nothing.",
     "table": {
@@ -636,7 +672,8 @@
      "on": "foe",
      "stacks": "Yes: each stack turns into a debuff of its own",
      "lasts": "Until the round ends"
-    }
+    },
+    "glossary": "Out of the keywords list: the Cottonmouth's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -677,6 +714,7 @@
    "name": "Sealed",
    "codex": "+3 Armour.\nCooling disabled.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Remove Sealed.\nReboot: Remove Sealed.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "One chip, renewing, never stacking: the armour it grants is tied to the form. The numbers are placeholders.",
     "table": {
@@ -684,7 +722,8 @@
      "on": "machine",
      "stacks": "Renews: one seal however often it seals",
      "lasts": "Until a weapon it fires opens it, or the skirmish ends"
-    }
+    },
+    "glossary": "Out of the keywords list: the Polar Bear's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -693,6 +732,7 @@
    "name": "Changed Over",
    "codex": "The die rolls the second battery, not the first.\nLasts the battle.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "A working name and text, Claude's drafts of 11 November for Ryan to rewrite. One chip for the second battery, none for the first.",
     "table": {
@@ -700,7 +740,8 @@
      "on": "machine",
      "stacks": "Renews: one chip",
      "lasts": "Until the Changeover turns the die back, or the battle ends"
-    }
+    },
+    "glossary": "Out of the keywords list: the Clydesdale's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -741,6 +782,7 @@
    "name": "Hardened Light",
    "codex": "When Hit: If Shield is up, -1 damage received per stack ({N}).\nShield Broken: Remove all Hardened Light.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 18 November: \"no innate shield armour. The Pulse grants one Hardened Light at tier 1. Hardened Light only decays when the shield breaks, and has a cap of 3 stacks\"; \"The reboot breaks it yes. When it breaks, it loses all of them. If it's weak, we'll buff it, but this is the best shape that doesn't add any weird exceptions. It contains high points and low points and that makes it interesting and healthy\". Shield armour, never armour, so an Expose leaves it (\"It's the only tank not weak to Expose\"), and it takes nothing off a blow on bare hull, a tick or a burn. What reopens it: a Purge proving too threatening, which moves it to a resource bar in place of a buff (his word the same day). His name of 17 November; the session's Hardened before it, a stack off each turn start for a day.",
     "table": {
@@ -748,7 +790,8 @@
      "on": "machine",
      "stacks": "Yes: a point off every blow a stack while its shield stands",
      "lasts": "Until its shield breaks, every stack then"
-    }
+    },
+    "glossary": "Out of the keywords list: the Storm Petrel's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -821,8 +864,10 @@
    "name": "Phasing",
    "codex": "Round End: Gain Phased.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "The wait for Phased (Effects.STATUS phasing), the chip on a dashed edge a source lays as it grants Phased, which lands as the round ends (Ryan, 15 November: \"all sources of Phased should say 'at the end of this round, grant Phased'\"). Its own tip on his mark of 28 November (the terminology page's wait for Phased, B), where it had opened Phased's. A Purge takes it as a buff; a unit wrecked or defeated before the round ends gains nothing, unsaid. The tip is a session's draft, his B."
+    "holes": "The wait for Phased (Effects.STATUS phasing), the chip on a dashed edge a source lays as it grants Phased, which lands as the round ends (Ryan, 15 November: \"all sources of Phased should say 'at the end of this round, grant Phased'\"). Its own tip on his mark of 28 November (the terminology page's wait for Phased, B), where it had opened Phased's. A Purge takes it as a buff; a unit wrecked or defeated before the round ends gains nothing, unsaid. The tip is a session's draft, his B.",
+    "glossary": "Out of the keywords list: its tip says it becomes Phased, which the list holds. Its tip stays on its chip."
    }
   },
   {
@@ -863,6 +908,7 @@
    "name": "Vitriol",
    "codex": "Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.\nCannot reduce HP below 1.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Only the funnel-web's passive lays it; a keyword that ever carries it shares the word. Whether a tick passes Guarded is the parts' question, as Ablating's is. The word Corroded is kept for a foe's damage over time on machines.",
     "table": {
@@ -870,7 +916,8 @@
      "on": "foe",
      "stacks": "Yes: a stack per weapon hit on a foe showing no intent on the spider; a tick a stack",
      "lasts": "A stack fades as each of its turns ends"
-    }
+    },
+    "glossary": "Out of the keywords list: the Funnel-web's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -879,6 +926,7 @@
    "name": "Web Bomb",
    "codex": "Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The burst catches the next foe to act beside it in its rank, the one to its left when none stands to its right; on a foe already suppressed it is wasted, and each half feeds the Paradox as the Suppress keyword's does. Named for its piece and its rider no keyword since 15 November (Ryan: \"I don't think the rider needs to be listed as a keyword. It's a unique effect, and the debuff can be renamed \\\"web bomb.\\\"\"); the id is the engine's.",
     "table": {
@@ -886,7 +934,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "Until the round's end, when it bursts"
-    }
+    },
+    "glossary": "Out of the keywords list: the Funnel-web's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -895,6 +944,7 @@
    "name": "Caustic Coating",
    "codex": "Weapons Gain:\n  Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 28 November, the Cottonmouth's Stalker I: \"Caustic Coating: Weapons Gain: Hit: Ignore 1 armour per stack. Then, if no armour remains, +2 damage.\" It lasts the skirmish (his: \"because no duration is defined\"). A buff, so a Purge takes stacks. The +2 is flat, once a hit, on any hit that leaves the foe no armour (an unarmoured foe's whole bite with one stack); Armour capitalised and ({N}) on the per-stack line by the text standard.",
     "table": {
@@ -902,7 +952,8 @@
      "on": "machine",
      "stacks": "Yes: 1 armour ignored a stack on every weapon hit, +2 once none remains",
      "lasts": "The skirmish"
-    }
+    },
+    "glossary": "Out of the keywords list: the Cottonmouth's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -911,6 +962,7 @@
    "name": "Spun Up",
    "codex": "Weapons Gain:\n  Commit: Gain +1 damage per stack ({N}), then remove all Spun Up.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 26 November: \"Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers\", and his line \"Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})\". Spent whole by the next weapon, equipment leaving it (26 October).",
     "table": {
@@ -918,7 +970,8 @@
      "on": "machine",
      "stacks": "Yes: +1 damage a stack, every stack spent by the next weapon",
      "lasts": "Until the next weapon it spends, across turns"
-    }
+    },
+    "glossary": "Out of the keywords list: the Cassowary's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -927,6 +980,7 @@
    "name": "Ricochet",
    "codex": "Weapons Gain:\n  Resolve: {self} hits the target once per stack ({N}) for 1 damage.\nHull Damaged: Reduce stacks by half, rounded down.\nLasts the skirmish.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 12 November: \"Ricochet (buff): After firing a weapon, it hits the primary target 1 more time per stack, dealing 1 damage each time and applying all effects other than area keywords\"; \"I'm leaving what applies in the ricochets open, if applying unique effects N more times is broken, then we dial it back and explicitly say 'keywords' instead of 'effects'\"; 11 November: \"Lose half stacks of Ricochet on any hull damage\". His first thought, a Ricochet on every foe a weapon hits, he dropped with Sweep. Claude's readings, built on his go and his to move: 1 in place of the entry's number and of its reads of the foe, the firer's adds on it; half rounded down at each blow, bite or overheat that takes hull, so a lone stack is lost; no cap; a buff a Purge takes.",
     "table": {
@@ -934,7 +988,8 @@
      "on": "machine",
      "stacks": "Yes: a strike of 1 more a stack after each shot",
      "lasts": "The fight; hull damage halves it"
-    }
+    },
+    "glossary": "Out of the keywords list: the Skua's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -943,6 +998,7 @@
    "name": "Essence",
    "codex": "Skirmish Start: Gain 1 Empowered per 5 Essence.\nRound End: If {self} killed a Sprite this round, gain 1 Empowered per 5 Essence.\nLasts the battle.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan's rework of 12 November, Souls then; Essence his name of 15 November (\"Rename souls to Essence\"). No cap by his call (\"as part of the fantasy\"), so it is no store, which is capped and wears a bar: an Ability, a chip with its count. The kill's flare is once a round, as it ends, when an attack of the Ammit's killed in it (Ryan, 16 November: \"at the end of a round where the Ammit killed at least one enemy\"); once an attack that killed from 12 November until then (\"Flaring twice for an AoE is probably wrong, let's make it 'one of more killed' by an attack\"), and once for each foe in the first build. The text is a session's draft.",
     "table": {
@@ -950,7 +1006,8 @@
      "on": "machine",
      "stacks": "Yes: one for every foe that falls in its fight, with no cap",
      "lasts": "The battle"
-    }
+    },
+    "glossary": "Out of the keywords list: the Ammit's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -959,6 +1016,7 @@
    "name": "Offhand",
    "codex": "Weapons and Debuffs Gain:\n  The armament shown.\n  Resolve: Switch to the next armament.\nSkirmish Start: Switch to the first armament.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 19 November: \"Only its offhand swaps\"; \"It cycles after a spend\"; \"remove the manual weapon cycle\"; the spends that carry its rider turn it, his answer of the same day. The chip takes its armament's name and line (Beam Rifle, Beam Sword, Beam Shield, and the branches' Saber, Buckler, Bazooka and Pavise), each the passive's or a step's. The text is a session's draft.",
     "table": {
@@ -966,7 +1024,8 @@
      "on": "machine",
      "stacks": "No: one armament at a time",
      "lasts": "The fight, turning after each weapon or equipment it aims at a foe"
-    }
+    },
+    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -975,6 +1034,7 @@
    "name": "Aile Boost",
    "codex": "Weapons Gain:\n  Indirect.\n  Resolve: Remove Aile Boost.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 19 November: \"Rapid. Next weapon strike gains Indirect reach\"; \"Next weapon strike -> Next weapon fired. Applies to the whole spend\"; \"Booster's buff is the booster's name\". The text is a session's draft.",
     "table": {
@@ -982,7 +1042,8 @@
      "on": "machine",
      "stacks": "No: one, whatever grants it",
      "lasts": "Until the next weapon it fires, across turns"
-    }
+    },
+    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -991,6 +1052,7 @@
    "name": "Aile Blitz",
    "codex": "Weapons Gain:\n  Indirect.\n  Ignores Armour.\n  Resolve: Remove Aile Blitz.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 19 November: \"Aile Booster -> Aile Blitzer: 'Rapid. Next weapon strike gains Indirect reach and ignores armour.'\"; its name his (\"'Aile Blitz'\"). The text is a session's draft.",
     "table": {
@@ -998,7 +1060,8 @@
      "on": "machine",
      "stacks": "No: one, whatever grants it",
      "lasts": "Until the next weapon it fires, across turns"
-    }
+    },
+    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1007,6 +1070,7 @@
    "name": "Aile Assault",
    "codex": "Weapons Gain:\n  Indirect.\n  Resolve: Remove Aile Assault.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 19 November: \"Aile Booster -> Aile Assaulter: 'Rapid. Next weapon strike gains Indirect reach. Gain 1 Empowered.'\"; its name his (\"'Aile Assault'\"). The text is a session's draft.",
     "table": {
@@ -1014,7 +1078,8 @@
      "on": "machine",
      "stacks": "No: one, whatever grants it",
      "lasts": "Until the next weapon it fires, across turns"
-    }
+    },
+    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1023,6 +1088,7 @@
    "name": "Parry",
    "codex": "Weapons Gain:\n  Commit: Gain +1 damage per stack ({N}), then remove all Parry.\nTurn End: Remove all Parry.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 19 November: \"Parry: 'The first weapon fired next turn gains bonus damage equal to half of all damage blocked by this machine this round (rounded down).'\" What is blocked, his answer that day: what a Barrier and armour keep off, never the shield's soak. His of the same day, on the bonus: \"Can we change it to 'next strike' instead?\" (every strike of the next weapon, his first wording, made a busted area of the rifle that follows the shield), the next strike the spend's first blow by his strike order. Claude's reading: the count runs from the moment it is gained. It pays half the blow a Barrier stops, so a boss's biggest blow pays most, beside his taste of October (\"No reward for being struck that scales with the enemy's blows\"): his of 19 November, \"The duelist is supposed to be a boss-killer, and this is a tier-3 capstone, yes, so it can be powerful\". Since 29 November two statuses, every count a stack (Ryan: \"Everything should be a stack, writing Parry and Appropriated as 'values' felt wrong\"; \"Let's go with 'Buckler Up' and Parry\"): Buckler Up, what the Buckler grants, turns each blow's blocked damage into Parry, a stack a 2 of it rounded down a blow, and Parry adds a point a stack to every hit of the next weapon (his: \"the numbers change was both meant as a slight nerf, and cleanup for gameplay clarity and expectations\"); one status could not hold both, its Turn End taking the Buckler's grant before a Sprite hit it. His of the same day, on every hit: \"I think we try Parry like this and if the rifle is busted like I thought, or multi hit weapons are just crazy, we dial it back.\" The text is his of 29 November, in stacks.",
     "table": {
@@ -1030,7 +1096,8 @@
      "on": "machine",
      "stacks": "Yes: a stack a 2 damage its Barrier and its armour keep off a blow while Buckler Up stands, spent whole by the next weapon",
      "lasts": "Until the next weapon it fires, or its next turn's end"
-    }
+    },
+    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1039,6 +1106,7 @@
    "name": "Buckler Up",
    "codex": "When Hit: For every 2 damage prevented, gain 1 Parry.\nTurn Start: Remove Buckler Up.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The Beam Buckler's guard (Ryan, 29 November: \"Let's go with 'Buckler Up' and Parry\"), granted with its Barrier and Ward in the Frames' turn and standing through the Sprites' turn: each blow's damage kept off, by anything that prevents it (his: \"Buckler up should proc on all forms of damage prevention, whatever that might be. Don't want to add something just to have to go back to this list\"), gains its machine 1 Parry a 2 of it, rounded down a blow: what a lower damage received keeps off (Hardened Light, a passive's), the whole blow a Barrier negates, and what armour takes. Never the shield's soak: \"I don't think people reading would consider shield to be damage prevention.\" His line, in stacks.",
     "table": {
@@ -1046,7 +1114,8 @@
      "on": "machine",
      "stacks": "No: one Buckler Up, renewed by the next Buckler",
      "lasts": "Until its next turn starts"
-    }
+    },
+    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1055,6 +1124,7 @@
    "name": "Essence Flare",
    "codex": "Empowered on any unit is not reduced.\nRound End: Remove Essence Flare.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 12 November: \"No Empowered decays this round. And I mean none, not ally or enemy.\" Pinned Empowered until 15 November, a chip on every unit holding Empowered and the round's own rule; then his: \"This is not pinned empowered, this is an Ammit specific buff. I would give it to the Ammit only, even though it affects the whole battlefield\"; \"Grants the no-decay state which is represented as a buff on the Ammit called Essence Flare.\" That a Purge ends the hold follows from its being a buff.",
     "table": {
@@ -1062,7 +1132,8 @@
      "on": "machine",
      "stacks": "Never: one, renewed",
      "lasts": "Until the round's end"
-    }
+    },
+    "glossary": "Out of the keywords list: the Ammit's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1103,8 +1174,10 @@
    "name": "Destroyed component",
    "codex": "The destroyed component is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "No foe carries Destroy yet, so nothing is destroyed in play (Ryan, 15 November: \"Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). The campaign's hangar screen is not built."
+    "holes": "No foe carries Destroy yet, so nothing is destroyed in play (Ryan, 15 November: \"Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). The campaign's hangar screen is not built.",
+    "glossary": "Out of the keywords list until a Sprite carries Destroy, the one thing that destroys a component. Its tip stays on its name."
    }
   },
   {
@@ -1133,6 +1206,7 @@
    "name": "Mine",
    "codex": "Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.\nWhen defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 9 November: \"the lammergeier basically converts all hits to AoE hits, at the cost of a delay until Death\". One Mine a spend at a flat 2 (\"then look at per hit later if it's weak\"); its riders the spend's whole result on the foe (\"the mine should take the entire result of the spend, then apply it. So a 3-hit flak that burns 1 per hit if the target is under 50% HP, would result in adding a 2 damage mine with 3 flak, and 0-3 burn\"), every hit's stacks as its machine deepened and doubled them and a gated keyword where its gate held (\"if a gate is met when fired only, then apply it\"); the numbered ones add up and the rest ride once; Chain rides as its arcs (Claude's lean, which he took); in the enemy's turn a Mine's Disrupt does nothing; a Suppress rides as fired, each foe the blast meets judging its own Numbed (Claude's read; Ryan: \"Your reads are correct\"). A mark the team laid: a Ward turns it away, a foe's cleanse takes it, the Paradox counts it. A foe taken into a merge hands its Mine to the merger.",
     "table": {
@@ -1140,7 +1214,8 @@
      "on": "foe",
      "stacks": "Yes: its damage, every spend adding to it, one Mine a foe",
      "lasts": "The fight, until the foe falls or the Syrinx Drone detonates it"
-    }
+    },
+    "glossary": "Out of the keywords list: the Lammergeier's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1839,8 +1914,10 @@
    "name": "Self-Destruct",
    "codex": "Resolve: The Sprite making the move is removed. It cannot return.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "A property of a foe's attack action. A self-destructing foe counts as a kill like any other."
+    "holes": "A property of a foe's attack action. A self-destructing foe counts as a kill like any other.",
+    "glossary": "Out of the keywords list: the bombs' and the Fuming Orb's own (Ryan, 30 November, of the goblins': \"Timid is a goblin thing, doesn't need to be there\"). Its tip stays on its name."
    }
   },
   {
@@ -1859,8 +1936,10 @@
    "name": "Every Sprite",
    "codex": "Applies to every Sprite.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "A Sprite's move over its whole side (30 November, Ryan's yes to the session's A): a rally, a wall over every Sprite and a ward read \"Target: Every Sprite\", where the reach's tip alone had opened over them. The mirror of Every Frame's two entries, so a tap on the name shows both, the reach's and this."
+    "holes": "A Sprite's move over its whole side (30 November, Ryan's yes to the session's A): a rally, a wall over every Sprite and a ward read \"Target: Every Sprite\", where the reach's tip alone had opened over them. The mirror of Every Frame's two entries, so a tap on the name shows both, the reach's and this.",
+    "glossary": "Out of the keywords list until a Sprite's move reaches every Sprite: none does, and the reach of that name is listed. Its tip stays on its name."
    }
   },
   {
@@ -1879,8 +1958,10 @@
    "name": "Parts",
    "codex": "A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Content: parts (foe ids), guard (all or any), regrow_parts (rounds). Parts are found by pack and type, one deep, and each takes a cell of its pack's grid. The Fallen Weapon's two eyes and the Obsidian Tyrant's rider (30 October); a move may open once a part has fallen (part_fallen)."
+    "holes": "Content: parts (foe ids), guard (all or any), regrow_parts (rounds). Parts are found by pack and type, one deep, and each takes a cell of its pack's grid. The Fallen Weapon's two eyes and the Obsidian Tyrant's rider (30 October); a move may open once a part has fallen (part_fallen).",
+    "glossary": "Out of the keywords list: the bosses' and the Astromancer's own (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1889,8 +1970,10 @@
    "name": "Countdown",
    "codex": "Round Start: Reduce stacks by 1.\nAt 0 stacks: {sprite} uses {move} this round.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Ryan's line, 29 November: \"Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.\", its threshold in the standard's form (rule 10's At N stacks). A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move winds up in reach (his, the same day: \"What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety\"). Kept only where thematic and really lethal (his: \"to earn that, it needs to be REALLY lethal\"): the Obsidian Tyrant's Firestorm (\"this is a detonation so the countdown makes sense, especially since it has no particular target\") and the Balloon's Self-Destruct (\"Self destruct should still be a countdown, but in the same way as firestorm\"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun holds the counted move a round, and so does a Disrupt where one lands (none lands on the Tyrant then: its immunity). {sprite} is the Sprite open by its name with its article (the Balloon, the Obsidian Tyrant), \"the Sprite\" in the list; {move} the move it counts toward, \"the move\" in the list."
+    "holes": "Ryan's line, 29 November: \"Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.\", its threshold in the standard's form (rule 10's At N stacks). A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move winds up in reach (his, the same day: \"What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety\"). Kept only where thematic and really lethal (his: \"to earn that, it needs to be REALLY lethal\"): the Obsidian Tyrant's Firestorm (\"this is a detonation so the countdown makes sense, especially since it has no particular target\") and the Balloon's Self-Destruct (\"Self destruct should still be a countdown, but in the same way as firestorm\"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun holds the counted move a round, and so does a Disrupt where one lands (none lands on the Tyrant then: its immunity). {sprite} is the Sprite open by its name with its article (the Balloon, the Obsidian Tyrant), \"the Sprite\" in the list; {move} the move it counts toward, \"the move\" in the list.",
+    "glossary": "Out of the keywords list: the Balloon's and the Obsidian Tyrant's own (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -1989,6 +2072,7 @@
    "name": "Rage",
    "codex": "Immune to all Debuffs.\nFixed: Knuckles of Fury\nReboot disabled.\nAt 0 Heat: Reboot immediately, then remove Rage.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 23 November: \"When the Nemesis starts its turn with heat at or over max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs. The only component available is Knuckles of Fury\"; \"Rage ends when the Nemesis' heat reaches zero, at which point it immediately reboots, regardless of how it got there.\" Its debuffs are the statuses a foe lays on a machine, the ones a Cleanse lifts. Its heat comes from the blows it takes and its own blows a foe's armour or Barrier takes whole, by the rules its rage was banked by from 11 November. The text is a session's draft.",
     "table": {
@@ -1996,7 +2080,8 @@
      "on": "machine",
      "stacks": "Renews: one Rage",
      "lasts": "Until its heat reaches nothing, when it reboots"
-    }
+    },
+    "glossary": "Out of the keywords list: the Goblin Nob's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2021,6 +2106,7 @@
    "name": "Ore",
    "codex": "At 3 Ore, base Armour increases by 1.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 20 November: \"It's no longer cleansable, represented as an Ore ability chip.\" Its stacks are the armour, set from the Ore held (Effects._plate).",
     "table": {
@@ -2028,7 +2114,8 @@
      "on": "machine",
      "stacks": "Yes: its stacks are the armour, set from the Ore held",
      "lasts": "While the hopper holds the Ore, the skirmish at most"
-    }
+    },
+    "glossary": "Out of the keywords list: the Honey Badger's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2101,6 +2188,7 @@
    "name": "Enraged",
    "codex": "Attacks Gain:\n  Hit: +1 damage dealt per stack ({N}).\nLasts the skirmish.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The rage's value and the Nob's numbers are placeholders. Permanent for the fight, as built (Ryan, 4 November: \"Nob permanent\"; Claude's lean, since an elite's job is to make the player change plan). The rage is the foe's own from the start since 8 November: it was a Bellow, the Nob's opening move, so its first round fed nothing (Ryan: \"It's not innate? ... That is so unbelievably incorrect\").",
     "table": {
@@ -2108,7 +2196,8 @@
      "on": "foe",
      "stacks": "Yes: its rage for each equipment any Frame uses",
      "lasts": "The fight; a Purge lowers the stacks, and the rage, the Nob's Ability, goes on"
-    }
+    },
+    "glossary": "Out of the keywords list: the Goblin Nob's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2117,6 +2206,7 @@
    "name": "Golden",
    "codex": "Attacks Gain:\n  Hit: +2 damage dealt.\n+1 Armour.\nGain Suppressed upon losing 25% Max HP since the start of the effect.\nSuppressed: Remove all Golden.\nTurn End: Reduce stacks by 1.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Monster Hunter's Rajang by archetype, Ryan's read of 4 November (the golden rage \"is a mode, not an attack ... a cycle that forces the player into a cycle of attack and defense, broken by a bold player with great timing\"). Claude's translation: the window is the decision, shield through its rounds or burst a quarter of its HP through the extra plate to stagger it; the lost action is the bold play's pay, where the swallow's release loses none (the stun row's care; the exit if it reads as a free stun). The add is the move's value and the plate a point; numbers placeholders.",
     "table": {
@@ -2124,7 +2214,8 @@
      "on": "foe",
      "stacks": "Renews: a timer, one rage at a time",
      "lasts": "Laid as its turn ends, a stack going as each of its turns ends, ended early by a quarter of its HP lost or a Suppress"
-    }
+    },
+    "glossary": "Out of the keywords list: the Thunder Ape's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2133,6 +2224,7 @@
    "name": "Undying",
    "codex": "When defeated: Return with full HP, acting from next round, then remove Undying.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "",
     "table": {
@@ -2140,7 +2232,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "Until it falls; it returns once"
-    }
+    },
+    "glossary": "Out of the keywords list: a spoiler, the undead's (Ryan, 30 November: \"Same with Undying\"). Its tip stays on its chip."
    }
   },
   {
@@ -2149,6 +2242,7 @@
    "name": "Aloft",
    "codex": "Cannot be targeted or hit. Other statuses still count down.\nAttacks Gain:\n  After Hit: Remove Aloft.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 16 November: \"I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape.\" And 17 November: \"I'd say the roc doesn't get splashed while aloft.\" 29 November: \"Jump and the climb should both grant aloft and then hit the next turn. Those shouldn't have changed, they're different because the unit isn't just sitting there trying to get killed while it charges up.\" Content: aloft on a blow (Foe.climbs), the Rocs' Stoop and the Lancer's Jump: used on the ground its foe gains Aloft and lands nothing, and the next turn, up, its move holds and hits, then Aloft goes. Built on his second ruling as nothing new reaching it at all, with an aim or without, so equipment over every foe passes it by as a blast does and nothing breaks off a climb once it is up; what it carries is its own, a web and a Mine on it included, and a web's stun holds the dive a round. The name is a working one, his to change.",
     "table": {
@@ -2156,7 +2250,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "From the turn its move climbs until that move hits, the next turn"
-    }
+    },
+    "glossary": "Out of the keywords list: a spoiler, the Rocs' and the Lancer's (Ryan, 30 November: \"Remove Aloft, thats a spoiler\"). Its tip stays on its chip."
    }
   },
   {
@@ -2165,6 +2260,7 @@
    "name": "Appropriated",
    "codex": "Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan's mark of 15 November on the steal rider: \"Doesn't need to be it's own rider. It grants Jammed on the target, and Gilgamesh gains Appropriated with the value. The ability should be renamed to Collect.\" Built 16 November as the first move written in steps: a blow that jams, then a step of its own (appropriate). His Ability, a count on his chip that follows what he holds (Ryan, the same day, of the purgeable buff a session had read from \"gains\": \"I think Appropriated is a balance read. Maybe make it his ability, a number that fluctuates depending on what he's currently holding\"). The swing is one strike at the piece's number, whatever strikes the piece had, and no keyword of the piece rides it. The steal rider and the foe's own field for what it held left the engine with it. The text is a session's draft.",
     "table": {
@@ -2172,7 +2268,8 @@
      "on": "foe",
      "stacks": "No: its number is the piece's, and what it takes next replaces it",
      "lasts": "Until its borrowed swing spends it"
-    }
+    },
+    "glossary": "Out of the keywords list: Gilgamesh's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2181,6 +2278,7 @@
    "name": "Swallowed",
    "codex": "Cannot act. All ongoing effects are paused.\nImmune to all damage. Cannot be targeted or hit by anything.\nRound End: Reduce stacks by 1.\nRemove all Swallowed upon {caster} losing 25% Max HP since the start of the effect.\nCannot be cleansed.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Out of play, so everything it carries pauses (Ryan, 16 November: \"Swallowed it's out of play so everything should pause\"), where a Phased machine's ticks on: its Ablating, Scorched and Sapped wait, its Empowered and Brittle do not halve, its Regenerating pays nothing, it neither cools nor regenerates, a buff of its own holds nothing on the field (Essence Flare), and every timed status on it, a cooldown and a jam among them, moves a round later for each round's end it sits out: the rounds it sat out never came for it. Let go as its swallow's rounds run out, it is back before that round's end is read, the end it was owed from the round it was taken in; let go sooner, it goes on from where it stood. The swallow's own rounds run. It burns nothing while it is out and burns the turn it is back. A session's reads: an event of its fight still reaches it (a foe felled banks an Ammit's Essence), and a reboot it had begun before it was taken still recovers as the next round opens, the second half of a turn already given. Nothing cleanses it.",
     "table": {
@@ -2188,7 +2286,8 @@
      "on": "machine",
      "stacks": "Renews: a timer",
      "lasts": "Laid as the round ends, a stack going as each round ends, ended early by its swallower falling or losing a quarter of its HP"
-    }
+    },
+    "glossary": "Out of the keywords list: the bosses' own, the Floraison's and the Ruby Colossus's (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2197,6 +2296,7 @@
    "name": "Knell",
    "codex": "Turn End: Reduce stacks by 1.\nAt 0 stacks: Take a hit for 18 damage.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The Reaper's doom (Ryan, 29 November: \"Both deaths knell and omen, to me, sound like statuses that the boss would apply to a target\"; \"apply a debuff that ticks down at the end of the target's turn. Two stacks, leaves you two turns to deal with it, maybe risking a reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their turns\"). Its blow is its own (Effects.STATUS knell's blow), a placeholder. It strikes after its caster falls, a status laid being its carrier's own. A Cleanse lifts it and a Ward turns it away. The text is a session's draft.",
     "table": {
@@ -2204,7 +2304,8 @@
      "on": "machine",
      "stacks": "Yes: its clock, the turns before it strikes",
      "lasts": "Until it strikes, or a Cleanse lifts it"
-    }
+    },
+    "glossary": "Out of the keywords list: the Reaper's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2213,6 +2314,7 @@
    "name": "Omen",
    "codex": "Turn End: Reduce stacks by 1.\nAt 0 stacks: Take a hit for 12 damage.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The Augur's doom, the Knell's shape (Ryan, 29 November). Its blow is its own, a placeholder. Her Harvest is a blow at every machine of its own and reads no Omen (his: \"that's just flavour text you wrote as mechanically it has nothing to do with Omen right now\"). The text is a session's draft.",
     "table": {
@@ -2220,7 +2322,8 @@
      "on": "machine",
      "stacks": "Yes: its clock, the turns before it strikes",
      "lasts": "Until it strikes, or a Cleanse lifts it"
-    }
+    },
+    "glossary": "Out of the keywords list: the Augur's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2229,6 +2332,7 @@
    "name": "Approach",
    "codex": "All Moves Gain:\n  Resolve: Reduce stacks by 1.\nAt 0 stacks: Chef's Knife unlocks. No other move is used after.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The Pilgrim's walk, the Tonberry's (Ryan, 29 November: \"Tonberry I think is more of a countdown to UNLOCK it's stab move. After which it can stab as much as it wants. That's more or less how the original worked\"; of a countdown kept, \"to earn that, it needs to be REALLY lethal\"). 3 stacks from the fight's start, a placeholder; the knife's number is his to raise. An Ability: nothing strips it. It names the Chef's Knife, the one move locked behind it today; another carrier would take a fill. The text is a session's draft.",
     "table": {
@@ -2236,7 +2340,8 @@
      "on": "foe",
      "stacks": "Yes: the moves left before its locked move opens",
      "lasts": "Until its locked move unlocks"
-    }
+    },
+    "glossary": "Out of the keywords list: the Pilgrim's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2245,6 +2350,7 @@
    "name": "Guarded",
    "codex": "Immune to all damage while every part stands.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "",
     "table": {
@@ -2252,7 +2358,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "While its parts stand"
-    }
+    },
+    "glossary": "Out of the keywords list: the bosses' and the Astromancer's own (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2261,8 +2368,10 @@
    "name": "Ability",
    "codex": "A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "Ryan, 8 November, of the Nob's rage: \"Nob, and any other enemies with a passive ability, should have an unpurgable passive chip that points out what's going on. Plus, that's how slay the Spire works, where he comes from. It's not a Buff, it's not a Debuff, it's labelled as an Ability, so it doesn't get purged. Can use this for player units as well, like the armadillo's form. Golden rage should be an ability chip too.\" The tile is a placeholder look, to judge on the phone (RIFTGATE_ABILITY_DEBUG=1)."
+    "holes": "Ryan, 8 November, of the Nob's rage: \"Nob, and any other enemies with a passive ability, should have an unpurgable passive chip that points out what's going on. Plus, that's how slay the Spire works, where he comes from. It's not a Buff, it's not a Debuff, it's labelled as an Ability, so it doesn't get purged. Can use this for player units as well, like the armadillo's form. Golden rage should be an ability chip too.\" The tile is a placeholder look, to judge on the phone (RIFTGATE_ABILITY_DEBUG=1).",
+    "glossary": "Out of the keywords list: its heading and every ability's tip say what an Ability is, and the list holds none."
    }
   },
   {
@@ -2303,6 +2412,7 @@
    "name": "Scorch",
    "codex": "Resolve: Each Frame hit gains {N} Scorched per hit.",
    "status": "implemented",
+   "glossary": "scorched",
    "design": {
     "holes": ""
    }
@@ -2359,6 +2469,7 @@
    "name": "Charged",
    "codex": "Weapons Gain:\n  Shock.\n  Resolve: Reduce stacks by 1.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The Shock primer (Ryan, 2 November), Primed's cousin, so Chain is the arcs alone and the Shock supply is a kit choice; a keyword on the weapon fired, never a mark per hit (3 November: \"a multi-hit weapon with Shock would apply it after both hits\"), so a strikes gun never cashes what it just laid. Its first granter is the Storm Petrel's lure in its Striker branch (17 November: \"adds a self-grant of Charged stacks to the lure\"), two stacks a spend.",
     "table": {
@@ -2366,7 +2477,8 @@
      "on": "machine",
      "stacks": "Yes: a fire spends one",
      "lasts": "Until spent"
-    }
+    },
+    "glossary": "Out of the keywords list: the Storm Petrel's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2391,6 +2503,7 @@
    "name": "Regenerating",
    "codex": "Turn End: Gain 1 Shield per stack ({N}) on a Frame, or 1 HP per stack on a Sprite, then reduce stacks by 1.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "One clock on both sides since 15 November (Ryan: \"These are structured as 'Regen 1 per stack' and I'd give all sources either a fixed duration, say 2 or 3 turns, or have it decay one stack at a time\"; \"Regenerating - agreed\"), Ablating's turned round; a value at each of three turns until then. The machine half, built 30 October for the Storm Petrel's lock, which lays it no longer since its rework of 17 November, is kept with no piece granting it on Ryan's word of that day: \"put machine regeneration back, that will literally be added in this session probably\". Bought by whatever grants it, so a foe's purge takes it. The numbers are placeholders, the foes' unmoved by the new clock.",
     "table": {
@@ -2398,7 +2511,8 @@
      "on": "both",
      "stacks": "Yes: a point a stack, grants adding",
      "lasts": "A stack fades as each of its turns ends"
-    }
+    },
+    "glossary": "Out of the keywords list: the Buzzard's and the undead's (the Wight, the Draugr, the giants) own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2417,6 +2531,7 @@
    "name": "Burrowed",
    "codex": "+1 Armour.\nFixed: Inertia Drill\nTurn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.\nInertia Drill Gains:\n  Resolve: Remove Burrowed.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 16 November: \"Instead of Reboot, it Burrows. While burrowed, it gains a unpurgable buff called 'Burrowed'\"; an unpurgeable buff is labelled an Ability by his rule of 8 November. Its turns under his of 24 November: \"When burrowed, it gains 50% shield regen, 50% cooling, and 50% Momentum generation\", \"50% of the final numbers, but represented as flat numbers\"; \"Burrow does not bank. But it does gain the 1 Armour.\" The text is a session's draft.",
     "table": {
@@ -2424,7 +2539,8 @@
      "on": "machine",
      "stacks": "Renews: one, its armour the burrow's",
      "lasts": "Until it spends the Inertia Drill"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2449,6 +2565,7 @@
    "name": "Applied Momentum",
    "codex": "Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 24 November, his text: \"Debuff, doesn't stack. Turn Start: Gain 1 Brittle and Pinned. Then, take 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, remove and return to the Mole\"; \"The take 1 is a blow\"; \"Go to Resolve, and include area hits as well. Easily added to the Applied Momentum debuff: Resolve: The Mole gains 1 Momentum.\" His words, not yet signed on the Text tab.",
     "table": {
@@ -2456,7 +2573,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "Until its Mole's Momentum runs out, or the Mole burrows"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2465,6 +2583,7 @@
    "name": "Frozen Momentum",
    "codex": "Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 24 November, the Glacial Mole's: \"Applied Momentum -> Frozen Momentum. Debuff, doesn't stack. Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, remove and return to the Mole.\" Its Resolve line is Applied Momentum's, the form it takes the place of. His words, not yet signed on the Text tab.",
     "table": {
@@ -2472,7 +2591,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "Until its Mole's Momentum runs out, or the Mole burrows"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2481,6 +2601,7 @@
    "name": "Heated Momentum",
    "codex": "Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 24 November, the Magma Mole's: \"Applied Momentum -> Heated Momentum. Debuff, doesn't stack. Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, remove and return to the Mole.\" Its Resolve line is Applied Momentum's, the form it takes the place of. His words, not yet signed on the Text tab.",
     "table": {
@@ -2488,7 +2609,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "Until its Mole's Momentum runs out, or the Mole burrows"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2497,6 +2619,7 @@
    "name": "Frozen",
    "codex": "Hit By Weapon: If Cryo would be removed, prevent it, then remove Frozen. Reduce Numbed by 1.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 24 November, the Glacial Mole's: \"Frozen: Debuff. When any amount of Cryo would be consumed, consume 1 Numbed instead, if any, then remove Frozen\"; \"It gets the cooling. It is preserved regardless of numbed existing.\" His words, not yet signed on the Text tab.",
     "table": {
@@ -2504,7 +2627,8 @@
      "on": "foe",
      "stacks": "No",
      "lasts": "Until a Cryo cash on it"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2513,6 +2637,7 @@
    "name": "Drill Out",
    "codex": "Drill Out is removed when Applied Momentum returns to the Mole.\nBurrowed: Remove Drill Out.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 16 November: \"It returns to the Mole when it burrows, taking the debuff with it\"; 18 November, \"Build the toggle\". The text is a session's draft.",
     "table": {
@@ -2520,7 +2645,8 @@
      "on": "machine",
      "stacks": "Renews: one",
      "lasts": "Until its drill comes home: its Momentum runs out, or its next burrow"
-    }
+    },
+    "glossary": "Out of the keywords list: the Mole's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2529,6 +2655,7 @@
    "name": "Sonic Needle",
    "codex": "Conducts Chain.\nAt 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 20 November: \"Sonic Needle - Conducts Chain. On 3 stacks, the Echidna fires Chain 2, then consume all stacks on this foe\"; his answers that day: the bolt is \"targeted at nothing. So the foe that hit 3 stacks and procced it would take 2 by definition\", and a stack a strike. Its branches tweak it: the Spiker's sap (1 less on the foe's attacks a stack) and Chaos's bolt leaving its foe one stack in place of none (Ryan, 21 November: \"reduce stacks to 1\"). The text is a session's draft.",
     "table": {
@@ -2536,7 +2663,8 @@
      "on": "foe",
      "stacks": "Yes: up to 3",
      "lasts": "Until a bolt consumes it"
-    }
+    },
+    "glossary": "Out of the keywords list: the Echidna's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2545,8 +2673,10 @@
    "name": "Invert",
    "codex": "Resolve: Apply {N} Inverted Polarity to the target.",
    "status": "implemented",
+   "glossary": false,
    "design": {
-    "holes": "The White Rhino's Polarity Inversion Field (Ryan, 27 November: \"Let's go with Polarity Inversion Field, applies Inverted Polarity.\"): two stacks, so its target is held the round it is set and the next; the piece goes dark for the same span (Cooldown 1), one at a time. The keyword's name, Invert, is the session's draft beside his status's; its text the session's."
+    "holes": "The White Rhino's Polarity Inversion Field (Ryan, 27 November: \"Let's go with Polarity Inversion Field, applies Inverted Polarity.\"): two stacks, so its target is held the round it is set and the next; the piece goes dark for the same span (Cooldown 1), one at a time. The keyword's name, Invert, is the session's draft beside his status's; its text the session's.",
+    "glossary": "Out of the keywords list: the White Rhino's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2555,6 +2685,7 @@
    "name": "Inverted Polarity",
    "codex": "Targets only the Frame that applied it.\nAffects only that Frame and itself.\nCannot be targeted, damaged, or affected in any way by units other than that Frame.\nDeals half damage, rounded down.\nTurn End: Reduce stacks by 1.\nRemoved if that Frame is wrecked or Swallowed, or if only one of the two is Phased.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "Ryan, 27 November: \"Let's go with Polarity Inversion Field, applies Inverted Polarity.\" A field Minerva would build (\"Entanglement itself is a little too high tech for Minerva ... Anything that would cause the field to isolate the two while they're connected\"). Ryan, 25 November: \"Only the lure tank can target the entangled target, and the entangled target can only target the lure tank.\" 27 November: \"the entanglement shouldn't let anything out, just like it doesn't let anything in\" (sealed both ways, so a hit on every Frame lands on its Frame alone, and the squad's area, Chain's ping and a Mine's blast pass it by), \"two stacks that decay at the end of the sprites turn\", and \"the 50% damage reduction from the entangled target\". Statuses already on it keep counting down and ticking. Ryan, 30 November, of the text: \"its a complete isolation\": no other Sprite's Cleanse or team-wide buff reaches it (\"It cannot be externally Cleansed\"; \"It is not affected by externally applied team-wide buffs\"), its own reach itself alone (\"It can cleanse itself\"; \"Team-wide buffs it uses only affect itself\"); the field breaks when its Frame leaves the fight or their Phased parts (\"If the Rhino leaves the field for any reason like wreck or swallow, or flips Phased such that it no longer matches its target's state, the tether should break\"); its swallow takes the Rhino while another Frame stands; its last act halves (\"Last act can halve, that makes sense\"). Draft text, the session's, worded after Phased's, its last line of 30 November for the breaks.",
     "table": {
@@ -2562,7 +2693,8 @@
      "on": "foe",
      "stacks": "No: renewed to the larger count",
      "lasts": "A stack off as its turn ends: Invert 2 holds this round and the next; gone with its Frame"
-    }
+    },
+    "glossary": "Out of the keywords list: the White Rhino's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2571,6 +2703,7 @@
    "name": "Enforcer",
    "codex": "A Frame's Enforcer is on it.",
    "status": "implemented",
+   "glossary": false,
    "design": {
     "holes": "The White Rhino's Drone, its passive's mark (the Askari Enforcement Drone, his name of 30 November, \"shortened to 'Enforcer' for gameplay text\", his of 27 November) on a Sprite (Ryan, 27 November: \"split the entanglement onto a component, but put the drone onto the passive. Hitting with a weapon moves the drone\"): the Sprite its lock Suppresses. One of the team's marks, as the Mole's drill is (the build's reading of 30 November, put to him): a Ward keeps it off and a Sprite's Cleanse knocks it off. Draft text, the session's.",
     "table": {
@@ -2578,7 +2711,8 @@
      "on": "foe",
      "stacks": "No: one a Frame",
      "lasts": "Until its Frame's next weapon on another Sprite, its Sprite's fall, or its Frame's wreck"
-    }
+    },
+    "glossary": "Out of the keywords list: the White Rhino's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   }
  ]

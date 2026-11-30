@@ -3265,6 +3265,46 @@ func test_the_map_and_the_vocabulary_agree_on_the_ground() -> void:
 	assert_true(db.validate().any(func(e) -> bool: return e.begins_with("faction %s" % fid) and e.contains("names no map shape")), "a domain naming a map shape, even a real one, is reported (Ryan, 30 October)")
 
 
+## The keywords list holds the shared words (Ryan, 30 November: "The glossary should be the place
+## for holistic learning"): a term's `glossary` is false, with its reason under design, or the id of
+## the status a keyword lays; anything else is refused.
+func test_a_terms_place_in_the_keywords_list_is_out_with_a_reason_or_its_status() -> void:
+	var db := ContentDB.new()
+	db.load_dir(ContentDB.DIR)
+	assert_eq(db.validate(), [], "the content as it stands agrees")
+	var status_id := ""
+	var keyword_id := ""
+	for id in db.vocabulary.keys():
+		var e: Dictionary = db.vocabulary[id]
+		if str(e.get("status", "")) != "implemented" or e.has("glossary"):
+			continue
+		if status_id.is_empty() and str(e.get("category", "")) == "status":
+			status_id = str(id)
+		elif keyword_id.is_empty() and str(e.get("category", "")) == "keyword":
+			keyword_id = str(id)
+	var kw: Dictionary = db.vocabulary[keyword_id]
+	var refused := func(value, word: String) -> bool:
+		kw["glossary"] = value
+		var hit := db.validate().any(func(e: String) -> bool: return e.begins_with("vocabulary %s:" % keyword_id) and e.contains(word))
+		kw.erase("glossary")
+		return hit
+	assert_true(refused.call(true, "glossary is false or"), "true is refused: a listed term carries none")
+	assert_true(refused.call(3, "glossary is false or"), "a number is refused")
+	assert_true(refused.call(false, "says why"), "a term left out without its reason is refused")
+	assert_true(refused.call("no_such_term", "no status"), "a fold onto nothing is refused")
+	assert_true(refused.call(keyword_id, "no status"), "a fold onto a keyword is refused")
+	assert_false(refused.call(status_id, "vocabulary"), "a fold onto a listed status validates")
+	db.vocabulary[status_id]["glossary"] = false
+	db.vocabulary[status_id]["design"]["glossary"] = "a test's"
+	assert_true(refused.call(status_id, "the list does not hold"), "a fold onto a status left out is refused")
+	var plain_status: Dictionary = db.vocabulary[status_id]
+	plain_status.erase("glossary")
+	plain_status["design"].erase("glossary")
+	kw["design"]["glossary"] = "a test's"
+	assert_false(refused.call(false, "vocabulary"), "a term left out with its reason validates")
+	kw["design"].erase("glossary")
+
+
 ## Sweep is gone (Ryan, 12 November: "let's remove it"): the reach and the keyword are refused,
 ## a weapon may reach every foe, and no area keyword rides one that does. The slot mines' fields
 ## are gone (9 November) and refused.

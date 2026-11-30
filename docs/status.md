@@ -143,13 +143,19 @@ document's job and every command are in `README.md`.
   his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
   effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
   it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
-  the glossary (119 entries left), the Combat Translocator's swap mark kept on the die in the
+  the glossary, the Combat Translocator's swap mark kept on the die in the
   glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
   grant, number first; the
   compact line names reaches and keywords by their terms and sets each rule off by a dot; the
   hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
   session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
   every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
+  Then the keywords list trimmed to the shared words on his word of 30 November ("The glossary
+  should be the place for holistic learning ... It also spoils hidden or undiscovered content";
+  the bible's row): 47 entries from 119, each keyword that lays a status in that status's entry;
+  a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
+  kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. Not
+  yet on the hangar. The Macaque's chips and text wait for his play (the to-do).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -186,7 +192,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1621 tests, 411,271 checks, green on Godot 4.8-beta4 (30 November, every rule one piece carries its own). The runner fails a run
+- Tests: 1623 tests, 411,300 checks, green on Godot 4.8-beta4 (30 November, the keywords list trimmed to the shared words). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
