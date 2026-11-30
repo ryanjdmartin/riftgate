@@ -1497,6 +1497,24 @@ func aim_at(cid: String, deg: float, hold: float) -> bool:
 	return true
 
 
+## Hold the joint that aims a component on a bearing, `deg` to the machine's left as aim_at takes it,
+## for as long as it is asked (MechRig.hold_aim: the body turning under it), or let it go. True where
+## the component has a joint to hold.
+func hold_aim(cid: String, deg: float) -> bool:
+	var joint := aim_joint_for(cid)
+	if joint.is_empty() or joint == MechRig.BODY or not is_inside_tree():
+		return false
+	rig.hold_aim(joint, deg)
+	set_process(true)
+	return true
+
+
+func release_aim(cid: String) -> void:
+	var joint := aim_joint_for(cid)
+	if not joint.is_empty() and joint != MechRig.BODY:
+		rig.release_aim(joint)
+
+
 ## The joint that turns to aim a component (aim_at), or "" when it fires where it points.
 ## How far the gun spending `cid` already points to the machine's left as built, in degrees: its
 ## mount's line on the model, level; nought for a gun built facing forward, ninety for one built

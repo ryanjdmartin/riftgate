@@ -22,6 +22,9 @@ void fragment() {
 		float yy = y / w;
 		float lit = 1.0 - smoothstep(reach - 0.03, reach + 0.001, x);
 		a = exp(-yy * yy * 3.0) * lit;
+	} else if (mode == 2) {
+		vec2 q = (UV - 0.5) * 2.0;
+		a = exp(-dot(q, q) * 2.5) * reach;
 	} else {
 		vec2 p = (UV - 0.5) * 2.0 * pad;
 		float r = length(p);

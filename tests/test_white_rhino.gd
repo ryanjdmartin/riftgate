@@ -529,3 +529,34 @@ func test_the_held_sprite_is_isolated_from_its_own_side_both_ways() -> void:
 	assert_eq(sk.cleanse_target(held), held, "its Cleanse finds itself")
 	sk._foe_acts(held, null, {"effect": "cleanse"})
 	assert_eq(Effects.sealed_to(held), -1, "and lifts its own field")
+
+
+## The turret held on its Sprite while tethered (Ryan, 30 November: "The turret should stay aimed at its
+## target while tethered. The body can turn under it if it needs to for aiming the main guns or other
+## animations"): a held aim keeps the turret's line on the field (its own turn plus the body's) on its
+## bearing while the body pivots to aim a hull gun, over the turret's own acts, and lets go when asked.
+func test_a_held_turret_keeps_its_line_while_the_body_turns_under_it() -> void:
+	var v := MechView3D.make("white_rhino", "minerva", "clean", "", MechView3D.YAW_FRONT, Vector2i(96, 96), false)
+	var rig := v.rig
+	assert_true(rig.joints.has("turret"), "the Rhino's turret is a joint")
+	rig.hold_aim("turret", 25.0)
+	for k in range(60):
+		rig.tick(1.0 / 30.0)
+	assert_true(rig.aim_held("turret"), "held")
+	assert_true(absf(_line(rig) - 25.0) < 1.0, "the turret on its bearing (%s)" % _line(rig))
+	rig.aim(MechRig.BODY, -30.0, 1.0)   # the hull guns take aim the other way
+	for k in range(12):
+		rig.tick(1.0 / 30.0)
+	assert_true(absf(rig.body_yaw() + 30.0) < 2.0, "the body has turned under it (%s)" % rig.body_yaw())
+	assert_true(absf(_line(rig) - 25.0) < 1.0, "and the turret keeps its line on the field (%s)" % _line(rig))
+	rig.release_aim("turret")
+	for k in range(90):
+		rig.tick(1.0 / 30.0)
+	assert_false(rig.aim_held("turret"), "let go")
+	v.free()
+
+
+## The turret's line on the field: its own turn from rest plus the body's, degrees to the left.
+func _line(rig: MechRig) -> float:
+	var own := rad_to_deg((rig.joints["turret"] as Node3D).rotation.y - (rig._rest["turret"] as Vector3).y)
+	return own + rig.body_yaw()

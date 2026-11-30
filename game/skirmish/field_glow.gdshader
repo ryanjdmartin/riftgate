@@ -1,10 +1,11 @@
 shader_type canvas_item;
 render_mode blend_add, unshaded;
 
-// The White Rhino's field, its light (EnforcerLayer's tether): mode 0 the beam from the emitter to the
-// Sprite, mode 1 the containment ring round the Sprite, a half at a time so the far half draws behind
-// it. Added over what lies under it, as light is; field_shade.gdshader lays the dark under it so it
-// reads on the bright grounds too. UV.x runs along the beam from the emitter, UV.y across it; on the
+// The White Rhino's field, its light (EnforcerLayer's tether): mode 0 its beams (the two arms from the
+// prongs and the one beam on from where they join to the Sprite), mode 1 the containment ring round the
+// Sprite, a half at a time so the far half draws behind it, mode 2 the focus where the arms join.
+// Added over what lies under it, as light is; field_shade.gdshader lays the dark under it so it reads
+// on the bright grounds too. UV.x runs along the beam from the emitter, UV.y across it; on the
 // ring, UV spans its quad, the ring at 1 of `pad`.
 
 uniform vec4 tint : source_color = vec4(0.47, 0.957, 1.0, 1.0);
@@ -51,6 +52,15 @@ void fragment() {
 		float head = reach < 0.999 ? exp(-pow((x - reach) * span / 14.0, 2.0)) * exp(-yy * yy * 6.0) * 0.9 : 0.0;
 		a = (core * 1.1 + sheath + ring + head) * lit * flick;
 		hot = core;
+	} else if (mode == 2) {
+		// The focus: a white-hot knot where the arms join, unsteady as the core is.
+		vec2 q = (UV - 0.5) * 2.0;
+		float r = length(q);
+		float knot = exp(-r * r * 16.0);
+		float halo = exp(-r * r * 3.0) * 0.5;
+		float flick = 0.82 + 0.18 * noise(vec2(clock * 17.0, 3.1));
+		a = (knot * 1.3 + halo) * flick * reach;
+		hot = knot;
 	} else {
 		vec2 p = (UV - 0.5) * 2.0 * pad;
 		float r = length(p);

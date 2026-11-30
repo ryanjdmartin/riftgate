@@ -28,19 +28,24 @@ extends Control
 ## It draws the field's tether too (Ryan, 30 November: "The seal should be represented as some kind of
 ## tether or beam between the two, not repurposing the phased look"; "This is a machine effect so it
 ## should have a degree of realism"; "can it be two beams from the prongs that meet?"): while a Sprite
-## carries Inverted Polarity (Effects.sealed_to), two beams of light, one from each of its Frame's prongs
-## (PRONGS, the parts at their tips; the muzzle of the entry with Invert where the model has none),
-## bowing a little apart and meeting at the Sprite, each a white-hot core in a turbulent sheath with
-## confinement rings running out along it, and a containment ring round
+## carries Inverted Polarity (Effects.sealed_to), a beam of light from its Frame's prongs (PRONGS, the
+## parts at their tips; the muzzle of the entry with Invert where the model has none): an arm from each
+## tip, joining in a focus ahead of the Frame, clear above its gauges (his "Let's try meeting ahead of
+## the rhino, but maybe far enough up that it dodges the gauges"), and one beam on to the Sprite, a
+## white-hot core in a turbulent sheath with confinement rings running out along it, and a containment
+## ring round
 ## the Sprite whose far half passes behind it as the drone's ring does (field_glow.gdshader, over the
 ## soft dark of field_shade.gdshader so it reads on the bright grounds). It reaches out as the field
-## lands, the ring snapping in once it arrives, and fades as the field ends, held as the drones are
+## lands, the ring snapping in once it arrives, and fades as the field ends, its Frame's turret held on
+## the Sprite while it holds (his "The turret should stay aimed at its target while tethered. The body
+## can turn under it": MechRig.hold_aim), held as the drones are
 ## through a spend's blows and the enemy's turn; a Frame's wreck lets its tethers go as the wreck plays.
 ## The beam and the ring's near half draw on `field_front`, a layer the screen keeps over the foes and
 ## under the dice, the controls and the machines (his "is there a way to draw it behind the die layer?"),
 ## the far half on `back`. Palette.FIELD on FIELD_EDGE.
 ## RIFTGATE_FIELD_DEBUG=1 holds the first Frame's tether on one Sprite after another, a few seconds
-## each, to judge it running.
+## each, its hull swung halfway through as if aiming its hull guns at another Sprite, the turret held,
+## to judge it running.
 
 static var DEBUG := OS.get_environment("RIFTGATE_DRONE_DEBUG") == "1"
 static var FIELD_DEBUG := OS.get_environment("RIFTGATE_FIELD_DEBUG") == "1"
@@ -79,9 +84,11 @@ const SNAP := 0.22                   # seconds the ring takes to snap in once th
 const BEAM_W := 26.0                 # the beam's light's half-width at the Sprite, design px, its glow included (lean hotter: it reads across the field on a phone)
 const BEAM_NEAR := 0.3               # its width at the emitter, a share of that
 const PRONGS := ["prong_l_core", "prong_r_core"]   # the White Rhino's prongs' parts at their tips, where its field's two beams leave it
-const BEAM_BOW := 0.06               # how far each beam bows out from the line to the Sprite, a share of its length,
-const BEAM_BOW_MAX := 28.0           # and never more, design px, so the two read apart before they meet
-const BEAM_SEGS := 18                # quads along a beam
+const BEAM_BOW := 0.12               # how far each arm bows out from the line to the focus, a share of its length,
+const BEAM_BOW_MAX := 9.0            # and never more, design px
+const BEAM_SEGS := 18                # quads along the beam on to the Sprite, and half as many along an arm
+const GAUGE_CLEAR := 30.0            # design px the focus stands above its Frame's gauges, so the arms show joining in it
+const FOCUS_R := 18.0                # the focus's glow's radius, design px
 const CLAMP_AT := 0.6                # the ring's height on its Sprite, down its drawing from the top
 const CLAMP := 0.62                  # its half-width, as a share of its Sprite's drawing's width
 const CLAMP_MIN := 40.0              # and never less, design px
@@ -137,7 +144,8 @@ class Tether:
 	var t := 0.0
 	var last_c := Vector2.ZERO   # its ring's middle on its Sprite as last seen, where it ends once the view has gone
 	var last_rx := 0.0
-	var nodes: Array = []        # [beam shade, beam light, far shade, far light, near shade, near light]
+	var nodes: Array = []        # [beam shade, beam light, far shade, far light, near shade, near light, focus shade, focus light]
+	var aiming := ""             # the component whose joint it holds on its Sprite (MechView3D.hold_aim)
 
 
 ## One of a tether's drawings: the quads its shader paints, each [points, uvs] (the beams in strips
@@ -175,6 +183,7 @@ var foe_view: Callable = Callable()         # Foe -> its UnitView or null (the s
 var mech_view: Callable = Callable()        # machine index -> its UnitView
 var mech_3d: Callable = Callable()          # machine index -> its MechView3D or null
 var replaying: Callable = Callable()        # -> true while the enemy's turn plays back
+var bearing: Callable = Callable()          # (machine index, Foe) -> degrees the machine turns to its left to face the foe (the screen's aim)
 var scan_y: Callable = Callable()           # -> the screen's scan band, in this layer's space, which lights the traces as it lights the machines'
 var _drones: Array = []
 var _tethers: Dictionary = {}               # Foe -> Tether
@@ -183,6 +192,7 @@ var _clock := 0.0
 var _hold_until := 0.0
 var _field_debug_at := 0.0
 var _field_debug_n := 0
+var _field_debug_swung := -1
 
 
 func _init() -> void:
@@ -269,6 +279,7 @@ func machine_lost(i: int) -> void:
 	for tt in _tethers.values():
 		if tt.mi == i:
 			tt.fading = true   # its field goes with it
+			_hold_turret(tt, false)
 	for d in _drones:
 		if d.mi != i or d.state == GONE or d.state == FALLING:
 			continue
@@ -379,7 +390,8 @@ func _dress_tether(tt: Tether) -> void:
 	var far: Control = back if back != null else self
 	tt.nodes = [_field_node(front, false, 0, 1.0), _field_node(front, true, 0, 1.0),
 		_field_node(far, false, 1, -1.0), _field_node(far, true, 1, -1.0),
-		_field_node(front, false, 1, 1.0), _field_node(front, true, 1, 1.0)]
+		_field_node(front, false, 1, 1.0), _field_node(front, true, 1, 1.0),
+		_field_node(front, false, 2, 1.0), _field_node(front, true, 2, 1.0)]
 
 
 func _field_node(parent: Control, light: bool, mode: int, half: float) -> FieldShape:
@@ -404,14 +416,37 @@ func _free_tether(tt: Tether) -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	tt.nodes = []
+	_hold_turret(tt, false)
+
+
+## Its Frame's turret held on its Sprite while the field holds, and let go as it ends: the joint that aims
+## the entry with Invert (the White Rhino's turret), on the Sprite's bearing (the screen's aim, less the
+## way the piece points as built), the body free to turn under it.
+func _hold_turret(tt: Tether, on: bool) -> void:
+	var v3 = mech_3d.call(tt.mi) if mech_3d.is_valid() else null
+	if not (v3 is MechView3D):
+		return
+	var view := v3 as MechView3D
+	if not on:
+		if not tt.aiming.is_empty():
+			view.release_aim(tt.aiming)
+			tt.aiming = ""
+		return
+	var lock := _invert_entry(sk.mechs[tt.mi])
+	if lock == null or not bearing.is_valid() or not sk.mechs[tt.mi].alive():
+		return
+	var deg := wrapf(float(bearing.call(tt.mi, tt.foe)) - view.aim_rest(lock.component), -180.0, 180.0)
+	if view.hold_aim(lock.component, deg):
+		tt.aiming = lock.component
 
 
 ## A tether's drawings where it stands now: the beam from its Frame's emitter to its ring's middle,
 ## lit as far as it has reached; the ring round its Sprite, snapped in once the beam arrives; all of it
 ## fading as the field ends.
 func _place_tether(tt: Tether) -> void:
-	if tt.nodes.size() < 6:
+	if tt.nodes.size() < 8:
 		return
+	_hold_turret(tt, not tt.fading and _view_of(tt.foe) != null)
 	var tips := _emitter_points(tt.mi)
 	var v := _view_of(tt.foe)
 	if v != null:
@@ -426,55 +461,88 @@ func _place_tether(tt: Tether) -> void:
 		(n as FieldShape).visible = seen
 	if not seen:
 		return
-	var beams := _beam_quads(tips, c)
+	var j := _focus_point(tt.mi, tips, c)
+	var arm := (tips[0] as Vector2).distance_to(j)
+	var share := arm / maxf(1.0, arm + j.distance_to(c))   # the arms' share of the way, so the light reaches the focus first
+	var beams := _beam_quads(tips, j, c, share)
 	var rx := tt.last_rx * CLAMP_PAD
 	var ry := tt.last_rx * CLAMP_TILT * CLAMP_PAD
-	var ring := [[PackedVector2Array([c + Vector2(-rx, -ry), c + Vector2(rx, -ry), c + Vector2(rx, ry), c + Vector2(-rx, ry)]),
-		PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)])]]
-	for k in range(6):
+	var square := PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)])
+	var ring := [[PackedVector2Array([c + Vector2(-rx, -ry), c + Vector2(rx, -ry), c + Vector2(rx, ry), c + Vector2(-rx, ry)]), square]]
+	var f := FOCUS_R
+	var focus := [[PackedVector2Array([j + Vector2(-f, -f), j + Vector2(f, -f), j + Vector2(f, f), j + Vector2(-f, f)]), square]]
+	var focus_k := smoothstep(share - 0.02, share + 0.06, reach)
+	for k in range(8):
 		var n: FieldShape = tt.nodes[k]
-		n.quads = beams if k < 2 else ring
+		n.quads = beams if k < 2 else (ring if k < 6 else focus)
 		var m := n.material as ShaderMaterial
-		m.set_shader_parameter("reach", reach if k < 2 else tt.ring_k)
+		m.set_shader_parameter("reach", reach if k < 2 else (tt.ring_k if k < 6 else focus_k))
 		m.set_shader_parameter("fade", fade)
 		if k % 2 == 1:
 			m.set_shader_parameter("clock", tt.t)
-			m.set_shader_parameter("span", tips[0].distance_to(c))
+			m.set_shader_parameter("span", arm + j.distance_to(c))
 		n.queue_redraw()
 
 
-## The field's beams as strips of quads: one from each prong's tip to the Sprite, bowing out from the
-## line between them, away from the other prong, and meeting at the Sprite; along each, UV.x runs from
-## the tip to the Sprite and UV.y across, so the shader's flow, rings and reach follow the curve.
-func _beam_quads(tips: Array, c: Vector2) -> Array:
+## Where its arms join: on the way from its prongs to its Sprite, clear above its Frame's gauges (the top
+## of what the Frame's view draws), never past two thirds of the way.
+func _focus_point(mi: int, tips: Array, c: Vector2) -> Vector2:
+	var m: Vector2 = tips[0]
+	if tips.size() > 1:
+		m = ((tips[0] as Vector2) + (tips[1] as Vector2)) * 0.5
+	var way := c - m
+	var n := way.length()
+	if n < 8.0:
+		return m
+	var u := way / n
+	var along := n * 0.3
+	var mv = mech_view.call(mi) if mech_view.is_valid() else null
+	if mv is UnitView and u.y < -0.05:
+		var top := _local((mv as UnitView).get_global_transform() * Vector2(0.0, (mv as UnitView).drawn_top())).y - GAUGE_CLEAR
+		along = (m.y - top) / -u.y
+	return m + u * clampf(along, 24.0, n * 0.66)
+
+
+## The field's beam as strips of quads: an arm from each prong's tip to the focus `j`, bowing a little
+## out from the line between them, away from the other prong, and one beam on from the focus to the
+## Sprite. UV.x runs from the tips to the Sprite along the whole way, the arms its first `share`, so the
+## shader's taper, flow, rings and reach follow it from the prongs through the focus; UV.y runs across.
+func _beam_quads(tips: Array, j: Vector2, c: Vector2, share: float) -> Array:
 	var quads: Array = []
 	var middle: Vector2 = tips[0]
 	if tips.size() > 1:
-		middle = (tips[0] + tips[1]) * 0.5
-	for p: Vector2 in tips:
-		var axis := c - p
-		var n := axis.length()
-		if n < 4.0:
-			continue
-		var u := axis / n
-		var off := p - middle
-		off -= u * off.dot(u)
-		var bow := Vector2.ZERO
-		if off.length() > 0.5:
-			bow = off.normalized() * minf(n * BEAM_BOW, BEAM_BOW_MAX)
-		var ctrl := (p + c) * 0.5 + bow
-		var at := p
-		var side := _bez_d(p, ctrl, c, 0.0).normalized().orthogonal() * BEAM_W
-		for j in range(1, BEAM_SEGS + 1):
-			var t := float(j) / float(BEAM_SEGS)
-			var t0 := float(j - 1) / float(BEAM_SEGS)
-			var next := _bez(p, ctrl, c, t)
-			var next_side := _bez_d(p, ctrl, c, t).normalized().orthogonal() * BEAM_W
-			quads.append([PackedVector2Array([at - side, next - next_side, next + next_side, at + side]),
-				PackedVector2Array([Vector2(t0, 0.0), Vector2(t, 0.0), Vector2(t, 1.0), Vector2(t0, 1.0)])])
-			at = next
-			side = next_side
+		middle = ((tips[0] as Vector2) + (tips[1] as Vector2)) * 0.5
+	if tips.size() > 1:
+		for p: Vector2 in tips:
+			var axis := j - p
+			var n := axis.length()
+			if n < 2.0:
+				continue
+			var u := axis / n
+			var off := p - middle
+			off -= u * off.dot(u)
+			var bow := off.normalized() * minf(n * BEAM_BOW, BEAM_BOW_MAX) if off.length() > 0.5 else Vector2.ZERO
+			_strip(quads, p, (p + j) * 0.5 + bow, j, 0.0, share, BEAM_SEGS / 2)
+	else:
+		_strip(quads, middle, (middle + j) * 0.5, j, 0.0, share, BEAM_SEGS / 2)
+	_strip(quads, j, (j + c) * 0.5, c, share, 1.0, BEAM_SEGS)
 	return quads
+
+
+## A strip of quads along a curve from `a` through `ctrl` to `b`, its UV.x running from `x0` to `x1`.
+func _strip(quads: Array, a: Vector2, ctrl: Vector2, b: Vector2, x0: float, x1: float, segs: int) -> void:
+	var at := a
+	var side := _bez_d(a, ctrl, b, 0.0).normalized().orthogonal() * BEAM_W
+	for k in range(1, segs + 1):
+		var t := float(k) / float(segs)
+		var u0 := lerpf(x0, x1, float(k - 1) / float(segs))
+		var u1 := lerpf(x0, x1, t)
+		var next := _bez(a, ctrl, b, t)
+		var next_side := _bez_d(a, ctrl, b, t).normalized().orthogonal() * BEAM_W
+		quads.append([PackedVector2Array([at - side, next - next_side, next + next_side, at + side]),
+			PackedVector2Array([Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)])])
+		at = next
+		side = next_side
 
 
 ## Where a Frame's field leaves it: its two prongs' tips (PRONGS) on its model as it stands now (they
@@ -530,7 +598,18 @@ func _field_debug() -> Dictionary:
 		_field_debug_n += 1
 	if phase > 3.0:
 		return {}
-	return {foes[_field_debug_n % foes.size()]: mi}
+	var held: Foe = foes[_field_debug_n % foes.size()]
+	if phase > 1.4 and _field_debug_swung != _field_debug_n and foes.size() > 1 and bearing.is_valid():
+		# Its hull turns under the turret, as if its hull guns took aim at another Sprite.
+		_field_debug_swung = _field_debug_n
+		var v3 = mech_3d.call(mi) if mech_3d.is_valid() else null
+		if v3 is MechView3D:
+			for f in sk.mechs[mi].die.faces:
+				if f != null and f.is_weapon() and (v3 as MechView3D).aim_joint_for(f.component) == MechRig.BODY:
+					var other: Foe = foes[(_field_debug_n + 2) % foes.size()]
+					(v3 as MechView3D).aim_at(f.component, wrapf(float(bearing.call(mi, other)) - (v3 as MechView3D).aim_rest(f.component), -180.0, 180.0), 1.0)
+					break
+	return {held: mi}
 
 
 func _step(d: Drone, dt: float) -> void:
