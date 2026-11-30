@@ -13475,3 +13475,22 @@ later trips) is the bot's own question, no rule's.
 `damage_outcomes`, the drill's tick through `hit_taken`, a Sprite's act on a Frame through
 `turned_by`), the behaviour trace against `99dbce53`: all 1638 random fights the same, 3 of the 1638
 greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rage now).
+
+## 30 November: the Pocket Paradox by applications, a direction
+
+On Ryan's wording of 30 November ("When any Sprite gains one or more stacks of a Debuff other than
+Paradox or Suppressed, that Sprite gains 1 Paradox"), the count left at Paradox's 5.
+`tools/balance.gd -- --seeds 30 --policies greedy --team baboon,badger,ammit --rows
+baboon,team:baboon+badger+ammit`, every pack, 6060 fights a tree, before `539b0829` (a stack a
+debuff stack, the Suppresses counted), after `2da788b1`. A direction at 30 seeds, never a band.
+
+| Row, mean win rate over its packs | Before | After |
+|---|---|---|
+| The Baboon alone (101 packs) | 29.5% | 29.5% |
+| The Baboon, the Honey Badger and the Ammit | 85.3% | 84.7% |
+
+Alone, every cell of the win, rounds and cost tables is the same: the Baboon's own lays are a stack
+each (the Redshift Emitter's Sap 1) and it lays no stun, so applications and stacks count alike. In
+the squad 12 of 101 win cells moved, none by 20 points, and the pick share stands within a point.
+Read: the squad stands level; the meter fills slower where an ally's riders stack, and the count is
+the numbers pass's.
