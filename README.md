@@ -414,7 +414,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # confirm, lock, touch, pair, pair_spread (RIFTGATE_FOES=gel:2,goblin:3), swaphome, acquire,
 # strike, enemyturn, plaque, lure_all, rage, repick (RIFTGATE_FOES=wolf:3), columns
 # (RIFTGATE_FOES=goblin:4,mandragora:4), chips, essence (RIFTGATE_TEAM=ammit,badger), stores
-# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, swallowed, undo, reboot,
+# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal.

@@ -86,6 +86,8 @@ class Drone:
 	var hops := 0                 # the debug cycle's count
 	var debug_goal: Foe = null    # and its Sprite
 	var debug_next := 0.0         # when it moves on
+	var last_c := Vector2.ZERO    # its Sprite's ring as last seen: where it hangs once the Sprite's view has gone
+	var last_r := Vector2.ZERO
 
 
 ## A drone's drawing: its render, or the placeholder glyph, centred on its place.
@@ -332,8 +334,9 @@ func _hop(d: Drone, goal: Foe) -> void:
 	d.t = 0.0
 	d.centred = false
 	d.launched = was_launch
-	var c := _ring_centre(goal)
-	var r := _ring_size(goal)
+	var ring := _ring_of(d)
+	var c: Vector2 = ring[0]
+	var r: Vector2 = ring[1]
 	# It joins the ring where the line from it meets the ring, on the near side.
 	var off := d.pos - c
 	d.angle = atan2(maxf(0.25, off.y / maxf(1.0, r.y)), off.x / maxf(1.0, r.x))
@@ -385,13 +388,14 @@ func _fly(d: Drone, dt: float, to: Vector2) -> void:
 
 ## Round its Sprite: slow, its lens turned in, bobbing, the ring following the Sprite.
 func _ring(d: Drone, dt: float) -> void:
-	var c := _ring_centre(d.goal)
+	var ring := _ring_of(d)
+	var c: Vector2 = ring[0]
 	if not d.centred:
 		d.centre = c
 		d.centred = true
 	d.centre = d.centre.lerp(c, minf(1.0, dt * FOLLOW))
 	d.angle = wrapf(d.angle + dt * TAU / LAP, 0.0, TAU)
-	var r := _ring_size(d.goal)
+	var r: Vector2 = ring[1]
 	var dip := _dip(d)
 	var at := d.centre + Vector2(cos(d.angle) * r.x, sin(d.angle) * r.y) * (1.0 - DIP * dip)
 	at.y += sin(_clock * 2.3 + d.phase) * BOB + 10.0 * dip
@@ -495,7 +499,7 @@ func _draw() -> void:
 	for d in _drones:
 		if d.zap_t < 0.0 or d.goal == null:
 			continue
-		var to := _ring_centre(d.goal) + Vector2(0.0, 8.0)
+		var to: Vector2 = d.last_c + Vector2(0.0, 8.0)
 		var from: Vector2 = d.pos
 		var k := 1.0 - clampf(d.zap_t / ZAP, 0.0, 1.0)
 		var pts := PackedVector2Array()
@@ -529,35 +533,30 @@ func _dock_point(d: Drone) -> Vector2:
 	return _local(v.get_global_transform() * px)
 
 
-## Its ring's middle on a Sprite: up its drawing, where its body is.
-func _ring_centre(f: Foe) -> Vector2:
-	var v := _view_of(f)
-	if v == null:
-		return centre_fallback()
-	var r := v.drawing_rect()
-	return _local(v.get_global_transform() * Vector2(r.get_center().x, r.position.y + r.size.y * RING_AT))
-
-
-func centre_fallback() -> Vector2:
-	return size * 0.5
-
-
-## Its ring's half-width and half-height on a Sprite: the Sprite's width at a share, never tighter
-## than RING_MIN, tilted to the floor's angle.
-func _ring_size(f: Foe) -> Vector2:
-	var v := _view_of(f)
-	var w := RING_MIN
+## Its ring on its Sprite, [middle, half-size]: the middle up the Sprite's drawing, where its body
+## is; the half-width the drawing's at a share, never tighter than RING_MIN, the height tilted to the
+## floor's angle. Where the Sprite's view has gone (a kill clears its slot at once, its death played
+## by a stand-in), the ring as it was last seen, so it hangs where its Sprite fell.
+func _ring_of(d: Drone) -> Array:
+	var v := _view_of(d.goal)
 	if v != null:
-		w = maxf(RING_MIN, v.drawing_rect().size.x * RING)
-	return Vector2(w, w * RING_TILT)
+		var r := v.drawing_rect()
+		d.last_c = _local(v.get_global_transform() * Vector2(r.get_center().x, r.position.y + r.size.y * RING_AT))
+		var w := maxf(RING_MIN, r.size.x * RING)
+		d.last_r = Vector2(w, w * RING_TILT)
+	elif d.last_r == Vector2.ZERO:
+		d.last_c = d.pos
+		d.last_r = Vector2(RING_MIN, RING_MIN * RING_TILT)
+	return [d.last_c, d.last_r]
 
 
 ## Where a hop to its Sprite ends: the point on the ring it joins.
 func _entry(d: Drone) -> Vector2:
 	if d.goal == null:
 		return _dock_point(d)
-	var c := _ring_centre(d.goal)
-	var r := _ring_size(d.goal)
+	var ring := _ring_of(d)
+	var c: Vector2 = ring[0]
+	var r: Vector2 = ring[1]
 	return c + Vector2(cos(d.angle) * r.x, sin(d.angle) * r.y)
 
 
