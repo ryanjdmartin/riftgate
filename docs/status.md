@@ -135,8 +135,11 @@ document's job and every command are in `README.md`.
   on lines of its own in the codex; a module's stat words
   are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
   stores; `tests/test_terms.gd` holds them to the standard's shape. On the hangar since Version 364, landed on main on his "yes please". The
-  Cottonmouth's drum waits on `claude/wns-tier-swap`, and the Phase Conjugator's rule, which
-  fires on a shield no die is dealt, stands as it was (the to-do).
+  Cottonmouth's line (`claude/wns-tier-swap`: its drum, its branches and Volatile Gas, with the
+  pipeline's cleanup, one reading of an entry, one path for every mark, one calculation of a hit
+  and the bot on the engine's reads) landed on main on 30 November on his "yes land it on main and
+  republish the hangar". The Phase Conjugator's rule, which fires on a shield no die is dealt,
+  stands as it was (the to-do).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
