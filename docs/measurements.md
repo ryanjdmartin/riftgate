@@ -13359,3 +13359,17 @@ Read: against a squad with no piece that phases the rule moves little, a fight o
 formation of three, since what changed for a faded foe is its own side's help and its own
 debuffs. Its weight is in the pieces of ours that phase, and those are a test piece and a
 machine in design.
+
+## 30 November: the bot's rider reads on the engine's own
+
+For the skirmish audit's step 4 (the bot's mirrors onto the engine's helpers), on Ryan's "keep going
+with all". The bot now reads what a use lays through the engine's `use_gains` and `lay_gain`, a
+spill and a Mine's blast through `plain_hit`, the Cryo cash on every foe a weapon reaches, and its
+Paradox read counts the debuff stacks a use gains its target in place of a count of five keywords.
+Before is `2a296456`, after `d9d8e2d9`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): all 1638
+random fights are the same record byte for byte, so the engine's half (`hit_order`, `hit_marks`
+queued by `_queue_riders`, `plain_hit`) changed nothing it plays. 150 of the 1638 greedy fights
+differ, 145 of them in squads that field the Baboon (the Paradox read), the other five one fight
+each (Shock, the stun, the Cryo cash and the blast).
