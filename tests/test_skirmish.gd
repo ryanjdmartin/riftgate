@@ -3200,6 +3200,40 @@ func test_a_shield_cost_is_paid_first_and_locks_the_entry_while_the_shield_is_sh
 	assert_eq(m.hull, 100, "and costs nothing")
 
 
+## A spend's legality is one list (the audit's Structure 8): where an entry may land, asked
+## whether it holds the target in hand (can_assign) and whether it holds any (can_spend).
+func test_a_spend_legality_is_one_list_of_where_the_entry_may_land() -> void:
+	var sk := Skirmish.new(1, 3)
+	var gun := Face.attack(10, L)
+	var guard := Face.shield(10)
+	sk.add_mech(_mech("A", Die.of([gun, guard]), 40, 100))
+	sk.add_mech(_mech("B", Die.single(Face.blank()), 40, 100))
+	sk.add_foes([_ghoul(100), _ghoul(100), _ghoul(100), _archer(100), _archer(100), _archer(100)])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	var raw := sk.spend_face(ms)
+	var foes: Array = sk.landing_targets(ms, raw, sk.entry_in_use(ms, raw))
+	assert_eq(foes, Array(sk.targets_for_face(ms, raw)), "an attack's list is the foes it may be spent on")
+	assert_true(not foes.is_empty() and sk.can_spend(0), "and the die has somewhere to go")
+	for foe in sk.field_foes():
+		assert_eq(sk.can_assign(0, foe), foes.has(foe), "%s: the drag lands where the list holds it" % foe.display_name)
+	assert_false(sk.can_assign(0, null), "and on no machine")
+	ms.face_index = 1
+	raw = sk.spend_face(ms)
+	var ef := sk.entry_in_use(ms, raw)
+	var machines: Array = sk.landing_targets(ms, raw, ef)
+	assert_eq(machines, Array(sk.machine_targets_for(ms, ef)), "a shield's list is the machines its chip allows")
+	assert_eq(sk.can_assign(0, null), machines.has(ms), "itself when none is named")
+	assert_eq(sk.can_assign(0, sk.mechs[1]), machines.has(sk.mechs[1]), "an ally where the list holds it")
+	var blank: Skirmish.MechState = sk.mechs[1]
+	blank.face_index = 0
+	var braw := sk.spend_face(blank)
+	assert_true(sk.landing_targets(blank, braw, sk.entry_in_use(blank, braw)).is_empty(), "a blank lands nowhere")
+	assert_false(sk.can_spend(1), "so its die has nowhere to go")
+
+
 func test_empowered_is_a_point_a_stack_and_halves_each_turn() -> void:
 	var sk := Skirmish.new(1)
 	var m := _mech("A", Die.single(Face.attack(30, L)), 40, 100)

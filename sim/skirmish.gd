@@ -2524,16 +2524,27 @@ func can_assign(mech_index: int, target) -> bool:
 	return _may_land(ms, raw, entry_in_use(ms, raw), target)
 
 
-## Whether entry `f` (as used; `raw` as printed) may land on `target` now: an attack on a foe its
-## machine may spend it on (targets_for_face), a shield, a vent or a buff on a machine its chip
-## allows, itself when none is named (machine_targets_for); a blank on nothing. The one check,
-## asked by can_assign for the screen's drag and by the use's commit before it acts.
-func _may_land(ms: MechState, raw: Face, f: Face, target) -> bool:
+## Where entry `f` (as used; `raw` as printed) may land now: the foes its machine may spend an
+## attack on (targets_for_face), the machines a shield, a vent or a buff may go to, its own among
+## them where its chip allows (machine_targets_for); nowhere for a blank. The one list of a spend's
+## legality, asked whether it holds the target in hand (_may_land) and whether it holds any (can_spend).
+func landing_targets(ms: MechState, raw: Face, f: Face) -> Array:
 	if f.is_attack():
-		return target is Foe and targets_for_face(ms, raw).has(target)
+		return targets_for_face(ms, raw)
 	if f.on_machines():
-		return machine_targets_for(ms, f).has(target if target is MechState else ms)
-	return false
+		return machine_targets_for(ms, f)
+	return []
+
+
+## Whether entry `f` may land on `target` now (landing_targets): a foe for an attack; a machine for
+## a shield, a vent or a buff, itself when none is named. The one check, asked by can_assign for
+## the screen's drag and by the use's commit before it acts.
+func _may_land(ms: MechState, raw: Face, f: Face, target) -> bool:
+	if f.is_attack() and not target is Foe:
+		return false
+	if f.on_machines() and not target is MechState:
+		target = ms
+	return landing_targets(ms, raw, f).has(target)
 
 
 ## The spot machine `i` stands in across the floor (Ryan, 29 October): a squad of one or two in
@@ -2592,8 +2603,8 @@ func _lay_in_front(ms: MechState, who: MechState, f: Face) -> void:
 
 
 ## Whether die `mech_index` has anywhere to be spent now: alive and unspent, an entry that is no
-## blank (a dark one is), and a target it may land on (a foe in reach, a machine its chip
-## allows). The screen's END TURN pulses once no die has (25 October).
+## blank (a dark one is), and a target it may land on (landing_targets: a foe in reach, a machine
+## its chip allows). The screen's END TURN pulses once no die has (25 October).
 func can_spend(mech_index: int) -> bool:
 	if state != State.ASSIGN or mech_index < 0 or mech_index >= mechs.size():
 		return false
@@ -2601,12 +2612,7 @@ func can_spend(mech_index: int) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null or ms.face().kind == Face.Kind.BLANK:
 		return false
 	var raw := spend_face(ms)
-	var f := entry_in_use(ms, raw)
-	if f.is_attack():
-		return not targets_for_face(ms, raw).is_empty()
-	if f.on_machines():
-		return not machine_targets_for(ms, f).is_empty()
-	return false
+	return not landing_targets(ms, raw, entry_in_use(ms, raw)).is_empty()
 
 
 ## A locked piece of the Swallowtail's goes out in its charged form whenever a muster pays for it
