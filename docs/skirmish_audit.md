@@ -64,10 +64,10 @@ November).
 
 **Step 5, the structural pass, 30 November** (`claude/affectionate-sagan-usrjhe`): statuses as data,
 the Face, the dead code and the comments, a commit each, the suite green after each and the
-behaviour trace against main's `0031c913` (`docs/measurements.md`, 30 November): every random
-fight's log the same but a cleanse naming its marks in the table's order, the records apart only
-where a status's tags enter the saved state (a mark carries its tag now), the greedy fights' read
-the measurements entry's.
+behaviour trace against main's `0031c913` (`docs/measurements.md`, 30 November): every fight's
+event count the same, every fight's log the same but a cleanse naming its marks in the table's
+order (eight fights), the records apart only where a status's tags enter the saved state (a mark
+carries its tag now; a greedy fight's record read whole differs in those tags and nothing else).
 Structure 9: every entry of `Effects.STATUS` names its clock and every grant takes it (`stack`'s
 `DECAY_OWN`; thirty-six literals gone from the skirmish, the screen and the screenshot tool; three
 entries named no clock while the engine never faded them, the Mine, the Paradox and Guarded, and a
