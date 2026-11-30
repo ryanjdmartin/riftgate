@@ -221,7 +221,7 @@ func test_out_of_its_rage_a_fist_is_a_plain_swing_that_cools_its_machine() -> vo
 	assert_true(sk.assign(0, foe), "a swing on one heat")
 	assert_eq(ms.heat, 0, "it cools what it has")
 	assert_false(ms.rebooting, "calm at no heat: no reboot")
-	assert_true(_fist().describe().contains("cools itself 3"), "its text says its rule: %s" % _fist().describe())
+	assert_true(_fist().describe().contains("Resolve: Lose 3 Heat."), "its text says its rule: %s" % _fist().describe())
 	var back := Face.from_dict(_fist().to_dict())
 	assert_eq(back.self_vent, 3, "the rule survives the save")
 	assert_true(Effects.effect_text(FURY["effects"][0]).contains("it rages"), "the rage form reads as a sentence")

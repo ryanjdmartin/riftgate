@@ -347,7 +347,7 @@ func test_a_line_under_another_condition_is_its_own_and_a_match_merges() -> void
 	assert_false(Effects.gate_holds(u, both, K.SUPPRESS, bare), "and nowhere neither would")
 	assert_eq(sk.shut_gates(sk.mechs[0], both, bare), [K.SUPPRESS], "so the die strikes its chip over a bare Sprite alone")
 	assert_true(both.has_unique_rule(), "the die stars its conditions")
-	assert_eq(both.describe().count("suppress"), 2, "and the readout says both lines")
+	assert_eq(both.describe().count("Suppress"), 2, "and the readout says both lines")
 	var embers := _gun(1, "embers", [K.ABLATE])
 	embers.ablate = 2
 	var lit := _gun(1, "lit", [K.ABLATE])

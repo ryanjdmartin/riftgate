@@ -323,7 +323,7 @@ func test_the_validator_holds_the_number_to_the_keyword() -> void:
 	db._validate_face("test", {"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["volatile_gas"], "volatile_gas": 1}, good)
 	assert_eq(good, [] as Array[String], "the two together validate")
 	var said := _canister(1).describe()
-	assert_true(said.contains("volatile gas 1"), "the entry says its gas: %s" % said)
+	assert_true(said.contains("Volatile Gas 1"), "the entry says its gas: %s" % said)
 
 
 func test_the_bot_counts_the_gas_a_debuff_to_come_and_nothing_on_a_ward() -> void:

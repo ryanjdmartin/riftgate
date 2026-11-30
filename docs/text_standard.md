@@ -319,7 +319,9 @@ of Spread and Penetrate fire every event but the target's.
 **35. Common phrases.** (settled 29 November: his words)
 A piece's own rule is written in line on the piece, no term standing for it (his, 29 November, of
 Consumes: "It probably doesn't need to be, it's self evident I think, and better explained in line
-as a special effect"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
+as a special effect"; 30 November, of the Stoker's: "If the self ablate only has one carrier, it
+should probably be unique", and of the fourteen other rules one piece each carries: "Those things
+you listed should ALL be unique effects"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
 line says "if a weapon was used"; "When it would gain X: Prevent it" for what stops a status
 landing; "Cannot be cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24);
 X and Y for an entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry");
@@ -435,3 +437,23 @@ its source follows from where it comes from, so a line names only what differs:
 - "Ammo", like "rerolls", is a resource, so it is spent.
 - "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
 - "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
+
+**43. A component's rule is a line of the standard.** (Claude's lean, 30 November; its first part his word)
+- A rule one piece carries is that piece's own, written whole on it, no term standing for it (his,
+  30 November: "Those things you listed should ALL be unique effects"; rule 35): "Commit: Reduce
+  Heat to 0. +1 damage per 2 Heat vented.", "Commit: If the target is at or below half Max HP, ×2
+  base damage." Only a rule more than one piece carries keeps a term, its line its chip ("Ignores
+  Armour", rule 19).
+- Every rule is a line of the standard, its event first and whom first, the component's own
+  use bare (rule 41): "Resolve: The target's die rolls again.", "Resolve: Gain 1 Armoured."
+  What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
+  "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /
+  "Resolve: Gain Ward."
+- The compact line (the quick campaign's lists, the battle log) is the head as the die shows it,
+  the reach as the target line names it (Indirect, Every Sprite), the number, its hits, the
+  keywords by their terms, its Cooldown, its Heat and its costs; then each rule, set off by a dot:
+  "Indirect 2 Brittle 2 (+3 Heat) · Resolve: The target's Brittle is not reduced this round."
+- A hold line names what it comes from, then what it does to the component showing: "Corrupted 2:
+  Suffer 6 damage when used.", "Ricochet: The Skua hits the target 3 more times for 1 damage."
+- "a kill brings 2 rerolls" → "Resolve: If any Sprite hit was defeated, gain 2 rerolls."
+- "Corrupted: bites its owner for 3" → "Corrupted: Suffer 3 damage when used."

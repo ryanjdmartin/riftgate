@@ -200,5 +200,5 @@ func test_the_die_shows_the_zaps_cost_in_its_passive_box_while_the_shield_holds_
 	s._refresh()
 	assert_eq(s._dice[0].zap_cost, 0, "short of it, none")
 	var said := str(EntryReadout.zap_line(2, 3))
-	assert_true(said.contains("pays 2 Shield") and said.contains("+3"), "the readout's line: %s" % said)
+	assert_true(said.contains("Lose 2 Shield") and said.contains("+3"), "the readout's line: %s" % said)
 	s.free()

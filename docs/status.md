@@ -139,7 +139,17 @@ document's job and every command are in `README.md`.
   pipeline's cleanup, one reading of an entry, one path for every mark, one calculation of a hit
   and the bot on the engine's reads) landed on main on 30 November on his "yes land it on main and
   republish the hangar". The Phase Conjugator's rule, which fires on a shield no die is dealt,
-  stands as it was (the to-do).
+  stands as it was (the to-do). Then the component rules' form, on
+  his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
+  effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
+  it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
+  the glossary (119 entries left), the Combat Translocator's swap mark kept on the die in the
+  glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
+  grant, number first; the
+  compact line names reaches and keywords by their terms and sets each rule off by a dot; the
+  hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
+  session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
+  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -176,7 +186,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1620 tests, 411,380 checks, green on Godot 4.8-beta4 (30 November, the Cottonmouth's drum read by the terms test). The runner fails a run
+- Tests: 1621 tests, 411,271 checks, green on Godot 4.8-beta4 (30 November, every rule one piece carries its own). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -640,7 +650,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); none open, and the one call raised since settled in chat on 30 November, Every Sprite a Sprite move's entry beside the reach's): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); since that version, rules 42 and 43 (Claude's leans for the passives and the component rules) wait for the page's next publish, the open call on the properties with one carrier settled by his word (all unique, 30 November); the calls raised in chat since are settled there on 30 November, Every Sprite a Sprite move's entry beside the reach's): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
@@ -672,18 +682,21 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Live (30 November, 18:21 UTC): another
-  session's publish from `51296c0`, a commit not yet on origin (the die-rule templates to the
-  standard, fifteen vocabulary entries gone), five files over Version 366 (main at `02f9a597`
-  with the White Rhino's pins, `dd86f840`); the page itself is main's. Not yet on it: Ryan's ten
-  passes of 30 November in the ledger (`d1be0717`, his "those marks are all fine, you can clear
-  them": the White Rhino's nine written drafts and the drum's passive, each text the same on
-  both lines), which go up with the next publish built from a tree holding both; a text
-  inventory built from either alone takes the other's back. The collections: `text` and `edits`
-  empty, `designs` empty (his two notes of 5 November cleared on his word). A publish sends only
-  the files that moved, each checked against the live copy by hash (the files listing gives each
-  one's: the first 32 hex of its sha256), with `edits`, `designs` and `text` read first. The page
-  runs contract 0.2.63 with the `db` and `user` capabilities; the earlier versions are git's.
+  files from `tools/hangar_data.py`'s printed map. Version 369 (30 November): main at
+  `51296c0`, on Ryan's "yes land it on main and republish the hangar", over 368: five files moved
+  (the vocabulary content, the fourteen single-carrier terms and the Stoker's Ablate out of the
+  glossary with each piece's rule in line; the chassis content, the component rules pass's
+  capitals; the readouts, each rule's line as the die now prints it; the text inventory; and the
+  briefs, their stamp alone). Every branch the hangar has
+  carried is on main, so a publish from main takes nothing back. The collections as read for it:
+  `text` and `edits` empty, `designs` his two notes of 5 November (both already briefed), since
+  cleared on his word. Not yet on it: Ryan's ten passes of 30 November in the ledger (`d1be0717`,
+  his "those marks are all fine, you can clear them": the White Rhino's nine written drafts and
+  the drum's passive), which go up with the next publish from main. A
+  publish sends only the files that moved, each checked against the live copy by hash (the files
+  listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
+  read first. The page runs
+  contract 0.2.63 with the `db` and `user` capabilities; the earlier versions are git's.
   The `candidates` collection (his names, 106 rows) stays in the database unread;
   `docs/name_candidates.md` holds them. The service refuses a republish until the live page's saved source has been
   read whole, every line: read it before the publish, not after the refusal. A view counts only in

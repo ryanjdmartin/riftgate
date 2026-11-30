@@ -37,17 +37,11 @@ const TABLE := {
 	"destroy": ["crack", "enemy"],   # the rider that destroys the entry showing (15 November): the destroyed component's own mark
 	# Rules on a component.
 	"targets": ["", "plain"], "strikes": ["", "plain"],
-	"gated": ["", "plain"], "fixed": ["", "plain"], "power_per_missing": ["", "plain"], "finisher": ["", "plain"],
+	"gated": ["", "plain"], "fixed": ["", "plain"],
 	"cooldown": ["cooldown", "plain"],
-	"hopper_property": ["hopper", "plain"],
-	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"], "brace_property": ["shield", "guard"],
-	"self_ablate": ["ablate", "heat"], "ignores_armour": ["", "plain"], "vents_all": ["vent", "heat"],
-	"spends_shield": ["shield", "guard"],   # the Buzzard's Shield-burner Cannon (18 November): the whole shield into the shot
-	"passes_heat": ["heat", "heat"],   # the Puffin's dump (19 November): its whole heat onto an ally
-	"gather": ["mine", "heat"], "detonate": ["mine", "heat"],
-	"swap": ["swap", "guard"],   # the Combat Translocator's rule, its own text since 15 November, its mark kept
-	"self_statuses": ["buff", "plain"], "ally_action": ["reroll", "plain"], "rolls_target": ["reroll", "plain"],
-	"kill_rerolls": ["reroll", "plain"], "team_rerolls": ["reroll", "plain"],
+	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"],
+	"ignores_armour": ["", "plain"],
+	"team_rerolls": ["reroll", "plain"],
 	# Statuses.
 	"ablating": ["ablate", "heat"], "scorched": ["scorch", "heat"], "primed": ["primed", "heat"],
 	"overcharged": ["overcharge", "heat"], "enraged": ["overcharge", "heat"], "golden": ["overcharge", "heat"], "shocked": ["shocked", "heat"],
@@ -94,8 +88,9 @@ const TABLE := {
 
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
-## An engine status keyed apart from its term: a machine's Ablating, the Badger's hopper.
-const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed", "hopper": "hopper_property"}
+## An engine status keyed apart from its term: a machine's Ablating reading as the foe's, the
+## swallower's hold as the Swallowed it lays. Each reads as a term the table holds (a test).
+const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed"}
 
 ## Terms never matched in prose: names a shown text uses as a plain word in their place
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,
@@ -177,7 +172,7 @@ static func entry(id: String, db: ContentDB = null) -> Dictionary:
 
 
 ## The engine's status a status term names: its own id, or the engine's where an alias keys it apart
-## (the hopper's term, a machine's Ablating reading as the foe's).
+## (a machine's Ablating reading as the foe's).
 static func engine_status(term_id: String) -> String:
 	for k in ALIASES.keys():
 		if str(ALIASES[k]) == term_id and Effects.STATUS.has(str(k)) and not Effects.STATUS.has(term_id):
