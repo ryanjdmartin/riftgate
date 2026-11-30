@@ -101,7 +101,7 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 | **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
 | **Jam** | Resolve: The component shown by each Frame hit gains Jammed. | implemented, listed with Jammed |
 | **Destroy** | After Hit: If Hull damage was dealt, destroy the component the target's die shows. | implemented, out of the keywords list |
-| **Corrupt** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
+| **Corrupted** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
 | **Invert** | Resolve: Apply {N} Inverted Polarity to the target. | implemented, out of the keywords list |

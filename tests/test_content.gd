@@ -2130,7 +2130,7 @@ func _moves_text(db: ContentDB, entry: Dictionary) -> String:
 
 ## A fresh database the test may edit (the default one is shared and cached).
 func test_a_foes_stacking_rider_says_its_number() -> void:
-	# 24 October: a foe's Scorch, Ablate and Corrupt say their stacks, as the player's Ablate does,
+	# 24 October: a foe's Scorch, Ablate and Corrupted say their stacks, as the player's Ablate does,
 	# and so does an effect that lays them.
 	var db := _fresh()
 	var f: Dictionary = db.foes["revenant"].duplicate(true)

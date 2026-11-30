@@ -5035,7 +5035,7 @@ func test_brace_is_flat_armour_for_the_rounds_it_says() -> void:
 
 func test_a_foes_rider_lays_its_number_of_stacks() -> void:
 	# The numbered riders (24 October, as the player's Ablate N does): Scorch 2 lays two stacks a
-	# blow, Ablate 3 three, Corrupt 2 two on the entry the die shows; a rider naming no number, as
+	# blow, Ablate 3 three, Corrupted 2 two on the entry the die shows; a rider naming no number, as
 	# a move built here may, lays one.
 	var sk := Skirmish.new(1, 1)
 	var m := _mech("A", Die.single(Face.attack(10, L)), 0, 100)
@@ -5050,7 +5050,7 @@ func test_a_foes_rider_lays_its_number_of_stacks() -> void:
 	sk.end_round()
 	assert_eq(Effects.stacks_of(m, "scorched"), 2, "Scorch 2: two stacks of Scorched")
 	assert_eq(Effects.stacks_of(m, "ablating_mech"), 3, "Ablate 3: three of Ablating")
-	assert_eq(Effects.corrupt_stacks(m, 0), 2, "Corrupt 2: two on the entry the die shows")
+	assert_eq(Effects.corrupt_stacks(m, 0), 2, "Corrupted 2: two on the entry the die shows")
 	assert_eq(f.rider({"keywords": ["scorch"]}, "scorch"), 1, "no number: one")
 
 

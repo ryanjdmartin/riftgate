@@ -102,9 +102,20 @@ func test_the_list_leaves_a_pieces_own_terms_out_and_lists_a_keyword_with_its_st
 		var names: Array = []
 		for e in kind["entries"]:
 			names.append(str(e[0]))
+			var lines := str(e[1]).split("\n")
+			var at := 0
 			for kw in e[3]:
 				held += 1
 				assert_eq(str(db.vocabulary[kw]["glossary"]), str(e[2]), "%s sits in its status's entry" % kw)
+				# One name for both (Ryan, 30 November: "merge the 'one thing listed twice'"): the
+				# keyword's lines on top, a block under its name, then the status's own.
+				assert_eq(lines[at], Templates.say("term.keyword_head", {"term": db.term_name(str(kw))}), "%s heads its block in %s's entry" % [kw, e[0]])
+				for kl in Templates.with_self(str(db.vocabulary[kw]["codex"]), {"self": Templates.say("self.none")}).split("\n"):
+					at += 1
+					assert_eq(lines[at], EntryReadout.BLOCK_MARK + kl, "%s's line, indented under its name" % kw)
+				at += 1
+			if not (e[3] as Array).is_empty():
+				assert_eq("\n".join(lines.slice(at)), Templates.with_self(str(db.vocabulary[str(e[2])]["codex"]), {"self": Templates.say("self.none")}), "then %s's own lines" % e[0])
 		var sorted := names.duplicate()
 		sorted.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 		assert_eq(names, sorted, "%s runs in its names' order" % kind["title"])
@@ -275,9 +286,29 @@ func test_the_keywords_list_heads_each_term_with_its_icon_in_its_colour() -> voi
 				assert_eq(w.get("ink"), Terms.colour(str(l["term"])), "%s in its colour" % l["text"])
 			for each in (c as EntryReadout).lines:
 				if str((each as Dictionary).get("style", "")) == "term":
-					heads += 1   # an entry's own, and a keyword's listed with its status
-	assert_eq(heads, _listed(ContentDB.load_default()).size(), "a head a term")
+					heads += 1   # one an entry: a keyword merged into its status's has none of its own
+	var entries := 0
+	for kind in PauseMenu.glossary(ContentDB.load_default()):
+		entries += (kind["entries"] as Array).size()
+	assert_eq(heads, entries, "a head an entry")
 	menu.free()
+
+
+## A full stop glued to a term never starts a row alone (the keywords list's Jammed, 30 November):
+## it hangs past the edge instead, at any width.
+func test_a_full_stop_after_a_term_never_wraps_alone() -> void:
+	var line := "Resolve: The component shown by each Frame hit gains Jammed. Then Brittle, then Exposed."
+	for width in range(160, 640, 4):
+		var r := EntryReadout.new()
+		r.set_lines([EntryReadout.prose_line(line, 17)], float(width))
+		var starts := {}
+		for w in r._words:
+			var top := float(w["top"])
+			if not starts.has(top) or float(w["x"]) < float(starts[top]["x"]):
+				starts[top] = w
+		for top in starts.keys():
+			assert_false(EntryReadout._is_punctuation(str(starts[top]["text"])), "no row starts with %s at width %d" % [starts[top]["text"], width])
+		r.free()
 
 
 ## The keywords list files every status by what it is to its unit (Ryan, 9 November), and a term's

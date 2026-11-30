@@ -152,7 +152,7 @@ document's job and every command are in `README.md`.
   every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
   Then the keywords list trimmed to the shared words on his word of 30 November ("The glossary
   should be the place for holistic learning ... It also spoils hidden or undiscovered content";
-  the bible's row): 47 entries from 119, each keyword that lays a status in that status's entry;
+  the bible's row): 47 entries from 119, each keyword that lays a status merged into that status's entry (his "merge the 'one thing listed twice'"), the Corrupt keyword renamed Corrupted to follow the standard's rule 16 (his word);
   a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
   kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. Not
   yet on the hangar. The Macaque's chips and text wait for his play (the to-do).
@@ -192,7 +192,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1623 tests, 411,300 checks, green on Godot 4.8-beta4 (30 November, the keywords list trimmed to the shared words). The runner fails a run
+- Tests: 1624 tests, 411,647 checks, green on Godot 4.8-beta4 (30 November, each keyword merged into its status's entry). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).

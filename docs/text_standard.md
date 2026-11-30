@@ -201,6 +201,7 @@ Not Ablate 1. It's shorthand for 'Apply N stacks of Ablate.'"). "×" only means 
 weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
 - "Grants Empowered ×2" → "The target gains 2 Empowered"
 - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
+- "Corrupt 2" → "Corrupted 2" (his word of 30 November: "Corrupt can get changed into Corrupted to follow the convention"): the keyword wears the name of the status it lays, as Ablate, Brittle and Cryo do.
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
 "2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Built on the

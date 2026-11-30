@@ -38,6 +38,7 @@
   {"id": "target.every_other_ally_unready", "text": "Target: Every Other Frame yet to act", "fills": []},
   {"id": "term.count", "text": "{term} {n}", "fills": ["term", "n"]},
   {"id": "term.stacks", "text": "{n} {term}", "fills": ["n", "term"]},
+  {"id": "term.keyword_head", "text": "{term}:", "fills": ["term"]},
   {"id": "readout.apply", "text": "{keyword} {where}", "fills": ["keyword", "where"]},
   {"id": "readout.apply_n", "text": "{keyword} {n} {where}", "fills": ["keyword", "n", "where"]},
   {"id": "gate.any_status", "text": "on a Sprite carrying a status", "fills": []},

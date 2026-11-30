@@ -275,8 +275,8 @@ static func _build() -> void:
 
 ## A keyword's verb forms as shown text writes them: "Exposes", "Exposing"; "Suppresses".
 static func verb_forms(name: String) -> Array[String]:
-	if name.contains(" "):
-		return []
+	if name.contains(" ") or name.ends_with("ed"):
+		return []   # a name of two words, or one already the status's word (Corrupted lays Corrupted)
 	var stem := name.substr(0, name.length() - 1) if name.ends_with("e") else name
 	var s := name + ("es" if name.ends_with("s") or name.ends_with("sh") or name.ends_with("ch") or name.ends_with("x") else "s")
 	return [s, stem + "ing"]

@@ -528,7 +528,7 @@
   {
    "id": "corrupt",
    "category": "keyword",
-   "name": "Corrupt",
+   "name": "Corrupted",
    "codex": "Resolve: The component shown by each Frame hit gains {N} Corrupted per hit.",
    "status": "implemented",
    "glossary": "corrupted",
