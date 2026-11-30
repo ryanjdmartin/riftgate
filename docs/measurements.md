@@ -13395,3 +13395,17 @@ taken the same day), beside the same tank at armour 1 with no lock and no Drone:
 49, the Fell Rider 29 for 45, the Old Man 46 for 71 (won 96% for 58%), the Treant's grove 11 for
 14, the Goblin horde 10 for 10.
 
+
+## 30 November: the White Rhino on the runner, built, a direction
+
+`tools/balance.gd -- --seeds 30 --rows white_rhino,echidna,wild_boar` at `c607809a` (the kit in
+the engine and the bot's price for it: the field read as a Lure's turn, the lock's Suppress through
+the Enforcer, the Drone's set-up), random and greedy, every machine alone against the 101 packs.
+Row means, a direction at 30 seeds a cell (about 2 points of band over 101 packs): the White Rhino
+29.8 / 41.0, the Wild Boar 33.0 / 42.5, the Echidna 40.6 / 49.3. The greedy bot spends the Polarity
+Inversion Field as often as each gun (29% of its spends, the Ankle Mortar and the Rivet Gun 29%
+each, the Shoring Jack 11%), and its fights run long (the Treant 40.5 rounds greedy). Alone is the
+read that cannot see the kit's work: a lock that holds a Sprite on itself and halves its blows
+keeps nothing off an ally it has none of, so the read says the bot plays the kit and that alone it
+sits beside the tier's other tank, and nothing about its worth to a squad (a team row's question,
+for the numbers pass).
