@@ -1149,7 +1149,7 @@ func _refresh(save: bool = true) -> void:
 	_view_foe.clear()
 
 	var targets: Array[Foe] = []
-	var support: Array[Skirmish.MechState] = []   # the machines a dragged shield, vent or buff may land on
+	var support: Array[Skirmish.MechState] = []   # the machines a dragged buff may land on
 	var seconds: Array = []   # a pending Swap's second targets: foes and empty slots (Vector2i)
 	if not _pending.is_empty():
 		seconds = _swap_seconds()
@@ -3204,7 +3204,7 @@ func _heat_hook(before: Array) -> String:
 ##   a blow that kills: the foe's short death where the blow lands, her line right after it
 ##     (Ryan, 9 October: at the landing she was early and buried, the death being the
 ##     machine's then; a foe's own is under a second);
-##   a shield, a buff or a vent: before it, the same as a blow;
+##   a buff (an Integrated shield or vent alike): before it, the same as a blow;
 ##   heat pushed past a mark: the warning in place of any of those, where the blow lands
 ##     (the damage applied), or after the death on a kill.
 ## The die that wins the fight has none of her.

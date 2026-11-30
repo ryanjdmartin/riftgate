@@ -1321,7 +1321,7 @@ func blow_on(ms: MechState, amount: int, source: Foe, shield: int, barrier: bool
 	return r
 
 
-## Machines a shield, a vent or a buff may be spent on: itself, its allies, or both, as the
+## Machines a buff may be spent on (an Integrated shield or vent alike): itself, its allies, or both, as the
 ## component says (Ryan, 26 September: not every shield reaches an ally). Live machines only,
 ## and only those the spender reaches (is_out): no ally spends on a Swallowed machine, and none
 ## on a Phased one but a Phased ally, so no buff, mend, cleanse, shield or second grant of
@@ -2511,8 +2511,8 @@ func _mark_roll() -> void:
 		roll_marks.append(log.size())
 
 
-## Whether die `mech_index` may be spent on `target` now (a Foe for an attack, a MechState or
-## null for a shield, a vent or a buff): the checks `assign` makes before it acts, changing nothing. The
+## Whether die `mech_index` may be spent on `target` now (a Foe for a weapon or a debuff, a MechState or
+## null for a buff): the checks `assign` makes before it acts, changing nothing. The
 ## screen asks it while a die is dragged, for the hover over a valid target.
 func can_assign(mech_index: int, target) -> bool:
 	if state != State.ASSIGN or mech_index < 0 or mech_index >= mechs.size():

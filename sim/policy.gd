@@ -4,7 +4,7 @@ extends RefCounted
 ## A player for the headless skirmish, so balance can be measured at a scale nobody can play
 ## by hand (Ryan, 25 September). A ladder of skill rather than one bot, because a win rate
 ## means nothing on its own and a band means something:
-##   RANDOM  never rerolls, spends every die on any legal target, shields and vents itself.
+##   RANDOM  never rerolls, spends every die on any legal target, its buffs on itself.
 ##           The floor: a fight random play wins is too easy, no argument.
 ##   GREEDY  reads the forecast (Skirmish.forecast: the blows the screen's round preview shows,
 ##           summed by hand, without what only playing the round finds, a heal or a last act)
@@ -12,7 +12,7 @@ extends RefCounted
 ##           die's average. A competent new player. It cannot see anything the player cannot.
 ##   BLIND   the tests' blind play (the bible's section 2: "a team that spends each die on the
 ##           nearest foe"): the greedy's rerolls, then every weapon and debuff on the nearest foe in
-##           reach and every shield, vent and buff on its own machine, holding only what would overheat
+##           reach and every buff on its own machine, holding only what would overheat
 ##           or wreck it. The floor the coordination gap is read from (22 October).
 ##   PLANNER plans two rounds (the stock pass's second chunk, 22 October): at every spend it
 ##           rolls out the greedy's best few candidates (a copy of the fight, the spend made,
@@ -634,8 +634,8 @@ func _blind_round(sk: Skirmish) -> void:
 
 
 ## Where blind play spends a die: a weapon or a debuff on the nearest foe in reach (the front rank before the
-## back, left before right), a swap's second on the first it may take; a shield, a vent or a buff
-## on its own machine where it may land there, else the first ally; a blank discarded. Nothing
+## back, left before right), a swap's second on the first it may take; a buff on its own
+## machine where it may land there, else the first ally; a blank discarded. Nothing
 ## where its heat would cross the maximum or its bite wreck the machine, the gauge being
 ## in view.
 func _blind_pick(sk: Skirmish, i: int) -> Dictionary:
@@ -669,8 +669,8 @@ func _blind_pick(sk: Skirmish, i: int) -> Dictionary:
 
 
 ## Every legal spend of one mech's showing entry, scored: {mech, target, score}. A blank is
-## one option worth nothing; an attack has one per foe in reach; a shield or a vent has one
-## per live machine.
+## one option worth nothing; an attack has one per foe in reach; a buff has one per live
+## machine it may land on.
 func options_for(sk: Skirmish, i: int) -> Array:
 	var out: Array = []
 	var ms: Skirmish.MechState = sk.mechs[i]
@@ -1982,7 +1982,7 @@ static func _kill_odds(outcomes: Array, hp: int) -> float:
 	return p
 
 
-## A shield, a vent or a buff spent by `ms` on `who`: what it does where it lands, what a
+## An entry spent by `ms` on the machine `who` (a buff; an Integrated shield or vent alike): what it does where it lands, what a
 ## cleanse clears there, and what a volatile bite costs.
 func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState, f: Face) -> float:
 	var score := 0.0
@@ -2051,7 +2051,7 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 		score += float(mini(n, ms.ammo_max - ms.ammo)) * ammo_worth(sk, ms)
 	if f.heat > 0:
 		score -= heat_cost(sk, ms, f)
-	score -= rage_cost(sk)   # a shield, a vent or a buff feeds a raging foe (3 November)
+	score -= rage_cost(sk)   # a spend on a machine feeds a raging foe (3 November)
 	score += rapid_worth(ms, f, second_action(sk, ms, f))   # a plain Rapid entry's action again (4 November)
 	return score - volatile_cost(sk, ms, f) - cooldown_cost(ms, f, score)
 

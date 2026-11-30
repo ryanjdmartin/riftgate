@@ -1466,7 +1466,7 @@ func muzzle_px(cid: String) -> Vector2:
 	return Vector2(_model_rect.get_center().x, _model_rect.position.y + _model_rect.size.y * 0.3) / density
 
 
-## A piece of equipment used (a shield, a buff, a vent): one built in moves with its slice of an act
+## An entry used on a machine (a buff; an Integrated shield or vent alike): one built in moves with its slice of an act
 ## where the model names one (its sidecar's `fires`; Ryan's go of 3 November: the Puffin's Ionizer
 ## sweeping its dish, the Giant Petrel's booster banks burning and its uplink swinging onto an ally).
 ## True when it plays.
