@@ -3138,9 +3138,7 @@ func test_reboot_wears_the_pieces_word_and_cancel_while_it_is_up() -> void:
 func test_a_sapped_foe_wears_its_chip() -> void:
 	var s := _screen(5)
 	var foe: Foe = s.sk.front[0]
-	var gained := {}
-	var turned := {}
-	s.sk._land_rider(foe, "sapped", 2, gained, turned)
+	s.sk._close_lays(_lays_of(s.sk, foe, "sapped", 2))
 	var found := false
 	for r in s._foe_rows(foe):
 		if r is Array and r.size() >= 3 and str(r[0]) == "sap" and str(r[1]) == "-2":
@@ -3235,3 +3233,10 @@ func test_an_offhand_rides_its_entry_as_a_rail_chip_and_wears_none_on_its_machin
 	s.setup(sk)
 	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains(str(Effects.STATUS["offhand"]["name"]))), "the machine wears no chip for its offhand")
 	s.free()
+
+
+## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
+static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.Lays:
+	var lays := Skirmish.Lays.new()
+	sk._lay(foe, sid, n, lays)
+	return lays

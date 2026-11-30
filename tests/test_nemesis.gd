@@ -209,7 +209,7 @@ func test_out_of_its_rage_a_fist_is_a_plain_swing_that_cools_its_machine() -> vo
 	ms.heat = 5
 	ms.face_index = 2
 	assert_false(Effects.effective_face(u, ms.face()).has(Face.Keyword.INSTANT), "calm: no Instant")
-	assert_eq(Policy.heat_of(ms, ms.face()), -3, "the bot reads its cooling as heat off")
+	assert_eq(Policy.heat_of(sk, ms, ms.face()), -3, "the bot reads its cooling as heat off")
 	assert_true(sk.assign(0, foe), "a swing")
 	assert_eq([ms.heat, foe.hp], [2, 895], "five, and three off its five")
 	assert_true(ms.assigned, "its turn spent")

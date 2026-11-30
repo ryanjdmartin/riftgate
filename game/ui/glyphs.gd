@@ -339,6 +339,27 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				c + Vector2(s * 0.22, s), c + Vector2(-s * 0.22, s), c + Vector2(-s * 0.22, s * 0.15), c + Vector2(-s, -s * 0.8),
 			]), color, width)
 			ci.draw_line(c + Vector2(-s * 0.55, -s * 0.35), c + Vector2(s * 0.55, -s * 0.35), color, width * 0.7)
+		"invert":
+			# Invert and Inverted Polarity (the White Rhino's Polarity Inversion Field, 27 November): a
+			# horseshoe magnet, its two poles up, a shoe across each pole's tip, and a short bar in the
+			# gap between them for the field it throws.
+			var r := s * 0.5
+			var mid := c + Vector2(0.0, s * 0.25)
+			ci.draw_arc(mid, r, 0.0, PI, 14, color, width)
+			for side in [-1.0, 1.0]:
+				var top := c + Vector2(side * r, -s * 0.75)
+				ci.draw_line(mid + Vector2(side * r, 0.0), top, color, width)
+				ci.draw_line(top + Vector2(-s * 0.22, 0.0), top + Vector2(s * 0.22, 0.0), color, width * 1.2)
+			ci.draw_line(c + Vector2(-s * 0.18, -s * 0.45), c + Vector2(s * 0.18, -s * 0.45), color, width * 0.8)
+		"drone":
+			# The Enforcer (the White Rhino's Drone, 27 November): its twin-boom drone from above, two
+			# fans side by side, the pod between them drawn forward to a point, and a boom back from
+			# each fan to its tailplane.
+			for side in [-1.0, 1.0]:
+				ci.draw_arc(c + Vector2(side * s * 0.48, s * 0.05), s * 0.38, 0.0, TAU, 14, color, width)
+				ci.draw_line(c + Vector2(side * s * 0.42, s * 0.45), c + Vector2(side * s * 0.36, s * 0.92), color, width * 0.8)
+			ci.draw_line(c + Vector2(-s * 0.42, s * 0.92), c + Vector2(s * 0.42, s * 0.92), color, width * 0.8)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.1, s * 0.4), c + Vector2(0.0, -s * 0.95), c + Vector2(s * 0.1, s * 0.4)]), color, width)
 		"needle":
 			# A Sonic Needle (the Echidna's, 20 November): a spike driven point down, a narrow head at
 			# its foot, and two rings of sound off either side of its shaft.
@@ -388,6 +409,22 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			]), color, width)
 			ci.draw_line(c + Vector2(-s * 0.95, s * 0.9), c + Vector2(-s * 0.35, s * 0.9), color, width * 0.9)
 			ci.draw_line(c + Vector2(s * 0.35, s * 0.9), c + Vector2(s * 0.95, s * 0.9), color, width * 0.9)
+		"gas":
+			# A cloud: three bumps over a flat foot (the Cottonmouth's Volatile Gas, 27 November, a
+			# debuff that turns into another as the round ends). No other mark is a cloud.
+			ci.draw_arc(c + Vector2(-s * 0.42, s * 0.12), s * 0.36, PI * 0.5, PI * 1.62, 14, color, width)
+			ci.draw_arc(c + Vector2(s * 0.02, -s * 0.18), s * 0.48, PI * 1.1, PI * 1.9, 14, color, width)
+			ci.draw_arc(c + Vector2(s * 0.45, s * 0.14), s * 0.34, PI * 1.32, PI * 2.5, 14, color, width)
+			ci.draw_line(c + Vector2(-s * 0.42, s * 0.48), c + Vector2(s * 0.45, s * 0.48), color, width)
+		"caustic":
+			# A drop over a pitted plate: the round belly of a falling drop with its point up, and a
+			# broken line under it (the Cottonmouth's Caustic Coating, 28 November: it eats the armour
+			# off its hits). No other mark is a drop.
+			ci.draw_arc(c + Vector2(0.0, s * 0.08), s * 0.36, PI * -0.15, PI * 1.15, 14, color, width)
+			ci.draw_line(c + Vector2(-s * 0.32, -s * 0.06), c + Vector2(0.0, -s * 0.62), color, width)
+			ci.draw_line(c + Vector2(s * 0.32, -s * 0.06), c + Vector2(0.0, -s * 0.62), color, width)
+			ci.draw_line(c + Vector2(-s * 0.62, s * 0.66), c + Vector2(-s * 0.18, s * 0.66), color, width)
+			ci.draw_line(c + Vector2(s * 0.18, s * 0.66), c + Vector2(s * 0.62, s * 0.66), color, width)
 		"cryo":
 			# A snowflake: six arms, each with a fork near its tip (Cryo, the Polar Bear's mark,
 			# 20 October; its glyph from 21 October, the keyword and the foe's chip alike). The web

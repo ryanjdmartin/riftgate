@@ -22,7 +22,14 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     the field, the timer, the tears and the seam's creep, the Fractures and their elites
   - `face.gd`, `die.gd` die entries and dice; `foe.gd` an enemy inside a skirmish
   - `skirmish.gd` the dice skirmish: two ranks of foes fed from a pool, reach, keywords, heat,
-    shields, the reboot, the outcome
+    shields, the reboot, the outcome. A fight reads an entry through `entry_in_use` alone (the
+    use, the die, the screen and the bot; `tests/test_pipeline.gd` holds them to it), and a use
+    runs in the text standard's events: `_commit`, `_take_effect` (its hits in `hit_order`, the
+    marks each lays in `hit_marks`, queued in `RIDER_ORDER`), `_resolve`, `_after_use`. Every mark
+    the team lays on a Sprite lands through `_lay` (the Ward asked there alone), every act of a
+    Sprite's on a Frame asks `turned_by`, a hit's number and what a Sprite takes of it are
+    `hit_number` and `hit_taken` (`plain_hit` for a hit no use makes), and the bot reads ahead
+    through the same: `lay_gain` and `use_gains` (`tests/test_lays.gd` holds them to what lands)
   - `effects.gd` the one pipeline every number is read through: base plus every live modifier
     with a scope and a source, and the passive triggers and effects the engine runs
   - `content_db.gd` loads and validates `content/*.json`, builds dice, machines and foes
@@ -87,8 +94,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
     `reboot_probe.gd`, `behaviour_trace.gd`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
-  - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`,
+  - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
+    `lure_duel_model.py`
+  - Pictures: `screenshot.gd`, `die_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
@@ -381,6 +389,7 @@ python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a ti
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
+python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns
 
 # how often each foe special fires: every third starter trio against each domain's formation,
 # each boss and each hero alone, as built or with a condition named in OPENED read as true;
@@ -420,7 +429,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # confirm, lock, touch, pair, pair_spread (RIFTGATE_FOES=gel:2,goblin:3), swaphome, acquire,
 # strike, enemyturn, plaque, lure_all, rage, repick (RIFTGATE_FOES=wolf:3), columns
 # (RIFTGATE_FOES=goblin:4,mandragora:4), chips, essence (RIFTGATE_TEAM=ammit,badger), stores
-# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, swallowed, undo, reboot,
+# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal.
@@ -491,6 +500,8 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_PULSE_DEBUG      END TURN pulsing, on the map and in a fight (any run)
 #   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's armaments one at a time (any run)
 #   RIFTGATE_ACT_DEBUG        one foe after another lit as the acting foe (skirmish)
+#   RIFTGATE_DRONE_DEBUG      every White Rhino's Enforcer kept busy: out of the bay, round one Sprite after another with a zap each lap, home every fourth hop (skirmish)
+#   RIFTGATE_FIELD_DEBUG      the first White Rhino's field held on one Sprite after another, a few seconds each, its beam reaching out and fading, its hull swung halfway through each hold under the held turret (skirmish)
 #   RIFTGATE_RAGE_DEBUG       every machine with a rage form (the Nemesis) opens each turn at its heat maximum, so it rages every turn (skirmish)
 #   RIFTGATE_PREY_DEBUG       the predator sense kept on (skirmish)
 #   RIFTGATE_PLAQUE_DEBUG     the plaque with one move name after another (skirmish)
@@ -528,7 +539,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 
 ```sh
 # the machines from their code (tools/lowforge/models_low.py), then the import
-tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger kite clydesdale baboon polar_bear wild_boar prairie_dog dingo buzzard nemesis ammit stingray puffin funnel_web skua needletail storm_petrel giant_petrel musk_ox cassowary cottonmouth swallowtail whip_scorpion mole macaque echidna
+tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger kite clydesdale baboon polar_bear wild_boar prairie_dog dingo buzzard nemesis ammit stingray puffin funnel_web skua needletail storm_petrel giant_petrel musk_ox cassowary cottonmouth swallowtail whip_scorpion mole macaque echidna white_rhino white_rhino_drone
 tools/spriter/.venv/bin/python tools/lowforge/forge.py build gate wall
 tools/spriter/.venv/bin/python tools/lowforge/forge.py build cache_derelict cache_carcass cache_relic
 tools/spriter/.venv/bin/python tools/lowforge/forge.py shapes   # the silhouette classes a swapped component wears, in every maker's metal
@@ -552,15 +563,17 @@ godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -
 RIFTGATE_FIT="1:photosphere_lance,4:blazethrower" godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -- badger minerva fit.png front 480 480   # wearing swapped components on its mounts ("2:" bares one); RIFTGATE_FORM=<form> holds a form the model has
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/act_shot.gd -- badger minerva test_claw 1.4 claw.png front   # one act frozen 1.4 s in; "gait 0.5" a stride, "lose 3" its slump, "fire:spotting_flare 2.9" that weapon after it fires; RIFTGATE_HEAT=1 its heat glow at its maximum
 godot --path . --resolution 360x640 -s tools/gait_clip.gd -- clydesdale wainwright_sutler clip/clydesdale 8 front 480x400 trot   # a machine walking at its map pace, every frame a PNG; then ffmpeg -framerate 30 -i clip/clydesdale_%04d.png -pix_fmt yuv420p clydesdale.mp4
+RIFTGATE_TEAM=white_rhino,badger RIFTGATE_DRONE_DEBUG=1 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 360x640 -s tools/skirmish_clip.gd -- clip/drone 12 0,60,720,900   # the skirmish screen played, every frame a JPG (cropped to a design rect); then ffmpeg -framerate 30 -i clip/drone_%04d.jpg -pix_fmt yuv420p drone.mp4
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/fit_sheet.gd -- fit_sheet.png [polar_bear buzzard] [--cell 220]   # every machine's stock, then each class on all its mounts; run it after a model's mounts change
 # a proposal's look test (tools/lowforge/looks/, never content): built like a unit, rendered at a
 # set yaw and pitch, then its art/models/ files deleted again
 $BPY_PYTHON tools/lowforge/looks/build_look.py -- --model wslook_deck --out art/models/wslook_deck.glb --tiles /tmp/tiles
-godot --path . --resolution 360x640 -s tools/lowforge/looks/look_shot.gd -- wslook_deck wainwright_sutler deck.png 180 75 520 520
+godot --path . --resolution 360x640 -s tools/lowforge/looks/look_shot.gd -- wslook_deck wainwright_sutler deck.png 180 75 520 520   # a joint and degrees after the size shoot it with that joint aimed to its left (a turret traversed)
 # a look round's sheet in one command (15 November): each model a look module's SHEET names is built, imported and rendered at
 # each view it lists, laid out under its labels into the module's sheet under docs/looks/, and the built models deleted again; a
 # new round is a new file in that folder (its LOOKS and its SHEET), found by build_look.py itself. --project <a copy of the
-# project> builds, imports and renders there, so several rounds built side by side never meet in one import
+# project> builds, imports and renders there, so several rounds built side by side never meet in one import; a view written
+# (label, yaw, pitch, {joint: degrees}) is shot with that joint turned, as the game aims a turret
 $BPY_PYTHON tools/lowforge/looks/sheet.py siege_looks
 
 # the map tokens and the contact sheet from the grids in docs/sprites-enemies.html into art/foes, then the import

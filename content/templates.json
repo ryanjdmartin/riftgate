@@ -59,6 +59,7 @@
   {"id": "rule.ignores_barrier", "text": "Ignores Barrier", "fills": []},
   {"id": "rule.swaps", "text": "Swap", "fills": []},
   {"id": "rule.webs", "text": "Resolve: The target gains {status}.", "fills": ["status"]},
+  {"id": "rule.drone_suppress", "text": "Resolve: Apply Suppressed to the Sprite with {self}'s Enforcer", "fills": ["self"]},
   {"id": "rule.spills", "text": "Damage past a kill in the front rank spills into the Sprite behind.", "fills": []},
   {"id": "rule.self_ablate", "text": "Resolve: Gain {n} {status}.", "fills": ["status", "n"]},
   {"id": "rule.self_vent", "text": "Resolve: Lose {n} Heat.", "fills": ["n"]},

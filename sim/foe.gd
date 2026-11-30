@@ -154,10 +154,13 @@ func armour_total() -> int:
 
 
 ## The armour a blow of this entry meets: none for a piece that ignores armour, a rule written
-## on it (Ryan, 15 November, where the Breach keyword stood), else the armour standing. A spill
-## is plain damage and meets it.
+## on it (Ryan, 15 November, where the Breach keyword stood), else the armour standing less what
+## its hits pierce (Caustic Coating's, a stack a point: Face.pierces). A spill is plain damage and
+## meets it.
 func armour_for(f: Face) -> int:
-	return 0 if f != null and f.ignores_armour else armour_total()
+	if f != null and f.ignores_armour:
+		return 0
+	return maxi(0, armour_total() - (f.pierces if f != null else 0))
 
 
 func on_field() -> bool:
@@ -218,7 +221,8 @@ func damage_of(a: Dictionary, extra: int = 0) -> int:
 	# A swarm blow grows with the foe's kin on the field: the ghoul's threat is its numbers.
 	var swarm := int(a.get("swarm", 0)) * kin
 	var grudged := int(a.get("per_kill", 0)) * grudge
-	return maxi(0, base_damage_of(a) + Effects.foe_attack_bonus(self) + extra + swarm + grudged)   # never below nothing (a Sapped foe's)
+	var blow := base_damage_of(a) + Effects.foe_attack_bonus(self) + extra + swarm + grudged
+	return maxi(0, floori(blow * Effects.foe_attack_scale(self)))   # never below nothing (a Sapped foe's); a multiply (Inverted Polarity's half) after the adds, rounded down
 
 
 ## The number a move's blow starts from: the foe's attack, or for a move whose `power` names a

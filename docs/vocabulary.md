@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 217 implemented, 5 planned, 0 idea.
+Status: 223 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -111,6 +111,7 @@ Cannot be used without Ore. | implemented |
 | **Suppress** | Resolve: Each Sprite hit gains Suppressed. | implemented |
 | **Brittle** | Resolve: Each unit hit gains {N} Brittle per hit. | implemented |
 | **Sap** | Resolve: Each Sprite hit gains {N} Sapped per hit. | implemented |
+| **Volatile Gas** | Resolve: Apply {N} Volatile Gas per hit to each Sprite hit. | implemented |
 | **Chain** | Resolve: All Sprites with Shock lose {N} HP. | implemented |
 | **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round. | implemented |
 | **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
@@ -119,6 +120,7 @@ Cannot be used without Ore. | implemented |
 | **Corrupt** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
+| **Invert** | Resolve: Apply {N} Inverted Polarity to the target. | implemented |
 
 ## Status
 
@@ -139,6 +141,7 @@ Turn End: Remove Seared. | implemented |
 | **Sapped** | Attacks Gain:
   Hit: -1 damage dealt per stack ({N}).
 Turn End: Remove all Sapped. | implemented |
+| **Volatile Gas** | Round End: Transform into another random debuff. | implemented |
 | **Exposed** | All armour is negated.
 Exposed Sprites can be targeted regardless of reach.
 Sprites are forced to target an Exposed Frame at round start.
@@ -175,6 +178,8 @@ Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented |
 | **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented |
+| **Caustic Coating** | Weapons Gain:
+  Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage. | implemented |
 | **Spun Up** | Weapons Gain:
   Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented |
 | **Ricochet** | Weapons Gain:
@@ -282,6 +287,13 @@ Resolve: If hit, the Mole gains 1 Momentum. | implemented |
 Burrowed: Remove Drill Out. | implemented |
 | **Sonic Needle** | Conducts Chain.
 At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | implemented |
+| **Inverted Polarity** | Targets only the Frame that applied it.
+Affects only that Frame and itself.
+Cannot be targeted, damaged, or affected in any way by units other than that Frame.
+Deals half damage, rounded down.
+Turn End: Reduce stacks by 1.
+Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phased. | implemented |
+| **Enforcer** | A Frame's Enforcer is on it. | implemented |
 
 ## Formation
 
@@ -449,6 +461,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Swap** (implemented): A keyword until 15 November (Ryan: "Can be unique text, not a keyworded rider"): the piece's own rule, `swaps` on its entry, its mark kept on the die.
 - **Brittle** (implemented): Its number rides on the face beside the keyword (brittle), and the validator asks for it. Flak on our side and Crush on the foes' until 15 November, one word on both since (Ryan: "Crushed and flak - agreed, brittle"). The word names the state, so a piece that lays it reads Brittle 2 and the Flak pieces keep their names; a verb for it is his to pick if he wants one. A session's draft, his to write.
 - **Sap** (implemented): The keyword that lays Ryan's Sapped (11 November), first on the Baboon's Redshift Emitter.
+- **Volatile Gas** (implemented): The keyword that lays Ryan's Volatile Gas (27 November), first on the Cottonmouth's Volatile Gas Canister: "On Hit: Apply 1 Volatile Gas", in the standard's form (riders land at Resolve). Its number rides on the face beside it (volatile_gas), as Sap's does. The name shares its first word with Volatile, the hull cost a component prints; the text's matcher takes the longer name first.
 - **Juggernaut Drive** (implemented): Ryan, 11 November: "After gaining Barrier, its next weapon attack gains Breach. The next attack breach will need to be represented by a purgeable buff, I'd just call it 'Juggernaut Breach.'" 15 November, Breach cut on our side: 'Change to explicit "ignores armour."', so the state shows under the passive's own name and the word Breach is gone from the game.
 - **Numbed** (implemented): Ryan's clock (2 November): the chip reads as the rounds until it can be stunned again, so the stacks land after the decay phase; a stun lock costs its resist and one every round, so an all-in stun team can brute-force a boss at a price, and a Purge is the other key. The resist numbers are placeholders (content's resist; the bosses' by hand).
 - **Paradox** (implemented): The count is a placeholder (Ryan, 11 November: "we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole"); a stack a debuff stack since that day, at five.
@@ -470,6 +483,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Pinned** (implemented): Ryan, 11 November: "The Flak pin should be its own status that gets applied for one turn. I assume we're going to want a similar one for burning as well." Pinned Flak until 15 November, and what it holds Brittle since; the name is his ("Just \"Pinned.\"").
 - **Seared** (implemented): Ryan, 11 November: coded in beside Brittle's pin, "since the Mastema will want it as a fitted piece, if nothing else". No piece lays it yet. The name is his, 15 November: "Rename 'Seared.'"
 - **Sapped** (implemented): Ryan, 11 November: "I'd like to code in Weaken ... Weaken (debuff): Deals 1 less damage per stack with attacks ... Weaken can apply to both sides, it's not a bad soft CC from the foes to apply"; then "Weaken can change till after it's next turn then, instead of round end. Let's use Sapped." So a foe's Sapped laid in its turn reaches the machine's next attack.
+- **Volatile Gas** (implemented): Ryan, 27 November: "Volatile Gas (Debuff): Round End: Transform into another random debuff." His implementation rules, not for the player: "Can be any debuff that players can use, including exclusive ones like Vitriol where they make sense"; "if a non stacked debuff exists on a unit already (like shock), don't choose that one. Otherwise, everything is fair game and stacks"; "Suppress is obviously the high roll. If it's too easy, then we remove it"; and "it's fair to include conditional statuses if the condition is met. So pinned if the sprite hit has Brittle, sonic needle if the echidna is in the fight and functional, etc. Paradox if the baboon is present and functional, then." Built so: each stack draws its own debuff, each as likely, after every other end-of-round effect, from Ablate, Brittle, Cryo, Sapped, Shocked, Exposed, Suppressed and Vitriol, with Pinned on a Sprite carrying Brittle, Seared on one carrying Ablate, a Sonic Needle while the Echidna that lays them is in the fight and reaches it, and Paradox while a machine with the meter does; never one it carries that does not stack, nor one it is immune to; each lands as the team's mark does (a Ward turns it away). Left out, a session's lean: the Mine (its blast is the hit that laid it), the Web Bomb's mark (the high roll twice over), and the Mole's drill forms (their condition is the drill being in that Sprite). The round's preview draws nothing.
 - **Exposed** (implemented): The id is exposure, since exposed names the formation word (and named an aim of the foes' until 17 November); a machine's is exposure_mech in the engine. The machine's half is Ryan's of 15 November, built 16 November: "all armour of all kinds"; "Exposed does not strip the petrel's resistant shield"; "keep the logic where enemies don't try and overkill. That helps keep it fair. So the whole field targets up until predicted death, then the rest pick intent targets as normal"; "Exposed sets the intents, everything after proceeds as normal"; "Lure wins". A session's reads where his words give none: a countdown's pick carried from the round before holds, and a machine out of reach (Phased as the round ended) draws nothing. Still his: whether a machine that stands Exposed may be marked again; built as no, so the whole field's fire comes every other round at most. The aim content called exposed went on 17 November with every aim of a foe's own. The machine's text is a session's draft, his to write.
 - **Empowered** (implemented): Every grant is one status on the machine and the stacks add up. A halving rule has no duration, so a buff component grants stacks and no rounds. The name is a placeholder. It halves at END TURN since 16 November (Ryan: "Empowered should decay at the end of turn, clearly, not end of round"), so what a machine gains in the enemy's turn it carries whole into its next; at the round's end until then. One term for both sides since 26 November (Ryan: "'Both' empowereds? There should be only one."): the foes' Empowered, the engine's kindled (an add on a foe's attack where a machine's is an add on its attack's damage), reads as this entry (Terms.ALIASES).
 - **Sealed** (implemented): One chip, renewing, never stacking: the armour it grants is tied to the form. The numbers are placeholders.
@@ -485,6 +499,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Ablate** (implemented): Engine ids ablating (a foe's) and ablating_mech (a machine's). Ryan's rule, 15 November, in the place of Burning as heat on a machine: "hits shield first, I think. Pretty deadly otherwise. Bypasses armour when damaging hull"; "Tick of ablate ignores barrier yes". A Phased machine takes no point and its stack fades all the same, and a Swallowed one's stacks wait (Ryan, 16 November: "Everything ticks during phased. It doesn't take damage but it's a way of waiting out a debuff"; "Swallowed it's out of play so everything should pause"). The foes' numbers are still the ones sized as heat, his to set. A session's draft, his to write.
 - **Vitriol** (implemented): Only the funnel-web's passive lays it; a keyword that ever carries it shares the word. Whether a tick passes Guarded is the parts' question, as Ablating's is. The word Corroded is kept for a foe's damage over time on machines.
 - **Web Bomb** (implemented): The burst catches the next foe to act beside it in its rank, the one to its left when none stands to its right; on a foe already suppressed it is wasted, and each half feeds the Paradox as the Suppress keyword's does. Named for its piece and its rider no keyword since 15 November (Ryan: "I don't think the rider needs to be listed as a keyword. It's a unique effect, and the debuff can be renamed \"web bomb.\""); the id is the engine's.
+- **Caustic Coating** (implemented): Ryan, 28 November, the Cottonmouth's Stalker I: "Caustic Coating: Weapons Gain: Hit: Ignore 1 armour per stack. Then, if no armour remains, +2 damage." It lasts the skirmish (his: "because no duration is defined"). A buff, so a Purge takes stacks. The +2 is flat, once a hit, on any hit that leaves the foe no armour (an unarmoured foe's whole bite with one stack); Armour capitalised and ({N}) on the per-stack line by the text standard.
 - **Spun Up** (implemented): Ryan, 26 November: "Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers", and his line "Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})". Spent whole by the next weapon, equipment leaving it (26 October).
 - **Ricochet** (implemented): Ryan, 12 November: "Ricochet (buff): After firing a weapon, it hits the primary target 1 more time per stack, dealing 1 damage each time and applying all effects other than area keywords"; "I'm leaving what applies in the ricochets open, if applying unique effects N more times is broken, then we dial it back and explicitly say 'keywords' instead of 'effects'"; 11 November: "Lose half stacks of Ricochet on any hull damage". His first thought, a Ricochet on every foe a weapon hits, he dropped with Sweep. Claude's readings, built on his go and his to move: 1 in place of the entry's number and of its reads of the foe, the firer's adds on it; half rounded down at each blow, bite or overheat that takes hull, so a lone stack is lost; no cap; a buff a Purge takes.
 - **Essence** (implemented): Ryan's rework of 12 November, Souls then; Essence his name of 15 November ("Rename souls to Essence"). No cap by his call ("as part of the fantasy"), so it is no store, which is capped and wears a bar: an Ability, a chip with its count. The kill's flare is once a round, as it ends, when an attack of the Ammit's killed in it (Ryan, 16 November: "at the end of a round where the Ammit killed at least one enemy"); once an attack that killed from 12 November until then ("Flaring twice for an AoE is probably wrong, let's make it 'one of more killed' by an attack"), and once for each foe in the first build. The text is a session's draft.
@@ -599,3 +614,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Frozen** (implemented): Ryan, 24 November, the Glacial Mole's: "Frozen: Debuff. When any amount of Cryo would be consumed, consume 1 Numbed instead, if any, then remove Frozen"; "It gets the cooling. It is preserved regardless of numbed existing." His words, not yet signed on the Text tab.
 - **Drill Out** (implemented): Ryan, 16 November: "It returns to the Mole when it burrows, taking the debuff with it"; 18 November, "Build the toggle". The text is a session's draft.
 - **Sonic Needle** (implemented): Ryan, 20 November: "Sonic Needle - Conducts Chain. On 3 stacks, the Echidna fires Chain 2, then consume all stacks on this foe"; his answers that day: the bolt is "targeted at nothing. So the foe that hit 3 stacks and procced it would take 2 by definition", and a stack a strike. Its branches tweak it: the Spiker's sap (1 less on the foe's attacks a stack) and Chaos's bolt leaving its foe one stack in place of none (Ryan, 21 November: "reduce stacks to 1"). The text is a session's draft.
+- **Invert** (implemented): The White Rhino's Polarity Inversion Field (Ryan, 27 November: "Let's go with Polarity Inversion Field, applies Inverted Polarity."): two stacks, so its target is held the round it is set and the next; the piece goes dark for the same span (Cooldown 1), one at a time. The keyword's name, Invert, is the session's draft beside his status's; its text the session's.
+- **Inverted Polarity** (implemented): Ryan, 27 November: "Let's go with Polarity Inversion Field, applies Inverted Polarity." A field Minerva would build ("Entanglement itself is a little too high tech for Minerva ... Anything that would cause the field to isolate the two while they're connected"). Ryan, 25 November: "Only the lure tank can target the entangled target, and the entangled target can only target the lure tank." 27 November: "the entanglement shouldn't let anything out, just like it doesn't let anything in" (sealed both ways, so a hit on every Frame lands on its Frame alone, and the squad's area, Chain's ping and a Mine's blast pass it by), "two stacks that decay at the end of the sprites turn", and "the 50% damage reduction from the entangled target". Statuses already on it keep counting down and ticking. Ryan, 30 November, of the text: "its a complete isolation": no other Sprite's Cleanse or team-wide buff reaches it ("It cannot be externally Cleansed"; "It is not affected by externally applied team-wide buffs"), its own reach itself alone ("It can cleanse itself"; "Team-wide buffs it uses only affect itself"); the field breaks when its Frame leaves the fight or their Phased parts ("If the Rhino leaves the field for any reason like wreck or swallow, or flips Phased such that it no longer matches its target's state, the tether should break"); its swallow takes the Rhino while another Frame stands; its last act halves ("Last act can halve, that makes sense"). Draft text, the session's, worded after Phased's, its last line of 30 November for the breaks.
+- **Enforcer** (implemented): The White Rhino's Drone, its passive's mark (the Askari Enforcement Drone, his name of 30 November, "shortened to 'Enforcer' for gameplay text", his of 27 November) on a Sprite (Ryan, 27 November: "split the entanglement onto a component, but put the drone onto the passive. Hitting with a weapon moves the drone"): the Sprite its lock Suppresses. One of the team's marks, as the Mole's drill is (the build's reading of 30 November, put to him): a Ward keeps it off and a Sprite's Cleanse knocks it off. Draft text, the session's.

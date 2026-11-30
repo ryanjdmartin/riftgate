@@ -63,11 +63,12 @@ func test_the_maps_violets_take_their_picks() -> void:
 func test_the_page_holds_only_what_is_in_play() -> void:
 	# Ryan, 30 October: "Make sure the colours tab is simplified to only what we need": the HUD
 	# presets, the enemy's four violets and the meanings, and nothing that draws nothing (the
-	# weapons' flares carry no meaning in play and are never tuned: Ryan, 2 November).
+	# weapons' flares carry no meaning in play and are never tuned: Ryan, 2 November). The White
+	# Rhino's field joined the meanings on 30 November: its tether says which Sprite is held by which Frame.
 	var keys: Array = []
 	for s in ColourTuner.SLOTS:
 		keys.append(str(s[0]))
-	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN"], "the page's rows")
+	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD"], "the page's rows")
 
 
 func test_a_headless_run_keeps_no_picks() -> void:

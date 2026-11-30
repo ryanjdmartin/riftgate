@@ -135,8 +135,10 @@ Skirmish Start, When it would gain X, When X would be reduced, At N stacks (a co
 included: "At 0 stacks:"), X as X is gained
 (Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
 "X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
-is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). "Lasts the skirmish."
-or "Lasts the battle." is a line of its own for what never counts down.
+is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). A status
+that names no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be
+the default, and if it was the battle it would say so"); "Lasts the battle." is a line of its own
+for what lasts past it, and "Lasts the skirmish." may say the default outright.
 - "As its turn ends it halves" → "Turn End: Reduce stacks by half, rounded down."
 
 **11. A status's timing lives in its tip.** (settled 22 November: his mark, 11-A)

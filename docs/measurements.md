@@ -13359,3 +13359,119 @@ Read: against a squad with no piece that phases the rule moves little, a fight o
 formation of three, since what changed for a faded foe is its own side's help and its own
 debuffs. Its weight is in the pieces of ours that phase, and those are a test piece and a
 machine in design.
+
+## 27 November: the lure tank's split, in a model apart from content
+
+`python3 tools/lure_duel_model.py --split` and `--combo` (the model's head says what it plays and
+how far to trust it: a squad of three with no kit, rerolls or riders, the reboot as the rules have
+it, tier one's packs as content had them on 25 November), at `2cdc7888`. Cited by the bible's lure
+tank row of 27 November.
+
+- The lock alone (his rule for two rounds, nothing ending it early), hooked with no help whenever
+  it shows: the tank wrecked in 69% of the Nob's fights, the squad losing 59 hull against 46 with
+  no lock. The lock is its own downside.
+- The lock with the Drone's Suppress, the tank hooking only the Sprite its Drone is primed on and
+  its shield whole: the Nob's fight 34 hull for 46, the tank wrecked in 3%; the Old Man's won 92%
+  for 66%.
+- A weapon and then the lock in one round, on a die of the lock, one Rapid weapon and two guns:
+  8% of rounds with no reroll, 19% with one, 29% with both; 51% with two Rapid weapons, 65% with
+  three. The lock alone shows 67% of rounds with both rerolls.
+- The Drone untriggered (a Suppress every 3 or 4 rounds, a rotating or drawn debuff) does the
+  kit's work with no lock on the die (the Nob's fight 25 to 37 hull with none, 26 to 38 with it),
+  so the lure stops mattering.
+
+## 27 November: the White Rhino as settled, in the model
+
+`python3 tools/lure_duel_model.py --split`, its row "The White Rhino as settled": the lock two
+rounds on Cooldown 1, sealed both ways, its Sprite dealing half damage, the hook firing the
+Drone's Suppress, the tank at hull 36, shield 8 and armour 2, a die of four. The squad's hull lost,
+beside the same tank with no lock and no Drone: the Nob alone 29 for 46 (the others 18, the tank
+11, the tank wrecked in 1% of fights), the Fell Rider alone 27 for 43, the Old Man with two
+Needlers 43 for 68 (won 98% for 66%), the Treant's grove 10 for 13, the Goblin horde 9 for 9 (no
+hitter of 6 for the lock to take). Hooked whenever the lock shows rather than a round after the
+Drone is set: the Nob 26, the Fell Rider 22, the Old Man 34. Armour 1 for 2 adds 1 to 3 hull a
+fight; hull 32 for 36 changes nothing the model reads. At armour 1 (Ryan's tier-one Boar's,
+taken the same day), beside the same tank at armour 1 with no lock and no Drone: the Nob 31 for
+49, the Fell Rider 29 for 45, the Old Man 46 for 71 (won 96% for 58%), the Treant's grove 11 for
+14, the Goblin horde 10 for 10.
+
+
+## 30 November: the White Rhino on the runner, built, a direction
+
+`tools/balance.gd -- --seeds 30 --rows white_rhino,echidna,wild_boar` at `c607809a` (the kit in
+the engine and the bot's price for it: the field read as a Lure's turn, the lock's Suppress through
+the Enforcer, the Drone's set-up), random and greedy, every machine alone against the 101 packs.
+Row means, a direction at 30 seeds a cell (about 2 points of band over 101 packs): the White Rhino
+29.8 / 41.0, the Wild Boar 33.0 / 42.5, the Echidna 40.6 / 49.3. The greedy bot spends the Polarity
+Inversion Field as often as each gun (29% of its spends, the Ankle Mortar and the Rivet Gun 29%
+each, the Shoring Jack 11%), and its fights run long (the Treant 40.5 rounds greedy). Alone is the
+read that cannot see the kit's work: a lock that holds a Sprite on itself and halves its blows
+keeps nothing off an ally it has none of, so the read says the bot plays the kit and that alone it
+sits beside the tier's other tank, and nothing about its worth to a squad (a team row's question,
+for the numbers pass).
+
+## 30 November: the White Rhino's field tether, its colour by simulation
+
+The Machado simulations (severity 1, protan, deutan and tritan, in linear RGB; WCAG luminance
+contrast and CIELAB distance), each colour against the grounds the tether crosses as sampled from
+the skirmish's screenshots at `6376c553`: the Meadow's ground (106,159,77), the Waste's (202,165,96),
+the Marsh's (83,93,65), the Peak's (68,48,40), the machines' floor (38,35,29), the dice's glass
+(15,16,13), and the Meadow's and the Waste's skies. Cited by Palette.FIELD.
+
+- The prongs' tesla cyan `#78f4ff`: worst bare contrast 1.6:1 (the Waste, deutan), 2.3 to 2.6 on
+  the Meadow, 5.1 and up on the Marsh, 8.7 and up on the Peak and the floor; against a dark edge
+  `#08141a` 13.6:1 at worst.
+- An ice `#b4fbff`: worst bare 1.9:1 (the Waste, deutan); a white-cyan `#dcffff`: 2.1:1 there.
+- Every light colour fails bare on the Waste's sand, so the tether rides its dark edge, which reads
+  on the light grounds as the core reads on the dark ones; the cyan kept for the emitter it leaves.
+
+## 30 November: the bot's rider reads on the engine's own
+
+For the skirmish audit's step 4 (the bot's mirrors onto the engine's helpers), on Ryan's "keep going
+with all". The bot now reads what a use lays through the engine's `use_gains` and `lay_gain`, a
+spill and a Mine's blast through `plain_hit`, the Cryo cash on every foe a weapon reaches, and its
+Paradox read counts the debuff stacks a use gains its target in place of a count of five keywords.
+Before is `2a296456`, after `d9d8e2d9`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): all 1638
+random fights are the same record byte for byte, so the engine's half (`hit_order`, `hit_marks`
+queued by `_queue_riders`, `plain_hit`) changed nothing it plays. 150 of the 1638 greedy fights
+differ, 145 of them in squads that field the Baboon (the Paradox read), the other five one fight
+each (Shock, the stun, the Cryo cash and the blast).
+
+**The direction** (`tools/balance.gd -- --seeds 30 --policies greedy --team baboon,badger,ammit
+--team baboon,badger,buzzard --rows baboon,team:baboon+badger+ammit,team:baboon+badger+buzzard`,
+every pack of the matrix, 9090 fights a tree; a direction at 30 seeds, never a band):
+
+| Row, mean win rate over its packs | Before | After |
+|---|---|---|
+| The Baboon alone (101 packs) | 31.9% | 29.5% |
+| The Baboon, the Honey Badger and the Ammit | 85.2% | 85.3% |
+| The Baboon, the Honey Badger and the Buzzard | 86.2% | 86.6% |
+
+Six cells of 303 moved 20 points or more, five of them the Baboon alone down (the Sandworm 63 to 37,
+the Magma Elemental 83 to 57, the Storm Cat 80 to 43, the Grave Dullahan 100 to 80, the Charnel
+Dullahan 77 to 53) and one squad up (the Buzzard's against the Charnel Giant, 50 to 70); at 30 seeds a
+cell moves that far by chance about one time in eight.
+
+Read: the squads stand level. The Baboon alone may sit a little lower, about two points over its row:
+its old read counted none of its own Sap toward its Paradox, and the new one counts every stack the
+rule counts, so the bot spends its Sap more for a meter that, alone, trips less often than the read
+hopes. A direction for the bot's weight on the Paradox, worth a 200-seed read before a number moves.
+
+**The 200-seed read** (`tools/balance.gd -- --seeds 200 --policies greedy --rows baboon`, every pack,
+20,200 fights a tree, before `2a296456`, after `99dbce53`): the Baboon alone 32.4% before, 30.1%
+after. Three cells moved twenty points or more, each far past what 200 seeds allow by chance: the
+Sandworm 65 to 42, the Magma Elemental 81 to 57, the Storm Cat 78 to 36, all three single foes. The
+pick share says why: the Redshift Emitter (its Sap) 8% of its spends before, 18% after, taken from
+the Rivet Gun (19% to 16%), the Ankle Mortar (18% to 15%) and the Laser Carbine (24% to 23%).
+
+Read: the read is the rule's now, and the bot spends Sap for the Paradox it feeds, at the price of
+damage. Against a lone large foe that trade loses: whether the bot weighs a Paradox's trip too
+high (its share of a knock-out, at the foe's threat, against a foe whose stun resist strips the
+later trips) is the bot's own question, no rule's.
+
+**The last copies** (`0c3914cf`: a last act's blow through `blow_on`, the swap's bunching through
+`damage_outcomes`, the drill's tick through `hit_taken`, a Sprite's act on a Frame through
+`turned_by`), the behaviour trace against `99dbce53`: all 1638 random fights the same, 3 of the 1638
+greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rage now).

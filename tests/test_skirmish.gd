@@ -593,7 +593,7 @@ func test_a_blow_grows_with_its_targets_missing_hull() -> void:
 	sk.begin()
 	sk.start_round()
 	var pol := Policy.make(Policy.GREEDY)
-	assert_eq(pol.expected_damage(sk.mechs[0], gun, hurt), 25.0, "the bot reads 25")
+	assert_eq(pol.expected_damage(sk, sk.mechs[0], gun, hurt), 25.0, "the bot reads 25")
 	sk.assign(0, sk.front[0])
 	assert_eq(hurt.hp, 105, "and 25 lands")
 
@@ -1386,7 +1386,7 @@ func test_a_weapon_that_ignores_armour_takes_nothing_off_for_it() -> void:
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_eq(sk.shown_number(ms, gun, plate), 20, "the forecast shows the whole blow")
-	var outcomes := Policy.make(Policy.GREEDY).damage_outcomes(ms, gun, plate)
+	var outcomes := Policy.make(Policy.GREEDY).damage_outcomes(sk, ms, gun, plate)
 	assert_eq(int(outcomes[0][0]), 20, "and the bot reads it whole")
 	assert_true(sk.assign(0, plate), "fired")
 	assert_eq(plate.hp, 80, "the armour took none of it")
@@ -2790,7 +2790,7 @@ func test_stacks_a_hot_machine_applies_run_deeper() -> void:
 	sk.mechs[0].heat = 45
 	sk.assign(0, sk.front[0])
 	assert_eq(Effects.stacks_of(g, "ablating"), 1 + 2, "at 45 heat the same burn is two deeper, two whole steps of 20 (the first round's stack burned off at the ghoul's turn)")
-	assert_true(sk.log[sk.log.size() - 2].contains("runs hot: +2 Ablate"), "and the log says so: %s" % sk.log[sk.log.size() - 2])
+	assert_true("\n".join(sk.log).contains("runs hot: +2 Ablate"), "and the log says so")
 	# A buff on an ally is deepened the same way; Numbed from a suppress is not.
 	var s2 := Skirmish.new(2)
 	var buff := Face.buff("primed", 1, 1)
@@ -4998,7 +4998,7 @@ func test_a_foes_armour_comes_off_every_blow_but_never_a_burn() -> void:
 	assert_true("\n".join(sk.log).contains("(armour -%d)" % (2 * first.armour)), "the log says what the armour took: %s" % sk.log[sk.log.size() - 1])
 	# Armour read by the bot too: the expected damage is what gets past it.
 	var pol := Policy.make(Policy.GREEDY)
-	assert_eq(pol.expected_damage(sk.mechs[0], burst, second), float(2 * (15 - second.armour)), "the bot reads the armour")
+	assert_eq(pol.expected_damage(sk, sk.mechs[0], burst, second), float(2 * (15 - second.armour)), "the bot reads the armour")
 	# A blow smaller than the armour does nothing; a burn ignores it.
 	var tap := Face.attack(5, L, K.ABLATE)
 	var s2 := Skirmish.new(1, 1)
@@ -5666,7 +5666,9 @@ func test_an_immune_foe_takes_no_stun_and_a_move_it_is_immune_through_is_not_tur
 	assert_false(walker.is_suppressed(), "and its stun lands nothing")
 	assert_eq(Effects.stacks_of(walker, "numbed"), 0, "with no Numbed for it: nothing was resisted")
 	assert_true("\n".join(sk.log).contains("is immune"), "the log says why: %s" % sk.log[sk.log.size() - 1])
-	assert_false(sk._suppress(walker, null, true), "a web's burst stuns it no more than a die does")
+	sk._round_over = true   # a web bursts as the round ends
+	assert_false(sk._suppress(walker), "a web's burst stuns it no more than a die does")
+	sk._round_over = false
 	var hull := a.hull + b.hull
 	sk.end_round()
 	assert_eq(hull - (a.hull + b.hull), 10, "it strikes, as the foe beside it does")
@@ -6627,7 +6629,10 @@ func test_a_swallow_aimed_at_a_machine_phased_at_once_picks_again_as_any_attack(
 		assert_true(picked != null and picked != sk.mechs[0], "the swallower's pick moves off it, as any foe's does (a squad of %d)" % squad)
 		sk.end_round()
 		assert_false(Skirmish.is_swallowed(sk.mechs[0]), "the machine that faded is not taken (a squad of %d)" % squad)
-		assert_eq(Skirmish.is_swallowed(picked), squad == 3, "the machine its pick moved to is, while another stands in its reach (a squad of %d)" % squad)
+		# The last machine in the fight is the one a swallow spares, its reach aside (Ryan, 30 November:
+		# "last in the fight should be last in the fight, not last in reach"): the Phased machine stands in
+		# the fight, so in a squad of two the one its pick moved to is taken too.
+		assert_true(Skirmish.is_swallowed(picked), "the machine its pick moved to is, the Phased one still in the fight (a squad of %d)" % squad)
 
 
 func test_a_stun_at_0_holds_the_counted_move_a_round() -> void:
@@ -6923,7 +6928,7 @@ func test_the_die_over_a_guarded_core_shows_nothing_and_the_bot_values_nothing()
 	assert_true(Effects.has(core, "guarded"), "guarded")
 	assert_eq(sk.shown_number(ms, ms.face(), core), 0, "the die shows nothing over it")
 	var best := 0.0
-	for o in Policy.make(Policy.GREEDY).damage_outcomes(ms, ms.face(), core):
+	for o in Policy.make(Policy.GREEDY).damage_outcomes(sk, ms, ms.face(), core):
 		best = maxf(best, float(o[0]))
 	assert_eq(best, 0.0, "and the bot values hitting it at nothing")
 	Effects.remove(core, "guarded")
@@ -7727,13 +7732,13 @@ func test_a_weapons_blow_of_0_takes_the_foes_brittle_before_its_armour() -> void
 		var pol := Policy.make(Policy.GREEDY)
 		if weapon == "debuff":
 			assert_eq(sk.shown_number(ms, shown, g), 0, "a debuff shows none, Brittle or not")
-			assert_eq(pol.expected_damage(ms, shown, g), 0.0, "and the bot reads none")
+			assert_eq(pol.expected_damage(sk, ms, shown, g), 0.0, "and the bot reads none")
 			assert_true(sk.assign(0, g), "the debuff spent")
 			assert_eq(g.hp, 100, "and it deals nothing")
 		else:
 			assert_eq(shown.number_text(), "1", "a 1 halved is 1, never below one")
 			assert_eq(sk.shown_number(ms, shown, g), 3, "over the foe a strike shows its 1 and the 3 Brittle, the armour off")
-			assert_eq(pol.expected_damage(ms, shown, g), 6.0, "and the bot reads both strikes")
+			assert_eq(pol.expected_damage(sk, ms, shown, g), 6.0, "and the bot reads both strikes")
 			assert_true(sk.assign(0, g), "the gun spent")
 			assert_eq(g.hp, 94, "each strike of 1 takes the Brittle, then loses the armour: 3 twice")
 
@@ -8451,7 +8456,7 @@ func test_a_ward_turns_away_every_rider_for_the_round() -> void:
 	assert_eq(m.hull, 90, "the damage landed")
 	assert_eq(Effects.stacks_of(m, "scorched"), 0, "no scorch")
 	assert_eq(Effects.corrupt_stacks(m, 0), 0, "no corruption")
-	assert_true("\n".join(sk.log).contains("the Ward turns storm's riders away"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A's Ward turns storm's riders away"), "the log says so")
 	assert_true(Effects.has(m, "ward"), "it stands past the round's end")
 	sk.start_round()
 	assert_false(Effects.has(m, "ward"), "and its next turn's start takes it")
@@ -8845,7 +8850,7 @@ func test_sustained_recoil_stacks_a_weapon_hit_and_the_hit_that_finds_five_doubl
 	sk.start_round()
 	ms.face_index = 0
 	assert_eq(sk.shown_number_text(ms, ms.face(), g), "20", "the die shows it doubled")
-	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
+	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(sk, ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
 	var was := g.hp
 	assert_true(sk.assign(0, g), "the sixth")
 	assert_eq(was - g.hp, 20, "deals double")
@@ -11219,7 +11224,7 @@ func test_ricochet_strikes_again_for_one_a_stack_after_each_shot() -> void:
 	assert_true(sk.assign(0, a), "a gun of 5 on three stacks")
 	assert_eq(a.hp, 92, "its 5, then three strikes of 1")
 	var bot := Policy.make(Policy.GREEDY, 1)
-	assert_eq(bot.damage_outcomes(ms, gun, sk.front[1]), [[8.0, 1.0]], "the bot counts them")
+	assert_eq(bot.damage_outcomes(sk, ms, gun, sk.front[1]), [[8.0, 1.0]], "the bot counts them")
 	var kinds: Array = []
 	for b in sk.spend_blows:
 		kinds.append(str(b["kind"]))
@@ -12261,6 +12266,29 @@ func test_a_numbered_grant_sets_the_keywords_number() -> void:
 	assert_eq(Effects.effect_text(DRUM_PASSIVE["effects"][2]), "aimed at the front rank: gains spread 7", "the grant's text carries its number")
 
 
+## The drum's shape is the shot's whole (Ryan, 29 November: "the drum should always be ignoring
+## those"): a piece's own Spread and Penetrate never leave the drum, at either rank.
+func test_the_drum_drops_a_pieces_own_spread_and_penetrate() -> void:
+	var sk := Skirmish.new(1, 3)
+	var both := Face.attack(4, L, [K.CLEAVE, K.PENETRATE, K.ABLATE])
+	both.cleave = 9
+	both.penetrate = 9
+	var u := _mech("A", Die.of([both]), 40, 100)
+	u.grant_passive(DRUM_PASSIVE)
+	sk.add_mech(u)
+	sk.add_foes([_ghoul(100), _ghoul(100), _ghoul(100), _archer(100), _archer(100), _archer(100)])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var at_front := sk.shown_face(ms, both, sk.front[1])
+	assert_true(at_front.cleave == 7 and not at_front.has(K.PENETRATE), "at the front: the drum's Spread 7, its own Penetrate gone")
+	var at_back := sk.shown_face(ms, both, sk.back[1])
+	assert_true(at_back.penetrate == 7 and not at_back.has(K.CLEAVE), "at the back: the drum's Penetrate 7, its own Spread gone")
+	var unaimed := sk.shown_face(ms, both)
+	assert_true(not unaimed.has_area() and unaimed.has(K.ABLATE), "unaimed: no shape at all, its other keywords kept")
+	assert_true(both.has(K.CLEAVE) and both.cleave == 9, "the die keeps the piece as printed")
+
+
 # ---------------------------------------------------------------- the undo
 
 ## The undo (Ryan, 2 November: "undo to your last roll"): every spend since the last roll can
@@ -12692,11 +12720,9 @@ func test_sapped_lowers_blows_on_either_side_and_goes_after_its_next_turn() -> v
 	sk.begin()
 	sk.start_round()
 	var before := sk.foe_blow(foe)
-	var gained := {}
-	var turned := {}
-	sk._land_rider(foe, "sapped", 2, gained, turned)
+	sk._close_lays(_lays_of(sk, foe, "sapped", 2))
 	assert_eq(sk.foe_blow(foe), before - 2, "its blow two lower")
-	sk._land_rider(foe, "sapped", 9, gained, turned)
+	sk._close_lays(_lays_of(sk, foe, "sapped", 9))
 	assert_eq(sk.foe_blow(foe), 0, "never below nothing")
 	var hull := m.hull
 	sk.end_round()
@@ -12902,22 +12928,15 @@ func test_the_paradox_counts_debuff_stacks_and_suppresses_at_its_count() -> void
 	sk.add_foes([foe])
 	sk.begin()
 	sk.start_round()
-	var gained := {}
-	var turned := {}
-	sk._land_rider(foe, "brittled", 3, gained, turned)
-	for f in gained.keys():
-		for sid in gained[f]:
-			sk._foe_gained_status(f, sid, int(gained[f][sid]))
+	sk._close_lays(_lays_of(sk, foe, "brittled", 3))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "Brittle 3: three Paradox")
 	sk._foe_gained_status(foe, "kindled", 2)
 	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "a buff it gains feeds nothing")
-	sk._shock(foe, sk.mechs[0])
+	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked, a stack that caps at one: one")
-	gained.clear()
-	sk._land_rider(foe, "ablating", 2, gained, turned)
-	for f in gained.keys():
-		for sid in gained[f]:
-			sk._foe_gained_status(f, sid, int(gained[f][sid]))
+	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
+	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked again on a Sprite that carries it: it gains nothing, so nothing")
+	sk._close_lays(_lays_of(sk, foe, "ablating", 2))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "six of five: every stack consumed")
 	assert_true(foe.is_suppressed(), "and it is Suppressed")
 
@@ -13066,3 +13085,10 @@ func test_an_instant_spend_on_the_relay_leaves_its_kind_lit_and_pays_its_limit()
 		assert_false(Effects.is_entry_disabled(u, 1), "its kind never sent onto cooldown")
 	assert_true(spent >= 1 and ms.face_index == 0 and not ms.assigned, "until its roll landed on the dark gun: %d spends" % spent)
 	assert_eq(ms.heat, 3 + 2 * spent, "each paid its heat: the limit of a chain")
+
+
+## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
+static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.Lays:
+	var lays := Skirmish.Lays.new()
+	sk._lay(foe, sid, n, lays)
+	return lays

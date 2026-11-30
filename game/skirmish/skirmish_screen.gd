@@ -197,6 +197,9 @@ var _bg: HudBackdrop = null
 var _plaque: Plaque = null           # the other world's window: a foe's named move, announced
 var _plaque_debug_at := 0.0
 var _prey: PreyLayer = null          # the predator sense: the foes' ground dimmed, eyes on the foes looking away
+var _enforcers: EnforcerLayer = null # the White Rhino's drones in flight, over the foes and the machines (null for a squad with none)
+var _drone_back: Control = null      # and the far side of their rings, under the foes' views
+var _field_layer: Control = null     # the White Rhino's field, its beam and its ring's near side: over the foes, under the dice and the machines
 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
@@ -409,7 +412,7 @@ static func _default_skirmish() -> Skirmish:
 		var id := parts[0]
 		var picks: Array = Array(parts[1].split("+", false)) if parts.size() > 1 else []
 		if db.chassis.has(id):
-			var u := db.make_mech(id, 0, Vector2i.ZERO, null, [], picks)
+			var u := db.make_mech(id, s.mechs.size() + 1, Vector2i.ZERO, null, [], picks)   # an id each: a mark that names its machine reads it
 			if paints.has(id):
 				u.paint = paints[id]
 			s.add_mech(u)
@@ -524,6 +527,11 @@ func _build() -> void:
 	_switch.tooltip_text = "Move the controls to the bottom" if controls() == "middle" else "Move the controls to the middle"
 	_place(_switch, Vector2(W - 12 - EYE * 2.0 - 8.0, EYE_Y), Vector2(EYE, EYE))
 
+	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
+	_drone_back = Control.new()
+	_drone_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drone_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_drone_back)
 	# Formation: six slot views, three massive views (hidden until needed). Ranks need no
 	# label; the back rank is the one behind.
 	for col in range(sk.columns):
@@ -577,6 +585,13 @@ func _build() -> void:
 	_prey.position = tear.position
 	_prey.size = tear.size
 	add_child(_prey)
+	# The White Rhino's field (EnforcerLayer's tether): over the foes, so its beam meets its Sprite, and
+	# under the log, the dice, the controls and the machines, so it hides none of them (Ryan, 30
+	# November: "It also hides a lot of UI over the dice - is there a way to draw it behind the die layer?").
+	_field_layer = Control.new()
+	_field_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_field_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_field_layer)
 
 	# Log between the formation and the dice: every line at full strength, scrolled to
 	# the end whenever something happens; drag to read back, double-tap for it full screen
@@ -703,6 +718,26 @@ func _build() -> void:
 		v.tapped.connect(_on_mech_tapped.bind(i))
 		v.double_tapped.connect(_on_mech_double_tapped.bind(i))
 		_mech_views.append(v)
+
+	# The White Rhino's Enforcer in flight (its Drone), over the foes and the machines, under the
+	# arrows, the chips and the panels: one for each machine that flies one.
+	_enforcers = EnforcerLayer.new()
+	_enforcers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_enforcers.back = _drone_back
+	_enforcers.field_front = _field_layer
+	_enforcers.foe_view = _foe_view_for
+	_enforcers.mech_view = func(k: int) -> UnitView: return _mech_views[k] if k < _mech_views.size() else null
+	_enforcers.mech_3d = func(k: int) -> MechView3D: return _mech_3d[k] if k < _mech_3d.size() else null
+	_enforcers.replaying = func() -> bool: return _replay_shade != null and _replay_shade.visible
+	_enforcers.scan_y = func() -> float: return _bg.scan_y() if _bg != null else -1000.0
+	_enforcers.bearing = func(k: int, foe: Foe) -> float:
+		var fv := _foe_view_for(foe)
+		return _aim_turn(k, fv) if fv != null else 0.0
+	add_child(_enforcers)
+	_enforcers.setup(sk)
+	if not _enforcers.has_work():
+		_enforcers.queue_free()
+		_enforcers = null
 
 	# Bottom row: End turn bottom-left, Undo bottom-right, as the map's two are. There is no
 	# withdrawal (the long wall brief 3.5 and 7.5): a fight ends in the pack's fall or the
@@ -1126,7 +1161,7 @@ func _refresh(save: bool = true) -> void:
 		if f != null and f.is_attack():
 			targets = sk.targets_for_face(dm, f)
 		elif f != null and f.on_machines():
-			support = sk.machine_targets_for(dm, Effects.effective_face(dm.unit, f))
+			support = sk.machine_targets_for(dm, sk.entry_in_use(dm, f))
 
 	var pairs: Array = []   # [left view, right view, left foe, right foe]: the twin slots shown this refresh
 	for col in range(sk.columns):
@@ -1211,7 +1246,7 @@ func _refresh(save: bool = true) -> void:
 			var rv: UnitView = p[1]
 			if df == null or not df.is_attack() or not (lv.highlight and rv.highlight):
 				continue
-			var ef := Effects.effective_face(dm.unit, df, p[2])
+			var ef := sk.entry_in_use(dm, df, p[2])
 			if not (ef.has_area() or ef.reaches_all):
 				continue
 			lv.highlight = false
@@ -1515,9 +1550,10 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# drawn as what is out of the fight is, a faint ghost under a dashed edge, and higher over its
 	# shadow. A first cut, to judge running (RIFTGATE_ALOFT_DEBUG=1 holds every foe so). A Phased
 	# foe (17 November) is drawn the same, where it stands, while it is out of reach: the fight
-	# says for whom (Skirmish.out_of_reach), the machine whose die is in hand, or a machine that
-	# is not Phased when none is. So a Phased machine's die lifted shows it solid, a target.
-	v.away = Skirmish.out_of_reach(foe, _die_in_hand()) or ALOFT_DEBUG
+	# says for whom (Skirmish.drawn_away), the machine whose die is in hand, or a machine that
+	# is not Phased when none is. So a Phased machine's die lifted shows it solid, a target. A
+	# field's seal is never drawn so: its tether is its mark (EnforcerLayer).
+	v.away = Skirmish.drawn_away(foe, _die_in_hand()) or ALOFT_DEBUG
 	if Effects.has(foe, "aloft") or ALOFT_DEBUG:
 		v.hover = maxf(v.hover, WINGED_LIFT) + ALOFT_LIFT
 	v.breathe = true
@@ -1805,6 +1841,15 @@ func _foe_rows(foe: Foe) -> Array:
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
 		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.STATUS["phased"]["name"]), _foe_chip_colour("phased")))
+	var inverted := Effects.stacks_of(foe, "inverted_polarity")
+	if inverted > 0:
+		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
+		# magnet's chip.
+		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.STATUS["inverted_polarity"]["name"]), inverted], _foe_chip_colour("inverted_polarity")))
+	if sk.drone_owner(foe) != null:
+		# The Enforcer (the White Rhino's Drone, 27 November): its drone is on this Sprite, the one the
+		# Polarity Inversion Field Suppresses.
+		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.STATUS["rhino_drone"]["name"]), _foe_chip_colour("rhino_drone")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
@@ -1877,6 +1922,11 @@ func _foe_rows(foe: Foe) -> Array:
 	var sap := Effects.stacks_of(foe, "sapped")
 	if sap > 0:
 		rows.append(status_row("sapped", "sap", "-%d" % sap, stack_named("Sapped", "sapped", sap), _foe_chip_colour("sapped")))
+	var gas := Effects.stacks_of(foe, "gassed")
+	if gas > 0:
+		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
+		# random debuff as the round ends.
+		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.STATUS["gassed"]["name"]), "gassed", gas), _foe_chip_colour("gassed")))
 	for sid in Effects.DRILL_STATUSES + ["frozen"]:
 		if Effects.has(foe, sid):
 			# The Mole's drill in it, in its branch's form, and the Glacial Mole's Frozen (24 November):
@@ -3198,6 +3248,7 @@ func _use_die(i: int, target, second = null) -> bool:
 			was[foe] = [fv, fv.look(), _home.get(fv, fv.position)]
 	var returns_before := sk.returned.size()
 	var spent: Face = sk.mechs[i].face()
+	var drone_on := sk.drone_of(sk.mechs[i]) if _enforcers != null else null   # the Sprite its Enforcer rings before the spend
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
 	var heat_before := _heats()
 	var booting_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> bool: return m.rebooting)
@@ -3330,6 +3381,12 @@ func _use_die(i: int, target, second = null) -> bool:
 				break
 	if not heat_hook.is_empty():
 		Sound.say_after(ends + (AFTER_DEATH if not dead.is_empty() else 0.0), heat_hook)
+	# The Enforcers move on the Resolve, once the use is done: none reads the fight again before the
+	# blows have landed. The lock's Suppress on the Sprite one rings sparks across as it lands.
+	if ok and _enforcers != null:
+		_enforcers.hold(ends + 0.15)
+		if spent != null and spent.drone_suppress and drone_on != null and drone_on.is_suppressed():
+			_enforcers.zap(i, landed)
 	# A split's halves step up where it fell (the Gel's, 25 October), and a foe getting back up
 	# stands again in its slot (26 October), in once the deaths have landed.
 	if ok:
@@ -4139,6 +4196,8 @@ func _land_death(mv: UnitView, maker: String) -> void:
 	# The kill's own beat (Ryan's go of 3 November): a machine drawn in 3D has its lit parts gutter
 	# out and its outline dim (MechView3D.lose), the wreck shown once they have.
 	var mi := _mech_views.find(mv)
+	if mi >= 0 and _enforcers != null:
+		_enforcers.machine_lost(mi)   # a White Rhino's Enforcer aloft drops with it
 	if mi >= 0 and mi < _mech_3d.size() and _mech_3d[mi] != null and is_inside_tree():
 		_mech_3d[mi].lose()
 		var tw := create_tween()
