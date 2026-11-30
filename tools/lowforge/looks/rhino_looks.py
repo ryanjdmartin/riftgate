@@ -1559,8 +1559,9 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
     (`proot`), place their windings (`coils`) and where their band and strip start (`band0`), place
     the yoke (`yoke_y`, and `yoke_z` its bottom and its top at each end against the prongs' tops),
     and ramp each root block's back down into the turret's chamfered corner over `blend`; stand the
-    field's focus on the face between the prongs (`focus`); and move the bay (`bay_cy`, its middle)
-    and the hatch (`hatch`, its place and size).
+    field's focus on the face between the prongs (`focus`); move the bay (`bay_cy`, its middle)
+    and the hatch (`hatch`, its place and size); and stand comms (`antenna`) and a searchlight
+    (`spotlight`) on the roof.
     Where `d` asks for it (`slide`) the turret's roof runs level over its bustle and the Drone's
     bay is _lift_bay's, drawn in the state `bay` names; otherwise the bay wears round six's lids."""
     _brute_base(b, wide=True, panels=d.get("panels", False))
@@ -1595,6 +1596,28 @@ def _pronged_rhino(b, d, fitted=False, drone="boom", bay="open"):
             _minervan(b, [turret], (x, -40.0, 34.0 + (d["z_rear"] - 34.0) * 0.47), 90.0, 14.0, 7.5, 3, t, out=2.5)
         hy, hr = d.get("hatch", (-3.0, 4.6))
         b.prism("z", 0.0, hy, roof(hy) + 0.45, hr, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
+        if d.get("antenna"):   # comms at a rear corner of the roof: a dark mount, a tall whip raked back and splayed out, a short one beside it
+            side = d.get("antenna_side", 1.0)   # 1 the right rear, -1 the left
+            ax, ay = side * 16.0, -31.0
+            az = roof(ay)
+            b.box(ax - 1.6, ax + 1.6, ay - 1.6, ay + 1.6, az, az + 1.2, "steel.dark", "antenna_mount")
+            b.prism("z", ax, ay, az + 1.7, 0.9, 1.0, "steel.plate", 8, "antenna_socket", phase=ph)
+            for dx, length, rake, splay, t0, t1, tag in ((0.0, 17.0, 28.0, d.get("antenna_splay", 0.0), 0.7, 0.45, "antenna"), (0.9, 9.0, 36.0, 12.0 + d.get("antenna_splay", 0.0), 0.6, 0.4, "antenna_short")):
+                rk, sp = math.radians(rake), math.radians(splay)
+                base = (ax + side * dx, ay + 0.4 * dx, az + 2.2)
+                tip = (base[0] + side * length * math.sin(sp), base[1] - length * math.sin(rk) * math.cos(sp), base[2] + length * math.cos(rk) * math.cos(sp))
+                _beam(b, base, tip, _sq(t0, t0), _sq(t1, t1), "steel.dark", tag)
+                b.box(tip[0] - 0.35, tip[0] + 0.35, tip[1] - 0.35, tip[1] + 0.35, tip[2] - 0.1, tip[2] + 0.5, "steel.plate", tag + "_tip")
+        if d.get("spotlight"):   # a searchlight at a front corner of the roof, a riot vehicle's: a pedestal, a bracket, a lamp looking forward
+            sx, sy = d.get("spot_x", -14.0), -3.5
+            sz = roof(sy)
+            b.prism("z", sx, sy, sz + 0.7, 1.3, 1.4, "steel.dark", 8, "spot_pedestal", phase=ph)
+            b.box(sx - 2.5, sx + 2.5, sy - 1.0, sy + 1.0, sz + 1.4, sz + 2.0, "steel.plate", "spot_bracket")
+            for e in (-1.0, 1.0):
+                b.box(sx + e * 2.2 - 0.3, sx + e * 2.2 + 0.3, sy - 1.0, sy + 1.0, sz + 2.0, sz + 4.6, "steel.plate", "spot_cheek")
+            b.prism("y", sx, sy + 0.5, sz + 3.4, 1.9, 3.6, "steel.panel", 8, "spot_lamp", phase=ph)
+            b.prism("y", sx, sy + 2.45, sz + 3.4, 2.1, 0.5, "steel.dark", 8, "spot_rim", phase=ph)
+            b.prism("y", sx, sy + 2.8, sz + 3.4, 1.5, 0.4, "amber.light", 8, "spot_face", phase=ph)
         # The prongs.
         w, z0, z1, yt, yp = d["pw"], d["pz0"], d["pz1"], d["ptaper"], d["ptip"]
         hh = z1 - z0
@@ -1952,6 +1975,32 @@ def mnlook_rhino_q13(b):
 mnlook_rhino_q13.maker = MN
 
 
+## Round fourteen (30 November), on Ryan's read of round thirteen: "Can you draw the prongs out a
+## little bit more, and maybe add an raked antenna or something to add some more features to the
+## top of the flat turret?"
+##
+## So the prongs, their shapes round eight's, come out one and a half where round thirteen pulled
+## them nine in: seven and a half in, the first winding (4 to 7.5) seated at the roof's front edge,
+## the second (10 to 13.5) across the turret's face, the tips at 34. And the flat top gains comms
+## at its left rear corner, a tall whip raked back and a short one beside it on one dark mount,
+## both splayed out a little, and a searchlight at its right front (the session's, for the riot
+## vehicle in its roots: a pedestal, a bracket and a lamp looking forward), both riding the turret.
+## The skirmish camera looks down from behind and to the right, so a whip raked back at the right
+## rear pointed almost at it (a third of its length showed); at the left rear, splayed, about half
+## shows there and all of it from the codex angle.
+
+_PRONGS["q10"] = dict(_PRONGS["q9"], ptaper=18.5, ptip=34.0, coils=((4.0, 7.5), (10.0, 13.5)), antenna=True, antenna_side=-1.0, antenna_splay=10.0,
+                      spotlight=True, spot_x=14.0)
+
+
+def mnlook_rhino_q14(b):
+    """Q's prongs set in, drawn out to seven and a half in, the focus between them, comms and a searchlight on the roof."""
+    _pronged_rhino(b, _PRONGS["q10"])
+
+
+mnlook_rhino_q14.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -1962,7 +2011,7 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x",
          "mnlook_rhino_y", "mnlook_rhino_z", "mnlook_rhino_q11", "mnlook_rhino_p11",
          "mnlook_rhino_q12", "mnlook_rhino_q12w", "mnlook_rhino_p12", "mnlook_rhino_p12w",
-         "mnlook_rhino_q13"]
+         "mnlook_rhino_q13", "mnlook_rhino_q14"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -2168,5 +2217,17 @@ SHEET15 = {
         {"model": "mnlook_rhino_q13", "label": "Q, set in, pulled in 9", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_q13", "label": "Close", "views": [("head on", 0, 12), "codex", "rear"], "cell": (520, 520)},
         {"model": "mnlook_rhino_q12", "label": "As round twelve", "views": [("head on", 0, 12), "codex", "rear"]},
+    ],
+}
+
+
+SHEET16 = {
+    "title": "The White Rhino, round fourteen: the prongs drawn out to seven and a half, a raked antenna and a searchlight on the roof, 30 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino16.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_q14", "label": "Q, in 7.5, antenna, light", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_q14", "label": "Close", "views": ["codex", "skirmish", "rear"], "cell": (520, 520)},
+        {"model": "mnlook_rhino_q13", "label": "As round thirteen", "views": [("from the side", 90, 8), "codex", "skirmish"]},
     ],
 }
