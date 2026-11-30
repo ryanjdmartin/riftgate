@@ -720,6 +720,7 @@ func _build() -> void:
 	_enforcers.mech_view = func(k: int) -> UnitView: return _mech_views[k] if k < _mech_views.size() else null
 	_enforcers.mech_3d = func(k: int) -> MechView3D: return _mech_3d[k] if k < _mech_3d.size() else null
 	_enforcers.replaying = func() -> bool: return _replay_shade != null and _replay_shade.visible
+	_enforcers.scan_y = func() -> float: return _bg.scan_y() if _bg != null else -1000.0
 	add_child(_enforcers)
 	_enforcers.setup(sk)
 	if not _enforcers.has_drones():

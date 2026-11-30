@@ -464,6 +464,13 @@ func hold_statuses(u: Unit) -> void:
 			set_process(true)
 
 
+## The 2D outline's width in design pixels (CLEAN_SCALE's 2 by default): thinner for a model drawn
+## small, the White Rhino's flying Enforcer, whose booms and fans a 2-pixel line swallows.
+func set_outline(width_px: float) -> void:
+	if _outline_mat != null:
+		_outline_mat.set_shader_parameter("width", width_px * density)
+
+
 ## Hold a form from code rather than from a status (keyed_forms): the White Rhino's drone_out as
 ## its Enforcer launches (the bay's halves slide, the lift rises, the docked drone drops out of
 ## sight as the flying one takes over) and docks (the same played back). True where the model

@@ -32,16 +32,16 @@ const SEAT := "drone_seat"           # the joint its docked self rides on its ma
 const FORM := "drone_out"            # its machine's form: the bay open, the lift up, the seat empty
 const HANDOFF := 0.8                 # seconds into the form when the docked drone drops and the flying one lifts off
 const DOCK_K := 1.15                 # the docked drone's build scale beside the flying model's (the look's)
-const FRAME := Vector2i(96, 96)      # its render's frame, design px
-const GROW := 1.35                   # its size aloft beside its docked size (lean hotter: a phone wants it bigger)
+const FRAME := Vector2i(144, 144)    # its render's frame, design px: about twice what it is drawn at aloft, since the view's outline and traces are a fixed pixel wide and at its drawn size they swallow its booms and fans
+const FLY_SPAN := 64.0               # design px its longest reach spans aloft (lean hotter: docked it is a fifth of that, too small to read on a phone)
 const CRUISE := 950.0                # design px a second across the field, so a short hop is quicker
 const HOP_MIN := 0.45                # seconds the shortest hop takes
 const HOP_MAX := 0.95                # and the longest: under a second, whatever the distance
 const ARC := 0.2                     # how far a hop bows up, as a share of its length
 const CLIMB := 40.0                  # and the most it bows, past that share, design px
 const LAP := 4.6                     # seconds a lap round its Sprite
-const RING := 0.42                   # the ring's half-width, as a share of its Sprite's drawing's width
-const RING_MIN := 46.0               # the least half-width, design px
+const RING := 0.55                   # the ring's half-width, as a share of its Sprite's drawing's width
+const RING_MIN := 56.0               # the least half-width, design px
 const RING_TILT := 0.5               # the ring's height beside its width (the floor seen from 30 degrees)
 const RING_AT := 0.42                # the ring's height on its Sprite, down its drawing from the top
 const BOB := 4.0                     # design px it bobs
@@ -52,6 +52,8 @@ const ZAP := 0.34                    # seconds of the lock's spark and dip
 const DIP := 0.45                    # how far the dip takes it toward its Sprite's middle
 const BANK_MAX := 26.0               # degrees it banks at most
 const NOSE := 8.0                    # degrees its nose drops at cruise
+const OUTLINE := 1.0                 # design px of its render's outline (the machines' 2 swallows its booms at its size)
+const LIFT_LIGHT := 1.4              # how much its drawing is lifted: its seams and panels average dark at its size, and it should read as the grey machine it is
 const ZAP_COLOUR := Color("78f4ff")  # the spark: the prongs' tesla cyan (no gameplay information: CLAUDE.md's weapon effects)
 
 enum { DOCKED, LAUNCH, HOP, RING_ON, HANG_ON, HOME, FALLING, GONE }
@@ -74,7 +76,7 @@ class Drone:
 	var heading := 180.0          # the turntable's yaw, degrees
 	var bank := 0.0
 	var nose := 0.0
-	var grow := 1.0
+	var grow := 0.0               # how far it has grown from its docked size to its size aloft
 	var timer := 0.0
 	var zap_at := -1.0
 	var zap_t := -1.0
@@ -98,6 +100,7 @@ class DroneSprite:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # drawn down from its render: smooth, never stepped
 
 	func _draw() -> void:
 		if drone == null or layer == null:
@@ -111,6 +114,7 @@ var foe_view: Callable = Callable()         # Foe -> its UnitView or null (the s
 var mech_view: Callable = Callable()        # machine index -> its UnitView
 var mech_3d: Callable = Callable()          # machine index -> its MechView3D or null
 var replaying: Callable = Callable()        # -> true while the enemy's turn plays back
+var scan_y: Callable = Callable()           # -> the screen's scan band, in this layer's space, which lights the traces as it lights the machines'
 var _drones: Array = []
 var _clock := 0.0
 var _hold_until := 0.0
@@ -139,10 +143,15 @@ func setup(skirmish: Skirmish) -> void:
 		add_child(d.node)
 		var look := MechView3D.look_setting()
 		if not look.is_empty() and MechView3D.has_model(MODEL):
-			var v := MechView3D.make(MODEL, "minerva", look, MODEL, 180.0, FRAME, true)
+			# Made as the skirmish's machines are, so its traces are theirs (a spinning view is the codex's,
+			# its traces ink), then framed as a spinning model is, so it fits at every heading, and flown.
+			var v := MechView3D.make(MODEL, "minerva", look, MODEL, 180.0, FRAME, false)
+			v.spin = true
+			v.set_sheen(MechView3D.SHEEN_SKIRMISH)
+			v.set_outline(OUTLINE)
 			d.view = v
 			v.ready.connect(func() -> void:
-				v.spin = false   # framed as a spinning model, so it fits at every heading; flown from here on
+				v.spin = false
 				v.steered = true)
 			add_child(v)   # its render stays here; only its drawing changes layer
 		if not ms.alive():
@@ -312,7 +321,7 @@ func _launch(d: Drone, goal: Foe) -> void:
 	d.goal = goal
 	d.state = LAUNCH
 	d.timer = 0.0
-	d.grow = 1.0
+	d.grow = 0.0
 	d.alpha = 1.0
 	if not _key(d, true):
 		d.timer = HANDOFF   # a machine drawn without the form: straight off its back
@@ -378,11 +387,11 @@ func _fly(d: Drone, dt: float, to: Vector2) -> void:
 	var speed := (d.pos - was).length() / maxf(0.001, dt)
 	d.nose = lerpf(d.nose, -NOSE * clampf(speed / CRUISE, 0.0, 1.0), minf(1.0, dt * 6.0))
 	if d.state == HOME:
-		d.grow = lerpf(GROW, 1.0, clampf((d.t - 0.4) / 0.6, 0.0, 1.0))
+		d.grow = 1.0 - _ease(clampf((d.t - 0.35) / 0.65, 0.0, 1.0))
 	elif d.launched:
-		d.grow = lerpf(1.0, GROW, clampf(d.t / 0.6, 0.0, 1.0))
+		d.grow = _ease(clampf(d.t / 0.6, 0.0, 1.0))
 	else:
-		d.grow = GROW
+		d.grow = 1.0
 	d.behind = false
 
 
@@ -407,7 +416,7 @@ func _ring(d: Drone, dt: float) -> void:
 	# It strafes round with its lens in, always sliding to its own left: it leans that way.
 	d.bank = lerpf(d.bank, 9.0, minf(1.0, dt * 4.0))
 	d.nose = lerpf(d.nose, -3.0 - 10.0 * dip, minf(1.0, dt * 6.0))
-	d.grow = lerpf(d.grow, GROW, minf(1.0, dt * 4.0))
+	d.grow = lerpf(d.grow, 1.0, minf(1.0, dt * 4.0))
 	# The far side of the ring is behind its Sprite.
 	var s := sin(d.angle)
 	if d.behind and s > 0.08:
@@ -463,16 +472,24 @@ func _place(d: Drone) -> void:
 	d.node.modulate.a = d.alpha
 	if d.view != null:
 		d.view.steer_deg = Vector3(d.nose, d.heading, d.bank)
+		if scan_y.is_valid() and size.y > 0.0:
+			d.view.set_sweep_screen((float(scan_y.call()) - d.node.position.y) / maxf(1.0, d.node.size.y) * float(d.view.size.y))
 	d.node.queue_redraw()
 
 
-## Its drawn size: its render at its docked size (the seat's scale on its machine's model beside its
-## own), grown aloft.
+## Its drawn size: its render at its docked size on the pad (the seat's scale on its machine's model
+## beside its own), and aloft at FLY_SPAN across its longest reach (its frame holds that reach at the
+## view's FILL), grown between the two as it climbs and shrunk as it comes down.
 func _draw_size(d: Drone) -> Vector2:
 	if d.view == null or d.view.texture == null:
-		return Vector2(56.0, 56.0) * d.grow
+		return Vector2(56.0, 56.0) * lerpf(0.5, 1.0, d.grow)
 	var tex := Vector2(d.view.size) / d.view.density
-	return tex * _scale(d) * d.grow
+	var aloft := FLY_SPAN / maxf(1.0, tex.x * MechView3D.FILL)
+	return tex * lerpf(_scale(d), aloft, d.grow)
+
+
+static func _ease(x: float) -> float:
+	return x * x * (3.0 - 2.0 * x)
 
 
 func _scale(d: Drone) -> float:
@@ -488,7 +505,7 @@ func _scale(d: Drone) -> float:
 func draw_drone(ci: Control, d: Drone) -> void:
 	var r := Rect2(Vector2.ZERO, ci.size)
 	if d.view != null and d.view.texture != null:
-		ci.draw_texture_rect(d.view.texture, r, false)
+		ci.draw_texture_rect(d.view.texture, r, false, Color(LIFT_LIGHT, LIFT_LIGHT, LIFT_LIGHT, 1.0))
 		return
 	Glyphs.draw(ci, "drone", r.get_center(), r.size.x * 0.8, Color(Palette.HUD, 0.95), 2.5)
 
