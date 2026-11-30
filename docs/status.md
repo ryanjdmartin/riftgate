@@ -665,6 +665,18 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   and publishes too; a compacted context has lost its views, its own publishes' included, so it
   reads the page and every file the publish replaces again first (the refusal names them).
   `build/hangar/designs.json` is one line of about 980 KB: write it indented before reading it whole.
+- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 1, 30
+  November, on his "Can you make me a marking artifact?"), made from `docs/briefs/graded_tide.md`'s
+  sections 2 and 3, `docs/briefs/numbers_pass.md`'s section 6 and content by
+  `tools/pages/tide_bench_marks_page.py`, published with the `db` and `user` capabilities: the
+  Meadow's eighteen packs (Agree, Change with a rating, a pace and a gate, Cut, Ask), its five
+  earlier tier-one formations and patrols that no battle deals (Retire or Place), what its table
+  lacks, the tide's ten numbers (his four dials as picks) and the bench's fourteen finds with its
+  equipment line. His marks are its collection `marks`, a document an item keyed by its id
+  (`pack-two-mandragoras`, `old-goblin-horde`, `value-sends`, `bench-slugthrower`: `title`,
+  `group`, `mark`, `note`, `at`, and the `rating`, `pace` and `from` he picked): read them with
+  ArtifactData before the fold, and republish from the script when either brief moves, never
+  while he is on the page.
 - The rules sweep for his marks: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN, from
   `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py` (Version 2, 20 November:
   the Mole's brief retired under two of its items).
