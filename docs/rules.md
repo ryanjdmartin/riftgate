@@ -151,8 +151,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
   the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
   striking it three times, read as the use is committed. Spitter, always on: the last component it
-  used this skirmish, a weapon or a debuff, appended to each of its weapons and debuffs of another
-  name before the drum makes it the shot, every match merged: its keywords, Rapid and Instant among
+  used this skirmish, a weapon or a debuff, appended to each use of another name that fires as a
+  weapon (every piece it aims at a foe leaves the drum as a weapon's shot), before the drum makes it
+  the shot, every match merged: its keywords, Rapid and Instant among
   them, each line joining the use's line of that keyword under the same condition, its number
   added, and standing as a line of its own under another (the keyword lands where any of its lines
   would), and the rules it prints (the die's star), each joining the use's under the same terms,
@@ -429,9 +430,15 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **Riders land after the hits**: each hit's Cryo and Brittle gather on its own foe and land
   once its weapon's hits are done, an application a hit, so no hit of a single-target weapon
   cashes or feeds on what the weapon lays (a ×2 Cryo 1 leaves Cryo 2 and cools nothing; a ×3
-  Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, Ablate, Suppress, the Web Bomb's web, a
-  passive's lays, Purge and a primer's rider with them, in the order the hits earned
-  them; Shock, Expose, Lure and Disrupt land after the blow. A foe's move is a use with the same
+  Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, each hit's in turn and
+  in one order: a passive's lays (Vitriol, the needles), Ablate, a Suppress, the Web Bomb's web,
+  Cryo, Sap, Brittle, Volatile Gas, a pin, Purge, Shock and Expose, a primer's rider among them.
+  Then Disrupt and Lure, which turn moves and lay no mark. Every mark the team lays on a foe, a
+  rider or any other (a Mine and its blast, the drill, a burst web, the gas, what a machine struck
+  lays on its striker, a lay on the foe in front, the Paradox and the stun it trips, a golden
+  rage's break), lands the same way: a Ward turns it away, a stun and a Purge alike, unless the
+  piece that lays it ignores Ward (none of its use's marks is turned); a foe immune to the stun
+  takes none; and what the foe gained counts for the Paradox once the source is done. A foe's move is a use with the same
   events: its riders land on a machine once its hits there are done (its Resolve), a stack a hit
   of what it lays, while its drain and its Destroy stay each hit's own.
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
@@ -479,8 +486,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   side), each through its own Brittle, a Barrier and its armour, aimed at nobody
   so a Shock neither doubles it nor is spent; then Chain's ping, its number off the HP of every foe
   on the field that conducts, a foe the blast met among them, no rider riding it; then its
-  keywords on each foe it met, felled or not, as a hit's riders land, Shock and
-  Expose after its blow, Disrupt only in the player's turn. Several Mines due at one death check
+  riders on each foe it met, felled or not, in the order a hit's land (Riders land after the
+  hits), Disrupt only in the player's turn. Several Mines due at one death check
   blow in strike order, front left to right, then the back, and a blast that fells a mined foe
   blows that one's Mine in turn. A blast set off in a spend is part of it, so what its falls
   bring back stands once the spend is done. A Mine moves with its foe (a swap) and goes into a
@@ -815,7 +822,7 @@ granting Aile Blitz, and its Valkyrie II the Aile Assaulter, granting Aile Assau
 every weapon its machine fires): damage past the kill of a front-rank foe
 carries into the foe behind it as plain damage, the killing strike's excess and every later
 strike of the spend whole, aimed at nobody, so a Shock behind neither doubles it nor is
-spent; it is the module's own rule and no keyword, so each weapon wears the
+spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
 star, the die's readout reading the module's line.
 **The Juggernaut Drive** (the Wild Boar's, since 11 November): once a spend's hits land, every
 front-rank foe a blow of it damaged, felled or not, drives a quarter of its maximum HP, rounded
@@ -1138,11 +1145,11 @@ On a foe:
   under A blow). It lasts the skirmish, until its foe falls or the Syrinx Drone detonates it.
 - **Paradox** (debuff, while the Baboon fights): the Baboon lays it, its Pocket Paradox the
   source, a stack for every stack of another debuff the foe gains, a debuff that never stacks one
-  (Shocked, Exposed, a Suppress, a pin), a buff none; at Paradox's own count, five or more, every
+  (Shocked, Exposed, a Suppress, a pin, a Mine), and nothing for one it carries already, a buff none; at Paradox's own count, five or more, every
   stack is consumed and it is Suppressed
   (a stun like any other: a Numbed foe strips a stack instead, a Warded one turns it, and a foe
-  already suppressed gains nothing), the stacks spent either way. It never decays. The Suppressed a Paradox causes adds none; a Suppress
-  keyword's does.
+  already suppressed gains nothing), the stacks spent either way. It never decays. The Suppressed a Paradox causes adds none; every
+  other does (a Suppress keyword's, a web's, a golden rage's break).
 - **Vitriol** (debuff): as its turn ends it loses 10% of its current HP a stack, past armour,
   after Ablate on what it leaves, the whole share rounded down and never the last hit point,
   then a stack fades; it never finishes a foe. The funnel-web's Ambush lays it, a stack per

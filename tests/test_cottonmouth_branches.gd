@@ -473,3 +473,25 @@ func test_a_lone_targets_three_hits_each_split() -> void:
 	assert_eq(sk.entry_in_use(ms, ms.face(), lone).strikes, 6, "three hits, each two halves")
 	assert_true(_use(sk, 0, lone), "fired")
 	assert_eq(lone.hp, 48, "six hits of 2")
+
+
+## Spitter I is a weapon's ("Weapons Gain:"): a debuff that fires as itself gains nothing, and one the
+## drum fires as its shot, a weapon's then, gains the carry.
+func test_spitter_carries_onto_a_weapon_alone_and_a_drums_shot_is_one() -> void:
+	var embers := _gun(1, "embers", [K.ABLATE])
+	embers.ablate = 2
+	var debuff := _gun(0, "probe", [K.LURE])
+	var u := _mech([embers, debuff], [SPITTER_I])
+	var foe := _foe()
+	var sk := _fight([u], [foe])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, foe), "the embers")
+	ms.face_index = 1
+	assert_false(sk.entry_in_use(ms, ms.face(), foe).has(K.ABLATE), "a debuff fired as itself: no weapon, so it gains nothing")
+	var drummed := _mech([embers.duplicate_face(), debuff.duplicate_face()], [DRUM, SPITTER_I])
+	var sk2 := _fight([drummed], [_foe()])
+	var ms2: Skirmish.MechState = sk2.mechs[0]
+	assert_true(_use(sk2, 0, sk2.field_foes()[0]), "the embers through the drum")
+	ms2.face_index = 1
+	var shot := sk2.entry_in_use(ms2, ms2.face(), sk2.field_foes()[0])
+	assert_true(shot.is_weapon() and shot.number_of(K.ABLATE) == 2, "the drum fires the debuff as a weapon's shot, and it gains the carry")

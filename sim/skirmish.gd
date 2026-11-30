@@ -137,9 +137,9 @@ const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "britt
 ## a burst web, the gas, what a Frame struck lays on its striker, a lay on the foe in front.
 class Lays:
 	var by: String = ""                # who lays, for the line that tells it; "" where the source says its own
-	var ahead := false                 # a stun it lays costs the Sprite its next turn: the round is over or ending
 	var source := "mech"               # the modifier's source (the drill's mark names its driller)
 	var through_ward := false          # its source ignores Ward (the Inertia Drill's)
+	var counted := true                # what it gains feeds the Paradox (the stun a Paradox trips adds none)
 	var payload := {}                  # what a mark with a payload carries: a Mine's riders
 	var landed: Effects.Modifier = null   # the modifier the last lay stood up, for a mark that carries more
 	var queued: Array[Callable] = []   # a use's riders, in the order its hits earned them
@@ -2092,12 +2092,9 @@ func _when_word_holds(f: Foe, a: Dictionary, w: String, announced = null) -> boo
 ## carries loses N stacks (Effects.purge: its abilities stay, a core's guard and a golden rage
 ## among them), told when anything moved; a Ward turns it away and stands (Ryan, 2 November:
 ## nothing but damage lands on a Warded foe).
-func _purge_foe(by: String, foe: Foe, n: int, turned = null) -> void:
-	if Effects.has(foe, "ward"):
-		if turned is Dictionary:
-			_note_turned(turned, foe, "Purge")   # no status of its own: the tell names it as it is
-		else:
-			log.append("%s's Ward turns the Purge away" % foe.display_name)
+func _purge_foe(by: String, foe: Foe, n: int, lays: Lays) -> void:
+	if Effects.has(foe, "ward") and not lays.through_ward:
+		_note_turned(lays.turned, foe, "Purge")   # no status of its own: the tell names it as it is
 		return
 	var touched := Effects.purge(foe, n)
 	if not touched.is_empty():
@@ -2585,6 +2582,7 @@ func _lay_in_front(ms: MechState, who: MechState, f: Face) -> void:
 	if foe == null:
 		return
 	var lays := Lays.new()
+	lays.through_ward = f.ignores_ward
 	var n := _stacks_from(ms, f.front_status, f.front_stacks)
 	if _lay(foe, f.front_status, n, lays) > 0:
 		log.append("%s lays %s ×%d on %s, in front of %s" % [ms.unit.display_name, str(Effects.STATUS[f.front_status]["name"]), n, foe.display_name, who.unit.display_name])
@@ -3192,12 +3190,11 @@ func gas_pool(foe: Foe) -> Array[String]:
 		var def: Dictionary = Effects.STATUS[sid]
 		if immune_keys.has(sid) and foe.immune_to(str(immune_keys[sid])):
 			continue
-		var single := str(def.get("stacking", "")) == "renew" or bool(def.get("single", false))
 		if sid == "suppressed":
 			if _suppressed_through(foe, round + 1):
 				continue
-		elif single and Effects.has(foe, sid):
-			continue
+		elif Effects.counts_once(sid) and Effects.has(foe, sid):
+			continue   # one it carries that never stacks would gain nothing (_lay)
 		var held := ""
 		for eff in def.get("effects", []):
 			if str(eff.get("effect", "")) == "hold_status":
@@ -3225,24 +3222,29 @@ func _paradoxer(foe: Foe) -> MechState:
 	return null
 
 
-## Stacks of Paradox laid as themselves (the gas's draw): the meter's, whose machine is in the fight
-## and reaches the Sprite (_paradoxer), and at its count every stack is spent into a stun (_suppress).
-## Returns the stacks laid.
-func _lay_paradox(foe: Foe, n: int) -> int:
+## Stacks of Paradox landing on a Sprite (_lay's, from its meter's feed, _foe_gained_status, or laid
+## as themselves, the gas's draw): the meter's, whose machine is in the fight and reaches the Sprite
+## (_paradoxer), and at Paradox's own count every stack is consumed and it is Suppressed, a stun laid
+## as any (_lay) whose Suppressed adds none (the rules, Paradox: "The Suppressed a Paradox causes
+## adds none"). Returns the stacks laid.
+func _lay_paradox(foe: Foe, n: int, through_ward: bool) -> int:
 	var baboon := _paradoxer(foe)
-	if baboon == null or Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", n, Effects.DECAY_NONE) == null:
+	if baboon == null or Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", n, Effects.DECAY_NONE, -1, through_ward) == null:
 		return 0
 	if Effects.stacks_of(foe, "paradox") >= Effects.paradox(baboon.unit)[1]:
 		Effects.remove(foe, "paradox")
 		log.append("%s got trapped in a paradox! (%s)" % [foe.display_name, baboon.unit.display_name])
-		_suppress(foe, null, true)
+		var stun := Lays.new()
+		stun.through_ward = through_ward
+		stun.counted = false
+		_lay(foe, "suppressed", 1, stun)
+		_close_lays(stun)
 	return n
 
 
 ## One stack of Volatile Gas lands as the debuff it drew (_transform_gas).
 func _gas_becomes(foe: Foe, sid: String) -> void:
 	var lays := Lays.new()
-	lays.ahead = true   # the round is ending: a stun costs the Sprite its next turn
 	var whose := ""
 	var needler := needler_of(sid)
 	if needler != null:
@@ -3532,7 +3534,6 @@ func _burst_webs() -> void:
 		var beside := web_catch(f)
 		log.append("%s's web bursts%s" % [f.display_name, "" if beside == null else ", catching %s" % beside.display_name])
 		var lays := Lays.new()
-		lays.ahead = true   # the round is over: each loses its next turn
 		_lay(f, "suppressed", 1, lays)
 		if beside != null:
 			_lay(beside, "suppressed", 1, lays)
@@ -3996,7 +3997,7 @@ func _spend_at(mech_index: int, ms: MechState, f: Face, target: Foe, second = nu
 	_scale_now = 1.0
 	_reached_last = h.reached.size()
 	_drilled_hits(h.reached)
-	_lay_mine(ms, target, h.mine)
+	_lay_mine(ms, target, h.mine, f.ignores_ward)
 	_drill(mech_index, ms, f, target)
 	_entry_effects(ms, f, target, second)
 	_finish_hits(mech_index, ms, f, target, h, pays)
@@ -4020,16 +4021,14 @@ func _drill(mech_index: int, ms: MechState, f: Face, target: Foe) -> void:
 		return
 	var tick := Effects.momentum_of(ms.unit, f)
 	var sid := str(tick["status"])
-	if Effects.turns_mark(target, sid) and not f.ignores_ward:
-		log.append("%s comes up, and %s's Ward turns its drill away" % [ms.unit.display_name, target.display_name])
-		return
 	var lays := Lays.new()
 	lays.source = drill_source(ms)
-	lays.through_ward = f.ignores_ward   # through the Ward, which turns away only what it may
+	lays.through_ward = f.ignores_ward
 	_lay(target, sid, 1, lays)
 	var m: Effects.Modifier = lays.landed
 	if m == null:
-		_close_lays(lays)
+		log.append("%s comes up, its drill in the ground" % ms.unit.display_name)
+		_close_lays(lays)   # what turned it away, told
 		return
 	m.effects = [{"blow": int(tick["blow"]), "drain": int(tick["drain"]), "lays": (tick["lays"] as Dictionary).duplicate(), "mech": mech_index}]   # a fresh array: the preview's copy shares the fight's
 	log.append("%s comes up and drills %s: %s" % [ms.unit.display_name, target.display_name, str(Effects.STATUS[sid]["name"])])
@@ -4130,6 +4129,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	var touched: Array = []    # every foe the blows reached, felled or not, for Shock, Expose, Lure and Disrupt
 	var rs := Lays.new()       # what the hits lay, landed at the use's Resolve
 	rs.by = ms.unit.display_name
+	rs.through_ward = f.ignores_ward   # a piece that ignores Ward lays every mark of its use through one
 	# A vent-on-fire attack fires the machine's whole heat into the blow: its bonus is read now and
 	# the gauge emptied before the strikes land.
 	var fired := heat_bonus(ms, f) + shield_bonus(ms, f)
@@ -4646,7 +4646,7 @@ func _entry_effects(ms: MechState, f: Face, target: Foe, second = null) -> void:
 	if target == null or target.rank < 0:
 		return
 	if f.gathers_mines:
-		_gather_mines(ms, target)
+		_gather_mines(ms, target, f.ignores_ward)
 	if f.detonates:
 		_detonate(ms, target)
 	if f.swaps and second != null:
@@ -4656,6 +4656,7 @@ func _entry_effects(ms: MechState, f: Face, target: Foe, second = null) -> void:
 		if second is Foe and (second as Foe).alive() and f.has(Face.Keyword.SHOCK):
 			var lays := Lays.new()
 			lays.by = ms.unit.display_name
+			lays.through_ward = f.ignores_ward
 			_lay(second, "shocked", 1, lays)
 			_close_lays(lays)
 
@@ -4708,7 +4709,7 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 				# killed loses its Getting Back Up, so it stays down. A Ward turns it away.
 				if rf.has(Face.Keyword.DISPEL):
 					var purged := maxi(1, rf.dispel)
-					rs.queued.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, rs.turned))
+					rs.queued.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, rs))
 					if into_mine:
 						h.mine["dispel"] = int(h.mine["dispel"]) + purged
 			_:
@@ -4753,40 +4754,37 @@ func _turn_foes(ms: MechState, f: Face, touched: Array, landed_as: Dictionary) -
 ## A mark the team lays on a Sprite, the one path for every source (Lays): a use's riders (its
 ## keywords, the stun, Shock and Expose among them, and its passives' lays, the Ambush's Vitriol and
 ## the needles), a piece's printed mark (the web, a pin, the drill's), a Mine and its blast, a burst
-## web, the gas, what a Frame struck lays on its striker, a lay on the foe in front. A Ward turns
-## every mark away and stands (the rules, Ward: "On either side a Ward turns the whole thing and
-## stands"), unless its source ignores Ward; an immune Sprite takes none. Then the status lands its
-## own way: the stun its lost action (_suppress: a Numbed stack stripped in its place, nothing on a
-## Sprite already Suppressed), a needle a stack at a time and its bolt at its count, a Paradox its
-## meter's stack and its trip, a Mine its damage and riders joined, a timer its clock renewed, any
-## other its stacks. What the Sprite gained is noted for the source's line and the Paradox
-## (_close_lays): its stacks, or one for a mark that counts once (Effects.counts_once), and nothing
-## where it carried that mark already. Returns what it gained.
+## web, the gas, what a Frame struck lays on its striker, a lay on the foe in front, the Paradox's
+## feed and its trip, a golden rage's stagger, a Mine a merger takes in. First the Ward, for every
+## mark and the stun alike (Effects.turns_mark, asked here alone): it turns the mark away and stands
+## (the rules, Ward: "On either side a Ward turns the whole thing and stands"), unless its source
+## ignores Ward (Lays.through_ward). Then the status lands its own way: the stun its lost action
+## (_suppress: an immune Sprite takes none, Foe.IMMUNITIES, a Numbed stack is stripped in its place,
+## nothing on a Sprite already Suppressed), a needle a stack at a time and its bolt at its count, a
+## Paradox its meter's stacks and its trip, a Mine its damage and riders joined, a timer its clock
+## renewed, any other its stacks. What the Sprite gained is noted for the source's line and the
+## Paradox (_close_lays): its stacks, or one for a mark that counts once (Effects.counts_once), and
+## nothing where it carried that mark already. Returns what it gained.
 func _lay(foe: Foe, sid: String, n: int, lays: Lays) -> int:
 	if foe == null or n <= 0 or not Effects.STATUS.has(sid):
 		return 0
 	lays.landed = null
-	if sid == "suppressed":
-		if not _suppress(foe, lays.turned, lays.ahead):
-			return 0
-		_gained(lays, foe, sid, 1)
-		return 1
-	var def: Dictionary = Effects.STATUS[sid]
-	if Effects.turns_mark(foe, sid) and not lays.through_ward:
+	if Effects.turns_mark(foe, sid, lays.through_ward):
 		_note_turned(lays.turned, foe, sid)
 		return 0
-	if Effects.immune_to(foe, def):
-		return 0
+	var def: Dictionary = Effects.STATUS[sid]
 	var held := Effects.has(foe, sid)
 	var once := Effects.counts_once(sid)
 	var got := 0
 	var needler := needler_of(sid)
-	if needler != null:
-		got = _lay_needles(needler, foe, n)
+	if sid == "suppressed":
+		got = 1 if _suppress(foe, lays.through_ward) else 0
+	elif needler != null:
+		got = _lay_needles(needler, foe, n, lays.through_ward)
 	elif sid == "paradox":
-		got = _lay_paradox(foe, n)
+		got = _lay_paradox(foe, n, lays.through_ward)
 	elif sid == "mine":
-		lays.landed = _add_mine(foe, n, lays.payload)
+		lays.landed = _add_mine(foe, n, lays.payload, lays.through_ward)
 		got = 1 if lays.landed != null and not held else 0
 	else:
 		var stacks := maxi(1, int(def.get("stacks", 1))) if Effects.is_timer(sid) else n
@@ -4822,9 +4820,10 @@ func _close_lays(lays: Lays) -> void:
 			var caught := web_catch(foe)
 			log.append("%s webs %s: it bursts as the round ends%s" % [lays.by, foe.display_name, "" if caught == null else ", on it and %s" % caught.display_name])
 	_tell_turned(lays.turned)
-	for foe in lays.gained.keys():
-		for sid in lays.gained[foe]:
-			_foe_gained_status(foe, sid, int(lays.gained[foe][sid]))
+	if lays.counted:
+		for foe in lays.gained.keys():
+			for sid in lays.gained[foe]:
+				_foe_gained_status(foe, sid, int(lays.gained[foe][sid]))
 	lays.gained.clear()
 	lays.turned.clear()
 	lays.webbed.clear()
@@ -5815,8 +5814,11 @@ func _merge(f: Foe, a: Dictionary) -> void:
 		var carried := mine_of(o)
 		if not carried.is_empty():
 			Effects.remove(o, "mine")
-			_add_mine(f, int(carried["damage"]), carried["riders"])
 			log.append("%s takes in the Mine on %s" % [f.display_name, o.display_name])
+			var lays := Lays.new()   # a mark the team laid, landing on the merger as any Mine does (_lay)
+			lays.payload = carried["riders"]
+			_lay(f, "mine", int(carried["damage"]), lays)
+			_close_lays(lays)
 		_lift_out(o)
 		taken += 1
 	var before := f.hp
@@ -5973,7 +5975,9 @@ func _break_golden() -> void:
 func _stagger(f: Foe, why: String) -> void:
 	f.golden_mark = -1   # the quarter is read once a rage
 	log.append("%s %s: a quarter of its HP lost since it went gold" % [f.display_name, why])
-	_suppress(f)
+	var stun := Lays.new()   # a Suppress like any (the rules, Golden): laid as every mark is (_lay)
+	_lay(f, "suppressed", 1, stun)
+	_close_lays(stun)
 
 
 ## A swallower that has lost a quarter of its HP since it swallowed lets its machine go at
@@ -6150,11 +6154,12 @@ static func mine_text(mine: Dictionary) -> String:
 ## (`riders`, Hits.mine: "the mine should take the entire result of the spend, then apply it",
 ## Ryan, 9 November), every hit's stacks as its machine laid them and a gated keyword where its
 ## gate held; its damage stays flat. A Ward turns it away.
-func _lay_mine(ms: MechState, target: Foe, riders: Dictionary) -> void:
+func _lay_mine(ms: MechState, target: Foe, riders: Dictionary, through_ward: bool) -> void:
 	var n := Effects.mine_damage(ms.unit)
 	if n <= 0 or target == null or target.rank < 0:
 		return
 	var lays := Lays.new()
+	lays.through_ward = through_ward   # a rider of the use (his: "the mine is laid as a rider"), through a Ward where its piece ignores one
 	lays.payload = mine_riders_merged(riders, {})
 	_lay(target, "mine", n, lays)
 	if lays.landed != null:
@@ -6163,10 +6168,11 @@ func _lay_mine(ms: MechState, target: Foe, riders: Dictionary) -> void:
 	_close_lays(lays)
 
 
-## `n` damage and `riders` joining the Mine a foe carries, or its first. A Ward turns it away.
-func _add_mine(foe: Foe, n: int, riders: Dictionary) -> Effects.Modifier:
+## `n` damage and `riders` joining the Mine a foe carries, or its first: _lay's landing of a Mine,
+## which has asked the Ward.
+func _add_mine(foe: Foe, n: int, riders: Dictionary, through_ward := false) -> Effects.Modifier:
 	var had := mine_of(foe)
-	var m := Effects.stack(foe, Effects.STATUS["mine"], Effects.SKIRMISH, "mine", maxi(0, n), Effects.DECAY_NONE)
+	var m := Effects.stack(foe, Effects.STATUS["mine"], Effects.SKIRMISH, "mine", maxi(0, n), Effects.DECAY_NONE, -1, through_ward)
 	if m == null:
 		return null
 	m.effects = [mine_riders_merged(had.get("riders", {}), riders)]   # a fresh array: the preview's copy shares the fight's
@@ -6229,20 +6235,40 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 		_chain_ping("the Mine", chain, beat if not _enemy_acting else 0, by)
 	var all: Array[Foe] = met   # the foes its riders land on: the blast's
 	var lays := Lays.new()
-	var stacks: Dictionary = r.get("stacks", {})
-	var ids: Array = stacks.keys()
-	ids.sort()
 	for foe in all:
-		for sid in ids:
-			_lay(foe, str(sid), int(stacks[sid]), lays)
-		if int(r.get("dispel", 0)) > 0:
-			_purge_foe("the Mine", foe, int(r["dispel"]), lays.turned)
-		for k in ["suppress", "shock", "expose"]:
-			if kws.has(k):
-				_lay(foe, str(Face.KEYWORD_STATUS[Face.keyword_from_name(k)]), 1, lays)
+		_land_banked(foe, r, lays)
 	if kws.has("disrupt") and not _enemy_acting:
 		_disrupt(all)
 	_close_lays(lays)
+
+
+## A Mine's banked riders on a Sprite its blast meets, in the order a use's land (RIDER_ORDER), each
+## through _lay: what the passives laid, then each keyword's status, the stun and Purge in their
+## places. The web and a pin are their pieces' own and no Mine carries them.
+func _land_banked(foe: Foe, banked: Dictionary, lays: Lays) -> void:
+	var stacks: Dictionary = banked.get("stacks", {})
+	var kws: Array = banked.get("keywords", [])
+	var keyed := {}   # status -> its keyword's place in the order
+	for k in Face.KEYWORD_STATUS.keys():
+		keyed[Face.KEYWORD_STATUS[k]] = Face.KEYWORD_NAMES[k]
+	for rider in RIDER_ORDER:
+		match rider:
+			"lays":
+				var ids: Array = stacks.keys().filter(func(sid) -> bool: return not keyed.has(str(sid)))
+				ids.sort()
+				for sid in ids:
+					_lay(foe, str(sid), int(stacks[sid]), lays)
+			"dispel":
+				if int(banked.get("dispel", 0)) > 0:
+					_purge_foe("the Mine", foe, int(banked["dispel"]), lays)
+			"web", "pin":
+				pass
+			_:
+				var sid: String = Face.KEYWORD_STATUS[Face.keyword_from_name(rider)]
+				if stacks.has(sid):
+					_lay(foe, sid, int(stacks[sid]), lays)
+				elif kws.has(rider):
+					_lay(foe, sid, 1, lays)
 
 
 ## One blow of a Mine's blast on a foe: through its Brittle, a Barrier and its armour, aimed at
@@ -6269,7 +6295,7 @@ func _next_beat() -> int:
 ## effectively create an AoE expose mine, which we can try and see if it's dangerous"). A Ward on
 ## the target turns the gather away and the Mines stay where they were. Its machine takes each
 ## Mine off its foe, so a Mine on a Phased foe it cannot reach stays where it is (reaches).
-func _gather_mines(ms: MechState, target: Foe) -> void:
+func _gather_mines(ms: MechState, target: Foe, through_ward: bool) -> void:
 	var from: Array[Foe] = []
 	for foe in field_foes():
 		if foe != target and foe.alive() and reaches(ms, foe) and not mine_of(foe).is_empty():
@@ -6277,9 +6303,9 @@ func _gather_mines(ms: MechState, target: Foe) -> void:
 	if from.is_empty():
 		log.append("%s gathers, and no Mine waits elsewhere" % ms.unit.display_name)
 		return
-	if Effects.turns_mark(target, "mine"):
+	if Effects.turns_mark(target, "mine", through_ward):
 		log.append("%s's Ward turns the gathered Mines away" % target.display_name)
-		return
+		return   # asked first, so the Mines stay where they were
 	var total := 0
 	var riders := {}
 	for foe in from:
@@ -6288,6 +6314,7 @@ func _gather_mines(ms: MechState, target: Foe) -> void:
 		riders = mine_riders_merged(riders, m["riders"])
 		Effects.remove(foe, "mine")
 	var lays := Lays.new()
+	lays.through_ward = through_ward
 	lays.payload = riders
 	_lay(target, "mine", total, lays)
 	_close_lays(lays)
@@ -6427,16 +6454,17 @@ func needler_of(sid: String) -> MechState:
 ## that foe a stack of Sonic Needle"): a stack at a time, each the needle its machine's rule makes
 ## (Effects.needle_spec), and the stack that brings the foe to the rule's count fires the bolt
 ## (_needle_bolt) before the next lands, so two stacks on a foe at two fire it once and leave one
-## (two under a bolt that leaves a stack). A foe's Ward turns them away as any mark. A felled foe
-## takes them as a rider lands on it, and its bolt fires all the same (no trigger goes unfired).
-func _lay_needles(ms: MechState, foe: Foe, n: int) -> int:
+## (two under a bolt that leaves a stack). A foe's Ward turns them away as any mark (_lay, which has
+## asked it). A felled foe takes them as a rider lands on it, and its bolt fires all the same (no
+## trigger goes unfired).
+func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
 	var rule := Effects.needle_rule(ms.unit)
 	var sid := str(rule["status"])
 	var spec := Effects.needle_spec(rule, ms.unit.display_name)
 	var laid := 0
 	for i in range(n):
-		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE) == null:
-			return laid   # its Ward turned it away
+		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE, -1, through_ward) == null:
+			return laid
 		laid += 1
 		if Effects.stacks_of(foe, sid) >= int(rule["at"]):
 			_needle_bolt(ms, foe, rule)
@@ -6489,11 +6517,9 @@ func _struck_by(ms: MechState, f: Foe) -> void:
 	if lays.is_empty():
 		return
 	var marks := Lays.new()
+	marks.by = "%s, struck," % ms.unit.display_name
 	for pair in lays:
-		var sid := str(pair[0])
-		if not Effects.turns_mark(f, sid):
-			log.append("%s, struck, lays %s ×%d on %s" % [ms.unit.display_name, str(Effects.STATUS[sid]["name"]), int(pair[1]), f.display_name])   # told before it lands, so a bolt it brings follows it
-		_lay(f, sid, int(pair[1]), marks)
+		_lay(f, str(pair[0]), int(pair[1]), marks)
 	_close_lays(marks)
 
 
@@ -6529,7 +6555,8 @@ func _stacks_from(ms: MechState, status_id: String, n: int) -> int:
 
 
 ## Suppress: the foe loses its next action (this round's, or the next round's when it has
-## already acted this turn). A Ward turns the stun away as it turns any mark (Ryan,
+## already acted this turn or the round is ending). The stun's own landing, reached through _lay
+## alone, which has asked the Ward (a Ward turns the stun away as it turns any mark, Ryan,
 ## 2 November). A Numbed foe (Ryan, 2 November, in place of the roll of 26 September): the stun
 ## strips a stack and lands nothing, so a foe with Numbed N takes N+1 stuns in a round to stun
 ## again; the foe gains its stun resist in stacks as it recovers, after the round's decay, and
@@ -6538,30 +6565,25 @@ func _stacks_from(ms: MechState, status_id: String, n: int) -> int:
 ## carries (Ryan, 17 October: "Suppressed is suppressed - they lose their next action. It does
 ## not stack, it does not carry"), so a Paradox tripping on a suppressed foe is wasted, its
 ## meter spent.
-func _suppress(foe: Foe, turned = null, ahead: bool = false) -> bool:
+func _suppress(foe: Foe, through_ward := false) -> bool:
 	# A foe that has already acted this turn loses its next action instead of one it has taken,
 	# and so does one that stepped up mid-round (a split's half), the round's turn being over;
-	# `ahead` says the round itself is over (a web's burst), so every foe loses its next, and so
-	# does every stun laid while the round ends (_round_over: a Paradox a burst or the gas trips).
-	var next := ahead or _round_over or _acted.has(foe) or foe.fresh
+	# and while the round ends (_round_over: a web's burst, the gas, a Paradox either trips) every
+	# foe loses its next.
+	var next := _round_over or _acted.has(foe) or foe.fresh
 	if foe.immune_to("suppress"):
 		log.append("%s is immune: no stun lands on it" % foe.display_name)
 		return false   # its own Ability (Foe.immune): nothing gained, and nothing for the Paradox
 	if _suppressed_through(foe, round + 1 if next else round):
 		log.append("%s is already suppressed" % foe.display_name)
 		return false
-	if Effects.has(foe, "ward"):
-		if turned is Dictionary:
-			_note_turned(turned, foe, "suppressed")
-		else:
-			log.append("%s's Ward turns the stun away" % foe.display_name)
-		return false
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
 		Effects.spend_stacks(foe, "numbed", 1)
 		log.append("%s: the stun strips a stack of Numbed (%d left)" % [foe.display_name, numbed - 1])
 		return false
-	Effects.grant_for_rounds(foe, Effects.STATUS["suppressed"], "mech", round + 1 if next else round)
+	if Effects.grant_for_rounds(foe, Effects.STATUS["suppressed"], "mech", round + 1 if next else round, through_ward) == null:
+		return false
 	if Effects.has(foe, "golden"):
 		# A stun breaks a golden rage (4 November, Ryan's read: it "transforms back after a time
 		# or getting staggered"), the Suppress already its lost action.
@@ -6625,18 +6647,17 @@ func _tell_turned(turned: Dictionary) -> void:
 ## paradox"): a debuff alone feeds the meter, a stack of Paradox a stack, and at its count it is
 ## spent into a Suppress ("At five or more, consume all stacks to grant Suppressed").
 func _foe_gained_status(foe: Foe, status_id: String, n: int = 1) -> void:
-	if status_id == "paradox" or status_id == "numbed" or Effects.status_kind(status_id) != "debuff" or Effects.turns_mark(foe, status_id):
+	if status_id == "paradox" or status_id == "numbed" or Effects.status_kind(status_id) != "debuff":
 		return   # a felled foe's gains count too: a trigger never goes unfired for a death checked last (3 November)
 	for ms in live_mechs():
 		var meter := Effects.paradox(ms.unit)
 		if meter[1] <= 0 or not reaches(ms, foe):
 			continue   # the meter's machine lays the Paradox: none on a Phased foe it cannot reach
-		Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", _stacks_from(ms, "paradox", meter[0] * maxi(1, n)), Effects.DECAY_NONE)
-		if Effects.stacks_of(foe, "paradox") >= meter[1]:
-			Effects.remove(foe, "paradox")
-			log.append("%s got trapped in a paradox! (%s)" % [foe.display_name, ms.unit.display_name])
-			_suppress(foe)
-			return
+		var lays := Lays.new()   # laid as any mark (_lay): a Ward turns it away, and at its count it trips (_lay_paradox)
+		var laid := _lay(foe, "paradox", _stacks_from(ms, "paradox", meter[0] * maxi(1, n)), lays)
+		_close_lays(lays)
+		if laid > 0 and not Effects.has(foe, "paradox"):
+			return   # it tripped: the gain is spent
 
 
 ## Lure (decided 2 October, in place of taunt and beacon): every foe this entry reached turns

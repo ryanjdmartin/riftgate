@@ -787,7 +787,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 			for foe in hit:
 				if Effects.has(foe, "shocked") and f.is_debuff():
 					continue
-				if Effects.turns_mark(foe, "shocked"):
+				if Effects.turns_mark(foe, "shocked", f.ignores_ward):
 					continue   # its Ward turns the Shock away (28 October)
 				var left := maxf(0.0, float(foe.hp) - mean)
 				score += ((1.0 - p_kill) if foe == target else 1.0) * minf(left, shock_cash(sk, ms, foe))
@@ -845,7 +845,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	# at the odds it outlives the hit.
 	if f.has(Face.Keyword.VOLATILE_GAS):
 		for foe in sk.ridden_by(f, target, ms):
-			if not foe.alive() or Effects.turns_mark(foe, "gassed"):
+			if not foe.alive() or Effects.turns_mark(foe, "gassed", f.ignores_ward):
 				continue
 			var pool := sk.gas_pool(foe)
 			if pool.is_empty():
@@ -887,7 +887,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		for pair in lays:
 			if bool(pair[2]) and f.is_debuff():
 				continue
-			if Effects.turns_mark(foe, str(pair[0])):
+			if Effects.turns_mark(foe, str(pair[0]), f.ignores_ward):
 				continue   # its Ward turns the lay away (28 October)
 			# A lay past the maximum lays its own stacks where the spend takes it there (the
 			# Incinerator's 3 Ablate), and a lay once a spend lays once on each foe, whatever the strikes.
@@ -906,7 +906,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	var apps := int(f.has(Face.Keyword.ABLATE)) + int(f.has(Face.Keyword.SHOCK)) + int(suppress_open) + int(f.webs) + int(f.has(Face.Keyword.BRITTLE)) + laid_apps
 	if apps > 0:
 		score += _paradox_share(sk, target, apps) * (1.0 - p_kill) * _threat_now(target, sk) * HULL_WEIGHT
-	if f.has(Face.Keyword.ABLATE) and not Effects.turns_mark(target, "ablating"):
+	if f.has(Face.Keyword.ABLATE) and not Effects.turns_mark(target, "ablating", f.ignores_ward):
 		# Ablate N leaves N stacks that tick N, N-1, ... 1 over the actions to come (Ryan, 18
 		# October: a numbered keyword, a damage point a stack); the tick is read from the status.
 		# Every strike lays its stacks, so a split or multi-strike gun's add up first.
@@ -1009,7 +1009,7 @@ static func drill_working(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 func drill_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) -> float:
 	var have := Effects.stacks_of(ms.unit, "momentum")
 	var tick := Effects.momentum_of(ms.unit, f)
-	if Effects.turns_mark(target, str(tick["status"])) and not f.ignores_ward:
+	if Effects.turns_mark(target, str(tick["status"]), f.ignores_ward):
 		return 0.0
 	if have < Effects.store_cap(ms.unit, "momentum") and (ms.unit.shield < ms.unit.shield_max or ms.heat > 0):
 		return -1.0
@@ -1485,10 +1485,10 @@ func mine_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe, p_ki
 	var n := Effects.mine_damage(ms.unit)
 	var mine := Skirmish.mine_of(target)
 	var laid := {}
-	if n > 0 and not Effects.turns_mark(target, "mine"):
+	if n > 0 and not Effects.turns_mark(target, "mine", f.ignores_ward):
 		laid = {"damage": n, "riders": Skirmish.mine_riders(f)}
 	var worth := 0.0
-	if f.gathers_mines and not Effects.turns_mark(target, "mine"):
+	if f.gathers_mines and not Effects.turns_mark(target, "mine", f.ignores_ward):
 		var moved := {}
 		var where := 0.0
 		for foe in sk.field_foes():
@@ -1575,7 +1575,7 @@ func expose_score(sk: Skirmish, foe: Foe) -> float:
 ## it: half, or a stack less), a blow a machine on the target and half that elsewhere. Damage
 ## in hand, at BRITTLE_WEIGHT.
 func brittle_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, left: float, is_target: bool) -> float:
-	if f == null or not f.has(Face.Keyword.BRITTLE) or left <= 0.0 or Effects.turns_mark(foe, "brittled"):
+	if f == null or not f.has(Face.Keyword.BRITTLE) or left <= 0.0 or Effects.turns_mark(foe, "brittled", f.ignores_ward):
 		return 0.0
 	var stacks := f.brittle + Effects.extra_stacks(ms.unit, "brittled", ms.heat)
 	var now := float(maxi(0, f.strikes - 1))

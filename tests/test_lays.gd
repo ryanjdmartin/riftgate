@@ -2,8 +2,9 @@ extends TestCase
 
 ## Every mark the team lays on a Sprite takes one path (Skirmish._lay), whatever lays it: a use's
 ## riders (its keywords, Shock, Expose and the stun among them, and a passive's lay), the gas's draw,
-## a Mine. A Ward turns every one of them away and stands (the rules, Ward: "On either side a Ward
-## turns the whole thing and stands"); a source that ignores Ward lays through it; and the Paradox
+## a Mine, the Paradox's feed and its trip, a golden rage's stagger. A Ward turns every one of them
+## away and stands (the rules, Ward: "On either side a Ward turns the whole thing and stands"), the
+## stun among them, asked in one place; a source that ignores Ward lays through it; and the Paradox
 ## counts what each Sprite gained, alike from every source: a mark's stacks, one for a mark that counts
 ## once, and nothing for a mark it carries already.
 
@@ -114,19 +115,56 @@ func test_the_paradox_counts_what_each_sprite_gained_alike_from_every_source() -
 	lay.call("exposure", 1)
 	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "renewed: its clock again, and nothing gained")
 	lay.call("paradox", count - 5)   # the meter to one short of its count, whatever its count
+	sk._round_over = true   # the gas draws as the round ends
 	sk._gas_becomes(foe, "sapped")
+	sk._round_over = false
 	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "the gas's draw counts as any lay: at the count every stack goes")
 	assert_true(foe.is_suppressed(), "and it is Suppressed")
 
 
 func test_a_source_that_ignores_ward_lays_through_it() -> void:
 	var foe := Foe.make("revenant", 40, 0)
-	var sk := _fight([_mech([Face.blank()])], [foe])
+	var sk := _fight([_mech([Face.blank()], [METER])], [foe])
 	_ward(foe)
 	var lays := Skirmish.Lays.new()
 	assert_eq(sk._lay(foe, "ablating", 2, lays), 0, "a Ward turns the mark away")
+	assert_eq(sk._lay(foe, "suppressed", 1, lays), 0, "and the stun, asked in the same place")
 	lays.through_ward = true
 	assert_eq(sk._lay(foe, "ablating", 2, lays), 2, "a source that ignores Ward lays through it")
+	assert_eq(sk._lay(foe, "suppressed", 1, lays), 1, "the stun too")
 	sk._close_lays(lays)
 	assert_eq(Effects.stacks_of(foe, "ablating"), 2, "and it stands")
+	assert_true(foe.is_suppressed(), "and the stun")
 	assert_true(Effects.has(foe, "ward"), "beside the Ward")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "the Paradox is its meter's own lay, which ignores no Ward: turned away")
+
+
+func test_a_piece_that_ignores_ward_lays_every_mark_of_its_use_through_it() -> void:
+	var gun := Face.attack(2, I, [K.BRITTLE, K.SUPPRESS, K.SHOCK])
+	gun.component = "through"
+	gun.brittle = 1
+	gun.ignores_ward = true
+	var u := _mech([gun], [VITRIOL])
+	var warded := Foe.make("revenant", 40, 0)
+	var sk := _fight([u], [warded])
+	_ward(warded)
+	assert_true(_use(sk, 0, warded), "the use")
+	for id in ["brittled", "shocked", "vitriol"]:
+		assert_true(Effects.has(warded, id), "%s through the Ward: every mark of the use, the passive's among them" % id)
+	assert_true(warded.is_suppressed(), "the stun too")
+	assert_true(Effects.has(warded, "ward"), "and the Ward stands")
+	assert_false("\n".join(sk.log).contains("Ward turns away"), "nothing turned")
+
+
+func test_a_golden_stagger_is_a_suppress_like_any() -> void:
+	var u := _mech([Face.blank()], [METER])
+	var foe := Foe.make("revenant", 60, 0)
+	var warded := Foe.make("revenant", 60, 0)
+	var sk := _fight([u], [foe, warded])
+	sk._stagger(foe, "reels")
+	assert_true(foe.is_suppressed(), "the stun lands")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "and the Paradox counts it as it counts any Suppress gained")
+	_ward(warded)
+	sk._stagger(warded, "reels")
+	assert_false(warded.is_suppressed(), "a Ward turns it away")
+	assert_true("\n".join(sk.log).contains("Ward turns away Suppressed"), "told as every turned mark is")

@@ -147,7 +147,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1581 tests, 408,785 checks, green on Godot 4.8-beta4 (29 November, the pipeline's cleanup). The runner fails a run
+- Tests: 1588 tests, 408,837 checks, green on Godot 4.8-beta4 (30 November, every mark through one path). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -555,7 +555,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the last piece appended, every match merged; the drum drops a piece's own Spread and Penetrate),
    then its audit and the pipeline's cleanup the same day (Ryan: "make it clean and make sense and be
    maintainable"): one reading of an entry in a fight (`entry_in_use`), a use in its events, a hit's
-   riders in their landing order, and the die and the bot held to what lands (`tests/test_pipeline.gd`);
+   riders in their landing order, every mark the team lays through one path (`Skirmish._lay`: the
+   Ward asked there alone, the stun's and the Paradox's included; `tests/test_lays.gd`), one
+   calculation of a hit for the die, the bot and the hit (`hit_number`, `hit_taken`), and the die
+   and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
    fronts (Minerva's lure tank, an Aphelion tier one), Claude's first rounds on his directions

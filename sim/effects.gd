@@ -716,11 +716,15 @@ static func foe_ward() -> Dictionary:
 	return d
 
 
-## Does a Ward turn this mark away (28 October)? A foe under a Ward takes none of the team's
-## marks (TEAM_MARKS), and no stun either (Skirmish._suppress meets the Ward on its own path, 2
-## November); a mark id only ever lands on a foe, so a machine's Ward is never asked.
-static func turns_mark(u, id: String) -> bool:
-	return TEAM_MARKS.has(id) and has(u, "ward")
+## Does a Ward turn this away (the rules, Ward: "no mark the team lays lands on it (...), nor a
+## stun, nor a Purge"; "On either side a Ward turns the whole thing and stands")? A foe under a
+## Ward takes none of the team's marks (TEAM_MARKS) and no stun, each asked here and nowhere else
+## as it lands (Skirmish._lay, the one path every mark takes), and the bot asks it so too; a Purge
+## lays no status and asks the Ward as it lands (Skirmish._purge_foe). `through_ward`: its source
+## ignores Ward (Face.ignores_ward: none of its marks is turned). A mark id only ever lands on a foe,
+## so a machine's Ward is never asked.
+static func turns_mark(u, id: String, through_ward := false) -> bool:
+	return not through_ward and (TEAM_MARKS.has(id) or id == "suppressed") and has(u, "ward")
 
 
 ## Phased's rule, the one question (Ryan, 19 November: "Phased: Cannot be targeted, damaged, or
@@ -871,8 +875,8 @@ static func _record(u, m: Modifier, n: int) -> void:
 
 
 ## A timed effect: gone after the end of `round`.
-static func grant_for_rounds(u, passive: Dictionary, source: String, round: int) -> Modifier:
-	if turns_mark(u, str(passive.get("id", ""))) or immune_to(u, passive):
+static func grant_for_rounds(u, passive: Dictionary, source: String, round: int, through_ward := false) -> Modifier:
+	if turns_mark(u, str(passive.get("id", "")), through_ward) or immune_to(u, passive):
 		return null   # a foe's Ward turns the team's mark away (28 October); a raging machine takes no debuff
 	var held := _held(u, passive, ROUNDS, 1, round)
 	if held != null:
@@ -944,7 +948,7 @@ static func _held(u, passive: Dictionary, scope: int, n: int, expires_round: int
 ## stack, it is a stack (Ryan, 8 November: "A stack is a stack, doesn't matter where it came
 ## from").
 static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1, decay: int = DECAY_TICK, expires_round: int = -1, through_ward := false) -> Modifier:
-	if (turns_mark(u, str(passive.get("id", ""))) and not through_ward) or immune_to(u, passive):
+	if turns_mark(u, str(passive.get("id", "")), through_ward) or immune_to(u, passive):
 		return null   # a foe's Ward turns the team's mark away (28 October), unless its source ignores Ward (the Inertia Drill's); a raging machine takes no debuff
 	if bool(passive.get("single", false)):
 		n = mini(n, 1)   # one stack whoever grants it (the STATUS note above)
@@ -2381,18 +2385,29 @@ static func grants_spill(u, face: Face, target = null) -> bool:
 ## the rewrite's, one blow, its tag added, and its keywords, rules and other tags kept but its own
 ## Spread and Penetrate (the drum's shape is the shot's whole). Any other entry, or none, is the
 ## face itself. Read first, under every other passive's change. `carried` is the piece a use
-## carries in (Spitter I's, Skirmish.carried_from): a weapon or a debuff, appended to a weapon or a
-## debuff as its form, every match merged (Face.merge_from), before the drum makes it the shot.
+## carries in (Spitter I's, Skirmish.carried_from): a weapon or a debuff, appended as its form to a
+## use that fires as a weapon, every match merged (Face.merge_from), before the drum makes it the shot.
 static func rewritten(u, face: Face, carried: Face = null) -> Face:
 	face = piece_form(u, face)
 	if face == null or not face.is_attack():
 		return face
+	var shot := _drum(u, face)
+	# Spitter I's carry ("Weapons Gain: If the last used component was a weapon or debuff, and had a
+	# different name than this component, add its keywords and unique effects to this one"): onto a
+	# use that fires as a weapon, the drum's shot of a debuff among them, merged in before the drum
+	# makes it the shot.
 	var from := piece_form(u, carried)
-	if from != null and from.is_attack():
+	if from != null and from.is_attack() and shot.is_weapon():
 		face = face.duplicate_face()
 		face.merge_from(from)
-	# Read alone, never through every static effect's gate: a reach condition asks the reach,
-	# and the reach asks this (so a rewrite never keys on reach, as set_reach never does).
+		shot = _drum(u, face)
+	return shot
+
+
+## The entry as a live rewrite fires it (rewrite_weapon, the drum's), or the entry itself. Read alone,
+## never through every static effect's gate: a reach condition asks the reach, and the reach asks
+## this (so a rewrite never keys on reach, as set_reach never does).
+static func _drum(u, face: Face) -> Face:
 	for m in live(u):
 		for eff in m.effects:
 			if str(eff.get("trigger", "")) != "static" or str(eff.get("effect", "")) != "rewrite_weapon":
@@ -3288,7 +3303,7 @@ static func team_marks(u) -> int:
 
 ## What a foe's cleanse takes off its own: every mark the team laid and the stun (Ryan, 26 November:
 ## "Change the cleanse to remove suppress, I never approved that"), so a cleanser who acts before a
-## stunned ally frees it to act. Numbed is a buff and stays; the Ward's marks stay TEAM_MARKS.
+## stunned ally frees it to act: what a Ward turns away (turns_mark). Numbed is a buff and stays.
 static func cleansed_marks() -> Array:
 	return TEAM_MARKS + ["suppressed"]
 

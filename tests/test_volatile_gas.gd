@@ -236,19 +236,19 @@ func test_a_paradox_only_while_a_machine_with_the_meter_is_in_the_fight() -> voi
 func test_what_it_becomes_lands_as_the_teams_mark_does() -> void:
 	var foe := _foe()
 	var sk := _fight([_mech(Die.single(Face.blank()))], [foe])
-	sk._gas_becomes(foe, "brittled")
+	_becomes(sk, foe, "brittled")
 	assert_eq(Effects.stacks_of(foe, "brittled"), 1, "a stack of what it drew")
-	sk._gas_becomes(foe, "exposure")
+	_becomes(sk, foe, "exposure")
 	assert_eq(Effects.stacks_of(foe, "exposure"), int(Effects.STATUS["exposure"].get("stacks", 1)), "a timer on its own clock")
-	sk._gas_becomes(foe, "shocked")
+	_becomes(sk, foe, "shocked")
 	var shock = Effects.live(foe).filter(func(m) -> bool: return m.id == "shocked")
 	assert_true(shock.size() == 1 and shock[0].decay == Effects.DECAY_NONE, "a Shock until a strike spends it, as the Shock keyword lays it")
-	sk._gas_becomes(foe, "suppressed")
+	_becomes(sk, foe, "suppressed")
 	assert_true(sk._suppressed_through(foe, sk.round + 1), "a stun: its next turn lost")
 	var numb := _foe()
 	var sk2 := _fight([_mech(Die.single(Face.blank()))], [numb])
 	Effects.stack(numb, Effects.STATUS["numbed"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
-	sk2._gas_becomes(numb, "suppressed")
+	_becomes(sk2, numb, "suppressed")
 	assert_false(sk2._suppressed_through(numb, sk2.round + 1), "Numbed's brake as ever: the stun strips a stack")
 	assert_eq(Effects.stacks_of(numb, "numbed"), 0, "the stack it strips")
 
@@ -271,7 +271,7 @@ func test_a_needle_it_becomes_is_its_machines_the_bolt_at_its_count() -> void:
 	var sk := _fight([echidna], [a, b])
 	_lay(a, "sonic_needle", 2)
 	_lay(b, "sonic_needle", 1)
-	sk._gas_becomes(a, "sonic_needle")
+	_becomes(sk, a, "sonic_needle")
 	assert_eq(Effects.stacks_of(a, "sonic_needle"), 0, "the third needle fires the bolt and the stacks go")
 	assert_eq([a.hp, b.hp], [28, 28], "Chain 2 on every conductor, its own Sprite included")
 
@@ -281,9 +281,9 @@ func test_a_paradox_it_becomes_is_its_meters_the_stun_at_its_count() -> void:
 	var sk := _fight([_mech(Die.single(Face.blank()), METER)], [foe])
 	var count := int(Effects.STATUS["paradox"]["count"])
 	_lay(foe, "paradox", count - 2)
-	sk._gas_becomes(foe, "paradox")
+	_becomes(sk, foe, "paradox")
 	assert_eq(Effects.stacks_of(foe, "paradox"), count - 1, "a stack of the meter")
-	sk._gas_becomes(foe, "brittled")
+	_becomes(sk, foe, "brittled")
 	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "a debuff it became is a debuff gained: the meter counts it, and at its count the stacks go")
 	# As the round ends whatever a stack becomes brings a foe at the meter's count less one to it,
 	# and the stun costs its next turn, the round's turn being had (_round_over).
@@ -357,3 +357,10 @@ func test_a_bolt_the_gas_fires_fells_and_the_fight_is_read() -> void:
 		assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "seed %d: the bolt felled the last Sprite and the fight is won" % seed_value)
 		assert_true(sk.field_foes().is_empty(), "seed %d: and it stands no longer" % seed_value)
 	assert_true(fired > 0, "some seed draws the needle")
+
+
+## One stack's draw landing as the gas lands it, while the round ends (Skirmish._finish_round).
+static func _becomes(sk: Skirmish, foe: Foe, sid: String) -> void:
+	sk._round_over = true
+	sk._gas_becomes(foe, sid)
+	sk._round_over = false

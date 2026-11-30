@@ -5666,7 +5666,9 @@ func test_an_immune_foe_takes_no_stun_and_a_move_it_is_immune_through_is_not_tur
 	assert_false(walker.is_suppressed(), "and its stun lands nothing")
 	assert_eq(Effects.stacks_of(walker, "numbed"), 0, "with no Numbed for it: nothing was resisted")
 	assert_true("\n".join(sk.log).contains("is immune"), "the log says why: %s" % sk.log[sk.log.size() - 1])
-	assert_false(sk._suppress(walker, null, true), "a web's burst stuns it no more than a die does")
+	sk._round_over = true   # a web bursts as the round ends
+	assert_false(sk._suppress(walker), "a web's burst stuns it no more than a die does")
+	sk._round_over = false
 	var hull := a.hull + b.hull
 	sk.end_round()
 	assert_eq(hull - (a.hull + b.hull), 10, "it strikes, as the foe beside it does")
