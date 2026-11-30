@@ -13409,3 +13409,18 @@ read that cannot see the kit's work: a lock that holds a Sprite on itself and ha
 keeps nothing off an ally it has none of, so the read says the bot plays the kit and that alone it
 sits beside the tier's other tank, and nothing about its worth to a squad (a team row's question,
 for the numbers pass).
+
+## 30 November: the White Rhino's field tether, its colour by simulation
+
+The Machado simulations (severity 1, protan, deutan and tritan, in linear RGB; WCAG luminance
+contrast and CIELAB distance), each colour against the grounds the tether crosses as sampled from
+the skirmish's screenshots at `6376c553`: the Meadow's ground (106,159,77), the Waste's (202,165,96),
+the Marsh's (83,93,65), the Peak's (68,48,40), the machines' floor (38,35,29), the dice's glass
+(15,16,13), and the Meadow's and the Waste's skies. Cited by Palette.FIELD.
+
+- The prongs' tesla cyan `#78f4ff`: worst bare contrast 1.6:1 (the Waste, deutan), 2.3 to 2.6 on
+  the Meadow, 5.1 and up on the Marsh, 8.7 and up on the Peak and the floor; against a dark edge
+  `#08141a` 13.6:1 at worst.
+- An ice `#b4fbff`: worst bare 1.9:1 (the Waste, deutan); a white-cyan `#dcffff`: 2.1:1 there.
+- Every light colour fails bare on the Waste's sand, so the tether rides its dark edge, which reads
+  on the light grounds as the core reads on the dark ones; the cyan kept for the emitter it leaves.

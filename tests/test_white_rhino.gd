@@ -382,3 +382,44 @@ func _run(layer: EnforcerLayer, seconds: float) -> void:
 	while t < seconds:
 		layer._process(1.0 / 30.0)
 		t += 1.0 / 30.0
+
+
+## The seal on the screen (Ryan, 30 November: "The seal should be represented as some kind of tether or
+## beam between the two, not repurposing the phased look"): the held Sprite is drawn solid, never away;
+## the layer holds a tether from the Rhino to it once the lock has landed, reaching out, and lets it go
+## when the field ends.
+func test_the_screen_draws_the_seal_as_a_tether_never_the_phased_look() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(3)
+	sk.add_mech(db.make_mech("white_rhino"))
+	sk.add_mech(db.make_mech("badger"))
+	var ghouls := Unit.pack(1, "ghouls", Vector2i.ZERO, "marsh", 2, 4, "revenant")
+	var pack := db.foes_for(ghouls)
+	for f in pack:
+		f.hp = 300
+		f.hp_max = 300
+	sk.add_foes(pack, ghouls)
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var layer: EnforcerLayer = s._enforcers
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var lock := -1
+	for k in range(ms.die.faces.size()):
+		if ms.die.faces[k].has(K.INVERT):
+			lock = k
+	assert_true(lock >= 0, "the Rhino's die carries its lock")
+	ms.face_index = lock
+	var held: Foe = sk.targets_for_face(ms, ms.face())[0]
+	assert_true(s._use_die(0, held), "the lock on a Sprite")
+	assert_eq(Effects.sealed_to(held), ms.unit.id, "sealed to the Rhino")
+	assert_false(s._foe_view_for(held).away, "drawn solid: the seal has its tether, not Phased's look")
+	assert_true(Skirmish.out_of_reach(held, sk.mechs[1]), "though the other machine cannot reach it")
+	_run(layer, 0.1)
+	assert_false(layer._tethers.has(held), "no tether while the lock's blow lands")
+	_run(layer, 2.0)
+	assert_true(layer._tethers.has(held) and is_equal_approx(layer._tethers[held].k, 1.0), "the tether has reached it")
+	assert_eq(layer._tethers[held].mi, 0, "from the Rhino")
+	held.modifiers = held.modifiers.filter(func(m) -> bool: return m.id != "inverted_polarity")
+	_run(layer, 1.0)
+	assert_false(layer._tethers.has(held), "the field gone, the tether drawn back")
+	s.free()

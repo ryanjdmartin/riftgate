@@ -2988,7 +2988,7 @@ def _rhino_skids(b, P, k, x, y0, y1, z_body, z_foot):
 
 
 def _rhino_drone(b, o, k=1.0, flying=False):
-    """The Enforcer, the Askari-class Enforcement Drone, as the twin-boom (Ryan, 29 November: "I liked the
+    """The Enforcer, the Askari Enforcement Drone, as the twin-boom (Ryan, 29 November: "I liked the
     twin-boom drone the best"; of the pair, 28 November: "Where the main unit is brute force, the drone
     has a little more finesse"): two fans hard against a narrow pod, an armoured chevron across their
     front from the pod's nose, a boom back from each fan to a fin, a tailplane joining the two, a lit lens
@@ -3255,7 +3255,7 @@ white_rhino.maker = "minerva"
 
 
 def white_rhino_drone(b):
-    """The White Rhino's Enforcer, the Askari-class Enforcement Drone, on its own (its passive; Ryan, 27
+    """The White Rhino's Enforcer, the Askari Enforcement Drone, on its own (its passive; Ryan, 27
     November: "We'll want a drone model, too"): the twin-boom the turret's bay docks (_rhino_drone), at its
     own scale round the origin, heading +y, its skids on the ground. Not a chassis: the game draws it with
     MechView3D and flies it across the field in screen space once the White Rhino has launched it (its

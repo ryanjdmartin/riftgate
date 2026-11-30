@@ -728,6 +728,16 @@ static func reaches(by, whom) -> bool:
 
 ## The id of the machine whose Inverted Polarity holds this unit, or -1 when none does (its source,
 ## "invert:<id>": Skirmish.invert_source).
+## Phased's half of reaches alone, the field's seal left out: what the skirmish's screen draws a foe
+## away by (Skirmish.drawn_away), the seal having its own mark, the field's tether.
+static func phase_reaches(by, whom) -> bool:
+	if whom == null:
+		return false
+	if by == whom:
+		return true
+	return not (has(whom, "phased") and not (by != null and has(by, "phased")))
+
+
 static func sealed_to(u) -> int:
 	if u == null:
 		return -1

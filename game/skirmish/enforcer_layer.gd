@@ -24,8 +24,19 @@ extends Control
 ## foes' views; the near side and the hops on this one, over them and the machines.
 ## RIFTGATE_DRONE_DEBUG=1 keeps every drone busy (a new Sprite every hop, home every fourth, a zap
 ## every lap), to judge it running (CLAUDE.md: a visual effect is judged running, never from a still).
+##
+## It draws the field's tether too (Ryan, 30 November: "The seal should be represented as some kind of
+## tether or beam between the two, not repurposing the phased look"): while a Sprite carries Inverted
+## Polarity (Effects.sealed_to), a beam from its Frame's emitter (the muzzle of the entry with Invert) to
+## the Sprite, narrow at the emitter and wide at the Sprite, two field lines along it with beads running
+## out on one and back on the other (the polarity inverted), a clamp round the Sprite. It reaches out as
+## the field lands and draws back as it ends, held as the drones are through a spend's blows and the
+## enemy's turn; a Frame's wreck lets its tethers go as the wreck plays. Palette.FIELD on FIELD_EDGE.
+## RIFTGATE_FIELD_DEBUG=1 holds the first Frame's tether on one Sprite after another, a few seconds
+## each, to judge it running.
 
 static var DEBUG := OS.get_environment("RIFTGATE_DRONE_DEBUG") == "1"
+static var FIELD_DEBUG := OS.get_environment("RIFTGATE_FIELD_DEBUG") == "1"
 
 const MODEL := "white_rhino_drone"   # its model (art/models); a placeholder glyph where there is none, and headless
 const SEAT := "drone_seat"           # the joint its docked self rides on its machine's lift
@@ -55,6 +66,13 @@ const NOSE := 8.0                    # degrees its nose drops at cruise
 const OUTLINE := 1.0                 # design px of its render's outline (the machines' 2 swallows its booms at its size)
 const LIFT_LIGHT := 1.4              # how much its drawing is lifted: its seams and panels average dark at its size, and it should read as the grey machine it is
 const ZAP_COLOUR := Color("78f4ff")  # the spark: the prongs' tesla cyan (no gameplay information: CLAUDE.md's weapon effects)
+const REACH := 0.28                  # seconds the tether takes to reach the Sprite as the field lands
+const LET_GO := 0.35                 # and to draw back as it ends
+const TETHER_NEAR := 5.0             # its half-width at the emitter, design px
+const TETHER_FAR := 22.0             # and at the Sprite (lean hotter: it has to read across the field on a phone)
+const TETHER_LINE := 2.5             # a field line's core, design px, on an edge twice as wide
+const TETHER_FLOW := 0.7             # beads a second along a field line, out on one and back on the other
+const TETHER_SEGS := 24              # points along a field line
 
 enum { DOCKED, LAUNCH, HOP, RING_ON, HANG_ON, HOME, FALLING, GONE }
 
@@ -92,6 +110,17 @@ class Drone:
 	var last_r := Vector2.ZERO
 
 
+## A field's tether: the Sprite it holds, its Frame, how far it reaches (0 to 1) and whether it is
+## drawing back, and its own clock for the beads.
+class Tether:
+	var foe: Foe = null
+	var mi := -1
+	var k := 0.0
+	var fading := false
+	var t := 0.0
+	var last_b := Vector2.ZERO   # its Sprite's middle as last seen, where it ends once the view has gone
+
+
 ## A drone's drawing: its render, or the placeholder glyph, centred on its place.
 class DroneSprite:
 	extends Control
@@ -116,8 +145,12 @@ var mech_3d: Callable = Callable()          # machine index -> its MechView3D or
 var replaying: Callable = Callable()        # -> true while the enemy's turn plays back
 var scan_y: Callable = Callable()           # -> the screen's scan band, in this layer's space, which lights the traces as it lights the machines'
 var _drones: Array = []
+var _tethers: Dictionary = {}               # Foe -> Tether
+var _fields := false                        # a machine whose die carries Invert: its field may be laid
 var _clock := 0.0
 var _hold_until := 0.0
+var _field_debug_at := 0.0
+var _field_debug_n := 0
 
 
 func _init() -> void:
@@ -157,11 +190,31 @@ func setup(skirmish: Skirmish) -> void:
 		if not ms.alive():
 			d.state = GONE
 		_drones.append(d)
-	set_process(not _drones.is_empty())
+	_fields = FIELD_DEBUG
+	for ms in sk.mechs:
+		if _invert_entry(ms) != null:
+			_fields = true
+	set_process(has_work())
 
 
 func has_drones() -> bool:
 	return not _drones.is_empty()
+
+
+## Whether there is anything for it to fly or draw: a drone, or a field a machine's die may lay.
+func has_work() -> bool:
+	return not _drones.is_empty() or _fields
+
+
+## The entry with Invert on a machine's die (the White Rhino's Polarity Inversion Field), or null: its
+## muzzle is where the tether leaves the Frame.
+static func _invert_entry(ms: Skirmish.MechState) -> Face:
+	if ms == null or ms.die == null:
+		return null
+	for f in ms.die.faces:
+		if f != null and f.has(Face.Keyword.INVERT):
+			return f
+	return null
 
 
 ## No drone reads the fight again for `seconds` (a spend's blows land first: its Drone moves on the
@@ -181,6 +234,9 @@ func zap(i: int, at: float) -> void:
 ## Machine `i` is wrecked, its death playing now: a drone aloft drops and goes out, a docked one
 ## goes down with its machine.
 func machine_lost(i: int) -> void:
+	for tt in _tethers.values():
+		if tt.mi == i:
+			tt.fading = true   # its field goes with it
 	for d in _drones:
 		if d.mi != i or d.state == GONE or d.state == FALLING:
 			continue
@@ -246,7 +302,73 @@ func _process(delta: float) -> void:
 	_clock += delta
 	for d in _drones:
 		_step(d, delta)
+	_tether_step(delta)
 	queue_redraw()
+
+
+## The tethers the fight holds now: every Sprite sealed to a Frame still standing, drawn (read once
+## nothing is held: a spend's blows have landed, the enemy's turn has played); a new one reaches out,
+## one whose field has ended draws back.
+func _tether_step(dt: float) -> void:
+	if _fields and not _held():
+		var want := _field_debug() if FIELD_DEBUG else _sealed_now()
+		for foe in want.keys():
+			var tt = _tethers.get(foe)
+			if tt == null or tt.fading or tt.mi != int(want[foe]):
+				var fresh := Tether.new()
+				fresh.foe = foe
+				fresh.mi = int(want[foe])
+				_tethers[foe] = fresh
+		for foe in _tethers.keys():
+			if not want.has(foe):
+				_tethers[foe].fading = true
+	for foe in _tethers.keys():
+		var tt: Tether = _tethers[foe]
+		tt.t += dt
+		if tt.fading:
+			tt.k -= dt / LET_GO
+			if tt.k <= 0.0:
+				_tethers.erase(foe)
+		else:
+			tt.k = minf(1.0, tt.k + dt / REACH)
+
+
+## Foe -> machine index for every Sprite the field holds now, its Frame standing and the Sprite drawn.
+func _sealed_now() -> Dictionary:
+	var out := {}
+	for foe in sk.field_foes():
+		if not foe.alive() or _view_of(foe) == null:
+			continue
+		var id := Effects.sealed_to(foe)
+		if id < 0:
+			continue
+		for k in range(sk.mechs.size()):
+			if sk.mechs[k].unit.id == id and sk.mechs[k].alive():
+				out[foe] = k
+	return out
+
+
+## The debug cycle: the first machine with a field, or the first machine, holding one live Sprite after
+## another for three seconds, a breath between.
+func _field_debug() -> Dictionary:
+	var mi := 0
+	for k in range(sk.mechs.size()):
+		if _invert_entry(sk.mechs[k]) != null:
+			mi = k
+			break
+	var foes: Array = []
+	for f in sk.field_foes():
+		if f.alive() and _view_of(f) != null:
+			foes.append(f)
+	if foes.is_empty() or not sk.mechs[mi].alive():
+		return {}
+	var phase := fmod(_clock, 3.6)
+	if phase < 0.05 and _clock - _field_debug_at > 1.0:
+		_field_debug_at = _clock
+		_field_debug_n += 1
+	if phase > 3.0:
+		return {}
+	return {foes[_field_debug_n % foes.size()]: mi}
 
 
 func _step(d: Drone, dt: float) -> void:
@@ -510,9 +632,11 @@ func draw_drone(ci: Control, d: Drone) -> void:
 	Glyphs.draw(ci, "drone", r.get_center(), r.size.x * 0.8, Color(Palette.HUD, 0.95), 2.5)
 
 
-## The lock's spark (zap): a jagged arc from the drone's fork to its Sprite's middle, redrawn each
-## frame while it lasts.
+## The field's tethers, under the drones, then the lock's spark (zap): a jagged arc from the drone's
+## fork to its Sprite's middle, redrawn each frame while it lasts.
 func _draw() -> void:
+	for tt in _tethers.values():
+		_draw_tether(tt)
 	for d in _drones:
 		if d.zap_t < 0.0 or d.goal == null:
 			continue
@@ -531,6 +655,85 @@ func _draw() -> void:
 		draw_polyline(pts, Color(ZAP_COLOUR, 0.35 * k), 9.0, true)
 		draw_polyline(pts, Color(ZAP_COLOUR, 0.95 * k), 3.0, true)
 		draw_polyline(pts, Color(Color.WHITE, 0.9 * k), 1.2, true)
+
+
+## A tether: the beam from its Frame's emitter toward its Sprite, as far as it has reached; its two field
+## lines, each on its dark edge, beads running out along one and back along the other; the clamp round the
+## Sprite once it has reached it; a glow at the emitter.
+func _draw_tether(tt: Tether) -> void:
+	var a := _emitter_point(tt.mi)
+	var v := _view_of(tt.foe)
+	if v != null:
+		var r := v.drawing_rect()
+		tt.last_b = _local(v.get_global_transform() * Vector2(r.get_center().x, r.position.y + r.size.y * 0.5))
+	var b := tt.last_b
+	if b == Vector2.ZERO:
+		return
+	var reach := _ease(clampf(tt.k, 0.0, 1.0))
+	var full := b - a
+	var n := full.length()
+	if n < 4.0 or reach <= 0.0:
+		return
+	var u := full / n
+	var side := u.orthogonal()
+	var end := a + full * reach
+	var fade := clampf(tt.k, 0.0, 1.0) if tt.fading else 1.0
+	var field := Palette.FIELD
+	var edge := Palette.FIELD_EDGE
+	# The beam itself, a cone from the emitter to the Sprite, faint so the arrows over it read.
+	var far := lerpf(TETHER_NEAR, TETHER_FAR, reach)
+	draw_colored_polygon(PackedVector2Array([a + side * TETHER_NEAR, end + side * far, end - side * far, a - side * TETHER_NEAR]), Color(field, 0.16 * fade))
+	# Its two field lines, bowing gently as the field breathes.
+	for s: float in [-1.0, 1.0]:
+		var pts := PackedVector2Array()
+		for j in range(TETHER_SEGS + 1):
+			var f := float(j) / float(TETHER_SEGS) * reach
+			var w := lerpf(TETHER_NEAR, TETHER_FAR, f) * 0.72
+			var breathe := sin(f * TAU * 1.5 - tt.t * 3.2 * s) * 2.0
+			pts.append(a + full * f + side * s * (w + breathe))
+		draw_polyline(pts, Color(edge, 0.85 * fade), TETHER_LINE * 2.2, true)
+		draw_polyline(pts, Color(field, 0.95 * fade), TETHER_LINE, true)
+		# Beads along it, out from the Frame on one line and back to it on the other.
+		for p in range(3):
+			var at := fposmod(tt.t * TETHER_FLOW * s + float(p) / 3.0, 1.0)
+			if at > reach:
+				continue
+			var w2 := lerpf(TETHER_NEAR, TETHER_FAR, at) * 0.72
+			var c: Vector2 = a + full * at + side * s * (w2 + sin(at * TAU * 1.5 - tt.t * 3.2 * s) * 2.0)
+			draw_circle(c, 4.6, Color(edge, 0.9 * fade))
+			draw_circle(c, 3.0, Color(field, fade))
+	# The clamp round the Sprite once the beam has reached it: two arcs of an ellipse, pulsing.
+	if reach >= 0.98:
+		var rx := maxf(34.0, (v.drawing_rect().size.x * 0.62) if v != null else 40.0)
+		var pulse := 1.0 + 0.06 * sin(tt.t * 5.0)
+		for half: float in [0.0, PI]:
+			var arc := PackedVector2Array()
+			for j in range(17):
+				var ang: float = half + 0.25 + float(j) / 16.0 * (PI - 0.5)
+				arc.append(b + Vector2(cos(ang) * rx, sin(ang) * rx * 0.42) * pulse)
+			draw_polyline(arc, Color(edge, 0.85 * fade), TETHER_LINE * 2.2, true)
+			draw_polyline(arc, Color(field, 0.95 * fade), TETHER_LINE, true)
+	# The emitter's glow.
+	draw_circle(a, 6.0, Color(edge, 0.7 * fade))
+	draw_circle(a, 4.0, Color(field, 0.9 * fade))
+
+
+## Where a Frame's field leaves it: the muzzle of its entry with Invert on its model, as it stands now
+## (the prongs turn with the turret); the top of its drawing where it has no model.
+func _emitter_point(mi: int) -> Vector2:
+	var mv = mech_view.call(mi) if mech_view.is_valid() else null
+	if not (mv is UnitView):
+		return Vector2.ZERO
+	var v := mv as UnitView
+	var v3 = mech_3d.call(mi) if mech_3d.is_valid() else null
+	var lock := _invert_entry(sk.mechs[mi])
+	var px := Vector2.ZERO
+	if v3 is MechView3D and lock != null:
+		px = v.sprite_at.position + (v3 as MechView3D).muzzle_px(lock.component)
+	else:
+		var r := v.drawing_rect()
+		px = Vector2(r.get_center().x, r.position.y + r.size.y * 0.2)
+	return _local(v.get_global_transform() * px)
 
 
 ## Where the pad is on the screen: the seat on its machine's lift, as its model stands now; the top

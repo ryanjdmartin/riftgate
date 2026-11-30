@@ -2606,7 +2606,7 @@
    "codex": "A Frame's Enforcer is on it.",
    "status": "implemented",
    "design": {
-    "holes": "The White Rhino's Drone, its passive's mark (the Askari-class Enforcement Drone, \"shortened to 'Enforcer' for gameplay text\", his of 27 November) on a Sprite (Ryan, 27 November: \"split the entanglement onto a component, but put the drone onto the passive. Hitting with a weapon moves the drone\"): the Sprite its lock Suppresses. One of the team's marks, as the Mole's drill is (the build's reading of 30 November, put to him): a Ward keeps it off and a Sprite's Cleanse knocks it off. Draft text, the session's.",
+    "holes": "The White Rhino's Drone, its passive's mark (the Askari Enforcement Drone, his name of 30 November, \"shortened to 'Enforcer' for gameplay text\", his of 27 November) on a Sprite (Ryan, 27 November: \"split the entanglement onto a component, but put the drone onto the passive. Hitting with a weapon moves the drone\"): the Sprite its lock Suppresses. One of the team's marks, as the Mole's drill is (the build's reading of 30 November, put to him): a Ward keeps it off and a Sprite's Cleanse knocks it off. Draft text, the session's.",
     "table": {
      "kind": "debuff",
      "on": "foe",

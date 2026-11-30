@@ -336,6 +336,17 @@ func _init(seed_value: int = 0, columns_arg: int = DEFAULT_COLUMNS) -> void:
 # ---------------------------------------------------------------- setup
 
 func add_mech(u: Unit, d: Die = null) -> MechState:
+	# Every machine in a fight answers to an id of its own: a mark that names its machine (a drill's, a
+	# field's, an Enforcer's) reads it, so one that comes in carrying an id a machine here has already
+	# (a standalone fight's builder numbering nobody) takes the next free one. A battle's are its own,
+	# and never collide.
+	for other in mechs:
+		if other.unit.id == u.id:
+			var top := 0
+			for m in mechs:
+				top = maxi(top, m.unit.id)
+			u.id = top + 1
+			break
 	var ms := MechState.new()
 	ms.unit = u
 	ms.die = d if d != null else u.die
@@ -1389,6 +1400,17 @@ func spend_face(ms: MechState) -> Face:
 ## and the screen read the same.
 static func out_of_reach(foe: Foe, by = null) -> bool:
 	return foe != null and (Effects.has(foe, "aloft") or not reaches(by, foe))
+
+
+## Whether the screen draws this foe away, a ghost under a dashed edge, for `by` (the machine whose die
+## is in hand, or none): Aloft, or Phased where `by` is not. Never for a field's seal, out of reach as
+## that leaves it: its mark is the tether between the Sprite and its Frame (Ryan, 30 November: "The seal
+## should be represented as some kind of tether or beam between the two, not repurposing the phased
+## look").
+static func drawn_away(foe: Foe, by = null) -> bool:
+	if foe == null:
+		return false
+	return Effects.has(foe, "aloft") or not Effects.phase_reaches(by.unit if by is MechState else by, foe)
 
 
 ## Is this foe Phased (Ryan, 15 November: "I think we give this to the foes too"; 16 November:

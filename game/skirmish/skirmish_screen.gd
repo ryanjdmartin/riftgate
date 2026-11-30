@@ -411,7 +411,7 @@ static func _default_skirmish() -> Skirmish:
 		var id := parts[0]
 		var picks: Array = Array(parts[1].split("+", false)) if parts.size() > 1 else []
 		if db.chassis.has(id):
-			var u := db.make_mech(id, 0, Vector2i.ZERO, null, [], picks)
+			var u := db.make_mech(id, s.mechs.size() + 1, Vector2i.ZERO, null, [], picks)   # an id each: a mark that names its machine reads it
 			if paints.has(id):
 				u.paint = paints[id]
 			s.add_mech(u)
@@ -723,7 +723,7 @@ func _build() -> void:
 	_enforcers.scan_y = func() -> float: return _bg.scan_y() if _bg != null else -1000.0
 	add_child(_enforcers)
 	_enforcers.setup(sk)
-	if not _enforcers.has_drones():
+	if not _enforcers.has_work():
 		_enforcers.queue_free()
 		_enforcers = null
 
@@ -1538,9 +1538,10 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# drawn as what is out of the fight is, a faint ghost under a dashed edge, and higher over its
 	# shadow. A first cut, to judge running (RIFTGATE_ALOFT_DEBUG=1 holds every foe so). A Phased
 	# foe (17 November) is drawn the same, where it stands, while it is out of reach: the fight
-	# says for whom (Skirmish.out_of_reach), the machine whose die is in hand, or a machine that
-	# is not Phased when none is. So a Phased machine's die lifted shows it solid, a target.
-	v.away = Skirmish.out_of_reach(foe, _die_in_hand()) or ALOFT_DEBUG
+	# says for whom (Skirmish.drawn_away), the machine whose die is in hand, or a machine that
+	# is not Phased when none is. So a Phased machine's die lifted shows it solid, a target. A
+	# field's seal is never drawn so: its tether is its mark (EnforcerLayer).
+	v.away = Skirmish.drawn_away(foe, _die_in_hand()) or ALOFT_DEBUG
 	if Effects.has(foe, "aloft") or ALOFT_DEBUG:
 		v.hover = maxf(v.hover, WINGED_LIFT) + ALOFT_LIFT
 	v.breathe = true
