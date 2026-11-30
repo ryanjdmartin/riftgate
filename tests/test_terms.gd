@@ -415,9 +415,7 @@ func test_a_payoffs_number_is_its_statuss_own() -> void:
 ## pass of 30 November): no semicolon, none of the words that left the text, the three damage
 ## verbs, an event bare with a capital after its label, and a grant's indented line under its
 ## "X Gain:" line. What a line says is Ryan's; this holds its shape. A chassis in design and a
-## module rule not yet built are not shown, so not read. The Cottonmouth's drum waits on the
-## branch that is rewriting its numbers (claude/wns-tier-swap; the to-do's terminology line), and
-## is read once that lands.
+## module rule not yet built are not shown, so not read.
 func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> void:
 	var db := ContentDB.load_default()
 	var gone := RegEx.new()
@@ -432,7 +430,7 @@ func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> v
 		if str(c.get("status", "")) == "planned":
 			continue
 		var p: Dictionary = c.get("passive", {}) if c.get("passive") is Dictionary else {}
-		if not p.is_empty() and str(id) != "cottonmouth":
+		if not p.is_empty():
 			texts.append(["%s's passive" % id, str(p.get("description", "")), true])
 		# An armament's own line (the Macaque's offhand) is a rider its Offhand's block grants, so it
 		# reads bare, as a keyword's own line does.
