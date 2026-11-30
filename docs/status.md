@@ -198,7 +198,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1629 tests, 412,296 checks, green on Godot 4.8-beta4 (30 November, the spend legality's pass). The runner fails a run
+- Tests: 1629 tests, 412,303 checks, green on Godot 4.8-beta4 (30 November, the spend legality's pass with the Pocket Paradox counting applications). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -333,7 +333,10 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   and its Obliterator and Incinerator built on Ryan's design, the Halo Projector in its stock in
   the Thermal Ray's place, and no heat on its Ray; since the 25th the bot banks its heat for the Ray,
   and of its two the Obliterator reads the stronger), the
-  Lammergeier, the Wild Boar, the Baboon, the Stingray, and the Macaque, landed 19 November
+  Lammergeier, the Wild Boar, the Baboon (its Pocket Paradox counting applications since 30
+  November, his words its text: a Paradox each time a Sprite gains a debuff other than Paradox or
+  Suppressed, however many stacks, at Paradox's count of 5, a placeholder for the numbers pass),
+  the Stingray, and the Macaque, landed 19 November
   on `ccr-64b5deec-lunnff` from Ryan's kit (Aphelion's agile duelist at tier one: its offhand
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider
   on what it aims at foes, its Aile Booster a Rapid lunge to Indirect; Duelist and Valkyrie its
@@ -694,20 +697,17 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 369 (30 November): main at
-  `51296c0`, on Ryan's "yes land it on main and republish the hangar", over 368: five files moved
-  (the vocabulary content, the fourteen single-carrier terms and the Stoker's Ablate out of the
-  glossary with each piece's rule in line; the chassis content, the component rules pass's
-  capitals; the readouts, each rule's line as the die now prints it; the text inventory; and the
-  briefs, their stamp alone). Version 370 (30 November, main at `f3941e7`)
+  files from `tools/hangar_data.py`'s printed map. Version 371 (30 November): main at
+  `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
+  hangar", over 370: four files moved (the chassis content, the Baboon's passive in his words; the
+  vocabulary content, the Paradox table line; the text inventory, with his ten passes of 30
+  November in the ledger, `d1be0717`; and the briefs, their stamp alone). Version 370 (30
+  November, main at `f3941e7`)
   adds only the renders manifest and the first front and rear pictures of the eight modelled
   chassis whose cards showed no portrait (Mole, Echidna, White Rhino, Macaque, Cassowary,
   Cottonmouth, Swallowtail, Musk Ox). Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. The collections as read for it:
-  `text` and `edits` empty, `designs` his two notes of 5 November (both already briefed), since
-  cleared on his word. Not yet on it: Ryan's ten passes of 30 November in the ledger (`d1be0717`,
-  his "those marks are all fine, you can clear them": the White Rhino's nine written drafts and
-  the drum's passive), which go up with the next publish from main. A
+  `text`, `edits` and `designs` empty (his two notes of 5 November cleared on his word). A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
   read first. The page runs

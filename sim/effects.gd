@@ -158,7 +158,7 @@ const STATUS := {
 	# Its count is its own (Ryan, 27 November, his A: a payoff stays on its status, its number with
 	# it; the standard's rule 24), where it was the Baboon's passive's value: at `count` stacks every
 	# stack goes and it is Suppressed. The Baboon's Pocket Paradox lays the stacks (rule 37).
-	"paradox": {"id": "paradox", "name": "Paradox", "description": "A paradox building, a stack for every debuff stack it gains: at the count every stack is consumed and it is Suppressed.", "count": 5, "decay": "none",
+	"paradox": {"id": "paradox", "name": "Paradox", "description": "A paradox building, a stack for every debuff it gains but Paradox and Suppressed, however many stacks: at the count every stack is consumed and it is Suppressed.", "count": 5, "decay": "none",
 		"laid_by": "paradox", "tags": ["mark"], "effects": []},
 	# The funnel-web's acid (Ryan's go, 18 October; Vitriol his word): a share of the foe's
 	# current hull a stack as its turn ends, past armour, after Ablating's flat tick, rounded down
@@ -3863,7 +3863,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"corrupt_bite": body = "bites its owner %s a stack when its entry is spent" % vs
 		"cool_hitter": body = "a weapon's hit on it cools the hitter %s heat a stack" % vs
 		"paradox":
-			body = "a foe gains a Paradox stack for every stack of another debuff it gains; at %d or more every stack is consumed and it is Suppressed" % int(STATUS["paradox"].get("count", 5))   # Paradox's own count (27 November)
+			body = "a foe gains a Paradox stack each time it gains a debuff other than Paradox or Suppressed, however many stacks; at %d or more every stack is consumed and it is Suppressed" % int(STATUS["paradox"].get("count", 5))   # Paradox's own count (27 November); an application a stack (Ryan, 30 November)
 		"add_stacks":
 			body = "every stack this machine applies is %s deeper" % vs
 			if int(eff.get("per_heat", 0)) > 0:
