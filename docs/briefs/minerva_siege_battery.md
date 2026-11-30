@@ -5,10 +5,10 @@
 The session designs Minerva's treaded tier-three capstone on Ryan's direction of 29 November.
 The working label "the siege battery" stays; the name is Ryan's.
 
-**Status**: in session, Claude's second round of 30 November (the barrage first) waiting on his
-calls. The design follows his words of 29 and 30 November alone (30 November: "Ignore old
-versions of the brief. Go with just what I said in the session"); the rounds before them are in
-git (the end of this file).
+**Status**: in session, Claude's third round of 30 November (his two ideas of that day, put
+together) waiting on his calls. The design follows his words of 29 and 30 November alone (30
+November: "Ignore old versions of the brief. Go with just what I said in the session"); the rounds
+before them are in git (the end of this file).
 **Maker**: Minerva. **Proposed tier**: three. **Read first**: `docs/briefs/README.md`; the
 bible's rows on stores (section 5), cooldowns (section 8) and the Cottonmouth (section 7);
 `tools/siege_pace_model.py` (`--barrage` for the second round).
@@ -31,6 +31,12 @@ Later on 30 November, on Claude's first round of that day: "I think the continuo
 cool hook, we should lean into that. It kind of changes my perspective about the rest of my design,
 maybe the charge mechanic and double-components needs rethinking."
 
+Then, on Claude's second round: "Couple ideas: / 1) / One integrated gun. Charge has 2 or 3 levels.
+With no charge, using the cannon fills a full charge. / Each charge level fundamentally changes the
+gun and consumes all charge. So the decision on when to fire is not just a matter of power level.
+/ 2) / Lean into the barrage. At the start of each round, it hits a random enemy. It keeps firing
+as long as it has charge."
+
 What his words of 29 November and his first of 30 November settled: Power from every roll of its
 die and every ally's die committed on it; a Charge for so much Power, two held, on a bar of two
 segments; two Integrated cannons, a Penetrate and a
@@ -39,8 +45,10 @@ bible's row: what a machine does, it does unasked); a cooldown after each shot. 
 bonus, never a penalty, and it parts the battery from the Cottonmouth, whose decision is "a
 column or a row ... on every shot, with full information and no state to track" (its bible row):
 two cannons that differ only as a column and a row, on a charge, are that machine with extra
-steps. His last word makes the continuous barrage the hook and opens the charge and the two
-cannons again.
+steps. His word on the first round of 30 November makes the continuous barrage the hook and opens
+the charge and the two cannons again; his two ideas after it settle one gun, its Charge in levels,
+each level a different gun and every shot spending all of it, and a barrage that hits a random foe
+as each round starts while Charge is held.
 
 ## Claude's first round (30 November)
 
@@ -51,88 +59,91 @@ battery calling a round on them). Ryan took the barrage as the hook (above); the
 with the pace of his charge (`tools/siege_pace_model.py`) and what it set aside:
 `git show b08d430:docs/briefs/minerva_siege_battery.md`.
 
-## Claude's second round (30 November): the barrage first
+## Claude's second round (30 November)
 
-His sentence of 29 November with its "it gains Power" given to the barrage (Claude's lean): every
-time its die rolls, and every time another machine commits a die on it, the barrage fires. The
-Charges, the boost and the second cannon go: the barrage is the resource, and it stands on the
-field, a chip on each foe under it with its rounds left, so it needs no bar.
+The barrage first: his trigger sentence of 29 November given to it (every roll of the battery's die
+and every ally's use on it firing a salvo on the foes its one gun struck, until the gun lit again),
+the Charges and the second cannon gone. His two ideas answered it (above); the round in full, with
+the barrage's pace (`tools/siege_pace_model.py --barrage`):
+`git show fe43513:docs/briefs/minerva_siege_battery.md`.
 
-- **The gun** (Integrated; his Spread cannon, the name his): Indirect, its number on the target and
-  the foes beside it (Spread). Spent, it lays the barrage on the foes it struck, and the barrage
-  stands until the gun lights again (cooldown 2: the rest of that round and the two after). One
-  barrage at a time.
-- **The passive, the rolling barrage**: every roll of its die (the round's roll, each team reroll
-  it rides unlocked and unspent, a Rapid or Instant spend of its own, an ally's piece that rolls
-  it) and every ally's use aimed at it fires a salvo, a shell of 1 on each foe under the barrage:
-  a blow aimed at nobody, as a Mine's blast is.
-- The Penetrate cannon's place becomes a fifth hardpoint, or a second piece from the bench below.
+## Claude's third round (30 November): his two ideas together
 
-**The pace** (`tools/siege_pace_model.py --barrage`, the gun and four hardpoints; a direction,
-never a balance read): its round roll alone lays a barrage by about round three and keeps one
-standing two rounds in five, a salvo a round while it stands; fed by a reroll a round and an ally's
-use every other round, a barrage stands three rounds in five from round two, about six and a half
-salvos in six rounds; fed hard (two rerolls and a use every round), three rounds in four from round
-one, about thirteen. A fifth hardpoint shows the gun less often, and a barrage stands about seven
-points less of the fight.
+The two fit: the Charge does two jobs. Held, it keeps the barrage firing; spent, it fires the gun
+in the form its level makes, and every shot spends all of it. So the decision is to keep it
+ticking or to cash it in, and at which form, never only how much.
+
+- **Charge**: levels, Claude's lean three. His Power of 29 November fills them (every roll of its
+  die, every ally's use on it; the model's 3 Power a level), and the gun used at no Charge loads
+  one level, his "fills a full charge" read as a whole level (the bar in full would skip every
+  load to the top form).
+- **The barrage**: at Round Start, before the foes pick (where the Countdowns tick), while it holds
+  any Charge, a shell on a random foe; holding spends nothing (Claude's reading, below).
+- **The gun** (one Integrated piece): with no Charge it loads; with Charge it fires its level's
+  form and spends every level, so the barrage stops until it is charged again.
+
+**The forms** (Claude's lean; the numbers placeholders):
+
+- **I, the airburst**: the target and the foes beside it, Indirect, a modest number. The everyday
+  answer to a crowd, and cheap to fire: one level spent.
+- **II, the concussion shell**: one foe hit hard and Disrupted, taking its next move in its list
+  in place of the one it showed. The answer to a shown intent: it changes the foe's problem and
+  leaves its turn.
+- **III, the siege round**: its column, the back taking the whole number, ignoring armour and
+  Barrier, the biggest number. The answer to the boss, the elite, the armoured column.
+- His Penetrate and Spread cannons live on as forms III and I, chosen by when the gun fires,
+  where the Cottonmouth's drum chooses by where it aims.
 
 **What follows** (no questions):
 
-- **A reroll is a salvo.** Every team reroll the battery rides fires the barrage, so it is rerolled
-  before it is spent, and its face is the price: it ends where the last reroll lands, unless it is
-  locked and gives up the salvos after.
-- **Support is a salvo.** Every ally's buff on it fires too: a Barrier on it is cover and a salvo,
-  the Shoring Jack armour and a salvo. An ally's turn weighs its own spend against a shell on every
-  foe under the barrage and the buff.
-- **Where to lay it** is the gun's question: foes that will live through two rounds of shelling (a
-  row of chaff dies and takes the barrage with it), the threat's row, or the back rank, Indirect.
-- **When**: when the team has rerolls and buffs to spend over the next two rounds. Under its
-  barrage the gun is dark, a dead face, and the reroll that moves it fires the barrage.
-- **Its reboot turn keeps firing**: the round's roll and its rerolls come before the drag to
-  REBOOT, and an ally's cover on its bare hull is a use on it, so it may reboot while its barrage
-  works.
-- **Builds**: the reroll pieces (the Giant Petrel's bank, the Immelmann Booster, the Trim Tabs
-  module), Rapid and Instant hardpoints (each spend rolls its die), the Reheat Uplink (a use and a
-  roll, two salvos) and any support. As blows the shells read the foes' Brittle, every stack on
-  every shell, so Wainwright & Sutler's Brittle (the Prairie Dog, the Airburst Shell) multiplies
-  it; a foe's Barrier eats one shell, and armour 1 stops a shell of 1.
-- **Not the Cottonmouth**: its drum fires once a spend and keeps no state; the battery's barrage is
-  state the whole team keeps firing, and against a lone boss it keeps landing.
+- The gun is never a dead face: at no Charge it loads, at any Charge it fires.
+- A shot ends the barrage until the gun is charged again, so holding is steady fire and firing the
+  burst, and the higher the form, the more held Charge the shot spends.
+- Until the gun fires, the level only climbs, so a form's window closes as Power comes in. A form
+  is held by starving the feed (the battery locked through the rerolls, no buffs on it); its own
+  round roll still adds a third of a level a round at the model's numbers, so a form holds about
+  three rounds unfed, and fed it climbs about a level a round.
+- With the gun showing in a form the board does not want, a reroll moves the face and climbs the
+  level at once; an ally's buff on the battery climbs it too, so a support can close the form the
+  battery holds (a team read).
+- A foe the round's shell fells before the picks shows no intent.
 
-**His calls**:
+**Where his words give two answers or none** (his calls):
 
-1. "Commits a die on it": a use whose target is the battery, Claude's reading; a grant over the
-   squad, Claude reading no.
-2. Shells as blows (armour, a Barrier and Brittle reading them) or as HP lost: Claude's lean blows.
-3. The window: the gun's cooldown, Claude's lean; or a barrage that stands while it is fed (each
-   ally's use keeping it a round more), set aside since one use a round would keep it up for good,
-   so the use would always be made.
-4. His two segments, if he wants them kept: the barrage's strength. Each ally's use loads a segment,
-   up to two, each shell hits a point more a segment loaded, the die's rolls fire them, and the
-   segments empty as the barrage lifts. The two routes then have two jobs (allies make the shells
-   bigger, the die makes them fall) and what support buys is capped; Claude's lean is the simpler
-   form above.
-5. A second piece: Claude's lean none. If he wants two, a creeping barrage (a piece that walks the
-   barrage a slot along its rank) or fire for effect (the barrage fires twice now, on a cooldown).
-6. The numbers: the gun's shot and heat, the shell, the window, the hardpoints.
+1. Whether a barrage hit spends Charge. Claude's reading: no, it fires at every Round Start while
+   any is held, and the gun's shot, spending all of it, is what stops it. Spent a level a hit, the
+   barrage would burn the Charge down and the form with it, a clock on the Charge, and the burn at
+   Round Start would take the form the player saw last turn before they could fire it.
+2. What fills the levels past the load: Claude's reading, his Power of 29 November; and "fills a
+   full charge" as one level, as above.
+3. The random target: drawn at Round Start, before the player acts, so it passes the bible's
+   randomness test (a draw before the decision is the die's kind), though nothing shifts it where
+   the row's randomness is one the player "can see and shift". Claude's lean: as he said. If he
+   wants a lever, the shell lands on a random foe among those the gun last struck, the gun aiming
+   the barrage and the draw picking the shell.
+4. Two or three levels: Claude's lean three; with two, the interrupt goes.
+5. The shell: a blow (armour, a Barrier and Brittle reading it), where armour 1 stops a shell of 1,
+   or HP lost. And its size, the main dial between holding and firing: too small and holding is
+   only waiting, too big and the gun never fires.
+6. Each fight from empty, or Charge kept through the battle: from empty, no barrage in a fight's
+   first round.
 
 **Set aside** (each his to overrule):
 
-- A second barrage gun in the other shape, a row and a column: the column-or-row choice back, and
-  two barrages doubling every roll.
-- His Penetrate cannon kept as a big direct gun: a hardpoint's job, nothing tying it to the barrage.
-- The Charges kept, the barrage riding on a boost (the first round of the day): two systems for one
-  hook, where the rolls and the uses can fire the barrage directly.
-- The fire mission: the uses on the battery fire the one barrage now.
+- The barrage firing on every roll and every use (the second round): his Round Start shell is one
+  rule where that was two triggers, and the feed now climbs the form.
+- A barrage that scales with the level: the level would be power again, where his idea makes it
+  the gun's form.
+- A level the player picks on firing: a control for the choice his levels make by timing.
 
 ## Open for the session
 
-1. The barrage first, as above, or a call that moves it.
+1. His two ideas together, as above, or a call that moves them.
 2. His calls above.
 3. Its size, numbers and way of moving: gargantuan, the slowest machine in the game.
 4. Its look: where its fixed mounts go, from the second round's three (below), whether the rear half
    still stands too tall, and what one gun means for his two turrets; or another round.
-5. The names: the gun's, the barrage's (a working word), and the passive's.
+5. The names: the gun's, its three forms', the barrage's (a working word), and the passive's.
 
 ## The look
 
