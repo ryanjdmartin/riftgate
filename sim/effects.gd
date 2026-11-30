@@ -251,7 +251,7 @@ const STATUS := {
 	# included, the Mine blows on every foe round its slot (Skirmish._blow_mine). A mark the team
 	# laid, so a Ward turns it away, a foe's cleanse takes it and the Paradox counts it.
 	"mine": {"id": "mine", "name": "Mine", "description": "When this foe falls, even if it gets back up or splits, the Mine blows: its damage and its riders on every foe round its slot.",
-		"tags": ["mine"], "effects": []},
+		"stacks_damage": true, "tags": ["mine"], "effects": []},   # its stacks are its damage, never a count (counts_once)
 	# The Needletail's second action spent (the Quick-turn Avionics Relay as Ryan settled it on 11
 	# November: two things a round, a weapon and an equipment): its die has turned once this
 	# round. A marker, never a chip: the die shows the turn it still has in its passive box.
@@ -894,6 +894,14 @@ static func is_timer(status_id: String) -> bool:
 	return bool(STATUS.get(status_id, {}).get("timer", false))
 
 
+## Does a mark count one when gained, whatever its stacks (the Paradox's "a debuff that never stacks
+## one": Shocked, Exposed, a Suppress, a pin)? One that never stacks (renews, or one stack whoever
+## grants it), a timer, whose stacks are its clock, and a Mine, whose stacks are its damage.
+static func counts_once(status_id: String) -> bool:
+	var def: Dictionary = STATUS.get(status_id, {})
+	return status_stacking(def) == "renew" or is_single(status_id) or is_timer(status_id) or bool(def.get("stacks_damage", false))
+
+
 ## What a modifier's effects count for: its stacks, but a timer's once (its stacks are its clock).
 static func weight(m) -> int:
 	return 1 if is_timer(m.id) else m.stacks
@@ -935,9 +943,9 @@ static func _held(u, passive: Dictionary, scope: int, n: int, expires_round: int
 ## that renews (its "stacking") is one grant however often it is granted. Whatever granted a
 ## stack, it is a stack (Ryan, 8 November: "A stack is a stack, doesn't matter where it came
 ## from").
-static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1, decay: int = DECAY_TICK, expires_round: int = -1) -> Modifier:
-	if turns_mark(u, str(passive.get("id", ""))) or immune_to(u, passive):
-		return null   # a foe's Ward turns the team's mark away (28 October); a raging machine takes no debuff
+static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1, decay: int = DECAY_TICK, expires_round: int = -1, through_ward := false) -> Modifier:
+	if (turns_mark(u, str(passive.get("id", ""))) and not through_ward) or immune_to(u, passive):
+		return null   # a foe's Ward turns the team's mark away (28 October), unless its source ignores Ward (the Inertia Drill's); a raging machine takes no debuff
 	if bool(passive.get("single", false)):
 		n = mini(n, 1)   # one stack whoever grants it (the STATUS note above)
 	var held := _held(u, passive, scope, n, expires_round)

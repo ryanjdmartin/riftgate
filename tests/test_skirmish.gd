@@ -2790,7 +2790,7 @@ func test_stacks_a_hot_machine_applies_run_deeper() -> void:
 	sk.mechs[0].heat = 45
 	sk.assign(0, sk.front[0])
 	assert_eq(Effects.stacks_of(g, "ablating"), 1 + 2, "at 45 heat the same burn is two deeper, two whole steps of 20 (the first round's stack burned off at the ghoul's turn)")
-	assert_true(sk.log[sk.log.size() - 2].contains("runs hot: +2 Ablate"), "and the log says so: %s" % sk.log[sk.log.size() - 2])
+	assert_true("\n".join(sk.log).contains("runs hot: +2 Ablate"), "and the log says so")
 	# A buff on an ally is deepened the same way; Numbed from a suppress is not.
 	var s2 := Skirmish.new(2)
 	var buff := Face.buff("primed", 1, 1)
@@ -12715,11 +12715,9 @@ func test_sapped_lowers_blows_on_either_side_and_goes_after_its_next_turn() -> v
 	sk.begin()
 	sk.start_round()
 	var before := sk.foe_blow(foe)
-	var gained := {}
-	var turned := {}
-	sk._land_rider(foe, "sapped", 2, gained, turned)
+	sk._close_lays(_lays_of(sk, foe, "sapped", 2))
 	assert_eq(sk.foe_blow(foe), before - 2, "its blow two lower")
-	sk._land_rider(foe, "sapped", 9, gained, turned)
+	sk._close_lays(_lays_of(sk, foe, "sapped", 9))
 	assert_eq(sk.foe_blow(foe), 0, "never below nothing")
 	var hull := m.hull
 	sk.end_round()
@@ -12925,22 +12923,15 @@ func test_the_paradox_counts_debuff_stacks_and_suppresses_at_its_count() -> void
 	sk.add_foes([foe])
 	sk.begin()
 	sk.start_round()
-	var gained := {}
-	var turned := {}
-	sk._land_rider(foe, "brittled", 3, gained, turned)
-	for f in gained.keys():
-		for sid in gained[f]:
-			sk._foe_gained_status(f, sid, int(gained[f][sid]))
+	sk._close_lays(_lays_of(sk, foe, "brittled", 3))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "Brittle 3: three Paradox")
 	sk._foe_gained_status(foe, "kindled", 2)
 	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "a buff it gains feeds nothing")
-	sk._shock(foe, sk.mechs[0])
+	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked, a stack that caps at one: one")
-	gained.clear()
-	sk._land_rider(foe, "ablating", 2, gained, turned)
-	for f in gained.keys():
-		for sid in gained[f]:
-			sk._foe_gained_status(f, sid, int(gained[f][sid]))
+	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
+	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked again on a Sprite that carries it: it gains nothing, so nothing")
+	sk._close_lays(_lays_of(sk, foe, "ablating", 2))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "six of five: every stack consumed")
 	assert_true(foe.is_suppressed(), "and it is Suppressed")
 
@@ -13089,3 +13080,10 @@ func test_an_instant_spend_on_the_relay_leaves_its_kind_lit_and_pays_its_limit()
 		assert_false(Effects.is_entry_disabled(u, 1), "its kind never sent onto cooldown")
 	assert_true(spent >= 1 and ms.face_index == 0 and not ms.assigned, "until its roll landed on the dark gun: %d spends" % spent)
 	assert_eq(ms.heat, 3 + 2 * spent, "each paid its heat: the limit of a chain")
+
+
+## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
+static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.Lays:
+	var lays := Skirmish.Lays.new()
+	sk._lay(foe, sid, n, lays)
+	return lays
