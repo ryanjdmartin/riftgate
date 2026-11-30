@@ -438,7 +438,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   lays on its striker, a lay on the foe in front, the Paradox and the stun it trips, a golden
   rage's break), lands the same way: a Ward turns it away, a stun and a Purge alike, unless the
   piece that lays it ignores Ward (none of its use's marks is turned); a foe immune to the stun
-  takes none; and what the foe gained counts for the Paradox once the source is done. A foe's move is a use with the same
+  takes none; and each lay that gained the foe a mark counts for the Paradox once the source is done. A foe's move is a use with the same
   events: its riders land on a machine once its hits there are done (its Resolve), a stack a hit
   of what it lays, while its drain and its Destroy stay each hit's own.
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
@@ -1183,12 +1183,15 @@ On a foe:
   keywords, one Mine a foe; when the foe falls it blows on every foe round its slot (A Mine,
   under A blow). It lasts the skirmish, until its foe falls or the Syrinx Drone detonates it.
 - **Paradox** (debuff, while the Baboon fights): the Baboon lays it, its Pocket Paradox the
-  source, a stack for every stack of another debuff the foe gains, a debuff that never stacks one
-  (Shocked, Exposed, a Suppress, a pin, a Mine), and nothing for one it carries already, a buff none; at Paradox's own count, five or more, every
+  source, a stack each time the foe gains a debuff other than Paradox or Suppressed, however many
+  stacks it gains: each lay that gains it one is an application, so a hit carrying two debuffs
+  gives two and each hit of a weapon's strikes gives its own, a Ward turning the lay gives none, and
+  a mark it carries already, which it gains nothing of, gives none (Shocked again, a timer renewed);
+  a buff none. No Suppressed feeds it, a Suppress keyword's, a web's, a golden rage's break and the
+  one a Paradox causes alike. At Paradox's own count, five or more, every
   stack is consumed and it is Suppressed
   (a stun like any other: a Numbed foe strips a stack instead, a Warded one turns it, and a foe
-  already suppressed gains nothing), the stacks spent either way. It never decays. The Suppressed a Paradox causes adds none; every
-  other does (a Suppress keyword's, a web's, a golden rage's break).
+  already suppressed gains nothing), the stacks spent either way. It never decays.
 - **Vitriol** (debuff): as its turn ends it loses 10% of its current HP a stack, past armour,
   after Ablate on what it leaves, the whole share rounded down and never the last hit point,
   then a stack fades; it never finishes a foe. The funnel-web's Ambush lays it, a stack per
@@ -1201,8 +1204,8 @@ On a foe:
   itself. Every foe's turn has ended by the burst, so it meets the Numbed the foe ends the
   round with: a stack on it strips and nothing is stunned, and a foe the team stunned this
   round has just gained its Numbed, so the web strips a stack of that. A foe already
-  Suppressed for its next turn gains nothing; a Ward turns the stun away; each half feeds the
-  Paradox as the Suppress keyword's does. A foe felled before the round ends takes its web
+  Suppressed for its next turn gains nothing; a Ward turns the stun away; the web feeds the
+  Paradox as it lands, and the burst, a Suppressed, feeds none. A foe felled before the round ends takes its web
   with it, and a foe's cleanse may lift it first. Its chip points at the neighbour the burst
   catches.
 - **Cryo** (debuff): a weapon's hit on it spends every stack and cools the hitter 1 a stack;
@@ -1225,7 +1228,7 @@ On a foe:
   (Shocked, Exposed, a pin; a Suppress on a foe already to lose its next turn), nor one it is
   immune to; a stack with nothing left to draw is lost. What it becomes lands as the team's mark
   does: a Ward turns it away, a Suppress costs the foe its next turn (a Numbed foe strips a stack
-  instead), and each counts as a debuff gained for the Paradox, as the gas itself does. It never
+  instead), and each but a Suppressed counts as a debuff gained for the Paradox, as the gas itself does. It never
   decays of itself; a foe's cleanse takes it and a Ward turns it away. The round's preview shows
   it as it stands, drawing nothing.
 - **Caustic Coating** (buff, the Cottonmouth's Stalker I): every hit of its weapons, an area's

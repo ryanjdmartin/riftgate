@@ -2873,10 +2873,12 @@ func test_a_sprites_barrier_waits_for_a_hit_that_would_deal_damage() -> void:
 	assert_eq(foe.hp, hp, "and that hit deals nothing")
 
 
-## The Pocket Paradox as a meter (Ryan, 10 October): a foe gains Paradox for each other status
-## it gains, once a spend however many strikes or stacks; at the count it is Suppressed and
-## the Paradox clears. Paradox is a status, never decays, and never feeds itself. Its count is
-## Paradox's own (27 November: a status's numbers are its own), read here.
+## The Pocket Paradox as a meter (Ryan, 10 October; an application a stack since 30 November: "When
+## any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains
+## 1 Paradox"): a foe gains a Paradox each time a lay gains it a debuff, however many stacks; at the
+## count it is Suppressed and the Paradox clears. Paradox is a status, never decays, and never feeds
+## itself, nor does a Suppressed. Its count is Paradox's own (27 November: a status's numbers are its
+## own), read here.
 func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	var count := int(Effects.STATUS["paradox"]["count"])
 	assert_true(count > 4, "the test's spends lay four stacks short of the count")
@@ -2895,13 +2897,16 @@ func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	assert_eq(Effects.paradox(m), [1, count] as Array[int], "a stack a debuff stack, Paradox's own count to trip")
 	assert_eq(sk.paradox_count(), count, "the team's count")
 	sk.assign(0, g)
-	assert_eq(Effects.stacks_of(g, "paradox"), 4, "three strikes of Ablate 1 are three stacks and the Shock a fourth (11 November: a stack a stack)")
+	assert_eq(Effects.stacks_of(g, "paradox"), 4, "three strikes of Ablate 1 are three applications and the Shock a fourth, its later strikes finding it held")
 	assert_false(g.is_suppressed(), "not yet")
 	sk._foe_gained_status(g, "paradox")
 	assert_eq(Effects.stacks_of(g, "paradox"), 4, "Paradox never feeds itself")
 	sk._foe_gained_status(g, "numbed")
 	assert_eq(Effects.stacks_of(g, "paradox"), 4, "nor Numbed, the foe's own buff")
-	sk._foe_gained_status(g, "ablating", count - 4)
+	sk._foe_gained_status(g, "ablating", 9)
+	assert_eq(Effects.stacks_of(g, "paradox"), 5 if count > 5 else 0, "one lay of nine stacks: one Paradox")
+	for i in range(count - 5):
+		sk._foe_gained_status(g, "ablating")
 	assert_true(g.is_suppressed(), "the count trips it: its past self knocks it out")
 	assert_eq(Effects.stacks_of(g, "paradox"), 0, "the Paradox clears, and the Suppressed it caused added none")
 	assert_eq(Effects.stacks_of(g, "numbed"), 0, "Numbed lands as it recovers, not as the stun does")
@@ -2927,10 +2932,10 @@ func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	s2.start_round()
 	s2.assign(0, g2)
 	assert_true(g2.is_suppressed(), "the weapon's suppress landed")
-	assert_eq(Effects.stacks_of(g2, "paradox"), 1, "and it counts as a status gained")
+	assert_eq(Effects.stacks_of(g2, "paradox"), 0, "and feeds no Paradox: no Suppressed does")
 	Effects.remove(g2, "numbed")   # no resistance, so the trip is certain
-	s2._foe_gained_status(g2, "ablating", count - 2)
-	s2._foe_gained_status(g2, "shocked")
+	for i in range(count):
+		s2._foe_gained_status(g2, "ablating")
 	assert_eq(Effects.stacks_of(g2, "paradox"), 0, "tripped, and the meter is spent on a foe already suppressed")
 	assert_true("\n".join(s2.log).contains("already suppressed"), "the trip was wasted on it")
 	assert_eq(Effects.stacks_of(g2, "numbed"), 0, "and numbed it no further")
@@ -2949,8 +2954,8 @@ func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	s3.begin()
 	s3.start_round()
 	s3.assign(0, g3)
-	assert_eq(Effects.stacks_of(g3, "paradox"), 3, "Ablate 1 deepened to two stacks, two Paradox, deepened to three")
-	assert_true(Effects.effect_text({"trigger": "on_foe_status", "effect": "paradox"}).begins_with("a foe gains a Paradox stack for every stack of another debuff it gains; at %d or more every stack is consumed and it is Suppressed" % count), "reads as a sentence, at Paradox's own count")
+	assert_eq(Effects.stacks_of(g3, "paradox"), 2, "Ablate 1 deepened to two stacks, one application, its Paradox deepened to two")
+	assert_true(Effects.effect_text({"trigger": "on_foe_status", "effect": "paradox"}).begins_with("a foe gains a Paradox stack each time it gains a debuff other than Paradox or Suppressed, however many stacks; at %d or more every stack is consumed and it is Suppressed" % count), "reads as a sentence, at Paradox's own count")
 
 ## A foe carrying a status (the Susceptibility Tensor's condition, 10 October) means what the
 ## team put on it: never Numbed, a resistance, and never the foe's own buffs.
@@ -7943,7 +7948,7 @@ func test_a_web_on_a_foe_the_team_suppressed_strips_its_numbed_and_still_catches
 	assert_true(mid.is_suppressed(), "the one beside it is held for this turn")
 
 
-func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_and_at_the_burst() -> void:
+func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_alone() -> void:
 	var meter := {"id": "loop", "name": "Pocket Paradox", "description": "", "effects": [
 		{"trigger": "on_foe_status", "effect": "paradox", "value": 5}]}
 	var sk := Skirmish.new(1, 2)
@@ -7967,7 +7972,7 @@ func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_
 	assert_eq(Effects.stacks_of(g, "paradox"), 1, "and nothing gained from the second")
 	sk.end_round()
 	assert_true(g.is_suppressed(), "the burst held it")
-	assert_eq(Effects.stacks_of(g, "paradox"), 2, "the burst's Suppressed counts as the Suppress keyword's: the meter counts it too")
+	assert_eq(Effects.stacks_of(g, "paradox"), 1, "the burst's Suppressed feeds nothing, as no Suppressed does (30 November)")
 
 
 func test_a_webs_stun_takes_the_rounds_move_and_the_count_runs_on() -> void:
@@ -12914,12 +12919,14 @@ func test_the_wild_boar_plows_and_drives() -> void:
 	assert_eq(Effects.shove_share(u), 25, "the drive's quarter")
 
 
-## The Pocket Paradox since 11 November (Ryan: "When an enemy gains one or more debuff stacks other
-## than Paradox, it also gains that many Paradox stacks"; "At five or more, consume all stacks to
-## grant Suppressed"; "Shocked and such are a stack, it just caps at 1, so yes they grant 1
-## paradox"): a stack of Paradox for every debuff stack, a stackless one one, a buff none; at five or
-## more every stack goes and the foe is Suppressed. Synthetic passive.
-func test_the_paradox_counts_debuff_stacks_and_suppresses_at_its_count() -> void:
+## The Pocket Paradox since 30 November (Ryan: "When any Sprite gains one or more stacks of a Debuff
+## other than Paradox or Suppressed, that Sprite gains 1 Paradox"; "Keep the exception, the trip's
+## Suppress adds none"): a Paradox an application, however many stacks it brings, a mark it carries
+## already none, a buff none, a Suppressed none; at Paradox's own count every stack goes and the foe
+## is Suppressed (11 November: "At five or more, consume all stacks to grant Suppressed").
+## Synthetic passive.
+func test_the_paradox_counts_applications_and_suppresses_at_its_count() -> void:
+	var count := int(Effects.STATUS["paradox"]["count"])
 	var sk := Skirmish.new(1)
 	var m := _mech("Baboon", Die.single(Face.blank()), 40, 1000)
 	m.grant_passive({"id": "paradox_test", "name": "", "description": "", "effects": [{"trigger": "on_foe_status", "effect": "paradox", "value": 5}]})
@@ -12929,15 +12936,21 @@ func test_the_paradox_counts_debuff_stacks_and_suppresses_at_its_count() -> void
 	sk.begin()
 	sk.start_round()
 	sk._close_lays(_lays_of(sk, foe, "brittled", 3))
-	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "Brittle 3: three Paradox")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "Brittle 3: one Paradox, however many stacks")
 	sk._foe_gained_status(foe, "kindled", 2)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "a buff it gains feeds nothing")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "a buff it gains feeds nothing")
 	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
-	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked, a stack that caps at one: one")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "Shocked: one")
 	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
-	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked again on a Sprite that carries it: it gains nothing, so nothing")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "Shocked again on a Sprite that carries it: it gains nothing, so nothing")
+	sk._foe_gained_status(foe, "suppressed", 1)
+	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "a Suppressed feeds nothing")
+	for i in range(count - 3):
+		sk._close_lays(_lays_of(sk, foe, "ablating", 2))
+	assert_eq(Effects.stacks_of(foe, "paradox"), count - 1, "a lay of Ablate 2 a Paradox")
+	assert_false(foe.is_suppressed(), "one short")
 	sk._close_lays(_lays_of(sk, foe, "ablating", 2))
-	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "six of five: every stack consumed")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "at the count every stack is consumed")
 	assert_true(foe.is_suppressed(), "and it is Suppressed")
 
 
