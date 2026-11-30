@@ -439,3 +439,19 @@ func test_every_sprite_moves_line_keeps_the_standards_shape() -> void:
 						var rest: String = line.substr(label.length() + 2)
 						assert_true(not rest.is_empty() and rest[0] == rest[0].to_upper(), "%s's %s: a capital after %s: %s" % [id, a.get("name", ""), label, line])
 	assert_true(read > 50, "every move with a rule read: %d" % read)
+
+
+## Every Sprite and Every Frame are each one name for both sides' uses (the standard's rule 2; Ryan,
+## 30 November, his yes to the Sprites' entry): a tap on either opens the reach's tip and the Sprite
+## move's, so a Sprite's rally reads its own entry beside the weapon's.
+func test_every_sprite_and_every_frame_each_open_both_sides_entries() -> void:
+	Terms.reset()
+	var db := ContentDB.load_default()
+	for pair in [["every_foe", "every_sprite"], ["every_ally", "all"]]:
+		var name := str(db.vocabulary[pair[0]]["name"])
+		assert_eq(name, str(db.vocabulary[pair[1]]["name"]), "%s and %s share a name" % pair)
+		var runs := Terms.split("Target: %s" % name)
+		var ids: Array = runs.back()["terms"] if not runs.is_empty() else []
+		assert_true(ids.has(pair[0]) and ids.has(pair[1]), "a tap on %s opens both: %s" % [name, str(ids)])
+	var rally := Terms.split(Templates.say("move.target", {"whom": Templates.say("foe_target.every_foe")}))
+	assert_true((rally.back()["terms"] as Array).has("every_sprite"), "a Sprite's rally names its own entry")

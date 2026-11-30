@@ -65,7 +65,9 @@ each is rewritten.
 **2. Name a group by who is in it.** (settled 22 November: his mark, 2-A)
 Ours are Self, Any Frame, Another Frame, Every Frame, Every Other Frame. The Sprites' are Self,
 Another Sprite, Every Sprite, Every other Sprite (rule 1's words). Every Frame is one term for a
-buff on your whole team and a Sprite's attack on it. Built on the target lines and the tips.
+buff on your whole team and a Sprite's attack on it, and Every Sprite one for a weapon on every
+Sprite and a Sprite's move over its whole side (his yes of 30 November): a tap on either opens both
+entries. Built on the target lines and the tips.
 - "Any ally or self" → "Any Frame"
 - "Every Ally" → "Every Frame"
 

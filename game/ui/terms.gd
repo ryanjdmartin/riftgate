@@ -80,7 +80,7 @@ const TABLE := {
 	# A foe's moves: the keywords they carry, the list's last heading. A foe-side word without a row
 	# here (its aim, its menace, the seal) is the engine's and stays out of the list.
 	"scorch": ["scorch", "heat"], "golden_rage": ["overcharge", "heat"], "swallow": ["swallowed", "enemy"],
-	"self_destruct": ["blast", "enemy"], "all": ["all", "enemy"], "countdown": ["warning", "enemy"],
+	"self_destruct": ["blast", "enemy"], "all": ["all", "enemy"], "every_sprite": ["aim_every_foe", "enemy"], "countdown": ["warning", "enemy"],
 	"last_act": ["skull", "enemy"], "parts": ["parts", "enemy"],
 	"drain": ["heart", "enemy"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
 	"timid": ["shield", "enemy"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming

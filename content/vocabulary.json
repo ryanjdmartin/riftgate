@@ -1882,6 +1882,16 @@
    }
   },
   {
+   "id": "every_sprite",
+   "category": "foe",
+   "name": "Every Sprite",
+   "codex": "Applies to every Sprite.",
+   "status": "implemented",
+   "design": {
+    "holes": "A Sprite's move over its whole side (30 November, Ryan's yes to the session's A): a rally, a wall over every Sprite and a ward read \"Target: Every Sprite\", where the reach's tip alone had opened over them. The mirror of Every Frame's two entries, so a tap on the name shows both, the reach's and this."
+   }
+  },
+  {
    "id": "last_act",
    "category": "foe",
    "name": "Last Gasp",
