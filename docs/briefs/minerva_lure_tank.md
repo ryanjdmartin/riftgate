@@ -124,6 +124,8 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
   detail or geometry or something. And if there's any way for the drone bay to not go all the way
   to the back chamfer, just a little bit of space so it doesn't look like it's falling into
   nothing from the 3/4 angle?"
+- 30 November, round thirteen: "Can you draw the prongs out a little bit more, and maybe add an
+  raked antenna or something to add some more features to the top of the flat turret?"
 
 ## The kit, decided
 
@@ -158,7 +160,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET15`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET16`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -403,6 +405,21 @@ face between the prongs; a little roof between the bay and the back chamfer.
 The sheet has a close row (head on, codex, rear three-quarter at a larger size) and round
 twelve's Q set in for the comparison.
 
+His read is above: the prongs drawn out a little; a raked antenna or the like on the flat top.
+
+**Round fourteen** (30 November; `docs/looks/minerva_white_rhino16.png`, `SHEET16`):
+
+- **Drawn out.** The prongs come out one and a half: seven and a half in, the first winding (4 to
+  7.5) seated at the roof's front edge, the second (10 to 13.5) across the turret's face, the tips
+  at 34.
+- **Comms.** At the roof's left rear corner, on one dark mount, a tall whip (17) raked back 28
+  degrees and a short one (9) raked back 36, both splayed out a little. The skirmish camera looks
+  down from behind and to the right, so a whip raked back at the right rear pointed almost at it
+  and a third of its length showed; at the left rear, splayed, about half shows there, and all of
+  it from the codex angle.
+- **A searchlight**, the session's, for the riot vehicle in its roots: at the roof's right front, a
+  pedestal, a bracket and a lamp looking forward, its face lit. Both ride the turret.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
@@ -411,9 +428,10 @@ twelve's Q set in for the comparison.
    sides square with the treads; the Drone's bay under two sliding halves, the Drone on a lift;
    the turret's top level with the prongs' tops ("Top level for sure"); round eight's turret, no
    root blocks and no yoke; the emitter two prongs, Q's (14 across, 13 deep), set in toward the
-   centre and pulled nine into the turret ("I like Q, set in, pulled in, but let's pull in 9
-   instead"). Open on round thirteen's sheet: the focus between the prongs and the bay's roof
-   behind it; his word on the pocket doors and the treads' raised panels. The turret's sides
+   centre and pulled into the turret ("I like Q, set in, pulled in, but let's pull in 9
+   instead"), drawn out to seven and a half in (round fourteen). Open on round fourteen's
+   sheet: the comms and the searchlight on the roof; the focus between the prongs and the bay's
+   roof behind it; his word on the pocket doors and the treads' raised panels. The turret's sides
    stand over the middle of each tread, as asked of him in round seven and never corrected.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
    the best"); its finish waits on the model.
