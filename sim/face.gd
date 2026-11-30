@@ -919,7 +919,7 @@ func rule_phrases() -> Array[String]:
 		if swaps:
 			out.append(Templates.say("rule.swaps"))
 		if webs:
-			out.append(Templates.say("rule.webs"))
+			out.append(Templates.say("rule.webs", {"status": status_name("webbed")}))
 		if self_ablate > 0:
 			out.append(Templates.say("rule.self_ablate", {"status": status_name("ablating_mech"), "n": self_ablate}))
 		if self_vent > 0:
@@ -942,7 +942,7 @@ func rule_phrases() -> Array[String]:
 		if kill_rerolls > 0:
 			out.append(Templates.say("rule.kill_rerolls", {"n": kill_rerolls}))
 		if not self_statuses.is_empty():
-			out.append(_self_text())
+			out.append_array(_self_texts())
 	else:
 		if not advances_by.is_empty():
 			out.append(advance_text())
@@ -986,11 +986,11 @@ func front_text() -> String:
 	return Templates.say("rule.front_status", {"status": status_name(front_status), "n": front_stacks})
 
 
-## What a spend at a foe lays on its own machine, in the codex's words: "Hardened Light 1 on itself for each
-## foe reached", "Charged 2 on itself". The status's name is the vocabulary's, read off the engine's
-## table so a rename follows.
-func _self_text() -> String:
-	var parts: Array[String] = []
+## What a spend at a foe lays on its own machine, a line a grant in the standard's words (rules 16
+## and 24): "Resolve: The Storm Petrel gains 1 Hardened Light, up to 3.", "Resolve: The Storm Petrel
+## gains Ward." The status's name is the vocabulary's, read off the engine's table so a rename follows.
+func _self_texts() -> Array[String]:
+	var out: Array[String] = []
 	for g in self_statuses:
 		var id := str(g.get("status", ""))
 		var def: Dictionary = Effects.STATUS.get(id, {})
@@ -998,7 +998,7 @@ func _self_text() -> String:
 		var one := Effects.status_stacking(def) == "renew"   # a Ward is one, whatever lays it: no number
 		var cap := int(g.get("cap", 0))
 		var per_foe := bool(g.get("per_foe", false))
-		var said := name if one else Templates.say("term.count", {"term": name, "n": int(g.get("stacks", 1))})
+		var said := name if one else Templates.say("term.stacks", {"term": name, "n": int(g.get("stacks", 1))})
 		var which := "rule.self_status"
 		if per_foe and cap > 0:
 			which = "rule.self_status_per_foe_cap"
@@ -1006,8 +1006,8 @@ func _self_text() -> String:
 			which = "rule.self_status_per_foe"
 		elif cap > 0:
 			which = "rule.self_status_cap"
-		parts.append(Templates.say(which, {"status": said, "cap": cap}))
-	return ", ".join(parts)
+		out.append(Templates.say(which, {"status": said, "cap": cap}))
+	return out
 
 
 ## The Quintessence Tap's two rules as the entry's text says them (Ryan, 12 November): the count it
@@ -1051,6 +1051,10 @@ func number_text() -> String:
 
 func describe() -> String:
 	var s := ""
+	# Its rules, each a line of the standard as the readout stars it (rule_phrases), run on after
+	# the head and set off by a dot, so a line's label and capital stay its own.
+	var rules: Array[String] = []
+	var tail := ""   # its cooldown, its heat, its costs and whom it is limited to: after the head, or after the rules where they are the whole of what it does
 	match kind:
 		Kind.BLANK:
 			if disabled:
@@ -1058,15 +1062,15 @@ func describe() -> String:
 			return Templates.say("entry.empty") if empty else Templates.say("entry.destroyed")
 		Kind.SHIELD, Kind.VENT, Kind.BUFF:
 			if kind == Kind.BUFF and act_again:
-				s = Templates.say("rule.act_again")
+				rules.append(Templates.say("rule.act_again"))
 			elif kind == Kind.BUFF and turns_die:
-				s = Templates.say("rule.turns_die")   # the Changeover's: a buff that grants nothing, its turn its whole effect
+				rules.append(Templates.say("rule.turns_die"))   # the Changeover's: a buff that grants nothing, its turn its whole effect
 			elif kind == Kind.BUFF and team_rerolls > 0:
-				s = Templates.say("rule.team_rerolls", {"n": team_rerolls})   # the Horn's and the Booster's: no status, the reroll its whole effect
+				rules.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))   # the Horn's and the Booster's: no status, the reroll its whole effect
 			elif kind == Kind.BUFF and not spends.is_empty():
-				s = _spends_text()   # the Quintessence Tap's: what it grants is what it consumes, said once
+				rules.append(_spends_text())   # the Quintessence Tap's: what it grants is what it consumes, said once
 			elif kind == Kind.BUFF and passes_heat:
-				s = passes_text()   # the Puffin's dump: what it grants is what the heat it passes makes, said once
+				s = passes_text()   # the Puffin's dump: its term's name and what the heat it passes makes, the line's head
 			elif kind == Kind.BUFF and buff_status.is_empty():
 				s = ""   # a buff that grants nothing (the Retrocausal Shroud): its keywords and its rule say what it does
 			elif kind == Kind.BUFF:
@@ -1082,49 +1086,43 @@ func describe() -> String:
 			if vents > 0:
 				s += " " + Templates.say("entry.cools", {"n": vents})
 			if cools_all:
-				s += " " + Templates.say("rule.cools_all")
+				rules.append(Templates.say("rule.cools_all"))
 			if targets == Target.EVERY_ALLY:
 				s += " " + Templates.say("entry.every_ally_unready" if not_acted else "entry.every_ally")   # its targeting mode, where its keyword stood
 			elif targets == Target.EVERY_OTHER_ALLY:
 				s += " " + Templates.say("entry.every_other_ally_unready" if not_acted else "entry.every_other_ally")
 			for k in keywords:
-				s += " " + keyword_label(k)
+				s += " " + keyword_word(k)
 			if not advances_by.is_empty():
-				s += " " + advance_text()   # the Negentropy Spinner's move, by its count
+				rules.append(advance_text())   # the Negentropy Spinner's move, by its count
 			if action_price > 0:
-				s += " " + Templates.say("rule.action_price", {"n": action_price})   # the Immelmann Booster's ally use, after what it does on itself
+				rules.append(Templates.say("rule.action_price", {"n": action_price}))   # the Immelmann Booster's ally use, after what it does on itself
 			if rolls_target:
-				s += " " + Templates.say("rule.rolls_target")   # the Reheat Uplink's roll on the machine it lands on
+				rules.append(Templates.say("rule.rolls_target"))   # the Reheat Uplink's roll on the machine it lands on
 			if not front_status.is_empty():
-				s += " " + front_text()   # the Photosphere Lance's: the foe in front of the machine it lands on
+				rules.append(front_text())   # the Photosphere Lance's: the foe in front of the machine it lands on
 			if disrupts_attackers:
-				s += " " + Templates.say("rule.disrupts")   # the Retrocausal Shroud's: the foes aiming at the machine it lands on
+				rules.append(Templates.say("rule.disrupts"))   # the Retrocausal Shroud's: the foes aiming at the machine it lands on
 			if braces > 0:
-				s += " " + Templates.say("rule.braces", {"n": braces})
+				rules.append(Templates.say("rule.braces", {"n": braces}))
 			if not holds_all.is_empty():
-				s += " " + _holds_all_text()
-			s += cooldown_text() + cost_text()
+				rules.append(_holds_all_text())
+			tail = cooldown_text() + cost_text()
 			if targets == Target.SELF:
-				s += " " + Templates.say("entry.self_only")
+				tail += " " + Templates.say("entry.self_only")
 			elif targets == Target.ALLY and not reaches_all and not act_again:
-				s += " " + Templates.say("entry.allies_only")
+				tail += " " + Templates.say("entry.allies_only")
 		_:
-			# Direct is the default and goes unsaid; only indirect reach is called out. A debuff
-			# has no number to say, so its reach and keywords are its whole line.
-			s = " ".join(PackedStringArray([reach_label(reach) if reach != Reach.DIRECT else "", number_text()])).strip_edges()
+			# Direct is the default and goes unsaid; only Indirect and Every Sprite are called out. A
+			# debuff has no number to say, so its reach and keywords are its whole head.
+			s = " ".join(PackedStringArray([reach_word(reach), number_text()])).strip_edges()
 			if strikes > 1:
 				s += " " + Templates.say("count.strikes", {"n": strikes})
-			if swaps:
-				s += " " + Templates.say("rule.swaps")
-			if webs:
-				s += " " + Templates.say("rule.webs")
-			if spills:
-				s += " " + Templates.say("rule.spills")
 			for k in keywords:
-				# A numbered keyword with its number: the stacks each blow leaves (Ablate, Cryo,
-				# Brittle, Sap), Purge N's stacks off each buff (the audit's thirteenth bug, 8
-				# November), what each foe past the target or each conductor takes (area by shape
-				# and Chain; a debuff's deals nothing).
+				# A numbered keyword with its number: the stacks each hit leaves (Ablate, Cryo, Brittle,
+				# Sap), Purge N's stacks off each buff (the audit's thirteenth bug, 8 November), what each
+				# Sprite past the target or each conductor takes (area by shape and Chain; a debuff's
+				# deals nothing).
 				var n := -1
 				match k:
 					Keyword.ABLATE:
@@ -1139,58 +1137,43 @@ func describe() -> String:
 						n = maxi(1, dispel)
 				if (AREA_KEYWORDS.has(k) or k == Keyword.CHAIN) and not is_debuff():
 					n = number_of(k)
-				s += " " + (Templates.say("term.count", {"term": keyword_label(k), "n": n}) if n >= 0 else keyword_label(k))
+				s += " " + (Templates.say("term.count", {"term": keyword_word(k), "n": n}) if n >= 0 else keyword_word(k))
 				if gates.has(KEYWORD_NAMES[k]):
 					s += " " + Templates.say("entry.gated", {"gate": Effects.gate_text(gates[KEYWORD_NAMES[k]])})   # a gated keyword says where it lands
-			if vents_all:
-				s += " " + (Templates.say("rule.vents_all_per_heat", {"n": power_per_heat, "per": per_heat}) if power_per_heat > 0 else Templates.say("rule.vents_all"))
-			if spends_shield:
-				s += " " + (Templates.say("rule.fires_shield_per_shield", {"n": power_per_shield, "per": per_shield}) if power_per_shield > 0 else Templates.say("rule.fires_shield"))
-			if power_per_missing > 0:
-				s += " " + Templates.say("rule.per_missing", {"n": power_per_missing, "per": per_missing})
-			if finisher > 1:
-				s += " " + Templates.say("rule.finisher", {"n": finisher})
-			if not consumes.is_empty():
-				s += " " + Templates.say("rule.consumes", {"status": status_name(consumes), "n": per_consumed})
-			if not holds.is_empty():
-				s += " " + Templates.say("rule.holds", {"status": status_name(holds)})
-			if ignores_armour:
-				s += " " + Templates.say("rule.ignores_armour")
-			if ignores_ward:
-				s += " " + Templates.say("rule.ignores_ward")
-			if ignores_barrier:
-				s += " " + Templates.say("rule.ignores_barrier")
-			if self_ablate > 0:
-				s += " " + Templates.say("rule.self_ablate", {"status": status_name("ablating_mech"), "n": self_ablate})   # the Stoker's: its own machine set ablating as it fires
-			if self_vent > 0:
-				s += " " + Templates.say("rule.self_vent", {"n": self_vent})   # the Nemesis's Knuckles of Fury: its own machine cooled as it strikes
-			if empties_hopper:
-				s += " " + Templates.say("rule.empties_hopper")
-			if braces > 0:
-				s += " " + Templates.say("rule.braces", {"n": braces})
-			if gathers_mines:
-				s += " " + Templates.say("rule.gathers_mines")
-			if detonates:
-				s += " " + Templates.say("rule.detonates")
-			if spends_magazine:
-				s += " " + (Templates.say("rule.empties_magazine_min", {"n": magazine_min}) if magazine_min > 1 else Templates.say("rule.empties_magazine"))
-			if ammo_per_foe_hit > 0:
-				s += " " + Templates.say("rule.ammo_per_foe_hit", {"n": ammo_per_foe_hit})
-			if kill_rerolls > 0:
-				s += " " + Templates.say("rule.kill_rerolls", {"n": kill_rerolls})   # the Spindrift Salvo's kill rider
-			if not self_statuses.is_empty():
-				s += " " + _self_text()   # what the spend lays on its own machine (the Storm Petrel's lure)
-			if not holds_all.is_empty():
-				s += " " + _holds_all_text()
-			s += cooldown_text()
+			tail = cooldown_text()
 			if heat > 0:
-				s += " " + Templates.say("entry.heat", {"n": heat})
-			s += cost_text()
-	if not charged.is_empty():
-		# What a store buys (a muster, the Swallowtail's locked pieces; rage, the Nemesis's): the
-		# charged form, after the plain.
-		s += " · " + Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()})
-	return s.strip_edges()
+				tail += " " + Templates.say("entry.heat", {"n": heat})
+			tail += cost_text()
+			if spills:
+				rules.append(Templates.say("rule.spills"))
+			rules.append_array(rule_phrases())   # the attack's rules as the readout stars them, in its order
+	if not charged.is_empty() and kind != Kind.ATTACK:
+		rules.append(Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()}))
+	var head := s.strip_edges()
+	var after := tail.strip_edges()
+	if head.is_empty() and not rules.is_empty():
+		# What it does is its rules alone (the Quintessence Tap, the Changeover): they lead.
+		return " · ".join(PackedStringArray(rules)) + (" · " + after if not after.is_empty() else "")
+	var line := (head + " " + after).strip_edges()
+	for r in rules:
+		line = r if line.is_empty() else line + " · " + r
+	return line
+
+
+## A keyword as the compact line writes it: its term's name with its capitals, so it reads as the
+## die's chip does (Lure, Spread, Purge; the text standard's rules 15 and 19).
+static func keyword_word(k: int) -> String:
+	return keyword_label(k).capitalize()
+
+
+## A reach as the compact line writes it: Indirect, Every Sprite (the target line's word, rule 2);
+## Direct unsaid, the default.
+static func reach_word(r: int) -> String:
+	if r == Reach.DIRECT or r == Reach.NONE:
+		return ""
+	if r == Reach.EVERY_FOE:
+		return Templates.say("entry.every_foe")
+	return reach_label(r).capitalize()
 
 
 ## What a charged spend costs, as the entry prints it: "a muster" (or "N musters").

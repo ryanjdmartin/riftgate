@@ -268,7 +268,7 @@ func test_a_passive_adds_its_box_at_the_rails_foot() -> void:
 	var next := Face.shield(5)
 	next.component = str(db.components.keys()[0])
 	var said := EntryReadout.next_chamber_line(next, 2, db)
-	assert_eq(str(said["text"]), "A roll or reroll steps it to II, %s" % db.component_name(next.component), "the tap popup names where the die steps (Ryan, 4 November)")
+	assert_eq(str(said["text"]), "Roll: Moves to II, %s." % db.component_name(next.component), "the tap popup names where the die steps (Ryan, 4 November)")
 	assert_eq((said["marks"] as Array)[0]["passive"], ["shield", "5"], "headed by the box the die shows")
 
 
@@ -1149,7 +1149,7 @@ func test_a_long_codex_description_takes_two_lines_never_more() -> void:
 
 func test_face_descriptions_drop_the_line_word() -> void:
 	assert_eq(Face.attack(10, Face.Reach.DIRECT).describe(), "10", "line of fire goes unsaid")
-	assert_true(Face.attack(20, Face.Reach.INDIRECT).describe().begins_with("indirect 20"), "indirect is called out")
+	assert_true(Face.attack(20, Face.Reach.INDIRECT).describe().begins_with("Indirect 20"), "indirect is called out")
 
 
 func test_double_tap_opens_and_closes_the_codex() -> void:

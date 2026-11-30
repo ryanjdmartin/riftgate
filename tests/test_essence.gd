@@ -334,7 +334,7 @@ func test_the_hold_rides_a_clone_and_an_undo_takes_the_spend_back_whole() -> voi
 
 func test_the_entry_says_its_two_rules_and_round_trips() -> void:
 	var tap := Face.from_dict(TAP)
-	assert_eq(tap.describe(), "Commit: Gain 1 Empowered per Essence, up to 5, then remove that Essence. grants Essence Flare: no Empowered decays this round cooldown 3 (self only)", "the entry in plain words")
+	assert_eq(tap.describe(), "Commit: Gain 1 Empowered per Essence, up to 5, then remove that Essence. · Resolve: This Frame gains Essence Flare. · Cooldown 3 (Self only)", "the entry in plain words")
 	for phrase in tap.rule_phrases():
 		assert_true(tap.describe().contains(phrase), "its rule '%s' is in its line" % phrase)
 	assert_eq(tap.rule_phrases().size(), 2, "two rules of its own, each the star's")
@@ -440,7 +440,7 @@ func test_the_die_prints_the_essence_it_would_take_as_a_cost_and_strikes_it_with
 		said.append(EntryReadout.line_text(l))
 	assert_true(said.has("The target gains 3 Empowered"), "what it grants now: %s" % str(said))
 	assert_true(said.has("Costs 3 Essence"), "what it costs now, a cost as the other costs say it")
-	assert_true(said.has("Commit: Gain 1 Empowered per Essence, up to 5, then remove that Essence.") and said.has("Grants Essence Flare: no Empowered decays this round"), "and its two rules, in line (Ryan, 29 November: \"better explained in line as a special effect\"): %s" % str(said))
+	assert_true(said.has("Commit: Gain 1 Empowered per Essence, up to 5, then remove that Essence.") and said.has("Resolve: This Frame gains Essence Flare."), "and its two rules, in line (Ryan, 29 November: \"better explained in line as a special effect\"): %s" % str(said))
 
 
 func test_the_essence_chip_says_its_count_and_the_flare_is_its_machines_chip_alone() -> void:
