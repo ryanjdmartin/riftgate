@@ -53,7 +53,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## team, its own machine among them, or every machine but its own, the Mooring Screens'; Ryan:
 ## "the difference is whether the center one is lit or not, its two modes"). `reaches_all` reads
 ## any of them.
-enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, INVERT }
+enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, INVERT, AFTERSHOCK }
 ## Whom a component may be spent on (Ryan, 26 September): an attack (a weapon or a debuff)
 ## targets foes; a shield, a vent or a buff targets self and allies by default, and content may
 ## narrow one to self only or allies only, so the design space stays open; Every Ally and Every
@@ -77,6 +77,7 @@ const KEYWORD_NAMES := {
 	Keyword.DISPEL: "dispel", Keyword.INSTANT: "instant", Keyword.SAP: "sap",
 	Keyword.VOLATILE_GAS: "volatile_gas",
 	Keyword.INVERT: "invert",
+	Keyword.AFTERSHOCK: "aftershock",
 }
 ## What the player reads where it differs from the content id (the vocabulary's name).
 ## Purge (28 October) is one id on both sides, dispel.
@@ -88,6 +89,7 @@ const KEYWORD_STATUS := {
 	Keyword.SUPPRESS: "suppressed", Keyword.EXPOSE: "exposure", Keyword.SAP: "sapped",
 	Keyword.VOLATILE_GAS: "gassed",
 	Keyword.INVERT: "inverted_polarity",
+	Keyword.AFTERSHOCK: "aftershocked",
 }
 ## The keywords that carry a number, each in the field of its name on the entry: the stacks a
 ## rider lays (Ablate, Cryo, Brittle), the blow an area keyword deals each foe past the target
@@ -99,6 +101,7 @@ const NUMBER_FIELDS := {
 	Keyword.CHAIN: "chain", Keyword.DISPEL: "dispel", Keyword.SAP: "sap",
 	Keyword.VOLATILE_GAS: "volatile_gas",
 	Keyword.INVERT: "invert",
+	Keyword.AFTERSHOCK: "aftershock",
 }
 ## The area keywords (Ryan, 11 and 12 October; numbered 28 October; two since Splash's cut).
 const AREA_KEYWORDS := [Keyword.CLEAVE, Keyword.PENETRATE]
@@ -143,6 +146,7 @@ var cryo: int = 0             # an attack with Cryo: the stacks of Cryo each foe
 var sap: int = 0              # an attack with Sap: the stacks of Sapped each foe hit gains (the Baboon's Redshift Emitter, 11 November; numbered like Brittle)
 var volatile_gas: int = 0     # an attack with Volatile Gas: the stacks of it each Sprite hit gains, each turning into a random debuff as the round ends (the Cottonmouth's Volatile Gas Canister, Ryan, 27 November; numbered like Sap)
 var invert: int = 0           # an attack with Invert: the stacks of Inverted Polarity its target gains, laid by its machine (the White Rhino's Polarity Inversion Field, 27 November)
+var aftershock: int = 0       # an attack with Aftershock: the stacks of it each Sprite hit gains a hit (the siege battery's lights, Ryan, 30 November: "its a normal rider"; numbered like Sap)
 var drone_suppress: bool = false   # an attack that Suppresses the Sprite its machine's Enforcer is on as it resolves (the Polarity Inversion Field's, Ryan, 27 November: "suppress the drone's target")
 var disrupts_attackers: bool = false   # a buff: every foe aiming at the machine it lands on is Disrupted (the Baboon's Retrocausal Shroud, 11 November)
 var brittle: int = 0             # an attack with Brittle: the stacks of Brittle each foe hit gains (the Flakshot Repeater, 21 October; numbered like Ablate)
@@ -164,6 +168,7 @@ var ignores_armour: bool = false   # an attack: its blows take nothing off for a
 var ignores_ward: bool = false     # an attack: a foe's Ward turns none of its marks away (the Inertia Drill's, Ryan, 24 November: "Ignores Armour, Ward, and Barrier")
 var ignores_barrier: bool = false  # an attack: a foe's Barrier takes none of its blows (the Inertia Drill's, the same day)
 var swaps: bool = false   # an attack: the spend takes a second target, another foe or an empty slot, and the two trade places; a rule written on the piece, no keyword (the Combat Translocator's; Ryan, 15 November: "Can be unique text, not a keyworded rider")
+var lights: bool = false  # an attack: its use lays its lights over the enemy's slots, one a column in the wave that holds the slot aimed at, and each bursts as the round ends, its number on its slot with the piece's Spread and Penetrate round it, every hit the use's (the siege battery's gun at two Charges, Ryan, 30 November: "a series of glowing lights in a pattern over the enemy ranks ... At the end of the round, the lights explode"; Skirmish._lay_lights)
 var webs: bool = false    # an attack: each foe hit wears the piece's web, which bursts as the round ends into a Suppress on it and the foe beside it, each for its next turn (the Web Bomb's; Ryan, 15 November: "It's a unique effect, and the debuff can be renamed \"web bomb.\"")
 var pierces: int = 0      # the effective entry only, never printed: the armour each of its weapon's hits takes off a foe's before it counts (Caustic Coating's, a stack a point: the Cottonmouth's Stalker I, Ryan, 28 November; Foe.armour_for)
 var bare_bonus: int = 0   # the effective entry only, never printed: what each of its weapon's hits adds where a pierce leaves the foe no armour (Caustic Coating's 2; Effects.attack)
@@ -236,6 +241,8 @@ var cools_all: bool = false   # a shield: it takes the machine's heat to nothing
 var not_acted: bool = false   # a buff reaching every ally: only those yet to act this round gain it (the Mooring Screens' Phased)
 var act_again: bool = false   # a buff on an ally whose die is spent: it rolls again and the ally acts again (the Reveille Horn's charged form)
 var charged: Dictionary = {}  # a locked piece's charged form, what a muster buys (read by charged_form)
+var levels: Array = []        # a locked piece's forms by the Charges of its store, each a whole entry as content writes one, the first at one Charge, the piece itself at none (the siege battery's gun, Ryan, 30 November: "Each charge level fundamentally changes the gun and consumes all charge"; level_form)...
+var level_store: String = ""  # ...and the store whose Charges pick the form (an Effects.STATUS store with a step: the battery's Power)
 # The Musk Ox's (Ryan's go, 21 October; built that day):
 var ammo_per_foe_hit: int = 0 # an attack: ammo back to its forging machine for every foe its blows reach (the Shrapnel Recuperator)
 var spends_magazine: bool = false   # an attack: the whole magazine its price (the Unrestricted Expenditure)
@@ -413,6 +420,7 @@ static func from_dict(d: Dictionary) -> Face:
 		f.sap = maxi(0, int(d.get("sap", 0)))
 		f.volatile_gas = maxi(0, int(d.get("volatile_gas", 0)))
 		f.invert = maxi(0, int(d.get("invert", 0)))
+		f.aftershock = maxi(0, int(d.get("aftershock", 0)))
 		f.drone_suppress = d.get("drone_suppress", false) is bool and d.get("drone_suppress", false)
 		f.cleave = maxi(0, int(d.get("cleave", 0)))   # add_keyword gives an area keyword a number of one when it says none
 		f.penetrate = maxi(0, int(d.get("penetrate", 0)))
@@ -430,6 +438,7 @@ static func from_dict(d: Dictionary) -> Face:
 		f.ignores_barrier = d.get("ignores_barrier", false) is bool and d.get("ignores_barrier", false)
 		f.swaps = d.get("swaps", false) is bool and d.get("swaps", false)
 		f.webs = d.get("webs", false) is bool and d.get("webs", false)
+		f.lights = d.get("lights", false) is bool and d.get("lights", false)
 		f.empties_hopper = d.get("empties_hopper", false) is bool and d.get("empties_hopper", false)
 	f.braces = maxi(0, int(d.get("braces", 0)))
 	f.volatile = maxi(0, int(d.get("volatile", 0)))
@@ -447,6 +456,9 @@ static func from_dict(d: Dictionary) -> Face:
 	f.act_again = bool(d.get("act_again", false)) and f.kind == Kind.BUFF
 	var cd = d.get("charged", {})
 	f.charged = (cd as Dictionary).duplicate(true) if cd is Dictionary else {}
+	var lv = d.get("levels", [])
+	f.levels = (lv as Array).duplicate(true) if lv is Array else []
+	f.level_store = str(d.get("level_store", ""))
 	f.ammo_per_foe_hit = maxi(0, int(d.get("ammo_per_foe_hit", 0))) if f.kind == Kind.ATTACK else 0
 	f.spends_magazine = bool(d.get("spends_magazine", false)) and f.kind == Kind.ATTACK
 	f.magazine_min = maxi(0, int(d.get("magazine_min", 0))) if f.spends_magazine else 0
@@ -519,6 +531,8 @@ func to_dict() -> Dictionary:
 		d["volatile_gas"] = volatile_gas
 	if invert > 0 and has(Keyword.INVERT):
 		d["invert"] = invert
+	if aftershock > 0 and has(Keyword.AFTERSHOCK):
+		d["aftershock"] = aftershock
 	if drone_suppress:
 		d["drone_suppress"] = true
 	if disrupts_attackers:
@@ -556,6 +570,8 @@ func to_dict() -> Dictionary:
 		d["swaps"] = true
 	if webs:
 		d["webs"] = true
+	if lights:
+		d["lights"] = true
 	if empties_hopper:
 		d["empties_hopper"] = true
 	if braces > 0:
@@ -584,6 +600,10 @@ func to_dict() -> Dictionary:
 		d["act_again"] = true
 	if not charged.is_empty():
 		d["charged"] = charged.duplicate(true)
+	if not levels.is_empty():
+		d["levels"] = levels.duplicate(true)
+	if not level_store.is_empty():
+		d["level_store"] = level_store
 	if ammo_per_foe_hit > 0:
 		d["ammo_per_foe_hit"] = ammo_per_foe_hit
 	if spends_magazine:
@@ -618,6 +638,8 @@ func add_keyword(kw: int) -> void:
 		volatile_gas = 1
 	if kw == Keyword.INVERT and invert <= 0:
 		invert = 1
+	if kw == Keyword.AFTERSHOCK and aftershock <= 0:
+		aftershock = 1
 	if kw == Keyword.DISPEL and dispel <= 0:
 		dispel = 1   # Purge says its number; one when nothing says
 	if (AREA_KEYWORDS.has(kw) or kw == Keyword.CHAIN) and int(get(NUMBER_FIELDS[kw])) <= 0:
@@ -633,7 +655,7 @@ func has(kw: int) -> bool:
 ## a charged form is what a muster buys, so neither is merged.
 const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finisher", "consumes", "holds",
 	"front_status", "disrupts_attackers", "self_ablate", "self_vent", "ignores_armour", "ignores_ward",
-	"ignores_barrier", "swaps", "webs", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
+	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat",
 	"drone_suppress"]
@@ -823,7 +845,7 @@ func acts_again() -> bool:
 ## prints with its shells (Ryan, 2 November), and a shield's cooling the number under its steam
 ## (3 November), so none of them is.
 func has_unique_rule() -> bool:
-	if finisher > 1 or not gates.is_empty() or not extra_lines.is_empty() or spills or not charged.is_empty():
+	if finisher > 1 or not gates.is_empty() or not extra_lines.is_empty() or spills or not charged.is_empty() or not levels.is_empty():
 		return true
 	for field in RULE_FIELDS:
 		if field != "finisher" and not _blank(get(field)):
@@ -951,6 +973,7 @@ func duplicate_face() -> Face:
 	f.sap = sap
 	f.volatile_gas = volatile_gas
 	f.invert = invert
+	f.aftershock = aftershock
 	f.drone_suppress = drone_suppress
 	f.disrupts_attackers = disrupts_attackers
 	f.cleave = cleave
@@ -974,6 +997,7 @@ func duplicate_face() -> Face:
 	f.ignores_barrier = ignores_barrier
 	f.swaps = swaps
 	f.webs = webs
+	f.lights = lights
 	f.spills = spills
 	f.pierces = pierces
 	f.bare_bonus = bare_bonus
@@ -993,6 +1017,8 @@ func duplicate_face() -> Face:
 	f.not_acted = not_acted
 	f.act_again = act_again
 	f.charged = charged.duplicate(true)
+	f.levels = levels.duplicate(true)
+	f.level_store = level_store
 	f.ammo_per_foe_hit = ammo_per_foe_hit
 	f.spends_magazine = spends_magazine
 	f.magazine_min = magazine_min
@@ -1050,6 +1076,26 @@ func charged_form() -> Face:
 	return c
 
 
+## The piece's form at `charges` Charges of its store (the siege battery's gun, Ryan, 30 November: "One
+## integrated gun. Charge has 2 or 3 levels ... Each charge level fundamentally changes the gun"): the
+## piece itself at none, else its level of that many Charges, the last where it holds more, a whole entry
+## standing in its slot (its component, Integrated, its tags), with no forms of its own.
+func level_form(charges: int) -> Face:
+	if levels.is_empty() or charges <= 0:
+		return self
+	var c := Face.from_dict(levels[mini(charges, levels.size()) - 1])
+	c.component = component
+	c.fixed = fixed
+	c.empty = empty
+	c.tags = tags.duplicate()
+	return c
+
+
+## The most Charges a form of the piece asks: its levels' count, nought for a piece with none.
+func top_level() -> int:
+	return levels.size()
+
+
 ## The musters a charged spend costs (one unless the draft says more).
 func muster_price() -> int:
 	return maxi(1, int(charged.get("muster", 1)))
@@ -1100,6 +1146,9 @@ func rule_phrases() -> Array[String]:
 			out.append(Templates.say("rule.swaps"))
 		if webs:
 			out.append(Templates.say("rule.webs", {"status": status_name("webbed")}))
+		if lights:
+			out.append(Templates.say("rule.lights"))   # where its lights stand, then what each does as the round ends (the siege battery's gun at two Charges)
+			out.append(Templates.say("rule.lights_burst"))
 		if drone_suppress:
 			out.append(Templates.say("rule.drone_suppress"))
 		if self_ablate > 0:
@@ -1146,6 +1195,8 @@ func rule_phrases() -> Array[String]:
 		out.append(_holds_all_text())
 	if not charged.is_empty():
 		out.append(Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()}))
+	for n in range(1, levels.size() + 1):
+		out.append(Templates.say("rule.level", {"n": n, "form": level_form(n).describe()}))   # each form by its Charges, last (the siege battery's gun)
 	return out
 
 
@@ -1302,12 +1353,12 @@ func describe() -> String:
 				s += " " + Templates.say("count.strikes", {"n": strikes})
 			for line in keyword_lines():
 				# A numbered keyword with its number: the stacks each hit leaves (Ablate, Cryo, Brittle,
-				# Sap, Volatile Gas, Invert), Purge N's stacks off each buff (the audit's thirteenth bug, 8
+				# Sap, Volatile Gas, Invert, Aftershock), Purge N's stacks off each buff (the audit's thirteenth bug, 8
 				# November), what each Sprite past the target or each conductor takes (area by shape and
 				# Chain; a debuff's deals nothing). Each line of it, under its own condition.
 				var k := int(line["keyword"])
 				var n := -1
-				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.INVERT]:
+				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.INVERT, Keyword.AFTERSHOCK]:
 					n = int(line["number"])
 				elif k == Keyword.DISPEL:
 					n = maxi(1, int(line["number"]))

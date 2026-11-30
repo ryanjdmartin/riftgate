@@ -733,6 +733,56 @@
    "flavour": ""
   },
   {
+   "id": "siege_battery",
+   "name": "Siege Battery",
+   "designation": "SP-150H Superheavy Siege Platform",
+   "maker": "minerva",
+   "tier": 3,
+   "design": {
+    "fantasy": "Ryan's H-tank, his pitch of 15 October: \"A gargantuan, true H-tank with 4 separate tracks. Two massive double-barreled turrets, one in front, one behind, the chassis between the rear two treads higher so the rear turret rises above the front turret, armoured panels above the treads, gimbaled hardpoint mounts on each of them.\" Its look is the fourth look round on his notes (docs/looks/minerva_siege4.png): his B, the mounts on the tread covers' centrelines, the front treads tight to the hull, the rear mounts and treads forward, and the barrels raised for the lights. Minerva's treaded tier-three capstone. The name and the designation are a session's stand-ins, his to give (the working label \"the siege battery\").",
+    "niche": "Power from every roll of its die and every buff it gains, two Charges, and one Integrated gun whose form is the level of the Charges it holds, every one spent as it fires (his calls of 29 and 30 November): the Penetrate shot between Charges, Disrupt and Sap at one, the lights at two. So the choice is when to fire, and the squad's buffs on it load it (\"Commits a die can change to \\\"Buffed:\\\"\"). Its stock buff, the Shoring Jack, lets it buff itself for Power. Every number is a placeholder."
+   },
+   "codex": "",
+   "hull": 52,
+   "shield": 10,
+   "movespeed": 2,
+   "heat_max": 12,
+   "hardpoints": 4,
+   "module_slots": 2,
+   "armour": 2,
+   "traits": [
+    "tracked"
+   ],
+   "size": "assault",
+   "fixed": [
+    "siege_guns"
+   ],
+   "loadout": [
+    "twin_autoguns",
+    "slugthrower",
+    "shotfire_rack",
+    "shoring_jack"
+   ],
+   "passive": {
+    "id": "siege_accumulator",
+    "name": "Siege Accumulator",
+    "description": "Roll: Gain 1 Power.\nBuffed: Gain 1 Power.",
+    "effects": [
+     {
+      "trigger": "on_rolled",
+      "effect": "stack_status",
+      "value": "power"
+     },
+     {
+      "trigger": "on_buffed",
+      "effect": "stack_status",
+      "value": "power"
+     }
+    ]
+   },
+   "flavour": ""
+  },
+  {
    "id": "prairie_dog",
    "name": "Prairie Dog",
    "designation": "Pattern 9 Scout Car",

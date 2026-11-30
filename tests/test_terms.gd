@@ -427,7 +427,7 @@ func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> v
 	var took := RegEx.new()
 	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
 	var labels := ["Turn Start", "Turn End", "Round Start", "Round End", "Commit", "Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
-		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Roll", "Barrier"]
+		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Roll", "Barrier", "Buffed"]
 	var texts: Array = []   # [where, text, whether a use's event must sit in a block]
 	for id in db.chassis.keys():
 		var c: Dictionary = db.chassis[id]

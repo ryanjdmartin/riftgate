@@ -9,7 +9,7 @@ extends TestCase
 const KINDS := {Face.Kind.ATTACK: "attack", Face.Kind.SHIELD: "shield", Face.Kind.VENT: "vent", Face.Kind.BUFF: "buff"}
 ## The keywords an attack under test carries: every numbered one, so its numbers print.
 const ATTACK_KEYWORDS := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS,
-	Face.Keyword.INVERT, Face.Keyword.CLEAVE, Face.Keyword.PENETRATE, Face.Keyword.CHAIN, Face.Keyword.DISPEL, Face.Keyword.SHOCK, Face.Keyword.RAPID]
+	Face.Keyword.INVERT, Face.Keyword.AFTERSHOCK, Face.Keyword.CLEAVE, Face.Keyword.PENETRATE, Face.Keyword.CHAIN, Face.Keyword.DISPEL, Face.Keyword.SHOCK, Face.Keyword.RAPID]
 
 
 ## Every script variable of a Face but its one computed property (reaches_all).

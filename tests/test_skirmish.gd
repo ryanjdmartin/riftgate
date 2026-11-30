@@ -11560,7 +11560,7 @@ func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() ->
 	assert_true(sk.assign(0, late), "its own gun's kill")
 	assert_eq(Effects.stacks_of(m, "muster"), 4, "a kill by its own guns: two points more")
 	for i in range(6):
-		sk._rolled()
+		sk._rolled(sk.mechs[1])   # any die rolling fills it
 	assert_eq(Effects.stacks_of(m, "muster"), 6, "capped at two charges")
 
 

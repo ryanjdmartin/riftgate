@@ -1,4 +1,5 @@
-"""A look test for the siege battery (docs/briefs/minerva_siege_battery.md), Minerva's treaded
+"""A look test for the siege battery (the bible's siege battery row; its model, built from round
+four, is models_low.siege_battery), Minerva's treaded
 tier-three capstone, from Ryan's pitch of 15 October: "A gargantuan, true H-tank with 4 separate
 tracks. Two massive double-barreled turrets, one in front, one behind, the chassis between the
 rear two treads higher so the rear turret rises above the front turret, armoured panels above

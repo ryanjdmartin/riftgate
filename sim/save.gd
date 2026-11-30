@@ -508,11 +508,18 @@ static func _skirmish_dict(sk: Skirmish, field: Battlefield) -> Dictionary:
 	var held: Array = []   # the corpses holding their slots till their parts regrow (7 November)
 	for slot in sk.corpses.keys():
 		held.append({"rank": slot.x, "column": slot.y, "foe": _foe_dict(sk.corpses[slot], sk)})
+	var lit: Array = []   # the siege battery's lights over the slots, till they burst as the round ends (30 November)
+	for rec in sk.lights:
+		var slots: Array = []
+		for s in rec["slots"]:
+			slots.append([s.x, s.y])
+		lit.append({"mech": rec["mech"], "slots": slots, "face": (rec["face"] as Dictionary).duplicate(true), "component": rec["component"], "fixed": rec["fixed"], "tags": (rec["tags"] as Array).duplicate()})
 	return {
 		"rng": str(sk.rng.state), "columns": sk.columns, "terrain": sk.terrain, "ground": sk.ground,
 		"round": sk.round, "rerolls_left": sk.rerolls_left, "banked": sk.banked, "state": sk.state, "outcome": sk.outcome,
 		"log": sk.log, "mechs": mechs, "packs": packs, "foes": foe_dicts, "ally_picks": ally_picks, "front": front, "back": back,
 		"reinforcements": queue, "committed": sk.committed, "layout": sk.layout, "twins": paired, "corpses": held,
+		"lights": lit,
 		"kills": _typed_tallies(sk.kills),
 		"roll_marks": sk.roll_marks, "history": sk.history,   # the trail's bars and the undo's snapshots (2 November)
 		"team_kills": sk.team_kills,
@@ -679,6 +686,15 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 		var ti := int(tw[2])
 		if ti >= 0 and ti < foes.size():
 			sk.twins[Vector2i(int(tw[0]), int(tw[1]))] = foes[ti]
+	sk.lights.clear()
+	for ld in d.get("lights", []):
+		if not (ld is Dictionary):
+			continue
+		var slots: Array[Vector2i] = []
+		for s in ld.get("slots", []):
+			slots.append(Vector2i(int(s[0]), int(s[1])))
+		sk.lights.append({"mech": int(ld.get("mech", -1)), "slots": slots, "face": (ld.get("face", {}) as Dictionary).duplicate(true),
+			"component": str(ld.get("component", "")), "fixed": bool(ld.get("fixed", false)), "tags": (ld.get("tags", []) as Array).duplicate()})
 	for qi in d.get("reinforcements", []):
 		var i := int(qi)
 		if i >= 0 and i < foes.size():

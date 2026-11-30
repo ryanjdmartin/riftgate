@@ -13425,6 +13425,20 @@ the Marsh's (83,93,65), the Peak's (68,48,40), the machines' floor (38,35,29), t
 - Every light colour fails bare on the Waste's sand, so the tether rides its dark edge, which reads
   on the light grounds as the core reads on the dark ones; the cyan kept for the emitter it leaves.
 
+## 30 November: the siege battery's lights, their colour by simulation
+
+The field tether's method and grounds (the entry above), for the lights standing over the enemy's
+slots. Cited by Palette.LIGHTS.
+
+- The warm white core `#fff4c8`: worst bare contrast 2.0:1 (the Waste, deutan) and 2.7 on the
+  Meadow (protan), 6.2 and up on the Marsh, 10.9 on the Peak, 13.9 on the floor; CIELAB distance
+  31 at worst (the Waste, deutan). Against its dark edge `#1a1206` 16.4:1 at worst (tritan).
+- The edge against the grounds: 5.7:1 on the Meadow and 7.6 on the Waste at worst, so it carries
+  the light on the bright grounds as the core carries it on the dark ones.
+- The others tried bare: a gold `#ffe066` 1.7:1 and `#ffd84a` 1.6 on the Waste (tritan), plain white
+  2.2 (deutan), `#fff0b0` 2.0: every light colour fails bare on the Waste, so the lights ride their
+  edge as the tether does; the warm white kept for the anime's lights his pitch named.
+
 ## 30 November: the bot's rider reads on the engine's own
 
 For the skirmish audit's step 4 (the bot's mirrors onto the engine's helpers), on Ryan's "keep going

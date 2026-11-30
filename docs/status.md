@@ -191,7 +191,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1629 tests, 412,316 checks, green on Godot 4.8-beta4 (30 November, the audit's structural pass and the Pocket Paradox counting applications). The runner fails a run
+- Tests: 1645 tests, 413,047 checks, green on Godot 4.8-beta4 (30 November, the siege battery built). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -341,7 +341,13 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Invert 2, sealing a Sprite to it both ways at half its blows, a complete isolation that breaks when
   its Frame leaves the fight or their Phased parts, and Suppresses the Sprite the Enforcer is on; the
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
-  on its Sprite, `game/skirmish/enforcer_layer.gd`). The Musk Ox
+  on its Sprite, `game/skirmish/enforcer_layer.gd`), and the siege battery, built 30 November on his
+  "I think we're good to build this" on `ccr-76cc6cdb-r2u4jw` (Minerva's tier-three H-tank: Power
+  from every roll of its die and every buff it gains, two Charges; its Integrated Siege Guns a
+  different gun at each level, every Charge spent as it fires: the Penetrate shot, Disrupt and Sap,
+  and the lights, a wave over the slots that bursts as the round ends and lays his Aftershock;
+  the lights drawn over the slots, `game/skirmish/lights_layer.gd`, RIFTGATE_LIGHTS_DEBUG=1 to
+  judge them running; its name, its designation, its passive's and its gun's names stand-ins). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
@@ -618,7 +624,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come; its siege battery too, its names, branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (`docs/briefs/refit_pass.md`): his word on the first battle's
    block, his marks on the flanks' second patrols, the stock
@@ -677,9 +683,9 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   the terminology line's rows of 29 November (the targeting row's sturdiest and flimsiest, the
   riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
   winds up in reach, the earned count, the dooms and the Pilgrim's Approach) and Every Sprite's
-  entry of 30 November. The file is at v0.700 since, unpublished (30 November: main's rows
-  after the publish to v0.699, then the siege battery's two lines on Ryan's calls of 29 and 30
-  November, Minerva's roster row and the Musk Ox's). An agent can read the live page and publish in its own context, which
+  entry of 30 November. The file is at v0.701 since, unpublished (30 November: main's rows
+  after the publish to v0.699, then the siege battery: its Decided row as built, Minerva's roster
+  row and the Musk Ox's). An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of

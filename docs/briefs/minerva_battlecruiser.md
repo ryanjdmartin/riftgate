@@ -2,12 +2,12 @@
 
 <!-- hangar: {"kind": "chassis", "maker": "minerva", "tier": 3, "status": "direction", "slot": true, "name": "the battlecruiser"} -->
 
-The session designs Minerva's flying brick, its second tier three beside the H-tank
-(`minerva_siege_battery.md`), on its own: Aphelion's Carrier is not related to it (Ryan, 20
+The session designs Minerva's flying brick, its second tier three beside the H-tank (the siege
+battery, built 30 November: the bible's siege battery row), on its own: Aphelion's Carrier is not related to it (Ryan, 20
 October, below). "The battlecruiser" is a working label; the name and the look are Ryan's.
 
 **Status**: direction (Ryan, 15 October). **Maker**: Minerva. **Proposed tier**: three. **Read
-first**: `docs/briefs/README.md`; `minerva_siege_battery.md`;
+first**: `docs/briefs/README.md`; the bible's siege battery row;
 the bible's rows on cooldowns (section 8), the heat row (section 5), the makers table and the
 size classes (section 7).
 

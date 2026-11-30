@@ -1931,6 +1931,12 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: Invert needs its number: the stacks of Inverted Polarity its target gains" % where)
 	if fd.has("invert") and not Array(fd.get("keywords", [])).has("invert"):
 		errs.append("%s: invert is the Invert keyword's number: the entry needs the keyword" % where)
+	# Aftershock (the siege battery's lights, Ryan, 30 November: "its a normal rider"): the stacks of it
+	# each Sprite hit gains a hit, numbered like Sap.
+	if Array(fd.get("keywords", [])).has("aftershock") and int(fd.get("aftershock", 0)) <= 0:
+		errs.append("%s: Aftershock needs its number: the stacks of it each Sprite hit gains" % where)
+	if fd.has("aftershock") and not Array(fd.get("keywords", [])).has("aftershock"):
+		errs.append("%s: aftershock is the Aftershock keyword's number: the entry needs the keyword" % where)
 	if fd.has("disrupts_attackers") and kind != "buff":
 		errs.append("%s: disrupts_attackers is a buff's: every foe aiming at the machine it lands on is Disrupted" % where)
 	if Array(fd.get("keywords", [])).has("brittle") and int(fd.get("brittle", 0)) <= 0:
@@ -2105,6 +2111,34 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: act_again is a buff's: an ally whose die is spent acts again" % where)
 	if fd.has("charged"):
 		_validate_charged(where, kind, fd["charged"], errs)
+	# The lights (the siege battery's gun at two Charges, Ryan, 30 November): a weapon's own rule, its
+	# use laying lights over the enemy's slots that burst as the round ends, so it deals damage.
+	if fd.has("lights") and (not (fd["lights"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):
+		errs.append("%s: lights is true or false, on a weapon (each light bursts for its number)" % where)
+	if bool(fd.get("lights", false)) and (str(fd.get("reach", "")) == "every_foe" or keys.has("rapid") or keys.has("instant")):
+		errs.append("%s: the lights aim at a slot, so no reach over every foe, and their use gives no turn back (Rapid, Instant)" % where)
+	# A piece's forms by the Charges of its store (the siege battery's gun, Ryan, 30 November: "Each
+	# charge level fundamentally changes the gun and consumes all charge"): a list of whole entries,
+	# the first at one Charge, each its own face, and the store a status with a step (Power's three).
+	if fd.has("levels") or fd.has("level_store"):
+		var lv = fd.get("levels", null)
+		var store := str(fd.get("level_store", ""))
+		if not (lv is Array) or (lv as Array).is_empty():
+			errs.append("%s: levels lists the piece's forms by Charge, the first at one Charge" % where)
+		else:
+			for i in range((lv as Array).size()):
+				var form = lv[i]
+				if not (form is Dictionary):
+					errs.append("%s: level %d is an entry as content writes one" % [where, i + 1])
+					continue
+				if (form as Dictionary).has("levels") or (form as Dictionary).has("level_store"):
+					errs.append("%s: level %d is a form, with no forms of its own" % [where, i + 1])
+				_validate_face("%s level %d" % [where, i + 1], form, errs, planned)
+		var def: Dictionary = Effects.STATUS.get(store, {})
+		if def.is_empty() or not (def.get("tags", []) as Array).has("store") or int(def.get("step", 0)) < 1:
+			errs.append("%s: level_store names the store whose Charges pick the form, a status with a step (Power)" % where)
+		if fd.has("charged"):
+			errs.append("%s: a piece goes out by its levels or by a muster's charge, never both" % where)
 	# The Musk Ox's pieces (21 October): a refund, the whole magazine as a price, a reload (its spray and random targets of October are gone, below).
 	if fd.has("ammo_per_foe_hit") and (kind != "attack" or int(fd["ammo_per_foe_hit"]) <= 0):
 		errs.append("%s: ammo_per_foe_hit is an attack's, a weapon's or a debuff's: the ammo back for every foe its blows reach, a positive number" % where)
@@ -2844,6 +2878,12 @@ func _validate_chassis(errs: Array[String]) -> void:
 			errs.append("component %s: locked on a chassis, so it carries no tier" % cid)
 		if components.get(cid, {}).has("basic"):
 			errs.append("component %s: locked on a chassis, so it is never a basic (no blueprint)" % cid)
+	# A piece's forms by Charge (the siege battery's gun, 30 November) are a locked piece's: its store
+	# is its chassis's.
+	for cid in components.keys():
+		var cface = components[cid].get("face", {})
+		if cface is Dictionary and (cface as Dictionary).has("levels") and not fixed_ids.has(cid):
+			errs.append("component %s: its forms by Charge (levels) are an Integrated piece's, its store its chassis's" % cid)
 	for cid in components.keys():
 		var c: Dictionary = components[cid]
 		if fixed_ids.has(cid):
