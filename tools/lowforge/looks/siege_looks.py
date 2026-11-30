@@ -492,28 +492,30 @@ CRADLE3 = (-60.0, -42.0)          # the rear cradles along y, 20 forward of roun
 RAISE3 = 12.0                     # the four barrels raised for the lights' shot, in degrees
 
 
-def _pod3(b, sx, sy, mount):
+def _pod3(b, sx, sy, mount, rear_dy=0.0):
     """Round three's track pod, round two's B on his notes: a front pod in to the hull on short
     arms, a rear one where it stood; the hardpoint on the panel's centreline, a hood a gun fires
-    out of on a front pod and the canted cradle, brought forward, on a rear one."""
+    out of on a front pod and the canted cradle, brought forward, on a rear one. `rear_dy` moves a
+    rear pod and all it carries forward (round four's)."""
     front = sy > 0
     px = PX3 if front else PX
+    oy = 0.0 if front else rear_dy
     cx = sx * px
     top = PH + PANEL
     out = sx * (px + PW / 2.0)
 
     def loft(sections, material, label):
-        b.loft(sorted(((sy * y, pts) for y, pts in sections), key=lambda s: s[0]), material, label)
+        b.loft(sorted(((sy * y + oy, pts) for y, pts in sections), key=lambda s: s[0]), material, label)
 
     def box(xa, xb, ya, yb, z0, z1, material, label):
-        (x0, x1), (y0, y1) = sorted((xa, xb)), sorted((sy * ya, sy * yb))
+        (x0, x1), (y0, y1) = sorted((xa, xb)), sorted((sy * ya + oy, sy * yb + oy))
         b.box(x0, x1, y0, y1, z0, z1, material, label)
 
     loft([(P0, rect(cx, PW, 5.0, PH - 5.0)), (P0 + 8.0, rect(cx, PW, 0.0, PH)),
           (P1 - 15.0, rect(cx, PW, 0.0, PH)), (P1, rect(cx, PW, 10.0, PH - 4.0))], "bore.tread", "tread")
     for y, z, r in [(19.5, 11.0, 5.0)] + [(30.0 + 13.6 * k, 7.5, 6.0) for k in range(5)] + [(P1 - 9.0, 15.0, 6.2)]:
-        b.prism("x", out + sx * 0.7, sy * y, z, r, 2.6, "steel.dark", 8, "road_wheel", phase=math.pi / 8)
-        b.prism("x", out + sx * 1.2, sy * y, z, r * 0.42, 3.4, "steel.plate", 6, "wheel_hub")
+        b.prism("x", out + sx * 0.7, sy * y + oy, z, r, 2.6, "steel.dark", 8, "road_wheel", phase=math.pi / 8)
+        b.prism("x", out + sx * 1.2, sy * y + oy, z, r * 0.42, 3.4, "steel.plate", 6, "wheel_hub")
     loft([(P0 + 2.0, _chamfered(cx, PW + 4.0, PH - 0.5, top, 2.2)), (P1 - 24.0, _chamfered(cx, PW + 4.0, PH - 0.5, top, 2.2)),
           (P1 - 5.0, _chamfered(cx, PW + 4.0, PH - 4.5, PH + 0.5, 2.2))], "steel.plate", "panel")
     box(cx + sx * 4.0, cx + sx * 13.0, P0 + 8.0, P0 + 19.0, top, top + 0.9, "steel.panel", "panel_hatch")
@@ -522,7 +524,7 @@ def _pod3(b, sx, sy, mount):
     # The arms to the hull, 2 into each side as round two's: a front pod's short, its tread close in.
     ax, alen = (((32.0 + px - PW / 2.0) / 2.0), px - PW / 2.0 - 32.0 + 4.0) if front else (37.0, 14.0)
     for y in (P0 + 24.0, P0 + 66.0):
-        b.prism("x", sx * ax, sy * y, 17.0, 5.5, alen, "steel.dark", 8, "arm", phase=math.pi / 8)
+        b.prism("x", sx * ax, sy * y + oy, 17.0, 5.5, alen, "steel.dark", 8, "arm", phase=math.pi / 8)
     pin, shape, carries = mount
     if front:
         lx = cx - sx * 14.0
@@ -542,12 +544,12 @@ def _pod3(b, sx, sy, mount):
         # The cradle on the panel's centreline, 20 forward of round two's, canted so what sits in
         # it lofts over the tank; the hazard tip moved back behind it.
         hx = cx
-        y0, y1 = CRADLE3
+        y0, y1 = CRADLE3[0] + oy, CRADLE3[1] + oy
         b.loft([(y0, [(hx - 9.0, top - 0.2), (hx + 9.0, top - 0.2), (hx + 9.0, top + 1.2), (hx - 9.0, top + 1.2)]),
                 (y1, [(hx - 9.0, top - 0.2), (hx + 9.0, top - 0.2), (hx + 9.0, top + 7.0), (hx - 9.0, top + 7.0)])], "steel.panel", "cradle")
         for s in (-1.0, 1.0):
             b.box(hx + s * 9.0 - 0.8, hx + s * 9.0 + 0.8, y0 + 1.0, y1 + 0.6, top - 0.2, top + 9.5, "steel.stripe", "cradle_cheek")
-        b.box(cx - PW / 2.0 + 0.4, cx + PW / 2.0 - 0.4, -82.0, -74.0, top, top + 0.5, "steel.stripe", "panel_tip")
+        b.box(cx - PW / 2.0 + 0.4, cx + PW / 2.0 - 0.4, -82.0 + oy, -74.0 + oy, top, top + 0.5, "steel.stripe", "panel_tip")
         cant = math.radians(18.0)
         fwd = (0.0, math.cos(cant), math.sin(cant))
         b.stock(pin, (hx, (y0 + y1) / 2.0 - 1.0, top + 4.2 + 7.4), shape, forward=fwd, carries=carries)
@@ -577,9 +579,23 @@ def mnlook_siege3_beside(b):
 for _fn in (mnlook_siege3, mnlook_siege3_raised, mnlook_siege3_beside):
     _fn.maker = MN
 
+
+# ---------------------------------------------------------------- the fourth round
+
+REAR4 = 10.0                      # round four's rear pods, and all they carry, this far forward
+
+
+def mnlook_siege4(b):
+    """Round four: round three with its rear treads a little forward (Ryan, 30 November: "shift
+    the rear treads forrward a bit, and then I think we're good to build this")."""
+    _tank2(b, "panel", pod=lambda b, sx, sy, mount: _pod3(b, sx, sy, mount, rear_dy=REAR4))
+
+
+mnlook_siege4.maker = MN
+
 LOOKS = ["mnlook_siege", "mnlook_siege_posed", "mnlook_siege_beside",
          "mnlook_siege2_a", "mnlook_siege2_b", "mnlook_siege2_c", "mnlook_siege2_beside",
-         "mnlook_siege3", "mnlook_siege3_raised", "mnlook_siege3_beside"]
+         "mnlook_siege3", "mnlook_siege3_raised", "mnlook_siege3_beside", "mnlook_siege4"]
 
 SHEET = {
     "title": "The siege battery, first round, 15 November (look tests, not content)",
@@ -616,5 +632,15 @@ SHEET3 = {
         {"model": "mnlook_siege3_raised", "label": "Barrels raised", "views": ["codex", "side", "front"]},
         {"model": "mnlook_siege3_beside", "label": "Beside the Wild Boar", "views": ["codex", "above", "front"]},
         {"model": "mnlook_siege2_b", "label": "Round two's B", "views": ["codex", "above"]},
+    ],
+}
+
+SHEET4 = {
+    "title": "The siege battery, fourth round, 30 November (look tests, not content)",
+    "out": "docs/looks/minerva_siege4.png",
+    "cell": (380, 380),
+    "rows": [
+        {"model": "mnlook_siege4", "label": "Round four", "views": _VIEWS2},
+        {"model": "mnlook_siege3", "label": "Round three", "views": ["above", "side"]},
     ],
 }
