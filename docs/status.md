@@ -171,7 +171,14 @@ document's job and every command are in `README.md`.
   step 5: every status naming its clock and the lists it joins, the Face in three stages, the dead
   code cut, the comments rewritten; nothing the engine plays changed, by the trace) landed on main
   the same day on his "land it on main and retire the audit", and the audit retired to git with
-  its order of work done (`git show e0dc187:docs/skirmish_audit.md`), its three leftovers the to-do's Engine lines.
+  its order of work done (`git show e0dc187:docs/skirmish_audit.md`), its leftover the to-do's Engine
+  line (the effect-less statuses). The branch runs on past that landing with five more passes of
+  the same kind, each with no behaviour change by the trace (`docs/measurements.md`, 30 November):
+  the dealt foes' queue reading nothing after `begin` and the withdrawal's remains gone, with the
+  battle save's step to 48; one rule of what lands on a foe for the die, the resolver and the bot;
+  the fields the fight recorded and nobody read cut; the strike's footprint walked once for the
+  riders, the blow and the shapes; a spend's legality one list. Unlanded: it lands on main on
+  Ryan's word, and the save's step sets his saved battle aside.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -191,7 +198,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1627 tests, 412,268 checks, green on Godot 4.8-beta4 (30 November, the recorded fields' pass). The runner fails a run
+- Tests: 1629 tests, 412,296 checks, green on Godot 4.8-beta4 (30 November, the spend legality's pass). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -624,8 +631,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 4. **The 200-seed matrix on the desk machine**, the first read of the roster as it stands: the
    skirmish code audit's structural steps are done and the audit retired (30 November, its order
    of work done: the bot's mirrors onto the engine, statuses as data, the Face, the dead code and
-   the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its three leftovers the to-do's
-   Engine lines), so the matrix reads the engine's own numbers.
+   the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its leftover the to-do's
+   Engine line), so the matrix reads the engine's own numbers.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
    next reads (the bible's pricing row); the heat session (`docs/briefs/heat_pillar.md`).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12:

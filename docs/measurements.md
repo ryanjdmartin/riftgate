@@ -13518,3 +13518,21 @@ from the earlier tree's, and nothing else differs.
 
 Read: nothing the engine or the bot plays moved in the three passes. The bot's Lure, Disrupt and
 Suppress reads through the one landing rule price every greedy fight as its own reads did.
+
+## 30 November: one geometry and one spend legality, by the trace
+
+Two more passes on `claude/affectionate-sagan-usrjhe`, each with no behaviour change: the strike's
+footprint walked once, `_footprint` in the strike order, with `ridden_by`, `reached_by` and
+`area_shapes` reading it and the twin helper gone (the audit's Structure 4, `1a4ebb6`); and a
+spend's legality one list, `landing_targets`, asked by `_may_land` for the target in hand and by
+`can_spend` for any (Structure 8, `1ca3fb7`). Before is the recorded fields' `53b10f4`.
+
+**The behaviour trace** (3276 seeded fights): the geometry pass against the recorded fields'
+tree, and the legality pass against the geometry's, each the whole log and the whole record the
+same byte for byte, every fight and every event (the random parts 49,994 and 50,229 events, the
+greedy 59,128 and 59,094). Nothing in the record changed in either, so no fight needed reading whole.
+
+Read: nothing the engine or the bot plays moved. The one set the two geometry walks did not
+share, a twin that is Aloft under a reach over every foe with an area, stood in the shapes' map
+and in nothing that read it; no content has such an entry, so the trace could not see it either
+way, and the one walk drops it.
