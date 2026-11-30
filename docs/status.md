@@ -631,7 +631,9 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 361 (30 November): main at `beaf3bc7`
+  files from `tools/hangar_data.py`'s printed map. Version 362 (30 November): the Sprite pages to
+  rule 28, two files moved (the foes content and the text), on his "Yes to both". Version 361
+  (30 November): main at `beaf3bc7`
   (the terminology builds and Every Sprite) with `claude/wns-tier-swap` at `a483476b`, a union
   built in a scratch worktree with both sides of its three code conflicts kept, six files moved
   (the foes and vocabulary content, the briefs, text, foe rules and readouts), the collections as
