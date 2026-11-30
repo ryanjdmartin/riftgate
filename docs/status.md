@@ -327,8 +327,9 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   the Thermal Ray's place, and no heat on its Ray; since the 25th the bot banks its heat for the Ray,
   and of its two the Obliterator reads the stronger), the
   Lammergeier, the Wild Boar, the Baboon (its Pocket Paradox counting applications since 30
-  November, his words its text: a Paradox each time a Sprite gains a debuff other than Paradox or
-  Suppressed, however many stacks, at Paradox's count of 5, a placeholder for the numbers pass),
+  November, his words its text: a Paradox for each debuff other than Paradox or Suppressed a use
+  gains a Sprite, however many hits or stacks, at Paradox's count of 5, a placeholder for the
+  numbers pass),
   the Stingray, and the Macaque, landed 19 November
   on `ccr-64b5deec-lunnff` from Ryan's kit (Aphelion's agile duelist at tier one: its offhand
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider
