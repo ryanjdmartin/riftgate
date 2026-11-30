@@ -134,7 +134,7 @@ document's job and every command are in `README.md`.
   (rule 42, the session's lean, says the rest of the forms); a module's rule with a block draws
   on lines of its own in the codex; a module's stat words
   are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
-  stores; `tests/test_terms.gd` holds them to the standard's shape. Not yet on the hangar. The
+  stores; `tests/test_terms.gd` holds them to the standard's shape. On the hangar since Version 364, landed on main on his "yes please". The
   Cottonmouth's drum waits on `claude/wns-tier-swap`, and the Phase Conjugator's rule, which
   fires on a shield no die is dealt, stands as it was (the to-do).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
@@ -645,7 +645,16 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 362 (30 November): the Sprite pages to
+  files from `tools/hangar_data.py`'s printed map. Version 364 (30 November, the service's number: one
+  more publish had gone up since 362): the passives, the upgrade steps and the module rules to the
+  standard, on his "yes please", four files moved (the chassis, modules and vocabulary content and the
+  text), a union of main at `210036d` with `claude/wns-tier-swap` at `a483476b` built in a scratch
+  worktree, both sides of its three code conflicts kept (main's plain Corrupted count beside the
+  branch's Volatile Gas template, rule 19's keyword line over the branch's keyword lines, main's
+  Sapped chip beside the branch's gas chip); `hangar/designs.json` differed by its build stamp
+  alone and stayed; the collections as at 362. The page's own module rows still print the old
+  lowercase stat words until the page itself goes up (`tools/hangar.html` has the new ones).
+  Version 362 (30 November): the Sprite pages to
   rule 28, two files moved (the foes content and the text), on his "Yes to both". Version 361
   (30 November): main at `beaf3bc7`
   (the terminology builds and Every Sprite) with `claude/wns-tier-swap` at `a483476b`, a union
