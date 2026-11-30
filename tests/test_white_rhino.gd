@@ -423,3 +423,109 @@ func test_the_screen_draws_the_seal_as_a_tether_never_the_phased_look() -> void:
 	_run(layer, 1.0)
 	assert_false(layer._tethers.has(held), "the field gone, the tether drawn back")
 	s.free()
+
+
+const SWALLOW := {"id": "swallow", "name": "Swallow", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": ""}
+
+
+## A swallow never takes the last machine in the fight, reach aside (Ryan, 30 November: "last in the
+## fight should be last in the fight, not last in reach"): the Sprite sealed to the Rhino swallows it
+## while another Frame stands, and the field breaks as the swallow lands (his "If the Rhino leaves the
+## field for any reason like wreck or swallow ... the tether should break"); alone, the Rhino is never
+## taken; and a swallower that reaches one machine beside a Phased one takes the one it reaches.
+func test_a_sealed_sprite_swallows_its_rhino_while_another_frame_stands_and_the_field_breaks() -> void:
+	var biter := _foe(300, 0)
+	biter.actions = [SWALLOW, Foe.basic_action()]
+	var sk := _fight([_rhino(Die.single(_lock())), _other()], [biter])
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, 0, biter), "the lock on the swallower")
+	assert_eq(Effects.sealed_to(biter), rhino.unit.id, "sealed")
+	assert_true(sk.legal_actions(biter).any(func(a) -> bool: return str(a.get("id", "")) == "swallow"), "its swallow may be drawn: two Frames stand in the fight")
+	biter.action = SWALLOW
+	biter.target = rhino
+	sk.end_round()
+	assert_true(Skirmish.is_swallowed(rhino), "the Rhino is swallowed, though its Sprite reaches it alone")
+	assert_eq(Effects.sealed_to(biter), -1, "and the field breaks as it is taken")
+	# Alone, the Rhino is never taken.
+	var lone := _foe(300, 0)
+	lone.actions = [SWALLOW, Foe.basic_action()]
+	var s2 := _fight([_rhino(Die.single(_lock()))], [lone])
+	assert_true(_use(s2, 0, 0, lone), "the lock")
+	assert_false(s2.legal_actions(lone).any(func(a) -> bool: return str(a.get("id", "")) == "swallow"), "no swallow drawn on the last Frame in the fight")
+	lone.action = SWALLOW
+	lone.target = s2.mechs[0]
+	s2.end_round()
+	assert_false(Skirmish.is_swallowed(s2.mechs[0]), "the last Frame in the fight is never taken")
+	# A Phased Frame stays in the fight: a swallower that cannot reach it takes the one it reaches.
+	var flo := _foe(300, 0)
+	flo.actions = [SWALLOW, Foe.basic_action()]
+	var s3 := _fight([_other(), _rhino(Die.single(_lock()))], [flo])
+	Effects.grant_for_rounds(s3.mechs[1].unit, Effects.STATUS["phased"], "test", s3.round)
+	flo.action = SWALLOW
+	flo.target = s3.mechs[0]
+	s3.end_round()
+	assert_true(Skirmish.is_swallowed(s3.mechs[0]), "it swallows the one it reaches, a Phased Frame still in the fight")
+
+
+## The field breaks when the two part in Phased (Ryan, 30 November: "or flips Phased such that it no
+## longer matches its target's state"), whichever flipped, and holds while both are Phased; a lock
+## across a Phased mismatch lays nothing.
+func test_the_field_breaks_when_the_frame_and_its_sprite_part_in_phased() -> void:
+	var held := _foe(300, 0)
+	var sk := _fight([_rhino(Die.single(_lock())), _other()], [held, _foe(300, 0)])
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, 0, held), "the lock")
+	assert_eq(Effects.sealed_to(held), rhino.unit.id, "sealed")
+	sk._phase_at_once(rhino, "test")
+	assert_eq(Effects.sealed_to(held), -1, "the Rhino Phased and its Sprite not: the field breaks")
+	# Both Phased, it holds; the Sprite's Phased gone, it breaks.
+	var h2 := _foe(300, 0)
+	var s2 := _fight([_rhino(Die.single(_lock())), _other()], [h2, _foe(300, 0)])
+	Effects.grant_for_rounds(s2.mechs[0].unit, Effects.STATUS["phased"], "test", s2.round)
+	Effects.grant_for_rounds(h2, Effects.STATUS["phased"], "test", s2.round)
+	assert_true(_use(s2, 0, 0, h2), "a Phased Rhino's lock on a Phased Sprite")
+	assert_eq(Effects.sealed_to(h2), s2.mechs[0].unit.id, "it holds: their Phased matches")
+	s2._break_fields()
+	assert_eq(Effects.sealed_to(h2), s2.mechs[0].unit.id, "and stays held")
+	Effects.remove(h2, "phased")
+	s2._break_fields()
+	assert_eq(Effects.sealed_to(h2), -1, "the Sprite's Phased gone and the Rhino's not: it breaks")
+	# A lock across a Phased mismatch lays nothing.
+	var h3 := _foe(300, 0)
+	var s3 := _fight([_rhino(Die.single(_lock())), _other()], [h3, _foe(300, 0)])
+	Effects.grant_for_rounds(s3.mechs[0].unit, Effects.STATUS["phased"], "test", s3.round)
+	assert_true(_use(s3, 0, 0, h3), "a Phased Rhino's lock on a Sprite that is not")
+	assert_eq(Effects.stacks_of(h3, "inverted_polarity"), 0, "no field: it could not hold")
+
+
+## A complete isolation (Ryan, 30 November: "It cannot be externally Cleansed, since it cannot be
+## targeted or affected"; "It can cleanse itself"; "It is not affected by externally applied team-wide
+## buffs"; "Team-wide buffs it uses only affect itself"): another Sprite's Cleanse, heal, Empowered,
+## Ward and Armoured pass the held Sprite by; its own Cleanse lifts its own field; its own team-wide
+## buffs land on itself alone.
+func test_the_held_sprite_is_isolated_from_its_own_side_both_ways() -> void:
+	var held := _foe(300, 0)
+	var other := _foe(300, 0)
+	var sk := _fight([_rhino(Die.single(_lock())), _other()], [held, other])
+	assert_true(_use(sk, 0, 0, held), "the lock")
+	held.hp = 200
+	other.hp = 290
+	assert_eq(sk.own_side(other), [other] as Array[Foe], "the other Sprite's side is itself alone")
+	assert_eq(sk.own_side(held), [held] as Array[Foe], "and so is the held one's")
+	assert_eq(sk.cleanse_target(other), null, "another Sprite's Cleanse finds nothing on its side to lift")
+	assert_eq(sk.heal_target(other), other, "its heal finds only itself, though the held one is the more hurt")
+	# Another Sprite's team-wide buffs pass it by.
+	sk._foe_acts(other, null, {"effect": "rally", "value": 2})
+	sk._foe_acts(other, null, {"effect": "ward_all"})
+	assert_eq(Effects.stacks_of(held, "kindled"), 0, "no Empowered from another Sprite")
+	assert_false(Effects.has(held, "ward"), "no Ward from another Sprite")
+	assert_true(Effects.stacks_of(other, "kindled") > 0, "the other Sprite's own Empowered lands on itself")
+	# Its own reach only itself.
+	var kindled_other := Effects.stacks_of(other, "kindled")
+	sk._foe_acts(held, null, {"effect": "rally", "value": 2})
+	assert_true(Effects.stacks_of(held, "kindled") > 0, "its own Empowered lands on itself")
+	assert_eq(Effects.stacks_of(other, "kindled"), kindled_other, "and on nobody else")
+	# Its own Cleanse lifts its own field.
+	assert_eq(sk.cleanse_target(held), held, "its Cleanse finds itself")
+	sk._foe_acts(held, null, {"effect": "cleanse"})
+	assert_eq(Effects.sealed_to(held), -1, "and lifts its own field")

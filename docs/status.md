@@ -273,8 +273,9 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   White Rhino, built 30 November on the same branch on his "Let's build it, animate it, and ship
   it" (Minerva's tier-one tank: its Drone, a passive, moves its Enforcer onto every Sprite its
   weapons are used on; its Integrated Polarity Inversion Field lays Invert 2, sealing a Sprite to
-  it both ways at half its blows, and Suppresses the Sprite the Enforcer is on; the Enforcer flies
-  over the field, `game/skirmish/enforcer_layer.gd`). The Giant Petrel's kit, the Musk Ox
+  it both ways at half its blows, a complete isolation that breaks when its Frame leaves the fight
+  or their Phased parts, and Suppresses the Sprite the Enforcer is on; the Enforcer flies over the
+  field and the seal is a tether of light under the dice, `game/skirmish/enforcer_layer.gd`). The Giant Petrel's kit, the Musk Ox
   and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is his lean
   (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his

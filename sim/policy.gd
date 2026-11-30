@@ -2221,6 +2221,8 @@ func lure_score(sk: Skirmish, who: Skirmish.MechState, foes: Array) -> float:
 func invert_score(sk: Skirmish, ms: Skirmish.MechState, target: Foe, n: int, quiet: Foe = null) -> float:
 	if n <= 0 or not target.alive() or Effects.turns_mark(target, "inverted_polarity"):
 		return 0.0
+	if Effects.has(ms.unit, "phased") != Effects.has(target, "phased"):
+		return 0.0   # a field holds only where their Phased matches (Skirmish._invert)
 	var held := Effects.stacks_of(target, "inverted_polarity")
 	if held > 0:
 		return float(maxi(0, n - held)) * invert_round_worth(sk, target, true) * HULL_WEIGHT * INVERT_AHEAD

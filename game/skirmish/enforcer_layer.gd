@@ -26,12 +26,17 @@ extends Control
 ## every lap), to judge it running (CLAUDE.md: a visual effect is judged running, never from a still).
 ##
 ## It draws the field's tether too (Ryan, 30 November: "The seal should be represented as some kind of
-## tether or beam between the two, not repurposing the phased look"): while a Sprite carries Inverted
-## Polarity (Effects.sealed_to), a beam from its Frame's emitter (the muzzle of the entry with Invert) to
-## the Sprite, narrow at the emitter and wide at the Sprite, two field lines along it with beads running
-## out on one and back on the other (the polarity inverted), a clamp round the Sprite. It reaches out as
-## the field lands and draws back as it ends, held as the drones are through a spend's blows and the
-## enemy's turn; a Frame's wreck lets its tethers go as the wreck plays. Palette.FIELD on FIELD_EDGE.
+## tether or beam between the two, not repurposing the phased look"; "This is a machine effect so it
+## should have a degree of realism"): while a Sprite carries Inverted Polarity (Effects.sealed_to), a
+## beam of light from its Frame's emitter (the muzzle of the entry with Invert) to the Sprite, a white-hot
+## core in a turbulent sheath with confinement rings running out along it, and a containment ring round
+## the Sprite whose far half passes behind it as the drone's ring does (field_glow.gdshader, over the
+## soft dark of field_shade.gdshader so it reads on the bright grounds). It reaches out as the field
+## lands, the ring snapping in once it arrives, and fades as the field ends, held as the drones are
+## through a spend's blows and the enemy's turn; a Frame's wreck lets its tethers go as the wreck plays.
+## The beam and the ring's near half draw on `field_front`, a layer the screen keeps over the foes and
+## under the dice, the controls and the machines (his "is there a way to draw it behind the die layer?"),
+## the far half on `back`. Palette.FIELD on FIELD_EDGE.
 ## RIFTGATE_FIELD_DEBUG=1 holds the first Frame's tether on one Sprite after another, a few seconds
 ## each, to judge it running.
 
@@ -67,12 +72,17 @@ const OUTLINE := 1.0                 # design px of its render's outline (the ma
 const LIFT_LIGHT := 1.4              # how much its drawing is lifted: its seams and panels average dark at its size, and it should read as the grey machine it is
 const ZAP_COLOUR := Color("78f4ff")  # the spark: the prongs' tesla cyan (no gameplay information: CLAUDE.md's weapon effects)
 const REACH := 0.28                  # seconds the tether takes to reach the Sprite as the field lands
-const LET_GO := 0.35                 # and to draw back as it ends
-const TETHER_NEAR := 5.0             # its half-width at the emitter, design px
-const TETHER_FAR := 22.0             # and at the Sprite (lean hotter: it has to read across the field on a phone)
-const TETHER_LINE := 2.5             # a field line's core, design px, on an edge twice as wide
-const TETHER_FLOW := 0.7             # beads a second along a field line, out on one and back on the other
-const TETHER_SEGS := 24              # points along a field line
+const LET_GO := 0.4                  # and to fade as it ends
+const SNAP := 0.22                   # seconds the ring takes to snap in once the beam arrives
+const BEAM_W := 26.0                 # the beam's light's half-width at the Sprite, design px, its glow included (lean hotter: it reads across the field on a phone)
+const BEAM_NEAR := 0.3               # its width at the emitter, a share of that
+const CLAMP_AT := 0.6                # the ring's height on its Sprite, down its drawing from the top
+const CLAMP := 0.62                  # its half-width, as a share of its Sprite's drawing's width
+const CLAMP_MIN := 40.0              # and never less, design px
+const CLAMP_TILT := 0.4              # its height beside its width
+const CLAMP_PAD := 1.35              # its quad's half-size, in radii: room for its glow
+const GLOW_SHADER := preload("res://game/skirmish/field_glow.gdshader")
+const SHADE_SHADER := preload("res://game/skirmish/field_shade.gdshader")
 
 enum { DOCKED, LAUNCH, HOP, RING_ON, HANG_ON, HOME, FALLING, GONE }
 
@@ -110,15 +120,29 @@ class Drone:
 	var last_r := Vector2.ZERO
 
 
-## A field's tether: the Sprite it holds, its Frame, how far it reaches (0 to 1) and whether it is
-## drawing back, and its own clock for the beads.
+## A field's tether: the Sprite it holds, its Frame, how far it reaches (0 to 1), its ring's snap, whether
+## it is fading, its own clock, and its drawings.
 class Tether:
 	var foe: Foe = null
 	var mi := -1
 	var k := 0.0
+	var ring_k := 0.0
 	var fading := false
 	var t := 0.0
-	var last_b := Vector2.ZERO   # its Sprite's middle as last seen, where it ends once the view has gone
+	var last_c := Vector2.ZERO   # its ring's middle on its Sprite as last seen, where it ends once the view has gone
+	var last_rx := 0.0
+	var nodes: Array = []        # [beam shade, beam light, far shade, far light, near shade, near light]
+
+
+## One of a tether's drawings: a quad its shader paints (the beam along it, or the ring round its Sprite).
+class FieldShape:
+	extends Node2D
+	var pts := PackedVector2Array()
+
+	func _draw() -> void:
+		if pts.size() == 4:
+			draw_polygon(pts, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]),
+				PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]))
 
 
 ## A drone's drawing: its render, or the placeholder glyph, centred on its place.
@@ -138,7 +162,8 @@ class DroneSprite:
 
 
 var sk: Skirmish
-var back: Control = null                    # the layer under the foes' views (the ring's far side)
+var back: Control = null                    # the layer under the foes' views (the rings' far sides)
+var field_front: Control = null             # the layer over the foes and under the dice and the machines (the field's beam, its ring's near side)
 var foe_view: Callable = Callable()         # Foe -> its UnitView or null (the screen's _foe_view_for)
 var mech_view: Callable = Callable()        # machine index -> its UnitView
 var mech_3d: Callable = Callable()          # machine index -> its MechView3D or null
@@ -315,9 +340,12 @@ func _tether_step(dt: float) -> void:
 		for foe in want.keys():
 			var tt = _tethers.get(foe)
 			if tt == null or tt.fading or tt.mi != int(want[foe]):
+				if tt != null:
+					_free_tether(tt)
 				var fresh := Tether.new()
 				fresh.foe = foe
 				fresh.mi = int(want[foe])
+				_dress_tether(fresh)
 				_tethers[foe] = fresh
 		for foe in _tethers.keys():
 			if not want.has(foe):
@@ -328,9 +356,84 @@ func _tether_step(dt: float) -> void:
 		if tt.fading:
 			tt.k -= dt / LET_GO
 			if tt.k <= 0.0:
+				_free_tether(tt)
 				_tethers.erase(foe)
+				continue
 		else:
 			tt.k = minf(1.0, tt.k + dt / REACH)
+			if tt.k >= 1.0:
+				tt.ring_k = minf(1.0, tt.ring_k + dt / SNAP)
+		_place_tether(tt)
+
+
+## A tether's drawings: the beam's shade and light, each half of its ring's.
+func _dress_tether(tt: Tether) -> void:
+	var front: Control = field_front if field_front != null else self
+	var far: Control = back if back != null else self
+	tt.nodes = [_field_node(front, false, 0, 1.0), _field_node(front, true, 0, 1.0),
+		_field_node(far, false, 1, -1.0), _field_node(far, true, 1, -1.0),
+		_field_node(front, false, 1, 1.0), _field_node(front, true, 1, 1.0)]
+
+
+func _field_node(parent: Control, light: bool, mode: int, half: float) -> FieldShape:
+	var n := FieldShape.new()
+	var m := ShaderMaterial.new()
+	m.shader = GLOW_SHADER if light else SHADE_SHADER
+	m.set_shader_parameter("mode", mode)
+	m.set_shader_parameter("half_dir", half)
+	m.set_shader_parameter("pad", CLAMP_PAD)
+	m.set_shader_parameter("near_w", BEAM_NEAR)
+	if light:
+		m.set_shader_parameter("tint", Palette.FIELD)
+	else:
+		m.set_shader_parameter("shade", Palette.FIELD_EDGE)
+	n.material = m
+	parent.add_child(n)
+	return n
+
+
+func _free_tether(tt: Tether) -> void:
+	for n in tt.nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	tt.nodes = []
+
+
+## A tether's drawings where it stands now: the beam from its Frame's emitter to its ring's middle,
+## lit as far as it has reached; the ring round its Sprite, snapped in once the beam arrives; all of it
+## fading as the field ends.
+func _place_tether(tt: Tether) -> void:
+	if tt.nodes.size() < 6:
+		return
+	var a := _emitter_point(tt.mi)
+	var v := _view_of(tt.foe)
+	if v != null:
+		var r := v.drawing_rect()
+		tt.last_c = _local(v.get_global_transform() * Vector2(r.get_center().x, r.position.y + r.size.y * CLAMP_AT))
+		tt.last_rx = maxf(CLAMP_MIN, r.size.x * CLAMP)
+	var c := tt.last_c
+	var reach := 1.0 if tt.fading else _ease(clampf(tt.k, 0.0, 1.0))
+	var fade := clampf(tt.k, 0.0, 1.0) if tt.fading else 1.0
+	var seen := c != Vector2.ZERO and a != Vector2.ZERO and c.distance_to(a) > 4.0
+	for n in tt.nodes:
+		(n as FieldShape).visible = seen
+	if not seen:
+		return
+	var side := (c - a).normalized().orthogonal() * BEAM_W
+	var beam := PackedVector2Array([a - side, c - side, c + side, a + side])
+	var rx := tt.last_rx * CLAMP_PAD
+	var ry := tt.last_rx * CLAMP_TILT * CLAMP_PAD
+	var ring := PackedVector2Array([c + Vector2(-rx, -ry), c + Vector2(rx, -ry), c + Vector2(rx, ry), c + Vector2(-rx, ry)])
+	for k in range(6):
+		var n: FieldShape = tt.nodes[k]
+		n.pts = beam if k < 2 else ring
+		var m := n.material as ShaderMaterial
+		m.set_shader_parameter("reach", reach if k < 2 else tt.ring_k)
+		m.set_shader_parameter("fade", fade)
+		if k % 2 == 1:
+			m.set_shader_parameter("clock", tt.t)
+			m.set_shader_parameter("span", a.distance_to(c))
+		n.queue_redraw()
 
 
 ## Foe -> machine index for every Sprite the field holds now, its Frame standing and the Sprite drawn.
@@ -534,7 +637,7 @@ func _ring(d: Drone, dt: float) -> void:
 	var inward := d.centre - d.pos
 	if inward.length() > 1.0:
 		var want := _yaw_of(inward)
-		d.heading = d.heading + wrapf(want - d.heading, -180.0, 180.0) * minf(1.0, dt * 5.0)
+		d.heading = d.heading + wrapf(want - d.heading, -180.0, 180.0) * minf(1.0, dt * 9.0)   # its lens held on its Sprite all the way round
 	# It strafes round with its lens in, always sliding to its own left: it leans that way.
 	d.bank = lerpf(d.bank, 9.0, minf(1.0, dt * 4.0))
 	d.nose = lerpf(d.nose, -3.0 - 10.0 * dip, minf(1.0, dt * 6.0))
@@ -632,11 +735,9 @@ func draw_drone(ci: Control, d: Drone) -> void:
 	Glyphs.draw(ci, "drone", r.get_center(), r.size.x * 0.8, Color(Palette.HUD, 0.95), 2.5)
 
 
-## The field's tethers, under the drones, then the lock's spark (zap): a jagged arc from the drone's
-## fork to its Sprite's middle, redrawn each frame while it lasts.
+## The lock's spark (zap): a jagged arc from the drone's fork to its Sprite's middle, redrawn each frame
+## while it lasts (the field's tethers are nodes of their own: _place_tether).
 func _draw() -> void:
-	for tt in _tethers.values():
-		_draw_tether(tt)
 	for d in _drones:
 		if d.zap_t < 0.0 or d.goal == null:
 			continue
@@ -655,67 +756,6 @@ func _draw() -> void:
 		draw_polyline(pts, Color(ZAP_COLOUR, 0.35 * k), 9.0, true)
 		draw_polyline(pts, Color(ZAP_COLOUR, 0.95 * k), 3.0, true)
 		draw_polyline(pts, Color(Color.WHITE, 0.9 * k), 1.2, true)
-
-
-## A tether: the beam from its Frame's emitter toward its Sprite, as far as it has reached; its two field
-## lines, each on its dark edge, beads running out along one and back along the other; the clamp round the
-## Sprite once it has reached it; a glow at the emitter.
-func _draw_tether(tt: Tether) -> void:
-	var a := _emitter_point(tt.mi)
-	var v := _view_of(tt.foe)
-	if v != null:
-		var r := v.drawing_rect()
-		tt.last_b = _local(v.get_global_transform() * Vector2(r.get_center().x, r.position.y + r.size.y * 0.5))
-	var b := tt.last_b
-	if b == Vector2.ZERO:
-		return
-	var reach := _ease(clampf(tt.k, 0.0, 1.0))
-	var full := b - a
-	var n := full.length()
-	if n < 4.0 or reach <= 0.0:
-		return
-	var u := full / n
-	var side := u.orthogonal()
-	var end := a + full * reach
-	var fade := clampf(tt.k, 0.0, 1.0) if tt.fading else 1.0
-	var field := Palette.FIELD
-	var edge := Palette.FIELD_EDGE
-	# The beam itself, a cone from the emitter to the Sprite, faint so the arrows over it read.
-	var far := lerpf(TETHER_NEAR, TETHER_FAR, reach)
-	draw_colored_polygon(PackedVector2Array([a + side * TETHER_NEAR, end + side * far, end - side * far, a - side * TETHER_NEAR]), Color(field, 0.16 * fade))
-	# Its two field lines, bowing gently as the field breathes.
-	for s: float in [-1.0, 1.0]:
-		var pts := PackedVector2Array()
-		for j in range(TETHER_SEGS + 1):
-			var f := float(j) / float(TETHER_SEGS) * reach
-			var w := lerpf(TETHER_NEAR, TETHER_FAR, f) * 0.72
-			var breathe := sin(f * TAU * 1.5 - tt.t * 3.2 * s) * 2.0
-			pts.append(a + full * f + side * s * (w + breathe))
-		draw_polyline(pts, Color(edge, 0.85 * fade), TETHER_LINE * 2.2, true)
-		draw_polyline(pts, Color(field, 0.95 * fade), TETHER_LINE, true)
-		# Beads along it, out from the Frame on one line and back to it on the other.
-		for p in range(3):
-			var at := fposmod(tt.t * TETHER_FLOW * s + float(p) / 3.0, 1.0)
-			if at > reach:
-				continue
-			var w2 := lerpf(TETHER_NEAR, TETHER_FAR, at) * 0.72
-			var c: Vector2 = a + full * at + side * s * (w2 + sin(at * TAU * 1.5 - tt.t * 3.2 * s) * 2.0)
-			draw_circle(c, 4.6, Color(edge, 0.9 * fade))
-			draw_circle(c, 3.0, Color(field, fade))
-	# The clamp round the Sprite once the beam has reached it: two arcs of an ellipse, pulsing.
-	if reach >= 0.98:
-		var rx := maxf(34.0, (v.drawing_rect().size.x * 0.62) if v != null else 40.0)
-		var pulse := 1.0 + 0.06 * sin(tt.t * 5.0)
-		for half: float in [0.0, PI]:
-			var arc := PackedVector2Array()
-			for j in range(17):
-				var ang: float = half + 0.25 + float(j) / 16.0 * (PI - 0.5)
-				arc.append(b + Vector2(cos(ang) * rx, sin(ang) * rx * 0.42) * pulse)
-			draw_polyline(arc, Color(edge, 0.85 * fade), TETHER_LINE * 2.2, true)
-			draw_polyline(arc, Color(field, 0.95 * fade), TETHER_LINE, true)
-	# The emitter's glow.
-	draw_circle(a, 6.0, Color(edge, 0.7 * fade))
-	draw_circle(a, 4.0, Color(field, 0.9 * fade))
 
 
 ## Where a Frame's field leaves it: the muzzle of its entry with Invert on its model, as it stands now
@@ -808,6 +848,8 @@ static func _bez_d(a: Vector2, c: Vector2, b: Vector2, t: float) -> Vector2:
 
 
 ## The turntable's yaw for a nose pointing along `dir` on the screen (up the screen is away from the
-## camera, foreshortened by the floor's 30 degrees): its front faces the camera at nought.
+## camera, foreshortened by the floor's 30 degrees): its front faces the camera at nought, and the
+## camera looks at the model from its front, so the screen's right is the model's -x (a yaw of 90
+## points the nose to the right of the screen).
 static func _yaw_of(dir: Vector2) -> float:
-	return rad_to_deg(atan2(-dir.x, dir.y / sin(deg_to_rad(MechView3D.PITCH))))
+	return rad_to_deg(atan2(dir.x, dir.y / sin(deg_to_rad(MechView3D.PITCH))))

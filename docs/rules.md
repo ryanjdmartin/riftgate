@@ -892,7 +892,7 @@ On a machine:
   Phased already. A hold on the field (Essence Flare) holds nothing on a unit its holder
   cannot reach. Under the trial that grants it at once, the foes that can no longer reach it
   pick again as it fades, a swallower as any other: its swallow is taken on the machine its
-  pick moves to, or on none where that is the last in its reach. A Phased foe keeps its pick.
+  pick moves to, or on none where that is the last machine in the fight. A Phased foe keeps its pick.
   On a foe (the Spectre's and the Wraith's, a step after their Hex Bolt, or a move of a foe's
   own): the wait is laid as the move lands and the foe fades as that round ends, if it still
   stands, so the round its move is announced is the window. Through the next round only a
@@ -909,19 +909,21 @@ On a machine:
   fade, so a fight has a foe to end on, and a foe Phased already gains no wait, so none is out
   two rounds running, and its intent wears Phased's mark only on a round the fade would land.
 - **Inverted Polarity** (debuff, Invert's): its Sprite and the machine the field names are sealed
-  to each other, both ways. Only that machine reaches the Sprite: no other machine's die is
-  dropped on it, and nothing another machine aims elsewhere reaches it, an area, a bounce, a
-  Chain's arc, a needle's bolt or a Mine's blast. The Sprite reaches that machine and itself
-  alone: it picks that machine, its blow or special at every machine lands on that machine
-  alone, its swallow finds nothing (a swallow needs two machines it may take), and its own
-  side's rally, mend or Mine, and a Mine or a web on it, reach it alone. Its blows deal half,
-  rounded down, after every addition, its last act's included. A stack goes as its turn ends, so
-  Invert 2 holds the round it lands and the next; a second renews it to the larger count, never
-  adds. A Sprite sealed to one machine is out of every other's reach, so a second White Rhino's
-  field cannot land on it, and Phased adds to the seal: a unit reaches another where both rules
-  let it. With its machine wrecked the field goes at once and the Sprite is free; with its
-  machine Swallowed it holds. What the Sprite already carries is its own and acts on it as ever.
-  It is one of the team's marks: a Ward turns it away and a Sprite's Cleanse lifts it.
+  to each other, both ways, a complete isolation. Only that machine reaches the Sprite: no other
+  machine's die is dropped on it, and nothing another machine aims elsewhere reaches it, an area,
+  a bounce, a Chain's arc, a needle's bolt or a Mine's blast. The Sprite reaches that machine and
+  itself alone: it picks that machine, its blow or special at every machine lands on that machine
+  alone, and its swallow takes that machine while another stands in the fight. Its own side is
+  out of its reach both ways: no other Sprite's Cleanse, heal, Empowered, Ward or Armoured reaches
+  it, and its own reach itself alone, so its own Cleanse lifts the field. A Mine or a web on it
+  reaches it alone. Its blows deal half, rounded down, after every addition, its last act's
+  included. A stack goes as its turn ends, so Invert 2 holds the round it lands and the next; a
+  second renews it to the larger count, never adds. A Sprite sealed to one machine is out of every
+  other's reach, so a second White Rhino's field cannot land on it. The field breaks when its
+  machine leaves the fight, wrecked or Swallowed, and when one of the two is Phased and the other
+  is not, whichever of them changed; a lock across such a difference lays nothing. What the Sprite
+  already carries is its own and acts on it as ever. A Ward turns it away. On the screen it is a
+  tether of light from the machine's emitter to the Sprite, a ring round the Sprite.
 - **The Enforcer** (the White Rhino's Drone, its passive): every weapon it uses on a Sprite moves
   its Enforcer to that use's target once the use is done, a mark on the Sprite (Enforcer), one a
   machine; an area weapon's moves it to its target, a weapon over every Sprite and equipment
@@ -929,8 +931,9 @@ On a machine:
   and goes with its machine's wreck. The Polarity Inversion Field's Resolve Suppresses the Sprite
   the Enforcer is on, as any Suppress lands (an immunity, a Ward and a Numbed stack each stop it),
   and nothing where the Enforcer is docked or on a Sprite its machine cannot reach. One of the
-  team's marks: a Ward keeps it off, the Enforcer staying where it was, and a Sprite's Cleanse
-  knocks it off.
+  team's marks: a Ward keeps it off, the Enforcer staying where it was, and a Cleanse that reaches
+  its Sprite knocks it off (on a Sprite the field holds, its own Cleanse alone). Its machine
+  Swallowed, it stays on its Sprite.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as
@@ -1463,7 +1466,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   engine's pattern and no term of the player's list: a move's readout says what it names next,
   and nothing calls it a follow-up. A borrowed swing with nothing taken is no follow-up, and the
   roll decides. A swallow is never drawn while fewer than two machines stand
-  in the fight, nor a merge while nothing of its kinds stands on the field, nor an Expose while
+  in the fight, whatever its reach, nor while none stands in its reach, nor a merge while nothing of its kinds stands on the field, nor an Expose while
   another foe's is out this round or a machine stands Exposed: one machine at a time, and the
   whole field's fire every other round at the most.
 - **Its target**, for a move aimed at one machine, drawn as the round opens and shown as its

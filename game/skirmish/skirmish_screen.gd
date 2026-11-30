@@ -199,6 +199,7 @@ var _plaque_debug_at := 0.0
 var _prey: PreyLayer = null          # the predator sense: the foes' ground dimmed, eyes on the foes looking away
 var _enforcers: EnforcerLayer = null # the White Rhino's drones in flight, over the foes and the machines (null for a squad with none)
 var _drone_back: Control = null      # and the far side of their rings, under the foes' views
+var _field_layer: Control = null     # the White Rhino's field, its beam and its ring's near side: over the foes, under the dice and the machines
 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
@@ -584,6 +585,13 @@ func _build() -> void:
 	_prey.position = tear.position
 	_prey.size = tear.size
 	add_child(_prey)
+	# The White Rhino's field (EnforcerLayer's tether): over the foes, so its beam meets its Sprite, and
+	# under the log, the dice, the controls and the machines, so it hides none of them (Ryan, 30
+	# November: "It also hides a lot of UI over the dice - is there a way to draw it behind the die layer?").
+	_field_layer = Control.new()
+	_field_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_field_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_field_layer)
 
 	# Log between the formation and the dice: every line at full strength, scrolled to
 	# the end whenever something happens; drag to read back, double-tap for it full screen
@@ -716,6 +724,7 @@ func _build() -> void:
 	_enforcers = EnforcerLayer.new()
 	_enforcers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_enforcers.back = _drone_back
+	_enforcers.field_front = _field_layer
 	_enforcers.foe_view = _foe_view_for
 	_enforcers.mech_view = func(k: int) -> UnitView: return _mech_views[k] if k < _mech_views.size() else null
 	_enforcers.mech_3d = func(k: int) -> MechView3D: return _mech_3d[k] if k < _mech_3d.size() else null

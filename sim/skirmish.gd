@@ -1727,8 +1727,8 @@ func legal_actions(f: Foe, announced = null) -> Array:
 			continue   # a follow-up comes only after the move that names it (30 October)
 		if Foe.does(a, "drain_rerolls") and drain_announced(f, announced) >= REROLLS_PER_ROUND:
 			continue   # the drains already out take every reroll a round gives (Ryan, 15 November: "mandragoras shouldn't try to scream away 3 rerolls, they should be smarter than that when declaring intents")
-		if Foe.does(a, "swallow") and swallowable(f).size() < 2:
-			continue   # never the last machine able to act
+		if Foe.does(a, "swallow") and (swallow_room() < 2 or swallowable(f).is_empty()):
+			continue   # never the last machine in the fight, and never with none in its reach
 		if Foe.exposes(a) and (expose_announced(f, announced) or _any_exposed()):
 			continue   # one at a time (Ryan, 15 November): none while another's Expose is out, nor while a machine stands Exposed, so the whole field's fire comes every other round at most
 		if str(a.get("effect", "")) == "merge" and mergeable(f, a).is_empty():
@@ -2846,7 +2846,7 @@ func _end_player_turn() -> void:
 ## The enemy's turn: every foe on the field acts in order, statuses tick, timed effects run
 ## out. The end of a round's.
 func _enemy_turn() -> void:
-	_release_fallen_fields()   # a machine its own burn wrecked as the round ended lets its Sprite go before the foes act
+	_break_fields()   # a machine its own burn wrecked as the round ended lets its Sprite go before the foes act
 	turn_events.clear()
 	turn_specials.clear()
 	turn_drains.clear()
@@ -2967,6 +2967,7 @@ func _enemy_turn() -> void:
 	for f in field_foes():
 		Effects.end_round(f, round)
 	_land_swallows()   # after the round's count: a swallow taken this round counts from the next
+	_break_fields()   # a field whose Frame is Swallowed now, or whose Phased parted from its Sprite's, breaks
 
 
 ## The enemy's turn's death check, after a foe's action or a tick that kills it: the dead cleared
@@ -3635,6 +3636,9 @@ func _invert(ms: MechState, foe: Foe, n: int, gained: Dictionary, turned: Dictio
 	if Effects.turns_mark(foe, "inverted_polarity"):
 		_note_turned(turned, foe, "inverted_polarity")
 		return
+	if Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
+		log.append("%s's field cannot hold %s: one of them is Phased" % [ms.unit.display_name, foe.display_name])
+		return   # it would break as it landed (_break_fields): a field holds only where their Phased matches
 	var m := Effects.lay_timer(foe, Effects.STATUS["inverted_polarity"], invert_source(ms), n)
 	if m == null:
 		return
@@ -3658,21 +3662,35 @@ func _drone_suppress(ms: MechState) -> void:
 		_foe_gained_status(foe, "suppressed", 1)
 
 
-## A wrecked machine's field and Enforcer go with it (the White Rhino's: an Inverted Polarity names
-## the one machine its Sprite may target, so with that machine gone it holds nothing, as the toy model
-## of 27 November ended it): every Sprite it held is let go, and its Enforcer leaves its Sprite. Read
-## at every death check and as the enemy's turn opens.
-func _release_fallen_fields() -> void:
+## A field breaks when its Frame leaves the fight or their Phased parts (Ryan, 30 November: "If the
+## Rhino leaves the field for any reason like wreck or swallow, or flips Phased such that it no longer
+## matches its target's state, the tether should break"): its Frame wrecked, its Enforcer leaving its
+## Sprite with it; its Frame Swallowed; or one of the two Phased and the other not, whichever flipped.
+## Read at every death check, as the enemy's turn opens, as the round's end lands its Phased and its
+## swallows, and as a Phased lands at once.
+func _break_fields() -> void:
 	for ms in mechs:
-		if ms.alive():
-			continue
 		var held := invert_source(ms)
-		var drone := drone_source(ms)
+		if not ms.alive():
+			var drone := drone_source(ms)
+			for foe in field_foes():
+				var before := foe.modifiers.size()
+				foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not ((m.id == "inverted_polarity" and m.source == held) or (m.id == "rhino_drone" and m.source == drone)))
+				if foe.modifiers.size() < before:
+					log.append("%s is wrecked: %s is let go" % [ms.unit.display_name, foe.display_name])
+			continue
 		for foe in field_foes():
-			var before := foe.modifiers.size()
-			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not ((m.id == "inverted_polarity" and m.source == held) or (m.id == "rhino_drone" and m.source == drone)))
-			if foe.modifiers.size() < before:
-				log.append("%s is wrecked: %s is let go" % [ms.unit.display_name, foe.display_name])
+			if not foe.modifiers.any(func(m) -> bool: return m.id == "inverted_polarity" and m.source == held):
+				continue
+			var why := ""
+			if is_swallowed(ms):
+				why = "%s is Swallowed" % ms.unit.display_name
+			elif Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
+				why = "%s and %s part in Phased" % [ms.unit.display_name, foe.display_name]
+			if why.is_empty():
+				continue
+			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "inverted_polarity" and m.source == held))
+			log.append("%s: the field on %s breaks" % [why, foe.display_name])
 
 
 ## The machine whose drill is in this foe, or null (Effects.DRILL_STATUSES by its source).
@@ -5267,6 +5285,7 @@ func rage_on_field() -> int:
 func _phase_at_once(w: MechState, src: String) -> void:
 	Effects.grant_for_rounds(w.unit, Effects.STATUS["phased"], src, round)
 	log.append("%s is Phased: out of reach until the round ends" % w.unit.display_name)
+	_break_fields()
 	for foe in field_foes():
 		if foe.alive() and foe.target == w and foe.aims_at_one() and is_out(w, foe):
 			foe.target = _pick_mech_target(foe)
@@ -5304,9 +5323,20 @@ func _land_phases() -> void:
 
 # ---------------------------------------------------------------- a swallow and what a foe takes (30 October)
 
+## The machines in the fight a swallow could leave behind: alive, neither Swallowed nor waiting on a
+## swallow, whoever may reach them. A swallow needs two, so it never takes the last machine in the
+## fight (Floraison's, 30 October; Ryan, 30 November: "last in the fight should be last in the fight,
+## not last in reach"), whether or not the swallower reaches the other.
+func swallow_room() -> int:
+	var n := 0
+	for ms in live_mechs():
+		if not is_swallowed(ms) and not Effects.has(ms.unit, "swallowing"):
+			n += 1
+	return n
+
+
 ## The machines a swallow of `by`'s may take: alive, in the fight and within its reach
-## (targetable_mechs). A swallow needs two of them, so it never takes the last machine able to
-## act (Floraison's, 30 October).
+## (targetable_mechs), none a swallow waits on already.
 func swallowable(by = null) -> Array[MechState]:
 	var out: Array[MechState] = []
 	for ms in targetable_mechs(by):
@@ -5391,7 +5421,7 @@ func _swallow(f: Foe, t: MechState, rounds: int) -> void:
 	if Effects.has(t.unit, "ward"):
 		log.append("%s: %s, and %s's Ward turns it away" % [f.display_name, what, t.unit.display_name])
 		return
-	if is_out(t, f) or Effects.has(t.unit, "swallowing") or swallowable(f).size() < 2:
+	if is_out(t, f) or Effects.has(t.unit, "swallowing") or swallow_room() < 2:
 		log.append("%s: %s, and finds nothing it may take" % [f.display_name, what])
 		return
 	# Round End: gains Swallowed (Ryan, 22 November: "Round end, swallow it?"): the machine stays
@@ -7033,7 +7063,7 @@ func _repick(f: Foe) -> MechState:
 # ---------------------------------------------------------------- formation
 
 func _clear_dead() -> void:
-	_release_fallen_fields()
+	_break_fields()
 	_fall_with_cores()
 	_clear_dead_slots()
 	_release_staggered()
