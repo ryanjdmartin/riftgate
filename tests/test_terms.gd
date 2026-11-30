@@ -402,3 +402,56 @@ func test_a_payoffs_number_is_its_statuss_own() -> void:
 	assert_true(tip.call("sonic_needle").contains("At %d or more stacks: The Echidna fires Chain %d" % [int(Effects.STATUS["sonic_needle"]["at"]), int(Effects.STATUS["sonic_needle"]["chain"])]), "the needle's count and Chain: %s" % tip.call("sonic_needle"))
 	assert_eq(tip.call("essence").count("per %d Essence" % int(Effects.STATUS["essence"]["step"])), 2, "Essence's step, on both its flares: %s" % tip.call("essence"))
 
+
+
+## Every Sprite move's line follows the standard's mechanical parts, as the glossary's tips do
+## (docs/text_standard.md; rule 27, Ryan's mark of 28 November: "That's the prose we should be
+## cutting"): no semicolon, none of the words that left the text, the three damage verbs, and a
+## capital after every label. What a line says is his; this holds its shape.
+func test_every_sprite_moves_line_keeps_the_standards_shape() -> void:
+	var db := ContentDB.load_default()
+	var gone := RegEx.new()
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")
+	var took := RegEx.new()
+	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{value\\}|\\{damage\\}) (hull )?damage\\b")
+	var labels := ["Turn Start", "Turn End", "Round Start", "Round End", "Commit", "When Hit", "After Hit", "Resolve", "When defeated", "Hit"]
+	var read := 0
+	for id in db.foes.keys():
+		var f: Dictionary = db.foes[id]
+		var moves: Array = (f.get("actions", []) as Array).filter(func(a) -> bool: return str(a.get("status", "")) == "implemented")
+		var fall = f.get("on_death", {})
+		if fall is Dictionary:
+			for k in ["act", "blow"]:
+				if (fall as Dictionary).get(k) is Dictionary:
+					moves.append(fall[k])
+		for a in moves:
+			var text := str(a.get("text", ""))
+			if text.is_empty():
+				continue
+			read += 1
+			assert_false(text.contains(";"), "%s's %s: no semicolon (%s)" % [id, a.get("name", ""), text])
+			var m := gone.search(text)
+			assert_true(m == null, "%s's %s: says '%s', a word the standard retired (%s)" % [id, a.get("name", ""), m.get_string() if m != null else "", text])
+			assert_true(took.search(text) == null, "%s's %s: a hit is 'hit for N', the rest 'suffer N damage' or 'lose N' (rule 39): %s" % [id, a.get("name", ""), text])
+			for line in text.split("\n"):
+				for label in labels:
+					if line.begins_with(label + ": "):
+						var rest: String = line.substr(label.length() + 2)
+						assert_true(not rest.is_empty() and rest[0] == rest[0].to_upper(), "%s's %s: a capital after %s: %s" % [id, a.get("name", ""), label, line])
+	assert_true(read > 50, "every move with a rule read: %d" % read)
+
+
+## Every Sprite and Every Frame are each one name for both sides' uses (the standard's rule 2; Ryan,
+## 30 November, his yes to the Sprites' entry): a tap on either opens the reach's tip and the Sprite
+## move's, so a Sprite's rally reads its own entry beside the weapon's.
+func test_every_sprite_and_every_frame_each_open_both_sides_entries() -> void:
+	Terms.reset()
+	var db := ContentDB.load_default()
+	for pair in [["every_foe", "every_sprite"], ["every_ally", "all"]]:
+		var name := str(db.vocabulary[pair[0]]["name"])
+		assert_eq(name, str(db.vocabulary[pair[1]]["name"]), "%s and %s share a name" % pair)
+		var runs := Terms.split("Target: %s" % name)
+		var ids: Array = runs.back()["terms"] if not runs.is_empty() else []
+		assert_true(ids.has(pair[0]) and ids.has(pair[1]), "a tap on %s opens both: %s" % [name, str(ids)])
+	var rally := Terms.split(Templates.say("move.target", {"whom": Templates.say("foe_target.every_foe")}))
+	assert_true((rally.back()["terms"] as Array).has("every_sprite"), "a Sprite's rally names its own entry")

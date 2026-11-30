@@ -763,9 +763,9 @@ func codex_for_unit(u: Unit) -> Dictionary:
 			if kept.has(str(d[5])):
 				var row: Dictionary = kept[str(d[5])]
 				row["stacks"] = int(row["stacks"]) + int(d[4])
-				row["name"] = head + ((" %d" % int(row["stacks"])) if counted else (" ×%d" % int(row["stacks"]) if int(row["stacks"]) > 1 else ""))
+				row["name"] = head + ((" %d" % int(row["stacks"])) if counted or int(row["stacks"]) > 1 else "")   # "Name N", the chip's count (the text standard's rules 16 and 17)
 				continue
-			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted else (" ×%d" % int(d[4]) if int(d[4]) > 1 else "")), "text": str(d[1]), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
+			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted or int(d[4]) > 1 else ""), "text": str(d[1]), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
 			kept[str(d[5])] = kept_row
 			effects.append(kept_row)
 		else:

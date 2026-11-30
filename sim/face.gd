@@ -1180,7 +1180,7 @@ func number_text() -> String:
 	if kind == Kind.BLANK or is_debuff():
 		return ""
 	if kind == Kind.BUFF:
-		return "" if buff_status.is_empty() else "×%d" % buff_stacks   # a buff that grants nothing (the Changeover) has no stacks to say
+		return "" if buff_status.is_empty() else str(buff_stacks)   # its stacks a plain number, "×" only times (the text standard's rule 16); a buff that grants nothing (the Changeover) has no stacks to say
 	if power <= 0 and reloads_ammo > 0:
 		return "+%d" % reloads_ammo   # a reload (the Musk Ox's quick reload): the ammo it adds
 	if split > 1:

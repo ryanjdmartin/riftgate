@@ -438,7 +438,7 @@ func test_the_die_prints_the_essence_it_would_take_as_a_cost_and_strikes_it_with
 	var said: Array[String] = []
 	for l in EntryReadout.lines_for(sk.shown_face(ms, tap), 1, -1, tap, [], [], db):
 		said.append(EntryReadout.line_text(l))
-	assert_true(said.has("Grants Empowered ×3"), "what it grants now: %s" % str(said))
+	assert_true(said.has("The target gains 3 Empowered"), "what it grants now: %s" % str(said))
 	assert_true(said.has("Costs 3 Essence"), "what it costs now, a cost as the other costs say it")
 	assert_true(said.has("Commit: Gain 1 Empowered per Essence, up to 5, then remove that Essence.") and said.has("Grants Essence Flare: no Empowered decays this round"), "and its two rules, in line (Ryan, 29 November: \"better explained in line as a special effect\"): %s" % str(said))
 

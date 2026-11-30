@@ -604,7 +604,7 @@ func test_an_emptying_entry_says_what_it_does_and_round_trips() -> void:
 	# Ryan, 20 November: the Bullion Fragmenter empties the hopper, a strike an Ore (its engine in
 	# tests/test_badger.gd).
 	var gun := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "empties_hopper": true})
-	assert_eq(gun.describe(), "2 a strike for every Ore it empties", "the entry says what it does")
+	assert_eq(gun.describe(), "2 a hit per Ore it empties", "the entry says what it does")
 	assert_true(gun.has_unique_rule(), "a rule printed on the entry: the star chip")
 	assert_false(gun.is_debuff(), "a weapon")
 	assert_true(Face.from_dict(gun.to_dict()).empties_hopper, "it round-trips")
@@ -617,7 +617,7 @@ func test_a_bracing_entry_armours_its_owner_until_its_sides_next_turn_begins() -
 	# sides"): the armour stands through the enemy's turn and goes as the next round opens.
 	var sk := Skirmish.new(1)
 	var plow := Face.from_dict({"kind": "attack", "reach": "direct", "power": 10, "braces": 10})
-	assert_eq(plow.describe(), "10 braces ×10", "the entry says what it does")
+	assert_eq(plow.describe(), "10 Armoured 10 on itself", "the entry says what it does")
 	assert_true(plow.has_unique_rule(), "a rule printed on the entry: the star chip")
 	assert_eq(Face.from_dict(plow.to_dict()).braces, 10, "it round-trips")
 	var m := _mech("A", Die.single(plow), 0, 200)
@@ -1423,7 +1423,7 @@ func test_a_gated_suppress_lands_only_where_its_gate_holds() -> void:
 	sk.begin()
 	sk.start_round()
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_HALF)
-	assert_true(gun.describe().contains("(on a foe carrying Brittle)"), "the hold's line says where it lands: %s" % gun.describe())
+	assert_true(gun.describe().contains("(on a Sprite carrying Brittle)"), "the hold's line says where it lands: %s" % gun.describe())
 	assert_true(gun.has_unique_rule(), "a gate is a printed rule, the star")
 	assert_eq(sk.shut_gates(sk.mechs[0], gun, plain), [K.SUPPRESS] as Array[int], "over a foe with no Brittle the chip is struck")
 	assert_true(sk.shut_gates(sk.mechs[0], gun, marked).is_empty(), "over a foe carrying Brittle it is lit")
@@ -2980,8 +2980,8 @@ func test_a_buff_component_grants_its_status_through_the_round() -> void:
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(coil.describe(), "Empowered ×10", "the entry names the status and its stacks")
-	assert_eq(coil.number_text(), "×10", "the die shows the stacks")
+	assert_eq(coil.describe(), "Empowered 10", "the entry names the status and its stacks, \"Name N\" (rule 16)")
+	assert_eq(coil.number_text(), "10", "the die shows the stacks, a plain number: \"×\" only means times")
 	assert_true(coil.on_machines() and coil.is_equipment(), "a buff is equipment, spent on a machine")
 	assert_true(sk.assign(0, sk.mechs[1]), "spent on B")
 	assert_eq(Effects.stacks_of(b, "overcharged"), 10, "ten stacks on B")
@@ -8672,7 +8672,7 @@ func test_a_stepping_die_spins_once_then_steps_on_every_roll() -> void:
 func test_an_instant_entry_rolls_true_and_may_land_on_itself() -> void:
 	var spin := Face.from_dict({"kind": "buff", "status": "spun_up", "stacks": 1, "targets": "self", "keywords": ["instant"]})
 	assert_true(spin.has(K.INSTANT) and not spin.has_unique_rule(), "a keyword, never the star")
-	assert_eq(spin.describe(), "Spun Up ×1 instant (self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
+	assert_eq(spin.describe(), "Spun Up 1 instant (self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
 	for stepping in [true, false]:
 		var landed := {}
 		var said := ""
@@ -9103,7 +9103,7 @@ func test_a_drum_fires_every_weapon_as_its_shot_by_the_rank_it_is_aimed_at() -> 
 ## blow (the Nemesis's shape), every blow a foe lands on it adds heat, after the overheat.
 func test_a_lure_over_every_foe_turns_them_all_and_braces() -> void:
 	var siphon := Face.from_dict({"kind": "attack", "reach": "every_foe", "power": 0, "keywords": ["lure"], "braces": 2})
-	assert_eq(siphon.describe(), "every foe lure braces ×2", "the entry says its rules, Every Foe its targeting mode (4 November)")
+	assert_eq(siphon.describe(), "every foe lure Armoured 2 on itself", "the entry says its rules, Every Foe its targeting mode (4 November)")
 	var back := Face.from_dict(siphon.to_dict()).to_dict()
 	assert_true(back["reach"] == "every_foe" and not back.has("reaches_all") and not (back["keywords"] as Array).has("every_foe"), "saved as its reach, never a keyword or a flag")
 	var sk := Skirmish.new(1, 2)
@@ -10340,8 +10340,8 @@ func test_a_finisher_doubles_at_half_or_less_judged_once_a_hit() -> void:
 	var driver := Face.attack(2, L)
 	driver.strikes = 2
 	driver.finisher = 2
-	assert_true(driver.has_unique_rule() and driver.describe().contains("×2 on a foe at half its HP or less"), "the entry prints its rule")
-	assert_true(driver.rule_phrases().has("×2 on a foe at half its HP or less"), "and its hold lists it")
+	assert_true(driver.has_unique_rule() and driver.describe().contains("×2 on a Sprite at half its HP or less"), "the entry prints its rule")
+	assert_true(driver.rule_phrases().has("×2 on a Sprite at half its HP or less"), "and its hold lists it")
 	assert_eq(Face.from_dict(driver.to_dict()).finisher, 2, "it survives the content round-trip")
 	assert_eq(driver.duplicate_face().finisher, 2, "and a copy")
 	var sk := Skirmish.new(1, 3)

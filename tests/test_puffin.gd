@@ -112,7 +112,7 @@ func test_the_dump_passes_its_whole_heat_for_a_stack_every_two() -> void:
 	assert_eq([ms.heat, sk.mechs[1].heat], [0, 10], "the whole 9 passed")
 	assert_eq(Effects.stacks_of(ally, "overcharged"), 4, "Empowered 1 for every 2 passed, rounded down")
 	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Puffin passes 9 heat to Ally")), "the log says so")
-	assert_eq(_dump().describe(), "passes heat, Empowered 1 per 2 heat (allies only)", "its text says its rule")
+	assert_eq(_dump().describe(), "passes heat, Empowered 1 per 2 heat (other Frames only)", "its text says its rule")
 	var back := Face.from_dict(_dump().to_dict())
 	assert_eq([back.passes_heat, back.heat_per_stack], [true, 2], "the rule survives the save")
 

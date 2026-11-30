@@ -112,6 +112,18 @@ document's job and every command are in `README.md`.
   template ("When any Frame uses equipment", his words). On his A the payoffs stay on the statuses
   and their numbers moved onto them: Paradox's count, the needle's count and Chain, Essence's step,
   each its status's own in `Effects.STATUS`, the validator refusing them on a passive.
+  On 29 November the composed text took the standard's settled builds: a Sprite move's target,
+  condition and once lines in Sprite and Frame (rule 6), a single-target Last Gasp aimed at its
+  killer; a component's readout saying Buff, its grant under its target whom first, and its
+  keywords as their chips (rules 18, 19); the chips' stacks as plain numbers (rule 17, his eye on
+  the phone the to-do's); and every dealt move's line cut to its rule (rule 27), a blow's prose
+  gone whole since its composed lines say it, so the Text tab shows 180 move lines empty by design;
+  and the component rule and hold words lost their retired words ("the Sprite in front of the target
+  gains 2 Sapped", "Armoured 2 on itself", "another Frame whose die is used acts again"). On 30
+  November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
+  session's A), and the line landed on main on the same word; then every Sprite's page was cut to
+  rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
+  standard's words, landed on main on his "Yes to both" the same day.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -147,7 +159,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1588 tests, 408,837 checks, green on Godot 4.8-beta4 (30 November, every mark through one path). The runner fails a run
+- Tests: 1592 tests, 409,499 checks, green on Godot 4.8-beta4 (30 November, main merged into the tier-swap line). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -599,7 +611,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); none open): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); none open, and the one call raised since settled in chat on 30 November, Every Sprite a Sprite move's entry beside the reach's): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
@@ -612,7 +624,7 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
   rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
-  this file (the page's Version 537), onto v0.685 (Version 536, from `82097d87`, checked
+  this file (the page's Version 537, from `29b40b6e`: the next merge's BASE), onto v0.685 (Version 536, from `82097d87`, checked
   against the live page byte for byte first; a publish not built on the live version is
   refused, so a merge's base is the live page's own file). The file is at v0.687 since, unpublished
   (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
@@ -629,7 +641,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Unpublished from
+  files from `tools/hangar_data.py`'s printed map. Version 362 (30 November): the Sprite pages to
+  rule 28, two files moved (the foes content and the text), on his "Yes to both". Version 361
+  (30 November): main at `beaf3bc7`
+  (the terminology builds and Every Sprite) with `claude/wns-tier-swap` at `a483476b`, a union
+  built in a scratch worktree with both sides of its three code conflicts kept, six files moved
+  (the foes and vocabulary content, the briefs, text, foe rules and readouts), the collections as
+  at 360. Unpublished from
   `claude/formation-pass-feedback-rlvx5x`: four tier-one stock dice and the vocabulary's Seam,
   Tear, Rift Pressure and Ramp lines moved on 23 November (its `text` and `edits` collections
   were empty that day, `designs` his two notes of 5 November). A publish sends only the files that moved,

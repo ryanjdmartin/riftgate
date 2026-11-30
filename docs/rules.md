@@ -508,9 +508,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   by the mark on the die it says (the main icon, its targeting mark on its target, a keyword's
   chip, the star, equipment's status chip, each cost's mark, the lock, a corruption): its place and name,
   what holds on it (on cooldown with its turns left, a foe's switch-off, corruption), its
-  codex, then a line a mark: its number as the die prints it, its heat, its target, then its
-  keywords (how it lands, Volatile, what it applies on hit, Rapid or Instant), its own rules and a
-  written-out grant's line last, then its tags. A number the live sources moved off the
+  codex, then a line a mark: its kind by its name with its number as the die prints it (Attack
+  N, Buff or Debuff, the words a Sprite's move says), its heat, its target, what a buff grants,
+  whom first ("The target gains 2 Empowered"), then its keywords as their chips read (how it
+  lands, Volatile, what it applies, "Ablate 2", a gate after it, Rapid or Instant), its own rules
+  and a written-out grant's line last, then its tags. A number the live sources moved off the
   component's own is coloured, green where the change is good for its unit and red where it
   is bad (more heat, a smaller blow), always relative to the unit and never the player, with
   its arrow on it, the way it moved: each number on its own, so a smaller blow and an extra
@@ -543,12 +545,13 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   has one; a foe's HP), a maximum something moved off its own coloured with its arrow; its
   armour, and its cooling where it is granted any (a foe's armour and attack), as the codex's stats, the base with the change
   beside it ("Armour 2 (+1▲)"); every chip on it by its name and count, a buff's and a debuff's
-  headed by the word ("Buff, Empowered +2", "Debuff, Ablate ×2") as an Ability's is, what it does
+  headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, what it does
   a tap on its term away, and the round's warnings (an overheat, a wreck, a component at risk); then a foe's intent
   under its chip as the field draws it, a line a mark: its move's name,
   its blow as it will land read against its own, the machine it is aimed at by name with its
-  move's word after it ("Skua, the hottest machine"), when it
-  lands, its riders and its text; a move on one of its own names its pick. The colours are the
+  move's word after it ("Skua, the hottest Frame"), when it
+  lands, its riders and its rule, a line an effect (a plain blow has none past these); a move on
+  one of its own names its pick, and a Last Gasp at one Frame names its killer. The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
 - **The codex** (double-tap a machine or a foe) is the unit between fights, never a combat
@@ -855,7 +858,9 @@ wears a wedge pointing up off its chip's top, and its hold line begins "Buff"; a
 **debuff**, laid by the other side, wears a wedge pointing down off its chip's bottom at the
 opposite corner, and its line begins "Debuff"; an Ability its solid tile and "Ability". A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and
-ABILITIES.
+ABILITIES. A chip shows its stacks as a plain number, none for a single stack, a timer's and a
+count's at one too, and its line names it with them, "Brittle 2"; "×" only ever means times (a
+weapon's hits, a multiplier).
 
 On a machine:
 - **Empowered** (buff): +1 damage a stack, so the count is the bonus. As its turn ends

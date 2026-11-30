@@ -176,7 +176,7 @@ func test_the_pulse_lays_hardened_light_up_to_its_cap_and_a_break_takes_every_st
 	w.grant_passive(HARDEN)
 	var spent := Effects.effective_face(w, wide)
 	assert_eq(spent.self_statuses, [{"status": "hardened", "stacks": 1, "per_foe": true, "cap": 5}], "the piece's grant taken further, the most of each standing")
-	assert_true(spent.describe().contains("Hardened Light 1 on itself for each foe reached, up to 5"), "and says it: %s" % spent.describe())
+	assert_true(spent.describe().contains("Hardened Light 1 on itself per Sprite hit, up to 5"), "and says it: %s" % spent.describe())
 	assert_true(Effects.effective_face(w, Face.attack(0, I, [K.LURE])).self_statuses.is_empty(), "another piece carries none: the grant is its piece's")
 	var s2 := _fight([w], [_foe(300, 5), _foe(300, 5), _foe(300, 5)])
 	assert_true(s2.assign(0, s2.foe_at(0, 1)), "the lure with Spread at the middle foe")

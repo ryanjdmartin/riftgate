@@ -168,6 +168,14 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
+### Settled 30 November
+
+**Every Sprite on a Sprite's own move.** (settled 30 November: his "Yes to all", A)
+A rally, a wall over every Sprite and a ward read "Target: Every Sprite", where the reach's tip alone
+("Hits every Sprite for full damage. No hit is Targeted.") had opened over them. As Every Frame has
+two entries under one name, a Sprite move's entry, "Applies to every Sprite.", stands beside the
+reach's, and a tap shows both.
+
 ### Settled 29 November
 
 **The Countdown.** (settled 29 November: his calls and his line; the bible's row on the earned count)

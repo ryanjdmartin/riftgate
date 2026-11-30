@@ -65,7 +65,9 @@ each is rewritten.
 **2. Name a group by who is in it.** (settled 22 November: his mark, 2-A)
 Ours are Self, Any Frame, Another Frame, Every Frame, Every Other Frame. The Sprites' are Self,
 Another Sprite, Every Sprite, Every other Sprite (rule 1's words). Every Frame is one term for a
-buff on your whole team and a Sprite's attack on it. Built on the target lines and the tips.
+buff on your whole team and a Sprite's attack on it, and Every Sprite one for a weapon on every
+Sprite and a Sprite's move over its whole side (his yes of 30 November): a tap on either opens both
+entries. Built on the target lines and the tips.
 - "Any ally or self" → "Any Frame"
 - "Every Ally" → "Every Frame"
 
@@ -102,7 +104,8 @@ action" becomes "Sprite move" (renamed with rule 1).
 **6. One format for the target line.** (settled 28 November: his mark)
 It's "Target:" plus the group, and for a weapon, its reach after a comma. Terms keep their
 capitals and everything else is sentence case. A move aimed at a place keeps its plain words
-("Target: Empty places").
+("Target: Empty places"). Built on the die's target lines and on every Sprite move's: whom it acts
+on, its condition ("When any Sprite is hurt") and its once and Last Gasp lines.
 - "Every foe" → "Every Sprite"
 - "One of its own" → "Another Sprite"
 
@@ -200,8 +203,9 @@ weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
 - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
-"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Its build
-needs his eye on the phone.
+"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Built on the
+chips, their readouts ("Brittle 2"), the die's equipment and the codex; his eye on the phone is the
+to-do's.
 
 **18. A readout says what kind of act it is, by its name.** (settled 28 November: his mark, with his change)
 Attack N, Buff or Debuff, the same three words on both sides, in the title bar or on the line under
@@ -209,9 +213,12 @@ the name (his: "it can be in the title bar or somewhere otherwise called out by 
 Sprite move that guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate,
 Phase) is a Buff, as a Frame's equipment that does so is (his, 29 November: "Why is it Defend and
 not buff like components?"); its intent keeps the shield mark, so a guard reads apart from a rally.
+Built on both sides: a component's readout and codex row say "Buff", and what it grants is a line
+under its target, whom first ("The target gains 2 Empowered", rule 16).
 - "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
 **19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
+Built: a gate, the component's own rule, follows it ("Suppress on a Sprite carrying Brittle").
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
 **20. Each stat has one label, spelled out.** (settled 28 November: his mark)
@@ -262,10 +269,15 @@ named, not explained. A group says whom it holds and no more: Every Sprite takes
 one that moves (his: "'itself included' not needed. It says Every, not Other, so no more needs be
 said"). A move's name is its Sprite's own, so moves that work alike need not share one (his, 28
 November: "the move is part of their identity. It's not Pokemon").
+Built on every dealt move: a blow's prose leaves whole, its composed lines saying it (Attack N, its
+target, its riders), and a move that does more says it a line an effect ("Gain 1 Armoured." / "Every
+Sprite beside it gains 1 Armoured.").
 - "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)
-The lore stays word for word, and advice is cut entirely.
+The lore stays word for word, and advice is cut entirely. Built on every page: how it fights is
+said by its moves, its statuses named ("its Kill Order leaves one Frame Exposed for every Sprite to
+turn on"), its numbers left to the move lines and a follow-up's rhythm unsaid.
 
 **29. Retired words leave.** (settled 28 November: his mark)
 These follow from rulings he has already made: shields and vents as pieces (but the Musk Ox's
