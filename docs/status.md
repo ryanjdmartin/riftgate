@@ -696,11 +696,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Versions 372 and 373 (30 November): the
-  briefs fold's first publish, from its tree before main's latest came in (the briefs data,
-  the five briefs gone and the foes' line's in; and the chassis, vocabulary, renders and
-  text files of that older tree, which took 371's back until the next publish from the
-  merged tree). Version 371 (30 November): main at
+  files from `tools/hangar_data.py`'s printed map. Version 374 (30 November): the merged tree,
+  main at `35b12928` with the briefs fold (`99ec4e3d`), four files moved: the briefs data (the
+  five briefs gone, the foes' line's in) and the chassis, vocabulary and renders files, 371's
+  again; the Text tab's inventory from the same tree follows as its own publish. `edits`,
+  `text` and `designs` were empty. Versions 372 and 373 the same day were the fold's first
+  publish, from its tree before main's latest came in, which took 371's content back until
+  374. Version 371 (30 November): main at
   `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
   hangar", over 370: four files moved (the chassis content, the Baboon's passive in his words; the
   vocabulary content, the Paradox table line; the text inventory, with his ten passes of 30
