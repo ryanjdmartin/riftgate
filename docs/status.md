@@ -672,17 +672,18 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 366 (30 November): main at
-  `02f9a597` with the White Rhino's pins (`dd86f840`), on Ryan's "yes", over 365's page (from
-  main at `af525530`): nine files moved (the chassis, components and vocabulary content, the
-  briefs, the White Rhino's model and rig, the pins, the readouts and the text inventory: the
-  Cottonmouth's drum passive in the standard's form, a draft still, and the White Rhino's
-  thirteen new slots, all drafts). Every branch the hangar has carried is on main, so a publish
-  from main takes nothing back. The collections as read for it: `text` and `edits` empty,
-  `designs` his two notes of 5 November (both already briefed). A publish sends only the files
-  that moved, each checked against the live copy by hash (the files listing gives each one's:
-  the first 32 hex of its sha256), with `edits`, `designs` and `text` read first. The page runs
-  contract 0.2.63 with the `db` and `user` capabilities; the earlier versions are git's.
+  files from `tools/hangar_data.py`'s printed map. Live (30 November, 18:21 UTC): another
+  session's publish from `51296c0`, a commit not yet on origin (the die-rule templates to the
+  standard, fifteen vocabulary entries gone), five files over Version 366 (main at `02f9a597`
+  with the White Rhino's pins, `dd86f840`); the page itself is main's. Not yet on it: Ryan's ten
+  passes of 30 November in the ledger (`d1be0717`, his "those marks are all fine, you can clear
+  them": the White Rhino's nine written drafts and the drum's passive, each text the same on
+  both lines), which go up with the next publish built from a tree holding both; a text
+  inventory built from either alone takes the other's back. The collections: `text` and `edits`
+  empty, `designs` empty (his two notes of 5 November cleared on his word). A publish sends only
+  the files that moved, each checked against the live copy by hash (the files listing gives each
+  one's: the first 32 hex of its sha256), with `edits`, `designs` and `text` read first. The page
+  runs contract 0.2.63 with the `db` and `user` capabilities; the earlier versions are git's.
   The `candidates` collection (his names, 106 rows) stays in the database unread;
   `docs/name_candidates.md` holds them. The service refuses a republish until the live page's saved source has been
   read whole, every line: read it before the publish, not after the refusal. A view counts only in
