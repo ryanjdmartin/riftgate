@@ -666,14 +666,14 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.687 on 30 November from
-  this file (the page's Version 538, from `aad2c621`: the next merge's BASE), onto v0.686
-  (Version 537, from `29b40b6e`, checked against the live page byte for byte first; a publish
+  rows 439 with the decisions split out of them. Published at v0.699 on 30 November from
+  this file (the page's Version 539, from `0b846880`: the next merge's BASE), onto v0.687
+  (Version 538, from `aad2c621`, checked against the live page byte for byte first; a publish
   not built on the live version is refused, so a merge's base is the live page's own file):
-  the terminology line's rows of 29 November (the targeting row's sturdiest and flimsiest, the
-  riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
-  winds up in reach, the earned count, the dooms and the Pilgrim's Approach) and Every Sprite's
-  entry of 30 November. An agent can read the live page and publish in its own context, which
+  the twelve versions main's lines wrote onto the file since (the White Rhino, the Cottonmouth's
+  drum and branches, the passives and the component rules to the standard, the Sprite pages)
+  and the briefs fold's pointers (the reboot row to the rules and git, the Kestrel row with the
+  flyers' map). An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
@@ -686,7 +686,12 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 369 (30 November): main at
+  files from `tools/hangar_data.py`'s printed map. Version 372 (30 November): the briefs fold
+  (`0b846880`) on main at `0031c913`, four files moved: the briefs data (the five briefs gone,
+  the foes' line's in), and main's chassis and vocabulary content and its renders, which had
+  waited since 369; the service's counter skipped 370 and 371. `edits`, `text` and `designs`
+  were empty. The Text tab's inventory, main's passes waiting since 369, follows as its own
+  publish. Version 369 (30 November): main at
   `51296c0`, on Ryan's "yes land it on main and republish the hangar", over 368: five files moved
   (the vocabulary content, the fourteen single-carrier terms and the Stoker's Ablate out of the
   glossary with each piece's rule in line; the chassis content, the component rules pass's
