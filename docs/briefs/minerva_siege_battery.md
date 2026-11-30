@@ -5,10 +5,10 @@
 The session designs Minerva's treaded tier-three capstone on Ryan's direction of 29 November.
 The working label "the siege battery" stays; the name is Ryan's.
 
-**Status**: in session, Claude's third round of 30 November (his two ideas of that day, put
-together) waiting on his calls. The design follows his words of 29 and 30 November alone (30
-November: "Ignore old versions of the brief. Go with just what I said in the session"); the rounds
-before them are in git (the end of this file).
+**Status**: in session, Claude's fourth round of 30 November (on his shape of that day: one gun,
+a plain form, a control form and the lights) waiting on his calls. The design follows his words
+of 29 and 30 November alone (30 November: "Ignore old versions of the brief. Go with just what I
+said in the session"); the rounds before them are in git (the end of this file).
 **Maker**: Minerva. **Proposed tier**: three. **Read first**: `docs/briefs/README.md`; the
 bible's rows on stores (section 5), cooldowns (section 8) and the Cottonmouth (section 7);
 `tools/siege_pace_model.py` (`--barrage` for the second round).
@@ -37,6 +37,20 @@ gun and consumes all charge. So the decision on when to fire is not just a matte
 / 2) / Lean into the barrage. At the start of each round, it hits a random enemy. It keeps firing
 as long as it has charge."
 
+Then, on Claude's third round, which put the two together: "I think it's two different competing
+elements that don't really mesh. The start of round artillery is really more suited to a rework of
+Unrestricted Expenditure for the Musk Ox. / Better: / Charge 3 is a delayed explosion. It fires
+all 4 cannons at full power, which create a series of glowing lights in a pattern over the enemy
+ranks (like in a Gundam anime). Perhaps the pattern can be shifted depending on where you aim. At
+the end of the round, the lights explode, each dealing area damage. / By packing in the premium
+area option into the third charge, we avoid the one-massive-boss-killer shot, and still give it a
+cool payoff. Perhaps the explosions have a unique rider attached that still incentivises using it
+against large enemies even if it's not the most efficient for damage. / First charge can be
+something relatively plain, and I like the second charge being a control or disruption tool. /
+The question is if the cannon can be fired without charge, meaning that our terminology moves
+down one (i.e. charge 1 is actually charge 0)", and: "I mean as opposed to the charge 0 being a
+gain-a-charge spend."
+
 What his words of 29 November and his first of 30 November settled: Power from every roll of its
 die and every ally's die committed on it; a Charge for so much Power, two held, on a bar of two
 segments; two Integrated cannons, a Penetrate and a
@@ -48,7 +62,12 @@ two cannons that differ only as a column and a row, on a charge, are that machin
 steps. His word on the first round of 30 November makes the continuous barrage the hook and opens
 the charge and the two cannons again; his two ideas after it settle one gun, its Charge in levels,
 each level a different gun and every shot spending all of it, and a barrage that hits a random foe
-as each round starts while Charge is held.
+as each round starts while Charge is held. His last word parts them: the round-start barrage goes
+to the Musk Ox's Unrestricted Expenditure (the to-do's Musk Ox line), and the gun keeps its
+levels, the first plain, the second control or disruption, the third a delayed explosion of four
+lights in a pattern over the ranks, shifted by the aim, each bursting with area damage as the
+round ends, perhaps with a rider that pays against large foes; the premium area at the top, so no
+form is the one big boss-killing shot. Open by his question: whether the gun fires with no Charge.
 
 ## Claude's first round (30 November)
 
@@ -67,83 +86,86 @@ the Charges and the second cannon gone. His two ideas answered it (above); the r
 the barrage's pace (`tools/siege_pace_model.py --barrage`):
 `git show fe43513:docs/briefs/minerva_siege_battery.md`.
 
-## Claude's third round (30 November): his two ideas together
+## Claude's third round (30 November)
 
-The two fit: the Charge does two jobs. Held, it keeps the barrage firing; spent, it fires the gun
-in the form its level makes, and every shot spends all of it. So the decision is to keep it
-ticking or to cash it in, and at which form, never only how much.
+His two ideas together: the Charge held kept the round-start barrage firing, spent it fired the
+gun's level's form. Set aside by his word (above): two competing elements. The round in full:
+`git show 525185c:docs/briefs/minerva_siege_battery.md`.
 
-- **Charge**: levels, Claude's lean three. His Power of 29 November fills them (every roll of its
-  die, every ally's use on it; the model's 3 Power a level), and the gun used at no Charge loads
-  one level, his "fills a full charge" read as a whole level (the bar in full would skip every
-  load to the top form).
-- **The barrage**: at Round Start, before the foes pick (where the Countdowns tick), while it holds
-  any Charge, a shell on a random foe; holding spends nothing (Claude's reading, below).
-- **The gun** (one Integrated piece): with no Charge it loads; with Charge it fires its level's
-  form and spends every level, so the barrage stops until it is charged again.
+## Claude's fourth round (30 November): plain, control, the lights
 
-**The forms** (Claude's lean; the numbers placeholders):
+**His question: fire at no Charge** (Claude's lean). The gun fires with no Charge, so the forms sit
+at nothing, one and two Charges, his two segments again, and his Power of 29 November (every roll
+of its die, every ally's use on it) is the only fill. No turn goes to a spend with nothing to show,
+the gun is a gun at every level, and the top form comes two Charges sooner. The price: a lone
+battery climbs by its round roll alone, about a Charge every three rounds at the model's numbers,
+so its upper forms lean on the team's rerolls and support, which is its identity. A load at no
+Charge would let it climb alone, at a turn a step with nothing fired.
 
-- **I, the airburst**: the target and the foes beside it, Indirect, a modest number. The everyday
-  answer to a crowd, and cheap to fire: one level spent.
-- **II, the concussion shell**: one foe hit hard and Disrupted, taking its next move in its list
-  in place of the one it showed. The answer to a shown intent: it changes the foe's problem and
-  leaves its turn.
-- **III, the siege round**: its column, the back taking the whole number, ignoring armour and
-  Barrier, the biggest number. The answer to the boss, the elite, the armoured column.
-- His Penetrate and Spread cannons live on as forms III and I, chosen by when the gun fires,
-  where the Cottonmouth's drum chooses by where it aims.
+**The forms** (the numbers placeholders; no cooldown in his words, and none needed, the Charge
+gating the two upper forms):
+
+- **No Charge, the plain shell**: one foe, a solid number; his Penetrate cannon's shape, if he
+  wants it to reach the back.
+- **One Charge, the concussion shell**: one foe hit and Disrupted, taking its next move in its
+  list in place of the one it showed, so it changes the foe's problem and leaves its turn
+  (Claude's lean; a Suppress, a stun gated by its Charge, if he wants harder control). Spends the
+  Charge.
+- **Two Charges, the lights**: all four barrels fire, and four lights stand over the enemy's slots
+  in a pattern set by the aim. As the round ends they burst, each a blow on the foe in its slot and
+  every foe round it (the Mine's blast: beside it in its rank, the other rank of its column). Spends
+  both.
+
+**The lights** (Claude's leans):
+
+- The pattern: where a Spread and a Penetrate shot would land round the aimed slot, the slot, the
+  two beside it and the other rank of its column. Centred on a front foe in the second column, the
+  blasts reach that foe four times, five more foes twice, one once: seven slots of eight. At an edge
+  three lights land. The other form for his pick: a square of two columns and both ranks, always
+  four lights, its four foes reached three times each.
+- On slots, not on foes ("over the enemy ranks"): what stands in a lit slot as the round ends takes
+  it, a summon, a split or a foe swapped there included, and a lit slot emptied by a kill still
+  bursts round itself. A mark on a slot is new to the engine (the Web Bomb and the Mine are on
+  foes).
+- The rider: Brittle a blast. The four blasts are one use, so their Brittle lands after them all and
+  no blast feeds on another's; laid as the round ends, it stands whole through the team's next turn
+  (it halves as the foe's own turn starts, as a Mine's blast in the enemy's turn does). The foe the
+  most blasts reach comes out the most Brittle: the pattern's centre, or a massive foe, which meets
+  each blast once whatever of its slots it reaches, four blasts when the pattern is centred on it.
+  So the lights do not kill the boss; they open it for the squad. If he wants a rider of its own, a
+  new status can wear the same shape (a stack a blast, laid as the round ends). Vitriol a blast (a
+  tenth of current HP a stack) pays most against a large foe, and is the boss-killer by another
+  name.
 
 **What follows** (no questions):
 
-- The gun is never a dead face: at no Charge it loads, at any Charge it fires.
-- A shot ends the barrage until the gun is charged again, so holding is steady fire and firing the
-  burst, and the higher the form, the more held Charge the shot spends.
-- Until the gun fires, the level only climbs, so a form's window closes as Power comes in. A form
-  is held by starving the feed (the battery locked through the rerolls, no buffs on it); its own
-  round roll still adds a third of a level a round at the model's numbers, so a form holds about
-  three rounds unfed, and fed it climbs about a level a round.
-- With the gun showing in a form the board does not want, a reroll moves the face and climbs the
-  level at once; an ally's buff on the battery climbs it too, so a support can close the form the
-  battery holds (a team read).
-- A foe the round's shell fells before the picks shows no intent.
+- The lights burst after the foes' turn, so the top form never stops this round's blows. That is
+  the concussion shell's job, so the three forms answer three questions: damage now, a move shown,
+  and the round's end.
+- The foes act between the shot and the burst: a foe that braces meets it with its Armoured, a
+  Barrier raised in its turn eats one blast, and a Phased or Aloft foe is passed by.
+- The burst is the round's, so the gauges' forecast shows it with the die in hand.
+- The rest of the player's turn plays into the lights: a swap moves a foe under them, and a kill
+  empties a slot that still bursts round itself.
+- All four barrels fire only in the top form; the model keeps his two twin turrets, and the die
+  holds one gun.
 
 **Where his words give two answers or none** (his calls):
 
-1. Whether a barrage hit spends Charge. Claude's reading: no, it fires at every Round Start while
-   any is held, and the gun's shot, spending all of it, is what stops it. Spent a level a hit, the
-   barrage would burn the Charge down and the form with it, a clock on the Charge, and the burn at
-   Round Start would take the form the player saw last turn before they could fire it.
-2. What fills the levels past the load: Claude's reading, his Power of 29 November; and "fills a
-   full charge" as one level, as above.
-3. The random target: drawn at Round Start, before the player acts, so it passes the bible's
-   randomness test (a draw before the decision is the die's kind), though nothing shifts it where
-   the row's randomness is one the player "can see and shift". Claude's lean: as he said. If he
-   wants a lever, the shell lands on a random foe among those the gun last struck, the gun aiming
-   the barrage and the draw picking the shell.
-4. Two or three levels: Claude's lean three; with two, the interrupt goes.
-5. The shell: a blow (armour, a Barrier and Brittle reading it), where armour 1 stops a shell of 1,
-   or HP lost. And its size, the main dial between holding and firing: too small and holding is
-   only waiting, too big and the gun never fires.
-6. Each fight from empty, or Charge kept through the battle: from empty, no barrage in a fight's
-   first round.
-
-**Set aside** (each his to overrule):
-
-- The barrage firing on every roll and every use (the second round): his Round Start shell is one
-  rule where that was two triggers, and the feed now climbs the form.
-- A barrage that scales with the level: the level would be power again, where his idea makes it
-  the gun's form.
-- A level the player picks on firing: a control for the choice his levels make by timing.
+1. Fire at no Charge (Claude's lean, above) or load a Charge at none.
+2. The lights on slots (Claude's lean) or on the foes under them.
+3. The pattern: the plus round the aim (Claude's lean) or the square.
+4. The rider: Brittle a blast (Claude's lean), a status of his own on the same shape, or Vitriol.
+5. The concussion shell's control: Disrupt (Claude's lean) or Suppress.
+6. The numbers: the plain shell, the concussion's hit, a blast, the rider's stacks, Power a Charge.
 
 ## Open for the session
 
-1. His two ideas together, as above, or a call that moves them.
-2. His calls above.
-3. Its size, numbers and way of moving: gargantuan, the slowest machine in the game.
-4. Its look: where its fixed mounts go, from the second round's three (below), whether the rear half
-   still stands too tall, and what one gun means for his two turrets; or another round.
-5. The names: the gun's, its three forms', the barrage's (a working word), and the passive's.
+1. His shape, as above, and his calls on it.
+2. Its size, numbers and way of moving: gargantuan, the slowest machine in the game.
+3. Its look: where its fixed mounts go, from the second round's three (below), whether the rear half
+   still stands too tall, and the four barrels firing the lights; or another round.
+4. The names: the gun's, its three forms', the lights', and the passive's.
 
 ## The look
 

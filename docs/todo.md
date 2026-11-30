@@ -165,7 +165,7 @@ pieces, so each stands on the footing in the first line.
 
 **Built, unfinished**, a design session each for kit and visual design, his to start:
 
-- [ ] The Musk Ox: its Unrestricted Expenditure is a stand-in since Sweep went, his to settle; its forge reloads by its trickle, the Recuperator's refund and the Quick Reload now that no die spends a shield or a vent, so its ammo is read again
+- [ ] The Musk Ox: its Unrestricted Expenditure is a stand-in since Sweep went, his to settle (his idea of 30 November, from the siege battery's session, for its rework: "At the start of each round, it hits a random enemy. It keeps firing as long as it has charge"; "The start of round artillery is really more suited to a rework of Unrestricted Expenditure for the Musk Ox"); its forge reloads by its trickle, the Recuperator's refund and the Quick Reload now that no die spends a shield or a vent, so its ammo is read again
 - [ ] The gunship (`ws_gunship.md`, "very rough right now and might need to go back to the drawing board"), Wainwright & Sutler's tenth
 
 **The tier-one fronts** (Minerva's frees the Polar Bear to tier two; an Aphelion tier one frees the Baboon):
