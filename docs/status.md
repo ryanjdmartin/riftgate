@@ -609,13 +609,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
-  this file (the page's Version 537, from `29b40b6e`: the next merge's BASE), onto v0.685 (Version 536, from `82097d87`, checked
-  against the live page byte for byte first; a publish not built on the live version is
-  refused, so a merge's base is the live page's own file). The file is at v0.687 since, unpublished
-  (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
+  rows 439 with the decisions split out of them. Published at v0.687 on 30 November from
+  this file (the page's Version 538, from `aad2c621`: the next merge's BASE), onto v0.686
+  (Version 537, from `29b40b6e`, checked against the live page byte for byte first; a publish
+  not built on the live version is refused, so a merge's base is the live page's own file):
+  the terminology line's rows of 29 November (the targeting row's sturdiest and flimsiest, the
   riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
-  winds up in reach, the earned count, the dooms and the Pilgrim's Approach). Before republishing,
+  winds up in reach, the earned count, the dooms and the Pilgrim's Approach) and Every Sprite's
+  entry of 30 November. An agent can read the live page and publish in its own context, which
+  spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
