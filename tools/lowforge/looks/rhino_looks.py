@@ -2020,6 +2020,24 @@ def mnlook_rhino_q15(b):
 mnlook_rhino_q15.maker = MN
 
 
+## Round sixteen (30 November), on Ryan's read of round fifteen: "Too long, shorten back a bit. The
+## actual inset at 8.5 is good."
+##
+## So the prongs stay eight and a half into the turret, their windings where round fifteen put them,
+## and the barrel ahead of the windings comes back halfway: two longer than round eight's shape
+## where round fifteen's was four, the taper starting at 19.5 and the tips at 35.
+
+_PRONGS["q12"] = dict(_PRONGS["q11"], ptaper=19.5, ptip=35.0)
+
+
+def mnlook_rhino_q16(b):
+    """Q's prongs set in, eight and a half into the turret, the barrel two longer; the focus, comms and searchlight as round fourteen."""
+    _pronged_rhino(b, _PRONGS["q12"])
+
+
+mnlook_rhino_q16.maker = MN
+
+
 LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_drone", "mnlook_rhino_drone2_side",
          "mnlook_rhino_drone2_tandem", "mnlook_rhino_b_twin", "mnlook_rhino_a_tandem", "mnlook_rhino_b_tandem",
          "mnlook_rhino_c_tandem", "mnlook_rhino_d", "mnlook_rhino_e", "mnlook_rhino_f", "mnlook_rhino_drone_brick",
@@ -2030,7 +2048,7 @@ LOOKS = ["mnlook_rhino_a", "mnlook_rhino_b", "mnlook_rhino_c", "mnlook_rhino_dro
          "mnlook_rhino_t", "mnlook_rhino_u", "mnlook_rhino_v", "mnlook_rhino_t_shut", "mnlook_rhino_t_up", "mnlook_rhino_w", "mnlook_rhino_x",
          "mnlook_rhino_y", "mnlook_rhino_z", "mnlook_rhino_q11", "mnlook_rhino_p11",
          "mnlook_rhino_q12", "mnlook_rhino_q12w", "mnlook_rhino_p12", "mnlook_rhino_p12w",
-         "mnlook_rhino_q13", "mnlook_rhino_q14", "mnlook_rhino_q15"]
+         "mnlook_rhino_q13", "mnlook_rhino_q14", "mnlook_rhino_q15", "mnlook_rhino_q16"]
 
 _VIEWS = ["codex", "above", "skirmish", ("from the side", 90, 8)]
 SHEET = {
@@ -2260,5 +2278,17 @@ SHEET17 = {
         {"model": "mnlook_rhino_q15", "label": "Q, in 8.5, barrel +4", "views": _BRUTE_VIEWS},
         {"model": "mnlook_rhino_q15", "label": "Close", "views": ["codex", ("from the side", 90, 8), "skirmish"], "cell": (520, 520)},
         {"model": "mnlook_rhino_q14", "label": "As round fourteen", "views": [("from the side", 90, 8), "codex", "above"]},
+    ],
+}
+
+
+SHEET18 = {
+    "title": "The White Rhino, round sixteen: the inset at eight and a half, the barrel two longer, 30 November (look tests, not content)",
+    "out": "docs/looks/minerva_white_rhino18.png",
+    "cell": (300, 300),
+    "rows": [
+        {"model": "mnlook_rhino_q16", "label": "Q, in 8.5, barrel +2", "views": _BRUTE_VIEWS},
+        {"model": "mnlook_rhino_q16", "label": "Close", "views": ["codex", ("from the side", 90, 8), "skirmish"], "cell": (520, 520)},
+        {"model": "mnlook_rhino_q15", "label": "As round fifteen", "views": [("from the side", 90, 8), "codex", "above"]},
     ],
 }

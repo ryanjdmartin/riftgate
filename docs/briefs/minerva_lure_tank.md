@@ -127,6 +127,7 @@ Foes; `tools/lure_duel_model.py` (`--split` plays the kit) and the measurements 
 - 30 November, round thirteen: "Can you draw the prongs out a little bit more, and maybe add an
   raked antenna or something to add some more features to the top of the flat turret?"
 - 30 November, round fourteen: "Move it back 1, and lengthen the actual barrel."
+- 30 November, round fifteen: "Too long, shorten back a bit. The actual inset at 8.5 is good."
 
 ## The kit, decided
 
@@ -161,7 +162,7 @@ lock's safety.
 A half-track, his of 27 November ("it's not a silhouette we have yet, right?"): no machine is one,
 and the engine moves five ways (tracked, walker, wheeled, hover, flyer), so the White Rhino is
 tracked for the rules and a half-track to look at. `tools/lowforge/looks/rhino_looks.py` builds
-every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET17`): blockouts
+every round (`$BPY_PYTHON tools/lowforge/looks/sheet.py rhino_looks --sheet SHEET18`): blockouts
 for proportion and placement, each wearing its stock's three classes as placeholders.
 
 **Round one** (27 November; `docs/looks/minerva_white_rhino.png`, `2` the twinned fans, `3` the
@@ -431,6 +432,13 @@ taper, the band, the strip and the shoe round eight's shape on the longer barrel
 barrel" is read as the prong's shaft ahead of its windings; the focus, the comms and the
 searchlight stand as round fourteen drew them.
 
+His read is above: too long, back a bit; the inset at eight and a half good.
+
+**Round sixteen** (30 November; `docs/looks/minerva_white_rhino18.png`, `SHEET18`): the inset stays
+at eight and a half, the windings where round fifteen put them, and the barrel comes back halfway,
+two longer than round eight's shape where round fifteen's was four: the taper starts at 19.5 and
+the tips reach 35, two short of round fifteen's.
+
 ## Open for the session
 
 1. The look is L, the turret (his pick of 29 November), on round three's front end, wheels and
@@ -440,8 +448,9 @@ searchlight stand as round fourteen drew them.
    the turret's top level with the prongs' tops ("Top level for sure"); round eight's turret, no
    root blocks and no yoke; the emitter two prongs, Q's (14 across, 13 deep), set in toward the
    centre and pulled into the turret ("I like Q, set in, pulled in, but let's pull in 9
-   instead"), eight and a half in with the barrel four longer (round fifteen). Open on round
-   fifteen's sheet: the comms and the searchlight on the roof; the focus between the prongs and the bay's
+   instead"), eight and a half in ("The actual inset at 8.5 is good"). Open on round sixteen's
+   sheet: the barrel two longer; the comms and the searchlight on the roof; the focus between the
+   prongs and the bay's
    roof behind it; his word on the pocket doors and the treads' raised panels. The turret's sides
    stand over the middle of each tread, as asked of him in round seven and never corrected.
 2. The Enforcer's body is the twin-boom (his pick of 29 November: "I liked the twin-boom drone
