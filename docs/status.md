@@ -146,7 +146,7 @@ document's job and every command are in `README.md`.
   compact line names reaches and keywords by their terms and sets each rule off by a dot; the
   hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
   session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
-  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard once its line landed ("Weapons and Debuffs Gain:", the shot's rank keywords at Commit). Not yet on the hangar.
+  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. Not yet on the hangar.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -183,7 +183,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1621 tests, 411,497 checks, green on Godot 4.8-beta4 (30 November, the Cottonmouth's drum to the standard). The runner fails a run
+- Tests: 1621 tests, 411,495 checks, green on Godot 4.8-beta4 (30 November, main's drum beside the component rules). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
