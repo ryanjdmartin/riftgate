@@ -149,7 +149,7 @@ document's job and every command are in `README.md`.
   compact line names reaches and keywords by their terms and sets each rule off by a dot; the
   hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
   session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
-  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. Not yet on the hangar.
+  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -682,11 +682,12 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 368 (30 November): main at
-  `c5eefbf7` with the White Rhino landed (`ff78be33`), on Ryan's "yes republish the hangar", over
-  367 (which went up from `31fa5bfe`, a commit behind main, and took back the drum passive's
-  text): three files moved (the chassis content, the Cottonmouth's drum passive in the standard's
-  form again, a draft still; the briefs; and the text inventory). Every branch the hangar has
+  files from `tools/hangar_data.py`'s printed map. Version 369 (30 November): main at
+  `51296c0`, on Ryan's "yes land it on main and republish the hangar", over 368: five files moved
+  (the vocabulary content, the fourteen single-carrier terms and the Stoker's Ablate out of the
+  glossary with each piece's rule in line; the chassis content, the component rules pass's
+  capitals; the readouts, each rule's line as the die now prints it; the text inventory; and the
+  briefs, their stamp alone). Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. The collections as read for it:
   `text` and `edits` empty, `designs` his two notes of 5 November (both already briefed). A
   publish sends only the files that moved, each checked against the live copy by hash (the files
