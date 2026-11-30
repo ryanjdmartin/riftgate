@@ -13373,3 +13373,23 @@ random fights are the same record byte for byte, so the engine's half (`hit_orde
 queued by `_queue_riders`, `plain_hit`) changed nothing it plays. 150 of the 1638 greedy fights
 differ, 145 of them in squads that field the Baboon (the Paradox read), the other five one fight
 each (Shock, the stun, the Cryo cash and the blast).
+
+**The direction** (`tools/balance.gd -- --seeds 30 --policies greedy --team baboon,badger,ammit
+--team baboon,badger,buzzard --rows baboon,team:baboon+badger+ammit,team:baboon+badger+buzzard`,
+every pack of the matrix, 9090 fights a tree; a direction at 30 seeds, never a band):
+
+| Row, mean win rate over its packs | Before | After |
+|---|---|---|
+| The Baboon alone (101 packs) | 31.9% | 29.5% |
+| The Baboon, the Honey Badger and the Ammit | 85.2% | 85.3% |
+| The Baboon, the Honey Badger and the Buzzard | 86.2% | 86.6% |
+
+Six cells of 303 moved 20 points or more, five of them the Baboon alone down (the Sandworm 63 to 37,
+the Magma Elemental 83 to 57, the Storm Cat 80 to 43, the Grave Dullahan 100 to 80, the Charnel
+Dullahan 77 to 53) and one squad up (the Buzzard's against the Charnel Giant, 50 to 70); at 30 seeds a
+cell moves that far by chance about one time in eight.
+
+Read: the squads stand level. The Baboon alone may sit a little lower, about two points over its row:
+its old read counted none of its own Sap toward its Paradox, and the new one counts every stack the
+rule counts, so the bot spends its Sap more for a meter that, alone, trips less often than the read
+hopes. A direction for the bot's weight on the Paradox, worth a 200-seed read before a number moves.
