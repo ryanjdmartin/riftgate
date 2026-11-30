@@ -68,7 +68,7 @@ var bars: Array = []              # [[value, max, Color, (pending), (points a no
 var bars_above: bool = false      # true: full-width gauges above the sprite; false: floating
 var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Sustained Recoil); empty for none
 var sprite_density := 1.0         # a machine's render is this much larger than the frame it stands for (MechView3D.density); pixel art is 1
-var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", or ""
+var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", "climb", or ""
 var intent_value: int = 0
 var intent_note: String = ""      # after the number: "×2" for a double strike
 ## The blow's riders inside the intent chip, after its number (Ryan, 2 November: "Enemy intents with

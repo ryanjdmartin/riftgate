@@ -136,6 +136,20 @@ its front), no crash at the top and no drone.
 
     tools/spriter/.venv/bin/python tools/soundforge/night_sketches.py          # the sets and the full pair, then night23.json beside the pairs
     tools/spriter/.venv/bin/python tools/soundforge/night_sketches.py nb nc nd    # the named sets only (and full for the pair)
+
+Notes the rounds above do not quote, kept here since the design bible's track table was cut to a
+line a track (29 November); each is Ryan's, with what it settled:
+  - 30 October: "Jam Session is really the vibe"; "this is now turning into our grooviest track": the
+    battle half is a jam session.
+  - "the jam with every 2 bars is good": a rhythm and its figure hold for two bars.
+  - "I meant the 3-3-2, yes": the bass walks on three-three-two.
+  - 4 November: "Fingers through an amp is a clear winner": his pick of the real basses, built as
+    basses, since the modelled ones read as guitars.
+  - "I think the two basses being different voices sounds better": the two basses on different voices.
+  - 4 November: "Don't flex the volume for voices in R, I'll pick out what needs to come up or down":
+    R's backing voices sit at one level, his to move.
+  - "I meant the off-beat piano in the Battle version only, not the map version. The map version was
+    fine": the map half keeps its off-beat piano.
 """
 import json
 import os

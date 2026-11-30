@@ -238,6 +238,12 @@ func test_a_tip_fills_the_sum_its_unit_carries() -> void:
 	assert_eq(KeywordTip.filled("penetrate", "dealing {N} damage", {}), "dealing N damage", "a keyword's number stands as N")
 	assert_eq(KeywordTip.filled("swallowed", "upon {caster} losing", {"swallowed": {"N": 2, "caster": "Floraison"}}), "upon Floraison losing", "who laid it")
 	assert_eq(KeywordTip.filled("swallowed", "upon {caster} losing", {}), "upon its caster losing", "or its caster")
+	var was := Templates.self_name
+	Templates.self_name = ""
+	assert_eq(KeywordTip.filled("lure", "Hit: Change intended target to {self}.", {}), "Hit: Change intended target to this Frame.", "{self} with no Frame open")
+	Templates.self_name = Templates.self_of(Unit.mech(1, "Nemesis", Vector2i.ZERO))
+	assert_eq(KeywordTip.filled("lure", "Hit: Change intended target to {self}.", {}), "Hit: Change intended target to the Nemesis.", "and the Frame open, by name (27 November)")
+	Templates.self_name = was
 	var db := ContentDB.load_default()
 	for id in db.vocabulary.keys():
 		var said := KeywordTip.filled(str(id), str(db.vocabulary[id].get("codex", "")), {})
@@ -253,13 +259,13 @@ func test_a_tip_fills_the_sum_its_unit_carries() -> void:
 func test_every_tip_keeps_the_standards_shape() -> void:
 	var db := ContentDB.load_default()
 	var gone := RegEx.new()
-	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled)\\b")
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")   # "entry" since 29 November: "Go with component everywhere"
 	# Damage lands three ways, each its verb (Ryan, 24 November: "I like hit for N, suffer N damage,
 	# and lose N hull as the format examples that we want"): "take N damage" says none of them.
 	var took := RegEx.new()
 	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
 	var labels := ["Turn Start", "Turn End", "Round End", "Commit", "On Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
-		"When defeated", "On Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "On Suppressed", "On Burrowed",
+		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Suppressed", "Burrowed",
 		"Hit By Weapon", "Hit"]
 	var shown := 0
 	for kind in PauseMenu.GLOSSARY:
@@ -292,7 +298,16 @@ func test_every_tip_keeps_the_standards_shape() -> void:
 					assert_true(in_block, "%s: an indented line hangs under an \"X Gain:\" line: %s" % [id, tip])
 				else:
 					in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
+					# A status's line for its carrier's uses sits in their block (Ryan, 30 November:
+					# "Remember 'weapons gain' and not just resolve on a chassis or buff"); a line that
+					# reads the carrier being hit by another's use ("Resolve: If hit, ...") is the
+					# carrier's own event, as When Hit is.
+					if str(kind[0]) == "status" and not line.begins_with("Resolve: If hit,"):
+						assert_false(_opens_with_use_event(line), "%s: a use's event goes under the block of what gains it, never bare: %s" % [id, line])
 				assert_false(line.begins_with("On Hit:") or line.begins_with("On Weapon Hit:"), "%s: a grant's hit is \"Hit:\" in its block, a component's own too (rule 41): %s" % [id, line])
+				# A carrier's own event is bare too (Ryan's mark of 28 November, B: "Reboot:",
+				# "Suppressed:", "Burrowed:"), so no line of a tip opens with "On".
+				assert_false(line.begins_with("On "), "%s: an event is bare, never \"On X\" (rule 10): %s" % [id, line])
 				if str(kind[0]) == "status" and line.contains("{N}"):
 					assert_true(line.contains("per stack ({N})"), "%s: a status's {N} follows a per-stack amount: %s" % [id, line])
 				for label in labels:
@@ -314,3 +329,212 @@ func test_a_grants_block_draws_indented_beside_a_bar() -> void:
 	assert_eq(r._blocks.size(), 2, "a bar beside each of the block's lines")
 	assert_true((r._blocks[1] as Rect2).position.y <= (r._blocks[0] as Rect2).end.y + 0.5, "the second joined to the first: one bar down the block")
 	r.free()
+
+
+## A Frame's text names it with {self}, never "this Frame" or "this machine" (Ryan, 27 November:
+## "Use self everywhere, it's more future proof"; the text standard's rule 3): every shown text in
+## content, the glossary's tips, the chassis' passives and upgrades, the components' and modules'
+## words and the templates, the trigger notes the player never reads aside.
+func test_shown_text_names_its_frame_with_self() -> void:
+	var db := ContentDB.load_default()
+	var said := RegEx.new()
+	said.compile("\\b[Tt]his (Frame|machine)\\b")
+	var found: Array[String] = []
+	for id in db.vocabulary.keys():
+		var e: Dictionary = db.vocabulary[id]
+		if str(e.get("category", "")) != "trigger" and said.search(str(e.get("codex", ""))) != null:
+			found.append("vocabulary %s" % id)
+	for id in db.chassis.keys():
+		var c: Dictionary = db.chassis[id]
+		if said.search(str((c.get("passive", {}) as Dictionary).get("description", ""))) != null:
+			found.append("passive %s" % id)
+		for b in c.get("branches", []):
+			for st in (b as Dictionary).get("steps", []):
+				if said.search(str((st as Dictionary).get("description", ""))) != null:
+					found.append("upgrade %s" % id)
+	for id in db.components.keys():
+		var comp: Dictionary = db.components[id]
+		if said.search(str(comp.get("codex", "")) + " " + JSON.stringify(comp.get("text", {}))) != null:
+			found.append("component %s" % id)
+	for id in db.modules.keys():
+		if said.search(JSON.stringify((db.modules[id] as Dictionary).get("text", {}))) != null:
+			found.append("module %s" % id)
+	for id in Templates.table().keys():
+		if str(id) != "self.none" and said.search(JSON.stringify(Templates.table()[id].get("text", ""))) != null:
+			found.append("template %s" % id)
+	assert_eq(found, [] as Array[String], "every Frame's text says {self}")
+
+
+## A passive, an upgrade and a module rule granted to a Frame name it where they say {self}, filled
+## as they are granted, so every readout that lists them reads its name.
+func test_a_granted_passive_names_its_frame() -> void:
+	var u := Unit.mech(1, "Nemesis", Vector2i.ZERO)
+	u.grant_passive({"id": "test_rage", "name": "Fury", "description": "Turn Start: {self} gains Rage.", "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 0, "line": "When Hit: {self} gains 1 Heat."}]})
+	var rows := Effects.describe(u)
+	var row: Array = rows.filter(func(r) -> bool: return str(r[5]) == "test_rage")[0]
+	assert_eq(str(row[1]), "Turn Start: The Nemesis gains Rage.", "its description names it, a capital after the label")
+	var m = u.modifiers.filter(func(x) -> bool: return x.id == "test_rage")[0]
+	assert_eq(str(m.effects[0]["line"]), "When Hit: The Nemesis gains 1 Heat.", "and a rule's own line")
+
+
+## A status never grows itself (Ryan, 27 November, of Paradox: "I don't think stacks should be able
+## to multiply themselves, so it should be the baboon applying it, as the source"; the standard's
+## rule 37: "A status's trigger lives on what grants it"): no status's tip gains its own stacks.
+## Its stacks come from what lays them, which says so: the Baboon's passive, the Ammit's, the
+## Echidna's, the Nob's Enrage.
+func test_no_status_grows_itself() -> void:
+	var db := ContentDB.load_default()
+	var found: Array[String] = []
+	for id in db.vocabulary.keys():
+		var e: Dictionary = db.vocabulary[id]
+		if str(e.get("category", "")) != "status":
+			continue
+		var name := str(e.get("name", id))
+		var own := RegEx.new()
+		own.compile("\\bGains? (\\d+|\\{N\\}|a) (stacks?|%s)\\b|stacks? (gained|applied)" % name)
+		for line in str(e.get("codex", "")).split("\n"):
+			if own.search(line) != null:
+				found.append("%s: %s" % [id, line])
+	assert_eq(found, [] as Array[String], "every status's stacks come from what lays them")
+
+
+## A payoff's number is its status's own (Ryan, 27 November, his A: the payoff stays on the status
+## and its number moves onto it; the standard's rule 24): Paradox's count, a Sonic Needle's count
+## and its bolt's Chain, Essence's step, each the one its tip says, so neither moves alone.
+func test_a_payoffs_number_is_its_statuss_own() -> void:
+	var db := ContentDB.load_default()
+	var tip := func(id: String) -> String: return str(db.vocabulary[id].get("codex", ""))
+	assert_true(tip.call("paradox").contains("At %d or more stacks" % int(Effects.STATUS["paradox"]["count"])), "Paradox's count: %s" % tip.call("paradox"))
+	assert_true(tip.call("sonic_needle").contains("At %d or more stacks: The Echidna fires Chain %d" % [int(Effects.STATUS["sonic_needle"]["at"]), int(Effects.STATUS["sonic_needle"]["chain"])]), "the needle's count and Chain: %s" % tip.call("sonic_needle"))
+	assert_eq(tip.call("essence").count("per %d Essence" % int(Effects.STATUS["essence"]["step"])), 2, "Essence's step, on both its flares: %s" % tip.call("essence"))
+
+
+
+## Every passive, upgrade step and module rule follows the standard's mechanical parts, as the
+## glossary's tips and the Sprite moves' lines do (docs/text_standard.md; the terminology line's
+## pass of 30 November): no semicolon, none of the words that left the text, the three damage
+## verbs, an event bare with a capital after its label, and a grant's indented line under its
+## "X Gain:" line. What a line says is Ryan's; this holds its shape. A chassis in design and a
+## module rule not yet built are not shown, so not read. The Cottonmouth's drum waits on the
+## branch that is rewriting its numbers (claude/wns-tier-swap; the to-do's terminology line), and
+## is read once that lands.
+func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> void:
+	var db := ContentDB.load_default()
+	var gone := RegEx.new()
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")
+	var took := RegEx.new()
+	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
+	var labels := ["Turn Start", "Turn End", "Round Start", "Round End", "Commit", "Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
+		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Roll", "Barrier"]
+	var texts: Array = []   # [where, text, whether a use's event must sit in a block]
+	for id in db.chassis.keys():
+		var c: Dictionary = db.chassis[id]
+		if str(c.get("status", "")) == "planned":
+			continue
+		var p: Dictionary = c.get("passive", {}) if c.get("passive") is Dictionary else {}
+		if not p.is_empty() and str(id) != "cottonmouth":
+			texts.append(["%s's passive" % id, str(p.get("description", "")), true])
+		# An armament's own line (the Macaque's offhand) is a rider its Offhand's block grants, so it
+		# reads bare, as a keyword's own line does.
+		for eff in p.get("effects", []):
+			if eff is Dictionary and eff.has("description"):
+				texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"]), false])
+		for b in c.get("branches", []):
+			for i in range((b as Dictionary).get("steps", []).size()):
+				var st: Dictionary = b["steps"][i]
+				texts.append(["%s's %s %d" % [id, b.get("name", ""), i + 1], str(st.get("description", "")), true])
+				for eff in st.get("effects", []):
+					if eff is Dictionary and eff.has("description"):
+						texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"]), false])
+	for id in db.modules.keys():
+		var t = (db.modules[id] as Dictionary).get("text", null)
+		if t is Dictionary and str(t.get("status", "implemented")) == "implemented":
+			texts.append(["the %s module" % id, str(t.get("description", "")), true])
+	for pair in texts:
+		var where := str(pair[0])
+		var text := str(pair[1])
+		assert_false(text.contains(";"), "%s: no semicolon (%s)" % [where, text])
+		var m := gone.search(text)
+		assert_true(m == null, "%s: says '%s', a word the standard retired (%s)" % [where, m.get_string() if m != null else "", text])
+		assert_true(took.search(text) == null, "%s: a hit is 'hit for N', the rest 'suffer N damage' or 'lose N' (rule 39): %s" % [where, text])
+		var in_block := false
+		for raw in text.split("\n"):
+			var line := raw.strip_edges(true, false)
+			if raw.begins_with(EntryReadout.BLOCK_MARK):
+				assert_true(in_block, "%s: an indented line hangs under an \"X Gain:\" line: %s" % [where, text])
+			else:
+				in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
+				# A use's event sits in the block of what gains it (Ryan, 30 November: "Remember
+				# 'weapons gain' and not just resolve on a chassis or buff").
+				if bool(pair[2]):
+					assert_false(_opens_with_use_event(line), "%s: a use's event goes under the block of what gains it, never bare: %s" % [where, line])
+			assert_false(line.begins_with("On "), "%s: an event is bare, never \"On X\" (rule 10): %s" % [where, line])
+			for label in labels:
+				if line.begins_with(label + ": "):
+					var rest: String = line.substr(label.length() + 2)
+					assert_true(not rest.is_empty() and rest[0] == rest[0].to_upper(), "%s: a capital after %s: %s" % [where, label, line])
+	assert_true(texts.size() > 60, "every passive, step and module rule read: %d" % texts.size())
+
+
+## Does a line open with one of a use's events (rule 31: Commit, Hit, After Hit, After Being Hit,
+## Resolve)? On a passive, a step, a module or a status, such a line belongs in the block of what
+## gains it ("Weapons Gain:", "All Components Gain:", a piece's own name); a component's own line
+## may be bare, the use being its own.
+static func _opens_with_use_event(line: String) -> bool:
+	for ev in ["Commit", "Hit", "After Hit", "After Being Hit", "Resolve"]:
+		if line.begins_with(ev + ": "):
+			return true
+	return false
+
+
+## Every Sprite move's line follows the standard's mechanical parts, as the glossary's tips do
+## (docs/text_standard.md; rule 27, Ryan's mark of 28 November: "That's the prose we should be
+## cutting"): no semicolon, none of the words that left the text, the three damage verbs, and a
+## capital after every label. What a line says is his; this holds its shape.
+func test_every_sprite_moves_line_keeps_the_standards_shape() -> void:
+	var db := ContentDB.load_default()
+	var gone := RegEx.new()
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")
+	var took := RegEx.new()
+	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{value\\}|\\{damage\\}) (hull )?damage\\b")
+	var labels := ["Turn Start", "Turn End", "Round Start", "Round End", "Commit", "When Hit", "After Hit", "Resolve", "When defeated", "Hit"]
+	var read := 0
+	for id in db.foes.keys():
+		var f: Dictionary = db.foes[id]
+		var moves: Array = (f.get("actions", []) as Array).filter(func(a) -> bool: return str(a.get("status", "")) == "implemented")
+		var fall = f.get("on_death", {})
+		if fall is Dictionary:
+			for k in ["act", "blow"]:
+				if (fall as Dictionary).get(k) is Dictionary:
+					moves.append(fall[k])
+		for a in moves:
+			var text := str(a.get("text", ""))
+			if text.is_empty():
+				continue
+			read += 1
+			assert_false(text.contains(";"), "%s's %s: no semicolon (%s)" % [id, a.get("name", ""), text])
+			var m := gone.search(text)
+			assert_true(m == null, "%s's %s: says '%s', a word the standard retired (%s)" % [id, a.get("name", ""), m.get_string() if m != null else "", text])
+			assert_true(took.search(text) == null, "%s's %s: a hit is 'hit for N', the rest 'suffer N damage' or 'lose N' (rule 39): %s" % [id, a.get("name", ""), text])
+			for line in text.split("\n"):
+				for label in labels:
+					if line.begins_with(label + ": "):
+						var rest: String = line.substr(label.length() + 2)
+						assert_true(not rest.is_empty() and rest[0] == rest[0].to_upper(), "%s's %s: a capital after %s: %s" % [id, a.get("name", ""), label, line])
+	assert_true(read > 50, "every move with a rule read: %d" % read)
+
+
+## Every Sprite and Every Frame are each one name for both sides' uses (the standard's rule 2; Ryan,
+## 30 November, his yes to the Sprites' entry): a tap on either opens the reach's tip and the Sprite
+## move's, so a Sprite's rally reads its own entry beside the weapon's.
+func test_every_sprite_and_every_frame_each_open_both_sides_entries() -> void:
+	Terms.reset()
+	var db := ContentDB.load_default()
+	for pair in [["every_foe", "every_sprite"], ["every_ally", "all"]]:
+		var name := str(db.vocabulary[pair[0]]["name"])
+		assert_eq(name, str(db.vocabulary[pair[1]]["name"]), "%s and %s share a name" % pair)
+		var runs := Terms.split("Target: %s" % name)
+		var ids: Array = runs.back()["terms"] if not runs.is_empty() else []
+		assert_true(ids.has(pair[0]) and ids.has(pair[1]), "a tap on %s opens both: %s" % [name, str(ids)])
+	var rally := Terms.split(Templates.say("move.target", {"whom": Templates.say("foe_target.every_foe")}))
+	assert_true((rally.back()["terms"] as Array).has("every_sprite"), "a Sprite's rally names its own entry")

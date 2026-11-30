@@ -243,7 +243,7 @@ One row a live brief; the to-do's Design sessions hold each one's task.
 | `numbers_pass.md` | tier one sized against the reboot; the tier-one bench | the battle and the kit | rule | the foes' line's sizing, then his play |
 | `heat_pillar.md` | heat as a pillar: his frame, his overheat calls, what the reboot left open | every maker | rule | the heat session |
 | `graded_tide.md` | the battle's enemy side: packs rated one to three by the stretch of wall they make for, the leaders and the bosses as fixed entries | the battle | rule | his values from play, his marks on the Meadow's table, then a domain at a time |
-| `kestrel_line.md` | the Kestrel line's hub: what each fast flyer is for | Kestrel | all | the Giant Petrel's kit, the chassis that orbits Exposed, the last two slots |
+| `kestrel_line.md` | the Kestrel line's hub: what each fast flyer is for | Kestrel | all | the chassis that orbits Exposed, the last two slots |
 | `kestrel_magpie.md` | a support engine: the thief, the mimic, the cache | Kestrel | open | his pick of a direction |
 | `kestrel_owl.md` | the silent hunter, leaning to Cryo | Kestrel | open | his pick of where the stealth lives |
 | `ws_swallowtail.md` | the Swallowtail's rework, three locked pieces open | Wainwright & Sutler | 3 | parked: his session, its niche first |

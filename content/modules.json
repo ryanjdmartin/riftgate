@@ -31,7 +31,7 @@
     "hull": 8
    },
    "text": {
-    "description": "Its Direct blows aimed at the front rank deal 1 more.",
+    "description": "{self}'s Direct Weapons aimed at the front rank deal +1 damage.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -60,7 +60,7 @@
     "hull": 8
    },
    "text": {
-    "description": "Its components are never destroyed.",
+    "description": "{self}'s components cannot be destroyed.",
     "effects": [
      {
       "trigger": "on_injury",
@@ -87,7 +87,7 @@
     "heat": -4
    },
    "text": {
-    "description": "Taking hull damage stands up 2 shield.",
+    "description": "Hull Damaged: Gain 2 Shield.",
     "effects": [
      {
       "trigger": "on_hull_damage",
@@ -113,7 +113,7 @@
     "hull": 8
    },
    "text": {
-    "description": "Damage past a kill in the front rank spills into the foe behind, from any of its weapons.",
+    "description": "Damage past a kill in the front rank spills into the Sprite behind.",
     "effects": [
      {
       "trigger": "static",
@@ -137,7 +137,7 @@
    "flavour": "",
    "stats": {},
    "text": {
-    "description": "Each time its heat climbs, it stands up 1 shield.",
+    "description": "When {self} gains Heat: Gain 1 Shield.",
     "effects": [
      {
       "trigger": "on_heat_gain",
@@ -190,7 +190,7 @@
     "shield": 12
    },
    "text": {
-    "description": "Every weapon and equipment it aims at a foe runs twice as hot.",
+    "description": "{self}'s Weapons and Debuffs add double Heat.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -276,7 +276,7 @@
     "hull": 8
    },
    "text": {
-    "description": "Its Indirect blows aimed at the back rank deal 1 more.",
+    "description": "{self}'s Indirect Weapons aimed at the back rank deal +1 damage.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -332,7 +332,7 @@
     "shield": 4
    },
    "text": {
-    "description": "Its blows deal 1 more to a foe carrying any status.",
+    "description": "{self}'s Weapons deal +1 damage to a Sprite carrying any Debuff.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -360,7 +360,7 @@
     "heat": 6
    },
    "text": {
-    "description": "Every blow on it lands 2 harder.",
+    "description": "When Hit: +2 damage received.",
     "effects": [
      {
       "trigger": "static",
@@ -404,7 +404,7 @@
     "hull": 4
    },
    "text": {
-    "description": "Taking hull damage Empowers it, a stack a blow.",
+    "description": "Hull Damaged: Gain 1 Empowered.",
     "effects": [
      {
       "trigger": "on_hull_damage",
@@ -431,7 +431,7 @@
     "shield": 12
    },
    "text": {
-    "description": "Every component it spends costs 3 hull.",
+    "description": "All Components Gain:\n  Commit: Lose 3 Hull.",
     "effects": [
      {
       "trigger": "static",
@@ -457,7 +457,7 @@
     "heat": -4
    },
    "text": {
-    "description": "Rerolling only its own die is free once a round.",
+    "description": "Once per round, reroll {self}'s die alone for free.",
     "effects": [
      {
       "trigger": "static",
@@ -481,7 +481,7 @@
    "flavour": "",
    "stats": {},
    "text": {
-    "description": "Doubles the number of hits for Weapons and Equipment. Base weapon damage is halved (rounded down, minimum 1).",
+    "description": "Doubles the number of hits for Weapons and Debuffs. Base weapon damage is halved (rounded down, minimum 1).",
     "effects": [
      {
       "trigger": "on_attack",

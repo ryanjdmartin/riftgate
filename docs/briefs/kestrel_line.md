@@ -68,7 +68,7 @@ content:
 | two | The Buzzard, a medium flyer | every foe that falls gives it shield, every weapon it fires pays a zap, its Shield-burner Cannon fires the whole shield; two upgrade branches, Sustain and Burst | landed 18 November; his play |
 | two | The Puffin, a light hovercraft | it moves heat: equipment it spends on an ally takes up to 4 of that ally's heat onto it, and its Overdrive Injector passes its whole heat to an ally for Empowered 1 for every 2 (its passive the Downwash Exchanger, its lock the Overdrive Injector, his names) | landed 19 November, up from tier one; his play |
 | three | The Lammergeier, a heavy flyer | a Mine on every foe it aims at, blowing round the foe as it falls; the Lorentz Contractor gathers, the Syrinx Drone sets one off | dealt; his play |
-| three | The Giant Petrel, an assault hovercraft | the team's unspent rerolls banked; three locks around rerolls and actions | dealt; its kit open, below |
+| three | The Giant Petrel, an assault hovercraft | the team's unspent rerolls banked; three locks around rerolls and actions | dealt; done on his word of 29 November; his play |
 | open | The Magpie | a support engine (`kestrel_magpie.md`) | his pick of a direction |
 | open | The Snowy Owl | a stealth unit, the silent hunter (`kestrel_owl.md`) | his pick of where the stealth lives |
 
@@ -154,9 +154,6 @@ Booster, Maverick's Playbook and the Quick-turn Avionics Relay.
 
 ## Open for Ryan
 
-- **The Giant Petrel's kit**: "marked built, but it is far from completed. Placeholder model,
-  unrefined kit." (his note of 5 November). Its model is built since 12 November; its kit
-  stands open and its session is his to start.
 - **The chassis that orbits Exposed**: "Exposed being Kestrels primary keyword means we need
   at least one chassis that orbits it". That slot's session designs it.
 - **The last two slots**: the Magpie's direction and where the Owl's stealth lives, in their
@@ -168,5 +165,5 @@ Booster, Maverick's Playbook and the Quick-turn Avionics Relay.
 ## What the session hands back
 
 This hub retires once the Buzzard's, the Puffin's, the Magpie's and the Owl's briefs have
-landed and the Giant Petrel's kit is settled. The map then belongs in the bible's Kestrel
+landed (the Giant Petrel's kit is done on his word of 29 November). The map then belongs in the bible's Kestrel
 row.

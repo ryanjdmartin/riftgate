@@ -81,7 +81,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
 - `tools/`: each script carries its own usage notes at its head; the commands are below.
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
-    `synergy_map.py`
+    `pages/tide_bench_marks_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
     `map_survey.gd`
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
@@ -214,11 +214,14 @@ godot --path .
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/export_vocabulary.gd
 # the bible's two vocabulary tables (buffs and debuffs; keywords and their counts), after any content change
 python3 tools/pages/bible_tables.py
-# the bible republished when another session moved the live page: a three-way merge row by row.
-# BASE is the last publish both started from, THEIRS the saved live source with the tool's
-# wrapper line, its trailing newline and </body></html> stripped; a row it cannot settle keeps
-# conflict markers and is named on stderr
+# the bible republished when another session moved the live page, or a branch's bible merged with
+# main's (git's line merge conflicts on every row beside one either side rewrote): a three-way merge
+# row by row. BASE is the last publish both started from (for a branch, the merge base's file),
+# THEIRS the saved live source with the tool's wrapper line, its trailing newline and </body></html>
+# stripped (or the other branch's file); a row either side changed is never dropped, and a row it
+# cannot settle keeps conflict markers and is named on stderr
 python3 tools/pages/bible_merge.py BASE.html docs/design-bible.html THEIRS.html > merged.html
+python3 tools/pages/bible_merge.py --self-test   # its cases, after any change to it
 # who sets and who reads every status and resource, from content (--write rewrites docs/synergy_map.md)
 python3 tools/synergy_map.py --write
 # the roster analysis as its page (status has the link)
@@ -226,6 +229,10 @@ python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
 # the terminology pass's rules as the page Ryan marks on (status has the link), from docs/text_standard.md's section 2
 # and docs/terminology_proposal.md's section 4; publish with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
+# the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
+# from docs/briefs/graded_tide.md's sections 2 and 3, docs/briefs/numbers_pass.md's section 6 and content; publish
+# with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
@@ -277,7 +284,8 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/balance.gd --
 #     greedy fights a fight, so run it on the team rows), --out path, --json path
 #   --rows badger,team     only those rows; --team badger,kite adds a row of exactly those machines,
 #     an id with its branch picks after an @ as the harness fields them (--team mole@glacial, row team:mole@glacial)
-#     and a tier after a # (--team nemesis#3: the tier's lift with no pick, to read a branch's row beside)
+#     and a tier after a # (--team nemesis#3: the tier's lift with no pick, to read a branch's row beside);
+#     one of each chassis, so a team naming one twice is refused unless --repeat-chassis asks the what-if
 #   --packs big | rank_and_file | elites | "treant x1,finale"   only those packs, by the JSON's ids;
 #     --pack goblin:4+mandragora:2 adds a composed pack; --boss-tiers the bosses by tier; --noparty
 #   --trace "kite|goblin x6|greedy|3"   plays that one fight and prints its log

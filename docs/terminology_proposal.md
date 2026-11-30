@@ -111,13 +111,17 @@ marks page reads them there.
 
 ## 3. The texts themselves
 
-Every glossary tip is written to the standard and sits on the hangar's Text tab for his edits.
-The move lines, the templates, the passives and the modules follow, kind by kind.
+Every glossary tip is written to the standard and sits on the hangar's Text tab for his edits, and
+so is every Sprite move's line, every Sprite's page and the die's readout words. The passives, the
+upgrade steps and the module rules followed on 30 November (rule 42 the session's lean for their
+forms), his own unsigned lines changed only where a settled rule forces it; the Cottonmouth's drum
+waits on its branch. The component rules' form and the words the code still composes on its own
+(the passives' generic wording, the charged forms, the battle log) are next.
 
 ## 4. Calls that aren't rules
 
 The questions the tips' drafts raised (23 November), each settled since and kept for the record,
-then the names the to-do routes here.
+then the calls the rounds of 26 November left open, then the names the to-do routes here.
 
 **A rider's event.** (settled 23 November: his word)
 Resolve, Primed's line too: "Riders can be resolve, you're correct that matches better to what
@@ -168,20 +172,76 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
-**Names.**
-- **Aloft.** The Roc's climb out of reach, a working name. Pick: Keep · Soaring · Airborne
-- **Last Act.** What a Sprite does when defeated ("maybe rename to something more interesting").
-  Pick: Swan Song · Parting Shot · Last Gasp · Keep
-- **The attack's words.** On the target line: "the strongest Frame", "the weakest Frame",
-  "the hottest Frame", "the most buffed Frame". Pick: Sign off · Change
-- **Immune.** The drafted name for a Sprite's ability that one of your effects never lands on.
-  Pick: Sign off · Change
-- **The four falls.** Drafted names: Scream, Dying Gaze, Unbound, Embers. Pick: Sign off ·
-  Change
-- **The moves that Expose.** Drafted names: Kill Order, Mark Prey, Transfix, Command, Name the
-  Quarry. Pick: Sign off · Change
-- **Ablative Plating, Ward Plate and Ram Frame.** Module names beside the keywords Ablate and Ward
-  and the word Frame. Pick: Keep them · Rename
+### Settled 30 November
+
+**Every Sprite on a Sprite's own move.** (settled 30 November: his "Yes to all", A)
+A rally, a wall over every Sprite and a ward read "Target: Every Sprite", where the reach's tip alone
+("Hits every Sprite for full damage. No hit is Targeted.") had opened over them. As Every Frame has
+two entries under one name, a Sprite move's entry, "Applies to every Sprite.", stands beside the
+reach's, and a tap shows both.
+
+### Settled 29 November
+
+**The Countdown.** (settled 29 November: his calls and his line; the bible's row on the earned count)
+No move winds up in reach: a move lands the round it is announced ("every turn taken off by the
+enemy is a significant chunk of the fight played in complete safety"), but a climb, Aloft one turn
+and hitting the next ("they're different because the unit isn't just sitting there trying to get
+killed while it charges up"): "Gain Aloft, then hit next turn", the Rocs' Stoop and the Lancer's
+Jump. The Obsidian Tyrant's Firestorm and the Balloon's Self-Destruct keep a count on a chip, run at
+Round Start while their Sprite fights on: "Round Start: Reduce stacks by 1. / At 0 stacks: {sprite}
+uses {move} this round." (his line in rule 10's form, the Sprite and the move filled in a fight). The Knell and the Omen are debuffs on their target, striking at the end of its second turn;
+the Pilgrim's Approach unlocks its knife; a follow-up pair says nothing of itself ("Drop both").
+
+**Whom a rider names.** (settled 29 November: his word, "Go for each, your grammar makes sense")
+Whom first, then what it gains: "Resolve: Each unit hit gains {N} Brittle per hit." (rule 16).
+
+**Barrier's hit line.** (settled 29 November: his line)
+"When Hit: If the hit would deal damage, negate the damage, then remove Barrier." (his: "I think the
+negate is important over zero, so it doesn't read as 'reduce it to zero, but then brittle can bring
+it back up'"); a Sprite's Barrier waits for a hit that would deal damage, as a Frame's did.
+
+**Consumes.** (settled 29 November: his word)
+No term: "It probably doesn't need to be, it's self evident I think, and better explained in line
+as a special effect." The Backdraft Charge says "Hit: +1 damage per Ablate on the Sprite hit, then
+remove all Ablate.", the Quintessence Tap "Costs N Essence" beside its grant.
+
+**Naming in place of "this".** (settled 29 November: his word, "Go ahead and fix the 'this' tips")
+Each tip names what it acts on ("The Jammed entry comes up blank.", "including {self}"); `{self}`
+keeps "this Frame" and "this Sprite" where nothing else names it (A).
+
+### Settled 28 November
+
+**The carrier's own "On".** (settled 28 November: his mark, B)
+A carrier's own event is bare, as a grant's are: "Reboot:" (Sealed, Jammed, Corrupted, Overheated),
+"Suppressed:" (Golden), "Burrowed:" (the Mole's pin), rule 10.
+
+**Parry as a block.** (settled 28 November: his mark, A)
+Parry's lines read as they do.
+
+**The Knuckles' Instant.** (settled 28 November: his mark, A)
+"During Rage, gain Instant." stays on the Knuckles of Fury.
+
+**Sapped's grant.** (settled 28 November: his mark, A)
+"Attacks Gain:", since a Sprite carries Sapped.
+
+**The wait for Phased.** (settled 28 November: his mark, B)
+Phasing is its own term: "Round End: Gain Phased."
+
+**Names.** (settled 28 November: his picks)
+- Aloft keeps its name.
+- Last Act is Last Gasp.
+- The attack's words are the sturdiest Frame and the flimsiest Frame, "(Shield+Hull)" on the
+  target line, the hottest and the most buffed kept (his: "Strongest and weakest don't really
+  convey healthiness, which is the targeting rule"); a map hunter's caveat by the same measure
+  takes the same words.
+- Immune is signed off.
+- The four falls (Scream, Dying Gaze, Unbound, Embers) are signed off as move names, each its
+  Sprite's own (his: "These are just move names, right? ... the move is part of their identity.
+  It's not Pokemon"; rule 27).
+- The moves that Expose (Kill Order, Mark Prey, Transfix, Command, Name the Quarry) are signed
+  off, the same way.
+- Ablative Plating, Ward Plate and Ram Frame keep their names (his: "No point renaming something
+  if we aren't sure its sticking around").
 
 ## 5. What this round changed
 
@@ -284,3 +344,87 @@ the meaning is just the stacks"); Golden is +2 whatever laid it, its move saying
 release on its swallower's fall goes unsaid ("implied ... from common sense"), and so does a
 Shock or a Brittle on a hit that deals nothing.
 
+
+**28 November, on the page** (32 marks, folded the 29th). Agreed: rules 6, 7, 15, 16, 17, 19, 20,
+25, 29 and 38, rule 25 with his note that "for each" stays before a long rule ("For each stack,
+{long explanation}."). Changed: rule 18, the kind in the title bar or beside the name ("Also what
+is 'Defend'?": a Sprite move that guards or mends its own side); rule 26, two sentences ("Avoid
+extended prose where the ambiguities of language can cause even the slightest confusion"); rule
+27, no "itself included" ("It says Every, not Other"), the ten rallies now "Every Sprite gains
+{value} Empowered." Asked: rule 4 ("The Frames' turn, or 'ally and enemy.' Where is this used"),
+rule 5 ("Can't this just be turn?"), rule 8 ("Every adjacent - where is this used?"), rule 12
+(the tick spelled out, as Exposed's), rule 35 ("Where is this?"), each now a lean on his words
+with the uses and the holes in chat; the rider's "target -> effect" and Barrier's "Attacked", the
+two calls open (section 4). The calls and names he settled are section 4's: the carrier's events
+bare, Phasing its own tip, Last Gasp, the sturdiest and the flimsiest, the rest kept or signed off.
+
+**29 November, in chat**, on the report. Defend is a Buff on a Sprite's readout, as a Frame's
+equipment is ("Why is it Defend and not buff like components?"), its intent keeping the shield
+mark. "Uses on a Sprite" is "Weapons and Debuffs" ("That should say 'Weapons and Debuffs'"). A
+move's lines lose their prose ("That's the prose we should be cutting. That's flavour text, if we
+decide to add that to moves"), the rallies first. Rule 4 settled ("Sure, as you say"), rule 5 with
+"Cannot act." ("The decay line should cover the 'next' part"), rule 8 with "adjacent" ("Yes"),
+rule 38 with Weapon and Equipment, the tips that name them his to edit; Scream stays shared ("Same
+is fine"). Asked: whether a Sprite's move should have Resolve too (rule 12's Countdown); the rider
+and Barrier calls, written again (section 4).
+
+**29 November, in chat**, the second round. "Build the Resolve": a Sprite's move is a use with a
+Frame's events, its riders at its Resolve, and the Countdown ticks there ("Resolve: Reduce
+Countdown by 1."), so a Suppress holds it unsaid; rule 12 settled. Ricochet's hit is the Frame's
+own, "like how the echidna does it": "{self} hits the target once per stack ({N}) for 1 damage."
+Appropriated is his line ("Borrowed Blade deals damage equal to Appropriated, then Appropriated is
+removed."), and Collect lists the number it grants ("We don't need to list what its holding. The
+move should list the number it grants"). His two patterns: "do this, then remove" in place of
+"consume to", and the effect named within itself, never "this"; thirty-nine tips swept to them
+(rule 14). Asked: Parry written as one status, Consumes, and the eleven tips that still say "this"
+(section 4).
+
+**29 November, in chat**, the third round. Parry is two statuses, every count a stack ("Everything
+should be a stack, writing Parry and Appropriated as 'values' felt wrong"; "Let's go with 'Buckler
+Up' and Parry"): Buckler Up gains a Parry a 2 damage kept off each blow, and every hit of the next
+weapon deals a point a stack more ("the numbers change was both meant as a slight nerf, and cleanup
+for gameplay clarity and expectations"). Appropriated and Collect speak in stacks. The Countdown's
+first line is gone; its landing is a call (section 4).
+
+**29 November, in chat**, the fourth round. "Go for each, your grammar makes sense": the riders and
+every lay on another unit whom first. Barrier is his line, a Sprite's waiting for a hit that would
+deal damage ("Barrier should only stop damaging attacks, and only stop the damage from those
+attacks"). The tips that said "this" name what they act on ("Go ahead and fix the 'this' tips").
+Consumes leaves the list, each piece saying its rule in line. Open: the Countdown's landing.
+
+**29 November, in chat**, the fifth round. Buckler Up counts every form of damage prevention, the
+shield's soak aside ("Buckler up should proc on all forms of damage prevention, whatever that might
+be. Don't want to add something just to have to go back to this list. I don't think people reading
+would consider shield to be damage prevention"), his line back as he wrote it. Parry stays on every
+hit for now ("I think we try Parry like this and if the rifle is busted like I thought, or multi
+hit weapons are just crazy, we dial it back"). Collect says "component" and "If ... Otherwise ...".
+Asked: "So countdown is just a telegraph? Do we even need it?"
+
+**29 November, in chat**, the sixth round. "Component" everywhere in shown text, "entry" retired
+("Go with component everywhere"), an empty hardpoint coming up blank. The Countdown kept only for
+thematic moves that are really lethal; the rest's form is a call (section 4).
+
+**29 November, in chat**, the seventh round. The Knell and the Omen as debuffs, the Firestorm kept,
+the Pilgrim's count an unlock (section 4). The Firestorm's line, which said its five composed
+lines again in prose, is empty: "Did we do the text pass on the foe moves yet? Because firestorm's
+text is ATROCIOUS." The pass on the moves' lines is next, once the countdown moves are rebuilt.
+
+**29 November, in chat**, the eighth round. "All fine except harvest, I'm pretty sure that's just
+flavour text you wrote as mechanically it has nothing to do with Omen right now": the Augur's
+Harvest is a wind-up like the rest, its line gone; "Drop both": a pair's "Then" line and its
+Committed chip go. Built: the Knell and the Omen, the Approach, the wind-ups, the Firestorm's count.
+
+**29 November, in chat**, the ninth round. "Still too ambiguous. Round Start: Reduce stacks by 1.
+At 0: The Obsidian Tyrant uses Firestorm this round." And of the wind-ups: "What do you mean wind
+up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to
+warrant that." Built: no move gathers, the thirteen land as announced, the Firestorm's count runs at
+Round Start while the Tyrant acts, his line its tip; the Rocs' Aloft is planned; "At 0:" on the
+Knell, the Omen and the Approach as on his line.
+
+**29 November, in chat**, the tenth round. "Self destruct should still be a countdown, but in the
+same way as firestorm." "Jump and the climb should both grant aloft and then hit the next turn.
+Those shouldn't have changed, they're different because the unit isn't just sitting there trying
+to get killed while it charges up." Asked: "At 0 isn't used anywhere else? How do we normally
+declare such an event?" It was not: rule 10's form is "At N stacks", so every count says "At 0
+stacks:". Built: the climbs back (Aloft's After Hit), the Jump Aloft with them, the Balloon's
+Countdown, and the stun and the Disrupt at 0 said apart (none lands on the Tyrant then).

@@ -39,6 +39,8 @@ var actions: Array = []          # implemented attack actions; at least the basi
 var rank: int = -1               # 0 front, 1 back, -1 in reserve
 var column: int = -1
 var target: RefCounted = null    # Skirmish.MechState, its pick, drawn as intents are telegraphed for a move aimed at one machine; null for any other move (intends)
+var ally_pick: Foe = null        # the one of its own this round's move lands on (ALLY_PICKED: a heal, a cleanse, a revive), drawn as the round opens; null for a move that picks none (Skirmish._pick_ally)
+var freed: bool = false          # Suppressed, and a cleanse picked on it lands before it acts this round, so it acts and shows its intent (Skirmish._refresh_freed); the player's turn's read alone
 var action: Dictionary = {}      # this round's chosen action
 var modifiers: Array = []        # statuses on this foe (ablating, suppressed, numbed...): Effects.Modifier list
 var recorder = null              # the round preview's copy alone (Skirmish.preview_round): an Array every grant and stack this foe gains is noted in (Effects._record); null in any fight that plays
@@ -54,8 +56,8 @@ var joined: bool = false         # it joined its pack in the fight (a Gel's half
 var boss: bool = false           # a domain's boss (content: a faction's `boss`), whatever its size: big is an attribute of any tier (15 October)
 var on_death: Dictionary = {}    # {"summon": foe id, "count": n}: destroyed, it splits, that many of the named foe stepping up in its place at once (the Gel)
 var fresh: bool = false          # stepped up mid-round (a split's half): its round is over, so it shows no intent and acts from the next round
-var pending: Dictionary = {}     # a countdown move it is gathering (`countdown` on the move): it holds until it lands
-var charge: int = 0              # rounds before the pending move lands; at 0 it lands this round
+var pending: Dictionary = {}     # the move its Countdown counts toward (`countdown` on the move; Skirmish._tick_countdown), {} with none running
+var charge: int = 0              # its Countdown's stacks: one goes each Round Start, and at 0 the pending move is its move that round
 var part_ids: Array = []         # a core's parts (content `parts`): the foes of its pack that stand beside it
 var guard: String = ""          # a core takes no damage while "all" its parts stand, or while "any" does
 var regrow_parts: int = 0        # rounds after a part falls before it grows back, while the core stands (0: never)
@@ -68,7 +70,7 @@ var swallow_mark: int = -1       # its HP as it swallowed a machine, -1 holding 
 var wanders: bool = false        # an elite any domain's Fracture may send, drawn by chance (Gilgamesh, 31 October and 2 November)
 var rage: int = 0                # what every shield, vent or equipment entry the team spends adds to its blows while it stands, its own from the fight's start (content's `rage`: the Goblin Nob, 3 November; innate since 8 November)
 var golden_mark: int = -1        # its HP as it went gold (golden, 4 November: the Thunder Ape), -1 while calm: a quarter of its HP lost since breaks the rage
-var immune: Dictionary = {}      # what of the team's never lands on it (content's `immune`; Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something"): "suppress" or "disrupt" (IMMUNITIES), each true, always, or the id of a move of its own, while that move gathers
+var immune: Dictionary = {}      # what of the team's never lands on it (content's `immune`; Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something"): "suppress" or "disrupt" (IMMUNITIES), each true, always, or the id of a move of its own, while that move is its move
 var drains: bool = false         # every blow of its own regrows it by what the blow took from the hull (content's `drains`: the Vampire Lord's, an Ability on the unit since 16 November, Ryan: "This should be moved to an ability on the unit since it's on every attack. Like the Nob"; a rider on its blows until then)
 var strikes_when_buffed: bool = false   # it strikes only with a buff on it or one coming, and with none does anything but strike (content's `strikes_when_buffed`: the goblins', Ryan, 20 November: "goblins only attack when they have any buff, or are predicted to get one"), an Ability on its chip
 
@@ -76,15 +78,15 @@ var strikes_when_buffed: bool = false   # it strikes only with a buff on it or o
 const IMMUNITIES := ["suppress", "disrupt"]
 
 
-## Is it immune to this (IMMUNITIES) right now: always, or while the move its immunity names
-## gathers, from the round that move is announced to the round it lands?
+## Is it immune to this (IMMUNITIES) right now: always, or while the move its immunity names is
+## its move this round (the Obsidian Tyrant's Firestorm, the Ruby Colossus's Ultima)?
 func immune_to(what: String) -> bool:
 	if not immune.has(what):
 		return false
 	var held = immune[what]
 	if held is bool:
 		return held
-	return not pending.is_empty() and str(pending.get("id", "")) == str(held)
+	return str(action.get("id", "")) == str(held)
 
 
 ## The words a move aimed at one machine may carry for whom it goes for (`aim`): the most or the
@@ -345,29 +347,42 @@ static func is_attack_action(a: Dictionary) -> bool:
 	return kind_of(a) == "attack"
 
 
-## Is this round's chosen action a blow at a machine? A move still gathering lands no blow
-## this round (its countdown).
+## Is this round's chosen action a blow at a machine? A climb lands none (climbing).
 func attacks() -> bool:
-	return is_attack_action(action) and not gathering()
+	return is_attack_action(action) and not climbing()
 
 
-## The rounds a move gathers before it lands (`countdown`, 15 October): announced as the round
-## opens, it lands that many rounds later, the warning shown the whole time (the Lancer's
-## Jump, one round; a Tonberry's walk or a Tyrano's five to zero, longer).
+## Does the move climb (content `aloft`: the Rocs' Stoop, the Lancer's Jump; Ryan, 29 November:
+## "Jump and the climb should both grant aloft and then hit the next turn ... they're different
+## because the unit isn't just sitting there trying to get killed while it charges up")? Used on
+## the ground its foe gains Aloft and it lands nothing; the next turn, Aloft, it hits, and its foe
+## comes down (Aloft's After Hit).
+static func climbs(a: Dictionary) -> bool:
+	return bool(a.get("aloft", false))
+
+
+## Is this round's use of its move the climb: a move that climbs, its foe on the ground?
+func climbing() -> bool:
+	return climbs(action) and not Effects.has(self, "aloft")
+
+
+## The stacks a Countdown toward this move starts at (`countdown`; Ryan, 29 November: "Round
+## Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round"): the move
+## comes by its count alone, never by the roll, while its foe acts as ever (Skirmish._tick_countdown).
+## 0 for a move with no count.
 static func countdown_of(a: Dictionary) -> int:
 	return maxi(0, int(a.get("countdown", 0)))
 
 
-## Does the move take its foe out of the dice's reach while it gathers (content `aloft`, on a
-## blow with a countdown: the Roc's Stoop, 16 November)?
-static func climbs(a: Dictionary) -> bool:
-	return bool(a.get("aloft", false)) and countdown_of(a) > 0
+## The word for a fall with no name of its own: its term's, content's (Last Gasp, 28 November).
+static func _fall_word() -> String:
+	return str(ContentDB.load_default().vocabulary.get("last_act", {}).get("name", ""))
 
 
 ## A last act as an attack action (content `on_death.blow`, 15 October: the Gargantuan King's Meteor),
 ## shaped like any move so the blow reads through the same rules, with what it does also.
 static func death_blow_from(b: Dictionary) -> Dictionary:
-	var out := {"id": "last_act", "name": str(b.get("name", "Last Act")), "kind": "attack", "factor": float(b.get("factor", 1.0)),
+	var out := {"id": "last_act", "name": str(b.get("name", _fall_word())), "kind": "attack", "factor": float(b.get("factor", 1.0)),
 		"strikes": maxi(1, int(b.get("strikes", 1))), "weight": 1, "keywords": Array(b.get("keywords", [])), "text": str(b.get("text", ""))}
 	for k in NUMBERED_RIDERS:
 		if b.has(k):
@@ -380,7 +395,7 @@ static func death_blow_from(b: Dictionary) -> Dictionary:
 ## like any special, with what it does also.
 static func fall_act_from(a: Dictionary) -> Dictionary:
 	var effect := str(a.get("effect", ""))
-	var out := {"id": "last_act", "name": str(a.get("name", "Last Act")), "kind": effect_kind(effect), "effect": effect,
+	var out := {"id": "last_act", "name": str(a.get("name", _fall_word())), "kind": effect_kind(effect), "effect": effect,
 		"value": int(a.get("value", 0)), "weight": 1, "text": str(a.get("text", ""))}
 	for k in ["count", "rounds"]:
 		if a.has(k):
@@ -448,9 +463,15 @@ func has_parts() -> bool:
 	return not part_ids.is_empty()
 
 
-## Is it gathering a move that lands in a later round?
-func gathering() -> bool:
-	return not pending.is_empty() and charge > 0
+## Is a Countdown running on it (Skirmish._tick_countdown)?
+func counting() -> bool:
+	return not pending.is_empty()
+
+
+## Is this round's move the one its Countdown reached 0 for? A stun holds it a round and never
+## cancels it: the count stands at 0 until the move is used.
+func uses_count() -> bool:
+	return counting() and charge <= 0 and str(action.get("id", "")) == str(pending.get("id", ""))
 
 
 func damage() -> int:
@@ -468,16 +489,16 @@ func strikes() -> int:
 ##           sides, Ryan, 16 October: an effect and the buff it creates share a name)
 ##           recover: regains `value` hit points, itself (the treants' Recover; "regrow" until
 ##           15 November, Ryan: "it can just be named Heal, or Recover if it's self-only")
-##           heal: the most hurt of its own, itself included, regains `value` (Cure;
-##           "regrow_ally" until then)
+##           heal: its pick, the most hurt of its own as the round opens, itself included,
+##           regains `value` (Cure; "regrow_ally" until then; ally_pick)
 ##           brace_all: Armoured, `value` stacks, on every foe in the fight, on the same clock
 ##           (Protect, 15 October): until the foes' next turn opens
 ##           brace_beside: Armoured, `value` stacks, on itself and every foe beside it in its rank
 ##           (Skirmish.foes_beside), on the same clock (the goblins' Shield Wall, 20 November:
 ##           "I said neighbors, not all"), so walls side by side add
-##           cleanse: every mark the team laid and its stun (Effects.cleansed_marks) off the most-marked of its
-##           own, itself included (Hallow, 28 October: the Marsh's lever); never Numbed, never
-##           a buff
+##           cleanse: every mark the team laid and its stun (Effects.cleansed_marks) off its pick,
+##           the most-marked of its own as the round opens, itself included (Hallow, 28 October:
+##           the Marsh's lever; ally_pick); never Numbed, never a buff
 ##           barrier: a Barrier on itself, the next weapon blow it takes dealing nothing, until
 ##           popped or the end of the player's next turn (28 October)
 ##           regenerate: Regenerating `value` on itself, a regrowth at each of its next three
@@ -490,9 +511,10 @@ func strikes() -> int:
 ##           Wraith's, a step after their Hex Bolt, 17 November)
 ##   buff    revive_once: it gets back up once the next time it falls, whole, in its own slot
 ##           (Reraise); Suppress and Disrupt answer the telegraphed move, kill order the rest
-##           revive_once_ally: one of its own, never itself, not yet readied, comes back once
-##           the next time it falls (Reraise, the promoted Cleric's, 16 October): a party
-##           member first, the heaviest hitter among them, then the rest of its own the same way
+##           revive_once_ally: its pick, one of its own as the round opens, never itself, not yet
+##           readied, comes back once the next time it falls (Reraise, the promoted Cleric's, 16
+##           October; ally_pick): a party member first, the heaviest hitter among them, then the
+##           rest of its own the same way
 ##           summon: `count` foes of `foe` take empty slots of their rank at once, the nearest
 ##           its column, their round over; a call for several stands as many as fit, and a
 ##           summoner with room for none never picks it (Raise; Skirmish.legal_actions)
@@ -549,18 +571,44 @@ func strikes() -> int:
 const ACTION_EFFECTS := {
 	"defend": ["brace", "recover", "heal", "brace_all", "brace_beside", "cleanse", "barrier", "regenerate", "phase"],
 	"buff": ["revive_once", "revive_once_ally", "summon", "rally", "prime", "ward_all", "merge", "golden", "appropriate"],
-	"debuff": ["drain_rerolls", "ablate", "jam", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel", "swallow", "expose", "unready_all"],
+	"debuff": ["drain_rerolls", "ablate", "jam", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel", "swallow", "expose", "unready_all", "doom"],
 }
 
 ## Foe effects that act on nobody in particular, so a lure has nothing to turn and no machine
-## is shown intent (the ambush read below).
+## is shown intent (the ambush read below). A heal, a cleanse and a revive pick one of the foe's
+## own instead (ALLY_PICKED, ally_pick), drawn as the round opens.
 const UNTARGETED_EFFECTS := ["brace", "recover", "heal", "brace_all", "brace_beside", "cleanse", "barrier", "regenerate", "revive_once", "revive_once_ally", "summon", "rally", "prime", "ward_all", "drain_rerolls", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "merge", "golden", "unready_all", "phase"]
+
+
+## The steps that land on one of the foe's own, picked as the round opens (Ryan, 26 November:
+## "Intents pick their target at round start"): a heal's patient, a cleanse's, a revive's. A move
+## has one pick among its own, drawn by its first such step's rule, and every such step after it
+## lands on the same foe (the Cleric's Cure: "Cure heals 4, then cleanses the same foe").
+const ALLY_PICKED := ["heal", "cleanse", "revive_once_ally"]
+
+
+## The effect whose rule draws a move's pick among its own (ALLY_PICKED), "" when none of its
+## steps lands on one of its own.
+static func ally_effect(a: Dictionary) -> String:
+	for st in effects_of(a):
+		var e := str(st.get("effect", ""))
+		if ALLY_PICKED.has(e):
+			return e
+	return ""
+
+
+## The value of a move's first step with this effect (a heal's points), 0 when it has none.
+static func step_value(a: Dictionary, effect: String) -> int:
+	for st in effects_of(a):
+		if str(st.get("effect", "")) == effect:
+			return int(st.get("value", 0))
+	return 0
 
 
 ## Does this round's move act on nobody in particular (one of UNTARGETED_EFFECTS)? It draws
 ## no pick: no arrow, no intent on anyone.
 func acts_on_nobody() -> bool:
-	return not lands_on_one(action) and not is_attack_action(action)
+	return climbing() or (not lands_on_one(action) and not is_attack_action(action))
 
 
 ## Is a move aimed at one machine: a blow that is no blow at every machine, or a special with
@@ -577,7 +625,7 @@ static func lands_on_one(a: Dictionary) -> bool:
 
 ## Is this round's move aimed at one machine (lands_on_one)? Its pick is its `target`.
 func aims_at_one() -> bool:
-	return lands_on_one(action)
+	return lands_on_one(action) and not climbing()   # a climb draws no pick: the pick is the dive's, the next turn
 
 
 ## Does it show a move this round: alive, on its own round (one that stepped up mid-round has
@@ -590,14 +638,27 @@ func intends() -> bool:
 	return target != null or not aims_at_one()
 
 
+## Does this foe show its intent this round: it intends, and no stun takes its action, or a
+## cleanse picked on it lifts the stun before it acts (freed; Ryan, 26 November: "a stunned sprite
+## shows no intent line, but on cleanse it does show").
+func shows_intent() -> bool:
+	return intends() and not stays_stunned()
+
+
+## Does a stun take this round's action from it: Suppressed, and no cleanse picked on it lifts the
+## stun before it acts (freed). What the intents and the bot read; the fight itself reads the stun.
+func stays_stunned() -> bool:
+	return is_suppressed() and not freed
+
+
 ## Does this foe show intent on a machine (the funnel-web's ambush read, 18 October, as the
-## HUD draws the arrows): alive, not suppressed, and its arrow on it, its pick or a blow at
-## every machine, a gathering countdown included. A foe on a special that acts on nobody in
-## particular shows intent on no machine, whatever its pick, and no foe shows any on a machine
-## it cannot reach (Effects.reaches: a Phased machine, where the foe is not Phased), a blow at
-## every machine passing that one by. `u` is the machine's Unit.
+## HUD draws the arrows): alive, not suppressed or freed of its stun (shows_intent), and its
+## arrow on it, its pick or a blow at every machine. A foe on a
+## special that acts on nobody in particular shows intent on no machine, whatever its pick, and no
+## foe shows any on a machine it cannot reach (Effects.reaches: a Phased machine, where the foe is
+## not Phased), a blow at every machine passing that one by. `u` is the machine's Unit.
 func intent_on(u) -> bool:
-	if u == null or not intends() or is_suppressed() or not Effects.reaches(self, u):
+	if u == null or not shows_intent() or not Effects.reaches(self, u):
 		return false
 	if reaches_every_machine():
 		return true
@@ -656,8 +717,8 @@ func hits_all() -> bool:
 	return attacks() and has_keyword(action, "all")
 
 
-## Does its move reach every machine, landing this round or still gathering? The screen's read
-## for the arrows and the hold, where the engine's own is hits_all.
+## Does its move reach every machine? The screen's read for the arrows and the hold, where the
+## engine's own is hits_all.
 func reaches_every_machine() -> bool:
 	return is_attack_action(action) and has_keyword(action, "all")
 

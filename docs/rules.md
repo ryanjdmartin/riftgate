@@ -249,7 +249,7 @@ landed, lost to a stun or skipped.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
   stack and a swallow taken this round lands after, and a web bursts.
 - **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
-  and a Parry's return by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
+  and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
   its machine's reboot.
 What works in the other side's turn ends as its own turn starts, and what works in its own
@@ -363,7 +363,8 @@ whole. A second one renews to the larger count, never adds.
   the same box. A dark entry does nothing, and the die shows its own face dimmed under a veil of
   stripes, a plate on its foot with the clock and its turns left (a cooldown, Rapid's own
   switch-off) or the reboot's mark, the stripes heavier and in the red-red (a foe's jam). How each
-  mark is drawn is `tools/die_sheet.gd`'s sheet and the bible's section 6.
+  mark is drawn is `tools/die_sheet.gd`'s sheet and `game/ui/glyphs.gd`; why, the bible's
+  section 6.
 
 ### Reach
 - **Direct** reaches the front rank, a back-rank foe whose column's front slot is empty, and
@@ -410,15 +411,15 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Spread's left and then its right, then Penetrate's other rank, a twin slot's other half with
   its pair, then the Beam Rifle's foe to the right; Chain's ping comes after them all, as the use
   resolves. It is the calculation's
-  alone: the screen shows a strike's blows landing together, on its beat. What waits on a
-  machine's next strike lands on its spend's first blow alone, its first strike's on its target,
-  and on none of that strike's area (the Parry's return).
+  alone: the screen shows a strike's blows landing together, on its beat.
 - **Riders land after the hits**: each hit's Cryo and Brittle gather on its own foe and land
   once its weapon's hits are done, an application a hit, so no hit of a single-target weapon
   cashes or feeds on what the weapon lays (a ×2 Cryo 1 leaves Cryo 2 and cools nothing; a ×3
   Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, Ablate, Suppress, the Web Bomb's web, a
   passive's lays, Purge and a primer's rider with them, in the order the hits earned
-  them; Shock, Expose, Lure and Disrupt land after the blow.
+  them; Shock, Expose, Lure and Disrupt land after the blow. A foe's move is a use with the same
+  events: its riders land on a machine once its hits there are done (its Resolve), a stack a hit
+  of what it lays, while its drain and its Destroy stay each hit's own.
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
   on its target, then every hit's riders, then the death check; then the spend ends, then what
   its kills bring back. Everything a hit does lands before the death check, on a foe it fells
@@ -486,9 +487,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   by the mark on the die it says (the main icon, its targeting mark on its target, a keyword's
   chip, the star, equipment's status chip, each cost's mark, the lock, a corruption): its place and name,
   what holds on it (on cooldown with its turns left, a foe's switch-off, corruption), its
-  codex, then a line a mark: its number as the die prints it, its heat, its target, then its
-  keywords (how it lands, Volatile, what it applies on hit, Rapid or Instant), its own rules and a
-  written-out grant's line last, then its tags. A number the live sources moved off the
+  codex, then a line a mark: its kind by its name with its number as the die prints it (Attack
+  N, Buff or Debuff, the words a Sprite's move says), its heat, its target, what a buff grants,
+  whom first ("The target gains 2 Empowered"), then its keywords as their chips read (how it
+  lands, Volatile, what it applies, "Ablate 2", a gate after it, Rapid or Instant), its own rules
+  and a written-out grant's line last, then its tags. A number the live sources moved off the
   component's own is coloured, green where the change is good for its unit and red where it
   is bad (more heat, a smaller blow), always relative to the unit and never the player, with
   its arrow on it, the way it moved: each number on its own, so a smaller blow and an extra
@@ -500,7 +503,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   that lands as the enemy's turn replays, or under a codex, opens nothing. The whole die as the
   fight has it is the die's double-tap; as it stands between fights, the codex's (double-tap the
   machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
-  a foe's move carries (Every Machine, Countdown, Last Act and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
+  a foe's move carries (Every Machine, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
   wears one colour on the die, on its chip and in text, its group's: heat's red-orange for
@@ -521,13 +524,15 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   has one; a foe's HP), a maximum something moved off its own coloured with its arrow; its
   armour, and its cooling where it is granted any (a foe's armour and attack), as the codex's stats, the base with the change
   beside it ("Armour 2 (+1▲)"); every chip on it by its name and count, a buff's and a debuff's
-  headed by the word ("Buff, Empowered +2", "Debuff, Ablate ×2") as an Ability's is, what it does
+  headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, what it does
   a tap on its term away, and the round's warnings (an overheat, a wreck, a component at risk); then a foe's intent
   under its chip as the field draws it, a line a mark: its move's name,
   its blow as it will land read against its own, the machine it is aimed at by name with its
-  move's word after it ("Skua, the hottest machine"), when it
-  lands, its riders and its text. The colours are the unit's, so a foe hitting harder is green
-  and up. A suppressed foe shows no intent.
+  move's word after it ("Skua, the hottest Frame"), when it
+  lands, its riders and its rule, a line an effect (a plain blow has none past these); a move on
+  one of its own names its pick, and a Last Gasp at one Frame names its killer. The colours are the
+  unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
+  cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
 - **The codex** (double-tap a machine or a foe) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
@@ -599,8 +604,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   a stack, after the spend's own heat lands; equipment spends none.
 - **Suppress**: each foe hit is Suppressed; on a Numbed foe the stun strips a stack and lands
   nothing; a Ward turns it away; one already suppressed for that action gains nothing more; a
-  foe's cleanse that comes first lifts it, so the foe acts; and a foe immune to it (An immunity,
-  under Foes) takes none.
+  cleanse picked on the foe that comes first lifts it, so the foe acts and shows its intent; and
+  a foe immune to it (An immunity, under Foes) takes none.
 - **Shock**: every foe the hit reaches is Shocked after its blow, the ones it fells included, so
   a hit never spends its own Shock.
 - **Chain N**: as the use resolves, every foe on the field that conducts (a Shocked foe, or one
@@ -630,8 +635,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   conditions allow, keeping its pick while the machine stands and is in the fight; the next
   machine in line otherwise, and when the move it leaves held no pick (a brace, a blow at
   every machine); and no pick at all when the move it turns to is aimed at no one machine.
-  A follow-up once announced is not turned, nor a gather its foe is immune through (An
-  immunity, under Foes).
+  A follow-up once announced is not turned, nor a move its foe is immune through (An
+  immunity, under Foes). A Countdown the foe runs is untouched: the Disrupt turns the round's
+  move alone.
   Disrupt resolves before Lure. The Baboon's
   Retrocausal Shroud, spent on itself or an ally, Cleanses it and gives Disrupt to every foe
   showing intent on it, its pick or a blow at every machine: they change their move, not their
@@ -792,7 +798,7 @@ and the entry's reads of the foe as any later strike's, so a 4 strikes as a 4 an
 as 2, 1, 2 and 1, and what buffs one strike never reaches the other; the entry's riders land with
 it. A Ricochet's hits come after the spend's strikes and set off neither. On equipment the rifle's
 and the sword's blows deal nothing and their riders land, as an area on equipment does. The shield: once the spend is done, Armoured 2 on its machine. Upgraded
-forms: the Beam Buckler grants Barrier, Ward and Parry (below); the Beam Bazooka gives each strike
+forms: the Beam Buckler grants Barrier, Ward and Buckler Up (below); the Beam Bazooka gives each strike
 Spread 2 and Penetrate 2, added to any the weapon carries; the Beam Pavise grants 1 Armoured and 1
 more for every foe the spend struck, its area's included. **The Aile Booster** (the Macaque's,
 Rapid, on itself, heat 1): it grants Aile Boost; its Duelist II makes it the Aile Blitzer,
@@ -829,11 +835,13 @@ Enraged, a module's Empowered or Armoured): a
 stack is a stack, whatever granted it.
 
 Every status on a unit says what it is, wherever it shows: a **buff**, which a Purge reaches,
-wears a wedge pointing up off its chip's top at the left, and its hold line begins "Buff"; a
+wears a wedge pointing up off its chip's top, and its hold line begins "Buff"; a
 **debuff**, laid by the other side, wears a wedge pointing down off its chip's bottom at the
-right, and its line begins "Debuff"; an Ability its solid tile and "Ability". A term's tip heads a
+opposite corner, and its line begins "Debuff"; an Ability its solid tile and "Ability". A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and
-ABILITIES.
+ABILITIES. A chip shows its stacks as a plain number, none for a single stack, a timer's and a
+count's at one too, and its line names it with them, "Brittle 2"; "×" only ever means times (a
+weapon's hits, a multiplier).
 
 On a machine:
 - **Empowered** (buff): +1 damage a stack, so the count is the bonus. As its turn ends
@@ -1029,9 +1037,9 @@ On a machine:
   ally at once, and every piece that grants one carries a cooldown of 1, so it sits out the
   round after its spend: the Halo Projector and the Blast Door, self or ally, and the Wild
   Boar's Breaching Plow, on itself.
-  A foe's, from its own special: the next blow of a weapon the team lands on it deals no damage,
-  the blow's riders landing and a Shock it carried spent; equipment pops nothing; until it pops
-  or its next turn starts.
+  A foe's, from its own special: the next blow that would deal it damage deals none (a weapon's,
+  a Mine's blast, a shove, a drill's tick), the blow's riders landing and a Shock it carried spent;
+  equipment and a blow of nothing pop nothing; until it pops or its next turn starts.
 - **Ward** (buff): no rider a foe lays lands on this machine this round, from a blow or from a
   move of its own (ablate, scorch, jam, corrupt, destroy, purge); a blow's damage lands. Until its next turn starts. The Decoherence
   Veil grants it, self or ally. A foe's, from a special that wards every foe on the field: no mark
@@ -1086,6 +1094,11 @@ On a machine:
   reboot's drop lighting it, or a Cleanse lifts it; no clock ends it, and its veil carries the
   reboot's mark in place of a count. A cooldown is no debuff: the spend's own price, its chip
   saying no Debuff and wearing no wedge.
+- **Knell** and **Omen** (debuffs, the Reaper's and the Augur's dooms): a foe's move lays 2 on a
+  machine; a stack goes as its turn ends, and the last strikes it as that turn ends, before the
+  foes' turn, a hit of the doom's own number through its Barrier, shield and armour, shown with the
+  turn's end. Its caster's fall leaves it standing; a Cleanse lifts it; a Ward turns it away as it
+  is laid.
 - **Corrupted** (debuff): each spend of the entry bites its owner 3 a stack, shield first,
   no armour off it; it lasts until the machine reboots, the reboot's drop healing every
   corrupted entry as it lights a jam, or a Cleanse lifts it.
@@ -1102,8 +1115,7 @@ On a machine:
   does nothing until the mark ends; its shield, and a reduction that is no armour, are
   untouched. As that round opens every foe's targeted move turns on it, whatever the move's
   word, in the order they strike, until the blows already drawn would wreck it; from there the
-  rest pick as they would. A move at every machine or at none is unmoved, a countdown's pick
-  carried from the round before holds, and a Phased machine draws the moves of the foes that
+  rest pick as they would. A move at every machine or at none is unmoved, and a Phased machine draws the moves of the foes that
   reach it, the Phased ones, and no others. Everything after is as ever: a Lure pulls a blow off it, and a foe that picks
   again mid-round takes the next machine in line. Renewed to its count, never added. Cleansable: a
   Cleanse gives the armour back and leaves the intents where they turned.
@@ -1144,9 +1156,10 @@ On a foe:
 - **Mine** (debuff, the Lammergeier's): its damage, the spends that fed it added, and their
   keywords, one Mine a foe; when the foe falls it blows on every foe round its slot (A Mine,
   under A blow). It lasts the skirmish, until its foe falls or the Syrinx Drone detonates it.
-- **Paradox** (debuff, while the Baboon fights): a stack for every stack of another debuff the
-  foe gains, a debuff that never stacks one (Shocked, Exposed, a Suppress, a pin), a buff none;
-  at five or more every stack is consumed and it is Suppressed
+- **Paradox** (debuff, while the Baboon fights): the Baboon lays it, its Pocket Paradox the
+  source, a stack for every stack of another debuff the foe gains, a debuff that never stacks one
+  (Shocked, Exposed, a Suppress, a pin), a buff none; at Paradox's own count, five or more, every
+  stack is consumed and it is Suppressed
   (a stun like any other: a Numbed foe strips a stack instead, a Warded one turns it, and a foe
   already suppressed gains nothing), the stacks spent either way. It never decays. The Suppressed a Paradox causes adds none; a Suppress
   keyword's does.
@@ -1155,7 +1168,7 @@ On a foe:
   then a stack fades; it never finishes a foe. The funnel-web's Ambush lays it, a stack per
   weapon hit, as its text says; a web or a lure lays none.
 - **The Web Bomb** (debuff, the mark its piece leaves): as the round ends the web bursts: it is
-  Suppressed, losing its next turn (a countdown it gathers is held a round),
+  Suppressed, losing its next turn,
   and so is the foe beside it in its rank, its right-hand neighbour, or with none standing
   there its left-hand one. Every foe acts in the round the web is laid, so it stops nothing
   already announced: it is a double stun a round ahead. Each stun is like any other, each for
@@ -1182,27 +1195,26 @@ On a foe:
   branches'): one at a time, carried between turns until the next weapon its machine fires, which
   reaches as Indirect for every strike of its spend and lifts it, equipment reaching as its own and
   leaving it standing. Aile Blitz's weapon ignores armour too.
-- **Parry** (buff, the Macaque's Beam Buckler): through the round it is gained, what a Barrier
-  and its machine's armour keep off foes' blows is counted (the whole blow a Barrier takes, what
-  armour takes off what passes the shield; never what the shield soaks). As its machine's next turn
-  starts it goes, and half of that count, rounded down, stands under the same name as its next
-  strike's add that turn: the first blow of the first weapon it fires, on its target (The strike
-  order, above), in Empowered's place in the blow, a point a stack. That weapon lifts it, equipment
-  leaving it, and it goes as the turn ends if no weapon fires. The die shows it in the weapon's
-  passive box, never in its number.
+- **Buckler Up** (buff, the Macaque's Beam Buckler): through the round it is gained, each foe's
+  blow on its machine gains it a stack of Parry for every 2 damage kept off that blow, by whatever
+  prevents it, rounded down a blow: what a lower damage received keeps off (Hardened Light), the
+  whole blow a Barrier negates, what armour takes off what passes the shield; never what the
+  shield soaks. It goes as its machine's next turn starts.
+- **Parry** (buff, from Buckler Up): every hit of the next weapon its machine fires deals a point
+  more a stack, its area's hits too. That weapon lifts it, equipment leaving it, and it goes as
+  its machine's turn ends if no weapon fires. The die shows it in the weapon's passive box, never
+  in its number.
 - **Empowered** (buff, Rally): lands on every foe on the field the moment the rally does, its
   rallier too, the rally's value in stacks, and every blow the foe lands hits a point harder a stack, each
   strike of its move, as a machine's weapon does. It halves as its own turn ends, its action done, rounded down,
   as a machine's does at the player's, and skips the halving while a machine carries Essence Flare, as a machine's
-  does: no move spends it, a special or a Suppress takes none of it, and a
-  countdown still gathering carries what stands to the blow it lands. A foe acting after the
+  does: no move spends it, and a special or a Suppress takes none of it. A foe acting after the
   rallier hits harder this turn and carries half on; one that has acted has had this turn's
   halving, so its next blow has the whole rally; the rallier's own share halves at once, its
   turn ending on the rally. A rally says 2 at the least (below); each rally's grant adds. An intent counts the rallies on their way to a blow this round, those of the ralliers acting
   before it, each from a rallier alive and not Suppressed, so it
-  drops the moment the rallier is killed, Suppressed or Disrupted; a countdown still gathering
-  shows what it would deal now, at the fight as it stands, never a rally of a round before it
-  lands, nor a halving to come. The foe wears the coming Empowered as a preview chip on a dashed edge, its opacity
+  drops the moment the rallier is killed, Suppressed or Disrupted; an intent shows what it would
+  deal now, at the fight as it stands, never a halving to come. The foe wears the coming Empowered as a preview chip on a dashed edge, its opacity
   pulsing on the gauges' clock, until it lands; a foe whose move shows no blow wears none.
 - **Enraged** (buff, a rage: the Goblin Nob's, its own from the fight's start): while the foe
   stands, every shield, vent or equipment entry the team spends lays its rage in stacks on it,
@@ -1227,17 +1239,16 @@ On a foe:
   back up once, whole, in its own slot, unless it self-destructed: once the spend that felled
   it is done, or at once to a tick; its round is over, as a split's half's is, and it comes back
   with no Mine. A Purge on the hit that fells it strips it first.
-- **Aloft** (buff, the Roc's while its Stoop gathers; a working name): the foe is out of the
-  team's reach. No die may be dropped on it, as a spend's target or a Swap's second, and
-  nothing a spend lands with no aim reaches it either: a neighbour's Spread, a blow or a mark
-  at every foe, Chain's ping, a Mine's blast beside it, a web's catch, a spill or a shove
-  from the foe in front. What it carries is its own, which is what parts it from Phased: its
-  Ablate and Vitriol tick and damage it, a web on it bursts on it and a Mine on it blows on
-  it. It begins as the move begins to gather, in the enemy's turn of the round it was
-  announced, so that round is the window: a kill, a Suppress, a Disrupt, or a burn laid to run
-  while it is up. Nothing breaks off the climb once it is up. It ends as the move lands. A web
-  it carried up holds the move a round, and the climb with it. The foe is drawn as what no die
-  reaches is, faint under a dashed edge, higher over its shadow.
+- **Aloft** (buff, a climbing foe's: the Rocs' Stoop, the Lancer's Jump; a working name): the foe
+  is out of the team's reach. No die may be dropped on it, as a spend's target or a Swap's
+  second, and nothing a spend lands with no aim reaches it either: a neighbour's Spread, a blow
+  or a mark at every foe, Chain's ping, a Mine's blast beside it, a web's catch, a spill or a
+  shove from the foe in front. What it carries is its own, which is what parts it from Phased:
+  its Ablate and Vitriol tick and damage it, a web on it bursts on it and a Mine on it blows on
+  it. It begins as the move climbs, in the Sprites' turn of the round it was announced, and ends
+  after the move hits the next turn (After Hit). Nothing breaks off the climb once it is up; a
+  stun it carries up, a web's, holds the move a round, and the climb with it. The foe is drawn as
+  what no die reaches is, faint under a dashed edge, higher over its shadow.
 - **Numbed** (buff): the rounds until one stun lands. A stun on a Numbed foe strips a stack and
   lands nothing, so a foe with Numbed N takes N+1 stuns in a round. As a stunned foe recovers it
   gains its stun resist in stacks (content's `resist`; by its kind when content says none: 1, a
@@ -1443,7 +1454,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   the same special twice running while anything else is open. The foes announce in the order
   they strike, each reading the moves already out: a reroll drain is no move a foe may announce
   once the drains already out take every reroll a round gives, so the field never announces more
-  than two (a drain held by a Suppress, still gathering, or its foe destroyed counts nothing; a
+  than two (a drain held by a Suppress or its foe destroyed counts nothing; a
   Disrupt reads the same, and finds such a foe nothing else to do). A move without a condition
   fires on its weight; the conditions read the foe's own side or what its move needs: below
   half, hurt, a foe behind it, another foe on the field, one
@@ -1453,38 +1464,46 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   Ability on its chip) announces its blow alone while a buff stands on it or a move announced
   ahead of it this round will lay one on it (a wall beside it, a brace, a rally or a Ward on
   every foe), and anything but its blow while none does. No foe flees the field but a loot-runner whose prize goes with it (the
-  one shape a flee may take; none is built, and no move flees). A move may
-  carry a countdown: it gathers, landing that many rounds after it is announced, and nothing
-  hits meanwhile; its pick holds while the machine stands; Suppress holds it a round, Disrupt
-  breaks it off, and the foe stays on the field. A blow that gathers one round may climb (the
-  Rocs' Stoop): its foe is Aloft while it gathers (Aloft, above), on the field and out of the
-  team's reach, where no Suppress or Disrupt finds it. A move may name a follow-up: once it lands, the
+  one shape a flee may take; none is built, and no move flees). A move lands the round it is
+  announced: none winds up where it can be hit, a turn taken off in reach being a round the
+  player plays in safety. A blow may climb (the Rocs' Stoop, the Lancer's Jump): announced on the
+  ground it draws no pick and lands nothing, and as its turn comes its foe gains Aloft (Aloft,
+  above); the next round the move holds, its pick drawn then, and it hits and comes down. The
+  round it is announced is the window: a kill, a Suppress or a Disrupt there takes the climb and
+  the hit with it. A blow may come by a Countdown instead of the roll, where it is thematic and
+  really lethal (the Obsidian Tyrant's Firestorm, the Balloon's Self-Destruct): a count on a chip,
+  begun the first Round Start the move's condition holds with no count running, at the move's
+  count; a stack goes each Round Start after while the foe acts as ever, and at 0 the move is its
+  move that round. Used, the count is done, to begin again the next Round Start its condition
+  holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun
+  holds the counted move a round, and so does a Disrupt where it lands (it lands on no foe immune
+  to it: An immunity, below, the Tyrant through Firestorm). A move may name a follow-up: once it lands, the
   move it names is its foe's next round's intent (the Matador's Red Capote, then Andalucia); a
   follow-up comes only that way, never by the roll, and a Suppress on the first move, or a
   Disrupt that turns it, means it never comes; once announced it cannot be Disrupted, only
-  Suppressed (its chip says it is committed and that no Disrupt turns it, and a Disrupt held
-  over the foe shows its chip struck through), so the first move is the window. It is the
-  engine's pattern and no term of the player's list: a move's readout says what it names next,
-  and nothing calls it a follow-up. A borrowed swing with nothing taken is no follow-up, and the
+  Suppressed, so the first move is the window. Nothing says a pair: no readout names what follows
+  or what it follows, and no chip says it is committed, the pattern the player's to learn. A move
+  may be locked behind an Approach (the Pilgrim's Chef's Knife): its foe opens the fight with that
+  many stacks, a stack going at the Resolve of each move it makes, and at none the move unlocks
+  and is the only move it makes after. A borrowed swing with nothing taken is no follow-up, and the
   roll decides. A swallow is never drawn while fewer than two machines stand
   in the fight, whatever its reach, nor while none stands in its reach, nor a merge while nothing of its kinds stands on the field, nor an Expose while
   another foe's is out this round or a machine stands Exposed: one machine at a time, and the
   whole field's fire every other round at the most.
 - **Its target**, for a move aimed at one machine, drawn as the round opens and shown as its
   arrow: any machine, level, unless the move carries a word for whom it goes for. The words
-  are the strongest and the weakest (the most and the least hull and shield together), the
+  are the sturdiest and the flimsiest (the most and the least Shield and Hull together), the
   hottest (the most heat) and the most buffed (the most stacks of buffs). A tie is drawn level
   among the tied, so a field that is level picks anyone and no word falls back on another.
   The word is the move's: a foe has none of its own, and one may carry a seeking breath and a
   plain claw. The Red Dragon's Breath and the Black Mage's Fire and Flare go for the hottest
-  and the Djinn's Unmake for the most buffed; no move carries the strongest or the weakest
+  and the Djinn's Unmake for the most buffed; no move carries the sturdiest or the flimsiest
   yet. A move at every machine or at nobody (a brace, a regrow, a rally, a scorch all) draws no
-  pick and shows no arrow. A
+  pick and shows no arrow; one on one of its own draws its pick there (below). A
   machine that stands Exposed comes before every word (Exposed, above). The
   foes pick in the order they strike and never over-commit: a machine the blows already picked
   would wreck through its shield and armour is passed over while another stands (a blow at
-  every machine counts on each; a special, a suppressed foe and a countdown still gathering
-  count nothing). The pick is a commitment, smart as it is made and never after (Slice and Dice's model): during the player's turn it moves only by a Lure, by the
+  every machine counts on each; a special and a suppressed foe no cleanse frees count nothing). The pick is a commitment, smart as it is made and never after (Slice and Dice's model): during the player's turn it moves only by a Lure, by the
   machine leaving the fight (Swallowed), or by a Disrupt whose foe finds its machine
   gone or out of the fight; a machine Phased as the round ended is out of the picks the next
   round opens with for every foe that is not Phased, such a foe's carried pick drawn again and
@@ -1493,6 +1512,16 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   so the player can tell the pick it
   will make, and the round preview shows it. The preview never moves a pick: a foe aimed at a machine the round will wreck stays
   aimed at it, and the preview shows where its blow lands after.
+- **A pick among its own**: a heal, a cleanse or a revive an ally picks the foe it lands on as
+  the round opens, by its own word (the most hurt, the most marked, the heaviest-hitting party
+  member not yet readied), a move with several of them on one pick (the Cleric's Cure). The foes
+  pick in the order they strike and never double up: a heal passes over a foe the heals ahead of
+  it fill, a cleanse over a foe another cleanse takes, a revive over another's pick, so a move
+  with none left for it is not cast; no pick falls on a Phased foe but a Phased caster's. The pick moves only in the
+  player's turn, drawn again by its word when its foe falls or leaves the field, or for the new
+  move a Disrupt turns it to; in the foes' turn it holds, and a pick that falls there takes the
+  move with it. A Cleanse whose pick carries nothing lands on it all the same. Its line runs from
+  the caster's feet to the top of its pick, drawn as an intent's.
 - **A blow** is the move's number, the foe's base attack times the move's factor, rounded to
   the nearest whole, plus its adds: its Empowered, its swarm for each other live foe of its
   type and its grudge (its number for every foe the team has killed this fight, every fall but a
@@ -1527,10 +1556,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
 - **An immunity** is a foe's own Ability, a chip on it that no Purge reaches, given case by
   case to a foe whose fight needs it: one thing of the team's that never lands on it. A foe
   immune to Suppress is never stunned, by a die, a web's burst or a Paradox, and gains no
-  Numbed for it (the Pilgrim). A foe immune to Disrupt while a move gathers is not turned
-  from that move, from the round it is announced to the round it lands, and a Suppress
-  still holds it a round (the Obsidian Tyrant through Firestorm, the Ruby Colossus through
-  Ultima). The die's own mark is struck over a foe it will do nothing to.
+  Numbed for it (the Pilgrim). A foe immune to Disrupt while a move is its move is not turned
+  from that move, and a Suppress still holds it a round (the Obsidian Tyrant through
+  Firestorm, the Ruby Colossus through Ultima). The die's own mark is struck over a foe it will do nothing to.
 - **A drain** is no rider: it is a foe's own Ability, a chip on it that no Purge reaches (the
   Vampire Lord's). Every blow it lands, whatever the move, regrows it by what the blow took
   from the hull, no more than the machine had, so a shield starves it; it lays nothing on the
@@ -1565,11 +1593,11 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   comes only as Collect's follow-up, only while he holds something, and the swing spends it. A
   Ward turns the jam and the take away together.
 - **A special** stands in the blow's place as a move's first step, or follows it as a later one: brace (Armoured, its value in stacks, an armour point each, until the
-  foes' next turn opens), recover (regains its value, itself), heal (the most hurt of its own, itself included, regains its
+  foes' next turn opens), recover (regains its value, itself), heal (its pick, the most hurt of its own as the round opens, itself included, regains its
   value), brace all (the same on every foe in the fight, on the same clock), brace beside (the
   same on itself and on every foe beside it in its rank, a massive foe in a column beside it
   among them, so walls raised side by side add: the goblins' Shield Wall), revive once,
-  revive an ally (Undying on one of its own, never itself, not readied already: a
+  revive an ally (Undying on its pick, one of its own as the round opens, never itself, not readied already: a
   party member first, the heaviest hitter among them, then the rest of its own the same way),
   summon,
   rally (Empowered at its value on every foe on the field, itself too, at once), golden (the rage: Golden for the rounds it says, 1 to 5 and three unsaid, no value; only while calm), drain rerolls, ablate (stacks of Ablate on one machine), Brittle (stacks of Brittle on one
@@ -1579,9 +1607,10 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   jam, purge (Purge N: N stacks off every buff, for good, whatever
   granted it; the Djinn's Unmake at 1; never a last act's), cleanse
   (every mark the team laid, Ablate, Brittle, Cryo, Vitriol, Shocked, Exposed, the Web Bomb, the Paradox
-  and a Mine, and its stun, Suppressed, off the most-marked of its own, itself included, the
-  first in strike order on a tie, so a cleanser who acts before a stunned ally frees it to act;
-  never Numbed; cast where one of its own carries a mark), barrier (a
+  and a Mine, and its stun, Suppressed, off its pick, the most-marked of its own as the round
+  opens, itself included, the first in strike order on a tie, so a cleanser who acts before its
+  stunned pick frees it to act; never Numbed; cast where one of its own carries a mark no other
+  cleanse takes), barrier (a
   Barrier on itself), phase (the wait for Phased on itself: Phased, above), regenerate (Regenerating, its value in stacks, on itself), ward all (a Ward on
   every foe on the field, itself included), prime (Primed, its value in stacks, on every other foe on the
   field, at once), swallow (its machine Swallowed for its rounds, never the last machine in the
@@ -1634,7 +1663,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   its Empowered halves; its Sapped goes; its Numbed loses a stack. A
   suppressed foe does nothing and its turn ends the same way, its Suppress spent and its stun
   resist landing as Numbed. A foe with no machine to strike (every one fallen or out of the fight) loses its blow
-  alone: its countdown gathers, a special or a step on its own side acts, and the turn goes on to the foes
+  alone: a special or a step on its own side acts, and the turn goes on to the foes
   after it.
 - **A split** (the Gel): a dead Gel splits into two Half-Gels (one deep) once the spend that
   felled it is done, or at once to a tick, standing as a
@@ -1720,10 +1749,10 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
 - Conditions: the reach is direct or
   indirect; the target carries a debuff; an ally is in the fight; the component carries a tag;
   the target shows no intent on this machine (the funnel-web's: a foe shows intent as its
-  arrow is drawn, on its pick or on every machine, a gathering countdown included, and none
-  when aimed at another machine, Suppressed, or on a special that acts on nobody in
-  particular; read at the spend, before the spend's own riders, each foe reached judged
-  alone); the rank the spend is aimed at (the Cottonmouth's grants, judged on the aim), and on
+  arrow is drawn, on its pick or on every machine, and none
+  when aimed at another machine, Suppressed with no cleanse to free it first, or on a special
+  that acts on nobody in particular; read at the spend, before the spend's own riders, each foe
+  reached judged alone); the rank the spend is aimed at (the Cottonmouth's grants, judged on the aim), and on
   an attack's own effects the rank of each foe struck with the spend's reach beside it (the Ram
   Frame's Direct blows at the front rank, the Artillery Rangefinder's Indirect blows at the
   back, a point each); the striker carries a status (the Prairie Dog's fight
@@ -1986,7 +2015,7 @@ a stat.
   by the share still standing: its rating's strike times the heads it holds over the heads it took the
   field with, rounded down, at least 1; grown past that count, its rating and no more. The gate is the look
   and the bar's name; the whole wall is the target, so no line plugs it.
-- **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, weakest, strongest or slowest; never
+- **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, flimsiest, sturdiest or slowest; never
   the Prairie Dog, never a machine another hunter already hunts), keep it while it stands, and
   walk to stand beside it; a hunter that finds every machine hunted pushes for the wall
   as a pusher does until one is free, and turns on it then (the log says so). One hunter a
@@ -2176,6 +2205,11 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   squad slots; the first battle is fought by those three and brings the fourth machine (The
   first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the six of tier
   zero the game deals.
+- **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
+  name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
+  battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
+  and offers the same, and the harness fields none twice. Sprites come in any number. The
+  balance runner may field a repeated chassis as a what-if, never by default.
 - **The first battle** is the Meadow's, and a run opens on it: a forced choice of city, no
   turn passed before it is fought. The first rifts are the opening domain's, the one content
   marks (a domain's `opening`; with none marked they roll as any other), so the two first
@@ -2317,7 +2351,7 @@ and nothing scales a pack.
   has none its pushing patrols and formations by their ratings); `lead`, a foe id in
   the grid whose sprite the pack wears, an elite composition's its elite (absent: the first in
   reading order, front left to right, then back); `hunts`, the caveat its pack hunts by
-  (nearest, weakest, strongest or slowest; absent: it pushes), never on an escort, which
+  (nearest, flimsiest, sturdiest or slowest; absent: it pushes), never on an escort, which
   walks with its boss; a foe carries no hunt and no ring; `ramp`, `[lo, hi]`, the
   Convergences it is dealt at, both held (absent: every one): a battle, the quick campaign and the
   Fractures' elites deal only the compositions whose gate holds their ramp, and where a domain's

@@ -91,7 +91,7 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 			out.append(marked(text_line("state", str(st[0])), [st[1]]))
 		else:
 			out.append(text_line("state", str(st)))
-	var codex := str(comp.get("codex", ""))
+	var codex := Templates.with_self(str(comp.get("codex", "")))   # {self}: the Frame whose die it is, by name (Templates.self_name)
 	if not codex.is_empty():
 		out.append(text_line("codex", codex))
 	out.append_array(effects_of(f, shown, base, cooldown))
@@ -125,6 +125,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	# it is spent on.
 	var main := mark(Glyphs.primary_for(f), Palette.HUD, false)
 	var star := mark("star", Glyphs.colour_for("star"))
+	var does: Dictionary = {}   # what a buff does, a line of its own under its target (rule 18)
 	if f.kind == Face.Kind.BLANK:
 		# The title names what was there; the line says what the blank does.
 		if f.empty:
@@ -148,34 +149,43 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 				_trend(blow, n, base.power)
 				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": blow}) + strikes, "attr"), [main]))
 		Face.Kind.BUFF:
+			# Its kind by its name, the word a Sprite's buff move says (Ryan's mark of 28 November, the
+			# text standard's rule 18: "Attack N, Buff or Debuff, the same three words on both sides");
+			# what it does is a line of its own under its target (does).
+			out.append(marked(parts_line("effect", Templates.parts("kind.buff"), "attr"), [main]))
 			if f.act_again:
-				out.append(marked(text_line("effect", capital(Templates.say("rule.act_again")), "attr"), [main, star]))
+				does = marked(text_line("effect", capital(Templates.say("rule.act_again")), "kw"), [star])
 			elif f.turns_die:
-				out.append(marked(text_line("effect", capital(Templates.say("rule.turns_die")), "attr"), [main, star]))
-			elif f.buff_status.is_empty():
-				# A buff that grants no status (the Retrocausal Shroud, the Immelmann Booster): its
-				# kind alone, as a debuff's line is, its keywords and its rules saying what it does.
-				out.append(marked(parts_line("effect", Templates.parts("kind.buff"), "attr"), [main]))
-			else:
+				does = marked(text_line("effect", capital(Templates.say("rule.turns_die")), "kw"), [star])
+			elif not f.buff_status.is_empty():
+				# A buff that grants no status (the Retrocausal Shroud, the Immelmann Booster) is its kind
+				# alone, as a debuff's line is, its keywords and its rules saying what it does.
 				var st: Dictionary = Effects.STATUS.get(f.buff_status, {})
+				var status_name := str(st.get("name", f.buff_status))
 				# What a buff grants against the component's own; one that spends a count for its
 				# stacks (the Quintessence Tap) grants what it would take now, its own rule and no change
 				# a live source made, so its number reads plain.
 				var own_stacks := f.buff_stacks if not f.spends.is_empty() or f.passes_heat else base.buff_stacks
-				var line := Templates.parts("readout.grants", {"status": str(st.get("name", f.buff_status)), "n": num(str(f.buff_stacks), f.buff_stacks, own_stacks)})
+				var stacks := num(str(f.buff_stacks), f.buff_stacks, own_stacks)
+				# Whom first, then what it gains, the number first (rule 16: "The target gains 2
+				# Empowered"); a targeting mode over every Frame names its group by its term.
+				var line := Templates.parts("readout.grants", {"status": status_name, "n": stacks})
+				if f.targets == Face.Target.EVERY_ALLY or f.targets == Face.Target.EVERY_OTHER_ALLY:
+					var group := "every_ally" if f.targets == Face.Target.EVERY_ALLY else "every_other_ally"
+					line = Templates.parts("readout.grants_group", {"group": str(ContentDB.load_default().vocabulary.get(group, {}).get("name", group)), "status": status_name, "n": stacks})
 				# Phased lands as the round ends (Ryan, 15 November: "all sources of Phased should say 'at
 				# the end of this round, grant Phased'"), save in the trial that grants it at once.
 				if f.buff_status == "phased" and not Skirmish.phase_at_once:
-					line = Templates.parts("readout.grants_round_end", {"status": str(st.get("name", f.buff_status))})
+					line = Templates.parts("readout.grants_round_end", {"status": status_name})
 				if f.buff_rounds > 1:
 					line.append(word(Templates.say("count.rounds", {"n": f.buff_rounds})))
-				# The status's chip beside the equipment's mark, as the die's rail carries it with its
-				# stacks (DieFaceView.status_chip): the word itself wears no second icon.
+				# The status's chip at the line's head, as the die's rail carries it with its stacks
+				# (DieFaceView.status_chip): the words themselves wear no second icon.
 				var granted := DieFaceView.status_chip(f)
-				var heads := [main] + ([mark(Terms.glyph(granted), Terms.colour(granted))] if not granted.is_empty() else [])
 				if not granted.is_empty():
-					line[0] = _bare(line[0])
-				out.append(marked(parts_line("effect", line, "attr"), heads))
+					for p in line:
+						_bare(p)
+				does = marked(parts_line("effect", line, "kw"), [mark(Terms.glyph(granted), Terms.colour(granted))] if not granted.is_empty() else [])
 		Face.Kind.SHIELD:
 			if f.fills_shield:
 				out.append(marked(text_line("effect", capital(Templates.say("entry.fills_shield")), "attr"), [main, star]))
@@ -235,6 +245,8 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	if not aim.is_empty():
 		marked(target, [mark(aim, Palette.HUD, false)])
 	out.append(target)
+	if not does.is_empty():
+		out.append(does)
 	var land: Array = []   # how it lands
 	var lays: Array = []   # what it leaves on each foe hit
 	var after: Array = []  # Rapid's or Instant's turn
@@ -249,9 +261,15 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		if Face.KEYWORD_STATUS.has(k):
 			var field: String = {Face.Keyword.ABLATE: "ablate", Face.Keyword.CRYO: "cryo", Face.Keyword.BRITTLE: "brittle", Face.Keyword.SAP: "sap", Face.Keyword.INVERT: "invert"}.get(k, "")
 			var numbered := not field.is_empty() and int(f.get(field)) > 0
-			var where := word(gate if not gate.is_empty() else Templates.say("readout.on_hit"))
-			var parts := Templates.parts("readout.apply_n", {"keyword": label, "n": num(str(f.get(field)), int(f.get(field)), int(base.get(field))), "where": where}) if numbered \
-				else Templates.parts("readout.apply", {"keyword": label, "where": where})
+			var n: Dictionary = num(str(f.get(field)), int(f.get(field)), int(base.get(field))) if numbered else {}
+			# The line is its chip on the die (Ryan's mark of 28 November, the text standard's rule 19:
+			# "Apply Ablate 2 on hit" became "Ablate 2"); a gate, the entry's own rule, says where it lands.
+			var parts: Array
+			if gate.is_empty():
+				parts = Templates.parts("term.count", {"term": label, "n": n}) if numbered else [word(label)]
+			else:
+				parts = Templates.parts("readout.apply_n", {"keyword": label, "n": n, "where": word(gate)}) if numbered \
+					else Templates.parts("readout.apply", {"keyword": label, "where": word(gate)})
 			_bare(parts[0])
 			lays.append(marked(parts_line("effect", parts, "kw"), chip))
 		elif Face.ACT_AGAIN_KEYWORDS.has(k):
@@ -380,6 +398,7 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var word_for := "" if aim.is_empty() else (Templates.say("aim." + aim) if Templates.has("aim." + aim) else aim)
 	var at_target := "" if target.is_empty() else (Templates.say("move.target_aimed", {"target": target, "aim": word_for}) if not word_for.is_empty() else target)
 	var everyone := str(db.vocabulary.get("all", {}).get("name", "all"))   # the term, so it reads as one (Terms)
+	var falls := str(a.get("id", "")) == "last_act"   # its Last Gasp, used when it is defeated
 	if Foe.is_attack_action(a):
 		var line := Templates.parts("kind.attack", {"n": num(str(dmg), dmg, own) if live else str(dmg)})
 		if not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a))):
@@ -394,6 +413,8 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(parts_line("effect", line, "attr"))
 		if Array(a.get("keywords", [])).has("all"):
 			out.append(text_line("effect", Templates.say("move.target", {"whom": everyone}), "attr"))
+		elif falls:
+			out.append(text_line("effect", Templates.say("move.target", {"whom": Templates.say("foe_target.killer")}), "attr"))   # a Last Gasp at one Frame lands on its killer
 		else:
 			out.append(text_line("effect", Templates.say("move.target", {"whom": at_target if live and not target.is_empty() else _anyone(word_for)}), "attr"))
 	else:
@@ -402,8 +423,12 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		var whom := ""
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
+		elif key == "any_machine" and falls:
+			whom = Templates.say("foe_target.killer")   # a Last Gasp at one Frame lands on its killer (the term's tip)
 		elif key == "any_machine":
 			whom = at_target if live and not target.is_empty() else _anyone(word_for)
+		elif live and not target.is_empty() and Foe.ALLY_PICKED.has(str(a.get("effect", ""))):
+			whom = target   # in a fight, its pick among its own, drawn as the round opened (26 November)
 		else:
 			whom = Templates.say("foe_target." + key)
 		out.append(text_line("effect", kind, "attr"))
@@ -412,17 +437,16 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(text_line("effect", Templates.say("move.last_act"), "attr"))   # its last act (15 October)
 	if bool(a.get("once", false)):
 		out.append(text_line("effect", Templates.say("move.once"), "attr"))   # a special used once (30 October)
+	if Foe.climbs(a):
+		out.append(text_line("effect", Templates.say("move.climbs"), "attr"))   # a climb (29 November): Aloft on the ground, the hit the next turn
 	var count := Foe.countdown_of(a)
 	if count > 0:
-		var left := f.charge if live and f.gathering() and f.pending.get("id", "") == a.get("id", "") else count
+		# A move a Countdown counts toward (29 November): the stacks it starts at, or in a fight the
+		# stacks left while its count runs.
+		var left := f.charge if live and f.counting() and str(f.pending.get("id", "")) == str(a.get("id", "")) else count
 		out.append(text_line("effect", Templates.say("move.countdown", {"n": left}), "attr"))
-	# A follow-up (30 October): the pair says itself, so the second never reads as a move of the roll.
-	var follows := str(a.get("then", ""))
-	if not follows.is_empty():
-		out.append(text_line("effect", Templates.say("move.then", {"move": _move_name(f, follows)}), "attr"))
-	for o in f.actions:
-		if str(o.get("then", "")) == str(a.get("id", "")) and not str(a.get("id", "")).is_empty():
-			out.append(text_line("effect", Templates.say("move.only_after", {"move": str(o.get("name", ""))}), "attr"))
+	# A follow-up pair says nothing of itself (Ryan, 29 November, of the "Then" line and the Committed
+	# chip: "Drop both"): the rhythm is the player's to learn, each move's intent shown in its round.
 	var whens := Foe.whens_of(a)
 	if not whens.is_empty():
 		var said := ""
@@ -437,9 +461,11 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		if Foe.NUMBERED_RIDERS.has(str(k)):
 			label = Templates.say("term.count", {"term": label, "n": f.rider(a, str(k))})
 		out.append(text_line("effect", label, "kw"))
+	# Its line is its rule (Ryan's mark of 28 November, the text standard's rule 27), one effect a
+	# line (rule 24): a line break in the move's text starts the next.
 	var text := str(a.get("text", "")).replace("{damage}", str(dmg)).replace("{value}", str(int(a.get("value", 0))))
-	if not text.is_empty():
-		out.append(text_line("rule", text, "rule"))
+	for line in text.split("\n", false):
+		out.append(text_line("rule", line, "rule"))
 	return out
 
 

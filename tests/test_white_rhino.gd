@@ -525,8 +525,9 @@ func test_the_held_sprite_is_isolated_from_its_own_side_both_ways() -> void:
 	sk._foe_acts(held, null, {"effect": "rally", "value": 2})
 	assert_true(Effects.stacks_of(held, "kindled") > 0, "its own Empowered lands on itself")
 	assert_eq(Effects.stacks_of(other, "kindled"), kindled_other, "and on nobody else")
-	# Its own Cleanse lifts its own field.
+	# Its own Cleanse lifts its own field: its pick, drawn as the round opens, is itself.
 	assert_eq(sk.cleanse_target(held), held, "its Cleanse finds itself")
+	held.ally_pick = sk.cleanse_target(held)
 	sk._foe_acts(held, null, {"effect": "cleanse"})
 	assert_eq(Effects.sealed_to(held), -1, "and lifts its own field")
 
