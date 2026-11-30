@@ -1773,6 +1773,8 @@ func _validate_vocabulary(errs: Array[String]) -> void:
 					errs.append("vocabulary %s: glossary names %s, no status" % [id, g])
 				elif host.has("glossary"):
 					errs.append("vocabulary %s: glossary names %s, a status the list does not hold" % [id, g])
+				elif str(host.get("name", "")) != str(e.get("name", "")):
+					errs.append("vocabulary %s: merged into %s, it wears that status's name, %s (Ryan, 30 November: \"rename them all\")" % [id, g, host.get("name", "")])
 				if not ["keyword", "foe"].has(str(e.get("category", ""))):
 					errs.append("vocabulary %s: only a keyword is listed with the status it lays" % id)
 			else:

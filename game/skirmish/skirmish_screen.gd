@@ -1748,7 +1748,7 @@ func _foe_abilities(foe: Foe) -> Array:
 			continue
 		var held = foe.immune[what]
 		var tail := "" if held is bool else " while %s is its move" % EntryReadout._move_name(foe, str(held))
-		rows.append(["lock", "", ("Ability, Immune: no Suppress lands on it%s" if what == "suppress" else "Ability, Immune: no Disrupt turns it%s") % tail, _foe_chip_colour("guarded"), "ability"])
+		rows.append(["lock", "", ("Ability, Immune: no Suppressed lands on it%s" if what == "suppress" else "Ability, Immune: no Disrupt turns it%s") % tail, _foe_chip_colour("guarded"), "ability"])
 	if Effects.has(foe, "guarded"):
 		# A boss in parts (15 October): the lock while its parts stand, so the zero its die
 		# shows has a reason on the foe itself.

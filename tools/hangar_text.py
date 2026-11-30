@@ -50,7 +50,7 @@ FILES = ["vocabulary", "chassis", "components", "modules", "foes", "factions", "
 KINDS = [
     {"id": "term", "label": "Keywords and statuses", "group": "category",
      "what": "A term's entry: the rule as the player reads it.",
-     "where": "The tip a tap on the term opens over any text, and a status chip's meaning. The keywords list in the pause menu holds the shared ones: a piece's own term, a boss's, a family's and a spoiler stay out (the vocabulary's glossary, since 30 November), and a keyword that lays a status is merged into that status's entry, its line on top as a block under its name."},
+     "where": "The tip a tap on the term opens over any text, and a status chip's meaning. The keywords list in the pause menu holds the shared ones: a piece's own term, a boss's, a family's and a spoiler stay out (the vocabulary's glossary, since 30 November), and a keyword that lays a status wears its name and is merged into its entry, its line on top."},
     {"id": "chassis_codex", "label": "Chassis codex", "group": "maker",
      "what": "A machine's history, in its maker's voice.",
      "where": "The codex (a double-tap on a machine), under its name and designation."},

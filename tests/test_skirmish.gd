@@ -1431,7 +1431,7 @@ func test_a_gated_suppress_lands_only_where_its_gate_holds() -> void:
 	assert_true(sk.assign(0, plain), "spent on the plain foe")
 	assert_false(Effects.has(plain, "suppressed"), "the gate is shut: no stun")
 	assert_eq(plain.hp, 97, "the blow lands all the same")
-	assert_true("\n".join(sk.log).contains("suppress does not land"), "the log says so")
+	assert_true("\n".join(sk.log).contains("Suppressed does not land"), "the log says so")
 	assert_true(sk.assign(1, marked), "spent on the foe carrying Brittle")
 	assert_true(Effects.has(marked, "suppressed"), "the gate is open: stunned")
 	assert_true(sk.assign(2, fresh), "a spend that lays Brittle itself")
@@ -3769,7 +3769,7 @@ func test_a_passive_may_grant_a_keyword_and_the_entry_wears_it() -> void:
 	assert_false(gun.has(K.SHOCK), "the die's own entry is untouched")
 	assert_true(Effects.effective_face(m, gun).has(K.SHOCK), "but the machine spends it with the keyword")
 	assert_true(sk.shown_face(sk.mechs[0], gun).has(K.SHOCK), "and sees it on the die")
-	assert_eq(Effects.explain(m, gun), ["gains shock (Juggernaut Drive)"], "the die row says where it came from")
+	assert_eq(Effects.explain(m, gun), ["gains Shocked (Juggernaut Drive)"], "the die row says where it came from")
 	sk.assign(0, sk.front[0])
 	assert_true(Effects.has(sk.front[0], "shocked"), "the plain gun left its foe Shocked")
 	# A support keyword is never granted to an attack, nor an attack keyword to a shield.
@@ -5118,7 +5118,7 @@ func test_a_shocking_weapon_leaves_a_charge_its_own_blow_never_spends() -> void:
 	sk.add_foes([g1, g2])
 	sk.begin()
 	sk.start_round()
-	assert_eq(tesla.describe(), "20 Shock Spread 10", "the keywords read on the entry, Spread's number with it")
+	assert_eq(tesla.describe(), "20 Shocked Spread 10", "the keywords read on the entry, Spread's number with it")
 	assert_true(sk.assign(0, sk.front[0]), "A punches the first ghoul")
 	assert_eq(sk.front[0].hp, 480, "the blow itself lands plain")
 	assert_true(Effects.has(sk.front[0], "shocked") and Effects.has(sk.front[1], "shocked"), "and every foe it reached is Shocked, the spread's neighbour too")
@@ -8164,7 +8164,7 @@ func test_a_grant_scoped_to_one_piece_holds_on_it_alone_while_sealed() -> void:
 	assert_eq(Effects.stacks_of(sk.front[3], "cryoed"), 0, "the foe past the neighbours, nothing")
 	assert_true(Effects.is_sealed(m), "a lure leaves the seal as it is")
 	var notes := Effects.explain(m, lure)
-	assert_true(notes.has("while sealed: gains spread (Lockdown)"), "the entry's row says the grant with its condition: %s" % str(notes))
+	assert_true(notes.has("while sealed: gains Spread (Lockdown)"), "the entry's row says the grant with its condition: %s" % str(notes))
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 2
@@ -11510,7 +11510,7 @@ const MUSTER := {"id": "deck", "name": "Deck", "description": "", "effects": [{"
 func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() -> void:
 	var flare := Face.attack(0, I, [K.EXPOSE])
 	flare.charged = {"muster": 1, "keywords": ["suppress"]}
-	assert_true(flare.has_unique_rule() and flare.describe().contains("a muster: Indirect Expose Suppress"), "the entry prints both forms")
+	assert_true(flare.has_unique_rule() and flare.describe().contains("a muster: Indirect Exposed Suppressed"), "the entry prints both forms")
 	var sk := Skirmish.new(1, 2)
 	var m := _mech("Carrier", Die.of([flare, Face.attack(10, L)]), 40, 100)
 	m.grant_passive(MUSTER)
@@ -12263,7 +12263,7 @@ func test_a_numbered_grant_sets_the_keywords_number() -> void:
 	assert_eq(sk.shown_face(ms, heavy, mid).cleave, 7, "a Spread 9 leaves the drum at the drum's 7 too: the drum's shape, never the higher")
 	var plain := sk.shown_face(ms, ms.die.faces[2], sk.back[1])
 	assert_true(plain.has(K.PENETRATE) and plain.penetrate == 7 and not plain.has(K.CLEAVE), "a plain gun at the back punches through at the drum's 7")
-	assert_eq(Effects.effect_text(DRUM_PASSIVE["effects"][2]), "aimed at the front rank: gains spread 7", "the grant's text carries its number")
+	assert_eq(Effects.effect_text(DRUM_PASSIVE["effects"][2]), "aimed at the front rank: gains Spread 7", "the grant's text carries its number")
 
 
 ## The drum's shape is the shot's whole (Ryan, 29 November: "the drum should always be ignoring
@@ -12978,7 +12978,7 @@ func test_the_shroud_cleanses_a_machine_and_disrupts_every_foe_aiming_at_it() ->
 func test_sap_lays_sapped_and_rides_beside_a_purge() -> void:
 	var emitter := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["dispel", "sap"], "dispel": 1, "sap": 1})
 	assert_eq([emitter.sap, emitter.has(Face.Keyword.SAP)], [1, true], "Sap 1 parsed")
-	assert_true(emitter.describe().contains("Sap 1"), "and said")
+	assert_true(emitter.describe().contains("Sapped 1"), "and said")
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("Baboon", Die.single(emitter), 40, 1000))
 	var foe := _archer(500, 3)

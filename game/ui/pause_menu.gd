@@ -471,8 +471,9 @@ const STATUS_GROUPS := [["", "STATUSES"], ["buff", "BUFFS // A PURGE TAKES THEM"
 ## mechanic. It also spoils hidden or undiscovered content"): a term whose vocabulary entry sets
 ## `glossary` false stays out, its tip still opened by its chip and its name, and a keyword that
 ## names the status it lays is merged into that status's entry, one name for both (his "merge the
-## 'one thing listed twice'"): the keyword's lines on top, as a block under its name, then the
-## status's own. Each entry is [name, its lines, id, the keywords merged into it].
+## 'one thing listed twice'"; "rename them all. Then the entries can be fully merged"): the
+## keyword's lines on top, then the status's own. Each entry is [name, its lines, id, the keywords
+## merged into it].
 static func glossary(db: ContentDB) -> Array:
 	var out: Array = []
 	var listed_with: Dictionary = {}   # a status's id -> the keywords that lay it
@@ -495,9 +496,7 @@ static func glossary(db: ContentDB) -> Array:
 				folded.sort_custom(func(a: String, b: String) -> bool: return db.term_name(a).naturalnocasecmp_to(db.term_name(b)) < 0)
 				var said: Array[String] = []
 				for kw in folded:
-					said.append(Templates.say("term.keyword_head", {"term": db.term_name(str(kw))}))
-					for line in str(db.vocabulary[kw].get("codex", "")).split("\n"):
-						said.append(EntryReadout.BLOCK_MARK + line)   # the keyword's lines, a block under its name
+					said.append(str(db.vocabulary[kw].get("codex", "")))   # the keyword's lines: what a use carrying it does
 				said.append(str(e.get("codex", "")))
 				entries.append([str(e.get("name", id)), Templates.with_self("\n".join(said), {"self": Templates.say("self.none")}), str(id), folded])   # the glossary reads {self} as "this Frame": no unit is open
 		entries.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
@@ -519,8 +518,7 @@ static func glossary(db: ContentDB) -> Array:
 
 ## The keywords page's scroller: a heading a kind, then each term's icon and name in its colour
 ## over its codex line (Terms; Ryan, 30 October), the terms a line names highlighted and opening
-## their own entries where they stand (KeywordTip), as everywhere; a merged keyword's block draws
-## indented beside its bar, as a grant's does.
+## their own entries where they stand (KeywordTip), as everywhere.
 func _keywords_list() -> ScrollContainer:
 	var sc := _scroller()
 	var col: VBoxContainer = sc.get_child(0)

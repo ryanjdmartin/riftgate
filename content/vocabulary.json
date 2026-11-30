@@ -277,7 +277,7 @@
   {
    "id": "shock",
    "category": "keyword",
-   "name": "Shock",
+   "name": "Shocked",
    "codex": "Resolve: Each Sprite hit gains Shocked.",
    "status": "implemented",
    "glossary": "shocked",
@@ -288,7 +288,7 @@
   {
    "id": "expose",
    "category": "keyword",
-   "name": "Expose",
+   "name": "Exposed",
    "codex": "Resolve: Each unit hit gains 2 Exposed.",
    "status": "implemented",
    "glossary": "exposure",
@@ -309,7 +309,7 @@
   {
    "id": "suppress",
    "category": "keyword",
-   "name": "Suppress",
+   "name": "Suppressed",
    "codex": "Resolve: Each Sprite hit gains Suppressed.",
    "status": "implemented",
    "glossary": "suppressed",
@@ -331,7 +331,7 @@
   {
    "id": "sap",
    "category": "keyword",
-   "name": "Sap",
+   "name": "Sapped",
    "codex": "Resolve: Each Sprite hit gains {N} Sapped per hit.",
    "status": "implemented",
    "glossary": "sapped",
@@ -440,7 +440,7 @@
    "id": "chain",
    "category": "keyword",
    "name": "Chain",
-   "codex": "Resolve: All Sprites with Shock lose {N} HP.",
+   "codex": "Resolve: All Sprites with Shocked lose {N} HP.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 24 November, his text: \"I want to change Chain. The under-armour ping is simpler. Resolve: All Sprites with Shock, Static, or Sonic Needle lose {N} HP.\" Static is the debuff of his Static machine of 4 November, not yet built (docs/briefs/aphelion_static.md), so only Shock and Sonic Needle conduct until it lands. His words, not yet signed on the Text tab; 25 November, of the conductors: \"the only non-exclusive conductor is Shock. So it's possible that we just need to mention Shock specifically\", so Sonic Needle's and Static's own tips say they conduct it."
@@ -469,7 +469,7 @@
   {
    "id": "jam",
    "category": "keyword",
-   "name": "Jam",
+   "name": "Jammed",
    "codex": "Resolve: The component shown by each Frame hit gains Jammed.",
    "status": "implemented",
    "glossary": "jammed",
@@ -1980,7 +1980,7 @@
    "id": "follow_up",
    "category": "foe",
    "name": "Follow-up",
-   "codex": "Names the move its Sprite announces next round. Suppress or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted.",
+   "codex": "Names the move its Sprite announces next round. Suppressed or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted.",
    "status": "implemented",
    "design": {
     "holes": "Content: then, on the first move, naming the second (30 October). One deep: a follow-up names none of its own and comes only after the move that names it, never by the roll. A borrowed swing with nothing taken is no follow-up, and the roll decides. Off the player's list since 15 November (Ryan: \"I don't think we need to explicitly spell this out for the player. A backend pattern is ok, and it will become obvious through play and mastery by the player\"): the engine's pattern, with no term and no row in the list; a move's own readout still says what it names next."
@@ -2409,7 +2409,7 @@
   {
    "id": "scorch",
    "category": "foe",
-   "name": "Scorch",
+   "name": "Scorched",
    "codex": "Resolve: Each Frame hit gains {N} Scorched per hit.",
    "status": "implemented",
    "glossary": "scorched",
@@ -2467,7 +2467,7 @@
    "id": "charged",
    "category": "status",
    "name": "Charged",
-   "codex": "Weapons Gain:\n  Shock.\n  Resolve: Reduce stacks by 1.",
+   "codex": "Weapons Gain:\n  Shocked.\n  Resolve: Reduce stacks by 1.",
    "status": "implemented",
    "glossary": false,
    "design": {

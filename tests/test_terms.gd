@@ -107,13 +107,13 @@ func test_the_list_leaves_a_pieces_own_terms_out_and_lists_a_keyword_with_its_st
 			for kw in e[3]:
 				held += 1
 				assert_eq(str(db.vocabulary[kw]["glossary"]), str(e[2]), "%s sits in its status's entry" % kw)
-				# One name for both (Ryan, 30 November: "merge the 'one thing listed twice'"): the
-				# keyword's lines on top, a block under its name, then the status's own.
-				assert_eq(lines[at], Templates.say("term.keyword_head", {"term": db.term_name(str(kw))}), "%s heads its block in %s's entry" % [kw, e[0]])
+				# One name for both, fully merged (Ryan, 30 November: "rename them all. Then the entries
+				# can be fully merged in the glossary"): the keyword wears the status's name, and its
+				# lines come first, then the status's own.
+				assert_eq(db.term_name(str(kw)), str(e[0]), "%s wears the name of the status it lays" % kw)
 				for kl in Templates.with_self(str(db.vocabulary[kw]["codex"]), {"self": Templates.say("self.none")}).split("\n"):
+					assert_eq(lines[at], kl, "%s's line on top of %s's entry" % [kw, e[0]])
 					at += 1
-					assert_eq(lines[at], EntryReadout.BLOCK_MARK + kl, "%s's line, indented under its name" % kw)
-				at += 1
 			if not (e[3] as Array).is_empty():
 				assert_eq("\n".join(lines.slice(at)), Templates.with_self(str(db.vocabulary[str(e[2])]["codex"]), {"self": Templates.say("self.none")}), "then %s's own lines" % e[0])
 		var sorted := names.duplicate()
@@ -185,9 +185,10 @@ func test_shown_text_cuts_out_its_terms() -> void:
 	assert_true(found.has(spread + " 2"), "with its number")
 	if _name("brittled") == brittle:
 		assert_eq(found[brittle], ["brittle", "brittled"], "a name two terms share: the keyword's, then its status's")
-	var verb: String = Terms.verb_forms(_name("suppress"))[0]
+	var verb: String = Terms.verb_forms(_name("disrupt"))[0]
 	var segs := Terms.split("It %s the foe." % verb)
-	assert_true(segs.size() == 3 and (segs[1]["terms"] as Array).has("suppress"), "a keyword's verb form (%s)" % verb)
+	assert_true(segs.size() == 3 and (segs[1]["terms"] as Array).has("disrupt"), "a keyword's verb form (%s)" % verb)
+	assert_eq(Terms.verb_forms(_name("suppress")), [] as Array[String], "a keyword named for the status it lays takes no verb form (%s)" % _name("suppress"))
 	assert_true((Terms.split(spread.to_lower() + " it")[0]["terms"] as Array).is_empty(), "a word in lower case is no term")
 	# A name that holds a term's word (a component's, a foe's) is no term there, unless the
 	# name is a term's own.
@@ -238,7 +239,7 @@ func test_a_term_reads_bold_in_its_colour_with_its_icon() -> void:
 
 func test_a_tap_on_a_term_opens_its_entry_and_a_tap_off_it_falls_through() -> void:
 	var r := EntryReadout.new()
-	var name := _name("shocked")
+	var name := _name("barrier")   # a status no keyword shares its name with, so the tap opens it alone
 	r.set_lines([EntryReadout.prose_line("A plain start, then %s." % name)], 400.0)
 	assert_eq(r._hits.size(), 1, "one term to tap")
 	var at: Vector2 = (r._hits[0]["rect"] as Rect2).get_center()
@@ -255,8 +256,8 @@ func test_a_tap_on_a_term_opens_its_entry_and_a_tap_off_it_falls_through() -> vo
 	release.position = at + Vector2(3.0, 2.0)
 	r._gui_input(release)
 	var tip := KeywordTip.current()
-	assert_true(tip != null and tip.terms == ["shocked"], "the tap opens its tip")
-	var codex := str(Terms.entry("shocked")["codex"])
+	assert_true(tip != null and tip.terms == ["barrier"], "the tap opens its tip")
+	var codex := str(Terms.entry("barrier")["codex"])
 	assert_true(tip != null and tip.text().contains(name) and tip.text().contains(codex.substr(0, 24)), "its name over its line from the keywords list")
 	# A term in the tip opens its own in its place.
 	var brittle := _name("brittle")

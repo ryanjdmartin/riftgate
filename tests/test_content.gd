@@ -2850,7 +2850,7 @@ func test_a_passive_may_hold_on_one_piece_and_on_the_sealed_form() -> void:
 			assert_true(mine.is_empty(), "%s validates: %s" % [id, str(mine)])
 		else:
 			assert_true(mine.any(func(e: String) -> bool: return e.contains(want)), "%s is refused for '%s': %s" % [id, want, str(mine)])
-	assert_eq(Effects.effect_text(cases["probe_ok"][0]), "while sealed: gains spread", "the grant reads with its condition as the lead")
+	assert_eq(Effects.effect_text(cases["probe_ok"][0]), "while sealed: gains Spread", "the grant reads with its condition as the lead")
 
 
 func test_a_passive_may_read_the_striker_for_a_status_the_vocabulary_drafts() -> void:
@@ -3293,7 +3293,11 @@ func test_a_terms_place_in_the_keywords_list_is_out_with_a_reason_or_its_status(
 	assert_true(refused.call(false, "says why"), "a term left out without its reason is refused")
 	assert_true(refused.call("no_such_term", "no status"), "a fold onto nothing is refused")
 	assert_true(refused.call(keyword_id, "no status"), "a fold onto a keyword is refused")
-	assert_false(refused.call(status_id, "vocabulary"), "a fold onto a listed status validates")
+	var own_name := str(kw["name"])
+	kw["name"] = str(db.vocabulary[status_id]["name"]) + " Prime"
+	assert_true(refused.call(status_id, "wears that status's name"), "a keyword merged under another name is refused (Ryan, 30 November: \"rename them all\")")
+	kw["name"] = str(db.vocabulary[status_id]["name"])
+	assert_false(refused.call(status_id, "vocabulary"), "a fold onto a listed status, in its name, validates")
 	db.vocabulary[status_id]["glossary"] = false
 	db.vocabulary[status_id]["design"]["glossary"] = "a test's"
 	assert_true(refused.call(status_id, "the list does not hold"), "a fold onto a status left out is refused")
@@ -3303,6 +3307,7 @@ func test_a_terms_place_in_the_keywords_list_is_out_with_a_reason_or_its_status(
 	kw["design"]["glossary"] = "a test's"
 	assert_false(refused.call(false, "vocabulary"), "a term left out with its reason validates")
 	kw["design"].erase("glossary")
+	kw["name"] = own_name
 
 
 ## Sweep is gone (Ryan, 12 November: "let's remove it"): the reach and the keyword are refused,

@@ -152,7 +152,7 @@ document's job and every command are in `README.md`.
   every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
   Then the keywords list trimmed to the shared words on his word of 30 November ("The glossary
   should be the place for holistic learning ... It also spoils hidden or undiscovered content";
-  the bible's row): 47 entries from 119, each keyword that lays a status merged into that status's entry (his "merge the 'one thing listed twice'"), the Corrupt keyword renamed Corrupted to follow the standard's rule 16 (his word);
+  the bible's row): 47 entries from 119, each keyword that lays a status renamed for it and merged into its entry (his "merge the 'one thing listed twice'", "rename them all": Corrupted, Exposed, Jammed, Sapped, Scorched, Shocked, Suppressed), the die's keyword names read from the vocabulary;
   a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
   kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. Not
   yet on the hangar. The Macaque's chips and text wait for his play (the to-do).
@@ -252,11 +252,11 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Phased machine alone (Phased is by source since 27 November, his rule of the 19th: only what
   is Phased reaches what is Phased, and what a Phased unit carries, its heat among it, is its
   own and acts on it); the Pilgrim is
-  immune to Suppress and its knife purges before it lands, the one move with a step ahead of
+  immune to Suppressed and its knife purges before it lands, the one move with a step ahead of
   its blow, and the Obsidian Tyrant and the Ruby Colossus to Disrupt while Firestorm
   and Ultima are their moves. Four falls do more than strike: the root line's scream, the Gorgon's
   gaze, the Salamander's embers, the Lich's. The Red Dragon keeps its Crush on Ryan's word, so
-  the Peak has no foe that Exposes. Content: four domains, 138 compositions (19 of them the Meadow's packs for the graded tide) as grids in
+  the Peak has no foe that lays Exposed. Content: four domains, 138 compositions (19 of them the Meadow's packs for the graded tide) as grids in
   `content/factions.json`, each a pusher's, a flanker's or a hunter's with a threat rating (a
   patrol 1, a heavy patrol 2, a formation 3, an elite and a boss 4) that is also its menace;
   129 foes, 21 of them elites and 8 heroes; thirteen bosses; two moves planned (the Warrior's
@@ -337,7 +337,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   the same day on his "Lets ship it" (Minerva's tier-one tank: its Drone, a passive, moves its
   Enforcer onto every Sprite its weapons are used on; its Integrated Polarity Inversion Field lays
   Invert 2, sealing a Sprite to it both ways at half its blows, a complete isolation that breaks when
-  its Frame leaves the fight or their Phased parts, and Suppresses the Sprite the Enforcer is on; the
+  its Frame leaves the fight or their Phased parts, and lays Suppressed on the Sprite the Enforcer is on; the
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
   on its Sprite, `game/skirmish/enforcer_layer.gd`). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
@@ -379,7 +379,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   since, a drain a move's alone), which costs the Meadow's formations about a point of a
   four's hull; a pin with nothing to hold goes as its foe's turn ends. His marks of 20
   November: the roots' lash corrupts, the Emperor Scorpion's Paralytail leaves Ablating
-  (its blow lightened to pay for it), the Fell Rider's Shriek Saps every machine, and the
+  (its blow lightened to pay for it), the Fell Rider's Shriek lays Sapped on every machine, and the
   alpha pack is one alpha and three wargs. His second round that day: every gel's Engulf a
   rider in place of a blow, the gel wall three gels and two roots since (a machine's Ablating
   grows while stacks come faster than one a turn, so the wall costs the square of its length:
@@ -581,7 +581,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    machines; the code's ramp 1), the first battle built, the bot pricing a purge. In this
    order from here:
    - His marks on the rest of `docs/domain_statuses_proposal.md`, then its rows built and
-     read: a foe's Sap rider for the Ghost line (Phased by source and a ghost's own side are
+     read: a foe's Sapped rider for the Ghost line (Phased by source and a ghost's own side are
      built since 27 November, on his word); his read of the formations that rally (the hangar's Foes
      tab shows each formation by name since 20 November, and the table went to him again by
      those names the same day).

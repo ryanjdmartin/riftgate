@@ -629,7 +629,7 @@ func test_a_foe_aloft_is_drawn_out_of_reach_and_is_no_drop_target() -> void:
 	var said: Array = s._foe_abilities(foe).filter(func(row) -> bool: return str(row[2]).contains("Immune"))
 	assert_eq(said.size(), 1, "immune, it wears the Ability's chip")
 	if said.size() == 1:
-		assert_true(str(said[0][2]).contains("no Suppress lands on it") and str(said[0][4]) == "ability", "which says what never lands: %s" % str(said[0][2]))
+		assert_true(str(said[0][2]).contains("no Suppressed lands on it") and str(said[0][4]) == "ability", "which says what never lands: %s" % str(said[0][2]))
 	foe.immune = {}
 	s.free()
 
@@ -1030,7 +1030,7 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	var lines := EntryReadout.effects_of(probe)
 	assert_eq(str(lines[0]["text"]), "Debuff ×2", "a debuff prints no number")
 	assert_eq(str(lines[1]["text"]), "Target: Sprite, Indirect", "a weapon's target and reach")
-	assert_eq(str(lines[2]["text"]), "Suppress %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider is its chip, then where it lands (rule 19)")
+	assert_eq(str(lines[2]["text"]), "Suppressed %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider is its chip, then where it lands (rule 19)")
 	assert_eq(Effects.gate_text(probe.gates["suppress"]), "on a Sprite carrying %s" % str(Effects.STATUS["brittled"]["name"]), "its gate in Sprite's word")
 	var plain := Face.attack(3, Face.Reach.DIRECT, [Face.Keyword.ABLATE])
 	plain.ablate = 2

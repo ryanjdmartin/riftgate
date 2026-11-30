@@ -201,7 +201,7 @@ Not Ablate 1. It's shorthand for 'Apply N stacks of Ablate.'"). "×" only means 
 weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
 - "Grants Empowered ×2" → "The target gains 2 Empowered"
 - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
-- "Corrupt 2" → "Corrupted 2" (his word of 30 November: "Corrupt can get changed into Corrupted to follow the convention"): the keyword wears the name of the status it lays, as Ablate, Brittle and Cryo do.
+- "Corrupt 2" → "Corrupted 2" (his word of 30 November: "Corrupt can get changed into Corrupted to follow the convention"), and with it every keyword the keywords list merges into the status it lays (his, the same day: "yes rename them all"): Exposed, Jammed, Sapped 2, Scorched 2, Shocked and Suppressed, as Ablate, Brittle and Cryo were already.
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
 "2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Built on the
@@ -219,7 +219,7 @@ under its target, whom first ("The target gains 2 Empowered", rule 16).
 - "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
 **19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
-Built: a gate, the component's own rule, follows it ("Suppress on a Sprite carrying Brittle").
+Built: a gate, the component's own rule, follows it ("Suppressed on a Sprite carrying Brittle").
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
 **20. Each stat has one label, spelled out.** (settled 28 November: his mark)
