@@ -674,14 +674,16 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.699 on 30 November from
-  this file (the page's Version 539, from `0b846880`: the next merge's BASE), onto v0.687
-  (Version 538, from `aad2c621`, checked against the live page byte for byte first; a publish
+  rows 439 with the decisions split out of them. Published at v0.700 on 30 November from
+  this file (the page's Version 540, from `2ba1d396`: the next merge's BASE), onto v0.699
+  (Version 539, from `0b846880`, checked against the live page byte for byte first; a publish
   not built on the live version is refused, so a merge's base is the live page's own file):
-  the twelve versions main's lines wrote onto the file since (the White Rhino, the Cottonmouth's
-  drum and branches, the passives and the component rules to the standard, the Sprite pages)
-  and the briefs fold's pointers (the reboot row to the rules and git, the Kestrel row with the
-  flyers' map). An agent can read the live page and publish in its own context, which
+  the rows main's lines wrote since 539 (the White Rhino's and the audit's structural pass's).
+  Version 539 the same day, onto 538 (v0.687, from `aad2c621`): the twelve versions main's
+  lines had written onto the file since (the White Rhino, the Cottonmouth's drum and branches,
+  the passives and the component rules to the standard, the Sprite pages) and the briefs fold's
+  pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). An
+  agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
