@@ -2,18 +2,91 @@
 
 <!-- hangar: {"kind": "chassis", "maker": "minerva", "tier": 3, "status": "session", "slot": true, "name": "the siege battery"} -->
 
-The session designs Minerva's treaded tier-three capstone on Ryan's direction of 29 November.
-The working label "the siege battery" stays; the name is Ryan's.
+Minerva's treaded tier-three capstone. The working label "the siege battery" stays; the name is
+Ryan's.
 
-**Status**: in session; his calls of 30 November set the three forms, and Aftershock's details
-wait on him (Claude's fifth round). The design follows his words
-of 29 and 30 November alone (30 November: "Ignore old versions of the brief. Go with just what I
-said in the session"); the rounds before them are in git (the end of this file).
-**Maker**: Minerva. **Proposed tier**: three. **Read first**: `docs/briefs/README.md`; the
-bible's rows on stores (section 5), cooldowns (section 8) and the Cottonmouth (section 7);
-`tools/siege_pace_model.py` (`--barrage` for the second round).
+**Status**: in session. The design is his, by his calls of 29 and 30 November (below); what is left
+is numbers, the chassis and the look, and on his go it lands as planned content. It follows his
+words in this session alone (30 November: "Ignore old versions of the brief. Go with just what I
+said in the session"). **Maker**: Minerva. **Proposed tier**: three. **Read first**:
+`docs/briefs/README.md`; the bible's rows on stores (section 5), cooldowns (section 8) and the
+Cottonmouth (section 7); `tools/siege_pace_model.py`.
 
-## Ryan's direction (29 and 30 November)
+## The design (his calls of 29 and 30 November)
+
+**The passive** (his rule of 29 November): every roll of its die and every ally's use aimed at it
+gives it Power (placeholders: 1 each, 3 Power a Charge); two Charges held, on a bar of two
+segments, a store no Purge touches; every shot of its gun spends every Charge.
+
+**The gun**, its one Integrated piece, a different gun at each level:
+
+- **No Charge, the Penetrate shot**: a foe and the one behind it. It spends nothing, so it is the
+  form between Charges.
+- **One Charge, Disrupt and Sap**: one foe, a little less damage than the Penetrate shot; the foe
+  takes the next move in its list in place of the one it showed, and gains Sap 2 (a placeholder;
+  Sap 3 his lever if the pair is short of the value).
+- **Two Charges, the lights**: all four barrels fire, and four lights stand over the enemy's slots
+  in a wave across the columns, front-back-front-back or back-front-back-front, the wave that
+  holds the slot aimed at. As the round ends each bursts: a hit of 6 on its slot, Spread 2 and
+  Penetrate 2 round it, every foe hit gaining 1 Aftershock a hit, a centre's included ("its a
+  normal rider").
+
+**Aftershock** (his debuff, his text, its event his call of 30 November): "Hit By Weapon: Take
+another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock."
+
+**What follows** (no questions):
+
+- Every slot is under a light or between lights, the two waves swapping them. Under a light: 6 and
+  a stack. Between lights: 4 and two stacks in an edge column, 6 and three in a middle one. A
+  massive foe, whichever wave: 8 and two stacks in an edge column, 10 and three in a middle one. A
+  full formation with no armour: 44 and fourteen stacks. Armour 1 makes a centre 5 and the
+  overlaps 2 and 3; at armour 2 the clips do nothing and a centre still lands 4. So against soft
+  foes the middle overlap ties a centre's damage with two stacks more, the edge columns trade 2
+  damage for a stack, and against armour the centre is the pick.
+
+  | Wave | Front, columns 1 to 4 | Back, columns 1 to 4 |
+  |---|---|---|
+  | front-back-front-back | light, 3 clips, light, 2 clips | 2 clips, light, 3 clips, light |
+  | back-front-back-front | 2 clips, light, 3 clips, light | light, 3 clips, light, 2 clips |
+
+- The burst is one use, so its Aftershock lands at its Resolve, after all four blasts, and waits
+  for the squad's next turn; it stands through that turn and the foe's own next action, and goes as
+  that turn ends.
+- Aftershock's hit is a hit: armour, a Barrier, Brittle and every When Hit meet it, so Brittle adds
+  to a strike and to its Aftershock both, and a Barrier that eats a strike leaves its Aftershock to
+  land (the strike is a hit all the same). It is no weapon's hit, so it sets off no Aftershock, and
+  no Shock or Cryo, which only a weapon's hit spends.
+- Every weapon hit sets it off, a strike and the hits of its Spread and Penetrate, so pieces with
+  several strikes and area weapons multiply it: 6 more a hit on a foe with three stacks. A
+  Ricochet's hit is the Frame's and a Mine's blast no use's, so neither does. The number to watch.
+- The level picks the form, so the choice between the first two is when to fire, and the
+  Penetrate shot is the form between Charges, Power filling the bar by itself (the round's roll).
+  Against a massive boss the Penetrate reaches nothing more, its column the boss's, so there the
+  first form is the plain hit and the second a lighter one with the Disrupt and the Sap.
+- Where the Disrupt cannot turn the move (a move its foe is immune through, a Countdown, a
+  follow-up announced), the Sap still lands; a Ward turns the Sap away; the Sap's stacks feed the
+  Paradox beside the Baboon.
+- The lights burst after the foes' turn, so the top form never stops this round's blows, which is
+  the second form's job. A brace's Armoured and a Barrier raised in that turn meet the burst, and a
+  Phased or Aloft foe is passed by. What stands in a lit slot as the round ends takes it, a summon,
+  a split or a foe swapped there included, and a slot a kill emptied still bursts round itself. The
+  gauges' forecast shows the burst with the die in hand.
+- The gun is never a dead face: it fires at every level.
+
+**Claude's readings where his words are silent** (his to change):
+
+- "Commits a die on it": a use whose target is the battery (a buff dropped on it); a grant over the
+  squad does not count.
+- Each fight starts empty (the Muster's reason: a fill that starts over is never farmed).
+- No heat and no cooldown on the gun, its price the Charge, his latest words having neither.
+- A shot spends the Charges, and the Power toward the next one stays.
+- The lights are a mark on a slot, new to the engine (the Web Bomb and the Mine are on foes).
+
+**Open**: the Penetrate shot's and the second form's numbers; Power a roll, a use and a Charge; the
+chassis (size, numbers, way of moving, its hardpoints, four in his pitch); the look; the names (the
+gun's, its three forms', the lights'; Power and Aftershock are his).
+
+## His words (29 and 30 November)
 
 29 November, in his words: "I want to work on the Minervan siege battery. Passive: every time its
 die rolls, and every time another machine commits a die on it, it gains Power (resource). Enough
@@ -67,131 +140,26 @@ Then, of the second form: "I meant charge 1 having more than 1 rider, to justify
 charge 0." And on Claude's lean of all three: "Lets just go Disrupt and Sap, and I would actually
 set its damage slightly lower than charge 0. If disrupt+sap aren't enough value, we can go Sap 3."
 
-What his words of 29 November and his first of 30 November settled: Power from every roll of its
-die and every ally's die committed on it; a Charge for so much Power, two held, on a bar of two
-segments; two Integrated cannons, a Penetrate and a
-Spread; a shot spends one Charge, or both while two are held for a boosted effect, unasked (the
-bible's row: what a machine does, it does unasked); a cooldown after each shot. The hook is a
-bonus, never a penalty, and it parts the battery from the Cottonmouth, whose decision is "a
-column or a row ... on every shot, with full information and no state to track" (its bible row):
-two cannons that differ only as a column and a row, on a charge, are that machine with extra
-steps. His word on the first round of 30 November makes the continuous barrage the hook and opens
-the charge and the two cannons again; his two ideas after it settle one gun, its Charge in levels,
-each level a different gun and every shot spending all of it, and a barrage that hits a random foe
-as each round starts while Charge is held. His last word parts them: the round-start barrage goes
-to the Musk Ox's Unrestricted Expenditure (the to-do's Musk Ox line), and the gun keeps its
-levels, the first plain, the second control or disruption, the third a delayed explosion of four
-lights in a pattern over the ranks, shifted by the aim, each bursting with area damage as the
-round ends, perhaps with a rider that pays against large foes; the premium area at the top, so no
-form is the one big boss-killing shot. Open by his question: whether the gun fires with no Charge.
-His calls on the fourth round settle it: the gun fires at no Charge, its forms at nothing, one and
-two Charges; the first a Penetrate shot, the second the same damage and more than one rider of
-utility to justify its Charge over the first (Disrupt and Sap, his call, at a little less damage
-than the first), the third the lights for formations, the first two the choice against
-elites and bosses; the lights on slots in a wave across the columns, front-back-front-back or
-back-front-back-front by the aim, each blast with Spread and Penetrate a little under its centre;
-the rider a new debuff, Aftershock (his text above).
+Then, on Claude's leans for the lights: "hit by weapon works, i want it to synergize with other hit
+effects, so it makes sense. / centres lay a stack too, its a normal rider. / Lets try 6 center, 2
+on the splash."
 
-## Claude's first round (30 November)
+## The rounds (29 and 30 November)
 
-A boosted shot kept firing until its cannon lit again, each cannon's follow-up fed by one of the
-two routes that fill the bar: the Spread cannon's a rolling barrage (every roll of the battery's
-die shelling the foes it struck), the Penetrate cannon's a fire mission (every ally's use on the
-battery calling a round on them). Ryan took the barrage as the hook (above); the round in full,
-with the pace of his charge (`tools/siege_pace_model.py`) and what it set aside:
-`git show b08d430:docs/briefs/minerva_siege_battery.md`.
+Each round is in full at its commit; his words above answered each.
 
-## Claude's second round (30 November)
+- 29 November, a boosted shot opening the battery's guard: a penalty, set aside on his word of 30
+  November (`git show 0fa40cd:docs/briefs/minerva_siege_battery.md`).
+- 30 November, a boosted shot's follow-up fed by one route a cannon: he took the barrage
+  (`b08d430`). The barrage first, his trigger sentence firing it (`fe43513`). His two ideas
+  together: two competing elements, the round-start barrage going to the Musk Ox's Unrestricted
+  Expenditure (`525185c`). Plain, control and the lights (`f607aa8`). The wave and Aftershock
+  (`52fb5e0`).
 
-The barrage first: his trigger sentence of 29 November given to it (every roll of the battery's die
-and every ally's use on it firing a salvo on the foes its one gun struck, until the gun lit again),
-the Charges and the second cannon gone. His two ideas answered it (above); the round in full, with
-the barrage's pace (`tools/siege_pace_model.py --barrage`):
-`git show fe43513:docs/briefs/minerva_siege_battery.md`.
-
-## Claude's third round (30 November)
-
-His two ideas together: the Charge held kept the round-start barrage firing, spent it fired the
-gun's level's form. Set aside by his word (above): two competing elements. The round in full:
-`git show 525185c:docs/briefs/minerva_siege_battery.md`.
-
-## Claude's fourth round (30 November)
-
-On his shape: fire at no Charge (his call since), the forms at nothing, one and two Charges; a
-plain shell, a concussion shell that Disrupts, and the lights (the plus round the aim or a square,
-each blast the Mine's shape, Brittle a blast). The round in full:
-`git show f607aa8:docs/briefs/minerva_siege_battery.md`.
-
-## Claude's fifth round (30 November): the wave and Aftershock
-
-**The forms**, on his calls (the numbers placeholders):
-
-- **No Charge, the Penetrate shot** (his): the gun's form between shots, spending nothing.
-- **One Charge, Disrupt and Sap** (his call): one foe, no Penetrate, a little less damage than the
-  Penetrate shot. Disrupt turns the move it showed; Sap shaves the blow that comes in its place and
-  still lands where Disrupt cannot (a move its foe is immune through, a Countdown). Sap a
-  placeholder under 3 (2), and Sap 3 his lever if the pair is short of the value.
-- **Two Charges, the lights**: the formations' hitter.
-
-What follows: the riders land at the shot's Resolve, after its hit; the Sap is on the move the
-Disrupt turned the foe to, through that action; a Ward turns the Sap away; and the Sap's stacks
-feed the Paradox beside the Baboon. The level picks the form, so the choice between the first two
-is when to fire, and Power fills the bar by itself (the round's roll), so the Penetrate shot is the
-form between Charges. Against a massive boss the Penetrate reaches nothing more, its column the
-boss's, so there the first form is the plain hit and the second a lighter one with the Disrupt and
-the Sap.
-
-**The wave** (his; read by a script in the session). Every slot is either under a light, one
-centre hit and never clipped, or between lights, two clips in the edge columns and three in the
-middle; the two waves swap the roles, and a massive foe takes a centre and one or two clips (two in
-the middle columns) whichever wave:
-
-| Wave | Front, columns 1 to 4 | Back, columns 1 to 4 |
-|---|---|---|
-| front-back-front-back | light, 3 clips, light, 2 clips | 2 clips, light, 3 clips, light |
-| back-front-back-front | 2 clips, light, 3 clips, light | light, 3 clips, light, 2 clips |
-
-So the plus and the square are not worth it: they leave slots unreached and clip the lit slots,
-and the plus loses a light at an edge, where the wave always lands four and splits the field
-cleanly into centres and overlaps. Aimed at a foe, its slot is a centre; a foe goes into an
-overlap by aiming at one in the other wave.
-
-**The trade**: with a clip a little under a centre, an overlap beats a centre in damage and in
-stacks (three clips in the middle, two at an edge), so the aim's question is which foes sit in the
-overlaps. For the single bigger hit to be worth choosing, a clip has to be about a quarter to a
-third of a centre: a centre of 8 and clips of 2 give 8 and a stack under a light, 6 and three in a
-middle overlap, 4 and two at an edge. Armour tilts it toward the centre, armour coming off each
-clip; a Barrier toward the overlaps, eating one clip of three.
-
-**Aftershock** (his text):
-
-- As written it sets itself off: its own extra hit is a hit, and every When Hit reads a hit (the
-  standard's rule 39). Two fixes: "Hit By Weapon:" as its event, so its own hit, no weapon's,
-  stops there and a debuff's spend does not set it off, his hit kept (armour, a Barrier and
-  Brittle meet it); or "Suffer 2 damage per stack", not a hit, so nothing meets it. Claude's lean
-  the first.
-- The burst is one use, so its Aftershock lands at its Resolve, after all four blasts, and no blast
-  sets off another's stacks: they wait for the squad's next turn. A cascade, each blast setting off
-  the stacks before it, would need each blast to be a use of its own.
-- Laid as the round ends, it stands through the squad's next turn and the foe's own next action,
-  and goes as that turn ends.
-- Every weapon strike sets it off, so pieces with several strikes and Ricochet multiply it: at 2 a
-  stack, a foe in a middle overlap gives every strike the squad lands on it 6 more. The number to
-  watch.
-- It sits close to Brittle, both making every hit on a foe hurt more; what keeps it its own is the
-  extra hit in place of an add, the count the overlaps give it, and its clock from the round's end
-  to the foe's next turn's end.
-
-**His calls**: Aftershock's event and whether its hit is a hit or suffered damage; whether a centre
-lays a stack too, or the clips alone; a clip's size against a centre; the numbers.
-
-## Open for the session
-
-1. His calls above.
-2. Its size, numbers and way of moving: gargantuan, the slowest machine in the game.
-3. Its look: where its fixed mounts go, from the second round's three (below), whether the rear half
-   still stands too tall, and the four barrels firing the lights; or another round.
-4. The names: the gun's, its three forms', the lights'; Aftershock is his.
+Set aside on the way, each his to overrule: the two cannons on a charge (the Cottonmouth's column
+or row with extra steps); the barrage firing on every roll and every use; the plus and the square
+patterns (slots unreached, lit slots clipped); Brittle or Vitriol a blast (Aftershock his); a load
+at no Charge (a turn with nothing fired); Brittle on the second form (his call: Disrupt and Sap).
 
 ## The look
 
@@ -249,4 +217,5 @@ aside for this design on his word of 30 November:
 
 ## What the session hands back
 
-A proposal in chat; on Ryan's go, the bible's rows, content planned, and this brief retired.
+On Ryan's go: the bible's rows, the chassis, its gun and Aftershock as planned content (the
+engine runs none of them yet), the to-do and the status, and this brief retired.

@@ -606,7 +606,7 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
   riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
   winds up in reach, the earned count, the dooms and the Pilgrim's Approach; then the siege
-  battery's two lines on Ryan's direction of that day, Minerva's roster row and the Musk Ox's). Before republishing,
+  battery's two lines on Ryan's calls of 29 and 30 November, Minerva's roster row and the Musk Ox's). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
