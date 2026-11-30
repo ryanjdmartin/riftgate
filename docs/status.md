@@ -176,7 +176,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1620 tests, 411,369 checks, green on Godot 4.8-beta4 (30 November, the White Rhino on main over its one path for marks and a use's events). The runner fails a run
+- Tests: 1620 tests, 411,380 checks, green on Godot 4.8-beta4 (30 November, the Cottonmouth's drum read by the terms test). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -672,56 +672,17 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 367 (30 November, the service's number):
-  main at `31fa5bfe`, the White Rhino landed, on Ryan's "yes republish the hangar": three files moved
-  (the chassis content, the briefs and the text inventory), the page 365's; the collections as at 362
-  (`text` and `edits` empty, `designs` his two notes of 5 November).
-  Version 365 (30 November): main at `af525530`, the
-  tier-swap line landed, on Ryan's "yes land it on main and republish the hangar": the page itself
-  (its module rows in the game's stat words, the change 364 held back), the text inventory (the
-  Volatile Gas chip's own draft template gone for the chips' one form) and the briefs' stamp; the
-  collections as at 362 (`text` and `edits` empty, `designs` his two notes of 5 November).
-  Version 364 (30 November, the service's number: one
-  more publish had gone up since 362): the passives, the upgrade steps and the module rules to the
-  standard, on his "yes please", four files moved (the chassis, modules and vocabulary content and the
-  text), a union of main at `210036d` with `claude/wns-tier-swap` at `a483476b` built in a scratch
-  worktree, both sides of its three code conflicts kept (main's plain Corrupted count beside the
-  branch's Volatile Gas template, rule 19's keyword line over the branch's keyword lines, main's
-  Sapped chip beside the branch's gas chip); `hangar/designs.json` differed by its build stamp
-  alone and stayed; the collections as at 362. The page's own module rows still print the old
-  lowercase stat words until the page itself goes up (`tools/hangar.html` has the new ones).
-  Version 363 (30 November): `claude/wns-tier-swap`
-  with main merged in (`601e41a0`), on Ryan's "keep going with all", two files moved (the briefs and
-  the text inventory), the page main's, the collections as at 362 (`text` and `edits` empty,
-  `designs` his two notes of 5 November). Version 362 (30 November): the Sprite pages to
-  rule 28, two files moved (the foes content and the text), on his "Yes to both". Version 361
-  (30 November): main at `beaf3bc7`
-  (the terminology builds and Every Sprite) with `claude/wns-tier-swap` at `a483476b`, a union
-  built in a scratch worktree with both sides of its three code conflicts kept, six files moved
-  (the foes and vocabulary content, the briefs, text, foe rules and readouts), the collections as
-  at 360. Unpublished from
-  `claude/formation-pass-feedback-rlvx5x`: four tier-one stock dice and the vocabulary's Seam,
-  Tear, Rift Pressure and Ramp lines moved on 23 November (its `text` and `edits` collections
-  were empty that day, `designs` his two notes of 5 November). A publish sends only the files that moved,
-  each checked against the live copy by hash (the files listing gives each one's), with
-  `edits`, `designs` and `text` read first. Version 360 (29 November): main at `41db86a` (the
-  terminology line landed) with `claude/wns-tier-swap` at `3c34a31` (the Cottonmouth's Volatile
-  Gas, not on main), a union built in a scratch worktree with both sides of its four code
-  conflicts kept, seven files moved (the chassis, foes and vocabulary content; the briefs, text,
-  foe rules and readouts), the collections as at 358 (`text` and `edits` empty, `designs` his two
-  notes of 5 November). The two lines disagree on one rule, for that branch's landing: a Paradox
-  the gas becomes trips at the Baboon's 3 in its test, and Paradox counts its own 5 on main. Version 359 (28 November): the Cottonmouth's drum wearing its tiles about itself, its model's file alone, from `claude/wns-tier-swap` at `1e10ebea` over 358 (the same union). Version 358 (27 November): the Cottonmouth's Volatile Gas Canister and its drum of five barrels (its pointed hub), from `claude/wns-tier-swap` at `977c533d` with main at `47d2d08f` and `claude/gameplay-terminology-tooltips-rug879` at `f99f3a63` merged over it in a scratch worktree, so nothing of 356 and 357 went back: eight files (the three content files, designs, readouts, text, the Cottonmouth's model and rig) over 357's page (`text` and `edits` empty, `designs` his two notes of 5 November). Version 357 (27 November): no status growing itself, Paradox's, Essence's, Enraged's and Sonic Needle's tips without their growth lines. Version 356 (27 November): `{self}` in every Frame's text and one of each chassis, from `claude/gameplay-terminology-tooltips-rug879` over main's 355. Version 355 (27 November): the Cassowary's capacitor lighting a cell ahead, motion.js and its sidecar (the three collections as at 354). Version 354 (26 November): the Cassowary's redesign and the Clydesdale at tier one, from `claude/cassowary-recoil` (`edits` and `text` empty, `designs` his two notes of 5 November). Version 353 (26 November): one Empowered on both sides, a Sprite's Cleanse lifting Suppressed. Version 352 (26 November): a grant a block in the tips. Version 351 (26 November): the Text tab a card a term, a filter drawing its matches alone, and rule 41's tips. Version 350 (25 November): main at `81b1e52` (the terminology branch landed) with `claude/game-ui-animation-tweaks-xiex10`'s Cassowary setting off straight into its lope, stamp `37b8078`, over 349 (the union, from `39cc671`) and 348 (built from main alone, which took the terminology branch's live text back). Version 347 (25 November): the glossary's Damage section, the attack's words in Frame, the Static brief's Chain line. Version 346 (25 November): the two branches met, main at `0ae7ff3` with `claude/gameplay-terminology-tooltips-rug879` (a Ricochet's hit the machine's, the standard's rule 40 on what a hit brings, Chain naming Shock, beside main's Whip Scorpion round and the trigger term Always on). Version 345 (25 November): the briefs data (the Static brief) and two of main's rigs, from `ccr-64b5deec-lunnff`. Version 344 (24 November): Burrowed's and Momentum's numbers on the statuses, the tips in rule 39's three damage verbs. Version 343 (24 November): main at `092b367` with the Mole's tips to the standard (the Momentum debuffs Removed and returned, Frozen keeping the Cryo, Drill Out's two ends, the drill's readout naming its form), the target lines Sprite and Frame, Ignores Armour, the Mole's brief retired. Version 342 (24 November): a machine's sheet lists its terms again (the page's term and component rows are {entry, st}, which its terms section had read as bare entries, so every row came out blank). Version 341 (24 November): every data file from main at `b217971`, `tools/hangar_data.py`'s SCALING check reading the leaders' trial (`ContentDB.leader_step_trial`, off by default, and the check fails if it is ever on by default). Version 340 (24 November): the Echidna's model, rig and pins (no renders yet), its look brief gone from the briefs, the Macaque's stand. Version 339 (24 November): his lines for the Nemesis, Barrier, Lure and Suppressed, the Whip Scorpion's Fixed Death Ray, the Shield and Vent kind tips gone. Version 338 (24 November): a chassis's built-in components are Integrated, and Fixed: X is the rule on Rage and Burrowed. Version 337 (24 November): technical lines, Consumed and Removed on the statuses that never stack, the Nemesis's Rage split onto its passive and its Knuckles. Version 336 (24 November): main at `d044ce7`, the standard landed. Version 335 (24 November): a reach over every Sprite says no hit is Targeted. Version 334 (23 November): a second precision pass on the tips, checked against the engine. Version 333 (23 November): the tips, the target lines and the glossary in Sprite and Frame. Version 332 (23 November): main taken in, Corrupted's tip on its reboot rule, Hardened Light's "Shield Broken". Version 331 (23 November): Primed's rider at Resolve, the Ape's "Gain 3 Golden". Version 330 (23 November): Sealed's numbers on the status, the tips' "When defeated". Version 329 (23 November): the other 113 glossary tips redrafted to his rules, session drafts for his marks. Version 328 (23 November): his own texts for the sample tips, a line an effect, {N} the unit's live sum where a line counts per stack; Ablating renamed Ablate; Golden +2 whatever laid it, its break a Suppress like any. Version 326 (22 November): ten term tips redrafted in the terminology standard's event format (Ablating, Brittle, Shocked, Primed, Exposed, Golden, Swallowed, Armoured, Empowered, Penetrate), the sample for his marks before the rest, data only. Version 325 (22 November): the Inertia Drill's rule line, data only over 324's page. Version 324 (22 November): a machine's sheet lists every term it orbits, its own first,
-  each editable in place; 323 the same day, a dealt machine with an open brief under Unfinished.
-  Version 322 (22 November): Version 321's files, the Text
-  tab's Vocabulary view with its category filter again, from `claude/gameplay-terminology-tooltips-rug879`. Version 321 (21 November): main at `8b5a027d`, the
-  Echidna's line landed (the briefs' and the texts' inventories). Version 320 the same day: Chain's
-  arcs flat and on any conductor, its text and Spread's and Penetrate's, over 319 (Chaos I as "reduce stacks to
-  1") and 318 (the Echidna's kit and the Mole at tier two), each from `ccr-64b5deec-lunnff` with
-  main taken in, the page main's and unchanged; that line landed on main on 21 November, so a
-  publish from main carries its machines again. Versions 314 to 317 (20 November, main's: a tab a
-  kind, the readouts, the Templates view, a piece's templates on its sheet) were a union of main
-  and that line built in a scratch tree. The `edits` and `text` collections were empty,
-  `designs` held his two notes of 5 November (both already briefed).
+  files from `tools/hangar_data.py`'s printed map. Version 366 (30 November): main at
+  `02f9a597` with the White Rhino's pins (`dd86f840`), on Ryan's "yes", over 365's page (from
+  main at `af525530`): nine files moved (the chassis, components and vocabulary content, the
+  briefs, the White Rhino's model and rig, the pins, the readouts and the text inventory: the
+  Cottonmouth's drum passive in the standard's form, a draft still, and the White Rhino's
+  thirteen new slots, all drafts). Every branch the hangar has carried is on main, so a publish
+  from main takes nothing back. The collections as read for it: `text` and `edits` empty,
+  `designs` his two notes of 5 November (both already briefed). A publish sends only the files
+  that moved, each checked against the live copy by hash (the files listing gives each one's:
+  the first 32 hex of its sha256), with `edits`, `designs` and `text` read first. The page runs
+  contract 0.2.63 with the `db` and `user` capabilities; the earlier versions are git's.
   The `candidates` collection (his names, 106 rows) stays in the database unread;
   `docs/name_candidates.md` holds them. The service refuses a republish until the live page's saved source has been
   read whole, every line: read it before the publish, not after the refusal. A view counts only in
