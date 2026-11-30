@@ -115,7 +115,7 @@ Every glossary tip is written to the standard and sits on the hangar's Text tab 
 so is every Sprite move's line, every Sprite's page and the die's readout words. The passives, the
 upgrade steps and the module rules followed on 30 November (rule 42 the session's lean for their
 forms), his own unsigned lines changed only where a settled rule forces it; the Cottonmouth's drum
-waits on its branch. The component rules, the compact line and the hold and state words followed
+followed once its line landed. The component rules, the compact line and the hold and state words followed
 the same day (rule 43); the words the code still composes on its own (the passives' generic
 wording, the battle log) are next, the Swallowtail's charged forms with its design.
 

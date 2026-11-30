@@ -1740,7 +1740,7 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Every weapon and equipment it aims at a foe leaves the drum as the drum's shot: Indirect, 3, heat 3, with its own keywords. Aimed at the back rank the shot punches through (Penetrate 1); aimed at the front rank it sprays (Spread 1).",
+    "description": "Weapons and Debuffs Gain:\n  Fire as the drum's shot: Indirect, one hit of 3 damage, 3 Heat, keeping their keywords and unique effects.\n  Commit: If the target is in the back rank, gain Penetrate 1.\n  Commit: If the target is in the front rank, gain Spread 1.",
     "effects": [
      {
       "trigger": "static",
@@ -1807,7 +1807,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one.",
+       "description": "Weapons Gain:\n  If the last used component was a Weapon or Debuff, and had a different name than this component, add its keywords and unique effects to this one.",
        "effects": [
         {
          "trigger": "static",
