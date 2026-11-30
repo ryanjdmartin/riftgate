@@ -62,11 +62,9 @@ func _fight(units: Array, foes: Array, seed_value: int = 1) -> Skirmish:
 	return sk
 
 
-## A status laid as the engine lays it: the Paradox and the gas on no clock (_foe_gained_status, a
-## rider), the rest on their own.
+## A status laid as the engine lays it, each on its own clock (the Paradox's and the gas's none).
 func _lay(foe: Foe, id: String, n: int = 1) -> void:
-	var decay := Effects.DECAY_NONE if id == "paradox" else Effects.status_decay(Effects.STATUS[id])
-	Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", n, decay)
+	Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", n)
 
 
 ## Every status a unit carries, by id, with its stacks.
@@ -110,7 +108,7 @@ func test_a_hit_lays_volatile_gas_a_stack_a_hit() -> void:
 	assert_true(sk.assign(0, c), "Volatile Gas 2 at the third")
 	assert_eq(Effects.stacks_of(c, GAS), 2, "the keyword's number a hit")
 	assert_eq([a.hp, b.hp, c.hp], [30, 30, 30], "the gas deals nothing")
-	assert_true(Face.KEYWORD_STATUS[K.VOLATILE_GAS] == GAS and Effects.FOE_STATUSES.has(GAS) and Effects.TEAM_MARKS.has(GAS), "a team mark on a Sprite: a Ward turns it away, a cleanse lifts it")
+	assert_true(Face.KEYWORD_STATUS[K.VOLATILE_GAS] == GAS and Effects.TEAM_MARKS.has(GAS), "a team mark on a Sprite: a Ward turns it away, a cleanse lifts it")
 	assert_eq(Effects.status_kind(GAS), "debuff", "a debuff")
 
 

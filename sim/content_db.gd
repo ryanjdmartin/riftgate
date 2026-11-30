@@ -1986,8 +1986,8 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 				if not (g is Dictionary) or not ["target_status", "target_rank", "target_no_intent"].has(str(g.get("when", ""))):
 					errs.append("%s: gates.%s is a condition on the foe in hand: target_status, target_rank or target_no_intent" % [where, kname])
 					continue
-				if str(g["when"]) == "target_status" and g.has("status") and not Effects.FOE_STATUSES.has(str(g["status"])):
-					errs.append("%s: gates.%s reads a status the team puts on a foe (%s), not '%s'" % [where, kname, ", ".join(Effects.FOE_STATUSES), str(g["status"])])
+				if str(g["when"]) == "target_status" and g.has("status") and not Effects.TEAM_MARKS.has(str(g["status"])):
+					errs.append("%s: gates.%s reads a status the team puts on a foe (%s), not '%s'" % [where, kname, ", ".join(Effects.TEAM_MARKS), str(g["status"])])
 				if g.has("stacks") and (int(g["stacks"]) <= 0 or not g.has("status")):
 					errs.append("%s: gates.%s's stacks are a positive count of the status it names" % [where, kname])
 				if str(g["when"]) == "target_rank" and not ["front", "back"].has(str(g.get("rank", ""))):
@@ -2000,15 +2000,15 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# stacks 1 or more, on the foe in front of the machine it lands on.
 	if fd.has("in_front"):
 		var front = fd["in_front"]
-		if kind != "buff" or not (front is Dictionary) or not Effects.FOE_STATUSES.has(str(front.get("status", ""))) or int(front.get("stacks", 0)) < 1:
-			errs.append("%s: in_front is a buff's: {status, stacks} laying a status the team puts on foes (%s), 1 stack or more, on the foe in front of the machine it lands on" % [where, ", ".join(Effects.FOE_STATUSES)])
+		if kind != "buff" or not (front is Dictionary) or not Effects.TEAM_MARKS.has(str(front.get("status", ""))) or int(front.get("stacks", 0)) < 1:
+			errs.append("%s: in_front is a buff's: {status, stacks} laying a status the team puts on foes (%s), 1 stack or more, on the foe in front of the machine it lands on" % [where, ", ".join(Effects.TEAM_MARKS)])
 	# A pin (the Hollow-point Harpoon's, 11 November): a status that halves, held on the target
 	# through the round's end.
 	if fd.has("holds") and (kind != "attack" or not Effects.HOLDERS.has(str(fd["holds"]))):
 		errs.append("%s: holds names a status a pin can hold (%s), on an attack" % [where, ", ".join(Effects.HOLDERS.keys())])
 	if fd.has("consumes"):
-		if kind != "attack" or not Effects.FOE_STATUSES.has(str(fd["consumes"])):
-			errs.append("%s: consumes names a status the team puts on a foe (%s), on an attack" % [where, ", ".join(Effects.FOE_STATUSES)])
+		if kind != "attack" or not Effects.TEAM_MARKS.has(str(fd["consumes"])):
+			errs.append("%s: consumes names a status the team puts on a foe (%s), on an attack" % [where, ", ".join(Effects.TEAM_MARKS)])
 		if int(fd.get("strikes", 1)) > 1 or str(fd.get("reach", "")) == "every_foe":
 			errs.append("%s: a consumer is one blow on each foe it strikes, each eating its own: no strikes past one or Every Foe" % where)
 	if fd.has("per_consumed") and (not fd.has("consumes") or int(fd["per_consumed"]) <= 0):
@@ -2281,12 +2281,12 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: per_stack names no engine status ('%s')" % [where, eff["per_stack"]])
 		# A number scaled by the stacks the foe it is aimed at carries (the echidna's Chaos: +1 a
 		# Sonic Needle): an attack's effect, on a status a foe carries.
-		if eff.has("per_target") and (trig != "on_attack" or not Effects.FOE_STATUSES.has(str(eff["per_target"]))):
+		if eff.has("per_target") and (trig != "on_attack" or not Effects.TEAM_MARKS.has(str(eff["per_target"]))):
 			errs.append("%s: per_target scales an attack's effect by a foe status on its target ('%s')" % [where, eff["per_target"]])
 		# What a machine lays on a foe whose blow lands on it (on_struck: the echidna's needle) is a
 		# foe status.
-		if trig == "on_struck" and effect == "lay_status" and not Effects.FOE_STATUSES.has(str(eff.get("value", ""))):
-			errs.append("%s: on_struck lays a foe status on the striker, one of %s" % [where, ", ".join(Effects.FOE_STATUSES)])
+		if trig == "on_struck" and effect == "lay_status" and not Effects.TEAM_MARKS.has(str(eff.get("value", ""))):
+			errs.append("%s: on_struck lays a foe status on the striker, one of %s" % [where, ", ".join(Effects.TEAM_MARKS)])
 		if eff.has("per_heat") and int(eff["per_heat"]) <= 0:
 			errs.append("%s: per_heat is heat per step and must be positive" % where)
 		if (effect == "stack_status" or effect == "lay_status") and not Effects.STATUS.has(str(eff.get("value", ""))):
@@ -2405,7 +2405,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 				errs.append("%s: momentum names the drill's form (status), lays {status: stacks}, or sets its blow" % where)
 			elif lays is Dictionary:
 				for sid in lays:
-					if not Effects.FOE_STATUSES.has(str(sid)) or int(lays[sid]) < 1:
+					if not Effects.TEAM_MARKS.has(str(sid)) or int(lays[sid]) < 1:
 						errs.append("%s: momentum lays foe statuses, a stack or more each (%s)" % [where, str(sid)])
 		# The Sonic Needles (the echidna's, Ryan, 20 November): the foe status they lay (the base rule's;
 		# a step's may leave it to the base), the stacks that fire the bolt, its Chain, the stacks a
@@ -2413,7 +2413,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		if effect == "needles":
 			if trig != "static":
 				errs.append("%s: needles is static: the rule of its machine's needles" % where)
-			if eff.has("status") and not Effects.FOE_STATUSES.has(str(eff["status"])):
+			if eff.has("status") and not Effects.TEAM_MARKS.has(str(eff["status"])):
 				errs.append("%s: needles lays a foe status ('%s')" % [where, str(eff["status"])])
 			if eff.has("at") and int(eff["at"]) < 2:
 				errs.append("%s: needles' at is the stacks that fire the bolt, 2 or more" % where)

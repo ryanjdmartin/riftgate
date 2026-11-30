@@ -6339,7 +6339,7 @@ func test_a_standing_phased_is_carried_on_by_itself_or_a_phased_ally_alone() -> 
 ## A foe's state as its own side's moves change it: its HP, its Armoured, Ward, Primed, Undying and
 ## Empowered, the marks a cleanse lifts, and whether it still stands on the field.
 func _side_state(f: Foe) -> Array:
-	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.cleanse_marks(f), f.rank]
+	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.team_marks(f), f.rank]
 
 
 ## A foe's own side reaches a Phased foe no more than ours reaches a Phased machine: a mend, a
@@ -6703,20 +6703,26 @@ func test_a_cleanse_after_a_heal_lands_on_the_foe_it_mended() -> void:
 	sk.add_foes([hurt, marked, healer])
 	sk.begin()
 	hurt.hp = 50
-	Effects.stack(hurt, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1)
+	# A mark on no clock (Cryo), so what the cleanse lifts is the cleanse's doing and never the
+	# clock's: a Brittle 1 would halve away as the foes' turn opened, before the Cure acted.
+	Effects.stack(hurt, Effects.STATUS["cryoed"], Effects.SKIRMISH, "mech", 1)
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 4)
 	Effects.stack(marked, Effects.STATUS["cryoed"], Effects.SKIRMISH, "mech", 2)
 	sk.start_round()
 	assert_eq(sk.cleanse_target(healer), marked, "a cleanse of its own would find the most marked")
 	sk.end_round()
 	assert_eq(hurt.hp, 70, "the most hurt is mended")
-	assert_false(Effects.has(hurt, "brittled"), "and the same foe is cleansed")
+	assert_false(Effects.has(hurt, "cryoed"), "and the same foe is cleansed")
 	assert_true(Effects.has(marked, "brittled") and Effects.has(marked, "cryoed"), "the more marked foe keeps its marks: one patient a Cure")
-	# With nobody hurt the heal mends nobody, and the cleanse goes by its own rule.
+	# With nobody hurt the move drew no pick as the round opened, and the enemy's turn never picks
+	# again (Ryan, 26 November: "Intents pick their target at round start"; a move that drew none
+	# holds none), so its cleanse lifts nothing: the Cure is one move with one pick, the heal's.
 	hurt.hp = hurt.hp_max
 	sk.start_round()
+	assert_true(healer.ally_pick == null, "nobody hurt: the Cure drew no pick")
 	sk.end_round()
-	assert_false(Effects.has(marked, "cryoed"), "no patient, so the step is a cleanse like any: the most marked")
+	assert_true(Effects.has(marked, "cryoed"), "no patient, so the cleanse that follows the heal lifts nothing: one pick a move")
+	assert_true("\n".join(sk.log).contains("none of its own carries a mark"), "and the log says so")
 
 
 ## The one fall that pays the team (the Lich's, Ryan's yes of 17 November: "Killed, every foe it

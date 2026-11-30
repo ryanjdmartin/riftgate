@@ -3460,7 +3460,7 @@ static func _marks_worth(marked: Foe, sk: Skirmish) -> float:
 		if not ms.assigned:
 			to_act.append(ms)
 	var worth := 0.0
-	for id in Effects.cleansed_marks():
+	for id in Effects.TEAM_MARKS:
 		if not Effects.has(marked, id):
 			continue
 		match id:

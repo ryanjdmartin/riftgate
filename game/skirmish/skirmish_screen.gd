@@ -358,7 +358,7 @@ func setup(skirmish: Skirmish) -> void:
 			for count_id in Effects.kill_counts(ms.unit):
 				var short_by := ESSENCE_DEBUG - Effects.stacks_of(ms.unit, str(count_id))
 				if short_by > 0:
-					Effects.stack(ms.unit, Effects.STATUS[str(count_id)], Effects.status_scope(Effects.STATUS[str(count_id)]), "debug", short_by, Effects.DECAY_NONE)
+					Effects.stack(ms.unit, Effects.STATUS[str(count_id)], Effects.status_scope(Effects.STATUS[str(count_id)]), "debug", short_by)
 	if sk.state == Skirmish.State.SETUP:
 		sk.begin()
 	if sk.state == Skirmish.State.ROUND_START:

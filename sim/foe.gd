@@ -499,7 +499,7 @@ func strikes() -> int:
 ##           brace_beside: Armoured, `value` stacks, on itself and every foe beside it in its rank
 ##           (Skirmish.foes_beside), on the same clock (the goblins' Shield Wall, 20 November:
 ##           "I said neighbors, not all"), so walls side by side add
-##           cleanse: every mark the team laid and its stun (Effects.cleansed_marks) off its pick,
+##           cleanse: every mark the team laid, its stun among them (Effects.TEAM_MARKS), off its pick,
 ##           the most-marked of its own as the round opens, itself included (Hallow, 28 October:
 ##           the Marsh's lever; ally_pick); never Numbed, never a buff
 ##           barrier: a Barrier on itself, the next weapon blow it takes dealing nothing, until
