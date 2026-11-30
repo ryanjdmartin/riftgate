@@ -124,7 +124,15 @@ document's job and every command are in `README.md`.
   November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
   session's A), and the line landed on main on the same word; then every Sprite's page was cut to
   rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
-  standard's words, landed on main on his "Yes to both" the same day.
+  standard's words, landed on main on his "Yes to both" the same day. Then, on the line's resumed
+  branch (`claude/ccr-aa68b885-oc44id-continue-77a49a`), the passives, the upgrade steps and the
+  module rules were written to the standard, drafts for his marks: their timed lines in rule 10's
+  labels, a status they grant named and left to its tip, his own unsigned lines changed only where
+  a settled rule forced it (rule 42, the session's lean, says the forms); a module's stat words
+  are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
+  stores; `tests/test_terms.gd` holds them to the standard's shape. Not yet on the hangar. The
+  Cottonmouth's drum waits on `claude/wns-tier-swap`, and the Phase Conjugator's rule, which
+  fires on a shield no die is dealt, stands as it was (the to-do).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -160,15 +168,16 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1542 tests, 409,101 checks, green on Godot 4.8-beta4 (30 November, Every Sprite's two entries). The runner fails a run
+- Tests: 1543 tests, 409,523 checks, green on Godot 4.8-beta4 (30 November, the passives, steps and module rules to the standard). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
 - A cloud session gets Godot and the first import from the session-start hook
   (`.claude/hooks/session-start.sh`); without it, fetch `Godot_v4.8-beta4_linux.x86_64.zip`
   from `godotengine/godot-builds` in one command and unpack and run it in another. The hook
-  imports only a checkout with no `.godot`: a suite failing on a class name not declared means
-  run `--import` first. A model's textures ride in its `.glb` and the import copies each out
+  imports only a checkout with no `.godot`: a suite failing on a class name not declared, or on
+  a static function a script plainly declares ("Nonexistent function '_foe_chip_colour'", 30
+  November), means run `--import` first. A model's textures ride in its `.glb` and the import copies each out
   beside it as the PNG the game draws, so a model is committed with the copies the import then
   writes, and a texture a fresh import rewrites is one a model left behind: commit it, never
   restore it (`tests/test_model_textures.gd`). A model build rewrites the maker's review tiles

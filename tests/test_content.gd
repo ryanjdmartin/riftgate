@@ -2468,7 +2468,7 @@ func test_a_module_is_its_stat_lines_and_its_text_on_the_machine() -> void:
 	var found := false
 	for e in codex["effects"]:
 		if str(e["name"]) == "TEST MODULE" and str(e["note"]) == "MODULE":
-			found = str(e["kind"]) == "module" and str(e["text"]) == "Hull +30, armour +5, move -1. Its weapons run twice as hot."
+			found = str(e["kind"]) == "module" and str(e["text"]) == "Hull +30, Armour +5, Move -1. Its weapons run twice as hot."   # the stats in the game's nouns (the text standard's rule 38)
 	assert_true(found, "the codex lists it among the active effects as a module, with its lines and its text: %s" % str(codex["effects"]))
 	var read := {}
 	for item in codex["stat_items"]:

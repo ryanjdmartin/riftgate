@@ -111,8 +111,12 @@ marks page reads them there.
 
 ## 3. The texts themselves
 
-Every glossary tip is written to the standard and sits on the hangar's Text tab for his edits.
-The move lines, the templates, the passives and the modules follow, kind by kind.
+Every glossary tip is written to the standard and sits on the hangar's Text tab for his edits, and
+so is every Sprite move's line, every Sprite's page and the die's readout words. The passives, the
+upgrade steps and the module rules followed on 30 November (rule 42 the session's lean for their
+forms), his own unsigned lines changed only where a settled rule forces it; the Cottonmouth's drum
+waits on its branch. The component rules' form and the words the code still composes on its own
+(the passives' generic wording, the charged forms, the battle log) are next.
 
 ## 4. Calls that aren't rules
 

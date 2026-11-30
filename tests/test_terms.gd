@@ -404,6 +404,66 @@ func test_a_payoffs_number_is_its_statuss_own() -> void:
 
 
 
+## Every passive, upgrade step and module rule follows the standard's mechanical parts, as the
+## glossary's tips and the Sprite moves' lines do (docs/text_standard.md; the terminology line's
+## pass of 30 November): no semicolon, none of the words that left the text, the three damage
+## verbs, an event bare with a capital after its label, and a grant's indented line under its
+## "X Gain:" line. What a line says is Ryan's; this holds its shape. A chassis in design and a
+## module rule not yet built are not shown, so not read. The Cottonmouth's drum waits on the
+## branch that is rewriting its numbers (claude/wns-tier-swap; the to-do's terminology line), and
+## is read once that lands.
+func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> void:
+	var db := ContentDB.load_default()
+	var gone := RegEx.new()
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fell|felled|entry|entries)\\b")
+	var took := RegEx.new()
+	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
+	var labels := ["Turn Start", "Turn End", "Round Start", "Round End", "Commit", "Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
+		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Roll", "Barrier"]
+	var texts: Array = []   # [where, text]
+	for id in db.chassis.keys():
+		var c: Dictionary = db.chassis[id]
+		if str(c.get("status", "")) == "planned":
+			continue
+		var p: Dictionary = c.get("passive", {}) if c.get("passive") is Dictionary else {}
+		if not p.is_empty() and str(id) != "cottonmouth":
+			texts.append(["%s's passive" % id, str(p.get("description", ""))])
+		for eff in p.get("effects", []):
+			if eff is Dictionary and eff.has("description"):
+				texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"])])
+		for b in c.get("branches", []):
+			for i in range((b as Dictionary).get("steps", []).size()):
+				var st: Dictionary = b["steps"][i]
+				texts.append(["%s's %s %d" % [id, b.get("name", ""), i + 1], str(st.get("description", ""))])
+				for eff in st.get("effects", []):
+					if eff is Dictionary and eff.has("description"):
+						texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"])])
+	for id in db.modules.keys():
+		var t = (db.modules[id] as Dictionary).get("text", null)
+		if t is Dictionary and str(t.get("status", "implemented")) == "implemented":
+			texts.append(["the %s module" % id, str(t.get("description", ""))])
+	for pair in texts:
+		var where := str(pair[0])
+		var text := str(pair[1])
+		assert_false(text.contains(";"), "%s: no semicolon (%s)" % [where, text])
+		var m := gone.search(text)
+		assert_true(m == null, "%s: says '%s', a word the standard retired (%s)" % [where, m.get_string() if m != null else "", text])
+		assert_true(took.search(text) == null, "%s: a hit is 'hit for N', the rest 'suffer N damage' or 'lose N' (rule 39): %s" % [where, text])
+		var in_block := false
+		for raw in text.split("\n"):
+			var line := raw.strip_edges(true, false)
+			if raw.begins_with(EntryReadout.BLOCK_MARK):
+				assert_true(in_block, "%s: an indented line hangs under an \"X Gain:\" line: %s" % [where, text])
+			else:
+				in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
+			assert_false(line.begins_with("On "), "%s: an event is bare, never \"On X\" (rule 10): %s" % [where, line])
+			for label in labels:
+				if line.begins_with(label + ": "):
+					var rest: String = line.substr(label.length() + 2)
+					assert_true(not rest.is_empty() and rest[0] == rest[0].to_upper(), "%s: a capital after %s: %s" % [where, label, line])
+	assert_true(texts.size() > 60, "every passive, step and module rule read: %d" % texts.size())
+
+
 ## Every Sprite move's line follows the standard's mechanical parts, as the glossary's tips do
 ## (docs/text_standard.md; rule 27, Ryan's mark of 28 November: "That's the prose we should be
 ## cutting"): no semicolon, none of the words that left the text, the three damage verbs, and a

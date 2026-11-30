@@ -405,3 +405,22 @@ its source follows from where it comes from, so a line names only what differs:
 - "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Remove all Spun Up."
 - "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo."
 - "Resolve: Apply {N} Brittle per hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
+
+### Passives, upgrades and modules
+
+**42. A passive, a step and a module rule say when as a tip does.** (Claude's lean, 30 November)
+- Their timed lines take rule 10's labels, a bare "Resolve:" or "Commit:" meaning every use's.
+  Where no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When
+  any Sprite is defeated:", "When {self} gains Heat:". What one kind of piece does is its block
+  (rule 41), "Equipment Gains:" beside "Weapons Gain:".
+- A status they grant is named and left to its tip (rules 11 and 37): "Barrier: Gain Juggernaut
+  Drive.", "When any Sprite is defeated: Gain 1 Essence."
+- A step that changes a number says the new one "in place of" the old ("gain +3 damage, in place
+  of +2"); one that renames a piece says "X becomes the Y.", then the Y's line; what holds while
+  {self} carries a status opens "During X," (his line on the Knuckles of Fury, "During Rage, gain
+  Instant.").
+- A line no screen breaks stays one line, a sentence a fact: a step on one piece's codex row, and
+  a module's rule after its stat lines ("Hull +8. Hull Damaged: Gain 2 Shield.").
+- "Ammo", like "rerolls", is a resource, so it is spent.
+- "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
+- "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
