@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small model of the siege battery's charge, apart from the game's content.
+"""A small model of the siege battery's charge and of its barrage, apart from the game's content.
 
 Ryan, 29 November: "every time its die rolls, and every time another machine commits a die on
 it, it gains Power (resource). Enough power grants it a Charge. It can hold two Charges ...
@@ -25,6 +25,18 @@ What it prints, by how the team feeds it (its round roll alone; a reroll a round
 use every other round; two rerolls and a use every round) and how the player fires (whenever a
 cannon is live, or boosted only): the round of the first shot (the median), plain and boosted
 shots a fight, the share of fights with no shot, and the Power the cap loses a fight.
+
+--barrage models the barrage-first battery of Claude's second round of 30 November in its place
+(Ryan, that day: "I think the continuous barrage is a cool hook, we should lean into that"). One
+gun and its hardpoints on the die. The gun, spent, lays a barrage on the foes it strikes, and it
+stands until the gun lights again (--gun-cooldown, the rest of its round and that many after);
+while it stands, every roll of the battery's die and every ally's use on it fires a salvo on
+them. The player rerolls the battery's unspent die for salvos while a barrage stands, hunts the
+gun with rerolls once it is lit and none stands, and lays it whenever it shows lit; an ally's use
+lands after the battery's spend. It prints the round of the first barrage, the share of rounds a
+barrage stands, and the salvos a fight, never what a salvo is worth.
+
+    python3 tools/siege_pace_model.py --barrage --rounds 8 --hardpoints 5
 """
 import argparse
 import random
@@ -72,6 +84,41 @@ def fight(rounds, per_charge, hardpoints, rerolls, commit_chance, boost_only, co
     return shots, state["lost"]
 
 
+def barrage_fight(rounds, hardpoints, rerolls, commit_chance, gun_cooldown, seed):
+    rng = random.Random(seed)
+    entries = ["G"] + ["h%d" % i for i in range(hardpoints)]
+    dark_through = 0
+    up = False
+    salvos = up_rounds = 0
+    first = None
+    for rnd in range(1, rounds + 1):
+        if up and rnd > dark_through:
+            up = False                       # the gun lit at the last END TURN: the barrage lifts
+        face = rng.choice(entries)
+        if up:
+            salvos += 1                      # the round's roll
+        left = rerolls
+        while True:
+            if face == "G" and rnd > dark_through and not up:
+                up = True
+                dark_through = rnd + gun_cooldown
+                first = first or rnd
+                break                        # laid, the battery's action
+            hunting = not up and rnd > dark_through
+            if left > 0 and (up or face == "G" or hunting):
+                left -= 1
+                face = rng.choice([e for e in entries if e != face])
+                if up:
+                    salvos += 1
+                continue
+            break                            # it spends the hardpoint showing
+        if up and rng.random() < commit_chance:
+            salvos += 1                      # an ally's use on it
+        if up:
+            up_rounds += 1
+    return salvos, up_rounds, first
+
+
 FEEDS = [
     ("its round roll alone", 0, 0.0),
     ("a reroll a round, a use every other round", 1, 0.5),
@@ -86,7 +133,27 @@ def main():
     ap.add_argument("--hardpoints", type=int, default=4)
     ap.add_argument("--cooldowns", default="1/2", help="plain/boosted")
     ap.add_argument("--fights", type=int, default=4000)
+    ap.add_argument("--barrage", action="store_true", help="the barrage-first battery in place of the charge")
+    ap.add_argument("--gun-cooldown", type=int, default=2)
     a = ap.parse_args()
+    if a.barrage:
+        print("The gun and %d hardpoints, %d rounds, the gun's cooldown %d, %d fights a row\n"
+              % (a.hardpoints, a.rounds, a.gun_cooldown, a.fights))
+        print("| fed by | first barrage | rounds a barrage stands | salvos a fight | salvos a round it stands |")
+        print("|---|---|---|---|---|")
+        for name, rerolls, commit in FEEDS:
+            first, up, salvos = [], [], []
+            for seed in range(a.fights):
+                s_, u, f = barrage_fight(a.rounds, a.hardpoints, rerolls, commit, a.gun_cooldown, seed)
+                salvos.append(s_)
+                up.append(u)
+                first.append(f)
+            laid = sorted(f for f in first if f is not None)
+            med = str(laid[len(laid) // 2]) if laid else "-"
+            mu = statistics.mean(up)
+            print("| %s | %s | %d%% | %.1f | %.1f |" % (name, med, round(100 * mu / a.rounds),
+                  statistics.mean(salvos), statistics.mean(salvos) / mu if mu else 0.0))
+        return
     cds = tuple(int(x) for x in a.cooldowns.split("/"))
     print("%d Power a Charge, %d rounds, %d hardpoints, cooldowns %d/%d, %d fights a row\n"
           % (a.per_charge, a.rounds, a.hardpoints, cds[0], cds[1], a.fights))

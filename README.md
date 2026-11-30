@@ -376,6 +376,7 @@ python3 tools/basics_model.py                      # the stock guns against rank
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
 python3 tools/siege_pace_model.py                  # the siege battery's charge (Ryan, 29 November): how often its cannons can fire, plain and boosted, by how the team feeds it, and the Power its cap loses (--per-charge, --rounds, --hardpoints, --cooldowns)
+python3 tools/siege_pace_model.py --barrage        # the barrage-first battery (30 November): how often its barrage stands and fires, by how the team feeds it (--gun-cooldown, --rounds, --hardpoints)
 
 # how often each foe special fires: every third starter trio against each domain's formation,
 # each boss and each hero alone, as built or with a condition named in OPENED read as true;
