@@ -201,8 +201,8 @@
   <h1>Riftgate</h1>
   <p class="lede">A portrait-mode tactical hex battler for Android. A handful of customizable war machines hold the last city gates against a whole genre invading, the JRPG world's wildlife and its heroes pouring through rifts, in a roguelike campaign built from procedurally generated battlefields.</p>
   <div class="meta">
-    <div><span class="eyebrow">Version</span>0.688</div>
-    <div><span class="eyebrow">Date</span>29 November 2026</div>
+    <div><span class="eyebrow">Version</span>0.689</div>
+    <div><span class="eyebrow">Date</span>30 November 2026</div>
     <div><span class="eyebrow">Platform</span>Android, portrait; nineties 3D against sixteen-bit 2D</div>
     <div><span class="eyebrow">Engine</span>Godot 4.8 (4.8-beta4 until it ships), GDScript</div>
   </div>
@@ -587,7 +587,8 @@ Lasts the skirmish.</td><td>Yes: a strike of 1 more a stack after each shot</td>
   <tr><td>Broken</td><td>Debuff</td><td>Machines</td><td>Applied when Shield reaches 0. Shield cannot be gained.
 Broken is removed when a Reboot restores Shield.
 Cannot be cleansed.</td><td>No</td><td>Until the machine's reboot brings its shield back</td><td>nothing in content yet</td><td>Unused</td></tr>
-  <tr><td>Corrupted</td><td>Debuff</td><td>Machines</td><td>Commit: Suffer 3 damage per stack ({N}).
+  <tr><td>Corrupted</td><td>Debuff</td><td>Machines</td><td>The Corrupted component Gains:
+  Commit: Suffer 3 damage per stack ({N}).
 Reboot: Remove all Corrupted.</td><td>Yes: its bite a stack</td><td>Until the machine reboots</td><td>the Mandragora's Root Lash; the Mandrake's Root Lash; the Alraune's Root Lash; the Barbed Needler's Needles; the Gorgon's Peck; the Wraith's Hex Bolt; the Reaper's Harvest; the Rust Monster's Rusting Bite; the Fell Rider's Fell Blade; the Antiquarian's Show Collection; the World Eater's Dragon Breath; the Shuffler's Dark Caress; the Rotbloom's Bad Breath; the Marsh Serpent's Beta; the Emperor Scorpion's Desert Gasp; the Thief's Mug; the Summoner's Diamond Dust</td><td>Global</td></tr>
   <tr><td>Jammed</td><td>Debuff</td><td>Machines</td><td>The Jammed component comes up blank.
 Reboot: Remove Jammed.</td><td>No</td><td>Until the machine's next turn ends</td><td>the Alraune's Shriek; the Whisker Cat's Whisker Lash; the Sabre Cat's Whisker Lash; the Storm Cat's Whisker Lash; the Cockatrice's Stone; the Basilisk's Stone; the Gorgon's Stone; the Gorgon's Dying Gaze (its fall); the Leshy's Root Snare; the Thunder Ape's Lightning Beam; the Rust Monster's Antennae; the Rider of the Wild Hunt's Frost; the Rotbloom's Bad Breath; the Gilgamesh's Collect; the Prising Eye's Gaze; the Emperor Scorpion's Paralytail; the Storm Orb's Spark Plasma</td><td>Global</td></tr>
@@ -665,7 +666,8 @@ Turn Start: Reduce stacks by 1.</td><td>Renews: a timer, a second Expose renewin
   Hit: -1 damage dealt per stack ({N}).
 Turn End: Remove all Sapped.</td><td>Yes: every Sap adds</td><td>Until after its next turn</td><td>the Fell Rider's Shriek</td><td>On machines: unique: the Fell Rider</td></tr>
   <tr><td>Aloft</td><td>Buff</td><td>Foes</td><td>Cannot be targeted or hit. Other statuses still count down.
-After Hit: Remove Aloft.</td><td>No</td><td>From the turn its move climbs until that move hits, the next turn</td><td>the Roc's Stoop; the Night Roc's Stoop; the Great Roc's Stoop; the Lancer's Jump</td><td>Global</td></tr>
+Attacks Gain:
+  After Hit: Remove Aloft.</td><td>No</td><td>From the turn its move climbs until that move hits, the next turn</td><td>the Roc's Stoop; the Night Roc's Stoop; the Great Roc's Stoop; the Lancer's Jump</td><td>Global</td></tr>
   <tr><td>Enraged</td><td>Buff</td><td>Foes</td><td>Attacks Gain:
   Hit: +1 damage dealt per stack ({N}).
 Lasts the skirmish.</td><td>Yes: its rage for each equipment any Frame uses</td><td>The fight; a Purge lowers the stacks, and the rage, the Nob's Ability, goes on</td><td>the Goblin Nob's rage</td><td>Unique: the Goblin Nob</td></tr>
@@ -697,7 +699,8 @@ Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 
 Cannot reduce HP below 1.</td><td>Yes: a stack per weapon hit on a foe showing no intent on the spider; a tick a stack</td><td>A stack fades as each of its turns ends</td><td>the Funnel-web's Ambush (passive)</td><td>Unique: the Funnel-web</td></tr>
   <tr><td>Volatile Gas</td><td>Debuff</td><td>Foes</td><td>Round End: Transform into another random debuff.</td><td>Yes: each stack turns into a debuff of its own</td><td>Until the round ends</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Web Bomb</td><td>Debuff</td><td>Foes</td><td>Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb.</td><td>No</td><td>Until the round's end, when it bursts</td><td>Web Bomb (the Funnel-web's) (locked)</td><td>Unique: the Funnel-web</td></tr>
-  <tr><td>Approach</td><td>Ability</td><td>Foes</td><td>Resolve: Reduce stacks by 1.
+  <tr><td>Approach</td><td>Ability</td><td>Foes</td><td>All Moves Gain:
+  Resolve: Reduce stacks by 1.
 At 0 stacks: Chef's Knife unlocks. No other move is used after.</td><td>Yes: the moves left before its locked move opens</td><td>Until its locked move unlocks</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Appropriated</td><td>Ability</td><td>Foes</td><td>Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated.</td><td>No: its number is the piece's, and what it takes next replaces it</td><td>Until its borrowed swing spends it</td><td>the Gilgamesh's Collect</td><td>Unique: the Gilgamesh</td></tr>
   <tr><td>Golden</td><td>Ability</td><td>Foes</td><td>Attacks Gain:

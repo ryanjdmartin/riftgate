@@ -76,7 +76,8 @@ document's job and every command are in `README.md`.
   board, no FIGHT label). `claude/formation-pass-feedback-rlvx5x`
   (the field's view and seam, the graded tide on its dial, the tier-one bench as a grid) landed
   on 24 November on his "Make sure main is updated" and again on the 25th on his "Land on
-  main". The terminology pass's branch
+  main"; its line resumed on 30 November as `ccr-25e31cbb-o14q4e` (the bible republished at
+  v0.687, the tide and bench marks page), landed the same day on his "Yes". The terminology pass's branch
   (`claude/gameplay-terminology-tooltips-rug879`) landed again the same day on his "land this on
   main": gameplay text follows `docs/text_standard.md` (CLAUDE.md says so), every glossary tip is
   written to it, and a reach over every Sprite targets the field. The Mole's new tips followed it
@@ -123,7 +124,19 @@ document's job and every command are in `README.md`.
   November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
   session's A), and the line landed on main on the same word; then every Sprite's page was cut to
   rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
-  standard's words, landed on main on his "Yes to both" the same day.
+  standard's words, landed on main on his "Yes to both" the same day. Then, on the line's resumed
+  branch (`claude/ccr-aa68b885-oc44id-continue-77a49a`), the passives, the upgrade steps and the
+  module rules were written to the standard, drafts for his marks: their timed lines in rule 10's
+  labels, a use's event in the block of what gains it on a passive, a step, a module or a status
+  (his word the same day: "Remember 'weapons gain' and not just resolve on a chassis or buff";
+  rule 41, with Corrupted's, Aloft's and the Approach's tips moved to it), a status they grant
+  named and left to its tip, his own unsigned lines changed only where a settled rule forced it
+  (rule 42, the session's lean, says the rest of the forms); a module's rule with a block draws
+  on lines of its own in the codex; a module's stat words
+  are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
+  stores; `tests/test_terms.gd` holds them to the standard's shape. On the hangar since Version 364, landed on main on his "yes please". The
+  Cottonmouth's drum waits on `claude/wns-tier-swap`, and the Phase Conjugator's rule, which
+  fires on a shield no die is dealt, stands as it was (the to-do).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -159,15 +172,16 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1600 tests, 409,604 checks, green on Godot 4.8-beta4 (30 November, the bot's last copies on the engine's). The runner fails a run
+- Tests: 1601 tests, 410,316 checks, green on Godot 4.8-beta4 (30 November, main merged into the tier-swap line again). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
 - A cloud session gets Godot and the first import from the session-start hook
   (`.claude/hooks/session-start.sh`); without it, fetch `Godot_v4.8-beta4_linux.x86_64.zip`
   from `godotengine/godot-builds` in one command and unpack and run it in another. The hook
-  imports only a checkout with no `.godot`: a suite failing on a class name not declared means
-  run `--import` first. A model's textures ride in its `.glb` and the import copies each out
+  imports only a checkout with no `.godot`: a suite failing on a class name not declared, or on
+  a static function a script plainly declares ("Nonexistent function '_foe_chip_colour'", 30
+  November), means run `--import` first. A model's textures ride in its `.glb` and the import copies each out
   beside it as the PNG the game draws, so a model is committed with the copies the import then
   writes, and a texture a fresh import rewrites is one a model left behind: commit it, never
   restore it (`tests/test_model_textures.gd`). A model build rewrites the maker's review tiles
@@ -627,13 +641,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
-  this file (the page's Version 537, from `29b40b6e`: the next merge's BASE), onto v0.685 (Version 536, from `82097d87`, checked
-  against the live page byte for byte first; a publish not built on the live version is
-  refused, so a merge's base is the live page's own file). The file is at v0.687 since, unpublished
-  (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
+  rows 439 with the decisions split out of them. Published at v0.687 on 30 November from
+  this file (the page's Version 538, from `aad2c621`: the next merge's BASE), onto v0.686
+  (Version 537, from `29b40b6e`, checked against the live page byte for byte first; a publish
+  not built on the live version is refused, so a merge's base is the live page's own file):
+  the terminology line's rows of 29 November (the targeting row's sturdiest and flimsiest, the
   riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
-  winds up in reach, the earned count, the dooms and the Pilgrim's Approach). Before republishing,
+  winds up in reach, the earned count, the dooms and the Pilgrim's Approach) and Every Sprite's
+  entry of 30 November. An agent can read the live page and publish in its own context, which
+  spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
@@ -645,7 +661,16 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 363 (30 November): `claude/wns-tier-swap`
+  files from `tools/hangar_data.py`'s printed map. Version 364 (30 November, the service's number: one
+  more publish had gone up since 362): the passives, the upgrade steps and the module rules to the
+  standard, on his "yes please", four files moved (the chassis, modules and vocabulary content and the
+  text), a union of main at `210036d` with `claude/wns-tier-swap` at `a483476b` built in a scratch
+  worktree, both sides of its three code conflicts kept (main's plain Corrupted count beside the
+  branch's Volatile Gas template, rule 19's keyword line over the branch's keyword lines, main's
+  Sapped chip beside the branch's gas chip); `hangar/designs.json` differed by its build stamp
+  alone and stayed; the collections as at 362. The page's own module rows still print the old
+  lowercase stat words until the page itself goes up (`tools/hangar.html` has the new ones).
+  Version 363 (30 November): `claude/wns-tier-swap`
   with main merged in (`601e41a0`), on Ryan's "keep going with all", two files moved (the briefs and
   the text inventory), the page main's, the collections as at 362 (`text` and `edits` empty,
   `designs` his two notes of 5 November). Version 362 (30 November): the Sprite pages to
@@ -684,6 +709,18 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   and publishes too; a compacted context has lost its views, its own publishes' included, so it
   reads the page and every file the publish replaces again first (the refusal names them).
   `build/hangar/designs.json` is one line of about 980 KB: write it indented before reading it whole.
+- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 1, 30
+  November, on his "Can you make me a marking artifact?"), made from `docs/briefs/graded_tide.md`'s
+  sections 2 and 3, `docs/briefs/numbers_pass.md`'s section 6 and content by
+  `tools/pages/tide_bench_marks_page.py`, published with the `db` and `user` capabilities: the
+  Meadow's eighteen packs (Agree, Change with a rating, a pace and a gate, Cut, Ask), its five
+  earlier tier-one formations and patrols that no battle deals (Retire or Place), what its table
+  lacks, the tide's ten numbers (his four dials as picks) and the bench's fourteen finds with its
+  equipment line. His marks are its collection `marks`, a document an item keyed by its id
+  (`pack-two-mandragoras`, `old-goblin-horde`, `value-sends`, `bench-slugthrower`: `title`,
+  `group`, `mark`, `note`, `at`, and the `rating`, `pace` and `from` he picked): read them with
+  ArtifactData before the fold, and republish from the script when either brief moves, never
+  while he is on the page.
 - The rules sweep for his marks: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN, from
   `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py` (Version 2, 20 November:
   the Mole's brief retired under two of its items).

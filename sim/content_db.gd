@@ -446,11 +446,13 @@ func module_passive(module_id: String) -> Dictionary:
 			if str(eff.get("effect", "")) == "spillover":
 				eff["line"] = str(text.get("description", ""))
 			effects.append(eff)
-	return {"id": "module:" + module_id, "name": str(m.get("name", module_id)), "description": module_description(module_id), "effects": effects}
+	return {"id": "module:" + module_id, "name": str(m.get("name", module_id)), "description": module_description(module_id, false), "effects": effects}   # {self} left for grant_passive, which names the machine it is fitted to
 
 
-## What the player reads for a module: its stat lines, then its text.
-func module_description(module_id: String) -> String:
+## What the player reads for a module: its stat lines, then its text, with {self} the unit in
+## context or "this Frame" (Templates.with_self: the stores and the harness list a module on no
+## machine); `fill` false leaves {self} for the machine the module is fitted to (module_passive).
+func module_description(module_id: String, fill: bool = true) -> String:
 	var m: Dictionary = modules.get(module_id, {})
 	var bits: Array[String] = []
 	var stats: Dictionary = m.get("stats", {})
@@ -461,14 +463,16 @@ func module_description(module_id: String) -> String:
 	var text = m.get("text", null)
 	if text is Dictionary and str(text.get("status", "implemented")) == "implemented":
 		var d := str(text.get("description", ""))
-		line = d if line.is_empty() else "%s. %s" % [line.substr(0, 1).to_upper() + line.substr(1), d]
+		# A rule of more than one line (a grant's block) starts a line of its own after the stats.
+		line = d if line.is_empty() else ("%s.\n%s" if d.contains("\n") else "%s. %s") % [line.substr(0, 1).to_upper() + line.substr(1), d]
 	elif not line.is_empty():
 		line = line.substr(0, 1).to_upper() + line.substr(1) + "."
-	return line
+	return Templates.with_self(line) if fill else line
 
 
-## The words a stat line is shown with.
-const STAT_WORDS := {"hull": "hull", "shield": "shield", "heat": "heat max", "armour": "armour", "move": "move", "cooling": "cooling", "shield_regen": "shield regen"}
+## The words a stat line is shown with: the game's nouns, capitalised (the text standard's rule
+## 38, Ryan's of 28 and 29 November: Heat, Max Heat, Shield, Hull, Armour).
+const STAT_WORDS := {"hull": "Hull", "shield": "Shield", "heat": "Max Heat", "armour": "Armour", "move": "Move", "cooling": "Cooling", "shield_regen": "Shield Regen"}
 
 
 func module_name(module_id: String) -> String:

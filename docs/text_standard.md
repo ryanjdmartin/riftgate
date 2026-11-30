@@ -395,6 +395,13 @@ its source follows from where it comes from, so a line names only what differs:
   "Weapons Gain" where only a Frame does, "Weapons and Debuffs Gain" for a weapon's or a debuff's use
   on a Sprite (his, 29 November: "That should say 'Weapons and Debuffs'"), a piece's name for one piece ("Inertia Drill Gains"). A component's own hit is
   "Hit:" too (Lure). "On Weapon Hit", a day old, goes with "On Hit".
+- On a passive, an upgrade, a module or a status, a use's event (Commit, Hit, After Hit, Resolve)
+  is never bare: it sits in the block of what gains it (settled 30 November, his word: "Remember
+  'weapons gain' and not just resolve on a chassis or buff"), "Weapons Gain:", "All Components
+  Gain:" or a piece's own name ("Heliographic Death Ray Gains: / Resolve: Reboot immediately.").
+  A component's or a keyword's own line stays bare, the use being its own (Lure's "Hit:"), and so
+  does an armament's, which its Offhand's block grants (the Beam Sword's "After Hit:"), and what
+  reads its carrier being hit (When Hit, Hit By Weapon, Applied Momentum's "Resolve: If hit").
 - *Hit By Weapon* labels what only a weapon's hit sets off on the unit hit, so an equipment's hit
   never reads as one (his: "I was avoiding the nuance between a weapon hit and an equipment hit
   ... We should use 'Hit By Weapon:' and 'On Weapon Hit:' where applicable"). When Hit stays for
@@ -407,3 +414,24 @@ its source follows from where it comes from, so a line names only what differs:
 - "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Remove all Spun Up."
 - "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo."
 - "Resolve: Apply {N} Brittle per hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
+
+### Passives, upgrades and modules
+
+**42. A passive, a step and a module rule say when as a tip does.** (Claude's lean, 30 November)
+- Their timed lines take rule 10's labels, and a use's event its block (rule 41, his word): "Weapons
+  Gain: / Resolve: Gain 1 Ore per Sprite damaged.", "Equipment Gains:" beside "Weapons Gain:". Where
+  no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When any
+  Sprite is defeated:", "When {self} gains Heat:".
+- A status they grant is named and left to its tip (rules 11 and 37): "Barrier: Gain Juggernaut
+  Drive.", "When any Sprite is defeated: Gain 1 Essence."
+- A step that changes a number says the new one "in place of" the old ("gain +3 damage, in place
+  of +2"); one that renames a piece says "X becomes the Y.", then the Y's line; what holds while
+  {self} carries a status opens "During X," (his line on the Knuckles of Fury, "During Rage, gain
+  Instant.").
+- A step on one piece's codex row stays one line, a sentence a fact, since the row runs its rules
+  on. A module's one-line rule follows its stat lines ("Hull +8. Hull Damaged: Gain 2 Shield."),
+  and a rule with a block starts its own line ("Hull +20, Shield +12. / All Components Gain: /
+  Commit: Lose 3 Hull.").
+- "Ammo", like "rerolls", is a resource, so it is spent.
+- "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
+- "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."

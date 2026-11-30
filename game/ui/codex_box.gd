@@ -289,8 +289,13 @@ static func effect_lines(effects: Array) -> Array:
 	var out: Array = [{"style": "caption", "text": "ACTIVE EFFECTS", "parts": [], "place": ""}]
 	for e in effects:
 		var head := "%s (%s):" % [str(e.get("name", "")), str(e.get("note", ""))] if not str(e.get("note", "")).is_empty() else "%s:" % str(e.get("name", ""))
-		var parts: Array = [{"text": head, "trend": 0, "gain": false, "bold": true}, {"text": str(e.get("text", "")), "trend": 0, "gain": false}]
-		out.append({"style": "named", "text": head + " " + str(e.get("text", "")), "parts": parts, "place": ""})
+		# A line an effect (the text standard): the first beside the name, each later one its own
+		# line, a grant's block drawn in beside its bar (rule 41; a module's "All Components Gain:").
+		var lines := str(e.get("text", "")).split("\n")
+		var parts: Array = [{"text": head, "trend": 0, "gain": false, "bold": true}, {"text": lines[0], "trend": 0, "gain": false}]
+		out.append({"style": "named", "text": head + " " + lines[0], "parts": parts, "place": ""})
+		for k in range(1, lines.size()):
+			out.append(EntryReadout.prose_line(lines[k], 17, Palette.INK))
 	return out
 
 

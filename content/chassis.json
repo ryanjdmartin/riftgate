@@ -81,7 +81,7 @@
    "passive": {
     "id": "ore_hopper",
     "name": "Ore Hopper",
-    "description": "Damaging a foe grants one stack of Ore (max 3). At 3, base armour increases by 1.",
+    "description": "Weapons Gain:\n  Resolve: Gain 1 Ore per Sprite damaged.\nMaximum 3 Ore.\nAt 3 Ore, base Armour increases by 1.",
     "effects": [
      {
       "trigger": "static",
@@ -108,7 +108,7 @@
      },
      "steps": [
       {
-       "description": "Chainsaw Claw gains Penetrate 2. Ore max +1. Each point of Ore past 3 grants an additional +1 armour.",
+       "description": "Chainsaw Claw gains Penetrate 2.\nOre max +1.\n+1 base Armour per Ore past 3.",
        "effects": [
         {
          "trigger": "static",
@@ -133,7 +133,7 @@
        ]
       },
       {
-       "description": "Chainsaw Claw gains Brittle 2, and can be used twice a turn. Ore max +2.",
+       "description": "Chainsaw Claw gains Brittle 2.\nChainsaw Claw can be used twice per turn.\nOre max +2.",
        "effects": [
         {
          "trigger": "static",
@@ -166,7 +166,7 @@
      },
      "steps": [
       {
-       "description": "Bullion Fragmenter gains Spread 2. Ore max +1.",
+       "description": "Bullion Fragmenter gains Spread 2.\nOre max +1.",
        "effects": [
         {
          "trigger": "static",
@@ -183,7 +183,7 @@
        ]
       },
       {
-       "description": "Bullion Fragmenter gains Ablate 1. Ore max +3.",
+       "description": "Bullion Fragmenter gains Ablate 1.\nOre max +3.",
        "effects": [
         {
          "trigger": "static",
@@ -242,7 +242,7 @@
    "passive": {
     "id": "disappearing_carriages",
     "name": "Disappearing Carriages",
-    "description": "Its hardpoints ride two batteries of four, one up at a time: its die rolls the battery up and the Changeover. The battery up stays up from fight to fight; each battle opens on the first.",
+    "description": "{self}'s hardpoints form 2 batteries of 4, one up at a time.\nThe die rolls the battery up and the Changeover.",
     "effects": [
      {
       "trigger": "static",
@@ -287,7 +287,7 @@
    "passive": {
     "id": "disabled_regulators",
     "name": "Disabled Weapon Regulators",
-    "description": "Premium Kestrel \"feature.\" Every weapon hits an unhurt foe at double its printed number. A kill recharges its shield.",
+    "description": "Weapons Gain:\n  Hit: If the Sprite hit is at Max HP, double base damage.\n  Resolve: If any Sprite hit was defeated, restore Shield to max.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -340,7 +340,7 @@
    "passive": {
     "id": "pocket_paradox",
     "name": "Pocket Paradox",
-    "description": "A localized paradoxical time loop, weaponized. When an enemy gains one or more debuff stacks other than Paradox, it also gains that many Paradox stacks. At five or more its past self knocks it out: every stack is consumed to grant Suppressed.",
+    "description": "When any Sprite gains a Debuff other than Paradox: The Sprite gains 1 Paradox per stack gained.",
     "effects": [
      {
       "trigger": "on_foe_status",
@@ -385,7 +385,7 @@
    "passive": {
     "id": "lockdown",
     "name": "Lockdown",
-    "description": "Using equipment on itself grants Sealed. While Sealed, its Cryo Flinger gains Spread. Its weapons deal +1 damage to a foe carrying Cryo.",
+    "description": "Equipment Gains:\n  Resolve: If the target is {self}, gain Sealed.\nWhile Sealed, Cryo Flinger gains Spread.\n{self}'s Weapons deal +1 damage to a Sprite carrying Cryo.",
     "effects": [
      {
       "trigger": "static",
@@ -444,7 +444,7 @@
    "passive": {
     "id": "juggernaut_drive",
     "name": "Juggernaut Drive",
-    "description": "Damaging an enemy in the front rank deals 25% of its maximum HP, rounded up, to the enemy immediately behind. After gaining Barrier, its next weapon attack ignores armour.",
+    "description": "Weapons Gain:\n  Resolve: For each front-rank Sprite damaged, hit the Sprite behind it for 25% of the damaged Sprite's Max HP, rounded up.\nBarrier: Gain Juggernaut Drive.",
     "effects": [
      {
       "trigger": "static",
@@ -595,7 +595,7 @@
    "passive": {
     "id": "sonic_needles",
     "name": "Sonic Needles",
-    "description": "Striking a foe, or getting struck by one, grants that foe a stack of Sonic Needle. Sonic Needle conducts Chain. On 3 stacks, the Echidna fires Chain 2, then every stack on that foe is consumed.",
+    "description": "Weapons and Debuffs Gain:\n  Resolve: Each Sprite hit gains 1 Sonic Needle per hit.\nWhen Hit: The attacker gains 1 Sonic Needle.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -625,7 +625,7 @@
      },
      "steps": [
       {
-       "description": "Its Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sap 1, Lure, Instant, 2 heat.",
+       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sap 1, Lure, Instant, 2 Heat.",
        "effects": [
         {
          "trigger": "static",
@@ -643,7 +643,7 @@
        ]
       },
       {
-       "description": "Sonic Needle: affected foes deal 1 less damage per stack with attacks.",
+       "description": "A Sprite carrying Sonic Needle deals -1 damage per stack with attacks.",
        "effects": [
         {
          "trigger": "static",
@@ -662,7 +662,7 @@
      },
      "steps": [
       {
-       "description": "Sonic Needle: on 3 stacks, the Echidna fires Chain 2, then reduces that foe's stacks to 1.",
+       "description": "Sonic Needle's Chain reduces stacks to 1 in place of removing all Sonic Needle.",
        "effects": [
         {
          "trigger": "static",
@@ -672,7 +672,7 @@
        ]
       },
       {
-       "description": "Attacks by the Echidna on foes deal +1 damage per stack of Sonic Needle.",
+       "description": "Weapons Gain:\n  Hit: +1 damage dealt per Sonic Needle on the Sprite hit.",
        "effects": [
         {
          "trigger": "on_attack",
@@ -721,7 +721,7 @@
    "passive": {
     "id": "track_dispersing_tyres",
     "name": "Track-Dispersing Tyres",
-    "description": "Cannot be Hunted on the map. Hits from Brittle foes deal -1 damage.",
+    "description": "Cannot be hunted on the map.\nWhen Hit: If the attacker carries Brittle, -1 damage received.",
     "effects": [
      {
       "trigger": "static",
@@ -747,7 +747,7 @@
      },
      "steps": [
       {
-       "description": "The first strike from {self} on a Brittle foe each turn is Rapid.",
+       "description": "The first attack from {self} on a Brittle Sprite each turn is Rapid.",
        "effects": [
         {
          "trigger": "static",
@@ -793,7 +793,7 @@
      },
      "steps": [
       {
-       "description": "{self}'s weapon strikes count Brittle twice.",
+       "description": "{self}'s Weapon hits count Brittle twice.",
        "effects": [
         {
          "trigger": "static",
@@ -866,7 +866,7 @@
    "passive": {
     "id": "retrograde_flywheel",
     "name": "Retrograde Flywheel",
-    "description": "May move and act twice during each turn of the map phase.",
+    "description": "May move and act twice during the Frames' turn on the map.",
     "effects": [
      {
       "trigger": "static",
@@ -913,7 +913,7 @@
    "passive": {
     "id": "field_recoupling_injectors",
     "name": "Field-Recoupling Injectors",
-    "description": "Each weapon the Buzzard fires pays 2 shield, when it holds that much, for +2 on its every blow. Every foe that falls in its fight gives it 2 shield.",
+    "description": "Weapons Gain:\n  Commit: If Shield is 2 or more, lose 2 Shield and gain +2 damage.\nWhen any Sprite is defeated: Gain 2 Shield.",
     "effects": [
      {
       "trigger": "on_foe_killed",
@@ -939,7 +939,7 @@
      },
      "steps": [
       {
-       "description": "Its zap adds 3, and every foe that falls lays Regenerating 2 on it in place of the 2 shield.",
+       "description": "Weapons Gain:\n  Commit: If Shield is 2 or more, lose 2 Shield and gain +3 damage, in place of +2.\nWhen any Sprite is defeated: Gain 2 Regenerating, in place of 2 Shield.",
        "effects": [
         {
          "trigger": "static",
@@ -967,7 +967,7 @@
      },
      "steps": [
       {
-       "description": "Its Shield-burner Cannon gains Spread 2 and Penetrate 2, and its own number is 2 higher.",
+       "description": "Shield-burner Cannon gains Spread 2, Penetrate 2 and +2 base damage.",
        "effects": [
         {
          "trigger": "static",
@@ -1054,7 +1054,7 @@
      },
      "steps": [
       {
-       "description": "After Hit: If damage was reduced to 0, gain 2 Heat.\nKnuckles of Fury gains Brittle 1.",
+       "description": "Weapons Gain:\n  After Hit: If damage was reduced to 0, gain 2 Heat.\nKnuckles of Fury gains Brittle 1.",
        "effects": [
         {
          "trigger": "on_blocked",
@@ -1137,7 +1137,7 @@
    "passive": {
     "id": "quintessence_reactor",
     "name": "Quintessence Reactor",
-    "description": "Every foe that falls in its fight is 1 Essence, kept for the battle. At the start of the skirmish, or at the end of a round where the Ammit killed at least one enemy, the Essences Flare, granting 1 Empowered per 5 Essences it holds.",
+    "description": "When any Sprite is defeated: Gain 1 Essence.",
     "effects": [
      {
       "trigger": "on_foe_killed",
@@ -1195,7 +1195,7 @@
    "passive": {
     "id": "exothermic_suite",
     "name": "Exothermic Suite",
-    "description": "Heat is the suite's power. Every stack {self} applies, to a foe, an ally or itself, is one deeper for every 5 heat it carries. Numbed excepted, as always.",
+    "description": "Each time {self} applies a status, apply 1 more stack per 5 Heat.",
     "effects": [
      {
       "trigger": "on_stack",
@@ -1242,7 +1242,7 @@
    "passive": {
     "id": "beam_armament_sequencer",
     "name": "Beam Armament Sequencer",
-    "description": "Three armaments of light, sequenced. Its offhand holds the Beam Rifle, the Beam Sword or the Beam Shield, a rider on every weapon and equipment it aims at a foe, and turns to the next after each; every fight opens on the rifle. Beam Rifle: each strike also strikes the foe to the right for 2. Beam Sword: after each strike, it hits the target again for half the strike's base damage, rounded down. Beam Shield: it gains Armoured 2.",
+    "description": "Offhand armaments, in order:\nBeam Rifle: Each hit also hits the Sprite to the right for 2.\nBeam Sword: After Hit: Hit the target again for half of the hit's base damage (rounded down).\nBeam Shield: Gain 2 Armoured.",
     "effects": [
      {
       "trigger": "static",
@@ -1250,7 +1250,7 @@
       "id": "beam_rifle",
       "slot": "rifle",
       "name": "Beam Rifle",
-      "description": "Each strike also strikes the foe to the right for 2.",
+      "description": "Each hit also hits the Sprite to the right for 2.",
       "riders": [
        {
         "trigger": "static",
@@ -1265,7 +1265,7 @@
       "id": "beam_sword",
       "slot": "sword",
       "name": "Beam Sword",
-      "description": "After each strike, hit the target again for half of the strike's base damage (rounded down).",
+      "description": "After Hit: Hit the target again for half of the hit's base damage (rounded down).",
       "riders": [
        {
         "trigger": "static",
@@ -1280,7 +1280,7 @@
       "id": "beam_shield",
       "slot": "shield",
       "name": "Beam Shield",
-      "description": "Gain Armoured 2.",
+      "description": "Gain 2 Armoured.",
       "riders": [
        {
         "trigger": "static",
@@ -1301,7 +1301,7 @@
      },
      "steps": [
       {
-       "description": "Its Beam Sword becomes the Beam Saber: after each strike, it hits the target again for the strike's full damage.",
+       "description": "Beam Sword becomes the Beam Saber.\nBeam Saber: After Hit: Hit the target again for full damage.",
        "effects": [
         {
          "trigger": "static",
@@ -1309,7 +1309,7 @@
          "id": "beam_saber",
          "slot": "sword",
          "name": "Beam Saber",
-         "description": "After each strike, hit the target again for full damage.",
+         "description": "After Hit: Hit the target again for full damage.",
          "riders": [
           {
            "trigger": "static",
@@ -1321,7 +1321,7 @@
        ]
       },
       {
-       "description": "Its Beam Shield becomes the Beam Buckler, granting Barrier, Ward and Buckler Up; its Aile Booster becomes the Aile Blitzer, its next weapon fired ignoring armour as well.",
+       "description": "Beam Shield becomes the Beam Buckler.\nBeam Buckler: Gain Barrier, Ward, and Buckler Up.\nAile Booster becomes the Aile Blitzer, granting Aile Blitz.",
        "effects": [
         {
          "trigger": "static",
@@ -1370,7 +1370,7 @@
      },
      "steps": [
       {
-       "description": "Its Beam Rifle becomes the Beam Bazooka: each strike gains Spread 2 and Penetrate 2, added to any the weapon carries.",
+       "description": "Beam Rifle becomes the Beam Bazooka.\nBeam Bazooka: Each hit gains Spread 2 and Penetrate 2, added to any the component carries.",
        "effects": [
         {
          "trigger": "static",
@@ -1378,7 +1378,7 @@
          "id": "beam_bazooka",
          "slot": "rifle",
          "name": "Beam Bazooka",
-         "description": "Each strike gains Spread 2 and Penetrate 2.",
+         "description": "Each hit gains Spread 2 and Penetrate 2.",
          "riders": [
           {
            "trigger": "static",
@@ -1399,7 +1399,7 @@
        ]
       },
       {
-       "description": "Its Beam Shield becomes the Beam Pavise, granting 1 Armoured and 1 more for every foe struck; its Aile Booster becomes the Aile Assaulter, granting 1 Empowered with its Aile Assault.",
+       "description": "Beam Shield becomes the Beam Pavise.\nBeam Pavise: Gain 1 Armoured, plus 1 Armoured per Sprite hit.\nAile Booster becomes the Aile Assaulter, granting Aile Assault and 1 Empowered.",
        "effects": [
         {
          "trigger": "static",
@@ -1407,7 +1407,7 @@
          "id": "beam_pavise",
          "slot": "shield",
          "name": "Beam Pavise",
-         "description": "Gain 1 Armoured, plus 1 Armoured for every foe struck.",
+         "description": "Gain 1 Armoured, plus 1 Armoured per Sprite hit.",
          "riders": [
           {
            "trigger": "static",
@@ -1474,7 +1474,7 @@
    "passive": {
     "id": "downwash_exchanger",
     "name": "Downwash Exchanger",
-    "description": "Every piece of equipment the Puffin spends on an ally takes up to 4 of that ally's heat onto the Puffin.",
+    "description": "Equipment Gains:\n  Resolve: Move up to 4 Heat from each other Frame affected to {self}.",
     "effects": [
      {
       "trigger": "on_buff_granted",
@@ -1519,7 +1519,7 @@
    "passive": {
     "id": "ambush",
     "name": "Ambush",
-    "description": "Its weapon hits on a foe showing no intent on it lay Vitriol, a stack a hit; at its action the foe loses 10% of its current HP a stack.",
+    "description": "Weapons Gain:\n  Resolve: Each Sprite hit showing no intent on {self} gains 1 Vitriol per hit.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -1568,7 +1568,7 @@
    "passive": {
     "id": "syntropy_cylinder",
     "name": "Syntropy Cylinder",
-    "description": "Skirmish Start: Start on a random component.\nOn Roll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, consume all to double damage dealt. Otherwise, gain 1 Sustained Recoil.",
+    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil. Otherwise, gain 1 Sustained Recoil.",
     "effects": [
      {
       "trigger": "static",
@@ -1594,7 +1594,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  On Kill: Restore Spun Up if consumed.",
+       "description": "Weapons Gain:\n  Resolve: If any Sprite hit was defeated, restore the Spun Up removed at Commit.",
        "effects": [
         {
          "trigger": "static",
@@ -1604,7 +1604,7 @@
        ]
       },
       {
-       "description": "Spun Up:\nWeapons Gain:\n  Commit: Consume all stacks to gain +1 damage per stack and Rapid.",
+       "description": "During Spun Up, Weapons gain Rapid.",
        "effects": [
         {
          "trigger": "static",
@@ -1822,7 +1822,7 @@
    "passive": {
     "id": "thermal_ejection_manifold",
     "name": "Thermal Ejection Manifold",
-    "description": "Weapon damage scales with Heat: 50% at 0 Heat to 200% at Max Heat.\nWhen Hit: If above half Max Heat, double damage received.\nReboot replaced by Fixed: Heliographic Death Ray.\nResolve: If Heliographic Death Ray was used, Reboot immediately.",
+    "description": "Weapon damage scales with Heat: 50% at 0 Heat to 200% at Max Heat.\nWhen Hit: If above half Max Heat, double damage received.\nReboot replaced by Fixed: Heliographic Death Ray.\nHeliographic Death Ray Gains:\n  Resolve: Reboot immediately.",
     "effects": [
      {
       "trigger": "static",
@@ -1853,7 +1853,7 @@
      },
      "steps": [
       {
-       "description": "Resolve: Gain 1 Heat and apply 1 Ablate to each Sprite hit. If Overheated, apply 3 Ablate instead.",
+       "description": "Weapons and Debuffs Gain:\n  Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate. If Overheated, each Sprite hit gains 3 Ablate instead.",
        "effects": [
         {
          "trigger": "on_attack",
@@ -1881,7 +1881,7 @@
      },
      "steps": [
       {
-       "description": "Turn Start: Gain 1 Heat.\nHeliographic Death Ray becomes the Heliographic Doom Ray: Hull Cost 1, Direct, 2 damage plus 1 per 2 Heat, Spread 2, Penetrate 2, Ignores Armour.",
+       "description": "Turn Start: Gain 1 Heat.\nHeliographic Death Ray becomes the Heliographic Doom Ray: Volatile 1, Direct, 2 damage plus 1 per 2 Heat, Spread 2, Penetrate 2, Ignores Armour.",
        "effects": [
         {
          "trigger": "on_turn_start",
@@ -2016,7 +2016,7 @@
    "passive": {
     "id": "desublimation_forge",
     "name": "Desublimation Forge",
-    "description": "Its weapons fire forged ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1. The forge makes 1 each round; a vent it spends on itself adds 3, a shield 2.",
+    "description": "Weapons spend 1 Ammo per 2 Heat in place of the Heat, rounded up, at least 1.\nMaximum 10 Ammo.\nSkirmish Start: Gain 3 Ammo.\nTurn Start: Gain 1 Ammo, from the second round.",
     "effects": [
      {
       "trigger": "static",
@@ -2067,7 +2067,7 @@
    "passive": {
     "id": "reverberant_payload",
     "name": "Reverberant Payload",
-    "description": "Every weapon and equipment it aims at a foe adds 2 to a Mine on that foe, with the spend's keywords. When the foe falls, even one that gets back up or splits, the Mine blows: its damage and keywords on every foe round its slot.",
+    "description": "Weapons and Debuffs Gain:\n  Resolve: The target gains 2 Mine, with the use's riders.",
     "effects": [
      {
       "trigger": "static",
@@ -2112,7 +2112,7 @@
    "passive": {
     "id": "carom_field",
     "name": "Carom Field",
-    "description": "Once a round, damaging a foe with a weapon gains it a stack of Ricochet.",
+    "description": "Weapons Gain:\n  Resolve: If damage dealt, gain 1 Ricochet, once per round.",
     "effects": [
      {
       "trigger": "on_damage",
@@ -2159,7 +2159,7 @@
    "passive": {
     "id": "hardlight_generator",
     "name": "Hardlight Generator",
-    "description": "Every point of heat the Storm Petrel gains stands up a point of shield.",
+    "description": "When {self} gains Heat: Gain 1 Shield per Heat gained.",
     "effects": [
      {
       "trigger": "on_heat_gain",
@@ -2177,7 +2177,7 @@
      },
      "steps": [
       {
-       "description": "Its Hardlight Pulse also lays Ward on the Storm Petrel, and its Hardened Light holds up to 4.",
+       "description": "{self} also gains Ward. Hardened Light holds up to 4.",
        "effects": [
         {
          "trigger": "static",
@@ -2197,7 +2197,7 @@
        ]
       },
       {
-       "description": "Its Hardlight Pulse gains Spread, and lays Hardened Light 1 for each foe it hits, up to 5.",
+       "description": "Hardlight Pulse gains Spread. {self} gains 1 Hardened Light per Sprite hit, up to 5.",
        "effects": [
         {
          "trigger": "static",
@@ -2226,7 +2226,7 @@
      },
      "steps": [
       {
-       "description": "Its Hardlight Pulse gains Chain 2, and lays Charged 1 on the Storm Petrel.",
+       "description": "Hardlight Pulse gains Chain 2. {self} also gains 1 Charged.",
        "effects": [
         {
          "trigger": "static",
@@ -2245,7 +2245,7 @@
        ]
       },
       {
-       "description": "Its Hardlight Pulse's Chain is 3, and it lays Charged 2.",
+       "description": "Hardlight Pulse gains Chain 3, in place of Chain 2. {self} gains 2 Charged, in place of 1.",
        "effects": [
         {
          "trigger": "static",
@@ -2303,7 +2303,7 @@
    "passive": {
     "id": "quick_turn_avionics_relay",
     "name": "Quick-turn Avionics Relay",
-    "description": "Each round the Needletail acts twice: once with a weapon, once with equipment. After its first spend its die turns to a component of the other kind. Its second action may be a reboot.",
+    "description": "Acts twice per round: once with a Weapon, once with Equipment.\nAfter the first use, the die turns to a component of the other kind.\nMay Reboot after the first use.",
     "effects": [
      {
       "trigger": "static",
@@ -2349,7 +2349,7 @@
    "passive": {
     "id": "mavericks_playbook",
     "name": "Maverick's Playbook",
-    "description": "The team's rerolls left unspent at the round's end are banked, up to three, and spent in a later round like any reroll.",
+    "description": "Turn End: Up to 3 unspent rerolls carry over to the next round.",
     "effects": [
      {
       "trigger": "static",

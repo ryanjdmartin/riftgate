@@ -88,7 +88,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
 - `tools/`: each script carries its own usage notes at its head; the commands are below.
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
-    `synergy_map.py`
+    `pages/tide_bench_marks_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
     `map_survey.gd`
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
@@ -235,6 +235,10 @@ python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
 # the terminology pass's rules as the page Ryan marks on (status has the link), from docs/text_standard.md's section 2
 # and docs/terminology_proposal.md's section 4; publish with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
+# the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
+# from docs/briefs/graded_tide.md's sections 2 and 3, docs/briefs/numbers_pass.md's section 6 and content; publish
+# with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
