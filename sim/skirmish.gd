@@ -95,7 +95,6 @@ class MechState:
 				hot_entry = -1   # back at or under the maximum (a vent, the settle): no spend stands accused (the overheat's what-ifs)
 	var heat_max: int = 60
 	var face_index: int = -1
-	var locked: bool = false
 	var assigned: bool = false
 	var free_rerolls: int = 0   # rerolls of this die alone left this round, from a passive, on top of the team's
 	var ammo: int = 0           # the magazine (the Musk Ox's Desublimation Forge): a resource beside heat, never a status
@@ -163,7 +162,6 @@ class Hits:
 	var vent := 0                   # what the firer's modifiers vent off it
 	var dealt := 0                  # hull the blows took off foes standing, for the tally
 	var total := 0                  # what the hits landed on their own foes, for the log and the screen
-	var base := 0                   # their numbers before the pipeline, for the screen's flash
 	var armoured := 0               # what the target's armour took off, for the log
 	var fired := 0                  # what Vents all fired into every blow, for the log
 	var vented_all := 0             # the heat Vents all emptied, for the log
@@ -425,7 +423,6 @@ func begin() -> void:
 		log.append("%d more could not stand: the formation is full" % dealt.size())
 		dealt.clear()
 	_refresh_guards()
-	_refresh_allies()
 	for f in field_foes():
 		_arm_lock(f)
 	state = State.ROUND_START
@@ -899,13 +896,6 @@ func shown_number_text(ms: MechState, f: Face, target: Foe = null) -> String:
 	return str(shown_number(ms, f, target))
 
 
-## Every live machine learns how many allies stand with it, for passives that read it.
-func _refresh_allies() -> void:
-	var n := live_mechs().size()
-	for ms in mechs:
-		ms.unit.allies = maxi(0, n - 1) if ms.alive() else 0
-
-
 ## The foes that will strike this mech when the round ends, in the order they act: alive,
 ## not suppressed, aimed at it with an attack (a foe bracing, rallying or roaring lands no
 ## blow), and not about to die to its Ablating first.
@@ -1027,8 +1017,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	var back := {}   # the copy's foe -> ours
 	for i in range(mini(ours.size(), theirs.size())):
 		back[theirs[i]] = ours[i]
-	var bite := 0
-	var volatile := 0
 	if hover_mech >= 0 and hover_mech < mechs.size() and hover_target != null:
 		var t = hover_target
 		if t is Foe:
@@ -1038,8 +1026,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			var at := mechs.find(t)
 			t = copy.mechs[at] if at >= 0 else null
 		if t != null:
-			bite = pending_bite(mechs[hover_mech])
-			volatile = pending_volatile(mechs[hover_mech])
 			copy.assign(hover_mech, t)
 	# The rerolls the die in hand would bring the team, or cost it (a piece that grants one, a
 	# kill's, an ally use's price): the REROLL button lights on a gain (Ryan, 15 November: "We
@@ -1050,11 +1036,9 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	var over: Array[int] = []
 	var burnt: Array[int] = []
 	var ablated: Array[int] = []
-	var standing: Array[int] = []
 	over.resize(mechs.size())
 	burnt.resize(mechs.size())
 	ablated.resize(mechs.size())
-	standing.resize(mechs.size())
 	if copy.outcome == Outcome.NONE:
 		copy._end_player_turn()
 		for o in copy.overheats:
@@ -1062,8 +1046,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			burnt[int(o["mech"])] += int(o["burn"])
 		for a in copy.ablations:
 			ablated[int(a["mech"])] += int(a["points"])
-	for i in range(mechs.size()):
-		standing[i] = copy.mechs[i].unit.shield
 	var heat_end: Array[int] = []
 	for i in range(mechs.size()):
 		heat_end.append(copy.mechs[i].heat)   # the gauge does not settle: what stands past the maximum stays
@@ -1071,9 +1053,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	if played:
 		copy._enemy_turn()
 		events.append_array(copy.turn_events)
-	var shield_hit: Array[int] = []
-	for i in range(mechs.size()):
-		shield_hit.append(copy.mechs[i].unit.shield)
 	if played and copy.outcome == Outcome.NONE:   # a fight decided in the enemy's turn has no round's end
 		copy._finish_round()
 	var coming := {}   # the copy's unit or foe -> {status id: {"stacks", "name", "description"}}
@@ -1096,8 +1075,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 		out_mechs.append({
 			"coming": coming.get(cm.unit, {}),
 			"incoming": incoming,
-			"bite": bite if i == hover_mech else 0,
-			"volatile": volatile if i == hover_mech else 0,
 			"shield_after": cm.unit.shield,
 			"hull_after": cm.unit.hull,
 			"heat_end": heat_end[i],       # the gauge as the turn ends, uncapped: what the burn reads
@@ -1105,7 +1082,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			"overheat": over[i],
 			"burn": burnt[i],              # the hull the excess burns (overheat_scale a point)
 			"ablated": ablated[i],         # what its Ablating takes as the turn ends, the shield first
-			"breaks_shield": standing[i] > 0 and shield_hit[i] <= 0,
 			"component_risk": injures,
 			"destroyed": mechs[i].alive() and not cm.alive(),
 		})
@@ -1754,7 +1730,6 @@ func start_round() -> void:
 			_reload(ms, int(Effects.forge_rule(ms.unit).get("per_round", 0)), "")
 	if not cooled.is_empty():
 		log.append("cooling: " + ", ".join(cooled))
-	_refresh_allies()
 	# The shield regen a machine is granted (a chassis has none of its own since the reboot):
 	# up to its maximum, after the cooling and before the round-start passives, a shield gain
 	# like any other (on_shield_gain fires), one log line for all. A sealed machine's regen runs:
@@ -3120,7 +3095,6 @@ func _after_use(use: Use) -> void:
 				log.append("%s: a quick turn, and it acts again" % ms.unit.display_name)
 	# The fight ends the moment it is decided (Ryan, 22 September): the last foe down, or
 	# the last machine burnt out by its own heat, and nobody waits for End turn.
-	_refresh_allies()
 	_keep_ally_picks()   # a pick among the foes' own whose foe the spend felled draws again, and the stuns' freed read follows
 	_check_outcome()
 
@@ -3137,7 +3111,6 @@ func end_round() -> int:
 	# No reinforcement phase (Ryan, 6 November: "Cut"): a pack is what its grid holds, so a kill's
 	# slot stays empty unless a split, a summon or a part regrowing in its corpse's place fills it.
 	_refresh_guards()
-	_refresh_allies()
 	_check_outcome()
 	if outcome == Outcome.NONE:
 		state = State.ROUND_START
@@ -3331,7 +3304,6 @@ func _end_player_turn() -> void:
 		if not paused(ms):
 			Effects.halve_buffs(ms.unit, field_holds(ms))
 			Effects.entries_relight(ms.unit, round)   # a dark entry whose rounds are done lights as its machine's turn ends: a cooldown, a jam, Rapid's switch-off
-	_refresh_allies()
 	_keep_ally_picks()   # the turn's end is the player's: a pick its burns felled draws again before the foes' turn holds them
 	_check_outcome()
 
@@ -4421,10 +4393,6 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					held = mini(int(charge["cap"]), held + 1)
 			if step == HIT_STRIKE and right != null and held >= int(charge["cap"]):
 				charged_side = true
-		if bounce:
-			h.base += 1
-		elif step == HIT_STRIKE and strike % split == 0:
-			h.base += f.power + own   # the number before the pipeline, once a split's hits, for the screen's flash
 		var heat := f.heat if at == 0 else 0
 		# The blow's order (Ryan, 28 October), the target first:
 		# the entry's number and what it prints from its firer (the heat Vents all fired, the
@@ -4443,7 +4411,6 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			number = 1
 		elif echo:
 			number = floori(number * again / 100.0)
-			h.base += number
 		var ctx := _zapped(_judged(judged_hp, target))
 		if charged_foes.has(target):
 			ctx["charged"] = float(charge["times"])
@@ -4746,7 +4713,7 @@ func _shove(ms: MechState, f: Face, h: Hits) -> void:
 ## The hits told: the screen's last roll and the log's line, then the heat Vents all fired into
 ## them.
 func _tell_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits, pays: int) -> void:
-	last_roll = {"mech": mech_index, "target": target, "base": h.base, "final": h.total, "tags": f.tags.duplicate()}
+	last_roll = {"mech": mech_index, "target": target, "final": h.total, "tags": f.tags.duplicate()}
 	var how := f.describe()
 	var armour := " (armour -%d)" % h.armoured if h.armoured > 0 else ""
 	log.append("%s hits %s for %d (%s)%s" % [ms.unit.display_name, target.display_name, h.total, how, armour])
@@ -7295,12 +7262,10 @@ func reboot_mech(mech_index: int) -> bool:
 		_burrow(ms)
 		if not snap.is_empty():
 			history.append(snap)
-		_refresh_allies()
 		return true
 	_reboot_now(ms)
 	if not snap.is_empty():
 		history.append(snap)
-	_refresh_allies()
 	return true
 
 

@@ -2686,7 +2686,7 @@ func test_a_corrupt_blow_rots_the_showing_entry_and_it_bites_when_spent() -> voi
 	var cb := Effects.status_value("corrupted", "corrupt_bite")
 	assert_eq(sk.pending_bite(sk.mechs[0]), cb, "spending it costs its bite")
 	var pv: Dictionary = sk.preview_round(0, sk.front[0])["mechs"][0]
-	assert_eq([int(pv["bite"]), int(pv["hull_after"])], [cb, 180 - cb], "the round preview names the bite and counts it with the blow while the die is in hand")
+	assert_eq(int(pv["hull_after"]), 180 - cb, "the round preview counts the bite with the blow while the die is in hand")
 	assert_eq(sk.forecast(sk.mechs[0])["hull_after"], 180, "and only the blow otherwise")
 	sk.assign(0, sk.front[0])
 	assert_eq(m.hull, 190 - cb, "the bite lands as the entry is spent")
@@ -3083,7 +3083,6 @@ func test_a_volatile_spend_bites_hull_past_shield_and_armour() -> void:
 	assert_false(fist.to_dict().has("keywords") and Array(fist.to_dict()["keywords"]).has("volatile"), "and is no keyword")
 	assert_eq(sk.pending_volatile(sk.mechs[0]), 10, "spending it costs the 10 hull it says")
 	var pv: Dictionary = sk.preview_round(0, sk.front[0])["mechs"][0]
-	assert_eq(int(pv["volatile"]), 10, "the round preview names the cost while the die is in hand")
 	assert_eq(int(pv["hull_after"]), 90, "and takes it off the hull, shield or no shield")
 	assert_eq(sk.forecast(sk.mechs[0])["hull_after"], 100, "nothing otherwise: the ghoul's blow is blocked")
 	assert_true(sk.assign(0, sk.front[0]), "spent")
@@ -3880,22 +3879,6 @@ func test_a_heat_converter_reads_its_step_from_its_field() -> void:
 	assert_eq(Face.from_dict(cannon.to_dict()).per_heat, 2, "the step survives the save")
 
 
-## The ally condition reads allies.
-func test_the_ally_condition_reads_allies() -> void:
-	var a := _mech("A", Die.of([Face.attack(10, L), Face.attack(15, L)]), 40, 100)
-	var sk := Skirmish.new(1)
-	var b := _mech("B", Die.single(Face.blank()), 40, 10)
-	sk.add_mech(a)
-	sk.add_mech(b)
-	sk.add_foes([_ghoul(500, 30)])
-	sk.begin()
-	sk.start_round()
-	assert_eq(a.allies, 1, "the skirmish tells the unit who stands with it")
-	b.hull = 0
-	sk._refresh_allies()
-	assert_eq(a.allies, 0, "alone")
-
-
 func test_a_free_reroll_of_one_die_spares_the_teams() -> void:
 	var director := {"id": "director", "name": "Battery Director", "description": "", "effects": [
 		{"trigger": "static", "effect": "free_reroll", "value": 1}]}
@@ -4546,7 +4529,6 @@ func test_the_round_preview_plays_a_copy_and_the_round_then_lands_as_shown() -> 
 	assert_eq(m.hull, 100, "and nothing struck")
 	var mp: Dictionary = pv["mechs"][0]
 	assert_eq(int(mp["incoming"]), 20, "both blows come in")
-	assert_true(bool(mp["breaks_shield"]), "and break its shield")
 	sk.end_round()
 	assert_eq(int(mp["hull_after"]), m.hull, "the hull the round left is the hull previewed")
 	assert_eq(int(mp["shield_after"]), m.shield, "and the shield")

@@ -877,7 +877,6 @@ const HOLDERS := {"brittled": "pinned", "ablating": "seared"}
 ## entry names. The buff's own effect is the hold (hold_all), so the rule lives on the buff.
 const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## target_status: the foe struck carries any mark the team lays (TEAM_MARKS; Numbed and its own buffs never count).
-## ally_present: another live machine is in the fight (the unit's `allies`, kept by the skirmish).
 ## target_no_intent (the funnel-web's Ambush, 18 October): the foe struck shows no intent on this
 ## machine, as the HUD draws its arrow (Foe.intent_on): aimed at another machine, Suppressed, or
 ## on a special that acts on nobody in particular; a gathering countdown and a blow at every
@@ -903,7 +902,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## instead?"): the blow is its spend's first by the strike order, its first strike's on its target
 ## (the skirmish says so in `ctx`), so an add on the next strike lands on that blow alone and on
 ## none of its area's; a forecast of the entry's number reads it as no first blow.
-const SUPPORTED_WHEN := ["target_status", "self_status", "ally_present", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
+const SUPPORTED_WHEN := ["target_status", "self_status", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
 ## Effects that are bonuses (a destroyed component keeps them) rather than abilities.
@@ -1555,8 +1554,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 			return target != null and target.get("hp_max") != null and int(ctx.get("hp", target.hp)) >= int(target.hp_max)
 		"attacker_status":
 			return target != null and target.get("modifiers") != null and carries_status(target, str(eff.get("status", "")))
-		"ally_present":
-			return u.get("allies") != null and int(u.allies) > 0
 		"target_rank":
 			# The rank the spend is aimed at (the Cottonmouth's drum, 19 October): front or back;
 			# nothing without a target in hand, so the keyword it grants waits for the aim. A
@@ -3905,7 +3902,6 @@ static func effect_text(eff: Dictionary) -> String:
 		"attacker_status":
 			var st := str(eff.get("status", ""))
 			lead += "blows from foes carrying %s: " % (str(STATUS[st]["name"]) if STATUS.has(st) else (st.capitalize() if not st.is_empty() else "a status"))
-		"ally_present": lead += "with an ally in the fight: "
 		"sealed": lead += "while sealed: "
 		"self_status": lead += "with %s %d or more: " % [str(STATUS.get(str(eff.get("status", "")), {}).get("name", eff.get("status", ""))), maxi(1, int(eff.get("stacks", 1)))]
 		"target_rank":
