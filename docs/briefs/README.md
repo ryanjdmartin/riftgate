@@ -251,7 +251,7 @@ One row a live brief; the to-do's Design sessions hold each one's task.
 | `minerva_lure_tank.md` | the tier-one front: every hit lures | Minerva | 1 | his calls |
 | `minerva_cryo_defence.md` | Cryo for the party, detonated by a locked piece | Minerva | 2 | Claude's round on his direction |
 | `minerva_immune.md` | immune to every buff and debuff, lent to an ally | Minerva | 2 | his calls |
-| `minerva_siege_battery.md` | his H-tank, a charge | Minerva | 3 | his calls on Claude's fourth round of 30 November |
+| `minerva_siege_battery.md` | his H-tank, a charge | Minerva | 3 | his calls on Claude's fifth round of 30 November |
 | `minerva_battlecruiser.md` | the capital ship, the broadside | Minerva | 3 | its session |
 | `minerva_shield_bash.md` | his piece: damage equal to armour, then no armour | Minerva | 3, a piece | his call on its form |
 | `aphelion_static.md` | Static, the shock unit's Aphelion half | Aphelion | 1 | his calls |
