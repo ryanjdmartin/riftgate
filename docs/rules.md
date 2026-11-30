@@ -146,6 +146,20 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   Hypersonic Spike Tether, Instant at a heat more, then its Sonic Needles taking a point a stack
   off the attacks of the foe they are in; Chaos, its needles' bolt leaving its foe one stack in
   place of none, then its weapons dealing 1 more to a foe for each stack of Sonic Needle in it.
+  The Cottonmouth's, a tier one's, each on its drum: Stalker, a weapon's use whose shape is the
+  other of its last use's (the drum's, by the rank aimed at: Spread at the front, Penetrate at the
+  back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
+  the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
+  striking it three times, read as the use is committed. Spitter, always on: the last component it
+  used this skirmish, a weapon or a debuff, appended to each use of another name that fires as a
+  weapon (every piece it aims at a foe leaves the drum as a weapon's shot), before the drum makes it
+  the shot, every match merged: its keywords, Rapid and Instant among
+  them, each line joining the use's line of that keyword under the same condition, its number
+  added, and standing as a line of its own under another (the keyword lands where any of its lines
+  would), and the rules it prints (the die's star), each joining the use's under the same terms,
+  its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
+  A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
+  component used is the machine's for the skirmish, a reboot leaving it as it was.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). A direction may be back in design, a planned draft:
   kept in content, its depth and its steps' effects unchecked against the engine, and never
@@ -247,7 +261,8 @@ landed, lost to a stun or skipped.
   cost; Numbed loses a stack, or lands on a foe that lost this turn to a stun; Golden loses a
   stack, and a foe that went gold this turn gains it after.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
-  stack and a swallow taken this round lands after, and a web bursts.
+  stack and a swallow taken this round lands after, a web bursts, and last Volatile Gas turns
+  into what it draws. A stun laid as the round ends costs the foe its next turn.
 - **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
@@ -256,7 +271,7 @@ What works in the other side's turn ends as its own turn starts, and what works 
 turn ends with it. So a stack gained outside its carrier's turn stands whole for its next
 one, and a chip always shows what the next blows will meet. On a Phased machine every clock
 runs and what it carries acts on it; on a Swallowed one none runs but the swallow's.
-Exposed, Golden and Swallowed are timers: their stacks are the turns or rounds they have left,
+Exposed, Golden, Inverted Polarity and Swallowed are timers: their stacks are the turns or rounds they have left,
 counted down where they decay, gone at none, and never their strength (Golden 3 hits no harder
 than Golden 1). A timer laid where it counts down lands after that count, so its number is
 whole. A second one renews to the larger count, never adds.
@@ -340,7 +355,7 @@ whole. A second one renews to the larger count, never adds.
   weapon is: its keywords are its whole effect, no effect adds damage to it (Empowered, Spun
   Up), no primer rides it, and its heat is paid as a weapon's. A debuff's entry is read as it is
   spent: the Cottonmouth's drum fires every weapon and equipment it aims at a foe as its shot of
-  4, so a debuff through the drum is a weapon.
+  3, so a debuff through the drum is a weapon.
 - **The die's face**: the kinds are Direct, Indirect, Equipment, Shield, Vent and the blank, and
   every entry reads one way. One main mark at the top says what it is and holds what it
   delivers: a weapon's sight holds a strike's blow, its strikes beside it (×4); equipment's gear
@@ -415,9 +430,15 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **Riders land after the hits**: each hit's Cryo and Brittle gather on its own foe and land
   once its weapon's hits are done, an application a hit, so no hit of a single-target weapon
   cashes or feeds on what the weapon lays (a ×2 Cryo 1 leaves Cryo 2 and cools nothing; a ×3
-  Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, Ablate, Suppress, the Web Bomb's web, a
-  passive's lays, Purge and a primer's rider with them, in the order the hits earned
-  them; Shock, Expose, Lure and Disrupt land after the blow. A foe's move is a use with the same
+  Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, each hit's in turn and
+  in one order: a passive's lays (Vitriol, the needles), Ablate, a Suppress, the Web Bomb's web,
+  Cryo, Sap, Brittle, Volatile Gas, a pin, Purge, Shock and Expose, a primer's rider among them.
+  Then Disrupt and Lure, which turn moves and lay no mark. Every mark the team lays on a foe, a
+  rider or any other (a Mine and its blast, the drill, a burst web, the gas, what a machine struck
+  lays on its striker, a lay on the foe in front, the Paradox and the stun it trips, a golden
+  rage's break), lands the same way: a Ward turns it away, a stun and a Purge alike, unless the
+  piece that lays it ignores Ward (none of its use's marks is turned); a foe immune to the stun
+  takes none; and what the foe gained counts for the Paradox once the source is done. A foe's move is a use with the same
   events: its riders land on a machine once its hits there are done (its Resolve), a stack a hit
   of what it lays, while its drain and its Destroy stay each hit's own.
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
@@ -465,8 +486,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   side), each through its own Brittle, a Barrier and its armour, aimed at nobody
   so a Shock neither doubles it nor is spent; then Chain's ping, its number off the HP of every foe
   on the field that conducts, a foe the blast met among them, no rider riding it; then its
-  keywords on each foe it met, felled or not, as a hit's riders land, Shock and
-  Expose after its blow, Disrupt only in the player's turn. Several Mines due at one death check
+  riders on each foe it met, felled or not, in the order a hit's land (Riders land after the
+  hits), Disrupt only in the player's turn. Several Mines due at one death check
   blow in strike order, front left to right, then the back, and a blast that fells a mined foe
   blows that one's Mine in turn. A blast set off in a spend is part of it, so what its falls
   bring back stands once the spend is done. A Mine moves with its foe (a swap) and goes into a
@@ -696,6 +717,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   once no readout is open: the first such tap closes the open readout.
 - **Sap** (with a number; the Baboon's Redshift Emitter, beside a Purge 1): each foe hit gains
   that many stacks of Sapped a strike, laid once the strikes are done.
+- **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
+  hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
+  Canister is equipment, so the Cottonmouth's drum fires it as its shot (3, Indirect, heat 3,
+  Spread 1 at the front, Penetrate 1 at the back), the gas on every foe the shot hits.
 - **Brittle** (with a number, the same on either side; Wainwright & Sutler's on-hit on ours):
   each foe hit gains that many stacks of Brittle a strike (Brittle 2: two stacks), laid once
   the strikes are done, so no strike of the spend feeds on what it lays. A foe's blow that
@@ -806,7 +831,7 @@ granting Aile Blitz, and its Valkyrie II the Aile Assaulter, granting Aile Assau
 every weapon its machine fires): damage past the kill of a front-rank foe
 carries into the foe behind it as plain damage, the killing strike's excess and every later
 strike of the spend whole, aimed at nobody, so a Shock behind neither doubles it nor is
-spent; it is the module's own rule and no keyword, so each weapon wears the
+spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
 star, the die's readout reading the module's line.
 **The Juggernaut Drive** (the Wild Boar's, since 11 November): once a spend's hits land, every
 front-rank foe a blow of it damaged, felled or not, drives a quarter of its maximum HP, rounded
@@ -1052,7 +1077,8 @@ On a machine:
   included, and one from a striker already down; a tick, a bite and a burn are no blow. Its
   branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it rages,
   before its die rolls: every debuff on it lifts (what a Cleanse lifts), and none lands on it
-  while it rages, a foe's riders and its moves turned away with a line in the log; its die rolls
+  while it rages, a foe's riders and its moves that lay one turned away with a line in the log, a
+  swallow among them; a Destroy, a purge and a take lay none, and land as on any machine; its die rolls
   among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
   again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and
@@ -1158,11 +1184,11 @@ On a foe:
   under A blow). It lasts the skirmish, until its foe falls or the Syrinx Drone detonates it.
 - **Paradox** (debuff, while the Baboon fights): the Baboon lays it, its Pocket Paradox the
   source, a stack for every stack of another debuff the foe gains, a debuff that never stacks one
-  (Shocked, Exposed, a Suppress, a pin), a buff none; at Paradox's own count, five or more, every
+  (Shocked, Exposed, a Suppress, a pin, a Mine), and nothing for one it carries already, a buff none; at Paradox's own count, five or more, every
   stack is consumed and it is Suppressed
   (a stun like any other: a Numbed foe strips a stack instead, a Warded one turns it, and a foe
-  already suppressed gains nothing), the stacks spent either way. It never decays. The Suppressed a Paradox causes adds none; a Suppress
-  keyword's does.
+  already suppressed gains nothing), the stacks spent either way. It never decays. The Suppressed a Paradox causes adds none; every
+  other does (a Suppress keyword's, a web's, a golden rage's break).
 - **Vitriol** (debuff): as its turn ends it loses 10% of its current HP a stack, past armour,
   after Ablate on what it leaves, the whole share rounded down and never the last hit point,
   then a stack fades; it never finishes a foe. The funnel-web's Ambush lays it, a stack per
@@ -1189,6 +1215,23 @@ On a foe:
   multiplies, never below nothing: a foe's blow, its intent showing it, or a machine's weapon.
   Every stack goes after its next turn: a foe's at the end of its next action, a machine's at the
   end of the player's turn. A foe's Ward turns it away; a Cleanse clears it from a machine.
+- **Volatile Gas** (debuff, the Cottonmouth's): as the round ends, after everything else the
+  round's end does, each stack turns into one stack of another debuff the team lays, drawn at
+  random among those the foe may take now, each as likely, a stack drawing once the one before
+  has landed: Ablate, Brittle, Cryo, Sapped, Shocked, Exposed, a Suppress or Vitriol; Pinned on a
+  foe carrying Brittle and Seared on one carrying Ablate; a Sonic Needle while the Echidna fights
+  and reaches the foe (a stack of its, the bolt at its count); a Paradox while a machine with the
+  Paradox meter does (a stack of its meter). Never one the foe carries that does not stack
+  (Shocked, Exposed, a pin; a Suppress on a foe already to lose its next turn), nor one it is
+  immune to; a stack with nothing left to draw is lost. What it becomes lands as the team's mark
+  does: a Ward turns it away, a Suppress costs the foe its next turn (a Numbed foe strips a stack
+  instead), and each counts as a debuff gained for the Paradox, as the gas itself does. It never
+  decays of itself; a foe's cleanse takes it and a Ward turns it away. The round's preview shows
+  it as it stands, drawing nothing.
+- **Caustic Coating** (buff, the Cottonmouth's Stalker I): every hit of its weapons, an area's
+  included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
+  foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
+  It lasts the skirmish; a Purge takes stacks as from any buff.
 - **Juggernaut Drive** (buff, the Wild Boar's passive waiting): gained as it gains a Barrier, one at a time; its
   next weapon attack ignores armour and lifts it, equipment leaving it standing. A purge takes it.
 - **Aile Boost**, **Aile Blitz**, **Aile Assault** (buffs, the Macaque's Aile Booster and its
@@ -1765,15 +1808,16 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   the passive's condition alone; every strike that reaches it lays it, on a foe the spend fells
   too (A spend's order), a blow of nothing included, unless the passive's text asks for a weapon's hit (the funnel-web's Vitriol).
 - A passive may change an entry's reach, grant it a keyword or move its range; the entry as
-  changed is what is spent, shown and weighed, while the die keeps the real one. A numbered
-  keyword's grant says its number, and on an entry already carrying the keyword the grant's
-  number replaces the entry's own (the drum forces the weapon into its shape, and adds only the
-  keywords and effects it lacks). The
+  changed is what is spent, shown and weighed, while the die keeps the real one. An entry carries
+  one line of a keyword under one condition, whatever put it there: what a grant, a primer or a
+  carry brings joins the line the entry already has, and only another condition makes a second. A numbered
+  keyword's grant says its number: one that adds joins the entry's own, and one that states the
+  keyword anew sets it (a branch's later step at its new number). The
   Cottonmouth's replaces the shot of every weapon and equipment it aims at a foe whole, first,
   under every other change (Indirect,
-  a flat 4, heat 6, one blow, Ballistic, the entry's keywords, rules and tags kept),
-  Penetrate 2 when aimed at the back rank and Spread 2 at the front, shown on the die over the foe
-  it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
+  a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
+  Spread and Penetrate, its shape being the shot's whole), Penetrate 1 when aimed at the back rank
+  and Spread 1 at the front, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
   damage runs with its heat, half at no heat to double at its maximum along a straight line, a
   multiply after every add and held at double past the maximum, read at the heat it holds as a
   shot begins (before a Vents all shot fires it); the die's number and the bot read it the same

@@ -250,25 +250,28 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	var land: Array = []   # how it lands
 	var lays: Array = []   # what it leaves on each foe hit
 	var after: Array = []  # Rapid's or Instant's turn
-	for k in f.keywords:
+	for kl in f.keyword_lines():
+		# Each line of a keyword, under its own condition (a merge's further line beside its own).
+		var k := int(kl["keyword"])
+		var n := int(kl["number"])
+		var own := 0 if kl.get("extra", false) else base.number_of(k)   # what the component prints, so a change reads as one
 		# Its name as the list writes it (Every Foe), so the word is the term's and taps open it.
 		var label := Face.keyword_label(k).capitalize()
-		var gate := Effects.gate_text(f.gates[Face.KEYWORD_NAMES[k]]) if f.gates.has(Face.KEYWORD_NAMES[k]) else ""
+		var gate := Effects.gate_text(kl["gate"]) if not (kl["gate"] as Dictionary).is_empty() else ""
 		# The keyword's chip, as the die boxes it, the star beside it when a gate is the entry's own
 		# rule; the chip is the term's icon, so the word itself wears none.
 		var chip := [mark(Face.KEYWORD_NAMES[k], Glyphs.colour_for(Face.KEYWORD_NAMES[k]))] + ([star] if not gate.is_empty() else [])
 		var line: Dictionary
 		if Face.KEYWORD_STATUS.has(k):
-			var field: String = {Face.Keyword.ABLATE: "ablate", Face.Keyword.CRYO: "cryo", Face.Keyword.BRITTLE: "brittle", Face.Keyword.SAP: "sap", Face.Keyword.INVERT: "invert"}.get(k, "")
-			var numbered := not field.is_empty() and int(f.get(field)) > 0
-			var n: Dictionary = num(str(f.get(field)), int(f.get(field)), int(base.get(field))) if numbered else {}
+			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.INVERT].has(k) and n > 0
+			var count: Dictionary = num(str(n), n, own) if numbered else {}
 			# The line is its chip on the die (Ryan's mark of 28 November, the text standard's rule 19:
-			# "Apply Ablate 2 on hit" became "Ablate 2"); a gate, the entry's own rule, says where it lands.
+			# "Apply Ablate 2 on hit" became "Ablate 2"); a gate, the line's own condition, says where it lands.
 			var parts: Array
 			if gate.is_empty():
-				parts = Templates.parts("term.count", {"term": label, "n": n}) if numbered else [word(label)]
+				parts = Templates.parts("term.count", {"term": label, "n": count}) if numbered else [word(label)]
 			else:
-				parts = Templates.parts("readout.apply_n", {"keyword": label, "n": n, "where": word(gate)}) if numbered \
+				parts = Templates.parts("readout.apply_n", {"keyword": label, "n": count, "where": word(gate)}) if numbered \
 					else Templates.parts("readout.apply", {"keyword": label, "where": word(gate)})
 			_bare(parts[0])
 			lays.append(marked(parts_line("effect", parts, "kw"), chip))
@@ -278,10 +281,10 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			lays.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
 		elif (Face.AREA_KEYWORDS.has(k) or k == Face.Keyword.CHAIN) and not f.is_debuff():
 			# Area by shape, numbered (Ryan, 28 October): what each foe past the target takes, its
-			# change from the component's own marked as every number's is (the drum's Spread 2);
+			# change from the component's own marked as every number's is (the drum's Spread 1);
 			# Chain's the same, what each Shocked conductor takes, plain (29 October: no strike is
 			# aimed at it, so its charge stands).
-			var counted := Templates.parts("term.count", {"term": label, "n": num(str(f.number_of(k)), f.number_of(k), base.number_of(k))})
+			var counted := Templates.parts("term.count", {"term": label, "n": num(str(n), n, own)})
 			_bare(counted[0])
 			land.append(marked(parts_line("effect", counted, "kw"), chip))
 		else:

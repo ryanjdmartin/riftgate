@@ -22,7 +22,14 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     the field, the timer, the tears and the seam's creep, the Fractures and their elites
   - `face.gd`, `die.gd` die entries and dice; `foe.gd` an enemy inside a skirmish
   - `skirmish.gd` the dice skirmish: two ranks of foes fed from a pool, reach, keywords, heat,
-    shields, the reboot, the outcome
+    shields, the reboot, the outcome. A fight reads an entry through `entry_in_use` alone (the
+    use, the die, the screen and the bot; `tests/test_pipeline.gd` holds them to it), and a use
+    runs in the text standard's events: `_commit`, `_take_effect` (its hits in `hit_order`, the
+    marks each lays in `hit_marks`, queued in `RIDER_ORDER`), `_resolve`, `_after_use`. Every mark
+    the team lays on a Sprite lands through `_lay` (the Ward asked there alone), every act of a
+    Sprite's on a Frame asks `turned_by`, a hit's number and what a Sprite takes of it are
+    `hit_number` and `hit_taken` (`plain_hit` for a hit no use makes), and the bot reads ahead
+    through the same: `lay_gain` and `use_gains` (`tests/test_lays.gd` holds them to what lands)
   - `effects.gd` the one pipeline every number is read through: base plus every live modifier
     with a scope and a source, and the passive triggers and effects the engine runs
   - `content_db.gd` loads and validates `content/*.json`, builds dice, machines and foes

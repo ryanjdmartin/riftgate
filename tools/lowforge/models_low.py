@@ -4210,9 +4210,10 @@ def _cottonmouth_prisms(b, specs, material, label):
     return b._finish(bm, material, label)
 
 
-def _cottonmouth_ring(b, cx, cz, y0, y1, r_out, r_in, n, material, label, phase=0.0):
+def _cottonmouth_ring(b, cx, cz, y0, y1, r_out, r_in, n, material, label, phase=0.0, frame=None):
     """A closed ring about an axis along y from `y0` to `y1`: its outer and inner walls and
-    both end faces, so a duct or a muzzle reads as a thick-walled hoop from either end."""
+    both end faces, so a duct or a muzzle reads as a thick-walled hoop from either end; `frame`
+    maps its tiles in its own axes (Build._finish)."""
     bm = bmesh.new()
     ring = lambda y, r: [bm.verts.new((cx + r * math.cos(phase + 2.0 * math.pi * k / n), y, cz + r * math.sin(phase + 2.0 * math.pi * k / n))) for k in range(n)]
     o0, o1, i1, i0 = ring(y0, r_out), ring(y1, r_out), ring(y1, r_in), ring(y0, r_in)
@@ -4222,7 +4223,7 @@ def _cottonmouth_ring(b, cx, cz, y0, y1, r_out, r_in, n, material, label, phase=
         bm.faces.new([o1[k], o1[k2], i1[k2], i1[k]])
         bm.faces.new([i1[k], i1[k2], i0[k2], i0[k]])
         bm.faces.new([i0[k], i0[k2], o0[k2], o0[k]])
-    return b._finish(bm, material, label)
+    return b._finish(bm, material, label, frame=frame)
 
 
 def _cottonmouth_boxes(b, boxes, material, label):
@@ -4270,8 +4271,9 @@ def cottonmouth(b):
     (the passive, no entry on the die) on trunnions in a yoke on a ring, elevating to lob (joint
     elev_drum) and turning on its own axis (joint drum, always turning slowly, b.spin): a
     riveted breech casing banded in the livery, a window in the band over each chamber, its back
-    a face of six chamber caps round a hub, each lamp banked; six fat barrels out of its front
-    through two collars to bored muzzles. Its turn reads from the barrels alone (Ryan, 2
+    a face of chamber caps round a hub, each lamp banked; fat barrels out of its front through
+    two collars to bored muzzles, five since 27 November, a chamber for each entry on its die, the
+    Integrated Volatile Gas Canister's among them (six until then). Its turn reads from the barrels alone (Ryan, 2
     November: "How on earth does six rotating barrels look still?"), so no barrel is marked.
     The third round (Ryan, 2 November: "Keep the idle turn ... Quickly spin it forward a fixed
     number of barrels when it fires ... only ever light the top barrel mouth"; of the back's lit
@@ -4293,6 +4295,8 @@ def cottonmouth(b):
     the Halo Shield, hp_4 bare (the Coolant Jacket takes no mount). Floats: the skirt at z = 5.
     The look, the rig, the acts and the gait are Ryan's to judge running."""
     DECK = 15.0
+    BARRELS = 5                  # the drum's barrels, a chamber each
+    CHAMBER = 360.0 / BARRELS    # the drum's turn from one chamber to the next, in degrees
     # The skirt: a rubber bag under the hull the whole way round, bulging past it, rising with
     # the bow's rake; its rounded ends in plan from sections that narrow fore and aft.
     SKIRT = [(-37.0, 6.6, 10.6, 30.0, 2.0), (-35.6, 5.6, 11.0, 40.0, 2.4), (-33.0, 5.0, 11.4, 45.0, 2.6), (21.0, 5.0, 11.4, 45.0, 2.6),
@@ -4349,9 +4353,22 @@ def cottonmouth(b):
 
     # The drum: elevating in the yoke, turning on its own axis inside it.
     RR, RB = 7.6, 3.7            # the barrels' ring radius and each barrel's
-    angles = [math.pi / 2.0 + k * math.pi / 3.0 for k in range(6)]   # a barrel on top at rest, and at every step of 60 degrees
+    # Five barrels, a chamber for each entry on its die (27 November, Ryan: "4 and an integrated.
+    # So the model will need to be changed to have 5 barrels"; six until then).
+    angles = [math.pi / 2.0 + k * math.radians(CHAMBER) for k in range(BARRELS)]   # a barrel on top at rest, and at every step of a chamber
     y0, y1, ym = PY + 10.0, PY + 21.0, PY + 27.5   # the barrels from the casing's face, the muzzles, their mouths
     yb, cr = PY - 7.0, 6.6                         # the drum's back and its chambers' circle there
+    # The drum's front wears its tiles about itself (Ryan, 27 November: "the barrel spacing might be
+    # ok but it looks very off because the panel line texture is very off, causing an illusion"):
+    # the world grid's panel lines crossed its face at its axis, a cross no five barrels match.
+    # Each barrel's tile sits about its own axis, its panel lines half a tile out (outside it) and
+    # its ring line under the front collar, so the five wear it alike; the collars and the hub wear
+    # one tile wider than the collars, its lines outside them and between the two.
+    Y_, X_, Z_ = Vector((0.0, 1.0, 0.0)), Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+    barrel_frame = lambda bx, bz: (Vector((bx - TILE_WORLD / 2.0, y1 + 1.6 - TILE_WORLD, bz - TILE_WORLD / 2.0)), Y_, X_, Z_, (TILE_WORLD, TILE_WORLD))
+    DRUM_TILE = 24.0                               # wider than the collars (RR + RB + 0.5 across each way)
+    y_gap = (y0 + 3.6 + y1 + 1.6) / 2.0             # midway between the two collars: the drum tile's one line along it
+    drum_frame = (Vector((-DRUM_TILE / 2.0, y_gap, ZA - DRUM_TILE / 2.0)), Y_, X_, Z_, (DRUM_TILE, DRUM_TILE))
     with b.joint("elev_drum", (0.0, PY, ZA), axis="pitch", limits=(0.0, 30.0)):
         with b.joint("drum", (0.0, PY, ZA), axis="roll"):
             # The breech casing: chamfered at its back so the drum lifts clear of the deck.
@@ -4364,7 +4381,7 @@ def cottonmouth(b):
             # so the spin reads as a light running round it.
             _cottonmouth_boxes(b, [((RC * 0.97 * math.cos(a), PY + 2.5, ZA + RC * 0.97 * math.sin(a)), ((-math.sin(a), 0.0, math.cos(a)), (0.0, 1.0, 0.0), (math.cos(a), 0.0, math.sin(a))), (1.6, 1.3, 0.5))
                                    for a in angles], "amber.heat", "chamber_window")
-            # Its back: a hub and six chamber caps, every lamp banked, burning with the strip (Ryan,
+            # Its back: a hub and a chamber cap a barrel, every lamp banked, burning with the strip (Ryan,
             # 2 November: the lit index lamp went, "that's part of the flash").
             b.prism("y", 0.0, yb - 0.6, ZA, 3.0, 1.2, "steel.dark", 8, "drum_hub", phase=math.pi / 8)
             _cottonmouth_prisms(b, [("y", (cr * math.cos(a), yb - 0.3, ZA + cr * math.sin(a)), 2.3, 0.6, 8, math.pi / 8) for a in angles], "steel.plate", "chamber_cap")
@@ -4373,13 +4390,17 @@ def cottonmouth(b):
             # bore's floor dark and never lit (a shot lights the top mouth, below).
             for a in angles:
                 bx, bz = RR * math.cos(a), ZA + RR * math.sin(a)
-                b.prism("y", bx, (y0 + y1) / 2.0, bz, RB, y1 - y0, "steel.dark", 8, "barrel", phase=math.pi / 8)
-                _cottonmouth_ring(b, bx, bz, y1, ym, RB + 0.2, RB - 1.0, 8, "steel.dark", "muzzle", phase=math.pi / 8)
+                b.prism("y", bx, (y0 + y1) / 2.0, bz, RB, y1 - y0, "steel.dark", 8, "barrel", phase=math.pi / 8, frame=barrel_frame(bx, bz))
+                _cottonmouth_ring(b, bx, bz, y1, ym, RB + 0.2, RB - 1.0, 8, "steel.dark", "muzzle", phase=math.pi / 8, frame=barrel_frame(bx, bz))
             _cottonmouth_prisms(b, [("y", (RR * math.cos(a), ym - 1.8, ZA + RR * math.sin(a)), RB - 0.95, 0.4, 8, math.pi / 8) for a in angles], "bore.dark", "bore_floor")
-            b.prism("y", 0.0, (y0 + ym) / 2.0, ZA, 2.3, ym - y0, "steel.dark", 8, "spindle", phase=math.pi / 8)
-            b.prism("y", 0.0, ym, ZA, 3.0, 1.4, "steel.plate", 8, "spindle_cap", phase=math.pi / 8)
+            # The spindle ends at the front collar under a pointed hub, the fans' spinner's shape, filling
+            # the pocket the barrels' mouths ring, so no barrel-wide hole or flat cap stands among them
+            # (Ryan, 27 November: run out to the mouths under a flat cap, it read as a sixth barrel).
+            yf = y1 + 1.6 + 1.1   # the front collar's face
+            b.prism("y", 0.0, (y0 + yf) / 2.0, ZA, 2.3, yf - y0, "steel.dark", 8, "spindle", phase=math.pi / 8)
+            b.loft([(yf, _oct(ZA, 6.6, 6.6, 0.0, 10)), (ym - 0.5, _oct(ZA, 1.2, 1.2, 0.0, 10))], "steel.plate", "spindle_cap", frame=drum_frame)
             for yc in (y0 + 3.6, y1 + 1.6):
-                b.prism("y", 0.0, yc, ZA, RR + RB + 0.5, 2.2, "steel.plate", 12, "collar", phase=math.pi / 12)
+                b.prism("y", 0.0, yc, ZA, RR + RB + 0.5, 2.2, "steel.plate", 12, "collar", phase=math.pi / 12, frame=drum_frame)
         # The shot's light, fixed at the top chamber on the elevation (never the rolling drum):
         # the top mouth rests hidden in the collar's solid and the top lamp inside the casing;
         # while the drum stands parked for a shot each slides into the top chamber (forward into
@@ -4450,7 +4471,7 @@ def cottonmouth(b):
         body's (dx, dy, dz, yaw, pitch, roll) held through it. Returns the keys by track."""
         dx, dy, dz, yaw, pitch, roll = pose
         out_key = lambda t, d: (t, 0.0, 0.0, 0.0, 0.0, d, 0.0)
-        return {"drum": [(t0, turned), (t0 + 0.36, turned + chambers * 60.0)],
+        return {"drum": [(t0, turned), (t0 + 0.36, turned + chambers * CHAMBER)],
                 "elev_drum": [(t0 + 0.58, at), (t0 + 0.64, at + 4.0), (t0 + 1.06, at)],
                 "top_mouth": [out_key(t0 + 0.38, 0.0), out_key(t0 + 0.46, MOUTH_IN), out_key(t0 + 1.0, MOUTH_IN), out_key(t0 + 1.08, 0.0)],
                 "top_lamp": [out_key(t0 + 0.38, 0.0), out_key(t0 + 0.46, -LAMP_OUT), out_key(t0 + 1.0, -LAMP_OUT), out_key(t0 + 1.08, 0.0)],
@@ -4481,7 +4502,7 @@ def cottonmouth(b):
             body += [(3.85, 0.0, 0.0, 0.0), (4.6, 0.0, 0.0, 0.0, yaw, 0.0, 0.0)]
         elif n > 2:   # round to the row's next foe
             body += [(SHOTS[n - 1][0] + SLICE + 0.03, 0.0, 0.0, 0.0, SHOTS[n - 1][2], 0.0, 0.0), (t0 - 0.05, 0.0, 0.0, 0.0, yaw, 0.0, 0.0)]
-        k = shot(t0, CHAMBERS * 60.0 * n, at, (0.0, 0.0, 0.0, yaw, 0.0, 0.0))   # each shot opens where the last one parked, so the drum stands still through its flash
+        k = shot(t0, CHAMBERS * CHAMBER * n, at, (0.0, 0.0, 0.0, yaw, 0.0, 0.0))   # each shot opens where the last one parked, so the drum stands still through its flash
         for jn in ("elev_drum", "drum", "top_mouth", "top_lamp"):
             tracks[jn] += k[jn]
         body += k["body"]
@@ -4489,7 +4510,7 @@ def cottonmouth(b):
         flash += k["flash"]
     end = SHOTS[-1][0] + SLICE
     tracks["elev_drum"] += [(end + 0.05, 6.0), (end + 0.8, 0.0)]
-    tracks["drum"] += [(end + 1.0, CHAMBERS * 60.0 * len(SHOTS))]   # held: whole chambers on, where the idle turn takes up again
+    tracks["drum"] += [(end + 1.0, CHAMBERS * CHAMBER * len(SHOTS))]   # held: whole chambers on, where the idle turn takes up again
     body += [(end + 0.05, 0.0, 0.0, 0.0, SHOTS[-1][2], 0.0, 0.0), (end + 0.8, 0.0, 0.0, 0.0)]
     # The rudders lay each yaw, held a beat before they come back.
     lay = lambda t, deg: [(t, 0.0), (t + 0.15, deg), (t + 0.28, deg), (t + 0.45, 0.0)]   # done before the next shot's slice opens
@@ -4506,10 +4527,13 @@ def cottonmouth(b):
     fire_end = FIRE_AT + SLICE + 0.3
     b.act("drum_fire", fire_end, {
         "elev_drum": [(0.0, 0.0), (FIRE_AT, FIRE_LIFT)] + k["elev_drum"] + [(FIRE_AT + SLICE, FIRE_LIFT), (fire_end, 0.0)],
-        "drum": k["drum"] + [(fire_end, 120.0)],
+        "drum": k["drum"] + [(fire_end, 2.0 * CHAMBER)],
         "top_mouth": k["top_mouth"], "top_lamp": k["top_lamp"],
     }, body=k["body"], heft=0.08, locks=["drum"], glow=[(STRIP, k["strip"]), (FLASH, k["flash"])], idle=False)
     b.hidden_fire = ("drum_fire", 0.0, fire_end, FIRE_AT + 0.58)   # the blow at the shot's flash
+    # Its Integrated Volatile Gas Canister (27 November) has no mount: the drum fires it as any of
+    # its guns, with the same slice.
+    b.fires = {"volatile_gas_canister": ("drum_fire", 0.0, fire_end, FIRE_AT + 0.58)}
     # Coming about: the rudders go hard over and the hull swings round on its cushion to its
     # left, tipping out as it turns, the searchlight sweeping the water as it holds; then hard
     # over the other way and back round to its station, settling with a heave.
@@ -4537,7 +4561,7 @@ def cottonmouth(b):
     b.gait(steer={r: -16.0 for r in rudders}, body_hold=(0.0, 0.0, 0.6, 0.0, 2.5, 0.0), glow={"parts": ["fan_ring"], "k": 0.7 * HEAT}, rock=3.0)
     b.spin("fan_l", 360.0, 1260.0)
     b.spin("fan_r", -360.0, -1260.0)
-    b.spin("drum", 36.0, step=60.0)   # a chamber a step: an act that turns it on parks it on one (the ranging, the spin-up)
+    b.spin("drum", 36.0, step=CHAMBER)   # a chamber a step: an act that turns it on parks it on one (the ranging, the spin-up)
     b.move(slide=0.35, bank=0.0, accel=0.7, heft=0.13, oversteer=1.3)
     # Its death: the cushion gone, it settles flat onto the ground, slewed with a slight list, the drum
     # down and the rudders knocked askew, the sensor swung round.

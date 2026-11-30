@@ -69,7 +69,7 @@ func test_its_damage_runs_from_half_cold_to_double_at_its_maximum_and_holds_past
 	assert_eq(Effects.heat_damage_multiple(u, 15, 10), 2.0, "held at double past it")
 	assert_eq(Effects.heat_damage_multiple(_mech("Q", Die.single(gun)), 0, 10), 1.0, "none on a machine without the scale")
 	assert_eq(sk.shown_number(ms, gun, foe), 5, "the die shows half, cold")
-	assert_eq(Policy.make(Policy.GREEDY, 1).expected_damage(ms, gun, foe), 5.0, "and the bot reads it")
+	assert_eq(Policy.make(Policy.GREEDY, 1).expected_damage(sk, ms, gun, foe), 5.0, "and the bot reads it")
 	assert_true(sk.assign(0, foe), "a shot, cold")
 	assert_eq(foe.hp, 895, "it lands half")
 	sk.end_round()
@@ -291,7 +291,7 @@ func test_each_hit_heats_its_machine_and_lays_ablate_two_once_past_its_maximum()
 	var sk := _fight([u], [foe])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.heat = 8
-	assert_eq(Policy.heat_of(ms, triple), 3, "the bot counts a heat a hit")
+	assert_eq(Policy.heat_of(sk, ms, triple), 3, "the bot counts a heat a hit")
 	assert_true(sk.assign(0, foe), "three hits")
 	assert_eq(ms.heat, 11, "a heat a hit")
 	assert_eq(Effects.stacks_of(foe, "ablating"), 4, "1 at 9, 1 at its maximum, 2 past it")
@@ -353,7 +353,7 @@ func test_once_a_spend_its_heat_and_an_ablate_on_each_sprite_hit_three_past_its_
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.heat = 0
-	assert_eq(Policy.heat_of(ms, triple), 1, "the bot counts a heat a spend")
+	assert_eq(Policy.heat_of(sk, ms, triple), 1, "the bot counts a heat a spend")
 	assert_true(sk.assign(0, left), "three strikes, a spread on each")
 	assert_eq(ms.heat, 1, "a heat a spend")
 	assert_eq([Effects.stacks_of(left, "ablating"), Effects.stacks_of(mid, "ablating")], [1, 1], "an Ablate on each Sprite hit, once")
@@ -394,8 +394,8 @@ func test_the_bot_banks_its_heat_for_the_shot_and_fires_it_near_the_top() -> voi
 	var sk := _fight([u, plain], [foe])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var bot := Policy.make(Policy.GREEDY, 1)
-	assert_true(Policy.shot_worth(ms, 7) > Policy.shot_worth(ms, 0) and Policy.shot_worth(ms, 0) > 0.0, "its held heat banks a bigger shot")
-	assert_eq(Policy.shot_worth(sk.mechs[1], 7), 0.0, "a plain machine banks none")
+	assert_true(Policy.shot_worth(sk, ms, 7) > Policy.shot_worth(sk, ms, 0) and Policy.shot_worth(sk, ms, 0) > 0.0, "its held heat banks a bigger shot")
+	assert_eq(Policy.shot_worth(sk, sk.mechs[1], 7), 0.0, "a plain machine banks none")
 	ms.heat = 3
 	sk.mechs[1].heat = 3
 	assert_true(bot.heat_cost_of(sk, ms, 4) < bot.heat_cost_of(sk, sk.mechs[1], 4), "heat on it costs less: it is fuel")

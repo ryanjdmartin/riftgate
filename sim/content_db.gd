@@ -1920,6 +1920,11 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: Sap needs its number: the stacks of Sapped each foe hit gains" % where)
 	if fd.has("sap") and not Array(fd.get("keywords", [])).has("sap"):
 		errs.append("%s: sap is the Sap keyword's number: the entry needs the keyword" % where)
+	# Volatile Gas the same (the Cottonmouth's Canister, 27 November): the stacks each Sprite hit gains.
+	if Array(fd.get("keywords", [])).has("volatile_gas") and int(fd.get("volatile_gas", 0)) <= 0:
+		errs.append("%s: Volatile Gas needs its number: the stacks of it each Sprite hit gains" % where)
+	if fd.has("volatile_gas") and not Array(fd.get("keywords", [])).has("volatile_gas"):
+		errs.append("%s: volatile_gas is the Volatile Gas keyword's number: the entry needs the keyword" % where)
 	# Invert (the White Rhino's Polarity Inversion Field, 27 November): the stacks of Inverted
 	# Polarity its target gains, on an attack.
 	if Array(fd.get("keywords", [])).has("invert") and int(fd.get("invert", 0)) <= 0:
@@ -2544,7 +2549,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 				errs.append("%s: grant_keyword names no engine keyword ('%s')" % [where, kw])
 			elif vocabulary.get(kw, {}).get("status") != "implemented":
 				errs.append("%s: grant_keyword names '%s', which is not implemented yet" % [where, kw])
-			# A numbered keyword's grant may say its number (the drum's Spread 2), and an area
+			# A numbered keyword's grant may say its number (the drum's Spread 1), and an area
 			# keyword's must (Ryan, 28 October); a keyword with no number takes none.
 			var numbered := Face.NUMBER_FIELDS.has(Face.keyword_from_name(kw))
 			if eff.has("number") and (not numbered or int(eff["number"]) <= 0):

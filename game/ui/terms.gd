@@ -27,6 +27,7 @@ const TABLE := {
 	"rapid": ["rapid", "plain"], "instant": ["instant", "plain"],
 	"ablate": ["ablate", "heat"], "shock": ["shock", "heat"], "chain": ["chain", "heat"],
 	"brittle": ["brittle", "heat"], "sap": ["sap", "guard"],
+	"volatile_gas": ["gas", "plain"],   # the Cottonmouth's Canister's (27 November): its own cloud, in ink, since what it becomes is any group's
 	"cryo": ["cryo", "guard"], "lure": ["lure", "guard"], "disrupt": ["disrupt", "guard"],
 	"suppress": ["suppress", "guard"],
 	"invert": ["invert", "guard"],   # the White Rhino's (27 November): its field, a magnet's mark, with Lure's and Suppress's group: where the blows go
@@ -52,7 +53,8 @@ const TABLE := {
 	"overcharged": ["overcharge", "heat"], "enraged": ["overcharge", "heat"], "golden": ["overcharge", "heat"], "shocked": ["shocked", "heat"],
 	"rage": ["rapid", "heat"],   # the Nemesis's Rage (23 November): its Knuckles Instant, the fists' mark, in heat's group
 	"charged": ["shocked", "heat"], "supercooled": ["cryo", "guard"],
-	"brittled": ["brittle", "heat"], "vitriol": ["vitriol", "heat"], "spun_up": ["spin", "heat"], "ricochet": ["ricochet", "heat"],
+	"brittled": ["brittle", "heat"], "vitriol": ["vitriol", "heat"], "gassed": ["gas", "plain"], "spun_up": ["spin", "heat"], "ricochet": ["ricochet", "heat"],
+	"caustic_coating": ["caustic", "heat"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder, with Empowered's group; its own mark, a drop
 	"parry": ["spin", "heat"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, in Spun Up's family
 	"buckler_up": ["kite", "guard"],
 	"knell": ["skull", "enemy"], "omen": ["eye", "enemy"],   # the dooms a Sprite lays on a Frame (29 November)

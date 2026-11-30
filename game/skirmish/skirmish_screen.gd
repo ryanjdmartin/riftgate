@@ -1161,7 +1161,7 @@ func _refresh(save: bool = true) -> void:
 		if f != null and f.is_attack():
 			targets = sk.targets_for_face(dm, f)
 		elif f != null and f.on_machines():
-			support = sk.machine_targets_for(dm, Effects.effective_face(dm.unit, f))
+			support = sk.machine_targets_for(dm, sk.entry_in_use(dm, f))
 
 	var pairs: Array = []   # [left view, right view, left foe, right foe]: the twin slots shown this refresh
 	for col in range(sk.columns):
@@ -1246,7 +1246,7 @@ func _refresh(save: bool = true) -> void:
 			var rv: UnitView = p[1]
 			if df == null or not df.is_attack() or not (lv.highlight and rv.highlight):
 				continue
-			var ef := Effects.effective_face(dm.unit, df, p[2])
+			var ef := sk.entry_in_use(dm, df, p[2])
 			if not (ef.has_area() or ef.reaches_all):
 				continue
 			lv.highlight = false
@@ -1922,6 +1922,11 @@ func _foe_rows(foe: Foe) -> Array:
 	var sap := Effects.stacks_of(foe, "sapped")
 	if sap > 0:
 		rows.append(status_row("sapped", "sap", "-%d" % sap, stack_named("Sapped", "sapped", sap), _foe_chip_colour("sapped")))
+	var gas := Effects.stacks_of(foe, "gassed")
+	if gas > 0:
+		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
+		# random debuff as the round ends.
+		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.STATUS["gassed"]["name"]), "gassed", gas), _foe_chip_colour("gassed")))
 	for sid in Effects.DRILL_STATUSES + ["frozen"]:
 		if Effects.has(foe, sid):
 			# The Mole's drill in it, in its branch's form, and the Glacial Mole's Frozen (24 November):

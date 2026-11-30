@@ -203,6 +203,27 @@ func test_the_lock_suppresses_the_sprite_the_enforcer_is_on_through_numbed() -> 
 	assert_false(a.is_suppressed(), "the lock's own target is inverted, not Suppressed: it splits its focus")
 
 
+## The bot's read of what a use gains its target (Skirmish.use_gains, held to what lands): the field
+## counts once, its stacks its clock, and the lock's Suppress counts where the Enforcer is on the
+## lock's own target.
+func test_the_read_of_the_lock_counts_its_suppress_where_the_enforcer_is_on_its_target() -> void:
+	var sk := _fight([_rhino(Die.of([Face.attack(1, L), _lock()]))], [_foe(), _foe()])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	assert_true(_use(sk, 0, 0, a), "a weapon sets the Enforcer on the first")
+	var lock: Face = ms.die.faces[1]
+	var at_b := sk.use_gains(ms, lock, b)
+	assert_eq(int(at_b.get("inverted_polarity", 0)), 1, "the lock at the other: the field, once")
+	assert_false(at_b.has("suppressed"), "and no Suppress there")
+	var at_a := sk.use_gains(ms, lock, a)
+	assert_eq(int(at_a.get("inverted_polarity", 0)), 1, "at the Sprite the Enforcer is on: the field")
+	assert_eq(int(at_a.get("suppressed", 0)), 1, "and the Suppress")
+	assert_true(_use(sk, 0, 1, a), "the lock at it")
+	assert_true(a.is_suppressed(), "Suppressed as read")
+	assert_eq(Effects.stacks_of(a, "inverted_polarity"), 2, "and held for its two rounds")
+
+
 func test_a_wrecked_rhino_lets_its_sprite_go_and_its_enforcer_leaves() -> void:
 	var killer := _foe(30, 60)
 	var marked := _foe(80)

@@ -389,14 +389,14 @@ func test_the_bot_prices_the_shield_its_heat_stands_up_and_what_its_lure_lays_on
 	var sk := _fight([u], [_foe(30, 6), _foe(30, 6)])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var bot := Policy.make(Policy.GREEDY, 1)
-	assert_eq(Policy.heat_of(ms, gun), 3, "its heat on the gauge, whole")
-	assert_eq(Policy.heat_shield_gain(ms, gun), 3, "a point of shield a point of heat, on a shield that stands")
+	assert_eq(Policy.heat_of(sk, ms, gun), 3, "its heat on the gauge, whole")
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 3, "a point of shield a point of heat, on a shield that stands")
 	assert_true(bot.shield_gain_worth(sk, ms, 3) > 0.0, "worth what it keeps of the blows coming")
 	ms.shield_broken = true
-	assert_eq(Policy.heat_shield_gain(ms, gun), 0, "a broken shield takes none")
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 0, "a broken shield takes none")
 	ms.shield_broken = false
 	u.shield = u.shield_max
-	assert_eq(Policy.heat_shield_gain(ms, gun), 0, "a full one has no room")
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 0, "a full one has no room")
 	u.shield = 6
 	var lure := Face.attack(0, I, [K.LURE])
 	lure.self_statuses = [{"status": "hardened", "stacks": 1, "per_foe": true}]   # the entry as its branches make it

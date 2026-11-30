@@ -424,17 +424,17 @@ func test_greedy_values_a_gated_stun_where_it_lands_and_prices_what_a_consumer_e
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var on_marked := pol.attack_score(sk, ms, gun, marked)
 	var on_plain := pol.attack_score(sk, ms, gun, plain)
-	var open_part := on_marked - pol.expected_damage(ms, gun, marked)
-	var shut_part := on_plain - pol.expected_damage(ms, gun, plain)
+	var open_part := on_marked - pol.expected_damage(sk, ms, gun, marked)
+	var shut_part := on_plain - pol.expected_damage(sk, ms, gun, plain)
 	assert_true(open_part > shut_part + 1.0, "the stun counts only where the gate is open (%s against %s)" % [open_part, shut_part])
 	var charge := Face.attack(2, L)
 	charge.consumes = "ablating"
 	charge.per_consumed = 1
 	var plain_charge := Face.attack(2, L)
 	Effects.stack(plain, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
-	assert_eq(int(pol.damage_outcomes(ms, charge, plain)[0][0]), 5, "the bot reads the blow with the three stacks in")
-	var eat := pol.attack_score(sk, ms, charge, plain) - pol.expected_damage(ms, charge, plain)
-	var keep := pol.attack_score(sk, ms, plain_charge, plain) - pol.expected_damage(ms, plain_charge, plain)
+	assert_eq(int(pol.damage_outcomes(sk, ms, charge, plain)[0][0]), 5, "the bot reads the blow with the three stacks in")
+	var eat := pol.attack_score(sk, ms, charge, plain) - pol.expected_damage(sk, ms, charge, plain)
+	var keep := pol.attack_score(sk, ms, plain_charge, plain) - pol.expected_damage(sk, ms, plain_charge, plain)
 	assert_true(eat < keep, "and gives up the ticks the stacks would have dealt (%s against %s)" % [eat, keep])
 
 
@@ -476,12 +476,12 @@ func test_the_bot_reads_a_shocked_foe_as_taking_double() -> void:
 	sk.start_round()
 	var pol := Policy.make(Policy.GREEDY)
 	var ms: Skirmish.MechState = sk.mechs[0]
-	assert_eq(pol.expected_damage(ms, f, g), 20.0, "plain")
+	assert_eq(pol.expected_damage(sk, ms, f, g), 20.0, "plain")
 	Effects.stack(g, Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
-	assert_eq(pol.expected_damage(ms, f, g), 40.0, "doubled while the shock stands")
+	assert_eq(pol.expected_damage(sk, ms, f, g), 40.0, "doubled while the shock stands")
 	var burst := Face.attack(20, L)
 	burst.strikes = 3
-	assert_eq(pol.expected_damage(ms, burst, g), 80.0, "only the first of three blows is doubled")
+	assert_eq(pol.expected_damage(sk, ms, burst, g), 80.0, "only the first of three blows is doubled")
 
 
 ## A flat buff lands on every strike, so the bot counts Empowered once a strike of the ally's
@@ -943,10 +943,10 @@ func test_the_bot_reads_a_foes_barrier_ward_priming_and_regrowth() -> void:
 	var a: Skirmish.MechState = sk.mechs[0]
 	var b: Skirmish.MechState = sk.mechs[1]
 	Effects.stack(g1, Effects.foe_barrier(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
-	assert_eq(pol.expected_damage(a, gun, g1), 0.0, "a Barrier eats a weapon's first blow")
+	assert_eq(pol.expected_damage(sk, a, gun, g1), 0.0, "a Barrier eats a weapon's first blow")
 	var twice := Face.attack(10, L)
 	twice.strikes = 2
-	assert_eq(pol.expected_damage(a, twice, g1), 10.0, "and the second lands")
+	assert_eq(pol.expected_damage(sk, a, twice, g1), 10.0, "and the second lands")
 	var bare := pol.attack_score(sk, b, torch, g2)
 	var bare_gun := pol.attack_score(sk, a, gun, g2)
 	Effects.stack(g2, Effects.foe_ward(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
@@ -1228,9 +1228,9 @@ func test_greedy_swaps_to_bunch_foes_under_an_allys_spread() -> void:
 	sk._place(b, 0, 3)
 	sk._place(a, 0, 0)
 	var dingo: Skirmish.MechState = sk.mechs[0]
-	assert_true(Policy.bunching_score(sk, dingo, b, Vector2i(0, 1)) > 0.0, "b moved beside a: the Spread reaches both")
+	assert_true(pol.bunching_score(sk, dingo, b, Vector2i(0, 1)) > 0.0, "b moved beside a: the Spread reaches both")
 	assert_eq([b.rank, b.column, sk.front[3] == b, sk.front[1] == null], [0, 3, true, true], "read in a what-if, the foes put back")
-	assert_eq(Policy.bunching_score(sk, dingo, b, Vector2i(1, 3)), 0.0, "sent back alone it bunches nothing")
+	assert_eq(pol.bunching_score(sk, dingo, b, Vector2i(1, 3)), 0.0, "sent back alone it bunches nothing")
 	var best: Dictionary = {}
 	for o in pol.options_for(sk, 0):
 		if best.is_empty() or float(o["score"]) > float(best["score"]):
@@ -1242,7 +1242,7 @@ func test_greedy_swaps_to_bunch_foes_under_an_allys_spread() -> void:
 	sk.front[b.column] = null
 	sk._place(b, 0, 3)
 	assert_true(sk.assign(1, a), "the Sprayer spends first")
-	assert_eq(Policy.bunching_score(sk, sk.mechs[0], b, Vector2i(0, 1)), 0.0, "and a swap after it bunches for nobody")
+	assert_eq(pol.bunching_score(sk, sk.mechs[0], b, Vector2i(0, 1)), 0.0, "and a swap after it bunches for nobody")
 
 
 ## The boss mechanics for the bot (15 October; valued 22 October): a running Countdown's blow is
@@ -1761,7 +1761,7 @@ func test_the_bot_reads_a_chains_arcs() -> void:
 	for foe in [a, b]:
 		Effects.stack(foe, Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
 	assert_true(absf(pol.arcs_worth(sk, ms, gun, aim, 0.0) - 4.0) < 0.001, "two conductors: Chain 2 flat each, no strike aimed at them (21 November: the arcs read apart)")
-	assert_eq(pol.damage_outcomes(ms, gun, a), [[8.0, 1.0]], "the same foe aimed at: the blow doubled")
+	assert_eq(pol.damage_outcomes(sk, ms, gun, a), [[8.0, 1.0]], "the same foe aimed at: the blow doubled")
 	lead = pol.attack_score(sk, ms, gun, aim) - pol.attack_score(sk, ms, plain, aim)
 	assert_true(absf(lead - 4.0) < 0.001, "two conductors, Chain 2 each: %f" % lead)
 
@@ -1786,9 +1786,9 @@ func test_the_bot_reads_each_foe_past_the_target_at_its_shapes_number() -> void:
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_HALF)
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var pol := Policy.new()
-	assert_eq(pol.damage_outcomes(ms, sweep, aim), [[6.0, 1.0]], "the clean target: the roll alone")
-	assert_eq(pol.damage_outcomes(ms, sweep, marked, Skirmish.AREA_ROW), [[4.0, 1.0]], "the marked neighbour: Spread 2, the point its status earns, its Brittle")
-	assert_eq(pol.damage_outcomes(ms, sweep, plain, Skirmish.AREA_ROW), [[2.0, 1.0]], "the plain one: Spread 2")
+	assert_eq(pol.damage_outcomes(sk, ms, sweep, aim), [[6.0, 1.0]], "the clean target: the roll alone")
+	assert_eq(pol.damage_outcomes(sk, ms, sweep, marked, Skirmish.AREA_ROW), [[4.0, 1.0]], "the marked neighbour: Spread 2, the point its status earns, its Brittle")
+	assert_eq(pol.damage_outcomes(sk, ms, sweep, plain, Skirmish.AREA_ROW), [[2.0, 1.0]], "the plain one: Spread 2")
 	var before := pol.attack_score(sk, ms, sweep, aim)
 	sweep.cleave = 4
 	assert_true(pol.attack_score(sk, ms, sweep, aim) > before, "a bigger Spread is worth more")
@@ -1799,5 +1799,51 @@ func test_the_bot_reads_each_foe_past_the_target_at_its_shapes_number() -> void:
 	var dry := charge.duplicate_face()
 	dry.consumes = ""
 	Effects.stack(plain, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
-	var lost: float = pol.attack_score(sk, ms, dry, aim) + float(pol.damage_outcomes(ms, charge, plain, Skirmish.AREA_ROW)[0][0]) - float(pol.damage_outcomes(ms, dry, plain, Skirmish.AREA_ROW)[0][0]) - pol.attack_score(sk, ms, charge, aim)
+	var lost: float = pol.attack_score(sk, ms, dry, aim) + float(pol.damage_outcomes(sk, ms, charge, plain, Skirmish.AREA_ROW)[0][0]) - float(pol.damage_outcomes(sk, ms, dry, plain, Skirmish.AREA_ROW)[0][0]) - pol.attack_score(sk, ms, charge, aim)
 	assert_true(lost > 0.0, "the neighbour's Ablating eaten costs the ticks it would have dealt: %f" % lost)
+
+
+## The bot's read of a last act (Policy.last_act_cost) against the blow its fall lands: each blow
+## the engine's own on a machine (Skirmish.blow_on), so a Barrier standing takes it as it takes the
+## blow (the read's own copy once passed it by), and a shield takes its share first.
+func test_the_read_of_a_last_act_is_the_blow_that_lands() -> void:
+	for guard in ["bare", "barrier", "shielded"]:
+		var sk := Skirmish.new(1, 3)
+		var u := _mech("A", Die.single(Face.attack(40, I)), 10 if guard == "shielded" else 0, 100)
+		sk.add_mech(u)
+		var beast := Foe.make("gargantuan_king", 30, 20)
+		beast.on_death = {"blow": Foe.death_blow_from({"name": "Meteor", "factor": 1.0, "keywords": ["all"]})}
+		sk.add_foes([beast])
+		sk.begin()
+		sk.start_round()
+		if guard == "barrier":
+			Effects.grant_buff(u, "barrier", 1, "test", sk.round)
+		var read := Policy.last_act_cost(sk, beast)
+		var shield := u.shield
+		var hull := u.hull
+		assert_true(sk.assign(0, beast), "%s: the kill" % guard)
+		var lost := float(shield - u.shield) * Policy.SHIELD_LOSS_WEIGHT + float(hull - u.hull) * Policy.HULL_WEIGHT
+		assert_true(is_equal_approx(read, lost), "%s: the read %.2f, what the fall landed %.2f" % [guard, read, lost])
+
+
+## The bot's read of a Sprite's act on a Frame asks the engine's one question (Skirmish.turned_by): a
+## Rage turns a debuff away as a Ward does, and only a Ward turns a purge, which lays none.
+func test_the_bot_reads_a_sprites_act_through_the_one_question() -> void:
+	var sk := Skirmish.new(1, 3)
+	var u := _mech("A", Die.single(Face.attack(4, I)), 10, 100)
+	sk.add_mech(u)
+	var foe := Foe.make("revenant", 30, 5)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var curse := {"effect": "brittle", "value": 2}
+	var purge := {"effect": "dispel", "value": 2}
+	Effects.stack(u, Effects.STATUS["ricochet"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)   # a buff for a purge to take
+	assert_true(Policy.effect_cost(sk, foe, curse, ms) > 0.0, "a curse on a bare Frame costs")
+	assert_true(Policy.effect_cost(sk, foe, purge, ms) > 0.0, "and a purge")
+	Effects.stack(u, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+	assert_eq(Policy.effect_cost(sk, foe, curse, ms), 0.0, "a Rage turns the curse away, as the engine does")
+	assert_true(Policy.effect_cost(sk, foe, purge, ms) > 0.0, "and lets the purge land, which lays no debuff")
+	Effects.grant_buff(u, "ward", 1, "test", sk.round)
+	assert_eq(Policy.effect_cost(sk, foe, purge, ms), 0.0, "a Ward turns the purge away too")

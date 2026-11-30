@@ -212,9 +212,9 @@ func test_a_bolt_that_leaves_a_stack_fires_again_two_needles_on() -> void:
 	_needle(a, 2)
 	assert_true(sk.assign(0, a), "the third needle")
 	assert_eq([a.hp, Effects.stacks_of(a, NEEDLE)], [28, 1], "the bolt, and its stacks down to one")
-	sk._land_rider(a, NEEDLE, 1, {}, {})
+	sk._close_lays(_lays_of(sk, a, NEEDLE, 1))
 	assert_eq([a.hp, Effects.stacks_of(a, NEEDLE)], [28, 2], "the next needle short of the count")
-	sk._land_rider(a, NEEDLE, 1, {}, {})
+	sk._close_lays(_lays_of(sk, a, NEEDLE, 1))
 	assert_eq([a.hp, Effects.stacks_of(a, NEEDLE)], [26, 1], "and the one after fires it again")
 
 
@@ -223,9 +223,9 @@ func test_a_sapping_needle_takes_its_number_off_the_foes_blow_a_stack() -> void:
 	var foe := _foe(30, 5)
 	var sk := _fight([u], [foe])
 	var whole := sk.foe_blow(foe)
-	sk._land_rider(foe, NEEDLE, 2, {}, {})
+	sk._close_lays(_lays_of(sk, foe, NEEDLE, 2))
 	assert_eq(sk.foe_blow(foe), whole - 2, "a point off its blow for each needle")
-	sk._land_rider(foe, NEEDLE, 1, {}, {})
+	sk._close_lays(_lays_of(sk, foe, NEEDLE, 1))
 	assert_eq(sk.foe_blow(foe), whole, "and the bolt's spent needles take their sap with them")
 
 
@@ -251,7 +251,7 @@ func test_a_needle_with_no_machine_to_fire_it_lands_as_any_status() -> void:
 	var a := _foe()
 	var sk := _fight([plain], [a])
 	_needle(a, 2)
-	sk._land_rider(a, NEEDLE, 1, {}, {})
+	sk._close_lays(_lays_of(sk, a, NEEDLE, 1))
 	assert_eq([a.hp, Effects.stacks_of(a, NEEDLE)], [30, 3], "no rule in the fight, no bolt")
 
 
@@ -339,3 +339,10 @@ func test_a_needles_bolt_is_the_echidnas_and_a_phased_striker_takes_a_phased_mac
 		sk.end_round()
 		assert_eq(u.shield, 7, "the Phased foe's blow lands on the machine, Phased or not")
 		assert_eq(Effects.stacks_of(striker, NEEDLE), 1 if faded else 0, "and it takes the needle of a struck machine only where that machine is Phased too")
+
+
+## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
+static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.Lays:
+	var lays := Skirmish.Lays.new()
+	sk._lay(foe, sid, n, lays)
+	return lays

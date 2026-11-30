@@ -44,6 +44,7 @@ CURRENCIES = OrderedDict([
     ("webbed", ("The Web Bomb's mark", "on a foe")),
     ("vitriol", ("Vitriol", "on a foe")),
     ("paradox", ("Paradox", "on a foe")),
+    ("gassed", ("Volatile Gas", "on a foe")),
     ("lure", ("A foe's turn drawn (Lure)", "on a foe")),
     ("disrupt", ("A foe's move changed (Disrupt)", "on a foe")),
     ("swap", ("A foe's place changed (Swap)", "on a foe")),
@@ -53,6 +54,7 @@ CURRENCIES = OrderedDict([
     ("barrier", ("Barrier", "on a machine")),
     ("ward", ("Ward", "on a machine")),
     ("spun_up", ("Spun Up", "on a machine")),
+    ("caustic_coating", ("Caustic Coating", "on a machine")),
     ("ricochet", ("Ricochet", "on a machine")),
     ("phased", ("Phased", "on a machine")),
     ("sealed", ("Sealed", "on a machine")),
@@ -90,6 +92,7 @@ KEYWORDS = {
     "ablate": [("ablating", "sets")], "shock": [("shocked", "sets")], "suppress": [("suppressed", "sets")],
     "cryo": [("cryoed", "sets")], "brittle": [("brittled", "sets")],
     "expose": [("exposure", "sets")], "lure": [("lure", "sets")], "disrupt": [("disrupt", "sets")],
+    "volatile_gas": [("gassed", "sets")],
     "chain": [("shocked", "reads")], "cleave": [("strikes", "sets")], "penetrate": [("strikes", "sets")],
     "dispel": [("foe_buff", "reads")],
     "cleanse": [("ablating_mech", "reads"), ("brittled_mech", "reads"), ("exposure_mech", "reads"), ("scorched", "reads"), ("disabled", "reads"), ("corrupted", "reads")],
@@ -136,11 +139,15 @@ EFFECTS = {
     # it and its Quickdraw keeps a Spun Up a kill earns back.
     "hit_charge": [("sustained_recoil", "sets"), ("strikes", "reads")], "ignore_armour": [], "ignore_barrier": [],
     "restore_on_kill": [("kill", "reads"), ("spun_up", "sets")],
+    "shape_switch": [("rank", "reads"), ("caustic_coating", "sets")],   # the Cottonmouth's Stalker I (28 November): a switch of the drum's shape coats its weapons
+    "alone_strikes": [("strikes", "sets")],   # its Stalker II: three hits on a lone target
+    "carry_last": [],   # its Spitter I: the last used component's keywords and rules ride the next use (whatever they set, set again)
+    "set_reach": [],    # a reach changed (the Juggernaut's Indirect, the Cottonmouth's Spitter II on every foe): no currency of its own
 }
 TRIGGERS = {"on_hull_damage": "hull_damage", "on_heat_gain": "heat", "on_blocked": None, "on_shield_granted": "shield_granted", "on_buff_granted": None, "on_kill": "kill", "on_round_kill": "kill", "on_foe_killed": "kill",
             "on_foe_status": "paradox_feed", "on_stack": None, "on_attack": None, "static": None,
             "on_injury": None, "on_skirmish_start": None, "on_shield_gain": None, "on_damage": None, "on_struck": None, "on_turn_start": None, "on_use": None}
-CONDITIONS = {"target_status": None, "attacker_status": None, "target_rank": "rank", "self_status": None,
+CONDITIONS = {"target_status": None, "attacker_status": None, "target_rank": "rank", "self_status": None, "weapon": None,
               "target_no_intent": None, "shield_up": None, "target_unhurt": "missing_hp", "target_half": "missing_hp"}
 # A foe move's riders and effects, on machines.
 FOE_RIDERS = {"ablate": "ablating_mech", "brittle": "brittled_mech", "scorch": "scorched", "jam": "disabled", "corrupt": "corrupted", "expose": "exposure_mech"}
@@ -159,6 +166,7 @@ ENGINE_READERS = {
     "webbed": ["the burst at the end of its action: it and its neighbour Suppressed"],
     "vitriol": ["its tick: 10% of its current HP a stack, past armour"],
     "paradox": ["at three, Suppressed"],
+    "gassed": ["as the round ends, each stack a debuff the team lays, drawn at random from those the foe may take now (a stun among them)"],
     "lure": ["every foe reached turns on the spender, so whatever reads being struck pays (a Barrier, the Armoured and Sealed plate, and every reader of hull damage)"],
     "disrupt": ["the foe takes its next open move"],
     "swap": ["the two trade places: reach, the acting order, area"],
@@ -168,6 +176,7 @@ ENGINE_READERS = {
     "barrier": ["the next blow deals nothing"],
     "ward": ["no rider lands this round"],
     "spun_up": ["the next weapon spend +1 a stack"],
+    "caustic_coating": ["every weapon hit ignores a point of armour a stack, then +2 where none remains: most on armoured foes and areas"],
     "sustained_recoil": ["every weapon hit a stack, up to five; the hit that finds five deals double and consumes them: most on strikes and areas"],
     "ricochet": ["a strike of 1 more a stack at the target once a weapon has fired: most on riders a strike and on flat buffs; hull damage halves it"],
     "phased": ["granted as the round ends: out of reach of both sides through the next, and it acts"],
@@ -246,7 +255,7 @@ class Map:
                         self.add(cur, how, p)
             for k, v in f.items():
                 if k in ("kind", "reach", "power", "keywords", "heat", "targets", "status", "stacks", "rounds",
-                         "ablate", "brittle", "cryo", "cleave", "penetrate", "gates", "consumes", "per_consumed", "per_heat", "per_missing", "per_shield"):
+                         "ablate", "brittle", "cryo", "volatile_gas", "cleave", "penetrate", "gates", "consumes", "per_consumed", "per_heat", "per_missing", "per_shield"):
                     continue
                 if k not in FACE_FIELDS:
                     self.unmapped.append("%s: face field %s" % (e["name"], k))
@@ -329,7 +338,7 @@ class Map:
                 self.unmapped.append("%s: trigger %s" % (p["who"], trig))
             tcur = TRIGGERS.get(trig)
             if tcur == "paradox_feed":
-                for cur in ("ablating", "brittled", "shocked", "exposure", "cryoed", "suppressed", "webbed", "vitriol", "mine"):
+                for cur in ("ablating", "brittled", "shocked", "exposure", "cryoed", "suppressed", "webbed", "vitriol", "mine", "gassed"):
                     self.add(cur, "reads", dict(p, how="counts it"))
             elif tcur:
                 self.add(tcur, "reads", p)
@@ -340,7 +349,7 @@ class Map:
                 if eff.get("status"):
                     self.add(eff["status"], "reads", p)
                 else:
-                    for cur in ("ablating", "brittled", "shocked", "exposure", "cryoed", "suppressed", "webbed", "vitriol", "mine", "paradox"):
+                    for cur in ("ablating", "brittled", "shocked", "exposure", "cryoed", "suppressed", "webbed", "vitriol", "mine", "paradox", "gassed"):
                         self.add(cur, "reads", dict(p, how="any status"))
             if when == "attacker_status":
                 self.add(eff.get("status"), "reads", p)

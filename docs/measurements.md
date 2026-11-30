@@ -13424,3 +13424,54 @@ the Marsh's (83,93,65), the Peak's (68,48,40), the machines' floor (38,35,29), t
 - An ice `#b4fbff`: worst bare 1.9:1 (the Waste, deutan); a white-cyan `#dcffff`: 2.1:1 there.
 - Every light colour fails bare on the Waste's sand, so the tether rides its dark edge, which reads
   on the light grounds as the core reads on the dark ones; the cyan kept for the emitter it leaves.
+
+## 30 November: the bot's rider reads on the engine's own
+
+For the skirmish audit's step 4 (the bot's mirrors onto the engine's helpers), on Ryan's "keep going
+with all". The bot now reads what a use lays through the engine's `use_gains` and `lay_gain`, a
+spill and a Mine's blast through `plain_hit`, the Cryo cash on every foe a weapon reaches, and its
+Paradox read counts the debuff stacks a use gains its target in place of a count of five keywords.
+Before is `2a296456`, after `d9d8e2d9`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): all 1638
+random fights are the same record byte for byte, so the engine's half (`hit_order`, `hit_marks`
+queued by `_queue_riders`, `plain_hit`) changed nothing it plays. 150 of the 1638 greedy fights
+differ, 145 of them in squads that field the Baboon (the Paradox read), the other five one fight
+each (Shock, the stun, the Cryo cash and the blast).
+
+**The direction** (`tools/balance.gd -- --seeds 30 --policies greedy --team baboon,badger,ammit
+--team baboon,badger,buzzard --rows baboon,team:baboon+badger+ammit,team:baboon+badger+buzzard`,
+every pack of the matrix, 9090 fights a tree; a direction at 30 seeds, never a band):
+
+| Row, mean win rate over its packs | Before | After |
+|---|---|---|
+| The Baboon alone (101 packs) | 31.9% | 29.5% |
+| The Baboon, the Honey Badger and the Ammit | 85.2% | 85.3% |
+| The Baboon, the Honey Badger and the Buzzard | 86.2% | 86.6% |
+
+Six cells of 303 moved 20 points or more, five of them the Baboon alone down (the Sandworm 63 to 37,
+the Magma Elemental 83 to 57, the Storm Cat 80 to 43, the Grave Dullahan 100 to 80, the Charnel
+Dullahan 77 to 53) and one squad up (the Buzzard's against the Charnel Giant, 50 to 70); at 30 seeds a
+cell moves that far by chance about one time in eight.
+
+Read: the squads stand level. The Baboon alone may sit a little lower, about two points over its row:
+its old read counted none of its own Sap toward its Paradox, and the new one counts every stack the
+rule counts, so the bot spends its Sap more for a meter that, alone, trips less often than the read
+hopes. A direction for the bot's weight on the Paradox, worth a 200-seed read before a number moves.
+
+**The 200-seed read** (`tools/balance.gd -- --seeds 200 --policies greedy --rows baboon`, every pack,
+20,200 fights a tree, before `2a296456`, after `99dbce53`): the Baboon alone 32.4% before, 30.1%
+after. Three cells moved twenty points or more, each far past what 200 seeds allow by chance: the
+Sandworm 65 to 42, the Magma Elemental 81 to 57, the Storm Cat 78 to 36, all three single foes. The
+pick share says why: the Redshift Emitter (its Sap) 8% of its spends before, 18% after, taken from
+the Rivet Gun (19% to 16%), the Ankle Mortar (18% to 15%) and the Laser Carbine (24% to 23%).
+
+Read: the read is the rule's now, and the bot spends Sap for the Paradox it feeds, at the price of
+damage. Against a lone large foe that trade loses: whether the bot weighs a Paradox's trip too
+high (its share of a knock-out, at the foe's threat, against a foe whose stun resist strips the
+later trips) is the bot's own question, no rule's.
+
+**The last copies** (`0c3914cf`: a last act's blow through `blow_on`, the swap's bunching through
+`damage_outcomes`, the drill's tick through `hit_taken`, a Sprite's act on a Frame through
+`turned_by`), the behaviour trace against `99dbce53`: all 1638 random fights the same, 3 of the 1638
+greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rage now).

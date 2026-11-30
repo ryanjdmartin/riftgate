@@ -1720,7 +1720,7 @@
    "hull": 20,
    "shield": 6,
    "movespeed": 6,
-   "heat_max": 12,
+   "heat_max": 10,
    "hardpoints": 4,
    "module_slots": 2,
    "armour": 0,
@@ -1728,7 +1728,9 @@
     "hover"
    ],
    "size": "light",
-   "fixed": [],
+   "fixed": [
+    "volatile_gas_canister"
+   ],
    "loadout": [
     "ankle_mortar",
     "twin_autoguns",
@@ -1738,14 +1740,14 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Every weapon and equipment it aims at a foe leaves the drum as the drum's shot: Indirect, 4, heat 6, with its own keywords. Aimed at the back rank the shot punches through (Penetrate 2); aimed at the front rank it sprays (Spread 2).",
+    "description": "Every weapon and equipment it aims at a foe leaves the drum as the drum's shot: Indirect, 3, heat 3, with its own keywords. Aimed at the back rank the shot punches through (Penetrate 1); aimed at the front rank it sprays (Spread 1).",
     "effects": [
      {
       "trigger": "static",
       "effect": "rewrite_weapon",
-      "value": 4,
+      "value": 3,
       "reach": "indirect",
-      "heat": 6,
+      "heat": 3,
       "tag": "ballistic"
      },
      {
@@ -1754,7 +1756,7 @@
       "value": "penetrate",
       "when": "target_rank",
       "rank": "back",
-      "number": 2
+      "number": 1
      },
      {
       "trigger": "static",
@@ -1762,10 +1764,71 @@
       "value": "cleave",
       "when": "target_rank",
       "rank": "front",
-      "number": 2
+      "number": 1
      }
     ]
    },
+   "branches": [
+    {
+     "id": "stalker",
+     "name": "Stalker",
+     "design": {
+      "notes": "Ryan, 28 November: \"Stalker 1: Weapons Gain: Resolve: If the last used component had a different shape than this one (spread vs. penetrate), gain 1 Caustic Coating.\" \"Stalker 2: Weapons Gain: Commit: If only the target would be hit, fire as 3x3 instead.\" His the same day: the 3x3 is \"three hits on one, by definition that there's nothing else to hit being the only way the 3x3 procs\", and Caustic Coating \"lasts the skirmish because no duration is defined\". A shot's shape is the drum's, by the rank it is aimed at; a use with no shape before it (a buff, the skirmish's first) gains nothing (Claude's lean, standing). Spread and Penetrate take their capitals in the step's line, terms by the text standard's rule 15."
+     },
+     "steps": [
+      {
+       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape than this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "shape_switch",
+         "value": "caustic_coating",
+         "stacks": 1
+        }
+       ]
+      },
+      {
+       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3x3 instead.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "alone_strikes",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "spitter",
+     "name": "Spitter",
+     "design": {
+      "notes": "Ryan, 28 November: \"Spitter 2: The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.\" Spitter I in his words of 29 November: \"Commit: If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one\", always on rather than at the Commit (\"it shouldn't be a 'commit' trigger, it's just always on if applicable\"), so its line takes no label (the text standard: an always-on line has none). The carry \"should be very simple\": \"take the previous one, and append it to the new one, and merge anything that's a match\", a carried number adding to a matching line (\"add, not replace\", 28 November) and a line under another condition its own (\"If one has ablate, and the other has ablate with a condition, those should not get merged\"); \"whether you grab spread and penetrate doesn't matter since the drum should always be ignoring those\". Unique effects are the star's rules, never a buff on the piece and never its tags (\"those are properties not effects\"); Rapid rides (\"we have to watch the Rapid interaction ... the heat is flattened for the cottonmouth, so we have control\"). His two leans confirmed (\"Your two leans are correct\"): a use with no shape before it gains no coating, and the last used component is the skirmish's, a reboot between or not. Spitter II is the Every Foe reach on its shots."
+     },
+     "steps": [
+      {
+       "description": "Weapons Gain:\n  If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "carry_last"
+        }
+       ]
+      },
+      {
+       "description": "The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "set_reach",
+         "value": "every_foe",
+         "when": "weapon"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "flavour": ""
   },
   {
