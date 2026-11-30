@@ -154,7 +154,7 @@ Ryan, 4 November: "I want to target 10 per maker, at least for now." The roster 
 README's "Ten a maker"; a built machine with no line here stands. Each rework designs locked
 pieces, so each stands on the footing in the first line.
 
-- [ ] The locked pieces' footing (`docs/locked_pieces_proposal.md`, section 9), its engine on main since 20 November (a basic a flag on tier one, a machine's tier with a standard lift of its stat lines, the hangar's upgrade verb; the Honey Badger's, the Prairie Dog's and the Cassowary's kits and branches, yours): each chassis's branches proposed in chat, the Cottonmouth's and the Skua's rounds awaiting your marks, the Clydesdale's next (a tier one since 26 November, two picks), then the Wild Boar and the tier twos; a lift of each chassis's own once the scaling is in
+- [ ] The locked pieces' footing (`docs/locked_pieces_proposal.md`, section 9), its engine on main since 20 November (a basic a flag on tier one, a machine's tier with a standard lift of its stat lines, the hangar's upgrade verb; the Honey Badger's, the Prairie Dog's and the Cassowary's kits and branches, yours): each chassis's branches proposed in chat: the Clydesdale's (a tier one since 26 November, two picks) and the Wild Boar's rounds of 30 November awaiting your marks, then the tier twos (the Dingo, the Stingray, the Puffin, the Funnel-web, the Polar Bear) and the Baboon; the Skua's and the Kite's wait with the Needletail's on Kestrel's tier one (30 November: "Skua and Needletail are waiting for kestrel's T1 to finalize ... punt Skua and Kite for now"); a lift of each chassis's own once the scaling is in
 
 **Back in design, undealt until its session hands it back:**
 
