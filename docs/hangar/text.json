@@ -1,4 +1,65 @@
 {
  "_about": "Who wrote each shown text (tools/hangar_text.py; the hangar's Text tab). signed: a slot's id -> by (\"ryan\": Ryan wrote it, the corpus docs/voice.md is drawn from; \"ok\": a session's draft he accepted as it stands), text (as he signed it), mech (the mechanics it described then) and on (the day). A slot not named here is a draft. Written by the fold alone, from his marks on the page: a session never signs a text for him, and one that changes a signed text leaves the signature as it is, so the page shows him the change.",
- "signed": {}
+ "signed": {
+  "chassis.entries/cottonmouth/passive.description": {
+   "by": "ok",
+   "text": "Weapons and Debuffs Gain:\n  Fire as the drum's shot: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
+   "mech": "[{\"effect\":\"rewrite_weapon\",\"heat\":3,\"reach\":\"indirect\",\"tag\":\"ballistic\",\"trigger\":\"static\",\"value\":3},{\"effect\":\"grant_keyword\",\"number\":1,\"rank\":\"back\",\"trigger\":\"static\",\"value\":\"penetrate\",\"when\":\"target_rank\"},{\"effect\":\"grant_keyword\",\"number\":1,\"rank\":\"front\",\"trigger\":\"static\",\"value\":\"cleave\",\"when\":\"target_rank\"}]",
+   "on": "30 November"
+  },
+  "chassis.entries/white_rhino/designation": {
+   "by": "ok",
+   "text": "TI-36W Threat Isolation Carrier",
+   "mech": "",
+   "on": "30 November"
+  },
+  "chassis.entries/white_rhino/passive.description": {
+   "by": "ok",
+   "text": "Weapons Gain:\n  Resolve: Move the Enforcer to the target.",
+   "mech": "[{\"effect\":\"move_drone\",\"trigger\":\"on_attack\"}]",
+   "on": "30 November"
+  },
+  "chassis.entries/white_rhino/passive.name": {
+   "by": "ok",
+   "text": "Askari Enforcement Drone",
+   "mech": "",
+   "on": "30 November"
+  },
+  "code.status/inverted_polarity/description": {
+   "by": "ok",
+   "text": "Targets only the Frame that applied it. Affects only that Frame and itself. Cannot be targeted, damaged, or affected in any way by units other than that Frame. Deals half damage, rounded down.",
+   "mech": "",
+   "on": "30 November"
+  },
+  "code.status/rhino_drone/description": {
+   "by": "ok",
+   "text": "A Frame's Enforcer is on it.",
+   "mech": "",
+   "on": "30 November"
+  },
+  "templates.entries/rule.drone_suppress/text": {
+   "by": "ok",
+   "text": "Resolve: Apply Suppressed to the Sprite with {self}'s Enforcer",
+   "mech": "[\"self\"]",
+   "on": "30 November"
+  },
+  "vocabulary.entries/invert/codex": {
+   "by": "ok",
+   "text": "Resolve: Apply {N} Inverted Polarity to the target.",
+   "mech": "",
+   "on": "30 November"
+  },
+  "vocabulary.entries/inverted_polarity/codex": {
+   "by": "ok",
+   "text": "Targets only the Frame that applied it.\nAffects only that Frame and itself.\nCannot be targeted, damaged, or affected in any way by units other than that Frame.\nDeals half damage, rounded down.\nTurn End: Reduce stacks by 1.\nRemoved if that Frame is wrecked or Swallowed, or if only one of the two is Phased.",
+   "mech": "",
+   "on": "30 November"
+  },
+  "vocabulary.entries/rhino_drone/codex": {
+   "by": "ok",
+   "text": "A Frame's Enforcer is on it.",
+   "mech": "",
+   "on": "30 November"
+  }
+ }
 }

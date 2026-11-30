@@ -980,7 +980,7 @@ const FILTER_SPECS = {
 // A module in one line: its stat lines, then its rule (ContentDB.module_description's shape). The
 // stat words are a module's (ContentDB.STAT_WORDS over Effects.STATS): a module may grant cooling
 // or shield regen, which no chassis carries.
-const STAT_WORDS ={hull: "hull", shield: "shield", heat: "heat max", armour: "armour", move: "move", cooling: "cooling", shield_regen: "shield regen"};
+const STAT_WORDS ={hull: "Hull", shield: "Shield", heat: "Max Heat", armour: "Armour", move: "Move", cooling: "Cooling", shield_regen: "Shield Regen"};
 function moduleLine(e) {
   const stats = Object.entries(e.stats || {}).map(([k, v]) => `${STAT_WORDS[k] || k} ${v > 0 ? "+" : ""}${v}`).join(", ");
   const rule = e.text && e.text.status !== "planned" ? e.text.description || "" : "";

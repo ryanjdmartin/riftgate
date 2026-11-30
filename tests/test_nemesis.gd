@@ -209,7 +209,7 @@ func test_out_of_its_rage_a_fist_is_a_plain_swing_that_cools_its_machine() -> vo
 	ms.heat = 5
 	ms.face_index = 2
 	assert_false(Effects.effective_face(u, ms.face()).has(Face.Keyword.INSTANT), "calm: no Instant")
-	assert_eq(Policy.heat_of(ms, ms.face()), -3, "the bot reads its cooling as heat off")
+	assert_eq(Policy.heat_of(sk, ms, ms.face()), -3, "the bot reads its cooling as heat off")
 	assert_true(sk.assign(0, foe), "a swing")
 	assert_eq([ms.heat, foe.hp], [2, 895], "five, and three off its five")
 	assert_true(ms.assigned, "its turn spent")
@@ -221,7 +221,7 @@ func test_out_of_its_rage_a_fist_is_a_plain_swing_that_cools_its_machine() -> vo
 	assert_true(sk.assign(0, foe), "a swing on one heat")
 	assert_eq(ms.heat, 0, "it cools what it has")
 	assert_false(ms.rebooting, "calm at no heat: no reboot")
-	assert_true(_fist().describe().contains("cools itself 3"), "its text says its rule: %s" % _fist().describe())
+	assert_true(_fist().describe().contains("Resolve: Lose 3 Heat."), "its text says its rule: %s" % _fist().describe())
 	var back := Face.from_dict(_fist().to_dict())
 	assert_eq(back.self_vent, 3, "the rule survives the save")
 	assert_true(Effects.effect_text(FURY["effects"][0]).contains("it rages"), "the rage form reads as a sentence")

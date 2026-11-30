@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 217 implemented, 5 planned, 0 idea.
+Status: 209 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -59,32 +59,15 @@ Drained by Applied Momentum. | implemented |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Swap** | Second target: another Sprite or an empty slot.
-Resolve: The target and the second target swap places. Massive Sprites cannot move. | implemented |
 | **Volatile** | Commit: Lose {N} Hull. | implemented |
 | **Shield cost** | Commit: Lose {N} Shield.
 Cannot be used without enough Shield. | implemented |
 | **Targets** | Which Frames a component can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
 | **Cooldown** | Resolve: The used component goes dark for the rest of the round and the next {N} rounds. | implemented |
-| **Gather** | Resolve: Every other Sprite's Mine merges into the target's Mine. | implemented |
-| **Detonate** | Resolve: The target's Mine goes off, including what the detonating use adds to it. | implemented |
-| **On itself** | Resolve: {self} gains the status shown. Where shown: once per Sprite hit, up to the cap shown. | implemented |
-| **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different component. It can act again. | implemented |
-| **Rolls its die** | Resolve: The target's die rerolls onto a different component. A used die cannot reroll. | implemented |
-| **Rerolls a kill** | Resolve: If any Sprite hit was defeated, gain {N} rerolls. | implemented |
 | **Grants a reroll** | Resolve: Gain {N} rerolls. | implemented |
-| **Vents all** | Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the component. | implemented |
-| **Fires the shield** | Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the component. | implemented |
-| **Passes heat** | Resolve: Move all of {self}'s Heat to the target. The target gains 1 stack of the shown status per Y Heat moved, rounded down. | implemented |
-| **Grows with missing HP** | Commit: +X damage per Y HP the target is missing, as shown on the component. | implemented |
-| **Finisher** | Commit: If the target is at or below half Max HP, double base damage. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
-| **Ablates its firer** | Resolve: {self} gains {N} Ablate. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
-| **Empties the hopper** | Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.
-Cannot be used without Ore. | implemented |
-| **Braces** | Resolve: {self} gains {N} Armoured. | implemented |
 | **Strikes** | Hits per use. Each hit deals full damage and is reduced by Armour separately. | implemented |
 
 ## Reach
@@ -112,6 +95,7 @@ Cannot be used without Ore. | implemented |
 | **Suppress** | Resolve: Each Sprite hit gains Suppressed. | implemented |
 | **Brittle** | Resolve: Each unit hit gains {N} Brittle per hit. | implemented |
 | **Sap** | Resolve: Each Sprite hit gains {N} Sapped per hit. | implemented |
+| **Volatile Gas** | Resolve: Apply {N} Volatile Gas per hit to each Sprite hit. | implemented |
 | **Chain** | Resolve: All Sprites with Shock lose {N} HP. | implemented |
 | **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round. | implemented |
 | **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
@@ -120,6 +104,7 @@ Cannot be used without Ore. | implemented |
 | **Corrupt** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
+| **Invert** | Resolve: Apply {N} Inverted Polarity to the target. | implemented |
 
 ## Status
 
@@ -140,6 +125,7 @@ Turn End: Remove Seared. | implemented |
 | **Sapped** | Attacks Gain:
   Hit: -1 damage dealt per stack ({N}).
 Turn End: Remove all Sapped. | implemented |
+| **Volatile Gas** | Round End: Transform into another random debuff. | implemented |
 | **Exposed** | All armour is negated.
 Exposed Sprites can be targeted regardless of reach.
 Sprites are forced to target an Exposed Frame at round start.
@@ -164,7 +150,8 @@ Shield Broken: Remove all Hardened Light. | implemented |
   Resolve: Each unit hit gains 1 Ablate per hit, then reduce stacks by 1. | implemented |
 | **Jammed** | The Jammed component comes up blank.
 Reboot: Remove Jammed. | implemented |
-| **Corrupted** | Commit: Suffer 3 damage per stack ({N}).
+| **Corrupted** | The Corrupted component Gains:
+  Commit: Suffer 3 damage per stack ({N}).
 Reboot: Remove all Corrupted. | implemented |
 | **Phased** | Cannot be targeted, damaged, or affected in any way by non-Phased units.
 Round End: Remove Phased. | implemented |
@@ -175,6 +162,8 @@ Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented |
 | **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented |
+| **Caustic Coating** | Weapons Gain:
+  Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage. | implemented |
 | **Spun Up** | Weapons Gain:
   Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented |
 | **Ricochet** | Weapons Gain:
@@ -238,7 +227,8 @@ Suppressed: Remove all Golden.
 Turn End: Reduce stacks by 1. | implemented |
 | **Undying** | When defeated: Return with full HP, acting from next round, then remove Undying. | implemented |
 | **Aloft** | Cannot be targeted or hit. Other statuses still count down.
-After Hit: Remove Aloft. | implemented |
+Attacks Gain:
+  After Hit: Remove Aloft. | implemented |
 | **Appropriated** | Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated. | implemented |
 | **Swallowed** | Cannot act. All ongoing effects are paused.
 Immune to all damage. Cannot be targeted or hit by anything.
@@ -249,7 +239,8 @@ Cannot be cleansed. | implemented |
 At 0 stacks: Take a hit for 18 damage. | implemented |
 | **Omen** | Turn End: Reduce stacks by 1.
 At 0 stacks: Take a hit for 12 damage. | implemented |
-| **Approach** | Resolve: Reduce stacks by 1.
+| **Approach** | All Moves Gain:
+  Resolve: Reduce stacks by 1.
 At 0 stacks: Chef's Knife unlocks. No other move is used after. | implemented |
 | **Guarded** | Immune to all damage while every part stands. | implemented |
 | **Ability** | A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented |
@@ -280,6 +271,13 @@ Resolve: If hit, the Mole gains 1 Momentum. | implemented |
 Burrowed: Remove Drill Out. | implemented |
 | **Sonic Needle** | Conducts Chain.
 At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | implemented |
+| **Inverted Polarity** | Targets only the Frame that applied it.
+Affects only that Frame and itself.
+Cannot be targeted, damaged, or affected in any way by units other than that Frame.
+Deals half damage, rounded down.
+Turn End: Reduce stacks by 1.
+Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phased. | implemented |
+| **Enforcer** | A Frame's Enforcer is on it. | implemented |
 
 ## Formation
 
@@ -400,6 +398,7 @@ No word: any Frame. Ties are random.
 Never targets a Frame its hits would already wreck while another stands. | implemented |
 | **Self-Destruct** | Resolve: The Sprite making the move is removed. It cannot return. | implemented |
 | **Every Frame** | Hits every Frame. No target, so Lure cannot move it. | implemented |
+| **Every Sprite** | Applies to every Sprite. | implemented |
 | **Last Gasp** | When defeated: Use the Last Gasp move at once. A single-target Last Gasp hits the Frame that killed the Sprite, or nothing if no Frame did. | implemented |
 | **Parts** | A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated. | implemented |
 | **Countdown** | Round Start: Reduce stacks by 1.
@@ -443,12 +442,12 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Lure** (implemented): No status and no chip: the arrow is the record. A draw by an ally is parked (the bible's redirection row).
 - **Expose** (implemented): The formation word exposed stays rules text, so the status's id is exposure. The foes' half is Ryan's of 15 November (the vocabulary pass's fourth and fifth rounds), built 16 November: a tier-two foe's at the least, the validator refusing it on anything dealt at tier one ("only in formations that feel thematic and fair, so that the player has tools to answer by that point"), and one out at a time ("Enemy units should be smart enough to only try to Expose one player unit at a time"). Its carriers since 17 November: the Goblin Warchief, the Basilisk, the Alpha Warg, the Lich and the Rider of the Wild Hunt, each a move of its own, and the Piercing Eye, whose Gaze carries it as a rider. A blow's Expose lays nothing while a machine stands Exposed, so a foe whose one move it is marks every other round at the most. The foes' text is a session's draft, his to write.
 - **Disrupt** (implemented): Deterministic: the next move in the foe's list that its conditions allow, so a boss steps through its pattern.
-- **Swap** (implemented): A keyword until 15 November (Ryan: "Can be unique text, not a keyworded rider"): the piece's own rule, `swaps` on its entry, its mark kept on the die.
 - **Brittle** (implemented): Its number rides on the face beside the keyword (brittle), and the validator asks for it. Flak on our side and Crush on the foes' until 15 November, one word on both since (Ryan: "Crushed and flak - agreed, brittle"). The word names the state, so a piece that lays it reads Brittle 2 and the Flak pieces keep their names; a verb for it is his to pick if he wants one. A session's draft, his to write.
 - **Sap** (implemented): The keyword that lays Ryan's Sapped (11 November), first on the Baboon's Redshift Emitter.
+- **Volatile Gas** (implemented): The keyword that lays Ryan's Volatile Gas (27 November), first on the Cottonmouth's Volatile Gas Canister: "On Hit: Apply 1 Volatile Gas", in the standard's form (riders land at Resolve). Its number rides on the face beside it (volatile_gas), as Sap's does. The name shares its first word with Volatile, the hull cost a component prints; the text's matcher takes the longer name first.
 - **Juggernaut Drive** (implemented): Ryan, 11 November: "After gaining Barrier, its next weapon attack gains Breach. The next attack breach will need to be represented by a purgeable buff, I'd just call it 'Juggernaut Breach.'" 15 November, Breach cut on our side: 'Change to explicit "ignores armour."', so the state shows under the passive's own name and the word Breach is gone from the game.
 - **Numbed** (implemented): Ryan's clock (2 November): the chip reads as the rounds until it can be stunned again, so the stacks land after the decay phase; a stun lock costs its resist and one every round, so an all-in stun team can brute-force a boss at a price, and a Purge is the other key. The resist numbers are placeholders (content's resist; the bosses' by hand).
-- **Paradox** (implemented): The count is a placeholder (Ryan, 11 November: "we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole"); a stack a debuff stack since that day, at five.
+- **Paradox** (implemented): The count is a placeholder (Ryan, 11 November: "we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole"); a stack a debuff stack from that day, an application a stack since 30 November (his: "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox"), at five.
 - **Volatile** (implemented): Hull outright, where the Corrupted bite takes shield first. The number is a placeholder. A keyword with a chip until 26 October; a cost like heat since, so the die says the price and no chip does.
 - **Shield cost** (implemented): No piece carries it yet; the numbers are content's.
 - **Chain** (implemented): Ryan, 24 November, his text: "I want to change Chain. The under-armour ping is simpler. Resolve: All Sprites with Shock, Static, or Sonic Needle lose {N} HP." Static is the debuff of his Static machine of 4 November, not yet built (docs/briefs/aphelion_static.md), so only Shock and Sonic Needle conduct until it lands. His words, not yet signed on the Text tab; 25 November, of the conductors: "the only non-exclusive conductor is Shock. So it's possible that we just need to mention Shock specifically", so Sonic Needle's and Static's own tips say they conduct it.
@@ -467,6 +466,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Pinned** (implemented): Ryan, 11 November: "The Flak pin should be its own status that gets applied for one turn. I assume we're going to want a similar one for burning as well." Pinned Flak until 15 November, and what it holds Brittle since; the name is his ("Just \"Pinned.\"").
 - **Seared** (implemented): Ryan, 11 November: coded in beside Brittle's pin, "since the Mastema will want it as a fitted piece, if nothing else". No piece lays it yet. The name is his, 15 November: "Rename 'Seared.'"
 - **Sapped** (implemented): Ryan, 11 November: "I'd like to code in Weaken ... Weaken (debuff): Deals 1 less damage per stack with attacks ... Weaken can apply to both sides, it's not a bad soft CC from the foes to apply"; then "Weaken can change till after it's next turn then, instead of round end. Let's use Sapped." So a foe's Sapped laid in its turn reaches the machine's next attack.
+- **Volatile Gas** (implemented): Ryan, 27 November: "Volatile Gas (Debuff): Round End: Transform into another random debuff." His implementation rules, not for the player: "Can be any debuff that players can use, including exclusive ones like Vitriol where they make sense"; "if a non stacked debuff exists on a unit already (like shock), don't choose that one. Otherwise, everything is fair game and stacks"; "Suppress is obviously the high roll. If it's too easy, then we remove it"; and "it's fair to include conditional statuses if the condition is met. So pinned if the sprite hit has Brittle, sonic needle if the echidna is in the fight and functional, etc. Paradox if the baboon is present and functional, then." Built so: each stack draws its own debuff, each as likely, after every other end-of-round effect, from Ablate, Brittle, Cryo, Sapped, Shocked, Exposed, Suppressed and Vitriol, with Pinned on a Sprite carrying Brittle, Seared on one carrying Ablate, a Sonic Needle while the Echidna that lays them is in the fight and reaches it, and Paradox while a machine with the meter does; never one it carries that does not stack, nor one it is immune to; each lands as the team's mark does (a Ward turns it away). Left out, a session's lean: the Mine (its blast is the hit that laid it), the Web Bomb's mark (the high roll twice over), and the Mole's drill forms (their condition is the drill being in that Sprite). The round's preview draws nothing.
 - **Exposed** (implemented): The id is exposure, since exposed names the formation word (and named an aim of the foes' until 17 November); a machine's is exposure_mech in the engine. The machine's half is Ryan's of 15 November, built 16 November: "all armour of all kinds"; "Exposed does not strip the petrel's resistant shield"; "keep the logic where enemies don't try and overkill. That helps keep it fair. So the whole field targets up until predicted death, then the rest pick intent targets as normal"; "Exposed sets the intents, everything after proceeds as normal"; "Lure wins". A session's reads where his words give none: a countdown's pick carried from the round before holds, and a machine out of reach (Phased as the round ended) draws nothing. Still his: whether a machine that stands Exposed may be marked again; built as no, so the whole field's fire comes every other round at most. The aim content called exposed went on 17 November with every aim of a foe's own. The machine's text is a session's draft, his to write.
 - **Empowered** (implemented): Every grant is one status on the machine and the stacks add up. A halving rule has no duration, so a buff component grants stacks and no rounds. The name is a placeholder. It halves at END TURN since 16 November (Ryan: "Empowered should decay at the end of turn, clearly, not end of round"), so what a machine gains in the enemy's turn it carries whole into its next; at the round's end until then. One term for both sides since 26 November (Ryan: "'Both' empowereds? There should be only one."): the foes' Empowered, the engine's kindled (an add on a foe's attack where a machine's is an add on its attack's damage), reads as this entry (Terms.ALIASES).
 - **Sealed** (implemented): One chip, renewing, never stacking: the armour it grants is tied to the form. The numbers are placeholders.
@@ -482,6 +482,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Ablate** (implemented): Engine ids ablating (a foe's) and ablating_mech (a machine's). Ryan's rule, 15 November, in the place of Burning as heat on a machine: "hits shield first, I think. Pretty deadly otherwise. Bypasses armour when damaging hull"; "Tick of ablate ignores barrier yes". A Phased machine takes no point and its stack fades all the same, and a Swallowed one's stacks wait (Ryan, 16 November: "Everything ticks during phased. It doesn't take damage but it's a way of waiting out a debuff"; "Swallowed it's out of play so everything should pause"). The foes' numbers are still the ones sized as heat, his to set. A session's draft, his to write.
 - **Vitriol** (implemented): Only the funnel-web's passive lays it; a keyword that ever carries it shares the word. Whether a tick passes Guarded is the parts' question, as Ablating's is. The word Corroded is kept for a foe's damage over time on machines.
 - **Web Bomb** (implemented): The burst catches the next foe to act beside it in its rank, the one to its left when none stands to its right; on a foe already suppressed it is wasted, and each half feeds the Paradox as the Suppress keyword's does. Named for its piece and its rider no keyword since 15 November (Ryan: "I don't think the rider needs to be listed as a keyword. It's a unique effect, and the debuff can be renamed \"web bomb.\""); the id is the engine's.
+- **Caustic Coating** (implemented): Ryan, 28 November, the Cottonmouth's Stalker I: "Caustic Coating: Weapons Gain: Hit: Ignore 1 armour per stack. Then, if no armour remains, +2 damage." It lasts the skirmish (his: "because no duration is defined"). A buff, so a Purge takes stacks. The +2 is flat, once a hit, on any hit that leaves the foe no armour (an unarmoured foe's whole bite with one stack); Armour capitalised and ({N}) on the per-stack line by the text standard.
 - **Spun Up** (implemented): Ryan, 26 November: "Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers", and his line "Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})". Spent whole by the next weapon, equipment leaving it (26 October).
 - **Ricochet** (implemented): Ryan, 12 November: "Ricochet (buff): After firing a weapon, it hits the primary target 1 more time per stack, dealing 1 damage each time and applying all effects other than area keywords"; "I'm leaving what applies in the ricochets open, if applying unique effects N more times is broken, then we dial it back and explicitly say 'keywords' instead of 'effects'"; 11 November: "Lose half stacks of Ricochet on any hull damage". His first thought, a Ricochet on every foe a weapon hits, he dropped with Sweep. Claude's readings, built on his go and his to move: 1 in place of the entry's number and of its reads of the foe, the firer's adds on it; half rounded down at each blow, bite or overheat that takes hull, so a lone stack is lost; no cap; a buff a Purge takes.
 - **Essence** (implemented): Ryan's rework of 12 November, Souls then; Essence his name of 15 November ("Rename souls to Essence"). No cap by his call ("as part of the fantasy"), so it is no store, which is capped and wears a bar: an Ability, a chip with its count. The kill's flare is once a round, as it ends, when an attack of the Ammit's killed in it (Ryan, 16 November: "at the end of a round where the Ammit killed at least one enemy"); once an attack that killed from 12 November until then ("Flaring twice for an AoE is probably wrong, let's make it 'one of more killed' by an attack"), and once for each foe in the first build. The text is a session's draft.
@@ -531,10 +532,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Tier** (implemented): Shown on the front's card when the mission map comes; today the campaign runs headless.
 - **Ramp** (implemented): One table of placeholders (sim/ramp.gd), read by the campaign runner and moved on Ryan's word; the timer's 12 reads as the old clock's number (docs/measurements.md, 30 October).
 - **Cooldown** (implemented): A price as heat is. Counted after the round of the spend since 12 November (Ryan: "change the count so 1 is how I intended"; the round of the spend counted from 14 October, when a weapon's 1 cost nothing, the die spent for the round anyway). The city's battlefield abilities count their own cooldowns in phases.
-- **Gather** (implemented): Ryan, 9 November: "moves all mines to a single target, and Exposes that target. The Expose rider will effectively create an AoE expose mine, which we can try and see if it's dangerous." Its Expose is its keyword, so the Mine it gathers carries Expose. A Ward on the target turns the gather away.
-- **Detonate** (implemented): Ryan, 9 November: "Deals a small amount of damage and detonates a foe's combined mine immediately ... The small chip damage makes it add a stack first. Try without a cooldown first." Its chip strike spends a Shock on the target, so a Shock doubles the chip, never the Mine.
-- **On itself** (implemented): Its carrier the Storm Petrel's Hardlight Pulse (Ryan, 18 November): Hardened Light 1, up to 3, printed on the piece; its branches take it further through the pipeline (self_status): the Defence direction a Ward and a cap of 4, then a stack for each foe hit and a cap of 5, the Striker's Charged 1 and then 2. Its first form the lock's own Regenerating on itself (regenerates, 30 October to 17 November). Machine buffs and a Ward, never a Barrier, which keeps its pieces and its cooldown.
-- **An ally's action** (implemented): Its price is the lever if it reads as Rapid embodied in a machine (the bible's Kestrel row); the order is the play, the ally spending first.
 - **Grants a reroll** (implemented): The Rallied buff until 15 November (Ryan's mark: "This doesn't need to be a temporary buff or a keyword ... We can communicate by highlighting the reroll button as part of the preview, if one will be granted"; the grant passing the round's two: "allow it"). A reroll the Horn grants still counts toward the Muster when spent on the carrier. A session's draft, his to write.
 - **Component** (implemented): Multi-slot components were set aside as invisible complexity.
 - **Integrated component** (implemented): Never bought open. Locked pieces are powerful and unique, never blueprints, so no hardpoint stocks one and none carries a tier (the validator holds it; ContentDB.component_tier answers 0).
@@ -543,23 +540,16 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Aim** (implemented): Content: aim on a move aimed at one machine, never on a foe (Ryan, 17 November: "the heat target is a property of the attack, not the dragon itself"; his go on the three words the same day: "if it's the strongest/weakest/hottest table from above, then yes I agree and you can go ahead"); when on a move is the condition that lets a foe pick it, and a special never fires twice running. The strongest and the weakest have no carrier yet, and the most buffed is a session's keep for the Djinn's Unmake (the bible's section 12). The codex and the words on a move's target line are a session's drafts, his to write in his terminology pass.
 - **Self-Destruct** (implemented): A property of a foe's attack action. A self-destructing foe counts as a kill like any other.
 - **Every Frame** (implemented): A property of a foe's attack action. Its number is per machine, so a move with it is priced well under a single blow from the same foe. The name is a working one.
+- **Every Sprite** (implemented): A Sprite's move over its whole side (30 November, Ryan's yes to the session's A): a rally, a wall over every Sprite and a ward read "Target: Every Sprite", where the reach's tip alone had opened over them. The mirror of Every Frame's two entries, so a tap on the name shows both, the reach's and this.
 - **Last Gasp** (implemented): Content: on_death.blow, an attack's shape (name, factor, strikes, keywords), beside or instead of a split. The Gargantuan King's Meteor (30 October). A short list of steps since 16 November, on Ryan's mark of 15 November ('foes who, say buff others on death, or debuff on death'): the blow may carry also, and on_death.act is one special in a blow's place with its own also, each an effect a fall may do (Foe.FALL_EFFECTS). Carriers of more than a blow since 17 November, on his yes to the bench: the Mandragora line's scream, the Gorgon's dying gaze, the Salamander's embers and the Lich's, which takes back the readiness it gave (unready_all, a fall's by sense). The codex is a session's draft for them. The word is his: Last Gasp, his pick on the terminology page of 28 November, for Last Act ('maybe rename to something more interesting'). A single blow lands on the machine that made the kill since 17 November, as a curse does (Ryan, of the Dread Knight's Death Throes: 'yes, hit its killer, if it has one'); it followed the foe's own pick until then.
 - **Parts** (implemented): Content: parts (foe ids), guard (all or any), regrow_parts (rounds). Parts are found by pack and type, one deep, and each takes a cell of its pack's grid. The Fallen Weapon's two eyes and the Obsidian Tyrant's rider (30 October); a move may open once a part has fallen (part_fallen).
 - **Countdown** (implemented): Ryan's line, 29 November: "Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.", its threshold in the standard's form (rule 10's At N stacks). A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move winds up in reach (his, the same day: "What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety"). Kept only where thematic and really lethal (his: "to earn that, it needs to be REALLY lethal"): the Obsidian Tyrant's Firestorm ("this is a detonation so the countdown makes sense, especially since it has no particular target") and the Balloon's Self-Destruct ("Self destruct should still be a countdown, but in the same way as firestorm"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun holds the counted move a round, and so does a Disrupt where one lands (none lands on the Tyrant then: its immunity). {sprite} is the Sprite open by its name with its article (the Balloon, the Obsidian Tyrant), "the Sprite" in the list; {move} the move it counts toward, "the move" in the list.
 - **Follow-up** (implemented): Content: then, on the first move, naming the second (30 October). One deep: a follow-up names none of its own and comes only after the move that names it, never by the roll. A borrowed swing with nothing taken is no follow-up, and the roll decides. Off the player's list since 15 November (Ryan: "I don't think we need to explicitly spell this out for the player. A backend pattern is ok, and it will become obvious through play and mastery by the player"): the engine's pattern, with no term and no row in the list; a move's own readout still says what it names next.
 - **Grudge** (implemented): The Pilgrim's Karma (30 October), the Tonberry's Everyone's Grudge under a name of ours. Content: per_kill on an attack, the points a kill. Every fall counts but a foe that went whole (a burst, a part falling with its core) and one taken in by a merge.
 - **Sprite move** (implemented): A foe's whole brain is its weighted draw and its pick; none plans ahead.
-- **Vents all** (implemented): Only the first shot of a chain fires the heat.
-- **Fires the shield** (implemented): Its carrier the Buzzard's Shield-burner Cannon (Ryan, 18 November: it breaks the shield, and no zap rides it: "It can't, since the shield will be empty"). Never beside Vents all on one entry (the validator). The codex is a session's draft.
-- **Passes heat** (implemented): Its carrier the Puffin's dump (Ryan, 11 November: "A locked piece can transfer the Puffins heat to another unit along with a buff based on heat moved"; "just allies"; 19 November, Empowered for every 2: "that needs data"). An ally its heat takes past the maximum burns as the turn ends, his "forcing an overheat". The codex is a session's draft.
-- **Grows with missing HP** (implemented): Both numbers are the entry's own (power_per_missing and per_missing), placeholders.
-- **Finisher** (implemented): A working name. The Coriolis Accelerator's slope as one step (Ryan, 11 November: "is there a way to make the pinion driver simpler but fill the same purpose"); its factor is the entry's own (finisher), a placeholder.
 - **Fixed** (implemented): Ryan, 24 November, for the third case in a week (the Nemesis's Rage, the Mole's burrow, the Whip Scorpion's reboot that puts the Death Ray on its die): "It might want a keyword: 'Fixed: Knuckles of Fury'. Fixed: Only the specified component may be used." The kit word it would have met became Integrated the same day ("I'd rather change Fixed a chassis locked components to Integrated"). A word of the text: each piece's own engine path holds its die to its one component.
 - **Gated** (implemented): Suppress alone carries a gate today. A working name for Ryan's name pass.
-- **Ablates its firer** (implemented): A working name for Ryan's name pass. It was fuel for a machine that wanted heat while a machine's Burning was heat; since Ablate (15 November) it is a price alone, the component pass's to read.
 - **Ignores Armour** (implemented): Ryan, 15 November, with Breach cut on both sides: "I would remove Breach from the player's side. Ignores armour can be an explicitly written out property"; "the player armour piercing pieces should be higher tier, obviously, or gated, I think. Else they become obvious best faces for certain domains". On the Ammit's Soulcutter Talons, the Wild Boar's next weapon after a Barrier, and the Overclocked Railgun, whose tier is the component pass's. A session's draft, his to write.
-- **Empties the hopper** (implemented): Ryan, 20 November: "Empties the hopper, striking once for every load emptied. Grants no Ore." "Fragmenter is a dead face with no Ore." The numbers are placeholders.
-- **Braces** (implemented): A rule on one carrier, not a keyword, until another piece wants it; the stacks are a placeholder.
 - **Strikes** (implemented): Heat is paid once per use, not per strike.
 - **Always on** (implemented): Every read asks the pipeline; nothing is written to a stat or a component, so an effect that is gone stops answering. A static reach rule cannot be conditioned on reach.
 - **Order of operations** (implemented): Refit (the hangar) is what changes loadout-scoped effects; not built.
@@ -596,3 +586,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Frozen** (implemented): Ryan, 24 November, the Glacial Mole's: "Frozen: Debuff. When any amount of Cryo would be consumed, consume 1 Numbed instead, if any, then remove Frozen"; "It gets the cooling. It is preserved regardless of numbed existing." His words, not yet signed on the Text tab.
 - **Drill Out** (implemented): Ryan, 16 November: "It returns to the Mole when it burrows, taking the debuff with it"; 18 November, "Build the toggle". The text is a session's draft.
 - **Sonic Needle** (implemented): Ryan, 20 November: "Sonic Needle - Conducts Chain. On 3 stacks, the Echidna fires Chain 2, then consume all stacks on this foe"; his answers that day: the bolt is "targeted at nothing. So the foe that hit 3 stacks and procced it would take 2 by definition", and a stack a strike. Its branches tweak it: the Spiker's sap (1 less on the foe's attacks a stack) and Chaos's bolt leaving its foe one stack in place of none (Ryan, 21 November: "reduce stacks to 1"). The text is a session's draft.
+- **Invert** (implemented): The White Rhino's Polarity Inversion Field (Ryan, 27 November: "Let's go with Polarity Inversion Field, applies Inverted Polarity."): two stacks, so its target is held the round it is set and the next; the piece goes dark for the same span (Cooldown 1), one at a time. The keyword's name, Invert, is the session's draft beside his status's; its text the session's.
+- **Inverted Polarity** (implemented): Ryan, 27 November: "Let's go with Polarity Inversion Field, applies Inverted Polarity." A field Minerva would build ("Entanglement itself is a little too high tech for Minerva ... Anything that would cause the field to isolate the two while they're connected"). Ryan, 25 November: "Only the lure tank can target the entangled target, and the entangled target can only target the lure tank." 27 November: "the entanglement shouldn't let anything out, just like it doesn't let anything in" (sealed both ways, so a hit on every Frame lands on its Frame alone, and the squad's area, Chain's ping and a Mine's blast pass it by), "two stacks that decay at the end of the sprites turn", and "the 50% damage reduction from the entangled target". Statuses already on it keep counting down and ticking. Ryan, 30 November, of the text: "its a complete isolation": no other Sprite's Cleanse or team-wide buff reaches it ("It cannot be externally Cleansed"; "It is not affected by externally applied team-wide buffs"), its own reach itself alone ("It can cleanse itself"; "Team-wide buffs it uses only affect itself"); the field breaks when its Frame leaves the fight or their Phased parts ("If the Rhino leaves the field for any reason like wreck or swallow, or flips Phased such that it no longer matches its target's state, the tether should break"); its swallow takes the Rhino while another Frame stands; its last act halves ("Last act can halve, that makes sense"). Draft text, the session's, worded after Phased's, its last line of 30 November for the breaks.
+- **Enforcer** (implemented): The White Rhino's Drone, its passive's mark (the Askari Enforcement Drone, his name of 30 November, "shortened to 'Enforcer' for gameplay text", his of 27 November) on a Sprite (Ryan, 27 November: "split the entanglement onto a component, but put the drone onto the passive. Hitting with a weapon moves the drone"): the Sprite its lock Suppresses. One of the team's marks, as the Mole's drill is (the build's reading of 30 November, put to him): a Ward keeps it off and a Sprite's Cleanse knocks it off. Draft text, the session's.

@@ -65,7 +65,9 @@ each is rewritten.
 **2. Name a group by who is in it.** (settled 22 November: his mark, 2-A)
 Ours are Self, Any Frame, Another Frame, Every Frame, Every Other Frame. The Sprites' are Self,
 Another Sprite, Every Sprite, Every other Sprite (rule 1's words). Every Frame is one term for a
-buff on your whole team and a Sprite's attack on it. Built on the target lines and the tips.
+buff on your whole team and a Sprite's attack on it, and Every Sprite one for a weapon on every
+Sprite and a Sprite's move over its whole side (his yes of 30 November): a tap on either opens both
+entries. Built on the target lines and the tips.
 - "Any ally or self" → "Any Frame"
 - "Every Ally" → "Every Frame"
 
@@ -102,7 +104,8 @@ action" becomes "Sprite move" (renamed with rule 1).
 **6. One format for the target line.** (settled 28 November: his mark)
 It's "Target:" plus the group, and for a weapon, its reach after a comma. Terms keep their
 capitals and everything else is sentence case. A move aimed at a place keeps its plain words
-("Target: Empty places").
+("Target: Empty places"). Built on the die's target lines and on every Sprite move's: whom it acts
+on, its condition ("When any Sprite is hurt") and its once and Last Gasp lines.
 - "Every foe" → "Every Sprite"
 - "One of its own" → "Another Sprite"
 
@@ -132,8 +135,10 @@ Skirmish Start, When it would gain X, When X would be reduced, At N stacks (a co
 included: "At 0 stacks:"), X as X is gained
 (Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
 "X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
-is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). "Lasts the skirmish."
-or "Lasts the battle." is a line of its own for what never counts down.
+is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). A status
+that names no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be
+the default, and if it was the battle it would say so"); "Lasts the battle." is a line of its own
+for what lasts past it, and "Lasts the skirmish." may say the default outright.
 - "As its turn ends it halves" → "Turn End: Reduce stacks by half, rounded down."
 
 **11. A status's timing lives in its tip.** (settled 22 November: his mark, 11-A)
@@ -198,8 +203,9 @@ weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
 - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
-"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Its build
-needs his eye on the phone.
+"2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Built on the
+chips, their readouts ("Brittle 2"), the die's equipment and the codex; his eye on the phone is the
+to-do's.
 
 **18. A readout says what kind of act it is, by its name.** (settled 28 November: his mark, with his change)
 Attack N, Buff or Debuff, the same three words on both sides, in the title bar or on the line under
@@ -207,9 +213,12 @@ the name (his: "it can be in the title bar or somewhere otherwise called out by 
 Sprite move that guards or mends its own side (brace, recover, heal, Cleanse, Barrier, Regenerate,
 Phase) is a Buff, as a Frame's equipment that does so is (his, 29 November: "Why is it Defend and
 not buff like components?"); its intent keeps the shield mark, so a guard reads apart from a rally.
+Built on both sides: a component's readout and codex row say "Buff", and what it grants is a line
+under its target, whom first ("The target gains 2 Empowered", rule 16).
 - "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
 **19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
+Built: a gate, the component's own rule, follows it ("Suppress on a Sprite carrying Brittle").
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
 **20. Each stat has one label, spelled out.** (settled 28 November: his mark)
@@ -260,10 +269,15 @@ named, not explained. A group says whom it holds and no more: Every Sprite takes
 one that moves (his: "'itself included' not needed. It says Every, not Other, so no more needs be
 said"). A move's name is its Sprite's own, so moves that work alike need not share one (his, 28
 November: "the move is part of their identity. It's not Pokemon").
+Built on every dealt move: a blow's prose leaves whole, its composed lines saying it (Attack N, its
+target, its riders), and a move that does more says it a line an effect ("Gain 1 Armoured." / "Every
+Sprite beside it gains 1 Armoured.").
 - "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)
-The lore stays word for word, and advice is cut entirely.
+The lore stays word for word, and advice is cut entirely. Built on every page: how it fights is
+said by its moves, its statuses named ("its Kill Order leaves one Frame Exposed for every Sprite to
+turn on"), its numbers left to the move lines and a follow-up's rhythm unsaid.
 
 **29. Retired words leave.** (settled 28 November: his mark)
 These follow from rulings he has already made: shields and vents as pieces (but the Musk Ox's
@@ -305,7 +319,9 @@ of Spread and Penetrate fire every event but the target's.
 **35. Common phrases.** (settled 29 November: his words)
 A piece's own rule is written in line on the piece, no term standing for it (his, 29 November, of
 Consumes: "It probably doesn't need to be, it's self evident I think, and better explained in line
-as a special effect"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
+as a special effect"; 30 November, of the Stoker's: "If the self ablate only has one carrier, it
+should probably be unique", and of the fourteen other rules one piece each carries: "Those things
+you listed should ALL be unique effects"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
 line says "if a weapon was used"; "When it would gain X: Prevent it" for what stops a status
 landing; "Cannot be cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24);
 X and Y for an entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry");
@@ -381,6 +397,13 @@ its source follows from where it comes from, so a line names only what differs:
   "Weapons Gain" where only a Frame does, "Weapons and Debuffs Gain" for a weapon's or a debuff's use
   on a Sprite (his, 29 November: "That should say 'Weapons and Debuffs'"), a piece's name for one piece ("Inertia Drill Gains"). A component's own hit is
   "Hit:" too (Lure). "On Weapon Hit", a day old, goes with "On Hit".
+- On a passive, an upgrade, a module or a status, a use's event (Commit, Hit, After Hit, Resolve)
+  is never bare: it sits in the block of what gains it (settled 30 November, his word: "Remember
+  'weapons gain' and not just resolve on a chassis or buff"), "Weapons Gain:", "All Components
+  Gain:" or a piece's own name ("Heliographic Death Ray Gains: / Resolve: Reboot immediately.").
+  A component's or a keyword's own line stays bare, the use being its own (Lure's "Hit:"), and so
+  does an armament's, which its Offhand's block grants (the Beam Sword's "After Hit:"), and what
+  reads its carrier being hit (When Hit, Hit By Weapon, Applied Momentum's "Resolve: If hit").
 - *Hit By Weapon* labels what only a weapon's hit sets off on the unit hit, so an equipment's hit
   never reads as one (his: "I was avoiding the nuance between a weapon hit and an equipment hit
   ... We should use 'Hit By Weapon:' and 'On Weapon Hit:' where applicable"). When Hit stays for
@@ -393,3 +416,44 @@ its source follows from where it comes from, so a line names only what differs:
 - "On Weapon Hit: +2 damage per stack ({N}). Resolve: If a weapon was used, reduce stacks to 0." (Spun Up) → "Weapons Gain: / Hit: +2 damage dealt per stack ({N}). / Resolve: Remove all Spun Up."
 - "When Hit: If by a weapon, consume all stacks." (Cryo) → "Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo."
 - "Resolve: Apply {N} Brittle per hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
+
+### Passives, upgrades and modules
+
+**42. A passive, a step and a module rule say when as a tip does.** (Claude's lean, 30 November)
+- Their timed lines take rule 10's labels, and a use's event its block (rule 41, his word): "Weapons
+  Gain: / Resolve: Gain 1 Ore per Sprite damaged.", "Equipment Gains:" beside "Weapons Gain:". Where
+  no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When any
+  Sprite is defeated:", "When {self} gains Heat:".
+- A status they grant is named and left to its tip (rules 11 and 37): "Barrier: Gain Juggernaut
+  Drive.", "When any Sprite is defeated: Gain 1 Essence."
+- A step that changes a number says the new one "in place of" the old ("gain +3 damage, in place
+  of +2"); one that renames a piece says "X becomes the Y.", then the Y's line; what holds while
+  {self} carries a status opens "During X," (his line on the Knuckles of Fury, "During Rage, gain
+  Instant.").
+- A step on one piece's codex row stays one line, a sentence a fact, since the row runs its rules
+  on. A module's one-line rule follows its stat lines ("Hull +8. Hull Damaged: Gain 2 Shield."),
+  and a rule with a block starts its own line ("Hull +20, Shield +12. / All Components Gain: /
+  Commit: Lose 3 Hull.").
+- "Ammo", like "rerolls", is a resource, so it is spent.
+- "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
+- "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
+
+**43. A component's rule is a line of the standard.** (Claude's lean, 30 November; its first part his word)
+- A rule one piece carries is that piece's own, written whole on it, no term standing for it (his,
+  30 November: "Those things you listed should ALL be unique effects"; rule 35): "Commit: Reduce
+  Heat to 0. +1 damage per 2 Heat vented.", "Commit: If the target is at or below half Max HP, ×2
+  base damage." Only a rule more than one piece carries keeps a term, its line its chip ("Ignores
+  Armour", rule 19).
+- Every rule is a line of the standard, its event first and whom first, the component's own
+  use bare (rule 41): "Resolve: The target's die rolls again.", "Resolve: Gain 1 Armoured."
+  What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
+  "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /
+  "Resolve: Gain Ward."
+- The compact line (the quick campaign's lists, the battle log) is the head as the die shows it,
+  the reach as the target line names it (Indirect, Every Sprite), the number, its hits, the
+  keywords by their terms, its Cooldown, its Heat and its costs; then each rule, set off by a dot:
+  "Indirect 2 Brittle 2 (+3 Heat) · Resolve: The target's Brittle is not reduced this round."
+- A hold line names what it comes from, then what it does to the component showing: "Corrupted 2:
+  Suffer 6 damage when used.", "Ricochet: The Skua hits the target 3 more times for 1 damage."
+- "a kill brings 2 rerolls" → "Resolve: If any Sprite hit was defeated, gain 2 rerolls."
+- "Corrupted: bites its owner for 3" → "Corrupted: Suffer 3 damage when used."

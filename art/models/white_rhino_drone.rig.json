@@ -1,0 +1,269 @@
+{
+ "_about": "the rig of art/models/white_rhino_drone.glb, written by tools/lowforge from models_low.py: joints (axis, limits in degrees, parent), idle acts (seconds, degrees, world units), the gait and the cornering numbers, and what each hardpoint's stock part is; MechRig reads it",
+ "joints": {
+  "fan_l": {
+   "axis": "yaw",
+   "limits": {},
+   "swing": false,
+   "parent": ""
+  },
+  "fan_r": {
+   "axis": "yaw",
+   "limits": {},
+   "swing": false,
+   "parent": ""
+  }
+ },
+ "acts": [
+  {
+   "name": "hover",
+   "duration": 3.8,
+   "ease": "smooth",
+   "tracks": {},
+   "body": [
+    [
+     0.3,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.7,
+     0.0,
+     3.0,
+     -2.0
+    ],
+    [
+     1.9,
+     0.0,
+     0.0,
+     -0.4,
+     0.0,
+     -1.5,
+     1.5
+    ],
+    [
+     2.7,
+     0.0,
+     0.0,
+     0.3,
+     0.0,
+     0.5,
+     -0.5
+    ],
+    [
+     3.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "glow": [
+    {
+     "parts": [
+      "drone_lens"
+     ],
+     "keys": [
+      [
+       0.4,
+       0.0
+      ],
+      [
+       0.8,
+       3.0
+      ],
+      [
+       1.8,
+       3.0
+      ],
+      [
+       2.4,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "zap",
+   "duration": 2.4,
+   "ease": "smooth",
+   "tracks": {},
+   "body": [
+    [
+     0.25,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0,
+     1.0,
+     -0.4,
+     0.0,
+     -5.0,
+     0.0
+    ],
+    [
+     1.3,
+     0.0,
+     1.0,
+     -0.4,
+     0.0,
+     -5.0,
+     0.0
+    ],
+    [
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "glow": [
+    {
+     "parts": [
+      "drone_zap"
+     ],
+     "keys": [
+      [
+       0.45,
+       0.0
+      ],
+      [
+       0.55,
+       10.0
+      ],
+      [
+       0.7,
+       3.0
+      ],
+      [
+       0.8,
+       12.0
+      ],
+      [
+       0.95,
+       4.0
+      ],
+      [
+       1.05,
+       12.0
+      ],
+      [
+       1.35,
+       6.0
+      ],
+      [
+       1.6,
+       0.0
+      ]
+     ]
+    },
+    {
+     "parts": [
+      "drone_arc"
+     ],
+     "keys": [
+      [
+       0.5,
+       0.0
+      ],
+      [
+       0.58,
+       9.0
+      ],
+      [
+       0.68,
+       0.0
+      ],
+      [
+       0.82,
+       10.0
+      ],
+      [
+       0.92,
+       0.0
+      ],
+      [
+       1.07,
+       10.0
+      ],
+      [
+       1.3,
+       2.0
+      ],
+      [
+       1.5,
+       0.0
+      ]
+     ]
+    },
+    {
+     "parts": [
+      "drone_lens"
+     ],
+     "keys": [
+      [
+       0.4,
+       0.0
+      ],
+      [
+       0.6,
+       4.0
+      ],
+      [
+       1.4,
+       4.0
+      ],
+      [
+       1.8,
+       0.0
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "gait": {},
+ "move": {},
+ "glow_parts": [
+  "drone_arc",
+  "drone_lens",
+  "drone_zap"
+ ],
+ "pins": {},
+ "spin": {
+  "fan_l": [
+   900.0,
+   1260.0
+  ],
+  "fan_r": [
+   -900.0,
+   -1260.0
+  ]
+ },
+ "halo": [
+  "drone_zap"
+ ],
+ "beams": [
+  "drone_zap",
+  "drone_arc"
+ ]
+}

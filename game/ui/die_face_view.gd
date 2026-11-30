@@ -436,10 +436,10 @@ func _draw_face() -> void:
 		"equipment":
 			var inside := inside_effect(face)
 			if not inside.is_empty() and not dark_now:
-				var col: Color = Glyphs.colour_for(inside) if inside == "star" else Terms.colour(inside)
+				var col: Color = Glyphs.colour_for(inside)
 				Glyphs.draw(self, chip_glyph(inside), mc, 22, faded.call(col), 2.2)
 				if face.kind == Face.Kind.BUFF and face.buff_stacks > 1:
-					beside.append(["", "×%d" % face.buff_stacks, faded.call(col)])
+					beside.append(["", str(face.buff_stacks), faded.call(col)])   # its stacks a plain number, "×" only times (the text standard's rules 16 and 17)
 			if face.passes_heat and passing > 0 and not dark_now:
 				beside.append(["heat", str(passing), faded.call(Palette.HEAT)])   # the heat it would pass, by heat's mark
 		"shield_vent":
@@ -516,7 +516,7 @@ func _draw_face() -> void:
 			# structure: never a mark parted by hue alone).
 			draw_line(chip_rect.position + Vector2(2.0, CHIP.y - 2.0), chip_rect.position + Vector2(CHIP.x - 2.0, 2.0), Color(Palette.INK, 0.9), 2.5)
 		if tags[i] == "corrupt" and corrupted > 1:
-			draw_string(mono, chip_rect.position + Vector2(CHIP.x + 2.0, CHIP.y - 7.0), "×%d" % corrupted, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+			draw_string(mono, chip_rect.position + Vector2(CHIP.x + 2.0, CHIP.y - 7.0), str(corrupted), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 	_draw_passive(bob, tags.size())
 	if _recalc >= 0.0:
 		_draw_static(rect)
@@ -725,7 +725,7 @@ static func next_mark(nf: Face, shown: String = "") -> Array:
 			var inside := inside_effect(nf)
 			if inside.is_empty():
 				return ["equipment", "", Palette.HUD]
-			var col: Color = Glyphs.colour_for(inside) if inside == "star" else Terms.colour(inside)
+			var col: Color = Glyphs.colour_for(inside)
 			return ["equipment", [["", col, chip_glyph(inside)]], Palette.HUD]
 		"shield":
 			return ["shield", die_number(nf), Palette.SHIELD]

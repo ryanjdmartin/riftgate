@@ -112,10 +112,10 @@ func test_a_readout_keeps_its_parts() -> void:
 	var e: Dictionary = Templates.table().get("readout.grants", {})
 	assert_false(e.is_empty(), "the grant's template is content's")
 	var parts := Templates.parts("readout.grants", {"status": "Empowered", "n": moved})
-	assert_eq(parts.size(), 2, "the words and the number: %s" % str(parts))
+	assert_eq(parts.size(), 3, "the words, the number and the words after it: %s" % str(parts))
 	assert_eq(int(parts[1]["trend"]), 1, "the number keeps its trend")
 	assert_false(str(parts[1]["text"]).contains("{"), "and is filled: %s" % str(parts[1]["text"]))
-	assert_true(str(parts[0]["text"]).contains("Empowered"), "a value given as words runs with the words around it")
+	assert_true(str(parts[2]["text"]).contains("Empowered"), "a value given as words runs with the words around it")
 
 
 func test_the_die_readout_reads_its_words_from_content() -> void:
@@ -152,6 +152,65 @@ func test_self_names_the_unit_a_text_is_about() -> void:
 	var said := ""
 	for part in Templates.parts("hold.pull", {"n": 3}):
 		said += ("" if said.is_empty() else " ") + str(part["text"])
-	assert_true(said.ends_with("onto the Nemesis"), "laid out as parts, the name stays whole and in lower case: %s" % said)
+	assert_true(said.ends_with("to the Nemesis."), "laid out as parts, the name stays whole and in lower case: %s" % said)
 	Templates.self_name = was
 
+
+
+## A Sprite move's composed words, and a component's rule, hold and state words, follow the gameplay
+## text's standard (docs/text_standard.md):
+## whom it acts on (foe_target.*) names its group by who is in it (rule 2: "Every foe" became
+## "Every Sprite", "One of its own" "Another Sprite", rule 6), and its condition (when.*), its aim
+## and its move lines say none of the words the standard retired (rules 1, 2, 13, 21, 22 and 29:
+## foe, machine, enemy, ally, blow, strike, braces, falls; "fight" a verb alone). What the words say
+## is Ryan's; this holds their shape.
+func test_the_composed_words_keep_the_standards_shape() -> void:
+	var gone := RegEx.new()
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fallen|fell|felled|its own|ally|allies|ally's|braces)\\b")
+	var noun := RegEx.new()
+	noun.compile("(?i)\\b(a|the|each|per|this|that) fight\\b")
+	var read := 0
+	var db := ContentDB.load_default()
+	for key in db.templates.keys():
+		var id := str(key)
+		var e: Dictionary = db.templates[key]
+		if not id.begins_with("foe_target.") and not id.begins_with("when.") and not id.begins_with("move.") and not id.begins_with("aim.") \
+				and not id.begins_with("rule.") and not id.begins_with("entry.") and not id.begins_with("hold.") and not id.begins_with("state."):
+			continue
+		read += 1
+		var forms: Array = (e["text"] as Dictionary).values() if e["text"] is Dictionary else [e["text"]]
+		for t in forms:
+			var m := gone.search(str(t))
+			assert_true(m == null, "%s: says '%s', a word the standard retired (%s)" % [id, m.get_string() if m != null else "", t])
+			assert_true(noun.search(str(t)) == null, "%s: a skirmish is the noun, fight a verb (rule 13): %s" % [id, t])
+	assert_true(read > 30, "every move word read: %d" % read)
+
+
+## A component's rule, its hold in a fight and its state are lines of the standard (the text
+## standard's rules 38 and 43, the terminology line's pass of 30 November): the game's nouns take
+## their capitals after a number ("+1 damage per 2 Heat", "2 Ammo", "(-1 Hull)"), and a line's
+## label is followed by a capital. The retired shield and vent kinds' words (entry.shield,
+## entry.vent, entry.fills_shield, entry.cools) wait on those pieces' design and are not read.
+func test_the_component_rule_words_keep_the_standards_shape() -> void:
+	var noun := RegEx.new()
+	noun.compile("(\\d+|\\{\\w+\\}) (heat|shield|hull|ammo)\\b")
+	var label := RegEx.new()
+	label.compile("(^|\\. )(Commit|Hit|After Hit|Resolve|Roll): (.)")
+	var read := 0
+	var db := ContentDB.load_default()
+	for key in db.templates.keys():
+		var id := str(key)
+		if not (id.begins_with("rule.") or id.begins_with("hold.") or id.begins_with("state.") or id.begins_with("entry.")):
+			continue
+		if id in ["entry.shield", "entry.vent", "entry.fills_shield", "entry.cools"]:
+			continue
+		read += 1
+		var e: Dictionary = db.templates[key]
+		var forms: Array = (e["text"] as Dictionary).values() if e["text"] is Dictionary else [e["text"]]
+		for t in forms:
+			var m := noun.search(str(t))
+			assert_true(m == null, "%s: the game's noun takes its capital (rule 38): '%s' in %s" % [id, m.get_string() if m != null else "", t])
+			for l in label.search_all(str(t)):
+				var first := l.get_string(3)
+				assert_true(first == first.to_upper() or first == "{", "%s: a capital after %s: %s" % [id, l.get_string(2), t])
+	assert_true(read > 60, "every rule, hold, state and compact word read: %d" % read)

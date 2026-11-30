@@ -931,8 +931,8 @@ func test_melee_is_a_tag_and_never_a_reach() -> void:
 
 
 ## The working set is the validator's list (the stock pass, 22 October): a component wears only
-## its tags, each once; a tag condition and the drum's added tag read only the set; the filing
-## tags are gone from content, melee kept where the content had it.
+## its tags, each once; the drum's added tag reads only the set; the filing tags are gone from
+## content, melee kept where the content had it.
 func test_a_component_wears_only_the_working_set_of_tags() -> void:
 	var db := _fresh()
 	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
@@ -945,15 +945,6 @@ func test_a_component_wears_only_the_working_set_of_tags() -> void:
 	gun["tags"] = ["beam", "melee"]
 	for e in db.validate():
 		assert_false(e.begins_with("component tagged"), "tags of the working set validate clean: %s" % e)
-	var side: Dictionary = db.chassis["badger"].duplicate(true)
-	side["id"] = "tag_reader"
-	side["name"] = "Tag Reader"
-	side["passive"] = {"id": "p_tag_reader", "name": "P", "description": "", "effects": [
-		{"trigger": "on_attack", "effect": "add_damage", "value": 5, "when": "tag_kinetic"}]}
-	db.chassis["tag_reader"] = side
-	assert_true(_refused(db, "chassis tag_reader", "outside the working set"), "a condition on a retired tag is refused")
-	side["passive"]["effects"][0]["when"] = "tag_melee"
-	assert_false(_refused(db, "chassis tag_reader", "working set"), "a condition on a tag of the set is clean")
 	var drum: Dictionary = db.chassis["badger"].duplicate(true)
 	drum["id"] = "drum_reader"
 	drum["name"] = "Drum Reader"
@@ -1013,9 +1004,8 @@ func test_breach_is_gone_and_ignoring_armour_is_a_rule_written_on_a_weapon() -> 
 ## the mark the web leaves is named for the piece.
 func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 	var db := _fresh()
-	for gone in ["spillover", "web"]:
-		assert_false(db.vocabulary.has(gone), "%s is no vocabulary word" % gone)
-	assert_eq(str(db.vocabulary["swap"]["category"]), "component_property", "the swap is a rule printed on its piece")
+	for gone in ["spillover", "web", "swap"]:
+		assert_false(db.vocabulary.has(gone), "%s is no vocabulary word" % gone)   # the swap's rule in line on its piece, no term since 30 November
 	assert_eq(str(Effects.STATUS["webbed"]["name"]), "Web Bomb", "the web's mark is named for its piece")
 	assert_eq(str(db.vocabulary["webbed"]["name"]), "Web Bomb", "in the list too")
 	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
@@ -1051,7 +1041,7 @@ func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 	assert_true(swapper.swaps and swapper.keywords.is_empty() and swapper.has_unique_rule(), "the swap builds as a rule, no keyword, the die's star")
 	assert_true(webber.webs and webber.keywords.is_empty() and webber.has_unique_rule(), "and the web")
 	assert_true(swapper.rule_phrases().has(Templates.say("rule.swaps")) and swapper.describe().contains(Templates.say("rule.swaps")), "the swap says itself in words: %s" % swapper.describe())
-	assert_true(webber.rule_phrases().has(Templates.say("rule.webs")) and webber.describe().contains(Templates.say("rule.webs")), "and the web: %s" % webber.describe())
+	assert_true(webber.rule_phrases().has(Templates.say("rule.webs", {"status": Face.status_name("webbed")})) and webber.describe().contains(Templates.say("rule.webs", {"status": Face.status_name("webbed")})), "and the web: %s" % webber.describe())
 	assert_true(bool(swapper.to_dict().get("swaps", false)) and Face.from_dict(swapper.to_dict()).swaps, "a save keeps the swap")
 	assert_true(bool(webber.to_dict().get("webs", false)) and Face.from_dict(webber.to_dict()).webs, "and the web")
 	assert_true(swapper.duplicate_face().swaps and webber.duplicate_face().webs, "and a copy both")
@@ -1062,7 +1052,8 @@ func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 	var gear_web := Face.from_dict({"kind": "attack", "power": 0, "webs": true})
 	assert_eq(DieFaceView.inside_effect(gear_swap), "swap", "the swap's mark inside the gear, ahead of a keyword it carries")
 	assert_eq(DieFaceView.inside_effect(gear_web), "webbed", "the web's, the mark it leaves on a foe")
-	assert_true(Terms.has("swap") and not Terms.has("web") and not Terms.has("spillover"), "the list holds the swap as a rule, the web as its mark alone")
+	assert_true(not Terms.has("swap") and not Terms.has("web") and not Terms.has("spillover"), "the list holds none of them: the swap's mark the die's own, the web's the mark it leaves")
+	assert_eq(swapper.rule_phrases().slice(0, 2), [Templates.say("rule.second_target"), Templates.say("rule.swaps")], "the swap says its second target first, then what it does")
 
 
 func _refused(db: ContentDB, prefix: String, word: String) -> bool:
@@ -1120,14 +1111,20 @@ func test_every_foe_has_an_action_roster_and_player_text() -> void:
 	var atk := int(db.foes["revenant"]["attack"])
 	var said := _moves_text(db, entry)
 	assert_true(said.contains("CLAW\nAttack %d" % atk), "codex lists the implemented move, its name then its blow at its own number: %s" % said)
-	assert_true(said.contains("for %d." % atk), "and fills {damage} into the text")
+	# A move's line is its rule (Ryan's mark of 28 November, the text standard's rule 27): a plain
+	# blow has none past its composed lines, and a rule's numbers fill from the move.
+	assert_false(said.contains("{"), "every brace in a move's line is filled: %s" % said)
+	var mender := _moves_text(db, db.codex_for_foe(db.make_foe("treant")))
+	assert_true(mender.contains("Heal %d HP." % int(db.foes["treant"]["actions"][1]["value"])), "and fills {value} into a move's rule: %s" % mender)
 	var caster := db.codex_for_foe(db.make_foe("ghost"))
 	assert_true(_moves_text(db, caster).contains("RAISE\nBuff"), "and lists a buff, live since 30 September: %s" % _moves_text(db, caster))
 	var planned: Dictionary = db.foes["revenant"].duplicate(true)
 	planned["actions"] = Array(planned["actions"]).duplicate(true)
 	planned["actions"].append({"id": "someday", "name": "Someday", "kind": "buff", "text": "", "status": "planned"})
+	planned["actions"][0]["text"] = "Test: {damage}."
 	db.foes["revenant"] = planned
 	assert_false(_moves_text(db, db.codex_for_foe(db.make_foe("revenant"))).contains("SOMEDAY"), "a planned action stays hidden")
+	assert_true(_moves_text(db, db.codex_for_foe(db.make_foe("revenant"))).contains("Test: %d." % atk), "and a line fills {damage} with the blow at its own number")
 	ContentDB.reset_cache()
 	assert_eq(entry["flavour"], db.foes["revenant"]["flavour"], "codex quotes the foe, not the faction")
 
@@ -1145,7 +1142,7 @@ func test_foe_actions_scale_the_base_attack_and_are_picked_by_weight() -> void:
 	rng.seed = 7
 	var rends := 0
 	for i in range(400):
-		f.choose_action(rng)
+		f.choose_from(f.actions, rng)
 		if f.action["id"] == "rend":
 			rends += 1
 	assert_true(rends > 60 and rends < 140, "a weight of 1 in 4 picks the rend about a quarter of the time (%d of 400)" % rends)
@@ -1741,7 +1738,7 @@ func test_the_rule_numbers_are_fields_on_their_keyword_their_face_or_their_statu
 	foe.hp_max = 30
 	foe.hp = 19
 	assert_eq(f.missing_bonus(foe), f.power_per_missing * 2, "two steps of 5 missing")
-	assert_true(f.describe().contains("per 5 HP missing"), "the entry prints its step: %s" % f.describe())
+	assert_true(f.describe().contains("+%d damage per 5 HP the target is missing." % f.power_per_missing), "the entry prints its step: %s" % f.describe())
 	# Cryo's cooling and Corrupted's bite are their statuses' own numbers.
 	assert_eq(Skirmish.cryo_cool(), Effects.status_value("cryoed", "cool_hitter"), "Cryo's cooling is the status's")
 	assert_eq(Skirmish.corrupt_bite(), Effects.status_value("corrupted", "corrupt_bite"), "Corrupted's bite is the status's")
@@ -2065,7 +2062,7 @@ func test_the_playtest_set_obeys_the_targeting_rules() -> void:
 	g.kin = 3
 	assert_eq(g.damage(), int(swarmer["attack"]) + 3 * swarm, "four on the field hit for the blow and three kin's swarm each")
 	var entry := own.codex_for_foe(g)
-	assert_true(_moves_text(own, entry).contains("Attack %d (+%d a kin standing)" % [int(swarmer["attack"]), swarm]), "the codex says the swarm, at its own number with no kin: %s" % _moves_text(own, entry))
+	assert_true(_moves_text(own, entry).contains("Attack %d (+%d per other Sprite of its kind)" % [int(swarmer["attack"]), swarm]), "the codex says the swarm, at its own number with no kin: %s" % _moves_text(own, entry))
 	for fid in db.factions.keys():
 		for t in [1, 2, 3]:
 			for c in db.compositions(str(fid), t, "formation"):
@@ -2196,7 +2193,7 @@ func test_an_aim_is_a_moves_word_on_a_move_aimed_at_one_machine() -> void:
 		return "\n".join(out)
 	assert_true(str(said.call(foe.actions[0], false, "")).contains("Target: The hottest Frame"), "the codex: its word is the target's line (%s)" % str(said.call(foe.actions[0], false, "")))
 	assert_true(str(said.call(foe.actions[0], true, "Skua")).contains("Target: Skua, the hottest Frame"), "a fight: the machine it picked, then its word")
-	assert_true(str(said.call(foe.actions[1], false, "")).contains("Target: Any machine"), "a blow with no word says any machine")
+	assert_true(str(said.call(foe.actions[1], false, "")).contains("Target: Any Frame"), "a blow with no word says Any Frame")
 	assert_true(str(said.call(foe.actions[1], true, "Skua")).contains("Target: Skua") and not str(said.call(foe.actions[1], true, "Skua")).contains("Skua,"), "and in a fight the machine alone")
 	assert_true(str(said.call(foe.actions[2], false, "")).contains("Target: The most buffed Frame"), "a special aimed at one machine says its word the same way")
 
@@ -2462,7 +2459,7 @@ func test_a_module_is_its_stat_lines_and_its_text_on_the_machine() -> void:
 	var found := false
 	for e in codex["effects"]:
 		if str(e["name"]) == "TEST MODULE" and str(e["note"]) == "MODULE":
-			found = str(e["kind"]) == "module" and str(e["text"]) == "Hull +30, armour +5, move -1. Its weapons run twice as hot."
+			found = str(e["kind"]) == "module" and str(e["text"]) == "Hull +30, Armour +5, Move -1. Its weapons run twice as hot."   # the stats in the game's nouns (the text standard's rule 38)
 	assert_true(found, "the codex lists it among the active effects as a module, with its lines and its text: %s" % str(codex["effects"]))
 	var read := {}
 	for item in codex["stat_items"]:
@@ -3208,7 +3205,7 @@ func test_chain_says_its_number_and_rides_a_weapon() -> void:
 	var f := db.build_face(db.components["arc_fault_cannon"]["face"])
 	assert_true(f.has(Face.Keyword.CHAIN) and f.chain == 2, "it builds with Chain 2")
 	assert_eq(Face.from_dict(f.to_dict()).chain, 2, "and its number survives the round trip a save makes")
-	assert_true(f.describe().contains("chain 2"), "the die's text says its number: %s" % f.describe())
+	assert_true(f.describe().contains("Chain 2"), "the die's text says its number: %s" % f.describe())
 
 
 ## A grant of a numbered keyword may say its number, an area keyword's must (the drum's Spread 2
@@ -3293,3 +3290,35 @@ func test_a_roster_fields_one_of_each_chassis() -> void:
 	var team := db.default_team(4)
 	assert_eq(ContentDB.one_of_each_chassis(team), team, "the starting team names each chassis once")
 
+
+
+## A move's line is its rule (Ryan's mark of 28 November, the text standard's rule 27), one effect
+## a line (rule 24): a line break in its text starts the next, and the codex joins them as its other
+## rows are joined. A Last Gasp aimed at one Frame names its killer on its target line (the term's
+## tip: "A single-target Last Gasp hits the Frame that killed the Sprite"), one at every Frame says so.
+func test_a_moves_rule_runs_a_line_an_effect_and_a_last_gasp_names_its_killer() -> void:
+	var db := ContentDB.load_default()
+	var goblin := db.make_foe("goblin")
+	var wall: Dictionary = {}
+	for a in goblin.actions:
+		if str(a.get("effect", "")) == "brace_beside":
+			wall = a
+	assert_false(wall.is_empty(), "a goblin raises a wall")
+	var rules: Array[String] = []
+	for l in EntryReadout.move_lines(goblin, wall, db):
+		if str(l.get("group", "")) == "rule":
+			rules.append(str(l["text"]))
+	assert_eq(rules.size(), 2, "two effects, two lines: %s" % str(rules))
+	assert_true(rules[0].begins_with("Gain ") and rules[1].begins_with("Every Sprite beside it gains "), "each its own sentence, whom first: %s" % str(rules))
+	var killer := Templates.say("foe_target.killer")
+	for fid in ["mandragora", "gorgon"]:
+		var f := db.make_foe(fid)
+		var said: Array[String] = []
+		for l in EntryReadout.move_lines(f, f.fall(), db):
+			said.append(str(l["text"]))
+		assert_true(said.has("Target: %s" % killer), "%s's Last Gasp lands on its killer: %s" % [fid, str(said)])
+	var root := db.make_foe("mandrake")
+	var scream: Array[String] = []
+	for l in EntryReadout.move_lines(root, root.fall(), db):
+		scream.append(str(l["text"]))
+	assert_false(scream.has("Target: %s" % killer), "and one at every Frame says so: %s" % str(scream))

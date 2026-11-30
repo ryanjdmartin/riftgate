@@ -76,7 +76,8 @@ document's job and every command are in `README.md`.
   board, no FIGHT label). `claude/formation-pass-feedback-rlvx5x`
   (the field's view and seam, the graded tide on its dial, the tier-one bench as a grid) landed
   on 24 November on his "Make sure main is updated" and again on the 25th on his "Land on
-  main". The terminology pass's branch
+  main"; its line resumed on 30 November as `ccr-25e31cbb-o14q4e` (the bible republished at
+  v0.687, the tide and bench marks page), landed the same day on his "Yes". The terminology pass's branch
   (`claude/gameplay-terminology-tooltips-rug879`) landed again the same day on his "land this on
   main": gameplay text follows `docs/text_standard.md` (CLAUDE.md says so), every glossary tip is
   written to it, and a reach over every Sprite targets the field. The Mole's new tips followed it
@@ -112,6 +113,43 @@ document's job and every command are in `README.md`.
   template ("When any Frame uses equipment", his words). On his A the payoffs stay on the statuses
   and their numbers moved onto them: Paradox's count, the needle's count and Chain, Essence's step,
   each its status's own in `Effects.STATUS`, the validator refusing them on a passive.
+  On 29 November the composed text took the standard's settled builds: a Sprite move's target,
+  condition and once lines in Sprite and Frame (rule 6), a single-target Last Gasp aimed at its
+  killer; a component's readout saying Buff, its grant under its target whom first, and its
+  keywords as their chips (rules 18, 19); the chips' stacks as plain numbers (rule 17, his eye on
+  the phone the to-do's); and every dealt move's line cut to its rule (rule 27), a blow's prose
+  gone whole since its composed lines say it, so the Text tab shows 180 move lines empty by design;
+  and the component rule and hold words lost their retired words ("the Sprite in front of the target
+  gains 2 Sapped", "Armoured 2 on itself", "another Frame whose die is used acts again"). On 30
+  November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
+  session's A), and the line landed on main on the same word; then every Sprite's page was cut to
+  rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
+  standard's words, landed on main on his "Yes to both" the same day. Then, on the line's resumed
+  branch (`claude/ccr-aa68b885-oc44id-continue-77a49a`), the passives, the upgrade steps and the
+  module rules were written to the standard, drafts for his marks: their timed lines in rule 10's
+  labels, a use's event in the block of what gains it on a passive, a step, a module or a status
+  (his word the same day: "Remember 'weapons gain' and not just resolve on a chassis or buff";
+  rule 41, with Corrupted's, Aloft's and the Approach's tips moved to it), a status they grant
+  named and left to its tip, his own unsigned lines changed only where a settled rule forced it
+  (rule 42, the session's lean, says the rest of the forms); a module's rule with a block draws
+  on lines of its own in the codex; a module's stat words
+  are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
+  stores; `tests/test_terms.gd` holds them to the standard's shape. On the hangar since Version 364, landed on main on his "yes please". The
+  Cottonmouth's line (`claude/wns-tier-swap`: its drum, its branches and Volatile Gas, with the
+  pipeline's cleanup, one reading of an entry, one path for every mark, one calculation of a hit
+  and the bot on the engine's reads) landed on main on 30 November on his "yes land it on main and
+  republish the hangar". The Phase Conjugator's rule, which fires on a shield no die is dealt,
+  stands as it was (the to-do). Then the component rules' form, on
+  his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
+  effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
+  it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
+  the glossary (119 entries left), the Combat Translocator's swap mark kept on the die in the
+  glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
+  grant, number first; the
+  compact line names reaches and keywords by their terms and sets each rule off by a dot; the
+  hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
+  session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
+  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -127,7 +165,13 @@ document's job and every command are in `README.md`.
   rules sweep's list for his marks, the Mole's kit and its move to tier two, the Echidna's kit,
   Chain's arcs flat, Godot 4.8-beta4) on his "The model is not finalized but the kit is good to
   test, so we can merge in now". A session's hangar publish runs
-  ahead of main (Pages).
+  ahead of main (Pages). `ccr-64b5deec-lunnff` (the White Rhino: its kit's rounds from 25 November,
+  its sixteen look rounds, its build of 30 November) landed on main on 30 November on his "Lets ship it".
+  `claude/affectionate-sagan-usrjhe` (the skirmish audit's structural pass of 30 November, its
+  step 5: every status naming its clock and the lists it joins, the Face in three stages, the dead
+  code cut, the comments rewritten; nothing the engine plays changed, by the trace) landed on main
+  the same day on his "land it on main and retire the audit", and the audit retired to git with
+  its order of work done (`git show e0dc187:docs/skirmish_audit.md`), its three leftovers the to-do's Engine lines.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -147,15 +191,16 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1538 tests, 408,436 checks, green on Godot 4.8-beta4 (29 November, the climbs kept and the Balloon's count). The runner fails a run
+- Tests: 1629 tests, 412,316 checks, green on Godot 4.8-beta4 (30 November, the audit's structural pass and the Pocket Paradox counting applications). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
 - A cloud session gets Godot and the first import from the session-start hook
   (`.claude/hooks/session-start.sh`); without it, fetch `Godot_v4.8-beta4_linux.x86_64.zip`
   from `godotengine/godot-builds` in one command and unpack and run it in another. The hook
-  imports only a checkout with no `.godot`: a suite failing on a class name not declared means
-  run `--import` first. A model's textures ride in its `.glb` and the import copies each out
+  imports only a checkout with no `.godot`: a suite failing on a class name not declared, or on
+  a static function a script plainly declares ("Nonexistent function '_foe_chip_colour'", 30
+  November), means run `--import` first. A model's textures ride in its `.glb` and the import copies each out
   beside it as the PNG the game draws, so a model is committed with the copies the import then
   writes, and a texture a fresh import rewrites is one a model left behind: commit it, never
   restore it (`tests/test_model_textures.gd`). A model build rewrites the maker's review tiles
@@ -221,7 +266,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   the bible's rows on the foes' rule set, targeting, Exposed and Phased.
 - **The machines.** Five makers and 27 chassis, 26 of them dealt (eleven at tier one, eleven at
   two, four at three); the Swallowtail is back in design, undealt (`"status": "planned"`), its
-  brief open. 84 components, 7 of them planned drafts nothing deals (the slottable shields and
+  brief open. 85 components, 7 of them planned drafts nothing deals (the slottable shields and
   vents, the Gravity Knuckles and the Tesla Gauntlets, the Retribution Thurible, the Solar Flare
   Array); 20 modules. A stock die is basics beside its
   locked pieces, at tier one on every die (the Wild Boar, the Echidna, the Skua, the Storm
@@ -281,12 +326,22 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   and its Obliterator and Incinerator built on Ryan's design, the Halo Projector in its stock in
   the Thermal Ray's place, and no heat on its Ray; since the 25th the bot banks its heat for the Ray,
   and of its two the Obliterator reads the stronger), the
-  Lammergeier, the Wild Boar, the Baboon, the Stingray, and the Macaque, landed 19 November
+  Lammergeier, the Wild Boar, the Baboon (its Pocket Paradox counting applications since 30
+  November, his words its text: a Paradox each time a Sprite gains a debuff other than Paradox or
+  Suppressed, however many stacks, at Paradox's count of 5, a placeholder for the numbers pass),
+  the Stingray, and the Macaque, landed 19 November
   on `ccr-64b5deec-lunnff` from Ryan's kit (Aphelion's agile duelist at tier one: its offhand
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider
   on what it aims at foes, its Aile Booster a Rapid lunge to Indirect; Duelist and Valkyrie its
   directions, the Parry the Duelist's capstone, its return on the next strike alone; its
-  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker). The Musk Ox
+  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker), and the
+  White Rhino, built 30 November on his "Let's build it, animate it, and ship it" and landed on main
+  the same day on his "Lets ship it" (Minerva's tier-one tank: its Drone, a passive, moves its
+  Enforcer onto every Sprite its weapons are used on; its Integrated Polarity Inversion Field lays
+  Invert 2, sealing a Sprite to it both ways at half its blows, a complete isolation that breaks when
+  its Frame leaves the fight or their Phased parts, and Suppresses the Sprite the Enforcer is on; the
+  Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
+  on its Sprite, `game/skirmish/enforcer_layer.gd`). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
@@ -448,7 +503,10 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   (the bible's death row; `tools/death_floor.gd` reads each). Ryan has passed the Nemesis's
   kneel, the Clydesdale's face-plant, the Funnel-web, the Cassowary, the Whip Scorpion and the
   Ammit; the rest wait on his read, and some still cross parts as they lie (the to-do). The
-  Cottonmouth fires every weapon from its drum. The Honey Badger and the Wild Boar wear
+  Cottonmouth fires every weapon from its drum (since 28 November his numbers, a shot of 3, Spread
+  and Penetrate 1, heat 3 on a maximum of 10), its Integrated Volatile Gas Canister among them
+  (27 November, his piece and his status; the rules' Volatile Gas, the bible's Cottonmouth row):
+  each Sprite its shot hits takes a gas that turns into a random debuff as the round ends. The Honey Badger and the Wild Boar wear
   Minerva's vent, the Polar Bear's (16 and 17 November). The Echidna is built (20 November, his
   kit that day, at tier one; the rules' Sonic Needle, the bible's Echidna row): every foe it
   strikes and every foe whose blow lands on it takes a Sonic Needle, a conductor of Chain, and
@@ -546,18 +604,31 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      first battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired
    once its decisions are rows and content. The locked pieces' footing first (its own session
-   since 20 November; the Cassowary's redesign built 26 November, the Cottonmouth's and the
-   Skua's branch rounds with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
+   since 20 November; the Cassowary's redesign built 26 November; the Cottonmouth's
+   Integrated Volatile Gas Canister and its model's five barrels built 27 November, its numbers and its
+   branches (Stalker, Spitter) on 28 November, Spitter I's carry on 29 November (his line, always on:
+   the last piece appended, every match merged; the drum drops a piece's own Spread and Penetrate),
+   then its audit and the pipeline's cleanup the same day (Ryan: "make it clean and make sense and be
+   maintainable"): one reading of an entry in a fight (`entry_in_use`), a use in its events, a hit's
+   riders in their landing order, every mark the team lays through one path (`Skirmish._lay`: the
+   Ward asked there alone, the stun's and the Paradox's included), every act of a Sprite's on a Frame
+   through one question (`Skirmish.turned_by`: a Ward turns all, a Rage every debuff; both in
+   `tests/test_lays.gd`), one
+   calculation of a hit for the die, the bot and the hit (`hit_number`, `hit_taken`), and the die
+   and the bot held to what lands (`tests/test_pipeline.gd`);
+   the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (Minerva's lure tank, an Aphelion tier one), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (`docs/briefs/refit_pass.md`): his word on the first battle's
    block, his marks on the flanks' second patrols, the stock
    re-deal proper as a table in chat first, the component pass, what prices a round (parked
    on his word).
-4. **The skirmish code audit's structural steps** (`docs/skirmish_audit.md`): the bot's
-   mirrors onto the engine, statuses as data, the Face, each checked by the behaviour trace.
-   Then the 200-seed matrix on the desk machine, the first read of the roster as it stands.
+4. **The 200-seed matrix on the desk machine**, the first read of the roster as it stands: the
+   skirmish code audit's structural steps are done and the audit retired (30 November, its order
+   of work done: the bot's mirrors onto the engine, statuses as data, the Face, the dead code and
+   the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its three leftovers the to-do's
+   Engine lines), so the matrix reads the engine's own numbers.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
    next reads (the bible's pricing row); the heat session (`docs/briefs/heat_pillar.md`).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12:
@@ -587,7 +658,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); none open): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); since that version, rules 42 and 43 (Claude's leans for the passives and the component rules) wait for the page's next publish, the open call on the properties with one carrier settled by his word (all unique, 30 November); the calls raised in chat since are settled there on 30 November, Every Sprite a Sprite move's entry beside the reach's): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
@@ -599,14 +670,17 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.686 on 29 November from
-  this file (the page's Version 537), onto v0.685 (Version 536, from `82097d87`, checked
-  against the live page byte for byte first; a publish not built on the live version is
-  refused, so a merge's base is the live page's own file). The file is at v0.688 since, unpublished
-  (29 November, the terminology line landed: the targeting row's sturdiest and flimsiest, the
+  rows 439 with the decisions split out of them. Published at v0.687 on 30 November from
+  this file (the page's Version 538, from `aad2c621`: the next merge's BASE), onto v0.686
+  (Version 537, from `29b40b6e`, checked against the live page byte for byte first; a publish
+  not built on the live version is refused, so a merge's base is the live page's own file):
+  the terminology line's rows of 29 November (the targeting row's sturdiest and flimsiest, the
   riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
-  winds up in reach, the earned count, the dooms and the Pilgrim's Approach; then the siege
-  battery's two lines on Ryan's calls of 29 and 30 November, Minerva's roster row and the Musk Ox's). Before republishing,
+  winds up in reach, the earned count, the dooms and the Pilgrim's Approach) and Every Sprite's
+  entry of 30 November. The file is at v0.700 since, unpublished (30 November: main's rows
+  after the publish to v0.699, then the siege battery's two lines on Ryan's calls of 29 and 30
+  November, Minerva's roster row and the Musk Ox's). An agent can read the live page and publish in its own context, which
+  spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
   the commit of the last publish unless the live page says otherwise, OURS this branch's file, THEIRS the saved
@@ -618,29 +692,21 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Unpublished from
-  `claude/formation-pass-feedback-rlvx5x`: four tier-one stock dice and the vocabulary's Seam,
-  Tear, Rift Pressure and Ramp lines moved on 23 November (its `text` and `edits` collections
-  were empty that day, `designs` his two notes of 5 November). A publish sends only the files that moved,
-  each checked against the live copy by hash (the files listing gives each one's), with
-  `edits`, `designs` and `text` read first. Version 360 (29 November): main at `41db86a` (the
-  terminology line landed) with `claude/wns-tier-swap` at `3c34a31` (the Cottonmouth's Volatile
-  Gas, not on main), a union built in a scratch worktree with both sides of its four code
-  conflicts kept, seven files moved (the chassis, foes and vocabulary content; the briefs, text,
-  foe rules and readouts), the collections as at 358 (`text` and `edits` empty, `designs` his two
-  notes of 5 November). The two lines disagree on one rule, for that branch's landing: a Paradox
-  the gas becomes trips at the Baboon's 3 in its test, and Paradox counts its own 5 on main. Version 357 (27 November): no status growing itself, Paradox's, Essence's, Enraged's and Sonic Needle's tips without their growth lines. Version 356 (27 November): `{self}` in every Frame's text and one of each chassis, from `claude/gameplay-terminology-tooltips-rug879` over main's 355. Version 355 (27 November): the Cassowary's capacitor lighting a cell ahead, motion.js and its sidecar (the three collections as at 354). Version 354 (26 November): the Cassowary's redesign and the Clydesdale at tier one, from `claude/cassowary-recoil` (`edits` and `text` empty, `designs` his two notes of 5 November). Version 353 (26 November): one Empowered on both sides, a Sprite's Cleanse lifting Suppressed. Version 352 (26 November): a grant a block in the tips. Version 351 (26 November): the Text tab a card a term, a filter drawing its matches alone, and rule 41's tips. Version 350 (25 November): main at `81b1e52` (the terminology branch landed) with `claude/game-ui-animation-tweaks-xiex10`'s Cassowary setting off straight into its lope, stamp `37b8078`, over 349 (the union, from `39cc671`) and 348 (built from main alone, which took the terminology branch's live text back). Version 347 (25 November): the glossary's Damage section, the attack's words in Frame, the Static brief's Chain line. Version 346 (25 November): the two branches met, main at `0ae7ff3` with `claude/gameplay-terminology-tooltips-rug879` (a Ricochet's hit the machine's, the standard's rule 40 on what a hit brings, Chain naming Shock, beside main's Whip Scorpion round and the trigger term Always on). Version 345 (25 November): the briefs data (the Static brief) and two of main's rigs, from `ccr-64b5deec-lunnff`. Version 344 (24 November): Burrowed's and Momentum's numbers on the statuses, the tips in rule 39's three damage verbs. Version 343 (24 November): main at `092b367` with the Mole's tips to the standard (the Momentum debuffs Removed and returned, Frozen keeping the Cryo, Drill Out's two ends, the drill's readout naming its form), the target lines Sprite and Frame, Ignores Armour, the Mole's brief retired. Version 342 (24 November): a machine's sheet lists its terms again (the page's term and component rows are {entry, st}, which its terms section had read as bare entries, so every row came out blank). Version 341 (24 November): every data file from main at `b217971`, `tools/hangar_data.py`'s SCALING check reading the leaders' trial (`ContentDB.leader_step_trial`, off by default, and the check fails if it is ever on by default). Version 340 (24 November): the Echidna's model, rig and pins (no renders yet), its look brief gone from the briefs, the Macaque's stand. Version 339 (24 November): his lines for the Nemesis, Barrier, Lure and Suppressed, the Whip Scorpion's Fixed Death Ray, the Shield and Vent kind tips gone. Version 338 (24 November): a chassis's built-in components are Integrated, and Fixed: X is the rule on Rage and Burrowed. Version 337 (24 November): technical lines, Consumed and Removed on the statuses that never stack, the Nemesis's Rage split onto its passive and its Knuckles. Version 336 (24 November): main at `d044ce7`, the standard landed. Version 335 (24 November): a reach over every Sprite says no hit is Targeted. Version 334 (23 November): a second precision pass on the tips, checked against the engine. Version 333 (23 November): the tips, the target lines and the glossary in Sprite and Frame. Version 332 (23 November): main taken in, Corrupted's tip on its reboot rule, Hardened Light's "Shield Broken". Version 331 (23 November): Primed's rider at Resolve, the Ape's "Gain 3 Golden". Version 330 (23 November): Sealed's numbers on the status, the tips' "When defeated". Version 329 (23 November): the other 113 glossary tips redrafted to his rules, session drafts for his marks. Version 328 (23 November): his own texts for the sample tips, a line an effect, {N} the unit's live sum where a line counts per stack; Ablating renamed Ablate; Golden +2 whatever laid it, its break a Suppress like any. Version 326 (22 November): ten term tips redrafted in the terminology standard's event format (Ablating, Brittle, Shocked, Primed, Exposed, Golden, Swallowed, Armoured, Empowered, Penetrate), the sample for his marks before the rest, data only. Version 325 (22 November): the Inertia Drill's rule line, data only over 324's page. Version 324 (22 November): a machine's sheet lists every term it orbits, its own first,
-  each editable in place; 323 the same day, a dealt machine with an open brief under Unfinished.
-  Version 322 (22 November): Version 321's files, the Text
-  tab's Vocabulary view with its category filter again, from `claude/gameplay-terminology-tooltips-rug879`. Version 321 (21 November): main at `8b5a027d`, the
-  Echidna's line landed (the briefs' and the texts' inventories). Version 320 the same day: Chain's
-  arcs flat and on any conductor, its text and Spread's and Penetrate's, over 319 (Chaos I as "reduce stacks to
-  1") and 318 (the Echidna's kit and the Mole at tier two), each from `ccr-64b5deec-lunnff` with
-  main taken in, the page main's and unchanged; that line landed on main on 21 November, so a
-  publish from main carries its machines again. Versions 314 to 317 (20 November, main's: a tab a
-  kind, the readouts, the Templates view, a piece's templates on its sheet) were a union of main
-  and that line built in a scratch tree. The `edits` and `text` collections were empty,
-  `designs` held his two notes of 5 November (both already briefed).
+  files from `tools/hangar_data.py`'s printed map. Version 371 (30 November): main at
+  `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
+  hangar", over 370: four files moved (the chassis content, the Baboon's passive in his words; the
+  vocabulary content, the Paradox table line; the text inventory, with his ten passes of 30
+  November in the ledger, `d1be0717`; and the briefs, their stamp alone). Version 370 (30
+  November, main at `f3941e7`)
+  adds only the renders manifest and the first front and rear pictures of the eight modelled
+  chassis whose cards showed no portrait (Mole, Echidna, White Rhino, Macaque, Cassowary,
+  Cottonmouth, Swallowtail, Musk Ox). Every branch the hangar has
+  carried is on main, so a publish from main takes nothing back. The collections as read for it:
+  `text`, `edits` and `designs` empty (his two notes of 5 November cleared on his word). A
+  publish sends only the files that moved, each checked against the live copy by hash (the files
+  listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
+  read first. The page runs
+  contract 0.2.63 with the `db` and `user` capabilities; the earlier versions are git's.
   The `candidates` collection (his names, 106 rows) stays in the database unread;
   `docs/name_candidates.md` holds them. The service refuses a republish until the live page's saved source has been
   read whole, every line: read it before the publish, not after the refusal. A view counts only in
@@ -648,6 +714,18 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   and publishes too; a compacted context has lost its views, its own publishes' included, so it
   reads the page and every file the publish replaces again first (the refusal names them).
   `build/hangar/designs.json` is one line of about 980 KB: write it indented before reading it whole.
+- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 1, 30
+  November, on his "Can you make me a marking artifact?"), made from `docs/briefs/graded_tide.md`'s
+  sections 2 and 3, `docs/briefs/numbers_pass.md`'s section 6 and content by
+  `tools/pages/tide_bench_marks_page.py`, published with the `db` and `user` capabilities: the
+  Meadow's eighteen packs (Agree, Change with a rating, a pace and a gate, Cut, Ask), its five
+  earlier tier-one formations and patrols that no battle deals (Retire or Place), what its table
+  lacks, the tide's ten numbers (his four dials as picks) and the bench's fourteen finds with its
+  equipment line. His marks are its collection `marks`, a document an item keyed by its id
+  (`pack-two-mandragoras`, `old-goblin-horde`, `value-sends`, `bench-slugthrower`: `title`,
+  `group`, `mark`, `note`, `at`, and the `rating`, `pace` and `from` he picked): read them with
+  ArtifactData before the fold, and republish from the script when either brief moves, never
+  while he is on the page.
 - The rules sweep for his marks: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN, from
   `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py` (Version 2, 20 November:
   the Mole's brief retired under two of its items).

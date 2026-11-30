@@ -289,12 +289,12 @@ func _apply_pose() -> void:
 			# width and the third row under a machine shows its room.
 			for ms in s.sk.mechs:
 				var u: Unit = ms.unit
-				for st in [["ablating_mech", Effects.DECAY_TURN], ["scorched", Effects.DECAY_TURN_ALL], ["primed", Effects.DECAY_NONE], ["overcharged", Effects.DECAY_NONE], ["braced", Effects.DECAY_TURN_ALL], ["phased", Effects.DECAY_TURN_ALL], ["cryoed", Effects.DECAY_NONE]]:
+				for st in ["ablating_mech", "scorched", "primed", "overcharged", "braced", "phased", "cryoed"]:
 					if Effects.STATUS.has(st[0]):
-						Effects.stack(u, Effects.STATUS[st[0]], Effects.SKIRMISH, "shot", 2, st[1])
+						Effects.stack(u, Effects.STATUS[st], Effects.SKIRMISH, "shot", 2)
 			for foe in s.sk.field_foes():
 				for id in ["ablating", "brittled", "shocked", "cryoed", "vitriol"]:
-					Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", 2, Effects.status_decay(Effects.STATUS[id]))
+					Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", 2)
 			s._refresh()
 		"essence":
 			# The Ammit's count and its Tap's buff (12 and 15 November; RIFTGATE_TEAM=ammit,...): every
@@ -303,12 +303,12 @@ func _apply_pose() -> void:
 			# the flare's on the machine, and nothing on the foe's Empowered for the hold.
 			for ms in s.sk.mechs:
 				for count_id in Effects.kill_counts(ms.unit):
-					Effects.stack(ms.unit, Effects.STATUS[str(count_id)], Effects.status_scope(Effects.STATUS[str(count_id)]), "mech", 7, Effects.DECAY_NONE)
-					Effects.stack(ms.unit, Effects.STATUS["overcharged"], Effects.SKIRMISH, "mech", 2, Effects.DECAY_HALF)
+					Effects.stack(ms.unit, Effects.STATUS[str(count_id)], Effects.status_scope(Effects.STATUS[str(count_id)]), "mech", 7)
+					Effects.stack(ms.unit, Effects.STATUS["overcharged"], Effects.SKIRMISH, "mech", 2)
 					Effects.grant_for_rounds(ms.unit, Effects.STATUS["essence_flare"], "shot", s.sk.round)
 			var foes := s.sk.field_foes()
 			if not foes.is_empty():
-				Effects.stack(foes[0], Effects.STATUS["kindled"], Effects.SKIRMISH, "foe", 3, Effects.DECAY_HALF)
+				Effects.stack(foes[0], Effects.STATUS["kindled"], Effects.SKIRMISH, "foe", 3)
 			s._refresh()
 		"stores":
 			# Every machine's own resource row part filled, to judge the rows beside the heat bar
@@ -323,20 +323,33 @@ func _apply_pose() -> void:
 					Effects.add_loads(u, 3)
 				var charge := Effects.hit_charge(u)
 				if not charge.is_empty():
-					Effects.stack(u, Effects.STATUS[str(charge["status"])], Effects.SKIRMISH, "mech", int(charge["cap"]), Effects.DECAY_NONE)
+					Effects.stack(u, Effects.STATUS[str(charge["status"])], Effects.SKIRMISH, "mech", int(charge["cap"]))
 				var rule := Effects.muster_rule(u)
 				if not rule.is_empty():
-					Effects.stack(u, Effects.STATUS["muster"], Effects.SKIRMISH, "mech", int(int(rule.get("value", 30)) * 1.5), Effects.DECAY_NONE)
+					Effects.stack(u, Effects.STATUS["muster"], Effects.SKIRMISH, "mech", int(int(rule.get("value", 30)) * 1.5))
 				if ms.ammo_max > 0:
 					ms.ammo = maxi(0, ms.ammo_max - 2)
+			s._refresh()
+		"rhino":
+			# The White Rhino's kit on the field (RIFTGATE_TEAM=white_rhino,...): its Enforcer on the
+			# second front foe and its field on the first, the first's pick turned to it, so both
+			# chips show; a later RIFTGATE_SHOT_FRAME catches the Enforcer out and round its Sprite.
+			var rms: Skirmish.MechState = s.sk.mechs[0]
+			var held: Foe = s.sk.front[0]
+			var marked: Foe = s.sk.front[1]
+			var dm := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, Skirmish.drone_source(rms))
+			dm.decay = Effects.DECAY_NONE
+			Effects.grant(marked, dm)
+			Effects.lay_timer(held, Effects.STATUS["inverted_polarity"], Skirmish.invert_source(rms), 2)
+			held.target = rms
 			s._refresh()
 		"heat":
 			# A foe's fire on the first machine: Ablating ×2 and Scorched ×1 on its chip row, with
 			# Primed beside them, the one other flame a machine wears.
 			var u: Unit = s.sk.mechs[0].unit
-			Effects.stack(u, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "shot", 2, Effects.DECAY_TURN)
-			Effects.stack(u, Effects.STATUS["scorched"], Effects.SKIRMISH, "shot", 1, Effects.DECAY_TURN_ALL)
-			Effects.stack(u, Effects.STATUS["primed"], Effects.SKIRMISH, "shot", 1, Effects.DECAY_NONE)
+			Effects.stack(u, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "shot", 2)
+			Effects.stack(u, Effects.STATUS["scorched"], Effects.SKIRMISH, "shot", 1)
+			Effects.stack(u, Effects.STATUS["primed"], Effects.SKIRMISH, "shot", 1)
 			s._refresh()
 		"foeheat":
 			# Heat's red-orange beside the enemy's violet on the foes' chip rows, the one place the two
@@ -347,7 +360,7 @@ func _apply_pose() -> void:
 				if foe == null or k >= ids.size():
 					continue
 				var st: Dictionary = Effects.STATUS[ids[k]]
-				Effects.stack(foe, st, Effects.SKIRMISH, "shot", 1 if ids[k] == "shocked" else 2, Effects.status_decay(st))
+				Effects.stack(foe, st, Effects.SKIRMISH, "shot", 1 if ids[k] == "shocked" else 2)
 				k += 1
 		"swallowed":
 			# A foe's swallow on the first machine (30 October, Floraison's): out of the fight for two

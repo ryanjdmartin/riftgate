@@ -421,7 +421,7 @@ func _module_picker(selected: String) -> OptionButton:
 		ob.add_separator(str(db.makers[m].get("name", m)))
 		list.sort_custom(func(a, b) -> bool: return db.module_name(a) < db.module_name(b))
 		for mid in list:
-			ob.add_item("%s  (T%d)  %s" % [db.module_name(mid), int(db.modules[mid].get("tier", 0)), db.module_description(mid)])
+			ob.add_item("%s  (T%d)  %s" % [db.module_name(mid), int(db.modules[mid].get("tier", 0)), db.module_description(mid).replace("\n  ", " ").replace("\n", " ")])   # a dropdown item is one line: a block's lines run on
 			ob.set_item_metadata(ob.item_count - 1, str(mid))
 	ob.select(_index_of(ob, selected))
 	return ob

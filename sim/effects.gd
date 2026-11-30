@@ -27,8 +27,12 @@ extends RefCounted
 ##   3. multiplies, every source multiplied
 ##   4. floors and caps (min_damage; a stat never below zero)
 ##   5. overrides (set_reach): the shortest-lived source wins, then the latest granted
-## In an attack, the number (with what heat fired or the target's missing hull adds) comes
-## first, from the skirmish, so the pipeline's adds and multiplies come last.
+## In an attack the number comes first, from the skirmish (what the firer prints into it: Vents
+## all's heat, the shield a cannon fires); then this pipeline (attack): the entry's own multiplies
+## of the printed number (a finish, a double), the adds (Empowered, the zap, a coating's bite), the
+## multiplies (a heat scale, a full store) and the floor; then the foe's own reads, flat (its
+## missing hull, the stacks a consumer eats: Skirmish.hit_number); and last what the foe takes
+## of it (damage_taken: Brittle's add, Shocked's double, a Barrier, its armour).
 ##
 ## Stacking. A modifier has stacks (one by default). Granting the same id in the same scope
 ## again adds stacks instead of a second copy; an add is worth its value per stack, a
@@ -49,10 +53,10 @@ const ROUNDS := 3
 
 ## What the content may ask for, by trigger. The validator refuses anything else.
 const SUPPORTED_EFFECTS := {
-	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat"],
+	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "move_drone"],   # move_drone: the White Rhino's Drone (Ryan, 27 November), its Enforcer to each weapon use's target
 	"on_injury": ["no_destroy"],
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat")
@@ -81,6 +85,7 @@ const DECAY_AFTER_TURN := 6    # gone after its owner's next turn, every stack a
 const DECAY_START := 7   # a timer that loses a stack as its carrier's turn starts, gone at zero (Exposed 2: Ryan, 22 November, stacks as the timer)
 const DECAY_BREAK := 8   # lasts until its machine's shield breaks, every stack going then, a reboot's drop included (Hardened Light: Ryan, 18 November, "The reboot breaks it yes. When it breaks, it loses all of them"); no turn and no round touches it (clear_on_break)
 const DECAY_ROUND_END := 9   # a timer that loses a stack as the round ends, gone at zero (Swallowed: Ryan, 22 November, "Round end, swallow it?")
+const DECAY_OWN := -1    # the clock the status's own definition names (status_decay): what every grant takes unless its caller says otherwise
 
 ## The tag a cleanse clears (decided 25 September): what a foe did to a machine, never what
 ## the machine did to itself (a component's own cooldown, the price a Rapid piece pays).
@@ -103,12 +108,20 @@ const CLEANSABLE := "cleansable"
 ## passive that deepens a stack counts it past one (the Barrier, Ryan, 10 November: "Barrier
 ## probably shouldn't be stackable. The stingray stacks it due to its passive": its Exothermic
 ## Suite had it read x2 at five heat, though it only ever took one blow).
+## Every status names its clock ("decay": status_decay), and every grant of it runs on that clock
+## unless the caller says otherwise (stack's DECAY_OWN); the audit's structural pass of 30 November,
+## where call sites named a clock each and three entries (the Mine, the Paradox, Guarded) named none
+## while the engine never faded them. Its "tags" say what it is to its unit (buff, ability, store; a
+## debuff when it says none: status_kind), what a machine's cleanse clears (cleansable), and which
+## lists it joins, each derived under the table and never kept by hand: `mark`, a mark the team lays
+## on a Sprite (TEAM_MARKS); `grantable`, a buff a component may grant (MECH_STATUSES); `drill`, the
+## Inertia Drill's forms (DRILL_STATUSES); `doom`, a foe's dooms (DOOMS).
 const STATUS := {
 	# Ablating on a foe (Ryan, 15 November: Ablate, his word, in Burn's place; "evokes eating
 	# though armour to me"). A damage point a stack since 18 October (in the spirit of flattening
 	# the numbers; 5 before), the stacks the Ablate keyword's own number.
-	"ablating": {"id": "ablating", "name": "Ablate", "description": "Loses {value} HP per stack as its turn ends, then loses a stack.",
-		"tags": ["dot"], "effects": [{"trigger": "status", "effect": "tick_hp", "value": 1}]},
+	"ablating": {"id": "ablating", "name": "Ablate", "description": "Loses {value} HP per stack as its turn ends, then loses a stack.", "decay": "tick",
+		"tags": ["dot", "mark"], "effects": [{"trigger": "status", "effect": "tick_hp", "value": 1}]},
 	# The Nemesis's Rage (Ryan, 23 November: "When the Nemesis starts its turn with heat at or over
 	# max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs.
 	# The only component available is Knuckles of Fury"; "Rage ends when the Nemesis' heat reaches
@@ -132,8 +145,8 @@ const STATUS := {
 		"tags": ["dot", CLEANSABLE], "effects": [{"trigger": "status", "effect": "tick_hp", "value": 1}]},
 	"scorched": {"id": "scorched", "name": "Scorched", "description": "Every weapon and equipment it aims at a foe runs {value} hotter per stack, until its turn ends, when every stack goes.", "decay": "turn_all",
 		"tags": [CLEANSABLE], "effects": [{"trigger": "on_attack", "effect": "add_heat", "value": 1}]},
-	"suppressed": {"id": "suppressed", "name": "Suppressed", "description": "Skips its next turn.", "stacking": "renew",
-		"effects": [{"trigger": "status", "effect": "skip_action", "value": 1}]},
+	"suppressed": {"id": "suppressed", "name": "Suppressed", "description": "Skips its next turn.", "stacking": "renew", "decay": "tick",
+		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "skip_action", "value": 1}]},
 	# Numbed (Ryan, 2 November, in place of the ten per cent a stack of 10 October): a foe buff, the
 	# rounds until one stun lands. A stun on a Numbed foe strips a stack and lands nothing; the foe
 	# gains its stun resist in stacks as it recovers from a stun, after the round's decay, and a
@@ -145,22 +158,22 @@ const STATUS := {
 	# Its count is its own (Ryan, 27 November, his A: a payoff stays on its status, its number with
 	# it; the standard's rule 24), where it was the Baboon's passive's value: at `count` stacks every
 	# stack goes and it is Suppressed. The Baboon's Pocket Paradox lays the stacks (rule 37).
-	"paradox": {"id": "paradox", "name": "Paradox", "description": "A paradox building, a stack for every debuff stack it gains: at the count every stack is consumed and it is Suppressed.", "count": 5,
-		"effects": []},
+	"paradox": {"id": "paradox", "name": "Paradox", "description": "A paradox building, a stack for every debuff it gains but Paradox and Suppressed, however many stacks: at the count every stack is consumed and it is Suppressed.", "count": 5, "decay": "none",
+		"laid_by": "paradox", "tags": ["mark"], "effects": []},
 	# The funnel-web's acid (Ryan's go, 18 October; Vitriol his word): a share of the foe's
 	# current hull a stack as its turn ends, past armour, after Ablating's flat tick, rounded down
 	# and never the last hit point, then a stack fades (Ablating's shape, stacking add): it
 	# opens on a boss, finishes no foe and so sets off no last act. Its passive lays it a stack
 	# per hit on a foe showing no intent on it (lay_status on on_attack, when target_no_intent).
-	"vitriol": {"id": "vitriol", "name": "Vitriol", "description": "Loses {value}% of its current HP per stack as its turn ends, past armour, after Ablate, rounded down, then loses a stack. It never finishes a foe.",
-		"tags": ["dot"], "effects": [{"trigger": "status", "effect": "tick_hp_share", "value": 10}]},
+	"vitriol": {"id": "vitriol", "name": "Vitriol", "description": "Loses {value}% of its current HP per stack as its turn ends, past armour, after Ablate, rounded down, then loses a stack. It never finishes a foe.", "decay": "tick",
+		"tags": ["dot", "mark"], "effects": [{"trigger": "status", "effect": "tick_hp_share", "value": 10}]},
 	# The funnel-web's web (18 October): the mark its Web Bomb leaves, named for the piece since
 	# 15 November (Ryan: "the debuff can be renamed \"web bomb.\""; the id is the engine's). The
 	# skirmish bursts it as the round ends (Skirmish._burst_webs; at the end of the foe's own
 	# action until 16 November): a Suppress on it and on the foe beside it, each for its next
 	# turn, each for itself. One web on a foe, however often it is webbed.
 	"webbed": {"id": "webbed", "name": "Web Bomb", "description": "As the round ends the web bursts: it and the foe beside it are Suppressed, each losing its next turn.", "stacking": "renew", "decay": "none",
-		"tags": ["web"], "effects": []},
+		"tags": ["web", "mark"], "effects": []},
 	# The machines' buffs (29 September): what buff equipment grants. Names are placeholders
 	# for Ryan. Flat since 2 October (the damage scale: a tenth of a blow of 10 to 20 is nothing
 	# to read). A damage point a stack since 18 October (Ryan: the count is the bonus, read at a
@@ -174,7 +187,7 @@ const STATUS := {
 	# November), and that keep left the engine with it. Its battle-long part is its Essence, below,
 	# and what they grant is this, halving like any.
 	"overcharged": {"id": "overcharged", "name": "Empowered", "description": "Attacks deal +1 damage a stack. Halves as its turn ends, rounded down.", "decay": "half",
-		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
+		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
 	# Armoured (Braced until 18 October; the engine id stays) is temporary armour (2 October):
 	# flat off every blow, the same word and icon as the chassis stat, never a percentage, and
 	# a point a stack since 18 October (Ryan: both sides say Armoured, and the count is the
@@ -184,7 +197,7 @@ const STATUS := {
 	# end, a foe's at its next action. A foe's brace grants it too (Ryan, 16 October: a
 	# keyword or an effect and the buff it creates share a name), its value its stacks.
 	"braced": {"id": "braced", "name": "Armoured", "description": "Armour +1 a stack, every stack at once, until its next turn starts.", "decay": "round",
-		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
+		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
 	# Hardened Light, the Storm Petrel's shield armour (Ryan, 18 November: "no innate shield
 	# armour. The Pulse grants one Hardened Light at tier 1. Hardened Light only decays when the
 	# shield breaks, and has a cap of 3 stacks"; "The reboot breaks it yes. When it breaks, it loses
@@ -201,15 +214,15 @@ const STATUS := {
 	# the same in its own words (primed_foe). Until then every blow left a stack of Ablating a
 	# stack of Primed, for the round on a machine and for one move on a foe.
 	"primed": {"id": "primed", "name": "Primed", "description": "Its weapons fire with Ablate 1 while it lasts, a stack a strike, one more on a gun that carries Ablate; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
-		"tags": ["buff"], "effects": []},
+		"tags": ["buff", "grantable"], "effects": []},
 	# A core whose parts stand takes nothing (the boss in parts, 15 October): the skirmish grants
 	# and lifts it as its parts fall and grow back, so every number reads it, the die's too.
-	"guarded": {"id": "guarded", "name": "Guarded", "description": "Takes no damage while its parts stand.", "stacking": "renew",
+	"guarded": {"id": "guarded", "name": "Guarded", "description": "Takes no damage while its parts stand.", "stacking": "renew", "decay": "none",
 		"tags": ["ability", "guard"], "effects": [{"trigger": "static", "effect": "multiply_damage_taken", "value": 0}]},
 	# Shocked (Ryan, 29 October): only a weapon's strike aimed at the foe reads it (aimed_only), so a
 	# blow that merely reaches it, an area's, a Chain's arc or a spill, neither doubles nor spends it.
-	"shocked": {"id": "shocked", "name": "Shocked", "description": "When a weapon's strike aimed at it lands, the blow deals double and the shock is spent; a blow that only reaches it neither doubles nor spends it.", "stacking": "renew",
-		"tags": ["shock", "conducts"], "effects": [{"trigger": "static", "effect": "multiply_damage_taken", "value": 2, "aimed_only": true}]},
+	"shocked": {"id": "shocked", "name": "Shocked", "description": "When a weapon's strike aimed at it lands, the blow deals double and the shock is spent; a blow that only reaches it neither doubles nor spends it.", "stacking": "renew", "decay": "none",
+		"tags": ["shock", "conducts", "mark"], "effects": [{"trigger": "static", "effect": "multiply_damage_taken", "value": 2, "aimed_only": true}]},
 	# Exposed (the Kestrel session, 20 and 21 October; built 21 October), the debuff: the foe
 	# stands in Direct reach of every machine as if its column's front were empty, and its
 	# armour counts for nothing, its own and any Armoured (Foe.armour_total), through the next
@@ -222,15 +235,15 @@ const STATUS := {
 	# the target's turn where it has none"). HOLDERS names the holder of each status a piece may
 	# hold, so a like one for Ablating is a row there and a status here.
 	"pinned": {"id": "pinned", "name": "Pinned", "description": "The next time its Brittle would halve, it does not. Gone as its turn ends if it held none.", "stacking": "renew", "decay": "after_turn",
-		"tags": ["pin"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "brittled"}]},
+		"tags": ["pin", "mark"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "brittled"}]},
 	# Ablating's pin, Seared (Ryan, 11 November: "Might as well code it in since the Mastema will
 	# want it as a fitted piece, if nothing else"; its name his, 15 November: "Rename 'Seared.'"):
 	# its Ablating takes its points and loses no stack as its turn ends, and the pin goes there
 	# either way, by the same rule as Pinned's. No piece lays it yet.
 	"seared": {"id": "seared", "name": "Seared", "description": "The next time its Ablate would lose a stack, it does not. Gone as its turn ends either way.", "stacking": "renew", "decay": "after_turn",
-		"tags": ["pin"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "ablating"}]},
+		"tags": ["pin", "mark"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "ablating"}]},
 	"exposure": {"id": "exposure", "name": "Exposed", "description": "In Direct reach of every machine, and its armour counts for nothing. Lasts through your next turn.", "stacking": "renew", "decay": "turn_start", "timer": true, "stacks": 2,
-		"tags": ["expose"], "effects": []},
+		"tags": ["expose", "mark"], "effects": []},
 	# Exposed on a machine (Ryan, 15 November, the vocabulary pass's fourth and fifth rounds;
 	# built 16 November), from a foe's Expose: the armour half is the foe's rule whole, "all
 	# armour of all kinds", its own, any Armoured and what a kit grants by a condition, read as
@@ -250,8 +263,8 @@ const STATUS := {
 	# in its one effect (Skirmish.mine_riders). When the foe falls, getting back up or splitting
 	# included, the Mine blows on every foe round its slot (Skirmish._blow_mine). A mark the team
 	# laid, so a Ward turns it away, a foe's cleanse takes it and the Paradox counts it.
-	"mine": {"id": "mine", "name": "Mine", "description": "When this foe falls, even if it gets back up or splits, the Mine blows: its damage and its riders on every foe round its slot.",
-		"tags": ["mine"], "effects": []},
+	"mine": {"id": "mine", "name": "Mine", "description": "When this foe falls, even if it gets back up or splits, the Mine blows: its damage and its riders on every foe round its slot.", "decay": "none",
+		"stacks_damage": true, "tags": ["mine", "mark"], "effects": []},   # its stacks are its damage, never a count (counts_once)
 	# The Needletail's second action spent (the Quick-turn Avionics Relay as Ryan settled it on 11
 	# November: two things a round, a weapon and an equipment): its die has turned once this
 	# round. A marker, never a chip: the die shows the turn it still has in its passive box.
@@ -270,10 +283,28 @@ const STATUS := {
 	# (Skirmish._land_phases).
 	"muster": {"id": "muster", "name": "Muster", "description": "A charge its locked pieces spend for their charged forms. Every die that rolls fills it a sliver.", "decay": "none",
 		"tags": ["store"], "effects": []},
-	"phased": {"id": "phased", "name": "Phased", "description": "Cannot be targeted, damaged, or affected in any way by non-phased units.", "stacking": "renew",
+	"phased": {"id": "phased", "name": "Phased", "description": "Cannot be targeted, damaged, or affected in any way by non-phased units.", "stacking": "renew", "decay": "none",
+		"tags": ["buff", "grantable"], "effects": []},
+	"phasing": {"id": "phasing", "name": "Phasing", "description": "At the end of this round, gains Phased, if it still stands.", "stacking": "renew", "single": true, "decay": "none",
 		"tags": ["buff"], "effects": []},
-	"phasing": {"id": "phasing", "name": "Phasing", "description": "At the end of this round, gains Phased, if it still stands.", "stacking": "renew", "single": true,
-		"tags": ["buff"], "effects": []},
+	# Inverted Polarity (the White Rhino's Polarity Inversion Field; Ryan, 25 November: "Only the lure
+	# tank can target the entangled target, and the entangled target can only target the lure tank";
+	# 27 November: "the entanglement shouldn't let anything out, just like it doesn't let anything
+	# in", and "the 50% damage reduction from the entangled target"): a timer on a Sprite whose source
+	# names the machine that laid it (Skirmish.invert_source), sealing the two to each other (reaches:
+	# that machine alone reaches it, and it reaches that machine alone and itself), its blows dealing
+	# half, rounded down (multiply_attack, read once: a timer's stacks are its clock). A stack goes as
+	# its turn ends; the field ends with its machine's wreck (Skirmish._release_fallen_fields). One of
+	# the team's marks: a Ward turns it away, and its own cleanse lifts it.
+	"inverted_polarity": {"id": "inverted_polarity", "name": "Inverted Polarity", "description": "Targets only the Frame that applied it. Affects only that Frame and itself. Cannot be targeted, damaged, or affected in any way by units other than that Frame. Deals half damage, rounded down.", "stacking": "renew", "timer": true, "decay": "tick",
+		"tags": ["mark"], "effects": [{"trigger": "static", "effect": "multiply_attack", "value": 0.5}]},
+	# The Enforcer (the White Rhino's Drone, Ryan, 27 November): where its machine's drone is, a mark on
+	# a Sprite whose source names that machine (Skirmish.drone_source), one a machine, never stacking
+	# under another machine's; it does nothing itself, the Polarity Inversion Field reading it (Skirmish
+	# _drone_suppress). One of the team's marks, as the Mole's drill is: a Ward keeps it off and a
+	# cleanse knocks it off.
+	"rhino_drone": {"id": "rhino_drone", "name": "Enforcer", "description": "A Frame's Enforcer is on it.", "decay": "none", "stacking": "renew",
+		"tags": ["mark"], "effects": []},
 	# Swallowed (a foe's swallow, Floraison's, 30 October): out of the fight, which nothing
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
 	# play too, so everything it carries pauses where a Phased machine's acts on it
@@ -284,11 +315,12 @@ const STATUS := {
 	# reboot, and on the end of turn 2 it strikes with an animation, then the enemies take their
 	# turns"): a stack goes as its machine's turn ends, and the last one strikes it, a hit of the
 	# doom's own number (`blow`, a status's numbers being its own), before the foes' turn
-	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's.
+	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's. A
+	# Cleanse lifts it (the rules, Knell and Omen: "a Cleanse lifts it"), so a Rage turns it too.
 	"knell": {"id": "knell", "name": "Knell", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 18,
-		"tags": ["debuff"], "effects": []},
+		"tags": ["debuff", CLEANSABLE, "doom"], "effects": []},
 	"omen": {"id": "omen", "name": "Omen", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 12,
-		"tags": ["debuff"], "effects": []},
+		"tags": ["debuff", CLEANSABLE, "doom"], "effects": []},
 	# The Pilgrim's walk (Ryan, 29 November: "Tonberry I think is more of a countdown to UNLOCK it's
 	# stab move. After which it can stab as much as it wants"): a foe with a move locked behind it
 	# (`unlocks_after` on the move) carries its count from the fight's start, a stack going at the
@@ -308,9 +340,9 @@ const STATUS := {
 	# blows as the keyword does. A use spends them (`spent_by`), so a grant lasts until its
 	# stacks are fired, across rounds, and a buff grants one stacks and no rounds.
 	"charged": {"id": "charged", "name": "Charged", "description": "Its weapons fire with Shock while it lasts; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
-		"tags": ["buff"], "effects": []},
+		"tags": ["buff", "grantable"], "effects": []},
 	"supercooled": {"id": "supercooled", "name": "Supercooled", "description": "Its weapons fire with Cryo 1 while it lasts, a stack a strike, one more on a gun that carries Cryo; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
-		"tags": ["buff"], "effects": []},
+		"tags": ["buff", "grantable"], "effects": []},
 	# What a foe's defend, buff and debuff actions leave (30 September), besides the Braced of
 	# its brace (above): Empowered from a rally; Risen is a charge spent by a death.
 	# Empowered carries its rally's own value (13 October) and lands the moment the rally does,
@@ -342,9 +374,9 @@ const STATUS := {
 	# numbers its own, whatever move laid it (Ryan, 23 November); one rage at a time (renew), the next once it is calm. A timer (22
 	# November): its stacks are the turns it has left, a stack going as its turn ends (a foe's
 	# tick), laid as the turn it went gold ends, after that turn's tick (Skirmish._foe_turn_ends).
-	"golden": {"id": "golden", "name": "Golden", "description": "Its blows hit {value} harder and it wears a point of armour until its rage ends; a quarter of its HP lost since it went gold, or a Suppress, breaks it, and it staggers.", "stacking": "renew", "timer": true,
+	"golden": {"id": "golden", "name": "Golden", "description": "Its blows hit {value} harder and it wears a point of armour until its rage ends; a quarter of its HP lost since it went gold, or a Suppress, breaks it, and it staggers.", "stacking": "renew", "timer": true, "decay": "tick",
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 2}, {"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
-	"risen": {"id": "risen", "name": "Undying", "description": "Returns from the pool once after dying.", "stacking": "renew",
+	"risen": {"id": "risen", "name": "Undying", "description": "Returns from the pool once after dying.", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "revive"], "effects": []},
 	# Appropriated (Gilgamesh's; Ryan's mark of 15 November on the steal: "It grants Jammed on the
 	# target, and Gilgamesh gains Appropriated with the value"): what a foe took off a machine,
@@ -431,7 +463,7 @@ const STATUS := {
 	# Its count and its bolt's Chain are its own (27 November, his A), where they were the Echidna's
 	# passive's: at `at` stacks the Echidna fires Chain `chain` (the bolt the Echidna's, 27 November).
 	"sonic_needle": {"id": "sonic_needle", "name": "Sonic Needle", "description": "Conducts Chain. At its count of stacks, its machine fires Chain on every conductor, then the stacks go.", "decay": "none", "at": 3, "chain": 2,
-		"tags": ["conducts"], "effects": []},
+		"laid_by": "needles", "tags": ["conducts", "mark"], "effects": []},   # laid_by: the passive effect whose machine it is (a Volatile Gas becomes one only while that machine is in the fight)
 	# The drill in its foe, and its branches' forms (Ryan, 24 November): a mark that never stacks,
 	# laid as the Inertia Drill resolves. As its foe's turn starts it lays its `tick`'s statuses
 	# (Brittle and the Pinned that holds it; the Glacial Mole's Cryo and Frozen, the Magma Mole's
@@ -440,17 +472,17 @@ const STATUS := {
 	# foe gives its Mole a Momentum ("Resolve: The Mole gains 1 Momentum", area hits included:
 	# Skirmish._drilled_hits). Each status's numbers are its own.
 	"applied_momentum": {"id": "applied_momentum", "name": "Applied Momentum", "description": "As its turn starts it gains Brittle and Pinned, takes a blow and drains its Mole's Momentum; at none it goes. A use that hits it gives its Mole a Momentum.", "decay": "none", "stacking": "renew",
-		"tags": [], "effects": [], "tick": {"blow": 1, "drain": 5, "lays": {"brittled": 1, "pinned": 1}}},
+		"tags": ["mark", "drill"], "effects": [], "tick": {"blow": 1, "drain": 5, "lays": {"brittled": 1, "pinned": 1}}},
 	"frozen_momentum": {"id": "frozen_momentum", "name": "Frozen Momentum", "description": "As its turn starts it gains Brittle, Cryo, Pinned and Frozen, takes a blow and drains its Mole's Momentum; at none it goes. A use that hits it gives its Mole a Momentum.", "decay": "none", "stacking": "renew",
-		"tags": [], "effects": [], "tick": {"blow": 1, "drain": 5, "lays": {"brittled": 2, "cryoed": 1, "pinned": 1, "frozen": 1}}},
+		"tags": ["mark", "drill"], "effects": [], "tick": {"blow": 1, "drain": 5, "lays": {"brittled": 2, "cryoed": 1, "pinned": 1, "frozen": 1}}},
 	"heated_momentum": {"id": "heated_momentum", "name": "Heated Momentum", "description": "As its turn starts it gains Brittle, Ablate, Pinned and Seared and drains its Mole's Momentum; at none it goes. A use that hits it gives its Mole a Momentum.", "decay": "none", "stacking": "renew",
-		"tags": [], "effects": [], "tick": {"blow": 0, "drain": 5, "lays": {"brittled": 1, "ablating": 2, "pinned": 1, "seared": 1}}},
+		"tags": ["mark", "drill"], "effects": [], "tick": {"blow": 0, "drain": 5, "lays": {"brittled": 1, "ablating": 2, "pinned": 1, "seared": 1}}},
 	# Frozen (the Glacial Mole's, Ryan, 24 November: "When any amount of Cryo would be consumed,
 	# consume 1 Numbed instead, if any, then remove Frozen"; "It gets the cooling. It is preserved
 	# regardless of numbed existing"): the next Cryo cash on its foe cools its hitter as ever and
 	# leaves the Cryo, a Numbed spent if it has one, and Frozen goes.
 	"frozen": {"id": "frozen", "name": "Frozen", "description": "The next weapon hit that would spend its Cryo cools its hitter and leaves the Cryo, a Numbed spent in its place; then Frozen goes.", "decay": "none", "stacking": "renew",
-		"tags": [], "effects": []},
+		"tags": ["mark"], "effects": []},
 	# The drill out of its bore (Ryan, 18 November: "Does the drill stay out after firing, and
 	# return only on burrow?"; 16 November, "It returns to the Mole when it burrows"): held from
 	# the Drill's spend to the next burrow, its foe felled or not; the model holds the form of the
@@ -468,7 +500,7 @@ const STATUS := {
 	# from (corrupt_entry, one an entry), and the bite a stack takes from its owner each time the
 	# entry is spent, shield first (Skirmish.corrupt_bite; a field since the stock pass's engine,
 	# 22 October). Cleansable.
-	"corrupted": {"id": "corrupted", "name": "Corrupted", "description": "This component bites its owner {value} a stack when spent.",
+	"corrupted": {"id": "corrupted", "name": "Corrupted", "description": "This component bites its owner {value} a stack when spent.", "decay": "none",
 		"tags": [CLEANSABLE], "effects": [{"trigger": "status", "effect": "corrupt_bite", "value": 3}]},
 	# Sapped (Ryan, 11 November: "Deals 1 less damage per stack with attacks"; "Weaken can apply to
 	# both sides"; "Weaken can change till after it's next turn then, instead of round end. Let's
@@ -482,8 +514,18 @@ const STATUS := {
 	# machine spends, equipment leaving it standing; a buff, so a purge takes it.
 	"juggernaut": {"id": "juggernaut", "name": "Juggernaut Drive", "description": "Its next weapon attack ignores armour.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "ignore_armour", "value": 1}]},
+	# Volatile Gas (the Cottonmouth's Volatile Gas Canister, Ryan, 27 November: "Round End: Transform
+	# into another random debuff"): each stack turns into a stack of a debuff drawn from `becomes`, the
+	# team's, each as likely, as the round ends (Skirmish._transform_gas, which holds the conditions:
+	# his "if a non stacked debuff exists on a unit already (like shock), don't choose that one.
+	# Otherwise, everything is fair game and stacks", and "it's fair to include conditional statuses
+	# if the condition is met"). Never decays of itself; a team mark, so a Ward turns it away and a
+	# Sprite's cleanse lifts it.
+	"gassed": {"id": "gassed", "name": "Volatile Gas", "description": "Round End: Transform into another random debuff.", "decay": "none",
+		"becomes": ["ablating", "brittled", "cryoed", "sapped", "shocked", "exposure", "suppressed", "vitriol", "pinned", "seared", "sonic_needle", "paradox"],
+		"tags": ["mark"], "effects": []},
 	"sapped": {"id": "sapped", "name": "Sapped", "description": "Its attacks deal 1 less damage a stack. Every stack goes as its next turn ends.", "decay": "after_turn",
-		"tags": ["sap", CLEANSABLE], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": -1}, {"trigger": "static", "effect": "add_attack", "value": -1}]},
+		"tags": ["sap", CLEANSABLE, "mark"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": -1}, {"trigger": "static", "effect": "add_attack", "value": -1}]},
 	# Brittle, one state on either body (Ryan, 15 November: "Crushed and flak - agreed, brittle";
 	# his mark on the crush: "We could consider making this one symmetrical and folding it into
 	# Flak as well, changing the name so it works on both sides"): a point more on every blow its
@@ -496,12 +538,12 @@ const STATUS := {
 	# armour"), an add before the multiplies (a Shocked foe takes a strike aimed at it plus Brittle, doubled) and
 	# before its armour comes off (the bible's armour row); equipment's blow stays nothing
 	# (damage_taken). The stacks halve at the end of each round, rounded down (Empowered's
-	# clock: Skirmish.end_round halves a foe's), so a sprayer feeding three a round settles near
+	# clock: Skirmish.end_round halves a foe's), so a piece feeding three a round settles near
 	# six and a boss never ramps. The clock is this entry's decay, read where Brittle is laid, by
 	# the bot and by the hold (stacks_next_round), so the stock pass's loop can read a stack a
 	# round against it (Ryan's question, 22 October).
 	"brittled": {"id": "brittled", "name": "Brittle", "description": "Every blow of a weapon it takes deals a point more a stack. Halves as its turn starts, rounded down.", "decay": "half",
-		"tags": ["brittle"], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": 1}]},
+		"tags": ["brittle", "mark"], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": 1}]},
 	# On a machine ("brittled_mech"), laid by a foe's Brittle rider, its number a blow: the same
 	# point a stack on every blow it takes, the shield taking the extra first as it takes any
 	# blow, and the same clock, a machine's halving statuses going with its Empowered as the
@@ -515,8 +557,15 @@ const STATUS := {
 	# next weapon the machine spends, stacking, carried between turns until then (`spent_by`: the
 	# skirmish lifts every stack after a weapon's spend, equipment leaving them, since it only adds
 	# damage: Ryan, 26 October; a buff grants it with no rounds).
+	# Caustic Coating (the Cottonmouth's Stalker I, Ryan, 28 November: "Weapons Gain: Hit: Ignore 1 armour
+	# per stack. Then, if no armour remains, +2 damage"): a buff its machine gains as a weapon's use
+	# switches the drum's shape, lasting the skirmish (his: "Caustic Coating lasts the skirmish because no
+	# duration is defined"), a Purge taking stacks as from any buff. Its pierce is a point a stack on
+	# every hit of its weapons, an area's included; its bonus once (Face.pierces, Face.bare_bonus).
+	"caustic_coating": {"id": "caustic_coating", "name": "Caustic Coating", "description": "Weapons Gain: Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage.", "decay": "none",
+		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "pierce_armour", "value": 1, "weapon_only": true}, {"trigger": "static", "effect": "bare_bonus", "value": 2, "weapon_only": true}]},
 	"spun_up": {"id": "spun_up", "name": "Spun Up", "description": "The next weapon it spends deals {value} more a stack and takes every stack; equipment leaves them standing. Carried between turns until then.", "decay": "none", "spent_by": "weapon",
-		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
+		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
 	# Ricochet (the Skua's, Ryan, 12 November: "After firing a weapon, it hits the primary target 1
 	# more time per stack, dealing 1 damage each time and applying all effects other than area
 	# keywords"; 11 November: "Lose half stacks of Ricochet on any hull damage"): a buff that lasts
@@ -524,7 +573,7 @@ const STATUS := {
 	# (Skirmish._hit) and halved, rounded down, whenever its machine's hull is damaged
 	# (`halves_on`, Skirmish._hull_damaged).
 	"ricochet": {"id": "ricochet", "name": "Ricochet", "description": "After a weapon fires, it hits its target again for 1, once a stack, with every effect but its area. Hull damage halves the stacks, rounded down.", "decay": "none", "lasts": "fight", "halves_on": "hull_damage",
-		"tags": ["buff"], "effects": []},
+		"tags": ["buff", "grantable"], "effects": []},
 	# The Cassowary's Sustained Recoil (Ryan, 26 November: "Max 5 stacks. At 5 stacks, the next weapon
 	# hit deals double damage"): a store its weapons' hits fill a stack each, every hit consuming it
 	# whole once it is full to double that hit (hit_charge, read by Skirmish._hit). It lasts the
@@ -543,7 +592,7 @@ const STATUS := {
 	# its own words (foe_barrier, foe_ward): its Barrier pops on a weapon's blow alone, and its
 	# Ward turns the team's marks (TEAM_MARKS, turns_mark), and a stun and a Purge (2 November).
 	"barrier": {"id": "barrier", "name": "Barrier", "description": "The next blow a foe lands on it deals no damage; its riders land. Until its next turn starts.", "stacking": "renew", "single": true, "decay": "round",
-		"tags": ["buff"], "effects": []},
+		"tags": ["buff", "grantable"], "effects": []},
 	# Regenerating (28 October; one clock on both sides since 15 November, Ryan's mark: "These
 	# are structured as 'Regen 1 per stack' and I'd give all sources either a fixed duration, say
 	# 2 or 3 turns, or have it decay one stack at a time"; "Regenerating - agreed"): a point a
@@ -556,10 +605,10 @@ const STATUS := {
 	# "put machine regeneration back, that will literally be added in this session probably").
 	# Until 15 November a foe's was its value at each of three actions. A buff a Purge lowers, on
 	# either side.
-	"regenerating": {"id": "regenerating", "name": "Regenerating", "description": "Regrows {value} HP a stack as its turn ends, after its Ablate and Vitriol, then loses a stack.",
+	"regenerating": {"id": "regenerating", "name": "Regenerating", "description": "Regrows {value} HP a stack as its turn ends, after its Ablate and Vitriol, then loses a stack.", "decay": "tick",
 		"tags": ["buff"], "effects": [{"trigger": "status", "effect": "regrow", "value": 1}]},
 	"ward": {"id": "ward", "name": "Ward", "description": "No rider a foe lays lands on it this round, from a blow or a move of its own (ablate, scorch, jam, corrupt, purge); a blow's damage lands. Until its next turn starts.", "stacking": "renew", "decay": "round",
-		"tags": ["buff"], "effects": []},
+		"tags": ["buff", "grantable"], "effects": []},
 	# The Ammit's Essence (Ryan, 12 November, its rework: "Kills grant one Soul"; "Souls granted by
 	# any kill"; "The souls last the battle"; "I wasn't going to cap it, as part of the fantasy"):
 	# a count its passive banks, one for every foe that falls in its fight, kept from fight to
@@ -580,7 +629,7 @@ const STATUS := {
 	# round alike (Skirmish.field_holds). A buff like any: a Purge takes it, and the hold with it.
 	# Pinned Empowered, a chip on every unit holding Empowered and a rule of the round's, was its
 	# form from 12 to 15 November.
-	"essence_flare": {"id": "essence_flare", "name": "Essence Flare", "description": "No Empowered decays this round, its own or any other unit's, on either side.", "stacking": "renew", "single": true,
+	"essence_flare": {"id": "essence_flare", "name": "Essence Flare", "description": "No Empowered decays this round, its own or any other unit's, on either side.", "stacking": "renew", "single": true, "decay": "none",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "hold_all", "value": "overcharged"}]},
 	# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"; "It cycles after a
 	# spend"; "remove the manual weapon cycle"): the form its offhand holds, the machine's own Ability.
@@ -599,11 +648,11 @@ const STATUS := {
 	# That weapon reaches as Indirect for every strike of its spend; the Blitz's blows ignore armour
 	# too. The Assaulter's Empowered is its piece's own grant beside the buff (self_status).
 	"aile_boost": {"id": "aile_boost", "name": "Aile Boost", "description": "The next weapon it fires reaches as Indirect, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
-		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
+		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
 	"aile_blitz": {"id": "aile_blitz", "name": "Aile Blitz", "description": "The next weapon it fires reaches as Indirect and ignores armour, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
-		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}, {"trigger": "static", "effect": "ignore_armour", "value": 1}]},
+		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}, {"trigger": "static", "effect": "ignore_armour", "value": 1}]},
 	"aile_assault": {"id": "aile_assault", "name": "Aile Assault", "description": "The next weapon it fires reaches as Indirect, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
-		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
+		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
 	# The Beam Buckler's guard and its return (Ryan, 19 November: "The first weapon fired next turn
 	# gains bonus damage equal to half of all damage blocked by this machine this round (rounded
 	# down)"; what is blocked, his answer the same day: what a Barrier and armour keep off a blow,
@@ -620,11 +669,31 @@ const STATUS := {
 	"parry": {"id": "parry", "name": "Parry", "description": "The next weapon it fires deals {value} more a stack on every hit, and lifts it; equipment leaves it standing. Gone as its turn ends.", "decay": "after_turn", "spent_by": "weapon", "counted": true,
 		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1, "when": "weapon"}]},
 }
-## The statuses a buff component may grant: the machines' own (Braced is a foe's too, from its
-## brace), never one only a foe carries.
-## The dooms a foe lays on a machine, each striking as its last stack goes (29 November).
-const DOOMS := ["knell", "omen"]
-const MECH_STATUSES := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost", "aile_blitz", "aile_assault"]
+## Every status tagged `tag`, in the table's order: the lists below, each a membership the table
+## itself names, so a new status joins one by its tag and never by a list edit.
+static func _tagged(tag: String) -> Array:
+	var out: Array = []
+	for id in STATUS.keys():
+		if (STATUS[id].get("tags", []) as Array).has(tag):
+			out.append(id)
+	return out
+
+
+## The marks the team lays on a Sprite (`mark`): what a Ward turns away (turns_mark) and a Sprite's
+## cleanse takes (clear_marks), the stun among them (Ryan, 26 November: "Change the cleanse to remove
+## suppress"), what a piece may name as what it lays, consumes or reads on a Sprite (the validator),
+## and what "a Sprite carrying any debuff" means (carries_status: never Numbed, never its own buffs).
+static var TEAM_MARKS: Array = _tagged("mark")
+## The statuses a buff component may grant (`grantable`): the machines' own (Armoured is a Sprite's
+## too, from its brace), never one only a Sprite carries; the primers among them, Charged and
+## Supercooled with Primed (the audit's leftover of 7 November: the engine ran both and the validator
+## refused a buff that granted them).
+static var MECH_STATUSES: Array = _tagged("grantable")
+## The drill's forms a burrower's Inertia Drill lays (`drill`: the Mole's and its branches'), each
+## carrying its tick.
+static var DRILL_STATUSES: Array = _tagged("drill")
+## The dooms a foe lays on a machine (`doom`), each striking as its last stack goes (29 November).
+static var DOOMS: Array = _tagged("doom")
 
 
 ## Is this id one of the engine's statuses: an id in STATUS, or a die entry's Corrupted or
@@ -699,11 +768,15 @@ static func foe_ward() -> Dictionary:
 	return d
 
 
-## Does a Ward turn this mark away (28 October)? A foe under a Ward takes none of the team's
-## marks (TEAM_MARKS), and no stun either (Skirmish._suppress meets the Ward on its own path, 2
-## November); a mark id only ever lands on a foe, so a machine's Ward is never asked.
-static func turns_mark(u, id: String) -> bool:
-	return TEAM_MARKS.has(id) and has(u, "ward")
+## Does a Ward turn this away (the rules, Ward: "no mark the team lays lands on it (...), nor a
+## stun, nor a Purge"; "On either side a Ward turns the whole thing and stands")? A foe under a
+## Ward takes none of the team's marks (TEAM_MARKS, the stun among them), each asked here and nowhere
+## else as it lands (Skirmish._lay, the one path every mark takes), and the bot asks it so too; a
+## Purge lays no status and asks the Ward as it lands (Skirmish._purge_foe). `through_ward`: its
+## source ignores Ward (Face.ignores_ward: none of its marks is turned). A mark id only ever lands on
+## a foe, so a machine's Ward is never asked.
+static func turns_mark(u, id: String, through_ward := false) -> bool:
+	return not through_ward and TEAM_MARKS.has(id) and has(u, "ward")
 
 
 ## Phased's rule, the one question (Ryan, 19 November: "Phased: Cannot be targeted, damaged, or
@@ -719,7 +792,68 @@ static func turns_mark(u, id: String) -> bool:
 static func reaches(by, whom) -> bool:
 	if whom == null:
 		return false
-	return by == whom or not has(whom, "phased") or (by != null and has(by, "phased"))
+	if by == whom:
+		return true
+	if has(whom, "phased") and not (by != null and has(by, "phased")):
+		return false
+	# Inverted Polarity (the White Rhino's, 27 November) seals a Sprite and the machine that laid it to
+	# each other, beside Phased's rule: only that machine reaches the Sprite, and the Sprite reaches
+	# that machine alone (and itself, above), whatever else either carries.
+	var held := sealed_to(whom)
+	if held >= 0 and not _machine_is(by, held):
+		return false
+	var holds := sealed_to(by)
+	if holds >= 0 and not _machine_is(whom, holds):
+		return false
+	return true
+
+
+## The id of the machine whose Inverted Polarity holds this unit, or -1 when none does (its source,
+## "invert:<id>": Skirmish.invert_source).
+## Phased's half of reaches alone, the field's seal left out: what the skirmish's screen draws a foe
+## away by (Skirmish.drawn_away), the seal having its own mark, the field's tether.
+static func phase_reaches(by, whom) -> bool:
+	if whom == null:
+		return false
+	if by == whom:
+		return true
+	return not (has(whom, "phased") and not (by != null and has(by, "phased")))
+
+
+static func sealed_to(u) -> int:
+	if u == null:
+		return -1
+	for m in u.modifiers:
+		if m.id == "inverted_polarity" and m.stacks > 0 and str(m.source).begins_with("invert:"):
+			return int(str(m.source).substr(7))
+	return -1
+
+
+## Is this the machine with this id (a machine's Unit, never a foe)?
+static func _machine_is(u, id: int) -> bool:
+	return u is Unit and u.id == id
+
+
+## Does this use move its machine's Enforcer (move_drone, on_attack: the White Rhino's Drone, Ryan,
+## 27 November: every weapon it uses on a Sprite moves the Enforcer to that use's target)? A weapon
+## aimed at a Sprite, an area weapon's target included; never a weapon over every Sprite, never
+## equipment (a debuff deals nothing).
+## Does this machine carry a Drone (the White Rhino's passive, any on_attack move_drone of its own)?
+## The skirmish's screen flies an Enforcer for each one that does (EnforcerLayer).
+static func flies_drone(u) -> bool:
+	if u == null:
+		return false
+	for m in live(u):
+		for eff in m.effects:
+			if str(eff.get("effect", "")) == "move_drone":
+				return true
+	return false
+
+
+static func moves_drone(u, face: Face, target) -> bool:
+	if face == null or not face.is_weapon() or face.reach == Face.Reach.EVERY_FOE or not (target is Foe):
+		return false
+	return any_of(u, "on_attack", "move_drone", face, target)
 
 
 ## The armour one stack of Armoured adds (its add_stat): one, since 18 October.
@@ -736,34 +870,27 @@ static func brace_stacks(value: int) -> int:
 	return int(maxi(0, value) / maxi(1, braced_armour()))
 
 
-## What a foe carrying a status means (target_status, the Susceptibility Tensor; 10 October):
-## what the team put on it. Never Numbed (a buff only a Purge lowers, 2 November), and never the foe's
-## own buffs (Braced, Empowered, Undying).
-const FOE_STATUSES := ["ablating", "suppressed", "shocked", "paradox", "vitriol", "webbed", "cryoed", "brittled", "exposure", "mine", "pinned", "seared", "sapped", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen", "sonic_needle"]
-## The drill's forms a burrower's Inertia Drill lays (the Mole's and its branches'), each carrying its tick.
-const DRILL_STATUSES := ["applied_momentum", "frozen_momentum", "heated_momentum"]
 ## The status that holds each status a piece may hold on its target (Face.holds).
 const HOLDERS := {"brittled": "pinned", "ablating": "seared"}
 ## The buff a machine gains when it spends an entry that holds a status on every unit this round
 ## (Face.holds_all: the Quintessence Tap's hold on Empowered is Essence Flare), by the status the
 ## entry names. The buff's own effect is the hold (hold_all), so the rule lives on the buff.
 const ROUND_HOLDERS := {"overcharged": "essence_flare"}
-## target_status: the foe struck carries any of FOE_STATUSES (Numbed and its own buffs never count).
+## target_status: the foe struck carries any mark the team lays (TEAM_MARKS; Numbed and its own buffs never count).
 ## ally_present: another live machine is in the fight (the unit's `allies`, kept by the skirmish).
-## A `tag_<tag>` condition reads the component's tags (10 October: a tag never carries a rule of
-## its own; a passive may read one its machine's stock carries, the Badger's melee).
 ## target_no_intent (the funnel-web's Ambush, 18 October): the foe struck shows no intent on this
 ## machine, as the HUD draws its arrow (Foe.intent_on): aimed at another machine, Suppressed, or
 ## on a special that acts on nobody in particular; a gathering countdown and a blow at every
 ## machine count as aimed. Read at the spend before its own riders, each foe reached alone.
 ## attacker_status (the Prairie Dog's fight half, 21 October): the foe whose blow this machine
-## is taking carries the status the effect's `status` names (any of FOE_STATUSES when it names
+## is taking carries the status the effect's `status` names (any of the team's marks when it names
 ## none). Read by damage_taken alone, which is handed the striker; every other static query
 ## has no striker, so the condition never holds there. A status the engine lacks never holds.
-## target_unhurt and target_half (the Kite's opener and its lock's finish, 11 November): the foe
-## the blow is aimed at stands at its full HP, or at half its HP or less. Read as the hit judges
-## the foe, as the die is spent, never between its strikes (the spend hands the HP it judged in
-## `ctx`; a forecast reads the foe's own).
+## target_unhurt (the Kite's opener, 11 November): the foe the blow is aimed at stands at its full
+## HP. Read as the hit judges the foe, as the die is spent, never between its strikes (the spend
+## hands the HP it judged in `ctx`; a forecast reads the foe's own). Its lock's finish is the
+## entry's own rule (Face.finisher), as a reach's is its `entry` and a tag's its piece: the reach
+## and tag conditions no piece ever read went on 30 November (the audit's Unused list).
 ## shield_up (the Storm Petrel's plate, built 30 October): the machine's own shield stands, read
 ## on the shield as it is before the blow (damage_taken's `shield` when a forecast walks its blows).
 ## sealed (the Polar Bear's Lockdown, 9 November): the machine wears its seal (is_sealed), so a
@@ -776,7 +903,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## instead?"): the blow is its spend's first by the strike order, its first strike's on its target
 ## (the skirmish says so in `ctx`), so an add on the next strike lands on that blow alone and on
 ## none of its area's; a forecast of the entry's number reads it as no first blow.
-const SUPPORTED_WHEN := ["reach_direct", "reach_indirect", "target_status", "self_status", "ally_present", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "target_half", "shield_up", "sealed", "weapon", "first_blow"]
+const SUPPORTED_WHEN := ["target_status", "self_status", "ally_present", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
 ## Effects that are bonuses (a destroyed component keeps them) rather than abilities.
@@ -854,8 +981,8 @@ static func _record(u, m: Modifier, n: int) -> void:
 
 
 ## A timed effect: gone after the end of `round`.
-static func grant_for_rounds(u, passive: Dictionary, source: String, round: int) -> Modifier:
-	if turns_mark(u, str(passive.get("id", ""))) or immune_to(u, passive):
+static func grant_for_rounds(u, passive: Dictionary, source: String, round: int, through_ward := false) -> Modifier:
+	if turns_mark(u, str(passive.get("id", "")), through_ward) or immune_to(u, passive):
 		return null   # a foe's Ward turns the team's mark away (28 October); a raging machine takes no debuff
 	var held := _held(u, passive, ROUNDS, 1, round)
 	if held != null:
@@ -869,12 +996,20 @@ static func grant_for_rounds(u, passive: Dictionary, source: String, round: int)
 ## A timer laid (the STATUS note above): `n` stacks, its own count when none is given, on the
 ## clock its definition names, renewing to the larger count.
 static func lay_timer(u, passive: Dictionary, source: String, n: int = -1) -> Modifier:
-	return stack(u, passive, SKIRMISH, source, n if n > 0 else maxi(1, int(passive.get("stacks", 1))), status_decay(passive))
+	return stack(u, passive, SKIRMISH, source, n if n > 0 else maxi(1, int(passive.get("stacks", 1))))
 
 
 ## Is this status a timer, its stacks a count of turns or rounds and never its strength?
 static func is_timer(status_id: String) -> bool:
 	return bool(STATUS.get(status_id, {}).get("timer", false))
+
+
+## Does a mark count one when gained, whatever its stacks (the Paradox's "a debuff that never stacks
+## one": Shocked, Exposed, a Suppress, a pin)? One that never stacks (renews, or one stack whoever
+## grants it), a timer, whose stacks are its clock, and a Mine, whose stacks are its damage.
+static func counts_once(status_id: String) -> bool:
+	var def: Dictionary = STATUS.get(status_id, {})
+	return status_stacking(def) == "renew" or is_single(status_id) or is_timer(status_id) or bool(def.get("stacks_damage", false))
 
 
 ## What a modifier's effects count for: its stacks, but a timer's once (its stacks are its clock).
@@ -917,10 +1052,13 @@ static func _held(u, passive: Dictionary, scope: int, n: int, expires_round: int
 ## modifier, so a later grant never lengthens an earlier one's stacks (16 October). A status
 ## that renews (its "stacking") is one grant however often it is granted. Whatever granted a
 ## stack, it is a stack (Ryan, 8 November: "A stack is a stack, doesn't matter where it came
-## from").
-static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1, decay: int = DECAY_TICK, expires_round: int = -1) -> Modifier:
-	if turns_mark(u, str(passive.get("id", ""))) or immune_to(u, passive):
-		return null   # a foe's Ward turns the team's mark away (28 October); a raging machine takes no debuff
+## from"). Its clock is the status's own (DECAY_OWN: what its definition names, status_decay)
+## unless the caller names one; no call site of the engine's does.
+static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1, decay: int = DECAY_OWN, expires_round: int = -1, through_ward := false) -> Modifier:
+	if decay == DECAY_OWN:
+		decay = status_decay(passive)
+	if turns_mark(u, str(passive.get("id", "")), through_ward) or immune_to(u, passive):
+		return null   # a foe's Ward turns the team's mark away (28 October), unless its source ignores Ward (the Inertia Drill's); a raging machine takes no debuff
 	if bool(passive.get("single", false)):
 		n = mini(n, 1)   # one stack whoever grants it (the STATUS note above)
 	var held := _held(u, passive, scope, n, expires_round)
@@ -1057,10 +1195,11 @@ static func ends_with_turn(m) -> bool:
 	return m.decay == DECAY_TURN or m.decay == DECAY_TURN_ALL
 
 
-## The decay a status names in its definition ("none", "round", "turn", "turn_all", "half",
-## "after_turn", "turn_start"), a stack a tick when it names none.
+## The clock a status names in its definition ("tick", "none", "round", "turn", "turn_all", "half",
+## "after_turn", "turn_start", "break", "round_end"): a stack a tick when it names none (a synthetic
+## passive's); every entry of STATUS names one (test_statuses holds it).
 static func status_decay(def: Dictionary) -> int:
-	return {"none": DECAY_NONE, "round": DECAY_ROUND, "turn": DECAY_TURN, "turn_all": DECAY_TURN_ALL, "half": DECAY_HALF, "after_turn": DECAY_AFTER_TURN, "turn_start": DECAY_START, "break": DECAY_BREAK, "round_end": DECAY_ROUND_END}.get(str(def.get("decay", "")), DECAY_TICK)
+	return {"tick": DECAY_TICK, "none": DECAY_NONE, "round": DECAY_ROUND, "turn": DECAY_TURN, "turn_all": DECAY_TURN_ALL, "half": DECAY_HALF, "after_turn": DECAY_AFTER_TURN, "turn_start": DECAY_START, "break": DECAY_BREAK, "round_end": DECAY_ROUND_END}.get(str(def.get("decay", "")), DECAY_TICK)
 
 
 ## What a foe's status keeps into the next round on the clock its definition names (the bot's
@@ -1263,11 +1402,7 @@ static func is_counted(status_id: String) -> bool:
 ## the front rank deals 25% of its maximum HP, rounded up, to the enemy immediately behind"); 0 for
 ## a machine whose blows drive nothing.
 static func shove_share(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "shove_behind":
-			n += int(pair[0].get("value", 0))
-	return n
+	return sum_of(u, "static", "shove_behind", null, null, false)   # once, whatever the stacks
 
 
 ## The end of a foe's action (Sapped, 11 November): what lasts until after its next turn goes.
@@ -1280,7 +1415,7 @@ static func supports(trigger: String, effect: String) -> bool:
 
 
 static func supports_when(when: String) -> bool:
-	return when.is_empty() or SUPPORTED_WHEN.has(when) or (when.begins_with("tag_") and when.length() > 4)
+	return when.is_empty() or SUPPORTED_WHEN.has(when)
 
 
 # ---------------------------------------------------------------- lifetimes
@@ -1376,8 +1511,7 @@ static func _fires(trigger: String) -> bool:
 	return SUPPORTED_EFFECTS.has(trigger)
 
 
-## Does an effect's `when` hold for the component in hand? Reach conditions read the
-## effective reach, so a reach condition follows a component a passive's set_reach moved.
+## Does an effect's `when` hold for the component in hand?
 ## `target` is the foe an attack is aimed at, for conditions on it; null outside an attack.
 ## `ctx` carries what a what-if reads in place of the unit's own: the shield a forecast's blow
 ## meets ("shield"), for shield_up.
@@ -1405,10 +1539,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 			# the blow meets, before it lands.
 			var own = ctx.get("shield", u.get("shield"))
 			return own != null and int(own) > 0
-		"reach_direct":
-			return face != null and effective_reach(u, face) == Face.Reach.DIRECT
-		"reach_indirect":
-			return face != null and effective_reach(u, face) == Face.Reach.INDIRECT
 		"target_status":
 			# Any status the team put on it, or the one named, at least so many stacks (a gate's:
 			# the Suppression Battery's on Brittle, the Backdraft Charge's on 2 Ablating; 22 October).
@@ -1423,9 +1553,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 		"target_unhurt":
 			# The foe stands at its full HP as its hit judged it (the Kite's opener, 11 November).
 			return target != null and target.get("hp_max") != null and int(ctx.get("hp", target.hp)) >= int(target.hp_max)
-		"target_half":
-			# The foe stands at half its HP or less as its hit judged it.
-			return target != null and target.get("hp_max") != null and int(ctx.get("hp", target.hp)) * 2 <= int(target.hp_max)
 		"attacker_status":
 			return target != null and target.get("modifiers") != null and carries_status(target, str(eff.get("status", "")))
 		"ally_present":
@@ -1445,9 +1572,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 			# Ryan, 26 November: Deadeye's "If Sustained Recoil is 3 or more", Quickdraw's Rapid while
 			# it carries Spun Up), read as the use is committed.
 			return u.get("modifiers") != null and stacks_of(u, str(eff.get("status", ""))) >= maxi(1, int(eff.get("stacks", 1)))
-	var w := str(eff.get("when", ""))
-	if w.begins_with("tag_"):
-		return face != null and face.tags.has(w.substr(4))
 	return false
 
 
@@ -1477,6 +1601,67 @@ static func _taking_part(u, trigger: String, face: Face, target = null, ctx: Dic
 				slotted[slot] = out.size()
 			out.append([eff, m])
 	return out
+
+
+# ---------------------------------------------------------------- the readers' four shapes
+
+## Most of what the engine asks of a unit's passives and statuses is one effect kind, read one way
+## over every effect that takes part (_taking_part: live, its trigger firing, its `when` holding
+## for the entry and the target in hand): summed, the largest, whether any, or the first rule's own
+## fields. The readers below each name what they are for and take one of these shapes, so a new
+## rule is a line and never another loop (the skirmish audit's Structure 9, 30 November). `where`
+## holds a reader to the effects whose fields match it ({"value": status_id}, {"stat": "armour"}).
+## Every value a sum counts is read a stack (weight: a timer's once), or once whatever the stacks
+## (`by_stacks` false: the Juggernaut Drive's share).
+static func sum_of(u, trigger: String, effect: String, face: Face = null, target = null, by_stacks: bool = true, where: Dictionary = {}) -> int:
+	var n := 0
+	for pair in _taking_part(u, trigger, face, target):
+		if str(pair[0].get("effect", "")) == effect and _matches(pair[0], where):
+			n += int(pair[0].get("value", 0)) * (weight(pair[1]) if by_stacks else 1)
+	return n
+
+
+## The largest value any live effect of this kind carries, `floor` for none (and an effect that
+## carries no value).
+static func most_of(u, trigger: String, effect: String, face: Face = null, target = null, floor: int = 0) -> int:
+	var n := floor
+	for pair in _taking_part(u, trigger, face, target):
+		if str(pair[0].get("effect", "")) == effect:
+			n = maxi(n, int(pair[0].get("value", floor)))
+	return n
+
+
+## Whether any live effect of this kind takes part.
+static func any_of(u, trigger: String, effect: String, face: Face = null, target = null, where: Dictionary = {}) -> bool:
+	for pair in _taking_part(u, trigger, face, target):
+		if str(pair[0].get("effect", "")) == effect and _matches(pair[0], where):
+			return true
+	return false
+
+
+## The first live effect of this kind, the rule itself with its fields (a forge's magazine, a
+## burrow's piece); {} for none.
+static func first_of(u, trigger: String, effect: String, face: Face = null, target = null) -> Dictionary:
+	for pair in _taking_part(u, trigger, face, target):
+		if str(pair[0].get("effect", "")) == effect:
+			return pair[0]
+	return {}
+
+
+## Does an effect carry every field `where` names at its value: a number as a number (a save's
+## float beside the engine's int), anything else as text.
+static func _matches(eff: Dictionary, where: Dictionary) -> bool:
+	for k in where:
+		if not eff.has(k):
+			return false
+		var got = eff[k]
+		var want = where[k]
+		if (got is int or got is float) and (want is int or want is float):
+			if int(got) != int(want):
+				return false
+		elif str(got) != str(want):
+			return false
+	return true
 
 
 # ---------------------------------------------------------------- queries
@@ -1514,11 +1699,7 @@ static func stat(u, name: String, upto: int = ROUNDS) -> int:
 static func split_of(u, face: Face) -> int:
 	if face == null or not face.is_attack():
 		return 1
-	var n := 1
-	for pair in _taking_part(u, "on_attack", face):
-		if str(pair[0].get("effect", "")) == "split_strikes":
-			n = maxi(n, int(pair[0].get("value", 1)))
-	return n
+	return most_of(u, "on_attack", "split_strikes", face, null, 1)
 
 
 ## An attack after the roll and the keyword rules: adds, then multiplies, then floors, on
@@ -1573,6 +1754,11 @@ static func attack(u, face: Face, dmg: int, heat: int, target = null, ctx: Dicti
 	# The Buzzard's zap, paid for this spend (Skirmish._pay_zap): a flat add beside Empowered's (Ryan,
 	# 18 November: "Put the bonus damage where Empowered goes in the damage calculation").
 	d_add += float(ctx.get("zap", 0))
+	# Caustic Coating's bite (the Cottonmouth's Stalker I, Ryan, 28 November: "Hit: Ignore 1 armour per
+	# stack. Then, if no armour remains, +2 damage"): an add on every hit of a coated weapon, an area's
+	# included, on a foe its pierce leaves no armour; a Ricochet's hit carries nothing of the weapon.
+	if face != null and face.bare_bonus > 0 and target is Foe and not bool(ctx.get("plain", false)) and (target as Foe).armour_for(face) == 0:
+		d_add += float(face.bare_bonus)
 	# The Whip Scorpion's heat scale (Ryan, 23 November: "Deals -50% damage at zero heat to +100% damage
 	# at max heat, scaling linearly"), a multiply after every add (Skirmish.firer_ctx).
 	d_mult *= float(ctx.get("heat_scale", 1.0))
@@ -1737,11 +1923,12 @@ static func granted_keywords(u, face: Face, target = null) -> Array[int]:
 
 
 ## The numbers a live passive's grants give a numbered keyword on this component (`number` on a
-## grant_keyword: the Cottonmouth's drum, Spread 2 at the front rank and Penetrate 2 at the back;
+## grant_keyword: the Cottonmouth's drum, Spread 1 at the front rank and Penetrate 1 at the back;
 ## Ryan, 28 October), keyword -> number, its `when` honoured as the grant's: the grant's number
-## replaces the component's own (Ryan: the drum "forces the weapon into its own shape", so a
-## Spread 1 shell leaves it at the drum's 2, never the higher of the two, "as that's gaming the
-## build"). A grant with no number gives none (an area keyword it adds then says one, as a
+## sets the component's own unless the grant `adds` (added_numbers): a branch's later step
+## stating a keyword anew at its new number (the Hardlight Pulse's Chain 2, then 3). The drum's
+## shots never meet it: the rewrite drops a piece's own Spread and Penetrate first (_rewrite), so
+## its shape is always the grant's alone. A grant with no number gives none (an area keyword it adds then says one, as a
 ## synthetic entry does), and changes nothing on a keyword the component already carries.
 static func granted_numbers(u, face: Face, target = null) -> Dictionary:
 	var out := {}
@@ -2145,17 +2332,19 @@ static func reads_intent(u, face: Face = null) -> bool:
 ## The component as it is right now for this machine: its own entry, unless a live passive
 ## changes its reach or grants it a keyword, in
 ## which case a copy carrying all of it. What the resolver spends, the bot weighs and the
-## screen draws; the die keeps the real one.
-static func effective_face(u, face: Face, target = null) -> Face:
+## screen draws; the die keeps the real one. `carried`, the piece its use carries in (rewritten).
+static func effective_face(u, face: Face, target = null, carried: Face = null) -> Face:
 	if face == null:
 		return null
-	var base := rewritten(u, face)
+	if face.printed != null:
+		face = face.printed   # an entry already made effective starts again from its printed self (Face.printed)
+	var base := rewritten(u, face, carried)
 	var r := effective_reach(u, face)
 	var granted := granted_keywords(u, base, target)
 	if raging(u) and base.component == rage_piece(u) and not base.has(Face.Keyword.INSTANT) and not granted.has(Face.Keyword.INSTANT):
 		granted.append(Face.Keyword.INSTANT)   # the Nemesis's Knuckles of Fury, Instant while it rages (Ryan, 23 November: "When in Rage, it has Instant")
 	var numbers := granted_numbers(u, base, target)
-	# A numbered grant on a keyword the entry already carries sets its number (the drum's shape).
+	# A numbered grant on a keyword the entry already carries sets its number (a step's Chain 3 over its Chain 2).
 	var raised := {}
 	for kw in numbers.keys():
 		if base.has(kw) and int(numbers[kw]) != base.number_of(kw):
@@ -2187,14 +2376,21 @@ static func effective_face(u, face: Face, target = null) -> Face:
 	var named := entry_name(u, base)   # the name a branch's step gives the piece (the Aile Blitzer)
 	# A weapon that empties the hopper strikes once for every Ore it holds (the Bullion Fragmenter).
 	var ore := stacks_of(u, "hopper") if base.empties_hopper else -1
-	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0:
+	# Caustic Coating (the Cottonmouth's Stalker I, Ryan, 28 November): the armour its weapon's hits
+	# pierce, a point a stack, and what each adds where none is left (Foe.armour_for, Effects.attack).
+	var pierced := armour_pierced(u, base, target)
+	var bare := bare_bonus_of(u, base, target)
+	# A reach over every foe carries no area (the rules' Every Foe): the drum's shape and a piece's
+	# own Spread and Penetrate fall away when a passive turns its shots on every foe (Spitter II).
+	var unshaped := r == Face.Reach.EVERY_FOE and (base.has_area() or granted.has(Face.Keyword.CLEAVE) or granted.has(Face.Keyword.PENETRATE))
+	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0 and pierced == 0 and bare == 0 and not unshaped:
 		return face
 	var c := base.duplicate_face() if base == face else base
 	c.reach = r
 	for kw in granted:
 		c.add_keyword(kw)
 		if numbers.has(kw):
-			c.set_number(kw, int(numbers[kw]))   # the grant's own number (the drum's Spread 2)
+			c.set_number(kw, int(numbers[kw]))   # the grant's own number (the drum's Spread 1)
 	for kw in raised.keys():
 		c.set_number(kw, int(raised[kw]))
 	for kw in added.keys():
@@ -2230,7 +2426,58 @@ static func effective_face(u, face: Face, target = null) -> Face:
 		c.power = maxi(0, c.power + more)
 	if ore >= 0:
 		c.strikes = maxi(1, ore) * (c.split if c.split > 1 else 1)
+	if pierced > 0:
+		c.pierces = pierced
+	if bare > 0:
+		c.bare_bonus = bare
+	if unshaped:
+		c.remove_keyword(Face.Keyword.CLEAVE)
+		c.remove_keyword(Face.Keyword.PENETRATE)
+	c.printed = face
 	return c
+
+
+## Does a live effect carry the machine's last used component into its use (carry_last, static: the
+## Cottonmouth's Spitter I, Ryan, 28 November; Skirmish.carried_from)?
+static func carries_last(u) -> bool:
+	return any_of(u, "static", "carry_last")
+
+
+## The strikes a weapon's use makes where only its target would be hit (alone_strikes, static: the
+## Cottonmouth's Stalker II, Ryan, 28 November, "fire as 3x3 instead"), the largest grant's; 0 for none.
+static func alone_strikes(u, face: Face, target = null) -> int:
+	return most_of(u, "static", "alone_strikes", face, target)
+
+
+## What a use whose shape is the other of the last use's gains its machine (shape_switch, static: the
+## Cottonmouth's Stalker I, Ryan, 28 November, "gain 1 Caustic Coating"), as [status id, stacks].
+static func shape_switch_grants(u) -> Array:
+	var out: Array = []
+	for pair in _taking_part(u, "static", null):
+		var eff: Dictionary = pair[0]
+		if str(eff.get("effect", "")) == "shape_switch":
+			out.append([str(eff.get("value", "")), maxi(1, int(eff.get("stacks", 1))) * weight(pair[1])])
+	return out
+
+
+## The armour a weapon's hits pierce (pierce_armour, static: Caustic Coating's, the Cottonmouth's
+## Stalker I, Ryan, 28 November: "Ignore 1 armour per stack"), a point a stack, its `when` honoured.
+static func armour_pierced(u, face: Face, target = null) -> int:
+	if face == null or not face.is_weapon():
+		return 0
+	var n := 0
+	for pair in _taking_part(u, "static", face, target):
+		if str(pair[0].get("effect", "")) == "pierce_armour":
+			n += maxi(0, int(pair[0].get("value", 0))) * weight(pair[1])
+	return n
+
+
+## What each hit of a weapon adds on a foe its pierce leaves no armour (bare_bonus, static: Caustic
+## Coating's "Then, if no armour remains, +2 damage"), once whatever the stacks: the largest grant's.
+static func bare_bonus_of(u, face: Face, target = null) -> int:
+	if face == null or not face.is_weapon():
+		return 0
+	return most_of(u, "static", "bare_bonus", face, target)
 
 
 ## What a live effect adds to a weapon's own printed number (add_power, static, scoped to its piece
@@ -2239,51 +2486,56 @@ static func effective_face(u, face: Face, target = null) -> Face:
 static func power_added(u, face: Face, target = null) -> int:
 	if face == null or not face.is_weapon():
 		return 0
-	var n := 0
-	for pair in _taking_part(u, "static", face, target):
-		if str(pair[0].get("effect", "")) == "add_power":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return n
+	return sum_of(u, "static", "add_power", face, target)
 
 
 ## Does a live effect make this weapon's blows ignore armour (ignore_armour, static, its `when`
 ## honoured: the Wild Boar's Juggernaut Drive, waiting on the machine as a state its next weapon
 ## spends)?
 static func grants_ignore_armour(u, face: Face, target = null) -> bool:
-	for pair in _taking_part(u, "static", face, target):
-		if str(pair[0].get("effect", "")) == "ignore_armour":
-			return true
-	return false
+	return any_of(u, "static", "ignore_armour", face, target)
 
 
 ## Does a live effect make this weapon's blows pass a Barrier (ignore_barrier, static, its `when`
 ## honoured: the Cassowary's Deadeye I, "Ignore Armour and Barrier")?
 static func grants_ignore_barrier(u, face: Face, target = null) -> bool:
-	for pair in _taking_part(u, "static", face, target):
-		if str(pair[0].get("effect", "")) == "ignore_barrier":
-			return true
-	return false
+	return any_of(u, "static", "ignore_barrier", face, target)
 
 
 ## Does a live effect make this entry's damage past a kill spill into the foe behind (spillover,
 ## static, its `when` honoured: the Overrun Gearing's)?
 static func grants_spill(u, face: Face, target = null) -> bool:
-	for pair in _taking_part(u, "static", face, target):
-		if str(pair[0].get("effect", "")) == "spillover":
-			return true
-	return false
+	return any_of(u, "static", "spillover", face, target)
 
 
 ## An entry spent at a foe as a live rewrite fires it (the Cottonmouth's Adaptive Munitions Drum,
 ## Ryan's go of 19 October): every weapon and debuff leaves as the drum's shot, its number flat, its reach and its heat
-## the rewrite's, one blow, its tag added, and its keywords, rules and other tags kept. Any
-## other entry, or none, is the face itself. Read first, under every other passive's change.
-static func rewritten(u, face: Face) -> Face:
+## the rewrite's, one blow, its tag added, and its keywords, rules and other tags kept but its own
+## Spread and Penetrate (the drum's shape is the shot's whole). Any other entry, or none, is the
+## face itself. Read first, under every other passive's change. `carried` is the piece a use
+## carries in (Spitter I's, Skirmish.carried_from): a weapon or a debuff, appended as its form to a
+## use that fires as a weapon, every match merged (Face.merge_from), before the drum makes it the shot.
+static func rewritten(u, face: Face, carried: Face = null) -> Face:
 	face = piece_form(u, face)
 	if face == null or not face.is_attack():
 		return face
-	# Read alone, never through every static effect's gate: a reach condition asks the reach,
-	# and the reach asks this (so a rewrite never keys on reach, as set_reach never does).
+	var shot := _drum(u, face)
+	# Spitter I's carry ("Weapons Gain: If the last used component was a weapon or debuff, and had a
+	# different name than this component, add its keywords and unique effects to this one"): onto a
+	# use that fires as a weapon, the drum's shot of a debuff among them, merged in before the drum
+	# makes it the shot.
+	var from := piece_form(u, carried)
+	if from != null and from.is_attack() and shot.is_weapon():
+		face = face.duplicate_face()
+		face.merge_from(from)
+		shot = _drum(u, face)
+	return shot
+
+
+## The entry as a live rewrite fires it (rewrite_weapon, the drum's), or the entry itself. Read alone,
+## never through every static effect's gate: a reach condition asks the reach, and the reach asks
+## this (so a rewrite never keys on reach, as set_reach never does).
+static func _drum(u, face: Face) -> Face:
 	for m in live(u):
 		for eff in m.effects:
 			if str(eff.get("trigger", "")) != "static" or str(eff.get("effect", "")) != "rewrite_weapon":
@@ -2341,6 +2593,11 @@ static func _rewrite(face: Face, eff: Dictionary) -> Face:
 		c.reach = rr
 	c.heat = maxi(0, int(eff.get("heat", c.heat)))
 	c.strikes = 1
+	# The drum's shape is the shot's whole (Ryan, 28 October: "it forces the weapon into its own shape";
+	# 29 November: "the drum should always be ignoring those"): a piece's own Spread and Penetrate fall
+	# away, and the drum's grants lay its shape by the rank aimed at.
+	c.remove_keyword(Face.Keyword.CLEAVE)
+	c.remove_keyword(Face.Keyword.PENETRATE)
 	var tag := str(eff.get("tag", ""))
 	if not tag.is_empty() and not c.tags.has(tag):
 		c.tags.append(tag)
@@ -2349,15 +2606,34 @@ static func _rewrite(face: Face, eff: Dictionary) -> Face:
 
 ## Does a gated keyword land on this foe (the stock pass's engine, 22 October)? A keyword with
 ## no gate always does; a gated one (the face's `gates`, keyword name to condition) where the
-## condition holds on the foe, read through the effects' conditions with the foe in hand. The
-## spend reads it before its own riders, so a gate never opens on what the same spend lays.
+## condition holds on the foe, read through the effects' conditions with the foe in hand; one with
+## further lines (a merge's, Face.extra_lines) where any of its lines would. The spend reads it
+## before its own riders, so a gate never opens on what the same spend lays.
 static func gate_holds(u, f: Face, kw: int, foe) -> bool:
-	if f == null or f.gates.is_empty():
-		return true
-	var g = f.gates.get(Face.KEYWORD_NAMES.get(kw, ""), null)
-	if not (g is Dictionary):
-		return true
-	return _holds(u, g, f, foe)
+	return f == null or not f.has(kw) or landing_face(u, f, foe).has(kw)
+
+
+## The entry as its keywords land on this foe: itself where none carries a condition; else a copy,
+## each keyword at the sum of its lines whose condition holds there (its own line and a merge's
+## further ones, Face.keyword_lines), gone where none does, and no condition left on it. The hit
+## judges it once, before it lands (Skirmish._judge), so a use never opens its own gate.
+static func landing_face(u, f: Face, foe) -> Face:
+	if f == null or (f.gates.is_empty() and f.extra_lines.is_empty()):
+		return f
+	var sums := {}
+	for line in f.keyword_lines():
+		var k := int(line["keyword"])
+		if (line["gate"] as Dictionary).is_empty() or _holds(u, line["gate"], f, foe):
+			sums[k] = int(sums.get(k, 0)) + int(line["number"])
+	var c := f.duplicate_face()
+	for k in f.keywords:
+		if not sums.has(k):
+			c.remove_keyword(k)
+		elif Face.NUMBER_FIELDS.has(k):
+			c.set_number(k, int(sums[k]))
+	c.gates = {}
+	c.extra_lines = []
+	return c
 
 
 ## A gate in words, for the hold's line ("on a foe carrying Brittle").
@@ -2378,11 +2654,11 @@ static func gate_text(g) -> String:
 	return str(g.get("when", ""))
 
 
-## Does a foe carry a status the team put on it (FOE_STATUSES)? Numbed and its own buffs
+## Does a foe carry a status the team put on it (TEAM_MARKS)? Numbed and its own buffs
 ## never count.
 static func carries_status(f, which: String = "") -> bool:
 	for m in live(f):
-		if (which.is_empty() and FOE_STATUSES.has(m.id)) or (not which.is_empty() and m.id == which):
+		if (which.is_empty() and TEAM_MARKS.has(m.id)) or (not which.is_empty() and m.id == which):
 			return true
 	return false
 
@@ -2421,34 +2697,35 @@ static func extra_stacks(u, status_id: String, heat: int) -> int:
 	return maxi(0, n)
 
 
+## What a foe's blows are multiplied by from its statuses (multiply_attack, static: Inverted
+## Polarity's half), each status once, so a timer's clock never compounds it; Foe.damage_of rounds
+## the blow down after its adds.
+static func foe_attack_scale(f) -> float:
+	var k := 1.0
+	for pair in _taking_part(f, "static", null):
+		if str(pair[0].get("effect", "")) == "multiply_attack":
+			k *= float(pair[0].get("value", 1.0))
+	return k
+
+
 ## What a foe's blows gain from its statuses (add_attack, static; a Empowered foe), per stack.
 static func foe_attack_bonus(f) -> int:
-	var n := 0
-	for pair in _taking_part(f, "static", null):
-		if str(pair[0].get("effect", "")) == "add_attack":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return n
+	return sum_of(f, "static", "add_attack")
 
 
 ## What a foe's armour gains from its statuses (add_stat armour, static; a braced foe), per
 ## stack. A foe has no base dictionary, so this is its half of `stat`.
 static func foe_armour_bonus(f) -> int:
-	var n := 0
-	for pair in _taking_part(f, "static", null):
-		var eff: Dictionary = pair[0]
-		if str(eff.get("effect", "")) == "add_stat" and str(eff.get("stat", "")) == "armour":
-			n += int(eff.get("value", 0)) * weight(pair[1])
-	return n
+	return sum_of(f, "static", "add_stat", null, null, true, {"stat": "armour"})
 
 
 ## The form a machine seals into (seal_form, static; the Polar Bear's Lockdown, 20 October):
 ## {"armour": the armour Sealed grants, "heat": what it runs hotter at the end of each turn}, the
 ## status's own numbers (23 November), when a live passive lets the machine seal, else empty.
 static func seal_form(u) -> Dictionary:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "seal_form":
-			return {"armour": status_value_static("sealed", "add_stat"), "heat": int(STATUS["sealed"].get("seal_heat", 0))}
-	return {}
+	if not any_of(u, "static", "seal_form"):
+		return {}
+	return {"armour": status_value_static("sealed", "add_stat"), "heat": int(STATUS["sealed"].get("seal_heat", 0))}
 
 
 ## The value a status's static effect of this name carries (Sealed's armour).
@@ -2488,10 +2765,7 @@ static func is_sealed(u) -> bool:
 ## Whether no hunter ever picks this machine as its prey (never_hunted, static; the Prairie
 ## Dog's, bible section 7, the cars).
 static func never_hunted(u) -> bool:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "never_hunted":
-			return true
-	return false
+	return any_of(u, "static", "never_hunted")
 
 
 ## Actions a turn on the battlefield this machine has past the one every machine has
@@ -2500,11 +2774,7 @@ static func never_hunted(u) -> bool:
 ## any machine (Ryan, 13 November: "Dingo doesn't act twice"; his line for it, "May move and act
 ## twice during each turn of the map phase").
 static func extra_actions(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "extra_action":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return maxi(0, n)
+	return maxi(0, sum_of(u, "static", "extra_action"))
 
 
 ## The machine has just lost hull to a blow, a bite or its own overheat: every on_hull_damage
@@ -2592,8 +2862,7 @@ static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary
 						# A machine's Regenerating is the status in a machine's words, shield (the Buzzard's
 						# Sustain, 18 November); a foe's is hit points.
 						var def: Dictionary = regenerating_mech() if id == "regenerating" and not (who is Foe) else STATUS[id]
-						var decay := status_decay(def)
-						var m := stack(who, def, status_scope(def), "passive:" + str(pair[1].id), n, decay)
+						var m := stack(who, def, status_scope(def), "passive:" + str(pair[1].id), n)
 						if m != null and not (out["statuses"] as Array).has(m.name):
 							(out["statuses"] as Array).append(m.name)
 	return out
@@ -2722,11 +2991,7 @@ static func store_cap(u, id: String) -> int:
 ## Honey Badger's Ore Hopper, Ryan, 20 November: "Any weapon, only on Damage, not just strike"),
 ## 0 when nothing fills it. A weapon that empties the hopper puts none in.
 static func hopper_fill(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "fill_hopper":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return n
+	return sum_of(u, "static", "fill_hopper")
 
 
 ## The armour `loads` of Ore in this machine's hopper are worth (hopper_plate, static: `value` once
@@ -2754,7 +3019,7 @@ static func add_loads(u, n: int) -> int:
 		n = mini(n, cap - banked(u, "hopper"))
 	if n <= 0:
 		return 0
-	stack(u, STATUS["hopper"], SKIRMISH, "mech", n, DECAY_NONE)
+	stack(u, STATUS["hopper"], SKIRMISH, "mech", n)
 	_plate(u)
 	return n
 
@@ -2781,18 +3046,14 @@ static func _plate(u) -> void:
 		var m := make(STATUS["ore_plate"], SKIRMISH, "store:hopper")
 		if m != null:
 			m.stacks = want
-			m.decay = DECAY_NONE
+			m.decay = status_decay(STATUS["ore_plate"])
 			grant(u, m)
 
 
 ## Free rerolls of this machine's own die each round, on top of the team's (free_reroll,
 ## static; the Trim Tabs module's, the Clydesdale's Battery Director's until its batteries).
 static func free_rerolls(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "free_reroll":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return maxi(0, n)
+	return maxi(0, sum_of(u, "static", "free_reroll"))
 
 
 ## A machine's Regenerating: the status in the machine's own words, the one rule on either body:
@@ -2810,22 +3071,14 @@ static func regenerating_mech() -> Dictionary:
 ## The shield a point of heat gained stands up on this machine (shield_per_heat, on_heat_gain; the
 ## Storm Petrel's Hardlight Generator since 17 November): the bot's and the die's read of the hook.
 static func shield_per_heat(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "on_heat_gain", null):
-		if str(pair[0].get("effect", "")) == "shield_per_heat":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return maxi(0, n)
+	return maxi(0, sum_of(u, "on_heat_gain", "shield_per_heat"))
 
 
 ## The most of the team's unspent rerolls this machine banks at the round's end (bank_rerolls,
 ## static, its value the cap; the Giant Petrel's Maverick's Playbook, Ryan's go of 21 October,
 ## built 30 October); 0 for a machine that banks none.
 static func bank_cap(u) -> int:
-	var cap := 0
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "bank_rerolls":
-			cap = maxi(cap, int(pair[0].get("value", 0)))
-	return cap
+	return most_of(u, "static", "bank_rerolls")
 
 
 ## What this machine's passives do to an ally it shields (on_shield_granted; the Puffin's
@@ -2841,49 +3094,31 @@ static func shield_granted(u, ally, amount: int) -> Dictionary:
 ## read before the spend: the fire is the spend's own (Skirmish._pull_heat). 0 for a machine that
 ## pulls none.
 static func granted_pull(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "on_buff_granted", null):
-		if str(pair[0].get("effect", "")) == "pull_heat":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return maxi(0, n)
+	return maxi(0, sum_of(u, "on_buff_granted", "pull_heat"))
 
 
 ## The heat an ally this machine shields would shed (on_shield_granted vent_heat), for the
 ## bot to weigh a shield spend on an ally by.
 static func granted_vent(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "on_shield_granted", null):
-		if str(pair[0].get("effect", "")) == "vent_heat":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return maxi(0, n)
+	return maxi(0, sum_of(u, "on_shield_granted", "vent_heat"))
 
 
 ## Hull this machine pays for every component it spends (hull_per_spend, static; the
 ## Tithe Coupling), like a volatile bite: shield and armour never see it.
 static func hull_per_spend(u) -> int:
-	var n := 0
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "hull_per_spend":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return maxi(0, n)
+	return maxi(0, sum_of(u, "static", "hull_per_spend"))
 
 
 ## Does the pipeline hold an injured component short of destruction (the Honey Badger's)?
 static func no_destroy(u, face: Face) -> bool:
-	for pair in _taking_part(u, "on_injury", face):
-		if str(pair[0].get("effect", "")) == "no_destroy":
-			return true
-	return false
+	return any_of(u, "on_injury", "no_destroy", face)
 
 
 ## How many hardpoints a battery of this machine's folded die holds (fold_die, static; the
 ## Clydesdale's, Ryan, 11 November): its die is two batteries of that many, one up at a time; 0
 ## for a die that does not fold.
 static func folds_die(u) -> int:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "fold_die":
-			return maxi(0, int(pair[0].get("value", 0)))
-	return 0
+	return maxi(0, int(first_of(u, "static", "fold_die").get("value", 0)))
 
 
 ## The burrow a machine takes in its reboot's place (burrow, static; the Mole's, Ryan, 16
@@ -2892,10 +3127,7 @@ static func folds_die(u) -> int:
 ## numbers are the statuses' own (24 November): Burrowed's armour and what each turn under opens
 ## with (burrowed_number), Momentum's cap (store_cap).
 static func burrow_rule(u) -> Dictionary:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "burrow":
-			return pair[0]
-	return {}
+	return first_of(u, "static", "burrow")
 
 
 static func burrows(u) -> bool:
@@ -3014,17 +3246,14 @@ static func stowed_entries(u, die) -> Array:
 static func turn_die(u) -> bool:
 	if remove(u, "changed_over"):
 		return false
-	stack(u, STATUS["changed_over"], BATTLE, "changeover", 1, DECAY_NONE)
+	stack(u, STATUS["changed_over"], BATTLE, "changeover", 1)
 	return true
 
 
 ## Does this machine's die step instead of rolling (the Cassowary's Syntropy Cylinder, Ryan, 26
 ## November: "On Roll: Move instead to the next component in slot order")?
 static func steps_die(u) -> bool:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "step_die":
-			return true
-	return false
+	return any_of(u, "static", "step_die")
 
 
 ## The store this machine's weapon hits charge (hit_charge, static: the Cassowary's Syntropy
@@ -3050,10 +3279,7 @@ static func charge_full(u) -> bool:
 ## the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill: Restore Spun Up if
 ## consumed")?
 static func restores_on_kill(u, status_id: String) -> bool:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "restore_on_kill" and str(pair[0].get("value", "")) == status_id:
-			return true
-	return false
+	return any_of(u, "static", "restore_on_kill", null, null, {"value": status_id})
 
 
 ## What the stacks a spend at a foe lays are multiplied by, through
@@ -3138,13 +3364,10 @@ static func purge(u, n: int = 1) -> Array[String]:
 	return out
 
 
-## The marks the team lays on foes (28 October), what a Ward turns away (a stun it turns in
-## Skirmish._suppress): never Numbed (the buff nothing removes), never Guarded or a buff. A foe's
-## cleanse takes these and the stun (cleansed_marks, 26 November).
-const TEAM_MARKS := ["ablating", "brittled", "cryoed", "vitriol", "shocked", "exposure", "webbed", "paradox", "mine", "pinned", "seared", "sapped", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen", "sonic_needle"]
-
-
-## How many of the team's marks a foe carries, each status one mark.
+## How many of the team's marks a foe carries (TEAM_MARKS, the stun among them: Ryan, 26 November,
+## "Change the cleanse to remove suppress, I never approved that", so a cleanser who acts before a
+## stunned ally frees it to act), each status one mark: whom a cleanser picks. Numbed is a buff and
+## stays, and so does Guarded.
 static func team_marks(u) -> int:
 	var n := 0
 	for id in TEAM_MARKS:
@@ -3153,26 +3376,11 @@ static func team_marks(u) -> int:
 	return n
 
 
-## What a foe's cleanse takes off its own: every mark the team laid and the stun (Ryan, 26 November:
-## "Change the cleanse to remove suppress, I never approved that"), so a cleanser who acts before a
-## stunned ally frees it to act. Numbed is a buff and stays; the Ward's marks stay TEAM_MARKS.
-static func cleansed_marks() -> Array:
-	return TEAM_MARKS + ["suppressed"]
-
-
-## How many of what a foe's cleanse takes this unit carries: whom a cleanser picks.
-static func cleanse_marks(u) -> int:
-	var n := 0
-	for id in cleansed_marks():
-		if has(u, id):
-			n += 1
-	return n
-
-
-## A foe's cleanse: every mark the team laid on it goes, and its stun. Returns the names that went.
+## A foe's cleanse: every mark the team laid on it goes, its stun among them. Returns the names that
+## went, in the table's order.
 static func clear_marks(u) -> Array[String]:
 	var gone: Array[String] = []
-	for id in cleansed_marks():
+	for id in TEAM_MARKS:
 		if has(u, id):
 			remove(u, id)
 			gone.append(str(STATUS[id]["name"]))
@@ -3201,11 +3409,7 @@ static func blow_heat(u, hull_hit: bool) -> int:
 ## a hit's (on_struck), hull lost to anything (on_hull_damage), a blow of its own blocked whole
 ## (on_blocked).
 static func heat_on(u, trigger: String) -> int:
-	var n := 0
-	for pair in _taking_part(u, trigger, null):
-		if str(pair[0].get("effect", "")) == "gain_heat":
-			n += int(pair[0].get("value", 0)) * weight(pair[1])
-	return n
+	return sum_of(u, trigger, "gain_heat")
 
 
 ## Is this machine raging (the Nemesis's Rage, 23 November)?
@@ -3236,10 +3440,7 @@ static func immune_to(u, passive: Dictionary) -> bool:
 ## 23 November: "The only component available is Knuckles of Fury"), a component id; "" for a
 ## machine with no rage form.
 static func rage_piece(u) -> String:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "rage_form":
-			return str(pair[0].get("piece", ""))
-	return ""
+	return str(first_of(u, "static", "rage_form").get("piece", ""))
 
 
 ## The heat scale on a machine's damage (heat_scale, static: the Whip Scorpion's, Ryan, 23
@@ -3247,11 +3448,11 @@ static func rage_piece(u) -> String:
 ## held past the maximum, his of the same day: "Hold"): its multiple at `heat` of `heat_max`,
 ## `cold` percent at no heat to `hot` percent at the maximum. 1 for a machine with none.
 static func heat_damage_multiple(u, heat: int, heat_max: int) -> float:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "heat_scale":
-			var k := clampf(float(heat) / float(maxi(1, heat_max)), 0.0, 1.0)
-			return lerpf(float(pair[0].get("cold", 100)), float(pair[0].get("hot", 100)), k) / 100.0
-	return 1.0
+	var eff := first_of(u, "static", "heat_scale")
+	if eff.is_empty():
+		return 1.0
+	var k := clampf(float(heat) / float(maxi(1, heat_max)), 0.0, 1.0)
+	return lerpf(float(eff.get("cold", 100)), float(eff.get("hot", 100)), k) / 100.0
 
 
 ## What a hit on this machine is multiplied by at `heat` of `heat_max` (hot_hits, static: the Whip
@@ -3260,13 +3461,9 @@ static func heat_damage_multiple(u, heat: int, heat_max: int) -> float:
 ## rides Overheated pays the plain burn): its `value` while its heat stands over half its maximum, 1
 ## otherwise or with none. A foe's hit reads it; its burn, a tick, a bite and a price in hull do not.
 static func hot_hits(u, heat: int, heat_max: int) -> int:
-	var n := 1
 	if heat * 2 <= heat_max:
-		return n
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "hot_hits":
-			n = maxi(n, int(pair[0].get("value", 1)))
-	return n
+		return 1
+	return most_of(u, "static", "hot_hits", null, null, 1)
 
 
 ## The piece a machine's reboot fires first (reboot_piece, static: the Whip Scorpion's Heliographic
@@ -3274,17 +3471,11 @@ static func hot_hits(u, heat: int, heat_max: int) -> int:
 ## 'Death Ray' when holding its die"; "The death ray does it's thing when used, then the Scorpion
 ## reboots"), a component id, and the word the REBOOT control wears for it; "" for none.
 static func reboot_piece(u) -> String:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "reboot_piece":
-			return str(pair[0].get("piece", ""))
-	return ""
+	return str(first_of(u, "static", "reboot_piece").get("piece", ""))
 
 
 static func reboot_label(u) -> String:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "reboot_piece":
-			return str(pair[0].get("label", ""))
-	return ""
+	return str(first_of(u, "static", "reboot_piece").get("label", ""))
 
 
 ## The kinds a piece is on this machine, in the engine's words (Ryan, 26 October: "Face type is
@@ -3375,10 +3566,7 @@ static func disable_entry(u, index: int, source: String, until_round: int) -> Mo
 ## points a charge (`value`), its cap in charges (`cap`), the points a kill by its own guns
 ## gives (`kill`); empty for a machine that musters nothing.
 static func muster_rule(u) -> Dictionary:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "muster":
-			return pair[0]
-	return {}
+	return first_of(u, "static", "muster")
 
 
 ## The machine's forge rule (static forge, the Musk Ox's Desublimation Forge, 21 October): its
@@ -3386,10 +3574,7 @@ static func muster_rule(u) -> Dictionary:
 ## (`per_round`), the heat an ammo stands for (`per_heat`), and what a vent (`vent`) and a shield
 ## (`shield`) it spends on itself reload; empty for a machine that forges nothing.
 static func forge_rule(u) -> Dictionary:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "forge":
-			return pair[0]
-	return {}
+	return first_of(u, "static", "forge")
 
 
 ## The heat a weapon's or a debuff's spend would make that a foe's debuff adds (Scorched's extra, a
@@ -3418,10 +3603,7 @@ static func ammo_price(u, face: Face) -> int:
 ## Does this machine carry its neighbours when it moves on the map (static carry, the Swallowtail's
 ## Muster Deck, 21 October)?
 static func carries(u) -> bool:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "carry":
-			return true
-	return false
+	return any_of(u, "static", "carry")
 
 
 ## The charges the machine's Muster holds right now (a store, which nothing a foe does takes).
@@ -3435,10 +3617,7 @@ static func muster_charges(u) -> int:
 ## Does a kill of its own recharge this machine's shield whole (on_kill refill_shield, the Kite's
 ## Disabled Weapon Regulators since 11 November)? The bot's read of a kill's worth.
 static func refills_on_kill(u) -> bool:
-	for pair in _taking_part(u, "on_kill", null):
-		if str(pair[0].get("effect", "")) == "refill_shield":
-			return true
-	return false
+	return any_of(u, "on_kill", "refill_shield")
 
 
 ## Does the machine act twice a round, once with a weapon and once with equipment (static
@@ -3450,10 +3629,7 @@ static func refills_on_kill(u) -> bool:
 ## sends nothing but itself (Ryan: "rapid does not consume any of the spends"). While its die is
 ## in play it may reboot (Skirmish.can_reboot). The machine's own rule and no keyword.
 static func one_of_each(u) -> bool:
-	for pair in _taking_part(u, "static", null):
-		if str(pair[0].get("effect", "")) == "one_of_each":
-			return true
-	return false
+	return any_of(u, "static", "one_of_each")
 
 
 ## The damage of the Mine this machine leaves on a foe with every spend of its weapons and
@@ -3486,10 +3662,7 @@ static func dark_rounds(u, index: int, round: int) -> int:
 
 
 static func is_entry_disabled(u, index: int) -> bool:
-	for pair in _taking_part(u, "status", null):
-		if str(pair[0].get("effect", "")) == "disable_entry" and int(pair[0].get("value", -1)) == index:
-			return true
-	return false
+	return any_of(u, "status", "disable_entry", null, null, {"value": index})
 
 
 ## Is the entry switched off by something a cleanse clears (a foe's disable), rather than by
@@ -3526,17 +3699,16 @@ static func grant_buff(u, status_id: String, stacks: int, source: String, until_
 static func grant_def(u, def: Dictionary, stacks: int, source: String, until_round: int) -> Modifier:
 	# One that ends as its side's next turn begins (Armoured) is held until then, whoever grants
 	# it and whatever round the grant names: its end is the turn's opening, no round's.
-	if status_decay(def) == DECAY_ROUND:
-		return stack(u, def, SKIRMISH, source, stacks, DECAY_ROUND)
-	if status_decay(def) == DECAY_BREAK:
-		return stack(u, def, SKIRMISH, source, stacks, DECAY_BREAK)   # held until its machine's shield breaks (Hardened Light)
-	if decays_to_zero(def):
-		return stack(u, def, SKIRMISH, source, stacks, status_decay(def))
+	# ... or until its machine's shield breaks (Hardened Light), or runs down to nothing on its own
+	# clock (Empowered, halving): the status's own, for the skirmish.
+	if status_decay(def) == DECAY_ROUND or status_decay(def) == DECAY_BREAK or decays_to_zero(def):
+		return stack(u, def, SKIRMISH, source, stacks)
 	# One a use spends (Spun Up, spent whole by the next weapon; a primer, a stack a weapon
 	# fired) lasts until then, across turns; one that lasts the fight (Ricochet) until the fight
-	# ends or its own rule takes it.
+	# ends or its own rule takes it: its own clock again, none.
 	if def.has("spent_by") or lasts_the_fight(def):
-		return stack(u, def, SKIRMISH, source, stacks, DECAY_NONE)
+		return stack(u, def, SKIRMISH, source, stacks)
+	# Any other is timed: through the end of `until_round`, no clock of its own running.
 	return stack(u, def, ROUNDS, source, stacks, DECAY_NONE, until_round)
 
 
@@ -3545,9 +3717,9 @@ static func grant_def(u, def: Dictionary, stacks: int, source: String, until_rou
 ## the same entry corrupted again stacks up. Cleansable.
 static func corrupt_entry(u, index: int, source: String, n: int = 1) -> Modifier:
 	var def: Dictionary = STATUS["corrupted"]
-	var status := {"id": "corrupted_%d" % index, "name": def["name"], "description": filled(str(def["description"]), def["effects"]),
+	var status := {"id": "corrupted_%d" % index, "name": def["name"], "description": filled(str(def["description"]), def["effects"]), "decay": def["decay"],
 		"tags": (def["tags"] as Array).duplicate(), "effects": [{"trigger": "status", "effect": "corrupt_entry", "value": index}]}
-	return stack(u, status, SKIRMISH, source, n, DECAY_NONE)
+	return stack(u, status, SKIRMISH, source, n)
 
 
 static func corrupt_stacks(u, index: int) -> int:
@@ -3619,7 +3791,7 @@ static func effect_text(eff: Dictionary) -> String:
 			var kw := Face.keyword_from_name(str(v))
 			body = "gains %s" % (Face.keyword_label(kw) if kw > 0 else str(v))
 			if eff.has("number"):
-				body += " %d" % int(eff["number"])   # a numbered grant says its number (the drum's Spread 2)
+				body += " %d" % int(eff["number"])   # a numbered grant says its number (the drum's Spread 1)
 		"self_status":
 			var sn := str(STATUS.get(str(eff.get("status", "")), {}).get("name", str(eff.get("status", ""))))
 			body = "spent on a foe, lays %s %s on its own machine%s%s" % [sn, vs, " for each foe it reaches" if bool(eff.get("per_foe", false)) else "", (", up to %d" % int(eff["cap"])) if int(eff.get("cap", 0)) > 0 else ""]
@@ -3643,6 +3815,8 @@ static func effect_text(eff: Dictionary) -> String:
 		"reboot_piece": body = "its reboot fires its %s first" % str(eff.get("piece", "")).replace("_", " ")
 		"gain_heat": body = "+%s heat" % vs
 		"hit_heat": body = "+%s heat for each hit" % vs
+		"move_drone": body = "every weapon it uses on a Sprite moves its Enforcer to that use's target"
+		"multiply_attack": body = "its blows ×%s, rounded down" % vs
 		"burrow": body = "it burrows in its reboot's place: Burrowed, armour +%d, its die rolls its %s alone, and each turn under regains %d shield, cools %d and gains %d Momentum, up to %d" % [status_value_static("burrowed", "add_stat"), str(eff.get("piece", "")).replace("_", " "), burrowed_number("shield"), burrowed_number("cool"), burrowed_number("momentum"), int(STATUS["momentum"].get("cap", 0))]
 		"immune": body = "immune to %s" % str(STATUS.get(str(eff.get("value", "")), {}).get("name", str(eff.get("value", ""))))
 		"momentum":
@@ -3692,7 +3866,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"corrupt_bite": body = "bites its owner %s a stack when its entry is spent" % vs
 		"cool_hitter": body = "a weapon's hit on it cools the hitter %s heat a stack" % vs
 		"paradox":
-			body = "a foe gains a Paradox stack for every stack of another debuff it gains; at %d or more every stack is consumed and it is Suppressed" % int(STATUS["paradox"].get("count", 5))   # Paradox's own count (27 November)
+			body = "a foe gains a Paradox stack each time it gains a debuff other than Paradox or Suppressed, however many stacks; at %d or more every stack is consumed and it is Suppressed" % int(STATUS["paradox"].get("count", 5))   # Paradox's own count (27 November); an application a stack (Ryan, 30 November)
 		"add_stacks":
 			body = "every stack this machine applies is %s deeper" % vs
 			if int(eff.get("per_heat", 0)) > 0:
@@ -3722,15 +3896,12 @@ static func effect_text(eff: Dictionary) -> String:
 		"on_foe_killed": lead = "for each foe that falls in its fight: "
 		"on_damage": lead = "after a spend of its weapons that damaged a foe: "
 	match str(eff.get("when", "")):
-		"reach_direct": lead += "direct attacks: "
-		"reach_indirect": lead += "indirect attacks: "
 		"target_status":
 			# The status named, where one is (the Polar Bear's Lockdown: foes carrying Cryo), else any.
 			var want := str(eff.get("status", ""))
 			lead += ("foes carrying %s: " % str(STATUS[want]["name"])) if STATUS.has(want) else "foes carrying a status: "
 		"target_no_intent": lead += "foes showing no intent on this machine: "
 		"target_unhurt": lead += "unhurt foes: "
-		"target_half": lead += "foes at half their HP or less: "
 		"attacker_status":
 			var st := str(eff.get("status", ""))
 			lead += "blows from foes carrying %s: " % (str(STATUS[st]["name"]) if STATUS.has(st) else (st.capitalize() if not st.is_empty() else "a status"))
@@ -3787,7 +3958,7 @@ static func explain(u, face: Face) -> Array[String]:
 				# A condition on the target is shown as a rule (its lead says when), since
 				# the row has no target in hand.
 				var w := str(eff.get("when", ""))
-				var on_target := w in ["target_status", "target_no_intent", "target_rank", "target_unhurt", "target_half"]
+				var on_target := w in ["target_status", "target_no_intent", "target_rank", "target_unhurt"]
 				if w == "target_rank" and not str(eff.get("reach", "")).is_empty():
 					on_target = effective_reach(u, face) == Face.reach_from_name(str(eff["reach"]))   # the Ram Frame's read: Direct entries only
 				if _usable(u, m, name) and (on_target or _holds(u, eff, face)):

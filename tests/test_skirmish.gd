@@ -521,7 +521,7 @@ func test_machine_targets_are_the_components_to_set() -> void:
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(own.describe(), "shield 10 (self only)", "the restriction reads on the entry")
+	assert_eq(own.describe(), "shield 10 (Self only)", "the restriction reads on the entry")
 	assert_eq(sk.machine_targets_for(sk.mechs[0], own).size(), 1, "a self-only shield offers one target")
 	assert_false(sk.assign(0, sk.mechs[1]), "and refuses an ally")
 	assert_true(sk.assign(0, null), "self is fine")
@@ -569,7 +569,7 @@ func test_ablating_ticks_down_on_a_foe() -> void:
 	var g: Foe = sk.front[0]
 	assert_eq(g.hp, 60, "took 30 on hit")
 	assert_eq(g.ablate_stacks(), 3, "three stacks of Ablating: the Ablate's number, not the blow's")
-	assert_eq(torch.describe(), "30 ablate 3", "the entry shows the number")
+	assert_eq(torch.describe(), "30 Ablate 3", "the entry shows the number")
 	sk.end_round()
 	assert_eq(g.hp, 57, "burn ticked for 3: three stacks of one")
 	assert_eq(g.ablate_stacks(), 2, "one stack consumed")
@@ -593,7 +593,7 @@ func test_a_blow_grows_with_its_targets_missing_hull() -> void:
 	sk.begin()
 	sk.start_round()
 	var pol := Policy.make(Policy.GREEDY)
-	assert_eq(pol.expected_damage(sk.mechs[0], gun, hurt), 25.0, "the bot reads 25")
+	assert_eq(pol.expected_damage(sk, sk.mechs[0], gun, hurt), 25.0, "the bot reads 25")
 	sk.assign(0, sk.front[0])
 	assert_eq(hurt.hp, 105, "and 25 lands")
 
@@ -604,7 +604,7 @@ func test_an_emptying_entry_says_what_it_does_and_round_trips() -> void:
 	# Ryan, 20 November: the Bullion Fragmenter empties the hopper, a strike an Ore (its engine in
 	# tests/test_badger.gd).
 	var gun := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "empties_hopper": true})
-	assert_eq(gun.describe(), "2 a strike for every Ore it empties", "the entry says what it does")
+	assert_eq(gun.describe(), "2 · Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits. Cannot be used without Ore.", "the entry says what it does")
 	assert_true(gun.has_unique_rule(), "a rule printed on the entry: the star chip")
 	assert_false(gun.is_debuff(), "a weapon")
 	assert_true(Face.from_dict(gun.to_dict()).empties_hopper, "it round-trips")
@@ -617,7 +617,7 @@ func test_a_bracing_entry_armours_its_owner_until_its_sides_next_turn_begins() -
 	# sides"): the armour stands through the enemy's turn and goes as the next round opens.
 	var sk := Skirmish.new(1)
 	var plow := Face.from_dict({"kind": "attack", "reach": "direct", "power": 10, "braces": 10})
-	assert_eq(plow.describe(), "10 braces ×10", "the entry says what it does")
+	assert_eq(plow.describe(), "10 · Resolve: Gain 10 Armoured.", "the entry says what it does")
 	assert_true(plow.has_unique_rule(), "a rule printed on the entry: the star chip")
 	assert_eq(Face.from_dict(plow.to_dict()).braces, 10, "it round-trips")
 	var m := _mech("A", Die.single(plow), 0, 200)
@@ -1373,8 +1373,8 @@ func test_every_blow_meets_the_shield_and_then_the_armour() -> void:
 func test_a_weapon_that_ignores_armour_takes_nothing_off_for_it() -> void:
 	var gun := Face.attack(20, L)
 	gun.ignores_armour = true
-	assert_true(gun.describe().contains("ignores Armour"), "the entry says it: %s" % gun.describe())
-	assert_true(gun.rule_phrases().has("ignores Armour") and gun.has_unique_rule(), "a printed rule: the star, and its line on the hold")
+	assert_true(gun.describe().contains("Ignores Armour"), "the entry says it: %s" % gun.describe())
+	assert_true(gun.rule_phrases().has("Ignores Armour") and gun.has_unique_rule(), "a printed rule: the star, and its line on the hold")
 	assert_true(Face.from_dict(gun.to_dict()).ignores_armour and gun.duplicate_face().ignores_armour, "and it survives a save and a copy")
 	assert_true(Face.keyword_from_name("breach") <= 0, "Breach is no keyword")
 	var sk := Skirmish.new(1)
@@ -1386,7 +1386,7 @@ func test_a_weapon_that_ignores_armour_takes_nothing_off_for_it() -> void:
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_eq(sk.shown_number(ms, gun, plate), 20, "the forecast shows the whole blow")
-	var outcomes := Policy.make(Policy.GREEDY).damage_outcomes(ms, gun, plate)
+	var outcomes := Policy.make(Policy.GREEDY).damage_outcomes(sk, ms, gun, plate)
 	assert_eq(int(outcomes[0][0]), 20, "and the bot reads it whole")
 	assert_true(sk.assign(0, plate), "fired")
 	assert_eq(plate.hp, 80, "the armour took none of it")
@@ -1423,7 +1423,7 @@ func test_a_gated_suppress_lands_only_where_its_gate_holds() -> void:
 	sk.begin()
 	sk.start_round()
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_HALF)
-	assert_true(gun.describe().contains("(on a foe carrying Brittle)"), "the hold's line says where it lands: %s" % gun.describe())
+	assert_true(gun.describe().contains("(on a Sprite carrying Brittle)"), "the hold's line says where it lands: %s" % gun.describe())
 	assert_true(gun.has_unique_rule(), "a gate is a printed rule, the star")
 	assert_eq(sk.shut_gates(sk.mechs[0], gun, plain), [K.SUPPRESS] as Array[int], "over a foe with no Brittle the chip is struck")
 	assert_true(sk.shut_gates(sk.mechs[0], gun, marked).is_empty(), "over a foe carrying Brittle it is lit")
@@ -1541,7 +1541,7 @@ func test_strikes_are_separate_blows_with_their_own_rolls_and_procs() -> void:
 	assert_eq(sk.front[0].ablate_stacks(), 3, "each blow procs burn on its own: three stacks, where one thirty would give two")
 	assert_eq(sk.mechs[0].heat, 20, "heat is paid once per use, not per strike")
 	assert_eq(sk.last_roll["final"], 30, "the screen sees the total")
-	assert_eq(gun.describe(), "10 ×3 ablate 1 (+20 heat)", "described as a burst")
+	assert_eq(gun.describe(), "10 ×3 Ablate 1 (+20 Heat)", "described as a burst")
 	assert_eq(Face.from_dict(gun.to_dict()).strikes, 3, "strikes survive content round-trip")
 
 
@@ -1560,28 +1560,28 @@ func test_a_melee_tag_reaches_as_direct_does() -> void:
 	assert_true(plain.size() > 1, "the front and an exposed back")
 
 
-func test_static_set_reach_sends_a_tagged_component_to_direct() -> void:
+func test_static_set_reach_sends_a_named_piece_to_direct() -> void:
 	var sk := Skirmish.new(3)
 	var mortar := Face.attack(30, I)
 	var m := _mech("A", Die.of([mortar, Face.attack(30, I)]), 0, 100)
 	m.grant_passive({"id": "rs", "name": "RS", "description": "", "effects": [
-		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "when": "reach_direct"},
-		{"trigger": "static", "effect": "set_reach", "value": "direct", "when": "tag_siege"}]})
+		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "entry": "siege_mortar"},
+		{"trigger": "static", "effect": "set_reach", "value": "direct", "entry": "siege_mortar"}]})
 	sk.add_mech(m)
 	sk.add_foes([_ghoul(200), _archer(200)])
 	sk.begin()
 	sk.start_round()
 	sk.mechs[0].face_index = 1
-	assert_eq(sk.targets_for(0).size(), 2, "an untagged mortar reaches both ranks")
-	sk.mechs[0].die.faces[0].tags = ["siege"] as Array[String]
+	assert_eq(sk.targets_for(0).size(), 2, "a mortar of another piece reaches both ranks")
+	sk.mechs[0].die.faces[0].component = "siege_mortar"
 	sk.mechs[0].face_index = 0
 	var f := sk.mechs[0].face()
-	assert_true(f.tags.has("siege") and f.reach == Face.Reach.INDIRECT, "tagged; the component itself is untouched")
+	assert_true(f.component == "siege_mortar" and f.reach == Face.Reach.INDIRECT, "the piece named; the component itself is untouched")
 	assert_eq(sk.reach_of(sk.mechs[0], f), Face.Reach.DIRECT, "but read through the passive it is direct")
 	assert_eq(sk.shown_face(sk.mechs[0], f).reach, Face.Reach.DIRECT, "and the screen shows it as direct")
 	assert_eq(sk.targets_for(0).size(), 1, "so it reaches only the front")
 	sk.assign(0, sk.front[0])
-	assert_eq(sk.front[0].hp, 167, "30 at 1.1 is 33: the direct bonus follows the effective reach")
+	assert_eq(sk.front[0].hp, 167, "30 at 1.1 is 33: the piece's bonus lands with its reach")
 	var saved: Array = m.modifiers
 	m.modifiers = []
 	assert_eq(sk.reach_of(sk.mechs[0], f), Face.Reach.INDIRECT, "take the passive away (suppressed, or an ally reading it) and the reach is its own again")
@@ -1778,7 +1778,7 @@ func test_charged_supercooled_and_primed_ride_the_weapon_fired_as_its_keywords()
 	assert_false("\n".join(sk.log).contains("cashes Cryo"), "no cash on the fire's own frost")
 	assert_eq([Effects.stacks_of(m, "charged"), Effects.stacks_of(m, "supercooled"), Effects.stacks_of(m, "primed")], [0, 1, 1], "a stack of each spent, one fire")
 	var hit_line := sk.log.filter(func(l: String) -> bool: return l.begins_with("A hits revenant"))
-	assert_true(not hit_line.is_empty() and hit_line[0].contains("shock") and hit_line[0].contains("cryo 1"), "the hit's line names the keywords the fire carried: %s" % str(hit_line))
+	assert_true(not hit_line.is_empty() and hit_line[0].contains("Shock") and hit_line[0].contains("Cryo 1"), "the hit's line names the keywords the fire carried: %s" % str(hit_line))
 	assert_false(sk.shown_face(ms, gun).has(K.SHOCK), "the Charged spent, the die shows the gun plain of it")
 	sk.end_round()
 	sk.start_round()
@@ -2346,12 +2346,12 @@ func test_the_die_screen_explains_what_applies_to_a_component() -> void:
 	var u := Unit.mech(0, "A", Vector2i.ZERO)
 	var mortar := Face.attack(30, I)
 	u.grant_passive({"id": "rs", "name": "Reinforced Skeleton", "description": "", "effects": [
-		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "when": "reach_direct"},
-		{"trigger": "static", "effect": "set_reach", "value": "direct", "when": "tag_siege"}]})
-	assert_true(Effects.explain(u, mortar).is_empty(), "nothing applies to an untagged mortar")
-	mortar.tags = ["siege"] as Array[String]
+		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "entry": "siege_mortar"},
+		{"trigger": "static", "effect": "set_reach", "value": "direct", "entry": "siege_mortar"}]})
+	assert_true(Effects.explain(u, mortar).is_empty(), "nothing applies to a mortar of another piece")
+	mortar.component = "siege_mortar"
 	var notes := Effects.explain(u, mortar)
-	assert_eq(notes.size(), 2, "tagged: the reach change and the direct bonus both apply")
+	assert_eq(notes.size(), 2, "the piece named: the reach change and the bonus both apply")
 	assert_true(notes[0].contains("reach becomes direct (Reinforced Skeleton)") or notes[1].contains("reach becomes direct (Reinforced Skeleton)"), "the reach change names its source")
 	assert_eq(Effects.effect_text({"trigger": "on_injury", "effect": "no_destroy", "value": 1}), "on an injury: components are never destroyed", "effects read as sentences")
 
@@ -2717,7 +2717,7 @@ func test_cleanse_clears_what_foes_did_and_not_a_cooldown() -> void:
 	Effects.disable_entry(b, 0, "foe:x", sk.round + 1)
 	Effects.stack(b, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "foe:x", 3, Effects.DECAY_TURN)
 	Effects.stack(b, Effects.STATUS["scorched"], Effects.SKIRMISH, "foe:x", 2, Effects.DECAY_TURN_ALL)
-	assert_eq(scrubber.describe(), "shield 10 cleanse", "the keyword reads on the entry")
+	assert_eq(scrubber.describe(), "shield 10 Cleanse", "the keyword reads on the entry")
 	assert_true(sk.assign(0, sk.mechs[1]), "the shield is spent on B")
 	assert_eq(b.shield, 15, "shielded")
 	assert_eq(Effects.corrupt_stacks(b, 0), 0, "corruption gone")
@@ -2790,7 +2790,7 @@ func test_stacks_a_hot_machine_applies_run_deeper() -> void:
 	sk.mechs[0].heat = 45
 	sk.assign(0, sk.front[0])
 	assert_eq(Effects.stacks_of(g, "ablating"), 1 + 2, "at 45 heat the same burn is two deeper, two whole steps of 20 (the first round's stack burned off at the ghoul's turn)")
-	assert_true(sk.log[sk.log.size() - 2].contains("runs hot: +2 Ablate"), "and the log says so: %s" % sk.log[sk.log.size() - 2])
+	assert_true("\n".join(sk.log).contains("runs hot: +2 Ablate"), "and the log says so")
 	# A buff on an ally is deepened the same way; Numbed from a suppress is not.
 	var s2 := Skirmish.new(2)
 	var buff := Face.buff("primed", 1, 1)
@@ -2873,10 +2873,12 @@ func test_a_sprites_barrier_waits_for_a_hit_that_would_deal_damage() -> void:
 	assert_eq(foe.hp, hp, "and that hit deals nothing")
 
 
-## The Pocket Paradox as a meter (Ryan, 10 October): a foe gains Paradox for each other status
-## it gains, once a spend however many strikes or stacks; at the count it is Suppressed and
-## the Paradox clears. Paradox is a status, never decays, and never feeds itself. Its count is
-## Paradox's own (27 November: a status's numbers are its own), read here.
+## The Pocket Paradox as a meter (Ryan, 10 October; an application a stack since 30 November: "When
+## any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains
+## 1 Paradox"): a foe gains a Paradox each time a lay gains it a debuff, however many stacks; at the
+## count it is Suppressed and the Paradox clears. Paradox is a status, never decays, and never feeds
+## itself, nor does a Suppressed. Its count is Paradox's own (27 November: a status's numbers are its
+## own), read here.
 func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	var count := int(Effects.STATUS["paradox"]["count"])
 	assert_true(count > 4, "the test's spends lay four stacks short of the count")
@@ -2895,13 +2897,16 @@ func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	assert_eq(Effects.paradox(m), [1, count] as Array[int], "a stack a debuff stack, Paradox's own count to trip")
 	assert_eq(sk.paradox_count(), count, "the team's count")
 	sk.assign(0, g)
-	assert_eq(Effects.stacks_of(g, "paradox"), 4, "three strikes of Ablate 1 are three stacks and the Shock a fourth (11 November: a stack a stack)")
+	assert_eq(Effects.stacks_of(g, "paradox"), 4, "three strikes of Ablate 1 are three applications and the Shock a fourth, its later strikes finding it held")
 	assert_false(g.is_suppressed(), "not yet")
 	sk._foe_gained_status(g, "paradox")
 	assert_eq(Effects.stacks_of(g, "paradox"), 4, "Paradox never feeds itself")
 	sk._foe_gained_status(g, "numbed")
 	assert_eq(Effects.stacks_of(g, "paradox"), 4, "nor Numbed, the foe's own buff")
-	sk._foe_gained_status(g, "ablating", count - 4)
+	sk._foe_gained_status(g, "ablating", 9)
+	assert_eq(Effects.stacks_of(g, "paradox"), 5 if count > 5 else 0, "one lay of nine stacks: one Paradox")
+	for i in range(count - 5):
+		sk._foe_gained_status(g, "ablating")
 	assert_true(g.is_suppressed(), "the count trips it: its past self knocks it out")
 	assert_eq(Effects.stacks_of(g, "paradox"), 0, "the Paradox clears, and the Suppressed it caused added none")
 	assert_eq(Effects.stacks_of(g, "numbed"), 0, "Numbed lands as it recovers, not as the stun does")
@@ -2927,10 +2932,10 @@ func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	s2.start_round()
 	s2.assign(0, g2)
 	assert_true(g2.is_suppressed(), "the weapon's suppress landed")
-	assert_eq(Effects.stacks_of(g2, "paradox"), 1, "and it counts as a status gained")
+	assert_eq(Effects.stacks_of(g2, "paradox"), 0, "and feeds no Paradox: no Suppressed does")
 	Effects.remove(g2, "numbed")   # no resistance, so the trip is certain
-	s2._foe_gained_status(g2, "ablating", count - 2)
-	s2._foe_gained_status(g2, "shocked")
+	for i in range(count):
+		s2._foe_gained_status(g2, "ablating")
 	assert_eq(Effects.stacks_of(g2, "paradox"), 0, "tripped, and the meter is spent on a foe already suppressed")
 	assert_true("\n".join(s2.log).contains("already suppressed"), "the trip was wasted on it")
 	assert_eq(Effects.stacks_of(g2, "numbed"), 0, "and numbed it no further")
@@ -2949,8 +2954,8 @@ func test_the_paradox_meter_knocks_a_foe_out_at_its_count() -> void:
 	s3.begin()
 	s3.start_round()
 	s3.assign(0, g3)
-	assert_eq(Effects.stacks_of(g3, "paradox"), 3, "Ablate 1 deepened to two stacks, two Paradox, deepened to three")
-	assert_true(Effects.effect_text({"trigger": "on_foe_status", "effect": "paradox"}).begins_with("a foe gains a Paradox stack for every stack of another debuff it gains; at %d or more every stack is consumed and it is Suppressed" % count), "reads as a sentence, at Paradox's own count")
+	assert_eq(Effects.stacks_of(g3, "paradox"), 2, "Ablate 1 deepened to two stacks, one application, its Paradox deepened to two")
+	assert_true(Effects.effect_text({"trigger": "on_foe_status", "effect": "paradox"}).begins_with("a foe gains a Paradox stack each time it gains a debuff other than Paradox or Suppressed, however many stacks; at %d or more every stack is consumed and it is Suppressed" % count), "reads as a sentence, at Paradox's own count")
 
 ## A foe carrying a status (the Susceptibility Tensor's condition, 10 October) means what the
 ## team put on it: never Numbed, a resistance, and never the foe's own buffs.
@@ -2980,8 +2985,8 @@ func test_a_buff_component_grants_its_status_through_the_round() -> void:
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(coil.describe(), "Empowered ×10", "the entry names the status and its stacks")
-	assert_eq(coil.number_text(), "×10", "the die shows the stacks")
+	assert_eq(coil.describe(), "Empowered 10", "the entry names the status and its stacks, \"Name N\" (rule 16)")
+	assert_eq(coil.number_text(), "10", "the die shows the stacks, a plain number: \"×\" only means times")
 	assert_true(coil.on_machines() and coil.is_equipment(), "a buff is equipment, spent on a machine")
 	assert_true(sk.assign(0, sk.mechs[1]), "spent on B")
 	assert_eq(Effects.stacks_of(b, "overcharged"), 10, "ten stacks on B")
@@ -3065,7 +3070,7 @@ func test_a_volatile_spend_bites_hull_past_shield_and_armour() -> void:
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(fist.describe(), "30 (-10 hull)", "the cost reads on the entry as the heat does")
+	assert_eq(fist.describe(), "30 (-10 Hull)", "the cost reads on the entry as the heat does")
 	assert_false(fist.to_dict().has("keywords") and Array(fist.to_dict()["keywords"]).has("volatile"), "and is no keyword")
 	assert_eq(sk.pending_volatile(sk.mechs[0]), 10, "spending it costs the 10 hull it says")
 	var pv: Dictionary = sk.preview_round(0, sk.front[0])["mechs"][0]
@@ -3076,7 +3081,7 @@ func test_a_volatile_spend_bites_hull_past_shield_and_armour() -> void:
 	assert_eq(m.hull, 90, "the bite lands on the hull as the entry is spent, past shield and armour")
 	assert_eq(m.shield, 40, "the shield never saw it")
 	assert_eq(sk.front[0].hp, 470, "and the component still does its work")
-	assert_true("\n".join(sk.log).contains("A: 30 (-10 hull) costs hull 10"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A: 30 (-10 Hull) costs hull 10"), "the log says so")
 	assert_eq(sk.pending_volatile(sk.mechs[0]), 0, "a spent die costs nothing more")
 
 
@@ -3139,14 +3144,14 @@ func test_a_shield_cost_is_paid_first_and_locks_the_entry_while_the_shield_is_sh
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(lance.describe(), "30 (-15 shield)", "the cost reads on the entry")
+	assert_eq(lance.describe(), "30 (-15 Shield)", "the cost reads on the entry")
 	assert_false(sk.shield_short(sk.mechs[0], lance), "40 shield pays 15")
 	assert_false(sk.shown_face(sk.mechs[0], lance).short, "and the die shows it payable")
 	assert_true(sk.can_assign(0, sk.front[0]), "playable")
 	assert_true(sk.assign(0, sk.front[0]), "spent")
 	assert_eq(m.shield, 25, "the shield paid it first")
 	assert_eq(sk.front[0].hp, 470, "and the component did its work")
-	assert_true("\n".join(sk.log).contains("A: 30 (-15 shield) costs shield 15"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A: 30 (-15 Shield) costs shield 15"), "the log says so")
 	# Short of it, the entry cannot be played.
 	var s2 := Skirmish.new(1)
 	var m2 := _mech("B", Die.single(lance), 40, 100)
@@ -3398,7 +3403,7 @@ func test_a_lure_turns_every_foe_the_entry_reaches_on_the_spender_for_the_round(
 	sk.add_foes([_ghoul(500, 10), _ghoul(500, 10), _ghoul(500, 10), _archer(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(klaxon.describe(), "indirect lure spread", "the keyword reads on the entry")
+	assert_eq(klaxon.describe(), "Indirect Lure Spread", "the keyword reads on the entry")
 	for f in sk.field_foes():
 		f.target = sk.mechs[1]   # every foe on the glass, whatever the dice said
 	# Spent on the middle ghoul: the spread reaches its neighbours, so the whole front turns;
@@ -3560,7 +3565,7 @@ func test_spillover_carries_the_damage_past_a_kill_into_the_foe_behind() -> void
 	sk.add_foes([_ghoul(20, 10), _ghoul(500, 10), _archer(500, 10), _archer(10, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(ram.describe(), "50 " + Templates.say("rule.spills"), "the rule reads on the entry, in words: no keyword names it")
+	assert_eq(ram.describe(), "50 · " + Templates.say("rule.spills"), "the rule reads on the entry, in words, set off by a dot: no keyword names it")
 	# Find the column with the weak ghoul in front and see who stands behind it.
 	var col := 0 if sk.front[0].hp == 20 else 1
 	var behind: Foe = sk.back[col]
@@ -3827,7 +3832,7 @@ func test_a_vent_on_fire_attack_fires_the_heat_into_the_blow_and_empties_the_gau
 	sk.begin()
 	sk.start_round()
 	sk.mechs[0].heat = 47
-	assert_eq(cannon.describe(), "20 vents all, +10 per 10 heat", "the entry says what it does")
+	assert_eq(cannon.describe(), "20 · Commit: Reduce Heat to 0. +10 damage per 10 Heat vented.", "the entry says what it does")
 	assert_eq(cannon.to_dict()["power_per_heat"], 10, "and round-trips")
 	assert_eq(sk.heat_bonus(sk.mechs[0], cannon), 40, "four tens of heat: +40")
 	assert_eq(int(sk.preview_round(0, sk.front[0])["mechs"][0]["heat_after"]), 0, "the round preview with the die in hand sees the gauge emptied")
@@ -3990,7 +3995,7 @@ func test_an_instant_entry_rolls_again_itself_included_and_nothing_switches_off(
 	var jab := Face.attack(10, L, [K.INSTANT])
 	jab.heat = 1
 	assert_false(jab.has_unique_rule(), "a keyword, never the star")
-	assert_eq(jab.describe(), "10 instant (+1 heat)", "and it says so")
+	assert_eq(jab.describe(), "10 Instant (+1 Heat)", "and it says so")
 	var sk := Skirmish.new(3)
 	var m := _mech("A", Die.single(jab), 0, 200)
 	sk.add_mech(m)
@@ -4878,7 +4883,7 @@ func test_a_foes_special_action_is_picked_by_weight_and_shows_its_kind() -> void
 	rng.seed = 1
 	var specials := 0
 	for i in range(400):
-		g.choose_action(rng)
+		g.choose_from(g.actions, rng)
 		if not g.attacks():
 			specials += 1
 	assert_true(specials > 60 and specials < 140, "about one pick in four is the special: %d of 400" % specials)
@@ -4998,7 +5003,7 @@ func test_a_foes_armour_comes_off_every_blow_but_never_a_burn() -> void:
 	assert_true("\n".join(sk.log).contains("(armour -%d)" % (2 * first.armour)), "the log says what the armour took: %s" % sk.log[sk.log.size() - 1])
 	# Armour read by the bot too: the expected damage is what gets past it.
 	var pol := Policy.make(Policy.GREEDY)
-	assert_eq(pol.expected_damage(sk.mechs[0], burst, second), float(2 * (15 - second.armour)), "the bot reads the armour")
+	assert_eq(pol.expected_damage(sk, sk.mechs[0], burst, second), float(2 * (15 - second.armour)), "the bot reads the armour")
 	# A blow smaller than the armour does nothing; a burn ignores it.
 	var tap := Face.attack(5, L, K.ABLATE)
 	var s2 := Skirmish.new(1, 1)
@@ -5118,7 +5123,7 @@ func test_a_shocking_weapon_leaves_a_charge_its_own_blow_never_spends() -> void:
 	sk.add_foes([g1, g2])
 	sk.begin()
 	sk.start_round()
-	assert_eq(tesla.describe(), "20 shock spread 10", "the keywords read on the entry, Spread's number with it")
+	assert_eq(tesla.describe(), "20 Shock Spread 10", "the keywords read on the entry, Spread's number with it")
 	assert_true(sk.assign(0, sk.front[0]), "A punches the first ghoul")
 	assert_eq(sk.front[0].hp, 480, "the blow itself lands plain")
 	assert_true(Effects.has(sk.front[0], "shocked") and Effects.has(sk.front[1], "shocked"), "and every foe it reached is Shocked, the spread's neighbour too")
@@ -5666,7 +5671,9 @@ func test_an_immune_foe_takes_no_stun_and_a_move_it_is_immune_through_is_not_tur
 	assert_false(walker.is_suppressed(), "and its stun lands nothing")
 	assert_eq(Effects.stacks_of(walker, "numbed"), 0, "with no Numbed for it: nothing was resisted")
 	assert_true("\n".join(sk.log).contains("is immune"), "the log says why: %s" % sk.log[sk.log.size() - 1])
-	assert_false(sk._suppress(walker, null, true), "a web's burst stuns it no more than a die does")
+	sk._round_over = true   # a web bursts as the round ends
+	assert_false(sk._suppress(walker), "a web's burst stuns it no more than a die does")
+	sk._round_over = false
 	var hull := a.hull + b.hull
 	sk.end_round()
 	assert_eq(hull - (a.hull + b.hull), 10, "it strikes, as the foe beside it does")
@@ -6337,7 +6344,7 @@ func test_a_standing_phased_is_carried_on_by_itself_or_a_phased_ally_alone() -> 
 ## A foe's state as its own side's moves change it: its HP, its Armoured, Ward, Primed, Undying and
 ## Empowered, the marks a cleanse lifts, and whether it still stands on the field.
 func _side_state(f: Foe) -> Array:
-	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.cleanse_marks(f), f.rank]
+	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.team_marks(f), f.rank]
 
 
 ## A foe's own side reaches a Phased foe no more than ours reaches a Phased machine: a mend, a
@@ -6627,7 +6634,10 @@ func test_a_swallow_aimed_at_a_machine_phased_at_once_picks_again_as_any_attack(
 		assert_true(picked != null and picked != sk.mechs[0], "the swallower's pick moves off it, as any foe's does (a squad of %d)" % squad)
 		sk.end_round()
 		assert_false(Skirmish.is_swallowed(sk.mechs[0]), "the machine that faded is not taken (a squad of %d)" % squad)
-		assert_eq(Skirmish.is_swallowed(picked), squad == 3, "the machine its pick moved to is, while another stands in its reach (a squad of %d)" % squad)
+		# The last machine in the fight is the one a swallow spares, its reach aside (Ryan, 30 November:
+		# "last in the fight should be last in the fight, not last in reach"): the Phased machine stands in
+		# the fight, so in a squad of two the one its pick moved to is taken too.
+		assert_true(Skirmish.is_swallowed(picked), "the machine its pick moved to is, the Phased one still in the fight (a squad of %d)" % squad)
 
 
 func test_a_stun_at_0_holds_the_counted_move_a_round() -> void:
@@ -6698,20 +6708,26 @@ func test_a_cleanse_after_a_heal_lands_on_the_foe_it_mended() -> void:
 	sk.add_foes([hurt, marked, healer])
 	sk.begin()
 	hurt.hp = 50
-	Effects.stack(hurt, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1)
+	# A mark on no clock (Cryo), so what the cleanse lifts is the cleanse's doing and never the
+	# clock's: a Brittle 1 would halve away as the foes' turn opened, before the Cure acted.
+	Effects.stack(hurt, Effects.STATUS["cryoed"], Effects.SKIRMISH, "mech", 1)
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 4)
 	Effects.stack(marked, Effects.STATUS["cryoed"], Effects.SKIRMISH, "mech", 2)
 	sk.start_round()
 	assert_eq(sk.cleanse_target(healer), marked, "a cleanse of its own would find the most marked")
 	sk.end_round()
 	assert_eq(hurt.hp, 70, "the most hurt is mended")
-	assert_false(Effects.has(hurt, "brittled"), "and the same foe is cleansed")
+	assert_false(Effects.has(hurt, "cryoed"), "and the same foe is cleansed")
 	assert_true(Effects.has(marked, "brittled") and Effects.has(marked, "cryoed"), "the more marked foe keeps its marks: one patient a Cure")
-	# With nobody hurt the heal mends nobody, and the cleanse goes by its own rule.
+	# With nobody hurt the move drew no pick as the round opened, and the enemy's turn never picks
+	# again (Ryan, 26 November: "Intents pick their target at round start"; a move that drew none
+	# holds none), so its cleanse lifts nothing: the Cure is one move with one pick, the heal's.
 	hurt.hp = hurt.hp_max
 	sk.start_round()
+	assert_true(healer.ally_pick == null, "nobody hurt: the Cure drew no pick")
 	sk.end_round()
-	assert_false(Effects.has(marked, "cryoed"), "no patient, so the step is a cleanse like any: the most marked")
+	assert_true(Effects.has(marked, "cryoed"), "no patient, so the cleanse that follows the heal lifts nothing: one pick a move")
+	assert_true("\n".join(sk.log).contains("none of its own carries a mark"), "and the log says so")
 
 
 ## The one fall that pays the team (the Lich's, Ryan's yes of 17 November: "Killed, every foe it
@@ -6923,7 +6939,7 @@ func test_the_die_over_a_guarded_core_shows_nothing_and_the_bot_values_nothing()
 	assert_true(Effects.has(core, "guarded"), "guarded")
 	assert_eq(sk.shown_number(ms, ms.face(), core), 0, "the die shows nothing over it")
 	var best := 0.0
-	for o in Policy.make(Policy.GREEDY).damage_outcomes(ms, ms.face(), core):
+	for o in Policy.make(Policy.GREEDY).damage_outcomes(sk, ms, ms.face(), core):
 		best = maxf(best, float(o[0]))
 	assert_eq(best, 0.0, "and the bot values hitting it at nothing")
 	Effects.remove(core, "guarded")
@@ -7429,14 +7445,14 @@ func test_a_packs_survivors_are_its_own_and_a_split_is_no_kill_but_a_half_is() -
 	assert_true(half != null and half.content_id == "gel_half" and sk.twin_of(half) != null, "its two halves stand in its slot")
 	assert_eq(half.pack_id, sq.id, "under its pack")
 	assert_eq(sk.survivors_for(sq), 1, "but the pack's own left is the one Gel: halves never come back as Gels")
-	assert_eq(sk.kills_for(sq), 0, "the Gel's split is no kill: it goes on as its halves (Ryan, 8 November)")
+	assert_eq(kills_for(sk, sq), 0, "the Gel's split is no kill: it goes on as its halves (Ryan, 8 November)")
 	sk.end_round()
 	sk.start_round()
 	assert_true(sk.assign(0, half), "a half falls")
 	assert_eq(sk.survivors_for(sq), 1, "the pack's own unchanged")
-	assert_eq(sk.kills_for(sq), 1, "the half is a kill")
+	assert_eq(kills_for(sk, sq), 1, "the half is a kill")
 	var copy := SaveGame.clone_skirmish(sk)
-	assert_eq(copy.kills_for(copy.packs[0]), 1, "and the tally survives the save's round trip")
+	assert_eq(kills_for(copy, copy.packs[0]), 1, "and the tally survives the save's round trip")
 
 
 ## The Gel's pair (Ryan, 26 October: the halves "should exist as a pair taking the place of one
@@ -7727,13 +7743,13 @@ func test_a_weapons_blow_of_0_takes_the_foes_brittle_before_its_armour() -> void
 		var pol := Policy.make(Policy.GREEDY)
 		if weapon == "debuff":
 			assert_eq(sk.shown_number(ms, shown, g), 0, "a debuff shows none, Brittle or not")
-			assert_eq(pol.expected_damage(ms, shown, g), 0.0, "and the bot reads none")
+			assert_eq(pol.expected_damage(sk, ms, shown, g), 0.0, "and the bot reads none")
 			assert_true(sk.assign(0, g), "the debuff spent")
 			assert_eq(g.hp, 100, "and it deals nothing")
 		else:
 			assert_eq(shown.number_text(), "1", "a 1 halved is 1, never below one")
 			assert_eq(sk.shown_number(ms, shown, g), 3, "over the foe a strike shows its 1 and the 3 Brittle, the armour off")
-			assert_eq(pol.expected_damage(ms, shown, g), 6.0, "and the bot reads both strikes")
+			assert_eq(pol.expected_damage(sk, ms, shown, g), 6.0, "and the bot reads both strikes")
 			assert_true(sk.assign(0, g), "the gun spent")
 			assert_eq(g.hp, 94, "each strike of 1 takes the Brittle, then loses the armour: 3 twice")
 
@@ -7938,7 +7954,7 @@ func test_a_web_on_a_foe_the_team_suppressed_strips_its_numbed_and_still_catches
 	assert_true(mid.is_suppressed(), "the one beside it is held for this turn")
 
 
-func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_and_at_the_burst() -> void:
+func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_alone() -> void:
 	var meter := {"id": "loop", "name": "Pocket Paradox", "description": "", "effects": [
 		{"trigger": "on_foe_status", "effect": "paradox", "value": 5}]}
 	var sk := Skirmish.new(1, 2)
@@ -7962,7 +7978,7 @@ func test_a_second_web_changes_nothing_and_a_web_feeds_the_paradox_at_the_spend_
 	assert_eq(Effects.stacks_of(g, "paradox"), 1, "and nothing gained from the second")
 	sk.end_round()
 	assert_true(g.is_suppressed(), "the burst held it")
-	assert_eq(Effects.stacks_of(g, "paradox"), 2, "the burst's Suppressed counts as the Suppress keyword's: the meter counts it too")
+	assert_eq(Effects.stacks_of(g, "paradox"), 1, "the burst's Suppressed feeds nothing, as no Suppressed does (30 November)")
 
 
 func test_a_webs_stun_takes_the_rounds_move_and_the_count_runs_on() -> void:
@@ -8223,7 +8239,7 @@ func test_its_weapons_hit_a_foe_carrying_cryo_one_harder_on_the_strike_that_cash
 func test_a_weapons_hit_cashes_a_foes_cryo_for_the_hitters_cooling() -> void:
 	var sk := Skirmish.new(1)
 	var flinger := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["lure", "rapid", "cryo"], "heat": 5, "cryo": 1})
-	assert_eq(flinger.describe(), "indirect lure rapid cryo 1 (+5 heat)", "the entry says its stacks")
+	assert_eq(flinger.describe(), "Indirect Lure Rapid Cryo 1 (+5 Heat)", "the entry says its stacks")
 	assert_eq(Face.from_dict(flinger.to_dict()).cryo, 1, "the number round-trips")
 	var a := _mech("A", Die.of([flinger, Face.shield(20)]), 0, 200)
 	var b := _mech("B", Die.single(Face.attack(10, L, [], 5)), 40, 100)
@@ -8451,7 +8467,7 @@ func test_a_ward_turns_away_every_rider_for_the_round() -> void:
 	assert_eq(m.hull, 90, "the damage landed")
 	assert_eq(Effects.stacks_of(m, "scorched"), 0, "no scorch")
 	assert_eq(Effects.corrupt_stacks(m, 0), 0, "no corruption")
-	assert_true("\n".join(sk.log).contains("the Ward turns storm's riders away"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A's Ward turns storm's riders away"), "the log says so")
 	assert_true(Effects.has(m, "ward"), "it stands past the round's end")
 	sk.start_round()
 	assert_false(Effects.has(m, "ward"), "and its next turn's start takes it")
@@ -8516,7 +8532,7 @@ func test_a_ward_turns_away_a_specials_riders_and_one_at_every_machine_passes_a_
 func test_a_printed_cooldown_darkens_its_entry_for_the_rounds_it_says() -> void:
 	var gun := Face.attack(10, L)
 	gun.cooldown = 1
-	assert_eq(gun.describe(), "10 cooldown 1", "the entry says its cooldown")
+	assert_eq(gun.describe(), "10 Cooldown 1", "the entry says its cooldown")
 	assert_false(gun.has_unique_rule(), "a cost, its clock along the die's foot, never the star (2 November)")
 	var sk := Skirmish.new(1)
 	var m := _mech("A", Die.of([gun, Face.attack(10, L)]), 40, 100)
@@ -8551,7 +8567,7 @@ func test_a_printed_cooldown_darkens_its_entry_for_the_rounds_it_says() -> void:
 func test_rapid_switches_its_entry_off_for_the_round_and_prints_nothing() -> void:
 	var zap := Face.attack(10, L, [K.RAPID])
 	assert_eq(zap.cooldown_rounds(), 0, "Rapid prints no cooldown: its switch-off is the keyword's")
-	assert_eq(zap.describe(), "10 rapid", "and says none")
+	assert_eq(zap.describe(), "10 Rapid", "and says none")
 	assert_false(zap.has_unique_rule(), "a keyword, never the star")
 	var sk := Skirmish.new(1)
 	var m := _mech("A", Die.of([zap, Face.attack(10, L)]), 40, 100)
@@ -8571,7 +8587,7 @@ func test_rapid_switches_its_entry_off_for_the_round_and_prints_nothing() -> voi
 	# A Rapid piece may print a cooldown on top: the rounds it sits out after.
 	var slow := Face.attack(10, L, [K.RAPID])
 	slow.cooldown = 1
-	assert_eq(slow.describe(), "10 rapid cooldown 1", "said as the piece's")
+	assert_eq(slow.describe(), "10 Rapid Cooldown 1", "said as the piece's")
 	var s1 := Skirmish.new(1)
 	var p := _mech("C", Die.of([slow, Face.attack(10, L)]), 40, 100)
 	s1.add_mech(p)
@@ -8589,7 +8605,7 @@ func test_rapid_switches_its_entry_off_for_the_round_and_prints_nothing() -> voi
 	assert_false(Effects.is_entry_disabled(p, 0), "lit the round after")
 	# Two copies chain, each dark once spent, its heat paid every spend.
 	var hot := Face.from_dict({"kind": "attack", "reach": "direct", "power": 10, "keywords": ["rapid"], "heat": 5})
-	assert_eq(hot.describe(), "10 rapid (+5 heat)", "a hot Rapid piece says its heat and no cooldown")
+	assert_eq(hot.describe(), "10 Rapid (+5 Heat)", "a hot Rapid piece says its heat and no cooldown")
 	var s2 := Skirmish.new(1)
 	var n := _mech("B", Die.of([hot, hot.duplicate_face()]), 40, 100)
 	s2.add_mech(n)
@@ -8670,7 +8686,7 @@ func test_a_stepping_die_spins_once_then_steps_on_every_roll() -> void:
 func test_an_instant_entry_rolls_true_and_may_land_on_itself() -> void:
 	var spin := Face.from_dict({"kind": "buff", "status": "spun_up", "stacks": 1, "targets": "self", "keywords": ["instant"]})
 	assert_true(spin.has(K.INSTANT) and not spin.has_unique_rule(), "a keyword, never the star")
-	assert_eq(spin.describe(), "Spun Up ×1 instant (self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
+	assert_eq(spin.describe(), "Spun Up 1 Instant (Self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
 	for stepping in [true, false]:
 		var landed := {}
 		var said := ""
@@ -8845,7 +8861,7 @@ func test_sustained_recoil_stacks_a_weapon_hit_and_the_hit_that_finds_five_doubl
 	sk.start_round()
 	ms.face_index = 0
 	assert_eq(sk.shown_number_text(ms, ms.face(), g), "20", "the die shows it doubled")
-	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
+	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(sk, ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
 	var was := g.hp
 	assert_true(sk.assign(0, g), "the sixth")
 	assert_eq(was - g.hp, 20, "deals double")
@@ -9101,7 +9117,7 @@ func test_a_drum_fires_every_weapon_as_its_shot_by_the_rank_it_is_aimed_at() -> 
 ## blow (the Nemesis's shape), every blow a foe lands on it adds heat, after the overheat.
 func test_a_lure_over_every_foe_turns_them_all_and_braces() -> void:
 	var siphon := Face.from_dict({"kind": "attack", "reach": "every_foe", "power": 0, "keywords": ["lure"], "braces": 2})
-	assert_eq(siphon.describe(), "every foe lure braces ×2", "the entry says its rules, Every Foe its targeting mode (4 November)")
+	assert_eq(siphon.describe(), "Every Sprite Lure · Resolve: Gain 2 Armoured.", "the entry says its rules, Every Foe its targeting mode (4 November)")
 	var back := Face.from_dict(siphon.to_dict()).to_dict()
 	assert_true(back["reach"] == "every_foe" and not back.has("reaches_all") and not (back["keywords"] as Array).has("every_foe"), "saved as its reach, never a keyword or a flag")
 	var sk := Skirmish.new(1, 2)
@@ -10224,7 +10240,7 @@ func test_a_debuff_deals_nothing_under_any_effect_and_prints_no_number() -> void
 	assert_eq(int(modded["heat"]), 10, "its heat is a weapon's, the passive's heat in")
 	assert_eq(sk.shown_number_text(sk.mechs[0], lure, g), "", "it prints no number, over a foe or not")
 	assert_eq(lure.number_text(), "", "nor on the die's own entry")
-	assert_eq(lure.describe(), "indirect lure (+5 heat)", "its line is its reach and keywords")
+	assert_eq(lure.describe(), "Indirect Lure (+5 Heat)", "its line is its reach and keywords")
 	assert_eq([Glyphs.primary_for(lure), Glyphs.aim_for(lure)], ["equipment", "aim_indirect"], "an Indirect debuff is equipment's gear over the curved arrow")
 	assert_eq([Glyphs.primary_for(Face.attack(0, L, [K.SHOCK])), Glyphs.aim_for(Face.attack(0, L, [K.SHOCK]))], ["equipment", "aim_direct"], "a Direct one the straight arrow")
 	assert_true(sk.assign(0, g), "spent on a foe in reach")
@@ -10338,8 +10354,8 @@ func test_a_finisher_doubles_at_half_or_less_judged_once_a_hit() -> void:
 	var driver := Face.attack(2, L)
 	driver.strikes = 2
 	driver.finisher = 2
-	assert_true(driver.has_unique_rule() and driver.describe().contains("×2 on a foe at half its HP or less"), "the entry prints its rule")
-	assert_true(driver.rule_phrases().has("×2 on a foe at half its HP or less"), "and its hold lists it")
+	assert_true(driver.has_unique_rule() and driver.describe().contains("Commit: If the target is at or below half Max HP, ×2 base damage."), "the entry prints its rule")
+	assert_true(driver.rule_phrases().has("Commit: If the target is at or below half Max HP, ×2 base damage."), "and its hold lists it")
 	assert_eq(Face.from_dict(driver.to_dict()).finisher, 2, "it survives the content round-trip")
 	assert_eq(driver.duplicate_face().finisher, 2, "and a copy")
 	var sk := Skirmish.new(1, 3)
@@ -10975,7 +10991,7 @@ func test_a_mines_keywords_add_up_and_its_blast_meets_armour() -> void:
 func test_the_drone_adds_its_mine_then_detonates_it_on_the_target_and_round_it() -> void:
 	var drone := Face.attack(1, I)
 	drone.detonates = true
-	assert_true(drone.has_unique_rule() and drone.describe().contains("detonates its Mine"), "the entry prints its rule")
+	assert_true(drone.has_unique_rule() and drone.describe().contains("Resolve: The target's Mine goes off, including what the detonating use adds to it."), "the entry prints its rule")
 	var sk := Skirmish.new(1, 3)
 	var bomber := _mech("Bomber", Die.single(drone), 40, 100)
 	bomber.grant_passive(MINER)
@@ -11021,7 +11037,7 @@ func cooldown_rounds_of(sk: Skirmish, i: int) -> int:
 func test_the_contractor_gathers_every_mine_onto_its_target_and_exposes_it() -> void:
 	var gather := Face.attack(0, I, [K.EXPOSE])
 	gather.gathers_mines = true
-	assert_true(gather.has_unique_rule() and gather.describe().contains("gathers every Mine onto it"), "the entry prints its rule")
+	assert_true(gather.has_unique_rule() and gather.describe().contains("Resolve: Every other Sprite's Mine merges into the target's Mine."), "the entry prints its rule")
 	var sk := Skirmish.new(1, 3)
 	var bomber := _mech("Bomber", Die.single(gather), 40, 100)
 	bomber.grant_passive(MINER)
@@ -11219,7 +11235,7 @@ func test_ricochet_strikes_again_for_one_a_stack_after_each_shot() -> void:
 	assert_true(sk.assign(0, a), "a gun of 5 on three stacks")
 	assert_eq(a.hp, 92, "its 5, then three strikes of 1")
 	var bot := Policy.make(Policy.GREEDY, 1)
-	assert_eq(bot.damage_outcomes(ms, gun, sk.front[1]), [[8.0, 1.0]], "the bot counts them")
+	assert_eq(bot.damage_outcomes(sk, ms, gun, sk.front[1]), [[8.0, 1.0]], "the bot counts them")
 	var kinds: Array = []
 	for b in sk.spend_blows:
 		kinds.append(str(b["kind"]))
@@ -11505,7 +11521,7 @@ const MUSTER := {"id": "deck", "name": "Deck", "description": "", "effects": [{"
 func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() -> void:
 	var flare := Face.attack(0, I, [K.EXPOSE])
 	flare.charged = {"muster": 1, "keywords": ["suppress"]}
-	assert_true(flare.has_unique_rule() and flare.describe().contains("a muster: indirect expose suppress"), "the entry prints both forms")
+	assert_true(flare.has_unique_rule() and flare.describe().contains("a muster: Indirect Expose Suppress"), "the entry prints both forms")
 	var sk := Skirmish.new(1, 2)
 	var m := _mech("Carrier", Die.of([flare, Face.attack(10, L)]), 40, 100)
 	m.grant_passive(MUSTER)
@@ -11746,7 +11762,7 @@ func test_the_hoist_resets_an_ally_and_the_horn_rallies_or_gives_an_ally_its_tur
 	hoist.vents = 10
 	hoist.charged = {"muster": 1, "shield": "full", "vents": "all", "cleanse": true}
 	var horn := Face.from_dict({"kind": "buff", "team_rerolls": 1, "targets": "self", "charged": {"muster": 1, "act_again": "ally"}})
-	assert_true(horn.describe().contains("the team gains a reroll") and horn.has_unique_rule(), "the Horn's rule is its own text: %s" % horn.describe())
+	assert_true(horn.describe().contains("Resolve: Gain 1 reroll.") and horn.has_unique_rule(), "the Horn's rule is its own text: %s" % horn.describe())
 	assert_false(horn.charged_form().rule_phrases().has("the team gains a reroll"), "and its charged form is the act-again alone")
 	var sk := Skirmish.new(1, 2)
 	var c := _mech("Carrier", Die.of([hoist, horn]), 40, 100)
@@ -11827,7 +11843,7 @@ func test_a_granted_reroll_lands_at_once_and_the_preview_counts_it() -> void:
 	assert_true(sk.assign(0, c), "the Horn again")
 	assert_eq(sk.rerolls_left, 1, "none left: one in hand")
 	var two := Face.from_dict({"kind": "buff", "team_rerolls": 2, "targets": "self"})
-	assert_true(two.describe().contains("the team gains 2 rerolls"), "a piece that grants two says so: %s" % two.describe())
+	assert_true(two.describe().contains("Resolve: Gain 2 rerolls."), "a piece that grants two says so: %s" % two.describe())
 	assert_eq(Face.from_dict({"kind": "attack", "power": 3, "team_rerolls": 1}).team_rerolls, 0, "the rule is a buff's: a weapon carries none")
 
 
@@ -12199,7 +12215,7 @@ func test_spread_and_penetrate_together_reach_the_plus_and_a_twin_takes_its_shap
 	var burst := Face.attack(6, I, [K.CLEAVE, K.PENETRATE])
 	burst.cleave = 2
 	burst.penetrate = 2
-	assert_eq(burst.describe(), "indirect 6 spread 2 penetrate 2", "each keyword reads with its number")
+	assert_eq(burst.describe(), "Indirect 6 Spread 2 Penetrate 2", "each keyword reads with its number")
 	assert_true(Face.keyword_from_name("splash") <= 0, "and Splash is no keyword")
 	assert_true(burst.reaches_row() and burst.reaches_column(), "the row and the column")
 	sk.add_mech(_mech("A", Die.single(burst), 40, 100))
@@ -12259,6 +12275,29 @@ func test_a_numbered_grant_sets_the_keywords_number() -> void:
 	var plain := sk.shown_face(ms, ms.die.faces[2], sk.back[1])
 	assert_true(plain.has(K.PENETRATE) and plain.penetrate == 7 and not plain.has(K.CLEAVE), "a plain gun at the back punches through at the drum's 7")
 	assert_eq(Effects.effect_text(DRUM_PASSIVE["effects"][2]), "aimed at the front rank: gains spread 7", "the grant's text carries its number")
+
+
+## The drum's shape is the shot's whole (Ryan, 29 November: "the drum should always be ignoring
+## those"): a piece's own Spread and Penetrate never leave the drum, at either rank.
+func test_the_drum_drops_a_pieces_own_spread_and_penetrate() -> void:
+	var sk := Skirmish.new(1, 3)
+	var both := Face.attack(4, L, [K.CLEAVE, K.PENETRATE, K.ABLATE])
+	both.cleave = 9
+	both.penetrate = 9
+	var u := _mech("A", Die.of([both]), 40, 100)
+	u.grant_passive(DRUM_PASSIVE)
+	sk.add_mech(u)
+	sk.add_foes([_ghoul(100), _ghoul(100), _ghoul(100), _archer(100), _archer(100), _archer(100)])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var at_front := sk.shown_face(ms, both, sk.front[1])
+	assert_true(at_front.cleave == 7 and not at_front.has(K.PENETRATE), "at the front: the drum's Spread 7, its own Penetrate gone")
+	var at_back := sk.shown_face(ms, both, sk.back[1])
+	assert_true(at_back.penetrate == 7 and not at_back.has(K.CLEAVE), "at the back: the drum's Penetrate 7, its own Spread gone")
+	var unaimed := sk.shown_face(ms, both)
+	assert_true(not unaimed.has_area() and unaimed.has(K.ABLATE), "unaimed: no shape at all, its other keywords kept")
+	assert_true(both.has(K.CLEAVE) and both.cleave == 9, "the die keeps the piece as printed")
 
 
 # ---------------------------------------------------------------- the undo
@@ -12692,11 +12731,9 @@ func test_sapped_lowers_blows_on_either_side_and_goes_after_its_next_turn() -> v
 	sk.begin()
 	sk.start_round()
 	var before := sk.foe_blow(foe)
-	var gained := {}
-	var turned := {}
-	sk._land_rider(foe, "sapped", 2, gained, turned)
+	sk._close_lays(_lays_of(sk, foe, "sapped", 2))
 	assert_eq(sk.foe_blow(foe), before - 2, "its blow two lower")
-	sk._land_rider(foe, "sapped", 9, gained, turned)
+	sk._close_lays(_lays_of(sk, foe, "sapped", 9))
 	assert_eq(sk.foe_blow(foe), 0, "never below nothing")
 	var hull := m.hull
 	sk.end_round()
@@ -12866,7 +12903,7 @@ func test_a_barrier_makes_the_next_weapon_attack_ignore_armour() -> void:
 	var hp := foe.hp
 	assert_true(Effects.effective_face(ms.unit, ms.face(), foe).ignores_armour and not ms.die.faces[2].ignores_armour, "the gun fires ignoring armour, the piece itself unchanged")
 	var shown := sk.shown_face(ms, ms.face(), foe)
-	assert_true(shown.rule_phrases().has("ignores Armour"), "the die shows the rule on the gun while the state stands")
+	assert_true(shown.rule_phrases().has("Ignores Armour"), "the die shows the rule on the gun while the state stands")
 	assert_eq(sk.shown_number(ms, shown, foe), 4, "and its number whole")
 	assert_true(sk.assign(0, foe), "the next weapon")
 	assert_eq(hp - foe.hp, 4, "it ignores armour: the foe's 3 takes nothing")
@@ -12888,12 +12925,14 @@ func test_the_wild_boar_plows_and_drives() -> void:
 	assert_eq(Effects.shove_share(u), 25, "the drive's quarter")
 
 
-## The Pocket Paradox since 11 November (Ryan: "When an enemy gains one or more debuff stacks other
-## than Paradox, it also gains that many Paradox stacks"; "At five or more, consume all stacks to
-## grant Suppressed"; "Shocked and such are a stack, it just caps at 1, so yes they grant 1
-## paradox"): a stack of Paradox for every debuff stack, a stackless one one, a buff none; at five or
-## more every stack goes and the foe is Suppressed. Synthetic passive.
-func test_the_paradox_counts_debuff_stacks_and_suppresses_at_its_count() -> void:
+## The Pocket Paradox since 30 November (Ryan: "When any Sprite gains one or more stacks of a Debuff
+## other than Paradox or Suppressed, that Sprite gains 1 Paradox"; "Keep the exception, the trip's
+## Suppress adds none"): a Paradox an application, however many stacks it brings, a mark it carries
+## already none, a buff none, a Suppressed none; at Paradox's own count every stack goes and the foe
+## is Suppressed (11 November: "At five or more, consume all stacks to grant Suppressed").
+## Synthetic passive.
+func test_the_paradox_counts_applications_and_suppresses_at_its_count() -> void:
+	var count := int(Effects.STATUS["paradox"]["count"])
 	var sk := Skirmish.new(1)
 	var m := _mech("Baboon", Die.single(Face.blank()), 40, 1000)
 	m.grant_passive({"id": "paradox_test", "name": "", "description": "", "effects": [{"trigger": "on_foe_status", "effect": "paradox", "value": 5}]})
@@ -12902,23 +12941,22 @@ func test_the_paradox_counts_debuff_stacks_and_suppresses_at_its_count() -> void
 	sk.add_foes([foe])
 	sk.begin()
 	sk.start_round()
-	var gained := {}
-	var turned := {}
-	sk._land_rider(foe, "brittled", 3, gained, turned)
-	for f in gained.keys():
-		for sid in gained[f]:
-			sk._foe_gained_status(f, sid, int(gained[f][sid]))
-	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "Brittle 3: three Paradox")
+	sk._close_lays(_lays_of(sk, foe, "brittled", 3))
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "Brittle 3: one Paradox, however many stacks")
 	sk._foe_gained_status(foe, "kindled", 2)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "a buff it gains feeds nothing")
-	sk._shock(foe, sk.mechs[0])
-	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Shocked, a stack that caps at one: one")
-	gained.clear()
-	sk._land_rider(foe, "ablating", 2, gained, turned)
-	for f in gained.keys():
-		for sid in gained[f]:
-			sk._foe_gained_status(f, sid, int(gained[f][sid]))
-	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "six of five: every stack consumed")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "a buff it gains feeds nothing")
+	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
+	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "Shocked: one")
+	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
+	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "Shocked again on a Sprite that carries it: it gains nothing, so nothing")
+	sk._foe_gained_status(foe, "suppressed", 1)
+	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "a Suppressed feeds nothing")
+	for i in range(count - 3):
+		sk._close_lays(_lays_of(sk, foe, "ablating", 2))
+	assert_eq(Effects.stacks_of(foe, "paradox"), count - 1, "a lay of Ablate 2 a Paradox")
+	assert_false(foe.is_suppressed(), "one short")
+	sk._close_lays(_lays_of(sk, foe, "ablating", 2))
+	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "at the count every stack is consumed")
 	assert_true(foe.is_suppressed(), "and it is Suppressed")
 
 
@@ -12959,7 +12997,7 @@ func test_the_shroud_cleanses_a_machine_and_disrupts_every_foe_aiming_at_it() ->
 func test_sap_lays_sapped_and_rides_beside_a_purge() -> void:
 	var emitter := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["dispel", "sap"], "dispel": 1, "sap": 1})
 	assert_eq([emitter.sap, emitter.has(Face.Keyword.SAP)], [1, true], "Sap 1 parsed")
-	assert_true(emitter.describe().contains("sap 1"), "and said")
+	assert_true(emitter.describe().contains("Sap 1"), "and said")
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("Baboon", Die.single(emitter), 40, 1000))
 	var foe := _archer(500, 3)
@@ -13066,3 +13104,10 @@ func test_an_instant_spend_on_the_relay_leaves_its_kind_lit_and_pays_its_limit()
 		assert_false(Effects.is_entry_disabled(u, 1), "its kind never sent onto cooldown")
 	assert_true(spent >= 1 and ms.face_index == 0 and not ms.assigned, "until its roll landed on the dark gun: %d spends" % spent)
 	assert_eq(ms.heat, 3 + 2 * spent, "each paid its heat: the limit of a chain")
+
+
+## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
+static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.Lays:
+	var lays := Skirmish.Lays.new()
+	sk._lay(foe, sid, n, lays)
+	return lays

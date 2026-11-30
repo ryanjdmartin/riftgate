@@ -111,8 +111,13 @@ marks page reads them there.
 
 ## 3. The texts themselves
 
-Every glossary tip is written to the standard and sits on the hangar's Text tab for his edits.
-The move lines, the templates, the passives and the modules follow, kind by kind.
+Every glossary tip is written to the standard and sits on the hangar's Text tab for his edits, and
+so is every Sprite move's line, every Sprite's page and the die's readout words. The passives, the
+upgrade steps and the module rules followed on 30 November (rule 42 the session's lean for their
+forms), his own unsigned lines changed only where a settled rule forces it; the Cottonmouth's drum
+followed once its line landed. The component rules, the compact line and the hold and state words followed
+the same day (rule 43); the words the code still composes on its own (the passives' generic
+wording, the battle log) are next, the Swallowtail's charged forms with its design.
 
 ## 4. Calls that aren't rules
 
@@ -167,6 +172,28 @@ stays for what passes the Shield too.
 
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
+
+### Settled 30 November
+
+**Every rule one piece carries is its own.** (settled 30 November: his word)
+"Those things you listed should ALL be unique effects. They don't all have their own chip, do
+they?" They do not: of the fourteen, the Combat Translocator's Swap alone wears a mark of its own,
+in its gear, and the Overdrive Injector shows the heat it would pass beside its mark; the rest show
+the star. Vents all, Fires the shield, Passes heat, Grows with missing HP, Finisher, Empties the
+hopper, Braces, Swap, Gather, Detonate, On itself, An ally's action, Rolls its die and Rerolls a
+kill leave the list, and each piece says its rule whole in line, the tip's words at its numbers.
+
+**Ablates its firer is the Stoker's own.** (settled 30 November: his word)
+"If the self ablate only has one carrier, it should probably be unique. 'Gain Ablate 2' or 'Ablate
+Self 2', self-ablate is fine too." The term leaves the list, and the Stoker says its rule in line,
+"Resolve: Gain 1 Ablate.", the number first as rule 16 has it; what any use lays on its own Frame
+reads the same ("Resolve: Gain 1 Armoured.", "Resolve: Gain Ward.").
+
+**Every Sprite on a Sprite's own move.** (settled 30 November: his "Yes to all", A)
+A rally, a wall over every Sprite and a ward read "Target: Every Sprite", where the reach's tip alone
+("Hits every Sprite for full damage. No hit is Targeted.") had opened over them. As Every Frame has
+two entries under one name, a Sprite move's entry, "Applies to every Sprite.", stands beside the
+reach's, and a tap shows both.
 
 ### Settled 29 November
 

@@ -13,8 +13,10 @@ extends SceneTree
 ## whole fight dictionary. Writes one line an event, its label and an md5, to <out>.hash, and every
 ## fight's log to <out>.log; `--fight "<id>"` writes one fight's events whole instead, to read the
 ## first line two trees part on. A fight's record reads nothing of the fights before it, so the
-## fights that differ between two trees are the ones the change touched. About four minutes on
-## four cores at two seeds.
+## fights that differ between two trees are the ones the change touched. The parts are the cells
+## round robin, so with four parts two hold every random fight (about five minutes each at two
+## seeds) and two every greedy one (about eighteen). A status's tags are in the saved state, so a
+## definition's new tag moves every record that lays it: the .log files say whether the play moved.
 ##   for i in 0 1 2 3; do godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 ## Options: --out base (required), --seeds N (2), --part i/n (every n-th fight from the i-th),
 ## --fight id (one fight, its id as a .log's "###" line names it, written whole).

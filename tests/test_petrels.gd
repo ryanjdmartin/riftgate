@@ -154,7 +154,7 @@ func test_the_pulse_lays_hardened_light_up_to_its_cap_and_a_break_takes_every_st
 	var lure := _lure(true)
 	lure.heat = 3
 	var u := _mech("Petrel", Die.single(lure), 10)
-	assert_true(lure.describe().contains("Hardened Light 1 on itself, up to 3"), "the entry says its grant: %s" % lure.describe())
+	assert_true(lure.describe().contains("Resolve: Gain 1 Hardened Light, up to 3."), "the entry says its grant: %s" % lure.describe())
 	assert_eq(Face.from_dict(lure.to_dict()).self_statuses, lure.self_statuses, "a save keeps the printed grant")
 	var sk := _fight([u], [_foe(300), _foe(300), _foe(300)])
 	assert_eq(Effects.self_grants(SaveGame.clone_skirmish(sk).mechs[0].unit, lure), Effects.self_grants(u, lure), "a copy of the fight keeps the grant")
@@ -176,7 +176,7 @@ func test_the_pulse_lays_hardened_light_up_to_its_cap_and_a_break_takes_every_st
 	w.grant_passive(HARDEN)
 	var spent := Effects.effective_face(w, wide)
 	assert_eq(spent.self_statuses, [{"status": "hardened", "stacks": 1, "per_foe": true, "cap": 5}], "the piece's grant taken further, the most of each standing")
-	assert_true(spent.describe().contains("Hardened Light 1 on itself for each foe reached, up to 5"), "and says it: %s" % spent.describe())
+	assert_true(spent.describe().contains("Resolve: Gain 1 Hardened Light per Sprite hit, up to 5."), "and says it: %s" % spent.describe())
 	assert_true(Effects.effective_face(w, Face.attack(0, I, [K.LURE])).self_statuses.is_empty(), "another piece carries none: the grant is its piece's")
 	var s2 := _fight([w], [_foe(300, 5), _foe(300, 5), _foe(300, 5)])
 	assert_true(s2.assign(0, s2.foe_at(0, 1)), "the lure with Spread at the middle foe")
@@ -214,7 +214,7 @@ func test_a_lure_that_wards_its_machine_turns_the_riders_of_the_turn() -> void:
 	var lure := _lure()
 	var u := _mech("Petrel", Die.single(lure), 10)
 	u.grant_passive(WARD)
-	assert_true(Effects.effective_face(u, lure).describe().contains("Ward on itself"), "the entry says it, no number: a Ward is one")
+	assert_true(Effects.effective_face(u, lure).describe().contains("Resolve: Gain Ward."), "the entry says it, no number: a Ward is one")
 	var sk := _fight([u], [_foe(300), _foe(300)])
 	assert_true(sk.assign(0, sk.front[0]), "the lure")
 	assert_true(Effects.has(u, "ward"), "a Ward on its own machine")
@@ -389,14 +389,14 @@ func test_the_bot_prices_the_shield_its_heat_stands_up_and_what_its_lure_lays_on
 	var sk := _fight([u], [_foe(30, 6), _foe(30, 6)])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var bot := Policy.make(Policy.GREEDY, 1)
-	assert_eq(Policy.heat_of(ms, gun), 3, "its heat on the gauge, whole")
-	assert_eq(Policy.heat_shield_gain(ms, gun), 3, "a point of shield a point of heat, on a shield that stands")
+	assert_eq(Policy.heat_of(sk, ms, gun), 3, "its heat on the gauge, whole")
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 3, "a point of shield a point of heat, on a shield that stands")
 	assert_true(bot.shield_gain_worth(sk, ms, 3) > 0.0, "worth what it keeps of the blows coming")
 	ms.shield_broken = true
-	assert_eq(Policy.heat_shield_gain(ms, gun), 0, "a broken shield takes none")
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 0, "a broken shield takes none")
 	ms.shield_broken = false
 	u.shield = u.shield_max
-	assert_eq(Policy.heat_shield_gain(ms, gun), 0, "a full one has no room")
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 0, "a full one has no room")
 	u.shield = 6
 	var lure := Face.attack(0, I, [K.LURE])
 	lure.self_statuses = [{"status": "hardened", "stacks": 1, "per_foe": true}]   # the entry as its branches make it

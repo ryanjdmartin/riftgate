@@ -446,11 +446,13 @@ func module_passive(module_id: String) -> Dictionary:
 			if str(eff.get("effect", "")) == "spillover":
 				eff["line"] = str(text.get("description", ""))
 			effects.append(eff)
-	return {"id": "module:" + module_id, "name": str(m.get("name", module_id)), "description": module_description(module_id), "effects": effects}
+	return {"id": "module:" + module_id, "name": str(m.get("name", module_id)), "description": module_description(module_id, false), "effects": effects}   # {self} left for grant_passive, which names the machine it is fitted to
 
 
-## What the player reads for a module: its stat lines, then its text.
-func module_description(module_id: String) -> String:
+## What the player reads for a module: its stat lines, then its text, with {self} the unit in
+## context or "this Frame" (Templates.with_self: the stores and the harness list a module on no
+## machine); `fill` false leaves {self} for the machine the module is fitted to (module_passive).
+func module_description(module_id: String, fill: bool = true) -> String:
 	var m: Dictionary = modules.get(module_id, {})
 	var bits: Array[String] = []
 	var stats: Dictionary = m.get("stats", {})
@@ -461,14 +463,16 @@ func module_description(module_id: String) -> String:
 	var text = m.get("text", null)
 	if text is Dictionary and str(text.get("status", "implemented")) == "implemented":
 		var d := str(text.get("description", ""))
-		line = d if line.is_empty() else "%s. %s" % [line.substr(0, 1).to_upper() + line.substr(1), d]
+		# A rule of more than one line (a grant's block) starts a line of its own after the stats.
+		line = d if line.is_empty() else ("%s.\n%s" if d.contains("\n") else "%s. %s") % [line.substr(0, 1).to_upper() + line.substr(1), d]
 	elif not line.is_empty():
 		line = line.substr(0, 1).to_upper() + line.substr(1) + "."
-	return line
+	return Templates.with_self(line) if fill else line
 
 
-## The words a stat line is shown with.
-const STAT_WORDS := {"hull": "hull", "shield": "shield", "heat": "heat max", "armour": "armour", "move": "move", "cooling": "cooling", "shield_regen": "shield regen"}
+## The words a stat line is shown with: the game's nouns, capitalised (the text standard's rule
+## 38, Ryan's of 28 and 29 November: Heat, Max Heat, Shield, Hull, Armour).
+const STAT_WORDS := {"hull": "Hull", "shield": "Shield", "heat": "Max Heat", "armour": "Armour", "move": "Move", "cooling": "Cooling", "shield_regen": "Shield Regen"}
 
 
 func module_name(module_id: String) -> String:
@@ -763,9 +767,9 @@ func codex_for_unit(u: Unit) -> Dictionary:
 			if kept.has(str(d[5])):
 				var row: Dictionary = kept[str(d[5])]
 				row["stacks"] = int(row["stacks"]) + int(d[4])
-				row["name"] = head + ((" %d" % int(row["stacks"])) if counted else (" ×%d" % int(row["stacks"]) if int(row["stacks"]) > 1 else ""))
+				row["name"] = head + ((" %d" % int(row["stacks"])) if counted or int(row["stacks"]) > 1 else "")   # "Name N", the chip's count (the text standard's rules 16 and 17)
 				continue
-			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted else (" ×%d" % int(d[4]) if int(d[4]) > 1 else "")), "text": str(d[1]), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
+			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted or int(d[4]) > 1 else ""), "text": str(d[1]), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
 			kept[str(d[5])] = kept_row
 			effects.append(kept_row)
 		else:
@@ -1916,6 +1920,17 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: Sap needs its number: the stacks of Sapped each foe hit gains" % where)
 	if fd.has("sap") and not Array(fd.get("keywords", [])).has("sap"):
 		errs.append("%s: sap is the Sap keyword's number: the entry needs the keyword" % where)
+	# Volatile Gas the same (the Cottonmouth's Canister, 27 November): the stacks each Sprite hit gains.
+	if Array(fd.get("keywords", [])).has("volatile_gas") and int(fd.get("volatile_gas", 0)) <= 0:
+		errs.append("%s: Volatile Gas needs its number: the stacks of it each Sprite hit gains" % where)
+	if fd.has("volatile_gas") and not Array(fd.get("keywords", [])).has("volatile_gas"):
+		errs.append("%s: volatile_gas is the Volatile Gas keyword's number: the entry needs the keyword" % where)
+	# Invert (the White Rhino's Polarity Inversion Field, 27 November): the stacks of Inverted
+	# Polarity its target gains, on an attack.
+	if Array(fd.get("keywords", [])).has("invert") and int(fd.get("invert", 0)) <= 0:
+		errs.append("%s: Invert needs its number: the stacks of Inverted Polarity its target gains" % where)
+	if fd.has("invert") and not Array(fd.get("keywords", [])).has("invert"):
+		errs.append("%s: invert is the Invert keyword's number: the entry needs the keyword" % where)
 	if fd.has("disrupts_attackers") and kind != "buff":
 		errs.append("%s: disrupts_attackers is a buff's: every foe aiming at the machine it lands on is Disrupted" % where)
 	if Array(fd.get("keywords", [])).has("brittle") and int(fd.get("brittle", 0)) <= 0:
@@ -1971,8 +1986,8 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 				if not (g is Dictionary) or not ["target_status", "target_rank", "target_no_intent"].has(str(g.get("when", ""))):
 					errs.append("%s: gates.%s is a condition on the foe in hand: target_status, target_rank or target_no_intent" % [where, kname])
 					continue
-				if str(g["when"]) == "target_status" and g.has("status") and not Effects.FOE_STATUSES.has(str(g["status"])):
-					errs.append("%s: gates.%s reads a status the team puts on a foe (%s), not '%s'" % [where, kname, ", ".join(Effects.FOE_STATUSES), str(g["status"])])
+				if str(g["when"]) == "target_status" and g.has("status") and not Effects.TEAM_MARKS.has(str(g["status"])):
+					errs.append("%s: gates.%s reads a status the team puts on a foe (%s), not '%s'" % [where, kname, ", ".join(Effects.TEAM_MARKS), str(g["status"])])
 				if g.has("stacks") and (int(g["stacks"]) <= 0 or not g.has("status")):
 					errs.append("%s: gates.%s's stacks are a positive count of the status it names" % [where, kname])
 				if str(g["when"]) == "target_rank" and not ["front", "back"].has(str(g.get("rank", ""))):
@@ -1985,15 +2000,15 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# stacks 1 or more, on the foe in front of the machine it lands on.
 	if fd.has("in_front"):
 		var front = fd["in_front"]
-		if kind != "buff" or not (front is Dictionary) or not Effects.FOE_STATUSES.has(str(front.get("status", ""))) or int(front.get("stacks", 0)) < 1:
-			errs.append("%s: in_front is a buff's: {status, stacks} laying a status the team puts on foes (%s), 1 stack or more, on the foe in front of the machine it lands on" % [where, ", ".join(Effects.FOE_STATUSES)])
+		if kind != "buff" or not (front is Dictionary) or not Effects.TEAM_MARKS.has(str(front.get("status", ""))) or int(front.get("stacks", 0)) < 1:
+			errs.append("%s: in_front is a buff's: {status, stacks} laying a status the team puts on foes (%s), 1 stack or more, on the foe in front of the machine it lands on" % [where, ", ".join(Effects.TEAM_MARKS)])
 	# A pin (the Hollow-point Harpoon's, 11 November): a status that halves, held on the target
 	# through the round's end.
 	if fd.has("holds") and (kind != "attack" or not Effects.HOLDERS.has(str(fd["holds"]))):
 		errs.append("%s: holds names a status a pin can hold (%s), on an attack" % [where, ", ".join(Effects.HOLDERS.keys())])
 	if fd.has("consumes"):
-		if kind != "attack" or not Effects.FOE_STATUSES.has(str(fd["consumes"])):
-			errs.append("%s: consumes names a status the team puts on a foe (%s), on an attack" % [where, ", ".join(Effects.FOE_STATUSES)])
+		if kind != "attack" or not Effects.TEAM_MARKS.has(str(fd["consumes"])):
+			errs.append("%s: consumes names a status the team puts on a foe (%s), on an attack" % [where, ", ".join(Effects.TEAM_MARKS)])
 		if int(fd.get("strikes", 1)) > 1 or str(fd.get("reach", "")) == "every_foe":
 			errs.append("%s: a consumer is one blow on each foe it strikes, each eating its own: no strikes past one or Every Foe" % where)
 	if fd.has("per_consumed") and (not fd.has("consumes") or int(fd["per_consumed"]) <= 0):
@@ -2012,7 +2027,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 			errs.append("%s: %s is true or false, on an attack" % [where, flag])
 	# The two rules that were keywords until 15 November, each its one piece's own (the Combat
 	# Translocator's swap, the Web Bomb's web): true or false, on an attack.
-	for rule in ["swaps", "webs"]:
+	for rule in ["swaps", "webs", "drone_suppress"]:   # drone_suppress: the Polarity Inversion Field's (27 November), the Sprite its machine's Enforcer is on Suppressed as it resolves
 		if fd.has(rule) and (not (fd[rule] is bool) or kind != "attack"):
 			errs.append("%s: %s is true or false, on an attack" % [where, rule])
 	if fd.has("empties_hopper") and (not (fd["empties_hopper"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):
@@ -2090,7 +2105,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: act_again is a buff's: an ally whose die is spent acts again" % where)
 	if fd.has("charged"):
 		_validate_charged(where, kind, fd["charged"], errs)
-	# The Musk Ox's pieces (21 October): a refund, the salvo, random targets, a reload.
+	# The Musk Ox's pieces (21 October): a refund, the whole magazine as a price, a reload (its spray and random targets of October are gone, below).
 	if fd.has("ammo_per_foe_hit") and (kind != "attack" or int(fd["ammo_per_foe_hit"]) <= 0):
 		errs.append("%s: ammo_per_foe_hit is an attack's, a weapon's or a debuff's: the ammo back for every foe its blows reach, a positive number" % where)
 	if fd.has("spends_magazine") and (kind != "attack" or not (fd["spends_magazine"] is bool)):
@@ -2266,12 +2281,12 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: per_stack names no engine status ('%s')" % [where, eff["per_stack"]])
 		# A number scaled by the stacks the foe it is aimed at carries (the echidna's Chaos: +1 a
 		# Sonic Needle): an attack's effect, on a status a foe carries.
-		if eff.has("per_target") and (trig != "on_attack" or not Effects.FOE_STATUSES.has(str(eff["per_target"]))):
+		if eff.has("per_target") and (trig != "on_attack" or not Effects.TEAM_MARKS.has(str(eff["per_target"]))):
 			errs.append("%s: per_target scales an attack's effect by a foe status on its target ('%s')" % [where, eff["per_target"]])
 		# What a machine lays on a foe whose blow lands on it (on_struck: the echidna's needle) is a
 		# foe status.
-		if trig == "on_struck" and effect == "lay_status" and not Effects.FOE_STATUSES.has(str(eff.get("value", ""))):
-			errs.append("%s: on_struck lays a foe status on the striker, one of %s" % [where, ", ".join(Effects.FOE_STATUSES)])
+		if trig == "on_struck" and effect == "lay_status" and not Effects.TEAM_MARKS.has(str(eff.get("value", ""))):
+			errs.append("%s: on_struck lays a foe status on the striker, one of %s" % [where, ", ".join(Effects.TEAM_MARKS)])
 		if eff.has("per_heat") and int(eff["per_heat"]) <= 0:
 			errs.append("%s: per_heat is heat per step and must be positive" % where)
 		if (effect == "stack_status" or effect == "lay_status") and not Effects.STATUS.has(str(eff.get("value", ""))):
@@ -2390,7 +2405,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 				errs.append("%s: momentum names the drill's form (status), lays {status: stacks}, or sets its blow" % where)
 			elif lays is Dictionary:
 				for sid in lays:
-					if not Effects.FOE_STATUSES.has(str(sid)) or int(lays[sid]) < 1:
+					if not Effects.TEAM_MARKS.has(str(sid)) or int(lays[sid]) < 1:
 						errs.append("%s: momentum lays foe statuses, a stack or more each (%s)" % [where, str(sid)])
 		# The Sonic Needles (the echidna's, Ryan, 20 November): the foe status they lay (the base rule's;
 		# a step's may leave it to the base), the stacks that fire the bolt, its Chain, the stacks a
@@ -2398,7 +2413,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		if effect == "needles":
 			if trig != "static":
 				errs.append("%s: needles is static: the rule of its machine's needles" % where)
-			if eff.has("status") and not Effects.FOE_STATUSES.has(str(eff["status"])):
+			if eff.has("status") and not Effects.TEAM_MARKS.has(str(eff["status"])):
 				errs.append("%s: needles lays a foe status ('%s')" % [where, str(eff["status"])])
 			if eff.has("at") and int(eff["at"]) < 2:
 				errs.append("%s: needles' at is the stacks that fire the bolt, 2 or more" % where)
@@ -2534,7 +2549,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 				errs.append("%s: grant_keyword names no engine keyword ('%s')" % [where, kw])
 			elif vocabulary.get(kw, {}).get("status") != "implemented":
 				errs.append("%s: grant_keyword names '%s', which is not implemented yet" % [where, kw])
-			# A numbered keyword's grant may say its number (the drum's Spread 2), and an area
+			# A numbered keyword's grant may say its number (the drum's Spread 1), and an area
 			# keyword's must (Ryan, 28 October); a keyword with no number takes none.
 			var numbered := Face.NUMBER_FIELDS.has(Face.keyword_from_name(kw))
 			if eff.has("number") and (not numbered or int(eff["number"]) <= 0):
@@ -2560,8 +2575,6 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		var when := str(eff.get("when", ""))
 		if not Effects.supports_when(when):
 			errs.append("%s: passive condition '%s' is not implemented by the engine" % [where, when])
-		elif when.begins_with("tag_") and not TAGS.has(when.substr(4)):
-			errs.append("%s: condition '%s' reads a tag outside the working set (%s)" % [where, when, ", ".join(TAGS)])
 		if when == "attacker_status" and eff.has("status"):
 			# The status named may be the engine's or one the vocabulary drafts (the Prairie
 			# Dog read Brittle from 19 to 21 October, before Brittle was built): a drafted status never holds, so the
@@ -2614,10 +2627,10 @@ const SHAPES := ["barrel", "twin_barrel", "rack", "dish", "none"]
 const SHAPE_NONE := "none"
 
 ## The tags a component may wear (the working set, decided 10 and 12 October; the stock pass's
-## validator list, 22 October): build flavour shown in the codex, never a rule of their own. A
-## module or a passive reads one through a `tag_<tag>` condition, the screen's lunge reads
-## `melee` (on a piece with no firing class and no tag that crosses the field: a shotgun fires), and the Cottonmouth's
-## drum adds `ballistic` to the shot it fires. The old internal
+## validator list, 22 October): build flavour shown in the codex, never a rule of their own. The
+## screen's lunge reads `melee` (on a piece with no firing class and no tag that crosses the
+## field: a shotgun fires), and the Cottonmouth's drum adds `ballistic` to the shot it fires; no
+## passive reads one (the tag condition went on 30 November, no piece having read it). The old internal
 ## filing tags (kinetic, energy, single, support and the rest) are retired; the stock pass's
 ## landing assigns these by each piece's fantasy.
 const TAGS := ["ballistic", "missile", "beam", "plasma", "flame", "arc", "blade", "melee"]

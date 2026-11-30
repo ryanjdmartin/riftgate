@@ -97,7 +97,7 @@ KINDS = [
      "what": "A status's one-line description, written in sim/effects.gd.",
      "where": "Only the codex's KEPT FOR THE BATTLE row, for a status a battle keeps (the Ammit's Essence). Since 2 November a chip says its name and count and a tap opens the term's entry, so nothing else draws these."},
     {"id": "die_rule", "label": "Die rules", "group": "",
-     "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. Written lower case, as the compact line runs it on; the readout gives it a capital.",
+     "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. Each is a line of the standard, its event first (Commit: Reduce Heat to 0. +1 damage per 2 Heat vented.), and a rule one piece carries is written whole, with no term standing for it. The compact line runs them on after its head, each set off by a dot.",
      "where": "The die's readout (a tap on a die) and the codex's component rows, a line each; the compact line, run on (the quick campaign's lists, a charged spend's form, the battle log)."},
     {"id": "die_words", "label": "Die readout words", "group": "",
      "what": "The words around a component's numbers: what it is (Attack {n}), its costs (Heat {n}), whom it is spent on, its keywords' lines and where a gated one lands, and the compact line's own words (entry.*).",
@@ -489,6 +489,17 @@ def drawn_moves():
     return out
 
 
+def drawn_falls():
+    """A dealt foe's fall, the blow or the act it makes as it is defeated, each as (move, is an act)."""
+    foes = load("foes")["entries"]
+    dealt = dealt_foes(foes, load("factions")["entries"])
+    out = []
+    for e in foes:
+        fall = e["on_death"] if e["id"] in dealt and isinstance(e.get("on_death"), dict) else {}
+        out += [(fall[k], k == "act") for k in ("blow", "act") if isinstance(fall.get(k), dict)]
+    return out
+
+
 def of_moves(n):
     return "%d move%s" % (n, "" if n == 1 else "s")
 
@@ -518,6 +529,13 @@ def template_drawn(problems):
     for effect, key in pairs:
         if effect in opens:
             carry["foe_target." + key] = carry.get("foe_target." + key, 0) + opens[effect]
+    # A Last Gasp at one Frame names its killer (move_lines): a blow not at every Frame, or an act
+    # whose effect is aimed at any one.
+    targets = dict(pairs)
+    for fall, act in drawn_falls():
+        one = targets.get(fall.get("effect", ""), "any_machine") == "any_machine" if act else "all" not in fall.get("keywords", [])
+        if one:
+            carry["foe_target.killer"] = carry.get("foe_target.killer", 0) + 1
     out = {}
     for e in load("templates")["entries"]:
         tid = e["id"]

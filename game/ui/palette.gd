@@ -52,6 +52,14 @@ static var GAIN := Color("5cff6a")
 static var LOSS := Color("ff0000")
 ## A dead thing, dimmed: a blank or destroyed entry, a wrecked machine's die, a dying foe's ghost.
 static var LOSS_DIM := Color("7a1400")
+## The White Rhino's field: the tether from its emitter to the Sprite it holds (Ryan, 30 November: "The
+## seal should be represented as some kind of tether or beam between the two"), in the cyan its prongs
+## burn, so the beam is seen to leave them. Bare on the Waste's sand it fails as any light colour does
+## (1.6:1 at worst, deutan, by the Machado simulations), so it always rides FIELD_EDGE, which carries it
+## on the light grounds (6:1 and up) as the core carries it on the dark ones (5.1:1 at worst, the
+## Marsh); the core against its own edge 13.6:1 at worst (docs/measurements.md, 30 November).
+static var FIELD := Color("78f4ff")
+static var FIELD_EDGE := Color("08141a")
 
 
 ## A fight to engage, on the map: heat's red, the red he approved in the skirmish (Ryan, 24 November:

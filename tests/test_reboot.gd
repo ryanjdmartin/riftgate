@@ -558,7 +558,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	var chips: Array[String] = []
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Debuff, Overheated ×3: hull -3 every turn until it reboots"), "heat past the maximum is a debuff, a stack a point: %s" % str(chips))
+	assert_true(chips.has("Debuff, Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
 	assert_true(s._do_reboot(0), "its die dropped on REBOOT, the machine reboots")
 	assert_true(ms.rebooting, "its turn given")
 	assert_eq(m.shield, 0, "its shield down at once")

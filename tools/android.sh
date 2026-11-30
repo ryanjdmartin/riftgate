@@ -36,12 +36,13 @@ case "$1" in
 		rm -f build/riftgate.apk
 		perl -e 'alarm 600; exec @ARGV' godot --headless --path . --export-debug Android build/riftgate.apk > build/export.log 2>&1 || true
 		if [ ! -f build/riftgate.apk ]; then
-			# Godot gives the reasons on the lines after its ERROR line.
-			grep -i -A 4 'error' build/export.log >&2 || tail -n 20 build/export.log >&2
+			# Godot gives the reasons on the lines after its ERROR line. Whole words only, so a
+			# file named for errors (a voice line's clip) in the import scan's progress is not one.
+			grep -iwE -A 4 'errors?' build/export.log >&2 || tail -n 20 build/export.log >&2
 			echo "export failed: no build/riftgate.apk (the whole log is build/export.log)" >&2
 			exit 1
 		fi
-		grep -i 'error' build/export.log || true
+		grep -iwE 'errors?' build/export.log || true
 		;;
 esac
 # tr: adb on Windows ends its lines with a carriage return.
