@@ -1977,16 +1977,6 @@
    }
   },
   {
-   "id": "follow_up",
-   "category": "foe",
-   "name": "Follow-up",
-   "codex": "Names the move its Sprite announces next round. Suppressed or Disrupt on the first cancels the second. Once announced, the second can be Suppressed but not Disrupted.",
-   "status": "implemented",
-   "design": {
-    "holes": "Content: then, on the first move, naming the second (30 October). One deep: a follow-up names none of its own and comes only after the move that names it, never by the roll. A borrowed swing with nothing taken is no follow-up, and the roll decides. Off the player's list since 15 November (Ryan: \"I don't think we need to explicitly spell this out for the player. A backend pattern is ok, and it will become obvious through play and mastery by the player\"): the engine's pattern, with no term and no row in the list; a move's own readout still says what it names next."
-   }
-  },
-  {
    "id": "grudge",
    "category": "foe",
    "name": "Grudge",
