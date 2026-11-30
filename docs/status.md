@@ -690,8 +690,8 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   (`0b846880`) on main at `0031c913`, four files moved: the briefs data (the five briefs gone,
   the foes' line's in), and main's chassis and vocabulary content and its renders, which had
   waited since 369; the service's counter skipped 370 and 371. `edits`, `text` and `designs`
-  were empty. The Text tab's inventory, main's passes waiting since 369, follows as its own
-  publish. Version 369 (30 November): main at
+  were empty. Version 373 the same day: the Text tab's inventory, main's passes waiting since
+  369, one file. Version 369 (30 November): main at
   `51296c0`, on Ryan's "yes land it on main and republish the hangar", over 368: five files moved
   (the vocabulary content, the fourteen single-carrier terms and the Stoker's Ablate out of the
   glossary with each piece's rule in line; the chassis content, the component rules pass's
