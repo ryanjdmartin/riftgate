@@ -160,7 +160,7 @@ func play(sk: Skirmish) -> int:
 ## or the cap.
 func _read_stalemate(sk: Skirmish) -> void:
 	var hp := 0
-	for f in sk.field_foes() + sk.reinforcements:
+	for f in sk.field_foes():
 		hp += maxi(0, f.hp)
 	var hull := 0
 	var shield := 0
@@ -593,9 +593,6 @@ static func state_value(sk: Skirmish) -> float:
 		if ms.alive():
 			v += DEATH_WEIGHT + HULL_WEIGHT * float(maxi(0, ms.unit.hull)) + SHIELD_LOSS_WEIGHT * float(maxi(0, ms.unit.shield))
 	var foes: Array = sk.field_foes()
-	for f in sk.reinforcements:
-		if not foes.has(f):
-			foes.append(f)
 	for f in foes:
 		if not f.alive():
 			continue

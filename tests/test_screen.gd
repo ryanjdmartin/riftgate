@@ -1232,20 +1232,6 @@ func test_end_turn_runs_the_enemy_and_returns_to_the_player() -> void:
 	for m in s.sk.mechs:
 		after += m.unit.hull + m.unit.shield
 	assert_true(after < before, "the enemy acted in between")
-	assert_false(s.sk.can_withdraw(), "no withdrawal at the start of round two either (the long wall brief 3.5)")
-	assert_false(has_button(s, "WITHDRAW"), "and no button for one")
-	s.free()
-
-
-## There is no withdrawal (the long wall brief 3.5 and 7.5): the screen has no button for one at
-## any point of the fight, and the fight goes on.
-func test_there_is_no_withdrawal_on_the_screen() -> void:
-	var s := _screen(5)
-	assert_false(has_button(s, "WITHDRAW"), "no withdraw button at the start of round one")
-	s._end_turn_now()
-	assert_false(has_button(s, "WITHDRAW"), "nor at round two's")
-	assert_false(s.sk.can_withdraw(), "nor any withdrawal to take")
-	assert_eq(s.sk.outcome, Skirmish.Outcome.NONE, "and the fight goes on")
 	s.free()
 
 

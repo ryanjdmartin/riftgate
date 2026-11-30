@@ -22,8 +22,6 @@ extends RefCounted
 ##                       hull; then the foes act, each after its own ticks, the dead are cleared,
 ##                       the machines' statuses tick, a part due grows back in its corpse's slot,
 ##                       and the outcome is checked
-##   can_withdraw()      false: there is no withdrawal (the long wall brief 3.5); a fight ends
-##                       in the foes' fall or the team's
 ##   undo()              takes back the last spend or reroll, in the order made, back to the
 ##                       last roll (the round's, a reroll's draw, a spend's own); the screen's
 ##                       fight keeps the snapshots (keeps_undo); can_undo(), undo_depth()
@@ -32,7 +30,7 @@ extends RefCounted
 ## rolls but the dice.
 
 enum State { SETUP, ROUND_START, ASSIGN, DONE }
-enum Outcome { NONE, VICTORY, DEFEAT, WITHDRAWN }   # WITHDRAWN is never produced since the long wall brief 3.5 (there is no withdrawal); kept for the saves and the runners' tallies
+enum Outcome { NONE, VICTORY, DEFEAT }   # a fight ends in the foes' fall or the team's: there is no withdrawal (the long wall brief 3.5)
 ## How a spend at a foe pays for its hits (_pay_hits), the caller's to say: the firer's gauge takes
 ## the heat the pipeline makes of them (HEAT); a forging machine's gun paid ammo before it fired,
 ## and only a foe's debuff still heats it (AMMO: the Musk Ox's Desublimation Forge, the salvo's
@@ -200,7 +198,7 @@ var terrain: int = BattleMap.Terrain.PLAIN   # the ground the fight is on (the c
 var ground: String = "plain"                 # its word for the header, a wall by its look (BattleMap.ground_id)
 var front: Array = []
 var back: Array = []
-var reinforcements: Array[Foe] = []   # the foes dealt to the fight before it begins; `begin` stands them in the formation and none waits after (no reinforcement inside a fight: Ryan, 6 November)
+var dealt: Array[Foe] = []   # the foes dealt to the fight before it begins (add_foes); `begin` stands them in the formation and leaves none waiting, so nothing reads it after (no reinforcement inside a fight, Ryan, 6 November)
 ## A fallen part whose core will regrow it holds its slot until it does (Ryan, 7 November: "anything
 ## that regrows should leave it's corpse in place, to make it clear"; "How on earth would that
 ## spot ever get filled?"): Vector2i(rank, column) -> the fallen part. Nothing steps into it.
@@ -299,11 +297,6 @@ var team_kills: int = 0
 ## The same by pack and type, pack id -> {content id: kills}: salvage and the menace a kill is
 ## worth (kills_by_type).
 var kills: Dictionary = {}
-## The fights the rule before the long wall brief kept from a withdrawal: a battle's boss fight
-## (Ryan, 25 October: "the player is committed to closing the rift or getting scrapped trying")
-## and every quick campaign fight. Since the brief (3.5) no fight is left, so it marks those
-## fights for the screen and the save and refuses nothing more.
-var committed := false
 ## A dealt composition's layout (the long wall brief, section 6; Battle._build_skirmish passes it
 ## when the fight holds that one pack): eight cells, the front rank's four then the back's, each
 ## a foe id or "" for empty. The first deployment places by it; empty, the heaviest hitters first.
@@ -403,7 +396,7 @@ func add_foes(list: Array, from_pack: Unit = null) -> void:
 	for f in list:
 		if from_pack != null:
 			f.pack_id = from_pack.id
-		reinforcements.append(f)
+		dealt.append(f)
 	if from_pack != null and not packs.has(from_pack):
 		packs.append(from_pack)
 
@@ -412,25 +405,25 @@ func begin() -> void:
 	# First deployment: heaviest hitters first, so they stand left and strike first, and the
 	# player sees the big blow coming from the jump. Ties keep arrival order, so a formation
 	# is predictable.
-	var ordered: Array = reinforcements.duplicate()
+	var ordered: Array = dealt.duplicate()
 	var ranked: Array = []
 	for i in range(ordered.size()):
 		ranked.append([ordered[i].threat(), -i, ordered[i]])
 	ranked.sort_custom(func(a, b) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
-	reinforcements.clear()
+	dealt.clear()
 	for r in ranked:
-		reinforcements.append(r[2])
+		dealt.append(r[2])
 	if layout.is_empty():
-		_first_deployment(false)
+		_first_deployment()
 	else:
 		_deploy_layout()
-	if not reinforcements.is_empty():
+	if not dealt.is_empty():
 		# A pack is what its eight slots hold (no reinforcement inside a fight). Every fight the
 		# game deals is one pack, validated to fit, and the harness fits its own, so nothing
 		# reaches here; a fight given more stays honest all the same: what does not stand was
 		# never in it and is no kill (the tally counts only what a death check clears).
-		log.append("%d more could not stand: the formation is full" % reinforcements.size())
-		reinforcements.clear()
+		log.append("%d more could not stand: the formation is full" % dealt.size())
+		dealt.clear()
 	_refresh_guards()
 	_refresh_allies()
 	for f in field_foes():
@@ -594,9 +587,6 @@ func survivors_for(sq: Unit) -> int:
 	for f in field_foes():
 		if f.pack_id == sq.id and f.alive() and is_own(sq, f):
 			n += 1
-	for f in reinforcements:
-		if f.pack_id == sq.id and is_own(sq, f):
-			n += 1
 	return n
 
 
@@ -614,15 +604,12 @@ static func is_own(sq: Unit, f: Foe) -> bool:
 
 
 ## A pack's members left after this fight, [[content id, count], ...] in the pack's own order
-## (a boss unit's: its escort, never its commanders): its own foes alive on the field or
-## waiting. What the map keeps of a composition (Battlefield.apply_skirmish_result).
+## (a boss unit's: its escort, never its commanders): its own foes alive on the field. What the
+## map keeps of a composition (Battlefield.apply_skirmish_result).
 func members_left(sq: Unit) -> Array:
 	var counts := {}
 	for f in field_foes():
 		if f.pack_id == sq.id and f.alive() and is_own(sq, f) and not f.commands:
-			counts[f.content_id] = int(counts.get(f.content_id, 0)) + 1
-	for f in reinforcements:
-		if f.pack_id == sq.id and is_own(sq, f) and not f.commands:
 			counts[f.content_id] = int(counts.get(f.content_id, 0)) + 1
 	var out: Array = []
 	for m in sq.member_list():
@@ -714,14 +701,11 @@ func _with_counts(ms: MechState, parts: Array[String], result: Dictionary) -> Ar
 
 ## A boss unit's commanders still standing in this fight (Foe.commands: its boss, a final's
 ## hero, the finale's line), alive on the field, a readied one that got back up among them: their
-## content ids, field first. The unit stands while one does.
+## content ids. The unit stands while one does.
 func commanders_left(sq: Unit) -> Array:
 	var out: Array = []
 	for f in field_foes():
 		if f.pack_id == sq.id and f.commands and f.alive():
-			out.append(f.content_id)
-	for f in reinforcements:
-		if f.pack_id == sq.id and f.commands:
 			out.append(f.content_id)
 	return out
 
@@ -732,17 +716,7 @@ func escort_left(sq: Unit) -> int:
 	for f in field_foes():
 		if f.pack_id == sq.id and f.escorts and f.alive():
 			n += 1
-	for f in reinforcements:
-		if f.pack_id == sq.id and f.escorts:
-			n += 1
 	return n
-
-
-## There is no withdrawal (the long wall brief 3.5; Ryan, 6 November: "what if there's just NO
-## withdrawal? Tactical options get removed, obviously, but it does simplify things a huge
-## amount"): a fight ends in the foes' fall or the team's, at every state.
-func can_withdraw() -> bool:
-	return false
 
 
 
@@ -988,8 +962,7 @@ func rallies_now(r: Foe) -> bool:
 ## self-destruct) and the round's end. A pick made again (a foe whose machine fell first) is the
 ## next machine in line, so the copy strikes the machine the round will. Nothing random is
 ## drawn: a strike at a random foe among several is held back (`notes`), and a stun on a Numbed
-## foe strips a stack as the fight would; the
-## reinforcements are the next round's. Returns {"mechs": the forecast's keys for each machine by
+## foe strips a stack as the fight would. Returns {"mechs": the forecast's keys for each machine by
 ## index, plus "coming" (the statuses the round lands on it: {id: {"stacks", "name",
 ## "description"}}), "foes": {foe on the field: {"hp", "alive", "struck" (the machines its blows
 ## land on, by index), "coming", "returns" ("rises" for a foe the round fells that gets back up,
@@ -1928,9 +1901,6 @@ func refill_short(f: Foe, a: Dictionary) -> int:
 	for o in field_foes():
 		if o.alive() and o.pack_id == f.pack_id and o.content_id == who:
 			standing += 1
-	for o in reinforcements:
-		if o.pack_id == f.pack_id and o.content_id == who:
-			standing += 1
 	return maxi(0, rode - standing)
 
 
@@ -2337,8 +2307,6 @@ func _step_up(n: Foe, at_col: int) -> bool:
 	if slot.y < 0:
 		return false
 	n.fresh = true
-	if n.is_massive():
-		back[slot.y] = n   # both slots of its column
 	_place(n, slot.x, slot.y)
 	return true
 
@@ -2373,8 +2341,6 @@ func _refresh_kin() -> void:
 				n += 1
 		f.kin = n
 		f.grudge = team_kills   # a blow that grows with the team's kills (`per_kill`) reads them as it is shown
-	for f in reinforcements:
-		f.grudge = team_kills
 
 
 static func _same_kind(a: Foe, b: Foe) -> bool:
@@ -2535,7 +2501,14 @@ func can_assign(mech_index: int, target) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null:
 		return false
 	var raw := spend_face(ms)
-	var f := entry_in_use(ms, raw)
+	return _may_land(ms, raw, entry_in_use(ms, raw), target)
+
+
+## Whether entry `f` (as used; `raw` as printed) may land on `target` now: an attack on a foe its
+## machine may spend it on (targets_for_face), a shield, a vent or a buff on a machine its chip
+## allows, itself when none is named (machine_targets_for); a blank on nothing. The one check,
+## asked by can_assign for the screen's drag and by the use's commit before it acts.
+func _may_land(ms: MechState, raw: Face, f: Face, target) -> bool:
 	if f.is_attack():
 		return target is Foe and targets_for_face(ms, raw).has(target)
 	if f.on_machines():
@@ -2709,13 +2682,13 @@ func _commit(mech_index: int, target, second) -> Use:
 	use.advance = Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1
 	var charged := use.charged
 	var price := use.price
-	if f.is_attack() and (not (target is Foe) or not targets_for_face(ms, raw).has(target)):
+	# Where it may land (_may_land, can_assign's check too); a blank is spent on nothing, so the
+	# die greys and the turn goes on (can_spend says it has nowhere to go).
+	if f.kind != Face.Kind.BLANK and not _may_land(ms, raw, f, target):
 		return null
 	# A Swap takes its second target with it (Ryan, 21 October: drag to the first, drop, then
 	# tap the second): another foe or an empty slot, never a massive foe.
 	if f.swaps and not swap_targets(target, swap_carries(ms), ms).has(second):
-		return null
-	if f.on_machines() and not machine_targets_for(ms, f).has(target if target is MechState else ms):
 		return null
 	# A shield cost (Ryan, 26 October: "if you don't have the shield, the face cannot be played,
 	# and overshield does cheat it out at the cost of using two actions for one effect"): taken
@@ -3072,7 +3045,7 @@ func _after_use(use: Use) -> void:
 	# Fury, its heat). A stepping die never rolls (Ryan, 26 November: the spin "fights against the rest
 	# of the machine"), so its Instant steps, and the Negentropy Spinner moves it by its count in place
 	# of the step. A fight already won, or a machine its own spend wrecked, rolls nothing.
-	if f.acts_again() and ms.alive() and not ms.rebooting and not (field_foes().is_empty() and reinforcements.is_empty()):
+	if f.acts_again() and ms.alive() and not ms.rebooting and not field_foes().is_empty():
 		var instant := f.has(Face.Keyword.INSTANT)
 		_act_again(ms, instant, advance)
 		var how := "rapid, rolls again"
@@ -3092,7 +3065,7 @@ func _after_use(use: Use) -> void:
 		for at in range(ms.die.faces.size()):
 			if _turn_kind(ms, ms.die.faces[at]) == spent_kind:
 				Effects.disable_entry(ms.unit, at, "cooldown", round)
-		if not turn.is_empty() and not (field_foes().is_empty() and reinforcements.is_empty()):
+		if not turn.is_empty() and not field_foes().is_empty():
 			var lit: Array[int] = []
 			for at in turn:
 				if not Effects.is_entry_disabled(ms.unit, at):
@@ -3293,7 +3266,7 @@ func _round_kills() -> void:
 ## volatile bite. A machine it wrecks is gone before the enemy strikes, and a fight it
 ## decides ends here. A machine's Ablating takes its points just before it (15 November; as
 ## heat, 13 October), the shield first, so a cleanse took it off in the turn the player had.
-## END TURN's (a withdrawal shared it until the long wall brief, 3.5).
+## END TURN's.
 func _end_player_turn() -> void:
 	overheats.clear()
 	ablations.clear()
@@ -3982,11 +3955,6 @@ func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
 	if not turned_by(t).is_empty():
 		return false
 	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n) != null
-
-
-## Refused at every state: there is no withdrawal (can_withdraw, the long wall brief 3.5).
-func withdraw() -> bool:
-	return false
 
 
 # ---------------------------------------------------------------- resolution
@@ -7766,15 +7734,11 @@ func parts_of(core: Foe) -> Array[Foe]:
 
 
 ## How many of a core's parts are down (30 October, the Obsidian Tyrant's rider): its parts less
-## those standing and those waiting to step in, a part growing back counted down until it stands.
+## those standing, a part growing back counted down until it stands.
 func parts_down(core: Foe) -> int:
 	if not core.has_parts():
 		return 0
-	var up := parts_of(core).size()
-	for f in reinforcements:
-		if f.alive() and f.pack_id == core.pack_id and core.part_ids.has(f.content_id):
-			up += 1
-	return maxi(0, core.part_ids.size() - up)
+	return maxi(0, core.part_ids.size() - parts_of(core).size())
 
 
 ## Every core's guard as its parts stand now: Guarded while all its parts stand ("all"), or
@@ -7803,9 +7767,6 @@ func _schedule_regrowth(core: Foe) -> void:
 	var present: Dictionary = {}
 	for f in parts_of(core):
 		present[f.content_id] = int(present.get(f.content_id, 0)) + 1
-	for f in reinforcements:
-		if f.pack_id == core.pack_id and core.part_ids.has(f.content_id):
-			present[f.content_id] = int(present.get(f.content_id, 0)) + 1
 	for d in core.regrow_due:
 		present[str(d[0])] = int(present.get(str(d[0]), 0)) + 1
 	for pid in core.part_ids:
@@ -7913,7 +7874,7 @@ func _last_act(f: Foe) -> void:
 		"cursed": mechs.find(cursed) if cursed != null else -1})
 
 
-## A core that falls for good takes its parts with it, on the field and waiting alike.
+## A core that falls for good takes its parts with it.
 func _fall_with_cores() -> void:
 	for core in field_foes():
 		if core.alive() or not core.has_parts() or (Effects.has(core, "risen") and not core.stays_down):
@@ -7922,18 +7883,12 @@ func _fall_with_cores() -> void:
 		for f in parts:
 			f.hp = 0
 			f.stays_down = true
-		var waiting: Array[Foe] = []
-		for f in reinforcements:
-			if f.pack_id == core.pack_id and core.part_ids.has(f.content_id):
-				waiting.append(f)
-		for f in waiting:
-			reinforcements.erase(f)
 		core.regrow_due = []
 		for at in corpses.keys():
 			var c: Foe = corpses[at]
 			if c.pack_id == core.pack_id and core.part_ids.has(c.content_id):
 				corpses.erase(at)   # its parts never regrow now: their slots are only empty
-		if not parts.is_empty() or not waiting.is_empty():
+		if not parts.is_empty():
 			log.append("%s falls, and its parts with it" % core.display_name)
 
 
@@ -8045,33 +8000,27 @@ func _release_returns() -> void:
 			# Its other half kept the slot: it stands again beside it, the pair whole.
 			_set_contents(Vector2i(rs[1], rs[2]), [held, back_up])
 			continue
-		if back_up.is_massive():
-			back[rs[2]] = back_up
 		_place(back_up, rs[1], rs[2])
 	for sp in splits:
-		var before := field_foes().size() + reinforcements.size()
+		var before := field_foes().size()
 		_split(sp[0], sp[1], sp[2])
-		if field_foes().size() + reinforcements.size() > before:
+		if field_foes().size() > before:
 			returned.append({"foe": sp[0], "how": "splits"})
 	_refresh_kin()
 	_refresh_guards()
 
 
-## The reinforcement phase. Ranks hold: a front foe only ever stands in the front, a back
-## foe only in the back, so the question "how is that ghoul hitting me from the back row"
-## never comes up. Massive foes need a whole empty column and take both slots. Empty slots
-## fill left to right, front rank first, each taking a random foe of the right rank from
-## those waiting; the rest keep waiting.
-func _first_deployment(random: bool = true) -> void:
-	var placed := 0
+## The first deployment with no layout (begin). Ranks hold: a front foe only ever stands in the
+## front, a back foe only in the back, so the question "how is that ghoul hitting me from the back
+## row" never comes up. A massive foe needs a whole empty column and takes both slots. The empty
+## slots fill left to right, front rank first, each taking the first foe dealt of its rank (the
+## heaviest hitters first: begin's order); what finds no slot is never in the fight.
+func _first_deployment() -> void:
 	for col in range(columns):
 		if front[col] == null and back[col] == null:
-			var i := _reinforcement_index_massive()
+			var i := _dealt_index_massive()
 			if i >= 0:
-				var f: Foe = reinforcements.pop_at(i)
-				_place(f, 0, col)
-				back[col] = f
-				placed += 1
+				_place(dealt.pop_at(i), 0, col)
 	var slots: Array = []
 	for col in range(columns):
 		if front[col] == null:
@@ -8080,25 +8029,18 @@ func _first_deployment(random: bool = true) -> void:
 			slots.append([1, col])
 	for slot in slots:
 		var want_back: bool = slot[0] == 1
-		var choices: Array = []
-		for i in range(reinforcements.size()):
-			if not reinforcements[i].is_massive() and reinforcements[i].prefers_back == want_back:
-				choices.append(i)
-		if choices.is_empty():
-			continue
-		var f: Foe = reinforcements.pop_at(choices[rng.randi_range(0, choices.size() - 1)] if random else choices[0])
-		_place(f, slot[0], slot[1])
-		placed += 1
-	if placed > 0 and round > 0:
-		log.append("%d reinforcement%s step%s in" % [placed, "s" if placed != 1 else "", "" if placed != 1 else "s"])
+		for i in range(dealt.size()):
+			if not dealt[i].is_massive() and dealt[i].prefers_back == want_back:
+				_place(dealt.pop_at(i), slot[0], slot[1])
+				break
 	_refresh_kin()
 
 
 ## The first deployment by a layout (the long wall brief, section 6): each cell, front then back,
-## left to right, takes the first foe waiting of the kind it names, a massive one filling its
-## column; a cell that names none, or whose kind has none left waiting, stands empty. The pack
-## holds what its layout places (Battlefield.recount_by_layout), so none is left over; one
-## that is (a foe the layout cannot stand) is never dealt (begin).
+## left to right, takes the first foe dealt of the kind it names, a massive one filling its
+## column; a cell that names none, or whose kind has none left, stands empty. The pack holds what
+## its layout places (Battlefield.recount_by_layout), so none is left over; one that is (a foe the
+## layout cannot stand) is never in the fight (begin).
 func _deploy_layout() -> void:
 	for cell in range(mini(layout.size(), 8)):
 		var fid := str(layout[cell])
@@ -8106,27 +8048,28 @@ func _deploy_layout() -> void:
 		var col := cell % 4
 		if fid.is_empty() or col >= columns or foe_at(rank, col) != null:
 			continue
-		for i in range(reinforcements.size()):
-			var f: Foe = reinforcements[i]
+		for i in range(dealt.size()):
+			var f: Foe = dealt[i]
 			if f.content_id != fid:
 				continue
 			if f.is_massive() and (rank != 0 or back[col] != null):
 				break
-			reinforcements.remove_at(i)
+			dealt.remove_at(i)
 			_place(f, rank, col)
-			if f.is_massive():
-				back[col] = f
 			break
 	_refresh_kin()
 
 
-func _reinforcement_index_massive() -> int:
-	for i in range(reinforcements.size()):
-		if reinforcements[i].is_massive():
+func _dealt_index_massive() -> int:
+	for i in range(dealt.size()):
+		if dealt[i].is_massive():
 			return i
 	return -1
 
 
+## A foe stood in a slot, the one placing for the first deployment, a layout, a split's half, a
+## summon and a foe getting back up (_step_up, _release_returns): its rank and column, the slot's
+## reference, and a massive foe's both slots of its column.
 func _place(f: Foe, rank: int, col: int) -> void:
 	f.rank = rank
 	f.column = col
@@ -8134,13 +8077,17 @@ func _place(f: Foe, rank: int, col: int) -> void:
 		front[col] = f
 	else:
 		back[col] = f
+	if f.is_massive():
+		back[col] = f
 
 
+## The fight is decided the moment it is: every machine wrecked, or every foe fallen (there is no
+## withdrawal: the long wall brief 3.5, Ryan, 6 November, "what if there's just NO withdrawal?").
 func _check_outcome() -> void:
 	if live_mechs().is_empty():
 		outcome = Outcome.DEFEAT
 		_finish()
-	elif field_foes().is_empty() and reinforcements.is_empty():
+	elif field_foes().is_empty():
 		outcome = Outcome.VICTORY
 		_finish()
 

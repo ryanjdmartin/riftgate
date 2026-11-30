@@ -57,7 +57,7 @@ func test_greedy_takes_the_kill_over_the_scratch() -> void:
 		if f == null:
 			dead += 1
 	assert_eq(dead, 1, "the die went on the ghoul it could kill")
-	assert_eq(sk.reinforcements.size(), 0, "nothing waits: two foes, two slots")
+	assert_eq(sk.dealt.size(), 0, "nothing waits: two foes, two slots")
 	assert_eq(int(pol.spends.get("", 0)), 1, "one spend tallied under the entry's component")
 
 

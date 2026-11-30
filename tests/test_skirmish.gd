@@ -81,7 +81,7 @@ func test_formation_fills_front_then_back() -> void:
 	for col in range(3):
 		if col != archer_col:
 			assert_eq(sk.back[col], null, "no ghoul in the back row")
-	assert_true(sk.reinforcements.is_empty(), "and the spare ghoul is never dealt: nothing waits (no reinforcement inside a fight, 6 November)")
+	assert_true(sk.dealt.is_empty(), "and the spare ghoul is never dealt: nothing waits (no reinforcement inside a fight, 6 November)")
 
 
 ## What a full formation cannot stand was never in the fight (no reinforcement inside a fight, 6
@@ -99,7 +99,7 @@ func test_a_foe_the_slots_cannot_hold_is_never_in_the_fight() -> void:
 	sk.add_foes(list, sq)
 	sk.begin()
 	assert_eq(sk.field_foes().size(), 4, "the front rank holds four")
-	assert_true(sk.reinforcements.is_empty(), "the other two never stand, and nothing waits")
+	assert_true(sk.dealt.is_empty(), "the other two never stand, and nothing waits")
 	assert_true(sk.log.any(func(l) -> bool: return str(l).contains("2 more could not stand")), "the log says so")
 	for f in sk.field_foes():
 		f.hp = 0
@@ -722,7 +722,7 @@ func test_static_energy_face_never_varies() -> void:
 		assert_eq(sk.front[0].hp, 170, "static face always deals 30")
 
 
-func test_victory_when_reinforcements_exhausted() -> void:
+func test_victory_when_every_foe_falls() -> void:
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("A", Die.single(Face.attack(30, L))))
 	sk.add_foes([_ghoul(20)])
@@ -755,7 +755,7 @@ func test_nothing_steps_into_a_kills_slot() -> void:
 	sk.add_foes(foes)
 	sk.begin()
 	assert_eq(sk.field_foes().size(), 3, "three on the field")
-	assert_true(sk.reinforcements.is_empty(), "the five past the slots never dealt")
+	assert_true(sk.dealt.is_empty(), "the five past the slots never dealt")
 	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("could not stand")), "the log says so")
 	sk.start_round()
 	sk.assign(0, sk.front[1])
@@ -763,32 +763,6 @@ func test_nothing_steps_into_a_kills_slot() -> void:
 	assert_eq(sk.field_foes().size(), 2, "the gap stays a gap")
 	assert_eq(sk.front[1], null, "nothing stepped into it")
 
-
-## There is no withdrawal (the long wall brief 3.5; Ryan, 6 November: "what if there's just NO
-## withdrawal?"): refused at every state of a fight, and a refusal changes nothing.
-func test_no_fight_has_a_withdrawal() -> void:
-	var sk := Skirmish.new(1)
-	var m := _mech("A", Die.single(Face.attack(10, L)), 0, 100)
-	sk.add_mech(m)
-	sk.add_foes([_ghoul(90, 10)])
-	assert_false(sk.can_withdraw(), "none before the fight begins")
-	sk.begin()
-	assert_false(sk.can_withdraw(), "none before the first roll")
-	sk.start_round()
-	assert_false(sk.can_withdraw(), "none at the start of round one")
-	sk.assign(0, sk.front[0])
-	assert_false(sk.can_withdraw(), "none after spending")
-	sk.end_round()
-	assert_false(sk.can_withdraw(), "none between rounds")
-	sk.start_round()
-	var hull := m.hull
-	assert_false(sk.withdraw(), "refused in round two")
-	assert_eq(sk.outcome, Skirmish.Outcome.NONE, "the fight goes on")
-	assert_eq(sk.state, Skirmish.State.ASSIGN, "still the player's turn")
-	assert_eq(m.hull, hull, "and nothing struck")
-	win_fight(sk)
-	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "it ends by the foes' fall")
-	assert_false(sk.can_withdraw(), "and none once it is over")
 
 func test_rerolls_are_limited_and_work_after_attacking() -> void:
 	var sk := Skirmish.new(1)
@@ -1168,7 +1142,7 @@ func test_four_columns_fill_and_reach() -> void:
 	assert_eq(sk.columns, 4, "four wide")
 	assert_eq(sk.front.size(), 4, "four front slots")
 	assert_eq(sk.field_foes().size(), 8, "eight on the field")
-	assert_true(sk.reinforcements.is_empty(), "the two past the slots never dealt")
+	assert_true(sk.dealt.is_empty(), "the two past the slots never dealt")
 	sk.start_round()
 	assert_eq(sk.targets_for(0).size(), 4, "every front foe is a line target")
 	assert_true(sk.assign(0, sk.front[3]), "cleave the right edge")
@@ -2358,7 +2332,7 @@ func test_the_die_screen_explains_what_applies_to_a_component() -> void:
 
 func test_a_kill_clears_the_slot_at_once_and_opens_the_back_rank() -> void:
 	# Ryan, 22 September: burning a hole through the front is a legitimate choice, since it
-	# opens the back rank to direct fire until reinforcements plug it at the round's end.
+	# opens the back rank to direct fire; nothing steps into a kill's slot (6 November).
 	var sk := Skirmish.new(1)
 	var m := _mech("A", Die.of([Face.attack(90, L), Face.attack(90, L)]), 0, 100)
 	sk.add_mech(m)
@@ -2379,7 +2353,6 @@ func test_a_kill_clears_the_slot_at_once_and_opens_the_back_rank() -> void:
 	assert_true(sk.assign(0, archer), "and the second die takes it")
 	sk.end_round()
 	assert_eq(m.hull, 75, "only the surviving ghoul struck")
-	assert_true(sk.front[0] != null or sk.reinforcements.is_empty(), "the hole is plugged at the round's end when anyone waits")
 
 
 func test_cooling_at_the_start_of_the_round_and_overheating_at_the_end_of_the_turn() -> void:
@@ -4137,7 +4110,6 @@ func test_a_readied_foe_gets_back_up_once() -> void:
 	var hp_before := m.hull + m.shield
 	sk.assign(0, g)
 	assert_eq(sk.front[0], g, "it fell and got back up in its own slot at once (Ryan, 26 October)")
-	assert_eq(sk.reinforcements.size(), 0, "never into the pool")
 	assert_eq(g.hp, 30, "whole")
 	assert_false(Effects.has(g, "risen"), "the charge spent")
 	assert_true(g.fresh and g.target == null, "its round over: no intent")
@@ -4148,7 +4120,6 @@ func test_a_readied_foe_gets_back_up_once() -> void:
 	sk.start_round()
 	assert_false(g.fresh, "it acts from the next round")
 	sk.assign(0, g)
-	assert_eq(sk.reinforcements.size(), 0, "once only")
 	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "and the second death holds")
 
 
@@ -4168,7 +4139,7 @@ func test_purge_says_its_number_and_every_foe_move_says_whom_it_acts_on() -> voi
 			assert_true(key == "every_machine" or Templates.has("foe_target." + key), "and content says it (foe_target.%s), or the term does (every machine)" % key)
 
 
-func test_a_summoning_foe_calls_up_reinforcements_through_the_factory() -> void:
+func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	var sk := Skirmish.new(5, 2)
 	sk.add_mech(_mech("A", Die.single(Face.attack(10, L)), 40, 100))
 	var n := _archer(30, 10)
@@ -4204,7 +4175,7 @@ func test_a_summoning_foe_calls_up_reinforcements_through_the_factory() -> void:
 	assert_false(s3.legal_actions(n3).has(n3.actions[0]), "the front full: the summon is no move it may announce")
 	n3.action = n3.actions[0]
 	s3._foe_acts(n3, s3.mechs[0])
-	assert_true(s3.reinforcements.is_empty(), "made to anyway, nothing waits")
+	assert_true(s3.dealt.is_empty(), "made to anyway, nothing waits")
 	assert_eq(s3.field_foes().size(), 2, "and nothing came")
 	# Room for one, a call for two: it summons what fits (Ryan, 8 November: "Summoner should be
 	# able to summon whatever they're able to"), never shut by a slot left just short.
@@ -5281,7 +5252,6 @@ func test_a_self_destructing_blow_lands_and_spends_the_striker() -> void:
 	assert_false(bomb.alive(), "and the striker is spent")
 	assert_true(bomb.stays_down, "never to get back up")
 	assert_eq(sk.front[0], null, "its slot is clear")
-	assert_eq(sk.reinforcements.size(), 0, "and it did not return to the pool")
 	assert_true("\n".join(sk.log).contains("bursts, and is gone"), "the log says so")
 	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "the fight is won by its own blow")
 
@@ -7374,7 +7344,6 @@ func test_a_splitting_foe_steps_its_halves_up_in_its_place_at_once() -> void:
 	assert_eq(sk.front[1].display_name, "gel_small", "a half stepped up in its slot at once")
 	assert_eq(sk.front[2].display_name, "gel_small", "and the other into the nearest empty slot")
 	assert_eq(sk.front[1].pack_id, gel.pack_id, "under the same pack")
-	assert_eq(sk.reinforcements.size(), 0, "nothing waits")
 	assert_true("\n".join(sk.log).contains("splits: 2 gel_small step up in its place"), "the log says so")
 	assert_eq(sk.outcome, Skirmish.Outcome.NONE, "the fight goes on")
 	assert_true(sk.front[1].fresh and sk.front[1].target == null, "its round is over: no intent")
@@ -7399,7 +7368,6 @@ func test_a_splitting_foe_steps_its_halves_up_in_its_place_at_once() -> void:
 	sk1.start_round()
 	sk1.assign(0, one)
 	assert_eq(sk1.front[0].display_name, "gel_small", "one half in its place")
-	assert_true(sk1.reinforcements.is_empty(), "the other never forms: nothing waits")
 	assert_true("\n".join(sk1.log).contains("1 gel_small step up in its place, 1 with no room"), "the log says so")
 	var fresh_save := SaveGame._foe_from(JSON.parse_string(JSON.stringify(SaveGame._foe_dict(sk1.front[0], sk1))), sk1)
 	assert_true(fresh_save.fresh, "a save keeps a half that has had its round")
@@ -7411,7 +7379,6 @@ func test_a_splitting_foe_steps_its_halves_up_in_its_place_at_once() -> void:
 	sk2.begin()
 	sk2.start_round()
 	sk2.assign(0, lone)
-	assert_eq(sk2.reinforcements.size(), 0, "no factory, no halves")
 	assert_eq(sk2.outcome, Skirmish.Outcome.VICTORY, "and the fight ends")
 
 
@@ -7474,7 +7441,6 @@ func test_a_pair_of_halves_stands_in_one_slot() -> void:
 	var right: Foe = sk.twins.get(Vector2i(0, 1), null)
 	assert_true(left != null and right != null, "both halves stand in its slot")
 	assert_eq(sk.front[2], null, "the next slot stays empty")
-	assert_eq(sk.reinforcements.size(), 0, "and nothing goes to the pool")
 	assert_eq(sk.twin_of(left), right, "a pair")
 	assert_eq(sk.field_foes(), [heavy, left, right] as Array[Foe], "the right half acts after the left")
 	assert_true(left.fresh and right.fresh, "their round over")
@@ -11526,7 +11492,6 @@ func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() ->
 	sk.add_foes([foe, _ghoul(10, 0)])
 	sk.begin()
 	var late := _ghoul(10, 0)
-	sk.reinforcements.append(late)
 	sk.start_round()
 	assert_eq(Effects.stacks_of(m, "muster"), 2, "both dice rolled: a point each")
 	assert_eq(Effects.muster_charges(m), 0, "no charge yet")
@@ -11548,7 +11513,7 @@ func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() ->
 	assert_true(sk.assign(1, weak), "the ally's kill")
 	assert_eq(Effects.stacks_of(m, "muster"), 0, "another machine's kill fills nothing")
 	sk.end_round()
-	sk._first_deployment(true)   # the late foe stepped in by hand: nothing steps in on its own since the cut (6 November)
+	assert_true(sk._step_up(late, 1), "the late foe steps up by hand: nothing steps in on its own since the cut (6 November)")
 	sk.start_round()
 	assert_eq(Effects.stacks_of(m, "muster"), 2, "the next round's two rolls")
 	sk.mechs[0].face_index = 1

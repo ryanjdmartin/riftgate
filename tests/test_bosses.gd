@@ -674,7 +674,7 @@ func test_the_harness_fields_the_boss_it_picks_whichever_of_its_domains() -> voi
 	s.boss = second
 	var sk := s.make_skirmish()
 	var named := false
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		if f.commands and f.content_id == second:
 			named = true
 	assert_true(named, "and so is the skirmish's")
@@ -996,7 +996,7 @@ func test_the_harness_fields_a_bosss_own_escort() -> void:
 	var want := 1 + Array(db.foes[boss_id].get("parts", [])).size()   # the boss and its parts
 	for m in esc["members"]:
 		want += int(m[1])
-	assert_eq(sk.field_foes().size() + sk.reinforcements.size(), want, "the boss, its parts and its own escort")
+	assert_eq(sk.field_foes().size() + sk.dealt.size(), want, "the boss, its parts and its own escort")
 
 
 ## A boss whose kit is armour grows it by its step a tier above one, from a lighter start (Ryan,

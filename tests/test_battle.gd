@@ -454,7 +454,7 @@ func test_a_grid_is_dealt_as_the_pack_and_places_its_fight() -> void:
 			assert_true(f == null, "cell %d stands empty" % cell)
 		else:
 			assert_true(f != null and f.content_id == str(c["layout"][cell]), "cell %d holds its %s" % [cell, c["layout"][cell]])
-	assert_true(sk.reinforcements.is_empty(), "nothing waits: no reinforcement inside a fight")
+	assert_true(sk.dealt.is_empty(), "nothing waits: no reinforcement inside a fight")
 	# Content's compositions come dealt with their grid: a formation of the content stands as written.
 	var db := ContentDB.load_default()
 	var form: Dictionary = db.compositions("meadow", 1, "formation")[0]
@@ -545,12 +545,7 @@ func test_a_composition_unpacks_its_members_and_keeps_its_survivors_by_member() 
 		if f.pack_id == host.id and fell.has(f.content_id) and int(fell[f.content_id]) < (2 if f.content_id == "revenant" else 1):
 			f.hp = 0
 			fell[f.content_id] = int(fell[f.content_id]) + 1
-	for f in sk.reinforcements:
-		if f.pack_id == host.id and fell.has(f.content_id) and int(fell[f.content_id]) < (2 if f.content_id == "revenant" else 1):
-			f.hp = 0
-			fell[f.content_id] = int(fell[f.content_id]) + 1
 	assert_eq(fell, {"revenant": 2, "ghost": 1}, "three of its own fall")
-	sk.reinforcements = sk.reinforcements.filter(func(f) -> bool: return f.alive())
 	sk.end_round()
 	assert_eq(sk.kills_by_type(host), {"revenant": 2, "ghost": 1}, "the kills by type")
 	assert_eq(kills_for(sk, host), 3, "and in all")
@@ -1469,7 +1464,7 @@ func test_a_wipe_never_grows_a_pack_by_its_halves() -> void:
 			break
 	sk.end_round()   # the dead cleared: the Gel splits
 	var halves := 0
-	for f in sk.field_foes() + sk.reinforcements:
+	for f in sk.field_foes():
 		if f.content_id == "gel_half":
 			halves += 1
 	assert_eq(halves, 2, "the fallen Gel split into two halves")
@@ -1488,7 +1483,7 @@ func test_boss_death_seals_the_rift() -> void:
 	var sk := b.attack(b.boss, [m])
 	assert_true(b.boss_fight, "the boss's fight")
 	var boss := false
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		boss = boss or f.boss
 	assert_true(boss, "the boss pack unpacked into the faction's boss")
 	_win(sk)
@@ -1579,7 +1574,6 @@ func test_a_hunters_catch_ends_in_the_packs_fall_or_the_machines_wreck() -> void
 		hunter.prey = m.id
 		b._new_turn()
 		var sk := b.attack(null, [])
-		assert_false(sk.can_withdraw(), "no withdrawing from a catch")
 		if won:
 			win_fight(sk)
 		else:
@@ -1877,11 +1871,6 @@ func test_the_boss_fight_takes_every_machine_and_cannot_be_left() -> void:
 	assert_eq(sk.mechs.size(), b.mechs().size(), "every machine is in the fight")
 	sk.begin()
 	sk.start_round()
-	assert_true(sk.committed, "the fight is committed")
-	assert_false(sk.can_withdraw(), "no withdrawing from it")
-	assert_false(sk.withdraw(), "refused, as every fight's is")
-	var trip := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
-	assert_true(trip.current.committed, "a save keeps it committed")
 	_win(sk)
 	b.finish_skirmish()
 	assert_eq(b.foes_killed, before + 1, "the boss's death is a kill")
@@ -1914,7 +1903,6 @@ func test_a_fight_on_the_boss_takes_every_machine_and_no_pack_joins_it() -> void
 	var sk := b.attack(b.boss, [m])
 	assert_eq(sk.mechs.size(), b.mechs().size(), "every machine goes in")
 	assert_eq(sk.packs, [b.boss], "against the boss's unit alone")
-	assert_true(sk.committed, "and none withdraws")
 
 
 ## Orders onto two packs queue and play one at a time, and the order they open in changes
@@ -1983,7 +1971,7 @@ func test_a_heros_unit_stands_while_its_hero_does_with_its_escort() -> void:
 	assert_true(b.boss_fight, "the commander's fight")
 	var commanders := 0
 	var escorts := 0
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		commanders += 1 if f.commands else 0
 		escorts += 1 if f.escorts else 0
 	assert_eq([commanders, escorts], [1, 3], "it unpacks into its hero and its escort")
@@ -2003,17 +1991,13 @@ func test_a_heros_unit_stands_while_its_hero_does_with_its_escort() -> void:
 	assert_eq(b.outcome, Battle.Outcome.VICTORY, "the final is won with the escort still standing")
 
 
-## Fell `n` of a fight's foes that `which` picks, on the field or still waiting.
+## Fell `n` of a fight's foes that `which` picks.
 func _fell(sk: Skirmish, which: Callable, n: int) -> void:
 	for f in sk.field_foes():
 		if n > 0 and which.call(f):
 			f.hp = 0
 			n -= 1
 	sk._clear_dead_slots()
-	for f in sk.reinforcements.duplicate():
-		if n > 0 and which.call(f):
-			sk.reinforcements.erase(f)
-			n -= 1
 
 
 ## The carry (the Swallowtail's Muster Deck, Ryan's go of 21 October; the block on his word of

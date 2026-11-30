@@ -56,7 +56,7 @@ const NAMES := [
 	"w_dish_shield", "w_dish_coil", "shield_hit", "shield_break", "kill", "vent", "overheat",
 	"step_tracked", "step_legged", "step_wheeled", "step_flyer",
 	# the rift and the red
-	"reveal", "arrival", "contact", "engage", "cut", "gate_hit", "victory", "defeat", "withdraw",
+	"reveal", "arrival", "contact", "engage", "cut", "gate_hit", "victory", "defeat",
 	"peak_sweep", "tear_open",   # the peak's two (16 November): the seam's sweep and a tear opening; a hunter's roar is its family's (family)
 	"music_far_bank", "music_hold_the_line", "music_low_ground", "music_night_shift", "music_crossing", "music_full_bore",
 	"music_hold_the_line_map", "music_night_shift_battle", "music_far_bank_map",

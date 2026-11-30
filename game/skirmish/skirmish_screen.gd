@@ -4,7 +4,7 @@ extends Control
 ## The skirmish screen as a tactical overlay. Portrait, 720x1280 logical, positioned
 ## absolutely so every coordinate is a plain number.
 ##
-##   header      round and reinforcements tag, phase readout, MENU at the right
+##   header      the round and the ground as a tag, phase readout, MENU at the right
 ##   formation   two ranks of four unit views; a massive foe spans both ranks of its column;
 ##               under each foe its intent (fantasy icon and number) and its statuses
 ##   log         every event at full strength, scrollable, the new lines typing in; double-tap for it full screen;
@@ -497,7 +497,7 @@ func _build() -> void:
 	_bg = bg
 	set_process(true)
 
-	# Header: round and reinforcements tag, phase readout beside it.
+	# Header: the round and the ground as a tag, phase readout beside it.
 	_header = _tag("", 13, true)
 	_place(_header, Vector2(12, 14), Vector2(300, 28))
 	_sub_label = Hud.label("", 12, Color(Palette.HUD, 0.7), Hud.mono())
@@ -927,7 +927,7 @@ func _lay_ground(bg: HudBackdrop) -> void:
 func _biome() -> String:
 	var db := ContentDB.load_default()
 	var count := {}
-	for f in sk.field_foes() + sk.reinforcements:
+	for f in sk.field_foes():
 		var fac := db.faction_of_foe(str(f.content_id))
 		if not fac.is_empty():
 			count[fac] = int(count.get(fac, 0)) + 1
@@ -3917,7 +3917,7 @@ func _hit_debug() -> void:
 
 
 ## What the replay needs before the sim runs the enemy's turn: every field foe's view now (a
-## slot a reinforcement takes afterwards must never lunge as if it had struck), and every
+## slot an arrival takes afterwards, a summon's, must never lunge as if it had struck), and every
 ## mech's shield and hull as they stand, for the gauges to wind back to.
 func _before_enemy_turn() -> Dictionary:
 	var views: Dictionary = {}
@@ -4264,7 +4264,7 @@ func _track(v: Control, tw: Tween) -> Tween:
 	return tw
 
 
-## A reinforcement steps in: it fades up and drops into its slot after `delay`, so a fresh
+## An arrival steps in, a split's half or a summon: it fades up and drops into its slot after `delay`, so a fresh
 ## foe in a slot whose last holder just died reads as an arrival, never a resurrection.
 func _animate_arrival(v: UnitView, delay: float) -> void:
 	if not is_inside_tree() or v == null:
@@ -4539,7 +4539,7 @@ func _end_turn_now() -> void:
 			Sound.play_after(0.05 + 0.2 * rose, "kill", -4.0)
 			_animate_arrival(_foe_view_for(foe), 0.5 + 0.2 * rose)
 			rose += 1
-		# Then the reinforcements step in.
+		# Then the arrivals step in: a split's halves, a summon.
 		var arrived := 0
 		for foe in sk.field_foes():
 			if not field_before.has(foe):
@@ -4560,9 +4560,5 @@ func _show_outcome(outcome: int) -> void:
 			Sound.play("defeat")
 			_overlay_title.text = "WRECKED"
 			_overlay_text.text = "Every machine is down. Survivors of the pack march on."
-		_:
-			Sound.play("withdraw")
-			_overlay_title.text = "WITHDREW"
-			_overlay_text.text = "%d foes remain on the field. They keep marching." % sk.field_foes().size()
 	_overlay.visible = true
 	finished.emit(outcome)

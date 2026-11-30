@@ -1317,7 +1317,6 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	if sk == null:
 		return null
 	boss_fight = boss != null and group.has(boss)
-	sk.committed = boss_fight   # no withdrawing from the boss's fight
 	# A fight is a barrier: what came before it is played out on the map and cannot be taken
 	# back (Ryan, 25 October: the undo runs in order, always).
 	history.clear()
@@ -1700,7 +1699,7 @@ func _build_skirmish(group: Array) -> Skirmish:
 			sk.add_mech(u)
 		elif u.is_enemy():
 			sk.add_foes(db.foes_for(u), u)
-	if sk.mechs.is_empty() or sk.reinforcements.is_empty():
+	if sk.mechs.is_empty() or sk.dealt.is_empty():
 		return null
 	return sk
 
