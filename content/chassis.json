@@ -1807,7 +1807,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one.",
+       "description": "Weapons Gain:\n  If the last used component was a Weapon or Debuff, and had a different name than this component, add its keywords and unique effects to this one.",
        "effects": [
         {
          "trigger": "static",

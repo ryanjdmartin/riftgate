@@ -722,6 +722,8 @@ static func colour_for(id: String) -> Color:
 			return Palette.HEAT
 		"shieldbreak":
 			return Palette.ENEMY
+		"swap":
+			return Palette.SHIELD   # the Combat Translocator's mark in its gear: its rule its own, in line, no term since 30 November
 		"skull":
 			return Palette.LOSS
 		"star":

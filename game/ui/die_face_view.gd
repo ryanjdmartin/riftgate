@@ -436,7 +436,7 @@ func _draw_face() -> void:
 		"equipment":
 			var inside := inside_effect(face)
 			if not inside.is_empty() and not dark_now:
-				var col: Color = Glyphs.colour_for(inside) if inside == "star" else Terms.colour(inside)
+				var col: Color = Glyphs.colour_for(inside)
 				Glyphs.draw(self, chip_glyph(inside), mc, 22, faded.call(col), 2.2)
 				if face.kind == Face.Kind.BUFF and face.buff_stacks > 1:
 					beside.append(["", str(face.buff_stacks), faded.call(col)])   # its stacks a plain number, "×" only times (the text standard's rules 16 and 17)
@@ -725,7 +725,7 @@ static func next_mark(nf: Face, shown: String = "") -> Array:
 			var inside := inside_effect(nf)
 			if inside.is_empty():
 				return ["equipment", "", Palette.HUD]
-			var col: Color = Glyphs.colour_for(inside) if inside == "star" else Terms.colour(inside)
+			var col: Color = Glyphs.colour_for(inside)
 			return ["equipment", [["", col, chip_glyph(inside)]], Palette.HUD]
 		"shield":
 			return ["shield", die_number(nf), Palette.SHIELD]
