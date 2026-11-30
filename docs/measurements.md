@@ -13555,3 +13555,21 @@ Read: nothing the engine or the bot plays moved. The one set the two geometry wa
 share, a twin that is Aloft under a reach over every foe with an area, stood in the shapes' map
 and in nothing that read it; no content has such an entry, so the trace could not see it either
 way, and the one walk drops it.
+
+## 30 November: the branch's five passes on main's Pocket Paradox, by the trace
+
+Main moved to `35b1292` (the Pocket Paradox by applications) after the structural pass landed, and
+`claude/affectionate-sagan-usrjhe` took it (`2c4fa87`): the Paradox's commits beside the five
+cleanup passes, the status's tests line the one conflict, the engine and the tests merged by git
+alone. The suite is green on the merged tree (1629 tests, 412,303 checks).
+
+**The behaviour trace** (3276 seeded fights), main's tree against the merged one, each traced
+whole: every fight's log the same byte for byte and every fight's event count the same, 3276 of
+3276 (217,767 events; the random parts 50,000 and 50,180, the greedy 58,851 and 58,736, the
+Paradox's counting having moved them from the earlier baselines). One random fight's record read
+whole on both trees (`--fight`, 11 events over 118 lines): the 118 lines agree once the fight's
+eight cut keys are stripped from main's, the dealt queue and the withdrawal's flag of the queue
+pass and the six of the recorded fields', a foe's own `committed` standing in both.
+
+Read: the five passes change nothing the engine or the bot plays on main as it stands; the branch
+is main plus the record's cut keys, and lands as a fast-forward.

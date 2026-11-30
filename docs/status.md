@@ -177,8 +177,10 @@ document's job and every command are in `README.md`.
   the dealt foes' queue reading nothing after `begin` and the withdrawal's remains gone, with the
   battle save's step to 48; one rule of what lands on a foe for the die, the resolver and the bot;
   the fields the fight recorded and nobody read cut; the strike's footprint walked once for the
-  riders, the blow and the shapes; a spend's legality one list. Unlanded: it lands on main on
-  Ryan's word, and the save's step sets his saved battle aside.
+  riders, the blow and the shapes; a spend's legality one list. The branch took main's Pocket
+  Paradox commits (`35b1292`) on 30 November, and the merged tree traced against main reads the
+  same, every log line and every event, the records parting only by the fight's eight cut keys.
+  Unlanded: it lands on main on Ryan's word, and the save's step sets his saved battle aside.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
