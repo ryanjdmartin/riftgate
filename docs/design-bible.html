@@ -651,11 +651,17 @@ Turn End: Reduce stacks by 1.</td><td>Yes: its stun resist as it recovers from a
   <tr><td>Applied Momentum</td><td>Debuff</td><td>Foes</td><td>Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum.</td><td>No</td><td>Until its Mole's Momentum runs out, or the Mole burrows</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Cryo</td><td>Debuff</td><td>Foes</td><td>Hit By Weapon: Consume all stacks. The attacker loses 1 Heat per stack ({N}).</td><td>Yes: the Cryo's number per foe reached; a weapon's hit spends every stack</td><td>Until a weapon's hit spends it, or the skirmish ends</td><td>Cryo Flinger (the Polar Bear's) (locked)</td><td>Unique: the Polar Bear</td></tr>
+  <tr><td>Enforcer</td><td>Debuff</td><td>Foes</td><td>A Frame's Enforcer is on it.</td><td>No: one a Frame</td><td>Until its Frame's next weapon on another Sprite, its Sprite's fall, or its Frame's wreck</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Frozen</td><td>Debuff</td><td>Foes</td><td>When Cryo would be consumed: Consumed to prevent it. Consume 1 Numbed, if any.</td><td>No</td><td>Until a Cryo cash on it</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Frozen Momentum</td><td>Debuff</td><td>Foes</td><td>Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum.</td><td>No</td><td>Until its Mole's Momentum runs out, or the Mole burrows</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Heated Momentum</td><td>Debuff</td><td>Foes</td><td>Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum.</td><td>No</td><td>Until its Mole's Momentum runs out, or the Mole burrows</td><td>nothing in content yet</td><td>Unused</td></tr>
+  <tr><td>Inverted Polarity</td><td>Debuff</td><td>Foes</td><td>Targets only the Frame that applied it.
+Affects only that Frame and itself.
+Cannot be targeted, damaged, or affected in any way by units other than that Frame.
+Deals half damage, rounded down.
+Turn End: Reduce stacks by 1.</td><td>No: renewed to the larger count</td><td>A stack off as its turn ends: Invert 2 holds this round and the next; gone with its Frame</td><td>nothing in content yet</td><td>Unused</td></tr>
   <tr><td>Mine</td><td>Debuff</td><td>Foes</td><td>Uses aimed at this Sprite by the Frame that laid it add their damage and riders to the Mine.
 When defeated: The Mine goes off, hitting every Sprite around it for 1 damage per stack ({N}), with its riders.</td><td>Yes: its damage, every spend adding to it, one Mine a foe</td><td>The fight, until the foe falls or the Syrinx Drone detonates it</td><td>the Lammergeier's Reverberant Payload (passive)</td><td>Unique: the Lammergeier</td></tr>
   <tr><td>Paradox</td><td>Debuff</td><td>Foes</td><td>When another Debuff is applied: Gain 1 stack per stack applied.
@@ -695,7 +701,7 @@ Turn End: Reduce stacks by 1.</td><td>Renews: a timer, one rage at a time</td><t
   <tr><td>Disrupt</td><td>Resolve: Sprites hit switch to the next move they can use, keeping their target.</td><td>1</td><td>0</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Expose</td><td>Resolve: Apply 2 Exposed to each unit hit.</td><td>0</td><td>3</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Instant</td><td>Resolve: Reroll this die for free. May land on this entry again.</td><td>0</td><td>1</td><td>2</td><td>&mdash;</td></tr>
-  <tr><td>Invert (planned)</td><td>Resolve: Apply {N} Inverted Polarity to the target.</td><td>0</td><td>0 (+1 planned)</td><td>0</td><td>&mdash;</td></tr>
+  <tr><td>Invert</td><td>Resolve: Apply {N} Inverted Polarity to the target.</td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Lure</td><td>Hit: Change intended target to this Frame.</td><td>2</td><td>3</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Penetrate</td><td>Also hits all other Sprites in the same column, dealing {N} damage.</td><td>2</td><td>1</td><td>3</td><td>&mdash;</td></tr>
   <tr><td>Purge</td><td>Resolve: Reduce stacks of every Buff on each unit hit by {N}.</td><td>1</td><td>1</td><td>0</td><td>&mdash;</td></tr>
@@ -731,7 +737,7 @@ Resolve: The target and the second target swap places. Massive Sprites cannot mo
   <tr><td>Rerolls a kill</td><td>Resolve: If any Sprite hit was defeated, gain {N} rerolls.</td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Grants a reroll</td><td>Resolve: Gain {N} rerolls.</td><td>0</td><td>2</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Cooldown</td><td>Resolve: This entry goes dark for the rest of the round and the next {N} rounds.
-A dark entry can be rolled but not used.</td><td>3</td><td>3 (+1 planned)</td><td>0</td><td>&mdash;</td></tr>
+A dark entry can be rolled but not used.</td><td>3</td><td>4</td><td>0</td><td>&mdash;</td></tr>
   <tr><td colspan="6"><em>On foe moves only</em></td></tr>
   <tr><td>Scorch</td><td>Resolve: Apply {N} Scorched per hit to each Frame hit.</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>28 (the Balloon, the Bane, the Basalt Cerberus, the Basalt Elemental, the Black Mage, the Bomb, the Cerberus, the Cinder Tortoise, the Drake, the Fiend of Fire, the Fire Lizard, the Firelord, the Gargantuan King, the Goblin Nob, the Grenade, the Magma Elemental, the Magma Lizard, the Obsidian Tyrant, the Red Dragon, the Rotbloom, the Salamander, the Sulphur Cerberus, the Sulphur Elemental, the Summoner, the Wyvern); 6 of them a move of its own</td></tr>
   <tr><td>Ablate (a foe's)</td><td>Keyword with a number on a foe's attack: each blow that lands leaves that many stacks of Ablating on the machine it hits (Ablating, above).</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>11 (the Bane, the Drake, the Emperor Scorpion, the Fiend of Fire, the Gel, the Half-Gel, the King Gel, the Molten Gel, the Molten Half-Gel, the Rotbloom, the Wyvern); 3 of them a move of its own</td></tr>

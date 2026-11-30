@@ -43,7 +43,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## team, its own machine among them, or every machine but its own, the Mooring Screens'; Ryan:
 ## "the difference is whether the center one is lit or not, its two modes"). `reaches_all` reads
 ## any of them.
-enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP }
+enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, INVERT }
 ## Whom a component may be spent on (Ryan, 26 September): an attack (a weapon or a debuff)
 ## targets foes; a shield, a vent or a buff targets self and allies by default, and content may
 ## narrow one to self only or allies only, so the design space stays open; Every Ally and Every
@@ -65,6 +65,7 @@ const KEYWORD_NAMES := {
 	Keyword.CRYO: "cryo", Keyword.BRITTLE: "brittle",
 	Keyword.EXPOSE: "expose",
 	Keyword.DISPEL: "dispel", Keyword.INSTANT: "instant", Keyword.SAP: "sap",
+	Keyword.INVERT: "invert",
 }
 ## What the player reads where it differs from the content id (the vocabulary's name).
 ## Purge (28 October) is one id on both sides, dispel.
@@ -74,6 +75,7 @@ const KEYWORD_LABELS := { Keyword.CLEAVE: "spread", Keyword.DISPEL: "purge" }
 const KEYWORD_STATUS := {
 	Keyword.ABLATE: "ablating", Keyword.CRYO: "cryoed", Keyword.BRITTLE: "brittled", Keyword.SHOCK: "shocked",
 	Keyword.SUPPRESS: "suppressed", Keyword.EXPOSE: "exposure", Keyword.SAP: "sapped",
+	Keyword.INVERT: "inverted_polarity",
 }
 ## The keywords that carry a number, each in the field of its name on the entry: the stacks a
 ## rider lays (Ablate, Cryo, Brittle), the blow an area keyword deals each foe past the target
@@ -83,6 +85,7 @@ const NUMBER_FIELDS := {
 	Keyword.ABLATE: "ablate", Keyword.CRYO: "cryo", Keyword.BRITTLE: "brittle",
 	Keyword.CLEAVE: "cleave", Keyword.PENETRATE: "penetrate",
 	Keyword.CHAIN: "chain", Keyword.DISPEL: "dispel", Keyword.SAP: "sap",
+	Keyword.INVERT: "invert",
 }
 ## The area keywords (Ryan, 11 and 12 October; numbered 28 October; two since Splash's cut).
 const AREA_KEYWORDS := [Keyword.CLEAVE, Keyword.PENETRATE]
@@ -125,6 +128,8 @@ var strikes: int = 1          # blows per use: a rapid-fire weapon lands many sm
 var ablate: int = 0             # an attack with Ablate: the stacks of Ablating each blow leaves (Ryan, 18 October: a numbered keyword, never read off the damage)
 var cryo: int = 0             # an attack with Cryo: the stacks of Cryo each foe it reaches gains (the Cryo Flinger, 20 October; a numbered keyword like Ablate)
 var sap: int = 0              # an attack with Sap: the stacks of Sapped each foe hit gains (the Baboon's Redshift Emitter, 11 November; numbered like Brittle)
+var invert: int = 0           # an attack with Invert: the stacks of Inverted Polarity its target gains, laid by its machine (the White Rhino's Polarity Inversion Field, 27 November)
+var drone_suppress: bool = false   # an attack that Suppresses the Sprite its machine's Enforcer is on as it resolves (the Polarity Inversion Field's, Ryan, 27 November: "suppress the drone's target")
 var disrupts_attackers: bool = false   # a buff: every foe aiming at the machine it lands on is Disrupted (the Baboon's Retrocausal Shroud, 11 November)
 var brittle: int = 0             # an attack with Brittle: the stacks of Brittle each foe hit gains (the Flakshot Repeater, 21 October; numbered like Ablate)
 var cleave: int = 0           # an attack with Spread: the number each foe beside its target in its rank takes as its blow's (Ryan, 28 October: Spread N, the half retired)
@@ -388,6 +393,8 @@ static func from_dict(d: Dictionary) -> Face:
 		f.cryo = maxi(0, int(d.get("cryo", 0)))
 		f.brittle = maxi(0, int(d.get("brittle", 0)))
 		f.sap = maxi(0, int(d.get("sap", 0)))
+		f.invert = maxi(0, int(d.get("invert", 0)))
+		f.drone_suppress = d.get("drone_suppress", false) is bool and d.get("drone_suppress", false)
 		f.cleave = maxi(0, int(d.get("cleave", 0)))   # add_keyword gives an area keyword a number of one when it says none
 		f.penetrate = maxi(0, int(d.get("penetrate", 0)))
 		f.chain = maxi(0, int(d.get("chain", 0)))   # add_keyword gives Chain a number of one when it says none
@@ -489,6 +496,10 @@ func to_dict() -> Dictionary:
 		d["brittle"] = brittle
 	if sap > 0 and has(Keyword.SAP):
 		d["sap"] = sap
+	if invert > 0 and has(Keyword.INVERT):
+		d["invert"] = invert
+	if drone_suppress:
+		d["drone_suppress"] = true
 	if disrupts_attackers:
 		d["disrupts_attackers"] = true
 	if not is_debuff():
@@ -582,6 +593,8 @@ func add_keyword(kw: int) -> void:
 		brittle = 1
 	if kw == Keyword.SAP and sap <= 0:
 		sap = 1
+	if kw == Keyword.INVERT and invert <= 0:
+		invert = 1
 	if kw == Keyword.DISPEL and dispel <= 0:
 		dispel = 1   # Purge says its number; one when nothing says
 	if (AREA_KEYWORDS.has(kw) or kw == Keyword.CHAIN) and int(get(NUMBER_FIELDS[kw])) <= 0:
@@ -651,7 +664,7 @@ func acts_again() -> bool:
 ## prints with its shells (Ryan, 2 November), and a shield's cooling the number under its steam
 ## (3 November), so none of them is.
 func has_unique_rule() -> bool:
-	return vents_all or spends_shield or power_per_missing > 0 or finisher > 1 or not gates.is_empty() or not consumes.is_empty() or not holds.is_empty() or not front_status.is_empty() or disrupts_attackers or self_ablate > 0 or self_vent > 0 or ignores_armour or ignores_ward or ignores_barrier or swaps or webs or spills or empties_hopper or braces > 0 \
+	return vents_all or spends_shield or power_per_missing > 0 or finisher > 1 or not gates.is_empty() or not consumes.is_empty() or not holds.is_empty() or not front_status.is_empty() or disrupts_attackers or self_ablate > 0 or self_vent > 0 or ignores_armour or ignores_ward or ignores_barrier or swaps or webs or spills or empties_hopper or braces > 0 or drone_suppress \
 		or turns_die or not advances_by.is_empty() or team_rerolls > 0 or gathers_mines or detonates \
 		or fills_shield or cools_all or act_again or not charged.is_empty() \
 		or ammo_per_foe_hit > 0 or spends_magazine \
@@ -777,6 +790,8 @@ func duplicate_face() -> Face:
 	f.cryo = cryo
 	f.brittle = brittle
 	f.sap = sap
+	f.invert = invert
+	f.drone_suppress = drone_suppress
 	f.disrupts_attackers = disrupts_attackers
 	f.cleave = cleave
 	f.penetrate = penetrate
@@ -920,6 +935,8 @@ func rule_phrases() -> Array[String]:
 			out.append(Templates.say("rule.swaps"))
 		if webs:
 			out.append(Templates.say("rule.webs"))
+		if drone_suppress:
+			out.append(Templates.say("rule.drone_suppress"))
 		if self_ablate > 0:
 			out.append(Templates.say("rule.self_ablate", {"status": status_name("ablating_mech"), "n": self_ablate}))
 		if self_vent > 0:
@@ -1118,6 +1135,8 @@ func describe() -> String:
 				s += " " + Templates.say("rule.swaps")
 			if webs:
 				s += " " + Templates.say("rule.webs")
+			if drone_suppress:
+				s += " " + Templates.say("rule.drone_suppress")
 			if spills:
 				s += " " + Templates.say("rule.spills")
 			for k in keywords:
@@ -1135,6 +1154,8 @@ func describe() -> String:
 						n = brittle
 					Keyword.SAP:
 						n = sap
+					Keyword.INVERT:
+						n = invert
 					Keyword.DISPEL:
 						n = maxi(1, dispel)
 				if (AREA_KEYWORDS.has(k) or k == Keyword.CHAIN) and not is_debuff():

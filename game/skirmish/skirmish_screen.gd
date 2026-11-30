@@ -1805,6 +1805,15 @@ func _foe_rows(foe: Foe) -> Array:
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
 		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.STATUS["phased"]["name"]), _foe_chip_colour("phased")))
+	var inverted := Effects.stacks_of(foe, "inverted_polarity")
+	if inverted > 0:
+		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
+		# magnet's chip.
+		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.STATUS["inverted_polarity"]["name"]), inverted], _foe_chip_colour("inverted_polarity")))
+	if sk.drone_owner(foe) != null:
+		# The Enforcer (the White Rhino's Drone, 27 November): its drone is on this Sprite, the one the
+		# Polarity Inversion Field Suppresses.
+		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.STATUS["rhino_drone"]["name"]), _foe_chip_colour("rhino_drone")))
 	if foe.committed:
 		# An announced follow-up (2 November): committed, so no Disrupt turns it; a Suppress still takes
 		# it. The chip says what the player may do about it and names no term: the pattern is the

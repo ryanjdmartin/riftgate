@@ -58,6 +58,7 @@
   {"id": "rule.ignores_barrier", "text": "ignores Barrier", "fills": []},
   {"id": "rule.swaps", "text": "its two targets trade places", "fills": []},
   {"id": "rule.webs", "text": "its web bursts as the round ends, suppressing it and the foe beside it", "fills": []},
+  {"id": "rule.drone_suppress", "text": "Resolve: Apply Suppressed to the Sprite with this Frame's Enforcer", "fills": []},
   {"id": "rule.spills", "text": "damage past a kill spills into the foe behind", "fills": []},
   {"id": "rule.self_ablate", "text": "{status} {n} on itself", "fills": ["status", "n"]},
   {"id": "rule.self_vent", "text": "cools itself {n}", "fills": ["n"]},

@@ -68,6 +68,8 @@ const DRILL_BRITTLE := 1.0       # a Brittle the drill holds on its foe: about o
 const DRILL_FOCUS := 0.5         # a use on a foe a drill is in: the Momentum it gives the drill's machine, a fifth of a turn more in the foe
 const NEEDLE_PROGRESS := 0.5     # a Sonic Needle short of its bolt: its share of the bolt, at the odds the bolt still comes (a first cut, 20 November)
 const BRITTLE_WEIGHT := 0.5         # a stack of Brittle, as the point it adds to each team blow the foe is likely to take while it lasts
+const INVERT_AHEAD := 0.5        # a round more Invert's field holds, as a share of the blow it keeps off then: the Sprite's move is unknown and the fight may end; a placeholder (30 November)
+const DRONE_SHARE := 0.6         # the Enforcer set on a Sprite for the lock's next Suppress, as a share once the lock comes up: a round or more away (AHEAD_SHARE's); a placeholder (30 November)
 const SWAP_WEIGHT := 0.25        # a foe brought into the front rank by a swap, as a share of its kill and its threat: it stands exposed to Direct fire
 const BUNCH_WEIGHT := 0.75       # what a swap adds to an ally's area entry this round, as a share: the ally may still spend elsewhere
 const COUNTDOWN_DISCOUNT := 0.75 # a gathering blow's worth now, for each round it still gathers: it lands later, and the fight may end first
@@ -778,6 +780,22 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		# Suppress (the Battery's on Brittle) is worth nothing where its gate is shut.
 		var lands := 1.0 / float(Effects.stacks_of(target, "numbed") + 1)
 		score += (1.0 - p_kill) * suppress_worth(sk, target) * HULL_WEIGHT * maxf(0.0, lands)
+	# The White Rhino's lock (its Polarity Inversion Field, 27 November): its Resolve's Suppress on
+	# the Sprite the machine's Enforcer is on (drone_lock_worth), and Invert's field on its target,
+	# read as a Lure's turn is (invert_score) with that Sprite's turn already stopped, so the two
+	# never count one blow twice.
+	var quiet: Foe = null
+	if f.drone_suppress:
+		score += drone_lock_worth(sk, ms, target, p_kill)
+		var held := sk.drone_of(ms)
+		if held != null and Skirmish.reaches(ms, held) and suppress_lands(held):
+			quiet = held
+	if f.has(Face.Keyword.INVERT):
+		score += (1.0 - p_kill) * invert_score(sk, ms, target, f.invert, quiet)
+	# The Drone (the White Rhino's passive): a weapon's use moves the Enforcer to a target it leaves
+	# standing, which sets the lock's next Suppress on it (drone_setup_worth).
+	if Effects.moves_drone(ms.unit, f, target):
+		score += (1.0 - p_kill) * drone_setup_worth(sk, ms, target)
 	if not f.consumes.is_empty():
 		# A consumer gives up the ticks the stacks it eats would have dealt (the Backdraft
 		# Charge's Ablating), at the odds the foe would have lived to take them: every foe it
@@ -850,7 +868,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 				laid_apps += 1
 	# The statuses this blow applies feed any machine's Paradox meter (the Baboon's Pocket
 	# Paradox, a meter since 10 October): the share of a knock-out they move on this foe.
-	var apps := int(f.has(Face.Keyword.ABLATE)) + int(f.has(Face.Keyword.SHOCK)) + int(suppress_open) + int(f.webs) + int(f.has(Face.Keyword.BRITTLE)) + laid_apps
+	var apps := int(f.has(Face.Keyword.ABLATE)) + int(f.has(Face.Keyword.SHOCK)) + int(suppress_open) + int(f.webs) + int(f.has(Face.Keyword.BRITTLE)) + int(f.has(Face.Keyword.INVERT) and not Effects.turns_mark(target, "inverted_polarity")) + laid_apps
 	if apps > 0:
 		score += _paradox_share(sk, target, apps) * (1.0 - p_kill) * _threat_now(target, sk) * HULL_WEIGHT
 	if f.has(Face.Keyword.ABLATE) and not Effects.turns_mark(target, "ablating"):
@@ -2190,6 +2208,93 @@ func lure_score(sk: Skirmish, who: Skirmish.MechState, foes: Array) -> float:
 	return (float(after["hull"]) - float(before["hull"])) * HULL_WEIGHT + float(int(before["deaths"]) - int(after["deaths"])) * DEATH_WEIGHT + steps * HULL_WEIGHT
 
 
+## Invert's field on a Sprite (the White Rhino's Polarity Inversion Field, 27 November): the Sprite
+## reaches its machine alone, at half its blow, and its pick turns to it as a Lure's would. Read as
+## the Lure's price is (lure_score): the round's end as the forecast sees it with the field laid
+## and the pick turned, against the round as it stands, the hull kept and the deaths prevented,
+## and the steps of its move moved with its blow. Each round more the field holds (its stacks past
+## the first) keeps off the half of its blow it no longer deals and the machines past the one it
+## reaches, at INVERT_AHEAD, its move then unknown. `quiet`: a Sprite a Suppress stops this round
+## (the lock's own, on its Enforcer's Sprite), read as stopped on both sides of the what-if; where it
+## is the target, only the rounds after count. Nothing on a Sprite its Ward turns the field from, and
+## on one the field already holds for this machine only the rounds the renewal adds.
+func invert_score(sk: Skirmish, ms: Skirmish.MechState, target: Foe, n: int, quiet: Foe = null) -> float:
+	if n <= 0 or not target.alive() or Effects.turns_mark(target, "inverted_polarity"):
+		return 0.0
+	var held := Effects.stacks_of(target, "inverted_polarity")
+	if held > 0:
+		return float(maxi(0, n - held)) * invert_round_worth(sk, target, true) * HULL_WEIGHT * INVERT_AHEAD
+	var ahead := float(n - 1) * invert_round_worth(sk, target, false) * HULL_WEIGHT * INVERT_AHEAD
+	if quiet == target:
+		return ahead
+	var hush: Effects.Modifier = null
+	if quiet != null:
+		hush = Effects.grant_for_rounds(quiet, Effects.STATUS["suppressed"], "what-if", sk.round)
+	var before := _team_outlook(sk, ms, 0)
+	var steps := steps_threat(target, sk)
+	var was = target.target
+	var m := Effects.lay_timer(target, Effects.STATUS["inverted_polarity"], Skirmish.invert_source(ms), n)
+	if target.aims_at_one() and not target.fresh and target.target != ms and not Skirmish.is_out(ms, target):
+		target.target = ms
+	var after := _team_outlook(sk, ms, 0)
+	steps -= steps_threat(target, sk)
+	target.modifiers.erase(m)
+	target.target = was
+	if hush != null:
+		quiet.modifiers.erase(hush)
+	return (float(after["hull"]) - float(before["hull"])) * HULL_WEIGHT + float(int(before["deaths"]) - int(after["deaths"])) * DEATH_WEIGHT + steps * HULL_WEIGHT + ahead
+
+
+## What a round of Inverted Polarity keeps off the team, the Sprite's move then unknown and read as
+## its blow now: the half it no longer deals (rounded down, the field's own rounding) and its whole
+## blow on every machine past the one it reaches, for a blow at every machine. `sealed`: the field
+## holds it already, so its blow now reads halved and doubles back to the whole.
+static func invert_round_worth(sk: Skirmish, f: Foe, sealed: bool) -> float:
+	var blow := sk.foe_blow(f)
+	if sealed:
+		blow *= 2
+	var machines: int = sk.targetable_mechs(f).size() if f.hits_all() and not sealed else 1
+	return float((blow * machines - blow / 2) * f.strikes())
+
+
+## Will a Suppress laid on this foe now stop its turn? Not where it is immune, already held, behind
+## a Ward or Numbed (a stun then strips a stack and lands nothing: Skirmish._suppress).
+static func suppress_lands(foe: Foe) -> bool:
+	return foe.alive() and not foe.immune_to("suppress") and not foe.is_suppressed() and not Effects.has(foe, "ward") and Effects.stacks_of(foe, "numbed") == 0
+
+
+## The lock's Resolve (the White Rhino's, 27 November): the Sprite the machine's Enforcer is on is
+## Suppressed, priced as a Suppress on it is (suppress_worth, a step toward the stun that lands on a
+## Numbed one), at the odds it outlives the blow where it is the lock's own target. Nothing with the
+## Enforcer on no Sprite, on one the machine cannot reach, or on one that turns or shrugs the stun.
+static func drone_lock_worth(sk: Skirmish, ms: Skirmish.MechState, target: Foe, p_kill: float) -> float:
+	var foe := sk.drone_of(ms)
+	if foe == null or not foe.alive() or not Skirmish.reaches(ms, foe) or foe.immune_to("suppress") or Effects.has(foe, "ward"):
+		return 0.0
+	var lands := 1.0 / float(Effects.stacks_of(foe, "numbed") + 1)
+	var lives := (1.0 - p_kill) if foe == target else 1.0
+	return lives * suppress_worth(sk, foe) * HULL_WEIGHT * lands
+
+
+## The Drone's set-up (the White Rhino's passive): a weapon's use that moves the Enforcer to a
+## Sprite more dangerous than the one it is on sets the lock's next Suppress there, worth the gap
+## in their threats at the odds the lock comes up on a later roll (its share of the die) and at
+## DRONE_SHARE, a round or more away. Nothing for a machine with no lock on its die, or where the
+## Enforcer is already on the target or its Ward would keep it off.
+static func drone_setup_worth(sk: Skirmish, ms: Skirmish.MechState, target: Foe) -> float:
+	if sk.drone_of(ms) == target or Effects.turns_mark(target, "rhino_drone"):
+		return 0.0
+	var locks := 0
+	for face in ms.die.faces:
+		if face != null and face.drone_suppress:
+			locks += 1
+	if locks == 0:
+		return 0.0
+	var now := sk.drone_of(ms)
+	var gap := _threat_now(target, sk) - (_threat_now(now, sk) if now != null and now.alive() else 0.0)
+	return maxf(0.0, gap) * float(locks) / float(maxi(1, ms.die.faces.size())) * HULL_WEIGHT * DRONE_SHARE
+
+
 ## A disrupt on a foe about to strike, or gathering a countdown it breaks off (15 October;
 ## valued 22 October): the blow it will not land, this round's or the countdown's at its
 ## discount, less the blow of the move the disrupt turns it to (Skirmish.disrupt_next), when that
@@ -2205,7 +2310,7 @@ static func disrupt_score(sk: Skirmish, foe: Foe) -> float:
 		return 0.0
 	var instead := 0.0
 	if Foe.is_attack_action(next) and Foe.countdown_of(next) == 0:
-		var machines: int = sk.live_mechs().size() if foe.has_keyword(next, "all") else 1
+		var machines: int = sk.targetable_mechs(foe).size() if foe.has_keyword(next, "all") else 1
 		instead = float(foe.damage_of(next, sk.incoming_rally(foe)) * maxi(1, int(next.get("strikes", 1))) * machines)
 	return maxf(0.0, now - instead) * HULL_WEIGHT
 
@@ -2217,7 +2322,7 @@ static func disrupt_score(sk: Skirmish, foe: Foe) -> float:
 static func countdown_threat(f: Foe, sk: Skirmish = null) -> float:
 	if not f.gathering() or not f.alive():
 		return 0.0
-	var machines: int = sk.live_mechs().size() if sk != null and f.reaches_every_machine() else 1
+	var machines: int = sk.targetable_mechs(f).size() if sk != null and f.reaches_every_machine() else 1   # the machines it may reach (Phased, a field's seal)
 	var rounds := f.charge + (1 if f.is_suppressed() else 0)
 	var blow := sk.foe_blow(f) if sk != null else f.damage()
 	return float(blow * f.strikes() * machines) * pow(COUNTDOWN_DISCOUNT, float(rounds))
@@ -2545,7 +2650,7 @@ static func _threat_next(f: Foe, sk: Skirmish) -> float:
 	if not f.intends():
 		return 0.0
 	if f.attacks() or f.gathering():
-		var machines: int = sk.live_mechs().size() if f.reaches_every_machine() else 1
+		var machines: int = sk.targetable_mechs(f).size() if f.reaches_every_machine() else 1   # the machines it may reach (Phased, a field's seal)
 		return float(sk.foe_blow(f) * f.strikes() * machines)
 	return float(f.attack)
 

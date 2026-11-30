@@ -339,6 +339,27 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				c + Vector2(s * 0.22, s), c + Vector2(-s * 0.22, s), c + Vector2(-s * 0.22, s * 0.15), c + Vector2(-s, -s * 0.8),
 			]), color, width)
 			ci.draw_line(c + Vector2(-s * 0.55, -s * 0.35), c + Vector2(s * 0.55, -s * 0.35), color, width * 0.7)
+		"invert":
+			# Invert and Inverted Polarity (the White Rhino's Polarity Inversion Field, 27 November): a
+			# horseshoe magnet, its two poles up, a shoe across each pole's tip, and a short bar in the
+			# gap between them for the field it throws.
+			var r := s * 0.5
+			var mid := c + Vector2(0.0, s * 0.25)
+			ci.draw_arc(mid, r, 0.0, PI, 14, color, width)
+			for side in [-1.0, 1.0]:
+				var top := c + Vector2(side * r, -s * 0.75)
+				ci.draw_line(mid + Vector2(side * r, 0.0), top, color, width)
+				ci.draw_line(top + Vector2(-s * 0.22, 0.0), top + Vector2(s * 0.22, 0.0), color, width * 1.2)
+			ci.draw_line(c + Vector2(-s * 0.18, -s * 0.45), c + Vector2(s * 0.18, -s * 0.45), color, width * 0.8)
+		"drone":
+			# The Enforcer (the White Rhino's Drone, 27 November): its twin-boom drone from above, two
+			# fans side by side, the pod between them drawn forward to a point, and a boom back from
+			# each fan to its tailplane.
+			for side in [-1.0, 1.0]:
+				ci.draw_arc(c + Vector2(side * s * 0.48, s * 0.05), s * 0.38, 0.0, TAU, 14, color, width)
+				ci.draw_line(c + Vector2(side * s * 0.42, s * 0.45), c + Vector2(side * s * 0.36, s * 0.92), color, width * 0.8)
+			ci.draw_line(c + Vector2(-s * 0.42, s * 0.92), c + Vector2(s * 0.42, s * 0.92), color, width * 0.8)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.1, s * 0.4), c + Vector2(0.0, -s * 0.95), c + Vector2(s * 0.1, s * 0.4)]), color, width)
 		"needle":
 			# A Sonic Needle (the Echidna's, 20 November): a spike driven point down, a narrow head at
 			# its foot, and two rings of sound off either side of its shaft.

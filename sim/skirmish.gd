@@ -2615,6 +2615,11 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 			# foe takes its next form up, a Rapid second spend riding the form after.
 			if target != null and ms.alive():
 				_turn_offhand(ms)
+			# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
+			# November): once the use is done, to its target still standing; a target the use felled
+			# leaves it where it was.
+			if target is Foe and ms.alive():
+				_move_drone(ms, f, target)
 	_holding_returns = false
 	_killer = null
 	_release_returns()   # the spend is done with the field: what its kills bring back stands now
@@ -2819,6 +2824,7 @@ func _end_player_turn() -> void:
 ## The enemy's turn: every foe on the field acts in order, statuses tick, timed effects run
 ## out. The end of a round's.
 func _enemy_turn() -> void:
+	_release_fallen_fields()   # a machine its own burn wrecked as the round ended lets its Sprite go before the foes act
 	turn_events.clear()
 	turn_specials.clear()
 	turn_drains.clear()
@@ -3526,6 +3532,127 @@ func _drilled_hits(reached: Array) -> void:
 		log.append("the drill in %s gives %s a Momentum (%d)" % [foe.display_name, by.unit.display_name, Effects.stacks_of(by.unit, "momentum")])
 
 
+## The source a machine's Enforcer and its field carry, naming it (the White Rhino's; the drill's
+## pattern), so a save, an undo and the preview's copy keep them with no references.
+static func drone_source(ms: MechState) -> String:
+	return "drone:%d" % ms.unit.id
+
+
+static func invert_source(ms: MechState) -> String:
+	return "invert:%d" % ms.unit.id
+
+
+## The Sprite this machine's Enforcer is on (its mark's source: drone_source), or null.
+func drone_of(ms: MechState) -> Foe:
+	var src := drone_source(ms)
+	for foe in field_foes():
+		for m in foe.modifiers:
+			if m.id == "rhino_drone" and m.source == src:
+				return foe
+	return null
+
+
+## The machine whose Enforcer is on this Sprite, or null: the first in the team's order where two are.
+func drone_owner(foe: Foe) -> MechState:
+	for m in foe.modifiers:
+		if m.id == "rhino_drone":
+			for ms in mechs:
+				if drone_source(ms) == m.source:
+					return ms
+	return null
+
+
+## The machine whose Inverted Polarity holds this Sprite, or null (Effects.sealed_to by its source).
+func inverter_of(foe: Foe) -> MechState:
+	var id := Effects.sealed_to(foe)
+	if id < 0:
+		return null
+	for ms in mechs:
+		if ms.unit.id == id:
+			return ms
+	return null
+
+
+## Every Enforcer mark of this machine's taken off the field: its drone goes home.
+func _recall_drone(ms: MechState) -> void:
+	var src := drone_source(ms)
+	for foe in field_foes():
+		foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "rhino_drone" and m.source == src))
+
+
+## The White Rhino's Drone (Ryan, 27 November: "every weapon it uses on a Sprite moves the Enforcer
+## to that use's target"; Effects.moves_drone says which uses): the Enforcer leaves the Sprite it was
+## on and marks the target, one mark a machine. A Ward keeps it off, as it keeps the drill off, and
+## the drone stays where it was; so does a target the use felled (the caller asks for one standing).
+func _move_drone(ms: MechState, f: Face, target: Foe) -> void:
+	if not Effects.moves_drone(ms.unit, f, target) or not target.alive() or target.rank < 0:
+		return
+	if drone_of(ms) == target:
+		return
+	if Effects.turns_mark(target, "rhino_drone"):
+		log.append("%s's Ward keeps %s's Enforcer off" % [target.display_name, ms.unit.display_name])
+		return
+	_recall_drone(ms)
+	var m := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, drone_source(ms))
+	if m == null:
+		return
+	m.stacks = 1
+	m.decay = Effects.DECAY_NONE
+	Effects.grant(target, m)
+	log.append("%s's Enforcer moves to %s" % [ms.unit.display_name, target.display_name])
+
+
+## Invert's lay (the White Rhino's Polarity Inversion Field): its target gains Inverted Polarity, the
+## field naming its machine (invert_source), a Ward turning it away; then, where the Sprite may target
+## that machine, its pick turns to it at once, as a Lure turns a pick, never drawn (the field leaves it
+## no other, so nothing is left to the dice: the spend stays undoable). A move at every machine or at
+## nobody holds no pick, and one that stepped up this round has had its round.
+func _invert(ms: MechState, foe: Foe, n: int, gained: Dictionary, turned: Dictionary) -> void:
+	if n <= 0 or not foe.alive():
+		return
+	if Effects.turns_mark(foe, "inverted_polarity"):
+		_note_turned(turned, foe, "inverted_polarity")
+		return
+	var m := Effects.lay_timer(foe, Effects.STATUS["inverted_polarity"], invert_source(ms), n)
+	if m == null:
+		return
+	_note_status(gained, foe, "inverted_polarity", turned, n)
+	log.append("%s inverts %s's polarity: Inverted Polarity ×%d" % [ms.unit.display_name, foe.display_name, m.stacks])
+	if foe.aims_at_one() and not foe.fresh and foe.target != ms and not is_out(ms, foe):
+		foe.target = ms
+		log.append("%s turns on %s" % [foe.display_name, ms.unit.display_name])
+
+
+## The Polarity Inversion Field's Resolve (Ryan, 27 November: "suppress the drone's target"): the
+## Sprite its machine's Enforcer is on is Suppressed as any Suppress lands (its immunity, a Suppress
+## already holding, its Ward, its Numbed); nothing where the Enforcer is on no Sprite or on one the
+## machine cannot reach.
+func _drone_suppress(ms: MechState) -> void:
+	var foe := drone_of(ms)
+	if foe == null or not foe.alive() or not reaches(ms, foe):
+		return
+	if _suppress(foe):
+		log.append("%s's Enforcer suppresses %s" % [ms.unit.display_name, foe.display_name])
+		_foe_gained_status(foe, "suppressed", 1)
+
+
+## A wrecked machine's field and Enforcer go with it (the White Rhino's: an Inverted Polarity names
+## the one machine its Sprite may target, so with that machine gone it holds nothing, as the toy model
+## of 27 November ended it): every Sprite it held is let go, and its Enforcer leaves its Sprite. Read
+## at every death check and as the enemy's turn opens.
+func _release_fallen_fields() -> void:
+	for ms in mechs:
+		if ms.alive():
+			continue
+		var held := invert_source(ms)
+		var drone := drone_source(ms)
+		for foe in field_foes():
+			var before := foe.modifiers.size()
+			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not ((m.id == "inverted_polarity" and m.source == held) or (m.id == "rhino_drone" and m.source == drone)))
+			if foe.modifiers.size() < before:
+				log.append("%s is wrecked: %s is let go" % [ms.unit.display_name, foe.display_name])
+
+
 ## The machine whose drill is in this foe, or null (Effects.DRILL_STATUSES by its source).
 func driller_of(foe: Foe) -> MechState:
 	for m in foe.modifiers:
@@ -3942,6 +4069,12 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 				riders.append(func() -> void: _land_rider(foe, "sapped", sap_laid, gained, turned))
 				if into_mine:
 					h.mine_stack("sapped", sap_laid)
+			# Invert (the White Rhino's Polarity Inversion Field, 27 November: "Apply 2 Inverted Polarity
+			# to the target"): its target alone, once a spend, with the riders, the field naming its
+			# machine (_invert). No Mine carries it: it ties back to its firer, as a Lure does.
+			if rides and first and foe == target and f.has(Face.Keyword.INVERT):
+				var inverted := f.invert
+				riders.append(func() -> void: _invert(ms, foe, inverted, gained, turned))
 			if rides and f.has(Face.Keyword.BRITTLE):
 				var brittle_laid := _stacks_from(ms, "brittled", f.brittle) * doubled
 				riders.append(func() -> void: _land_rider(foe, "brittled", brittle_laid, gained, turned))
@@ -4157,6 +4290,8 @@ func _judge(ms: MechState, f: Face, foes: Array) -> Dictionary:
 func _entry_effects(ms: MechState, f: Face, target: Foe, second = null) -> void:
 	if target == null or target.rank < 0:
 		return
+	if f.drone_suppress:
+		_drone_suppress(ms)
 	if f.gathers_mines:
 		_gather_mines(ms, target)
 	if f.detonates:
@@ -6876,6 +7011,7 @@ func _repick(f: Foe) -> MechState:
 # ---------------------------------------------------------------- formation
 
 func _clear_dead() -> void:
+	_release_fallen_fields()
 	_fall_with_cores()
 	_clear_dead_slots()
 	_release_staggered()

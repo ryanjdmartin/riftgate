@@ -1895,6 +1895,12 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: Sap needs its number: the stacks of Sapped each foe hit gains" % where)
 	if fd.has("sap") and not Array(fd.get("keywords", [])).has("sap"):
 		errs.append("%s: sap is the Sap keyword's number: the entry needs the keyword" % where)
+	# Invert (the White Rhino's Polarity Inversion Field, 27 November): the stacks of Inverted
+	# Polarity its target gains, on an attack.
+	if Array(fd.get("keywords", [])).has("invert") and int(fd.get("invert", 0)) <= 0:
+		errs.append("%s: Invert needs its number: the stacks of Inverted Polarity its target gains" % where)
+	if fd.has("invert") and not Array(fd.get("keywords", [])).has("invert"):
+		errs.append("%s: invert is the Invert keyword's number: the entry needs the keyword" % where)
 	if fd.has("disrupts_attackers") and kind != "buff":
 		errs.append("%s: disrupts_attackers is a buff's: every foe aiming at the machine it lands on is Disrupted" % where)
 	if Array(fd.get("keywords", [])).has("brittle") and int(fd.get("brittle", 0)) <= 0:
@@ -1991,7 +1997,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 			errs.append("%s: %s is true or false, on an attack" % [where, flag])
 	# The two rules that were keywords until 15 November, each its one piece's own (the Combat
 	# Translocator's swap, the Web Bomb's web): true or false, on an attack.
-	for rule in ["swaps", "webs"]:
+	for rule in ["swaps", "webs", "drone_suppress"]:   # drone_suppress: the Polarity Inversion Field's (27 November), the Sprite its machine's Enforcer is on Suppressed as it resolves
 		if fd.has(rule) and (not (fd[rule] is bool) or kind != "attack"):
 			errs.append("%s: %s is true or false, on an attack" % [where, rule])
 	if fd.has("empties_hopper") and (not (fd["empties_hopper"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):

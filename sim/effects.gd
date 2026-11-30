@@ -49,10 +49,10 @@ const ROUNDS := 3
 
 ## What the content may ask for, by trigger. The validator refuses anything else.
 const SUPPORTED_EFFECTS := {
-	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat"],
+	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "move_drone"],   # move_drone: the White Rhino's Drone (Ryan, 27 November), its Enforcer to each weapon use's target
 	"on_injury": ["no_destroy"],
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "multiply_attack"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat")
@@ -271,6 +271,24 @@ const STATUS := {
 		"tags": ["buff"], "effects": []},
 	"phasing": {"id": "phasing", "name": "Phasing", "description": "At the end of this round, gains Phased, if it still stands.", "stacking": "renew", "single": true,
 		"tags": ["buff"], "effects": []},
+	# Inverted Polarity (the White Rhino's Polarity Inversion Field; Ryan, 25 November: "Only the lure
+	# tank can target the entangled target, and the entangled target can only target the lure tank";
+	# 27 November: "the entanglement shouldn't let anything out, just like it doesn't let anything
+	# in", and "the 50% damage reduction from the entangled target"): a timer on a Sprite whose source
+	# names the machine that laid it (Skirmish.invert_source), sealing the two to each other (reaches:
+	# that machine alone reaches it, and it reaches that machine alone and itself), its blows dealing
+	# half, rounded down (multiply_attack, read once: a timer's stacks are its clock). A stack goes as
+	# its turn ends; the field ends with its machine's wreck (Skirmish._release_fallen_fields). One of
+	# the team's marks: a Ward turns it away, and its own cleanse lifts it.
+	"inverted_polarity": {"id": "inverted_polarity", "name": "Inverted Polarity", "description": "Targets only the Frame that applied it. Affects only that Frame and itself. Cannot be targeted, damaged, or affected in any way by units other than that Frame. Deals half damage, rounded down.", "stacking": "renew", "timer": true,
+		"tags": [], "effects": [{"trigger": "static", "effect": "multiply_attack", "value": 0.5}]},
+	# The Enforcer (the White Rhino's Drone, Ryan, 27 November): where its machine's drone is, a mark on
+	# a Sprite whose source names that machine (Skirmish.drone_source), one a machine, never stacking
+	# under another machine's; it does nothing itself, the Polarity Inversion Field reading it (Skirmish
+	# _drone_suppress). One of the team's marks, as the Mole's drill is: a Ward keeps it off and a
+	# cleanse knocks it off.
+	"rhino_drone": {"id": "rhino_drone", "name": "Enforcer", "description": "A Frame's Enforcer is on it.", "decay": "none", "stacking": "renew",
+		"tags": [], "effects": []},
 	# Swallowed (a foe's swallow, Floraison's, 30 October): out of the fight, which nothing
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
 	# play too, so everything it carries pauses where a Phased machine's acts on it
@@ -692,7 +710,49 @@ static func turns_mark(u, id: String) -> bool:
 static func reaches(by, whom) -> bool:
 	if whom == null:
 		return false
-	return by == whom or not has(whom, "phased") or (by != null and has(by, "phased"))
+	if by == whom:
+		return true
+	if has(whom, "phased") and not (by != null and has(by, "phased")):
+		return false
+	# Inverted Polarity (the White Rhino's, 27 November) seals a Sprite and the machine that laid it to
+	# each other, beside Phased's rule: only that machine reaches the Sprite, and the Sprite reaches
+	# that machine alone (and itself, above), whatever else either carries.
+	var held := sealed_to(whom)
+	if held >= 0 and not _machine_is(by, held):
+		return false
+	var holds := sealed_to(by)
+	if holds >= 0 and not _machine_is(whom, holds):
+		return false
+	return true
+
+
+## The id of the machine whose Inverted Polarity holds this unit, or -1 when none does (its source,
+## "invert:<id>": Skirmish.invert_source).
+static func sealed_to(u) -> int:
+	if u == null:
+		return -1
+	for m in u.modifiers:
+		if m.id == "inverted_polarity" and m.stacks > 0 and str(m.source).begins_with("invert:"):
+			return int(str(m.source).substr(7))
+	return -1
+
+
+## Is this the machine with this id (a machine's Unit, never a foe)?
+static func _machine_is(u, id: int) -> bool:
+	return u is Unit and u.id == id
+
+
+## Does this use move its machine's Enforcer (move_drone, on_attack: the White Rhino's Drone, Ryan,
+## 27 November: every weapon it uses on a Sprite moves the Enforcer to that use's target)? A weapon
+## aimed at a Sprite, an area weapon's target included; never a weapon over every Sprite, never
+## equipment (a debuff deals nothing).
+static func moves_drone(u, face: Face, target) -> bool:
+	if face == null or not face.is_weapon() or face.reach == Face.Reach.EVERY_FOE or not (target is Foe):
+		return false
+	for pair in _taking_part(u, "on_attack", face, target):
+		if str(pair[0].get("effect", "")) == "move_drone":
+			return true
+	return false
 
 
 ## The armour one stack of Armoured adds (its add_stat): one, since 18 October.
@@ -2359,6 +2419,17 @@ static func extra_stacks(u, status_id: String, heat: int) -> int:
 	return maxi(0, n)
 
 
+## What a foe's blows are multiplied by from its statuses (multiply_attack, static: Inverted
+## Polarity's half), each status once, so a timer's clock never compounds it; Foe.damage_of rounds
+## the blow down after its adds.
+static func foe_attack_scale(f) -> float:
+	var k := 1.0
+	for pair in _taking_part(f, "static", null):
+		if str(pair[0].get("effect", "")) == "multiply_attack":
+			k *= float(pair[0].get("value", 1.0))
+	return k
+
+
 ## What a foe's blows gain from its statuses (add_attack, static; a Empowered foe), per stack.
 static func foe_attack_bonus(f) -> int:
 	var n := 0
@@ -3071,7 +3142,7 @@ static func purge(u, n: int = 1) -> Array[String]:
 ## The marks the team lays on foes (28 October), what a Ward turns away (a stun it turns in
 ## Skirmish._suppress): never Numbed (the buff nothing removes), never Guarded or a buff. A foe's
 ## cleanse takes these and the stun (cleansed_marks, 26 November).
-const TEAM_MARKS := ["ablating", "brittled", "cryoed", "vitriol", "shocked", "exposure", "webbed", "paradox", "mine", "pinned", "seared", "sapped", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen", "sonic_needle"]
+const TEAM_MARKS := ["ablating", "brittled", "cryoed", "vitriol", "shocked", "exposure", "webbed", "paradox", "mine", "pinned", "seared", "sapped", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen", "sonic_needle", "inverted_polarity", "rhino_drone"]
 
 
 ## How many of the team's marks a foe carries, each status one mark.
@@ -3573,6 +3644,8 @@ static func effect_text(eff: Dictionary) -> String:
 		"reboot_piece": body = "its reboot fires its %s first" % str(eff.get("piece", "")).replace("_", " ")
 		"gain_heat": body = "+%s heat" % vs
 		"hit_heat": body = "+%s heat for each hit" % vs
+		"move_drone": body = "every weapon it uses on a Sprite moves its Enforcer to that use's target"
+		"multiply_attack": body = "its blows ×%s, rounded down" % vs
 		"burrow": body = "it burrows in its reboot's place: Burrowed, armour +%d, its die rolls its %s alone, and each turn under regains %d shield, cools %d and gains %d Momentum, up to %d" % [status_value_static("burrowed", "add_stat"), str(eff.get("piece", "")).replace("_", " "), burrowed_number("shield"), burrowed_number("cool"), burrowed_number("momentum"), int(STATUS["momentum"].get("cap", 0))]
 		"immune": body = "immune to %s" % str(STATUS.get(str(eff.get("value", "")), {}).get("name", str(eff.get("value", ""))))
 		"momentum":

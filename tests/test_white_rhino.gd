@@ -1,0 +1,304 @@
+extends TestCase
+
+## The White Rhino's engines (Ryan's kit of 25 to 27 November), on a synthetic passive and pieces:
+## the Drone (every weapon used on a Sprite moves its Enforcer to that use's target, an area weapon's
+## included; never a weapon over every Sprite, never equipment, never onto a target the use felled;
+## a Ward keeps it off); Invert (Inverted Polarity on the target alone, naming its machine, the
+## Sprite's pick turned to that machine at once and the spend still undoable); Inverted Polarity's
+## seal (only its machine reaches the Sprite, which reaches that machine alone and itself: another
+## machine's die, area and the Sprite's own side pass it by, its blow at every machine lands on its
+## machine alone), its blows halved and rounded down, a stack off as its turn ends, the field and
+## the Enforcer let go with their machine's wreck; and the lock's Suppress on the Sprite the Enforcer
+## is on, through Numbed. The statuses are the engine's; the passive and its numbers are the test's.
+
+const L := Face.Reach.DIRECT
+const I := Face.Reach.INDIRECT
+const K := Face.Keyword
+const DRONE := {"id": "test_drone", "name": "Test Drone", "description": "", "effects": [{"trigger": "on_attack", "effect": "move_drone"}]}
+
+
+func _rhino(d: Die, hull: int = 100) -> Unit:
+	var u := Unit.mech(1, "Rhino", Vector2i.ZERO)
+	u.shield = 10
+	u.shield_max = 10
+	u.hull = hull
+	u.hull_max = hull
+	u.die = d
+	u.grant_passive(DRONE)
+	return u
+
+
+func _other(d: Die = null) -> Unit:
+	var u := Unit.mech(2, "Other", Vector2i.ZERO)
+	u.shield = 10
+	u.shield_max = 10
+	u.hull = 100
+	u.hull_max = 100
+	u.die = d if d != null else Die.single(Face.attack(3, L))
+	return u
+
+
+func _foe(hp: int = 30, atk: int = 0) -> Foe:
+	return Foe.make("revenant", hp, atk)
+
+
+func _fight(units: Array, foes: Array) -> Skirmish:
+	var sk := Skirmish.new(1, 4)
+	for u in units:
+		sk.add_mech(u)
+	sk.add_foes(foes)
+	sk.begin()
+	sk.start_round()
+	return sk
+
+
+## The Polarity Inversion Field as content builds it: Indirect equipment, Invert 2, the Suppress
+## on the Enforcer's Sprite.
+func _lock() -> Face:
+	var f := Face.attack(0, I, [K.INVERT])
+	f.invert = 2
+	f.drone_suppress = true
+	return f
+
+
+func _use(sk: Skirmish, mi: int, fi: int, target) -> bool:
+	var ms: Skirmish.MechState = sk.mechs[mi]
+	ms.assigned = false
+	ms.face_index = fi
+	return sk.assign(mi, target)
+
+
+func test_a_weapon_moves_the_enforcer_to_its_target_one_mark_a_machine() -> void:
+	var sk := _fight([_rhino(Die.single(Face.attack(1, L)))], [_foe(), _foe()])
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_eq(sk.drone_of(ms), null, "docked as the fight opens")
+	assert_true(_use(sk, 0, 0, a), "a weapon at the first Sprite")
+	assert_eq(sk.drone_of(ms), a, "the Enforcer on its target")
+	assert_eq(sk.drone_owner(a), ms, "the mark names its machine")
+	assert_true(_use(sk, 0, 0, b), "a weapon at the second")
+	assert_eq(sk.drone_of(ms), b, "it moves to the new target")
+	assert_eq(Effects.stacks_of(a, "rhino_drone") + Effects.stacks_of(b, "rhino_drone"), 1, "one mark, never two")
+
+
+func test_equipment_and_a_weapon_over_every_sprite_leave_it_and_an_area_weapon_moves_it_to_its_target() -> void:
+	var weapon := Face.attack(1, L)
+	var probe := Face.attack(0, I, [K.LURE])
+	var storm := Face.attack(1, Face.Reach.EVERY_FOE)
+	var spread := Face.attack(1, L, [K.CLEAVE])
+	spread.cleave = 1
+	var sk := _fight([_rhino(Die.of([weapon, probe, storm, spread]))], [_foe(), _foe(), _foe()])
+	var foes := sk.field_foes()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, 0, foes[0]), "a weapon at the first")
+	assert_true(_use(sk, 0, 1, foes[1]), "equipment at the second")
+	assert_eq(sk.drone_of(ms), foes[0], "equipment never moves it")
+	assert_true(_use(sk, 0, 2, foes[2]), "a weapon over every Sprite")
+	assert_eq(sk.drone_of(ms), foes[0], "nor does a weapon over every Sprite")
+	assert_true(_use(sk, 0, 3, foes[1]), "an area weapon at the middle")
+	assert_eq(sk.drone_of(ms), foes[1], "an area weapon moves it to its target, not to what else it hit")
+
+
+func test_a_target_the_weapon_fells_leaves_it_where_it_was() -> void:
+	var sk := _fight([_rhino(Die.single(Face.attack(5, L)))], [_foe(), _foe(3)])
+	var a: Foe = sk.field_foes()[0]
+	var weak: Foe = sk.field_foes()[1]
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, 0, a), "set on the first")
+	assert_true(_use(sk, 0, 0, weak), "the weapon fells the second")
+	assert_false(weak.alive(), "felled")
+	assert_eq(sk.drone_of(ms), a, "the Enforcer stays where it was rather than settle on a wreck")
+
+
+func test_a_ward_keeps_it_off_and_a_cleanse_takes_it_and_the_field() -> void:
+	var sk := _fight([_rhino(Die.single(Face.attack(1, L)))], [_foe(), _foe()])
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, 0, a), "set on the first")
+	Effects.stack(b, Effects.STATUS["ward"], Effects.SKIRMISH, "foe", 1, Effects.DECAY_NONE)
+	assert_true(_use(sk, 0, 0, b), "a weapon at the warded one")
+	assert_eq(sk.drone_of(ms), a, "its Ward keeps the Enforcer off: it stays where it was")
+	assert_true(Effects.cleansed_marks().has("rhino_drone") and Effects.cleansed_marks().has("inverted_polarity"), "a Sprite's cleanse takes the Enforcer and the field, as it takes the drill")
+
+
+func test_invert_lays_the_field_on_its_target_naming_its_machine_and_turns_the_pick() -> void:
+	var sk := _fight([_rhino(Die.single(_lock())), _other()], [_foe(30, 4), _foe()])
+	sk.keeps_undo = true
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	a.target = sk.mechs[1]
+	assert_true(_use(sk, 0, 0, a), "the lock at the first")
+	assert_eq(Effects.stacks_of(a, "inverted_polarity"), 2, "Invert 2 on the target")
+	assert_eq(Effects.stacks_of(b, "inverted_polarity"), 0, "on the target alone")
+	assert_eq(sk.inverter_of(a), rhino, "the field names its machine")
+	assert_eq(a.target, rhino, "its pick turns to that machine at once")
+	assert_true(sk.can_undo(), "the turn draws nothing, so the spend stays undoable")
+	assert_true(sk.undo(), "taken back")
+	assert_eq(Effects.stacks_of(sk.field_foes()[0], "inverted_polarity"), 0, "the field gone with the undo")
+
+
+func test_the_field_seals_the_sprite_and_its_machine_to_each_other() -> void:
+	var sk := _fight([_rhino(Die.single(_lock())), _other()], [_foe(), _foe()])
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	var other: Skirmish.MechState = sk.mechs[1]
+	assert_true(_use(sk, 0, 0, a), "the lock at the first")
+	assert_true(Skirmish.reaches(rhino, a) and Skirmish.reaches(a, rhino), "its machine and the Sprite reach each other")
+	assert_false(Skirmish.reaches(other, a), "no other machine reaches it")
+	assert_false(Skirmish.reaches(a, other), "it reaches no other machine")
+	assert_false(Skirmish.reaches(b, a) or Skirmish.reaches(a, b), "nor its own side, either way")
+	assert_true(Skirmish.reaches(a, a), "it reaches itself")
+	assert_false(sk.targets_for_face(other, Face.attack(3, L)).has(a), "another machine's die passes it by")
+	assert_true(sk.targets_for_face(rhino, Face.attack(3, L)).has(a), "its machine's does not")
+	assert_eq(Array(sk.own_side(a)), [a], "its own side is itself alone")
+	assert_false(sk.own_side(b).has(a), "a rally or a cleanse of its pack passes it by")
+	assert_eq(Array(sk.targetable_mechs(a)), [rhino], "it may pick its machine alone")
+
+
+func test_its_blow_at_every_machine_lands_on_its_machine_alone_and_halved() -> void:
+	var storm := Foe.make("storm", 500, 9)
+	storm.actions = [{"id": "storm", "name": "Needle Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "text": ""}]
+	storm.action = storm.actions[0]
+	var rhino_unit := _rhino(Die.single(_lock()))
+	var other_unit := _other()
+	var sk := _fight([rhino_unit, other_unit], [storm])
+	assert_eq(storm.damage(), 9, "its blow as it stands")
+	assert_true(_use(sk, 0, 0, storm), "the lock on it")
+	assert_eq(storm.damage(), 4, "half, rounded down")
+	sk.end_round()
+	assert_eq(rhino_unit.shield, 6, "its blow at every machine lands on its machine, halved")
+	assert_eq([other_unit.shield, other_unit.hull], [10, 100], "and on no other")
+
+
+func test_a_stack_goes_as_its_turn_ends_so_it_holds_two_rounds() -> void:
+	var sk := _fight([_rhino(Die.single(_lock()), 500), _other()], [_foe(30, 1)])
+	var a: Foe = sk.field_foes()[0]
+	assert_true(_use(sk, 0, 0, a), "the lock")
+	sk.end_round()
+	assert_eq(Effects.stacks_of(a, "inverted_polarity"), 1, "a stack off as its turn ends")
+	sk.start_round()
+	assert_false(Skirmish.reaches(sk.mechs[1], a), "still sealed through the next round")
+	sk.end_round()
+	assert_eq(Effects.stacks_of(a, "inverted_polarity"), 0, "gone after its second turn")
+	assert_true(Skirmish.reaches(sk.mechs[1], a), "and reached by all again")
+
+
+func test_the_lock_suppresses_the_sprite_the_enforcer_is_on_through_numbed() -> void:
+	var sk := _fight([_rhino(Die.of([Face.attack(1, L), _lock()]))], [_foe(), _foe()])
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	assert_true(_use(sk, 0, 1, a), "the lock with the Enforcer docked")
+	assert_false(a.is_suppressed() or b.is_suppressed(), "no Enforcer out, nothing Suppressed")
+	assert_true(_use(sk, 0, 0, b), "a weapon sets it on the second")
+	Effects.stack(b, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
+	assert_true(_use(sk, 0, 1, a), "the lock again")
+	assert_false(b.is_suppressed(), "its Numbed takes the stun")
+	assert_eq(Effects.stacks_of(b, "numbed"), 0, "and loses its stack")
+	assert_true(_use(sk, 0, 1, a), "and again")
+	assert_true(b.is_suppressed(), "the Sprite the Enforcer is on is Suppressed")
+	assert_false(a.is_suppressed(), "the lock's own target is inverted, not Suppressed: it splits its focus")
+
+
+func test_a_wrecked_rhino_lets_its_sprite_go_and_its_enforcer_leaves() -> void:
+	var killer := _foe(30, 60)
+	var marked := _foe(80)
+	var sk := _fight([_rhino(Die.of([Face.attack(1, L), _lock()]), 1), _other()], [killer, marked])
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	assert_true(_use(sk, 0, 0, marked), "the Enforcer set on the second")
+	assert_true(_use(sk, 0, 1, killer), "and the lock on the first, Suppressing the second")
+	assert_eq(sk.inverter_of(killer), rhino, "sealed to the Rhino")
+	sk.end_round()
+	assert_false(rhino.alive(), "its halved blow still wrecks the Rhino")
+	assert_eq(Effects.sealed_to(killer), -1, "the field goes with its machine")
+	assert_eq(Effects.stacks_of(marked, "rhino_drone"), 0, "and the Enforcer leaves its Sprite")
+	assert_true(Skirmish.reaches(sk.mechs[1], killer), "the other machine reaches it again")
+
+
+func test_another_machines_area_passes_an_inverted_sprite_by() -> void:
+	var spread := Face.attack(5, L, [K.CLEAVE])
+	spread.cleave = 5
+	var sk := _fight([_rhino(Die.single(_lock())), _other(Die.single(spread))], [_foe(), _foe(), _foe()])
+	var foes := sk.field_foes()
+	assert_true(_use(sk, 0, 0, foes[1]), "the lock on the middle Sprite")
+	assert_true(_use(sk, 1, 0, foes[0]), "the other machine's area at the first")
+	assert_eq(foes[1].hp, 30, "the inverted Sprite takes none of it")
+
+
+## The bot's price for the kit (30 November, a first cut): the field read as a Lure's turn is, the
+## Sprite's blow onto its machine at half and a death prevented counted as one, the what-if leaving
+## nothing behind; a blow at every machine onto its machine alone; the lock's Suppress on the
+## Enforcer's Sprite at a Suppress's price, a step on a Numbed one, nothing behind a Ward or with the
+## Enforcer docked, and the field on the Sprite that Suppress stops worth its rounds after alone; the
+## Drone's set-up by the gap in threat at the lock's share of the die; and the greedy rung lays the
+## field on the Sprite that would wreck the glass machine.
+func test_the_bot_prices_the_field_the_lock_and_the_set_up() -> void:
+	var gun := Face.attack(1, I)
+	var glass := _other(Die.single(Face.blank()))
+	glass.shield = 0
+	glass.shield_max = 0
+	glass.hull = 15
+	glass.hull_max = 15
+	var a := _foe(60, 10)
+	var b := _foe(60, 8)
+	var sk := _fight([_rhino(Die.of([_lock(), gun])), glass], [a, b])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var gm: Skirmish.MechState = sk.mechs[1]
+	a.target = gm
+	b.target = gm
+	var pol := Policy.make(Policy.GREEDY)
+	var on_a := pol.invert_score(sk, ms, a, 2)
+	# 10 and 8 wreck the glass; the field turns the 10 onto the Rhino's shield at 5: 7 hull kept and a
+	# death prevented, and the round after keeps off 5 at its share.
+	var expect := 7.0 * Policy.HULL_WEIGHT + Policy.DEATH_WEIGHT + 5.0 * Policy.HULL_WEIGHT * Policy.INVERT_AHEAD
+	assert_true(is_equal_approx(on_a, expect), "the field on the 10: %s, %s expected" % [on_a, expect])
+	assert_eq(a.target, gm, "the what-if leaves the pick as it was")
+	assert_false(Effects.has(a, "inverted_polarity"), "and lays nothing")
+	assert_true(on_a > pol.invert_score(sk, ms, b, 2), "the 10 the better Sprite to hold than the 8")
+	assert_true(pol.attack_score(sk, ms, _lock(), a) >= on_a, "the lock's price carries the field's")
+	# The lock's Suppress, on the Sprite its Enforcer is on.
+	assert_eq(Policy.drone_lock_worth(sk, ms, a, 0.0), 0.0, "nothing with the Enforcer docked")
+	assert_true(_use(sk, 0, 1, b), "a weapon sets it on the 8")
+	assert_true(is_equal_approx(Policy.drone_lock_worth(sk, ms, a, 0.0), 8.0 * Policy.HULL_WEIGHT), "the lock stops the 8")
+	Effects.stack(b, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
+	assert_true(is_equal_approx(Policy.drone_lock_worth(sk, ms, a, 0.0), 4.0 * Policy.HULL_WEIGHT), "a step toward it on a Numbed Sprite")
+	Effects.remove(b, "numbed")
+	var ward := Effects.grant_for_rounds(b, Effects.STATUS["ward"], "test", sk.round)
+	assert_eq(Policy.drone_lock_worth(sk, ms, a, 0.0), 0.0, "nothing behind a Ward")
+	b.modifiers.erase(ward)
+	# The field where the Suppress stops the Sprite: its rounds after alone; elsewhere, read with the
+	# Suppressed Sprite's blow already gone (the glass then lives either way: no death to count twice).
+	var after_only := Policy.invert_round_worth(sk, b, false) * Policy.HULL_WEIGHT * Policy.INVERT_AHEAD
+	assert_true(is_equal_approx(pol.invert_score(sk, ms, b, 2, b), after_only), "the field on the Sprite the lock stops: its round after alone")
+	var beside := pol.invert_score(sk, ms, a, 2, b)
+	assert_true(beside < Policy.DEATH_WEIGHT, "the field beside the lock's Suppress counts no death the Suppress already prevents (%s)" % beside)
+	assert_false(b.is_suppressed(), "the what-if lifts the Suppress it read")
+	# A blow at every machine, onto the Rhino alone at half.
+	var storm := {"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all"], "text": ""}
+	b.action = storm
+	assert_true(is_equal_approx(Policy.invert_round_worth(sk, b, false), 12.0), "a round of the field keeps the 8 off the glass and 4 off the Rhino")
+	assert_true(pol.invert_score(sk, ms, b, 2) > Policy.DEATH_WEIGHT, "and this round it saves the glass")
+	b.action = Foe.basic_action()
+	# The Drone's set-up: the gap in threat, at the lock's share of the die.
+	var setup := Policy.drone_setup_worth(sk, ms, a)
+	assert_true(is_equal_approx(setup, 2.0 * 0.5 * Policy.HULL_WEIGHT * Policy.DRONE_SHARE), "moving it from the 8 to the 10 (%s)" % setup)
+	assert_eq(Policy.drone_setup_worth(sk, ms, b), 0.0, "nothing onto the Sprite it is on")
+	var bare := _fight([_rhino(Die.single(gun.duplicate_face()))], [_foe(60, 10)])
+	assert_eq(Policy.drone_setup_worth(bare, bare.mechs[0], bare.field_foes()[0]), 0.0, "nothing with no lock on the die")
+	# The greedy rung, the lock in hand: the field on the 10.
+	var g2 := _other(Die.single(Face.blank()))
+	g2.shield = 0
+	g2.shield_max = 0
+	g2.hull = 15
+	g2.hull_max = 15
+	var a2 := _foe(60, 10)
+	var b2 := _foe(60, 8)
+	var s2 := _fight([_rhino(Die.single(_lock())), g2], [a2, b2])
+	a2.target = s2.mechs[1]
+	b2.target = s2.mechs[1]
+	Policy.make(Policy.GREEDY).play_round(s2, false)
+	assert_eq(s2.inverter_of(a2), s2.mechs[0], "the greedy lays the field on the 10")
+	assert_eq(a2.target, s2.mechs[0], "its pick on the Rhino")

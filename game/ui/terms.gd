@@ -29,6 +29,7 @@ const TABLE := {
 	"brittle": ["brittle", "heat"], "sap": ["sap", "guard"],
 	"cryo": ["cryo", "guard"], "lure": ["lure", "guard"], "disrupt": ["disrupt", "guard"],
 	"suppress": ["suppress", "guard"],
+	"invert": ["invert", "guard"],   # the White Rhino's (27 November): its field, a magnet's mark, with Lure's and Suppress's group: where the blows go
 	"dispel": ["dispel", "guard"], "cleanse": ["cleanse", "guard"],
 	"expose": ["expose", "harm"],
 	"jam": ["blank", "enemy"], "corrupt": ["corrupt", "enemy"],
@@ -56,6 +57,8 @@ const TABLE := {
 	"offhand": ["star", "plain"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")
 	"aile_boost": ["rapid", "plain"], "aile_blitz": ["rapid", "plain"], "aile_assault": ["rapid", "plain"],   # the Aile Booster's dash, the Rapid piece's own mark
 	"burrowed": ["seal", "guard"], "drill_out": ["spin", "plain"],   # the Mole's (16 November): its armoured form under, the shell's mark and family; its drill out of its bore
+	"inverted_polarity": ["invert", "guard"],   # the White Rhino's field (27 November): the magnet, with Lure's group, since it turns where the blows go
+	"rhino_drone": ["drone", "guard"],   # the White Rhino's Enforcer (27 November): its drone from above, in control's group with the Suppress it brings
 	"sonic_needle": ["needle", "heat"],   # the Echidna's (20 November): a spike ringing in its foe, with Shocked's group, a conductor of Chain that hits harder later; its own mark, so it never reads as Shocked by hue alone
 	"applied_momentum": ["spin", "heat"],
 	"frozen_momentum": ["hardened", "guard"],   # the Glacial Mole's drill (24 November): its own mark, cold's family, never Applied Momentum's by hue alone
