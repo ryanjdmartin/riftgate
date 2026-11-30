@@ -37,17 +37,11 @@ const TABLE := {
 	"destroy": ["crack", "enemy"],   # the rider that destroys the entry showing (15 November): the destroyed component's own mark
 	# Rules on a component.
 	"targets": ["", "plain"], "strikes": ["", "plain"],
-	"gated": ["", "plain"], "fixed": ["", "plain"], "power_per_missing": ["", "plain"], "finisher": ["", "plain"],
+	"gated": ["", "plain"], "fixed": ["", "plain"],
 	"cooldown": ["cooldown", "plain"],
-	"hopper_property": ["hopper", "plain"],
-	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"], "brace_property": ["shield", "guard"],
-	"ignores_armour": ["", "plain"], "vents_all": ["vent", "heat"],
-	"spends_shield": ["shield", "guard"],   # the Buzzard's Shield-burner Cannon (18 November): the whole shield into the shot
-	"passes_heat": ["heat", "heat"],   # the Puffin's dump (19 November): its whole heat onto an ally
-	"gather": ["mine", "heat"], "detonate": ["mine", "heat"],
-	"swap": ["swap", "guard"],   # the Combat Translocator's rule, its own text since 15 November, its mark kept
-	"self_statuses": ["buff", "plain"], "ally_action": ["reroll", "plain"], "rolls_target": ["reroll", "plain"],
-	"kill_rerolls": ["reroll", "plain"], "team_rerolls": ["reroll", "plain"],
+	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"],
+	"ignores_armour": ["", "plain"],
+	"team_rerolls": ["reroll", "plain"],
 	# Statuses.
 	"ablating": ["ablate", "heat"], "scorched": ["scorch", "heat"], "primed": ["primed", "heat"],
 	"overcharged": ["overcharge", "heat"], "enraged": ["overcharge", "heat"], "golden": ["overcharge", "heat"], "shocked": ["shocked", "heat"],

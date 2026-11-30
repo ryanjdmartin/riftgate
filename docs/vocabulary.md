@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 223 implemented, 5 planned, 0 idea.
+Status: 209 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -59,31 +59,15 @@ Drained by Applied Momentum. | implemented |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Swap** | Second target: another Sprite or an empty slot.
-Resolve: The target and the second target swap places. Massive Sprites cannot move. | implemented |
 | **Volatile** | Commit: Lose {N} Hull. | implemented |
 | **Shield cost** | Commit: Lose {N} Shield.
 Cannot be used without enough Shield. | implemented |
 | **Targets** | Which Frames a component can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
 | **Cooldown** | Resolve: The used component goes dark for the rest of the round and the next {N} rounds. | implemented |
-| **Gather** | Resolve: Every other Sprite's Mine merges into the target's Mine. | implemented |
-| **Detonate** | Resolve: The target's Mine goes off, including what the detonating use adds to it. | implemented |
-| **On itself** | Resolve: {self} gains the status shown. Where shown: once per Sprite hit, up to the cap shown. | implemented |
-| **An ally's action** | Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different component. It can act again. | implemented |
-| **Rolls its die** | Resolve: The target's die rerolls onto a different component. A used die cannot reroll. | implemented |
-| **Rerolls a kill** | Resolve: If any Sprite hit was defeated, gain {N} rerolls. | implemented |
 | **Grants a reroll** | Resolve: Gain {N} rerolls. | implemented |
-| **Vents all** | Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the component. | implemented |
-| **Fires the shield** | Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the component. | implemented |
-| **Passes heat** | Resolve: Move all of {self}'s Heat to the target. The target gains 1 stack of the shown status per Y Heat moved, rounded down. | implemented |
-| **Grows with missing HP** | Commit: +X damage per Y HP the target is missing, as shown on the component. | implemented |
-| **Finisher** | Commit: If the target is at or below half Max HP, double base damage. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
-| **Empties the hopper** | Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.
-Cannot be used without Ore. | implemented |
-| **Braces** | Resolve: {self} gains {N} Armoured. | implemented |
 | **Strikes** | Hits per use. Each hit deals full damage and is reduced by Armour separately. | implemented |
 
 ## Reach
@@ -458,7 +442,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Lure** (implemented): No status and no chip: the arrow is the record. A draw by an ally is parked (the bible's redirection row).
 - **Expose** (implemented): The formation word exposed stays rules text, so the status's id is exposure. The foes' half is Ryan's of 15 November (the vocabulary pass's fourth and fifth rounds), built 16 November: a tier-two foe's at the least, the validator refusing it on anything dealt at tier one ("only in formations that feel thematic and fair, so that the player has tools to answer by that point"), and one out at a time ("Enemy units should be smart enough to only try to Expose one player unit at a time"). Its carriers since 17 November: the Goblin Warchief, the Basilisk, the Alpha Warg, the Lich and the Rider of the Wild Hunt, each a move of its own, and the Piercing Eye, whose Gaze carries it as a rider. A blow's Expose lays nothing while a machine stands Exposed, so a foe whose one move it is marks every other round at the most. The foes' text is a session's draft, his to write.
 - **Disrupt** (implemented): Deterministic: the next move in the foe's list that its conditions allow, so a boss steps through its pattern.
-- **Swap** (implemented): A keyword until 15 November (Ryan: "Can be unique text, not a keyworded rider"): the piece's own rule, `swaps` on its entry, its mark kept on the die.
 - **Brittle** (implemented): Its number rides on the face beside the keyword (brittle), and the validator asks for it. Flak on our side and Crush on the foes' until 15 November, one word on both since (Ryan: "Crushed and flak - agreed, brittle"). The word names the state, so a piece that lays it reads Brittle 2 and the Flak pieces keep their names; a verb for it is his to pick if he wants one. A session's draft, his to write.
 - **Sap** (implemented): The keyword that lays Ryan's Sapped (11 November), first on the Baboon's Redshift Emitter.
 - **Volatile Gas** (implemented): The keyword that lays Ryan's Volatile Gas (27 November), first on the Cottonmouth's Volatile Gas Canister: "On Hit: Apply 1 Volatile Gas", in the standard's form (riders land at Resolve). Its number rides on the face beside it (volatile_gas), as Sap's does. The name shares its first word with Volatile, the hull cost a component prints; the text's matcher takes the longer name first.
@@ -549,10 +532,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Tier** (implemented): Shown on the front's card when the mission map comes; today the campaign runs headless.
 - **Ramp** (implemented): One table of placeholders (sim/ramp.gd), read by the campaign runner and moved on Ryan's word; the timer's 12 reads as the old clock's number (docs/measurements.md, 30 October).
 - **Cooldown** (implemented): A price as heat is. Counted after the round of the spend since 12 November (Ryan: "change the count so 1 is how I intended"; the round of the spend counted from 14 October, when a weapon's 1 cost nothing, the die spent for the round anyway). The city's battlefield abilities count their own cooldowns in phases.
-- **Gather** (implemented): Ryan, 9 November: "moves all mines to a single target, and Exposes that target. The Expose rider will effectively create an AoE expose mine, which we can try and see if it's dangerous." Its Expose is its keyword, so the Mine it gathers carries Expose. A Ward on the target turns the gather away.
-- **Detonate** (implemented): Ryan, 9 November: "Deals a small amount of damage and detonates a foe's combined mine immediately ... The small chip damage makes it add a stack first. Try without a cooldown first." Its chip strike spends a Shock on the target, so a Shock doubles the chip, never the Mine.
-- **On itself** (implemented): Its carrier the Storm Petrel's Hardlight Pulse (Ryan, 18 November): Hardened Light 1, up to 3, printed on the piece; its branches take it further through the pipeline (self_status): the Defence direction a Ward and a cap of 4, then a stack for each foe hit and a cap of 5, the Striker's Charged 1 and then 2. Its first form the lock's own Regenerating on itself (regenerates, 30 October to 17 November). Machine buffs and a Ward, never a Barrier, which keeps its pieces and its cooldown.
-- **An ally's action** (implemented): Its price is the lever if it reads as Rapid embodied in a machine (the bible's Kestrel row); the order is the play, the ally spending first.
 - **Grants a reroll** (implemented): The Rallied buff until 15 November (Ryan's mark: "This doesn't need to be a temporary buff or a keyword ... We can communicate by highlighting the reroll button as part of the preview, if one will be granted"; the grant passing the round's two: "allow it"). A reroll the Horn grants still counts toward the Muster when spent on the carrier. A session's draft, his to write.
 - **Component** (implemented): Multi-slot components were set aside as invisible complexity.
 - **Integrated component** (implemented): Never bought open. Locked pieces are powerful and unique, never blueprints, so no hardpoint stocks one and none carries a tier (the validator holds it; ContentDB.component_tier answers 0).
@@ -568,16 +547,9 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Follow-up** (implemented): Content: then, on the first move, naming the second (30 October). One deep: a follow-up names none of its own and comes only after the move that names it, never by the roll. A borrowed swing with nothing taken is no follow-up, and the roll decides. Off the player's list since 15 November (Ryan: "I don't think we need to explicitly spell this out for the player. A backend pattern is ok, and it will become obvious through play and mastery by the player"): the engine's pattern, with no term and no row in the list; a move's own readout still says what it names next.
 - **Grudge** (implemented): The Pilgrim's Karma (30 October), the Tonberry's Everyone's Grudge under a name of ours. Content: per_kill on an attack, the points a kill. Every fall counts but a foe that went whole (a burst, a part falling with its core) and one taken in by a merge.
 - **Sprite move** (implemented): A foe's whole brain is its weighted draw and its pick; none plans ahead.
-- **Vents all** (implemented): Only the first shot of a chain fires the heat.
-- **Fires the shield** (implemented): Its carrier the Buzzard's Shield-burner Cannon (Ryan, 18 November: it breaks the shield, and no zap rides it: "It can't, since the shield will be empty"). Never beside Vents all on one entry (the validator). The codex is a session's draft.
-- **Passes heat** (implemented): Its carrier the Puffin's dump (Ryan, 11 November: "A locked piece can transfer the Puffins heat to another unit along with a buff based on heat moved"; "just allies"; 19 November, Empowered for every 2: "that needs data"). An ally its heat takes past the maximum burns as the turn ends, his "forcing an overheat". The codex is a session's draft.
-- **Grows with missing HP** (implemented): Both numbers are the entry's own (power_per_missing and per_missing), placeholders.
-- **Finisher** (implemented): A working name. The Coriolis Accelerator's slope as one step (Ryan, 11 November: "is there a way to make the pinion driver simpler but fill the same purpose"); its factor is the entry's own (finisher), a placeholder.
 - **Fixed** (implemented): Ryan, 24 November, for the third case in a week (the Nemesis's Rage, the Mole's burrow, the Whip Scorpion's reboot that puts the Death Ray on its die): "It might want a keyword: 'Fixed: Knuckles of Fury'. Fixed: Only the specified component may be used." The kit word it would have met became Integrated the same day ("I'd rather change Fixed a chassis locked components to Integrated"). A word of the text: each piece's own engine path holds its die to its one component.
 - **Gated** (implemented): Suppress alone carries a gate today. A working name for Ryan's name pass.
 - **Ignores Armour** (implemented): Ryan, 15 November, with Breach cut on both sides: "I would remove Breach from the player's side. Ignores armour can be an explicitly written out property"; "the player armour piercing pieces should be higher tier, obviously, or gated, I think. Else they become obvious best faces for certain domains". On the Ammit's Soulcutter Talons, the Wild Boar's next weapon after a Barrier, and the Overclocked Railgun, whose tier is the component pass's. A session's draft, his to write.
-- **Empties the hopper** (implemented): Ryan, 20 November: "Empties the hopper, striking once for every load emptied. Grants no Ore." "Fragmenter is a dead face with no Ore." The numbers are placeholders.
-- **Braces** (implemented): A rule on one carrier, not a keyword, until another piece wants it; the stacks are a placeholder.
 - **Strikes** (implemented): Heat is paid once per use, not per strike.
 - **Always on** (implemented): Every read asks the pipeline; nothing is written to a stat or a component, so an effect that is gone stops answering. A static reach rule cannot be conditioned on reach.
 - **Order of operations** (implemented): Refit (the hangar) is what changes loadout-scoped effects; not built.

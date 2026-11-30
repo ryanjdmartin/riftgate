@@ -173,23 +173,15 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
-### Open
-
-**The other properties with one carrier.** (open, 30 November: by his reasoning on the Stoker's)
-His word on Ablates its firer: "If the self ablate only has one carrier, it should probably be
-unique." These glossary properties also have one carrier each, by the bible's table: Vents all
-(the Heliographic Death Ray), Fires the shield (the Shield-burner Cannon), Passes heat (the
-Overdrive Injector), Grows with missing HP (the Coriolis Accelerator), Finisher (the Pinion
-Driver), Empties the hopper (the Bullion Fragmenter), Braces (the Shift Whistle), Swap (the
-Combat Translocator), Gather (the Lorentz Contractor), Detonate (the Syrinx Drone), On itself (the
-Hardlight Pulse), An ally's action (the Immelmann Booster), Rolls its die (the Reheat Uplink) and
-Rerolls a kill (the Spindrift Salvo). Each would go the Stoker's way, its term out and its rule in
-line on its piece, or keep its term. A term earns its place where more than one piece carries it or
-its tip saves the line from running long (Vents all's two lines on the die are one name). Lean:
-keep the terms whose tips run past a line (Vents all, Fires the shield, Passes heat, Empties the
-hopper, Swap, An ally's action), the rest in line.
-
 ### Settled 30 November
+
+**Every rule one piece carries is its own.** (settled 30 November: his word)
+"Those things you listed should ALL be unique effects. They don't all have their own chip, do
+they?" They do not: of the fourteen, the Combat Translocator's Swap alone wears a mark of its own,
+in its gear, and the Overdrive Injector shows the heat it would pass beside its mark; the rest show
+the star. Vents all, Fires the shield, Passes heat, Grows with missing HP, Finisher, Empties the
+hopper, Braces, Swap, Gather, Detonate, On itself, An ally's action, Rolls its die and Rerolls a
+kill leave the list, and each piece says its rule whole in line, the tip's words at its numbers.
 
 **Ablates its firer is the Stoker's own.** (settled 30 November: his word)
 "If the self ablate only has one carrier, it should probably be unique. 'Gain Ablate 2' or 'Ablate

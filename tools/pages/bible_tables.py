@@ -56,26 +56,26 @@ ENGINE_ALIASES = {"kindled": "overcharged",   # the foes' Empowered, one term wi
 
 # Printed rules, read off a component's face.
 PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
-           ("vents_all", "Vents all", lambda f: bool(f.get("vents_all"))),
-           ("spends_shield", "Fires the shield", lambda f: bool(f.get("spends_shield"))),
-           ("passes_heat", "Passes heat", lambda f: bool(f.get("passes_heat"))),
+           ("vents_all", "Vents all (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("vents_all"))),
+           ("spends_shield", "Fires the shield (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("spends_shield"))),
+           ("passes_heat", "Passes heat (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("passes_heat"))),
            ("self_vent", "Cools itself", lambda f: int(f.get("self_vent", 0) or 0) > 0),   # the Knuckles of Fury (23 November)
-           ("power_per_missing", "Grows with missing HP", lambda f: int(f.get("power_per_missing", 0)) > 0),
-           ("finisher", "Finisher", lambda f: int(f.get("finisher", 0) or 0) > 1),
+           ("power_per_missing", "Grows with missing HP (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("power_per_missing", 0)) > 0),
+           ("finisher", "Finisher (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("finisher", 0) or 0) > 1),
            ("gated", "Gated", lambda f: bool(f.get("gates"))),
            ("consumes", "Spends a status (in line, no term since 29 November)", lambda f: bool(f.get("consumes")) or bool(f.get("spends"))),   # a weapon's on its target, or equipment's of its own machine's count (the Quintessence Tap)
            ("self_ablate", "Gains its own Ablate (in line, no term since 30 November)", lambda f: int(f.get("self_ablate", 0) or 0) > 0),
            ("ignores_armour", "Ignores Armour", lambda f: bool(f.get("ignores_armour"))),
-           ("hopper_property", "The hopper", lambda f: bool(f.get("empties_hopper"))),
-           ("brace_property", "Braces", lambda f: int(f.get("braces", 0)) > 0),
-           ("swap", "Swap", lambda f: bool(f.get("swaps"))),
+           ("hopper_property", "The hopper (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("empties_hopper"))),
+           ("brace_property", "Braces (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("braces", 0)) > 0),
+           ("swap", "Swap (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("swaps"))),
            ("webbed", "Web Bomb", lambda f: bool(f.get("webs"))),   # the piece's own rule: the mark it leaves says it
-           ("gather", "Gather", lambda f: bool(f.get("gathers_mines"))),
-           ("detonate", "Detonate", lambda f: bool(f.get("detonates"))),
+           ("gather", "Gather (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("gathers_mines"))),
+           ("detonate", "Detonate (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("detonates"))),
            # The Petrels' locked pieces (built 30 October).
-           ("ally_action", "An ally's action", lambda f: bool(f.get("ally_action"))),
-           ("rolls_target", "Rolls its die", lambda f: bool(f.get("rolls_target"))),
-           ("kill_rerolls", "Rerolls a kill", lambda f: int(f.get("kill_rerolls", 0) or 0) > 0),
+           ("ally_action", "An ally's action (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("ally_action"))),
+           ("rolls_target", "Rolls its die (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("rolls_target"))),
+           ("kill_rerolls", "Rerolls a kill (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("kill_rerolls", 0) or 0) > 0),
            ("team_rerolls", "Grants a reroll", lambda f: int(f.get("team_rerolls", 0) or 0) > 0),
            # A printed cooldown: the rounds an entry sits out after its spend (12 November); Rapid's own
            # switch-off is never printed.

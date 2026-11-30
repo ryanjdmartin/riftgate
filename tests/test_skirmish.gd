@@ -604,7 +604,7 @@ func test_an_emptying_entry_says_what_it_does_and_round_trips() -> void:
 	# Ryan, 20 November: the Bullion Fragmenter empties the hopper, a strike an Ore (its engine in
 	# tests/test_badger.gd).
 	var gun := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "empties_hopper": true})
-	assert_eq(gun.describe(), "2 · Empties the hopper", "the entry says what it does")
+	assert_eq(gun.describe(), "2 · Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits. Cannot be used without Ore.", "the entry says what it does")
 	assert_true(gun.has_unique_rule(), "a rule printed on the entry: the star chip")
 	assert_false(gun.is_debuff(), "a weapon")
 	assert_true(Face.from_dict(gun.to_dict()).empties_hopper, "it round-trips")
@@ -3827,7 +3827,7 @@ func test_a_vent_on_fire_attack_fires_the_heat_into_the_blow_and_empties_the_gau
 	sk.begin()
 	sk.start_round()
 	sk.mechs[0].heat = 47
-	assert_eq(cannon.describe(), "20 · Vents all, +10 damage per 10 Heat", "the entry says what it does")
+	assert_eq(cannon.describe(), "20 · Commit: Reduce Heat to 0. +10 damage per 10 Heat vented.", "the entry says what it does")
 	assert_eq(cannon.to_dict()["power_per_heat"], 10, "and round-trips")
 	assert_eq(sk.heat_bonus(sk.mechs[0], cannon), 40, "four tens of heat: +40")
 	assert_eq(int(sk.preview_round(0, sk.front[0])["mechs"][0]["heat_after"]), 0, "the round preview with the die in hand sees the gauge emptied")
@@ -10343,8 +10343,8 @@ func test_a_finisher_doubles_at_half_or_less_judged_once_a_hit() -> void:
 	var driver := Face.attack(2, L)
 	driver.strikes = 2
 	driver.finisher = 2
-	assert_true(driver.has_unique_rule() and driver.describe().contains("Finisher, ×2 base damage"), "the entry prints its rule")
-	assert_true(driver.rule_phrases().has("Finisher, ×2 base damage"), "and its hold lists it")
+	assert_true(driver.has_unique_rule() and driver.describe().contains("Commit: If the target is at or below half Max HP, ×2 base damage."), "the entry prints its rule")
+	assert_true(driver.rule_phrases().has("Commit: If the target is at or below half Max HP, ×2 base damage."), "and its hold lists it")
 	assert_eq(Face.from_dict(driver.to_dict()).finisher, 2, "it survives the content round-trip")
 	assert_eq(driver.duplicate_face().finisher, 2, "and a copy")
 	var sk := Skirmish.new(1, 3)
@@ -10980,7 +10980,7 @@ func test_a_mines_keywords_add_up_and_its_blast_meets_armour() -> void:
 func test_the_drone_adds_its_mine_then_detonates_it_on_the_target_and_round_it() -> void:
 	var drone := Face.attack(1, I)
 	drone.detonates = true
-	assert_true(drone.has_unique_rule() and drone.describe().contains("Resolve: The target's Mine goes off."), "the entry prints its rule")
+	assert_true(drone.has_unique_rule() and drone.describe().contains("Resolve: The target's Mine goes off, including what the detonating use adds to it."), "the entry prints its rule")
 	var sk := Skirmish.new(1, 3)
 	var bomber := _mech("Bomber", Die.single(drone), 40, 100)
 	bomber.grant_passive(MINER)
@@ -11026,7 +11026,7 @@ func cooldown_rounds_of(sk: Skirmish, i: int) -> int:
 func test_the_contractor_gathers_every_mine_onto_its_target_and_exposes_it() -> void:
 	var gather := Face.attack(0, I, [K.EXPOSE])
 	gather.gathers_mines = true
-	assert_true(gather.has_unique_rule() and gather.describe().contains("Resolve: Move every Mine onto the target."), "the entry prints its rule")
+	assert_true(gather.has_unique_rule() and gather.describe().contains("Resolve: Every other Sprite's Mine merges into the target's Mine."), "the entry prints its rule")
 	var sk := Skirmish.new(1, 3)
 	var bomber := _mech("Bomber", Die.single(gather), 40, 100)
 	bomber.grant_passive(MINER)

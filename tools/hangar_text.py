@@ -97,7 +97,7 @@ KINDS = [
      "what": "A status's one-line description, written in sim/effects.gd.",
      "where": "Only the codex's KEPT FOR THE BATTLE row, for a status a battle keeps (the Ammit's Essence). Since 2 November a chip says its name and count and a tap opens the term's entry, so nothing else draws these."},
     {"id": "die_rule", "label": "Die rules", "group": "",
-     "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. A rule a property's term names opens with the term and its numbers (Vents all, +1 damage per 2 Heat); every other is a line of the standard, its event first (Resolve: ...). The compact line runs them on after its head, each set off by a dot.",
+     "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. Each is a line of the standard, its event first (Commit: Reduce Heat to 0. +1 damage per 2 Heat vented.), and a rule one piece carries is written whole, with no term standing for it. The compact line runs them on after its head, each set off by a dot.",
      "where": "The die's readout (a tap on a die) and the codex's component rows, a line each; the compact line, run on (the quick campaign's lists, a charged spend's form, the battle log)."},
     {"id": "die_words", "label": "Die readout words", "group": "",
      "what": "The words around a component's numbers: what it is (Attack {n}), its costs (Heat {n}), whom it is spent on, its keywords' lines and where a gated one lands, and the compact line's own words (entry.*).",

@@ -320,7 +320,8 @@ of Spread and Penetrate fire every event but the target's.
 A piece's own rule is written in line on the piece, no term standing for it (his, 29 November, of
 Consumes: "It probably doesn't need to be, it's self evident I think, and better explained in line
 as a special effect"; 30 November, of the Stoker's: "If the self ablate only has one carrier, it
-should probably be unique"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
+should probably be unique", and of the fourteen other rules one piece each carries: "Those things
+you listed should ALL be unique effects"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
 line says "if a weapon was used"; "When it would gain X: Prevent it" for what stops a status
 landing; "Cannot be cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24);
 X and Y for an entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry");
@@ -437,11 +438,13 @@ its source follows from where it comes from, so a line names only what differs:
 - "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
 - "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
 
-**43. A component's rule reads as its chip, or as a line.** (Claude's lean, 30 November)
-- A rule a property's term names opens with the term, so it taps, and its numbers follow, as a
-  keyword's line is its chip (rule 19) and the tip says X and Y (rule 35): "Vents all, +1 damage
-  per 2 Heat", "Finisher, ×2 base damage", "Swap", "Empties the hopper".
-- Every other rule is a line of the standard, its event first and whom first, the component's own
+**43. A component's rule is a line of the standard.** (Claude's lean, 30 November; its first part his word)
+- A rule one piece carries is that piece's own, written whole on it, no term standing for it (his,
+  30 November: "Those things you listed should ALL be unique effects"; rule 35): "Commit: Reduce
+  Heat to 0. +1 damage per 2 Heat vented.", "Commit: If the target is at or below half Max HP, ×2
+  base damage." Only a rule more than one piece carries keeps a term, its line its chip ("Ignores
+  Armour", rule 19).
+- Every rule is a line of the standard, its event first and whom first, the component's own
   use bare (rule 41): "Resolve: The target's die rolls again.", "Resolve: Gain 1 Armoured."
   What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
   "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /

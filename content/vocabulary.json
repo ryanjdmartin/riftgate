@@ -311,16 +311,6 @@
    }
   },
   {
-   "id": "swap",
-   "category": "component_property",
-   "name": "Swap",
-   "codex": "Second target: another Sprite or an empty slot.\nResolve: The target and the second target swap places. Massive Sprites cannot move.",
-   "status": "implemented",
-   "design": {
-    "holes": "A keyword until 15 November (Ryan: \"Can be unique text, not a keyworded rider\"): the piece's own rule, `swaps` on its entry, its mark kept on the die."
-   }
-  },
-  {
    "id": "brittle",
    "category": "keyword",
    "name": "Brittle",
@@ -1744,66 +1734,6 @@
    }
   },
   {
-   "id": "gather",
-   "category": "component_property",
-   "name": "Gather",
-   "codex": "Resolve: Every other Sprite's Mine merges into the target's Mine.",
-   "status": "implemented",
-   "design": {
-    "holes": "Ryan, 9 November: \"moves all mines to a single target, and Exposes that target. The Expose rider will effectively create an AoE expose mine, which we can try and see if it's dangerous.\" Its Expose is its keyword, so the Mine it gathers carries Expose. A Ward on the target turns the gather away."
-   }
-  },
-  {
-   "id": "detonate",
-   "category": "component_property",
-   "name": "Detonate",
-   "codex": "Resolve: The target's Mine goes off, including what the detonating use adds to it.",
-   "status": "implemented",
-   "design": {
-    "holes": "Ryan, 9 November: \"Deals a small amount of damage and detonates a foe's combined mine immediately ... The small chip damage makes it add a stack first. Try without a cooldown first.\" Its chip strike spends a Shock on the target, so a Shock doubles the chip, never the Mine."
-   }
-  },
-  {
-   "id": "self_statuses",
-   "category": "component_property",
-   "name": "On itself",
-   "codex": "Resolve: {self} gains the status shown. Where shown: once per Sprite hit, up to the cap shown.",
-   "status": "implemented",
-   "design": {
-    "holes": "Its carrier the Storm Petrel's Hardlight Pulse (Ryan, 18 November): Hardened Light 1, up to 3, printed on the piece; its branches take it further through the pipeline (self_status): the Defence direction a Ward and a cap of 4, then a stack for each foe hit and a cap of 5, the Striker's Charged 1 and then 2. Its first form the lock's own Regenerating on itself (regenerates, 30 October to 17 November). Machine buffs and a Ward, never a Barrier, which keeps its pieces and its cooldown."
-   }
-  },
-  {
-   "id": "ally_action",
-   "category": "component_property",
-   "name": "An ally's action",
-   "codex": "Resolve: If the target Frame's die is used, spend {N} rerolls to reroll it onto a different component. It can act again.",
-   "status": "implemented",
-   "design": {
-    "holes": "Its price is the lever if it reads as Rapid embodied in a machine (the bible's Kestrel row); the order is the play, the ally spending first."
-   }
-  },
-  {
-   "id": "rolls_target",
-   "category": "component_property",
-   "name": "Rolls its die",
-   "codex": "Resolve: The target's die rerolls onto a different component. A used die cannot reroll.",
-   "status": "implemented",
-   "design": {
-    "holes": ""
-   }
-  },
-  {
-   "id": "kill_rerolls",
-   "category": "component_property",
-   "name": "Rerolls a kill",
-   "codex": "Resolve: If any Sprite hit was defeated, gain {N} rerolls.",
-   "status": "implemented",
-   "design": {
-    "holes": ""
-   }
-  },
-  {
    "id": "team_rerolls",
    "category": "component_property",
    "name": "Grants a reroll",
@@ -1994,56 +1924,6 @@
    }
   },
   {
-   "id": "vents_all",
-   "category": "component_property",
-   "name": "Vents all",
-   "codex": "Commit: Reduce Heat to 0. +X damage per Y Heat vented, as shown on the component.",
-   "status": "implemented",
-   "design": {
-    "holes": "Only the first shot of a chain fires the heat."
-   }
-  },
-  {
-   "id": "spends_shield",
-   "category": "component_property",
-   "name": "Fires the shield",
-   "codex": "Commit: Reduce Shield to 0. +X damage per Y Shield spent, as shown on the component.",
-   "status": "implemented",
-   "design": {
-    "holes": "Its carrier the Buzzard's Shield-burner Cannon (Ryan, 18 November: it breaks the shield, and no zap rides it: \"It can't, since the shield will be empty\"). Never beside Vents all on one entry (the validator). The codex is a session's draft."
-   }
-  },
-  {
-   "id": "passes_heat",
-   "category": "component_property",
-   "name": "Passes heat",
-   "codex": "Resolve: Move all of {self}'s Heat to the target. The target gains 1 stack of the shown status per Y Heat moved, rounded down.",
-   "status": "implemented",
-   "design": {
-    "holes": "Its carrier the Puffin's dump (Ryan, 11 November: \"A locked piece can transfer the Puffins heat to another unit along with a buff based on heat moved\"; \"just allies\"; 19 November, Empowered for every 2: \"that needs data\"). An ally its heat takes past the maximum burns as the turn ends, his \"forcing an overheat\". The codex is a session's draft."
-   }
-  },
-  {
-   "id": "power_per_missing",
-   "category": "component_property",
-   "name": "Grows with missing HP",
-   "codex": "Commit: +X damage per Y HP the target is missing, as shown on the component.",
-   "status": "implemented",
-   "design": {
-    "holes": "Both numbers are the entry's own (power_per_missing and per_missing), placeholders."
-   }
-  },
-  {
-   "id": "finisher",
-   "category": "component_property",
-   "name": "Finisher",
-   "codex": "Commit: If the target is at or below half Max HP, double base damage.",
-   "status": "implemented",
-   "design": {
-    "holes": "A working name. The Coriolis Accelerator's slope as one step (Ryan, 11 November: \"is there a way to make the pinion driver simpler but fill the same purpose\"); its factor is the entry's own (finisher), a placeholder."
-   }
-  },
-  {
    "id": "fixed",
    "category": "component_property",
    "name": "Fixed",
@@ -2071,26 +1951,6 @@
    "status": "implemented",
    "design": {
     "holes": "Ryan, 15 November, with Breach cut on both sides: \"I would remove Breach from the player's side. Ignores armour can be an explicitly written out property\"; \"the player armour piercing pieces should be higher tier, obviously, or gated, I think. Else they become obvious best faces for certain domains\". On the Ammit's Soulcutter Talons, the Wild Boar's next weapon after a Barrier, and the Overclocked Railgun, whose tier is the component pass's. A session's draft, his to write."
-   }
-  },
-  {
-   "id": "hopper_property",
-   "category": "component_property",
-   "name": "Empties the hopper",
-   "codex": "Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.\nCannot be used without Ore.",
-   "status": "implemented",
-   "design": {
-    "holes": "Ryan, 20 November: \"Empties the hopper, striking once for every load emptied. Grants no Ore.\" \"Fragmenter is a dead face with no Ore.\" The numbers are placeholders."
-   }
-  },
-  {
-   "id": "brace_property",
-   "category": "component_property",
-   "name": "Braces",
-   "codex": "Resolve: {self} gains {N} Armoured.",
-   "status": "implemented",
-   "design": {
-    "holes": "A rule on one carrier, not a keyword, until another piece wants it; the stacks are a placeholder."
    }
   },
   {

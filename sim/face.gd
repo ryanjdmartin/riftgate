@@ -1075,6 +1075,7 @@ func rule_phrases() -> Array[String]:
 		if ignores_barrier:
 			out.append(Templates.say("rule.ignores_barrier"))
 		if swaps:
+			out.append(Templates.say("rule.second_target"))   # whom it takes up beside the target, then what it does (the Combat Translocator's)
 			out.append(Templates.say("rule.swaps"))
 		if webs:
 			out.append(Templates.say("rule.webs", {"status": status_name("webbed")}))
@@ -1230,7 +1231,7 @@ func describe() -> String:
 			elif kind == Kind.BUFF and not spends.is_empty():
 				rules.append(_spends_text())   # the Quintessence Tap's: what it grants is what it consumes, said once
 			elif kind == Kind.BUFF and passes_heat:
-				s = passes_text()   # the Puffin's dump: its term's name and what the heat it passes makes, the line's head
+				rules.append(passes_text())   # the Puffin's dump: what the heat it passes makes is all it does, so its rule leads
 			elif kind == Kind.BUFF and buff_status.is_empty():
 				s = ""   # a buff that grants nothing (the Retrocausal Shroud): its keywords and its rule say what it does
 			elif kind == Kind.BUFF:

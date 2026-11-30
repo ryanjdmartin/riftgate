@@ -1013,9 +1013,8 @@ func test_breach_is_gone_and_ignoring_armour_is_a_rule_written_on_a_weapon() -> 
 ## the mark the web leaves is named for the piece.
 func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 	var db := _fresh()
-	for gone in ["spillover", "web"]:
-		assert_false(db.vocabulary.has(gone), "%s is no vocabulary word" % gone)
-	assert_eq(str(db.vocabulary["swap"]["category"]), "component_property", "the swap is a rule printed on its piece")
+	for gone in ["spillover", "web", "swap"]:
+		assert_false(db.vocabulary.has(gone), "%s is no vocabulary word" % gone)   # the swap's rule in line on its piece, no term since 30 November
 	assert_eq(str(Effects.STATUS["webbed"]["name"]), "Web Bomb", "the web's mark is named for its piece")
 	assert_eq(str(db.vocabulary["webbed"]["name"]), "Web Bomb", "in the list too")
 	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
@@ -1062,7 +1061,8 @@ func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 	var gear_web := Face.from_dict({"kind": "attack", "power": 0, "webs": true})
 	assert_eq(DieFaceView.inside_effect(gear_swap), "swap", "the swap's mark inside the gear, ahead of a keyword it carries")
 	assert_eq(DieFaceView.inside_effect(gear_web), "webbed", "the web's, the mark it leaves on a foe")
-	assert_true(Terms.has("swap") and not Terms.has("web") and not Terms.has("spillover"), "the list holds the swap as a rule, the web as its mark alone")
+	assert_true(not Terms.has("swap") and not Terms.has("web") and not Terms.has("spillover"), "the list holds none of them: the swap's mark the die's own, the web's the mark it leaves")
+	assert_eq(swapper.rule_phrases().slice(0, 2), [Templates.say("rule.second_target"), Templates.say("rule.swaps")], "the swap says its second target first, then what it does")
 
 
 func _refused(db: ContentDB, prefix: String, word: String) -> bool:
@@ -1747,7 +1747,7 @@ func test_the_rule_numbers_are_fields_on_their_keyword_their_face_or_their_statu
 	foe.hp_max = 30
 	foe.hp = 19
 	assert_eq(f.missing_bonus(foe), f.power_per_missing * 2, "two steps of 5 missing")
-	assert_true(f.describe().contains("per 5 HP missing"), "the entry prints its step: %s" % f.describe())
+	assert_true(f.describe().contains("+%d damage per 5 HP the target is missing." % f.power_per_missing), "the entry prints its step: %s" % f.describe())
 	# Cryo's cooling and Corrupted's bite are their statuses' own numbers.
 	assert_eq(Skirmish.cryo_cool(), Effects.status_value("cryoed", "cool_hitter"), "Cryo's cooling is the status's")
 	assert_eq(Skirmish.corrupt_bite(), Effects.status_value("corrupted", "corrupt_bite"), "Corrupted's bite is the status's")

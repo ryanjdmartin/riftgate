@@ -140,9 +140,12 @@ document's job and every command are in `README.md`.
   and the bot on the engine's reads) landed on main on 30 November on his "yes land it on main and
   republish the hangar". The Phase Conjugator's rule, which fires on a shield no die is dealt,
   stands as it was (the to-do). Then the component rules' form, on
-  his "yes carry on": a rule a property's term names reads as its chip with its numbers ("Vents
-  all, +1 damage per 2 Heat", "Finisher, ×2 base damage"), every other a line of the standard
-  ("Resolve: The target's die rolls again."), a self-grant a line a grant, number first; the
+  his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
+  effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
+  it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
+  the glossary (113 entries left), the Combat Translocator's swap mark kept on the die in the
+  glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
+  grant, number first; the
   compact line names reaches and keywords by their terms and sets each rule off by a dot; the
   hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
   session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
@@ -183,7 +186,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1621 tests, 411,495 checks, green on Godot 4.8-beta4 (30 November, main's drum beside the component rules). The runner fails a run
+- Tests: 1621 tests, 411,271 checks, green on Godot 4.8-beta4 (30 November, every rule one piece carries its own). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -647,7 +650,7 @@ Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, 
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
 
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); since that version, rules 42 and 43 (Claude's leans for the passives and the component rules) and one open call, the other properties with one carrier, wait for the page's next publish; the calls raised in chat since are settled there on 30 November, Every Sprite a Sprite move's entry beside the reach's): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
+- The terminology standard, what is still his to mark (settled rules listed for reference; Version 27, 29 November: his marks of the 28th and his answers of the 29th folded: a Sprite's move given Resolve, his "then remove" and naming patterns, Buckler Up and Parry as stacks, riders whom-first with "each", Barrier his line, Consumes in line, "component" for "entry", the countdown reworked (the Knell and the Omen, the Approach, no move winding up in reach, the climbs kept, the Firestorm's and the Balloon's counts at Round Start, his line); since that version, rules 42 and 43 (Claude's leans for the passives and the component rules) wait for the page's next publish, the open call on the properties with one carrier settled by his word (all unique, 30 November); the calls raised in chat since are settled there on 30 November, Every Sprite a Sprite move's entry beside the reach's): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
   made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
   published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
   note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
