@@ -13495,3 +13495,26 @@ the same byte for byte.
 Read: nothing the engine or the bot plays moved; the record did, where it keeps a status's tags.
 The trace's random parts take about five minutes each and its greedy parts about eighteen (1158
 and 1170 s here, under a re-import), where the README said four.
+
+## 30 November: the queue, the landing rule and the recorded fields, by the trace
+
+The three passes after the structural one on `claude/affectionate-sagan-usrjhe`, each with no
+behaviour change: the dealt foes' queue reading nothing after `begin` and the withdrawal's remains
+gone, with the battle save's step to 48 (`5751764`); one rule of what lands on a foe for the die,
+the resolver and the bot, `keyword_turned` (`5bcbb43`); and the fields the fight recorded and
+nobody read cut, a machine's lock, its allies count with the `ally_present` condition, the round
+preview's `bite`, `volatile` and `breaks_shield` and a hit's `base` (`53b10f4`). Before is the
+structural pass's `686013c0`, after `53b10f4`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights). The queue pass against
+the structural pass: every fight's log the same byte for byte and every fight's event count the
+same, 3276 of 3276; the records part only where the saved state lost the queue and the flag. The
+landing rule and the recorded fields together against the queue pass: the whole log the same byte
+for byte (the random parts 49,994 and 50,229 events, the greedy 59,128 and 59,094), every fight's
+event count the same, 3276 of 3276; every record's hash parts at its first event, as the state
+lost the lock and the allies count. One random fight's record read whole on both trees
+(`--fight`, 11 events over 118 lines): the 118 lines agree once the six cut keys are stripped
+from the earlier tree's, and nothing else differs.
+
+Read: nothing the engine or the bot plays moved in the three passes. The bot's Lure, Disrupt and
+Suppress reads through the one landing rule price every greedy fight as its own reads did.
