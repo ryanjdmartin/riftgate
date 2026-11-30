@@ -672,7 +672,12 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 364 (30 November, the service's number: one
+  files from `tools/hangar_data.py`'s printed map. Version 365 (30 November): main at `af525530`, the
+  tier-swap line landed, on Ryan's "yes land it on main and republish the hangar": the page itself
+  (its module rows in the game's stat words, the change 364 held back), the text inventory (the
+  Volatile Gas chip's own draft template gone for the chips' one form) and the briefs' stamp; the
+  collections as at 362 (`text` and `edits` empty, `designs` his two notes of 5 November).
+  Version 364 (30 November, the service's number: one
   more publish had gone up since 362): the passives, the upgrade steps and the module rules to the
   standard, on his "yes please", four files moved (the chassis, modules and vocabulary content and the
   text), a union of main at `210036d` with `claude/wns-tier-swap` at `a483476b` built in a scratch
