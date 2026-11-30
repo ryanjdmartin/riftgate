@@ -8,7 +8,7 @@ extends TestCase
 ## the values the code gives, in the form its count picks. Synthetic templates where the rule is
 ## the filling's, never an entry's words.
 
-const PREFIXES := ["rule", "entry", "readout", "target", "kind", "gate", "rank", "cost", "hold", "state", "move", "aim", "when", "foe_target", "term", "count"]
+const PREFIXES := ["rule", "entry", "readout", "target", "kind", "gate", "rank", "cost", "hold", "state", "move", "aim", "when", "foe_target", "term", "count", "self", "ability", "hunt"]
 
 
 ## Every template id written out in the engine's and the screens' code.
@@ -44,6 +44,8 @@ func _by_engine_word() -> Dictionary:
 		out["aim." + str(w)] = true
 	for w in Foe.WHENS:
 		out["when." + str(w)] = true
+	for w in ContentDB.HUNT_CAVEATS:
+		out["hunt." + str(w)] = true   # a hunter's caveat on the map, its word the aim's (28 November)
 	for k in EntryReadout.MOVE_TARGETS.values():
 		if str(k) != "every_machine":   # said by the term's name (Every Machine)
 			out["foe_target." + str(k)] = true
@@ -110,10 +112,10 @@ func test_a_readout_keeps_its_parts() -> void:
 	var e: Dictionary = Templates.table().get("readout.grants", {})
 	assert_false(e.is_empty(), "the grant's template is content's")
 	var parts := Templates.parts("readout.grants", {"status": "Empowered", "n": moved})
-	assert_eq(parts.size(), 2, "the words and the number: %s" % str(parts))
+	assert_eq(parts.size(), 3, "the words, the number and the words after it: %s" % str(parts))
 	assert_eq(int(parts[1]["trend"]), 1, "the number keeps its trend")
 	assert_false(str(parts[1]["text"]).contains("{"), "and is filled: %s" % str(parts[1]["text"]))
-	assert_true(str(parts[0]["text"]).contains("Empowered"), "a value given as words runs with the words around it")
+	assert_true(str(parts[2]["text"]).contains("Empowered"), "a value given as words runs with the words around it")
 
 
 func test_the_die_readout_reads_its_words_from_content() -> void:
@@ -126,3 +128,59 @@ func test_the_die_readout_reads_its_words_from_content() -> void:
 	var rules := EntryReadout.effects_of(f).filter(func(l: Dictionary) -> bool: return str(l.get("group", "")) == "rule")
 	assert_true(rules.any(func(l: Dictionary) -> bool: return str(l["text"]) == EntryReadout.capital(said)), "and the readout prints it: %s" % str(rules))
 	assert_true(f.describe().contains(said), "and the compact line: %s" % f.describe())
+
+
+## {self} names the unit a text is about (Ryan, 27 November: "Use self everywhere, it's more future
+## proof"): the value given, else the unit open, else "this Frame"; a Frame by its chassis's name
+## and a Sprite as "this Sprite"; capitalised where it opens a line, a block's line or a sentence
+## after a label, never in the middle of one; and a template laid out as parts reads it whole.
+func test_self_names_the_unit_a_text_is_about() -> void:
+	var was := Templates.self_name
+	Templates.self_name = ""
+	assert_eq(Templates.with_self("Hit: Change intended target to {self}."), "Hit: Change intended target to this Frame.", "with no unit open, this Frame")
+	assert_eq(Templates.with_self("Resolve: {self} gains the status shown."), "Resolve: This Frame gains the status shown.", "a capital after a label")
+	assert_eq(Templates.with_self("{self}'s weapon hits count Brittle twice."), "This Frame's weapon hits count Brittle twice.", "and where it opens the text")
+	assert_eq(Templates.with_self("Attacks Gain:\n  {self} gains 1 Heat."), "Attacks Gain:\n  This Frame gains 1 Heat.", "and where it opens a block's line")
+	var nemesis := Unit.mech(1, "Nemesis", Vector2i.ZERO)
+	assert_eq(Templates.self_of(nemesis), "the Nemesis", "a Frame by its chassis's name")
+	assert_eq(Templates.self_of(Foe.make("Goblin", 10, 1)), "this Sprite", "a Sprite never by name: two of one is their design")
+	assert_eq(Templates.self_of(null), "this Frame", "none, this Frame")
+	assert_eq(Templates.with_self("Round End: If {self} killed a Sprite.", {"self": Templates.self_of(nemesis)}), "Round End: If the Nemesis killed a Sprite.", "a unit given names it, in lower case mid-sentence")
+	Templates.self_name = Templates.self_of(nemesis)
+	assert_eq(Templates.with_self("Hit: Change intended target to {self}."), "Hit: Change intended target to the Nemesis.", "the unit open names it")
+	assert_eq(Templates.fill("Spent on an ally, takes up to {n} of its heat onto {self}", {"n": 3}), "Spent on an ally, takes up to 3 of its heat onto the Nemesis", "a template's other braces fill beside it")
+	var said := ""
+	for part in Templates.parts("hold.pull", {"n": 3}):
+		said += ("" if said.is_empty() else " ") + str(part["text"])
+	assert_true(said.ends_with("onto the Nemesis"), "laid out as parts, the name stays whole and in lower case: %s" % said)
+	Templates.self_name = was
+
+
+
+## A Sprite move's composed words, and a component's rule, hold and state words, follow the gameplay
+## text's standard (docs/text_standard.md):
+## whom it acts on (foe_target.*) names its group by who is in it (rule 2: "Every foe" became
+## "Every Sprite", "One of its own" "Another Sprite", rule 6), and its condition (when.*), its aim
+## and its move lines say none of the words the standard retired (rules 1, 2, 13, 21, 22 and 29:
+## foe, machine, enemy, ally, blow, strike, braces, falls; "fight" a verb alone). What the words say
+## is Ryan's; this holds their shape.
+func test_the_composed_words_keep_the_standards_shape() -> void:
+	var gone := RegEx.new()
+	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fallen|fell|felled|its own|ally|allies|ally's|braces)\\b")
+	var noun := RegEx.new()
+	noun.compile("(?i)\\b(a|the|each|per|this|that) fight\\b")
+	var read := 0
+	var db := ContentDB.load_default()
+	for key in db.templates.keys():
+		var id := str(key)
+		var e: Dictionary = db.templates[key]
+		if not id.begins_with("foe_target.") and not id.begins_with("when.") and not id.begins_with("move.") and not id.begins_with("aim.") \
+				and not id.begins_with("rule.") and not id.begins_with("entry.") and not id.begins_with("hold.") and not id.begins_with("state."):
+			continue
+		read += 1
+		var forms: Array = (e["text"] as Dictionary).values() if e["text"] is Dictionary else [e["text"]]
+		for t in forms:
+			var m := gone.search(str(t))
+			assert_true(m == null, "%s: says '%s', a word the standard retired (%s)" % [id, m.get_string() if m != null else "", t])
+			assert_true(noun.search(str(t)) == null, "%s: a skirmish is the noun, fight a verb (rule 13): %s" % [id, t])
+	assert_true(read > 30, "every move word read: %d" % read)

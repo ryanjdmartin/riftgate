@@ -1120,14 +1120,20 @@ func test_every_foe_has_an_action_roster_and_player_text() -> void:
 	var atk := int(db.foes["revenant"]["attack"])
 	var said := _moves_text(db, entry)
 	assert_true(said.contains("CLAW\nAttack %d" % atk), "codex lists the implemented move, its name then its blow at its own number: %s" % said)
-	assert_true(said.contains("for %d." % atk), "and fills {damage} into the text")
+	# A move's line is its rule (Ryan's mark of 28 November, the text standard's rule 27): a plain
+	# blow has none past its composed lines, and a rule's numbers fill from the move.
+	assert_false(said.contains("{"), "every brace in a move's line is filled: %s" % said)
+	var mender := _moves_text(db, db.codex_for_foe(db.make_foe("treant")))
+	assert_true(mender.contains("Heal %d HP." % int(db.foes["treant"]["actions"][1]["value"])), "and fills {value} into a move's rule: %s" % mender)
 	var caster := db.codex_for_foe(db.make_foe("ghost"))
 	assert_true(_moves_text(db, caster).contains("RAISE\nBuff"), "and lists a buff, live since 30 September: %s" % _moves_text(db, caster))
 	var planned: Dictionary = db.foes["revenant"].duplicate(true)
 	planned["actions"] = Array(planned["actions"]).duplicate(true)
 	planned["actions"].append({"id": "someday", "name": "Someday", "kind": "buff", "text": "", "status": "planned"})
+	planned["actions"][0]["text"] = "Test: {damage}."
 	db.foes["revenant"] = planned
 	assert_false(_moves_text(db, db.codex_for_foe(db.make_foe("revenant"))).contains("SOMEDAY"), "a planned action stays hidden")
+	assert_true(_moves_text(db, db.codex_for_foe(db.make_foe("revenant"))).contains("Test: %d." % atk), "and a line fills {damage} with the blow at its own number")
 	ContentDB.reset_cache()
 	assert_eq(entry["flavour"], db.foes["revenant"]["flavour"], "codex quotes the foe, not the faction")
 
@@ -1856,8 +1862,8 @@ func test_a_brace_is_a_positive_number_of_stacks() -> void:
 
 
 ## Rolling again on a status (the Nemesis's fists on rage, 12 October to 11 November) and the
-## Spin-Up's spin retired on 12 November: Instant is the roll that may land on itself, a spin on a
-## stepping die, so either key is refused.
+## Spin-Up's spin retired on 12 November: Instant is the roll that may land on itself (a step on a
+## stepping die since 26 November), so either key is refused.
 func test_rolling_again_and_the_spin_are_retired_for_instant() -> void:
 	var db := ContentDB.new()
 	db.load_dir(ContentDB.DIR)
@@ -1871,7 +1877,7 @@ func test_rolling_again_and_the_spin_are_retired_for_instant() -> void:
 	db.components["odd_plate"] = plate
 	var errs := db.validate()
 	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component odd_gun") and e.contains("rolls_again_on is retired")), "a roll again on a status is refused, Instant in its place")
-	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component odd_plate") and e.contains("spins is retired")), "a spin is refused, Instant's roll a spin on a stepping die")
+	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component odd_plate") and e.contains("spins is retired")), "a spin is refused, Instant in its place")
 
 
 func test_the_new_passive_fields_are_checked() -> void:
@@ -1936,7 +1942,7 @@ func test_the_foe_actions_run_and_the_validator_knows_their_shape() -> void:
 		if str(a.get("effect", "")) == "recover":
 			mend = a
 	assert_false(mend.is_empty(), "the foe read here carries a defend that recovers")
-	assert_true(said.contains("%s\nDefend · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend, aimed at itself: %s" % said)
+	assert_true(said.contains("%s\nBuff · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself: %s" % said)
 	assert_true(said.contains(str(mend.get("text", "")).replace("{value}", str(int(mend.get("value", 0))))), "with its number filled in")
 
 
@@ -2065,7 +2071,7 @@ func test_the_playtest_set_obeys_the_targeting_rules() -> void:
 	g.kin = 3
 	assert_eq(g.damage(), int(swarmer["attack"]) + 3 * swarm, "four on the field hit for the blow and three kin's swarm each")
 	var entry := own.codex_for_foe(g)
-	assert_true(_moves_text(own, entry).contains("Attack %d (+%d a kin standing)" % [int(swarmer["attack"]), swarm]), "the codex says the swarm, at its own number with no kin: %s" % _moves_text(own, entry))
+	assert_true(_moves_text(own, entry).contains("Attack %d (+%d per other Sprite of its kind)" % [int(swarmer["attack"]), swarm]), "the codex says the swarm, at its own number with no kin: %s" % _moves_text(own, entry))
 	for fid in db.factions.keys():
 		for t in [1, 2, 3]:
 			for c in db.compositions(str(fid), t, "formation"):
@@ -2196,14 +2202,14 @@ func test_an_aim_is_a_moves_word_on_a_move_aimed_at_one_machine() -> void:
 		return "\n".join(out)
 	assert_true(str(said.call(foe.actions[0], false, "")).contains("Target: The hottest Frame"), "the codex: its word is the target's line (%s)" % str(said.call(foe.actions[0], false, "")))
 	assert_true(str(said.call(foe.actions[0], true, "Skua")).contains("Target: Skua, the hottest Frame"), "a fight: the machine it picked, then its word")
-	assert_true(str(said.call(foe.actions[1], false, "")).contains("Target: Any machine"), "a blow with no word says any machine")
+	assert_true(str(said.call(foe.actions[1], false, "")).contains("Target: Any Frame"), "a blow with no word says Any Frame")
 	assert_true(str(said.call(foe.actions[1], true, "Skua")).contains("Target: Skua") and not str(said.call(foe.actions[1], true, "Skua")).contains("Skua,"), "and in a fight the machine alone")
 	assert_true(str(said.call(foe.actions[2], false, "")).contains("Target: The most buffed Frame"), "a special aimed at one machine says its word the same way")
 
 
 ## An immunity is a foe's own Ability (17 November): a Suppress or a Disrupt, each always or
-## while a move of its own that gathers is named.
-func test_an_immunity_names_what_never_lands_and_a_move_that_gathers() -> void:
+## while a move of its own it names is its move.
+func test_an_immunity_names_what_never_lands_and_a_move_of_its_own() -> void:
 	var db := _fresh()
 	var f: Dictionary = db.foes["revenant"].duplicate(true)
 	f["actions"] = [{"id": "claw", "name": "Claw", "kind": "attack", "weight": 1, "text": "", "status": "implemented"},
@@ -2214,15 +2220,16 @@ func test_an_immunity_names_what_never_lands_and_a_move_that_gathers() -> void:
 		assert_false(e.begins_with("foe test_walker"), "both forms validate clean: %s" % e)
 	var made := db.make_foe("test_walker")
 	assert_true(made.immune_to("suppress"), "always immune to the stun")
-	assert_false(made.immune_to("disrupt"), "and to a Disrupt only while its storm gathers")
-	made.pending = made.actions[1]
+	made.action = made.actions[0]
+	assert_false(made.immune_to("disrupt"), "and to a Disrupt only while its storm is its move")
+	made.action = made.actions[1]
 	assert_true(made.immune_to("disrupt"), "which it then is")
 	f["immune"] = {"purge": true}
 	assert_true(_refused(db, "foe test_walker", "immune knows"), "an immunity the engine does not know is refused")
-	f["immune"] = {"disrupt": "claw"}
-	assert_true(_refused(db, "foe test_walker", "a move of its own that gathers"), "and a move that does not gather")
+	f["immune"] = {"disrupt": "gust"}
+	assert_true(_refused(db, "foe test_walker", "a move of its own"), "and a move it does not have")
 	f["immune"] = {"suppress": false}
-	assert_true(_refused(db, "foe test_walker", "a move of its own that gathers"), "and a false, which says nothing")
+	assert_true(_refused(db, "foe test_walker", "a move of its own"), "and a false, which says nothing")
 	f["immune"] = {}
 	assert_true(_refused(db, "foe test_walker", "immune is an object"), "and an empty one")
 
@@ -2553,42 +2560,55 @@ func test_a_split_is_validated_one_deep_and_read_into_the_foe() -> void:
 	db.foes.erase("split_test")
 
 
-## A move that climbs (16 November, the Roc's Stoop: its foe is Aloft, no target of a die, while
-## the move gathers) is a blow that gathers one round, and content reads it into the foe.
-func test_a_move_that_climbs_is_a_blow_that_gathers_one_round() -> void:
+## No move winds up in reach (Ryan, 29 November, of the wind-ups: "Like, it takes a turn doing
+## nothing? None of these are even close to threatening enough to warrant that"), and a climb is
+## a blow's (the same day: "Jump and the climb should both grant aloft and then hit the next
+## turn"): a Countdown is a blow's, its count 1 to 5; a climb is a blow with no count; the shown
+## count's switch is gone; each is read into the foe.
+func test_a_countdown_and_a_climb_are_a_blows() -> void:
 	var db := _db()
 	var any_id: String = db.foes.keys()[0]
 	var said := func(move: Dictionary) -> String:
 		var f: Dictionary = db.foes[any_id].duplicate(true)
 		(f["actions"] as Array).append(move)
-		db.foes["climb_test"] = f
-		var errs := db.validate().filter(func(e) -> bool: return e.begins_with("foe climb_test"))
-		db.foes.erase("climb_test")
+		db.foes["count_test"] = f
+		var errs := db.validate().filter(func(e) -> bool: return e.begins_with("foe count_test"))
+		db.foes.erase("count_test")
 		return "\n".join(errs)
-	var stoop := {"id": "x_stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "countdown": 1, "aloft": true, "weight": 1, "text": "x", "status": "implemented"}
-	assert_eq(said.call(stoop), "", "a blow that gathers a round may climb")
-	var long: Dictionary = stoop.duplicate()
-	long["countdown"] = 2
-	assert_true(str(said.call(long)).contains("gathers one round"), "never two: no foe is out of the dice's reach two turns running")
-	var plain: Dictionary = stoop.duplicate()
-	plain.erase("countdown")
-	assert_true(str(said.call(plain)).contains("gathers one round"), "and never with no gather: the round it is announced is the window")
-	var spell := {"id": "x_fade", "name": "Fade", "kind": "defend", "effect": "brace", "value": 1, "aloft": true, "weight": 1, "text": "x", "status": "implemented"}
-	assert_true(str(said.call(spell)).contains("belongs to an attack action"), "it is a blow's")
+	var storm := {"id": "x_storm", "name": "Storm", "kind": "attack", "factor": 1.5, "countdown": 3, "weight": 1, "text": "x", "status": "implemented"}
+	assert_eq(said.call(storm), "", "a blow a Countdown counts toward validates")
+	var long: Dictionary = storm.duplicate()
+	long["countdown"] = 6
+	assert_true(str(said.call(long)).contains("1 to 5"), "its count 1 to 5")
+	var counted_climb: Dictionary = storm.duplicate()
+	counted_climb["aloft"] = true
+	assert_true(str(said.call(counted_climb)).contains("no countdown"), "a climb waits on no count as well")
+	var stoop := {"id": "x_stoop", "name": "Stoop", "kind": "attack", "factor": 1.5, "aloft": true, "weight": 1, "text": "x", "status": "implemented"}
+	assert_eq(said.call(stoop), "", "a blow that climbs validates")
+	var shown: Dictionary = storm.duplicate()
+	shown["countdown_shown"] = true
+	assert_true(str(said.call(shown)).contains("countdown_shown is gone"), "nor says whether its count shows: every count does")
+	var spell := {"id": "x_fade", "name": "Fade", "kind": "defend", "effect": "brace", "value": 1, "countdown": 2, "weight": 1, "text": "x", "status": "implemented"}
+	assert_true(str(said.call(spell)).contains("belongs to an attack action"), "a Countdown is a blow's")
+	var lift: Dictionary = spell.duplicate()
+	lift.erase("countdown")
+	lift["aloft"] = true
+	assert_true(str(said.call(lift)).contains("belongs to an attack action"), "and so is a climb")
 	var f2: Dictionary = db.foes[any_id].duplicate(true)
-	f2["actions"] = [stoop]
-	db.foes["climb_test"] = f2
-	var made := db.make_foe("climb_test")
-	assert_true(Foe.climbs(made.actions[0]), "read into the foe")
-	db.foes.erase("climb_test")
-	# The pieces that carry it today: every one a blow that gathers a round.
-	var carriers := 0
+	f2["actions"] = [{"id": "x_jab", "name": "Jab", "kind": "attack", "weight": 1, "text": "x", "status": "implemented"}, storm, stoop]
+	db.foes["count_test"] = f2
+	var made := db.make_foe("count_test")
+	assert_eq(Foe.countdown_of(made.actions[1]), 3, "a count read into the foe")
+	assert_true(Foe.climbs(made.actions[2]), "and a climb")
+	db.foes.erase("count_test")
+	var climbers := 0
 	for id in db.foes.keys():
 		for a in db.foes[id].get("actions", []):
-			if a is Dictionary and bool(a.get("aloft", false)):
-				carriers += 1
-				assert_eq(int(a.get("countdown", 0)), 1, "%s's %s gathers one round" % [str(id), str(a.get("id", ""))])
-	assert_true(carriers >= 1, "a foe in content climbs (%d)" % carriers)
+			if a is Dictionary:
+				assert_false(a.has("countdown_shown"), "%s's %s says nothing of its count's chip" % [str(id), str(a.get("id", ""))])
+				if bool(a.get("aloft", false)):
+					climbers += 1
+	assert_true(climbers >= 4, "the three Rocs' Stoop and the Lancer's Jump climb (%d)" % climbers)
 
 
 ## A fall is a short list of steps, as a move is (16 November): a blow with what it does also,
@@ -2971,12 +2991,13 @@ func test_a_cooldown_is_whole_rounds_and_every_instant_entry_carries_a_limiter()
 
 
 ## A piece locked on a stepping die has the cylinder for its Instant's limiter (the Cassowary's
-## Spin-Up, Ryan, 19 October; Instant since 12 November); anywhere else the same entry is refused,
-## and a status a weapon spends (Spun Up) is granted with no rounds.
+## Negentropy Spinner, the Spin-Up until 26 November, its id kept: its move never lands back on it,
+## so only a reroll brings it round); anywhere else the same entry is refused, and a status a weapon
+## spends (Spun Up) is granted with no rounds.
 func test_a_stepping_die_is_its_locked_instant_pieces_limiter() -> void:
 	var db := _fresh()
-	assert_false(db.validate().any(func(e: String) -> bool: return e.begins_with("component spin_up")), "the Spin-Up validates where it is locked")
-	assert_true(db.build_face(db.components["spin_up"]["face"]).has(Face.Keyword.INSTANT), "the Spin-Up is Instant")
+	assert_false(db.validate().any(func(e: String) -> bool: return e.begins_with("component spin_up")), "the Spinner validates where it is locked")
+	assert_true(db.build_face(db.components["spin_up"]["face"]).has(Face.Keyword.INSTANT), "the Spinner is Instant")
 	var loose: Dictionary = db.components["spin_up"].duplicate(true)
 	loose["tier"] = 1
 	db.components["test_loose_spin"] = loose
@@ -3267,3 +3288,46 @@ func test_sweep_is_refused_and_a_weapon_may_reach_every_foe() -> void:
 		fd.merge(gone, true)
 		db._validate_face("test", fd, errs)
 		assert_true(errs.any(func(e) -> bool: return e.contains("are gone (9 November)")), "refused: %s" % str(gone))
+
+
+## One of each chassis (Ryan, 27 November: "I want to lock in only ever having one of a chassis"):
+## a roster a team setting names keeps each chassis once, in order, a branch pick or a tier beside
+## an id naming the same chassis; and the content's starting team never repeats one.
+func test_a_roster_fields_one_of_each_chassis() -> void:
+	assert_eq(ContentDB.one_of_each_chassis(["nemesis", "kite", "nemesis", "mole@glacial", "mole#2"]), ["nemesis", "kite", "mole@glacial"], "a chassis named again drops, picks and tiers aside")
+	var db := ContentDB.load_default()
+	var team := db.default_team(4)
+	assert_eq(ContentDB.one_of_each_chassis(team), team, "the starting team names each chassis once")
+
+
+
+## A move's line is its rule (Ryan's mark of 28 November, the text standard's rule 27), one effect
+## a line (rule 24): a line break in its text starts the next, and the codex joins them as its other
+## rows are joined. A Last Gasp aimed at one Frame names its killer on its target line (the term's
+## tip: "A single-target Last Gasp hits the Frame that killed the Sprite"), one at every Frame says so.
+func test_a_moves_rule_runs_a_line_an_effect_and_a_last_gasp_names_its_killer() -> void:
+	var db := ContentDB.load_default()
+	var goblin := db.make_foe("goblin")
+	var wall: Dictionary = {}
+	for a in goblin.actions:
+		if str(a.get("effect", "")) == "brace_beside":
+			wall = a
+	assert_false(wall.is_empty(), "a goblin raises a wall")
+	var rules: Array[String] = []
+	for l in EntryReadout.move_lines(goblin, wall, db):
+		if str(l.get("group", "")) == "rule":
+			rules.append(str(l["text"]))
+	assert_eq(rules.size(), 2, "two effects, two lines: %s" % str(rules))
+	assert_true(rules[0].begins_with("Gain ") and rules[1].begins_with("Every Sprite beside it gains "), "each its own sentence, whom first: %s" % str(rules))
+	var killer := Templates.say("foe_target.killer")
+	for fid in ["mandragora", "gorgon"]:
+		var f := db.make_foe(fid)
+		var said: Array[String] = []
+		for l in EntryReadout.move_lines(f, f.fall(), db):
+			said.append(str(l["text"]))
+		assert_true(said.has("Target: %s" % killer), "%s's Last Gasp lands on its killer: %s" % [fid, str(said)])
+	var root := db.make_foe("mandrake")
+	var scream: Array[String] = []
+	for l in EntryReadout.move_lines(root, root.fall(), db):
+		scream.append(str(l["text"]))
+	assert_false(scream.has("Target: %s" % killer), "and one at every Frame says so: %s" % str(scream))

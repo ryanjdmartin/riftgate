@@ -698,6 +698,8 @@ static func intent_for(kind: String) -> String:
 	match kind:
 		"defend":
 			return "kite"
+		"climb":
+			return "aloft"   # a move that climbs, on the ground: the climb this turn, the hit the next (Foe.climbing)
 		"heal":
 			return "heart"
 		"buff":

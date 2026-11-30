@@ -684,9 +684,9 @@ func test_the_codex_says_a_follow_up_pair_and_a_borrowed_swing() -> void:
 	var db := ContentDB.load_default()
 	var m := _matador()
 	var lines: Array = EntryReadout.move_lines(m, m.actions[1], db)
-	assert_true(lines.any(func(l) -> bool: return str(l.get("text", "")) == "Then Flurry, next round"), "the first says what follows")
+	assert_false(lines.any(func(l) -> bool: return str(l.get("text", "")).begins_with("Then ")), "the first says nothing of what follows (Ryan, 29 November: \"Drop both\")")
 	lines = EntryReadout.move_lines(m, m.actions[2], db)
-	assert_true(lines.any(func(l) -> bool: return str(l.get("text", "")) == "Only after Capote"), "the second says it comes only after")
+	assert_false(lines.any(func(l) -> bool: return str(l.get("text", "")).begins_with("Only after")), "nor the second of what it follows")
 	var g := _collector()
 	lines = EntryReadout.move_lines(g, g.actions[1], db)
 	assert_true(str(lines[1].get("parts", [{}])[0].get("text", "")) == "Attack: what it took", "a borrowed swing says its number is what it took")
@@ -880,7 +880,7 @@ func test_a_move_may_open_once_a_part_has_fallen() -> void:
 	core.content_id = "tyrant"
 	core.part_ids = ["rider"]
 	core.guard = "all"
-	core.actions = [_move("crunch"), _move("firestorm", {"countdown": 5, "keywords": ["all"], "when": ["part_fallen"]})]
+	core.actions = [_move("crunch"), _move("firestorm", {"keywords": ["all"], "when": ["part_fallen"]})]
 	var rider := Foe.make("rider", 10, 3, true)
 	rider.content_id = "rider"
 	sk.add_foes([core, rider])
