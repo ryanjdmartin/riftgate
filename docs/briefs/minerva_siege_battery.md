@@ -5,8 +5,8 @@
 The session designs Minerva's treaded tier-three capstone on Ryan's direction of 29 November.
 The working label "the siege battery" stays; the name is Ryan's.
 
-**Status**: in session, Claude's fifth round of 30 November (the wave and Aftershock, on his calls
-of that day) waiting on his calls. The design follows his words
+**Status**: in session; his calls of 30 November set the three forms, and Aftershock's details
+wait on him (Claude's fifth round). The design follows his words
 of 29 and 30 November alone (30 November: "Ignore old versions of the brief. Go with just what I
 said in the session"); the rounds before them are in git (the end of this file).
 **Maker**: Minerva. **Proposed tier**: three. **Read first**: `docs/briefs/README.md`; the
@@ -64,7 +64,8 @@ stacks can change if the player wants a single bigger hit from the direct target
 Aftershocks from clipping it with the AoE hits."
 
 Then, of the second form: "I meant charge 1 having more than 1 rider, to justify its charge over
-charge 0."
+charge 0." And on Claude's lean of all three: "Lets just go Disrupt and Sap, and I would actually
+set its damage slightly lower than charge 0. If disrupt+sap aren't enough value, we can go Sap 3."
 
 What his words of 29 November and his first of 30 November settled: Power from every roll of its
 die and every ally's die committed on it; a Charge for so much Power, two held, on a bar of two
@@ -85,8 +86,8 @@ round ends, perhaps with a rider that pays against large foes; the premium area 
 form is the one big boss-killing shot. Open by his question: whether the gun fires with no Charge.
 His calls on the fourth round settle it: the gun fires at no Charge, its forms at nothing, one and
 two Charges; the first a Penetrate shot, the second the same damage and more than one rider of
-utility (Disrupt, Sap, Brittle), to justify its Charge over the first, the third the lights for
-formations, the first two the choice against
+utility to justify its Charge over the first (Disrupt and Sap, his call, at a little less damage
+than the first), the third the lights for formations, the first two the choice against
 elites and bosses; the lights on slots in a wave across the columns, front-back-front-back or
 back-front-back-front by the aim, each blast with Spread and Penetrate a little under its centre;
 the rider a new debuff, Aftershock (his text above).
@@ -126,24 +127,19 @@ each blast the Mine's shape, Brittle a blast). The round in full:
 **The forms**, on his calls (the numbers placeholders):
 
 - **No Charge, the Penetrate shot** (his): the gun's form between shots, spending nothing.
-- **One Charge, the same damage and his three riders** (Claude's lean, on his word that it carries
-  more than one): one foe, no Penetrate; Disrupt, Sap and Brittle, the three keywords a component
-  may carry, each on a different thing: the move it shows, the blows it lands, the blows it takes.
-  Disrupt turns the move; Sap shaves the blow that comes in its place and still lands where Disrupt
-  cannot (a move its foe is immune through, a Countdown); Brittle pays the allies who act after the
-  battery this turn, where Aftershock pays the squad's next. If three reads busy on the die, Brittle
-  is the one to drop, Disrupt and Sap a whole answer to a move shown.
+- **One Charge, Disrupt and Sap** (his call): one foe, no Penetrate, a little less damage than the
+  Penetrate shot. Disrupt turns the move it showed; Sap shaves the blow that comes in its place and
+  still lands where Disrupt cannot (a move its foe is immune through, a Countdown). Sap a
+  placeholder under 3 (2), and Sap 3 his lever if the pair is short of the value.
 - **Two Charges, the lights**: the formations' hitter.
 
-What follows: the riders land at the shot's Resolve, after its hit, so it never feeds on its own
-Brittle; the Sap is on the move the Disrupt turned it to, through that action; the Brittle stands
-whole for the rest of the player's turn and halves as the foe's turn starts, so the shot goes early
-in the turn; a Ward turns away the Sap and the Brittle; and its Sap and Brittle are stacks of
-debuffs, so beside the Baboon they feed the Paradox (Sap 2 and Brittle 2 are four of its five).
-The level picks the form, so the choice between the first two is when to fire, and
-Power fills the bar by itself (the round's roll), so the Penetrate shot is the form between
-Charges. Against a massive boss the Penetrate reaches nothing more, its column the boss's, so there
-the first form is the plain hit and the second the same hit with the Disrupt.
+What follows: the riders land at the shot's Resolve, after its hit; the Sap is on the move the
+Disrupt turned the foe to, through that action; a Ward turns the Sap away; and the Sap's stacks
+feed the Paradox beside the Baboon. The level picks the form, so the choice between the first two
+is when to fire, and Power fills the bar by itself (the round's roll), so the Penetrate shot is the
+form between Charges. Against a massive boss the Penetrate reaches nothing more, its column the
+boss's, so there the first form is the plain hit and the second a lighter one with the Disrupt and
+the Sap.
 
 **The wave** (his; read by a script in the session). Every slot is either under a light, one
 centre hit and never clipped, or between lights, two clips in the edge columns and three in the
@@ -186,10 +182,8 @@ clip; a Barrier toward the overlaps, eating one clip of three.
   extra hit in place of an add, the count the overlaps give it, and its clock from the round's end
   to the foe's next turn's end.
 
-**His calls**: the one-Charge riders (Claude's lean all three, Brittle the one to drop) and their
-stacks; Aftershock's event and whether its
-hit is a hit or suffered damage; whether a centre lays a stack too, or the clips alone; a clip's
-size against a centre; the numbers.
+**His calls**: Aftershock's event and whether its hit is a hit or suffered damage; whether a centre
+lays a stack too, or the clips alone; a clip's size against a centre; the numbers.
 
 ## Open for the session
 
