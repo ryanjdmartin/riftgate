@@ -13405,3 +13405,8 @@ Read: the read is the rule's now, and the bot spends Sap for the Paradox it feed
 damage. Against a lone large foe that trade loses: whether the bot weighs a Paradox's trip too
 high (its share of a knock-out, at the foe's threat, against a foe whose stun resist strips the
 later trips) is the bot's own question, no rule's.
+
+**The last copies** (`0c3914cf`: a last act's blow through `blow_on`, the swap's bunching through
+`damage_outcomes`, the drill's tick through `hit_taken`, a Sprite's act on a Frame through
+`turned_by`), the behaviour trace against `99dbce53`: all 1638 random fights the same, 3 of the 1638
+greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rage now).
