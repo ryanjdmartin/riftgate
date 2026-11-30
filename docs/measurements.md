@@ -13478,7 +13478,7 @@ greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rag
 
 ## 30 November: the audit's structural pass, by the trace
 
-The skirmish audit's step 5 (`docs/skirmish_audit.md`; `claude/affectionate-sagan-usrjhe`): every
+The skirmish audit's step 5 (`git show e0dc187:docs/skirmish_audit.md`; `claude/affectionate-sagan-usrjhe`): every
 status naming its clock and the lists it joins, the Face in three stages, the dead code cut, the
 comments rewritten, a commit each. Before is main's `0031c913`, after `686013c0`.
 

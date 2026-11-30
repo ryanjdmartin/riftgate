@@ -167,10 +167,11 @@ document's job and every command are in `README.md`.
   test, so we can merge in now". A session's hangar publish runs
   ahead of main (Pages). `ccr-64b5deec-lunnff` (the White Rhino: its kit's rounds from 25 November,
   its sixteen look rounds, its build of 30 November) landed on main on 30 November on his "Lets ship it".
-  `claude/affectionate-sagan-usrjhe` (the skirmish audit's structural pass of 30 November, step 5 of
-  `docs/skirmish_audit.md`: every status naming its clock and the lists it joins, the Face in
-  three stages, the dead code cut, the comments rewritten; nothing the engine plays changed, by the
-  trace) waits on his word to land.
+  `claude/affectionate-sagan-usrjhe` (the skirmish audit's structural pass of 30 November, its
+  step 5: every status naming its clock and the lists it joins, the Face in three stages, the dead
+  code cut, the comments rewritten; nothing the engine plays changed, by the trace) landed on main
+  the same day on his "land it on main and retire the audit", and the audit retired to git with
+  its order of work done (`git show e0dc187:docs/skirmish_audit.md`), its three leftovers the to-do's Engine lines.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -620,13 +621,11 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    block, his marks on the flanks' second patrols, the stock
    re-deal proper as a table in chat first, the component pass, what prices a round (parked
    on his word).
-4. **The skirmish code audit's structural steps** (`docs/skirmish_audit.md`): the bot's
-   mirrors onto the engine (done 29 and 30 November: its hit, its riders' reads, the spill, the
-   blast, a last act's blow, a Sprite's act on a Frame; the screen's half still its own), statuses
-   as data, the Face, the dead code and the comments (done 30 November, the audit's step 5, each
-   checked by the behaviour trace; left: the effect-less statuses, the recorded fields, the
-   screen's half). Then the 200-seed matrix on the desk machine, the first read of the roster as
-   it stands.
+4. **The 200-seed matrix on the desk machine**, the first read of the roster as it stands: the
+   skirmish code audit's structural steps are done and the audit retired (30 November, its order
+   of work done: the bot's mirrors onto the engine, statuses as data, the Face, the dead code and
+   the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its three leftovers the to-do's
+   Engine lines), so the matrix reads the engine's own numbers.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
    next reads (the bible's pricing row); the heat session (`docs/briefs/heat_pillar.md`).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12:
