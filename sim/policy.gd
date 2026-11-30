@@ -803,7 +803,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 				score += float(o[1]) * minf(float(spill), float(behind.hp))
 				if spill >= behind.hp:
 					score += float(o[1]) * (KILL_BONUS + _threat_now(behind, sk) * HULL_WEIGHT)
-	var suppress_open := f.has(Face.Keyword.SUPPRESS) and Effects.gate_holds(ms.unit, f, Face.Keyword.SUPPRESS, target) and not target.immune_to("suppress") and not Effects.turns_mark(target, "suppressed", f.ignores_ward)
+	var suppress_open := f.has(Face.Keyword.SUPPRESS) and sk.keyword_turned(ms, f, Face.Keyword.SUPPRESS, target).is_empty()   # the engine's one rule of what lands: its gate, the foe's immunity, its Ward
 	if suppress_open:
 		# A stun on a Numbed foe strips a stack and lands nothing (2 November), so each is a step
 		# toward the one that lands: worth the stopped blow over the stuns still needed. A gated
@@ -1645,7 +1645,7 @@ static func cooldown_cost(ms: Skirmish.MechState, f: Face, worth: float) -> floa
 
 ## What one stack of a status adds to a blow of `mean` damage: a flat add as itself, a
 ## multiplier as its share of the blow. Read from the status, never hardcoded.
-## What bracing its owner is worth (the Breaching Plow, 12 October): the hull the Braced
+## What bracing its owner is worth (the Breaching Plow, 12 October): the hull the Armoured
 ## stacks keep from the blows coming at its bare hull this round. The armour a stack gives is
 ## read from the status, never hardcoded.
 func brace_score(sk: Skirmish, ms: Skirmish.MechState, stacks: int) -> float:
@@ -2268,7 +2268,7 @@ func lure_score(sk: Skirmish, who: Skirmish.MechState, foes: Array) -> float:
 	var before := _team_outlook(sk, who, 0)
 	var saved := {}
 	for foe in foes:
-		if foe.alive() and foe.aims_at_one() and foe.target != who and not Skirmish.is_out(who, foe):   # a move at every machine or at nobody holds no pick to turn
+		if foe.alive() and foe.target != who and sk.keyword_turned(who, null, Face.Keyword.LURE, foe).is_empty():   # the engine's rule: a fresh foe, a move with no pick to turn and one that cannot target the lurer turn nothing (Skirmish.keyword_turned)
 			saved[foe] = foe.target
 			foe.target = who
 	if saved.is_empty():
@@ -2313,7 +2313,7 @@ func invert_score(sk: Skirmish, ms: Skirmish.MechState, target: Foe, n: int, qui
 	var steps := steps_threat(target, sk)
 	var was = target.target
 	var m := Effects.lay_timer(target, Effects.STATUS["inverted_polarity"], Skirmish.invert_source(ms), n)
-	if target.aims_at_one() and not target.fresh and target.target != ms and not Skirmish.is_out(ms, target):
+	if target.target != ms and sk.keyword_turned(ms, null, Face.Keyword.LURE, target).is_empty():   # its pick turns as a Lure's would (Skirmish.keyword_turned)
 		target.target = ms
 	var after := _team_outlook(sk, ms, 0)
 	steps -= steps_threat(target, sk)
@@ -2373,8 +2373,8 @@ static func drone_setup_worth(sk: Skirmish, ms: Skirmish.MechState, target: Foe)
 ## turns it to (Skirmish.disrupt_next). A Countdown it runs goes on: a disrupt turns the round's
 ## move alone.
 static func disrupt_score(sk: Skirmish, foe: Foe) -> float:
-	if foe.stays_stunned() or not foe.alive() or foe.committed or foe.immune_to("disrupt"):
-		return 0.0   # an announced follow-up holds (2 November), and so does a move its foe is immune through: a disrupt turns nothing
+	if foe.stays_stunned() or not foe.alive() or not sk.keyword_turned(null, null, Face.Keyword.DISRUPT, foe).is_empty():
+		return 0.0   # a stunned foe strikes nothing to turn, and the engine's rule says where a Disrupt turns nothing: a fresh foe, an announced follow-up, an immune move (Skirmish.keyword_turned)
 	var now := _threat_now(foe, sk) + climb_threat(foe, sk)
 	if foe.uses_count():
 		now *= 1.0 - COUNTDOWN_DISCOUNT   # at 0, its counted move waits a round, never goes
@@ -2834,7 +2834,7 @@ func buff_score(sk: Skirmish, who: Skirmish.MechState, f: Face, by: Skirmish.Mec
 			"multiply_damage_taken":
 				score += (1.0 - pow(v, n)) * float(sk.incoming_for(who)) * HULL_WEIGHT * float(f.buff_rounds)
 			"add_stat":
-				# Braced and its like: the armour stands behind this round's incoming blows.
+				# Armoured and its like: the armour stands behind this round's incoming blows.
 				if str(eff.get("stat", "")) == "armour":
 					score += _armour_saved(sk, who, int(v) * n, int(v)) * HULL_WEIGHT * float(f.buff_rounds)
 	if f.team_rerolls > 0:

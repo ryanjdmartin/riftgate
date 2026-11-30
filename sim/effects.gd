@@ -343,7 +343,7 @@ const STATUS := {
 		"tags": ["buff", "grantable"], "effects": []},
 	"supercooled": {"id": "supercooled", "name": "Supercooled", "description": "Its weapons fire with Cryo 1 while it lasts, a stack a strike, one more on a gun that carries Cryo; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
-	# What a foe's defend, buff and debuff actions leave (30 September), besides the Braced of
+	# What a foe's defend, buff and debuff actions leave (30 September), besides the Armoured of
 	# its brace (above): Empowered from a rally; Risen is a charge spent by a death.
 	# Empowered carries its rally's own value (13 October) and lands the moment the rally does,
 	# on every foe on the field, its rallier too since 15 November (Ryan, 26 October: "howl is
@@ -376,7 +376,7 @@ const STATUS := {
 	# tick), laid as the turn it went gold ends, after that turn's tick (Skirmish._foe_turn_ends).
 	"golden": {"id": "golden", "name": "Golden", "description": "Its blows hit {value} harder and it wears a point of armour until its rage ends; a quarter of its HP lost since it went gold, or a Suppress, breaks it, and it staggers.", "stacking": "renew", "timer": true, "decay": "tick",
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 2}, {"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
-	"risen": {"id": "risen", "name": "Undying", "description": "Returns from the pool once after dying.", "stacking": "renew", "decay": "none",
+	"risen": {"id": "risen", "name": "Undying", "description": "Gets back up once after it falls, whole, in its slot, its round over.", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "revive"], "effects": []},
 	# Appropriated (Gilgamesh's; Ryan's mark of 15 November on the steal: "It grants Jammed on the
 	# target, and Gilgamesh gains Appropriated with the value"): what a foe took off a machine,

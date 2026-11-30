@@ -236,7 +236,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	# (Glyphs.aim_for: a line of fire for Direct, lobbed for Indirect, the enemy's formation lit for
 	# Every Foe; the three hexes for a piece spent
 	# on machines, under an arch for Every Ally and Every Other Ally), bare as the mark is. An area past the
-	# target is its keyword's line (Spread, Penetrate, Splash), as the die chips it.
+	# target is its keyword's line (Spread, Penetrate), as the die chips it.
 	# The words bare: the reach's term stays a term (tap it), its icon the line's own mark, never
 	# a second one shrunk into the words (the formation reads as a blob at the text's size).
 	var aimed := (Templates.say("target.every_foe") if f.reach == Face.Reach.EVERY_FOE else Templates.say("target.enemy", {"reach": capital(Face.REACH_NAMES[f.reach])})) if f.kind == Face.Kind.ATTACK else whom(f)

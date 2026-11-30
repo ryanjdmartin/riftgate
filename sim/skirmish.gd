@@ -43,8 +43,8 @@ const DEFAULT_COLUMNS := 4   # the formation's width (Ryan, 23 September: four p
 const REROLLS_PER_ROUND := 2   # two since 6 November (Ryan: a reroll gained is worth more, and two is the standard; a trial)
 ## The shapes a foe past a strike's target stands in (area by shape, numbered: Ryan, 28 October),
 ## each its own number in place of the roll (area_shapes, area_number).
-const AREA_ROW := 1      # beside the target in its rank: Spread's, Splash's
-const AREA_COLUMN := 2   # the other rank of its column: Penetrate's, Splash's
+const AREA_ROW := 1      # beside the target in its rank: Spread's
+const AREA_COLUMN := 2   # the other rank of its column: Penetrate's
 const AREA_ALL := 3      # any other foe a reach over every foe adds: nothing
 const AREA_SIDE := 5     # the foe to the right of the target in its rank: the Macaque's Beam Rifle's blow, beside any area's (19 November)
 ## A spend's hits in the order they land (_hit): the entry's strikes, the sword's hit again after
@@ -832,19 +832,64 @@ func shield_amount(_ms: MechState, f: Face, who: MechState) -> int:
 
 ## The shown number as the die prints it: one number, or the range; a debuff prints none (a
 ## gun whose blow is nothing here prints "0").
-## The keywords a gate shuts on this foe (the gated stuns, 22 October): the die held over it
+## Why a keyword of entry `f` would land nothing on `foe`, or "" where it lands: one rule, read by
+## the die (shut_gates: the chip struck over the foe), by the resolver as it lands the keyword
+## (_disrupt, _lure, each saying why) and by the bot, which prices such a keyword at nothing. A gate
+## shut on this foe ("gate": Effects.gate_holds). A Ward turning the mark the keyword lays, the stun
+## and a Purge among them ("ward": Effects.turns_mark, the one path every mark takes in _lay, and
+## _purge_foe's), unless the entry ignores Ward. A Disrupt on a foe that stepped up this round
+## ("fresh": its round is over), on one committed to a follow-up it announced ("committed": Ryan,
+## 2 November, the first move was the window) or on one immune to it ("immune": its own Ability,
+## Foe.immune). A stun on a foe immune to it ("immune"; a Numbed foe takes it as a stripped stack,
+## so it lands). A Lure on a fresh foe, on one whose move holds no pick ("idle": a blow at every
+## machine, a move at nobody) or on one that cannot target the lurer ("blind": is_out). `ms` and
+## `f` may be null where the asker has neither (the resolver's Disrupt): the gate and the Ward's
+## exception then go unasked.
+func keyword_turned(ms: MechState, f: Face, kw: int, foe: Foe) -> String:
+	if foe == null:
+		return ""
+	if ms != null and f != null and not Effects.gate_holds(ms.unit, f, kw, foe):
+		return "gate"
+	var through := f != null and f.ignores_ward
+	match kw:
+		Face.Keyword.DISRUPT:
+			if foe.fresh:
+				return "fresh"
+			if foe.committed:
+				return "committed"
+			if foe.immune_to("disrupt"):
+				return "immune"
+		Face.Keyword.LURE:
+			if foe.fresh:
+				return "fresh"
+			if not foe.aims_at_one():
+				return "idle"
+			if ms != null and is_out(ms, foe):
+				return "blind"
+		Face.Keyword.SUPPRESS:
+			if foe.immune_to("suppress"):
+				return "immune"
+			if Effects.turns_mark(foe, "suppressed", through):
+				return "ward"
+		Face.Keyword.DISPEL:
+			if Effects.has(foe, "ward") and not through:
+				return "ward"
+		_:
+			var sid := str(Face.KEYWORD_STATUS.get(kw, ""))
+			if not sid.is_empty() and Effects.turns_mark(foe, sid, through):
+				return "ward"
+	return ""
+
+
+## The keywords of `f` that would land nothing on this foe (keyword_turned): the die held over it
 ## strikes their chips. None without a foe in hand.
 func shut_gates(ms: MechState, f: Face, foe: Foe) -> Array[int]:
 	var out: Array[int] = []
 	if f == null or foe == null:
 		return out
 	for k in f.keywords:
-		if not Effects.gate_holds(ms.unit, f, k, foe):
+		if not keyword_turned(ms, f, k, foe).is_empty():
 			out.append(k)
-		elif k == Face.Keyword.DISRUPT and (foe.committed or foe.immune_to("disrupt")):
-			out.append(k)   # an announced follow-up holds (2 November), and so does a move its foe is immune through: the chip struck over it
-		elif k == Face.Keyword.SUPPRESS and foe.immune_to("suppress"):
-			out.append(k)   # no stun lands on a foe immune to it: the chip struck over it
 	return out
 
 
@@ -4413,7 +4458,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 		h.vent += modded["vent"]
 		var landed := dmg
 		# Area by shape, numbered (Ryan, 28 October; the half retired): every other foe the strike
-		# reaches takes its shape's number (Spread's, Penetrate's, Splash's, Chain's on a Shocked
+		# reaches takes its shape's number (Spread's, Penetrate's, Chain's on a Shocked
 		# conductor, whose Shock stands, no strike being aimed at it) in place of the roll,
 		# through the same order, the firer's modifiers on it and its own reads. Every blow of the
 		# strike is read before any lands, so no blow of it reads what another did.
@@ -5245,8 +5290,7 @@ func conducting_foes(but: Foe, by = null) -> Array[Foe]:
 
 ## The shape each foe one strike reaches past its target stands in (area by shape, numbered:
 ## Ryan, 28 October), for the number it takes in place of the roll: AREA_ROW beside the target
-## in its rank (Spread's, Splash's), AREA_COLUMN the other rank of its column (Penetrate's,
-## Splash's), a twin slot's other half as the half it pairs with (the target's own twin beside it
+## in its rank (Spread's), AREA_COLUMN the other rank of its column (Penetrate's), a twin slot's other half as the half it pairs with (the target's own twin beside it
 ## in the row, or the column's when the entry reaches no row), AREA_ALL any other foe a reach over
 ## every foe adds. Chain's conductors are struck apart (conductors), never a shape of the strike.
 ## The target is not in it, nor a foe out of the reach of the machine `by` that fires
@@ -5280,8 +5324,8 @@ func area_shapes(f: Face, target: Foe, by: MechState = null) -> Dictionary:
 	return out
 
 
-## The number a foe in a shape takes in place of the roll: the row's (Spread's or Splash's),
-## the column's (Penetrate's or Splash's), and the entry's own for a foe
+## The number a foe in a shape takes in place of the roll: the row's (Spread's), the column's
+## (Penetrate's), and the entry's own for a foe
 ## a reach over every foe adds (a weapon's strikes each whole, the Whip Scorpion's release's;
 ## equipment's blow is nothing, the Shift Whistle's lure-all's).
 static func area_number(f: Face, shape: int) -> int:
@@ -6939,15 +6983,17 @@ func _lure(ms: MechState, foes: Array) -> void:
 	var idle: Array[String] = []
 	var blind: Array[String] = []
 	for foe in foes:
-		if foe.fresh:
-			continue   # one that stepped up mid-round has had its round: nothing to turn
-		if not foe.aims_at_one():
-			idle.append(foe.display_name)   # a move at every machine or at nobody holds no pick
-		elif is_out(ms, foe):
-			blind.append(foe.display_name)   # it cannot target the spender, so its pick stands
-		elif foe.target != ms:
-			foe.target = ms
-			turned.append(foe.display_name)
+		match keyword_turned(ms, null, Face.Keyword.LURE, foe):
+			"fresh":
+				continue   # one that stepped up mid-round has had its round: nothing to turn
+			"idle":
+				idle.append(foe.display_name)   # a move at every machine or at nobody holds no pick
+			"blind":
+				blind.append(foe.display_name)   # it cannot target the spender, so its pick stands
+			_:
+				if foe.target != ms:
+					foe.target = ms
+					turned.append(foe.display_name)
 	if not turned.is_empty():
 		log.append("%s lures %s" % [ms.unit.display_name, ", ".join(turned)])
 	if not idle.is_empty():
@@ -6962,18 +7008,19 @@ func _lure(ms: MechState, foes: Array) -> void:
 ## moved. The new move keeps the pick while the machine stands.
 func _disrupt(foes: Array) -> void:
 	for foe in foes:
-		if foe.fresh:
-			continue
-		if foe.committed:
-			# A follow-up announced a round ahead holds (Ryan, 2 November: "cannot be Disrupted"):
-			# the move that named it was the window, and a Suppress still takes it.
-			log.append("%s is committed to %s, and nothing turns it" % [foe.display_name, str(foe.action.get("name", ""))])
-			continue
-		if foe.immune_to("disrupt"):
-			# Its own Ability (Foe.immune): a move no Disrupt turns, the fight's own (the Obsidian
-			# Tyrant's Firestorm, the Ruby Colossus's Ultima); a Suppress still holds it a round.
-			log.append("%s is immune: no Disrupt turns it from %s" % [foe.display_name, str(foe.action.get("name", ""))])
-			continue
+		match keyword_turned(null, null, Face.Keyword.DISRUPT, foe):
+			"fresh":
+				continue
+			"committed":
+				# A follow-up announced a round ahead holds (Ryan, 2 November: "cannot be Disrupted"):
+				# the move that named it was the window, and a Suppress still takes it.
+				log.append("%s is committed to %s, and nothing turns it" % [foe.display_name, str(foe.action.get("name", ""))])
+				continue
+			"immune":
+				# Its own Ability (Foe.immune): a move no Disrupt turns, the fight's own (the Obsidian
+				# Tyrant's Firestorm, the Ruby Colossus's Ultima); a Suppress still holds it a round.
+				log.append("%s is immune: no Disrupt turns it from %s" % [foe.display_name, str(foe.action.get("name", ""))])
+				continue
 		var next := disrupt_next(foe)
 		if next.is_empty():
 			log.append("%s is disrupted, and has nothing else to do" % foe.display_name)

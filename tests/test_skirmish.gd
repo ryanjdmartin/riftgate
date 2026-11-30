@@ -1413,6 +1413,47 @@ func test_a_gated_suppress_lands_only_where_its_gate_holds() -> void:
 	assert_false(Effects.has(fresh, "suppressed"), "and never opens its own gate")
 
 
+## One rule of what lands on a foe (Skirmish.keyword_turned, the audit's sixth structure, 30
+## November): the die held over a foe strikes the chip of every keyword that would land nothing
+## there, as the resolver will land nothing: a Lure or a Disrupt over a foe that stepped up this
+## round, a Lure over a foe whose move holds no pick or that cannot target the lurer, a Disrupt
+## over a committed or an immune foe, a stun over an immune foe, and every mark, the stun and a
+## Purge over a Warded foe, unless the entry ignores Ward. The bot reads the same rule.
+func test_the_die_strikes_every_keyword_that_would_land_nothing() -> void:
+	var sk := Skirmish.new(1, 4)
+	var gun := Face.attack(5, I, [K.LURE, K.DISRUPT, K.SUPPRESS, K.ABLATE, K.DISPEL])
+	var drill := Face.attack(5, I, [K.ABLATE, K.SUPPRESS])
+	drill.ignores_ward = true
+	sk.add_mech(_mech("A", Die.of([gun, drill]), 40, 100))
+	var plain := _ghoul(100, 10)
+	var warded := _ghoul(100, 10)
+	var idle := _ghoul(100, 10)
+	sk.add_foes([plain, warded, idle])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(sk.shut_gates(ms, gun, plain).is_empty(), "over a plain foe every keyword is lit")
+	Effects.stack(warded, Effects.foe_ward(), Effects.SKIRMISH, "foe:x", 1)
+	assert_eq(sk.shut_gates(ms, gun, warded), [K.SUPPRESS, K.ABLATE, K.DISPEL] as Array[int], "over a Warded foe the marks, the stun and the Purge are struck; Lure and Disrupt land")
+	assert_true(sk.shut_gates(ms, drill, warded).is_empty(), "an entry that ignores Ward is lit over it")
+	idle.action = {"id": "brace", "name": "Brace", "kind": "defend", "effect": "brace", "value": 2, "weight": 1}
+	idle.target = null
+	assert_eq(sk.keyword_turned(ms, gun, K.LURE, idle), "idle", "a Lure over a foe whose move holds no pick lands nothing")
+	assert_eq(sk.shut_gates(ms, gun, idle), [K.LURE] as Array[int], "and the die says so")
+	var late := _ghoul(100, 10)
+	assert_true(sk._step_up(late, 3), "a foe steps up mid-round, into the empty column")
+	assert_eq(sk.shut_gates(ms, gun, late), [K.LURE, K.DISRUPT] as Array[int], "over a foe that stepped up this round a Lure and a Disrupt are struck: its round is over")
+	plain.committed = true
+	assert_eq(sk.keyword_turned(ms, gun, K.DISRUPT, plain), "committed", "a Disrupt over a committed foe lands nothing")
+	plain.committed = false
+	plain.immune = {"suppress": true, "disrupt": true}
+	assert_eq(sk.shut_gates(ms, gun, plain), [K.DISRUPT, K.SUPPRESS] as Array[int], "over an immune foe the stun and the Disrupt are struck")
+	Effects.stack(plain, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", 2)
+	plain.immune = {}
+	assert_true(sk.keyword_turned(ms, gun, K.SUPPRESS, plain).is_empty(), "a stun on a Numbed foe lands, as a stripped stack")
+	assert_eq(Policy.disrupt_score(sk, late), 0.0, "the bot prices a Disrupt on a fresh foe at nothing, as the engine turns nothing")
+
+
 ## A consumer (the Backdraft Charge's, Ryan, 22 October): its blow eats every stack of Ablating on
 ## its target for a point each, the die over the foe showing the number with the stacks in, and
 ## its Suppress, gated at two stacks, lands only where it ate two or more.
