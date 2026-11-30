@@ -672,7 +672,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 365 (30 November): main at `af525530`, the
+  files from `tools/hangar_data.py`'s printed map. Version 367 (30 November, the service's number):
+  main at `31fa5bfe`, the White Rhino landed, on Ryan's "yes republish the hangar": three files moved
+  (the chassis content, the briefs and the text inventory), the page 365's; the collections as at 362
+  (`text` and `edits` empty, `designs` his two notes of 5 November).
+  Version 365 (30 November): main at `af525530`, the
   tier-swap line landed, on Ryan's "yes land it on main and republish the hangar": the page itself
   (its module rows in the game's stat words, the change 364 held back), the text inventory (the
   Volatile Gas chip's own draft template gone for the chips' one form) and the briefs' stamp; the
