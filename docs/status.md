@@ -699,8 +699,8 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   files from `tools/hangar_data.py`'s printed map. Version 374 (30 November): the merged tree,
   main at `35b12928` with the briefs fold (`99ec4e3d`), four files moved: the briefs data (the
   five briefs gone, the foes' line's in) and the chassis, vocabulary and renders files, 371's
-  again; the Text tab's inventory from the same tree follows as its own publish. `edits`,
-  `text` and `designs` were empty. Versions 372 and 373 the same day were the fold's first
+  again; Version 375 the same day, the Text tab's inventory from the same tree, one file.
+  `edits`, `text` and `designs` were empty. Versions 372 and 373 the same day were the fold's first
   publish, from its tree before main's latest came in, which took 371's content back until
   374. Version 371 (30 November): main at
   `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
