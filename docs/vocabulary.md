@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 218 implemented, 5 planned, 0 idea.
+Status: 217 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -80,7 +80,6 @@ Cannot be used without enough Shield. | implemented |
 | **Finisher** | Commit: If the target is at or below half Max HP, double base damage. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
-| **Ablates its firer** | Resolve: {self} gains {N} Ablate. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
 | **Empties the hopper** | Commit: Hit once per Ore, then remove all Ore. No Ore is gained from these hits.
 Cannot be used without Ore. | implemented |
@@ -561,7 +560,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Finisher** (implemented): A working name. The Coriolis Accelerator's slope as one step (Ryan, 11 November: "is there a way to make the pinion driver simpler but fill the same purpose"); its factor is the entry's own (finisher), a placeholder.
 - **Fixed** (implemented): Ryan, 24 November, for the third case in a week (the Nemesis's Rage, the Mole's burrow, the Whip Scorpion's reboot that puts the Death Ray on its die): "It might want a keyword: 'Fixed: Knuckles of Fury'. Fixed: Only the specified component may be used." The kit word it would have met became Integrated the same day ("I'd rather change Fixed a chassis locked components to Integrated"). A word of the text: each piece's own engine path holds its die to its one component.
 - **Gated** (implemented): Suppress alone carries a gate today. A working name for Ryan's name pass.
-- **Ablates its firer** (implemented): A working name for Ryan's name pass. It was fuel for a machine that wanted heat while a machine's Burning was heat; since Ablate (15 November) it is a price alone, the component pass's to read.
 - **Ignores Armour** (implemented): Ryan, 15 November, with Breach cut on both sides: "I would remove Breach from the player's side. Ignores armour can be an explicitly written out property"; "the player armour piercing pieces should be higher tier, obviously, or gated, I think. Else they become obvious best faces for certain domains". On the Ammit's Soulcutter Talons, the Wild Boar's next weapon after a Barrier, and the Overclocked Railgun, whose tier is the component pass's. A session's draft, his to write.
 - **Empties the hopper** (implemented): Ryan, 20 November: "Empties the hopper, striking once for every load emptied. Grants no Ore." "Fragmenter is a dead face with no Ore." The numbers are placeholders.
 - **Braces** (implemented): A rule on one carrier, not a keyword, until another piece wants it; the stacks are a placeholder.

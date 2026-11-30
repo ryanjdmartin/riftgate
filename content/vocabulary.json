@@ -2022,16 +2022,6 @@
    }
   },
   {
-   "id": "self_ablate",
-   "category": "component_property",
-   "name": "Ablates its firer",
-   "codex": "Resolve: {self} gains {N} Ablate.",
-   "status": "implemented",
-   "design": {
-    "holes": "A working name for Ryan's name pass. It was fuel for a machine that wanted heat while a machine's Burning was heat; since Ablate (15 November) it is a price alone, the component pass's to read."
-   }
-  },
-  {
    "id": "ignores_armour",
    "category": "component_property",
    "name": "Ignores Armour",

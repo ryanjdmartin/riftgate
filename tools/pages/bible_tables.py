@@ -64,7 +64,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            ("finisher", "Finisher", lambda f: int(f.get("finisher", 0) or 0) > 1),
            ("gated", "Gated", lambda f: bool(f.get("gates"))),
            ("consumes", "Spends a status (in line, no term since 29 November)", lambda f: bool(f.get("consumes")) or bool(f.get("spends"))),   # a weapon's on its target, or equipment's of its own machine's count (the Quintessence Tap)
-           ("self_ablate", "Ablates its firer", lambda f: int(f.get("self_ablate", 0) or 0) > 0),
+           ("self_ablate", "Gains its own Ablate (in line, no term since 30 November)", lambda f: int(f.get("self_ablate", 0) or 0) > 0),
            ("ignores_armour", "Ignores Armour", lambda f: bool(f.get("ignores_armour"))),
            ("hopper_property", "The hopper", lambda f: bool(f.get("empties_hopper"))),
            ("brace_property", "Braces", lambda f: int(f.get("braces", 0)) > 0),

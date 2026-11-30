@@ -739,8 +739,8 @@ modifiers and before the foe's own, so an area consumer spikes only the foes car
 showing the number with the stacks in; one blow on each foe (no strikes past one); a Mine eats
 nothing. The Suppression Battery's Suppress is
 gated on Brittle, and the Backdraft Charge consumes Ablate, its Suppress gated at two.
-**Ablates its firer** (the Stoker's): spending it sets its own machine Ablate, the stacks it
-prints, after the blow; the round preview with the die in hand counts the first tick, off its shield as the turn ends.
+**Its own Ablate** (the Stoker's, its rule in line and no term): spending it gives its own Frame
+the Ablate it prints, after the blow; the round preview with the die in hand counts the first tick, off its shield as the turn ends.
 **Empties the hopper** (the Honey Badger's Bullion Fragmenter): spent, it empties its machine's
 hopper and strikes once for every Ore it empties, the armour the Ore stood for going with it; it
 puts no Ore in, and with none in the hopper it is a dead entry, nowhere to land. **Braces**:

@@ -317,7 +317,8 @@ of Spread and Penetrate fire every event but the target's.
 **35. Common phrases.** (settled 29 November: his words)
 A piece's own rule is written in line on the piece, no term standing for it (his, 29 November, of
 Consumes: "It probably doesn't need to be, it's self evident I think, and better explained in line
-as a special effect"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
+as a special effect"; 30 November, of the Stoker's: "If the self ablate only has one carrier, it
+should probably be unique"); what only a weapon spends sits in a "Weapons Gain:" block (rule 41), so no
 line says "if a weapon was used"; "When it would gain X: Prevent it" for what stops a status
 landing; "Cannot be cleansed." on a debuff no Cleanse removes, until the headings say it (rule 24);
 X and Y for an entry's two printed numbers ("+X damage per Y Heat vented, as shown on the entry");
@@ -439,9 +440,10 @@ its source follows from where it comes from, so a line names only what differs:
   keyword's line is its chip (rule 19) and the tip says X and Y (rule 35): "Vents all, +1 damage
   per 2 Heat", "Finisher, ×2 base damage", "Swap", "Empties the hopper".
 - Every other rule is a line of the standard, its event first and whom first, the component's own
-  use bare (rule 41): "Resolve: The target's die rolls again.", "Resolve: {self} gains 1 Armoured."
-  What a use lays on {self} is a line a grant, the number first: "Resolve: The Storm Petrel gains 1
-  Hardened Light, up to 3." / "Resolve: The Storm Petrel gains Ward."
+  use bare (rule 41): "Resolve: The target's die rolls again.", "Resolve: Gain 1 Armoured."
+  What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
+  "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /
+  "Resolve: Gain Ward."
 - The compact line (the quick campaign's lists, the battle log) is the head as the die shows it,
   the reach as the target line names it (Indirect, Every Sprite), the number, its hits, the
   keywords by their terms, its Cooldown, its Heat and its costs; then each rule, set off by a dot:

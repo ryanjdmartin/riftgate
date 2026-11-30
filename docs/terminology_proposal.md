@@ -173,7 +173,29 @@ stays for what passes the Shield too.
 His answer: "I like hit for N, suffer N damage, and lose N hull as the format examples that we
 want."
 
+### Open
+
+**The other properties with one carrier.** (open, 30 November: by his reasoning on the Stoker's)
+His word on Ablates its firer: "If the self ablate only has one carrier, it should probably be
+unique." These glossary properties also have one carrier each, by the bible's table: Vents all
+(the Heliographic Death Ray), Fires the shield (the Shield-burner Cannon), Passes heat (the
+Overdrive Injector), Grows with missing HP (the Coriolis Accelerator), Finisher (the Pinion
+Driver), Empties the hopper (the Bullion Fragmenter), Braces (the Shift Whistle), Swap (the
+Combat Translocator), Gather (the Lorentz Contractor), Detonate (the Syrinx Drone), On itself (the
+Hardlight Pulse), An ally's action (the Immelmann Booster), Rolls its die (the Reheat Uplink) and
+Rerolls a kill (the Spindrift Salvo). Each would go the Stoker's way, its term out and its rule in
+line on its piece, or keep its term. A term earns its place where more than one piece carries it or
+its tip saves the line from running long (Vents all's two lines on the die are one name). Lean:
+keep the terms whose tips run past a line (Vents all, Fires the shield, Passes heat, Empties the
+hopper, Swap, An ally's action), the rest in line.
+
 ### Settled 30 November
+
+**Ablates its firer is the Stoker's own.** (settled 30 November: his word)
+"If the self ablate only has one carrier, it should probably be unique. 'Gain Ablate 2' or 'Ablate
+Self 2', self-ablate is fine too." The term leaves the list, and the Stoker says its rule in line,
+"Resolve: Gain 1 Ablate.", the number first as rule 16 has it; what any use lays on its own Frame
+reads the same ("Resolve: Gain 1 Armoured.", "Resolve: Gain Ward.").
 
 **Every Sprite on a Sprite's own move.** (settled 30 November: his "Yes to all", A)
 A rally, a wall over every Sprite and a ward read "Target: Every Sprite", where the reach's tip alone

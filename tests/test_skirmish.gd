@@ -617,7 +617,7 @@ func test_a_bracing_entry_armours_its_owner_until_its_sides_next_turn_begins() -
 	# sides"): the armour stands through the enemy's turn and goes as the next round opens.
 	var sk := Skirmish.new(1)
 	var plow := Face.from_dict({"kind": "attack", "reach": "direct", "power": 10, "braces": 10})
-	assert_eq(plow.describe(), "10 · Resolve: This Frame gains 10 Armoured.", "the entry says what it does")
+	assert_eq(plow.describe(), "10 · Resolve: Gain 10 Armoured.", "the entry says what it does")
 	assert_true(plow.has_unique_rule(), "a rule printed on the entry: the star chip")
 	assert_eq(Face.from_dict(plow.to_dict()).braces, 10, "it round-trips")
 	var m := _mech("A", Die.single(plow), 0, 200)
@@ -9101,7 +9101,7 @@ func test_a_drum_fires_every_weapon_as_its_shot_by_the_rank_it_is_aimed_at() -> 
 ## blow (the Nemesis's shape), every blow a foe lands on it adds heat, after the overheat.
 func test_a_lure_over_every_foe_turns_them_all_and_braces() -> void:
 	var siphon := Face.from_dict({"kind": "attack", "reach": "every_foe", "power": 0, "keywords": ["lure"], "braces": 2})
-	assert_eq(siphon.describe(), "Every Sprite Lure · Resolve: This Frame gains 2 Armoured.", "the entry says its rules, Every Foe its targeting mode (4 November)")
+	assert_eq(siphon.describe(), "Every Sprite Lure · Resolve: Gain 2 Armoured.", "the entry says its rules, Every Foe its targeting mode (4 November)")
 	var back := Face.from_dict(siphon.to_dict()).to_dict()
 	assert_true(back["reach"] == "every_foe" and not back.has("reaches_all") and not (back["keywords"] as Array).has("every_foe"), "saved as its reach, never a keyword or a flag")
 	var sk := Skirmish.new(1, 2)

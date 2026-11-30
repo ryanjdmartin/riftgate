@@ -39,7 +39,7 @@ const TABLE := {
 	"cooldown": ["cooldown", "plain"],
 	"hopper_property": ["hopper", "plain"],
 	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"], "brace_property": ["shield", "guard"],
-	"self_ablate": ["ablate", "heat"], "ignores_armour": ["", "plain"], "vents_all": ["vent", "heat"],
+	"ignores_armour": ["", "plain"], "vents_all": ["vent", "heat"],
 	"spends_shield": ["shield", "guard"],   # the Buzzard's Shield-burner Cannon (18 November): the whole shield into the shot
 	"passes_heat": ["heat", "heat"],   # the Puffin's dump (19 November): its whole heat onto an ally
 	"gather": ["mine", "heat"], "detonate": ["mine", "heat"],
