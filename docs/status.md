@@ -121,7 +121,9 @@ document's job and every command are in `README.md`.
   and the component rule and hold words lost their retired words ("the Sprite in front of the target
   gains 2 Sapped", "Armoured 2 on itself", "another Frame whose die is used acts again"). On 30
   November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
-  session's A), and the line landed on main on the same word.
+  session's A), and the line landed on main on the same word; then every Sprite's page was cut to
+  rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
+  standard's words, landed on main on his "Yes to both" the same day.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -629,7 +631,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Unpublished from
+  files from `tools/hangar_data.py`'s printed map. Version 361 (30 November): main at `beaf3bc7`
+  (the terminology builds and Every Sprite) with `claude/wns-tier-swap` at `a483476b`, a union
+  built in a scratch worktree with both sides of its three code conflicts kept, six files moved
+  (the foes and vocabulary content, the briefs, text, foe rules and readouts), the collections as
+  at 360. Unpublished from
   `claude/formation-pass-feedback-rlvx5x`: four tier-one stock dice and the vocabulary's Seam,
   Tear, Rift Pressure and Ramp lines moved on 23 November (its `text` and `edits` collections
   were empty that day, `designs` his two notes of 5 November). A publish sends only the files that moved,

@@ -273,7 +273,9 @@ Sprite beside it gains 1 Armoured.").
 - "Bloodlust: every foe on the field hits 2 harder, itself too, fading by half each round." → "Every Sprite gains 2 Empowered."
 
 **28. A Sprite's page says what it is, then how it fights.** (settled 22 November: his mark, 28-B)
-The lore stays word for word, and advice is cut entirely.
+The lore stays word for word, and advice is cut entirely. Built on every page: how it fights is
+said by its moves, its statuses named ("its Kill Order leaves one Frame Exposed for every Sprite to
+turn on"), its numbers left to the move lines and a follow-up's rhythm unsaid.
 
 **29. Retired words leave.** (settled 28 November: his mark)
 These follow from rulings he has already made: shields and vents as pieces (but the Musk Ox's
