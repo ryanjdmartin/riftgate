@@ -96,6 +96,15 @@ var size_k: float = 1.0           # the share of FILL the model takes (SIZE_FILL
 ## it turns from facing the foes, positive to its left.
 var field: Dictionary = {}
 const SPIN_SPEED := 0.7           # radians per second
+## A model flown by its caller (the White Rhino's Enforcer across the skirmish's field): set
+## `steered` and the turntable takes `steer_deg` each frame, x its nose up, y its heading (the
+## turntable's yaw) and z its bank, in place of the spin and the sway. Framed as a spinning model
+## is (`spin` at make), so it fits the frame at every heading.
+var steered := false
+var steer_deg := Vector3.ZERO
+## Forms a screen keys from code, never from a status (the White Rhino's drone_out: its Enforcer
+## out of the bay): name -> held. hold_statuses leaves these as keyed (key_form).
+var keyed_forms: Dictionary = {}
 
 # The model's tags (tools/lowforge/bl_low.py): `joint_<name>` is a pivot with the limb's
 # parts under it, `hp_<n>` is a weapon socket with its stock part under it. Both come
@@ -449,10 +458,63 @@ func hold_statuses(u: Unit) -> void:
 	if u == null or rig == null or model_id != u.chassis_id:
 		return
 	for name in rig.forms.keys():
-		rig.set_form(str(name), MechRig.holds_form(u, str(name)))
+		rig.set_form(str(name), bool(keyed_forms[name]) if keyed_forms.has(name) else MechRig.holds_form(u, str(name)))
 	for status in rig.held_spins.keys():
 		if rig.hold_spin(str(status), Effects.has(u, str(status))) and is_inside_tree():
 			set_process(true)
+
+
+## Hold a form from code rather than from a status (keyed_forms): the White Rhino's drone_out as
+## its Enforcer launches (the bay's halves slide, the lift rises, the docked drone drops out of
+## sight as the flying one takes over) and docks (the same played back). True where the model
+## has the form.
+func key_form(name: String, on: bool) -> bool:
+	keyed_forms[name] = on
+	if rig == null or not rig.forms.has(name):
+		return false
+	rig.set_form(name, on)
+	if is_inside_tree():
+		set_process(true)
+	return true
+
+
+## Where a joint rests on its parent as the parent stands now, on the screen in the view's own
+## pixels (muzzle_px's): the White Rhino's Enforcer's seat on its lift, the place the flying drone
+## leaves the bay from and lands on, whether the seat itself has dropped out of sight or not. The
+## drawing's middle where the model has no such joint.
+func seat_px(name: String) -> Vector2:
+	var at = _seat_point(name, Vector3.ZERO)
+	if at == null or _camera == null or not is_inside_tree():
+		return _model_rect.get_center() / density
+	return _camera.unproject_position(at) / density
+
+
+## Design pixels a model unit spans across the screen where that joint rests (seat_px): the size a
+## part riding the joint is drawn at, so the flying Enforcer is drawn as big as its docked self.
+## Nought where the model has no such joint.
+func seat_unit_px(name: String) -> float:
+	var at = _seat_point(name, Vector3.ZERO)
+	var side = _seat_point(name, Vector3.RIGHT)
+	if at == null or side == null or _camera == null or not is_inside_tree():
+		return 0.0
+	return _camera.unproject_position(side).distance_to(_camera.unproject_position(at)) / density
+
+
+## A point in a joint's rest frame on its parent, in the world (seat_px), or null.
+func _seat_point(name: String, local: Vector3):
+	var j = rig.joints.get(name) if rig != null else null
+	if j == null or not is_instance_valid(j) or not (j.get_parent() is Node3D):
+		return null
+	return (j.get_parent() as Node3D).global_transform * (rig.rest_position(name) + local)
+
+
+## Design pixels a model unit spans in this view (its camera's framing at make): the flying
+## Enforcer's scale beside its docked self's (seat_unit_px). A floor view's camera is the floor's,
+## so nought there.
+func unit_px() -> float:
+	if _camera == null or not field.is_empty() or _camera.size <= 0.0:
+		return 0.0
+	return float(size.y) / density / _camera.size
 
 
 ## Show its machine's numbers on the model's count displays (the Cassowary's capacitor, a cell a
@@ -1122,14 +1184,16 @@ func _setup(chassis_id: String, maker: String) -> void:
 
 func _ready() -> void:
 	_frame_camera()
-	set_process(spin or sway or rig.alive())
+	set_process(spin or sway or steered or rig.alive())
 
 
 func _process(delta: float) -> void:
 	if _model == null:
 		return
 	_t += delta
-	if spin:
+	if steered:
+		_pivot.rotation = Vector3(deg_to_rad(steer_deg.x), deg_to_rad(steer_deg.y), deg_to_rad(steer_deg.z))
+	elif spin:
 		_pivot.rotation.y += SPIN_SPEED * delta
 	elif sway:
 		_pivot.rotation.y = deg_to_rad(yaw) + sin(_t * 0.9 + sway_phase) * sway_yaw * _sway_k

@@ -302,3 +302,83 @@ func test_the_bot_prices_the_field_the_lock_and_the_set_up() -> void:
 	Policy.make(Policy.GREEDY).play_round(s2, false)
 	assert_eq(s2.inverter_of(a2), s2.mechs[0], "the greedy lays the field on the 10")
 	assert_eq(a2.target, s2.mechs[0], "its pick on the Rhino")
+
+
+## The Enforcer on the skirmish's screen (EnforcerLayer), headless on its placeholder: docked until
+## the Rhino's weapon has landed on a Sprite, then out of the bay and round that Sprite; onto the
+## next Sprite its weapon lands on; a beat's hang over a Sprite that falls and home to dock; the
+## lock's spark on the Sprite it rings; and down with its machine.
+func test_the_screen_flies_the_enforcer_to_its_sprite_and_home() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(3)
+	sk.add_mech(db.make_mech("white_rhino"))
+	sk.add_mech(db.make_mech("badger"))
+	var ghouls := Unit.pack(1, "ghouls", Vector2i.ZERO, "marsh", 2, 4, "revenant")
+	var pack := db.foes_for(ghouls)
+	for f in pack:
+		f.hp = 300   # a gun's blow never fells one here
+		f.hp_max = 300
+	sk.add_foes(pack, ghouls)
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var layer: EnforcerLayer = s._enforcers
+	assert_true(layer != null and layer.has_drones(), "a drone for the Rhino")
+	var d = layer._drones[0]
+	assert_eq(d.state, EnforcerLayer.DOCKED, "docked as the fight opens")
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var gun := -1
+	for k in range(ms.die.faces.size()):
+		if ms.die.faces[k].is_weapon():
+			gun = k
+			break
+	assert_true(gun >= 0, "the Rhino's die carries a weapon")
+	ms.face_index = gun
+	var aims := sk.targets_for_face(ms, ms.face())
+	assert_true(aims.size() >= 2, "two Sprites in its reach")
+	var first: Foe = aims[0]
+	assert_true(s._use_die(0, first), "its weapon on the first")
+	assert_eq(sk.drone_of(ms), first, "the Enforcer's mark on it")
+	_run(layer, 0.1)
+	assert_eq(d.state, EnforcerLayer.DOCKED, "still docked while the blow lands")
+	_run(layer, 3.0)
+	assert_eq(d.state, EnforcerLayer.RING_ON, "out and round it once the blow has landed")
+	assert_eq(d.goal, first, "the Sprite it rings")
+	assert_true(d.node.visible, "drawn")
+	# The lock's spark on the Sprite it rings.
+	layer.zap(0, 0.0)
+	_run(layer, 0.05)
+	assert_true(d.zap_t >= 0.0, "the spark plays")
+	# Onto the next Sprite its weapon lands on.
+	var second: Foe = aims[1]
+	ms.assigned = false
+	ms.face_index = gun
+	assert_true(s._use_die(0, second), "its weapon on the second")
+	_run(layer, 3.0)
+	assert_eq(d.goal, second, "round the second")
+	assert_eq(d.state, EnforcerLayer.RING_ON, "ringing it")
+	# Its Sprite falls: a hang, then home.
+	second.hp = 0
+	_run(layer, EnforcerLayer.HANG * 0.5)
+	assert_eq(d.state, EnforcerLayer.HANG_ON, "a beat over the empty slot")
+	_run(layer, 3.0)
+	assert_eq(d.state, EnforcerLayer.DOCKED, "home and docked")
+	assert_false(d.node.visible, "the flying drone gone into the bay")
+	# Out again, and down with its machine.
+	ms.assigned = false
+	ms.face_index = gun
+	assert_true(s._use_die(0, first), "its weapon on the first again")
+	_run(layer, 3.0)
+	assert_eq(d.state, EnforcerLayer.RING_ON, "out again")
+	layer.machine_lost(0)
+	assert_eq(d.state, EnforcerLayer.FALLING, "the wreck drops it")
+	_run(layer, EnforcerLayer.FALL + 0.1)
+	assert_eq(d.state, EnforcerLayer.GONE, "and it goes out")
+	s.free()
+
+
+## Steps a layer's clock in frames.
+func _run(layer: EnforcerLayer, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		layer._process(1.0 / 30.0)
+		t += 1.0 / 30.0

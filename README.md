@@ -89,7 +89,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`,
+  - Pictures: `screenshot.gd`, `die_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
@@ -374,7 +374,7 @@ python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a ti
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
-python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns
+python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns
 
 # how often each foe special fires: every third starter trio against each domain's formation,
 # each boss and each hero alone, as built or with a condition named in OPENED read as true;
@@ -485,6 +485,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_PULSE_DEBUG      END TURN pulsing, on the map and in a fight (any run)
 #   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's armaments one at a time (any run)
 #   RIFTGATE_ACT_DEBUG        one foe after another lit as the acting foe (skirmish)
+#   RIFTGATE_DRONE_DEBUG      every White Rhino's Enforcer kept busy: out of the bay, round one Sprite after another with a zap each lap, home every fourth hop (skirmish)
 #   RIFTGATE_RAGE_DEBUG       every machine with a rage form (the Nemesis) opens each turn at its heat maximum, so it rages every turn (skirmish)
 #   RIFTGATE_PREY_DEBUG       the predator sense kept on (skirmish)
 #   RIFTGATE_PLAQUE_DEBUG     the plaque with one move name after another (skirmish)
@@ -546,6 +547,7 @@ godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -
 RIFTGATE_FIT="1:photosphere_lance,4:blazethrower" godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -- badger minerva fit.png front 480 480   # wearing swapped components on its mounts ("2:" bares one); RIFTGATE_FORM=<form> holds a form the model has
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/act_shot.gd -- badger minerva test_claw 1.4 claw.png front   # one act frozen 1.4 s in; "gait 0.5" a stride, "lose 3" its slump, "fire:spotting_flare 2.9" that weapon after it fires; RIFTGATE_HEAT=1 its heat glow at its maximum
 godot --path . --resolution 360x640 -s tools/gait_clip.gd -- clydesdale wainwright_sutler clip/clydesdale 8 front 480x400 trot   # a machine walking at its map pace, every frame a PNG; then ffmpeg -framerate 30 -i clip/clydesdale_%04d.png -pix_fmt yuv420p clydesdale.mp4
+RIFTGATE_TEAM=white_rhino,badger RIFTGATE_DRONE_DEBUG=1 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 360x640 -s tools/skirmish_clip.gd -- clip/drone 12 0,60,720,900   # the skirmish screen played, every frame a JPG (cropped to a design rect); then ffmpeg -framerate 30 -i clip/drone_%04d.jpg -pix_fmt yuv420p drone.mp4
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/fit_sheet.gd -- fit_sheet.png [polar_bear buzzard] [--cell 220]   # every machine's stock, then each class on all its mounts; run it after a model's mounts change
 # a proposal's look test (tools/lowforge/looks/, never content): built like a unit, rendered at a
 # set yaw and pitch, then its art/models/ files deleted again

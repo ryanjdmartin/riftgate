@@ -197,6 +197,8 @@ var _bg: HudBackdrop = null
 var _plaque: Plaque = null           # the other world's window: a foe's named move, announced
 var _plaque_debug_at := 0.0
 var _prey: PreyLayer = null          # the predator sense: the foes' ground dimmed, eyes on the foes looking away
+var _enforcers: EnforcerLayer = null # the White Rhino's drones in flight, over the foes and the machines (null for a squad with none)
+var _drone_back: Control = null      # and the far side of their rings, under the foes' views
 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
@@ -524,6 +526,11 @@ func _build() -> void:
 	_switch.tooltip_text = "Move the controls to the bottom" if controls() == "middle" else "Move the controls to the middle"
 	_place(_switch, Vector2(W - 12 - EYE * 2.0 - 8.0, EYE_Y), Vector2(EYE, EYE))
 
+	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
+	_drone_back = Control.new()
+	_drone_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drone_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_drone_back)
 	# Formation: six slot views, three massive views (hidden until needed). Ranks need no
 	# label; the back rank is the one behind.
 	for col in range(sk.columns):
@@ -703,6 +710,21 @@ func _build() -> void:
 		v.tapped.connect(_on_mech_tapped.bind(i))
 		v.double_tapped.connect(_on_mech_double_tapped.bind(i))
 		_mech_views.append(v)
+
+	# The White Rhino's Enforcer in flight (its Drone), over the foes and the machines, under the
+	# arrows, the chips and the panels: one for each machine that flies one.
+	_enforcers = EnforcerLayer.new()
+	_enforcers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_enforcers.back = _drone_back
+	_enforcers.foe_view = _foe_view_for
+	_enforcers.mech_view = func(k: int) -> UnitView: return _mech_views[k] if k < _mech_views.size() else null
+	_enforcers.mech_3d = func(k: int) -> MechView3D: return _mech_3d[k] if k < _mech_3d.size() else null
+	_enforcers.replaying = func() -> bool: return _replay_shade != null and _replay_shade.visible
+	add_child(_enforcers)
+	_enforcers.setup(sk)
+	if not _enforcers.has_drones():
+		_enforcers.queue_free()
+		_enforcers = null
 
 	# Bottom row: End turn bottom-left, Undo bottom-right, as the map's two are. There is no
 	# withdrawal (the long wall brief 3.5 and 7.5): a fight ends in the pack's fall or the
@@ -3169,6 +3191,7 @@ func _use_die(i: int, target, second = null) -> bool:
 			was[foe] = [fv, fv.look(), _home.get(fv, fv.position)]
 	var returns_before := sk.returned.size()
 	var spent: Face = sk.mechs[i].face()
+	var drone_on := sk.drone_of(sk.mechs[i]) if _enforcers != null else null   # the Sprite its Enforcer rings before the spend
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
 	var heat_before := _heats()
 	var booting_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> bool: return m.rebooting)
@@ -3301,6 +3324,12 @@ func _use_die(i: int, target, second = null) -> bool:
 				break
 	if not heat_hook.is_empty():
 		Sound.say_after(ends + (AFTER_DEATH if not dead.is_empty() else 0.0), heat_hook)
+	# The Enforcers move on the Resolve, once the use is done: none reads the fight again before the
+	# blows have landed. The lock's Suppress on the Sprite one rings sparks across as it lands.
+	if ok and _enforcers != null:
+		_enforcers.hold(ends + 0.15)
+		if spent != null and spent.drone_suppress and drone_on != null and drone_on.is_suppressed():
+			_enforcers.zap(i, landed)
 	# A split's halves step up where it fell (the Gel's, 25 October), and a foe getting back up
 	# stands again in its slot (26 October), in once the deaths have landed.
 	if ok:
@@ -4110,6 +4139,8 @@ func _land_death(mv: UnitView, maker: String) -> void:
 	# The kill's own beat (Ryan's go of 3 November): a machine drawn in 3D has its lit parts gutter
 	# out and its outline dim (MechView3D.lose), the wreck shown once they have.
 	var mi := _mech_views.find(mv)
+	if mi >= 0 and _enforcers != null:
+		_enforcers.machine_lost(mi)   # a White Rhino's Enforcer aloft drops with it
 	if mi >= 0 and mi < _mech_3d.size() and _mech_3d[mi] != null and is_inside_tree():
 		_mech_3d[mi].lose()
 		var tw := create_tween()

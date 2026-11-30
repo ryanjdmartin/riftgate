@@ -1,4 +1,4 @@
-"""Look tests for the White Rhino (Minerva, tier one, the lure tank: docs/briefs/minerva_lure_tank.md),
+"""Look tests for the White Rhino (Minerva, tier one, the lure tank: the bible's White Rhino row; its brief in git, git show c607809a:docs/briefs/minerva_lure_tank.md),
 on Ryan's notes of 27 November: "I think we should try a half-track for this one, it's not a
 silhouette we have yet, right? I can't tell looks without seeing them, so I'll need mock ups";
 "Make sure that the model isn't too on the nose for rhino, as with all models. It's tempting to

@@ -746,6 +746,18 @@ static func _machine_is(u, id: int) -> bool:
 ## 27 November: every weapon it uses on a Sprite moves the Enforcer to that use's target)? A weapon
 ## aimed at a Sprite, an area weapon's target included; never a weapon over every Sprite, never
 ## equipment (a debuff deals nothing).
+## Does this machine carry a Drone (the White Rhino's passive, any on_attack move_drone of its own)?
+## The skirmish's screen flies an Enforcer for each one that does (EnforcerLayer).
+static func flies_drone(u) -> bool:
+	if u == null:
+		return false
+	for m in live(u):
+		for eff in m.effects:
+			if str(eff.get("effect", "")) == "move_drone":
+				return true
+	return false
+
+
 static func moves_drone(u, face: Face, target) -> bool:
 	if face == null or not face.is_weapon() or face.reach == Face.Reach.EVERY_FOE or not (target is Foe):
 		return false

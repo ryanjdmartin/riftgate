@@ -617,6 +617,12 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   loses the HP besides.
 - **Lure**: every foe reached turns on the spender for the round, a felled one too. A move at
   every machine or at nobody holds no pick, so it has nothing to turn.
+- **Invert N** (the White Rhino's Polarity Inversion Field, Invert 2): its target gains N stacks
+  of Inverted Polarity naming the machine that laid it (below), as the hit resolves; a felled
+  target gains none, and a Ward turns it away. Where the Sprite may target that machine, its pick
+  turns to it at once, as a Lure turns one and never drawn, so the spend stays undoable: a move at
+  every machine or at nobody holds no pick, and a Sprite that stepped up this round has had its
+  round.
 - **Expose** (the Needletail's Fovea Designator, the Swallowtail's Spotting Flare, the Lammergeier's Lorentz Contractor): every foe reached
   gains Exposed 2, a felled one too, so it stands through the next round; a second Expose
   renews it to 2, never adds.
@@ -902,6 +908,29 @@ On a machine:
   mend passes it by unless its source is Phased. Two guards: the last foe standing does not
   fade, so a fight has a foe to end on, and a foe Phased already gains no wait, so none is out
   two rounds running, and its intent wears Phased's mark only on a round the fade would land.
+- **Inverted Polarity** (debuff, Invert's): its Sprite and the machine the field names are sealed
+  to each other, both ways. Only that machine reaches the Sprite: no other machine's die is
+  dropped on it, and nothing another machine aims elsewhere reaches it, an area, a bounce, a
+  Chain's arc, a needle's bolt or a Mine's blast. The Sprite reaches that machine and itself
+  alone: it picks that machine, its blow or special at every machine lands on that machine
+  alone, its swallow finds nothing (a swallow needs two machines it may take), and its own
+  side's rally, mend or Mine, and a Mine or a web on it, reach it alone. Its blows deal half,
+  rounded down, after every addition, its last act's included. A stack goes as its turn ends, so
+  Invert 2 holds the round it lands and the next; a second renews it to the larger count, never
+  adds. A Sprite sealed to one machine is out of every other's reach, so a second White Rhino's
+  field cannot land on it, and Phased adds to the seal: a unit reaches another where both rules
+  let it. With its machine wrecked the field goes at once and the Sprite is free; with its
+  machine Swallowed it holds. What the Sprite already carries is its own and acts on it as ever.
+  It is one of the team's marks: a Ward turns it away and a Sprite's Cleanse lifts it.
+- **The Enforcer** (the White Rhino's Drone, its passive): every weapon it uses on a Sprite moves
+  its Enforcer to that use's target once the use is done, a mark on the Sprite (Enforcer), one a
+  machine; an area weapon's moves it to its target, a weapon over every Sprite and equipment
+  leave it where it is, and so does a target the use felled. It docks again when its Sprite falls,
+  and goes with its machine's wreck. The Polarity Inversion Field's Resolve Suppresses the Sprite
+  the Enforcer is on, as any Suppress lands (an immunity, a Ward and a Numbed stack each stop it),
+  and nothing where the Enforcer is docked or on a Sprite its machine cannot reach. One of the
+  team's marks: a Ward keeps it off, the Enforcer staying where it was, and a Sprite's Cleanse
+  knocks it off.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as

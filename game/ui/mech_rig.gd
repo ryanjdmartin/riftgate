@@ -741,6 +741,12 @@ func _setup_ajar(aj: Dictionary) -> void:
 
 
 ## Where joint `jn` stands at rest, the ajar pose in (ajar_open's share of it).
+## A joint's position on its parent as the model was built (MechView3D.seat_px reads where a seat
+## rests whatever the joint is doing now).
+func rest_position(jn: String) -> Vector3:
+	return _rest_pos.get(jn, Vector3.ZERO)
+
+
 func home_position(jn: String) -> Vector3:
 	var slide: Vector3 = (ajar[jn][1] as Vector3) * ajar_open() if ajar.has(jn) else Vector3.ZERO
 	return _rest_pos[jn] + offset_of(slide)

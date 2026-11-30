@@ -3,7 +3,7 @@
 
 Ryan, 25 November: "It has a drone. setting the drone on a target entangles them together.
 Only the lure tank can target the entangled target, and the entangled target can only target
-the lure tank." The brief is docs/briefs/minerva_lure_tank.md.
+the lure tank." The brief is retired (git show c607809a:docs/briefs/minerva_lure_tank.md); the bible's White Rhino row holds the kit.
 
 The reboot is the rule (docs/rules.md, The reboot), so this plays it: a squad of three, a gun
 of 3 for 4 heat on a gauge of 12, a shield that takes a hit first and stays Broken until its

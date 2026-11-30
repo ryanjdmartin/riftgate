@@ -112,7 +112,8 @@ document's job and every command are in `README.md`.
   rules sweep's list for his marks, the Mole's kit and its move to tier two, the Echidna's kit,
   Chain's arcs flat, Godot 4.8-beta4) on his "The model is not finalized but the kit is good to
   test, so we can merge in now". A session's hangar publish runs
-  ahead of main (Pages).
+  ahead of main (Pages). `ccr-64b5deec-lunnff` holds the White Rhino ahead of main (its kit's
+  rounds from 25 November, its sixteen look rounds, its build of 30 November), to land on his word.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -268,7 +269,12 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider
   on what it aims at foes, its Aile Booster a Rapid lunge to Indirect; Duelist and Valkyrie its
   directions, the Parry the Duelist's capstone, its return on the next strike alone; its
-  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker). The Giant Petrel's kit, the Musk Ox
+  name and designation Ryan's, the Macaque "for now", Capuchin held for a gentler walker), and the
+  White Rhino, built 30 November on the same branch on his "Let's build it, animate it, and ship
+  it" (Minerva's tier-one tank: its Drone, a passive, moves its Enforcer onto every Sprite its
+  weapons are used on; its Integrated Polarity Inversion Field lays Invert 2, sealing a Sprite to
+  it both ways at half its blows, and Suppresses the Sprite the Enforcer is on; the Enforcer flies
+  over the field, `game/skirmish/enforcer_layer.gd`). The Giant Petrel's kit, the Musk Ox
   and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is his lean
   (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
@@ -531,8 +537,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    since 20 November; the Cassowary's redesign built 26 November, the Cottonmouth's and the
    Skua's branch rounds with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Giant Petrel, the Musk Ox) and the gunship, the tier-one
-   fronts (Minerva's White Rhino, its kit decided and planned in content on 27 November, the
-   bible's row: the turret, the hood mount and the twin-boom Drone his picks of 29 November, Q's prongs set in and pulled in his pick, round sixteen's sheet in its brief (the barrel two longer, the roof's comms and searchlight); an Aphelion tier one), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (`docs/briefs/refit_pass.md`): his word on the first battle's
    block, his marks on the flanks' second patrols, the stock
