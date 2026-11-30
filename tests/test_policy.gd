@@ -1228,9 +1228,9 @@ func test_greedy_swaps_to_bunch_foes_under_an_allys_spread() -> void:
 	sk._place(b, 0, 3)
 	sk._place(a, 0, 0)
 	var dingo: Skirmish.MechState = sk.mechs[0]
-	assert_true(Policy.bunching_score(sk, dingo, b, Vector2i(0, 1)) > 0.0, "b moved beside a: the Spread reaches both")
+	assert_true(pol.bunching_score(sk, dingo, b, Vector2i(0, 1)) > 0.0, "b moved beside a: the Spread reaches both")
 	assert_eq([b.rank, b.column, sk.front[3] == b, sk.front[1] == null], [0, 3, true, true], "read in a what-if, the foes put back")
-	assert_eq(Policy.bunching_score(sk, dingo, b, Vector2i(1, 3)), 0.0, "sent back alone it bunches nothing")
+	assert_eq(pol.bunching_score(sk, dingo, b, Vector2i(1, 3)), 0.0, "sent back alone it bunches nothing")
 	var best: Dictionary = {}
 	for o in pol.options_for(sk, 0):
 		if best.is_empty() or float(o["score"]) > float(best["score"]):
@@ -1242,7 +1242,7 @@ func test_greedy_swaps_to_bunch_foes_under_an_allys_spread() -> void:
 	sk.front[b.column] = null
 	sk._place(b, 0, 3)
 	assert_true(sk.assign(1, a), "the Sprayer spends first")
-	assert_eq(Policy.bunching_score(sk, sk.mechs[0], b, Vector2i(0, 1)), 0.0, "and a swap after it bunches for nobody")
+	assert_eq(pol.bunching_score(sk, sk.mechs[0], b, Vector2i(0, 1)), 0.0, "and a swap after it bunches for nobody")
 
 
 ## The boss mechanics for the bot (15 October; valued 22 October): a running Countdown's blow is
@@ -1801,3 +1801,49 @@ func test_the_bot_reads_each_foe_past_the_target_at_its_shapes_number() -> void:
 	Effects.stack(plain, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
 	var lost: float = pol.attack_score(sk, ms, dry, aim) + float(pol.damage_outcomes(sk, ms, charge, plain, Skirmish.AREA_ROW)[0][0]) - float(pol.damage_outcomes(sk, ms, dry, plain, Skirmish.AREA_ROW)[0][0]) - pol.attack_score(sk, ms, charge, aim)
 	assert_true(lost > 0.0, "the neighbour's Ablating eaten costs the ticks it would have dealt: %f" % lost)
+
+
+## The bot's read of a last act (Policy.last_act_cost) against the blow its fall lands: each blow
+## the engine's own on a machine (Skirmish.blow_on), so a Barrier standing takes it as it takes the
+## blow (the read's own copy once passed it by), and a shield takes its share first.
+func test_the_read_of_a_last_act_is_the_blow_that_lands() -> void:
+	for guard in ["bare", "barrier", "shielded"]:
+		var sk := Skirmish.new(1, 3)
+		var u := _mech("A", Die.single(Face.attack(40, I)), 10 if guard == "shielded" else 0, 100)
+		sk.add_mech(u)
+		var beast := Foe.make("gargantuan_king", 30, 20)
+		beast.on_death = {"blow": Foe.death_blow_from({"name": "Meteor", "factor": 1.0, "keywords": ["all"]})}
+		sk.add_foes([beast])
+		sk.begin()
+		sk.start_round()
+		if guard == "barrier":
+			Effects.grant_buff(u, "barrier", 1, "test", sk.round)
+		var read := Policy.last_act_cost(sk, beast)
+		var shield := u.shield
+		var hull := u.hull
+		assert_true(sk.assign(0, beast), "%s: the kill" % guard)
+		var lost := float(shield - u.shield) * Policy.SHIELD_LOSS_WEIGHT + float(hull - u.hull) * Policy.HULL_WEIGHT
+		assert_true(is_equal_approx(read, lost), "%s: the read %.2f, what the fall landed %.2f" % [guard, read, lost])
+
+
+## The bot's read of a Sprite's act on a Frame asks the engine's one question (Skirmish.turned_by): a
+## Rage turns a debuff away as a Ward does, and only a Ward turns a purge, which lays none.
+func test_the_bot_reads_a_sprites_act_through_the_one_question() -> void:
+	var sk := Skirmish.new(1, 3)
+	var u := _mech("A", Die.single(Face.attack(4, I)), 10, 100)
+	sk.add_mech(u)
+	var foe := Foe.make("revenant", 30, 5)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var curse := {"effect": "brittle", "value": 2}
+	var purge := {"effect": "dispel", "value": 2}
+	Effects.stack(u, Effects.STATUS["ricochet"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)   # a buff for a purge to take
+	assert_true(Policy.effect_cost(sk, foe, curse, ms) > 0.0, "a curse on a bare Frame costs")
+	assert_true(Policy.effect_cost(sk, foe, purge, ms) > 0.0, "and a purge")
+	Effects.stack(u, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+	assert_eq(Policy.effect_cost(sk, foe, curse, ms), 0.0, "a Rage turns the curse away, as the engine does")
+	assert_true(Policy.effect_cost(sk, foe, purge, ms) > 0.0, "and lets the purge land, which lays no debuff")
+	Effects.grant_buff(u, "ward", 1, "test", sk.round)
+	assert_eq(Policy.effect_cost(sk, foe, purge, ms), 0.0, "a Ward turns the purge away too")

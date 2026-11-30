@@ -1247,7 +1247,7 @@ func forecast(ms: MechState, extra_shield: int = 0) -> Dictionary:
 ## passive holds (a blank or a broken entry has nothing left to break). The forecast's read;
 ## the blow itself is _strike's.
 func destroys(f: Foe, ms: MechState) -> bool:
-	if f == null or not f.has_keyword(f.action, "destroy") or not _turned_by(ms, false).is_empty():
+	if f == null or not f.has_keyword(f.action, "destroy") or not turned_by(ms, false).is_empty():
 		return false
 	var showing := ms.face()
 	return showing != null and showing.kind != Face.Kind.BLANK and not Effects.no_destroy(ms.unit, showing)
@@ -1258,7 +1258,7 @@ func destroys(f: Foe, ms: MechState) -> bool:
 ## each against the shield the one before left. `walk`
 ## carries the shield and the Barrier from blow to blow, and from foe to foe for a caller
 ## walking every attacker: {"shield": int, "barrier": bool}, updated.
-## Returns each blow's arithmetic (_blow_on's).
+## Returns each blow's arithmetic (blow_on's).
 ## A purge its move lays before the blow (purge_ahead) is read as landed: the machine's
 ## buffs are held, purged for the reckoning and given back before this returns, and the walk
 ## carries the stacks taken (`purged`) to the foes after it.
@@ -1272,7 +1272,7 @@ func blows_on(ms: MechState, f: Foe, walk: Dictionary) -> Array:
 		walk["purged"] = purged
 		walk["barrier"] = bool(walk.get("barrier", false)) and Effects.has(ms.unit, "barrier")
 	for s in range(f.strikes()):
-		var r := _blow_on(ms, foe_blow(f), f, int(walk["shield"]), bool(walk.get("barrier", false)))
+		var r := blow_on(ms, foe_blow(f), f, int(walk["shield"]), bool(walk.get("barrier", false)))
 		if bool(r["barred"]):
 			walk["barrier"] = false
 		walk["shield"] = r["shield"]
@@ -1285,7 +1285,7 @@ func blows_on(ms: MechState, f: Foe, walk: Dictionary) -> Array:
 ## The stacks a foe's move purges from this machine before its blow lands (its `before`
 ## steps: the Pilgrim's knife, 18 November), nothing where a Ward turns a purge away.
 func purge_ahead(f: Foe, ms: MechState) -> int:
-	if f == null or ms == null or not _turned_by(ms, false).is_empty():
+	if f == null or ms == null or not turned_by(ms, false).is_empty():
 		return 0
 	var n := 0
 	for st in Foe.before_of(f.action):
@@ -1310,15 +1310,15 @@ static func _give_back(u, held: Array) -> void:
 	u.modifiers = mods
 
 
-## One foe's blow on a machine, the arithmetic the blow that lands (_damage_mech) and the
-## forecast's walk (blows_on) share, changing nothing: what the machine takes of `amount`
+## One foe's blow on a machine, the arithmetic the blow that lands (_damage_mech), the
+## forecast's walk (blows_on) and the bot's read of a last act (Policy._last_blow_cost) share, changing nothing: what the machine takes of `amount`
 ## (damage_taken, the striker read for its statuses, a plate that stands with the shield reading
 ## `shield`, the shield this blow meets), a Barrier standing (`barrier`) taking it whole if it deals
 ## anything, then the shield, the armour (the machine's and
 ## what it holds against the striker's rank) and the hull (_blow). Returns _blow's dictionary
 ## with `amount` (the blow as it arrives, before a Barrier) and `barred`. No blow of a foe's
 ## passes a shield or armour (Ryan, 15 November: "Sure, let's cut breach").
-func _blow_on(ms: MechState, amount: int, source: Foe, shield: int, barrier: bool) -> Dictionary:
+func blow_on(ms: MechState, amount: int, source: Foe, shield: int, barrier: bool) -> Dictionary:
 	var hot := Effects.hot_hits(ms.unit, ms.heat, ms.heat_max)   # a hit on it doubled past half its heat (the Whip Scorpion's)
 	var arrived := Effects.damage_taken(ms.unit, amount, source, false, true, maxi(0, shield)) * hot
 	var barred := arrived > 0 and barrier
@@ -3616,7 +3616,7 @@ func _strike(f: Foe, t: MechState) -> void:
 			f.hp = mini(f.hp_max, f.hp + dealt)
 			if f.hp > had:
 				log.append("%s drains %d" % [f.display_name, f.hp - had])
-		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and _turned_by(t, false).is_empty():
+		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and turned_by(t, false).is_empty():
 			# Destroy (Ryan, 15 November: "a boss-level rider, that destroys the visible face if it
 			# damages hull at all"), its hit's own (After Hit): any of the blow on the hull, past
 			# shield, armour and a Barrier, and the entry the die shows is destroyed; a Ward turns it
@@ -3638,7 +3638,7 @@ func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 	if landed <= 0 or not t.alive():
 		return
 	# A Ward or a Rage turns away every rider a foe's blows lay (each a debuff); the damage has landed.
-	var by := _turned_by(t)
+	var by := turned_by(t)
 	if not by.is_empty():
 		if _rides(f):
 			log.append("%s's %s turns %s's riders away" % [t.unit.display_name, by, f.display_name])
@@ -3961,9 +3961,9 @@ func expose_rider_lands(f: Foe) -> bool:
 
 
 ## A status a Sprite lays on a machine (every debuff of its riders and its moves): nothing where the
-## machine turns it away (_turned_by, the one question); true when it landed.
+## machine turns it away (turned_by, the one question); true when it landed.
 func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
-	if not _turned_by(t).is_empty():
+	if not turned_by(t).is_empty():
 		return false
 	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS[id])) != null
 
@@ -4069,7 +4069,7 @@ func driller_of(foe: Foe) -> MechState:
 ## the Mole. If 0 Momentum, remove and return to the Mole"; "The take 1 is a blow"): each foe carrying
 ## a drill's form gains what its tick lays (Applied Momentum's Brittle and the Pinned that holds it,
 ## the Glacial Mole's Cryo and Frozen, the Magma Mole's Ablate and the Seared that holds it), then
-## takes its plain blow (plain_blow_on: its Brittle adds, its armour and a Barrier from its last turn
+## takes its plain blow (_land_plain: its Brittle adds, its armour and a Barrier from its last turn
 ## take it, no Shock read), then the drill drains its machine's Momentum; at
 ## none the mark goes and the drill comes home. Before the opening, so the Pinned it lays holds the
 ## Brittle the opening would halve. A drilled foe that falls takes the mark with it. The drill's
@@ -4550,7 +4550,7 @@ func _finish_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits,
 ## deals 25% of its maximum HP, rounded up, to the enemy immediately behind"; "like the old storm
 ## petrel zap, but to all targets hit"): once the spend's hits have landed, every front-rank foe a
 ## blow of it damaged, felled or not, drives that share into the foe standing behind it, once a
-## spend, a plain blow (plain_blow_on): no keyword, through what the foe takes, its armour and its
+## spend, a plain blow (_land_plain): no keyword, through what the foe takes, its armour and its
 ## Barrier, before the death check. A massive foe fills its column: nothing stands behind it.
 func _shove(ms: MechState, f: Face, h: Hits) -> void:
 	var pct := Effects.shove_share(ms.unit)
@@ -5579,7 +5579,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 ## and stands"), or its Rage, a debuff (the Nemesis's, Ryan, 23 November: "Immune to all debuffs",
 ## a swallow's Swallowing among them); a `debuff` false is an act that lays none (a Destroy, a purge,
 ## a take). "" for nothing.
-static func _turned_by(ms: MechState, debuff := true) -> String:
+static func turned_by(ms: MechState, debuff := true) -> String:
 	if Effects.has(ms.unit, "ward"):
 		return "Ward"
 	if debuff and Effects.raging(ms.unit):
@@ -5587,10 +5587,10 @@ static func _turned_by(ms: MechState, debuff := true) -> String:
 	return ""
 
 
-## Whether a Sprite's move is turned away from this machine (_turned_by), told in the move's words
+## Whether a Sprite's move is turned away from this machine (turned_by), told in the move's words
 ## when it is.
 func _move_turned(f: Foe, ms: MechState, a: Dictionary, verb: String, debuff := true) -> bool:
-	var by := _turned_by(ms, debuff)
+	var by := turned_by(ms, debuff)
 	if by.is_empty():
 		return false
 	log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", verb)), ms.unit.display_name, by])
@@ -7344,8 +7344,8 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 		return   # no blow lands on a machine beyond its striker's reach: a Swallowed one, or a Phased one where the striker is not (its ticks and its overheat are its own, and land elsewhere)
 	# Buffs and debuffs on damage taken, before shield and armour, the striker read for its
 	# statuses; a Barrier takes the next blow that deals anything, whole, and is spent, a blow of
-	# nothing leaving it standing (Shocked's mirror): _blow_on, the forecast's arithmetic too.
-	var r := _blow_on(ms, amount, source, ms.unit.shield, Effects.has(ms.unit, "barrier"))
+	# nothing leaving it standing (Shocked's mirror): blow_on, the forecast's arithmetic too.
+	var r := blow_on(ms, amount, source, ms.unit.shield, Effects.has(ms.unit, "barrier"))
 	var brought := int(r["amount"])   # the blow as it arrives, for the round preview's incoming
 	var barred := bool(r["barred"])
 	if barred:
@@ -7383,7 +7383,7 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 
 ## Buckler Up (the Beam Buckler's, Ryan, 19 November: "half of all damage blocked by this machine
 ## this round"; 29 November: "Buckler up should proc on all forms of damage prevention, whatever
-## that might be"): what a blow's reductions kept off it (`r` is _blow_on's), the whole blow a
+## that might be"): what a blow's reductions kept off it (`r` is blow_on's), the whole blow a
 ## Barrier took, and what its armour took off what passed the shield, never its shield's soak ("I
 ## don't think people reading would consider shield to be damage prevention"), a stack of Parry a 2
 ## of it, rounded down the blow ("For every 2 damage prevented"), standing for its next weapon.
@@ -7401,7 +7401,7 @@ func _buckle(ms: MechState, r: Dictionary) -> void:
 ## Barrier, its shield and its armour as any hit, with no striker to read, Phased or not, the doom
 ## being its own; Buckler Up counts it, and Hull Damaged answers it.
 func _doom_hit(ms: MechState, amount: int, id: String) -> void:
-	var r := _blow_on(ms, amount, null, ms.unit.shield, Effects.has(ms.unit, "barrier"))
+	var r := blow_on(ms, amount, null, ms.unit.shield, Effects.has(ms.unit, "barrier"))
 	if bool(r["barred"]):
 		Effects.remove(ms.unit, "barrier")
 	_buckle(ms, r)

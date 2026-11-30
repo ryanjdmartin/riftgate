@@ -175,7 +175,7 @@ func test_a_golden_stagger_is_a_suppress_like_any() -> void:
 ## Each Sprite move that acts on a Frame, true where it lays a debuff: a Ward turns every one away
 ## (the rules, Ward: "no rider a foe lays lands on this machine ..., from a blow or from a move of
 ## its own"), a Rage every one that lays a debuff ("Immune to all debuffs"), a swallow's Swallowing
-## among them, and not a purge or a take, which lay none (Skirmish._turned_by, the one question).
+## among them, and not a purge or a take, which lay none (Skirmish.turned_by, the one question).
 const MOVES := {
 	"ablate": true, "doom": true, "brittle": true, "brittle_all": true, "sap_all": true,
 	"expose": true, "jam": true, "scorch_all": true, "corrupt_all": true, "swallow": true,

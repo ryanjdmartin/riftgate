@@ -88,8 +88,13 @@ a finding alone leaves the habit to grow the next one.
    needles and a passive's lays read through them; a spill is `plain_hit`; the Cryo cash every foe
    a weapon reaches. Each read is held to what lands by a sweep over every stock entry
    (`tests/test_pipeline.gd`, `tests/test_lays.gd`). A Mine's blast is the same plain hit, its
-   riders through the same reads. Still the bot's own: the salvo's arithmetic and a last act's
-   blow on the machines.*
+   riders through the same reads; a last act's blow on a machine is the engine's `blow_on` (the
+   hit's and the forecast's), a Barrier and a hot machine's doubled hits included; the swap's
+   bunching reads its area hits as the attack does (`damage_outcomes`), and the drill's tick through
+   `hit_taken`; whether a Sprite's act lands on a Frame is the engine's `turned_by` (a Ward or a
+   Rage), never the bot's own Ward check. The salvo has no copy left: it is a plain spend since
+   step 3, its price `ammo_price_of`. The bot's half done 30 November; the screen's (deaths and
+   returns, the unspent dice) is still its own.*
 3. **Hidden flags in place of arguments.** `_salvo_strike`, `_blast_strike`, the `_spend_*`
    three added today, `_strike_no`, `_holding_returns` cleared as a side effect, `_reinforcing`,
    and the pipeline's process-wide `recording` and `muted`. Each changes behaviour deep inside a
@@ -462,5 +467,7 @@ scheduled to regrow and then rise as well (no content pairs them).
    November, the mine's half going with the slot mines; nothing the engine plays changed, the
    Swap's gauges alone (Bug 16).*
 4. The bot's mirrors onto the engine's helpers, then a 30-seed run read as a direction against
-   the last, since the bot's valuations move.
+   the last, since the bot's valuations move. *Done 30 November (Root 2, above): the behaviour
+   trace's random fights byte for byte the same, its greedy ones moved where the Baboon fights,
+   and a direction and a 200-seed read on the Baboon's rows (`docs/measurements.md`).*
 5. Statuses as data, the Face, the dead code and the comments, in one pass each.

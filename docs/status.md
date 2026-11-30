@@ -159,7 +159,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1598 tests, 409,593 checks, green on Godot 4.8-beta4 (30 November, the bot's rider reads on the engine's). The runner fails a run
+- Tests: 1600 tests, 409,604 checks, green on Godot 4.8-beta4 (30 November, the bot's last copies on the engine's). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -569,7 +569,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    maintainable"): one reading of an entry in a fight (`entry_in_use`), a use in its events, a hit's
    riders in their landing order, every mark the team lays through one path (`Skirmish._lay`: the
    Ward asked there alone, the stun's and the Paradox's included), every act of a Sprite's on a Frame
-   through one question (`Skirmish._turned_by`: a Ward turns all, a Rage every debuff; both in
+   through one question (`Skirmish.turned_by`: a Ward turns all, a Rage every debuff; both in
    `tests/test_lays.gd`), one
    calculation of a hit for the die, the bot and the hit (`hit_number`, `hit_taken`), and the die
    and the bot held to what lands (`tests/test_pipeline.gd`);
@@ -582,9 +582,9 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    re-deal proper as a table in chat first, the component pass, what prices a round (parked
    on his word).
 4. **The skirmish code audit's structural steps** (`docs/skirmish_audit.md`): the bot's
-   mirrors onto the engine (its hit, its riders' reads, the spill and the blast done 29 and 30
-   November; the salvo's arithmetic and a last act's blow left), statuses as data, the Face, each
-   checked by the behaviour trace.
+   mirrors onto the engine (done 29 and 30 November: its hit, its riders' reads, the spill, the
+   blast, a last act's blow, a Sprite's act on a Frame; the screen's half still its own), statuses
+   as data, the Face, each checked by the behaviour trace.
    Then the 200-seed matrix on the desk machine, the first read of the roster as it stands.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
    next reads (the bible's pricing row); the heat session (`docs/briefs/heat_pillar.md`).
