@@ -1,7 +1,7 @@
 extends TestCase
 
 ## The reboot, the shield's and the heat's rule (Ryan, 13 November; folded in 15 November;
-## docs/briefs/refit_pass.md, section 22, has his words and the spec these tests follow line by
+## git show 0031c913:docs/briefs/refit_pass.md, section 22, has his words and the spec these tests follow line by
 ## line). Numbers are in tens; every piece here is synthetic.
 
 const L := Face.Reach.DIRECT

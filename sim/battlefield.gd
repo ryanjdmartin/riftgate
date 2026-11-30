@@ -202,7 +202,7 @@ static func sends_a_peak() -> int:
 ## laid by Battle.setup from content: ContentDB.graded_packs), it walks at its composition's pace,
 ## and it comes down onto its own stretch from above (_higher), so none runs along the wall. A
 ## hunting pack comes out of the rift every other peak from the second (`hunters`). Its numbers
-## are placeholders, his to set (docs/briefs/graded_tide.md). The form it retires: a cycle of the
+## are placeholders, his to set (docs/briefs/foes_line.md). The form it retires: a cycle of the
 ## tier's formations and patrols in turn from the rift and of its patrols from the tears, each to
 ## the wall it reached soonest, which gave no reason to leave the middle (his play of it).
 const BAND_RATING := [1, 2, 3, 2, 1]   # the wall's bands from one end to the other, each the rating that makes for it
