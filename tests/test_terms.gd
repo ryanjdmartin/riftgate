@@ -47,6 +47,10 @@ func test_every_term_the_list_shows_has_its_row_and_only_they() -> void:
 	assert_true(listed.size() > 50, "the keywords list holds its terms")
 	for id in listed:
 		assert_true(Terms.has(id), "%s, in the keywords list, has its icon and its colour" % id)
+	for k in Terms.ALIASES.keys():
+		assert_true(Terms.TABLE.has(str(Terms.ALIASES[k])), "%s reads as %s, a term the table holds" % [k, Terms.ALIASES[k]])   # a retired term leaves no alias behind
+	for k in Terms.ENTRY_MARKS.keys():
+		assert_true(Terms.TABLE.has(str(Terms.ENTRY_MARKS[k])), "an entry's %s mark reads as a term the table holds" % k)
 	for id in Terms.TABLE.keys():
 		assert_true(db.vocabulary.has(str(id)), "%s is a vocabulary term" % id)
 		assert_true(listed.has(str(id)) or str(db.vocabulary[str(id)].get("status", "")) != "implemented", "%s shows in the list" % id)

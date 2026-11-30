@@ -88,8 +88,9 @@ const TABLE := {
 
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
-## An engine status keyed apart from its term: a machine's Ablating, the Badger's hopper.
-const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed", "hopper": "hopper_property"}
+## An engine status keyed apart from its term: a machine's Ablating reading as the foe's, the
+## swallower's hold as the Swallowed it lays. Each reads as a term the table holds (a test).
+const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed"}
 
 ## Terms never matched in prose: names a shown text uses as a plain word in their place
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,
@@ -171,7 +172,7 @@ static func entry(id: String, db: ContentDB = null) -> Dictionary:
 
 
 ## The engine's status a status term names: its own id, or the engine's where an alias keys it apart
-## (the hopper's term, a machine's Ablating reading as the foe's).
+## (a machine's Ablating reading as the foe's).
 static func engine_status(term_id: String) -> String:
 	for k in ALIASES.keys():
 		if str(ALIASES[k]) == term_id and Effects.STATUS.has(str(k)) and not Effects.STATUS.has(term_id):

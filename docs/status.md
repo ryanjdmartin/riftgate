@@ -143,7 +143,7 @@ document's job and every command are in `README.md`.
   his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
   effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
   it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
-  the glossary (113 entries left), the Combat Translocator's swap mark kept on the die in the
+  the glossary (119 entries left), the Combat Translocator's swap mark kept on the die in the
   glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
   grant, number first; the
   compact line names reaches and keywords by their terms and sets each rule off by a dot; the
