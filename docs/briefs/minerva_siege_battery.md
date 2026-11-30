@@ -89,10 +89,9 @@ cooldown on the gun, the Power toward the next Charge kept through a shot, the l
 
 **Open**: each form's damage and heat (Claude's placeholders: the Penetrate shot a basic gun's pace,
 the second form a little under it, the lights the hottest); Power a roll, a buff and a Charge; the
-chassis's numbers, which no entry holds yet (its prototype is the look test below, round two:
-`docs/looks/minerva_siege2.png`, its mounts' place, A, B or C, and the rear half's height his to
-judge, the to-do's look line); its size and way of moving; the names (the gun's, its three forms',
-the lights'; Power and Aftershock are his).
+chassis's numbers, which no entry holds yet (its prototype is the look test below, round three on
+his B: `docs/looks/minerva_siege3.png`, his to judge, the to-do's look line); its size and way of
+moving; the names (the gun's, its three forms', the lights'; Power and Aftershock are his).
 
 ## His words (29 and 30 November)
 
@@ -219,6 +218,22 @@ two stacks at the tail, ladders, olive skirts and hazard tips. The turrets are b
 locked pieces and take no pin. His to judge: whether the rear half is still too tall, since
 superfiring sets its floor; A's width and its low front boxes among the road wheels; C's bow
 guns under the main guns; the front guns' overhang, about 41 past the tracks.
+
+His read of round two, 30 November: "Lets use B as our base. Center the mounts horizontally on the
+tread covers. Tighten up the front treads to the main body. The rear mounts can come more forward.
+We will want the turrets to be able to aim slightly upward for the Charge 2 shot, just raise the 4
+barrels as part of the animation."
+
+The third round (`docs/looks/minerva_siege3.png`, the module's `SHEET3`, the `mnlook_siege3_*`
+models) is round two's B on his notes: the front pods in to the hull, a tread's inner edge 3 off
+its side where it stood 10 off and its panel 1 off, on short arms; each hood and cradle on its
+panel's centreline, the hazard tip either side of a hood and behind a cradle; the rear cradles 20
+forward, in the rear pods' forward half; and the four barrels raised 12 degrees on the turrets'
+elevation joints, the pose the lights' shot takes (its act is the model's, judged running once the
+chassis lands; the still shows the pose). The rear pods stand where they were, so the H is
+narrower at the bow than at the stern. For the model round, Claude's note: the forward cradles now
+sit under the rear guns' sweep when the rear turret trains abeam, which the forward aim of a fight
+rarely asks of it, to check once its acts exist.
 
 ## Before 29 November
 

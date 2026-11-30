@@ -35,7 +35,17 @@ the panels but fixed and low at the plan's four outer corners, a hood a gun fire
 front panel and a canted cradle on each rear one; C, in the hull, a port in each corner of the
 bow and a casemate on each shoulder of the high deck. A mount a weapon fires through wears the
 classes' port forms (the Kite's and the Polar Bear's way). The front turret's roof is kept low
-and bare where the rear guns lie over it, so the rangefinder bar is the rear turret's alone."""
+and bare where the rear guns lie over it, so the rangefinder bar is the rear turret's alone.
+
+Third round, 30 November, on his notes: "Lets use B as our base. Center the mounts horizontally on
+the tread covers. Tighten up the front treads to the main body. The rear mounts can come more
+forward. We will want the turrets to be able to aim slightly upward for the Charge 2 shot, just
+raise the 4 barrels as part of the animation." So round two's B with the front pods in to the
+hull (their treads' inner edges 3 off its sides where they stood 10 off, their arms short), each
+hood and cradle on its panel's centreline, the rear cradles 20 forward (SHEET3, the mnlook_siege3_*
+models), and the four barrels raised 12 degrees on the turrets' elevation joints as the lights'
+shot will raise them (its act is the model's, to judge running once the chassis lands; the still
+shows the pose)."""
 
 import math
 
@@ -370,14 +380,18 @@ def _turret2(b, name, ty, deck, bar=True, antenna=False):
             b.prism("z", -14.0, ty - 27.0, zb + 26.0, 0.55, 26.0, "steel.dark", 4, "antenna")
 
 
-def _tank2(b, where):
+def _tank2(b, where, pod=None):
     """Round two's H-tank, the hull down between its treads, its four hardpoints fixed and off
     the tops of the panels: `where` is "flank" (a sponson on each pod's outer flank), "panel"
     (low on the panels, at the plan's outer corners) or "hull" (a port in each corner of the bow,
-    a casemate on each shoulder of the high deck)."""
+    a casemate on each shoulder of the high deck). `pod` builds the pods in place of round two's
+    (round three's)."""
     on_pods = where in ("flank", "panel")
     for (sx, sy), mount in zip(((-1.0, 1.0), (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)), MOUNTS):
-        _pod2(b, sx, sy, where if on_pods else None, mount)
+        if pod:
+            pod(b, sx, sy, mount)
+        else:
+            _pod2(b, sx, sy, where if on_pods else None, mount)
     # The hull: the low deck a lip over the panels, a blunt nose between the front pods; the
     # high deck a turret's height above it, its tail falling to the engine's grille.
     g0, g1 = TF + 32.0, TF + 50.0
@@ -470,8 +484,102 @@ def mnlook_siege2_beside(b):
 for _fn in (mnlook_siege2_a, mnlook_siege2_b, mnlook_siege2_c, mnlook_siege2_beside):
     _fn.maker = MN
 
+
+# ---------------------------------------------------------------- the third round
+
+PX3 = 55.0                        # round three's front pods in to the hull: a tread's inner edge 3 off its side (32), the panel's 1
+CRADLE3 = (-60.0, -42.0)          # the rear cradles along y, 20 forward of round two's
+RAISE3 = 12.0                     # the four barrels raised for the lights' shot, in degrees
+
+
+def _pod3(b, sx, sy, mount):
+    """Round three's track pod, round two's B on his notes: a front pod in to the hull on short
+    arms, a rear one where it stood; the hardpoint on the panel's centreline, a hood a gun fires
+    out of on a front pod and the canted cradle, brought forward, on a rear one."""
+    front = sy > 0
+    px = PX3 if front else PX
+    cx = sx * px
+    top = PH + PANEL
+    out = sx * (px + PW / 2.0)
+
+    def loft(sections, material, label):
+        b.loft(sorted(((sy * y, pts) for y, pts in sections), key=lambda s: s[0]), material, label)
+
+    def box(xa, xb, ya, yb, z0, z1, material, label):
+        (x0, x1), (y0, y1) = sorted((xa, xb)), sorted((sy * ya, sy * yb))
+        b.box(x0, x1, y0, y1, z0, z1, material, label)
+
+    loft([(P0, rect(cx, PW, 5.0, PH - 5.0)), (P0 + 8.0, rect(cx, PW, 0.0, PH)),
+          (P1 - 15.0, rect(cx, PW, 0.0, PH)), (P1, rect(cx, PW, 10.0, PH - 4.0))], "bore.tread", "tread")
+    for y, z, r in [(19.5, 11.0, 5.0)] + [(30.0 + 13.6 * k, 7.5, 6.0) for k in range(5)] + [(P1 - 9.0, 15.0, 6.2)]:
+        b.prism("x", out + sx * 0.7, sy * y, z, r, 2.6, "steel.dark", 8, "road_wheel", phase=math.pi / 8)
+        b.prism("x", out + sx * 1.2, sy * y, z, r * 0.42, 3.4, "steel.plate", 6, "wheel_hub")
+    loft([(P0 + 2.0, _chamfered(cx, PW + 4.0, PH - 0.5, top, 2.2)), (P1 - 24.0, _chamfered(cx, PW + 4.0, PH - 0.5, top, 2.2)),
+          (P1 - 5.0, _chamfered(cx, PW + 4.0, PH - 4.5, PH + 0.5, 2.2))], "steel.plate", "panel")
+    box(cx + sx * 4.0, cx + sx * 13.0, P0 + 8.0, P0 + 19.0, top, top + 0.9, "steel.panel", "panel_hatch")
+    for ya, yb in ((26.0, 47.0), (50.0, 71.0), (74.0, P1 - 16.0)):
+        box(out + sx * 0.4, out + sx * 3.2, ya, yb, 13.5, top - 1.5, "livery.livery2", "skirt")
+    # The arms to the hull, 2 into each side as round two's: a front pod's short, its tread close in.
+    ax, alen = (((32.0 + px - PW / 2.0) / 2.0), px - PW / 2.0 - 32.0 + 4.0) if front else (37.0, 14.0)
+    for y in (P0 + 24.0, P0 + 66.0):
+        b.prism("x", sx * ax, sy * y, 17.0, 5.5, alen, "steel.dark", 8, "arm", phase=math.pi / 8)
+    pin, shape, carries = mount
+    if front:
+        lx = cx - sx * 14.0
+        box(lx - 3.5, lx + 3.5, P1 - 23.5, P1 - 18.0, top - 1.5, top + 4.0, "steel.dark", "lamp_housing")
+        box(lx - 2.6, lx + 2.6, P1 - 18.0, P1 - 17.4, top - 0.4, top + 3.0, "amber.light", "lamp")
+        # The hood on the panel's centreline, still under the front guns' sweep (their barrels'
+        # undersides at 40.4), the hazard tip across the panel on either side of it.
+        hx = cx
+        b.loft([(60.0, _chamfered(hx, 13.0, top - 0.2, top + 5.6, 2.0)), (66.0, _chamfered(hx, 15.0, top - 0.2, top + 7.4, 2.4)),
+                (82.0, _chamfered(hx, 15.0, top - 0.2, top + 7.4, 2.4)), (85.0, _chamfered(hx, 13.0, top - 0.2, top + 6.6, 2.0))], "steel.panel", "hood")
+        b.box(hx - 7.8, hx + 7.8, 68.0, 72.0, top - 0.2, top + 5.2, "steel.stripe", "hood_band")
+        for xa, xb in ((cx - PW / 2.0 + 0.4, hx - 7.8), (hx + 7.8, cx + PW / 2.0 - 0.4)):
+            b.box(xa, xb, 73.0, 81.0, top, top + 0.5, "steel.stripe", "panel_tip")
+        _port(b, (hx, 85.0, top + 3.6), 3.5, depth=1.0)
+        b.stock(pin, (hx, 85.2, top + 3.6), shape, carries=carries, fits=HOOD)
+    else:
+        # The cradle on the panel's centreline, 20 forward of round two's, canted so what sits in
+        # it lofts over the tank; the hazard tip moved back behind it.
+        hx = cx
+        y0, y1 = CRADLE3
+        b.loft([(y0, [(hx - 9.0, top - 0.2), (hx + 9.0, top - 0.2), (hx + 9.0, top + 1.2), (hx - 9.0, top + 1.2)]),
+                (y1, [(hx - 9.0, top - 0.2), (hx + 9.0, top - 0.2), (hx + 9.0, top + 7.0), (hx - 9.0, top + 7.0)])], "steel.panel", "cradle")
+        for s in (-1.0, 1.0):
+            b.box(hx + s * 9.0 - 0.8, hx + s * 9.0 + 0.8, y0 + 1.0, y1 + 0.6, top - 0.2, top + 9.5, "steel.stripe", "cradle_cheek")
+        b.box(cx - PW / 2.0 + 0.4, cx + PW / 2.0 - 0.4, -82.0, -74.0, top, top + 0.5, "steel.stripe", "panel_tip")
+        cant = math.radians(18.0)
+        fwd = (0.0, math.cos(cant), math.sin(cant))
+        b.stock(pin, (hx, (y0 + y1) / 2.0 - 1.0, top + 4.2 + 7.4), shape, forward=fwd, carries=carries)
+
+
+def mnlook_siege3(b):
+    """Round three: round two's B, the front pods in to the hull, the four mounts centred across
+    their panels, the rear pair brought forward."""
+    _tank2(b, "panel", pod=_pod3)
+
+
+def mnlook_siege3_raised(b):
+    """Round three with its four barrels raised as the lights' shot will raise them, the pose
+    baked into the two elevation joints' rest."""
+    import bpy
+    mnlook_siege3(b)
+    for name in ("elev_front", "elev_rear"):
+        e = bpy.data.objects["joint_" + name]
+        e.matrix_basis = e.matrix_basis @ Matrix.Rotation(math.radians(RAISE3), 4, "X")
+
+
+def mnlook_siege3_beside(b):
+    """Round three's tank beside the Wild Boar, to scale."""
+    _beside(b, mnlook_siege3)
+
+
+for _fn in (mnlook_siege3, mnlook_siege3_raised, mnlook_siege3_beside):
+    _fn.maker = MN
+
 LOOKS = ["mnlook_siege", "mnlook_siege_posed", "mnlook_siege_beside",
-         "mnlook_siege2_a", "mnlook_siege2_b", "mnlook_siege2_c", "mnlook_siege2_beside"]
+         "mnlook_siege2_a", "mnlook_siege2_b", "mnlook_siege2_c", "mnlook_siege2_beside",
+         "mnlook_siege3", "mnlook_siege3_raised", "mnlook_siege3_beside"]
 
 SHEET = {
     "title": "The siege battery, first round, 15 November (look tests, not content)",
@@ -496,5 +604,17 @@ SHEET2 = {
         {"model": "mnlook_siege2_c", "label": "C, mounts in the hull", "views": _VIEWS2},
         {"model": "mnlook_siege2_beside", "label": "B beside the Wild Boar, to scale", "views": ["codex", "above", "front"]},
         {"model": "mnlook_siege", "label": "Round one, for the height", "views": ["side", "front"]},
+    ],
+}
+
+SHEET3 = {
+    "title": "The siege battery, third round, 30 November (look tests, not content)",
+    "out": "docs/looks/minerva_siege3.png",
+    "cell": (380, 380),
+    "rows": [
+        {"model": "mnlook_siege3", "label": "Round three", "views": _VIEWS2},
+        {"model": "mnlook_siege3_raised", "label": "Barrels raised", "views": ["codex", "side", "front"]},
+        {"model": "mnlook_siege3_beside", "label": "Beside the Wild Boar", "views": ["codex", "above", "front"]},
+        {"model": "mnlook_siege2_b", "label": "Round two's B", "views": ["codex", "above"]},
     ],
 }
