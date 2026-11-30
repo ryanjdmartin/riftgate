@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 208 implemented, 5 planned, 0 idea.
+Status: 207 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -95,7 +95,7 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 | **Suppressed** | Resolve: Each Sprite hit gains Suppressed. | implemented, listed with Suppressed |
 | **Brittle** | Resolve: Each unit hit gains {N} Brittle per hit. | implemented, listed with Brittle |
 | **Sapped** | Resolve: Each Sprite hit gains {N} Sapped per hit. | implemented, listed with Sapped |
-| **Volatile Gas** | Resolve: Apply {N} Volatile Gas per hit to each Sprite hit. | implemented, out of the keywords list |
+| **Volatile Gas** | Resolve: Each Sprite hit gains {N} Volatile Gas per hit. | implemented, out of the keywords list |
 | **Chain** | Resolve: All Sprites with Shocked lose {N} HP. | implemented |
 | **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round. | implemented |
 | **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
@@ -104,7 +104,7 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 | **Corrupted** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
-| **Invert** | Resolve: Apply {N} Inverted Polarity to the target. | implemented, out of the keywords list |
+| **Invert** | Resolve: The target gains {N} Inverted Polarity. | implemented, out of the keywords list |
 
 ## Status
 
@@ -381,7 +381,6 @@ Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phas
 
 | Term | Codex | Status |
 |---|---|---|
-| **Immune** | Immune to the effect named on the chip. | implemented, out of the keywords list |
 | **Drain** | After Hit: Heal HP equal to the Hull damage dealt. | implemented, out of the keywords list |
 | **Timid** | Attacks only while carrying a Buff, or with a Buff announced for it. | implemented, out of the keywords list |
 | **Swallow** | Round End: The target gains {N} Swallowed. | implemented, out of the keywords list |
@@ -454,7 +453,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Instant** (implemented): Ryan, 12 November: "the rapid no cooldown pieces change to a new keyword: Instant (reroll after use, can land on itself)". Every Instant piece carries a limiter, which the validator holds content to: a cooldown, heat, Volatile or a shield cost, or the store a charged form spends; a piece locked on a stepping die has the cylinder's odds (the Spin-Up's), and a piece Instant only while its machine rages has its heat (the Nemesis's Knuckles of Fury). An entry is Rapid or Instant, never both.
 - **Jammed** (implemented): Disable until 15 November (Ryan: "Rename to Jammed"); the rider follows the pattern, Jam lays Jammed.
 - **Destroy** (implemented): No foe carries it (Ryan, 15 November: "This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does.
-- **Immune** (implemented): Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something." Content: immune on a foe, suppress or disrupt, each true or the id of a move of its own, immune while it is its move. Three carriers since 17 November, on his yes to the bench's rows: the Pilgrim, Suppress, whose dread is that it keeps coming; the Obsidian Tyrant, Disrupt while Firestorm is its move, and the Ruby Colossus, Disrupt while Ultima is its move, the moves that are their fights (a gather each until the wind-ups went, 29 November). A session's draft, his to write.
 - **Drain** (implemented): The Vampire Lord's (30 October), its bite and, below half, a drain at every machine. The genre's word (Drain), and the soft counter section 2 asks for: Ablating never stops healing. The hull alone, so the shield answers it: a drain of shield and hull walled the slowest trio at every HP tried, the shield, its answer to every blow, doing nothing against the heal. A rider on its blows until 16 November, and the unit's own Ability since, on Ryan's mark of 15 November ("This should be moved to an ability on the unit since it's on every attack. Like the Nob"): a chip on the foe, every blow of its, and no word on the blow. The text is a session's draft, his to write.
 - **Timid** (implemented): Ryan, 20 November: "goblins only attack when they have any buff, or are predicted to get one" and "If a goblin is getting a shield from its peer in the intent, it should queue an attack". The foes announce in the order they strike, so a goblin reads the moves already out ahead of it, never one after it. The name is his (20 November: "Rename Safety in Numbers to Timid"); the text a session's draft.
 - **Swallow** (implemented): Floraison's (30 October). The rounds, 1 to 3, are the move's, and no damage lands on the machine while it is held. The early release (31 October, Ryan agreeing Claude's lean): a quarter of the swallower's HP lost since the swallow, Clair Obscur's stagger in its smallest form, a round of the team's focus; the swallower loses nothing else, since a lost action on top would be a stun. A machine let go in the player's turn acts that round.

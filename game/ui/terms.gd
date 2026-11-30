@@ -83,7 +83,6 @@ const TABLE := {
 	"last_act": ["skull", "enemy"], "parts": ["parts", "enemy"],
 	"drain": ["heart", "enemy"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
 	"timid": ["shield", "enemy"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
-	"immune": ["lock", "guard"],   # a foe's own Ability (17 November): a Suppress or a Disrupt that never lands on it
 }
 
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.

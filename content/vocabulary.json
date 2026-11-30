@@ -343,7 +343,7 @@
    "id": "volatile_gas",
    "category": "keyword",
    "name": "Volatile Gas",
-   "codex": "Resolve: Apply {N} Volatile Gas per hit to each Sprite hit.",
+   "codex": "Resolve: Each Sprite hit gains {N} Volatile Gas per hit.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -487,18 +487,6 @@
    "design": {
     "holes": "No foe carries it (Ryan, 15 November: \"This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does.",
     "glossary": "Out of the keywords list until a Sprite carries it (none does; a boss-level rider, Ryan, 15 November). Its tip stays on its name."
-   }
-  },
-  {
-   "id": "immune",
-   "category": "foe",
-   "name": "Immune",
-   "codex": "Immune to the effect named on the chip.",
-   "status": "implemented",
-   "glossary": false,
-   "design": {
-    "holes": "Ryan, 15 November: \"not as a blanket for all bosses, but for ones who need it for their fight to actually do something.\" Content: immune on a foe, suppress or disrupt, each true or the id of a move of its own, immune while it is its move. Three carriers since 17 November, on his yes to the bench's rows: the Pilgrim, Suppress, whose dread is that it keeps coming; the Obsidian Tyrant, Disrupt while Firestorm is its move, and the Ruby Colossus, Disrupt while Ultima is its move, the moves that are their fights (a gather each until the wind-ups went, 29 November). A session's draft, his to write.",
-    "glossary": "Out of the keywords list: the bosses', the Pilgrim's and the Mole's own (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
    }
   },
   {
@@ -2661,7 +2649,7 @@
    "id": "invert",
    "category": "keyword",
    "name": "Invert",
-   "codex": "Resolve: Apply {N} Inverted Polarity to the target.",
+   "codex": "Resolve: The target gains {N} Inverted Polarity.",
    "status": "implemented",
    "glossary": false,
    "design": {
