@@ -6526,7 +6526,10 @@ func test_a_swallow_aimed_at_a_machine_phased_at_once_picks_again_as_any_attack(
 		assert_true(picked != null and picked != sk.mechs[0], "the swallower's pick moves off it, as any foe's does (a squad of %d)" % squad)
 		sk.end_round()
 		assert_false(Skirmish.is_swallowed(sk.mechs[0]), "the machine that faded is not taken (a squad of %d)" % squad)
-		assert_eq(Skirmish.is_swallowed(picked), squad == 3, "the machine its pick moved to is, while another stands in its reach (a squad of %d)" % squad)
+		# The last machine in the fight is the one a swallow spares, its reach aside (Ryan, 30 November:
+		# "last in the fight should be last in the fight, not last in reach"): the Phased machine stands in
+		# the fight, so in a squad of two the one its pick moved to is taken too.
+		assert_true(Skirmish.is_swallowed(picked), "the machine its pick moved to is, the Phased one still in the fight (a squad of %d)" % squad)
 
 
 func test_a_longer_countdown_holds_its_pick_and_a_suppress_holds_its_blow() -> void:
