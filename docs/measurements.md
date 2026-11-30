@@ -13393,3 +13393,15 @@ Read: the squads stand level. The Baboon alone may sit a little lower, about two
 its old read counted none of its own Sap toward its Paradox, and the new one counts every stack the
 rule counts, so the bot spends its Sap more for a meter that, alone, trips less often than the read
 hopes. A direction for the bot's weight on the Paradox, worth a 200-seed read before a number moves.
+
+**The 200-seed read** (`tools/balance.gd -- --seeds 200 --policies greedy --rows baboon`, every pack,
+20,200 fights a tree, before `2a296456`, after `99dbce53`): the Baboon alone 32.4% before, 30.1%
+after. Three cells moved twenty points or more, each far past what 200 seeds allow by chance: the
+Sandworm 65 to 42, the Magma Elemental 81 to 57, the Storm Cat 78 to 36, all three single foes. The
+pick share says why: the Redshift Emitter (its Sap) 8% of its spends before, 18% after, taken from
+the Rivet Gun (19% to 16%), the Ankle Mortar (18% to 15%) and the Laser Carbine (24% to 23%).
+
+Read: the read is the rule's now, and the bot spends Sap for the Paradox it feeds, at the price of
+damage. Against a lone large foe that trade loses: whether the bot weighs a Paradox's trip too
+high (its share of a knock-out, at the foe's threat, against a foe whose stun resist strips the
+later trips) is the bot's own question, no rule's.
