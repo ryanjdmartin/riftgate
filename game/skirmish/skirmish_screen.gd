@@ -9,15 +9,16 @@ extends Control
 ##               under each foe its intent (fantasy icon and number) and its statuses
 ##   log         every event at full strength, scrollable, the new lines typing in; double-tap for it full screen;
 ##               the intent eye at its right, in the black between the two grounds
-##   dice        tap to lock, hold to see every face, drag onto a target to spend; the wide
-##               Reroll sits right under them, before or after attacking
+##   dice        a double-tap shows the whole die at its live numbers and a hold alone locks (23
+##               November); a drag of the crosshair onto a target spends; the wide Reroll sits
+##               right under them, before or after attacking
 ##   mechs       gauges hugging the sprite, warning chips under it: shield break, component
 ##               risk, wreck, overheat; the gauges pulse where they are about to change
 ##   bottom      End turn bottom-left, asking first over unspent dice; Undo bottom-right
 ##
-## No names on screen. Kinetic faces roll when they land and the number flashes over the
-## target. Hold a unit for numbers, statuses and arrows, a die for every entry and what
-## applies to it. Double-tap a unit for its codex entry.
+## No names on screen. A hit's number flashes over the target as it lands. Hold a unit for
+## numbers, statuses and arrows, a die for every entry and what applies to it. Double-tap a unit
+## for its codex entry.
 ##
 ## The enemy's turn is replayed blow by blow at the ENEMY PACE setting, the struck mech's
 ## gauges stepping down as each lands, before the next round's dice show or the outcome
@@ -1125,7 +1126,7 @@ func _place(c: Control, pos: Vector2, sz: Vector2) -> void:
 	add_child(c)
 
 
-## A filled, non-interactive readout tag such as "RND 01 // POOL 02".
+## A filled, non-interactive readout tag such as "LOG // EVERY EVENT".
 func _tag(text: String, size_px: int, mono: bool) -> HudButton:
 	var t := HudButton.new(text)
 	t.filled = true

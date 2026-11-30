@@ -27,8 +27,12 @@ extends RefCounted
 ##   3. multiplies, every source multiplied
 ##   4. floors and caps (min_damage; a stat never below zero)
 ##   5. overrides (set_reach): the shortest-lived source wins, then the latest granted
-## In an attack, the number (with what heat fired or the target's missing hull adds) comes
-## first, from the skirmish, so the pipeline's adds and multiplies come last.
+## In an attack the number comes first, from the skirmish (what the firer prints into it: Vents
+## all's heat, the shield a cannon fires); then this pipeline (attack): the entry's own multiplies
+## of the printed number (a finish, a double), the adds (Empowered, the zap, a coating's bite), the
+## multiplies (a heat scale, a full store) and the floor; then the foe's own reads, flat (its
+## missing hull, the stacks a consumer eats: Skirmish.hit_number); and last what the foe takes
+## of it (damage_taken: Brittle's add, Shocked's double, a Barrier, its armour).
 ##
 ## Stacking. A modifier has stacks (one by default). Granting the same id in the same scope
 ## again adds stacks instead of a second copy; an add is worth its value per stack, a
@@ -534,7 +538,7 @@ const STATUS := {
 	# armour"), an add before the multiplies (a Shocked foe takes a strike aimed at it plus Brittle, doubled) and
 	# before its armour comes off (the bible's armour row); equipment's blow stays nothing
 	# (damage_taken). The stacks halve at the end of each round, rounded down (Empowered's
-	# clock: Skirmish.end_round halves a foe's), so a sprayer feeding three a round settles near
+	# clock: Skirmish.end_round halves a foe's), so a piece feeding three a round settles near
 	# six and a boss never ramps. The clock is this entry's decay, read where Brittle is laid, by
 	# the bot and by the hold (stacks_next_round), so the stock pass's loop can read a stack a
 	# round against it (Ryan's question, 22 October).
@@ -874,8 +878,6 @@ const HOLDERS := {"brittled": "pinned", "ablating": "seared"}
 const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## target_status: the foe struck carries any mark the team lays (TEAM_MARKS; Numbed and its own buffs never count).
 ## ally_present: another live machine is in the fight (the unit's `allies`, kept by the skirmish).
-## A `tag_<tag>` condition reads the component's tags (10 October: a tag never carries a rule of
-## its own; a passive may read one its machine's stock carries, the Badger's melee).
 ## target_no_intent (the funnel-web's Ambush, 18 October): the foe struck shows no intent on this
 ## machine, as the HUD draws its arrow (Foe.intent_on): aimed at another machine, Suppressed, or
 ## on a special that acts on nobody in particular; a gathering countdown and a blow at every
@@ -884,10 +886,11 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## is taking carries the status the effect's `status` names (any of the team's marks when it names
 ## none). Read by damage_taken alone, which is handed the striker; every other static query
 ## has no striker, so the condition never holds there. A status the engine lacks never holds.
-## target_unhurt and target_half (the Kite's opener and its lock's finish, 11 November): the foe
-## the blow is aimed at stands at its full HP, or at half its HP or less. Read as the hit judges
-## the foe, as the die is spent, never between its strikes (the spend hands the HP it judged in
-## `ctx`; a forecast reads the foe's own).
+## target_unhurt (the Kite's opener, 11 November): the foe the blow is aimed at stands at its full
+## HP. Read as the hit judges the foe, as the die is spent, never between its strikes (the spend
+## hands the HP it judged in `ctx`; a forecast reads the foe's own). Its lock's finish is the
+## entry's own rule (Face.finisher), as a reach's is its `entry` and a tag's its piece: the reach
+## and tag conditions no piece ever read went on 30 November (the audit's Unused list).
 ## shield_up (the Storm Petrel's plate, built 30 October): the machine's own shield stands, read
 ## on the shield as it is before the blow (damage_taken's `shield` when a forecast walks its blows).
 ## sealed (the Polar Bear's Lockdown, 9 November): the machine wears its seal (is_sealed), so a
@@ -900,7 +903,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## instead?"): the blow is its spend's first by the strike order, its first strike's on its target
 ## (the skirmish says so in `ctx`), so an add on the next strike lands on that blow alone and on
 ## none of its area's; a forecast of the entry's number reads it as no first blow.
-const SUPPORTED_WHEN := ["reach_direct", "reach_indirect", "target_status", "self_status", "ally_present", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "target_half", "shield_up", "sealed", "weapon", "first_blow"]
+const SUPPORTED_WHEN := ["target_status", "self_status", "ally_present", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
 ## Effects that are bonuses (a destroyed component keeps them) rather than abilities.
@@ -1412,7 +1415,7 @@ static func supports(trigger: String, effect: String) -> bool:
 
 
 static func supports_when(when: String) -> bool:
-	return when.is_empty() or SUPPORTED_WHEN.has(when) or (when.begins_with("tag_") and when.length() > 4)
+	return when.is_empty() or SUPPORTED_WHEN.has(when)
 
 
 # ---------------------------------------------------------------- lifetimes
@@ -1508,8 +1511,7 @@ static func _fires(trigger: String) -> bool:
 	return SUPPORTED_EFFECTS.has(trigger)
 
 
-## Does an effect's `when` hold for the component in hand? Reach conditions read the
-## effective reach, so a reach condition follows a component a passive's set_reach moved.
+## Does an effect's `when` hold for the component in hand?
 ## `target` is the foe an attack is aimed at, for conditions on it; null outside an attack.
 ## `ctx` carries what a what-if reads in place of the unit's own: the shield a forecast's blow
 ## meets ("shield"), for shield_up.
@@ -1537,10 +1539,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 			# the blow meets, before it lands.
 			var own = ctx.get("shield", u.get("shield"))
 			return own != null and int(own) > 0
-		"reach_direct":
-			return face != null and effective_reach(u, face) == Face.Reach.DIRECT
-		"reach_indirect":
-			return face != null and effective_reach(u, face) == Face.Reach.INDIRECT
 		"target_status":
 			# Any status the team put on it, or the one named, at least so many stacks (a gate's:
 			# the Suppression Battery's on Brittle, the Backdraft Charge's on 2 Ablating; 22 October).
@@ -1555,9 +1553,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 		"target_unhurt":
 			# The foe stands at its full HP as its hit judged it (the Kite's opener, 11 November).
 			return target != null and target.get("hp_max") != null and int(ctx.get("hp", target.hp)) >= int(target.hp_max)
-		"target_half":
-			# The foe stands at half its HP or less as its hit judged it.
-			return target != null and target.get("hp_max") != null and int(ctx.get("hp", target.hp)) * 2 <= int(target.hp_max)
 		"attacker_status":
 			return target != null and target.get("modifiers") != null and carries_status(target, str(eff.get("status", "")))
 		"ally_present":
@@ -1577,9 +1572,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 			# Ryan, 26 November: Deadeye's "If Sustained Recoil is 3 or more", Quickdraw's Rapid while
 			# it carries Spun Up), read as the use is committed.
 			return u.get("modifiers") != null and stacks_of(u, str(eff.get("status", ""))) >= maxi(1, int(eff.get("stacks", 1)))
-	var w := str(eff.get("when", ""))
-	if w.begins_with("tag_"):
-		return face != null and face.tags.has(w.substr(4))
 	return false
 
 
@@ -3904,15 +3896,12 @@ static func effect_text(eff: Dictionary) -> String:
 		"on_foe_killed": lead = "for each foe that falls in its fight: "
 		"on_damage": lead = "after a spend of its weapons that damaged a foe: "
 	match str(eff.get("when", "")):
-		"reach_direct": lead += "direct attacks: "
-		"reach_indirect": lead += "indirect attacks: "
 		"target_status":
 			# The status named, where one is (the Polar Bear's Lockdown: foes carrying Cryo), else any.
 			var want := str(eff.get("status", ""))
 			lead += ("foes carrying %s: " % str(STATUS[want]["name"])) if STATUS.has(want) else "foes carrying a status: "
 		"target_no_intent": lead += "foes showing no intent on this machine: "
 		"target_unhurt": lead += "unhurt foes: "
-		"target_half": lead += "foes at half their HP or less: "
 		"attacker_status":
 			var st := str(eff.get("status", ""))
 			lead += "blows from foes carrying %s: " % (str(STATUS[st]["name"]) if STATUS.has(st) else (st.capitalize() if not st.is_empty() else "a status"))
@@ -3969,7 +3958,7 @@ static func explain(u, face: Face) -> Array[String]:
 				# A condition on the target is shown as a rule (its lead says when), since
 				# the row has no target in hand.
 				var w := str(eff.get("when", ""))
-				var on_target := w in ["target_status", "target_no_intent", "target_rank", "target_unhurt", "target_half"]
+				var on_target := w in ["target_status", "target_no_intent", "target_rank", "target_unhurt"]
 				if w == "target_rank" and not str(eff.get("reach", "")).is_empty():
 					on_target = effective_reach(u, face) == Face.reach_from_name(str(eff["reach"]))   # the Ram Frame's read: Direct entries only
 				if _usable(u, m, name) and (on_target or _holds(u, eff, face)):

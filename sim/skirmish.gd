@@ -1,29 +1,35 @@
 class_name Skirmish
 extends RefCounted
 
-## The dice skirmish. Mechs have no positions. Enemies stand in a two-rank, four-column
+## The dice skirmish. Machines have no positions. Foes stand in a two-rank, four-column
 ## formation, a pack what its eight slots hold: nothing steps into a kill's slot (no
 ## reinforcement inside a fight, Ryan, 6 November). The rules are docs/rules.md's.
 ##
 ## Round loop:
 ##   start_round()       a reboot's recovery, what cooling and regen are granted, roll every live
-##                       mech's die, telegraph foe intents
-##   reroll([...])       up to REROLLS_PER_ROUND times, any subset of unspent mech dice,
-##                       before or after spending others: a low damage roll is information;
-##                       a reroll always lands on a different face (see Die.reroll)
-##   assign(i, target)   spend a mech's face on a foe (attacks) or a mech (shield, vent);
-##                       a kill clears its slot at once; a decided fight ends at once
-##   end_round()         the player's turn ends: a machine's Ablating takes its points, the
-##                       shield first, and loses a stack, Scorched goes, then heat over the cap
-##                       burns hull; then foes act, each after its own ticks, the dead are cleared, mech statuses tick, a
-##                       part due grows back in its corpse's slot, outcome is checked
+##                       machine's die, telegraph the foes' intents and their picks among their own
+##   reroll([...])       up to REROLLS_PER_ROUND times, any subset of unspent dice, before or
+##                       after spending others: a low number is information; a reroll always
+##                       lands on a different entry (see Die.reroll)
+##   assign(i, target)   spend a machine's entry on a foe (a weapon or a debuff) or on a machine
+##                       (a shield, a vent or a buff: the Integrated pieces that are one); the
+##                       death check runs as the hits land, and a decided fight ends at once
+##   reboot_mech(i)      a machine that has spent nothing gives its turn to a reboot: its shield
+##                       drops at once and its heat with it, and both are whole as the next round
+##                       opens (the rule of the shield and of heat, below)
+##   end_round()         the player's turn ends: a machine's Ablate takes its points, the shield
+##                       first, and loses a stack, Scorched goes, then heat past the maximum burns
+##                       hull; then the foes act, each after its own ticks, the dead are cleared,
+##                       the machines' statuses tick, a part due grows back in its corpse's slot,
+##                       and the outcome is checked
 ##   can_withdraw()      false: there is no withdrawal (the long wall brief 3.5); a fight ends
 ##                       in the foes' fall or the team's
 ##   undo()              takes back the last spend or reroll, in the order made, back to the
 ##                       last roll (the round's, a reroll's draw, a spend's own); the screen's
 ##                       fight keeps the snapshots (keeps_undo); can_undo(), undo_depth()
 ##
-## The player's damage is in fives, everything else in tens. Nothing rolls but the dice.
+## Every number is flat and small (the basics deal 3 for 4 heat; a stack is a point). Nothing
+## rolls but the dice.
 
 enum State { SETUP, ROUND_START, ASSIGN, DONE }
 enum Outcome { NONE, VICTORY, DEFEAT, WITHDRAWN }   # WITHDRAWN is never produced since the long wall brief 3.5 (there is no withdrawal); kept for the saves and the runners' tallies
@@ -732,25 +738,6 @@ func escort_left(sq: Unit) -> int:
 	return n
 
 
-## The foes of a pack this fight killed, for the salvage the battle tallies ("a kill is a
-## kill", the bible): its own that are gone, a pack's strength less its survivors or a boss
-## unit's fallen commanders and escort, and every foe that joined it and fell for good (read
-## before the map takes the result, while its lineup and strength are still the ones it came
-## with).
-func kills_for(sq: Unit) -> int:
-	var n := 0
-	for cid in kills_by_type(sq).keys():
-		n += int(kills_by_type(sq)[cid])
-	return n
-
-
-func any_assigned() -> bool:
-	for m in mechs:
-		if m.assigned:
-			return true
-	return false
-
-
 ## There is no withdrawal (the long wall brief 3.5; Ryan, 6 November: "what if there's just NO
 ## withdrawal? Tactical options get removed, obviously, but it does simplify things a huge
 ## amount"): a fight ends in the foes' fall or the team's, at every state.
@@ -808,13 +795,13 @@ static func hopper_fill_of(u, f: Face) -> int:
 
 
 ## What one blow of an attack entry will deal, as the die shows it (decided 10 October, bible
-## section 5: the game does the arithmetic and the player reads it): [low, high], equal for a
-## flat entry. Without a target, every source that needs none: the pipeline's adds and
-## multiplies, the heat a vent-on-fire shot fires, a raised ceiling. Over a foe, what it deals
-## to that foe: its missing hull, conditions on it (a status it carries), what it takes (its
-## Brittle, a point a stack on a weapon's blow; a Guarded core's nothing) and its armour off the
-## blow. A shock is left out, the foe's own chip, and spent by the first blow of many.
-## `f` is the entry as this machine's passives make it (shown_face); [0, 0] for no attack.
+## section 5: the game does the arithmetic and the player reads it): one flat number. Without a
+## target, every source that needs none: the pipeline's adds and multiplies, what Vents all fires
+## and the zap a cannon pays, its heat scale. Over a foe, what it deals to that foe: its missing
+## hull, conditions on it (a status it carries), what it takes (its Brittle, a point a stack on a
+## weapon's blow; a Guarded core's nothing) and its armour off the blow. A shock is left out, the
+## foe's own chip, and spent by the first blow of many.
+## `f` is the entry as this machine's passives make it (shown_face); 0 for no attack.
 ## A split entry's base (the Skua's Split-cycle Breech, Ryan, 7 November: "base weapon damage is
 ## halved"; "the spirit of buffs and riders is they happen after"): the number and what the entry
 ## prints from its firer, divided by the split before the firer's modifiers, rounded down and never
@@ -2346,7 +2333,7 @@ func _split(f: Foe, at_rank: int = -1, at_col: int = -1) -> void:
 ## finds near `at_col`, its round over (Foe.fresh). False when there is no room, and it is not
 ## placed.
 func _step_up(n: Foe, at_col: int) -> bool:
-	var slot := _split_slot(n, 0, at_col)
+	var slot := _split_slot(n, at_col)
 	if slot.y < 0:
 		return false
 	n.fresh = true
@@ -2359,7 +2346,7 @@ func _step_up(n: Foe, at_col: int) -> bool:
 ## Where a split's arrival steps up: the slot of its rank in the column the foe fell from, then
 ## the nearest column with that slot empty, the left on a tie (a massive arrival a whole empty
 ## column). (-1, -1) when there is no room, or nowhere it fell from.
-func _split_slot(n: Foe, _at_rank: int, at_col: int) -> Vector2i:
+func _split_slot(n: Foe, at_col: int) -> Vector2i:
 	if at_col < 0 or at_col >= columns:
 		return Vector2i(-1, -1)
 	var want := 1 if n.prefers_back and not n.is_massive() else 0
@@ -6356,7 +6343,7 @@ func _muster(ms: MechState, points: int) -> void:
 		log.append("%s: a muster ready (%d)" % [ms.unit.display_name, (have + add) / per])
 
 
-# ---------------------------------------------------------------- mines
+# ---------------------------------------------------------------- the Mine
 
 ## A Mine's riders (Ryan, 9 November: "mines combine into one large hit with all keywords
 ## combined"; "the mine should take the entire result of the spend, then apply it"): {stacks,
@@ -6648,6 +6635,8 @@ func _detonate(ms: MechState, target: Foe) -> void:
 	_blow_mine(mine, 0 if target.is_massive() else target.rank, target.column, target.is_massive(), target.display_name, target)
 
 
+# ---------------------------------------------------------------- what a spend sets off: the tallies, the triggers, the primers, a piece's own grants and forms
+
 ## One attack's share of the reach tally (the runner's; the game never reads it).
 func _tally_reach(reach: int, dealt: int, aimed_back: bool, heat: int) -> void:
 	var k := str(Face.REACH_NAMES.get(reach, reach))
@@ -6747,6 +6736,8 @@ func _turn_offhand(ms: MechState) -> void:
 
 
 
+
+# ---------------------------------------------------------------- the marks and the stun: the needles, a strike's return, the spill, the Paradox, Lure and Disrupt
 
 ## The machine whose Sonic Needles lay this status (Effects.needle_rule: the echidna's, Ryan, 20
 ## November), the first in the team's order still in the fight; null when none does, and the
@@ -7055,6 +7046,8 @@ func disrupt_next(foe: Foe) -> Dictionary:
 	return next
 
 
+# ---------------------------------------------------------------- the gauges: a cleanse, shield, heat and the overheat's burn
+
 ## The cleanse keyword on a shield or vent component: whoever it was spent on loses every
 ## cleansable status (a foe's jam, Corrupted, Ablating, Scorched), and the log says which.
 func _cleanse_with(ms: MechState, who: MechState, f: Face) -> void:
@@ -7235,6 +7228,8 @@ func _note_break(ms: MechState) -> void:
 		log.append("%s's %s goes with its shield" % [ms.unit.display_name, name])
 
 
+# ---------------------------------------------------------------- the reboot
+
 ## Whether machine `mech_index` may give its turn to a reboot now (Ryan, 13
 ## November: "they have had to 'spent nothing' to smash the Reboot button"): on the player's
 ## turn, alive and in the fight, its die unspent and nothing spent by it this turn, whatever
@@ -7367,6 +7362,8 @@ static func reboot_piece_at(ms: MechState) -> int:
 			return k
 	return -1
 
+
+# ---------------------------------------------------------------- a piece's own store or form: a charge, a rage, a burrow
 
 ## One weapon hit on the charged store (the Cassowary's Sustained Recoil): full, it is consumed
 ## whole, the hit doubled (_hit reads the same walk); short of full, it gains a stack.
@@ -7514,6 +7511,8 @@ func _recover(ms: MechState) -> void:
 	ms.unit.shield = ms.unit.shield_max
 	log.append("%s is back: shield %d" % [ms.unit.display_name, ms.unit.shield])
 
+
+# ---------------------------------------------------------------- a blow on a machine and what it sets off
 
 ## The overheat's what-if (Ryan, 30 October), on the component whose spend took the gauge past
 ## its maximum this turn and left it there (`idx`, MechState.hot_entry): none when a status's
@@ -7665,6 +7664,8 @@ func _injure_entry(ms: MechState, idx: int) -> String:
 	return "destroyed"
 
 
+# ---------------------------------------------------------------- whom a foe's move picks
+
 ## Whom a foe strikes (Ryan, 17 November, after Slice and Dice: "random, don't overkill, and a
 ## spattering of 'target highest HP' and 'target lowest HP'"), for a move aimed at one machine:
 ## any machine, drawn level, unless the move carries a word for whom it goes for (Foe.AIMS): the
@@ -7737,7 +7738,7 @@ func _repick(f: Foe) -> MechState:
 	return null if live.is_empty() else live[0]
 
 
-# ---------------------------------------------------------------- formation
+# ---------------------------------------------------------------- the death check
 
 func _clear_dead() -> void:
 	_break_fields()

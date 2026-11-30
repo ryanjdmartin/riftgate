@@ -2105,7 +2105,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: act_again is a buff's: an ally whose die is spent acts again" % where)
 	if fd.has("charged"):
 		_validate_charged(where, kind, fd["charged"], errs)
-	# The Musk Ox's pieces (21 October): a refund, the salvo, random targets, a reload.
+	# The Musk Ox's pieces (21 October): a refund, the whole magazine as a price, a reload (its spray and random targets of October are gone, below).
 	if fd.has("ammo_per_foe_hit") and (kind != "attack" or int(fd["ammo_per_foe_hit"]) <= 0):
 		errs.append("%s: ammo_per_foe_hit is an attack's, a weapon's or a debuff's: the ammo back for every foe its blows reach, a positive number" % where)
 	if fd.has("spends_magazine") and (kind != "attack" or not (fd["spends_magazine"] is bool)):
@@ -2575,8 +2575,6 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		var when := str(eff.get("when", ""))
 		if not Effects.supports_when(when):
 			errs.append("%s: passive condition '%s' is not implemented by the engine" % [where, when])
-		elif when.begins_with("tag_") and not TAGS.has(when.substr(4)):
-			errs.append("%s: condition '%s' reads a tag outside the working set (%s)" % [where, when, ", ".join(TAGS)])
 		if when == "attacker_status" and eff.has("status"):
 			# The status named may be the engine's or one the vocabulary drafts (the Prairie
 			# Dog read Brittle from 19 to 21 October, before Brittle was built): a drafted status never holds, so the
@@ -2629,10 +2627,10 @@ const SHAPES := ["barrel", "twin_barrel", "rack", "dish", "none"]
 const SHAPE_NONE := "none"
 
 ## The tags a component may wear (the working set, decided 10 and 12 October; the stock pass's
-## validator list, 22 October): build flavour shown in the codex, never a rule of their own. A
-## module or a passive reads one through a `tag_<tag>` condition, the screen's lunge reads
-## `melee` (on a piece with no firing class and no tag that crosses the field: a shotgun fires), and the Cottonmouth's
-## drum adds `ballistic` to the shot it fires. The old internal
+## validator list, 22 October): build flavour shown in the codex, never a rule of their own. The
+## screen's lunge reads `melee` (on a piece with no firing class and no tag that crosses the
+## field: a shotgun fires), and the Cottonmouth's drum adds `ballistic` to the shot it fires; no
+## passive reads one (the tag condition went on 30 November, no piece having read it). The old internal
 ## filing tags (kinetic, energy, single, support and the rest) are retired; the stock pass's
 ## landing assigns these by each piece's fantasy.
 const TAGS := ["ballistic", "missile", "beam", "plasma", "flame", "arc", "blade", "melee"]

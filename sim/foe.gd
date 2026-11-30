@@ -167,12 +167,6 @@ func on_field() -> bool:
 	return rank >= 0
 
 
-## Pick this round's action by weight from every action, no conditions read. The skirmish
-## narrows the list first (`choose_from`); this is the plain roll.
-func choose_action(rng: RandomNumberGenerator) -> void:
-	choose_from(actions, rng)
-
-
 ## Pick this round's action by weight from the moves given. One move needs no roll.
 func choose_from(legal: Array, rng: RandomNumberGenerator) -> void:
 	if legal.is_empty():
