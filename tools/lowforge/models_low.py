@@ -2739,6 +2739,547 @@ def echidna(b):
 echidna.maker = "minerva"
 
 
+# ------------------------------------------------------------------ the White Rhino
+
+# The White Rhino (TI-36W Threat Isolation Carrier): Minerva's tier-one tank, the lure tank of its
+# brief (docs/briefs/minerva_lure_tank.md), built from round sixteen of its look rounds
+# (tools/lowforge/looks/rhino_looks.py's mnlook_rhino_q16, _pronged_rhino drawn with _PRONGS["q12"];
+# docs/looks/minerva_white_rhino18.png), and its Enforcer on its own (white_rhino_drone). The helpers
+# are that module's, ported here as _rhino_*; the look module keeps its own, so every round it
+# records still rebuilds as Ryan saw it.
+
+RHINO_FIELD = "amber.tesla"   # the Polarity Inversion Field's lit cores, strips and focus slot (the look's FIELD)
+RHINO_LENS = "amber.lit"      # the Enforcer's lens
+RHINO_PORT_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.7), "twin_barrel": ("twin_barrel_round", 0.7), "dish": ("dish_port", 0.7)}
+RHINO_HOOD_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.6), "twin_barrel": ("twin_barrel_round", 0.6), "dish": ("dish_port", 0.6, -2.0)}   # the Kite's nose mount's
+RHINO_RING = (0.0, -14.0, 34.0)   # the turret's ring on its barbette: its yaw joint
+RHINO_ROWS = [(-40.0, 45.0, 47.4, 4.0), (-35.0, 51.0, 51.8, 5.0), (-8.0, 51.0, 51.8, 5.5), (4.0, 51.0, 51.8, 6.0), (11.0, 47.0, 48.0, 5.0)]   # the turret's rows (y, width, top, chamfer), level over its bustle
+RHINO_ROOF = 51.8                        # the turret's level top, the prongs' tops with it
+RHINO_PRONG = (12.5, 14.0, 38.8, 51.8)   # each prong's middle across, its width, its foot and its top
+RHINO_TAPER, RHINO_TIP = 19.5, 35.0      # where each prong starts to draw down, and its shoe (round sixteen: "the barrel two longer")
+RHINO_COILS = ((3.0, 6.5), (9.0, 12.5))  # its windings, eight and a half into the turret (Ryan: "The actual inset at 8.5 is good")
+RHINO_BAY = (-19.5, 9.5, 12.5, 11.0)     # the Enforcer's bay: its middle along y, half its width and its length, its depth (_rhino_bay)
+RHINO_DOCK = 1.15                        # the docked Enforcer's scale
+RHINO_RISE = RHINO_BAY[3] - 1.4          # the platform's rise, its pad level with the roof
+RHINO_RUN = 8.8                          # how far each pocket door runs into the turret's body
+RHINO_DROP = 19.0                        # how far the docked Enforcer's seat drops as the flying one takes over, out of sight under the bay's floor with the platform up
+
+
+def _rhino_lerp_row(rows, y):
+    """A row of numbers at `y`, between the rows either side of it (each row's first is its y)."""
+    for ra, rb in zip(rows, rows[1:]):
+        if ra[0] <= y <= rb[0]:
+            t = (y - ra[0]) / (rb[0] - ra[0])
+            return tuple(p + (q - p) * t for p, q in zip(ra, rb))
+    raise ValueError("no row at %s" % y)
+
+
+def _rhino_slab_z(b, z0, z1, outline, material, label):
+    """A plate cut to a plan `outline` of (x, y) points and extruded up from z0 to z1."""
+    ring = [(x, -y) for x, y in outline]
+    area = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1] for i in range(len(ring)))
+    if area < 0.0:
+        ring.reverse()
+    return _beam(b, (0.0, 0.0, z0), (0.0, 0.0, z1), ring, ring, material, label)
+
+
+def _rhino_minervan(b, cutting, face, alpha, width, height, slats, tag, out=2.0, proud=0.6):
+    """A Minervan vent on a face that rises `alpha` degrees toward the front (90 a rear face, 0 a top,
+    less than nothing a face that falls toward the front): the dark housing standing `out` of the face
+    at `face`, its stripe rim, its heavy louvres a little open, heat banked in its floor (Ryan, 29
+    November: "Make sure you're making vents into real Minervan vents"). `out` nothing and `proud` small
+    sink it flush, the rim alone a little over the face. Returns (its heat part, its louvres), as
+    _minerva_vents does each of its own."""
+    a = math.radians(alpha)
+    o = (face[0], face[1] - math.sin(a) * out, face[2] + math.cos(a) * out)
+    heat = "vent_heat_" + tag
+    return heat, _vent(b, cutting, o, alpha, width, height, slats, "louvre_%s_" % tag, 10.0, 60.0, proud=proud, heat=heat)
+
+
+def _rhino_core(b, cx, y, cz, r, tag):
+    """One of the field's faces, looking forward from `y`: a plate ring, a lit core in it, a dark stud at
+    its middle, each labelled after `tag` (tag_ring, tag_core, tag_stud)."""
+    b.prism("y", cx, y + 0.4, cz, r, 0.8, "steel.plate", 8, tag + "_ring", phase=math.pi / 8)
+    b.prism("y", cx, y + 0.8, cz, r * 0.74, 0.8, RHINO_FIELD, 8, tag + "_core", phase=math.pi / 8)
+    b.prism("y", cx, y + 1.3, cz, r * 0.2, 0.7, "steel.dark", 6, tag + "_stud")
+
+
+def _rhino_running_gear(b):
+    """The half-track's running gear, set wide under the rear body (Ryan, 29 November: "Make sure the rear
+    section is either the same width as the front, or slightly more"): a track unit under each side from
+    -45 to 6, its front run climbing to its sprocket, four road wheels on its face, and its armour, a
+    fender ledge over it and every skirt plate steel with the livery on raised panels down them (the same
+    day: "Can the livery stripes on the outer treads be raised armour panels like on the guns?"), a tail
+    lamp on the fender's back; the steered front axle and its two heavy wheels, each on its own axle
+    (wheel_l, wheel_r) so it rolls on the move, turning clear inside its boxed shoulder. None of it rides
+    the chassis: the hull lists between the track units, sinking behind one fender, as it dies. Returns
+    the wheels' joints and their radius, for the gait."""
+    ty0, ty1, tx, tw, th = -45.0, 6.0, 25.5, 17.0, 19.0
+    wy, wr, ww, wx = 33.0, 12.5, 12.0, 25.5
+    f0, f1, sk, fy = 29.5, 35.9, 34.5, 16.5
+    for s in (-1.0, 1.0):
+        cx = s * tx
+        b.loft([(ty0, rect(cx, tw, 5.0, th - 5.0)), (ty0 + 6.0, rect(cx, tw, 0.0, th)), (ty1 - 8.0, rect(cx, tw, 0.0, th)),
+                (ty1, rect(cx, tw, 6.0, th - 2.0))], "bore.tread", "tread")
+        for i in range(4):
+            y = ty0 + 9.0 + i * (ty1 - ty0 - 18.0) / 3.0
+            b.prism("x", cx + s * (tw / 2.0 + 0.2), y, 6.5, 4.4, 1.2, "steel.dark", 8, "road_wheel", phase=math.pi / 8)
+        b.box(min(s * f0, s * f1), max(s * f0, s * f1), -44.0, fy, 19.0, 21.6, "steel.plate", "fender")
+        for i, (y0, y1) in enumerate(((-44.0, -30.0), (-32.0, -18.0), (-20.0, -6.0), (-8.0, 9.0))):
+            xo = s * (sk - 0.3 + 0.4 * (i % 2))
+            b.box(min(xo, xo + s * 1.0), max(xo, xo + s * 1.0), y0, y1, 6.5, 19.4, "steel.plate" if i % 2 else "steel.panel", "skirt_plate")
+            if i % 2:
+                xq = xo + s * 1.0
+                b.box(min(xq, xq + s * 0.9), max(xq, xq + s * 0.9), y0 + 1.6, y1 - 1.6, 8.6, 17.4, "livery.livery2", "skirt_panel")
+        b.box(s * (f1 - 2.8) - 1.6, s * (f1 - 2.8) + 1.6, -44.8, -44.0, 19.3, 21.3, "amber.light", "tail_lamp")
+    b.box(-wx, wx, wy - 1.5, wy + 1.5, wr - 1.5, wr + 1.5, "steel.dark", "axle")
+    wheels = {}
+    for s, side in ((-1.0, "l"), (1.0, "r")):
+        with b.joint("wheel_" + side, (s * wx, wy, wr)):
+            _wheel(b, s * wx, wy, wr, ww, "wheel_front")
+        wheels["wheel_" + side] = wr
+    return wheels
+
+
+def _rhino_hull(b):
+    """The brute's lower works over the running gear, built wide: the frame, the hull over the tracks to
+    its deck at 30, the rear wall and its two Minervan vents, and the tow hook. Returns the rear vents
+    [(heat, louvres)]."""
+    hw, ww, vx, vw = 60.0, 50.0, 12.5, 20.0
+    b.loft([(-42.0, rect(0.0, 28.0, 8.0, 17.0)), (52.0, rect(0.0, 24.0, 8.0, 15.0))], "steel.dark", "frame")
+    b.loft([(-47.0, _chamfered(0.0, hw - 8.0, 16.0, 27.0, 3.0)), (-42.0, _chamfered(0.0, hw, 15.0, 30.0, 3.0)), (16.0, _chamfered(0.0, hw, 15.0, 30.0, 3.0))], "steel.panel", "hull")
+    wall = b.loft([(-48.0, rect(0.0, ww, 16.5, 28.0)), (-44.0, rect(0.0, ww, 16.5, 28.0))], "steel.panel", "rear_wall")
+    vents = _minerva_vents(b, [wall], (-vx, vx), -48.0, 22.3, width=vw, height=10.0, slats=4)
+    b.box(-3.0, 3.0, -49.8, -47.6, 10.0, 14.0, "steel.dark", "tow_hook")
+    return vents
+
+
+def _rhino_shoulder(b, s):
+    """A shoulder: the front wheel boxed in (a guard behind the tyre and one ahead of it, a fender plate
+    down its outer face) and a casemate standing on the box, its face at 43, a hatch and a periscope on
+    its roof, a lamp under its front."""
+    wy, wr, cx, w, y_face = 33.0, 12.5, 25.75, 15.5, 43.0
+    x, y0, y1 = s * cx, wy - 17.5, wy + 19.0
+    b.loft([(y0, rect(x, w, wr + 1.0, 27.5)), (y0 + 4.5, rect(x, w, 2.0 * wr + 1.0, 27.5)), (y1 - 7.0, rect(x, w, 2.0 * wr + 1.0, 27.5)),
+            (y1 - 2.5, rect(x, w, wr + 2.0, 25.5)), (y1, rect(x, w - 2.0, wr + 2.0, 19.5))], "steel.panel", "shoulder")
+    b.loft([(y0 + 1.0, _chamfered(x, w - 1.0, 27.5, 35.5, 3.0)), (y0 + 4.5, _chamfered(x, w, 27.5, 37.0, 3.5)), (y_face - 2.0, _chamfered(x, w, 27.5, 37.0, 3.5)),
+            (y_face, _chamfered(x, w - 0.6, 27.5, 36.0, 3.5))], "steel.panel", "casemate")
+    xo = x + s * (w / 2.0)
+    b.box(min(xo, xo + s * 1.4), max(xo, xo + s * 1.4), y0 + 2.0, y1 - 6.0, 16.0, 26.8, "steel.plate", "shoulder_fender")
+    b.box(min(xo + s * 0.2, xo + s * 1.7), max(xo + s * 0.2, xo + s * 1.7), y0 + 4.0, y_face - 3.0, 28.6, 32.6, "livery.livery2", "shoulder_band")
+    b.box(x - 2.6, x + 2.6, y1 - 0.2, y1 + 0.6, 15.4, 18.6, "amber.light", "lamp")
+    b.prism("z", x, wy - 5.0, 37.4, 3.6, 0.9, "steel.plate", 8, "casemate_hatch", phase=math.pi / 8)
+    b.box(x - 1.4, x + 1.4, wy + 2.0, wy + 4.0, 37.0, 38.0, "steel.dark", "periscope")
+
+
+def _rhino_embrasure(b, cx, cz, y, w=8.0, h=6.2, depth=4.5, t=1.7, hood=2.6):
+    """A square gun port standing out of a face at `y`: an armoured frame `t` thick round a dark mouth,
+    its hood carried further forward than its cheeks. Returns the socket on its floor."""
+    b.box(cx - w / 2.0, cx + w / 2.0, y - 0.2, y + 0.5, cz - h / 2.0, cz + h / 2.0, "bore.dark", "port_floor")
+    for sx in (-1.0, 1.0):
+        xc = cx + sx * (w / 2.0 + t / 2.0)
+        b.loft([(y - 0.5, rect(xc, t, cz - h / 2.0 - t, cz + h / 2.0 + t)), (y + depth, rect(xc, t, cz - h / 2.0 - t * 0.4, cz + h / 2.0 + t))], "steel.plate", "port_cheek")
+    b.box(cx - w / 2.0, cx + w / 2.0, y - 0.5, y + depth - 1.0, cz - h / 2.0 - t, cz - h / 2.0, "steel.plate", "port_sill")
+    b.box(cx - w / 2.0 - t - 0.5, cx + w / 2.0 + t + 0.5, y - 0.5, y + depth + hood, cz + h / 2.0, cz + h / 2.0 + t + 0.4, "livery.livery2", "port_hood")
+    return (cx, y + 0.8, cz)
+
+
+def _rhino_head(b):
+    """The head, carried low between the shoulders and forward of them, its tip at 54: the cab under a
+    heavy brow, a narrow slit in its glacis behind a post and over a sill, a blunt snout with a Minervan
+    vent each side of its top sunk level with it (Ryan, 29 November: "Sink the hood vents in so they're
+    more flush"), K's lip across its tip the vehicle's whole width ("I want the full-width bumper from
+    K") with two tow lugs, and the third mount coming out of the hood ("Hood mount yes"): a low armoured
+    hood on the snout's centreline, a round bore in its mouth, the bare mount (hp_3) in it, as the Kite's
+    nose mount is made. Returns the snout's vents [(heat, louvres)]."""
+    tip, lip_w = 54.0, 68.0
+    yb, yg = 33.0, 42.0
+    head = b.loft([(12.0, _chamfered(0.0, 36.0, 15.0, 33.0, 4.0)), (yb, _chamfered(0.0, 36.0, 15.0, 33.5, 4.0)), (yg, _chamfered(0.0, 34.0, 14.0, 25.5, 3.5)),
+                   (tip - 4.0, _chamfered(0.0, 33.0, 13.0, 23.0, 3.0)), (tip, _chamfered(0.0, 30.0, 13.0, 19.5, 2.5))], "livery.livery2", "head")
+    b.loft([(yb + 3.0, rect(0.0, 20.0, 28.6, 31.3)), (yb + 6.2, rect(0.0, 20.0, 25.8, 28.5))], "glass.glass", "slit")
+    b.loft([(yb + 2.6, rect(0.0, 2.2, 29.0, 32.0)), (yb + 6.6, rect(0.0, 2.2, 25.5, 28.6))], "steel.plate", "slit_post")
+    b.loft([(yb + 6.4, rect(0.0, 26.0, 25.6, 28.2)), (yb + 8.4, rect(0.0, 26.0, 24.0, 26.4))], "steel.plate", "slit_sill")
+    b.loft([(yb - 3.5, rect(0.0, 31.0, 33.3, 35.8)), (yb + 2.4, rect(0.0, 30.0, 31.5, 33.5))], "steel.plate", "brow")
+    ya, yc = yg + 1.0, tip - 4.6
+    fall = math.degrees(math.atan2(25.5 - 23.0, tip - 4.0 - yg))
+    ym = (ya + yc) / 2.0
+    zm = 25.5 + (ym - yg) * (23.0 - 25.5) / (tip - 4.0 - yg)
+    vents = [_rhino_minervan(b, [head], (s * 7.8, ym, zm), -fall, 6.6, min(yc - ya, 7.0), 3, "nostril_" + t, out=0.0, proud=0.25)
+             for s, t in ((-1.0, "l"), (1.0, "r"))]
+    ly = tip - 1.0
+    b.loft([(ly, rect(0.0, lip_w, 7.0, 16.0)), (ly + 3.0, rect(0.0, lip_w - 1.0, 7.5, 15.0)), (ly + 4.5, rect(0.0, lip_w - 4.0, 9.0, 13.5))], "steel.plate", "lip")
+    b.box(-lip_w / 2.0 + 1.5, lip_w / 2.0 - 1.5, ly + 0.3, ly + 2.6, 16.0, 16.6, "livery.livery2", "lip_band")
+    for s in (-1.0, 1.0):
+        b.box(s * 11.0 - 1.7, s * 11.0 + 1.7, ly + 3.6, ly + 6.4, 9.6, 12.8, "steel.dark", "tow_lug")
+    zl, yp, yl = 25.1, 47.0, 49.5   # the weapon's line, the mount point, the hood's lip
+    blister = b.loft([(42.0, _chamfered(0.0, 6.4, 24.4, 25.9, 0.6)), (45.0, _chamfered(0.0, 7.6, 23.4, zl + 2.9, 1.7)), (yl, _chamfered(0.0, 7.6, 22.4, zl + 2.9, 1.7))],
+                     "steel.plate", "hood_port")
+    b.cut([blister, head], (0.0, yp - 0.4, zl), (0.0, yl + 0.1, zl), 2.15, 8, phase=math.pi / 8)
+    _tube(b, (0.0, yp - 0.4, zl), (0.0, yl + 0.05, zl), 2.75, 2.1, 8, "steel.dark", "hood_port_bore", floor_depth=0.3, phase=math.pi / 8)
+    b.pin("hp_3", (0.0, yp, zl), scale=0.6, carries="", fits=RHINO_HOOD_FITS)
+    return vents
+
+
+def _rhino_drone_frame(o, k, lift=3.8):
+    """The Enforcer's own axes at `o` (where its feet stand) and scale `k`: P maps a point to the world,
+    S a spine section, plan a plan outline (mirrored by `s`)."""
+    ox, oy, oz = o
+    zr = oz + lift * k
+
+    def P(x, y, z):
+        return (ox + x * k, oy + y * k, zr + z * k)
+
+    def S(y, w, z0, z1, c):
+        return (oy + y * k, _chamfered(ox, w * k, zr + z0 * k, zr + z1 * k, c * k))
+
+    def plan(pts, s=1.0):
+        return [(ox + s * x * k, oy + y * k) for x, y in pts]
+
+    return ox, oy, zr, P, S, plan
+
+
+def _rhino_fan(b, cx, cy, zr, R, k, h=1.9, tag="", rotor=None):
+    """A fan in a shroud: an eight-sided band `h` deep (in the Enforcer's own units) with a livery lip
+    round its mouth, a dark floor, the hub and three blades, and a two-bar guard over them. `rotor`
+    names a joint for the hub and the blades, turning about up, so the fan can spin (b.spin)."""
+    n, zl = 8, zr + (h / 2.0 + 0.2) * k
+    for i in range(n):
+        a0, a1 = 2.0 * math.pi * i / n + math.pi / 8, 2.0 * math.pi * (i + 1) / n + math.pi / 8
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+        _beam(b, (cx + R * c0, cy + R * s0, zr), (cx + R * c1, cy + R * s1, zr), _sq(1.0 * k, h * k), _sq(1.0 * k, h * k), "steel.panel", "drone_shroud" + tag)
+        rl = R + 0.12 * k
+        _beam(b, (cx + rl * c0, cy + rl * s0, zl), (cx + rl * c1, cy + rl * s1, zl), _sq(0.7 * k, 0.42 * k), _sq(0.7 * k, 0.42 * k), "livery.livery2", "drone_lip" + tag)
+    b.prism("z", cx, cy, zr - h * k * 0.3, R - 0.2 * k, 0.25 * k, "bore.dark", 8, "drone_well" + tag, phase=math.pi / 8)
+    spin = b.joint(rotor, (cx, cy, zr), axis="yaw") if rotor else None
+    if spin:
+        spin.__enter__()
+    b.prism("z", cx, cy, zr - 0.05 * k, 0.8 * k, h * k * 0.75, "steel.dark", 6, "drone_hub" + tag)
+    for a in (0.3, 0.3 + math.pi * 2 / 3, 0.3 + math.pi * 4 / 3):
+        dx, dy = math.cos(a) * (R - 0.6 * k), math.sin(a) * (R - 0.6 * k)
+        _beam(b, (cx, cy, zr + 0.1 * k), (cx + dx, cy + dy, zr + 0.1 * k), _sq(0.85 * k, 0.2 * k), _sq(0.55 * k, 0.16 * k), "steel.plate", "drone_blade" + tag)
+    if spin:
+        spin.__exit__(None, None, None)
+    zg = zr + (h / 2.0 + 0.42) * k
+    for a in (math.pi / 4, -math.pi / 4):
+        dx, dy = math.cos(a) * R, math.sin(a) * R
+        _beam(b, (cx - dx, cy - dy, zg), (cx + dx, cy + dy, zg), _sq(0.28 * k, 0.26 * k), _sq(0.28 * k, 0.26 * k), "steel.dark", "drone_guard" + tag)
+
+
+def _rhino_eye(b, P, k, y, z, w=0.9):
+    """The Enforcer's lens, lit, on its nose."""
+    lx, ly, lz = P(0.0, y, z)
+    b.box(lx - w / 2.0 * k, lx + w / 2.0 * k, ly - 0.15 * k, ly + 0.3 * k, lz - 0.32 * k, lz + 0.32 * k, RHINO_LENS, "drone_lens")
+
+
+def _rhino_fork(b, P, k, x, y0, y1, z):
+    """The stun fork: two slender prongs carried forward past the nose, each from a sleeve."""
+    for s in (-1.0, 1.0):
+        _beam(b, P(s * x, y0 - 1.6, z + 0.1), P(s * x, y0, z), _sq(0.6 * k, 0.6 * k), _sq(0.45 * k, 0.45 * k), "steel.plate", "drone_fork_root")
+        _spike(b, P(s * x, y0, z), P(s * x * 0.85, y1, z - 0.3), 0.24 * k, "steel.dark", "drone_prong")
+
+
+def _rhino_skids(b, P, k, x, y0, y1, z_body, z_foot):
+    """Two slim skids, each on two raked struts, their toes turned up."""
+    for s in (-1.0, 1.0):
+        _beam(b, P(s * x, y0, z_foot), P(s * x, y1, z_foot), _sq(0.5 * k, 0.45 * k), _sq(0.5 * k, 0.45 * k), "steel.dark", "drone_skid")
+        _beam(b, P(s * x, y1, z_foot), P(s * x, y1 + 1.0, z_foot + 0.7), _sq(0.5 * k, 0.45 * k), _sq(0.4 * k, 0.35 * k), "steel.dark", "drone_skid_toe")
+        for y in (y0 + (y1 - y0) * 0.22, y0 + (y1 - y0) * 0.78):
+            _beam(b, P(s * (x - 0.7), y + 0.9, z_body), P(s * x, y, z_foot + 0.15), _sq(0.75 * k, 0.8 * k), _sq(0.65 * k, 0.65 * k), "steel.plate", "drone_strut")
+
+
+def _rhino_drone(b, o, k=1.0, flying=False):
+    """The Enforcer, the Askari-class Enforcement Drone, as the twin-boom (Ryan, 29 November: "I liked the
+    twin-boom drone the best"; of the pair, 28 November: "Where the main unit is brute force, the drone
+    has a little more finesse"): two fans hard against a narrow pod, an armoured chevron across their
+    front from the pod's nose, a boom back from each fan to a fin, a tailplane joining the two, a lit lens
+    on its nose, a stun fork carried forward past it and two slim skids under it. `o` is where its feet
+    stand, `k` its scale. `flying` (the Enforcer on its own, white_rhino_drone) turns each fan's hub and
+    blades on a joint of its own (fan_l, fan_r) and puts light at the fork's tips and an arc between them
+    for its zap, light alone and unseen at rest (b.beams). Returns those parts of light (none docked)."""
+    ox, oy, zr, P, S, plan = _rhino_drone_frame(o, k)
+    for s, t in ((-1.0, "_l"), (1.0, "_r")):
+        _rhino_fan(b, ox + s * 3.95 * k, oy + 0.5 * k, zr, 2.7 * k, k, 1.8, t, rotor=("fan" + t) if flying else None)
+        _rhino_slab_z(b, zr - 0.45 * k, zr + 0.6 * k, plan([(0.7, 6.4), (7.0, 1.9), (6.5, 1.0), (0.7, 5.0)], s), "steel.plate", "drone_chevron")
+        _rhino_slab_z(b, zr + 0.6 * k, zr + 0.82 * k, plan([(0.7, 6.4), (7.0, 1.9), (6.8, 1.5), (0.7, 5.9)], s), "livery.livery2", "drone_chevron_edge")
+        _rhino_slab_z(b, zr - 0.4 * k, zr + 0.5 * k, plan([(0.9, 5.0), (0.9, 3.2), (3.2, 3.2)], s), "steel.panel", "drone_gusset")
+        _beam(b, P(s * 3.95, -2.3, 0.1), P(s * 3.3, -8.2, 0.5), _sq(1.0 * k, 0.9 * k), _sq(0.65 * k, 0.6 * k), "steel.plate", "drone_boom")
+        _beam(b, P(s * 3.3, -6.9, 0.6), P(s * 3.3, -9.2, 2.1), _sq(0.3 * k, 1.7 * k), _sq(0.22 * k, 0.8 * k), "livery.livery2", "drone_fin")
+    b.loft([S(-4.0, 1.4, -1.5, 0.8, 0.35), S(0.8, 2.0, -2.0, 1.2, 0.5), S(5.2, 1.9, -1.9, 0.7, 0.5), S(7.4, 1.2, -1.6, -0.2, 0.3),
+            S(8.8, 0.6, -1.4, -0.7, 0.15)], "steel.panel", "drone_pod")
+    tx, ty, tz = P(0.0, -8.0, 0.35)
+    b.box(tx - 3.5 * k, tx + 3.5 * k, ty - 0.5 * k, ty + 0.5 * k, tz, tz + 0.35 * k, "steel.panel", "drone_tailplane")
+    _rhino_eye(b, P, k, 8.85, -1.05)
+    _rhino_fork(b, P, k, 0.9, 7.0, 11.2, -1.6)
+    _rhino_skids(b, P, k, 2.0, -3.4, 3.4, -1.0, -3.55)
+    if not flying:
+        return []
+    # The zap: a star of light at each of the fork's tips and an arc jumping between them, in the field's
+    # electric cyan (its colour carries nothing in play).
+    tips = [Vector(P(s * 0.9 * 0.85, 11.2, -1.9)) for s in (-1.0, 1.0)]
+    for c in tips:
+        for d in ((1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)):
+            _spike(b, tuple(c), tuple(c + Vector(d) * (0.6 * k)), 0.2 * k, RHINO_FIELD, "drone_zap")
+    l, r = tips
+    path = [l, l.lerp(r, 0.3) + Vector((0.0, 0.3 * k, 0.45 * k)), l.lerp(r, 0.65) + Vector((0.0, -0.3 * k, -0.4 * k)), r]
+    for p0, p1 in zip(path, path[1:]):
+        _beam(b, tuple(p0), tuple(p1), _sq(0.14 * k, 0.14 * k), _sq(0.14 * k, 0.14 * k), RHINO_FIELD, "drone_arc")
+    return ["drone_zap", "drone_arc"]
+
+
+def _rhino_bay(b, turret):
+    """The Enforcer's bay in the turret's level roof, its halves pocket doors over a lift (Ryan, 29
+    November: "Instead of bay doors for the drone, it looks like we should have room to do sliding halves
+    instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the
+    launch platform rise up from within the bay for the drone to take off from, and sink back in once it
+    docks"; the same day, "Can the sliding doors slide INTO the body, so that they're slightly inset when
+    closed instead of outset? And not in livery colours"). A well cut down into the turret, its floor
+    dark, a dark rebate round its mouth; two plain steel halves meeting a little under the roof's plane,
+    each on a slide joint (door_l, door_r) that runs it RHINO_RUN back into the turret's body, only its
+    striped meeting edge then left showing in the well's wall; the platform on its lift (lift, rising
+    RHINO_RISE to the roof), its four rams carried with it, long enough to stand on the well's floor with
+    the platform up and sunk out of sight in the turret and its barbette with it down; and the docked
+    Enforcer on its rails on a seat of its own (drone_seat), which drops it out of sight under the floor
+    as the flying Enforcer takes over. Built shut, the platform down.
+
+    The well is 11 deep where the look's was 8.8: the docked Enforcer's fins stand 7.2 over its feet at its
+    RHINO_DOCK, which at 8.8 put them through the shut doors and the roof; at 11 they stand half a unit
+    under the doors' underside (50.3)."""
+    cy, hw, hl, depth = RHINO_BAY
+    zr = RHINO_ROOF
+    zf = zr - depth
+    b.cut([turret], (0.0, cy, zf + 1.0), (0.0, cy, zr + 3.0), 0.0, section=[(-hw, -hl), (hw, -hl), (hw, hl), (-hw, hl)])
+    b.box(-hw + 0.2, hw - 0.2, cy - hl + 0.2, cy + hl - 0.2, zf, zf + 0.4, "bore.dark", "bay_floor")
+    for x0, x1, y0, y1 in ((-hw, hw, cy - hl, cy - hl + 0.3), (-hw, hw, cy + hl - 0.3, cy + hl), (-hw, -hw + 0.3, cy - hl, cy + hl), (hw - 0.3, hw, cy - hl, cy + hl)):
+        b.box(x0, x1, y0, y1, zr - 1.7, zr + 0.05, "steel.dark", "door_rebate")
+    for s, side in ((-1.0, "l"), (1.0, "r")):
+        with b.joint("door_" + side, (s * 0.1, cy, zr - 0.35), slide=(s, 0.0, 0.0)):
+            x0, x1 = sorted((s * 0.1, s * (hw - 0.3)))
+            b.box(x0, x1, cy - hl + 0.3, cy + hl - 0.3, zr - 1.5, zr - 0.35, "steel.plate", "door")
+            x0, x1 = sorted((s * 0.1, s * 1.0))
+            b.box(x0, x1, cy - hl + 0.3, cy + hl - 0.3, zr - 0.35, zr - 0.2, "steel.hazard", "door_edge")
+    zp = zf + 0.4
+    with b.joint("lift", (0.0, cy, zp), slide=(0.0, 0.0, 1.0)):
+        b.box(-hw + 0.6, hw - 0.6, cy - hl + 0.6, cy + hl - 0.6, zp, zp + 1.0, "steel.plate", "lift_pad")
+        b.box(-hw + 2.2, hw - 2.2, cy - hl + 2.2, cy + hl - 2.2, zp + 1.0, zp + 1.12, "bore.dark", "lift_deck")
+        for s in (-1.0, 1.0):
+            x0, x1 = sorted((s * (hw - 0.6), s * (hw - 1.6)))
+            b.box(x0, x1, cy - hl + 0.6, cy + hl - 0.6, zp + 1.0, zp + 1.2, "steel.hazard", "lift_edge")
+            b.box(s * 2.3 - 0.8, s * 2.3 + 0.8, cy - hl + 3.0, cy + hl - 3.0, zp + 1.12, zp + 1.4, "steel.dark", "lift_rail")
+        ram = RHINO_RISE + 0.4   # down to the floor's foot with the platform up
+        for sx in (-1.0, 1.0):
+            for sy in (-1.0, 1.0):
+                b.prism("z", sx * (hw - 2.6), cy + sy * (hl - 3.2), zp - ram / 2.0, 1.1, ram, "steel.dark", 8, "lift_ram")
+        seat = (0.0, cy - 1.15, zp + 1.4)
+        with b.joint("drone_seat", seat, slide=(0.0, 0.0, -1.0)):
+            _rhino_drone(b, seat, RHINO_DOCK)
+
+
+def _rhino_prongs(b):
+    """The Polarity Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
+    toward the turret's middle and eight and a half into it, the barrel two longer than round eight's):
+    two square prongs, each buried at its root under the roof and rising to meet it at its front edge,
+    wound with two coils, drawn down over its last length to a dark shoe with a lit core in a plate ring,
+    a livery band along its crown and a thin lit strip down its inner face; a dark throat between their
+    roots; and the field's focus on the turret's face between them, an armoured housing with its top raked
+    forward under two dark ribs, a lit slot in a dark frame on its face (Ryan, 29 November: "I think it
+    needs a little something on the turret face between the prongs"). Each prong's parts carry its side
+    (prong_l_core, prong_r_strip), so the two light apart. Returns the field's lit parts: the cores, the
+    strips and the slot."""
+    cx, w, z0, z1 = RHINO_PRONG
+    yt, yp = RHINO_TAPER, RHINO_TIP
+    hh = z1 - z0
+    zs0, zs1 = z0 + hh * 0.12, z1 - hh * 0.22   # the shoe's end of the taper
+
+    def crown(y):
+        return z1 - max(0.0, y - yt) / (yp - yt) * (z1 - zs1)
+
+    def half(y):
+        return w / 2.0 - max(0.0, y - yt) / (yp - yt) * w * 0.1
+
+    lit = []
+    for s, side in ((-1.0, "l"), (1.0, "r")):
+        x, tag = s * cx, "prong_" + side
+        b.loft([(-5.0, rect(x, w, z0, z1 - 1.2)), (4.0, rect(x, w, z0, z1)), (yt, rect(x, w, z0, z1)), (yp, rect(x, w * 0.8, zs0, zs1))], "steel.panel", tag)
+        for y0, y1 in RHINO_COILS:
+            b.box(x - w / 2.0 - 0.9, x + w / 2.0 + 0.9, y0, y1, z0 - 0.6, z1 + 0.6, "steel.dark", tag + "_coil")
+        b.box(x - w * 0.4 - 0.5, x + w * 0.4 + 0.5, yp - 0.6, yp + 1.6, zs0 - 0.5, zs1 + 0.5, "steel.dark", tag + "_shoe")
+        _rhino_core(b, x, yp + 1.6, (zs0 + zs1) / 2.0, 4.4, tag)
+        ya, yb = yt + 1.0, yp - 1.5
+        runs = [ya] + ([yt] if ya < yt < yb else []) + [yb]   # a station where the crown starts to fall
+        zm = (z0 + z1) / 2.0
+
+        def f(y):
+            return (y - ya) / (yb - ya)
+
+        b.loft([(y, rect(x, w * (0.66 - 0.11 * f(y)), crown(y) - 0.15, crown(y) + 0.25)) for y in runs], "livery.livery2", tag + "_band")
+        b.loft([(y, rect(x - s * (half(y) + 0.2), 0.7, zm - 0.8 - 0.1 * f(y), zm + 0.8 - 0.1 * f(y))) for y in runs], RHINO_FIELD, tag + "_strip")
+        lit += [tag + "_core", tag + "_strip"]
+    gap = cx - w / 2.0
+    b.box(-gap, gap, 10.6, 11.3, z0, z0 + hh * 0.6, "bore.dark", "throat")
+    fw, yf = 2.0 * gap - 3.0, 15.0
+    zf0, zf1, rake = z0 + 0.8, z0 + hh * 0.66, 2.4
+    b.loft([(10.8, rect(0.0, fw, zf0, zf1)), (yf, rect(0.0, fw, zf0, zf1 - rake))], "steel.plate", "focus")
+    for t in (0.3, 0.65):
+        yr, zt = 10.8 + (yf - 10.8) * t, zf1 - rake * t
+        b.box(-fw / 2.0 - 0.2, fw / 2.0 + 0.2, yr - 0.45, yr + 0.45, zt - 1.2, zt + 0.35, "steel.dark", "focus_rib")
+    zc = (zf0 + zf1 - rake) / 2.0
+    b.box(-fw / 2.0 + 0.9, fw / 2.0 - 0.9, yf - 0.15, yf + 0.15, zc - 1.6, zc + 1.6, "steel.dark", "focus_frame")
+    b.box(-fw / 2.0 + 1.5, fw / 2.0 - 1.5, yf, yf + 0.3, zc - 0.5, zc + 0.5, RHINO_FIELD, "focus_slot")
+    # The field's business end, between the two cores ahead of the focus, riding the turret: the game
+    # flares the field there in its beam's look and kicks the turret as it fires (it plays no act).
+    b.fx("polarity_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
+    return lit + ["focus_slot"]
+
+
+def white_rhino(b):
+    """Minerva "White Rhino" (TI-36W Threat Isolation Carrier), the tier-one tank and the lure tank: round
+    sixteen of its look rounds (Ryan, 30 November: "Too long, shorten back a bit. The actual inset at 8.5 is
+    good"), a half-track (27 November: "I think we should try a half-track for this one, it's not a
+    silhouette we have yet, right?") and a brute (28 November: "This thing needs to look like a real
+    solid, sturdy brute of a vehicle. Not graceful, strong. Weapons that don't look like they'll get blown
+    off"), nicknamed for how it acts and never drawn as the animal.
+
+    A track unit under each side of the wide rear body, its skirts steel with the livery on raised
+    panels, and two heavy wheels on the steered front axle, each boxed in a shoulder with a casemate on
+    it; the head carried low between the shoulders, its slit under a heavy brow, the snout's two
+    Minervan vents sunk flush and K's lip across its tip the vehicle's whole width; two Minervan vents
+    across the rear wall. The heavy turret on its barbette (turret, a yaw joint at its ring), level over its bustle, has
+    for its gun the Polarity Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
+    docks in a bay in its bustle under two pocket doors and rises on a lift to launch (_rhino_bay, the form
+    "drone_out"); two Minervan vents in the bustle's rear face, a hatch, comms at its left rear corner and
+    a searchlight at its right front on a mount that pans (spot).
+
+    Mounts, in the stock's order: hp_1 the Rivet Gun's barrel in the right casemate's embrasure and hp_2
+    the Ankle Mortar's rack in the left, each class in its port form; hp_3 the bare mount in the hood on
+    the snout (the Shoring Jack takes none). Everything over the running gear rides one joint (chassis,
+    pivoting at the fenders' tops), so a blow can drop the hull onto one side between its track units
+    while they and the wheels stay on the ground: its death lists that way, where a list of the whole
+    machine would tip back onto its tracks."""
+    wheels = _rhino_running_gear(b)
+    with b.joint("chassis", (0.0, -10.0, 21.6), limits={"pitch": (-2.5, 1.5), "roll": (-8.0, 8.0)}, swing=False):
+        vents = _rhino_hull(b)
+        for s in (-1.0, 1.0):
+            _rhino_shoulder(b, s)
+        nostrils = _rhino_head(b)
+        b.stock("hp_1", _rhino_embrasure(b, 25.75, 32.0, 43.0), "barrel", scale=0.85, carries="rivet_gun", fits=RHINO_PORT_FITS)
+        b.stock("hp_2", _rhino_embrasure(b, -25.75, 32.0, 43.0), "rack", scale=0.85, carries="ankle_mortar", fits=RHINO_PORT_FITS)
+        ph = math.pi / 8
+        rx, ry, rz = RHINO_RING
+        b.prism("z", rx, ry, rz - 2.0, 24.0, 4.0, "steel.panel", 8, "barbette", phase=ph)
+        b.prism("z", rx, ry, rz, 22.5, 0.8, "steel.dark", 8, "turret_ring", phase=ph)
+
+        def roof(y):
+            return _rhino_lerp_row(RHINO_ROWS, y)[2]
+
+        with b.joint("turret", RHINO_RING):
+            turret = b.loft([(y, _chamfered(0.0, w, rz, z1, c)) for y, w, z1, c in RHINO_ROWS], "steel.panel", "turret")
+            _rhino_bay(b, turret)
+            for x, t in ((-9.5, "tl"), (9.5, "tr")):
+                vents.append(_rhino_minervan(b, [turret], (x, -40.0, rz + (RHINO_ROWS[0][2] - rz) * 0.47), 90.0, 14.0, 7.5, 3, t, out=2.5))
+            b.prism("z", 0.0, -1.5, roof(-1.5) + 0.45, 4.0, 0.9, "steel.plate", 8, "turret_hatch", phase=ph)
+            # Comms at the roof's left rear corner (round fourteen's): a dark mount, a tall whip raked back
+            # and splayed out, a short one beside it.
+            side, ax, ay = -1.0, -16.0, -31.0
+            az = roof(ay)
+            b.box(ax - 1.6, ax + 1.6, ay - 1.6, ay + 1.6, az, az + 1.2, "steel.dark", "antenna_mount")
+            b.prism("z", ax, ay, az + 1.7, 0.9, 1.0, "steel.plate", 8, "antenna_socket", phase=ph)
+            for dx, length, rake, splay, t0, t1, tag in ((0.0, 17.0, 28.0, 10.0, 0.7, 0.45, "antenna"), (0.9, 9.0, 36.0, 22.0, 0.6, 0.4, "antenna_short")):
+                rk, sp = math.radians(rake), math.radians(splay)
+                base = (ax + side * dx, ay + 0.4 * dx, az + 2.2)
+                tip = (base[0] + side * length * math.sin(sp), base[1] - length * math.sin(rk) * math.cos(sp), base[2] + length * math.cos(rk) * math.cos(sp))
+                _beam(b, base, tip, _sq(t0, t0), _sq(t1, t1), "steel.dark", tag)
+                b.box(tip[0] - 0.35, tip[0] + 0.35, tip[1] - 0.35, tip[1] + 0.35, tip[2] - 0.1, tip[2] + 0.5, "steel.plate", tag + "_tip")
+            # A searchlight at its right front corner, a riot vehicle's: a pedestal and, panning on it
+            # (spot), a bracket, its cheeks and the lamp looking forward.
+            sx, sy = 14.0, -3.5
+            sz = roof(sy)
+            b.prism("z", sx, sy, sz + 0.7, 1.3, 1.4, "steel.dark", 8, "spot_pedestal", phase=ph)
+            with b.joint("spot", (sx, sy, sz + 1.4), axis="yaw"):
+                b.box(sx - 2.5, sx + 2.5, sy - 1.0, sy + 1.0, sz + 1.4, sz + 2.0, "steel.plate", "spot_bracket")
+                for e in (-1.0, 1.0):
+                    b.box(sx + e * 2.2 - 0.3, sx + e * 2.2 + 0.3, sy - 1.0, sy + 1.0, sz + 2.0, sz + 4.6, "steel.plate", "spot_cheek")
+                b.prism("y", sx, sy + 0.5, sz + 3.4, 1.9, 3.6, "steel.panel", 8, "spot_lamp", phase=ph)
+                b.prism("y", sx, sy + 2.45, sz + 3.4, 2.1, 0.5, "steel.dark", 8, "spot_rim", phase=ph)
+                b.prism("y", sx, sy + 2.8, sz + 3.4, 1.5, 0.4, "amber.light", 8, "spot_face", phase=ph)
+            field = _rhino_prongs(b)
+        vents += nostrils
+    b.aims = {"polarity_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
+    run = lambda t, d, s=1.0: (round(t, 3), 0.0, 0.0, 0.0, round(s * d, 3), 0.0, 0.0)   # a door run back d along its line (s its side)
+    rise = lambda t, d: (round(t, 3), 0.0, 0.0, 0.0, 0.0, 0.0, round(d, 3))             # a slide d up
+
+    # The launch and the dock (the form "drone_out", which the game holds while the Enforcer is off its
+    # pad, keyed from code): the pocket doors run back into the turret's body, the platform rises to the
+    # roof on its rams, and as the flying Enforcer takes over the docked one drops out of sight under the
+    # bay's floor (its seat), the pad left empty; let go, it plays back, the dock: the Enforcer on the pad
+    # the moment the flying one lands, the platform sinking, the doors closing over it.
+    b.form("drone_out", 0.9, {
+        "door_l": [run(0.0, 0.0, -1.0), run(0.35, RHINO_RUN, -1.0)],
+        "door_r": [run(0.0, 0.0), run(0.35, RHINO_RUN)],
+        "lift": [rise(0.0, 0.0), rise(0.25, 0.0), rise(0.75, RHINO_RISE)],
+        "drone_seat": [rise(0.0, 0.0), rise(0.79, 0.0), rise(0.8, -RHINO_DROP)],
+    })
+
+    # Idle acts. Venting, the Minervan vent's act: the rear wall's pair, the bustle's, then the snout's.
+    _minerva_vent_act(b, vents)
+    # The turret looks out to one side and holds while the field ranges, its cores, strips and focus
+    # flickering, across to the other and the same, and home: slow, with the turret rule's pause before
+    # it turns back, the hull rolling a little under the turret's weight.
+    pulse = lambda t0, k: [(round(t0, 3), 0.0), (round(t0 + 0.15, 3), k), (round(t0 + 0.3, 3), round(k * 0.3, 2)), (round(t0 + 0.45, 3), k), (round(t0 + 0.75, 3), 0.0)]
+    b.act("traverse", 9.8, {"turret": [(0.6, 0.0), (2.4, 45.0), (3.4, 45.0), (6.6, -45.0), (7.6, -45.0), (9.4, 0.0)]},
+          body=[(2.4, 0.0, 0.0, 0.0, 0.0, 0.0, -0.6), (3.4, 0.0, 0.0, 0.0, 0.0, 0.0, -0.6), (5.0, 0.0, 0.0, 0.0), (6.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.6),
+                (7.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.6), (9.4, 0.0, 0.0, 0.0)],
+          glow=[(field, pulse(2.55, 6.0) + pulse(6.75, 6.0))])
+    # The bay checked: the pocket doors run back, the platform rises a little so the docked Enforcer shows
+    # over the roof, its lens waking, and sinks again before the doors close over it.
+    b.act("bay_check", 5.8, {"door_l": [run(0.4, 0.0, -1.0), run(1.1, RHINO_RUN, -1.0), run(4.3, RHINO_RUN, -1.0), run(5.0, 0.0, -1.0)],
+                             "door_r": [run(0.4, 0.0), run(1.1, RHINO_RUN), run(4.3, RHINO_RUN), run(5.0, 0.0)],
+                             "lift": [rise(1.2, 0.0), rise(2.0, 3.5), rise(3.0, 3.5), rise(3.8, 0.0)]},
+          heft=0.12, glow=[(["drone_lens"], [(1.4, 0.0), (1.6, 6.0), (1.8, 1.0), (2.0, 6.0), (3.2, 6.0), (3.7, 0.0)])])
+    # The searchlight lit and panned out to one side, held, across to the other, held, and home.
+    b.act("searchlight", 6.4, {"spot": [(0.6, 0.0), (1.6, 35.0), (2.6, 35.0), (4.2, -30.0), (5.0, -30.0), (5.8, 0.0)]},
+          glow=[(["spot_face"], [(0.3, 0.0), (0.6, 8.0), (5.6, 8.0), (6.0, 0.0)])])
+    b.halo = list(b.halo) + ["prong_l_core", "prong_r_core", "focus_slot", "spot_face"]
+    # Movement: the treads scroll and the front wheels roll by their radius, a rock on pulling away and
+    # stopping; it turns on its tracks to aim the casemates' guns and the hood's, as a tank's neutral turn.
+    b.gait(treads={"parts": ["tread"], "scroll": 1.0}, wheels=wheels, rock=5.0)
+    b.pivots = True
+    b.move(slide=0.15, accel=1.1, heft=0.25)
+    # Its way down: a blow takes the hull down onto its right side and forward between its track units
+    # (the chassis joint; the track units and the wheels stay on the ground, the hull sinking behind the
+    # right fender), the turret slewed round, the field's cores and its focus flaring as it goes and
+    # guttering out once it lands.
+    b.death(1.0, {"chassis": [(1.0, -2.5, 0.0, 7.0)], "turret": [(1.0, 38.0)]}, body=[(1.0, 0.0, 0.0, 0.0, 5.0, 0.0, 0.0)],
+            glow=[(field, [(0.0, 0.0), (0.12, 8.0), (0.3, 1.0), (0.5, 6.0), (0.75, 1.5), (1.0, 4.0)])])
+
+white_rhino.maker = "minerva"
+
+
+def white_rhino_drone(b):
+    """The White Rhino's Enforcer, the Askari-class Enforcement Drone, on its own (its passive; Ryan, 27
+    November: "We'll want a drone model, too"): the twin-boom the turret's bay docks (_rhino_drone), at its
+    own scale round the origin, heading +y, its skids on the ground. Not a chassis: the game draws it with
+    MechView3D and flies it across the field in screen space once the White Rhino has launched it (its
+    form "drone_out"). Its two fans turn without end, against each other (fan_l, fan_r); its lens is lit;
+    its acts are a hover's bob and tilt and a zap, its stun fork's tips sparking and an arc jumping between
+    them, light that shows only while it flares."""
+    zap = _rhino_drone(b, (0.0, 0.0, 0.0), 1.0, flying=True)
+    b.spin("fan_l", 900.0, 1260.0)
+    b.spin("fan_r", -900.0, -1260.0)
+    b.beams = list(zap)
+    b.act("hover", 3.8, body=[(0.3, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.7, 0.0, 3.0, -2.0), (1.9, 0.0, 0.0, -0.4, 0.0, -1.5, 1.5),
+                              (2.7, 0.0, 0.0, 0.3, 0.0, 0.5, -0.5), (3.5, 0.0, 0.0, 0.0)],
+          glow=[(["drone_lens"], [(0.4, 0.0), (0.8, 3.0), (1.8, 3.0), (2.4, 0.0)])])
+    # The zap: the nose dips toward its mark, the fork's tips spark and the arc crackles between them, the
+    # lens hot, and it settles back.
+    b.act("zap", 2.4, body=[(0.25, 0.0, 0.0, 0.0), (0.5, 0.0, 1.0, -0.4, 0.0, -5.0, 0.0), (1.3, 0.0, 1.0, -0.4, 0.0, -5.0, 0.0), (2.0, 0.0, 0.0, 0.0)],
+          glow=[(["drone_zap"], [(0.45, 0.0), (0.55, 10.0), (0.7, 3.0), (0.8, 12.0), (0.95, 4.0), (1.05, 12.0), (1.35, 6.0), (1.6, 0.0)]),
+                (["drone_arc"], [(0.5, 0.0), (0.58, 9.0), (0.68, 0.0), (0.82, 10.0), (0.92, 0.0), (1.07, 10.0), (1.3, 2.0), (1.5, 0.0)]),
+                (["drone_lens"], [(0.4, 0.0), (0.6, 4.0), (1.4, 4.0), (1.8, 0.0)])])
+    b.halo = ["drone_zap"]
+
+white_rhino_drone.maker = "minerva"
+
+
 def _wheel(b, cx, cy, r, w, label="wheel", lit=False):
     """An eight-sided wheel across x: rubber tread with a dark hub, a lit hub ring if asked."""
     b.prism("x", cx, cy, r, r, w, "bore.tread", 8, label, phase=math.pi / 8)
