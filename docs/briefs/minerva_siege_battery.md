@@ -63,6 +63,9 @@ Aftershock. / Turn End: Remove Aftershock. / So depending on the shapes we defin
 stacks can change if the player wants a single bigger hit from the direct target, or more
 Aftershocks from clipping it with the AoE hits."
 
+Then, of the second form: "I meant charge 1 having more than 1 rider, to justify its charge over
+charge 0."
+
 What his words of 29 November and his first of 30 November settled: Power from every roll of its
 die and every ally's die committed on it; a Charge for so much Power, two held, on a bar of two
 segments; two Integrated cannons, a Penetrate and a
@@ -81,8 +84,9 @@ lights in a pattern over the ranks, shifted by the aim, each bursting with area 
 round ends, perhaps with a rider that pays against large foes; the premium area at the top, so no
 form is the one big boss-killing shot. Open by his question: whether the gun fires with no Charge.
 His calls on the fourth round settle it: the gun fires at no Charge, its forms at nothing, one and
-two Charges; the first a Penetrate shot, the second the same damage and a utility (Disrupt, Sap or
-Brittle, his question), the third the lights for formations, the first two the choice against
+two Charges; the first a Penetrate shot, the second the same damage and more than one rider of
+utility (Disrupt, Sap, Brittle), to justify its Charge over the first, the third the lights for
+formations, the first two the choice against
 elites and bosses; the lights on slots in a wave across the columns, front-back-front-back or
 back-front-back-front by the aim, each blast with Spread and Penetrate a little under its centre;
 the rider a new debuff, Aftershock (his text above).
@@ -122,13 +126,21 @@ each blast the Mine's shape, Brittle a blast). The round in full:
 **The forms**, on his calls (the numbers placeholders):
 
 - **No Charge, the Penetrate shot** (his): the gun's form between shots, spending nothing.
-- **One Charge, the same damage and Disrupt** (Claude's lean of his three): one foe, no Penetrate,
-  and it takes the next move in its list in place of the one it showed. Of the three it is the one
-  answer to a move shown; Sap is the steady one (a blow shaved, landing whatever the move, a Ward
-  aside), if he wants it; Brittle is set aside now that Aftershock carries the lights' amp.
+- **One Charge, the same damage and his three riders** (Claude's lean, on his word that it carries
+  more than one): one foe, no Penetrate; Disrupt, Sap and Brittle, the three keywords a component
+  may carry, each on a different thing: the move it shows, the blows it lands, the blows it takes.
+  Disrupt turns the move; Sap shaves the blow that comes in its place and still lands where Disrupt
+  cannot (a move its foe is immune through, a Countdown); Brittle pays the allies who act after the
+  battery this turn, where Aftershock pays the squad's next. If three reads busy on the die, Brittle
+  is the one to drop, Disrupt and Sap a whole answer to a move shown.
 - **Two Charges, the lights**: the formations' hitter.
 
-What follows: the level picks the form, so the choice between the first two is when to fire, and
+What follows: the riders land at the shot's Resolve, after its hit, so it never feeds on its own
+Brittle; the Sap is on the move the Disrupt turned it to, through that action; the Brittle stands
+whole for the rest of the player's turn and halves as the foe's turn starts, so the shot goes early
+in the turn; a Ward turns away the Sap and the Brittle; and its Sap and Brittle are stacks of
+debuffs, so beside the Baboon they feed the Paradox (Sap 2 and Brittle 2 are four of its five).
+The level picks the form, so the choice between the first two is when to fire, and
 Power fills the bar by itself (the round's roll), so the Penetrate shot is the form between
 Charges. Against a massive boss the Penetrate reaches nothing more, its column the boss's, so there
 the first form is the plain hit and the second the same hit with the Disrupt.
@@ -145,8 +157,8 @@ the middle columns) whichever wave:
 
 So the plus and the square are not worth it: they leave slots unreached and clip the lit slots,
 and the plus loses a light at an edge, where the wave always lands four and splits the field
-cleanly into centres and overlaps. Aimed at a foe, its slot is a centre; a foe goes into an overlap by aiming at one in
-the other wave.
+cleanly into centres and overlaps. Aimed at a foe, its slot is a centre; a foe goes into an
+overlap by aiming at one in the other wave.
 
 **The trade**: with a clip a little under a centre, an overlap beats a centre in damage and in
 stacks (three clips in the middle, two at an edge), so the aim's question is which foes sit in the
@@ -174,7 +186,8 @@ clip; a Barrier toward the overlaps, eating one clip of three.
   extra hit in place of an add, the count the overlaps give it, and its clock from the round's end
   to the foe's next turn's end.
 
-**His calls**: the one-Charge utility (Claude's lean Disrupt); Aftershock's event and whether its
+**His calls**: the one-Charge riders (Claude's lean all three, Brittle the one to drop) and their
+stacks; Aftershock's event and whether its
 hit is a hit or suffered damage; whether a centre lays a stack too, or the clips alone; a clip's
 size against a centre; the numbers.
 
