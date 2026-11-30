@@ -119,7 +119,9 @@ document's job and every command are in `README.md`.
   the phone the to-do's); and every dealt move's line cut to its rule (rule 27), a blow's prose
   gone whole since its composed lines say it, so the Text tab shows 180 move lines empty by design;
   and the component rule and hold words lost their retired words ("the Sprite in front of the target
-  gains 2 Sapped", "Armoured 2 on itself", "another Frame whose die is used acts again").
+  gains 2 Sapped", "Armoured 2 on itself", "another Frame whose die is used acts again"). On 30
+  November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
+  session's A), and the line landed on main on the same word.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
