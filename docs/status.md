@@ -76,7 +76,8 @@ document's job and every command are in `README.md`.
   board, no FIGHT label). `claude/formation-pass-feedback-rlvx5x`
   (the field's view and seam, the graded tide on its dial, the tier-one bench as a grid) landed
   on 24 November on his "Make sure main is updated" and again on the 25th on his "Land on
-  main". The terminology pass's branch
+  main"; its line resumed on 30 November as `ccr-25e31cbb-o14q4e` (the bible republished at
+  v0.687, the tide and bench marks page), landed the same day on his "Yes". The terminology pass's branch
   (`claude/gameplay-terminology-tooltips-rug879`) landed again the same day on his "land this on
   main": gameplay text follows `docs/text_standard.md` (CLAUDE.md says so), every glossary tip is
   written to it, and a reach over every Sprite targets the field. The Mole's new tips followed it
