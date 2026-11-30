@@ -14,11 +14,13 @@ Cottonmouth (section 7); `tools/siege_pace_model.py`.
 
 ## The design (his calls of 29 and 30 November)
 
-**The passive** (his rule of 29 November): every roll of its die and every ally's use aimed at it
-gives it Power (placeholders: 1 each, 3 Power a Charge); two Charges held, on a bar of two
-segments, a store no Purge touches; every shot of its gun spends every Charge.
+**The passive** (his rule of 29 November, its second event his of 30 November): every roll of its
+die gives it Power, and so does every buff it gains ("Buffed:"); placeholders 1 each, 3 Power a
+Charge. Two Charges held, on a bar of two segments, a store no Purge touches. Every fight starts
+empty, and every shot of its gun spends every Charge, the Power toward the next one staying.
 
-**The gun**, its one Integrated piece, a different gun at each level:
+**The gun**, its one Integrated piece, a different gun at each level, each form a weapon with its
+own heat (his: "The gun can and probably should have heat") and no cooldown:
 
 - **No Charge, the Penetrate shot**: a foe and the one behind it. It spends nothing, so it is the
   form between Charges.
@@ -71,20 +73,26 @@ another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Afters
   Phased or Aloft foe is passed by. What stands in a lit slot as the round ends takes it, a summon,
   a split or a foe swapped there included, and a slot a kill emptied still bursts round itself. The
   gauges' forecast shows the burst with the die in hand.
-- The gun is never a dead face: it fires at every level.
+- The gun is never a dead face: it fires at every level, and its heat is what paces the Penetrate
+  shot, the one form that costs no Charge. The lights' heat leads to a reboot, and the reboot turn
+  loads: the round's roll comes first, and a Barrier on its bare hull is a buff gained, while the
+  Aftershock waits for the squad's next turn.
+- "Buffed:" reads every buff it gains, whatever lays it: an ally's piece, a grant over the squad,
+  its own buff piece spent on itself, a module's or a passive's grant. So its own buff hardpoints
+  load it too, and a grant over the squad counts (in place of Claude's earlier reading that it did
+  not). A Power a buff gained, whatever its stacks.
 
-**Claude's readings where his words are silent** (his to change):
+**For the engine**: "Buffed:" is a new trigger on the machine that gains the buff (the engine's
+`on_buff_granted` is the giver's, the Puffin's pull); the lights are a mark on a slot, new too (the
+Web Bomb and the Mine are on foes). His readings confirmed on 30 November: each fight from empty, no
+cooldown on the gun, the Power toward the next Charge kept through a shot, the lights on slots.
 
-- "Commits a die on it": a use whose target is the battery (a buff dropped on it); a grant over the
-  squad does not count.
-- Each fight starts empty (the Muster's reason: a fill that starts over is never farmed).
-- No heat and no cooldown on the gun, its price the Charge, his latest words having neither.
-- A shot spends the Charges, and the Power toward the next one stays.
-- The lights are a mark on a slot, new to the engine (the Web Bomb and the Mine are on foes).
-
-**Open**: the Penetrate shot's and the second form's numbers; Power a roll, a use and a Charge; the
-chassis (size, numbers, way of moving, its hardpoints, four in his pitch); the look; the names (the
-gun's, its three forms', the lights'; Power and Aftershock are his).
+**Open**: each form's damage and heat (Claude's placeholders: the Penetrate shot a basic gun's pace,
+the second form a little under it, the lights the hottest); Power a roll, a buff and a Charge; the
+chassis's numbers, which no entry holds yet (its prototype is the look test below, round two:
+`docs/looks/minerva_siege2.png`, its mounts' place, A, B or C, and the rear half's height his to
+judge, the to-do's look line); its size and way of moving; the names (the gun's, its three forms',
+the lights'; Power and Aftershock are his).
 
 ## His words (29 and 30 November)
 
@@ -143,6 +151,10 @@ set its damage slightly lower than charge 0. If disrupt+sap aren't enough value,
 Then, on Claude's leans for the lights: "hit by weapon works, i want it to synergize with other hit
 effects, so it makes sense. / centres lay a stack too, its a normal rider. / Lets try 6 center, 2
 on the splash."
+
+Then, on Claude's readings: "we should have a chassis prototype somewhere already. / Commits a die
+can change to "Buffed:" / The gun can and probably should have heat. your other readings are
+correct."
 
 ## The rounds (29 and 30 November)
 
