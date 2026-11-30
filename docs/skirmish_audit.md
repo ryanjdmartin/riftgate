@@ -62,6 +62,31 @@ burn; a bite; a brace), each now read through `preview_round` with the die in ha
 shown. The engine's play stayed identical to main's. The mine's half went with the slot mines (9
 November).
 
+**Step 5, the structural pass, 30 November** (`claude/affectionate-sagan-usrjhe`): statuses as data,
+the Face, the dead code and the comments, a commit each, the suite green after each and the
+behaviour trace against main's `0031c913` (`docs/measurements.md`, 30 November): every random
+fight's log the same but a cleanse naming its marks in the table's order, the records apart only
+where a status's tags enter the saved state (a mark carries its tag now), the greedy fights' read
+the measurements entry's.
+Structure 9: every entry of `Effects.STATUS` names its clock and every grant takes it (`stack`'s
+`DECAY_OWN`; thirty-six literals gone from the skirmish, the screen and the screenshot tool; three
+entries named no clock while the engine never faded them, the Mine, the Paradox and Guarded, and a
+test worked round the Paradox's); the lists derive from the table's tags (`mark`, `grantable`,
+`drill`, `doom`), and FOE_STATUSES and TEAM_MARKS, two lists of one thing, are one (the stun and the
+White Rhino's field and Enforcer among the marks a bare target_status reads; Charged and
+Supercooled among what a buff may grant, the leftover above); thirty-eight readers of one effect
+kind are a line each on four shapes (`sum_of`, `most_of`, `any_of`, `first_of`), and
+`tests/test_statuses.gd` pins the clocks, the lists and the shapes. Structure 11: the Face names
+its three stages as data (`EFFECTIVE_ONLY`, `SHOWN_ONLY`, `SLOT_FIELDS`), and `tests/test_face.gd`
+reads the fields off the class and holds every one to its stage, to the duplicate and to the
+dictionary. The Unused list read again and cut, the comments rewritten (each below). Left: the
+effect-less statuses (Structure 9's last clause: the Paradox, the web, the Mine, the needles and
+the rest are mechanics of the fight's, run by id in the skirmish, and no effect kind says them); a
+shown entry told apart by its fields alone; the screen's half of Root 2; the recorded fields the
+Unused list keeps. A test in `test_skirmish` had passed by the old default clock and not by the
+rule it named (a Cure's cleanse with nobody hurt): it lays its marks on no clock now and asserts
+the pick rule of 26 November, one pick a move.
+
 ## The roots
 
 Most of what follows comes from five habits. Fixing a root clears its findings for good; fixing
@@ -110,6 +135,7 @@ a finding alone leaves the habit to grow the next one.
    listed four ways, "the machine acts again" six, "a kill" three, "this keyword won't land on
    this foe" four, "whom a foe's move acts on" four tables, "a foe stepping into a slot sets off
    its mines" six places. One definition each, read everywhere.
+   *The statuses' half done 30 November but the effect-less ones (step 5, Structure 9).*
 5. **Leftovers of retired mechanics.** Rolled ranges (gone 2 November) still shape the bot's
    outcome lists and a dozen comments; Chain's repeat and "the next link" (retired 28 October);
    "strike" where a Sweep now fires shots; "a kill clears its slot at once"; Overcharged and
@@ -314,7 +340,10 @@ balance runner's valuation only).
    tags, not id lists (`FOE_STATUSES`, `TEAM_MARKS`, `KEYWORD_STATUS`; `FOE_PURGED` went with
    the purge by source); the
    effect-less statuses given real effect kinds; about thirty single-effect readers folded into
-   one aggregation table (two ignore stacks, three take a max).
+   one aggregation table (two ignore stacks, three take a max). *Done 30 November but the
+   effect-less statuses: every entry names its clock and every grant takes it, the lists are the
+   table's tags, the readers are four shapes (step 5, above). The Ward's two sides are two rules
+   by design, `turns_mark` for a Sprite's and `turned_by` for a Frame's, each asked in one place.*
 10. **Grants to the spender.** `braces`, `self_burn`, `regen_*` and `heat_per_blow` each have
     their own block and source prefix (no Purge reads the source since "a stack is a stack");
     one list on the entry, landed in one place.
@@ -323,7 +352,12 @@ balance runner's valuation only).
     `shown_face` writes the piped heat into `heat`, an effective entry is fed back into
     `effective_face` (not idempotent), and a shown face fed to `can_fire` reads a forging gun's
     price as 1. The fields are written five times (`from_dict`, `to_dict`, `duplicate_face`,
-    `has_unique_rule`, `rule_phrases` beside `describe`), already drifted.
+    `has_unique_rule`, `rule_phrases` beside `describe`), already drifted. *Done 30 November: the stages named as data
+    and every field held to its stage, the duplicate and the dictionary by `tests/test_face.gd`
+    (step 5, above); `effective_face` starts again from `Face.printed` since the Cottonmouth's
+    pipeline cleanup (29 November), so an entry fed back in is read once. Left: a shown entry is
+    told apart by its fields alone, and a shown entry fed to `ammo_price_of` would read a forging
+    gun's heat as what the die prints; no caller does.*
 12. **The bot asks the engine.** `shown_number`, `_area_blow` and a foe-side helper made public
     and static; `damage_outcomes`, `_area_mean`, `_widest`, `mine_score`, the salvo, Spillover,
     `last_act_cost`, `blast_score`, the Paradox feed and the Cryo cash call them; the rolled
@@ -402,6 +436,23 @@ a piece, and cut that day on his word ("Yeah go ahead and fix it"):
   Structure 11, still to do: Empowered a kill had reached a dozen files.
 - Left on this list: the engine's and the bot's helpers and parameters above, to check again.
 
+Read again on 30 November (step 5), every name by grep on that day's tree. Cut: `any_assigned`;
+`kills_for` (the tests read the tally through `TestCase.kills_for`); the bot's `hull_percent` and
+its test; `Foe.choose_action` (`choose_from` is the roll); `_split_slot`'s rank; the `uses` of
+`heat_cost` and `volatile_cost`, never passed; and the conditions `reach_direct`, `reach_indirect`,
+`target_half` and the `tag_*` family, read by no piece, with their explanation leads and the
+validator's tag check (the two tests that read a reach condition read a piece's own `entry` scope
+now, as content does). Kept, each for a reason: `ally_present` with `Unit.allies` and
+`_refresh_allies`, whose cut moves the save's version, so it goes with the next change to what a
+save holds; `Effects.explain`, `effect_text` and `Foe.text_of`, called by tests alone and leaned on
+by many (`explain` by seventeen); what the behaviour trace records, so that a cut would move every
+record (the round preview's `bite`, `volatile` and `breaks_shield`, read by tests alone;
+`last_roll`'s `base`; `MechState.locked`, saved only, the screen's lock its own; `mine_tally`, the
+runner's); `Foe.wanders`, content's own field; `min_damage`, `multiply_stat` (Exposed's own effect)
+and `on_shield_gain`, the pipeline's own cells; `brace_stacks` and `braced_armour`, identities that
+say the rule. `Foe.on_field` and `back_behind` are used. `last_blast`, `_pick_exposed`,
+`shock_on_block`, `add_armour_vs_rank`, `mute_keywords` and `Face.label` were gone already.
+
 Read again once it had landed (Ryan, 12 November: "Merge in main and then reassess"), for what
 the check does not hold yet:
 
@@ -444,6 +495,14 @@ the check does not hold yet:
   in tens", "each rolls", "a sprayer"; the screen's header ("tap to lock", "Kinetic faces roll",
   "Withdraw") and "POOL 02"; misplaced docs in the bot and the screen; the Flechette Pod's and
   the Musk Ox's design text still describing the spray and random targets.
+- Done 30 November (step 5): the skirmish's header (the round loop as it runs, the reboot in it, no
+  fives and tens), `shown_number`'s doc, `effects.gd`'s header (the blow's order as `attack` and
+  `hit_number` run it), the section banners (the Mine; what a spend sets off; the marks and the
+  stun; the gauges; the reboot; a piece's own store or form; a blow on a machine; a foe's pick; the
+  death check), the screen's header (the die's double-tap and hold, no Kinetic faces, no POOL tag),
+  Brittle's sprayer, the Musk Ox's random targets, `face.gd`'s numbers in tens and "each rolls".
+  Left: the Flechette Pod's and the Musk Ox's design text (content's, Ryan's to write), and
+  "Overcharged" and "Kindled" where a comment names the engine's id.
 
 ## The long wall's cut, landed
 
@@ -470,4 +529,6 @@ scheduled to regrow and then rise as well (no content pairs them).
    the last, since the bot's valuations move. *Done 30 November (Root 2, above): the behaviour
    trace's random fights byte for byte the same, its greedy ones moved where the Baboon fights,
    and a direction and a 200-seed read on the Baboon's rows (`docs/measurements.md`).*
-5. Statuses as data, the Face, the dead code and the comments, in one pass each.
+5. Statuses as data, the Face, the dead code and the comments, in one pass each. *Done 30
+   November (step 5, above), the effect-less statuses, the recorded fields and the screen's half
+   of Root 2 left.*
