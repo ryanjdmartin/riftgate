@@ -152,7 +152,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
     domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
-    `skirmish_audit.md` (the code audit and its order of work);
+    the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
     `terminology_proposal.md` (the terminology pass: its counts, the calls and names still open,
     and his marks; the standard itself is `text_standard.md`).
   - Retired, in git: the vocabulary pass's proposal and its table of marks
@@ -410,7 +410,10 @@ perl -e 'alarm 5400; exec @ARGV' godot --headless --path . -s tools/chain_probe.
 python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain_1.json build/chain_2.json build/chain_3.json
 # the behaviour trace, for a change that must change nothing: stock and fitted teams against
 # every composition, boss and spawn at each tier, an md5 a line. Run it on main (a worktree) and
-# on the change, four parts each (about four minutes), then cmp the two; --fight "<id from a
+# on the change, four parts each (the random fights' two parts in about five minutes, the greedy's
+# two in about eighteen), then cmp the two .hash files and diff the .log files (a status's tags
+# are in the saved state, so a definition's new tag moves every record that lays it; the logs say
+# whether the play moved); --fight "<id from a
 # .log's ### line>" writes one fight whole
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log

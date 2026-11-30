@@ -1,29 +1,35 @@
 class_name Skirmish
 extends RefCounted
 
-## The dice skirmish. Mechs have no positions. Enemies stand in a two-rank, four-column
+## The dice skirmish. Machines have no positions. Foes stand in a two-rank, four-column
 ## formation, a pack what its eight slots hold: nothing steps into a kill's slot (no
 ## reinforcement inside a fight, Ryan, 6 November). The rules are docs/rules.md's.
 ##
 ## Round loop:
 ##   start_round()       a reboot's recovery, what cooling and regen are granted, roll every live
-##                       mech's die, telegraph foe intents
-##   reroll([...])       up to REROLLS_PER_ROUND times, any subset of unspent mech dice,
-##                       before or after spending others: a low damage roll is information;
-##                       a reroll always lands on a different face (see Die.reroll)
-##   assign(i, target)   spend a mech's face on a foe (attacks) or a mech (shield, vent);
-##                       a kill clears its slot at once; a decided fight ends at once
-##   end_round()         the player's turn ends: a machine's Ablating takes its points, the
-##                       shield first, and loses a stack, Scorched goes, then heat over the cap
-##                       burns hull; then foes act, each after its own ticks, the dead are cleared, mech statuses tick, a
-##                       part due grows back in its corpse's slot, outcome is checked
+##                       machine's die, telegraph the foes' intents and their picks among their own
+##   reroll([...])       up to REROLLS_PER_ROUND times, any subset of unspent dice, before or
+##                       after spending others: a low number is information; a reroll always
+##                       lands on a different entry (see Die.reroll)
+##   assign(i, target)   spend a machine's entry on a foe (a weapon or a debuff) or on a machine
+##                       (a shield, a vent or a buff: the Integrated pieces that are one); the
+##                       death check runs as the hits land, and a decided fight ends at once
+##   reboot_mech(i)      a machine that has spent nothing gives its turn to a reboot: its shield
+##                       drops at once and its heat with it, and both are whole as the next round
+##                       opens (the rule of the shield and of heat, below)
+##   end_round()         the player's turn ends: a machine's Ablate takes its points, the shield
+##                       first, and loses a stack, Scorched goes, then heat past the maximum burns
+##                       hull; then the foes act, each after its own ticks, the dead are cleared,
+##                       the machines' statuses tick, a part due grows back in its corpse's slot,
+##                       and the outcome is checked
 ##   can_withdraw()      false: there is no withdrawal (the long wall brief 3.5); a fight ends
 ##                       in the foes' fall or the team's
 ##   undo()              takes back the last spend or reroll, in the order made, back to the
 ##                       last roll (the round's, a reroll's draw, a spend's own); the screen's
 ##                       fight keeps the snapshots (keeps_undo); can_undo(), undo_depth()
 ##
-## The player's damage is in fives, everything else in tens. Nothing rolls but the dice.
+## Every number is flat and small (the basics deal 3 for 4 heat; a stack is a point). Nothing
+## rolls but the dice.
 
 enum State { SETUP, ROUND_START, ASSIGN, DONE }
 enum Outcome { NONE, VICTORY, DEFEAT, WITHDRAWN }   # WITHDRAWN is never produced since the long wall brief 3.5 (there is no withdrawal); kept for the saves and the runners' tallies
@@ -139,11 +145,11 @@ class Lays:
 	var by: String = ""                # who lays, for the line that tells it; "" where the source says its own
 	var source := "mech"               # the modifier's source (the drill's mark names its driller)
 	var through_ward := false          # its source ignores Ward (the Inertia Drill's)
-	var counted := true                # what it gains feeds the Paradox (the stun a Paradox trips adds none)
 	var payload := {}                  # what a mark with a payload carries: a Mine's riders
 	var landed: Effects.Modifier = null   # the modifier the last lay stood up, for a mark that carries more
 	var queued: Array[Callable] = []   # a use's riders, in the order its hits earned them
-	var gained := {}                   # Sprite -> {status: what it gained}: the line, and the Paradox's count
+	var gained := {}                   # Sprite -> {status: what it gained}: the line
+	var applied := {}                  # Sprite -> {status: [what each lay that gained it gained]}: an application a lay, the Paradox's count
 	var turned := {}                   # Sprite -> [status]: what its Ward turned away
 	var webbed: Array[Foe] = []        # the Sprites a web caught, for its line
 	var told_shut := {}                # the Sprites a condition turned a keyword from, told once
@@ -446,7 +452,7 @@ func _arm_lock(f: Foe) -> void:
 	for a in f.actions:
 		var n := int(a.get("unlocks_after", 0))
 		if n > 0 and not Effects.has(f, "approach"):
-			Effects.stack(f, Effects.STATUS["approach"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.DECAY_NONE)
+			Effects.stack(f, Effects.STATUS["approach"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 
 
 ## Every foe on the field once. A massive foe sits in both slots of its column.
@@ -732,25 +738,6 @@ func escort_left(sq: Unit) -> int:
 	return n
 
 
-## The foes of a pack this fight killed, for the salvage the battle tallies ("a kill is a
-## kill", the bible): its own that are gone, a pack's strength less its survivors or a boss
-## unit's fallen commanders and escort, and every foe that joined it and fell for good (read
-## before the map takes the result, while its lineup and strength are still the ones it came
-## with).
-func kills_for(sq: Unit) -> int:
-	var n := 0
-	for cid in kills_by_type(sq).keys():
-		n += int(kills_by_type(sq)[cid])
-	return n
-
-
-func any_assigned() -> bool:
-	for m in mechs:
-		if m.assigned:
-			return true
-	return false
-
-
 ## There is no withdrawal (the long wall brief 3.5; Ryan, 6 November: "what if there's just NO
 ## withdrawal? Tactical options get removed, obviously, but it does simplify things a huge
 ## amount"): a fight ends in the foes' fall or the team's, at every state.
@@ -808,13 +795,13 @@ static func hopper_fill_of(u, f: Face) -> int:
 
 
 ## What one blow of an attack entry will deal, as the die shows it (decided 10 October, bible
-## section 5: the game does the arithmetic and the player reads it): [low, high], equal for a
-## flat entry. Without a target, every source that needs none: the pipeline's adds and
-## multiplies, the heat a vent-on-fire shot fires, a raised ceiling. Over a foe, what it deals
-## to that foe: its missing hull, conditions on it (a status it carries), what it takes (its
-## Brittle, a point a stack on a weapon's blow; a Guarded core's nothing) and its armour off the
-## blow. A shock is left out, the foe's own chip, and spent by the first blow of many.
-## `f` is the entry as this machine's passives make it (shown_face); [0, 0] for no attack.
+## section 5: the game does the arithmetic and the player reads it): one flat number. Without a
+## target, every source that needs none: the pipeline's adds and multiplies, what Vents all fires
+## and the zap a cannon pays, its heat scale. Over a foe, what it deals to that foe: its missing
+## hull, conditions on it (a status it carries), what it takes (its Brittle, a point a stack on a
+## weapon's blow; a Guarded core's nothing) and its armour off the blow. A shock is left out, the
+## foe's own chip, and spent by the first blow of many.
+## `f` is the entry as this machine's passives make it (shown_face); 0 for no attack.
 ## A split entry's base (the Skua's Split-cycle Breech, Ryan, 7 November: "base weapon damage is
 ## halved"; "the spirit of buffs and riders is they happen after"): the number and what the entry
 ## prints from its firer, divided by the split before the firer's modifiers, rounded down and never
@@ -1477,7 +1464,7 @@ func _shape_switched(ms: MechState, shape: int) -> void:
 		var sid := str(grant[0])
 		if not Effects.STATUS.has(sid):
 			continue
-		var m = Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "self", int(grant[1]), Effects.status_decay(Effects.STATUS[sid]))
+		var m = Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "self", int(grant[1]))
 		if m != null:
 			log.append("%s switches its shape: %s ×%d" % [ms.unit.display_name, str(Effects.STATUS[sid]["name"]), Effects.stacks_of(ms.unit, sid)])
 
@@ -2151,7 +2138,7 @@ func own_side(f: Foe) -> Array[Foe]:
 
 ## The foe a cleanse picks (28 October), as the round opens (Ryan, 26 November: "Intents pick their
 ## target at round start"): the one on its side it reaches (own_side), itself included, carrying the
-## most of the team's marks and the stun (each status one; Effects.cleanse_marks), the first in
+## most of the team's marks, the stun among them (each status one; Effects.team_marks), the first in
 ## strike order on a tie; never one another cleanse already takes (`covered`, Ryan: a second
 ## cleanser passes over a Sprite the first covers); null when none is left carrying one.
 func cleanse_target(f: Foe, covered: Array = []) -> Foe:
@@ -2160,7 +2147,7 @@ func cleanse_target(f: Foe, covered: Array = []) -> Foe:
 	for o in own_side(f):
 		if covered.has(o):
 			continue
-		var n := Effects.cleanse_marks(o)
+		var n := Effects.team_marks(o)
 		if n > most:
 			best = o
 			most = n
@@ -2346,7 +2333,7 @@ func _split(f: Foe, at_rank: int = -1, at_col: int = -1) -> void:
 ## finds near `at_col`, its round over (Foe.fresh). False when there is no room, and it is not
 ## placed.
 func _step_up(n: Foe, at_col: int) -> bool:
-	var slot := _split_slot(n, 0, at_col)
+	var slot := _split_slot(n, at_col)
 	if slot.y < 0:
 		return false
 	n.fresh = true
@@ -2359,7 +2346,7 @@ func _step_up(n: Foe, at_col: int) -> bool:
 ## Where a split's arrival steps up: the slot of its rank in the column the foe fell from, then
 ## the nearest column with that slot empty, the left on a tie (a massive arrival a whole empty
 ## column). (-1, -1) when there is no room, or nowhere it fell from.
-func _split_slot(n: Foe, _at_rank: int, at_col: int) -> Vector2i:
+func _split_slot(n: Foe, at_col: int) -> Vector2i:
 	if at_col < 0 or at_col >= columns:
 		return Vector2i(-1, -1)
 	var want := 1 if n.prefers_back and not n.is_massive() else 0
@@ -3024,7 +3011,7 @@ func _resolve(use: Use) -> void:
 	# place (15 November) that is a point a stack off its own shield, then its hull, as its turn
 	# ends, where it was heat: a price, and fuel for no machine. A cleanse lifts it.
 	if f.self_ablate > 0 and ms.alive():
-		Effects.stack(ms.unit, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "self:" + f.component, f.self_ablate, Effects.status_decay(Effects.STATUS["ablating_mech"]))
+		Effects.stack(ms.unit, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "self:" + f.component, f.self_ablate)
 		log.append("%s: its own fire, %s ×%d" % [ms.unit.display_name, Effects.STATUS["ablating_mech"]["name"], f.self_ablate])
 	Effects.mark_once(ms.unit, once)
 	_shift_form(ms, f, target)
@@ -3252,18 +3239,17 @@ func _paradoxer(foe: Foe) -> MechState:
 ## Stacks of Paradox landing on a Sprite (_lay's, from its meter's feed, _foe_gained_status, or laid
 ## as themselves, the gas's draw): the meter's, whose machine is in the fight and reaches the Sprite
 ## (_paradoxer), and at Paradox's own count every stack is consumed and it is Suppressed, a stun laid
-## as any (_lay) whose Suppressed adds none (the rules, Paradox: "The Suppressed a Paradox causes
-## adds none"). Returns the stacks laid.
+## as any (_lay), which feeds no Paradox as no Suppressed does (the Pocket Paradox: "other than
+## Paradox or Suppressed"). Returns the stacks laid.
 func _lay_paradox(foe: Foe, n: int, through_ward: bool) -> int:
 	var baboon := _paradoxer(foe)
-	if baboon == null or Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", n, Effects.DECAY_NONE, -1, through_ward) == null:
+	if baboon == null or Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", n, Effects.DECAY_OWN, -1, through_ward) == null:
 		return 0
 	if Effects.stacks_of(foe, "paradox") >= Effects.paradox(baboon.unit)[1]:
 		Effects.remove(foe, "paradox")
 		log.append("%s got trapped in a paradox! (%s)" % [foe.display_name, baboon.unit.display_name])
 		var stun := Lays.new()
 		stun.through_ward = through_ward
-		stun.counted = false
 		_lay(foe, "suppressed", 1, stun)
 		_close_lays(stun)
 	return n
@@ -3433,7 +3419,7 @@ func _enemy_turn() -> void:
 			f.recovering = false
 			var r := f.stun_resist()
 			if r > 0:
-				Effects.stack(f, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", r, Effects.DECAY_NONE)
+				Effects.stack(f, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", r)
 				log.append("%s recovers: Numbed ×%d" % [f.display_name, Effects.stacks_of(f, "numbed")])
 		if skip:
 			# The Suppress is spent with the turn it cost (his four places: "Its turn End: ...
@@ -3488,7 +3474,7 @@ func _foe_turn(f: Foe) -> void:
 	if f.climbing():
 		# It climbs (Foe.climbs): out of the dice's reach as it leaves the ground, landing nothing
 		# this turn; the next, its move holds (_choose_foe_action) and hits, and it comes down.
-		Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+		Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 		turn_specials.append({"foe": f, "name": str(f.action.get("name", "")), "kind": "climb", "seq": _seq})
 		_seq += 1
 		log.append("%s climbs out of reach" % f.display_name)
@@ -3847,7 +3833,7 @@ func _shift_form(ms: MechState, f: Face, target) -> void:
 	match form_change(ms, f, not (target is MechState) or target == ms):
 		"seal":
 			var seal := Effects.seal_form(ms.unit)
-			Effects.stack(ms.unit, Effects.STATUS["sealed"], Effects.SKIRMISH, "seal", 1, Effects.DECAY_NONE)
+			Effects.stack(ms.unit, Effects.STATUS["sealed"], Effects.SKIRMISH, "seal", 1)
 			log.append("%s seals: armour +%d, its cooling stopped, +%d heat a turn" % [ms.unit.display_name, int(seal["armour"]), int(seal["heat"])])
 		"open":
 			Effects.remove(ms.unit, "sealed")
@@ -3994,7 +3980,7 @@ func expose_rider_lands(f: Foe) -> bool:
 func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
 	if not turned_by(t).is_empty():
 		return false
-	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS[id])) != null
+	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n) != null
 
 
 ## Refused at every state: there is no withdrawal (can_withdraw, the long wall brief 3.5).
@@ -4045,7 +4031,7 @@ func _drill(mech_index: int, ms: MechState, f: Face, target: Foe) -> void:
 	if rule.is_empty() or f.component != str(rule.get("piece", "")):
 		return
 	Effects.remove(ms.unit, "burrowed")
-	Effects.stack(ms.unit, Effects.STATUS["drill_out"], Effects.SKIRMISH, "burrow", 1, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["drill_out"], Effects.SKIRMISH, "burrow", 1)
 	if target == null or not target.alive():
 		log.append("%s comes up, its drill in the ground" % ms.unit.display_name)
 		return
@@ -4079,7 +4065,7 @@ func _drilled_hits(reached: Array) -> void:
 		var had := Effects.stacks_of(by.unit, "momentum")
 		if cap > 0 and had >= cap:
 			continue
-		Effects.stack(by.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", 1, Effects.DECAY_NONE)
+		Effects.stack(by.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", 1)
 		log.append("the drill in %s gives %s a Momentum (%d)" % [foe.display_name, by.unit.display_name, Effects.stacks_of(by.unit, "momentum")])
 
 
@@ -4148,7 +4134,7 @@ func _move_drone(ms: MechState, f: Face, target: Foe) -> void:
 	if m == null:
 		return
 	m.stacks = 1
-	m.decay = Effects.DECAY_NONE
+	m.decay = Effects.status_decay(Effects.STATUS["rhino_drone"])
 	Effects.grant(target, m)
 	log.append("%s's Enforcer moves to %s" % [ms.unit.display_name, target.display_name])
 
@@ -4975,9 +4961,45 @@ func lay_gain(foe: Foe, sid: String, n: int, through_ward := false, spent := fal
 ## lock's Suppress where its Enforcer is on the target. The bot's read of what a use lays on its target
 ## and feeds a Paradox, held to what lands (tests/test_lays.gd).
 func use_gains(ms: MechState, f: Face, target: Foe) -> Dictionary:
-	var laid := {}
-	if f == null or target == null or not f.is_attack():
+	var reads := _use_reads(ms, f, target)
+	if reads.is_empty():
 		return {}
+	var laid: Dictionary = reads[0]
+	var out := {}
+	for sid in laid.keys():
+		var got := lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, bool(reads[2]) and sid == "shocked")
+		if got > 0:
+			out[sid] = got
+	return out
+
+
+## The applications a use makes on its target, read ahead (status -> its lays that would gain it: a
+## lay an application, the Pocket Paradox's count since 30 November): each hit's riders a lay apiece
+## (hit_marks, as use_gains reads them), the Mine its machine leaves, the drill's mark and the lock's
+## Suppress one each. A mark that counts once gains on its first lay alone, and nothing lands where
+## lay_gain reads none (its Ward). Held to what lands (tests/test_lays.gd).
+func use_applications(ms: MechState, f: Face, target: Foe) -> Dictionary:
+	var reads := _use_reads(ms, f, target)
+	if reads.is_empty():
+		return {}
+	var laid: Dictionary = reads[0]
+	var apps: Dictionary = reads[1]
+	var out := {}
+	for sid in apps.keys():
+		if lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, bool(reads[2]) and sid == "shocked") <= 0:
+			continue
+		out[sid] = 1 if Effects.counts_once(str(sid)) else int(apps[sid])
+	return out
+
+
+## What a use lays on its target, ahead of its landing, for use_gains and use_applications: [the
+## stacks of each status its lays bring (status -> stacks), the lays that bring each (status -> lays),
+## whether a weapon's hit on the target spends its Shock first]; empty for no use at a Sprite.
+func _use_reads(ms: MechState, f: Face, target: Foe) -> Array:
+	var laid := {}
+	var apps := {}
+	if f == null or target == null or not f.is_attack():
+		return []
 	var rf := Effects.landing_face(ms.unit, f, target)
 	var passive := Effects.laid_statuses(ms.unit, f, target)
 	var doubled := Effects.stack_multiplier(ms.unit, f, target)
@@ -5003,23 +5025,23 @@ func use_gains(ms: MechState, f: Face, target: Foe) -> Dictionary:
 				_:
 					n = 1 if Effects.counts_once(sid) else (int(m["n"]) + Effects.extra_stacks(ms.unit, sid, heat)) * doubled
 			laid[sid] = int(laid.get(sid, 0)) + n
+			if n > 0:
+				apps[sid] = int(apps.get(sid, 0)) + 1
 		first = false
 	var mine := Effects.mine_damage(ms.unit)
 	if mine > 0 and target.rank >= 0:
 		laid["mine"] = int(laid.get("mine", 0)) + mine   # one Mine a spend on its target (_lay_mine)
+		apps["mine"] = int(apps.get("mine", 0)) + 1
 	var burrow := Effects.burrow_rule(ms.unit)
 	if not burrow.is_empty() and f.component == str(burrow.get("piece", "")):
 		var drill := str(Effects.momentum_of(ms.unit, f)["status"])
 		laid[drill] = int(laid.get(drill, 0)) + 1   # the drill's mark (_drill)
+		apps[drill] = int(apps.get(drill, 0)) + 1
 	if f.drone_suppress and drone_of(ms) == target and reaches(ms, target):
 		laid["suppressed"] = int(laid.get("suppressed", 0)) + 1   # the lock's Resolve on the Sprite its Enforcer is on (_drone_suppress)
+		apps["suppressed"] = int(apps.get("suppressed", 0)) + 1
 	var aimed := not f.is_debuff() and f.reach != Face.Reach.EVERY_FOE   # a weapon's hit on its target spends its Shock first
-	var out := {}
-	for sid in laid.keys():
-		var got := lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, aimed and sid == "shocked")
-		if got > 0:
-			out[sid] = got
-	return out
+	return [laid, apps, aimed]
 
 
 ## A use's riders landing at its Resolve (Ryan, 3 November: "a multi-hit weapon with Shock would
@@ -5081,7 +5103,7 @@ func _lay(foe: Foe, sid: String, n: int, lays: Lays) -> int:
 		got = 1 if lays.landed != null and not held else 0
 	else:
 		var stacks := maxi(n, maxi(1, int(def.get("stacks", 1)))) if Effects.is_timer(sid) else n   # a timer its own count, or the lay's where it says more (Invert N's field)
-		lays.landed = Effects.stack(foe, def, Effects.SKIRMISH, lays.source, stacks, Effects.status_decay(def), -1, lays.through_ward)
+		lays.landed = Effects.stack(foe, def, Effects.SKIRMISH, lays.source, stacks, Effects.DECAY_OWN, -1, lays.through_ward)
 		if lays.landed != null:
 			got = (0 if held else 1) if once else n
 	if sid == "webbed" and got > 0 and foe.alive() and not lays.webbed.has(foe):
@@ -5095,6 +5117,11 @@ static func _gained(lays: Lays, foe: Foe, sid: String, n: int) -> void:
 	var got: Dictionary = lays.gained.get(foe, {})
 	got[sid] = int(got.get(sid, 0)) + n
 	lays.gained[foe] = got
+	var applied: Dictionary = lays.applied.get(foe, {})
+	var each: Array = applied.get(sid, [])
+	each.append(n)
+	applied[sid] = each
+	lays.applied[foe] = applied
 
 
 ## A source's lays told and counted, once, as it ends: what each Sprite gained (`by`'s line, one a
@@ -5113,11 +5140,12 @@ func _close_lays(lays: Lays) -> void:
 			var caught := web_catch(foe)
 			log.append("%s webs %s: it bursts as the round ends%s" % [lays.by, foe.display_name, "" if caught == null else ", on it and %s" % caught.display_name])
 	_tell_turned(lays.turned)
-	if lays.counted:
-		for foe in lays.gained.keys():
-			for sid in lays.gained[foe]:
-				_foe_gained_status(foe, sid, int(lays.gained[foe][sid]))
+	for foe in lays.applied.keys():
+		for sid in lays.applied[foe]:
+			for n in lays.applied[foe][sid]:
+				_foe_gained_status(foe, sid, int(n))
 	lays.gained.clear()
+	lays.applied.clear()
 	lays.turned.clear()
 	lays.webbed.clear()
 
@@ -5463,7 +5491,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# (its tick), as a foe's armour from a defend always lasted.
 			var n := Effects.brace_stacks(value)
 			if n > 0:
-				Effects.stack(f, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS["braced"]))
+				Effects.stack(f, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 			log.append("%s: %s, %s ×%d (armour +%d until its next turn)" % [f.display_name, str(a.get("name", "braces")), Effects.STATUS["braced"]["name"], n, n * Effects.braced_armour()])
 		"recover":
 			var before := f.hp
@@ -5489,7 +5517,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var braced := 0
 			for other in own_side(f):
 				if n > 0:
-					Effects.stack(other, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS["braced"]))
+					Effects.stack(other, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 					braced += 1
 			log.append("%s: %s, %d of its own %s ×%d (armour +%d until their next turn)" % [f.display_name, str(a.get("name", "protects")), braced, Effects.STATUS["braced"]["name"], n, n * Effects.braced_armour()])
 		"brace_beside":
@@ -5503,10 +5531,10 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					walled.append(o)   # a Phased neighbour is walled by a Phased goblin alone
 			if n > 0:
 				for o in walled:
-					Effects.stack(o, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS["braced"]))
+					Effects.stack(o, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 			log.append("%s: %s, %s ×%d on itself and %d beside it (armour +%d until their next turn)" % [f.display_name, str(a.get("name", "walls")), Effects.STATUS["braced"]["name"], n, walled.size() - 1, n * Effects.braced_armour()])
 		"revive_once":
-			Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+			Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 			log.append("%s: %s (it will return once)" % [f.display_name, str(a.get("name", "readies"))])
 		"revive_once_ally":
 			# Reraise on an ally (Ryan, 16 October: the promoted Cleric's, cast on the other
@@ -5516,7 +5544,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			if ally == null or ally.stays_down or Effects.has(ally, "risen"):
 				log.append("%s: %s, and none of its own needs readying" % [f.display_name, str(a.get("name", "readies"))])
 			else:
-				Effects.stack(ally, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+				Effects.stack(ally, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 				log.append("%s: %s, %s will return once" % [f.display_name, str(a.get("name", "readies")), ally.display_name])
 		"summon":
 			var count := maxi(1, int(a.get("count", 1)))
@@ -5555,7 +5583,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# its rallier is Phased too (own_side).
 			var rallied := 0
 			for other in own_side(f):
-				Effects.stack(other, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value), Effects.DECAY_HALF)
+				Effects.stack(other, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value))
 				rallied += 1
 			log.append("%s: %s, %d hit %d harder, halving each turn" % [f.display_name, str(a.get("name", "rallies")), rallied, value])
 		"drain_rerolls":
@@ -5645,7 +5673,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			elif t.face_index >= 0:
 				var taken: Face = t.die.faces[t.face_index]
 				Effects.remove(f, "appropriated")
-				Effects.stack(f, Effects.STATUS["appropriated"], Effects.SKIRMISH, "foe:" + f.content_id, stolen_number(taken), Effects.DECAY_NONE)
+				Effects.stack(f, Effects.STATUS["appropriated"], Effects.SKIRMISH, "foe:" + f.content_id, stolen_number(taken))
 				log.append("%s: %s, it takes %s's %s%s: %s ×%d" % [f.display_name, str(a.get("name", "takes")), t.unit.display_name, taken.describe(),
 					"" if taken.is_weapon() else ", a fake", Effects.STATUS["appropriated"]["name"], Effects.stacks_of(f, "appropriated")])
 		"cleanse":
@@ -5673,7 +5701,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			if not fade_lands(f):
 				log.append("%s: %s, and it cannot fade again so soon" % [f.display_name, str(a.get("name", "fades"))])
 			else:
-				Effects.stack(f, Effects.STATUS["phasing"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+				Effects.stack(f, Effects.STATUS["phasing"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 				log.append("%s: %s, and it fades as the round ends" % [f.display_name, str(a.get("name", "fades"))])
 		"unready_all":
 			# The Lich's fall (Ryan's yes of 17 November to the bench's row: "Killed, every foe it
@@ -5703,7 +5731,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# A foe's Barrier (28 October, the Waste's burrow by lean): the next weapon blow it
 			# takes deals nothing, its riders landing; a debuff pops nothing; it goes as its next
 			# turn starts if nothing pops it (the foes' turn opening, the end of the player's).
-			Effects.stack(f, Effects.foe_barrier(), Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_ROUND)
+			Effects.stack(f, Effects.foe_barrier(), Effects.SKIRMISH, "foe:" + f.content_id, 1)
 			log.append("%s: %s, the next weapon blow on it deals nothing" % [f.display_name, str(a.get("name", "shelters"))])
 		"ward_all":
 			# A sanctuary (28 October, the Marsh's by lean): a Ward on every foe on the field,
@@ -5711,7 +5739,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# lands, Suppressed excepted, and the damage does.
 			var warded := 0
 			for other in own_side(f):
-				Effects.stack(other, Effects.foe_ward(), Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_ROUND)
+				Effects.stack(other, Effects.foe_ward(), Effects.SKIRMISH, "foe:" + f.content_id, 1)
 				warded += 1
 			log.append("%s: %s, %d of its own warded against the team's marks" % [f.display_name, str(a.get("name", "hallows")), warded])
 		"prime":
@@ -5721,13 +5749,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var primed := 0
 			for other in own_side(f):
 				if other != f:
-					Effects.stack(other, Effects.primed_foe(), Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value), Effects.DECAY_NONE)
+					Effects.stack(other, Effects.primed_foe(), Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
 					primed += 1
 			log.append("%s: %s, %d Primed ×%d" % [f.display_name, str(a.get("name", "stokes")), primed, maxi(1, value)])
 		"regenerate":
 			# Regenerating on itself (28 October, the Marsh's by lean), its value in stacks: a point
 			# a stack at each of its actions, after its ticks, a stack fading each (15 November).
-			Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value), Effects.DECAY_TICK)
+			Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
 			log.append("%s: %s, Regenerating ×%d" % [f.display_name, str(a.get("name", "knits")), Effects.stacks_of(f, "regenerating")])
 		"dispel":
 			# A hero's or a boss's Purge N (17 October; numbered 2 November): no blow, every buff N
@@ -6011,7 +6039,7 @@ func _machine_spend_after(ms: MechState, f: Face, target) -> void:
 func _feed_rage(ms: MechState, f: Face) -> void:
 	for foe in field_foes():
 		if foe.alive() and foe.rage > 0:
-			Effects.stack(foe, Effects.STATUS["enraged"], Effects.SKIRMISH, "foe:" + foe.content_id, foe.rage, Effects.DECAY_NONE)
+			Effects.stack(foe, Effects.STATUS["enraged"], Effects.SKIRMISH, "foe:" + foe.content_id, foe.rage)
 			log.append("%s: %s feeds %s's rage: its blows hit %d harder" % [ms.unit.display_name, f.describe(), foe.display_name, Effects.foe_attack_bonus(foe)])
 
 
@@ -6136,7 +6164,7 @@ func _merge(f: Foe, a: Dictionary) -> void:
 	if lift > 0:
 		# Its own Empowered, gained in its own turn like a rallier's share of its rally: it
 		# halves as that turn ends, so half reaches its next blow.
-		Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, lift, Effects.DECAY_HALF)
+		Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, lift)
 	log.append("%s: %s, %d taken in, regrows %d%s" % [f.display_name, str(a.get("name", "merges")), taken, f.hp - before, (", Empowered ×%d" % lift) if lift > 0 else ""])
 	_refresh_kin()
 
@@ -6180,7 +6208,7 @@ func _swallow(f: Foe, t: MechState, rounds: int) -> void:
 		return
 	# Round End: gains Swallowed (Ryan, 22 November: "Round end, swallow it?"): the machine stays
 	# in the fight, hittable, until the round ends (_land_swallows).
-	Effects.stack(t.unit, Effects.STATUS["swallowing"], Effects.SKIRMISH, swallow_source(f), rounds, Effects.DECAY_NONE)
+	Effects.stack(t.unit, Effects.STATUS["swallowing"], Effects.SKIRMISH, swallow_source(f), rounds)
 	log.append("%s: %s, %s is Swallowed %d as the round ends, or until %s falls" % [f.display_name, what, t.unit.display_name, rounds, f.display_name])
 
 
@@ -6351,12 +6379,12 @@ func _muster(ms: MechState, points: int) -> void:
 	var add := mini(points, cap - have)
 	if add <= 0:
 		return
-	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "muster", add, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "muster", add)
 	if (have + add) / per > have / per:
 		log.append("%s: a muster ready (%d)" % [ms.unit.display_name, (have + add) / per])
 
 
-# ---------------------------------------------------------------- mines
+# ---------------------------------------------------------------- the Mine
 
 ## A Mine's riders (Ryan, 9 November: "mines combine into one large hit with all keywords
 ## combined"; "the mine should take the entire result of the spend, then apply it"): {stacks,
@@ -6480,7 +6508,7 @@ func _lay_mine(ms: MechState, target: Foe, riders: Dictionary, through_ward: boo
 ## which has asked the Ward.
 func _add_mine(foe: Foe, n: int, riders: Dictionary, through_ward := false) -> Effects.Modifier:
 	var had := mine_of(foe)
-	var m := Effects.stack(foe, Effects.STATUS["mine"], Effects.SKIRMISH, "mine", maxi(0, n), Effects.DECAY_NONE, -1, through_ward)
+	var m := Effects.stack(foe, Effects.STATUS["mine"], Effects.SKIRMISH, "mine", maxi(0, n), Effects.DECAY_OWN, -1, through_ward)
 	if m == null:
 		return null
 	m.effects = [mine_riders_merged(had.get("riders", {}), riders)]   # a fresh array: the preview's copy shares the fight's
@@ -6648,6 +6676,8 @@ func _detonate(ms: MechState, target: Foe) -> void:
 	_blow_mine(mine, 0 if target.is_massive() else target.rank, target.column, target.is_massive(), target.display_name, target)
 
 
+# ---------------------------------------------------------------- what a spend sets off: the tallies, the triggers, the primers, a piece's own grants and forms
+
 ## One attack's share of the reach tally (the runner's; the game never reads it).
 func _tally_reach(reach: int, dealt: int, aimed_back: bool, heat: int) -> void:
 	var k := str(Face.REACH_NAMES.get(reach, reach))
@@ -6720,7 +6750,7 @@ func _self_grants(ms: MechState, f: Face, reached: int) -> void:
 		if n <= 0:
 			continue
 		var def: Dictionary = Effects.regenerating_mech() if id == "regenerating" else Effects.STATUS[id]
-		Effects.stack(ms.unit, def, Effects.status_scope(def), "buff:" + f.component, n, Effects.status_decay(def))
+		Effects.stack(ms.unit, def, Effects.status_scope(def), "buff:" + f.component, n)
 		log.append("%s gains %s ×%d" % [ms.unit.display_name, str(def["name"]), Effects.stacks_of(ms.unit, id)])
 		if id == "barrier":
 			_fired(ms, Effects.fire(ms.unit, "on_barrier"), "as it gains a Barrier")   # gaining a Barrier, whatever lays it (the Beam Buckler's)
@@ -6748,6 +6778,8 @@ func _turn_offhand(ms: MechState) -> void:
 
 
 
+# ---------------------------------------------------------------- the marks and the stun: the needles, a strike's return, the spill, the Paradox, Lure and Disrupt
+
 ## The machine whose Sonic Needles lay this status (Effects.needle_rule: the echidna's, Ryan, 20
 ## November), the first in the team's order still in the fight; null when none does, and the
 ## status lands as any rider's. A Swallowed machine's rule waits with it; a Phased one's holds,
@@ -6772,7 +6804,7 @@ func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
 	var spec := Effects.needle_spec(rule, ms.unit.display_name)
 	var laid := 0
 	for i in range(n):
-		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE, -1, through_ward) == null:
+		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_OWN, -1, through_ward) == null:
 			return laid
 		laid += 1
 		if Effects.stacks_of(foe, sid) >= int(rule["at"]):
@@ -6944,29 +6976,32 @@ func _tell_turned(turned: Dictionary) -> void:
 		log.append("%s's Ward turns away %s" % [foe.display_name, ", ".join(names)])
 
 
-## A foe has just gained a status (whoever applied it, once a spend): every live machine's
-## on_foe_status passive answers. The Baboon's Pocket Paradox, a meter since 10 October
-## (Ryan): the foe gains Paradox, deepened like any status its machine applies, and at the
-## machine's count it is Suppressed and the Paradox clears. Paradox never counts, and the
-## Suppressed it causes is never told, so it never feeds itself; a Suppress keyword's does
-## count. Numbed is a buff a Purge lowers and nothing else touches (2 November).
-## A status the team put on a foe, `n` its stacks gained (the Baboon's Pocket Paradox, Ryan, 11
-## November: "When an enemy gains one or more debuff stacks other than Paradox, it also gains that
-## many Paradox stacks"; "Shocked and such are a stack, it just caps at 1, so yes they grant 1
-## paradox"): a debuff alone feeds the meter, a stack of Paradox a stack, and at its count it is
-## spent into a Suppress ("At five or more, consume all stacks to grant Suppressed").
+## A Sprite has just gained a status, one lay of it (an application: _close_lays calls this once a lay
+## that gained, `n` what that lay gained): every live machine's on_foe_status passive answers. The
+## Baboon's Pocket Paradox, a meter since 10 October (Ryan, 30 November: "When any Sprite gains one or
+## more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox"): a debuff
+## gained feeds it a Paradox however many stacks the lay gained, deepened like any status its machine
+## applies, and at its count the Sprite is Suppressed and the Paradox clears. Neither Paradox nor
+## Suppressed feeds it, from any source, so the trip never feeds itself. Numbed is a buff a Purge
+## lowers and nothing else touches (2 November). A felled Sprite's gains count too.
 func _foe_gained_status(foe: Foe, status_id: String, n: int = 1) -> void:
-	if status_id == "paradox" or status_id == "numbed" or Effects.status_kind(status_id) != "debuff":
+	if not feeds_paradox(status_id) or n <= 0:
 		return   # a felled foe's gains count too: a trigger never goes unfired for a death checked last (3 November)
 	for ms in live_mechs():
 		var meter := Effects.paradox(ms.unit)
 		if meter[1] <= 0 or not reaches(ms, foe):
 			continue   # the meter's machine lays the Paradox: none on a Phased foe it cannot reach
 		var lays := Lays.new()   # laid as any mark (_lay): a Ward turns it away, and at its count it trips (_lay_paradox)
-		var laid := _lay(foe, "paradox", _stacks_from(ms, "paradox", meter[0] * maxi(1, n)), lays)
+		var laid := _lay(foe, "paradox", _stacks_from(ms, "paradox", meter[0]), lays)
 		_close_lays(lays)
 		if laid > 0 and not Effects.has(foe, "paradox"):
 			return   # it tripped: the gain is spent
+
+
+## Whether a status gained feeds the Pocket Paradox (Ryan, 30 November: "a Debuff other than Paradox or
+## Suppressed"): a debuff but those two; never Numbed, a buff.
+static func feeds_paradox(status_id: String) -> bool:
+	return not (status_id in ["paradox", "suppressed"]) and Effects.status_kind(status_id) == "debuff"
 
 
 ## Lure (decided 2 October, in place of taunt and beacon): every foe this entry reached turns
@@ -7054,6 +7089,8 @@ func disrupt_next(foe: Foe) -> Dictionary:
 			break
 	return next
 
+
+# ---------------------------------------------------------------- the gauges: a cleanse, shield, heat and the overheat's burn
 
 ## The cleanse keyword on a shield or vent component: whoever it was spent on loses every
 ## cleansable status (a foe's jam, Corrupted, Ablating, Scorched), and the log says which.
@@ -7235,6 +7272,8 @@ func _note_break(ms: MechState) -> void:
 		log.append("%s's %s goes with its shield" % [ms.unit.display_name, name])
 
 
+# ---------------------------------------------------------------- the reboot
+
 ## Whether machine `mech_index` may give its turn to a reboot now (Ryan, 13
 ## November: "they have had to 'spent nothing' to smash the Reboot button"): on the player's
 ## turn, alive and in the fight, its die unspent and nothing spent by it this turn, whatever
@@ -7368,6 +7407,8 @@ static func reboot_piece_at(ms: MechState) -> int:
 	return -1
 
 
+# ---------------------------------------------------------------- a piece's own store or form: a charge, a rage, a burrow
+
 ## One weapon hit on the charged store (the Cassowary's Sustained Recoil): full, it is consumed
 ## whole, the hit doubled (_hit reads the same walk); short of full, it gains a stack.
 func _charge_hit(ms: MechState, charge: Dictionary) -> void:
@@ -7376,7 +7417,7 @@ func _charge_hit(ms: MechState, charge: Dictionary) -> void:
 		Effects.remove(ms.unit, sid)
 		log.append("%s: %s discharges, the hit doubled" % [ms.unit.display_name, str(Effects.STATUS[sid]["name"])])
 	else:
-		Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "charge", 1, Effects.DECAY_NONE)
+		Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "charge", 1)
 
 
 ## What the entry at `at` of a machine's die is called, for a line that names where a move lands
@@ -7409,7 +7450,7 @@ func _piece_name(ms: MechState, piece: String) -> String:
 func _rage_opens(ms: MechState) -> void:
 	if ms.rebooting or not ms.alive() or Effects.raging(ms.unit) or Effects.rage_piece(ms.unit).is_empty() or ms.heat < ms.heat_max:
 		return
-	Effects.stack(ms.unit, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1)
 	var gone := Effects.cleanse(ms.unit)
 	log.append("%s rages%s" % [ms.unit.display_name, (": " + ", ".join(gone).to_lower() + " lifted") if not gone.is_empty() else ""])
 
@@ -7446,7 +7487,7 @@ func _burrow(ms: MechState) -> void:
 	var lit := Effects.clear_waiting_jams(ms.unit)
 	Effects.clear_corruption(ms.unit)   # the reboot's drop heals corruption as it lights a jam
 	var back := _recall_drill(ms)
-	Effects.stack(ms.unit, Effects.STATUS["burrowed"], Effects.SKIRMISH, "burrow", 1, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["burrowed"], Effects.SKIRMISH, "burrow", 1)
 	var bits: Array[String] = ["Momentum %d" % Effects.stacks_of(ms.unit, "momentum")]
 	if back:
 		bits.append("its drill home")
@@ -7502,7 +7543,7 @@ func _burrowed_turn(ms: MechState) -> void:
 	var cap := maxi(1, Effects.store_cap(ms.unit, "momentum"))
 	var gain := mini(cap - Effects.stacks_of(ms.unit, "momentum"), Effects.burrowed_number("momentum"))
 	if gain > 0:
-		Effects.stack(ms.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", gain, Effects.DECAY_NONE)
+		Effects.stack(ms.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", gain)
 	log.append("%s is burrowed: shield +%d, heat -%d, Momentum %d" % [ms.unit.display_name, ms.unit.shield - before, cool, Effects.stacks_of(ms.unit, "momentum")])
 
 
@@ -7514,6 +7555,8 @@ func _recover(ms: MechState) -> void:
 	ms.unit.shield = ms.unit.shield_max
 	log.append("%s is back: shield %d" % [ms.unit.display_name, ms.unit.shield])
 
+
+# ---------------------------------------------------------------- a blow on a machine and what it sets off
 
 ## The overheat's what-if (Ryan, 30 October), on the component whose spend took the gauge past
 ## its maximum this turn and left it there (`idx`, MechState.hot_entry): none when a status's
@@ -7589,7 +7632,7 @@ func _buckle(ms: MechState, r: Dictionary) -> void:
 	var kept := int(r.get("reduced", 0)) + (int(r["amount"]) if bool(r["barred"]) else 0) + int(r["armoured"])
 	var gained := int(kept / 2.0)
 	if gained > 0:
-		Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained, Effects.DECAY_AFTER_TURN)
+		Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained)
 		log.append("%s parries %d: Parry %d" % [ms.unit.display_name, kept, Effects.stacks_of(ms.unit, "parry")])
 
 
@@ -7665,6 +7708,8 @@ func _injure_entry(ms: MechState, idx: int) -> String:
 	return "destroyed"
 
 
+# ---------------------------------------------------------------- whom a foe's move picks
+
 ## Whom a foe strikes (Ryan, 17 November, after Slice and Dice: "random, don't overkill, and a
 ## spattering of 'target highest HP' and 'target lowest HP'"), for a move aimed at one machine:
 ## any machine, drawn level, unless the move carries a word for whom it goes for (Foe.AIMS): the
@@ -7737,7 +7782,7 @@ func _repick(f: Foe) -> MechState:
 	return null if live.is_empty() else live[0]
 
 
-# ---------------------------------------------------------------- formation
+# ---------------------------------------------------------------- the death check
 
 func _clear_dead() -> void:
 	_break_fields()
@@ -7789,7 +7834,7 @@ func _refresh_guards() -> void:
 		var standing := parts_of(core).size()
 		var guarded := standing > 0 and (core.guard == "any" or standing >= core.part_ids.size())
 		if guarded and not Effects.has(core, "guarded"):
-			Effects.stack(core, Effects.STATUS["guarded"], Effects.SKIRMISH, "parts", 1, Effects.DECAY_NONE)
+			Effects.stack(core, Effects.STATUS["guarded"], Effects.SKIRMISH, "parts", 1)
 		elif not guarded and Effects.has(core, "guarded"):
 			Effects.remove(core, "guarded")
 			log.append("%s is open: its guard has fallen" % core.display_name)

@@ -43,6 +43,15 @@ func has_button(screen: Node, text: String) -> bool:
 	return false
 
 
+## The kills a pack counts for in a fight, every type summed (Skirmish.kills_by_type, the menace's
+## and the salvage's read).
+func kills_for(sk: Skirmish, sq: Unit) -> int:
+	var n := 0
+	for cid in sk.kills_by_type(sq).keys():
+		n += int(sk.kills_by_type(sq)[cid])
+	return n
+
+
 # ---------------------------------------------------------------- a battle's quiet start
 
 ## The field a battle test reads its own rule on, apart from the opening (the rules' Setup: packs

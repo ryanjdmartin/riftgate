@@ -379,11 +379,11 @@
    "codex": "At 5 or more stacks: Gain Suppressed, then remove all Paradox.",
    "status": "implemented",
    "design": {
-    "holes": "The count is a placeholder (Ryan, 11 November: \"we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole\"); a stack a debuff stack since that day, at five.",
+    "holes": "The count is a placeholder (Ryan, 11 November: \"we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole\"); a stack a debuff stack from that day, an application a stack since 30 November (his: \"When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox\"), at five.",
     "table": {
      "kind": "debuff",
      "on": "foe",
-     "stacks": "Yes: one for every debuff stack gained; at five or more it Suppresses and clears",
+     "stacks": "Yes: one each time it gains a debuff other than Paradox or Suppressed, however many stacks; at five or more it Suppresses and clears",
      "lasts": "The skirmish; never decays"
     }
    }

@@ -918,13 +918,15 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 				score += survives * needle_worth(sk, ms, foe, n * times, left)   # the Echidna's needles: the bolt they bring
 			else:
 				score += survives * dot_payout(str(pair[0]), n * times, left) * VITRIOL_WEIGHT
-	# The debuff stacks this use gains its target feed any machine's Paradox meter (the Baboon's
-	# Pocket Paradox: a stack for every stack of another debuff gained, a mark that never stacks one,
-	# nothing for one it carries already): the share of a knock-out they move on this foe.
+	# The debuffs this use gains its target feed any machine's Paradox meter (the Baboon's Pocket
+	# Paradox, Ryan, 30 November: a stack each time it gains a debuff other than Paradox or Suppressed,
+	# however many stacks; nothing for a mark it carries already): the engine's count of the use's
+	# applications (Skirmish.use_applications), the share of a knock-out they move on this foe.
 	var fed := 0
-	for sid in gains.keys():
-		if str(sid) != "paradox" and Effects.status_kind(str(sid)) == "debuff":
-			fed += int(gains[sid])
+	var applied := sk.use_applications(ms, f, target)
+	for sid in applied.keys():
+		if Skirmish.feeds_paradox(str(sid)):
+			fed += int(applied[sid])
 	if fed > 0:
 		score += _paradox_share(sk, target, fed) * (1.0 - p_kill) * _threat_now(target, sk) * HULL_WEIGHT
 	if f.has(Face.Keyword.ABLATE) and gains.has("ablating"):
@@ -1409,8 +1411,8 @@ func purge_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, lives:
 ## The heat this entry adds, on top of what the gauge already holds: whatever ends the turn
 ## over the cap burns hull, and a machine burnt out is the worst trade there is. Asked of the
 ## entry itself, not the one showing, so a reroll can weigh every entry the same way.
-func heat_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face, uses: float = 1.0) -> float:
-	return heat_cost_of(sk, ms, int(roundf(heat_of(sk, ms, f) * uses)))
+func heat_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
+	return heat_cost_of(sk, ms, heat_of(sk, ms, f))
 
 
 ## What `added` heat on a machine's gauge costs it, from any source: a spend's own (heat_cost), the
@@ -1625,13 +1627,13 @@ func brittle_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, left
 
 ## What a volatile entry costs its owner in the score: the hull it bites per use, and the
 ## death it brings when the round's end would already leave nothing to bite.
-static func volatile_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face, uses: float = 1.0) -> float:
+static func volatile_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
 	var bite := Skirmish.spend_bite(ms.unit, f)   # a Phased machine pays it as any other (Skirmish.pending_volatile)
 	if bite <= 0:
 		return 0.0
-	var cost := float(bite) * uses * HULL_WEIGHT
+	var cost := float(bite) * HULL_WEIGHT
 	var fc := sk.forecast(ms)
-	if not fc["destroyed"] and int(fc["hull_after"]) - int(roundf(bite * uses)) <= 0:
+	if not fc["destroyed"] and int(fc["hull_after"]) - bite <= 0:
 		cost += DEATH_WEIGHT
 	return cost
 
@@ -3054,8 +3056,9 @@ func _attack_mean(sk: Skirmish, who: Skirmish.MechState) -> float:
 	return total / float(faces.size())
 
 
-## What `fed` debuff stacks gained by a foe move toward a Paradox knock-out: the share of the
-## stacks it still needs, whole when they trip it, at its odds of not shrugging it off.
+## What `fed` debuffs gained by a foe (an application each, a Paradox each from every meter) move
+## toward a Paradox knock-out: the share of the stacks it still needs, whole when they trip it, at its
+## odds of not shrugging it off.
 ## Nothing without a machine running the meter, nor where the Paradox itself would not land.
 static func _paradox_share(sk: Skirmish, target: Foe, fed: int) -> float:
 	var adds := 0
@@ -3287,16 +3290,6 @@ func cycle_plan(sk: Skirmish, ms: Skirmish.MechState, budget: int) -> Dictionary
 	return {"steps": best, "gain": worth[best] - worth[0]}
 
 
-## The team's hull as a percentage of its maximum, dead machines included.
-static func hull_percent(sk: Skirmish) -> int:
-	var hull := 0
-	var hull_max := 0
-	for ms in sk.mechs:
-		hull += maxi(0, ms.unit.hull)
-		hull_max += ms.unit.hull_max
-	return 100 if hull_max <= 0 else int(100 * hull / hull_max)
-
-
 # ---------------------------------------------------------------- private
 
 ## Reroll every unspent die showing less than its average (a stepping die, less than the entry
@@ -3460,7 +3453,7 @@ static func _marks_worth(marked: Foe, sk: Skirmish) -> float:
 		if not ms.assigned:
 			to_act.append(ms)
 	var worth := 0.0
-	for id in Effects.cleansed_marks():
+	for id in Effects.TEAM_MARKS:
 		if not Effects.has(marked, id):
 			continue
 		match id:

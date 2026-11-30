@@ -120,7 +120,7 @@ func test_a_ward_keeps_it_off_and_a_cleanse_takes_it_and_the_field() -> void:
 	Effects.stack(b, Effects.STATUS["ward"], Effects.SKIRMISH, "foe", 1, Effects.DECAY_NONE)
 	assert_true(_use(sk, 0, 0, b), "a weapon at the warded one")
 	assert_eq(sk.drone_of(ms), a, "its Ward keeps the Enforcer off: it stays where it was")
-	assert_true(Effects.cleansed_marks().has("rhino_drone") and Effects.cleansed_marks().has("inverted_polarity"), "a Sprite's cleanse takes the Enforcer and the field, as it takes the drill")
+	assert_true(Effects.TEAM_MARKS.has("rhino_drone") and Effects.TEAM_MARKS.has("inverted_polarity"), "a Sprite's cleanse takes the Enforcer and the field, as it takes the drill")
 
 
 func test_invert_lays_the_field_on_its_target_naming_its_machine_and_turns_the_pick() -> void:

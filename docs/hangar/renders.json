@@ -868,6 +868,118 @@
      "alt": "whip scorpion, the ray firing"
     }
    ]
+  },
+  "mole": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Mole's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "mole/mole_front.png",
+     "alt": "mole, front"
+    },
+    {
+     "file": "mole/mole_rear.png",
+     "alt": "mole, rear"
+    }
+   ]
+  },
+  "echidna": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Echidna's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "echidna/echidna_front.png",
+     "alt": "echidna, front"
+    },
+    {
+     "file": "echidna/echidna_rear.png",
+     "alt": "echidna, rear"
+    }
+   ]
+  },
+  "white_rhino": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The White Rhino's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "white_rhino/white_rhino_front.png",
+     "alt": "white_rhino, front"
+    },
+    {
+     "file": "white_rhino/white_rhino_rear.png",
+     "alt": "white_rhino, rear"
+    }
+   ]
+  },
+  "macaque": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Macaque's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "macaque/macaque_front.png",
+     "alt": "macaque, front"
+    },
+    {
+     "file": "macaque/macaque_rear.png",
+     "alt": "macaque, rear"
+    }
+   ]
+  },
+  "cassowary": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Cassowary's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "cassowary/cassowary_front.png",
+     "alt": "cassowary, front"
+    },
+    {
+     "file": "cassowary/cassowary_rear.png",
+     "alt": "cassowary, rear"
+    }
+   ]
+  },
+  "cottonmouth": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Cottonmouth's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "cottonmouth/cottonmouth_front.png",
+     "alt": "cottonmouth, front"
+    },
+    {
+     "file": "cottonmouth/cottonmouth_rear.png",
+     "alt": "cottonmouth, rear"
+    }
+   ]
+  },
+  "swallowtail": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Swallowtail's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "swallowtail/swallowtail_front.png",
+     "alt": "swallowtail, front"
+    },
+    {
+     "file": "swallowtail/swallowtail_rear.png",
+     "alt": "swallowtail, rear"
+    }
+   ]
+  },
+  "musk_ox": {
+   "when": "Its model as it stands, 30 November.",
+   "note": "The Musk Ox's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "musk_ox/musk_ox_front.png",
+     "alt": "musk_ox, front"
+    },
+    {
+     "file": "musk_ox/musk_ox_rear.png",
+     "alt": "musk_ox, rear"
+    }
+   ]
   }
  }
 }
