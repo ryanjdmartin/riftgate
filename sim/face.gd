@@ -1,12 +1,22 @@
 class_name Face
 extends RefCounted
 
-## One face of a die. Reads as: primary icon (kind and reach), a number (power), a list of
-## keywords and a heat cost.
+## One entry of a die (the player sees no polyhedron, so shown text never says "face"; Face is the
+## engine's name). Reads as: primary icon (kind and reach), a number (power), a list of keywords
+## and a heat cost.
 ##
-## Numbers are in tens. A face is one number and involves no roll (rolled ranges gone since
-## 2 November, Ryan: decided in play testing). There are no crits (10 October): chances live
-## on riders, never on the damage (bible section 5).
+## A face is one flat number and involves no roll (rolled ranges gone since 2 November, Ryan:
+## decided in play testing; the basics deal 3 for 4 heat). There are no crits (10 October):
+## chances live on riders, never on the damage (bible section 5).
+##
+## One Face stands in three stages, told apart by three lists under RULE_PARTS (the skirmish
+## audit's Structure 11): the printed entry, content's and the die's, whose fields to_dict writes
+## and from_dict reads; the entry in use (Effects.effective_face), the printed entry or a copy of
+## it carrying what the machine's passives make of it, with EFFECTIVE_ONLY's fields beside; and
+## the entry as shown (Skirmish.shown_face), the entry in use or a copy with SHOWN_ONLY's, the
+## die's reading of a price or a count now. tests/test_face.gd holds every field to its stage,
+## to the duplicate and to the dictionary, so a field added by hand to one list and not another
+## fails the build.
 
 enum Kind { ATTACK, SHIELD, VENT, BLANK, BUFF }
 ## Two reaches since 10 October (Ryan): Close, a worse Direct by design, is removed and melee
@@ -127,7 +137,7 @@ var reach: int = Reach.DIRECT
 var power: int = 20
 var keywords: Array[int] = []
 var heat: int = 0
-var strikes: int = 1          # blows per use: a rapid-fire weapon lands many small hits (each rolls and procs on its own)
+var strikes: int = 1          # blows per use: a rapid-fire weapon lands many small hits (each lands its riders on its own)
 var ablate: int = 0             # an attack with Ablate: the stacks of Ablating each blow leaves (Ryan, 18 October: a numbered keyword, never read off the damage)
 var cryo: int = 0             # an attack with Cryo: the stacks of Cryo each foe it reaches gains (the Cryo Flinger, 20 October; a numbered keyword like Ablate)
 var sap: int = 0              # an attack with Sap: the stacks of Sapped each foe hit gains (the Baboon's Redshift Emitter, 11 November; numbered like Brittle)
@@ -142,7 +152,7 @@ var chain: int = 0            # an attack with Chain: the number every other Sho
 var dispel: int = 0           # an attack or equipment with Purge: the stacks every buff of each foe it reaches loses (Purge N, 2 November)
 var shield_cost: int = 0      # a cost (Ryan, 26 October): the shield a spend takes from its owner first; short of it the entry cannot be played
 var short: bool = false       # shown only: its machine cannot pay the entry's price now, a shield cost or the count it spends (Skirmish.shown_face), struck through on the die like a dry gun
-var renamed: String = ""      # shown only: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
+var renamed: String = ""      # the effective entry only, never printed: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
 var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip until then): the hull a spend bites its owner, past shield and armour, before the component acts; it may wreck it (a numbered keyword since the stock pass's engine, 22 October; a constant of 10 before)
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
 var printed: Face = null      # an entry in use (Skirmish.entry_in_use, Effects.effective_face): the printed entry it was made from, which a second reading starts from; null on a printed entry
@@ -639,6 +649,17 @@ const RULE_PARTS := {
 	"passes_heat": {"count": "", "terms": ["heat_per_stack"]},
 	"spends_magazine": {"count": "", "terms": ["magazine_min"]},
 }
+## The entry's stages, by their fields (the header above): the entry in use alone carries these,
+## never printed, never saved (the printed entry it was made from, a merge's further lines, Caustic
+## Coating's pierce and bite, a module's spill, a split's count and a step's name for the piece)...
+const EFFECTIVE_ONLY := ["printed", "extra_lines", "pierces", "bare_bonus", "spills", "split", "renamed"]
+## ...the entry as shown alone these (a price its machine cannot pay, a forging gun's ammo and
+## whether it is dry, a stepping die's move now)...
+const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto"]
+## ...and these are the die's slot, the loader's and the engine's, no part of the entry's own
+## dictionary (its component, an empty hardpoint, an Integrated piece, a stand-in for a dark entry,
+## the component's tags). Every other field is printed: to_dict writes it and from_dict reads it.
+const SLOT_FIELDS := ["component", "empty", "fixed", "disabled", "tags"]
 
 
 ## Whether a field holds nothing: false, nought, an empty name or an empty list.

@@ -553,7 +553,7 @@ func test_a_composition_unpacks_its_members_and_keeps_its_survivors_by_member() 
 	sk.reinforcements = sk.reinforcements.filter(func(f) -> bool: return f.alive())
 	sk.end_round()
 	assert_eq(sk.kills_by_type(host), {"revenant": 2, "ghost": 1}, "the kills by type")
-	assert_eq(sk.kills_for(host), 3, "and in all")
+	assert_eq(kills_for(sk, host), 3, "and in all")
 	assert_eq(sk.members_left(host), [["revenant", 1], ["ghost", 1]], "the members left, in the pack's order")
 	var before := b.menace_killed
 	b.finish_skirmish()

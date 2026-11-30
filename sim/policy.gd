@@ -1411,8 +1411,8 @@ func purge_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, lives:
 ## The heat this entry adds, on top of what the gauge already holds: whatever ends the turn
 ## over the cap burns hull, and a machine burnt out is the worst trade there is. Asked of the
 ## entry itself, not the one showing, so a reroll can weigh every entry the same way.
-func heat_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face, uses: float = 1.0) -> float:
-	return heat_cost_of(sk, ms, int(roundf(heat_of(sk, ms, f) * uses)))
+func heat_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
+	return heat_cost_of(sk, ms, heat_of(sk, ms, f))
 
 
 ## What `added` heat on a machine's gauge costs it, from any source: a spend's own (heat_cost), the
@@ -1627,13 +1627,13 @@ func brittle_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, left
 
 ## What a volatile entry costs its owner in the score: the hull it bites per use, and the
 ## death it brings when the round's end would already leave nothing to bite.
-static func volatile_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face, uses: float = 1.0) -> float:
+static func volatile_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
 	var bite := Skirmish.spend_bite(ms.unit, f)   # a Phased machine pays it as any other (Skirmish.pending_volatile)
 	if bite <= 0:
 		return 0.0
-	var cost := float(bite) * uses * HULL_WEIGHT
+	var cost := float(bite) * HULL_WEIGHT
 	var fc := sk.forecast(ms)
-	if not fc["destroyed"] and int(fc["hull_after"]) - int(roundf(bite * uses)) <= 0:
+	if not fc["destroyed"] and int(fc["hull_after"]) - bite <= 0:
 		cost += DEATH_WEIGHT
 	return cost
 
@@ -3290,16 +3290,6 @@ func cycle_plan(sk: Skirmish, ms: Skirmish.MechState, budget: int) -> Dictionary
 	return {"steps": best, "gain": worth[best] - worth[0]}
 
 
-## The team's hull as a percentage of its maximum, dead machines included.
-static func hull_percent(sk: Skirmish) -> int:
-	var hull := 0
-	var hull_max := 0
-	for ms in sk.mechs:
-		hull += maxi(0, ms.unit.hull)
-		hull_max += ms.unit.hull_max
-	return 100 if hull_max <= 0 else int(100 * hull / hull_max)
-
-
 # ---------------------------------------------------------------- private
 
 ## Reroll every unspent die showing less than its average (a stepping die, less than the entry
@@ -3463,7 +3453,7 @@ static func _marks_worth(marked: Foe, sk: Skirmish) -> float:
 		if not ms.assigned:
 			to_act.append(ms)
 	var worth := 0.0
-	for id in Effects.cleansed_marks():
+	for id in Effects.TEAM_MARKS:
 		if not Effects.has(marked, id):
 			continue
 		match id:

@@ -53,7 +53,7 @@ func _ward(foe: Foe) -> void:
 
 func _laid(foe: Foe) -> Array[String]:
 	var out: Array[String] = []
-	for id in Effects.TEAM_MARKS + ["suppressed"]:
+	for id in Effects.TEAM_MARKS:
 		if Effects.has(foe, id):
 			out.append(id)
 	return out
@@ -424,7 +424,7 @@ static func _condition(foe: Foe, cond: String) -> void:
 ## stun and two) and immune to the stun.
 func test_the_read_of_a_lay_is_the_lay() -> void:
 	var wrong: Array[String] = []
-	for sid in Effects.TEAM_MARKS + ["suppressed"]:
+	for sid in Effects.TEAM_MARKS:
 		for cond in ["plain", "carries", "warded", "through", "numbed", "immune"]:
 			for n in [1, 2]:
 				var foe := Foe.make("revenant", 60, 0)

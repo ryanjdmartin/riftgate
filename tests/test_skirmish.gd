@@ -1560,28 +1560,28 @@ func test_a_melee_tag_reaches_as_direct_does() -> void:
 	assert_true(plain.size() > 1, "the front and an exposed back")
 
 
-func test_static_set_reach_sends_a_tagged_component_to_direct() -> void:
+func test_static_set_reach_sends_a_named_piece_to_direct() -> void:
 	var sk := Skirmish.new(3)
 	var mortar := Face.attack(30, I)
 	var m := _mech("A", Die.of([mortar, Face.attack(30, I)]), 0, 100)
 	m.grant_passive({"id": "rs", "name": "RS", "description": "", "effects": [
-		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "when": "reach_direct"},
-		{"trigger": "static", "effect": "set_reach", "value": "direct", "when": "tag_siege"}]})
+		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "entry": "siege_mortar"},
+		{"trigger": "static", "effect": "set_reach", "value": "direct", "entry": "siege_mortar"}]})
 	sk.add_mech(m)
 	sk.add_foes([_ghoul(200), _archer(200)])
 	sk.begin()
 	sk.start_round()
 	sk.mechs[0].face_index = 1
-	assert_eq(sk.targets_for(0).size(), 2, "an untagged mortar reaches both ranks")
-	sk.mechs[0].die.faces[0].tags = ["siege"] as Array[String]
+	assert_eq(sk.targets_for(0).size(), 2, "a mortar of another piece reaches both ranks")
+	sk.mechs[0].die.faces[0].component = "siege_mortar"
 	sk.mechs[0].face_index = 0
 	var f := sk.mechs[0].face()
-	assert_true(f.tags.has("siege") and f.reach == Face.Reach.INDIRECT, "tagged; the component itself is untouched")
+	assert_true(f.component == "siege_mortar" and f.reach == Face.Reach.INDIRECT, "the piece named; the component itself is untouched")
 	assert_eq(sk.reach_of(sk.mechs[0], f), Face.Reach.DIRECT, "but read through the passive it is direct")
 	assert_eq(sk.shown_face(sk.mechs[0], f).reach, Face.Reach.DIRECT, "and the screen shows it as direct")
 	assert_eq(sk.targets_for(0).size(), 1, "so it reaches only the front")
 	sk.assign(0, sk.front[0])
-	assert_eq(sk.front[0].hp, 167, "30 at 1.1 is 33: the direct bonus follows the effective reach")
+	assert_eq(sk.front[0].hp, 167, "30 at 1.1 is 33: the piece's bonus lands with its reach")
 	var saved: Array = m.modifiers
 	m.modifiers = []
 	assert_eq(sk.reach_of(sk.mechs[0], f), Face.Reach.INDIRECT, "take the passive away (suppressed, or an ally reading it) and the reach is its own again")
@@ -2346,12 +2346,12 @@ func test_the_die_screen_explains_what_applies_to_a_component() -> void:
 	var u := Unit.mech(0, "A", Vector2i.ZERO)
 	var mortar := Face.attack(30, I)
 	u.grant_passive({"id": "rs", "name": "Reinforced Skeleton", "description": "", "effects": [
-		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "when": "reach_direct"},
-		{"trigger": "static", "effect": "set_reach", "value": "direct", "when": "tag_siege"}]})
-	assert_true(Effects.explain(u, mortar).is_empty(), "nothing applies to an untagged mortar")
-	mortar.tags = ["siege"] as Array[String]
+		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "entry": "siege_mortar"},
+		{"trigger": "static", "effect": "set_reach", "value": "direct", "entry": "siege_mortar"}]})
+	assert_true(Effects.explain(u, mortar).is_empty(), "nothing applies to a mortar of another piece")
+	mortar.component = "siege_mortar"
 	var notes := Effects.explain(u, mortar)
-	assert_eq(notes.size(), 2, "tagged: the reach change and the direct bonus both apply")
+	assert_eq(notes.size(), 2, "the piece named: the reach change and the bonus both apply")
 	assert_true(notes[0].contains("reach becomes direct (Reinforced Skeleton)") or notes[1].contains("reach becomes direct (Reinforced Skeleton)"), "the reach change names its source")
 	assert_eq(Effects.effect_text({"trigger": "on_injury", "effect": "no_destroy", "value": 1}), "on an injury: components are never destroyed", "effects read as sentences")
 
@@ -4883,7 +4883,7 @@ func test_a_foes_special_action_is_picked_by_weight_and_shows_its_kind() -> void
 	rng.seed = 1
 	var specials := 0
 	for i in range(400):
-		g.choose_action(rng)
+		g.choose_from(g.actions, rng)
 		if not g.attacks():
 			specials += 1
 	assert_true(specials > 60 and specials < 140, "about one pick in four is the special: %d of 400" % specials)
@@ -6344,7 +6344,7 @@ func test_a_standing_phased_is_carried_on_by_itself_or_a_phased_ally_alone() -> 
 ## A foe's state as its own side's moves change it: its HP, its Armoured, Ward, Primed, Undying and
 ## Empowered, the marks a cleanse lifts, and whether it still stands on the field.
 func _side_state(f: Foe) -> Array:
-	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.cleanse_marks(f), f.rank]
+	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.team_marks(f), f.rank]
 
 
 ## A foe's own side reaches a Phased foe no more than ours reaches a Phased machine: a mend, a
@@ -6708,20 +6708,26 @@ func test_a_cleanse_after_a_heal_lands_on_the_foe_it_mended() -> void:
 	sk.add_foes([hurt, marked, healer])
 	sk.begin()
 	hurt.hp = 50
-	Effects.stack(hurt, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 1)
+	# A mark on no clock (Cryo), so what the cleanse lifts is the cleanse's doing and never the
+	# clock's: a Brittle 1 would halve away as the foes' turn opened, before the Cure acted.
+	Effects.stack(hurt, Effects.STATUS["cryoed"], Effects.SKIRMISH, "mech", 1)
 	Effects.stack(marked, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 4)
 	Effects.stack(marked, Effects.STATUS["cryoed"], Effects.SKIRMISH, "mech", 2)
 	sk.start_round()
 	assert_eq(sk.cleanse_target(healer), marked, "a cleanse of its own would find the most marked")
 	sk.end_round()
 	assert_eq(hurt.hp, 70, "the most hurt is mended")
-	assert_false(Effects.has(hurt, "brittled"), "and the same foe is cleansed")
+	assert_false(Effects.has(hurt, "cryoed"), "and the same foe is cleansed")
 	assert_true(Effects.has(marked, "brittled") and Effects.has(marked, "cryoed"), "the more marked foe keeps its marks: one patient a Cure")
-	# With nobody hurt the heal mends nobody, and the cleanse goes by its own rule.
+	# With nobody hurt the move drew no pick as the round opened, and the enemy's turn never picks
+	# again (Ryan, 26 November: "Intents pick their target at round start"; a move that drew none
+	# holds none), so its cleanse lifts nothing: the Cure is one move with one pick, the heal's.
 	hurt.hp = hurt.hp_max
 	sk.start_round()
+	assert_true(healer.ally_pick == null, "nobody hurt: the Cure drew no pick")
 	sk.end_round()
-	assert_false(Effects.has(marked, "cryoed"), "no patient, so the step is a cleanse like any: the most marked")
+	assert_true(Effects.has(marked, "cryoed"), "no patient, so the cleanse that follows the heal lifts nothing: one pick a move")
+	assert_true("\n".join(sk.log).contains("none of its own carries a mark"), "and the log says so")
 
 
 ## The one fall that pays the team (the Lich's, Ryan's yes of 17 November: "Killed, every foe it
@@ -7439,14 +7445,14 @@ func test_a_packs_survivors_are_its_own_and_a_split_is_no_kill_but_a_half_is() -
 	assert_true(half != null and half.content_id == "gel_half" and sk.twin_of(half) != null, "its two halves stand in its slot")
 	assert_eq(half.pack_id, sq.id, "under its pack")
 	assert_eq(sk.survivors_for(sq), 1, "but the pack's own left is the one Gel: halves never come back as Gels")
-	assert_eq(sk.kills_for(sq), 0, "the Gel's split is no kill: it goes on as its halves (Ryan, 8 November)")
+	assert_eq(kills_for(sk, sq), 0, "the Gel's split is no kill: it goes on as its halves (Ryan, 8 November)")
 	sk.end_round()
 	sk.start_round()
 	assert_true(sk.assign(0, half), "a half falls")
 	assert_eq(sk.survivors_for(sq), 1, "the pack's own unchanged")
-	assert_eq(sk.kills_for(sq), 1, "the half is a kill")
+	assert_eq(kills_for(sk, sq), 1, "the half is a kill")
 	var copy := SaveGame.clone_skirmish(sk)
-	assert_eq(copy.kills_for(copy.packs[0]), 1, "and the tally survives the save's round trip")
+	assert_eq(kills_for(copy, copy.packs[0]), 1, "and the tally survives the save's round trip")
 
 
 ## The Gel's pair (Ryan, 26 October: the halves "should exist as a pair taking the place of one
