@@ -485,6 +485,28 @@ func key_form(name: String, on: bool) -> bool:
 	return true
 
 
+## Where a part's tip is on the screen, in the view's own pixels (muzzle_px's): the middle of its
+## mesh's bounds at its frontmost face (the model faces -z), as the part stands now, so a part riding a
+## turret follows it. The White Rhino's prong cores, where its field's two beams leave it. Null where
+## the model has no such part.
+var _tips: Dictionary = {}   # part name -> [MeshInstance3D, its tip in its mesh's space], found once
+
+func part_tip_px(name: String):
+	if _camera == null or not is_inside_tree() or _model == null:
+		return null
+	if not _tips.has(name):
+		var found = _model.find_child(name, true, false)
+		if found is MeshInstance3D and (found as MeshInstance3D).mesh != null:
+			var box := (found as MeshInstance3D).mesh.get_aabb()
+			_tips[name] = [found, Vector3(box.get_center().x, box.get_center().y, box.position.z)]
+		else:
+			_tips[name] = []
+	var t: Array = _tips[name]
+	if t.is_empty() or not is_instance_valid(t[0]):
+		return null
+	return _camera.unproject_position((t[0] as MeshInstance3D).global_transform * (t[1] as Vector3)) / density
+
+
 ## Where a joint rests on its parent as the parent stands now, on the screen in the view's own
 ## pixels (muzzle_px's): the White Rhino's Enforcer's seat on its lift, the place the flying drone
 ## leaves the bay from and lands on, whether the seat itself has dropped out of sight or not. The

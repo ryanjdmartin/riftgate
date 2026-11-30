@@ -27,9 +27,11 @@ extends Control
 ##
 ## It draws the field's tether too (Ryan, 30 November: "The seal should be represented as some kind of
 ## tether or beam between the two, not repurposing the phased look"; "This is a machine effect so it
-## should have a degree of realism"): while a Sprite carries Inverted Polarity (Effects.sealed_to), a
-## beam of light from its Frame's emitter (the muzzle of the entry with Invert) to the Sprite, a white-hot
-## core in a turbulent sheath with confinement rings running out along it, and a containment ring round
+## should have a degree of realism"; "can it be two beams from the prongs that meet?"): while a Sprite
+## carries Inverted Polarity (Effects.sealed_to), two beams of light, one from each of its Frame's prongs
+## (PRONGS, the parts at their tips; the muzzle of the entry with Invert where the model has none),
+## bowing a little apart and meeting at the Sprite, each a white-hot core in a turbulent sheath with
+## confinement rings running out along it, and a containment ring round
 ## the Sprite whose far half passes behind it as the drone's ring does (field_glow.gdshader, over the
 ## soft dark of field_shade.gdshader so it reads on the bright grounds). It reaches out as the field
 ## lands, the ring snapping in once it arrives, and fades as the field ends, held as the drones are
@@ -76,6 +78,10 @@ const LET_GO := 0.4                  # and to fade as it ends
 const SNAP := 0.22                   # seconds the ring takes to snap in once the beam arrives
 const BEAM_W := 26.0                 # the beam's light's half-width at the Sprite, design px, its glow included (lean hotter: it reads across the field on a phone)
 const BEAM_NEAR := 0.3               # its width at the emitter, a share of that
+const PRONGS := ["prong_l_core", "prong_r_core"]   # the White Rhino's prongs' parts at their tips, where its field's two beams leave it
+const BEAM_BOW := 0.06               # how far each beam bows out from the line to the Sprite, a share of its length,
+const BEAM_BOW_MAX := 28.0           # and never more, design px, so the two read apart before they meet
+const BEAM_SEGS := 18                # quads along a beam
 const CLAMP_AT := 0.6                # the ring's height on its Sprite, down its drawing from the top
 const CLAMP := 0.62                  # its half-width, as a share of its Sprite's drawing's width
 const CLAMP_MIN := 40.0              # and never less, design px
@@ -134,15 +140,16 @@ class Tether:
 	var nodes: Array = []        # [beam shade, beam light, far shade, far light, near shade, near light]
 
 
-## One of a tether's drawings: a quad its shader paints (the beam along it, or the ring round its Sprite).
+## One of a tether's drawings: the quads its shader paints, each [points, uvs] (the beams in strips
+## along them, or the ring round its Sprite in one).
 class FieldShape:
 	extends Node2D
-	var pts := PackedVector2Array()
+	var quads: Array = []
 
 	func _draw() -> void:
-		if pts.size() == 4:
-			draw_polygon(pts, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]),
-				PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]))
+		var white := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+		for q in quads:
+			draw_polygon(q[0], white, q[1])
 
 
 ## A drone's drawing: its render, or the placeholder glyph, centred on its place.
@@ -405,7 +412,7 @@ func _free_tether(tt: Tether) -> void:
 func _place_tether(tt: Tether) -> void:
 	if tt.nodes.size() < 6:
 		return
-	var a := _emitter_point(tt.mi)
+	var tips := _emitter_points(tt.mi)
 	var v := _view_of(tt.foe)
 	if v != null:
 		var r := v.drawing_rect()
@@ -414,26 +421,78 @@ func _place_tether(tt: Tether) -> void:
 	var c := tt.last_c
 	var reach := 1.0 if tt.fading else _ease(clampf(tt.k, 0.0, 1.0))
 	var fade := clampf(tt.k, 0.0, 1.0) if tt.fading else 1.0
-	var seen := c != Vector2.ZERO and a != Vector2.ZERO and c.distance_to(a) > 4.0
+	var seen := c != Vector2.ZERO and not tips.is_empty() and c.distance_to(tips[0]) > 4.0
 	for n in tt.nodes:
 		(n as FieldShape).visible = seen
 	if not seen:
 		return
-	var side := (c - a).normalized().orthogonal() * BEAM_W
-	var beam := PackedVector2Array([a - side, c - side, c + side, a + side])
+	var beams := _beam_quads(tips, c)
 	var rx := tt.last_rx * CLAMP_PAD
 	var ry := tt.last_rx * CLAMP_TILT * CLAMP_PAD
-	var ring := PackedVector2Array([c + Vector2(-rx, -ry), c + Vector2(rx, -ry), c + Vector2(rx, ry), c + Vector2(-rx, ry)])
+	var ring := [[PackedVector2Array([c + Vector2(-rx, -ry), c + Vector2(rx, -ry), c + Vector2(rx, ry), c + Vector2(-rx, ry)]),
+		PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)])]]
 	for k in range(6):
 		var n: FieldShape = tt.nodes[k]
-		n.pts = beam if k < 2 else ring
+		n.quads = beams if k < 2 else ring
 		var m := n.material as ShaderMaterial
 		m.set_shader_parameter("reach", reach if k < 2 else tt.ring_k)
 		m.set_shader_parameter("fade", fade)
 		if k % 2 == 1:
 			m.set_shader_parameter("clock", tt.t)
-			m.set_shader_parameter("span", a.distance_to(c))
+			m.set_shader_parameter("span", tips[0].distance_to(c))
 		n.queue_redraw()
+
+
+## The field's beams as strips of quads: one from each prong's tip to the Sprite, bowing out from the
+## line between them, away from the other prong, and meeting at the Sprite; along each, UV.x runs from
+## the tip to the Sprite and UV.y across, so the shader's flow, rings and reach follow the curve.
+func _beam_quads(tips: Array, c: Vector2) -> Array:
+	var quads: Array = []
+	var middle: Vector2 = tips[0]
+	if tips.size() > 1:
+		middle = (tips[0] + tips[1]) * 0.5
+	for p: Vector2 in tips:
+		var axis := c - p
+		var n := axis.length()
+		if n < 4.0:
+			continue
+		var u := axis / n
+		var off := p - middle
+		off -= u * off.dot(u)
+		var bow := Vector2.ZERO
+		if off.length() > 0.5:
+			bow = off.normalized() * minf(n * BEAM_BOW, BEAM_BOW_MAX)
+		var ctrl := (p + c) * 0.5 + bow
+		var at := p
+		var side := _bez_d(p, ctrl, c, 0.0).normalized().orthogonal() * BEAM_W
+		for j in range(1, BEAM_SEGS + 1):
+			var t := float(j) / float(BEAM_SEGS)
+			var t0 := float(j - 1) / float(BEAM_SEGS)
+			var next := _bez(p, ctrl, c, t)
+			var next_side := _bez_d(p, ctrl, c, t).normalized().orthogonal() * BEAM_W
+			quads.append([PackedVector2Array([at - side, next - next_side, next + next_side, at + side]),
+				PackedVector2Array([Vector2(t0, 0.0), Vector2(t, 0.0), Vector2(t, 1.0), Vector2(t0, 1.0)])])
+			at = next
+			side = next_side
+	return quads
+
+
+## Where a Frame's field leaves it: its two prongs' tips (PRONGS) on its model as it stands now (they
+## turn with the turret), or its entry's muzzle alone where the model has no prongs.
+func _emitter_points(mi: int) -> Array:
+	var mv = mech_view.call(mi) if mech_view.is_valid() else null
+	var v3 = mech_3d.call(mi) if mech_3d.is_valid() else null
+	var out: Array = []
+	if mv is UnitView and v3 is MechView3D:
+		for part in PRONGS:
+			var px = (v3 as MechView3D).part_tip_px(part)
+			if px is Vector2:
+				out.append(_local((mv as UnitView).get_global_transform() * ((mv as UnitView).sprite_at.position + px)))
+	if out.is_empty():
+		var a := _emitter_point(mi)
+		if a != Vector2.ZERO:
+			out.append(a)
+	return out
 
 
 ## Foe -> machine index for every Sprite the field holds now, its Frame standing and the Sprite drawn.

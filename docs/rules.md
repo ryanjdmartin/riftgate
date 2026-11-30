@@ -922,8 +922,8 @@ On a machine:
   other's reach, so a second White Rhino's field cannot land on it. The field breaks when its
   machine leaves the fight, wrecked or Swallowed, and when one of the two is Phased and the other
   is not, whichever of them changed; a lock across such a difference lays nothing. What the Sprite
-  already carries is its own and acts on it as ever. A Ward turns it away. On the screen it is a
-  tether of light from the machine's emitter to the Sprite, a ring round the Sprite.
+  already carries is its own and acts on it as ever. A Ward turns it away. On the screen it is two
+  beams of light, one from each of the machine's prongs, meeting at the Sprite, and a ring round it.
 - **The Enforcer** (the White Rhino's Drone, its passive): every weapon it uses on a Sprite moves
   its Enforcer to that use's target once the use is done, a mark on the Sprite (Enforcer), one a
   machine; an area weapon's moves it to its target, a weapon over every Sprite and equipment
