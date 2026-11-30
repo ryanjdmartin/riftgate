@@ -27,7 +27,7 @@ const BREATH := 1.4          # seconds a breath of the core
 const RUN := 1.0             # seconds a ring takes to run out
 const BURST := 0.8           # seconds a burst flashes and fades
 const DEBUG_EVERY := 3.0     # seconds between the debug switch's bursts
-const RISE := 0.38           # the light's height in its slot, a share of the slot from its top: over the Sprite's drawing
+const RISE := 0.6            # the light's height in its slot, a share of the slot from its top: over the Sprite's body, clear of its intent plate above and its chips below
 
 ## The slot's rect in global coordinates, func(rank: int, col: int) -> Rect2 (the screen's).
 var slot_rect: Callable
