@@ -771,7 +771,7 @@
    "id": "corrupted",
    "category": "status",
    "name": "Corrupted",
-   "codex": "Commit: Suffer 3 damage per stack ({N}).\nReboot: Remove all Corrupted.",
+   "codex": "The Corrupted component Gains:\n  Commit: Suffer 3 damage per stack ({N}).\nReboot: Remove all Corrupted.",
    "status": "implemented",
    "design": {
     "holes": "The bite is the status's own number in the engine's table, a placeholder.",
@@ -2255,7 +2255,7 @@
    "id": "aloft",
    "category": "status",
    "name": "Aloft",
-   "codex": "Cannot be targeted or hit. Other statuses still count down.\nAfter Hit: Remove Aloft.",
+   "codex": "Cannot be targeted or hit. Other statuses still count down.\nAttacks Gain:\n  After Hit: Remove Aloft.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 16 November: \"I think the stoop can make it untargetable, yes. I don't think I'd call it phased though, it should still take damage from its riders, unlike phased. So it's different, should be a different buff, could be unique to the Roc for now if nothing else has that shape.\" And 17 November: \"I'd say the roc doesn't get splashed while aloft.\" 29 November: \"Jump and the climb should both grant aloft and then hit the next turn. Those shouldn't have changed, they're different because the unit isn't just sitting there trying to get killed while it charges up.\" Content: aloft on a blow (Foe.climbs), the Rocs' Stoop and the Lancer's Jump: used on the ground its foe gains Aloft and lands nothing, and the next turn, up, its move holds and hits, then Aloft goes. Built on his second ruling as nothing new reaching it at all, with an aim or without, so equipment over every foe passes it by as a blast does and nothing breaks off a climb once it is up; what it carries is its own, a web and a Mine on it included, and a web's stun holds the dive a round. The name is a working one, his to change.",
@@ -2335,7 +2335,7 @@
    "id": "approach",
    "category": "status",
    "name": "Approach",
-   "codex": "Resolve: Reduce stacks by 1.\nAt 0 stacks: Chef's Knife unlocks. No other move is used after.",
+   "codex": "All Moves Gain:\n  Resolve: Reduce stacks by 1.\nAt 0 stacks: Chef's Knife unlocks. No other move is used after.",
    "status": "implemented",
    "design": {
     "holes": "The Pilgrim's walk, the Tonberry's (Ryan, 29 November: \"Tonberry I think is more of a countdown to UNLOCK it's stab move. After which it can stab as much as it wants. That's more or less how the original worked\"; of a countdown kept, \"to earn that, it needs to be REALLY lethal\"). 3 stacks from the fight's start, a placeholder; the knife's number is his to raise. An Ability: nothing strips it. It names the Chef's Knife, the one move locked behind it today; another carrier would take a fill. The text is a session's draft.",

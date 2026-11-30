@@ -298,6 +298,12 @@ func test_every_tip_keeps_the_standards_shape() -> void:
 					assert_true(in_block, "%s: an indented line hangs under an \"X Gain:\" line: %s" % [id, tip])
 				else:
 					in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
+					# A status's line for its carrier's uses sits in their block (Ryan, 30 November:
+					# "Remember 'weapons gain' and not just resolve on a chassis or buff"); a line that
+					# reads the carrier being hit by another's use ("Resolve: If hit, ...") is the
+					# carrier's own event, as When Hit is.
+					if str(kind[0]) == "status" and not line.begins_with("Resolve: If hit,"):
+						assert_false(_opens_with_use_event(line), "%s: a use's event goes under the block of what gains it, never bare: %s" % [id, line])
 				assert_false(line.begins_with("On Hit:") or line.begins_with("On Weapon Hit:"), "%s: a grant's hit is \"Hit:\" in its block, a component's own too (rule 41): %s" % [id, line])
 				# A carrier's own event is bare too (Ryan's mark of 28 November, B: "Reboot:",
 				# "Suppressed:", "Burrowed:"), so no line of a tip opens with "On".
@@ -420,28 +426,30 @@ func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> v
 	took.compile("(?i)\\b(takes?|deals?) (\\d+|\\{N\\}) (hull )?damage\\b")
 	var labels := ["Turn Start", "Turn End", "Round Start", "Round End", "Commit", "Hit", "When Hit", "After Hit", "After Being Hit", "Resolve",
 		"When defeated", "Reboot", "Shield Broken", "Hull Damaged", "Skirmish Start", "Roll", "Barrier"]
-	var texts: Array = []   # [where, text]
+	var texts: Array = []   # [where, text, whether a use's event must sit in a block]
 	for id in db.chassis.keys():
 		var c: Dictionary = db.chassis[id]
 		if str(c.get("status", "")) == "planned":
 			continue
 		var p: Dictionary = c.get("passive", {}) if c.get("passive") is Dictionary else {}
 		if not p.is_empty() and str(id) != "cottonmouth":
-			texts.append(["%s's passive" % id, str(p.get("description", ""))])
+			texts.append(["%s's passive" % id, str(p.get("description", "")), true])
+		# An armament's own line (the Macaque's offhand) is a rider its Offhand's block grants, so it
+		# reads bare, as a keyword's own line does.
 		for eff in p.get("effects", []):
 			if eff is Dictionary and eff.has("description"):
-				texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"])])
+				texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"]), false])
 		for b in c.get("branches", []):
 			for i in range((b as Dictionary).get("steps", []).size()):
 				var st: Dictionary = b["steps"][i]
-				texts.append(["%s's %s %d" % [id, b.get("name", ""), i + 1], str(st.get("description", ""))])
+				texts.append(["%s's %s %d" % [id, b.get("name", ""), i + 1], str(st.get("description", "")), true])
 				for eff in st.get("effects", []):
 					if eff is Dictionary and eff.has("description"):
-						texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"])])
+						texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"]), false])
 	for id in db.modules.keys():
 		var t = (db.modules[id] as Dictionary).get("text", null)
 		if t is Dictionary and str(t.get("status", "implemented")) == "implemented":
-			texts.append(["the %s module" % id, str(t.get("description", ""))])
+			texts.append(["the %s module" % id, str(t.get("description", "")), true])
 	for pair in texts:
 		var where := str(pair[0])
 		var text := str(pair[1])
@@ -456,12 +464,27 @@ func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> v
 				assert_true(in_block, "%s: an indented line hangs under an \"X Gain:\" line: %s" % [where, text])
 			else:
 				in_block = line.ends_with("Gain:") or line.ends_with("Gains:")
+				# A use's event sits in the block of what gains it (Ryan, 30 November: "Remember
+				# 'weapons gain' and not just resolve on a chassis or buff").
+				if bool(pair[2]):
+					assert_false(_opens_with_use_event(line), "%s: a use's event goes under the block of what gains it, never bare: %s" % [where, line])
 			assert_false(line.begins_with("On "), "%s: an event is bare, never \"On X\" (rule 10): %s" % [where, line])
 			for label in labels:
 				if line.begins_with(label + ": "):
 					var rest: String = line.substr(label.length() + 2)
 					assert_true(not rest.is_empty() and rest[0] == rest[0].to_upper(), "%s: a capital after %s: %s" % [where, label, line])
 	assert_true(texts.size() > 60, "every passive, step and module rule read: %d" % texts.size())
+
+
+## Does a line open with one of a use's events (rule 31: Commit, Hit, After Hit, After Being Hit,
+## Resolve)? On a passive, a step, a module or a status, such a line belongs in the block of what
+## gains it ("Weapons Gain:", "All Components Gain:", a piece's own name); a component's own line
+## may be bare, the use being its own.
+static func _opens_with_use_event(line: String) -> bool:
+	for ev in ["Commit", "Hit", "After Hit", "After Being Hit", "Resolve"]:
+		if line.begins_with(ev + ": "):
+			return true
+	return false
 
 
 ## Every Sprite move's line follows the standard's mechanical parts, as the glossary's tips do

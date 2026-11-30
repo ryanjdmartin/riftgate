@@ -463,7 +463,8 @@ func module_description(module_id: String, fill: bool = true) -> String:
 	var text = m.get("text", null)
 	if text is Dictionary and str(text.get("status", "implemented")) == "implemented":
 		var d := str(text.get("description", ""))
-		line = d if line.is_empty() else "%s. %s" % [line.substr(0, 1).to_upper() + line.substr(1), d]
+		# A rule of more than one line (a grant's block) starts a line of its own after the stats.
+		line = d if line.is_empty() else ("%s.\n%s" if d.contains("\n") else "%s. %s") % [line.substr(0, 1).to_upper() + line.substr(1), d]
 	elif not line.is_empty():
 		line = line.substr(0, 1).to_upper() + line.substr(1) + "."
 	return Templates.with_self(line) if fill else line

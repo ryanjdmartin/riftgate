@@ -127,8 +127,12 @@ document's job and every command are in `README.md`.
   standard's words, landed on main on his "Yes to both" the same day. Then, on the line's resumed
   branch (`claude/ccr-aa68b885-oc44id-continue-77a49a`), the passives, the upgrade steps and the
   module rules were written to the standard, drafts for his marks: their timed lines in rule 10's
-  labels, a status they grant named and left to its tip, his own unsigned lines changed only where
-  a settled rule forced it (rule 42, the session's lean, says the forms); a module's stat words
+  labels, a use's event in the block of what gains it on a passive, a step, a module or a status
+  (his word the same day: "Remember 'weapons gain' and not just resolve on a chassis or buff";
+  rule 41, with Corrupted's, Aloft's and the Approach's tips moved to it), a status they grant
+  named and left to its tip, his own unsigned lines changed only where a settled rule forced it
+  (rule 42, the session's lean, says the rest of the forms); a module's rule with a block draws
+  on lines of its own in the codex; a module's stat words
   are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
   stores; `tests/test_terms.gd` holds them to the standard's shape. Not yet on the hangar. The
   Cottonmouth's drum waits on `claude/wns-tier-swap`, and the Phase Conjugator's rule, which

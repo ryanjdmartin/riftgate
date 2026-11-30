@@ -164,7 +164,8 @@ Shield Broken: Remove all Hardened Light. | implemented |
   Resolve: Each unit hit gains 1 Ablate per hit, then reduce stacks by 1. | implemented |
 | **Jammed** | The Jammed component comes up blank.
 Reboot: Remove Jammed. | implemented |
-| **Corrupted** | Commit: Suffer 3 damage per stack ({N}).
+| **Corrupted** | The Corrupted component Gains:
+  Commit: Suffer 3 damage per stack ({N}).
 Reboot: Remove all Corrupted. | implemented |
 | **Phased** | Cannot be targeted, damaged, or affected in any way by non-Phased units.
 Round End: Remove Phased. | implemented |
@@ -238,7 +239,8 @@ Suppressed: Remove all Golden.
 Turn End: Reduce stacks by 1. | implemented |
 | **Undying** | When defeated: Return with full HP, acting from next round, then remove Undying. | implemented |
 | **Aloft** | Cannot be targeted or hit. Other statuses still count down.
-After Hit: Remove Aloft. | implemented |
+Attacks Gain:
+  After Hit: Remove Aloft. | implemented |
 | **Appropriated** | Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated. | implemented |
 | **Swallowed** | Cannot act. All ongoing effects are paused.
 Immune to all damage. Cannot be targeted or hit by anything.
@@ -249,7 +251,8 @@ Cannot be cleansed. | implemented |
 At 0 stacks: Take a hit for 18 damage. | implemented |
 | **Omen** | Turn End: Reduce stacks by 1.
 At 0 stacks: Take a hit for 12 damage. | implemented |
-| **Approach** | Resolve: Reduce stacks by 1.
+| **Approach** | All Moves Gain:
+  Resolve: Reduce stacks by 1.
 At 0 stacks: Chef's Knife unlocks. No other move is used after. | implemented |
 | **Guarded** | Immune to all damage while every part stands. | implemented |
 | **Ability** | A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented |

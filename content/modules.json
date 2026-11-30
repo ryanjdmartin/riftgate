@@ -431,7 +431,7 @@
     "shield": 12
    },
    "text": {
-    "description": "Commit: Lose 3 Hull.",
+    "description": "All Components Gain:\n  Commit: Lose 3 Hull.",
     "effects": [
      {
       "trigger": "static",

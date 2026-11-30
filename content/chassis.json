@@ -81,7 +81,7 @@
    "passive": {
     "id": "ore_hopper",
     "name": "Ore Hopper",
-    "description": "Resolve: Gain 1 Ore per Sprite damaged.\nMaximum 3 Ore.\nAt 3 Ore, base Armour increases by 1.",
+    "description": "Weapons Gain:\n  Resolve: Gain 1 Ore per Sprite damaged.\nMaximum 3 Ore.\nAt 3 Ore, base Armour increases by 1.",
     "effects": [
      {
       "trigger": "static",
@@ -287,7 +287,7 @@
    "passive": {
     "id": "disabled_regulators",
     "name": "Disabled Weapon Regulators",
-    "description": "Weapons Gain:\n  Hit: If the Sprite hit is at Max HP, double base damage.\nResolve: If any Sprite hit was defeated, restore Shield to max.",
+    "description": "Weapons Gain:\n  Hit: If the Sprite hit is at Max HP, double base damage.\n  Resolve: If any Sprite hit was defeated, restore Shield to max.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -444,7 +444,7 @@
    "passive": {
     "id": "juggernaut_drive",
     "name": "Juggernaut Drive",
-    "description": "Resolve: For each front-rank Sprite damaged, hit the Sprite behind it for 25% of the damaged Sprite's Max HP, rounded up.\nBarrier: Gain Juggernaut Drive.",
+    "description": "Weapons Gain:\n  Resolve: For each front-rank Sprite damaged, hit the Sprite behind it for 25% of the damaged Sprite's Max HP, rounded up.\nBarrier: Gain Juggernaut Drive.",
     "effects": [
      {
       "trigger": "static",
@@ -1054,7 +1054,7 @@
      },
      "steps": [
       {
-       "description": "After Hit: If damage was reduced to 0, gain 2 Heat.\nKnuckles of Fury gains Brittle 1.",
+       "description": "Weapons Gain:\n  After Hit: If damage was reduced to 0, gain 2 Heat.\nKnuckles of Fury gains Brittle 1.",
        "effects": [
         {
          "trigger": "on_blocked",
@@ -1759,7 +1759,7 @@
    "passive": {
     "id": "thermal_ejection_manifold",
     "name": "Thermal Ejection Manifold",
-    "description": "Weapon damage scales with Heat: 50% at 0 Heat to 200% at Max Heat.\nWhen Hit: If above half Max Heat, double damage received.\nReboot replaced by Fixed: Heliographic Death Ray.\nResolve: If Heliographic Death Ray was used, Reboot immediately.",
+    "description": "Weapon damage scales with Heat: 50% at 0 Heat to 200% at Max Heat.\nWhen Hit: If above half Max Heat, double damage received.\nReboot replaced by Fixed: Heliographic Death Ray.\nHeliographic Death Ray Gains:\n  Resolve: Reboot immediately.",
     "effects": [
      {
       "trigger": "static",
@@ -1790,7 +1790,7 @@
      },
      "steps": [
       {
-       "description": "Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate. If Overheated, each Sprite hit gains 3 Ablate instead.",
+       "description": "Weapons and Debuffs Gain:\n  Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate. If Overheated, each Sprite hit gains 3 Ablate instead.",
        "effects": [
         {
          "trigger": "on_attack",
