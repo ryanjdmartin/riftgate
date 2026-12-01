@@ -738,19 +738,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.700 on 30 November from
-  this file (the page's Version 540, from `2ba1d396`: the next merge's BASE), onto v0.699
-  (Version 539, from `0b846880`, checked against the live page byte for byte first; a publish
-  not built on the live version is refused, so a merge's base is the live page's own file):
-  the rows main's lines wrote since 539 (the White Rhino's and the audit's structural pass's).
-  Version 539 the same day, onto 538 (v0.687, from `aad2c621`): the twelve versions main's
-  lines had written onto the file since (the White Rhino, the Cottonmouth's drum and branches,
-  the passives and the component rules to the standard, the Sprite pages) and the briefs fold's
-  pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). The
-  file is at v0.705 since, unpublished (1 December: main's rows at v0.701, then the siege
-  battery's Decided row, its readings settled by Ryan and its Power his pick, and Minerva's
-  roster row, merged with main's Empowered and Ability rows and the White Rhino's branches row).
-  An agent can read the live page and publish in its own context, which
+  rows 439 with the decisions split out of them. Published at v0.705 on 1 December from
+  this file at `4119c85` (the page's Version 541: the next merge's BASE), on Ryan's "republish
+  the bible too", onto v0.700 (Version 540, from `2ba1d396`, checked against the live page
+  byte for byte first; a publish not built on the live version is refused, so a merge's base
+  is the live page's own file): every row main's lines had written since (the siege battery's
+  and its readings, the White Rhino's branches, the Empowered fold and the Ability row, the
+  audit's passes, Minerva's roster). An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
@@ -760,8 +754,9 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   check the tables script's run against the file's tables before keeping it: a row it
   reverts belongs to a branch not yet landed. A publish is refused until the session has Read
   every line of the saved live source, in chunks under the read cap (the whole page is about
-  200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
-  resent after that refusal goes up once it is checked to hold the live version.
+  200,000 tokens, so a session near its end leaves the publish to a fresh one; the tables are
+  denser than the rows, about 30 KB a chunk there and 60 KB elsewhere); read whole first, the
+  file goes up with no refusal.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
   files from `tools/hangar_data.py`'s printed map. Version 381 (1 December): main at `9fd1c1e`,
   the units' names with their capitals, on Ryan's "yes land it on main and republish the hangar",
