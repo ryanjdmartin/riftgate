@@ -187,8 +187,9 @@ document's job and every command are in `README.md`.
   vocabulary's (`Effects.status_name`, a Frame's twin by its Sprite twin's entry; `Face.reach_word`),
   the engine's table rid of its 70 copies, the engine's own Swallowing alone named in code; a
   Frame's three forecast warnings are templates (`preview.burn`, `preview.wrecked`,
-  `preview.component_risk`). The charged forms' compact lines wait on the Swallowtail's and the
-  gunship's sessions.
+  `preview.component_risk`). The behaviour trace read it against main at a seed: 108,749 records
+  and every fight's log byte for byte the same. The charged forms' compact lines wait on the
+  Swallowtail's and the gunship's sessions.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
