@@ -785,6 +785,12 @@ func test_greedy_values_a_web_by_the_turns_its_burst_takes() -> void:
 	Effects.stack(mid, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
 	assert_eq(pol.web_score(sk, big), 60.0 * Policy.HULL_WEIGHT * Policy.AHEAD_SHARE, "one stack is gone by the round's end, so the burst lands")
 	Effects.remove(mid, "numbed")
+	# A foe already suppressed through the next round takes nothing from the burst, as the fight
+	# reads it (Skirmish.suppressed_through): the bot reads the same.
+	Effects.grant_for_rounds(mid, Effects.STATUS["suppressed"], "mech", sk.round + 1)
+	assert_false(Policy.web_stuns(mid, sk), "a stun already through the next round leaves the burst nothing to take")
+	assert_eq(pol.web_score(sk, big), 40.0 * Policy.HULL_WEIGHT * Policy.AHEAD_SHARE, "so the web on the big one is worth its own turn alone")
+	Effects.remove(mid, "suppressed")
 	pol.play_round(sk)
 	assert_true(Effects.has(big, "webbed"), "greedy webs the big one")
 	assert_eq(pol.web_score(sk, big), 0.0, "and a web on a webbed foe is worth nothing more")

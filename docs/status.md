@@ -221,7 +221,9 @@ document's job and every command are in `README.md`.
   Nob's rage fed by a Buff or Debuff alone with its lines saying so (the text standard's rule 44),
   both by the trace (`docs/measurements.md`, 1 December); the trace's proof as `tools/trace_compare.py`;
   and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
-  merge to main, and carry on"; the save's step sets his saved battle aside.
+  merge to main, and carry on"; the save's step sets his saved battle aside. Then the bot's own
+  reads, read against the engine's: two rule mirrors routed through it, the web's stun and the
+  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December).
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -241,7 +243,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1632 tests, 413,242 checks, green on Godot 4.8-beta4 (1 December, the units' names with their capitals). The runner fails a run
+- Tests: 1638 tests, 413,320 checks, green on Godot 4.8-beta4 (1 December, the units' names with their capitals beside the White Rhino's branches and the bot's reads). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -670,7 +672,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
    the to-do's refit line): his word on the first battle's
@@ -745,11 +747,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 379 (1 December): main at `e64443c`,
-  on Ryan's "yes land it on main and republish the hangar", over 378: two files moved, the text
-  inventory (2037 slots: the map's info panel as templates, 39 slots in a Map readout group, and
-  the battle log's, 282 in a Battle log group, every one a draft to the standard) and the briefs
-  data, its stamp alone; the page as 378 left it. Version 378 (1 December): main at `ee1a93b`,
+  files from `tools/hangar_data.py`'s printed map. Version 380 (1 December): main at `d23c7103`,
+  the White Rhino's branches Warden and Peacekeeper and Warden II's tip, on Ryan's "land it on
+  main and republish the hangar", over 379: three files moved, the chassis content (the two
+  branches), the text inventory (2044 slots: the branches' six lines and Warden II's tip, the
+  template `term.inverted_polarity_open`, every one a draft) and the briefs data, its stamp
+  alone; the readouts and the page as 379 left them; `edits`, `text` and `designs` were empty.
+  Version 378 (1 December): main at `ee1a93b`,
   on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
   moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
   Enrage line to the same convention; the briefs data, its stamp alone). Before both

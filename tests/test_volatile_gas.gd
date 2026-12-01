@@ -242,12 +242,12 @@ func test_what_it_becomes_lands_as_the_teams_mark_does() -> void:
 	var shock = Effects.live(foe).filter(func(m) -> bool: return m.id == "shocked")
 	assert_true(shock.size() == 1 and shock[0].decay == Effects.DECAY_NONE, "a Shock until a strike spends it, as the Shock keyword lays it")
 	_becomes(sk, foe, "suppressed")
-	assert_true(sk._suppressed_through(foe, sk.round + 1), "a stun: its next turn lost")
+	assert_true(sk.suppressed_through(foe, sk.round + 1), "a stun: its next turn lost")
 	var numb := _foe()
 	var sk2 := _fight([_mech(Die.single(Face.blank()))], [numb])
 	Effects.stack(numb, Effects.STATUS["numbed"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
 	_becomes(sk2, numb, "suppressed")
-	assert_false(sk2._suppressed_through(numb, sk2.round + 1), "Numbed's brake as ever: the stun strips a stack")
+	assert_false(sk2.suppressed_through(numb, sk2.round + 1), "Numbed's brake as ever: the stun strips a stack")
 	assert_eq(Effects.stacks_of(numb, "numbed"), 0, "the stack it strips")
 
 
@@ -292,7 +292,7 @@ func test_a_paradox_it_becomes_is_its_meters_the_stun_at_its_count() -> void:
 		_lay(f, "paradox", count - 1)
 		_lay(f, GAS, 1)
 		fight.end_round()
-		if not fight._suppressed_through(f, fight.round + 1):
+		if not fight.suppressed_through(f, fight.round + 1):
 			missed.append("seed %d: %s" % [s, str(_carried(f))])
 	assert_eq(missed, [] as Array[String], "the stun a round's end trips costs the Sprite its next turn")
 

@@ -10896,8 +10896,8 @@ func test_a_mine_blows_when_its_foe_falls_to_get_back_up_or_to_split_or_to_a_tic
 	assert_eq(half.display_name, "gel_small", "its halves stood")
 	assert_eq([half.hp, s2.twin_of(half).hp], [5, 5], "whole: the blast came first")
 	assert_eq(left.hp, 96, "its neighbour took the 4")
-	assert_true(s2._suppressed_through(left, s2.round), "and its stun")
-	assert_false(s2._suppressed_through(half, s2.round + 1), "the halves none of it")
+	assert_true(s2.suppressed_through(left, s2.round), "and its stun")
+	assert_false(s2.suppressed_through(half, s2.round + 1), "the halves none of it")
 	# A tick's fall in the enemy's turn blows there.
 	var s3 := Skirmish.new(1, 3)
 	s3.add_mech(_mech("A", Die.single(Face.attack(1, L)), 40, 100))

@@ -134,6 +134,11 @@ class MechState:
 const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "invert", "brittle", "volatile_gas", "pin", "dispel", "shock", "expose"]
 
 
+## The machines whose Enforcer struck as the last round ended (Peacekeeper II, _enforcers_round_end),
+## by index: the screen's zap.
+var enforcer_struck: Array[int] = []
+
+
 ## What one source lays on the Sprites it reaches, every mark through _lay and told and counted once
 ## at its end (_close_lays): a use's riders, queued as its hits land and landed at its Resolve (rule
 ## 31: "riders land here, so no hit of a use feeds on what the use lays"), a Mine's blast, the drill,
@@ -150,6 +155,7 @@ class Lays:
 	var webbed: Array[Foe] = []        # the Sprites a web caught, for its line
 	var told_shut := {}                # the Sprites a condition turned a keyword from, told once
 	var doubled := 1                   # a use's stacks multiplied (an on_attack multiply_stacks)
+	var exact := false                 # a timer laid at the count given, below its own where it says less (Peacekeeper II's 1 Exposed)
 
 
 ## What a weapon's or a debuff's hits did (_hit), for the spend that fired them to tell them and pay
@@ -3163,15 +3169,16 @@ func field_holds(whom = null) -> Array:
 	return out
 
 
-## The round's end, once the enemy's turn is done and the fight undecided: the machines'
-## once-a-round notes go, a machine whose own attack killed fires what its passive grants for
-## it, and the parts due grow back. Nothing halves or ticks here since 16 November: each does
+## The round's end, once the enemy's turn is done and the fight undecided: the webs burst, the
+## Enforcers strike (Peacekeeper II), the machines' once-a-round notes go, a machine whose own
+## attack killed fires what its passive grants for it, and the parts due grow back. Nothing halves or ticks here since 16 November: each does
 ## at its carrier's turn start or end. The fight's own (end_round, which then refreshes its cores' guards
 ## and its machines' allies and reads the outcome) and the round preview's copy (preview_round)
 ## both run it, so the preview's round ends as the round will.
 func _finish_round() -> void:
 	_round_over = true
 	_burst_webs()
+	_enforcers_round_end()
 	_tick_mechs()
 	_round_kills()
 	_regrow_parts()
@@ -3223,7 +3230,7 @@ func gas_pool(foe: Foe) -> Array[String]:
 		if immune_keys.has(sid) and foe.immune_to(str(immune_keys[sid])):
 			continue
 		if sid == "suppressed":
-			if _suppressed_through(foe, round + 1):
+			if suppressed_through(foe, round + 1):
 				continue
 		elif Effects.counts_once(sid) and Effects.has(foe, sid):
 			continue   # one it carries that never stacks would gain nothing (_lay)
@@ -3661,6 +3668,7 @@ func _strike(f: Foe, t: MechState) -> void:
 		# needle), whose bolt may fell it before its next blow.
 		_struck_by(t, f)
 	_resolve_riders(f, t, landed)
+	_field_toll(f, t)
 
 
 ## A foe's move's Resolve on one machine (29 November): the riders its `landed` hits earned, felled
@@ -4171,9 +4179,74 @@ func _invert(ms: MechState, foe: Foe, n: int, lays: Lays) -> void:
 	lays.source = was
 	if lays.landed == null:
 		return   # turned away, told as the use's lays close
+	_dress_field(ms, lays.landed)
 	if foe.aims_at_one() and not foe.fresh and foe.target != ms and not is_out(ms, foe):
 		foe.target = ms
 		log.append(Templates.say("log.turns_on", {"name": foe.display_name, "target": ms.unit.display_name}))
+
+
+## A field takes its machine's Warden steps as it is laid or renewed (Ryan, 1 December): Warden I's toll
+## and Warden II's opening ride the field itself (Effects.field_toll_on, field_opens), so they stand
+## while it holds and go with it.
+func _dress_field(ms: MechState, m: Effects.Modifier) -> void:
+	var effs: Array = m.effects.filter(func(e) -> bool: return not (e is Dictionary and str(e.get("effect", "")) in ["field_toll", "open_field"]))
+	var toll := Effects.field_toll(ms.unit)
+	if toll > 0:
+		effs.append({"trigger": "static", "effect": "field_toll", "value": toll})
+	if Effects.opens_field(ms.unit):
+		effs.append({"trigger": "static", "effect": "open_field"})
+	m.effects = effs
+
+
+## Warden I's toll (Ryan, 1 December: "When an Inverted Sprite attacks, it loses 2 HP"; "Damage it
+## after"): a Sprite a field with a toll holds loses it once its attack on the field's machine has
+## landed and its Resolve is done, whatever the attack dealt, off its HP alone (the standard's "Lose N
+## HP", rule 39); a loss that fells it is read by the turn's death check.
+func _field_toll(f: Foe, t: MechState) -> void:
+	if not f.alive() or t == null or Effects.sealed_to(f) != t.unit.id:
+		return
+	var toll := Effects.field_toll_on(f)
+	if toll <= 0:
+		return
+	var before := f.hp
+	f.hp -= toll
+	log.append(Templates.say("log.change", {"name": f.display_name, "result": Templates.say("log.hp_loss", {"n": clampi(toll, 0, maxi(0, before))}), "cause": str(Effects.STATUS["inverted_polarity"]["name"])}))
+
+
+## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1
+## Exposed"): as the round ends, each machine's Enforcer on a Sprite its machine reaches hits it for
+## the rule's number, a hit no use makes (its number alone, through the Sprite's Brittle, a Barrier and
+## its Armour: the standard's rule 40), then lays the rule's stacks of its status through the one
+## path at exactly that count, a Ward turning the mark and never the hit. A wrecked or Swallowed
+## machine's Enforcer does nothing. The round's preview runs it as the round will.
+func _enforcers_round_end() -> void:
+	var struck := false
+	enforcer_struck.clear()
+	for ms in mechs:
+		if not ms.alive() or is_swallowed(ms):
+			continue
+		var rule := Effects.enforcer_round_end(ms.unit)
+		if rule.is_empty():
+			continue
+		var foe := drone_of(ms)
+		if foe == null or not foe.alive() or not reaches(ms, foe):
+			continue
+		var n := int(rule.get("value", 0))
+		enforcer_struck.append(mechs.find(ms))
+		if n > 0:
+			var taken := _land_plain(foe, n, 0, "")
+			log.append(Templates.say("log.hit", {"by": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.STATUS["rhino_drone"]["name"])}), "target": foe.display_name, "n": n, "result": Templates.say("log.hp_loss", {"n": taken})}))
+			struck = true
+		var sid := str(rule.get("status", ""))
+		var stacks := int(rule.get("stacks", 0))
+		if Effects.STATUS.has(sid) and stacks > 0:
+			var lays := Lays.new()
+			lays.by = "%s's Enforcer" % ms.unit.display_name
+			lays.exact = true
+			_lay(foe, sid, stacks, lays)
+			_close_lays(lays)
+	if struck:
+		_clear_dead()   # a Sprite its hit felled goes before the round's outcome is read
 
 
 ## The Polarity Inversion Field's Resolve (Ryan, 27 November: "suppress the drone's target"): the
@@ -4959,7 +5032,7 @@ func lay_gain(foe: Foe, sid: String, n: int, through_ward := false, spent := fal
 	var held := Effects.has(foe, sid) and not spent
 	if sid == "suppressed":
 		var next := _round_over or _acted.has(foe) or foe.fresh
-		if foe.immune_to("suppress") or _suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
+		if foe.immune_to("suppress") or suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
 			return 0
 		return 1
 	if sid == "paradox" and _paradoxer(foe) == null:
@@ -5081,7 +5154,7 @@ func _lay(foe: Foe, sid: String, n: int, lays: Lays) -> int:
 		lays.landed = _add_mine(foe, n, lays.payload, lays.through_ward)
 		got = 1 if lays.landed != null and not held else 0
 	else:
-		var stacks := maxi(n, maxi(1, int(def.get("stacks", 1)))) if Effects.is_timer(sid) else n   # a timer its own count, or the lay's where it says more (Invert N's field)
+		var stacks := (n if lays.exact else maxi(n, maxi(1, int(def.get("stacks", 1))))) if Effects.is_timer(sid) else n   # a timer its own count, or the lay's where it says more (Invert N's field), or exactly the lay's (Lays.exact)
 		lays.landed = Effects.stack(foe, def, Effects.SKIRMISH, lays.source, stacks, Effects.DECAY_OWN, -1, lays.through_ward)
 		if lays.landed != null:
 			got = (0 if held else 1) if once else n
@@ -6876,7 +6949,7 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 	if foe.immune_to("suppress"):
 		log.append(Templates.say("log.immune_suppress", {"name": foe.display_name, "status": str(Effects.STATUS["suppressed"]["name"])}))
 		return false   # its own Ability (Foe.immune): nothing gained, and nothing for the Paradox
-	if _suppressed_through(foe, round + 1 if next else round):
+	if suppressed_through(foe, round + 1 if next else round):
 		log.append(Templates.say("log.already", {"name": foe.display_name, "status": str(Effects.STATUS["suppressed"]["name"])}))
 		return false
 	var numbed := Effects.stacks_of(foe, "numbed")
@@ -6901,8 +6974,9 @@ func _spend_suppress(f: Foe) -> void:
 	f.modifiers = f.modifiers.filter(func(m) -> bool: return not (m.id == "suppressed" and m.scope == Effects.ROUNDS and m.expires_round <= round))
 
 
-## Is the foe's action of round `r` already lost to a Suppressed it carries?
-func _suppressed_through(foe: Foe, r: int) -> bool:
+## Is the foe's action of round `r` already lost to a Suppressed it carries? The fight's own read as a
+## stun lands (lay_gain, the web's burst), and the bot's of what a web bursting as the round ends would stun (Policy.web_stuns).
+func suppressed_through(foe: Foe, r: int) -> bool:
 	for m in Effects.live(foe):
 		if m.id == "suppressed" and (m.expires_round < 0 or m.expires_round >= r):
 			return true
@@ -7387,6 +7461,10 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 	ms.overheated = false
 	var how := "log.reboots_cause" if not why.is_empty() else ("log.reboots_after" if ms.spends > 0 else "log.reboots")
 	log.append(Templates.say(how, {"name": ms.unit.display_name, "cause": why}))
+	# Peacekeeper I (the White Rhino's, Ryan, 1 December: "Reboot: The Enforcer Suppresses its
+	# target"): the Sprite its Enforcer is on is Suppressed as the lock's Resolve Suppresses it.
+	if Effects.reboot_enforcer(ms.unit):
+		_drone_suppress(ms)
 
 
 ## The reboot of a machine whose reboot fires a piece first (the Whip Scorpion's Heliographic Death
