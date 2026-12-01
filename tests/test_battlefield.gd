@@ -717,10 +717,10 @@ func test_one_hunter_a_machine_and_the_rest_push() -> void:
 	assert_true(f.hunted_by_other(m, b), "the machine is another's")
 	var w: Battlefield.Walk = f.plan_walks()[b.id]
 	assert_eq(w.prey, 0, "so it walks as a pusher")
-	assert_true(f.log.any(func(l) -> bool: return str(l) == "brutes turns on A"), "the lock is logged")
+	assert_true(f.log.any(func(l) -> bool: return str(l) == "brutes now targets A"), "the lock is logged")
 	var m2 := f.add_unit(Unit.mech(5, "B", _o(5, 9), 0))
 	assert_eq(f.pick_prey(b), m2, "a second machine: the second hunter turns on it")
-	assert_true(f.log.any(func(l) -> bool: return str(l) == "ghouls turns on B"), "and the log says so")
+	assert_true(f.log.any(func(l) -> bool: return str(l) == "ghouls now targets B"), "and the log says so")
 	f.units.erase(a)
 	assert_eq(f.pick_prey(b), m2, "and keeps it while it stands, whoever else is free")
 

@@ -402,7 +402,7 @@ func _apply_pose() -> void:
 ## (two machines ordered onto two packs: the numbered fights and ENGAGE 1 OF 2), draft (a
 ## route drawn by hand, about halfway through the move), carry (a
 ## carrier's route drawn to a stop where its rider cannot land: NO ROOM), hold (a
-## pack's readout; boss and ground the others'), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
+## pack's readout; boss and ground the others'), bossformation (the boss's formation, its double-tap), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
 ## ended), attack (a fight set up beside a pack), caught (a hunter's forced fight), engage
 ## (the handover into a fight), bosscontact (the boss's reveal).
 func _apply_battle_pose() -> void:
@@ -635,6 +635,9 @@ func _apply_battle_pose() -> void:
 		"formation":
 			# A pack's formation, its double-tap (23 November).
 			s._on_hex_double_tapped(b.field.packs()[0].pos)
+		"bossformation":
+			# The boss's formation, its double-tap as a pack's (1 December): its fight's grid.
+			s._on_hex_double_tapped(b.boss.pos)
 		"foecodex":
 			# A foe's codex over its pack's formation, a double-tap on it there.
 			var pk: Unit = b.field.packs()[0]

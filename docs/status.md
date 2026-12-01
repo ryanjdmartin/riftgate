@@ -170,8 +170,17 @@ document's job and every command are in `README.md`.
   Sprite move, Menace, Elite, Seal) left the vocabulary on his 1 December word: a help guide's, not tips.
   The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
   states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
-  on the Text tab, drafts to the standard; the battle log, written in code too, waits on his word.
-  On the hangar since Version 377.
+  on the Text tab, drafts to the standard. On the hangar since Version 377. Then the map's info panel
+  and the battle log, on his forms of 1 December (the standard's rule 45, his word): the panel a
+  technical readout ("Threat Level: 3", "Target: Gate · Strike 15", "Estimated time to target: 3
+  turns", "Contact: Imminent", the ground's crossings a line each for Frames and packs together, the
+  claim line gone), the log present tense in his shape ("Kite hits Gel: 8 damage, -7 HP (Armour)",
+  "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Mandragora's Last Gasp: Honey Badger
+  gains 2 Brittle"), an entry named by its component, a broken Shield told after the hit that broke
+  it. Every line is a template, the Map readout and Battle log groups on the Text tab. The boss's
+  escort line left the panel on his word ("I don't think the boss needs an escort line - can't we
+  just open its formation like any pack?"): a double-tap on the boss opens its formation, the grid
+  its fight deals (`Skirmish.dealt_cells`, the fight's own deal, read for any unit with no grid).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -210,7 +219,9 @@ document's job and every command are in `README.md`.
   Nob's rage fed by a Buff or Debuff alone with its lines saying so (the text standard's rule 44),
   both by the trace (`docs/measurements.md`, 1 December); the trace's proof as `tools/trace_compare.py`;
   and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
-  merge to main, and carry on"; the save's step sets his saved battle aside.
+  merge to main, and carry on"; the save's step sets his saved battle aside. Then the bot's own
+  reads, read against the engine's: two rule mirrors routed through it, the web's stun and the
+  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December).
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -230,7 +241,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1649 tests, 413,397 checks, green on Godot 4.8-beta4 (1 December, the siege battery landed on main). The runner fails a run
+- Tests: 1655 tests, 414,072 checks, green on Godot 4.8-beta4 (1 December, the siege battery landed on main). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
@@ -669,7 +680,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come; its siege battery too, its names, branches and numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come; its siege battery too, its names, branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
    the to-do's refit line): his word on the first battle's
@@ -731,9 +742,10 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   lines had written onto the file since (the White Rhino, the Cottonmouth's drum and branches,
   the passives and the component rules to the standard, the Sprite pages) and the briefs fold's
   pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). The
-  file is at v0.704 since, unpublished (1 December: main's rows at v0.701, then the siege
+  file is at v0.705 since, unpublished (1 December: main's rows at v0.701, then the siege
   battery's Decided row, its readings settled by Ryan and its Power his pick, and Minerva's
-  roster row, merged with main's Empowered and Ability rows). An agent can read the live page and publish in its own context, which
+  roster row, merged with main's Empowered and Ability rows and the White Rhino's branches row).
+  An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
@@ -746,14 +758,17 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 377 (1 December): main at `77ff146`,
-  on Ryan's "carry on with next steps for this work", over 376 (1 December, main at `20b4016`:
-  the keywords list trimmed to the shared words and merged, the keywords renamed for their
-  statuses, the engine's own concepts and the code's status lines out of the Text tab, two
-  modules back in design): two files moved, the text inventory (the hold's chip lines as
-  templates, 28 slots of 27 templates in a Chip lines group of their own on the Text tab, every one
-  a draft to the standard) and the briefs data, its stamp alone; the page as 376 left it.
-  `edits`, `text` and `designs` were empty. Every branch the hangar has
+  files from `tools/hangar_data.py`'s printed map. Version 380 (1 December): main at `d23c7103`,
+  the White Rhino's branches Warden and Peacekeeper and Warden II's tip, on Ryan's "land it on
+  main and republish the hangar", over 379: three files moved, the chassis content (the two
+  branches), the text inventory (2044 slots: the branches' six lines and Warden II's tip, the
+  template `term.inverted_polarity_open`, every one a draft) and the briefs data, its stamp
+  alone; the readouts and the page as 379 left them; `edits`, `text` and `designs` were empty.
+  Version 378 (1 December): main at `ee1a93b`,
+  on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
+  moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
+  Enrage line to the same convention; the briefs data, its stamp alone). Before both
+  publishes `edits`, `text` and `designs` were empty. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`

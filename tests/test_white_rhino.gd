@@ -582,3 +582,167 @@ func test_a_held_turret_keeps_its_line_while_the_body_turns_under_it() -> void:
 func _line(rig: MechRig) -> float:
 	var own := rad_to_deg((rig.joints["turret"] as Node3D).rotation.y - (rig._rest["turret"] as Vector3).y)
 	return own + rig.body_yaw()
+
+
+# ---------------------------------------------------------------- its branches (Ryan, 1 December)
+
+const TOLL := {"id": "test_toll", "name": "Test Toll", "description": "", "effects": [{"trigger": "static", "effect": "field_toll", "value": 2}]}
+const OPEN := {"id": "test_open", "name": "Test Open", "description": "", "effects": [{"trigger": "static", "effect": "open_field"}]}
+const REBOOT_HUSH := {"id": "test_reboot_hush", "name": "Test Reboot Hush", "description": "", "effects": [{"trigger": "static", "effect": "reboot_enforcer"}]}
+const ROUND_END := {"id": "test_round_end", "name": "Test Round End", "description": "", "effects": [{"trigger": "static", "effect": "enforcer_round_end", "value": 2, "status": "exposure", "stacks": 1}]}
+
+
+## Warden I (Ryan, 1 December: "When an Inverted Sprite attacks, it loses 2 HP"; "Damage it after"):
+## once its attack on the Rhino has landed, the Sprite its field holds loses the toll, off its HP
+## alone, and one the toll fells has landed its blow first. A field laid without the step takes none.
+func test_warden_i_a_held_sprite_loses_its_toll_after_each_attack_lands() -> void:
+	var u := _rhino(Die.single(_lock()), 500)
+	u.grant_passive(TOLL)
+	var a := _foe(30, 6)
+	var low := _foe(2, 6)
+	var sk := _fight([u, _rhino(Die.single(_lock()), 500)], [a, low])
+	assert_true(_use(sk, 0, 0, a), "the toll's field on the first")
+	assert_true(_use(sk, 1, 0, low), "and a plain field on the low one")
+	var lower: Unit = sk.mechs[1].unit
+	var before := [u.shield + u.hull, lower.shield + lower.hull]
+	sk.end_round()
+	assert_true(u.shield + u.hull < int(before[0]), "its attack landed on its Rhino")
+	assert_eq(a.hp, 28, "then it lost 2 HP")
+	assert_true("\n".join(sk.log).contains("-2 HP (Inverted Polarity)"), "told as a change with its cause")
+	assert_true(lower.shield + lower.hull < int(before[1]), "the low one's blow landed on its own Rhino")
+	assert_true(low.alive(), "and a field without the step took nothing from it")
+	var sk2 := _fight([_rhino(Die.single(_lock()), 500)], [_foe(2, 6)])
+	sk2.mechs[0].unit.grant_passive(TOLL)
+	var weak: Foe = sk2.field_foes()[0]
+	var rhino: Unit = sk2.mechs[0].unit
+	assert_true(_use(sk2, 0, 0, weak), "a toll's field on a Sprite at 2 HP")
+	var had := rhino.shield + rhino.hull
+	sk2.end_round()
+	assert_true(rhino.shield + rhino.hull < had, "its blow lands first")
+	assert_false(weak.alive(), "then the toll fells it")
+
+
+## Warden II (Ryan, 1 December: "All Frames can target and damage Inverted Sprites"; "its changing the
+## Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites'"): every
+## Frame reaches the Sprite its field holds, aims at it and lays on it; its own side still does not,
+## and it still picks its Rhino alone.
+func test_warden_ii_every_frame_reaches_the_held_sprite_and_its_own_side_still_does_not() -> void:
+	var u := _rhino(Die.single(_lock()))
+	u.grant_passive(OPEN)
+	var gun := Face.attack(3, L, [K.ABLATE])
+	gun.ablate = 2
+	var sk := _fight([u, _other(Die.single(gun))], [_foe(), _foe()])
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	var other: Skirmish.MechState = sk.mechs[1]
+	assert_true(_use(sk, 0, 0, a), "the opened field on the first")
+	assert_true(Skirmish.reaches(other, a), "another Frame reaches it")
+	assert_true(sk.targets_for_face(other, Face.attack(3, L)).has(a), "and its die may aim at it")
+	assert_false(Skirmish.reaches(b, a) or Skirmish.reaches(a, b), "its own side still does not, either way")
+	assert_false(sk.own_side(b).has(a), "a rally or a cleanse of its pack still passes it by")
+	assert_eq(Array(sk.targetable_mechs(a)), [rhino], "and it still picks its Rhino alone")
+	assert_true(_use(sk, 1, 0, a), "the other Frame's gun at it")
+	assert_eq(a.hp, 27, "its damage lands")
+	assert_eq(Effects.stacks_of(a, "ablating"), 2, "and its riders")
+
+
+## Peacekeeper I (Ryan, 1 December: "Reboot: The Enforcer Suppresses its target"): the Rhino's reboot
+## Suppresses the Sprite its Enforcer is on, as the lock's Resolve does; nothing with the Enforcer
+## docked.
+func test_peacekeeper_i_its_reboot_suppresses_the_enforcers_sprite() -> void:
+	var u := _rhino(Die.of([Face.attack(1, L), _lock()]))
+	u.grant_passive(REBOOT_HUSH)
+	var sk := _fight([u], [_foe(), _foe()])
+	var a: Foe = sk.field_foes()[0]
+	assert_true(sk.reboot_mech(0), "a reboot with the Enforcer docked")
+	assert_false(a.is_suppressed(), "nothing Suppressed")
+	sk.end_round()
+	sk.start_round()
+	assert_true(_use(sk, 0, 0, a), "a weapon sets the Enforcer on the first")
+	sk.end_round()
+	sk.start_round()
+	assert_true(sk.reboot_mech(0), "the reboot")
+	assert_true(a.is_suppressed(), "its Enforcer's Sprite is Suppressed")
+	assert_true("\n".join(sk.log).contains("Suppressed (Rhino's Enforcer)"), "told as the lock's is")
+
+
+## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1
+## Exposed"): as the round ends the Sprite its Enforcer is on takes a hit for 2, through its armour,
+## and gains exactly 1 Exposed (its own count is 2), so it holds through the next player turn; nothing
+## with the Enforcer docked.
+func test_peacekeeper_ii_as_the_round_ends_the_enforcer_hits_its_sprite_and_exposes_it() -> void:
+	var u := _rhino(Die.single(Face.attack(1, L)))
+	u.grant_passive(ROUND_END)
+	var a := _foe(30, 0)
+	var b := _foe(30, 0)
+	var sk := _fight([u], [a, b])
+	sk.end_round()
+	assert_eq([a.hp, b.hp], [30, 30], "the Enforcer docked: no hit")
+	sk.start_round()
+	assert_true(_use(sk, 0, 0, a), "a weapon sets the Enforcer on the first")
+	assert_eq(a.hp, 29, "its own hit")
+	sk.end_round()
+	assert_eq(a.hp, 27, "the round's end: the Enforcer hits it for 2")
+	assert_eq(Effects.stacks_of(a, "exposure"), 1, "and it gains exactly 1 Exposed")
+	assert_eq(b.hp, 30, "the other is untouched")
+	Effects.stack(a, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_NONE)
+	sk.start_round()
+	sk.end_round()
+	assert_eq(a.hp, 26, "a hit meets its armour: 2 less 1")
+
+
+## The bot's prices for the branches: the reboot's Suppress at the lock's own price, the round end's
+## hit and Exposed as a gap where the Enforcer moves, and the toll in the field's worth.
+func test_the_bot_prices_the_warden_and_the_peacekeeper() -> void:
+	var pol := Policy.make(Policy.GREEDY)
+	var u := _rhino(Die.of([Face.attack(1, L), _lock()]))
+	var sk := _fight([u, _other()], [_foe(30, 8), _foe(30, 8)])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var a: Foe = sk.field_foes()[0]
+	var b: Foe = sk.field_foes()[1]
+	var plain_field := pol.invert_score(sk, ms, a, 2)
+	assert_eq(Policy.reboot_worth(sk, ms), 0.0, "no reboot's Suppress without the step")
+	assert_eq(pol.enforcer_round_gap(sk, ms, a), 0.0, "no round end without the step")
+	u.grant_passive(TOLL)
+	assert_true(pol.invert_score(sk, ms, a, 2) > plain_field, "the toll adds to the field's worth")
+	u.grant_passive(REBOOT_HUSH)
+	u.grant_passive(ROUND_END)
+	assert_eq(Policy.reboot_worth(sk, ms), 0.0, "the Enforcer docked: nothing to Suppress")
+	assert_true(pol.enforcer_round_gap(sk, ms, a) > 0.0, "moving it onto a Sprite brings the round end's hit and Exposed there")
+	assert_true(_use(sk, 0, 0, a), "a weapon sets it on the first")
+	assert_true(Policy.reboot_worth(sk, ms) > 0.0, "and a reboot would Suppress it")
+	assert_eq(pol.enforcer_round_gap(sk, ms, a), 0.0, "nothing more onto the Sprite it is on")
+
+
+## Warden II's field reads its own tip on its Sprite (Ryan, 1 December: "the change to the debuff text
+## carries the rest"; his line "Cannot be targeted, damaged, or affected in any way by other Sprites"):
+## the template is the field's own tip with his line in place of the isolation line and every other
+## line the same, and the screen's tip for a Sprite such a field holds reads it, a plain field's the
+## vocabulary's own.
+func test_warden_ii_s_field_reads_its_own_tip_on_its_sprite() -> void:
+	var db := ContentDB.load_default()
+	var term := Terms.of_status("inverted_polarity")
+	var base := str(Terms.entry(term, db)["codex"]).split("\n")
+	var open := Templates.say("term.inverted_polarity_open").split("\n")
+	assert_eq(open.size(), base.size(), "line for line with the field's own tip")
+	var differ: Array[String] = []
+	for k in range(base.size()):
+		if base[k] != open[k]:
+			differ.append(open[k])
+	assert_eq(differ, ["Cannot be targeted, damaged, or affected in any way by other Sprites."] as Array[String], "his line in place of the isolation line, the rest the field's own")
+	for opened in [false, true]:
+		var u := _rhino(Die.single(_lock()))
+		if opened:
+			u.grant_passive(OPEN)
+		var sk := _fight([u, _other()], [_foe(), _foe()])
+		var held: Foe = sk.field_foes()[0]
+		assert_true(_use(sk, 0, 0, held), "the lock")
+		var s := SkirmishScreen.new()
+		s.setup(sk)
+		var tip: Dictionary = s.term_fills(held).get(term, {})
+		if opened:
+			assert_eq(str(tip.get("codex", "")), "\n".join(open), "an opened field's Sprite reads the Warden II tip")
+		else:
+			assert_false(tip.has("codex"), "a plain field's Sprite reads the vocabulary's own")
+		s.free()

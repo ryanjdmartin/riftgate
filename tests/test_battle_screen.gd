@@ -20,15 +20,14 @@ func _screen(seed_value: int = 3) -> BattleScreen:
 	return s
 
 
-## A pack's hold says its threat rating first, after its name (the long wall brief 3.7): "A fight
-## for one" to "four", the boss's included, and nothing else is added.
+## A pack's hold says its threat rating first, after its name (the long wall brief 3.7), as a
+## readout says it (Ryan, 1 December: "Threat Level: 3"), the boss's included.
 func test_a_packs_hold_names_its_threat_rating_after_its_name() -> void:
 	var s := _screen()
-	var words := ["one", "two", "three", "four"]
 	var seen := 0
 	for sq in s.battle.field.packs():
 		var lines: Array = s.pack_lines(sq)
-		assert_eq(str((lines[1] as Dictionary).get("text", "")), "A fight for %s" % words[sq.squad - 1], "%s's hold" % sq.display_name)
+		assert_eq(EntryReadout.line_text(lines[1]), Templates.say("map.threat", {"n": sq.squad}), "%s's hold" % sq.display_name)
 		seen += 1
 	assert_true(seen >= 2, "every pack read, the boss among them")
 	s.free()
@@ -947,7 +946,7 @@ func test_hold_shows_a_readout() -> void:
 	assert_eq(str(lines[1]["style"]), "bar", "its hull a gauge")
 	assert_eq(str(lines[1]["text"]), "Hull %d/%d" % [m.hull, m.hull_max], "with its numbers")
 	assert_false(s._details_entry.text().contains("Shield"), "no shield on the map: the shield is the fight's (the long wall brief 7.5)")
-	assert_true(s._details_entry.text().contains("action"), "and its actions")
+	assert_true(s._details_entry.text().contains(Templates.say("map.actions", {"left": s.battle.actions_left(m), "n": Battlefield.actions_for(m)})), "and its actions: %s" % s._details_entry.text())
 	assert_true(s._details_entry.text().contains("Move %d" % int(m.base["move"])), "and its move")
 	s._on_hold_released()
 	assert_false(s._details.visible, "hidden on release")
@@ -957,15 +956,19 @@ func test_hold_shows_a_readout() -> void:
 	assert_true(s._details_entry.text().contains(first_name), "the pack's members by name")
 	assert_false(s._details_entry.text().contains("×"), "and no count (23 November: its formation counts them)")
 	assert_false(s._details_entry.text().contains("Ring"), "no ring line: a hunter catches at the engage range everyone shares (10 November)")
-	assert_true(s._details_entry.text().contains("Marches") or s._details_entry.text().contains("Hunts"), "and what it is doing")
 	if sq.behaviour != "hunt":
-		assert_true(s._details_entry.text().contains("striking it for %d" % Battlefield.strike_of(sq)), "a pusher's panel says what it strikes the gate for (10 November): %s" % s._details_entry.text())
+		assert_true(s._details_entry.text().contains(Templates.say("map.target_gate", {"n": Battlefield.strike_of(sq)})), "a pusher's target is the gate, and what it strikes it for (10 November): %s" % s._details_entry.text())
+	else:
+		var prey := s.battle.field.unit_by_id(sq.prey)
+		var aim := Templates.say("hunt." + sq.hunts)
+		var target := Templates.say("map.target_prey", {"prey": prey.display_name, "aim": aim}) if prey != null else Templates.say("map.target_none", {"aim": aim})
+		assert_true(s._details_entry.text().contains(target), "a hunter's target is its prey, its aim beside it: %s" % s._details_entry.text())
 	s._on_unit_held(s.battle.boss)
-	assert_eq(str(s._details_entry.lines[0]["type"]), "Boss", "the boss says so beside its name")
+	assert_eq(str(s._details_entry.lines[0]["type"]), Templates.say("map.boss"), "the boss says so beside its name")
 	# Its size is its own in content, apart from its being the boss (15 October): a massive boss
 	# says so, a human-sized one does not (the slate's Matador leads the Marsh since 30 October).
 	var massive := int(ContentDB.load_default().foes[BattleMapView.foe_sprite_id(s.battle.boss)].get("size", 1)) >= 2
-	assert_eq(s._details_entry.text().contains("Massive"), massive, "boss readout gives its own size")
+	assert_eq(s._details_entry.text().contains(Templates.say("map.massive")), massive, "boss readout gives its own size")
 	assert_true(s._details.size.y >= s._details_entry.custom_minimum_size.y, "the panel holds its lines")
 	s.free()
 
@@ -977,20 +980,25 @@ func test_the_ground_and_a_refusal_read_as_lines() -> void:
 	var text := ""
 	for l in water:
 		text += EntryReadout.line_text(l) + "\n"
-	assert_true(text.contains("Wade: Tracked, Walker, Wheeled (two move a hex)"), "the ground ways wade it, the price said: %s" % text)
-	assert_true(text.contains("Cross: Hover, Flyer"), "a line a word, the ways under it: %s" % text)
-	assert_true(text.contains("Packs wade it (two move a hex); a winged pack crosses it"), "and what the horde does, as a ground machine does (Ryan, 29 October): %s" % text)
+	# One line a crossing, the Frames' ways and the packs' on it together (Ryan, 1 December: "Just
+	# unify into one for both packs and frames"); the horde wades as a ground machine does (Ryan,
+	# 29 October), a winged pack crosses as a flyer does.
+	var packs := Templates.say("map.packs")
+	var winged := Templates.say("map.winged_packs")
+	assert_eq(water.size(), 3, "a line a crossing, nothing apart for the packs: %s" % text)
+	assert_true(text.contains(Templates.say("map.ground_wade", {"ways": "Tracked, Walker, Wheeled, " + packs})), "the ground ways and the packs wade it, the price said: %s" % text)
+	assert_true(text.contains(Templates.say("map.ground_cross", {"ways": "Hover, Flyer, " + winged})), "a line a word, the ways under it: %s" % text)
 	var mountain := BattleScreen.ground_lines(BattleMap.Terrain.MOUNTAIN, "towers")
 	assert_eq(str(mountain[0]["text"]), "TOWERS", "a wall is named by what it is (Ryan, 29 October)")
 	assert_eq(str(BattleScreen.ground_lines(BattleMap.Terrain.MOUNTAIN)[0]["text"]), "CRAGS", "rock spikes when the map gives no look")
-	assert_eq(EntryReadout.line_text(mountain[1]), "Cross: Flyer", "a wall is the flyer's")
-	assert_true(EntryReadout.line_text(mountain[2]).begins_with("Wall: Tracked, Walker, Wheeled, Hover"), "and a wall to the rest")
-	assert_eq(EntryReadout.line_text(mountain[3]), "Packs never enter it; a winged pack crosses it", "and the horde's wall")
+	assert_eq(EntryReadout.line_text(mountain[1]), Templates.say("map.ground_cross", {"ways": "Flyer, " + winged}), "a wall is the flyer's and a winged pack's")
+	assert_eq(EntryReadout.line_text(mountain[2]), Templates.say("map.ground_wall", {"ways": "Tracked, Walker, Wheeled, Hover, " + packs}), "and a wall to the rest, the packs among them")
+	assert_eq(mountain.size(), 3, "and nothing more")
 	var rough := BattleScreen.ground_lines(BattleMap.Terrain.ROUGH)
-	assert_eq(EntryReadout.line_text(rough[1]), "Cross: every machine", "rough is ground to every machine")
-	assert_eq(EntryReadout.line_text(rough[2]), "Packs cross it", "and to the horde")
-	s._show_details(BattleScreen.notice_lines("Out of reach", "It cannot get there"))
-	assert_eq(str(s._details_entry.lines[0]["text"]), "OUT OF REACH", "a refusal's title")
+	assert_eq(EntryReadout.line_text(rough[1]), Templates.say("map.ground_cross", {"ways": Templates.say("map.every_frame") + ", " + packs}), "rough is ground to every Frame and every pack")
+	assert_eq(rough.size(), 2, "no winged line where a winged pack crosses as the rest do")
+	s._show_details(BattleScreen.notice_lines(Templates.say("map.notice_reach_title"), "It cannot get there"))
+	assert_eq(str(s._details_entry.lines[0]["text"]), Templates.say("map.notice_reach_title").to_upper(), "a refusal's title")
 	assert_true(s._details.visible, "shown in the readout")
 	s.free()
 
@@ -1010,8 +1018,9 @@ func test_gate_falling_shows_the_outcome() -> void:
 
 
 ## A double-tap on the map (Ryan, 23 November): a machine's codex; a pack's formation, a foe in it
-## its own codex over it; a cache's codex.
-func test_double_tap_opens_a_machines_codex_a_packs_formation_and_a_caches_codex() -> void:
+## its own codex over it, and the boss's as a pack's (1 December: "can't we just open its formation
+## like any pack?"); a cache's codex.
+func test_double_tap_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_a_caches_codex() -> void:
 	var s := _screen()
 	var m: Unit = s.battle.mechs()[0]
 	s._on_hex_double_tapped(m.pos)
@@ -1041,6 +1050,23 @@ func test_double_tap_opens_a_machines_codex_a_packs_formation_and_a_caches_codex
 	s._codex._go_back()
 	assert_true(s._formation.visible and not s._codex.visible, "BACK returns to the formation")
 	s._formation.close()
+	# The boss: its fight's grid, its commanders and their escort as the fight deals them, and no
+	# line on its readout naming what fights beside it.
+	var boss: Unit = s.battle.boss
+	s._on_hex_double_tapped(boss.pos)
+	assert_true(s._formation.visible and not s._codex.visible, "the boss opens its formation, as a pack does")
+	var sk := s.battle._build_skirmish([boss, m])
+	sk.begin()
+	var dealt: Array = []
+	for r in [0, 1]:
+		for col in range(4):
+			var f: Foe = sk.foe_at(r, col) if col < sk.columns else null
+			dealt.append("" if f == null or (r == 1 and f.is_massive()) else f.content_id)
+	assert_eq(s._formation._grid.cells, dealt, "the grid its fight deals")
+	assert_true(dealt.any(func(c) -> bool: return not str(c).is_empty()), "with the boss in it")
+	s._formation.close()
+	var said := "\n".join(s.pack_lines(boss).map(func(l) -> String: return EntryReadout.line_text(l)))
+	assert_false(said.contains("With"), "its readout names no escort: its formation shows it (%s)" % said)
 	if not s.battle.field.caches.is_empty():
 		var c: Dictionary = s.battle.field.caches[0]
 		if s._map.unit_at_shown(c["pos"]) == null:

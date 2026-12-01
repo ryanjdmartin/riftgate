@@ -472,7 +472,7 @@ func pick_prey(sq: Unit) -> Unit:
 	var was := sq.prey
 	sq.prey = best.id if best != null else 0
 	if best != null and sq.prey != was:
-		log.append("%s turns on %s" % [sq.display_name, best.display_name])
+		log.append(Templates.say("log.turns_on", {"name": sq.display_name, "target": best.display_name}))
 		locks.append([sq.id, best.id])
 	return best
 
@@ -808,13 +808,13 @@ func enemy_turn() -> Dictionary:
 		if w.strikes:
 			var dmg := strike_of(sq)   # by its threat rating, less as a fight has worn it (10 November)
 			gate_hp = maxi(0, gate_hp - dmg)
-			log.append("%s strikes the gate for %d" % [sq.display_name, dmg])
+			log.append(Templates.say("log.hits_gate", {"name": sq.display_name, "n": dmg}))
 		elif w.waits:
-			log.append("%s has no way through and waits" % sq.display_name)
+			log.append(Templates.say("log.no_way", {"name": sq.display_name}))
 		elif w.catches != 0:
 			var prey := unit_by_id(w.catches)
 			if prey != null:
-				log.append("%s catches %s" % [sq.display_name, prey.display_name])
+				log.append(Templates.say("log.catches", {"name": sq.display_name, "target": prey.display_name}))
 	return walks
 
 
@@ -916,14 +916,14 @@ func peak() -> void:
 		_hunter_index += 1
 		if hunt != null:
 			rift_spawns += 1
-			log.append("Rift pressure peaks: %s emerge at %s" % [hunt.display_name, str(hunt.pos)])
+			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": str(hunt.pos)}))
 	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
 	for i in range(Ramp.tears_at(ramp)):
 		var at := tear_hex()
 		if at == NO_HEX:
 			break
 		tears.append({"pos": at, "opened": phase})
-		log.append("A tear opens at %s" % str(at))
+		log.append(Templates.say("log.tear_opens", {"at": str(at)}))
 	rift_pressure_max = maxi(TIMER_FLOOR, rift_pressure_max - Ramp.step_at(ramp))
 
 
@@ -960,10 +960,10 @@ func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool) -> vo
 			continue
 		if from_rift:
 			rift_spawns += 1
-			log.append("Rift pressure peaks: %s emerge at %s" % [sq.display_name, str(sq.pos)])
+			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": str(sq.pos)}))
 		else:
 			tear_spawns += 1
-			log.append("A tear sends %s at %s" % [sq.display_name, str(sq.pos)])
+			log.append(Templates.say("log.tear_sends", {"name": sq.display_name, "at": str(sq.pos)}))
 
 
 ## The tide's next pack of a rating, its list taken in turn; of the nearest rating that has any
@@ -1493,7 +1493,7 @@ func _tear_fits(h: Vector2i) -> bool:
 func apply_skirmish_result(sk: Skirmish) -> void:
 	for ms in sk.mechs:
 		if ms.unit.hull <= 0:
-			log.append("%s is wrecked" % ms.unit.display_name)
+			log.append(Templates.say("log.wrecked", {"name": ms.unit.display_name}))
 			units.erase(ms.unit)
 			if not wrecks.has(ms.unit):
 				wrecks.append(ms.unit)
@@ -1505,7 +1505,7 @@ func apply_skirmish_result(sk: Skirmish) -> void:
 			# with a foe of the spawn list beside it).
 			var standing := sk.commanders_left(sq)
 			if standing.is_empty():
-				log.append("%s destroyed" % sq.display_name)
+				log.append(Templates.say("log.defeated", {"name": sq.display_name}))
 				units.erase(sq)
 			else:
 				sq.lineup = standing
@@ -1518,14 +1518,14 @@ func apply_skirmish_result(sk: Skirmish) -> void:
 			# A composition keeps its survivors by member (30 October), the lead first.
 			var left_members := sk.members_left(sq)
 			if left_members.is_empty():
-				log.append("%s destroyed" % sq.display_name)
+				log.append(Templates.say("log.defeated", {"name": sq.display_name}))
 				units.erase(sq)
 			else:
 				sq.set_members(left_members)
 			continue
 		var left := sk.survivors_for(sq)
 		if left <= 0:
-			log.append("%s destroyed" % sq.display_name)
+			log.append(Templates.say("log.defeated", {"name": sq.display_name}))
 			units.erase(sq)
 		else:
 			sq.strength = left

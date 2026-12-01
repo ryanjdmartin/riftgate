@@ -66,7 +66,7 @@ func test_every_foe_a_weapon_damages_puts_an_ore_in_and_three_is_armour() -> voi
 	assert_eq([Effects.store_cap(u, "hopper"), u.armour], [3, 1], "a most of three, and the base armour before any Ore")
 	assert_true(sk.assign(0, sk.front[0]), "a plain gun spent")
 	assert_eq([Effects.stacks_of(u, "hopper"), u.armour], [1, 1], "one foe damaged: an Ore, and no armour short of three")
-	assert_true("\n".join(sk.log).contains("fills the hopper: +1 (1)"), "the log says so")
+	assert_true("\n".join(sk.log).contains(": +1 Ore"), "the log says so")
 	Effects.add_loads(u, 2)
 	assert_eq([Effects.stacks_of(u, "ore_plate"), u.armour], [1, 2], "at three, the Ore chip: a point of armour, at once")
 	assert_true(Effects.is_ability("ore_plate"), "an Ability")
@@ -112,7 +112,7 @@ func test_an_emptying_weapon_strikes_once_an_ore_puts_none_back_and_is_dead_with
 	assert_true(sk.assign(0, sk.front[0]), "it empties the hopper")
 	assert_eq(sk.front[0].hp, 60 - 6, "three strikes of 2")
 	assert_eq([Effects.stacks_of(u, "hopper"), u.armour], [0, 1], "every Ore spent and none put back, the armour gone with it")
-	assert_true("\n".join(sk.log).contains("empties the hopper: 3 Ore, 3 strikes"), "the log says so")
+	assert_true("\n".join(sk.log).contains(": -3 Ore, +3 hits"), "the log says so")
 
 
 func test_a_step_plates_each_ore_past_three_in_the_passives_place() -> void:
@@ -164,7 +164,7 @@ func test_never_destroyed_is_a_modules_rule() -> void:
 	var sk := _fight([u], [_foe(30)])
 	assert_eq(sk._injure_entry(sk.mechs[0], 0), "", "the injury lands and nothing breaks")
 	assert_eq(u.die.faces[0].kind, Face.Kind.ATTACK, "the component holds")
-	assert_true("\n".join(sk.log).contains("holds, never destroyed"), "the log says why")
+	assert_true("\n".join(sk.log).contains("holds: it cannot be destroyed"), "the log says why")
 
 
 func test_the_bot_weighs_the_plate_a_spend_digs_and_the_plate_an_emptying_spend_gives_up() -> void:
