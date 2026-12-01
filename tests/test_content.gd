@@ -136,7 +136,6 @@ func test_kite_loadout_matches_design() -> void:
 	assert_eq(u.movespeed, int(db.chassis["kite"]["movespeed"]), "the move is the content's, in hexes")
 	assert_true(u.movespeed >= 1 and u.movespeed <= ContentDB.MAX_MOVE, "moves are hexes, 1 to 6")
 	assert_true(u.traits.has("flyer"), "kite flies")
-	assert_false(u.can_block(), "and therefore does not block")
 
 
 func test_packs_unpack_by_foe_type() -> void:
@@ -289,7 +288,6 @@ func test_menace_is_a_compositions_threat_rating_and_weight_its_foes_own_numbers
 			for size in ["patrol", "formation", "elite"]:
 				for c in db.compositions(str(fid), t, size):
 					assert_eq(db.composition_menace(c), ContentDB.squad_of(c) * pip, "%s's menace is its threat rating, a pip a hundred" % str(c["id"]))
-					assert_eq(db.composition_weight(c), (c["members"] as Array).reduce(func(acc, m): return acc + db.weight(str(m[0])) * int(m[1]), 0), "%s's weight is its members'" % str(c["id"]))
 					if not c.has("squad"):
 						by_size[size] = db.composition_menace(c)
 		for c in db.elite_compositions(str(fid), 1):

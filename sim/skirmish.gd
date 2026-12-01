@@ -539,12 +539,6 @@ static func reaches(by, whom) -> bool:
 	return Effects.reaches(by.unit if by is MechState else by, whom.unit if whom is MechState else whom)
 
 
-## Is the machine Phased (reaches: only a Phased unit reaches it; it acts on everybody, and what
-## it carries, its heat and what its own spends cost it are its own and land)?
-static func is_phased(ms: MechState) -> bool:
-	return ms != null and Effects.has(ms.unit, "phased")
-
-
 ## Is the machine Swallowed (a foe's swallow, 30 October: out of the fight until its rounds run
 ## out or its swallower falls)?
 static func is_swallowed(ms: MechState) -> bool:
@@ -2775,7 +2769,7 @@ func _take_effect(use: Use) -> void:
 	var second = use.second
 	var mech_index := use.index
 	if f.kind != Face.Kind.BLANK and not f.is_weapon():
-		_feed_rage(ms, f)   # a shield, a vent or equipment feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November)
+		_feed_rage(ms, f)   # any equipment used, a buff or a debuff (an Integrated shield or vent alike), feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November)
 	_holding_returns = true
 	_killer = ms
 	match f.kind:
@@ -5964,9 +5958,9 @@ func _machine_spend_after(ms: MechState, f: Face, target) -> void:
 			_reload(ms, maxi(by_vent, by_shield), "the vent" if by_vent >= by_shield else "the shield")
 
 
-## The Nob's rage (3 November; its own from the fight's start since 8 November): every shield,
-## vent or equipment entry the team spends stacks Enraged on each live foe on the field that
-## rages, by its rage, a point of attack a stack for the rest of the fight
+## The Nob's rage (3 November; its own from the fight's start since 8 November): every piece of
+## equipment any machine uses, a buff or a debuff (an Integrated shield or vent alike), stacks Enraged
+## on each live foe on the field that rages, by its rage, a point of attack a stack for the rest of the fight
 ## (Effects.foe_attack_bonus reads it into every blow and every intent); a weapon or a blank feeds
 ## nothing. The feed is the round's own grant, stacked, so a Purge clears what has gathered and
 ## the rage goes on.

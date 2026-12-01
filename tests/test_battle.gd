@@ -478,8 +478,8 @@ func test_a_grid_is_dealt_as_the_pack_and_places_its_fight() -> void:
 func test_a_composed_formation_replaces_the_spawn_list_and_the_boss_can_stay_home() -> void:
 	var db := ContentDB.load_default()
 	var facs: Array = db.factions.keys()
-	var a := str(db.spawn_foes(str(facs[0]), 1)[0])
-	var c := str(db.spawn_foes(str(facs[1]), 1)[0])
+	var a := str(db.spawn_table(str(facs[0]), 1)[0][0])
+	var c := str(db.spawn_table(str(facs[1]), 1)[0][0])
 	var b := Battle.new(3)
 	b.formation = [[a, 2], [c, 5], [a, 1]]
 	b.with_boss = false
@@ -749,7 +749,7 @@ func test_menace_is_a_packs_threat_rating_whoever_is_in_it() -> void:
 		assert_eq(b.meter(), b.menace_killed, "and with no pack bonus the meter is the tally")
 		assert_true(b.pack_paid.is_empty(), "nothing of the pack is left on the books")
 		falls.append(b.menace_killed)
-		weights.append(db.composition_weight(c))
+		weights.append((c["members"] as Array).reduce(func(acc, m): return acc + db.weight(str(m[0])) * int(m[1]), 0))
 	assert_true(falls.size() >= 2 and falls.min() == falls.max(), "every elite paid the same (%s)" % str(falls))
 	assert_true(weights.min() != weights.max(), "whatever their own numbers add up to (%s)" % str(weights))
 	# A pack worn over two fights: the share its strike has lost, then the rest at its fall.

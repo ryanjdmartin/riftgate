@@ -228,11 +228,6 @@ func airborne() -> bool:
 	return traits.has("flyer") or traits.has("winged")
 
 
-## Flyers engage but never hold ground: nobody is stopped by an airborne unit.
-func can_block() -> bool:
-	return not airborne()
-
-
 func alive() -> bool:
 	return hull > 0
 

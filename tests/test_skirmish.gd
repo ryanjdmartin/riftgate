@@ -6366,7 +6366,7 @@ func test_a_standing_phased_is_carried_on_by_itself_or_a_phased_ally_alone() -> 
 		assert_eq(Effects.has(p, "phasing"), carried, "%s: the wait laid on the machine that stands Phased" % how)
 		sk.end_round()
 		sk.start_round()
-		assert_eq(Skirmish.is_phased(sk.mechs[1]), carried, "%s: Phased through the round after" % how)
+		assert_eq(Effects.has(sk.mechs[1].unit, "phased"), carried, "%s: Phased through the round after" % how)
 
 
 ## A foe's state as its own side's moves change it: its HP, its Armoured, Ward, Primed, Undying and
@@ -6486,7 +6486,7 @@ func test_a_standing_phased_is_purged_by_a_phased_unit_alone() -> void:
 		assert_eq(str(priest.action.get("effect", "")) == "dispel", faded, "%s: its move" % who)
 		assert_eq(priest.target, sk.mechs[0] if faded else sk.mechs[1], "%s: its pick" % who)
 		sk.end_round()
-		assert_eq(Skirmish.is_phased(sk.mechs[0]), not faded, "%s: the machine's Phased as the round ends" % who)
+		assert_eq(Effects.has(sk.mechs[0].unit, "phased"), not faded, "%s: the machine's Phased as the round ends" % who)
 		assert_eq("\n".join(sk.log).contains("purges P"), faded, "%s: the log" % who)
 	# A machine's Purge on a Phased foe.
 	var s2 := Skirmish.new(1, 2)
@@ -6631,7 +6631,7 @@ func test_a_swallow_passes_a_phased_machine_by_and_one_on_its_way_lands_on_it() 
 	maw2.target = s2.mechs[0]
 	assert_true(s2.assign(0, s2.mechs[0]), "it lays its own wait for Phased")
 	s2.end_round()
-	assert_true(Skirmish.is_phased(s2.mechs[0]), "it stood through the round, so it is Phased")
+	assert_true(Effects.has(s2.mechs[0].unit, "phased"), "it stood through the round, so it is Phased")
 	assert_true(Skirmish.is_swallowed(s2.mechs[0]), "and Swallowed too: the swallow laid on it before is its own to carry")
 
 
@@ -6657,7 +6657,7 @@ func test_a_swallow_aimed_at_a_machine_phased_at_once_picks_again_as_any_attack(
 		maw.target = sk.mechs[0]
 		assert_true(sk.assign(0, sk.mechs[0]), "A spends its Phase on itself (a squad of %d)" % squad)
 		Skirmish.phase_at_once = false   # read as the entry is spent; the rest runs the game's own
-		assert_true(Skirmish.is_phased(sk.mechs[0]), "Phased at once (a squad of %d)" % squad)
+		assert_true(Effects.has(sk.mechs[0].unit, "phased"), "Phased at once (a squad of %d)" % squad)
 		var picked: Skirmish.MechState = maw.target
 		assert_true(picked != null and picked != sk.mechs[0], "the swallower's pick moves off it, as any foe's does (a squad of %d)" % squad)
 		sk.end_round()
@@ -7061,7 +7061,7 @@ func test_a_last_act_at_every_machine_lands_on_the_machines_its_foe_reaches() ->
 		if faded:
 			Effects.grant_for_rounds(beast, Effects.STATUS["phased"], "test", sk.round)
 			Effects.grant_for_rounds(a, Effects.STATUS["phased"], "test", sk.round)   # only a Phased machine fells a Phased foe
-		assert_true(Skirmish.is_phased(sk.mechs[1]), "B is Phased")
+		assert_true(Effects.has(sk.mechs[1].unit, "phased"), "B is Phased")
 		assert_true(sk.assign(0, beast), "the beast falls")
 		assert_true(c.hull < 100 and Effects.has(c, "scorched"), "its Meteor lands on the machine that is not Phased, scorching it")
 		assert_eq(b.hull, 80 if faded else 100, "and on the Phased machine only from a Phased foe")
@@ -11625,7 +11625,7 @@ func test_the_team_shield_reaches_every_ally_and_its_charge_phases_them_as_the_r
 	assert_true(sk.charge_lands(sk.mechs[0]), "a charge up and no ally has acted: it goes out charged")
 	assert_true(sk.assign(0, sk.mechs[1]), "charged: Phased queued on every ally")
 	assert_true(Effects.has(a, "phasing") and Effects.has(b, "phasing"), "A and B both wait for it")
-	assert_false(Effects.has(a, "phased") or Skirmish.is_phased(sk.mechs[1]), "neither is Phased yet")
+	assert_false(Effects.has(a, "phased") or Effects.has(sk.mechs[1].unit, "phased"), "neither is Phased yet")
 	assert_false(sk.mechs[1].assigned or sk.mechs[2].assigned, "they keep their dice: no action is its price")
 	for f in sk.field_foes():
 		assert_eq(f.target, sk.mechs[1], "the foes' picks stand: it is in the fight this round")
@@ -11635,7 +11635,7 @@ func test_the_team_shield_reaches_every_ally_and_its_charge_phases_them_as_the_r
 	assert_true(Effects.has(a, "phased") and Effects.has(b, "phased") and not Effects.has(a, "phasing"), "as the round ends, both are Phased")
 	assert_true("\n".join(sk.log).contains("A is Phased: out of reach until the next round's end"), "the log says so")
 	sk.start_round()
-	assert_true(Skirmish.is_phased(sk.mechs[1]) and Skirmish.is_phased(sk.mechs[2]), "through the next round")
+	assert_true(Effects.has(sk.mechs[1].unit, "phased") and Effects.has(sk.mechs[2].unit, "phased"), "through the next round")
 	for f in sk.field_foes():
 		assert_eq(f.target, sk.mechs[0], "no foe that is not Phased picks a Phased machine: the Carrier alone may be picked")
 	assert_false(sk.machine_targets_for(sk.mechs[0], screens).has(sk.mechs[1]), "the Carrier, not Phased itself, may not spend on it")
@@ -11694,10 +11694,10 @@ func test_phased_waits_for_the_rounds_end_and_a_wrecked_or_purged_machine_never_
 	sk.end_round()
 	assert_eq(a.hull, 100, "the blow of a foe with no machine in its reach is lost")
 	sk.start_round()
-	assert_true(Skirmish.is_phased(sk.mechs[0]), "the second grant, its own, carries it through the round after")
+	assert_true(Effects.has(sk.mechs[0].unit, "phased"), "the second grant, its own, carries it through the round after")
 	sk.end_round()
 	sk.start_round()
-	assert_false(Skirmish.is_phased(sk.mechs[0]), "and without a third it is back in every foe's reach")
+	assert_false(Effects.has(sk.mechs[0].unit, "phased"), "and without a third it is back in every foe's reach")
 	# A foe's Purge takes the wait: it is a buff a die entry bought.
 	var s2 := Skirmish.new(2, 2)
 	var u := _mech("U", Die.single(Face.attack(1, L)), 0, 100)
@@ -11756,14 +11756,14 @@ func test_phased_at_once_lands_as_it_is_spent_and_the_foes_pick_again() -> void:
 	Effects.grant_for_rounds(spectre, Effects.STATUS["phased"], "test", sk.round)
 	assert_true(sk.assign(0, null), "A spends its Phase on itself")
 	Skirmish.phase_at_once = false   # the switch is read as the entry is spent; the rest of the test runs the game's own
-	assert_true(Skirmish.is_phased(sk.mechs[0]) and not Effects.has(a, "phasing"), "Phased at once, with no wait")
+	assert_true(Effects.has(sk.mechs[0].unit, "phased") and not Effects.has(a, "phasing"), "Phased at once, with no wait")
 	assert_eq(g.target, sk.mechs[1], "the foe that picked it and is not Phased picks again, the next machine in line")
 	assert_eq(spectre.target, sk.mechs[0], "the Phased foe keeps its pick: it reaches the machine still")
 	sk.end_round()
 	assert_eq(a.hull, 97, "only the Phased foe's blow reaches A in the foes' turn")
 	assert_eq(b.hull, 90, "the other's lands on B")
 	sk.start_round()
-	assert_false(Skirmish.is_phased(sk.mechs[0]), "and it is back in every foe's reach as the next round opens")
+	assert_false(Effects.has(sk.mechs[0].unit, "phased"), "and it is back in every foe's reach as the next round opens")
 	# Off, the game's own: the wait, then Phased as the round ends.
 	var s2 := Skirmish.new(2, 2)
 	var c := _mech("C", Die.single(veil.duplicate_face()), 0, 100)
@@ -11772,7 +11772,7 @@ func test_phased_at_once_lands_as_it_is_spent_and_the_foes_pick_again() -> void:
 	s2.begin()
 	s2.start_round()
 	assert_true(s2.assign(0, null), "C spends its Phase")
-	assert_true(Effects.has(c, "phasing") and not Skirmish.is_phased(s2.mechs[0]), "the wait, and no Phased yet")
+	assert_true(Effects.has(c, "phasing") and not Effects.has(s2.mechs[0].unit, "phased"), "the wait, and no Phased yet")
 
 
 ## The Sutler's Hoist and the Reveille Horn (21 October), synthetic: the Hoist cools an ally and

@@ -132,7 +132,7 @@ func test_what_a_phased_machine_carries_acts_on_it_as_on_any_machine() -> void:
 		Effects.corrupt_entry(u, 0, "foe:x", 2)
 	p.heat = p.heat_max + 5
 	q.heat = q.heat_max + 5
-	assert_true(Skirmish.is_phased(p) and not Skirmish.is_phased(q), "P is Phased and Q is not")
+	assert_true(Effects.has(p.unit, "phased") and not Effects.has(q.unit, "phased"), "P is Phased and Q is not")
 	# Its own entry's costs: the Volatile's hull and the passive's price, and the corrupted entry's bite.
 	var bite := 2 * Skirmish.corrupt_bite()
 	assert_eq([sk.pending_volatile(p), sk.pending_bite(p)], [10 + 2, bite], "a Phased machine's spend costs what it says: its Volatile's hull, its passive's price and its corrupted entry's bite")
@@ -153,7 +153,7 @@ func test_what_a_phased_machine_carries_acts_on_it_as_on_any_machine() -> void:
 	assert_true(sk.overheats.any(func(o) -> bool: return int(o["mech"]) == 0 and bool(o["first"])), "and its heat burnt it: its overheat, Phased or not")
 	assert_true(p.shield_broken and units[0].hull < int(before[10]), "the overheat broke its shield and took hull")
 	sk.start_round()
-	assert_true(Skirmish.is_phased(p), "Phased still as the next round opens")
+	assert_true(Effects.has(p.unit, "phased"), "Phased still as the next round opens")
 	assert_eq(Effects.stacks_of(units[0], "brittled_mech"), 2, "its Brittle halves as its turn starts")
 	assert_eq(_carried(sk, 0, 0), _carried(sk, 1, 0), "the round opens on the two alike")
 	var hull := units[0].hull
@@ -161,7 +161,7 @@ func test_what_a_phased_machine_carries_acts_on_it_as_on_any_machine() -> void:
 	assert_eq(_carried(sk, 0, 0), _carried(sk, 1, 0), "a second turn of the same")
 	assert_eq(hull - units[0].hull, 2 + (p.heat - p.heat_max) * Skirmish.overheat_scale, "its Ablating's two on the bare hull, and every point past its maximum burning again")
 	sk.start_round()
-	assert_false(Skirmish.is_phased(p), "Phased no longer")
+	assert_false(Effects.has(p.unit, "phased"), "Phased no longer")
 	assert_eq(_carried(sk, 0, 0), _carried(sk, 1, 0), "and nothing was waited out: it stands where the machine beside it stands")
 
 

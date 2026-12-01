@@ -144,7 +144,7 @@ func test_a_tap_reads_a_die_a_double_tap_shows_the_die_and_a_hold_locks_it() -> 
 ## November: "Use a straight arrow for direct, and the curved arrow for indirect, and then
 ## standardize the width of those with the width of the 3 hex symbol"; 3 November: "putting
 ## targeting underneath"): an arrow under a weapon's sight or equipment's gear aimed at a foe,
-## three hexes under a shield, a vent or equipment spent on machines ("center filled for
+## three hexes under a buff (an Integrated shield or vent alike) spent on machines ("center filled for
 ## self-only, left/right filled for ally only, all filled for self or ally"), the default
 ## included; a buff and a debuff one equipment mark. A reach over every ally or every foe is a
 ## keyword's chip.
@@ -590,7 +590,7 @@ func test_a_foe_aloft_is_drawn_out_of_reach_and_is_no_drop_target() -> void:
 	s._refresh(false)
 	s._refresh_arrows()
 	var live := sk.live_mechs().size()
-	var unphased := sk.live_mechs().filter(func(m) -> bool: return not Skirmish.is_phased(m)).size()
+	var unphased := sk.live_mechs().filter(func(m) -> bool: return not Effects.has(m.unit, "phased")).size()
 	assert_eq(_arrows_from(s, foe), live, "a Phased foe's storm draws an arrow to every machine, Phased or not")
 	assert_eq(_arrows_from(s, other), unphased, "and a storm from a foe that is not Phased none to a Phased machine")
 	foe.action = held_action

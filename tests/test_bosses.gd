@@ -1212,7 +1212,7 @@ func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	assert_eq(str(old.action.get("id", "")), str(nob.actions[1].get("id", "")), "its announced move still the one it was")
 
 
-## The rage (3 November): every shield, vent or equipment entry the team spends stacks Enraged
+## The rage (3 November): every piece of equipment the team uses, a buff or a debuff, stacks Enraged
 ## on a foe that rages, a point of attack a stack for the rest of the fight; a weapon feeds
 ## nothing; the player's Purge clears the stacks and the rage goes on.
 func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> void:

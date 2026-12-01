@@ -358,12 +358,12 @@ const STATUS := {
 	# side. Each grant is its rally's value; the stacks add.
 	"kindled": {"id": "kindled", "name": "Empowered", "description": "Its blows hit +1 harder a stack. Halves as its turn ends, rounded down.", "decay": "half",
 		"tags": ["buff", "rally"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 1}]},
-	# Enraged (3 November, the Goblin Nob's): a stack for every shield, vent or equipment entry
-	# the team spends while the foe stands and rages (Foe.rage, its own from the fight's start
+	# Enraged (3 November, the Goblin Nob's): a stack for every piece of equipment any Frame uses, a
+	# buff or a debuff (an Integrated shield or vent alike), while the foe stands and rages (Foe.rage, its own from the fight's start
 	# since 8 November), a point of attack a stack for the rest of the fight, never spent by a
 	# move, so the chip climbs as the player plays safe; a Purge lowers the stacks, a buff's, and
 	# the rage goes on, the Nob's ability (its chip on a solid tile, never purged: 8 November).
-	"enraged": {"id": "enraged", "name": "Enraged", "description": "Its blows hit {value} harder for the rest of the fight: a stack for every shield, vent or equipment entry the team has spent while it stands.", "decay": "none",
+	"enraged": {"id": "enraged", "name": "Enraged", "description": "Attacks Gain: Hit: +1 damage dealt per stack ({N}). Lasts the skirmish.", "decay": "none",
 		"tags": ["buff", "rally"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 1}]},
 	# Golden (4 November, Ryan's read of Rajang: the golden rage "is a mode, not an attack ... a
 	# cycle that forces the player into a cycle of attack and defense, broken by a bold player

@@ -466,7 +466,7 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(text_line("effect", label, "kw"))
 	# Its line is its rule (Ryan's mark of 28 November, the text standard's rule 27), one effect a
 	# line (rule 24): a line break in the move's text starts the next.
-	var text := str(a.get("text", "")).replace("{damage}", str(dmg)).replace("{value}", str(int(a.get("value", 0))))
+	var text := f.text_of(a, dmg)
 	for line in text.split("\n", false):
 		out.append(text_line("rule", line, "rule"))
 	return out

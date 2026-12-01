@@ -2443,18 +2443,6 @@ static func core_opening(sk: Skirmish, part: Foe) -> float:
 	return 0.0
 
 
-## What a foe's last act costs the team when it falls (15 October, the Gargantuan King's Meteor; valued
-## 22 October): its blow the moment it falls, on the machine that makes the kill (`killer`: the
-## one weighing the spend; nobody when none does, Ryan, 17 November) or every machine for a
-## blow at every machine, through each one's shield and armour as they stand: hull at
-## HULL_WEIGHT, shield at SHIELD_LOSS_WEIGHT, a wreck at DEATH_WEIGHT.
-static func last_act_cost(sk: Skirmish, f: Foe, killer: Skirmish.MechState = null) -> float:
-	var blow := f.last_act()
-	if blow.is_empty():
-		return fall_steps_cost(sk, f, killer)
-	return _last_blow_cost(sk, f, blow, killer, false) + fall_steps_cost(sk, f, killer)
-
-
 ## What a foe's last act argues against killing it this round: the part of its blow that waiting
 ## could save, its cost on the team as it stands less its cost on the same machines with their
 ## shields whole (a reboot's worth), and its fall's steps. The rest is paid whenever it falls,
