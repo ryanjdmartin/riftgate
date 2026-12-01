@@ -743,11 +743,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 379 (1 December): main at `e64443c`,
-  on Ryan's "yes land it on main and republish the hangar", over 378: two files moved, the text
-  inventory (2037 slots: the map's info panel as templates, 39 slots in a Map readout group, and
-  the battle log's, 282 in a Battle log group, every one a draft to the standard) and the briefs
-  data, its stamp alone; the page as 378 left it. Version 378 (1 December): main at `ee1a93b`,
+  files from `tools/hangar_data.py`'s printed map. Version 380 (1 December): main at `d23c7103`,
+  the White Rhino's branches Warden and Peacekeeper and Warden II's tip, on Ryan's "land it on
+  main and republish the hangar", over 379: three files moved, the chassis content (the two
+  branches), the text inventory (2044 slots: the branches' six lines and Warden II's tip, the
+  template `term.inverted_polarity_open`, every one a draft) and the briefs data, its stamp
+  alone; the readouts and the page as 379 left them; `edits`, `text` and `designs` were empty.
+  Version 378 (1 December): main at `ee1a93b`,
   on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
   moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
   Enrage line to the same convention; the briefs data, its stamp alone). Before both
