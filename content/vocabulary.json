@@ -700,7 +700,7 @@
    "id": "sealed",
    "category": "status",
    "name": "Sealed",
-   "codex": "+3 Armour.\nCooling disabled.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Remove Sealed.\nReboot: Remove Sealed.",
+   "codex": "+3 Armour.\nTurn End: Gain 3 Heat.\nWeapons Gain:\n  Resolve: Remove Sealed.\nReboot: Remove Sealed.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -2059,7 +2059,7 @@
      "stacks": "Renews: one Rage",
      "lasts": "Until its heat reaches nothing, when it reboots"
     },
-    "glossary": "Out of the keywords list: the Goblin Nob's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
+    "glossary": "Out of the keywords list: the Nemesis's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
   },
   {

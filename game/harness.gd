@@ -415,7 +415,7 @@ func _module_picker(selected: String) -> OptionButton:
 	ob.add_item("— no module —")
 	ob.set_item_metadata(0, "")
 	for m in db.makers.keys():
-		var list: Array = db.modules.keys().filter(func(mid) -> bool: return str(db.modules[mid].get("maker", "")) == str(m))
+		var list: Array = db.modules.keys().filter(func(mid) -> bool: return str(db.modules[mid].get("maker", "")) == str(m) and db.module_dealt(str(mid)))
 		if list.is_empty():
 			continue
 		ob.add_separator(str(db.makers[m].get("name", m)))

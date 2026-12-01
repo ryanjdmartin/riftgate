@@ -692,6 +692,13 @@ func maker_of(chassis_id: String) -> String:
 	return str(makers.keys()[0]) if not makers.is_empty() else ""
 
 
+## A status the battle keeps, as its codex row says it (the Ammit's Essence): its term's tip, the
+## one text a status has (Ryan, 30 November: "Fix the Ammit"), its sum filled in.
+func kept_tip(status_id: String, stacks: int) -> String:
+	var tip := str(vocabulary.get(status_id, {}).get("codex", ""))
+	return tip.replace("({N})", "(%d)" % stacks).replace("{N}", str(stacks))
+
+
 func codex_for_unit(u: Unit) -> Dictionary:
 	var c: Dictionary = chassis.get(u.chassis_id, {})
 	var maker: Dictionary = makers.get(str(c.get("maker", "")), {})
@@ -768,8 +775,9 @@ func codex_for_unit(u: Unit) -> Dictionary:
 				var row: Dictionary = kept[str(d[5])]
 				row["stacks"] = int(row["stacks"]) + int(d[4])
 				row["name"] = head + ((" %d" % int(row["stacks"])) if counted or int(row["stacks"]) > 1 else "")   # "Name N", the chip's count (the text standard's rules 16 and 17)
+				row["text"] = kept_tip(str(d[5]), int(row["stacks"]))
 				continue
-			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted or int(d[4]) > 1 else ""), "text": str(d[1]), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
+			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted or int(d[4]) > 1 else ""), "text": kept_tip(str(d[5]), int(d[4])), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
 			kept[str(d[5])] = kept_row
 			effects.append(kept_row)
 		else:
@@ -1137,6 +1145,13 @@ func is_basic(component_id: String) -> bool:
 ## vents, undealt since 10 November). A draft is no blueprint, no loot and no basic.
 func component_dealt(component_id: String) -> bool:
 	return components.has(component_id) and str(components[component_id].get("status", "implemented")) != "planned"
+
+
+## Is this module in the game's hands today? Not while it is back in design ("status": "planned"
+## on its entry: the Muzzle Velocity Booster and the Tactical Databank since 30 November, whose
+## rolled damage is gone): kept, never dealt and never offered.
+func module_dealt(module_id: String) -> bool:
+	return modules.has(module_id) and str(modules[module_id].get("status", "implemented")) != "planned"
 
 
 func default_faction() -> String:
@@ -2787,6 +2802,8 @@ func _validate_modules(errs: Array[String]) -> void:
 			if not m.has(key):
 				errs.append("%s: missing %s" % [where, key])
 		_validate_design(where, m, errs)
+		if m.has("status") and not VALID_STATUS.has(str(m["status"])):
+			errs.append("%s: status is one of %s (planned: back in design and undealt)" % [where, ", ".join(VALID_STATUS)])
 		if m.has("maker") and not makers.has(m["maker"]):
 			errs.append("%s: unknown maker %s" % [where, m["maker"]])
 		var t = m.get("tier", null)

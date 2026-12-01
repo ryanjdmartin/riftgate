@@ -155,7 +155,14 @@ document's job and every command are in `README.md`.
   the bible's row): 47 entries from 119, each keyword that lays a status renamed for it and merged into its entry (his "merge the 'one thing listed twice'", "rename them all": Corrupted, Exposed, Jammed, Sapped, Scorched, Shocked, Suppressed; Invert and Swallow keep theirs, his word), the die's keyword names read from the vocabulary;
   a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
   kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. Not
-  yet on the hangar. The Macaque's chips and text wait for his play (the to-do).
+  yet on the hangar. The Macaque's chips and text wait for his play (the to-do). Then the retired
+  texts swept on his "find anything else hanging around that's been retired" (30 November): the
+  Immune tip gone, Sealed's Cooling line out, the Ammit's kept codex row reading its tip, the Muzzle
+  Velocity Booster and the Tactical Databank back in design (`status: planned`), the engine's own
+  status descriptions out of the code and the Text tab (a status's one text is its tip), the bible's
+  status table tracing passives, branches and the engine, the old reach names out of rules.md and
+  the bible, and the hangar page's summary in the game's words. The follow-up stays, a pattern to
+  learn (his word, the bible's boss row).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -192,7 +199,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1624 tests, 411,626 checks, green on Godot 4.8-beta4 (30 November, the Immune tip gone and the last "Apply N X" texts to the standard). The runner fails a run
+- Tests: 1624 tests, 411,621 checks, green on Godot 4.8-beta4 (1 December, the retired texts swept; the behaviour trace's fights match the last commit's but for the emptied status descriptions). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).

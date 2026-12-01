@@ -35,9 +35,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   default, or self only, or allies only, as the mark under its main mark shows: three connected
   hexes, the middle its own machine, the two beside it its allies, a filled one a machine it may
   be spent on (all three for either), as a weapon's reach is the line of fire under its sight.
-  **Every Ally** and **Every Other Ally** (a shield's or a buff's, never a vent's) are targeting
+  **Every Frame** and **Every Other Frame** (a shield's or a buff's, never a vent's) are targeting
   modes of their own: the entry lands on the whole team, its own machine among them, or on every
-  machine but its own, each taking all of it. They and Every Foe (Reach, below) are targeting
+  machine but its own, each taking all of it. They and Every Sprite (Reach, below) are targeting
   modes, never keywords. A passive may make a piece count as
   a second kind on its machine (none does now): the die's readout shows the kind on the
   machine, the codex the piece as built. A rule over the pieces a machine aims at foes reads every weapon
@@ -366,9 +366,9 @@ whole. A second one renews to the larger count, never adds.
   cools (the Sutler's Hoist) both numbers in one mark; a reload
   (the Musk Ox's Quick Reload) its shells and the ammo it loads. Whom it reaches stands under
   the mark, the targeting slot: a line of fire, straight for Direct and lobbed for Indirect;
-  for Every Foe the enemy's formation, both ranks lit, in square brackets; three
+  for Every Sprite the enemy's formation, both ranks lit, in square brackets; three
   hex cells for an entry spent on a machine, the middle its own, a lit one a machine it may be
-  spent on, and for Every Ally and Every Other Ally the three cells under one low arch, the middle
+  spent on, and for Every Frame and Every Other Frame the three cells under one low arch, the middle
   lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below) and its keywords
   down the edge. What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
@@ -387,7 +387,7 @@ whole. A second one renews to the larger count, never adds.
 - **Indirect** reaches any foe, at no cost to its firer: area belongs to the keywords (the Howitzer
   and the Musk Ox's Shrapnel Recuperator carry Spread 1 and Penetrate 1 together; which other
   explosives carry which is open).
-- **Every Foe** reaches any foe and lands on every foe in the fight, front rank and back, and
+- **Every Sprite** reaches any foe and lands on every foe in the fight, front rank and back, and
   targets the field: a debuff's effects on each, a weapon's strike on each for its whole
   number, every foe through its own Brittle and armour. No hit of it is aimed at a foe, the one
   the die was dropped on included, so it doubles and spends no Shocked, its Chain pings every conductor as it resolves, it
@@ -524,7 +524,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   that lands as the enemy's turn replays, or under a codex, opens nothing. The whole die as the
   fight has it is the die's double-tap; as it stands between fights, the codex's (double-tap the
   machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
-  a foe's move carries (Every Machine, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
+  a foe's move carries (Every Frame, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
   wears one colour on the die, on its chip and in text, its group's: heat's red-orange for
@@ -999,7 +999,7 @@ On a machine:
   piece goes out charged, unasked, and its die shows the charged form under a double frame;
   when the charged form has nowhere to land (Phased once any ally has acted, the act again
   with no ally spent), the plain form goes out and the charge waits. The
-  Mooring Screens shield every ally but the carrier (Every Other Ally), or queue Phased on every ally, only
+  Mooring Screens shield every ally but the carrier (Every Other Frame), or queue Phased on every ally, only
   while none has acted this round, so it is never a selective protection;
   the Spotting Flare lays Exposed on a foe, or Exposed and Suppressed; the Sutler's Hoist cools an ally
   2 and then shields it, or fills its shield, cools it to nothing and cleanses it; the Reveille

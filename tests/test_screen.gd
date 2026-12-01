@@ -1863,9 +1863,9 @@ func test_a_foes_four_buffs_wear_their_own_chips() -> void:
 	s.setup(sk)
 	Effects.stack(foe, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 2)
 	Effects.stack(foe, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:revenant", 1, Effects.DECAY_NONE)
-	Effects.stack(foe, Effects.primed_foe(), Effects.SKIRMISH, "foe:caster", 2, Effects.DECAY_NONE)
-	Effects.stack(foe, Effects.foe_barrier(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
-	Effects.stack(foe, Effects.foe_ward(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
+	Effects.stack(foe, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:caster", 2, Effects.DECAY_NONE)
+	Effects.stack(foe, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
+	Effects.stack(foe, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
 	Effects.stack(foe, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:caster", 4, Effects.DECAY_TICK)
 	var by := {}
 	for r in s._foe_rows(foe):

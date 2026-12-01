@@ -134,7 +134,6 @@ Turn Start: Reduce stacks by 1. | implemented |
   Hit: +1 damage dealt per stack ({N}).
 Turn End: Reduce stacks by half, rounded down. | implemented |
 | **Sealed** | +3 Armour.
-Cooling disabled.
 Turn End: Gain 3 Heat.
 Weapons Gain:
   Resolve: Remove Sealed.

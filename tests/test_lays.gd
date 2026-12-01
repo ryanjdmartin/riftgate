@@ -48,7 +48,7 @@ func _use(sk: Skirmish, i: int, target) -> bool:
 
 
 func _ward(foe: Foe) -> void:
-	Effects.stack(foe, Effects.foe_ward(), Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_ROUND)
+	Effects.stack(foe, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_ROUND)
 
 
 func _laid(foe: Foe) -> Array[String]:
@@ -387,7 +387,7 @@ static func _condition(foe: Foe, cond: String) -> void:
 		"exposed":
 			Effects.stack(foe, Effects.STATUS["exposure"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
 		"warded":
-			Effects.stack(foe, Effects.foe_ward(), Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_ROUND)
+			Effects.stack(foe, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_ROUND)
 		"numbed":
 			Effects.stack(foe, Effects.STATUS["numbed"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
 		"brittle":

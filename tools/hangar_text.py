@@ -93,9 +93,6 @@ KINDS = [
     {"id": "title", "label": "Titles", "group": "owner",
      "what": "A designation, a passive's name, a move's name: the short names that are not an entry's own.",
      "where": "Beside the text they head: a machine's designation under its name, a passive's name before its description, a move's name over its line and on the plaque when it lands."},
-    {"id": "status_line", "label": "Status lines (in code)", "group": "",
-     "what": "A status's one-line description, written in sim/effects.gd.",
-     "where": "Only the codex's KEPT FOR THE BATTLE row, for a status a battle keeps (the Ammit's Essence). Since 2 November a chip says its name and count and a tap opens the term's entry, so nothing else draws these."},
     {"id": "die_rule", "label": "Die rules", "group": "",
      "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. Each is a line of the standard, its event first (Commit: Reduce Heat to 0. +1 damage per 2 Heat vented.), and a rule one piece carries is written whole, with no term standing for it. The compact line runs them on after its head, each set off by a dot.",
      "where": "The die's readout (a tap on a die) and the codex's component rows, a line each; the compact line, run on (the quick campaign's lists, a charged spend's form, the battle log)."},
@@ -135,7 +132,7 @@ OTHER_KEYS = {
     "chassis.entries": {"id", "name", "maker", "size", "status"},
     "chassis.makers": {"id", "name", "style", "voice", "sponsorship"},
     "components.entries": {"id", "name", "maker", "shape", "sound", "status"},
-    "modules.entries": {"id", "name", "maker"},
+    "modules.entries": {"id", "name", "maker", "status"},   # status: planned, back in design and undealt (30 November)
     "foes.entries": {"id", "name", "faction", "rank", "promotes", "guard", "role"},   # role: a pusher's, a hunter's or a flanker's (10 November), read by the validator and never shown
     "factions.entries": {"id", "name", "bleed"},
     "loot.entries": {"id", "name"},
@@ -550,22 +547,6 @@ def template_drawn(problems):
     return out
 
 
-def code_slots():
-    """The shown text the code still holds in a table, read-only: a status's line. A table that
-    moves or changes shape is a problem, never a silent gap."""
-    slots, problems = [], []
-    src = read("sim/effects.gd")
-    block = re.search(r"^const STATUS := \{\n(.*?)^\}", src, re.M | re.S)
-    rows = re.findall(r'^\t"([a-z0-9_]+)": \{"id": "\1", "name": "((?:[^"\\]|\\.)*)", "description": "((?:[^"\\]|\\.)*)"(.*)$', block.group(1) if block else "", re.M)
-    if len(rows) < 30:
-        problems.append("sim/effects.gd: STATUS no longer reads as a table of {id, name, description} lines (%d found); mend code_slots in tools/hangar_text.py" % len(rows))
-    for sid, name, desc, rest in rows:
-        slots.append({"id": slot_id("code.status", sid, "description"), "key": "code.status", "entry": sid, "path": "description", "kind": "status_line",
-                      "name": gd_string(name), "group": "", "text": gd_string(desc), "shown": False,
-                      "why": "drawn only in the codex's KEPT FOR THE BATTLE row; a chip's meaning is its term's entry (Keywords and statuses)",
-                      "sub": "", "facts": "sim/effects.gd, STATUS[\"%s\"]" % sid, "pitch": "", "mech": "", "edit": False})
-    return slots, problems
-
 
 # The words CLAUDE.md keeps out of shown text, and what a line may hold in braces.
 def lints(s, planned_terms):
@@ -578,7 +559,7 @@ def lints(s, planned_terms):
         out.append("says \"face\": the player sees no polyhedron, an entry is a component or an entry")
     if re.search(r"damaging weapon", t, re.I):
         out.append("says \"damaging weapon\": a weapon deals damage by definition")
-    allowed = {"damage", "value"} if s["kind"] in ("foe_move", "status_line", "passive", "module_text") else set(s.get("fills") or [])
+    allowed = {"damage", "value"} if s["kind"] in ("foe_move", "passive", "module_text") else set(s.get("fills") or [])
     if s["kind"] == "term":
         allowed |= {"caster", "move", "sprite"}   # a tip's who-laid-it, and a Countdown's Sprite and move, filled from the unit whose readout is open (KeywordTip.filled; {N} is its sum)
     allowed |= {"self"}   # the unit itself, by name where one is open, "this Frame" where none is (Templates.with_self; 27 November)
@@ -629,9 +610,6 @@ def stamp():
 def inventory():
     """Every slot with its signature laid on: (slots, groups, problems)."""
     slots, groups, problems = content_slots()
-    more, p2 = code_slots()
-    slots += more
-    problems += p2
     ids = [s["id"] for s in slots]
     if len(set(ids)) != len(ids):
         problems.append("two slots share an id: " + ", ".join(sorted(set(i for i in ids if ids.count(i) > 1))[:5]))
