@@ -153,6 +153,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
     domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
     the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
+    `battle_screen_audit.md`, the battle screen's (1 December): six readers' findings by kind, Ryan's questions and a proposed order of work;
     `terminology_proposal.md` (the terminology pass: its counts, the calls and names still open,
     and his marks; the standard itself is `text_standard.md`).
   - Retired, in git: the vocabulary pass's proposal and its table of marks
