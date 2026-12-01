@@ -154,6 +154,7 @@
   },
   {
    "id": "muzzle_velocity_booster",
+   "status": "planned",
    "name": "Muzzle Velocity Booster",
    "maker": "kestrel",
    "tier": 2,
@@ -241,6 +242,7 @@
   },
   {
    "id": "tactical_databank",
+   "status": "planned",
    "name": "Tactical Databank",
    "maker": "wainwright_sutler",
    "tier": 2,

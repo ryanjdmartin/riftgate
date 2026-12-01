@@ -513,7 +513,8 @@ static func _skirmish_dict(sk: Skirmish, field: Battlefield) -> Dictionary:
 		var slots: Array = []
 		for s in rec["slots"]:
 			slots.append([s.x, s.y])
-		lit.append({"mech": rec["mech"], "slots": slots, "face": (rec["face"] as Dictionary).duplicate(true), "component": rec["component"], "fixed": rec["fixed"], "tags": (rec["tags"] as Array).duplicate()})
+		lit.append({"mech": rec["mech"], "slots": slots, "face": (rec["face"] as Dictionary).duplicate(true), "component": rec["component"], "fixed": rec["fixed"],
+			"tags": (rec["tags"] as Array).duplicate(), "fired": (rec.get("fired", []) as Array).duplicate(true)})
 	return {
 		"rng": str(sk.rng.state), "columns": sk.columns, "terrain": sk.terrain, "ground": sk.ground,
 		"round": sk.round, "rerolls_left": sk.rerolls_left, "banked": sk.banked, "state": sk.state, "outcome": sk.outcome,
@@ -694,7 +695,8 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 		for s in ld.get("slots", []):
 			slots.append(Vector2i(int(s[0]), int(s[1])))
 		sk.lights.append({"mech": int(ld.get("mech", -1)), "slots": slots, "face": (ld.get("face", {}) as Dictionary).duplicate(true),
-			"component": str(ld.get("component", "")), "fixed": bool(ld.get("fixed", false)), "tags": (ld.get("tags", []) as Array).duplicate()})
+			"component": str(ld.get("component", "")), "fixed": bool(ld.get("fixed", false)), "tags": (ld.get("tags", []) as Array).duplicate(),
+			"fired": (ld.get("fired", []) as Array).duplicate(true)})   # its machine as the salvo fired (Skirmish._as_fired)
 	for qi in d.get("reinforcements", []):
 		var i := int(qi)
 		if i >= 0 and i < foes.size():

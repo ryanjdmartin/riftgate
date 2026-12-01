@@ -8,9 +8,25 @@ reserved list), so the species stays in the name. The look and the numbers are R
 
 **Status**: direction (Ryan, 21 October); the first round proposed the same day. **Maker**:
 Kestrel. **Tier**: open (Kestrel's counts: 3-5-2 puts it at two, 4-4-2 may put it at one).
-**Read first**: `docs/briefs/README.md`; `kestrel_line.md` (the line, the overlap map, the last
-two slots); the bible's Phased row, the Guard sentence of the redirection row and the cars row;
+**Read first**: `docs/briefs/README.md` (the Kestrel bench among its benches); the bible's
+Kestrel row (the line and its map) and its Phased row, the Guard sentence of the redirection row and the cars row;
 `docs/rules.md` on the round and the foes' targets.
+
+## The slot's constraints
+
+From the Kestrel line's hub, retired 30 November (`git show 0031c913:docs/briefs/kestrel_line.md`):
+
+- A medium by his word of 11 November, not a third light ("the remaining two Kestrel chassis
+  probably shouldn't be in the move 6 light space with these three. Probably more in the
+  Buzzard/storm Petrel medium space"); its tier open, and with the Puffin at tier two Kestrel's
+  tier one is the Skua and the Storm Petrel alone (one of the two there makes 3-5-2, both 4-4-2).
+- A third Kestrel support parts by its shape from the Puffin, the Giant Petrel, the Storm
+  Petrel and the Needletail.
+- One of the Magpie and the Owl is the chassis that orbits Exposed, by Claude's placing of his
+  word: three locks set the mark and no Kestrel machine reads it.
+- Stealth is new to the rules. Phased is shelter, out of reach of both sides, so a hidden
+  machine is a state of its own; and its heat returns to nothing only by a reboot or by Cryo's
+  cooling, so the Cryo lean carries the design, and the round after a reboot it is unseen.
 
 ## What Ryan said
 

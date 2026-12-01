@@ -33,7 +33,13 @@ func _init() -> void:
 		lines.append("| Term | Codex | Status |")
 		lines.append("|---|---|---|")
 		for e in rows:
-			lines.append("| **%s** | %s | %s |" % [e["name"], e["codex"], e["status"]])
+			var listed := str(e["status"])
+			var g = e.get("glossary", null)
+			if g is bool and not g:
+				listed += ", out of the keywords list"   # its tip kept (Ryan, 30 November: the list "should be the place for holistic learning")
+			elif g is String:
+				listed += ", listed with %s" % db.term_name(str(g))
+			lines.append("| **%s** | %s | %s |" % [e["name"], e["codex"], listed])
 		lines.append("")
 	lines.append("## Holes")
 	lines.append("")

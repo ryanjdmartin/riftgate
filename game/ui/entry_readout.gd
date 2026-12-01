@@ -880,7 +880,10 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 			var icon := icon_width(px) if first and not glyph.is_empty() else 0.0   # a term's icon before its first word
 			ww += icon
 			var lead := 0.0 if row.is_empty() or (first and bool(sp["glue"])) else space + (float(sp["pad"]) if first else 0.0)
-			if not row.is_empty() and x + lead + ww > width:
+			# Punctuation glued to the word before it hangs a little past the edge rather than start a
+			# row alone (the keywords list's Jammed, 30 November: its full stop on a line of its own).
+			var hangs := first and bool(sp["glue"]) and _is_punctuation(w)
+			if not row.is_empty() and x + lead + ww > width and not hangs:
 				y = _commit(row, y) + LEADING
 				row = []
 				x = indent
@@ -892,6 +895,16 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 	if not row.is_empty():
 		y = _commit(row, y)
 	return y
+
+
+## A word that is punctuation alone: a full stop, a comma, a colon, a closing bracket.
+static func _is_punctuation(w: String) -> bool:
+	if w.is_empty():
+		return false
+	for c in w:
+		if not ".,;:!?)]".contains(c):
+			return false
+	return true
 
 
 ## One laid line: every word on the row's shared baseline, the tallest face's ascent below `y`.

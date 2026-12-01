@@ -264,7 +264,7 @@ func play_round(sk: Skirmish, rerolls: bool = true) -> void:
 	_reboot_idle(sk)
 
 
-## The reboot's first play (Ryan, 13 November; docs/briefs/refit_pass.md, section 22): the
+## The reboot's first play (Ryan, 13 November; git show 0031c913:docs/briefs/refit_pass.md, section 22): the
 ## machines that owe one give their turn before any die is spent.
 ## A first cut, no weighing against the spend it gives up, so the runners still play a fight under
 ## the rule and its reads are a floor: a bot that reads the foes' picks reboots where no blow would
@@ -966,14 +966,14 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 			else:
 				score += survives * dot_payout(str(pair[0]), n * times, left) * VITRIOL_WEIGHT
 	# The debuffs this use gains its target feed any machine's Paradox meter (the Baboon's Pocket
-	# Paradox, Ryan, 30 November: a stack each time it gains a debuff other than Paradox or Suppressed,
-	# however many stacks; nothing for a mark it carries already): the engine's count of the use's
-	# applications (Skirmish.use_applications), the share of a knock-out they move on this foe.
+	# Paradox, Ryan, 30 November: a stack for each debuff other than Paradox or Suppressed a use gains
+	# it, however many hits or stacks, its riders landing together at its Resolve; nothing for a mark
+	# it carries already): a stack a status the use gains it (use_gains, held to what lands), the
+	# share of a knock-out they move on this foe.
 	var fed := 0
-	var applied := sk.use_applications(ms, f, target)
-	for sid in applied.keys():
+	for sid in gains.keys():
 		if Skirmish.feeds_paradox(str(sid)):
-			fed += int(applied[sid])
+			fed += 1
 	if fed > 0:
 		score += _paradox_share(sk, target, fed) * (1.0 - p_kill) * _threat_now(target, sk) * HULL_WEIGHT
 	if f.has(Face.Keyword.ABLATE) and gains.has("ablating"):
@@ -3109,7 +3109,7 @@ func _attack_mean(sk: Skirmish, who: Skirmish.MechState) -> float:
 	return total / float(faces.size())
 
 
-## What `fed` debuffs gained by a foe (an application each, a Paradox each from every meter) move
+## What `fed` debuffs gained by a foe (a status a source lands, a Paradox each from every meter) move
 ## toward a Paradox knock-out: the share of the stacks it still needs, whole when they trip it, at its
 ## odds of not shrugging it off.
 ## Nothing without a machine running the meter, nor where the Paradox itself would not land.

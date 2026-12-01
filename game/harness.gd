@@ -51,7 +51,7 @@ func _ready() -> void:
 	build(HarnessSetup.load_or_default())
 
 
-## The refit pass's what-ifs (docs/briefs/refit_pass.md; sim/refit.gd), laid over the content
+## The refit pass's what-ifs (git show 0031c913:docs/briefs/refit_pass.md; sim/refit.gd), laid over the content
 ## once, as the game starts and before anything is built from it: RIFTGATE_REFIT names a spec (its
 ## parts: hotter=N, top=N, foehp=N, finds=N, barrier=cooldownN|heatN|none). A debug build's dials
 ## for them left the trials' page on 23 November, each as built (Settings). A battle or a run
@@ -415,7 +415,7 @@ func _module_picker(selected: String) -> OptionButton:
 	ob.add_item("— no module —")
 	ob.set_item_metadata(0, "")
 	for m in db.makers.keys():
-		var list: Array = db.modules.keys().filter(func(mid) -> bool: return str(db.modules[mid].get("maker", "")) == str(m))
+		var list: Array = db.modules.keys().filter(func(mid) -> bool: return str(db.modules[mid].get("maker", "")) == str(m) and db.module_dealt(str(mid)))
 		if list.is_empty():
 			continue
 		ob.add_separator(str(db.makers[m].get("name", m)))

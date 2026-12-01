@@ -15,15 +15,16 @@ proposed in chat first. The long form of this file is `git show cc446826:docs/br
 - Read `CLAUDE.md`, `docs/rules.md`, the bible's first row (`docs/design-bible.html`), the
   Start here of `docs/status.md`, this file, then the brief and the files it names. If a chat
   and a file disagree, the chat is newer.
-- Read `refit_pass.md` and its section 22 before any brief: the reboot, the rule of the shield
-  and of heat. Nothing regenerates or cools by itself; a machine that has spent nothing may
+- Read `docs/rules.md`'s The reboot and the bible's reboot row (section 5) before any brief:
+  the reboot, the rule of the shield and of heat. Nothing regenerates or cools by itself; a machine that has spent nothing may
   give its turn to a reboot, bare that turn, cold and whole the next; heat past the maximum
   stays and burns hull every turn; a shield at nothing is broken and gains none until the
   reboot. Ryan: "This is fundamental, I don't want it to get skipped by other sessions." No
   shield or vent entry is dealt on a die, and no blow destroys a component by its size. A
   brief's lines on a shield entry, a vent, regen, cooling, an injury or an overheat predate
-  these and are read under them: section 22's table reads each unbuilt design here against
-  the rule, and the built machines' read did the same (retired 24 November, its decisions the
+  these and are read under them: the refit brief's section 22, in git (`git show 0031c913:docs/briefs/refit_pass.md`;
+  retired 30 November), holds his rulings in his words and a table reading each unbuilt design
+  against the rule, and the built machines' read did the same (retired 24 November, its decisions the
   bible's rows: `git show 302d6a4c:docs/reboot_machines_proposal.md`). His expectation, no
   strict rule: what grants regen, cooling, flat shield or flat heat reduction is a kit's, a
   locked piece's or gated behind a synergy, and a shield spend may not be standard fare
@@ -70,7 +71,7 @@ proposed in chat first. The long form of this file is `git show cc446826:docs/br
   carry his name and the date; everything else is Claude's proposal for him to move.
 - Names, numbers and looks are Ryan's. He matches mechanics to silhouettes he has in hand, so
   propose a name or a look only when he asks. Every number is a placeholder: magnitudes come
-  from the bible's scales row (section 11) and `numbers_pass.md`, section 2, and a round from
+  from the bible's scales row (section 11) and `foes_line.md`, section 5, and a round from
   before 22 October quotes an older scale, a shape at most. The sizing numbers have one owner
   (the status's Start here): a design session moves no balance number.
 - On Ryan's go: the bible's rows (each decision with its reason and the condition that
@@ -134,10 +135,11 @@ The bible's rows hold them (the stun row, section 5; the identity row, section 7
 - Ten a maker, fifty in all (Ryan, 4 November: "I want to target 10 per maker, at least for
   now"). Tier three is a late-game capstone, so few; the Arsenal fields none at tier one.
   Across the tiers the count is 4-4-2 to work with (11 November: "we restructure the tier
-  list from 3-5-2 to 4-4-2"; 12 November: "That's probably fine for 4-4-2 for now"). The refit
-  brief's section 13 has each maker's four tier ones with his marks and what they leave open;
-  each open place is its chassis's session's, and content deals a machine where the roster
-  below says until then.
+  list from 3-5-2 to 4-4-2"; 12 November: "That's probably fine for 4-4-2 for now"). His marks
+  of 12 November on each maker's four tier ones are the refit brief's section 13, in git
+  (`git show 0031c913:docs/briefs/refit_pass.md`); the roster below holds the state, each open
+  place is its chassis's session's, and content deals a machine where the roster says until
+  then.
 - The sort (Claude's, partly agreed): tier one is itself with basics alone and stands in a
   start, a body or a hitter and never a support; tier three bends a rule the player has
   already learned; the rest is tier two, where the supports and the machines that are only
@@ -239,11 +241,7 @@ One row a live brief; the to-do's Design sessions hold each one's task.
 
 | Brief | Kind | Maker | Tier | Waits on |
 |---|---|---|---|---|
-| `refit_pass.md` | the reboot's spec and the refit pass's open calls | the battle and the kit | rule | his play and his calls |
-| `numbers_pass.md` | tier one sized against the reboot; the tier-one bench | the battle and the kit | rule | the foes' line's sizing, then his play |
-| `heat_pillar.md` | heat as a pillar: his frame, his overheat calls, what the reboot left open | every maker | rule | the heat session |
-| `graded_tide.md` | the battle's enemy side: packs rated one to three by the stretch of wall they make for, the leaders and the bosses as fixed entries | the battle | rule | his values from play, his marks on the Meadow's table, then a domain at a time |
-| `kestrel_line.md` | the Kestrel line's hub: what each fast flyer is for | Kestrel | all | the chassis that orbits Exposed, the last two slots |
+| `foes_line.md` | the foes' line: the battle's enemy side, packs rated one to three by the stretch of wall they make for, tier one sized against the reboot, the Meadow's packs and the tier-one bench as tables for his marks, the leaders and the bosses as fixed entries | the battle and the kit | rule | his marks on the tide and bench marks page and his play, then a domain at a time |
 | `kestrel_magpie.md` | a support engine: the thief, the mimic, the cache | Kestrel | open | his pick of a direction |
 | `kestrel_owl.md` | the silent hunter, leaning to Cryo | Kestrel | open | his pick of where the stealth lives |
 | `ws_swallowtail.md` | the Swallowtail's rework, three locked pieces open | Wainwright & Sutler | 3 | parked: his session, its niche first |
@@ -308,6 +306,19 @@ aside so Ryan can overrule the reason. A chassis's own bench is in its brief.
 - A veil: out of the world for a round, which is Phased as built.
 - The Misericorde: a mercy dagger, Direct, flat and Rapid, free for an Arsenal machine.
 
+**Kestrel** (from the line's hub, retired 30 November, for its last two slots)
+
+- The machine that must fight to stay shielded (Ryan's version, 18 October: the shield coming
+  back from damage dealt). Benched then as a map identity; under the reboot it would be a
+  shield that comes back without the turn, which his expectation keeps to a kit or a locked
+  piece.
+- Growth on every roll, the gun platform's first shape: Ryan, enough growers.
+- Struck: a chain tier three, on which Rapid switches nothing off, the Rapid pile the action
+  economy forbids. It reopens if every Rapid piece in the pool is gated and the shape still
+  reads.
+- Taken: the capacitor, a bank of shield that pays damage; the Buzzard took that shape on 18
+  November, its shield spent into its blows.
+
 **Wainwright & Sutler** (the reasons Claude's unless marked)
 
 - Fighting without having moved gives Spread: a map action that buys a fight buff is free.
@@ -325,6 +336,11 @@ aside so Ryan can overrule the reason. A chassis's own bench is in its brief.
 
 Each landed; its decisions are bible rows and content.
 
+- The refit pass, retired 30 November into the foes' line's brief, the reboot's rules in his words (its section 22) with it: `git show 0031c913:docs/briefs/refit_pass.md`
+- The numbers pass, folded into `foes_line.md` the same day, its sections 1 and 8 to 11 the records: `git show 0031c913:docs/briefs/numbers_pass.md`
+- The graded tide's brief as it stood before that fold: `git show 0031c913:docs/briefs/graded_tide.md`
+- The heat pillar, retired 30 November (his frame of 28 October is the bible's triangle row; his calls of 30 October on the overheat's penalties stand only here): `git show 0031c913:docs/briefs/heat_pillar.md`
+- The Kestrel line's hub, retired 30 November (its map the bible's Kestrel row's, its slots' constraints the Magpie's and the Owl's briefs', its bench above): `git show 0031c913:docs/briefs/kestrel_line.md`
 - The frost figure, cut, its round folded into `minerva_cryo_defence.md`: `git show 9d604ce3:docs/briefs/arsenal_frost.md`
 - The Polar Bear's seal: `git show 96fe416:docs/briefs/minerva_polar_bear.md`
 - The Polar Bear's first form: `git show 63487a9:docs/briefs/minerva_armadillo.md`
@@ -358,7 +374,7 @@ Each landed; its decisions are bible rows and content.
 - The long wall: `git show 68381ff:docs/briefs/long_wall_build.md`, its design
   `git show 68381ff:docs/long_wall_proposal.md`
 - The formation pass of 10 November, what was left of it: `git show 81b1e522:docs/formation_proposal.md`
-  (its bosses as fixed entries and its duelists' holes are `graded_tide.md`'s now)
+  (its bosses as fixed entries and its duelists' holes are `foes_line.md`'s now)
 - The graded tide's proposal, with the trials cut on the way to it: `git show 81b1e522:docs/tide_proposal.md`
 
 The makers' first proposals, written under an older shield rule:

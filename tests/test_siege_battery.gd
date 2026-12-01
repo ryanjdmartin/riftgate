@@ -234,7 +234,8 @@ func test_a_sprite_out_of_reach_is_passed_by_and_an_empty_slot_still_bursts() ->
 	assert_eq(60 - beside.hp, 4, "the empty third slot's light still clips the Sprite beside it, and the last column's back light reaches it")
 
 
-func test_a_wrecked_battery_s_lights_go_out() -> void:
+## Ryan, 1 December: "wrecked they should still go off - the salvo is launched at that point".
+func test_a_wrecked_battery_s_lights_still_burst() -> void:
 	var foe := _foe()
 	var sk := _fight([_battery(), _other()], [foe])
 	_regrid(sk, [[foe, 0, 0]])
@@ -242,8 +243,36 @@ func test_a_wrecked_battery_s_lights_go_out() -> void:
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "lights laid")
 	sk.mechs[0].unit.hull = 0
 	sk.end_round()
-	assert_eq(foe.hp, 60, "nothing bursts from a wreck")
-	assert_true(sk.lights.is_empty(), "and they are gone")
+	assert_eq(60 - foe.hp, 6, "the salvo was launched: its light bursts on its slot")
+	assert_eq(Effects.stacks_of(foe, "aftershocked"), 1, "its Aftershock with it")
+	assert_true(sk.lights.is_empty(), "and the lights are gone")
+
+
+## Ryan, 1 December: "I'd use the burst bonuses as fired". The burst brings the machine as it fired:
+## a buff it carried then counts though it is gone by the round's end, one gained since never does,
+## and what a weapon's use takes goes with the shot.
+func test_the_burst_brings_the_bonuses_as_fired() -> void:
+	var foe := _foe()
+	var sk := _fight([_battery()], [foe])
+	_regrid(sk, [[foe, 0, 0]])
+	var u: Unit = sk.mechs[0].unit
+	_set_power(sk, 6)
+	Effects.grant_buff(u, "overcharged", 3, "test", sk.round)
+	Effects.grant_buff(u, "spun_up", 1, "test", sk.round)
+	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "the lights fired Empowered and Spun Up")
+	assert_false(Effects.has(u, "spun_up"), "the shot takes its Spun Up as it fires")
+	Effects.remove(u, "overcharged")
+	Effects.grant_buff(u, "barrier", 1, "test", sk.round)   # a buff since: no bonus, and the burst never reads it
+	sk.end_round()
+	assert_eq(60 - foe.hp, 6 + 3 + 1, "its light bursts with what the shot carried, Empowered 3 and Spun Up 1, a point a stack")
+	var copy := _fight([_battery()], [_foe()])
+	var target: Foe = copy.field_foes()[0]
+	_regrid(copy, [[target, 0, 0]])
+	_set_power(copy, 6)
+	assert_true(_use(copy, 0, 0, Vector2i(0, 0)), "the same shot, bare")
+	Effects.grant_buff(copy.mechs[0].unit, "overcharged", 3, "test", copy.round)   # gained after it fired
+	copy.end_round()
+	assert_eq(60 - target.hp, 6, "a buff gained after the shot adds nothing")
 
 
 func test_the_lights_ride_a_save_and_the_forecast_shows_the_burst() -> void:

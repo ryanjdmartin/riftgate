@@ -10,8 +10,8 @@ cost something, and for basics, the only cost we should have is Heat."
 
 Three machines stand against a pack of rank and file. Each machine fires one gun a round, a
 gun is a number and a heat, a foe is hit points, plate and a blow, and a foe that is dead
-before the foes' turn strikes nobody. Heat runs under the reboot (the refit brief's section
-22): nothing cools, a machine past its maximum may not fire without burning, and a reboot
+before the foes' turn strikes nobody. Heat runs under the reboot (docs/rules.md, The
+reboot): nothing cools, a machine past its maximum may not fire without burning, and a reboot
 gives the turn. Nothing else of the game is here: no dice, no reach, no shield, no riders, no
 content. So the tables say what a gun's number does against a foe's, never what a fight costs.
 

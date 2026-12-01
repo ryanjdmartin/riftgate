@@ -625,7 +625,7 @@
      },
      "steps": [
       {
-       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sap 1, Lure, Instant, 2 Heat.",
+       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sapped 1, Lure, Instant, 2 Heat.",
        "effects": [
         {
          "trigger": "static",
