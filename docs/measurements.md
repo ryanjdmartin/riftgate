@@ -13530,3 +13530,68 @@ the same byte for byte.
 Read: nothing the engine or the bot plays moved; the record did, where it keeps a status's tags.
 The trace's random parts take about five minutes each and its greedy parts about eighteen (1158
 and 1170 s here, under a re-import), where the README said four.
+
+## 1 December: the siege battery's Charge tuning, its own events replayed
+
+Ryan's ask of 1 December: "Can you run a sim to try any ballpark the charge tuning? I think either 1
+roll 1 buff or 1 roll 2 buff. So any tuning past that needs to be the amount that makes a charge."
+`tools/siege_charge_sim.gd` at `a97a826`, 10 seeds: the greedy bot fights every tier-three patrol
+and formation of every domain (26 compositions) with the battery in a squad of four at tier three;
+the battery's rolls, the buffs it gains and its gun's uses are recorded in order, then replayed under
+each tuning (Power a roll 1, Power a buff 1 or 2, Power a Charge 2 to 8, two Charges at most, every
+use spending every Charge). A direction: the fights ran at content's tuning (1, 1 and 3), so the
+replay moves no event, and the bot neither holds the gun to bank Power nor aims a reroll at it,
+while in play a weak form is rerolled away a little more often. No boss fight is in it.
+
+The plain squad (the Siege Battery, the Honey Badger, the Clydesdale, the Kite):
+
+260 fights (every tier-three patrol and formation, 10 seeds, the greedy bot, 756 s): 6.7 rounds a fight, 100% won at content's tuning; its die rolls 1.57 times a round, it gains 0.18 buffs a round, and it uses its gun 1.52 times a fight (0.23 a round).
+
+| Power a roll, a buff | Power a Charge | first Charge, round (median) | first lights, round (median) | fights with lights | lights a fight | gun's uses at 0 / 1 / 2 Charges |
+|---|---|---|---|---|---|---|
+| 1, 1 | 2 | 1 | 4 | 55% | 0.89 | 11% / 31% / 58% |
+| 1, 1 | 3 | 2 | 6 | 45% | 0.62 | 22% / 37% / 41% |
+| 1, 1 | 4 | 2 | 7 | 36% | 0.46 | 36% / 34% / 30% |
+| 1, 1 | 5 | 3 | 8 | 25% | 0.31 | 41% / 39% / 20% |
+| 1, 1 | 6 | 3 | 9 | 21% | 0.23 | 50% / 35% / 15% |
+| 1, 1 | 7 | 4 | 10 | 17% | 0.18 | 56% / 32% / 12% |
+| 1, 1 | 8 | 4 | 11 | 12% | 0.13 | 60% / 32% / 9% |
+| 1, 2 | 2 | 1 | 4 | 55% | 0.90 | 11% / 30% / 59% |
+| 1, 2 | 3 | 2 | 5 | 49% | 0.69 | 23% / 32% / 45% |
+| 1, 2 | 4 | 2 | 6 | 40% | 0.52 | 34% / 32% / 34% |
+| 1, 2 | 5 | 3 | 8 | 31% | 0.38 | 41% / 34% / 25% |
+| 1, 2 | 6 | 3 | 9 | 25% | 0.29 | 47% / 34% / 19% |
+| 1, 2 | 7 | 3 | 9 | 19% | 0.21 | 52% / 34% / 14% |
+| 1, 2 | 8 | 4 | 11 | 15% | 0.17 | 56% / 33% / 11% |
+
+The support squad (the Siege Battery, the Giant Petrel, the Puffin, the Polar Bear):
+
+260 fights (every tier-three patrol and formation, 10 seeds, the greedy bot, 831 s): 7.1 rounds a fight, 99% won at content's tuning; its die rolls 1.70 times a round, it gains 0.32 buffs a round, and it uses its gun 1.64 times a fight (0.23 a round).
+
+| Power a roll, a buff | Power a Charge | first Charge, round (median) | first lights, round (median) | fights with lights | lights a fight | gun's uses at 0 / 1 / 2 Charges |
+|---|---|---|---|---|---|---|
+| 1, 1 | 2 | 1 | 4 | 58% | 0.98 | 10% / 30% / 60% |
+| 1, 1 | 3 | 2 | 6 | 52% | 0.73 | 22% / 33% / 44% |
+| 1, 1 | 4 | 2 | 7 | 42% | 0.55 | 33% / 33% / 33% |
+| 1, 1 | 5 | 3 | 8 | 35% | 0.43 | 41% / 33% / 26% |
+| 1, 1 | 6 | 3 | 8 | 30% | 0.36 | 49% / 29% / 22% |
+| 1, 1 | 7 | 4 | 9 | 21% | 0.25 | 52% / 32% / 15% |
+| 1, 1 | 8 | 4 | 10 | 17% | 0.19 | 57% / 32% / 12% |
+| 1, 2 | 2 | 1 | 4 | 59% | 1.02 | 10% / 28% / 62% |
+| 1, 2 | 3 | 2 | 5 | 53% | 0.77 | 20% / 33% / 47% |
+| 1, 2 | 4 | 2 | 6 | 46% | 0.62 | 32% / 30% / 38% |
+| 1, 2 | 5 | 2 | 7 | 40% | 0.51 | 38% / 31% / 31% |
+| 1, 2 | 6 | 3 | 8 | 32% | 0.39 | 45% / 31% / 24% |
+| 1, 2 | 7 | 3 | 8 | 29% | 0.36 | 51% / 27% / 22% |
+| 1, 2 | 8 | 4 | 9 | 23% | 0.29 | 54% / 29% / 18% |
+
+- Its rolls are its Power: the round's roll and the rerolls its die takes part in, about 1.6 a
+  round, against 0.18 to 0.32 buffs gained a round, so a buff worth 2 moves the pace by about one
+  Power a Charge, and mostly in a squad that buffs it.
+- Its die, not its Power, sets how often the gun goes out: one entry in five, about 0.23 uses a
+  round, one or two a fight; Power fills faster than the gun comes round, so the level a use finds
+  is the rounds since the last one times the Power a round.
+- The three forms go out about evenly at 4 Power a Charge with a buff worth 1 (a third each, the
+  first Charge by round 2, the lights in about two fights in five), and at 4 or 5 with a buff worth
+  2 (4 where the squad seldom buffs it, 5 where it does). At the built 3 the lights are the most
+  used form (41% and 44%); at 6 the Penetrate shot is half the uses.
