@@ -249,7 +249,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    ends with its ticks and its Golden losing a stack, its action done or lost.
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
-   Swallowed, a web on a foe bursts (the Web Bomb, below), the siege battery's lights burst (the
+   Swallowed, a web on a foe bursts (the Web Bomb, below), the Megatherium's lights burst (the
    lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
    above), and a machine whose own attack killed in the round fires what its passive grants for
    it (the Ammit's flare). Nothing ticks or halves here.
@@ -726,7 +726,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a hold on the die reads it; drag from the die
   again to aim anew or set it back. A tap on the ground sets it back too,
   once no readout is open: the first such tap closes the open readout.
-- **The lights** (the siege battery's Siege Guns at two Charges): the use aims at a slot, a foe's
+- **The lights** (the Megatherium's Siege Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
   use spends goes with the shot (the primers, Spun Up, the Juggernaut Drive, the Aile buffs, a Parry).
@@ -745,7 +745,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   as the enemy's turn's replay ends, and the die in hand held over a slot shows the wave it would light.
 - **Sapped** (with a number; the Baboon's Redshift Emitter, beside a Purge 1): each foe hit gains
   that many stacks of Sapped a strike, laid once the strikes are done.
-- **Aftershock** (with a number; the siege battery's lights, Aftershock 1): each foe hit gains that
+- **Aftershock** (with a number; the Megatherium's lights, Aftershock 1): each foe hit gains that
   many stacks of Aftershock a hit, a light's own slot's included, laid once the hits are done.
 - **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
   hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
@@ -871,7 +871,7 @@ has nothing behind it. As the Boar gains a Barrier, from its own Breaching Plow 
 Barrier on itself, a cooldown of 1) or an ally's piece, its Drive waits (a buff under the passive's own name): its next weapon attack ignores armour.
 
 ### Buffs, debuffs and resistance
-A **store** is a capped resource a machine fills and spends (the Muster, the siege battery's Power,
+A **store** is a capped resource a machine fills and spends (the Muster, the Megatherium's Power,
 the hopper, the Cassowary's Sustained Recoil; the Musk Ox's magazine works the same way), its own kind
 and never a buff: each shows as a row under the heat in the heat bar's shape, by how it fills:
 one that comes in whole units (the hopper's loads, the magazine's ammo, Sustained Recoil) as separate
@@ -1024,12 +1024,12 @@ On a machine:
   Brittle halves, a kill of its own is read. Let go sooner, it goes on from where it stood.
   Two things are no clock and reach it all the same: an event of its fight (a foe felled banks
   an Ammit's Essence), and a reboot it had begun, which recovers as the next round opens.
-- **Power** (store, the siege battery's): its Siege Accumulator gains a Power each time its own die
+- **Power** (store, the Megatherium's): its Siege Accumulator gains a Power each time its own die
   rolls (the round's roll, a reroll it takes part in, a Rapid or Instant roll, an ally's piece that
   rolls it) and two each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
   squad, its own buff on itself, a module's or a passive's grant), once a grant whatever its stacks;
   every five Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
-  never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Guns go out as the
+  never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Hammers go out as the
   form of the Charges it holds, unasked: at none the Penetrate shot, at one Disrupt and Sap, at two
   the lights; every use spends every Charge it holds, the Power toward the next kept, and the die
   shows the form that will go out, under a double frame while a Charge is held.
@@ -1260,7 +1260,7 @@ On a foe:
   multiplies, never below nothing: a foe's blow, its intent showing it, or a machine's weapon.
   Every stack goes after its next turn: a foe's at the end of its next action, a machine's at the
   end of the player's turn. A foe's Ward turns it away; a Cleanse clears it from a machine.
-- **Aftershock** (debuff, the siege battery's lights'): every hit a weapon lands on its foe brings
+- **Aftershock** (debuff, the Megatherium's lights'): every hit a weapon lands on its foe brings
   another, 2 a stack, after the weapon's: a hit no use makes, meeting the foe's Brittle, a Barrier and
   its armour and never Targeted, so it sets off no Aftershock, Shock or Cryo of its own. A Barrier
   that eats the weapon's hit leaves the Aftershock to land; a Ricochet's hit is the Frame's and brings
@@ -1799,7 +1799,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   granted (an ally this machine shields), on buffing an ally (equipment this machine spends on an
   ally, once for each ally it lands on, whatever it did there), Buffed (a buff this machine gains,
   whatever lays it, once a grant whatever its stacks; a what-if the bot tries is none: the siege
-  battery's Power), Roll (its own die rolling, any roll of it: the siege battery's Power), on heat gain, on foe status (a foe
+  battery's Power), Roll (its own die rolling, any roll of it: the Megatherium's Power), on heat gain, on foe status (a foe
   gains a debuff), on stack (this machine applies stacks), on a kill (once after an attack of
   this machine's that killed, however many fell to it, Chain's ping and spills included:
   the Kite's shield), at the end of a round it killed in (once as the round ends, after the

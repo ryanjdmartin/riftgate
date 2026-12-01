@@ -501,7 +501,7 @@ static func _skirmish_dict(sk: Skirmish, field: Battlefield) -> Dictionary:
 	var held: Array = []   # the corpses holding their slots till their parts regrow (7 November)
 	for slot in sk.corpses.keys():
 		held.append({"rank": slot.x, "column": slot.y, "foe": _foe_dict(sk.corpses[slot], sk)})
-	var lit: Array = []   # the siege battery's lights over the slots, till they burst as the round ends (30 November)
+	var lit: Array = []   # the Megatherium's lights over the slots, till they burst as the round ends (30 November)
 	for rec in sk.lights:
 		var slots: Array = []
 		for s in rec["slots"]:

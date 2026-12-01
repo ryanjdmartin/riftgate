@@ -1,6 +1,6 @@
 extends TestCase
 
-## The siege battery's engines (Ryan's calls of 29 and 30 November), on a synthetic passive and gun:
+## The Megatherium's engines (Ryan's calls of 29 and 30 November), on a synthetic passive and gun:
 ## Power from every roll of its own die and every buff it gains, once a grant whatever its stacks, a
 ## store of two Charges, a Charge its step; a piece whose form is the level of the Charges its store
 ## holds, every one spent as it is used, the Power toward the next kept; the lights, aimed at any slot,

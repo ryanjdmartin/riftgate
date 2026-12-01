@@ -253,7 +253,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1655 tests, 414,077 checks, green on Godot 4.8-beta4 (1 December, the status and reach names the vocabulary's, beside the siege battery). The runner fails a run
+- Tests: 1655 tests, 414,078 checks, green on Godot 4.8-beta4 (1 December, the Megatherium named). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
@@ -405,15 +405,15 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Invert 2, sealing a Sprite to it both ways at half its blows, a complete isolation that breaks when
   its Frame leaves the fight or their Phased parts, and lays Suppressed on the Sprite the Enforcer is on; the
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
-  on its Sprite, `game/skirmish/enforcer_layer.gd`), and the siege battery, built 30 November on his
+  on its Sprite, `game/skirmish/enforcer_layer.gd`), and the Megatherium, built 30 November on his
   "I think we're good to build this" and landed on main 1 December on his "Lets clean up and merge
   into main" (Minerva's tier-three H-tank: Power from every roll of its die and every buff it
   gains, a Power a roll, two a buff and five a Charge, his pick of 1 December on the sim's
-  ballpark, two Charges; its Integrated Siege Guns a
+  ballpark, two Charges; its Integrated Siege Hammers a
   different gun at each level, every Charge spent as it fires: the Penetrate shot, Disrupt and Sap,
   and the lights, a wave over the slots that bursts as the round ends and lays his Aftershock;
   the lights drawn over the slots, `game/skirmish/lights_layer.gd`, RIFTGATE_LIGHTS_DEBUG=1 to
-  judge them running; its name, its designation, its passive's and its gun's names stand-ins; on his
+  judge them running; named the Megatherium on 1 December, its SP-150H Superheavy Siege Platform and Siege Hammers his picks, the gun an energy weapon on his word, its passive's name and its forms' still to come; on his
   rulings of 1 December the burst brings the battery as it fired and its lights burst from a wreck). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the briefs README's Ten a maker); the six certain ones are the Honey Badger, the Skua, the
@@ -692,7 +692,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come; its siege battery too, its names, branches and numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come; its Megatherium too, its names, branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
    the to-do's refit line): his word on the first battle's
@@ -749,10 +749,10 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   this file at `4119c85` (the page's Version 541: the next merge's BASE), on Ryan's "republish
   the bible too", onto v0.700 (Version 540, from `2ba1d396`, checked against the live page
   byte for byte first; a publish not built on the live version is refused, so a merge's base
-  is the live page's own file): every row main's lines had written since (the siege battery's
+  is the live page's own file): every row main's lines had written since (the Megatherium's
   and its readings, the White Rhino's branches, the Empowered fold and the Ability row, the
-  audit's passes, Minerva's roster). The file is at v0.706 since, unpublished: Aftershock's tip in
-  the statuses table, put to the standard on his word. An agent can read the live page and publish in its own context, which
+  audit's passes, Minerva's roster). The file is at v0.707 since, unpublished: Aftershock's tip in
+  the statuses table, put to the standard on his word, and the Megatherium's names. An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
@@ -767,11 +767,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   file goes up with no refusal.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
   files from `tools/hangar_data.py`'s printed map. Version 382 (1 December): main at `aa3a7fe`,
-  the status and reach names the vocabulary's and the siege battery, on Ryan's "yes land it on
+  the status and reach names the vocabulary's and the Megatherium, on Ryan's "yes land it on
   main and republish the hangar", over 381: twelve files moved, the chassis, components and
   vocabulary content, the pins, the readouts, the renders list, the text inventory (2068 slots:
   Chip lines 33 with the forecast's three warnings, Map readout 41, Battle log 286) and the briefs
-  data's stamp, and the siege battery's model, rig and two renders, new; the page as 381 left it.
+  data's stamp, and the Megatherium's model, rig and two renders, new; the page as 381 left it.
   Version 381 (1 December): main at `9fd1c1e`, the units' names with their capitals, over 380:
   the text inventory and the briefs data's stamp. Before both publishes `edits`, `text` and
   `designs` were empty. Every branch the hangar has
