@@ -129,7 +129,7 @@ def template_kind(tid):
 # What the page says it does not carry, so the gap is seen and not guessed at.
 NOT_LISTED = [
     "An entry's own name (a machine, a component, a foe, a term): a rename moves ids, models and records, so it is asked for in chat (docs/naming.md says what each maker's names are like; tools/check_name.py checks one).",
-    "Words the code still composes in its own: the charged forms' compact lines (the Swallowtail's and the gunship's components, \"a muster: shield to its maximum\"), waiting on those machines' design sessions; a status's and a reach's name are the vocabulary's since 1 December (Effects.status_name, Face.reach_word), the engine's own Swallowing alone named in the code.",
+    "Words the code composes on its own: none a screen shows since 1 December (the compact line, the chips, the map's readout and the log are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone.",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
     "A maker's style and voice (content/chassis.json's makers): the guide each row shows above its group, never drawn in the game.",
@@ -558,7 +558,36 @@ def template_drawn(problems):
 
 
 # The words CLAUDE.md keeps out of shown text, and what a line may hold in braces.
-def lints(s, planned_terms):
+# The kinds the text standard governs (docs/text_standard.md: gameplay text): the tips, the rules
+# and every word a screen composes, never a codex's prose, a quote or a name.
+GAMEPLAY = {"term", "passive", "upgrade", "module_text", "foe_move", "die_rule", "die_words", "hold_words",
+            "chip_words", "map_words", "log_words", "intent_words"}
+# Words the standard retires (its rules 1, 4, 5, 13, 21, 22, 29 and 39), each with what it says.
+RETIRED = [
+    (r"\b(?:foes?|foe's|machines?|machine's|enem(?:y|ies)|enemy's)\b", "says foe, machine or enemy: Frame and Sprite (rule 1)", re.I, ()),
+    (r"\b(?:ally|allies|ally's)\b", "says ally: Frame (rule 4)", re.I, ()),
+    (r"\bactions?\b", "says action: a Sprite's move, Cannot act (rule 5)", re.I, ("map_words",)),
+    (r"\b(?:the|a|each|every|this|that|next|one|its|whole)\s+fights?\b", "says fight as a noun: skirmish (rule 13)", re.I, ()),
+    (r"\b(?:blows?|shots?)\b", "says blow or shot: hit (rule 21)", re.I, ()),
+    (r"\b(?:strike|strikes|struck)\b", "says strike: attack or hit (rule 21)", 0, ()),
+    (r"\b(?:falls|felled)\b", "says falls: defeated (rule 22)", re.I, ()),
+    (r"\b(?:overshield|retaliate|braces|burning)\b", "a word rule 29 retires", re.I, ()),
+    (r"\btakes?\s+(?:\d+|\{[A-Za-z_]+\})\s+damage\b", "says take N damage: hit for, suffer or lose (rule 39)", re.I, ()),
+    (r"\b(?:entry|entries)\b", "says entry: component, a blank hardpoint (rule 29)", re.I, ()),
+]
+# Term names that are ordinary words wherever they stand lower-case (a component, a fight, the
+# ground's kinds), so the lower-case check passes them by (the standard's rules 15 and 38).
+LOWER_EXEMPT = {"Approach", "Buffed", "Carry", "Caught", "Component", "Composition", "Destroy", "Direct", "Drain", "Fight", "Fixed",
+                "Formation", "Hardpoint", "Module", "Pack", "Parts", "Patrol", "Plain", "Ramp", "Reroll", "Road", "Roll", "Rough", "Ruins", "Seam",
+                "Spawn", "Spent", "Strikes", "Targets", "Tear", "Tier", "Walk", "Water", "Crags", "Cliffs", "Mesas",
+                "Towers", "Chasms"}
+TIP_LONG = 500   # characters: past it a tip is flagged long (rule 24, precise and succinct)
+# The standard's event labels (rules 10, 31 and 33), each then a capital: "Turn Start: Gain 1 Ward."
+EVENT_LABEL = (r"^\s*((?:Turn|Round) (?:Start|End)|Commit|Hit|After Hit|Resolve|When [A-Za-z ]{1,24}|Hit By Weapon|"
+               r"Reboot|Shield Broken|Hull Damaged|Skirmish Start|On Kill|At [0-9A-Za-z ]{1,16}):\s+([a-z])")
+
+
+def lints(s, planned_terms, live_terms=()):
     out = []
     t = s["text"]
     if not t:
@@ -582,6 +611,41 @@ def lints(s, planned_terms):
         for name in planned_terms:
             if re.search(r"(?<![A-Za-z])%s(?![A-Za-z])" % re.escape(name), t):
                 out.append("names %s, a term the engine does not run yet" % name)
+    if s["kind"] in GAMEPLAY and s.get("shown", True):
+        out += standard_lints(s["kind"], t, live_terms)   # a text nothing draws waits for its kind's pass
+    return out
+
+
+def standard_lints(kind, t, live_terms):
+    """What a gameplay text breaks of the text standard (docs/text_standard.md), one flag a rule:
+    flags only, for the Text tab's Flagged filter; the text stays as it is written."""
+    out = []
+    for pattern, said, flags, skip in RETIRED:
+        if kind not in skip and re.search(pattern, t, flags):
+            out.append(said)
+    if re.search(r"\buntil (?:its|their) next turn\b", t, re.I):
+        out.append("says until its next turn: a count with its tick (rule 12)")
+    if re.search(r"\b[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)* ×\s?(?:\d+|\{[A-Za-z_]+\})", t):
+        out.append("writes ×N after a status: N Name in a sentence, Name N on a label (rule 16)")
+    if re.search(r"\bApply\b[^.\n]*\bon hit\b", t, re.I):
+        out.append("says Apply … on hit: whom gains it, under its event (rules 16 and 41)")
+    if re.search(r"(?:\d|\{[A-Za-z_]+\})\s+[A-Za-z]+(?:\s+[A-Za-z]+)?\s+an?\s+(?:stack|turn|round|hit|hex|point|kill|use)\b", t):
+        out.append("a rate says per, not a (rule 25)")
+    if ";" in t:
+        out.append("a semicolon: one effect a line (rule 24)")
+    for line in t.split("\n"):
+        m = re.match(EVENT_LABEL, line)
+        if m:
+            out.append("%s: goes on with a capital after its label (rule 10)" % m.group(1))
+            break
+    for name in live_terms:
+        words = name.split(" ")
+        if name in LOWER_EXEMPT or name.lower() == name or any(w[:1].islower() for w in words[1:]):
+            continue   # an ordinary word, or a name in sentence case (Front rank), lower-case mid-line by design
+        if re.search(r"(?<![A-Za-z{])%s(?![A-Za-z}])" % re.escape(name.lower()), t):
+            out.append("writes %s in lower case (rule 15)" % name)
+    if kind == "term" and len(t) > TIP_LONG:
+        out.append("long for a tip: %d characters (rule 24, precise and succinct)" % len(t))
     return out
 
 
@@ -632,6 +696,7 @@ def inventory():
     vocab = load("vocabulary")["entries"]
     live_names = {e["name"] for e in vocab if e.get("status") == "implemented"}
     planned = sorted({e["name"] for e in vocab if e.get("status") != "implemented" and e.get("name") and e["name"] not in live_names and len(e["name"]) > 3})
+    live_terms = sorted(n for n in live_names if n and len(n) > 2)
     for s in slots:
         sig = ledger["signed"].get(s["id"])
         s["by"] = sig["by"] if sig else ""
@@ -639,7 +704,7 @@ def inventory():
         # His words as he signed them, kept only where a session has since changed them.
         s["signed"] = sig["text"] if sig and sig["text"] != s["text"] else None
         s["mech_was"] = sig.get("mech", "") if sig and sig.get("mech", "") != s["mech"] else None
-        s["lints"] = lints(s, planned)
+        s["lints"] = lints(s, planned, live_terms)
     return slots, groups, problems
 
 

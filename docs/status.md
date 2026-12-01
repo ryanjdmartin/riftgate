@@ -189,7 +189,18 @@ document's job and every command are in `README.md`.
   Frame's three forecast warnings are templates (`preview.burn`, `preview.wrecked`,
   `preview.component_risk`). The behaviour trace read it against main at a seed: 108,749 records
   and every fight's log byte for byte the same. The charged forms' compact lines wait on the
-  Swallowtail's and the gunship's sessions.
+  Swallowtail's and the gunship's sessions. Then the Text tab's lints on his "yes go ahead with the
+  lints": every shown gameplay text is read against the standard (`tools/hangar_text.py`'s
+  `standard_lints`: the retired words, a bare "until its next turn", ×N after a status, "Apply …
+  on hit", a rate's "a", a semicolon, a capital after an event label, a term in lower case, a long
+  tip), flags on the tab's Flagged filter, no text changed by them. Today's own drafts and five
+  older ones put to the rules they broke, and the Cottonmouth's on his "Fix the cottonmouth
+  entries if they need fixing": its drum fires "as the drum" (rule 21; his passed line), Stalker
+  II "as 3 ×3", Spitter II "hits Every Sprite" (rule 2) and Gassed a "Debuff" (rule 38). Then the
+  last four on his "Fix all those, then land": the Split-cycle Breech's "Base Weapon damage" (his
+  line, rule 38), the Phase Conjugator's "When {self} gives Shield to another Frame: The target
+  gains 1 Armoured." (its mechanic still the to-do's), the charged forms' "Shield to its maximum"
+  and their cost "1 Muster" (rules 15 and 25). No flag stands.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -253,7 +264,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1655 tests, 414,078 checks, green on Godot 4.8-beta4 (1 December, the Megatherium named). The runner fails a run
+- Tests: 1655 tests, 414,078 checks, green on Godot 4.8-beta4 (1 December, the Megatherium named, beside the Text tab flagging nothing). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
@@ -729,17 +740,11 @@ with it, on his word. Only his account uses them (25 November: "The external acc
 exist"; "Only this account will access our artifacts"), so a publish check's word of outside
 invitees or other writers is out of date and is not raised with him. A page's link goes into this file in the same commit as its first
 publish; the commands are in `README.md`.
-Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, the roster
+Deleted on his word of 1 December: the terminology standard's marks page, every rule settled and
+its 34 marks folded (`tools/pages/terminology_marks_page.py` builds one again when a session has
+rules for his marks). Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, the roster
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
-
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 28, 1 December, on Ryan's "carry on with next steps for this work": rules 42 and 43 (the passives', the upgrade steps' and the module rules' forms, and the component rules'), both marked agree on 1 December and settled, nothing open since; the three calls settled in chat on 30 November (every rule one piece carries its own, the Stoker's self-Ablate in line, Every Sprite a Sprite move's entry beside the reach's) and the lines the settled rules have gained since Version 27; `marks` held his 32 marks of 28 November, every one folded at Version 27 and none newer): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
-  made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
-  published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
-  note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
-  `name-aloft`: `title`, `mark`, `note`, `at`). He may mark there or in chat; a session reads
-  `marks` (ArtifactData, `list`) before it folds them into the proposal's section 8, and never
-  republishes while he is on the page.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`.
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
@@ -766,7 +771,10 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   denser than the rows, about 30 KB a chunk there and 60 KB elsewhere); read whole first, the
   file goes up with no refusal.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 382 (1 December): main at `aa3a7fe`,
+  files from `tools/hangar_data.py`'s printed map. Version 383 (1 December): main at `c232de7`,
+  the Text tab's lints, on Ryan's "yes republish the hangar", over 382: six files moved, the
+  chassis, modules and vocabulary content, the readouts, the text inventory (2068 slots, none
+  flagged) and the briefs data's stamp. Version 382 (1 December): main at `aa3a7fe`,
   the status and reach names the vocabulary's and the Megatherium, on Ryan's "yes land it on
   main and republish the hangar", over 381: twelve files moved, the chassis, components and
   vocabulary content, the pins, the readouts, the renders list, the text inventory (2068 slots:

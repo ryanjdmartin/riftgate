@@ -521,7 +521,7 @@ func test_machine_targets_are_the_components_to_set() -> void:
 	sk.add_foes([_ghoul(500, 10)])
 	sk.begin()
 	sk.start_round()
-	assert_eq(own.describe(), "shield 10 (Self only)", "the restriction reads on the entry")
+	assert_eq(own.describe(), "Shield 10 (Self only)", "the restriction reads on the entry")
 	assert_eq(sk.machine_targets_for(sk.mechs[0], own).size(), 1, "a self-only shield offers one target")
 	assert_false(sk.assign(0, sk.mechs[1]), "and refuses an ally")
 	assert_true(sk.assign(0, null), "self is fine")
@@ -2349,7 +2349,7 @@ func test_a_foes_jam_switches_off_the_showing_entry_until_the_reboot() -> void:
 	assert_true(bot._wants_reboot(sk, sk.mechs[0]), "the bot wants a reboot for a jam, unpressed")
 	assert_true(sk.reboot_mech(0), "the machine reboots")
 	assert_eq(Effects.jams_waiting(m), 0, "the reboot lights the entry")
-	assert_true("\n".join(sk.log).contains("Reboot clears 1 Jammed entry"), "the log says so")
+	assert_true("\n".join(sk.log).contains("Reboot clears 1 Jammed component"), "the log says so")
 	sk._suppress(sk.front[0])   # no jam on the rebooting machine's turn
 	sk.end_round()
 	sk.start_round()
@@ -2731,7 +2731,7 @@ func test_cleanse_clears_what_foes_did_and_not_a_cooldown() -> void:
 	Effects.disable_entry(b, 0, "foe:x", sk.round + 1)
 	Effects.stack(b, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "foe:x", 3, Effects.DECAY_TURN)
 	Effects.stack(b, Effects.STATUS["scorched"], Effects.SKIRMISH, "foe:x", 2, Effects.DECAY_TURN_ALL)
-	assert_eq(scrubber.describe(), "shield 10 Cleanse", "the keyword reads on the entry")
+	assert_eq(scrubber.describe(), "Shield 10 Cleanse", "the keyword reads on the entry")
 	assert_true(sk.assign(0, sk.mechs[1]), "the shield is spent on B")
 	assert_eq(b.shield, 15, "shielded")
 	assert_eq(Effects.corrupt_stacks(b, 0), 0, "corruption gone")
@@ -10784,7 +10784,7 @@ func test_a_mine_blows_on_every_foe_round_its_slot_when_its_foe_falls() -> void:
 	for f in [a, c, behind]:
 		assert_eq(Effects.stacks_of(f, "ablating"), 1, "its Ablate 1 on each foe it met")
 	assert_true(sk.spend_blows.any(func(x: Dictionary) -> bool: return str(x["kind"]) == "mine" and x["foe"] == behind), "the screen lands the blast as its own blows")
-	assert_true("\n".join(sk.log).contains("The Mine on revenant blows: Mine 2: Ablate 1"), "the log says so")
+	assert_true("\n".join(sk.log).contains("The Mine on revenant detonates: Mine 2: Ablate 1"), "the log says so")
 	assert_eq(b_hp, 100 - 1, "the bomber's own hit landed whole first")
 
 
@@ -11545,7 +11545,7 @@ const MUSTER := {"id": "deck", "name": "Deck", "description": "", "effects": [{"
 func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() -> void:
 	var flare := Face.attack(0, I, [K.EXPOSE])
 	flare.charged = {"muster": 1, "keywords": ["suppress"]}
-	assert_true(flare.has_unique_rule() and flare.describe().contains("a muster: Indirect Exposed Suppressed"), "the entry prints both forms")
+	assert_true(flare.has_unique_rule() and flare.describe().contains("1 Muster: Indirect Exposed Suppressed"), "the entry prints both forms")
 	var sk := Skirmish.new(1, 2)
 	var m := _mech("Carrier", Die.of([flare, Face.attack(10, L)]), 40, 100)
 	m.grant_passive(MUSTER)

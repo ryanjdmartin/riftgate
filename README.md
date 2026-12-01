@@ -233,8 +233,9 @@ python3 tools/pages/bible_merge.py --self-test   # its cases, after any change t
 python3 tools/synergy_map.py --write
 # the roster analysis as its page (status has the link)
 python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
-# the terminology pass's rules as the page Ryan marks on (status has the link), from docs/text_standard.md's section 2
-# and docs/terminology_proposal.md's section 4; publish with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+# the terminology pass's rules as a page Ryan marks on (deleted 1 December, every rule settled: build it again when a session
+# has rules for his marks), from docs/text_standard.md's section 2 and docs/terminology_proposal.md's section 4; publish
+# with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 # the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
 # from docs/briefs/foes_line.md's sections 2, 3, 6 and 8 and content; publish
@@ -246,7 +247,7 @@ python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sw
 python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
 python3 tools/hangar_designs.py --check   # every brief's hangar header, alone
 python3 tools/hangar_text.py              # the Text tab's inventory into build/hangar/text.json, and its counts
-python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound
+python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound, and the texts the standard's lints flag
 # after Ryan writes on the Text tab or a sheet's codex and flavour: save the `text` collection with ArtifactData's list (out_dir build/hangar/text_inbox), then
 python3 tools/hangar_text.py --fold build/hangar/text_inbox --dry   # what it would change; without --dry it writes his texts into content, his marks into docs/hangar/text.json and docs/voice.md, and prints his notes
 # a design session's first step: save the `designs` collection (his notes on the briefs, from a tab's Briefs or a machine's sheet, and his ideas) the same way (out_dir build/hangar/inbox), then

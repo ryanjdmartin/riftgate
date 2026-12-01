@@ -279,11 +279,8 @@ Phasing is its own term: "Round End: Gain Phased."
    composes on its own follows: the passives' generic words (`Effects.effect_text`), the chips
    (`SkirmishScreen.status_row` and the ability rows), the charged forms (`Face.describe`) and
    the log.
-2. **The lints**, added to `tools/hangar_text.py`'s `lints()` beside the two it already has
-   ("face", "damaging weapon"), so the Text tab flags any text or template that breaks the
-   standard. They would catch the words that left (rules 1, 4, 5, 13, 22, 29), a bare "until
-   its next turn", ×N after a status, "Apply … on hit", the distributive "a", a term in lower
-   case, and a tip's opening kind and its length.
+2. **The lints**: built 1 December on his "yes go ahead with the lints" (`tools/hangar_text.py`'s
+   `standard_lints`, every shown gameplay text, the Text tab's Flagged filter).
 3. **The drafts**, kind by kind, one commit each: the tips, the moves' rule clauses, the
    how-it-fights sentences on foe pages, the passives, the module rules. `docs/vocabulary.md` and
    the bible's tables are regenerated after each.

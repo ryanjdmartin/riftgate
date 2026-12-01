@@ -131,8 +131,8 @@ Turn End: Remove Seared. | implemented, out of the keywords list |
 Turn End: Remove all Sapped. | implemented |
 | **Aftershock** | Hit By Weapon: Take another hit for 2 damage per stack ({N}).
 Turn End: Remove all Aftershock. | implemented |
-| **Volatile Gas** | Round End: Transform into another random debuff. | implemented, out of the keywords list |
-| **Exposed** | All armour is negated.
+| **Volatile Gas** | Round End: Transform into another random Debuff. | implemented, out of the keywords list |
+| **Exposed** | All Armour is negated.
 Exposed Sprites can be targeted regardless of reach.
 Sprites are forced to target an Exposed Frame at round start.
 Turn Start: Reduce stacks by 1. | implemented |
@@ -163,7 +163,7 @@ Round End: Remove Phased. | implemented |
 | **Phasing** | Round End: Gain Phased. | implemented, out of the keywords list |
 | **Ablate** | Turn End: Suffer 1 damage per stack ({N}), then reduce stacks by 1. | implemented |
 | **Suppressed** | Cannot act.
-Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss. | implemented |
+Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if Massive, 3 if elite, hero or boss. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented, out of the keywords list |
 | **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented, out of the keywords list |
