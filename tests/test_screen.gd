@@ -1031,7 +1031,7 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	assert_eq(str(lines[0]["text"]), "Debuff ×2", "a debuff prints no number")
 	assert_eq(str(lines[1]["text"]), "Target: Sprite, Indirect", "a weapon's target and reach")
 	assert_eq(str(lines[2]["text"]), "Suppressed %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider is its chip, then where it lands (rule 19)")
-	assert_eq(Effects.gate_text(probe.gates["suppress"]), "on a Sprite carrying %s" % str(Effects.STATUS["brittled"]["name"]), "its gate in Sprite's word")
+	assert_eq(Effects.gate_text(probe.gates["suppress"]), "on a Sprite carrying %s" % str(Effects.status_name("brittled")), "its gate in Sprite's word")
 	var plain := Face.attack(3, Face.Reach.DIRECT, [Face.Keyword.ABLATE])
 	plain.ablate = 2
 	assert_true(EntryReadout.effects_of(plain).any(func(l: Dictionary) -> bool: return str(l["text"]) == "Ablate 2"), "an ungated keyword's line is its chip, \"Ablate 2\" (rule 19)")
@@ -1047,7 +1047,7 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	for l in EntryReadout.effects_of(coil):
 		coiled.append(str(l["text"]))
 	assert_eq(coiled[0], "Buff", "a buff says its kind first: %s" % str(coiled))
-	var gains := "The target gains 2 %s" % str(Effects.STATUS["overcharged"]["name"])
+	var gains := "The target gains 2 %s" % str(Effects.status_name("overcharged"))
 	assert_true(coiled.has(gains), "and what it grants on a line of its own: %s" % str(coiled))
 	assert_true(coiled.find(gains) == coiled.find("Target: Any Frame") + 1, "under its target: %s" % str(coiled))
 	var team := Face.buff("overcharged", 2)
@@ -1055,7 +1055,7 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	var teamed: Array[String] = []
 	for l in EntryReadout.effects_of(team):
 		teamed.append(str(l["text"]))
-	assert_true(teamed.has("%s gains 2 %s" % [str(db.vocabulary["every_other_ally"]["name"]), str(Effects.STATUS["overcharged"]["name"])]), "a grant over every other Frame names the group: %s" % str(teamed))
+	assert_true(teamed.has("%s gains 2 %s" % [str(db.vocabulary["every_other_ally"]["name"]), str(Effects.status_name("overcharged"))]), "a grant over every other Frame names the group: %s" % str(teamed))
 	var shroud := Face.buff("", 1)
 	shroud.disrupts_attackers = true
 	var said: Array[String] = []
@@ -1095,7 +1095,7 @@ func test_the_keywords_list_holds_every_term_the_dice_print() -> void:
 		assert_true(names.has(str(db.vocabulary[r]["name"])), "%s listed" % r)
 	for sid in Face.KEYWORD_STATUS.values():
 		if not out.call(Terms.of_status(str(sid))):
-			var st := str(Effects.STATUS[sid]["name"])
+			var st := str(Effects.status_name(sid))
 			assert_true(names.has(st), "the status %s listed" % st)
 	for id in db.vocabulary.keys():
 		if str(db.vocabulary[id].get("status", "")) != "implemented":
@@ -2170,11 +2170,11 @@ func test_the_predator_sense_marks_the_foes_looking_away_while_the_die_is_read_o
 	var held: Array = s._foe_rows(foe).filter(func(r) -> bool: return r[0] == "taken")
 	assert_eq(held.size(), 1, "one chip for the rule it plays by")
 	assert_eq([str(held[0][1]), str(held[0][4])], ["", "ability"], "an Ability, and no number while it holds nothing")
-	assert_eq(str(held[0][2]), "Ability, %s" % str(Effects.STATUS["appropriated"]["name"]), "its readout names it, its tip the rule")
+	assert_eq(str(held[0][2]), "Ability, %s" % str(Effects.status_name("appropriated")), "its readout names it, its tip the rule")
 	Effects.stack(foe, Effects.STATUS["appropriated"], Effects.SKIRMISH, "test", 6, Effects.DECAY_NONE)
 	held = s._foe_rows(foe).filter(func(r) -> bool: return r[0] == "taken")
 	assert_eq(str(held[0][1]), "6", "holding a piece, the chip is its number")
-	assert_eq(str(held[0][2]), "Ability, %s 6" % str(Effects.STATUS["appropriated"]["name"]), "and the readout says it")
+	assert_eq(str(held[0][2]), "Ability, %s 6" % str(Effects.status_name("appropriated")), "and the readout says it")
 	s.free()
 
 
@@ -2718,7 +2718,7 @@ func test_a_units_readout_names_its_chips_without_their_descriptions() -> void:
 	for l in s._mech_hold_lines(0):
 		if str(l["style"]) == "chip":
 			mine.append(str(l["text"]))
-	assert_true(mine.has("Buff, %s 2" % str(Effects.STATUS["overcharged"]["name"])), "a machine's Empowered the same, by its shown name, labelled a buff: %s" % str(mine))
+	assert_true(mine.has("Buff, %s 2" % str(Effects.status_name("overcharged"))), "a machine's Empowered the same, by its shown name, labelled a buff: %s" % str(mine))
 	var readout := EntryReadout.new()
 	readout.set_lines(s._foe_hold_lines(foe))
 	var terms: Array = []
@@ -3162,7 +3162,7 @@ func test_every_status_the_team_lays_wears_its_chip_on_its_terms_mark() -> void:
 		assert_false(mark.is_empty(), "%s is a term with a mark" % id)
 		var worn: Array = s._foe_rows(foe).filter(func(r) -> bool: return str(r[0]) == mark and (r.size() < 5 or str(r[4]) != "preview"))
 		assert_eq(worn.size(), 1, "a foe carrying %s wears its chip, on its term's mark" % id)
-		var coming: Array = SkirmishScreen._coming_rows({id: {"stacks": 1, "name": str(Effects.STATUS[id]["name"])}}, [], func(i: String) -> String: return SkirmishScreen._foe_glyph(i), func(i: String) -> Color: return SkirmishScreen._foe_chip_colour(i))
+		var coming: Array = SkirmishScreen._coming_rows({id: {"stacks": 1, "name": str(Effects.status_name(id))}}, [], func(i: String) -> String: return SkirmishScreen._foe_glyph(i), func(i: String) -> Color: return SkirmishScreen._foe_chip_colour(i))
 		assert_eq(str(coming[0][0]), mark, "and %s on its way wears the same mark" % id)
 	s.free()
 
@@ -3227,7 +3227,7 @@ func test_an_offhand_rides_its_entry_as_a_rail_chip_and_wears_none_on_its_machin
 	sk.add_foes([Foe.make("revenant", 30, 0)])
 	var s := SkirmishScreen.new()
 	s.setup(sk)
-	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains(str(Effects.STATUS["offhand"]["name"]))), "the machine wears no chip for its offhand")
+	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains(str(Effects.status_name("offhand")))), "the machine wears no chip for its offhand")
 	s.free()
 
 

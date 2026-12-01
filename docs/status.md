@@ -182,7 +182,14 @@ document's job and every command are in `README.md`.
   just open its formation like any pack?"): a double-tap on the boss opens its formation, the grid
   its fight deals (`Skirmish.dealt_cells`, the fight's own deal, read for any unit with no grid).
   A unit's name keeps its capitals on his "Capitalize them, yes" ("Goblin Pack", "Floraison",
-  "The Party", templates `unit.pack` and `unit.party`), where the engine had lowered them.
+  "The Party", templates `unit.pack` and `unit.party`), where the engine had lowered them. Then the
+  cleanup pass on his "yes go ahead with that cleanup pass": a status's name and a reach's are the
+  vocabulary's (`Effects.status_name`, a Frame's twin by its Sprite twin's entry; `Face.reach_word`),
+  the engine's table rid of its 70 copies, the engine's own Swallowing alone named in code; a
+  Frame's three forecast warnings are templates (`preview.burn`, `preview.wrecked`,
+  `preview.component_risk`). The behaviour trace read it against main at a seed: 108,749 records
+  and every fight's log byte for byte the same. The charged forms' compact lines wait on the
+  Swallowtail's and the gunship's sessions.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -246,7 +253,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1655 tests, 414,076 checks, green on Godot 4.8-beta4 (1 December, the siege battery landed on main). The runner fails a run
+- Tests: 1655 tests, 414,077 checks, green on Godot 4.8-beta4 (1 December, the status and reach names the vocabulary's, beside the siege battery). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
@@ -758,14 +765,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   denser than the rows, about 30 KB a chunk there and 60 KB elsewhere); read whole first, the
   file goes up with no refusal.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 381 (1 December): main at `9fd1c1e`,
-  the units' names with their capitals, on Ryan's "yes land it on main and republish the hangar",
-  over 380: two files moved, the text inventory (2046 slots: `unit.pack` and `unit.party` in the
-  Map readout group, 41 slots, the Battle log's 282) and the briefs data, its stamp alone; the
-  page as 380 left it. Version 380 (1 December): main at `d23c7103`, the White Rhino's branches
-  Warden and Peacekeeper and Warden II's tip, over 379 (the map's readout and the battle log on
-  the Text tab): three files moved, the chassis content, the text inventory and the briefs
-  data's stamp. Before both publishes `edits`, `text` and `designs` were empty. Every branch the hangar has
+  files from `tools/hangar_data.py`'s printed map. Version 382 (1 December): main at `aa3a7fe`,
+  the status and reach names the vocabulary's and the siege battery, on Ryan's "yes land it on
+  main and republish the hangar", over 381: twelve files moved, the chassis, components and
+  vocabulary content, the pins, the readouts, the renders list, the text inventory (2068 slots:
+  Chip lines 33 with the forecast's three warnings, Map readout 41, Battle log 286) and the briefs
+  data's stamp, and the siege battery's model, rig and two renders, new; the page as 381 left it.
+  Version 381 (1 December): main at `9fd1c1e`, the units' names with their capitals, over 380:
+  the text inventory and the briefs data's stamp. Before both publishes `edits`, `text` and
+  `designs` were empty. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`

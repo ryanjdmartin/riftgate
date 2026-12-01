@@ -129,7 +129,7 @@ def template_kind(tid):
 # What the page says it does not carry, so the gap is seen and not guessed at.
 NOT_LISTED = [
     "An entry's own name (a machine, a component, a foe, a term): a rename moves ids, models and records, so it is asked for in chat (docs/naming.md says what each maker's names are like; tools/check_name.py checks one).",
-    "Words the code still composes in its own: a Frame's forecast warnings in a fight (Turn End: Lose N Hull, Wrecked this round, A component at risk), the boss's escort line on the map (With); and a term's name where the engine holds a copy of the vocabulary's (a status's in sim/effects.gd, a reach's in sim/face.gd).",
+    "Words the code still composes in its own: the charged forms' compact lines (the Swallowtail's and the gunship's components, \"a muster: shield to its maximum\"), waiting on those machines' design sessions; a status's and a reach's name are the vocabulary's since 1 December (Effects.status_name, Face.reach_word), the engine's own Swallowing alone named in the code.",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
     "A maker's style and voice (content/chassis.json's makers): the guide each row shows above its group, never drawn in the game.",

@@ -4127,7 +4127,7 @@ func test_a_foes_brace_is_the_machines_braced_and_no_status_of_its_own() -> void
 	assert_eq(Effects.braced_armour(), 1, "Armoured is an armour point a stack (Ryan, 18 October; 5 before)")
 	assert_eq(Effects.brace_stacks(10), 10, "so a brace of 10 is ten stacks")
 	assert_eq(Effects.brace_stacks(5), 5, "and a brace of 5 five")
-	assert_eq(Effects.STATUS["braced"]["name"], "Armoured", "both sides say Armoured (Ryan, 17 and 18 October); the engine id stays")
+	assert_eq(Effects.status_name("braced"), "Armoured", "both sides say Armoured (Ryan, 17 and 18 October); the engine id stays")
 
 
 ## A brace is armour in stacks of Braced (16 October), so the validator holds its value to a
@@ -12942,7 +12942,7 @@ func test_a_barrier_makes_the_next_weapon_attack_ignore_armour() -> void:
 	ms.face_index = 0
 	assert_true(sk.assign(0, ms), "a Barrier on itself")
 	assert_eq(Effects.stacks_of(m, "juggernaut"), 1, "the Drive's state with it")
-	assert_eq(str(Effects.STATUS["juggernaut"]["name"]), "Juggernaut Drive", "shown under the passive's own name")
+	assert_eq(str(Effects.status_name("juggernaut")), "Juggernaut Drive", "shown under the passive's own name")
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 0
