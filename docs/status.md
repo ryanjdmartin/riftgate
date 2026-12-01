@@ -750,17 +750,14 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 380 (1 December): main at `d23c7103`,
-  the White Rhino's branches Warden and Peacekeeper and Warden II's tip, on Ryan's "land it on
-  main and republish the hangar", over 379: three files moved, the chassis content (the two
-  branches), the text inventory (2044 slots: the branches' six lines and Warden II's tip, the
-  template `term.inverted_polarity_open`, every one a draft) and the briefs data, its stamp
-  alone; the readouts and the page as 379 left them; `edits`, `text` and `designs` were empty.
-  Version 378 (1 December): main at `ee1a93b`,
-  on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
-  moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
-  Enrage line to the same convention; the briefs data, its stamp alone). Before both
-  publishes `edits`, `text` and `designs` were empty. Every branch the hangar has
+  files from `tools/hangar_data.py`'s printed map. Version 381 (1 December): main at `9fd1c1e`,
+  the units' names with their capitals, on Ryan's "yes land it on main and republish the hangar",
+  over 380: two files moved, the text inventory (2046 slots: `unit.pack` and `unit.party` in the
+  Map readout group, 41 slots, the Battle log's 282) and the briefs data, its stamp alone; the
+  page as 380 left it. Version 380 (1 December): main at `d23c7103`, the White Rhino's branches
+  Warden and Peacekeeper and Warden II's tip, over 379 (the map's readout and the battle log on
+  the Text tab): three files moved, the chassis content, the text inventory and the briefs
+  data's stamp. Before both publishes `edits`, `text` and `designs` were empty. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
