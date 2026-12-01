@@ -92,7 +92,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
     `map_survey.gd`
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
-    `reboot_probe.gd`, `behaviour_trace.gd`, `death_floor.gd` (where each lost machine lies)
+    `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`
@@ -409,14 +409,18 @@ perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/reboot_probe
 perl -e 'alarm 5400; exec @ARGV' godot --headless --path . -s tools/chain_probe.gd -- --squads trios --seeds 2 --out build/chain_0.json --part 0/4
 python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain_1.json build/chain_2.json build/chain_3.json
 # the behaviour trace, for a change that must change nothing: stock and fitted teams against
-# every composition, boss and spawn at each tier, an md5 a line. Run it on main (a worktree) and
-# on the change, four parts each (the random fights' two parts in about five minutes, the greedy's
-# two in about eighteen), then cmp the two .hash files and diff the .log files (a status's tags
-# are in the saved state, so a definition's new tag moves every record that lays it; the logs say
-# whether the play moved); --fight "<id from a
-# .log's ### line>" writes one fight whole
+# every composition, boss and spawn at each tier, an md5 a line. Run it on the tree before (a
+# worktree) and on the change, four parts each (the random fights' two parts in about five
+# minutes, the greedy's two in about eighteen), then compare: every fight's log the same and every
+# fight's event count the same means nothing the engine or the bot plays moved; records that part
+# at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
+# read one fight whole on both trees (--fight) and strip the keys you cut; a log that differs names
+# the fights where the play moved, to be read and named in docs/measurements.md.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
+python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy
+godot --headless --path . -s tools/behaviour_trace.gd -- --out build/fight --fight "<id from a .log's ### line>"   # one fight whole
+python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the cut keys accounted for
 ```
 
 ### Screenshots
