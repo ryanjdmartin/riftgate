@@ -15,7 +15,7 @@ const I := Face.Reach.INDIRECT
 const K := Face.Keyword
 const FILL := {"id": "test_fill", "name": "Test Fill", "description": "", "effects": [
 	{"trigger": "on_rolled", "effect": "stack_status", "value": "power"},
-	{"trigger": "on_buffed", "effect": "stack_status", "value": "power"}]}
+	{"trigger": "on_buffed", "effect": "stack_status", "value": "power", "stacks": 2}]}
 
 
 ## The gun as content writes one: the Penetrate shot, Disrupt and Sap at one Charge, the lights at two.
@@ -87,6 +87,11 @@ func _set_power(sk: Skirmish, n: int, mi: int = 0) -> void:
 		Effects.stack(sk.mechs[mi].unit, Effects.STATUS["power"], Effects.SKIRMISH, "test", n)
 
 
+## The Power a Charge takes, Power's own number (the engine's).
+func _step() -> int:
+	return int(Effects.STATUS["power"]["step"])
+
+
 func _use(sk: Skirmish, mi: int, fi: int, target) -> bool:
 	var ms: Skirmish.MechState = sk.mechs[mi]
 	ms.assigned = false
@@ -108,35 +113,37 @@ func test_its_own_die_rolling_gives_power_and_no_other_die_does() -> void:
 	assert_eq(_power(sk), 3, "one roll of its own, one Power")
 
 
-func test_every_buff_it_gains_gives_one_power_whatever_its_stacks() -> void:
+func test_every_buff_it_gains_gives_its_passive_s_power_once_whatever_its_stacks() -> void:
 	var sk := _fight([_battery(), _other()], [_foe()])
 	var u: Unit = sk.mechs[0].unit
 	_set_power(sk, 0)
 	Effects.grant_buff(u, "braced", 3, "test", sk.round)
-	assert_eq(_power(sk), 1, "a buff of three stacks, one Power")
+	assert_eq(_power(sk), 2, "a buff of three stacks, the passive's two Power")
+	_set_power(sk, 0)
 	Effects.grant_buff(u, "barrier", 1, "test", sk.round)
 	Effects.grant_buff(u, "barrier", 1, "test", sk.round)
-	assert_eq(_power(sk), 3, "a Barrier and a second grant of it: each grant a Power")
+	assert_eq(_power(sk), 4, "a Barrier and a second grant of it: each grant its two")
+	_set_power(sk, 0)
 	Effects.stack(u, Effects.STATUS["sapped"], Effects.SKIRMISH, "test", 2)
-	assert_eq(_power(sk), 3, "a debuff gives none")
+	assert_eq(_power(sk), 0, "a debuff gives none")
 	Effects.grant_buff(u, "overcharged", 2, Effects.WHAT_IF, sk.round)
-	assert_eq(_power(sk), 3, "nor a buff the bot only tries")
+	assert_eq(_power(sk), 0, "nor a buff the bot only tries")
 	Effects.grant_buff(sk.mechs[1].unit, "braced", 2, "test", sk.round)
-	assert_eq(_power(sk), 3, "nor an ally's buff")
+	assert_eq(_power(sk), 0, "nor an ally's buff")
 	# Its own buff spent on itself, as the squad's (the Shoring Jack on the battery).
 	assert_true(_use(sk, 0, 2, sk.mechs[0]), "its own buff on itself")
-	assert_eq(_power(sk), 4, "a Power")
+	assert_eq(_power(sk), 2, "its two Power")
 
 
 func test_power_holds_two_charges_and_the_overflow_is_lost() -> void:
 	var sk := _fight([_battery()], [_foe()])
 	var u: Unit = sk.mechs[0].unit
-	_set_power(sk, 5)
-	for i in range(4):
-		Effects.grant_buff(u, "braced", 1, "test", sk.round)
-	assert_eq(_power(sk), int(Effects.STATUS["power"]["cap"]), "up to its cap, the rest lost")
+	var cap := int(Effects.STATUS["power"]["cap"])
+	_set_power(sk, cap - 1)
+	Effects.grant_buff(u, "braced", 1, "test", sk.round)
+	assert_eq(_power(sk), cap, "a Power short of its cap and a buff's two: up to its cap, the rest lost")
 	assert_eq(Effects.charges_of(u, "power"), 2, "two Charges, a Charge its step")
-	assert_eq(Effects.store_cap(u, "power"), int(Effects.STATUS["power"]["cap"]), "its cap the store's own")
+	assert_eq(Effects.store_cap(u, "power"), cap, "its cap the store's own")
 
 
 # ---------------------------------------------------------------- the levels
@@ -148,11 +155,11 @@ func test_the_gun_goes_out_as_the_form_of_its_charges() -> void:
 	_set_power(sk, 0)
 	var plain := sk.spend_face(ms)
 	assert_true(plain.has(K.PENETRATE) and plain.power == 5, "no Charge: the Penetrate shot")
-	_set_power(sk, 4)
+	_set_power(sk, 2 * _step() - 1)
 	var one := sk.spend_face(ms)
-	assert_true(one.has(K.DISRUPT) and one.sap == 2 and not one.has(K.PENETRATE) and one.power == 4, "one Charge: Disrupt and Sap, a little lighter, no Penetrate")
+	assert_true(one.has(K.DISRUPT) and one.sap == 2 and not one.has(K.PENETRATE) and one.power == 4, "one Charge, a Power short of two: Disrupt and Sap, a little lighter, no Penetrate")
 	assert_eq(one.component, "test_gun", "the form stands in the gun's slot")
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	var two := sk.spend_face(ms)
 	assert_true(two.lights and two.has(K.AFTERSHOCK) and two.power == 6, "two Charges: the lights")
 
@@ -160,17 +167,17 @@ func test_the_gun_goes_out_as_the_form_of_its_charges() -> void:
 func test_a_use_spends_every_charge_and_keeps_the_power_toward_the_next() -> void:
 	var sk := _fight([_battery()], [_foe(), _foe()])
 	var foe: Foe = sk.field_foes()[0]
-	_set_power(sk, 5)
+	_set_power(sk, _step() + 2)
 	assert_true(_use(sk, 0, 0, foe), "the gun at one Charge")
 	assert_eq(_power(sk), 2, "its one Charge spent, the two toward the next kept")
 	assert_eq(Effects.stacks_of(foe, "sapped"), 2, "the form that went out laid its Sap")
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "the lights at two Charges")
 	assert_eq(_power(sk), 0, "both Charges spent")
-	_set_power(sk, 2)
+	_set_power(sk, _step() - 1)
 	var hp := foe.hp
-	assert_true(_use(sk, 0, 0, foe), "the gun at no Charge")
-	assert_eq(_power(sk), 2, "the Penetrate shot spends nothing")
+	assert_true(_use(sk, 0, 0, foe), "the gun at no Charge, a Power short of one")
+	assert_eq(_power(sk), _step() - 1, "the Penetrate shot spends nothing")
 	assert_true(foe.hp < hp, "and hits")
 
 
@@ -189,7 +196,7 @@ func test_the_lights_pay_their_heat_now_and_land_nothing_until_the_round_ends() 
 	var sk := _fight([_battery()], foes)
 	_regrid(sk, [[foes[0], 0, 0], [foes[1], 0, 1], [foes[2], 0, 2], [foes[3], 0, 3], [foes[4], 1, 0], [foes[5], 1, 1], [foes[6], 1, 2], [foes[7], 1, 3]])
 	var ms: Skirmish.MechState = sk.mechs[0]
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	var heat := ms.heat
 	assert_false(_use(sk, 0, 0, foes[0]), "the lights aim at a slot, never a Sprite")
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "aimed at the front rank's first slot")
@@ -214,7 +221,7 @@ func test_a_massive_sprite_meets_each_light_once() -> void:
 	big.size = 2
 	var sk := _fight([_battery()], [big])
 	_regrid(sk, [[big, 0, 1]])
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "the wave front-back-front-back")
 	sk.end_round()
 	assert_eq(200 - big.hp, 10, "a middle column: its own light's 6 and a clip from each side")
@@ -227,7 +234,7 @@ func test_a_sprite_out_of_reach_is_passed_by_and_an_empty_slot_still_bursts() ->
 	var sk := _fight([_battery()], [aloft, beside])
 	_regrid(sk, [[aloft, 0, 0], [beside, 0, 3]])
 	Effects.stack(aloft, Effects.STATUS["aloft"], Effects.SKIRMISH, "test", 1)
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	assert_true(_use(sk, 0, 0, Vector2i(0, 2)), "the wave holding the front's first and third slots")
 	sk.end_round()
 	assert_eq(aloft.hp, 60, "an Aloft Sprite under a light is passed by")
@@ -239,7 +246,7 @@ func test_a_wrecked_battery_s_lights_still_burst() -> void:
 	var foe := _foe()
 	var sk := _fight([_battery(), _other()], [foe])
 	_regrid(sk, [[foe, 0, 0]])
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "lights laid")
 	sk.mechs[0].unit.hull = 0
 	sk.end_round()
@@ -256,7 +263,7 @@ func test_the_burst_brings_the_bonuses_as_fired() -> void:
 	var sk := _fight([_battery()], [foe])
 	_regrid(sk, [[foe, 0, 0]])
 	var u: Unit = sk.mechs[0].unit
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	Effects.grant_buff(u, "overcharged", 3, "test", sk.round)
 	Effects.grant_buff(u, "spun_up", 1, "test", sk.round)
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "the lights fired Empowered and Spun Up")
@@ -268,7 +275,7 @@ func test_the_burst_brings_the_bonuses_as_fired() -> void:
 	var copy := _fight([_battery()], [_foe()])
 	var target: Foe = copy.field_foes()[0]
 	_regrid(copy, [[target, 0, 0]])
-	_set_power(copy, 6)
+	_set_power(copy, 2 * _step())
 	assert_true(_use(copy, 0, 0, Vector2i(0, 0)), "the same shot, bare")
 	Effects.grant_buff(copy.mechs[0].unit, "overcharged", 3, "test", copy.round)   # gained after it fired
 	copy.end_round()
@@ -279,7 +286,7 @@ func test_the_lights_ride_a_save_and_the_forecast_shows_the_burst() -> void:
 	var foe := _foe()
 	var sk := _fight([_battery()], [foe])
 	_regrid(sk, [[foe, 0, 0]])
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	sk.mechs[0].face_index = 0
 	var pv := sk.preview_round(0, Vector2i(0, 0))
 	assert_eq(int(pv["foes"][foe]["hp"]), 54, "the forecast with the die in hand: the burst as the round ends")
@@ -298,7 +305,7 @@ func test_a_kill_at_the_burst_is_the_battery_s() -> void:
 	var other := _foe()
 	var sk := _fight([u], [foe, other])
 	_regrid(sk, [[foe, 0, 0], [other, 0, 3]])
-	_set_power(sk, 6)
+	_set_power(sk, 2 * _step())
 	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "lights laid")
 	var kills := sk.team_kills
 	sk.end_round()

@@ -362,7 +362,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
   on its Sprite, `game/skirmish/enforcer_layer.gd`), and the siege battery, built 30 November on his
   "I think we're good to build this" on `ccr-76cc6cdb-r2u4jw` (Minerva's tier-three H-tank: Power
-  from every roll of its die and every buff it gains, two Charges; its Integrated Siege Guns a
+  from every roll of its die and every buff it gains, a Power a roll, two a buff and five a Charge,
+  his pick of 1 December on the sim's ballpark, two Charges; its Integrated Siege Guns a
   different gun at each level, every Charge spent as it fires: the Penetrate shot, Disrupt and Sap,
   and the lights, a wave over the slots that bursts as the round ends and lays his Aftershock;
   the lights drawn over the slots, `game/skirmish/lights_layer.gd`, RIFTGATE_LIGHTS_DEBUG=1 to
@@ -707,9 +708,9 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   lines had written onto the file since (the White Rhino, the Cottonmouth's drum and branches,
   the passives and the component rules to the standard, the Sprite pages) and the briefs fold's
   pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). The
-  file is at v0.702 since, unpublished (1 December: main's rows at v0.701, then the siege
-  battery's Decided row, its readings settled by Ryan, and Minerva's roster row). An
-  agent can read the live page and publish in its own context, which
+  file is at v0.703 since, unpublished (1 December: main's rows at v0.701, then the siege
+  battery's Decided row, its readings settled by Ryan and its Power his pick, and Minerva's
+  roster row). An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of

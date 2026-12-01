@@ -1012,9 +1012,9 @@ On a machine:
   an Ammit's Essence), and a reboot it had begun, which recovers as the next round opens.
 - **Power** (store, the siege battery's): its Siege Accumulator gains a Power each time its own die
   rolls (the round's roll, a reroll it takes part in, a Rapid or Instant roll, an ally's piece that
-  rolls it) and each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
+  rolls it) and two each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
   squad, its own buff on itself, a module's or a passive's grant), once a grant whatever its stacks;
-  every three Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
+  every five Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
   never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Guns go out as the
   form of the Charges it holds, unasked: at none the Penetrate shot, at one Disrupt and Sap, at two
   the lights; every use spends every Charge it holds, the Power toward the next kept, and the die

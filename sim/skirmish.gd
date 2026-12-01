@@ -2834,7 +2834,7 @@ static func charge_gauge(ms: MechState) -> Array:
 
 
 ## The store a piece's Charges come from and the points a Charge is: its levels' store and its step
-## (the siege battery's Power, three), else the machine's Muster at its rule's points (the
+## (the siege battery's Power), else the machine's Muster at its rule's points (the
 ## Swallowtail's).
 static func charge_store(ms: MechState, f: Face) -> Array:
 	if f != null and not f.levels.is_empty():

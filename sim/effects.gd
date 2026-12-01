@@ -288,10 +288,11 @@ const STATUS := {
 	# Power (the siege battery's; Ryan, 29 November: "every time its die rolls ... it gains Power
 	# (resource). Enough power grants it a Charge. It can hold two Charges, represented by two
 	# separate segments on its resource bar"): a store its passive fills, its numbers its own (the
-	# standard's rule 24): the Power a Charge (`step`) and the most it holds (`cap`, two Charges).
+	# standard's rule 24): the Power a Charge (`step`) and the most it holds (`cap`, two Charges),
+	# his pick of 1 December on the sim's ballpark ("lets go with 2 a buff and 5 for a charge").
 	# Its gun goes out as the form of the Charges it holds (Face.level_form), spending every one,
 	# the Power toward the next kept (his reading of 30 November). A store, so no Purge touches it.
-	"power": {"id": "power", "name": "Power", "decay": "none", "step": 3, "cap": 6,
+	"power": {"id": "power", "name": "Power", "decay": "none", "step": 5, "cap": 10,
 		"tags": ["store"], "effects": []},
 	"phased": {"id": "phased", "name": "Phased", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "grantable"], "effects": []},
@@ -3612,7 +3613,7 @@ static func carries(u) -> bool:
 	return any_of(u, "static", "carry")
 
 
-## The whole Charges a machine's store holds (Power's: a Charge its step, three), what picks its
+## The whole Charges a machine's store holds (Power's: a Charge its step), what picks its
 ## piece's form (Face.level_form); nought for a store it has none of.
 static func charges_of(u, store: String) -> int:
 	return stacks_of(u, store) / maxi(1, int(STATUS.get(store, {}).get("step", 1)))

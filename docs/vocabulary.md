@@ -36,8 +36,8 @@ Nothing reduces or adds to it. | implemented |
 | **Momentum** | Maximum 10.
 Gained by Burrowed and Applied Momentum.
 Drained by Applied Momentum. | implemented |
-| **Power** | Maximum 6.
-Every 3 Power is 1 Charge.
+| **Power** | Maximum 10.
+Every 5 Power is 1 Charge.
 Consumed by Siege Guns, every Charge at once. | implemented |
 
 ## Kit
@@ -566,7 +566,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Ammo** (implemented): Never a buff, so no Purge reaches it. If ammo runs plentiful, the vents' and shields' reloads or the trickle come down.
 - **Burrowed** (implemented): Ryan, 16 November: "Instead of Reboot, it Burrows. While burrowed, it gains a unpurgable buff called 'Burrowed'"; an unpurgeable buff is labelled an Ability by his rule of 8 November. Its turns under his of 24 November: "When burrowed, it gains 50% shield regen, 50% cooling, and 50% Momentum generation", "50% of the final numbers, but represented as flat numbers"; "Burrow does not bank. But it does gain the 1 Armour." The text is a session's draft.
 - **Momentum** (implemented): Ryan, 24 November: "Momentum is a Resource. It goes to 10 (subject to tuning)." Renamed from Conserved Momentum. The text is a session's draft.
-- **Power** (implemented): Ryan, 29 November: "every time its die rolls ... it gains Power (resource). Enough power grants it a Charge. It can hold two Charges, represented by two separate segments on its resource bar." Its second event his of 30 November ("Buffed:"). Each skirmish starts empty; every use of the gun spends every Charge, the Power toward the next kept (his readings of 30 November). The numbers are placeholders, Power's own (the standard's rule 24); the text is a session's draft, and the gun's name with it.
+- **Power** (implemented): Ryan, 29 November: "every time its die rolls ... it gains Power (resource). Enough power grants it a Charge. It can hold two Charges, represented by two separate segments on its resource bar." Its second event his of 30 November ("Buffed:"). Each skirmish starts empty; every use of the gun spends every Charge, the Power toward the next kept (his readings of 30 November). Its numbers are Power's own (the standard's rule 24), his pick of 1 December on the sim's ballpark ("lets go with 2 a buff and 5 for a charge"; docs/measurements.md); the text is a session's draft, and the gun's name with it.
 - **Applied Momentum** (implemented): Ryan, 24 November, his text: "Debuff, doesn't stack. Turn Start: Gain 1 Brittle and Pinned. Then, take 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, remove and return to the Mole"; "The take 1 is a blow"; "Go to Resolve, and include area hits as well. Easily added to the Applied Momentum debuff: Resolve: The Mole gains 1 Momentum." His words, not yet signed on the Text tab.
 - **Frozen Momentum** (implemented): Ryan, 24 November, the Glacial Mole's: "Applied Momentum -> Frozen Momentum. Debuff, doesn't stack. Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, remove and return to the Mole." Its Resolve line is Applied Momentum's, the form it takes the place of. His words, not yet signed on the Text tab.
 - **Heated Momentum** (implemented): Ryan, 24 November, the Magma Mole's: "Applied Momentum -> Heated Momentum. Debuff, doesn't stack. Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, remove and return to the Mole." Its Resolve line is Applied Momentum's, the form it takes the place of. His words, not yet signed on the Text tab.

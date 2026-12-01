@@ -13595,3 +13595,6 @@ The support squad (the Siege Battery, the Giant Petrel, the Puffin, the Polar Be
   first Charge by round 2, the lights in about two fights in five), and at 4 or 5 with a buff worth
   2 (4 where the squad seldom buffs it, 5 where it does). At the built 3 the lights are the most
   used form (41% and 44%); at 6 the Penetrate shot is half the uses.
+- Ryan's pick on this read, 1 December: "lets go with 2 a buff and 5 for a charge", in content the
+  same day. On this stream it reads 41% / 34% / 25% of the gun's uses at 0 / 1 / 2 Charges and 0.38
+  lights a fight in the plain squad, 38% / 31% / 31% and 0.51 in the support squad.
