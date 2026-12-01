@@ -69,7 +69,7 @@ static var pilot: Dictionary = {}   # chassis id -> heat it gains as each round 
 static var overheat_corrupt: int = 0
 static var piece_names: Dictionary = {}   # component id -> its name in content, for the log; ContentDB fills it as it loads
 ## The reboot, the shield's and the heat's rule (Ryan, 13 November; folded in on his go of 15
-## November: "Go ahead on the fold and build"; docs/briefs/refit_pass.md, section 22, has his
+## November: "Go ahead on the fold and build"; git show 0031c913:docs/briefs/refit_pass.md, section 22, has his
 ## words and the spec line by line):
 ##   - A chassis has no shield regen and no cooling of its own; a module, a passive or a status
 ##     may grant either (shield_regen_of, cooling_of).

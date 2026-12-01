@@ -1,7 +1,7 @@
 class_name Refit
 extends RefCounted
 
-## The refit pass's what-ifs (docs/briefs/refit_pass.md). The model itself is content since 10
+## The refit pass's what-ifs (git show 0031c913:docs/briefs/refit_pass.md). The model itself is content since 10
 ## November (Ryan: "The re-deal with regen and heat ... seems like the correct way to go ... start
 ## with the minimal swaps"): no stock die holds a shield or a vent, the basics make heat, and the
 ## machines back in design are undealt; and since the reboot's fold-in of 15 November no chassis
@@ -40,7 +40,7 @@ extends RefCounted
 ##              power, strikes, heat or reach, a keyword with its number (penetrate=2; =0 takes
 ##              the keyword off), or its tier (tier=2, out of tier one's finds). The id is the
 ##              spec's, so the tier-one bench can be read at the anchor before a piece of it is
-##              content (docs/briefs/numbers_pass.md, section 6, has the spec)
+##              content (docs/briefs/foes_line.md, section 6, has the spec)
 
 const BARRIER := "barrier"   # the status the Barrier basic grants (the engine's word)
 const ARMOURED := "braced"   # the status the Armoured basic grants

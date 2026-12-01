@@ -1,6 +1,6 @@
 extends TestCase
 
-## The refit pass's model as content holds it (docs/briefs/refit_pass.md; landed 10 November on
+## The refit pass's model as content holds it (git show 0031c913:docs/briefs/refit_pass.md; landed 10 November on
 ## Ryan's "The re-deal with regen and heat ... seems like the correct way to go ... start with the
 ## minimal swaps"), and the what-ifs sim/refit.gd still lays over a loaded ContentDB, the copy in
 ## memory and never the files. These hold what the model promises on whatever content says: no id

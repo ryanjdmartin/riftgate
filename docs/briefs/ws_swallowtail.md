@@ -12,7 +12,7 @@ Wainwright & Sutler's first tier three, the helicarrier, built and fielded (the 
 Swallowtail row, Ryan's go of 21 October: a mobile HQ, a Muster its locked pieces spend), its kit
 never finalized: its design session is his to start (4 November), and its Reveille Horn is to be
 replaced entirely (8 November: "a horn is kind of silly"). The refit pass takes two more of its
-four locked pieces (`docs/briefs/refit_pass.md`), so three of four are now open. Ryan, 9
+four locked pieces (the refit pass, `git show 0031c913:docs/briefs/refit_pass.md`), so three of four are now open. Ryan, 9
 November: "Your swallowtail changes are probably correct, but that design was never finalized
 anyway."
 

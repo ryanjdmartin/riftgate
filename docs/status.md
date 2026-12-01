@@ -15,8 +15,8 @@ document's job and every command are in `README.md`.
   chat and a file disagree, the chat is newer.
 - **The reboot is the rule of the shield and of heat, and no session skips it** (Ryan, 13
   November: "This is fundamental, I don't want it to get skipped by other sessions").
-  `docs/rules.md` has the rule (The reboot) and `docs/briefs/refit_pass.md`, section 22, his
-  rules, his rulings and the spec. Nothing regenerates or cools by itself: no chassis carries
+  `docs/rules.md` has the rule (The reboot) and the bible's reboot row his rulings; his words
+  whole are in git (the refit brief's section 22, `git show 0031c913:docs/briefs/refit_pass.md`). Nothing regenerates or cools by itself: no chassis carries
   a regen or a cooling (the validator refuses both keys), and what a machine has of either is
   what a passive, a module, a status or a component grants it. Read both before any work on a
   machine, a component, a module or a foe.
@@ -29,13 +29,15 @@ document's job and every command are in `README.md`.
   ends on one of four clocks (the rules' When a status ends). `docs/vocabulary.md` is the
   vocabulary as it runs. The briefs and the older proposals predate it, and
   `docs/briefs/README.md` says how to read their words.
-- **The sizing numbers have one owner** (Ryan, 17 November, to the session on
-  `ccr-722ca9f0-yj8na3`, the foes' line: "When it comes to the sizing numbers, you have
+- **The sizing numbers have one owner** (Ryan, 17 November, to the foes' line's session, then
+  on `ccr-722ca9f0-yj8na3`: "When it comes to the sizing numbers, you have
   authority over the other session ... it's not actually going to change any balance-related
   numbers there, since you have the context ... You can adjust content if you feel like it's
   ready to do so"): the foes' blows and hit points and the machines' shield, hull and heat
-  numbers are sized against the reboot by that line (the to-do's Engine list). A session on
-  another line builds a kit at placeholder numbers and moves no balance number.
+  numbers are sized against the reboot by the foes' line, whose one brief is
+  `docs/briefs/foes_line.md` since 30 November (the numbers pass and the graded tide folded
+  into it): whichever session carries that brief owns them (the to-do's Engine list). A session
+  on another line builds a kit at placeholder numbers and moves no balance number.
 - Sessions run in parallel on this repo: `git status` first, stage by path, diff a shared file
   before staging it, never a bare `git add -A`, never kill a bare `godot --path .`. One folder
   a branch: the desk machine's folder stays on `main`, and a session that needs another branch
@@ -45,7 +47,7 @@ document's job and every command are in `README.md`.
   "our direction here is locked"): packs rated one to three and scaled, never split, strength
   falling toward the wall's ends and pace rising, every mouth sending several at once, more
   packs each striking the wall for less, the field full from the first turn.
-  `docs/briefs/graded_tide.md` has the direction in his words, which built numbers are
+  `docs/briefs/foes_line.md` has the direction in his words, which built numbers are
   placeholders, the Meadow's packs, what is his to settle and the order; the rules' The
   battlefield says how it runs. It is the engine's one tide since the same day (his "Go ahead
   with the switch-over"; the cycle of formations and patrols is cut), at the numbers he had
@@ -77,7 +79,9 @@ document's job and every command are in `README.md`.
   (the field's view and seam, the graded tide on its dial, the tier-one bench as a grid) landed
   on 24 November on his "Make sure main is updated" and again on the 25th on his "Land on
   main"; its line resumed on 30 November as `ccr-25e31cbb-o14q4e` (the bible republished at
-  v0.687, the tide and bench marks page), landed the same day on his "Yes". The terminology pass's branch
+  v0.687, the tide and bench marks page), landed the same day on his "Yes", and again on 1
+  December with the briefs fold (five briefs to the foes' line's one and git) on his "Yes, go
+  ahead". The terminology pass's branch
   (`claude/gameplay-terminology-tooltips-rug879`) landed again the same day on his "land this on
   main": gameplay text follows `docs/text_standard.md` (CLAUDE.md says so), every glossary tip is
   written to it, and a reach over every Sprite targets the field. The Mole's new tips followed it
@@ -344,7 +348,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
   on its Sprite, `game/skirmish/enforcer_layer.gd`). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
-  (the refit brief's section 13); the six certain ones are the Honey Badger, the Skua, the
+  (the briefs README's Ten a maker); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
   (16 November: the Honey Badger, the Wild Boar, the Mole and the lure tank; on 20 November the
   Echidna took the Mole's place and the Mole went to tier two), so the Polar Bear is tier two in
@@ -358,7 +362,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   machine, a hunter's pack two, a formation three, an elite and a boss four). The hull budget
   is a formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a
   tenth, an elite's a quarter and the boss what is left. Every domain is on it since 19
-  November (`docs/briefs/numbers_pass.md`, sections 3, 9 and 10; the reads
+  November (`docs/briefs/foes_line.md`, section 5; the reads
   `docs/measurements.md`), read on every squad of the six certain tier ones: a lone flanker
   3.4% of a four's hull, a hunter's pack 8.9%, a formation 5.5% (3.3% to 6.9%), every fight
   won. The elites and the bosses are sized for a squad without the Barrier, on his word
@@ -395,8 +399,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   `docs/domain_statuses_proposal.md` (its section 8 holds this round's open items). Inside a tier nothing steps by the
   Convergence but the opening's count and a graded pack's gate: a rating's size at each
   Convergence is a target for him to set, and the packs' forms, the leaders' and the bosses'
-  blocks and the component tiers are filled to it (`docs/briefs/graded_tide.md`, sections 4
-  and 5). The
+  blocks and the component tiers are filled to it (`docs/briefs/foes_line.md`, sections 4
+  and 8). The
   battle whole is the open question (the brief's section 11): at their ratings a second
   battle's fights come to three fifths to nine tenths of a squad's hull, and a fight met a
   machine short costs four to six times its price. Tiers two and three are unsized, their
@@ -408,8 +412,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   (`RIFTGATE_OPENING`, `RIFTGATE_BEATS`, `RIFTGATE_LEADERS`) and lay the kit's with `--refit`
   (`sim/refit.gd`). `docs/balance.md` is the matrix of 27
   October, older than every rule since, and still prints the old aims' cells and a
-  comparison section the next run drops. Detail: `docs/briefs/numbers_pass.md`; the refit
-  brief's sections 13, 22 and 23; the bible's scale row and section 12.
+  comparison section the next run drops. Detail: `docs/briefs/foes_line.md`; the bible's
+  scale row and section 12.
 - **The battle and its map.** A battle is the defence of a long wall: a field 20 by 12, the
   wall along one edge and the rift opposite, the siege under way as it opens; MAP VIEW turns
   it (the wall at the left, the default, or at the bottom), and a pinch zooms out to the whole
@@ -446,8 +450,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   rating's count of the nearest machines, the unsealed boss first). With every fight on the
   budget it still wins a quarter of second battles at best in any domain: it fights a
   machine short, a formation then costing four to six times its price, and no dial read
-  moves it past a third (`docs/measurements.md`, 19 November; the numbers brief's section
-  11). What a battle should leave a squad with is his, by his play of a second battle. The quick campaign is an experiment (Ryan,
+  moves it past a third (`docs/measurements.md`, 19 November; `docs/briefs/foes_line.md`, section
+  8). What a battle should leave a squad with is his, by his play of a second battle. The quick campaign is an experiment (Ryan,
   28 October): no decision reads its runs, and it follows the main content and code on one
   tree, its fights built by the battle's own builders.
 - **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
@@ -579,7 +583,8 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
 
 Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 
-1. **The foes' line** (`ccr-722ca9f0-yj8na3`; `docs/briefs/numbers_pass.md`). His word of 19
+1. **The foes' line** (`docs/briefs/foes_line.md`, its one brief since 30 November; its first
+   session's branch, `ccr-722ca9f0-yj8na3`, landed whole and is gone). His word of 19
    November is done: every domain's kit and sizing at the baseline (the second battle, four
    machines; the code's ramp 1), the first battle built, the bot pricing a purge. In this
    order from here:
@@ -590,14 +595,14 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      those names the same day).
    - Every tier-one leader read again at sixty fights or more (the shaman's warband reads 33%
      at every commit back to its thirty-fight sizing), then any leader moved into its band.
-   - The graded tide (`docs/briefs/graded_tide.md`, its section 8 the order; the formation
+   - The graded tide (the brief's section 11 the order; the formation
      pass runs inside it): each value as it settles (the sends by the Convergence first)
      with its dial cut, his marks on the Meadow's table, the other domains a table at a time,
      and the leaders' and the bosses' blocks as a table once a rating's size at each
      Convergence, the target, is set.
    - His play of a second battle, which says whether the budget's shares stand (the brief's
      section 11): the fights are even across the domains, and the battle whole is tight.
-   - The tier-one bench (`docs/briefs/numbers_pass.md`, section 6): a grid for his marks since
+   - The tier-one bench (the brief's section 6): a grid for his marks since
      23 November, each find the vanilla with one thing traded, priced from the vanilla he
      settled that day; its survivors to the hangar as placeholders, then content. It brings
      tier one's slottable numbers down to the basics' (Ryan, 21 November).
@@ -621,7 +626,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
    fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
-3. **The refit pass's tail** (`docs/briefs/refit_pass.md`): his word on the first battle's
+3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
+   the to-do's refit line): his word on the first battle's
    block, his marks on the flanks' second patrols, the stock
    re-deal proper as a table in chat first, the component pass, what prices a round (parked
    on his word).
@@ -631,7 +637,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its three leftovers the to-do's
    Engine lines), so the matrix reads the engine's own numbers.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
-   next reads (the bible's pricing row); the heat session (`docs/briefs/heat_pillar.md`).
+   next reads (the bible's pricing row); the heat session (the to-do's heat line; its brief retired 30 November).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12:
    the elites' names and numbers, the compositions' partition, the escorts, roles) and the
    ramp's numbers; then his play of the clocks on the phone.
@@ -671,14 +677,16 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the
   decision, its reason and what reopens it, a quote of his only where the wording is the rule
   or sets its strength): every row that was over 300 words, 142,000 words down to 99,700, the
-  rows 439 with the decisions split out of them. Published at v0.687 on 30 November from
-  this file (the page's Version 538, from `aad2c621`: the next merge's BASE), onto v0.686
-  (Version 537, from `29b40b6e`, checked against the live page byte for byte first; a publish
+  rows 439 with the decisions split out of them. Published at v0.700 on 30 November from
+  this file (the page's Version 540, from `2ba1d396`: the next merge's BASE), onto v0.699
+  (Version 539, from `0b846880`, checked against the live page byte for byte first; a publish
   not built on the live version is refused, so a merge's base is the live page's own file):
-  the terminology line's rows of 29 November (the targeting row's sturdiest and flimsiest, the
-  riders' Resolve, Buckler Up, and the countdown's four rows in the summaries' form: no move
-  winds up in reach, the earned count, the dooms and the Pilgrim's Approach) and Every Sprite's
-  entry of 30 November. An agent can read the live page and publish in its own context, which
+  the rows main's lines wrote since 539 (the White Rhino's and the audit's structural pass's).
+  Version 539 the same day, onto 538 (v0.687, from `aad2c621`): the twelve versions main's
+  lines had written onto the file since (the White Rhino, the Cottonmouth's drum and branches,
+  the passives and the component rules to the standard, the Sprite pages) and the briefs fold's
+  pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). An
+  agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
@@ -691,7 +699,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 371 (30 November): main at
+  files from `tools/hangar_data.py`'s printed map. Version 374 (30 November): the merged tree,
+  main at `35b12928` with the briefs fold (`99ec4e3d`), four files moved: the briefs data (the
+  five briefs gone, the foes' line's in) and the chassis, vocabulary and renders files, 371's
+  again; Version 375 the same day, the Text tab's inventory from the same tree, one file.
+  `edits`, `text` and `designs` were empty. Versions 372 and 373 the same day were the fold's first
+  publish, from its tree before main's latest came in, which took 371's content back until
+  374. Version 371 (30 November): main at
   `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
   hangar", over 370: four files moved (the chassis content, the Baboon's passive in his words; the
   vocabulary content, the Paradox table line; the text inventory, with his ten passes of 30
@@ -713,9 +727,10 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   and publishes too; a compacted context has lost its views, its own publishes' included, so it
   reads the page and every file the publish replaces again first (the refusal names them).
   `build/hangar/designs.json` is one line of about 980 KB: write it indented before reading it whole.
-- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 1, 30
-  November, on his "Can you make me a marking artifact?"), made from `docs/briefs/graded_tide.md`'s
-  sections 2 and 3, `docs/briefs/numbers_pass.md`'s section 6 and content by
+- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
+  November, its source the foes' line brief; Version 1 the same day, on his "Can you make me a
+  marking artifact?"), made from `docs/briefs/foes_line.md`'s
+  sections 2, 3, 6 and 8 and content by
   `tools/pages/tide_bench_marks_page.py`, published with the `db` and `user` capabilities: the
   Meadow's eighteen packs (Agree, Change with a rating, a pace and a gate, Cut, Ask), its five
   earlier tier-one formations and patrols that no battle deals (Retire or Place), what its table
