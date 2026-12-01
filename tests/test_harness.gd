@@ -587,7 +587,7 @@ func test_a_machine_back_in_design_has_no_row_and_the_team_as_ticked_is_kept() -
 	live.free()
 
 
-## The refit pass's what-ifs are off until the environment asks (docs/briefs/refit_pass.md; the
+## The refit pass's what-ifs are off until the environment asks (git show 0031c913:docs/briefs/refit_pass.md; the
 ## model itself is content): RIFTGATE_REFIT names a spec and nothing else does. The dials that
 ## named its parts left the trials' page with their questions (Ryan, 23 November: "We can lock in
 ## the rank and file setting as 4, heat as built, top basic as built, and overheat at x1"; "barrier

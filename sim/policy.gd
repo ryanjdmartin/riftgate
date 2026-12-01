@@ -264,7 +264,7 @@ func play_round(sk: Skirmish, rerolls: bool = true) -> void:
 	_reboot_idle(sk)
 
 
-## The reboot's first play (Ryan, 13 November; docs/briefs/refit_pass.md, section 22): the
+## The reboot's first play (Ryan, 13 November; git show 0031c913:docs/briefs/refit_pass.md, section 22): the
 ## machines that owe one give their turn before any die is spent.
 ## A first cut, no weighing against the spend it gives up, so the runners still play a fight under
 ## the rule and its reads are a floor: a bot that reads the foes' picks reboots where no blow would

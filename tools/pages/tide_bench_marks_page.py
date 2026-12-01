@@ -2,12 +2,12 @@
 """The graded tide's and the tier-one bench's open marks as one page Ryan marks on (30 November:
 "Can you make me a marking artifact?", of what waits on his marks on the formation pass's line).
 
-Reads docs/briefs/graded_tide.md, its section 2 (the built numbers and whose each is: his dials
-as picks, the session's numbers Agree or Change) and its section 3 (the Meadow's packs, each
-Agree, Change with a rating, a pace and a gate, Cut or Ask); content/factions.json (each pack's
-grid, matched to the table's rows in order, and the Meadow's earlier tier-one formations and
-patrols that no battle deals, each Retire or Place); and docs/briefs/numbers_pass.md, its
-section 6 (the bench, a find a row, beside the find as built). Prints the page. The marks live in
+Reads docs/briefs/foes_line.md: its section 2 (the built numbers and whose each is: his dials
+as picks, the session's numbers Agree or Change), its section 3 (the Meadow's packs, each
+Agree, Change with a rating, a pace and a gate, Cut or Ask), its section 8's second item (what
+the table lacks) and its section 6 (the bench, a find a row, beside the find as built); and
+content/factions.json (each pack's grid, matched to the table's rows in order, and the Meadow's
+earlier tier-one formations and patrols that no battle deals, each Retire or Place). Prints the page. The marks live in
 the page's database, collection `marks`, a document an item keyed by its id (`value-sends`,
 `pack-two-mandragoras`, `old-goblin-horde`, `bench-slugthrower`): `title`, `group`, `mark`,
 `note` and `at`, and on a pack marked Change or an earlier one marked Place the `rating`, `pace`
@@ -28,8 +28,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TIDE = os.path.join(ROOT, "docs", "briefs", "graded_tide.md")
-NUMBERS = os.path.join(ROOT, "docs", "briefs", "numbers_pass.md")
+BRIEF = os.path.join(ROOT, "docs", "briefs", "foes_line.md")
 FACTIONS = os.path.join(ROOT, "content", "factions.json")
 FOES = os.path.join(ROOT, "content", "foes.json")
 DOMAIN = "meadow"
@@ -670,14 +669,13 @@ start();
 
 
 def main() -> None:
-    tide = open(TIDE, encoding="utf-8").read().splitlines()
-    numbers = open(NUMBERS, encoding="utf-8").read().splitlines()
+    brief = open(BRIEF, encoding="utf-8").read().splitlines()
     foes = {e["id"]: e for e in json.load(open(FOES, encoding="utf-8"))["entries"]}
     domain = next(e for e in json.load(open(FACTIONS, encoding="utf-8"))["entries"] if e["id"] == DOMAIN)
 
-    bs2, bs3 = blocks(section(tide, 2, TIDE)), blocks(section(tide, 3, TIDE))
-    open5 = next(t for k, t in blocks(section(tide, 5, TIDE)) if k == "ul")[1]
-    bs6 = blocks(section(numbers, 6, NUMBERS))
+    bs2, bs3 = blocks(section(brief, 2, BRIEF)), blocks(section(brief, 3, BRIEF))
+    open5 = next(t for k, t in blocks(section(brief, 8, BRIEF)) if k == "ul")[1]
+    bs6 = blocks(section(brief, 6, BRIEF))
 
     open5 = re.sub(r"^\*\*.+?\*\*\s*(\(section \d+\))?:?\s*", "", open5)
     items = pack_items(bs3, open5[:1].upper() + open5[1:], domain["compositions"], foes) \
@@ -710,8 +708,8 @@ def main() -> None:
          "more": more6, "moreTitle": "How the bench is priced"},
     ]
     packs = sum(1 for i in items if i["id"].startswith("pack-"))
-    meta = ("%d rows \u00b7 %d packs, %d of the tide\u2019s numbers, %d finds \u00b7 from docs/briefs/graded_tide.md (sections 2 and 3), "
-            "docs/briefs/numbers_pass.md (section 6) and content"
+    meta = ("%d rows \u00b7 %d packs, %d of the tide\u2019s numbers, %d finds \u00b7 from docs/briefs/foes_line.md (sections 2, 3, 6 and 8) "
+            "and content"
             % (len(items), packs, sum(1 for i in items if i["sec"] == "tide"), sum(1 for i in items if i["id"].startswith("bench-") and i["id"] != "bench-equipment")))
     def js(v):
         return json.dumps(v, ensure_ascii=False).replace("<", "\\u003c")
