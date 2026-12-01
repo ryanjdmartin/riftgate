@@ -980,6 +980,20 @@
      "alt": "musk_ox, rear"
     }
    ]
+  },
+  "siege_battery": {
+   "when": "Its model as it stands, 1 December.",
+   "note": "The siege battery's first pictures on the page: its committed model, the fourth look round built (30 November), bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "images": [
+    {
+     "file": "siege_battery/siege_battery_front.png",
+     "alt": "siege_battery, front"
+    },
+    {
+     "file": "siege_battery/siege_battery_rear.png",
+     "alt": "siege_battery, rear"
+    }
+   ]
   }
  }
 }
