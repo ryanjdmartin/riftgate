@@ -651,10 +651,10 @@
    "id": "aftershocked",
    "category": "status",
    "name": "Aftershock",
-   "codex": "Hit By Weapon: Take another hit equal to 2 damage per stack of Aftershock.\nTurn End: Remove Aftershock.",
+   "codex": "Hit By Weapon: Take another hit for 2 damage per stack ({N}).\nTurn End: Remove all Aftershock.",
    "status": "implemented",
    "design": {
-    "holes": "Ryan, 30 November: \"Aftershock (Debuff): / When Hit: Take another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock.\"; his event the same day: \"hit by weapon works, i want it to synergize with other hit effects\". Engine id aftershocked, since the keyword holds aftershock. The extra hit is a hit no use makes (the Sprite's Brittle, a Barrier and its Armour meet it), so it sets off no Aftershock, Shock or Cryo of its own; a Ricochet's hit is the Frame's and brings none. The text is his; the standard would write its per-stack sum ({N}) and Remove all Aftershock, his to take or leave.",
+    "holes": "Ryan, 30 November: \"Aftershock (Debuff): / When Hit: Take another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock.\"; his event the same day: \"hit by weapon works, i want it to synergize with other hit effects\". Engine id aftershocked, since the keyword holds aftershock. The extra hit is a hit no use makes (the Sprite's Brittle, a Barrier and its Armour meet it), so it sets off no Aftershock, Shock or Cryo of its own; a Ricochet's hit is the Frame's and brings none. The text is his, put to the standard on his word of 1 December (\"fix my rule writings if need be\"): a hit for its number, its per-stack sum ({N}) and Remove all Aftershock, his \"another hit\" kept.",
     "table": {
      "kind": "debuff",
      "on": "foe",
