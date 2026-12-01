@@ -443,3 +443,7 @@ to get killed while it charges up." Asked: "At 0 isn't used anywhere else? How d
 declare such an event?" It was not: rule 10's form is "At N stacks", so every count says "At 0
 stacks:". Built: the climbs back (Aloft's After Hit), the Jump Aloft with them, the Balloon's
 Countdown, and the stun and the Disrupt at 0 said apart (none lands on the Tyrant then).
+
+**1 December, on the page** (Version 28). Rules 42 and 43, Claude's leans for the passives', the
+steps' and the module rules' forms and for a component's rule, both marked agree, with no note;
+both settled. The page held nothing else open.
