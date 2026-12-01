@@ -158,8 +158,8 @@ document's job and every command are in `README.md`.
   should be the place for holistic learning ... It also spoils hidden or undiscovered content";
   the bible's row): 47 entries from 119, each keyword that lays a status renamed for it and merged into its entry (his "merge the 'one thing listed twice'", "rename them all": Corrupted, Exposed, Jammed, Sapped, Scorched, Shocked, Suppressed; Invert and Swallow keep theirs, his word), the die's keyword names read from the vocabulary;
   a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
-  kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. Not
-  yet on the hangar. The Macaque's chips and text wait for his play (the to-do). Then the retired
+  kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. On
+  the hangar since Version 376. The Macaque's chips and text wait for his play (the to-do). Then the retired
   texts swept on his "find anything else hanging around that's been retired" (30 November): the
   Immune tip gone, Sealed's Cooling line out, the Ammit's kept codex row reading its tip, the Muzzle
   Velocity Booster and the Tactical Databank back in design (`status: planned`), the engine's own
@@ -713,11 +713,16 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 374 (30 November): the merged tree,
-  main at `35b12928` with the briefs fold (`99ec4e3d`), four files moved: the briefs data (the
-  five briefs gone, the foes' line's in) and the chassis, vocabulary and renders files, 371's
-  again; Version 375 the same day, the Text tab's inventory from the same tree, one file.
-  `edits`, `text` and `designs` were empty. Versions 372 and 373 the same day were the fold's first
+  files from `tools/hangar_data.py`'s printed map. Version 376 (1 December): main at `20b4016`,
+  on Ryan's "Yes" to land and republish, over 375 (30 November: 374 the merged tree, main at
+  `35b12928` with the briefs fold, `99ec4e3d`, and 375 its Text tab): eight files moved, the page
+  and seven data files, carrying the keywords list trimmed to the shared words and merged, the
+  keywords renamed for their statuses (the vocabulary, the Echidna's step, the Pilgrim's codex),
+  the engine's own concepts and the code's status lines out of the Text tab, the two modules in
+  design (the Muzzle Velocity Booster and the Tactical Databank), the two passed texts to rule 16
+  (the Enforcer's Suppressed line and Invert's tip), the briefs data's stamp alone, and the page's
+  summary words in the game's own, its code card gone. `edits`, `text` and `designs` were empty.
+  Versions 372 and 373 (30 November) were the fold's first
   publish, from its tree before main's latest came in, which took 371's content back until
   374. Version 371 (30 November): main at
   `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
