@@ -7,13 +7,22 @@ extends TestCase
 ## vocabulary, never written here, so a rename moves the tests with it.
 
 
-## The terms the keywords list shows, as it shows them (PauseMenu.glossary).
+## The terms the keywords list shows, as it shows them (PauseMenu.glossary): each entry's, and the
+## keywords listed with the status they lay.
 func _listed(db: ContentDB) -> Array[String]:
 	var out: Array[String] = []
 	for kind in PauseMenu.glossary(db):
 		for e in kind["entries"]:
 			out.append(str(e[2]))
+			for kw in e[3]:
+				out.append(str(kw))
 	return out
+
+
+## A term the list leaves out (its vocabulary's `glossary` false): its tip kept, the list's alone.
+func _out(db: ContentDB, id: String) -> bool:
+	var g = db.vocabulary.get(id, {}).get("glossary", null)
+	return g is bool and not g
 
 
 ## The ids Glyphs.draw has an arm for, read off its source: any other draws a bare square.
@@ -44,7 +53,7 @@ func _word(r: EntryReadout, text: String) -> Dictionary:
 func test_every_term_the_list_shows_has_its_row_and_only_they() -> void:
 	var db := ContentDB.load_default()
 	var listed := _listed(db)
-	assert_true(listed.size() > 50, "the keywords list holds its terms")
+	assert_true(listed.size() > 40, "the keywords list holds its terms")
 	for id in listed:
 		assert_true(Terms.has(id), "%s, in the keywords list, has its icon and its colour" % id)
 	for k in Terms.ALIASES.keys():
@@ -53,18 +62,91 @@ func test_every_term_the_list_shows_has_its_row_and_only_they() -> void:
 		assert_true(Terms.TABLE.has(str(Terms.ENTRY_MARKS[k])), "an entry's %s mark reads as a term the table holds" % k)
 	for id in Terms.TABLE.keys():
 		assert_true(db.vocabulary.has(str(id)), "%s is a vocabulary term" % id)
-		assert_true(listed.has(str(id)) or str(db.vocabulary[str(id)].get("status", "")) != "implemented", "%s shows in the list" % id)
-	# Every reach, keyword, rule and status the engine runs is listed; of the foes' words, the move
-	# keywords the table carries, never the engine's own (the table has no row for them).
+		assert_true(listed.has(str(id)) or _out(db, str(id)) or str(db.vocabulary[str(id)].get("status", "")) != "implemented", "%s shows in the list, or says why not" % id)
+	# Every term the engine runs is listed, but those the list leaves out (Ryan, 30 November: "The
+	# glossary should be the place for holistic learning"), and every one is a tip a word or a chip
+	# opens: the engine's own concepts are a tutorial's or a help guide's, never a term (1 December:
+	# "It's stuff for a tutorial or help guide, not for tips").
 	for id in db.vocabulary.keys():
 		var e: Dictionary = db.vocabulary[id]
-		if str(e.get("status", "")) == "implemented" and str(e.get("category", "")) in ["reach", "keyword", "component_property", "status"]:
-			assert_true(listed.has(str(id)), "%s, a %s, is listed" % [id, e.get("category", "")])
+		if str(e.get("status", "")) == "implemented" and PauseMenu.GLOSSARY.any(func(k: Array) -> bool: return str(k[0]) == str(e.get("category", ""))):
+			assert_true(listed.has(str(id)) or _out(db, str(id)), "%s, a %s, is listed or says why not" % [id, e.get("category", "")])
+			assert_true(Terms.has(str(id)), "%s, a %s, is a term a word or a chip opens" % [id, e.get("category", "")])
 	var foes := 0
 	for id in listed:
 		if str(db.vocabulary[id].get("category", "")) == "foe":
 			foes += 1
-	assert_true(foes >= 8, "the foes' move keywords have a heading of their own")
+	assert_true(foes >= 2, "the foes' move keywords have a heading of their own")
+
+
+## The list is for holistic learning, never every mechanic (Ryan, 30 November: "It also spoils
+## hidden or undiscovered content - finding a new chassis should be exciting"): a term it leaves
+## out keeps its tip, which its chip and its name still open; a keyword that lays a status is
+## listed in that status's entry, after its lines, as the engine pairs them.
+func test_the_list_leaves_a_pieces_own_terms_out_and_lists_a_keyword_with_its_status() -> void:
+	var db := ContentDB.load_default()
+	var listed := _listed(db)
+	var left := 0
+	for id in db.vocabulary.keys():
+		if _out(db, str(id)):
+			left += 1
+			assert_false(listed.has(str(id)), "%s, left out, is not listed" % id)
+			if Terms.has(str(id)) and not Terms.UNMATCHED.has(str(id)):
+				assert_false(str(Terms.entry(str(id), db)["codex"]).is_empty(), "%s keeps its tip" % id)
+	assert_true(left > 0, "the list leaves terms out")
+	for k in Face.KEYWORD_STATUS.keys():
+		var kw: String = Face.KEYWORD_NAMES[k]
+		var term := Terms.of_status(str(Face.KEYWORD_STATUS[k]))
+		if not _out(db, kw) and not _out(db, term):
+			assert_eq(db.vocabulary[kw].get("glossary", null), term, "%s is listed with %s, the status it lays" % [kw, term])
+	var held := 0
+	for kind in PauseMenu.glossary(db):
+		var names: Array = []
+		for e in kind["entries"]:
+			names.append(str(e[0]))
+			var lines := str(e[1]).split("\n")
+			var at := 0
+			for kw in e[3]:
+				held += 1
+				assert_eq(str(db.vocabulary[kw]["glossary"]), str(e[2]), "%s sits in its status's entry" % kw)
+				# One name for both, fully merged (Ryan, 30 November: "rename them all. Then the entries
+				# can be fully merged in the glossary"): the keyword wears the status's name, and its
+				# lines come first, then the status's own.
+				assert_eq(db.term_name(str(kw)), str(e[0]), "%s wears the name of the status it lays" % kw)
+				for kl in Templates.with_self(str(db.vocabulary[kw]["codex"]), {"self": Templates.say("self.none")}).split("\n"):
+					assert_eq(lines[at], kl, "%s's line on top of %s's entry" % [kw, e[0]])
+					at += 1
+			if not (e[3] as Array).is_empty():
+				assert_eq("\n".join(lines.slice(at)), Templates.with_self(str(db.vocabulary[str(e[2])]["codex"]), {"self": Templates.say("self.none")}), "then %s's own lines" % e[0])
+		var sorted := names.duplicate()
+		sorted.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+		assert_eq(names, sorted, "%s runs in its names' order" % kind["title"])
+	assert_true(held > 0, "a keyword sits in its status's entry")
+	# On a fresh load: a keyword folded onto a listed status shows in that entry, never apart, and a
+	# status the vocabulary leaves out leaves the list.
+	var fresh := ContentDB.new()
+	fresh.load_dir(ContentDB.DIR)
+	var status_id := ""
+	var keyword_id := ""
+	for id in fresh.vocabulary.keys():
+		var e: Dictionary = fresh.vocabulary[id]
+		if str(e.get("status", "")) != "implemented" or e.has("glossary") or not Terms.has(str(id)):
+			continue
+		if status_id.is_empty() and str(e.get("category", "")) == "status":
+			status_id = str(id)
+		elif keyword_id.is_empty() and str(e.get("category", "")) == "keyword":
+			keyword_id = str(id)
+	assert_false(status_id.is_empty() or keyword_id.is_empty(), "a listed status and keyword to try")
+	fresh.vocabulary[keyword_id]["glossary"] = status_id
+	var found := false
+	for kind in PauseMenu.glossary(fresh):
+		for e in kind["entries"]:
+			assert_false(str(e[2]) == keyword_id, "the folded keyword is not listed apart")
+			if str(e[2]) == status_id:
+				found = (e[3] as Array).has(keyword_id)
+	assert_true(found, "the folded keyword sits in its status's entry")
+	fresh.vocabulary[status_id]["glossary"] = false
+	assert_false(_listed(fresh).has(status_id), "a status left out leaves the list")
 
 
 func test_a_term_draws_a_real_icon_in_a_meaning_never_a_hud_preset() -> void:
@@ -105,9 +187,10 @@ func test_shown_text_cuts_out_its_terms() -> void:
 	assert_true(found.has(spread + " 2"), "with its number")
 	if _name("brittled") == brittle:
 		assert_eq(found[brittle], ["brittle", "brittled"], "a name two terms share: the keyword's, then its status's")
-	var verb: String = Terms.verb_forms(_name("suppress"))[0]
+	var verb: String = Terms.verb_forms(_name("disrupt"))[0]
 	var segs := Terms.split("It %s the foe." % verb)
-	assert_true(segs.size() == 3 and (segs[1]["terms"] as Array).has("suppress"), "a keyword's verb form (%s)" % verb)
+	assert_true(segs.size() == 3 and (segs[1]["terms"] as Array).has("disrupt"), "a keyword's verb form (%s)" % verb)
+	assert_eq(Terms.verb_forms(_name("suppress")), [] as Array[String], "a keyword named for the status it lays takes no verb form (%s)" % _name("suppress"))
 	assert_true((Terms.split(spread.to_lower() + " it")[0]["terms"] as Array).is_empty(), "a word in lower case is no term")
 	# A name that holds a term's word (a component's, a foe's) is no term there, unless the
 	# name is a term's own.
@@ -158,7 +241,7 @@ func test_a_term_reads_bold_in_its_colour_with_its_icon() -> void:
 
 func test_a_tap_on_a_term_opens_its_entry_and_a_tap_off_it_falls_through() -> void:
 	var r := EntryReadout.new()
-	var name := _name("shocked")
+	var name := _name("barrier")   # a status no keyword shares its name with, so the tap opens it alone
 	r.set_lines([EntryReadout.prose_line("A plain start, then %s." % name)], 400.0)
 	assert_eq(r._hits.size(), 1, "one term to tap")
 	var at: Vector2 = (r._hits[0]["rect"] as Rect2).get_center()
@@ -175,8 +258,8 @@ func test_a_tap_on_a_term_opens_its_entry_and_a_tap_off_it_falls_through() -> vo
 	release.position = at + Vector2(3.0, 2.0)
 	r._gui_input(release)
 	var tip := KeywordTip.current()
-	assert_true(tip != null and tip.terms == ["shocked"], "the tap opens its tip")
-	var codex := str(Terms.entry("shocked")["codex"])
+	assert_true(tip != null and tip.terms == ["barrier"], "the tap opens its tip")
+	var codex := str(Terms.entry("barrier")["codex"])
 	assert_true(tip != null and tip.text().contains(name) and tip.text().contains(codex.substr(0, 24)), "its name over its line from the keywords list")
 	# A term in the tip opens its own in its place.
 	var brittle := _name("brittle")
@@ -202,11 +285,33 @@ func test_the_keywords_list_heads_each_term_with_its_icon_in_its_colour() -> voi
 		if c is EntryReadout:
 			var l: Dictionary = (c as EntryReadout).lines[0]
 			if str(l.get("style", "")) == "term":
-				heads += 1
 				var w := _word(c, str(l["text"]).split(" ")[0])
 				assert_eq(w.get("ink"), Terms.colour(str(l["term"])), "%s in its colour" % l["text"])
-	assert_eq(heads, _listed(ContentDB.load_default()).size(), "a head a term")
+			for each in (c as EntryReadout).lines:
+				if str((each as Dictionary).get("style", "")) == "term":
+					heads += 1   # one an entry: a keyword merged into its status's has none of its own
+	var entries := 0
+	for kind in PauseMenu.glossary(ContentDB.load_default()):
+		entries += (kind["entries"] as Array).size()
+	assert_eq(heads, entries, "a head an entry")
 	menu.free()
+
+
+## A full stop glued to a term never starts a row alone (the keywords list's Jammed, 30 November):
+## it hangs past the edge instead, at any width.
+func test_a_full_stop_after_a_term_never_wraps_alone() -> void:
+	var line := "Resolve: The component shown by each Frame hit gains Jammed. Then Brittle, then Exposed."
+	for width in range(160, 640, 4):
+		var r := EntryReadout.new()
+		r.set_lines([EntryReadout.prose_line(line, 17)], float(width))
+		var starts := {}
+		for w in r._words:
+			var top := float(w["top"])
+			if not starts.has(top) or float(w["x"]) < float(starts[top]["x"]):
+				starts[top] = w
+		for top in starts.keys():
+			assert_false(EntryReadout._is_punctuation(str(starts[top]["text"])), "no row starts with %s at width %d" % [starts[top]["text"], width])
+		r.free()
 
 
 ## The keywords list files every status by what it is to its unit (Ryan, 9 November), and a term's
@@ -225,8 +330,8 @@ func test_the_keywords_list_files_the_statuses_by_buff_debuff_and_ability() -> v
 			elif title.begins_with("ABILITIES"):
 				assert_eq(what, "ability", "%s under ABILITIES is an ability" % e[0])
 			seen[title.split(" ")[0]] = true
-	for t in ["BUFFS", "DEBUFFS", "ABILITIES"]:
-		assert_true(seen.has(t), "a heading for the %s" % t.to_lower())
+	for t in ["BUFFS", "DEBUFFS"]:
+		assert_true(seen.has(t), "a heading for the %s" % t.to_lower())   # the abilities' too, while the list holds one: today each is a piece's own (30 November)
 	assert_true(str(Terms.entry("overcharged", db)["heading"]).begins_with("BUFF"), "a buff's tip says so")
 	assert_true(str(Terms.entry("ablating", db)["heading"]).begins_with("DEBUFF"), "and a debuff's")
 	assert_true(str(Terms.entry("sealed", db)["heading"]).begins_with("ABILITY"), "and an ability's")

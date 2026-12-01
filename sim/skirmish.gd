@@ -148,8 +148,7 @@ class Lays:
 	var payload := {}                  # what a mark with a payload carries: a Mine's riders
 	var landed: Effects.Modifier = null   # the modifier the last lay stood up, for a mark that carries more
 	var queued: Array[Callable] = []   # a use's riders, in the order its hits earned them
-	var gained := {}                   # Sprite -> {status: what it gained}: the line
-	var applied := {}                  # Sprite -> {status: [what each lay that gained it gained]}: an application a lay, the Paradox's count
+	var gained := {}                   # Sprite -> {status: what it gained}: the line, and the Paradox's count (a status a Sprite, an application)
 	var turned := {}                   # Sprite -> [status]: what its Ward turned away
 	var webbed: Array[Foe] = []        # the Sprites a web caught, for its line
 	var told_shut := {}                # the Sprites a condition turned a keyword from, told once
@@ -4961,45 +4960,9 @@ func lay_gain(foe: Foe, sid: String, n: int, through_ward := false, spent := fal
 ## lock's Suppress where its Enforcer is on the target. The bot's read of what a use lays on its target
 ## and feeds a Paradox, held to what lands (tests/test_lays.gd).
 func use_gains(ms: MechState, f: Face, target: Foe) -> Dictionary:
-	var reads := _use_reads(ms, f, target)
-	if reads.is_empty():
-		return {}
-	var laid: Dictionary = reads[0]
-	var out := {}
-	for sid in laid.keys():
-		var got := lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, bool(reads[2]) and sid == "shocked")
-		if got > 0:
-			out[sid] = got
-	return out
-
-
-## The applications a use makes on its target, read ahead (status -> its lays that would gain it: a
-## lay an application, the Pocket Paradox's count since 30 November): each hit's riders a lay apiece
-## (hit_marks, as use_gains reads them), the Mine its machine leaves, the drill's mark and the lock's
-## Suppress one each. A mark that counts once gains on its first lay alone, and nothing lands where
-## lay_gain reads none (its Ward). Held to what lands (tests/test_lays.gd).
-func use_applications(ms: MechState, f: Face, target: Foe) -> Dictionary:
-	var reads := _use_reads(ms, f, target)
-	if reads.is_empty():
-		return {}
-	var laid: Dictionary = reads[0]
-	var apps: Dictionary = reads[1]
-	var out := {}
-	for sid in apps.keys():
-		if lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, bool(reads[2]) and sid == "shocked") <= 0:
-			continue
-		out[sid] = 1 if Effects.counts_once(str(sid)) else int(apps[sid])
-	return out
-
-
-## What a use lays on its target, ahead of its landing, for use_gains and use_applications: [the
-## stacks of each status its lays bring (status -> stacks), the lays that bring each (status -> lays),
-## whether a weapon's hit on the target spends its Shock first]; empty for no use at a Sprite.
-func _use_reads(ms: MechState, f: Face, target: Foe) -> Array:
 	var laid := {}
-	var apps := {}
 	if f == null or target == null or not f.is_attack():
-		return []
+		return {}
 	var rf := Effects.landing_face(ms.unit, f, target)
 	var passive := Effects.laid_statuses(ms.unit, f, target)
 	var doubled := Effects.stack_multiplier(ms.unit, f, target)
@@ -5025,23 +4988,23 @@ func _use_reads(ms: MechState, f: Face, target: Foe) -> Array:
 				_:
 					n = 1 if Effects.counts_once(sid) else (int(m["n"]) + Effects.extra_stacks(ms.unit, sid, heat)) * doubled
 			laid[sid] = int(laid.get(sid, 0)) + n
-			if n > 0:
-				apps[sid] = int(apps.get(sid, 0)) + 1
 		first = false
 	var mine := Effects.mine_damage(ms.unit)
 	if mine > 0 and target.rank >= 0:
 		laid["mine"] = int(laid.get("mine", 0)) + mine   # one Mine a spend on its target (_lay_mine)
-		apps["mine"] = int(apps.get("mine", 0)) + 1
 	var burrow := Effects.burrow_rule(ms.unit)
 	if not burrow.is_empty() and f.component == str(burrow.get("piece", "")):
 		var drill := str(Effects.momentum_of(ms.unit, f)["status"])
 		laid[drill] = int(laid.get(drill, 0)) + 1   # the drill's mark (_drill)
-		apps[drill] = int(apps.get(drill, 0)) + 1
 	if f.drone_suppress and drone_of(ms) == target and reaches(ms, target):
 		laid["suppressed"] = int(laid.get("suppressed", 0)) + 1   # the lock's Resolve on the Sprite its Enforcer is on (_drone_suppress)
-		apps["suppressed"] = int(apps.get("suppressed", 0)) + 1
 	var aimed := not f.is_debuff() and f.reach != Face.Reach.EVERY_FOE   # a weapon's hit on its target spends its Shock first
-	return [laid, apps, aimed]
+	var out := {}
+	for sid in laid.keys():
+		var got := lay_gain(target, str(sid), int(laid[sid]), f.ignores_ward, aimed and sid == "shocked")
+		if got > 0:
+			out[sid] = got
+	return out
 
 
 ## A use's riders landing at its Resolve (Ryan, 3 November: "a multi-hit weapon with Shock would
@@ -5117,11 +5080,6 @@ static func _gained(lays: Lays, foe: Foe, sid: String, n: int) -> void:
 	var got: Dictionary = lays.gained.get(foe, {})
 	got[sid] = int(got.get(sid, 0)) + n
 	lays.gained[foe] = got
-	var applied: Dictionary = lays.applied.get(foe, {})
-	var each: Array = applied.get(sid, [])
-	each.append(n)
-	applied[sid] = each
-	lays.applied[foe] = applied
 
 
 ## A source's lays told and counted, once, as it ends: what each Sprite gained (`by`'s line, one a
@@ -5140,12 +5098,10 @@ func _close_lays(lays: Lays) -> void:
 			var caught := web_catch(foe)
 			log.append("%s webs %s: it bursts as the round ends%s" % [lays.by, foe.display_name, "" if caught == null else ", on it and %s" % caught.display_name])
 	_tell_turned(lays.turned)
-	for foe in lays.applied.keys():
-		for sid in lays.applied[foe]:
-			for n in lays.applied[foe][sid]:
-				_foe_gained_status(foe, sid, int(n))
+	for foe in lays.gained.keys():
+		for sid in lays.gained[foe]:
+			_foe_gained_status(foe, sid, int(lays.gained[foe][sid]))
 	lays.gained.clear()
-	lays.applied.clear()
 	lays.turned.clear()
 	lays.webbed.clear()
 
@@ -5731,7 +5687,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# A foe's Barrier (28 October, the Waste's burrow by lean): the next weapon blow it
 			# takes deals nothing, its riders landing; a debuff pops nothing; it goes as its next
 			# turn starts if nothing pops it (the foes' turn opening, the end of the player's).
-			Effects.stack(f, Effects.foe_barrier(), Effects.SKIRMISH, "foe:" + f.content_id, 1)
+			Effects.stack(f, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 			log.append("%s: %s, the next weapon blow on it deals nothing" % [f.display_name, str(a.get("name", "shelters"))])
 		"ward_all":
 			# A sanctuary (28 October, the Marsh's by lean): a Ward on every foe on the field,
@@ -5739,7 +5695,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# lands, Suppressed excepted, and the damage does.
 			var warded := 0
 			for other in own_side(f):
-				Effects.stack(other, Effects.foe_ward(), Effects.SKIRMISH, "foe:" + f.content_id, 1)
+				Effects.stack(other, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 				warded += 1
 			log.append("%s: %s, %d of its own warded against the team's marks" % [f.display_name, str(a.get("name", "hallows")), warded])
 		"prime":
@@ -5749,7 +5705,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var primed := 0
 			for other in own_side(f):
 				if other != f:
-					Effects.stack(other, Effects.primed_foe(), Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
+					Effects.stack(other, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
 					primed += 1
 			log.append("%s: %s, %d Primed ×%d" % [f.display_name, str(a.get("name", "stokes")), primed, maxi(1, value)])
 		"regenerate":
@@ -6801,7 +6757,7 @@ func needler_of(sid: String) -> MechState:
 func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
 	var rule := Effects.needle_rule(ms.unit)
 	var sid := str(rule["status"])
-	var spec := Effects.needle_spec(rule, ms.unit.display_name)
+	var spec := Effects.needle_spec(rule)
 	var laid := 0
 	for i in range(n):
 		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_OWN, -1, through_ward) == null:
@@ -6976,12 +6932,14 @@ func _tell_turned(turned: Dictionary) -> void:
 		log.append("%s's Ward turns away %s" % [foe.display_name, ", ".join(names)])
 
 
-## A Sprite has just gained a status, one lay of it (an application: _close_lays calls this once a lay
-## that gained, `n` what that lay gained): every live machine's on_foe_status passive answers. The
-## Baboon's Pocket Paradox, a meter since 10 October (Ryan, 30 November: "When any Sprite gains one or
-## more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox"): a debuff
-## gained feeds it a Paradox however many stacks the lay gained, deepened like any status its machine
-## applies, and at its count the Sprite is Suppressed and the Paradox clears. Neither Paradox nor
+## A Sprite has just gained a status from a source, as the source closes (an application: _close_lays
+## calls this once a status a Sprite, `n` what the source gained it): every live machine's on_foe_status
+## passive answers. The Baboon's Pocket Paradox, a meter since 10 October (Ryan, 30 November: "When any
+## Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1
+## Paradox"; "based on the timing of status application in resolve, even a multi hit weapon should only
+## grant one paradox per status, not per hit"): a debuff a source gained it feeds it one Paradox however
+## many hits or stacks brought it, deepened like any status its machine applies, and at its count the
+## Sprite is Suppressed and the Paradox clears. Neither Paradox nor
 ## Suppressed feeds it, from any source, so the trip never feeds itself. Numbed is a buff a Purge
 ## lowers and nothing else touches (2 November). A felled Sprite's gains count too.
 func _foe_gained_status(foe: Foe, status_id: String, n: int = 1) -> void:

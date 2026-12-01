@@ -13493,7 +13493,9 @@ Alone, every cell of the win, rounds and cost tables is the same: the Baboon's o
 each (the Redshift Emitter's Sap 1) and it lays no stun, so applications and stacks count alike. In
 the squad 12 of 101 win cells moved, none by 20 points, and the pick share stands within a point.
 Read: the squad stands level; the meter fills slower where an ally's riders stack, and the count is
-the numbers pass's.
+the numbers pass's. This run counted a weapon's hits each their own; the same day Ryan ruled one a
+status a use, however many hits ("based on the timing of status application in resolve"), which
+the Baboon alone meets the same way (its Sap is one hit).
 
 ## 30 November: the audit's structural pass, by the trace
 
