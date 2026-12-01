@@ -195,7 +195,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1629 tests, 412,316 checks, green on Godot 4.8-beta4 (30 November, the audit's structural pass and the Pocket Paradox counting applications). The runner fails a run
+- Tests: 1634 tests, 412,384 checks, green on Godot 4.8-beta4 (1 December, the White Rhino's Warden and Peacekeeper). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -624,7 +624,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
    the to-do's refit line): his word on the first battle's

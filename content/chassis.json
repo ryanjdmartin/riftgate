@@ -730,7 +730,67 @@
      }
     ]
    },
-   "flavour": ""
+   "flavour": "",
+   "branches": [
+    {
+     "id": "warden",
+     "name": "Warden",
+     "design": {
+      "notes": "Ryan, 1 December, on the session's split of 30 November (Warden and Overwatch): \"Warden 1: When an Inverted Sprite attacks, it loses 2 HP. Warden 2: All Frames can target and damage Inverted Sprites.\" Then, of the two holes: \"Warden 1 -> Damage it after.\" (the toll after the attack has landed and resolved, never before it); \"Warden 2 -> Yes, its changing the Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites.'\" (every Frame's riders and marks land on it too, its own side still shut out). Each step rides the field its machine lays (Skirmish._dress_field). The direction's name is the session's of 30 November, his to keep."
+     },
+     "steps": [
+      {
+       "description": "When an Inverted Sprite attacks, it loses 2 HP.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "field_toll",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "description": "All Frames can target and damage Inverted Sprites.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "open_field"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "peacekeeper",
+     "name": "Peacekeeper",
+     "design": {
+      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. The reboot's Suppress is the lock's Resolve Suppress (Skirmish._drone_suppress); the round end's hit is a hit no use makes and its Exposed lands at exactly 1, so it holds through the next player turn."
+     },
+     "steps": [
+      {
+       "description": "Reboot: The Enforcer Suppresses its target.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "reboot_enforcer"
+        }
+       ]
+      },
+      {
+       "description": "Round End: The Enforcer hits its target for 2 and applies 1 Exposed.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "enforcer_round_end",
+         "value": 2,
+         "status": "exposure",
+         "stacks": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "prairie_dog",

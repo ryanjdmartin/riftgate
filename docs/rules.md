@@ -161,7 +161,16 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
-  form and an immunity (its drill, below). A direction may be back in design, a planned draft:
+  form and an immunity (its drill, below). The White Rhino's, a tier one's: Warden, on its field,
+  each step riding the field the machine lays so a field laid before the step keeps its own: a
+  Sprite the field holds loses 2 HP after each attack it makes, once the attack has landed and its
+  Resolve is done, off its HP alone; then the field shuts out the Sprite's own side alone ("Cannot be
+  targeted, damaged, or affected in any way by other Sprites"), so every Frame targets it, hits it
+  and lays on it, while it still picks its machine alone and its blows still land halved on that
+  machine alone. Peacekeeper, on its Drone: its reboot Suppresses the Sprite its Enforcer is on, as
+  the lock's Resolve does; then, as each round ends, its Enforcer hits that Sprite for 2, a hit no use
+  makes, and lays exactly 1 Exposed, which holds through the next player turn (a Ward turning the
+  Exposed and never the hit). A direction may be back in design, a planned draft:
   kept in content, its depth and its steps' effects unchecked against the engine, and never
   offered.
 - **No recovery on the die**: a component is a weapon or equipment. No stock die holds a
@@ -240,7 +249,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    ends with its ticks and its Golden losing a stack, its action done or lost.
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
-   Swallowed, a web on a foe bursts (the Web Bomb, below), and a
+   Swallowed, a web on a foe bursts (the Web Bomb, below), a Peacekeeper's Enforcer hits its
+   Sprite and lays its Exposed (Branches, above), and a
    machine whose own attack killed in the round fires what its passive grants for it (the
    Ammit's flare). Nothing ticks or halves here.
 7. A part due to grow back does, in its corpse's slot (below). Next round.
@@ -261,7 +271,8 @@ landed, lost to a stun or skipped.
   cost; Numbed loses a stack, or lands on a foe that lost this turn to a stun; Golden loses a
   stack, and a foe that went gold this turn gains it after.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
-  stack and a swallow taken this round lands after, a web bursts, and last Volatile Gas turns
+  stack and a swallow taken this round lands after, a web bursts, a Peacekeeper's Enforcer
+  strikes, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
 - **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
@@ -955,7 +966,8 @@ On a machine:
   other's reach, so a second White Rhino's field cannot land on it. The field breaks when its
   machine leaves the fight, wrecked or Swallowed, and when one of the two is Phased and the other
   is not, whichever of them changed; a lock across such a difference lays nothing. What the Sprite
-  already carries is its own and acts on it as ever. A Ward turns it away. On the screen it is light from
+  already carries is its own and acts on it as ever. A Ward turns it away. Its machine's Warden
+  steps ride it: a toll after each attack, and the opening to every Frame (Branches, above). On the screen it is light from
   the machine's prongs, an arm from each joining ahead of it and one beam on to the Sprite, a ring round
   the Sprite, the machine's turret held on the Sprite while it holds, its hull free to turn under it.
 - **The Enforcer** (the White Rhino's Drone, its passive): every weapon it uses on a Sprite moves
@@ -967,7 +979,9 @@ On a machine:
   and nothing where the Enforcer is docked or on a Sprite its machine cannot reach. One of the
   team's marks: a Ward keeps it off, the Enforcer staying where it was, and a Cleanse that reaches
   its Sprite knocks it off (on a Sprite the field holds, its own Cleanse alone). Its machine
-  Swallowed, it stays on its Sprite.
+  Swallowed, it stays on its Sprite. Its machine's Peacekeeper steps add its reboot's Suppress and
+  its round end's hit and Exposed (Branches, above); on the screen each sparks across as the lock's
+  Suppress does.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as

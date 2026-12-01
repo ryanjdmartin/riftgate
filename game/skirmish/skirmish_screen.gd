@@ -4343,6 +4343,8 @@ func _do_reboot(i: int) -> bool:
 		return false
 	_flush_blows()   # whatever of the last spend is still landing lands first
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
+	var hushed_on := sk.drone_of(sk.mechs[i])   # the Sprite a Peacekeeper's reboot Suppresses
+	var hushed_before := hushed_on != null and hushed_on.is_suppressed()
 	if not sk.reboot_mech(i):
 		return false
 	_close_pop()
@@ -4351,6 +4353,8 @@ func _do_reboot(i: int) -> bool:
 		_refresh()
 		return true
 	Sound.play("vent")
+	if _enforcers != null and hushed_on != null and not hushed_before and hushed_on.is_suppressed():
+		_enforcers.zap(i, 0.1)   # Peacekeeper I: the reboot's Suppress rings sparks across as the lock's does
 	if sealed_before and not Effects.is_sealed(sk.mechs[i].unit):
 		_form_shift_at(0.0, i, false)   # a reboot opens a sealed machine: its shell bursts as the die drops
 	if is_inside_tree():
@@ -4529,6 +4533,10 @@ func _end_turn_now() -> void:
 			return
 		_refresh()
 		_acquire_intents()
+		# Peacekeeper II: each Enforcer that struck as the round ended sparks across to its Sprite.
+		if _enforcers != null:
+			for k in sk.enforcer_struck:
+				_enforcers.zap(k, 0.05)
 		# A foe that got back up in the enemy's turn falls on screen, then stands again.
 		var rose := 0
 		for foe in readied.keys():

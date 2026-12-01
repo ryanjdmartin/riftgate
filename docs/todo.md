@@ -175,7 +175,7 @@ pieces, so each stands on the footing in the first line.
 
 **The tier-one fronts** (Minerva's frees the Polar Bear to tier two; an Aphelion tier one frees the Baboon):
 
-- [ ] The White Rhino's branches, a tier two's pick, and its numbers once the runner reads it (built 30 November; the bible's White Rhino row)
+- [ ] The White Rhino's numbers once the runner reads it, its branches' among them (built 30 November, Warden and Peacekeeper 1 December; the bible's two White Rhino rows)
 - [ ] A component name audit once the chassis texts have taken their pick (Ryan, 27 November: "We'll audit the components after, since the chassis texts should get first pick. Polarity projector is a weak name anyway, using up two very good words"): Aphelion's Polarity Projector first, beside the White Rhino's Polarity Inversion Field and Inverted Polarity
 - [ ] Static, a tier one and Aphelion's shock unit (`aphelion_static.md`: every hit lays Static 1, a damaged Static foe hurting itself and the foes round it, Static conducting Chain): the cascade, and the triangle on strikes, guns and armour
 - [ ] Aphelion's defensive tier one, the Barrier and Ward support (`aphelion_barrier_ward.md`: "Have to make it interesting but not broken"): its three shapes, and in Aphelion's session its Shock, Chain and Cryo setters
