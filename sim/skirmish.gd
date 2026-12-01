@@ -2768,8 +2768,8 @@ func _take_effect(use: Use) -> void:
 	var target = use.target
 	var second = use.second
 	var mech_index := use.index
-	if f.kind != Face.Kind.BLANK and not f.is_weapon():
-		_feed_rage(ms, f)   # any equipment used, a buff or a debuff (an Integrated shield or vent alike), feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November)
+	if f.is_equipment():
+		_feed_rage(ms, f)   # a Buff or Debuff feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November; equipment alone since 1 December)
 	_holding_returns = true
 	_killer = ms
 	match f.kind:
@@ -5511,7 +5511,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# its rallier is Phased too (own_side).
 			var rallied := 0
 			for other in own_side(f):
-				Effects.stack(other, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value))
+				Effects.stack(other, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value))
 				rallied += 1
 			log.append("%s: %s, %d hit %d harder, halving each turn" % [f.display_name, str(a.get("name", "rallies")), rallied, value])
 		"drain_rerolls":
@@ -5958,11 +5958,11 @@ func _machine_spend_after(ms: MechState, f: Face, target) -> void:
 			_reload(ms, maxi(by_vent, by_shield), "the vent" if by_vent >= by_shield else "the shield")
 
 
-## The Nob's rage (3 November; its own from the fight's start since 8 November): every piece of
-## equipment any machine uses, a buff or a debuff (an Integrated shield or vent alike), stacks Enraged
-## on each live foe on the field that rages, by its rage, a point of attack a stack for the rest of the fight
-## (Effects.foe_attack_bonus reads it into every blow and every intent); a weapon or a blank feeds
-## nothing. The feed is the round's own grant, stacked, so a Purge clears what has gathered and
+## The Nob's rage (3 November; its own from the fight's start since 8 November): every Buff or
+## Debuff any machine uses, equipment by the kit words and never the engine's shield and vent kinds
+## (Ryan, 1 December), stacks Enraged on each live foe on the field that rages, by its rage, a point of attack a stack for the rest of the fight
+## (Effects.foe_attack_bonus reads it into every blow and every intent); a weapon, a blank or an
+## Integrated shield or vent feeds nothing. The feed is the round's own grant, stacked, so a Purge clears what has gathered and
 ## the rage goes on.
 func _feed_rage(ms: MechState, f: Face) -> void:
 	for foe in field_foes():
@@ -6092,7 +6092,7 @@ func _merge(f: Foe, a: Dictionary) -> void:
 	if lift > 0:
 		# Its own Empowered, gained in its own turn like a rallier's share of its rally: it
 		# halves as that turn ends, so half reaches its next blow.
-		Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, lift)
+		Effects.stack(f, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:" + f.content_id, lift)
 	log.append("%s: %s, %d taken in, regrows %d%s" % [f.display_name, str(a.get("name", "merges")), taken, f.hp - before, (", Empowered ×%d" % lift) if lift > 0 else ""])
 	_refresh_kin()
 

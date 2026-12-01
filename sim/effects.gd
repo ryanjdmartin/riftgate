@@ -186,8 +186,20 @@ const STATUS := {
 	# No machine keeps it: the Ammit's Tap held every stack for the battle until its rework (12
 	# November), and that keep left the engine with it. Its battle-long part is its Essence, below,
 	# and what they grant is this, halving like any.
+	# One status on both sides (Ryan, 1 December: "Fold the Empowered"; the foes' own id, kindled,
+	# folded into this one): a machine's hits read its on_attack add, a foe's blows its static
+	# add_attack (foe_attack_bonus), as Sapped carries both for both sides. On a foe it is a rally's
+	# (13 October), landing the moment the rally does on every foe on the field, its rallier too since
+	# 15 November (Ryan, 26 October: "howl is more clear if it gives kindled for the next action,
+	# which could be the turn its granted"): a foe acting after the rallier hits harder this turn,
+	# and one that has acted carries half to the next, halving as the foes' turn ends as a
+	# machine's does at its own turn's end (4 and 16 November); no move spends it and a Suppress
+	# takes none of it. The intents read a rally on its way (Skirmish.incoming_rally), so no foe
+	# strikes above the number it showed: a point a stack on every strike of its move, on the move's
+	# own number (Foe.damage_of; 18 November), one damage formula for the whole game (Ryan, 26
+	# October). Each grant is its rally's value; the stacks add.
 	"overcharged": {"id": "overcharged", "name": "Empowered", "decay": "half",
-		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
+		"tags": ["buff", "grantable", "rally"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}, {"trigger": "static", "effect": "add_attack", "value": 1}]},
 	# Armoured (Braced until 18 October; the engine id stays) is temporary armour (2 October):
 	# flat off every blow, the same word and icon as the chassis stat, never a percentage, and
 	# a point a stack since 18 October (Ryan: both sides say Armoured, and the count is the
@@ -344,22 +356,11 @@ const STATUS := {
 	"supercooled": {"id": "supercooled", "name": "Supercooled", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
 	# What a foe's defend, buff and debuff actions leave (30 September), besides the Armoured of
-	# its brace (above): Empowered from a rally; Risen is a charge spent by a death.
-	# Empowered carries its rally's own value (13 October) and lands the moment the rally does,
-	# on every foe on the field, its rallier too since 15 November (Ryan, 26 October: "howl is
-	# more clear if it gives kindled for the next action, which could be the turn its granted"):
-	# a foe acting after the rallier hits harder this turn, and one that has acted carries half
-	# to the next. It halves as the foes' turn ends, which is the round's end, the machines'
-	# clock on the other side (4 November; a machine's at its own turn's end since 16 November):
-	# no move spends it and a Suppress takes none of it. The intents read a rally on its way
-	# (Skirmish.incoming_rally), so no foe strikes above the number it showed. A point a stack
-	# on every strike of its move, on the move's own number (Foe.damage_of; 18 November), one
-	# damage formula for the whole game (Ryan, 26 October), as Empowered is on the machines'
-	# side. Each grant is its rally's value; the stacks add.
-	"kindled": {"id": "kindled", "name": "Empowered", "decay": "half",
-		"tags": ["buff", "rally"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 1}]},
-	# Enraged (3 November, the Goblin Nob's): a stack for every piece of equipment any Frame uses, a
-	# buff or a debuff (an Integrated shield or vent alike), while the foe stands and rages (Foe.rage, its own from the fight's start
+	# its brace (above): Empowered from a rally, the one status both sides carry (overcharged,
+	# above); Risen is a charge spent by a death.
+	# Enraged (3 November, the Goblin Nob's): a stack for every Buff or Debuff any Frame uses, equipment
+	# by the kit words and never the Integrated shield and vent kinds (Ryan, 1 December: "officialize
+	# it as equipment"), while the foe stands and rages (Foe.rage, its own from the fight's start
 	# since 8 November), a point of attack a stack for the rest of the fight, never spent by a
 	# move, so the chip climbs as the player plays safe; a Purge lowers the stacks, a buff's, and
 	# the rage goes on, the Nob's ability (its chip on a solid tile, never purged: 8 November).
@@ -1343,9 +1344,9 @@ static func holds_all(u) -> Array:
 	return out
 
 
-## Every status that reads as `status_id` does on its chip, itself first: Empowered is a
-## machine's `overcharged` and a foe's `kindled`, one word on both sides (3 November), so a rule
-## that says "Empowered" names both (the Quintessence Tap's hold: Ryan, 12 November, "none, not ally or
+## Every status that reads as `status_id` does on its chip, itself first: Empowered is one
+## status on both sides, `overcharged` (one word since 3 November, one id since 1 December), so a
+## rule that says "Empowered" names it on either (the Quintessence Tap's hold: Ryan, 12 November, "none, not ally or
 ## enemy").
 static func named_like(status_id: String) -> Array:
 	var out: Array = [status_id]

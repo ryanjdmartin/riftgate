@@ -1866,9 +1866,9 @@ func _foe_rows(foe: Foe) -> Array:
 		# glyph, with the armour every grant adds (its own brace, a Protect).
 		var arm := Effects.foe_armour_bonus(foe)
 		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.STATUS["braced"]["name"], arm], _foe_chip_colour("braced")))
-	if Effects.has(foe, "kindled") and Effects.foe_attack_bonus(foe) > 0:
-		var kindled := Effects.foe_attack_bonus(foe)
-		rows.append(status_row("kindled", "overcharge", "+%d" % kindled, "Empowered +%d" % kindled, _foe_chip_colour("kindled")))
+	if Effects.has(foe, "overcharged") and Effects.foe_attack_bonus(foe) > 0:
+		var empowered := Effects.foe_attack_bonus(foe)
+		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "Empowered +%d" % empowered, _foe_chip_colour("overcharged")))
 	var raged := Effects.stacks_of(foe, "enraged")
 	if raged > 0:
 		# What the Nob's rage has gathered (3 November), a buff a Purge lowers; the rage itself is
@@ -1887,7 +1887,7 @@ func _foe_rows(foe: Foe) -> Array:
 		for r in sk.rallies_on(foe):
 			who.append(r.display_name)
 		var from := ", ".join(who) if not who.is_empty() else "nobody (RIFTGATE_PREVIEW_DEBUG)"
-		rows.append(status_row("kindled", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("kindled"), "preview"))
+		rows.append(status_row("overcharged", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("overcharged"), "preview"))
 	if Effects.has(foe, "risen"):
 		rows.append(status_row("risen", "star", "", str(Effects.STATUS["risen"]["name"]), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
@@ -1957,7 +1957,7 @@ func _foe_rows(foe: Foe) -> Array:
 	# A Empowered lifting this round's blow is the rally chip above; one landing after its move
 	# (for the next round's) is a chip like any other.
 	if foe.alive():
-		rows.append_array(_coming_rows(fate.get("coming", {}), ["kindled"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
+		rows.append_array(_coming_rows(fate.get("coming", {}), ["overcharged"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
 	return merge_coming(rows)
 
 
@@ -2061,7 +2061,7 @@ static func _foe_glyph(id: String) -> String:
 			return "lock"
 		"braced":
 			return "shield"
-		"kindled":
+		"overcharged":
 			return "overcharge"
 		"risen":
 			return "star"

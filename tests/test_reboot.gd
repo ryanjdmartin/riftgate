@@ -872,8 +872,8 @@ func test_a_reboot_heals_every_corrupted_entry() -> void:
 ## nothing to clear.
 func test_a_grant_of_no_stacks_stands_no_status() -> void:
 	var foe := Foe.make("dummy", 10, 1)
-	assert_true(Effects.stack(foe, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:x", 0, Effects.DECAY_HALF) == null, "no grant at none")
-	assert_false(Effects.has(foe, "kindled"), "and no Empowered on it")
+	assert_true(Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:x", 0, Effects.DECAY_HALF) == null, "no grant at none")
+	assert_false(Effects.has(foe, "overcharged"), "and no Empowered on it")
 
 
 ## A cooldown's chip is no debuff (Ryan, 23 November: "Cooldown is not a Debuff"): no Debuff in its

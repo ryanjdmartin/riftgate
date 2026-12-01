@@ -131,7 +131,7 @@
   {"id": "move.swarm", "text": "(+{n} per other Sprite of its kind)", "fills": ["n"]},
   {"id": "move.per_kill", "text": "(+{n} per Sprite killed this skirmish)", "fills": ["n"]},
   {"id": "move.target", "text": "Target: {whom}", "fills": ["whom"]},
-  {"id": "ability.enrage", "text": "Ability, Enrage: When any Frame uses equipment: Gain {n} Enraged.", "fills": ["n"]},
+  {"id": "ability.enrage", "text": "Ability, Enrage: When any Frame uses a Buff or Debuff: Gain {n} Enraged.", "fills": ["n"]},
   {"id": "ability.named", "text": "Ability, {name}", "fills": ["name"]},
   {"id": "ability.drain", "text": "Ability, Drain: After Hit: Heal HP equal to the Hull damage dealt.", "fills": []},
   {"id": "ability.timid", "text": "Ability, Timid: Attacks only while carrying a Buff, or with a Buff announced for it.", "fills": []},

@@ -50,7 +50,7 @@ FOE_KEYWORDS = {"scorch": "scorched", "ablate": "ablating", "jam": "jammed", "co
 FOE_EFFECTS_ON_MACHINES = {"ablate": "ablating", "scorch_all": "scorched", "corrupt_all": "corrupted",
                            "jam": "jammed", "brittle": "brittled", "brittle_all": "brittled", "sap_all": "sapped", "swallow": "swallowed", "expose": "exposure"}
 FOE_EFFECTS_ON_FOES = {"brace": "braced", "brace_all": "braced", "brace_beside": "braced", "harden": "braced", "harden_all": "braced",
-                       "rally": "kindled", "revive_once": "risen", "revive_once_ally": "risen",
+                       "rally": "overcharged", "revive_once": "risen", "revive_once_ally": "risen",
                        "prime": "primed", "barrier": "barrier", "ward_all": "ward", "regenerate": "regenerating", "golden": "golden",
                        "appropriate": "appropriated", "phase": "phased"}   # the ladder's (28 October); golden the Thunder Ape's (4 November)
 # A special that is a rider's own mechanic, played as a whole move, counts under the rider.
@@ -60,8 +60,7 @@ VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe")
               "applied_momentum": [("brittled", "foe"), ("pinned", "foe")],
               "frozen_momentum": [("brittled", "foe"), ("cryoed", "foe"), ("pinned", "foe"), ("frozen", "foe")],
               "heated_momentum": [("brittled", "foe"), ("ablating", "foe"), ("pinned", "foe"), ("seared", "foe")]}
-ENGINE_ALIASES = {"kindled": "overcharged",   # the foes' Empowered, one term with the machines' (26 November)
-                  "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure",   # the same word on the other body
+ENGINE_ALIASES = {"ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure",   # the same word on the other body
                   "phasing": "phased",   # the wait for Phased, which is granted as the round ends (15 November)
                   "swallowing": "swallowed"}   # the wait for Swallowed, which lands as the round ends (22 November)
 

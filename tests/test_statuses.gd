@@ -91,15 +91,15 @@ func test_a_ward_turns_every_mark_and_a_cleanse_takes_them() -> void:
 		assert_true(Effects.turns_mark(f, id), "a Ward turns %s" % id)
 		assert_true(Effects.stack(f, Effects.STATUS[id], Effects.SKIRMISH, "mech", 1) == null, "and %s never lands through it" % id)
 	assert_false(Effects.turns_mark(f, "numbed"), "Numbed is no mark")
-	assert_false(Effects.turns_mark(f, "kindled"), "nor the Sprite's own Empowered")
+	assert_false(Effects.turns_mark(f, "overcharged"), "nor the Sprite's own Empowered")
 	var g := _foe()
 	for id in ["brittled", "shocked", "suppressed"]:
 		Effects.stack(g, Effects.STATUS[id], Effects.SKIRMISH, "mech", 1)
-	Effects.stack(g, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:x", 2)
+	Effects.stack(g, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:x", 2)
 	assert_eq(Effects.team_marks(g), 3, "three marks on it, the stun among them")
 	var gone := Effects.clear_marks(g)
 	assert_eq(gone, ["Suppressed", "Shocked", "Brittle"], "a cleanse lifts them in the table's order")
-	assert_eq(Effects.stacks_of(g, "kindled"), 2, "and leaves its own buff")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 2, "and leaves its own buff")
 
 
 # ---------------------------------------------------------------- the readers' four shapes

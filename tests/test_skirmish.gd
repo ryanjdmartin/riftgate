@@ -281,7 +281,7 @@ func test_an_attacks_word_goes_for_the_most_or_the_least_of_one_thing_a_tie_draw
 	s3.add_mech(_mech("Buffed", Die.single(Face.shield(10)), 0, 100))
 	s3.add_foes([_seeker("buffed")])
 	s3.begin()
-	Effects.stack(s3.mechs[1].unit, Effects.STATUS["kindled"], Effects.SKIRMISH, "mech", 2, Effects.DECAY_NONE)
+	Effects.stack(s3.mechs[1].unit, Effects.STATUS["overcharged"], Effects.SKIRMISH, "mech", 2, Effects.DECAY_NONE)
 	s3.start_round()
 	assert_eq(s3.front[0].target, s3.mechs[1], "the machine carrying the buff draws it")
 	# A tie is drawn level among the tied, and no other machine is picked.
@@ -4356,8 +4356,8 @@ func test_a_rally_lands_at_once_and_a_foe_that_has_acted_carries_it_whole_to_its
 	assert_true(sk.rallies_on(g).is_empty(), "and none is on its way")
 	sk.end_round()
 	assert_eq(m.hull, 290, "the ghoul's plain 10 this round; the lord rallied after it")
-	assert_eq(Effects.stacks_of(g, "kindled"), 10, "the ghoul is Empowered, all ten: its turn had ended before the rally landed")
-	assert_eq(Effects.stacks_of(lord, "kindled"), 5, "the lord itself carries half, its own turn ending on its rally (Ryan, 15 November: \"Buff itself too. Helps with low foe counts\")")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 10, "the ghoul is Empowered, all ten: its turn had ended before the rally landed")
+	assert_eq(Effects.stacks_of(lord, "overcharged"), 5, "the lord itself carries half, its own turn ending on its rally (Ryan, 15 November: \"Buff itself too. Helps with low foe counts\")")
 	assert_true("\n".join(sk.log).contains("2 hit 10 harder"), "and the log counts both")
 	sk.start_round()
 	assert_eq(g.damage(), 20, "its intent reads 20, the whole rally")
@@ -4366,8 +4366,8 @@ func test_a_rally_lands_at_once_and_a_foe_that_has_acted_carries_it_whole_to_its
 	assert_eq(sk.foe_blow(lord), 15, "and the lord's own blow the half it kept")
 	sk.end_round()
 	assert_eq(m.hull, 290 - 20 - 15, "20 from the Empowered ghoul, 15 from the lord's own blow")
-	assert_eq(Effects.stacks_of(g, "kindled"), 5, "the blow spends nothing; the stacks halve as its turn ends")
-	assert_eq(Effects.stacks_of(lord, "kindled"), 2, "and the lord's again")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 5, "the blow spends nothing; the stacks halve as its turn ends")
+	assert_eq(Effects.stacks_of(lord, "overcharged"), 2, "and the lord's again")
 	sk.start_round()
 	assert_eq(g.damage(), 15, "five left, then two, then one, then plain")
 
@@ -4397,8 +4397,8 @@ func test_a_rally_lifts_the_foes_acting_after_it_this_turn_and_their_intents_sho
 	assert_eq(sk.foe_blow(lord), 0, "the rallier strikes nothing")
 	sk.end_round()
 	assert_eq(m.hull, 285, "the blow landed is the intent shown: 10 and the Howl's 5")
-	assert_eq(Effects.stacks_of(g, "kindled"), 2, "the blow spends nothing: the five halve as its turn ends")
-	assert_eq(Effects.stacks_of(lord, "kindled"), 2, "and the rallier itself the same: its own five, halved as its turn ended")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 2, "the blow spends nothing: the five halve as its turn ends")
+	assert_eq(Effects.stacks_of(lord, "overcharged"), 2, "and the rallier itself the same: its own five, halved as its turn ended")
 	sk.start_round()
 	lord.action = lord.actions[0]
 	assert_eq(sk.foe_blow(g), 12, "the two it carried, with no rally on its way")
@@ -4434,7 +4434,7 @@ func test_an_incoming_rally_drops_when_its_rallier_is_suppressed_disrupted_or_ki
 	assert_eq(sk.foe_blow(g), 10, "killed, it rallies nobody")
 	sk.end_round()
 	assert_eq(m.hull, 290, "the ghoul's plain 10 landed")
-	assert_false(Effects.has(g, "kindled"), "and nothing was kindled")
+	assert_false(Effects.has(g, "overcharged"), "and nothing was kindled")
 
 
 func test_a_rally_reaches_every_foe_after_it_at_its_value_and_two_rallies_add() -> void:
@@ -4462,9 +4462,9 @@ func test_a_rally_reaches_every_foe_after_it_at_its_value_and_two_rallies_add() 
 	assert_eq(sk.rally_worth(b), 6, "the second's by 3 each")
 	sk.end_round()
 	assert_eq(m.hull, 500 - 15 - 15, "both lifted blows landed")
-	assert_eq(Effects.stacks_of(b, "kindled"), 2, "its own rally spends nothing of the first's 2 and adds its own 3: five halve to two as its turn ends")
+	assert_eq(Effects.stacks_of(b, "overcharged"), 2, "its own rally spends nothing of the first's 2 and adds its own 3: five halve to two as its turn ends")
 	assert_eq(Effects.foe_attack_bonus(a), 4, "the first's own 2 halved to 1 as its turn ended, then the second's 3 landed whole on it, its turn over")
-	assert_eq(Effects.stacks_of(c, "kindled") + Effects.stacks_of(d, "kindled"), 4, "the blows spend nothing: five halve to two each")
+	assert_eq(Effects.stacks_of(c, "overcharged") + Effects.stacks_of(d, "overcharged"), 4, "the blows spend nothing: five halve to two each")
 
 
 func test_a_foes_adds_land_on_every_strike_of_a_move_whatever_its_factor() -> void:
@@ -4496,7 +4496,7 @@ func test_a_foes_adds_land_on_every_strike_of_a_move_whatever_its_factor() -> vo
 	assert_eq(sk.foe_blow(f), 7, "and 2 on each strike of 5, never 1 for the half")
 	sk.end_round()
 	assert_eq(m.hull, 500 - 7 * 3, "three strikes of 7 landed")
-	assert_eq(Effects.stacks_of(f, "kindled"), 1, "the rally halved as its turn ended")
+	assert_eq(Effects.stacks_of(f, "overcharged"), 1, "the rally halved as its turn ended")
 	assert_eq(f.damage_of(flurry), 6, "what is left is a point a strike")
 	f.kin = 2
 	f.grudge = 1
@@ -4506,7 +4506,7 @@ func test_a_foes_adds_land_on_every_strike_of_a_move_whatever_its_factor() -> vo
 	assert_eq(f.damage_of({"id": "tap", "name": "Tap", "kind": "attack", "factor": 0.1, "strikes": 1, "weight": 1, "keywords": [], "text": ""}), 0, "and never below nothing")
 
 
-func test_a_suppress_takes_a_kindled_move_and_spends_none_of_its_empowered() -> void:
+func test_a_suppress_takes_a_rallied_move_and_spends_none_of_its_empowered() -> void:
 	# A Suppress spends none of a foe's Empowered, which halves on its own clock (4 November), and
 	# an intent shows what it would deal now, never a rally still to land (Ryan, 8 November: "It
 	# shouldn't forecast rounds in the future. Show what it would deal at the current game state").
@@ -4531,7 +4531,7 @@ func test_a_suppress_takes_a_kindled_move_and_spends_none_of_its_empowered() -> 
 	Effects.grant_for_rounds(g, Effects.STATUS["suppressed"], "mech", sk.round)
 	sk.end_round()
 	assert_eq(m.hull, 490 - 3, "the lord's 1 with the two it kept of its own rally; the ghoul lost its move")
-	assert_eq(Effects.stacks_of(g, "kindled"), 2, "a Suppress spends none of its Empowered, which halves as the turn it lost ends")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 2, "a Suppress spends none of its Empowered, which halves as the turn it lost ends")
 
 
 func test_a_special_spends_no_empowered_and_it_halves_as_its_turn_ends() -> void:
@@ -4543,12 +4543,12 @@ func test_a_special_spends_no_empowered_and_it_halves_as_its_turn_ends() -> void
 	g.action = g.actions[0]
 	sk.add_foes([g])
 	sk.begin()
-	Effects.stack(g, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:test", 6, Effects.DECAY_HALF)
-	assert_false(Effects.STATUS["kindled"].has("spent_by"), "Empowered is spent by no move (4 November: it halves on both sides)")
+	Effects.stack(g, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:test", 6, Effects.DECAY_HALF)
+	assert_false(Effects.STATUS["overcharged"].has("spent_by"), "Empowered is spent by no move (4 November: it halves on both sides)")
 	sk.start_round()
 	sk.end_round()
 	assert_eq(m.hull, 300, "a regrow lands no blow")
-	assert_eq(Effects.stacks_of(g, "kindled"), 3, "and spends none of the Empowered, which halves as its turn ends")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 3, "and spends none of the Empowered, which halves as its turn ends")
 
 
 ## The round preview (Ryan, 26 October: it "should account for every single thing that will
@@ -5879,18 +5879,18 @@ func test_what_a_phased_foe_carries_acts_on_it_as_on_any_foe() -> void:
 		Effects.stack(f, Effects.STATUS["ablating"], Effects.SKIRMISH, "mech", 3)
 		Effects.stack(f, Effects.STATUS["vitriol"], Effects.SKIRMISH, "mech", 2)
 		Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:x", 2, Effects.DECAY_TICK)
-		Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:x", 4, Effects.DECAY_HALF)
+		Effects.stack(f, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:x", 4, Effects.DECAY_HALF)
 		Effects.stack(f, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 4, Effects.status_decay(Effects.STATUS["brittled"]))
 		Effects.stack(f, Effects.STATUS["sapped"], Effects.SKIRMISH, "mech", 1, Effects.status_decay(Effects.STATUS["sapped"]))
 	var read := func(f: Foe) -> Array:
-		return [f.hp, Effects.stacks_of(f, "ablating"), Effects.stacks_of(f, "vitriol"), Effects.stacks_of(f, "regenerating"), Effects.stacks_of(f, "kindled"), Effects.stacks_of(f, "brittled"), Effects.stacks_of(f, "sapped")]
+		return [f.hp, Effects.stacks_of(f, "ablating"), Effects.stacks_of(f, "vitriol"), Effects.stacks_of(f, "regenerating"), Effects.stacks_of(f, "overcharged"), Effects.stacks_of(f, "brittled"), Effects.stacks_of(f, "sapped")]
 	assert_eq(sk.hp_after_ticks(ghost), sk.hp_after_ticks(solid), "the two gauges forecast the same loss")
 	assert_true(sk.hp_after_ticks(ghost) < 300, "and it is a loss")
 	sk.end_round()
 	assert_eq(read.call(ghost), read.call(solid), "the foes' turn reads the two alike")
 	assert_true(ghost.hp < 300, "its Ablating and its Vitriol took their points, its Regenerating paying after them")
 	assert_eq([Effects.stacks_of(ghost, "ablating"), Effects.stacks_of(ghost, "vitriol"), Effects.stacks_of(ghost, "regenerating")], [2, 1, 1], "and each lost its stack")
-	assert_eq([Effects.stacks_of(ghost, "kindled"), Effects.stacks_of(ghost, "brittled"), Effects.has(ghost, "sapped")], [2, 2, false], "its Empowered and its Brittle halved and its Sapped went")
+	assert_eq([Effects.stacks_of(ghost, "overcharged"), Effects.stacks_of(ghost, "brittled"), Effects.has(ghost, "sapped")], [2, 2, false], "its Empowered and its Brittle halved and its Sapped went")
 	assert_false("\n".join(sk.log).contains("takes nothing"), "no line says it was spared")
 	# Its tick may fell it, and the kill is counted as any tick's kill is.
 	sk.start_round()
@@ -5937,8 +5937,8 @@ func test_the_last_foe_standing_does_not_fade_and_a_rally_passes_a_faded_foe_by(
 		assert_eq(s2.foe_blow(ghost), 7 if faded else 5, "so the blow its intent shows is lifted only then")
 		s2.end_round()
 		assert_true(s2.log.any(func(line) -> bool: return str(line).contains("%d hit 2 harder" % (2 if faded else 1))), "the rally is called, and counts whom it reached")
-		assert_true(Effects.has(caller, "kindled"), "the rallier is Empowered by its own rally, as ever")
-		assert_eq(Effects.has(ghost, "kindled"), faded, "and the Phased foe only by a Phased rallier's")
+		assert_true(Effects.has(caller, "overcharged"), "the rallier is Empowered by its own rally, as ever")
+		assert_eq(Effects.has(ghost, "overcharged"), faded, "and the Phased foe only by a Phased rallier's")
 	# The wait is a foe's own move too, and a Phased foe gains no second.
 	var s3 := Skirmish.new(1, 2)
 	s3.add_mech(_mech("A", Die.single(Face.blank()), 0, 500))
@@ -6372,7 +6372,7 @@ func test_a_standing_phased_is_carried_on_by_itself_or_a_phased_ally_alone() -> 
 ## A foe's state as its own side's moves change it: its HP, its Armoured, Ward, Primed, Undying and
 ## Empowered, the marks a cleanse lifts, and whether it still stands on the field.
 func _side_state(f: Foe) -> Array:
-	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "kindled"), Effects.team_marks(f), f.rank]
+	return [f.hp, Effects.stacks_of(f, "braced"), Effects.has(f, "ward"), Effects.stacks_of(f, "primed"), Effects.has(f, "risen"), Effects.stacks_of(f, "overcharged"), Effects.team_marks(f), f.rank]
 
 
 ## A foe's own side reaches a Phased foe no more than ours reaches a Phased machine: a mend, a
@@ -6440,8 +6440,8 @@ func test_a_foes_move_on_its_own_side_passes_a_phased_foe_by_unless_it_is_phased
 				assert_false(Effects.has(plain, "risen"), "its fall takes the readiness it gave the foe it reaches")
 				assert_eq(Effects.has(ghost, "risen"), not faded, "the fall of %s: the Phased foe's readiness" % who)
 			else:
-				assert_true(Effects.has(plain, "kindled"), "its fall lifts the foe it reaches")
-				assert_eq(Effects.has(ghost, "kindled"), faded, "the fall of %s: its rally on the Phased foe" % who)
+				assert_true(Effects.has(plain, "overcharged"), "its fall lifts the foe it reaches")
+				assert_eq(Effects.has(ghost, "overcharged"), faded, "the fall of %s: its rally on the Phased foe" % who)
 	# A move's condition reads only what its foe may reach: a mender with none but a Phased foe to
 	# mend does not announce its mend.
 	for faded in [false, true]:
@@ -7133,8 +7133,8 @@ func test_a_fall_that_blesses_lifts_the_foes_still_standing() -> void:
 	sk.start_round()
 	assert_eq(sk.foe_blow(left), 10, "before the fall, its plain blow")
 	assert_true(sk.assign(0, howler), "the howler falls")
-	assert_eq([Effects.stacks_of(left, "kindled"), Effects.stacks_of(right, "kindled")], [2, 2], "every foe still standing is Empowered by the fall's number")
-	assert_eq(Effects.stacks_of(howler, "kindled"), 0, "never the one that fell")
+	assert_eq([Effects.stacks_of(left, "overcharged"), Effects.stacks_of(right, "overcharged")], [2, 2], "every foe still standing is Empowered by the fall's number")
+	assert_eq(Effects.stacks_of(howler, "overcharged"), 0, "never the one that fell")
 	assert_eq(sk.foe_blow(left), 12, "and the blow it shows is that much harder at once")
 	assert_eq(sk.last_acts.size(), 1, "the screen is told")
 	assert_eq(sk.last_acts[0]["effects"], ["rally"], "what the fall did")
@@ -7312,9 +7312,9 @@ func test_the_round_preview_plays_a_falls_steps() -> void:
 	sk.start_round()
 	var pv := sk.preview_round()
 	assert_false(bool(pv["foes"][howler]["alive"]), "it burns down as its turn ends")
-	assert_true((pv["foes"][other]["coming"] as Dictionary).has("kindled"), "the foe still standing wears the Empowered its fall brings")
+	assert_true((pv["foes"][other]["coming"] as Dictionary).has("overcharged"), "the foe still standing wears the Empowered its fall brings")
 	assert_true((pv["mechs"][0]["coming"] as Dictionary).has("scorched"), "and the machine the Scorched")
-	assert_eq(Effects.stacks_of(other, "kindled"), 0, "the fight itself untouched")
+	assert_eq(Effects.stacks_of(other, "overcharged"), 0, "the fight itself untouched")
 	var said := int(pv["mechs"][0]["hull_after"])
 	sk.end_round()
 	assert_eq(m.hull, said, "and the turn lands as the preview said")
@@ -10083,7 +10083,7 @@ func test_a_players_purge_lowers_every_buff_a_foe_carries_by_its_number_but_guar
 	Effects.stack(caster, Effects.STATUS["enraged"], Effects.SKIRMISH, "foe:caster", 2, Effects.DECAY_NONE)
 	Effects.stack(caster, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", 2, Effects.DECAY_NONE)
 	Effects.stack(caster, Effects.STATUS["guarded"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_NONE)
-	var buffs := ["braced", "kindled", "enraged", "risen", "primed", "barrier", "regenerating", "numbed"]
+	var buffs := ["braced", "overcharged", "enraged", "risen", "primed", "barrier", "regenerating", "numbed"]
 	for id in buffs:
 		assert_true(Effects.has(caster, id), "the caster carries %s" % id)
 	assert_true(Effects.has(caster, "ward"), "and the Ward the hallow laid on every foe")
@@ -12999,7 +12999,7 @@ func test_the_paradox_counts_applications_and_suppresses_at_its_count() -> void:
 	sk.start_round()
 	sk._close_lays(_lays_of(sk, foe, "brittled", 3))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "Brittle 3: one Paradox, however many stacks")
-	sk._foe_gained_status(foe, "kindled", 2)
+	sk._foe_gained_status(foe, "overcharged", 2)
 	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "a buff it gains feeds nothing")
 	sk._close_lays(_lays_of(sk, foe, "shocked", 1))
 	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "Shocked: one")
@@ -13060,11 +13060,11 @@ func test_sap_lays_sapped_and_rides_beside_a_purge() -> void:
 	sk.add_foes([foe])
 	sk.begin()
 	sk.start_round()
-	Effects.stack(foe, Effects.STATUS["kindled"], Effects.SKIRMISH, "test", 2, Effects.DECAY_HALF)
+	Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 2, Effects.DECAY_HALF)
 	var blow := sk.foe_blow(foe)
 	assert_true(sk.assign(0, foe), "the Emitter on a back-rank foe")
 	assert_eq(Effects.stacks_of(foe, "sapped"), 1, "Sapped 1")
-	assert_eq(Effects.stacks_of(foe, "kindled"), 1, "a stack of its buff purged")
+	assert_eq(Effects.stacks_of(foe, "overcharged"), 1, "a stack of its buff purged")
 	assert_eq(sk.foe_blow(foe), blow - 2, "its blow a point lower for each")
 
 

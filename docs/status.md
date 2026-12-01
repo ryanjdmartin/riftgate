@@ -98,8 +98,8 @@ document's job and every command are in `README.md`.
   matches alone. The same day a grant became a block (his Sapped of 26 November): "Attacks Gain:"
   or "Weapons Gain:" over lines indented two spaces, their events bare ("Hit:", "Resolve:"), drawn
   in the game beside a bar; "On Hit" and "On Weapon Hit" are gone. Then Empowered became one term
-  on both sides (his "There should be only one": the engine's kindled reads as overcharged's
-  entry), a Sprite's Cleanse lifts Suppressed (his "Change the cleanse to remove suppress, I never
+  on both sides (his "There should be only one"), and one status since 1 December (his "Fold the
+  Empowered": the foes' kindled folded into overcharged), a Sprite's Cleanse lifts Suppressed (his "Change the cleanse to remove suppress, I never
   approved that": a cleanser acting before a stunned ally frees it, which gains no Numbed), and
   Cleanse and Purge stay two effects (his "Keep cleanse and purge seperate"). Then a heal, a
   cleanse and a revive an ally pick their foe as the round opens and move only in the player's

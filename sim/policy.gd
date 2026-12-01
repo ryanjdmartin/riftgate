@@ -991,7 +991,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	score += self_grant_worth(sk, ms, f, target)
 	score += shield_gain_worth(sk, ms, heat_shield_gain(sk, ms, real))
 	score -= heat_cost(sk, ms, f) + self_ablate_cost(sk, ms, f) + shield_spend_cost(sk, ms, f)
-	if not f.is_weapon():
+	if f.is_debuff():
 		score -= rage_cost(sk)   # a debuff is equipment, and feeds a raging foe (3 November)
 	# The Juggernaut Drive (the Wild Boar's, 11 November): a damaging blow on a front-rank foe drives
 	# a share of its maximum HP into the foe behind it, capped at what that foe has left; the
@@ -1380,7 +1380,7 @@ func purge_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, foe: Foe, lives:
 					rest += barrier_stakes(sk, foe, ms)
 			"braced":
 				rest += float(stacks * Effects.braced_armour() * allied_blows)
-			"kindled":
+			"overcharged":
 				for eff in m.effects:
 					if str(eff.get("effect", "")) == "add_attack":
 						rest += float(int(eff.get("value", 0)) * stacks)
@@ -2051,7 +2051,8 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 		score += float(mini(n, ms.ammo_max - ms.ammo)) * ammo_worth(sk, ms)
 	if f.heat > 0:
 		score -= heat_cost(sk, ms, f)
-	score -= rage_cost(sk)   # a spend on a machine feeds a raging foe (3 November)
+	if f.is_equipment():
+		score -= rage_cost(sk)   # a buff feeds a raging foe (3 November), never the engine's shield and vent kinds (1 December)
 	score += rapid_worth(ms, f, second_action(sk, ms, f))   # a plain Rapid entry's action again (4 November)
 	return score - volatile_cost(sk, ms, f) - cooldown_cost(ms, f, score)
 
