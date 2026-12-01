@@ -189,7 +189,14 @@ document's job and every command are in `README.md`.
   Frame's three forecast warnings are templates (`preview.burn`, `preview.wrecked`,
   `preview.component_risk`). The behaviour trace read it against main at a seed: 108,749 records
   and every fight's log byte for byte the same. The charged forms' compact lines wait on the
-  Swallowtail's and the gunship's sessions.
+  Swallowtail's and the gunship's sessions. Then the Text tab's lints on his "yes go ahead with the
+  lints": every shown gameplay text is read against the standard (`tools/hangar_text.py`'s
+  `standard_lints`: the retired words, a bare "until its next turn", ×N after a status, "Apply …
+  on hit", a rate's "a", a semicolon, a capital after an event label, a term in lower case, a long
+  tip), flags on the tab's Flagged filter, no text changed by them. Today's own drafts and five
+  older ones put to the rules they broke; five flags stand: his passed Cottonmouth line, his
+  Split-cycle Breech line, the Phase Conjugator's (its rule waits, the to-do) and the Swallowtail's
+  two (its session).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -253,7 +260,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1655 tests, 414,077 checks, green on Godot 4.8-beta4 (1 December, the status and reach names the vocabulary's, beside the siege battery). The runner fails a run
+- Tests: 1655 tests, 414,077 checks, green on Godot 4.8-beta4 (1 December, the Text tab's lints). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;

@@ -685,7 +685,7 @@
    "id": "exposure",
    "category": "status",
    "name": "Exposed",
-   "codex": "All armour is negated.\nExposed Sprites can be targeted regardless of reach.\nSprites are forced to target an Exposed Frame at round start.\nTurn Start: Reduce stacks by 1.",
+   "codex": "All Armour is negated.\nExposed Sprites can be targeted regardless of reach.\nSprites are forced to target an Exposed Frame at round start.\nTurn Start: Reduce stacks by 1.",
    "status": "implemented",
    "design": {
     "holes": "The id is exposure, since exposed names the formation word (and named an aim of the foes' until 17 November); a machine's is exposure_mech in the engine. The machine's half is Ryan's of 15 November, built 16 November: \"all armour of all kinds\"; \"Exposed does not strip the petrel's resistant shield\"; \"keep the logic where enemies don't try and overkill. That helps keep it fair. So the whole field targets up until predicted death, then the rest pick intent targets as normal\"; \"Exposed sets the intents, everything after proceeds as normal\"; \"Lure wins\". A session's reads where his words give none: a countdown's pick carried from the round before holds, and a machine out of reach (Phased as the round ended) draws nothing. Still his: whether a machine that stands Exposed may be marked again; built as no, so the whole field's fire comes every other round at most. The aim content called exposed went on 17 November with every aim of a foe's own. The machine's text is a session's draft, his to write.",
@@ -895,7 +895,7 @@
    "id": "suppressed",
    "category": "status",
    "name": "Suppressed",
-   "codex": "Cannot act.\nTurn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss.",
+   "codex": "Cannot act.\nTurn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if Massive, 3 if elite, hero or boss.",
    "status": "implemented",
    "design": {
     "holes": "",
