@@ -629,7 +629,7 @@ func test_a_foe_aloft_is_drawn_out_of_reach_and_is_no_drop_target() -> void:
 	var said: Array = s._foe_abilities(foe).filter(func(row) -> bool: return str(row[2]).contains("Immune"))
 	assert_eq(said.size(), 1, "immune, it wears the Ability's chip")
 	if said.size() == 1:
-		assert_true(str(said[0][2]).contains("no Suppressed lands on it") and str(said[0][4]) == "ability", "which says what never lands: %s" % str(said[0][2]))
+		assert_true(str(said[0][2]) == Templates.say("ability.immune_suppress") and str(said[0][4]) == "ability", "which says what never lands: %s" % str(said[0][2]))
 	foe.immune = {}
 	s.free()
 
@@ -1834,7 +1834,7 @@ func test_an_ability_wears_its_own_chip_and_no_purge_takes_it() -> void:
 	assert_eq(ability.call(s._foe_rows(nob)).size(), 1, "the Nob's rage is its ability")
 	assert_true(str(ability.call(s._foe_rows(nob))[0][2]).contains("Gain 1 Enraged"), "which says what goes on, Enraged's growth on what grants it (27 November)")
 	assert_true(s._foe_rows(nob).any(func(row) -> bool: return str(row[2]) == "Buff, Enraged +2" and (row.size() < 5 or str(row[4]) != "ability")), "and what it has gathered is a buff's chip beside it")
-	assert_true(str(ability.call(s._foe_rows(gel))[0][2]).contains("Splits in two when defeated"), "a Gel's split is its ability")
+	assert_true(str(ability.call(s._foe_rows(gel))[0][2]) == Templates.say("ability.splits"), "a Gel's split is its ability")
 	assert_true(str(ability.call(s._foe_rows(beast))[0][2]).contains("Last Gasp: Meteor"), "a last act is the Gargantuan King's")
 	assert_true(str(ability.call(s._foe_rows(lord))[0][2]).begins_with("Ability, Drain"), "a drain is its foe's own, named on its chip")
 	assert_true(str(ability.call(s._foe_rows(wary))[0][2]).begins_with("Ability, Timid"), "a foe that strikes only when buffed says so on its chip")

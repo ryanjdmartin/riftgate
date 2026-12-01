@@ -102,6 +102,9 @@ KINDS = [
     {"id": "hold_words", "label": "Die hold in a fight", "group": "",
      "what": "What a machine's passive does to the entry showing (hold.*), and the entry's state (state.*: jammed, locked, corrupted).",
      "where": "The die's readout over the tray in a fight (a tap on a die), on the machine whose passive or state it is."},
+    {"id": "chip_words", "label": "Chip lines", "group": "",
+     "what": "What a unit's chip says in its hold: a Sprite's ability (ability.*), a Frame's count or state (chip.*: a free reroll, a destroyed component, the reboot's states), a status's head (Buff, Debuff), and what the round does to it (preview.*).",
+     "where": "The hold over a unit in a fight (a tap on a Frame or a Sprite), a chip a row; the words before a status's name head its row there."},
     {"id": "intent_words", "label": "Foe move words", "group": "",
      "what": "How a foe move's lines say it: its aim (aim.*), whom a move that is no blow acts on (foe_target.*), its condition (when.*), its countdown, its follow-up, and how they join (move.*).",
      "where": "A move's lines, in a foe's codex and its intent: its target (The hottest machine, Any machine, Every foe) and its condition (When below half)."},
@@ -109,6 +112,7 @@ KINDS = [
 
 # The kind of each template, by its id's prefix (content/templates.json).
 TEMPLATE_KINDS = {"rule": "die_rule", "cost": "die_rule", "hold": "hold_words", "state": "hold_words",
+                  "ability": "chip_words", "chip": "chip_words", "preview": "chip_words",
                   "move": "intent_words", "aim": "intent_words", "when": "intent_words", "foe_target": "intent_words"}
 
 
