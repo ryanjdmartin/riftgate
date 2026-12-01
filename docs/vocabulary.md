@@ -104,7 +104,7 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 | **Corrupted** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
-| **Invert** | Resolve: Apply {N} Inverted Polarity to the target. | implemented, out of the keywords list |
+| **Invert** | Resolve: The target gains {N} Inverted Polarity. | implemented, out of the keywords list |
 
 ## Status
 

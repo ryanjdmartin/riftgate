@@ -2579,7 +2579,7 @@
    "id": "invert",
    "category": "keyword",
    "name": "Invert",
-   "codex": "Resolve: Apply {N} Inverted Polarity to the target.",
+   "codex": "Resolve: The target gains {N} Inverted Polarity.",
    "status": "implemented",
    "glossary": false,
    "design": {
