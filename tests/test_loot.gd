@@ -257,9 +257,10 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	var said := "\n".join(lines.map(func(l) -> String: return str(l.get("text", ""))))
 	var e: Dictionary = db.loot[db.loot_kind_of_tier(1)]
 	assert_true(said.contains(str(e["name"]).to_upper()), "its kind")
-	assert_true(said.contains("%d to %d" % [int(e["salvage"][0]), int(e["salvage"][1])]), "its kind's salvage, a range, never the number")
+	assert_true(said.contains(Templates.say("map.salvage", {"low": int(e["salvage"][0]), "high": int(e["salvage"][1])})), "its kind's salvage, a range, never the number")
 	assert_false(said.contains("seam"), "nothing of the seam: it does nothing to a cache")
-	assert_true(said.contains("claims it"), "how it is claimed")
+	var said_lines := 2 + (1 if int(e.get("components", 0)) > 0 else 0) + (1 if float(e.get("blueprint", 0.0)) > 0.0 else 0) + (0 if str(e.get("codex", "")).is_empty() else 1)
+	assert_eq(lines.size(), said_lines, "its name, its numbers and its codex, nothing of how it is claimed (Ryan, 1 December: \"remove\")")
 	var top := 0
 	for id in db.loot.keys():
 		top = maxi(top, int(db.loot[id].get("tier", 0)))

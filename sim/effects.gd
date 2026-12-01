@@ -1658,6 +1658,15 @@ static func any_of(u, trigger: String, effect: String, face: Face = null, target
 	return false
 
 
+## The name of the piece that carries the first live effect of this kind (a module's, a
+## passive's), for the log's cause; "" for none.
+static func source_name(u, trigger: String, effect: String) -> String:
+	for pair in _taking_part(u, trigger, null):
+		if str(pair[0].get("effect", "")) == effect:
+			return str(pair[1].name)
+	return ""
+
+
 ## The first live effect of this kind, the rule itself with its fields (a forge's magazine, a
 ## burrow's piece); {} for none.
 static func first_of(u, trigger: String, effect: String, face: Face = null, target = null) -> Dictionary:
@@ -2961,7 +2970,7 @@ static func halve_on_hull_damage(u) -> Array[String]:
 			keep.append(m)
 	u.modifiers = keep
 	for name in left.keys():
-		told.append("%s %d" % [name, int(left[name])] if int(left[name]) > 0 else "%s gone" % name)
+		told.append(Templates.say("log.status_count", {"status": name, "n": int(left[name])}) if int(left[name]) > 0 else Templates.say("log.status_gone", {"status": name}))
 	return told
 
 
@@ -3372,7 +3381,7 @@ static func purge(u, n: int = 1) -> Array[String]:
 	for id in touched:
 		var name := str(STATUS.get(id, {}).get("name", id))
 		var stacks := stacks_of(u, id)
-		out.append(name + (" gone" if stacks <= 0 else " %d" % stacks))
+		out.append(Templates.say("log.status_gone", {"status": name}) if stacks <= 0 else Templates.say("log.status_count", {"status": name, "n": stacks}))
 	return out
 
 

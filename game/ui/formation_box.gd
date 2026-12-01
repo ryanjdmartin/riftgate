@@ -126,17 +126,13 @@ func open(title: String, subtitle: String, cells: Array) -> void:
 	_panel.size = Vector2(WIDTH, _panel.get_combined_minimum_size().y)
 
 
-## A pack's eight cells: its dealt grid where it has one, else its members in order, the front rank
-## filled first (a pack of no composition, a test's).
-static func cells_of(u: Unit) -> Array:
+## A unit's eight cells: its dealt grid where it has one (a pack's), else the grid its fight deals
+## it (Skirmish.dealt_cells: the boss's commanders and escort, a pack of no composition), so the
+## formation is the fight's.
+static func cells_of(u: Unit, columns: int = Skirmish.DEFAULT_COLUMNS) -> Array:
 	if not u.layout.is_empty():
 		return u.layout.duplicate()
-	var out: Array = []
-	for m in u.member_list():
-		for k in range(int(m[1])):
-			if out.size() < 8:
-				out.append(str(m[0]))
-	return out
+	return Skirmish.dealt_cells(ContentDB.load_default().foes_for(u), columns)
 
 
 func close() -> void:

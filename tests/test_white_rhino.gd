@@ -608,7 +608,7 @@ func test_warden_i_a_held_sprite_loses_its_toll_after_each_attack_lands() -> voi
 	sk.end_round()
 	assert_true(u.shield + u.hull < int(before[0]), "its attack landed on its Rhino")
 	assert_eq(a.hp, 28, "then it lost 2 HP")
-	assert_true("\n".join(sk.log).contains("takes its toll"), "told")
+	assert_true("\n".join(sk.log).contains("-2 HP (Inverted Polarity)"), "told as a change with its cause")
 	assert_true(lower.shield + lower.hull < int(before[1]), "the low one's blow landed on its own Rhino")
 	assert_true(low.alive(), "and a field without the step took nothing from it")
 	var sk2 := _fight([_rhino(Die.single(_lock()), 500)], [_foe(2, 6)])
@@ -664,7 +664,7 @@ func test_peacekeeper_i_its_reboot_suppresses_the_enforcers_sprite() -> void:
 	sk.start_round()
 	assert_true(sk.reboot_mech(0), "the reboot")
 	assert_true(a.is_suppressed(), "its Enforcer's Sprite is Suppressed")
-	assert_true("\n".join(sk.log).contains("Enforcer suppresses"), "told as the lock's is")
+	assert_true("\n".join(sk.log).contains("Suppressed (Rhino's Enforcer)"), "told as the lock's is")
 
 
 ## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1

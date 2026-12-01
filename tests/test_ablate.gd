@@ -65,7 +65,7 @@ func test_ablating_takes_the_shield_first_then_the_hull_past_armour() -> void:
 	assert_eq(sk.ablations.size(), 1, "on record for the replay")
 	var rec: Dictionary = sk.ablations[0]
 	assert_eq([int(rec["mech"]), int(rec["points"]), int(rec["shield_lost"]), int(rec["hull_lost"]), int(rec["shield"]), int(rec["hull"])], [0, 3, 2, 1, 0, 99], "the record keeps what it took and what it left")
-	assert_true("\n".join(sk.log).contains("A is ablating: shield -2, hull -1"), "the log says what each gauge lost")
+	assert_true("\n".join(sk.log).contains("A: -2 Shield, -1 Hull (Ablate)"), "the log says what each gauge lost")
 	sk.start_round()
 	sk.end_round()
 	assert_eq([u.hull, Effects.stacks_of(u, "ablating_mech")], [97, 1], "two the turn after")
