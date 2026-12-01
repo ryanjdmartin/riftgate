@@ -171,6 +171,7 @@ document's job and every command are in `README.md`.
   The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
   states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
   on the Text tab, drafts to the standard; the battle log, written in code too, waits on his word.
+  On the hangar since Version 377.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -716,28 +717,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 376 (1 December): main at `20b4016`,
-  on Ryan's "Yes" to land and republish, over 375 (30 November: 374 the merged tree, main at
-  `35b12928` with the briefs fold, `99ec4e3d`, and 375 its Text tab): eight files moved, the page
-  and seven data files, carrying the keywords list trimmed to the shared words and merged, the
-  keywords renamed for their statuses (the vocabulary, the Echidna's step, the Pilgrim's codex),
-  the engine's own concepts and the code's status lines out of the Text tab, the two modules in
-  design (the Muzzle Velocity Booster and the Tactical Databank), the two passed texts to rule 16
-  (the Enforcer's Suppressed line and Invert's tip), the briefs data's stamp alone, and the page's
-  summary words in the game's own, its code card gone. `edits`, `text` and `designs` were empty.
-  Versions 372 and 373 (30 November) were the fold's first
-  publish, from its tree before main's latest came in, which took 371's content back until
-  374. Version 371 (30 November): main at
-  `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
-  hangar", over 370: four files moved (the chassis content, the Baboon's passive in his words; the
-  vocabulary content, the Paradox table line; the text inventory, with his ten passes of 30
-  November in the ledger, `d1be0717`; and the briefs, their stamp alone). Version 370 (30
-  November, main at `f3941e7`)
-  adds only the renders manifest and the first front and rear pictures of the eight modelled
-  chassis whose cards showed no portrait (Mole, Echidna, White Rhino, Macaque, Cassowary,
-  Cottonmouth, Swallowtail, Musk Ox). Every branch the hangar has
-  carried is on main, so a publish from main takes nothing back. The collections as read for it:
-  `text`, `edits` and `designs` empty (his two notes of 5 November cleared on his word). A
+  files from `tools/hangar_data.py`'s printed map. Version 377 (1 December): main at `77ff146`,
+  on Ryan's "carry on with next steps for this work", over 376 (1 December, main at `20b4016`:
+  the keywords list trimmed to the shared words and merged, the keywords renamed for their
+  statuses, the engine's own concepts and the code's status lines out of the Text tab, two
+  modules back in design): two files moved, the text inventory (the hold's chip lines as
+  templates, 28 slots of 27 templates in a Chip lines group of their own on the Text tab, every one
+  a draft to the standard) and the briefs data, its stamp alone; the page as 376 left it.
+  `edits`, `text` and `designs` were empty. Every branch the hangar has
+  carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
   read first. The page runs
