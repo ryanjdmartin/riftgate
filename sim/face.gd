@@ -1396,6 +1396,6 @@ static func reach_word(r: int) -> String:
 	return ContentDB.load_default().term_name(str(REACH_NAMES[r]))
 
 
-## What a charged spend costs, as the entry prints it: "a muster" (or "N musters").
+## What a charged spend costs, as the entry prints it: "1 Muster" (or "N Musters"; cost.musters).
 func charge_cost_text() -> String:
 	return Templates.say("cost.musters", {"n": muster_price()})
