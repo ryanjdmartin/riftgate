@@ -62,7 +62,7 @@ func test_a_weapon_pays_its_zap_for_a_flat_add_where_empowered_goes() -> void:
 	assert_true(sk.assign(0, foe), "spent")
 	assert_eq(u.shield, 8, "it paid 2 shield, unasked")
 	assert_eq(foe.hp, 50 - (3 + 2 + 1), "3, the zap's 2 and Empowered's 1, one add beside the other")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("pays 2 shield into the blow")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains(": -2 Shield, +")), "the log says so")
 
 
 func test_short_of_the_cost_it_fires_plain_and_the_last_point_breaks_it() -> void:
@@ -145,7 +145,7 @@ func test_a_gun_that_fires_the_whole_shield_breaks_it_and_takes_no_zap() -> void
 	assert_eq(foe.hp, 42, "8 on the foe")
 	assert_eq(u.shield, 0, "the whole field fired")
 	assert_true(ms.shield_broken, "and broken")
-	assert_true("\n".join(sk.log).contains("fires its whole shield: -12, +6"), "the log says so")
+	assert_true("\n".join(sk.log).contains("fires its whole Shield: -12 Shield, +6 damage"), "the log says so")
 	assert_eq(Skirmish.shield_bonus(ms, cannon), 0, "a broken shield adds nothing")
 	assert_true(Face.from_dict(cannon.to_dict()).spends_shield and Face.from_dict(cannon.to_dict()).per_shield == 2, "a save keeps its form")
 

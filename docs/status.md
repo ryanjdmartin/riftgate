@@ -170,8 +170,15 @@ document's job and every command are in `README.md`.
   Sprite move, Menace, Elite, Seal) left the vocabulary on his 1 December word: a help guide's, not tips.
   The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
   states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
-  on the Text tab, drafts to the standard; the battle log, written in code too, waits on his word.
-  On the hangar since Version 377.
+  on the Text tab, drafts to the standard. On the hangar since Version 377. Then the map's info panel
+  and the battle log, on his forms of 1 December (the standard's rule 44, his word): the panel a
+  technical readout ("Threat Level: 3", "Target: Gate · Strike 15", "Estimated time to target: 3
+  turns", "Contact: Imminent", the ground's crossings a line each for Frames and packs together, the
+  claim line gone), the log present tense in his shape ("Kite hits Gel: 8 damage, -7 HP (Armour)",
+  "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Mandragora's Last Gasp: Honey Badger
+  gains 2 Brittle"), an entry named by its component, a broken Shield told after the hit that broke
+  it. Every line is a template, the Map readout and Battle log groups on the Text tab; the boss's
+  escort line (With) waits on his answer.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -213,7 +220,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1632 tests, 412,789 checks, green on Godot 4.8-beta4 (1 December, the chip lines in templates). The runner fails a run
+- Tests: 1632 tests, 413,378 checks, green on Godot 4.8-beta4 (1 December, the map's panel and the battle log in templates). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).

@@ -19,7 +19,7 @@ func test_a_stack_is_a_stack_whatever_granted_it() -> void:
 	Effects.stack(u, Effects.STATUS["overcharged"], Effects.SKIRMISH, "passive:grievance_reliquary", 2, Effects.DECAY_HALF)
 	assert_eq(Effects.stacks_of(u, "overcharged"), 4, "four stacks, one status")
 	assert_eq(Effects.purge(u, 3), ["Empowered 1"] as Array[String], "a Purge 3 takes three, whichever granted them")
-	assert_eq(Effects.purge(u, 3), ["Empowered gone"] as Array[String], "and the last goes with the next")
+	assert_eq(Effects.purge(u, 3), [Templates.say("log.status_gone", {"status": "Empowered"})] as Array[String], "and the last goes with the next")
 	assert_false(Effects.has(u, "overcharged"), "nothing comes back")
 
 
@@ -38,7 +38,7 @@ func test_a_foes_abilities_stay_and_its_buffs_go() -> void:
 	Effects.stack(f, Effects.STATUS["guarded"], Effects.SKIRMISH, "foe:ape", 1, Effects.DECAY_NONE)
 	Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:shaman", 2, Effects.DECAY_HALF)
 	Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:ape", 1, Effects.DECAY_NONE)
-	assert_eq(Effects.purge(f, 9), ["Empowered gone", "Undying gone"] as Array[String], "its buffs go")
+	assert_eq(Effects.purge(f, 9), [Templates.say("log.status_gone", {"status": "Empowered"}), Templates.say("log.status_gone", {"status": "Undying"})] as Array[String], "its buffs go")
 	assert_true(Effects.has(f, "golden") and Effects.has(f, "guarded"), "its abilities stay")
 
 

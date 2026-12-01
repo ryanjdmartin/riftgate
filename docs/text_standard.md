@@ -450,7 +450,7 @@ its source follows from where it comes from, so a line names only what differs:
   What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
   "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /
   "Resolve: Gain Ward."
-- The compact line (the quick campaign's lists, the battle log) is the head as the die shows it,
+- The compact line (the quick campaign's lists) is the head as the die shows it,
   the reach as the target line names it (Indirect, Every Sprite), the number, its hits, the
   keywords by their terms, its Cooldown, its Heat and its costs; then each rule, set off by a dot:
   "Indirect 2 Brittle 2 (+3 Heat) · Resolve: The target's Brittle is not reduced this round."
@@ -458,3 +458,26 @@ its source follows from where it comes from, so a line names only what differs:
   Suffer 6 damage when used.", "Ricochet: The Skua hits the target 3 more times for 1 damage."
 - "a kill brings 2 rerolls" → "Resolve: If any Sprite hit was defeated, gain 2 rerolls."
 - "Corrupted: bites its owner for 3" → "Corrupted: Suffer 3 damage when used."
+
+**44. The battle log and the map's readout.** (settled 1 December: his word)
+The log is present tense, a line an event as the engine resolves it, and may say more than a tip
+does (his, 1 December: "the main thing I'd change from your proposal is tense, and smoothing it
+out it a little. The log can still be a little more verbose than the other descriptions, that's
+kind of its purpose"). A hit gives its damage as it arrives, then what each pool lost, and what
+took a share in brackets; a status landing is whom, then what it gains (rule 16); a change to a
+unit's own numbers is its name, the change, and its cause in brackets; a Sprite's move speaks
+under its name, the Last Gasp's under the term. A cause is its event label (rule 10), its
+status or the piece behind it; a component is named by its name (the session's lean of 1 December, for his mark), its
+compact line only where no component makes the entry. Capitals follow rules 15 and 38.
+- "Kite hits Gel: 8 damage, -7 HP (Armour)", "Gel hits Honey Badger: 4 damage, -1 Shield, -2 Hull (Armour)"
+- "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Honey Badger: +1 Ore"
+- "Mandragora's Last Gasp: Honey Badger gains 2 Brittle", "Mandragora: Defeated", "Gel Splits into 2 Half-Gels", "Clydesdale rolls again", "Honey Badger Reboots"
+
+The map's info panel is a technical readout, a label and its value (his, the same day: "that's
+often weird prose too, when it should be closer to a technical readout"), the label in bold: a
+pack's threat level, its target and the time to it, the boss's seal, a cache's numbers, and the
+ground's crossings a line each, the Frames' ways and the packs together ("Just unify into one for
+both packs and frames").
+- "Rating 3" → "Threat Level: 3"; "Arrives: 3 turns" → "Estimated time to target: 3 turns"; "Contact: This Turn" → "Contact: Imminent"
+- "Sealed: Until the Rupture" → "Rupture required to break seal"; "Blueprint: 25% (one the run lacks)" → "Blueprint: 25%"
+- "Packs: Wade (2 Move a hex). Winged: Cross" → "Wade: Tracked, Walker, Wheeled, Packs (2 Move a hex)" and "Cross: Hover, Flyer, Winged packs"

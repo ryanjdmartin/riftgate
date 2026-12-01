@@ -446,12 +446,12 @@ func rupture() -> void:
 	boss.sealed = false
 	rupture_turn = field.phase
 	field.set_shell(false)   # the shell bursts with the seal: the seven open to the machines
-	field.log.append("THE RUPTURE: the seal breaks")
+	field.log.append(Templates.say("log.rupture"))
 	# The tide quickens (the long wall brief 3.8; Ryan, 6 November, of a re-seal: "Isn't that just
 	# a feel-bad, or a non-choice?"): nothing re-seals, and the beat halves once, so each turn of
 	# delay costs more at the wall and the sally is the release; a peak's own step still applies.
 	field.rift_pressure_max = maxi(1, field.rift_pressure_max / 2)   # placeholder (the long wall brief)
-	field.log.append("the rift convulses: the beat is now %d" % field.rift_pressure_max)
+	field.log.append(Templates.say("log.rift_convulses", {"n": field.rift_pressure_max}))
 
 
 ## The Fractures earned by the meter so far, each paying out in turn: the log names it, the
@@ -462,7 +462,7 @@ func rupture() -> void:
 func _fractures() -> void:
 	while fractures < thresholds.size() and meter() >= int(thresholds[fractures]):
 		fractures += 1
-		field.log.append("FRACTURE %d of %d" % [fractures, thresholds.size()])
+		field.log.append(Templates.say("log.fracture", {"n": fractures, "of": thresholds.size()}))
 		if Ramp.elite_fractures_at(tier).has(fractures):
 			_spawn_elite()
 		if fractures == thresholds.size():
@@ -483,7 +483,7 @@ func _spawn_elite() -> void:
 	sq.boss_tier = tier   # a wandering elite stands at the battle's tier (31 October)
 	sq.boss_step = ContentDB.step_in_tier(tier, ramp)
 	elites_spawned.append(str(c["id"]))
-	field.log.append("An elite emerges at the rift: %s" % sq.display_name)
+	field.log.append(Templates.say("log.elite_emerges", {"name": sq.display_name}))
 
 
 ## The Fracture's roll for a wanderer, from the battle's seed and its count of Fractures, so
@@ -1556,7 +1556,7 @@ func claim_caches() -> Array:
 			loot.append(opened)
 			got.append(opened)
 			field.caches.erase(c)
-			field.log.append("%s claims a %s: %s" % [m.display_name, str(db.loot.get(str(opened["kind"]), {}).get("name", opened["kind"])), loot_text(opened)])
+			field.log.append(Templates.say("log.claims", {"name": m.display_name, "kind": str(db.loot.get(str(opened["kind"]), {}).get("name", opened["kind"])), "loot": loot_text(opened)}))
 	return got
 
 
@@ -1586,11 +1586,11 @@ func open_cache(c: Dictionary) -> Dictionary:
 
 ## A claimed cache's contents in words, for the log.
 func loot_text(opened: Dictionary) -> String:
-	var parts: Array = ["%d salvage" % int(opened.get("salvage", 0))]
+	var parts: Array = [Templates.say("log.salvage", {"n": int(opened.get("salvage", 0))})]
 	for cid in opened.get("components", []):
 		parts.append(db.component_name(str(cid)))
 	if not str(opened.get("blueprint", "")).is_empty():
-		parts.append("a blueprint for the %s" % db.component_name(str(opened["blueprint"])))
+		parts.append(Templates.say("log.blueprint", {"component": db.component_name(str(opened["blueprint"]))}))
 	return ", ".join(parts)
 
 
