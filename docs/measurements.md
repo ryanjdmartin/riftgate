@@ -13515,7 +13515,7 @@ the Baboon alone meets the same way (its Sap is one hit).
 
 The skirmish audit's step 5 (`git show e0dc187:docs/skirmish_audit.md`; `claude/affectionate-sagan-usrjhe`): every
 status naming its clock and the lists it joins, the Face in three stages, the dead code cut, the
-comments rewritten, a commit each. Before is main's `0031c913`, after `686013c0`.
+comments rewritten, a commit each. Before is main's `0031c913`, after `686013c8`.
 
 **The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): every
 fight has the same number of events on both, and every fight's log is the same but sixteen lines
@@ -13530,6 +13530,88 @@ the same byte for byte.
 Read: nothing the engine or the bot plays moved; the record did, where it keeps a status's tags.
 The trace's random parts take about five minutes each and its greedy parts about eighteen (1158
 and 1170 s here, under a re-import), where the README said four.
+
+## 30 November: the queue, the landing rule and the recorded fields, by the trace
+
+The three passes after the structural one on `claude/affectionate-sagan-usrjhe`, each with no
+behaviour change: the dealt foes' queue reading nothing after `begin` and the withdrawal's remains
+gone, with the battle save's step to 48 (`5751764`); one rule of what lands on a foe for the die,
+the resolver and the bot, `keyword_turned` (`5bcbb43`); and the fields the fight recorded and
+nobody read cut, a machine's lock, its allies count with the `ally_present` condition, the round
+preview's `bite`, `volatile` and `breaks_shield` and a hit's `base` (`53b10f4`). Before is the
+structural pass's `686013c8`, after `53b10f4`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights). The queue pass against
+the structural pass: every fight's log the same byte for byte and every fight's event count the
+same, 3276 of 3276; the records part only where the saved state lost the queue and the flag. The
+landing rule and the recorded fields together against the queue pass: the whole log the same byte
+for byte (the random parts 49,994 and 50,229 events, the greedy 59,128 and 59,094), every fight's
+event count the same, 3276 of 3276; every record's hash parts at its first event, as the state
+lost the lock and the allies count. One random fight's record read whole on both trees
+(`--fight`, 11 events over 118 lines): the 118 lines agree once the six cut keys are stripped
+from the earlier tree's, and nothing else differs.
+
+Read: nothing the engine or the bot plays moved in the three passes. The bot's Lure, Disrupt and
+Suppress reads through the one landing rule price every greedy fight as its own reads did.
+
+## 30 November: one geometry and one spend legality, by the trace
+
+Two more passes on `claude/affectionate-sagan-usrjhe`, each with no behaviour change: the strike's
+footprint walked once, `_footprint` in the strike order, with `ridden_by`, `reached_by` and
+`area_shapes` reading it and the twin helper gone (the audit's Structure 4, `1a4ebb6`); and a
+spend's legality one list, `landing_targets`, asked by `_may_land` for the target in hand and by
+`can_spend` for any (Structure 8, `1ca3fb7`). Before is the recorded fields' `53b10f4`.
+
+**The behaviour trace** (3276 seeded fights): the geometry pass against the recorded fields'
+tree, and the legality pass against the geometry's, each the whole log and the whole record the
+same byte for byte, every fight and every event (the random parts 49,994 and 50,229 events, the
+greedy 59,128 and 59,094). Nothing in the record changed in either, so no fight needed reading whole.
+
+Read: nothing the engine or the bot plays moved. The one set the two geometry walks did not
+share, a twin that is Aloft under a reach over every foe with an area, stood in the shapes' map
+and in nothing that read it; no content has such an entry, so the trace could not see it either
+way, and the one walk drops it.
+
+## 30 November: the branch's five passes on main's Pocket Paradox, by the trace
+
+Main moved to `35b1292` (the Pocket Paradox by applications) after the structural pass landed, and
+`claude/affectionate-sagan-usrjhe` took it (`2c4fa87`): the Paradox's commits beside the five
+cleanup passes, the status's tests line the one conflict, the engine and the tests merged by git
+alone. The suite is green on the merged tree (1629 tests, 412,303 checks).
+
+**The behaviour trace** (3276 seeded fights), main's tree against the merged one, each traced
+whole: every fight's log the same byte for byte and every fight's event count the same, 3276 of
+3276 (217,767 events; the random parts 50,000 and 50,180, the greedy 58,851 and 58,736, the
+Paradox's counting having moved them from the earlier baselines). One random fight's record read
+whole on both trees (`--fight`, 11 events over 118 lines): the 118 lines agree once the fight's
+eight cut keys are stripped from main's, the dealt queue and the withdrawal's flag of the queue
+pass and the six of the recorded fields', a foe's own `committed` standing in both.
+
+Read: the five passes change nothing the engine or the bot plays on main as it stands; the branch
+is main plus the record's cut keys, and lands as a fast-forward.
+
+## 1 December: Empowered one status and the Nob's rage on equipment, by the trace
+
+Ryan, 1 December: "Fold the Empowered"; of the Nob, "officialize it as equipment, but our new
+convention would specify that as either 'Buffs or Debuffs' or 'Non-Weapon'". The foes' kindled folds
+into overcharged, one entry carrying a machine's on-attack add and a foe's static add_attack, and
+the rage feeds on a Buff or Debuff a Frame uses and no longer on the shield and vent kinds
+(`123bac6`, on `claude/affectionate-sagan-usrjhe`). Before is `89c4775`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, read with
+`tools/trace_compare.py`): 3261 fights' logs the same byte for byte and 15 moved, every one the
+Goblin Nob's pack (tiers one to three, seven random and eight greedy) with a shield- or vent-kind
+piece dealt to a die by the trace's fitted teams (the Sutler's Hoist in seven, the Quick Reload and
+the Entropy Condenser in four each): the piece fed the rage before and feeds nothing now, and
+thirteen of the fifteen changed their count of events (217,767 before, 217,759 after), no other
+fight did. The records part in 1283 fights (657 random, 626 greedy), the fold's wherever a rally
+landed. One greedy fight read whole on both trees, the wolf pack's Howl (`--fight`, 34 events over
+353 lines): its log identical, and every line agrees once the before-record reads kindled as
+overcharged and the after-record is read without the entry's added on-attack effect and its
+grantable tag, so the record differs in those three things and in nothing else.
+
+Read: the fold moves the record's ids and nothing played; the rage change moves the fifteen fights
+it names and no other, as his ruling meant.
 
 ## 1 December: the siege battery's Charge tuning, its own events replayed
 

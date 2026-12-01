@@ -1,6 +1,6 @@
 extends TestCase
 
-## Statuses as data (the skirmish audit's Structure 9, built 30 November): every status names its
+## Statuses as data (built 30 November): every status names its
 ## own clock and every grant of it runs on that clock unless the caller says otherwise; the lists the
 ## engine and the validator read (the team's marks, what a buff may grant, the drill's forms, the
 ## dooms) derive from the table's tags and are kept by no hand; and a reader of one effect kind is
@@ -14,7 +14,7 @@ const MARKS := ["ablating", "suppressed", "paradox", "vitriol", "webbed", "shock
 	"inverted_polarity", "rhino_drone", "sonic_needle", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen",
 	"cryoed", "gassed", "sapped", "brittled", "aftershocked"]
 ## What a buff component may grant: the eleven of the list it replaced, and the two primers the
-## engine ran while the validator refused a buff that granted them (the audit's leftover).
+## engine ran while the validator refused a buff that granted them (a leftover of 7 November).
 const GRANTABLE := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost",
 	"aile_blitz", "aile_assault", "charged", "supercooled"]
 
@@ -91,15 +91,15 @@ func test_a_ward_turns_every_mark_and_a_cleanse_takes_them() -> void:
 		assert_true(Effects.turns_mark(f, id), "a Ward turns %s" % id)
 		assert_true(Effects.stack(f, Effects.STATUS[id], Effects.SKIRMISH, "mech", 1) == null, "and %s never lands through it" % id)
 	assert_false(Effects.turns_mark(f, "numbed"), "Numbed is no mark")
-	assert_false(Effects.turns_mark(f, "kindled"), "nor the Sprite's own Empowered")
+	assert_false(Effects.turns_mark(f, "overcharged"), "nor the Sprite's own Empowered")
 	var g := _foe()
 	for id in ["brittled", "shocked", "suppressed"]:
 		Effects.stack(g, Effects.STATUS[id], Effects.SKIRMISH, "mech", 1)
-	Effects.stack(g, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:x", 2)
+	Effects.stack(g, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:x", 2)
 	assert_eq(Effects.team_marks(g), 3, "three marks on it, the stun among them")
 	var gone := Effects.clear_marks(g)
 	assert_eq(gone, ["Suppressed", "Shocked", "Brittle"], "a cleanse lifts them in the table's order")
-	assert_eq(Effects.stacks_of(g, "kindled"), 2, "and leaves its own buff")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 2, "and leaves its own buff")
 
 
 # ---------------------------------------------------------------- the readers' four shapes

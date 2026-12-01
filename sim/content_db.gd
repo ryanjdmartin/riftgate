@@ -1171,15 +1171,6 @@ func opening_faction() -> String:
 	return ""
 
 
-## The distinct foe ids in a faction's spawn list at a tier, in order: rank and file first.
-func spawn_foes(faction_id: String, tier: int) -> Array:
-	var out: Array = []
-	for entry in spawn_table(faction_id, tier):
-		if not out.has(entry[0]):
-			out.append(entry[0])
-	return out
-
-
 ## A core's parts, made to stand with it in its pack (the boss in parts, 15 October).
 func parts_for(core: Foe) -> Array[Foe]:
 	var out: Array[Foe] = []
@@ -1598,14 +1589,6 @@ func weight(foe_id: String) -> int:
 	return m
 
 
-## A composition's weight: every member's times its strength.
-func composition_weight(c: Dictionary) -> int:
-	var m := 0
-	for e in c.get("members", []):
-		m += weight(str(e[0])) * int(e[1])
-	return m
-
-
 ## The units a faction sends through the rift at a tier (1 to 3, the shown number), as
 ## [[foe_id, strength], ...]: derived from its compositions since 30 October (the tier's
 ## formations' then patrols' members, each foe once, first seen first), for the harness, the
@@ -1740,14 +1723,6 @@ func loot_kind_of_tier(t: int) -> String:
 		if int(loot[id].get("tier", 0)) == t:
 			return str(id)
 	return ""
-
-
-## The highest kind's tier, 0 with none.
-func loot_top_tier() -> int:
-	var top := 0
-	for id in loot.keys():
-		top = maxi(top, int(loot[id].get("tier", 0)))
-	return top
 
 
 ## The components a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the
@@ -2156,7 +2131,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: the lights aim at a slot, so no reach over every foe, and their use gives no turn back (Rapid, Instant)" % where)
 	# A piece's forms by the Charges of its store (the siege battery's gun, Ryan, 30 November: "Each
 	# charge level fundamentally changes the gun and consumes all charge"): a list of whole entries,
-	# the first at one Charge, each its own face, and the store a status with a step (Power's three).
+	# the first at one Charge, each its own face, and the store a status with a step (Power).
 	if fd.has("levels") or fd.has("level_store"):
 		var lv = fd.get("levels", null)
 		var store := str(fd.get("level_store", ""))
@@ -3435,7 +3410,7 @@ func _validate_effect(aw: String, a: Dictionary, effect: String, errs: Array[Str
 ## and a Brittle 1 were gone before the foes' next turn. His exit, for a move several foes may
 ## roll at once: "we just tweak the ability to say something like "apply 2 if none, otherwise
 ## 1."" Read off the status's own clock, so a status that stops halving leaves the rule.
-const HALVING_LAID := {"brittle": "brittled_mech", "brittle_all": "brittled_mech", "rally": "kindled"}
+const HALVING_LAID := {"brittle": "brittled_mech", "brittle_all": "brittled_mech", "rally": "overcharged"}
 const HALVING_MINIMUM := 2
 static func _halves(move: String) -> bool:
 	return HALVING_LAID.has(move) and Effects.decays_to_zero(Effects.STATUS.get(str(HALVING_LAID[move]), {}))
@@ -3524,10 +3499,10 @@ func _validate_foes(errs: Array[String]) -> void:
 				errs.append("%s: armour_step must be a whole number of at least 1" % where)
 			elif not (is_boss(str(id)) or bool(f.get("hero", false)) or f.has("promotes") or bool(f.get("elite", false))):
 				errs.append("%s: armour_step only on a foe that scales with the tier (a boss, a hero, an elite)" % where)
-		# A rage (the Goblin Nob's): its own from the fight's start, every shield, vent or
-		# equipment entry the team spends stacking that much Enraged on it while it stands.
+		# A rage (the Goblin Nob's): its own from the fight's start, every piece of equipment any
+		# machine uses stacking that much Enraged on it while it stands.
 		if f.has("rage") and (not (f["rage"] is float or f["rage"] is int) or int(f["rage"]) < 1 or float(f["rage"]) != floorf(float(f["rage"]))):
-			errs.append("%s: rage is the Enraged a team's shield, vent or equipment spend stacks on it: a whole number, 1 or more" % where)
+			errs.append("%s: rage is the Enraged a team's equipment use stacks on it: a whole number, 1 or more" % where)
 		# A drain (the Vampire Lord's): an Ability on the unit, every blow of its own regrowing
 		# what it took from the hull; a rider on a blow until 16 November.
 		if f.has("drains") and not (f["drains"] is bool and f["drains"]):

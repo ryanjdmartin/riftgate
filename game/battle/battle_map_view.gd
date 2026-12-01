@@ -2056,17 +2056,6 @@ func _intent_breath() -> float:
 	return 0.5 + 0.5 * sin(_ring_t * 2.0)   # a touch quicker than the contact's 1.6 (Ryan, 30 September: halfway back from 2.4)
 
 
-
-
-## Under a machine's own destination marker: two faint rings breathing, in the display's
-## light, so the plan's ends read as the same language as the enemy's, quieter.
-func _ally_target(c: Vector2, col: Color) -> void:
-	var breath := 0.5 + 0.5 * sin(_ring_t * 2.5)
-	for k in range(2):
-		var r := HEX_SIZE * (0.3 + 0.22 * k) * (0.9 + 0.1 * breath)
-		draw_arc(c, r, 0.0, TAU, 32, Color(col, 0.4 - 0.12 * k), 1.5)
-
-
 ## In the red (Ryan, 24 November: "The engage confirmed pulse needs to be in red too"; Palette.engage,
 ## the skirmish's approved red): the hex
 ## washed, breathing, its edge and the rings going out from it each on a dark edge, so the red holds
@@ -2490,15 +2479,6 @@ func _region_outline(region: Dictionary, col: Color, width: float, toward: Color
 					_dashed_line(a, b, bright, HEX_SIZE * 0.2, crawl, 0.0, width)
 
 
-func _dotted_poly(pts: PackedVector2Array, col: Color, dash: float) -> void:
-	for i in range(pts.size()):
-		var a := pts[i]
-		var b := pts[(i + 1) % pts.size()]
-		var n := int(a.distance_to(b) / dash)
-		for k in range(0, n, 2):
-			draw_line(a.lerp(b, float(k) / n), a.lerp(b, float(k + 1) / n), col, 2.0)
-
-
 ## The contact being looked at in the contact panel: its hexes, so the others dim.
 var _highlight: Dictionary = {}
 
@@ -2617,15 +2597,6 @@ func is_playing() -> bool:
 ## happen asynchronously").
 func is_blocking() -> bool:
 	return _cut_tween != null or (_blocking and (not _anim.is_empty() or not _anim_queue.is_empty()))
-
-
-## Play the phase's moves: the mechs along their routes, then the packs along their
-## intents, then `done`. Each move is [unit id, Array of hexes from start to end].
-## A machine's move may carry riders, [uid, path, [[rider id, the hex it rode from], ...]]: the
-## Swallowtail's ring (Ryan, 21 October), each rider riding the carrier's curve at the offset it
-## stood at, so the block travels as one and lands where the engine set it down.
-func play_moves(mech_moves: Array, pack_moves: Array, done: Callable) -> void:
-	play_phases([mech_moves, pack_moves], done)
 
 
 ## Play phases of moves one after another, then `done`: each phase a list of moves played

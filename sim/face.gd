@@ -9,8 +9,8 @@ extends RefCounted
 ## decided in play testing; the basics deal 3 for 4 heat). There are no crits (10 October):
 ## chances live on riders, never on the damage (bible section 5).
 ##
-## One Face stands in three stages, told apart by three lists under RULE_PARTS (the skirmish
-## audit's Structure 11): the printed entry, content's and the die's, whose fields to_dict writes
+## One Face stands in three stages, told apart by three lists under RULE_PARTS (30
+## November): the printed entry, content's and the die's, whose fields to_dict writes
 ## and from_dict reads; the entry in use (Effects.effective_face), the printed entry or a copy of
 ## it carrying what the machine's passives make of it, with EFFECTIVE_ONLY's fields beside; and
 ## the entry as shown (Skirmish.shown_face), the entry in use or a copy with SHOWN_ONLY's, the
@@ -18,7 +18,7 @@ extends RefCounted
 ## to the duplicate and to the dictionary, so a field added by hand to one list and not another
 ## fails the build.
 
-enum Kind { ATTACK, SHIELD, VENT, BLANK, BUFF }
+enum Kind { ATTACK, SHIELD, VENT, BLANK, BUFF }   # ATTACK is a weapon and a debuff alike; SHIELD and VENT are kinds no die deals since the refit pass, run for the Integrated pieces that are one (the rules' No recovery on the die)
 ## Two reaches since 10 October (Ryan): Close, a worse Direct by design, is removed and melee
 ## is a tag. Direct was line of sight until 9 October.
 enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), below; Sweep, a rank picked and walked, went on 12 November
@@ -55,7 +55,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## any of them.
 enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, INVERT, AFTERSHOCK }
 ## Whom a component may be spent on (Ryan, 26 September): an attack (a weapon or a debuff)
-## targets foes; a shield, a vent or a buff targets self and allies by default, and content may
+## targets foes; a buff (a shield and a vent alike, the Integrated kinds) targets self and allies by default, and content may
 ## narrow one to self only or allies only, so the design space stays open; Every Ally and Every
 ## Other Ally (4 November), targeting modes, land on the whole team or every machine but its own.
 enum Target { SELF_ALLY, SELF, ALLY, FOE, EVERY_ALLY, EVERY_OTHER_ALLY }
@@ -178,7 +178,7 @@ var component: String = ""    # the component this entry is (content id); "" for
 var empty: bool = false       # an empty hardpoint: blank, and nothing was ever there to break
 var fixed: bool = false       # built into the chassis (no hardpoint); false means this entry is a hardpoint
 var disabled: bool = false    # a stand-in for an entry a status has switched off: blank for now, the real one is untouched
-var targets: int = Target.SELF_ALLY   # a shield, a vent or a buff: whom it may be spent on; an attack is always FOE
+var targets: int = Target.SELF_ALLY   # an entry spent on a machine (a buff; an Integrated shield or vent alike): whom it may be spent on; an attack is always FOE
 var buff_status: String = ""  # a buff: the engine status it grants (Effects.STATUS id), with...
 var buff_stacks: int = 1      # ...this many stacks...
 var buff_rounds: int = 1      # ...through the end of this many rounds (1: this round)
@@ -896,7 +896,8 @@ func is_equipment() -> bool:
 	return kind == Kind.BUFF or is_debuff()
 
 
-## Spent on a machine (itself, an ally, or either, as it says): a shield, a vent or a buff.
+## Spent on a machine (itself, an ally, or either, as it says): a buff, or an Integrated shield or vent,
+## the kinds no die deals (the rules' No recovery on the die).
 func on_machines() -> bool:
 	return kind == Kind.SHIELD or kind == Kind.VENT or kind == Kind.BUFF
 

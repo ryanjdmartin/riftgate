@@ -136,7 +136,6 @@ func test_kite_loadout_matches_design() -> void:
 	assert_eq(u.movespeed, int(db.chassis["kite"]["movespeed"]), "the move is the content's, in hexes")
 	assert_true(u.movespeed >= 1 and u.movespeed <= ContentDB.MAX_MOVE, "moves are hexes, 1 to 6")
 	assert_true(u.traits.has("flyer"), "kite flies")
-	assert_false(u.can_block(), "and therefore does not block")
 
 
 func test_packs_unpack_by_foe_type() -> void:
@@ -289,7 +288,6 @@ func test_menace_is_a_compositions_threat_rating_and_weight_its_foes_own_numbers
 			for size in ["patrol", "formation", "elite"]:
 				for c in db.compositions(str(fid), t, size):
 					assert_eq(db.composition_menace(c), ContentDB.squad_of(c) * pip, "%s's menace is its threat rating, a pip a hundred" % str(c["id"]))
-					assert_eq(db.composition_weight(c), (c["members"] as Array).reduce(func(acc, m): return acc + db.weight(str(m[0])) * int(m[1]), 0), "%s's weight is its members'" % str(c["id"]))
 					if not c.has("squad"):
 						by_size[size] = db.composition_menace(c)
 		for c in db.elite_compositions(str(fid), 1):
@@ -1614,7 +1612,7 @@ func test_gates_and_consumers_validate() -> void:
 		"test_backdraft": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "target_status", "status": "ablating", "stacks": 2}}, "consumes": "ablating", "per_consumed": 1}, ""],
 		"test_gate_absent": [{"keywords": [], "gates": brittle_gate}, "does not carry"],
 		"test_gate_burn": [{"keywords": ["ablate"], "ablate": 2, "gates": {"ablate": {"when": "target_status"}}}, "rides on Suppress today"],
-		"test_gate_when": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "ally_present"}}}, "a condition on the foe in hand"],
+		"test_gate_when": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "shield_up"}}}, "a condition on the foe in hand"],
 		"test_gate_status": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "target_status", "status": "numbed"}}}, "a status the team puts on a foe"],
 		"test_gate_count": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "target_status", "stacks": 2}}}, "a positive count of the status it names"],
 		"test_eat_odd": [{"consumes": "numbed"}, "names a status the team puts on a foe"],

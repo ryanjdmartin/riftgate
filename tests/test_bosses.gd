@@ -674,7 +674,7 @@ func test_the_harness_fields_the_boss_it_picks_whichever_of_its_domains() -> voi
 	s.boss = second
 	var sk := s.make_skirmish()
 	var named := false
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		if f.commands and f.content_id == second:
 			named = true
 	assert_true(named, "and so is the skirmish's")
@@ -996,7 +996,7 @@ func test_the_harness_fields_a_bosss_own_escort() -> void:
 	var want := 1 + Array(db.foes[boss_id].get("parts", [])).size()   # the boss and its parts
 	for m in esc["members"]:
 		want += int(m[1])
-	assert_eq(sk.field_foes().size() + sk.reinforcements.size(), want, "the boss, its parts and its own escort")
+	assert_eq(sk.field_foes().size() + sk.dealt.size(), want, "the boss, its parts and its own escort")
 
 
 ## A boss whose kit is armour grows it by its step a tier above one, from a lighter start (Ryan,
@@ -1195,11 +1195,11 @@ func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	assert_true(nob.rage >= 1, "it rages as it is made")
 	assert_false(nob.actions.any(func(a: Dictionary) -> bool: return str(a.get("effect", "")) == "enrage"), "and no move of its casts it")
 	var sk := Skirmish.new(1, 3)
-	sk.add_mech(_mech("A", Die.single(Face.shield(10)), 0, 500))
+	sk.add_mech(_mech("A", Die.single(Face.buff("braced", 1, 1)), 0, 500))
 	sk.add_foes([nob])
 	sk.begin()
 	sk.start_round()
-	assert_true(sk.assign(0), "the team's first shield, before the Nob has acted")
+	assert_true(sk.assign(0), "the team's first buff, before the Nob has acted")
 	assert_eq(Effects.stacks_of(nob, "enraged"), nob.rage, "feeds its rage at once")
 	var fd := SaveGame._foe_dict(nob, sk)
 	var bellow := {"id": "bellow", "name": "Bellow", "kind": "buff", "effect": "enrage", "value": 2, "once": true, "opens": true, "weight": 1, "text": ""}
@@ -1212,12 +1212,13 @@ func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	assert_eq(str(old.action.get("id", "")), str(nob.actions[1].get("id", "")), "its announced move still the one it was")
 
 
-## The rage (3 November): every shield, vent or equipment entry the team spends stacks Enraged
-## on a foe that rages, a point of attack a stack for the rest of the fight; a weapon feeds
-## nothing; the player's Purge clears the stacks and the rage goes on.
+## The rage (3 November): every Buff or Debuff the team uses stacks Enraged on a foe that rages, a
+## point of attack a stack for the rest of the fight; a weapon feeds nothing, and so does the
+## engine's shield or vent kind, the Integrated pieces' (Ryan, 1 December: the rage is equipment's);
+## the player's Purge clears the stacks and the rage goes on.
 func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> void:
 	var sk := Skirmish.new(1, 3)
-	var d := Die.of([Face.shield(10), Face.attack(5, I), Face.vent(4)])
+	var d := Die.of([Face.buff("braced", 1, 1), Face.attack(5, I), Face.buff("braced", 1, 1), Face.shield(10)])
 	sk.add_mech(_mech("A", d, 0, 500))
 	var nob := Foe.make("nob", 900, 6)
 	nob.actions = [_move("rush")]
@@ -1228,7 +1229,7 @@ func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> voi
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 0
-	assert_true(sk.assign(0), "a shield spent")
+	assert_true(sk.assign(0), "a buff spent")
 	assert_eq(Effects.stacks_of(nob, "enraged"), 1, "feeds the rage a stack")
 	assert_eq(nob.damage_of(nob.actions[0]), 7, "and its blow is a point harder")
 	sk.end_round()
@@ -1240,7 +1241,7 @@ func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> voi
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 2
-	assert_true(sk.assign(0), "a vent spent")
+	assert_true(sk.assign(0), "a second buff spent")
 	assert_eq(Effects.stacks_of(nob, "enraged"), 2, "feeds it again")
 	assert_eq(nob.damage_of(nob.actions[0]), 8, "two points now")
 	var lowered := Effects.purge(nob)
@@ -1253,8 +1254,14 @@ func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> voi
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 0
-	assert_true(sk.assign(0), "another shield")
+	assert_true(sk.assign(0), "another buff")
 	assert_eq(Effects.stacks_of(nob, "enraged"), 1, "gathers again")
+	# The engine's shield kind, an Integrated piece's, is no equipment and feeds nothing (1 December).
+	sk.end_round()
+	sk.start_round()
+	ms.face_index = 3
+	assert_true(sk.assign(0), "a shield spent")
+	assert_eq(Effects.stacks_of(nob, "enraged"), 1, "feeds nothing: a Buff or Debuff feeds the rage, never a shield or a vent")
 	# A save keeps the rage and what it has gathered.
 	var copy: Skirmish = SaveGame.clone_skirmish(sk)
 	var cp: Foe = copy.field_foes()[0]

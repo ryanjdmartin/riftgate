@@ -421,7 +421,7 @@ its source follows from where it comes from, so a line names only what differs:
 
 ### Passives, upgrades and modules
 
-**42. A passive, a step and a module rule say when as a tip does.** (Claude's lean, 30 November)
+**42. A passive, a step and a module rule say when as a tip does.** (settled 1 December: his mark, a session's lean of 30 November)
 - Their timed lines take rule 10's labels, and a use's event its block (rule 41, his word): "Weapons
   Gain: / Resolve: Gain 1 Ore per Sprite damaged.", "Equipment Gains:" beside "Weapons Gain:". Where
   no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When any
@@ -440,7 +440,7 @@ its source follows from where it comes from, so a line names only what differs:
 - "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
 - "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
 
-**43. A component's rule is a line of the standard.** (Claude's lean, 30 November; its first part his word)
+**43. A component's rule is a line of the standard.** (settled 1 December: his mark; its first part his word of 30 November)
 - A rule one piece carries is that piece's own, written whole on it, no term standing for it (his,
   30 November: "Those things you listed should ALL be unique effects"; rule 35): "Commit: Reduce
   Heat to 0. +1 damage per 2 Heat vented.", "Commit: If the target is at or below half Max HP, ×2
@@ -459,3 +459,11 @@ its source follows from where it comes from, so a line names only what differs:
   Suffer 6 damage when used.", "Ricochet: The Skua hits the target 3 more times for 1 damage."
 - "a kill brings 2 rerolls" → "Resolve: If any Sprite hit was defeated, gain 2 rerolls."
 - "Corrupted: bites its owner for 3" → "Corrupted: Suffer 3 damage when used."
+
+**44. A condition on the kind a Frame uses names the kinds.** (settled 1 December: his word)
+"Equipment" alone leaves open whether the engine's two other kinds count, the Integrated shield and
+vent (a dealt component is a weapon or equipment: the rules' No recovery on the die). A line says
+which it means: "a Buff or Debuff" for equipment by the kit words, "Non-Weapon" where those two
+kinds count too (his: "officialize it as equipment, but our new convention would specify that as
+either 'Buffs or Debuffs' or 'Non-Weapon'"). The Nob's Enrage is the first, a Buff or Debuff.
+- "When any Frame uses equipment: Gain {n} Enraged." → "When any Frame uses a Buff or Debuff: Gain {n} Enraged."

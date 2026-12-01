@@ -18,15 +18,6 @@ func _init(bg: Color = Palette.PANEL, border: Color = Palette.RULE) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func set_border(color: Color, width: int = 2) -> void:
-	_style.border_color = color
-	_style.set_border_width_all(width)
-
-
-func set_bg(color: Color) -> void:
-	_style.bg_color = color
-
-
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		tapped.emit()

@@ -144,7 +144,7 @@ func test_a_tap_reads_a_die_a_double_tap_shows_the_die_and_a_hold_locks_it() -> 
 ## November: "Use a straight arrow for direct, and the curved arrow for indirect, and then
 ## standardize the width of those with the width of the 3 hex symbol"; 3 November: "putting
 ## targeting underneath"): an arrow under a weapon's sight or equipment's gear aimed at a foe,
-## three hexes under a shield, a vent or equipment spent on machines ("center filled for
+## three hexes under a buff (an Integrated shield or vent alike) spent on machines ("center filled for
 ## self-only, left/right filled for ally only, all filled for self or ally"), the default
 ## included; a buff and a debuff one equipment mark. A reach over every ally or every foe is a
 ## keyword's chip.
@@ -590,7 +590,7 @@ func test_a_foe_aloft_is_drawn_out_of_reach_and_is_no_drop_target() -> void:
 	s._refresh(false)
 	s._refresh_arrows()
 	var live := sk.live_mechs().size()
-	var unphased := sk.live_mechs().filter(func(m) -> bool: return not Skirmish.is_phased(m)).size()
+	var unphased := sk.live_mechs().filter(func(m) -> bool: return not Effects.has(m.unit, "phased")).size()
 	assert_eq(_arrows_from(s, foe), live, "a Phased foe's storm draws an arrow to every machine, Phased or not")
 	assert_eq(_arrows_from(s, other), unphased, "and a storm from a foe that is not Phased none to a Phased machine")
 	foe.action = held_action
@@ -629,7 +629,7 @@ func test_a_foe_aloft_is_drawn_out_of_reach_and_is_no_drop_target() -> void:
 	var said: Array = s._foe_abilities(foe).filter(func(row) -> bool: return str(row[2]).contains("Immune"))
 	assert_eq(said.size(), 1, "immune, it wears the Ability's chip")
 	if said.size() == 1:
-		assert_true(str(said[0][2]).contains("no Suppressed lands on it") and str(said[0][4]) == "ability", "which says what never lands: %s" % str(said[0][2]))
+		assert_true(str(said[0][2]) == Templates.say("ability.immune_suppress") and str(said[0][4]) == "ability", "which says what never lands: %s" % str(said[0][2]))
 	foe.immune = {}
 	s.free()
 
@@ -855,7 +855,7 @@ func test_a_units_hold_reads_its_gauges_its_chips_and_a_foes_intent() -> void:
 	assert_false(s._details_entry.text().contains("breaks the shield"), "no shield-break warning: the gauges preview the blows")
 	assert_true(chips.any(func(c: String) -> bool: return c.begins_with("Buff, Empowered")), "every chip listed with what it does, a buff's said so: %s" % str(chips))
 	# A foe: its HP, its attack a rally raised (the foe's gain: up and green), its intent.
-	Effects.stack(foe, Effects.STATUS["kindled"], Effects.SKIRMISH, "test", 2, Effects.DECAY_HALF)
+	Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 2, Effects.DECAY_HALF)
 	s._refresh()
 	s._on_foe_held(s._foe_view_for(foe))
 	var said := s._details_entry.text()
@@ -1240,20 +1240,6 @@ func test_end_turn_runs_the_enemy_and_returns_to_the_player() -> void:
 	for m in s.sk.mechs:
 		after += m.unit.hull + m.unit.shield
 	assert_true(after < before, "the enemy acted in between")
-	assert_false(s.sk.can_withdraw(), "no withdrawal at the start of round two either (the long wall brief 3.5)")
-	assert_false(has_button(s, "WITHDRAW"), "and no button for one")
-	s.free()
-
-
-## There is no withdrawal (the long wall brief 3.5 and 7.5): the screen has no button for one at
-## any point of the fight, and the fight goes on.
-func test_there_is_no_withdrawal_on_the_screen() -> void:
-	var s := _screen(5)
-	assert_false(has_button(s, "WITHDRAW"), "no withdraw button at the start of round one")
-	s._end_turn_now()
-	assert_false(has_button(s, "WITHDRAW"), "nor at round two's")
-	assert_false(s.sk.can_withdraw(), "nor any withdrawal to take")
-	assert_eq(s.sk.outcome, Skirmish.Outcome.NONE, "and the fight goes on")
 	s.free()
 
 
@@ -1834,7 +1820,7 @@ func test_an_ability_wears_its_own_chip_and_no_purge_takes_it() -> void:
 	assert_eq(ability.call(s._foe_rows(nob)).size(), 1, "the Nob's rage is its ability")
 	assert_true(str(ability.call(s._foe_rows(nob))[0][2]).contains("Gain 1 Enraged"), "which says what goes on, Enraged's growth on what grants it (27 November)")
 	assert_true(s._foe_rows(nob).any(func(row) -> bool: return str(row[2]) == "Buff, Enraged +2" and (row.size() < 5 or str(row[4]) != "ability")), "and what it has gathered is a buff's chip beside it")
-	assert_true(str(ability.call(s._foe_rows(gel))[0][2]).contains("Splits in two when defeated"), "a Gel's split is its ability")
+	assert_true(str(ability.call(s._foe_rows(gel))[0][2]) == Templates.say("ability.splits"), "a Gel's split is its ability")
 	assert_true(str(ability.call(s._foe_rows(beast))[0][2]).contains("Last Gasp: Meteor"), "a last act is the Gargantuan King's")
 	assert_true(str(ability.call(s._foe_rows(lord))[0][2]).begins_with("Ability, Drain"), "a drain is its foe's own, named on its chip")
 	assert_true(str(ability.call(s._foe_rows(wary))[0][2]).begins_with("Ability, Timid"), "a foe that strikes only when buffed says so on its chip")

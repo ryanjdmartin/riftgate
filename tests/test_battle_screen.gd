@@ -381,7 +381,6 @@ func test_a_tap_on_a_pack_with_a_machine_in_hand_orders_it_and_engage_opens_the_
 	assert_true(s._board._title().begins_with("FIGHT"), "the board says so")
 	var sk: Skirmish = s._skirmish.sk
 	assert_eq(sk.round, 1, "skirmish started")
-	sk.reinforcements.clear()
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
@@ -411,7 +410,6 @@ func test_a_fracture_earned_by_a_fight_is_announced_on_the_top_bar() -> void:
 	s._on_hex_tapped(sq.pos)
 	s._on_main_button()
 	var sk: Skirmish = s._skirmish.sk
-	sk.reinforcements.clear()
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
@@ -642,7 +640,6 @@ func test_a_hunters_catch_is_fought_first() -> void:
 	assert_eq(b.field.phase, 0, "nor the turn ended")
 	s._on_main_button()
 	assert_true(s._skirmish != null, "ENGAGE opens the catch")
-	s._skirmish.sk.reinforcements.clear()
 	for f in s._skirmish.sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
@@ -667,7 +664,6 @@ func test_the_boss_fight_plays_its_theme() -> void:
 	assert_true(s._skirmish != null, "it opens")
 	assert_true(s._board._title().begins_with("FIGHT"), "the board says so")
 	assert_eq(s._skirmish.sk.mechs.size(), b.mechs().size(), "with every machine in it")
-	assert_false(has_button(s._skirmish, "WITHDRAW"), "no withdrawing: no button for it (the long wall brief 7.5)")
 	var want := Sound.boss_set(b.faction)
 	assert_eq(s._skirmish.music_set, want if not want.is_empty() else "skirmish", "the fight plays the family's theme, or the battle's pair on its battle half without one")
 	s._on_skirmish_back()
@@ -1190,7 +1186,6 @@ func test_the_battle_is_saved_as_it_goes_and_resumes() -> void:
 	assert_true(r2._board._title().begins_with("FIGHT"), "the field reads as in a fight")
 	r2.free()
 	# A decided battle clears the save.
-	sk.reinforcements.clear()
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
