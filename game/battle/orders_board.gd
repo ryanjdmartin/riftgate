@@ -214,13 +214,6 @@ func _field_lines() -> Array:
 	return lines
 
 
-## A hex as the display names it: the column and the row, the row counted up from the gate
-## as the map's frame counts it.
-func _hex_label(h: Vector2i) -> String:
-	var o := Hex.axial_to_offset(h)
-	return "%02d.%02d" % [o.x + 1, battle.field.map.height - BattleMap.GATE_ROWS - o.y]
-
-
 ## "ghoul squad" -> "GHOUL": the pack's kind, the word that tells it apart.
 func _short(name: String) -> String:
 	return name.split(" ")[0].to_upper()

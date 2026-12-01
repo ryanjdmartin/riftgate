@@ -89,7 +89,7 @@ const TABLE := {
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
 ## An engine status keyed apart from its term: a machine's Ablating reading as the foe's, the
 ## swallower's hold as the Swallowed it lays. Each reads as a term the table holds (a test).
-const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed"}
+const ALIASES := {"ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed"}
 
 ## Terms never matched in prose: names a shown text uses as a plain word in their place
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,

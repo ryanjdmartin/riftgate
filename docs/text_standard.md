@@ -459,7 +459,15 @@ its source follows from where it comes from, so a line names only what differs:
 - "a kill brings 2 rerolls" → "Resolve: If any Sprite hit was defeated, gain 2 rerolls."
 - "Corrupted: bites its owner for 3" → "Corrupted: Suffer 3 damage when used."
 
-**44. The battle log and the map's readout.** (settled 1 December: his word)
+**44. A condition on the kind a Frame uses names the kinds.** (settled 1 December: his word)
+"Equipment" alone leaves open whether the engine's two other kinds count, the Integrated shield and
+vent (a dealt component is a weapon or equipment: the rules' No recovery on the die). A line says
+which it means: "a Buff or Debuff" for equipment by the kit words, "Non-Weapon" where those two
+kinds count too (his: "officialize it as equipment, but our new convention would specify that as
+either 'Buffs or Debuffs' or 'Non-Weapon'"). The Nob's Enrage is the first, a Buff or Debuff.
+- "When any Frame uses equipment: Gain {n} Enraged." → "When any Frame uses a Buff or Debuff: Gain {n} Enraged."
+
+**45. The battle log and the map's readout.** (settled 1 December: his word)
 The log is present tense, a line an event as the engine resolves it, and may say more than a tip
 does (his, 1 December: "the main thing I'd change from your proposal is tense, and smoothing it
 out it a little. The log can still be a little more verbose than the other descriptions, that's

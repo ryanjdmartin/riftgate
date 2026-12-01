@@ -299,7 +299,7 @@ func test_a_swallowed_machine_does_not_burn_and_a_phased_one_burns_and_may_reboo
 	assert_eq(m.hull, 180, "back in the fight, the stacks it still carries burn again")
 	sk.start_round()
 	Effects.grant_for_rounds(m, Effects.STATUS["phased"], "test", sk.round)
-	assert_true(Skirmish.is_phased(ms), "Phased this round")
+	assert_true(Effects.has(ms.unit, "phased"), "Phased this round")
 	assert_true(sk.can_reboot(0), "and free to reboot")
 	assert_eq([int(sk.forecast(ms)["overheat"]), int(sk.forecast(ms)["burn"])], [10, 10 * Skirmish.overheat_scale], "the forecast shows its burn this turn, Phased or not")
 	sk.assign(0, sk.front[0])
@@ -872,8 +872,8 @@ func test_a_reboot_heals_every_corrupted_entry() -> void:
 ## nothing to clear.
 func test_a_grant_of_no_stacks_stands_no_status() -> void:
 	var foe := Foe.make("dummy", 10, 1)
-	assert_true(Effects.stack(foe, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:x", 0, Effects.DECAY_HALF) == null, "no grant at none")
-	assert_false(Effects.has(foe, "kindled"), "and no Empowered on it")
+	assert_true(Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:x", 0, Effects.DECAY_HALF) == null, "no grant at none")
+	assert_false(Effects.has(foe, "overcharged"), "and no Empowered on it")
 
 
 ## A cooldown's chip is no debuff (Ryan, 23 November: "Cooldown is not a Debuff"): no Debuff in its

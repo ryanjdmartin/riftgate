@@ -990,7 +990,7 @@ func test_the_pressure_ratio_reads_what_reaches_the_wall_this_turn() -> void:
 func test_the_bot_fights_every_fight_out() -> void:
 	var db := ContentDB.load_default()
 	var fac := db.default_faction()
-	var foe := str(db.spawn_foes(fac, 1)[0])
+	var foe := str(db.spawn_table(fac, 1)[0][0])
 	var b := Battle.new(4)
 	b.with_boss = false
 	b.formation = [[foe, 8]]

@@ -261,7 +261,9 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	assert_false(said.contains("seam"), "nothing of the seam: it does nothing to a cache")
 	var said_lines := 2 + (1 if int(e.get("components", 0)) > 0 else 0) + (1 if float(e.get("blueprint", 0.0)) > 0.0 else 0) + (0 if str(e.get("codex", "")).is_empty() else 1)
 	assert_eq(lines.size(), said_lines, "its name, its numbers and its codex, nothing of how it is claimed (Ryan, 1 December: \"remove\")")
-	var top := db.loot_top_tier()
+	var top := 0
+	for id in db.loot.keys():
+		top = maxi(top, int(db.loot[id].get("tier", 0)))
 	var up := BattleScreen.cache_lines(b.field, {"id": 6, "tier": top, "pos": Vector2i.ZERO})
 	var said_up := "\n".join(up.map(func(l) -> String: return str(l.get("text", ""))))
 	assert_true(said_up.contains(str(db.loot[db.loot_kind_of_tier(top)]["name"]).to_upper()), "the top kind by its name")

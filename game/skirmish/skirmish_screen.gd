@@ -4,7 +4,7 @@ extends Control
 ## The skirmish screen as a tactical overlay. Portrait, 720x1280 logical, positioned
 ## absolutely so every coordinate is a plain number.
 ##
-##   header      round and reinforcements tag, phase readout, MENU at the right
+##   header      the round and the ground as a tag, phase readout, MENU at the right
 ##   formation   two ranks of four unit views; a massive foe spans both ranks of its column;
 ##               under each foe its intent (fantasy icon and number) and its statuses
 ##   log         every event at full strength, scrollable, the new lines typing in; double-tap for it full screen;
@@ -497,7 +497,7 @@ func _build() -> void:
 	_bg = bg
 	set_process(true)
 
-	# Header: round and reinforcements tag, phase readout beside it.
+	# Header: the round and the ground as a tag, phase readout beside it.
 	_header = _tag("", 13, true)
 	_place(_header, Vector2(12, 14), Vector2(300, 28))
 	_sub_label = Hud.label("", 12, Color(Palette.HUD, 0.7), Hud.mono())
@@ -927,7 +927,7 @@ func _lay_ground(bg: HudBackdrop) -> void:
 func _biome() -> String:
 	var db := ContentDB.load_default()
 	var count := {}
-	for f in sk.field_foes() + sk.reinforcements:
+	for f in sk.field_foes():
 		var fac := db.faction_of_foe(str(f.content_id))
 		if not fac.is_empty():
 			count[fac] = int(count.get(fac, 0)) + 1
@@ -1149,7 +1149,7 @@ func _refresh(save: bool = true) -> void:
 	_view_foe.clear()
 
 	var targets: Array[Foe] = []
-	var support: Array[Skirmish.MechState] = []   # the machines a dragged shield, vent or buff may land on
+	var support: Array[Skirmish.MechState] = []   # the machines a dragged buff may land on
 	var seconds: Array = []   # a pending Swap's second targets: foes and empty slots (Vector2i)
 	if not _pending.is_empty():
 		seconds = _swap_seconds()
@@ -1866,9 +1866,9 @@ func _foe_rows(foe: Foe) -> Array:
 		# glyph, with the armour every grant adds (its own brace, a Protect).
 		var arm := Effects.foe_armour_bonus(foe)
 		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.STATUS["braced"]["name"], arm], _foe_chip_colour("braced")))
-	if Effects.has(foe, "kindled") and Effects.foe_attack_bonus(foe) > 0:
-		var kindled := Effects.foe_attack_bonus(foe)
-		rows.append(status_row("kindled", "overcharge", "+%d" % kindled, "Empowered +%d" % kindled, _foe_chip_colour("kindled")))
+	if Effects.has(foe, "overcharged") and Effects.foe_attack_bonus(foe) > 0:
+		var empowered := Effects.foe_attack_bonus(foe)
+		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "Empowered +%d" % empowered, _foe_chip_colour("overcharged")))
 	var raged := Effects.stacks_of(foe, "enraged")
 	if raged > 0:
 		# What the Nob's rage has gathered (3 November), a buff a Purge lowers; the rage itself is
@@ -1887,7 +1887,7 @@ func _foe_rows(foe: Foe) -> Array:
 		for r in sk.rallies_on(foe):
 			who.append(r.display_name)
 		var from := ", ".join(who) if not who.is_empty() else "nobody (RIFTGATE_PREVIEW_DEBUG)"
-		rows.append(status_row("kindled", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("kindled"), "preview"))
+		rows.append(status_row("overcharged", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("overcharged"), "preview"))
 	if Effects.has(foe, "risen"):
 		rows.append(status_row("risen", "star", "", str(Effects.STATUS["risen"]["name"]), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
@@ -1957,7 +1957,7 @@ func _foe_rows(foe: Foe) -> Array:
 	# A Empowered lifting this round's blow is the rally chip above; one landing after its move
 	# (for the next round's) is a chip like any other.
 	if foe.alive():
-		rows.append_array(_coming_rows(fate.get("coming", {}), ["kindled"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
+		rows.append_array(_coming_rows(fate.get("coming", {}), ["overcharged"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
 	return merge_coming(rows)
 
 
@@ -2061,7 +2061,7 @@ static func _foe_glyph(id: String) -> String:
 			return "lock"
 		"braced":
 			return "shield"
-		"kindled":
+		"overcharged":
 			return "overcharge"
 		"risen":
 			return "star"
@@ -3212,7 +3212,7 @@ func _heat_hook(before: Array) -> String:
 ##   a blow that kills: the foe's short death where the blow lands, her line right after it
 ##     (Ryan, 9 October: at the landing she was early and buried, the death being the
 ##     machine's then; a foe's own is under a second);
-##   a shield, a buff or a vent: before it, the same as a blow;
+##   a buff (an Integrated shield or vent alike): before it, the same as a blow;
 ##   heat pushed past a mark: the warning in place of any of those, where the blow lands
 ##     (the damage applied), or after the death on a kill.
 ## The die that wins the fight has none of her.
@@ -3925,7 +3925,7 @@ func _hit_debug() -> void:
 
 
 ## What the replay needs before the sim runs the enemy's turn: every field foe's view now (a
-## slot a reinforcement takes afterwards must never lunge as if it had struck), and every
+## slot an arrival takes afterwards, a summon's, must never lunge as if it had struck), and every
 ## mech's shield and hull as they stand, for the gauges to wind back to.
 func _before_enemy_turn() -> Dictionary:
 	var views: Dictionary = {}
@@ -4272,7 +4272,7 @@ func _track(v: Control, tw: Tween) -> Tween:
 	return tw
 
 
-## A reinforcement steps in: it fades up and drops into its slot after `delay`, so a fresh
+## An arrival steps in, a split's half or a summon: it fades up and drops into its slot after `delay`, so a fresh
 ## foe in a slot whose last holder just died reads as an arrival, never a resurrection.
 func _animate_arrival(v: UnitView, delay: float) -> void:
 	if not is_inside_tree() or v == null:
@@ -4547,7 +4547,7 @@ func _end_turn_now() -> void:
 			Sound.play_after(0.05 + 0.2 * rose, "kill", -4.0)
 			_animate_arrival(_foe_view_for(foe), 0.5 + 0.2 * rose)
 			rose += 1
-		# Then the reinforcements step in.
+		# Then the arrivals step in: a split's halves, a summon.
 		var arrived := 0
 		for foe in sk.field_foes():
 			if not field_before.has(foe):
@@ -4568,9 +4568,5 @@ func _show_outcome(outcome: int) -> void:
 			Sound.play("defeat")
 			_overlay_title.text = "WRECKED"
 			_overlay_text.text = "Every machine is down. Survivors of the pack march on."
-		_:
-			Sound.play("withdraw")
-			_overlay_title.text = "WITHDREW"
-			_overlay_text.text = "%d foes remain on the field. They keep marching." % sk.field_foes().size()
 	_overlay.visible = true
 	finished.emit(outcome)

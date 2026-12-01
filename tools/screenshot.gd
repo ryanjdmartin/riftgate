@@ -308,7 +308,7 @@ func _apply_pose() -> void:
 					Effects.grant_for_rounds(ms.unit, Effects.STATUS["essence_flare"], "shot", s.sk.round)
 			var foes := s.sk.field_foes()
 			if not foes.is_empty():
-				Effects.stack(foes[0], Effects.STATUS["kindled"], Effects.SKIRMISH, "foe", 3)
+				Effects.stack(foes[0], Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe", 3)
 			s._refresh()
 		"stores":
 			# Every machine's own resource row part filled, to judge the rows beside the heat bar

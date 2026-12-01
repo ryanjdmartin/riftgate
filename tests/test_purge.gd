@@ -36,7 +36,7 @@ func test_a_foes_abilities_stay_and_its_buffs_go() -> void:
 	var f := Foe.make("ape", 40, 6)
 	Effects.stack(f, Effects.STATUS["golden"], Effects.SKIRMISH, "foe:ape", 1, Effects.DECAY_NONE)
 	Effects.stack(f, Effects.STATUS["guarded"], Effects.SKIRMISH, "foe:ape", 1, Effects.DECAY_NONE)
-	Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:shaman", 2, Effects.DECAY_HALF)
+	Effects.stack(f, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:shaman", 2, Effects.DECAY_HALF)
 	Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:ape", 1, Effects.DECAY_NONE)
 	assert_eq(Effects.purge(f, 9), [Templates.say("log.status_gone", {"status": "Empowered"}), Templates.say("log.status_gone", {"status": "Undying"})] as Array[String], "its buffs go")
 	assert_true(Effects.has(f, "golden") and Effects.has(f, "guarded"), "its abilities stay")

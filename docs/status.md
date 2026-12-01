@@ -98,8 +98,8 @@ document's job and every command are in `README.md`.
   matches alone. The same day a grant became a block (his Sapped of 26 November): "Attacks Gain:"
   or "Weapons Gain:" over lines indented two spaces, their events bare ("Hit:", "Resolve:"), drawn
   in the game beside a bar; "On Hit" and "On Weapon Hit" are gone. Then Empowered became one term
-  on both sides (his "There should be only one": the engine's kindled reads as overcharged's
-  entry), a Sprite's Cleanse lifts Suppressed (his "Change the cleanse to remove suppress, I never
+  on both sides (his "There should be only one"), and one status since 1 December (his "Fold the
+  Empowered": the foes' kindled folded into overcharged), a Sprite's Cleanse lifts Suppressed (his "Change the cleanse to remove suppress, I never
   approved that": a cleanser acting before a stunned ally frees it, which gains no Numbed), and
   Cleanse and Purge stay two effects (his "Keep cleanse and purge seperate"). Then a heal, a
   cleanse and a revive an ally pick their foe as the round opens and move only in the player's
@@ -171,7 +171,7 @@ document's job and every command are in `README.md`.
   The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
   states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
   on the Text tab, drafts to the standard. On the hangar since Version 377. Then the map's info panel
-  and the battle log, on his forms of 1 December (the standard's rule 44, his word): the panel a
+  and the battle log, on his forms of 1 December (the standard's rule 45, his word): the panel a
   technical readout ("Threat Level: 3", "Target: Gate · Strike 15", "Estimated time to target: 3
   turns", "Contact: Imminent", the ground's crossings a line each for Frames and packs together, the
   claim line gone), the log present tense in his shape ("Kite hits Gel: 8 damage, -7 HP (Armour)",
@@ -202,7 +202,24 @@ document's job and every command are in `README.md`.
   step 5: every status naming its clock and the lists it joins, the Face in three stages, the dead
   code cut, the comments rewritten; nothing the engine plays changed, by the trace) landed on main
   the same day on his "land it on main and retire the audit", and the audit retired to git with
-  its order of work done (`git show e0dc187:docs/skirmish_audit.md`), its three leftovers the to-do's Engine lines.
+  its order of work done (`git show e0dc187:docs/skirmish_audit.md`), its leftover the to-do's Engine
+  line (the effect-less statuses). The branch runs on past that landing with five more passes of
+  the same kind, each with no behaviour change by the trace (`docs/measurements.md`, 30 November):
+  the dealt foes' queue reading nothing after `begin` and the withdrawal's remains gone, with the
+  battle save's step to 48; one rule of what lands on a foe for the die, the resolver and the bot;
+  the fields the fight recorded and nobody read cut; the strike's footprint walked once for the
+  riders, the blow and the shapes; a spend's legality one list. The branch took main's Pocket
+  Paradox commits (`35b1292`) on 30 November, and the merged tree traced against main reads the
+  same, every log line and every event, the records parting only by the fight's eight cut keys;
+  it took main's briefs fold (`4d8326b`) on 1 December, comments alone on the engine's side, and
+  the Pocket Paradox's count of one a status a use lands (`0fdec2f`) the same day, main's own
+  change merged clean, the suite green on the merged tree; and the terminology line's sweep
+  with the hangar at 377 (`e319c52`), the status lines leaving the code, the same day.
+  On 1 December, on his word: Empowered one status (the foes' kindled folded into overcharged), the
+  Nob's rage fed by a Buff or Debuff alone with its lines saying so (the text standard's rule 44),
+  both by the trace (`docs/measurements.md`, 1 December); the trace's proof as `tools/trace_compare.py`;
+  and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
+  merge to main, and carry on"; the save's step sets his saved battle aside.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -222,7 +239,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1632 tests, 413,378 checks, green on Godot 4.8-beta4 (1 December, the map's panel and the battle log in templates). The runner fails a run
+- Tests: 1632 tests, 413,238 checks, green on Godot 4.8-beta4 (1 December, the map's panel and the battle log in templates, over the Empowered fold and the screens' dead code). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -238,7 +255,7 @@ document's job and every command are in `README.md`.
   (`tools/lowforge/tiles/`) too: restore those. Screenshots there need `xvfb-run -a` and
   `--rendering-method gl_compatibility`; models build with `BPY_PYTHON` set to a python3.11
   venv holding `bpy==5.0.1`.
-- Saves: the battle's version is 45, the run's 35 and the quick run's 18 (`sim/save.gd`). A
+- Saves: the battle's version is 48, the run's 38 and the quick run's 21 (`sim/save.gd`). A
   save from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -661,8 +678,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 4. **The 200-seed matrix on the desk machine**, the first read of the roster as it stands: the
    skirmish code audit's structural steps are done and the audit retired (30 November, its order
    of work done: the bot's mirrors onto the engine, statuses as data, the Face, the dead code and
-   the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its three leftovers the to-do's
-   Engine lines), so the matrix reads the engine's own numbers.
+   the comments, each checked by the behaviour trace; `git show e0dc187:docs/skirmish_audit.md`; its leftover the to-do's
+   Engine line), so the matrix reads the engine's own numbers.
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's
    next reads (the bible's pricing row); the heat session (the to-do's heat line; its brief retired 30 November).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12:
@@ -726,7 +743,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 377 (1 December): main at `77ff146`,
+  files from `tools/hangar_data.py`'s printed map. Version 378 (1 December): main at `ee1a93b`,
+  on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
+  moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
+  Enrage line to the same convention; the briefs data, its stamp alone); `edits`, `text` and
+  `designs` were empty. Version 377 (1 December): main at `77ff146`,
   on Ryan's "carry on with next steps for this work", over 376 (1 December, main at `20b4016`:
   the keywords list trimmed to the shared words and merged, the keywords renamed for their
   statuses, the engine's own concepts and the code's status lines out of the Text tab, two

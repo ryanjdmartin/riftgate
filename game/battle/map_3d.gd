@@ -1297,29 +1297,6 @@ func set_grid(gain: float) -> void:
 	_grid_material().set_shader_parameter("gain", gain)
 
 
-var _ink_mat: StandardMaterial3D = null
-
-## The outline hull's material: light, not ink (Ryan, 21 September), the HUD colour with a
-## little emission so the glow pass catches it, like the grid. RIFTGATE_INK=dark for the
-## old black line, to compare.
-func _ink(grow: float = 1.0) -> StandardMaterial3D:
-	if _ink_mat == null:
-		_ink_mat = StandardMaterial3D.new()
-		_ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_ink_mat.cull_mode = BaseMaterial3D.CULL_FRONT
-		_ink_mat.grow = true
-		_ink_mat.grow_amount = grow
-		if OS.get_environment("RIFTGATE_INK") == "dark":
-			_ink_mat.albedo_color = Palette.BG
-		else:
-			_ink_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			_ink_mat.albedo_color = Color(Palette.HUD, 0.5)
-			_ink_mat.emission_enabled = true
-			_ink_mat.emission = Palette.HUD
-			_ink_mat.emission_energy_multiplier = 0.9
-	return _ink_mat
-
-
 ## Marks on the ground, in the scene so they sit under the machines (Ryan, 22 September:
 ## a tint or a line over a machine reads as on top of it; the machines and the wall hide
 ## these by standing on them, like the grid). Each mark is {hex, fill: Color, edges:

@@ -109,9 +109,9 @@ const CLEANSABLE := "cleansable"
 ## probably shouldn't be stackable. The stingray stacks it due to its passive": its Exothermic
 ## Suite had it read x2 at five heat, though it only ever took one blow).
 ## Every status names its clock ("decay": status_decay), and every grant of it runs on that clock
-## unless the caller says otherwise (stack's DECAY_OWN); the audit's structural pass of 30 November,
-## where call sites named a clock each and three entries (the Mine, the Paradox, Guarded) named none
-## while the engine never faded them. Its "tags" say what it is to its unit (buff, ability, store; a
+## unless the caller says otherwise (stack's DECAY_OWN); since 30 November, before which call sites
+## named a clock each and three entries (the Mine, the Paradox, Guarded) named none while the engine
+## never faded them. Its "tags" say what it is to its unit (buff, ability, store; a
 ## debuff when it says none: status_kind), what a machine's cleanse clears (cleansable), and which
 ## lists it joins, each derived under the table and never kept by hand: `mark`, a mark the team lays
 ## on a Sprite (TEAM_MARKS); `grantable`, a buff a component may grant (MECH_STATUSES); `drill`, the
@@ -186,8 +186,20 @@ const STATUS := {
 	# No machine keeps it: the Ammit's Tap held every stack for the battle until its rework (12
 	# November), and that keep left the engine with it. Its battle-long part is its Essence, below,
 	# and what they grant is this, halving like any.
+	# One status on both sides (Ryan, 1 December: "Fold the Empowered"; the foes' own id, kindled,
+	# folded into this one): a machine's hits read its on_attack add, a foe's blows its static
+	# add_attack (foe_attack_bonus), as Sapped carries both for both sides. On a foe it is a rally's
+	# (13 October), landing the moment the rally does on every foe on the field, its rallier too since
+	# 15 November (Ryan, 26 October: "howl is more clear if it gives kindled for the next action,
+	# which could be the turn its granted"): a foe acting after the rallier hits harder this turn,
+	# and one that has acted carries half to the next, halving as the foes' turn ends as a
+	# machine's does at its own turn's end (4 and 16 November); no move spends it and a Suppress
+	# takes none of it. The intents read a rally on its way (Skirmish.incoming_rally), so no foe
+	# strikes above the number it showed: a point a stack on every strike of its move, on the move's
+	# own number (Foe.damage_of; 18 November), one damage formula for the whole game (Ryan, 26
+	# October). Each grant is its rally's value; the stacks add.
 	"overcharged": {"id": "overcharged", "name": "Empowered", "decay": "half",
-		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
+		"tags": ["buff", "grantable", "rally"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}, {"trigger": "static", "effect": "add_attack", "value": 1}]},
 	# Armoured (Braced until 18 October; the engine id stays) is temporary armour (2 October):
 	# flat off every blow, the same word and icon as the chassis stat, never a percentage, and
 	# a point a stack since 18 October (Ryan: both sides say Armoured, and the count is the
@@ -343,23 +355,12 @@ const STATUS := {
 		"tags": ["buff", "grantable"], "effects": []},
 	"supercooled": {"id": "supercooled", "name": "Supercooled", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
-	# What a foe's defend, buff and debuff actions leave (30 September), besides the Braced of
-	# its brace (above): Empowered from a rally; Risen is a charge spent by a death.
-	# Empowered carries its rally's own value (13 October) and lands the moment the rally does,
-	# on every foe on the field, its rallier too since 15 November (Ryan, 26 October: "howl is
-	# more clear if it gives kindled for the next action, which could be the turn its granted"):
-	# a foe acting after the rallier hits harder this turn, and one that has acted carries half
-	# to the next. It halves as the foes' turn ends, which is the round's end, the machines'
-	# clock on the other side (4 November; a machine's at its own turn's end since 16 November):
-	# no move spends it and a Suppress takes none of it. The intents read a rally on its way
-	# (Skirmish.incoming_rally), so no foe strikes above the number it showed. A point a stack
-	# on every strike of its move, on the move's own number (Foe.damage_of; 18 November), one
-	# damage formula for the whole game (Ryan, 26 October), as Empowered is on the machines'
-	# side. Each grant is its rally's value; the stacks add.
-	"kindled": {"id": "kindled", "name": "Empowered", "decay": "half",
-		"tags": ["buff", "rally"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 1}]},
-	# Enraged (3 November, the Goblin Nob's): a stack for every shield, vent or equipment entry
-	# the team spends while the foe stands and rages (Foe.rage, its own from the fight's start
+	# What a foe's defend, buff and debuff actions leave (30 September), besides the Armoured of
+	# its brace (above): Empowered from a rally, the one status both sides carry (overcharged,
+	# above); Risen is a charge spent by a death.
+	# Enraged (3 November, the Goblin Nob's): a stack for every Buff or Debuff any Frame uses, equipment
+	# by the kit words and never the Integrated shield and vent kinds (Ryan, 1 December: "officialize
+	# it as equipment"), while the foe stands and rages (Foe.rage, its own from the fight's start
 	# since 8 November), a point of attack a stack for the rest of the fight, never spent by a
 	# move, so the chip climbs as the player plays safe; a Purge lowers the stacks, a buff's, and
 	# the rage goes on, the Nob's ability (its chip on a solid tile, never purged: 8 November).
@@ -685,7 +686,7 @@ static func _tagged(tag: String) -> Array:
 static var TEAM_MARKS: Array = _tagged("mark")
 ## The statuses a buff component may grant (`grantable`): the machines' own (Armoured is a Sprite's
 ## too, from its brace), never one only a Sprite carries; the primers among them, Charged and
-## Supercooled with Primed (the audit's leftover of 7 November: the engine ran both and the validator
+## Supercooled with Primed (a leftover of 7 November: the engine ran both and the validator
 ## refused a buff that granted them).
 static var MECH_STATUSES: Array = _tagged("grantable")
 ## The drill's forms a burrower's Inertia Drill lays (`drill`: the Mole's and its branches'), each
@@ -851,7 +852,6 @@ const HOLDERS := {"brittled": "pinned", "ablating": "seared"}
 ## entry names. The buff's own effect is the hold (hold_all), so the rule lives on the buff.
 const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## target_status: the foe struck carries any mark the team lays (TEAM_MARKS; Numbed and its own buffs never count).
-## ally_present: another live machine is in the fight (the unit's `allies`, kept by the skirmish).
 ## target_no_intent (the funnel-web's Ambush, 18 October): the foe struck shows no intent on this
 ## machine, as the HUD draws its arrow (Foe.intent_on): aimed at another machine, Suppressed, or
 ## on a special that acts on nobody in particular; a gathering countdown and a blow at every
@@ -864,7 +864,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## HP. Read as the hit judges the foe, as the die is spent, never between its strikes (the spend
 ## hands the HP it judged in `ctx`; a forecast reads the foe's own). Its lock's finish is the
 ## entry's own rule (Face.finisher), as a reach's is its `entry` and a tag's its piece: the reach
-## and tag conditions no piece ever read went on 30 November (the audit's Unused list).
+## and tag conditions no piece ever read went on 30 November.
 ## shield_up (the Storm Petrel's plate, built 30 October): the machine's own shield stands, read
 ## on the shield as it is before the blow (damage_taken's `shield` when a forecast walks its blows).
 ## sealed (the Polar Bear's Lockdown, 9 November): the machine wears its seal (is_sealed), so a
@@ -877,7 +877,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## instead?"): the blow is its spend's first by the strike order, its first strike's on its target
 ## (the skirmish says so in `ctx`), so an add on the next strike lands on that blow alone and on
 ## none of its area's; a forecast of the entry's number reads it as no first blow.
-const SUPPORTED_WHEN := ["target_status", "self_status", "ally_present", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
+const SUPPORTED_WHEN := ["target_status", "self_status", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
 ## Effects that are bonuses (a destroyed component keeps them) rather than abilities.
@@ -1344,9 +1344,9 @@ static func holds_all(u) -> Array:
 	return out
 
 
-## Every status that reads as `status_id` does on its chip, itself first: Empowered is a
-## machine's `overcharged` and a foe's `kindled`, one word on both sides (3 November), so a rule
-## that says "Empowered" names both (the Quintessence Tap's hold: Ryan, 12 November, "none, not ally or
+## Every status that reads as `status_id` does on its chip, itself first: Empowered is one
+## status on both sides, `overcharged` (one word since 3 November, one id since 1 December), so a
+## rule that says "Empowered" names it on either (the Quintessence Tap's hold: Ryan, 12 November, "none, not ally or
 ## enemy").
 static func named_like(status_id: String) -> Array:
 	var out: Array = [status_id]
@@ -1529,8 +1529,6 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 			return target != null and target.get("hp_max") != null and int(ctx.get("hp", target.hp)) >= int(target.hp_max)
 		"attacker_status":
 			return target != null and target.get("modifiers") != null and carries_status(target, str(eff.get("status", "")))
-		"ally_present":
-			return u.get("allies") != null and int(u.allies) > 0
 		"target_rank":
 			# The rank the spend is aimed at (the Cottonmouth's drum, 19 October): front or back;
 			# nothing without a target in hand, so the keyword it grants waits for the aim. A
@@ -1583,7 +1581,7 @@ static func _taking_part(u, trigger: String, face: Face, target = null, ctx: Dic
 ## over every effect that takes part (_taking_part: live, its trigger firing, its `when` holding
 ## for the entry and the target in hand): summed, the largest, whether any, or the first rule's own
 ## fields. The readers below each name what they are for and take one of these shapes, so a new
-## rule is a line and never another loop (the skirmish audit's Structure 9, 30 November). `where`
+## rule is a line and never another loop (30 November). `where`
 ## holds a reader to the effects whose fields match it ({"value": status_id}, {"stat": "armour"}).
 ## Every value a sum counts is read a stack (weight: a timer's once), or once whatever the stacks
 ## (`by_stacks` false: the Juggernaut Drive's share).
@@ -3475,12 +3473,6 @@ static func kinds_of(_u, f: Face) -> Array[String]:
 	return out
 
 
-## A count as the rules say it: "sixth".
-static func ordinal(n: int) -> String:
-	var words := {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth"}
-	return str(words.get(n, "%dth" % n))
-
-
 ## Switch one die entry off until the end of `until_round`: the entry shows dark, the
 ## component itself is untouched. Applied to the target's showing entry by a foe's jam
 ## (through the mech's next turn; the status it leaves reads Jammed, Disabled until 15 November)
@@ -3880,7 +3872,6 @@ static func effect_text(eff: Dictionary) -> String:
 		"attacker_status":
 			var st := str(eff.get("status", ""))
 			lead += "blows from foes carrying %s: " % (str(STATUS[st]["name"]) if STATUS.has(st) else (st.capitalize() if not st.is_empty() else "a status"))
-		"ally_present": lead += "with an ally in the fight: "
 		"sealed": lead += "while sealed: "
 		"self_status": lead += "with %s %d or more: " % [str(STATUS.get(str(eff.get("status", "")), {}).get("name", eff.get("status", ""))), maxi(1, int(eff.get("stacks", 1)))]
 		"target_rank":

@@ -160,7 +160,7 @@ func test_a_phased_machines_ablating_takes_its_points_and_a_swallowed_ones_waits
 	assert_eq(Effects.stacks_of(u, "ablating_mech"), 1, "and a stack fades")
 	assert_eq(sk.ablations.size(), 1, "on record for the replay, as any machine's")
 	sk.start_round()
-	assert_false(Skirmish.is_phased(sk.mechs[0]), "Phased no longer")
+	assert_false(Effects.has(sk.mechs[0].unit, "phased"), "Phased no longer")
 	sk.end_round()
 	assert_eq([u.shield, Effects.stacks_of(u, "ablating_mech")], [10 - 3 * _per(), 0], "the stack left takes its point and goes: the round Phased waited nothing out")
 	# A tick that wrecks a Phased machine wrecks it.

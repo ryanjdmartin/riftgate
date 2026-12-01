@@ -538,14 +538,14 @@ func test_the_held_sprite_is_isolated_from_its_own_side_both_ways() -> void:
 	# Another Sprite's team-wide buffs pass it by.
 	sk._foe_acts(other, null, {"effect": "rally", "value": 2})
 	sk._foe_acts(other, null, {"effect": "ward_all"})
-	assert_eq(Effects.stacks_of(held, "kindled"), 0, "no Empowered from another Sprite")
+	assert_eq(Effects.stacks_of(held, "overcharged"), 0, "no Empowered from another Sprite")
 	assert_false(Effects.has(held, "ward"), "no Ward from another Sprite")
-	assert_true(Effects.stacks_of(other, "kindled") > 0, "the other Sprite's own Empowered lands on itself")
+	assert_true(Effects.stacks_of(other, "overcharged") > 0, "the other Sprite's own Empowered lands on itself")
 	# Its own reach only itself.
-	var kindled_other := Effects.stacks_of(other, "kindled")
+	var kindled_other := Effects.stacks_of(other, "overcharged")
 	sk._foe_acts(held, null, {"effect": "rally", "value": 2})
-	assert_true(Effects.stacks_of(held, "kindled") > 0, "its own Empowered lands on itself")
-	assert_eq(Effects.stacks_of(other, "kindled"), kindled_other, "and on nobody else")
+	assert_true(Effects.stacks_of(held, "overcharged") > 0, "its own Empowered lands on itself")
+	assert_eq(Effects.stacks_of(other, "overcharged"), kindled_other, "and on nobody else")
 	# Its own Cleanse lifts its own field: its pick, drawn as the round opens, is itself.
 	assert_eq(sk.cleanse_target(held), held, "its Cleanse finds itself")
 	held.ally_pick = sk.cleanse_target(held)
