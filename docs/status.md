@@ -206,7 +206,11 @@ document's job and every command are in `README.md`.
   the Pocket Paradox's count of one a status a use lands (`0fdec2f`) the same day, main's own
   change merged clean, the suite green on the merged tree; and the terminology line's sweep
   with the hangar at 377 (`e319c52`), the status lines leaving the code, the same day.
-  Unlanded: it lands on main on Ryan's word, and the save's step sets his saved battle aside.
+  On 1 December, on his word: Empowered one status (the foes' kindled folded into overcharged), the
+  Nob's rage fed by a Buff or Debuff alone with its lines saying so (the text standard's rule 44),
+  both by the trace (`docs/measurements.md`, 1 December); the trace's proof as `tools/trace_compare.py`;
+  and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
+  merge to main, and carry on"; the save's step sets his saved battle aside.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -226,7 +230,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1632 tests, 412,650 checks, green on Godot 4.8-beta4 (1 December, the terminology line's sweep beside the cleanup passes). The runner fails a run
+- Tests: 1632 tests, 412,647 checks, green on Godot 4.8-beta4 (1 December, the Empowered fold, the rage on equipment and the screens' dead code). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).

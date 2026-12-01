@@ -13575,3 +13575,26 @@ pass and the six of the recorded fields', a foe's own `committed` standing in bo
 
 Read: the five passes change nothing the engine or the bot plays on main as it stands; the branch
 is main plus the record's cut keys, and lands as a fast-forward.
+
+## 1 December: Empowered one status and the Nob's rage on equipment, by the trace
+
+Ryan, 1 December: "Fold the Empowered"; of the Nob, "officialize it as equipment, but our new
+convention would specify that as either 'Buffs or Debuffs' or 'Non-Weapon'". The foes' kindled folds
+into overcharged, one entry carrying a machine's on-attack add and a foe's static add_attack, and
+the rage feeds on a Buff or Debuff a Frame uses and no longer on the shield and vent kinds
+(`123bac6`, on `claude/affectionate-sagan-usrjhe`). Before is `89c4775`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, read with
+`tools/trace_compare.py`): 3261 fights' logs the same byte for byte and 15 moved, every one the
+Goblin Nob's pack (tiers one to three, seven random and eight greedy) with a shield- or vent-kind
+piece dealt to a die by the trace's fitted teams (the Sutler's Hoist in seven, the Quick Reload and
+the Entropy Condenser in four each): the piece fed the rage before and feeds nothing now, and
+thirteen of the fifteen changed their count of events (217,767 before, 217,759 after), no other
+fight did. The records part in 1283 fights (657 random, 626 greedy), the fold's wherever a rally
+landed. One greedy fight read whole on both trees, the wolf pack's Howl (`--fight`, 34 events over
+353 lines): its log identical, and every line agrees once the before-record reads kindled as
+overcharged and the after-record is read without the entry's added on-attack effect and its
+grantable tag, so the record differs in those three things and in nothing else.
+
+Read: the fold moves the record's ids and nothing played; the rage change moves the fifteen fights
+it names and no other, as his ruling meant.
