@@ -3197,7 +3197,7 @@ func gas_pool(foe: Foe) -> Array[String]:
 		if immune_keys.has(sid) and foe.immune_to(str(immune_keys[sid])):
 			continue
 		if sid == "suppressed":
-			if _suppressed_through(foe, round + 1):
+			if suppressed_through(foe, round + 1):
 				continue
 		elif Effects.counts_once(sid) and Effects.has(foe, sid):
 			continue   # one it carries that never stacks would gain nothing (_lay)
@@ -4925,7 +4925,7 @@ func lay_gain(foe: Foe, sid: String, n: int, through_ward := false, spent := fal
 	var held := Effects.has(foe, sid) and not spent
 	if sid == "suppressed":
 		var next := _round_over or _acted.has(foe) or foe.fresh
-		if foe.immune_to("suppress") or _suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
+		if foe.immune_to("suppress") or suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
 			return 0
 		return 1
 	if sid == "paradox" and _paradoxer(foe) == null:
@@ -6843,7 +6843,7 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 	if foe.immune_to("suppress"):
 		log.append("%s is immune: no stun lands on it" % foe.display_name)
 		return false   # its own Ability (Foe.immune): nothing gained, and nothing for the Paradox
-	if _suppressed_through(foe, round + 1 if next else round):
+	if suppressed_through(foe, round + 1 if next else round):
 		log.append("%s is already suppressed" % foe.display_name)
 		return false
 	var numbed := Effects.stacks_of(foe, "numbed")
@@ -6868,8 +6868,9 @@ func _spend_suppress(f: Foe) -> void:
 	f.modifiers = f.modifiers.filter(func(m) -> bool: return not (m.id == "suppressed" and m.scope == Effects.ROUNDS and m.expires_round <= round))
 
 
-## Is the foe's action of round `r` already lost to a Suppressed it carries?
-func _suppressed_through(foe: Foe, r: int) -> bool:
+## Is the foe's action of round `r` already lost to a Suppressed it carries? The fight's own read as a
+## stun lands (lay_gain, the web's burst), and the bot's of what a web bursting as the round ends would stun (Policy.web_stuns).
+func suppressed_through(foe: Foe, r: int) -> bool:
 	for m in Effects.live(foe):
 		if m.id == "suppressed" and (m.expires_round < 0 or m.expires_round >= r):
 			return true

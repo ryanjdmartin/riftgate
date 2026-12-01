@@ -1723,15 +1723,16 @@ func hopper_fill_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Fo
 ## What `stacks` of a ticking status are worth on a foe with `hp` left, over the actions to
 ## come as a stack fades each: a flat tick (Ablating) its value a stack a tick, a share
 ## (Vitriol) its share of what is left each tick, rounded down and never the last point, as
-## the engine ticks it (Effects.tick_preview). Read from the status, never hardcoded.
+## the engine ticks it (Effects.tick_preview), fading on the status's own clock (Effects.status_decay).
+## Read from the status, never hardcoded.
 static func dot_payout(status_id: String, stacks: int, hp: int) -> float:
 	var flat := Effects.status_value(status_id, "tick_hp")
 	var pct := Effects.status_value(status_id, "tick_hp_share")
+	var clock := Effects.status_decay(Effects.STATUS.get(status_id, {}))
 	var total := 0.0
 	var h := hp
-	for k in range(stacks, 0, -1):
-		if h <= 0:
-			break
+	var k := stacks
+	while k > 0 and h > 0:
 		var t := mini(h, flat * k)
 		h -= t
 		total += t
@@ -1739,6 +1740,10 @@ static func dot_payout(status_id: String, stacks: int, hp: int) -> float:
 			var s := mini(h - 1, int(floorf(float(h) * float(pct * k) / 100.0)))
 			h -= s
 			total += s
+		# The stacks left for the next tick, on the status's own clock: a stack a turn (every ticking
+		# status today), halving (Empowered's clock, were a tick to run on it), and a stack a turn as
+		# the bot's own read of any other.
+		k = k / 2 if clock == Effects.DECAY_HALF else k - 1
 	return total
 
 
@@ -2716,7 +2721,7 @@ func web_score(sk: Skirmish, target: Foe) -> float:
 		return 0.0
 	var score := 0.0
 	for foe in [target, sk.web_catch(target)]:
-		if foe != null and web_stuns(foe):
+		if foe != null and web_stuns(foe, sk):
 			score += _threat_next(foe, sk) * HULL_WEIGHT * AHEAD_SHARE
 	return score
 
@@ -2725,9 +2730,12 @@ func web_score(sk: Skirmish, target: Foe) -> float:
 ## round with, which is exact: a stack goes as its turn ends, and a foe that loses this turn
 ## to a stun gains its stun resist there, so the web strips a stack of that and stuns nothing.
 ## A Ward up now is gone by then on a machine's side only: a foe's stands until its next turn
-## starts, and turns the web itself away as it lands (web_score).
-static func web_stuns(f: Foe) -> bool:
+## starts, and turns the web itself away as it lands (web_score). A foe already suppressed through
+## the next round takes nothing from the burst, as the fight reads it (Skirmish.suppressed_through).
+static func web_stuns(f: Foe, sk: Skirmish = null) -> bool:
 	if f == null or not f.alive() or f.immune_to("suppress"):
+		return false
+	if sk != null and sk.suppressed_through(f, sk.round + 1):
 		return false
 	var left := maxi(0, Effects.stacks_of(f, "numbed") - 1)
 	if f.stays_stunned():
