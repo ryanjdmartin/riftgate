@@ -770,14 +770,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 381 (1 December): main at `9fd1c1e`,
-  the units' names with their capitals, on Ryan's "yes land it on main and republish the hangar",
-  over 380: two files moved, the text inventory (2046 slots: `unit.pack` and `unit.party` in the
-  Map readout group, 41 slots, the Battle log's 282) and the briefs data, its stamp alone; the
-  page as 380 left it. Version 380 (1 December): main at `d23c7103`, the White Rhino's branches
-  Warden and Peacekeeper and Warden II's tip, over 379 (the map's readout and the battle log on
-  the Text tab): three files moved, the chassis content, the text inventory and the briefs
-  data's stamp. Before both publishes `edits`, `text` and `designs` were empty. Every branch the hangar has
+  files from `tools/hangar_data.py`'s printed map. Version 382 (1 December): main at `aa3a7fe`,
+  the status and reach names the vocabulary's and the siege battery, on Ryan's "yes land it on
+  main and republish the hangar", over 381: twelve files moved, the chassis, components and
+  vocabulary content, the pins, the readouts, the renders list, the text inventory (2068 slots:
+  Chip lines 33 with the forecast's three warnings, Map readout 41, Battle log 286) and the briefs
+  data's stamp, and the siege battery's model, rig and two renders, new; the page as 381 left it.
+  Version 381 (1 December): main at `9fd1c1e`, the units' names with their capitals, over 380:
+  the text inventory and the briefs data's stamp. Before both publishes `edits`, `text` and
+  `designs` were empty. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
