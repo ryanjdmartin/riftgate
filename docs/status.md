@@ -196,9 +196,11 @@ document's job and every command are in `README.md`.
   tip), flags on the tab's Flagged filter, no text changed by them. Today's own drafts and five
   older ones put to the rules they broke, and the Cottonmouth's on his "Fix the cottonmouth
   entries if they need fixing": its drum fires "as the drum" (rule 21; his passed line), Stalker
-  II "as 3 ×3", Spitter II "hits Every Sprite" (rule 2) and Gassed a "Debuff" (rule 38). Four
-  flags stand: his Split-cycle Breech line, the Phase Conjugator's (its rule waits, the to-do)
-  and the Swallowtail's two (its session).
+  II "as 3 ×3", Spitter II "hits Every Sprite" (rule 2) and Gassed a "Debuff" (rule 38). Then the
+  last four on his "Fix all those, then land": the Split-cycle Breech's "Base Weapon damage" (his
+  line, rule 38), the Phase Conjugator's "When {self} gives Shield to another Frame: The target
+  gains 1 Armoured." (its mechanic still the to-do's), the charged forms' "Shield to its maximum"
+  and their cost "1 Muster" (rules 15 and 25). No flag stands.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks

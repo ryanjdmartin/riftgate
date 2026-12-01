@@ -11545,7 +11545,7 @@ const MUSTER := {"id": "deck", "name": "Deck", "description": "", "effects": [{"
 func test_the_muster_fills_on_every_roll_and_a_kill_and_buys_a_charged_form() -> void:
 	var flare := Face.attack(0, I, [K.EXPOSE])
 	flare.charged = {"muster": 1, "keywords": ["suppress"]}
-	assert_true(flare.has_unique_rule() and flare.describe().contains("a muster: Indirect Exposed Suppressed"), "the entry prints both forms")
+	assert_true(flare.has_unique_rule() and flare.describe().contains("1 Muster: Indirect Exposed Suppressed"), "the entry prints both forms")
 	var sk := Skirmish.new(1, 2)
 	var m := _mech("Carrier", Die.of([flare, Face.attack(10, L)]), 40, 100)
 	m.grant_passive(MUSTER)
