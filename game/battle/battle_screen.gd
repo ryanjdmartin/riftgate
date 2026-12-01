@@ -825,13 +825,13 @@ func _on_unit_held(u: Unit) -> void:
 ## change beside it), its actions left, and a chip for its destroyed components.
 func mech_lines(u: Unit) -> Array:
 	var out: Array = [_title(u.display_name)]
-	out.append(EntryReadout.bar_line("Hull", u.hull, u.hull_max, int(u.base["hull"]), Palette.HULL))
+	out.append(EntryReadout.bar_line(Templates.say("map.hull"), u.hull, u.hull_max, int(u.base["hull"]), Palette.HULL))
 	var n := Battlefield.actions_for(u)
-	out.append(EntryReadout.parts_line("effect", [EntryReadout.word("Move")] + ContentDB.stat_parts(int(u.base["move"]), u.movespeed)
-		+ [EntryReadout.word("·"), EntryReadout.word("%d of %d action%s left" % [battle.actions_left(u), n, "" if n == 1 else "s"])]))
+	out.append(EntryReadout.parts_line("effect", [EntryReadout.word(Templates.say("map.move_word"))] + ContentDB.stat_parts(int(u.base["move"]), u.movespeed)
+		+ [EntryReadout.word("·"), EntryReadout.word(Templates.say("map.actions", {"left": battle.actions_left(u), "n": n}))]))
 	var damaged := u.damaged_component_count()
 	if damaged > 0:
-		out.append(EntryReadout.chip_line("crack", Palette.HUD, "%d destroyed component%s: blank for the battle" % [damaged, "" if damaged == 1 else "s"]))
+		out.append(EntryReadout.chip_line("crack", Palette.HUD, Templates.say("map.destroyed", {"n": damaged})))
 	return out
 
 
@@ -849,19 +849,19 @@ func pack_lines(u: Unit) -> Array:
 			if not parts.is_empty():
 				parts.append("·")
 			parts.append(str(db.foes.get(str(m[0]), {}).get("name", str(m[0]))))   # no count (Ryan, 23 November: "Packs on the map don't need their count numbers"): its formation, a double-tap, shows them
-		parts.append_array(["·", "Move", str(u.movespeed)])
+		parts.append_array(["·", Templates.say("map.move", {"n": u.movespeed})])
 		if u.traits.has("winged"):
-			parts.append_array(["·", "Winged"])   # it crosses water and crags as a flyer does
+			parts.append_array(["·", Templates.say("map.winged")])   # it crosses water and crags as a flyer does
 		var lines: Array = [_title(u.display_name), _squad_line(u), _words(parts), _behaviour_line(u)]
 		var w: Battlefield.Walk = _map.walks.get(u.id, null) if _map != null else null
 		var when := _way_line(u, w)
 		if not when.is_empty():
 			lines.append(when)
 		return lines
-	var out: Array = [_title(u.display_name, "Boss"), _squad_line(u)]
+	var out: Array = [_title(u.display_name, Templates.say("map.boss")), _squad_line(u)]
 	var stats: Array[String] = []
 	if int(db.foes.get(BattleMapView.foe_sprite_id(u), {}).get("size", 1)) >= 2:
-		stats.append("Massive")
+		stats.append(Templates.say("map.massive"))
 	if not stats.is_empty():
 		out.append(_words(stats))
 	var brings: Array[String] = []
@@ -878,31 +878,30 @@ func pack_lines(u: Unit) -> Array:
 	return out
 
 
-## A pack's threat rating in words, the first line after its name (the long wall brief 3.7):
-## the machines it is intended for.
+## A pack's threat rating, the first line after its name (the long wall brief 3.7): the machines
+## it is intended for, as a readout says it (Ryan, 1 December: "Threat Level: 3").
 static func _squad_line(u: Unit) -> Dictionary:
-	var words := ["one", "two", "three", "four"]
-	return _words(["A fight for %s" % words[clampi(u.squad, 1, 4) - 1]])
+	return _readout(Templates.say("map.threat", {"n": clampi(u.squad, 1, 4)}))
 
 
-## What a pack is doing (the two behaviours, bible section 5), its verb in bold as a chip's
-## name is.
+## What a pack is doing (the two behaviours, bible section 5): its target, the label in bold as
+## a chip's name is; the boss's seal.
 func _behaviour_line(u: Unit) -> Dictionary:
 	if u.is_boss:
 		if u.sealed:
-			return _said("Sealed", "holds the rift; its seal breaks at the Rupture")
-		return _said("Holds", "the rift")
+			return _readout(Templates.say("map.sealed"))
+		return _readout(Templates.say("map.holds"))
 	match u.behaviour:
 		"hunt":
 			var prey := battle.field.unit_by_id(u.prey)
-			# Its caveat in the skirmish aim's words, the same measure (Ryan, 28 November: "Strongest and
+			# Its aim beside its prey, the skirmish aim's measure (Ryan, 28 November: "Strongest and
 			# weakest don't really convey healthiness"): the sturdiest and the flimsiest by Shield and Hull.
 			var caveat := Templates.say("hunt." + u.hunts) if Templates.has("hunt." + u.hunts) else u.hunts
-			return _said("Hunts", "%s: %s" % [caveat, prey.display_name if prey != null else "nobody yet"])
+			return _readout(Templates.say("map.target_prey", {"prey": prey.display_name, "aim": caveat}) if prey != null else Templates.say("map.target_none", {"aim": caveat}))
 		_:
 			# What leaving it alone costs: its strike at the wall, by its threat rating and what a
 			# fight has left of it (Battlefield.strike_of; Ryan, 10 November).
-			return _said("Marches", "on the gate, striking it for %d" % Battlefield.strike_of(u))
+			return _readout(Templates.say("map.target_gate", {"n": Battlefield.strike_of(u)}))
 
 
 ## When a pack gets where its whole way goes, as the field stands (the map draws the way, its
@@ -912,13 +911,12 @@ func _way_line(u: Unit, w: Battlefield.Walk) -> Dictionary:
 	if w == null or w.route.is_empty():
 		return {}
 	var turns := 1 if w.path.size() >= w.route.size() else battle.field.turn_ends(u, w).size() + 1
-	var when := "this turn" if turns == 1 else "in %d turns" % turns
 	if w.prey != 0:
 		var prey := battle.field.unit_by_id(w.prey)
 		if not battle.field.catches_at(u, w.route[w.route.size() - 1], prey):
-			return _said("Closes", "on it, as near as it gets %s" % when)   # past any walk: as near as it gets
-		return _said("Catches", "it %s, as the field stands" % when)
-	return _said("At the wall", "%s, as the field stands" % when)
+			# past any walk: as near as it gets
+			return _readout(Templates.say("map.closest_now") if turns == 1 else Templates.say("map.closest", {"n": turns}))
+	return _readout(Templates.say("map.contact") if turns == 1 else Templates.say("map.eta", {"n": turns}))
 
 
 ## A readout's first line: the name, and beside it what kind of thing it is where that says
@@ -935,6 +933,15 @@ static func _words(list: Array) -> Dictionary:
 	return EntryReadout.parts_line("effect", parts)
 
 
+## A readout's line from its template: the label before its first colon bold, as a chip's name
+## is, then its value; a line with no label is plain words.
+static func _readout(text: String) -> Dictionary:
+	var cut := text.find(": ")
+	if cut < 0:
+		return _words([text])
+	return _said(text.substr(0, cut + 1), text.substr(cut + 2))
+
+
 ## A line whose first words are bold, as a chip's name is: what it is, then what it says.
 static func _said(head: String, rest: String) -> Dictionary:
 	return EntryReadout.parts_line("effect", [{"text": head, "trend": 0, "gain": false, "bold": true}, EntryReadout.word(rest)])
@@ -944,54 +951,62 @@ static func _said(head: String, rest: String) -> Dictionary:
 ## by what it is, Ryan, 29 October: crags, mesas, towers or cliffs; `word`, the map's ground_id),
 ## then a line for each word the crossing table gives it, read from the table so it never
 ## disagrees with the rule (Ryan, 28 October: a step a hex, water waded at two, walls the
-## flyer's), the ways under each by their shown names; then the packs' rule.
+## flyer's), the ways under each by their shown names and the packs beside them, a winged pack
+## named apart where its crossing differs.
 static func ground_lines(t: int, word: String = "") -> Array:
 	var db := ContentDB.load_default()
 	var id := word
 	if id.is_empty():
 		id = str(BattleMap.WALL_LOOKS[0]) if t == BattleMap.Terrain.MOUNTAIN else str(BattleMap.TERRAIN_NAMES.get(t, "plain"))
-	var out: Array = [_title(db.term_name(id), "Ground")]
+	var out: Array = [_title(db.term_name(id), Templates.say("map.ground"))]
+	# One line a crossing, the Frames' ways and the packs' together (Ryan, 1 December: "Just unify
+	# into one for both packs and frames"), in the table's order: wade, cross, wall.
+	var by_word := {"wade": [], "cross": [], "wall": []}
 	for pair in BattleMap.ground_ways(t):
-		var ways: Array[String] = []
+		var names: Array = by_word[str(pair[0])]
+		if str(pair[0]) == "cross" and (pair[1] as Array).size() == BattleMap.WAYS.size():
+			names.append(Templates.say("map.every_frame"))
+			continue
 		for way in pair[1]:
-			ways.append(str(db.vocabulary.get(way, {}).get("name", EntryReadout.capital(way))))
-		var said := ", ".join(ways)
-		match str(pair[0]):
-			"wade":
-				out.append(_said("Wade:", said + " (two move a hex)"))
-			"wall":
-				out.append(_said("Wall:", said))
-			_:
-				out.append(_said("Cross:", "every machine" if (pair[1] as Array).size() == BattleMap.WAYS.size() else said))
-	var packs := "Packs cross it"
-	if BattleMap.step_cost(t, []) == BattleMap.WADE:
-		packs = "Packs wade it (two move a hex); a winged pack crosses it" if BattleMap.step_cost(t, ["winged"]) == BattleMap.STEP else "Packs wade it (two move a hex)"
-	elif not BattleMap.passable(t, []):
-		packs = "Packs never enter it; a winged pack crosses it" if BattleMap.passable(t, ["winged"]) else "Packs never enter it"
-	out.append(EntryReadout.text_line("effect", packs))
+			names.append(str(db.vocabulary.get(way, {}).get("name", EntryReadout.capital(way))))
+	var packs := _crossing(t, [])
+	var winged := _crossing(t, ["winged"])
+	(by_word[packs] as Array).append(Templates.say("map.packs"))
+	if winged != packs:
+		(by_word[winged] as Array).append(Templates.say("map.winged_packs"))
+	var said := {"wade": "map.ground_wade", "cross": "map.ground_cross", "wall": "map.ground_wall"}   # each id written out, as the template test reads the code
+	for crossing in ["wade", "cross", "wall"]:
+		if not (by_word[crossing] as Array).is_empty():
+			out.append(_readout(Templates.say(str(said[crossing]), {"ways": ", ".join(PackedStringArray(by_word[crossing]))})))
 	return out
 
 
+## How a pack with these traits meets the ground, in the crossing table's words (as
+## BattleMap.ground_ways reads a Frame's way).
+static func _crossing(t: int, traits: Array) -> String:
+	var c := BattleMap.step_cost(t, traits)
+	return "wall" if c == BattleMap.WALL else ("wade" if c == BattleMap.WADE else "cross")
+
+
 ## A cache's readout (the bible's loot row: "A tap shows its kind and likely contents, never the
-## contents"): its kind, what such a kind holds by its numbers, and how it is claimed.
+## contents"): its kind and what such a kind holds, by its numbers.
 static func cache_lines(_f: Battlefield, c: Dictionary) -> Array:
 	var db := ContentDB.load_default()
 	var t := int(c.get("tier", 1))
 	var kind := db.loot_kind_of_tier(t)
 	var e: Dictionary = db.loot.get(kind, {})
-	var out: Array = [_title(str(e.get("name", kind)), "Cache")]
+	var out: Array = [_title(str(e.get("name", kind)), Templates.say("map.cache"))]
 	var sv: Array = e.get("salvage", [0, 0])
-	out.append(_said("Salvage:", "%d to %d" % [int(sv[0]), int(sv[1])]))
+	out.append(_readout(Templates.say("map.salvage", {"low": int(sv[0]), "high": int(sv[1])})))
 	var n := int(e.get("components", 0))
 	if n > 0:
-		out.append(_said("Components:", "%d of the battle's tier" % n))
+		out.append(_readout(Templates.say("map.components", {"n": n})))
 	var bp := float(e.get("blueprint", 0.0))
 	if bp > 0.0:
-		out.append(_said("Blueprint:", "a %d%% chance at one the run lacks" % roundi(bp * 100.0)))
+		out.append(_readout(Templates.say("map.blueprint", {"n": roundi(bp * 100.0)})))
 	if not str(e.get("codex", "")).is_empty():
 		out.append(EntryReadout.text_line("effect", Templates.with_self(str(e["codex"]), {"self": Templates.say("self.none")})))
-	out.append(EntryReadout.text_line("effect", "A machine standing on it as the turn ends claims it"))
-	return out
+	return out   # how it is claimed goes unsaid (Ryan, 1 December: "remove")
 
 
 ## A refused order's readout: what stopped it, then what to do.
@@ -1476,14 +1491,14 @@ func _order_attack(m: Unit, target: Unit, draft: Array) -> void:
 		"refused":
 			Sound.play("ui_back")
 			if not battle.forced.is_empty():
-				_show_details(notice_lines("A hunter's catch comes first", "Order machines onto the hunter, then ENGAGE"))
+				_show_details(notice_lines(Templates.say("map.notice_catch_title"), Templates.say("map.notice_catch")))
 			_refresh()
 			return
 		"out_of_reach":
 			Sound.play("ui_back")
 			battle.cancel(m)
 			_select(null)
-			_show_details(notice_lines("Out of reach", "%s cannot get within %d of it this turn" % [m.display_name, m.attack_range]))
+			_show_details(notice_lines(Templates.say("map.notice_reach_title"), Templates.say("map.notice_reach", {"name": m.display_name, "n": m.attack_range})))
 		"no_room":
 			_refuse()
 			_select(m)

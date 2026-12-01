@@ -105,14 +105,18 @@ KINDS = [
     {"id": "chip_words", "label": "Chip lines", "group": "",
      "what": "What a unit's chip says in its hold: a Sprite's ability (ability.*), a Frame's count or state (chip.*: a free reroll, a destroyed component, the reboot's states), a status's head (Buff, Debuff), and what the round does to it (preview.*).",
      "where": "The hold over a unit in a fight (a tap on a Frame or a Sprite), a chip a row; the words before a status's name head its row there."},
+    {"id": "map_words", "label": "Map readout", "group": "",
+     "what": "What the battle map's info panel says of what is tapped (map.*): a Frame's Hull, Move and actions, a pack's or the boss's threat level, target and time to it (a hunter's aim, hunt.*), the ground's crossings, a cache's contents, and a refused order's notice.",
+     "where": "The info panel over the battle map, on a tap of a Frame, a pack, the boss, a hex or a cache; a notice in its place when an order is refused."},
     {"id": "intent_words", "label": "Foe move words", "group": "",
      "what": "How a foe move's lines say it: its aim (aim.*), whom a move that is no blow acts on (foe_target.*), its condition (when.*), its countdown, its follow-up, and how they join (move.*).",
-     "where": "A move's lines, in a foe's codex and its intent: its target (The hottest machine, Any machine, Every foe) and its condition (When below half)."},
+     "where": "A move's lines, in a foe's codex and its intent: its target (the hottest Frame, Any Frame, Every Sprite) and its condition (When below half)."},
 ]
 
 # The kind of each template, by its id's prefix (content/templates.json).
 TEMPLATE_KINDS = {"rule": "die_rule", "cost": "die_rule", "hold": "hold_words", "state": "hold_words",
                   "ability": "chip_words", "chip": "chip_words", "preview": "chip_words",
+                  "map": "map_words", "hunt": "map_words",
                   "move": "intent_words", "aim": "intent_words", "when": "intent_words", "foe_target": "intent_words"}
 
 
@@ -122,7 +126,7 @@ def template_kind(tid):
 # What the page says it does not carry, so the gap is seen and not guessed at.
 NOT_LISTED = [
     "An entry's own name (a machine, a component, a foe, a term): a rename moves ids, models and records, so it is asked for in chat (docs/naming.md says what each maker's names are like; tools/check_name.py checks one).",
-    "Words the code still composes in its own: a passive's generic wording (sim/effects.gd's effect_text), a chip's readout (Buff, Empowered +2), the battle log's lines, the warning bands, the map's readouts; and a term's name where the engine holds a copy of the vocabulary's (a status's in sim/effects.gd, a keyword's and a reach's in sim/face.gd).",
+    "Words the code still composes in its own: the battle log's lines, a Frame's forecast warnings in a fight (Turn End: Lose N Hull, Wrecked this round, A component at risk), the boss's escort line on the map (With); and a term's name where the engine holds a copy of the vocabulary's (a status's in sim/effects.gd, a reach's in sim/face.gd).",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
     "A maker's style and voice (content/chassis.json's makers): the guide each row shows above its group, never drawn in the game.",
