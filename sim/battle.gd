@@ -325,7 +325,7 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 ## its curated composition at the tier whose ramp gate holds `ramp_at` (an `escort`), else none: never
 ## grown by the tier (Ryan, 7 November). Unplaced and undressed: the caller does those.
 static func make_boss_unit(content: ContentDB, faction_id: String, t: int, boss_id: String, lineup_ids: Array = [], escort_spec: Array = [], ramp_at: int = -1) -> Unit:
-	var named := "the party" if lineup_ids.size() > 1 else str(content.foes.get(boss_id, {}).get("name", boss_id)).to_lower()
+	var named := Templates.say("unit.party") if lineup_ids.size() > 1 else str(content.foes.get(boss_id, {}).get("name", boss_id))
 	var u := Unit.boss(0, named, Vector2i.ZERO, faction_id, Unit.BOSS_MOVE)
 	u.squad = 4
 	u.lineup = lineup_ids.duplicate()
@@ -491,12 +491,6 @@ func _spawn_elite() -> void:
 ## and the battle's own streams run on untouched.
 func _elite_roll() -> float:
 	return float(absi(hash(Vector2i(seed_value, fractures))) % 1000) / 1000.0
-
-
-func _pack_name(foe_id: String) -> String:
-	if db.foes.has(foe_id):
-		return "%s pack" % str(db.foes[foe_id]["name"]).to_lower()
-	return "%s pack" % foe_id
 
 
 ## Two lists in turn, the first's first, the leftovers of the longer after.

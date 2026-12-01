@@ -1210,7 +1210,7 @@ func make_boss(uid: int, faction_id: String, boss_id: String = "") -> Unit:
 	if boss_id.is_empty():
 		var all := bosses_of(faction_id)
 		boss_id = all[0] if not all.is_empty() else ""
-	var boss_name := str(foes.get(boss_id, {}).get("name", "boss")).to_lower()
+	var boss_name := str(foes.get(boss_id, {}).get("name", boss_id))
 	return Unit.boss(uid, boss_name, Vector2i.ZERO, faction_id)
 
 

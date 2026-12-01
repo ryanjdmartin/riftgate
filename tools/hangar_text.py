@@ -106,7 +106,7 @@ KINDS = [
      "what": "What a unit's chip says in its hold: a Sprite's ability (ability.*), a Frame's count or state (chip.*: a free reroll, a destroyed component, the reboot's states), a status's head (Buff, Debuff), and what the round does to it (preview.*).",
      "where": "The hold over a unit in a fight (a tap on a Frame or a Sprite), a chip a row; the words before a status's name head its row there."},
     {"id": "map_words", "label": "Map readout", "group": "",
-     "what": "What the battle map's info panel says of what is tapped (map.*): a Frame's Hull, Move and actions, a pack's or the boss's threat level, target and time to it (a hunter's aim, hunt.*), the ground's crossings, a cache's contents, and a refused order's notice.",
+     "what": "What the battle map's info panel says of what is tapped (map.*): a Frame's Hull, Move and actions, a pack's or the boss's threat level, target and time to it (a hunter's aim, hunt.*; a pack's name and the party's, unit.*), the ground's crossings, a cache's contents, and a refused order's notice.",
      "where": "The info panel over the battle map, on a tap of a Frame, a pack, the boss, a hex or a cache; a notice in its place when an order is refused."},
     {"id": "log_words", "label": "Battle log", "group": "",
      "what": "Every line the battle log writes (log.*), in Ryan's form of 1 December: a hit as \"Kite hits Gel: 8 damage, -7 HP (Armour)\", a status as \"Kite gains 1 Ablate\", a change as \"Honey Badger: -1 Shield (Ablate)\", a Sprite's move as \"Mandragora's Last Gasp: Honey Badger gains 2 Brittle\"; the pieces a line is built from (a loss, a gain, a cause) are templates of their own.",
@@ -119,7 +119,7 @@ KINDS = [
 # The kind of each template, by its id's prefix (content/templates.json).
 TEMPLATE_KINDS = {"rule": "die_rule", "cost": "die_rule", "hold": "hold_words", "state": "hold_words",
                   "ability": "chip_words", "chip": "chip_words", "preview": "chip_words",
-                  "map": "map_words", "hunt": "map_words", "log": "log_words",
+                  "map": "map_words", "hunt": "map_words", "unit": "map_words", "log": "log_words",
                   "move": "intent_words", "aim": "intent_words", "when": "intent_words", "foe_target": "intent_words"}
 
 

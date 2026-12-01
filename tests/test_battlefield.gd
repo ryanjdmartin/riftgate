@@ -1116,7 +1116,7 @@ func test_a_rift_pressure_spawn_takes_its_foes_shown_name() -> void:
 	assert_true(f.tick_pressure(f.rift_pressure_max), "the rift spawns")
 	assert_false(f.packs().is_empty(), "its packs on the field")
 	for sq in f.packs():
-		assert_eq(sq.display_name, "bone hound pack", "named by its foe's shown name")
+		assert_eq(sq.display_name, Templates.say("unit.pack", {"name": "Bone Hound"}), "named by its foe's shown name, with its capitals (Ryan, 1 December: \"Capitalize them\")")
 		assert_eq(sq.foe_id, "bone_hound", "and still its foe by id")
 
 
