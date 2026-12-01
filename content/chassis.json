@@ -736,7 +736,7 @@
      "id": "warden",
      "name": "Warden",
      "design": {
-      "notes": "Ryan, 1 December, on the session's split of 30 November (Warden and Overwatch): \"Warden 1: When an Inverted Sprite attacks, it loses 2 HP. Warden 2: All Frames can target and damage Inverted Sprites.\" Then, of the two holes: \"Warden 1 -> Damage it after.\" (the toll after the attack has landed and resolved, never before it); \"Warden 2 -> Yes, its changing the Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites.'\" (every Frame's riders and marks land on it too, its own side still shut out). Each step rides the field its machine lays (Skirmish._dress_field). The direction's name is the session's of 30 November, his to keep."
+      "notes": "Ryan, 1 December, on the session's split of 30 November (Warden and Overwatch): \"Warden 1: When an Inverted Sprite attacks, it loses 2 HP. Warden 2: All Frames can target and damage Inverted Sprites.\" Then, of the two holes: \"Warden 1 -> Damage it after.\" (the toll after the attack has landed and resolved, never before it); \"Warden 2 -> Yes, its changing the Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites.'\" (every Frame's riders and marks land on it too, its own side still shut out). Then, of its line: \"The warden II upgrade line can just say something like 'no longer unaffected by Frames' and the change to the debuff text carries the rest\": the step's line is the session's draft from his words, and the field's tip on its Sprite reads his line (templates.json, term.inverted_polarity_open). Each step rides the field its machine lays (Skirmish._dress_field). The direction's name is the session's of 30 November, his to keep."
      },
      "steps": [
       {
@@ -750,7 +750,7 @@
        ]
       },
       {
-       "description": "All Frames can target and damage Inverted Sprites.",
+       "description": "Inverted Sprites are no longer unaffected by Frames.",
        "effects": [
         {
          "trigger": "static",

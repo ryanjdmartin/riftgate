@@ -167,7 +167,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   Resolve is done, off its HP alone; then the field shuts out the Sprite's own side alone ("Cannot be
   targeted, damaged, or affected in any way by other Sprites"), so every Frame targets it, hits it
   and lays on it, while it still picks its machine alone and its blows still land halved on that
-  machine alone. Peacekeeper, on its Drone: its reboot Suppresses the Sprite its Enforcer is on, as
+  machine alone, and the field's tip on that Sprite says so ("by other Sprites"). Peacekeeper, on its Drone: its reboot Suppresses the Sprite its Enforcer is on, as
   the lock's Resolve does; then, as each round ends, its Enforcer hits that Sprite for 2, a hit no use
   makes, and lays exactly 1 Exposed, which holds through the next player turn (a Ward turning the
   Exposed and never the hit). A direction may be back in design, a planned draft:

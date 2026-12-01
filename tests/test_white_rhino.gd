@@ -713,3 +713,36 @@ func test_the_bot_prices_the_warden_and_the_peacekeeper() -> void:
 	assert_true(_use(sk, 0, 0, a), "a weapon sets it on the first")
 	assert_true(Policy.reboot_worth(sk, ms) > 0.0, "and a reboot would Suppress it")
 	assert_eq(pol.enforcer_round_gap(sk, ms, a), 0.0, "nothing more onto the Sprite it is on")
+
+
+## Warden II's field reads its own tip on its Sprite (Ryan, 1 December: "the change to the debuff text
+## carries the rest"; his line "Cannot be targeted, damaged, or affected in any way by other Sprites"):
+## the template is the field's own tip with his line in place of the isolation line and every other
+## line the same, and the screen's tip for a Sprite such a field holds reads it, a plain field's the
+## vocabulary's own.
+func test_warden_ii_s_field_reads_its_own_tip_on_its_sprite() -> void:
+	var db := ContentDB.load_default()
+	var term := Terms.of_status("inverted_polarity")
+	var base := str(Terms.entry(term, db)["codex"]).split("\n")
+	var open := Templates.say("term.inverted_polarity_open").split("\n")
+	assert_eq(open.size(), base.size(), "line for line with the field's own tip")
+	var differ: Array[String] = []
+	for k in range(base.size()):
+		if base[k] != open[k]:
+			differ.append(open[k])
+	assert_eq(differ, ["Cannot be targeted, damaged, or affected in any way by other Sprites."] as Array[String], "his line in place of the isolation line, the rest the field's own")
+	for opened in [false, true]:
+		var u := _rhino(Die.single(_lock()))
+		if opened:
+			u.grant_passive(OPEN)
+		var sk := _fight([u, _other()], [_foe(), _foe()])
+		var held: Foe = sk.field_foes()[0]
+		assert_true(_use(sk, 0, 0, held), "the lock")
+		var s := SkirmishScreen.new()
+		s.setup(sk)
+		var tip: Dictionary = s.term_fills(held).get(term, {})
+		if opened:
+			assert_eq(str(tip.get("codex", "")), "\n".join(open), "an opened field's Sprite reads the Warden II tip")
+		else:
+			assert_false(tip.has("codex"), "a plain field's Sprite reads the vocabulary's own")
+		s.free()

@@ -2808,6 +2808,12 @@ func term_fills(u) -> Dictionary:
 				if Skirmish.swallow_source(foe) == m.source:
 					f["caster"] = foe.display_name
 		out[term] = f
+	# A field Warden II opens reads its own tip on its Sprite (Ryan, 1 December: "the change to the
+	# debuff text carries the rest"): every Frame now reaches it, so the line says other Sprites.
+	if u is Foe and Effects.field_opens(u):
+		var held := Terms.of_status("inverted_polarity")
+		if out.has(held):
+			(out[held] as Dictionary)["codex"] = Templates.say("term.inverted_polarity_open")
 	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
 	# Obsidian Tyrant uses Firestorm this round").
 	if u is Foe and (u as Foe).counting():
