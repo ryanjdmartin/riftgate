@@ -734,7 +734,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 377 (1 December): main at `77ff146`,
+  files from `tools/hangar_data.py`'s printed map. Version 378 (1 December): main at `ee1a93b`,
+  on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
+  moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
+  Enrage line to the same convention; the briefs data, its stamp alone); `edits`, `text` and
+  `designs` were empty. Version 377 (1 December): main at `77ff146`,
   on Ryan's "carry on with next steps for this work", over 376 (1 December, main at `20b4016`:
   the keywords list trimmed to the shared words and merged, the keywords renamed for their
   statuses, the engine's own concepts and the code's status lines out of the Text tab, two
