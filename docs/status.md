@@ -204,7 +204,8 @@ document's job and every command are in `README.md`.
   December ("Codex entries and flavour are in my voice"): a maker's voice is for its own messages
   to the player alone (the Sponsorship notice, an acknowledgement, an offer), so the Text tab
   shows no maker's voice over a group, `docs/voice.md` is by kind, and CLAUDE.md, the bible's
-  makers and shown-text rows and `docs/naming.md` say so.
+  makers and shown-text rows and `docs/naming.md` say so; a maker's style and voice are internal,
+  under its `design`.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks

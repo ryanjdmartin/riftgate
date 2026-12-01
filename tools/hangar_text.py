@@ -133,7 +133,7 @@ NOT_LISTED = [
     "Words the code composes on its own: none a screen shows since 1 December (the compact line, the chips, the map's readout and the log are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone.",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
-    "A maker's voice (content/chassis.json's makers): the brief for that maker's own messages to the player, the Sponsorship notice, an acknowledgement or an offer, none drawn yet; codex and flavour are in Ryan's voice whoever made the piece (1 December: \"Codex entries and flavour are in my voice\").",
+    "A maker's voice (content/chassis.json's makers, design.voice): the brief for that maker's own messages to the player, the Sponsorship notice, an acknowledgement or an offer, none drawn yet; codex and flavour are in Ryan's voice whoever made the piece (1 December: \"Codex entries and flavour are in my voice\").",
 ]
 
 # Every string an entry may hold at its top level that is no shown text: ids, enums and names.
@@ -142,7 +142,7 @@ NOT_LISTED = [
 OTHER_KEYS = {
     "vocabulary.entries": {"id", "category", "name", "status", "glossary"},   # glossary: false, or the id of the status a keyword is listed with (30 November), never shown
     "chassis.entries": {"id", "name", "maker", "size", "status"},
-    "chassis.makers": {"id", "name", "style", "voice", "sponsorship"},
+    "chassis.makers": {"id", "name", "sponsorship", "capital"},   # its style and voice are internal, under design
     "components.entries": {"id", "name", "maker", "shape", "sound", "status"},
     "modules.entries": {"id", "name", "maker", "status"},   # status: planned, back in design and undealt (30 November)
     "foes.entries": {"id", "name", "faction", "rank", "promotes", "guard", "role"},   # role: a pusher's, a hunter's or a flanker's (10 November), read by the validator and never shown
@@ -280,7 +280,7 @@ def content_slots():
     cat_names = {c: c.replace("_", " ") for c in docs["vocabulary"].get("categories", [])}
     groups = {}
     for m in makers.values():
-        groups["maker:" + m["id"]] = {"label": m["name"], "style": m.get("style", "")}   # its voice is its own messages', not the codex's (Ryan, 1 December)
+        groups["maker:" + m["id"]] = {"label": m["name"], "style": m.get("design", {}).get("style", "")}   # its voice (design.voice) is its own messages', not the codex's (Ryan, 1 December)
     for d in domains.values():
         groups["domain:" + d["id"]] = {"label": d["name"], "style": d.get("design", {}).get("fantasy", "")}
     for c, label in cat_names.items():

@@ -11,37 +11,47 @@
   {
    "id": "minerva",
    "name": "Minerva Heavy Works",
-   "style": "Armour first. Everything is a tank, even the ones with legs.",
-   "voice": "Maintenance manual. Terse, exact, proud of tolerances.",
-   "sponsorship": "guarded"
+   "sponsorship": "guarded",
+   "design": {
+    "style": "Armour first. Everything is a tank, even the ones with legs.",
+    "voice": "Maintenance manual. Terse, exact, proud of tolerances."
+   }
   },
   {
    "id": "kestrel",
    "name": "Kestrel Dynamics",
-   "style": "Fast, fragile, over-tuned. Airframes and interceptors.",
-   "voice": "Flight-test log. Clipped, numbers first.",
-   "sponsorship": "hexes_moved"
+   "sponsorship": "hexes_moved",
+   "design": {
+    "style": "Fast, fragile, over-tuned. Airframes and interceptors.",
+    "voice": "Flight-test log. Clipped, numbers first."
+   }
   },
   {
    "id": "wainwright_sutler",
    "name": "Wainwright & Sutler",
-   "style": "Quads and artillery. Old firm, odd designs, everything works.",
-   "voice": "Field notes. Dry and precise.",
-   "sponsorship": "damaging_spends"
+   "sponsorship": "damaging_spends",
+   "design": {
+    "style": "Quads and artillery. Old firm, odd designs, everything works.",
+    "voice": "Field notes. Dry and precise."
+   }
   },
   {
    "id": "aphelion",
    "name": "Aphelion",
-   "style": "Descended from the deep-space programme. Humanoid frames, hover platforms, variable geometry; high-tech suites over light hulls. White with a pearl sheen, red markings.",
-   "voice": "Haughty, elitist, technical, jargon",
-   "sponsorship": "quiet_spends"
+   "sponsorship": "quiet_spends",
+   "design": {
+    "style": "Descended from the deep-space programme. Humanoid frames, hover platforms, variable geometry; high-tech suites over light hulls. White with a pearl sheen, red markings.",
+    "voice": "Haughty, elitist, technical, jargon"
+   }
   },
   {
    "id": "arsenal",
    "name": "The Arsenal",
-   "style": "The Council's own R&D house, which need not compete for favour. Heavy walkers, plasma that runs hot, big single hits, burn. Dark steel and gunmetal, black chrome.",
-   "voice": "A manual written as liturgy.",
-   "capital": true
+   "capital": true,
+   "design": {
+    "style": "The Council's own R&D house, which need not compete for favour. Heavy walkers, plasma that runs hot, big single hits, burn. Dark steel and gunmetal, black chrome.",
+    "voice": "A manual written as liturgy."
+   }
   }
  ],
  "entries": [
