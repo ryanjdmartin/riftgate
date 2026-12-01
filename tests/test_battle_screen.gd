@@ -1022,8 +1022,9 @@ func test_gate_falling_shows_the_outcome() -> void:
 
 
 ## A double-tap on the map (Ryan, 23 November): a machine's codex; a pack's formation, a foe in it
-## its own codex over it; a cache's codex.
-func test_double_tap_opens_a_machines_codex_a_packs_formation_and_a_caches_codex() -> void:
+## its own codex over it, and the boss's as a pack's (1 December: "can't we just open its formation
+## like any pack?"); a cache's codex.
+func test_double_tap_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_a_caches_codex() -> void:
 	var s := _screen()
 	var m: Unit = s.battle.mechs()[0]
 	s._on_hex_double_tapped(m.pos)
@@ -1053,6 +1054,23 @@ func test_double_tap_opens_a_machines_codex_a_packs_formation_and_a_caches_codex
 	s._codex._go_back()
 	assert_true(s._formation.visible and not s._codex.visible, "BACK returns to the formation")
 	s._formation.close()
+	# The boss: its fight's grid, its commanders and their escort as the fight deals them, and no
+	# line on its readout naming what fights beside it.
+	var boss: Unit = s.battle.boss
+	s._on_hex_double_tapped(boss.pos)
+	assert_true(s._formation.visible and not s._codex.visible, "the boss opens its formation, as a pack does")
+	var sk := s.battle._build_skirmish([boss, m])
+	sk.begin()
+	var dealt: Array = []
+	for r in [0, 1]:
+		for col in range(4):
+			var f: Foe = sk.foe_at(r, col) if col < sk.columns else null
+			dealt.append("" if f == null or (r == 1 and f.is_massive()) else f.content_id)
+	assert_eq(s._formation._grid.cells, dealt, "the grid its fight deals")
+	assert_true(dealt.any(func(c) -> bool: return not str(c).is_empty()), "with the boss in it")
+	s._formation.close()
+	var said := "\n".join(s.pack_lines(boss).map(func(l) -> String: return EntryReadout.line_text(l)))
+	assert_false(said.contains("With"), "its readout names no escort: its formation shows it (%s)" % said)
 	if not s.battle.field.caches.is_empty():
 		var c: Dictionary = s.battle.field.caches[0]
 		if s._map.unit_at_shown(c["pos"]) == null:

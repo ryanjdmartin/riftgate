@@ -837,11 +837,10 @@ func mech_lines(u: Unit) -> Array:
 
 ## A pack's readout the same way: its name, its foe and strength and its move, then
 ## what it is doing. The boss's: its name as the boss, its size (its own in content, apart from
-## its being the boss, 15 October) and ring, what it brings (a final's hero its wildlife, the
-## finale's line the party), and its holding the rift.
+## its being the boss, 15 October), and its holding the rift; what fights beside it is its
+## formation's, a double-tap (Ryan, 1 December).
 func pack_lines(u: Unit) -> Array:
 	var db := ContentDB.load_default()
-	var foe_name := str(db.foes.get(u.foe_id, {}).get("name", u.foe_id))
 	if not u.is_boss:
 		# A composition's members in order, the lead first (30 October); a one-type pack is one.
 		var parts: Array = []
@@ -864,16 +863,6 @@ func pack_lines(u: Unit) -> Array:
 		stats.append(Templates.say("map.massive"))
 	if not stats.is_empty():
 		out.append(_words(stats))
-	var brings: Array[String] = []
-	if u.lineup.size() > 1:
-		brings.append("%d of the party" % u.lineup.size())
-	if not u.members.is_empty():
-		for m in u.members:   # a hand-tailored escort, by member
-			brings.append("%s ×%d" % [str(db.foes.get(str(m[0]), {}).get("name", str(m[0]))), int(m[1])])
-	elif u.strength > 0:
-		brings.append("%s ×%d" % [foe_name, u.strength])
-	if not brings.is_empty():
-		out.append(_said("With", ", ".join(brings)))
 	out.append(_behaviour_line(u))
 	return out
 
@@ -1076,9 +1065,9 @@ func _toggle_tuner() -> void:
 		_tuner.visible = not _tuner.visible
 
 
-## Double-tap a unit for its codex (Ryan, 22 September: the player needs that on the map
-## as much as in the fight). A machine's entry is its own; a pack's is its foe type's,
-## headed by the pack.
+## Double-tap a unit for what it is (Ryan, 22 September: the player needs that on the map as much
+## as in the fight): a machine's codex, its own; a pack's formation or the boss's, the grid its
+## fight deals, a foe in it its own codex (23 November); a cache's codex.
 func _on_hex_double_tapped(h: Vector2i) -> void:
 	if battle.state == Battle.State.DONE:
 		return
@@ -1093,12 +1082,14 @@ func _on_hex_double_tapped(h: Vector2i) -> void:
 			_codex.open(cache_codex(cache))
 		return
 	_details.visible = false
-	if u.is_enemy() and not u.is_boss:
+	if u.is_enemy():
 		# A pack shows its formation (the same day: "When double tapping a pack, it should show the
-		# formation. Double tapping a unit in the formation opens it's codex entry").
+		# formation. Double tapping a unit in the formation opens it's codex entry"), and the boss
+		# its fight's in place of a line naming its escort (Ryan, 1 December: "I don't think the boss
+		# needs an escort line - can't we just open its formation like any pack?").
 		var entry := codex_entry_for(u)
 		_formation.move_to_front()
-		_formation.open(str(entry.get("title", u.display_name)), str(entry.get("subtitle", "")), FormationBox.cells_of(u))
+		_formation.open(str(entry.get("title", u.display_name)), str(entry.get("subtitle", "")), FormationBox.cells_of(u, battle.columns))
 		return
 	_codex.move_to_front()
 	_codex.open(codex_entry_for(u))

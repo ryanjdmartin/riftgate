@@ -408,10 +408,28 @@ func add_foes(list: Array, from_pack: Unit = null) -> void:
 		packs.append(from_pack)
 
 
-func begin() -> void:
-	# First deployment: heaviest hitters first, so they stand left and strike first, and the
-	# player sees the big blow coming from the jump. Ties keep arrival order, so a formation
-	# is predictable.
+## The grid a fight deals these foes, as a formation shows it (FormationBox, in Unit.layout's
+## order: the front rank's four cells, then the back's, each a foe id or "", a massive foe in its
+## front cell): the fight's own deal (_deal) on a fight of its own, so the map's formation of a unit
+## with no grid of its own, the boss's (Ryan, 1 December: "can't we just open its formation like any
+## pack?"), never disagrees with the fight it opens.
+static func dealt_cells(foes: Array, columns_arg: int = DEFAULT_COLUMNS, layout_arg: Array = []) -> Array:
+	var sk := Skirmish.new(0, columns_arg)
+	sk.layout = layout_arg.duplicate()
+	sk.add_foes(foes)
+	sk._deal()
+	var out: Array = []
+	for rank in [0, 1]:
+		for col in range(4):
+			var f: Foe = sk.foe_at(rank, col) if col < sk.columns else null
+			out.append("" if f == null or (rank == 1 and f.is_massive()) else f.content_id)
+	return out
+
+
+## The first deployment: heaviest hitters first, so they stand left and strike first, and the
+## player sees the big blow coming from the jump. Ties keep arrival order, so a formation is
+## predictable; a dealt layout places its own cells.
+func _deal() -> void:
 	var ordered: Array = reinforcements.duplicate()
 	var ranked: Array = []
 	for i in range(ordered.size()):
@@ -424,6 +442,10 @@ func begin() -> void:
 		_first_deployment(false)
 	else:
 		_deploy_layout()
+
+
+func begin() -> void:
+	_deal()
 	if not reinforcements.is_empty():
 		# A pack is what its eight slots hold (no reinforcement inside a fight). Every fight the
 		# game deals is one pack, validated to fit, and the harness fits its own, so nothing

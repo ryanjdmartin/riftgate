@@ -177,8 +177,10 @@ document's job and every command are in `README.md`.
   claim line gone), the log present tense in his shape ("Kite hits Gel: 8 damage, -7 HP (Armour)",
   "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Mandragora's Last Gasp: Honey Badger
   gains 2 Brittle"), an entry named by its component, a broken Shield told after the hit that broke
-  it. Every line is a template, the Map readout and Battle log groups on the Text tab; the boss's
-  escort line (With) waits on his answer.
+  it. Every line is a template, the Map readout and Battle log groups on the Text tab. The boss's
+  escort line left the panel on his word ("I don't think the boss needs an escort line - can't we
+  just open its formation like any pack?"): a double-tap on the boss opens its formation, the grid
+  its fight deals (`Skirmish.dealt_cells`, the fight's own deal, read for any unit with no grid).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
