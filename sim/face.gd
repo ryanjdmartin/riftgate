@@ -345,11 +345,6 @@ static func reach_from_name(name: String) -> int:
 	return -1
 
 
-## A reach as text reads it (every foe, not every_foe).
-static func reach_label(r: int) -> String:
-	return str(REACH_NAMES.get(r, "")).replace("_", " ")
-
-
 static func target_from_name(name: String) -> int:
 	for t in TARGET_NAMES.keys():
 		if TARGET_NAMES[t] == name:
@@ -1159,7 +1154,7 @@ func advance_text() -> String:
 
 ## A status's name as the engine's table holds it (the vocabulary's word), so a rename follows.
 static func status_name(id: String) -> String:
-	return str(Effects.STATUS.get(id, {}).get("name", id))
+	return str(Effects.status_name(id))
 
 
 ## What an entry lays on the foe in front of the machine it lands on, as its text says it (the
@@ -1170,13 +1165,13 @@ func front_text() -> String:
 
 ## What a spend at a foe lays on its own machine, a line a grant in the standard's words (rules 16
 ## and 24): "Resolve: The Storm Petrel gains 1 Hardened Light, up to 3.", "Resolve: The Storm Petrel
-## gains Ward." The status's name is the vocabulary's, read off the engine's table so a rename follows.
+## gains Ward." The status's name is the vocabulary's (Effects.status_name), so a rename follows.
 func _self_texts() -> Array[String]:
 	var out: Array[String] = []
 	for g in self_statuses:
 		var id := str(g.get("status", ""))
 		var def: Dictionary = Effects.STATUS.get(id, {})
-		var name := str(def.get("name", id.capitalize()))
+		var name := Effects.status_name(id, id.capitalize())
 		var one := Effects.status_stacking(def) == "renew"   # a Ward is one, whatever lays it: no number
 		var cap := int(g.get("cap", 0))
 		var per_foe := bool(g.get("per_foe", false))
@@ -1207,7 +1202,7 @@ func passes_text() -> String:
 
 func _holds_all_text() -> String:
 	var held := status_name(holds_all)
-	var flare := str(Effects.STATUS.get(str(Effects.ROUND_HOLDERS.get(holds_all, "")), {}).get("name", ""))
+	var flare := str(Effects.status_name(str(Effects.ROUND_HOLDERS.get(holds_all, "")), ""))
 	return Templates.say("rule.holds_all", {"status": held}) if flare.is_empty() else Templates.say("rule.holds_all_flare", {"flare": flare, "status": held})
 
 
@@ -1342,14 +1337,12 @@ static func keyword_word(k: int) -> String:
 	return keyword_label(k).capitalize()
 
 
-## A reach as the compact line writes it: Indirect, Every Sprite (the target line's word, rule 2);
-## Direct unsaid, the default.
+## A reach as the compact line writes it, the vocabulary's word (Indirect, Every Sprite: the target
+## line's word, rule 2); Direct unsaid, the default.
 static func reach_word(r: int) -> String:
 	if r == Reach.DIRECT or r == Reach.NONE:
 		return ""
-	if r == Reach.EVERY_FOE:
-		return Templates.say("entry.every_foe")
-	return reach_label(r).capitalize()
+	return ContentDB.load_default().term_name(str(REACH_NAMES[r]))
 
 
 ## What a charged spend costs, as the entry prints it: "a muster" (or "N musters").

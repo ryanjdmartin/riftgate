@@ -1482,7 +1482,7 @@ func _shape_switched(ms: MechState, shape: int) -> void:
 			continue
 		var m = Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "self", int(grant[1]))
 		if m != null:
-			log.append(Templates.say("log.shape_switch", {"name": ms.unit.display_name, "status": str(Effects.STATUS[sid]["name"]), "n": Effects.stacks_of(ms.unit, sid)}))
+			log.append(Templates.say("log.shape_switch", {"name": ms.unit.display_name, "status": str(Effects.status_name(sid)), "n": Effects.stacks_of(ms.unit, sid)}))
 
 
 ## The entry as it would be spent: its charged form whenever it goes out charged, else itself.
@@ -2130,7 +2130,7 @@ func _barrier_eats(foe: Foe, weapon: bool, would: int = 1) -> bool:
 	if not weapon or would <= 0 or not Effects.has(foe, "barrier"):
 		return false
 	Effects.remove(foe, "barrier")
-	log.append(Templates.say("log.barrier", {"name": foe.display_name, "status": str(Effects.STATUS["barrier"]["name"])}))
+	log.append(Templates.say("log.barrier", {"name": foe.display_name, "status": str(Effects.status_name("barrier"))}))
 	return true
 
 
@@ -2622,7 +2622,7 @@ func _lay_in_front(ms: MechState, who: MechState, f: Face) -> void:
 	lays.through_ward = f.ignores_ward
 	var n := _stacks_from(ms, f.front_status, f.front_stacks)
 	if _lay(foe, f.front_status, n, lays) > 0:
-		log.append(Templates.say("log.gains_in_front", {"target": foe.display_name, "n": n, "status": str(Effects.STATUS[f.front_status]["name"]), "who": who.unit.display_name}))
+		log.append(Templates.say("log.gains_in_front", {"target": foe.display_name, "n": n, "status": str(Effects.status_name(f.front_status)), "who": who.unit.display_name}))
 	_close_lays(lays)
 
 
@@ -2757,7 +2757,7 @@ func _commit(mech_index: int, target, second) -> Use:
 	var bite := pending_bite(ms)
 	if bite > 0:
 		var b := _bite(ms.unit.shield, ms.unit.hull, bite)
-		_log_change(ms.unit.display_name, said_losses(ms.unit.shield - int(b["shield"]), ms.unit.hull - int(b["hull"])), str(Effects.STATUS["corrupted"]["name"]))
+		_log_change(ms.unit.display_name, said_losses(ms.unit.shield - int(b["shield"]), ms.unit.hull - int(b["hull"])), str(Effects.status_name("corrupted")))
 		var hull_lost: bool = int(b["hull"]) < ms.unit.hull
 		ms.unit.shield = b["shield"]
 		ms.unit.hull = b["hull"]
@@ -2765,7 +2765,7 @@ func _commit(mech_index: int, target, second) -> Use:
 		if hull_lost:
 			_hull_damaged(ms)
 		if not ms.alive():
-			log.append(Templates.say("log.wrecked_by", {"name": ms.unit.display_name, "cause": str(Effects.STATUS["corrupted"]["name"])}))
+			log.append(Templates.say("log.wrecked_by", {"name": ms.unit.display_name, "cause": str(Effects.status_name("corrupted"))}))
 			use.wrecked = true
 			return use
 	# A volatile component bites too, hull outright: shield and armour never see it (the
@@ -2786,7 +2786,7 @@ func _commit(mech_index: int, target, second) -> Use:
 	if charged:
 		# The muster spent (the Swallowtail's): the charged form's price, a charge a muster.
 		Effects.spend_stacks(ms.unit, "muster", price * maxi(1, int(Effects.muster_rule(ms.unit).get("value", 30))))
-		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": price, "status": str(Effects.STATUS["muster"]["name"])})}))
+		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": price, "status": str(Effects.status_name("muster"))})}))
 	return use
 
 
@@ -2883,7 +2883,7 @@ func _take_effect(use: Use) -> void:
 				var grants := f.buff_stacks
 				if not f.spends.is_empty():
 					grants = Effects.spend_stacks(ms.unit, f.spends, f.spends_up_to)
-					var spent_name := str(Effects.STATUS.get(f.spends, {}).get("name", f.spends))
+					var spent_name := str(Effects.status_name(f.spends))
 					log.append(Templates.say("log.consumes", {"name": ms.unit.display_name, "n": grants, "status": spent_name, "left": Effects.stacks_of(ms.unit, f.spends)}))
 				elif f.passes_heat:
 					grants = _pass_heat(ms, who, f)
@@ -2899,7 +2899,7 @@ func _take_effect(use: Use) -> void:
 						# already it carries its Phased through the round after, and only its own
 						# entry or a Phased ally's lays it there: no other reaches it (`whom`).
 						if Effects.grant_buff(w.unit, "phasing", 1, src, round) != null:
-							log.append(Templates.say("log.phasing", {"target": w.unit.display_name, "status": str(Effects.STATUS["phasing"]["name"]), "phased": str(Effects.STATUS["phased"]["name"])}))
+							log.append(Templates.say("log.phasing", {"target": w.unit.display_name, "status": str(Effects.status_name("phasing")), "phased": str(Effects.status_name("phased"))}))
 						_lay_in_front(ms, w, f)
 						continue
 					var stacks := _stacks_from(ms, f.buff_status, grants)
@@ -2911,7 +2911,7 @@ func _take_effect(use: Use) -> void:
 					log.append(Templates.say("log.gains", {"target": w.unit.display_name, "n": stacks, "status": m.name}) if f.buff_rounds == 1 else Templates.say("log.gains_rounds", {"target": w.unit.display_name, "n": stacks, "status": m.name, "rounds": f.buff_rounds}))
 					_lay_in_front(ms, w, f)
 					if f.buff_status == "barrier" and w.alive():
-						_fired(w, Effects.fire(w.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.STATUS["barrier"]["name"])}))   # the Wild Boar's Juggernaut Drive
+						_fired(w, Effects.fire(w.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))   # the Wild Boar's Juggernaut Drive
 					# The Reheat Uplink's roll (the Giant Petrel's, Ryan's go of 21 October; built 30
 					# October): the die of the machine it lands on rolls again, never onto the entry
 					# showing; a spent die rolls nothing.
@@ -2989,18 +2989,18 @@ func _resolve(use: Use) -> void:
 		# if consumed").
 		if f.is_weapon() and Effects.has(ms.unit, "spun_up"):
 			if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
-				log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.STATUS["spun_up"]["name"])}))
+				log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
 			elif Effects.remove(ms.unit, "spun_up"):
-				log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.STATUS["spun_up"]["name"])}))
+				log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
 		if f.is_weapon() and Effects.remove(ms.unit, "juggernaut"):
-			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.STATUS["juggernaut"]["name"])}))
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("juggernaut"))}))
 		# What waits on the next weapon fired goes with it, every strike of its spend having had it
 		# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
 		# buffs and the Parry's return.
 		if f.is_weapon():
 			for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
 				if Effects.remove(ms.unit, id):
-					log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.STATUS[id]["name"])}))
+					log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
 		# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
 		# spends that carry its rider, his answer that day): every weapon and equipment spent at a
 		# foe takes its next form up, a Rapid second spend riding the form after.
@@ -3024,7 +3024,7 @@ func _resolve(use: Use) -> void:
 	if not f.holds_all.is_empty() and Effects.ROUND_HOLDERS.has(f.holds_all):
 		var flare: Dictionary = Effects.STATUS[str(Effects.ROUND_HOLDERS[f.holds_all])]
 		Effects.grant_for_rounds(ms.unit, flare, "self", round)
-		log.append(Templates.say("log.holds_all", {"name": ms.unit.display_name, "status": str(flare["name"]), "held": str(Effects.STATUS.get(f.holds_all, {}).get("name", f.holds_all))}))
+		log.append(Templates.say("log.holds_all", {"name": ms.unit.display_name, "status": Effects.status_name(str(Effects.ROUND_HOLDERS[f.holds_all])), "held": Effects.status_name(f.holds_all)}))
 	# The brace (Ryan, 12 October; the Breaching Plow's in place of the Glacis): spending the
 	# entry Armours its owner until its side's next turn begins, so the plate stands behind the
 	# charge through the enemy's turn and goes as the next round opens.
@@ -3038,7 +3038,7 @@ func _resolve(use: Use) -> void:
 	# ends, where it was heat: a price, and fuel for no machine. A cleanse lifts it.
 	if f.self_ablate > 0 and ms.alive():
 		Effects.stack(ms.unit, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "self:" + f.component, f.self_ablate)
-		log.append(Templates.say("log.gains", {"target": ms.unit.display_name, "n": f.self_ablate, "status": str(Effects.STATUS["ablating_mech"]["name"])}))
+		log.append(Templates.say("log.gains", {"target": ms.unit.display_name, "n": f.self_ablate, "status": str(Effects.status_name("ablating_mech"))}))
 	Effects.mark_once(ms.unit, once)
 	_shift_form(ms, f, target)
 	if f.kind != Face.Kind.BLANK:
@@ -3272,7 +3272,7 @@ func _lay_paradox(foe: Foe, n: int, through_ward: bool) -> int:
 		return 0
 	if Effects.stacks_of(foe, "paradox") >= Effects.paradox(baboon.unit)[1]:
 		Effects.remove(foe, "paradox")
-		log.append(Templates.say("log.paradox", {"name": foe.display_name, "by": baboon.unit.display_name, "status": str(Effects.STATUS["paradox"]["name"])}))
+		log.append(Templates.say("log.paradox", {"name": foe.display_name, "by": baboon.unit.display_name, "status": str(Effects.status_name("paradox"))}))
 		var stun := Lays.new()
 		stun.through_ward = through_ward
 		_lay(foe, "suppressed", 1, stun)
@@ -3289,7 +3289,7 @@ func _gas_becomes(foe: Foe, sid: String) -> void:
 		whose = needler.unit.display_name
 	elif sid == "paradox" and _paradoxer(foe) != null:
 		whose = _paradoxer(foe).unit.display_name
-	var gas := {"name": foe.display_name, "gas": ContentDB.load_default().term_name("volatile_gas"), "status": str(Effects.STATUS[sid]["name"]), "by": whose}
+	var gas := {"name": foe.display_name, "gas": ContentDB.load_default().term_name("volatile_gas"), "status": str(Effects.status_name(sid)), "by": whose}
 	log.append(Templates.say("log.gas_becomes", gas) if whose.is_empty() else Templates.say("log.gas_becomes_whose", gas))   # said whether it lands or a Ward or a Numbed takes it (Ryan, 29 November: "it just needs to be called out")
 	_lay(foe, sid, 1, lays)
 	_close_lays(lays)
@@ -3398,7 +3398,7 @@ func _enemy_turn() -> void:
 			if f.alive() and Effects.has(f, "approach"):
 				Effects.spend_stacks(f, "approach", 1)
 				if not Effects.has(f, "approach"):
-					log.append(Templates.say("log.approach_done", {"name": f.display_name, "status": str(Effects.STATUS["approach"]["name"])}))
+					log.append(Templates.say("log.approach_done", {"name": f.display_name, "status": str(Effects.status_name("approach"))}))
 			# A move that landed names its follow-up for next round (30 October); one lost to a
 			# Suppress or turned by a Disrupt names nothing, so either answer breaks the pair.
 			if f.alive() and f.action.has("then"):
@@ -3417,9 +3417,9 @@ func _enemy_turn() -> void:
 		var tick := Effects.tick(f)   # a Phased foe's as any other's: what it carries is its own, and may fell it
 		var share := int(tick.get("share", 0))
 		if int(tick["hp"]) - share > 0:
-			_log_change(f.display_name, Templates.say("log.hp_loss", {"n": int(tick["hp"]) - share}), str(Effects.STATUS["ablating"]["name"]))
+			_log_change(f.display_name, Templates.say("log.hp_loss", {"n": int(tick["hp"]) - share}), str(Effects.status_name("ablating")))
 		if share > 0:
-			_log_change(f.display_name, Templates.say("log.hp_loss", {"n": share}), str(Effects.STATUS["vitriol"]["name"]))
+			_log_change(f.display_name, Templates.say("log.hp_loss", {"n": share}), str(Effects.status_name("vitriol")))
 		if int(tick["hp"]) > 0:
 			f.hp -= int(tick["hp"])
 			if not f.alive():
@@ -3428,7 +3428,7 @@ func _enemy_turn() -> void:
 		if regrow > 0 and f.hp < f.hp_max:
 			var before := f.hp
 			f.hp = mini(f.hp_max, f.hp + regrow)
-			_log_change(f.display_name, Templates.say("log.hp_gain", {"n": f.hp - before}), str(Effects.STATUS["regenerating"]["name"]))
+			_log_change(f.display_name, Templates.say("log.hp_gain", {"n": f.hp - before}), str(Effects.status_name("regenerating")))
 		# Its Empowered halves, its own turn over (16 November: a machine's at END TURN, a foe's
 		# here, where it halved as the round ended until then): a rally stands whole on the next
 		# blow of a foe that had acted before it landed. Essence Flare holds it while it stands.
@@ -3445,7 +3445,7 @@ func _enemy_turn() -> void:
 			var r := f.stun_resist()
 			if r > 0:
 				Effects.stack(f, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", r)
-				log.append(Templates.say("log.recovers", {"name": f.display_name, "status": str(Effects.STATUS["numbed"]["name"]), "n": Effects.stacks_of(f, "numbed")}))
+				log.append(Templates.say("log.recovers", {"name": f.display_name, "status": str(Effects.status_name("numbed")), "n": Effects.stacks_of(f, "numbed")}))
 		if skip:
 			# The Suppress is spent with the turn it cost (his four places: "Its turn End: ...
 			# Suppressed"): the foe has had its turn, so a stun that reaches it later this turn
@@ -3572,7 +3572,7 @@ func _burst_webs() -> void:
 			continue
 		Effects.remove(f, "webbed")
 		var beside := web_catch(f)
-		log.append(Templates.say("log.web_bursts", {"name": f.display_name, "status": str(Effects.STATUS["webbed"]["name"])}) if beside == null else Templates.say("log.web_bursts_catch", {"name": f.display_name, "status": str(Effects.STATUS["webbed"]["name"]), "other": beside.display_name}))
+		log.append(Templates.say("log.web_bursts", {"name": f.display_name, "status": str(Effects.status_name("webbed"))}) if beside == null else Templates.say("log.web_bursts_catch", {"name": f.display_name, "status": str(Effects.status_name("webbed")), "other": beside.display_name}))
 		var lays := Lays.new()
 		_lay(f, "suppressed", 1, lays)
 		if beside != null:
@@ -3687,17 +3687,17 @@ func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 	if f.has_keyword(f.action, "scorch"):
 		var ns := f.rider(f.action, "scorch") * landed
 		_fire_on(t, "scorched", ns, f)
-		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": ns, "status": str(Effects.STATUS["scorched"]["name"])}))
+		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": ns, "status": str(Effects.status_name("scorched"))}))
 	if f.has_keyword(f.action, "ablate"):
 		var nb := f.rider(f.action, "ablate") * landed
 		_fire_on(t, "ablating_mech", nb, f)
-		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nb, "status": str(Effects.STATUS["ablating_mech"]["name"])}))
+		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nb, "status": str(Effects.status_name("ablating_mech"))}))
 	# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
 	# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
 	# stack (_enemy_turn).
 	if Effects.stacks_of(f, "primed") > 0:
 		_fire_on(t, "ablating_mech", landed, f)
-		log.append(Templates.say("log.gains_cause", {"target": t.unit.display_name, "n": landed, "status": str(Effects.STATUS["ablating_mech"]["name"]), "cause": Templates.say("log.whose", {"name": f.display_name, "piece": str(Effects.STATUS["primed"]["name"])})}))
+		log.append(Templates.say("log.gains_cause", {"target": t.unit.display_name, "n": landed, "status": str(Effects.status_name("ablating_mech")), "cause": Templates.say("log.whose", {"name": f.display_name, "piece": str(Effects.status_name("primed"))})}))
 	if f.has_keyword(f.action, "jam") and t.face_index >= 0:
 		# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
 		Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
@@ -3705,14 +3705,14 @@ func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 	if f.has_keyword(f.action, "corrupt") and t.face_index >= 0:
 		# The entry the die shows is corrupted for the fight: it bites when spent.
 		Effects.corrupt_entry(t.unit, t.face_index, "foe:" + f.content_id, f.rider(f.action, "corrupt") * landed)
-		log.append(Templates.say("log.entry_count", {"target": t.unit.display_name, "component": entry_word(t.unit, t.die.faces[t.face_index]), "status": str(Effects.STATUS["corrupted"]["name"]), "n": Effects.corrupt_stacks(t.unit, t.face_index)}))
+		log.append(Templates.say("log.entry_count", {"target": t.unit.display_name, "component": entry_word(t.unit, t.die.faces[t.face_index]), "status": str(Effects.status_name("corrupted")), "n": Effects.corrupt_stacks(t.unit, t.face_index)}))
 	if f.has_keyword(f.action, "brittle"):
 		# Brittle on the machine (15 November; the World Eater's pin, a crush until then): a
 		# point more on every blow it takes a stack, so the pack's blows after this move land
 		# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
 		var nc := f.rider(f.action, "brittle") * landed
 		_fire_on(t, "brittled_mech", nc, f)
-		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nc, "status": str(Effects.STATUS["brittled_mech"]["name"])}))
+		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nc, "status": str(Effects.status_name("brittled_mech"))}))
 	if f.has_keyword(f.action, "expose") and not _any_exposed():
 		# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
 		# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
@@ -3842,7 +3842,7 @@ func _seal_heat() -> void:
 	for ms in live_mechs():
 		var h := 0 if paused(ms) else seal_heat(ms)
 		if h > 0:
-			_log_change(ms.unit.display_name, Templates.say("log.heat_gain", {"n": h}), str(Effects.STATUS["sealed"]["name"]))
+			_log_change(ms.unit.display_name, Templates.say("log.heat_gain", {"n": h}), str(Effects.status_name("sealed")))
 			_add_heat(ms, h)
 
 
@@ -3860,10 +3860,10 @@ func _shift_form(ms: MechState, f: Face, target) -> void:
 		"seal":
 			var seal := Effects.seal_form(ms.unit)
 			Effects.stack(ms.unit, Effects.STATUS["sealed"], Effects.SKIRMISH, "seal", 1)
-			log.append(Templates.say("log.sealed", {"name": ms.unit.display_name, "status": str(Effects.STATUS["sealed"]["name"]), "armour": int(seal["armour"]), "heat": int(seal["heat"])}))
+			log.append(Templates.say("log.sealed", {"name": ms.unit.display_name, "status": str(Effects.status_name("sealed")), "armour": int(seal["armour"]), "heat": int(seal["heat"])}))
 		"open":
 			Effects.remove(ms.unit, "sealed")
-			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.STATUS["sealed"]["name"])}))
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("sealed"))}))
 
 
 ## What a spend does to its machine's form (_shift_form), read off the form as it stands: "seal"
@@ -3897,7 +3897,7 @@ func _ablate_mechs() -> void:
 		if regrow > 0 and ms.alive():
 			var mended := _gain_shield(ms, regrow)
 			if mended > 0:
-				_log_change(ms.unit.display_name, Templates.say("log.shield_gain", {"n": mended}), str(Effects.STATUS["regenerating"]["name"]))
+				_log_change(ms.unit.display_name, Templates.say("log.shield_gain", {"n": mended}), str(Effects.status_name("regenerating")))
 
 
 ## The dooms a foe laid on the machines (the Reaper's Knell, the Augur's Omen; Ryan, 29 November:
@@ -3939,7 +3939,7 @@ func _ablate(ms: MechState, points: int) -> void:
 		bits.append(Templates.say("log.shield_loss", {"n": from_shield}))
 	if from_hull > 0:
 		bits.append(Templates.say("log.hull_loss", {"n": from_hull}))
-	_log_change(ms.unit.display_name, ", ".join(bits), str(Effects.STATUS["ablating_mech"]["name"]))
+	_log_change(ms.unit.display_name, ", ".join(bits), str(Effects.status_name("ablating_mech")))
 	_note_break(ms)
 	if from_hull > 0 and ms.alive():
 		_hull_damaged(ms)
@@ -3956,7 +3956,7 @@ func _ablate(ms: MechState, points: int) -> void:
 ## Ward.
 func _expose_mech(f: Foe, t: MechState, said: String = "") -> void:
 	Effects.lay_timer(t.unit, Effects.STATUS["exposure_mech"], "foe:" + f.content_id)   # a stack goes as each of its turns starts
-	var exposed := str(Effects.STATUS["exposure_mech"]["name"])
+	var exposed := str(Effects.status_name("exposure_mech"))
 	log.append(Templates.say("log.gains_one", {"target": t.unit.display_name, "status": exposed}) if said.is_empty() else Templates.say("log.move", {"name": f.display_name, "move": said, "result": Templates.say("log.gains_one", {"target": t.unit.display_name, "status": exposed})}))
 
 
@@ -4068,7 +4068,7 @@ func _drill(mech_index: int, ms: MechState, f: Face, target: Foe) -> void:
 		_close_lays(lays)   # what turned it away, told
 		return
 	m.effects = [{"blow": int(tick["blow"]), "drain": int(tick["drain"]), "lays": (tick["lays"] as Dictionary).duplicate(), "mech": mech_index}]   # a fresh array: the preview's copy shares the fight's
-	log.append(Templates.say("log.drills", {"name": ms.unit.display_name, "target": target.display_name, "status": str(Effects.STATUS[sid]["name"])}))
+	log.append(Templates.say("log.drills", {"name": ms.unit.display_name, "target": target.display_name, "status": str(Effects.status_name(sid))}))
 	_close_lays(lays)
 
 
@@ -4087,7 +4087,7 @@ func _drilled_hits(reached: Array) -> void:
 		if cap > 0 and had >= cap:
 			continue
 		Effects.stack(by.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", 1)
-		log.append(Templates.say("log.gains_cause", {"target": by.unit.display_name, "n": 1, "status": str(Effects.STATUS["momentum"]["name"]), "cause": Templates.say("log.drill_in", {"target": foe.display_name})}))
+		log.append(Templates.say("log.gains_cause", {"target": by.unit.display_name, "n": 1, "status": str(Effects.status_name("momentum")), "cause": Templates.say("log.drill_in", {"target": foe.display_name})}))
 
 
 ## The source a machine's Enforcer and its field carry, naming it (the White Rhino's; the drill's
@@ -4148,7 +4148,7 @@ func _move_drone(ms: MechState, f: Face, target: Foe) -> void:
 	if drone_of(ms) == target:
 		return
 	if Effects.turns_mark(target, "rhino_drone"):
-		log.append(Templates.say("log.ward_keeps_off", {"target": target.display_name, "status": str(Effects.STATUS["ward"]["name"]), "name": ms.unit.display_name, "piece": str(Effects.STATUS["rhino_drone"]["name"])}))
+		log.append(Templates.say("log.ward_keeps_off", {"target": target.display_name, "status": str(Effects.status_name("ward")), "name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))}))
 		return
 	_recall_drone(ms)
 	var m := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, drone_source(ms))
@@ -4157,7 +4157,7 @@ func _move_drone(ms: MechState, f: Face, target: Foe) -> void:
 	m.stacks = 1
 	m.decay = Effects.status_decay(Effects.STATUS["rhino_drone"])
 	Effects.grant(target, m)
-	log.append(Templates.say("log.drone_moves", {"name": ms.unit.display_name, "piece": str(Effects.STATUS["rhino_drone"]["name"]), "target": target.display_name}))
+	log.append(Templates.say("log.drone_moves", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone")), "target": target.display_name}))
 
 
 ## Invert's lay (the White Rhino's Polarity Inversion Field): its target gains Inverted Polarity through
@@ -4171,7 +4171,7 @@ func _invert(ms: MechState, foe: Foe, n: int, lays: Lays) -> void:
 	if n <= 0 or not foe.alive():
 		return
 	if Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
-		log.append(Templates.say("log.field_cannot_hold", {"name": ms.unit.display_name, "target": foe.display_name, "status": str(Effects.STATUS["phased"]["name"])}))
+		log.append(Templates.say("log.field_cannot_hold", {"name": ms.unit.display_name, "target": foe.display_name, "status": str(Effects.status_name("phased"))}))
 		return
 	var was := lays.source
 	lays.source = invert_source(ms)
@@ -4210,7 +4210,7 @@ func _field_toll(f: Foe, t: MechState) -> void:
 		return
 	var before := f.hp
 	f.hp -= toll
-	log.append(Templates.say("log.change", {"name": f.display_name, "result": Templates.say("log.hp_loss", {"n": clampi(toll, 0, maxi(0, before))}), "cause": str(Effects.STATUS["inverted_polarity"]["name"])}))
+	log.append(Templates.say("log.change", {"name": f.display_name, "result": Templates.say("log.hp_loss", {"n": clampi(toll, 0, maxi(0, before))}), "cause": str(Effects.status_name("inverted_polarity"))}))
 
 
 ## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1
@@ -4235,7 +4235,7 @@ func _enforcers_round_end() -> void:
 		enforcer_struck.append(mechs.find(ms))
 		if n > 0:
 			var taken := _land_plain(foe, n, 0, "")
-			log.append(Templates.say("log.hit", {"by": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.STATUS["rhino_drone"]["name"])}), "target": foe.display_name, "n": n, "result": Templates.say("log.hp_loss", {"n": taken})}))
+			log.append(Templates.say("log.hit", {"by": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))}), "target": foe.display_name, "n": n, "result": Templates.say("log.hp_loss", {"n": taken})}))
 			struck = true
 		var sid := str(rule.get("status", ""))
 		var stacks := int(rule.get("stacks", 0))
@@ -4259,7 +4259,7 @@ func _drone_suppress(ms: MechState) -> void:
 		return
 	var lays := Lays.new()
 	if _lay(foe, "suppressed", 1, lays) > 0:
-		log.append(Templates.say("log.gains_one_cause", {"target": foe.display_name, "status": str(Effects.STATUS["suppressed"]["name"]), "cause": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.STATUS["rhino_drone"]["name"])})}))
+		log.append(Templates.say("log.gains_one_cause", {"target": foe.display_name, "status": str(Effects.status_name("suppressed")), "cause": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))})}))
 	_close_lays(lays)
 
 
@@ -4291,7 +4291,7 @@ func _break_fields() -> void:
 			if why.is_empty():
 				continue
 			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "inverted_polarity" and m.source == held))
-			log.append(Templates.say(why, {"name": ms.unit.display_name, "target": foe.display_name, "status": ContentDB.load_default().term_name("swallowed") if why == "log.field_swallowed" else str(Effects.STATUS["phased"]["name"])}))
+			log.append(Templates.say(why, {"name": ms.unit.display_name, "target": foe.display_name, "status": ContentDB.load_default().term_name("swallowed") if why == "log.field_swallowed" else str(Effects.status_name("phased"))}))
 
 
 ## The machine whose drill is in this foe, or null (Effects.DRILL_STATUSES by its source).
@@ -4348,7 +4348,7 @@ func _drill_ticks() -> void:
 			var drain := int(tick.get("drain", 0))
 			Effects.spend_stacks(by.unit, "momentum", mini(drain, Effects.stacks_of(by.unit, "momentum")))
 			left = Effects.stacks_of(by.unit, "momentum")
-			log.append(Templates.say("log.drill_drains", {"target": foe.display_name, "name": by.unit.display_name, "status": str(Effects.STATUS["momentum"]["name"]), "n": left}))
+			log.append(Templates.say("log.drill_drains", {"target": foe.display_name, "name": by.unit.display_name, "status": str(Effects.status_name("momentum")), "n": left}))
 		if left <= 0:
 			Effects.remove(foe, mark.id)
 			if by != null:
@@ -4601,7 +4601,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 				var eaten := int(reads.get(foe, [0, 0])[1]) if first else 0   # each foe struck eats its own, on its first blow
 				if eaten > 0:
 					Effects.remove(foe, f.consumes)
-					log.append(Templates.say("log.consumes_on", {"name": ms.unit.display_name, "n": eaten, "status": str(Effects.STATUS.get(f.consumes, {}).get("name", f.consumes)), "target": foe.display_name, "bonus": eaten * f.per_consumed}))
+					log.append(Templates.say("log.consumes_on", {"name": ms.unit.display_name, "n": eaten, "status": str(Effects.status_name(f.consumes)), "target": foe.display_name, "bonus": eaten * f.per_consumed}))
 				if was_alive:
 					h.dealt += clampi(taken, 0, maxi(0, hp_before))
 				if foe == target:
@@ -4612,7 +4612,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 				# targeted and struck by a weapon"); equipment (a lure, a probe) and a blow that only
 				# reaches the foe leave it standing.
 				if not f.is_debuff() and struck and Effects.remove(foe, "shocked"):
-					log.append(Templates.say("log.shock_barred", {"name": foe.display_name, "status": str(Effects.STATUS["shocked"]["name"]), "barrier": str(Effects.STATUS["barrier"]["name"])}) if barred else Templates.say("log.shock_lands", {"name": foe.display_name, "status": str(Effects.STATUS["shocked"]["name"]), "n": blow}))
+					log.append(Templates.say("log.shock_barred", {"name": foe.display_name, "status": str(Effects.status_name("shocked")), "barrier": str(Effects.status_name("barrier"))}) if barred else Templates.say("log.shock_lands", {"name": foe.display_name, "status": str(Effects.status_name("shocked")), "n": blow}))
 			# The heat a hit gives its machine (hit_heat), landed with the hit's riders and ahead of its
 			# lays, so a lay that reads Overheated reads the heat the hit brought. Once a spend (the
 			# Whip Scorpion's Incinerator, Ryan, 24 November: "Resolve: Gain 1 heat and apply 1 Ablate.
@@ -4648,7 +4648,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					if Effects.has(foe, "numbed"):
 						Effects.spend_stacks(foe, "numbed", 1)
 					Effects.remove(foe, "frozen")
-					log.append(Templates.say("log.frozen_keeps", {"name": foe.display_name, "status": str(Effects.STATUS["frozen"]["name"]), "cryo": str(Effects.STATUS["cryoed"]["name"])}))
+					log.append(Templates.say("log.frozen_keeps", {"name": foe.display_name, "status": str(Effects.status_name("frozen")), "cryo": str(Effects.status_name("cryoed"))}))
 				else:
 					Effects.remove(foe, "cryoed")
 			# What the hit lays, queued for the use's Resolve in the order the riders land (_queue_riders),
@@ -4683,13 +4683,13 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# hopper's Armoured follows the loads' worth both ways (Effects._plate).
 	if loads > 0:
 		Effects.spend_loads(ms.unit, loads)
-		log.append(Templates.say("log.hopper_empty", {"name": ms.unit.display_name, "n": loads, "status": str(Effects.STATUS["hopper"]["name"])}))
+		log.append(Templates.say("log.hopper_empty", {"name": ms.unit.display_name, "n": loads, "status": str(Effects.status_name("hopper"))}))
 	h.damaged = damaged.size()
 	var per_foe := hopper_fill_of(ms.unit, f)
 	if per_foe > 0 and not damaged.is_empty():
 		var n := Effects.add_loads(ms.unit, per_foe * damaged.size())
 		if n > 0:
-			_log_change(ms.unit.display_name, Templates.say("log.status_gain", {"n": n, "status": str(Effects.STATUS["hopper"]["name"])}))
+			_log_change(ms.unit.display_name, Templates.say("log.status_gain", {"n": n, "status": str(Effects.status_name("hopper"))}))
 	_turn_foes(ms, f, touched, landed_as)
 	_close_lays(rs)
 	if blocked > 0:
@@ -4853,7 +4853,7 @@ func _pay_hits(ms: MechState, f: Face, h: Hits, pays: int) -> void:
 	if h.thawed > 0:
 		var cooled := mini(ms.heat, h.thawed * cryo_cool())
 		ms.heat -= cooled
-		_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": cooled}), Templates.say("log.status_count", {"status": str(Effects.STATUS["cryoed"]["name"]), "n": h.thawed}))
+		_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": cooled}), Templates.say("log.status_count", {"status": str(Effects.status_name("cryoed")), "n": h.thawed}))
 	# A weapon that cools its own firer (the Nemesis's Knuckles of Fury, Ryan, 23 November: "It deals
 	# damage and cools the Nemesis by 3"), once the spend's heat has landed.
 	if f.self_vent > 0 and ms.alive():
@@ -4958,7 +4958,7 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 				var held_id := str(m["holds"])
 				rs.queued.append(func() -> void:
 					if _lay(foe, sid, 1, rs) > 0:
-						log.append(Templates.say("log.holds_next", {"name": foe.display_name, "status": str(Effects.STATUS[sid]["name"]), "held": str(Effects.STATUS[held_id]["name"])})))
+						log.append(Templates.say("log.holds_next", {"name": foe.display_name, "status": str(Effects.status_name(sid)), "held": str(Effects.status_name(held_id))})))
 			"dispel":
 				# Purge (28 October): every buff the Sprite carries but Numbed and Guarded; one the hit
 				# killed loses its Getting Back Up, so it stays down. A Ward turns it away.
@@ -5180,12 +5180,12 @@ func _close_lays(lays: Lays) -> void:
 		for foe in lays.gained.keys():
 			var bits: Array[String] = []
 			for sid in lays.gained[foe].keys():
-				var name := str(Effects.STATUS[sid]["name"])
+				var name := str(Effects.status_name(sid))
 				bits.append(name if Effects.counts_once(sid) else Templates.say("log.gain_part", {"n": int(lays.gained[foe][sid]), "status": name}))
 			log.append(Templates.say("log.gains_list", {"target": foe.display_name, "list": ", ".join(bits)}))
 		for foe in lays.webbed:
 			var caught := web_catch(foe)
-			log.append(Templates.say("log.webbed", {"target": foe.display_name, "status": str(Effects.STATUS["webbed"]["name"])}) if caught == null else Templates.say("log.webbed_catch", {"target": foe.display_name, "status": str(Effects.STATUS["webbed"]["name"]), "other": caught.display_name}))
+			log.append(Templates.say("log.webbed", {"target": foe.display_name, "status": str(Effects.status_name("webbed"))}) if caught == null else Templates.say("log.webbed_catch", {"target": foe.display_name, "status": str(Effects.status_name("webbed")), "other": caught.display_name}))
 	_tell_turned(lays.turned)
 	for foe in lays.gained.keys():
 		for sid in lays.gained[foe]:
@@ -5527,7 +5527,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var n := Effects.brace_stacks(value)
 			if n > 0:
 				Effects.stack(f, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "braces"), "result": Templates.say("log.gains", {"target": f.display_name, "n": n, "status": str(Effects.STATUS["braced"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "braces"), "result": Templates.say("log.gains", {"target": f.display_name, "n": n, "status": str(Effects.status_name("braced"))})}))
 		"recover":
 			var before := f.hp
 			f.hp = mini(f.hp_max, f.hp + value)
@@ -5554,7 +5554,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				if n > 0:
 					Effects.stack(other, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 					braced += 1
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "protects"), "result": Templates.say("log.sprites_gain", {"count": braced, "n": n, "status": str(Effects.STATUS["braced"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "protects"), "result": Templates.say("log.sprites_gain", {"count": braced, "n": n, "status": str(Effects.status_name("braced"))})}))
 		"brace_beside":
 			# Armoured on itself and on every foe beside it (the goblins' Shield Wall, Ryan, 21
 			# November: "neighbors, not all"), on the one clock every Armoured runs, so walls
@@ -5567,10 +5567,10 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			if n > 0:
 				for o in walled:
 					Effects.stack(o, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "walls"), "result": Templates.say("log.gains", {"target": f.display_name, "n": n, "status": str(Effects.STATUS["braced"]["name"])}) if walled.size() <= 1 else Templates.say("log.self_and_beside_gain", {"name": f.display_name, "count": walled.size() - 1, "n": n, "status": str(Effects.STATUS["braced"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "walls"), "result": Templates.say("log.gains", {"target": f.display_name, "n": n, "status": str(Effects.status_name("braced"))}) if walled.size() <= 1 else Templates.say("log.self_and_beside_gain", {"name": f.display_name, "count": walled.size() - 1, "n": n, "status": str(Effects.status_name("braced"))})}))
 		"revive_once":
 			Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.STATUS["risen"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.status_name("risen"))})}))
 		"revive_once_ally":
 			# Reraise on an ally (Ryan, 16 October: the promoted Cleric's, cast on the other
 			# party members, never itself): Undying on one of its own.
@@ -5580,7 +5580,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.none_to_ready")}))
 			else:
 				Effects.stack(ally, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
-				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.gains_one", {"target": ally.display_name, "status": str(Effects.STATUS["risen"]["name"])})}))
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.gains_one", {"target": ally.display_name, "status": str(Effects.status_name("risen"))})}))
 		"summon":
 			var count := maxi(1, int(a.get("count", 1)))
 			var who := str(a.get("foe", ""))
@@ -5619,7 +5619,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			for other in own_side(f):
 				Effects.stack(other, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value))
 				rallied += 1
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "rallies"), "result": Templates.say("log.sprites_gain", {"count": rallied, "n": value, "status": str(Effects.STATUS["overcharged"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "rallies"), "result": Templates.say("log.sprites_gain", {"count": rallied, "n": value, "status": str(Effects.status_name("overcharged"))})}))
 		"drain_rerolls":
 			# A move's, in the enemy's turn (a fall's drain left with the roots' scream, 19
 			# November): the screen strikes the REROLL button as each lands.
@@ -5634,13 +5634,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# Golden is a timer (22 November), laid as this turn ends, after its tick (_gold_due).
 			var rounds := clampi(int(a.get("rounds", 3)), 1, 5)
 			_gold_due[f] = rounds
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "goes gold"), "result": Templates.say("log.gains_at_turn_end", {"target": f.display_name, "n": rounds, "status": str(Effects.STATUS["golden"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "goes gold"), "result": Templates.say("log.gains_at_turn_end", {"target": f.display_name, "n": rounds, "status": str(Effects.status_name("golden"))})}))
 		"ablate":
 			# A Ward turns away every rider a foe lays on its machine, a special's as a blow's
 			# (Ryan, 25 October: "Should stop all riders, even from non-damaging attacks").
 			if not _move_turned(f, t, a, "stokes"):
 				_fire_on(t, "ablating_mech", maxi(1, value), f)
-				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.STATUS["ablating_mech"]["name"])})}))
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("ablating_mech"))})}))
 		"doom":
 			# A doom on its target (the Reaper's Knell, the Augur's Omen; Ryan, 29 November: "apply a
 			# debuff that ticks down at the end of the target's turn. Two stacks"): the move's value
@@ -5651,13 +5651,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				pass
 			elif Effects.DOOMS.has(doom):
 				_fire_on(t, doom, maxi(1, value), f)
-				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, doom), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.STATUS[doom]["name"])})}))
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, doom), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name(doom))})}))
 		"brittle":
 			# Brittle on its target, a curse (the Mandragora's scream on its killer, 19 November):
 			# a point more on every blow a foe lands on it a stack, halving as its turn starts.
 			if not _move_turned(f, t, a, "curses"):
 				_fire_on(t, "brittled_mech", maxi(1, value), f)
-				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.STATUS["brittled_mech"]["name"])})}))
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))})}))
 		"brittle_all":
 			# Brittle on every machine in the fight (the higher roots' scream, 19 November): every
 			# one the foe reaches, as each special at every machine below, so it passes a Phased
@@ -5668,7 +5668,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				_fire_on(ms, "brittled_mech", maxi(1, value), f)
 				cracked.append(ms.unit.display_name)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "n": maxi(1, value), "status": str(Effects.STATUS["brittled_mech"]["name"])}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.STATUS["brittled_mech"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("brittled_mech"))})}))
 		"sap_all":
 			# Sapped on every machine in the fight (the Fell Rider's Shriek, 20 November): its
 			# attacks a point lower a stack through its next turn, gone as that turn ends.
@@ -5708,7 +5708,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				var taken: Face = t.die.faces[t.face_index]
 				Effects.remove(f, "appropriated")
 				Effects.stack(f, Effects.STATUS["appropriated"], Effects.SKIRMISH, "foe:" + f.content_id, stolen_number(taken))
-				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "takes"), "result": Templates.say("log.takes" if taken.is_weapon() else "log.takes_fake", {"target": t.unit.display_name, "component": entry_word(t.unit, taken), "status": str(Effects.STATUS["appropriated"]["name"]), "n": Effects.stacks_of(f, "appropriated")})}))
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "takes"), "result": Templates.say("log.takes" if taken.is_weapon() else "log.takes_fake", {"target": t.unit.display_name, "component": entry_word(t.unit, taken), "status": str(Effects.status_name("appropriated")), "n": Effects.stacks_of(f, "appropriated")})}))
 		"cleanse":
 			# A foe's cleanse (28 October, the Marsh's lever: "debuffs are hard here"): every mark
 			# the team laid off the most-marked of its own, itself included, its stun too (Ryan,
@@ -5765,7 +5765,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# takes deals nothing, its riders landing; a debuff pops nothing; it goes as its next
 			# turn starts if nothing pops it (the foes' turn opening, the end of the player's).
 			Effects.stack(f, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "shelters"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.STATUS["barrier"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "shelters"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.status_name("barrier"))})}))
 		"ward_all":
 			# A sanctuary (28 October, the Marsh's by lean): a Ward on every foe on the field,
 			# itself included, until its next turn starts; no mark the team lays
@@ -5774,7 +5774,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			for other in own_side(f):
 				Effects.stack(other, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 				warded += 1
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "hallows"), "result": Templates.say("log.sprites_gain_one", {"count": warded, "status": str(Effects.STATUS["ward"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "hallows"), "result": Templates.say("log.sprites_gain_one", {"count": warded, "status": str(Effects.status_name("ward"))})}))
 		"prime":
 			# A stoker (28 October, the Peak's by lean): Primed, its value in stacks, on every other
 			# foe on the field at once, as a rally's Empowered lands; each foe's next moves that
@@ -5784,12 +5784,12 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				if other != f:
 					Effects.stack(other, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
 					primed += 1
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.sprites_gain", {"count": primed, "n": maxi(1, value), "status": str(Effects.STATUS["primed"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.sprites_gain", {"count": primed, "n": maxi(1, value), "status": str(Effects.status_name("primed"))})}))
 		"regenerate":
 			# Regenerating on itself (28 October, the Marsh's by lean), its value in stacks: a point
 			# a stack at each of its actions, after its ticks, a stack fading each (15 November).
 			Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "knits"), "result": Templates.say("log.status_count", {"status": str(Effects.STATUS["regenerating"]["name"]), "n": Effects.stacks_of(f, "regenerating")})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "knits"), "result": Templates.say("log.status_count", {"status": str(Effects.status_name("regenerating")), "n": Effects.stacks_of(f, "regenerating")})}))
 		"dispel":
 			# A hero's or a boss's Purge N (17 October; numbered 2 November): no blow, every buff N
 			# stacks down, the stores kept. A Ward turns it away; it lays no debuff, so a Rage does not.
@@ -5802,7 +5802,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				_fire_on(ms, "scorched", maxi(1, value), f)
 				names.append(ms.unit.display_name)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "n": maxi(1, value), "status": str(Effects.STATUS["scorched"]["name"])}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.STATUS["scorched"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "n": maxi(1, value), "status": str(Effects.status_name("scorched"))}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("scorched"))})}))
 		"corrupt_all":
 			var hit_names: Array[String] = []
 			for ms in targetable_mechs(f):
@@ -5811,7 +5811,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				if ms.face_index >= 0:
 					Effects.corrupt_entry(ms.unit, ms.face_index, "foe:" + f.content_id, maxi(1, value))
 					hit_names.append(ms.unit.display_name)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "unravels"), "result": Templates.say("log.showing_gains", {"names": ", ".join(hit_names), "status": str(Effects.STATUS["corrupted"]["name"])}) if not hit_names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.STATUS["corrupted"]["name"])})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "unravels"), "result": Templates.say("log.showing_gains", {"names": ", ".join(hit_names), "status": str(Effects.status_name("corrupted"))}) if not hit_names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("corrupted"))})}))
 		_:
 			log.append(Templates.say("log.uses", {"name": f.display_name, "move": _move_name(f, a, "acts")}))
 
@@ -6073,7 +6073,7 @@ func _feed_rage(ms: MechState, f: Face) -> void:
 	for foe in field_foes():
 		if foe.alive() and foe.rage > 0:
 			Effects.stack(foe, Effects.STATUS["enraged"], Effects.SKIRMISH, "foe:" + foe.content_id, foe.rage)
-			log.append(Templates.say("log.feeds_rage", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "target": foe.display_name, "status": str(Effects.STATUS["enraged"]["name"]), "n": Effects.foe_attack_bonus(foe)}))
+			log.append(Templates.say("log.feeds_rage", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "target": foe.display_name, "status": str(Effects.status_name("enraged")), "n": Effects.foe_attack_bonus(foe)}))
 
 
 ## Every raging foe's feed on one more non-weapon spend, for the bot: the rage of each live
@@ -6097,7 +6097,7 @@ func rage_on_field() -> int:
 ## (_swallow: never the last machine in its reach).
 func _phase_at_once(w: MechState, src: String) -> void:
 	Effects.grant_for_rounds(w.unit, Effects.STATUS["phased"], src, round)
-	log.append(Templates.say("log.phased_round", {"name": w.unit.display_name, "status": str(Effects.STATUS["phased"]["name"])}))
+	log.append(Templates.say("log.phased_round", {"name": w.unit.display_name, "status": str(Effects.status_name("phased"))}))
 	_break_fields()
 	for foe in field_foes():
 		if foe.alive() and foe.target == w and foe.aims_at_one() and is_out(w, foe):
@@ -6117,7 +6117,7 @@ func _land_phases() -> void:
 		if paused(ms) or not Effects.remove(ms.unit, "phasing"):
 			continue   # a Swallowed machine's wait pauses with the rest, and lands at the end of the round it is back in
 		Effects.grant_for_rounds(ms.unit, Effects.STATUS["phased"], "buff", round + 1)
-		log.append(Templates.say("log.phased_next", {"name": ms.unit.display_name, "status": str(Effects.STATUS["phased"]["name"])}))
+		log.append(Templates.say("log.phased_next", {"name": ms.unit.display_name, "status": str(Effects.status_name("phased"))}))
 	# A foe that waits for it (a step of its move, `phase`) fades the same way, if it still
 	# stands, and never the last foe standing: a fight has a foe to end on.
 	for f in field_foes():
@@ -6198,7 +6198,7 @@ func _merge(f: Foe, a: Dictionary) -> void:
 		# Its own Empowered, gained in its own turn like a rallier's share of its rally: it
 		# halves as that turn ends, so half reaches its next blow.
 		Effects.stack(f, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:" + f.content_id, lift)
-	var merged := {"name": f.display_name, "move": _move_name(f, a, "merges"), "taken": taken, "hp": f.hp - before, "lift": lift, "status": str(Effects.STATUS["overcharged"]["name"])}
+	var merged := {"name": f.display_name, "move": _move_name(f, a, "merges"), "taken": taken, "hp": f.hp - before, "lift": lift, "status": str(Effects.status_name("overcharged"))}
 	log.append(Templates.say("log.move", {"name": f.display_name, "move": merged["move"], "result": Templates.say("log.merges_lift" if lift > 0 else "log.merges", merged)}))
 	_refresh_kin()
 
@@ -6319,7 +6319,7 @@ func _gold_lands(f: Foe) -> void:
 	_gold_due.erase(f)
 	Effects.lay_timer(f, Effects.STATUS["golden"], "golden", rounds)
 	f.golden_mark = f.hp
-	log.append(Templates.say("log.golden", {"name": f.display_name, "status": str(Effects.STATUS["golden"]["name"]), "n": rounds, "left": golden_left(f), "suppressed": str(Effects.STATUS["suppressed"]["name"])}))
+	log.append(Templates.say("log.golden", {"name": f.display_name, "status": str(Effects.status_name("golden")), "n": rounds, "left": golden_left(f), "suppressed": str(Effects.status_name("suppressed"))}))
 
 
 ## The rounds a gold foe's rage has left, this one counted: its Golden's count, 0 while it is calm.
@@ -6344,7 +6344,7 @@ func _break_golden() -> void:
 
 func _stagger(f: Foe, why: String) -> void:
 	f.golden_mark = -1   # the quarter is read once a rage
-	log.append(Templates.say("log.reels", {"name": f.display_name, "status": str(Effects.STATUS["golden"]["name"])}))
+	log.append(Templates.say("log.reels", {"name": f.display_name, "status": str(Effects.status_name("golden"))}))
 	var stun := Lays.new()   # a Suppress like any (the rules, Golden): laid as every mark is (_lay)
 	_lay(f, "suppressed", 1, stun)
 	_close_lays(stun)
@@ -6415,7 +6415,7 @@ func _muster(ms: MechState, points: int) -> void:
 		return
 	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "muster", add)
 	if (have + add) / per > have / per:
-		log.append(Templates.say("log.muster_ready", {"name": ms.unit.display_name, "status": str(Effects.STATUS["muster"]["name"]), "n": (have + add) / per}))
+		log.append(Templates.say("log.muster_ready", {"name": ms.unit.display_name, "status": str(Effects.status_name("muster")), "n": (have + add) / per}))
 
 
 # ---------------------------------------------------------------- the Mine
@@ -6504,7 +6504,7 @@ static func mine_text(mine: Dictionary) -> String:
 		var n := int(stacks[sid])
 		if n <= 0:
 			continue
-		var word := Face.keyword_label(int(by_status[sid])).capitalize() if by_status.has(sid) else str(Effects.STATUS.get(sid, {}).get("name", sid))
+		var word := Face.keyword_label(int(by_status[sid])).capitalize() if by_status.has(sid) else str(Effects.status_name(sid))
 		bits.append(Templates.say("log.status_count", {"status": word, "n": n}))
 	for key in MINE_NUMBERED:
 		var n := int(r.get(key, 0))
@@ -6675,7 +6675,7 @@ func _gather_mines(ms: MechState, target: Foe, through_ward: bool) -> void:
 		log.append(Templates.say("log.gathers_none", {"name": ms.unit.display_name}))
 		return
 	if Effects.turns_mark(target, "mine", through_ward):
-		log.append(Templates.say("log.ward_turns_mines", {"target": target.display_name, "status": str(Effects.STATUS["ward"]["name"])}))
+		log.append(Templates.say("log.ward_turns_mines", {"target": target.display_name, "status": str(Effects.status_name("ward"))}))
 		return   # asked first, so the Mines stay where they were
 	var total := 0
 	var riders := {}
@@ -6760,7 +6760,7 @@ func _spend_primers(ms: MechState) -> void:
 		if Effects.stacks_of(ms.unit, id) <= 0:
 			continue
 		Effects.spend_stacks(ms.unit, id, 1)
-		log.append(Templates.say("log.spent_on_fire", {"name": ms.unit.display_name, "status": str(Effects.STATUS[id]["name"]), "left": Effects.stacks_of(ms.unit, id)}))
+		log.append(Templates.say("log.spent_on_fire", {"name": ms.unit.display_name, "status": str(Effects.status_name(id)), "left": Effects.stacks_of(ms.unit, id)}))
 
 
 ## What a spend at a foe lays on its own machine (Face.self_statuses as its machine's branches make
@@ -6785,9 +6785,9 @@ func _self_grants(ms: MechState, f: Face, reached: int) -> void:
 			continue
 		var def: Dictionary = Effects.regenerating_mech() if id == "regenerating" else Effects.STATUS[id]
 		Effects.stack(ms.unit, def, Effects.status_scope(def), "buff:" + f.component, n)
-		log.append(Templates.say("log.status_now", {"name": ms.unit.display_name, "status": str(def["name"]), "n": Effects.stacks_of(ms.unit, id)}))
+		log.append(Templates.say("log.status_now", {"name": ms.unit.display_name, "status": Effects.status_name(id), "n": Effects.stacks_of(ms.unit, id)}))
 		if id == "barrier":
-			_fired(ms, Effects.fire(ms.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.STATUS["barrier"]["name"])}))   # gaining a Barrier, whatever lays it (the Beam Buckler's)
+			_fired(ms, Effects.fire(ms.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))   # gaining a Barrier, whatever lays it (the Beam Buckler's)
 
 
 ## The offhand takes up its form at `at` in the cycle (the Macaque's, Ryan, 19 November): its chip
@@ -6925,7 +6925,7 @@ func _stacks_from(ms: MechState, status_id: String, n: int) -> int:
 		return n
 	var extra := Effects.extra_stacks(ms.unit, status_id, ms.heat)
 	if extra > 0:
-		log.append(Templates.say("log.runs_hot", {"name": ms.unit.display_name, "n": extra, "status": str(Effects.STATUS.get(status_id, {}).get("name", status_id))}))
+		log.append(Templates.say("log.runs_hot", {"name": ms.unit.display_name, "n": extra, "status": str(Effects.status_name(status_id))}))
 	return n + extra
 
 
@@ -6947,15 +6947,15 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 	# foe loses its next.
 	var next := _round_over or _acted.has(foe) or foe.fresh
 	if foe.immune_to("suppress"):
-		log.append(Templates.say("log.immune_suppress", {"name": foe.display_name, "status": str(Effects.STATUS["suppressed"]["name"])}))
+		log.append(Templates.say("log.immune_suppress", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
 		return false   # its own Ability (Foe.immune): nothing gained, and nothing for the Paradox
 	if suppressed_through(foe, round + 1 if next else round):
-		log.append(Templates.say("log.already", {"name": foe.display_name, "status": str(Effects.STATUS["suppressed"]["name"])}))
+		log.append(Templates.say("log.already", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
 		return false
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
 		Effects.spend_stacks(foe, "numbed", 1)
-		log.append(Templates.say("log.numbed_strip", {"name": foe.display_name, "status": str(Effects.STATUS["numbed"]["name"]), "left": numbed - 1, "suppressed": str(Effects.STATUS["suppressed"]["name"])}))
+		log.append(Templates.say("log.numbed_strip", {"name": foe.display_name, "status": str(Effects.status_name("numbed")), "left": numbed - 1, "suppressed": str(Effects.status_name("suppressed"))}))
 		return false
 	if Effects.grant_for_rounds(foe, Effects.STATUS["suppressed"], "mech", round + 1 if next else round, through_ward) == null:
 		return false
@@ -6964,7 +6964,7 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 		# or getting staggered"), the Suppress already its lost action.
 		Effects.remove(foe, "golden")
 		foe.golden_mark = -1
-		log.append(Templates.say("log.golden_breaks", {"name": foe.display_name, "status": str(Effects.STATUS["golden"]["name"]), "suppressed": str(Effects.STATUS["suppressed"]["name"])}))
+		log.append(Templates.say("log.golden_breaks", {"name": foe.display_name, "status": str(Effects.status_name("golden")), "suppressed": str(Effects.status_name("suppressed"))}))
 	return true
 
 
@@ -7007,8 +7007,8 @@ func _tell_turned(turned: Dictionary) -> void:
 	for foe in turned.keys():
 		var names: Array[String] = []
 		for id in turned[foe]:
-			names.append(str(Effects.STATUS.get(id, {}).get("name", id)))
-		log.append(Templates.say("log.ward_turns", {"name": foe.display_name, "status": str(Effects.STATUS["ward"]["name"]), "list": ", ".join(names)}))
+			names.append(str(Effects.status_name(id)))
+		log.append(Templates.say("log.ward_turns", {"name": foe.display_name, "status": str(Effects.status_name("ward")), "list": ", ".join(names)}))
 
 
 ## A Sprite has just gained a status from a source, as the source closes (an application: _close_lays
@@ -7251,7 +7251,7 @@ static func said_losses(shield: int, hull: int, hp: int = 0) -> String:
 ## (armour)"): its Shield's and its Hull's losses, the Armour's share said, or what blocked it whole.
 static func said_hit(r: Dictionary) -> String:
 	if bool(r["barred"]):
-		return Templates.say("log.blocked", {"cause": str(Effects.STATUS["barrier"]["name"])})
+		return Templates.say("log.blocked", {"cause": str(Effects.status_name("barrier"))})
 	var said := said_losses(int(r["absorbed"]), int(r["through"]))
 	if int(r["through"]) == 0 and not bool(r["blocked"]):
 		var held := Templates.say("log.blocked", {"cause": Templates.say("log.armour")})   # the Armour held what the Shield left
@@ -7445,7 +7445,7 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 	# so the seal's clock adds nothing this turn and every seal ends on one soft turn.
 	if Effects.is_sealed(ms.unit):
 		Effects.remove(ms.unit, "sealed")
-		log.append(Templates.say("log.opens_reboot", {"name": ms.unit.display_name, "status": str(Effects.STATUS["sealed"]["name"])}))
+		log.append(Templates.say("log.opens_reboot", {"name": ms.unit.display_name, "status": str(Effects.status_name("sealed"))}))
 	# Every entry a foe jammed lights (Ryan, 19 November: "Lets change Jammed to lasting until
 	# Reboot"): a jam waits for its machine's reboot, and the drop is that reboot.
 	var lit := Effects.clear_waiting_jams(ms.unit)
@@ -7455,7 +7455,7 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 	# like jammed").
 	var healed := Effects.clear_corruption(ms.unit)
 	if healed > 0:
-		log.append(Templates.say("log.reboot_corrupted", {"name": ms.unit.display_name, "n": healed, "status": str(Effects.STATUS["corrupted"]["name"])}))
+		log.append(Templates.say("log.reboot_corrupted", {"name": ms.unit.display_name, "n": healed, "status": str(Effects.status_name("corrupted"))}))
 	var vented := ms.heat
 	ms.heat = 0
 	ms.overheated = false
@@ -7513,7 +7513,7 @@ func _charge_hit(ms: MechState, charge: Dictionary) -> void:
 	var sid := str(charge["status"])
 	if Effects.stacks_of(ms.unit, sid) >= int(charge["cap"]):
 		Effects.remove(ms.unit, sid)
-		log.append(Templates.say("log.discharges", {"name": ms.unit.display_name, "status": str(Effects.STATUS[sid]["name"])}))
+		log.append(Templates.say("log.discharges", {"name": ms.unit.display_name, "status": str(Effects.status_name(sid))}))
 	else:
 		Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "charge", 1)
 
@@ -7550,7 +7550,7 @@ func _rage_opens(ms: MechState) -> void:
 		return
 	Effects.stack(ms.unit, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1)
 	var gone := Effects.cleanse(ms.unit)
-	log.append(Templates.say("log.rages_cleanse", {"name": ms.unit.display_name, "status": str(Effects.STATUS["rage"]["name"]), "list": ", ".join(gone)}) if not gone.is_empty() else Templates.say("log.gains_one", {"target": ms.unit.display_name, "status": str(Effects.STATUS["rage"]["name"])}))
+	log.append(Templates.say("log.rages_cleanse", {"name": ms.unit.display_name, "status": str(Effects.status_name("rage")), "list": ", ".join(gone)}) if not gone.is_empty() else Templates.say("log.gains_one", {"target": ms.unit.display_name, "status": str(Effects.status_name("rage"))}))
 
 
 ## The Nemesis's Rage spent (Ryan, 23 November: "Rage ends when the Nemesis' heat reaches zero, at
@@ -7562,7 +7562,7 @@ func _rage_cooled(ms: MechState) -> bool:
 		return false
 	Effects.remove(ms.unit, "rage")
 	if not ms.rebooting:
-		_reboot_now(ms, Templates.say("log.reboot_rage", {"status": str(Effects.STATUS["rage"]["name"])}))
+		_reboot_now(ms, Templates.say("log.reboot_rage", {"status": str(Effects.status_name("rage"))}))
 	return true
 
 
@@ -7642,7 +7642,7 @@ func _burrowed_turn(ms: MechState) -> void:
 	var gain := mini(cap - Effects.stacks_of(ms.unit, "momentum"), Effects.burrowed_number("momentum"))
 	if gain > 0:
 		Effects.stack(ms.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", gain)
-	log.append(Templates.say("log.burrowed", {"name": ms.unit.display_name, "shield": ms.unit.shield - before, "heat": cool, "status": str(Effects.STATUS["momentum"]["name"]), "n": Effects.stacks_of(ms.unit, "momentum")}))
+	log.append(Templates.say("log.burrowed", {"name": ms.unit.display_name, "shield": ms.unit.shield - before, "heat": cool, "status": str(Effects.status_name("momentum")), "n": Effects.stacks_of(ms.unit, "momentum")}))
 
 
 ## A reboot's recovery, as the round after it opens: the shield whole, and the machine free to
@@ -7665,7 +7665,7 @@ func _overheat_marks(ms: MechState, idx: int) -> void:
 		return
 	if overheat_corrupt > 0 and ms.die.faces[idx].kind != Face.Kind.BLANK:
 		Effects.corrupt_entry(ms.unit, idx, "overheat", overheat_corrupt)
-		log.append(Templates.say("log.entry_count_cause", {"target": ms.unit.display_name, "component": entry_word(ms.unit, ms.die.faces[idx]), "status": str(Effects.STATUS["corrupted"]["name"]), "n": Effects.corrupt_stacks(ms.unit, idx), "cause": ContentDB.load_default().term_name("overheated")}))
+		log.append(Templates.say("log.entry_count_cause", {"target": ms.unit.display_name, "component": entry_word(ms.unit, ms.die.faces[idx]), "status": str(Effects.status_name("corrupted")), "n": Effects.corrupt_stacks(ms.unit, idx), "cause": ContentDB.load_default().term_name("overheated")}))
 
 
 ## One blow. The honest shield (Ryan, 14 October; built 21 October): the shield absorbs its
@@ -7720,7 +7720,7 @@ func _buckle(ms: MechState, r: Dictionary) -> void:
 	var gained := int(kept / 2.0)
 	if gained > 0:
 		Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained)
-		log.append(Templates.say("log.parries", {"name": ms.unit.display_name, "n": kept, "status": str(Effects.STATUS["parry"]["name"]), "left": Effects.stacks_of(ms.unit, "parry")}))
+		log.append(Templates.say("log.parries", {"name": ms.unit.display_name, "n": kept, "status": str(Effects.status_name("parry")), "left": Effects.stacks_of(ms.unit, "parry")}))
 
 
 ## A doom's strike on its machine (_doom_mechs): a hit of `amount` through its reductions, its
@@ -7735,7 +7735,7 @@ func _doom_hit(ms: MechState, amount: int, id: String) -> void:
 	ms.unit.hull -= r["through"]
 	_note_break(ms)
 	var said := said_hit(r)
-	log.append(Templates.say("log.hit", {"by": str(Effects.STATUS[id]["name"]), "target": ms.unit.display_name, "n": int(r["amount"]), "result": said}))
+	log.append(Templates.say("log.hit", {"by": str(Effects.status_name(id)), "target": ms.unit.display_name, "n": int(r["amount"]), "result": said}))
 	if int(r["through"]) > 0:
 		_hull_damaged(ms)
 
@@ -7920,7 +7920,7 @@ func _refresh_guards() -> void:
 			Effects.stack(core, Effects.STATUS["guarded"], Effects.SKIRMISH, "parts", 1)
 		elif not guarded and Effects.has(core, "guarded"):
 			Effects.remove(core, "guarded")
-			log.append(Templates.say("log.guard_falls", {"name": core.display_name, "status": str(Effects.STATUS["guarded"]["name"])}))
+			log.append(Templates.say("log.guard_falls", {"name": core.display_name, "status": str(Effects.status_name("guarded"))}))
 
 
 ## A part down, while the core stands, is on its way back when the core regrows its parts.

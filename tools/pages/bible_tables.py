@@ -400,13 +400,13 @@ def main():
 
     # An engine status with no table row is a status the tables miss.
     effects = (ROOT / "sim" / "effects.gd").read_text()
-    engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+", "name"', effects, re.M))
+    engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+",', effects, re.M))   # its name is the vocabulary's (Effects.status_name)
     for s in sorted({ENGINE_ALIASES.get(s, s) for s in engine} - {e["id"] for e in entries}):
         print("warning: the engine status '%s' has no design.table in content/vocabulary.json" % s, file=sys.stderr)
     # The table's stacking word against the engine's policy on the status (its "stacking":
     # add or renew; 17 October), so the table never says what the code does not do.
     policies = {}
-    for sid, line in re.findall(r'^\t"([a-z_]+)": (\{"id": "[a-z_]+", "name".*)$', effects, re.M):
+    for sid, line in re.findall(r'^\t"([a-z_]+)": (\{"id": "[a-z_]+",.*)$', effects, re.M):
         found = re.search(r'"stacking": "([a-z]+)"', line)
         policies[sid] = found.group(1) if found else "add"
     words = {"Yes": ("add",), "No": ("renew",), "Never": ("renew",), "Renews": ("renew",)}

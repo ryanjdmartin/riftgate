@@ -160,8 +160,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			elif not f.buff_status.is_empty():
 				# A buff that grants no status (the Retrocausal Shroud, the Immelmann Booster) is its kind
 				# alone, as a debuff's line is, its keywords and its rules saying what it does.
-				var st: Dictionary = Effects.STATUS.get(f.buff_status, {})
-				var status_name := str(st.get("name", f.buff_status))
+				var status_name := Effects.status_name(f.buff_status)
 				# What a buff grants against the component's own; one that spends a count for its
 				# stacks (the Quintessence Tap) grants what it would take now, its own rule and no change
 				# a live source made, so its number reads plain.
@@ -336,7 +335,7 @@ static func codex_lines(f: Face, db: ContentDB, rules: Array = []) -> Array:
 	# said on its own row in the templates' words, at the rule's numbers.
 	var burrow := db.burrow_of_piece(f.component) if db != null else {}
 	if not burrow.is_empty():
-		marks.append(text_line("rule", capital(Templates.say("rule.drill", {"laid": str(Effects.STATUS["applied_momentum"]["name"])})), "rule"))
+		marks.append(text_line("rule", capital(Templates.say("rule.drill", {"laid": str(Effects.status_name("applied_momentum"))})), "rule"))
 	for r in rules:
 		marks.append(text_line("rule", str(r), "rule"))
 	out.append_array(joined(marks))
@@ -1022,7 +1021,7 @@ static func parry_line(n: int) -> Dictionary:
 ## form its branch lays and the turns its Momentum keeps it in, headed by the Momentum's mark. The
 ## form is named, never explained: its tip says what each turn does (docs/text_standard.md, rule 11).
 static func drill_line(status_id: String, momentum: int, turns: int) -> Dictionary:
-	var said := Templates.say("hold.drill", {"status": str(Effects.STATUS.get(status_id, {}).get("name", status_id)), "n": turns})
+	var said := Templates.say("hold.drill", {"status": str(Effects.status_name(status_id)), "n": turns})
 	return marked(text_line("effect", said, "rule"), [passive_mark(Terms.glyph(status_id), str(momentum), Glyphs.colour_for(status_id))])
 
 

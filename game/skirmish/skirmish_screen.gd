@@ -1739,7 +1739,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		# on what he's currently holding"): the rule he plays by from the fight's start, its
 		# number the piece he holds and nothing while he holds none. No Purge reaches it.
 		var taken := Effects.stacks_of(foe, "appropriated")
-		var word := str(Effects.STATUS["appropriated"]["name"])
+		var word := str(Effects.status_name("appropriated"))
 		rows.append([_foe_glyph("appropriated"), str(taken) if taken > 0 else "", Templates.say("ability.named", {"name": Templates.say("term.count", {"term": word, "n": taken}) if taken > 0 else word}),
 			_foe_chip_colour("appropriated"), "ability"])
 	for what in Foe.IMMUNITIES:
@@ -1808,7 +1808,7 @@ func _foe_rows(foe: Foe) -> Array:
 		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview"])
 	rows.append_array(_foe_abilities(foe))
 	if foe.ablate_stacks() > 0:
-		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.STATUS["ablating"]["name"]), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
+		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
 	if vitriol > 0:
 		# The funnel-web's acid (18 October): its stacks, and the share they eat as its turn ends.
@@ -1845,27 +1845,27 @@ func _foe_rows(foe: Foe) -> Array:
 	if Effects.has(foe, "aloft"):
 		# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may
 		# be dropped on it, and the chip says why the foe is no target; a Purge that reaches it takes it.
-		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.STATUS["aloft"]["name"]), _foe_chip_colour("aloft")))
+		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.status_name("aloft")), _foe_chip_colour("aloft")))
 	if Skirmish.foe_phased(foe):
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
-		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.STATUS["phased"]["name"]), _foe_chip_colour("phased")))
+		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.status_name("phased")), _foe_chip_colour("phased")))
 	var inverted := Effects.stacks_of(foe, "inverted_polarity")
 	if inverted > 0:
 		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
 		# magnet's chip.
-		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.STATUS["inverted_polarity"]["name"]), inverted], _foe_chip_colour("inverted_polarity")))
+		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.status_name("inverted_polarity")), inverted], _foe_chip_colour("inverted_polarity")))
 	if sk.drone_owner(foe) != null:
 		# The Enforcer (the White Rhino's Drone, 27 November): its drone is on this Sprite, the one the
 		# Polarity Inversion Field Suppresses.
-		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.STATUS["rhino_drone"]["name"]), _foe_chip_colour("rhino_drone")))
+		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.status_name("rhino_drone")), _foe_chip_colour("rhino_drone")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
 		# Armoured, the machines' status (16 October; Braced until 18 October): their chip's
 		# glyph, with the armour every grant adds (its own brace, a Protect).
 		var arm := Effects.foe_armour_bonus(foe)
-		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.STATUS["braced"]["name"], arm], _foe_chip_colour("braced")))
+		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.status_name("braced"), arm], _foe_chip_colour("braced")))
 	if Effects.has(foe, "overcharged") and Effects.foe_attack_bonus(foe) > 0:
 		var empowered := Effects.foe_attack_bonus(foe)
 		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "Empowered +%d" % empowered, _foe_chip_colour("overcharged")))
@@ -1889,7 +1889,7 @@ func _foe_rows(foe: Foe) -> Array:
 		var from := ", ".join(who) if not who.is_empty() else "nobody (RIFTGATE_PREVIEW_DEBUG)"
 		rows.append(status_row("overcharged", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("overcharged"), "preview"))
 	if Effects.has(foe, "risen"):
-		rows.append(status_row("risen", "star", "", str(Effects.STATUS["risen"]["name"]), _foe_chip_colour("risen")))
+		rows.append(status_row("risen", "star", "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
 	# flame, the shield with its wall or its struck ring, the heart regrowing.
 	var primed := Effects.stacks_of(foe, "primed")
@@ -1918,7 +1918,7 @@ func _foe_rows(foe: Foe) -> Array:
 		# fires them.
 		var fires := sk.needler_of("sonic_needle")
 		var at := int(Effects.needle_rule(fires.unit)["at"]) if fires != null else 0
-		rows.append(status_row("sonic_needle", _foe_glyph("sonic_needle"), "%d/%d" % [needles, at] if at > 0 else str(needles), "%s %d%s" % [str(Effects.STATUS["sonic_needle"]["name"]), needles, " of %d" % at if at > 0 else ""], _foe_chip_colour("sonic_needle")))
+		rows.append(status_row("sonic_needle", _foe_glyph("sonic_needle"), "%d/%d" % [needles, at] if at > 0 else str(needles), "%s %d%s" % [str(Effects.status_name("sonic_needle")), needles, " of %d" % at if at > 0 else ""], _foe_chip_colour("sonic_needle")))
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
 		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), stack_named("Numbed", "numbed", numbed), _foe_chip_colour("numbed")))
@@ -1935,16 +1935,16 @@ func _foe_rows(foe: Foe) -> Array:
 	if gas > 0:
 		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
 		# random debuff as the round ends.
-		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.STATUS["gassed"]["name"]), "gassed", gas), _foe_chip_colour("gassed")))
+		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.status_name("gassed")), "gassed", gas), _foe_chip_colour("gassed")))
 	for sid in Effects.DRILL_STATUSES + ["frozen"]:
 		if Effects.has(foe, sid):
 			# The Mole's drill in it, in its branch's form, and the Glacial Mole's Frozen (24 November):
 			# marks that never stack, so the chip is bare; how long the drill stays is its Mole's
 			# Momentum, the bar under that machine's heat.
-			rows.append(status_row(sid, _foe_glyph(sid), "", str(Effects.STATUS[sid]["name"]), _foe_chip_colour(sid)))
+			rows.append(status_row(sid, _foe_glyph(sid), "", str(Effects.status_name(sid)), _foe_chip_colour(sid)))
 	for pin in Effects.HOLDERS.values():   # a pin's chip: the lock on the status it holds
 		if Effects.has(foe, pin):
-			rows.append(status_row(pin, Terms.glyph(pin), "", str(Effects.STATUS[pin]["name"]), _foe_chip_colour(pin)))
+			rows.append(status_row(pin, Terms.glyph(pin), "", str(Effects.status_name(pin)), _foe_chip_colour(pin)))
 	if Effects.has(foe, "exposure"):
 		# Exposed, the debuff (21 October): the formation's reticle with its armour zeroed. The
 		# chip is the debuff's alone: a back-rank foe with nothing in front wears none (Ryan, 26
@@ -2247,11 +2247,11 @@ func _mech_rows(i: int) -> Array:
 		if int(fc["overheat"]) > 0:
 			# The heat burns as the turn ends, so there is still time to vent.
 			var burn := int(fc["burn"])   # the hull the excess burns: one a point, but under the overheat's trial
-			rows.append(["heat", "-%d" % burn, "Turn End: Lose %d Hull" % burn, Palette.HEAT, "preview"])
+			rows.append(["heat", "-%d" % burn, Templates.say("preview.burn", {"n": burn}), Palette.HEAT, "preview"])
 		if bool(fc["destroyed"]):
-			rows.append(["skull", "", "Wrecked this round: %d incoming" % int(fc["incoming"]), Palette.LOSS, "preview"])
+			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview"])
 		elif bool(fc["component_risk"]):
-			rows.append(["crack", "!", "A component at risk", Palette.LOSS, "preview"])
+			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview"])
 		# The shield-break chip went on 26 October (Ryan: "It's clutter, the bar previews are more
 		# than enough"). Every status the round will land on it (Ryan, 26 October: "All incoming
 		# chips should appear as pulsing opacity versions"), beside the skull when the round wrecks

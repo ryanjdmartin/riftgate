@@ -1004,7 +1004,7 @@ func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 	var db := _fresh()
 	for gone in ["spillover", "web", "swap"]:
 		assert_false(db.vocabulary.has(gone), "%s is no vocabulary word" % gone)   # the swap's rule in line on its piece, no term since 30 November
-	assert_eq(str(Effects.STATUS["webbed"]["name"]), "Web Bomb", "the web's mark is named for its piece")
+	assert_eq(str(Effects.status_name("webbed")), "Web Bomb", "the web's mark is named for its piece")
 	assert_eq(str(db.vocabulary["webbed"]["name"]), "Web Bomb", "in the list too")
 	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
 	base["tier"] = 1
