@@ -420,7 +420,7 @@ its source follows from where it comes from, so a line names only what differs:
 
 ### Passives, upgrades and modules
 
-**42. A passive, a step and a module rule say when as a tip does.** (Claude's lean, 30 November)
+**42. A passive, a step and a module rule say when as a tip does.** (settled 1 December: his mark, a session's lean of 30 November)
 - Their timed lines take rule 10's labels, and a use's event its block (rule 41, his word): "Weapons
   Gain: / Resolve: Gain 1 Ore per Sprite damaged.", "Equipment Gains:" beside "Weapons Gain:". Where
   no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When any
@@ -439,7 +439,7 @@ its source follows from where it comes from, so a line names only what differs:
 - "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
 - "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
 
-**43. A component's rule is a line of the standard.** (Claude's lean, 30 November; its first part his word)
+**43. A component's rule is a line of the standard.** (settled 1 December: his mark; its first part his word of 30 November)
 - A rule one piece carries is that piece's own, written whole on it, no term standing for it (his,
   30 November: "Those things you listed should ALL be unique effects"; rule 35): "Commit: Reduce
   Heat to 0. +1 damage per 2 Heat vented.", "Commit: If the target is at or below half Max HP, ×2
