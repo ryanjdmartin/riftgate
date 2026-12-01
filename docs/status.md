@@ -223,7 +223,10 @@ document's job and every command are in `README.md`.
   and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
   merge to main, and carry on"; the save's step sets his saved battle aside. Then the bot's own
   reads, read against the engine's: two rule mirrors routed through it, the web's stun and the
-  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December).
+  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December). Then the
+  battle screen audit on his "Go ahead" (`docs/battle_screen_audit.md`, 1 December): six readers
+  over the battle's screens and its engine, five bugs, eleven questions for him, the structure,
+  the unused and the text out of templates, with a proposed order of work; nothing of it built.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
