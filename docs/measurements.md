@@ -13598,3 +13598,21 @@ grantable tag, so the record differs in those three things and in nothing else.
 
 Read: the fold moves the record's ids and nothing played; the rage change moves the fifteen fights
 it names and no other, as his ruling meant.
+
+## 1 December: the bot's own reads, by the trace
+
+Ryan: "carry on with the bot's reads". Read against the engine's readers, the bot's estimates
+already walk them (a hit through `hit_number` and `hit_taken`, a foe's blow through `blows_on`
+and `blow_on`, the round through the forecast, a Sprite's act through `turned_by`); what it works
+out itself are valuations, the weights and placeholders its own by nature. Two reads were rule
+mirrors and now ask the engine: the web's stun reads the fight's "already suppressed through the
+next round" (`Skirmish.suppressed_through`), and the tick projection fades a status on its own
+clock (`ece7505`). Before is `dd8bc98`.
+
+**The behaviour trace** (3276 seeded fights): the whole log and the whole record the same byte for
+byte, every fight and every event (217,759). Neither case arose in the fights the trace plays: no
+web burst on a foe already suppressed through the next round, and every ticking status runs on
+the tick clock, so the projection read as before.
+
+Read: the bot's picks moved nowhere; the two reads are the engine's now, so a status on another
+clock or a web on a held foe reads right the day one comes.

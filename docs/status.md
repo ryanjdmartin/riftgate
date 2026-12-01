@@ -210,7 +210,9 @@ document's job and every command are in `README.md`.
   Nob's rage fed by a Buff or Debuff alone with its lines saying so (the text standard's rule 44),
   both by the trace (`docs/measurements.md`, 1 December); the trace's proof as `tools/trace_compare.py`;
   and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
-  merge to main, and carry on"; the save's step sets his saved battle aside.
+  merge to main, and carry on"; the save's step sets his saved battle aside. Then the bot's own
+  reads, read against the engine's: two rule mirrors routed through it, the web's stun and the
+  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December).
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
