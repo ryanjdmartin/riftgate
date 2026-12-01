@@ -13680,3 +13680,24 @@ The support squad (the Siege Battery, the Giant Petrel, the Puffin, the Polar Be
 - Ryan's pick on this read, 1 December: "lets go with 2 a buff and 5 for a charge", in content the
   same day. On this stream it reads 41% / 34% / 25% of the gun's uses at 0 / 1 / 2 Charges and 0.38
   lights a fight in the plain squad, 38% / 31% / 31% and 0.51 in the support squad.
+
+## 1 December: the siege battery's branch on main, by the trace
+
+The merged tree (`e074b17`: main at `ee1a93b` with the branch, the lights read through main's one
+landing list and one area geometry) against main, `tools/behaviour_trace.gd` in four parts each and
+`tools/trace_compare.py`, with the battery and its gun taken out of a scratch copy's content alone,
+so the trace's stock teams (every runnable chassis) and kit teams (every component cycled) are
+main's; the branch's engine runs only for the battery, which main cannot field.
+
+```
+logs: 3276 fights in base, 3276 in change; 3276 the same, 0 differ
+events: the same count in 3276 of 3276 fights (217759 and 217759 events in all)
+records: 0 identical, 3276 differing; greedy 1638 of 1638, random 1638 of 1638
+records part first at: {'begin': 3276}
+```
+
+One fight whole on both trees (the Ammit, the Clydesdale and the Kite fitted, against the Meadow's
+lone whisker cat at tier one, greedy, seed 2): 67 and 67 lines, every one equal once the fight's
+`lights` is stripped, the save's new key (the lights standing over the slots, empty in every fight
+without the battery). Read: the branch moves nothing main's content plays. The parts took 632 and
+633 s (random) and 1509 and 1513 s (greedy) here, run beside main's.
