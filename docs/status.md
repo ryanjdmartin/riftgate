@@ -230,7 +230,10 @@ document's job and every command are in `README.md`.
   and the screens' eleven uncalled functions cut. Landed on main on 1 December on his "Then yes,
   merge to main, and carry on"; the save's step sets his saved battle aside. Then the bot's own
   reads, read against the engine's: two rule mirrors routed through it, the web's stun and the
-  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December).
+  tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December). Then the
+  battle screen audit on his "Go ahead" (`docs/battle_screen_audit.md`, 1 December): six readers
+  over the battle's screens and its engine, five bugs, eleven questions for him, the structure,
+  the unused and the text out of templates, with a proposed order of work; nothing of it built.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -250,10 +253,11 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1638 tests, 413,321 checks, green on Godot 4.8-beta4 (1 December, the status and reach names the vocabulary's). The runner fails a run
+- Tests: 1655 tests, 414,077 checks, green on Godot 4.8-beta4 (1 December, the status and reach names the vocabulary's, beside the siege battery). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
-  cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
+  cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
+  words after `--` run only the files whose names hold one (`-- loot rig`).
 - A cloud session gets Godot and the first import from the session-start hook
   (`.claude/hooks/session-start.sh`); without it, fetch `Godot_v4.8-beta4_linux.x86_64.zip`
   from `godotengine/godot-builds` in one command and unpack and run it in another. The hook
@@ -401,7 +405,16 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Invert 2, sealing a Sprite to it both ways at half its blows, a complete isolation that breaks when
   its Frame leaves the fight or their Phased parts, and lays Suppressed on the Sprite the Enforcer is on; the
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
-  on its Sprite, `game/skirmish/enforcer_layer.gd`). The Musk Ox
+  on its Sprite, `game/skirmish/enforcer_layer.gd`), and the siege battery, built 30 November on his
+  "I think we're good to build this" and landed on main 1 December on his "Lets clean up and merge
+  into main" (Minerva's tier-three H-tank: Power from every roll of its die and every buff it
+  gains, a Power a roll, two a buff and five a Charge, his pick of 1 December on the sim's
+  ballpark, two Charges; its Integrated Siege Guns a
+  different gun at each level, every Charge spent as it fires: the Penetrate shot, Disrupt and Sap,
+  and the lights, a wave over the slots that bursts as the round ends and lays his Aftershock;
+  the lights drawn over the slots, `game/skirmish/lights_layer.gd`, RIFTGATE_LIGHTS_DEBUG=1 to
+  judge them running; its name, its designation, its passive's and its gun's names stand-ins; on his
+  rulings of 1 December the burst brings the battery as it fired and its lights burst from a wreck). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the briefs README's Ten a maker); the six certain ones are the Honey Badger, the Skua, the
   Storm Petrel, the Prairie Dog, the Cassowary and the Cottonmouth, and Minerva's four are his
@@ -679,7 +692,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come; its siege battery too, its names, branches and numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
    the to-do's refit line): his word on the first battle's
@@ -740,8 +753,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   Version 539 the same day, onto 538 (v0.687, from `aad2c621`): the twelve versions main's
   lines had written onto the file since (the White Rhino, the Cottonmouth's drum and branches,
   the passives and the component rules to the standard, the Sprite pages) and the briefs fold's
-  pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). An
-  agent can read the live page and publish in its own context, which
+  pointers (the reboot row to the rules and git, the Kestrel row with the flyers' map). The
+  file is at v0.705 since, unpublished (1 December: main's rows at v0.701, then the siege
+  battery's Decided row, its readings settled by Ryan and its Power his pick, and Minerva's
+  roster row, merged with main's Empowered and Ability rows and the White Rhino's branches row).
+  An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of

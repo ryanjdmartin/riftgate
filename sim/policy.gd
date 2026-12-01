@@ -668,6 +668,8 @@ func _blind_pick(sk: Skirmish, i: int) -> Dictionary:
 		Face.Kind.ATTACK:
 			if heat_cost(sk, ms, f) > 0.0 or volatile_cost(sk, ms, f) >= DEATH_WEIGHT:
 				return {}
+			if f.lights:
+				return {"target": sk.light_aims()[0]}   # the lights at the first slot, its wave whatever stands there
 			var foes: Array = sk.targets_for_face(ms, f)
 			if foes.is_empty():
 				return {}
@@ -700,6 +702,10 @@ func options_for(sk: Skirmish, i: int) -> Array:
 		Face.Kind.BLANK:
 			out.append({"mech": i, "target": null, "score": 0.0})
 		Face.Kind.ATTACK:
+			if f.lights:
+				for aim in light_choices(sk):
+					out.append({"mech": i, "target": aim, "score": lights_score(sk, ms, f, aim)})
+				return out
 			var swaps := sk.needs_second(ms)
 			for t in sk.targets_for_face(ms, f):
 				var score := attack_score(sk, ms, f, t)
@@ -721,6 +727,47 @@ func options_for(sk: Skirmish, i: int) -> Array:
 			for who in sk.machine_targets_for(ms, f):
 				out.append({"mech": i, "target": who, "score": machine_spend_score(sk, ms, who, f)})
 	return out
+
+
+## The lights' two aims (the siege battery's, 30 November): a slot of each wave, since every slot of a
+## wave lights the same slots (Skirmish.light_wave).
+static func light_choices(sk: Skirmish) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var waves := {}
+	for aim in sk.light_aims():
+		var key := (aim.x + aim.y) % 2
+		if not waves.has(key):
+			waves[key] = true
+			out.append(aim)
+	return out
+
+
+## What a burst of lights aimed at a slot is worth (the siege battery's, Ryan, 30 November): each
+## light's footprint over the Sprites as they stand (Skirmish.light_reach), every hit through the
+## firer's modifiers, the Sprite's reads and its armour, summed and capped at what each has left, a
+## kill's bonus and the next round's blows it saves, and on each that stands the Aftershock its hits
+## lay, a stack a hit, every stack its number on a weapon's hit of the team's next turn (one reckoned).
+## All of it lands as the round ends, after the foes' turn, so it is a round ahead (AHEAD_SHARE): it
+## stops none of this round's blows.
+func lights_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, aim: Vector2i) -> float:
+	f = sk.entry_in_use(ms, f, null)
+	var dealt := {}
+	var hits := {}
+	for slot in sk.light_wave(aim):
+		var lr: Dictionary = sk.light_reach(f, slot, ms)
+		for foe in lr["foes"]:
+			dealt[foe] = float(dealt.get(foe, 0.0)) + _mean(damage_outcomes(sk, ms, f, foe, int(lr["shapes"][foe])))
+			hits[foe] = int(hits.get(foe, 0)) + 1
+	var per_stack := float(f.aftershock * Effects.status_value("aftershocked", "aftershock"))
+	var score := 0.0
+	for foe in dealt.keys():
+		var d := float(dealt[foe])
+		score += minf(d, float(foe.hp))
+		if d >= float(foe.hp):
+			score += KILL_BONUS + _threat_now(foe, sk) * HULL_WEIGHT
+		elif f.has(Face.Keyword.AFTERSHOCK) and not Effects.turns_mark(foe, "aftershocked", f.ignores_ward):
+			score += minf(float(foe.hp) - d, float(hits[foe]) * per_stack)
+	return score * AHEAD_SHARE
 
 
 # ---------------------------------------------------------------- scoring
@@ -1922,6 +1969,12 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 	var w := 1.0 / rolls.size()
 	var n := float(maxi(1, f.strikes))
 	var damaging := not f.is_debuff()
+	# Aftershock on the Sprite (the siege battery's lights' rider, 30 November): every weapon hit on it
+	# brings another of its number, a hit no use makes (its Brittle and its Armour, the Barrier read gone
+	# by then); a Ricochet's hit, the Frame's, none.
+	var shock := 0.0
+	if damaging and target != null and Skirmish.aftershock_hit(target) > 0:
+		shock = float(Skirmish.hit_taken(target, Skirmish.aftershock_hit(target), null, true, false, target.armour_total(), false)["taken"])
 	var arm := target.armour_for(f) if target != null else 0
 	var barrier := not f.ignores_barrier   # a piece that ignores Barrier passes it by (the Inertia Drill's)
 	var taken := func(number: int, aimed: bool, meets: bool) -> int:
@@ -1939,7 +1992,7 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 			# a consumer's stacks; the Barrier takes the first of them that would deal damage.
 			var opened := int(Skirmish.hit_number(ms, f, base, target, zctx.duplicate(), own + eats)["damage"])
 			var first_area: int = taken.call(opened, false, true)
-			out.append([float(first_area) + float(later) * maxf(0.0, n - 1.0), w])
+			out.append([float(first_area) + float(later) * maxf(0.0, n - 1.0) + shock * n, w])
 			continue
 		# The use's first hit, its first strike's on its target, reads what waits on the next strike
 		# (the Parry's return, 19 November), as the hit is handed it.
@@ -1974,7 +2027,7 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 			bctx["plain"] = true
 			var one := int(Skirmish.hit_number(ms, f, 1, target, bctx)["damage"])
 			bounced = float(Skirmish.hit_taken(target, one, ms.unit, true, false, target.armour_total(), false)["taken"]) * stacks
-		out.append([float(first) + rest + bounced + echoed, w])
+		out.append([float(first) + rest + bounced + echoed + shock * n * (2.0 if again > 0 else 1.0), w])
 	return out
 
 
@@ -2342,7 +2395,7 @@ func invert_score(sk: Skirmish, ms: Skirmish.MechState, target: Foe, n: int, qui
 		ahead = later * invert_round_worth(sk, target, false) * HULL_WEIGHT + minf(toll * (1.0 + later), float(target.hp))
 	var hush: Effects.Modifier = null
 	if quiet != null:
-		hush = Effects.grant_for_rounds(quiet, Effects.STATUS["suppressed"], "what-if", sk.round)
+		hush = Effects.grant_for_rounds(quiet, Effects.STATUS["suppressed"], Effects.WHAT_IF, sk.round)
 	var before := _team_outlook(sk, ms, 0)
 	var steps := steps_threat(target, sk)
 	var was = target.target
@@ -2952,7 +3005,7 @@ func phased_score(sk: Skirmish, who: Skirmish.MechState) -> float:
 static func _forecast_with(sk: Skirmish, who: Skirmish.MechState, status_id: String) -> Dictionary:
 	if Effects.has(who.unit, status_id):
 		return {}
-	var m := Effects.grant_buff(who.unit, status_id, 1, "what-if", sk.round)
+	var m := Effects.grant_buff(who.unit, status_id, 1, Effects.WHAT_IF, sk.round)
 	var fc := sk.forecast(who)
 	who.unit.modifiers.erase(m)
 	return fc
@@ -3229,6 +3282,10 @@ func face_value(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
 	match f.kind:
 		Face.Kind.ATTACK:
 			var best := 0.0
+			if f.lights:
+				for aim in light_choices(sk):
+					best = maxf(best, lights_score(sk, ms, f, aim))
+				return best
 			for t in sk.targets_for_face(ms, f):
 				best = maxf(best, attack_score(sk, ms, f, t))
 			return best

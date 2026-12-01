@@ -12,7 +12,7 @@ const CLOCKS := ["tick", "none", "round", "turn", "turn_all", "half", "after_tur
 ## field and Enforcer with them.
 const MARKS := ["ablating", "suppressed", "paradox", "vitriol", "webbed", "shocked", "pinned", "seared", "exposure", "mine",
 	"inverted_polarity", "rhino_drone", "sonic_needle", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen",
-	"cryoed", "gassed", "sapped", "brittled"]
+	"cryoed", "gassed", "sapped", "brittled", "aftershocked"]
 ## What a buff component may grant: the eleven of the list it replaced, and the two primers the
 ## engine ran while the validator refused a buff that granted them (a leftover of 7 November).
 const GRANTABLE := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost",

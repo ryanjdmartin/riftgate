@@ -340,6 +340,17 @@
    }
   },
   {
+   "id": "aftershock",
+   "category": "keyword",
+   "name": "Aftershock",
+   "codex": "Resolve: Each Sprite hit gains {N} Aftershock per hit.",
+   "status": "implemented",
+   "glossary": "aftershocked",
+   "design": {
+    "holes": "The keyword that lays Ryan's Aftershock (30 November: \"What if the rider is a new one: Aftershock (Debuff)\"; \"centres lay a stack too, its a normal rider\"), first on the siege battery's lights. Its number rides on the face beside it (aftershock), as Sap's does. Its text is a session's draft beside Sap's."
+   }
+  },
+  {
    "id": "volatile_gas",
    "category": "keyword",
    "name": "Volatile Gas",
@@ -632,6 +643,22 @@
      "kind": "debuff",
      "on": "both",
      "stacks": "Yes: every Sap adds",
+     "lasts": "Until after its next turn"
+    }
+   }
+  },
+  {
+   "id": "aftershocked",
+   "category": "status",
+   "name": "Aftershock",
+   "codex": "Hit By Weapon: Take another hit equal to 2 damage per stack of Aftershock.\nTurn End: Remove Aftershock.",
+   "status": "implemented",
+   "design": {
+    "holes": "Ryan, 30 November: \"Aftershock (Debuff): / When Hit: Take another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock.\"; his event the same day: \"hit by weapon works, i want it to synergize with other hit effects\". Engine id aftershocked, since the keyword holds aftershock. The extra hit is a hit no use makes (the Sprite's Brittle, a Barrier and its Armour meet it), so it sets off no Aftershock, Shock or Cryo of its own; a Ricochet's hit is the Frame's and brings none. The text is his; the standard would write its per-stack sum ({N}) and Remove all Aftershock, his to take or leave.",
+    "table": {
+     "kind": "debuff",
+     "on": "foe",
+     "stacks": "Yes: one a hit of the lights, a centre's included",
      "lasts": "Until after its next turn"
     }
    }
@@ -1717,6 +1744,26 @@
    }
   },
   {
+   "id": "on_rolled",
+   "category": "trigger",
+   "name": "Roll",
+   "codex": "Passive trigger. Fires each time this machine's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and an ally's piece that rolls it.",
+   "status": "implemented",
+   "design": {
+    "holes": "The siege battery's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
+   }
+  },
+  {
+   "id": "on_buffed",
+   "category": "trigger",
+   "name": "Buffed",
+   "codex": "Passive trigger. Fires each time this machine gains a buff, whatever lays it: an ally's equipment, a grant over the squad, its own equipment on itself, a module's or a passive's grant. Once a grant, whatever its stacks.",
+   "status": "implemented",
+   "design": {
+    "holes": "The siege battery's Power (Ryan, 30 November: \"Commits a die can change to \\\"Buffed:\\\"\"; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft."
+   }
+  },
+  {
    "id": "command_die",
    "category": "commander",
    "name": "Command die",
@@ -2464,6 +2511,22 @@
      "on": "machine",
      "stacks": "Yes: up to 10",
      "lasts": "Until its drill drains it"
+    }
+   }
+  },
+  {
+   "id": "power",
+   "category": "resource",
+   "name": "Power",
+   "codex": "Maximum 10.\nEvery 5 Power is 1 Charge.\nConsumed by Siege Guns, every Charge at once.",
+   "status": "implemented",
+   "design": {
+    "holes": "Ryan, 29 November: \"every time its die rolls ... it gains Power (resource). Enough power grants it a Charge. It can hold two Charges, represented by two separate segments on its resource bar.\" Its second event his of 30 November (\"Buffed:\"). Each skirmish starts empty; every use of the gun spends every Charge, the Power toward the next kept (his readings of 30 November). Its numbers are Power's own (the standard's rule 24), his pick of 1 December on the sim's ballpark (\"lets go with 2 a buff and 5 for a charge\"; docs/measurements.md); the text is a session's draft, and the gun's name with it.",
+    "table": {
+     "kind": "store",
+     "on": "machine",
+     "stacks": "Yes: one a roll of its die and two a buff it gains, up to 10",
+     "lasts": "The skirmish; never decays"
     }
    }
   },

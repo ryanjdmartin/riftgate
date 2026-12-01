@@ -201,6 +201,7 @@ var _prey: PreyLayer = null          # the predator sense: the foes' ground dimm
 var _enforcers: EnforcerLayer = null # the White Rhino's drones in flight, over the foes and the machines (null for a squad with none)
 var _drone_back: Control = null      # and the far side of their rings, under the foes' views
 var _field_layer: Control = null     # the White Rhino's field, its beam and its ring's near side: over the foes, under the dice and the machines
+var _lights: LightsLayer = null      # the siege battery's lights over the slots, on the field layer
 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
@@ -593,6 +594,12 @@ func _build() -> void:
 	_field_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_field_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_field_layer)
+	# The siege battery's lights over the slots (LightsLayer), over the foes and under the dice.
+	_lights = LightsLayer.new()
+	_lights.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lights.columns = sk.columns
+	_lights.slot_rect = _slot_global_rect
+	_field_layer.add_child(_lights)
 
 	# Log between the formation and the dice: every line at full strength, scrolled to
 	# the end whenever something happens; drag to read back, double-tap for it full screen
@@ -1151,6 +1158,8 @@ func _refresh(save: bool = true) -> void:
 	var targets: Array[Foe] = []
 	var support: Array[Skirmish.MechState] = []   # the machines a dragged buff may land on
 	var seconds: Array = []   # a pending Swap's second targets: foes and empty slots (Vector2i)
+	var aims: Array[Vector2i] = []   # the lights in hand: every slot an aim, a Sprite's or an empty one
+	var aimed: Array[Vector2i] = []  # and the wave of the slot they are held over
 	if not _pending.is_empty():
 		seconds = _swap_seconds()
 		for x in seconds:
@@ -1158,11 +1167,16 @@ func _refresh(save: bool = true) -> void:
 				targets.append(x)
 	elif _drag_from >= 0:
 		var dm: Skirmish.MechState = sk.mechs[_drag_from]
-		var f := sk.spend_face(dm)   # the charged form when it goes out charged
+		var f := sk.spend_face(dm)   # the charged form when it goes out charged, the form its Charges pick
+		if f != null and f.lights:
+			aims = sk.light_aims()
+			if _drag_over is Vector2i:
+				aimed = sk.light_wave(_drag_over)
 		if f != null and f.is_attack():
 			targets = sk.targets_for_face(dm, f)
 		elif f != null and f.on_machines():
 			support = sk.machine_targets_for(dm, sk.entry_in_use(dm, f))
+	_show_lights(aimed)
 
 	var pairs: Array = []   # [left view, right view, left foe, right foe]: the twin slots shown this refresh
 	for col in range(sk.columns):
@@ -1224,8 +1238,8 @@ func _refresh(save: bool = true) -> void:
 				v.intent = ""
 				v.intent_kind = ""
 				v.statuses = []
-				# A slot a pending Swap may move its foe into.
-				v.highlight = seconds.has(Vector2i(rank, col))
+				# A slot a pending Swap may move its foe into, or the lights in hand may be aimed at.
+				v.highlight = seconds.has(Vector2i(rank, col)) or aims.has(Vector2i(rank, col))
 				v.dead = false
 				v.sprite = null
 				_settle(v)   # a hit still playing on the foe that stood here would end at full brightness
@@ -1277,13 +1291,12 @@ func _refresh(save: bool = true) -> void:
 			var held: Array = _shown_gauges[i]
 			v.bars[0] = [int(held[0]), ms.unit.shield_max, Palette.SHIELD, int(held[0])]
 			v.bars[1] = [int(held[1]), ms.unit.hull_max, Palette.HULL, int(held[1])]
-		# The Muster (the Swallowtail's, 21 October): a filling gauge under the heat, a notch a
-		# charge, the points it holds against its cap.
-		var rule := Effects.muster_rule(ms.unit)
-		if not rule.is_empty():
-			var per := maxi(1, int(rule.get("value", 30)))
-			var held := Effects.stacks_of(ms.unit, "muster")
-			v.bars.append([held, per * maxi(1, int(rule.get("cap", 3))), Palette.SELECT, held, per])
+		# The Charges it banks (the Swallowtail's Muster, 21 October; the siege battery's Power, Ryan, 29
+		# November: "two separate segments on its resource bar"): a filling gauge under the heat, a
+		# notch a Charge, the points it holds against its cap.
+		var gauge := Skirmish.charge_gauge(ms)
+		if not gauge.is_empty():
+			v.bars.append([int(gauge[0]), int(gauge[1]), Palette.SELECT, int(gauge[0]), int(gauge[2])])
 		# The magazine (the Musk Ox's, 21 October): a bar under the heat, a notch an ammo, the
 		# dragged gun's price pending on it.
 		if ms.ammo_max > 0:
@@ -1307,8 +1320,8 @@ func _refresh(save: bool = true) -> void:
 		v.store = []
 		for id in Effects.STATUS.keys():
 			var cap := Effects.store_cap(ms.unit, str(id)) if (Effects.STATUS[id].get("tags", []) as Array).has("store") else 0
-			if cap <= 0:
-				continue
+			if cap <= 0 or int(Effects.STATUS[id].get("step", 0)) > 0:
+				continue   # a store banked in Charges is the charge gauge above (Power), never cells
 			var glows := bool(Effects.STATUS[id].get("glows_full", false))
 			v.store = [cap if glows and RECOIL_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
 			break
@@ -1320,7 +1333,7 @@ func _refresh(save: bool = true) -> void:
 		var d := _dice[i]
 		# A locked piece goes out charged whenever a muster pays and it has somewhere to land
 		# (the Swallowtail's, Ryan, 22 October): the die shows the form that will happen.
-		d.charged = not ms.assigned and sk.charge_lands(ms)
+		d.charged = not ms.assigned and (sk.charge_lands(ms) or Skirmish.charges_held(ms, ms.face()) > 0)   # a piece at a level of its Charges too (the siege battery's gun)
 		# The die in hand stays in its tray and shows what it will deal where it is aimed (22
 		# November: the finger covered a die carried under it): over a foe it may strike, its
 		# missing hull, a status on it, its armour and the keywords its rank grants (10 October),
@@ -1931,6 +1944,11 @@ func _foe_rows(foe: Foe) -> Array:
 	var sap := Effects.stacks_of(foe, "sapped")
 	if sap > 0:
 		rows.append(status_row("sapped", "sap", "-%d" % sap, stack_named("Sapped", "sapped", sap), _foe_chip_colour("sapped")))
+	var shocks := Effects.stacks_of(foe, "aftershocked")
+	if shocks > 0:
+		# Aftershock (the siege battery's lights' rider, 30 November): the trace with its stacks, each a
+		# weapon's hit bringing another of its number.
+		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), stack_named(str(Effects.status_name("aftershocked")), "aftershocked", shocks), _foe_chip_colour("aftershocked")))
 	var gas := Effects.stacks_of(foe, "gassed")
 	if gas > 0:
 		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
@@ -3114,6 +3132,9 @@ static func _same_target(a, b) -> bool:
 ## What sits under a global point: a Foe, an empty slot as Vector2i(rank, column) (a Swap's
 ## second target), a MechState, or null.
 func _drop_target_at(global_pos: Vector2):
+	var hand := _die_in_hand()
+	if hand != null and sk.spend_face(hand) != null and sk.spend_face(hand).lights:
+		return _slot_at(global_pos)   # the lights aim at a slot, whatever stands in it (the siege battery's)
 	for v in _view_foe.keys():
 		if v.visible and v.get_global_rect().has_point(global_pos):
 			return _view_foe[v]
@@ -3126,6 +3147,41 @@ func _drop_target_at(global_pos: Vector2):
 		if _mech_views[j].get_global_rect().has_point(global_pos):
 			return sk.mechs[j]
 	return null
+
+
+## A slot's rect in global coordinates, whatever stands in it: where its views are laid (the lights
+## stand over it, LightsLayer).
+func _slot_global_rect(rank: int, col: int) -> Rect2:
+	return get_global_transform() * Rect2(Vector2(_rank_x(rank, col) - SLOT_SIZE.x * 0.5, FRONT_Y if rank == 0 else BACK_Y), SLOT_SIZE)
+
+
+## The slot under a global point, a Sprite's or an empty one; null off the formation.
+func _slot_at(global_pos: Vector2):
+	for rank in range(2):
+		for col in range(sk.columns):
+			if _slot_global_rect(rank, col).has_point(global_pos):
+				return Vector2i(rank, col)
+	return null
+
+
+## The siege battery's barrels lowered once its lights have fired (LIGHTS_FORM keyed off).
+func _lower_barrels(i: int) -> void:
+	if i < _mech_3d.size() and _mech_3d[i] != null:
+		_mech_3d[i].key_form(LIGHTS_FORM, false)
+
+
+## The lights standing over the slots and the wave the die in hand is held over (LightsLayer). While the
+## enemy's turn replays, the layer keeps what it shows: the fight has burst them already, and the
+## replay's last beat bursts them on screen (_play_bursts).
+func _show_lights(aimed: Array[Vector2i]) -> void:
+	if _lights == null or (_replay_shade != null and _replay_shade.visible):
+		return
+	var lit: Array[Vector2i] = []
+	for rec in sk.lights:
+		for s in rec["slots"]:
+			if not lit.has(s):
+				lit.append(s)
+	_lights.show_lights(lit, aimed)
 
 
 ## A foe's blow this big or bigger lands as its family's heavy blow (a placeholder, like
@@ -3223,6 +3279,10 @@ func _heat_hook(before: Array) -> String:
 ##     (the damage applied), or after the death on a kill.
 ## The die that wins the fight has none of her.
 const BLOW_AT := 0.08
+const LIGHTS_FLASH := 0.15   # seconds into the round's end before the first light bursts, the replay's last beat
+const BURST_SPAN := 1.8      # seconds the replay holds for the lights' burst before the round turns over (a placeholder, judged running)
+const LIGHTS_FORM := "lights_up"   # the siege battery's model's form for the lights: its four barrels raised (Ryan, 30 November: "just raise the 4 barrels as part of the animation")
+const LIGHTS_RAISE := 0.5    # seconds its barrels take to raise before they fire
 const AIM_HOLD := 0.35       # a machine that turned to fire holds its aim this long past the blow's landing
 const PRE_LINE_AT := 0.1     # her line, just after the die's own sound
 const PRE_FIRE := 0.85       # the weapon, this far through her line
@@ -3356,6 +3416,23 @@ func _use_die(i: int, target, second = null) -> bool:
 				continue
 			_attack_at(fire_at - BLOW_AT + _beat(beats, k), _mech_views[i], _view_struck(blows, k, was, tv), ranged, BLOW_AT + Sound.lands(blow), cid, wind > 0.0)
 			Sound.play_after(fire_at + _beat(beats, k), blow, 0.0 if k == 0 else -3.0)
+	elif ok and target is Vector2i and spent != null:
+		# The lights (the siege battery's gun at two Charges): its barrels raise and all four fire, the
+		# turrets aimed up over the foes, and the lights stand over their slots as the shot lands
+		# (LightsLayer.hold), to burst as the round ends.
+		var cid := spent.component
+		var raised := i < _mech_3d.size() and _mech_3d[i] != null and is_inside_tree() and _mech_3d[i].key_form(LIGHTS_FORM, true)
+		if raised:
+			fire_at += LIGHTS_RAISE
+		_attack_at(fire_at - BLOW_AT, _mech_views[i], null, true, BLOW_AT + Sound.lands(blow), cid)
+		Sound.play_after(fire_at, blow, 0.0)
+		landed = fire_at + Sound.lands(blow)
+		if _lights != null:
+			_lights.hold(sk.light_wave(target), landed)
+		if raised:
+			var lower := create_tween()
+			lower.tween_interval(landed + 0.6)
+			lower.tween_callback(_lower_barrels.bind(i))
 	elif ok and spent != null:
 		var vent := spent.kind == Face.Kind.VENT
 		var effect := "vent" if vent else blow
@@ -3521,8 +3598,9 @@ func _attack_at(t: float, attacker: UnitView, aimed, ranged: bool, lands: float 
 ## The spend's blows, landing (the spend's doc above): a stand-in for every foe it killed, then
 ## every blow at its strike's beat, every death at its killing blow, every last act after its
 ## foe's death, and the gauges let go after the last. Returns Foe -> when each killed foe dies.
-## Off the tree it all lands at once (the gauges already read the fight).
-func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_before: Dictionary) -> Dictionary:
+## Off the tree it all lands at once (the gauges already read the fight). `acts`, the last acts the
+## kills brought: the spend's (the fight's last_acts) unless the caller gives a burst's.
+func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_before: Dictionary, acts = null) -> Dictionary:
 	var deaths := {}
 	var last := landed
 	# The death check (Ryan, 7 November: "check death(s)" once the hits
@@ -3561,7 +3639,7 @@ func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_b
 	for foe in dead:
 		events.append([float(deaths[foe]) + 0.01, _stand_in_dies.bind(foe)])
 		last = maxf(last, float(deaths[foe]))
-	for act in sk.last_acts:
+	for act in (acts if acts != null else sk.last_acts):
 		var at := float(deaths.get(act["foe"], last)) + 0.35
 		events.append([at, _land_last_act.bind(act)])
 		last = maxf(last, at)
@@ -3935,12 +4013,16 @@ func _hit_debug() -> void:
 ## mech's shield and hull as they stand, for the gauges to wind back to.
 func _before_enemy_turn() -> Dictionary:
 	var views: Dictionary = {}
+	var looks: Dictionary = {}   # each foe's view, look and place, for a stand-in where the lights' burst kills it (_play_bursts)
 	for foe in sk.field_foes():
-		views[foe] = _foe_view_for(foe)
+		var fv := _foe_view_for(foe)
+		views[foe] = fv
+		if fv != null:
+			looks[foe] = [fv, fv.look(), _home.get(fv, fv.position)]
 	var gauges: Array = []
 	for ms in sk.mechs:
 		gauges.append([ms.unit.shield, ms.unit.hull])
-	return {"views": views, "gauges": gauges}
+	return {"views": views, "looks": looks, "gauges": gauges}
 
 
 ## Seconds between the enemy's blows: the ENEMY PACE setting divides the beat, so its top
@@ -3961,7 +4043,7 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	for st in steps:
 		if not (st["blow"] as Array).is_empty():
 			hits.append(st["blow"])
-	if not is_inside_tree() or (steps.is_empty() and sk.overheats.is_empty() and sk.ablations.is_empty()):
+	if not is_inside_tree() or (steps.is_empty() and sk.overheats.is_empty() and sk.ablations.is_empty() and sk.light_bursts.is_empty()):
 		then.call()
 		return
 	for st in steps:
@@ -4040,12 +4122,47 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	for d in deaths:
 		tw.tween_callback(_land_death.bind(d[0], d[1]))
 		tw.tween_interval(Sound.death_span(d[1]))
+	# The round's end: the siege battery's lights burst after the foes' turn (Skirmish._burst_lights).
+	if not sk.light_bursts.is_empty():
+		tw.tween_callback(_play_bursts.bind(before))
+		tw.tween_interval(BURST_SPAN)
 	tw.tween_interval(0.25)
 	tw.tween_callback(func() -> void:
 		_replay_shade.visible = false
 		_drain_landed = 0   # the next round's own note takes over: what the drains took of it (Skirmish.drained)
 		_drain_pending = 0
 		then.call())
+
+
+## The lights' burst as the round ends (Skirmish.light_bursts), the replay's last beat: each light
+## flares on its slot as its hits land, a light a strike (LightsLayer.burst), and the hits land on
+## the Sprites as a spend's do, their numbers rising and the felled dying from the look they had before
+## the foes' turn (_land_blows), the last acts their falls bring after them.
+func _play_bursts(before: Dictionary) -> void:
+	var blows: Array = []
+	var acts: Array = []
+	for rec in sk.light_bursts:
+		blows.append_array(rec["blows"])
+		acts.append_array(rec["acts"])
+		var slots: Array = rec["slots"]
+		for k in range(slots.size()):
+			var at := LIGHTS_FLASH + _beat(_beats(rec["blows"]), k) - 0.08
+			if _lights != null:
+				_lights.burst([slots[k]] as Array[Vector2i], at)
+			Sound.play_after(at, "w_barrel", -3.0 - 1.5 * k)   # each light's report as it bursts, the heavy gun's (no burst recipe of its own yet)
+	var was: Dictionary = before.get("looks", {})
+	var hp_before := {}
+	for b in blows:
+		var foe: Foe = b["foe"]
+		if not hp_before.has(foe):
+			hp_before[foe] = int(b["hp"]) + int(b["taken"])   # its first hit of the burst: what it had before
+	var dead: Array = []
+	for foe in hp_before.keys():
+		if not foe.alive() and was.has(foe):
+			dead.append(foe)
+		elif foe.alive():
+			_shown_hp[foe] = int(hp_before[foe])
+	_land_blows(blows, LIGHTS_FLASH, was, dead, hp_before, acts)
 
 
 ## The enemy's turn as the replay plays it, in the order it happened: every blow (with the

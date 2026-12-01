@@ -447,6 +447,16 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				var a := -PI * 0.5 + i * TAU / 6.0
 				var dir := Vector2(cos(a), sin(a))
 				ci.draw_line(hit + dir * s * 0.16, hit + dir * s * 0.45, color, width)
+		"aftershock":
+			# Aftershock (the siege battery's lights' rider, Ryan, 30 November: a hit bringing another): a
+			# seismograph's trace, flat, a jolt and a smaller one after it, over the ground's line, so it
+			# parts from Brittle's burst, Shock's bolt and the Sonic Needle's spike by its shape.
+			ci.draw_polyline(PackedVector2Array([
+				c + Vector2(-s * 0.95, s * 0.1), c + Vector2(-s * 0.5, s * 0.1), c + Vector2(-s * 0.3, -s * 0.85),
+				c + Vector2(-s * 0.05, s * 0.75), c + Vector2(s * 0.15, s * 0.1), c + Vector2(s * 0.3, -s * 0.4),
+				c + Vector2(s * 0.48, s * 0.45), c + Vector2(s * 0.62, s * 0.1), c + Vector2(s * 0.95, s * 0.1),
+			]), color, width)
+			ci.draw_line(c + Vector2(-s * 0.95, s * 0.95), c + Vector2(s * 0.95, s * 0.95), color, width * 0.8)
 		"brittle":
 			# An airburst: a small shell ring and the dashes of shrapnel thrown off it (Brittle,
 			# 21 October). Ablating's flame is a closed shape; this one is open, so the two part

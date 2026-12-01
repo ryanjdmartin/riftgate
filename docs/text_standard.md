@@ -133,7 +133,8 @@ rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24
 defeated, Reboot, Shield Broken, Hull Damaged,
 Skirmish Start, When it would gain X, When X would be reduced, At N stacks (a count run down
 included: "At 0 stacks:"), X as X is gained
-(Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
+(Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, Buffed (a buff its carrier gains,
+his of 30 November: "Commits a die can change to "Buffed:""), and a grant's block,
 "X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
 is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). A status
 that names no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be

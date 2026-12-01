@@ -32,7 +32,8 @@ END = "<!-- bible-tables:end -->"
 COMPONENT_KEYWORDS = {"ablate": [("ablating", "foe")], "shock": [("shocked", "foe")],
                       "suppress": [("suppressed", "foe"), ("numbed", "foe")],
                       "cryo": [("cryoed", "foe")], "brittle": [("brittled", "foe")], "expose": [("exposure", "foe")],
-                      "sap": [("sapped", "foe")], "invert": [("inverted_polarity", "foe")], "volatile_gas": [("gassed", "foe")]}
+                      "sap": [("sapped", "foe")], "invert": [("inverted_polarity", "foe")], "volatile_gas": [("gassed", "foe")],
+                      "aftershock": [("aftershocked", "foe")]}   # the siege battery's lights' rider (30 November)
 FACE_FIELDS = {"braces": "braced", "turns_die": "changed_over",   # the Changeover's turn to the other battery
                "holds_all": "essence_flare"}   # the Quintessence Tap's hold on Empowered, a buff on its machine (Essence Flare, 15 November)
 FACE_FIELDS_ON_FOES = {"webs": ["webbed", "suppressed", "numbed"]}   # the Web Bomb's own rule; the Syrinx Drone's status went with the slot mines (9 November), the Contractor's Expose is its keyword
@@ -80,6 +81,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            ("brace_property", "Braces (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("braces", 0)) > 0),
            ("swap", "Swap (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("swaps"))),
            ("webbed", "Web Bomb", lambda f: bool(f.get("webs"))),   # the piece's own rule: the mark it leaves says it
+           ("lights", "The lights (its piece's own rule, in line, no term)", lambda f: bool(f.get("lights"))),   # the siege battery's Siege Guns at two Charges (30 November)
            ("gather", "Gather (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("gathers_mines"))),
            ("detonate", "Detonate (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("detonates"))),
            # The Petrels' locked pieces (built 30 October).
@@ -186,6 +188,22 @@ def tally(words):
                     t.grant(status, on, clabel, how, planned, who=who)
             if charged.get("status"):
                 t.grant(charged["status"], "machine", clabel, how, planned, who=who)
+        # A piece's forms by Charge (the siege battery's Siege Guns, 30 November): each level carries
+        # its own keywords and rules beside the piece's own, one count a piece whichever form carries it.
+        seen = set(f.get("keywords") or [])
+        printed = {key for key, _, test in PRINTED if test(f)}
+        for n, lv in enumerate(f.get("levels") or [], start=1):
+            llabel = c["name"] + " at %d Charge%s" % (n, "" if n == 1 else "s") + (" (%s's)" % machines if machines else "")
+            for k in lv.get("keywords") or []:
+                if k not in seen:
+                    t.count(k, how, planned)
+                    seen.add(k)
+                for status, on in COMPONENT_KEYWORDS.get(k, []):
+                    t.grant(status, on, llabel, how, planned, who=who)
+            for key, _, test in PRINTED:
+                if test(lv) and key not in printed:
+                    t.count(key, how, planned)
+                    printed.add(key)
 
     def passive(p, label, how, who):
         planned = (p or {}).get("status", "implemented") != "implemented"

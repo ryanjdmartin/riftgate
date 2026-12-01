@@ -34,8 +34,8 @@ enum Outcome { NONE, VICTORY, DEFEAT }   # a fight ends in the foes' fall or the
 ## How a spend at a foe pays for its hits (_pay_hits), the caller's to say: the firer's gauge takes
 ## the heat the pipeline makes of them (HEAT); a forging machine's gun paid ammo before it fired,
 ## and only a foe's debuff still heats it (AMMO: the Musk Ox's Desublimation Forge, the salvo's
-## magazine); a passed turn's release fires its heat as its shots and pays none of its own (FREE:
-## the Whip Scorpion's). Passed as an `int`, as every enum here is (CLAUDE.md).
+## magazine); a burst of lights paid its heat and its vent as it fired, so its hits pay neither
+## (FREE: the siege battery's, _burst_lights). Passed as an `int`, as every enum here is (CLAUDE.md).
 enum Pays { HEAT, AMMO, FREE }
 
 const SQUAD_SPOTS := 4   # the squad's spots across the floor, one under each of the foes' columns (the screen draws them)
@@ -131,7 +131,7 @@ class MechState:
 ## and a needle's bolt fires on what stands as its needle lands: the passives' lays (the Ambush's
 ## Vitriol, the needles), each keyword that lays its status (its number in stacks, or one), the stun,
 ## the Web Bomb's web, the Harpoon's pin and Purge. A Ward turns every one of them away (_lay).
-const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "invert", "brittle", "volatile_gas", "pin", "dispel", "shock", "expose"]
+const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "invert", "brittle", "volatile_gas", "aftershock", "pin", "dispel", "shock", "expose"]
 
 
 ## The machines whose Enforcer struck as the last round ended (Peacekeeper II, _enforcers_round_end),
@@ -206,6 +206,16 @@ var dealt: Array[Foe] = []   # the foes dealt to the fight before it begins (add
 ## that regrows should leave it's corpse in place, to make it clear"; "How on earth would that
 ## spot ever get filled?"): Vector2i(rank, column) -> the fallen part. Nothing steps into it.
 var corpses: Dictionary = {}
+## The lights standing over the enemy's slots (the siege battery's gun at two Charges, Ryan, 30
+## November): a record a use, laid order, {mech: its machine's place in the squad, slots: the lit
+## Vector2i(rank, column), face: the form it fired as content writes one, with its slot's fields
+## (component, fixed, tags), fired: every modifier its machine carried as it fired, as SaveGame writes
+## them}, each bursting as the round ends (_burst_lights). A light is its slot's, whatever stands in it
+## then.
+var lights: Array = []
+## The lights' last burst, for the screen as the round ends: a record a use {mech, slots, blows: its
+## hits as spend_blows records them, acts: the last acts its kills brought, as last_acts does}.
+var light_bursts: Array = []
 var round: int = 0
 var rerolls_left: int = 0
 var state: int = State.SETUP
@@ -255,7 +265,7 @@ var _round_over := false
 ## November: a shift "should only happen on the players turn"): none is drawn again, and no stun
 ## reads as freed, the cleanse itself lifting it.
 var _foes_turn := false
-## The machine whose spend, or whose passed turn's release, is under way: the one that makes
+## The machine whose spend, or whose lights' burst, is under way: the one that makes
 ## the kills its death check clears, as the kill trigger reads them (_after_kills). Null
 ## outside one: a tick's kill, a Mine blowing in the enemy's turn and a foe's own burst are
 ## nobody's. A fall's curse lands on it (_last_act).
@@ -1163,6 +1173,24 @@ static func cryo_cool() -> int:
 	return Effects.status_value("cryoed", "cool_hitter")
 
 
+## Aftershock's hit (the siege battery's lights' rider, Ryan, 30 November: "Hit By Weapon: Take
+## another hit equal to 2 damage per stack of Aftershock"): a weapon's hit on a Sprite carrying it
+## brings another, its status's own number a stack, a hit no use makes (_land_plain: its Brittle, a
+## Barrier and its Armour meet it, no Shock read), so it sets off nothing a weapon's hit does, its own
+## Aftershock, a Shock or a Cryo; its stacks stand until its turn ends. Recorded in `strike`, the hit's.
+func _aftershock(foe: Foe, strike: int) -> void:
+	var n := aftershock_hit(foe)
+	if n > 0:
+		var taken := _land_plain(foe, n, strike, "aftershock")
+		log.append(Templates.say("log.change", {"name": foe.display_name, "result": Templates.say("log.hp_loss", {"n": taken}), "cause": str(Effects.status_name("aftershocked"))}))
+
+
+## What a weapon's hit on this Sprite brings by its Aftershock: its stacks times the status's own
+## number (two), before the Sprite's own reads; nought with none. The hit and the bot read it here.
+static func aftershock_hit(foe: Foe) -> int:
+	return Effects.stacks_of(foe, "aftershocked") * Effects.status_value("aftershocked", "aftershock") if foe != null else 0
+
+
 ## What spending the entry showing costs its owner as a volatile component (the Arsenal's
 ## keyword, 28 September): hull straight away, past shield and armour, whatever the
 ## component does. Nothing for a die already spent or an entry that is not volatile. A Phased
@@ -1485,12 +1513,25 @@ func _shape_switched(ms: MechState, shape: int) -> void:
 			log.append(Templates.say("log.shape_switch", {"name": ms.unit.display_name, "status": str(Effects.status_name(sid)), "n": Effects.stacks_of(ms.unit, sid)}))
 
 
-## The entry as it would be spent: its charged form whenever it goes out charged, else itself.
+## The entry as it would be spent: a piece with levels as the form of the Charges its store holds
+## (the siege battery's gun: it fires at every level, so its form is the level's whatever stands
+## where it is aimed), a charged form whenever it goes out charged, else itself.
 func spend_face(ms: MechState) -> Face:
 	var f := ms.face()
+	if f != null and not f.levels.is_empty():
+		return f.level_form(charges_held(ms, f))
 	if charge_lands(ms):
 		return f.charged_form()
 	return f
+
+
+## The Charges that pick a piece's form and that its use spends: every whole Charge its store holds
+## (Ryan, 30 November: "Each charge level fundamentally changes the gun and consumes all charge"),
+## nought for a piece with no levels.
+static func charges_held(ms: MechState, f: Face) -> int:
+	if ms == null or f == null or f.levels.is_empty():
+		return 0
+	return Effects.charges_of(ms.unit, f.level_store)
 
 
 ## Is this foe out of `by`'s reach right now, `by` the unit that lands the thing asked about: a
@@ -2437,7 +2478,7 @@ func _reroll(mech_indices: Array) -> bool:
 ## One die rerolled: never the same entry. A stepping die steps (a reroll is a roll); a folded
 ## die (the Clydesdale's) rerolls among its live entries, the battery up and its fixed pieces.
 func _reroll_die(ms: MechState) -> void:
-	_rolled()
+	_rolled(ms)
 	ms.face_index = _step(ms) if Effects.steps_die(ms.unit) else ms.die.reroll_among(rng, Effects.live_entries(ms.unit, ms.die), ms.face_index)
 
 
@@ -2448,7 +2489,7 @@ func _reroll_die(ms: MechState) -> void:
 func _roll(ms: MechState) -> int:
 	if previewing:
 		return ms.face_index   # the copy's die keeps its entry: a roll is never promised
-	_rolled()
+	_rolled(ms)
 	if ms.face_index >= 0 and Effects.steps_die(ms.unit):
 		return _step(ms)
 	return ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
@@ -2546,13 +2587,16 @@ func can_assign(mech_index: int, target) -> bool:
 	return _may_land(ms, raw, entry_in_use(ms, raw), target)
 
 
-## Where entry `f` (as used; `raw` as printed) may land now: the foes its machine may spend a
-## weapon or a debuff on (targets_for_face); the machines a buff may go to, its own among them where
-## its chip allows (machine_targets_for; an Integrated shield or vent, which the engine still runs
-## for the two pieces that are one, lands as a buff does); nowhere for a blank. The one list of a
-## spend's legality, asked whether it holds the target in hand (_may_land) and whether it holds any
-## (can_spend).
+## Where entry `f` (as used; `raw` as printed) may land now: the slots the lights may aim at, a
+## Sprite's or an empty one (light_aims, the siege battery's); the foes its machine may spend any
+## other weapon or debuff on (targets_for_face); the machines a buff may go to, its own among them
+## where its chip allows (machine_targets_for; an Integrated shield or vent, which the engine still
+## runs for the two pieces that are one, lands as a buff does); nowhere for a blank. The one list
+## of a spend's legality, asked whether it holds the target in hand (_may_land) and whether it
+## holds any (can_spend).
 func landing_targets(ms: MechState, raw: Face, f: Face) -> Array:
+	if f.lights:
+		return light_aims()
 	if f.is_attack():
 		return targets_for_face(ms, raw)
 	if f.on_machines():
@@ -2560,11 +2604,11 @@ func landing_targets(ms: MechState, raw: Face, f: Face) -> Array:
 	return []
 
 
-## Whether entry `f` may land on `target` now (landing_targets): a foe for a weapon or a debuff; a
-## machine for a buff, itself when none is named. The one check, asked by can_assign for the
-## screen's drag and by the use's commit before it acts.
+## Whether entry `f` may land on `target` now (landing_targets): a slot for the lights, a foe for
+## any other weapon or debuff; a machine for a buff, itself when none is named. The one check,
+## asked by can_assign for the screen's drag and by the use's commit before it acts.
 func _may_land(ms: MechState, raw: Face, f: Face, target) -> bool:
-	if f.is_attack() and not target is Foe:
+	if f.is_attack() and not (target is Vector2i if f.lights else target is Foe):
 		return false
 	if f.on_machines() and not target is MechState:
 		target = ms
@@ -2668,7 +2712,7 @@ class Use:
 	var index: int = -1          # the machine's place in the squad
 	var ms: MechState
 	var at: int = -1             # the die entry used: the last used component once it resolves (Spitter I's carry)
-	var printed: Face            # the entry as printed, or its charged form where a muster pays for it
+	var printed: Face            # the entry as printed, the form its Charges pick, or its charged form where a muster pays for it
 	var entry: Face              # the entry as used over its target (Skirmish.entry_in_use)
 	var target = null            # a Sprite, a Frame, or nothing
 	var second = null            # a Swap's second target
@@ -2677,8 +2721,8 @@ class Use:
 	var advance: int = -1        # the Negentropy Spinner's count as it is used: what its own Resolve adds moves it nothing
 	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Needletail's), read before the use
 	var spent_kind: int = 0      # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none
-	var charged := false         # a muster pays for its charged form (the Swallowtail's)
-	var price: int = 0           # the charges that form costs
+	var charged := false         # Charges pay for its form: a muster's for a charged form (the Swallowtail's), its store's for a level (the siege battery's)
+	var price: int = 0           # the Charges that form costs
 	var killed: int = 0          # the Sprites its hits killed, arcs and spills included (a kill trigger)
 	var wrecked := false         # its own price wrecked its machine: it acts no further
 
@@ -2718,14 +2762,19 @@ func _commit(mech_index: int, target, second) -> Use:
 	use.at = ms.face_index
 	use.target = target
 	use.second = second
-	use.price = f.charge_price()
-	use.charged = charge_lands(ms)
-	var raw := spend_face(ms)   # the entry as used, its charged form when a muster pays for it
+	var store := charge_store(ms, f)   # the store its Charges come from: a piece's levels' (Power), a muster's
+	if not f.levels.is_empty():
+		use.price = charges_held(ms, f)   # every Charge it holds, the form theirs (the siege battery's gun)
+		use.charged = use.price > 0
+	else:
+		use.price = f.charge_price()
+		use.charged = charge_lands(ms)
+	var raw := spend_face(ms)   # the entry as used: the form its Charges pick, its charged form when a muster pays for it
 	use.printed = raw
 	f = raw
 	use.turn = turn_entries(ms, f)
 	use.spent_kind = _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0
-	f = entry_in_use(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries
+	f = entry_in_use(ms, raw, null if raw.lights else target)   # the entry as this machine's passives make it, over the foe it is aimed at (the lights aim at a slot, no foe), with what its last use carries
 	use.entry = f
 	use.shape = shot_shape(f, target)
 	use.once = Effects.once_taken(ms.unit, f, target if target is Foe else null)
@@ -2784,10 +2833,40 @@ func _commit(mech_index: int, target, second) -> Use:
 			use.wrecked = true
 			return use
 	if charged:
-		# The muster spent (the Swallowtail's): the charged form's price, a charge a muster.
-		Effects.spend_stacks(ms.unit, "muster", price * maxi(1, int(Effects.muster_rule(ms.unit).get("value", 30))))
-		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": price, "status": str(Effects.status_name("muster"))})}))
+		# The Charges spent: a muster's for a charged form (the Swallowtail's), every Charge for a form
+		# its levels pick (the siege battery's gun), the points toward the next one kept. The log
+		# counts each store in its own unit: a muster a Muster, Power its points.
+		var points := price * int(store[1])
+		Effects.spend_stacks(ms.unit, str(store[0]), points)
+		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": price if str(store[0]) == "muster" else points, "status": str(Effects.status_name(str(store[0])))})}))
 	return use
+
+
+## The Charges a machine banks toward its pieces' forms as its gauge shows them (the Swallowtail's
+## Muster; the siege battery's Power, Ryan, 29 November: "two separate segments on its resource bar"):
+## [points held, points at its cap, points a Charge], a notch a Charge; empty for a machine that banks
+## none.
+static func charge_gauge(ms: MechState) -> Array:
+	var rule := Effects.muster_rule(ms.unit)
+	if not rule.is_empty():
+		var per := maxi(1, int(rule.get("value", 30)))
+		return [Effects.stacks_of(ms.unit, "muster"), per * maxi(1, int(rule.get("cap", 3))), per]
+	for id in Effects.STATUS.keys():
+		var step := int(Effects.STATUS[id].get("step", 0))
+		if step > 0 and (Effects.STATUS[id].get("tags", []) as Array).has("store"):
+			var cap := Effects.store_cap(ms.unit, str(id))
+			if cap > 0:
+				return [Effects.stacks_of(ms.unit, str(id)), cap, step]
+	return []
+
+
+## The store a piece's Charges come from and the points a Charge is: its levels' store and its step
+## (the siege battery's Power), else the machine's Muster at its rule's points (the
+## Swallowtail's).
+static func charge_store(ms: MechState, f: Face) -> Array:
+	if f != null and not f.levels.is_empty():
+		return [f.level_store, maxi(1, int(Effects.STATUS.get(f.level_store, {}).get("step", 1)))]
+	return ["muster", maxi(1, int(Effects.muster_rule(ms.unit).get("value", 30)))]
 
 
 ## The use's effect: a shield's, a vent's or a buff's on the machines it lands on, or the hits of one
@@ -2944,7 +3023,9 @@ func _take_effect(use: Use) -> void:
 				_self_grants(ms, f, 0)
 		Face.Kind.ATTACK:
 			var kills_before := team_kills   # the use's kills are counted at its death check (is_kill)
-			if target != null:
+			if f.lights:
+				_lay_lights(use)   # its hits wait for the round's end (_burst_lights)
+			elif target != null:
 				# A Mine laid, the gather, the detonation and the Swap land in the rider phase,
 				# before the death check, on a target the hit felled too (_spend_at).
 				_spend_at(mech_index, ms, f, target, second)
@@ -2966,51 +3047,8 @@ func _resolve(use: Use) -> void:
 	var once := use.once
 	var shape := use.shape
 	var used_index := use.at
-	if f.kind == Face.Kind.ATTACK:
-		# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
-		# Supercooled, which rode it as its keywords (Effects.effective_face); a salvo is one
-		# fire, and equipment spends nothing.
-		if f.is_weapon():
-			_spend_primers(ms)
-		_after_kills(ms, killed)
-		# The Spindrift Salvo's kill rider (the Giant Petrel's, Ryan's go of 21 October; built 30
-		# October): a spend that kills gives the team its rerolls this round, banked if unspent.
-		if f.kill_rerolls > 0 and killed > 0:
-			rerolls_left += f.kill_rerolls
-			log.append(Templates.say("log.kill_rerolls", {"name": ms.unit.display_name, "n": f.kill_rerolls}))
-		# What the spend lays on its own spender (the Storm Petrel's lure and its branches, 17
-		# November: Hardened for each foe it reached, Charged): after the primers, so a weapon
-		# that grants Charged never spends the stack it has just laid.
-		if not f.self_statuses.is_empty() and target is Foe and ms.alive():
-			_self_grants(ms, f, _reached_last)
-		# A weapon's use takes the machine's Spun Up whole, equipment leaving it (Ryan, 26 October:
-		# "Spun up only interacts with damage"), unless a use that kills keeps it where a branch says
-		# so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill: Restore Spun Up
-		# if consumed").
-		if f.is_weapon() and Effects.has(ms.unit, "spun_up"):
-			if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
-				log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
-			elif Effects.remove(ms.unit, "spun_up"):
-				log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
-		if f.is_weapon() and Effects.remove(ms.unit, "juggernaut"):
-			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("juggernaut"))}))
-		# What waits on the next weapon fired goes with it, every strike of its spend having had it
-		# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
-		# buffs and the Parry's return.
-		if f.is_weapon():
-			for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
-				if Effects.remove(ms.unit, id):
-					log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
-		# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
-		# spends that carry its rider, his answer that day): every weapon and equipment spent at a
-		# foe takes its next form up, a Rapid second spend riding the form after.
-		if target != null and ms.alive():
-			_turn_offhand(ms)
-		# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
-		# November): once the use is done, to its target still standing; a target the use felled
-		# leaves it where it was.
-		if target is Foe and ms.alive():
-			_move_drone(ms, f, target)
+	if f.kind == Face.Kind.ATTACK and not f.lights:
+		_attack_resolve(ms, f, target, killed)   # the lights' hits and their Resolve wait for the round's end (_burst_lights)
 	_holding_returns = false
 	_killer = null
 	_release_returns()   # the spend is done with the field: what its kills bring back stands now
@@ -3069,6 +3107,67 @@ func _resolve(use: Use) -> void:
 		_reboot_now(ms, Templates.say("log.reboot_fired", {"piece": _piece_name(ms, raw.component)}))
 	for m in mechs:
 		_rage_cooled(m)
+
+
+## A weapon's or a debuff's Resolve once its hits are done: the primers it spends, its kills and the
+## reroll they bring, what it lays on its own machine, what a weapon's use takes (Spun Up, the
+## Juggernaut Drive, what waits on the next weapon), the offhand's turn and the Enforcer's move. The
+## lights split it: the shot spends as it fires, and the burst's kills bring theirs as the round ends.
+func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
+	# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
+	# Supercooled, which rode it as its keywords (Effects.effective_face); a salvo is one
+	# fire, and equipment spends nothing.
+	if f.is_weapon():
+		_spend_primers(ms)
+	_kills_bring(ms, f, killed)
+	# What the spend lays on its own spender (the Storm Petrel's lure and its branches, 17
+	# November: Hardened for each foe it reached, Charged): after the primers, so a weapon
+	# that grants Charged never spends the stack it has just laid.
+	if not f.self_statuses.is_empty() and target is Foe and ms.alive():
+		_self_grants(ms, f, _reached_last)
+	_spend_with_weapon(ms, f, killed)
+	# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
+	# spends that carry its rider, his answer that day): every weapon and equipment spent at a
+	# foe takes its next form up, a Rapid second spend riding the form after.
+	if target != null and ms.alive():
+		_turn_offhand(ms)
+	# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
+	# November): once the use is done, to its target still standing; a target the use felled
+	# leaves it where it was.
+	if target is Foe and ms.alive():
+		_move_drone(ms, f, target)
+
+
+## What a use's kills bring its machine (_after_kills: the muster, the round's kill, on_kill) and the
+## team (the Spindrift Salvo's kill rider, the Giant Petrel's, Ryan's go of 21 October; built 30
+## October: a spend that kills gives the team its rerolls this round, banked if unspent).
+func _kills_bring(ms: MechState, f: Face, killed: int) -> void:
+	_after_kills(ms, killed)
+	if f.kill_rerolls > 0 and killed > 0:
+		rerolls_left += f.kill_rerolls
+		log.append(Templates.say("log.kill_rerolls", {"name": ms.unit.display_name, "n": f.kill_rerolls}))
+
+
+## What a weapon's use takes from its machine, whatever it hit: its Spun Up whole, equipment leaving
+## it (Ryan, 26 October: "Spun up only interacts with damage"), unless a use that kills keeps it
+## where a branch says so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill:
+## Restore Spun Up if consumed"); the Juggernaut Drive; and what waits on the next weapon fired,
+## every strike of its spend having had it (Ryan, 19 November: "Next weapon fired. Applies to the
+## whole spend"): the Aile Booster's buffs and the Parry's return. The lights' shot takes them as it
+## fires, carrying them to the burst (_lay_lights).
+func _spend_with_weapon(ms: MechState, f: Face, killed: int) -> void:
+	if not f.is_weapon():
+		return
+	if Effects.has(ms.unit, "spun_up"):
+		if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
+			log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
+		elif Effects.remove(ms.unit, "spun_up"):
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
+	if Effects.remove(ms.unit, "juggernaut"):
+		log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("juggernaut"))}))
+	for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
+		if Effects.remove(ms.unit, id):
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
 
 
 ## The die after the use: a cooldown or Rapid's own dark, Rapid's or Instant's roll and the machine
@@ -3178,7 +3277,8 @@ func field_holds(whom = null) -> Array:
 func _finish_round() -> void:
 	_round_over = true
 	_burst_webs()
-	_enforcers_round_end()
+	_burst_lights()   # after the webs, so a web on a Sprite the lights kill still catches its neighbour
+	_enforcers_round_end()   # after the lights, the replay's last beat their burst and the Enforcers' spark after it
 	_tick_mechs()
 	_round_kills()
 	_regrow_parts()
@@ -4011,7 +4111,7 @@ func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
 
 # ---------------------------------------------------------------- resolution
 
-## A weapon's or a debuff's spend at a foe, the plain one (the salvo fires its own: _salvo). A forging machine's gun pays ammo first for the heat its own spend would
+## A weapon's or a debuff's spend at a foe (the salvo's among them, paying the magazine). A forging machine's gun pays ammo first for the heat its own spend would
 ## make (the Musk Ox's Desublimation Forge), a dry magazine firing nothing; then its hits (_hit);
 ## then, in the rider phase before the death check, on a target the hit felled too: the Mine its
 ## machine leaves on the target (_lay_mine, what the hits fired at it) and what the entry does
@@ -4389,15 +4489,16 @@ func hit_order(ms: MechState, f: Face, target: Foe) -> Array[int]:
 
 
 ## One weapon's or debuff's hits on its target, shared by every spend at a foe (the plain one, the
-## salvo, a pass's release) and paying for none of it: every strike is its own blow (its own number,
+## salvo) and a burst of lights, and paying for none of it: every strike is its own blow (its own number,
 ## its keywords and passives), landing on every foe the component reaches; then its Resolve: the
 ## riders every hit queued (_queue_riders, each through _lay), the hopper's loads, the moves it turns
 ## (_turn_foes), and what it laid told once (_close_lays). The death check and what the spend pays
-## are its caller's (_finish_hits).
-func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
+## are its caller's (_finish_hits). With `lit`, a burst of lights (_burst_lights) and no target: a
+## strike a lit slot, each on that light's own footprint (light_reach), none of them Targeted.
+func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 	var h := Hits.new()
 	h.reach = reach_of(ms, f)
-	h.aimed_back = target.rank == 1
+	h.aimed_back = target != null and target.rank == 1
 	var touched: Array = []    # every foe the blows reached, felled or not, for Shock, Expose, Lure and Disrupt
 	var rs := Lays.new()       # what the hits lay, landed at the use's Resolve
 	rs.by = ms.unit.display_name
@@ -4423,15 +4524,26 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# Every foe one strike reaches (a Spread's neighbours, a Penetrate's column, every foe for a
 	# reach over them all), the same for each strike, since a kill clears its slot only after the
 	# spend.
-	var hit := ridden_by(f, target, ms)   # the strike's own footprint, as far as its machine reaches: Chain's conductors are struck apart, after it (below)
-	var shapes := area_shapes(f, target, ms)   # the shape each foe past the target stands in, for its number
+	var hit: Array[Foe] = []   # the strike's own footprint, as far as its machine reaches: Chain's conductors are struck apart, after it (below)
+	var shapes := {}           # the shape each foe past the target stands in, for its number
+	var lit_reach: Array = []  # a burst of lights: each light's foes and their shapes, a strike each, every foe of them judged once
+	if lit.is_empty():
+		hit = ridden_by(f, target, ms)
+		shapes = area_shapes(f, target, ms)
+	else:
+		for slot in lit:
+			var lr := light_reach(f, slot, ms)
+			lit_reach.append(lr)
+			for foe in lr["foes"]:
+				if not hit.has(foe):
+					hit.append(foe)
 	# The offhand's riders (the Macaque's, Ryan, 19 November; "I had intended for everything to
 	# apply riders"): the rifle's blow on the foe to the right of the target with every strike, its
 	# own blow beside an area's ("Two spreads on the same weapon would combine, but the rifle buff is
 	# a different form"), and the sword's hit again on the target after every strike, its number the
 	# share it says of the strike's blow, rounded down. A reach over every foe has no one target, so
 	# neither rides it. Neither follows a Ricochet's hit, the entry's strikes alone setting them off.
-	var everyone := f.reach == Face.Reach.EVERY_FOE
+	var everyone := f.reach == Face.Reach.EVERY_FOE or not lit.is_empty()   # no hit Targeted: a reach over every foe targets the field, a burst of lights its slots
 	var side := 0 if everyone else Effects.side_strike(ms.unit, f, target)
 	var right: Foe = right_of(target, ms) if side > 0 else null
 	var again := 0 if everyone else Effects.strike_again(ms.unit, f, target)
@@ -4462,7 +4574,11 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# of the weapon's, an area's and a hit again's among them (the extra hits fire every event but the
 	# target's), in the order they land. A Ricochet's hit is the Frame's, never the weapon's.
 	var charge := Effects.hit_charge(ms.unit) if f.is_weapon() else {}
-	var order := hit_order(ms, f, target)   # the hits in the order they land, each a place of its own on the screen
+	var order: Array[int] = []   # the hits in the order they land, each a place of its own on the screen
+	if lit.is_empty():
+		order = hit_order(ms, f, target)
+	for slot in lit:
+		order.append(HIT_STRIKE)   # a light a strike, laid order, with no hit again and no Ricochet: no target
 	var spread := hit                # the foes a strike reaches and the shapes they stand in, for the strikes between the hits on the target alone
 	var spread_shapes := shapes
 	var strike := -1                 # the entry's own strike a hit belongs to
@@ -4476,6 +4592,9 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			var only: Array[Foe] = [target]
 			hit = only
 			shapes = {}
+		elif not lit_reach.is_empty():
+			hit = lit_reach[strike]["foes"]   # the light's own footprint
+			shapes = lit_reach[strike]["shapes"]
 		else:
 			hit = spread
 			shapes = spread_shapes
@@ -4651,6 +4770,12 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					log.append(Templates.say("log.frozen_keeps", {"name": foe.display_name, "status": str(Effects.status_name("frozen")), "cryo": str(Effects.status_name("cryoed"))}))
 				else:
 					Effects.remove(foe, "cryoed")
+			# Hit By Weapon, on the Sprite: its Aftershock brings another hit (the siege battery's lights,
+			# Ryan, 30 November: "Take another hit equal to 2 damage per stack of Aftershock"; "hit by
+			# weapon works, i want it to synergize with other hit effects"), after the weapon's. A
+			# Ricochet's hit is the Frame's, never the weapon's, so it brings none.
+			if was_alive and rides and not f.is_debuff():
+				_aftershock(foe, at)
 			# What the hit lays, queued for the use's Resolve in the order the riders land (_queue_riders),
 			# as its keywords land on this Sprite (_judge: a keyword under a condition where a line of it
 			# holds, at the sum of the lines that do).
@@ -4813,6 +4938,9 @@ func _shove(ms: MechState, f: Face, h: Hits) -> void:
 ## The hits told: the screen's last roll and the log's line, then the heat Vents all fired into
 ## them.
 func _tell_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits, pays: int) -> void:
+	if target == null:
+		log.append(Templates.say("log.lights_deal", {"name": ms.unit.display_name, "n": h.dealt}))   # a burst of lights, its own record for the screen (light_bursts), no last roll
+		return
 	last_roll = {"mech": mech_index, "target": target, "final": h.total, "tags": f.tags.duplicate()}
 	var hit := {"by": ms.unit.display_name, "target": target.display_name, "n": h.total + h.armoured}
 	if f.is_debuff():
@@ -4831,16 +4959,16 @@ func _tell_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits, p
 
 
 ## What a spend pays for its hits once its death check is done, in order: the runner's reach tally
-## (a lure or a probe deals nothing and is no spend of damage; a pass's release is no spend of
-## its own, FREE), the heat the firer's modifiers vent, the spend's heat as `pays` says (Pays: the gauge takes
+## (a lure or a probe deals nothing and is no spend of damage; a burst of lights tallies its damage,
+## its heat its use's), the heat the firer's modifiers vent, the spend's heat as `pays` says (Pays: the gauge takes
 ## the hits'; the forge took the gun's own in ammo, the salvo's included, a foe's debuff still
-## heating it, Ryan, 8 November: "scorch affects the actual heat bar, not the ammo cost"; the
-## release pays none), the Shrapnel Recuperator's casings (ammo back for every foe
+## heating it, Ryan, 8 November: "scorch affects the actual heat bar, not the ammo cost"; a burst
+## of lights pays neither, both paid as it fired), the Shrapnel Recuperator's casings (ammo back for every foe
 ## its blows reached), and the Cryo its hits spent, cooling the hitter once its heat has landed.
 func _pay_hits(ms: MechState, f: Face, h: Hits, pays: int) -> void:
-	if f.power > 0 and pays != Pays.FREE:
-		_tally_reach(h.reach, h.dealt, h.aimed_back, h.heat)
-	if h.vent > 0:
+	if f.power > 0:
+		_tally_reach(h.reach, h.dealt, h.aimed_back, 0 if pays == Pays.FREE else h.heat)
+	if h.vent > 0 and pays != Pays.FREE:
 		ms.heat = maxi(0, ms.heat - h.vent)
 	var heat := h.heat
 	if pays == Pays.AMMO:
@@ -5250,6 +5378,22 @@ func _lured(ms: MechState, aimed: Foe) -> Array[Foe]:
 	return out
 
 
+## The slots an area reaches past slot `at`, in the strike order (Ryan, 19 November: "Center ->
+## Left -> Right for Spread, and Center -> Front/Rear for penetrate. Spread always computes before
+## Penetrate"), [slot, shape] each: Spread's left and its right in its rank (AREA_ROW), then
+## Penetrate's other rank of its column (AREA_COLUMN). The one geometry of an area: a strike walks
+## it round its target (_footprint), a light round its own slot (light_reach).
+func _area_slots(f: Face, at: Vector2i) -> Array:
+	var out: Array = []
+	if f.reaches_row():
+		for c in [at.y - 1, at.y + 1]:
+			if c >= 0 and c < columns:
+				out.append([Vector2i(at.x, c), AREA_ROW])
+	if f.reaches_column():
+		out.append([Vector2i(1 - at.x, at.y), AREA_COLUMN])
+	return out
+
+
 ## The strike's own footprint past its target: every foe one strike of an entry reaches from it,
 ## each once, with the shape it stands in (area by shape, numbered: Ryan, 28 October), as [foe,
 ## shape]. One walk, in the strike order (Ryan, 19 November: "Center -> Left -> Right for Spread,
@@ -5265,7 +5409,7 @@ func _lured(ms: MechState, aimed: Foe) -> Array[Foe]:
 ## half of a twin slot among them; unsaid, as a machine that is not Phased reads it. A foe killed
 ## this round still standing in its slot is in it, as the strikes find it. Chain's conductors are
 ## struck apart (conductors), never a shape of the strike. The resolver and the bot read this one
-## walk, as ridden_by, reached_by and area_shapes give it.
+## walk, as ridden_by, reached_by and area_shapes give it; its slots are an area's (_area_slots).
 func _footprint(f: Face, target: Foe, by: MechState = null) -> Array:
 	var out: Array = []
 	if f == null or target == null:
@@ -5275,12 +5419,9 @@ func _footprint(f: Face, target: Foe, by: MechState = null) -> Array:
 	# The slots the strike reaches past its target, in the strike order: [the slot's foe, its
 	# shape, whether its twin alone is reached], the target's own slot for its twin first.
 	var slots: Array = [[target, AREA_ROW if f.reaches_row() else AREA_COLUMN, true]]
-	if f.reaches_row():
-		for c in [target.column - 1, target.column + 1]:
-			if c >= 0 and c < columns:
-				slots.append([foe_at(target.rank, c), AREA_ROW, false])
-	if f.reaches_column():
-		slots.append([foe_at(1 - target.rank, target.column), AREA_COLUMN, false])
+	for s in _area_slots(f, Vector2i(target.rank, target.column)):
+		var at: Vector2i = s[0]
+		slots.append([foe_at(at.x, at.y), s[1], false])
 	for s in slots:
 		var foe: Foe = s[0]
 		var shape: int = s[1]
@@ -5395,11 +5536,10 @@ func area_shapes(f: Face, target: Foe, by: MechState = null) -> Dictionary:
 	return out
 
 
-
 ## The number a foe in a shape takes in place of the roll: the row's (Spread's), the column's
-## (Penetrate's), and the entry's own for a foe
-## a reach over every foe adds (a weapon's strikes each whole, the Whip Scorpion's release's;
-## equipment's blow is nothing, the Shift Whistle's lure-all's).
+## (Penetrate's), and the entry's own for a foe a reach over every foe adds or a light's own slot
+## holds (a weapon's strikes each whole, the Unrestricted Expenditure's; equipment's blow is
+## nothing, the Shift Whistle's lure-all's).
 static func area_number(f: Face, shape: int) -> int:
 	match shape:
 		AREA_ROW:
@@ -5874,7 +6014,7 @@ func _act_again(ms: MechState, itself := false, advance := -1) -> void:
 	if previewing:
 		ms.assigned = false   # it acts again; the copy's die keeps its entry, a roll never promised
 		return
-	_rolled()
+	_rolled(ms)
 	var live := Effects.live_entries(ms.unit, ms.die)
 	var only := _only_landing(ms, live, itself)
 	if Effects.steps_die(ms.unit):
@@ -5971,7 +6111,7 @@ func _turn_die(ms: MechState, entries: Array[int]) -> void:
 	if previewing or entries.size() == 1:
 		ms.face_index = entries[0]
 		return
-	_rolled()
+	_rolled(ms)
 	ms.face_index = entries[rng.randi_range(0, entries.size() - 1)]
 
 
@@ -6132,6 +6272,161 @@ func _land_phases() -> void:
 			continue
 		Effects.grant_for_rounds(f, Effects.STATUS["phased"], "foe:" + f.content_id, round + 1)
 		log.append(Templates.say("log.fades", {"name": f.display_name}))
+
+
+# ---------------------------------------------------------------- the siege battery's lights
+
+## The slots the lights may aim at (the siege battery's gun at two Charges, Ryan, 30 November: "I had
+## intended the pattern to be slots"): every slot of the enemy's formation, a Sprite's or an empty one,
+## the front rank first, each left to right.
+func light_aims() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for r in [0, 1]:
+		for c in range(columns):
+			out.append(Vector2i(r, c))
+	return out
+
+
+## The wave that holds a slot (Ryan, 30 November: "a wave of front-back-front-back across columns, or
+## back-front-back-front, depending where its aimed"): one slot a column, its rank turning each column,
+## so every slot whose rank and column add to the aimed slot's parity; the front rank's first, then the
+## back's, each left to right, the order its lights burst in (a Mine's: the rules' strike order).
+func light_wave(aim: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var parity := (aim.x + aim.y) % 2
+	for r in [0, 1]:
+		for c in range(columns):
+			if (r + c) % 2 == parity:
+				out.append(Vector2i(r, c))
+	return out
+
+
+## The Sprites one light's burst meets (Ryan, 30 November: "The blasts should have Spread+Penetrate"),
+## each once, in the strike order: its slot's own, a twin slot's pair both, then its Spread's slots
+## beside it in its rank, left then right, then its Penetrate's other rank of its column (a massive
+## Sprite fills its column, so a light meets it once); every Sprite standing as the burst begins, one
+## out of the battery `by`'s reach passed by (out_of_reach: Aloft, or Phased where the battery is not),
+## its slot's own too. {foes, shapes: each foe's shape, AREA_ALL in the light's slot for the piece's own
+## number, AREA_ROW and AREA_COLUMN round it (_area_slots, a strike's geometry)}: the resolver and the
+## bot read the same map.
+func light_reach(f: Face, slot: Vector2i, by: MechState = null) -> Dictionary:
+	var foes: Array[Foe] = []
+	var shapes := {}
+	var at: Array = [[slot, AREA_ALL]]
+	at.append_array(_area_slots(f, slot))
+	for pair in at:
+		var s: Vector2i = pair[0]
+		for foe in slot_foes(s.x, s.y):
+			if foe.alive() and not foes.has(foe) and not out_of_reach(foe, by):
+				foes.append(foe)
+				shapes[foe] = int(pair[1])
+	return {"foes": foes, "shapes": shapes}
+
+
+## The lights laid (Ryan, 30 November: "It fires all 4 cannons at full power, which create a series
+## of glowing lights in a pattern over the enemy ranks ... At the end of the round, the lights
+## explode"): a light on each slot of the wave holding the slot aimed at (light_wave), its hits waiting
+## for the round's end (_burst_lights). The salvo is launched as it fires (Ryan, 1 December: "the salvo
+## is launched at that point"), so its record carries the form it fired and its machine as it stood,
+## every modifier it carried (his "I'd use the burst bonuses as fired"). The use pays its heat now
+## through its machine's pipeline, and what the pipeline vents off it, as a weapon's spend does; and
+## what a weapon's use takes goes with the shot (the primers, Spun Up, the Juggernaut Drive, what
+## waits on the next weapon), the burst bringing what they gave it.
+func _lay_lights(use: Use) -> void:
+	var ms := use.ms
+	var f := use.entry
+	var raw := use.printed
+	var slots := light_wave(use.target)
+	var fired: Array = []
+	for m in ms.unit.modifiers:
+		fired.append(SaveGame._modifier_dict(m).duplicate(true))
+	lights.append({"mech": use.index, "slots": slots, "face": raw.to_dict(), "component": raw.component, "fixed": raw.fixed, "tags": raw.tags.duplicate(), "fired": fired})
+	var paid := hit_number(ms, f, f.power, null, {}, 0, f.heat)
+	if int(paid["vent"]) > 0:
+		ms.heat = maxi(0, ms.heat - int(paid["vent"]))
+	_add_heat(ms, int(paid["heat"]), use.at)
+	_spend_primers(ms)
+	_spend_with_weapon(ms, f, 0)
+	log.append(Templates.say("log.lights_laid", {"name": ms.unit.display_name, "n": slots.size()}))
+
+
+## The lights burst as the round ends (Ryan, 30 November: "At the end of the round, the lights explode,
+## each dealing area damage"), each use's in the order laid and each one use's hits (_hit over its lit
+## slots): every light its number on its slot with the piece's Spread and Penetrate round it, no hit
+## Targeted, every hit the weapon's, so what they lay lands at the use's one Resolve after all of them
+## (his Aftershock on each Sprite hit), its machine read as it fired (_as_fired); then its death check,
+## what its hits cash (Cryo's cooling; its heat was paid as it fired: Pays.FREE) and what its kills
+## bring. The salvo was launched as it fired, so it bursts whatever has become of its machine since,
+## wrecked or Swallowed (Ryan, 1 December: "wrecked they should still go off - the salvo is launched at
+## that point").
+func _burst_lights() -> void:
+	var laid := lights
+	lights = []
+	light_bursts = []
+	for rec in laid:
+		var i := int(rec.get("mech", -1))
+		if i < 0 or i >= mechs.size():
+			continue
+		var ms := mechs[i]
+		var slots: Array[Vector2i] = []
+		for s in rec.get("slots", []):
+			slots.append(s if s is Vector2i else Vector2i(int(s[0]), int(s[1])))
+		var raw := Face.from_dict(rec.get("face", {}))
+		raw.component = str(rec.get("component", ""))
+		raw.fixed = bool(rec.get("fixed", false))
+		for t in rec.get("tags", []):
+			raw.tags.append(str(t))
+		var kept_blows := spend_blows
+		var kept_acts := last_acts
+		spend_blows = []
+		last_acts = []
+		var kills_before := team_kills
+		_holding_returns = true
+		_killer = ms
+		log.append(Templates.say("log.lights_burst", {"name": ms.unit.display_name}))
+		var held := _as_fired(ms, rec.get("fired", []))
+		var f := entry_in_use(ms, raw, null)   # the form as it fired, its machine's grants with it
+		var h := _hit(ms, f, null, slots)
+		_as_now(ms, held)
+		_finish_hits(i, ms, f, null, h, Pays.FREE)
+		_kills_bring(ms, f, team_kills - kills_before)
+		_holding_returns = false
+		_killer = null
+		_release_returns()
+		light_bursts.append({"mech": i, "slots": slots, "blows": spend_blows, "acts": last_acts})
+		spend_blows = kept_blows
+		last_acts = kept_acts
+
+
+## A machine read as it stood when its lights fired (Ryan, 1 December: "I'd use the burst bonuses as
+## fired"): every modifier it carried then (`fired`, as SaveGame writes them) stands in for its own,
+## so its buffs, debuffs, passives and modules are those of the shot; each Sprite still meets them with
+## its own reads as it stands. Returns [what it carries now, each stood-in modifier's stacks as fired],
+## for _as_now to put back.
+func _as_fired(ms: MechState, fired: Array) -> Array:
+	var live := ms.unit.modifiers
+	var then: Array = []
+	var stacks := {}
+	for d in fired:
+		var m := SaveGame._modifier_from(d)
+		stacks[m] = m.stacks
+		then.append(m)
+	ms.unit.modifiers = then
+	return [live, stacks]
+
+
+## The machine as it stands again after a burst read it as it fired (_as_fired), with what the burst
+## laid on it meanwhile (the heat its hits give, a passive's grant on a blow blocked): a status new to
+## the record joins it, and stacks the burst added to one it held join what it holds now.
+func _as_now(ms: MechState, held: Array) -> void:
+	var then := ms.unit.modifiers
+	var stacks: Dictionary = held[1]
+	ms.unit.modifiers = held[0]
+	for m in then:
+		if not stacks.has(m):
+			ms.unit.modifiers.append(m)
+		elif m.stacks > int(stacks[m]) and Effects.STATUS.has(m.id):
+			Effects.stack(ms.unit, Effects.STATUS[m.id], m.scope, m.source, m.stacks - int(stacks[m]))
 
 
 # ---------------------------------------------------------------- a swallow and what a foe takes (30 October)
@@ -6391,11 +6686,15 @@ static func stolen_number(face: Face) -> int:
 	return maxi(1, face.power)
 
 
-## A die rolled, any machine's (the Swallowtail's Muster, Ryan's go of 21 October): every machine
-## that musters gains a sliver.
-func _rolled() -> void:
-	for ms in live_mechs():
-		_muster(ms, 1)
+## A die rolled, `ms`'s: every machine that musters gains a sliver, whichever die rolled (the
+## Swallowtail's Muster, Ryan's go of 21 October), and the machine whose die it is its passives on its
+## own roll (on_rolled: the siege battery's Power, Ryan, 29 November: "every time its die rolls ... it
+## gains Power").
+func _rolled(ms: MechState) -> void:
+	for other in live_mechs():
+		_muster(other, 1)
+	if ms != null and ms.alive():
+		_fired(ms, Effects.fire(ms.unit, "on_rolled"), "as its die rolls")
 
 
 ## Points on a machine's Muster, up to its cap (a store, which nothing a foe does takes); a charge
@@ -6753,8 +7052,8 @@ func _blows_blocked(ms: MechState, n: int) -> void:
 ## The primers (Ryan, 2 November; keywords since 3 November; Primed the third since 15 November):
 ## Charged, Supercooled and Primed ride the weapons a machine fires as Shock, as Cryo and as
 ## Ablate, one more a strike (Effects.effective_face), and a weapon fired or laid spends a stack
-## of each: a Rapid's second fire is a second fire, a salvo one, a passed turn's release none,
-## and equipment spends nothing.
+## of each: a Rapid's second fire is a second fire, a salvo one, a burst of lights one as it bursts
+## (its use laid them and fired nothing), and equipment spends nothing.
 func _spend_primers(ms: MechState) -> void:
 	for id in ["charged", "supercooled", "primed"]:
 		if Effects.stacks_of(ms.unit, id) <= 0:
@@ -7999,7 +8298,7 @@ func _regrows(f: Foe) -> bool:
 ## it should apply to the killer, and the dodge is ablating it") and its single blow alike
 ## (17 November, of the Dread Knight's Death Throes: "yes, hit its killer, if it has one"; the
 ## blow followed the foe's own pick until then, which no arrow shows on a round the foe aims at
-## nobody): the one whose spend or release is under way (_killer), and on nobody when no
+## nobody): the one whose spend or burst of lights is under way (_killer), and on nobody when no
 ## machine made it, a tick's kill, a Mine blowing in the enemy's turn or the foe's own burst,
 ## nor when the killer is wrecked or beyond the fallen foe's reach by then (is_out: a Phased
 ## machine that fells a foe that is not Phased takes neither its curse nor its blow, and one

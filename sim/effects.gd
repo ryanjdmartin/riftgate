@@ -65,6 +65,8 @@ const SUPPORTED_EFFECTS := {
 	"on_shield_gain": ["vent_heat", "stack_status"],
 	"on_shield_granted": ["vent_heat", "stack_status"],
 	"on_buff_granted": ["pull_heat"],   # equipment this machine spends on an ally, once for each ally it lands on (the Puffin's pull, 19 November)
+	"on_buffed": ["stack_status"],   # a buff this machine gains, whatever lays it, once a grant whatever its stacks (the siege battery's Power, Ryan, 30 November: "Commits a die can change to \"Buffed:\"")
+	"on_rolled": ["stack_status"],   # this machine's own die rolling, any roll of it (the siege battery's Power, Ryan, 29 November: "every time its die rolls ... it gains Power")
 	"on_heat_gain": ["add_shield", "shield_per_heat", "stack_status"],
 	"status": ["tick_hp", "tick_hp_share", "skip_action", "disable_entry", "corrupt_entry", "regrow"],
 	"on_foe_status": ["paradox"],
@@ -295,6 +297,15 @@ const STATUS := {
 	# (Skirmish._land_phases).
 	"muster": {"id": "muster", "decay": "none",
 		"tags": ["store"], "effects": []},
+	# Power (the siege battery's; Ryan, 29 November: "every time its die rolls ... it gains Power
+	# (resource). Enough power grants it a Charge. It can hold two Charges, represented by two
+	# separate segments on its resource bar"): a store its passive fills, its numbers its own (the
+	# standard's rule 24): the Power a Charge (`step`) and the most it holds (`cap`, two Charges),
+	# his pick of 1 December on the sim's ballpark ("lets go with 2 a buff and 5 for a charge").
+	# Its gun goes out as the form of the Charges it holds (Face.level_form), spending every one,
+	# the Power toward the next kept (his reading of 30 November). A store, so no Purge touches it.
+	"power": {"id": "power", "decay": "none", "step": 5, "cap": 10,
+		"tags": ["store"], "effects": []},
 	"phased": {"id": "phased", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "grantable"], "effects": []},
 	"phasing": {"id": "phasing", "stacking": "renew", "single": true, "decay": "none",
@@ -497,6 +508,14 @@ const STATUS := {
 	# October). It never fades on its own: the canister sticks.
 	"cryoed": {"id": "cryoed", "decay": "none",
 		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "cool_hitter", "value": 1}]},
+	# Aftershock (the siege battery's lights; Ryan, 30 November: "Aftershock (Debuff): / When Hit: Take
+	# another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock", its event
+	# his of the same day: "hit by weapon works, i want it to synergize with other hit effects"): every
+	# hit a weapon lands on its carrier brings another, its value a stack, a hit no use makes
+	# (Skirmish._aftershock: the Sprite's Brittle, a Barrier and its Armour meet it, and nothing a
+	# weapon's hit sets off), every stack gone as its carrier's next turn ends (Sapped's clock).
+	"aftershocked": {"id": "aftershocked", "decay": "after_turn",
+		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "aftershock", "value": 2}]},
 	# Corrupted (the foes' Corrupt, 25 September): the definition each entry's own status is built
 	# from (corrupt_entry, one an entry), and the bite a stack takes from its owner each time the
 	# entry is spent, shield first (Skirmish.corrupt_bite; a field since the stock pass's engine,
@@ -681,7 +700,7 @@ static func status_name(id: String, unknown = null) -> String:
 	if voc.has(key):
 		return str(voc[key].get("name", id))
 	if STATUS.has(id) and STATUS[id].has("name"):
-		return str(STATUS[id]["name"])
+		return str(status_name(id))
 	return id if unknown == null else str(unknown)
 ## Every status tagged `tag`, in the table's order: the lists below, each a membership the table
 ## itself names, so a new status joins one by its tag and never by a list edit.
@@ -1021,11 +1040,11 @@ static func grant_for_rounds(u, passive: Dictionary, source: String, round: int,
 		return null   # a foe's Ward turns the team's mark away (28 October); a raging machine takes no debuff
 	var held := _held(u, passive, ROUNDS, 1, round)
 	if held != null:
-		return held
+		return _buffed(u, held, source)
 	var m := make(passive, ROUNDS, source)
 	if m != null:
 		m.expires_round = round
-	return grant(u, m)
+	return _buffed(u, grant(u, m), source)
 
 
 ## A timer laid (the STATUS note above): `n` stacks, its own count when none is given, on the
@@ -1098,13 +1117,13 @@ static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1
 		n = mini(n, 1)   # one stack whoever grants it (the STATUS note above)
 	var held := _held(u, passive, scope, n, expires_round)
 	if held != null:
-		return held
+		return _buffed(u, held, source)
 	var id := str(passive.get("id", ""))
 	for m in u.modifiers:
 		if m.id == id and m.scope == scope and (scope != ROUNDS or m.expires_round == expires_round):
 			m.stacks += n
 			_record(u, m, n)
-			return m
+			return _buffed(u, m, source)
 	if n <= 0:
 		return null   # no stack, no status: a grant of none never stands as one at nothing (the King Gel's Empowered ×0, 23 November)
 	var m := make(passive, scope, source)
@@ -1113,7 +1132,27 @@ static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1
 	m.stacks = n
 	m.decay = decay
 	m.expires_round = expires_round
-	return grant(u, m)
+	return _buffed(u, grant(u, m), source)
+
+
+## The source the bot's forecasts grant under (Policy: a buff tried on a machine and taken off again),
+## which no Buffed passive reads.
+const WHAT_IF := "what-if"
+static var _buffing := false
+
+## A buff a machine has gained (the siege battery's Buffed, Ryan, 30 November: "Commits a die can
+## change to \"Buffed:\""; every buff it gains, whatever lays it: an ally's piece, a grant over the
+## squad, its own buff spent on itself, a module's or a passive's grant): its on_buffed passives fire
+## once a grant, whatever its stacks, a renewal's included. A Sprite's is none, and so is a what-if
+## (WHAT_IF). Nothing they grant fires them again (a store is what they fill, never a buff, and the
+## gate holds whatever a passive asks). Returns the grant, as its caller does.
+static func _buffed(u, m: Modifier, source: String) -> Modifier:
+	if m == null or _buffing or u is Foe or source == WHAT_IF or status_kind(m.id) != "buff":
+		return m
+	_buffing = true
+	fire(u, "on_buffed")
+	_buffing = false
+	return m
 
 
 ## Every live stack of a status, across scopes and grants: a buff's Empowered for the round
@@ -3019,6 +3058,8 @@ static func store_cap(u, id: String) -> int:
 		for eff in m.effects:
 			if str(eff.get("effect", "")) == "stack_status" and str(eff.get("value", "")) == id and int(eff.get("cap", 0)) > 0:
 				return int(eff["cap"])
+			if str(eff.get("effect", "")) == "stack_status" and str(eff.get("value", "")) == id and int(STATUS.get(id, {}).get("cap", 0)) > 0:
+				return int(STATUS[id]["cap"])   # the store's own, where a passive fills it (Power's two Charges: a status's numbers are its own)
 			if str(eff.get("effect", "")) == "hit_charge" and str(eff.get("value", "")) == id and int(eff.get("cap", 0)) > 0:
 				return int(eff["cap"])   # the store a weapon's hits charge (the Cassowary's Sustained Recoil)
 	return 0
@@ -3634,6 +3675,12 @@ static func carries(u) -> bool:
 	return any_of(u, "static", "carry")
 
 
+## The whole Charges a machine's store holds (Power's: a Charge its step), what picks its
+## piece's form (Face.level_form); nought for a store it has none of.
+static func charges_of(u, store: String) -> int:
+	return stacks_of(u, store) / maxi(1, int(STATUS.get(store, {}).get("step", 1)))
+
+
 ## The charges the machine's Muster holds right now (a store, which nothing a foe does takes).
 static func muster_charges(u) -> int:
 	var rule := muster_rule(u)
@@ -3897,6 +3944,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"corrupt_entry": body = "die entry %s bites its owner when spent" % str(int(v) + 1)
 		"corrupt_bite": body = "bites its owner %s a stack when its entry is spent" % vs
 		"cool_hitter": body = "a weapon's hit on it cools the hitter %s heat a stack" % vs
+		"aftershock": body = "a weapon's hit on it brings another hit of %s a stack" % vs
 		"paradox":
 			body = "a foe gains a Paradox stack each time it gains a debuff other than Paradox or Suppressed, however many stacks; at %d or more every stack is consumed and it is Suppressed" % int(STATUS["paradox"].get("count", 5))   # Paradox's own count (27 November); an application a stack (Ryan, 30 November)
 		"add_stacks":
@@ -3922,6 +3970,8 @@ static func effect_text(eff: Dictionary) -> String:
 		"on_shield_gain": lead = "on gaining shield: "
 		"on_shield_granted": lead = "an ally this machine shields: "
 		"on_buff_granted": lead = "an ally this machine spends equipment on: "
+		"on_buffed": lead = "as it gains a buff: "
+		"on_rolled": lead = "as its die rolls: "
 		"on_heat_gain": lead = "on gaining heat: "
 		"on_kill": lead = "after an attack that killed: "
 		"on_round_kill": lead = "at the end of a round in which it killed: "

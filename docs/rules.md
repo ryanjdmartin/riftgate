@@ -17,7 +17,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 ## Machines
 
 - **Chassis**: hull, shield, heat maximum, armour, move, size class, one way of moving, hardpoints, Integrated components, module
-  slots (two; the Clydesdale three) and one passive. Twenty-seven chassis from five makers
+  slots (two; the Clydesdale three) and one passive. Twenty-eight chassis from five makers
   (`content/chassis.json`), one of them dealt by nothing yet (a chassis whose entry says
   `"status": "planned"`): the Swallowtail, back in design until its session hands it back. A
   run has four squad slots and starts with three machines.
@@ -249,10 +249,10 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    ends with its ticks and its Golden losing a stack, its action done or lost.
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
-   Swallowed, a web on a foe bursts (the Web Bomb, below), a Peacekeeper's Enforcer hits its
-   Sprite and lays its Exposed (Branches, above), and a
-   machine whose own attack killed in the round fires what its passive grants for it (the
-   Ammit's flare). Nothing ticks or halves here.
+   Swallowed, a web on a foe bursts (the Web Bomb, below), the siege battery's lights burst (the
+   lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
+   above), and a machine whose own attack killed in the round fires what its passive grants for
+   it (the Ammit's flare). Nothing ticks or halves here.
 7. A part due to grow back does, in its corpse's slot (below). Next round.
 
 The fight ends the moment it is decided, mid-turn too: victory when no foe stands, defeat when
@@ -266,13 +266,13 @@ landed, lost to a stun or skipped.
 - **Its turn starts**: Armoured, a Barrier and a Ward go, every stack; Brittle halves, rounded
   down; Exposed loses a stack.
 - **Its turn ends**: Ablate and Vitriol take their points and lose a stack; Regenerating
-  pays after them and loses one; Empowered halves, rounded down; Scorched and Sapped go; a
+  pays after them and loses one; Empowered halves, rounded down; Scorched, Sapped and Aftershock go; a
   cooldown whose rounds are done lights again; Suppressed is spent with the turn it
   cost; Numbed loses a stack, or lands on a foe that lost this turn to a stun; Golden loses a
   stack, and a foe that went gold this turn gains it after.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
-  stack and a swallow taken this round lands after, a web bursts, a Peacekeeper's Enforcer
-  strikes, and last Volatile Gas turns
+  stack and a swallow taken this round lands after, a web bursts, the lights burst, a
+  Peacekeeper's Enforcer strikes, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
 - **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
@@ -443,7 +443,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   cashes or feeds on what the weapon lays (a ×2 Cryo 1 leaves Cryo 2 and cools nothing; a ×3
   Brittle 1 lands 5, 5 and 5 and leaves Brittle 3). Every rider lands so, each hit's in turn and
   in one order: a passive's lays (Vitriol, the needles), Ablate, Suppressed, the Web Bomb's web,
-  Cryo, Sapped, Brittle, Volatile Gas, a pin, Purge, Shocked and Exposed, a primer's rider among them.
+  Cryo, Sapped, Brittle, Volatile Gas, Aftershock, a pin, Purge, Shocked and Exposed, a primer's rider among them.
   Then Disrupt and Lure, which turn moves and lay no mark. Every mark the team lays on a foe, a
   rider or any other (a Mine and its blast, the drill, a burst web, the gas, what a machine struck
   lays on its striker, a lay on the foe in front, the Paradox and the stun it trips, a golden
@@ -726,8 +726,27 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a hold on the die reads it; drag from the die
   again to aim anew or set it back. A tap on the ground sets it back too,
   once no readout is open: the first such tap closes the open readout.
+- **The lights** (the siege battery's Siege Guns at two Charges): the use aims at a slot, a foe's
+  or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
+  or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
+  use spends goes with the shot (the primers, Spun Up, the Juggernaut Drive, the Aile buffs, a Parry).
+  As the round ends, after the webs burst, the lights burst in strike order (the front rank left to
+  right, then the back), all of them one use of its weapon: each lands the weapon's number on every
+  foe in its slot and its Spread and Penetrate on the slots round it, a foe met once a light (a
+  massive foe fills its column), one out of the battery's reach passed by (Aloft, or Phased where it
+  is not) in its own slot too. No hit is Targeted; every hit brings what the use's hits bring, the
+  weapon's rules and its riders and the battery's buffs, debuffs, passives and modules as they stood
+  when it fired, each foe meeting them with its own reads as it stands then; the riders land at its
+  one Resolve after every light, so no light feeds on what another lays; then its death check, its
+  kills the battery's, and what its hits cash (a Cryo cools it); it pays no heat then. A light is its
+  slot's, whatever stands there as the round ends, and a slot a kill emptied still bursts round
+  itself. The salvo is launched as it fires, so its lights burst whatever becomes of the battery,
+  wrecked or Swallowed. On the screen each light stands over its slot from the shot until it bursts
+  as the enemy's turn's replay ends, and the die in hand held over a slot shows the wave it would light.
 - **Sapped** (with a number; the Baboon's Redshift Emitter, beside a Purge 1): each foe hit gains
   that many stacks of Sapped a strike, laid once the strikes are done.
+- **Aftershock** (with a number; the siege battery's lights, Aftershock 1): each foe hit gains that
+  many stacks of Aftershock a hit, a light's own slot's included, laid once the hits are done.
 - **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
   hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
   Canister is equipment, so the Cottonmouth's drum fires it as its shot (3, Indirect, heat 3,
@@ -852,12 +871,12 @@ has nothing behind it. As the Boar gains a Barrier, from its own Breaching Plow 
 Barrier on itself, a cooldown of 1) or an ally's piece, its Drive waits (a buff under the passive's own name): its next weapon attack ignores armour.
 
 ### Buffs, debuffs and resistance
-A **store** is a capped resource a machine fills and spends (the Muster, the
-hopper, the Cassowary's Sustained Recoil; the Musk Ox's magazine works the same way), its own kind
+A **store** is a capped resource a machine fills and spends (the Muster, the siege battery's Power,
+the hopper, the Cassowary's Sustained Recoil; the Musk Ox's magazine works the same way), its own kind
 and never a buff: each shows as a row under the heat in the heat bar's shape, by how it fills:
 one that comes in whole units (the hopper's loads, the magazine's ammo, Sustained Recoil) as separate
 cells, each with its own border and a hairline of ground between them, the lit ones filled; one that
-fills by degrees (the Muster) as a meter
+fills by degrees (the Muster, Power) as a meter
 with a notch a charge, a dragged charged piece's price pending on it; and no Purge touches it, its
 filling or its use. An **Ability** is a
 unit's own mechanic, the rule it plays by, and never a buff or a debuff, so no Purge
@@ -1005,6 +1024,15 @@ On a machine:
   Brittle halves, a kill of its own is read. Let go sooner, it goes on from where it stood.
   Two things are no clock and reach it all the same: an event of its fight (a foe felled banks
   an Ammit's Essence), and a reboot it had begun, which recovers as the next round opens.
+- **Power** (store, the siege battery's): its Siege Accumulator gains a Power each time its own die
+  rolls (the round's roll, a reroll it takes part in, a Rapid or Instant roll, an ally's piece that
+  rolls it) and two each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
+  squad, its own buff on itself, a module's or a passive's grant), once a grant whatever its stacks;
+  every five Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
+  never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Guns go out as the
+  form of the Charges it holds, unasked: at none the Penetrate shot, at one Disrupt and Sap, at two
+  the lights; every use spends every Charge it holds, the Power toward the next kept, and the die
+  shows the form that will go out, under a double frame while a Charge is held.
 - **Muster** (store, the Swallowtail's): its charges. Every die that rolls fills
   it a sliver, thirty rolls a charge, a kill by its own guns five rolls' worth, up to three
   charges; it starts each fight empty and never decays. It shows as a smooth bar under the
@@ -1232,6 +1260,11 @@ On a foe:
   multiplies, never below nothing: a foe's blow, its intent showing it, or a machine's weapon.
   Every stack goes after its next turn: a foe's at the end of its next action, a machine's at the
   end of the player's turn. A foe's Ward turns it away; a Cleanse clears it from a machine.
+- **Aftershock** (debuff, the siege battery's lights'): every hit a weapon lands on its foe brings
+  another, 2 a stack, after the weapon's: a hit no use makes, meeting the foe's Brittle, a Barrier and
+  its armour and never Targeted, so it sets off no Aftershock, Shock or Cryo of its own. A Barrier
+  that eats the weapon's hit leaves the Aftershock to land; a Ricochet's hit is the Frame's and brings
+  none, and equipment brings none. Every stack goes as its next turn ends. A foe's Ward turns it away.
 - **Volatile Gas** (debuff, the Cottonmouth's): as the round ends, after everything else the
   round's end does, each stack turns into one stack of another debuff the team lays, drawn at
   random among those the foe may take now, each as likely, a stack drawing once the one before
@@ -1764,7 +1797,9 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   lays nothing), on injury (a blow that would destroy a component), on skirmish start,
   on hull damage (any hull lost: a blow, a bite or an overheat), on shield gain, on shield
   granted (an ally this machine shields), on buffing an ally (equipment this machine spends on an
-  ally, once for each ally it lands on, whatever it did there), on heat gain, on foe status (a foe
+  ally, once for each ally it lands on, whatever it did there), Buffed (a buff this machine gains,
+  whatever lays it, once a grant whatever its stacks; a what-if the bot tries is none: the siege
+  battery's Power), Roll (its own die rolling, any roll of it: the siege battery's Power), on heat gain, on foe status (a foe
   gains a debuff), on stack (this machine applies stacks), on a kill (once after an attack of
   this machine's that killed, however many fell to it, Chain's ping and spills included:
   the Kite's shield), at the end of a round it killed in (once as the round ends, after the
