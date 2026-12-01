@@ -354,10 +354,10 @@ assumes knowledge of the other two keywords"); one effect a line. Ablating is re
 one name for the keyword and the status it leaves, as Brittle is.
 Then, on the answers: a sum only where a line says "per stack" ("Don't need to sum stacks when
 the meaning is just the stacks"); Golden is +2 whatever laid it, its move saying only its rounds
-("No stack should be dynamic based on what created it"); its break is a Suppress like any
+("No stack should be dynamic based on what created it"); its break is Suppressed like any
 ("Otherwise you can chain a stagger into a suppress and the boss rolls over"); a swallow's
 release on its swallower's fall goes unsaid ("implied ... from common sense"), and so does a
-Shock or a Brittle on a hit that deals nothing.
+Shocked or a Brittle on a hit that deals nothing.
 
 
 **28 November, on the page** (32 marks, folded the 29th). Agreed: rules 6, 7, 15, 16, 17, 19, 20,
@@ -385,7 +385,7 @@ and Barrier calls, written again (section 4).
 
 **29 November, in chat**, the second round. "Build the Resolve": a Sprite's move is a use with a
 Frame's events, its riders at its Resolve, and the Countdown ticks there ("Resolve: Reduce
-Countdown by 1."), so a Suppress holds it unsaid; rule 12 settled. Ricochet's hit is the Frame's
+Countdown by 1."), so Suppressed holds it unsaid; rule 12 settled. Ricochet's hit is the Frame's
 own, "like how the echidna does it": "{self} hits the target once per stack ({N}) for 1 damage."
 Appropriated is his line ("Borrowed Blade deals damage equal to Appropriated, then Appropriated is
 removed."), and Collect lists the number it grants ("We don't need to list what its holding. The
@@ -443,3 +443,7 @@ to get killed while it charges up." Asked: "At 0 isn't used anywhere else? How d
 declare such an event?" It was not: rule 10's form is "At N stacks", so every count says "At 0
 stacks:". Built: the climbs back (Aloft's After Hit), the Jump Aloft with them, the Balloon's
 Countdown, and the stun and the Disrupt at 0 said apart (none lands on the Tyrant then).
+
+**1 December, on the page** (Version 28). Rules 42 and 43, Claude's leans for the passives', the
+steps' and the module rules' forms and for a component's rule, both marked agree, with no note;
+both settled. The page held nothing else open.

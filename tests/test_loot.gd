@@ -260,7 +260,9 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	assert_true(said.contains("%d to %d" % [int(e["salvage"][0]), int(e["salvage"][1])]), "its kind's salvage, a range, never the number")
 	assert_false(said.contains("seam"), "nothing of the seam: it does nothing to a cache")
 	assert_true(said.contains("claims it"), "how it is claimed")
-	var top := db.loot_top_tier()
+	var top := 0
+	for id in db.loot.keys():
+		top = maxi(top, int(db.loot[id].get("tier", 0)))
 	var up := BattleScreen.cache_lines(b.field, {"id": 6, "tier": top, "pos": Vector2i.ZERO})
 	var said_up := "\n".join(up.map(func(l) -> String: return str(l.get("text", ""))))
 	assert_true(said_up.contains(str(db.loot[db.loot_kind_of_tier(top)]["name"]).to_upper()), "the top kind by its name")

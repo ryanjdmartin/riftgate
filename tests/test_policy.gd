@@ -44,6 +44,18 @@ func _archer(hp: int = 30, atk: int = 10) -> Foe:
 	return Foe.make("archer", hp, atk, true)
 
 
+## What a foe's last act costs the team when it falls, whole (15 October, the Gargantuan King's
+## Meteor; valued 22 October): its blow the moment it falls, on the machine that makes the kill
+## (`killer`; nobody when none does, Ryan, 17 November) or every machine for a blow at every
+## machine, through each one's shield and armour as they stand, and its fall's steps. The bot
+## weighs what a wait could save of it (Policy.last_act_deterrent); the whole price is pinned here.
+static func _last_act_cost(sk: Skirmish, f: Foe, killer: Skirmish.MechState = null) -> float:
+	var blow := f.last_act()
+	if blow.is_empty():
+		return Policy.fall_steps_cost(sk, f, killer)
+	return Policy._last_blow_cost(sk, f, blow, killer, false) + Policy.fall_steps_cost(sk, f, killer)
+
+
 func test_greedy_takes_the_kill_over_the_scratch() -> void:
 	var sk := Skirmish.new(3)
 	sk.add_mech(_mech("A", Die.single(Face.attack(30, L))))
@@ -57,7 +69,7 @@ func test_greedy_takes_the_kill_over_the_scratch() -> void:
 		if f == null:
 			dead += 1
 	assert_eq(dead, 1, "the die went on the ghoul it could kill")
-	assert_eq(sk.reinforcements.size(), 0, "nothing waits: two foes, two slots")
+	assert_eq(sk.dealt.size(), 0, "nothing waits: two foes, two slots")
 	assert_eq(int(pol.spends.get("", 0)), 1, "one spend tallied under the entry's component")
 
 
@@ -928,18 +940,18 @@ func test_the_bot_reads_a_foes_barrier_ward_priming_and_regrowth() -> void:
 	assert_eq(worth["prime"], 8.0, "a priming: 2 a stack, two stacks on each of two others")
 	assert_eq(worth["regenerate"], 10.0, "a regrowth: its four stacks, a point each and one fewer an action, 4, 3, 2 and 1")
 	var plain := Policy._threat_now(g1, sk)
-	Effects.stack(g1, Effects.primed_foe(), Effects.SKIRMISH, "foe:caster", 3, Effects.DECAY_NONE)
+	Effects.stack(g1, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:caster", 3, Effects.DECAY_NONE)
 	assert_eq(Policy._threat_now(g1, sk), plain + 6.0, "a primed foe threatens its blow and 2 a stack")
 	var a: Skirmish.MechState = sk.mechs[0]
 	var b: Skirmish.MechState = sk.mechs[1]
-	Effects.stack(g1, Effects.foe_barrier(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
+	Effects.stack(g1, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
 	assert_eq(pol.expected_damage(sk, a, gun, g1), 0.0, "a Barrier eats a weapon's first blow")
 	var twice := Face.attack(10, L)
 	twice.strikes = 2
 	assert_eq(pol.expected_damage(sk, a, twice, g1), 10.0, "and the second lands")
 	var bare := pol.attack_score(sk, b, torch, g2)
 	var bare_gun := pol.attack_score(sk, a, gun, g2)
-	Effects.stack(g2, Effects.foe_ward(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
+	Effects.stack(g2, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
 	assert_true(pol.attack_score(sk, b, torch, g2) < bare, "a Ward leaves the Ablate worth nothing")
 	assert_eq(pol.attack_score(sk, a, gun, g2), bare_gun, "and a plain gun as it was")
 
@@ -969,7 +981,7 @@ func test_the_bot_prices_a_purge_by_what_the_foe_carries() -> void:
 	Effects.stack(g, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:revenant", 1, Effects.DECAY_NONE)
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 0.0), 100.0, "Undying: its maximum HP, whatever the blow")
 	Effects.remove(g, "risen")
-	Effects.stack(g, Effects.foe_barrier(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
+	Effects.stack(g, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 1.0), 12.0, "a Barrier: the biggest weapon blow an ally still to act shows on it")
 	assert_eq(pol.purge_worth(sk, a, gun, g, 1.0), 0.0, "nothing when its own weapon's blow pops it")
 	Effects.remove(g, "barrier")
@@ -977,23 +989,23 @@ func test_the_bot_prices_a_purge_by_what_the_foe_carries() -> void:
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 1.0), 2.0, "Armoured: its stacks for the one allied blow to come")
 	assert_eq(pol.purge_worth(sk, a, null1, g, 1.0), 1.0, "a Purge 1 takes one of the two (2 November)")
 	Effects.remove(g, "braced")
-	Effects.stack(g, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:caster", 3, Effects.DECAY_HALF)
+	Effects.stack(g, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:caster", 3, Effects.DECAY_HALF)
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 1.0), 3.0, "Empowered: its value")
-	Effects.remove(g, "kindled")
-	Effects.stack(g, Effects.primed_foe(), Effects.SKIRMISH, "foe:caster", 2, Effects.DECAY_NONE)
+	Effects.remove(g, "overcharged")
+	Effects.stack(g, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:caster", 2, Effects.DECAY_NONE)
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 1.0), 4.0, "Primed: 2 a stack")
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 0.5), 2.0, "at the odds the foe outlives the blow")
 	Effects.remove(g, "primed")
 	Effects.stack(g, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:caster", 4, Effects.DECAY_TICK)
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 1.0), 10.0, "Regenerating: what the stacks the Purge takes would have regrown, 4, 3, 2 and 1")
 	Effects.remove(g, "regenerating")
-	Effects.stack(g, Effects.foe_ward(), Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
+	Effects.stack(g, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:caster", 1, Effects.DECAY_TURN_ALL)
 	assert_eq(pol.purge_worth(sk, a, null_field, g, 1.0), 0.0, "a Ward: nothing, since it turns the Purge away")
 	Effects.remove(g, "ward")
 	Effects.stack(g, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", 2, Effects.DECAY_NONE)
 	assert_true(pol.purge_worth(sk, a, null1, g, 1.0) > 0.0, "Numbed: a stack stripped is a step toward a stun")
 	var bare := pol.attack_score(sk, a, null_field, g)
-	Effects.stack(g, Effects.primed_foe(), Effects.SKIRMISH, "foe:caster", 5, Effects.DECAY_NONE)
+	Effects.stack(g, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:caster", 5, Effects.DECAY_NONE)
 	assert_eq(pol.attack_score(sk, a, null_field, g), bare + 10.0, "the attack score carries it")
 
 
@@ -1315,8 +1327,8 @@ func test_greedy_reads_a_countdown_a_core_and_a_last_act() -> void:
 	s3.add_foes([beast, calm])
 	s3.begin()
 	s3.start_round()
-	assert_true(is_equal_approx(Policy.last_act_cost(s3, beast), 20.0 * Policy.HULL_WEIGHT), "its Meteor's twenty on the bare machine")
-	assert_eq(Policy.last_act_cost(s3, calm), 0.0, "a foe without one costs nothing")
+	assert_true(is_equal_approx(_last_act_cost(s3, beast), 20.0 * Policy.HULL_WEIGHT), "its Meteor's twenty on the bare machine")
+	assert_eq(_last_act_cost(s3, calm), 0.0, "a foe without one costs nothing")
 	# What argues against the kill is what a wait could save (18 November): the blow is paid
 	# whenever the foe falls, so only the share a raised shield would take holds the bot back.
 	assert_eq(Policy.last_act_deterrent(s3, beast), 0.0, "a machine with no shield to raise saves nothing by waiting")
@@ -1324,7 +1336,7 @@ func test_greedy_reads_a_countdown_a_core_and_a_last_act() -> void:
 	assert_true(is_equal_approx(Policy.last_act_deterrent(s3, beast), 12.0 * (Policy.HULL_WEIGHT - Policy.SHIELD_LOSS_WEIGHT)), "a shield of 12 down: a reboot first would put twelve of the twenty on the shield")
 	s3.mechs[0].unit.shield = 12
 	assert_eq(Policy.last_act_deterrent(s3, beast), 0.0, "and with it whole the kill waits on nothing")
-	assert_true(is_equal_approx(Policy.last_act_cost(s3, beast), 12.0 * Policy.SHIELD_LOSS_WEIGHT + 8.0 * Policy.HULL_WEIGHT), "the blow's whole price stands beside it")
+	assert_true(is_equal_approx(_last_act_cost(s3, beast), 12.0 * Policy.SHIELD_LOSS_WEIGHT + 8.0 * Policy.HULL_WEIGHT), "the blow's whole price stands beside it")
 	s3.mechs[0].unit.shield = 0
 	s3.mechs[0].unit.shield_max = 0
 	# A fall's steps (16 November), each at the price the same effect has from a move.
@@ -1339,28 +1351,28 @@ func test_greedy_reads_a_countdown_a_core_and_a_last_act() -> void:
 	s4.add_foes([howler, root, loud, Foe.make("gargantuan_king", 30, 20)])
 	s4.begin()
 	s4.start_round()
-	assert_true(is_equal_approx(Policy.last_act_cost(s4, howler), 2.0 * 2.0 * Policy.HULL_WEIGHT), "a fall that rallies costs its number on each foe still standing")
-	assert_eq(Policy.last_act_cost(s4, root), 0.0, "a scream at its killer, with no killer, costs nothing")
-	assert_true(is_equal_approx(Policy.last_act_cost(s4, root, s4.mechs[0]), 3.0 * Policy.HULL_WEIGHT), "with one, its Brittle 2 and the 1 it halves to, a point a blow")
-	assert_true(is_equal_approx(Policy.last_act_cost(s4, loud), 3.0 * Policy.HULL_WEIGHT), "a scream at every machine costs that on each, whoever kills it")
+	assert_true(is_equal_approx(_last_act_cost(s4, howler), 2.0 * 2.0 * Policy.HULL_WEIGHT), "a fall that rallies costs its number on each foe still standing")
+	assert_eq(_last_act_cost(s4, root), 0.0, "a scream at its killer, with no killer, costs nothing")
+	assert_true(is_equal_approx(_last_act_cost(s4, root, s4.mechs[0]), 3.0 * Policy.HULL_WEIGHT), "with one, its Brittle 2 and the 1 it halves to, a point a blow")
+	assert_true(is_equal_approx(_last_act_cost(s4, loud), 3.0 * Policy.HULL_WEIGHT), "a scream at every machine costs that on each, whoever kills it")
 	# A curse lands on the machine that makes the kill: the one weighing the spend pays for it.
 	var gazer := Foe.make("gargantuan_king", 30, 20)
 	gazer.on_death = {"act": Foe.fall_act_from({"name": "Last Gaze", "effect": "jam"})}
-	assert_eq(Policy.last_act_cost(s4, gazer), 0.0, "a curse with no killer costs nothing: a tick's kill dodges it")
-	assert_true(is_equal_approx(Policy.last_act_cost(s4, gazer, s4.mechs[0]), 40.0), "and with one, the entry it would lose")
+	assert_eq(_last_act_cost(s4, gazer), 0.0, "a curse with no killer costs nothing: a tick's kill dodges it")
+	assert_true(is_equal_approx(_last_act_cost(s4, gazer, s4.mechs[0]), 40.0), "and with one, the entry it would lose")
 	# The one fall that pays (17 November): a foe whose fall takes back the readiness it gave is
 	# worth the second kill it spares, the whole HP of each foe it readied.
 	var binder := Foe.make("binder", 30, 20)
 	binder.content_id = "binder"
 	binder.on_death = {"act": Foe.fall_act_from({"name": "Unbound", "effect": "unready_all"})}
-	assert_eq(Policy.last_act_cost(s4, binder), 0.0, "nothing readied: its fall is worth nothing either way")
+	assert_eq(_last_act_cost(s4, binder), 0.0, "nothing readied: its fall is worth nothing either way")
 	Effects.stack(howler, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:binder", 1, Effects.DECAY_NONE)
 	Effects.stack(root, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:other", 1, Effects.DECAY_NONE)
-	assert_true(is_equal_approx(Policy.last_act_cost(s4, binder), -30.0), "one foe it readied stands: its fall pays that foe's HP, and no other's")
+	assert_true(is_equal_approx(_last_act_cost(s4, binder), -30.0), "one foe it readied stands: its fall pays that foe's HP, and no other's")
 	Effects.remove(howler, "risen")
 	Effects.remove(root, "risen")
 	beast.on_death = {"blow": Foe.death_blow_from({"name": "Meteor", "factor": 1.0, "keywords": ["all"], "also": [{"effect": "brittle_all", "value": 2}]})}
-	assert_true(is_equal_approx(Policy.last_act_cost(s3, beast), 20.0 * Policy.HULL_WEIGHT + 3.0 * Policy.HULL_WEIGHT * float(s3.live_mechs().size())), "and a blow's steps add to its blow")
+	assert_true(is_equal_approx(_last_act_cost(s3, beast), 20.0 * Policy.HULL_WEIGHT + 3.0 * Policy.HULL_WEIGHT * float(s3.live_mechs().size())), "and a blow's steps add to its blow")
 	beast.on_death = {"blow": Foe.death_blow_from({"name": "Meteor", "factor": 1.0, "keywords": ["all"]})}
 	beast.target = s3.mechs[0]
 	calm.target = s3.mechs[0]
@@ -1544,10 +1556,10 @@ func test_the_bot_plays_by_phaseds_rule() -> void:
 	var erupt := {"effect": "scorch_all", "value": 2}
 	assert_true(is_equal_approx(Policy.effect_cost(sk, ghost, erupt, null), 2.0 * Policy.effect_cost(sk, solid, erupt, null)) and Policy.effect_cost(sk, solid, erupt, null) > 0.0, "and so does a special at every machine")
 	solid.on_death = {"blow": Foe.death_blow_from({"name": "Meteor", "factor": 1.0, "keywords": ["all"]})}
-	var on_one := Policy.last_act_cost(sk, solid, nm)
+	var on_one := _last_act_cost(sk, solid, nm)
 	assert_true(is_equal_approx(on_one, 7.0 * Policy.HULL_WEIGHT), "a last act at every machine from a foe that is not Phased: the one machine it reaches (%s)" % on_one)
 	Effects.grant_for_rounds(solid, Effects.STATUS["phased"], "test", sk.round)
-	assert_true(is_equal_approx(Policy.last_act_cost(sk, solid, nm), on_one + 7.0 * Policy.SHIELD_LOSS_WEIGHT), "and Phased, the same foe's lands on the Phased machine's shield as well")
+	assert_true(is_equal_approx(_last_act_cost(sk, solid, nm), on_one + 7.0 * Policy.SHIELD_LOSS_WEIGHT), "and Phased, the same foe's lands on the Phased machine's shield as well")
 	Effects.remove(solid, "phased")
 	# And it plays a round by it: the Phased machine's die on the one foe left, a Phased one.
 	var s2 := Skirmish.new(1, 1)
@@ -1678,7 +1690,7 @@ func test_the_planner_places_a_setup_where_the_next_round_cashes_it() -> void:
 
 ## Blind play (the bible's section 2: "a team that spends each die on the nearest foe"; the rung
 ## since 22 October): every weapon on the nearest foe, the front rank before the back and left
-## before right, whatever a kill elsewhere would give; every shield, vent and buff on its own
+## before right, whatever a kill elsewhere would give; every buff on its own
 ## machine; a die held only where its heat would burn the machine.
 func test_blind_play_spends_on_the_nearest_foe_and_its_own_machine() -> void:
 	var sk := Skirmish.new(2, 2)
@@ -1808,7 +1820,7 @@ func test_the_read_of_a_last_act_is_the_blow_that_lands() -> void:
 		sk.start_round()
 		if guard == "barrier":
 			Effects.grant_buff(u, "barrier", 1, "test", sk.round)
-		var read := Policy.last_act_cost(sk, beast)
+		var read := _last_act_cost(sk, beast)
 		var shield := u.shield
 		var hull := u.hull
 		assert_true(sk.assign(0, beast), "%s: the kill" % guard)

@@ -692,6 +692,13 @@ func maker_of(chassis_id: String) -> String:
 	return str(makers.keys()[0]) if not makers.is_empty() else ""
 
 
+## A status the battle keeps, as its codex row says it (the Ammit's Essence): its term's tip, the
+## one text a status has (Ryan, 30 November: "Fix the Ammit"), its sum filled in.
+func kept_tip(status_id: String, stacks: int) -> String:
+	var tip := str(vocabulary.get(status_id, {}).get("codex", ""))
+	return tip.replace("({N})", "(%d)" % stacks).replace("{N}", str(stacks))
+
+
 func codex_for_unit(u: Unit) -> Dictionary:
 	var c: Dictionary = chassis.get(u.chassis_id, {})
 	var maker: Dictionary = makers.get(str(c.get("maker", "")), {})
@@ -768,8 +775,9 @@ func codex_for_unit(u: Unit) -> Dictionary:
 				var row: Dictionary = kept[str(d[5])]
 				row["stacks"] = int(row["stacks"]) + int(d[4])
 				row["name"] = head + ((" %d" % int(row["stacks"])) if counted or int(row["stacks"]) > 1 else "")   # "Name N", the chip's count (the text standard's rules 16 and 17)
+				row["text"] = kept_tip(str(d[5]), int(row["stacks"]))
 				continue
-			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted or int(d[4]) > 1 else ""), "text": str(d[1]), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
+			var kept_row := {"name": head + ((" %d" % int(d[4])) if counted or int(d[4]) > 1 else ""), "text": kept_tip(str(d[5]), int(d[4])), "kind": "reward", "note": "KEPT FOR THE BATTLE", "stacks": int(d[4])}
 			kept[str(d[5])] = kept_row
 			effects.append(kept_row)
 		else:
@@ -1139,6 +1147,13 @@ func component_dealt(component_id: String) -> bool:
 	return components.has(component_id) and str(components[component_id].get("status", "implemented")) != "planned"
 
 
+## Is this module in the game's hands today? Not while it is back in design ("status": "planned"
+## on its entry: the Muzzle Velocity Booster and the Tactical Databank since 30 November, whose
+## rolled damage is gone): kept, never dealt and never offered.
+func module_dealt(module_id: String) -> bool:
+	return modules.has(module_id) and str(modules[module_id].get("status", "implemented")) != "planned"
+
+
 func default_faction() -> String:
 	return str(factions.keys()[0]) if not factions.is_empty() else ""
 
@@ -1154,15 +1169,6 @@ func opening_faction() -> String:
 		if factions[id].get("opening", false) is bool and bool(factions[id].get("opening", false)):
 			return str(id)
 	return ""
-
-
-## The distinct foe ids in a faction's spawn list at a tier, in order: rank and file first.
-func spawn_foes(faction_id: String, tier: int) -> Array:
-	var out: Array = []
-	for entry in spawn_table(faction_id, tier):
-		if not out.has(entry[0]):
-			out.append(entry[0])
-	return out
 
 
 ## A core's parts, made to stand with it in its pack (the boss in parts, 15 October).
@@ -1583,14 +1589,6 @@ func weight(foe_id: String) -> int:
 	return m
 
 
-## A composition's weight: every member's times its strength.
-func composition_weight(c: Dictionary) -> int:
-	var m := 0
-	for e in c.get("members", []):
-		m += weight(str(e[0])) * int(e[1])
-	return m
-
-
 ## The units a faction sends through the rift at a tier (1 to 3, the shown number), as
 ## [[foe_id, strength], ...]: derived from its compositions since 30 October (the tier's
 ## formations' then patrols' members, each foe once, first seen first), for the harness, the
@@ -1727,14 +1725,6 @@ func loot_kind_of_tier(t: int) -> String:
 	return ""
 
 
-## The highest kind's tier, 0 with none.
-func loot_top_tier() -> int:
-	var top := 0
-	for id in loot.keys():
-		top = maxi(top, int(loot[id].get("tier", 0)))
-	return top
-
-
 ## The components a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the
 ## tier's unlocked components the engine runs (a locked one is never loot, as never a blueprint),
 ## and never a basic, whose blueprint the run already holds.
@@ -1757,6 +1747,28 @@ func _validate_vocabulary(errs: Array[String]) -> void:
 			errs.append("vocabulary %s: unknown category %s" % [id, e.get("category", "")])
 		if not VALID_STATUS.has(e.get("status", "")):
 			errs.append("vocabulary %s: status must be one of %s" % [id, str(VALID_STATUS)])
+		# The keywords list holds the game's shared words (Ryan, 30 November: "The glossary should be
+		# the place for holistic learning ... not a comprehensive list of every game mechanic"):
+		# `glossary` false leaves a term out, its tip kept, and design.glossary says why; a
+		# keyword's names the status it lays, and its line is listed in that status's entry.
+		if e.has("glossary"):
+			var g = e["glossary"]
+			var dd = e.get("design", {})
+			if g is bool and not g:
+				if not (dd is Dictionary) or str(dd.get("glossary", "")).strip_edges().is_empty():
+					errs.append("vocabulary %s: a term out of the keywords list says why (design.glossary)" % id)
+			elif g is String:
+				var host: Dictionary = vocabulary.get(g, {})
+				if host.is_empty() or str(host.get("category", "")) != "status":
+					errs.append("vocabulary %s: glossary names %s, no status" % [id, g])
+				elif host.has("glossary"):
+					errs.append("vocabulary %s: glossary names %s, a status the list does not hold" % [id, g])
+				elif str(host.get("name", "")) != str(e.get("name", "")):
+					errs.append("vocabulary %s: merged into %s, it wears that status's name, %s (Ryan, 30 November: \"rename them all\")" % [id, g, host.get("name", "")])
+				if not ["keyword", "foe"].has(str(e.get("category", ""))):
+					errs.append("vocabulary %s: only a keyword is listed with the status it lays" % id)
+			else:
+				errs.append("vocabulary %s: glossary is false or the id of the status it is listed with (a listed term carries none)" % id)
 	# Engine keywords and vocabulary keywords must agree in both directions.
 	for k in Face.KEYWORD_NAMES.keys():
 		if k == Face.Keyword.NONE:
@@ -2763,6 +2775,8 @@ func _validate_modules(errs: Array[String]) -> void:
 			if not m.has(key):
 				errs.append("%s: missing %s" % [where, key])
 		_validate_design(where, m, errs)
+		if m.has("status") and not VALID_STATUS.has(str(m["status"])):
+			errs.append("%s: status is one of %s (planned: back in design and undealt)" % [where, ", ".join(VALID_STATUS)])
 		if m.has("maker") and not makers.has(m["maker"]):
 			errs.append("%s: unknown maker %s" % [where, m["maker"]])
 		var t = m.get("tier", null)
@@ -3356,7 +3370,7 @@ func _validate_effect(aw: String, a: Dictionary, effect: String, errs: Array[Str
 ## and a Brittle 1 were gone before the foes' next turn. His exit, for a move several foes may
 ## roll at once: "we just tweak the ability to say something like "apply 2 if none, otherwise
 ## 1."" Read off the status's own clock, so a status that stops halving leaves the rule.
-const HALVING_LAID := {"brittle": "brittled_mech", "brittle_all": "brittled_mech", "rally": "kindled"}
+const HALVING_LAID := {"brittle": "brittled_mech", "brittle_all": "brittled_mech", "rally": "overcharged"}
 const HALVING_MINIMUM := 2
 static func _halves(move: String) -> bool:
 	return HALVING_LAID.has(move) and Effects.decays_to_zero(Effects.STATUS.get(str(HALVING_LAID[move]), {}))
@@ -3445,10 +3459,10 @@ func _validate_foes(errs: Array[String]) -> void:
 				errs.append("%s: armour_step must be a whole number of at least 1" % where)
 			elif not (is_boss(str(id)) or bool(f.get("hero", false)) or f.has("promotes") or bool(f.get("elite", false))):
 				errs.append("%s: armour_step only on a foe that scales with the tier (a boss, a hero, an elite)" % where)
-		# A rage (the Goblin Nob's): its own from the fight's start, every shield, vent or
-		# equipment entry the team spends stacking that much Enraged on it while it stands.
+		# A rage (the Goblin Nob's): its own from the fight's start, every piece of equipment any
+		# machine uses stacking that much Enraged on it while it stands.
 		if f.has("rage") and (not (f["rage"] is float or f["rage"] is int) or int(f["rage"]) < 1 or float(f["rage"]) != floorf(float(f["rage"]))):
-			errs.append("%s: rage is the Enraged a team's shield, vent or equipment spend stacks on it: a whole number, 1 or more" % where)
+			errs.append("%s: rage is the Enraged a team's equipment use stacks on it: a whole number, 1 or more" % where)
 		# A drain (the Vampire Lord's): an Ability on the unit, every blow of its own regrowing
 		# what it took from the hull; a rider on a blow until 16 November.
 		if f.has("drains") and not (f["drains"] is bool and f["drains"]):

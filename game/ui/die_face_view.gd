@@ -632,7 +632,7 @@ func rail_tags() -> Array[String]:
 	return tags
 
 
-## The glyph a rail chip draws: a term's icon (a status's, Overcharged's), else the id itself (a
+## The glyph a rail chip draws: a term's icon (a status's, Empowered's), else the id itself (a
 ## keyword's, the star, the seal, a corruption).
 static func chip_glyph(tag: String) -> String:
 	return Terms.glyph(tag) if Terms.has(tag) and not Terms.glyph(tag).is_empty() else tag

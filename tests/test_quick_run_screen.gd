@@ -73,14 +73,13 @@ func test_the_hangar_fits_from_the_stores_and_sets_the_squad() -> void:
 	s.free()
 
 
-func test_a_fight_opens_without_withdrawal_and_comes_back_to_the_track() -> void:
+func test_a_fight_opens_and_comes_back_to_the_track() -> void:
 	var s := _drafted()
 	s._on_primary()
 	assert_eq(s.run.state, QuickRun.BATTLE, "into the battle")
 	assert_eq(s._primary.text, "FIGHT", "the first fight waits")
 	s._on_primary()
 	assert_true(s._skirmish != null, "the fight's screen")
-	assert_false(has_button(s._skirmish, "WITHDRAW"), "no withdrawal: no button for it, as in every fight (the long wall brief 7.5)")
 	assert_eq(s._skirmish.back_label, "BACK TO THE RUN", "back leads to the run")
 	s.run.current.outcome = Skirmish.Outcome.VICTORY
 	s.run.current.state = Skirmish.State.DONE

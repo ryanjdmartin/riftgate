@@ -1466,7 +1466,7 @@ func muzzle_px(cid: String) -> Vector2:
 	return Vector2(_model_rect.get_center().x, _model_rect.position.y + _model_rect.size.y * 0.3) / density
 
 
-## A piece of equipment used (a shield, a buff, a vent): one built in moves with its slice of an act
+## An entry used on a machine (a buff; an Integrated shield or vent alike): one built in moves with its slice of an act
 ## where the model names one (its sidecar's `fires`; Ryan's go of 3 November: the Puffin's Ionizer
 ## sweeping its dish, the Giant Petrel's booster banks burning and its uplink swinging onto an ally).
 ## True when it plays.
@@ -1584,18 +1584,6 @@ func mount(n: int, scene: PackedScene, maker: String) -> bool:
 	_apply_materials(part, maker)
 	MechWeld.weld(part as Node3D)
 	return true
-
-
-## Show the placeholder again and drop anything mounted.
-func unmount(n: int) -> void:
-	if not hardpoints.has(n):
-		return
-	var pin: Node3D = hardpoints[n]
-	for c in pin.get_children():
-		if c.has_meta("mounted"):
-			c.queue_free()
-		elif c is Node3D:
-			c.visible = true
 
 
 func _apply_materials(node: Node, maker: String) -> void:

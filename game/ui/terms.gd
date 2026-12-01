@@ -83,14 +83,13 @@ const TABLE := {
 	"last_act": ["skull", "enemy"], "parts": ["parts", "enemy"],
 	"drain": ["heart", "enemy"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
 	"timid": ["shield", "enemy"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
-	"immune": ["lock", "guard"],   # a foe's own Ability (17 November): a Suppress or a Disrupt that never lands on it
 }
 
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
 ## An engine status keyed apart from its term: a machine's Ablating reading as the foe's, the
 ## swallower's hold as the Swallowed it lays. Each reads as a term the table holds (a test).
-const ALIASES := {"kindled": "overcharged", "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed"}
+const ALIASES := {"ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure", "swallowing": "swallowed"}
 
 ## Terms never matched in prose: names a shown text uses as a plain word in their place
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,
@@ -230,8 +229,6 @@ static func _build() -> void:
 			var e: Dictionary = db.vocabulary[id]
 			if str(e.get("category", "")) != str(kind[0]) or str(e.get("status", "")) != "implemented" or UNMATCHED.has(str(id)):
 				continue
-			if str(kind[0]) == "foe" and not TABLE.has(str(id)):
-				continue   # a foe-side word that is the engine's (its aim, its menace), never a move's keyword
 			var name := str(e.get("name", ""))
 			if name.is_empty():
 				continue
@@ -275,8 +272,8 @@ static func _build() -> void:
 
 ## A keyword's verb forms as shown text writes them: "Exposes", "Exposing"; "Suppresses".
 static func verb_forms(name: String) -> Array[String]:
-	if name.contains(" "):
-		return []
+	if name.contains(" ") or name.ends_with("ed"):
+		return []   # a name of two words, or one already the status's word (Corrupted lays Corrupted)
 	var stem := name.substr(0, name.length() - 1) if name.ends_with("e") else name
 	var s := name + ("es" if name.ends_with("s") or name.ends_with("sh") or name.ends_with("ch") or name.ends_with("x") else "s")
 	return [s, stem + "ing"]

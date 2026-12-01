@@ -136,7 +136,6 @@ func test_kite_loadout_matches_design() -> void:
 	assert_eq(u.movespeed, int(db.chassis["kite"]["movespeed"]), "the move is the content's, in hexes")
 	assert_true(u.movespeed >= 1 and u.movespeed <= ContentDB.MAX_MOVE, "moves are hexes, 1 to 6")
 	assert_true(u.traits.has("flyer"), "kite flies")
-	assert_false(u.can_block(), "and therefore does not block")
 
 
 func test_packs_unpack_by_foe_type() -> void:
@@ -289,7 +288,6 @@ func test_menace_is_a_compositions_threat_rating_and_weight_its_foes_own_numbers
 			for size in ["patrol", "formation", "elite"]:
 				for c in db.compositions(str(fid), t, size):
 					assert_eq(db.composition_menace(c), ContentDB.squad_of(c) * pip, "%s's menace is its threat rating, a pip a hundred" % str(c["id"]))
-					assert_eq(db.composition_weight(c), (c["members"] as Array).reduce(func(acc, m): return acc + db.weight(str(m[0])) * int(m[1]), 0), "%s's weight is its members'" % str(c["id"]))
 					if not c.has("squad"):
 						by_size[size] = db.composition_menace(c)
 		for c in db.elite_compositions(str(fid), 1):
@@ -1614,7 +1612,7 @@ func test_gates_and_consumers_validate() -> void:
 		"test_backdraft": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "target_status", "status": "ablating", "stacks": 2}}, "consumes": "ablating", "per_consumed": 1}, ""],
 		"test_gate_absent": [{"keywords": [], "gates": brittle_gate}, "does not carry"],
 		"test_gate_burn": [{"keywords": ["ablate"], "ablate": 2, "gates": {"ablate": {"when": "target_status"}}}, "rides on Suppress today"],
-		"test_gate_when": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "ally_present"}}}, "a condition on the foe in hand"],
+		"test_gate_when": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "shield_up"}}}, "a condition on the foe in hand"],
 		"test_gate_status": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "target_status", "status": "numbed"}}}, "a status the team puts on a foe"],
 		"test_gate_count": [{"keywords": ["suppress"], "gates": {"suppress": {"when": "target_status", "stacks": 2}}}, "a positive count of the status it names"],
 		"test_eat_odd": [{"consumes": "numbed"}, "names a status the team puts on a foe"],
@@ -2121,7 +2119,7 @@ func _moves_text(db: ContentDB, entry: Dictionary) -> String:
 
 ## A fresh database the test may edit (the default one is shared and cached).
 func test_a_foes_stacking_rider_says_its_number() -> void:
-	# 24 October: a foe's Scorch, Ablate and Corrupt say their stacks, as the player's Ablate does,
+	# 24 October: a foe's Scorch, Ablate and Corrupted say their stacks, as the player's Ablate does,
 	# and so does an effect that lays them.
 	var db := _fresh()
 	var f: Dictionary = db.foes["revenant"].duplicate(true)
@@ -2841,7 +2839,7 @@ func test_a_passive_may_hold_on_one_piece_and_on_the_sealed_form() -> void:
 			assert_true(mine.is_empty(), "%s validates: %s" % [id, str(mine)])
 		else:
 			assert_true(mine.any(func(e: String) -> bool: return e.contains(want)), "%s is refused for '%s': %s" % [id, want, str(mine)])
-	assert_eq(Effects.effect_text(cases["probe_ok"][0]), "while sealed: gains spread", "the grant reads with its condition as the lead")
+	assert_eq(Effects.effect_text(cases["probe_ok"][0]), "while sealed: gains Spread", "the grant reads with its condition as the lead")
 
 
 func test_a_passive_may_read_the_striker_for_a_status_the_vocabulary_drafts() -> void:
@@ -3254,6 +3252,51 @@ func test_the_map_and_the_vocabulary_agree_on_the_ground() -> void:
 	var fid := str(db.factions.keys()[0])
 	db.factions[fid]["map_kind"] = str(BattleMap.KINDS.keys()[0])
 	assert_true(db.validate().any(func(e) -> bool: return e.begins_with("faction %s" % fid) and e.contains("names no map shape")), "a domain naming a map shape, even a real one, is reported (Ryan, 30 October)")
+
+
+## The keywords list holds the shared words (Ryan, 30 November: "The glossary should be the place
+## for holistic learning"): a term's `glossary` is false, with its reason under design, or the id of
+## the status a keyword lays; anything else is refused.
+func test_a_terms_place_in_the_keywords_list_is_out_with_a_reason_or_its_status() -> void:
+	var db := ContentDB.new()
+	db.load_dir(ContentDB.DIR)
+	assert_eq(db.validate(), [], "the content as it stands agrees")
+	var status_id := ""
+	var keyword_id := ""
+	for id in db.vocabulary.keys():
+		var e: Dictionary = db.vocabulary[id]
+		if str(e.get("status", "")) != "implemented" or e.has("glossary"):
+			continue
+		if status_id.is_empty() and str(e.get("category", "")) == "status":
+			status_id = str(id)
+		elif keyword_id.is_empty() and str(e.get("category", "")) == "keyword":
+			keyword_id = str(id)
+	var kw: Dictionary = db.vocabulary[keyword_id]
+	var refused := func(value, word: String) -> bool:
+		kw["glossary"] = value
+		var hit := db.validate().any(func(e: String) -> bool: return e.begins_with("vocabulary %s:" % keyword_id) and e.contains(word))
+		kw.erase("glossary")
+		return hit
+	assert_true(refused.call(true, "glossary is false or"), "true is refused: a listed term carries none")
+	assert_true(refused.call(3, "glossary is false or"), "a number is refused")
+	assert_true(refused.call(false, "says why"), "a term left out without its reason is refused")
+	assert_true(refused.call("no_such_term", "no status"), "a fold onto nothing is refused")
+	assert_true(refused.call(keyword_id, "no status"), "a fold onto a keyword is refused")
+	var own_name := str(kw["name"])
+	kw["name"] = str(db.vocabulary[status_id]["name"]) + " Prime"
+	assert_true(refused.call(status_id, "wears that status's name"), "a keyword merged under another name is refused (Ryan, 30 November: \"rename them all\")")
+	kw["name"] = str(db.vocabulary[status_id]["name"])
+	assert_false(refused.call(status_id, "vocabulary"), "a fold onto a listed status, in its name, validates")
+	db.vocabulary[status_id]["glossary"] = false
+	db.vocabulary[status_id]["design"]["glossary"] = "a test's"
+	assert_true(refused.call(status_id, "the list does not hold"), "a fold onto a status left out is refused")
+	var plain_status: Dictionary = db.vocabulary[status_id]
+	plain_status.erase("glossary")
+	plain_status["design"].erase("glossary")
+	kw["design"]["glossary"] = "a test's"
+	assert_false(refused.call(false, "vocabulary"), "a term left out with its reason validates")
+	kw["design"].erase("glossary")
+	kw["name"] = own_name
 
 
 ## Sweep is gone (Ryan, 12 November: "let's remove it"): the reach and the keyword are refused,

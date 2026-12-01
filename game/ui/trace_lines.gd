@@ -34,40 +34,6 @@ static func pulse_material(color: Color) -> ShaderMaterial:
 	return m
 
 
-## The prominent silhouette an asset wears in the assets mode: a grown, front-culled hull
-## in the display's light, so the machine stands out from the field's fainter traces.
-static func hull_material(color: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.cull_mode = BaseMaterial3D.CULL_FRONT
-	m.grow = true
-	m.grow_amount = 1.6
-	m.albedo_color = color
-	m.emission_enabled = true
-	m.emission = color
-	m.emission_energy_multiplier = 1.1
-	return m
-
-
-static func attach_hull(node: Node, material: Material) -> Array:
-	var out: Array = []
-	var targets: Array = node.find_children("*", "MeshInstance3D", true, false)
-	if node is MeshInstance3D:
-		targets.append(node)
-	for child in targets:
-		var mi: MeshInstance3D = child
-		if mi.mesh == null or mi.has_meta("is_trace") or mi.has_meta("halo"):
-			continue
-		var hull := MeshInstance3D.new()
-		hull.mesh = mi.mesh
-		hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		hull.material_override = material
-		hull.set_meta("is_trace", true)
-		mi.add_child(hull)
-		out.append(hull)
-	return out
-
-
 ## Whether a thing of `kind` ("asset" or "prop") draws in ink under `mode`.
 static func inked(mode_name: String, kind: String) -> bool:
 	return mode_name == "ink" or (mode_name == "assets" and kind == "asset")

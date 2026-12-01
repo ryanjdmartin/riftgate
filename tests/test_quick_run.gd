@@ -217,14 +217,12 @@ func test_a_boss_brings_its_curated_escort() -> void:
 			assert_true(r.encounter_foes(e).all(func(f) -> bool: return not f.escorts), "no escort in an elite's slot")
 
 
-func test_a_fight_carries_its_damage_opens_the_next_on_a_full_shield_and_never_withdraws() -> void:
+func test_a_fight_carries_its_damage_and_opens_the_next_on_a_full_shield() -> void:
 	var r := _run()
 	assert_true(r.start_battle(), "into the battle")
 	assert_eq(r.state, QuickRun.BATTLE, "a battle under way")
 	var sk := r.open_fight()
-	assert_true(sk.committed, "no withdrawal in the quick campaign")
 	sk.begin()
-	assert_false(sk.can_withdraw(), "so none is open")
 	assert_eq(sk.mechs.size(), r.squad.size(), "the whole squad fights")
 	var u: Unit = r.units[0]
 	u.hull = u.hull_max - 5
@@ -485,7 +483,6 @@ func test_a_run_saves_and_resumes_mid_fight_alike() -> void:
 	assert_eq(back.finals_won, r.finals_won, "the finals won")
 	assert_eq(back.rng.state, r.rng.state, "the run's random stream")
 	assert_true(back.current != null, "the fight came back")
-	assert_true(back.current.committed, "still without withdrawal")
 	for i in range(r.units.size()):
 		assert_eq(back.units[i].hull, r.units[i].hull, "a machine's hull")
 		assert_eq(back.units[i].shield, r.units[i].shield, "its shield")

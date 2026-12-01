@@ -226,7 +226,7 @@ func test_a_resumed_battle_dresses_its_spawns_and_its_fight_calls_content_up() -
 			break
 	sk2.end_round()
 	var halves := 0
-	for f in sk2.field_foes() + sk2.reinforcements:
+	for f in sk2.field_foes():
 		if f.content_id == "gel_half":
 			halves += 1
 	assert_eq(halves, 2, "and a Gel it fells splits in two")
@@ -266,7 +266,6 @@ func test_a_skirmish_under_way_resumes_and_plays_on_alike() -> void:
 		assert_eq(sk2.mechs[i].unit.id, sk.mechs[i].unit.id, "the same unit of the field")
 		assert_true(back.field.units.has(sk2.mechs[i].unit), "and it is the field's unit, not a copy")
 	assert_eq(sk2.field_foes().size(), sk.field_foes().size(), "the foes on the field")
-	assert_eq(sk2.reinforcements.size(), sk.reinforcements.size(), "and waiting")
 	for col in range(sk.columns):
 		var a_front: Foe = sk.front[col]
 		var b_front: Foe = sk2.front[col]
