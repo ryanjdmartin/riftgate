@@ -162,7 +162,8 @@ document's job and every command are in `README.md`.
   status descriptions out of the code and the Text tab (a status's one text is its tip), the bible's
   status table tracing passives, branches and the engine, the old reach names out of rules.md and
   the bible, and the hangar page's summary in the game's words. The follow-up stays, a pattern to
-  learn (his word, the bible's boss row).
+  learn (his word, the bible's boss row). The engine's own concepts no tip showed (Merge, Aim, Grudge,
+  Sprite move, Menace, Elite, Seal) left the vocabulary on his 1 December word: a help guide's, not tips.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -199,7 +200,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1624 tests, 411,621 checks, green on Godot 4.8-beta4 (1 December, the retired texts swept; the behaviour trace against the last commit: half its fights compared, differing only in the round preview's emptied status descriptions, and five fights read whole, identical once those are blanked). The runner fails a run
+- Tests: 1624 tests, 411,697 checks, green on Godot 4.8-beta4 (1 December, the engine's concepts out of the vocabulary; the sweep before it checked by the behaviour trace: half its fights compared, differing only in the round preview's emptied status descriptions, and five read whole, identical once those are blanked). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).

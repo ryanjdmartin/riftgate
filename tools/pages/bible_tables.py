@@ -54,7 +54,7 @@ FOE_EFFECTS_ON_FOES = {"brace": "braced", "brace_all": "braced", "brace_beside":
                        "prime": "primed", "barrier": "barrier", "ward_all": "ward", "regenerate": "regenerating", "golden": "golden",
                        "appropriate": "appropriated", "phase": "phased"}   # the ladder's (28 October); golden the Thunder Ape's (4 November)
 # A special that is a rider's own mechanic, played as a whole move, counts under the rider.
-MOVE_AS_KEYWORD = {"ablate": "ablate", "jam": "jam", "scorch_all": "scorch", "corrupt_all": "corrupt", "swallow": "swallow", "merge": "merge", "dispel": "dispel", "golden": "golden_rage"}
+MOVE_AS_KEYWORD = {"ablate": "ablate", "jam": "jam", "scorch_all": "scorch", "corrupt_all": "corrupt", "swallow": "swallow", "dispel": "dispel", "golden": "golden_rage"}
 VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe"), ("numbed", "foe")],
               "buckler_up": [("parry", "machine")],
               "applied_momentum": [("brittled", "foe"), ("pinned", "foe")],
@@ -91,7 +91,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            # A printed cooldown: the rounds an entry sits out after its spend (12 November); Rapid's own
            # switch-off is never printed.
            ("cooldown", "Cooldown", lambda f: "cooldown" in f)]
-FOE_ONLY = ["scorch", "ablate", "jam", "corrupt", "brittle", "destroy", "drain", "dispel", "swallow", "merge", "golden_rage", "self_destruct", "all", "countdown", "grudge", "last_act", "parts"]
+FOE_ONLY = ["scorch", "ablate", "jam", "corrupt", "brittle", "destroy", "drain", "dispel", "swallow", "golden_rage", "self_destruct", "all", "countdown", "last_act", "parts"]
 FOE_ONLY_TEXT = {"ablate": "Keyword with a number on a foe's attack: each blow that lands leaves that many stacks of Ablating on the machine it hits (Ablating, above).",
                  "brittle": "Keyword with a number on a foe's attack: each blow that lands leaves that many stacks of Brittle on the machine it hits (Brittle, above).",
                  "dispel": "A foe's move of its own, or a step of a move ahead of its blow where the move says so; never a rider on a blow and never a last act's: Purge N, the rule ours runs, N stacks off every buff the machine it lands on carries, for good, whatever granted it; its Abilities and its stores stay; a Ward turns it away."}
@@ -264,8 +264,6 @@ def tally(words):
                 t.grant(str(a["doom"]), "machine", move, "foe", planned, foe["id"], whom)   # a countdown laid on a Frame (the Reaper's Knell, the Augur's Omen)
             if int(a.get("unlocks_after", 0) or 0) > 0:
                 t.grant("approach", "foe", "%s's Approach (to %s)" % (whom, a.get("name", a.get("id"))), "foe", planned, foe["id"], whom)
-            if int(a.get("per_kill", 0)) > 0:
-                t.count("grudge", "foe", planned, name)
         if int(foe.get("rage", 0) or 0) > 0:
             t.grant("enraged", "foe", "%s's rage" % whom, "foe", False, foe["id"], whom)   # its own from the start (8 November)
         if foe.get("drains"):

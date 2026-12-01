@@ -549,16 +549,6 @@
    }
   },
   {
-   "id": "merge",
-   "category": "foe",
-   "name": "Merge",
-   "codex": "Absorbs every other Sprite of the named kinds, healing the HP they had left, up to Max HP.\nGain {N} Empowered per Sprite absorbed.",
-   "status": "implemented",
-   "design": {
-    "holes": "The King Gel's (30 October): every Gel, Bubble Gel, Metal Gel and half on the field. Content: effect merge, foe (an id or a list), value (the lift a foe taken in). A foe taken in leaves no last act and no split and is no kill of the team's; its pack's tally still counts it gone. It needs its kinds beside it, so the King Gel's escort is its own (an escort that names its boss)."
-   }
-  },
-  {
    "id": "dispel",
    "category": "keyword",
    "name": "Purge",
@@ -1887,16 +1877,6 @@
    }
   },
   {
-   "id": "aim",
-   "category": "foe",
-   "name": "Aim",
-   "codex": "How a Sprite picks its target at round start, shown as its arrow.\nSturdiest: most Shield plus Hull.\nFlimsiest: least Shield plus Hull.\nHottest: most Heat.\nMost buffed: most Buff stacks.\nNo word: any Frame. Ties are random.\nNever targets a Frame its hits would already wreck while another stands.",
-   "status": "implemented",
-   "design": {
-    "holes": "Content: aim on a move aimed at one machine, never on a foe (Ryan, 17 November: \"the heat target is a property of the attack, not the dragon itself\"; his go on the three words the same day: \"if it's the strongest/weakest/hottest table from above, then yes I agree and you can go ahead\"); when on a move is the condition that lets a foe pick it, and a special never fires twice running. The strongest and the weakest have no carrier yet, and the most buffed is a session's keep for the Djinn's Unmake (the bible's section 12). The codex and the words on a move's target line are a session's drafts, his to write in his terminology pass."
-   }
-  },
-  {
    "id": "self_destruct",
    "category": "foe",
    "name": "Self-Destruct",
@@ -1962,26 +1942,6 @@
    "design": {
     "holes": "Ryan's line, 29 November: \"Round Start: Reduce stacks by 1. At 0: The Obsidian Tyrant uses Firestorm this round.\", its threshold in the standard's form (rule 10's At N stacks). A count on a chip toward a move of the Sprite's own (countdown on the move), run as the round opens while the Sprite acts as ever: no move winds up in reach (his, the same day: \"What do you mean wind up? Like, it takes a turn doing nothing? None of these are even close to threatening enough to warrant that. When a boss fight lasts like 6-8 rounds at most (or that's the goal), every turn taken off by the enemy is a significant chunk of the fight played in complete safety\"). Kept only where thematic and really lethal (his: \"to earn that, it needs to be REALLY lethal\"): the Obsidian Tyrant's Firestorm (\"this is a detonation so the countdown makes sense, especially since it has no particular target\") and the Balloon's Self-Destruct (\"Self destruct should still be a countdown, but in the same way as firestorm\"). It starts the first Round Start the move's condition holds with no count running, at the move's countdown; at 0 the move is the Sprite's move that round, and once used the count is done, to start again the next Round Start its condition holds. A stun or a Disrupt turns the round's move alone, so neither moves the count; at 0 a stun holds the counted move a round, and so does a Disrupt where one lands (none lands on the Tyrant then: its immunity). {sprite} is the Sprite open by its name with its article (the Balloon, the Obsidian Tyrant), \"the Sprite\" in the list; {move} the move it counts toward, \"the move\" in the list.",
     "glossary": "Out of the keywords list: the Balloon's and the Obsidian Tyrant's own (Ryan, 30 November: \"Same with boss-unique mechanics like Swallowed, those shouldn't be there\"). Its tip stays on its chip and its name."
-   }
-  },
-  {
-   "id": "grudge",
-   "category": "foe",
-   "name": "Grudge",
-   "codex": "+1 damage per Sprite the team has killed this skirmish.",
-   "status": "implemented",
-   "design": {
-    "holes": "The Pilgrim's Karma (30 October), the Tonberry's Everyone's Grudge under a name of ours. Content: per_kill on an attack, the points a kill. Every fall counts but a foe that went whole (a burst, a part falling with its core) and one taken in by a merge."
-   }
-  },
-  {
-   "id": "foe_action",
-   "category": "foe",
-   "name": "Sprite move",
-   "codex": "Each round every Sprite picks a move and a target before the Frames' turn, shown on its intent chip. Attack damage is the Sprite's attack times the move's factor.",
-   "status": "implemented",
-   "design": {
-    "holes": "A foe's whole brain is its weighted draw and its pick; none plans ahead."
    }
   },
   {
@@ -2393,36 +2353,6 @@
    "glossary": "scorched",
    "design": {
     "holes": ""
-   }
-  },
-  {
-   "id": "menace",
-   "category": "foe",
-   "name": "Menace",
-   "codex": "A pack's threat rating: a patrol 1 or 2, a formation 3, an elite or a boss 4. The Rupture meter, Anathema and salvage count it. Killing a pack pays its remaining Menace.",
-   "status": "implemented",
-   "design": {
-    "holes": "One weight for the three tallies, flat by tier; salvage's growth by tier and what a boss pays are the economy pass's to set, the boss's four a placeholder."
-   }
-  },
-  {
-   "id": "elite",
-   "category": "foe",
-   "name": "Elite",
-   "codex": "A unique Sprite leading its own pack, rated 4 Menace, arriving at a Fracture. It stands at the battle's tier.",
-   "status": "implemented",
-   "design": {
-    "holes": "Placeholder kits in every domain for Ryan's marks; the Bone Wyvern waits on the slate."
-   }
-  },
-  {
-   "id": "seal",
-   "category": "foe",
-   "name": "Seal",
-   "codex": "The boss cannot be attacked or join a skirmish until the Rupture breaks its seal.",
-   "status": "implemented",
-   "design": {
-    "holes": "The seal's look on the ring is a first cut for the phone."
    }
   },
   {

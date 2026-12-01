@@ -297,8 +297,6 @@ def content_slots():
             shown, why = False, "%s: the engine does not run it, so the list leaves it out" % st
         elif cat not in cats:
             shown, why = False, "the rules' reference only: the keywords list shows no %s terms, so no screen opens this entry (docs/vocabulary.md and the bible's tables read it)" % cat_names.get(cat, cat)
-        elif cat == "foe" and e["id"] not in terms:
-            shown, why = False, "the engine's word: of the foes' terms the list shows only the keywords a move carries"
         add("vocabulary.entries", e["id"], "codex", "term", e.get("codex", ""), e.get("name", e["id"]), "category:" + cat,
             shown=shown, why=why, facts=cat_names.get(cat, cat), pitch=str(e.get("design", {}).get("holes", "")))
 

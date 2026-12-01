@@ -229,8 +229,6 @@ static func _build() -> void:
 			var e: Dictionary = db.vocabulary[id]
 			if str(e.get("category", "")) != str(kind[0]) or str(e.get("status", "")) != "implemented" or UNMATCHED.has(str(id)):
 				continue
-			if str(kind[0]) == "foe" and not TABLE.has(str(id)):
-				continue   # a foe-side word that is the engine's (its aim, its menace), never a move's keyword
 			var name := str(e.get("name", ""))
 			if name.is_empty():
 				continue

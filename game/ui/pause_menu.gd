@@ -459,9 +459,7 @@ class BusyMask extends Control:
 
 
 ## The keywords list as data: each kind's heading and its terms, [name, codex, id] sorted by
-## name; only what the engine runs (a planned term is never shown), and of the foes' words only the
-## keywords their moves carry, those with an icon of their own (Terms), never the engine's (its aim,
-## its menace). The statuses are filed by what each is to its unit (Ryan, 9 November: buffs and
+## name; only what the engine runs (a planned term is never shown). The statuses are filed by what each is to its unit (Ryan, 9 November: buffs and
 ## debuffs "clearly labeled as such, so that it's clear what gets purged"): the words about them
 ## first, then the buffs, the debuffs and the abilities, each under its own heading.
 const STATUS_GROUPS := [["", "STATUSES"], ["buff", "BUFFS // A PURGE TAKES THEM"], ["debuff", "DEBUFFS"], ["ability", "ABILITIES // NOTHING STRIPS THEM"]]
@@ -488,8 +486,6 @@ static func glossary(db: ContentDB) -> Array:
 		for id in db.vocabulary.keys():
 			var e: Dictionary = db.vocabulary[id]
 			if str(e.get("category", "")) == str(kind[0]) and str(e.get("status", "")) == "implemented":
-				if str(kind[0]) == "foe" and not Terms.has(str(id)):
-					continue
 				if e.has("glossary"):
 					continue   # out of the list, or listed with the status it lays
 				var folded: Array = listed_with.get(str(id), [])

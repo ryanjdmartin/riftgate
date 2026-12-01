@@ -63,13 +63,15 @@ func test_every_term_the_list_shows_has_its_row_and_only_they() -> void:
 	for id in Terms.TABLE.keys():
 		assert_true(db.vocabulary.has(str(id)), "%s is a vocabulary term" % id)
 		assert_true(listed.has(str(id)) or _out(db, str(id)) or str(db.vocabulary[str(id)].get("status", "")) != "implemented", "%s shows in the list, or says why not" % id)
-	# Every reach, keyword, rule and status the engine runs is listed, but those the list leaves out
-	# (Ryan, 30 November: "The glossary should be the place for holistic learning"); of the foes'
-	# words, the move keywords the table carries, never the engine's own (the table has no row).
+	# Every term the engine runs is listed, but those the list leaves out (Ryan, 30 November: "The
+	# glossary should be the place for holistic learning"), and every one is a tip a word or a chip
+	# opens: the engine's own concepts are a tutorial's or a help guide's, never a term (1 December:
+	# "It's stuff for a tutorial or help guide, not for tips").
 	for id in db.vocabulary.keys():
 		var e: Dictionary = db.vocabulary[id]
-		if str(e.get("status", "")) == "implemented" and str(e.get("category", "")) in ["reach", "keyword", "component_property", "status"]:
+		if str(e.get("status", "")) == "implemented" and PauseMenu.GLOSSARY.any(func(k: Array) -> bool: return str(k[0]) == str(e.get("category", ""))):
 			assert_true(listed.has(str(id)) or _out(db, str(id)), "%s, a %s, is listed or says why not" % [id, e.get("category", "")])
+			assert_true(Terms.has(str(id)), "%s, a %s, is a term a word or a chip opens" % [id, e.get("category", "")])
 	var foes := 0
 	for id in listed:
 		if str(db.vocabulary[id].get("category", "")) == "foe":
