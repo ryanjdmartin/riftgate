@@ -194,9 +194,11 @@ document's job and every command are in `README.md`.
   `standard_lints`: the retired words, a bare "until its next turn", ×N after a status, "Apply …
   on hit", a rate's "a", a semicolon, a capital after an event label, a term in lower case, a long
   tip), flags on the tab's Flagged filter, no text changed by them. Today's own drafts and five
-  older ones put to the rules they broke; five flags stand: his passed Cottonmouth line, his
-  Split-cycle Breech line, the Phase Conjugator's (its rule waits, the to-do) and the Swallowtail's
-  two (its session).
+  older ones put to the rules they broke, and the Cottonmouth's on his "Fix the cottonmouth
+  entries if they need fixing": its drum fires "as the drum" (rule 21; his passed line), Stalker
+  II "as 3 ×3", Spitter II "hits Every Sprite" (rule 2) and Gassed a "Debuff" (rule 38). Four
+  flags stand: his Split-cycle Breech line, the Phase Conjugator's (its rule waits, the to-do)
+  and the Swallowtail's two (its session).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks

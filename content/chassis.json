@@ -1851,7 +1851,7 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Weapons and Debuffs Gain:\n  Fire as the drum's shot: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
+    "description": "Weapons and Debuffs Gain:\n  Fire as the drum: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
     "effects": [
      {
       "trigger": "static",
@@ -1899,7 +1899,7 @@
        ]
       },
       {
-       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3x3 instead.",
+       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3 ×3 instead.",
        "effects": [
         {
          "trigger": "static",
@@ -1927,7 +1927,7 @@
        ]
       },
       {
-       "description": "The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.",
+       "description": "The Adaptive Munitions Drum no longer targets, and hits Every Sprite instead.",
        "effects": [
         {
          "trigger": "static",

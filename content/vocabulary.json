@@ -667,7 +667,7 @@
    "id": "gassed",
    "category": "status",
    "name": "Volatile Gas",
-   "codex": "Round End: Transform into another random debuff.",
+   "codex": "Round End: Transform into another random Debuff.",
    "status": "implemented",
    "glossary": false,
    "design": {

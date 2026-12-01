@@ -131,7 +131,7 @@ Turn End: Remove Seared. | implemented, out of the keywords list |
 Turn End: Remove all Sapped. | implemented |
 | **Aftershock** | Hit By Weapon: Take another hit equal to 2 damage per stack of Aftershock.
 Turn End: Remove Aftershock. | implemented |
-| **Volatile Gas** | Round End: Transform into another random debuff. | implemented, out of the keywords list |
+| **Volatile Gas** | Round End: Transform into another random Debuff. | implemented, out of the keywords list |
 | **Exposed** | All Armour is negated.
 Exposed Sprites can be targeted regardless of reach.
 Sprites are forced to target an Exposed Frame at round start.
