@@ -16,12 +16,6 @@ func _init(lbl: String = "", col: Color = Palette.HULL) -> void:
 	custom_minimum_size = Vector2(0, 22)
 
 
-func set_values(v: int, m: int) -> void:
-	value = v
-	max_value = maxi(1, m)
-	queue_redraw()
-
-
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var track := Rect2(Vector2(0, 14), Vector2(size.x, 7))

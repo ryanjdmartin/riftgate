@@ -1586,18 +1586,6 @@ func mount(n: int, scene: PackedScene, maker: String) -> bool:
 	return true
 
 
-## Show the placeholder again and drop anything mounted.
-func unmount(n: int) -> void:
-	if not hardpoints.has(n):
-		return
-	var pin: Node3D = hardpoints[n]
-	for c in pin.get_children():
-		if c.has_meta("mounted"):
-			c.queue_free()
-		elif c is Node3D:
-			c.visible = true
-
-
 func _apply_materials(node: Node, maker: String) -> void:
 	toon(node, maker, mode, paint, token, hide_detail)
 
