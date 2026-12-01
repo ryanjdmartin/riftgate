@@ -175,7 +175,7 @@ func test_the_piece_fires_at_its_heat_scale_and_the_machine_reboots_after() -> v
 	assert_eq(foe.hp, 900 - 14, "as shown")
 	assert_true(ms.rebooting, "and the machine reboots")
 	assert_eq([ms.heat, u.shield, ms.ray_from], [0, 0, -1], "cold, bare, the piece gone")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.begins_with("W reboots as its test ray has fired")), "the log says why")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.begins_with("W Reboots: its test ray has fired")), "the log says why")
 	sk.end_round()
 	sk.start_round()
 	assert_eq(u.shield, 10, "whole as the next round opens")
@@ -259,7 +259,7 @@ func test_a_step_s_form_of_the_reboot_piece_comes_up_with_its_word_and_fires_wid
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_eq(ms.heat, 1, "a heat as its turn starts")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("+1 heat as its turn starts")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("+1 Heat (Turn Start)")), "the log says so")
 	sk.end_round()
 	ms.heat = 9
 	sk.start_round()
@@ -295,7 +295,7 @@ func test_each_hit_heats_its_machine_and_lays_ablate_two_once_past_its_maximum()
 	assert_true(sk.assign(0, foe), "three hits")
 	assert_eq(ms.heat, 11, "a heat a hit")
 	assert_eq(Effects.stacks_of(foe, "ablating"), 4, "1 at 9, 1 at its maximum, 2 past it")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("+3 heat from its hits")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("+3 Heat (its hits)")), "the log says so")
 
 
 func test_every_sprite_hit_counts_an_area_s_and_equipment_s_and_the_ray_lays_one() -> void:

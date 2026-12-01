@@ -2816,6 +2816,12 @@ func term_fills(u) -> Dictionary:
 				if Skirmish.swallow_source(foe) == m.source:
 					f["caster"] = foe.display_name
 		out[term] = f
+	# A field Warden II opens reads its own tip on its Sprite (Ryan, 1 December: "the change to the
+	# debuff text carries the rest"): every Frame now reaches it, so the line says other Sprites.
+	if u is Foe and Effects.field_opens(u):
+		var held := Terms.of_status("inverted_polarity")
+		if out.has(held):
+			(out[held] as Dictionary)["codex"] = Templates.say("term.inverted_polarity_open")
 	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
 	# Obsidian Tyrant uses Firestorm this round").
 	if u is Foe and (u as Foe).counting():
@@ -4351,6 +4357,8 @@ func _do_reboot(i: int) -> bool:
 		return false
 	_flush_blows()   # whatever of the last spend is still landing lands first
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
+	var hushed_on := sk.drone_of(sk.mechs[i])   # the Sprite a Peacekeeper's reboot Suppresses
+	var hushed_before := hushed_on != null and hushed_on.is_suppressed()
 	if not sk.reboot_mech(i):
 		return false
 	_close_pop()
@@ -4359,6 +4367,8 @@ func _do_reboot(i: int) -> bool:
 		_refresh()
 		return true
 	Sound.play("vent")
+	if _enforcers != null and hushed_on != null and not hushed_before and hushed_on.is_suppressed():
+		_enforcers.zap(i, 0.1)   # Peacekeeper I: the reboot's Suppress rings sparks across as the lock's does
 	if sealed_before and not Effects.is_sealed(sk.mechs[i].unit):
 		_form_shift_at(0.0, i, false)   # a reboot opens a sealed machine: its shell bursts as the die drops
 	if is_inside_tree():
@@ -4537,6 +4547,10 @@ func _end_turn_now() -> void:
 			return
 		_refresh()
 		_acquire_intents()
+		# Peacekeeper II: each Enforcer that struck as the round ended sparks across to its Sprite.
+		if _enforcers != null:
+			for k in sk.enforcer_struck:
+				_enforcers.zap(k, 0.05)
 		# A foe that got back up in the enemy's turn falls on screen, then stands again.
 		var rose := 0
 		for foe in readied.keys():

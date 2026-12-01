@@ -56,7 +56,7 @@ func test_equipment_on_an_ally_takes_up_to_the_pulls_number_of_its_heat() -> voi
 	assert_true(sk.assign(0, sk.mechs[1]), "the buff on the ally")
 	assert_eq([sk.mechs[1].heat, sk.mechs[0].heat], [3, 6], "4 of the ally's 7 onto the spender's 2")
 	assert_eq(Effects.stacks_of(ally, "overcharged"), 1, "and the buff landed as ever")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Puffin takes 4 heat off Ally")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Puffin takes 4 Heat off Ally")), "the log says so")
 	assert_eq(Effects.granted_pull(u), 4, "the bot and the readout read its number")
 	assert_eq(Effects.effect_text(PULL["effects"][0]), "an ally this machine spends equipment on: takes up to 4 of its heat onto this machine", "reads as a sentence")
 
@@ -111,7 +111,7 @@ func test_the_dump_passes_its_whole_heat_for_a_stack_every_two() -> void:
 	assert_true(sk.assign(0, sk.mechs[1]), "the dump on the ally")
 	assert_eq([ms.heat, sk.mechs[1].heat], [0, 10], "the whole 9 passed")
 	assert_eq(Effects.stacks_of(ally, "overcharged"), 4, "Empowered 1 for every 2 passed, rounded down")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Puffin passes 9 heat to Ally")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Puffin passes 9 Heat to Ally")), "the log says so")
 	assert_eq(_dump().describe(), "Resolve: Move all of this Frame's Heat to the target. The target gains 1 Empowered per 2 Heat moved, rounded down. · (Another Frame only)", "its text says its rule")
 	var back := Face.from_dict(_dump().to_dict())
 	assert_eq([back.passes_heat, back.heat_per_stack], [true, 2], "the rule survives the save")

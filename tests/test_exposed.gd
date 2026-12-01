@@ -69,7 +69,7 @@ func test_a_foes_expose_takes_armour_of_every_kind_through_the_round_after() -> 
 	assert_true(Effects.has(a, "exposure_mech"), "the move lands: Exposed")
 	assert_eq(a.armour, 0, "all armour of all kinds counts for nothing, at once")
 	assert_eq(a.hull, 100, "and the move itself deals nothing")
-	assert_true("\n".join(sk.log).contains("Mark, A is Exposed"), "the log says so")
+	assert_true("\n".join(sk.log).contains("Mark: A gains Exposed"), "the log says so")
 	assert_eq(Effects.status_kind("exposure_mech"), "debuff", "a debuff on its chip")
 	sk.start_round()
 	Effects.grant_buff(a, "braced", 4, "test", sk.round)

@@ -92,7 +92,7 @@ func test_a_use_lays_every_mark_through_the_one_path() -> void:
 	for foe in [a, b]:
 		for id in ["brittled", "shocked", "exposure", "vitriol"]:
 			assert_true(Effects.has(foe, id), "%s on %s: every Sprite the hits reached gains every rider, Shock and Expose as any" % [id, "the target" if foe == a else "the Sprite beside it"])
-	assert_true("\n".join(sk.log).contains("Layer lays "), "one line tells what each Sprite gained")
+	assert_true("\n".join(sk.log).contains("%s gains " % a.display_name) and "\n".join(sk.log).contains("%s gains " % b.display_name), "one line tells what each Sprite gained")
 
 
 ## The Pocket Paradox counts applications (Ryan, 30 November: "When any Sprite gains one or more stacks
@@ -311,7 +311,7 @@ func test_a_blows_riders_meet_the_same_question() -> void:
 		assert_false(Effects.is_entry_disabled(a, 0) or Effects.jams_waiting(a) > 0, "%s turns the jam away" % guard)
 		assert_eq(Effects.corrupt_stacks(a, 0), 0, "%s turns the corruption away" % guard)
 		assert_eq(a.damaged_faces.has(0), guard == "rage", "the Destroy: a Ward turns it away, a Rage does not (it lays no debuff)")
-		assert_true("\n".join(sk.log).contains("A's %s turns storm's riders away" % ("Ward" if guard == "ward" else "Rage")), "%s: told once" % guard)
+		assert_true("\n".join(sk.log).contains("A's %s turns away storm's riders" % ("Ward" if guard == "ward" else "Rage")), "%s: told once" % guard)
 
 
 func test_a_cleanse_lifts_a_doom_and_a_rage_turns_one() -> void:

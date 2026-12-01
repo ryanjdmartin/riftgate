@@ -170,8 +170,17 @@ document's job and every command are in `README.md`.
   Sprite move, Menace, Elite, Seal) left the vocabulary on his 1 December word: a help guide's, not tips.
   The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
   states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
-  on the Text tab, drafts to the standard; the battle log, written in code too, waits on his word.
-  On the hangar since Version 377.
+  on the Text tab, drafts to the standard. On the hangar since Version 377. Then the map's info panel
+  and the battle log, on his forms of 1 December (the standard's rule 45, his word): the panel a
+  technical readout ("Threat Level: 3", "Target: Gate · Strike 15", "Estimated time to target: 3
+  turns", "Contact: Imminent", the ground's crossings a line each for Frames and packs together, the
+  claim line gone), the log present tense in his shape ("Kite hits Gel: 8 damage, -7 HP (Armour)",
+  "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Mandragora's Last Gasp: Honey Badger
+  gains 2 Brittle"), an entry named by its component, a broken Shield told after the hit that broke
+  it. Every line is a template, the Map readout and Battle log groups on the Text tab. The boss's
+  escort line left the panel on his word ("I don't think the boss needs an escort line - can't we
+  just open its formation like any pack?"): a double-tap on the boss opens its formation, the grid
+  its fight deals (`Skirmish.dealt_cells`, the fight's own deal, read for any unit with no grid).
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -232,7 +241,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1632 tests, 412,647 checks, green on Godot 4.8-beta4 (1 December, the Empowered fold, the rage on equipment and the screens' dead code). The runner fails a run
+- Tests: 1638 tests, 413,316 checks, green on Godot 4.8-beta4 (1 December, the White Rhino's branches and the templates beside the bot's reads). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -661,7 +670,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    and the bot held to what lands (`tests/test_pipeline.gd`);
    the Skua's branch round with Ryan, the Clydesdale's two picks next), then the machine back in design (the Swallowtail), the built but
    unfinished (the Needletail, the Musk Ox) and the gunship, the tier-one
-   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches and numbers to come), Claude's first rounds on his directions
+   fronts (an Aphelion tier one; Minerva's White Rhino is built, its branches Warden and Peacekeeper since 1 December, its numbers to come), Claude's first rounds on his directions
    of 5 and 6 November, the rest as its session comes. The to-do's roster is grouped to match.
 3. **The refit pass's tail** (its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`;
    the to-do's refit line): his word on the first battle's
@@ -736,18 +745,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 378 (1 December): main at `ee1a93b`,
+  files from `tools/hangar_data.py`'s printed map. Version 379 (1 December): main at `e64443c`,
+  on Ryan's "yes land it on main and republish the hangar", over 378: two files moved, the text
+  inventory (2037 slots: the map's info panel as templates, 39 slots in a Map readout group, and
+  the battle log's, 282 in a Battle log group, every one a draft to the standard) and the briefs
+  data, its stamp alone; the page as 378 left it. Version 378 (1 December): main at `ee1a93b`,
   on Ryan's "Republish the hangar, then carry on with the bot's reads", over 377: three files
   moved (the foes content, the Nob's codex saying "a Buff or Debuff"; the text inventory, the
-  Enrage line to the same convention; the briefs data, its stamp alone); `edits`, `text` and
-  `designs` were empty. Version 377 (1 December): main at `77ff146`,
-  on Ryan's "carry on with next steps for this work", over 376 (1 December, main at `20b4016`:
-  the keywords list trimmed to the shared words and merged, the keywords renamed for their
-  statuses, the engine's own concepts and the code's status lines out of the Text tab, two
-  modules back in design): two files moved, the text inventory (the hold's chip lines as
-  templates, 28 slots of 27 templates in a Chip lines group of their own on the Text tab, every one
-  a draft to the standard) and the briefs data, its stamp alone; the page as 376 left it.
-  `edits`, `text` and `designs` were empty. Every branch the hangar has
+  Enrage line to the same convention; the briefs data, its stamp alone). Before both
+  publishes `edits`, `text` and `designs` were empty. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`

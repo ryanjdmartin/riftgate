@@ -281,6 +281,22 @@ func _reboot_first(sk: Skirmish) -> void:
 					continue
 				_owed.erase(i)
 			_reboot(sk, i)
+		elif sk.can_reboot(i) and reboot_worth(sk, sk.mechs[i]) > 0.0 and _reboot_pays(sk, sk.mechs[i], _best_score(sk, i)):
+			_reboot(sk, i)   # a Peacekeeper's reboot Suppresses its Enforcer's Sprite: worth more than its die
+
+
+## Whether a reboot that Suppresses (Peacekeeper I, reboot_worth) pays for the turn: its Suppress over
+## the shield this round's blows would take of it, which the reboot drops, and over `best`, the best
+## spend its die offers (-1 for none). The blind and the random rung read no Suppress.
+func _reboot_pays(sk: Skirmish, ms: Skirmish.MechState, best: float) -> bool:
+	if kind == BLIND or kind == RANDOM:
+		return false
+	var worth := reboot_worth(sk, ms)
+	if worth <= 0.0:
+		return false
+	var fc := sk.forecast(ms)
+	var kept := maxi(0, ms.unit.shield - int(fc["shield_after"]))
+	return worth > float(kept) * HULL_WEIGHT and worth > best
 
 
 ## The best a machine's die offers now, or -1 with nothing to spend on.
@@ -365,6 +381,9 @@ func _reboot_idle(sk: Skirmish) -> void:
 			_reboot(sk, i)
 			continue
 		var ms: Skirmish.MechState = sk.mechs[i]
+		if _reboot_pays(sk, ms, -1.0):
+			_reboot(sk, i)   # an idle die and a reboot that Suppresses (Peacekeeper I)
+			continue
 		if ms.heat <= 0 and ms.unit.shield >= ms.unit.shield_max:
 			continue
 		if drill_working(sk, ms):
@@ -825,7 +844,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	# The Drone (the White Rhino's passive): a weapon's use moves the Enforcer to a target it leaves
 	# standing, which sets the lock's next Suppress on it (drone_setup_worth).
 	if Effects.moves_drone(ms.unit, f, target):
-		score += (1.0 - p_kill) * drone_setup_worth(sk, ms, target)
+		score += (1.0 - p_kill) * (drone_setup_worth(sk, ms, target) + enforcer_round_gap(sk, ms, target))
 	if not f.consumes.is_empty():
 		# A consumer gives up the ticks the stacks it eats would have dealt (the Backdraft
 		# Charge's Ablating), at the odds the foe would have lived to take them: every foe it
@@ -2308,12 +2327,19 @@ func invert_score(sk: Skirmish, ms: Skirmish.MechState, target: Foe, n: int, qui
 		return 0.0
 	if Effects.has(ms.unit, "phased") != Effects.has(target, "phased"):
 		return 0.0   # a field holds only where their Phased matches (Skirmish._invert)
+	# Warden I's toll (Ryan, 1 December): the HP the Sprite loses after each attack while the field
+	# holds, this round's where it attacks and is not stopped, each round after at INVERT_AHEAD.
+	var toll := float(Effects.field_toll(ms.unit))
 	var held := Effects.stacks_of(target, "inverted_polarity")
 	if held > 0:
-		return float(maxi(0, n - held)) * invert_round_worth(sk, target, true) * HULL_WEIGHT * INVERT_AHEAD
-	var ahead := float(n - 1) * invert_round_worth(sk, target, false) * HULL_WEIGHT * INVERT_AHEAD
+		var more := float(maxi(0, n - held)) * INVERT_AHEAD
+		return more * invert_round_worth(sk, target, true) * HULL_WEIGHT + minf(toll * more, float(target.hp))
+	var later := float(n - 1) * INVERT_AHEAD
+	var ahead := later * invert_round_worth(sk, target, false) * HULL_WEIGHT + minf(toll * later, float(target.hp))
 	if quiet == target:
 		return ahead
+	if toll > 0.0 and target.attacks() and not target.fresh:
+		ahead = later * invert_round_worth(sk, target, false) * HULL_WEIGHT + minf(toll * (1.0 + later), float(target.hp))
 	var hush: Effects.Modifier = null
 	if quiet != null:
 		hush = Effects.grant_for_rounds(quiet, Effects.STATUS["suppressed"], "what-if", sk.round)
@@ -2355,6 +2381,35 @@ static func drone_lock_worth(sk: Skirmish, ms: Skirmish.MechState, target: Foe, 
 	var lands := 1.0 / float(Effects.stacks_of(foe, "numbed") + 1)
 	var lives := (1.0 - p_kill) if foe == target else 1.0
 	return lives * suppress_worth(sk, foe) * HULL_WEIGHT * lands
+
+
+## Peacekeeper I (the White Rhino's, Ryan, 1 December: "Reboot: The Enforcer Suppresses its target"):
+## what its reboot's Suppress is worth, the lock's own price on the Sprite its Enforcer is on
+## (drone_lock_worth); nothing without the step.
+static func reboot_worth(sk: Skirmish, ms: Skirmish.MechState) -> float:
+	if not Effects.reboot_enforcer(ms.unit):
+		return 0.0
+	return drone_lock_worth(sk, ms, null, 0.0)
+
+
+## Peacekeeper II (the White Rhino's, Ryan, 1 December: "Round End: The Enforcer hits its target for 2
+## and applies 1 Exposed"): what moving the Enforcer to `target` changes of the round's end, the hit's
+## HP and the Exposed's worth there (expose_score) over the same where it is now. Nothing without the
+## step, onto the Sprite it is on, or where a Ward keeps it off.
+func enforcer_round_gap(sk: Skirmish, ms: Skirmish.MechState, target: Foe) -> float:
+	var rule := Effects.enforcer_round_end(ms.unit)
+	if rule.is_empty() or sk.drone_of(ms) == target or Effects.turns_mark(target, "rhino_drone"):
+		return 0.0
+	return _enforcer_round_at(sk, ms, rule, target) - _enforcer_round_at(sk, ms, rule, sk.drone_of(ms))
+
+
+func _enforcer_round_at(sk: Skirmish, ms: Skirmish.MechState, rule: Dictionary, foe: Foe) -> float:
+	if foe == null or not foe.alive() or not Skirmish.reaches(ms, foe):
+		return 0.0
+	var worth := minf(float(int(Skirmish.plain_hit(foe, int(rule.get("value", 0)))["taken"])), float(foe.hp))
+	if str(rule.get("status", "")) == "exposure":
+		worth += expose_score(sk, foe)
+	return worth
 
 
 ## The Drone's set-up (the White Rhino's passive): a weapon's use that moves the Enforcer to a
