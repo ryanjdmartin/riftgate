@@ -1,6 +1,6 @@
 extends TestCase
 
-## Statuses as data (the skirmish audit's Structure 9, built 30 November): every status names its
+## Statuses as data (built 30 November): every status names its
 ## own clock and every grant of it runs on that clock unless the caller says otherwise; the lists the
 ## engine and the validator read (the team's marks, what a buff may grant, the drill's forms, the
 ## dooms) derive from the table's tags and are kept by no hand; and a reader of one effect kind is
@@ -14,7 +14,7 @@ const MARKS := ["ablating", "suppressed", "paradox", "vitriol", "webbed", "shock
 	"inverted_polarity", "rhino_drone", "sonic_needle", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen",
 	"cryoed", "gassed", "sapped", "brittled"]
 ## What a buff component may grant: the eleven of the list it replaced, and the two primers the
-## engine ran while the validator refused a buff that granted them (the audit's leftover).
+## engine ran while the validator refused a buff that granted them (a leftover of 7 November).
 const GRANTABLE := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost",
 	"aile_blitz", "aile_assault", "charged", "supercooled"]
 

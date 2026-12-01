@@ -1413,7 +1413,7 @@ func test_a_gated_suppress_lands_only_where_its_gate_holds() -> void:
 	assert_false(Effects.has(fresh, "suppressed"), "and never opens its own gate")
 
 
-## One rule of what lands on a foe (Skirmish.keyword_turned, the audit's sixth structure, 30
+## One rule of what lands on a foe (Skirmish.keyword_turned, 30
 ## November): the die held over a foe strikes the chip of every keyword that would land nothing
 ## there, as the resolver will land nothing: a Lure or a Disrupt over a foe that stepped up this
 ## round, a Lure over a foe whose move holds no pick or that cannot target the lurer, a Disrupt
@@ -3205,7 +3205,7 @@ func test_a_shield_cost_is_paid_first_and_locks_the_entry_while_the_shield_is_sh
 	assert_eq(m.hull, 100, "and costs nothing")
 
 
-## A spend's legality is one list (the audit's Structure 8): where an entry may land, asked
+## A spend's legality is one list (landing_targets, 30 November): where an entry may land, asked
 ## whether it holds the target in hand (can_assign) and whether it holds any (can_spend).
 func test_a_spend_legality_is_one_list_of_where_the_entry_may_land() -> void:
 	var sk := Skirmish.new(1, 3)
@@ -12275,7 +12275,7 @@ func test_spread_and_penetrate_together_reach_the_plus_and_a_twin_takes_its_shap
 	assert_eq(Skirmish.area_number(lance, Skirmish.AREA_COLUMN), 1, "Penetrate's 1")
 
 
-## The strike's footprint is one walk (the audit's Structure 4): the riders' foes, the blow's and
+## The strike's footprint is one walk (_footprint, 30 November): the riders' foes, the blow's and
 ## the shapes read it alike, in the strike order, and a reach over every foe reads the field's.
 func test_the_strike_footprint_is_one_walk_for_the_riders_the_blow_and_the_shapes() -> void:
 	var sk := Skirmish.new(1, 3)

@@ -109,9 +109,9 @@ const CLEANSABLE := "cleansable"
 ## probably shouldn't be stackable. The stingray stacks it due to its passive": its Exothermic
 ## Suite had it read x2 at five heat, though it only ever took one blow).
 ## Every status names its clock ("decay": status_decay), and every grant of it runs on that clock
-## unless the caller says otherwise (stack's DECAY_OWN); the audit's structural pass of 30 November,
-## where call sites named a clock each and three entries (the Mine, the Paradox, Guarded) named none
-## while the engine never faded them. Its "tags" say what it is to its unit (buff, ability, store; a
+## unless the caller says otherwise (stack's DECAY_OWN); since 30 November, before which call sites
+## named a clock each and three entries (the Mine, the Paradox, Guarded) named none while the engine
+## never faded them. Its "tags" say what it is to its unit (buff, ability, store; a
 ## debuff when it says none: status_kind), what a machine's cleanse clears (cleansable), and which
 ## lists it joins, each derived under the table and never kept by hand: `mark`, a mark the team lays
 ## on a Sprite (TEAM_MARKS); `grantable`, a buff a component may grant (MECH_STATUSES); `drill`, the
@@ -686,7 +686,7 @@ static func _tagged(tag: String) -> Array:
 static var TEAM_MARKS: Array = _tagged("mark")
 ## The statuses a buff component may grant (`grantable`): the machines' own (Armoured is a Sprite's
 ## too, from its brace), never one only a Sprite carries; the primers among them, Charged and
-## Supercooled with Primed (the audit's leftover of 7 November: the engine ran both and the validator
+## Supercooled with Primed (a leftover of 7 November: the engine ran both and the validator
 ## refused a buff that granted them).
 static var MECH_STATUSES: Array = _tagged("grantable")
 ## The drill's forms a burrower's Inertia Drill lays (`drill`: the Mole's and its branches'), each
@@ -889,7 +889,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## HP. Read as the hit judges the foe, as the die is spent, never between its strikes (the spend
 ## hands the HP it judged in `ctx`; a forecast reads the foe's own). Its lock's finish is the
 ## entry's own rule (Face.finisher), as a reach's is its `entry` and a tag's its piece: the reach
-## and tag conditions no piece ever read went on 30 November (the audit's Unused list).
+## and tag conditions no piece ever read went on 30 November.
 ## shield_up (the Storm Petrel's plate, built 30 October): the machine's own shield stands, read
 ## on the shield as it is before the blow (damage_taken's `shield` when a forecast walks its blows).
 ## sealed (the Polar Bear's Lockdown, 9 November): the machine wears its seal (is_sealed), so a
@@ -1606,7 +1606,7 @@ static func _taking_part(u, trigger: String, face: Face, target = null, ctx: Dic
 ## over every effect that takes part (_taking_part: live, its trigger firing, its `when` holding
 ## for the entry and the target in hand): summed, the largest, whether any, or the first rule's own
 ## fields. The readers below each name what they are for and take one of these shapes, so a new
-## rule is a line and never another loop (the skirmish audit's Structure 9, 30 November). `where`
+## rule is a line and never another loop (30 November). `where`
 ## holds a reader to the effects whose fields match it ({"value": status_id}, {"stat": "armour"}).
 ## Every value a sum counts is read a stack (weight: a timer's once), or once whatever the stacks
 ## (`by_stacks` false: the Juggernaut Drive's share).
@@ -3494,12 +3494,6 @@ static func kinds_of(_u, f: Face) -> Array[String]:
 		Face.Kind.BUFF:
 			out.append("equipment")
 	return out
-
-
-## A count as the rules say it: "sixth".
-static func ordinal(n: int) -> String:
-	var words := {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth"}
-	return str(words.get(n, "%dth" % n))
 
 
 ## Switch one die entry off until the end of `until_round`: the entry shows dark, the

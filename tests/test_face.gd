@@ -1,6 +1,6 @@
 extends TestCase
 
-## One Face in three stages (the skirmish audit's Structure 11, 30 November): every field of the
+## One Face in three stages (30 November): every field of the
 ## entry is printed, the entry in use's, the entry as shown's or the die's slot's (Face.EFFECTIVE_ONLY,
 ## SHOWN_ONLY, SLOT_FIELDS), the duplicate copies every one, and every printed field goes into the
 ## dictionary and comes back, so the five lists written by hand (the fields, from_dict, to_dict,

@@ -12,7 +12,7 @@ extends RefCounted
 ##                       after spending others: a low number is information; a reroll always
 ##                       lands on a different entry (see Die.reroll)
 ##   assign(i, target)   spend a machine's entry on a foe (a weapon or a debuff) or on a machine
-##                       (a shield, a vent or a buff: the Integrated pieces that are one); the
+##                       (a buff; an Integrated shield or vent alike); the
 ##                       death check runs as the hits land, and a decided fight ends at once
 ##   reboot_mech(i)      a machine that has spent nothing gives its turn to a reboot: its shield
 ##                       drops at once and its heat with it, and both are whole as the next round
@@ -7951,14 +7951,6 @@ func _fall_with_cores() -> void:
 ## equipment's hit, which deals nothing of its own.
 func _note_blow(foe: Foe, strike: int, taken: int, kind: String, weapon: bool = true) -> void:
 	spend_blows.append({"foe": foe, "strike": strike, "taken": maxi(0, taken), "hp": foe.hp, "kind": kind, "weapon": weapon})
-
-
-## The pack a foe fights for, or null (a test's foes come from none).
-func _pack_of(f: Foe) -> Unit:
-	for sq in packs:
-		if sq.id == f.pack_id:
-			return sq
-	return null
 
 
 ## The death check's slots (_clear_dead): every felled foe cleared (_clear_fallen); then the Mines

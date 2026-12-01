@@ -9,8 +9,8 @@ extends RefCounted
 ## decided in play testing; the basics deal 3 for 4 heat). There are no crits (10 October):
 ## chances live on riders, never on the damage (bible section 5).
 ##
-## One Face stands in three stages, told apart by three lists under RULE_PARTS (the skirmish
-## audit's Structure 11): the printed entry, content's and the die's, whose fields to_dict writes
+## One Face stands in three stages, told apart by three lists under RULE_PARTS (30
+## November): the printed entry, content's and the die's, whose fields to_dict writes
 ## and from_dict reads; the entry in use (Effects.effective_face), the printed entry or a copy of
 ## it carrying what the machine's passives make of it, with EFFECTIVE_ONLY's fields beside; and
 ## the entry as shown (Skirmish.shown_face), the entry in use or a copy with SHOWN_ONLY's, the

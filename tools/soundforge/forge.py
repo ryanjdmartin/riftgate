@@ -751,13 +751,6 @@ def defeat():
     return room(at(hum, explosion(0.8, 28.0, 0.9, debris=2), 1.35), decay=0.5, mix=0.18)
 
 
-def withdraw():
-    # Pulling out: hydraulics retreating, a door coming down behind the machines.
-    b = hydraulic(0.7, 1400.0, 500.0, 0.45)
-    b = at(b, relay(0.7, 0.8), 0.08)
-    return room(at(b, thud(140.0, 42.0, 0.4, click=0.9, drive=3.5, body_gain=1.4), 0.55), decay=0.3, mix=0.14)
-
-
 def overheat():
     # A machine burning: the crackle of it, and a warning tone twice under it.
     n = n_of(0.9)
@@ -3565,7 +3558,7 @@ SOUNDS = {
     "hit": hit, "hit_crit": hit_crit, "block": block, "shield_break": shield_break, "kill": kill,
     "arrival": arrival, "step": step, "resolve": resolve,
     "contact": contact, "engage": engage, "cut": cut, "gate_hit": gate_hit, "spawn": spawn,
-    "victory": victory, "defeat": defeat, "withdraw": withdraw, "overheat": overheat,
+    "victory": victory, "defeat": defeat, "overheat": overheat,
     "laser": laser, "gunfire": gunfire, "cannon": cannon, "slash": slash, "slam": slam,
     "music_far_bank": music_far_bank, "music_hold_the_line": music_hold_the_line,
     "music_low_ground": music_low_ground, "music_night_shift": music_night_shift,
@@ -3580,7 +3573,7 @@ LEVELS = {
     "hit": -12, "hit_crit": -10, "block": -14, "shield_break": -11, "kill": -9,
     "arrival": -13, "step": -22, "resolve": -13,
     "contact": -10, "engage": -13, "cut": -8, "gate_hit": -8, "spawn": -12,
-    "victory": -10, "defeat": -10, "withdraw": -11, "overheat": -12,
+    "victory": -10, "defeat": -10, "overheat": -12,
     "laser": -11, "gunfire": -11, "cannon": -8, "slash": -12, "slam": -9,
     # the peak and the hunt (16 November): the sweep under the alarm it replaced (contact 4 dB
     # down), the tear at the boss reveal's level it borrowed, the roar a moment of its own
@@ -3609,8 +3602,8 @@ LEVELS = {
 #     signals), each row levelled through the phone model;
 #   - the iron, the rift and the red are the third cut (fx_sketches.py), each written at its
 #     shipped sound's level plus the cut's stated boost;
-#   - the cut, the vent, the overheat's burn, the withdrawal and a foe stepping into the
-#     line are kept as they were (the page: kept as they are), and the music is untouched.
+#   - the cut, the vent, the overheat's burn and a foe stepping into the line are kept as
+#     they were (the page: kept as they are), and the music is untouched.
 # A foe falling plays a short blast of its own (death_sketches.py, Ryan's pick of 9 October);
 # it had been the machine's death, near three seconds, for something that happens ten times
 # a fight.
@@ -3678,7 +3671,7 @@ SHIP = {
     "victory": _third_cut("victory"), "defeat": _third_cut("defeat"),
     # kept as they were
     "cut": _kept("cut"), "vent": _kept("vent"), "overheat": _kept("overheat"),
-    "withdraw": _kept("withdraw"), "arrival": _kept("arrival"),
+    "arrival": _kept("arrival"),
 }
 for _m in MAKERS:
     for _k in ("hit", "block", "kill"):

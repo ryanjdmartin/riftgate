@@ -13499,7 +13499,7 @@ the numbers pass's.
 
 The skirmish audit's step 5 (`git show e0dc187:docs/skirmish_audit.md`; `claude/affectionate-sagan-usrjhe`): every
 status naming its clock and the lists it joins, the Face in three stages, the dead code cut, the
-comments rewritten, a commit each. Before is main's `0031c913`, after `686013c0`.
+comments rewritten, a commit each. Before is main's `0031c913`, after `686013c8`.
 
 **The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): every
 fight has the same number of events on both, and every fight's log is the same but sixteen lines
@@ -13523,7 +13523,7 @@ gone, with the battle save's step to 48 (`5751764`); one rule of what lands on a
 the resolver and the bot, `keyword_turned` (`5bcbb43`); and the fields the fight recorded and
 nobody read cut, a machine's lock, its allies count with the `ally_present` condition, the round
 preview's `bite`, `volatile` and `breaks_shield` and a hit's `base` (`53b10f4`). Before is the
-structural pass's `686013c0`, after `53b10f4`.
+structural pass's `686013c8`, after `53b10f4`.
 
 **The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights). The queue pass against
 the structural pass: every fight's log the same byte for byte and every fight's event count the
