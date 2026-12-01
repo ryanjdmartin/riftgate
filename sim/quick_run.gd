@@ -666,7 +666,7 @@ func pool(item_tier: int) -> Array:
 		if db.component_tier(str(cid)) == item_tier and str(db.components[cid].get("status", "")) != "planned" and not db.is_basic(str(cid)):
 			out.append({"kind": "component", "id": str(cid)})
 	for mid in db.modules.keys():
-		if int(db.modules[mid].get("tier", 0)) == item_tier:
+		if int(db.modules[mid].get("tier", 0)) == item_tier and db.module_dealt(str(mid)):
 			out.append({"kind": "module", "id": str(mid)})
 	return out
 

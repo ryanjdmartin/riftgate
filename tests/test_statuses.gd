@@ -86,7 +86,7 @@ func test_the_lists_are_the_table_tags() -> void:
 
 func test_a_ward_turns_every_mark_and_a_cleanse_takes_them() -> void:
 	var f := _foe()
-	Effects.stack(f, Effects.foe_ward(), Effects.SKIRMISH, "foe:x", 1)
+	Effects.stack(f, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:x", 1)
 	for id in Effects.TEAM_MARKS:
 		assert_true(Effects.turns_mark(f, id), "a Ward turns %s" % id)
 		assert_true(Effects.stack(f, Effects.STATUS[id], Effects.SKIRMISH, "mech", 1) == null, "and %s never lands through it" % id)

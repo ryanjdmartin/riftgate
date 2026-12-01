@@ -147,13 +147,31 @@ document's job and every command are in `README.md`.
   his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
   effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
   it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
-  the glossary (119 entries left), the Combat Translocator's swap mark kept on the die in the
+  the glossary, the Combat Translocator's swap mark kept on the die in the
   glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
   grant, number first; the
   compact line names reaches and keywords by their terms and sets each rule off by a dot; the
   hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
   session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
   every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
+  Then the keywords list trimmed to the shared words on his word of 30 November ("The glossary
+  should be the place for holistic learning ... It also spoils hidden or undiscovered content";
+  the bible's row): 47 entries from 119, each keyword that lays a status renamed for it and merged into its entry (his "merge the 'one thing listed twice'", "rename them all": Corrupted, Exposed, Jammed, Sapped, Scorched, Shocked, Suppressed; Invert and Swallow keep theirs, his word), the die's keyword names read from the vocabulary;
+  a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
+  kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. On
+  the hangar since Version 376. The Macaque's chips and text wait for his play (the to-do). Then the retired
+  texts swept on his "find anything else hanging around that's been retired" (30 November): the
+  Immune tip gone, Sealed's Cooling line out, the Ammit's kept codex row reading its tip, the Muzzle
+  Velocity Booster and the Tactical Databank back in design (`status: planned`), the engine's own
+  status descriptions out of the code and the Text tab (a status's one text is its tip), the bible's
+  status table tracing passives, branches and the engine, the old reach names out of rules.md and
+  the bible, and the hangar page's summary in the game's words. The follow-up stays, a pattern to
+  learn (his word, the bible's boss row). The engine's own concepts no tip showed (Merge, Aim, Grudge,
+  Sprite move, Menace, Elite, Seal) left the vocabulary on his 1 December word: a help guide's, not tips.
+  The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
+  states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
+  on the Text tab, drafts to the standard; the battle log, written in code too, waits on his word.
+  On the hangar since Version 377.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -186,7 +204,8 @@ document's job and every command are in `README.md`.
   same, every log line and every event, the records parting only by the fight's eight cut keys;
   it took main's briefs fold (`4d8326b`) on 1 December, comments alone on the engine's side, and
   the Pocket Paradox's count of one a status a use lands (`0fdec2f`) the same day, main's own
-  change merged clean, the suite green on the merged tree.
+  change merged clean, the suite green on the merged tree; and the terminology line's sweep
+  with the hangar at 377 (`e319c52`), the status lines leaving the code, the same day.
   Unlanded: it lands on main on Ryan's word, and the save's step sets his saved battle aside.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
@@ -207,7 +226,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1629 tests, 412,177 checks, green on Godot 4.8-beta4 (1 December, the tests-only functions cut and the Enraged line). The runner fails a run
+- Tests: 1632 tests, 412,650 checks, green on Godot 4.8-beta4 (1 December, the terminology line's sweep beside the cleanup passes). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session; words after `--` run only the files whose names hold one (`-- loot rig`).
@@ -267,11 +286,11 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   Phased machine alone (Phased is by source since 27 November, his rule of the 19th: only what
   is Phased reaches what is Phased, and what a Phased unit carries, its heat among it, is its
   own and acts on it); the Pilgrim is
-  immune to Suppress and its knife purges before it lands, the one move with a step ahead of
+  immune to Suppressed and its knife purges before it lands, the one move with a step ahead of
   its blow, and the Obsidian Tyrant and the Ruby Colossus to Disrupt while Firestorm
   and Ultima are their moves. Four falls do more than strike: the root line's scream, the Gorgon's
   gaze, the Salamander's embers, the Lich's. The Red Dragon keeps its Crush on Ryan's word, so
-  the Peak has no foe that Exposes. Content: four domains, 138 compositions (19 of them the Meadow's packs for the graded tide) as grids in
+  the Peak has no foe that lays Exposed. Content: four domains, 138 compositions (19 of them the Meadow's packs for the graded tide) as grids in
   `content/factions.json`, each a pusher's, a flanker's or a hunter's with a threat rating (a
   patrol 1, a heavy patrol 2, a formation 3, an elite and a boss 4) that is also its menace;
   129 foes, 21 of them elites and 8 heroes; thirteen bosses; two moves planned (the Warrior's
@@ -356,7 +375,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   the same day on his "Lets ship it" (Minerva's tier-one tank: its Drone, a passive, moves its
   Enforcer onto every Sprite its weapons are used on; its Integrated Polarity Inversion Field lays
   Invert 2, sealing a Sprite to it both ways at half its blows, a complete isolation that breaks when
-  its Frame leaves the fight or their Phased parts, and Suppresses the Sprite the Enforcer is on; the
+  its Frame leaves the fight or their Phased parts, and lays Suppressed on the Sprite the Enforcer is on; the
   Enforcer flies over the field and the seal is light from the prongs under the dice, the turret held
   on its Sprite, `game/skirmish/enforcer_layer.gd`). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
@@ -398,7 +417,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   since, a drain a move's alone), which costs the Meadow's formations about a point of a
   four's hull; a pin with nothing to hold goes as its foe's turn ends. His marks of 20
   November: the roots' lash corrupts, the Emperor Scorpion's Paralytail leaves Ablating
-  (its blow lightened to pay for it), the Fell Rider's Shriek Saps every machine, and the
+  (its blow lightened to pay for it), the Fell Rider's Shriek lays Sapped on every machine, and the
   alpha pack is one alpha and three wargs. His second round that day: every gel's Engulf a
   rider in place of a blow, the gel wall three gels and two roots since (a machine's Ablating
   grows while stacks come faster than one a turn, so the wall costs the square of its length:
@@ -601,7 +620,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    machines; the code's ramp 1), the first battle built, the bot pricing a purge. In this
    order from here:
    - His marks on the rest of `docs/domain_statuses_proposal.md`, then its rows built and
-     read: a foe's Sap rider for the Ghost line (Phased by source and a ghost's own side are
+     read: a foe's Sapped rider for the Ghost line (Phased by source and a ghost's own side are
      built since 27 November, on his word); his read of the formations that rally (the hangar's Foes
      tab shows each formation by name since 20 November, and the table went to him again by
      those names the same day).
@@ -711,23 +730,15 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   200,000 tokens, so a session near its end leaves the publish to a fresh one); the same file
   resent after that refusal goes up once it is checked to hold the live version.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 374 (30 November): the merged tree,
-  main at `35b12928` with the briefs fold (`99ec4e3d`), four files moved: the briefs data (the
-  five briefs gone, the foes' line's in) and the chassis, vocabulary and renders files, 371's
-  again; Version 375 the same day, the Text tab's inventory from the same tree, one file.
-  `edits`, `text` and `designs` were empty. Versions 372 and 373 the same day were the fold's first
-  publish, from its tree before main's latest came in, which took 371's content back until
-  374. Version 371 (30 November): main at
-  `3758d3d6`, the Pocket Paradox by applications, on Ryan's "land it on main and republish the
-  hangar", over 370: four files moved (the chassis content, the Baboon's passive in his words; the
-  vocabulary content, the Paradox table line; the text inventory, with his ten passes of 30
-  November in the ledger, `d1be0717`; and the briefs, their stamp alone). Version 370 (30
-  November, main at `f3941e7`)
-  adds only the renders manifest and the first front and rear pictures of the eight modelled
-  chassis whose cards showed no portrait (Mole, Echidna, White Rhino, Macaque, Cassowary,
-  Cottonmouth, Swallowtail, Musk Ox). Every branch the hangar has
-  carried is on main, so a publish from main takes nothing back. The collections as read for it:
-  `text`, `edits` and `designs` empty (his two notes of 5 November cleared on his word). A
+  files from `tools/hangar_data.py`'s printed map. Version 377 (1 December): main at `77ff146`,
+  on Ryan's "carry on with next steps for this work", over 376 (1 December, main at `20b4016`:
+  the keywords list trimmed to the shared words and merged, the keywords renamed for their
+  statuses, the engine's own concepts and the code's status lines out of the Text tab, two
+  modules back in design): two files moved, the text inventory (the hold's chip lines as
+  templates, 28 slots of 27 templates in a Chip lines group of their own on the Text tab, every one
+  a draft to the standard) and the briefs data, its stamp alone; the page as 376 left it.
+  `edits`, `text` and `designs` were empty. Every branch the hangar has
+  carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
   read first. The page runs

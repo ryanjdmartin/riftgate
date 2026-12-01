@@ -567,7 +567,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	chips.clear()
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Rebooting: vented and bare this turn, its shield whole the next"), "the machine says it is rebooting: %s" % str(chips))
+	assert_true(chips.has(Templates.say("chip.rebooting")), "the machine says it is rebooting: %s" % str(chips))
 	assert_eq(ms.heat, 0, "and its heat went with its shield")
 	s._undo_from = 0
 	s._on_undo()
@@ -577,7 +577,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	chips.clear()
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Debuff, Broken: no shield until it reboots"), "a broken shield is a debuff of its own: %s" % str(chips))
+	assert_true(chips.has(Templates.say("chip.broken")), "a broken shield is a debuff of its own: %s" % str(chips))
 	s._on_mech_held(0)
 	assert_false(s._details_entry.text().contains("Cooling"), "the hold names no cooling on a machine that is granted none: %s" % s._details_entry.text())
 	sk.mechs[0].unit.grant_passive(RADIATOR)

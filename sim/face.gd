@@ -80,7 +80,6 @@ const KEYWORD_NAMES := {
 }
 ## What the player reads where it differs from the content id (the vocabulary's name).
 ## Purge (28 October) is one id on both sides, dispel.
-const KEYWORD_LABELS := { Keyword.CLEAVE: "spread", Keyword.DISPEL: "purge", Keyword.VOLATILE_GAS: "volatile gas" }
 ## The status each foe hit gains from a keyword that lays one: the die's hold lists such a
 ## keyword as what the spend applies on hit, after its heat (Ryan, 25 October).
 const KEYWORD_STATUS := {
@@ -128,7 +127,7 @@ const ACT_AGAIN_KEYWORDS := [Keyword.RAPID, Keyword.INSTANT]
 
 
 static func keyword_label(k: int) -> String:
-	return KEYWORD_LABELS.get(k, KEYWORD_NAMES[k])
+	return ContentDB.load_default().term_name(KEYWORD_NAMES[k])   # the vocabulary's name (Spread, Purge, Exposed), as a Sprite move's keywords read theirs
 
 # Enum-typed members are declared as int: GDScript 4 reports a spurious "Face.Kind vs Kind"
 # type mismatch when a class_name script is loaded from a headless -s runner.

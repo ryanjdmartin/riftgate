@@ -1156,23 +1156,22 @@ function faceLine(f) {
     bits.push(String(p) + (Number(f.strikes || 1) > 1 ? ` ×${f.strikes}` : ""));
     const r = REACH[f.reach] || f.reach; if (r) bits.push(r);
   } else if (kind === "buff") {
-    if (f.status) bits.push(`${vocabName(f.status)} ×${Number(f.stacks || 1)}`);
+    if (f.status) bits.push(`${vocabName(f.status)}${Number(f.stacks || 1) > 1 ? " " + Number(f.stacks) : ""}`);   // "Name N", as the game labels stacks (the text standard's rules 16 and 17)
     if (f.team_rerolls) bits.push(Number(f.team_rerolls) > 1 ? `the team gains ${f.team_rerolls} rerolls` : "the team gains a reroll");
     if (Number(f.rounds || 1) > 1) bits.push(`${Number(f.rounds)} rounds`);
   } else if (p !== undefined && p !== null) bits.push(String(p));
-  // A gun that fires its machine's whole heat, or its whole shield, in the die's own words (Face.rule_phrases).
-  if (f.vents_all) bits.push("vents all" + (f.power_per_heat ? `, +${f.power_per_heat} per ${f.per_heat || 10} heat` : ""));
-  if (f.spends_shield) bits.push("fires the shield" + (f.power_per_shield ? `, +${f.power_per_shield} per ${f.per_shield || 2} shield` : ""));
-  if (f.power_per_missing) bits.push(`+${f.power_per_missing} per ${f.per_missing || 20} HP missing`);
-  // The stock pass's printed rules (22 October): a gated keyword, a consumer, a weapon that burns its firer.
-  for (const [k, g] of Object.entries(f.gates || {})) bits.push(g.status ? `${vocabName(k)} only on a foe carrying ${vocabName(g.status)}${g.stacks ? " ×" + g.stacks : ""}` : `${vocabName(k)} gated`);
-  if (f.consumes) bits.push(`consumes ${vocabName(f.consumes)}, +${f.per_consumed || 1} a stack`);
-  if (f.self_ablate) bits.push(`Ablating ${f.self_ablate} on itself`);
-  // The rules written on one piece (15 November): no keyword, the piece's own text.
-  if (f.ignores_armour) bits.push("ignores armour");
-  if (f.swaps) bits.push("its two targets trade places");
-  if (f.webs) bits.push("its web bursts after the foe acts, suppressing it and the next beside it");
-  if (f.heat) bits.push(`${f.heat} heat`);
+  // A piece's own rule, in the game's words, short (its templates: rule.vents_all_per_heat and the rest;
+  // the hangar's readouts carry each line whole).
+  if (f.vents_all) bits.push("Heat to 0" + (f.power_per_heat ? `, +${f.power_per_heat} damage per ${f.per_heat || 10} Heat vented` : ""));
+  if (f.spends_shield) bits.push("Shield to 0" + (f.power_per_shield ? `, +${f.power_per_shield} damage per ${f.per_shield || 2} Shield spent` : ""));
+  if (f.power_per_missing) bits.push(`+${f.power_per_missing} damage per ${f.per_missing || 20} HP the target is missing`);
+  for (const [k, g] of Object.entries(f.gates || {})) bits.push(g.status ? `${vocabName(k)} on a Sprite carrying ${Number(g.stacks || 1) > 1 ? g.stacks + " " : ""}${vocabName(g.status)}${Number(g.stacks || 1) > 1 ? " or more" : ""}` : `${vocabName(k)} gated`);
+  if (f.consumes) bits.push(`+${f.per_consumed || 1} damage per ${vocabName(f.consumes)} on the Sprite hit, then remove all ${vocabName(f.consumes)}`);
+  if (f.self_ablate) bits.push(`gain ${f.self_ablate} ${vocabName("ablating")}`);
+  if (f.ignores_armour) bits.push("Ignores Armour");
+  if (f.swaps) bits.push("the target and the second target swap places");
+  if (f.webs) bits.push(`the target gains ${vocabName("webbed")}`);
+  if (f.heat) bits.push(`${f.heat} Heat`);
   return bits.join(" · ");
 }
 function kwChip(k, cls = "kw", num = 0) { return el("span", {class: cls, title: vocabTitle(k)}, vocabName(k) + (num ? ` ${num}` : "")); }
@@ -2572,7 +2571,7 @@ function textViewOf(s, locked = lockedOn()) {
   if (s.key === "templates.entries") return "templates";
   return "code";
 }
-const CODE_CARD = {"code.status": "Status lines"};
+const CODE_CARD = {};   // a code table's card, by its key: none since the status lines left the code (30 November)
 // The card a text belongs to: {id, label, group}, a machine's holding its locked pieces' texts.
 function cardOf(s, view, locked) {
   if (view === "chassis") { const id = s.key === "chassis.entries" ? s.entry : locked.get(s.entry), ch = ctx().chassis.get(id) || {}; return {id: "c:" + id, entity: id, label: ch.name || s.name, group: "maker:" + (ch.maker || "")}; }

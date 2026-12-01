@@ -120,7 +120,7 @@ const STATUS := {
 	# Ablating on a foe (Ryan, 15 November: Ablate, his word, in Burn's place; "evokes eating
 	# though armour to me"). A damage point a stack since 18 October (in the spirit of flattening
 	# the numbers; 5 before), the stacks the Ablate keyword's own number.
-	"ablating": {"id": "ablating", "name": "Ablate", "description": "Loses {value} HP per stack as its turn ends, then loses a stack.", "decay": "tick",
+	"ablating": {"id": "ablating", "name": "Ablate", "decay": "tick",
 		"tags": ["dot", "mark"], "effects": [{"trigger": "status", "effect": "tick_hp", "value": 1}]},
 	# The Nemesis's Rage (Ryan, 23 November: "When the Nemesis starts its turn with heat at or over
 	# max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs.
@@ -130,7 +130,7 @@ const STATUS := {
 	# _rage_cooled) on a machine whose passive has a rage form (rage_piece). While it stands the
 	# machine is immune to every cleansable status (immune_to), its die rolls only among its rage
 	# piece's entries (live_entries), and the piece fires Instant (effective_face).
-	"rage": {"id": "rage", "name": "Rage", "description": "Its debuffs lifted and none lands on it; its rage piece is all its die shows, Instant; at no heat it reboots at once.", "decay": "none", "stacking": "renew", "single": true,
+	"rage": {"id": "rage", "name": "Rage", "decay": "none", "stacking": "renew", "single": true,
 		"tags": ["ability"], "effects": []},
 	# Ablating on a machine, the same rule on the other body (Ryan, 15 November: "hits shield
 	# first, I think. Pretty deadly otherwise. Bypasses armour when damaging hull"; "Tick of ablate
@@ -141,38 +141,38 @@ const STATUS := {
 	# the foes' tax on heat: every weapon and equipment aimed at a foe runs hotter until the
 	# turn's end, when every stack goes, so it never piles up under several scorchers, and a hold,
 	# a buff or a cool weapon plays round it.
-	"ablating_mech": {"id": "ablating_mech", "name": "Ablate", "description": "Loses {value} shield per stack as its turn ends, then hull, past armour and a Barrier; then loses a stack.", "decay": "turn",
+	"ablating_mech": {"id": "ablating_mech", "name": "Ablate", "decay": "turn",
 		"tags": ["dot", CLEANSABLE], "effects": [{"trigger": "status", "effect": "tick_hp", "value": 1}]},
-	"scorched": {"id": "scorched", "name": "Scorched", "description": "Every weapon and equipment it aims at a foe runs {value} hotter per stack, until its turn ends, when every stack goes.", "decay": "turn_all",
+	"scorched": {"id": "scorched", "name": "Scorched", "decay": "turn_all",
 		"tags": [CLEANSABLE], "effects": [{"trigger": "on_attack", "effect": "add_heat", "value": 1}]},
-	"suppressed": {"id": "suppressed", "name": "Suppressed", "description": "Skips its next turn.", "stacking": "renew", "decay": "tick",
+	"suppressed": {"id": "suppressed", "name": "Suppressed", "stacking": "renew", "decay": "tick",
 		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "skip_action", "value": 1}]},
 	# Numbed (Ryan, 2 November, in place of the ten per cent a stack of 10 October): a foe buff, the
 	# rounds until one stun lands. A stun on a Numbed foe strips a stack and lands nothing; the foe
 	# gains its stun resist in stacks as it recovers from a stun, after the round's decay, and a
 	# stack goes at the end of each round (Skirmish._enemy_turn). A Purge strips it like any buff.
-	"numbed": {"id": "numbed", "name": "Numbed", "description": "A stun on it strips a stack and lands nothing; a stack goes as each of its turns ends, so the count is the rounds until one stun lands.", "decay": "none",
+	"numbed": {"id": "numbed", "name": "Numbed", "decay": "none",
 		"tags": ["buff"], "effects": []},
 	# The Baboon's Pocket Paradox as a meter (Ryan, 10 October): a status like any other, and
 	# it never decays; at the machine's count the foe is Suppressed and the Paradox clears.
 	# Its count is its own (Ryan, 27 November, his A: a payoff stays on its status, its number with
 	# it; the standard's rule 24), where it was the Baboon's passive's value: at `count` stacks every
 	# stack goes and it is Suppressed. The Baboon's Pocket Paradox lays the stacks (rule 37).
-	"paradox": {"id": "paradox", "name": "Paradox", "description": "A paradox building, a stack for every debuff it gains but Paradox and Suppressed, however many stacks: at the count every stack is consumed and it is Suppressed.", "count": 5, "decay": "none",
+	"paradox": {"id": "paradox", "name": "Paradox", "count": 5, "decay": "none",
 		"laid_by": "paradox", "tags": ["mark"], "effects": []},
 	# The funnel-web's acid (Ryan's go, 18 October; Vitriol his word): a share of the foe's
 	# current hull a stack as its turn ends, past armour, after Ablating's flat tick, rounded down
 	# and never the last hit point, then a stack fades (Ablating's shape, stacking add): it
 	# opens on a boss, finishes no foe and so sets off no last act. Its passive lays it a stack
 	# per hit on a foe showing no intent on it (lay_status on on_attack, when target_no_intent).
-	"vitriol": {"id": "vitriol", "name": "Vitriol", "description": "Loses {value}% of its current HP per stack as its turn ends, past armour, after Ablate, rounded down, then loses a stack. It never finishes a foe.", "decay": "tick",
+	"vitriol": {"id": "vitriol", "name": "Vitriol", "decay": "tick",
 		"tags": ["dot", "mark"], "effects": [{"trigger": "status", "effect": "tick_hp_share", "value": 10}]},
 	# The funnel-web's web (18 October): the mark its Web Bomb leaves, named for the piece since
 	# 15 November (Ryan: "the debuff can be renamed \"web bomb.\""; the id is the engine's). The
 	# skirmish bursts it as the round ends (Skirmish._burst_webs; at the end of the foe's own
 	# action until 16 November): a Suppress on it and on the foe beside it, each for its next
 	# turn, each for itself. One web on a foe, however often it is webbed.
-	"webbed": {"id": "webbed", "name": "Web Bomb", "description": "As the round ends the web bursts: it and the foe beside it are Suppressed, each losing its next turn.", "stacking": "renew", "decay": "none",
+	"webbed": {"id": "webbed", "name": "Web Bomb", "stacking": "renew", "decay": "none",
 		"tags": ["web", "mark"], "effects": []},
 	# The machines' buffs (29 September): what buff equipment grants. Names are placeholders
 	# for Ryan. Flat since 2 October (the damage scale: a tenth of a blow of 10 to 20 is nothing
@@ -186,7 +186,7 @@ const STATUS := {
 	# No machine keeps it: the Ammit's Tap held every stack for the battle until its rework (12
 	# November), and that keep left the engine with it. Its battle-long part is its Essence, below,
 	# and what they grant is this, halving like any.
-	"overcharged": {"id": "overcharged", "name": "Empowered", "description": "Attacks deal +1 damage a stack. Halves as its turn ends, rounded down.", "decay": "half",
+	"overcharged": {"id": "overcharged", "name": "Empowered", "decay": "half",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
 	# Armoured (Braced until 18 October; the engine id stays) is temporary armour (2 October):
 	# flat off every blow, the same word and icon as the chassis stat, never a percentage, and
@@ -196,7 +196,7 @@ const STATUS := {
 	# there is), every stack going at once at its owner's turn: a machine's at the round's
 	# end, a foe's at its next action. A foe's brace grants it too (Ryan, 16 October: a
 	# keyword or an effect and the buff it creates share a name), its value its stacks.
-	"braced": {"id": "braced", "name": "Armoured", "description": "Armour +1 a stack, every stack at once, until its next turn starts.", "decay": "round",
+	"braced": {"id": "braced", "name": "Armoured", "decay": "round",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
 	# Hardened Light, the Storm Petrel's shield armour (Ryan, 18 November: "no innate shield
 	# armour. The Pulse grants one Hardened Light at tier 1. Hardened Light only decays when the
@@ -206,22 +206,22 @@ const STATUS := {
 	# its machine's branches raising it. Shield armour, never armour: an Expose leaves it ("It's the
 	# only tank not weak to Expose"); a Purge takes stacks as any buff's, a bar of its own the move
 	# if that proves too threatening (his word of the same day).
-	"hardened": {"id": "hardened", "name": "Hardened Light", "description": "While its shield stands, every blow on it loses 1 a stack. Every stack goes when its shield breaks.", "decay": "break",
+	"hardened": {"id": "hardened", "name": "Hardened Light", "decay": "break",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": -1, "when": "shield_up"}]},
 	# Primed, the third primer since 15 November (Ryan's mark: "give it the same format as cryo
 	# ... use a stack on firing"; "Primed - agreed, how many Ablate stacks does each Primed stack
 	# apply? Just one, like supercooled?"; one): the primers below have its rule, and a foe's is
-	# the same in its own words (primed_foe). Until then every blow left a stack of Ablating a
+	# the same. Until then every blow left a stack of Ablating a
 	# stack of Primed, for the round on a machine and for one move on a foe.
-	"primed": {"id": "primed", "name": "Primed", "description": "Its weapons fire with Ablate 1 while it lasts, a stack a strike, one more on a gun that carries Ablate; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
+	"primed": {"id": "primed", "name": "Primed", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
 	# A core whose parts stand takes nothing (the boss in parts, 15 October): the skirmish grants
 	# and lifts it as its parts fall and grow back, so every number reads it, the die's too.
-	"guarded": {"id": "guarded", "name": "Guarded", "description": "Takes no damage while its parts stand.", "stacking": "renew", "decay": "none",
+	"guarded": {"id": "guarded", "name": "Guarded", "stacking": "renew", "decay": "none",
 		"tags": ["ability", "guard"], "effects": [{"trigger": "static", "effect": "multiply_damage_taken", "value": 0}]},
 	# Shocked (Ryan, 29 October): only a weapon's strike aimed at the foe reads it (aimed_only), so a
 	# blow that merely reaches it, an area's, a Chain's arc or a spill, neither doubles nor spends it.
-	"shocked": {"id": "shocked", "name": "Shocked", "description": "When a weapon's strike aimed at it lands, the blow deals double and the shock is spent; a blow that only reaches it neither doubles nor spends it.", "stacking": "renew", "decay": "none",
+	"shocked": {"id": "shocked", "name": "Shocked", "stacking": "renew", "decay": "none",
 		"tags": ["shock", "conducts", "mark"], "effects": [{"trigger": "static", "effect": "multiply_damage_taken", "value": 2, "aimed_only": true}]},
 	# Exposed (the Kestrel session, 20 and 21 October; built 21 October), the debuff: the foe
 	# stands in Direct reach of every machine as if its column's front were empty, and its
@@ -234,15 +234,15 @@ const STATUS := {
 	# held nothing (19 November: "It should get spent when the next decay happens, or the end of
 	# the target's turn where it has none"). HOLDERS names the holder of each status a piece may
 	# hold, so a like one for Ablating is a row there and a status here.
-	"pinned": {"id": "pinned", "name": "Pinned", "description": "The next time its Brittle would halve, it does not. Gone as its turn ends if it held none.", "stacking": "renew", "decay": "after_turn",
+	"pinned": {"id": "pinned", "name": "Pinned", "stacking": "renew", "decay": "after_turn",
 		"tags": ["pin", "mark"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "brittled"}]},
 	# Ablating's pin, Seared (Ryan, 11 November: "Might as well code it in since the Mastema will
 	# want it as a fitted piece, if nothing else"; its name his, 15 November: "Rename 'Seared.'"):
 	# its Ablating takes its points and loses no stack as its turn ends, and the pin goes there
 	# either way, by the same rule as Pinned's. No piece lays it yet.
-	"seared": {"id": "seared", "name": "Seared", "description": "The next time its Ablate would lose a stack, it does not. Gone as its turn ends either way.", "stacking": "renew", "decay": "after_turn",
+	"seared": {"id": "seared", "name": "Seared", "stacking": "renew", "decay": "after_turn",
 		"tags": ["pin", "mark"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "ablating"}]},
-	"exposure": {"id": "exposure", "name": "Exposed", "description": "In Direct reach of every machine, and its armour counts for nothing. Lasts through your next turn.", "stacking": "renew", "decay": "turn_start", "timer": true, "stacks": 2,
+	"exposure": {"id": "exposure", "name": "Exposed", "stacking": "renew", "decay": "turn_start", "timer": true, "stacks": 2,
 		"tags": ["expose", "mark"], "effects": []},
 	# Exposed on a machine (Ryan, 15 November, the vocabulary pass's fourth and fifth rounds;
 	# built 16 November), from a foe's Expose: the armour half is the foe's rule whole, "all
@@ -253,7 +253,7 @@ const STATUS := {
 	# the machine until the blows already drawn would wreck it (Skirmish._pick_mech_target). It
 	# lands in the enemy's turn and stands through the round after, refreshed and never added;
 	# an ally's Cleanse gives the armour back and leaves the intents where they turned.
-	"exposure_mech": {"id": "exposure_mech", "name": "Exposed", "description": "Its armour counts for nothing, and as the round opens every foe's targeted move turns on it, up to the blows that would wreck it. Lasts the round after it lands.", "stacking": "renew", "decay": "turn_start", "timer": true, "stacks": 2,
+	"exposure_mech": {"id": "exposure_mech", "name": "Exposed", "stacking": "renew", "decay": "turn_start", "timer": true, "stacks": 2,
 		"tags": ["expose", "cleansable"], "effects": [{"trigger": "static", "effect": "multiply_stat", "stat": "armour", "value": 0}]},
 	# The Mine (the Lammergeier's Reverberant Payload, Ryan, 9 November: "the lammergeier basically
 	# converts all hits to AoE hits, at the cost of a delay until Death"): a spend of its weapons and
@@ -263,7 +263,7 @@ const STATUS := {
 	# in its one effect (Skirmish.mine_riders). When the foe falls, getting back up or splitting
 	# included, the Mine blows on every foe round its slot (Skirmish._blow_mine). A mark the team
 	# laid, so a Ward turns it away, a foe's cleanse takes it and the Paradox counts it.
-	"mine": {"id": "mine", "name": "Mine", "description": "When this foe falls, even if it gets back up or splits, the Mine blows: its damage and its riders on every foe round its slot.", "decay": "none",
+	"mine": {"id": "mine", "name": "Mine", "decay": "none",
 		"stacks_damage": true, "tags": ["mine", "mark"], "effects": []},   # its stacks are its damage, never a count (counts_once)
 	# The Needletail's second action spent (the Quick-turn Avionics Relay as Ryan settled it on 11
 	# November: two things a round, a weapon and an equipment): its die has turned once this
@@ -281,11 +281,11 @@ const STATUS := {
 	# lays is the wait for it (phasing), on a unit that must stand through the round first
 	# ("you have to survive the current round"); the skirmish lands it as the round ends
 	# (Skirmish._land_phases).
-	"muster": {"id": "muster", "name": "Muster", "description": "A charge its locked pieces spend for their charged forms. Every die that rolls fills it a sliver.", "decay": "none",
+	"muster": {"id": "muster", "name": "Muster", "decay": "none",
 		"tags": ["store"], "effects": []},
-	"phased": {"id": "phased", "name": "Phased", "description": "Cannot be targeted, damaged, or affected in any way by non-phased units.", "stacking": "renew", "decay": "none",
+	"phased": {"id": "phased", "name": "Phased", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "grantable"], "effects": []},
-	"phasing": {"id": "phasing", "name": "Phasing", "description": "At the end of this round, gains Phased, if it still stands.", "stacking": "renew", "single": true, "decay": "none",
+	"phasing": {"id": "phasing", "name": "Phasing", "stacking": "renew", "single": true, "decay": "none",
 		"tags": ["buff"], "effects": []},
 	# Inverted Polarity (the White Rhino's Polarity Inversion Field; Ryan, 25 November: "Only the lure
 	# tank can target the entangled target, and the entangled target can only target the lure tank";
@@ -296,14 +296,14 @@ const STATUS := {
 	# half, rounded down (multiply_attack, read once: a timer's stacks are its clock). A stack goes as
 	# its turn ends; the field ends with its machine's wreck (Skirmish._release_fallen_fields). One of
 	# the team's marks: a Ward turns it away, and its own cleanse lifts it.
-	"inverted_polarity": {"id": "inverted_polarity", "name": "Inverted Polarity", "description": "Targets only the Frame that applied it. Affects only that Frame and itself. Cannot be targeted, damaged, or affected in any way by units other than that Frame. Deals half damage, rounded down.", "stacking": "renew", "timer": true, "decay": "tick",
+	"inverted_polarity": {"id": "inverted_polarity", "name": "Inverted Polarity", "stacking": "renew", "timer": true, "decay": "tick",
 		"tags": ["mark"], "effects": [{"trigger": "static", "effect": "multiply_attack", "value": 0.5}]},
 	# The Enforcer (the White Rhino's Drone, Ryan, 27 November): where its machine's drone is, a mark on
 	# a Sprite whose source names that machine (Skirmish.drone_source), one a machine, never stacking
 	# under another machine's; it does nothing itself, the Polarity Inversion Field reading it (Skirmish
 	# _drone_suppress). One of the team's marks, as the Mole's drill is: a Ward keeps it off and a
 	# cleanse knocks it off.
-	"rhino_drone": {"id": "rhino_drone", "name": "Enforcer", "description": "A Frame's Enforcer is on it.", "decay": "none", "stacking": "renew",
+	"rhino_drone": {"id": "rhino_drone", "name": "Enforcer", "decay": "none", "stacking": "renew",
 		"tags": ["mark"], "effects": []},
 	# Swallowed (a foe's swallow, Floraison's, 30 October): out of the fight, which nothing
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
@@ -317,31 +317,31 @@ const STATUS := {
 	# doom's own number (`blow`, a status's numbers being its own), before the foes' turn
 	# (Skirmish._doom_mechs). Its caster's fall leaves it standing: a status laid is its carrier's. A
 	# Cleanse lifts it (the rules, Knell and Omen: "a Cleanse lifts it"), so a Rage turns it too.
-	"knell": {"id": "knell", "name": "Knell", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 18,
+	"knell": {"id": "knell", "name": "Knell", "decay": "none", "blow": 18,
 		"tags": ["debuff", CLEANSABLE, "doom"], "effects": []},
-	"omen": {"id": "omen", "name": "Omen", "description": "A stack goes as its turn ends; the last strikes it for its blow.", "decay": "none", "blow": 12,
+	"omen": {"id": "omen", "name": "Omen", "decay": "none", "blow": 12,
 		"tags": ["debuff", CLEANSABLE, "doom"], "effects": []},
 	# The Pilgrim's walk (Ryan, 29 November: "Tonberry I think is more of a countdown to UNLOCK it's
 	# stab move. After which it can stab as much as it wants"): a foe with a move locked behind it
 	# (`unlocks_after` on the move) carries its count from the fight's start, a stack going at the
 	# Resolve of each move it makes, so a stun holds it; at none the move unlocks and is the only
 	# move it makes after (Skirmish.legal_actions).
-	"approach": {"id": "approach", "name": "Approach", "description": "A stack goes at the Resolve of each move it makes; at none its locked move unlocks.", "decay": "none", "counted": true,
+	"approach": {"id": "approach", "name": "Approach", "decay": "none", "counted": true,
 		"tags": ["ability"], "effects": []},
-	"swallowed": {"id": "swallowed", "name": "Swallowed", "description": "Out of the fight: it cannot act, take damage or be targeted, and everything it carries waits, until its rounds run out, its swallower falls, or its swallower loses a quarter of its HP.", "stacking": "renew", "decay": "round_end", "timer": true,
+	"swallowed": {"id": "swallowed", "name": "Swallowed", "stacking": "renew", "decay": "round_end", "timer": true,
 		"tags": ["debuff"], "effects": []},
 	# The swallow on its way (Ryan, 22 November: "Round end, swallow it?"): the machine stays in
 	# the fight, hittable, until the round ends, then gains Swallowed at this status's stacks
 	# (Skirmish._land_swallows), after that round's own count. Its source is its swallower's.
-	"swallowing": {"id": "swallowing", "name": "Swallowing", "description": "At the end of this round, gains Swallowed, if its swallower still stands.", "stacking": "renew", "decay": "none", "counted": true,
+	"swallowing": {"id": "swallowing", "name": "Swallowing", "stacking": "renew", "decay": "none", "counted": true,
 		"tags": ["debuff"], "effects": []},
 	# The primers (Ryan, 2 November; Primed, above, the third since 15 November): a stack a weapon
 	# fired, each lending its rider to that fire as a keyword (effective_face), landing after the
 	# blows as the keyword does. A use spends them (`spent_by`), so a grant lasts until its
 	# stacks are fired, across rounds, and a buff grants one stacks and no rounds.
-	"charged": {"id": "charged", "name": "Charged", "description": "Its weapons fire with Shock while it lasts; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
+	"charged": {"id": "charged", "name": "Charged", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
-	"supercooled": {"id": "supercooled", "name": "Supercooled", "description": "Its weapons fire with Cryo 1 while it lasts, a stack a strike, one more on a gun that carries Cryo; a weapon fired spends a stack.", "decay": "none", "spent_by": "weapon",
+	"supercooled": {"id": "supercooled", "name": "Supercooled", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
 	# What a foe's defend, buff and debuff actions leave (30 September), besides the Armoured of
 	# its brace (above): Empowered from a rally; Risen is a charge spent by a death.
@@ -356,14 +356,14 @@ const STATUS := {
 	# on every strike of its move, on the move's own number (Foe.damage_of; 18 November), one
 	# damage formula for the whole game (Ryan, 26 October), as Empowered is on the machines'
 	# side. Each grant is its rally's value; the stacks add.
-	"kindled": {"id": "kindled", "name": "Empowered", "description": "Its blows hit +1 harder a stack. Halves as its turn ends, rounded down.", "decay": "half",
+	"kindled": {"id": "kindled", "name": "Empowered", "decay": "half",
 		"tags": ["buff", "rally"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 1}]},
 	# Enraged (3 November, the Goblin Nob's): a stack for every piece of equipment any Frame uses, a
 	# buff or a debuff (an Integrated shield or vent alike), while the foe stands and rages (Foe.rage, its own from the fight's start
 	# since 8 November), a point of attack a stack for the rest of the fight, never spent by a
 	# move, so the chip climbs as the player plays safe; a Purge lowers the stacks, a buff's, and
 	# the rage goes on, the Nob's ability (its chip on a solid tile, never purged: 8 November).
-	"enraged": {"id": "enraged", "name": "Enraged", "description": "Attacks Gain: Hit: +1 damage dealt per stack ({N}). Lasts the skirmish.", "decay": "none",
+	"enraged": {"id": "enraged", "name": "Enraged", "decay": "none",
 		"tags": ["buff", "rally"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 1}]},
 	# Golden (4 November, Ryan's read of Rajang: the golden rage "is a mode, not an attack ... a
 	# cycle that forces the player into a cycle of attack and defense, broken by a bold player
@@ -374,9 +374,9 @@ const STATUS := {
 	# numbers its own, whatever move laid it (Ryan, 23 November); one rage at a time (renew), the next once it is calm. A timer (22
 	# November): its stacks are the turns it has left, a stack going as its turn ends (a foe's
 	# tick), laid as the turn it went gold ends, after that turn's tick (Skirmish._foe_turn_ends).
-	"golden": {"id": "golden", "name": "Golden", "description": "Its blows hit {value} harder and it wears a point of armour until its rage ends; a quarter of its HP lost since it went gold, or a Suppress, breaks it, and it staggers.", "stacking": "renew", "timer": true, "decay": "tick",
+	"golden": {"id": "golden", "name": "Golden", "stacking": "renew", "timer": true, "decay": "tick",
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 2}, {"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
-	"risen": {"id": "risen", "name": "Undying", "description": "Gets back up once after it falls, whole, in its slot, its round over.", "stacking": "renew", "decay": "none",
+	"risen": {"id": "risen", "name": "Undying", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "revive"], "effects": []},
 	# Appropriated (Gilgamesh's; Ryan's mark of 15 November on the steal: "It grants Jammed on the
 	# target, and Gilgamesh gains Appropriated with the value"): what a foe took off a machine,
@@ -395,20 +395,20 @@ const STATUS := {
 	# spend lands with no aim reaches it (17 November: "the roc doesn't get splashed while
 	# aloft"); what it carries still wears at it (Skirmish.out_of_reach). The name is a working
 	# one, his to change.
-	"aloft": {"id": "aloft", "name": "Aloft", "description": "Out of reach: no die can be dropped on it, and nothing aimed elsewhere reaches it. What it carries still wears at it.", "decay": "none", "stacking": "renew",
+	"aloft": {"id": "aloft", "name": "Aloft", "decay": "none", "stacking": "renew",
 		"tags": ["buff"], "effects": []},
-	"appropriated": {"id": "appropriated", "name": "Appropriated", "description": "The number of the piece it took off a machine: its borrowed swing lands it, and spends it.", "decay": "none", "stacking": "renew", "counted": true,
+	"appropriated": {"id": "appropriated", "name": "Appropriated", "decay": "none", "stacking": "renew", "counted": true,
 		"tags": ["ability"], "effects": []},
 	# The Honey Badger's hopper (Ryan, 11 October; its Ore since 20 November): the Ore every foe
 	# its weapons damage puts in, which the Bullion Fragmenter empties for a strike an Ore. A store
 	# on the machine with no effect of its own (the weapon that empties it reads it, and what the
 	# Ore is worth is the Ore chip's armour, _plate); it lasts the skirmish, never decays, and
 	# nothing cleanses it.
-	"hopper": {"id": "hopper", "name": "Ore", "description": "Ore in the hopper, for a weapon that empties it.", "decay": "none",
+	"hopper": {"id": "hopper", "name": "Ore", "decay": "none",
 		"tags": ["store"], "effects": []},
 	# What the Ore is worth (Ryan, 20 November: "represented as an Ore ability chip"): armour, a
 	# point a stack, an Ability no Purge touches, its stacks set from the Ore held (_plate).
-	"ore_plate": {"id": "ore_plate", "name": "Ore", "description": "Armour from the Ore in its hopper, a point a stack.", "decay": "none", "counted": true,
+	"ore_plate": {"id": "ore_plate", "name": "Ore", "decay": "none", "counted": true,
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
 	# The Polar Bear's seal (Ryan's go, 20 October; the form-changing tank of his 15 October
 	# framework): a shield it spends on itself seals it, a vent or a weapon opens it.
@@ -421,9 +421,9 @@ const STATUS := {
 	# persist between skirmishes"): its die folds in two, a battery up and one stowed, and this
 	# chip says the second is up; with none the first is. Held for the battle (fold_die), never a
 	# buff, so nothing purges it; the model holds the form of the same name (the second battery up).
-	"changed_over": {"id": "changed_over", "name": "Changed Over", "description": "Its second battery is up and its first stowed: its die rolls the second battery and its fixed pieces.", "decay": "none", "stacking": "renew",
+	"changed_over": {"id": "changed_over", "name": "Changed Over", "decay": "none", "stacking": "renew",
 		"tags": ["ability", "form"], "effects": []},
-	"sealed": {"id": "sealed", "name": "Sealed", "description": "Armour +3, its cooling stopped, 3 hotter at the end of each turn. A weapon it fires opens it.", "decay": "none", "stacking": "renew", "seal_heat": 3,
+	"sealed": {"id": "sealed", "name": "Sealed", "decay": "none", "stacking": "renew", "seal_heat": 3,
 		"tags": ["ability", "form"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 3}]},
 	# The Mole's burrow (Ryan, 16 November: "Instead of Reboot, it Burrows. While burrowed, it gains
 	# a unpurgable buff called 'Burrowed' that grants 1 Armour ... and all its die faces change to
@@ -436,7 +436,7 @@ const STATUS := {
 	# Momentum generation", "50% of the final numbers, but represented as flat numbers"), the
 	# status's own numbers and never the passive's that grants it (Ryan, 24 November: "Move the
 	# effects on the mole's passive to the status chip"). It goes as the Drill is fired.
-	"burrowed": {"id": "burrowed", "name": "Burrowed", "description": "Armour +{value}. Its die rolls its Inertia Drill alone, and each of its turns opens with Broken and Overheated cleared, shield regained, heat cooled and Momentum gained. It comes up as it fires the Drill.", "decay": "none", "stacking": "renew",
+	"burrowed": {"id": "burrowed", "name": "Burrowed", "decay": "none", "stacking": "renew",
 		"shield": 3, "cool": 6, "momentum": 5,
 		"tags": ["ability", "form"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
 	# The Mole's Momentum (Ryan, 24 November: "Momentum is a Resource. It goes to 10 (subject to
@@ -444,7 +444,7 @@ const STATUS := {
 	# under adds the rule's share; every use that hits a foe its drill is in adds 1; the drill in a
 	# foe drains it as that foe's turn starts, and comes home when it runs out. A burrow that takes
 	# the drill home leaves it where it ended up.
-	"momentum": {"id": "momentum", "name": "Momentum", "description": "Gained while Burrowed and as the foe its drill is in is hit. Its drill drains it as that foe's turn starts. Capped.", "decay": "none", "cap": 10,
+	"momentum": {"id": "momentum", "name": "Momentum", "decay": "none", "cap": 10,
 		"tags": ["store"], "effects": []},
 	# The Drill in its foe (Ryan, 16 November: "Consumes all Conserved Momentum and grants a stack
 	# of Applied Momentum for each one. Applied Momentum decays 1 at the start of the target's
@@ -462,7 +462,7 @@ const STATUS := {
 	# the rule that lays it (needle_spec); it lasts until a bolt spends it.
 	# Its count and its bolt's Chain are its own (27 November, his A), where they were the Echidna's
 	# passive's: at `at` stacks the Echidna fires Chain `chain` (the bolt the Echidna's, 27 November).
-	"sonic_needle": {"id": "sonic_needle", "name": "Sonic Needle", "description": "Conducts Chain. At its count of stacks, its machine fires Chain on every conductor, then the stacks go.", "decay": "none", "at": 3, "chain": 2,
+	"sonic_needle": {"id": "sonic_needle", "name": "Sonic Needle", "decay": "none", "at": 3, "chain": 2,
 		"laid_by": "needles", "tags": ["conducts", "mark"], "effects": []},   # laid_by: the passive effect whose machine it is (a Volatile Gas becomes one only while that machine is in the fight)
 	# The drill in its foe, and its branches' forms (Ryan, 24 November): a mark that never stacks,
 	# laid as the Inertia Drill resolves. As its foe's turn starts it lays its `tick`'s statuses
@@ -471,36 +471,36 @@ const STATUS := {
 	# and at none it goes and the drill comes home (Skirmish._drill_ticks). Every use that hits its
 	# foe gives its Mole a Momentum ("Resolve: The Mole gains 1 Momentum", area hits included:
 	# Skirmish._drilled_hits). Each status's numbers are its own.
-	"applied_momentum": {"id": "applied_momentum", "name": "Applied Momentum", "description": "As its turn starts it gains Brittle and Pinned, takes a blow and drains its Mole's Momentum; at none it goes. A use that hits it gives its Mole a Momentum.", "decay": "none", "stacking": "renew",
+	"applied_momentum": {"id": "applied_momentum", "name": "Applied Momentum", "decay": "none", "stacking": "renew",
 		"tags": ["mark", "drill"], "effects": [], "tick": {"blow": 1, "drain": 5, "lays": {"brittled": 1, "pinned": 1}}},
-	"frozen_momentum": {"id": "frozen_momentum", "name": "Frozen Momentum", "description": "As its turn starts it gains Brittle, Cryo, Pinned and Frozen, takes a blow and drains its Mole's Momentum; at none it goes. A use that hits it gives its Mole a Momentum.", "decay": "none", "stacking": "renew",
+	"frozen_momentum": {"id": "frozen_momentum", "name": "Frozen Momentum", "decay": "none", "stacking": "renew",
 		"tags": ["mark", "drill"], "effects": [], "tick": {"blow": 1, "drain": 5, "lays": {"brittled": 2, "cryoed": 1, "pinned": 1, "frozen": 1}}},
-	"heated_momentum": {"id": "heated_momentum", "name": "Heated Momentum", "description": "As its turn starts it gains Brittle, Ablate, Pinned and Seared and drains its Mole's Momentum; at none it goes. A use that hits it gives its Mole a Momentum.", "decay": "none", "stacking": "renew",
+	"heated_momentum": {"id": "heated_momentum", "name": "Heated Momentum", "decay": "none", "stacking": "renew",
 		"tags": ["mark", "drill"], "effects": [], "tick": {"blow": 0, "drain": 5, "lays": {"brittled": 1, "ablating": 2, "pinned": 1, "seared": 1}}},
 	# Frozen (the Glacial Mole's, Ryan, 24 November: "When any amount of Cryo would be consumed,
 	# consume 1 Numbed instead, if any, then remove Frozen"; "It gets the cooling. It is preserved
 	# regardless of numbed existing"): the next Cryo cash on its foe cools its hitter as ever and
 	# leaves the Cryo, a Numbed spent if it has one, and Frozen goes.
-	"frozen": {"id": "frozen", "name": "Frozen", "description": "The next weapon hit that would spend its Cryo cools its hitter and leaves the Cryo, a Numbed spent in its place; then Frozen goes.", "decay": "none", "stacking": "renew",
+	"frozen": {"id": "frozen", "name": "Frozen", "decay": "none", "stacking": "renew",
 		"tags": ["mark"], "effects": []},
 	# The drill out of its bore (Ryan, 18 November: "Does the drill stay out after firing, and
 	# return only on burrow?"; 16 November, "It returns to the Mole when it burrows"): held from
 	# the Drill's spend to the next burrow, its foe felled or not; the model holds the form of the
 	# same name, the bore empty.
-	"drill_out": {"id": "drill_out", "name": "Drill Out", "description": "Its Inertia Drill is out in a foe, or in the ground where one fell. A burrow takes it back.", "decay": "none", "stacking": "renew",
+	"drill_out": {"id": "drill_out", "name": "Drill Out", "decay": "none", "stacking": "renew",
 		"tags": ["ability", "form"], "effects": []},
 	# Cryo (Ryan, 20 October: the Polar Bear's Cryo Flinger, the debuff called Cryo too, marked
 	# for reuse as the healthier way to cool an ally): a foe mark that pays in cooling. Any
 	# machine's hit on it with a weapon spends every stack and cools the hitter so much a stack,
 	# the cool_hitter number here (Skirmish.cryo_cool; a field since the stock pass's engine, 22
 	# October). It never fades on its own: the canister sticks.
-	"cryoed": {"id": "cryoed", "name": "Cryo", "description": "A hit on it with a weapon spends every stack and cools the hitter {value} a stack.", "decay": "none",
+	"cryoed": {"id": "cryoed", "name": "Cryo", "decay": "none",
 		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "cool_hitter", "value": 1}]},
 	# Corrupted (the foes' Corrupt, 25 September): the definition each entry's own status is built
 	# from (corrupt_entry, one an entry), and the bite a stack takes from its owner each time the
 	# entry is spent, shield first (Skirmish.corrupt_bite; a field since the stock pass's engine,
 	# 22 October). Cleansable.
-	"corrupted": {"id": "corrupted", "name": "Corrupted", "description": "This component bites its owner {value} a stack when spent.", "decay": "none",
+	"corrupted": {"id": "corrupted", "name": "Corrupted", "decay": "none",
 		"tags": [CLEANSABLE], "effects": [{"trigger": "status", "effect": "corrupt_bite", "value": 3}]},
 	# Sapped (Ryan, 11 November: "Deals 1 less damage per stack with attacks"; "Weaken can apply to
 	# both sides"; "Weaken can change till after it's next turn then, instead of round end. Let's
@@ -512,7 +512,7 @@ const STATUS := {
 	# represented by a purgeable buff"; 15 November, Breach cut on our side: 'Change to explicit
 	# "ignores armour."', the state under the passive's own name): one whoever grants it, lifted by the next weapon the
 	# machine spends, equipment leaving it standing; a buff, so a purge takes it.
-	"juggernaut": {"id": "juggernaut", "name": "Juggernaut Drive", "description": "Its next weapon attack ignores armour.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
+	"juggernaut": {"id": "juggernaut", "name": "Juggernaut Drive", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "ignore_armour", "value": 1}]},
 	# Volatile Gas (the Cottonmouth's Volatile Gas Canister, Ryan, 27 November: "Round End: Transform
 	# into another random debuff"): each stack turns into a stack of a debuff drawn from `becomes`, the
@@ -521,10 +521,10 @@ const STATUS := {
 	# Otherwise, everything is fair game and stacks", and "it's fair to include conditional statuses
 	# if the condition is met"). Never decays of itself; a team mark, so a Ward turns it away and a
 	# Sprite's cleanse lifts it.
-	"gassed": {"id": "gassed", "name": "Volatile Gas", "description": "Round End: Transform into another random debuff.", "decay": "none",
+	"gassed": {"id": "gassed", "name": "Volatile Gas", "decay": "none",
 		"becomes": ["ablating", "brittled", "cryoed", "sapped", "shocked", "exposure", "suppressed", "vitriol", "pinned", "seared", "sonic_needle", "paradox"],
 		"tags": ["mark"], "effects": []},
-	"sapped": {"id": "sapped", "name": "Sapped", "description": "Its attacks deal 1 less damage a stack. Every stack goes as its next turn ends.", "decay": "after_turn",
+	"sapped": {"id": "sapped", "name": "Sapped", "decay": "after_turn",
 		"tags": ["sap", CLEANSABLE, "mark"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": -1}, {"trigger": "static", "effect": "add_attack", "value": -1}]},
 	# Brittle, one state on either body (Ryan, 15 November: "Crushed and flak - agreed, brittle";
 	# his mark on the crush: "We could consider making this one symmetrical and folding it into
@@ -542,7 +542,7 @@ const STATUS := {
 	# six and a boss never ramps. The clock is this entry's decay, read where Brittle is laid, by
 	# the bot and by the hold (stacks_next_round), so the stock pass's loop can read a stack a
 	# round against it (Ryan's question, 22 October).
-	"brittled": {"id": "brittled", "name": "Brittle", "description": "Every blow of a weapon it takes deals a point more a stack. Halves as its turn starts, rounded down.", "decay": "half",
+	"brittled": {"id": "brittled", "name": "Brittle", "decay": "half",
 		"tags": ["brittle", "mark"], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": 1}]},
 	# On a machine ("brittled_mech"), laid by a foe's Brittle rider, its number a blow: the same
 	# point a stack on every blow it takes, the shield taking the extra first as it takes any
@@ -550,7 +550,7 @@ const STATUS := {
 	# round ends (tick). So it stands whole for the foes still to strike this turn and half for
 	# the next: a Brittle 1 is the pack's this turn and gone by the next. An ally's Cleanse
 	# lifts it; a Ward turns the rider away as it turns any.
-	"brittled_mech": {"id": "brittled_mech", "name": "Brittle", "description": "Every blow it takes deals a point more a stack. Halves as its turn starts, rounded down.", "decay": "half",
+	"brittled_mech": {"id": "brittled_mech", "name": "Brittle", "decay": "half",
 		"tags": [CLEANSABLE], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": 1}]},
 	# The Cassowary's Spun Up (Ryan's go, 19 October; built 21 October; +1 a stack since 26 November:
 	# "Spun up needs to go to 1 at base"): the Negentropy Spinner's buff, its number a stack on the
@@ -562,9 +562,9 @@ const STATUS := {
 	# switches the drum's shape, lasting the skirmish (his: "Caustic Coating lasts the skirmish because no
 	# duration is defined"), a Purge taking stacks as from any buff. Its pierce is a point a stack on
 	# every hit of its weapons, an area's included; its bonus once (Face.pierces, Face.bare_bonus).
-	"caustic_coating": {"id": "caustic_coating", "name": "Caustic Coating", "description": "Weapons Gain: Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage.", "decay": "none",
+	"caustic_coating": {"id": "caustic_coating", "name": "Caustic Coating", "decay": "none",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "pierce_armour", "value": 1, "weapon_only": true}, {"trigger": "static", "effect": "bare_bonus", "value": 2, "weapon_only": true}]},
-	"spun_up": {"id": "spun_up", "name": "Spun Up", "description": "The next weapon it spends deals {value} more a stack and takes every stack; equipment leaves them standing. Carried between turns until then.", "decay": "none", "spent_by": "weapon",
+	"spun_up": {"id": "spun_up", "name": "Spun Up", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
 	# Ricochet (the Skua's, Ryan, 12 November: "After firing a weapon, it hits the primary target 1
 	# more time per stack, dealing 1 damage each time and applying all effects other than area
@@ -572,14 +572,14 @@ const STATUS := {
 	# the fight (`lasts`: a buff component grants it stacks and no rounds), read by the hit
 	# (Skirmish._hit) and halved, rounded down, whenever its machine's hull is damaged
 	# (`halves_on`, Skirmish._hull_damaged).
-	"ricochet": {"id": "ricochet", "name": "Ricochet", "description": "After a weapon fires, it hits its target again for 1, once a stack, with every effect but its area. Hull damage halves the stacks, rounded down.", "decay": "none", "lasts": "fight", "halves_on": "hull_damage",
+	"ricochet": {"id": "ricochet", "name": "Ricochet", "decay": "none", "lasts": "fight", "halves_on": "hull_damage",
 		"tags": ["buff", "grantable"], "effects": []},
 	# The Cassowary's Sustained Recoil (Ryan, 26 November: "Max 5 stacks. At 5 stacks, the next weapon
 	# hit deals double damage"): a store its weapons' hits fill a stack each, every hit consuming it
 	# whole once it is full to double that hit (hit_charge, read by Skirmish._hit). It lasts the
 	# skirmish, never decays and nothing cleanses it; the screen draws it as a bar of its cap's cells,
 	# glowing and pulsing whole while full ("indicating the next shot is the sixth").
-	"sustained_recoil": {"id": "sustained_recoil", "name": "Sustained Recoil", "description": "Every weapon hit adds a stack; at its most, the next weapon hit consumes them all to deal double damage.", "decay": "none", "glows_full": true,
+	"sustained_recoil": {"id": "sustained_recoil", "name": "Sustained Recoil", "decay": "none", "glows_full": true,
 		"tags": ["store"], "effects": []},
 	# The block as a buff (Ryan, 14 October, the honest shield's upside; built 21 October), one
 	# machine at a time. A Barrier is Shocked's mirror on the machines' side: the next blow a
@@ -588,10 +588,9 @@ const STATUS := {
 	# a foe's blows lay on it that round; the
 	# damage lands. Neither stacks, and both go as their carrier's next turn starts (16 November,
 	# his four places; a machine's at the round's end and a foe's at END TURN until then, neither
-	# a blow apart). A foe's (28 October), from its own specials, reads in
-	# its own words (foe_barrier, foe_ward): its Barrier pops on a weapon's blow alone, and its
-	# Ward turns the team's marks (TEAM_MARKS, turns_mark), and a stun and a Purge (2 November).
-	"barrier": {"id": "barrier", "name": "Barrier", "description": "The next blow a foe lands on it deals no damage; its riders land. Until its next turn starts.", "stacking": "renew", "single": true, "decay": "round",
+	# a blow apart). A foe's (28 October), from its own specials, is the
+	# same status: its Barrier pops on a weapon's blow alone, and its Ward turns the team's marks (TEAM_MARKS, turns_mark), and a stun and a Purge (2 November).
+	"barrier": {"id": "barrier", "name": "Barrier", "stacking": "renew", "single": true, "decay": "round",
 		"tags": ["buff", "grantable"], "effects": []},
 	# Regenerating (28 October; one clock on both sides since 15 November, Ryan's mark: "These
 	# are structured as 'Regen 1 per stack' and I'd give all sources either a fixed duration, say
@@ -605,9 +604,9 @@ const STATUS := {
 	# "put machine regeneration back, that will literally be added in this session probably").
 	# Until 15 November a foe's was its value at each of three actions. A buff a Purge lowers, on
 	# either side.
-	"regenerating": {"id": "regenerating", "name": "Regenerating", "description": "Regrows {value} HP a stack as its turn ends, after its Ablate and Vitriol, then loses a stack.", "decay": "tick",
+	"regenerating": {"id": "regenerating", "name": "Regenerating", "decay": "tick",
 		"tags": ["buff"], "effects": [{"trigger": "status", "effect": "regrow", "value": 1}]},
-	"ward": {"id": "ward", "name": "Ward", "description": "No rider a foe lays lands on it this round, from a blow or a move of its own (ablate, scorch, jam, corrupt, purge); a blow's damage lands. Until its next turn starts.", "stacking": "renew", "decay": "round",
+	"ward": {"id": "ward", "name": "Ward", "stacking": "renew", "decay": "round",
 		"tags": ["buff", "grantable"], "effects": []},
 	# The Ammit's Essence (Ryan, 12 November, its rework: "Kills grant one Soul"; "Souls granted by
 	# any kill"; "The souls last the battle"; "I wasn't going to cap it, as part of the fantasy"):
@@ -618,7 +617,7 @@ const STATUS := {
 	# Its flares read it (stack_status's `per_stack` and `stack_step`) and its Quintessence Tap spends it
 	# (Face.spends).
 	# Essence is its name since 15 November (Ryan: "Rename souls to Essence"; Souls until then).
-	"essence": {"id": "essence", "name": "Essence", "description": "1 for every foe that has fallen in its fights this battle. Its flares grant Empowered by the Essence it holds, and its Quintessence Tap consumes it.", "decay": "none", "scope": "battle", "counted": true, "step": 5,
+	"essence": {"id": "essence", "name": "Essence", "decay": "none", "scope": "battle", "counted": true, "step": 5,
 		"tags": ["ability"], "effects": []},
 	# The Quintessence Tap's hold (Ryan, 12 November: "No Empowered decays this round. And I mean
 	# none, not ally or enemy"), a buff on the machine that spent it since 15 November ("This is
@@ -629,7 +628,7 @@ const STATUS := {
 	# round alike (Skirmish.field_holds). A buff like any: a Purge takes it, and the hold with it.
 	# Pinned Empowered, a chip on every unit holding Empowered and a rule of the round's, was its
 	# form from 12 to 15 November.
-	"essence_flare": {"id": "essence_flare", "name": "Essence Flare", "description": "No Empowered decays this round, its own or any other unit's, on either side.", "stacking": "renew", "single": true, "decay": "none",
+	"essence_flare": {"id": "essence_flare", "name": "Essence Flare", "stacking": "renew", "single": true, "decay": "none",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "hold_all", "value": "overcharged"}]},
 	# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"; "It cycles after a
 	# spend"; "remove the manual weapon cycle"): the form its offhand holds, the machine's own Ability.
@@ -637,7 +636,7 @@ const STATUS := {
 	# turns it to the next (Skirmish._turn_offhand). A form is content's, an `offhand` effect on the
 	# passive with its name, its line and its riders, so the chip a fight shows is built from it
 	# (hold_form): this entry is the shape every form's chip takes, its name and line the form's own.
-	"offhand": {"id": "offhand", "name": "Offhand", "description": "The form its offhand holds: a rider on every weapon and equipment it aims at a foe, turning to the next form after each.", "decay": "none", "stacking": "renew",
+	"offhand": {"id": "offhand", "name": "Offhand", "decay": "none", "stacking": "renew",
 		"tags": ["ability", "form"], "effects": []},
 	# The Aile Booster's buffs (Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach";
 	# "Next weapon strike -> Next weapon fired. Applies to the whole spend"; "Booster's buff is the
@@ -647,11 +646,11 @@ const STATUS := {
 	# its machine fires and lifted by it, equipment leaving it standing (Juggernaut Drive's shape).
 	# That weapon reaches as Indirect for every strike of its spend; the Blitz's blows ignore armour
 	# too. The Assaulter's Empowered is its piece's own grant beside the buff (self_status).
-	"aile_boost": {"id": "aile_boost", "name": "Aile Boost", "description": "The next weapon it fires reaches as Indirect, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
+	"aile_boost": {"id": "aile_boost", "name": "Aile Boost", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
-	"aile_blitz": {"id": "aile_blitz", "name": "Aile Blitz", "description": "The next weapon it fires reaches as Indirect and ignores armour, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
+	"aile_blitz": {"id": "aile_blitz", "name": "Aile Blitz", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}, {"trigger": "static", "effect": "ignore_armour", "value": 1}]},
-	"aile_assault": {"id": "aile_assault", "name": "Aile Assault", "description": "The next weapon it fires reaches as Indirect, every strike of the spend, and lifts it; equipment leaves it standing.", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
+	"aile_assault": {"id": "aile_assault", "name": "Aile Assault", "decay": "none", "spent_by": "weapon", "single": true, "stacking": "renew",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "set_reach", "value": "indirect", "when": "weapon"}]},
 	# The Beam Buckler's guard and its return (Ryan, 19 November: "The first weapon fired next turn
 	# gains bonus damage equal to half of all damage blocked by this machine this round (rounded
@@ -664,9 +663,9 @@ const STATUS := {
 	# and it goes as its machine's next turn starts. Parry, the stacks: every hit of the next weapon
 	# its machine fires deals a point a stack more, that weapon lifting them, and they go as its
 	# turn ends if none fires.
-	"buckler_up": {"id": "buckler_up", "name": "Buckler Up", "description": "Each foe's blow on it gains it a Parry a 2 damage kept off that blow, by whatever prevents it but its shield. Goes as its next turn starts.", "decay": "round", "single": true, "stacking": "renew",
+	"buckler_up": {"id": "buckler_up", "name": "Buckler Up", "decay": "round", "single": true, "stacking": "renew",
 		"tags": ["buff"], "effects": []},
-	"parry": {"id": "parry", "name": "Parry", "description": "The next weapon it fires deals {value} more a stack on every hit, and lifts it; equipment leaves it standing. Gone as its turn ends.", "decay": "after_turn", "spent_by": "weapon", "counted": true,
+	"parry": {"id": "parry", "name": "Parry", "decay": "after_turn", "spent_by": "weapon", "counted": true,
 		"tags": ["buff"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1, "when": "weapon"}]},
 }
 ## Every status tagged `tag`, in the table's order: the lists below, each a membership the table
@@ -741,31 +740,6 @@ static func regrowth(u) -> int:
 static func regen_total(stacks: int) -> int:
 	var n := maxi(0, stacks)
 	return n * (n + 1) / 2
-
-
-## Primed on a foe, a stoker's (28 October; the primers' format since 15 November), the status
-## in the foe's own words: each blow of a move that strikes leaves Ablating 1 on the machine it
-## hits, as an Ablate rider would, and that move spends a stack; a move that strikes nobody
-## spends none. Stokings add their stacks (Skirmish stacks it, as any count).
-static func primed_foe() -> Dictionary:
-	var d: Dictionary = STATUS["primed"].duplicate(true)
-	d["description"] = "Each blow of its next move that strikes leaves Ablating 1 on the machine it hits; that move spends a stack."
-	return d
-
-
-## A Barrier and a Ward on a foe (28 October): the machines' statuses in the foe's own words,
-## since its Barrier pops on a weapon's blow alone and its Ward turns the team's marks,
-## Suppressed excepted. Each lasts until its next turn starts, as a machine's does (16 November).
-static func foe_barrier() -> Dictionary:
-	var d: Dictionary = STATUS["barrier"].duplicate(true)
-	d["description"] = "The next blow of a weapon it takes deals no damage; the blow's riders land, and equipment pops nothing. Until it pops or its next turn starts."
-	return d
-
-
-static func foe_ward() -> Dictionary:
-	var d: Dictionary = STATUS["ward"].duplicate(true)
-	d["description"] = "No mark the team lays lands on it, no stun and no Purge: no Ablating, Brittle, Cryo, Vitriol, Shock, Expose, Web Bomb, Paradox or drone. Damage lands. Until its next turn starts."
-	return d
 
 
 ## Does a Ward turn this away (the rules, Ward: "no mark the team lays lands on it (...), nor a
@@ -1995,7 +1969,7 @@ static func hold_form(u, form: Dictionary) -> Modifier:
 	var def: Dictionary = STATUS["offhand"]
 	u.modifiers = u.modifiers.filter(func(m) -> bool: return m.id != "offhand")
 	var riders = form.get("riders", [])
-	var m := make({"id": "offhand", "name": str(form.get("name", def["name"])), "description": str(form.get("description", def["description"])),
+	var m := make({"id": "offhand", "name": str(form.get("name", def["name"])), "description": str(form.get("description", "")),
 		"tags": def["tags"], "effects": (riders as Array).duplicate(true) if riders is Array else []}, SKIRMISH, "offhand:" + str(form.get("slot", form.get("id", ""))))
 	if m == null:
 		return null
@@ -2279,22 +2253,17 @@ static func needle_rule(u) -> Dictionary:
 	return out
 
 
-## The needle a rule lays (needle_rule), as the rule makes it: the status it names, its text the
-## rule's numbers and its machine's name (`by`), and with a sap (the Spiker's second step) Sapped's
-## two effects at that number a stack, so the foe's attacks deal less for every needle in it.
-static func needle_spec(rule: Dictionary, by: String = "") -> Dictionary:
+## The needle a rule lays (needle_rule), as the rule makes it: the status it names, and with a
+## sap (the Spiker's second step) Sapped's two effects at that number a stack, so the foe's
+## attacks deal less for every needle in it. What the needle says is its term's tip.
+static func needle_spec(rule: Dictionary) -> Dictionary:
 	var sid := str(rule.get("status", ""))
 	if not STATUS.has(sid):
 		return {}
 	var spec: Dictionary = STATUS[sid].duplicate(true)
-	var keeps := int(rule.get("keeps", 0))
-	var gone := "every stack goes" if keeps <= 0 else ("its stacks fall to %d" % keeps)
-	var text := "Conducts Chain. On %d stacks, %s fires Chain %d, then %s." % [int(rule.get("at", 3)), by if not by.is_empty() else "its machine", int(rule.get("chain", 0)), gone]
 	var sap := int(rule.get("sap", 0))
 	if sap > 0:
-		text += " Its attacks deal %d less damage a stack." % sap
 		spec["effects"] = [{"trigger": "on_attack", "effect": "add_damage", "value": -sap}, {"trigger": "static", "effect": "add_attack", "value": -sap}]
-	spec["description"] = text
 	return spec
 
 
@@ -3053,14 +3022,12 @@ static func free_rerolls(u) -> int:
 	return maxi(0, sum_of(u, "static", "free_reroll"))
 
 
-## A machine's Regenerating: the status in the machine's own words, the one rule on either body:
-## a point a stack as its turn ends, after its Ablating, then a stack fades (16 November, his four
-## places). Shield where a foe's is hit points, a shield gain like any other, so a broken shield
-## takes none. Stacked, never timed: grants add. No piece grants it today (the Storm Petrel's lock
-## did until 17 November); kept on Ryan's word for the one to come.
+## A machine's Regenerating, the one rule on either body: a point a stack as its turn ends, after
+## its Ablating, then a stack fades (16 November, his four places); its stacks fade a turn at a
+## time on a machine. Shield where a foe's is hit points, a shield gain like any other, so a
+## broken shield takes none. Stacked, never timed: grants add. The Buzzard's Sustain grants it.
 static func regenerating_mech() -> Dictionary:
 	var d: Dictionary = STATUS["regenerating"].duplicate(true)
-	d["description"] = "Regains {value} shield a stack as its turn ends, after its Ablating, then loses a stack."
 	d["decay"] = "turn"
 	return d
 
@@ -3547,7 +3514,6 @@ static func clear_corruption(u) -> int:
 static func disable_entry(u, index: int, source: String, until_round: int) -> Modifier:
 	var cooldown := source == "cooldown"
 	var status := {"id": "disabled_%d" % index, "name": "Cooldown" if cooldown else "Jammed",
-		"description": "This component is dark, cooling down." if cooldown else "This component is jammed: it comes up blank.",
 		"tags": [] if cooldown else [CLEANSABLE],
 		"effects": [{"trigger": "status", "effect": "disable_entry", "value": index}]}
 	return grant_for_rounds(u, status, source, until_round)
@@ -3708,7 +3674,7 @@ static func grant_def(u, def: Dictionary, stacks: int, source: String, until_rou
 ## the same entry corrupted again stacks up. Cleansable.
 static func corrupt_entry(u, index: int, source: String, n: int = 1) -> Modifier:
 	var def: Dictionary = STATUS["corrupted"]
-	var status := {"id": "corrupted_%d" % index, "name": def["name"], "description": filled(str(def["description"]), def["effects"]), "decay": def["decay"],
+	var status := {"id": "corrupted_%d" % index, "name": def["name"], "decay": def["decay"],
 		"tags": (def["tags"] as Array).duplicate(), "effects": [{"trigger": "status", "effect": "corrupt_entry", "value": index}]}
 	return stack(u, status, SKIRMISH, source, n)
 
