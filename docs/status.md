@@ -740,17 +740,11 @@ with it, on his word. Only his account uses them (25 November: "The external acc
 exist"; "Only this account will access our artifacts"), so a publish check's word of outside
 invitees or other writers is out of date and is not raised with him. A page's link goes into this file in the same commit as its first
 publish; the commands are in `README.md`.
-Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, the roster
+Deleted on his word of 1 December: the terminology standard's marks page, every rule settled and
+its 34 marks folded (`tools/pages/terminology_marks_page.py` builds one again when a session has
+rules for his marks). Deleted on his word of 20 November: the vocabulary marks, the targeting scenes, the roster
 analysis, the effects listening page and the engagement sandbox (the README's docs line has the
 copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
-
-- The terminology standard, what is still his to mark (settled rules listed for reference; Version 28, 1 December, on Ryan's "carry on with next steps for this work": rules 42 and 43 (the passives', the upgrade steps' and the module rules' forms, and the component rules'), both marked agree on 1 December and settled, nothing open since; the three calls settled in chat on 30 November (every rule one piece carries its own, the Stoker's self-Ablate in line, Every Sprite a Sprite move's entry beside the reach's) and the lines the settled rules have gained since Version 27; `marks` held his 32 marks of 28 November, every one folded at Version 27 and none newer): https://claude.ai/artifact/TXNpkS4zuPJ5c6sEpk9oF4,
-  made from `docs/text_standard.md`'s section 2 and `docs/terminology_proposal.md`'s section 4 by `tools/pages/terminology_marks_page.py` and
-  published with the `db` and `user` capabilities. Each rule, call and name takes a mark and a
-  note, saved in the collection `marks`, a document an item keyed by its id (`rule-13`,
-  `name-aloft`: `title`, `mark`, `note`, `at`). He may mark there or in chat; a session reads
-  `marks` (ArtifactData, `list`) before it folds them into the proposal's section 8, and never
-  republishes while he is on the page.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`.
   Cut to summaries on his go of 28 and 29 November (its first row says the form: the

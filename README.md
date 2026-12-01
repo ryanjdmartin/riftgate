@@ -233,8 +233,9 @@ python3 tools/pages/bible_merge.py --self-test   # its cases, after any change t
 python3 tools/synergy_map.py --write
 # the roster analysis as its page (status has the link)
 python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
-# the terminology pass's rules as the page Ryan marks on (status has the link), from docs/text_standard.md's section 2
-# and docs/terminology_proposal.md's section 4; publish with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+# the terminology pass's rules as a page Ryan marks on (deleted 1 December, every rule settled: build it again when a session
+# has rules for his marks), from docs/text_standard.md's section 2 and docs/terminology_proposal.md's section 4; publish
+# with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 # the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
 # from docs/briefs/foes_line.md's sections 2, 3, 6 and 8 and content; publish
