@@ -200,7 +200,11 @@ document's job and every command are in `README.md`.
   last four on his "Fix all those, then land": the Split-cycle Breech's "Base Weapon damage" (his
   line, rule 38), the Phase Conjugator's "When {self} gives Shield to another Frame: The target
   gains 1 Armoured." (its mechanic still the to-do's), the charged forms' "Shield to its maximum"
-  and their cost "1 Muster" (rules 15 and 25). No flag stands.
+  and their cost "1 Muster" (rules 15 and 25). No flag stands. One voice since his word of 1
+  December ("Codex entries and flavour are in my voice"): a maker's voice is for its own messages
+  to the player alone (the Sponsorship notice, an acknowledgement, an offer), so the Text tab
+  shows no maker's voice over a group, `docs/voice.md` is by kind, and CLAUDE.md, the bible's
+  makers and shown-text rows and `docs/naming.md` say so.
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks

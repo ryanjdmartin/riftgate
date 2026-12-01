@@ -16,8 +16,9 @@ wrote it, the corpus a session copies its style from) or accepted ("ok": a sessi
 passed as it stands); a slot the ledger does not name is a draft. A signature keeps the text
 as signed and the mechanics it described, so a slot reads as moved when a session changed his
 words, and as stale when the numbers or the rule under them changed and the words did not.
-docs/voice.md is the ledger's "ryan" texts laid out by kind and by voice, for a session to
-read before it drafts anything shown.
+docs/voice.md is the ledger's "ryan" texts laid out by kind, for a session to read before it
+drafts anything shown: shown text is in Ryan's voice whoever made the piece (1 December: "Codex
+entries and flavour are in my voice"); a maker's voice is for that maker's own messages alone.
 
 His work on the page waits in the artifact's database (collection "text", one document a
 slot: a new text, a mark, a note; the Text tab's, and a Chassis sheet's codex and flavour, which
@@ -52,7 +53,7 @@ KINDS = [
      "what": "A term's entry: the rule as the player reads it.",
      "where": "The tip a tap on the term opens over any text, and a status chip's meaning. The keywords list in the pause menu holds the shared ones: a piece's own term, a boss's, a family's and a spoiler stay out (the vocabulary's glossary, since 30 November), and a keyword that lays a status wears its name and is merged into its entry, its line on top."},
     {"id": "chassis_codex", "label": "Chassis codex", "group": "maker",
-     "what": "A machine's history, in its maker's voice.",
+     "what": "A machine's history, in Ryan's voice.",
      "where": "The codex (a double-tap on a machine), under its name and designation."},
     {"id": "chassis_flavour", "label": "Chassis flavour", "group": "maker",
      "what": "An in-world quote about the machine.",
@@ -132,7 +133,7 @@ NOT_LISTED = [
     "Words the code composes on its own: none a screen shows since 1 December (the compact line, the chips, the map's readout and the log are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone.",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
-    "A maker's style and voice (content/chassis.json's makers): the guide each row shows above its group, never drawn in the game.",
+    "A maker's voice (content/chassis.json's makers): the brief for that maker's own messages to the player, the Sponsorship notice, an acknowledgement or an offer, none drawn yet; codex and flavour are in Ryan's voice whoever made the piece (1 December: \"Codex entries and flavour are in my voice\").",
 ]
 
 # Every string an entry may hold at its top level that is no shown text: ids, enums and names.
@@ -279,11 +280,11 @@ def content_slots():
     cat_names = {c: c.replace("_", " ") for c in docs["vocabulary"].get("categories", [])}
     groups = {}
     for m in makers.values():
-        groups["maker:" + m["id"]] = {"label": m["name"], "voice": m.get("voice", ""), "style": m.get("style", "")}
+        groups["maker:" + m["id"]] = {"label": m["name"], "style": m.get("style", "")}   # its voice is its own messages', not the codex's (Ryan, 1 December)
     for d in domains.values():
-        groups["domain:" + d["id"]] = {"label": d["name"], "voice": "", "style": d.get("design", {}).get("fantasy", "")}
+        groups["domain:" + d["id"]] = {"label": d["name"], "style": d.get("design", {}).get("fantasy", "")}
     for c, label in cat_names.items():
-        groups["category:" + c] = {"label": label[:1].upper() + label[1:], "voice": "", "style": ""}
+        groups["category:" + c] = {"label": label[:1].upper() + label[1:], "style": ""}
 
     def add(key, entry, path, kind, text, name, group, **more):
         if not isinstance(text, str):
@@ -713,7 +714,7 @@ def build(check_only=False):
     if not check_only and not problems:
         os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
         with open(os.path.join(ROOT, OUT), "w", encoding="utf-8") as f:
-            json.dump({"_about": "Every shown text as the hangar's Text tab reads it, written by tools/hangar_text.py: the kinds, the groups (a maker's voice, a domain, a category) and one slot a text, its signature from docs/hangar/text.json laid on.",
+            json.dump({"_about": "Every shown text as the hangar's Text tab reads it, written by tools/hangar_text.py: the kinds, the groups (a maker, a domain, a category) and one slot a text, its signature from docs/hangar/text.json laid on.",
                        "stamp": stamp(), "kinds": KINDS, "groups": groups, "not_listed": NOT_LISTED, "slots": slots}, f, ensure_ascii=False, separators=(",", ":"))
     return slots, groups, problems
 
@@ -750,16 +751,19 @@ def counts(slots):
 
 # ------------------------------------------------------------------ the corpus
 def write_corpus(slots):
-    """docs/voice.md: Ryan's own texts by kind and by voice, as he signed them."""
+    """docs/voice.md: Ryan's own texts by kind, as he signed them: his voice is the game's, whoever
+    made the piece (1 December: "Codex entries and flavour are in my voice")."""
     kinds = {k["id"]: k for k in KINDS}
     _s, groups, _p = content_slots()
     mine = [s for s in slots if s["by"] == "ryan"]
     out = ["# Ryan's voice", "",
            "Generated by `tools/hangar_text.py` from `docs/hangar/text.json`: every shown text Ryan has signed",
-           "as his own on the hangar's Text tab, as he signed it, by kind and by voice. Read the kind you are",
-           "about to draft, and its maker's or domain's group first, before writing any shown text; a draft is",
-           "written to sit beside these and is never signed for him. A text he only passed (a session's draft",
-           "accepted as it stands) is not here: it is fit to ship, not his hand.", ""]
+           "as his own on the hangar's Text tab, as he signed it, by kind. Read the kind you are about to draft",
+           "before writing any shown text; a draft is written to sit beside these and is never signed for him.",
+           "Codex and flavour are in his voice whoever made the piece (1 December: \"Codex entries and flavour",
+           "are in my voice\"); a maker's voice (content/chassis.json's makers) is for that maker's own messages",
+           "to the player alone. A text he only passed (a session's draft accepted as it stands) is not here: it",
+           "is fit to ship, not his hand.", ""]
     if not mine:
         out += ["Nothing signed yet.", ""]
     for k in KINDS:
@@ -767,21 +771,11 @@ def write_corpus(slots):
         if not rows:
             continue
         out += ["## %s" % k["label"], "", k["what"] + (" " + k["where"] if k["where"] else ""), ""]
-        seen = []
         for s in rows:
-            if s["group"] not in seen:
-                seen.append(s["group"])
-        for g in seen:
-            info = groups.get(g, {})
-            if g:
-                out += ["### %s" % info.get("label", g), ""]
-                if info.get("voice"):
-                    out += ["Voice: %s" % info["voice"], ""]
-            for s in [r for r in rows if r["group"] == g]:
-                text = s["signed"] if s["signed"] is not None else s["text"]
-                head = s["name"] + (", " + s["sub"] if s["sub"] else "")
-                out += ["- **%s**%s: %s" % (head, " (changed by a session since)" if s["signed"] is not None else "", " ".join(text.split()))]
-            out += [""]
+            text = s["signed"] if s["signed"] is not None else s["text"]
+            head = s["name"] + (", " + s["sub"] if s["sub"] else "")
+            out += ["- **%s**%s: %s" % (head, " (changed by a session since)" if s["signed"] is not None else "", " ".join(text.split()))]
+        out += [""]
     with open(os.path.join(ROOT, CORPUS), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip("\n") + "\n")
     return len(mine)

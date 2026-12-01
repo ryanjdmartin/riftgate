@@ -21,7 +21,9 @@ the names in content now, and the reserved names it shares a word with.
 
 A maker's builds and names are its identity, a lean and never an exclusion (`CLAUDE.md`; the
 bible's makers table, section 7): a piece is designed from its fantasy, and a word may cross
-makers by its meanings.
+makers by its meanings. A maker's voice is for its own messages to the player alone (the
+Sponsorship notice, an acknowledgement, an offer); a codex and a flavour are in Ryan's voice,
+whoever made the piece (1 December: "Codex entries and flavour are in my voice").
 
 ### Minerva Heavy Works
 
