@@ -53,7 +53,7 @@ func _ward(foe: Foe) -> void:
 
 func _laid(foe: Foe) -> Array[String]:
 	var out: Array[String] = []
-	for id in Effects.TEAM_MARKS + ["suppressed"]:
+	for id in Effects.TEAM_MARKS:
 		if Effects.has(foe, id):
 			out.append(id)
 	return out
@@ -95,26 +95,42 @@ func test_a_use_lays_every_mark_through_the_one_path() -> void:
 	assert_true("\n".join(sk.log).contains("Layer lays "), "one line tells what each Sprite gained")
 
 
+## The Pocket Paradox counts applications (Ryan, 30 November: "When any Sprite gains one or more stacks
+## of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox"; "based on the timing of
+## status application in resolve, even a multi hit weapon should only grant one paradox per status, not
+## per hit"): a Paradox for each debuff a source gains a Sprite, however many lays or stacks brought it,
+## and none for Paradox or Suppressed.
 func test_the_paradox_counts_what_each_sprite_gained_alike_from_every_source() -> void:
 	var u := _mech([Face.blank()], [METER])
 	var foe := Foe.make("revenant", 60, 0)
 	var sk := _fight([u], [foe])
 	var count := int(Effects.STATUS["paradox"]["count"])
+	assert_true(count > 4, "the test counts to four short of its count")
 	var lay := func(sid: String, n: int) -> void:
 		var lays := Skirmish.Lays.new()
 		sk._lay(foe, sid, n, lays)
 		sk._close_lays(lays)
 	lay.call("brittled", 2)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 2, "a counted mark: its stacks")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "a debuff gained: one, however many stacks")
+	var both := Skirmish.Lays.new()
+	sk._lay(foe, "ablating", 1, both)
+	sk._lay(foe, "ablating", 1, both)
+	sk._lay(foe, "vitriol", 1, both)
+	sk._lay(foe, "suppressed", 1, both)
+	sk._close_lays(both)
+	assert_true(foe.is_suppressed(), "the stun lands")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "one source's two lays of Ablate one, its Vitriol one, and the stun none")
 	lay.call("shocked", 1)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "one that counts once: one")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "one that counts once: one")
 	lay.call("shocked", 1)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 3, "laid again on a Sprite that carries it: it gains nothing, so nothing")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "laid again on a Sprite that carries it: it gains nothing, so nothing")
+	Effects.remove(foe, "paradox")
+	Effects.remove(foe, "suppressed")
 	lay.call("exposure", 1)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "Exposed, a timer: one")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "Exposed, a timer: one")
 	lay.call("exposure", 1)
-	assert_eq(Effects.stacks_of(foe, "paradox"), 4, "renewed: its clock again, and nothing gained")
-	lay.call("paradox", count - 5)   # the meter to one short of its count, whatever its count
+	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "renewed: its clock again, and nothing gained")
+	lay.call("paradox", count - 2)   # the meter to one short of its count, whatever its count
 	sk._round_over = true   # the gas draws as the round ends
 	sk._gas_becomes(foe, "sapped")
 	sk._round_over = false
@@ -163,7 +179,7 @@ func test_a_golden_stagger_is_a_suppress_like_any() -> void:
 	var sk := _fight([u], [foe, warded])
 	sk._stagger(foe, "reels")
 	assert_true(foe.is_suppressed(), "the stun lands")
-	assert_eq(Effects.stacks_of(foe, "paradox"), 1, "and the Paradox counts it as it counts any Suppress gained")
+	assert_eq(Effects.stacks_of(foe, "paradox"), 0, "and feeds no Paradox, as no Suppressed does (30 November)")
 	_ward(warded)
 	sk._stagger(warded, "reels")
 	assert_false(warded.is_suppressed(), "a Ward turns it away")
@@ -313,15 +329,21 @@ func test_a_cleanse_lifts_a_doom_and_a_rage_turns_one() -> void:
 ## the Paradox reads), for a read ahead to be held to.
 class Recorder extends Skirmish:
 	var gains := {}   # Sprite -> {status: what it gained}
+	var applied := {}   # Sprite -> {status: the times the meter was told of it}
 
 	func _foe_gained_status(foe: Foe, status_id: String, n: int = 1) -> void:
 		var got: Dictionary = gains.get(foe, {})
 		got[status_id] = int(got.get(status_id, 0)) + n
 		gains[foe] = got
+		var times: Dictionary = applied.get(foe, {})
+		times[status_id] = int(times.get(status_id, 0)) + 1
+		applied[foe] = times
 		super(foe, status_id, n)
 
 
-## The bot's read of what a use gains its target (Skirmish.use_gains) against what lands, for every
+## The bot's read of what a use gains its target (Skirmish.use_gains) against what lands, and the meter
+## told once a status the use gains it (the Pocket Paradox's count, a status a use however many hits:
+## Ryan, 30 November), for every
 ## chassis, every branch build it may hold and its stock die, at a Sprite in each rank, bare, Shocked,
 ## Exposed, Warded, Numbed or Brittle. A Paradox's own stacks are its meter's lay, never the use's, and
 ## a gather's or a detonation's Mines are the Mines', so neither is read here.
@@ -362,6 +384,7 @@ func test_the_read_of_what_a_use_lays_is_what_lands() -> void:
 						var reads := sk.use_gains(ms, used, target)
 						reads.erase("paradox")
 						sk.gains.clear()
+						sk.applied.clear()
 						var second = null
 						if used.swaps:
 							var seconds := sk.swap_targets(target, sk.swap_carries(ms), ms)
@@ -370,11 +393,16 @@ func test_the_read_of_what_a_use_lays_is_what_lands() -> void:
 							continue
 						var landed: Dictionary = (sk.gains.get(target, {}) as Dictionary).duplicate()
 						landed.erase("paradox")
+						var landed_times: Dictionary = (sk.applied.get(target, {}) as Dictionary).duplicate()
+						landed_times.erase("paradox")
 						checked += 1
 						if not landed.is_empty():
 							marked += 1
 						if reads != landed:
 							wrong.append("%s %s %s, %s at rank %d: read %s, landed %s" % [cid, str(build), raw.component, cond, rank, str(reads), str(landed)])
+						for sid in landed_times.keys():
+							if int(landed_times[sid]) != 1:
+								wrong.append("%s %s %s, %s at rank %d: the meter told of %s %d times" % [cid, str(build), raw.component, cond, rank, sid, int(landed_times[sid])])
 	assert_eq(wrong, [] as Array[String], "the read of what a use lays is what lands")
 	assert_true(checked > 1000, "every stock entry aimed at a foe read (%d)" % checked)
 	assert_true(marked > 300, "and hundreds of them lay a mark (%d of %d)" % [marked, checked])
@@ -399,7 +427,7 @@ static func _condition(foe: Foe, cond: String) -> void:
 ## stun and two) and immune to the stun.
 func test_the_read_of_a_lay_is_the_lay() -> void:
 	var wrong: Array[String] = []
-	for sid in Effects.TEAM_MARKS + ["suppressed"]:
+	for sid in Effects.TEAM_MARKS:
 		for cond in ["plain", "carries", "warded", "through", "numbed", "immune"]:
 			for n in [1, 2]:
 				var foe := Foe.make("revenant", 60, 0)

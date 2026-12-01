@@ -45,7 +45,10 @@ makers by its meanings.
 - **Avoid:** BattleTech has eaten most raptors: Falcon, Gyrfalcon, Peregrine, Merlin, Osprey,
   Shrike, Raven, Eagle, Vulture, Kingfisher, and the Butcherbird; the Albatross is BattleTech's
   and Halo's, the Condor Halo's, a plain Owl Heavy Gear's. A bird too specific to picture (the
-  Hobby, the Saker) is out too.
+  Hobby, the Saker) is out too. Words a Kestrel piece may not take, from the line's names round
+  (21 October): Translocator (the Dingo's), Talon (the Arsenal's), Phase (Aphelion's, and
+  Phased), Rift (the enemy's), Pathfinder (a BattleTech 'Mech), Tesseract (Warhammer 40,000) and
+  Slipspace (Halo).
 
 ### Wainwright & Sutler
 

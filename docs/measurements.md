@@ -13475,3 +13475,44 @@ later trips) is the bot's own question, no rule's.
 `damage_outcomes`, the drill's tick through `hit_taken`, a Sprite's act on a Frame through
 `turned_by`), the behaviour trace against `99dbce53`: all 1638 random fights the same, 3 of the 1638
 greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rage now).
+
+## 30 November: the Pocket Paradox by applications, a direction
+
+On Ryan's wording of 30 November ("When any Sprite gains one or more stacks of a Debuff other than
+Paradox or Suppressed, that Sprite gains 1 Paradox"), the count left at Paradox's 5.
+`tools/balance.gd -- --seeds 30 --policies greedy --team baboon,badger,ammit --rows
+baboon,team:baboon+badger+ammit`, every pack, 6060 fights a tree, before `539b0829` (a stack a
+debuff stack, the Suppresses counted), after `2da788b1`. A direction at 30 seeds, never a band.
+
+| Row, mean win rate over its packs | Before | After |
+|---|---|---|
+| The Baboon alone (101 packs) | 29.5% | 29.5% |
+| The Baboon, the Honey Badger and the Ammit | 85.3% | 84.7% |
+
+Alone, every cell of the win, rounds and cost tables is the same: the Baboon's own lays are a stack
+each (the Redshift Emitter's Sap 1) and it lays no stun, so applications and stacks count alike. In
+the squad 12 of 101 win cells moved, none by 20 points, and the pick share stands within a point.
+Read: the squad stands level; the meter fills slower where an ally's riders stack, and the count is
+the numbers pass's. This run counted a weapon's hits each their own; the same day Ryan ruled one a
+status a use, however many hits ("based on the timing of status application in resolve"), which
+the Baboon alone meets the same way (its Sap is one hit).
+
+## 30 November: the audit's structural pass, by the trace
+
+The skirmish audit's step 5 (`git show e0dc187:docs/skirmish_audit.md`; `claude/affectionate-sagan-usrjhe`): every
+status naming its clock and the lists it joins, the Face in three stages, the dead code cut, the
+comments rewritten, a commit each. Before is main's `0031c913`, after `686013c0`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): every
+fight has the same number of events on both, and every fight's log is the same but sixteen lines
+in eight fights, a Hallow's cleanse naming the marks it lifts in the table's order ("Grave Giant
+loses shocked, brittle" for "brittle, shocked"). The records' hashes part in 3048 of the 3276
+fights, 1576 random and 1472 greedy, at the first use that lays a mark on a Sprite: a status's
+tags are in the saved state (`SaveGame._fight_dict`), and a mark carries its `mark` tag now. One
+greedy fight's record read whole on both trees (`--fight`, 41 events over 380 lines of record)
+differs in eleven lines and in nothing but those tags. The 228 fights that never lay a mark are
+the same byte for byte.
+
+Read: nothing the engine or the bot plays moved; the record did, where it keeps a status's tags.
+The trace's random parts take about five minutes each and its greedy parts about eighteen (1158
+and 1170 s here, under a re-import), where the README said four.

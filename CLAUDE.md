@@ -80,15 +80,16 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   with a weapon, hitting a foe with a weapon, or hitting a foe with a weapon or equipment.
   The engine's `Kind.ATTACK` is a weapon and a debuff alike (`is_weapon()`, `is_attack()`).
   The refit pass's model (Ryan, 9 November; landed in content 10 November on his "start with
-  the minimal swaps"; `docs/briefs/refit_pass.md`): shields and vents have left the die, so a
+  the minimal swaps"; its brief retired 30 November, `git show 0031c913:docs/briefs/refit_pass.md`): shields and vents have left the die, so a
   dealt component is a weapon or equipment, and the shield and the heat come back by a reboot
   alone (the next rule: no chassis regenerates or cools); the slottable shields and vents are
   planned drafts nothing deals, two machines are back in design (`"status": "planned"` on the
   chassis), and the engine still runs the four kinds for the Integrated components that are one.
 - The reboot is the rule of the shield and of heat (Ryan, 13 November: "This is
   fundamental, I don't want it to get skipped by other sessions"; folded into the game on 15
-  November, on his "Go ahead on the fold and build"): `docs/rules.md` has it (The reboot), and
-  `docs/briefs/refit_pass.md`, section 22, his rules, his rulings and the spec. Read both
+  November, on his "Go ahead on the fold and build"): `docs/rules.md` has it (The reboot), the
+  bible's reboot row (section 5) his rulings, and his words whole are in git (the refit brief's
+  section 22, `git show 0031c913:docs/briefs/refit_pass.md`). Read the rule and the row
   before designing, pricing or reading any machine, component, module or foe. Nothing
   regenerates or cools by itself; a machine that has spent nothing may give its turn to a
   reboot, bare that turn, cold and whole the next; heat past the maximum stays and burns hull
@@ -96,7 +97,7 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   carries a regen or a cooling (the validator refuses both keys). Tier one's foes are sized
   against it, its elites and bosses for a squad without the Barrier basic (17 and 18
   November); tiers two and three are still the ones sized against a shield that refilled,
-  and the numbers pass sizes them (`docs/briefs/numbers_pass.md`; its line alone moves a
+  and the foes' line sizes them (`docs/briefs/foes_line.md`; its line alone moves a
   balance number, the status's Start here). A piece that leans on regen, cooling, a shield gain or a vent says so. His
   expectation, no strict rule ("I don't want to make a strict rule about anything"): what
   grants regen, cooling, flat shield or flat heat reduction is part of a kit or a locked

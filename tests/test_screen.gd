@@ -3167,7 +3167,9 @@ func test_every_status_the_team_lays_wears_its_chip_on_its_terms_mark() -> void:
 	sk.add_foes([foe])
 	var s := SkirmishScreen.new()
 	s.setup(sk)
-	for id in Effects.FOE_STATUSES:
+	for id in Effects.TEAM_MARKS:
+		if id == "rhino_drone":
+			continue   # the Enforcer's chip is its Frame's, drawn from the drone's own record, never a bare grant's (test_white_rhino)
 		foe.modifiers.clear()
 		Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", 2, Effects.DECAY_NONE)
 		var mark := Terms.glyph(Terms.of_status(id))

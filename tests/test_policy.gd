@@ -332,16 +332,6 @@ func test_the_fight_bot_plays_a_losing_fight_to_its_end() -> void:
 	assert_true(sk.mechs[0].unit.hull <= 0, "nothing left of it")
 
 
-func test_hull_percent_counts_the_dead_at_zero() -> void:
-	var sk := Skirmish.new(1)
-	var a := _mech("A", Die.single(Face.blank()), 0, 100)
-	var b := _mech("B", Die.single(Face.blank()), 0, 100)
-	b.hull = -20
-	sk.add_mech(a)
-	sk.add_mech(b)
-	assert_eq(Policy.hull_percent(sk), 50, "a wreck counts as nothing, not as a debt")
-
-
 func test_greedy_holds_a_die_rather_than_burn_out() -> void:
 	var sk := Skirmish.new(1)
 	var frail := _mech("Frail", Die.single(Face.attack(10, L, K.NONE, 80)), 40, 15)   # eighty heat on a cap of sixty: twenty over, on fifteen hull

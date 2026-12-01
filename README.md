@@ -142,18 +142,17 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `quick_run.md` and `map_survey.md` (the runners').
   - Proposals and briefs, each a design's one home until its decisions are rows and content,
     then retired to git: `briefs/` (its README says what each waits on), among them
-    `briefs/refit_pass.md` (the reboot's rules, its section 22) and `briefs/numbers_pass.md`
-    (tier one sized against the reboot: the yardsticks, the baseline, the defence side's
-    approach, the tier-one bench) and `briefs/graded_tide.md` (the battle's enemy side: Ryan's
-    direction, locked on 25 November, the built numbers that are placeholders, the Meadow's
-    packs as a table for his marks, the leaders and the bosses as fixed entries, what is open
-    and the order); `economy_pass.md`;
+    `briefs/foes_line.md` (the foes' line, the battle's enemy side: Ryan's direction, locked on
+    25 November, the built numbers that are placeholders, the Meadow's packs and the tier-one
+    bench as tables for his marks, tier one sized against the reboot, the leaders and the
+    bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
+    it folded are in git, its head says where); `economy_pass.md`;
     `locked_pieces_proposal.md`;
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
     domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
-    `skirmish_audit.md` (the code audit and its order of work);
+    the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
     `terminology_proposal.md` (the terminology pass: its counts, the calls and names still open,
     and his marks; the standard itself is `text_standard.md`).
   - Retired, in git: the vocabulary pass's proposal and its table of marks
@@ -237,7 +236,7 @@ python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
 # and docs/terminology_proposal.md's section 4; publish with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 # the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
-# from docs/briefs/graded_tide.md's sections 2 and 3, docs/briefs/numbers_pass.md's section 6 and content; publish
+# from docs/briefs/foes_line.md's sections 2, 3, 6 and 8 and content; publish
 # with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
@@ -271,7 +270,7 @@ perl -e 'alarm 3400; exec @ARGV' godot --headless --path . -s tools/anchor_read.
 perl -e 'alarm 3400; exec @ARGV' godot --headless --path . -s tools/anchor_read.gd -- pool=badger,skua,storm_petrel,prairie_dog,cassowary,cottonmouth seeds=2 kinds=elite,boss
 #   machines=3 reads every fight with that many machines whatever it is rated: the first battle's trio against a true four
 #   refit=finds=2 reads a squad a few battles into its tier (two basic guns a die swapped for tier-one finds); life=150 and blows=115 a leader's hit points and attack at that share of content's: the block a leader would stand at a Convergence on
-#   refit=face=<id>:power=2:strikes=2:heat=5 rewrites one piece's entry for the run (its numbers, a keyword's, its tier), a part a piece: the tier-one bench's spec is docs/briefs/numbers_pass.md, section 6
+#   refit=face=<id>:power=2:strikes=2:heat=5 rewrites one piece's entry for the run (its numbers, a keyword's, its tier), a part a piece: the tier-one bench's spec is docs/briefs/foes_line.md, section 6
 #   "packs=goblin*2;goblin*3+mandragora@2;treant*2@3" reads hand-made packs, a rating after @ (machines=1: each met by one machine), to size a pack before it is content; "foe=treant:hp=9:armour=0" lays one foe's numbers for the run
 #   only=id,id reads those compositions or bosses alone; tier=, ramp=; refit=<spec> lays a
 #   what-if over content for the run (refit=barrier=none, the Barrier basic off the stock dice);
@@ -411,7 +410,10 @@ perl -e 'alarm 5400; exec @ARGV' godot --headless --path . -s tools/chain_probe.
 python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain_1.json build/chain_2.json build/chain_3.json
 # the behaviour trace, for a change that must change nothing: stock and fitted teams against
 # every composition, boss and spawn at each tier, an md5 a line. Run it on main (a worktree) and
-# on the change, four parts each (about four minutes), then cmp the two; --fight "<id from a
+# on the change, four parts each (the random fights' two parts in about five minutes, the greedy's
+# two in about eighteen), then cmp the two .hash files and diff the .log files (a status's tags
+# are in the saved state, so a definition's new tag moves every record that lays it; the logs say
+# whether the play moved); --fight "<id from a
 # .log's ### line>" writes one fight whole
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log

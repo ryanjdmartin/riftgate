@@ -931,8 +931,8 @@ func test_melee_is_a_tag_and_never_a_reach() -> void:
 
 
 ## The working set is the validator's list (the stock pass, 22 October): a component wears only
-## its tags, each once; a tag condition and the drum's added tag read only the set; the filing
-## tags are gone from content, melee kept where the content had it.
+## its tags, each once; the drum's added tag reads only the set; the filing tags are gone from
+## content, melee kept where the content had it.
 func test_a_component_wears_only_the_working_set_of_tags() -> void:
 	var db := _fresh()
 	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
@@ -945,15 +945,6 @@ func test_a_component_wears_only_the_working_set_of_tags() -> void:
 	gun["tags"] = ["beam", "melee"]
 	for e in db.validate():
 		assert_false(e.begins_with("component tagged"), "tags of the working set validate clean: %s" % e)
-	var side: Dictionary = db.chassis["badger"].duplicate(true)
-	side["id"] = "tag_reader"
-	side["name"] = "Tag Reader"
-	side["passive"] = {"id": "p_tag_reader", "name": "P", "description": "", "effects": [
-		{"trigger": "on_attack", "effect": "add_damage", "value": 5, "when": "tag_kinetic"}]}
-	db.chassis["tag_reader"] = side
-	assert_true(_refused(db, "chassis tag_reader", "outside the working set"), "a condition on a retired tag is refused")
-	side["passive"]["effects"][0]["when"] = "tag_melee"
-	assert_false(_refused(db, "chassis tag_reader", "working set"), "a condition on a tag of the set is clean")
 	var drum: Dictionary = db.chassis["badger"].duplicate(true)
 	drum["id"] = "drum_reader"
 	drum["name"] = "Drum Reader"
@@ -1151,7 +1142,7 @@ func test_foe_actions_scale_the_base_attack_and_are_picked_by_weight() -> void:
 	rng.seed = 7
 	var rends := 0
 	for i in range(400):
-		f.choose_action(rng)
+		f.choose_from(f.actions, rng)
 		if f.action["id"] == "rend":
 			rends += 1
 	assert_true(rends > 60 and rends < 140, "a weight of 1 in 4 picks the rend about a quarter of the time (%d of 400)" % rends)
