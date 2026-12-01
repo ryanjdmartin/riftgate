@@ -35,7 +35,7 @@ enum Outcome { NONE, VICTORY, DEFEAT }   # a fight ends in the foes' fall or the
 ## the heat the pipeline makes of them (HEAT); a forging machine's gun paid ammo before it fired,
 ## and only a foe's debuff still heats it (AMMO: the Musk Ox's Desublimation Forge, the salvo's
 ## magazine); a burst of lights paid its heat and its vent as it fired, so its hits pay neither
-## (FREE: the siege battery's, _burst_lights). Passed as an `int`, as every enum here is (CLAUDE.md).
+## (FREE: the Megatherium's, _burst_lights). Passed as an `int`, as every enum here is (CLAUDE.md).
 enum Pays { HEAT, AMMO, FREE }
 
 const SQUAD_SPOTS := 4   # the squad's spots across the floor, one under each of the foes' columns (the screen draws them)
@@ -206,15 +206,16 @@ var dealt: Array[Foe] = []   # the foes dealt to the fight before it begins (add
 ## that regrows should leave it's corpse in place, to make it clear"; "How on earth would that
 ## spot ever get filled?"): Vector2i(rank, column) -> the fallen part. Nothing steps into it.
 var corpses: Dictionary = {}
-## The lights standing over the enemy's slots (the siege battery's gun at two Charges, Ryan, 30
+## The lights standing over the enemy's slots (the Megatherium's gun at two Charges, Ryan, 30
 ## November): a record a use, laid order, {mech: its machine's place in the squad, slots: the lit
 ## Vector2i(rank, column), face: the form it fired as content writes one, with its slot's fields
 ## (component, fixed, tags), fired: every modifier its machine carried as it fired, as SaveGame writes
 ## them}, each bursting as the round ends (_burst_lights). A light is its slot's, whatever stands in it
 ## then.
 var lights: Array = []
-## The lights' last burst, for the screen as the round ends: a record a use {mech, slots, blows: its
-## hits as spend_blows records them, acts: the last acts its kills brought, as last_acts does}.
+## The lights' last burst, for the screen as the round ends: a record a use {mech, component: the gun
+## that fired them, slots, blows: its hits as spend_blows records them, acts: the last acts its kills
+## brought, as last_acts does}.
 var light_bursts: Array = []
 var round: int = 0
 var rerolls_left: int = 0
@@ -1173,7 +1174,7 @@ static func cryo_cool() -> int:
 	return Effects.status_value("cryoed", "cool_hitter")
 
 
-## Aftershock's hit (the siege battery's lights' rider, Ryan, 30 November: "Hit By Weapon: Take
+## Aftershock's hit (the Megatherium's lights' rider, Ryan, 30 November: "Hit By Weapon: Take
 ## another hit equal to 2 damage per stack of Aftershock"): a weapon's hit on a Sprite carrying it
 ## brings another, its status's own number a stack, a hit no use makes (_land_plain: its Brittle, a
 ## Barrier and its Armour meet it, no Shock read), so it sets off nothing a weapon's hit does, its own
@@ -1514,7 +1515,7 @@ func _shape_switched(ms: MechState, shape: int) -> void:
 
 
 ## The entry as it would be spent: a piece with levels as the form of the Charges its store holds
-## (the siege battery's gun: it fires at every level, so its form is the level's whatever stands
+## (the Megatherium's gun: it fires at every level, so its form is the level's whatever stands
 ## where it is aimed), a charged form whenever it goes out charged, else itself.
 func spend_face(ms: MechState) -> Face:
 	var f := ms.face()
@@ -2588,7 +2589,7 @@ func can_assign(mech_index: int, target) -> bool:
 
 
 ## Where entry `f` (as used; `raw` as printed) may land now: the slots the lights may aim at, a
-## Sprite's or an empty one (light_aims, the siege battery's); the foes its machine may spend any
+## Sprite's or an empty one (light_aims, the Megatherium's); the foes its machine may spend any
 ## other weapon or debuff on (targets_for_face); the machines a buff may go to, its own among them
 ## where its chip allows (machine_targets_for; an Integrated shield or vent, which the engine still
 ## runs for the two pieces that are one, lands as a buff does); nowhere for a blank. The one list
@@ -2721,7 +2722,7 @@ class Use:
 	var advance: int = -1        # the Negentropy Spinner's count as it is used: what its own Resolve adds moves it nothing
 	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Needletail's), read before the use
 	var spent_kind: int = 0      # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none
-	var charged := false         # Charges pay for its form: a muster's for a charged form (the Swallowtail's), its store's for a level (the siege battery's)
+	var charged := false         # Charges pay for its form: a muster's for a charged form (the Swallowtail's), its store's for a level (the Megatherium's)
 	var price: int = 0           # the Charges that form costs
 	var killed: int = 0          # the Sprites its hits killed, arcs and spills included (a kill trigger)
 	var wrecked := false         # its own price wrecked its machine: it acts no further
@@ -2764,7 +2765,7 @@ func _commit(mech_index: int, target, second) -> Use:
 	use.second = second
 	var store := charge_store(ms, f)   # the store its Charges come from: a piece's levels' (Power), a muster's
 	if not f.levels.is_empty():
-		use.price = charges_held(ms, f)   # every Charge it holds, the form theirs (the siege battery's gun)
+		use.price = charges_held(ms, f)   # every Charge it holds, the form theirs (the Megatherium's gun)
 		use.charged = use.price > 0
 	else:
 		use.price = f.charge_price()
@@ -2834,7 +2835,7 @@ func _commit(mech_index: int, target, second) -> Use:
 			return use
 	if charged:
 		# The Charges spent: a muster's for a charged form (the Swallowtail's), every Charge for a form
-		# its levels pick (the siege battery's gun), the points toward the next one kept. The log
+		# its levels pick (the Megatherium's gun), the points toward the next one kept. The log
 		# counts each store in its own unit: a muster a Muster, Power its points.
 		var points := price * int(store[1])
 		Effects.spend_stacks(ms.unit, str(store[0]), points)
@@ -2843,7 +2844,7 @@ func _commit(mech_index: int, target, second) -> Use:
 
 
 ## The Charges a machine banks toward its pieces' forms as its gauge shows them (the Swallowtail's
-## Muster; the siege battery's Power, Ryan, 29 November: "two separate segments on its resource bar"):
+## Muster; the Megatherium's Power, Ryan, 29 November: "two separate segments on its resource bar"):
 ## [points held, points at its cap, points a Charge], a notch a Charge; empty for a machine that banks
 ## none.
 static func charge_gauge(ms: MechState) -> Array:
@@ -2861,7 +2862,7 @@ static func charge_gauge(ms: MechState) -> Array:
 
 
 ## The store a piece's Charges come from and the points a Charge is: its levels' store and its step
-## (the siege battery's Power), else the machine's Muster at its rule's points (the
+## (the Megatherium's Power), else the machine's Muster at its rule's points (the
 ## Swallowtail's).
 static func charge_store(ms: MechState, f: Face) -> Array:
 	if f != null and not f.levels.is_empty():
@@ -4770,7 +4771,7 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 					log.append(Templates.say("log.frozen_keeps", {"name": foe.display_name, "status": str(Effects.status_name("frozen")), "cryo": str(Effects.status_name("cryoed"))}))
 				else:
 					Effects.remove(foe, "cryoed")
-			# Hit By Weapon, on the Sprite: its Aftershock brings another hit (the siege battery's lights,
+			# Hit By Weapon, on the Sprite: its Aftershock brings another hit (the Megatherium's lights,
 			# Ryan, 30 November: "Take another hit equal to 2 damage per stack of Aftershock"; "hit by
 			# weapon works, i want it to synergize with other hit effects"), after the weapon's. A
 			# Ricochet's hit is the Frame's, never the weapon's, so it brings none.
@@ -6274,9 +6275,9 @@ func _land_phases() -> void:
 		log.append(Templates.say("log.fades", {"name": f.display_name}))
 
 
-# ---------------------------------------------------------------- the siege battery's lights
+# ---------------------------------------------------------------- the Megatherium's lights
 
-## The slots the lights may aim at (the siege battery's gun at two Charges, Ryan, 30 November: "I had
+## The slots the lights may aim at (the Megatherium's gun at two Charges, Ryan, 30 November: "I had
 ## intended the pattern to be slots"): every slot of the enemy's formation, a Sprite's or an empty one,
 ## the front rank first, each left to right.
 func light_aims() -> Array[Vector2i]:
@@ -6393,7 +6394,7 @@ func _burst_lights() -> void:
 		_holding_returns = false
 		_killer = null
 		_release_returns()
-		light_bursts.append({"mech": i, "slots": slots, "blows": spend_blows, "acts": last_acts})
+		light_bursts.append({"mech": i, "component": raw.component, "slots": slots, "blows": spend_blows, "acts": last_acts})
 		spend_blows = kept_blows
 		last_acts = kept_acts
 
@@ -6688,7 +6689,7 @@ static func stolen_number(face: Face) -> int:
 
 ## A die rolled, `ms`'s: every machine that musters gains a sliver, whichever die rolled (the
 ## Swallowtail's Muster, Ryan's go of 21 October), and the machine whose die it is its passives on its
-## own roll (on_rolled: the siege battery's Power, Ryan, 29 November: "every time its die rolls ... it
+## own roll (on_rolled: the Megatherium's Power, Ryan, 29 November: "every time its die rolls ... it
 ## gains Power").
 func _rolled(ms: MechState) -> void:
 	for other in live_mechs():

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b0k7gqpmsfv6q"
-path="res://.godot/imported/siege_battery.glb-2d0c7b307ce5f9a907be1012428a3a6e.scn"
+uid="uid://bmmnxobtudxwq"
+path="res://.godot/imported/megatherium.glb-8364630020e401983b7bc23c5097efa4.scn"
 
 [deps]
 
-source_file="res://art/models/siege_battery.glb"
-dest_files=["res://.godot/imported/siege_battery.glb-2d0c7b307ce5f9a907be1012428a3a6e.scn"]
+source_file="res://art/models/megatherium.glb"
+dest_files=["res://.godot/imported/megatherium.glb-8364630020e401983b7bc23c5097efa4.scn"]
 
 [params]
 

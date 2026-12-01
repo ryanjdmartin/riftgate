@@ -3280,7 +3280,7 @@ def white_rhino_drone(b):
 white_rhino_drone.maker = "minerva"
 
 
-# ---------------------------------------------------------------- the siege battery
+# ---------------------------------------------------------------- the Megatherium
 
 SIEGE_PW, SIEGE_PH, SIEGE_PANEL = 40.0, 26.0, 6.0   # a track pod's width, its tread's height, the armoured panel over it
 SIEGE_PX = (55.0, 62.0)                             # a pod's centre across: the front pair in to the hull, the rear pair out
@@ -3301,7 +3301,7 @@ def _siege_port(b, at, r, depth=1.4):
 
 
 def _siege_pod(b, sx, sy, pin, shape, carries):
-    """One of the siege battery's four track pods (look round four): its tread, road wheels and
+    """One of the Megatherium's four track pods (look round four): its tread, road wheels and
     skirts, the armoured panel over it, the arms into the hull, and its hardpoint on the panel's
     centreline, a hood a gun fires out of on a front pod (under the front guns' sweep) and a canted
     cradle on a rear one, so what sits there lofts over the tank. A front pod stands in to the hull,
@@ -3369,7 +3369,7 @@ def _siege_pod(b, sx, sy, pin, shape, carries):
 
 
 def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
-    """One of the siege battery's two double-barrelled turrets, its Siege Guns (look round two's,
+    """One of the Megatherium's two double-barrelled turrets, its Siege Hammers (look round two's,
     the rear one's guns lying over the front one's roof): turret_<name>, yawing on its ring, and
     elev_<name>, its mantlet, two sleeved barrels and their brakes pitching on the trunnions. `bar`
     gives it the rangefinder's bar and tall ears; without, its roof stays low and bare where the
@@ -3412,8 +3412,8 @@ def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
     return ["sight_" + name, "lens_" + name]
 
 
-def siege_battery(b):
-    """Minerva "Siege Battery" (a session's stand-in name; SP-150H Superheavy Siege Platform), the
+def megatherium(b):
+    """Minerva's Megatherium (SP-150H Superheavy Siege Platform, both Ryan's of 1 December), the
     treaded tier-three capstone: Ryan's H-tank as its fourth look round settled it (30 November: "Lets
     use B as our base. Center the mounts horizontally on the tread covers. Tighten up the front treads
     to the main body. The rear mounts can come more forward"; then "shift the rear treads forrward a
@@ -3424,7 +3424,7 @@ def siege_battery(b):
 
     Four track pods, each under its armoured panel, the front pair in to the hull and the rear pair out
     and a little forward (_siege_pod); the hull slung between them on its low and high decks; the two
-    turrets, its Integrated Siege Guns (_siege_turret), the rear one's guns lying over the front one's
+    turrets, its Integrated Siege Hammers (_siege_turret), the rear one's guns lying over the front one's
     roof. Mounts, in the stock's order: hp_1 the Twin Autoguns through the front left hood and hp_2 the
     Slugthrower through the front right, each class at seven tenths under the front guns' sweep; hp_3 the
     Shotfire Rack canted in the rear left cradle and hp_4 the bare pad in the rear right one (the
@@ -3474,7 +3474,7 @@ def siege_battery(b):
     # trunnions, the muzzles flaring, the hull jolted back.
     b.act("fire_front", 1.0, {"elev_front": kick(0.2)}, body=jolt(0.2), glow=[(muzzles[:2], flash(0.2))], idle=False)
     b.act("fire_rear", 1.0, {"elev_rear": kick(0.2)}, body=jolt(0.2), glow=[(muzzles[2:], flash(0.2))], idle=False)
-    b.fires = {"siege_guns": [("fire_front", 0.05, 0.95, 0.2), ("fire_rear", 0.05, 0.95, 0.2)]}
+    b.fires = {"siege_hammers": [("fire_front", 0.05, 0.95, 0.2), ("fire_rear", 0.05, 0.95, 0.2)]}
     # The lights' shot: the four barrels raised (the form, keyed from code as the lights fire) and
     # every one fired from there, front then rear a beat after, whichever turret's turn it is.
     b.form("lights_up", 0.5, {"elev_front": [(0.0, 0.0), (0.5, SIEGE_RAISE)], "elev_rear": [(0.0, 0.0), (0.5, SIEGE_RAISE)]},
@@ -3509,7 +3509,7 @@ def siege_battery(b):
                   "elev_front": [(1.0, 0.0)], "elev_rear": [(1.0, 0.0)]},
             glow=[(muzzles + lit_front + lit_rear, [(0.0, 1.0), (0.15, 6.0), (0.4, 1.0), (1.0, 0.0)])])
 
-siege_battery.maker = "minerva"
+megatherium.maker = "minerva"
 
 
 def _wheel(b, cx, cy, r, w, label="wheel", lit=False):

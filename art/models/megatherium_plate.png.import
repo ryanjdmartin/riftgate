@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b15hoiqphghsb"
-path="res://.godot/imported/siege_battery_plate.png-d58d295f5e9bbbebe40133af6650bfbb.ctex"
+uid="uid://2pu7mvwpyvqv"
+path="res://.godot/imported/megatherium_plate.png-e898dc1f12254d4479bd6901365eec7b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://art/models/siege_battery_plate.png"
-dest_files=["res://.godot/imported/siege_battery_plate.png-d58d295f5e9bbbebe40133af6650bfbb.ctex"]
+source_file="res://art/models/megatherium_plate.png"
+dest_files=["res://.godot/imported/megatherium_plate.png-e898dc1f12254d4479bd6901365eec7b.ctex"]
 
 [params]
 

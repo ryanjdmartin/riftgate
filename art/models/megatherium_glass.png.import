@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5hkcvudryvqa"
-path="res://.godot/imported/siege_battery_dark.png-b941cf47d583dcca8fabfd2f57cfd37c.ctex"
+uid="uid://b465f674d2ndv"
+path="res://.godot/imported/megatherium_glass.png-be0951863a31a21cf2ce5f21a1c3fc76.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2d8391591d56a2c59585cd491d85aa63"
+"md5": "4cffc5b768b5bb874aa2bc560ae1314e"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_dark.png"
-dest_files=["res://.godot/imported/siege_battery_dark.png-b941cf47d583dcca8fabfd2f57cfd37c.ctex"]
+source_file="res://art/models/megatherium_glass.png"
+dest_files=["res://.godot/imported/megatherium_glass.png-be0951863a31a21cf2ce5f21a1c3fc76.ctex"]
 
 [params]
 

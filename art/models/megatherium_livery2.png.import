@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ba0eo7hubgq2r"
-path="res://.godot/imported/siege_battery_ladder.png-dcbf30e60b6f007a6d4cfda8bf159d87.ctex"
+uid="uid://cmeyexsruunr7"
+path="res://.godot/imported/megatherium_livery2.png-943ebd22fcf88f90757501f43f4a92f6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2c0361897087a0776581eba95cc57d74"
+"md5": "a6ea98e2cabafea13bd371e594304d80"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_ladder.png"
-dest_files=["res://.godot/imported/siege_battery_ladder.png-dcbf30e60b6f007a6d4cfda8bf159d87.ctex"]
+source_file="res://art/models/megatherium_livery2.png"
+dest_files=["res://.godot/imported/megatherium_livery2.png-943ebd22fcf88f90757501f43f4a92f6.ctex"]
 
 [params]
 
