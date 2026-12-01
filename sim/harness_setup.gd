@@ -297,7 +297,7 @@ func make_skirmish() -> Skirmish:
 			unit.set_members(members)
 	elif not members.is_empty():
 		var lead := str(members[0][0])
-		unit = Unit.pack(90, "%s pack" % str(db.foes[lead]["name"]).to_lower(), Vector2i.ZERO, db.faction_of_foe(lead), Unit.PACK_MOVE, 1, lead)
+		unit = Unit.pack(90, Templates.say("unit.pack", {"name": str(db.foes[lead]["name"])}), Vector2i.ZERO, db.faction_of_foe(lead), Unit.PACK_MOVE, 1, lead)
 		unit.set_members(members)
 	if unit == null:
 		return null

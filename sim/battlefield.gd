@@ -1022,10 +1022,11 @@ static func composition(members: Array, faction: String, size: String = "patrol"
 	return {"id": id if not id.is_empty() else (str(list[0][0]) if not list.is_empty() else ""), "size": size, "faction": faction, "members": list}
 
 
-## A pack's shown name: its lead's shown name and "pack", as the setup names its packs (the
-## mechanics audit's 30: a spawn was named by its content id, "zombie_knight pack").
+## A pack's shown name: its lead's shown name and the Pack term, each with its capitals (Ryan,
+## 1 December: "Capitalize them"; the mechanics audit's 30: a spawn was named by its content id,
+## "zombie_knight pack").
 func pack_name(foe_id: String) -> String:
-	return "%s pack" % str(foe_profiles.get(foe_id, {}).get("name", foe_id)).to_lower()
+	return Templates.say("unit.pack", {"name": str(foe_profiles.get(foe_id, {}).get("name", foe_id))})
 
 
 ## A composition emerges at a mouth (the rift, a tear, or where the setup places it): a pack of

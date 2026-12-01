@@ -195,6 +195,8 @@
   {"id": "map.notice_catch", "text": "Order Frames onto the hunter, then ENGAGE", "fills": []},
   {"id": "map.notice_reach_title", "text": "Out of reach", "fills": []},
   {"id": "map.notice_reach", "text": "{name}: Range {n}, out of reach this turn", "fills": ["name", "n"]},
+  {"id": "unit.pack", "text": "{name} Pack", "fills": ["name"]},
+  {"id": "unit.party", "text": "The Party", "fills": []},
   {"id": "log.formation_full", "text": {"one": "1 more Sprite cannot stand: the formation is full", "other": "{n} more Sprites cannot stand: the formation is full"}, "fills": ["n"], "count": "n"},
   {"id": "log.on_foes_defeated", "text": {"one": "{name}: {result} (1 Sprite defeated)", "other": "{name}: {result} ({n} Sprites defeated)"}, "fills": ["name", "result", "n"], "count": "n"},
   {"id": "log.shape_switch", "text": "{name} switches shape: {status} {n}", "fills": ["name", "status", "n"]},

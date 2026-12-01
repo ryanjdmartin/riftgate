@@ -777,7 +777,7 @@ func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> voi
 	assert_eq(b.lineup.size(), 1, "the battle brings one boss")
 	assert_true(three.has(str(b.lineup[0])), "one of the domain's")
 	var boss := str(b.lineup[0])
-	assert_eq(b.boss.display_name, str(db.foes[boss]["name"]).to_lower(), "named after it")
+	assert_eq(b.boss.display_name, str(db.foes[boss]["name"]), "named after it, with its capitals")
 	_end(b, Battle.Outcome.VICTORY)
 	c.finish_battle()
 	assert_eq(c.bosses_ended.get(fid, []), [boss], "its domain has ended it")
@@ -1270,7 +1270,7 @@ func test_the_finale_is_the_party_promoted_a_beaten_heros_column_to_a_standing_b
 	c.pass_turn()
 	var b := _battle(c)
 	assert_eq(b.boss.lineup.size(), c.db.factions.size(), "the line at the capital: a column a domain")
-	assert_eq(b.boss.display_name, "the party", "and it goes by the party")
+	assert_eq(b.boss.display_name, Templates.say("unit.party"), "and it goes by the party")
 	assert_false(bool(c.capital().rift.get("final", true)), "the capital's is the finale, never a final")
 
 
