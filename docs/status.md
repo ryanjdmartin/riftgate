@@ -184,7 +184,9 @@ document's job and every command are in `README.md`.
   riders, the blow and the shapes; a spend's legality one list. The branch took main's Pocket
   Paradox commits (`35b1292`) on 30 November, and the merged tree traced against main reads the
   same, every log line and every event, the records parting only by the fight's eight cut keys;
-  it took main's briefs fold (`4d8326b`) on 1 December, comments alone on the engine's side.
+  it took main's briefs fold (`4d8326b`) on 1 December, comments alone on the engine's side, and
+  the Pocket Paradox's count of one a status a use lands (`0fdec2f`) the same day, main's own
+  change merged clean, the suite green on the merged tree.
   Unlanded: it lands on main on Ryan's word, and the save's step sets his saved battle aside.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
@@ -341,8 +343,9 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   the Thermal Ray's place, and no heat on its Ray; since the 25th the bot banks its heat for the Ray,
   and of its two the Obliterator reads the stronger), the
   Lammergeier, the Wild Boar, the Baboon (its Pocket Paradox counting applications since 30
-  November, his words its text: a Paradox each time a Sprite gains a debuff other than Paradox or
-  Suppressed, however many stacks, at Paradox's count of 5, a placeholder for the numbers pass),
+  November, his words its text: a Paradox for each debuff other than Paradox or Suppressed a use
+  gains a Sprite, however many hits or stacks, at Paradox's count of 5, a placeholder for the
+  numbers pass),
   the Stingray, and the Macaque, landed 19 November
   on `ccr-64b5deec-lunnff` from Ryan's kit (Aphelion's agile duelist at tier one: its offhand
   cycles the Beam Rifle, the Beam Sword and the Beam Shield after every spend at a foe, a rider

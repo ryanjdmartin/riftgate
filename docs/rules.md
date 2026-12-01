@@ -438,7 +438,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   lays on its striker, a lay on the foe in front, the Paradox and the stun it trips, a golden
   rage's break), lands the same way: a Ward turns it away, a stun and a Purge alike, unless the
   piece that lays it ignores Ward (none of its use's marks is turned); a foe immune to the stun
-  takes none; and each lay that gained the foe a mark counts for the Paradox once the source is done. A foe's move is a use with the same
+  takes none; and each mark the source gained the foe counts once for the Paradox as the source is done. A foe's move is a use with the same
   events: its riders land on a machine once its hits there are done (its Resolve), a stack a hit
   of what it lays, while its drain and its Destroy stay each hit's own.
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
@@ -1184,10 +1184,10 @@ On a foe:
   under A blow). It lasts the skirmish, until its foe falls or the Syrinx Drone detonates it.
 - **Paradox** (debuff, while the Baboon fights): the Baboon lays it, its Pocket Paradox the
   source, a stack each time the foe gains a debuff other than Paradox or Suppressed, however many
-  stacks it gains: each lay that gains it one is an application, so a hit carrying two debuffs
-  gives two and each hit of a weapon's strikes gives its own, a Ward turning the lay gives none, and
-  a mark it carries already, which it gains nothing of, gives none (Shocked again, a timer renewed);
-  a buff none. No Suppressed feeds it, a Suppress keyword's, a web's, a golden rage's break and the
+  stacks it gains: a source's landing of a debuff is one, and a use's riders land together at its
+  Resolve, so a use gives one for each debuff it gains the foe however many hits brought it, a hit
+  carrying two debuffs two; a Ward turning the lay gives none, and a mark it carries already, which
+  it gains nothing of, gives none (Shocked again, a timer renewed); a buff none. No Suppressed feeds it, a Suppress keyword's, a web's, a golden rage's break and the
   one a Paradox causes alike. At Paradox's own count, five or more, every
   stack is consumed and it is Suppressed
   (a stun like any other: a Numbed foe strips a stack instead, a Warded one turns it, and a foe
