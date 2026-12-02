@@ -560,8 +560,7 @@ func _refresh_log() -> void:
 	var lines: Array[String] = battle.field.log
 	var out := ""
 	if lines.is_empty():
-		out = "[color=#%s]> turn %d // %d packs on the field // move and fight, then end the turn[/color]" % [
-			Color(Palette.HUD, 0.45).to_html(true), battle.field.phase + 1, battle.field.packs().size()]
+		out = "[color=#%s]%s[/color]" % [Color(Palette.HUD, 0.45).to_html(true), Templates.say("hud.log_empty", {"turn": battle.field.phase + 1, "packs": battle.field.packs().size()})]
 	for line in lines:
 		out += "[color=#%s]> %s[/color]\n" % [Color(Palette.HUD, 1.0).to_html(true), line]
 	_log_full_text.text = out
@@ -591,7 +590,7 @@ func _build_log_full() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	panel.add_child(col)
-	var head := _tag("LOG // EVERY EVENT", 12, true)
+	var head := _tag(Templates.say("hud.log_every"), 12, true)
 	head.custom_minimum_size = Vector2(220, 26)
 	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(head)
@@ -1176,9 +1175,10 @@ static func codex_entry_for(u: Unit) -> Dictionary:
 		return {"title": u.display_name, "subtitle": str(u.faction).to_upper(), "body": ""}
 	var entry := db.codex_for_foe(db.make_foe(fid))
 	entry["title"] = u.display_name
-	entry["subtitle"] = "%s // %s" % [entry["subtitle"], (("BOSS // SEALED" if u.sealed else "BOSS") if u.is_boss else "MOVE %d" % u.movespeed)]
+	var kind_word := Templates.say("hud.codex_boss_sealed" if u.sealed else "hud.codex_boss") if u.is_boss else Templates.say("hud.codex_move", {"n": u.movespeed})
+	entry["subtitle"] = Templates.say("hud.codex_subtitle", {"a": entry["subtitle"], "b": kind_word})
 	if u.traits.has("winged"):
-		entry["subtitle"] += " // WINGED"   # it crosses water and crags as a flyer does
+		entry["subtitle"] = Templates.say("hud.codex_subtitle", {"a": entry["subtitle"], "b": Templates.say("hud.codex_winged")})   # it crosses water and crags as a flyer does
 	return entry
 
 
@@ -1316,7 +1316,7 @@ func _play_round(pack_moves: Array, sent: Array, strikes: Array = []) -> void:
 const ROUND_SIZE := 72
 
 func _show_round(seconds: float) -> void:
-	var text := "ROUND %d" % (battle.field.phase + 1)
+	var text := Templates.say("hud.round", {"n": battle.field.phase + 1})
 	var font := Hud.display_bold()
 	var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, ROUND_SIZE)
 	var plate := ColorRect.new()
@@ -1428,7 +1428,7 @@ func _after_locks() -> void:
 const ROAR_AFTER := 0.18   # seconds into the band's alarm the roar comes in
 
 func _show_lock(hunter: Unit, prey: Unit) -> void:
-	_warn_band("HUNTED", "%s TURNS ON %s" % [hunter.display_name.to_upper(), prey.display_name.to_upper()], false, "")
+	_warn_band(Templates.say("hud.hunted_title"), Templates.say("hud.hunted", {"hunter": hunter.display_name.to_upper(), "prey": prey.display_name.to_upper()}), false, "")
 	Sound.play("contact", -5.0)
 	Sound.play_after(ROAR_AFTER, Sound.family("roar", hunter.faction if not hunter.faction.is_empty() else battle.faction))
 
@@ -1444,7 +1444,7 @@ func _show_caught() -> void:
 		caught[(f["prey"] as Unit).id] = true   # a fight a hunter, a machine caught twice counted once
 	var n := caught.size()
 	var fights := battle.forced.size()
-	_warn_band("CAUGHT", "%d MACHINE%s HUNTED DOWN // %d FIGHT%s FIRST" % [n, "" if n == 1 else "S", fights, "" if fights == 1 else "S"], true)
+	_warn_band(Templates.say("hud.caught_title"), Templates.say("hud.caught", {"machines": Templates.say("hud.caught_machines", {"n": n}), "fights": Templates.say("hud.caught_fights", {"n": fights})}), true)
 
 
 ## The warning band over the map: a black band with violet rules across it, the map dimmed under
@@ -1645,7 +1645,7 @@ func _ask_end_turn() -> void:
 		_on_end_turn()
 		return
 	Sound.play("ui_tap")
-	_ask("%d %s still move or fight. End the turn anyway?" % [n, "machine can" if n == 1 else "machines can"], _on_end_turn)
+	_ask(Templates.say("hud.end_turn_ask", {"n": n}), _on_end_turn)
 
 
 ## ENGAGE: the next fight opens with the machines ordered onto it; the boss's fight plays its
@@ -1713,7 +1713,7 @@ func _play_boss_reveal(sk: Skirmish, group: Array) -> void:
 	for m in battle.mechs():
 		if not m.is_static():
 			free += 1
-	reveal.order_text = ("ALL UNITS" if committed >= free else "%d UNIT%s" % [committed, "" if committed == 1 else "S"]) + " COMMITTED // ENGAGING"
+	reveal.order_text = Templates.say("hud.committed_all") if committed >= free else Templates.say("hud.committed", {"n": committed})
 	reveal.family = str(battle.db.factions.get(battle.faction, {}).get("name", battle.faction))
 	var fid := BattleMapView.foe_sprite_id(boss)
 	reveal.tex = Sprites.combat_foe(fid)
@@ -1738,7 +1738,7 @@ func _play_boss_reveal(sk: Skirmish, group: Array) -> void:
 func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 	var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
 	screen.sk = sk
-	screen.back_label = "BACK TO THE FIELD"
+	screen.back_label = Templates.say("hud.back_to_field")
 	if battle.boss_fight and not Sound.boss_set(battle.faction).is_empty():
 		screen.music_set = Sound.boss_set(battle.faction)   # the theme already playing since contact carries on
 	screen.setup(sk)
@@ -1854,23 +1854,23 @@ func _show_fracture(elite: bool) -> void:
 	if not battle.is_sealed():
 		if battle.boss != null:
 			_map.scroll_to_unit(battle.boss)
-		_warn_band("RUPTURE", "THE SEAL BREAKS // THE BOSS CAN BE FOUGHT", false, "reveal")
+		_warn_band(Templates.say("hud.rupture_title"), Templates.say("hud.rupture"), false, "reveal")
 		return
-	var said := "FRACTURE %d OF %d" % [battle.fractures, n]
+	var said := Templates.say("hud.fracture_of", {"n": battle.fractures, "total": n})
 	if elite:
 		# The elite is introduced as it arrives (Ryan, 10 November: "After fracture, we should zoom
 		# and introduce the elite as it spawns"): unseen until the map has glided in on its hex,
 		# zoomed, then it bursts out of the ground under the band, which names it.
 		var sq := _newest_elite()
-		var named := (" // " + sq.display_name.to_upper()) if sq != null else ""
+		var line := Templates.say("hud.fracture_elite_named", {"said": said, "name": sq.display_name.to_upper()}) if sq != null else Templates.say("hud.fracture_elite", {"said": said})
 		_map.hold_spawn(sq)
 		_map.play_spawn(sq, func() -> void:
-			_warn_band("FRACTURE", said + " // AN ELITE EMERGES" + named, false)
+			_warn_band(Templates.say("hud.fracture_title"), line, false)
 			Sound.play_after(0.35, Sound.family("spawn", battle.faction)), _refresh, maxf(_map.size.y * 0.5, WARN_BAND_Y + WARN_BAND_H + 130.0))
 		if _map.cutscene_playing():
 			_refresh()   # the buttons grey while it plays
 	else:
-		_warn_band("FRACTURE", said + " // %d MORE TO THE RUPTURE" % (n - battle.fractures), false)
+		_warn_band(Templates.say("hud.fracture_title"), Templates.say("hud.fracture_more", {"said": said, "n": n - battle.fractures}), false)
 
 
 ## The elite the last Fracture sent out of the rift: the last pack on the field of the last elite
@@ -1907,18 +1907,16 @@ func _show_outcome() -> void:
 		Sound.say("loss_gate")
 	match battle.outcome:
 		Battle.Outcome.VICTORY:
-			_overlay_title.text = "RIFT SEALED"
-			_overlay_text.text = "The %s is down. The gate holds at %d after %d turns and %d skirmishes." % [
-				battle.boss.display_name if battle.boss != null else "boss", f.gate_hp, f.phase, battle.skirmishes_fought]
+			_overlay_title.text = Templates.say("hud.outcome_victory_title")
+			_overlay_text.text = Templates.say("hud.outcome_victory", {"boss": battle.boss.display_name if battle.boss != null else Templates.say("map.boss").to_lower(), "gate": f.gate_hp, "turns": f.phase, "fights": battle.skirmishes_fought})
 		Battle.Outcome.GATE_FALLEN:
-			_overlay_title.text = "GATE FALLEN"
-			_overlay_text.text = "The horde is in the city. Turn %d." % (f.phase + 1)
+			_overlay_title.text = Templates.say("hud.outcome_fallen_title")
+			_overlay_text.text = Templates.say("hud.outcome_fallen", {"n": f.phase + 1})
 		_:
 			var toll := Campaign.wipe_toll(f.gate_hp_max, battle.ramp)
 			var left := maxi(0, f.gate_hp - toll)
-			_overlay_title.text = "ALL WRECKED"
-			_overlay_text.text = "Every machine is scrap. The horde strikes the gate unopposed: -%d. %s" % [toll,
-				"The city falls." if left <= 0 else "The gate holds at %d, wounded." % left]
+			_overlay_title.text = Templates.say("hud.outcome_wrecked_title")
+			_overlay_text.text = Templates.say("hud.outcome_wrecked", {"toll": toll, "after": Templates.say("hud.outcome_wrecked_falls") if left <= 0 else Templates.say("hud.outcome_wrecked_holds", {"n": left})})
 			_overlay_gate.battle = battle
 			_overlay_gate.visible = true
 			_overlay_gate.hold()   # the bar comes up whole, then the strike falls off it (WIPE_STRIKE_DELAY)

@@ -181,7 +181,10 @@ play line in the to-do's Ryan list.
   read off the inspected hex). A team wipe is one unopposed strike on the gate, a share of it and
   more a point of Convergence (placeholders), shown on the battle's loss display as the gate's
   gauge falling, in place of the six phases the horde walked against the empty field. The readout
-  carries a small picture of its hex at its title. The audit's structure passes followed the same
+  carries a small picture of its hex at its title. The audit's Unused list is cut (the never-called
+  code, each re-checked by grep; what is kept has its reason in the audit) and the battle screens'
+  own words are templates (hud.*, the Text tab's "Battle screen words", 71 slots, every text as it
+  was written: his drafts), with the shape names and the log's hex word. The audit's structure passes followed the same
   day, each with no behaviour change (the suite green, the campaign runner's report byte-identical:
   `docs/measurements.md`): the engine answers what the screens computed (Structure 1), a cache
   carries its kind (2), one row, one land test, one distance and one sentinel (3, in part), the
@@ -194,7 +197,8 @@ play line in the to-do's Ryan list.
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
   `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
   The HUD's own words (ROUND N, HUNTED, CAUGHT, BLOCKED, the orders board's) keep their own voice
-  outside the standard and are still written in code (the battle screen audit's text list). The
+  outside the standard and are templates too since 2 December (hud.*, the Text tab's "Battle screen
+  words"). The
   in-game keywords list holds the shared words alone (the vocabulary's `glossary` says why one is
   left out). Codex and flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for
   its own messages alone. The ledger signs nothing, so every shown text is a session's draft; he

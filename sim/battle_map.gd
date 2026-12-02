@@ -59,18 +59,24 @@ var kind := "steppe"                   # the map's shape, a key of KINDS: the in
 ## city (Ryan, 16 November). The RIVER CROSSING and the RIVER DELTA are the water shapes and the
 ## OPEN STEPPE the baseline. Every number in the laying is a placeholder; the 200-seed survey measures each
 ## (tools/map_survey.gd).
-##   name: the front card's word; ground: what the field is laid in; dress: what the 3D map
+##   ground: what the field is laid in (its shown name is the template shape.<kind>, shape_name); dress: what the 3D map
 ##   stands on the land beside water (bank), at a wall's foot (foot), out in the scenery
 ##   (scenery) and on the open field itself (field, sparse), each a prop's word for Map3D or ""
 ##   for none.
 const KINDS := {
-	"river": {"name": "RIVER CROSSING", "ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": ""}},
-	"delta": {"name": "RIVER DELTA", "ground": Terrain.PLAIN, "dress": {"bank": "shingle", "foot": "rocks", "scenery": "boulders"}},
-	"badlands": {"name": "BADLANDS", "ground": Terrain.PLAIN, "dress": {"bank": "rocks", "foot": "", "scenery": ""}},
-	"steppe": {"name": "OPEN STEPPE", "ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": "grass"}},
-	"city": {"name": "RUINED CITY", "ground": Terrain.RUINS, "dress": {"bank": "", "foot": "", "scenery": ""}},
-	"gorge": {"name": "GORGE", "ground": Terrain.PLAIN, "dress": {"bank": "", "foot": "scree", "scenery": "boulders"}},
+	"river": {"ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": ""}},
+	"delta": {"ground": Terrain.PLAIN, "dress": {"bank": "shingle", "foot": "rocks", "scenery": "boulders"}},
+	"badlands": {"ground": Terrain.PLAIN, "dress": {"bank": "rocks", "foot": "", "scenery": ""}},
+	"steppe": {"ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": "grass"}},
+	"city": {"ground": Terrain.RUINS, "dress": {"bank": "", "foot": "", "scenery": ""}},
+	"gorge": {"ground": Terrain.PLAIN, "dress": {"bank": "", "foot": "scree", "scenery": "boulders"}},
 }
+
+## A shape's shown name (the template shape.<kind>: RIVER CROSSING, OPEN STEPPE ...), for the
+## front card, the map's frame and the harness.
+static func shape_name(kind_id: String) -> String:
+	return Templates.say("shape." + kind_id) if Templates.has("shape." + kind_id) else kind_id.to_upper()
+
 
 const STRUCTURE_HALF_WIDTH := 1   # gate and rift span centre plus this many hexes each side
 ## The gate and the walls are two rows deep: the models stand on the bottom row and the row

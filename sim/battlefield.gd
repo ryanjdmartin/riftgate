@@ -83,6 +83,13 @@ func tear_row_stop() -> int:
 	return maxi(tear_row_start(), apron_row() - TEAR_STOP_ROWS)
 
 
+## A hex as the log says it (the template log.hex): its column and row counted from one, from the
+## field's left and the rift's end. Until 2 December the log printed the axial pair raw.
+static func hex_word(h: Vector2i) -> String:
+	var o := Hex.axial_to_offset(h)
+	return Templates.say("log.hex", {"col": o.x + 1, "row": o.y + 1})
+
+
 ## The tears (Ryan's name, 30 October): the mouths beside the rift's, each {"pos": Vector2i,
 ## "opened": the phase it opened at}. A tear opens at a peak on the tears' row, far from the
 ## other mouths, and sends a patrol at every peak after, so where the next flood comes from is
@@ -943,13 +950,13 @@ func peak() -> void:
 		_hunter_index += 1
 		if hunt != null:
 			rift_spawns += 1
-			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": str(hunt.pos)}))
+			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": hex_word(hunt.pos)}))
 	for i in range(Ramp.tears_at(ramp)):
 		var at := tear_hex()
 		if at == NO_HEX:
 			break
 		tears.append({"pos": at, "opened": phase})
-		log.append(Templates.say("log.tear_opens", {"at": str(at)}))
+		log.append(Templates.say("log.tear_opens", {"at": hex_word(at)}))
 	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
 	rift_pressure_max = maxi(TIMER_FLOOR, rift_pressure_max - Ramp.step_at(ramp))
 
@@ -987,10 +994,10 @@ func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool) -> vo
 			continue
 		if from_rift:
 			rift_spawns += 1
-			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": str(sq.pos)}))
+			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": hex_word(sq.pos)}))
 		else:
 			tear_spawns += 1
-			log.append(Templates.say("log.tear_sends", {"name": sq.display_name, "at": str(sq.pos)}))
+			log.append(Templates.say("log.tear_sends", {"name": sq.display_name, "at": hex_word(sq.pos)}))
 
 
 ## The tide's next pack of a rating, its list taken in turn; of the nearest rating that has any

@@ -666,7 +666,7 @@ func _draw() -> void:
 			# day, of the tag that read WAITS: "Leave it in for the rare case, and change it to
 			# "blocked"").
 			if w.waits:
-				_plaque(center(w.end) + Vector2(0.0, HEX_SIZE * 1.15), "BLOCKED", Palette.MUTED, 1.5)
+				_plaque(center(w.end) + Vector2(0.0, HEX_SIZE * 1.15), Templates.say("hud.blocked"), Palette.MUTED, 1.5)
 
 	# A selected machine wears its shield and hull over its hex. An inspected pack wears no
 	# count: its formation says what it holds (the fights-picked row; the segments it wore, one a
@@ -707,7 +707,7 @@ func _draw() -> void:
 		if not bad.is_empty():
 			# The stop is no move: struck through and tagged.
 			_strike(prev, HEX_SIZE * 0.42, Palette.LOSS)
-			_plaque(prev + Vector2(0.0, -HEX_SIZE * 1.0), "NO ROOM", Palette.LOSS, 2.5)
+			_plaque(prev + Vector2(0.0, -HEX_SIZE * 1.0), Templates.say("hud.no_room"), Palette.LOSS, 2.5)
 
 	# The fights hunters forced (bible section 5): the hunter and its prey lit, the prey
 	# tagged; they come first on the player's turn, and the catch is drawn as the prey's order
@@ -718,7 +718,7 @@ func _draw() -> void:
 			for h in f["hunters"]:
 				_contact_effect((h as Unit).pos)
 			Hud.brackets(self, Rect2(center(prey.pos) - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), Palette.ENEMY, _px(3.0))
-			_plaque(center(prey.pos) + Vector2(0.0, -HEX_SIZE * 1.05), "CAUGHT", Palette.ENEMY, 2.0)
+			_plaque(center(prey.pos) + Vector2(0.0, -HEX_SIZE * 1.05), Templates.say("hud.caught_plaque"), Palette.ENEMY, 2.0)
 	# The orders (bible section 5): a line from each machine to the pack it is ordered onto, in
 	# the display's light, dashes crawling toward the pack; a caught machine's to its hunters.
 	if (not is_blocking() or fights_through) and fight_group.is_empty():
@@ -874,8 +874,8 @@ func _draw_frame(hud: Color) -> void:
 				var label := "%02d" % (map.wall_row() - row)
 				var ly: float = (sy + 26.0) if dir > 0.0 else (sy - 14.0)
 				draw_string(font, Vector2(x - label_w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FRAME_FONT, fc)
-		_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0 + 26.0), "SEC %02d // %s // RECON" % [map.map_seed % 100, BattleMap.KINDS[map.kind]["name"]], fc)
-		_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0 - 26.0), "CARE // PROJECTOR LINE", fc)
+		_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0 + 26.0), Templates.say("hud.frame_sector", {"sec": "%02d" % (map.map_seed % 100), "shape": BattleMap.shape_name(map.kind)}), fc)
+		_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0 - 26.0), Templates.say("hud.frame_care"), fc)
 		return
 	for sx in [FRAME_SIDE, size.x - FRAME_SIDE]:
 		var dir := 1.0 if sx < size.x * 0.5 else -1.0
@@ -891,8 +891,8 @@ func _draw_frame(hud: Color) -> void:
 			draw_string(font, Vector2(lx, y + 5.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FRAME_FONT, fc)
 		for y in [top, bottom]:
 			draw_line(Vector2(sx, y), Vector2(sx + 18.0 * dir, y), fc, 2.0)
-	_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0), "SEC %02d // %s // RECON" % [map.map_seed % 100, BattleMap.KINDS[map.kind]["name"]], fc)
-	_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0), "CARE // PROJECTOR LINE", fc)
+	_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0), Templates.say("hud.frame_sector", {"sec": "%02d" % (map.map_seed % 100), "shape": BattleMap.shape_name(map.kind)}), fc)
+	_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0), Templates.say("hud.frame_care"), fc)
 
 
 ## A readout on its own dark plaque.
@@ -1910,7 +1910,7 @@ func _draw_tags() -> void:
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), border)
 			draw_string(Hud.mono(), c + Vector2(-4.0, 5.0), sq.display_name.substr(0, 1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.BG)
 		if sq.is_boss:
-			draw_string(Hud.mono(), rect.position + Vector2(0, rect.size.y - 6.0), "BOSS", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 12, Palette.INK)
+			draw_string(Hud.mono(), rect.position + Vector2(0, rect.size.y - 6.0), Templates.say("map.boss").to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 12, Palette.INK)
 		else:
 			# Its threat rating, as the pack itself wears it (no count: 10 November).
 			_threat_chip(Vector2(rect.get_center().x, rect.end.y - 9.0), sq.squad)

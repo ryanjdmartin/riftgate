@@ -42,16 +42,6 @@ func test_a_foes_abilities_stay_and_its_buffs_go() -> void:
 	assert_true(Effects.has(f, "golden") and Effects.has(f, "guarded"), "its abilities stay")
 
 
-func test_a_save_from_before_the_rule_loads_a_sleeping_buff_awake() -> void:
-	var u := _unit()
-	var md := SaveGame._modifier_dict(Effects.stack(u, Effects.STATUS["overcharged"], Effects.SKIRMISH, "passive:reliquary", 2, Effects.DECAY_HALF))
-	md["slept_stacks"] = 1
-	md["slept"] = true
-	var back: Array = SaveGame._modifiers_from([md])
-	assert_eq(back.size(), 1, "one grant")
-	assert_eq(int(back[0].stacks), 3, "its sleeping stack back on it, awake")
-
-
 ## What a status is to its unit, the label its chip and its line wear (Ryan, 9 November: "Buffs and
 ## debuffs ... need to be clearly labeled as such, so that it's clear what gets purged"): a buff is
 ## exactly what a Purge reaches, an ability and a store never one, and what the other side lays to

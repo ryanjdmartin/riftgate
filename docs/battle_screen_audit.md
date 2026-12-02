@@ -399,6 +399,15 @@ and `_walk_search`'s `budget` are read.
 
 ## Text and records
 
+*Built 2 December*: the battle screens' own words are templates (hud.*, a kind of their own on the
+Text tab, "Battle screen words", 71 slots), the shape names shape.* (`BattleMap.shape_name`), and
+the log says a hex by its column and row (log.hex) where it printed the axial pair raw. Each text
+stands as it was written, a draft for Ryan. Left as not shown text: `loot_text`'s joined list (a
+separator, not a word), the upgrade refusals (the runner's and the tests' messages, no screen drives
+the campaign), a unit's initial where no picture is drawn (its name's first letter), and the
+buttons and headings (screen furniture, as the Text tab says). The records' stale lines below are a
+reading pass of their own.
+
 - Shown strings built in code (root 4): `battle_map_view.gd:671` BLOCKED, `:715` NO ROOM, `:726`
   CAUGHT, `:1863` BOSS (templates.json has `map.boss`, unused here), `:879-880, 896-897` the
   readout frame's "SEC %02d // %s // RECON" and "CARE // PROJECTOR LINE" with
