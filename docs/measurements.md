@@ -13781,3 +13781,7 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
   the report byte-identical, 0 lines differ. The suite 1670 tests, 414,253 checks.
 - Structure 3 in part (`dd0de4f`: one row, one land test, one distance, one sentinel): the
   report byte-identical, 0 lines differ. The suite 1671 tests, 414,268 checks.
+- Structure 5, 8, 7 and 9 together (`db45d75`: the fight queries only ask, the quick campaign
+  reading the campaign's rules, the boss's fight the roster's word, the campaign's spellings
+  named), the whole set of passes on one tree: the report byte-identical, 0 lines differ. The
+  suite 1672 tests, 414,273 checks, the same on the tree with main's Swift rename merged in.
