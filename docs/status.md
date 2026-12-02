@@ -213,7 +213,9 @@ play line in the to-do's Ryan list.
   exists), and each boss a 48-pixel picture for the map. A lost machine goes down its own way (a
   death in its sidecar, `b.death`, or the slump; the bible's death row, `tools/death_floor.gd`
   reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
-  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). The
+  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do).
+  Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
+  walker row), its walk waiting on his read. The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
   page served locally, Playwright aiming its camera; no script kept). Look tests are stills in
   `docs/looks/`, their choices in their briefs.
