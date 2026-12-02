@@ -352,7 +352,7 @@ Each landed; its decisions are bible rows and content.
 - The Skua's Ricochet: `git show e5638e2:docs/briefs/kestrel_skua.md`
 - The Skua's first form: `git show f87b831:docs/briefs/kestrel_strafer.md`
 - The Kite: `git show eed817e:docs/briefs/kestrel_kite.md`
-- The Swift: `git show bf6bd1e:docs/briefs/kestrel_swift.md`
+- The Swift: `git show bf6bd1e:docs/briefs/kestrel_needletail.md`
 - The Swift's first form: `git show 9ced5e5:docs/briefs/kestrel_interceptor.md`
 - The Lammergeier: `git show 62192a4:docs/briefs/kestrel_bomber.md`
 - The Giant Petrel: `git show d84ad16:docs/briefs/kestrel_gun_platform.md`
