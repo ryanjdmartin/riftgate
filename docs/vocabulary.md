@@ -38,7 +38,7 @@ Gained by Burrowed and Applied Momentum.
 Drained by Applied Momentum. | implemented |
 | **Power** | Maximum 10.
 Every 5 Power is 1 Charge.
-Consumed by Siege Hammers, every Charge at once. | implemented |
+Consumed by Palladium Hammers, every Charge at once. | implemented |
 
 ## Kit
 

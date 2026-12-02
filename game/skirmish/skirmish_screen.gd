@@ -4145,7 +4145,7 @@ func _play_bursts(before: Dictionary) -> void:
 		blows.append_array(rec["blows"])
 		acts.append_array(rec["acts"])
 		var slots: Array = rec["slots"]
-		var report := Sound.blow(ContentDB.load_default().sound_of(str(rec.get("component", ""))))   # its gun's own blow, the Siege Hammers' plasma (no burst recipe of its own yet)
+		var report := Sound.blow(ContentDB.load_default().sound_of(str(rec.get("component", ""))))   # its gun's own blow, the Palladium Hammers' plasma (no burst recipe of its own yet)
 		for k in range(slots.size()):
 			var at := LIGHTS_FLASH + _beat(_beats(rec["blows"]), k) - 0.08
 			if _lights != null:
