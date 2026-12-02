@@ -10,11 +10,11 @@ rules as they are now: read it first. `docs/design-bible.html` records every dec
 
 ```sh
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import   # first run, and after adding PNGs or a class_name
-perl -e 'alarm 400; exec @ARGV' godot --headless --path . -s tests/run_tests.gd   # tests, about four minutes (watchdog: no `timeout` on macOS)
+perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd   # tests, about four minutes in a cloud session, ten on the desk (watchdog: no `timeout` on macOS)
 godot --path .                                     # harness: a battle, a skirmish, a saved battle and the quick campaign
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/export_vocabulary.gd   # regenerate docs/vocabulary.md after a vocabulary change
 python3 tools/pages/bible_tables.py                       # the bible's buff, debuff and keyword tables, after any content change
-perl -e 'alarm 36000; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200   # the balance report into docs/balance.md (hours on one core; about two in four parts, the README's --part and --merge); --trace "row|pack|policy|seed" for one fight's log
+perl -e 'alarm 518400; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200   # the balance report into docs/balance.md (on the desk about a hundred hours on one core, twenty-seven in four parts: the README's --part and --merge); --trace "row|pack|policy|seed" for one fight's log
 perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/campaign_run.gd -- --runs 40   # whole runs against a plain player into docs/campaign_run.md (about four minutes)
 ```
 
@@ -22,6 +22,9 @@ Every other command (models, foes, sound, screenshots, the phone, the pages) is 
 On the Windows desk machine (since 19 October) they all run as written from Git Bash; from
 PowerShell, `& 'C:\Program Files\Git\bin\bash.exe' -lc '<command>'`. The README's Running
 section says what is set up there and what cannot run (foeforge's renders need the Mac).
+The desk's `godot` is a link to the engine, never a script: perl's `alarm` is lost when perl
+execs an MSYS program such as `sh`, so through a script the watchdog never fires (the
+README's watchdog paragraph says how to relink it).
 There the Claude app is a packaged Windows app: anything a session writes under `AppData`
 (`AppData\Local\Programs` excepted) goes to a private copy that Ryan's own shells never see,
 though the session's own commands do. Install shared tools elsewhere, and check from a

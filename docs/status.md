@@ -46,15 +46,17 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   Mac is out of reach (the to-do's Art line): of the foeforge renders only the Augur's are kept,
   the rest `git show fb45141`.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
-  (`%LOCALAPPDATA%\Programs\Godot`, its `~/bin` shim and export templates); a scene saved on it
+  (`%LOCALAPPDATA%\Programs\Godot`, its export templates, and `~/bin/godot` a link to it since 2
+  December: the shim before it dropped perl's alarm, so no watchdog had fired on the desk, and
+  `~/bin/godot.cmd`, PowerShell's `godot`, named beta2 until then); a scene saved on it
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
 - Tests: 1670 tests, 414,405 checks, green on 4.8-beta4 (2 December, the audit's structure
   passes, its Unused list cut and the battle screens' words as templates). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
-  purpose. About four minutes in a cloud session, at times past the 400-second watchdog; words
-  after `--` run only the files whose names hold one.
+  purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
+  the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
@@ -294,11 +296,11 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.713, the page's Version 543, from this
-  file at `2fcec43` (2 December): the next merge's BASE. The file is at v0.714 since, unpublished:
-  its date, and the siege battery's retired brief's pointer, which a rename had bent, put back.
+  rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
+  file at `4f296cb` (2 December): the next merge's BASE.
   If another session moved the live page, publish a three-way merge onto it row by row
-  (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
+  (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
+  wrapper the service adds stripped: its first line and its closing tags). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
