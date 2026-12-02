@@ -553,6 +553,53 @@ func test_a_held_forms_own_death_goes_in_place_of_the_models_and_rests() -> void
 		pair[1].free()
 
 
+func test_a_stance_gives_way_to_the_dash_on_the_move_and_keeps_its_armament() -> void:
+	# Ryan, 2 December, of the Macaque's movement: "a bit more of an aggressive stance, feet a bit more off
+	# the ground (toes can skim it) and bigger booster flares from back and ankles". A form may yield joints,
+	# and the body, to the gait while the machine moves (its `yields`): each of the Macaque's stances dashes
+	# as its rest does, keeping its armament (the rifle stays run out), and stood again it is whole. Under
+	# way its feet are clear of the floor but for the toes skimming it, and its boosters burn as plumes.
+	var plumed := {}
+	for pl in MechRig.load_sidecar("macaque").get("plumes", []):
+		plumed[str(pl["part"])] = true
+	assert_true(plumed.has("booster_floor") and plumed.has("calf_booster_floor"), "the pack's boosters and the calves' burn as plumes (%s)" % ", ".join(plumed.keys()))
+	var run := func(rig: MechRig, speed: float, seconds: float) -> void:
+		var t := 0.0
+		while t < seconds:
+			rig.drive(speed, 0.0, 0.0, 1.0 / 60.0)
+			t += 1.0 / 60.0
+	var dashed := {}
+	for name in ["", "offhand_rifle", "offhand_sword", "offhand_shield"]:
+		var pair := _rig_for("macaque")
+		var rig: MechRig = pair[0]
+		var held := {}
+		if not name.is_empty():
+			rig.set_form(name, true)
+			rig.tick(float(rig.forms[name]["duration"]) + 0.2)
+			for jn in ["hip_l", "knee_r", "shoulder_l", "elbow_r"]:
+				held[jn] = (rig.joints[jn] as Node3D).rotation
+		run.call(rig, rig.top_speed, 2.0)
+		var under: String = name if not name.is_empty() else "rest"
+		var r := rig.rest_of(0.01)
+		assert_true(float(r["low"]) > -0.004 and float(r["low"]) < 0.01, "from %s, under way its lowest point skims the floor (%+.2f%%)" % [under, 100.0 * float(r["low"])])
+		for jn in r["touching"]:
+			assert_true(str(jn).begins_with("ankle_"), "from %s, only a foot comes near the floor (%s)" % [under, ", ".join(r["touching"])])
+		var pose := {"body": rig.body.rotation}
+		for jn in ["hip_l", "knee_r", "shoulder_l", "elbow_r", "waist"]:
+			pose[jn] = (rig.joints[jn] as Node3D).rotation
+		if name.is_empty():
+			dashed = pose
+		else:
+			for jn in pose.keys():
+				assert_true((pose[jn] as Vector3).distance_to(dashed[jn]) < 0.002, "%s yields its %s to the dash" % [name, jn])
+		if name == "offhand_rifle":
+			assert_true((rig.joints["rifle_l"] as Node3D).position.distance_to(rig._rest_pos["rifle_l"]) > 0.2, "the rifle stays run out on the move")
+		run.call(rig, 0.0, 1.5)
+		for jn in held.keys():
+			assert_true((rig.joints[jn] as Node3D).rotation.distance_to(held[jn]) < 0.002, "stood again, %s holds its %s" % [name, jn])
+		pair[1].free()
+
+
 func test_a_held_form_lets_go_the_forms_it_releases() -> void:
 	# A form may end others as it is held, as its status ends theirs (the Mole's burrow takes its
 	# drill back: Burrowed lets Drill Out go, so the drill docks as it digs), and letting it go

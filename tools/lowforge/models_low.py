@@ -7965,6 +7965,15 @@ MQ_STANCE_TURN = 1.6   # seconds a stance takes to turn in, and to turn back out
 MQ_STANCE_BODY = (0.5, 0.8)    # the body, the legs, the arms, the waist and the head
 MQ_STANCE_STEP = (0.56, 0.76)  # the stepping foot off the ground
 MQ_STANCE_ARMS = (0.78, 1.0)   # the armament: the rifle run out, the blade or the kite of light lit
+# Its dash, the gait it moves by (Ryan, 2 December, of its movement: "a bit more of an aggressive stance,
+# feet a bit more off the ground (toes can skim it)"): the body's (dx, dy, dz, yaw, pitch, roll), each leg's
+# (hip pitch, yaw and roll, knee, ankle pitch and roll), the waist's and the head's (pitch, yaw, roll) and
+# each arm's pose as MQ_R_AIM's. Low and leaning hard into its travel, the offhand's knee carried high
+# and forward and the other leg trailing out behind, both heels up and the toes pointed, the one behind
+# just clear of the floor; the main gun laid on what is ahead and the offhand up before it at the ready,
+# its forearm forward, so the rifle, the blade or the kite of light leads the way.
+MQ_DASH = {"body": (0.0, -8.0, -2.68, 0.0, -20.0, 0.0), "l": (70.0, 0.0, 0.0, -70.0, -10.0, 0.0), "r": (-20.0, 0.0, 0.0, -10.0, -20.0, 0.0),
+           "waist": (-8.0, 0.0, 0.0), "head": (14.0, 0.0, 0.0), "arm_r": (50.8, -5.3, 3.2, -9.1), "arm_l": (41.2, -33.5, 37.4, 54.4)}
 
 
 def _mq_cs(w, h, c):
@@ -8097,6 +8106,12 @@ def _mq_offhand(b):
 MQ_KNEE = (4.6, 12.6, 2.8, 14.0)   # the knee's drum, its radius and length, and the hub at each end of it, its radius and length
 MQ_KNEE_NECK = 0.15                # the share of the thigh, up from the knee, it draws in over to meet the drum
 MQ_KNEE_POINT = (4.6, 2.4, 11.0, 18.0, 2.0)   # the knee's spike: its root forward of and above the knee, its length, its lean forward of upright and its root's half-width
+# Its boosters burn as plumes, Aphelion's way (the bible's booster row; Ryan, 3 November: "I would apply it to
+# all Aphelion boosters as a rule"), each its reach and its breadth at the mouth, well past its nozzle's
+# (Ryan, 2 December, of its movement: "bigger booster flares from back and ankles"): the pack's pair, and
+# the calves' low on its legs. Full as the boosters burn at eight rests over their own, as they do on
+# the move and in the dash.
+MQ_PLUME = {"pack": (44.0, 12.0), "calf": (32.0, 9.0)}
 
 
 def _mq_leg(b, side):
@@ -8104,7 +8119,7 @@ def _mq_leg(b, side):
     turned as the stance has it, a shin with a red blade down its front, a knee guard with a red spike
     standing up off it, a slim thigh to a dark hip, and a booster on the calf, its nozzle down and back
     at about 45 degrees under a cowl (Ryan, 19 November: "tilted downwards at more of a 45, without the
-    block behind and more of a cowl on top"). The knee is a dark drum standing out past the thigh and
+    block behind and more of a cowl on top"), burning as a plume (MQ_PLUME). The knee is a dark drum standing out past the thigh and
     the shin either side, a hub at each end, and the thigh draws in to it over its last few units, so
     the bent knee shows the drum rather than the thigh's corners through it; the spike rides the shin,
     leaning a little forward of upright off the guard, clear of the thigh at rest and further out as
@@ -8141,6 +8156,7 @@ def _mq_leg(b, side):
             p0 = c0 + Vector((0.0, -4.2, 1.4))
             p1 = p0 + d * 4.8
             _tube(b, tuple(p0), tuple(p1), 2.5, 1.9, 8, "steel.dark", "calf_booster", floor_material="amber.exhaust", floor_depth=3.2, phase=math.pi / 8)
+            b.plume("calf_booster_floor", tuple(p1 - d * 0.6), tuple(d), reach=MQ_PLUME["calf"][0], breadth=MQ_PLUME["calf"][1])   # its flare (MQ_PLUME)
             arch = lambda at, r: [tuple(at + x * (r * math.cos(math.radians(a))) + top * (r * math.sin(math.radians(a)))) for a in (-10.0, 25.0, 60.0, 90.0, 120.0, 155.0, 190.0)]
             r0, r1 = p0 + d * -0.6, p0 + d * 3.6
             rings = [arch(r0, 3.5) + list(reversed(arch(r0, 2.8))), arch(r1, 3.2) + list(reversed(arch(r1, 2.7)))]
@@ -8171,8 +8187,9 @@ def macaque(b):
     and seen only while lit. Four placeholder mounts: the main hand (hp_1), a slim gun on each
     shoulder on its own elevation (hp_2, hp_3) and a small pod on the right side of the helm (hp_4).
     The pack dashes along the ground on two boosters aft, two pairs of wings swept back flat over them
-    ("it's a dash, not a hover"), the calves' boosters down and back: it moves so, skimming on its
-    feet, a walk beside it as a gait option to compare."""
+    ("it's a dash, not a hover"), the calves' boosters down and back, each burning as a plume: it moves
+    so, low and leaning into its travel with its feet clear of the ground (MQ_DASH), a walk beside it
+    as a gait option to compare."""
     legs = {side: _mq_leg(b, side) for side in ("l", "r")}
     # The pelvis: the dark frame, a small plate with a red line down it in front, a tasset over
     # each hip, a plate behind, a belt.
@@ -8249,6 +8266,7 @@ def macaque(b):
         _tube(b, (s * 3.4, -10.5, 72.5), (s * 3.4, -18.6, 72.5), 2.8, 2.1, 8, "steel.dark", "booster", floor_material="amber.exhaust", floor_depth=5.0,
               phase=math.pi / 8)
         _tube(b, (s * 3.4, -18.2, 72.5), (s * 3.4, -19.0, 72.5), 3.2, 2.1, 8, "amber.engine", "booster_rim", floor=False, phase=math.pi / 8)
+        b.plume("booster_floor", (s * 3.4, -18.0, 72.5), (0.0, -1.0, 0.0), reach=MQ_PLUME["pack"][0], breadth=MQ_PLUME["pack"][1])   # its flare (MQ_PLUME)
         for jn, z_root, tip, chord_root, chord_tip, label in (("wing_" + side, 76.0, (16.5, -20.5, 78.0), 9.0, 4.6, "pack_wing"),
                                                               ("vane_" + side, 68.5, (14.5, -18.5, 65.0), 7.5, 3.8, "pack_vane")):
             root = (s * 5.2, -7.4 - chord_root / 2.0, z_root)
@@ -8303,7 +8321,9 @@ def _mq_stance(b, name, limbs, more, glow, releases):
     tracks.update(more)
     a0, a1 = MQ_STANCE_ARMS
     lights = [(parts, [(at(a0), 0.0), (at(a0 + 0.3 * (a1 - a0)), steady), (D, steady)]) for parts, steady in glow]
-    b.form(name, D, tracks, glow=lights, body=body, releases=releases)
+    # On the move it dashes as at rest (its gait, MQ_DASH), the stance giving way to it all but the
+    # armament (`more`, and the light): the rifle stays run out, the blade and the kite lit.
+    b.form(name, D, tracks, glow=lights, body=body, releases=releases, yields=[jn for jn in tracks if jn not in more] + ["body"])
 
 
 def _mq_over(limbs, name, body, until):
@@ -8529,24 +8549,33 @@ def _macaque_motion(b, legs):
     for name in names:
         _mq_stance(b, name, limbs, more.get(name, {}), lights[name], [f for f in names if f != name])   # one armament at a time, the hangar's toggles and the debug switch too
         _mq_stance_acts(b, name, limbs)
-    # The boosters and the beams bloom (MechRig's halos); the beams are made of light.
+    # The beams bloom (MechRig's halos), and the boosters too where their plumes are off (RIFTGATE_PLUME=off);
+    # the beams are made of light.
     b.halo = ["booster_floor", "calf_booster_floor", ("blade_l", 1.5), "shield_l"]
     b.beams = ["blade_l", "shield_l"]
-    # It moves by the dash (Ryan, 16 November: "boost forward, not up - it's a dash, not a hover"):
-    # skimming on its feet in a crouch, leaning into its travel, the main gun up and the offhand swept
-    # back, the wings spread, every booster lit, the torso swaying a little over its feet as it goes;
-    # a walk beside it to compare (b.gait_option).
-    skim, _ = _planted(feet, [(0.0, 0.0, -3.0, -8.0), (1.0, 0.0, -3.0, -8.0)])
-    hold = {jn: keys[-1][1] for jn, keys in skim.items()}
-    hold.update({"shoulder_r": (10.0, 0.0, 0.0), "elbow_r": -8.0, "shoulder_l": (-24.0, 0.0, 6.0), "elbow_l": 28.0,
-                 "wing_l": 18.0, "wing_r": -18.0, "vane_l": 14.0, "vane_r": -14.0})
+    # It moves by the dash (Ryan, 16 November: "boost forward, not up - it's a dash, not a hover"; 2
+    # December: "a bit more of an aggressive stance, feet a bit more off the ground (toes can skim it) and
+    # bigger booster flares from back and ankles"): low and leaning hard into its travel on its boosters
+    # (MQ_DASH), its feet clear of the ground with the toes pointed, the one behind skimming it, the main
+    # gun laid ahead and the offhand at the ready, the wings spread and every booster flaring (MQ_PLUME);
+    # its weight bobbing a little over the boosters, the knee ahead riding with it and the torso swaying as
+    # it goes. A held stance gives it all but its armament (the forms' yields). A walk beside it to
+    # compare (b.gait_option).
+    hold = {"waist": MQ_DASH["waist"], "head": MQ_DASH["head"], "wing_l": 22.0, "wing_r": -22.0, "vane_l": 18.0, "vane_r": -18.0}
+    for side in ("l", "r"):
+        q = MQ_DASH[side]
+        hold.update({"hip_" + side: q[:3], "knee_" + side: q[3], "ankle_" + side: (q[4], 0.0, q[5]),
+                     "shoulder_" + side: MQ_DASH["arm_" + side][:3], "elbow_" + side: MQ_DASH["arm_" + side][3]})
     walk, walk_body, stride = _plant([dict(f, phase=0.0 if f["hip"] == "hip_l" else 0.5) for f in feet], sweep=26.0, lift=7.0, crouch=0.5, dip=1.2, nod=0.8)
     walk["shoulder_l"] = (_swing(8.0, 0.5), 0.0)
     walk["shoulder_r"] = (_swing(5.0, 0.0), 0.0)
     b.gait_option("walk", stride=stride, tracks=walk, hold={"elbow_l": 10.0}, body=walk_body, ease="linear")
-    b.gait(stride=90.0, hold=hold, tracks={"waist": [(0.0, 0.0, 3.0, 1.0), (0.5, 0.0, -3.0, -1.0), (1.0, 0.0, 3.0, 1.0)]},
-           body_hold=(0.0, 0.0, -3.0, 0.0, -8.0, 0.0), body=[(0.0, 0.0, 0.0, 0.0), (0.5, 0.0, 0.0, 0.6), (1.0, 0.0, 0.0, 0.0)],
-           glow={"parts": ["booster_floor", "booster_rim", "calf_booster_floor"], "k": 7.0}, rock=4.0)
+    b.gait(stride=90.0, hold=hold, tracks={"waist": [(0.0, 0.0, 3.0, 1.0), (0.5, 0.0, -3.0, -1.0), (1.0, 0.0, 3.0, 1.0)],
+                                           "hip_l": [(0.0, 0.0, 0.0, 0.0), (0.5, 3.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)],
+                                           "knee_l": [(0.0, 0.0), (0.5, -4.0), (1.0, 0.0)]},
+           body_hold=MQ_DASH["body"], body=[(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (0.25, 0.0, 0.0, -0.3, 0.0, -0.5, 0.8), (0.5, 0.0, 0.0, -0.6, 0.0, -1.0, 0.0),
+                                             (0.75, 0.0, 0.0, -0.3, 0.0, -0.5, -0.8), (1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)],
+           glow={"parts": ["booster_floor", "booster_rim", "calf_booster_floor"], "k": 10.0}, rock=4.0)
     b.move(slide=0.25, bank=8.0, accel=0.7, heft=0.14)
     # Its death: it takes a knee (_mq_death), from whichever stance it holds as it is lost (each stance's
     # own death) or from its rest.

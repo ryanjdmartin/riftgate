@@ -637,7 +637,8 @@ class Rig {
     const hang = (f.hang || []).filter(jn => this.joints[jn]);
     const plant = [];   // [joint, from, to]: a foot that stays where it stands over that stretch of a death (MechRig._form_entry)
     for (const p of f.plant || []) { const row = Array.isArray(p) ? p : [p]; if (row.length && this.joints[row[0]]) plant.push([String(row[0]), row.length > 1 ? +row[1] : 0, row.length > 2 ? +row[2] : duration]); }
-    const entry = {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String)};
+    const yields = new Set((f.yields || []).map(jn => jn === "body" ? "@body" : String(jn)));   // what it gives up to the gait as the machine moves (MechRig._form_entry)
+    const entry = {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String), yields};
     if (f.death && Object.keys(f.death).length) entry.death = this.formEntry(f.death);   // a death of the form's own (the Macaque's stances), played in place of the model's when lost holding it (MechRig._form_entry)
     return entry;
   }
@@ -747,19 +748,23 @@ class Rig {
   }
   formsApply() {   // MechRig._forms_apply: what every form adds where its turn stands; true when all are settled
     this.formRot = {}; this.formSlide = {}; this.formBodyRot = v3(); this.formBodySlide = v3();
+    this.yieldRot = {}; this.yieldSlide = {}; this.yieldBodyRot = v3(); this.yieldBodySlide = v3();   // the share yielded to the gait (MechRig._forms_apply)
     let settled = true;
     for (const [name, f] of Object.entries(this.forms)) {
       const t = this.formT[name];
       if (t !== (this.formOn[name] ? f.duration : 0)) settled = false;
+      const ys = f.yields || new Set();
       for (const [jn, c] of Object.entries(f.curves)) {
         const v = curveAt(c, t);
         if (jn === "@body") {
           this.formBodySlide = add3(this.formBodySlide, v3(v[0], v[1], v[2]));
           if (v.length >= 6) this.formBodyRot = add3(this.formBodyRot, v3(v[4], v[3], v[5]));   // authored (yaw, pitch, roll)
+          if (ys.has(jn)) { this.yieldBodySlide = add3(this.yieldBodySlide, v3(v[0], v[1], v[2])); if (v.length >= 6) this.yieldBodyRot = add3(this.yieldBodyRot, v3(v[4], v[3], v[5])); }
           continue;
         }
         this.formRot[jn] = add3(this.formRot[jn] || v3(), v3(v[0], v[1], v[2]));
         if (v.length >= 6) this.formSlide[jn] = add3(this.formSlide[jn] || v3(), v3(v[3], v[4], v[5]));
+        if (ys.has(jn)) { this.yieldRot[jn] = add3(this.yieldRot[jn] || v3(), v3(v[0], v[1], v[2])); if (v.length >= 6) this.yieldSlide[jn] = add3(this.yieldSlide[jn] || v3(), v3(v[3], v[4], v[5])); }
       }
       const k = t / f.duration;
       if (!this.dead) for (const [m, base, gk] of f.glow) this.lightTo(m, base, 1 + gk * k);   // a lost machine's lights are its gutter's (MechRig._forms_apply)
@@ -1586,19 +1591,21 @@ class Rig {
   }
   pose() {
     for (const [name, j] of Object.entries(this.joints)) {
-      let deg = add3(add3(this.actRot[name] || v3(), this.gaitRot[name] || v3()), this.formRot[name] || v3()), kick = v3();
+      const give = -(this.blend || 0);   // a form gives the gait what it yields as the gait comes in (MechRig._pose)
+      let deg = add3(add3(add3(this.actRot[name] || v3(), this.gaitRot[name] || v3()), this.formRot[name] || v3()), mul3((this.yieldRot || {})[name] || v3(), give)), kick = v3();
       for (const st of this.strikes) if (st.joint === name) { deg = add3(deg, mul3(st.vec, Rig.envelope(st))); if (st.slide) kick = add3(kick, mul3(st.slide, Rig.envelope(st))); }
       if (this.aimAt && this.aimAt.joint === name) deg = add3(deg, v3(0, this.aimAt.deg * this.aimEnvelope(), 0));
       deg = clampDegrees(deg, this.meta[name].limits);
       if (name in this.spun) { const k = ["x", "y", "z"][AXES.indexOf(this.meta[name].axis)]; deg = {...deg, [k]: deg[k] + this.spun[name]}; }
       const r = this.rest[name], e = eulerOf(deg);
       j.rotation.set(r.x + e.x, r.y + e.y, r.z + e.z, "YXZ");
-      const o = offsetOf(add3(add3(add3(this.actSlide[name] || v3(), this.gaitSlide[name] || v3()), this.formSlide[name] || v3()), kick)), p = this.restPos[name];
+      const o = offsetOf(add3(add3(add3(add3(this.actSlide[name] || v3(), this.gaitSlide[name] || v3()), this.formSlide[name] || v3()), mul3((this.yieldSlide || {})[name] || v3(), give)), kick)), p = this.restPos[name];
       j.position.set(p.x + o.x, p.y + o.y, p.z + o.z);
     }
     const turn = this.aimAt && this.aimAt.joint === "@body" ? v3(0, this.aimAt.deg * this.aimEnvelope(), 0) : v3();
-    let bo = offsetOf(add3(add3(this.bodyActSlide, this.bodyMoveSlide), this.formBodySlide));
-    const be = eulerOf(add3(add3(add3(this.bodyActRot, this.bodyMoveRot), this.formBodyRot), turn));
+    const yb = -(this.blend || 0);
+    let bo = offsetOf(add3(add3(add3(this.bodyActSlide, this.bodyMoveSlide), this.formBodySlide), mul3(this.yieldBodySlide || v3(), yb)));
+    const be = eulerOf(add3(add3(add3(add3(this.bodyActRot, this.bodyMoveRot), this.formBodyRot), mul3(this.yieldBodyRot || v3(), yb)), turn));
     let rock = v3();
     for (const st of this.strikes) if (st.joint === "@body") { const k = Rig.envelope(st); bo = {x: bo.x + st.recoil.x * k, y: bo.y + st.recoil.y * k, z: bo.z + st.recoil.z * k}; rock = add3(rock, mul3(st.vec, k)); }
     const re = eulerOf(add3(rock, v3(impactRock(this.impact ?? -1), 0, 0)));   // a jolt's nose rocking up, and a death's landing rocking it (MechRig._pose)
