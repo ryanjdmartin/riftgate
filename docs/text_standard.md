@@ -2,12 +2,14 @@
 
 Ryan's standard for the text that tells the player how the game works (17 to 24 November): a
 term's tip and the keywords list, a component's readout and codex rows, a Sprite move's lines,
-passives and module rules, the chips. Lore and flavour quotes are his and follow no rule here.
-Read this before drafting or changing any of that text; `docs/voice.md` holds what he has signed
-as his own, to write beside. A rule tagged *settled* is his. An untagged rule is Claude's lean,
-which the text follows until he marks it on the terminology page (`docs/status.md`, Pages). The
-questions still open and the names waiting on his pick are `docs/terminology_proposal.md`,
-section 4. `tests/test_terms.gd` holds every tip to the mechanical parts.
+passives and module rules, the chips, the battle log and the map's readout. Lore and flavour
+quotes are his and follow no rule here. Read this before drafting or changing any of that text;
+`docs/voice.md` holds what he has signed as his own, to write beside. A rule tagged *settled* is
+his, and every rule here is. An untagged rule is Claude's lean, which the text follows until he
+marks it (`tools/pages/terminology_marks_page.py` builds a page for his marks). The pass that
+wrote the standard, its counts and its settled calls are in git (`git show
+0a5b913:docs/terminology_proposal.md`). `tests/test_terms.gd` holds every tip to the mechanical
+parts.
 
 ## 1. A tip at a glance
 

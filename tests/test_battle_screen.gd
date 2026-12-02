@@ -636,6 +636,195 @@ func test_the_engage_light_falls_on_the_packs_the_engine_lets_it_fight() -> void
 	assert_true(s._map.may_fight.is_valid(), "the screen hands the map the engine's rule")
 
 
+## Dismissing the readout clears the pack looked at with its hex, so the map draws its fight marks
+## no longer (the battle screen audit, Bug 4: the pack was kept in a variable of its own, cleared
+## apart from the hex, and the marks stayed after the panel was gone).
+func test_dismissing_the_readout_clears_the_pack_looked_at_and_its_fight() -> void:
+	var s := _screen()
+	var b := s.battle
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, b.mechs()[0])
+	s._on_hex_tapped(sq.pos)
+	assert_eq(s._inspected_pack(), sq, "the pack looked at is the one on the inspected hex")
+	assert_false(s._fight_preview().is_empty(), "its fight is shown")
+	assert_true(s._details.visible, "in the readout")
+	s._dismiss_readout()
+	assert_false(s._details.visible, "dismissed")
+	assert_true(s._inspected_pack() == null, "nothing looked at")
+	assert_true(s._fight_preview().is_empty(), "and no fight shown")
+	s.free()
+
+
+## A refused order flashes what stopped it over the pack tapped, and the readout writes no notice
+## (Ryan, 2 December: "Red text, with a red box around it but no background, so it's fairly subtle,
+## that flashes briefly above the invalid selection"; "It's not the panels job to give error
+## feedback, it shows information"): out of reach, and a pack refused while a catch waits.
+func test_a_refused_order_flashes_over_the_pack_and_writes_no_notice() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var far: Unit = null
+	for sq in b.field.packs():
+		if Hex.distance(sq.pos, m.pos) > m.attack_range + m.movespeed + 3:
+			far = sq
+	assert_true(far != null, "a pack out of its reach")
+	s._select(m)
+	s._order_attack(m, far, [])
+	assert_eq(s._map._flashes.size(), 1, "one flash")
+	assert_eq(str(s._map._flashes[0]["text"]), Templates.say("map.refuse_reach", {"n": m.attack_range}), "its words say out of reach and the range")
+	assert_eq(s._map._flashes[0]["hex"], far.pos, "over the pack tapped")
+	assert_false(s._details.visible, "the readout shows no notice")
+	assert_true(s._map.selected == null, "and the plan in hand is let go (22 November)")
+	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
+	var m2: Unit = b.mechs()[1]
+	_engage(b, hunter, m)
+	_engage(b, other, m2)
+	hunter.behaviour = "hunt"
+	hunter.prey = m.id
+	b._new_turn()
+	assert_false(b.forced.is_empty(), "a catch waits")
+	s._order_attack(m2, other, [])
+	assert_eq(s._map._flashes.size(), 2, "a second flash")
+	assert_eq(str(s._map._flashes[1]["text"]), Templates.say("map.refuse_catch"), "the hunter's fight comes first")
+	assert_false(s._details.visible, "and no notice")
+	var pip := BattleMapView.threat_pip(Vector2(10.0, 10.0), 4.0)
+	assert_eq(pip.size(), 3, "a threat pip is a triangle")
+	assert_true(pip[0].y < pip[1].y and pip[0].y < pip[2].y, "point up: a warning's shape (Ryan, 2 December: something that better represents threat)")
+	s.free()
+
+
+## A wreck is selectable as a cache is (Ryan, 2 December: "like how a cache is, where it still
+## describes the hex"): a tap on its hex lights it and reads the machine it was, that it holds the
+## hex, then the ground.
+func test_a_tap_on_a_wreck_describes_it_and_the_ground() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[2]
+	var h := m.pos
+	b.field.units.erase(m)
+	b.field.wrecks.append(m)
+	s._on_hex_tapped(h)
+	var lines: Array = s._details_entry.lines
+	assert_eq(str(lines[0]["text"]), m.display_name.to_upper(), "the machine it was")
+	assert_eq(str(lines[0]["type"]), Templates.say("map.wreck"), "as a wreck")
+	assert_eq(EntryReadout.line_text(lines[1]), Templates.say("map.wreck_holds"), "it holds the hex")
+	assert_true(lines.size() > 2, "then the ground's lines")
+	assert_eq(s._map.inspected, h, "the hex lit")
+	s.free()
+
+
+## The top bar's gauges ease to their numbers with a highlight while they move (Ryan, 2 December:
+## "The rupture and rift meters also need to have animated increases with highlights when they
+## rise"), and the gate's bar stands through the round until each strike is shown, falling by that
+## hit as it is ("the wall HP bar at the top flashes or something to show the damage being taken").
+func test_the_gauges_ease_and_the_gate_falls_as_each_strike_is_shown() -> void:
+	var s := _screen()
+	var b := s.battle
+	var top: TopBar = s._top
+	top._process(0.0)
+	var before := b.field.gate_hp
+	assert_eq(top.shown("gate"), float(before), "first sight: the bar reads the battle, no animation")
+	top.hold()
+	b.field.gate_hp -= 7   # the engine's turn resolves a strike
+	top._process(0.1)
+	assert_eq(top.shown("gate"), float(before), "held: the bar stands until the strike is shown")
+	top.strike(7)
+	assert_true(top._flash.has("gate"), "the gauge flashes with the strike")
+	top._process(0.1)
+	var mid := top.shown("gate")
+	assert_true(mid < float(before) and mid > float(before - 7), "it eases down (%0.2f)" % mid)
+	assert_true(top.rising("gate"), "lit while it moves")
+	for i in range(40):
+		top._process(0.1)
+	assert_eq(top.shown("gate"), float(before - 7), "and arrives at what the strike took")
+	assert_false(top.rising("gate"), "the highlight gone once it has settled")
+	top.release()
+	b.field.rift_pressure += 1
+	top._process(0.05)
+	var p := top.shown("pressure")
+	assert_true(p > float(b.field.rift_pressure - 1) and p < float(b.field.rift_pressure), "a rise eases up (%0.2f)" % p)
+	assert_true(top.rising("pressure"), "with its highlight")
+	# The strikes the round shows: each pack whose walk strikes, its hit and the wall hex nearest it.
+	var sq: Unit = b.field.packs()[0]
+	var apron := Hex.offset_to_axial(Hex.axial_to_offset(b.field.map.gate).x, b.field.apron_row())
+	var w := Battlefield.Walk.new()
+	w.end = apron
+	w.strikes = true
+	var quiet := Battlefield.Walk.new()
+	quiet.end = b.field.packs()[1].pos
+	var strikes := b.field.strikes_of({sq.id: w, b.field.packs()[1].id: quiet})
+	assert_eq(strikes.size(), 1, "the striker alone")
+	assert_eq(int(strikes[0]["id"]), sq.id, "by id")
+	assert_eq(int(strikes[0]["hit"]), Battlefield.strike_of(sq), "its hit as the engine deals it")
+	assert_true((b.field.map.gate_hexes + b.field.map.wall_hexes).has(strikes[0]["at"]), "on a wall hex")
+	assert_true(Hex.distance(strikes[0]["at"], apron) <= 1, "the one nearest where it stands")
+	# A strike shown on the map bursts on its hex and tells the screen, whose gauge falls by it.
+	top.hold()
+	var held := top._held_gate
+	s._map._show_strike(strikes[0])
+	assert_eq(s._map._strike_marks.size(), 1, "the burst on the wall hex")
+	assert_eq(s._map._strike_marks[0]["at"], strikes[0]["at"], "where it hit")
+	assert_eq(top._held_gate, held - int(strikes[0]["hit"]), "the gauge falls by the hit shown")
+	assert_eq(s._strikes_shown, 1, "the screen counted it")
+	s.free()
+
+
+## A team wipe ends the battle on its loss display, the gate's gauge up whole and the horde's one
+## unopposed strike falling off it (Ryan, 2 December: "show a loss display, bring the walls health
+## up on screen, and animate the health reducing by some amount that slightly scales with
+## convergence"): the same toll the campaign takes (Campaign.wipe_toll).
+func test_a_wipe_shows_the_loss_display_with_the_gate_falling_by_the_toll() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	var gate := f.gate_hp
+	for u in b.mechs().duplicate():
+		f.units.erase(u)
+	b._check_outcome()
+	assert_eq(b.outcome, Battle.Outcome.WRECKED, "a wipe")
+	var toll := Campaign.wipe_toll(f.gate_hp_max, b.ramp)
+	s._show_outcome()
+	assert_true(s._overlay.visible and s._overlay_gate.visible, "the loss display with the gate's gauge")
+	assert_true(s._overlay_text.text.contains("-%d" % toll), "the strike's number in its words: %s" % s._overlay_text.text)
+	assert_eq(f.gate_hp, gate, "the battle's own gate is untouched: the campaign takes the toll as it banks the battle")
+	s._overlay_gate._process(0.0)
+	assert_eq(s._overlay_gate._held_gate, gate - toll, "the gauge's goal is the gate less the toll")
+	for i in range(40):
+		s._overlay_gate._process(0.1)
+	assert_eq(s._overlay_gate.shown("gate"), float(gate - toll), "and the bar has fallen to it")
+	s.free()
+
+
+## The readout carries a small picture of the hex it is about on its title (Ryan, 2 December: "could
+## we put an image of the selected hex, small, an approximation or generic representation even, in
+## the info panel?"): the ground in the map's colour, a pack's picture, a wreck's dimmed, a cache's chest.
+func test_the_readout_carries_the_hexs_picture_on_its_title() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	var sq: Unit = f.packs()[0]
+	s._on_hex_tapped(sq.pos)
+	var line: Dictionary = s._details_entry.lines[0]
+	assert_eq(str(line["style"]), "title", "the title carries it")
+	assert_true(line.has("hex"), "a hex on it")
+	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[sq.pos])], "the ground in the map's colour")
+	assert_eq(line["hex"]["picture"], BattleMapView.foe_picture(sq), "the pack's picture on it")
+	assert_eq(s._details_entry._hexes.size(), 1, "laid out once")
+	assert_true((s._details_entry._hexes[0]["rect"] as Rect2).size.x == EntryReadout.HEX_SWATCH, "at the swatch's size")
+	var m: Unit = b.mechs()[2]
+	var h := m.pos
+	f.units.erase(m)
+	f.wrecks.append(m)
+	s._on_hex_tapped(h)
+	assert_true(bool(s._details_entry.lines[0]["hex"]["dim"]), "a wreck's picture dimmed")
+	var cache: Dictionary = f.caches[0] if not f.caches.is_empty() else {}
+	if not cache.is_empty() and f.unit_at(cache["pos"]) == null:
+		s._on_hex_tapped(cache["pos"])
+		assert_eq(int(s._details_entry.lines[0]["hex"]["chest"]), int(cache["tier"]), "a cache's chest")
+	s.free()
+
+
 ## The board counts the packs and nothing of what they hold (Ryan, 2 December, of the HOSTILES
 ## total and the inspected pack's segments: "Both go"): a pack's formation says it.
 func test_the_board_counts_packs_and_no_hostiles() -> void:
@@ -1039,9 +1228,6 @@ func test_the_ground_and_a_refusal_read_as_lines() -> void:
 	var rough := BattleScreen.ground_lines(BattleMap.Terrain.ROUGH)
 	assert_eq(EntryReadout.line_text(rough[1]), Templates.say("map.ground_cross", {"ways": Templates.say("map.every_frame") + ", " + packs}), "rough is ground to every Frame and every pack")
 	assert_eq(rough.size(), 2, "no winged line where a winged pack crosses as the rest do")
-	s._show_details(BattleScreen.notice_lines(Templates.say("map.notice_reach_title"), "It cannot get there"))
-	assert_eq(str(s._details_entry.lines[0]["text"]), Templates.say("map.notice_reach_title").to_upper(), "a refusal's title")
-	assert_true(s._details.visible, "shown in the readout")
 	s.free()
 
 

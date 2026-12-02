@@ -115,8 +115,8 @@ var plans: int = 0               # the planner's decisions that weighed more tha
 var plan_changes: int = 0        # of those, the ones where it spent otherwise than the greedy would
 var actions_bought: int = 0      # an ally's action bought with the team's rerolls (the Immelmann Booster, 30 October)
 var banked: int = 0              # rerolls the bank carried as each turn ended, summed (Maverick's Playbook, 30 October)
-var gate_free: int = 0           # spends a once-a-round gate made Rapid (the Needletail's, 3 November)
-var paints: int = 0              # Expose spends on a foe (the Needletail's Fovea Designator)
+var gate_free: int = 0           # spends a once-a-round gate made Rapid (the Swift's, 3 November)
+var paints: int = 0              # Expose spends on a foe (the Swift's Fovea Designator)
 var paints_cashed: int = 0       # of those, the ones an ally's Direct weapon spend cashed while the foe stood Exposed
 var _painted: Dictionary = {}    # foe -> the machine whose Expose stands on it, uncashed
 
@@ -206,7 +206,7 @@ func play_round(sk: Skirmish, rerolls: bool = true) -> void:
 			var ms: Skirmish.MechState = sk.mechs[i]
 			if not ms.alive() or ms.assigned or held.has(i):
 				continue
-			# Its second spend the reboot (the Needletail's): one it owed, or one its spend made it want.
+			# Its second spend the reboot (the Swift's): one it owed, or one its spend made it want.
 			if _reboots_second(sk, i):
 				_reboot(sk, i)
 				continue
@@ -268,7 +268,7 @@ func play_round(sk: Skirmish, rerolls: bool = true) -> void:
 ## machines that owe one give their turn before any die is spent.
 ## A first cut, no weighing against the spend it gives up, so the runners still play a fight under
 ## the rule and its reads are a floor: a bot that reads the foes' picks reboots where no blow would
-## cost it a shield worth keeping. A machine that may reboot after an action (the Needletail's,
+## cost it a shield worth keeping. A machine that may reboot after an action (the Swift's,
 ## Skirmish.can_reboot) spends first where it has a spend worth making, and owes the reboot after
 ## it (_owed): the vent takes that spend's heat with the rest.
 func _reboot_first(sk: Skirmish) -> void:
@@ -325,7 +325,7 @@ func _vents_after(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 func _reboots_second(sk: Skirmish, i: int) -> bool:
 	var ms: Skirmish.MechState = sk.mechs[i]
 	if ms.spends == 0 or not sk.can_reboot(i):
-		return false   # a reboot after its action (the Needletail's), its die done or not
+		return false   # a reboot after its action (the Swift's), its die done or not
 	return _owed.has(i) or _wants_reboot(sk, ms)
 
 
@@ -633,7 +633,7 @@ func _blind_round(sk: Skirmish) -> void:
 			var ms: Skirmish.MechState = sk.mechs[i]
 			if not ms.alive() or ms.assigned or held.has(i):
 				continue
-			if _reboots_second(sk, i):   # its second spend the reboot (the Needletail's), as the greedy's loop
+			if _reboots_second(sk, i):   # its second spend the reboot (the Swift's), as the greedy's loop
 				_reboot(sk, i)
 				spent_one = true
 				break
@@ -808,7 +808,7 @@ func coating_worth(sk: Skirmish, ms: Skirmish.MechState, sid: String) -> float:
 func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) -> float:
 	var real := f
 	f = sk.entry_in_use(ms, f, target)   # as the spend makes it over this foe: its passives, its last use's carry, its lone-target strikes (Skirmish.entry_in_use)
-	var quick := not f.acts_again() and second_action(sk, ms, real)   # its machine's second action this round (the Needletail's), none where the use acts again of its own, a carried Rapid included
+	var quick := not f.acts_again() and second_action(sk, ms, real)   # its machine's second action this round (the Swift's), none where the use acts again of its own, a carried Rapid included
 	var field := f.reach == Face.Reach.EVERY_FOE   # it targets the field: no foe takes an aimed strike (24 November)
 	var outcomes := damage_outcomes(sk, ms, f, target, Skirmish.AREA_ALL if field else -1)
 	var mean := _mean(outcomes)
@@ -1018,7 +1018,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		# would regain turns of the blows coming, at the odds of the kill.
 		score += p_kill * shield_score(sk, ms, ms.unit.shield_max - ms.unit.shield, ms)
 	if quick:
-		# The Needletail's two things a round: its first spend turns the die to the other kind
+		# The Swift's two things a round: its first spend turns the die to the other kind
 		# and the machine acts again, about the die's own average blow.
 		score += ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)
 	score += rapid_worth(ms, f, quick)   # a plain Rapid entry's action again (4 November)
@@ -1482,7 +1482,7 @@ func heat_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
 ## heat the Puffin's pull takes onto it or its dump passes onto an ally (19 November).
 func heat_cost_of(sk: Skirmish, ms: Skirmish.MechState, added: int) -> float:
 	if _vents_after(sk, ms):
-		return 0.0   # a spend before the reboot it owes as its second (the Needletail's): the vent takes its heat
+		return 0.0   # a spend before the reboot it owes as its second (the Swift's): the vent takes its heat
 	var fc := sk.forecast(ms)
 	var over := maxi(0, int(fc["heat_end"]) + added - ms.heat_max)
 	var burn := (over - int(fc["overheat"])) * Skirmish.overheat_scale   # the hull the added excess burns
@@ -1906,7 +1906,7 @@ static func _rolled_faces(ms: Skirmish.MechState) -> Array:
 	return out
 
 
-## The entries a folded die's Changeover raises: the battery down, its roll's landing.
+## The entries a folded die's Changeover swaps to: the Carriage stowed, its roll's landing.
 static func _stowed_faces(ms: Skirmish.MechState) -> Array:
 	var out: Array = []
 	for i in Effects.stowed_entries(ms.unit, ms.die):
@@ -2107,7 +2107,7 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 					# the ally's action it could still buy once an ally has spent is given up.
 					score -= action_ahead(sk, ms, f)
 			if second_action(sk, ms, f):
-				score += ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)   # the Needletail's two things a round: the die turns and it acts again
+				score += ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)   # the Swift's two things a round: the die turns and it acts again
 			if who == ms:
 				score += seal_score(sk, ms)   # a buff on itself seals a machine with a seal (the Polar Bear's Lockdown)
 			elif not f.passes_heat:
@@ -2167,7 +2167,7 @@ func dump_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState, f
 
 
 ## Does this spend leave its machine a second action by its own rule (Effects.one_of_each, the
-## Needletail's Quick-turn Avionics Relay): its die turning to the other kind once it is out? A
+## Swift's Quick-turn Avionics Relay): its die turning to the other kind once it is out? A
 ## spend that acts again of its own (Rapid or Instant) keeps the turn for the next, so it reads as none here.
 func second_action(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> bool:
 	return f != null and not f.acts_again() and not sk.turn_entries(ms, f).is_empty()
@@ -2177,7 +2177,7 @@ func second_action(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> bool:
 ## doesn't value rapid property, it probably should be fixed"; Instant, 12 November): spent, the
 ## die rolls again, never onto the entry just spent for Rapid and itself included for Instant, and
 ## its machine acts again, about the die's own average blow, read plainly so the scorer never asks
-## itself (as the reset gun's and the Horn's are). Nothing for a spend the Needletail's turn
+## itself (as the reset gun's and the Horn's are). Nothing for a spend the Swift's turn
 ## follows (`quick`, valued as its own), nor on a stepping die, whose cycle plan reads the chamber its
 ## action again lands on (cycle_chain: a step, or the Negentropy Spinner's count). The bot had valued none, so the
 ## Laminar Deflector, the Pulse Vacillator, the Cryo Flinger, the Musk Ox's Quick Reload and the
@@ -2186,7 +2186,7 @@ static func rapid_worth(ms: Skirmish.MechState, f: Face, quick: bool) -> float:
 	if f == null or quick or not f.acts_again() or Effects.steps_die(ms.unit):
 		return 0.0
 	if f.turns_die and Effects.folds_die(ms.unit) > 0:
-		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands on the battery it raises
+		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to
 	return ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)
 
 
@@ -3581,7 +3581,7 @@ static func _marks_worth(marked: Foe, sk: Skirmish) -> float:
 	return worth
 
 
-## What a spend about to go out means for the Needletail's tallies (3 November): whether its
+## What a spend about to go out means for the Swift's tallies (3 November): whether its
 ## die turns after it for a second action, whether it paints (an Expose on a foe), and whether it cashes a paint
 ## (a Direct weapon spend by another machine on a foe standing Exposed by one).
 func _paint_marks(sk: Skirmish, ms: Skirmish.MechState, f: Face, target) -> Dictionary:

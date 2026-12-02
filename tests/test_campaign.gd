@@ -461,21 +461,31 @@ func test_a_fallen_gate_loses_the_city_and_the_battles_salvage() -> void:
 	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - Campaign.DRAIN * c.fallen_count(), "its horde drains the capital")
 
 
+## A team wipe is one unopposed strike on the gate, a share of its integrity and more a point of
+## Convergence (Ryan, 2 December: "animate the health reducing by some amount that slightly scales
+## with convergence"; Campaign.wipe_toll), and the city holds wounded above zero. Until 2 December
+## the horde walked six more phases against the empty field.
 func test_a_wipe_lets_the_horde_strike_and_the_city_holds_wounded() -> void:
+	assert_eq(Campaign.wipe_toll(100, 0), 100 / Campaign.WIPE_SHARE, "a share of the gate at Convergence 0")
+	assert_eq(Campaign.wipe_toll(100, 4), 100 / Campaign.WIPE_SHARE + 4 * Campaign.WIPE_PER_CONVERGENCE, "and more a point of Convergence")
 	var c := _run()
 	var front := str(c.fronts()[0])
 	var b := _battle(c)
 	quiet_start(b)
-	_thin(b)   # one pack left to walk on the wall, so the wipe's strikes wound the gate and leave it standing
+	_thin(b)
 	for u in b.mechs():
 		_wreck(b, u)
 	b.foes_killed = 4
 	b.menace_killed = 200
 	var gate := b.field.gate_hp
+	var phase := b.field.phase
 	_end(b, Battle.Outcome.WRECKED)
 	var r := c.finish_battle()
 	assert_true(r["wiped"], "a wipe")
-	assert_true(b.field.gate_hp < gate and b.field.gate_hp > 0, "the horde struck the gate and it stands: %d of %d" % [b.field.gate_hp, gate])
+	assert_eq(int(r["wipe_toll"]), Campaign.wipe_toll(b.field.gate_hp_max, b.ramp), "the toll reported, the battle's Convergence its ramp")
+	assert_eq(b.field.gate_hp, gate - int(r["wipe_toll"]), "the horde struck the gate once, unopposed, for the toll")
+	assert_true(b.field.gate_hp > 0, "and it stands: %d of %d" % [b.field.gate_hp, gate])
+	assert_eq(b.field.phase, phase, "no phase played against the empty field")
 	assert_eq(r["result"], "held", "the gate held the strikes")
 	assert_true(not c.cities[front].fallen, "the city stands")
 	assert_true(not c.cities[front].rift.is_empty(), "its rift stays open")

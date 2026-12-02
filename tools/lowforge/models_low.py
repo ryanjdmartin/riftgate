@@ -8372,7 +8372,7 @@ def _chine_section(z0, z1, w, c, cx=0.0, belly=0.6):
 # on forward-swept wings with a V tail; the Buzzard a broad plank of wing, tailless, its nacelles
 # on its shoulders; the Puffin a blunt hull on stubs and two giant boosters; the Lammergeier,
 # then unbuilt, a flying wing since 28 October. So the Skua is the line's one conventional jet, back-swept
-# wings that move over tailplanes; the Needletail a needle on a short stub wing with its boosters
+# wings that move over tailplanes; the Swift a needle on a short stub wing with its boosters
 # at the tips, standing upright at rest; the Storm Petrel a narrow hull under two raised plates
 # and a mast; the Giant Petrel a long ship with its engines on the bow and a T-tail. Claude's
 # first cut; the looks, as every number, Ryan's.
@@ -8409,7 +8409,7 @@ def _fin_section(x, y_le, y_te, z, t, lead=0.35):
 
 
 def _iris_blade(n=6, rp=0.9, h=0.06, window=0.5, d_open=0.54, d_shut=0.1, over=6.0, nphi=5, nang=6, grow=0.012):
-    """One blade of a segmented iris of `n` (the Needletail's lamp; Ryan, 13 November: "a
+    """One blade of a segmented iris of `n` (the Swift's lamp; Ryan, 13 November: "a
     segmented iris opening that widens and narrows"), in the iris's plane as (u, v) about its
     middle, for the blade whose edge faces +u when shut: each blade turns on a pin `rp` out,
     its straight edge `h` inboard of the pin, so turning them all alike opens or closes a
@@ -8461,8 +8461,8 @@ def _iris_blade(n=6, rp=0.9, h=0.06, window=0.5, d_open=0.54, d_shut=0.1, over=6
     return out, pin, phi_open, b0
 
 
-def needletail(b):
-    """Kestrel "Needletail" (K-17 Mk I Tilt-Jet Spotter): each round a weapon and an equipment,
+def swift(b):
+    """Kestrel "Swift" (K-17 Mk I Tilt-Jet Spotter): each round a weapon and an equipment,
     the Fovea Designator its one equipment, so it marks every round. Ryan's design of 12 November,
     in his words: "In hover mode, two sets of vertical boosters on swivels. Front boosters are
     smaller, on the ends of short canards. Rear boosters are larger, and sit at the tip of
@@ -9037,7 +9037,7 @@ def needletail(b):
     # Its death: nosed in on its belly and its fore boosters, the wings folding back slack.
     b.death(0.9, {"wing_l": [(0.9, -20.0)], "wing_r": [(0.9, 14.0)]}, body=[(0.9, 0.0, 0.0, 0.0, 5.0, -8.0, 0.0)])
 
-needletail.maker = "kestrel"
+swift.maker = "kestrel"
 
 
 
@@ -9674,7 +9674,7 @@ def _fuse_top(fuse, y):
 def _jet_canopy(b, fuse, rows, frame_y, label="canopy", frames=()):
     """A jet's canopy on the fuselage's top through `rows` of (y, half width, height), a frame
     band across it at `frame_y`; `frames`, given, more bands, each sized to the canopy where it
-    lies (a long canopy's bows: the Needletail's)."""
+    lies (a long canopy's bows: the Swift's)."""
     def cab(y, hw, h, grow=0.0):
         z, hw = _fuse_top(fuse, y), hw + grow
         return [(-hw, z - 0.6), (hw, z - 0.6), (hw, z + h * 0.55 + grow), (hw * 0.6, z + h + grow), (-hw * 0.6, z + h + grow), (-hw, z + h * 0.55 + grow)]
@@ -12224,7 +12224,7 @@ def shape_dish_port(b, s=1.0):
 def shape_twin_barrel_round(b, s=1.0):
     """Twin guns on a round receiver, for a port whose launcher is round: the two barrels and
     their collars out of the face of a drum the port rack's diameter, the drum from the socket so
-    its root lies where the port rack's does (Ryan, 14 November, of the Needletail's cheek ports:
+    its root lies where the port rack's does (Ryan, 14 November, of the Swift's cheek ports:
     "the twin barrels end in a square block when they should end in a round one, same diameter as
     the rack. And the back of it needs to start at the same point too, the double barrel floats
     out of the port when everything else is anchored"; then, of the Kite's nose port, "Change the

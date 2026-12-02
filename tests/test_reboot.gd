@@ -721,7 +721,7 @@ func _slide(vp: Viewport, a: Vector2, b: Vector2, steps: int = 8) -> void:
 
 
 
-## The quick turn's reboot (the Needletail's Quick-turn Avionics Relay; Ryan, 18 November: "So it
+## The quick turn's reboot (the Swift's Quick-turn Avionics Relay; Ryan, 18 November: "So it
 ## may act, and then the second spend needs to be on the reboot. Doesn't matter what the action
 ## is. It's pure tempo and flexibility"), on a synthetic one-of-each passive: one spend of either
 ## kind, then the reboot as its second, the vent taking that spend's heat with the rest; none after
@@ -791,7 +791,7 @@ func test_a_die_with_nothing_to_flip_to_after_its_action_still_reboots() -> void
 	s.free()
 
 
-func test_no_machine_but_the_needletail_reboots_after_a_rapid_spend() -> void:
+func test_no_machine_but_the_swift_reboots_after_a_rapid_spend() -> void:
 	var m := _mech(1, "Plain", Die.of([Face.attack(3, L, [K.RAPID], 2), Face.attack(3, L, [], 2)]))
 	var sk := _fight([m], [Foe.make("dummy", 900, 0)])
 	sk.start_round()

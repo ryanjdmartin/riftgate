@@ -233,13 +233,28 @@ func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, l
 	u.tier = machine_tier(chassis_id, picks, tier)
 	fit_tier(u)
 	fit_branches(u, picks.slice(0, u.tier - chassis_tier(chassis_id)))   # a pick a tier bought
-	# Modules, as many as the chassis has slots; then the machine starts whole on the numbers
+	# Modules, as many as the machine has slots; then the machine starts whole on the numbers
 	# they made.
-	for mid in fitted_modules.slice(0, int(c.get("module_slots", 0))):
+	for mid in fitted_modules.slice(0, module_slots(chassis_id, picks, tier)):
 		fit_module(u, str(mid))
 	u.hull = u.hull_max
 	u.shield = u.shield_max
 	return u
+
+
+## How many modules a machine of this chassis takes: its chassis's slots, and one more for each a
+## step its tier has bought grants (module_slot, static: the Clydesdale's Versatile, Ryan, 2
+## December: "The Clydesdale gains 1 extra Module Slot"). The one count the hangars, the harness
+## and make_mech read; illegal picks grant none.
+func module_slots(chassis_id: String, picks: Array = [], tier: int = 0) -> int:
+	var n := int(chassis.get(chassis_id, {}).get("module_slots", 0))
+	var legal: Array = picks if branch_error(chassis_id, picks).is_empty() else []
+	var bought := machine_tier(chassis_id, legal, tier) - chassis_tier(chassis_id)
+	for st in branch_steps(chassis_id, legal.slice(0, maxi(0, bought))):
+		for eff in st["effects"]:
+			if eff is Dictionary and str(eff.get("trigger", "")) == "static" and str(eff.get("effect", "")) == "module_slot":
+				n += maxi(0, int(eff.get("value", 1)))
+	return n
 
 
 ## A machine's picks along its chassis's branches (the bible's tiers row: an upgrade's branch is a
@@ -819,6 +834,13 @@ func codex_for_unit(u: Unit) -> Dictionary:
 ## Keyed by foe id, for Battlefield.foe_profiles; a boss's entry serves the boss unit. Defaults
 ## are the engine's when the content says nothing. Whether a pack hunts is its composition's
 ## (`hunts`, Battlefield.pack_of), never a foe's, and no foe carries a ring (a hunter catches at Unit.ENGAGE_RANGE).
+## Whether a foe is Massive on the map's readout: its content size two or more (the boss's own
+## in content, apart from its being the boss, 15 October). The boss stands on one hex for now
+## (Unit.footprint), so this is content's word and not the footprint's.
+func is_massive(foe_id: String) -> bool:
+	return int(foes.get(foe_id, {}).get("size", 1)) >= 2
+
+
 func pack_profiles() -> Dictionary:
 	var out: Dictionary = {}
 	for id in foes.keys():
@@ -2095,8 +2117,13 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# move exactly its Sustained Recoil, at least 1, in place of Instant's own): the move never lands
 	# back on it, so only a team reroll brings it round to be spent again (his combo: at five, the
 	# Spinner to the chamber before it, a reroll, the Spinner again, and fire). The exit: a
-	# stepping-die piece that ever chains onto itself for free gets a limiter of its own.
-	if instant and not planned and not stepped and int(fd.get("cooldown", 0)) <= 0 \
+	# stepping-die piece that ever chains onto itself for free gets a limiter of its own. A piece that
+	# only swaps its folded die's Carriages (the Clydesdale's Changeover, Ryan, 2 December: "Instant.
+	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, so a chain onto itself
+	# swaps back and rolls again, and the chain ends on one use of the Carriage it lands on. The exit:
+	# a swap that pays every time it chains (Workhorse I's buff a swap) reading as a free chain in play.
+	var turner := bool(fd.get("turns_die", false)) and int(fd.get("power", 0)) <= 0 and not fd.has("status")
+	if instant and not planned and not stepped and not turner and int(fd.get("cooldown", 0)) <= 0 \
 			and int(fd.get("heat", 0)) <= 0 and int(fd.get("volatile", 0)) <= 0 and int(fd.get("shield_cost", 0)) <= 0:
 		errs.append("%s: an Instant entry with no cooldown carries another limiter, heat, Volatile or a shield cost (the bible's Rapid row)" % where)
 	# A reach over every foe or every ally is a targeting mode since 4 November (Ryan: "Silence
@@ -2179,10 +2206,11 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: spray and random_targets are gone (3 November)" % where)
 	if Array(fd.get("keywords", [])).has("sweep"):
 		errs.append("%s: Sweep is gone (12 November), as a reach and as a keyword" % where)
-	# The Changeover (the Clydesdale's, 11 November): turning a folded die to its other battery is a
-	# Rapid buff on itself, its free roll landing on the battery it raised.
-	if fd.has("turns_die") and (not (fd["turns_die"] is bool) or kind != "buff" or not rapid or str(fd.get("targets", "")) != "self"):
-		errs.append("%s: turns_die (true) is a Rapid buff on itself that turns a folded die" % where)
+	# The Changeover (the Clydesdale's, 11 November; Instant since 2 December, Ryan: "Changeover:
+	# Instant. Resolve: Swap Carriages."): swapping a folded die's Carriages is a buff on itself that
+	# gives the turn back, its roll landing among the Carriage it swapped to.
+	if fd.has("turns_die") and (not (fd["turns_die"] is bool) or kind != "buff" or not (rapid or instant) or str(fd.get("targets", "")) != "self"):
+		errs.append("%s: turns_die (true) is a Rapid or Instant buff on itself that swaps a folded die's Carriages" % where)
 	# What a spend at a foe lays on its own machine (the Hardlight Pulse's Hardened Light 1, up to
 	# 3: Ryan, 18 November): an attack's, each a machine buff from the engine's table, its stacks,
 	# per_foe for a set of them for every foe the spend reached, and the most its machine holds
@@ -2495,9 +2523,11 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		# spend is made (Effects.mark_once).
 		# Once a spend (the Incinerator's, 24 November): an attack's heat with its first hit, its lay
 		# on each Sprite's first.
+		# Or the Clydesdale's Workhorse II (Ryan, 2 December: "The first non-Rapid, non-Instant
+		# component used each round"), a static swap_and_act taken at that use's end.
 		var once_spend := str(eff.get("once", "")) == "spend" and trig == "on_attack" and ["hit_heat", "lay_status"].has(effect)
-		if eff.has("once") and not once_spend and (str(eff["once"]) != "round" or ["on_attack", "on_injury"].has(trig) or (trig == "static" and effect != "grant_keyword")):
-			errs.append("%s: once is \"round\", on an effect an event fires or a static grant_keyword (never on_attack or on_injury), or \"spend\" on an on_attack hit_heat or lay_status" % where)
+		if eff.has("once") and not once_spend and (str(eff["once"]) != "round" or ["on_attack", "on_injury"].has(trig) or (trig == "static" and not ["grant_keyword", "swap_and_act"].has(effect))):
+			errs.append("%s: once is \"round\", on an effect an event fires or a static grant_keyword or swap_and_act (never on_attack or on_injury), or \"spend\" on an on_attack hit_heat or lay_status" % where)
 		# The Cottonmouth's drum (19 October): every weapon and debuff fired as one shot of a flat number,
 		# a reach and a heat; never keyed on reach, which reads the rewrite.
 		if effect == "rewrite_weapon":
@@ -2993,7 +3023,7 @@ func _validate_chassis(errs: Array[String]) -> void:
 					errs.append("%s: a burrow's piece is one of its fixed pieces (%s)" % [where, str(eff.get("piece", ""))])
 		if fold > 0:
 			if hp != 2 * fold:
-				errs.append("%s: a die folded into batteries of %d takes %d hardpoints, not %d" % [where, fold, 2 * fold, hp])
+				errs.append("%s: a die folded into Carriages of %d takes %d hardpoints, not %d" % [where, fold, 2 * fold, hp])
 			var turns := false
 			for cid in fixed:
 				if bool(components.get(cid, {}).get("face", {}).get("turns_die", false)):

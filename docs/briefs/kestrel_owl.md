@@ -21,7 +21,7 @@ From the Kestrel line's hub, retired 30 November (`git show 0031c913:docs/briefs
   Buzzard/storm Petrel medium space"); its tier open, and with the Puffin at tier two Kestrel's
   tier one is the Skua and the Storm Petrel alone (one of the two there makes 3-5-2, both 4-4-2).
 - A third Kestrel support parts by its shape from the Puffin, the Giant Petrel, the Storm
-  Petrel and the Needletail.
+  Petrel and the Swift.
 - One of the Magpie and the Owl is the chassis that orbits Exposed, by Claude's placing of his
   word: three locks set the mark and no Kestrel machine reads it.
 - Stealth is new to the rules. Phased is shelter, out of reach of both sides, so a hidden

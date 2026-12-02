@@ -83,6 +83,13 @@ func tear_row_stop() -> int:
 	return maxi(tear_row_start(), apron_row() - TEAR_STOP_ROWS)
 
 
+## A hex as the log says it (the template log.hex): its column and row counted from one, from the
+## field's left and the rift's end. Until 2 December the log printed the axial pair raw.
+static func hex_word(h: Vector2i) -> String:
+	var o := Hex.axial_to_offset(h)
+	return Templates.say("log.hex", {"col": o.x + 1, "row": o.y + 1})
+
+
 ## The tears (Ryan's name, 30 October): the mouths beside the rift's, each {"pos": Vector2i,
 ## "opened": the phase it opened at}. A tear opens at a peak on the tears' row, far from the
 ## other mouths, and sends a patrol at every peak after, so where the next flood comes from is
@@ -173,7 +180,45 @@ static func strike_of(sq: Unit) -> int:
 	var full := maxi(now, sq.full_strength)
 	if full <= 0:
 		return 1
-	return maxi(1, (clampi(sq.squad, 1, 4) * strike_per_pip() * now) / full)
+	return maxi(1, (sq.squad * strike_per_pip() * now) / full)   # the rating is clamped once, as content loads it (ContentDB.squad_of)
+
+
+## The wall's strikes an enemy turn's walks carry (plan_walks' or enemy_turn's), in field order,
+## for the board's gate line and the round's showing: each pack whose walk strikes, its hit
+## (strike_of) and the wall hex nearest where it stands: [{"id", "hit", "at": Vector2i, "from": the
+## pack's hex}]. One query, so the board and the map never sum the strikes apart.
+func strikes_of(walks: Dictionary) -> Array:
+	var out: Array = []
+	var wall: Array = map.gate_hexes + map.wall_hexes
+	for sq in packs():
+		if not walks.has(sq.id):
+			continue
+		var w: Walk = walks[sq.id]
+		if not w.strikes or wall.is_empty():
+			continue
+		var at: Vector2i = wall[0]
+		for h in wall:
+			if Hex.distance(h, w.end) < Hex.distance(at, w.end):
+				at = h
+		out.append({"id": sq.id, "hit": strike_of(sq), "at": at, "from": w.end})
+	return out
+
+
+## Who hunts whom, as the walks have it (a walk's prey is the hunter's lock, pick_prey): prey id ->
+## the hunters coming for it, in field order. The board's HUNTED BY and the map's tags read it.
+func hunting(walks: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for sq in packs():
+		if sq.behaviour != "hunt":
+			continue
+		var w: Walk = walks.get(sq.id, null)
+		var pid: int = w.prey if w != null and w.prey != 0 else sq.prey
+		if pid <= 0:
+			continue
+		if not out.has(pid):
+			out[pid] = []
+		(out[pid] as Array).append(sq)
+	return out
 
 
 ## The packs every mouth sends at a peak, the rift and each open tear alike, 1 the game's (Ryan,
@@ -275,27 +320,8 @@ func packs() -> Array[Unit]:
 	return out
 
 
-func defenses() -> Array[Unit]:
-	var out: Array[Unit] = []
-	for u in units:
-		if u.is_static():
-			out.append(u)
-	return out
-
-
 func is_free(h: Vector2i) -> bool:
 	return map.has(h) and not map.is_structure(h) and unit_at(h) == null and wreck_at(h) == null
-
-
-## Whether `mover` may pass the hex `occ` stands on, never stopping there: always, since 10
-## November (Ryan, after his play of the long wall: "the body blocking just adds a layer of
-## complexity and pathing issues we just don't need anymore. The challenge now is in covering
-## the whole map from multitudes"; the units "slide under each other, as theoretically they're
-## from two different dimensional counts"). Terrain alone blocks a walk; nobody ends on another
-## unit's hex (can_stand, _landable). Until then a grounded machine and a grounded pack were each
-## other's walls, and two grounded machines each other's (29 October).
-static func passes(_mover: Unit, _occ: Unit) -> bool:
-	return true
 
 
 ## Whether `u` could stand with its anchor at `at`: every footprint hex in the map, passable,
@@ -312,16 +338,15 @@ func can_stand(u: Unit, at: Vector2i) -> bool:
 	return true
 
 
-## Whether `u` could pass through with its anchor at `at` on its way somewhere: the ground as
-## for standing, and every unit there one it passes (`passes`).
+## Whether `u` could pass through with its anchor at `at` on its way somewhere: the ground as for
+## standing, and nothing else, since 10 November (Ryan, after his play of the long wall: "the body
+## blocking just adds a layer of complexity and pathing issues we just don't need anymore. The
+## challenge now is in covering the whole map from multitudes"; the units "slide under each other,
+## as theoretically they're from two different dimensional counts"). Terrain alone blocks a walk;
+## nobody ends on another unit's hex (can_stand, _landable). Until then a grounded machine and a
+## grounded pack were each other's walls, and two grounded machines each other's (29 October).
 func can_pass(u: Unit, at: Vector2i) -> bool:
-	if not _ground_fits(u, at):
-		return false
-	for o in u.footprint:
-		var occ := unit_at(at + o)
-		if occ != null and occ != u and not lifted.has(occ) and not passes(u, occ):
-			return false
-	return true
+	return _ground_fits(u, at)
 
 
 ## Every footprint hex on the field, no structure, ground `u` can enter, and for a machine none
@@ -344,14 +369,6 @@ func set_shell(up: bool) -> void:
 	if up:
 		for h in map.shell_hexes():
 			shell[h] = true
-
-
-## Nearest hex where a unit with `traits` could stand, by breadth-first ring search.
-func nearest_free(h: Vector2i, traits: Array) -> Vector2i:
-	var probe := Unit.new()
-	for t in traits:
-		probe.traits.append(str(t))
-	return nearest_standable(probe, h)
 
 
 func nearest_standable(u: Unit, h: Vector2i) -> Vector2i:
@@ -527,7 +544,7 @@ func _taste(sq: Unit, m: Unit, at: Vector2i) -> int:
 			return -(m.hull + m.shield)
 		"slowest":
 			return m.movespeed
-	return _distance_from(sq, at, m)
+	return distance_from(sq, at, m)
 
 
 ## Who a hunter standing where it stands has caught (bible section 4, the fights-picked row):
@@ -575,17 +592,14 @@ func _held_by_others(sq: Unit, ends: Dictionary) -> Dictionary:
 
 
 ## Whether a pack may walk with its anchor at `at`: every footprint hex in the map, ground the
-## horde can cross, no structure, and no unit it does not pass (`passes`: every unit, since 10
-## November). `blocked` is for stopping (`_landable`).
-func _walkable(sq: Unit, at: Vector2i, _blocked: Dictionary) -> bool:
+## horde can cross, no structure; every unit passes every other (10 November), and what is
+## blocked is for stopping alone (`_landable`).
+func _walkable(sq: Unit, at: Vector2i) -> bool:
 	for o in sq.footprint:
 		var h: Vector2i = at + o
 		if not map.has(h) or map.is_structure(h):
 			return false
 		if not BattleMap.passable(map.terrain[h], sq.traits):
-			return false
-		var occ := unit_at(h)
-		if occ != null and occ != sq and occ.is_player() and not passes(sq, occ):
 			return false
 	return true
 
@@ -629,18 +643,21 @@ func apron_hexes() -> Dictionary:
 	return _apron
 
 
-## The row before the wall, the last a pack walks to.
+## The row before the wall, the last a pack walks to (the map's).
 func apron_row() -> int:
-	return map.height - BattleMap.GATE_ROWS - 1
+	return map.apron_row()
 
 
-## Whether a hunter anchored at `at` holds `u` inside its ring: the catch's own reach, the engage range.
-func catches_at(sq: Unit, at: Vector2i, u: Unit) -> bool:
-	return u != null and _distance_from(sq, at, u) <= Unit.ENGAGE_RANGE
+## Whether a hunter anchored at `at` holds `u` inside its ring: the catch's own reach, the engage
+## range (Unit.ENGAGE_RANGE, one number for everyone; the hunters' pounce of two retired 10
+## November). The one test of a catch: the walk's, the forced fight's (in_ring) and the bot's.
+static func catches_at(sq: Unit, at: Vector2i, u: Unit) -> bool:
+	return u != null and distance_from(sq, at, u) <= Unit.ENGAGE_RANGE
 
 
-## The shortest distance from a pack anchored at `at` to a unit.
-func _distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
+## The shortest distance from a unit anchored at `at` (its footprint carried there) to another
+## unit's hexes: the one distance between units (unit_distance reads it where both stand).
+static func distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 	var best := 1 << 30
 	for o in sq.footprint:
 		for h in u.hexes():
@@ -669,12 +686,12 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	var goal := sq.pos
 	if prey != null:
 		w.prey = prey.id
-		var best_key := Vector2i(maxi(_distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
+		var best_key := Vector2i(maxi(distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
 		for h in dist.keys():
 			var hx: Vector2i = h
 			if not _landable(sq, hx, blocked):
 				continue
-			var key := Vector2i(maxi(_distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
+			var key := Vector2i(maxi(distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
 			if key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y):
 				best_key = key
 				goal = hx
@@ -725,7 +742,7 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	w.route = route   # the whole way, of which the path is the first turn's
 	w.end = walked[walked.size() - 1] if not walked.is_empty() else sq.pos
 	w.strikes = prey == null and on_apron(sq, w.end)
-	if prey != null and _distance_from(sq, w.end, prey) <= Unit.ENGAGE_RANGE:
+	if catches_at(sq, w.end, prey):
 		w.catches = prey.id
 	return w
 
@@ -753,6 +770,12 @@ func _higher(c: Vector2i, dist: Dictionary, prev: Dictionary) -> Vector2i:
 ## tapped pack's way (Ryan, 9 November: "Pushers should show their current complete path to their
 ## targeted wall segment when tapped"). Read as the field stands, so a stop is where it would be
 ## if nothing moved; it reads no landing, since who stands where then is unknown.
+## The turns a pack's whole way takes as the field stands: this turn's walk and a turn for each
+## later stop (turn_ends), so a way its walk covers is one turn.
+func turns_of(sq: Unit, w: Walk) -> int:
+	return turn_ends(sq, w).size() + 1
+
+
 func turn_ends(sq: Unit, w: Walk) -> Array[int]:
 	var out: Array[int] = []
 	var at := w.path.size()
@@ -774,8 +797,7 @@ func turn_ends(sq: Unit, w: Walk) -> Array[int]:
 
 ## Whether a hex is land: neither water nor a wall (a pusher's segment is a land apron hex).
 func _land(h: Vector2i) -> bool:
-	var t := int(map.terrain.get(h, BattleMap.Terrain.PLAIN))
-	return t != BattleMap.Terrain.WATER and t != BattleMap.Terrain.MOUNTAIN
+	return BattleMap.is_land_terrain(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)))
 
 
 ## Dijkstra over the horde's ground from a pack's hex: [cost, prev]. Unbounded, or inside
@@ -796,7 +818,7 @@ func _walk_search(sq: Unit, blocked: Dictionary, budget: int = -1) -> Array:
 		if d > dist[h]:
 			continue
 		for n in Hex.neighbors(h):
-			if not _walkable(sq, n, blocked):
+			if not _walkable(sq, n):
 				continue
 			var c := BattleMap.spend(map.terrain[n], sq.traits, (1 << 20) if budget < 0 else budget - d)
 			if c < 0:
@@ -865,16 +887,15 @@ func forced_fights() -> Array:
 ## other pack joins it, and the machines whose attack range covers a target may be committed. The
 ## target is one pack: the one ordered onto, or the hunter that caught a machine (a forced fight).
 ## A ring is read only by a hunter's catch (catch_of, reaches, the walk's catch).
-## {"targets": Array[Unit], "joins": Array[Unit] (always empty), "in_range": Array[Unit]}.
+## {"targets": Array[Unit], "in_range": Array[Unit]}.
 func attack_roster(targets: Array) -> Dictionary:
-	var joins: Array[Unit] = []
 	var in_range: Array[Unit] = []
 	for m in mechs():
 		for t in targets:
 			if unit_distance(m, t) <= m.attack_range:
 				in_range.append(m)
 				break
-	return {"targets": targets, "joins": joins, "in_range": in_range}
+	return {"targets": targets, "in_range": in_range}
 
 
 ## How many actions a machine has a turn: one, and one more for each its passives grant (the
@@ -891,19 +912,14 @@ func _direction_index(from: Vector2i, to: Vector2i) -> int:
 	return 0
 
 
-## Whether `u` stands inside a hunter's ring: within the engage range of it (Unit.ENGAGE_RANGE, one
-## number for everyone; the hunters' pounce of two retired 10 November), a hunter's catch the one reader.
+## Whether `u` stands inside a hunter's ring where the hunter stands: catches_at from its own hex.
 static func in_ring(sq: Unit, u: Unit) -> bool:
-	return unit_distance(sq, u) <= Unit.ENGAGE_RANGE
+	return catches_at(sq, sq.pos, u)
 
 
 ## The shortest hex distance between any hex of `a` and any hex of `b`.
 static func unit_distance(a: Unit, b: Unit) -> int:
-	var best := 1 << 30
-	for x in a.hexes():
-		for y in b.hexes():
-			best = mini(best, Hex.distance(x, y))
-	return best
+	return distance_from(a, a.pos, b)
 
 ## Feed the Rift Pressure clock. A peak when it fills. Returns true on a peak.
 func tick_pressure(ticks: int) -> bool:
@@ -934,13 +950,13 @@ func peak() -> void:
 		_hunter_index += 1
 		if hunt != null:
 			rift_spawns += 1
-			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": str(hunt.pos)}))
+			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": hex_word(hunt.pos)}))
 	for i in range(Ramp.tears_at(ramp)):
 		var at := tear_hex()
 		if at == NO_HEX:
 			break
 		tears.append({"pos": at, "opened": phase})
-		log.append(Templates.say("log.tear_opens", {"at": str(at)}))
+		log.append(Templates.say("log.tear_opens", {"at": hex_word(at)}))
 	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
 	rift_pressure_max = maxi(TIMER_FLOOR, rift_pressure_max - Ramp.step_at(ramp))
 
@@ -978,10 +994,10 @@ func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool) -> vo
 			continue
 		if from_rift:
 			rift_spawns += 1
-			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": str(sq.pos)}))
+			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": hex_word(sq.pos)}))
 		else:
 			tear_spawns += 1
-			log.append(Templates.say("log.tear_sends", {"name": sq.display_name, "at": str(sq.pos)}))
+			log.append(Templates.say("log.tear_sends", {"name": sq.display_name, "at": hex_word(sq.pos)}))
 
 
 ## The tide's next pack of a rating, its list taken in turn; of the nearest rating that has any
@@ -1171,7 +1187,7 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		var kind := _roll_kind(content, kinds, depth, rng)
 		if kind.is_empty():
 			continue
-		caches.append({"id": i + 1, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
+		caches.append({"id": i + 1, "kind": kind, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
 	# Behind the rift's shell (Ryan, 16 November: "a cache can and probably should appear behind it
 	# as well"): on its seven hexes beside the rift, the boss's aside, its kind rolled at the rift's
 	# depth, so the best likeliest: the final sortie's bait, out of the machines' reach until the
@@ -1184,8 +1200,19 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		var kind := _roll_kind(content, kinds, 1.0, rng)
 		if kind.is_empty():
 			break
-		caches.append({"id": n + 1 + i, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
+		caches.append({"id": n + 1 + i, "kind": kind, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
 		behind = behind.filter(func(h: Vector2i) -> bool: return _cache_fits(h))
+
+
+## A cache's kind (`content/loot.json`): the one it was seeded as (seed_caches, the battle screen
+## audit's Structure 2: the engine rolled a kind and kept its tier, and four readers recovered the
+## kind from the tier, right only while the kinds' tiers stay distinct). A cache from before the kind
+## was kept (an older save, a test's hand-made cache) still reads by its tier.
+static func cache_kind(c: Dictionary) -> String:
+	var kind := str(c.get("kind", ""))
+	if kind.is_empty():
+		kind = ContentDB.load_default().loot_kind_of_tier(int(c.get("tier", 1)))
+	return kind
 
 
 ## A cache's kind rolled at `depth` (0 at the wall's end of the field, 1 at the rift's), each kind
@@ -1384,7 +1411,7 @@ func wall_ground(sq: Unit) -> Dictionary:
 	var stood := sq.pos
 	for h in apron_hexes().keys():
 		var hx: Vector2i = h
-		if out.has(hx) or not _land(hx) or not _walkable(sq, hx, {}):
+		if out.has(hx) or not _land(hx) or not _walkable(sq, hx):
 			continue
 		sq.pos = hx
 		for k in (_walk_search(sq, {})[0] as Dictionary).keys():
@@ -1500,7 +1527,7 @@ func tear_hex() -> Vector2i:
 ## Whether a tear may open on a hex: land on the field, no unit and no wreck on it, no machine
 ## beside it.
 func _tear_fits(h: Vector2i) -> bool:
-	if not map.has(h) or map.is_structure(h) or int(map.terrain[h]) == BattleMap.Terrain.WATER or int(map.terrain[h]) == BattleMap.Terrain.MOUNTAIN:
+	if not map.has(h) or map.is_structure(h) or not _land(h):
 		return false
 	return unit_at(h) == null and wreck_at(h) == null and not machine_adjacent(h)
 

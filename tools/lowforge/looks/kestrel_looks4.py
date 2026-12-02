@@ -1,7 +1,7 @@
 """Look tests for the Kestrel line's fifth round (Ryan, 27 October, on the fourth). The jaeger from
 its second cut with a jet's straight nose, the wings mounted low with no rise on the fixed arms,
 the fin carried further back and taller; the scissor from scratch on a body built round its hub;
-the Needletail for two modes (in fast, mark, hover and vector to dodge, out fast: "a fox in a
+the Swift for two modes (in fast, mark, hover and vector to dodge, out fast: "a fox in a
 henhouse") in the existing direction and a scratch one, a tail-sitter; the Puffin on the boat with
 the skirt to the nose and the booster drawn in; the Storm Petrel with the port an intake that
 follows the body, the nose carried smoothly, the sponsons made purposeful, the emitters on the
@@ -114,7 +114,7 @@ def ktlook_skua_scissor2(b):
 ktlook_skua_scissor2.maker = KT
 
 
-# ---------------------------------------------------------------- the Needletail: two modes
+# ---------------------------------------------------------------- the Swift: two modes
 
 def _fox_acts(b, extra_tracks_hover=None, extra_tracks_jet=None):
     """The two modes as acts: the dash in (jet), the mark and the hover-and-vector (hover), the

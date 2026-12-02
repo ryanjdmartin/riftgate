@@ -109,6 +109,9 @@ KINDS = [
     {"id": "map_words", "label": "Map readout", "group": "",
      "what": "What the battle map's info panel says of what is tapped (map.*): a Frame's Hull, Move and actions, a pack's or the boss's threat level, target and time to it (a hunter's aim, hunt.*; a pack's name and the party's, unit.*), the ground's crossings, a cache's contents, and a refused order's notice.",
      "where": "The info panel over the battle map, on a tap of a Frame, a pack, the boss, a hex or a cache; a notice in its place when an order is refused."},
+    {"id": "hud_words", "label": "Battle screen words", "group": "",
+     "what": "The battle screens' own words (hud.*): the orders board's title and ladder (ORDERS // TURN 01, READY, ONE MORE, HUNTED BY), its field lines (PACKS, GATE // CLEAR), the top bar's three gauges, the round's number, the warning bands (HUNTED, CAUGHT, FRACTURE, RUPTURE), the end-turn question, the reveal's order, the codex subtitle, the map's plaques (BLOCKED, NO ROOM, CAUGHT) and frame readouts, and the three outcomes with their words. Written in code until 2 December; the HUD's own voice, in capitals.",
+     "where": "The battle screen: the board under the map, the top bar, the bands over the map, the end-turn question, the boss reveal, a foe's codex header, the map's plaques and frame, the outcome overlay."},
     {"id": "log_words", "label": "Battle log", "group": "",
      "what": "Every line the battle log writes (log.*), in Ryan's form of 1 December: a hit as \"Kite hits Gel: 8 damage, -7 HP (Armour)\", a status as \"Kite gains 1 Ablate\", a change as \"Honey Badger: -1 Shield (Ablate)\", a Sprite's move as \"Mandragora's Last Gasp: Honey Badger gains 2 Brittle\"; the pieces a line is built from (a loss, a gain, a cause) are templates of their own.",
      "where": "The log under the fight's field and the battle map's log, a line an event as the engine resolves it."},
@@ -120,7 +123,8 @@ KINDS = [
 # The kind of each template, by its id's prefix (content/templates.json).
 TEMPLATE_KINDS = {"rule": "die_rule", "cost": "die_rule", "hold": "hold_words", "state": "hold_words",
                   "ability": "chip_words", "chip": "chip_words", "preview": "chip_words",
-                  "map": "map_words", "hunt": "map_words", "unit": "map_words", "log": "log_words",
+                  "map": "map_words", "hunt": "map_words", "unit": "map_words", "shape": "map_words", "log": "log_words",
+                  "hud": "hud_words",
                   "move": "intent_words", "aim": "intent_words", "when": "intent_words", "foe_target": "intent_words"}
 
 
@@ -130,7 +134,7 @@ def template_kind(tid):
 # What the page says it does not carry, so the gap is seen and not guessed at.
 NOT_LISTED = [
     "An entry's own name (a machine, a component, a foe, a term): a rename moves ids, models and records, so it is asked for in chat (docs/naming.md says what each maker's names are like; tools/check_name.py checks one).",
-    "Words the code composes on its own: none a screen shows since 1 December (the compact line, the chips, the map's readout and the log are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone.",
+    "Words the code composes on its own: none a screen shows since 2 December (the compact line, the chips, the map's readout, the log and the battle screen's own words are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone. A unit's initial where no picture is drawn is the first letter of its name.",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
     "A maker's voice (content/chassis.json's makers, design.voice): the brief for that maker's own messages to the player, the Sponsorship notice, an acknowledgement or an offer, none drawn yet; codex and flavour are in Ryan's voice whoever made the piece (1 December: \"Codex entries and flavour are in my voice\").",

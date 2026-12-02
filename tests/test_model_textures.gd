@@ -6,7 +6,7 @@ extends TestCase
 ## committed without the copies the import then writes leaves them behind: every fresh
 ## checkout's first import writes them again, and a session that restores them puts back a
 ## texture the model no longer carries (found 18 November on the Badger, the Kite and the
-## Needletail; in October four of the Prairie Dog's, read then as the importer's noise). A model
+## Swift; in October four of the Prairie Dog's, read then as the importer's noise). A model
 ## that drops a texture leaves its copy behind too, imported and exported for nothing. Both fail
 ## here until the copies follow the model: the fix is the import, then a commit of what it wrote.
 

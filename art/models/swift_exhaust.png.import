@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2vuk8ujhxncb"
-path="res://.godot/imported/needletail_void.png-7ba95c033da3270b8262d9cdb7f0a874.ctex"
+uid="uid://b3eiqhqfu313v"
+path="res://.godot/imported/swift_exhaust.png-665c3cce4319ac0e781b73f1c6fac5d2.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "501a249c4bad7c0d5cd469bb60b8edb4"
+"md5": "83e2df5e045de794716967a9648087fe"
 }
 
 [deps]
 
-source_file="res://art/models/needletail_void.png"
-dest_files=["res://.godot/imported/needletail_void.png-7ba95c033da3270b8262d9cdb7f0a874.ctex"]
+source_file="res://art/models/swift_exhaust.png"
+dest_files=["res://.godot/imported/swift_exhaust.png-665c3cce4319ac0e781b73f1c6fac5d2.ctex"]
 
 [params]
 

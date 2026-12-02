@@ -27,9 +27,10 @@ extends RefCounted
 ##                  its gate as it stood and nothing paid (a free reprieve)
 ##   gate fallen    the city falls; the battle's salvage is lost; its rift stays open and
 ##                  its horde drains the capital every turn from then on
-##   team wiped     the horde strikes the gate unopposed for WIPE_PHASES; at zero the city
-##                  falls as above, otherwise it stands wounded, the rift stays, the salvage
-##                  is kept; no token, no offer
+##   team wiped     the horde strikes the gate unopposed once, for wipe_toll (a share of the
+##                  gate and so much a point of Convergence); at zero the city falls as above,
+##                  otherwise it stands wounded, the rift stays, the salvage is kept; no token,
+##                  no offer
 ##   every machine  hull repairs free; a destroyed hardpoint component is gone, a
 ##                  destroyed fixed one rebuilt; a wreck sits out SHOP_BATTLES battles,
 ##                  unless rushed
@@ -58,7 +59,13 @@ const CAPITAL_GATE := 300     # the capital's gate: the run's life bar
 const BLEED := 50             # a city under an open rift it was not defended at loses this a turn
 const DRAIN := 25             # each fallen city's horde takes this from the capital a turn
 const SQUAD := 4              # machines a battle takes at most (four columns, section 5)
-const WIPE_PHASES := 6        # phases the horde strikes the gate unopposed after a team wipe
+## A team wipe's toll on the gate (Ryan, 2 December: "just NOT keep the battle running - just
+## like, show a loss display, bring the walls health up on screen, and animate the health reducing
+## by some amount that slightly scales with convergence"): one unopposed strike, a share of the
+## gate's full integrity and WIPE_PER_CONVERGENCE a point of the Convergence. Placeholders. Until
+## 2 December the horde walked six more phases against the empty field with the rift frozen.
+const WIPE_SHARE := 4             # the gate's full integrity over this: a quarter
+const WIPE_PER_CONVERGENCE := 5   # and this much more a point of the Convergence
 const SALVAGE_PER_PIP := 18  # salvage a pip of menace killed, in any fight however it ended (7 October: a kill is a kill; 30 October: weighted by danger; 11 November: menace a pack's threat rating, so a pip is a lone patrol and a formation three, the same in every domain and at every tier); set so a battle banks about what it banked at two a point of the old sum; salvage's growth by tier is the economy pass's to add ("only salvage needs to scale")
 const START_SALVAGE := 0      # salvage builds; a run starts with nothing to build with but its blueprints
 const FAVOUR_PER_WIN := 100   # the Council's Favour for a won battle (7 October: the second currency, earned by results, spent on purchases and services)
@@ -245,12 +252,12 @@ func _add_city(id: String, capital: bool) -> void:
 
 
 ## Add a machine of `chassis_id` in its stock loadout, ready. Its uid is the run's.
-func add_machine(chassis_id: String, loadout = null) -> Machine:
+func add_machine(chassis_id: String) -> Machine:
 	var m := Machine.new()
 	m.uid = _next_uid
 	_next_uid += 1
 	m.chassis = chassis_id
-	m.loadout = (db.chassis[chassis_id].get("loadout", []) if loadout == null else loadout).duplicate()
+	m.loadout = (db.chassis[chassis_id].get("loadout", []) as Array).duplicate()
 	roster.append(m)
 	return m
 
@@ -321,6 +328,14 @@ func turns_to_fall(city_id: String) -> int:
 
 # ---------------------------------------------------------------- a battle
 
+## What a team wipe costs the gate: a share of its full integrity (WIPE_SHARE) and
+## WIPE_PER_CONVERGENCE a point of the battle's Convergence (its ramp), the one strike the horde
+## lands unopposed; the city falls at zero (finish_battle). The battle screen shows the same number
+## falling off the gate's bar on its loss display.
+static func wipe_toll(gate_max: int, c: int) -> int:
+	return gate_max / WIPE_SHARE + WIPE_PER_CONVERGENCE * Ramp.clampc(c)
+
+
 ## The salvage a battle's kills bank: SALVAGE_PER_PIP a pip of the menace killed (a battle
 ## tallies menace in hundredths of a pip, ContentDB.MENACE_PER_PIP).
 static func salvage_for(menace_killed: int) -> int:
@@ -384,16 +399,14 @@ func finish_battle() -> Dictionary:
 		return {}
 	var b := battle
 	var c: City = cities[battle_city]
-	var first := history.is_empty() and not c.capital   # the run's first battle: it brings the fourth machine
+	var first := first_battle_pending() and not c.capital   # the run's first battle: it brings the fourth machine
 	var wiped := b.outcome == Battle.Outcome.WRECKED
+	var toll := 0
 	if wiped:
-		# Nobody stands in the way: the horde walks on and strikes the gate (6 October).
-		for i in range(WIPE_PHASES):
-			if b.field.gate_hp <= 0:
-				break
-			b.field.enemy_turn()
-			b.field.phase += 1
-	var report := {"turn": turn, "city": c.id, "faction": b.faction, "guest": b.guest, "wiped": wiped,
+		# Nobody stands in the way: the horde strikes the gate unopposed, once (wipe_toll).
+		toll = wipe_toll(b.field.gate_hp_max, b.ramp)
+		b.field.gate_hp = maxi(0, b.field.gate_hp - toll)
+	var report := {"turn": turn, "city": c.id, "faction": b.faction, "guest": b.guest, "wiped": wiped, "wipe_toll": toll,
 		"phases": b.field.phase, "lost": [], "wrecked": [], "salvage": 0,
 		"final": bool(c.rift.get("final", false)) and not c.capital, "finale": c.capital, "closed": [], "finals": [],
 		"menace": b.menace_killed, "kills": b.foes_killed, "fractures": b.fractures, "fractures_of": b.thresholds.size(),
@@ -580,14 +593,20 @@ func take_machine(index: int) -> Machine:
 ## every one has been, any of them. A domain with one boss draws nothing from the seed, so a run
 ## plays as it did before the slate. Empty for a domain without one.
 func draw_boss(faction_id: String) -> String:
-	var all := db.bosses_of(faction_id)
+	return draw_boss_from(db, rng, faction_id, bosses_ended)
+
+
+## The rule itself, for both modes (the quick campaign reads it too; the battle screen audit's
+## Structure 8: it carried a copy): `ended` is faction id -> the bosses the run's battles ended on.
+static func draw_boss_from(content: ContentDB, draw: RandomNumberGenerator, faction_id: String, ended_by_faction: Dictionary) -> String:
+	var all := content.bosses_of(faction_id)
 	if all.size() <= 1:
 		return all[0] if not all.is_empty() else ""
-	var ended: Array = bosses_ended.get(faction_id, [])
+	var ended: Array = ended_by_faction.get(faction_id, [])
 	var open: Array = all.filter(func(id: String) -> bool: return not ended.has(id))
 	if open.is_empty():
 		open = all
-	return str(open[rng.randi_range(0, open.size() - 1)])
+	return str(open[draw.randi_range(0, open.size() - 1)])
 
 
 ## The finale's line (the bible's section 9): a column for each domain, in content order, the
@@ -596,22 +615,28 @@ func draw_boss(faction_id: String) -> String:
 ## in turn by the run's seed before any comes twice. The reserve behind the line (elites and
 ## bosses) waits on the elites and the bosses' slate.
 func finale_line() -> Array:
+	return finale_line_of(db, rng, finals_won, party)
+
+
+## The rule itself, for both modes (Structure 8, as draw_boss_from): `won` the domains whose final
+## was won, `heroes` domain id -> the hero dealt.
+static func finale_line_of(content: ContentDB, draw: RandomNumberGenerator, won: Array, heroes: Dictionary) -> Array:
 	var standing: Array = []
-	for fid in db.factions.keys():
-		if not finals_won.has(fid):
-			standing.append_array(db.bosses_of(str(fid)))
+	for fid in content.factions.keys():
+		if not won.has(fid):
+			standing.append_array(content.bosses_of(str(fid)))
 	var bag: Array = []
 	var out: Array = []
-	for fid in db.factions.keys():
-		var promoted := db.promoted_form(str(party.get(fid, "")))
-		if not finals_won.has(fid) and not promoted.is_empty():
+	for fid in content.factions.keys():
+		var promoted := content.promoted_form(str(heroes.get(fid, "")))
+		if not won.has(fid) and not promoted.is_empty():
 			out.append(promoted)
 			continue
 		if standing.is_empty():
 			continue
 		if bag.is_empty():
 			bag = standing.duplicate()
-		out.append(str(bag.pop_at(rng.randi_range(0, bag.size() - 1))))
+		out.append(str(bag.pop_at(draw.randi_range(0, bag.size() - 1))))
 	return out
 
 
@@ -707,6 +732,13 @@ func _fall(c: City) -> void:
 	# The rift stays open: the city's horde is loose and marches on the capital.
 
 
+## Whether the run's first battle is still to be fought: the one reading of an empty history (the
+## battle screen audit's Structure 9: it stood as a hidden flag three times). The first battle is
+## forced (no pass before it) and brings the fourth machine; the opening domain leads it.
+func first_battle_pending() -> bool:
+	return history.is_empty()
+
+
 ## Spend the turn without a battle (6 October: waiting a cycle for the shop is a choice), never
 ## once the finale is due (Ryan, 8 November: "you can't pass a turn when the finale is due. That
 ## gate at the capital needs to be fought right now, the Council demands it"), so the Convergence
@@ -715,7 +747,7 @@ func _fall(c: City) -> void:
 ## be a forced city choice with no option to pass"); nor while the first battle's machine is
 ## still to be taken. False when refused.
 func pass_turn() -> bool:
-	if state != PICK or finale_due() or history.is_empty() or not machine_offer.is_empty():
+	if state != PICK or finale_due() or first_battle_pending() or not machine_offer.is_empty():
 		return false
 	_end_turn("")
 	return true
@@ -752,7 +784,7 @@ func _end_turn(fought: String) -> void:
 	if cap != null:
 		cap.gate = maxi(0, cap.gate - DRAIN * fallen_count())
 		if cap.gate <= 0:
-			cap.fallen = true
+			_fall(cap)   # as any city falls; the run is lost with it
 			state = OVER
 			won = false
 			return
@@ -801,7 +833,7 @@ func _roll_rift() -> Dictionary:
 		leads = all
 	var opening := db.opening_faction()
 	var lead := ""
-	if history.is_empty() and leads.has(opening):
+	if first_battle_pending() and leads.has(opening):
 		lead = opening
 	elif not leads.is_empty():
 		lead = str(leads[rng.randi_range(0, leads.size() - 1)])
@@ -851,12 +883,17 @@ func upgrade_error(uid: int, pick: String = "") -> String:
 func upgrade(uid: int, pick: String = "") -> bool:
 	if not upgrade_error(uid, pick).is_empty():
 		return false
-	var m := machine(uid)
-	m.tier = machine_tier(m) + 1
-	if not pick.is_empty():
-		m.branches.append(pick)
+	buy_up(db, machine(uid), pick)
 	salvage -= UPGRADE_PRICE
 	return true
+
+
+## A machine bought up a tier, its branch's pick with it: the one change, for both modes (the
+## quick campaign's upgrade pays nothing and reads it too; Structure 8).
+static func buy_up(content: ContentDB, m, pick: String) -> void:   # `m` either mode's Machine (each an inner class of its own)
+	m.tier = content.machine_tier(m.chassis, m.branches, m.tier) + 1
+	if not pick.is_empty():
+		m.branches.append(pick)
 
 
 ## Bring a wreck out of the shop now, for RUSH_PRICE Favour (each wreck its own cost).

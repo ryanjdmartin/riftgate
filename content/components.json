@@ -1571,14 +1571,14 @@
    "flavour": "",
    "design": {
     "stage": "draft",
-    "fantasy": "The Clydesdale's battery lever. Ryan, 11 November: \"Each die has the same locked component on it, that flips its die to the other on Rapid, cooldown 1, so it can only flip once a turn\": four of its hardpoints stand on the deck and four ride below, and the lever swaps them, the four up pivoting upright and sinking as the four below rise.",
-    "niche": "The Clydesdale's locked piece: no damage, Rapid. Spent on itself it turns the die to its other battery, which stays up from fight to fight, and Rapid's free roll lands on the battery it raised. One entry live on both batteries, so one switch-off and once a round (his \"the same piece with one cooldown\"): Rapid's own since 12 November, the entry dark for the rest of the round, where it printed a cooldown of 1 under the old count."
+    "fantasy": "The Clydesdale's carriage lever. Ryan, 11 November: four of its hardpoints stand on the deck and four ride below, and the lever swaps them, the four up pivoting upright and sinking as the four below rise. His Carriages of 2 December name them: Alpha and Bravo, the racks of Omni-Functional Carriage Racks.",
+    "niche": "The Clydesdale's locked piece: no damage, Instant since 2 December (Ryan: \"Changeover: Instant. Resolve: Swap Carriages.\"). Used on itself it swaps the die to its other Carriage, which stays active from fight to fight, and Instant's roll lands among the Carriage it swapped to, the Changeover included, so it may swap again. One entry live on both Carriages. It was Rapid until then (11 November, his \"the same piece with one cooldown\"): once a round, Rapid's free reroll never back on it. It prints no limiter, a turner's exception to the Rapid row's on his design: a chain onto itself swaps back and rolls again, its use dealing and granting nothing."
    },
    "face": {
     "kind": "buff",
     "targets": "self",
     "keywords": [
-     "rapid"
+     "instant"
     ],
     "turns_die": true
    },
@@ -1998,7 +1998,7 @@
    "design": {
     "stage": "draft",
     "fantasy": "A falcon's eye has two foveae, the deep one for distance (Ryan named it 21 October): the spotter's sensor ball, lit as it paints.",
-    "niche": "The Needletail's lock: a debuff, Indirect, that Exposes the foe it reaches through the next round (in every machine's Direct reach, its armour counting for nothing; refreshed, never added). A setup, its machine's equipment action every round, and the paint the team's Direct guns cash. No heat since 18 November (Ryan: \"2 heat for an indirect expose and nothing else is pretty underpowered. It could safely go to zero heat.\")."
+    "niche": "The Swift's lock: a debuff, Indirect, that Exposes the foe it reaches through the next round (in every machine's Direct reach, its armour counting for nothing; refreshed, never added). A setup, its machine's equipment action every round, and the paint the team's Direct guns cash. No heat since 18 November (Ryan: \"2 heat for an indirect expose and nothing else is pretty underpowered. It could safely go to zero heat.\")."
    },
    "face": {
     "kind": "attack",

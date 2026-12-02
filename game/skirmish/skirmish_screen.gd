@@ -1373,14 +1373,14 @@ func _refresh(save: bool = true) -> void:
 		d.cooldown = sf.cooldown_rounds() if sf != null else 0   # the rounds a spend darkens it: a cost along its foot
 		d.next_face = sk.next_face(ms) if ms.alive() else null   # a stepping die's next chamber
 		if d.next_face == null and ms.alive():
-			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Needletail's), when one stands
+			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Swift's), when one stands
 		d.next_number = sk.shown_number_text(ms, d.next_face) if d.next_face != null and d.next_face.is_weapon() else ""   # its blow as it would deal it now
 		d.slot = ms.face_index + 1   # its place on the die: a reroll onto a copy shows by it
 		d.spent = ms.assigned
 		d.dead = not ms.alive()
 		d.locked = locked[i]
 		d.can_tap = ms.alive()   # a tap reads the die, spent too, and the one waiting on a Swap's second target
-		# A die done still lifts while its machine may reboot (the Needletail's, after its one action
+		# A die done still lifts while its machine may reboot (the Swift's, after its one action
 		# with nothing lit to flip to): REBOOT is the one place it lands. The die waiting on a
 		# Swap's second target lifts again to aim anew.
 		d.can_drag = assigning and ms.alive() and (not ms.assigned or sk.can_reboot(i))
@@ -1982,6 +1982,8 @@ func _foe_rows(foe: Foe) -> Array:
 ## A chip's stack count (Ryan's mark of 28 November, the text standard's rule 17: "2" instead of
 ## "×2"): a plain number, none for a single stack, a timer's and a count's at one too.
 static func stack_count(id: String, n: int) -> String:
+	if Terms.STACK_GLYPHS.has(id):
+		return ""   # its mark says its state (the Clydesdale's Changed Over, A or B)
 	return str(n) if n > 1 or Effects.is_counted(id) else ""
 
 
@@ -2222,9 +2224,11 @@ func _mech_rows(i: int) -> Array:
 	var at := rows.size()
 	for id in order:
 		var d: Array = first[id]
-		var glyph := status_glyph(id)
-		var colour := _chip_colour(id)
 		var stacks := int(total[id])
+		var glyph := Terms.glyph_at(id, stacks)   # a mark that says its state (Changed Over's A or B)
+		if glyph.is_empty():
+			glyph = status_glyph(id)
+		var colour := _chip_colour(id)
 		# A count says itself at one too (the Ammit's Essence, 12 November); a buff or an ability of
 		# one stack is its glyph alone (stack_count).
 		var count := stack_count(id, stacks)
@@ -2513,7 +2517,7 @@ func _show_die(i: int) -> bool:
 		var next_at := sk.next_index(ms)
 		if next_at >= 0:
 			extra.append(EntryReadout.next_chamber_line(sk.next_face(ms), next_at + 1, ContentDB.load_default()))
-		# The entry a one-of-each die turns to once this is spent (the Needletail's two things a
+		# The entry a one-of-each die turns to once this is spent (the Swift's two things a
 		# round), by the same box.
 		var turn_at := sk.turn_index(ms)
 		if next_at < 0 and turn_at >= 0:

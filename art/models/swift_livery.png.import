@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ne3u2qhs12lb"
-path="res://.godot/imported/needletail_exhaust.png-05ead94513d7d5a17b84e392da9a665c.ctex"
+uid="uid://0wx7l1r7e6kl"
+path="res://.godot/imported/swift_livery.png-816f4fbc762da13b0d8a63727c2c749b.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "83e2df5e045de794716967a9648087fe"
+"md5": "fd4b65d352fafdb0acef5fe4efe2e6db"
 }
 
 [deps]
 
-source_file="res://art/models/needletail_exhaust.png"
-dest_files=["res://.godot/imported/needletail_exhaust.png-05ead94513d7d5a17b84e392da9a665c.ctex"]
+source_file="res://art/models/swift_livery.png"
+dest_files=["res://.godot/imported/swift_livery.png-816f4fbc762da13b0d8a63727c2c749b.ctex"]
 
 [params]
 

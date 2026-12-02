@@ -17,7 +17,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 ## Machines
 
 - **Chassis**: hull, shield, heat maximum, armour, move, size class, one way of moving, hardpoints, Integrated components, module
-  slots (two; the Clydesdale three) and one passive. Twenty-eight chassis from five makers
+  slots (two, and one more for each a branch's step adds: the Clydesdale's Versatile) and one passive. Twenty-eight chassis from five makers
   (`content/chassis.json`), one of them dealt by nothing yet (a chassis whose entry says
   `"status": "planned"`): the Swallowtail, back in design until its session hands it back. A
   run has four squad slots and starts with three machines.
@@ -94,7 +94,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   each a step a pick, as deep as its machine picks, a tier one twice and a tier two once. A
   machine's first pick takes a direction's first step and its second the same direction's
   deeper step or the other's first, so a tier one ends specialized or mixed. A step tweaks the
-  machine's Integrated components or its passive, as many as it needs, never a stat: its effects ride the
+  machine's Integrated components or its passive, as many as it needs, or adds a module slot, never a stat: its effects ride the
   machine as a passive of their own, each scoped to its piece where it names one, so the die keeps the piece as
   printed and the entry as spent carries the tweak, and a destroyed piece takes its tweaks with
   it. A step on the passive takes over the effect it names in place: an effect that names a
@@ -160,6 +160,12 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
   A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
+  The Clydesdale's, a tier one's: Workhorse, a swap toward Bravo granting it 1 Armoured and one
+  toward Alpha 1 Empowered, then its first use each round that is neither Rapid nor Instant
+  swapping the Carriages as it resolves and giving it the turn back, its die rolling by the reroll
+  rule among the Carriage it swapped to (a Rapid or Instant use leaves it for the next use, and the
+  turn back is no reboot, which still wants a turn that spent nothing); Versatile, a module slot
+  more, then another and a reroll for the team as each of its turns starts.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Warden, on its field,
   each step riding the field the machine lays so a field laid before the step keeps its own: a
@@ -300,15 +306,18 @@ whole. A second one renews to the larger count, never adds.
   every roll there does). Hold a die to lock it, and again to unlock it; spending
   unlocks it; locks clear each round. A double-tap shows the whole die, its loadout, every entry at its
   live numbers, the one showing marked.
-- **A folded die** (the Clydesdale's Disappearing Carriages): its hardpoints are two batteries
-  of four, one up at a time, and every roll and reroll lands among the battery up and its Integrated
-  pieces, the Changeover live on both. The Changeover (Rapid, spent on itself) turns
-  the die to its other battery, and Rapid's free roll lands there, never on the Changeover, which
-  Rapid darkens for the rest of the round, so it turns once a round. The second battery up is its Ability, Changed Over, kept from fight to
-  fight through the battle and gone as the battle ends, so a battle opens on the first; no chip
-  is the first. The codex dims the battery down; on the model the battery down is sunk in the
-  hull under shut trapdoors, the battery up on the deck, and each battery's components take its
-  own mounts in order, so one that shows nowhere leaves its own battery's mount bare.
+- **A folded die** (the Clydesdale's Omni-Functional Carriage Racks): its hardpoints are two
+  Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
+  engine's batteries), and every roll and reroll lands among the Carriage active and its Integrated
+  pieces, the Changeover live on both. The Changeover (Instant, used on itself) swaps the
+  Carriages, and Instant's roll lands among the Carriage it swapped to, the Changeover included, so
+  it may swap again. Whatever swaps them (the Changeover, a branch's step), a swap sets off what a
+  swap gives its machine. Its Ability, Changed Over, is always on it from a fight's first round, its
+  count the Carriage active (1 for Alpha, 2 for Bravo) and its chip wearing A or B with no number,
+  kept from fight to fight through the battle and gone as the battle ends, so a battle opens on
+  Alpha. The codex dims the Carriage stowed; on the model the Carriage stowed is sunk in the hull
+  under shut trapdoors, the active one on the deck, and each Carriage's components take its own
+  mounts in order, so one that shows nowhere leaves its own Carriage's mount bare.
 - **A stepping die** (the Cassowary's Syntropy Cylinder): it never rolls. Each fight opens on a
   random entry, and every roll or reroll steps it to the next entry in order, Rapid's free
   reroll and Instant's too; a lock holds it. The die shows its next entry in its passive box, its
@@ -324,7 +333,7 @@ whole. A second one renews to the larger count, never adds.
   and equipment counts none. The die and the readout show the next hit's number doubled while it is
   full. It shows as five cells under the heat bar, as a store's are, the whole bar glowing and
   pulsing while full; it lasts the skirmish and never decays.
-- **The Quick-turn Avionics Relay** (the Needletail's passive): each round it acts twice,
+- **The Quick-turn Avionics Relay** (the Swift's passive): each round it acts twice,
   once with a weapon and once with equipment (a buff or a debuff), in either order. Spending a
   weapon sends every weapon on its die onto cooldown for the rest of the round, and spending
   equipment its equipment; then, while a lit entry of the other kind stands, its die flips to
@@ -660,7 +669,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   turns to it at once, as a Lure turns one and never drawn, so the spend stays undoable: a move at
   every machine or at nobody holds no pick, and a Sprite that stepped up this round has had its
   round.
-- **Exposed** (the Needletail's Fovea Designator, the Swallowtail's Spotting Flare, the Lammergeier's Lorentz Contractor): every foe reached
+- **Exposed** (the Swift's Fovea Designator, the Swallowtail's Spotting Flare, the Lammergeier's Lorentz Contractor): every foe reached
   gains Exposed 2, a felled one too, so it stands through the next round; a second Exposed
   renews it to 2, never adds.
 - **Disrupt**: every foe reached takes the next move in its list that its
@@ -694,8 +703,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   component always carries a limiter: a cooldown, heat or a cost. A piece Instant only while its
   machine rages has its machine's heat (the Nemesis's Knuckles of Fury, below). A piece locked on
   a stepping die (the Cassowary's Negentropy Spinner) needs none: its move never lands back on it,
-  so only a team reroll brings it round to be spent again. An entry is Rapid or Instant, never
-  both.
+  so only a team reroll brings it round to be spent again. A piece that only swaps its folded
+  die's Carriages (the Clydesdale's Changeover) needs none either: its use deals and grants nothing,
+  so a chain onto itself swaps back and rolls again, and ends on one use of the Carriage it lands
+  on. An entry is Rapid or Instant, never both.
 - **Cooldown** (a printed property on specific pieces; a passive may grant one to every weapon
   and equipment its machine aims at a foe, none does today, and the longer stands), a cost printed
   along the entry's foot by its clock: once spent, the entry is dark for the rest of the round
@@ -1400,7 +1411,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   dragged onto REBOOT, the target in the middle of the bottom row. It is its whole turn: a
   machine that could act more than once, by Rapid, Instant or a grant, gives all of it up. A Rapid or
   Instant spend is a spend, so no machine reboots after one, with one exception: the
-  Needletail's Quick-turn Avionics Relay, which may reboot after one action whatever its die
+  Swift's Quick-turn Avionics Relay, which may reboot after one action whatever its die
   shows (above), the vent taking the heat of what it spent with the rest. A die showing nothing
   lit, every entry jammed or on cooldown, has spent nothing, so its machine may reboot.
 - At once its shield goes to nothing and its heat with it, Overheated's stacks too, every entry
@@ -1491,7 +1502,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   opens its next turn at its maximum as the Rage's swings, at a share, never reboots to make room
   for its entry or for a shield short of broken, and swings a Rage down to its reboot. Other heat
   under the maximum it reads as free, never as fuel. A machine that may reboot after an
-  action (the Needletail's) spends first where a spend is worth making, its heat free before
+  action (the Swift's) spends first where a spend is worth making, its heat free before
   the vent, and reboots after it. It weighs a pull as the ally's cooling less what the heat costs
   on its own gauge, and a dump as the buff its heat makes and its own gauge emptied, less what
   the heat costs on the ally's.
@@ -1991,8 +2002,8 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating under the pack, four pips with one filled a machine it is
-  intended for, and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
+  and every pack's threat rating at its picture's corner, a chip of pips, a pip (a warning
+  triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
   hunter's. Every walk's end hex is lit, tinted under the enemy's two-colour border, a deep violet line
   with the light violet's dashes crawling round it, tapped or not; where the pack attacks from that hex this turn (a pusher striking the wall, a
@@ -2046,20 +2057,23 @@ a stat.
   will deal, back rank over front, a double-tap on a foe there opening that foe's codex in its
   place, BACK returning to it; a codex or a formation shuts on a tap outside it, with no CLOSE; a tap
   on one lands only once the double-tap window
-  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, its hex
-  bracketed from the touch until it does, so a double-tap never selects first; a tap on bare
-  ground lands at once. A pack shows no count on the map, in its readout or its plaque: its
+  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, nothing
+  drawn until it does (the marks drawn from the touch read as a twitch), so a double-tap never selects first; a tap on bare
+  ground lands at once. The machine in hand and the hex asked about wear corner marks that
+  breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
 - **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
-  it in the strip under the map, as the fight's holds read: a machine's hull as a gauge (its
+  it in the strip under the map, a small picture of the hex at its title (its ground in the
+  map's colour, what stands on it over it, a wreck's picture dimmed, a cache's chest), as the fight's holds read: a machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
   threat rating first ("A fight for three"), then its members (each foe type and its count),
   move, what it is doing, and when its whole way gets there as the field stands
   (at the wall, or catching what it comes for, this turn or in so many), and SEALED on the boss
   while its seal holds; the ground by
   its name (a wall by what it is): who crosses it, who wades it and who cannot, and whether
-  packs enter it. A refused order
-  says what stopped it there too.
+  packs enter it; a wreck by the machine it was, and that it holds the hex. A refused order
+  says what stopped it as a flash over the pack tapped: red words in a red outline with no
+  fill, briefly, then gone; the readout shows information and never a refusal.
 - **Orders**: ENGAGE opens one fight at a time: the first order's pack and every machine ordered
   onto it.
 - **A fight** is one pack: nothing joins it and it joins nothing; a hunter's
@@ -2214,8 +2228,12 @@ a stat.
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
   player is looking; then the map glides out to the whole field, the round's number stands
   mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge; the packs the tide sent this turn burst in where they landed,
+  ring riding the seam's edge; then the wall's strikes, each in turn: the map glides in on the
+  pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
+  loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
+  stands through the round until then); the packs the tide sent this turn burst in where they landed,
   still in view; and the map glides back to where the player was looking at the zoom they had.
+  The three gauges ease to their numbers, the stretch gained or lost lit until it settles.
   **A peak is shown** after it: the map glides in on each new tear, zoomed, as it bursts open,
   its painting growing round it, and back. Nothing on the screen takes
   a touch while the map plays one of these, and nothing skips it.
@@ -2340,7 +2358,9 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   offer not built). The first battle's offer is the fourth machine instead (The first battle,
   above).
 - **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
-  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the horde strikes the gate for up to six phases;
+  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
+  gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
+  integrity and 5 more a point of Convergence (placeholders), the strike falling off the gauge;
   the city falls at zero or holds wounded, keeping the salvage; no Favour.
 - **After a battle**: hull mends free; a destroyed hardpoint component is gone, a destroyed
   Integrated one rebuilt; a wreck sits out the next turn unless rushed (100 Favour). Fitting and

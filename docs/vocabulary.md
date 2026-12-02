@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 205 implemented, 5 planned, 0 idea.
+Status: 206 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -48,7 +48,7 @@ Consumed by Palladium Hammers, every Charge at once. | implemented |
 | **Hardpoint** | A free slot on the chassis. Any component fits any hardpoint. On the model a hardpoint is a socket where the component mounts. | implemented |
 | **Integrated component** | A component built into the chassis. Always on the die and uses no hardpoint. Cannot be removed, sold or built. No other Frame carries it. | implemented |
 | **Empty hardpoint** | A hardpoint with nothing in it comes up blank on the die and does nothing. Nothing fills it for you. | implemented |
-| **Module** | Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two, three on the Clydesdale), and a module is never spent: it is always working. | implemented |
+| **Module** | Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two), and a module is never spent: it is always working. | implemented |
 
 ## Component Kind
 
@@ -144,7 +144,8 @@ Turn End: Gain 3 Heat.
 Weapons Gain:
   Resolve: Remove Sealed.
 Reboot: Remove Sealed. | implemented, out of the keywords list |
-| **Changed Over** | The die rolls the second battery, not the first.
+| **Changed Over** | A: Carriage Alpha is active.
+B: Carriage Bravo is active.
 Lasts the battle. | implemented, out of the keywords list |
 | **Cryo** | Hit By Weapon: The attacker loses 1 Heat per stack ({N}), then remove all Cryo. | implemented |
 | **Armoured** | +1 Armour per stack ({N}).
@@ -364,6 +365,7 @@ Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phas
 | **On damaging a foe** | Passive trigger. Fires after a spend of this machine's weapons that took HP off a foe, however many foes it hurt: a status, a shield or a vent. An effect may fire once a round only (the Skua's stack of Ricochet). | implemented |
 | **On use** | Passive trigger. Fires once after every use of this machine's components, its hits all done (Resolve), whatever the component: a status of its own (the Cassowary's Deadeye II, a Sustained Recoil). A blank entry is no use and fires nothing. | implemented |
 | **Roll** | Passive trigger. Fires each time this machine's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and an ally's piece that rolls it. | implemented |
+| **Swapping Carriages** | Passive trigger. Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active. | implemented |
 | **Buffed** | Passive trigger. Fires each time this machine gains a buff, whatever lays it: an ally's equipment, a grant over the squad, its own equipment on itself, a module's or a passive's grant. Once a grant, whatever its stacks. | implemented |
 | **On injury** | Passive trigger. Fires when a blow would destroy a component (a foe's Destroy, any of it on the hull). Effects: no_destroy (the component holds instead of being destroyed). | implemented |
 | **Always on** | Passive trigger. Its effects change a machine's numbers or a component's properties while a condition holds, rather than firing on an event: add_stat and multiply_stat on hull, shield, heat maximum, armour, move, cooling or shield regen; add_damage_taken and multiply_damage_taken on every incoming blow; set_reach on a component (direct or indirect while a condition holds); suppress, which turns off another effect by id or tag; and the rules a passive writes on its machine's entries, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the foe behind it in the same column, nothing standing behind a massive foe). | implemented |
@@ -461,7 +463,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Exposed** (implemented): The id is exposure, since exposed names the formation word (and named an aim of the foes' until 17 November); a machine's is exposure_mech in the engine. The machine's half is Ryan's of 15 November, built 16 November: "all armour of all kinds"; "Exposed does not strip the petrel's resistant shield"; "keep the logic where enemies don't try and overkill. That helps keep it fair. So the whole field targets up until predicted death, then the rest pick intent targets as normal"; "Exposed sets the intents, everything after proceeds as normal"; "Lure wins". A session's reads where his words give none: a countdown's pick carried from the round before holds, and a machine out of reach (Phased as the round ended) draws nothing. Still his: whether a machine that stands Exposed may be marked again; built as no, so the whole field's fire comes every other round at most. The aim content called exposed went on 17 November with every aim of a foe's own. The machine's text is a session's draft, his to write.
 - **Empowered** (implemented): Every grant is one status on the machine and the stacks add up. A halving rule has no duration, so a buff component grants stacks and no rounds. The name is a placeholder. It halves at END TURN since 16 November (Ryan: "Empowered should decay at the end of turn, clearly, not end of round"), so what a machine gains in the enemy's turn it carries whole into its next; at the round's end until then. One term for both sides since 26 November (Ryan: "'Both' empowereds? There should be only one."): the foes' Empowered, the engine's kindled (an add on a foe's attack where a machine's is an add on its attack's damage), reads as this entry (Terms.ALIASES).
 - **Sealed** (implemented): One chip, renewing, never stacking: the armour it grants is tied to the form. The numbers are placeholders.
-- **Changed Over** (implemented): A working name and text, Claude's drafts of 11 November for Ryan to rewrite. One chip for the second battery, none for the first.
+- **Changed Over** (implemented): A working name, Claude's draft of 11 November for Ryan to rewrite. Always on the Clydesdale from a skirmish's first round, its count the Carriage active, 1 for Alpha and 2 for Bravo (Ryan, 2 December: "The ability should always be present, showing which of the sets is active"), its chip wearing A or B and no number (his, the same day: "something that shows A or B for the two sets, so you don't need to tap"). Its tip a session's draft, a line a letter.
 - **Cryo** (implemented): Engine id cryoed, since the keyword holds cryo; the player reads Cryo on both.
 - **Armoured** (implemented): The engine id stays braced. One clock on both sides, the opening of its side's next turn (Ryan, 15 November: "The common "end" state between both sides is "start of their next turn.""; 16 November, of a machine's, which went at the round's end until then: "Armoured we should change so its end is symmetrical on both sides. Probably means until "start of its next turn.""). A machine's goes as the round opens, before the foes announce, so no blow lands between its old end and its new one. It takes no rounds from any grant.
 - **Hardened Light** (implemented): Ryan, 18 November: "no innate shield armour. The Pulse grants one Hardened Light at tier 1. Hardened Light only decays when the shield breaks, and has a cap of 3 stacks"; "The reboot breaks it yes. When it breaks, it loses all of them. If it's weak, we'll buff it, but this is the best shape that doesn't add any weird exceptions. It contains high points and low points and that makes it interesting and healthy". Shield armour, never armour, so an Expose leaves it ("It's the only tank not weak to Expose"), and it takes nothing off a blow on bare hull, a tick or a burn. What reopens it: a Purge proving too threatening, which moves it to a resource bar in place of a buff (his word the same day). His name of 17 November; the session's Hardened before it, a stack off each turn start for a day.
@@ -518,6 +520,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **On damaging a foe** (implemented): Built for the Skua's rewrite (Ryan, 11 November: "Damaging an enemy grants it a stack of Ricochet (once per turn)"). The stack lands after the spend that earned it, so none of that spend's shots bounce off it. The once-a-round gate is the effect's own (once: round), open to any effect an event fires.
 - **On use** (implemented): Built for the Cassowary's Deadeye II (Ryan, 26 November: "All Components gain: Resolve: Gain 1 Sustained Recoil"). It fires after the use's own reads: the Negentropy Spinner's advance reads the count before its Resolve adds one. A stack it lays on a store stops at the store's cap. Only stack_status runs on it today.
 - **Roll** (implemented): The Giant Sloth's Power (Ryan, 29 November: "every time its die rolls ... it gains Power"). The Cassowary's "Roll:" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft.
+- **Swapping Carriages** (implemented): The Clydesdale's Workhorse I (Ryan, 2 December: "Swapping Carriages from Alpha to Bravo gives 1 Armoured. Swapping from Bravo to Alpha gives 1 Empowered"), its condition the Carriage active after the swap (when carriage). Only stack_status runs on it today. The codex is a session's draft.
 - **Buffed** (implemented): The Giant Sloth's Power (Ryan, 30 November: "Commits a die can change to \"Buffed:\""; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft.
 - **Command die** (planned): Open question: whether the command die exists at all, or one-shots only.
 - **Reward pick** (planned): Built without one (Ryan, 24 October: maybe not warranted at all); decided after the meter is played, with the economy pass.

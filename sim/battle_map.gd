@@ -59,18 +59,24 @@ var kind := "steppe"                   # the map's shape, a key of KINDS: the in
 ## city (Ryan, 16 November). The RIVER CROSSING and the RIVER DELTA are the water shapes and the
 ## OPEN STEPPE the baseline. Every number in the laying is a placeholder; the 200-seed survey measures each
 ## (tools/map_survey.gd).
-##   name: the front card's word; ground: what the field is laid in; dress: what the 3D map
+##   ground: what the field is laid in (its shown name is the template shape.<kind>, shape_name); dress: what the 3D map
 ##   stands on the land beside water (bank), at a wall's foot (foot), out in the scenery
 ##   (scenery) and on the open field itself (field, sparse), each a prop's word for Map3D or ""
 ##   for none.
 const KINDS := {
-	"river": {"name": "RIVER CROSSING", "ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": ""}},
-	"delta": {"name": "RIVER DELTA", "ground": Terrain.PLAIN, "dress": {"bank": "shingle", "foot": "rocks", "scenery": "boulders"}},
-	"badlands": {"name": "BADLANDS", "ground": Terrain.PLAIN, "dress": {"bank": "rocks", "foot": "", "scenery": ""}},
-	"steppe": {"name": "OPEN STEPPE", "ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": "grass"}},
-	"city": {"name": "RUINED CITY", "ground": Terrain.RUINS, "dress": {"bank": "", "foot": "", "scenery": ""}},
-	"gorge": {"name": "GORGE", "ground": Terrain.PLAIN, "dress": {"bank": "", "foot": "scree", "scenery": "boulders"}},
+	"river": {"ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": ""}},
+	"delta": {"ground": Terrain.PLAIN, "dress": {"bank": "shingle", "foot": "rocks", "scenery": "boulders"}},
+	"badlands": {"ground": Terrain.PLAIN, "dress": {"bank": "rocks", "foot": "", "scenery": ""}},
+	"steppe": {"ground": Terrain.PLAIN, "dress": {"bank": "reeds", "foot": "rocks", "scenery": "grass", "field": "grass"}},
+	"city": {"ground": Terrain.RUINS, "dress": {"bank": "", "foot": "", "scenery": ""}},
+	"gorge": {"ground": Terrain.PLAIN, "dress": {"bank": "", "foot": "scree", "scenery": "boulders"}},
 }
+
+## A shape's shown name (the template shape.<kind>: RIVER CROSSING, OPEN STEPPE ...), for the
+## front card, the map's frame and the harness.
+static func shape_name(kind_id: String) -> String:
+	return Templates.say("shape." + kind_id) if Templates.has("shape." + kind_id) else kind_id.to_upper()
+
 
 const STRUCTURE_HALF_WIDTH := 1   # gate and rift span centre plus this many hexes each side
 ## The gate and the walls are two rows deep: the models stand on the bottom row and the row
@@ -107,9 +113,9 @@ static func _bare(w: int, h: int) -> BattleMap:
 	m.gate = Hex.offset_to_axial(w / 2, h - 1)
 	m.rift = Hex.offset_to_axial(w / 2, 0)
 	m.rift_hexes = m._span(w / 2, 0)
-	for row in range(h - GATE_ROWS, h):
+	for row in range(m.wall_row(), h):
 		var span := m._span(w / 2, row)
-		if row == h - GATE_ROWS:
+		if row == m.wall_row():
 			# The apron row is four wide: the gate's model covers the hex at its top right too
 			# (Ryan, 29 September), so a pack there strikes the gate rather than a wall.
 			var extra := Hex.offset_to_axial(w / 2 + STRUCTURE_HALF_WIDTH + 1, row)
@@ -237,15 +243,28 @@ func mouth_rows() -> int:
 
 ## The last row a shape lays a wall on: the team's two rows above the gate's apron hold none, so a
 ## deployed machine always has somewhere to go (_clear_ends). Most shapes lay their water short of
-## them too; the delta runs its streams on to the wall (_apron_row).
+## them too; the delta runs its streams on to the wall (apron_row).
 func _hi() -> int:
 	return height - GATE_ROWS - 3
 
 
 ## The last row of the field: the apron in front of the wall, where a pack strikes from
-## (Battlefield.apron_row).
-func _apron_row() -> int:
+## (Battlefield.apron_row reads it).
+func apron_row() -> int:
 	return height - GATE_ROWS - 1
+
+
+## The first of the wall's rows (GATE_ROWS of them, the bottom of the map): the gate's apron is
+## the row before it. The one place the wall's rows are counted from the height (the battle screen
+## audit's Structure 3: six places counted them).
+func wall_row() -> int:
+	return height - GATE_ROWS
+
+
+## Whether ground of this terrain is land: neither water nor a wall. The one test (Structure 3), for
+## a pusher's segment, a tear's hex, a road's bed, the shapes' dressing.
+static func is_land_terrain(t: int) -> bool:
+	return t != Terrain.WATER and t != Terrain.MOUNTAIN
 
 
 ## How many rows a shape has to lay in, the team's aside: eight at twelve deep, sixteen at
@@ -267,7 +286,7 @@ func _lay_ground() -> void:
 		for col in range(-MARGIN_COLS, width + MARGIN_COLS):
 			var hx := Hex.offset_to_axial(col, row)
 			if not has(hx):
-				margin[hx] = Terrain.PLAIN if row >= height - GATE_ROWS else base
+				margin[hx] = Terrain.PLAIN if row >= wall_row() else base
 				elevation[hx] = 0
 	for row in range(height, height + CITY_ROWS):
 		for col in range(-MARGIN_COLS, width + MARGIN_COLS):
@@ -282,7 +301,7 @@ func _lay_ground() -> void:
 func _scenery() -> Array:
 	var out: Array = []
 	for hx in margin.keys():
-		if not city.has(hx) and Hex.axial_to_offset(hx).y < height - GATE_ROWS:
+		if not city.has(hx) and Hex.axial_to_offset(hx).y < wall_row():
 			out.append(hx)
 	return out
 
@@ -293,7 +312,7 @@ func _wall(hx: Vector2i, look: String) -> void:
 	if Hex.axial_to_offset(hx).y > _hi() or city.has(hx) or is_structure(hx):
 		return
 	var under := terrain_of(hx)
-	if under == Terrain.WATER or under == Terrain.MOUNTAIN:
+	if not is_land_terrain(under):
 		return
 	if has(hx):
 		terrain[hx] = Terrain.MOUNTAIN
@@ -308,7 +327,7 @@ func _wall(hx: Vector2i, look: String) -> void:
 ## Water on a hex of the field or of the scenery beside it, never on a structure, the city or
 ## the wall's rows.
 func _flood(hx: Vector2i) -> void:
-	if Hex.axial_to_offset(hx).y >= height - GATE_ROWS:
+	if Hex.axial_to_offset(hx).y >= wall_row():
 		return
 	if has(hx):
 		if is_structure(hx):
@@ -326,10 +345,10 @@ func _flood(hx: Vector2i) -> void:
 ## Decorative ground on a hex of the field or the scenery: never over water, a wall, a
 ## structure, the city or the wall's rows.
 func _dress_ground(hx: Vector2i, t: int) -> void:
-	if Hex.axial_to_offset(hx).y >= height - GATE_ROWS or city.has(hx) or is_structure(hx):
+	if Hex.axial_to_offset(hx).y >= wall_row() or city.has(hx) or is_structure(hx):
 		return
 	var was := terrain_of(hx)
-	if was == Terrain.WATER or was == Terrain.MOUNTAIN:
+	if not is_land_terrain(was):
 		return
 	if has(hx):
 		terrain[hx] = t
@@ -352,14 +371,12 @@ static func _within(hx: Vector2i, r: int) -> Array[Vector2i]:
 func _free(hx: Vector2i, spots: Dictionary, mine: Dictionary, gap: int) -> bool:
 	if not spots.has(hx):
 		return false
-	var t := terrain_of(hx)
-	if t == Terrain.WATER or t == Terrain.MOUNTAIN:
+	if not is_land_terrain(terrain_of(hx)):
 		return false
 	for n in _within(hx, gap):
 		if mine.has(n) or not (has(n) or margin.has(n)):
 			continue
-		var u := terrain_of(n)
-		if u == Terrain.WATER or u == Terrain.MOUNTAIN:
+		if not is_land_terrain(terrain_of(n)):
 			return false
 	return true
 
@@ -626,7 +643,7 @@ func _lay_delta(rng: RandomNumberGenerator) -> void:
 	var rift_col := Hex.axial_to_offset(rift).x
 	var gate_col := Hex.axial_to_offset(gate).x
 	var first := -MARGIN_ROWS
-	var last := _apron_row()
+	var last := apron_row()
 	# The rift's five hexes, its row's three and the two in front of its middle (_widen_rift, which
 	# runs after the shape): no stream runs through them.
 	var block := {}
@@ -1367,7 +1384,7 @@ func _trunk(front: Vector2i, rng: RandomNumberGenerator) -> Array:
 
 ## Land a road may pave: neither water nor a wall.
 func _dry(h: Vector2i) -> bool:
-	return terrain[h] != Terrain.WATER and terrain[h] != Terrain.MOUNTAIN
+	return is_land_terrain(terrain[h])
 
 
 ## The water hexes, which a road never routes through.
@@ -1506,7 +1523,7 @@ func _level(hx: Vector2i) -> bool:
 	if city.has(hx) or is_structure(hx):
 		return true
 	if not has(hx):
-		return row >= height - GATE_ROWS
+		return row >= wall_row()
 	if row > _hi() or terrain[hx] == Terrain.ROAD:
 		return true
 	if kind != "badlands" and kind != "steppe":
@@ -1530,7 +1547,7 @@ func _scenery_cap(hx: Vector2i) -> int:
 		d = o.x - width + 1
 	if o.y < 0:
 		d = maxi(d, -o.y)
-	return clampi(mini(d - 1, height - GATE_ROWS - 1 - o.y), 0, 3)
+	return clampi(mini(d - 1, apron_row() - o.y), 0, 3)
 
 
 ## Never a lone hex: a land hex whose every land neighbour, three at least, stands at another
@@ -1592,10 +1609,6 @@ static func ground_ids() -> Array:
 
 func has(h: Vector2i) -> bool:
 	return terrain.has(h)
-
-
-func terrain_at(h: Vector2i) -> int:
-	return terrain.get(h, Terrain.MOUNTAIN)
 
 
 func all_hexes() -> Array:
@@ -1676,14 +1689,20 @@ static func spend(t: int, traits: Array, left: int) -> int:
 static func ground_ways(t: int) -> Array:
 	var by_word := {"wade": [], "cross": [], "wall": []}
 	for w in WAYS:
-		var c := step_cost(t, [w])
-		var word := "wall" if c == WALL else ("wade" if c == WADE else "cross")
-		(by_word[word] as Array).append(w)
+		(by_word[crossing_of(t, [w])] as Array).append(w)
 	var out: Array = []
 	for word in ["wade", "cross", "wall"]:
 		if not (by_word[word] as Array).is_empty():
 			out.append([word, by_word[word]])
 	return out
+
+
+## How a unit with these traits meets this ground, in the crossing table's words: "wall" (it
+## cannot enter), "wade" (two of its move a hex) or "cross" (a step). The one reading for the
+## Frames' ways and the packs' (ground_ways; the readout's crossing lines).
+static func crossing_of(t: int, traits: Array) -> String:
+	var c := step_cost(t, traits)
+	return "wall" if c == WALL else ("wade" if c == WADE else "cross")
 
 
 ## The ground of a hex on or beside the field: the margin columns exist to be seen, not
@@ -1793,13 +1812,6 @@ func _horde_ground(h: Vector2i) -> bool:
 ## the rift onto the hexes around it.
 func narrowest_crossing(limit: int = 9) -> int:
 	return int(_horde_flow(limit)[0])
-
-
-## How many dry routes run from the rift to the gate with no hex in common, counted up to
-## `limit`: the narrowest crossing with water counted a wall (the delta's land paths, Ryan, 16
-## November: "there aren't enough land paths from the gate to the rift").
-func dry_crossing(limit: int = 9) -> int:
-	return int(_horde_flow(limit, true)[0])
 
 
 ## The fewest hexes whose loss together cuts every foe route, when there are fewer than

@@ -180,7 +180,7 @@ func hardpoints(m: Machine) -> int:
 
 
 func module_slots(m: Machine) -> int:
-	return int(db.chassis.get(m.chassis, {}).get("module_slots", 0))
+	return db.module_slots(m.chassis, m.branches, m.tier)   # its chassis's, and what its picks add (the Clydesdale's Versatile)
 
 
 ## Basics are free and without limit in the hangar: the run starts with their blueprints and
@@ -262,10 +262,7 @@ func upgrade_error(uid: int, pick: String = "") -> String:
 func upgrade(uid: int, pick: String = "") -> bool:
 	if not upgrade_error(uid, pick).is_empty():
 		return false
-	var m := machine(uid)
-	m.tier = machine_tier(m) + 1
-	if not pick.is_empty():
-		m.branches.append(pick)
+	Campaign.buy_up(db, machine(uid), pick)   # the campaign's change, for nothing here
 	return true
 
 
@@ -467,41 +464,15 @@ func elite_of(domain: String) -> String:
 	return str(elites[0]["id"]) if not elites.is_empty() else ""
 
 
-## The boss a domain brings: one its battles have not ended on this run, any once all have been
-## (Campaign.draw_boss's rule).
+## The boss a domain brings: the campaign's rule (Campaign.draw_boss_from), read, not copied
+## (CLAUDE.md: one code tree for both modes).
 func draw_boss(domain: String) -> String:
-	var all := db.bosses_of(domain)
-	if all.size() <= 1:
-		return all[0] if not all.is_empty() else ""
-	var ended: Array = bosses_ended.get(domain, [])
-	var open: Array = all.filter(func(id: String) -> bool: return not ended.has(id))
-	if open.is_empty():
-		open = all
-	return str(open[rng.randi_range(0, open.size() - 1)])
+	return Campaign.draw_boss_from(db, rng, domain, bosses_ended)
 
 
-## The finale's line, the campaign's rule (Campaign.finale_line): each domain's dealt hero
-## promoted, a column a domain, in content order; a domain whose final was won leaves its column
-## to boss-tier wildlife of a domain still standing, each standing domain's boss drawn in turn
-## before any comes twice.
+## The finale's line: the campaign's rule (Campaign.finale_line_of), read, not copied.
 func finale_line() -> Array:
-	var standing: Array = []
-	for fid in db.factions.keys():
-		if not finals_won.has(fid):
-			standing.append_array(db.bosses_of(str(fid)))
-	var bag: Array = []
-	var out: Array = []
-	for fid in db.factions.keys():
-		var promoted := db.promoted_form(str(party.get(fid, "")))
-		if not finals_won.has(fid) and not promoted.is_empty():
-			out.append(promoted)
-			continue
-		if standing.is_empty():
-			continue
-		if bag.is_empty():
-			bag = standing.duplicate()
-		out.append(str(bag.pop_at(rng.randi_range(0, bag.size() - 1))))
-	return out
+	return Campaign.finale_line_of(db, rng, finals_won, party)
 
 
 ## The fight under way, opened on the next encounter if none is: the squad's machines still

@@ -102,7 +102,7 @@ var _press_pos := Vector2.ZERO
 var _last_pos := Vector2.ZERO
 var _press_at := 0.0
 var _tap_due := -1.0                # when a tap waiting out the double-tap window lands; negative, none
-var _tap_hex := Vector2i(-9999, -9999)   # the hex that tap is on
+var _tap_hex := Battlefield.NO_HEX   # the hex that tap is on
 var _second := false                # this touch came inside the window on the same hex: its release is the double-tap
 var _touches: Dictionary = {}       # finger index -> position, for the pinch
 var _pinch_d := 0.0                 # the fingers' distance when the pinch last zoomed
@@ -112,7 +112,7 @@ var draft: Array = []               # the route being drawn, hexes after the mac
 var draft_land: Dictionary = {}     # a carrier's block at the draft's end (Battle.draft_landing): {"to": rider -> hex, "bad": [hexes]}; empty when it carries nobody
 var _press_unit: Unit = null        # the player's machine under the finger at press: a drag from it draws
 var _route_drag: Unit = null        # the machine whose route is being drawn, while it is
-var _draft_hex := Vector2i(-9999, -9999)   # the last hex the finger reported, so a hex is announced once
+var _draft_hex := Battlefield.NO_HEX   # the last hex the finger reported, so a hex is announced once
 
 
 func _init() -> void:
@@ -633,20 +633,21 @@ func _draw() -> void:
 	# until it is fought. No ring is drawn round a hunter (Ryan, 10 November: "Hunters don't need
 	# their catch rings anymore", the catch being the reach everyone shares): its chip names its
 	# prey and its landing hex says when it catches.
-	var hunted := {}   # prey -> the packs hunting it, for the tags drawn over the units
+	var hunted := {}   # prey -> the packs hunting it, for the tags drawn over the units (Battlefield.hunting)
 	var hunting := {}  # hunter -> its prey, for the hunter's own chip
 	if not is_blocking() and fight_group.is_empty() and forced.is_empty():
+		var by_prey := field.hunting(walks)
+		for pid in by_prey.keys():
+			var prey := field.unit_by_id(int(pid))
+			if prey == null:
+				continue
+			hunted[prey] = by_prey[pid]
+			for sq in by_prey[pid]:
+				hunting[sq] = prey
 		for sq in field.packs():
 			var w: Battlefield.Walk = walks.get(sq.id, null)
 			if w == null:
 				continue
-			if w.prey != 0:
-				var prey := field.unit_by_id(w.prey)
-				if prey != null:
-					if not hunted.has(prey):
-						hunted[prey] = []
-					(hunted[prey] as Array).append(sq)
-					hunting[sq] = prey
 			var whole := shows_whole_way(sq, w)
 			if whole:
 				# Its whole way as the field stands, past this turn's walk to its goal, with the
@@ -665,7 +666,7 @@ func _draw() -> void:
 			# day, of the tag that read WAITS: "Leave it in for the rare case, and change it to
 			# "blocked"").
 			if w.waits:
-				_plaque(center(w.end) + Vector2(0.0, HEX_SIZE * 1.15), "BLOCKED", Palette.MUTED, 1.5)
+				_plaque(center(w.end) + Vector2(0.0, HEX_SIZE * 1.15), Templates.say("hud.blocked"), Palette.MUTED, 1.5)
 
 	# A selected machine wears its shield and hull over its hex. An inspected pack wears no
 	# count: its formation says what it holds (the fights-picked row; the segments it wore, one a
@@ -677,7 +678,7 @@ func _draw() -> void:
 	# pack there has its route breathing between the violets, drawn in the pack loop.
 	if map.has(inspected) and not is_blocking():
 		var ic := center(inspected)
-		Hud.brackets(self, Rect2(ic - Vector2(HEX_SIZE, HEX_SIZE) * 0.95, Vector2(HEX_SIZE, HEX_SIZE) * 1.9), _px(HEX_SIZE * 0.45), Color(hud, 0.95), _px(2.5))
+		Hud.brackets(self, Rect2(ic - Vector2(HEX_SIZE, HEX_SIZE) * 0.95, Vector2(HEX_SIZE, HEX_SIZE) * 1.9).grow(_px(mark_breath())), _px(HEX_SIZE * 0.45), Color(hud, 0.95), _px(2.5))
 
 	# The route being drawn by hand: the same line, heavier, ringed where it ends. It never
 	# leaves the lit reach, so its end needs no gauge (Ryan, 28 October: a move in one go).
@@ -706,7 +707,7 @@ func _draw() -> void:
 		if not bad.is_empty():
 			# The stop is no move: struck through and tagged.
 			_strike(prev, HEX_SIZE * 0.42, Palette.LOSS)
-			_plaque(prev + Vector2(0.0, -HEX_SIZE * 1.0), "NO ROOM", Palette.LOSS, 2.5)
+			_plaque(prev + Vector2(0.0, -HEX_SIZE * 1.0), Templates.say("hud.no_room"), Palette.LOSS, 2.5)
 
 	# The fights hunters forced (bible section 5): the hunter and its prey lit, the prey
 	# tagged; they come first on the player's turn, and the catch is drawn as the prey's order
@@ -715,9 +716,9 @@ func _draw() -> void:
 		for f in forced:
 			var prey: Unit = f["prey"]
 			for h in f["hunters"]:
-				_contact_effect((h as Unit).pos, true, true)
+				_contact_effect((h as Unit).pos)
 			Hud.brackets(self, Rect2(center(prey.pos) - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), Palette.ENEMY, _px(3.0))
-			_plaque(center(prey.pos) + Vector2(0.0, -HEX_SIZE * 1.05), "CAUGHT", Palette.ENEMY, 2.0)
+			_plaque(center(prey.pos) + Vector2(0.0, -HEX_SIZE * 1.05), Templates.say("hud.caught_plaque"), Palette.ENEMY, 2.0)
 	# The orders (bible section 5): a line from each machine to the pack it is ordered onto, in
 	# the display's light, dashes crawling toward the pack; a caught machine's to its hunters.
 	if (not is_blocking() or fights_through) and fight_group.is_empty():
@@ -732,14 +733,14 @@ func _draw() -> void:
 	if not attack.is_empty() and (not is_blocking() or fights_through):
 		var targets: Array = attack.get("targets", [])
 		for u in targets:
-			_contact_effect((u as Unit).pos, true, true)
+			_contact_effect((u as Unit).pos)
 		for m in attack.get("committed", []):
 			var c := center((m as Unit).pos)
 			Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), hud, _px(3.0))
 	# The fight being entered: frozen on its units through the handover.
 	if not fight_group.is_empty():
 		for u in fight_group:
-			_contact_effect((u as Unit).pos, true, (u as Unit).is_enemy())
+			_contact_effect((u as Unit).pos)
 	_draw_field_units(map)
 	for prey in hunted.keys():
 		_hunted_tag(prey, hunted[prey])
@@ -758,13 +759,14 @@ func _draw() -> void:
 			if on != null:
 				_queue_number(center(on.pos) + Vector2(-HEX_SIZE * 0.62, -HEX_SIZE * 0.55), k + 1)
 
+	# The machine in hand wears corner marks that breathe in and out, so they are picked out on
+	# the map (Ryan, 2 December: "the selector marks should continuously move in and out, to make
+	# them easier to pick out"); the hex a tap asked about wears the same (below). A tap waiting
+	# out the double-tap window drew them too, faintly, which read as a twitch as the tap landed
+	# ("it looks weird. Remove it"): nothing is drawn until the tap lands.
 	if selected != null:
 		var c := _unit_center(selected)
-		Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7), _px(12.0), hud, _px(2.0))
-	if _tap_due >= 0.0 or _second:
-		# A tap waiting out the double-tap window: its hex lit from the touch, as a die's is.
-		var tc := center(_tap_hex)
-		Hud.brackets(self, Rect2(tc - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7), _px(12.0), Color(hud, 0.7), _px(2.0))
+		Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7).grow(_px(mark_breath())), _px(12.0), hud, _px(2.0))
 
 	_screen_space()   # from here, screen space
 	# The HUD's own marks (the frame, the bars, their text) are drawn in screen space at
@@ -775,6 +777,8 @@ func _draw() -> void:
 	_draw_seam_front()
 	_draw_tears()
 	_draw_tags()
+	_draw_strike_marks()
+	_draw_flashes()
 	if _map3d != null:
 		_map3d.set_marks(_ground_marks)
 		_ground_marks = []
@@ -862,33 +866,33 @@ func _draw_frame(hud: Color) -> void:
 		for sy in [top, bottom]:
 			var dir := 1.0 if sy < size.y * 0.5 else -1.0
 			draw_line(Vector2(FRAME_SIDE, sy), Vector2(size.x - FRAME_SIDE, sy), fc, 2.0)
-			for row in range(map.height - BattleMap.GATE_ROWS):
+			for row in range(map.wall_row()):
 				var x := to_screen(Vector2(center(Hex.offset_to_axial(0, row)).x, 0.0)).x
 				if x < FRAME_SIDE + 30.0 or x > size.x - FRAME_SIDE - 30.0:
 					continue
 				draw_line(Vector2(x, sy), Vector2(x, sy + 10.0 * dir), fc, 2.0)
-				var label := "%02d" % (map.height - BattleMap.GATE_ROWS - row)
+				var label := "%02d" % (map.wall_row() - row)
 				var ly: float = (sy + 26.0) if dir > 0.0 else (sy - 14.0)
 				draw_string(font, Vector2(x - label_w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FRAME_FONT, fc)
-		_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0 + 26.0), "SEC %02d // %s // RECON" % [map.map_seed % 100, BattleMap.KINDS[map.kind]["name"]], fc)
-		_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0 - 26.0), "CARE // PROJECTOR LINE", fc)
+		_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0 + 26.0), Templates.say("hud.frame_sector", {"sec": "%02d" % (map.map_seed % 100), "shape": BattleMap.shape_name(map.kind)}), fc)
+		_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0 - 26.0), Templates.say("hud.frame_care"), fc)
 		return
 	for sx in [FRAME_SIDE, size.x - FRAME_SIDE]:
 		var dir := 1.0 if sx < size.x * 0.5 else -1.0
 		draw_line(Vector2(sx, top), Vector2(sx, bottom), fc, 2.0)
-		for row in range(map.height - BattleMap.GATE_ROWS):
+		for row in range(map.wall_row()):
 			var edge := Hex.offset_to_axial(0 if dir > 0.0 else map.width - 1, row)
 			var y := to_screen(Vector2(0, center(edge).y)).y
 			if y < top + 30.0 or y > bottom - 30.0:
 				continue   # under the readouts
 			draw_line(Vector2(sx, y), Vector2(sx + 10.0 * dir, y), fc, 2.0)
-			var label := "%02d" % (map.height - BattleMap.GATE_ROWS - row)   # counted up from the gate
+			var label := "%02d" % (map.wall_row() - row)   # counted up from the gate
 			var lx: float = (sx + 14.0) if dir > 0.0 else (sx - 14.0 - label_w)
 			draw_string(font, Vector2(lx, y + 5.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FRAME_FONT, fc)
 		for y in [top, bottom]:
 			draw_line(Vector2(sx, y), Vector2(sx + 18.0 * dir, y), fc, 2.0)
-	_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0), "SEC %02d // %s // RECON" % [map.map_seed % 100, BattleMap.KINDS[map.kind]["name"]], fc)
-	_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0), "CARE // PROJECTOR LINE", fc)
+	_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0), Templates.say("hud.frame_sector", {"sec": "%02d" % (map.map_seed % 100), "shape": BattleMap.shape_name(map.kind)}), fc)
+	_readout(font, Vector2(FRAME_SIDE + 8.0, bottom - 8.0), Templates.say("hud.frame_care"), fc)
 
 
 ## A readout on its own dark plaque.
@@ -901,7 +905,7 @@ func _readout(font: Font, at: Vector2, text: String, fc: Color) -> void:
 ## The hex a tap asked about (a pack, the ground): lit while its readout is up. The gate and the
 ## rift carry no bar and no selection on the map (Ryan, 9 November: "The rift and wall no longer
 ## need to show their bars, nor be selectable"): their numbers are the top bar's (TopBar).
-var inspected := Vector2i(-9999, -9999)
+var inspected := Battlefield.NO_HEX
 
 
 ## The caches lying on the field (the bible's loot rows; built 7 November). A cache's picture is
@@ -927,7 +931,7 @@ func _draw_cache(c: Dictionary) -> void:
 	var at := center(h)
 	var t := int(c.get("tier", 1))
 	var a := 0.45 if field.unit_at(h) != null or field.wreck_at(h) != null else 1.0
-	var kind := db.loot_kind_of_tier(t)
+	var kind := Battlefield.cache_kind(c)
 	if _map3d == null or not Map3D.has_cache_model(kind):
 		_chest(at, t, a, CHEST * 1.3)
 		_map_space()
@@ -1117,6 +1121,7 @@ func _tear_opening(h: Vector2i, c: Vector2, age: float) -> float:
 ## turn; RIFTGATE_ROUND_DEBUG=1 plays the round's view over and over). A hunter's lock: play_locks
 ## glides in on each hunter that turned on a machine, in turn, and the screen declares it there.
 signal peak_beat(what: String)   # "tear" as each opens, "spawn" as the tide's packs burst in: the screen's sounds
+signal wall_struck(n: int)       # a pack's strike on the wall shown, with its hit: the screen's sound and the gate's gauge
 signal cutscene_changed(playing: bool)   # one began or ended: the screen takes no input while one plays
 
 const CUT_GLIDE := 0.45          # the map's glide to a thing and back
@@ -1163,7 +1168,54 @@ func cutscene_playing() -> bool:
 ## burst in, once the walks are done, still in view. The tears' hold stands through it, for
 ## play_peak. With nothing to play on, `done` at once. `to_turn` is the turn the seam grows to, the
 ## field's own unless given (the debug loop's).
-func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable, to_turn: float = -1.0) -> void:
+## The wall's strikes shown with the round (Ryan, 2 December: "it needs to be made very apparent
+## when the wall is being attacked in battle. Focus the screen briefly on each pack that attacks,
+## show the hit number on the wall segment with some kind of attack effect or animation, while the
+## wall HP bar at the top flashes"): after the walks, the map glides in on each pack that struck,
+## between it and the wall hex it hit, the hit bursts on that hex (_show_strike: a ring out of it,
+## the hex washed, the number rising) and wall_struck says so for the gauge and the sound, holds
+## STRIKE_HOLD, then the next. `strikes` (play_round): [{"id": the pack's, "hit": its damage, "at":
+## the wall hex, "from": the pack's hex}]. First cuts for his eye.
+const STRIKE_HOLD := 1.0
+const STRIKE_MARK_S := 1.3
+const STRIKE_ZOOM_K := 1.9       # the glide's zoom over the whole field's
+var _strike_marks: Array = []    # {"at": Vector2i, "n": int, "born": the clock}
+
+func _show_strike(st: Dictionary) -> void:
+	_strike_marks.append({"at": st["at"], "n": int(st["hit"]), "born": _ring_t})
+	wall_struck.emit(int(st["hit"]))
+	queue_redraw()
+
+
+func _draw_strike_marks() -> void:
+	if _strike_marks.is_empty():
+		return
+	var keep: Array = []
+	for mk in _strike_marks:
+		var age: float = _ring_t - float(mk["born"])
+		if age >= STRIKE_MARK_S:
+			continue
+		keep.append(mk)
+		var p := age / STRIKE_MARK_S
+		var c := to_screen(center(mk["at"]))
+		var fade := 1.0 - p
+		# The hex washed in the loss colour, a ring bursting out of it on a dark track, the number rising.
+		draw_colored_polygon(MapOrient.corners(c, (HEX_SIZE - 3.0) * zoom), Color(Palette.LOSS, 0.55 * fade))
+		var r := HEX_SIZE * zoom * (0.4 + 1.3 * p)
+		draw_arc(c, r, 0.0, TAU, 48, Color(Palette.BG, 0.8 * fade), 7.0)
+		draw_arc(c, r, 0.0, TAU, 48, Color(Palette.LOSS, fade), 4.0)
+		var text := "-%d" % int(mk["n"])
+		var font := Hud.display_bold()
+		var px := 30
+		var at := c + Vector2(-font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, -HEX_SIZE * zoom * 0.3 - 44.0 * p)
+		var a := 1.0 if p < 0.6 else (1.0 - p) / 0.4
+		for d in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+			draw_string(font, at + d, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.BG, a))
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.LOSS, a))
+	_strike_marks = keep
+
+
+func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable, to_turn: float = -1.0, strikes: Array = []) -> void:
 	var held_tears := tears_shown
 	if not _can_play():
 		seam_shown = -1.0
@@ -1185,12 +1237,13 @@ func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable
 			walk_s = maxf(walk_s, _curve_for(mv[0], mv[1]).duration / maxf(0.01, pace))
 	var stand := maxf(ROUND_HOLD, walk_s + ROUND_AFTER)
 	var bursts := not sent.is_empty()
+	var strikes_s := float(strikes.size()) * (CUT_GLIDE + STRIKE_HOLD)
 	var mid := _scroll_rect().get_center()
 	tw.tween_method(_glide.bind(_cut_cam, Vector3(mid.x, mid.y, zoom_min())), 0.0, 1.0, ROUND_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_cut_cam = Vector3(mid.x, mid.y, zoom_min())
 	tw.tween_callback(func() -> void:
 		if called.is_valid():
-			called.call(stand + (ROUND_SPAWN if bursts else 0.0))
+			called.call(stand + strikes_s + (ROUND_SPAWN if bursts else 0.0))
 		_seam_front = _ring_t
 		_seam_grow = stand
 		_held_px = {}   # the walks take them from here
@@ -1200,6 +1253,12 @@ func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable
 		tw.tween_property(self, "seam_shown", to_turn if to_turn >= 0.0 else float(field.phase), stand).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	else:
 		tw.tween_interval(stand)
+	# The wall's strikes, each in turn: the glide in between the pack and the hex it struck, the burst.
+	var strike_zoom := clampf(zoom_min() * STRIKE_ZOOM_K, zoom_min(), ZOOM_MAX)
+	for st in strikes:
+		_glide_to(tw, center(st["at"]).lerp(center(st["from"]), 0.5), strike_zoom)
+		tw.tween_callback(_show_strike.bind(st))
+		tw.tween_interval(STRIKE_HOLD)
 	if bursts:
 		tw.tween_callback(func() -> void: _burst_in(sent))
 		tw.tween_interval(ROUND_SPAWN)
@@ -1454,7 +1513,6 @@ static func rift_shift() -> float:
 
 
 const RIFT_FRAME_SECONDS := 0.7    # a frame, on the vortex's own clock
-const RIFT_ON_BEAT := false        # true: one turn of the strip is a bar of the music instead (Ryan, 23 September: an option, off for now)
 const RIFT_TEAR_ROWS := 16         # the bands the vortex is drawn in, for its tear
 
 ## The rift (Ryan, 23 September): a vortex tearing a hole in reality, in the foes' own
@@ -1472,11 +1530,9 @@ func _draw_rift(map: BattleMap) -> void:
 	var fh := tex.get_size().y
 	var frames := maxi(1, int(round(tex.get_size().x / fh)))   # square frames side by side
 	var fw := tex.get_size().x / frames
-	# On its own slow clock; or, with RIFT_ON_BEAT, one turn of the strip is a bar of the
-	# music, four beats, however many frames it holds (it had landed near the beat by
-	# chance once, and Ryan liked it, then wanted it slower).
-	var beat := Sound.beat() if RIFT_ON_BEAT else -1.0
-	var k := int(beat / 4.0 * frames if beat >= 0.0 else _ring_t / RIFT_FRAME_SECONDS) % frames
+	# On its own slow clock (an option to run it on the music's bar, 23 September, went unused and
+	# left 2 December).
+	var k := int(_ring_t / RIFT_FRAME_SECONDS) % frames
 	var c := center(rift_foot(map)) + Vector2(rift_shift(), 0.0)
 	var dest := Rect2((c - Vector2(fw * SPRITE_SCALE * 0.5, fh * SPRITE_SCALE - HEX_SIZE * rift_drop())).floor(), Vector2(fw, fh) * SPRITE_SCALE)
 	# The vortex is the worst input the display gets: it is drawn in bands, and now and
@@ -1854,7 +1910,7 @@ func _draw_tags() -> void:
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), border)
 			draw_string(Hud.mono(), c + Vector2(-4.0, 5.0), sq.display_name.substr(0, 1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.BG)
 		if sq.is_boss:
-			draw_string(Hud.mono(), rect.position + Vector2(0, rect.size.y - 6.0), "BOSS", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 12, Palette.INK)
+			draw_string(Hud.mono(), rect.position + Vector2(0, rect.size.y - 6.0), Templates.say("map.boss").to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 12, Palette.INK)
 		else:
 			# Its threat rating, as the pack itself wears it (no count: 10 November).
 			_threat_chip(Vector2(rect.get_center().x, rect.end.y - 9.0), sq.squad)
@@ -1907,23 +1963,11 @@ func _fill(h: Vector2i, col: Color) -> void:
 		draw_colored_polygon(MapOrient.corners(center(h), HEX_SIZE - 3.0), col)
 
 
-## Some of a hex's edges (corner i to i+1) as a line on the ground, the same way.
-func _edges(h: Vector2i, idx: Array, col: Color) -> void:
-	if _map3d != null:
-		var m := _mark(h)
-		m["edges"] = idx
-		m["line"] = col
-	else:
-		var pts := MapOrient.corners(center(h), HEX_SIZE - 1.0)
-		for i in idx:
-			draw_line(pts[i], pts[(i + 1) % 6], col, _px(2.0))
-
-
 func _mark(h: Vector2i) -> Dictionary:
 	for m in _ground_marks:
 		if m["hex"] == h:
 			return m
-	var m := {"hex": h, "fill": Color(0, 0, 0, 0), "edges": [], "line": Color(0, 0, 0, 0)}
+	var m := {"hex": h, "fill": Color(0, 0, 0, 0)}
 	_ground_marks.append(m)
 	return m
 
@@ -1959,12 +2003,6 @@ func _set_intent_pair(breathe: bool) -> void:
 	# the deep) up to the bright, the dark from the edge up to halfway to the light.
 	_field_hot = Palette.ENEMY.lerp(ENEMY_DEEP, 0.5).lerp(ENEMY_HOT, b)
 	_field_deep = ENEMY_EDGE.lerp(ENEMY_DEEP.lerp(Palette.ENEMY, 0.5), b)
-## Whether the intent marks wear that edge at all (Ryan, 30 September: trying them without);
-## RIFTGATE_INTENT_EDGE=1 puts it back for a comparison. The solid line and its deep-violet
-## crawling gaps stay either way: the gaps are the motion, the edge was only the contrast.
-static func _intent_edged() -> bool:
-	return OS.get_environment("RIFTGATE_INTENT_EDGE") == "1"
-
 ## The tapped pack's intent breathes between the violet and its bright, most of the way up
 ## and never quite down to the deep, so on any ground it passes through a colour that reads.
 ## The intent field (Ryan, 30 September): a hidden static map of diagonal stripes in the
@@ -2054,9 +2092,9 @@ func _intent_breath() -> float:
 ## the skirmish's approved red): the hex
 ## washed, breathing, its edge and the rings going out from it each on a dark edge, so the red holds
 ## on the field's bright grounds; the breath in its strength alone, never toward another hue.
-func _contact_effect(h: Vector2i, lit: bool, _at_base: bool = false) -> void:
+func _contact_effect(h: Vector2i) -> void:
 	var c := center(h)
-	var a := 1.0 if lit else 0.35
+	var a := 1.0
 	var breath := 0.5 + 0.5 * sin(_ring_t * 4.0)
 	var red := Palette.engage()
 	_fill(h, Color(red, (0.5 + 0.3 * breath) * a))
@@ -2100,9 +2138,7 @@ func _route(from: Vector2i, path: Array, col: Color, lock: bool, from_edge: bool
 		# it, so nothing alternates between two bright colours.
 		_set_intent_pair(breathe)   # the tapped pack's whole mark pulses: line, gaps, rings, border
 		col = _field_hot
-		if _intent_edged():
-			draw_polyline(pts, ENEMY_EDGE, _px(7.0))
-		draw_polyline(pts, col, _px(3.5))
+		draw_polyline(pts, col, _px(3.5))   # no dark edge since 30 September (Ryan, trying the marks without): the gaps are the motion
 		# The moving dashes over the line stay one dark colour (Ryan, 30 September: the field
 		# on them made the line itself look striped); the field is for the rings and border.
 		for i in range(pts.size() - 1):
@@ -2118,8 +2154,6 @@ func _route(from: Vector2i, path: Array, col: Color, lock: bool, from_edge: bool
 		var side := Vector2(-dir.y, dir.x)
 		var k := _px(6.0)
 		var chev := PackedVector2Array([tip - dir * k + side * k, tip, tip - dir * k - side * k])
-		if edged and _intent_edged():
-			draw_polyline(chev, ENEMY_EDGE, _px(5.0))
 		draw_polyline(chev, col, _px(2.5))
 	if not lock:
 		return
@@ -2130,11 +2164,9 @@ func _route(from: Vector2i, path: Array, col: Color, lock: bool, from_edge: bool
 	if edged:
 		# The rings and the target's border in the field's stripes (crawling on the tapped pack).
 		var phase := 0.0   # the field never moves (Ryan, 30 September: a crawl under turning rings read as the map sliding); the pulse is the selection
-		if _intent_edged():
-			_field_rings(end, DEST_RING, -1.0, phase, 6.0)
 		_field_rings(end, DEST_RING, -1.0, phase)
 		draw_circle(end, _px(3.5), col)
-		_crawl_poly(MapOrient.corners(end, HEX_SIZE - _px(5.5)), Color(0, 0, 0, 0), HEX_SIZE * 0.2, fmod(_ring_t * 1.5, 2.0), ENEMY_EDGE if _intent_edged() else Color(0, 0, 0, 0), phase)   # just inside the hex lines (Ryan, 30 September)
+		_crawl_poly(MapOrient.corners(end, HEX_SIZE - _px(5.5)), Color(0, 0, 0, 0), HEX_SIZE * 0.2, fmod(_ring_t * 1.5, 2.0), Color(0, 0, 0, 0), phase)   # just inside the hex lines (Ryan, 30 September)
 		return
 	# A machine's target lock in the same construction (Ryan, 30 September), over the same
 	# fields, in its line's two colours: the display's light, and the light at half.
@@ -2203,7 +2235,7 @@ func _enemy_border(c: Vector2, lit: bool) -> void:
 ## machine"): a hunter's prey where the map shows it standing; a pusher's piece of the wall, the
 ## wall or gate hex beside where its way ends that lies nearest its own segment. NO_TARGET for
 ## a pack with nowhere to go.
-const NO_TARGET := Vector2i(-9999, -9999)
+const NO_TARGET := Battlefield.NO_HEX   # the one sentinel for a hex that is none
 
 func target_hex(sq: Unit, w: Battlefield.Walk) -> Vector2i:
 	var prey := field.unit_by_id(w.prey) if w.prey != 0 else null
@@ -2473,15 +2505,6 @@ func _region_outline(region: Dictionary, col: Color, width: float, toward: Color
 
 
 ## The contact being looked at in the contact panel: its hexes, so the others dim.
-var _highlight: Dictionary = {}
-
-func set_highlight(hexes: Array) -> void:
-	_highlight.clear()
-	for h in hexes:
-		_highlight[h] = true
-	queue_redraw()
-
-
 ## Zoom to `z` and centre a map point, for the contact panel's look at a fight.
 func focus_on(p: Vector2, z: float) -> void:
 	zoom = clampf(z, zoom_min(), ZOOM_MAX)
@@ -2896,20 +2919,75 @@ static func sprite_size(u: Unit, tex: Texture2D) -> Vector2:
 ## The pack's threat rating (the long wall brief 7.3; Ryan, 6 November: "The one thing we should do
 ## is show the threat rating of a formation on the map. For how many units it's intended for"; 25
 ## November: "The threat indicator bar needs to be simplified into a smaller chip attached to the
-## corner of the sprite"): a small chip, a machine's pip and the number of machines it is intended
-## for in the ink, on a dark plate edged in the violet, heavier for the boss, centred on the screen
-## point `at` and holding its size at every zoom. The one hint on the map: nothing says how to beat a
-## pack (his word, 6 November). Returns the chip's rect.
-const THREAT_CHIP := Vector2(28.0, 18.0)
+## corner of the sprite"; 2 December: "The chip should be pips, it just didn't need the bar with
+## the unfilled one. Rather than a white hex as the pip, something that better represents threat"):
+## a small chip of pips, one a machine the pack is intended for and no number, each a warning
+## triangle in the enemy's violet on an ink edge, on a dark plate edged in the violet, heavier for
+## the boss, centred on the screen point `at` and holding its size at every zoom. The one hint on
+## the map: nothing says how to beat a pack (his word, 6 November). Returns the chip's rect.
+## THREAT_CHIP is the chip at four pips (the cover reads its height). A first cut for his eye.
+const THREAT_PIP := 9.0
+const THREAT_CHIP := Vector2(6.0 + THREAT_PIP * 4.0, 18.0)
 
 func _threat_chip(at: Vector2, n: int, heavy: bool = false) -> Rect2:
-	var rect := Rect2((at - THREAT_CHIP * 0.5).round(), THREAT_CHIP)
+	var k := clampi(n, 1, 4)
+	var sz := Vector2(6.0 + THREAT_PIP * k, THREAT_CHIP.y)
+	var rect := Rect2((at - sz * 0.5).round(), sz)
 	draw_rect(rect.grow(2.0), Color(ENEMY_EDGE, 0.95), true)
 	draw_rect(rect, Color(Palette.BG, 0.96), true)
 	draw_rect(rect, Palette.ENEMY, false, 3.0 if heavy else 2.0)
-	draw_colored_polygon(Hex.corners(Vector2(rect.position.x + 9.0, rect.get_center().y), 5.0), Color.WHITE)
-	draw_string(Hud.display_bold(), Vector2(rect.position.x + 16.0, rect.get_center().y + 5.0), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.INK)
+	for i in range(k):
+		var c := Vector2(rect.position.x + 3.0 + THREAT_PIP * (float(i) + 0.5), rect.get_center().y + 0.5)
+		draw_colored_polygon(threat_pip(c, 5.5), ENEMY_EDGE)
+		draw_colored_polygon(threat_pip(c, 4.0), Palette.ENEMY)
 	return rect
+
+
+## One pip of the threat chip: a triangle point up, a warning's shape, `r` from its centre to a corner.
+static func threat_pip(c: Vector2, r: float) -> PackedVector2Array:
+	return PackedVector2Array([c + Vector2(0.0, -r), c + Vector2(r * 0.87, r * 0.5), c + Vector2(-r * 0.87, r * 0.5)])
+
+
+## How far the selector's corner marks stand out from their rect now, in unscaled pixels: they
+## breathe in and out continuously (Ryan, 2 December), MARK_BREATH_PX at the widest.
+const MARK_BREATH_PX := 4.0
+const MARK_BREATH_HZ := 0.9
+
+func mark_breath() -> float:
+	return MARK_BREATH_PX * (0.5 + 0.5 * sin(_ring_t * TAU * MARK_BREATH_HZ))
+
+
+## A refusal's flash (Ryan, 2 December: "Red text, with a red box around it but no background, so
+## it's fairly subtle, that flashes briefly above the invalid selection"): red words in a red
+## outline, no fill, over the hex `h` for FLASH_SECONDS, drifting up and fading out over its last
+## part. The words are the screen's (templates). Several may show at once; each goes as it fades.
+const FLASH_SECONDS := 1.4
+const FLASH_HOLD := 0.55            # the share of its time it stands whole before fading
+var _flashes: Array = []             # {"hex": Vector2i, "text": String, "born": the clock at the flash}
+
+func flash(h: Vector2i, text: String) -> void:
+	_flashes.append({"hex": h, "text": text, "born": _ring_t})
+	queue_redraw()
+
+
+func _draw_flashes() -> void:
+	if _flashes.is_empty():
+		return
+	var keep: Array = []
+	for f in _flashes:
+		var age: float = _ring_t - float(f["born"])
+		if age >= FLASH_SECONDS:
+			continue
+		keep.append(f)
+		var a := 1.0 if age < FLASH_SECONDS * FLASH_HOLD else 1.0 - (age - FLASH_SECONDS * FLASH_HOLD) / (FLASH_SECONDS * (1.0 - FLASH_HOLD))
+		var text: String = f["text"]
+		var w := Hud.mono().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 12.0
+		var at := to_screen(center(f["hex"]) + Vector2(0.0, -HEX_SIZE * 1.35)) + Vector2(0.0, -10.0 * age)
+		var rect := _plaque_rect(at, Vector2(w, 20.0))
+		var col := Color(Palette.engage(), a)
+		draw_rect(rect, col, false, 2.0)
+		draw_string(Hud.mono(), rect.position + Vector2(6.0, 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+	_flashes = keep
 
 
 # ---------------------------------------------------------------- gestures
@@ -3049,8 +3127,8 @@ func _process(delta: float) -> void:
 		_land_tap()
 	if not _anim.is_empty():
 		_advance_anim(delta)
-	if _map3d != null:
-		queue_redraw()   # the scene is alive under the overlays
+	if _map3d != null or not _flashes.is_empty() or not _strike_marks.is_empty() or selected != null or (field != null and field.map.has(inspected)):
+		queue_redraw()   # the scene is alive under the overlays; a flash fades; the selector marks breathe
 	if _pressed and not _dragged and not _holding and Time.get_ticks_msec() / 1000.0 - _press_at >= HOLD_SECONDS:
 		_holding = true
 		if field != null:

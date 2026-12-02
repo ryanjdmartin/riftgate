@@ -109,14 +109,15 @@ func _settled(key: String, text: String, frame: int) -> String:
 
 
 func _title() -> String:
+	var turn := "%02d" % (battle.field.phase + 1)
 	if playing.is_valid() and playing.call():
-		return "MOVING // TURN %02d" % (battle.field.phase + 1)
+		return Templates.say("hud.board_moving", {"turn": turn})
 	match battle.state:
 		Battle.State.PLAN:
-			return "ORDERS // TURN %02d" % (battle.field.phase + 1)
+			return Templates.say("hud.board_orders", {"turn": turn})
 		Battle.State.SKIRMISH:
-			return "FIGHT // TURN %02d" % (battle.field.phase + 1)
-	return "BATTLE OVER"
+			return Templates.say("hud.board_fight", {"turn": turn})
+	return Templates.say("hud.board_over")
 
 
 ## One entry per machine: its unit (for the gauges), what it can still do this turn (READY,
@@ -129,33 +130,33 @@ func _rows() -> Array:
 	var out: Array = []
 	var shown: Dictionary = walks.call() if walks.is_valid() else {}
 	var fights := fight_numbers(battle)
+	var hunting := battle.field.hunting(shown)
 	for m in battle.mechs():
-		var order := "READY"
+		# The ladder's words for the engine's states (Battle.state_of): CAUGHT in the enemy's violet,
+		# SPENT dimmed, an order its pack's name.
+		var order := Templates.say("hud.ready")
 		var col := Palette.HUD
 		var caught := battle.catchers_of(m)
-		if not caught.is_empty():
-			order = "CAUGHT"
-			col = Palette.ENEMY
-		elif battle.actions_left(m) <= 0:
-			order = "SPENT"
-			col = Color(Palette.HUD, 0.45)
-		elif battle.order_of(m) != null:
-			order = "> " + _short(battle.order_of(m).display_name)
-			col = Palette.HUD
-		elif battle.moved.has(m.id):
-			order = "MOVED"
-		elif battle.actions_left(m) < Battlefield.actions_for(m):
-			order = "ONE MORE"
+		match battle.state_of(m):
+			"caught":
+				order = Templates.say("hud.caught_row")
+				col = Palette.ENEMY
+			"spent":
+				order = Templates.say("hud.spent")
+				col = Color(Palette.HUD, 0.45)
+			"ordered":
+				order = Templates.say("hud.ordered", {"pack": _short(battle.order_of(m).display_name)})
+			"moved":
+				order = Templates.say("hud.moved")
+			"one_more":
+				order = Templates.say("hud.one_more")
 		var meets := ""
-		if not caught.is_empty():
-			meets = "> " + _short((caught[0] as Unit).display_name) + (" +%d" % (caught.size() - 1) if caught.size() > 1 else "")
-		for p in (battle.field.packs() if caught.is_empty() else []):
-			if p.behaviour != "hunt":
-				continue
-			var w: Battlefield.Walk = shown.get(p.id, null)
-			if (w.prey if w != null and w.prey != 0 else p.prey) == m.id:
-				meets = "HUNTED BY " + _short(p.display_name)
-				break
+		if caught.size() > 1:
+			meets = Templates.say("hud.caught_by_more", {"hunter": _short((caught[0] as Unit).display_name), "n": caught.size() - 1})
+		elif not caught.is_empty():
+			meets = Templates.say("hud.caught_by", {"hunter": _short((caught[0] as Unit).display_name)})
+		elif hunting.has(m.id):
+			meets = Templates.say("hud.hunted_by", {"hunter": _short((hunting[m.id][0] as Unit).display_name)})
 		out.append({"unit": m, "name": m.display_name.to_upper(), "order": order, "meets": meets, "colour": col, "fight": int(fights.get(m.id, 0))})
 	return out
 
@@ -190,25 +191,22 @@ static func fight_numbers(b: Battle) -> Dictionary:
 ## enemy's turn will do to the gate.
 func _field_lines() -> Array:
 	var packs := battle.field.packs()
-	var lines: Array = [["PACKS %02d" % packs.size(), Color(Palette.HUD, 0.75)]]
+	var lines: Array = [[Templates.say("hud.packs", {"n": "%02d" % packs.size()}), Color(Palette.HUD, 0.75)]]
 	if battle.state == Battle.State.PLAN:
 		if not battle.forced.is_empty():
-			lines.append(["CAUGHT // %d FIGHT%s FIRST" % [battle.forced.size(), "" if battle.forced.size() == 1 else "S"], Color(Palette.ENEMY, 0.9)])
+			lines.append([Templates.say("hud.caught_first", {"n": battle.forced.size()}), Color(Palette.ENEMY, 0.9)])
 		elif not battle.orders.is_empty():
-			lines.append(["ORDERS // ENGAGE WHEN READY", Color(Palette.HUD, 0.9)])
-		var strikes := 0
-		var struck := 0   # what those strikes take off the gate's bar (Battlefield.strike_of: by threat rating, 10 November)
-		var w: Dictionary = walks.call() if walks.is_valid() else {}
-		for k in w.keys():
-			if (w[k] as Battlefield.Walk).strikes:
-				strikes += 1
-				var striker := battle.field.unit_by_id(int(k))
-				if striker != null:
-					struck += Battlefield.strike_of(striker)
-		if strikes > 0:
-			lines.append(["GATE // %d STRIKE%s NEXT // -%d" % [strikes, "" if strikes == 1 else "S", struck], Color(Palette.ENEMY, 0.9)])
+			lines.append([Templates.say("hud.orders_ready"), Color(Palette.HUD, 0.9)])
+		# The strikes the walks carry and what they take off the gate's bar (Battlefield.strikes_of,
+		# the one query the round's showing reads too).
+		var strikes: Array = battle.field.strikes_of(walks.call() if walks.is_valid() else {})
+		var struck := 0
+		for st in strikes:
+			struck += int(st["hit"])
+		if not strikes.is_empty():
+			lines.append([Templates.say("hud.gate_strikes", {"n": strikes.size(), "hit": struck}), Color(Palette.ENEMY, 0.9)])
 		else:
-			lines.append(["GATE // CLEAR", Color(Palette.HUD, 0.5)])
+			lines.append([Templates.say("hud.gate_clear"), Color(Palette.HUD, 0.5)])
 	return lines
 
 
