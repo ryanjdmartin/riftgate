@@ -181,10 +181,12 @@ repo folder (`cd ~/Desktop/Code/riftgate` first); from PowerShell, wrap one as
 launchers, `tools\android` and `tools\phone`. Set up there: in `~/bin`, `godot` as a link to
 the engine (Godot 4.8-beta4 self-contained under `%LOCALAPPDATA%\Programs\Godot`, its
 settings, export templates and debug keystore in `editor_data` beside it; the watchdog
-paragraph below says why a link), `godot.cmd` for PowerShell and cmd (the console build by
-its file name, so a new build changes it too) and `python3` as a shim (Python 3.13); a `bin`
-junction in each venv, so `.venv/bin/python` resolves; `BPY_PYTHON` at `.bpy` (Python 3.11
-with `bpy==5.0.1`); `PYTHONUTF8=1`; `core.autocrlf=input`. The tests take about ten minutes
+paragraph below says why a link), `godot.cmd` for PowerShell, cmd and the Python tools (the
+console build by its file name, so a new build changes it too; Windows Python cannot start the
+link, so a tool finds `godot.cmd` through `shutil.which`, and `GODOT` overrides it) and
+`python3` as a shim (Python 3.13); a `bin` junction in each venv, so `.venv/bin/python`
+resolves; `BPY_PYTHON` at `.bpy` (Python 3.11 with `bpy==5.0.1`); `PYTHONUTF8=1`;
+`core.autocrlf=input`. The tests take about ten minutes
 there. foeforge's `generate` and `fix` cannot run there (the to-do's Art line). The Claude
 desktop app is a packaged Windows app: what its sessions write under `AppData`
 (`AppData\Local\Programs` excepted) lands in a private copy Ryan's shells never see, so
@@ -254,7 +256,7 @@ python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
-python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
+python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH or named by GODOT, and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
 python3 tools/hangar_designs.py --check   # every brief's hangar header, alone
 python3 tools/hangar_text.py              # the Text tab's inventory into build/hangar/text.json, and its counts
 python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound, and the texts the standard's lints flag

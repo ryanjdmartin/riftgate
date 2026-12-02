@@ -680,7 +680,7 @@ LEDGER_ABOUT = ("Who wrote each shown text (tools/hangar_text.py; the hangar's T
 
 def save_ledger(ledger):
     signed = {k: ledger["signed"][k] for k in sorted(ledger["signed"])}
-    with open(os.path.join(ROOT, LEDGER), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, LEDGER), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"_about": LEDGER_ABOUT, "signed": signed}, f, indent=1, ensure_ascii=False)
         f.write("\n")
 
@@ -727,7 +727,7 @@ def build(check_only=False):
     slots, groups, problems = inventory()
     if not check_only and not problems:
         os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
-        with open(os.path.join(ROOT, OUT), "w", encoding="utf-8") as f:
+        with open(os.path.join(ROOT, OUT), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"_about": "Every shown text as the hangar's Text tab reads it, written by tools/hangar_text.py: the kinds, the groups (a maker, a domain, a category) and one slot a text, its signature from docs/hangar/text.json laid on.",
                        "stamp": stamp(), "kinds": KINDS, "groups": groups, "not_listed": NOT_LISTED, "slots": slots}, f, ensure_ascii=False, separators=(",", ":"))
     return slots, groups, problems
@@ -790,7 +790,7 @@ def write_corpus(slots):
             head = s["name"] + (", " + s["sub"] if s["sub"] else "")
             out += ["- **%s**%s: %s" % (head, " (changed by a session since)" if s["signed"] is not None else "", " ".join(text.split()))]
         out += [""]
-    with open(os.path.join(ROOT, CORPUS), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, CORPUS), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out).rstrip("\n") + "\n")
     return len(mine)
 
@@ -928,7 +928,7 @@ def fold(path, dry=False):
     if not dry:
         for fname, raw in raws.items():
             if raw != read("content/%s.json" % fname):
-                open(os.path.join(ROOT, "content", "%s.json" % fname), "w", encoding="utf-8").write(raw)
+                open(os.path.join(ROOT, "content", "%s.json" % fname), "w", encoding="utf-8", newline="\n").write(raw)
         save_ledger(ledger)
         slots, _g, problems = inventory()
         if problems:
