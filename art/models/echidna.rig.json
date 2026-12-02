@@ -2277,16 +2277,46 @@
    0.4,
    0.4
   ],
-  "needle_l1",
-  "needle_l2",
-  "needle_l3",
-  "needle_l4",
-  "needle_l5",
-  "needle_r1",
-  "needle_r2",
-  "needle_r3",
-  "needle_r4",
-  "needle_r5"
+  [
+   "needle_l1",
+   0.6
+  ],
+  [
+   "needle_l2",
+   0.6
+  ],
+  [
+   "needle_l3",
+   0.6
+  ],
+  [
+   "needle_l4",
+   0.6
+  ],
+  [
+   "needle_l5",
+   0.6
+  ],
+  [
+   "needle_r1",
+   0.6
+  ],
+  [
+   "needle_r2",
+   0.6
+  ],
+  [
+   "needle_r3",
+   0.6
+  ],
+  [
+   "needle_r4",
+   0.6
+  ],
+  [
+   "needle_r5",
+   0.6
+  ]
  ],
  "fires": {
   "supersonic_spike_tether": {

@@ -2524,7 +2524,8 @@ ECHIDNA_HUB_Z = 12.0                    # the heavy hubs on the housings' faces,
 ECHIDNA_BACK = 31.0                     # each spine's lean toward the tail, off upright, as the side view shows it
 ECHIDNA_SPLAY = 35.0                    # and out to its flank (Ryan, 22 November: "I like the 35")
 ECHIDNA_BANK = (-11.5, -36.5)           # where each bank's five spines stand along its rail ("Can we squeeze in 5 a bank?")
-ECHIDNA_BEAD = "amber.lit"              # a spine's lit tip
+ECHIDNA_BEAD = "amber.tesla"            # a spine's lit tip, and the Tether's that flares with them: electric blue (Ryan, 2 December, of the needles in amber: "the needle colour, the glows, the zaps, all need to be in an electric blue"), the Dingo's tesla blue
+ECHIDNA_BEAD_HALO = 0.6                 # their halos' share of the hot halo's width and colour: sharper ("sharper effects (i.e. less wide)"); a placeholder, not yet judged running
 ECHIDNA_TETHER = (0.0, 46.3, 13.5)      # the Supersonic Spike Tether's breech on the prow's cap
 ECHIDNA_TETHER_UP = 6.0                 # its line, a little up off level
 ECHIDNA_TOP_VENT = (0.0, -25.0, 35.0)   # the top vent's mouth between the banks, where the driver box and its painted grille stood
@@ -2737,8 +2738,8 @@ def echidna(b):
     ring = [([needles["l"][k], needles["r"][k]], [(T_FIRE, 0.0), (round(T_FIRE + 0.06 + 0.05 * k, 3), 8.0), (1.3, 0.0)]) for k in range(5)]
     b.act("tether_fire", 1.4, fire, body=jolt, heft=0.05, idle=False, glow=ring + [(["tether_tip"], [(0.0, 0.0), (0.15, 6.0), (T_FIRE, 8.0), (T_FIRE + 0.1, 0.0)])])
     b.fires = {"supersonic_spike_tether": ("tether_fire", 0.0, 1.3, T_FIRE)}
-    # The beads that flare wear the hot halo.
-    b.halo = list(b.halo) + needles["l"] + needles["r"]
+    # The beads that flare wear the hot halo, thinner than a whole one.
+    b.halo = list(b.halo) + [[p, ECHIDNA_BEAD_HALO] for p in needles["l"] + needles["r"]]
     # Each Sonic Needle it lays flies from a bead, the next in turn, the banks taking turns from the
     # front back (Ryan, 2 December: "is there a way to actually incorporate the spines into when it
     # applies Sonic Needle"), and the bolt its needles fire flares them all (MechRig.emit).

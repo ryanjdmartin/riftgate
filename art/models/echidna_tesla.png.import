@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c451fqg4j6xer"
-path="res://.godot/imported/echidna_lit.png-883118fe36aaef7cd90e67bbd28d9c6b.ctex"
+uid="uid://ncd2srys502y"
+path="res://.godot/imported/echidna_tesla.png-fc922fe37d5a79b115ecda6390b64927.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "7bc399876c07bcbfa5e6587098a110b4"
+"md5": "962c6df486179279850c9b75ec37c6ab"
 }
 
 [deps]
 
-source_file="res://art/models/echidna_lit.png"
-dest_files=["res://.godot/imported/echidna_lit.png-883118fe36aaef7cd90e67bbd28d9c6b.ctex"]
+source_file="res://art/models/echidna_tesla.png"
+dest_files=["res://.godot/imported/echidna_tesla.png-fc922fe37d5a79b115ecda6390b64927.ctex"]
 
 [params]
 
