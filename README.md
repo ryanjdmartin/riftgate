@@ -153,9 +153,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
     domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
     the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
-    `battle_screen_audit.md`, the battle screen's (1 December): six readers' findings by kind, Ryan's questions and a proposed order of work;
-    `terminology_proposal.md` (the terminology pass: its counts, the calls and names still open,
-    and his marks; the standard itself is `text_standard.md`).
+    `battle_screen_audit.md`, the battle screen's (1 December): six readers' findings by kind, Ryan's questions and a proposed order of work.
   - Retired, in git: the vocabulary pass's proposal and its table of marks
     (`git show 07f01fb:docs/vocabulary_pass_proposal.md`,
     `git show 07f01fb:docs/vocabulary_table.md`), which is what "the proposal's section N" in
@@ -163,7 +161,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     its page (`git show a0fafbc1:docs/vocabulary_marks.json`); the targeting page
     (`git show d657a206:docs/targeting_proposal.md`) and its scenes as published
     (`git show a0fafbc1:docs/targeting_in_context.html`); the roster analysis of 14 October,
-    background to some briefs (`git show a95e0a1f:docs/roster_analysis.md`).
+    background to some briefs (`git show a95e0a1f:docs/roster_analysis.md`); the terminology
+    pass's proposal, its counts, its calls (every one settled) and his marks, whose standard is
+    `text_standard.md` (`git show 0a5b913:docs/terminology_proposal.md`).
   - `sprites-enemies.html` is the sheet the map tokens are exported from; `hangar/` holds
     the hangar page's renders, pins and the text ledger (`text.json`); `looks/` look tests;
     `canvas/` design canvases.
@@ -234,7 +234,7 @@ python3 tools/synergy_map.py --write
 # the roster analysis as its page (status has the link)
 python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
 # the terminology pass's rules as a page Ryan marks on (deleted 1 December, every rule settled: build it again when a session
-# has rules for his marks), from docs/text_standard.md's section 2 and docs/terminology_proposal.md's section 4; publish
+# has rules for his marks), from docs/text_standard.md's section 2 (and a docs/terminology_proposal.md's section 4, its calls, when one stands again); publish
 # with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 # the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),

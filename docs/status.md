@@ -50,10 +50,11 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1668 tests, 414,212 checks, green on 4.8-beta4 (2 December, the screen work and the wipe's one strike). Read the checks' count,
-  never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR
-  in every log is the runner's own test, raised on purpose. About four minutes in a cloud session,
-  at times past the 400-second watchdog; words after `--` run only the files whose names hold one.
+- Tests: 1668 tests, 414,212 checks, green on 4.8-beta4 (2 December, the screen work and the
+  wipe's one strike). Read the checks' count, never the exit code alone (the runner fails a run
+  whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
+  purpose. About four minutes in a cloud session, at times past the 400-second watchdog; words
+  after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
@@ -182,13 +183,15 @@ play line in the to-do's Ryan list.
   gauge falling, in place of the six phases the horde walked against the empty field. The readout
   carries a small picture of its hex at its title. Left of the audit: its structure passes.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
-  a screen shows is a template (`content/templates.json`, read through `sim/templates.gd`) or the
-  vocabulary's (a status's and a reach's name through `Effects.status_name` and
-  `Face.reach_word`), the battle log and the map's readout among them. The in-game keywords list
-  holds the shared words alone (the vocabulary's `glossary` says why one is left out). Codex and
-  flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for its own messages alone.
-  The ledger signs nothing, so every shown text is a session's draft; he judges the text in play
-  and raises what he finds (1 December: "it doesn't need to be a task").
+  the game composes from a piece's numbers is a template (`content/templates.json`, read through
+  `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
+  `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
+  The HUD's own words (ROUND N, HUNTED, CAUGHT, BLOCKED, the orders board's) keep their own voice
+  outside the standard and are still written in code (the battle screen audit's text list). The
+  in-game keywords list holds the shared words alone (the vocabulary's `glossary` says why one is
+  left out). Codex and flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for
+  its own messages alone. The ledger signs nothing, so every shown text is a session's draft; he
+  judges the text in play and raises what he finds (1 December: "it doesn't need to be a task").
 - **The hangar page.** `tools/hangar.html` over `tools/hangar_data.py`'s files, a tab a kind:
   Chassis (every machine a card, its sheet with its codex, flavour and brief, and the Briefs list
   of the rest), Components, Modules and Foes on its pattern, the Text (every shown text by chunk,
@@ -281,21 +284,22 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.710, the page's Version 542, from this
-  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.711 since, unpublished:
-  the Giant Sloth's name. If another session moved the live page,
-  publish a three-way merge onto it row by row
+  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.712 since, unpublished:
+  the Giant Sloth's name, and the text standard's row with the terminology pass out of section 12.
+  If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map. Version 386 (2 December), from main at `2e2c7e8`: the
-  Megatherium named whole, its rename to the Giant Sloth not yet on it; the Text tab 2071 slots. Every branch it has carried is on main, so a publish from
-  main takes nothing back. Read `edits`, `designs` and `text` first; a publish sends only the files
-  that moved, each checked against the live copy by hash (the files listing's first 32 hex of its
-  sha256). It runs contract 0.2.63 with the `db` and `user` capabilities. The `candidates`
-  collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
-  `build/hangar/designs.json` is one line of about 980 KB: write it indented before reading it.
+  Megatherium named whole, its rename to the Giant Sloth not yet on it; the Text tab 2071 slots.
+  Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
+  `designs` and `text` first; a publish sends only the files that moved, each checked against the
+  live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
+  the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
+  unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about
+  980 KB: write it indented before reading it.
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), from `docs/briefs/foes_line.md`'s sections 2, 3, 6 and 8 and content by
   `tools/pages/tide_bench_marks_page.py` (`db` and `user`): the Meadow's packs, its earlier
