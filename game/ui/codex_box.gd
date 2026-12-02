@@ -17,7 +17,8 @@ extends Control
 ## Entry keys (see `ContentDB.codex_for_unit` / `codex_for_foe`): title, designation,
 ## subtitle, body, stat_items, passive, passive_rows ([text, source] pairs), effects ({name,
 ## text, kind, note}), faces (Array of Face), face_rules (each face's
-## component passive lines), current (index), steps (a die that steps: its chambers as a
+## component passive lines), face_live (the die's view alone: each face as the fight has it,
+## SkirmishScreen._live_faces), current (index), steps (a die that steps: its chambers as a
 ## cylinder above them), moves and foe (a foe's moves), flavour, sprite_id (a chassis or foe
 ## id), paint and unit (the machine, so the model can wear its fitted loadout), back (a Callable:
 ## the plate it was opened from, which BACK reopens).
@@ -258,8 +259,9 @@ func open(entry: Dictionary) -> void:
 	var current := int(entry.get("current", -1))
 	var stowed: Array = entry.get("stowed", [])
 	var steps: Array = entry.get("face_steps", [])
+	var live: Array = entry.get("face_live", [])
 	for i in range(faces.size()):
-		var row := _face_row(faces[i], i, i == current, rules[i] if i < rules.size() else [], db, int(steps[i]) if i < steps.size() else 0)
+		var row := _face_row(faces[i], i, i == current, rules[i] if i < rules.size() else [], db, int(steps[i]) if i < steps.size() else 0, live[i] if i < live.size() else {})
 		if stowed.has(i):
 			row.modulate.a = STOWED_ALPHA   # the battery down (the Clydesdale's): on the die, out of the roll
 		_faces.add_child(row)
@@ -300,8 +302,9 @@ static func effect_lines(effects: Array) -> Array:
 
 
 ## One component's row: its numeral and tile, bracketed when it is the entry showing, then its
-## name and its lines at its own numbers (EntryReadout.codex_lines).
-func _face_row(f: Face, i: int, showing: bool, rules: Array, db: ContentDB, upgraded: int = 0) -> Control:
+## name and its lines at its own numbers (EntryReadout.codex_lines), or as the fight has them where
+## `live` says so (the die's view: its tile's number and marks, its states and live numbers).
+func _face_row(f: Face, i: int, showing: bool, rules: Array, db: ContentDB, upgraded: int = 0, live: Dictionary = {}) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -309,12 +312,16 @@ func _face_row(f: Face, i: int, showing: bool, rules: Array, db: ContentDB, upgr
 	tile.tiles_only = true
 	tile.first_place = i + 1
 	tile.upgrades = [upgraded]
+	if not live.is_empty():
+		tile.numbers = [str(live.get("number", ""))]
+		tile.corrupted = [int(live.get("corrupted", 0))]
+		tile.darks = [int(live.get("dark", 0))]
 	tile.set_faces([f], 0 if showing else -1)
 	tile.custom_minimum_size = Vector2(TILE, FaceListView.ROW)
 	tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(tile)
 	var lines := EntryReadout.new()
-	lines.set_lines(EntryReadout.codex_lines(f, db, rules), TEXT - TILE - 6.0)
+	lines.set_lines(EntryReadout.codex_lines(f, db, rules, live), TEXT - TILE - 6.0)
 	lines.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(lines)
 	return row

@@ -1669,7 +1669,7 @@ func test_every_status_on_its_way_wears_a_preview_chip() -> void:
 	assert_eq(mine.size(), 1, "the machine wears one")
 	if mine.size() == 1:
 		assert_eq(str(mine[0][0]), SkirmishScreen.status_glyph("ablating_mech"), "the Ablating its rider leaves")
-		assert_eq(str(mine[0][1]), "+2", "two stacks")
+		assert_eq(str(mine[0][1]), "2", "at the two stacks it lands at")
 	# A foe the die in hand kills with an Ablate weapon wears the skull and the Ablate coming, both
 	# (Ryan, 26 October: "It should be in addition ... some of those chips might be the cause").
 	var torch := Face.attack(1, Face.Reach.DIRECT, Face.Keyword.ABLATE)
@@ -3044,26 +3044,159 @@ func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_a
 
 ## Stacks on their way join the chip of that status the unit wears (Ryan, 24 November: "if a unit
 ## has 1 Brittle and another one is inbound, the original brittle chip should have the preview
-## effect and show 2"); a preview with nothing to join, or no count, stands alone.
+## effect and show 2"), by the status the chip stands for and whatever its number counts (2
+## December: a Sonic Needle's count toward its bolt "adds another chip to the side, instead of
+## previewing an increased count"; Sapped's sign), its readout on one line ("Debuff: Brittle (+1
+## incoming)"). A status the unit lacks joins ahead of the abilities, one no row draws stands as its
+## own chip, and a row that is no status, or a status coming at no more, stays as it is.
 func test_incoming_stacks_join_the_chip_the_unit_wears() -> void:
 	var col := Color(0.8, 0.2, 0.1)
-	var rows: Array = [
-		SkirmishScreen.status_row("brittled", "brittle", "1", "Brittle 1", col),
-		SkirmishScreen.status_row("brittled", "brittle", "+1", "Brittle +1 incoming", col, "preview"),
-		SkirmishScreen.status_row("sapped", "sap", "+2", "Sapped +2 incoming", col, "preview"),
+	var now: Array = [
 		["skull", "", "Defeated this round", col, "preview"],
-		SkirmishScreen.status_row("sapped", "sap", "1", "Sapped 1", col),
-		["sap", "-3", "a burn, no stacks", col, "preview"],
+		SkirmishScreen.status_row("brittled", "brittle", "", "Brittle", col),
+		SkirmishScreen.status_row("sonic_needle", "sonic_needle", "2/3", "Sonic Needle 2 of 3", col),
+		SkirmishScreen.status_row("sapped", "sap", "-1", "Sapped", col),
+		SkirmishScreen.status_row("shocked", "shocked", "×2", "Shocked", col),
+		["overcharge", "", "Ability, Enrage", col, "ability"],
 	]
-	var out := SkirmishScreen.merge_coming(rows)
-	assert_eq(out.size(), 5, "the Brittle on its way joined the one it wears")
-	assert_eq([str(out[0][0]), str(out[0][1]), str(out[0][4])], ["brittle", "2", "preview"], "showing the sum, pulsing as a preview")
-	assert_true(str(out[0][2]).ends_with("+1 incoming"), "its readout says what is coming (Ryan, 24 November: \"incoming\", never \"on its way\")")
-	assert_eq([str(out[1][0]), str(out[1][1])], ["sap", "+2"], "a status it lacks stands as its own chip")
-	assert_eq(str(out[2][0]), "skull", "and a preview with no count")
-	assert_eq([str(out[4][1]), str(out[3][1])], ["-3", "1"], "and a preview that gains no stacks (an overheat's burn)")
+	var after: Array = [
+		["skull", "", "Defeated this round", col, "preview"],
+		SkirmishScreen.status_row("brittled", "brittle", "2", "Brittle 2", col),
+		SkirmishScreen.status_row("sonic_needle", "sonic_needle", "3/3", "Sonic Needle 3 of 3", col),
+		SkirmishScreen.status_row("sapped", "sap", "-3", "Sapped 3", col),
+		SkirmishScreen.status_row("shocked", "shocked", "×2", "Shocked", col),
+		SkirmishScreen.status_row("cryoed", "cryo", "2", "Cryo 2", col),
+		["overcharge", "", "Ability, Enrage", col, "ability"],
+	]
+	var coming := {"brittled": {"stacks": 1}, "sonic_needle": {"stacks": 1}, "sapped": {"stacks": 2}, "shocked": {"stacks": 1},
+		"cryoed": {"stacks": 2}, "gassed": {"stacks": 2, "name": "Volatile Gas"}}
+	var glyph := func(id: String) -> String: return id
+	var colour := func(_id: String) -> Color: return col
+	var out := SkirmishScreen.join_coming(now, after, coming, glyph, colour)
+	assert_eq(out.map(func(r: Array) -> String: return str(r[0])), ["skull", "brittle", "sonic_needle", "sap", "shocked", "cryo", "gassed", "overcharge"],
+		"each status coming joins the chip it changes, the ones the unit lacks ahead of the abilities")
+	assert_eq([str(out[1][1]), str(out[1][4]), str(out[1][2])], ["2", "preview", "Debuff, Brittle 2 (+1 incoming)"], "the Brittle it wears shows 2, pulsing, its readout on one line")
+	assert_eq([str(out[2][1]), str(out[2][4])], ["3/3", "preview"], "a needle joins its count toward the bolt, never a chip beside it")
+	assert_true(str(out[2][2]).ends_with("(+1 incoming)"), "and says what is coming")
+	assert_eq([str(out[3][1]), str(out[3][2])], ["-3", "Debuff, Sapped 3 (+2 incoming)"], "Sapped keeps its sign")
+	assert_eq([str(out[4][1]), str(out[4][4])], ["×2", "status"], "a status coming at no more than it shows stays as it is")
+	assert_eq([str(out[5][1]), str(out[5][4]), str(out[5][2])], ["2", "preview", "Debuff, Cryo 2 (incoming)"], "a status the unit lacks comes whole")
+	assert_eq([str(out[6][1]), str(out[6][2])], ["2", "Debuff, Volatile Gas 2 (incoming)"], "and one no row draws stands as its own chip")
+	assert_eq(str(out[0][2]), "Defeated this round", "a row that is no status untouched")
+	var named := SkirmishScreen.join_coming([now[1]], [after[1]], {"brittled": {"stacks": 1}}, glyph, colour, [], {"brittled": "Hobgoblin"})
+	assert_eq(str(named[0][2]), "Debuff, Brittle 2 (+1 incoming from Hobgoblin)", "a note names who sends it")
+	var bites := SkirmishScreen.join_coming([SkirmishScreen.status_row("corrupted_1", "corrupt", "", "Corrupted", col)], [SkirmishScreen.status_row("corrupted", "corrupt", "3", "Corrupted 3", col)],
+		{"corrupted_1": {"stacks": 1}, "corrupted_3": {"stacks": 1}}, glyph, colour)
+	assert_eq([bites.size(), str(bites[0][1]), str(bites[0][2])], [1, "3", "Debuff, Corrupted 3 (+2 incoming)"], "every corrupted entry one status")
 	assert_eq(UnitView.corner_text("+2"), "2", "a square chip's count wears no sign")
 	assert_eq(UnitView.corner_text("-3"), "3", "of either kind")
+
+
+## A swallow on its way is one chip on the machine it takes (Ryan, 2 December: "Floraison shows two
+## incoming Swallowed on the target"): the wait and the Swallowed it lands as are one status.
+func test_a_swallow_on_its_way_is_one_chip_on_its_machine() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1, 3)
+	for k in range(2):   # never the last Frame able to act
+		var m := db.make_mech("badger")
+		m.die = Die.single(Face.blank())
+		sk.add_mech(m)
+	var flo := Foe.make("floraison", 900, 10)
+	flo.actions = [{"id": "swallow", "name": "Swallow", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": ""}]
+	sk.add_foes([flo])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	flo.action = flo.actions[0]
+	flo.target = sk.mechs[0]
+	s._refresh()
+	var held: Array = s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == SkirmishScreen.status_glyph("swallowed"))
+	assert_eq(held.size(), 1, "one Swallowed chip on the machine it takes")
+	if held.size() == 1:
+		assert_eq([str(held[0][1]), str(held[0][4])], ["2", "preview"], "at the rounds it will be out, pulsing as coming")
+	assert_false(s._mech_rows(1).any(func(r: Array) -> bool: return str(r[0]) == SkirmishScreen.status_glyph("swallowed")), "and none on the other")
+	s.free()
+
+
+## Corrupted entries are one chip (Ryan, 2 December: "Corrupted doesn't stack together. I get why,
+## but its clutter. It should be a single stack"), their stacks together; the die marks which.
+func test_corrupted_entries_are_one_chip() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	sk.add_mech(m)
+	sk.add_foes([Foe.make("revenant", 300, 0)])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	Effects.corrupt_entry(m, 0, "foe:x", 1)
+	Effects.corrupt_entry(m, 1, "foe:x", 2)
+	var bites: Array = s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "corrupt")
+	assert_eq(bites.size(), 1, "one chip for both entries")
+	if bites.size() == 1:
+		assert_eq([str(bites[0][1]), str(bites[0][2])], ["3", "Debuff, Corrupted 3"], "their stacks together")
+	s.free()
+
+
+## A Sap dragged over a foe lowers the number its intent shows while it is aimed, pulsing as a coming
+## change does (Ryan, 2 December: "A sapped drag over a target doesn't change its intent number like
+## it should"), and the number is the foe's own again once the die leaves it.
+func test_a_sap_aimed_at_a_foe_lowers_its_intent_while_aimed() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	m.die = Die.single(Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["sap"], "sap": 2}))
+	sk.add_mech(m)
+	var foe := Foe.make("revenant", 300, 10)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	foe.target = sk.mechs[0]
+	s._refresh()
+	var v := s._foe_view_for(foe)
+	var blow := v.intent_value
+	assert_false(v.intent_pending, "no die over it: its own number")
+	s._drag_from = 0
+	s._drag_over = foe
+	s._refresh()
+	v = s._foe_view_for(foe)
+	assert_eq(v.intent_value, blow - 2, "the Sap over it takes its two off the blow")
+	assert_true(v.intent_pending, "pulsing as the preview's")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh()
+	v = s._foe_view_for(foe)
+	assert_eq([v.intent_value, v.intent_pending], [blow, false], "and its own again once the die leaves it")
+	s.free()
+
+
+## The die's view shows each entry as the fight has it (Ryan, 2 December: "showing the faces AS THEY
+## ARE NOW ... applying empowered, sapped, and other effects", and "the affected faces"): an Empowered
+## machine's weapons at their lifted blows, read against the pieces as built, and a corrupted entry
+## with its corruption a line at its head and a mark on its tile.
+func test_the_die_view_shows_each_entry_as_the_fight_has_it() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	m.die = Die.of([Face.attack(5, Face.Reach.DIRECT), Face.attack(3, Face.Reach.DIRECT)])
+	sk.add_mech(m)
+	sk.add_foes([Foe.make("revenant", 300, 0)])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var ms: Skirmish.MechState = sk.mechs[0]
+	Effects.stack(m, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 2)
+	Effects.corrupt_entry(m, 1, "foe:x", 2)
+	var live := s._live_faces(ms)
+	var shown := s._shown_faces(ms)
+	assert_eq(int(live[0]["shown"]), sk.shown_number(ms, shown[0]), "each weapon at the blow it would deal now")
+	assert_true(int(live[0]["shown"]) > 5 and int(live[1]["shown"]) > 3, "lifted by its Empowered")
+	assert_eq(str(live[0]["number"]), str(live[0]["shown"]), "its tile prints it")
+	assert_eq([int(live[0]["corrupted"]), int(live[1]["corrupted"])], [0, 2], "the corrupted entry's stacks for its tile")
+	var lit := EntryReadout.codex_lines(shown[0], db, [], live[0])
+	assert_ne(str(lit), str(EntryReadout.codex_lines(shown[0], db)), "its row says the lifted number, the codex's the piece's own")
+	var bitten := EntryReadout.codex_lines(shown[1], db, [], live[1])
+	assert_true(bitten.size() > 1 and str(bitten[1].get("text", "")).begins_with("Corrupted 2"), "the corruption a line under its name")
+	s._open_die_view(0)
+	assert_true(s._codex.is_open(), "the double-tap's view opens")
+	s.free()
 
 
 ## A status says what it is (Ryan, 9 November: "Buffs and debuffs ... need to be clearly labeled as

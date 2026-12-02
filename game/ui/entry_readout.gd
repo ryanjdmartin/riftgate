@@ -323,14 +323,22 @@ static func _bare(p: Dictionary) -> Dictionary:
 ## attributes, a line for keywords, and a line for unique component effects"): its name, its
 ## type (face_type) and its tags beside it, then the hold's lines joined by group, at the
 ## component's own numbers, and `rules` (its passive's lines) after its own. A line with
-## nothing to say is left out.
-static func codex_lines(f: Face, db: ContentDB, rules: Array = []) -> Array:
+## nothing to say is left out. `live` (the die's view: SkirmishScreen._live_faces) reads the entry as
+## the fight has it (Ryan, 2 December: "showing the faces AS THEY ARE NOW"): what holds on it a line
+## each under its name with the die's mark for it, its numbers as it would deal them now, each a live
+## source moved lit against the piece as built.
+static func codex_lines(f: Face, db: ContentDB, rules: Array = [], live: Dictionary = {}) -> Array:
 	var title := Templates.say("entry.empty").to_upper() if f.empty else (entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper())
 	var tags: Array[String] = []
 	for t in f.tags:
 		tags.append(capital(t))
 	var out: Array = [{"style": "name", "text": title, "type": face_type(f), "tags": ", ".join(tags), "parts": [word(title)], "place": ""}]
-	var marks := effects_of(f)
+	for st in live.get("states", []):
+		if st is Array and (st as Array).size() >= 2:
+			out.append(marked(text_line("state", str(st[0])), [st[1]]))
+		else:
+			out.append(text_line("state", str(st)))
+	var marks := effects_of(f, int(live.get("shown", -1)), live.get("base", null), int(live.get("cooldown", -1)))
 	# A burrower's drill (the Mole's Inertia Drill): what it does is its machine's burrow rule,
 	# said on its own row in the templates' words, at the rule's numbers.
 	var burrow := db.burrow_of_piece(f.component) if db != null else {}

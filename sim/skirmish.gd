@@ -1098,19 +1098,35 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	for i in range(mechs.size()):
 		heat_end.append(copy.mechs[i].heat)   # the gauge does not settle: what stands past the maximum stays
 	var played := copy.outcome == Outcome.NONE   # a spend that wins, or a burn that wrecks the last machine, ends the fight at once
+	# Each foe's intent as its turn comes (Ryan, 2 December: "A sapped drag over a target doesn't
+	# change its intent number like it should"): the number its plate shows (intent_value), read
+	# on the copy once the player's turn is played, so a Sap dragged over it lowers it and a
+	# rallier the die in hand kills takes its rally out of it; kept only while its move is the
+	# one the foe shows (a Disrupt's switch is no number of the move shown).
+	var intents := {}
 	if played:
+		for cf in theirs:
+			if cf.alive():
+				intents[cf] = [copy.intent_value(cf), _move_key(cf.action)]
 		copy._enemy_turn()
 		events.append_array(copy.turn_events)
 	if played and copy.outcome == Outcome.NONE:   # a fight decided in the enemy's turn has no round's end
 		copy._finish_round()
-	var coming := {}   # the copy's unit or foe -> {status id: {"stacks", "name", "description"}}
+	var coming := {}   # the copy's unit or foe -> {status id: {"stacks", "name", "description", "modifier": the first grant's}}
 	for r in recorded:
 		var per: Dictionary = coming.get(r[0], {})
 		var m: Effects.Modifier = r[1]
-		var c: Dictionary = per.get(m.id, {"stacks": 0, "name": m.name, "description": m.description})
+		var c: Dictionary = per.get(m.id, {"stacks": 0, "name": m.name, "description": m.description, "modifier": m})
 		c["stacks"] = int(c["stacks"]) + int(r[2])
 		per[m.id] = c
 		coming[r[0]] = per
+	# A wait the round's end lands is coming as what it lands as (Ryan, 2 December: "Floraison shows
+	# two incoming Swallowed on the target"): Swallowing beside the Swallowed it becomes is one status.
+	for per in coming.values():
+		for id in per.keys():
+			var lands := Effects.landing_of(str(id))
+			if lands != str(id) and per.has(lands):
+				per.erase(id)
 	var out_mechs: Array = []
 	for i in range(mechs.size()):
 		var cm: MechState = copy.mechs[i]
@@ -1146,7 +1162,14 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			if ev.get("foe", null) == cf and not struck.has(int(ev.get("mech", -1))):
 				struck.append(int(ev.get("mech", -1)))
 		out_foes[back[cf]] = {"hp": maxi(0, cf.hp), "alive": cf.alive(), "struck": struck, "coming": coming.get(cf, {}), "returns": str(came_back.get(cf, ""))}
+		if intents.has(cf) and str(intents[cf][1]) == _move_key(back[cf].action):
+			out_foes[back[cf]]["intent"] = int(intents[cf][0])
 	return {"mechs": out_mechs, "foes": out_foes, "rerolls": rerolls_gained}
+
+
+## A move as one key, its id and name, so a copy's move is matched to the one its foe shows.
+static func _move_key(action: Dictionary) -> String:
+	return "%s|%s" % [str(action.get("id", "")), str(action.get("name", ""))]
 
 
 ## What a rally adds to this round's blows, on every machine they reach: each foe acting after
@@ -6289,7 +6312,7 @@ func _land_phases() -> void:
 	for ms in live_mechs():
 		if paused(ms) or not Effects.remove(ms.unit, "phasing"):
 			continue   # a Swallowed machine's wait pauses with the rest, and lands at the end of the round it is back in
-		Effects.grant_for_rounds(ms.unit, Effects.STATUS["phased"], "buff", round + 1)
+		Effects.grant_for_rounds(ms.unit, Effects.STATUS[Effects.landing_of("phasing")], "buff", round + 1)
 		log.append(Templates.say("log.phased_next", {"name": ms.unit.display_name, "status": str(Effects.status_name("phased"))}))
 	# A foe that waits for it (a step of its move, `phase`) fades the same way, if it still
 	# stands, and never the last foe standing: a fight has a foe to end on.
@@ -6303,7 +6326,7 @@ func _land_phases() -> void:
 		if others == 0:
 			log.append(Templates.say("log.fade_last", {"name": f.display_name}))
 			continue
-		Effects.grant_for_rounds(f, Effects.STATUS["phased"], "foe:" + f.content_id, round + 1)
+		Effects.grant_for_rounds(f, Effects.STATUS[Effects.landing_of("phasing")], "foe:" + f.content_id, round + 1)
 		log.append(Templates.say("log.fades", {"name": f.display_name}))
 
 
@@ -6595,7 +6618,7 @@ func _land_swallows() -> void:
 		for foe in field_foes():
 			if swallow_source(foe) == due[0].source and swallowed_by(foe) == null:
 				foe.swallow_mark = foe.hp
-		Effects.lay_timer(ms.unit, Effects.STATUS["swallowed"], due[0].source, due[0].stacks)
+		Effects.lay_timer(ms.unit, Effects.STATUS[Effects.landing_of("swallowing")], due[0].source, due[0].stacks)
 		ms.assigned = true
 		for foe in field_foes():
 			if foe.alive() and foe.target == ms:

@@ -68,6 +68,7 @@ var intent_riders: Array = []
 var chip_wrap := 0.0              # the widest a row of chips runs before the next row starts; 0, the view's width
 var intent: String = ""           # quiet text under a foe, or a corpse's regrowth"
 var intent_dim: bool = false
+var intent_pending: bool = false  # the number is the round preview's, changed by the die in hand (a Sap over it): the plate pulses as a coming chip does
 var statuses: Array = []          # [[glyph id, chip text, (Color), (kind), (what)], ...] under the sprite; kind "preview" a buff on its way (a rally's Empowered), pulsing, "ability" the unit's own mechanic, its glyph on a solid tile; what "buff" or "debuff" (Effects.status_kind), its chip's mark
 var highlight: bool = false       # valid drop target while dragging a die
 ## The foe acting in the enemy's turn, lit from just before its move until the next acts (Ryan, 2
@@ -146,7 +147,7 @@ func _init() -> void:
 ## a copy of its view as it stood, its gauge ticking down a blow at a time, until its killing blow
 ## lands (Ryan, 2 November: "damage needs to be timed to the animation across the board").
 const LOOK := ["display_name", "is_enemy", "massive", "bars", "bars_above", "store", "sprite_density",
-	"intent_kind", "intent_value", "intent_note", "intent_riders", "intent", "intent_dim", "statuses", "chip_wrap",
+	"intent_kind", "intent_value", "intent_note", "intent_riders", "intent", "intent_dim", "intent_pending", "statuses", "chip_wrap",
 	"sprite", "pixel_snap", "used_override", "breathe", "flip_h", "breathe_phase", "ground_shadow", "feet_y",
 	"hover", "sprite_at", "ground_at", "shadow_rx", "shadow_ratio", "empty_pad", "size", "texture_filter"]
 
@@ -285,6 +286,8 @@ func _has_pending() -> bool:
 	for st in statuses:
 		if st.size() >= 4 and st[3] == "preview":
 			return true   # a buff on its way pulses
+	if intent_pending and not intent_kind.is_empty():
+		return true   # and an intent the die in hand changes
 	return _store_glows()
 
 
@@ -713,7 +716,10 @@ func draw_chips(ci: CanvasItem) -> void:
 		var txt: String = ich[1]
 		if locking and acq < SCRAMBLE_PART:
 			txt = Hud.scramble(txt, int(Time.get_ticks_msec() / 45), get_instance_id() % 97)
-		draw_intent(ci, ir, ich, mono, txt)
+		# A number the die in hand changes pulses on the coming chips' clock, its plate steady under
+		# it, so it reads as the preview's by its motion, never by a hue.
+		var pulse := 0.3 + 0.7 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)) if intent_pending else 1.0
+		draw_intent(ci, ir, ich, mono, txt, pulse)
 		if locking:
 			# The lock: bracket corners collapsing onto the plate, fading as they land.
 			Hud.brackets(ci, ir.grow(3.0 + 18.0 * (1.0 - acq)), 10.0, Color(ich[2], 1.0 - acq * 0.7), 2.0)
@@ -940,8 +946,9 @@ static func _draw_count(ci: CanvasItem, rect: Rect2, text: String, col: Color) -
 
 ## A foe's intent plate in `rect` on `ci`, or with `ci` null only measured: returns its width. A
 ## dark plate edged in the intent's colour, its glyph and number in that colour (`txt`, or its own),
-## each rider after a divider, its mark and number in its own colour (its term's).
-static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> float:
+## each rider after a divider, its mark and number in its own colour (its term's); `pulse` the
+## alpha of everything on the plate (a pending number's beat), the plate itself steady.
+static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0) -> float:
 	var col: Color = ch[2]
 	var font := Hud.display_bold()
 	var text := str(ch[1]) if txt == null else str(txt)
@@ -950,6 +957,8 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 	if ci != null:
 		Hud.fill_poly(ci, Hud.cut(rect.grow(2.0), 8.0), Color(Palette.BG, 0.9 * col.a))   # a dark edge outside the colour's, for any ground
 		Hud.fill_poly(ci, Hud.cut(rect, 7.0), Color(Palette.BG, 0.94 * col.a))
+	col.a *= pulse   # a pending number's pulse: its marks, never its plate
+	if ci != null:
 		Hud.stroke_poly(ci, Hud.cut(rect, 7.0), col, 3.0)
 	var x := rect.position.x + INTENT_PAD
 	if ci != null:

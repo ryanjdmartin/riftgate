@@ -304,8 +304,10 @@ whole. A second one renews to the larger count, never adds.
   Reveille Horn), but Instant's, kept on purpose and shown on the die by its keyword: it rolls as
   the round's opening roll does, itself included (on the Cassowary's stepping die it steps, as
   every roll there does). Hold a die to lock it, and again to unlock it; spending
-  unlocks it; locks clear each round. A double-tap shows the whole die, its loadout, every entry at its
-  live numbers, the one showing marked.
+  unlocks it; locks clear each round. A double-tap shows the whole die, its loadout, every entry as
+  the fight has it: its live numbers (Empowered, Sapped and every other source counted) and its
+  state, a corrupted entry's stacks at its tile's top corner and a jammed or rebooting one dark with
+  its rounds at the bottom, the one showing marked.
 - **A folded die** (the Clydesdale's Omni-Functional Carriage Racks): its hardpoints are two
   Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
   engine's batteries), and every roll and reroll lands among the Carriage active and its Integrated
@@ -571,7 +573,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   has one; a foe's HP), a maximum something moved off its own coloured with its arrow; its
   armour, and its cooling where it is granted any (a foe's armour and attack), as the codex's stats, the base with the change
   beside it ("Armour 2 (+1▲)"); every chip on it by its name and count, a buff's and a debuff's
-  headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, what it does
+  headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, a chip the
+  round's forecast moves saying what is coming on the same line ("Debuff, Brittle 2 (+1
+  incoming)", one the unit lacks "(incoming)", a rally "from" its ralliers), what it does
   a tap on its term away, and the round's warnings (an overheat, a wreck, a component at risk); then a foe's intent
   under its chip as the field draws it, a line a mark: its move's name,
   its blow as it will land read against its own, the machine it is aimed at by name with its
@@ -607,9 +611,14 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   leave it, a heal hatched as a machine's gain is, and a foe the round kills wears the
   destroyed chip, its intent kept. Every status the round will land, on a machine or a foe,
   wears a preview chip: the status's own glyph and colour, pulsing in opacity on a dashed
-  edge, with the stacks it gains, beside the destroyed chip when one is its cause; every
+  edge, at the number it will show once landed, beside the destroyed chip when one is its cause.
+  A status the unit wears already is that chip, showing its new number (a Brittle with one more
+  coming shows 2, a needle its count toward the bolt); what a wait lands (Swallowing's Swallowed,
+  Phasing's Phased) is that landing's one chip; a renewal changes nothing the chip shows. Every
   warning (the overheat, a component at risk, the destroyed chip itself) pulses the same way, a
-  prediction like any other. A Lure in hand shows its turn before it is spent: the foes it
+  prediction like any other. A foe's intent reads the die in hand the same way: aimed where the
+  spend changes its blow (a Sap on it), its plate shows the blow as the spend would leave it, the
+  plate's marks pulsing on the same clock until the die moves off. A Lure in hand shows its turn before it is spent: the foes it
   would turn draw dashed arrows to its machine, those on it already solid, and the gauges read
   the round as the lure would leave it (a machine's heat a blow taken included).
 - Every number inside a fight is single digits or low tens: a blow 1 to 6, big guns to 10, one
@@ -1187,7 +1196,8 @@ On a machine:
   is laid.
 - **Corrupted** (debuff): each spend of the entry bites its owner 3 a stack, shield first,
   no armour off it; it lasts until the machine reboots, the reboot's drop healing every
-  corrupted entry as it lights a jam, or a Cleanse lifts it.
+  corrupted entry as it lights a jam, or a Cleanse lifts it. The machine wears one Corrupted chip,
+  every entry's stacks together; the die's double-tap marks each entry's own.
 - **Brittle** (debuff, from a foe's Brittle rider: the World Eater's pin; a foe's Brittle below
   is the same rule on the other body): every blow the machine takes deals a point more a
   stack, the shield taking the extra first as it takes any blow, and the stacks halve as its
@@ -1325,8 +1335,8 @@ On a foe:
   turn ending on the rally. A rally says 2 at the least (below); each rally's grant adds. An intent counts the rallies on their way to a blow this round, those of the ralliers acting
   before it, each from a rallier alive and not Suppressed, so it
   drops the moment the rallier is killed, Suppressed or Disrupted; an intent shows what it would
-  deal now, at the fight as it stands, never a halving to come. The foe wears the coming Empowered as a preview chip on a dashed edge, its opacity
-  pulsing on the gauges' clock, until it lands; a foe whose move shows no blow wears none.
+  deal now, at the fight as it stands, never a halving to come. The foe wears the coming Empowered as the gauges' forecast lays it, a preview chip on a dashed
+  edge joined to any Empowered it wears, its opacity pulsing on the gauges' clock until it lands, its readout naming the ralliers whose rally lifts its blow.
 - **Enraged** (buff, a rage: the Goblin Nob's, its own from the fight's start): while the foe
   stands, every shield, vent or equipment entry the team spends lays its rage in stacks on it,
   before the entry acts, and each stack is a point on every blow it lands for the rest of the

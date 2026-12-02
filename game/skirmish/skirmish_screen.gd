@@ -1607,6 +1607,13 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	v.intent_kind = "" if not foe.shows_intent() else ("climb" if foe.climbing() else Foe.kind_of(foe.action))
 	var read := _intent_read(foe)   # the readout's chip is _intent_chip's, the same read
 	v.intent_value = read[0]
+	# The number as the round preview has it when the foe's turn comes (Ryan, 2 December: "A sapped
+	# drag over a target doesn't change its intent number like it should"): a change the die in hand
+	# makes, pulsing as every coming change does.
+	var previewed := int(_round.get("foes", {}).get(foe, {}).get("intent", read[0]))
+	v.intent_pending = foe.alive() and previewed != int(read[0])
+	if v.intent_pending:
+		v.intent_value = previewed
 	v.intent_note = read[1]
 	v.intent_riders = read[2]
 	v.statuses = _status_chips(foe)
@@ -1853,12 +1860,32 @@ func _patch_needle_chip(v: UnitView, sid: String, stacks: int) -> void:
 	v.queue_redraw()
 
 
-## Statuses on a foe as [glyph, chip text, readout text, colour], and a fifth "preview" for one
-## on its way. The readout text is the chip's name and count, never what it does (Ryan, 2 November:
-## "unit popups don't need the chips descriptions spelled out now that we can tap keywords"): its
-## term opens its meaning on a tap, and only what the chip cannot say is added (the move a last act
-## or a countdown lands, the neighbour a web catches, the machine a swallow holds).
+## Statuses on a foe as [glyph, chip text, readout text, colour, kind, what, status], kind
+## "preview" for one on its way: its rows as it stands with what the round preview lands on it
+## joined in (_joined). A rally on its way (Ryan, 26 October: "a pulsing version of the incoming
+## buff as a preview chip, so the player knows it's incoming and that's the reason for the
+## increased damage") is the Empowered the preview lands, already in the number its intent shows,
+## its readout naming the rallier; RIFTGATE_PREVIEW_DEBUG lands one on every foe showing a blow.
 func _foe_rows(foe: Foe) -> Array:
+	var coming: Dictionary = (_round.get("foes", {}).get(foe, {}).get("coming", {}) as Dictionary).duplicate() if foe.alive() else {}
+	var notes := {}
+	if foe.shows_intent() and foe.attacks():
+		var who: Array[String] = []
+		for r in sk.rallies_on(foe):
+			who.append(r.display_name)
+		if PREVIEW_DEBUG and not coming.has("overcharged"):
+			coming["overcharged"] = {"stacks": 1, "name": str(Effects.status_name("overcharged")), "modifier": Effects.make(Effects.STATUS["overcharged"], Effects.ROUNDS, "debug")}
+			who = ["RIFTGATE_PREVIEW_DEBUG"]
+		if coming.has("overcharged") and not who.is_empty():
+			notes["overcharged"] = ", ".join(who)
+	return _joined(foe, coming, _foe_status_rows.bind(foe), _foe_glyph, _foe_chip_colour, [], notes)
+
+
+## A foe's rows as it stands. The readout text is the chip's name and count, never what it does
+## (Ryan, 2 November: "unit popups don't need the chips descriptions spelled out now that we can
+## tap keywords"): its term opens its meaning on a tap, and only what the chip cannot say is added
+## (the move a last act or a countdown lands, the neighbour a web catches, the machine a swallow holds).
+func _foe_status_rows(foe: Foe) -> Array:
 	var rows: Array = []
 	# A fall the round will bring (the round preview; Ryan, 26 October: "It should get a destroyed
 	# chip same as the player to indicate incoming death"): the machines' skull, its intent kept,
@@ -1942,20 +1969,6 @@ func _foe_rows(foe: Foe) -> Array:
 		# What the Nob's rage has gathered (3 November), a buff a Purge lowers; the rage itself is
 		# its ability (_foe_abilities).
 		rows.append(status_row("enraged", "overcharge", "+%d" % raged, "Enraged +%d" % raged, _foe_chip_colour("enraged")))
-	# A rally on its way (Ryan, 26 October: "a pulsing version of the incoming buff as a preview
-	# chip, so the player knows it's incoming and that's the reason for the increased damage"):
-	# the Empowered the rallies will land before its blow, already in the number its intent
-	# shows. The chip pulses on a dashed edge until the rally lands, so it never reads as one
-	# the foe carries by hue alone; a foe showing no blow wears none, its move gaining nothing.
-	var coming := sk.incoming_rally(foe)
-	var shows_blow := foe.shows_intent() and foe.attacks()
-	var rally_chip := shows_blow and coming > 0
-	if shows_blow and (coming > 0 or PREVIEW_DEBUG):
-		var who: Array[String] = []
-		for r in sk.rallies_on(foe):
-			who.append(r.display_name)
-		var from := ", ".join(who) if not who.is_empty() else "nobody (RIFTGATE_PREVIEW_DEBUG)"
-		rows.append(status_row("overcharged", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("overcharged"), "preview"))
 	if Effects.has(foe, "risen"):
 		rows.append(status_row("risen", "star", "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
@@ -2020,15 +2033,8 @@ func _foe_rows(foe: Foe) -> Array:
 		# October: a chip for it "steps on the debuff and is very confusing"); a dragged Direct
 		# weapon lighting it says it is in reach.
 		rows.append(status_row("exposure", "exposed", "0", "Exposed", _foe_chip_colour("exposure")))
-	# Every status the round will land on it (Ryan, 26 October: "All incoming chips should appear
-	# as pulsing opacity versions"): the copy's grants, each a chip pulsing on a dashed edge with
-	# the stacks it gains, beside the skull when the round kills it, since one may be the cause.
-	# A Empowered lifting this round's blow is the rally chip above; one landing after its move
-	# (for the next round's) is a chip like any other.
-	if foe.alive():
-		rows.append_array(_coming_rows(fate.get("coming", {}), ["overcharged"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
 	rows.append_array(_foe_abilities(foe))   # the abilities the right-most chips (Ryan, 2 December)
-	return merge_coming(rows)
+	return rows
 
 
 ## A chip's stack count (Ryan's mark of 28 November, the text standard's rule 17: "2" instead of
@@ -2047,11 +2053,12 @@ static func stack_named(name: String, id: String, n: int) -> String:
 
 
 ## A status's row, as the chips and the hold read it: [glyph, chip text, readout text, colour, kind,
-## what it is to its unit]. The readout says what it is ahead of its name (Ryan, 9 November:
-## "Buffs and debuffs ... need to be clearly labeled as such, so that it's clear what gets
-## purged"), "Buff, Empowered +2" or "Debuff, Ablating ×2" as an ability's says "Ability, ...", and
-## the chip wears its mark by the same word (UnitView.draw_chip); one that is neither keeps its
-## words and wears none (Effects.status_kind).
+## what it is to its unit, the status it stands for]. The readout says what it is ahead of its name
+## (Ryan, 9 November: "Buffs and debuffs ... need to be clearly labeled as such, so that it's clear
+## what gets purged"), "Buff, Empowered +2" or "Debuff, Ablating 2" as an ability's says "Ability,
+## ...", and the chip wears its mark by the same word (UnitView.draw_chip); one that is neither keeps
+## its words and wears none (Effects.status_kind). The status (chip_key) is what the round preview's
+## grants are joined by (join_coming).
 static func status_row(status_id: String, glyph: String, chip_text: String, text: String, colour: Color, kind: String = "status") -> Array:
 	var what := Effects.status_kind(status_id)
 	var said := text
@@ -2060,58 +2067,142 @@ static func status_row(status_id: String, glyph: String, chip_text: String, text
 			said = Templates.say("chip.buff", {"name": text})
 		"debuff":
 			said = Templates.say("chip.debuff", {"name": text})
-	return [glyph, chip_text, said, colour, kind, what if what == "buff" or what == "debuff" else ""]
+	return [glyph, chip_text, said, colour, kind, what if what == "buff" or what == "debuff" else "", chip_key(status_id)]
 
 
-## The preview chips for the statuses a round preview says a unit gains: one a status, its
-## glyph and colour from the callables, the stacks gained its number (none for a status that
-## renews), the readout the status's own words.
+## The status a chip stands for, as the round preview's grants are joined to it: a corrupted entry's
+## is Corrupted, one chip for every entry (Ryan, 2 December: "Corrupted doesn't stack together. I get
+## why, but its clutter. It should be a single stack"), and a wait's is what it lands as (Swallowing's
+## Swallowed: Effects.landing_of), so a wait and its landing are one chip.
+static func chip_key(status_id: String) -> String:
+	if status_id.begins_with("corrupted"):
+		return "corrupted"
+	return Effects.landing_of(status_id)
+
+
+## The status a row stands for, or "" for a row that is no status (a warning, an ability, a store).
+static func row_key(r: Array) -> String:
+	return str(r[6]) if r.size() > 6 else ""
+
+
+## The preview chips for statuses the round preview lands that no row of the unit's draws: one a
+## status, its glyph and colour from the callables, its number the stacks it lands at (the standard's
+## rule 17: none for one stack), its readout its line as coming (_incoming_row).
 static func _coming_rows(coming: Dictionary, skip: Array, glyph_of: Callable, colour_of: Callable) -> Array:
 	var rows: Array = []
 	for id in coming.keys():
 		if skip.has(id):
 			continue
 		var c: Dictionary = coming[id]
-		var renews := Effects.STATUS.has(id) and Effects.status_stacking(Effects.STATUS[id]) == "renew"
-		var text := "" if renews else "+%d" % int(c["stacks"])
-		rows.append(status_row(str(id), glyph_of.call(id), text, "%s%s incoming" % [str(c["name"]), "" if text.is_empty() else " " + text], colour_of.call(id), "preview"))
+		var n := int(c.get("stacks", 0))
+		var named := stack_named(str(c.get("name", Effects.status_name(str(id)))), str(id), n)
+		rows.append(_incoming_row(status_row(str(id), glyph_of.call(id), stack_count(str(id), n), named, colour_of.call(id)), 0, ""))
 	return rows
 
 
-## Stacks on their way joined to the chip the unit already wears of that status (Ryan, 24
-## November: "if a unit has 1 Brittle and another one is inbound, the original brittle chip should
-## have the preview effect and show 2"): a preview row with a count, matched to a status row of the
-## same glyph and colour, makes that row a preview showing the sum, its readout saying what is on
-## its way, and leaves. Stacks gained are a "+N"; a preview with no gain (a renewal, a fall, the
-## hull an overheat burns) or with nothing to join stands as its own chip.
-static func merge_coming(rows: Array) -> Array:
+## A unit's rows with what the round preview lands on it joined in (Ryan, 24 November: "if a unit
+## has 1 Brittle and another one is inbound, the original brittle chip should have the preview effect
+## and show 2"; 2 December: the readout on one line, "Debuff: Brittle (+1 incoming)"): `build` read
+## once as the unit stands and once with the coming stacks landed on it (Effects.landed), its own
+## modifiers put back, the two joined by status (join_coming). So a chip's number is whatever its own
+## row counts (a stack, an add, a needle toward its bolt), as it lands.
+func _joined(u, coming: Dictionary, build: Callable, glyph_of: Callable, colour_of: Callable, skip: Array = [], notes: Dictionary = {}) -> Array:
+	var now: Array = build.call()
+	if coming.is_empty():
+		return now
+	var kept: Array = u.modifiers
+	u.modifiers = Effects.landed(u, coming)
+	var after: Array = build.call()
+	u.modifiers = kept
+	return join_coming(now, after, coming, glyph_of, colour_of, skip, notes)
+
+
+## The join (_joined): each status coming whose row changes takes the row it lands at, as a preview
+## in its place, its readout its landed line and what is coming (_incoming_row); a status the unit
+## lacks joins as a preview ahead of the abilities (the right-most chips); one no row draws stands as
+## its own chip (_coming_rows) unless `skip` names it; a row that is no status, or a status coming at
+## no more than it shows (a renewal), stays as it stands. `notes` names who sends a status where its
+## readout says so ({status: names}: a rally's ralliers).
+static func join_coming(now: Array, after: Array, coming: Dictionary, glyph_of: Callable, colour_of: Callable, skip: Array = [], notes: Dictionary = {}) -> Array:
+	var gained := {}   # the status -> its grants' stacks, every grant it stands for
+	var rest := {}     # the status -> what a chip of its own shows when no row draws it
+	for id in coming.keys():
+		if skip.has(id):
+			continue
+		var k := chip_key(str(id))
+		var c: Dictionary = coming[id]
+		gained[k] = int(gained.get(k, 0)) + int(c.get("stacks", 0))
+		var own: Dictionary = rest.get(k, {"stacks": 0, "name": c.get("name", Effects.status_name(k))})
+		own["stacks"] = int(own["stacks"]) + int(c.get("stacks", 0))
+		rest[k] = own
+	var landed := {}
+	for r in after:
+		var k := row_key(r)
+		if not k.is_empty() and not landed.has(k):
+			landed[k] = r
 	var out: Array = []
-	for r in rows:
-		var into := -1
-		if r.size() > 4 and str(r[4]) == "preview" and str(r[1]).begins_with("+") and _stack_count(str(r[1])) > 0:
-			for k in range(out.size()):
-				var e: Array = out[k]
-				if (e.size() <= 4 or str(e[4]) != "preview") and str(e[0]) == str(r[0]) and (e[3] as Color).is_equal_approx(r[3]) and _stack_count(str(e[1])) > 0:
-					into = k
-					break
-		if into < 0:
+	var drawn := {}
+	for r in now:
+		var k := row_key(r)
+		if not k.is_empty():
+			drawn[k] = true
+		if k.is_empty() or not gained.has(k) or not landed.has(k):
 			out.append(r)
 			continue
-		var e: Array = (out[into] as Array).duplicate()
-		var lead := "+" if str(e[1]).begins_with("+") else ""
-		e[1] = "%s%d" % [lead, _stack_count(str(e[1])) + _stack_count(str(r[1]))]
-		e[2] = "%s, %s incoming" % [str(e[2]), str(r[1])]
-		while e.size() < 5:
-			e.append("status")
-		e[4] = "preview"
-		out[into] = e
+		var to: Array = landed[k]
+		if str(to[0]) == str(r[0]) and str(to[1]) == str(r[1]):
+			out.append(r)   # nothing it shows changes
+			continue
+		out.append(_incoming_row(to, _chip_number(str(to[1])) - _chip_number(str(r[1])), str(notes.get(k, ""))))
+	var fresh: Array = []
+	for r in after:
+		var k := row_key(r)
+		if k.is_empty() or drawn.has(k) or not gained.has(k):
+			continue
+		drawn[k] = true
+		fresh.append(_incoming_row(r, 0, str(notes.get(k, ""))))
+	var undrawn := {}
+	for k in rest.keys():
+		if not drawn.has(k):
+			undrawn[k] = rest[k]
+	fresh.append_array(_coming_rows(undrawn, [], glyph_of, colour_of))
+	var at := out.size()
+	for i in range(out.size()):
+		if (out[i] as Array).size() > 4 and str(out[i][4]) == "ability":
+			at = i
+			break
+	for r in fresh:
+		out.insert(at, r)
+		at += 1
 	return out
 
 
-## A chip's count as a number: its digits, whatever sign or "×" leads them; 0 for none.
-static func _stack_count(t: String) -> int:
-	var digits := t.lstrip("+-×")
-	return int(digits) if digits.is_valid_int() else 0
+## A row as the round preview lands it: a preview, pulsing, its readout its landed line with what is
+## coming on the same line (Ryan, 2 December: "Debuff: Brittle (+1 incoming)"): the `gain` its number
+## takes where it stood already, the whole of it where `gain` is none, and who sends it where `from`
+## names them.
+static func _incoming_row(r: Array, gain: int, from: String) -> Array:
+	var out: Array = r.duplicate()
+	while out.size() < 7:
+		out.append("status" if out.size() == 4 else "")
+	out[4] = "preview"
+	var fills := {"status": str(r[2]), "n": gain, "names": from}
+	if gain > 0:
+		out[2] = Templates.say("chip.incoming_more_from" if not from.is_empty() else "chip.incoming_more", fills)
+	else:
+		out[2] = Templates.say("chip.incoming_from" if not from.is_empty() else "chip.incoming", fills)
+	return out
+
+
+## A chip's number as an int: its digits, whatever sign leads them, up to any mark after (a needle's
+## "2/3" toward its bolt); a chip showing none stands at one (the standard's rule 17).
+static func _chip_number(t: String) -> int:
+	var digits := ""
+	for ch in t.lstrip("+-×"):
+		if not ch.is_valid_int():
+			break
+		digits += ch
+	return int(digits) if not digits.is_empty() else 1
 
 
 ## The glyph a foe's status wears on its chip (the rows above name them inline).
@@ -2227,7 +2318,20 @@ static func _store_bar(ms: Skirmish.MechState, id: String) -> bool:
 	return Effects.status_kind(id) == "store" and Effects.store_cap(ms.unit, id) > 0
 
 
+## A machine's rows with what the round preview lands on it joined in (_joined), the counts and
+## stores that are no chip left out.
 func _mech_rows(i: int) -> Array:
+	var ms: Skirmish.MechState = sk.mechs[i]
+	var coming: Dictionary = _forecast_for(i).get("coming", {})
+	var skip: Array = ["muster"]
+	for id in coming.keys():
+		if _store_bar(ms, id):
+			skip.append(id)
+	return _joined(ms.unit, coming, _mech_status_rows.bind(i), status_glyph, _chip_colour, skip)
+
+
+## A machine's rows as it stands.
+func _mech_status_rows(i: int) -> Array:
 	var ms: Skirmish.MechState = sk.mechs[i]
 	var rows: Array = []
 	if not ms.alive():
@@ -2266,6 +2370,8 @@ func _mech_rows(i: int) -> Array:
 			continue   # a spent entry's own cooldown is no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"): its die entry says it
 		if id == "muster" or id == "offhand" or _store_bar(ms, id):
 			continue   # the offhand's form rides its die's entries, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
+		if id.begins_with("corrupted"):
+			id = "corrupted"   # every corrupted entry one chip, its stacks together (Ryan, 2 December: "It should be a single stack"); the die marks which entries
 		if not first.has(id):
 			order.append(id)
 			first[id] = d
@@ -2325,16 +2431,10 @@ func _mech_rows(i: int) -> Array:
 			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview"])
 		# The shield-break chip went on 26 October (Ryan: "It's clutter, the bar previews are more
 		# than enough"). Every status the round will land on it (Ryan, 26 October: "All incoming
-		# chips should appear as pulsing opacity versions"), beside the skull when the round wrecks
-		# it (one may be the cause: an Ablating it lit on itself), the counts and stores that are no
-		# chip left out.
-		var skip: Array = ["muster"]
-		for id in fc.get("coming", {}).keys():
-			if _store_bar(ms, id):
-				skip.append(id)
-		rows.append_array(_coming_rows(fc.get("coming", {}), skip, status_glyph, _chip_colour))
+		# chips should appear as pulsing opacity versions") is joined in by _mech_rows, beside the
+		# skull when the round wrecks it (one may be the cause: an Ablating it lit on itself).
 	rows.append_array(abilities)   # the abilities the right-most chips (Ryan, 2 December)
-	return merge_coming(rows)
+	return rows
 
 
 ## A corpse's word: how many rounds its core needs to regrow it, by the core's schedule.
@@ -2869,8 +2969,29 @@ func _open_die_view(i: int) -> void:
 	_open_codex({
 		"title": ms.unit.display_name, "subtitle": "LOADOUT",   # Ryan's word, 23 November
 		"faces": _shown_faces(ms), "face_rules": base.get("face_rules", []), "face_steps": base.get("face_steps", []),
+		"face_live": _live_faces(ms),
 		"current": ms.face_index, "steps": base.get("steps", false), "stowed": base.get("stowed", []),
 	})
+
+
+## Each die entry as the fight has it, for the die's view (Ryan, 2 December: "The double-tap die
+## readout should show the affected faces. That readout should also be showing the faces AS THEY ARE
+## NOW ... So it should be applying empowered, sapped, and other effects"): its blow as it would deal
+## it now (`shown`, -1 for an entry with none) and the number its tile prints, the piece as built
+## each number is read against (`base`), its cooldown as its machine has it, what holds on it (a
+## cooldown, a jam, its corruption, each with the mark the die shows for it), and its corruption's
+## stacks and dark rounds for its tile.
+func _live_faces(ms: Skirmish.MechState) -> Array:
+	var out: Array = []
+	for k in range(ms.die.faces.size()):
+		var f: Face = ms.die.faces[k]
+		var sf := sk.shown_face(ms, f)
+		var states := _entry_states(ms, k)
+		states.append_array(_entry_marks(ms, k, -1))
+		out.append({"shown": sk.shown_number(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1, "number": sk.shown_number_text(ms, sf),
+			"base": f, "cooldown": sf.cooldown_rounds(), "states": states, "corrupted": Effects.corrupt_stacks(ms.unit, k),
+			"dark": Effects.dark_rounds(ms.unit, k, sk.round) if Effects.is_entry_disabled(ms.unit, k) else 0})
+	return out
 
 
 ## What a unit carries, by term, for its tips' {N} and {caster} (KeywordTip.fills): each status's

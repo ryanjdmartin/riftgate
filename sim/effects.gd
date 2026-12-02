@@ -309,7 +309,7 @@ const STATUS := {
 		"tags": ["store"], "effects": []},
 	"phased": {"id": "phased", "stacking": "renew", "decay": "none",
 		"tags": ["buff", "grantable"], "effects": []},
-	"phasing": {"id": "phasing", "stacking": "renew", "single": true, "decay": "none",
+	"phasing": {"id": "phasing", "stacking": "renew", "single": true, "decay": "none", "lands_as": "phased",
 		"tags": ["buff"], "effects": []},
 	# Inverted Polarity (the White Rhino's Polarity Inversion Field; Ryan, 25 November: "Only the lure
 	# tank can target the entangled target, and the entangled target can only target the lure tank";
@@ -357,7 +357,9 @@ const STATUS := {
 	# The swallow on its way (Ryan, 22 November: "Round end, swallow it?"): the machine stays in
 	# the fight, hittable, until the round ends, then gains Swallowed at this status's stacks
 	# (Skirmish._land_swallows), after that round's own count. Its source is its swallower's.
-	"swallowing": {"id": "swallowing", "name": "Swallowing", "stacking": "renew", "decay": "none", "counted": true,
+	# A wait names what it lands as (`lands_as`, Phasing's Phased too), the one place its landing
+	# and the round preview's chip read it (landing_of).
+	"swallowing": {"id": "swallowing", "name": "Swallowing", "stacking": "renew", "decay": "none", "counted": true, "lands_as": "swallowed",
 		"tags": ["debuff"], "effects": []},
 	# The primers (Ryan, 2 November; Primed, above, the third since 15 November): a stack a weapon
 	# fired, each lending its rider to that fire as a keyword (effective_face), landing after the
@@ -1036,6 +1038,54 @@ static func grant(u, m: Modifier) -> Modifier:
 static func _record(u, m: Modifier, n: int) -> void:
 	if n > 0 and u.recorder != null:
 		u.recorder.append([u, m, n])
+
+
+## The status a wait lands as (its `lands_as`: Swallowing's Swallowed, Phasing's Phased, as the
+## round ends), or the status itself.
+static func landing_of(status_id: String) -> String:
+	return str(STATUS.get(status_id, {}).get("lands_as", status_id))
+
+
+## A modifier's copy, its effects and tags shared with the passive it was made from (read, never
+## written: Modifier's note), its stacks its own.
+static func copy_of(m: Modifier) -> Modifier:
+	var c := Modifier.new()
+	c.id = m.id
+	c.name = m.name
+	c.description = m.description
+	c.source = m.source
+	c.component = m.component
+	c.scope = m.scope
+	c.expires_round = m.expires_round
+	c.tags = m.tags
+	c.effects = m.effects
+	c.seq = m.seq
+	c.stacks = m.stacks
+	c.decay = m.decay
+	return c
+
+
+## A unit's modifiers as they stand once the round preview's grants land (Skirmish.preview_round's
+## `coming`: {status id: {"stacks", "modifier", ...}}): its own, and a copy of each grant at the
+## stacks it gains, a status one stack whoever grants it gaining none where it stands already; a
+## wait whose landing is coming goes, as the round's end takes it. The unit is untouched: the
+## screen reads its chips from the set with the unit's own put back (SkirmishScreen._joined).
+static func landed(u, coming: Dictionary) -> Array:
+	var out: Array = []
+	for m in u.modifiers:
+		var lands := landing_of(m.id)
+		if lands != m.id and coming.has(lands):
+			continue
+		out.append(m)
+	for id in coming:
+		var c: Dictionary = coming[id]
+		var src = c.get("modifier")
+		if src == null or int(c.get("stacks", 0)) <= 0 or (is_single(str(id)) and has(u, str(id))):
+			continue
+		var m := copy_of(src)
+		m.stacks = int(c["stacks"])
+		out.append(m)
+	return out
 
 
 ## A timed effect: gone after the end of `round`.

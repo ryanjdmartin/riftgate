@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1682 tests, 414,532 checks, green on 4.8-beta4 (2 December, main with the Echidna's
-  needles and the Nemesis's swagger, and the chips' fixes). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1686 tests, 414,561 checks, green on 4.8-beta4 (2 December, the chips' previews joined
+  by status and the die's double-tap live). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -164,8 +164,10 @@ play line in the to-do's Ryan list.
   screen, the battle screen, the pause menu and its settings are built; the hangar, the mission
   map and the draft are not. In a fight a foe's intent is a dark plate above it, its lines running
   to its targets (`ChipLayer`); a status chip is a square tile with its number at its corner; a die
-  is spent by dragging a crosshair from it (`AimLayer`), a double-tap shows it whole at its live
-  numbers, and a hold alone locks. On the map a fight to engage wears heat's red
+  is spent by dragging a crosshair from it (`AimLayer`), a double-tap shows it whole as the fight
+  has it (its live numbers, a corrupted entry's stacks, a jammed one dark), and a hold alone locks.
+  What the round lands joins the chip it lands on by status (`join_coming`, read off the unit's
+  rows rebuilt with the stacks landed, `Effects.landed`), and an aimed Sap moves the intent. On the map a fight to engage wears heat's red
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
