@@ -233,6 +233,8 @@ play line in the to-do's Ryan list.
 - **Audio.** Three pairs play (Hold The Line, Night Shift, The Far Bank; `Sound.PAIRS`): a battle
   picks one and loops it, the map half on the field and the battle half in a fight. Low Ground,
   The Crossing and Full Bore play nowhere until their pairs pass, in a music session of Ryan's.
+  Hold The Line plays its thirty-second round (`hold_sketches.ship`), on his notes and picks of 2
+  December, passed that day.
   No domain has a boss theme. Every sound plays from a file at its mix rate (44.1 kHz for
   Android, 48 kHz for the desk) written by the forge from its master WAV, whose import is skipped:
   an effect as PCM, a loop as Ogg Vorbis at quality 10 (the bible's row; the README's Sound).
@@ -306,7 +308,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE.
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.716 since, unpublished:
+  Hold The Line's thirty-second round in the tracks table.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
@@ -341,7 +344,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   (`tools/soundforge/melody_desk.html`; collections `parts` and `melodies`), at its version 8.
 - The pair page: https://claude.ai/artifact/19BTqzwbJ4q8qoUxCZNtSW (`tools/soundforge/out/pairs/`,
   built by `pair_sketches.py`, `shipped` rebuilding the passed pairs from the live manifest, read
-  first), at its version 89. A version holds at most 256 MiB of files and a publish 64 MB, so a
+  first), at its version 99 (2 December: Hold The Line passed at its thirty-second round, the run
+  on its shipped halves again). A version holds at most 256 MiB of files and a publish 64 MB, so a
   round's new files go up with the old round's removals, in two publishes past the limit.
 
 Deleted on his word: the terminology marks page (1 December; its script builds one again), the

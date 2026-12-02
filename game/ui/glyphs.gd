@@ -569,21 +569,34 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			]), color)
 			ci.draw_line(c + Vector2(s * 0.6 * d, -s * 0.8), c + Vector2(s * 0.6 * d, s * 0.8), color, width)
 		"carriage_a", "carriage_b":
-			# The Clydesdale's Carriage up, its letter (Ryan, 2 December: "something that shows A or B
-			# for the two sets, so you don't need to tap"): a capital drawn in strokes heavier than a
-			# mark's, so it reads at a chip's size on the phone (the lean is hot: thin it if it clogs).
+			# The Clydesdale's Carriage active, its letter (Ryan, 2 December: "something that shows A or
+			# B for the two sets, so you don't need to tap"), in the HUD's digital hand (his of the same
+			# day: "more..digital? Like with a flat top on A"): square letters with flat tops and their
+			# corners cut at 45 degrees, as the die's frames are, in strokes heavier than a mark's so they
+			# read at a chip's size on the phone (the lean is hot: thin them if they clog). B keeps a
+			# straight back and square left corners and notches its right side at the waist, so it never
+			# reads as an 8.
 			var w := width * 1.6
+			var l := -s * 0.56
+			var r := s * 0.56
+			var top := -s * 0.86
+			var foot := s * 0.86
+			var cut := s * 0.3
+			var line: PackedVector2Array
 			if id == "carriage_a":
-				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.62, s * 0.85), c + Vector2(0.0, -s * 0.88), c + Vector2(s * 0.62, s * 0.85)]), color, w)
-				ci.draw_line(c + Vector2(-s * 0.36, s * 0.22), c + Vector2(s * 0.36, s * 0.22), color, w)
+				line = PackedVector2Array([Vector2(l, foot), Vector2(l, top + cut), Vector2(l + cut, top), Vector2(r - cut, top), Vector2(r, top + cut), Vector2(r, foot)])
+				ci.draw_line(c + Vector2(l, s * 0.08), c + Vector2(r, s * 0.08), color, w)
 			else:
-				var x0 := -s * 0.5
-				ci.draw_line(c + Vector2(x0, -s * 0.85), c + Vector2(x0, s * 0.85), color, w)
-				ci.draw_line(c + Vector2(x0, -s * 0.85), c + Vector2(s * 0.08, -s * 0.85), color, w)
-				ci.draw_arc(c + Vector2(s * 0.08, -s * 0.43), s * 0.42, -PI * 0.5, PI * 0.5, 12, color, w)
-				ci.draw_line(c + Vector2(x0, 0.0), c + Vector2(s * 0.14, 0.0), color, w)
-				ci.draw_arc(c + Vector2(s * 0.14, s * 0.425), s * 0.425, -PI * 0.5, PI * 0.5, 12, color, w)
-				ci.draw_line(c + Vector2(x0, s * 0.85), c + Vector2(s * 0.14, s * 0.85), color, w)
+				var waist := -s * 0.04
+				var notch := s * 0.2
+				line = PackedVector2Array([Vector2(l, top), Vector2(r - cut, top), Vector2(r, top + cut), Vector2(r, waist - notch), Vector2(r - notch, waist),
+					Vector2(r, waist + notch), Vector2(r, foot - cut), Vector2(r - cut, foot), Vector2(l, foot), Vector2(l, top)])
+				ci.draw_line(c + Vector2(l, waist), c + Vector2(r - notch, waist), color, w)
+			for i in range(line.size()):
+				line[i] = c + line[i]
+			ci.draw_polyline(line, color, w)
+			for p in line:
+				ci.draw_rect(Rect2(p - Vector2(w, w) * 0.5, Vector2(w, w)), color)   # fills each corner the strokes meet at, square as the letters are
 		"reroll":
 			# A three-quarter circular arrow, clockwise from the top, with a filled head
 			# pointing along the arc.
