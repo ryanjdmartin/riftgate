@@ -309,9 +309,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 388 (2 December), from main at `9b3e528`: the
-  Giant Sloth and the Swift under their names, with their models, rigs and renders; the Text tab
-  2075 slots.
+  from `tools/hangar_data.py`'s printed map. Version 390 (2 December) is the last publish: the
+  Nemesis's rig alone (its swagger, `7252dfd0`) onto what was live. Version 388, from main at
+  `9b3e528`, is the last whole one: the Giant Sloth and the Swift under their names, with their
+  models, rigs and renders; the Text tab 2075 slots.
   Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
