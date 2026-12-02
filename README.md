@@ -181,7 +181,8 @@ repo folder (`cd ~/Desktop/Code/riftgate` first); from PowerShell, wrap one as
 launchers, `tools\android` and `tools\phone`. Set up there: in `~/bin`, `godot` as a link to
 the engine (Godot 4.8-beta4 self-contained under `%LOCALAPPDATA%\Programs\Godot`, its
 settings, export templates and debug keystore in `editor_data` beside it; the watchdog
-paragraph below says why a link) and `python3` as a shim (Python 3.13); a `bin`
+paragraph below says why a link), `godot.cmd` for PowerShell and cmd (the console build by
+its file name, so a new build changes it too) and `python3` as a shim (Python 3.13); a `bin`
 junction in each venv, so `.venv/bin/python` resolves; `BPY_PYTHON` at `.bpy` (Python 3.11
 with `bpy==5.0.1`); `PYTHONUTF8=1`; `core.autocrlf=input`. The tests take about ten minutes
 there. foeforge's `generate` and `fix` cannot run there (the to-do's Art line). The Claude

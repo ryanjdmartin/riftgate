@@ -239,7 +239,8 @@ document's job and every command are in `README.md`.
   the import rewrote nothing, and the skirmish draws under gl_compatibility. The desk runs it
   since 22 November (Godot_v4.8-beta4_win64 under `%LOCALAPPDATA%\Programs\Godot`, `~/bin/godot`
   a link to it since 2 December, when the shim before it turned out to drop perl's alarm, so no
-  watchdog had fired on the desk; the beta4 templates at `editor_data\export_templates\4.8.beta4`):
+  watchdog had fired on the desk; `~/bin/godot.cmd`, PowerShell's `godot`, on beta2 until then;
+  the beta4 templates at `editor_data\export_templates\4.8.beta4`):
   the import rewrote nothing there, the suite is green, and `tools/android.sh` put a beta4 build
   on the phone.
   Beta4 over beta2: the Android SDK Manager's setup fixed on Windows (the desk's export), an
