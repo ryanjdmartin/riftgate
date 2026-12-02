@@ -324,20 +324,19 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 391 (2 December) is the last publish: the
-  Echidna's model and rig alone (its top vent and its needles' beads, `8de49c12`) onto 390, itself
-  the Nemesis's rig alone (its swagger, `7252dfd0`) onto 389; the Echidna's renders still show the
-  box before its vent. Version 389, from
-  `claude/affectionate-sagan-usrjhe` with main merged in, is the last whole one: the Swift and the
-  Giant Sloth under their names, and the battle screens' own words as the Text tab's "Battle
-  screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the Text
-  tab 2153 slots.
-  Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 394
+  (2 December) is the last publish, and every file on it is `claude/death-animations-tweaking-7fd6b3`'s
+  but the Echidna's: the content and the data built from it (the Clydesdale's Carriages and
+  branches, the Text tab's 2163 slots, the readouts) onto 393, main's Echidna model and rig (its
+  needles in electric blue, `5aaed129`), onto 392, that branch's deaths (`tools/hangar_motion.js`
+  and fourteen rigs) and the Giant Sloth's model and renders. The Echidna's renders still show the
+  box before its vent. Until that branch lands, a publish from main takes back its deaths and the
+  Sloth, and one from the branch takes back the Echidna's 393 unless main is merged in. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
   unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about
-  980 KB: write it indented before reading it.
+  600 KB: write it indented before reading it.
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), from `docs/briefs/foes_line.md`'s sections 2, 3, 6 and 8 and content by
   `tools/pages/tide_bench_marks_page.py` (`db` and `user`): the Meadow's packs, its earlier
