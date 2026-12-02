@@ -50,7 +50,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1655 tests, 414,078 checks, green on 4.8-beta4 (2 December). Read the checks' count,
+- Tests: 1656 tests, 414,091 checks, green on 4.8-beta4 (2 December). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR
   in every log is the runner's own test, raised on purpose. About four minutes in a cloud session,
   at times past the 400-second watchdog; words after `--` run only the files whose names hold one.
@@ -107,11 +107,12 @@ play line in the to-do's Ryan list.
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
   numbers and waiting on his play is a to-do line. The newest are Minerva's: the White Rhino (tier
   one, its Enforcer drone and Invert's seal; its branches' numbers to come) and the Megatherium
-  (tier three, Power into Charges its Siege Hammers spend; its passive's and forms' names to
-  come). The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker
-  (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's four
-  are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's armour
-  1). The designs still to come are briefs (`docs/briefs/README.md`).
+  (tier three, Power into Charges its Siege Hammers spend; its passive the Cold Fusion
+  Accumulator, its shots the Neutron Flash, the Tritium Slug and the Gamma Burst, the cannons'
+  name still his). The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a
+  maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
+  four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's
+  armour 1). The designs still to come are briefs (`docs/briefs/README.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
   formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a tenth, an
@@ -229,7 +230,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    its decisions are rows and content. The locked pieces' footing first (the Skua's branch round
    with Ryan, the Clydesdale's two picks next), then the Swallowtail, the built but unfinished
    (the Needletail, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
-   White Rhino's numbers, the Megatherium's names, branches and numbers), Claude's first rounds on
+   White Rhino's numbers, the Megatherium's cannons, branches and numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is
    grouped to match.
 3. **The refit pass's tail** (the to-do's refit line; its brief in git, `git show
@@ -264,13 +265,13 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.705, the page's Version 541, from this
-  file at `4119c85` (1 December): the next merge's BASE. The file is at v0.708 since, unpublished
-  (Aftershock's tip, the Megatherium's names, the makers' science registers). If another session
-  moved the live page, publish a three-way merge onto it row by row (`tools/pages/bible_merge.py`,
-  BASE checked against the live page byte for byte first). After main merges in, check the tables
-  script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
-  about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
-  near its end leaves the publish to a fresh one.
+  file at `4119c85` (1 December): the next merge's BASE. The file is at v0.709 since, unpublished
+  (Aftershock's tip, the makers' science registers, the Megatherium's names and its shots'). If
+  another session moved the live page, publish a three-way merge onto it row by row
+  (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
+  main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
+  branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
+  tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map. Version 385 (2 December), from main at `ebd2c10`; the
   Text tab 2068 slots, none flagged. Every branch it has carried is on main, so a publish from

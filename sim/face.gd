@@ -155,6 +155,7 @@ var chain: int = 0            # an attack with Chain: the number every other Sho
 var dispel: int = 0           # an attack or equipment with Purge: the stacks every buff of each foe it reaches loses (Purge N, 2 November)
 var shield_cost: int = 0      # a cost (Ryan, 26 October): the shield a spend takes from its owner first; short of it the entry cannot be played
 var short: bool = false       # shown only: its machine cannot pay the entry's price now, a shield cost or the count it spends (Skirmish.shown_face), struck through on the die like a dry gun
+var form_name: String = ""    # a form's own name, printed, its entry's title while it is the form in use (the Megatherium's shots by their Charges, Ryan, 2 December: "Gamma burst is salvo, tritium slug for the concussion, neutron flash for the basic"): the piece's own at no Charge, each level's at its Charges
 var renamed: String = ""      # the effective entry only, never printed: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
 var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip until then): the hull a spend bites its owner, past shield and armour, before the component acts; it may wreck it (a numbered keyword since the stock pass's engine, 22 October; a constant of 10 before)
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
@@ -434,6 +435,7 @@ static func from_dict(d: Dictionary) -> Face:
 		f.webs = d.get("webs", false) is bool and d.get("webs", false)
 		f.lights = d.get("lights", false) is bool and d.get("lights", false)
 		f.empties_hopper = d.get("empties_hopper", false) is bool and d.get("empties_hopper", false)
+	f.form_name = str(d.get("form_name", ""))
 	f.braces = maxi(0, int(d.get("braces", 0)))
 	f.volatile = maxi(0, int(d.get("volatile", 0)))
 	f.shield_cost = maxi(0, int(d.get("shield_cost", 0)))
@@ -566,6 +568,8 @@ func to_dict() -> Dictionary:
 		d["webs"] = true
 	if lights:
 		d["lights"] = true
+	if not form_name.is_empty():
+		d["form_name"] = form_name
 	if empties_hopper:
 		d["empties_hopper"] = true
 	if braces > 0:
@@ -979,6 +983,7 @@ func duplicate_face() -> Face:
 	f.shield_cost = shield_cost
 	f.short = short
 	f.renamed = renamed
+	f.form_name = form_name
 	f.gates = gates.duplicate(true)
 	f.extra_lines = extra_lines.duplicate(true)
 	f.printed = printed

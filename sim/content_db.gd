@@ -2129,6 +2129,10 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: lights is true or false, on a weapon (each light bursts for its number)" % where)
 	if bool(fd.get("lights", false)) and (str(fd.get("reach", "")) == "every_foe" or keys.has("rapid") or keys.has("instant")):
 		errs.append("%s: the lights aim at a slot, so no reach over every foe, and their use gives no turn back (Rapid, Instant)" % where)
+	# A form's own name (the Megatherium's shots by their Charges, Ryan, 2 December): its entry's title
+	# while it is the form in use, shown text (a slot on the hangar's Text tab).
+	if fd.has("form_name") and (not (fd["form_name"] is String) or str(fd["form_name"]).strip_edges().is_empty()):
+		errs.append("%s: form_name is a form's own name, its entry's title while in use: a name" % where)
 	# A piece's forms by the Charges of its store (the Megatherium's gun, Ryan, 30 November: "Each
 	# charge level fundamentally changes the gun and consumes all charge"): a list of whole entries,
 	# the first at one Charge, each its own face, and the store a status with a step (Power).

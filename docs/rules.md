@@ -1024,15 +1024,16 @@ On a machine:
   Brittle halves, a kill of its own is read. Let go sooner, it goes on from where it stood.
   Two things are no clock and reach it all the same: an event of its fight (a foe felled banks
   an Ammit's Essence), and a reboot it had begun, which recovers as the next round opens.
-- **Power** (store, the Megatherium's): its Siege Accumulator gains a Power each time its own die
+- **Power** (store, the Megatherium's): its Cold Fusion Accumulator gains a Power each time its own die
   rolls (the round's roll, a reroll it takes part in, a Rapid or Instant roll, an ally's piece that
   rolls it) and two each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
   squad, its own buff on itself, a module's or a passive's grant), once a grant whatever its stacks;
   every five Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
   never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Hammers go out as the
-  form of the Charges it holds, unasked: at none the Penetrate shot, at one Disrupt and Sap, at two
-  the lights; every use spends every Charge it holds, the Power toward the next kept, and the die
-  shows the form that will go out, under a double frame while a Charge is held.
+  form of the Charges it holds, unasked: at none the Neutron Flash, a Penetrate shot; at one the
+  Tritium Slug, Disrupt and Sap; at two the Gamma Burst, the lights. Every use spends every Charge
+  it holds, the Power toward the next kept, and the die shows the form that will go out, by its
+  name, under a double frame while a Charge is held.
 - **Muster** (store, the Swallowtail's): its charges. Every die that rolls fills
   it a sliver, thirty rolls a charge, a kill by its own guns five rolls' worth, up to three
   charges; it starts each fight empty and never decays. It shows as a smooth bar under the
