@@ -1,7 +1,9 @@
 """Hold The Line's thirty-first round (Ryan, 2 December, on the thirtieth's set): the pair's X with its upper bass on
-the root alone and the backing guitar on its riff from the first bar, 3 dB up (round31); no set.
+the root alone and the backing guitar on its riff from the first bar, 3 dB up (round31); then every other place the
+Omnific plays power chords on the root alone, in two sets (hm, hc).
 
   "root alone, gguitar from start, keys on riff. bring the backing guitar up 3db for that whole section."
+  "Yes I'd like to hear all areas of Omnific power chords on the root."
 
 Before it, the thirtieth (2 December, on the twenty-ninth's sets): the pair's A and B on the keys lead's power chords
 and N's with them, 6 dB down (round30); X's upper bass on its root alone, without the keys on the riff, and its
@@ -2067,12 +2069,50 @@ def round31():
     return x_root("octave", guitar_from=1, guitar_db=X_GUITAR_31)
 
 
+# Round thirty-one's sets (Ryan, 2 December: "Yes I'd like to hear all areas of Omnific power chords on the root"):
+# every place the Omnific still plays power chords, M, U, W's held note, the climax's three sets and the breath, on the
+# root alone, one string at their octave on the dirtier drive as X's is, each voice turned where it stands so the rows
+# keep one humanising. One gain for every area, met halfway: area by area the halfway point sat 0.8 to 1.9 dB up, 1.4
+# on average, M, U and the climax within 0.2 dB of it, W's held note 0.5 over and the breath 0.5 under.
+OMNIFIC_ROOT = 1.171
+
+
+def omnific_root(call):
+    """The Omnific's power chords, wherever they play, on the root alone, OMNIFIC_ROOT on their gain."""
+    for v in call["voices"]:
+        if is_power(v):
+            v.update(params={k: w for k, w in v["params"].items() if k != "fifth"}, gain=round(v["gain"] * OMNIFIC_ROOT, 4))
+
+
+def round31_root():
+    """Round thirty-one's battle half with the Omnific on the root alone everywhere it played power chords."""
+    base = round31()
+
+    def edit(call):
+        base(call)
+        omnific_root(call)
+    return edit
+
+
 # The map half as the pair settled it, with X's riff as written: map_settled22 without its bend.
 map_settled28 = map_edits(map_picks, map_calm_bell, map_lead("C", "tine"), map_lead("L", "tine"), map_climax(), map_k_walk("synth"),
                           map_lm_fingers, map_u_bass(), map_m_tine, map_w_six)
 
 FORM_A = "AAAAAAAAAAAAAAAAB"   # the riff's sixteen bars and the turn
-SETS = []   # round thirty-one has none: the pair alone
+FORM_MU = "M XXXXXXXXXXXX UUUUUUUU"            # the bar down, the seven and the unison
+FORM_WY = "W SSSSSSSS RRRRRRRR ZZZZZZZZ Y"     # the keys' turn, the climax and the breath
+SETS = [
+    {"id": "hm", "half": "battle", "title": "M to U on the root", "form": FORM_MU,
+     "note": "The bar down into the seven, the seven and the unison (Ryan, 2 December: \"Yes I'd like to hear all areas of Omnific power chords on the root\"). M is the first bar, U comes in at 0:26; X is on the root alone in both rows. Switch rows anywhere: each carries on from the same beat.", "rows": [
+        ("hm0", "Power chords", "The Omnific's power chords in M and U over the low bass, as the pair has them.", round31()),
+        ("hm1", "On the root", "The Omnific on the root alone in M and U too, one string where the power chords were.", round31_root()),
+    ]},
+    {"id": "hc", "half": "battle", "title": "W to Y on the root", "form": FORM_WY,
+     "note": "The keys' turn, the climax's three sets and the breath (Ryan, 2 December: \"Yes I'd like to hear all areas of Omnific power chords on the root\"). The climax comes in at 0:03, the breath at 0:58. Switch rows anywhere: each carries on from the same beat.", "rows": [
+        ("hc0", "Power chords", "The Omnific's power chords on W's held note, through the climax and on the breath, as the pair has them.", round31()),
+        ("hc1", "On the root", "The Omnific on the root alone there, one string where the power chords were.", round31_root()),
+    ]},
+]
 PAIR = {"id": "hold_the_line_r31", "title": "Hold The Line, round thirty-one"}
 ROUND = "hold31"   # the round's files on the page: its manifest, its rows' files and its full halves
 # The battle half's sections as round twenty plays them, where they differ from the shipped track's:
