@@ -166,11 +166,9 @@ play line in the to-do's Ryan list.
   December) is written and nothing of it built: its five bugs first, eleven questions for him,
   then its structure passes.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
-  the game composes from a piece's numbers is a template (`content/templates.json`, read through
-  `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
-  `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
-  The battle screens' own words (the plaques, the banners, the orders board, the outcome titles)
-  are still written in code: the battle screen audit's text list. The in-game keywords list
+  a screen shows is a template (`content/templates.json`, read through `sim/templates.gd`) or the
+  vocabulary's (a status's and a reach's name through `Effects.status_name` and
+  `Face.reach_word`), the battle log and the map's readout among them. The in-game keywords list
   holds the shared words alone (the vocabulary's `glossary` says why one is left out). Codex and
   flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for its own messages alone.
   The ledger signs nothing, so every shown text is a session's draft; he judges the text in play
