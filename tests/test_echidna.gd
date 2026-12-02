@@ -346,3 +346,88 @@ static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.La
 	var lays := Skirmish.Lays.new()
 	sk._lay(foe, sid, n, lays)
 	return lays
+
+
+## The spines in the needle's lay (Ryan, 2 December: "is there a way to actually incorporate the
+## spines into when it applies Sonic Needle"): each needle a spend lays is a blow of its own beat for
+## the screen, after everything the use landed, which takes nothing, naming the machine whose bristle
+## flies it and the stacks it brings; the bolt its third fires is a blow on every conductor a beat
+## after it, naming the bristle, the foe it fired in and what it left there; and the needle that
+## fired it carries the pings and what it left.
+func test_a_spends_needles_and_their_bolt_are_blows_of_their_own_for_the_screen() -> void:
+	var u := _mech(Die.single(Face.attack(1, L)))
+	var a := _foe()
+	var b := _foe()
+	var sk := _fight([u], [a, b])
+	_needle(a, 2)
+	_needle(b, 1)
+	assert_true(sk.assign(0, a), "a strike lays the third needle")
+	var kinds: Array = sk.spend_blows.map(func(x: Dictionary) -> String: return "%s@%d" % [str(x["kind"]), int(x["strike"])])
+	assert_eq(kinds, ["strike@0", "needle@1", "bolt@2", "bolt@2"], "the strike, its needle a beat on, the bolt a beat past that on both conductors")
+	if kinds.size() != 4:
+		return
+	var needle: Dictionary = sk.spend_blows[1]
+	assert_eq([needle["foe"], int(needle["by"]), str(needle["status"]), int(needle["after"]), int(needle["taken"]), bool(needle["weapon"])], [a, 0, NEEDLE, 3, 0, false], "the needle: its foe, the bristle it leaves, the stacks it brings, nothing taken, no weapon's")
+	assert_eq(int(needle["left"]), 0, "and what its bolt left on that foe")
+	assert_eq(needle["bolt"], [[a, 2, 27], [b, 2, 28]], "and every conductor its bolt pinged, with what each lost and had after")
+	for k in [2, 3]:
+		var bolt: Dictionary = sk.spend_blows[k]
+		assert_eq([int(bolt["by"]), str(bolt["status"]), bolt["from"], int(bolt["left"]), int(bolt["taken"])], [0, NEEDLE, a, 0, 2], "a bolt's ping names the bristle, the foe it fired in and what it left there")
+	assert_eq([sk.spend_blows[2]["foe"], sk.spend_blows[3]["foe"]], [a, b], "one on each conductor")
+
+
+## And the needles a struck Echidna answers blows with are noted for the foes' turn's replay, each
+## with the blow it answers (its turn_events seq), the stacks it brings and the bolt it fires: what
+## it left and every conductor it pinged.
+func test_a_struck_echidnas_needles_are_noted_with_the_blows_they_answer() -> void:
+	var u := _mech(Die.single(Face.blank()))
+	var foe := _foe(30, 2)
+	foe.action["strikes"] = 2
+	var sk := _fight([u], [foe])
+	_needle(foe, 1)
+	sk.end_round()
+	assert_eq(sk.turn_events.size(), 2, "two blows")
+	assert_eq(sk.turn_needles.size(), 2, "a needle answering each")
+	if sk.turn_events.size() != 2 or sk.turn_needles.size() != 2:
+		return
+	var first: Dictionary = sk.turn_needles[0]
+	var second: Dictionary = sk.turn_needles[1]
+	assert_eq([int(first["seq"]), int(second["seq"])], [int(sk.turn_events[0]["seq"]), int(sk.turn_events[1]["seq"])], "each with the blow it answers")
+	assert_eq([first["foe"], int(first["mech"]), str(first["status"]), int(first["after"]), int(first["left"])], [foe, 0, NEEDLE, 2, -1], "the first brings its striker's second stack and fires nothing")
+	assert_eq([int(second["after"]), int(second["left"]), second["bolt"]], [3, 0, [[foe, 2, 28]]], "the second its third, and the bolt it fires spends them, pinging the striker")
+	assert_eq(foe.hp, 28, "the bolt's 2")
+	assert_true(sk.spend_blows.filter(func(x: Dictionary) -> bool: return str(x["kind"]) in ["needle", "bolt"]).is_empty(), "the foes' turn notes no spend's blow")
+
+
+## The Echidna's needles fly from its beads (its sidecar's emitters, MechRig.emit): the banks taking
+## turns from the front back, every bead a part a glow lights, the status one the engine knows; its
+## rig hands them out in that turn, round again after the last, each flaring as it goes, and a status
+## its model names no part for leaves from none. Every model's emitters name engine statuses.
+func test_the_echidnas_needles_leave_its_beads_in_turn() -> void:
+	var side := MechRig.load_sidecar("echidna")
+	var beads: Array = (side.get("emitters", {}) as Dictionary).get(NEEDLE, [])
+	assert_eq(beads, ["needle_l1", "needle_r1", "needle_l2", "needle_r2", "needle_l3", "needle_r3", "needle_l4", "needle_r4", "needle_l5", "needle_r5"], "the banks taking turns, front to back")
+	for p in beads:
+		assert_true((side.get("glow_parts", []) as Array).has(p), "%s is lit" % p)
+	for f in DirAccess.get_files_at("res://art/models"):
+		if not f.ends_with(".rig.json"):
+			continue
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/" + f))
+		if d is Dictionary:
+			for sid in (d.get("emitters", {}) as Dictionary).keys():
+				assert_true(Effects.STATUS.has(sid), "%s's parts leave for %s, a status the engine knows" % [f, sid])
+	var view := MechView3D.make("echidna", "minerva", "clean", "", MechView3D.YAW_FRONT, Vector2i(64, 64), false, {}, [])
+	var rig: MechRig = view.rig
+	var order: Array = []
+	for k in range(beads.size() + 1):
+		order.append(rig.emit(NEEDLE))
+	assert_eq(order, beads + [beads[0]], "the rig hands them out in turn, round again after the last")
+	var mats := rig._lit_materials(str(beads[0]))
+	assert_false(mats.is_empty(), "the bead has a light to raise")
+	if not mats.is_empty():
+		var rest := MechRig._rest_of(mats[0])
+		rig.tick(MechRig.FLASH_UP + 0.02)
+		assert_true((mats[0] as StandardMaterial3D).emission_energy_multiplier > rest * 2.0, "and it flares as its needle leaves")
+	assert_eq(rig.emit_all(NEEDLE), beads, "the bolt flares the whole bristle")
+	assert_eq(rig.emit("paradox"), "", "a status its model names no part for leaves from none")
+	view.free()
