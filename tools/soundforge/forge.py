@@ -3703,9 +3703,9 @@ def _pair_half(module, half):
 
 
 # A track's pair as Ryan passed it on the pair page: the half the track shipped as under the track's own name, the
-# new half beside it, each waiting there on the engine's pairs (docs/todo.md). Hold The Line's (10 November: "Full pair
-# for HtL is good to ship"), hold_sketches.py's twenty-seventh round: the battle half where the track played, the map
-# half beside it. Night Shift's (11 November: "Keep 96. I think this is a good spot to ship everything to main"),
+# new half beside it, each waiting there on the engine's pairs (docs/todo.md). Hold The Line's (2 December: "ok, ship
+# it"; its twenty-seventh round on 10 November before it), hold_sketches.py's thirty-second round: the battle half where
+# the track played, the map half beside it. Night Shift's (11 November: "Keep 96. I think this is a good spot to ship everything to main"),
 # night_sketches.py's thirty-fifth round: the map half where the track played, at 96 where MUSIC's recipe runs at 94,
 # the battle half beside it. The Far Bank's (11 November: "Oh I thought far bank was done?"), far_sketches.py's eighth
 # round: its map half beside the battle half, which is the shipped track itself. music_hold_the_line(),

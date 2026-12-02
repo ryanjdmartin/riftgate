@@ -2979,6 +2979,32 @@ func test_a_cooldown_is_whole_rounds_and_every_instant_entry_carries_a_limiter()
 			assert_false(fd.has("cooldown"), "%s: Rapid's switch-off is its own, so a Rapid piece prints no cooldown today" % cid)
 
 
+## A piece that only swaps its folded die's Carriages prints no limiter (the Clydesdale's Changeover,
+## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its chain onto itself swaps
+## back and rolls again. One that grants beside the swap needs a limiter like any Instant piece, and
+## a turner gives the turn back, Rapid or Instant.
+func test_a_turner_alone_needs_no_printed_limiter() -> void:
+	var db := _fresh()
+	var cases := {
+		"test_turner_instant": [{"kind": "buff", "targets": "self", "keywords": ["instant"], "turns_die": true}, ""],
+		"test_turner_rapid": [{"kind": "buff", "targets": "self", "keywords": ["rapid"], "turns_die": true}, ""],
+		"test_turner_granting": [{"kind": "buff", "targets": "self", "keywords": ["instant"], "turns_die": true, "status": "overcharged", "stacks": 1}, "carries another limiter"],
+		"test_turner_plain": [{"kind": "buff", "targets": "self", "keywords": [], "turns_die": true}, "Rapid or Instant buff"],
+	}
+	for id in cases:
+		var c: Dictionary = _plain_vent(db)
+		c["face"] = cases[id][0]
+		db.components[id] = c
+	var errs := db.validate()
+	for id in cases:
+		var want: String = cases[id][1]
+		var mine: Array = errs.filter(func(e: String) -> bool: return e.begins_with("component %s:" % id) or e.begins_with("component %s " % id))
+		if want.is_empty():
+			assert_true(mine.is_empty(), "%s validates: %s" % [id, str(mine)])
+		else:
+			assert_true(mine.any(func(e: String) -> bool: return e.contains(want)), "%s is refused for '%s': %s" % [id, want, str(mine)])
+
+
 ## A piece locked on a stepping die has the cylinder for its Instant's limiter (the Cassowary's
 ## Negentropy Spinner, the Spin-Up until 26 November, its id kept: its move never lands back on it,
 ## so only a reroll brings it round); anywhere else the same entry is refused, and a status a weapon

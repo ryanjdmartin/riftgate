@@ -1982,6 +1982,8 @@ func _foe_rows(foe: Foe) -> Array:
 ## A chip's stack count (Ryan's mark of 28 November, the text standard's rule 17: "2" instead of
 ## "×2"): a plain number, none for a single stack, a timer's and a count's at one too.
 static func stack_count(id: String, n: int) -> String:
+	if Terms.STACK_GLYPHS.has(id):
+		return ""   # its mark says its state (the Clydesdale's Changed Over, A or B)
 	return str(n) if n > 1 or Effects.is_counted(id) else ""
 
 
@@ -2222,9 +2224,11 @@ func _mech_rows(i: int) -> Array:
 	var at := rows.size()
 	for id in order:
 		var d: Array = first[id]
-		var glyph := status_glyph(id)
-		var colour := _chip_colour(id)
 		var stacks := int(total[id])
+		var glyph := Terms.glyph_at(id, stacks)   # a mark that says its state (Changed Over's A or B)
+		if glyph.is_empty():
+			glyph = status_glyph(id)
+		var colour := _chip_colour(id)
 		# A count says itself at one too (the Ammit's Essence, 12 November); a buff or an ability of
 		# one stack is its glyph alone (stack_count).
 		var count := stack_count(id, stacks)

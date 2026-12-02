@@ -17,7 +17,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 ## Machines
 
 - **Chassis**: hull, shield, heat maximum, armour, move, size class, one way of moving, hardpoints, Integrated components, module
-  slots (two; the Clydesdale three) and one passive. Twenty-eight chassis from five makers
+  slots (two, and one more for each a branch's step adds: the Clydesdale's Versatile) and one passive. Twenty-eight chassis from five makers
   (`content/chassis.json`), one of them dealt by nothing yet (a chassis whose entry says
   `"status": "planned"`): the Swallowtail, back in design until its session hands it back. A
   run has four squad slots and starts with three machines.
@@ -94,7 +94,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   each a step a pick, as deep as its machine picks, a tier one twice and a tier two once. A
   machine's first pick takes a direction's first step and its second the same direction's
   deeper step or the other's first, so a tier one ends specialized or mixed. A step tweaks the
-  machine's Integrated components or its passive, as many as it needs, never a stat: its effects ride the
+  machine's Integrated components or its passive, as many as it needs, or adds a module slot, never a stat: its effects ride the
   machine as a passive of their own, each scoped to its piece where it names one, so the die keeps the piece as
   printed and the entry as spent carries the tweak, and a destroyed piece takes its tweaks with
   it. A step on the passive takes over the effect it names in place: an effect that names a
@@ -160,6 +160,12 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
   A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
+  The Clydesdale's, a tier one's: Workhorse, a swap toward Bravo granting it 1 Armoured and one
+  toward Alpha 1 Empowered, then its first use each round that is neither Rapid nor Instant
+  swapping the Carriages as it resolves and giving it the turn back, its die rolling by the reroll
+  rule among the Carriage it swapped to (a Rapid or Instant use leaves it for the next use, and the
+  turn back is no reboot, which still wants a turn that spent nothing); Versatile, a module slot
+  more, then another and a reroll for the team as each of its turns starts.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Warden, on its field,
   each step riding the field the machine lays so a field laid before the step keeps its own: a
@@ -300,15 +306,18 @@ whole. A second one renews to the larger count, never adds.
   every roll there does). Hold a die to lock it, and again to unlock it; spending
   unlocks it; locks clear each round. A double-tap shows the whole die, its loadout, every entry at its
   live numbers, the one showing marked.
-- **A folded die** (the Clydesdale's Disappearing Carriages): its hardpoints are two batteries
-  of four, one up at a time, and every roll and reroll lands among the battery up and its Integrated
-  pieces, the Changeover live on both. The Changeover (Rapid, spent on itself) turns
-  the die to its other battery, and Rapid's free roll lands there, never on the Changeover, which
-  Rapid darkens for the rest of the round, so it turns once a round. The second battery up is its Ability, Changed Over, kept from fight to
-  fight through the battle and gone as the battle ends, so a battle opens on the first; no chip
-  is the first. The codex dims the battery down; on the model the battery down is sunk in the
-  hull under shut trapdoors, the battery up on the deck, and each battery's components take its
-  own mounts in order, so one that shows nowhere leaves its own battery's mount bare.
+- **A folded die** (the Clydesdale's Omni-Functional Carriage Racks): its hardpoints are two
+  Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
+  engine's batteries), and every roll and reroll lands among the Carriage active and its Integrated
+  pieces, the Changeover live on both. The Changeover (Instant, used on itself) swaps the
+  Carriages, and Instant's roll lands among the Carriage it swapped to, the Changeover included, so
+  it may swap again. Whatever swaps them (the Changeover, a branch's step), a swap sets off what a
+  swap gives its machine. Its Ability, Changed Over, is always on it from a fight's first round, its
+  count the Carriage active (1 for Alpha, 2 for Bravo) and its chip wearing A or B with no number,
+  kept from fight to fight through the battle and gone as the battle ends, so a battle opens on
+  Alpha. The codex dims the Carriage stowed; on the model the Carriage stowed is sunk in the hull
+  under shut trapdoors, the active one on the deck, and each Carriage's components take its own
+  mounts in order, so one that shows nowhere leaves its own Carriage's mount bare.
 - **A stepping die** (the Cassowary's Syntropy Cylinder): it never rolls. Each fight opens on a
   random entry, and every roll or reroll steps it to the next entry in order, Rapid's free
   reroll and Instant's too; a lock holds it. The die shows its next entry in its passive box, its
@@ -694,8 +703,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   component always carries a limiter: a cooldown, heat or a cost. A piece Instant only while its
   machine rages has its machine's heat (the Nemesis's Knuckles of Fury, below). A piece locked on
   a stepping die (the Cassowary's Negentropy Spinner) needs none: its move never lands back on it,
-  so only a team reroll brings it round to be spent again. An entry is Rapid or Instant, never
-  both.
+  so only a team reroll brings it round to be spent again. A piece that only swaps its folded
+  die's Carriages (the Clydesdale's Changeover) needs none either: its use deals and grants nothing,
+  so a chain onto itself swaps back and rolls again, and ends on one use of the Carriage it lands
+  on. An entry is Rapid or Instant, never both.
 - **Cooldown** (a printed property on specific pieces; a passive may grant one to every weapon
   and equipment its machine aims at a foe, none does today, and the longer stands), a cost printed
   along the entry's foot by its clock: once spent, the entry is dark for the rest of the round

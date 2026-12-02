@@ -180,7 +180,7 @@ func hardpoints(m: Machine) -> int:
 
 
 func module_slots(m: Machine) -> int:
-	return int(db.chassis.get(m.chassis, {}).get("module_slots", 0))
+	return db.module_slots(m.chassis, m.branches, m.tier)   # its chassis's, and what its picks add (the Clydesdale's Versatile)
 
 
 ## Basics are free and without limit in the hangar: the run starts with their blueprints and

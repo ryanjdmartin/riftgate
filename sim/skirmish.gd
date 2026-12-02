@@ -471,6 +471,9 @@ func begin() -> void:
 	# The offhand (the Macaque's, Ryan, 19 November): every fight opens on its first form.
 	for ms in live_mechs():
 		_take_up_form(ms, 0)
+	# A folded die's Changed Over (the Clydesdale's): its chip says the Carriage active from the first round.
+	for ms in live_mechs():
+		Effects.lay_carriage(ms.unit)
 
 
 # ---------------------------------------------------------------- queries
@@ -2928,11 +2931,10 @@ func _take_effect(use: Use) -> void:
 				_act_again(who)
 				log.append(Templates.say("log.rallies", {"by": ms.unit.display_name, "target": who.unit.display_name}))
 			elif f.turns_die:
-				# The Changeover (the Clydesdale's, Ryan, 11 November): its die turns to its other
-				# battery, which stays up from fight to fight; Rapid's free roll lands on it below.
-				if Effects.folds_die(ms.unit) > 0:
-					var raised := Effects.turn_die(ms.unit)
-					log.append(Templates.say("log.battery_second" if raised else "log.battery_first", {"name": ms.unit.display_name}))
+				# The Changeover (the Clydesdale's; Ryan, 2 December: "Instant. Resolve: Swap
+				# Carriages."): its die swaps to its other Carriage, which stays active from fight to
+				# fight; Instant's roll lands among it below, the Changeover included.
+				_swap_carriages(ms)
 			elif f.team_rerolls > 0 and not (f.action_price > 0 and who != ms):
 				# A reroll for the team (the Reveille Horn, the Immelmann Booster's own use; Ryan, 15
 				# November, in the place of the Rallied buff: "This doesn't need to be a temporary buff
@@ -3209,6 +3211,18 @@ func _after_use(use: Use) -> void:
 			log.append(Templates.say("log.steps_on", {"name": ms.unit.display_name}))
 		else:
 			log.append(Templates.say("log.rolls_again", {"name": ms.unit.display_name}))
+	# The first use each round that is neither Rapid nor Instant swaps the Carriages and gives the
+	# machine its turn back (the Clydesdale's Workhorse II, Ryan, 2 December: "The first non-Rapid,
+	# non-Instant component used each round gains: Resolve: Swap Carriages. The Clydesdale may act
+	# again this turn"): the die rolls by the reroll rule on the Carriage it swapped to, as an act
+	# again's does (the entry spent stowed with the other Carriage), once a round. A fight already won
+	# swaps nothing.
+	elif not f.acts_again() and f.kind != Face.Kind.BLANK and ms.alive() and not ms.rebooting and not field_foes().is_empty() \
+			and Effects.folds_die(ms.unit) > 0 and not Effects.swap_and_act(ms.unit).is_empty():
+		Effects.mark_once(ms.unit, Effects.swap_and_act(ms.unit))
+		_swap_carriages(ms)
+		_act_again(ms)
+		log.append(Templates.say("log.rolls_again", {"name": ms.unit.display_name}))
 	# Two things a round (the Swift's Quick-turn Avionics Relay, Ryan, 11 November; rewritten
 	# on 18 November: "just to send the 'unlit' kinds onto cooldown. There's no special cases or
 	# states then"): a spend of a weapon sends every weapon on its die onto cooldown for the rest
@@ -6011,7 +6025,7 @@ func _roll_again(ms: MechState) -> void:
 
 ## The machine acts again through Rapid's path: the die rolls for free, never onto the entry
 ## just spent (a copy of it may come up), a stepping die stepping; a folded die among its live
-## entries, so a Changeover's roll lands on the battery it raised. Instant's roll (`itself`) is a
+## entries, so a Changeover's roll lands among the Carriage it swapped to. Instant's roll (`itself`) is a
 ## true roll over every live entry, itself included. A stepping die steps either way, or moves by
 ## `advance` where its piece says so (the Negentropy Spinner's count, at least 1).
 func _act_again(ms: MechState, itself := false, advance := -1) -> void:
@@ -7564,6 +7578,19 @@ static func said_hit(r: Dictionary) -> String:
 	return said
 
 
+## Swap a folded die's Carriages (the Clydesdale's Omni-Functional Carriage Racks, Ryan, 2 December:
+## "Only 1 Carriage is active at a time. Carriage swaps persist between Skirmishes"): the other
+## Carriage active, Changed Over counting it, then what a swap gives its machine (on_carriage_swap:
+## Workhorse I's Armoured toward Bravo and Empowered toward Alpha). The Changeover's use and Workhorse
+## II's swap both come here; a die that does not fold swaps nothing.
+func _swap_carriages(ms: MechState) -> void:
+	if Effects.folds_die(ms.unit) <= 0:
+		return
+	var bravo := Effects.turn_die(ms.unit)
+	log.append(Templates.say("log.carriage_bravo" if bravo else "log.carriage_alpha", {"name": ms.unit.display_name}))
+	_fired(ms, Effects.fire(ms.unit, "on_carriage_swap"), Templates.say("log.on_swap"))
+
+
 ## A die entry as the log names it: the form in use where its piece has named forms, else its
 ## component's name (a live effect's rename where one gives it), and its compact line where no
 ## component makes it (a blank, a harness's own entry).
@@ -7611,6 +7638,10 @@ func _apply(ms: MechState, result: Dictionary) -> Array[String]:
 	if heated > 0 and ms.alive():
 		_add_heat(ms, heated)   # the heat a blow lays on it (the Nemesis's Crucible Capacitor), through the heat path
 		parts.append(Templates.say("log.heat_gain", {"n": heated}))
+	var rolls := int(result.get("rerolls", 0))
+	if rolls > 0:
+		rerolls_left += rolls   # the team's, this round's like any other (the Clydesdale's Versatile II)
+		parts.append(Templates.say("log.reroll_gain", {"n": rolls}))
 	for name in result["statuses"]:
 		parts.append(str(name))
 	return parts

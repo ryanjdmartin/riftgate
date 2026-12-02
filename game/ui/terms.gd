@@ -66,7 +66,7 @@ const TABLE := {
 	"mine": ["mine", "heat"],
 	"essence": ["essence", "heat"], "essence_flare": ["essence_flare", "heat"],   # the Ammit's count and its Tap's buff (12 and 15 November), with Empowered's group: what hits harder
 	"braced": ["shield", "guard"], "barrier": ["barrier", "guard"], "ward": ["ward", "guard"], "hardened": ["hardened", "guard"],
-	"phased": ["phased", "guard"], "phasing": ["phased", "guard"], "guarded": ["lock", "guard"], "sealed": ["seal", "guard"], "ore_plate": ["hopper", "guard"], "changed_over": ["reroll", "plain"],
+	"phased": ["phased", "guard"], "phasing": ["phased", "guard"], "guarded": ["lock", "guard"], "sealed": ["seal", "guard"], "ore_plate": ["hopper", "guard"], "changed_over": ["carriage_a", "plain"],
 	"suppressed": ["suppress", "guard"], "webbed": ["web", "guard"],
 	"numbed": ["numbed", "guard"], "paradox": ["paradox", "guard"], "cryoed": ["cryo", "guard"],
 	"exposure": ["exposed", "harm"], "pinned": ["pin_brittle", "heat"], "sapped": ["sap", "guard"], "juggernaut": ["juggernaut", "heat"], "seared": ["pin_ablate", "heat"], "destroyed_component": ["crack", "harm"],
@@ -113,6 +113,18 @@ static func has(id: String) -> bool:
 
 static func glyph(id: String) -> String:
 	return str(TABLE.get(id, ["", "plain"])[0])
+
+
+## A status whose chip shows its state as its mark, a glyph for each count and no number: the
+## Clydesdale's Changed Over, A while Carriage Alpha is active and B while Carriage Bravo is (Ryan,
+## 2 December: "something that shows A or B for the two sets, so you don't need to tap").
+const STACK_GLYPHS := {"changed_over": ["carriage_a", "carriage_b"]}
+
+
+## The mark a status's chip wears at `stacks` where its state is its mark (STACK_GLYPHS), else "".
+static func glyph_at(id: String, stacks: int) -> String:
+	var marks: Array = STACK_GLYPHS.get(id, [])
+	return "" if marks.is_empty() else str(marks[clampi(stacks, 1, marks.size()) - 1])
 
 
 static func group(id: String) -> String:
