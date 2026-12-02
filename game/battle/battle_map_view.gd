@@ -633,20 +633,21 @@ func _draw() -> void:
 	# until it is fought. No ring is drawn round a hunter (Ryan, 10 November: "Hunters don't need
 	# their catch rings anymore", the catch being the reach everyone shares): its chip names its
 	# prey and its landing hex says when it catches.
-	var hunted := {}   # prey -> the packs hunting it, for the tags drawn over the units
+	var hunted := {}   # prey -> the packs hunting it, for the tags drawn over the units (Battlefield.hunting)
 	var hunting := {}  # hunter -> its prey, for the hunter's own chip
 	if not is_blocking() and fight_group.is_empty() and forced.is_empty():
+		var by_prey := field.hunting(walks)
+		for pid in by_prey.keys():
+			var prey := field.unit_by_id(int(pid))
+			if prey == null:
+				continue
+			hunted[prey] = by_prey[pid]
+			for sq in by_prey[pid]:
+				hunting[sq] = prey
 		for sq in field.packs():
 			var w: Battlefield.Walk = walks.get(sq.id, null)
 			if w == null:
 				continue
-			if w.prey != 0:
-				var prey := field.unit_by_id(w.prey)
-				if prey != null:
-					if not hunted.has(prey):
-						hunted[prey] = []
-					(hunted[prey] as Array).append(sq)
-					hunting[sq] = prey
 			var whole := shows_whole_way(sq, w)
 			if whole:
 				# Its whole way as the field stands, past this turn's walk to its goal, with the
@@ -930,7 +931,7 @@ func _draw_cache(c: Dictionary) -> void:
 	var at := center(h)
 	var t := int(c.get("tier", 1))
 	var a := 0.45 if field.unit_at(h) != null or field.wreck_at(h) != null else 1.0
-	var kind := db.loot_kind_of_tier(t)
+	var kind := Battlefield.cache_kind(c)
 	if _map3d == null or not Map3D.has_cache_model(kind):
 		_chest(at, t, a, CHEST * 1.3)
 		_map_space()

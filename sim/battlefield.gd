@@ -173,7 +173,45 @@ static func strike_of(sq: Unit) -> int:
 	var full := maxi(now, sq.full_strength)
 	if full <= 0:
 		return 1
-	return maxi(1, (clampi(sq.squad, 1, 4) * strike_per_pip() * now) / full)
+	return maxi(1, (sq.squad * strike_per_pip() * now) / full)   # the rating is clamped once, as content loads it (ContentDB.squad_of)
+
+
+## The wall's strikes an enemy turn's walks carry (plan_walks' or enemy_turn's), in field order,
+## for the board's gate line and the round's showing: each pack whose walk strikes, its hit
+## (strike_of) and the wall hex nearest where it stands: [{"id", "hit", "at": Vector2i, "from": the
+## pack's hex}]. One query, so the board and the map never sum the strikes apart.
+func strikes_of(walks: Dictionary) -> Array:
+	var out: Array = []
+	var wall: Array = map.gate_hexes + map.wall_hexes
+	for sq in packs():
+		if not walks.has(sq.id):
+			continue
+		var w: Walk = walks[sq.id]
+		if not w.strikes or wall.is_empty():
+			continue
+		var at: Vector2i = wall[0]
+		for h in wall:
+			if Hex.distance(h, w.end) < Hex.distance(at, w.end):
+				at = h
+		out.append({"id": sq.id, "hit": strike_of(sq), "at": at, "from": w.end})
+	return out
+
+
+## Who hunts whom, as the walks have it (a walk's prey is the hunter's lock, pick_prey): prey id ->
+## the hunters coming for it, in field order. The board's HUNTED BY and the map's tags read it.
+func hunting(walks: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for sq in packs():
+		if sq.behaviour != "hunt":
+			continue
+		var w: Walk = walks.get(sq.id, null)
+		var pid: int = w.prey if w != null and w.prey != 0 else sq.prey
+		if pid <= 0:
+			continue
+		if not out.has(pid):
+			out[pid] = []
+		(out[pid] as Array).append(sq)
+	return out
 
 
 ## The packs every mouth sends at a peak, the rift and each open tear alike, 1 the game's (Ryan,
@@ -753,6 +791,12 @@ func _higher(c: Vector2i, dist: Dictionary, prev: Dictionary) -> Vector2i:
 ## tapped pack's way (Ryan, 9 November: "Pushers should show their current complete path to their
 ## targeted wall segment when tapped"). Read as the field stands, so a stop is where it would be
 ## if nothing moved; it reads no landing, since who stands where then is unknown.
+## The turns a pack's whole way takes as the field stands: this turn's walk and a turn for each
+## later stop (turn_ends), so a way its walk covers is one turn.
+func turns_of(sq: Unit, w: Walk) -> int:
+	return turn_ends(sq, w).size() + 1
+
+
 func turn_ends(sq: Unit, w: Walk) -> Array[int]:
 	var out: Array[int] = []
 	var at := w.path.size()
@@ -1171,7 +1215,7 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		var kind := _roll_kind(content, kinds, depth, rng)
 		if kind.is_empty():
 			continue
-		caches.append({"id": i + 1, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
+		caches.append({"id": i + 1, "kind": kind, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
 	# Behind the rift's shell (Ryan, 16 November: "a cache can and probably should appear behind it
 	# as well"): on its seven hexes beside the rift, the boss's aside, its kind rolled at the rift's
 	# depth, so the best likeliest: the final sortie's bait, out of the machines' reach until the
@@ -1184,8 +1228,19 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		var kind := _roll_kind(content, kinds, 1.0, rng)
 		if kind.is_empty():
 			break
-		caches.append({"id": n + 1 + i, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
+		caches.append({"id": n + 1 + i, "kind": kind, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
 		behind = behind.filter(func(h: Vector2i) -> bool: return _cache_fits(h))
+
+
+## A cache's kind (`content/loot.json`): the one it was seeded as (seed_caches, the battle screen
+## audit's Structure 2: the engine rolled a kind and kept its tier, and four readers recovered the
+## kind from the tier, right only while the kinds' tiers stay distinct). A cache from before the kind
+## was kept (an older save, a test's hand-made cache) still reads by its tier.
+static func cache_kind(c: Dictionary) -> String:
+	var kind := str(c.get("kind", ""))
+	if kind.is_empty():
+		kind = ContentDB.load_default().loot_kind_of_tier(int(c.get("tier", 1)))
+	return kind
 
 
 ## A cache's kind rolled at `depth` (0 at the wall's end of the field, 1 at the rift's), each kind

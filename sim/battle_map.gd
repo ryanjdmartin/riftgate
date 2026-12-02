@@ -1676,14 +1676,20 @@ static func spend(t: int, traits: Array, left: int) -> int:
 static func ground_ways(t: int) -> Array:
 	var by_word := {"wade": [], "cross": [], "wall": []}
 	for w in WAYS:
-		var c := step_cost(t, [w])
-		var word := "wall" if c == WALL else ("wade" if c == WADE else "cross")
-		(by_word[word] as Array).append(w)
+		(by_word[crossing_of(t, [w])] as Array).append(w)
 	var out: Array = []
 	for word in ["wade", "cross", "wall"]:
 		if not (by_word[word] as Array).is_empty():
 			out.append([word, by_word[word]])
 	return out
+
+
+## How a unit with these traits meets this ground, in the crossing table's words: "wall" (it
+## cannot enter), "wade" (two of its move a hex) or "cross" (a step). The one reading for the
+## Frames' ways and the packs' (ground_ways; the readout's crossing lines).
+static func crossing_of(t: int, traits: Array) -> String:
+	var c := step_cost(t, traits)
+	return "wall" if c == WALL else ("wade" if c == WADE else "cross")
 
 
 ## The ground of a hex on or beside the field: the margin columns exist to be seen, not

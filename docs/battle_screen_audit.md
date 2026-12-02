@@ -38,7 +38,8 @@ plan's rule whoever opens it; the pack looked at read off the inspected hex), Qu
 as pips), 4 (the refusal's flash) and the wreck, the selector marks and the board's count of his
 answer to 11, the wall's strikes shown with the round with the gauges easing (his asks of the
 day), Question 8 (the wipe as one strike on a loss display) and the hex's picture at the readout's
-title. Left of his answers: nothing; then the structure and the unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
+title. Left of his answers: nothing. Of the structure passes, 1 and 2 are built (2 December, the
+runner's report byte-identical before and after); then the rest and the unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
 after it (the behaviour trace covers the skirmish only, so the battle's proof is its tests,
 `tests/test_battle.gd`, `test_battlefield.gd`, `test_battle_screen.gd`, `test_campaign.gd`, and
 the campaign runner's whole runs).
@@ -245,11 +246,19 @@ finding alone leaves the habit to grow the next one.
    (`battle_screen.gd:862`); `ground_ways` taking traits for `_crossing` (`:954-957`); the pack's
    shown name from `foe_profiles` (`:843-846`); `end_turn()` returning what was sent, the walks'
    starts and the gate's strike instead of the screen diffing the field (`:1208-1247`); the threat
-   rating clamped once (`:873`, `content_db.gd:1235`, `battlefield.gd:175`).
+   rating clamped once (`:873`, `content_db.gd:1235`, `battlefield.gd:175`). *Built 2 December*:
+   `Battlefield.turns_of`, `hunting`, `strikes_of`; `Battle.state_of`, `fight_group` (read by
+   `attack()` and the handover), `committed_in`, `last_turn`; `BattleMap.crossing_of`;
+   `ContentDB.is_massive` (content's size, since the boss stands on one hex and `is_multi_hex` would
+   have said otherwise); the clamp content's alone. The pack's shown name stays content's by id
+   (`foe_profiles` holds the same name). The runner's report is byte-identical before and after
+   (`docs/measurements.md`, 2 December).
 2. **A cache carries its kind.** The engine rolls a kind and stores a tier (`battlefield.gd:1157,
    1170`); the view, the 3D map and `open_cache` recover the kind from the tier
    (`battle_map_view.gd:936, 996`, `map_3d.gd:2371`, `battle.gd:1561-1562`), right only while the
-   three kinds' tiers stay distinct. `rules.md:2188, 2238`: a cache is a kind.
+   three kinds' tiers stay distinct. `rules.md:2188, 2238`: a cache is a kind. *Built 2 December*:
+   the cache carries `kind` from its seeding and in the save (an older save reads by its tier,
+   `Battlefield.cache_kind`, the one fallback), and every reader asks it.
 3. **One row, one distance, one walk.** The apron row (`battlefield.gd:611-622` four ways and
    `battle_map.gd:247-248`); the wall's rows and the back row from `height` and `GATE_ROWS`
    (`map_3d.gd:1647, 2072, 2090, 2093`, `battle_map.gd:311, 329, 1509`, `battle_map_view.gd:871-891`

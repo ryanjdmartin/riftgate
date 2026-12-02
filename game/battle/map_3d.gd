@@ -2368,7 +2368,7 @@ func _sync_caches(occupied: Dictionary, grounded: Array, wall: Vector2, seam: Ve
 	for c in field.caches:
 		var cid := int(c["id"])
 		var h: Vector2i = c["pos"]
-		var kind := db.loot_kind_of_tier(int(c.get("tier", 1)))
+		var kind := Battlefield.cache_kind(c)
 		if not has_cache_model(kind):
 			continue
 		live[cid] = true

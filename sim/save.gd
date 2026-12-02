@@ -236,7 +236,7 @@ static func _field_dict(f: Battlefield) -> Dictionary:
 		tears.append([(t["pos"] as Vector2i).x, (t["pos"] as Vector2i).y, int(t.get("opened", 0))])
 	var caches: Array = []   # the caches lying on the field (7 November)
 	for c in f.caches:
-		caches.append([int(c["id"]), int(c["tier"]), (c["pos"] as Vector2i).x, (c["pos"] as Vector2i).y])
+		caches.append([int(c["id"]), int(c["tier"]), (c["pos"] as Vector2i).x, (c["pos"] as Vector2i).y, Battlefield.cache_kind(c)])
 	return {
 		"gate_hp": f.gate_hp, "gate_hp_max": f.gate_hp_max,
 		"rift_pressure": f.rift_pressure, "rift_pressure_max": f.rift_pressure_max,
@@ -290,7 +290,9 @@ static func _field_from(d: Dictionary, map: BattleMap) -> Battlefield:
 		f.tears.append({"pos": Vector2i(int(t[0]), int(t[1])), "opened": int(t[2]) if t.size() > 2 else 0})
 	for c in d.get("caches", []):
 		if c is Array and (c as Array).size() >= 4:
-			f.caches.append({"id": int(c[0]), "tier": int(c[1]), "pos": Vector2i(int(c[2]), int(c[3]))})
+			var cache := {"id": int(c[0]), "tier": int(c[1]), "pos": Vector2i(int(c[2]), int(c[3]))}
+			cache["kind"] = str(c[4]) if c.size() > 4 else Battlefield.cache_kind(cache)   # a save from before the kind rode with it reads by its tier
+			f.caches.append(cache)
 	f.peaks = int(d.get("peaks", 0))
 	f.rift_spawns = int(d.get("rift_spawns", 0))
 	f.tear_spawns = int(d.get("tear_spawns", 0))

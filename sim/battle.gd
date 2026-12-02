@@ -1303,18 +1303,9 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	var r := roster(target)
 	if r.is_empty():
 		return null
-	var team: Array = []
-	if r["pinned"] != null:
-		team.append(r["pinned"])
-	for m in (r["eligible"] if bool(r["all_in"]) and not machines.is_empty() else machines):
-		if (r["eligible"] as Array).has(m) and not team.has(m):
-			team.append(m)
-	if team.is_empty():
-		return null
-	var group: Array = []
-	group.append_array(r["targets"])
-	group.append_array(r["joins"])
-	group.append_array(team)
+	var group := fight_group(r, machines)
+	if group.size() == (r["targets"] as Array).size() + (r["joins"] as Array).size():
+		return null   # no machine committed
 	var sk := _build_skirmish(group)
 	if sk == null:
 		return null
@@ -1327,6 +1318,48 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	skirmishes_fought += 1
 	state = State.SKIRMISH
 	return sk
+
+
+## The units a fight holds, in the fight's order (the skirmish seats them so): the pack attacked
+## (a catch's hunters), what joins it (nothing, the long wall brief 3.4), then the machines
+## committed, the caught machine first and then those of `machines` the roster allows (the boss's
+## fight every machine, once one is ordered). The one composition, read by attack() and by the
+## screen's handover and reveal (the battle screen audit's Structure 1).
+func fight_group(r: Dictionary, machines: Array) -> Array:
+	var team: Array = []
+	if r["pinned"] != null:
+		team.append(r["pinned"])
+	for m in (r["eligible"] if bool(r["all_in"]) and not machines.is_empty() else machines):
+		if (r["eligible"] as Array).has(m) and not team.has(m):
+			team.append(m)
+	var group: Array = []
+	group.append_array(r["targets"])
+	group.append_array(r["joins"])
+	group.append_array(team)
+	return group
+
+
+## The machines a fight's preview shows committed: the boss's fight every machine the roster
+## allows, else `team` as given (the screen composes it from the orders and the machine in hand).
+func committed_in(r: Dictionary, team: Array) -> Array:
+	return (r["eligible"] as Array).duplicate() if bool(r.get("all_in", false)) else team
+
+
+## What a machine can still do this turn, for the orders board's ladder: "caught" (a hunter's
+## catch waits on it), "spent" (no action left), "ordered" (onto a pack), "moved" (its move
+## played, an action left), "one_more" (an action spent and one left), "ready".
+func state_of(m: Unit) -> String:
+	if not catchers_of(m).is_empty():
+		return "caught"
+	if actions_left(m) <= 0:
+		return "spent"
+	if order_of(m) != null:
+		return "ordered"
+	if moved.has(m.id):
+		return "moved"
+	if actions_left(m) < Battlefield.actions_for(m):
+		return "one_more"
+	return "ready"
 
 
 # ---------------------------------------------------------------- attack orders
@@ -1532,11 +1565,26 @@ func end_turn() -> Dictionary:
 	if state != State.PLAN or not forced.is_empty():
 		return {}
 	claim_caches()
+	var starts: Dictionary = {}
+	for sq in field.packs():
+		starts[sq.id] = sq.pos
+	var gate_before := field.gate_hp
 	var walks := field.enemy_turn()
 	field.phase += 1
 	last_spawned = field.tick_pressure(1)
+	var sent: Array = []
+	for sq in field.packs():
+		if not starts.has(sq.id):
+			sent.append(sq)
+	last_turn = {"walks": walks, "starts": starts, "sent": sent, "struck": field.gate_hp < gate_before, "strikes": field.strikes_of(walks)}
 	_new_turn()
 	return walks
+
+
+## What the last enemy turn did, for the round's showing (end_turn): "walks" (pack id -> Walk),
+## "starts" (pack id -> where each stood), "sent" (the packs the tide sent this turn), "struck"
+## (the gate took a hit) and "strikes" (Battlefield.strikes_of). Empty before the first.
+var last_turn: Dictionary = {}
 
 
 ## The caches the machines stand on as the player's turn ends, or as the battle is won mid-turn
@@ -1567,7 +1615,7 @@ func claim_caches() -> Array:
 ## its kind's chance a blueprint of that tier the run holds none of (none when it holds all).
 func open_cache(c: Dictionary) -> Dictionary:
 	var t := int(c.get("tier", 1))
-	var kind := db.loot_kind_of_tier(t)
+	var kind := Battlefield.cache_kind(c)
 	var e: Dictionary = db.loot.get(kind, {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(hash([seed_value, "cache", int(c.get("id", 0)), t]))
