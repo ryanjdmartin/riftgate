@@ -1045,7 +1045,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 static func _report_from(rd: Dictionary) -> Dictionary:
 	var r := rd.duplicate(true)
 	for k in ["turn", "gate_left", "phases", "salvage", "favour", "tier", "squad",
-			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears", "loot_salvage"]:
+			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears", "loot_salvage", "wipe_toll"]:
 		if r.has(k):
 			r[k] = int(r[k])
 	if r.has("loot"):   # the caches the battle claimed (7 November)

@@ -33,10 +33,12 @@ same day, each with a test that failed first: Bugs 1, 2 and 5 (the lighting thro
 `can_target`; the segments and the HOSTILES total gone; the wreck's offset gone, the living
 unchanged), Questions 5 (the first tears open on the start row), 6 (a cache on any ground a
 walker crosses), 7 and 10 (the rules say what the code does), and 3 (a hunter whose prey falls
-holds a turn and turns on a machine as the next opens). Still to build: Bugs 3 and 4; Question 2
-(the chip as pips), 4 (the refusal's flash), 8 (the wipe's loss display) and the screen work he
-asked for with his answers (`docs/todo.md`, Map and screens); then the structure and the unused
-lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
+holds a turn and turns on a machine as the next opens); then Bugs 3 and 4 (a fight folds the
+plan's rule whoever opens it; the pack looked at read off the inspected hex), Question 2 (the chip
+as pips), 4 (the refusal's flash) and the wreck, the selector marks and the board's count of his
+answer to 11, the wall's strikes shown with the round with the gauges easing (his asks of the
+day), Question 8 (the wipe as one strike on a loss display) and the hex's picture at the readout's
+title. Left of his answers: nothing; then the structure and the unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
 after it (the behaviour trace covers the skirmish only, so the battle's proof is its tests,
 `tests/test_battle.gd`, `test_battlefield.gd`, `test_battle_screen.gd`, `test_campaign.gd`, and
 the campaign runner's whole runs).
@@ -95,12 +97,14 @@ finding alone leaves the habit to grow the next one.
    (`battle_screen.gd:1619`); `BattleBot` never does, so a bot machine that moved to a cache
    keeps its action after `engage()` and the next loop orders it onto a pack the same turn
    (`battle_bot.gd:107-112`). The runner measures a move-then-fight the player cannot make. Fold
-   the rule into `attack()`. *Checked.*
+   the rule into `attack()`. *Checked. Built 2 December* (`attack()` calls `take_plan()`; the
+   runner's read before and after is `docs/measurements.md`, 2 December).
 4. **The readout's dismiss leaves the fight marks.** `battle_screen.gd:331-339, 1288-1292`: the
    dismiss clears `_map.inspected` and the selection but not `_inspect_pack`, so
    `_fight_preview()` keeps the tapped pack's roster and the map draws its fight marks after the
    panel is gone (the comment at 335 says that reads as a bug); `_on_undo` (1159) has the same
-   gap. One variable for one state (Tangle, below).
+   gap. One variable for one state (Tangle, below). *Built 2 December*: the pack looked at is read
+   off the inspected hex (`_inspected_pack`), and the variable is gone.
 5. **The seat's south offset is dropped for the living.** `map_3d.gd:2170` sets the node to
    `_base[u.id]`, discarding the `south` the seat computed at `:2556-2563`, which `:2249` keeps
    for wrecks; the comment at `:96` and the code disagree. Which is wanted is Ryan's (a living
@@ -167,8 +171,9 @@ finding alone leaves the habit to grow the next one.
    25 November; `rules.md:1958` says four pips with one filled. The rules or the code is stale;
    the lean is that the rules follow the code and his words. *Ryan, 2 December: pips, "it just
    didn't need the bar with the unfilled one", and "rather than a white hex as the pip, something
-   that better represents threat". To build: one pip a machine intended for, a small filled
-   triangle in the enemy's colour on an ink edge, judged running.*
+   that better represents threat". Built the same day: one pip a machine intended for, a warning
+   triangle in the enemy's violet on an ink edge, no bar and no number; the rules line follows.
+   His to judge running.*
 3. **A hunter's new prey mid-turn.** `battlefield.gd:465-477, 539`: `pick_prey` locks a new prey
    as a side effect of `plan_walks`, which every screen refresh and the bot call, so a hunter
    whose prey was just wrecked turns on a new machine in the middle of the player's turn, its
@@ -185,8 +190,9 @@ finding alone leaves the habit to grow the next one.
    what stopped it" is unmet for three of five results. `order_onto` could return the reason.
    *Ryan, 2 December: on screen, not in the panel ("It's not the panels job to give error feedback,
    it shows information"): "Red text, with a red box around it but no background, so it's fairly
-   subtle, that flashes briefly above the invalid selection." To build, for all five results, the
-   words as templates.*
+   subtle, that flashes briefly above the invalid selection." Built the same day for every result
+   but an order (`BattleMapView.flash`), the words templates (map.refuse_*, drafts on the Text
+   tab), the panel's two notices gone.*
 5. **The tear row's first step.** `battlefield.gd:920-926` steps the row toward the wall before the
    first tears open, so at twelve deep the first tears open on row 5 where `rules.md:2130-2132`
    name row 4 as where it starts. Both readings fit the rules' text. *Ryan, 2 December: the
@@ -206,8 +212,10 @@ finding alone leaves the habit to grow the next one.
    *Ryan, 2 December: an edge of the campaign, not to be decided now; "the best play for now is to
    just NOT keep the battle running - just like, show a loss display, bring the walls health up on
    screen, and animate the health reducing by some amount that slightly scales with convergence."
-   To build: the six phases retired for a rule and a loss display; and, with it, the enemy turn's
-   wall strikes made plain and the meters' rises animated (his words of the same answer).*
+   Built, 2 December: the six phases retired for one unopposed strike, a share of the gate and
+   more a point of Convergence (`Campaign.wipe_toll`, placeholders), shown on the battle's loss
+   display as the gate's gauge falling; the enemy turn's wall strikes made plain and the meters'
+   rises animated (his words of the same answer) with it.*
 9. **The capital's warning.** `campaign.gd:315-320`: `turns_to_fall` returns none for the capital
    though fallen cities drain it 25 a turn; the runner reads it as the front card's warning.
    *Ryan, 2 December: a screen he has never seen, the campaign's, "purely theoretical for me";
@@ -220,9 +228,9 @@ finding alone leaves the habit to grow the next one.
 11. **A living machine's seat.** Bug 5: south by its body's projection, as the comment says, or the
     split retired. *Ryan, 2 December: "the machines currently sit pretty well on their hexes right
     now, actually, and the wrecks are aimed badly. So the offset on wrecks is probably wrong and
-    should be removed." Built. With it he asked for a wreck selectable on the map as a cache is,
+    should be removed." Built. With it he asked for a wreck selectable on the map as a cache is and
     the selector marks pulsing without the double-tap's twitch, and a small picture of the selected
-    hex in the info panel (the to-do, Map and screens).*
+    hex in the info panel, all three built the same day.*
 
 ## Structure (no behaviour change)
 
