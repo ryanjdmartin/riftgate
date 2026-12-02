@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvcv3ncjaiup2"
-path="res://.godot/imported/needletail_panel.png-40d6d79bc89e44075dcf952cadbfe079.ctex"
+uid="uid://ipbea6qrcys8"
+path="res://.godot/imported/swift_void.png-5a361c26e1b305de4ecf333c8abdb826.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f3f63be39666f0294b7907265ceab624"
+"md5": "501a249c4bad7c0d5cd469bb60b8edb4"
 }
 
 [deps]
 
-source_file="res://art/models/needletail_panel.png"
-dest_files=["res://.godot/imported/needletail_panel.png-40d6d79bc89e44075dcf952cadbfe079.ctex"]
+source_file="res://art/models/swift_void.png"
+dest_files=["res://.godot/imported/swift_void.png-5a361c26e1b305de4ecf333c8abdb826.ctex"]
 
 [params]
 

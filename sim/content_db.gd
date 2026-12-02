@@ -819,6 +819,13 @@ func codex_for_unit(u: Unit) -> Dictionary:
 ## Keyed by foe id, for Battlefield.foe_profiles; a boss's entry serves the boss unit. Defaults
 ## are the engine's when the content says nothing. Whether a pack hunts is its composition's
 ## (`hunts`, Battlefield.pack_of), never a foe's, and no foe carries a ring (a hunter catches at Unit.ENGAGE_RANGE).
+## Whether a foe is Massive on the map's readout: its content size two or more (the boss's own
+## in content, apart from its being the boss, 15 October). The boss stands on one hex for now
+## (Unit.footprint), so this is content's word and not the footprint's.
+func is_massive(foe_id: String) -> bool:
+	return int(foes.get(foe_id, {}).get("size", 1)) >= 2
+
+
 func pack_profiles() -> Dictionary:
 	var out: Dictionary = {}
 	for id in foes.keys():

@@ -1,5 +1,5 @@
 """Look tests for the Kestrel line's second round (Ryan's notes of 23 October on Claude's first
-cut), for him to see before any is chosen (docs/looks/kestrel_*.png). The Needletail with its
+cut), for him to see before any is chosen (docs/looks/kestrel_*.png). The Swift with its
 stub wings moved to the centre of mass, and flipped into the classic starfighter's layout (a
 very long thin nose cone, the cockpit aft); the Skua as an original swing-wing (Ryan: the first
 cut was the F-14 poly for poly, "I'm ok for a homage, but that has no originality in it
@@ -33,7 +33,7 @@ def _canopy(b, fuse, rows, frame_y, label="canopy"):
     b.loft([(frame_y + 0.6, cab(frame_y + 0.6, hw, h, 0.3)), (frame_y - 0.6, cab(frame_y - 0.6, hw, h, 0.3))], "steel.dark", label + "_frame")
 
 
-# ---------------------------------------------------------------- the Needletail
+# ---------------------------------------------------------------- the Swift
 
 def _nt_sensor(b, y, mz):
     """The Fovea Designator (fixed): a sensor ball on a short mast standing on the spine at `y`,
@@ -87,7 +87,7 @@ def _nt_xtail(b, root, tip, z0=0.1):
 
 
 def _nt_motion(b):
-    """The first cut's acts and movement (models_low.needletail), so the looks pose alike."""
+    """The first cut's acts and movement (models_low.swift), so the looks pose alike."""
     boosters = ["booster_ring", "exhaust"]
     b.act("transition", 5.2, {
         "nacelle_l": [(0.4, 0.0), (1.4, -88.0), (3.2, -88.0), (4.2, 0.0)],

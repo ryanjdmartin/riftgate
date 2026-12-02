@@ -38,7 +38,10 @@ plan's rule whoever opens it; the pack looked at read off the inspected hex), Qu
 as pips), 4 (the refusal's flash) and the wreck, the selector marks and the board's count of his
 answer to 11, the wall's strikes shown with the round with the gauges easing (his asks of the
 day), Question 8 (the wipe as one strike on a loss display) and the hex's picture at the readout's
-title. Left of his answers: nothing; then the structure and the unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
+title. Left of his answers: nothing. Of the structure passes, 1 and 2 are built (2 December, the
+runner's report byte-identical before and after), 3, 7 and 9 in part, and 5 and 8 the same day; left
+are the four Dijkstras and the 3D map's geometry (Structure 4), the tie-break schemes (10), the
+unused lists and the text out of templates, passes of the kind the skirmish's had, each with no behaviour change and the suite green
 after it (the behaviour trace covers the skirmish only, so the battle's proof is its tests,
 `tests/test_battle.gd`, `test_battlefield.gd`, `test_battle_screen.gd`, `test_campaign.gd`, and
 the campaign runner's whole runs).
@@ -245,11 +248,19 @@ finding alone leaves the habit to grow the next one.
    (`battle_screen.gd:862`); `ground_ways` taking traits for `_crossing` (`:954-957`); the pack's
    shown name from `foe_profiles` (`:843-846`); `end_turn()` returning what was sent, the walks'
    starts and the gate's strike instead of the screen diffing the field (`:1208-1247`); the threat
-   rating clamped once (`:873`, `content_db.gd:1235`, `battlefield.gd:175`).
+   rating clamped once (`:873`, `content_db.gd:1235`, `battlefield.gd:175`). *Built 2 December*:
+   `Battlefield.turns_of`, `hunting`, `strikes_of`; `Battle.state_of`, `fight_group` (read by
+   `attack()` and the handover), `committed_in`, `last_turn`; `BattleMap.crossing_of`;
+   `ContentDB.is_massive` (content's size, since the boss stands on one hex and `is_multi_hex` would
+   have said otherwise); the clamp content's alone. The pack's shown name stays content's by id
+   (`foe_profiles` holds the same name). The runner's report is byte-identical before and after
+   (`docs/measurements.md`, 2 December).
 2. **A cache carries its kind.** The engine rolls a kind and stores a tier (`battlefield.gd:1157,
    1170`); the view, the 3D map and `open_cache` recover the kind from the tier
    (`battle_map_view.gd:936, 996`, `map_3d.gd:2371`, `battle.gd:1561-1562`), right only while the
-   three kinds' tiers stay distinct. `rules.md:2188, 2238`: a cache is a kind.
+   three kinds' tiers stay distinct. `rules.md:2188, 2238`: a cache is a kind. *Built 2 December*:
+   the cache carries `kind` from its seeding and in the save (an older save reads by its tier,
+   `Battlefield.cache_kind`, the one fallback), and every reader asks it.
 3. **One row, one distance, one walk.** The apron row (`battlefield.gd:611-622` four ways and
    `battle_map.gd:247-248`); the wall's rows and the back row from `height` and `GATE_ROWS`
    (`map_3d.gd:1647, 2072, 2090, 2093`, `battle_map.gd:311, 329, 1509`, `battle_map_view.gd:871-891`
@@ -263,6 +274,19 @@ finding alone leaves the habit to grow the next one.
    (`battle.gd:1551-1555`); the tide's schedule in `setup` beside `peak()` (`battle.gd:277-291`,
    `battlefield.gd:907-928`); `has_plan` beside `pending`; two `NO_HEX` constants and six
    spelled-out sentinels (`battle_screen.gd:337, 659`, `battle_map_view.gd:104, 114, 910, 2212`).
+   *Built in part, 2 December*: the wall's rows and the apron are the map's (`BattleMap.wall_row`,
+   `apron_row`, read by the field, the 3D map and the view's frame); land is one test
+   (`BattleMap.is_land_terrain`, for a pusher's segment, a tear's hex, a road's bed and the shapes'
+   dressing); a catch is one distance (`Battlefield.distance_from`, `catches_at`; `in_ring` and
+   `unit_distance` read it, and the walk's catch); one `NO_HEX` (the field's, aliased by the battle,
+   the view and the 3D map, and the screen's spelled-out sentinels gone); a fight spends an action
+   as `_end_action` does. Left, each a pass of its own with its reason: the four Dijkstras (the
+   field's two walk searches and the map's two path searches differ in what they avoid and
+   return); the strike share beside the menace's share (two ratios of heads to full strength, one
+   for a strike and one for what a worn pack has paid); the band and the opening's layout (the
+   layout reads `BAND_RATING` by band, not `band_of`); the tide's schedule in `setup` beside
+   `peak()` (the Rupture's sizing walks the beats the peak will send); `has_plan` beside `pending`
+   (`pending` adds the state and the played order; the undo reads `has_plan` through snapshots).
 4. **One geometry in the 3D map.** Four hex-fan triangulations (`map_3d.gd:1380, 1476, 1494,
    1877`), two inset ribbons (`:1395-1418, 1430-1450`), two eight-corner projections (`:2003-2023,
    2026-2040`), the inverse of `_world` by hand (`:632`), `_lift` recomputed every frame and divided
@@ -273,7 +297,13 @@ finding alone leaves the habit to grow the next one.
    state; `pick_prey`'s lock out of `plan_walks` (Question 3); PEAK_DEBUG's write into the sim
    out of `_refresh` (`battle_screen.gd:506-507`) into setup; `attack()` folding `take_plan`'s rule
    (Bug 3); the `_batch`/`_batch_dirty` flags (`battle.gd:88-89, 1296-1300, 1342`) as arguments
-   and returns. *Checked* that the two queries prune.
+   and returns. *Checked* that the two queries prune. *Built 2 December*: `next_fight` and
+   `fights_waiting` only ask; `_prune_orders` runs where the state changes (a machine's walk, an
+   undo's restore, a fight's end, which already pruned); the debug peak's write is the setup's; the
+   batch flags are gone, each step taking `push` and `_order_onto` returning whether anything
+   changed. `pick_prey`'s lock stays in `plan_walks`, since the lock is the preview's by his answer
+   to Question 3 (a hunter turns on its prey as the turn opens, and the first preview is where that
+   happens).
 6. **One variable for one state on the screen.** `_inspect_pack` and `_map.inspected` (Bug 4);
    the fight's group (Structure 1); `LOG_Y - 10.0 - INFO_H` five times for `STRIP_Y`
    (`battle_screen.gd:36-41, 246-249, 256, 273, 1413, 1656`); the band offset twice (`:1362, 1826`);
@@ -284,17 +314,30 @@ finding alone leaves the habit to grow the next one.
    `targets.has(boss)` in four places; `roster` and `can_target` are two gates for one rule
    (`:1094, 1250`); the boss returns an empty Walk before any rule and three callers re-exclude it
    (`battlefield.gd:649-650, 831, 1226, 1322`); the boss's survivors are a path of their own
-   beside the member path and a legacy head count (`battlefield.gd:1501-1532`).
+   beside the member path and a legacy head count (`battlefield.gd:1501-1532`). *Built in part, 2
+   December*: `roster` asks `can_target`, the one gate, and `attack` reads the roster's `all_in` for
+   `boss_fight`, so the boss's fight is the roster's word (`next_fight_is_boss` already read it).
+   Left: the field's `is_boss` guards, each a rule of its own (the boss never walks, hunts or pushes),
+   and the boss's survivors' path beside the members' (a pass over `apply_skirmish_result`).
 8. **The quick campaign's copies.** `quick_run.gd:472-480` is `campaign.gd:580-590` (`draw_boss`),
    `:487-504` is `:596-614` (`finale_line`), `:238-270` mirrors `:822-858` (the upgrade's four),
    `:757-762` repeats `:231-236`; `campaign.gd:394-395` repeats `battle.gd:1527-1528` outside
-   Battle. `CLAUDE.md`: one code tree for both modes. *Checked* (`draw_boss`).
+   Battle. `CLAUDE.md`: one code tree for both modes. *Checked* (`draw_boss`). *Built 2 December*:
+   the quick campaign reads `Campaign.draw_boss_from`, `finale_line_of` and `buy_up`; the wipe's
+   phases outside Battle went with the wipe's six phases (Question 8). The upgrade's gate and its
+   words stay each mode's own (the hangar's state and no salvage against the campaign's PICK and
+   its price).
 9. **The campaign's spellings.** `history.is_empty()` as the hidden "first battle not fought"
    flag three times (`campaign.gd:387, 718, 804`); the capital's fall by hand beside `_fall`
    (`:755-758, 696`); the dead special cases on `c.capital` (`:346, 441, 447`); `_end_turn`
    before the fresh wrecks' `shop` with no comment (`:462-479`); `_open_rifts` opening rifts the
    finale makes moot (`:768-785`); `campaign_from_dict` running a whole `_init` and overwriting it
-   (`save.gd:945`); `_string_keys` and `_int_keys` one function (`save.gd:113-124`).
+   (`save.gd:945`); `_string_keys` and `_int_keys` one function (`save.gd:113-124`). *Built in
+   part, 2 December*: `first_battle_pending()` names the empty history; the capital falls by `_fall`;
+   `_int_keys` is gone (`_string_keys` was the same function). Left: the `c.capital` cases (two are
+   live, the finale's; one guards a case the capital's rift cannot make, by its `final` false), the
+   turn's end before the fresh wrecks' shop (a comment), `_open_rifts` under a due finale, and
+   `campaign_from_dict`'s `_init`: each a reading, not a structure.
 10. **Three tie-break schemes** for "a draw from the turn and the pack" (`battlefield.gd:1234,
     1239, 1478, 941`; `rules.md:2065, 2138`).
 

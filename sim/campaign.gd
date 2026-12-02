@@ -399,7 +399,7 @@ func finish_battle() -> Dictionary:
 		return {}
 	var b := battle
 	var c: City = cities[battle_city]
-	var first := history.is_empty() and not c.capital   # the run's first battle: it brings the fourth machine
+	var first := first_battle_pending() and not c.capital   # the run's first battle: it brings the fourth machine
 	var wiped := b.outcome == Battle.Outcome.WRECKED
 	var toll := 0
 	if wiped:
@@ -593,14 +593,20 @@ func take_machine(index: int) -> Machine:
 ## every one has been, any of them. A domain with one boss draws nothing from the seed, so a run
 ## plays as it did before the slate. Empty for a domain without one.
 func draw_boss(faction_id: String) -> String:
-	var all := db.bosses_of(faction_id)
+	return draw_boss_from(db, rng, faction_id, bosses_ended)
+
+
+## The rule itself, for both modes (the quick campaign reads it too; the battle screen audit's
+## Structure 8: it carried a copy): `ended` is faction id -> the bosses the run's battles ended on.
+static func draw_boss_from(content: ContentDB, draw: RandomNumberGenerator, faction_id: String, ended_by_faction: Dictionary) -> String:
+	var all := content.bosses_of(faction_id)
 	if all.size() <= 1:
 		return all[0] if not all.is_empty() else ""
-	var ended: Array = bosses_ended.get(faction_id, [])
+	var ended: Array = ended_by_faction.get(faction_id, [])
 	var open: Array = all.filter(func(id: String) -> bool: return not ended.has(id))
 	if open.is_empty():
 		open = all
-	return str(open[rng.randi_range(0, open.size() - 1)])
+	return str(open[draw.randi_range(0, open.size() - 1)])
 
 
 ## The finale's line (the bible's section 9): a column for each domain, in content order, the
@@ -609,22 +615,28 @@ func draw_boss(faction_id: String) -> String:
 ## in turn by the run's seed before any comes twice. The reserve behind the line (elites and
 ## bosses) waits on the elites and the bosses' slate.
 func finale_line() -> Array:
+	return finale_line_of(db, rng, finals_won, party)
+
+
+## The rule itself, for both modes (Structure 8, as draw_boss_from): `won` the domains whose final
+## was won, `heroes` domain id -> the hero dealt.
+static func finale_line_of(content: ContentDB, draw: RandomNumberGenerator, won: Array, heroes: Dictionary) -> Array:
 	var standing: Array = []
-	for fid in db.factions.keys():
-		if not finals_won.has(fid):
-			standing.append_array(db.bosses_of(str(fid)))
+	for fid in content.factions.keys():
+		if not won.has(fid):
+			standing.append_array(content.bosses_of(str(fid)))
 	var bag: Array = []
 	var out: Array = []
-	for fid in db.factions.keys():
-		var promoted := db.promoted_form(str(party.get(fid, "")))
-		if not finals_won.has(fid) and not promoted.is_empty():
+	for fid in content.factions.keys():
+		var promoted := content.promoted_form(str(heroes.get(fid, "")))
+		if not won.has(fid) and not promoted.is_empty():
 			out.append(promoted)
 			continue
 		if standing.is_empty():
 			continue
 		if bag.is_empty():
 			bag = standing.duplicate()
-		out.append(str(bag.pop_at(rng.randi_range(0, bag.size() - 1))))
+		out.append(str(bag.pop_at(draw.randi_range(0, bag.size() - 1))))
 	return out
 
 
@@ -720,6 +732,13 @@ func _fall(c: City) -> void:
 	# The rift stays open: the city's horde is loose and marches on the capital.
 
 
+## Whether the run's first battle is still to be fought: the one reading of an empty history (the
+## battle screen audit's Structure 9: it stood as a hidden flag three times). The first battle is
+## forced (no pass before it) and brings the fourth machine; the opening domain leads it.
+func first_battle_pending() -> bool:
+	return history.is_empty()
+
+
 ## Spend the turn without a battle (6 October: waiting a cycle for the shop is a choice), never
 ## once the finale is due (Ryan, 8 November: "you can't pass a turn when the finale is due. That
 ## gate at the capital needs to be fought right now, the Council demands it"), so the Convergence
@@ -728,7 +747,7 @@ func _fall(c: City) -> void:
 ## be a forced city choice with no option to pass"); nor while the first battle's machine is
 ## still to be taken. False when refused.
 func pass_turn() -> bool:
-	if state != PICK or finale_due() or history.is_empty() or not machine_offer.is_empty():
+	if state != PICK or finale_due() or first_battle_pending() or not machine_offer.is_empty():
 		return false
 	_end_turn("")
 	return true
@@ -765,7 +784,7 @@ func _end_turn(fought: String) -> void:
 	if cap != null:
 		cap.gate = maxi(0, cap.gate - DRAIN * fallen_count())
 		if cap.gate <= 0:
-			cap.fallen = true
+			_fall(cap)   # as any city falls; the run is lost with it
 			state = OVER
 			won = false
 			return
@@ -814,7 +833,7 @@ func _roll_rift() -> Dictionary:
 		leads = all
 	var opening := db.opening_faction()
 	var lead := ""
-	if history.is_empty() and leads.has(opening):
+	if first_battle_pending() and leads.has(opening):
 		lead = opening
 	elif not leads.is_empty():
 		lead = str(leads[rng.randi_range(0, leads.size() - 1)])
@@ -864,12 +883,17 @@ func upgrade_error(uid: int, pick: String = "") -> String:
 func upgrade(uid: int, pick: String = "") -> bool:
 	if not upgrade_error(uid, pick).is_empty():
 		return false
-	var m := machine(uid)
-	m.tier = machine_tier(m) + 1
-	if not pick.is_empty():
-		m.branches.append(pick)
+	buy_up(db, machine(uid), pick)
 	salvage -= UPGRADE_PRICE
 	return true
+
+
+## A machine bought up a tier, its branch's pick with it: the one change, for both modes (the
+## quick campaign's upgrade pays nothing and reads it too; Structure 8).
+static func buy_up(content: ContentDB, m, pick: String) -> void:   # `m` either mode's Machine (each an inner class of its own)
+	m.tier = content.machine_tier(m.chassis, m.branches, m.tier) + 1
+	if not pick.is_empty():
+		m.branches.append(pick)
 
 
 ## Bring a wreck out of the shop now, for RUSH_PRICE Favour (each wreck its own cost).

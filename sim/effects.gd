@@ -279,7 +279,7 @@ const STATUS := {
 	# laid, so a Ward turns it away, a foe's cleanse takes it and the Paradox counts it.
 	"mine": {"id": "mine", "decay": "none",
 		"stacks_damage": true, "tags": ["mine", "mark"], "effects": []},   # its stacks are its damage, never a count (counts_once)
-	# The Needletail's second action spent (the Quick-turn Avionics Relay as Ryan settled it on 11
+	# The Swift's second action spent (the Quick-turn Avionics Relay as Ryan settled it on 11
 	# November: two things a round, a weapon and an equipment): its die has turned once this
 	# round. A marker, never a chip: the die shows the turn it still has in its passive box.
 	# The Swallowtail's (Ryan's go, 21 October; built that day). The Muster: a store of points,
@@ -3722,7 +3722,7 @@ static func refills_on_kill(u) -> bool:
 
 
 ## Does the machine act twice a round, once with a weapon and once with equipment (static
-## one_of_each, the Needletail's Quick-turn Avionics Relay; Ryan, 11 November: "using two things a
+## one_of_each, the Swift's Quick-turn Avionics Relay; Ryan, 11 November: "using two things a
 ## round is very Kestrel and deserves a chassis")? Rewritten on 18 November (Ryan: "just to
 ## send the 'unlit' kinds onto cooldown. There's no special cases or states then"): spending a
 ## weapon sends every weapon on its die onto cooldown for the round, equipment the same, and its

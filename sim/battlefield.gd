@@ -173,7 +173,45 @@ static func strike_of(sq: Unit) -> int:
 	var full := maxi(now, sq.full_strength)
 	if full <= 0:
 		return 1
-	return maxi(1, (clampi(sq.squad, 1, 4) * strike_per_pip() * now) / full)
+	return maxi(1, (sq.squad * strike_per_pip() * now) / full)   # the rating is clamped once, as content loads it (ContentDB.squad_of)
+
+
+## The wall's strikes an enemy turn's walks carry (plan_walks' or enemy_turn's), in field order,
+## for the board's gate line and the round's showing: each pack whose walk strikes, its hit
+## (strike_of) and the wall hex nearest where it stands: [{"id", "hit", "at": Vector2i, "from": the
+## pack's hex}]. One query, so the board and the map never sum the strikes apart.
+func strikes_of(walks: Dictionary) -> Array:
+	var out: Array = []
+	var wall: Array = map.gate_hexes + map.wall_hexes
+	for sq in packs():
+		if not walks.has(sq.id):
+			continue
+		var w: Walk = walks[sq.id]
+		if not w.strikes or wall.is_empty():
+			continue
+		var at: Vector2i = wall[0]
+		for h in wall:
+			if Hex.distance(h, w.end) < Hex.distance(at, w.end):
+				at = h
+		out.append({"id": sq.id, "hit": strike_of(sq), "at": at, "from": w.end})
+	return out
+
+
+## Who hunts whom, as the walks have it (a walk's prey is the hunter's lock, pick_prey): prey id ->
+## the hunters coming for it, in field order. The board's HUNTED BY and the map's tags read it.
+func hunting(walks: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for sq in packs():
+		if sq.behaviour != "hunt":
+			continue
+		var w: Walk = walks.get(sq.id, null)
+		var pid: int = w.prey if w != null and w.prey != 0 else sq.prey
+		if pid <= 0:
+			continue
+		if not out.has(pid):
+			out[pid] = []
+		(out[pid] as Array).append(sq)
+	return out
 
 
 ## The packs every mouth sends at a peak, the rift and each open tear alike, 1 the game's (Ryan,
@@ -527,7 +565,7 @@ func _taste(sq: Unit, m: Unit, at: Vector2i) -> int:
 			return -(m.hull + m.shield)
 		"slowest":
 			return m.movespeed
-	return _distance_from(sq, at, m)
+	return distance_from(sq, at, m)
 
 
 ## Who a hunter standing where it stands has caught (bible section 4, the fights-picked row):
@@ -629,18 +667,21 @@ func apron_hexes() -> Dictionary:
 	return _apron
 
 
-## The row before the wall, the last a pack walks to.
+## The row before the wall, the last a pack walks to (the map's).
 func apron_row() -> int:
-	return map.height - BattleMap.GATE_ROWS - 1
+	return map.apron_row()
 
 
-## Whether a hunter anchored at `at` holds `u` inside its ring: the catch's own reach, the engage range.
-func catches_at(sq: Unit, at: Vector2i, u: Unit) -> bool:
-	return u != null and _distance_from(sq, at, u) <= Unit.ENGAGE_RANGE
+## Whether a hunter anchored at `at` holds `u` inside its ring: the catch's own reach, the engage
+## range (Unit.ENGAGE_RANGE, one number for everyone; the hunters' pounce of two retired 10
+## November). The one test of a catch: the walk's, the forced fight's (in_ring) and the bot's.
+static func catches_at(sq: Unit, at: Vector2i, u: Unit) -> bool:
+	return u != null and distance_from(sq, at, u) <= Unit.ENGAGE_RANGE
 
 
-## The shortest distance from a pack anchored at `at` to a unit.
-func _distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
+## The shortest distance from a unit anchored at `at` (its footprint carried there) to another
+## unit's hexes: the one distance between units (unit_distance reads it where both stand).
+static func distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 	var best := 1 << 30
 	for o in sq.footprint:
 		for h in u.hexes():
@@ -669,12 +710,12 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	var goal := sq.pos
 	if prey != null:
 		w.prey = prey.id
-		var best_key := Vector2i(maxi(_distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
+		var best_key := Vector2i(maxi(distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
 		for h in dist.keys():
 			var hx: Vector2i = h
 			if not _landable(sq, hx, blocked):
 				continue
-			var key := Vector2i(maxi(_distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
+			var key := Vector2i(maxi(distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
 			if key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y):
 				best_key = key
 				goal = hx
@@ -725,7 +766,7 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	w.route = route   # the whole way, of which the path is the first turn's
 	w.end = walked[walked.size() - 1] if not walked.is_empty() else sq.pos
 	w.strikes = prey == null and on_apron(sq, w.end)
-	if prey != null and _distance_from(sq, w.end, prey) <= Unit.ENGAGE_RANGE:
+	if catches_at(sq, w.end, prey):
 		w.catches = prey.id
 	return w
 
@@ -753,6 +794,12 @@ func _higher(c: Vector2i, dist: Dictionary, prev: Dictionary) -> Vector2i:
 ## tapped pack's way (Ryan, 9 November: "Pushers should show their current complete path to their
 ## targeted wall segment when tapped"). Read as the field stands, so a stop is where it would be
 ## if nothing moved; it reads no landing, since who stands where then is unknown.
+## The turns a pack's whole way takes as the field stands: this turn's walk and a turn for each
+## later stop (turn_ends), so a way its walk covers is one turn.
+func turns_of(sq: Unit, w: Walk) -> int:
+	return turn_ends(sq, w).size() + 1
+
+
 func turn_ends(sq: Unit, w: Walk) -> Array[int]:
 	var out: Array[int] = []
 	var at := w.path.size()
@@ -774,8 +821,7 @@ func turn_ends(sq: Unit, w: Walk) -> Array[int]:
 
 ## Whether a hex is land: neither water nor a wall (a pusher's segment is a land apron hex).
 func _land(h: Vector2i) -> bool:
-	var t := int(map.terrain.get(h, BattleMap.Terrain.PLAIN))
-	return t != BattleMap.Terrain.WATER and t != BattleMap.Terrain.MOUNTAIN
+	return BattleMap.is_land_terrain(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)))
 
 
 ## Dijkstra over the horde's ground from a pack's hex: [cost, prev]. Unbounded, or inside
@@ -891,19 +937,14 @@ func _direction_index(from: Vector2i, to: Vector2i) -> int:
 	return 0
 
 
-## Whether `u` stands inside a hunter's ring: within the engage range of it (Unit.ENGAGE_RANGE, one
-## number for everyone; the hunters' pounce of two retired 10 November), a hunter's catch the one reader.
+## Whether `u` stands inside a hunter's ring where the hunter stands: catches_at from its own hex.
 static func in_ring(sq: Unit, u: Unit) -> bool:
-	return unit_distance(sq, u) <= Unit.ENGAGE_RANGE
+	return catches_at(sq, sq.pos, u)
 
 
 ## The shortest hex distance between any hex of `a` and any hex of `b`.
 static func unit_distance(a: Unit, b: Unit) -> int:
-	var best := 1 << 30
-	for x in a.hexes():
-		for y in b.hexes():
-			best = mini(best, Hex.distance(x, y))
-	return best
+	return distance_from(a, a.pos, b)
 
 ## Feed the Rift Pressure clock. A peak when it fills. Returns true on a peak.
 func tick_pressure(ticks: int) -> bool:
@@ -1171,7 +1212,7 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		var kind := _roll_kind(content, kinds, depth, rng)
 		if kind.is_empty():
 			continue
-		caches.append({"id": i + 1, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
+		caches.append({"id": i + 1, "kind": kind, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
 	# Behind the rift's shell (Ryan, 16 November: "a cache can and probably should appear behind it
 	# as well"): on its seven hexes beside the rift, the boss's aside, its kind rolled at the rift's
 	# depth, so the best likeliest: the final sortie's bait, out of the machines' reach until the
@@ -1184,8 +1225,19 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		var kind := _roll_kind(content, kinds, 1.0, rng)
 		if kind.is_empty():
 			break
-		caches.append({"id": n + 1 + i, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
+		caches.append({"id": n + 1 + i, "kind": kind, "tier": int(content.loot[kind].get("tier", 1)), "pos": at})
 		behind = behind.filter(func(h: Vector2i) -> bool: return _cache_fits(h))
+
+
+## A cache's kind (`content/loot.json`): the one it was seeded as (seed_caches, the battle screen
+## audit's Structure 2: the engine rolled a kind and kept its tier, and four readers recovered the
+## kind from the tier, right only while the kinds' tiers stay distinct). A cache from before the kind
+## was kept (an older save, a test's hand-made cache) still reads by its tier.
+static func cache_kind(c: Dictionary) -> String:
+	var kind := str(c.get("kind", ""))
+	if kind.is_empty():
+		kind = ContentDB.load_default().loot_kind_of_tier(int(c.get("tier", 1)))
+	return kind
 
 
 ## A cache's kind rolled at `depth` (0 at the wall's end of the field, 1 at the rift's), each kind
@@ -1500,7 +1552,7 @@ func tear_hex() -> Vector2i:
 ## Whether a tear may open on a hex: land on the field, no unit and no wreck on it, no machine
 ## beside it.
 func _tear_fits(h: Vector2i) -> bool:
-	if not map.has(h) or map.is_structure(h) or int(map.terrain[h]) == BattleMap.Terrain.WATER or int(map.terrain[h]) == BattleMap.Terrain.MOUNTAIN:
+	if not map.has(h) or map.is_structure(h) or not _land(h):
 		return false
 	return unit_at(h) == null and wreck_at(h) == null and not machine_adjacent(h)
 

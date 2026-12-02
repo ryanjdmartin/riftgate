@@ -32,7 +32,7 @@ whoever made the piece (1 December: "Codex entries and flavour are in my voice")
   perhaps heavy plantigrade bipeds, perhaps one heavy flyer in the battlecruiser register. Heavy
   machinery is the root, not mining alone.
 - **Names:** Rugged terrestrial mammals: Honey Badger, Polar Bear, Wild Boar. Extinct is fine
-  when the picture is common knowledge (Aurochs, Smilodon).
+  when the picture is common knowledge (Aurochs, the Giant Sloth).
 - **Avoid:** Digitigrade legs read too flimsy. The Musk Ox is Wainwright & Sutler's (21 October).
 
 ### Kestrel Dynamics
@@ -40,10 +40,11 @@ whoever made the piece (1 December: "Codex entries and flavour are in my voice")
 - **Voice:** Flight-test log. Clipped, numbers first.
 - **Builds:** Small and mid-sized flyers and hovercraft. Nothing that touches the ground, nothing
   big. The monopoly on fast jets.
-- **Names:** Birds. Raptors first (the Kite, the Buzzard), any bird with character after (the
-  Puffin, the Skua, the Storm Petrel, the Needletail, the Lammergeier, the Giant Petrel, the Snowy
-  Owl). The Puffin was wanted for the irony of what pilots called a hovercraft Kestrel thought was
-  very cool.
+- **Names:** Birds, every one a hunter or a scavenger (Ryan, 2 December, setting the Hummingbird
+  aside for the Swift: "the rest of kestrels roster are all predators, aren't they?"). Raptors
+  first (the Kite, the Buzzard), any bird with character after (the Puffin, the Skua, the Storm
+  Petrel, the Swift, the Lammergeier, the Giant Petrel, the Snowy Owl). The Puffin was wanted for
+  the irony of what pilots called a hovercraft Kestrel thought was very cool.
 - **Avoid:** BattleTech has eaten most raptors: Falcon, Gyrfalcon, Peregrine, Merlin, Osprey,
   Shrike, Raven, Eagle, Vulture, Kingfisher, and the Butcherbird; the Albatross is BattleTech's
   and Halo's, the Condor Halo's, a plain Owl Heavy Gear's. A bird too specific to picture (the
@@ -143,10 +144,12 @@ cockpit.
 
 ### Fossil over trope
 
-The fossil record is on the table when it dodges the common trope. Dunkleosteus over Megalodon.
-Aurochs over Mammoth (which is also a Heavy Gear strider). Smilodon over Sabre-toothed Tiger. A
-Dodo because it is a funny thing for pilots to call a strange-looking machine. Dinosaurs
-sparingly: they pull toward the toy register.
+The fossil record is on the table when it dodges the common trope, under the name a pilot would
+say. Aurochs over Mammoth (which is also a Heavy Gear strider). The Giant Sloth over the
+Megatherium: a genus name nobody says fails the nickname test as Anomalocaris does, so Smilodon
+and Dunkleosteus are out with it (Ryan, 2 December, after the Giant Sloth's rename). A Dodo
+because it is a funny thing for pilots to call a strange-looking machine. Dinosaurs sparingly:
+they pull toward the toy register.
 
 ### Figures who punish are the Arsenal's alone
 

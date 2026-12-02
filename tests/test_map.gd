@@ -252,7 +252,7 @@ func test_each_shape_lays_what_its_name_says() -> void:
 						var ends := [0, 0]
 						var runs := [0, 0]
 						for k in range(2):
-							var row: int = lo if k == 0 else m._apron_row()
+							var row: int = lo if k == 0 else m.apron_row()
 							var was := false
 							for col in range(w):
 								var wet: bool = m.terrain[Hex.offset_to_axial(col, row)] == BattleMap.Terrain.WATER
