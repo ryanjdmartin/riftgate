@@ -27,10 +27,12 @@ func _foe_view(top: int, bottom: int) -> UnitView:
 	img.fill_rect(Rect2i(20, top, 30, bottom - top), Color.WHITE)
 	var v := UnitView.new()
 	v.is_enemy = true
-	v.size = SkirmishScreen.SLOT_SIZE
+	v.stacked = true   # as the skirmish stands its foes (SkirmishScreen._stack): chips and gauge over it, its plate under its feet
+	v.bars_above = true
+	v.size = Vector2(SkirmishScreen.SLOT_W, UnitView.stack_above(1, 128.0) + UnitView.stack_below(1.0))
 	v.sprite = ImageTexture.create_from_image(img)
 	v.pixel_snap = true
-	v.feet_y = SkirmishScreen.SLOT_SIZE.y - UnitView.STATUS_H
+	v.feet_y = v.size.y - UnitView.stack_below(1.0)
 	return v
 
 
@@ -104,14 +106,58 @@ func test_the_controls_at_the_bottom_stand_the_machines_under_the_foes() -> void
 	assert_true(s.DIE_Y < s.MECH_Y, "in the middle the dice sit between the foes and the machines")
 	s.free()
 	s = _screen("bottom")
-	assert_true(s.MECH_Y >= s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y, "at the bottom the machines stand under the front rank")
+	assert_true(s.MECH_Y >= s.FRONT_Y + s.slot_size.y, "at the bottom the machines stand under the front rank")
 	assert_true(s.LOG_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the log under the machines")
-	assert_true(s.DIE_Y >= s.LOG_Y + SkirmishScreen.LOG_H, "the dice under the log")
+	assert_true(s.DIE_Y >= s.LOG_Y + s._log_h, "the dice under the log")
 	assert_true(s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y <= s.BOTTOM_Y - 16.0, "Reroll clear of the bottom row")
 	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_LOG_GAP + SkirmishScreen.CHIP_ROOM, s.LOG_Y, "the machines' row rests on the log, room for three rows of chips between (Ryan, 2 November)")
 	var field: Rect2 = s._bg.grounds[0][0]
 	assert_true(s.LOG_Y - field.end.y <= 12.0, "the field reaches down to the log: no black over it (Ryan, 29 October)")
 	s.free()
+	Settings.display["skirmish_controls"] = was
+
+
+## The rows fit every glass (Ryan, 2 December: "we should support all common phone sizes ... a design
+## that requires a certain screen size, is probably a bad one. Can't we just move the ranks down to make
+## space?"): from the 16:9 floor to the tallest, at a 720, a 1080 and a 1440 glass's density, in both
+## places for the controls, the back rank's stacks stand under the ground's top, the front rank's under
+## the back rank's plates, every row under them keeps its gap, the bottom row stays on the glass and a
+## sprite pixel lands on whole device pixels. The 1080 phone (Ryan's, 1488 tall inside its bands) keeps
+## two rows of chips, the large plate and the whole log; the 16:9 floor one row and the plate at its own
+## size; a dense 16:9 glass draws its foes a size down rather than run off the glass.
+func test_the_rows_fit_every_glass() -> void:
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
+	for controls in Settings.SKIRMISH_CONTROLS:
+		var s := _screen(controls)
+		for d in [1.0, 1.5, 2.0]:
+			for h in [1280.0, 1312.0, 1368.0, 1432.0, 1488.0, 1528.0, 1600.0, 1872.0]:
+				s.H = float(h)
+				s._lay_rows(float(d))
+				var at := "%s, %.0f tall at %.1f" % [controls, h, d]
+				assert_true(s.BACK_Y >= s.FOES_TOP, "the back rank under the ground's top (%s)" % at)
+				assert_true(s.FRONT_Y >= s.BACK_Y + s.slot_size.y + SkirmishScreen.RANK_GAP - 0.01, "the front rank's stacks under the back rank's plates (%s)" % at)
+				var y := s.FRONT_Y + s.slot_size.y
+				for b in s._below():
+					var top: float = s.get(str(b[0]))
+					assert_true(top >= y + float(b[2]) - 0.01, "%s under what stands over it, its gap kept (%s)" % [b[0], at])
+					y = top + (s._log_h if str(b[0]) == "LOG_Y" else float(b[1]))
+				assert_true(y <= h - SkirmishScreen.BELOW_FOOT + 0.01, "the bottom row on the glass (%s)" % at)
+				assert_true(s._log_h >= SkirmishScreen.LOG_MIN and s._log_h <= SkirmishScreen.LOG_H, "the log between its floor and its height (%s)" % at)
+				var draw_h := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+				var k: float = draw_h * float(d) / SkirmishScreen.FOE_FRAME.y
+				assert_true(k >= 0.99 and absf(k - roundf(k)) < 0.01, "a sprite pixel on whole device pixels (%s: %.2f)" % [at, k])
+		s.H = 1488.0
+		s._lay_rows(1.5)
+		assert_eq([s.foe_rows, s.foe_plate, s._log_h], [2, 1.2, SkirmishScreen.LOG_H], "the 1080 phone: two rows, the large plate, the whole log (%s)" % controls)
+		var drawn := s.slot_size.y - UnitView.stack_above(2, 0.0) - UnitView.stack_below(1.2)
+		assert_true(absf(drawn - 128.0) < 0.01, "its foes at two device pixels a sprite pixel (%s)" % controls)
+		s.H = 1280.0
+		s._lay_rows(1.5)
+		assert_eq([s.foe_rows, s.foe_plate], [1, 1.0], "the 16:9 floor: one row, the plate at its own size (%s)" % controls)
+		s._lay_rows(2.0)
+		drawn = s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+		assert_true(absf(drawn - 96.0) < 0.01, "a dense 16:9 glass: its foes a size down, two device pixels a sprite pixel (%s)" % controls)
+		s.free()
 	Settings.display["skirmish_controls"] = was
 
 

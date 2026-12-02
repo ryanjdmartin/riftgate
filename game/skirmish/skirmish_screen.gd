@@ -35,14 +35,24 @@ var autosave: Callable = Callable()   # the battle screen's save, called after e
 const W := 720.0
 const BASE_H := 1280.0   # the design's height; on a taller phone the rows spread out to fill it
 var H := BASE_H
-var BACK_Y := 72.0    # the foes' ground starts 14 above: 16 px of black under the header (Ryan, 23 September)
-var FRONT_Y := 266.0
-const SLOT_SIZE := Vector2(150, 194)     # floating gauge 18 + a 72x96 foe at two device pixels a pixel on the 1080 phone (96x128 design) + chip row 38
-const MASSIVE_SIZE := Vector2(150, 388)  # 96x144 massive foes across both ranks, the same way
+var FOES_TOP := 58.0   # the foes' ground's top: 16 px of black under the header (Ryan, 23 September)
+var BACK_Y := 62.0     # the back rank's views' top, under the ground's (_lay_rows)
+var FRONT_Y := 312.0   # the front rank's, under the back rank's stacks
+const SLOT_W := 150.0  # a foe's slot across: a 72x96 foe at two device pixels a pixel on the 1080 phone (96x128 design), its chips wrapping at its column (_chip_wrap)
+const FOE_FRAME := Vector2(72, 96)   # a rank-and-file foe's frame in sprite pixels; a massive foe's is 96x144 and stands across both ranks
+const FOE_ROOM := 150.0   # the most a foe's drawing may take: two device pixels a sprite pixel on the 1080 phone, three on a 1440 one (UnitView.snap_scale)
+const RANK_TOP := 4.0     # the back rank's stacks under the ground's top
+const RANK_GAP := 8.0     # the back rank's plates over the front rank's chips
+var slot_size := Vector2(SLOT_W, 250.0)   # a slot's view, its stack whole, so a die drops anywhere on it (_lay_rows)
+var foe_rows := 2         # the rows of chips each foe's stack keeps room for (UnitView.stack_rows)
+var foe_plate := 1.2      # its intent's plate's scale (UnitView.intent_scale)
+var _laid_scale := 1.0    # the device pixels a design pixel the rows were laid for (_device_scale)
 var EYE_Y := 510.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
 const EYE := 60.0
 var LOG_Y := 508.0
 const LOG_H := 112.0
+const LOG_MIN := 64.0   # the log on a glass short of room: two lines, and the eye's height beside them
+var _log_h := LOG_H     # the log's height as laid (_lay_rows)
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
 var REROLL_Y := 768.0
@@ -57,14 +67,7 @@ const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip r
 ## UI"): the rows wrap at a machine's width, so three hold six or more.
 const CHIP_ROOM := 2.0 * (UnitView.CHIP_H + UnitView.ROW_GAP)
 var BOTTOM_Y := 1210.0
-## The rows' places on the 1280 design, scaled to the screen in `_build`. The machines stand 40 higher
-## and END TURN 14 lower than until 2 November, so three rows of chips fit between them.
-const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "EYE_Y": 510.0, "LOG_Y": 508.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
-## The rows with the controls at the bottom (Ryan, 29 October: "Skirmish Controls", "bottom"
-## or "middle", Settings): the foes where they were, the machines right under them in one
-## scene, then the log, dice and Reroll, the log far enough down for three rows of chips under the
-## machines. RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
-const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "LOG_Y": 850.0, "EYE_Y": 852.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
+const BELOW_FOOT := 10.0   # the glass's foot under the bottom row
 ## The field (Ryan, 29 October: "it's 100% field"): one floor from the horizon to the machines'
 ## feet, the other world painted far under the foes and our ground near under the machines,
 ## seen by one level camera that the floor, the backdrop's bands and every machine's view
@@ -74,6 +77,7 @@ const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "LOG_Y"
 const FIELD_THETA := 30.0
 const SLOTS := Skirmish.SQUAD_SPOTS
 const MECH_FOOT := 214.0    # a machine's hex centre below the top of its row
+const HORIZON_OVER_FEET := 82.0   # the floor's horizon over the back rank's feet line, where the 1280 design had it
 const MECH_WINDOW := Rect2(-22.0, 14.0, 220.0, 256.0)   # a machine's view in its row: the floor camera's window it is drawn through
 const MECH_FILL := 0.96     # a machine's size in hexes at its class's full share (MechView3D.SIZE_FILL)
 const FLYER_LIFT := 0.4     # hexes a flyer stands off the floor, and a hovercraft
@@ -91,7 +95,7 @@ const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
 const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
 const PLAQUE_HOLD := 1.0   # seconds the replay holds on a named move's plaque (decided 9 October; a placeholder, judged running); the pace setting does not shorten a read
-const PLAQUE_Y := -10.0    # the plaque's top, from the back rank's row: over the foes, where the other world is
+const PLAQUE_Y := -10.0    # the plaque's top, from 14 under the foes' ground's top: over the foes, where the other world is
 ## RIFTGATE_PLAQUE_DEBUG=1: the plaque fires one of the field's move names after another.
 static var PLAQUE_DEBUG := OS.get_environment("RIFTGATE_PLAQUE_DEBUG") == "1"
 ## RIFTGATE_ACT_DEBUG=1: one foe after another lit as if acting, a beat each, to judge the
@@ -383,8 +387,8 @@ func _ready() -> void:
 	if sk == null:
 		Settings.field_trial()   # RIFTGATE_REBOOT and the other trials, for a shot or a scene run alone
 		setup(_default_skirmish())
-	elif _header == null or H != Hud.screen_height(self):
-		_build()   # built here for the screen's real height (a taller phone than the design)
+	elif _header == null or H != Hud.screen_height(self) or not is_equal_approx(_laid_scale, _device_scale()):
+		_build()   # built here for the screen's real height (a taller phone than the design) and its density (a foe's drawing's size)
 		_refresh()
 	_scroll_to_end(_log_scroll)   # set up before entering the tree: the strip starts at its last line
 	_acquire_intents()
@@ -479,15 +483,7 @@ func _build() -> void:
 	_live_tweens.clear()
 	_log_full = null
 	H = Hud.screen_height(self)
-	for key in ROWS.keys():
-		set(key, float(ROWS[key]) * H / BASE_H)
-	if controls() == "bottom":
-		for key in ROWS_BOTTOM.keys():
-			set(key, float(ROWS_BOTTOM[key]) * H / BASE_H)
-		# The machines' row rests on the log, so a taller glass gives its height to the field and
-		# the machines stand further from the foes, rather than black over the log (Ryan, 29
-		# October: "extra black space above that doesn't need to be there").
-		MECH_Y = LOG_Y - MECH_SIZE.y - MECH_LOG_GAP - CHIP_ROOM
+	_lay_rows()
 	_cam = _field_camera()
 	custom_minimum_size = Vector2(W, H)
 	Hud.inset_screen(self)   # clear of the phone's corners, cutout and gesture zone
@@ -543,11 +539,12 @@ func _build() -> void:
 		for rank in range(2):
 			var v := UnitView.new()
 			v.is_enemy = true
+			_stack(v)
 			var y := FRONT_Y if rank == 0 else BACK_Y
-			_stand(v, y, SLOT_SIZE.y)
+			_stand(v, y, slot_size.y)
 			v.empty_pad = true
 			v.chip_wrap = _chip_wrap(_rank_x(rank, col))   # a foe's chips wrap at its column, wider than its drawing
-			_place(v, Vector2(_rank_x(rank, col) - SLOT_SIZE.x * 0.5, y), SLOT_SIZE)
+			_place(v, Vector2(_rank_x(rank, col) - SLOT_W * 0.5, y), slot_size)
 			v.held.connect(_on_foe_held.bind(v))
 			v.double_tapped.connect(_on_foe_double_tapped.bind(v))
 			v.tapped.connect(_on_foe_tapped.bind(v, rank, col))
@@ -556,9 +553,11 @@ func _build() -> void:
 			# stands, the left half's view taking the other.
 			var tv := UnitView.new()
 			tv.is_enemy = true
-			_stand(tv, y, SLOT_SIZE.y)
+			_stack(tv)
+			_stand(tv, y, slot_size.y)
 			tv.visible = false
-			_place(tv, Vector2(_rank_x(rank, col), y), Vector2(SLOT_SIZE.x * 0.5, SLOT_SIZE.y))
+			tv.chip_wrap = _half_wrap()
+			_place(tv, Vector2(_rank_x(rank, col), y), Vector2(SLOT_W * 0.5, slot_size.y))
 			tv.held.connect(_on_foe_held.bind(tv))
 			tv.double_tapped.connect(_on_foe_double_tapped.bind(tv))
 			tv.tapped.connect(_on_foe_tapped.bind(tv, rank, col, true))
@@ -566,10 +565,11 @@ func _build() -> void:
 		var mv := UnitView.new()
 		mv.is_enemy = true
 		mv.massive = true
-		_stand(mv, BACK_Y, MASSIVE_SIZE.y)
+		_stack(mv)
+		_stand(mv, BACK_Y, _massive_size().y)
 		mv.visible = false
 		mv.chip_wrap = _col_pitch() - 6.0
-		_place(mv, Vector2(_col_x(col) - MASSIVE_SIZE.x * 0.5, BACK_Y), MASSIVE_SIZE)
+		_place(mv, Vector2(_col_x(col) - SLOT_W * 0.5, BACK_Y), _massive_size())
 		mv.held.connect(_on_foe_held.bind(mv))
 		mv.double_tapped.connect(_on_foe_double_tapped.bind(mv))
 		mv.tapped.connect(_on_foe_tapped.bind(mv, -1, col))
@@ -611,7 +611,7 @@ func _build() -> void:
 	_place(log_tag, Vector2(12, LOG_Y), Vector2(52, 18))
 	_log_scroll = _log_scroller()
 	_log_scroll.tooltip_text = "Drag to read back; double-tap to expand"
-	_place(_log_scroll, Vector2(20, LOG_Y + 22), Vector2(W - 60 - EYE * 2.0, LOG_H - 22))
+	_place(_log_scroll, Vector2(20, LOG_Y + 22), Vector2(W - 60 - EYE * 2.0, _log_h - 22))
 	_log = _log_label(14)
 	_log_scroll.add_child(_log)
 
@@ -794,13 +794,15 @@ func _build() -> void:
 	_arrows = ArrowLayer.new()
 	_arrows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_arrows)
-	_chips = ChipLayer.new()   # the foes' chips over their intent lines, the lines over their sprites
-	_chips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_chips.source = func() -> Array: return _view_foe.keys()
-	add_child(_chips)
 	_aim = AimLayer.new()
 	_aim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_aim)
+	# The foes' chips over their intent lines, the lines over their sprites, and over the crosshair
+	# too, so its ring never hides a chip it passes (Ryan, 2 December: "Drawing chips over - sure").
+	_chips = ChipLayer.new()
+	_chips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chips.source = func() -> Array: return _view_foe.keys()
+	add_child(_chips)
 
 	_details = HudPanel.new(14.0)
 	_details.fill_alpha = 1.0   # the log's lines sit behind it; a readout of text reads over nothing
@@ -830,6 +832,90 @@ func _build() -> void:
 		_menu.move_to_front()
 
 
+## The rows for the glass, laid in `_build`. The foes take the room their stacks need from the top
+## (Ryan, 2 December: "Can't we just move the ranks down to make space?", and "a design that requires
+## a certain screen size, is probably a bad one"): the back rank under the ground's top (FOES_TOP, the
+## 1280 design's scaled to the glass as before), the front rank under it, and the rows under the foes
+## (_below) in what is left, each at its own size under its gap. Room to spare spreads over the gaps,
+## the foes' two among them, as the old scaling spread it; with the controls at the bottom it goes to
+## the field over the machines, which rest on the log (Ryan, 29 October: "extra black space above that
+## doesn't need to be there"). A glass short of room takes it off the log, down to LOG_MIN. Each stack
+## keeps two rows of chips where the log keeps its floor beside them, one where it does not, and on
+## the shortest glass (16:9) its plate at its own size: the roomiest of FOE_FORMS that fits. Where
+## none fits (a dense 16:9 glass, its foes drawn at three device pixels a sprite pixel), the drawing
+## steps down a device pixel a sprite pixel and the forms are tried again, so the rows always fit the
+## glass. `d` lays them for that density in place of the glass's (a test's).
+const FOE_FORMS := [[2, 1.2], [1, 1.2], [1, 1.0]]   # [rows of chips kept, the plate's scale], roomiest first
+
+func _lay_rows(d: float = 0.0) -> void:
+	FOES_TOP = 58.0 * H / BASE_H
+	_laid_scale = d if d > 0.0 else _device_scale()
+	var below := _below()
+	var fixed := BELOW_FOOT
+	var gaps := RANK_TOP + RANK_GAP + BELOW_FOOT
+	for b in below:
+		fixed += float(b[1]) + float(b[2])
+		gaps += float(b[2])
+	var room := FOE_ROOM
+	var spare := 0.0
+	while true:
+		var draw_h := UnitView.snap_scale(FOE_FRAME, Vector2(SLOT_W, room), _laid_scale) * FOE_FRAME.y
+		var fits := false
+		for form in FOE_FORMS:
+			foe_rows = int(form[0])
+			foe_plate = float(form[1])
+			slot_size = Vector2(SLOT_W, UnitView.stack_above(foe_rows, draw_h) + UnitView.stack_below(foe_plate))
+			spare = H - (FOES_TOP + RANK_TOP + slot_size.y * 2.0 + RANK_GAP) - fixed
+			fits = spare >= LOG_MIN - LOG_H
+			if fits:
+				break
+		if fits or draw_h * _laid_scale <= FOE_FRAME.y + 0.5:
+			break   # it fits, or the drawing is at one device pixel a sprite pixel, as small as it draws
+		room = draw_h - 1.0   # a device pixel a sprite pixel fewer
+	_log_h = clampf(LOG_H + spare, LOG_MIN, LOG_H)
+	spare = maxf(0.0, spare)
+	var bottom := controls() == "bottom"
+	var grow := 0.0 if bottom else spare / gaps   # a gap's share of the spare, by its size
+	BACK_Y = FOES_TOP + RANK_TOP * (1.0 + grow)
+	FRONT_Y = BACK_Y + slot_size.y + RANK_GAP * (1.0 + grow)
+	var y := FRONT_Y + slot_size.y
+	for b in below:
+		y += float(b[2]) * (1.0 + grow) + (spare if bottom and str(b[0]) == "MECH_Y" else 0.0)
+		set(str(b[0]), y)
+		y += _log_h if str(b[0]) == "LOG_Y" else float(b[1])
+	EYE_Y = LOG_Y + 2.0
+
+
+## The rows under the foes, top to bottom, as [row, the height of what stands there, its gap over
+## it], at the 1280 design's: in the middle the log, the dice, Reroll, the machines with room for
+## three rows of chips under them (CHIP_ROOM) and the bottom row; with the controls at the bottom
+## (Ryan, 29 October: "Skirmish Controls", "bottom" or "middle", Settings;
+## RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it) the machines right under the foes in one
+## scene, then the log, the dice and Reroll, Reroll's foot 16 over the bottom row at the least.
+func _below() -> Array:
+	var mechs := MECH_SIZE.y + CHIP_ROOM
+	if controls() == "bottom":
+		return [["MECH_Y", mechs, 10.0], ["LOG_Y", LOG_H, MECH_LOG_GAP], ["DIE_Y", DIE_SIZE, 10.0], ["REROLL_Y", REROLL_SIZE.y, 14.0], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0]]
+	return [["LOG_Y", LOG_H, 10.0], ["DIE_Y", DIE_SIZE, 10.0], ["REROLL_Y", REROLL_SIZE.y, 18.0], ["MECH_Y", mechs, REROLL_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 6.0]]
+
+
+## Device pixels a design pixel on this glass, the window's stretch; 1 off the tree, where the design
+## is the glass. A foe's drawing is sized by it (UnitView.snap_scale), and so the rows that hold it.
+func _device_scale() -> float:
+	if not is_inside_tree():
+		return 1.0
+	return maxf(0.01, (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().y)
+
+
+## A foe's view stacked (UnitView.stacked; Ryan, 2 December): its chips over its full-width gauge,
+## its plate under its feet, at the rows and the plate the glass gives it (_lay_rows).
+func _stack(v: UnitView) -> void:
+	v.stacked = true
+	v.bars_above = true
+	v.stack_rows = foe_rows
+	v.intent_scale = foe_plate
+
+
 ## Where the controls sit (Settings.SKIRMISH_CONTROLS): the environment's, else the setting.
 static func controls() -> String:
 	var env := OS.get_environment("RIFTGATE_SKIRMISH_CONTROLS")
@@ -842,18 +928,18 @@ static func controls() -> String:
 ## The foes' ground: from above the back rank to the log, or with the controls at the bottom to
 ## the machines.
 func _foes_ground() -> Rect2:
-	var top := BACK_Y - 14.0
+	var top := FOES_TOP
 	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else (LOG_Y - 10.0)
 	return Rect2(0.0, top, W, bottom - top)
 
 
 ## The floor's camera (the field, above), for the rows as laid: the horizon a little above the
-## back rank's feet, the machines' hex row MECH_FOOT into theirs. focal in design pixels,
+## back rank's feet (HORIZON_OVER_FEET), the machines' hex row MECH_FOOT into theirs. focal in design pixels,
 ## height and depth (to the machines' row) in hexes, shift the lattice's offset in depth so a
 ## row of hex centres runs through the machines' feet: the half-offset row (centres at x = n +
 ## 1/2) for an even number of spots, the other for an odd one.
 func _field_camera() -> Dictionary:
-	var horizon := BACK_Y + SLOT_SIZE.y * 0.38
+	var horizon := BACK_Y + slot_size.y - UnitView.stack_below(foe_plate) - HORIZON_OVER_FEET
 	var row := MECH_Y + MECH_FOOT
 	var d := row - horizon
 	var focal := d / tan(deg_to_rad(FIELD_THETA))
@@ -895,12 +981,24 @@ func _slot_x(i: int) -> float:
 	return W * 0.5 + _slot_hex_x(i) * PITCH
 
 
-## A foe's view stands on its rank's feet line (or a massive one's), its shadow flattened as
-## the floor is there.
+## A foe's view stands on its rank's feet line (or a massive one's, the front rank's), its plate's
+## room under it, its shadow flattened as the floor is there.
 func _stand(v: UnitView, top: float, tall: float) -> void:
 	v.ground_shadow = true
-	v.feet_y = tall - UnitView.STATUS_H
+	v.feet_y = tall - UnitView.stack_below(foe_plate)
 	v.shadow_ratio = clampf((top + v.feet_y - _cam.horizon) / _cam.focal, 0.14, 0.6)
+
+
+## A massive foe's view: its column across both ranks, from the back rank's top to the front rank's
+## plate, standing on the front rank's feet line.
+func _massive_size() -> Vector2:
+	return Vector2(SLOT_W, FRONT_Y + slot_size.y - BACK_Y)
+
+
+## How wide a twin's chips run in its half of the slot: half its column's rows, less a gap between
+## the two halves'.
+func _half_wrap() -> float:
+	return (_col_pitch() - 6.0) * 0.5 - 3.0
 
 
 ## The field (the const block above): the other world's backdrop over the whole of it, our floor
@@ -921,7 +1019,7 @@ func _lay_ground(bg: HudBackdrop) -> void:
 	bg.rules = [field.position.y, field.end.y]
 	if not bottom:
 		# The console floats on the floor: dark glass under the log and under the dice.
-		bg.glass = [Rect2(0.0, LOG_Y - 6.0, W, LOG_H + 6.0), Rect2(0.0, DIE_Y - 12.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (DIE_Y - 12.0))]
+		bg.glass = [Rect2(0.0, LOG_Y - 6.0, W, _log_h + 6.0), Rect2(0.0, DIE_Y - 12.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (DIE_Y - 12.0))]
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
@@ -1199,12 +1297,15 @@ func _refresh(save: bool = true) -> void:
 			# A twin slot (the Gel's pair, 26 October): the left half's view takes the slot's left
 			# half and the right half's view the other, each foe its own target; a plain slot is
 			# one view across the whole.
-			var at := Vector2(_rank_x(rank, col) - SLOT_SIZE.x * 0.5, FRONT_Y if rank == 0 else BACK_Y)
+			var at := Vector2(_rank_x(rank, col) - SLOT_W * 0.5, FRONT_Y if rank == 0 else BACK_Y)
+			var half := Vector2(SLOT_W * 0.5, slot_size.y)
+			v.chip_wrap = _chip_wrap(_rank_x(rank, col))
 			if twin != null:
 				_half_sides[foe] = 0
 				_half_sides[twin] = 1
-				_lay(v, at, Vector2(SLOT_SIZE.x * 0.5, SLOT_SIZE.y))
-				_lay(tv, at + Vector2(SLOT_SIZE.x * 0.5, 0.0), Vector2(SLOT_SIZE.x * 0.5, SLOT_SIZE.y))
+				v.chip_wrap = _half_wrap()   # each half's chips over its own half, apart from its twin's
+				_lay(v, at, half)
+				_lay(tv, at + Vector2(SLOT_W * 0.5, 0.0), half)
 				tv.visible = true
 				tv.modulate = Color.WHITE
 				_fill_foe_view(tv, twin, targets, rank * sk.columns + col + 11)
@@ -1215,10 +1316,11 @@ func _refresh(save: bool = true) -> void:
 				# should not take the full unit slot when it's other half dies, only when both are
 				# vacated does it return to a full size slot"); its twin's half stands empty.
 				tv.visible = false
-				_lay(v, at + Vector2(SLOT_SIZE.x * 0.5 * int(_half_sides.get(foe, 0)), 0.0), Vector2(SLOT_SIZE.x * 0.5, SLOT_SIZE.y))
+				v.chip_wrap = _half_wrap()
+				_lay(v, at + Vector2(SLOT_W * 0.5 * int(_half_sides.get(foe, 0)), 0.0), half)
 			else:
 				tv.visible = false
-				_lay(v, at, SLOT_SIZE)
+				_lay(v, at, slot_size)
 			if massive:
 				continue
 			if foe == null and sk.corpses.has(Vector2i(rank, col)):
@@ -2811,7 +2913,7 @@ func _show_pop() -> void:
 			return
 		KeywordTip.fills = term_fills(foe)
 		Templates.self_name = Templates.self_of(foe)   # {self} names the unit open (27 November)
-		_show_details("", v, _foe_hold_lines(foe))
+		_show_details("", v, _foe_hold_lines(foe), v.drawn_top())   # over its chips, however many rows they run to
 	elif _pop.has("mech"):
 		var i: int = _pop["mech"]
 		var mv: UnitView = _mech_views[i]
@@ -3327,7 +3429,7 @@ func _drop_target_at(global_pos: Vector2):
 ## A slot's rect in global coordinates, whatever stands in it: where its views are laid (the lights
 ## stand over it, LightsLayer).
 func _slot_global_rect(rank: int, col: int) -> Rect2:
-	return get_global_transform() * Rect2(Vector2(_rank_x(rank, col) - SLOT_SIZE.x * 0.5, FRONT_Y if rank == 0 else BACK_Y), SLOT_SIZE)
+	return get_global_transform() * Rect2(Vector2(_rank_x(rank, col) - SLOT_W * 0.5, FRONT_Y if rank == 0 else BACK_Y), slot_size)
 
 
 ## The slot under a global point, a Sprite's or an empty one; null off the formation.
@@ -4713,7 +4815,7 @@ func _announce(name: String) -> void:
 	if _plaque == null:
 		return
 	var sz := _plaque.size_for(name.to_upper())
-	_plaque.position = Vector2((W - sz.x) * 0.5, BACK_Y + PLAQUE_Y * H / BASE_H)
+	_plaque.position = Vector2((W - sz.x) * 0.5, FOES_TOP + 14.0 + PLAQUE_Y * H / BASE_H)
 	_plaque.announce(name, PLAQUE_HOLD)
 	_plaque.move_to_front()
 	if _menu != null:

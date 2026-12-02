@@ -2047,7 +2047,7 @@ func test_the_eye_and_reroll_keep_off_the_grounds() -> void:
 	assert_true(glass.encloses(s._eye.get_rect()) and glass.encloses(s._switch.get_rect()), "both inside the log's glass (Ryan, 29 October: they did not fit it)")
 	var seam := s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y + SkirmishScreen.REROLL_GAP
 	assert_true(seam <= s.MECH_Y, "Reroll clear of the machines' row")
-	assert_true(s.DIE_Y >= s.LOG_Y + SkirmishScreen.LOG_H, "the dice sit under the log")
+	assert_true(s.DIE_Y >= s.LOG_Y + s._log_h, "the dice sit under the log")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -2470,7 +2470,7 @@ func test_a_twin_slot_shows_both_halves() -> void:
 	var tv: UnitView = s._twin_views[0][0]
 	assert_true(tv.visible, "the right half shows")
 	assert_eq(s._view_foe.get(tv, null), half, "its own view, its own target")
-	assert_eq(s._slot_views[0][0].size.x, SkirmishScreen.SLOT_SIZE.x * 0.5, "the left half takes half the slot")
+	assert_eq(s._slot_views[0][0].size.x, SkirmishScreen.SLOT_W * 0.5, "the left half takes half the slot")
 	# One half falls: the other keeps its half of the slot, never the whole (Ryan, 2 November: "a half
 	# unit should not take the full unit slot when it's other half dies, only when both are vacated
 	# does it return to a full size slot").
@@ -2478,11 +2478,11 @@ func test_a_twin_slot_shows_both_halves() -> void:
 	s.sk.twins.clear()
 	s._refresh(false)
 	assert_false(tv.visible, "the fallen half's view goes")
-	assert_eq(s._slot_views[0][0].size.x, SkirmishScreen.SLOT_SIZE.x * 0.5, "the survivor keeps its half")
+	assert_eq(s._slot_views[0][0].size.x, SkirmishScreen.SLOT_W * 0.5, "the survivor keeps its half")
 	assert_eq(s._home[s._slot_views[0][0]], home, "on its own side")
 	s.sk.front[0] = null
 	s._refresh(false)
-	assert_eq(s._slot_views[0][0].size.x, SkirmishScreen.SLOT_SIZE.x, "both gone: one view across the slot again")
+	assert_eq(s._slot_views[0][0].size.x, SkirmishScreen.SLOT_W, "both gone: one view across the slot again")
 	s.free()
 
 
@@ -2499,8 +2499,8 @@ func test_a_right_half_alone_keeps_the_right_of_its_slot() -> void:
 	s._refresh(false)
 	var v: UnitView = s._slot_views[0][0]
 	assert_eq(s._view_foe.get(v, null), half, "the slot's view draws the survivor")
-	assert_eq((s._home[v] as Vector2).x, left_x + SkirmishScreen.SLOT_SIZE.x * 0.5, "on the right, where it stood")
-	assert_eq(v.size.x, SkirmishScreen.SLOT_SIZE.x * 0.5, "at half a slot")
+	assert_eq((s._home[v] as Vector2).x, left_x + SkirmishScreen.SLOT_W * 0.5, "on the right, where it stood")
+	assert_eq(v.size.x, SkirmishScreen.SLOT_W * 0.5, "at half a slot")
 	var halves := SkirmishScreen.pair_halves()
 	assert_false(halves.is_empty(), "content names the pair's halves")
 	var resumed := Foe.make(str(halves.keys()[0]), 2, 1)
@@ -3002,13 +3002,14 @@ func test_undo_opens_once_the_blow_has_played_and_sits_bottom_right() -> void:
 	s.free()
 
 
-## A foe's intent arrow leaves the middle of its intent chip (Ryan, 9 November: "the lines should come
-## from the intent chip, and always from the intent chip's middle") and lands on the machine's middle,
-## and the ranks stand slightly apart, the front a little left and the back a little right ("A slight
-## offset or squeezing would fix the rest"), so one column's two foes at the machine below draw two
-## lines; the outer foes' chip rows, held on the glass, keep their gap to their neighbours' (his
-## question: "What happens to back rank enemies with a lot of chips if they're that close to the
-## right edge?").
+## A foe's intent arrow leaves its plate (Ryan, 9 November: "the lines should come from the intent chip,
+## and always from the intent chip's middle"; 24 November, the bottom centre of the drawing, the plate
+## then over it; 2 December, the plate under the drawing, so the bottom centre of the plate) and lands
+## on the top of the machine's gauges, and the ranks stand slightly apart, the front a little left and
+## the back a little right ("A slight offset or squeezing would fix the rest"), so one column's two
+## foes at the machine below draw two lines; the outer foes' chip rows, held on the glass, keep their
+## gap to their neighbours' (his question: "What happens to back rank enemies with a lot of chips if
+## they're that close to the right edge?").
 func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_apart() -> void:
 	var s := _screen()
 	for col in range(s.sk.columns):
@@ -3025,10 +3026,10 @@ func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_a
 	assert_true(start - inner_end >= 6.0 - 0.01, "the back rank's last foe's widest row keeps its gap to its neighbour's")
 	var fv := s._foe_view_for(s.sk.front[0])
 	var plate := fv.intent_rect()
-	assert_true(plate.size.x > 0.0 and plate.end.y <= fv.drawing_rect().position.y, "the intent stands above the foe, apart from its chips")
-	assert_false(fv.chip_layout().any(func(c: Array) -> bool: return str((c[1] as Array)[3]) == "intent"), "no intent among the chips under it")
 	var vis := fv.drawing_rect()
-	assert_eq(fv.intent_anchor_global(), fv.get_global_transform() * Vector2(vis.get_center().x, vis.end.y), "its line leaves the bottom centre of its drawing (Ryan, 24 November)")
+	assert_true(plate.size.x > 0.0 and plate.position.y >= vis.end.y, "the intent stands under the foe, apart from its chips (Ryan, 2 December: \"intents beneath\")")
+	assert_false(fv.chip_layout().any(func(c: Array) -> bool: return str((c[1] as Array)[3]) == "intent"), "no intent among the chips over it")
+	assert_eq(fv.intent_anchor_global(), fv.get_global_transform() * Vector2(plate.get_center().x, plate.end.y), "its line leaves the bottom centre of its plate, under its drawing")
 	s._toggle_all_arrows(true)
 	var inv := s._arrows.get_global_transform().affine_inverse()
 	var from := inv * fv.intent_anchor_global()
@@ -3039,6 +3040,46 @@ func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_a
 	assert_true(s._arrows.arrows.any(func(x: Array) -> bool: return (x[1] as Vector2).is_equal_approx(inv * top)) or s.sk.front[0].target == null, "and a line drawn ends there")
 	s._chips._process(0.0)
 	assert_true(fv.chips_apart, "the foe's chips drawn over the lines, by the chip layer")
+	s.free()
+
+
+## A Sprite's stack (Ryan, 2 December, of his thumb over a foe while a die is aimed: "health bar spans
+## the full width like it does for the Frames, chips go on top", "Intents can afford to be big, so they
+## can take up a whole row"): its chips over its gauge, each further row over the last, the gauge across
+## the view over the drawing, the drawing on its feet line and its plate under it at the form's scale.
+## The whole stack is the view, so a die dropped on its chips, its gauge or its plate lands on the foe.
+func test_a_sprites_stack_runs_chips_gauge_drawing_plate() -> void:
+	var s := _screen()
+	var foe: Foe = s.sk.front[0]
+	for id in ["ablating", "brittled", "shocked", "cryoed", "vitriol", "sapped"]:
+		Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", 2)
+	s._refresh(false)
+	var fv := s._foe_view_for(foe)
+	assert_true(fv.stacked and fv.bars_above, "stacked, its gauge across it")
+	assert_eq(fv.stack_rows, s.foe_rows, "keeping the rows of chips its glass gives it")
+	var vis := fv.drawing_rect()
+	var bars_top := fv._bars_top()
+	assert_true(bars_top + fv.bars.size() * UnitView.BAR_STEP <= vis.position.y, "the gauge over the drawing")
+	var chips := fv.chip_layout()
+	assert_true(chips.size() >= 6, "every status a chip")
+	var rows: Array = []
+	for c in chips:
+		var r: Rect2 = c[0]
+		assert_true(r.end.y <= bars_top, "every chip over the gauge")
+		if not rows.has(r.position.y):
+			rows.append(r.position.y)
+	assert_true(rows.size() >= 2, "six statuses wrap to a second row")
+	assert_eq(rows[0], rows.max(), "the first row nearest the gauge")
+	assert_eq(rows[1], rows[0] - UnitView.chip_h() - UnitView.row_gap(), "the next over it, so a row that comes never moves the rows shown")
+	assert_true(absf(vis.end.y - fv.feet_y) < 1.0, "the drawing on its feet line")
+	var plate := fv.intent_rect()
+	assert_true(plate.size.x > 0.0 and plate.position.y >= fv.feet_y and plate.end.y <= fv.size.y + 0.01, "the plate under the feet line, inside the view")
+	assert_true(absf(plate.size.y - UnitView.INTENT_H * s.foe_plate) < 0.01, "at the form's scale")
+	var room := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+	assert_true(absf(fv._silhouette().size.y - room) < 0.01, "the drawing at the size its rows were laid for")
+	var first: Rect2 = chips[0][0]
+	for p in [first.get_center(), Vector2(fv.size.x * 0.5, bars_top + 2.0), plate.get_center()]:
+		assert_eq(s._drop_target_at(fv.get_global_transform() * p), foe, "a die dropped at %s lands on the foe" % p)
 	s.free()
 
 

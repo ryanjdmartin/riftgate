@@ -225,7 +225,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls;
    entries are equally likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
-   intent plate above it: the move's kind, its blow's number and strikes, and each rider by its
+   intent plate under it: the move's kind, its blow's number and strikes, and each rider by its
    mark, a numbered one with its stacks. A blow's number counts the rallies on their way to it
    this round (Empowered, below).
 3. The player's turn: spend, lock and reroll in any order. Each spend resolves fully before

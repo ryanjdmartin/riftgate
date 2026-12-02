@@ -27,6 +27,13 @@ const FLOAT_BAR_W := 60.0
 const GAP := 10.0          # between the drawing and its gauges above or its chips below
 const FLOAT_LIFT := 16.0   # a foe's floating gauge: how far its bottom row sits above the drawing (any higher and it crowds the rank above)
 const LEADER := 16.0       # the floating gauge's leader, in x and in y; it runs onto the sprite, which is allowed
+## A Sprite's stack (Ryan, 2 December, of the thumb over a foe while a die is aimed: "Maybe sprites
+## need their chips at the top, and intents beneath? Intents can afford to be big, so they can take up
+## a whole row ... health bar spans the full width like it does for the Frames, chips go on top"):
+## its chips over a full-width gauge, the gauge over the drawing, its intent's plate under its feet.
+const STACK_CHIP_GAP := 8.0   # a stacked view's first row of chips over its gauge: a chip's wedges and its number stand past its edge, as between two rows
+const STACK_GAP := 8.0        # its gauge over the drawing
+const STACK_PLATE_GAP := 4.0  # its intent's plate under its feet line
 const PENDING_RATE := 3.2  # the one clock every pending mark breathes on, radians a second: a gauge's change and a buff on its way (a preview chip) pulse in step
 const CHIP_GAP := 6.0      # between two chips in a row
 const ROW_GAP := 4.0       # between two rows of chips
@@ -56,6 +63,9 @@ var is_enemy: bool = false
 var massive: bool = false
 var bars: Array = []              # [[value, max, Color, (pending), (points a notch), (broken), (a break point)], ...]
 var bars_above: bool = false      # true: full-width gauges above the sprite; false: floating
+var stacked: bool = false         # a Sprite's stack (STACK_CHIP_GAP): its chips over its full-width gauge (bars_above), its intent's plate under its feet line, so a finger aiming from below leaves the chips and the gauge's preview in view
+var stack_rows := 1               # the rows of chips a stacked view keeps room for over its gauge; a row past them stands higher, over what stands above it
+var intent_scale := 1.0           # a stacked view's plate drawn this much larger ("Intents can afford to be big")
 var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Sustained Recoil); empty for none
 var sprite_density := 1.0         # a machine's render is this much larger than the frame it stands for (MechView3D.density); pixel art is 1
 var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", "climb", or ""
@@ -146,7 +156,7 @@ func _init() -> void:
 ## What the view draws, to dress another as it (dress()): a foe the spend kills is stood in for by
 ## a copy of its view as it stood, its gauge ticking down a blow at a time, until its killing blow
 ## lands (Ryan, 2 November: "damage needs to be timed to the animation across the board").
-const LOOK := ["display_name", "is_enemy", "massive", "bars", "bars_above", "store", "sprite_density",
+const LOOK := ["display_name", "is_enemy", "massive", "bars", "bars_above", "stacked", "stack_rows", "intent_scale", "store", "sprite_density",
 	"intent_kind", "intent_value", "intent_note", "intent_riders", "intent", "intent_dim", "intent_pending", "statuses", "chip_wrap",
 	"sprite", "pixel_snap", "used_override", "breathe", "flip_h", "breathe_phase", "ground_shadow", "feet_y",
 	"hover", "sprite_at", "ground_at", "shadow_rx", "shadow_ratio", "empty_pad", "size", "texture_filter"]
@@ -183,7 +193,33 @@ func _store_step() -> float:
 
 ## The top of the stack of gauges above the drawing.
 func _bars_top() -> float:
-	return _visible().position.y - GAP - bars.size() * BAR_STEP - _store_step()
+	return _visible().position.y - _bar_gap() - bars.size() * BAR_STEP - _store_step()
+
+
+## The gap between the drawing and the gauges over it.
+func _bar_gap() -> float:
+	return STACK_GAP if stacked else GAP
+
+
+## A stacked view's height over its feet line: `rows` rows of chips, their gap, `bars_n` gauges,
+## their gap and a drawing `draw_h` tall (the skirmish's rows are laid by it, SkirmishScreen._lay_rows).
+static func stack_above(rows: int, draw_h: float, bars_n: int = 1) -> float:
+	return rows * chip_h() + maxi(0, rows - 1) * row_gap() + STACK_CHIP_GAP + bars_n * BAR_STEP + STACK_GAP + draw_h
+
+
+## And under it: its plate's gap and its plate, `scale` times its own size.
+static func stack_below(scale: float) -> float:
+	return STACK_PLATE_GAP + INTENT_H * scale
+
+
+## The band the drawing has in the view, (top, bottom): from under the gauges over it to over the
+## chip row under it; a stacked view's from under its chips and its gauge to its feet line, its plate
+## under that.
+func _drawing_room() -> Vector2:
+	if stacked:
+		var top := stack_above(stack_rows, 0.0, maxi(1, bars.size())) + _store_step()
+		return Vector2(top, feet_y if feet_y >= 0.0 else size.y - stack_below(intent_scale))
+	return Vector2(_bars_height() + 2.0, size.y - STATUS_H)
 
 
 func _scale() -> float:
@@ -191,19 +227,23 @@ func _scale() -> float:
 		return 1.0
 	if sprite_at.size.x > 0.0:
 		return sprite_at.size.x / maxf(1.0, _sprite_size().x)
-	var top := _bars_height() + 2.0
-	var avail := size.y - top - STATUS_H
+	var room := _drawing_room()
+	var avail := room.y - room.x
 	var ts := _sprite_size()
 	if pixel_snap:
-		# A foe's sprite pixel lands on a whole number of device pixels (decided 9 October,
-		# with the 72x96 frame): on the 1080 phone, two; a denser glass may take three and
-		# draw a little larger, the design's 720 one. Scaling by whole design pixels instead
-		# put a 72-wide sprite at 1.5 device pixels a pixel, which the nearest filter draws
-		# unevenly.
-		var d := _device_scale()
-		var k := maxf(1.0, floorf(minf(size.x * d / ts.x, avail * d / ts.y)))
-		return k / d
+		return snap_scale(ts, Vector2(size.x, avail), _device_scale())
 	return maxf(1.0, floorf(minf(size.x / ts.x, avail / ts.y)))
+
+
+## The scale pixel art `frame` big draws at in `room` (design pixels) on a glass of `d` device pixels a
+## design pixel: a sprite pixel on a whole number of device pixels, the most that fit, never under one
+## (decided 9 October, with the 72x96 frame): on the 1080 phone, two; a denser glass may take three
+## and draw a little larger, the design's 720 one. Scaling by whole design pixels instead put a
+## 72-wide sprite at 1.5 device pixels a pixel, which the nearest filter draws unevenly. The skirmish
+## lays its ranks by it too (SkirmishScreen._lay_rows), so a hair under a whole number counts as it.
+static func snap_scale(frame: Vector2, room: Vector2, d: float) -> float:
+	var k := maxf(1.0, floorf(minf(room.x * d / frame.x, room.y * d / frame.y) + 0.001))
+	return k / d
 
 
 ## Device pixels per local pixel: the canvas and the window's stretch together; 1 off the
@@ -236,8 +276,9 @@ func sprite_frame() -> Rect2:
 ## The whole sprite frame, centred in the sprite area so units of different heights line up
 ## on their middles. Gauges and chips hug the drawing inside the frame, not the frame.
 func _silhouette() -> Rect2:
-	var top := (_bars_height() + 2.0) if sprite != null else size.y * 0.12 + _bars_height()
-	var avail := size.y - top - STATUS_H
+	var room := _drawing_room()
+	var top := room.x if sprite != null or stacked else size.y * 0.12 + _bars_height()
+	var avail := room.y - top
 	if sprite != null:
 		if sprite_at.size.x > 0.0:
 			return sprite_at
@@ -264,8 +305,13 @@ func drawn_top() -> float:
 	var vis := _visible()
 	if bars.is_empty() or dead:
 		return vis.position.y
+	if stacked:
+		var top := _bars_top()
+		for c in chip_layout():
+			top = minf(top, (c[0] as Rect2).position.y)
+		return top
 	if bars_above:
-		return vis.position.y - GAP - bars.size() * BAR_STEP - _store_step()
+		return _bars_top()
 	return vis.position.y - FLOAT_LIFT
 
 
@@ -656,7 +702,7 @@ func _draw() -> void:
 			# Full-width gauges stacked above the drawing: hull, shield, heat.
 			var bx := size.x * 0.1
 			var bw := size.x * 0.8
-			var y := vis.position.y - GAP - bars.size() * BAR_STEP - _store_step()
+			var y := _bars_top()
 			for b in bars:
 				_gauge(Rect2(bx, y, bw, BAR_H), b)
 				y += BAR_STEP
@@ -693,12 +739,12 @@ func _draw() -> void:
 	_draw_spend(mono)
 
 
-## The chips under the drawing, the statuses, centred in rows that wrap at the view's width
+## The chips round the drawing, the statuses, centred in rows that wrap at the view's width
 ## (Ryan, 2 November: "chips can go off the sides of the screen if there are too many ... Need
-## to wrap rows"), each row kept on the screen (chip_layout); the intent's plate above it. Drawn
-## on `ci` in the view's own space: the view itself, or a ChipLayer's plate over the intent lines
-## when `chips_apart` (Ryan, 24 November: the lines run "under the chips layer but over the sprite
-## layer").
+## to wrap rows"), each row kept on the screen (chip_layout); the intent's plate apart from them
+## (intent_rect), drawn at its scale. Drawn on `ci` in the view's own space: the view itself, or a
+## ChipLayer's plate over the intent lines when `chips_apart` (Ryan, 24 November: the lines run
+## "under the chips layer but over the sprite layer").
 func draw_chips(ci: CanvasItem) -> void:
 	if dead:
 		return
@@ -719,16 +765,22 @@ func draw_chips(ci: CanvasItem) -> void:
 		# A number the die in hand changes pulses on the coming chips' clock, its plate steady under
 		# it, so it reads as the preview's by its motion, never by a hue.
 		var pulse := 0.3 + 0.7 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)) if intent_pending else 1.0
-		draw_intent(ci, ir, ich, mono, txt, pulse)
+		var k := ir.size.y / INTENT_H   # the plate's scale: drawn at its own size through the canvas's
+		if not is_equal_approx(k, 1.0):
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+		draw_intent(ci, Rect2(ir.position / k, ir.size / k), ich, mono, txt, pulse)
+		if not is_equal_approx(k, 1.0):
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if locking:
 			# The lock: bracket corners collapsing onto the plate, fading as they land.
 			Hud.brackets(ci, ir.grow(3.0 + 18.0 * (1.0 - acq)), 10.0, Color(ich[2], 1.0 - acq * 0.7), 2.0)
 
 
-## The chips under the drawing as they lay out, in order: [[Rect2 in the view, the chip], ...]: rows
-## that wrap at `chip_wrap` (the view's width when none), each centred under the view and held on
-## the screen, the first row just under the drawing. Empty for a dead unit or one with no chips. The
-## intent stands apart, above the drawing (intent_rect).
+## The chips as they lay out, in order: [[Rect2 in the view, the chip], ...]: rows that wrap at
+## `chip_wrap` (the view's width when none), each centred on the view and held on the screen, the
+## first row just under the drawing, or over a stacked view's gauge with each further row over the
+## last, so a row that comes never moves the rows already shown. Empty for a dead unit or one with no
+## chips. The intent stands apart (intent_rect).
 func chip_layout() -> Array:
 	var out: Array = []
 	if dead:
@@ -746,8 +798,12 @@ func chip_layout() -> Array:
 	var rows := chip_rows(widths, chip_wrap if chip_wrap > 0.0 else size.x)
 	var span := _screen_span()
 	var h := chip_h()
+	var step := h + row_gap()
 	var cy := minf(_visible().end.y + GAP, size.y - 2.0) + h * 0.5
 	cy = minf(cy, size.y - h * 0.5 - 1.0)
+	if stacked:
+		cy = (_bars_top() if not bars.is_empty() else _visible().position.y) - STACK_CHIP_GAP - h * 0.5
+		step = -step
 	for row in rows:
 		var total := 0.0
 		for i in row:
@@ -758,7 +814,7 @@ func chip_layout() -> Array:
 		for i in row:
 			out.append([Rect2(x, cy - h * 0.5, widths[i], h), chips[i]])
 			x += widths[i] + CHIP_GAP
-		cy += h + row_gap()
+		cy += step
 	return out
 
 
@@ -777,15 +833,22 @@ func intent_chip() -> Array:
 	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", Palette.ENEMY if is_enemy else Palette.HUD, "intent", intent_riders]
 
 
-## The intent's plate in the view: over the drawing, left of the floating gauge, its bottom level
-## with the gauge's lowest bar, held on the screen; an empty rect for a dead unit or one showing no
-## intent.
+## The intent's plate in the view, as drawn: over the drawing, left of the floating gauge, its bottom
+## level with the gauge's lowest bar, held on the screen; a stacked view's under its feet line,
+## `intent_scale` times its own size, centred under the drawing and held on the screen, so a rank's
+## plates stand in one row whatever each drawing's height (Ryan, 2 December: "Intents can afford to be
+## big, so they can take up a whole row"). An empty rect for a dead unit or one showing no intent.
 func intent_rect() -> Rect2:
 	if dead or intent_kind.is_empty():
 		return Rect2()
 	var w := chip_width(Hud.mono(), intent_chip())
 	var vis := _visible()
 	var span := _screen_span()
+	if stacked:
+		var sw := w * intent_scale
+		var sx := clampf(floorf(vis.get_center().x - sw * 0.5), span.x, maxf(span.x, span.y - sw))
+		var foot := feet_y if feet_y >= 0.0 else vis.end.y
+		return Rect2(sx, foot + STACK_PLATE_GAP, sw, INTENT_H * intent_scale)
 	var x := floorf(vis.get_center().x - w * 0.5)
 	if not bars.is_empty() and not bars_above:
 		x = minf(x, _float_x() - 6.0 - w)   # clear of the floating gauge at the drawing's top-right, its pointer still on the drawing
@@ -802,8 +865,13 @@ func _float_x() -> float:
 
 ## Where a foe's intent line leaves it: the bottom centre of its drawing (Ryan, 24 November: "The
 ## intent lines should originate from the bottom center of the enemy sprite"), the plate standing
-## above it.
+## above it; a stacked view's plate stands under its drawing (2 December), so its line leaves the
+## plate's bottom centre, running on from under the plate where it ran from under the drawing.
 func intent_anchor_global() -> Vector2:
+	if stacked:
+		var ir := intent_rect()
+		if ir.size.x > 0.0:
+			return get_global_transform() * Vector2(ir.get_center().x, ir.end.y)
 	var vis := _visible()
 	return get_global_transform() * Vector2(vis.get_center().x, vis.end.y)
 
