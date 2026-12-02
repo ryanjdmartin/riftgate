@@ -135,3 +135,14 @@ func test_a_sum_counts_every_stack_the_largest_takes_one_and_the_first_rule_stan
 	assert_eq(int(Effects.forge_rule(u).get("value", 0)), 8, "the first rule is the shortest-lived grant's, the fight's before the loadout's")
 	assert_false(Effects.any_of(u, "static", "forge", null, null, {"value": 9}), "a field held to a value nothing carries")
 	assert_true(Effects.any_of(u, "static", "forge", null, null, {"value": 8.0}), "a number read as a number, a save's float beside the engine's int")
+
+
+## A status's shown name is the vocabulary's, or the engine's own where content names none
+## (Swallowing), or the caller's word, or the id: one lookup, no second call (the engine's own
+## fallback called the lookup again until 2 December, a stack overflow the suite's error check
+## could not catch, since the check overflowed with it).
+func test_a_status_name_falls_back_to_the_engines_own_without_calling_itself() -> void:
+	assert_eq(Effects.status_name("swallowing"), "Swallowing", "the engine's own name where the vocabulary has none")
+	assert_eq(Effects.status_name("no_such_status"), "no_such_status", "the id where nothing names it")
+	assert_eq(Effects.status_name("no_such_status", "?"), "?", "or the caller's word")
+	assert_eq(Effects.status_name("brittled_mech"), Effects.status_name("brittled"), "a Frame's twin by its Sprite twin's entry")

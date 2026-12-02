@@ -700,7 +700,7 @@ static func status_name(id: String, unknown = null) -> String:
 	if voc.has(key):
 		return str(voc[key].get("name", id))
 	if STATUS.has(id) and STATUS[id].has("name"):
-		return str(status_name(id))
+		return str(STATUS[id]["name"])   # the engine's own (it called itself here until 2 December, a stack overflow the suite's error check could not catch)
 	return id if unknown == null else str(unknown)
 ## Every status tagged `tag`, in the table's order: the lists below, each a membership the table
 ## itself names, so a new status joins one by its tag and never by a list edit.
