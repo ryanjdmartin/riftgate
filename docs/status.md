@@ -652,8 +652,9 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   byte for byte first; a publish not built on the live version is refused, so a merge's base
   is the live page's own file): every row main's lines had written since (the Megatherium's
   and its readings, the White Rhino's branches, the Empowered fold and the Ability row, the
-  audit's passes, Minerva's roster). The file is at v0.707 since, unpublished: Aftershock's tip in
-  the statuses table, put to the standard on his word, and the Megatherium's names. An agent can read the live page and publish in its own context, which
+  audit's passes, Minerva's roster). The file is at v0.708 since, unpublished: Aftershock's tip in
+  the statuses table, put to the standard on his word, the Megatherium's names, and the makers'
+  science registers (2 December). An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of
