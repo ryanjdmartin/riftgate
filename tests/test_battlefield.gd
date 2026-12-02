@@ -660,7 +660,13 @@ func test_a_hunter_picks_its_prey_by_its_caveat_and_keeps_it() -> void:
 	weak.hull = 200
 	assert_eq(f.pick_prey(sq), weak, "still the Kite, now the strongest")
 	f.units.erase(weak)
-	assert_eq(f.pick_prey(sq), mid, "the prey gone, it picks again: the weakest left")
+	assert_eq(f.pick_prey(sq), null, "the prey gone, it picks nothing this round (Ryan, 2 December: wrecked and advanced on in one round is a double punishment)")
+	assert_eq(sq.prey, Unit.PREY_FELL, "and holds its ground until the enemy turn has played")
+	var held := sq.pos
+	f.enemy_turn()
+	assert_eq(sq.pos, held, "it did not move that enemy turn")
+	assert_eq(sq.prey, 0, "the round played, it is free to pick")
+	assert_eq(f.pick_prey(sq), mid, "and picks again as the next turn opens: the weakest left")
 	# A machine whose passive says never_hunted (the Prairie Dog's) is never picked.
 	var f2 := _field(7, 14)
 	var sq2 := f2.add_unit(Unit.pack(1, "brutes", _o(3, 2), "peak", 3))

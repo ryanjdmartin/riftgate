@@ -1525,6 +1525,44 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_false(b.end_turn().is_empty(), "the turn may end now")
 
 
+## A hunter whose prey is wrecked takes a fresh hunter's cadence (Ryan, 2 December: "getting
+## wrecked, and getting advanced on in the same round (regardless of when it is), is a double
+## punishment"; a hunter out of the rift moves no sooner): it holds its ground through the enemy
+## turn its prey fell in, no new prey and no lock declared, turns on a machine as the next turn
+## opens, declared then, and walks the turn after. Until 2 December it picked again at the next
+## preview and walked on the new machine the same round.
+func test_a_hunter_whose_prey_fell_holds_a_turn_and_turns_on_a_machine_as_the_next_opens() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var hunter: Unit = b.field.packs()[0]
+	hunter.behaviour = "hunt"
+	hunter.hunts = "nearest"
+	hunter.movespeed = 2
+	hunter.pos = b.field.landing(hunter, Hex.offset_to_axial(Hex.axial_to_offset(m.pos).x, Hex.axial_to_offset(m.pos).y - 5))
+	hunter.prey = m.id
+	b._new_turn()
+	assert_eq(b.field.pick_prey(hunter), m, "its prey while it stands")
+	b.take_locks()
+	# Its prey is wrecked mid-turn, as a fight leaves it (Battlefield.apply_skirmish_result).
+	b.field.units.erase(m)
+	b.field.wrecks.append(m)
+	var walks := b.field.plan_walks()
+	var w: Battlefield.Walk = walks[hunter.id]
+	assert_eq(w.end, hunter.pos, "the preview shows it holding its ground")
+	assert_eq(w.prey, 0, "with no prey")
+	assert_true(b.take_locks().is_empty(), "and no lock is declared this turn")
+	var held := hunter.pos
+	assert_false(b.end_turn().is_empty(), "the turn ends")
+	assert_eq(hunter.pos, held, "it did not move in the enemy turn its prey fell in")
+	var locks := b.take_locks()
+	assert_eq(locks.size(), 1, "as the next turn opens it turns on a machine, declared then")
+	assert_eq(locks[0], [hunter, m2], "the one machine left")
+	assert_eq(hunter.prey, m2.id, "locked")
+	assert_false(b.end_turn().is_empty(), "the next turn ends")
+	assert_true(hunter.pos != held, "and it walks the turn after")
+
+
 ## One hunter a machine (Ryan, 8 November): two hunters set on one machine never both catch it;
 ## the second takes the next machine, its own catch a fight of its own.
 func test_two_hunters_take_two_machines_and_each_catch_is_its_own_fight() -> void:

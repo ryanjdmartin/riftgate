@@ -2113,7 +2113,10 @@ a stat.
   and the bar's name; the whole wall is the target, so no line plugs it.
 - **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, flimsiest, sturdiest or slowest; never
   the Prairie Dog, never a machine another hunter already hunts), keep it while it stands, and
-  walk to stand beside it; a hunter that finds every machine hunted pushes for the wall
+  walk to stand beside it. A hunter whose prey falls holds its ground through the enemy turn of
+  the round it fell in, turns on a new machine as the next turn opens (declared then) and walks
+  the turn after, as a hunter fresh from the rift does, so a squad is never wrecked and advanced
+  on in one round. A hunter that finds every machine hunted pushes for the wall
   as a pusher does until one is free, and turns on it then (the log says so). One hunter a
   machine, so a machine is never caught twice at once. The machine a
   hunter comes for wears a tag by it, a plate a hunter with the hunter's picture and a target,

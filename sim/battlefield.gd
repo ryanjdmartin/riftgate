@@ -464,9 +464,20 @@ func _search(u: Unit, from: Vector2i, budget: int, blocked: Dictionary = {}) -> 
 ## says never_hunted (the Prairie Dog, bible section 7) is never picked. Null when there is
 ## nothing to hunt.
 func pick_prey(sq: Unit) -> Unit:
+	if sq.prey == Unit.PREY_FELL:
+		return null   # its prey fell this round: nothing until the enemy turn has played (enemy_turn)
 	var current := unit_by_id(sq.prey)
 	if current != null and current.is_player() and not current.is_static():
 		return current
+	if sq.prey > 0:
+		# Its prey has fallen. It takes a fresh hunter's cadence (Ryan, 2 December: "getting
+		# wrecked, and getting advanced on in the same round (regardless of when it is), is a
+		# double punishment"; a hunter out of the rift moves no sooner): it holds its ground
+		# through this round's enemy turn, turns on a machine as the next turn opens, declared
+		# then, and walks the turn after. Until 2 December it picked again at the next preview and
+		# walked on the new machine the same round.
+		sq.prey = Unit.PREY_FELL
+		return null
 	var best := would_hunt(sq)
 	# One hunter a machine (Ryan, 8 November): with every machine hunted already it pushes for the
 	# wall instead, and turns on a machine once one is free, which the log says.
@@ -640,8 +651,8 @@ func _distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 ## One pack's walk. The boss holds its hex in front of the rift and never walks (Battle.boss_home;
 ## its patrol of 22 September, a hex a turn within two of the rift, went on 10 November: Ryan, "I
 ## feel like the boss no longer should patrol"). A hunter heads for the nearest hex it
-## can reach that puts its prey within the engage range, or as near as it gets. A pusher heads
-## for its wall segment on the gate's apron row. It walks as far as its move goes, through every
+## can reach that puts its prey within the engage range, or as near as it gets; one whose prey
+## fell this round holds its ground. A pusher heads for its wall segment on the gate's apron row. It walks as far as its move goes, through every
 ## other unit (10 November), never ending on another unit's hex. A pusher with no way to the gate
 ## waits, and the map says so.
 func _walk(sq: Unit, blocked: Dictionary) -> Walk:
@@ -650,6 +661,8 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	if sq.is_boss:
 		return w
 	var prey: Unit = pick_prey(sq) if sq.behaviour == "hunt" else null
+	if sq.behaviour == "hunt" and sq.prey == Unit.PREY_FELL:
+		return w   # its prey fell this round: it holds its ground (pick_prey)
 	var found := _walk_search(sq, blocked)
 	var dist: Dictionary = found[0]
 	var prev: Dictionary = found[1]
@@ -816,6 +829,9 @@ func enemy_turn() -> Dictionary:
 			var prey := unit_by_id(w.catches)
 			if prey != null:
 				log.append(Templates.say("log.catches", {"name": sq.display_name, "target": prey.display_name}))
+	for sq in packs():
+		if sq.prey == Unit.PREY_FELL:
+			sq.prey = 0   # the round its prey fell in has played: it picks again as the next turn opens (pick_prey)
 	return walks
 
 
