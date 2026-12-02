@@ -810,7 +810,7 @@
    "tier": 3,
    "design": {
     "fantasy": "Ryan's H-tank, his pitch of 15 October: \"A gargantuan, true H-tank with 4 separate tracks. Two massive double-barreled turrets, one in front, one behind, the chassis between the rear two treads higher so the rear turret rises above the front turret, armoured panels above the treads, gimbaled hardpoint mounts on each of them.\" Its look is the fourth look round on his notes (docs/looks/minerva_siege4.png): his B, the mounts on the tread covers' centrelines, the front treads tight to the hull, the rear mounts and treads forward, and the barrels raised for the lights. Minerva's treaded tier-three capstone. Named on 1 December, his picks (\"Megatherium, the super heavy one, siege hammers\"): the giant ground sloth, the slowest machine in the game named for a sloth, and the designation the session's he took; \"the siege battery\" was its working label.",
-    "niche": "Power from every roll of its die and every buff it gains, two Charges, and one Integrated gun whose form is the level of the Charges it holds, every one spent as it fires (his calls of 29 and 30 November): the Penetrate shot between Charges, Disrupt and Sap at one, the lights at two. So the choice is when to fire, and the squad's buffs on it load it (\"Commits a die can change to \\\"Buffed:\\\"\"). Its stock buff, the Shoring Jack, lets it buff itself for Power. Its Power is his pick of 1 December on the sim's ballpark, a Power a roll, two a buff and five a Charge (\"lets go with 2 a buff and 5 for a charge\"; docs/measurements.md); every other number is a placeholder."
+    "niche": "Power from every roll of its die and every buff it gains, two Charges, and one Integrated gun whose form is the level of the Charges it holds, every one spent as it fires (his calls of 29 and 30 November): the Penetrate shot between Charges, Disrupt and Sap at one, the lights at two. So the choice is when to fire, and the squad's buffs on it load it (\"Commits a die can change to \\\"Buffed:\\\"\"). Its stock buff, the Shoring Jack, lets it buff itself for Power. Its Power is cold fusion's, the Cold Fusion Accumulator, his of 2 December (\"Cold fusion?\"; \"Cold Fusion Accumulator for the passive\"). Its Power is his pick of 1 December on the sim's ballpark, a Power a roll, two a buff and five a Charge (\"lets go with 2 a buff and 5 for a charge\"; docs/measurements.md); every other number is a placeholder."
    },
    "codex": "",
    "hull": 52,
@@ -834,8 +834,8 @@
     "shoring_jack"
    ],
    "passive": {
-    "id": "siege_accumulator",
-    "name": "Siege Accumulator",
+    "id": "cold_fusion_accumulator",
+    "name": "Cold Fusion Accumulator",
     "description": "Roll: Gain 1 Power.\nBuffed: Gain 2 Power.",
     "effects": [
      {

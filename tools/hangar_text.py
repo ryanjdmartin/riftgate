@@ -390,6 +390,16 @@ def content_slots():
             facts=facts, pitch=pitch, mech=canon({"face": e.get("face"), "passive": (e.get("passive") or {}).get("effects") if isinstance(e.get("passive"), dict) else None}))
         add("components.entries", e["id"], "flavour", "component_flavour", e.get("flavour", ""), e["name"], g, shown=False,
             why="no screen draws a component's flavour yet: the die's readout shows its codex alone", facts=facts, pitch=pitch)
+        face = e.get("face") if isinstance(e.get("face"), dict) else {}
+        # a piece's named forms (the Megatherium's shots by their Charges, 2 December): each the
+        # die's title while it is the form in use, the piece's own at no Charge
+        if "form_name" in face:
+            add("components.entries", e["id"], "face.form_name", "title", face.get("form_name", ""), e["name"], g, shown=shown, why=why,
+                sub="form at no Charge", facts=face_words(face))
+        for i, lv in enumerate(face.get("levels") or []):
+            if isinstance(lv, dict) and "form_name" in lv:
+                add("components.entries", e["id"], "face.levels.%d.form_name" % i, "title", lv.get("form_name", ""), e["name"], g, shown=shown,
+                    why=why, sub="form at %d Charge%s" % (i + 1, "" if i == 0 else "s"), facts=face_words(lv))
         passive_slots("components.entries", e, g, shown, why, e["name"])
 
     # Modules.

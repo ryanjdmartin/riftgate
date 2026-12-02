@@ -269,7 +269,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1655 tests, 414,078 checks, green on Godot 4.8-beta4 (1 December, the Megatherium named, beside the Text tab flagging nothing). The runner fails a run
+- Tests: 1656 tests, 414,091 checks, green on Godot 4.8-beta4 (2 December, the Megatherium's shots and passive named). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
@@ -429,7 +429,7 @@ was built for his eye is a first cut with a judge or play line in the to-do's Ry
   different gun at each level, every Charge spent as it fires: the Penetrate shot, Disrupt and Sap,
   and the lights, a wave over the slots that bursts as the round ends and lays his Aftershock;
   the lights drawn over the slots, `game/skirmish/lights_layer.gd`, RIFTGATE_LIGHTS_DEBUG=1 to
-  judge them running; named the Megatherium on 1 December, its SP-150H Superheavy Siege Platform and Siege Hammers his picks, the gun an energy weapon on his word, its passive's name and its forms' still to come; on his
+  judge them running; named the Megatherium on 1 December, its SP-150H Superheavy Siege Platform and Siege Hammers his picks, the gun an energy weapon on his word, its passive the Cold Fusion Accumulator and its shots the Neutron Flash, the Tritium Slug and the Gamma Burst (2 December: cold fusion and its byproducts), the cannons' name still his; on his
   rulings of 1 December the burst brings the battery as it fired and its lights burst from a wreck). The Musk Ox
   and the gunship are unfinished by his own notes (the Giant Petrel is done on his word of 29 November). Four tier ones a maker (4-4-2) is his lean
   (the briefs README's Ten a maker); the six certain ones are the Honey Badger, the Skua, the
@@ -761,9 +761,9 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   byte for byte first; a publish not built on the live version is refused, so a merge's base
   is the live page's own file): every row main's lines had written since (the Megatherium's
   and its readings, the White Rhino's branches, the Empowered fold and the Ability row, the
-  audit's passes, Minerva's roster). The file is at v0.708 since, unpublished: Aftershock's tip in
+  audit's passes, Minerva's roster). The file is at v0.709 since, unpublished: Aftershock's tip in
   the statuses table, put to the standard on his word, the Megatherium's names, and the makers'
-  science registers (2 December). An agent can read the live page and publish in its own context, which
+  science registers and its passive's and shots' names (2 December). An agent can read the live page and publish in its own context, which
   spares the session's (about 45,000 characters a Read, one or two a turn). Before republishing,
   read the live page; if another session moved it, publish a three-way merge onto it row by
   row (`tools/pages/bible_merge.py`: BASE the last publish both started from, the file of

@@ -7561,11 +7561,14 @@ static func said_hit(r: Dictionary) -> String:
 	return said
 
 
-## A die entry as the log names it: its component's name (a live effect's rename where one gives
-## it), and its compact line where no component makes it (a blank, a harness's own entry).
+## A die entry as the log names it: the form in use where its piece has named forms, else its
+## component's name (a live effect's rename where one gives it), and its compact line where no
+## component makes it (a blank, a harness's own entry).
 static func entry_word(u, face: Face) -> String:
 	if face == null:
 		return ""
+	if not face.form_name.is_empty():
+		return face.form_name   # the form in use (the Megatherium's shots by their Charges)
 	var renamed := Effects.entry_name(u, face)
 	if not renamed.is_empty():
 		return renamed

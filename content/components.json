@@ -723,10 +723,11 @@
    "flavour": "",
    "design": {
     "stage": "draft",
-    "fantasy": "The Megatherium's two double-barrelled turrets, one before and one behind, its one Integrated gun (Ryan's pitch of 15 October: \"Two massive double-barreled turrets, one in front, one behind\"; 30 November: \"One integrated gun. Charge has 2 or 3 levels ... Each charge level fundamentally changes the gun and consumes all charge\"). At two Charges all four barrels fire and the lights stand over the enemy's slots (\"a series of glowing lights in a pattern over the enemy ranks (like in a Gundam anime)\"). Named the Siege Hammers on 1 December, his pick, and an energy weapon on its charge, his word the same day (\"The cannon should be an energy weapon based on the charge, so needs to reflect that\"): plasma, its flare and its blow. The forms' names are his to pick (\"The word concussion is good, but the salvo needs something more powerful or \"final\" sounding\").",
+    "fantasy": "The Megatherium's two double-barrelled turrets, one before and one behind, its one Integrated gun (Ryan's pitch of 15 October: \"Two massive double-barreled turrets, one in front, one behind\"; 30 November: \"One integrated gun. Charge has 2 or 3 levels ... Each charge level fundamentally changes the gun and consumes all charge\"). At two Charges all four barrels fire and the lights stand over the enemy's slots (\"a series of glowing lights in a pattern over the enemy ranks (like in a Gundam anime)\"). Named the Siege Hammers on 1 December, his pick, and an energy weapon on its charge, his word the same day (\"The cannon should be an energy weapon based on the charge, so needs to reflect that\"): plasma, its flare and its blow. Its power is cold fusion and its shots are named for the byproducts, his of 2 December (\"Cold fusion? And then the shots and slugs are based on byproducts?\"; \"Gamma burst is salvo, tritium slug for the concussion, neutron flash for the basic\"): the Neutron Flash at no Charge, the Tritium Slug at one, the Gamma Burst at two. The cannons' name is his to settle still (\"Not sure about the cannons\").",
     "niche": "A different gun at each level, each a weapon with its own heat and no cooldown (his calls of 30 November): at no Charge the Penetrate shot, a Sprite and the one behind it, the form between Charges; at one, Disrupt and Sap on one Sprite, a little lighter (\"Lets just go Disrupt and Sap, and I would actually set its damage slightly lower than charge 0. If disrupt+sap aren't enough value, we can go Sap 3\"); at two, the lights, a wave over the slots, front-back or back-front, the one holding the slot aimed at, each bursting as the round ends for 6 with Spread 2 and Penetrate 2, every Sprite hit gaining 1 Aftershock a hit (\"Lets try 6 center, 2 on the splash\"). Every number but his 6, 2 and Aftershock's is a placeholder: the Penetrate shot a basic gun's pace, the lights the hottest."
    },
    "face": {
+    "form_name": "Neutron Flash",
     "kind": "attack",
     "reach": "direct",
     "power": 5,
@@ -738,6 +739,7 @@
     "level_store": "power",
     "levels": [
      {
+      "form_name": "Tritium Slug",
       "kind": "attack",
       "reach": "direct",
       "power": 4,
@@ -749,6 +751,7 @@
       "heat": 4
      },
      {
+      "form_name": "Gamma Burst",
       "kind": "attack",
       "reach": "indirect",
       "power": 6,
