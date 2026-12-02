@@ -1671,11 +1671,11 @@ static func _parry_of(ms: Skirmish.MechState, f: Face) -> int:
 	return Effects.stacks_of(ms.unit, "parry") if ms != null and f != null and f.is_weapon() else 0
 
 
-## The armament its machine's offhand holds, riding the entry when it is a weapon or equipment aimed
-## at a foe (the Macaque's, 19 November): [its name, its line], empty for anything else. The die's
-## passive box and the readout's line read it.
+## The armament its machine's offhand holds, riding the entry when it is a weapon (the Macaque's;
+## Ryan, 2 December: "Any Weapon it uses gains the effect of the current offhand"): [its name, its
+## line], empty for anything else. The die's star and the readout's line read it.
 static func _offhand_of(ms: Skirmish.MechState, f: Face) -> Array:
-	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_attack() else []
+	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_weapon() else []
 
 
 ## The shield a machine's zap will pay for the weapon it shows (the Buzzard's, 18 November): its cost
@@ -2265,7 +2265,7 @@ func _mech_rows(i: int) -> Array:
 		if str(d[2]) == "cooldown":
 			continue   # a spent entry's own cooldown is no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"): its die entry says it
 		if id == "muster" or id == "offhand" or _store_bar(ms, id):
-			continue   # the offhand's form rides its die's entries, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
+			continue   # the offhand's form rides its die's weapons, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
 		if not first.has(id):
 			order.append(id)
 			first[id] = d
@@ -2576,8 +2576,8 @@ func _show_die(i: int) -> bool:
 		var bounced := _ricochets(ms, sf) if not ms.assigned else 0
 		if bounced > 0:
 			extra.append(EntryReadout.ricochet_line(bounced))
-		# The armament its offhand holds, riding a weapon or equipment aimed at a foe (the line
-		# frame's), by the star the die shows for it.
+		# The armament its offhand holds, riding a weapon (the Macaque's): its name and its line, by
+		# the star the die shows for it, the name a tap opening its tip.
 		var rides := _offhand_of(ms, sf) if not ms.assigned else []
 		if not rides.is_empty():
 			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1])))

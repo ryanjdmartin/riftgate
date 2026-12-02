@@ -159,7 +159,7 @@ const BANK_SPEED := 37.5
 const DRIFT_UNITS := 12.0     # model units a machine with a slide of 1 drifts off its path when the travel is square to its facing
 const HEFT_DEFAULT := 0.12    # seconds: the inertia of a machine whose sidecar names none (`move.heft`)
 const DAMPING := 0.7          # the joints' servos: a touch under critical, so a heavy part gives a little past its mark and settles
-const FORM_DEBUG_PERIOD := 2.5  # seconds a form is held, then let go, under RIFTGATE_SEAL_DEBUG
+const FORM_DEBUG_PERIOD := 2.5  # seconds a form is held, then let go, under RIFTGATE_SEAL_DEBUG=1 (a number of seconds past 1 in its place holds each that long)
 const RECOIL_SLIDE := 1.5       # world units a gun that only runs in and out of its port kicks back along its line on a shot
 const RECOIL_BODY := 1.2        # model units the whole machine kicks back along a gun's line when it fires from a mount on the body
 const AIM_UP := 0.22            # seconds a machine takes to turn onto its target before it fires (aim), the blow and its sound waiting on it (Ryan, 2 November: "make sure that the turns or aims happen before the sound effects"),
@@ -222,6 +222,8 @@ var _form_slide: Dictionary = {}   # joint -> world-unit slide the forms add
 var _form_body_rot := Vector3.ZERO   # degrees (pitch, yaw, roll) the forms add to the body (the seal's hunker)
 var _form_body_slide := Vector3.ZERO
 var form_debug: bool = false       # RIFTGATE_SEAL_DEBUG: every form held and let go in turn, to judge running (forms that release each other one at a time)
+var _own_death: Dictionary = {}    # the model's own death (the sidecar's death), which a held form's own death stands in for as it is lost (kill)
+var _form_death := false           # whether the death in forms[DEATH] is a held form's own, put there by the last kill
 ## The pose a machine stands in while a form is not held (the Polar Bear's vents ajar while its shell
 ## is open; Ryan, 2 November: "When unsealed, the vents should be open, and then more open during
 ## the vent animation"): joint -> [degrees, slide] over its built rest, fading out as the form named
@@ -233,6 +235,7 @@ var ajar: Dictionary = {}
 var ajar_unless := ""
 var _ajar_span: Dictionary = {}   # joint -> [degrees, slide]: the furthest any act swings it, axis by axis
 var _form_debug_t := 0.0
+var _form_debug_period := FORM_DEBUG_PERIOD
 var debug: String = ""             # RIFTGATE_ACTS_DEBUG, read at setup
 var debug_move: bool = false       # RIFTGATE_MOVE_DEBUG: driven constantly
 var last_act: String = ""          # the act played last (never played twice running)
@@ -709,8 +712,11 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 			_move_glow.append([m, _rest_of(m)])
 	_setup_forms(side.get("forms", {}) if side.get("forms", {}) is Dictionary else {})
 	var death_pose = side.get("death", {})
+	_own_death = {}
+	_form_death = false
 	if death_pose is Dictionary and not (death_pose as Dictionary).is_empty():
-		forms[DEATH] = _form_entry(death_pose)   # held only once lost (kill), never by a status
+		_own_death = _form_entry(death_pose)
+		forms[DEATH] = _own_death   # held only once lost (kill), never by a status
 		_form_on[DEATH] = false
 		_form_t[DEATH] = 0.0
 	_setup_halos(side)
@@ -786,7 +792,9 @@ func _setup_forms(fs: Dictionary) -> void:
 	_form_rot.clear()
 	_form_slide.clear()
 	_form_debug_t = 0.0
-	form_debug = OS.get_environment("RIFTGATE_SEAL_DEBUG") == "1"
+	var seal := OS.get_environment("RIFTGATE_SEAL_DEBUG")
+	form_debug = seal == "1" or (seal.is_valid_float() and float(seal) > 1.0)
+	_form_debug_period = float(seal) if seal.is_valid_float() and float(seal) > 1.0 else FORM_DEBUG_PERIOD   # RIFTGATE_SEAL_DEBUG=6: each form held six seconds (the Macaque's stances, with their own acts)
 	for name in fs.keys():
 		forms[name] = _form_entry(fs[name])
 		_form_on[name] = false
@@ -833,9 +841,14 @@ func _form_entry(f: Dictionary) -> Dictionary:
 	var releases: Array = []   # the forms it lets go as it is held (set_form)
 	for r in f.get("releases", []):
 		releases.append(str(r))
-	return {"duration": duration, "curves": curves, "glow": glow, "glow_keys": glow_keys, "acts": own, "hang": hang, "ease": ease,
+	var entry := {"duration": duration, "curves": curves, "glow": glow, "glow_keys": glow_keys, "acts": own, "hang": hang, "ease": ease,
 		"plant": plant, "shift": {}, "topple": [], "base_duration": duration, "raw_body": (f.get("body", []) as Array).duplicate(true),
 		"releases": releases}
+	# A death of the form's own (the Macaque's stances: it takes a knee from whichever it stands in),
+	# played in place of the model's when the machine is lost holding the form (kill).
+	if f.get("death") is Dictionary and not (f["death"] as Dictionary).is_empty():
+		entry["death"] = _form_entry(f["death"])
+	return entry
 
 
 ## Hold a form or let it go: it turns in over its duration and back out the same way, from
@@ -1191,9 +1204,13 @@ func _forms_apply() -> bool:
 		if not dead:   # a lost machine's lights are its gutter's (a sealed form's lamp held at rest kept burning)
 			for g in f["glow"]:
 				_light_to(g[0], float(g[1]), 1.0 + float(g[2]) * p)
-		if t < float(f["duration"]):
+		if name == DEATH:
+			if t < float(f["duration"]):
+				for gk in f.get("glow_keys", []):
+					_light_to(gk[0], float(gk[1]), 1.0 + float(curve_at(gk[2], t)[0]))   # its keys while it turns; its gutter takes it once it lands
+		elif not dead:
 			for gk in f.get("glow_keys", []):
-				_light_to(gk[0], float(gk[1]), 1.0 + float(curve_at(gk[2], t)[0]))   # its keys while it turns; a death's gutter takes it once it lands
+				_light_to(gk[0], float(gk[1]), 1.0 + float(curve_at(gk[2], t)[0]))   # a held form's light on its keys, held with it (the Macaque's armaments, lit late in their turn)
 	return settled
 
 
@@ -1261,12 +1278,12 @@ func tick(delta: float) -> void:
 		# held one at a time, each in turn and then none; any other is held and let go with the rest.
 		var names: Array = forms.keys().filter(func(n) -> bool: return str(n) != DEATH)
 		if names.any(func(n) -> bool: return not (forms[n].get("releases", []) as Array).is_empty()):
-			var k := int(_form_debug_t / FORM_DEBUG_PERIOD) % (names.size() + 1)
+			var k := int(_form_debug_t / _form_debug_period) % (names.size() + 1)
 			for i in range(names.size()):
 				set_form(str(names[i]), i == k)
 		else:
 			for name in forms.keys():
-				set_form(name, fmod(_form_debug_t, FORM_DEBUG_PERIOD * 2.0) >= FORM_DEBUG_PERIOD)
+				set_form(name, fmod(_form_debug_t, _form_debug_period * 2.0) >= _form_debug_period)
 	if _forms_step(delta):
 		moved = true
 	# A status's spin (the capacitor while Spun Up) and the count displays run on their own
@@ -1849,6 +1866,7 @@ func kill() -> void:
 	_gutter_end = GUTTER
 	_death_lift = 0.0
 	_impact = -1.0
+	_pick_death()
 	if forms.has(DEATH):
 		# Its own death in place of the slump, worked out first (a death that tips past its pose lands
 		# later, _topple_death): its limp joints where it will lie, its lowest point held on the floor
@@ -1876,6 +1894,29 @@ func kill() -> void:
 		collapse_floor = 0.0
 	else:
 		_collapse = 0.0
+
+
+## The death it falls with: the own death of a form it holds (a stance's: from the pose that form holds,
+## its tracks added to it as any death's are to the forms held as it is lost), else the one it has, the
+## model's own (put back where a held form's stood in for it last time) or none and the slump.
+func _pick_death() -> void:
+	var pick := {}
+	for name in forms.keys():
+		if name != DEATH and bool(_form_on[name]) and (forms[name] as Dictionary).has("death"):
+			pick = forms[name]["death"]
+	if pick.is_empty() and not _form_death:
+		return
+	_form_death = not pick.is_empty()
+	if pick.is_empty():
+		pick = _own_death
+	if pick.is_empty():
+		forms.erase(DEATH)
+		_form_on.erase(DEATH)
+		_form_t.erase(DEATH)
+		return
+	forms[DEATH] = pick
+	_form_on[DEATH] = false
+	_form_t[DEATH] = 0.0
 
 
 func revive() -> void:
@@ -1915,7 +1956,15 @@ func _settle_death() -> void:
 	f.erase("topple_angle")
 	f["duration"] = float(f.get("base_duration", f["duration"]))
 	# Worked on the pose it will end in: what an act, a jolt, an aim or the walk's body still adds at the
-	# kill eases out as it falls, so none of it is read (a kill mid-act had tipped poses that rest).
+	# kill eases out as it falls, so none of it is read (a kill mid-act had tipped poses that rest), and a
+	# form still turning (a stance changing as it is lost) goes on to the end of its turn, so it is read there.
+	var turning := {}
+	for name in forms.keys():
+		var want := float(forms[name]["duration"]) if bool(_form_on[name]) else 0.0
+		if name != DEATH and float(_form_t[name]) != want:
+			turning[name] = _form_t[name]
+			_form_t[name] = want
+	_forms_apply()
 	var kept := [_act_rot, _act_slide, _strikes, _aim, _body_act_rot, _body_act_slide, _body_move_rot, _body_move_slide]
 	_act_rot = {}
 	_act_slide = {}
@@ -1938,6 +1987,9 @@ func _settle_death() -> void:
 	_body_act_slide = kept[5]
 	_body_move_rot = kept[6]
 	_body_move_slide = kept[7]
+	for name in turning:
+		_form_t[name] = turning[name]
+	_forms_apply()
 	_pose()
 
 

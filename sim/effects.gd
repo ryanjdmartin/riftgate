@@ -655,11 +655,13 @@ const STATUS := {
 	"essence_flare": {"id": "essence_flare", "stacking": "renew", "single": true, "decay": "none",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "hold_all", "value": "overcharged"}]},
 	# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"; "It cycles after a
-	# spend"; "remove the manual weapon cycle"): the form its offhand holds, the machine's own Ability.
-	# The fight opens on its passive's first form and every spend of a weapon or equipment at a foe
-	# turns it to the next (Skirmish._turn_offhand). A form is content's, an `offhand` effect on the
-	# passive with its name, its line and its riders, so the chip a fight shows is built from it
-	# (hold_form): this entry is the shape every form's chip takes, its name and line the form's own.
+	# spend"; "remove the manual weapon cycle"): the form its offhand holds, the machine's own Ability,
+	# named by no term since 2 December (the passive's text names each form, a tap on a form's name
+	# its tip; the die shows the form on each weapon). The fight opens on its passive's first form,
+	# the form rides the machine's weapons alone, and every weapon used turns it to the next (2
+	# December: "weapon only", so a debuff keeps the form up; Skirmish._turn_offhand). A form is
+	# content's, an `offhand` effect on the passive with its name, its line and its riders
+	# (hold_form): this entry is the shape every held form takes.
 	"offhand": {"id": "offhand", "decay": "none", "stacking": "renew",
 		"tags": ["ability", "form"], "effects": []},
 	# The Aile Booster's buffs (Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach";
@@ -2077,28 +2079,42 @@ static func offhand_forms(u) -> Array:
 	return out
 
 
-## The machine's offhand takes `form` up (one of offhand_forms): its chip, an Ability under the
-## form's name and line, carrying the form's riders as its own effects, which the pipeline reads as
+## The machine's offhand takes `form` up (one of offhand_forms): an Ability under the form's name
+## and line, on no chip, carrying the form's riders as its own effects, which the pipeline reads as
 ## it reads any status's (side_strike, strike_again, self_status, grant_keyword), until the next
-## form takes its place. A fight's: it goes when the fight ends.
+## form takes its place, each held to the machine's weapons (weapon_only; Ryan, 2 December: "I
+## think weapon only"). A fight's: it goes when the fight ends.
 static func hold_form(u, form: Dictionary) -> Modifier:
 	var def: Dictionary = STATUS["offhand"]
 	u.modifiers = u.modifiers.filter(func(m) -> bool: return m.id != "offhand")
-	var riders = form.get("riders", [])
+	var riders: Array = []
+	for r in (form.get("riders", []) if form.get("riders") is Array else []):
+		if r is Dictionary:
+			var held: Dictionary = (r as Dictionary).duplicate(true)
+			held["weapon_only"] = true
+			riders.append(held)
 	var m := make({"id": "offhand", "name": str(form.get("name", status_name("offhand"))), "description": str(form.get("description", "")),
-		"tags": def["tags"], "effects": (riders as Array).duplicate(true) if riders is Array else []}, SKIRMISH, "offhand:" + str(form.get("slot", form.get("id", ""))))
+		"tags": def["tags"], "effects": riders}, SKIRMISH, "offhand:" + str(form.get("slot", form.get("id", ""))))
 	if m == null:
 		return null
 	m.decay = DECAY_NONE
 	return grant(u, m)
 
 
-## The offhand's form up now: its chip's name, "" for a machine with none.
+## The offhand's form up now: its name (the log's), "" for a machine with none.
 static func held_form(u) -> String:
 	for m in live(u):
 		if m.id == "offhand":
 			return m.name
 	return ""
+
+
+## The offhand's form up now as the player reads it on a weapon, [its name, its line]; empty for none.
+static func held_form_line(u) -> Array:
+	for m in live(u):
+		if m.id == "offhand":
+			return [m.name, m.description]
+	return []
 
 
 ## The slot of the offhand's form up now (rifle, sword, shield: the place in its cycle a branch's
@@ -2108,14 +2124,6 @@ static func held_slot(u) -> String:
 		if m.id == "offhand":
 			return m.source.trim_prefix("offhand:")
 	return ""
-
-
-## The offhand's form up now as the player reads it, [its name, its line]; empty for none.
-static func held_form_line(u) -> Array:
-	for m in live(u):
-		if m.id == "offhand":
-			return [m.name, m.description]
-	return []
 
 
 ## What the rifle adds to every strike of an entry aimed at a foe (side_strike, static: the line
@@ -2219,7 +2227,8 @@ static func buff_rewrite(u, face: Face) -> String:
 ## ...]: what the piece prints (Face.self_statuses: the Hardlight Pulse's Hardened Light, 18
 ## November) and what a live effect adds to it (self_status, static, scoped to its piece by
 ## `entry`, its `when` honoured: the Storm Petrel's branches; on every weapon and equipment it aims
-## at a foe when it names no piece: the Macaque's offhand, its Beam Shield's Armoured 2). Each
+## at a foe when it names no piece, the Macaque's offhand on its weapons alone: its Beam Shield's
+## Armoured 2). Each
 ## status once: its stacks the most any grant says, a stack set for every foe the spend reached if
 ## any says per_foe, beside the flat stacks any `plus` says (the Beam Pavise's "Gain 1 Armoured,
 ## plus 1 Armoured for every foe struck"), and its cap the highest any names (0 for none), so a

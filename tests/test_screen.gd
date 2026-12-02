@@ -3275,27 +3275,74 @@ func test_a_spends_needles_and_a_chains_ping_land_after_its_strikes_and_fire_no_
 	s2.free()
 
 
-## The offhand's rider is a chip on the entry it rides, on the face's rail, never in the passive
-## box beside it, and the machine wears no chip for it (Ryan, 22 November: "it's ability does not
-## need to appear as a chip on the unit. The ability should appear as a chip on its die faces").
-func test_an_offhand_rides_its_entry_as_a_rail_chip_and_wears_none_on_its_machine() -> void:
-	var d := DieFaceView.new()
-	d.face = Face.attack(4)
-	d.offhand = "offhand_rifle"
-	assert_true(d.rail_tags().has("offhand"), "its rider is a chip on the entry's rail")
-	assert_false(d.passive_marks().any(func(m) -> bool: return str(m[0]) == "star"), "and nothing in the passive box")
-	assert_eq(DieFaceView.chip_glyph("offhand"), "star", "on its term's star")
-	d.free()
-	var db := ContentDB.load_default()
+## The offhand's form shows on the weapons it rides, never on its machine (Ryan, 22 November: "it's
+## ability does not need to appear as a chip on the unit. The ability should appear as a chip on
+## its die faces"; 2 December: "The weapons should still show the offhand effect on them, since the
+## passive is worded as 'weapons gain.' It was just the actual Offhand keyword that was
+## redundant"): a star on a weapon's rail and the held die's line naming the form, on weapons
+## alone; no term names the offhand, and a tap on a form's name opens its line. On a synthetic passive.
+func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_taps_open_its_line() -> void:
+	var forms := [
+		{"trigger": "static", "effect": "offhand", "id": "glimmer_rifle", "slot": "rifle", "name": "Glimmer Rifle", "description": "To the right for 2.",
+			"riders": [{"trigger": "static", "effect": "side_strike", "value": 2}]},
+		{"trigger": "static", "effect": "offhand", "id": "glimmer_sword", "slot": "sword", "name": "Glimmer Sword", "description": "Again for half.",
+			"riders": [{"trigger": "static", "effect": "strike_again", "value": 50}]},
+		{"trigger": "static", "effect": "offhand", "id": "glimmer_kite", "slot": "shield", "name": "Glimmer Kite", "description": "Armoured 2.",
+			"riders": [{"trigger": "static", "effect": "self_status", "status": "braced", "value": 2}]}]
+	var passive := {"id": "test_offhand", "name": "Test Offhand", "effects": forms,
+		"description": "{self} carries 3 offhand armaments, the Glimmer Rifle, Glimmer Sword, and Glimmer Kite."}
+	var debuff := Face.attack(0, Face.Reach.DIRECT, [Face.Keyword.BRITTLE])
+	debuff.brittle = 1
+	var u := Unit.mech(0, "Test", Vector2i.ZERO)
+	u.hull = 100
+	u.hull_max = 100
+	u.die = Die.of([Face.attack(4), debuff])
+	u.grant_passive(passive)
 	var sk := Skirmish.new(1)
-	var u := db.make_mech(db.chassis.keys()[0])
-	Effects.stack(u, Effects.STATUS["offhand"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
 	sk.add_mech(u)
 	sk.add_foes([Foe.make("revenant", 30, 0)])
+	sk.begin()
+	assert_eq(Effects.held_form(u), "Glimmer Rifle", "the fight opens on its first form")
 	var s := SkirmishScreen.new()
 	s.setup(sk)
-	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains(str(Effects.status_name("offhand")))), "the machine wears no chip for its offhand")
+	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains("Glimmer")), "the machine wears no chip for its offhand")
 	s.free()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var gun: Face = u.die.faces[0]
+	assert_eq(SkirmishScreen._offhand_of(ms, gun), ["Glimmer Rifle", "To the right for 2."], "a weapon shows the form riding it, its name and its line")
+	assert_true(SkirmishScreen._offhand_of(ms, debuff).is_empty(), "a debuff carries none: weapons alone")
+	var d := DieFaceView.new()
+	d.offhand = "Glimmer Rifle"
+	d.face = gun
+	assert_true(d.rail_tags().has("offhand"), "the weapon wears the form's star on its rail")
+	assert_eq(DieFaceView.chip_glyph("offhand"), "star", "the star, with no term behind it")
+	d.face = debuff
+	assert_false(d.rail_tags().has("offhand"), "and a debuff wears none")
+	d.free()
+	assert_eq(str(EntryReadout.offhand_line("Glimmer Rifle", "To the right for 2.")["text"]), "Glimmer Rifle: To the right for 2.", "the held die's line names the form and says its line")
+	# A form's name is a term of its own wherever text names it, its tip the form's line: what the
+	# weapon it rides gains. The forms come from content, so the passive rides a test chassis.
+	var db := ContentDB.load_default()
+	assert_false(db.vocabulary.has("offhand"), "no term stands for the offhand")
+	var c: Dictionary = (db.chassis[db.chassis.keys()[0]] as Dictionary).duplicate(true)
+	c["id"] = "test_offhand_frame"
+	c["passive"] = passive
+	c.erase("branches")
+	db.chassis["test_offhand_frame"] = c
+	Terms.reset()
+	var named := {}
+	for seg in Terms.split(str(passive["description"])):
+		for id in seg["terms"]:
+			if str(id).begins_with(Terms.FORM):
+				named[str(seg["text"])] = str(id)
+	for form in forms:
+		assert_true(named.has(str(form["name"])), "the text names %s as a term" % form["name"])
+		var e := Terms.entry(str(named.get(str(form["name"]), "")), db)
+		assert_eq(str(e["name"]), str(form["name"]), "its tip is headed by its name")
+		assert_eq(str(e["codex"]), str(form["description"]), "and says its line: %s" % form["name"])
+	db.chassis.erase("test_offhand_frame")
+	Terms.reset()
+	assert_true(Terms.split("Glimmer Rifle")[0]["terms"].is_empty(), "a form no dealt chassis carries is no term")
 
 
 ## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
