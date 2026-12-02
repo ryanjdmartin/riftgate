@@ -102,7 +102,7 @@ var _press_pos := Vector2.ZERO
 var _last_pos := Vector2.ZERO
 var _press_at := 0.0
 var _tap_due := -1.0                # when a tap waiting out the double-tap window lands; negative, none
-var _tap_hex := Vector2i(-9999, -9999)   # the hex that tap is on
+var _tap_hex := Battlefield.NO_HEX   # the hex that tap is on
 var _second := false                # this touch came inside the window on the same hex: its release is the double-tap
 var _touches: Dictionary = {}       # finger index -> position, for the pinch
 var _pinch_d := 0.0                 # the fingers' distance when the pinch last zoomed
@@ -112,7 +112,7 @@ var draft: Array = []               # the route being drawn, hexes after the mac
 var draft_land: Dictionary = {}     # a carrier's block at the draft's end (Battle.draft_landing): {"to": rider -> hex, "bad": [hexes]}; empty when it carries nobody
 var _press_unit: Unit = null        # the player's machine under the finger at press: a drag from it draws
 var _route_drag: Unit = null        # the machine whose route is being drawn, while it is
-var _draft_hex := Vector2i(-9999, -9999)   # the last hex the finger reported, so a hex is announced once
+var _draft_hex := Battlefield.NO_HEX   # the last hex the finger reported, so a hex is announced once
 
 
 func _init() -> void:
@@ -866,12 +866,12 @@ func _draw_frame(hud: Color) -> void:
 		for sy in [top, bottom]:
 			var dir := 1.0 if sy < size.y * 0.5 else -1.0
 			draw_line(Vector2(FRAME_SIDE, sy), Vector2(size.x - FRAME_SIDE, sy), fc, 2.0)
-			for row in range(map.height - BattleMap.GATE_ROWS):
+			for row in range(map.wall_row()):
 				var x := to_screen(Vector2(center(Hex.offset_to_axial(0, row)).x, 0.0)).x
 				if x < FRAME_SIDE + 30.0 or x > size.x - FRAME_SIDE - 30.0:
 					continue
 				draw_line(Vector2(x, sy), Vector2(x, sy + 10.0 * dir), fc, 2.0)
-				var label := "%02d" % (map.height - BattleMap.GATE_ROWS - row)
+				var label := "%02d" % (map.wall_row() - row)
 				var ly: float = (sy + 26.0) if dir > 0.0 else (sy - 14.0)
 				draw_string(font, Vector2(x - label_w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FRAME_FONT, fc)
 		_readout(font, Vector2(FRAME_SIDE + 8.0, top + 19.0 + 26.0), "SEC %02d // %s // RECON" % [map.map_seed % 100, BattleMap.KINDS[map.kind]["name"]], fc)
@@ -880,13 +880,13 @@ func _draw_frame(hud: Color) -> void:
 	for sx in [FRAME_SIDE, size.x - FRAME_SIDE]:
 		var dir := 1.0 if sx < size.x * 0.5 else -1.0
 		draw_line(Vector2(sx, top), Vector2(sx, bottom), fc, 2.0)
-		for row in range(map.height - BattleMap.GATE_ROWS):
+		for row in range(map.wall_row()):
 			var edge := Hex.offset_to_axial(0 if dir > 0.0 else map.width - 1, row)
 			var y := to_screen(Vector2(0, center(edge).y)).y
 			if y < top + 30.0 or y > bottom - 30.0:
 				continue   # under the readouts
 			draw_line(Vector2(sx, y), Vector2(sx + 10.0 * dir, y), fc, 2.0)
-			var label := "%02d" % (map.height - BattleMap.GATE_ROWS - row)   # counted up from the gate
+			var label := "%02d" % (map.wall_row() - row)   # counted up from the gate
 			var lx: float = (sx + 14.0) if dir > 0.0 else (sx - 14.0 - label_w)
 			draw_string(font, Vector2(lx, y + 5.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FRAME_FONT, fc)
 		for y in [top, bottom]:
@@ -905,7 +905,7 @@ func _readout(font: Font, at: Vector2, text: String, fc: Color) -> void:
 ## The hex a tap asked about (a pack, the ground): lit while its readout is up. The gate and the
 ## rift carry no bar and no selection on the map (Ryan, 9 November: "The rift and wall no longer
 ## need to show their bars, nor be selectable"): their numbers are the top bar's (TopBar).
-var inspected := Vector2i(-9999, -9999)
+var inspected := Battlefield.NO_HEX
 
 
 ## The caches lying on the field (the bible's loot rows; built 7 November). A cache's picture is
@@ -2262,7 +2262,7 @@ func _enemy_border(c: Vector2, lit: bool) -> void:
 ## machine"): a hunter's prey where the map shows it standing; a pusher's piece of the wall, the
 ## wall or gate hex beside where its way ends that lies nearest its own segment. NO_TARGET for
 ## a pack with nowhere to go.
-const NO_TARGET := Vector2i(-9999, -9999)
+const NO_TARGET := Battlefield.NO_HEX   # the one sentinel for a hex that is none
 
 func target_hex(sq: Unit, w: Battlefield.Walk) -> Vector2i:
 	var prey := field.unit_by_id(w.prey) if w.prey != 0 else null

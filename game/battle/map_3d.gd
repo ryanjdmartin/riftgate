@@ -361,7 +361,7 @@ func _chasm_material(tile: String, ripple: float = 0.0, floor_shade: float = CHA
 	return _materials[key]
 
 
-const NO_HEX := Vector2i(-99999, -99999)
+const NO_HEX := Battlefield.NO_HEX   # the one sentinel for a hex that is none; its own value until 2 December
 
 
 ## Whether a hex is a chasm: a wall of the chasms' look, sunk deep.
@@ -1644,7 +1644,7 @@ const LANE := 0.25      # the field's open ground
 
 func _dress(col: Node3D, h: Vector2i, t: int, hgt: float, rng: RandomNumberGenerator) -> float:
 	var map := field.map
-	if Hex.axial_to_offset(h).y >= map.height - BattleMap.GATE_ROWS:
+	if Hex.axial_to_offset(h).y >= map.wall_row():
 		return 0.0
 	var by_wall := false
 	var by_water := false

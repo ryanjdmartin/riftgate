@@ -565,7 +565,7 @@ func _taste(sq: Unit, m: Unit, at: Vector2i) -> int:
 			return -(m.hull + m.shield)
 		"slowest":
 			return m.movespeed
-	return _distance_from(sq, at, m)
+	return distance_from(sq, at, m)
 
 
 ## Who a hunter standing where it stands has caught (bible section 4, the fights-picked row):
@@ -667,18 +667,21 @@ func apron_hexes() -> Dictionary:
 	return _apron
 
 
-## The row before the wall, the last a pack walks to.
+## The row before the wall, the last a pack walks to (the map's).
 func apron_row() -> int:
-	return map.height - BattleMap.GATE_ROWS - 1
+	return map.apron_row()
 
 
-## Whether a hunter anchored at `at` holds `u` inside its ring: the catch's own reach, the engage range.
-func catches_at(sq: Unit, at: Vector2i, u: Unit) -> bool:
-	return u != null and _distance_from(sq, at, u) <= Unit.ENGAGE_RANGE
+## Whether a hunter anchored at `at` holds `u` inside its ring: the catch's own reach, the engage
+## range (Unit.ENGAGE_RANGE, one number for everyone; the hunters' pounce of two retired 10
+## November). The one test of a catch: the walk's, the forced fight's (in_ring) and the bot's.
+static func catches_at(sq: Unit, at: Vector2i, u: Unit) -> bool:
+	return u != null and distance_from(sq, at, u) <= Unit.ENGAGE_RANGE
 
 
-## The shortest distance from a pack anchored at `at` to a unit.
-func _distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
+## The shortest distance from a unit anchored at `at` (its footprint carried there) to another
+## unit's hexes: the one distance between units (unit_distance reads it where both stand).
+static func distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 	var best := 1 << 30
 	for o in sq.footprint:
 		for h in u.hexes():
@@ -707,12 +710,12 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	var goal := sq.pos
 	if prey != null:
 		w.prey = prey.id
-		var best_key := Vector2i(maxi(_distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
+		var best_key := Vector2i(maxi(distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
 		for h in dist.keys():
 			var hx: Vector2i = h
 			if not _landable(sq, hx, blocked):
 				continue
-			var key := Vector2i(maxi(_distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
+			var key := Vector2i(maxi(distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
 			if key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y):
 				best_key = key
 				goal = hx
@@ -763,7 +766,7 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	w.route = route   # the whole way, of which the path is the first turn's
 	w.end = walked[walked.size() - 1] if not walked.is_empty() else sq.pos
 	w.strikes = prey == null and on_apron(sq, w.end)
-	if prey != null and _distance_from(sq, w.end, prey) <= Unit.ENGAGE_RANGE:
+	if catches_at(sq, w.end, prey):
 		w.catches = prey.id
 	return w
 
@@ -818,8 +821,7 @@ func turn_ends(sq: Unit, w: Walk) -> Array[int]:
 
 ## Whether a hex is land: neither water nor a wall (a pusher's segment is a land apron hex).
 func _land(h: Vector2i) -> bool:
-	var t := int(map.terrain.get(h, BattleMap.Terrain.PLAIN))
-	return t != BattleMap.Terrain.WATER and t != BattleMap.Terrain.MOUNTAIN
+	return BattleMap.is_land_terrain(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)))
 
 
 ## Dijkstra over the horde's ground from a pack's hex: [cost, prev]. Unbounded, or inside
@@ -935,19 +937,14 @@ func _direction_index(from: Vector2i, to: Vector2i) -> int:
 	return 0
 
 
-## Whether `u` stands inside a hunter's ring: within the engage range of it (Unit.ENGAGE_RANGE, one
-## number for everyone; the hunters' pounce of two retired 10 November), a hunter's catch the one reader.
+## Whether `u` stands inside a hunter's ring where the hunter stands: catches_at from its own hex.
 static func in_ring(sq: Unit, u: Unit) -> bool:
-	return unit_distance(sq, u) <= Unit.ENGAGE_RANGE
+	return catches_at(sq, sq.pos, u)
 
 
 ## The shortest hex distance between any hex of `a` and any hex of `b`.
 static func unit_distance(a: Unit, b: Unit) -> int:
-	var best := 1 << 30
-	for x in a.hexes():
-		for y in b.hexes():
-			best = mini(best, Hex.distance(x, y))
-	return best
+	return distance_from(a, a.pos, b)
 
 ## Feed the Rift Pressure clock. A peak when it fills. Returns true on a peak.
 func tick_pressure(ticks: int) -> bool:
@@ -1555,7 +1552,7 @@ func tear_hex() -> Vector2i:
 ## Whether a tear may open on a hex: land on the field, no unit and no wreck on it, no machine
 ## beside it.
 func _tear_fits(h: Vector2i) -> bool:
-	if not map.has(h) or map.is_structure(h) or int(map.terrain[h]) == BattleMap.Terrain.WATER or int(map.terrain[h]) == BattleMap.Terrain.MOUNTAIN:
+	if not map.has(h) or map.is_structure(h) or not _land(h):
 		return false
 	return unit_at(h) == null and wreck_at(h) == null and not machine_adjacent(h)
 

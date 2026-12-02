@@ -39,7 +39,8 @@ as pips), 4 (the refusal's flash) and the wreck, the selector marks and the boar
 answer to 11, the wall's strikes shown with the round with the gauges easing (his asks of the
 day), Question 8 (the wipe as one strike on a loss display) and the hex's picture at the readout's
 title. Left of his answers: nothing. Of the structure passes, 1 and 2 are built (2 December, the
-runner's report byte-identical before and after); then the rest and the unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
+runner's report byte-identical before and after), and 3 in part the same day; then the rest and the
+unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
 after it (the behaviour trace covers the skirmish only, so the battle's proof is its tests,
 `tests/test_battle.gd`, `test_battlefield.gd`, `test_battle_screen.gd`, `test_campaign.gd`, and
 the campaign runner's whole runs).
@@ -272,6 +273,19 @@ finding alone leaves the habit to grow the next one.
    (`battle.gd:1551-1555`); the tide's schedule in `setup` beside `peak()` (`battle.gd:277-291`,
    `battlefield.gd:907-928`); `has_plan` beside `pending`; two `NO_HEX` constants and six
    spelled-out sentinels (`battle_screen.gd:337, 659`, `battle_map_view.gd:104, 114, 910, 2212`).
+   *Built in part, 2 December*: the wall's rows and the apron are the map's (`BattleMap.wall_row`,
+   `apron_row`, read by the field, the 3D map and the view's frame); land is one test
+   (`BattleMap.is_land_terrain`, for a pusher's segment, a tear's hex, a road's bed and the shapes'
+   dressing); a catch is one distance (`Battlefield.distance_from`, `catches_at`; `in_ring` and
+   `unit_distance` read it, and the walk's catch); one `NO_HEX` (the field's, aliased by the battle,
+   the view and the 3D map, and the screen's spelled-out sentinels gone); a fight spends an action
+   as `_end_action` does. Left, each a pass of its own with its reason: the four Dijkstras (the
+   field's two walk searches and the map's two path searches differ in what they avoid and
+   return); the strike share beside the menace's share (two ratios of heads to full strength, one
+   for a strike and one for what a worn pack has paid); the band and the opening's layout (the
+   layout reads `BAND_RATING` by band, not `band_of`); the tide's schedule in `setup` beside
+   `peak()` (the Rupture's sizing walks the beats the peak will send); `has_plan` beside `pending`
+   (`pending` adds the state and the played order; the undo reads `has_plan` through snapshots).
 4. **One geometry in the 3D map.** Four hex-fan triangulations (`map_3d.gd:1380, 1476, 1494,
    1877`), two inset ribbons (`:1395-1418, 1430-1450`), two eight-corner projections (`:2003-2023,
    2026-2040`), the inverse of `_world` by hand (`:632`), `_lift` recomputed every frame and divided

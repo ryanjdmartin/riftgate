@@ -244,6 +244,29 @@ func test_packs_sent_together_each_make_for_a_band_of_their_own() -> void:
 ## Two flankers dealt side by side never share a segment while another is as near (Ryan, 9
 ## November: "avoiding crowding ... make sure packs don't get stuck on one another"), and both
 ## strike, each on its own stretch of the apron.
+## One row, one land test, one distance, one sentinel (the battle screen audit's Structure 3): the
+## wall's rows and the apron are the map's to count, land is one test of the terrain, a catch is one
+## test of the distance from where a pack stands or would stand, and every hex that is none is the
+## field's NO_HEX.
+func test_the_map_counts_its_rows_once_and_a_catch_is_one_distance() -> void:
+	var f := _field(9, 14)
+	assert_eq(f.map.wall_row(), f.map.height - BattleMap.GATE_ROWS, "the first wall row from the height, once")
+	assert_eq(f.map.apron_row(), f.map.wall_row() - 1, "the apron the row before it")
+	assert_eq(f.apron_row(), f.map.apron_row(), "the field reads the map's")
+	for t in [BattleMap.Terrain.PLAIN, BattleMap.Terrain.ROAD, BattleMap.Terrain.ROUGH, BattleMap.Terrain.RUINS]:
+		assert_true(BattleMap.is_land_terrain(t), "land: %d" % t)
+	assert_false(BattleMap.is_land_terrain(BattleMap.Terrain.WATER), "water is no land")
+	assert_false(BattleMap.is_land_terrain(BattleMap.Terrain.MOUNTAIN), "nor a wall")
+	var sq := f.add_unit(Unit.pack(1, "pack", _o(3, 3), "marsh", 3))
+	var m := f.add_unit(Unit.mech(2, "A", _o(3, 5), 3))
+	assert_eq(Battlefield.distance_from(sq, sq.pos, m), Battlefield.unit_distance(sq, m), "the distance from where it stands is the units' distance")
+	assert_eq(Battlefield.distance_from(sq, _o(3, 4), m), 1, "and from a hex it would stand on")
+	assert_true(Battlefield.catches_at(sq, _o(3, 4), m), "a catch at the engage range from there")
+	assert_false(Battlefield.in_ring(sq, m), "none from where it stands, two away")
+	assert_eq(Battle.NO_HEX, Battlefield.NO_HEX, "one sentinel")
+	assert_eq(BattleMapView.NO_TARGET, Battlefield.NO_HEX, "the map view's too")
+
+
 func test_flankers_dealt_together_take_their_own_segments_and_both_strike() -> void:
 	var f := _field(20, 12)
 	var a := f.add_unit(Unit.pack(0, "a", _o(2, 4), "marsh", 2))

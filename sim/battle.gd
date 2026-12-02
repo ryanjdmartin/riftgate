@@ -1364,7 +1364,7 @@ func state_of(m: Unit) -> String:
 
 # ---------------------------------------------------------------- attack orders
 
-const NO_HEX := Vector2i(-9999, -9999)
+const NO_HEX := Battlefield.NO_HEX   # the field's own: one sentinel for a hex that is none
 
 
 ## The distance from a hex to a unit, by the unit's nearest hex.
@@ -1763,11 +1763,7 @@ func finish_skirmish() -> void:
 	if current == null:
 		return
 	for ms in current.mechs:
-		spent[ms.unit.id] = int(spent.get(ms.unit.id, 0)) + 1
-		moved.erase(ms.unit.id)
-		move_used.erase(ms.unit.id)
-		played.erase(ms.unit.id)
-		action_hexes.erase(ms.unit.id)
+		_end_action(ms.unit.id)   # a fight spends the action as a move played with no order does
 	var tallied: Array[Unit] = []
 	for sq in current.packs:
 		var by_type := current.kills_by_type(sq)

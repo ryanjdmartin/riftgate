@@ -662,7 +662,7 @@ func _on_hex_tapped(h: Vector2i) -> void:
 	# no longer need to show their bars, nor be selectable"): a tap there lets go of what was held,
 	# as any structure's does, and their numbers are the top bar's.
 	var was_inspected := _map.inspected == h
-	_map.inspected = Vector2i(-9999, -9999)
+	_map.inspected = Battlefield.NO_HEX
 	if sel != null:
 		_tap_in_hand(sel, h, u)
 		return
@@ -1034,7 +1034,7 @@ static func cache_lines(_f: Battlefield, c: Dictionary) -> Array:
 func _dismiss_readout() -> void:
 	_details.visible = false
 	_select(null)
-	_map.inspected = Vector2i(-9999, -9999)
+	_map.inspected = Battlefield.NO_HEX
 	_refresh()
 
 
@@ -1668,7 +1668,7 @@ func _engage() -> void:
 	var group := battle.fight_group(r, f["machines"])   # the fight's units as the engine seats them (attack)
 	_select(null)
 	_details.visible = false
-	_map.inspected = Vector2i(-9999, -9999)
+	_map.inspected = Battlefield.NO_HEX
 	# The planned moves play first, and the fight opens once they have (Ryan, 25 October); the
 	# boss's fight takes every machine wherever it stands and ends the battle, so nothing moves
 	# first and the reveal plays at once ("just go right into the boss animation").

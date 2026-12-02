@@ -107,9 +107,9 @@ static func _bare(w: int, h: int) -> BattleMap:
 	m.gate = Hex.offset_to_axial(w / 2, h - 1)
 	m.rift = Hex.offset_to_axial(w / 2, 0)
 	m.rift_hexes = m._span(w / 2, 0)
-	for row in range(h - GATE_ROWS, h):
+	for row in range(m.wall_row(), h):
 		var span := m._span(w / 2, row)
-		if row == h - GATE_ROWS:
+		if row == m.wall_row():
 			# The apron row is four wide: the gate's model covers the hex at its top right too
 			# (Ryan, 29 September), so a pack there strikes the gate rather than a wall.
 			var extra := Hex.offset_to_axial(w / 2 + STRUCTURE_HALF_WIDTH + 1, row)
@@ -237,15 +237,28 @@ func mouth_rows() -> int:
 
 ## The last row a shape lays a wall on: the team's two rows above the gate's apron hold none, so a
 ## deployed machine always has somewhere to go (_clear_ends). Most shapes lay their water short of
-## them too; the delta runs its streams on to the wall (_apron_row).
+## them too; the delta runs its streams on to the wall (apron_row).
 func _hi() -> int:
 	return height - GATE_ROWS - 3
 
 
 ## The last row of the field: the apron in front of the wall, where a pack strikes from
-## (Battlefield.apron_row).
-func _apron_row() -> int:
+## (Battlefield.apron_row reads it).
+func apron_row() -> int:
 	return height - GATE_ROWS - 1
+
+
+## The first of the wall's rows (GATE_ROWS of them, the bottom of the map): the gate's apron is
+## the row before it. The one place the wall's rows are counted from the height (the battle screen
+## audit's Structure 3: six places counted them).
+func wall_row() -> int:
+	return height - GATE_ROWS
+
+
+## Whether ground of this terrain is land: neither water nor a wall. The one test (Structure 3), for
+## a pusher's segment, a tear's hex, a road's bed, the shapes' dressing.
+static func is_land_terrain(t: int) -> bool:
+	return t != Terrain.WATER and t != Terrain.MOUNTAIN
 
 
 ## How many rows a shape has to lay in, the team's aside: eight at twelve deep, sixteen at
@@ -267,7 +280,7 @@ func _lay_ground() -> void:
 		for col in range(-MARGIN_COLS, width + MARGIN_COLS):
 			var hx := Hex.offset_to_axial(col, row)
 			if not has(hx):
-				margin[hx] = Terrain.PLAIN if row >= height - GATE_ROWS else base
+				margin[hx] = Terrain.PLAIN if row >= wall_row() else base
 				elevation[hx] = 0
 	for row in range(height, height + CITY_ROWS):
 		for col in range(-MARGIN_COLS, width + MARGIN_COLS):
@@ -282,7 +295,7 @@ func _lay_ground() -> void:
 func _scenery() -> Array:
 	var out: Array = []
 	for hx in margin.keys():
-		if not city.has(hx) and Hex.axial_to_offset(hx).y < height - GATE_ROWS:
+		if not city.has(hx) and Hex.axial_to_offset(hx).y < wall_row():
 			out.append(hx)
 	return out
 
@@ -293,7 +306,7 @@ func _wall(hx: Vector2i, look: String) -> void:
 	if Hex.axial_to_offset(hx).y > _hi() or city.has(hx) or is_structure(hx):
 		return
 	var under := terrain_of(hx)
-	if under == Terrain.WATER or under == Terrain.MOUNTAIN:
+	if not is_land_terrain(under):
 		return
 	if has(hx):
 		terrain[hx] = Terrain.MOUNTAIN
@@ -308,7 +321,7 @@ func _wall(hx: Vector2i, look: String) -> void:
 ## Water on a hex of the field or of the scenery beside it, never on a structure, the city or
 ## the wall's rows.
 func _flood(hx: Vector2i) -> void:
-	if Hex.axial_to_offset(hx).y >= height - GATE_ROWS:
+	if Hex.axial_to_offset(hx).y >= wall_row():
 		return
 	if has(hx):
 		if is_structure(hx):
@@ -326,10 +339,10 @@ func _flood(hx: Vector2i) -> void:
 ## Decorative ground on a hex of the field or the scenery: never over water, a wall, a
 ## structure, the city or the wall's rows.
 func _dress_ground(hx: Vector2i, t: int) -> void:
-	if Hex.axial_to_offset(hx).y >= height - GATE_ROWS or city.has(hx) or is_structure(hx):
+	if Hex.axial_to_offset(hx).y >= wall_row() or city.has(hx) or is_structure(hx):
 		return
 	var was := terrain_of(hx)
-	if was == Terrain.WATER or was == Terrain.MOUNTAIN:
+	if not is_land_terrain(was):
 		return
 	if has(hx):
 		terrain[hx] = t
@@ -352,14 +365,12 @@ static func _within(hx: Vector2i, r: int) -> Array[Vector2i]:
 func _free(hx: Vector2i, spots: Dictionary, mine: Dictionary, gap: int) -> bool:
 	if not spots.has(hx):
 		return false
-	var t := terrain_of(hx)
-	if t == Terrain.WATER or t == Terrain.MOUNTAIN:
+	if not is_land_terrain(terrain_of(hx)):
 		return false
 	for n in _within(hx, gap):
 		if mine.has(n) or not (has(n) or margin.has(n)):
 			continue
-		var u := terrain_of(n)
-		if u == Terrain.WATER or u == Terrain.MOUNTAIN:
+		if not is_land_terrain(terrain_of(n)):
 			return false
 	return true
 
@@ -626,7 +637,7 @@ func _lay_delta(rng: RandomNumberGenerator) -> void:
 	var rift_col := Hex.axial_to_offset(rift).x
 	var gate_col := Hex.axial_to_offset(gate).x
 	var first := -MARGIN_ROWS
-	var last := _apron_row()
+	var last := apron_row()
 	# The rift's five hexes, its row's three and the two in front of its middle (_widen_rift, which
 	# runs after the shape): no stream runs through them.
 	var block := {}
@@ -1367,7 +1378,7 @@ func _trunk(front: Vector2i, rng: RandomNumberGenerator) -> Array:
 
 ## Land a road may pave: neither water nor a wall.
 func _dry(h: Vector2i) -> bool:
-	return terrain[h] != Terrain.WATER and terrain[h] != Terrain.MOUNTAIN
+	return is_land_terrain(terrain[h])
 
 
 ## The water hexes, which a road never routes through.
@@ -1506,7 +1517,7 @@ func _level(hx: Vector2i) -> bool:
 	if city.has(hx) or is_structure(hx):
 		return true
 	if not has(hx):
-		return row >= height - GATE_ROWS
+		return row >= wall_row()
 	if row > _hi() or terrain[hx] == Terrain.ROAD:
 		return true
 	if kind != "badlands" and kind != "steppe":
@@ -1530,7 +1541,7 @@ func _scenery_cap(hx: Vector2i) -> int:
 		d = o.x - width + 1
 	if o.y < 0:
 		d = maxi(d, -o.y)
-	return clampi(mini(d - 1, height - GATE_ROWS - 1 - o.y), 0, 3)
+	return clampi(mini(d - 1, apron_row() - o.y), 0, 3)
 
 
 ## Never a lone hex: a land hex whose every land neighbour, three at least, stands at another
