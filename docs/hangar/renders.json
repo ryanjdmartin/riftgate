@@ -903,8 +903,8 @@
    ]
   },
   "giant_sloth": {
-   "when": "Its model as it stands, 1 December.",
-   "note": "The Giant Sloth's first pictures on the page: its committed model, the fourth look round built (30 November), bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "when": "Ryan's notes of 2 December.",
+   "note": "Ryan, 2 December: “it has vent textures that should be converted into real vents, and could use more vents overall, since it's so \"big.\" The rear treads can be pulled in to flush with the rear chassis”: the painted vent gone for eight Minervan vents (two rows of two on the tail, two on the back of each turret's house) and the rear pods in flush with the high deck's sides. Its turrets traverse slower and its barrels dip once lost, which a still cannot show (the Models tab's Lose).",
    "images": [
     {
      "file": "giant_sloth/giant_sloth_front.png",
@@ -914,7 +914,20 @@
      "file": "giant_sloth/giant_sloth_rear.png",
      "alt": "giant_sloth, rear"
     }
-   ]
+   ],
+   "before": {
+    "summary": "Before: its model as it stood, 1 December (the painted vent, the rear pods out wide)",
+    "images": [
+     {
+      "file": "giant_sloth/before_giant_sloth_front.png",
+      "alt": "Earlier: giant_sloth, front"
+     },
+     {
+      "file": "giant_sloth/before_giant_sloth_rear.png",
+      "alt": "Earlier: giant_sloth, rear"
+     }
+    ]
+   }
   },
   "swift": {
    "when": "Ryan's nineteenth note on its two modes, 14 November.",
