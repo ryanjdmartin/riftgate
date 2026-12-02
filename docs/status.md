@@ -320,8 +320,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 390 (2 December) is the last publish: the
-  Nemesis's rig alone (its swagger, `7252dfd0`) onto 389. Version 389, from
+  from `tools/hangar_data.py`'s printed map. Version 391 (2 December) is the last publish: the
+  Echidna's model and rig alone (its top vent and its needles' beads, `8de49c12`) onto 390, itself
+  the Nemesis's rig alone (its swagger, `7252dfd0`) onto 389; the Echidna's renders still show the
+  box before its vent. Version 389, from
   `claude/affectionate-sagan-usrjhe` with main merged in, is the last whole one: the Swift and the
   Giant Sloth under their names, and the battle screens' own words as the Text tab's "Battle
   screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the Text
