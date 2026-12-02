@@ -233,7 +233,19 @@ document's job and every command are in `README.md`.
   tick projection's clock, the trace unmoved (`docs/measurements.md`, 1 December). Then the
   battle screen audit on his "Go ahead" (`docs/battle_screen_audit.md`, 1 December): six readers
   over the battle's screens and its engine, five bugs, eleven questions for him, the structure,
-  the unused and the text out of templates, with a proposed order of work; nothing of it built.
+  the unused and the text out of templates, with a proposed order of work. He answered the
+  eleven questions on 2 December, and the branch built his calls the same day, each with a test
+  that failed first: the engage light asks the engine which packs may be fought; the inspected
+  pack's segments and the board's HOSTILES total are gone ("Both go"); the wreck sits on its hex's
+  centre, the living as they were; a cache lies on any ground a walker crosses; the first tears
+  open on the tears' start row and the row steps after (the crawl stays, his reading); a hunter
+  whose prey falls holds a turn and turns on a machine as the next opens ("getting wrecked, and
+  getting advanced on in the same round ... is a double punishment"; `Unit.PREY_FELL`, the rules'
+  Hunters line and the bible's hunters row); the tear's fallback row and the sealless boss said in
+  the rules; and main's status-name lookup no longer calls itself (a stack overflow the suite's
+  check could not catch). His other calls of the day are to-do lines (Map and screens): the chip
+  as pips, the refusal's flash, the wipe as a loss display, the wall strikes made plain, the
+  meters animated, wrecks selectable, the selector marks' pulse, the hex's picture in the panel.
   Every other branch on GitHub but the lines' own working branches is merged and to delete
   (`git push origin --delete`, then `git fetch --prune`); a cloud session may not delete one.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's
@@ -253,7 +265,7 @@ document's job and every command are in `README.md`.
   beta2, so the desk moves with the repo). The notes are godotengine.org's (blocked here; read from
   the godot-website repository's article sources on GitHub). The next check is due 5 December
   (`CLAUDE.md`, Session handoff); date this line again after each.
-- Tests: 1655 tests, 414,077 checks, green on Godot 4.8-beta4 (1 December, the status and reach names the vocabulary's, beside the siege battery). The runner fails a run
+- Tests: 1660 tests, 414,124 checks, green on Godot 4.8-beta4 (2 December, the audit's fixes on Ryan's calls and the hunter's cadence). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
   cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;

@@ -26,14 +26,20 @@ engine), **Unused**, **Tangle** (hidden state, order-dependence, misleading name
 
 It retires once its findings are fixed, struck or turned into rows and tasks.
 
-## Where it stands, 1 December
+## Where it stands, 2 December
 
-Written; nothing built. The two bugs reached by play (1 and 2), the one the runner alone reaches
-(3) and the two the screen's own state makes (4 and 5) are the first step; the questions are
-Ryan's; the structure and the unused lists are passes of the kind the skirmish's had, each with
-no behaviour change and the suite green after it (the behaviour trace covers the skirmish only,
-so the battle's proof is its tests, `tests/test_battle.gd`, `test_battlefield.gd`,
-`test_battle_screen.gd`, `test_campaign.gd`, and the campaign runner's whole runs).
+Ryan answered the eleven questions on 2 December; his calls stand under each below. Built the
+same day, each with a test that failed first: Bugs 1, 2 and 5 (the lighting through
+`can_target`; the segments and the HOSTILES total gone; the wreck's offset gone, the living
+unchanged), Questions 5 (the first tears open on the start row), 6 (a cache on any ground a
+walker crosses), 7 and 10 (the rules say what the code does), and 3 (a hunter whose prey falls
+holds a turn and turns on a machine as the next opens). Still to build: Bugs 3 and 4; Question 2
+(the chip as pips), 4 (the refusal's flash), 8 (the wipe's loss display) and the screen work he
+asked for with his answers (`docs/todo.md`, Map and screens); then the structure and the unused
+lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
+after it (the behaviour trace covers the skirmish only, so the battle's proof is its tests,
+`tests/test_battle.gd`, `test_battlefield.gd`, `test_battle_screen.gd`, `test_campaign.gd`, and
+the campaign runner's whole runs).
 
 ## The roots
 
@@ -76,13 +82,13 @@ finding alone leaves the habit to grow the next one.
    `Battle.can_target` (`battle.gd:1369-1378`): the sealed boss lights (its shell hex is no
    structure, `battle_map.gd:172`, so a destination beside the shell puts its hex in `threat`),
    and while a catch stands every pack but the catching hunters lights though `order()` refuses
-   them. Filter by `can_target`. *Checked.*
+   them. Filter by `can_target`. *Checked. Built 2 December* (`BattleMapView.engage_candidates`).
 2. **A pack shows a count on the map.** `battle_map_view.gd:678-680, 2443-2455`: an inspected
    pack wears a segment a head (`p.strength`); `docs/rules.md:2015-2016` says a pack shows no
    count on the map, in its readout or its plaque. The orders board's HOSTILES line
    (`orders_board.gd:191-195`) is a count by another door, and for a boss `strength` is the
-   escort alone while `Battlefield.heads` counts the commanders. *Checked* (the rule and the
-   segments; whether the board's total stands is Question 1).
+   escort alone while `Battlefield.heads` counts the commanders. *Checked. Built 2 December*: the
+   segments and the total both gone, on Question 1.
 3. **The bot fights after a move the player could not.** `battle.gd:1313-1314`: `attack()`
    clears `planned` without `take_plan()`'s rule (a move that plays with no order standing ends
    the action, `rules.md:1972-1974`). The screen calls `take_plan()` first
@@ -99,7 +105,8 @@ finding alone leaves the habit to grow the next one.
    `_base[u.id]`, discarding the `south` the seat computed at `:2556-2563`, which `:2249` keeps
    for wrecks; the comment at `:96` and the code disagree. Which is wanted is Ryan's (a living
    machine south by its body's projection, or the split and the comment gone). *Checked* that
-   they disagree.
+   they disagree. *Built 2 December* on Question 11: the wreck's offset gone, the living as they
+   were.
 
 ## Latent
 
@@ -155,37 +162,67 @@ finding alone leaves the habit to grow the next one.
 1. **The board's count.** The orders board sums HOSTILES from `strength` (`orders_board.gd:191-195`)
    and the inspected pack wears segments (Bug 2); the rules say no count on the map. Does the
    board's total stand, or go with the segments? Claude's lean: the formation says it, so both go.
+   *Ryan, 2 December: "Both go." Built.*
 2. **The threat chip.** `battle_map_view.gd:2903-2919` draws one pip and a number, citing Ryan of
    25 November; `rules.md:1958` says four pips with one filled. The rules or the code is stale;
-   the lean is that the rules follow the code and his words.
+   the lean is that the rules follow the code and his words. *Ryan, 2 December: pips, "it just
+   didn't need the bar with the unfilled one", and "rather than a white hex as the pip, something
+   that better represents threat". To build: one pip a machine intended for, a small filled
+   triangle in the enemy's colour on an ink edge, judged running.*
 3. **A hunter's new prey mid-turn.** `battlefield.gd:465-477, 539`: `pick_prey` locks a new prey
    as a side effect of `plan_walks`, which every screen refresh and the bot call, so a hunter
    whose prey was just wrecked turns on a new machine in the middle of the player's turn, its
    walk preview switching at once, while the declaration plays only after the next enemy turn
    (`take_locks`). `rules.md:2182` does not say when the lock happens. The lean: the lock is the
-   enemy turn's, and the preview waits for it.
+   enemy turn's, and the preview waits for it. *Ryan, 2 December: "getting wrecked, and getting
+   advanced on in the same round (regardless of when it is), is a double punishment"; a fresh
+   hunter moves no sooner. Built: the hunter holds its ground through that round's enemy turn,
+   turns on a machine as the next turn opens, declared then, and walks the turn after
+   (`Unit.PREY_FELL`; `docs/rules.md`, Hunters; the bible's hunters row).*
 4. **A refused order says nothing.** `battle_screen.gd:1500-1508`: "blocked" falls through with a
    sound and no notice, "no_room" only a sound, and a refusal with no catch keeps the plan in
    hand though the rules say anything out of reach cancels it; `rules.md` "A refused order says
    what stopped it" is unmet for three of five results. `order_onto` could return the reason.
+   *Ryan, 2 December: on screen, not in the panel ("It's not the panels job to give error feedback,
+   it shows information"): "Red text, with a red box around it but no background, so it's fairly
+   subtle, that flashes briefly above the invalid selection." To build, for all five results, the
+   words as templates.*
 5. **The tear row's first step.** `battlefield.gd:920-926` steps the row toward the wall before the
    first tears open, so at twelve deep the first tears open on row 5 where `rules.md:2130-2132`
-   name row 4 as where it starts. Both readings fit the rules' text.
+   name row 4 as where it starts. Both readings fit the rules' text. *Ryan, 2 December: the
+   crawl stays and row 4 opens the first tears. Built: a peak's tears open on the row, then it
+   steps.*
 6. **A cache's ground.** `battlefield.gd:1192-1198` lays a cache on any ground that costs a step
    (plain, road, rough, ruins); `rules.md:2187` says open ground, which `:1891` defines as plain
-   or road. Which is meant?
+   or road. Which is meant? *Ryan, 2 December: "it should be able to spawn on any traversible hex,
+   not just open." Built: any ground a walker can cross, never a wall hex.*
 7. **The tear's fallback rows.** `battlefield.gd:1462` opens a tear on the rows above and below
-   when its row has no fit; `rules.md:2133-2134` say on that row.
+   when its row has no fit; `rules.md:2133-2134` say on that row. *Ryan, 2 December: "A tear should
+   open, yes - can probably pick anything in a ring around it, not sure if it really matters." The
+   rules now say the row before or after.*
 8. **The wipe's six phases.** `campaign.gd:391-396` runs `enemy_turn()` six times with the phase
    bumped by hand and never `tick_pressure`, so Rift Pressure freezes and no pack arrives while
    "the horde strikes the gate for up to six phases" (`rules.md:2300`). Does the tide keep coming?
+   *Ryan, 2 December: an edge of the campaign, not to be decided now; "the best play for now is to
+   just NOT keep the battle running - just like, show a loss display, bring the walls health up on
+   screen, and animate the health reducing by some amount that slightly scales with convergence."
+   To build: the six phases retired for a rule and a loss display; and, with it, the enemy turn's
+   wall strikes made plain and the meters' rises animated (his words of the same answer).*
 9. **The capital's warning.** `campaign.gd:315-320`: `turns_to_fall` returns none for the capital
    though fallen cities drain it 25 a turn; the runner reads it as the front card's warning.
+   *Ryan, 2 December: a screen he has never seen, the campaign's, "purely theoretical for me";
+   yes, it should show counts to fall. Left as the campaign's, marked here.*
 10. **The boss unsealed.** `battle.gd:322-324`: with no thresholds (no packs, or `fractures_at` 0)
     the boss is never sealed and may be attacked from turn one; `rules.md:2100-2102` has no
-    sealless case. The comment calls it intent.
+    sealless case. The comment calls it intent. *Ryan, 2 December: "It will never happen in game.
+    I'd say sure, if there's no packs in the battle, then the boss starts unsealed." The rules say
+    so.*
 11. **A living machine's seat.** Bug 5: south by its body's projection, as the comment says, or the
-    split retired.
+    split retired. *Ryan, 2 December: "the machines currently sit pretty well on their hexes right
+    now, actually, and the wrecks are aimed badly. So the offset on wrecks is probably wrong and
+    should be removed." Built. With it he asked for a wreck selectable on the map as a cache is,
+    the selector marks pulsing without the double-tap's twitch, and a small picture of the selected
+    hex in the info panel (the to-do, Map and screens).*
 
 ## Structure (no behaviour change)
 
