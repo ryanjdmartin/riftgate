@@ -224,7 +224,7 @@ play line in the to-do's Ryan list.
   reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
   Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
-  walker row), its walk waiting on his read. A sidecar may name the parts a status its machine
+  walker row, his read of it the same day). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's needles fly from
   its spines' beads and its bolt from the whole bristle, in a spend and in the enemy's turn
   (`RIFTGATE_NEEDLE_DEBUG=1`), and its top vent is a real Minervan vent, both waiting on his read.
