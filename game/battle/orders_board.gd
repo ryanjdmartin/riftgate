@@ -109,14 +109,15 @@ func _settled(key: String, text: String, frame: int) -> String:
 
 
 func _title() -> String:
+	var turn := "%02d" % (battle.field.phase + 1)
 	if playing.is_valid() and playing.call():
-		return "MOVING // TURN %02d" % (battle.field.phase + 1)
+		return Templates.say("hud.board_moving", {"turn": turn})
 	match battle.state:
 		Battle.State.PLAN:
-			return "ORDERS // TURN %02d" % (battle.field.phase + 1)
+			return Templates.say("hud.board_orders", {"turn": turn})
 		Battle.State.SKIRMISH:
-			return "FIGHT // TURN %02d" % (battle.field.phase + 1)
-	return "BATTLE OVER"
+			return Templates.say("hud.board_fight", {"turn": turn})
+	return Templates.say("hud.board_over")
 
 
 ## One entry per machine: its unit (for the gauges), what it can still do this turn (READY,
@@ -133,27 +134,29 @@ func _rows() -> Array:
 	for m in battle.mechs():
 		# The ladder's words for the engine's states (Battle.state_of): CAUGHT in the enemy's violet,
 		# SPENT dimmed, an order its pack's name.
-		var order := "READY"
+		var order := Templates.say("hud.ready")
 		var col := Palette.HUD
 		var caught := battle.catchers_of(m)
 		match battle.state_of(m):
 			"caught":
-				order = "CAUGHT"
+				order = Templates.say("hud.caught_row")
 				col = Palette.ENEMY
 			"spent":
-				order = "SPENT"
+				order = Templates.say("hud.spent")
 				col = Color(Palette.HUD, 0.45)
 			"ordered":
-				order = "> " + _short(battle.order_of(m).display_name)
+				order = Templates.say("hud.ordered", {"pack": _short(battle.order_of(m).display_name)})
 			"moved":
-				order = "MOVED"
+				order = Templates.say("hud.moved")
 			"one_more":
-				order = "ONE MORE"
+				order = Templates.say("hud.one_more")
 		var meets := ""
-		if not caught.is_empty():
-			meets = "> " + _short((caught[0] as Unit).display_name) + (" +%d" % (caught.size() - 1) if caught.size() > 1 else "")
+		if caught.size() > 1:
+			meets = Templates.say("hud.caught_by_more", {"hunter": _short((caught[0] as Unit).display_name), "n": caught.size() - 1})
+		elif not caught.is_empty():
+			meets = Templates.say("hud.caught_by", {"hunter": _short((caught[0] as Unit).display_name)})
 		elif hunting.has(m.id):
-			meets = "HUNTED BY " + _short((hunting[m.id][0] as Unit).display_name)
+			meets = Templates.say("hud.hunted_by", {"hunter": _short((hunting[m.id][0] as Unit).display_name)})
 		out.append({"unit": m, "name": m.display_name.to_upper(), "order": order, "meets": meets, "colour": col, "fight": int(fights.get(m.id, 0))})
 	return out
 
@@ -188,12 +191,12 @@ static func fight_numbers(b: Battle) -> Dictionary:
 ## enemy's turn will do to the gate.
 func _field_lines() -> Array:
 	var packs := battle.field.packs()
-	var lines: Array = [["PACKS %02d" % packs.size(), Color(Palette.HUD, 0.75)]]
+	var lines: Array = [[Templates.say("hud.packs", {"n": "%02d" % packs.size()}), Color(Palette.HUD, 0.75)]]
 	if battle.state == Battle.State.PLAN:
 		if not battle.forced.is_empty():
-			lines.append(["CAUGHT // %d FIGHT%s FIRST" % [battle.forced.size(), "" if battle.forced.size() == 1 else "S"], Color(Palette.ENEMY, 0.9)])
+			lines.append([Templates.say("hud.caught_first", {"n": battle.forced.size()}), Color(Palette.ENEMY, 0.9)])
 		elif not battle.orders.is_empty():
-			lines.append(["ORDERS // ENGAGE WHEN READY", Color(Palette.HUD, 0.9)])
+			lines.append([Templates.say("hud.orders_ready"), Color(Palette.HUD, 0.9)])
 		# The strikes the walks carry and what they take off the gate's bar (Battlefield.strikes_of,
 		# the one query the round's showing reads too).
 		var strikes: Array = battle.field.strikes_of(walks.call() if walks.is_valid() else {})
@@ -201,9 +204,9 @@ func _field_lines() -> Array:
 		for st in strikes:
 			struck += int(st["hit"])
 		if not strikes.is_empty():
-			lines.append(["GATE // %d STRIKE%s NEXT // -%d" % [strikes.size(), "" if strikes.size() == 1 else "S", struck], Color(Palette.ENEMY, 0.9)])
+			lines.append([Templates.say("hud.gate_strikes", {"n": strikes.size(), "hit": struck}), Color(Palette.ENEMY, 0.9)])
 		else:
-			lines.append(["GATE // CLEAR", Color(Palette.HUD, 0.5)])
+			lines.append([Templates.say("hud.gate_clear"), Color(Palette.HUD, 0.5)])
 	return lines
 
 

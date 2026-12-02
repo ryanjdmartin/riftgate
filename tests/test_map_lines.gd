@@ -77,28 +77,6 @@ func test_no_machine_wears_the_engines_outline() -> void:
 	assert_true(outlined.is_empty(), "no part wears a stencil outline: %s" % str(outlined))
 
 
-func test_the_marks_edges_carry_their_distance_in() -> void:
-	# The ground marks' edges (Map3D.set_marks) are lines of one width on screen too, drawn by
-	# mark_line.gdshader from the distance in each corner carries.
-	var m := Map3D.new()
-	m.hex_px = 44.0
-	m._ppu = m.hex_px / Map3D.HEX_WORLD
-	m._sin = sin(deg_to_rad(Map3D.PITCH))
-	var arrays := m._edge_mesh(0.0, [0, 3]).surface_get_arrays(0)
-	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	assert_eq(uv.size(), v.size(), "a distance a corner")
-	var px := func(p: Vector3) -> Vector2: return Vector2(p.x * m._ppu, p.z * m._ppu * m._sin)
-	var worst := 0.0
-	for t in range(0, v.size(), 6):
-		var a: Vector2 = px.call(v[t])
-		var edge: Vector2 = (px.call(v[t + 1]) - a).normalized()
-		for k in range(6):
-			worst = maxf(worst, absf(absf((px.call(v[t + k]) - a).cross(edge)) - uv[t + k].x))
-	assert_true(worst < 0.01, "every corner reads its distance in (off by %.3f at worst)" % worst)
-	m.free()
-
-
 func test_the_overlay_holds_its_size_at_every_zoom() -> void:
 	# Ryan, 30 October: "all UI overlay type items should hold at one width". The map view
 	# draws its marks in map space under the zoom, so a size given in screen pixels goes

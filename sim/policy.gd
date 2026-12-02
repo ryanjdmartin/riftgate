@@ -1906,7 +1906,7 @@ static func _rolled_faces(ms: Skirmish.MechState) -> Array:
 	return out
 
 
-## The entries a folded die's Changeover raises: the battery down, its roll's landing.
+## The entries a folded die's Changeover swaps to: the Carriage stowed, its roll's landing.
 static func _stowed_faces(ms: Skirmish.MechState) -> Array:
 	var out: Array = []
 	for i in Effects.stowed_entries(ms.unit, ms.die):
@@ -2186,7 +2186,7 @@ static func rapid_worth(ms: Skirmish.MechState, f: Face, quick: bool) -> float:
 	if f == null or quick or not f.acts_again() or Effects.steps_die(ms.unit):
 		return 0.0
 	if f.turns_die and Effects.folds_die(ms.unit) > 0:
-		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands on the battery it raises
+		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to
 	return ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)
 
 

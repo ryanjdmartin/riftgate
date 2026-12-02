@@ -35,15 +35,6 @@ const HOVER := 30.0            # a flyer rides this far above the ground, in mod
 const SHADOW_RADIUS := 0.38    # a flyer's ground shadow, in hex widths: it says which tile it is on
 const TILE_WORLD := 40.0       # world units one terrain tile covers, as the structures
 
-const TERRAIN := {
-	BattleMap.Terrain.PLAIN: Color("2a3628"),
-	BattleMap.Terrain.ROAD: Color("46422f"),
-	BattleMap.Terrain.ROUGH: Color("3a3824"),
-	BattleMap.Terrain.RUINS: Color("393c39"),
-	BattleMap.Terrain.WATER: Color("1a2f4a"),
-	BattleMap.Terrain.MOUNTAIN: Color("23212a"),
-}
-
 ## Height is landscape, not terrain type (Ryan, 21 September): the map's relief field in
 ## steps of STEP, water sunk so its far bank shows. A crag sits at its ground's level with
 ## the spikes on top.
@@ -326,11 +317,11 @@ func _lit(color: Color) -> StandardMaterial3D:
 ## own brightness, the city and the wall's rows as they were. Lightness, never a hue.
 const SCENERY_SHADE := 0.62
 
-func _terrain_material(tile: String, ripple: float = 0.0, by_uv: bool = false, shade: float = 1.0) -> ShaderMaterial:
+func _terrain_material(tile: String, ripple: float = 0.0, shade: float = 1.0) -> ShaderMaterial:
 	if shade != 1.0:
 		var key := "%s/shade" % tile
 		if not _materials.has(key):
-			var dark: ShaderMaterial = _terrain_material(tile, ripple, by_uv).duplicate()
+			var dark: ShaderMaterial = _terrain_material(tile, ripple).duplicate()
 			dark.set_shader_parameter("lift", 1.35 * shade)
 			_materials[key] = dark
 		return _materials[key]
@@ -344,7 +335,6 @@ func _terrain_material(tile: String, ripple: float = 0.0, by_uv: bool = false, s
 	m.set_shader_parameter("tile_world", TILE_WORLD)
 	m.set_shader_parameter("ripple", ripple)
 	m.set_shader_parameter("lift", 1.35)
-	m.set_shader_parameter("by_uv", 1.0 if by_uv else 0.0)
 	_materials[tile] = m
 	return m
 
@@ -1299,24 +1289,22 @@ func set_grid(gain: float) -> void:
 
 ## Marks on the ground, in the scene so they sit under the machines (Ryan, 22 September:
 ## a tint or a line over a machine reads as on top of it; the machines and the wall hide
-## these by standing on them, like the grid). Each mark is {hex, fill: Color, edges:
-## Array[int], line: Color}: a flat tinted hex on the column and ribbons along the given
-## edges, collapsing with the column. Rebuilt only when the set changes; the colours
-## follow every call, so a mark can breathe.
-var _marks: Dictionary = {}   # hex -> [fill MeshInstance3D or null, line MeshInstance3D or null]
+## these by standing on them, like the grid). Each mark is {hex, fill: Color}: a flat tinted hex
+## on the column, collapsing with the column. Rebuilt only when the set changes; the colours
+## follow every call, so a mark can breathe. (Ribbons along a mark's edges were drawn here until
+## 2 December; nothing had set an edge since the hex lines took the grid.)
+var _marks: Dictionary = {}   # hex -> fill MeshInstance3D or null
 var _marks_key := ""
-const EDGE_W := 1.0   # the edge's width in design pixels on screen, at every zoom: a hairline, the tint does the work (Ryan, 22 September)
 
 func set_marks(list: Array) -> void:
 	var key := ""
 	for m in list:
-		key += "%s%s;" % [str(m["hex"]), str(m["edges"])]
+		key += "%s;" % str(m["hex"])
 	if key != _marks_key:
 		_marks_key = key
-		for pair in _marks.values():
-			for mi in pair:
-				if mi != null:
-					mi.queue_free()
+		for mi in _marks.values():
+			if mi != null:
+				mi.queue_free()
 		_marks.clear()
 		for m in list:
 			var h: Vector2i = m["hex"]
@@ -1326,18 +1314,11 @@ func set_marks(list: Array) -> void:
 			var fill: MeshInstance3D = null
 			if (m["fill"] as Color).a > 0.0:
 				fill = _flat_mark(_mark_mesh(y), _columns[h])
-			var line: MeshInstance3D = null
-			if not (m["edges"] as Array).is_empty():
-				line = _line_mark(_edge_mesh(y + 0.05, m["edges"]), _columns[h])
-			_marks[h] = [fill, line]
+			_marks[h] = fill
 	for m in list:
-		var pair: Array = _marks.get(m["hex"], [])
-		if pair.is_empty():
-			continue
-		if pair[0] != null:
-			(pair[0].material_override as StandardMaterial3D).albedo_color = _scene_alpha(m["fill"])
-		if pair[1] != null:
-			(pair[1].material_override as ShaderMaterial).set_shader_parameter("color", _scene_alpha(m["line"]))
+		var fill: MeshInstance3D = _marks.get(m["hex"], null)
+		if fill != null:
+			(fill.material_override as StandardMaterial3D).albedo_color = _scene_alpha(m["fill"])
 
 
 ## The scene blends in linear light, so a thin tint of a bright colour over dark ground
@@ -1361,22 +1342,6 @@ func _flat_mark(mesh: Mesh, col: Node3D) -> MeshInstance3D:
 	return mi
 
 
-## A mark's edge, drawn by mark_line.gdshader: EDGE_W design pixels on screen at every zoom,
-## smoothed, as the grid's.
-func _line_mark(mesh: Mesh, col: Node3D) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://game/battle/mark_line.gdshader")
-	mat.set_shader_parameter("line_px", EDGE_W * _density)
-	mat.set_shader_parameter("inset_px", maxf(0.5, GRID_INSET * _density))
-	mat.render_priority = 1
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	col.add_child(mi)
-	return mi
-
-
 func _mark_mesh(y: float) -> ArrayMesh:
 	var corners := MapOrient.corners(Vector2.ZERO, hex_px - 3.0)
 	var st := SurfaceTool.new()
@@ -1386,32 +1351,6 @@ func _mark_mesh(y: float) -> ArrayMesh:
 		st.add_vertex(c)
 		st.add_vertex(_world(corners[(i + 1) % corners.size()], y))
 		st.add_vertex(_world(corners[i], y))
-	return st.commit()
-
-
-## Ribbons along the given edges (corner i to i+1), just inside the hex's edge, GRID_RIBBON
-## map pixels deep: UV.x carries each corner's distance in, which mark_line.gdshader turns
-## into a line of one width on screen.
-func _edge_mesh(y: float, edges: Array) -> ArrayMesh:
-	var outer := MapOrient.corners(Vector2.ZERO, hex_px - 1.0)
-	var inner := MapOrient.corners(Vector2.ZERO, hex_px - 1.0 - GRID_RIBBON * 2.0 / sqrt(3.0))
-	var edge := Vector2.ZERO
-	var deep := Vector2(GRID_RIBBON, 0.0)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for e in edges:
-		var i: int = int(e)
-		var j := (i + 1) % 6
-		var a := _world(outer[i], y)
-		var b := _world(outer[j], y)
-		var c := _world(inner[j], y)
-		var d := _world(inner[i], y)
-		st.set_uv(edge); st.add_vertex(a)
-		st.set_uv(edge); st.add_vertex(b)
-		st.set_uv(deep); st.add_vertex(c)
-		st.set_uv(edge); st.add_vertex(a)
-		st.set_uv(deep); st.add_vertex(c)
-		st.set_uv(deep); st.add_vertex(d)
 	return st.commit()
 
 
@@ -1605,8 +1544,8 @@ func _build_ground() -> void:
 			_bake(column[0], at_xf, _road_material(shaded), band, true)
 		else:
 			column = _column_geo(hgt, sides)
-			_bake(column[0], at_xf, _terrain_material(TILE[ground_t], 1.0 if ground_t == BattleMap.Terrain.WATER else 0.0, false, SCENERY_SHADE if shaded else 1.0), band, true)
-		var walls: Material = _chasm_material("rock") if pit else (_terrain_material("rock", 0.0, false, SCENERY_SHADE) if shaded else rock)
+			_bake(column[0], at_xf, _terrain_material(TILE[ground_t], 1.0 if ground_t == BattleMap.Terrain.WATER else 0.0, SCENERY_SHADE if shaded else 1.0), band, true)
+		var walls: Material = _chasm_material("rock") if pit else (_terrain_material("rock", 0.0, SCENERY_SHADE) if shaded else rock)
 		_bake(column[1], at_xf, walls, band, true)
 		if in_field and not pit and not (map.gate_hexes.has(h) or map.wall_hexes.has(h)):
 			# The grid is the display's own light, drawn on the ground in the scene so a
@@ -2140,7 +2079,7 @@ func sync() -> void:
 			_units[u.id] = node
 			_phase[u.id] = float(u.id) * 1.7
 		if _rigs.has(u.id):
-			# A form its machine carries between fights (the Clydesdale's battery up, Changed Over)
+			# A form its machine carries between fights (the Clydesdale's second battery up, Changed Over at 2)
 			# held on the map as in the fight (MechView3D.hold_statuses).
 			var rig: MechRig = _rigs[u.id]
 			for name in rig.forms.keys():
@@ -2344,7 +2283,6 @@ const CACHE_FIT := 1.3          # a cache's size on its hex, over the model's ow
 const CACHE_TURN := 0.7         # radians a second the Relic's core turns
 const CACHE_BOB := 1.6          # model units its core rides up and down
 var _caches: Dictionary = {}    # cache id -> its model's Node3D
-var _cache_hex: Dictionary = {} # cache id -> the hex it was built on
 var _cache_cores: Dictionary = {}   # cache id -> [the part named `core`, its resting height]: the one the map turns
 
 
@@ -2377,7 +2315,6 @@ func _sync_caches(occupied: Dictionary, grounded: Array, wall: Vector2, seam: Ve
 			node = _make_cache(kind)
 			add_child(node)
 			_caches[cid] = node
-			_cache_hex[cid] = h
 			var core := node.find_child("core", true, false) as Node3D
 			if core != null:
 				_cache_cores[cid] = [core, core.position.y]
@@ -2394,7 +2331,6 @@ func _sync_caches(occupied: Dictionary, grounded: Array, wall: Vector2, seam: Ve
 		if not live.has(cid):
 			(_caches[cid] as Node3D).queue_free()   # claimed
 			_caches.erase(cid)
-			_cache_hex.erase(cid)
 			_cache_cores.erase(cid)
 
 

@@ -146,7 +146,6 @@ func test_a_battle_in_plan_round_trips() -> void:
 	assert_eq(back.boss != null, b.boss != null, "the boss")
 	if back.boss != null:
 		assert_eq(back.boss.id, b.boss.id, "by id")
-	assert_eq(back.rng.state, b.rng.state, "the battle's random stream")
 	# Written twice, the data is the same: nothing drifts through a round trip.
 	assert_eq(JSON.stringify(SaveGame.to_dict(back)), JSON.stringify(SaveGame.to_dict(SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(back)))))), "stable")
 

@@ -162,7 +162,7 @@ func _draw_gate(r: Rect2) -> void:
 	var now := shown("gate")
 	var frac := now / top
 	var col := Palette.HUD if frac > 0.34 else Palette.LOSS
-	var bar := _plate(r, col, "gate", "GATE", "%d/%d" % [roundi(now), f.gate_hp_max])
+	var bar := _plate(r, col, "gate", Templates.say("hud.gate"), Templates.say("hud.of", {"n": roundi(now), "total": f.gate_hp_max}))
 	draw_rect(bar, Color(col, 0.18))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(frac, 0.0, 1.0), bar.size.y)), col)
 	var a := _rise_alpha("gate")
@@ -181,7 +181,7 @@ func _draw_rift(r: Rect2) -> void:
 	var n := maxi(1, f.rift_pressure_max)
 	var left := maxi(0, f.rift_pressure_max - f.rift_pressure)
 	var col := Palette.ENEMY
-	var bar := _plate(r, col, "rift", "RIFT", "SPAWN IN %d" % left)
+	var bar := _plate(r, col, "rift", Templates.say("hud.rift"), Templates.say("hud.spawn_in", {"n": left}))
 	var bw := (bar.size.x - BOX_GAP * float(n - 1)) / float(n)
 	var now := shown("pressure")   # a box fills as the pressure eases up, the one filling lit white
 	var a := _rise_alpha("pressure")
@@ -203,12 +203,12 @@ func _draw_fractures(r: Rect2) -> void:
 	var col := Palette.ENEMY
 	var thresholds: Array = battle.thresholds
 	if thresholds.is_empty():
-		var empty := _plate(r, Color(col, 0.5), "fractures", "FRACTURES", "NONE")
+		var empty := _plate(r, Color(col, 0.5), "fractures", Templates.say("hud.fractures"), Templates.say("hud.none"))
 		draw_rect(empty, Color(col, 0.1))
 		return
 	var last := maxi(1, int(thresholds[thresholds.size() - 1]))
 	var sealed := battle.is_sealed()
-	var bar := _plate(r, col, "fractures", "FRACTURES" if sealed else "THE RUPTURE", ("%d/%d" % [battle.fractures, thresholds.size()]) if sealed else "SEAL BROKEN")
+	var bar := _plate(r, col, "fractures", Templates.say("hud.fractures" if sealed else "hud.the_rupture"), Templates.say("hud.of", {"n": battle.fractures, "total": thresholds.size()}) if sealed else Templates.say("hud.seal_broken"))
 	var frac := clampf(shown("meter") / float(last), 0.0, 1.0) if sealed else 1.0
 	draw_rect(bar, Color(col, 0.18))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)

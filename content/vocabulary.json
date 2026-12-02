@@ -735,16 +735,16 @@
    "id": "changed_over",
    "category": "status",
    "name": "Changed Over",
-   "codex": "The die rolls the second battery, not the first.\nLasts the battle.",
+   "codex": "A: Carriage Alpha is active.\nB: Carriage Bravo is active.\nLasts the battle.",
    "status": "implemented",
    "glossary": false,
    "design": {
-    "holes": "A working name and text, Claude's drafts of 11 November for Ryan to rewrite. One chip for the second battery, none for the first.",
+    "holes": "A working name, Claude's draft of 11 November for Ryan to rewrite. Always on the Clydesdale from a skirmish's first round, its count the Carriage active, 1 for Alpha and 2 for Bravo (Ryan, 2 December: \"The ability should always be present, showing which of the sets is active\"), its chip wearing A or B and no number (his, the same day: \"something that shows A or B for the two sets, so you don't need to tap\"). Its tip a session's draft, a line a letter.",
     "table": {
      "kind": "ability",
      "on": "machine",
-     "stacks": "Renews: one chip",
-     "lasts": "Until the Changeover turns the die back, or the battle ends"
+     "stacks": "No: its count is the Carriage active, 1 for Alpha and 2 for Bravo, a swap turning it",
+     "lasts": "The battle, laid at 1 as its first skirmish opens"
     },
     "glossary": "Out of the keywords list: the Clydesdale's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
@@ -1754,6 +1754,16 @@
    }
   },
   {
+   "id": "on_carriage_swap",
+   "category": "trigger",
+   "name": "Swapping Carriages",
+   "codex": "Passive trigger. Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active.",
+   "status": "implemented",
+   "design": {
+    "holes": "The Clydesdale's Workhorse I (Ryan, 2 December: \"Swapping Carriages from Alpha to Bravo gives 1 Armoured. Swapping from Bravo to Alpha gives 1 Empowered\"), its condition the Carriage active after the swap (when carriage). Only stack_status runs on it today. The codex is a session's draft."
+   }
+  },
+  {
    "id": "on_buffed",
    "category": "trigger",
    "name": "Buffed",
@@ -1887,7 +1897,7 @@
    "id": "module",
    "category": "kit",
    "name": "Module",
-   "codex": "Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two, three on the Clydesdale), and a module is never spent: it is always working.",
+   "codex": "Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two), and a module is never spent: it is always working.",
    "status": "implemented",
    "design": {
     "holes": "Fitted in the harness and the quick campaign's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen."

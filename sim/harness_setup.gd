@@ -182,9 +182,10 @@ func is_refit(chassis_id: String) -> bool:
 	return loadouts.has(chassis_id)
 
 
-## A machine's module picks: one per slot of its chassis, "" for each slot left empty.
+## A machine's module picks: one per slot it has (its chassis's, and what its picks add: the
+## Clydesdale's Versatile), "" for each slot left empty.
 func module_picks(chassis_id: String) -> Array:
-	var n := int(db.chassis.get(chassis_id, {}).get("module_slots", 0))
+	var n := db.module_slots(chassis_id, branch_picks(chassis_id))
 	var out: Array = modules[chassis_id].duplicate() if modules.has(chassis_id) else []
 	out.resize(mini(out.size(), n))
 	while out.size() < n:

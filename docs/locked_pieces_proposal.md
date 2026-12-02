@@ -355,5 +355,5 @@ reason and not only the idea:
    lines (no locked piece rises with it, his word), the hangar's upgrade verb. Still to come: the
    branches as content proposed in chat, chassis by chassis (the Honey Badger's, the Prairie
    Dog's and the Cassowary's built, the Cassowary's with his redesign of 26 November; the
-   Clydesdale a tier one since then, its two picks to propose); each chassis's own lift once the
+   Clydesdale a tier one since then, its Workhorse and Versatile his and built 2 December); each chassis's own lift once the
    scaling is in; the runner's rows at each tier; the upgrade's price with the economy pass.

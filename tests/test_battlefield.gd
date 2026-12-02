@@ -763,8 +763,8 @@ func test_no_pack_joins_a_fight_however_near() -> void:
 	var back := f.add_unit(Unit.pack(2, "casters", _o(3, 4), "marsh", 2))
 	f.add_unit(Unit.pack(3, "brutes", _o(4, 6), "marsh", 2))
 	assert_eq(Battlefield.unit_distance(front, back), 2, "two apart")
-	assert_true((f.attack_roster([front])["joins"] as Array).is_empty(), "nothing joins a fight at the front")
-	assert_true((f.attack_roster([back])["joins"] as Array).is_empty(), "nor one at the back")
+	assert_false(f.attack_roster([front]).has("joins"), "no pack joins a fight at the front: the roster has no such list")
+	assert_false(f.attack_roster([back]).has("joins"), "nor at the back")
 	assert_eq(f.attack_roster([front])["targets"], [front], "the fight is the one pack")
 
 
@@ -1109,7 +1109,7 @@ func test_flyers_and_the_ground_pass_each_other_and_never_stop_on_one() -> void:
 	assert_false(g.reachable(fly).has(_o(1, 9)), "and stops on neither")
 	var wings := Unit.pack(4, "wyverns", _o(1, 2), "marsh", 2)
 	wings.traits.append("winged")
-	assert_true(g._walkable(wings, _o(1, 9), {}), "a winged pack passes over a grounded machine")
+	assert_true(g._walkable(wings, _o(1, 9)), "a winged pack passes over a grounded machine")
 	assert_false(g._landable(wings, _o(1, 9), {}), "and never stops on it")
 
 

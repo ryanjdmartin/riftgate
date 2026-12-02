@@ -73,14 +73,15 @@ CONTACT_AGAIN = 1.02   # the warning's second beat, 2 dB under the first
 LOOP_FROM = {"music_far_bank": 8, "music_hold_the_line": 8}
 FLIP = 3.0          # a pair's crossfade either way, from ENGAGE and from BACK TO THE FIELD (Ryan, 28 October: split the difference of 2.15 and 4)
 
-# A battle as the game plays it, in seconds of Hold The Line as it ships (the twenty-seventh round's
-# timeline): the map from the top, an engage in the first lift, the fight on through the seven
+# A battle as the game plays it, in seconds of Hold The Line as it ships (the thirty-second round's
+# timeline, whose N is four bars shorter than the twenty-seventh's, so every event after it comes
+# 9.23 s sooner): the map from the top, an engage in the first lift, the fight on through the seven
 # into the drum solo, back to the field, then a hunter's catch whose fight lands in the keys
 # section and climbs into the climax's second set, each where the first round's run had it in its
 # section.
-RUN = [(48.0, "engage"), (125.0, "victory"), (128.0, "field"),
-       (155.0, "contact"), (159.0, "engage"), (208.0, "victory"), (211.0, "field")]
-RUN_END = 240.0
+RUN = [(48.0, "engage"), (115.77, "victory"), (118.77, "field"),
+       (145.77, "contact"), (149.77, "engage"), (198.77, "victory"), (201.77, "field")]
+RUN_END = 230.77
 
 
 # ---------------------------------------------------------------- a recipe, read
@@ -559,7 +560,7 @@ def battle_low_ground(call):
 # the switch plays that round's entry, and this file's first-round half for the track is retired.
 PAIRS = {
     "hold_the_line": {"title": "Hold The Line", "shipped": "battle", "recipe": F.music_hold_the_line, "arrange": map_hold_the_line, "level": MAP_LEVEL,
-                      "passed": "hold_the_line_r27"},
+                      "passed": "hold_the_line_r32"},
     "night_shift": {"title": "Night Shift", "shipped": "map", "recipe": F.music_night_shift, "arrange": battle_night_shift, "level": -21.7,
                     "passed": "night_shift_r35"},
     "full_bore": {"title": "Full Bore", "shipped": "battle", "recipe": F.music_full_bore, "arrange": map_full_bore, "level": -27.4},

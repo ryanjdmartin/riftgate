@@ -222,7 +222,7 @@
    "design": {
     "fantasy": "A massive, boxy, heavily armoured, and utilitarian quadruped walker, designed to fill whatever niche the team is lacking. Like its namesake, it has four thick legs and carries a massive payload on top.",
     "niche": "Heavy cavalry",
-    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock went to basics as tier one's did on 23 November (\"just basic pieces\"), each piece the W&S basic of its reach in place: Twin Autoguns for the Maxigun and the Enfilade Beam, Ankle Mortars for the Howitzer, the Airburst Shell and the Incendiary Shells; the Shoring Jack, a basic, stays. Its hull, shield, armour and slots are still its tier-two numbers, for the tier-one bench to size."
+    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock went to basics as tier one's did on 23 November (\"just basic pieces\"), each piece the W&S basic of its reach in place: Twin Autoguns for the Maxigun and the Enfilade Beam, Ankle Mortars for the Howitzer, the Airburst Shell and the Incendiary Shells; the Shoring Jack, a basic, stays. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull, shield and armour are still its tier-two numbers, for the tier-one bench to size."
    },
    "codex": "Surprisingly, or perhaps not, the ever-pragmatic Wainwright & Sutler were the first surviving manufacturer to field a combat walker when the invasion first began. Not knowing the full scope of the threat, the Clydesdale was positioned as a rugged and effective jack-of-all trades, a true workhorse befitting its namesake. A hundred years later, and the original design is still barely changed, its signature W&S simplicity being favourited by pilots and maintenence crews alike. It also serves as an effective training vehicle, as its notoriously poor turning radius results in one less thing for a green pilot to worry about on the battlefield.",
    "hull": 40,
@@ -230,7 +230,7 @@
    "movespeed": 4,
    "heat_max": 12,
    "hardpoints": 8,
-   "module_slots": 3,
+   "module_slots": 2,
    "armour": 1,
    "traits": [
     "walker"
@@ -250,9 +250,9 @@
     "ankle_mortar"
    ],
    "passive": {
-    "id": "disappearing_carriages",
-    "name": "Disappearing Carriages",
-    "description": "{self}'s hardpoints form 2 batteries of 4, one up at a time.\nThe die rolls the battery up and the Changeover.",
+    "id": "omni_functional_carriage_racks",
+    "name": "Omni-Functional Carriage Racks",
+    "description": "{self} has 2 Carriages (Alpha and Bravo), each containing 4 hardpoints.\nOnly 1 Carriage is active at a time.\nCarriage swaps persist between Skirmishes.",
     "effects": [
      {
       "trigger": "static",
@@ -261,7 +261,83 @@
      }
     ]
    },
-   "flavour": "Pilot manual footnotes: Most of the Clydesdale controls are just for show. The only ones you really need are accelerate and alpha strike."
+   "flavour": "Pilot manual footnotes: Most of the Clydesdale controls are just for show. The only ones you really need are accelerate and alpha strike.",
+   "branches": [
+    {
+     "id": "workhorse",
+     "name": "Workhorse",
+     "design": {
+      "notes": "Ryan, 2 December: \"Workhorse 1: Swapping Carriages from Alpha to Bravo gives 1 Armoured. Swapping from Bravo to Alpha gives 1 Empowered. Workhorse 2: The first non-Rapid, non-Instant component used each round gains: Resolve: Swap Carriages. The Clydesdale may act again this turn.\" His fix for the session's Limber II, the Changeover twice a round, which a use of the die could never reach (\"using the die would prevent it from rolling. That said, the idea is sound, we just need to make it work sort of like the needletail\"). The session's readings, his to turn: the act again rolls by the reroll rule on the Carriage it swapped to, as any act again does; a Rapid or Instant use leaves it for the next use; and the turn back is no reboot, which still wants a turn that spent nothing. His lines take the standard's settled forms: the swap a label (rule 42), Gain on the carrier (rule 16), {self} (rule 3), the block's line ending Gains: (rule 41), and one effect a line, the act again joined by then (rules 14 and 24)."
+     },
+     "steps": [
+      {
+       "description": "Swapping Carriages from Alpha to Bravo: Gain 1 Armoured.\nSwapping Carriages from Bravo to Alpha: Gain 1 Empowered.",
+       "effects": [
+        {
+         "trigger": "on_carriage_swap",
+         "effect": "stack_status",
+         "value": "braced",
+         "stacks": 1,
+         "when": "carriage",
+         "carriage": 2
+        },
+        {
+         "trigger": "on_carriage_swap",
+         "effect": "stack_status",
+         "value": "overcharged",
+         "stacks": 1,
+         "when": "carriage",
+         "carriage": 1
+        }
+       ]
+      },
+      {
+       "description": "The first non-Rapid, non-Instant component used each round Gains:\n  Resolve: Swap Carriages, then {self} may act again this turn.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "swap_and_act",
+         "once": "round"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "versatile",
+     "name": "Versatile",
+     "design": {
+      "notes": "Ryan, 2 December: \"Versatile 1: The Clydesdale gains 1 extra Module Slot. Versatile 2: The Clydesdale gains 1 extra Module Slot. Turn Start: Gain 1 Reroll.\" With its chassis's slots down to two the same day, Versatile twice holds four. The session's readings, his to turn: the Reroll is the team's, as the game's \"gain 2 rerolls\" is on the Spindrift Salvo (the retired Battery Director's free reroll of its own die the other reading); and a module slot is no stat, so the branches row's \"never a stat\" (his \"more the job for Modules\") still holds."
+     },
+     "steps": [
+      {
+       "description": "{self} gains 1 extra Module Slot.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "module_slot",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "description": "{self} gains 1 extra Module Slot.\nTurn Start: Gain 1 Reroll.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "module_slot",
+         "value": 1
+        },
+        {
+         "trigger": "on_turn_start",
+         "effect": "gain_rerolls",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "kite",

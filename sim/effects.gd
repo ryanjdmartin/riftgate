@@ -56,10 +56,11 @@ const SUPPORTED_EFFECTS := {
 	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "move_drone"],   # move_drone: the White Rhino's Drone (Ryan, 27 November), its Enforcer to each weapon use's target
 	"on_injury": ["no_destroy"],
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "field_toll", "open_field", "reboot_enforcer", "enforcer_round_end"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "field_toll", "open_field", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
-	"on_turn_start": ["gain_heat"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat")
+	"on_turn_start": ["gain_heat", "gain_rerolls"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat"; the Clydesdale's Versatile II, 2 December: "Turn Start: Gain 1 Reroll", the team's)
+	"on_carriage_swap": ["stack_status"],   # this machine's folded die swapping its Carriages, whatever swaps them (the Clydesdale's Workhorse I, Ryan, 2 December)
 	"on_barrier": ["stack_status"],
 	"on_skirmish_start": ["add_shield", "vent_heat", "stack_status"],
 	"on_shield_gain": ["vent_heat", "stack_status"],
@@ -430,10 +431,13 @@ const STATUS := {
 	# runs hotter at the end of each turn (Skirmish). Its own cooling stops; an ally's vent still
 	# cools it (Ryan, 20 October: allowed).
 	# The Clydesdale's batteries (Ryan, 11 November: "One half at a time ... The active half should
-	# persist between skirmishes"): its die folds in two, a battery up and one stowed, and this
-	# chip says the second is up; with none the first is. Held for the battle (fold_die), never a
-	# buff, so nothing purges it; the model holds the form of the same name (the second battery up).
-	"changed_over": {"id": "changed_over", "decay": "none", "stacking": "renew",
+	# persist between skirmishes"): its die folds in two, its Carriages (the engine's batteries),
+	# one active and one stowed. This ability is always on the machine, its count the Carriage
+	# active, 1 for Alpha and 2 for Bravo (Ryan, 2 December: "The ability should always be present,
+	# showing which of the sets is active"), its chip wearing A or B (Terms.STACK_GLYPHS). Held for
+	# the battle (fold_die), never a buff, so nothing purges it; the model holds the form of the same
+	# name, Bravo raised, at 2 (form_at).
+	"changed_over": {"id": "changed_over", "decay": "none", "stacking": "renew", "form_at": 2,
 		"tags": ["ability", "form"], "effects": []},
 	"sealed": {"id": "sealed", "decay": "none", "stacking": "renew", "seal_heat": 3,
 		"tags": ["ability", "form"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 3}]},
@@ -957,7 +961,7 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## instead?"): the blow is its spend's first by the strike order, its first strike's on its target
 ## (the skirmish says so in `ctx`), so an add on the next strike lands on that blow alone and on
 ## none of its area's; a forecast of the entry's number reads it as no first blow.
-const SUPPORTED_WHEN := ["target_status", "self_status", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow"]
+const SUPPORTED_WHEN := ["target_status", "self_status", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow", "carriage"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
 ## Effects that are bonuses (a destroyed component keeps them) rather than abilities.
@@ -1601,6 +1605,8 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 	match str(eff.get("when", "")):
 		"":
 			return true
+		"carriage":
+			return carriage_up(u) == int(eff.get("carriage", 1))   # the Carriage active, 1 Alpha and 2 Bravo (the Clydesdale's Workhorse I, read after its swap)
 		"sealed":
 			# The machine's form (the Polar Bear's seal): its Sealed chip stands.
 			return is_sealed(u)
@@ -1941,8 +1947,8 @@ static func status_weight(u, status_id: String) -> int:
 static func once_taken(u, face: Face, target = null) -> Array:
 	var out: Array = []
 	for pair in _taking_part(u, "static", face, target):
-		if str(pair[0].get("once", "")) == "round":
-			out.append(pair)
+		if str(pair[0].get("once", "")) == "round" and str(pair[0].get("effect", "")) != "swap_and_act":
+			out.append(pair)   # Workhorse II's swap is taken at a use's end, by the first use it fits (swap_and_act)
 	return out
 
 
@@ -2885,7 +2891,7 @@ static func blow_blocked(u) -> Dictionary:
 ## Nothing here can fire itself: a shield gained here grants no more shield, heat shed here
 ## grants no heat.
 static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary:
-	var out := {"shield": 0, "vent": 0, "pull": 0, "heat": 0, "statuses": [] as Array[String]}
+	var out := {"shield": 0, "vent": 0, "pull": 0, "heat": 0, "rerolls": 0, "statuses": [] as Array[String]}
 	for pair in _taking_part(u, trigger, null):
 		var eff: Dictionary = pair[0]
 		# An effect that fires once a round (its `once`: "round"; the Skua's stack of Ricochet for
@@ -2908,6 +2914,10 @@ static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary
 				out["shield"] += maxi(0, int(u.shield_max) - int(u.shield))
 			"vent_heat":
 				out["vent"] += v
+			"gain_rerolls":
+				# Rerolls for the team (the Clydesdale's Versatile II, Ryan, 2 December: "Turn Start: Gain 1
+				# Reroll"), the round's like any other, for the caller to add.
+				out["rerolls"] += v
 			"gain_heat":
 				# Heat for a blow (the Nemesis's Crucible Capacitor since 23 November, Ryan: "change rage
 				# into simply generating heat, using the same rules as rage generation"): what the
@@ -3253,7 +3263,7 @@ static func momentum_of(u, face: Face) -> Dictionary:
 ## locked piece"); a raging machine's rage piece alone (the Nemesis's Knuckles of Fury,
 ## rage_piece); never the piece its reboot fires (the Whip Scorpion's Death Ray, reboot_piece),
 ## which comes up only as the reboot brings it; a folded die's fixed pieces, up on either battery,
-## and the battery up (the first, or the second while it carries Changed Over). Empty for a die
+## and the Carriage active (carriage_up). Empty for a die
 ## none of these reaches, which rolls among all of them.
 static func live_entries(u, die) -> Array:
 	if die == null:
@@ -3291,7 +3301,7 @@ static func _folded_entries(u, die) -> Array:
 	var h := folds_die(u)
 	if h <= 0 or die == null:
 		return []
-	var second := has(u, "changed_over")
+	var second := carriage_up(u) == 2
 	var out: Array = []
 	var k := 0
 	for i in range(die.faces.size()):
@@ -3317,13 +3327,47 @@ static func stowed_entries(u, die) -> Array:
 	return out
 
 
-## Turn a folded die to its other battery (the Changeover's spend): the second battery up carries
-## Changed Over for the battle, the first carries nothing. True when the second is up after.
+## The Carriage a folded die has active (the Clydesdale's Omni-Functional Carriage Racks; the
+## engine's batteries): 1 for Alpha, its first four hardpoints, and 2 for Bravo, its last four.
+## Changed Over's count, 1 until a swap first turns it in a battle, and for a die that does not fold.
+static func carriage_up(u) -> int:
+	return 2 if stacks_of(u, "changed_over") >= 2 else 1
+
+
+## Lay a folded die's Changed Over as a fight opens (Skirmish.begin), on the Carriage the battle
+## left active, so its chip always says which is; nothing on a die that does not fold.
+static func lay_carriage(u) -> void:
+	if folds_die(u) > 0 and not has(u, "changed_over"):
+		_set_carriage(u, 1)
+
+
+## Swap a folded die's Carriages (Skirmish._swap_carriages: the Changeover's use, Workhorse II's),
+## Changed Over counting the Carriage active for the battle. True when Bravo is active after.
 static func turn_die(u) -> bool:
-	if remove(u, "changed_over"):
-		return false
-	stack(u, STATUS["changed_over"], BATTLE, "changeover", 1)
-	return true
+	var up := 3 - carriage_up(u)
+	_set_carriage(u, up)
+	return up == 2
+
+
+static func _set_carriage(u, n: int) -> void:
+	remove(u, "changed_over")
+	stack(u, STATUS["changed_over"], BATTLE, "changeover", n)
+
+
+## The once-a-round swap a machine's use carries while it is untaken this round (swap_and_act,
+## static, once a round: the Clydesdale's Workhorse II, Ryan, 2 December: "The first non-Rapid,
+## non-Instant component used each round gains: Resolve: Swap Carriages. The Clydesdale may act
+## again this turn"), as [effect, modifier] pairs for mark_once; empty once taken, or for a
+## machine that carries none.
+static func swap_and_act(u) -> Array:
+	return _taking_part(u, "static", null).filter(func(pair) -> bool: return str(pair[0].get("effect", "")) == "swap_and_act")
+
+
+## Whether a unit holds the form of a status's name on its model (MechRig.holds_form): while it
+## carries the status, at the count its definition names for the form where it names one
+## (form_at: the Clydesdale's Changed Over raises its second battery at 2).
+static func holds_form(u, id: String) -> bool:
+	return stacks_of(u, id) >= maxi(1, int(STATUS.get(id, {}).get("form_at", 1)))
 
 
 ## Does this machine's die step instead of rolling (the Cassowary's Syntropy Cylinder, Ryan, 26
@@ -3830,6 +3874,9 @@ static func effect_text(eff: Dictionary) -> String:
 		"multiply_damage": body = "damage ×%s" % vs
 		"multiply_printed": body = "the printed number ×%s, before any buff" % vs
 		"split_strikes": body = "hits twice, its base weapon damage halved, rounded down, never below one" if vs == "2" else "hits ×%s, its base weapon damage divided by %s, rounded down, never below one" % [vs, vs]
+		"module_slot": body = "%s more module slot%s" % [vs, "" if vs == "1" else "s"]
+		"swap_and_act": body = "its first use each round that is neither Rapid nor Instant swaps its Carriages, and it acts again"
+		"gain_rerolls": body = "the team gains %s reroll%s" % [vs, "" if vs == "1" else "s"]
 		"one_of_each": body = "acts twice a round, once with a weapon and once with equipment: after its first spend the die turns to an entry of the other kind"
 		"mine_on_spend": body = "every weapon and equipment it aims at a foe leaves a Mine of %s on it with the spend's keywords, one Mine a foe however many spends feed it; when the foe falls the Mine blows on every foe round its slot" % vs
 		"carry": body = "the machines beside it on the map travel with it when it moves"
@@ -3882,7 +3929,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"extra_action": body = "may move and act %s during each turn of the map phase" % ("twice" if int(v) == 1 else "%d times" % (int(v) + 1))
 		"hull_per_spend": body = "every component it spends costs %s hull" % vs
 		"step_die": body = "its die never rolls: each fight opens on a random entry, and every roll steps it to the next in order"
-		"fold_die": body = "its die is two batteries of %s, one up at a time with its fixed pieces; the battery up stays up from fight to fight, and a battle opens on the first" % vs
+		"fold_die": body = "its die is two Carriages of %s hardpoints, Alpha and Bravo, one active at a time beside its Integrated pieces; a swap stays from fight to fight, and a battle opens on Alpha" % vs
 		"rewrite_weapon": body = "every weapon and equipment it aims at a foe fires as one %s %s blow, heat %s, its keywords and rules kept" % [str(eff.get("reach", "direct")), vs, str(eff.get("heat", 0))]
 		"rage_form": body = "starting its turn at its heat maximum or past it, it rages: its debuffs lifted and none lands on it, its %s all its die shows, Instant; at no heat it reboots at once" % str(eff.get("piece", "")).replace("_", " ")
 		"heat_scale": body = "its damage ×%s at no heat to ×%s at its heat maximum, by its heat" % [str(float(eff.get("cold", 100)) / 100.0), str(float(eff.get("hot", 100)) / 100.0)]
@@ -3964,6 +4011,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"on_struck": lead = "on a foe's blow landing on it: "
 		"on_hull_damage": lead = "on losing hull: "
 		"on_turn_start": lead = "as its turn starts: "
+		"on_carriage_swap": lead = "as its Carriages swap: "
 		"on_blocked": lead = "on each blow of its weapons a foe's armour or Barrier takes whole: "
 		"on_barrier": lead = "as it gains a Barrier: "
 		"on_skirmish_start": lead = "as the fight begins: "
@@ -3988,6 +4036,7 @@ static func effect_text(eff: Dictionary) -> String:
 			var st := str(eff.get("status", ""))
 			lead += "blows from foes carrying %s: " % (str(status_name(st)) if STATUS.has(st) else (st.capitalize() if not st.is_empty() else "a status"))
 		"sealed": lead += "while sealed: "
+		"carriage": lead += "to Bravo: " if int(eff.get("carriage", 1)) == 2 else "to Alpha: "
 		"self_status": lead += "with %s %d or more: " % [str(status_name(str(eff.get("status", "")), eff.get("status", ""))), maxi(1, int(eff.get("stacks", 1)))]
 		"target_rank":
 			var by := str(eff.get("reach", ""))
