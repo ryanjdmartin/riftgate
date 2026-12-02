@@ -11222,7 +11222,7 @@ func test_a_mine_survives_the_save_and_the_preview_leaves_it_alone() -> void:
 	assert_true(preview is Dictionary, "and reads the round")
 
 
-## The Needletail's two things a round (the Quick-turn Avionics Relay as Ryan settled it on 11
+## The Swift's two things a round (the Quick-turn Avionics Relay as Ryan settled it on 11
 ## November; built that day), on a synthetic passive: after its first spend of a weapon or of
 ## equipment its die turns to a lit entry of the other kind and the machine acts again, once a
 ## round. One entry to turn to is no draw, so the die shows it and the undo reaches past it;

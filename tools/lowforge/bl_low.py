@@ -212,7 +212,7 @@ class Tiles:
         elif kind == "void":
             # The dark inside a recess, near black under any maker's finish: Kestrel's light grey
             # makes its "dark" tile a mid grey that its chrome lights, so a deep curved bay read as
-            # bright metal (the Needletail's cheek bays, 12 November).
+            # bright metal (the Swift's cheek bays, 12 November).
             img = self.metal(0.08, 0.01, mottle=0.006)
         elif kind == "vent":
             # Grilles read by contrast, not grain: a calm base and deep slits.
@@ -664,7 +664,7 @@ class Build:
         """The convex hull of `points` subtracted from `targets` before export: a pocket of any
         convex shape, such as a trough whose floor ramps up to meet the surface (the Kite's
         gun port, 12 November). `material`, given, is what the pocket's own walls wear, in place
-        of the target's (the Needletail's cheek recesses, dark to their rim: Ryan, 14 November,
+        of the target's (the Swift's cheek recesses, dark to their rim: Ryan, 14 November,
         of a light wall showing past their lining, "the execution is leaving weird cuts")."""
         bm = bmesh.new()
         vs = [bm.verts.new(v) for v in points]
@@ -682,7 +682,7 @@ class Build:
     def cut_rings(self, targets, rings, material=None):
         """A pocket lofted through point rings (each the same count, in order along it, capped at
         both ends) subtracted from `targets` before export: a shape no hull gives, such as a
-        teardrop of revolution whose point fades into the skin (the Needletail's cheek bays, 14
+        teardrop of revolution whose point fades into the skin (the Swift's cheek bays, 14
         November). `material` as for cut_hull."""
         bm = bmesh.new()
         vs = [[bm.verts.new(p) for p in ring] for ring in rings]
@@ -778,7 +778,7 @@ class Build:
         it (rig()'s `fits`); the engine hangs what it names.
 
         `up`, given, is the way the pin's +z leans, kept square to `forward`, so a class rides a
-        tilted face the way the face lies (the Needletail's pods on its upper chamfers, Ryan, 13
+        tilted face the way the face lies (the Swift's pods on its upper chamfers, Ryan, 13
         November: "Can the upper pod mounts be angled to match the angle of the pod they sit
         in?"); unnamed, +z stays as near world up as `forward` allows (pin_frame). The engine
         hangs a class under the pin, so it wears the whole frame.
@@ -837,7 +837,7 @@ class Build:
         rule's slew and pause still hold. It goes to the sidecar with the rest (the rig's test reads
         it there); the engine needs it not. `heading`, given, turns the joint's own axes about up by
         that many degrees at rest (positive to the left), so its roll is about a line laid in plan
-        along a tapering side rather than straight ahead (the Needletail's clamshell halves, rolling
+        along a tapering side rather than straight ahead (the Swift's clamshell halves, rolling
         in about a hinge along the nose's taper: Ryan, 14 November, "an elongated clamshell that
         covers the whole cut area"). The engine and the hangar keep a joint's resting turn and add
         the pose to it (MechRig._rest), so the roll stays one turn about that line; the sidecar

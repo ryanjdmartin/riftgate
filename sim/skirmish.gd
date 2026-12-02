@@ -2720,7 +2720,7 @@ class Use:
 	var shape: int = 0           # its shot's shape by the rank aimed at (Stalker I's), read before a hit can fell or move its target
 	var once: Array = []         # the once-a-turn rules it takes, read before it lays anything
 	var advance: int = -1        # the Negentropy Spinner's count as it is used: what its own Resolve adds moves it nothing
-	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Needletail's), read before the use
+	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Swift's), read before the use
 	var spent_kind: int = 0      # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none
 	var charged := false         # Charges pay for its form: a muster's for a charged form (the Swallowtail's), its store's for a level (the Giant Sloth's)
 	var price: int = 0           # the Charges that form costs
@@ -3097,7 +3097,7 @@ func _resolve(use: Use) -> void:
 		ms.last_used = ms.die.faces[used_index] if used_index >= 0 and used_index < ms.die.faces.size() else null
 		ms.last_shape = shape
 	if not (f.acts_again() and Effects.one_of_each(ms.unit)):
-		ms.spends += 1   # on a one-of-each machine (the Needletail's) a Rapid or Instant spend is none of its spends (Ryan, 18 November: "rapid does not consume any of the spends")
+		ms.spends += 1   # on a one-of-each machine (the Swift's) a Rapid or Instant spend is none of its spends (Ryan, 18 November: "rapid does not consume any of the spends")
 	# Its reboot's piece fired (the Whip Scorpion's Death Ray, Ryan, 23 November: "The death ray does
 	# it's thing when used, then the Scorpion reboots"), or a raging machine its spend took to no heat
 	# (the Nemesis's Rage: "Rage ends when the Nemesis' heat reaches zero, at which point it immediately
@@ -3184,7 +3184,7 @@ func _after_use(use: Use) -> void:
 	# "change the count so 1 is how I intended"): the entry is dark for the rest of this round and
 	# for the rounds it prints after it, shown on the die with the rounds left. Rapid's own
 	# switch-off is the keyword's and never printed (Ryan, 12 November: "rapid gets its innate
-	# cooldown zero back without the explicit display"): a Rapid entry, its own or the Needletail's
+	# cooldown zero back without the explicit display"): a Rapid entry, its own or the Swift's
 	# gate's, is dark for the rest of the round. Instant's darkens nothing, its roll free to land
 	# on it again.
 	var cd := f.cooldown_rounds()
@@ -3207,7 +3207,7 @@ func _after_use(use: Use) -> void:
 			log.append(Templates.say("log.steps_on", {"name": ms.unit.display_name}))
 		else:
 			log.append(Templates.say("log.rolls_again", {"name": ms.unit.display_name}))
-	# Two things a round (the Needletail's Quick-turn Avionics Relay, Ryan, 11 November; rewritten
+	# Two things a round (the Swift's Quick-turn Avionics Relay, Ryan, 11 November; rewritten
 	# on 18 November: "just to send the 'unlit' kinds onto cooldown. There's no special cases or
 	# states then"): a spend of a weapon sends every weapon on its die onto cooldown for the rest
 	# of the round, one of equipment its equipment, and while a lit entry of the other kind stands
@@ -6060,7 +6060,7 @@ static func _only_landing(ms: MechState, live: Array, itself: bool) -> int:
 
 
 ## The entries a one-of-each machine's die may flip to once `spent` is out (Effects.one_of_each,
-## the Needletail's Quick-turn Avionics Relay): its lit entries of the other kind, equipment for
+## the Swift's Quick-turn Avionics Relay): its lit entries of the other kind, equipment for
 ## a weapon and weapons for equipment, each read as the machine has it; once the other kind has
 ## been spent this round it is on cooldown, so there is none. None on a machine without the
 ## rule, for a Rapid or Instant spend (it acts again by its own rule), or for a spend that is
@@ -7679,7 +7679,7 @@ func _note_break(ms: MechState) -> void:
 ## would let it act more than once (Rapid, Instant, a second thing a round, a grant), so no
 ## machine plays a Rapid piece before its reboot. A die showing nothing lit is no spend: a machine
 ## whose whole die is dark may reboot, the very moment to (Ryan, 18 November). The one exception is
-## a one-of-each machine (the Needletail's Quick-turn Avionics Relay; the same day: "Gaming the
+## a one-of-each machine (the Swift's Quick-turn Avionics Relay; the same day: "Gaming the
 ## reboot is the Needletail's niche"): with one spend made at most, a Rapid or Instant spend none
 ## of them, it may reboot whatever its die shows, a die left with nothing lit to flip to included
 ## ("That would be the exact time a player would want to reboot"); after both, never.
@@ -7699,7 +7699,7 @@ func can_reboot(mech_index: int) -> bool:
 
 
 ## The reboot: the machine gives its whole turn, or the rest of it after one action (the
-## Needletail's, can_reboot). At once its shield goes to nothing and its
+## Swift's, can_reboot). At once its shield goes to nothing and its
 ## heat with it, what stood past the maximum too (Ryan, 17 November, of the heat that stayed on
 ## the gauge until the recovery: "it didn't make sense to have that overheat hanging around and
 ## not hurting the mech"; "Maybe the heat gets shunted when the shield gets taken down?"), and it

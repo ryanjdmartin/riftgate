@@ -324,7 +324,7 @@ whole. A second one renews to the larger count, never adds.
   and equipment counts none. The die and the readout show the next hit's number doubled while it is
   full. It shows as five cells under the heat bar, as a store's are, the whole bar glowing and
   pulsing while full; it lasts the skirmish and never decays.
-- **The Quick-turn Avionics Relay** (the Needletail's passive): each round it acts twice,
+- **The Quick-turn Avionics Relay** (the Swift's passive): each round it acts twice,
   once with a weapon and once with equipment (a buff or a debuff), in either order. Spending a
   weapon sends every weapon on its die onto cooldown for the rest of the round, and spending
   equipment its equipment; then, while a lit entry of the other kind stands, its die flips to
@@ -660,7 +660,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   turns to it at once, as a Lure turns one and never drawn, so the spend stays undoable: a move at
   every machine or at nobody holds no pick, and a Sprite that stepped up this round has had its
   round.
-- **Exposed** (the Needletail's Fovea Designator, the Swallowtail's Spotting Flare, the Lammergeier's Lorentz Contractor): every foe reached
+- **Exposed** (the Swift's Fovea Designator, the Swallowtail's Spotting Flare, the Lammergeier's Lorentz Contractor): every foe reached
   gains Exposed 2, a felled one too, so it stands through the next round; a second Exposed
   renews it to 2, never adds.
 - **Disrupt**: every foe reached takes the next move in its list that its
@@ -1400,7 +1400,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   dragged onto REBOOT, the target in the middle of the bottom row. It is its whole turn: a
   machine that could act more than once, by Rapid, Instant or a grant, gives all of it up. A Rapid or
   Instant spend is a spend, so no machine reboots after one, with one exception: the
-  Needletail's Quick-turn Avionics Relay, which may reboot after one action whatever its die
+  Swift's Quick-turn Avionics Relay, which may reboot after one action whatever its die
   shows (above), the vent taking the heat of what it spent with the rest. A die showing nothing
   lit, every entry jammed or on cooldown, has spent nothing, so its machine may reboot.
 - At once its shield goes to nothing and its heat with it, Overheated's stacks too, every entry
@@ -1491,7 +1491,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   opens its next turn at its maximum as the Rage's swings, at a share, never reboots to make room
   for its entry or for a shield short of broken, and swings a Rage down to its reboot. Other heat
   under the maximum it reads as free, never as fuel. A machine that may reboot after an
-  action (the Needletail's) spends first where a spend is worth making, its heat free before
+  action (the Swift's) spends first where a spend is worth making, its heat free before
   the vent, and reboots after it. It weighs a pull as the ally's cooling less what the heat costs
   on its own gauge, and a dump as the buff its heat makes and its own gauge emptied, less what
   the heat costs on the ally's.

@@ -40,10 +40,11 @@ whoever made the piece (1 December: "Codex entries and flavour are in my voice")
 - **Voice:** Flight-test log. Clipped, numbers first.
 - **Builds:** Small and mid-sized flyers and hovercraft. Nothing that touches the ground, nothing
   big. The monopoly on fast jets.
-- **Names:** Birds. Raptors first (the Kite, the Buzzard), any bird with character after (the
-  Puffin, the Skua, the Storm Petrel, the Needletail, the Lammergeier, the Giant Petrel, the Snowy
-  Owl). The Puffin was wanted for the irony of what pilots called a hovercraft Kestrel thought was
-  very cool.
+- **Names:** Birds, every one a hunter or a scavenger (Ryan, 2 December, setting the Hummingbird
+  aside for the Swift: "the rest of kestrels roster are all predators, aren't they?"). Raptors
+  first (the Kite, the Buzzard), any bird with character after (the Puffin, the Skua, the Storm
+  Petrel, the Swift, the Lammergeier, the Giant Petrel, the Snowy Owl). The Puffin was wanted for
+  the irony of what pilots called a hovercraft Kestrel thought was very cool.
 - **Avoid:** BattleTech has eaten most raptors: Falcon, Gyrfalcon, Peregrine, Merlin, Osprey,
   Shrike, Raven, Eagle, Vulture, Kingfisher, and the Butcherbird; the Albatross is BattleTech's
   and Halo's, the Condor Halo's, a plain Owl Heavy Gear's. A bird too specific to picture (the

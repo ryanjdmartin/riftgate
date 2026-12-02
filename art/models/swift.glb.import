@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d4aphhw0apgof"
-path="res://.godot/imported/needletail.glb-80df4b7c4d895ceb995421ca3f93313c.scn"
+uid="uid://bw0ubf2wg3s5w"
+path="res://.godot/imported/swift.glb-c985ac09b7496a8ae906225b6952d9eb.scn"
 
 [deps]
 
-source_file="res://art/models/needletail.glb"
-dest_files=["res://.godot/imported/needletail.glb-80df4b7c4d895ceb995421ca3f93313c.scn"]
+source_file="res://art/models/swift.glb"
+dest_files=["res://.godot/imported/swift.glb-c985ac09b7496a8ae906225b6952d9eb.scn"]
 
 [params]
 

@@ -255,7 +255,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
    its decisions are rows and content. The locked pieces' footing first (the Skua's branch round
    with Ryan, the Clydesdale's two picks next), then the Swallowtail, the built but unfinished
-   (the Needletail, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
+   (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
    White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is
    grouped to match.
@@ -291,8 +291,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.710, the page's Version 542, from this
-  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.712 since, unpublished:
-  the Giant Sloth's name, and the text standard's row with the terminology pass out of section 12.
+  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.713 since, unpublished:
+  the Giant Sloth's name, the text standard's row with the terminology pass out of section 12, and
+  the Swift's name.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
@@ -302,6 +303,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `tools/hangar_data.py`'s printed map. Version 387 (2 December), from `claude/affectionate-sagan-usrjhe` with main merged in: the
   Giant Sloth under its name, its model and renders in the Megatherium's place, and the day's
   eight draft slots (the refusal flash's six words, the wreck's two lines); the Text tab 2075 slots.
+  The Needletail's rename to the Swift (2 December) is not on it yet.
   Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with

@@ -1,5 +1,5 @@
 """Look tests for the Kestrel line's third round (Ryan, 26 October, on the second: the jaeger
-Skua "pretty cool", another crack at it and other options; the starfighter Needletail good, riff
+Skua "pretty cool", another crack at it and other options; the starfighter Swift good, riff
 on it; a stab at the Puffin and the Storm Petrel trading bases; the Giant Petrel off the Lun,
 "something uniquely ours and very Kestrel"). Not content and not in models_low.py: built only by
 build_look.py (docs/looks/kestrel_*.png). x right, y forward, z up, as in models_low.py."""
@@ -187,7 +187,7 @@ def ktlook_skua_droptip(b):
 ktlook_skua_droptip.maker = KT
 
 
-# ---------------------------------------------------------------- the Needletail, starfighter riffs
+# ---------------------------------------------------------------- the Swift, starfighter riffs
 
 def _needle_nose(b, y0, y1, w0, collar_y, tip=True):
     """A long needle nose from the body's front section at `y0` to `y1`, a cobalt collar at
