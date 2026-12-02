@@ -291,8 +291,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.713, the page's Version 543, from this
-  file at `2fcec43` (2 December): the next merge's BASE. The file is at v0.714 since, unpublished:
-  its date, and the siege battery's retired brief's pointer, which a rename had bent, put back.
+  file at `2fcec43` (2 December): the next merge's BASE. The file is at v0.715 since, unpublished:
+  its date, the siege battery's retired brief's pointer, which a rename had bent, put back, and
+  the nickname row's pilot test (a genus name nobody says fails).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a

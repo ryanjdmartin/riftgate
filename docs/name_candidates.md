@@ -4,6 +4,8 @@ The hangar's Names tab kept these as its spitball list until 20 November, when R
 
 Copied from the page's `candidates` collection on 20 November, 106 rows. A row's status is the page's: an idea (72), liked (12), landed in content (13) or rejected (9).
 
+Since 2 December a nickname is the name a pilot would say (`docs/naming.md`, Fossil over trope), so a genus name nobody says fails: Dunkleosteus and Smilodon, liked here, are out with it.
+
 ## Minerva Heavy Works
 
 | Name | Status | By | Concept |
