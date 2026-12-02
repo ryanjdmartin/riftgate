@@ -230,7 +230,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    its decisions are rows and content. The locked pieces' footing first (the Skua's branch round
    with Ryan, the Clydesdale's two picks next), then the Swallowtail, the built but unfinished
    (the Needletail, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
-   White Rhino's numbers, the Megatherium's branches and numbers), Claude's first rounds on
+   White Rhino's numbers, the Megatherium's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is
    grouped to match.
 3. **The refit pass's tail** (the to-do's refit line; its brief in git, `git show
