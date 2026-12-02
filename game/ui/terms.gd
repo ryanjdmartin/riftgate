@@ -54,7 +54,6 @@ const TABLE := {
 	"buckler_up": ["kite", "guard"],
 	"knell": ["skull", "enemy"], "omen": ["eye", "enemy"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "enemy"],   # the Pilgrim's walk, its knife locked behind it (29 November)   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry, a shield's mark beside Barrier and Ward
-	"offhand": ["star", "plain"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")
 	"aile_boost": ["rapid", "plain"], "aile_blitz": ["rapid", "plain"], "aile_assault": ["rapid", "plain"],   # the Aile Booster's dash, the Rapid piece's own mark
 	"burrowed": ["seal", "guard"], "drill_out": ["spin", "plain"],   # the Mole's (16 November): its armoured form under, the shell's mark and family; its drill out of its bore
 	"inverted_polarity": ["invert", "guard"],   # the White Rhino's field (27 November): the magnet, with Lure's group, since it turns where the blows go
@@ -96,6 +95,12 @@ const ALIASES := {"ablating_mech": "ablating", "brittled_mech": "brittled", "exp
 ## ("Targets any front-rank foe", a move that "Strikes twice"), and the three ways damage lands,
 ## whose words are a label's ("When Hit") and a line's own verbs.
 const UNMATCHED := ["targets", "strikes", "damage_hit", "damage_suffer", "damage_lose"]
+
+## An offhand form's term id (the Macaque's Beam Rifle is "offhand:beam_rifle"): a name text taps
+## like a term's, with no row in the table above (no icon, ink), its tip the form's own line
+## (Ryan, 2 December: "tapping each offhand name should pop up its tip, that which gets applied to
+## its weapon").
+const FORM := "offhand:"
 
 static var _rx: RegEx = null          # every matched name, longest first, with a number after it
 static var _skip_rx: RegEx = null     # names of things that hold a term's word (the Web Bomb)
@@ -176,6 +181,9 @@ const STATUS_KINDS := {"buff": "BUFF // A PURGE TAKES IT", "debuff": "DEBUFF", "
 static func entry(id: String, db: ContentDB = null) -> Dictionary:
 	if db == null:
 		db = ContentDB.load_default()
+	if id.begins_with(FORM):
+		var form: Dictionary = db.offhand_forms().get(id.trim_prefix(FORM), {})
+		return {"id": id, "name": str(form.get("name", id)), "codex": str(form.get("description", "")), "heading": ""}
 	var e: Dictionary = db.vocabulary.get(id, {})
 	var heading := str(KINDS.get(str(e.get("category", "")), ""))
 	if str(e.get("category", "")) == "status":
@@ -254,6 +262,15 @@ static func _build() -> void:
 					names.append(f)
 				if not (_by_name[f] as Array).has(str(id)):
 					(_by_name[f] as Array).append(str(id))
+	# An offhand's forms by their names (the Macaque's), each its own term keyed apart from the
+	# vocabulary's ids, its tip the form's line (entry).
+	var forms := db.offhand_forms()
+	for fid in forms.keys():
+		var name := str((forms[fid] as Dictionary).get("name", ""))
+		if name.is_empty() or _by_name.has(name):
+			continue
+		_by_name[name] = [FORM + str(fid)]
+		names.append(name)
 	names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	var alt: PackedStringArray = []
 	for n in names:

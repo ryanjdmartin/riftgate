@@ -3142,9 +3142,11 @@ func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
 		_self_grants(ms, f, _reached_last)
 	_spend_with_weapon(ms, f, killed)
 	# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
-	# spends that carry its rider, his answer that day): every weapon and equipment spent at a
-	# foe takes its next form up, a Rapid second spend riding the form after.
-	if target != null and ms.alive():
+	# spends that carry its rider, his answer that day): every weapon used takes its next form
+	# up, a Rapid second spend riding the form after; equipment carries no form and turns none, so
+	# a debuff keeps the form up (2 December: "I think weapon only. It also gives another option of
+	# saving an offhand").
+	if target != null and f.is_weapon() and ms.alive():
 		_turn_offhand(ms)
 	# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
 	# November): once the use is done, to its target still standing; a target the use felled
@@ -4566,10 +4568,11 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 				if not hit.has(foe):
 					hit.append(foe)
 	# The offhand's riders (the Macaque's, Ryan, 19 November; "I had intended for everything to
-	# apply riders"): the rifle's blow on the foe to the right of the target with every strike, its
-	# own blow beside an area's ("Two spreads on the same weapon would combine, but the rifle buff is
-	# a different form"), and the sword's hit again on the target after every strike, its number the
-	# share it says of the strike's blow, rounded down. A reach over every foe has no one target, so
+	# apply riders"; on its weapons alone since 2 December): the rifle's blow on the foe to the
+	# right of the target with every strike, its own blow beside an area's ("Two spreads on the
+	# same weapon would combine, but the rifle buff is a different form"), and the sword's hit
+	# again on the target after every strike, its number the share it says of the strike's blow,
+	# rounded down. A reach over every foe has no one target, so
 	# neither rides it. Neither follows a Ricochet's hit, the entry's strikes alone setting them off.
 	var everyone := f.reach == Face.Reach.EVERY_FOE or not lit.is_empty()   # no hit Targeted: a reach over every foe targets the field, a burst of lights its slots
 	var side := 0 if everyone else Effects.side_strike(ms.unit, f, target)

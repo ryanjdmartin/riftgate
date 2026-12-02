@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1684 tests, 415,191 checks, green on 4.8-beta4 (2 December, main with the Echidna's
-  needles and the Nemesis's swagger merged in, and the deaths on Ryan's notes of 2 December). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1684 tests, 414,507 checks, green on 4.8-beta4 (2 December, four pieces back in design over main with the Echidna's
+  needles, the Nemesis's swagger and the chips' fixes, and the Macaque's stances and kneel). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -95,9 +95,10 @@ play line in the to-do's Ryan list.
   Artist's Counter). The rules' Foes; the bible's rows on the foes' rule set, targeting, Exposed
   and Phased.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two,
-  five at three); the Swallowtail is back in design (`"status": "planned"`). 87 components, 7 of
-  them planned drafts nothing deals (the slottable shields and vents among them); 20 modules, 2
-  planned. A stock die is basics beside its locked pieces at tier one, and a piece that grants a
+  five at three); the Swallowtail is back in design (`"status": "planned"`). 87 components, 10 of
+  them planned drafts nothing deals (the slottable shields and vents among them, and since 2
+  December on Ryan's word the Backdraft Charge, the Suppression Battery and the Null Field
+  Emitter, back in design); 20 modules, 3 planned (the Phase Conjugator with them). A stock die is basics beside its locked pieces at tier one, and a piece that grants a
   Barrier sits out a round after. A basic is a tier-one piece with a flag, its blueprint a run's
   from the start, never a find. A machine moves 3 to 6 hexes and holds a tier, bought up between
   battles once the Convergence opens the next (the campaign for `UPGRADE_PRICE` salvage, the quick
@@ -108,7 +109,7 @@ play line in the to-do's Ryan list.
   bible's locked and tiers rows). Thirteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
-  numbers and waiting on his play is a to-do line. The newest are Minerva's: the White Rhino (tier
+  numbers; his play of every one built passed on 2 December, the numbers still placeholders. The newest are Minerva's: the White Rhino (tier
   one, its Enforcer drone and Invert's seal; its branches' numbers to come) and the Giant Sloth
   (tier three, Power into Charges its Palladium Hammers spend, cold fusion its power; its passive
   the Cold Fusion Accumulator, its shots the Neutron Flash, the Tritium Slug and the Gamma Burst,
@@ -168,7 +169,7 @@ play line in the to-do's Ryan list.
   numbers, and a hold alone locks. On the map a fight to engage wears heat's red
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
-  settings hold TRIALS, CHIPS (the chip's forms until Ryan picks) and COLOURS (`ColourTuner`: he
+  settings hold TRIALS and COLOURS (`ColourTuner`: he
   tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
@@ -220,13 +221,14 @@ play line in the to-do's Ryan list.
   one of four silhouette classes (barrel, twin barrel, rack, dish), and a test holds each model's
   pins to its chassis's hardpoints. Every foe has art (a placeholder stamped "?" where no pick
   exists), and each boss a 48-pixel picture for the map. A lost machine goes down its own way (a
-  death in its sidecar, `b.death`, or the slump; the bible's death row, `tools/death_floor.gd`
-  reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
-  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). His
-  notes of 2 December are built and wait on his read too: twelve landings four times as hard (a
-  death's `impact`), a flyer's or a hover's fall timed to land with its pose (`MechView3D.lose`),
-  the Lammergeier slower, deaths of their own for the Puffin and the Mole, and the Giant Sloth's
-  slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1` loses a team in turn.
+  death in its sidecar, `b.death`, a form's own where it holds one, or the slump; the bible's death
+  row, `tools/death_floor.gd` reads each): Ryan has passed the Nemesis's, the Clydesdale's, the
+  Funnel-web's, the Cassowary's, the Whip Scorpion's and the Ammit's, and his notes of 2 December
+  are built and passed ("everything else is ok"): twelve landings four times as hard (a death's
+  `impact`, a form's own death its own), a flyer's or a hover's fall timed to land with its pose
+  (`MechView3D.lose`), the Lammergeier slower, deaths of their own for the Puffin and the Mole, and
+  the Giant Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1`
+  loses a team in turn.
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
   walker row, his read of it the same day). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's needles fly from
@@ -293,7 +295,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's next
    reads (the bible's pricing row); the heat session (the to-do's heat line).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12: the
-   elites' names and numbers, the compositions' partition, the escorts, roles) and the ramp's
+   elites' numbers (their names as they stand, his "fine" of 2 December), the compositions' partition, the escorts, roles) and the ramp's
    numbers; then his play of the clocks on the phone.
 7. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
    runner's rows on the roster, prices and tier ladders, the heat report, and Ryan's play deciding
@@ -315,8 +317,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.716 since, unpublished:
-  Hold The Line's thirty-second round in the tracks table.
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.719 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, Hold
+  The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
+  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, and
+  section 12's elites' names settled.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
@@ -332,7 +337,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   `5aaed129`), onto 392, that branch's deaths (`tools/hangar_motion.js` and fourteen rigs) and the
   Giant Sloth's model and renders. The Echidna's renders still show the box before its vent. Until
   that branch lands, a publish from main takes back its deaths and the Sloth, and one from the
-  branch takes back the Echidna's 393 and 395 unless main is merged in. Read `edits`,
+  branch takes back the Echidna's 393 and 395 unless main is merged in. The Macaque's model and
+  `tools/hangar_motion.js` have moved since on main (its stances, each with its own death),
+  unpublished. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays

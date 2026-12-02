@@ -497,7 +497,8 @@ class Rig {
     });
     for (const part of ((this.gait.glow || {}).parts || [])) for (const m of this.litMaterials(part)) this.moveGlow.push([m, restOf(m)]);
     this.setupForms(side.forms || {});
-    if (side.death && Object.keys(side.death).length) { this.forms["@death"] = this.formEntry(side.death); this.formOn["@death"] = false; this.formT["@death"] = 0; }   // MechRig.DEATH: its own death in place of the slump
+    this.ownDeath = null; this.formDeath = false;   // the model's own death, which a held form's own stands in for as it is lost (MechRig._own_death, _form_death)
+    if (side.death && Object.keys(side.death).length) { this.ownDeath = this.formEntry(side.death); this.forms["@death"] = this.ownDeath; this.formOn["@death"] = false; this.formT["@death"] = 0; }   // MechRig.DEATH: its own death in place of the slump
     this.setupCounts(side.counts || []);
     this.setupHalos(side);
     this.setupBeams(side);
@@ -640,7 +641,9 @@ class Rig {
     const hang = (f.hang || []).filter(jn => this.joints[jn]);
     const plant = [];   // [joint, from, to]: a foot that stays where it stands over that stretch of a death (MechRig._form_entry)
     for (const p of f.plant || []) { const row = Array.isArray(p) ? p : [p]; if (row.length && this.joints[row[0]]) plant.push([String(row[0]), row.length > 1 ? +row[1] : 0, row.length > 2 ? +row[2] : duration]); }
-    return {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String), impact: Math.max(0, f.impact ?? 1)};
+    const entry = {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String), impact: Math.max(0, f.impact ?? 1)};
+    if (f.death && Object.keys(f.death).length) entry.death = this.formEntry(f.death);   // a death of the form's own (the Macaque's stances), played in place of the model's when lost holding it (MechRig._form_entry)
+    return entry;
   }
   // Hold a form or let it go (MechRig.set_form): it turns in over its duration and back out the
   // same way, from wherever it is; while a form turns no act starts, and one playing stops. Held,
@@ -764,7 +767,8 @@ class Rig {
       }
       const k = t / f.duration;
       if (!this.dead) for (const [m, base, gk] of f.glow) this.lightTo(m, base, 1 + gk * k);   // a lost machine's lights are its gutter's (MechRig._forms_apply)
-      if (t < f.duration) for (const [m, base, c] of f.glowKeys || []) this.lightTo(m, base, 1 + curveAt(c, t)[0]);   // its keys while it turns; a death's gutter takes it once it lands
+      if (name === "@death") { if (t < f.duration) for (const [m, base, c] of f.glowKeys || []) this.lightTo(m, base, 1 + curveAt(c, t)[0]); }   // its keys while it turns; its gutter takes it once it lands
+      else if (!this.dead) for (const [m, base, c] of f.glowKeys || []) this.lightTo(m, base, 1 + curveAt(c, t)[0]);   // a held form's light on its keys, held with it (the Macaque's armaments, lit late in their turn)
     }
     return settled;
   }
@@ -956,6 +960,7 @@ class Rig {
     this.flashes = [];
     const mats = [];
     this.model.traverse(n => { if (n.isMesh && !n.userData.halo) for (const m of [].concat(n.material)) if (m.userData.lit && !mats.includes(m)) mats.push(m); });
+    this.pickDeath();
     const death = this.forms["@death"], late = new Map();
     this.deathLift = 0; this.impact = -1;
     if (death) { this.size = this.size || this.modelSize(); this.settleDeath(); }   // its own death, worked out first: a death that tips past its pose lands later (MechRig.kill)
@@ -965,6 +970,18 @@ class Rig {
     if (death) { this.formOn["@death"] = true; this.collapse = -1; this.collapseFloor = 0; }
     else this.collapse = 0;
   }
+  // MechRig._pick_death: the death it falls with: the own death of a form it holds (a stance's, its tracks
+  // added to the pose that form holds), else the model's own (put back where a held form's stood in for it
+  // last time), or none and the slump.
+  pickDeath() {
+    let pick = null;
+    for (const [name, f] of Object.entries(this.forms)) if (name !== "@death" && this.formOn[name] && f.death) pick = f.death;
+    if (!pick && !this.formDeath) return;
+    this.formDeath = !!pick;
+    pick = pick || this.ownDeath;
+    if (!pick) { delete this.forms["@death"]; delete this.formOn["@death"]; delete this.formT["@death"]; return; }
+    this.forms["@death"] = pick; this.formOn["@death"] = false; this.formT["@death"] = 0;
+  }
   // MechRig._settle_death: a death worked out as it starts, from the pose it stands in: its limp joints
   // where it will lie, the body's way along the floor over its planted feet; the floor itself is held
   // every frame.
@@ -972,7 +989,14 @@ class Rig {
     const f = this.forms["@death"];
     f.shift = null; f.topple = null; f.toppleFrom = null; f.toppleAngle = 0; f.duration = f.baseDuration;
     // worked on the pose it will end in: what an act, a jolt, an aim or the walk's body still adds at the kill
-    // eases out as it falls, so none of it is read (MechRig._settle_death)
+    // eases out as it falls, so none of it is read, and a form still turning (a stance changing as it is
+    // lost) goes on to the end of its turn, so it is read there (MechRig._settle_death)
+    const turning = {};
+    for (const [name, g] of Object.entries(this.forms)) {
+      const want = this.formOn[name] ? g.duration : 0;
+      if (name !== "@death" && this.formT[name] !== want) { turning[name] = this.formT[name]; this.formT[name] = want; }
+    }
+    this.formsApply();
     const kept = [this.actRot, this.actSlide, this.strikes, this.aimAt, this.bodyActRot, this.bodyActSlide, this.bodyMoveRot, this.bodyMoveSlide];
     this.actRot = {}; this.actSlide = {}; this.strikes = []; this.aimAt = null;
     this.bodyActRot = v3(); this.bodyActSlide = v3(); this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
@@ -980,6 +1004,8 @@ class Rig {
     if ((f.plant || []).length) this.plantDeath(f);
     this.toppleDeath(f);
     [this.actRot, this.actSlide, this.strikes, this.aimAt, this.bodyActRot, this.bodyActSlide, this.bodyMoveRot, this.bodyMoveSlide] = kept;
+    for (const [name, t] of Object.entries(turning)) this.formT[name] = t;
+    this.formsApply();
     this.pose();
   }
   // MechRig._topple_death: a death that ends where it cannot stand goes on falling, its pose as it ends
