@@ -1,6 +1,6 @@
 """Hold The Line's thirty-second round (Ryan, 2 December, on the thirty-first's sets): the pair's M and W with the
 upper Omnific on a single line, X's backing guitar back at its level, U and the climax keeping the bass's power chords
-(round32); no set.
+(round32); no set. He passed it the same day ("ok, ship it"), and the game plays it (`ship`).
 
   "M - single line
   X - bring guitar chords back down 3db
@@ -45,8 +45,8 @@ the rhythm guitar's power chords and the low line on them, and the readings his 
   -M and X with the power chords down 3db
   -Keys in M brought up, and joining the riff in X"
 
-The twenty-seventh round (10 November) is the pair he passed, and the game plays it (`ship`) until he passes a
-later one: its X on the loose half-open hat with its knocks, W's first eighths on the new open hat, louder
+The twenty-seventh round (10 November) is the pair he passed before it, which the game played until 2 December: its X
+on the loose half-open hat with its knocks, W's first eighths on the new open hat, louder
 (round27), and a voice on quarters under X in a set (hv).
 Before it, the twenty-sixth (9 November): the pair's X with its kick on the riff, its drums at
 W's level and the knocks out (round26), the hats rebuilt as sizzle (pair_sketches' hat_wash) in sets hp and ho.
@@ -2234,15 +2234,15 @@ def pair_half(half, form, battle, map_edit):
 
 
 def ship(half):
-    """A half of the pair as Ryan passed it (10 November: "Full pair for HtL is good to ship"), round twenty-seven's:
-    what the forge's SHIP builds into art/audio (music_hold_the_line the battle half, music_hold_the_line_map the map
-    half). The round on the page moves here once he passes it."""
-    return pair_half(half, FORM_K, round27(), map_settled22)
+    """A half of the pair as Ryan passed it (2 December, round thirty-two: "ok, ship it"; round twenty-seven's before it,
+    10 November): what the forge's SHIP builds into art/audio (music_hold_the_line the battle half,
+    music_hold_the_line_map the map half). A round on the page moves here once he passes it."""
+    return pair_half(half, FORM_28, round32(), map_settled28)
 
 
 def round_half(half):
-    """A half of the round on the page, round thirty-two's: the page's full pair."""
-    return pair_half(half, FORM_28, round32(), map_settled28)
+    """A half of the round on the page, the page's full pair: the pair that ships until a round follows it."""
+    return ship(half)
 
 
 def render_full(half):

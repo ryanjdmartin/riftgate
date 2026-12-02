@@ -200,8 +200,8 @@ play line in the to-do's Ryan list.
 - **Audio.** Three pairs play (Hold The Line, Night Shift, The Far Bank; `Sound.PAIRS`): a battle
   picks one and loops it, the map half on the field and the battle half in a fight. Low Ground,
   The Crossing and Full Bore play nowhere until their pairs pass, in a music session of Ryan's.
-  Hold The Line's round thirty-two, on his notes and picks of 2 December, waits on the pair
-  page; the game plays round twenty-seven (`hold_sketches.ship`) until he passes it.
+  Hold The Line plays its thirty-second round (`hold_sketches.ship`), on his notes and picks of 2
+  December, passed that day.
   No domain has a boss theme. Every sound plays from a file at its mix rate (44.1 kHz for
   Android, 48 kHz for the desk) written by the forge from its master WAV, whose import is skipped:
   an effect as PCM, a loop as Ogg Vorbis at quality 10 (the bible's row; the README's Sound).
@@ -275,8 +275,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.710, the page's Version 542, from this
-  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.711 since, unpublished:
-  the Giant Sloth's name. If another session moved the live page,
+  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.712 since, unpublished:
+  the Giant Sloth's name, and Hold The Line's thirty-second round in the tracks table. If another
+  session moved the live page,
   publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
@@ -307,8 +308,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   (`tools/soundforge/melody_desk.html`; collections `parts` and `melodies`), at its version 8.
 - The pair page: https://claude.ai/artifact/19BTqzwbJ4q8qoUxCZNtSW (`tools/soundforge/out/pairs/`,
   built by `pair_sketches.py`, `shipped` rebuilding the passed pairs from the live manifest, read
-  first), at its version 98 (2 December: Hold The Line's round thirty-two, `hold_sketches.py`'s
-  files beside the rest). A version holds at most 256 MiB of files and a publish 64 MB, so a
+  first), at its version 99 (2 December: Hold The Line passed at its thirty-second round, the run
+  on its shipped halves again). A version holds at most 256 MiB of files and a publish 64 MB, so a
   round's new files go up with the old round's removals, in two publishes past the limit.
 
 Deleted on his word: the terminology marks page (1 December; its script builds one again), the
