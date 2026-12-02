@@ -2518,7 +2518,7 @@
    "id": "power",
    "category": "resource",
    "name": "Power",
-   "codex": "Maximum 10.\nEvery 5 Power is 1 Charge.\nConsumed by Siege Hammers, every Charge at once.",
+   "codex": "Maximum 10.\nEvery 5 Power is 1 Charge.\nConsumed by Palladium Hammers, every Charge at once.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 29 November: \"every time its die rolls ... it gains Power (resource). Enough power grants it a Charge. It can hold two Charges, represented by two separate segments on its resource bar.\" Its second event his of 30 November (\"Buffed:\"). Each skirmish starts empty; every use of the gun spends every Charge, the Power toward the next kept (his readings of 30 November). Its numbers are Power's own (the standard's rule 24), his pick of 1 December on the sim's ballpark (\"lets go with 2 a buff and 5 for a charge\"; docs/measurements.md); the text is a session's draft, and the gun's name with it.",

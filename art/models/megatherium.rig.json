@@ -1781,7 +1781,7 @@
   "lens_rear"
  ],
  "fires": {
-  "siege_hammers": [
+  "palladium_hammers": [
    {
     "act": "fire_front",
     "from": 0.05,

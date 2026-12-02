@@ -81,7 +81,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            ("brace_property", "Braces (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("braces", 0)) > 0),
            ("swap", "Swap (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("swaps"))),
            ("webbed", "Web Bomb", lambda f: bool(f.get("webs"))),   # the piece's own rule: the mark it leaves says it
-           ("lights", "The lights (its piece's own rule, in line, no term)", lambda f: bool(f.get("lights"))),   # the Megatherium's Siege Hammers at two Charges (30 November)
+           ("lights", "The lights (its piece's own rule, in line, no term)", lambda f: bool(f.get("lights"))),   # the Megatherium's Palladium Hammers at two Charges (30 November)
            ("gather", "Gather (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("gathers_mines"))),
            ("detonate", "Detonate (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("detonates"))),
            # The Petrels' locked pieces (built 30 October).
@@ -188,7 +188,7 @@ def tally(words):
                     t.grant(status, on, clabel, how, planned, who=who)
             if charged.get("status"):
                 t.grant(charged["status"], "machine", clabel, how, planned, who=who)
-        # A piece's forms by Charge (the Megatherium's Siege Hammers, 30 November): each level carries
+        # A piece's forms by Charge (the Megatherium's Palladium Hammers, 30 November): each level carries
         # its own keywords and rules beside the piece's own, one count a piece whichever form carries it.
         seen = set(f.get("keywords") or [])
         printed = {key for key, _, test in PRINTED if test(f)}

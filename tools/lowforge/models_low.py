@@ -3369,7 +3369,7 @@ def _siege_pod(b, sx, sy, pin, shape, carries):
 
 
 def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
-    """One of the Megatherium's two double-barrelled turrets, its Siege Hammers (look round two's,
+    """One of the Megatherium's two double-barrelled turrets, its Palladium Hammers (look round two's,
     the rear one's guns lying over the front one's roof): turret_<name>, yawing on its ring, and
     elev_<name>, its mantlet, two sleeved barrels and their brakes pitching on the trunnions. `bar`
     gives it the rangefinder's bar and tall ears; without, its roof stays low and bare where the
@@ -3424,7 +3424,7 @@ def megatherium(b):
 
     Four track pods, each under its armoured panel, the front pair in to the hull and the rear pair out
     and a little forward (_siege_pod); the hull slung between them on its low and high decks; the two
-    turrets, its Integrated Siege Hammers (_siege_turret), the rear one's guns lying over the front one's
+    turrets, its Integrated Palladium Hammers (_siege_turret), the rear one's guns lying over the front one's
     roof. Mounts, in the stock's order: hp_1 the Twin Autoguns through the front left hood and hp_2 the
     Slugthrower through the front right, each class at seven tenths under the front guns' sweep; hp_3 the
     Shotfire Rack canted in the rear left cradle and hp_4 the bare pad in the rear right one (the
@@ -3474,7 +3474,7 @@ def megatherium(b):
     # trunnions, the muzzles flaring, the hull jolted back.
     b.act("fire_front", 1.0, {"elev_front": kick(0.2)}, body=jolt(0.2), glow=[(muzzles[:2], flash(0.2))], idle=False)
     b.act("fire_rear", 1.0, {"elev_rear": kick(0.2)}, body=jolt(0.2), glow=[(muzzles[2:], flash(0.2))], idle=False)
-    b.fires = {"siege_hammers": [("fire_front", 0.05, 0.95, 0.2), ("fire_rear", 0.05, 0.95, 0.2)]}
+    b.fires = {"palladium_hammers": [("fire_front", 0.05, 0.95, 0.2), ("fire_rear", 0.05, 0.95, 0.2)]}
     # The lights' shot: the four barrels raised (the form, keyed from code as the lights fire) and
     # every one fired from there, front then rear a beat after, whichever turret's turn it is.
     b.form("lights_up", 0.5, {"elev_front": [(0.0, 0.0), (0.5, SIEGE_RAISE)], "elev_rear": [(0.0, 0.0), (0.5, SIEGE_RAISE)]},

@@ -726,7 +726,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a hold on the die reads it; drag from the die
   again to aim anew or set it back. A tap on the ground sets it back too,
   once no readout is open: the first such tap closes the open readout.
-- **The lights** (the Megatherium's Siege Hammers at two Charges): the use aims at a slot, a foe's
+- **The lights** (the Megatherium's Palladium Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
   use spends goes with the shot (the primers, Spun Up, the Juggernaut Drive, the Aile buffs, a Parry).
@@ -1029,7 +1029,7 @@ On a machine:
   rolls it) and two each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
   squad, its own buff on itself, a module's or a passive's grant), once a grant whatever its stacks;
   every five Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
-  never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Hammers go out as the
+  never decays. It shows as a meter under the heat, a notch a Charge. Its Palladium Hammers go out as the
   form of the Charges it holds, unasked: at none the Neutron Flash, a Penetrate shot; at one the
   Tritium Slug, Disrupt and Sap; at two the Gamma Burst, the lights. Every use spends every Charge
   it holds, the Power toward the next kept, and the die shows the form that will go out, by its
