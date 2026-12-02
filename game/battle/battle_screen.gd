@@ -35,12 +35,10 @@ var H := BASE_H
 const MAP_Y := 56.0
 var LOG_Y := 1076.0
 const INFO_H := 112.0   # the readout's own strip between the map and the log
-const LOG_H := 104.0   # the log's old strip; the board and the readout have it now
 var STRIP_Y := 954.0
 var STRIP_H := 226.0
 var BOTTOM_Y := 1196.0
 const BOTTOM_BTN := Vector2(210, 60)
-const LOG_LINES := 4
 const DETAILS_PAD := 14.0   # the readout panel's margin, round its lines
 
 var battle: Battle
@@ -688,7 +686,7 @@ func _on_hex_tapped(h: Vector2i) -> void:
 		_map.inspected = h   # the hex lit, so what was tapped is plain (Ryan, 29 September)
 		var cache := battle.field.cache_at(h)
 		var wreck := battle.field.wreck_at(h)
-		var lines: Array = cache_lines(battle.field, cache) if not cache.is_empty() else []
+		var lines: Array = cache_lines(cache) if not cache.is_empty() else []
 		if wreck != null:
 			lines.append_array(wreck_lines(wreck))
 		lines.append_array(ground_lines(battle.field.map.terrain[h], battle.field.map.ground_id(h)))
@@ -788,7 +786,6 @@ func _on_route_drag_to(h: Vector2i) -> void:
 		return   # the finger is on a pack: the draft stands, the fight it would join shows
 	if not battle.can_move(_draft_unit):
 		return
-	var before := _map.draft.size()
 	_map.draft = battle.draft_step(_draft_unit, _map.draft, h)
 	_map.draft_land = battle.draft_landing(_draft_unit, _map.draft)   # a carrier's block at the end, marked where it does not fit
 	_map.queue_redraw()   # silent while it grows (the console's rule: no clicky ticks with no story)
@@ -1010,7 +1007,7 @@ static func ground_lines(t: int, word: String = "") -> Array:
 
 ## A cache's readout (the bible's loot row: "A tap shows its kind and likely contents, never the
 ## contents"): its kind and what such a kind holds, by its numbers.
-static func cache_lines(_f: Battlefield, c: Dictionary) -> Array:
+static func cache_lines(c: Dictionary) -> Array:
 	var db := ContentDB.load_default()
 	var kind := Battlefield.cache_kind(c)
 	var e: Dictionary = db.loot.get(kind, {})
@@ -1228,10 +1225,8 @@ func _planned(u: Unit) -> void:
 
 ## The plan played on the map, then `then`: the pieces in their phases, and after them the
 ## packs' walks when there are any. Headless, nothing plays and `then` runs at once.
-func _play_plan(plan: Array, pack_moves: Array, then: Callable, blocking: bool = true) -> void:
+func _play_plan(plan: Array, then: Callable, blocking: bool = true) -> void:
 	var phases := BattleMapView.plan_phases(plan)
-	if not pack_moves.is_empty():
-		phases.append(pack_moves)
 	if DisplayServer.get_name() == "headless" or phases.is_empty():
 		_map.shown = {}
 		then.call()
@@ -1285,7 +1280,7 @@ func _on_end_turn() -> void:
 	_map.hold_walks(pack_moves)
 	for sq in sent:
 		_map.hold_spawn(sq)
-	_play_plan(plan, [], func() -> void: _play_round(pack_moves, sent, strikes))
+	_play_plan(plan, func() -> void: _play_round(pack_moves, sent, strikes))
 
 
 ## A strike shown on the map: its sound, and the gate's gauge falls by it, flashing.
@@ -1588,7 +1583,6 @@ func _fight_preview() -> Dictionary:
 		var r := battle.roster(looked)
 		if not r.is_empty():
 			r["committed"] = battle.committed_in(r, _ordered_onto(r["targets"]))
-			r["inspect"] = true   # its own ring shows, lit, in place of where a machine must stand
 			return r
 	return {}
 
@@ -1639,7 +1633,7 @@ func _execute_unit(u: Unit) -> void:
 	# It walks under the player's hands (Ryan, 24 November: "I should not have to wait for a
 	# movement animation on the map to complete before being able to interact with anything"):
 	# the battle has it where it ends, and the map plays it beside whatever else moves.
-	_play_plan(plan, [], func() -> void: _refresh(), false)
+	_play_plan(plan, func() -> void: _refresh(), false)
 
 
 ## END TURN: at once with nothing left to do; while a machine can still move or fight it asks
@@ -1677,7 +1671,7 @@ func _engage() -> void:
 		plan = []
 		_map.shown = {}
 	_engaging = true
-	_play_plan(plan, [], func() -> void:
+	_play_plan(plan, func() -> void:
 		_engaging = false
 		var sk := battle.engage()
 		if sk == null:
@@ -1705,7 +1699,6 @@ func _play_boss_reveal(sk: Skirmish, group: Array) -> void:
 		_enter_skirmish(sk, group, true)
 		return
 	var boss := battle.boss
-	_map.set_highlight([boss.pos])
 	_map.focus_on(_map.center(boss.pos) + Vector2(0, 60.0), 1.6)
 	var reveal := BossReveal.new()
 	reveal.position = Vector2(0, MAP_Y)
@@ -1755,7 +1748,6 @@ func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 	_skirmish = screen
 	_autosave()
 	if not handover or DisplayServer.get_name() == "headless":
-		_map.set_highlight([])
 		add_child(screen)
 		_refresh()
 		return
@@ -1770,19 +1762,15 @@ const HANDOVER_FLAT := 1.6      # the spread runs on past the dive before the cu
 const HANDOVER_FLAT_HEX := 7.5
 
 func _play_handover(group: Array, screen: SkirmishScreen) -> void:
-	var hexes: Array = []
 	var mid := Vector2.ZERO
 	if battle.boss_fight and battle.boss != null:
 		# The dive aims at the boss's hex alone, wherever the machines on it stand (Ryan, 29
 		# September: the spread came out of the centre of the map, not the boss's tile).
-		hexes.append(battle.boss.pos)
 		mid = _map.center(battle.boss.pos)
 	else:
 		for u in group:
-			hexes.append(u.pos)
 			mid += _map.center(u.pos)
 		mid /= maxf(1.0, float(group.size()))
-	_map.set_highlight(hexes)
 	_map.fight_group = group      # the map stays frozen on this fight until the cut
 	# The spread grows out of the ground the fight is on, the same hex the skirmish
 	# takes its terrain from (Ryan, 22 September: it came out of the wrong tile).
@@ -1811,7 +1799,6 @@ func _play_handover(group: Array, screen: SkirmishScreen) -> void:
 		scrim.move_to_front()
 		_map.flatten_r = 0.0
 		_map.fight_group = []
-		_map.set_highlight([])
 		_map.zoom = z0
 		_map.scroll_x = scroll0.x
 		_map.scroll_y = scroll0.y

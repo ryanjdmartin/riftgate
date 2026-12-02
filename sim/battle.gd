@@ -34,7 +34,6 @@ const DEFAULT_HEIGHT := 20
 
 var seed_value: int = 1
 var map_kind := ""   # the map's shape (BattleMap.KINDS), set before setup: the intel the player will choose by; "" draws one by the seed
-var rng := RandomNumberGenerator.new()
 var db: ContentDB
 var map: BattleMap
 var field: Battlefield
@@ -52,7 +51,6 @@ var moved: Dictionary = {}
 ## course)"): mech id -> true. Its order stands as given: it takes no other, and taking it back
 ## ends the action. A move that plays with no order standing ends the action there (take_plan).
 var played: Dictionary = {}
-var last_carry: Array = []       # the last move's riders, [[rider id, hex, hex set down], ...], for the map's ring; never saved
 ## The turn's undo, in the order things were done (Ryan, 25 October: "undo should happen in
 ## global order, not on a per-unit basis"): one entry a move or an order (an order's move into
 ## range with it), each the turn as it stood before it (_snapshot), so UNDO takes back the
@@ -181,7 +179,6 @@ var blueprints_known: Array = []
 
 func _init(seed_arg: int = 1) -> void:
 	seed_value = seed_arg
-	rng.seed = seed_arg
 	db = ContentDB.load_default()
 
 
@@ -714,12 +711,8 @@ func _walk_machine(u: Unit, route: Array[Vector2i], push: bool = true) -> void:
 	# The carry (the Swallowtail's): the block lands round where it stops, every rider where it
 	# rode from the carrier, its action as it was and its move if it has not moved (the lift
 	# changes where it is, never what it has left).
-	last_carry = []
-	if not riders.is_empty():
-		for r in riders:
-			last_carry.append([r.id, r.pos, lands[r]])
-		for r in riders:
-			r.pos = lands[r]
+	for r in riders:
+		r.pos = lands[r]
 	piece["to_facing"] = u.facing
 	planned.append(piece)
 	sponsorship["hexes_moved"] = int(sponsorship["hexes_moved"]) + route.size()
@@ -796,7 +789,6 @@ func _restore(snap: Dictionary) -> void:
 			orders[int(str(k))] = t
 	sponsorship["hexes_moved"] = int(snap.get("hexes_moved", sponsorship["hexes_moved"]))
 	planned = (snap.get("planned", []) as Array).duplicate(true)
-	last_carry = []
 	_prune_orders()
 
 
@@ -898,7 +890,6 @@ func _retake(u: Unit) -> void:
 	orders.erase(u.id)
 	if played.has(u.id):
 		_end_action(u.id)   # its move has played: its order taken back, its action is over
-	last_carry = []
 	_prune_orders()
 
 
@@ -1042,7 +1033,6 @@ func execute(u: Unit) -> Array:
 		played[u.id] = true
 	else:
 		_end_action(u.id)
-	last_carry = []
 	return _pieces(mine)
 
 
@@ -1244,8 +1234,7 @@ func next_fight_is_boss() -> bool:
 
 ## The fight the player would open at `target`, or the next fight a hunter forced, which comes
 ## first whatever is tapped (bible section 5): {"targets": the pack attacked, or the hunter that
-## caught a machine, "joins": always empty (one pack is one fight, the long wall brief 3.4),
-## "in_range": the machines whose attack range covers a target, "eligible": those of them with an
+## caught a machine, "in_range": the machines whose attack range covers a target, "eligible": those of them with an
 ## action left (a caught machine always), "pinned": the caught machine or null, "forced":
 ## whether this is a forced fight}. Empty when there is none.
 func roster(target: Unit = null) -> Dictionary:
@@ -1303,7 +1292,7 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	if r.is_empty():
 		return null
 	var group := fight_group(r, machines)
-	if group.size() == (r["targets"] as Array).size() + (r["joins"] as Array).size():
+	if group.size() == (r["targets"] as Array).size():
 		return null   # no machine committed
 	var sk := _build_skirmish(group)
 	if sk == null:
@@ -1320,7 +1309,7 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 
 
 ## The units a fight holds, in the fight's order (the skirmish seats them so): the pack attacked
-## (a catch's hunters), what joins it (nothing, the long wall brief 3.4), then the machines
+## (a catch's hunters), then the machines
 ## committed, the caught machine first and then those of `machines` the roster allows (the boss's
 ## fight every machine, once one is ordered). The one composition, read by attack() and by the
 ## screen's handover and reveal (the battle screen audit's Structure 1).
@@ -1333,7 +1322,6 @@ func fight_group(r: Dictionary, machines: Array) -> Array:
 			team.append(m)
 	var group: Array = []
 	group.append_array(r["targets"])
-	group.append_array(r["joins"])
 	group.append_array(team)
 	return group
 

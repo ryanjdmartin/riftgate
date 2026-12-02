@@ -643,7 +643,6 @@ func test_the_meter_fills_by_menace_and_the_fractures_pay_out_as_fights_end() ->
 			break
 	_engage(b, sq, m)
 	var r := b.roster(sq)
-	assert_false((r["joins"] as Array).has(b.boss), "a sealed boss's ring is inert: it joins no fight")
 	assert_false(bool(r["all_in"]), "so the fight is an ordinary one")
 	# The tally stood a pack's worth short of the first Fracture by hand, then that pack killed
 	# outright: its fall carries the meter over the threshold as the fight ends.
@@ -1297,7 +1296,6 @@ func test_attack_opens_a_fight_on_the_one_pack_with_the_machines_committed() -> 
 			break
 	var r := b.roster(sq)
 	assert_eq(r["targets"], [sq], "the pack tapped")
-	assert_true((r["joins"] as Array).is_empty(), "nothing joins, a pack beside it included")
 	assert_true((r["eligible"] as Array).has(m), "the machine beside it may be committed")
 	var sk := b.attack(sq, [m])
 	assert_true(sk != null, "the fight opens")
@@ -2045,11 +2043,9 @@ func test_a_fight_on_the_boss_takes_every_machine_and_no_pack_joins_it() -> void
 			m.pos = n
 			break
 	var r := b.roster(sq)
-	assert_true((r["joins"] as Array).is_empty(), "the boss beside it does not join")
 	assert_false(bool(r["all_in"]), "so it is the pack's own fight")
 	var on_boss := b.roster(b.boss)
 	assert_true(bool(on_boss["all_in"]), "the boss's own fight takes everyone")
-	assert_true((on_boss["joins"] as Array).is_empty(), "and the pack beside it stays out")
 	var sk := b.attack(b.boss, [m])
 	assert_eq(sk.mechs.size(), b.mechs().size(), "every machine goes in")
 	assert_eq(sk.packs, [b.boss], "against the boss's unit alone")
@@ -2179,7 +2175,6 @@ func test_a_carrier_lifts_the_machines_beside_it_and_lands_them_as_a_block() -> 
 	var route := b.move_to(carrier, line[2])
 	assert_eq(route, [line[1], line[2]] as Array[Vector2i], "the shortest way, over the rider")
 	assert_eq(rider.pos, line[2] + d, "the rider lands where it rode from the carrier")
-	assert_eq(b.last_carry, [[rider.id, line[1], line[3]]], "the map is told the ring's move")
 	assert_eq(b.moved.has(rider.id), rider_moved, "its move as it was: riding is not moving")
 	assert_eq(b.actions_left(rider), 1, "and its action")
 	assert_eq(b.shown_positions()[rider.id][0], line[1], "the rider shown where it rode from until the plan plays")

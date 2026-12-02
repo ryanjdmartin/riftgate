@@ -59,7 +59,7 @@ func test_the_packs_pass_and_land_inside_the_shell() -> void:
 	for h in b.field.shell.keys():
 		if b.field.unit_at(h) == null:
 			assert_true(b.field._landable(sq, h, {}), "a pack may stop on one of the seven")
-			assert_true(b.field._walkable(sq, h, {}), "and walk through it")
+			assert_true(b.field._walkable(sq, h), "and walk through it")
 			break
 
 

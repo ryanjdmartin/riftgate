@@ -343,6 +343,24 @@ finding alone leaves the habit to grow the next one.
 
 ## Unused (checked by grep across `sim/`, `game/`, `tests/`, `tools/` and the scenes)
 
+*Cut 2 December*, each re-checked by grep first: the never-called view code (`set_highlight` and
+its dict, `RIFT_ON_BEAT`, `_intent_edged` and its environment read, `_contact_effect`'s dead
+dimming, the edge marks with `_edge_mesh`, `_line_mark` and `mark_line.gdshader`, which nothing
+had set since the hex lines took the grid), the 3D map's `TERRAIN` table, `by_uv` and `_cache_hex`,
+the screen's `LOG_H`, `LOG_LINES`, `before`, `_play_plan`'s `pack_moves`, `inspect` and
+`cache_lines`' field; `Battle.rng` (seeded, saved, never drawn), `last_carry` (set, read by a
+test alone), `joins` (always empty, through the roster, the group and six tests);
+`Battlefield.nearest_free`, `defenses`, `passes` (always true, so `can_pass` is the ground's
+test and `_walkable` takes no `blocked`); `BattleMap.terrain_at`, `dry_crossing`; the save's
+readers no version reaches (`move_used` from the move, `elite`, `slept_stacks`) and
+`_report_from`'s `tier` and `squad`; `add_machine`'s `loadout`. *Kept, with the reason*: the retake
+machinery is reached whenever a pending order's steps are gone from the undo (a fight clears it),
+so `cancel()` needs it; `columns` is the battle's formation width, read by every fight; the
+multi-hex footprint and the static unit stay in the engine for later by design (`unit.gd`); the
+variable attack range is a unit's own; the river narrows' generality lays one narrow by design;
+the tests-only campaign verbs are systems the rules mark as not built; `_landable`'s `blocked`
+and `_walk_search`'s `budget` are read.
+
 - Dead generality (root 3): multi-hex footprints (`battle_map_view.gd:589, 597, 2839-2841, 2859-
   2865, 2900`, `unit.gd:165-167`), static units (`is_static()` guards at `battle_map_view.gd:1688,
   1972, 2844`, `map_3d.gd:2165, 2480`, `battle.gd:1072, 1109, 1734`, `battlefield.gd:264, 467`;

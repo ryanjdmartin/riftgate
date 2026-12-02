@@ -716,7 +716,7 @@ func _draw() -> void:
 		for f in forced:
 			var prey: Unit = f["prey"]
 			for h in f["hunters"]:
-				_contact_effect((h as Unit).pos, true, true)
+				_contact_effect((h as Unit).pos)
 			Hud.brackets(self, Rect2(center(prey.pos) - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), Palette.ENEMY, _px(3.0))
 			_plaque(center(prey.pos) + Vector2(0.0, -HEX_SIZE * 1.05), "CAUGHT", Palette.ENEMY, 2.0)
 	# The orders (bible section 5): a line from each machine to the pack it is ordered onto, in
@@ -733,14 +733,14 @@ func _draw() -> void:
 	if not attack.is_empty() and (not is_blocking() or fights_through):
 		var targets: Array = attack.get("targets", [])
 		for u in targets:
-			_contact_effect((u as Unit).pos, true, true)
+			_contact_effect((u as Unit).pos)
 		for m in attack.get("committed", []):
 			var c := center((m as Unit).pos)
 			Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), hud, _px(3.0))
 	# The fight being entered: frozen on its units through the handover.
 	if not fight_group.is_empty():
 		for u in fight_group:
-			_contact_effect((u as Unit).pos, true, (u as Unit).is_enemy())
+			_contact_effect((u as Unit).pos)
 	_draw_field_units(map)
 	for prey in hunted.keys():
 		_hunted_tag(prey, hunted[prey])
@@ -1513,7 +1513,6 @@ static func rift_shift() -> float:
 
 
 const RIFT_FRAME_SECONDS := 0.7    # a frame, on the vortex's own clock
-const RIFT_ON_BEAT := false        # true: one turn of the strip is a bar of the music instead (Ryan, 23 September: an option, off for now)
 const RIFT_TEAR_ROWS := 16         # the bands the vortex is drawn in, for its tear
 
 ## The rift (Ryan, 23 September): a vortex tearing a hole in reality, in the foes' own
@@ -1531,11 +1530,9 @@ func _draw_rift(map: BattleMap) -> void:
 	var fh := tex.get_size().y
 	var frames := maxi(1, int(round(tex.get_size().x / fh)))   # square frames side by side
 	var fw := tex.get_size().x / frames
-	# On its own slow clock; or, with RIFT_ON_BEAT, one turn of the strip is a bar of the
-	# music, four beats, however many frames it holds (it had landed near the beat by
-	# chance once, and Ryan liked it, then wanted it slower).
-	var beat := Sound.beat() if RIFT_ON_BEAT else -1.0
-	var k := int(beat / 4.0 * frames if beat >= 0.0 else _ring_t / RIFT_FRAME_SECONDS) % frames
+	# On its own slow clock (an option to run it on the music's bar, 23 September, went unused and
+	# left 2 December).
+	var k := int(_ring_t / RIFT_FRAME_SECONDS) % frames
 	var c := center(rift_foot(map)) + Vector2(rift_shift(), 0.0)
 	var dest := Rect2((c - Vector2(fw * SPRITE_SCALE * 0.5, fh * SPRITE_SCALE - HEX_SIZE * rift_drop())).floor(), Vector2(fw, fh) * SPRITE_SCALE)
 	# The vortex is the worst input the display gets: it is drawn in bands, and now and
@@ -1966,23 +1963,11 @@ func _fill(h: Vector2i, col: Color) -> void:
 		draw_colored_polygon(MapOrient.corners(center(h), HEX_SIZE - 3.0), col)
 
 
-## Some of a hex's edges (corner i to i+1) as a line on the ground, the same way.
-func _edges(h: Vector2i, idx: Array, col: Color) -> void:
-	if _map3d != null:
-		var m := _mark(h)
-		m["edges"] = idx
-		m["line"] = col
-	else:
-		var pts := MapOrient.corners(center(h), HEX_SIZE - 1.0)
-		for i in idx:
-			draw_line(pts[i], pts[(i + 1) % 6], col, _px(2.0))
-
-
 func _mark(h: Vector2i) -> Dictionary:
 	for m in _ground_marks:
 		if m["hex"] == h:
 			return m
-	var m := {"hex": h, "fill": Color(0, 0, 0, 0), "edges": [], "line": Color(0, 0, 0, 0)}
+	var m := {"hex": h, "fill": Color(0, 0, 0, 0)}
 	_ground_marks.append(m)
 	return m
 
@@ -2018,12 +2003,6 @@ func _set_intent_pair(breathe: bool) -> void:
 	# the deep) up to the bright, the dark from the edge up to halfway to the light.
 	_field_hot = Palette.ENEMY.lerp(ENEMY_DEEP, 0.5).lerp(ENEMY_HOT, b)
 	_field_deep = ENEMY_EDGE.lerp(ENEMY_DEEP.lerp(Palette.ENEMY, 0.5), b)
-## Whether the intent marks wear that edge at all (Ryan, 30 September: trying them without);
-## RIFTGATE_INTENT_EDGE=1 puts it back for a comparison. The solid line and its deep-violet
-## crawling gaps stay either way: the gaps are the motion, the edge was only the contrast.
-static func _intent_edged() -> bool:
-	return OS.get_environment("RIFTGATE_INTENT_EDGE") == "1"
-
 ## The tapped pack's intent breathes between the violet and its bright, most of the way up
 ## and never quite down to the deep, so on any ground it passes through a colour that reads.
 ## The intent field (Ryan, 30 September): a hidden static map of diagonal stripes in the
@@ -2113,9 +2092,9 @@ func _intent_breath() -> float:
 ## the skirmish's approved red): the hex
 ## washed, breathing, its edge and the rings going out from it each on a dark edge, so the red holds
 ## on the field's bright grounds; the breath in its strength alone, never toward another hue.
-func _contact_effect(h: Vector2i, lit: bool, _at_base: bool = false) -> void:
+func _contact_effect(h: Vector2i) -> void:
 	var c := center(h)
-	var a := 1.0 if lit else 0.35
+	var a := 1.0
 	var breath := 0.5 + 0.5 * sin(_ring_t * 4.0)
 	var red := Palette.engage()
 	_fill(h, Color(red, (0.5 + 0.3 * breath) * a))
@@ -2159,9 +2138,7 @@ func _route(from: Vector2i, path: Array, col: Color, lock: bool, from_edge: bool
 		# it, so nothing alternates between two bright colours.
 		_set_intent_pair(breathe)   # the tapped pack's whole mark pulses: line, gaps, rings, border
 		col = _field_hot
-		if _intent_edged():
-			draw_polyline(pts, ENEMY_EDGE, _px(7.0))
-		draw_polyline(pts, col, _px(3.5))
+		draw_polyline(pts, col, _px(3.5))   # no dark edge since 30 September (Ryan, trying the marks without): the gaps are the motion
 		# The moving dashes over the line stay one dark colour (Ryan, 30 September: the field
 		# on them made the line itself look striped); the field is for the rings and border.
 		for i in range(pts.size() - 1):
@@ -2177,8 +2154,6 @@ func _route(from: Vector2i, path: Array, col: Color, lock: bool, from_edge: bool
 		var side := Vector2(-dir.y, dir.x)
 		var k := _px(6.0)
 		var chev := PackedVector2Array([tip - dir * k + side * k, tip, tip - dir * k - side * k])
-		if edged and _intent_edged():
-			draw_polyline(chev, ENEMY_EDGE, _px(5.0))
 		draw_polyline(chev, col, _px(2.5))
 	if not lock:
 		return
@@ -2189,11 +2164,9 @@ func _route(from: Vector2i, path: Array, col: Color, lock: bool, from_edge: bool
 	if edged:
 		# The rings and the target's border in the field's stripes (crawling on the tapped pack).
 		var phase := 0.0   # the field never moves (Ryan, 30 September: a crawl under turning rings read as the map sliding); the pulse is the selection
-		if _intent_edged():
-			_field_rings(end, DEST_RING, -1.0, phase, 6.0)
 		_field_rings(end, DEST_RING, -1.0, phase)
 		draw_circle(end, _px(3.5), col)
-		_crawl_poly(MapOrient.corners(end, HEX_SIZE - _px(5.5)), Color(0, 0, 0, 0), HEX_SIZE * 0.2, fmod(_ring_t * 1.5, 2.0), ENEMY_EDGE if _intent_edged() else Color(0, 0, 0, 0), phase)   # just inside the hex lines (Ryan, 30 September)
+		_crawl_poly(MapOrient.corners(end, HEX_SIZE - _px(5.5)), Color(0, 0, 0, 0), HEX_SIZE * 0.2, fmod(_ring_t * 1.5, 2.0), Color(0, 0, 0, 0), phase)   # just inside the hex lines (Ryan, 30 September)
 		return
 	# A machine's target lock in the same construction (Ryan, 30 September), over the same
 	# fields, in its line's two colours: the display's light, and the light at half.
@@ -2532,15 +2505,6 @@ func _region_outline(region: Dictionary, col: Color, width: float, toward: Color
 
 
 ## The contact being looked at in the contact panel: its hexes, so the others dim.
-var _highlight: Dictionary = {}
-
-func set_highlight(hexes: Array) -> void:
-	_highlight.clear()
-	for h in hexes:
-		_highlight[h] = true
-	queue_redraw()
-
-
 ## Zoom to `z` and centre a map point, for the contact panel's look at a fight.
 func focus_on(p: Vector2, z: float) -> void:
 	zoom = clampf(z, zoom_min(), ZOOM_MAX)

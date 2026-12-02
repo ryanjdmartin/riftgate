@@ -1605,10 +1605,6 @@ func has(h: Vector2i) -> bool:
 	return terrain.has(h)
 
 
-func terrain_at(h: Vector2i) -> int:
-	return terrain.get(h, Terrain.MOUNTAIN)
-
-
 func all_hexes() -> Array:
 	return terrain.keys()
 
@@ -1810,13 +1806,6 @@ func _horde_ground(h: Vector2i) -> bool:
 ## the rift onto the hexes around it.
 func narrowest_crossing(limit: int = 9) -> int:
 	return int(_horde_flow(limit)[0])
-
-
-## How many dry routes run from the rift to the gate with no hex in common, counted up to
-## `limit`: the narrowest crossing with water counted a wall (the delta's land paths, Ryan, 16
-## November: "there aren't enough land paths from the gate to the rift").
-func dry_crossing(limit: int = 9) -> int:
-	return int(_horde_flow(limit, true)[0])
 
 
 ## The fewest hexes whose loss together cuts every foe route, when there are fewer than

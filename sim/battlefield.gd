@@ -313,27 +313,8 @@ func packs() -> Array[Unit]:
 	return out
 
 
-func defenses() -> Array[Unit]:
-	var out: Array[Unit] = []
-	for u in units:
-		if u.is_static():
-			out.append(u)
-	return out
-
-
 func is_free(h: Vector2i) -> bool:
 	return map.has(h) and not map.is_structure(h) and unit_at(h) == null and wreck_at(h) == null
-
-
-## Whether `mover` may pass the hex `occ` stands on, never stopping there: always, since 10
-## November (Ryan, after his play of the long wall: "the body blocking just adds a layer of
-## complexity and pathing issues we just don't need anymore. The challenge now is in covering
-## the whole map from multitudes"; the units "slide under each other, as theoretically they're
-## from two different dimensional counts"). Terrain alone blocks a walk; nobody ends on another
-## unit's hex (can_stand, _landable). Until then a grounded machine and a grounded pack were each
-## other's walls, and two grounded machines each other's (29 October).
-static func passes(_mover: Unit, _occ: Unit) -> bool:
-	return true
 
 
 ## Whether `u` could stand with its anchor at `at`: every footprint hex in the map, passable,
@@ -350,16 +331,15 @@ func can_stand(u: Unit, at: Vector2i) -> bool:
 	return true
 
 
-## Whether `u` could pass through with its anchor at `at` on its way somewhere: the ground as
-## for standing, and every unit there one it passes (`passes`).
+## Whether `u` could pass through with its anchor at `at` on its way somewhere: the ground as for
+## standing, and nothing else, since 10 November (Ryan, after his play of the long wall: "the body
+## blocking just adds a layer of complexity and pathing issues we just don't need anymore. The
+## challenge now is in covering the whole map from multitudes"; the units "slide under each other,
+## as theoretically they're from two different dimensional counts"). Terrain alone blocks a walk;
+## nobody ends on another unit's hex (can_stand, _landable). Until then a grounded machine and a
+## grounded pack were each other's walls, and two grounded machines each other's (29 October).
 func can_pass(u: Unit, at: Vector2i) -> bool:
-	if not _ground_fits(u, at):
-		return false
-	for o in u.footprint:
-		var occ := unit_at(at + o)
-		if occ != null and occ != u and not lifted.has(occ) and not passes(u, occ):
-			return false
-	return true
+	return _ground_fits(u, at)
 
 
 ## Every footprint hex on the field, no structure, ground `u` can enter, and for a machine none
@@ -382,14 +362,6 @@ func set_shell(up: bool) -> void:
 	if up:
 		for h in map.shell_hexes():
 			shell[h] = true
-
-
-## Nearest hex where a unit with `traits` could stand, by breadth-first ring search.
-func nearest_free(h: Vector2i, traits: Array) -> Vector2i:
-	var probe := Unit.new()
-	for t in traits:
-		probe.traits.append(str(t))
-	return nearest_standable(probe, h)
 
 
 func nearest_standable(u: Unit, h: Vector2i) -> Vector2i:
@@ -613,17 +585,14 @@ func _held_by_others(sq: Unit, ends: Dictionary) -> Dictionary:
 
 
 ## Whether a pack may walk with its anchor at `at`: every footprint hex in the map, ground the
-## horde can cross, no structure, and no unit it does not pass (`passes`: every unit, since 10
-## November). `blocked` is for stopping (`_landable`).
-func _walkable(sq: Unit, at: Vector2i, _blocked: Dictionary) -> bool:
+## horde can cross, no structure; every unit passes every other (10 November), and what is
+## blocked is for stopping alone (`_landable`).
+func _walkable(sq: Unit, at: Vector2i) -> bool:
 	for o in sq.footprint:
 		var h: Vector2i = at + o
 		if not map.has(h) or map.is_structure(h):
 			return false
 		if not BattleMap.passable(map.terrain[h], sq.traits):
-			return false
-		var occ := unit_at(h)
-		if occ != null and occ != sq and occ.is_player() and not passes(sq, occ):
 			return false
 	return true
 
@@ -842,7 +811,7 @@ func _walk_search(sq: Unit, blocked: Dictionary, budget: int = -1) -> Array:
 		if d > dist[h]:
 			continue
 		for n in Hex.neighbors(h):
-			if not _walkable(sq, n, blocked):
+			if not _walkable(sq, n):
 				continue
 			var c := BattleMap.spend(map.terrain[n], sq.traits, (1 << 20) if budget < 0 else budget - d)
 			if c < 0:
@@ -911,16 +880,15 @@ func forced_fights() -> Array:
 ## other pack joins it, and the machines whose attack range covers a target may be committed. The
 ## target is one pack: the one ordered onto, or the hunter that caught a machine (a forced fight).
 ## A ring is read only by a hunter's catch (catch_of, reaches, the walk's catch).
-## {"targets": Array[Unit], "joins": Array[Unit] (always empty), "in_range": Array[Unit]}.
+## {"targets": Array[Unit], "in_range": Array[Unit]}.
 func attack_roster(targets: Array) -> Dictionary:
-	var joins: Array[Unit] = []
 	var in_range: Array[Unit] = []
 	for m in mechs():
 		for t in targets:
 			if unit_distance(m, t) <= m.attack_range:
 				in_range.append(m)
 				break
-	return {"targets": targets, "joins": joins, "in_range": in_range}
+	return {"targets": targets, "in_range": in_range}
 
 
 ## How many actions a machine has a turn: one, and one more for each its passives grant (the
@@ -1436,7 +1404,7 @@ func wall_ground(sq: Unit) -> Dictionary:
 	var stood := sq.pos
 	for h in apron_hexes().keys():
 		var hx: Vector2i = h
-		if out.has(hx) or not _land(hx) or not _walkable(sq, hx, {}):
+		if out.has(hx) or not _land(hx) or not _walkable(sq, hx):
 			continue
 		sq.pos = hx
 		for k in (_walk_search(sq, {})[0] as Dictionary).keys():

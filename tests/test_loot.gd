@@ -291,7 +291,7 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	var b := _battle()
 	var db := ContentDB.load_default()
 	var c := {"id": 5, "tier": 1, "pos": Vector2i.ZERO}
-	var lines := BattleScreen.cache_lines(b.field, c)
+	var lines := BattleScreen.cache_lines(c)
 	var said := "\n".join(lines.map(func(l) -> String: return str(l.get("text", ""))))
 	var e: Dictionary = db.loot[db.loot_kind_of_tier(1)]
 	assert_true(said.contains(str(e["name"]).to_upper()), "its kind")
@@ -302,7 +302,7 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	var top := 0
 	for id in db.loot.keys():
 		top = maxi(top, int(db.loot[id].get("tier", 0)))
-	var up := BattleScreen.cache_lines(b.field, {"id": 6, "tier": top, "pos": Vector2i.ZERO})
+	var up := BattleScreen.cache_lines({"id": 6, "tier": top, "pos": Vector2i.ZERO})
 	var said_up := "\n".join(up.map(func(l) -> String: return str(l.get("text", ""))))
 	assert_true(said_up.contains(str(db.loot[db.loot_kind_of_tier(top)]["name"]).to_upper()), "the top kind by its name")
 

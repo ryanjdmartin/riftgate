@@ -65,7 +65,6 @@ static func to_dict(b: Battle) -> Dictionary:
 	return {
 		"version": VERSION,
 		"seed": b.seed_value,
-		"rng": str(b.rng.state),
 		"faction": b.faction,
 		"guest": b.guest,
 		"foes_killed": b.foes_killed,
@@ -126,7 +125,6 @@ static func _units(list: Array) -> Array:
 
 static func from_dict(d: Dictionary) -> Battle:
 	var b := Battle.new(int(d.get("seed", 1)))
-	b.rng.state = str(d.get("rng", "0")).to_int()
 	b.faction = str(d.get("faction", ""))
 	b.guest = str(d.get("guest", ""))
 	b.foes_killed = int(d.get("foes_killed", 0))
@@ -175,14 +173,8 @@ static func from_dict(d: Dictionary) -> Battle:
 		b.moved[int(uid)] = true
 	# The move points spent (22 November); a save from before them had one move an action, so a
 	# machine that had moved has its whole move spent.
-	if d.has("move_used"):
-		for uid in d["move_used"].keys():
-			b.move_used[int(str(uid))] = int(d["move_used"][uid])
-	else:
-		for uid in b.moved.keys():
-			var mu := b.field.unit_by_id(int(uid))
-			if mu != null:
-				b.move_used[int(uid)] = mu.movespeed
+	for uid in d.get("move_used", {}).keys():
+		b.move_used[int(str(uid))] = int(d["move_used"][uid])
 	for uid in d.get("played", []):
 		b.played[int(uid)] = true
 	# The undo and the plan (25 October), as they were; the snapshots read a JSON round trip's
@@ -372,7 +364,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	for cell in d.get("layout", []):
 		u.layout.append(str(cell))
 	u.attack_range = int(d.get("attack_range", 1))
-	u.is_boss = bool(d.get("is_boss", d.get("elite", false)))   # a save from before 15 October says elite
+	u.is_boss = bool(d.get("is_boss", false))
 	u.sealed = bool(d.get("sealed", false))
 	u.lineup = _strings(d.get("lineup", []))
 	u.boss_tier = int(d.get("boss_tier", 0))
@@ -452,15 +444,11 @@ static func _modifier_from(d: Dictionary) -> Effects.Modifier:
 	return m
 
 
-## A unit's or a foe's modifiers as saved. A save from before 8 November may hold a buff a purge
-## put to sleep, whole or in part: it loads awake and whole, since a purge no longer sleeps
-## anything (Ryan: "A stack is a stack").
+## A unit's or a foe's modifiers as saved.
 static func _modifiers_from(list: Array) -> Array:
 	var out: Array = []
 	for md in list:
-		var m := _modifier_from(md)
-		m.stacks += int((md as Dictionary).get("slept_stacks", 0))
-		out.append(m)
+		out.append(_modifier_from(md))
 	return out
 
 
@@ -1039,7 +1027,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 ## float, so the counts are cast back.
 static func _report_from(rd: Dictionary) -> Dictionary:
 	var r := rd.duplicate(true)
-	for k in ["turn", "gate_left", "phases", "salvage", "favour", "tier", "squad",
+	for k in ["turn", "gate_left", "phases", "salvage", "favour",
 			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears", "loot_salvage", "wipe_toll"]:
 		if r.has(k):
 			r[k] = int(r[k])
