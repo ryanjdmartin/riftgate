@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1684 tests, 414,538 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+- Tests: 1684 tests, 414,507 checks, green on 4.8-beta4 (2 December, four pieces back in design over main with the Echidna's
   needles, the Nemesis's swagger and the chips' fixes, and the Macaque's stances and kneel). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
