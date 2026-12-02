@@ -838,12 +838,13 @@ it says so, a foe its Spread reaches among them, beside any flat stacks it names
 most it names, the highest of the piece's own and its branches'. A buff may lay a status on its
 own spender beside its grant where its piece says so (the Aile Assaulter's Empowered); a Barrier
 laid this way is gained as any other is. **The offhand** (the Macaque's passive): its offhand
-holds one form of a cycle at a time, the Beam Rifle, the Beam Sword or the Beam Shield, an
-Ability under the form's name, and every fight opens on the first. The form is a rider on every
-weapon and equipment the machine aims at a foe, and every such spend turns it to the next, the
-first after the last, a Rapid spend's second shot riding the form after; a buff, a reboot or a
-blank turns nothing. The die marks the rider with a star in the entry's passive box, its readout
-reading the form's line. The rifle: each strike also lands a blow of 2 on the foe to the right of
+holds one form of a cycle at a time, the Beam Rifle, the Beam Sword or the Beam Shield, which no
+Purge touches, and every fight opens on the first. The form is a rider on every weapon and
+equipment the machine aims at a foe, and every such spend turns it to the next, the first after
+the last, a Rapid spend's second shot riding the form after; a buff, a reboot or a blank turns
+nothing. No chip shows the form, the machine's or an entry's, and no term names the offhand: the
+passive's text names each form, a tap on a form's name (wherever text names it) opens its line,
+and the model holds the stance of the form up. The rifle: each strike also lands a blow of 2 on the foe to the right of
 the target in its rank (a twin's right half beside its left, nothing at the rank's end or past an
 empty slot), its own blow beside any area's, so a Spread's neighbour there takes both, each through
 its armour; it reaches the foe without being aimed at it (no Shocked read), and carries the entry's

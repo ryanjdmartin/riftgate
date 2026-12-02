@@ -651,11 +651,12 @@ const STATUS := {
 	"essence_flare": {"id": "essence_flare", "stacking": "renew", "single": true, "decay": "none",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "hold_all", "value": "overcharged"}]},
 	# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"; "It cycles after a
-	# spend"; "remove the manual weapon cycle"): the form its offhand holds, the machine's own Ability.
-	# The fight opens on its passive's first form and every spend of a weapon or equipment at a foe
-	# turns it to the next (Skirmish._turn_offhand). A form is content's, an `offhand` effect on the
-	# passive with its name, its line and its riders, so the chip a fight shows is built from it
-	# (hold_form): this entry is the shape every form's chip takes, its name and line the form's own.
+	# spend"; "remove the manual weapon cycle"): the form its offhand holds, the machine's own Ability,
+	# shown on no chip and named by no term (2 December: the passive's text names each form, a tap
+	# on a form's name its tip, and the model's stance shows the one up). The fight opens on its
+	# passive's first form and every spend of a weapon or equipment at a foe turns it to the next
+	# (Skirmish._turn_offhand). A form is content's, an `offhand` effect on the passive with its
+	# name, its line and its riders (hold_form): this entry is the shape every held form takes.
 	"offhand": {"id": "offhand", "decay": "none", "stacking": "renew",
 		"tags": ["ability", "form"], "effects": []},
 	# The Aile Booster's buffs (Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach";
@@ -2071,8 +2072,8 @@ static func offhand_forms(u) -> Array:
 	return out
 
 
-## The machine's offhand takes `form` up (one of offhand_forms): its chip, an Ability under the
-## form's name and line, carrying the form's riders as its own effects, which the pipeline reads as
+## The machine's offhand takes `form` up (one of offhand_forms): an Ability under the form's name
+## and line, on no chip, carrying the form's riders as its own effects, which the pipeline reads as
 ## it reads any status's (side_strike, strike_again, self_status, grant_keyword), until the next
 ## form takes its place. A fight's: it goes when the fight ends.
 static func hold_form(u, form: Dictionary) -> Modifier:
@@ -2087,7 +2088,7 @@ static func hold_form(u, form: Dictionary) -> Modifier:
 	return grant(u, m)
 
 
-## The offhand's form up now: its chip's name, "" for a machine with none.
+## The offhand's form up now: its name (the log's), "" for a machine with none.
 static func held_form(u) -> String:
 	for m in live(u):
 		if m.id == "offhand":
@@ -2102,14 +2103,6 @@ static func held_slot(u) -> String:
 		if m.id == "offhand":
 			return m.source.trim_prefix("offhand:")
 	return ""
-
-
-## The offhand's form up now as the player reads it, [its name, its line]; empty for none.
-static func held_form_line(u) -> Array:
-	for m in live(u):
-		if m.id == "offhand":
-			return [m.name, m.description]
-	return []
 
 
 ## What the rifle adds to every strike of an entry aimed at a foe (side_strike, static: the line

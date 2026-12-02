@@ -77,11 +77,11 @@ func test_the_fight_opens_on_the_first_form_and_each_spend_at_a_foe_turns_it() -
 	var sk := _fight([u], [foe])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	assert_eq(Effects.held_form(u), "Rifle", "the fight opens on its first form")
-	assert_eq(Effects.status_kind("offhand"), "ability", "its chip is an Ability, no buff a Purge takes")
+	assert_eq(Effects.status_kind("offhand"), "ability", "its held form is an Ability, no buff a Purge takes")
 	ms.face_index = 0
 	assert_true(sk.assign(0, foe), "a gun at a foe")
 	assert_eq(Effects.held_form(u), "Sword", "turns it to the next")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Offhand turns: Sword")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("offhand rotates: Sword")), "the log says so")
 	_next_round(sk, 1)
 	assert_true(sk.assign(0, ms), "a buff on itself")
 	assert_eq(Effects.held_form(u), "Sword", "carries no rider, so it turns nothing")

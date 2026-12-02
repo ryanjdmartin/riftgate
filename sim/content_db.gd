@@ -489,6 +489,29 @@ func component_name(cid: String) -> String:
 	return str(components.get(cid, {}).get("name", cid))
 
 
+## Every offhand form a dealt chassis carries, its passive's and its branch steps' (the Macaque's),
+## by its id: the form's own effect, whose name taps open its line wherever text names it (Ryan,
+## 2 December: "tapping each offhand name should pop up its tip, that which gets applied to its
+## weapon"; Terms). A planned chassis or a planned effect holds none.
+func offhand_forms() -> Dictionary:
+	var out := {}
+	for cid in chassis.keys():
+		var c: Dictionary = chassis[cid]
+		if str(c.get("status", "")) == "planned":
+			continue
+		var lists: Array = []
+		if c.get("passive") is Dictionary:
+			lists.append((c["passive"] as Dictionary).get("effects", []))
+		for b in c.get("branches", []):
+			for st in ((b as Dictionary).get("steps", []) if b is Dictionary else []):
+				lists.append((st as Dictionary).get("effects", []) if st is Dictionary else [])
+		for effs in lists:
+			for eff in (effs if effs is Array else []):
+				if eff is Dictionary and str(eff.get("effect", "")) == "offhand" and str(eff.get("status", "")) != "planned" and not str(eff.get("id", "")).is_empty():
+					out[str(eff["id"])] = eff
+	return out
+
+
 func make_foe(foe_id: String) -> Foe:
 	var d: Dictionary = foes[foe_id]
 	var f := Foe.make(str(d["name"]), int(d["hp"]), int(d["attack"]), str(d.get("rank", "front")) == "back")
@@ -2393,15 +2416,16 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			if eff.has("plus") and (not bool(eff.get("per_foe", false)) or int(eff["plus"]) < 1):
 				errs.append("%s: self_status's plus is the flat stacks laid beside per_foe's set a foe, 1 or more, with per_foe" % where)
 		# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"): a form of its cycle,
-		# its id a content id, its name and its line shown (its chip, the rider on the die), its riders
-		# the effects the form carries while it is up, read as any status's are.
+		# its id a content id, its name and its line its tip's (a tap on its name wherever text names
+		# it: Terms, offhand_forms), its riders the effects the form carries while it is up, read as
+		# any status's are.
 		if effect == "offhand":
 			if trig != "static":
 				errs.append("%s: offhand is static: a form of the cycle" % where)
 			if str(eff.get("id", "")).strip_edges().is_empty() or not str(eff.get("id", "")).is_valid_identifier():
 				errs.append("%s: an offhand form has an id, a content id (beam_rifle)" % where)
 			if str(eff.get("name", "")).strip_edges().is_empty() or str(eff.get("description", "")).strip_edges().is_empty():
-				errs.append("%s: an offhand form has a name and a description, its chip's and its rider's line" % where)
+				errs.append("%s: an offhand form has a name and a description, the tip its name opens" % where)
 			var riders = eff.get("riders", [])
 			if not (riders is Array) or (riders as Array).is_empty():
 				errs.append("%s: an offhand form carries its riders, one or more effects" % where)

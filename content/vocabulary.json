@@ -1016,24 +1016,6 @@
    }
   },
   {
-   "id": "offhand",
-   "category": "status",
-   "name": "Offhand",
-   "codex": "Weapons and Debuffs Gain:\n  The armament shown.\n  Resolve: Switch to the next armament.\nSkirmish Start: Switch to the first armament.",
-   "status": "implemented",
-   "glossary": false,
-   "design": {
-    "holes": "Ryan, 19 November: \"Only its offhand swaps\"; \"It cycles after a spend\"; \"remove the manual weapon cycle\"; the spends that carry its rider turn it, his answer of the same day. The chip takes its armament's name and line (Beam Rifle, Beam Sword, Beam Shield, and the branches' Saber, Buckler, Bazooka and Pavise), each the passive's or a step's. The text is a session's draft.",
-    "table": {
-     "kind": "ability",
-     "on": "machine",
-     "stacks": "No: one armament at a time",
-     "lasts": "The fight, turning after each weapon or equipment it aims at a foe"
-    },
-    "glossary": "Out of the keywords list: the Macaque's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
-   }
-  },
-  {
    "id": "aile_boost",
    "category": "status",
    "name": "Aile Boost",

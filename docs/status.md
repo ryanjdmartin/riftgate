@@ -298,8 +298,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE.
-  If another session moved the live page, publish a three-way merge onto it row by row
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.716 since, unpublished:
+  the Macaque's offhand on no chip. If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a

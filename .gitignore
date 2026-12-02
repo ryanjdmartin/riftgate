@@ -11,6 +11,8 @@ build/
 
 # Python tooling
 tools/spriter/.venv/
+# Blender's Python module for the model builds (BPY_PYTHON; the README's Models and sprites)
+.bpy/
 tools/foeforge/.venv/
 tools/foeforge/out/
 

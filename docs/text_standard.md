@@ -406,7 +406,7 @@ its source follows from where it comes from, so a line names only what differs:
   'weapons gain' and not just resolve on a chassis or buff"), "Weapons Gain:", "All Components
   Gain:" or a piece's own name ("Heliographic Death Ray Gains: / Resolve: Reboot immediately.").
   A component's or a keyword's own line stays bare, the use being its own (Lure's "Hit:"), and so
-  does an armament's, which its Offhand's block grants (the Beam Sword's "After Hit:"), and what
+  does an armament's, whose weapon the passive's text says gains it (the Beam Sword's "After Hit:"), and what
   reads its carrier being hit (When Hit, Hit By Weapon, Applied Momentum's "Resolve: If hit").
 - *Hit By Weapon* labels what only a weapon's hit sets off on the unit hit, so an equipment's hit
   never reads as one (his: "I was avoiding the nuance between a weapon hit and an equipment hit

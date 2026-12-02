@@ -1407,7 +1407,7 @@
    "passive": {
     "id": "beam_armament_sequencer",
     "name": "Beam Armament Sequencer",
-    "description": "Offhand armaments, in order:\nBeam Rifle: Each hit also hits the Sprite to the right for 2.\nBeam Sword: After Hit: Hit the target again for half of the hit's base damage (rounded down).\nBeam Shield: Gain 2 Armoured.",
+    "description": "{self} carries 3 offhand components, the Beam Rifle, Beam Sword, and Beam Shield.\nAny Weapon it uses gains the effect of the current offhand, then the offhand rotates to the next in order.",
     "effects": [
      {
       "trigger": "static",
