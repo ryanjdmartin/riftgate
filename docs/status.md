@@ -335,8 +335,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   round (eight vents, its rear pods flush, its old renders kept as `before_` pictures) and a deaths
   pass (longer deaths on many rigs with an `impact` key, and `hangar/motion.js`'s fall to match).
   Until that lands, a publish from the repo takes it back. The Macaque's model and
-  `tools/hangar_motion.js` have moved since on `claude/ccr-aa68b885-oc44id-continue-77a49a` (its
-  stances, each with its own death), unpublished. Read `edits`,
+  `tools/hangar_motion.js` have moved since on main (its stances, each with its own death),
+  unpublished. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
