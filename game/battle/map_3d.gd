@@ -1297,29 +1297,6 @@ func set_grid(gain: float) -> void:
 	_grid_material().set_shader_parameter("gain", gain)
 
 
-var _ink_mat: StandardMaterial3D = null
-
-## The outline hull's material: light, not ink (Ryan, 21 September), the HUD colour with a
-## little emission so the glow pass catches it, like the grid. RIFTGATE_INK=dark for the
-## old black line, to compare.
-func _ink(grow: float = 1.0) -> StandardMaterial3D:
-	if _ink_mat == null:
-		_ink_mat = StandardMaterial3D.new()
-		_ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_ink_mat.cull_mode = BaseMaterial3D.CULL_FRONT
-		_ink_mat.grow = true
-		_ink_mat.grow_amount = grow
-		if OS.get_environment("RIFTGATE_INK") == "dark":
-			_ink_mat.albedo_color = Palette.BG
-		else:
-			_ink_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			_ink_mat.albedo_color = Color(Palette.HUD, 0.5)
-			_ink_mat.emission_enabled = true
-			_ink_mat.emission = Palette.HUD
-			_ink_mat.emission_energy_multiplier = 0.9
-	return _ink_mat
-
-
 ## Marks on the ground, in the scene so they sit under the machines (Ryan, 22 September:
 ## a tint or a line over a machine reads as on top of it; the machines and the wall hide
 ## these by standing on them, like the grid). Each mark is {hex, fill: Color, edges:
@@ -2269,7 +2246,7 @@ func _sync_wrecks(occupied: Dictionary) -> void:
 		for h in u.hexes():
 			occupied[h] = true   # its hex's dressing would stand through it: hidden, as under a machine
 		var w: Dictionary = _wrecks[u.id]
-		(w["seat"] as Node3D).position = _hex_world(u.pos, _height_of(u.pos)) + Vector3(0.0, 0.0, float(w["south"]))
+		(w["seat"] as Node3D).position = _hex_world(u.pos, _height_of(u.pos))   # on its hex's centre: the living machine's set south read wrong on a wreck (Ryan, 2 December)
 	_wrecks_seen = true
 	for uid in _wrecks.keys():
 		if not live.has(uid):
@@ -2305,9 +2282,9 @@ func _make_wreck(u: Unit) -> Dictionary:
 	_to_units_layer(seat)
 	for vi in seat.find_children("*", "VisualInstance3D", true, false):
 		(vi as VisualInstance3D).layers &= ~(1 << (MechView3D.SHEEN_LAYER - 1))   # dead metal takes no gloss: a chrome maker's sheen light lit a wreck as bright as a living machine
-	var south := seat.position.z
+	seat.position = Vector3.ZERO   # the living machine's set south (_machine_model) is not a wreck's: it sits on its hex's centre
 	return {"seat": seat, "pivot": pivot, "node": node, "rig": rig, "k": float(m["k"]), "airborne": airborne,
-		"aloft": HOVER if u.traits.has("flyer") else 0.0, "south": south, "age": WRECK_SETTLE}
+		"aloft": HOVER if u.traits.has("flyer") else 0.0, "age": WRECK_SETTLE}
 
 
 ## A wreck's slump and landing at its age: the rig's servos carry the slump (MechRig.kill, the body

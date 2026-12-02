@@ -454,7 +454,7 @@ func test_a_grid_is_dealt_as_the_pack_and_places_its_fight() -> void:
 			assert_true(f == null, "cell %d stands empty" % cell)
 		else:
 			assert_true(f != null and f.content_id == str(c["layout"][cell]), "cell %d holds its %s" % [cell, c["layout"][cell]])
-	assert_true(sk.reinforcements.is_empty(), "nothing waits: no reinforcement inside a fight")
+	assert_true(sk.dealt.is_empty(), "nothing waits: no reinforcement inside a fight")
 	# Content's compositions come dealt with their grid: a formation of the content stands as written.
 	var db := ContentDB.load_default()
 	var form: Dictionary = db.compositions("meadow", 1, "formation")[0]
@@ -478,8 +478,8 @@ func test_a_grid_is_dealt_as_the_pack_and_places_its_fight() -> void:
 func test_a_composed_formation_replaces_the_spawn_list_and_the_boss_can_stay_home() -> void:
 	var db := ContentDB.load_default()
 	var facs: Array = db.factions.keys()
-	var a := str(db.spawn_foes(str(facs[0]), 1)[0])
-	var c := str(db.spawn_foes(str(facs[1]), 1)[0])
+	var a := str(db.spawn_table(str(facs[0]), 1)[0][0])
+	var c := str(db.spawn_table(str(facs[1]), 1)[0][0])
 	var b := Battle.new(3)
 	b.formation = [[a, 2], [c, 5], [a, 1]]
 	b.with_boss = false
@@ -545,15 +545,10 @@ func test_a_composition_unpacks_its_members_and_keeps_its_survivors_by_member() 
 		if f.pack_id == host.id and fell.has(f.content_id) and int(fell[f.content_id]) < (2 if f.content_id == "revenant" else 1):
 			f.hp = 0
 			fell[f.content_id] = int(fell[f.content_id]) + 1
-	for f in sk.reinforcements:
-		if f.pack_id == host.id and fell.has(f.content_id) and int(fell[f.content_id]) < (2 if f.content_id == "revenant" else 1):
-			f.hp = 0
-			fell[f.content_id] = int(fell[f.content_id]) + 1
 	assert_eq(fell, {"revenant": 2, "ghost": 1}, "three of its own fall")
-	sk.reinforcements = sk.reinforcements.filter(func(f) -> bool: return f.alive())
 	sk.end_round()
 	assert_eq(sk.kills_by_type(host), {"revenant": 2, "ghost": 1}, "the kills by type")
-	assert_eq(sk.kills_for(host), 3, "and in all")
+	assert_eq(kills_for(sk, host), 3, "and in all")
 	assert_eq(sk.members_left(host), [["revenant", 1], ["ghost", 1]], "the members left, in the pack's order")
 	var before := b.menace_killed
 	b.finish_skirmish()
@@ -754,7 +749,7 @@ func test_menace_is_a_packs_threat_rating_whoever_is_in_it() -> void:
 		assert_eq(b.meter(), b.menace_killed, "and with no pack bonus the meter is the tally")
 		assert_true(b.pack_paid.is_empty(), "nothing of the pack is left on the books")
 		falls.append(b.menace_killed)
-		weights.append(db.composition_weight(c))
+		weights.append((c["members"] as Array).reduce(func(acc, m): return acc + db.weight(str(m[0])) * int(m[1]), 0))
 	assert_true(falls.size() >= 2 and falls.min() == falls.max(), "every elite paid the same (%s)" % str(falls))
 	assert_true(weights.min() != weights.max(), "whatever their own numbers add up to (%s)" % str(weights))
 	# A pack worn over two fights: the share its strike has lost, then the rest at its fall.
@@ -845,7 +840,7 @@ func test_the_thresholds_read_the_first_waves_and_the_rupture_halves_the_beat() 
 	b.rupture()
 	assert_false(b.is_sealed(), "the Rupture")
 	assert_eq(b.field.rift_pressure_max, 1, "the beat halves, three to one")
-	assert_true("\n".join(b.field.log).contains("the rift convulses: the beat is now 1"), "the log says so")
+	assert_true("\n".join(b.field.log).contains("The rift convulses: the beat is now 1"), "the log says so")
 	b.rupture()
 	assert_eq(b.field.rift_pressure_max, 1, "once: nothing re-seals and nothing halves it again")
 	var c := Battle.new(3)
@@ -1469,7 +1464,7 @@ func test_a_wipe_never_grows_a_pack_by_its_halves() -> void:
 			break
 	sk.end_round()   # the dead cleared: the Gel splits
 	var halves := 0
-	for f in sk.field_foes() + sk.reinforcements:
+	for f in sk.field_foes():
 		if f.content_id == "gel_half":
 			halves += 1
 	assert_eq(halves, 2, "the fallen Gel split into two halves")
@@ -1488,7 +1483,7 @@ func test_boss_death_seals_the_rift() -> void:
 	var sk := b.attack(b.boss, [m])
 	assert_true(b.boss_fight, "the boss's fight")
 	var boss := false
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		boss = boss or f.boss
 	assert_true(boss, "the boss pack unpacked into the faction's boss")
 	_win(sk)
@@ -1528,6 +1523,70 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_true(b.forced.is_empty(), "fought")
 	assert_eq(b.actions_left(m), 0, "and its prey is spent")
 	assert_false(b.end_turn().is_empty(), "the turn may end now")
+
+
+## A fight folds the plan's rule whoever opens it (the battle screen audit, Bug 3): a machine
+## that moved with no order standing has spent its action (take_plan), so it joins no fight opened
+## after, the bot's as much as the player's. Until 2 December attack() cleared the plan without the
+## rule, so the bot's machine that moved to a cache fought the same turn, a fight the player cannot make.
+func test_a_fight_ends_the_action_of_a_machine_that_moved_with_no_order() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m2)
+	var beside: Array = Hex.neighbors(sq.pos).filter(func(h: Vector2i) -> bool: return b.field.can_stand(m, h) and h != m2.pos)
+	assert_true(beside.size() >= 2, "room beside the pack for the machine and a step")
+	m.pos = beside[0]
+	b._new_turn()
+	var dest: Vector2i = beside[1]
+	assert_true(b.destinations_for(m).has(dest), "a step along the pack's side")
+	assert_false(b.move_to(m, dest).is_empty(), "it moves there with no order")
+	assert_eq(b.order_onto(m2, sq), "ordered", "the other is ordered onto the pack")
+	assert_true((b.roster(sq)["eligible"] as Array).has(m), "before the fight opens the mover still reads as eligible: its plan has not played")
+	var sk := b.attack(sq, [m, m2])
+	assert_true(sk != null, "the fight opens")
+	var in_fight: Array = sk.mechs.map(func(ms) -> Unit: return ms.unit)
+	assert_true(in_fight.has(m2) and not in_fight.has(m), "the mover is left out: its move played with no order ended its action")
+	assert_eq(b.actions_left(m), 0, "spent, as the screen's ENGAGE spends it")
+
+
+## A hunter whose prey is wrecked takes a fresh hunter's cadence (Ryan, 2 December: "getting
+## wrecked, and getting advanced on in the same round (regardless of when it is), is a double
+## punishment"; a hunter out of the rift moves no sooner): it holds its ground through the enemy
+## turn its prey fell in, no new prey and no lock declared, turns on a machine as the next turn
+## opens, declared then, and walks the turn after. Until 2 December it picked again at the next
+## preview and walked on the new machine the same round.
+func test_a_hunter_whose_prey_fell_holds_a_turn_and_turns_on_a_machine_as_the_next_opens() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var hunter: Unit = b.field.packs()[0]
+	hunter.behaviour = "hunt"
+	hunter.hunts = "nearest"
+	hunter.movespeed = 2
+	hunter.pos = b.field.landing(hunter, Hex.offset_to_axial(Hex.axial_to_offset(m.pos).x, Hex.axial_to_offset(m.pos).y - 5))
+	hunter.prey = m.id
+	b._new_turn()
+	assert_eq(b.field.pick_prey(hunter), m, "its prey while it stands")
+	b.take_locks()
+	# Its prey is wrecked mid-turn, as a fight leaves it (Battlefield.apply_skirmish_result).
+	b.field.units.erase(m)
+	b.field.wrecks.append(m)
+	var walks := b.field.plan_walks()
+	var w: Battlefield.Walk = walks[hunter.id]
+	assert_eq(w.end, hunter.pos, "the preview shows it holding its ground")
+	assert_eq(w.prey, 0, "with no prey")
+	assert_true(b.take_locks().is_empty(), "and no lock is declared this turn")
+	var held := hunter.pos
+	assert_false(b.end_turn().is_empty(), "the turn ends")
+	assert_eq(hunter.pos, held, "it did not move in the enemy turn its prey fell in")
+	var locks := b.take_locks()
+	assert_eq(locks.size(), 1, "as the next turn opens it turns on a machine, declared then")
+	assert_eq(locks[0], [hunter, m2], "the one machine left")
+	assert_eq(hunter.prey, m2.id, "locked")
+	assert_false(b.end_turn().is_empty(), "the next turn ends")
+	assert_true(hunter.pos != held, "and it walks the turn after")
 
 
 ## One hunter a machine (Ryan, 8 November): two hunters set on one machine never both catch it;
@@ -1579,7 +1638,6 @@ func test_a_hunters_catch_ends_in_the_packs_fall_or_the_machines_wreck() -> void
 		hunter.prey = m.id
 		b._new_turn()
 		var sk := b.attack(null, [])
-		assert_false(sk.can_withdraw(), "no withdrawing from a catch")
 		if won:
 			win_fight(sk)
 		else:
@@ -1877,11 +1935,6 @@ func test_the_boss_fight_takes_every_machine_and_cannot_be_left() -> void:
 	assert_eq(sk.mechs.size(), b.mechs().size(), "every machine is in the fight")
 	sk.begin()
 	sk.start_round()
-	assert_true(sk.committed, "the fight is committed")
-	assert_false(sk.can_withdraw(), "no withdrawing from it")
-	assert_false(sk.withdraw(), "refused, as every fight's is")
-	var trip := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
-	assert_true(trip.current.committed, "a save keeps it committed")
 	_win(sk)
 	b.finish_skirmish()
 	assert_eq(b.foes_killed, before + 1, "the boss's death is a kill")
@@ -1914,7 +1967,6 @@ func test_a_fight_on_the_boss_takes_every_machine_and_no_pack_joins_it() -> void
 	var sk := b.attack(b.boss, [m])
 	assert_eq(sk.mechs.size(), b.mechs().size(), "every machine goes in")
 	assert_eq(sk.packs, [b.boss], "against the boss's unit alone")
-	assert_true(sk.committed, "and none withdraws")
 
 
 ## Orders onto two packs queue and play one at a time, and the order they open in changes
@@ -1983,7 +2035,7 @@ func test_a_heros_unit_stands_while_its_hero_does_with_its_escort() -> void:
 	assert_true(b.boss_fight, "the commander's fight")
 	var commanders := 0
 	var escorts := 0
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		commanders += 1 if f.commands else 0
 		escorts += 1 if f.escorts else 0
 	assert_eq([commanders, escorts], [1, 3], "it unpacks into its hero and its escort")
@@ -2003,17 +2055,13 @@ func test_a_heros_unit_stands_while_its_hero_does_with_its_escort() -> void:
 	assert_eq(b.outcome, Battle.Outcome.VICTORY, "the final is won with the escort still standing")
 
 
-## Fell `n` of a fight's foes that `which` picks, on the field or still waiting.
+## Fell `n` of a fight's foes that `which` picks.
 func _fell(sk: Skirmish, which: Callable, n: int) -> void:
 	for f in sk.field_foes():
 		if n > 0 and which.call(f):
 			f.hp = 0
 			n -= 1
 	sk._clear_dead_slots()
-	for f in sk.reinforcements.duplicate():
-		if n > 0 and which.call(f):
-			sk.reinforcements.erase(f)
-			n -= 1
 
 
 ## The carry (the Swallowtail's Muster Deck, Ryan's go of 21 October; the block on his word of

@@ -178,7 +178,7 @@ func test_a_take_holds_the_showing_entrys_number_and_the_borrowed_swing_lands_it
 	assert_eq(Effects.stacks_of(g, "appropriated"), 30, "and it is Appropriated at the weapon's number")
 	assert_eq(Effects.status_kind("appropriated"), "ability", "his own Ability, a count on his chip")
 	assert_true(g.takes(), "a foe that takes says so from the start")
-	assert_true("\n".join(sk.log).contains("it takes A's 30: Appropriated ×30"), "the log says what it took")
+	assert_true("\n".join(sk.log).contains("it takes A's 30: Appropriated 30"), "the log says what it took")
 	sk.start_round()
 	assert_eq(str(g.action.get("id", "")), "borrowed", "the borrowed swing is next round's intent")
 	assert_eq(g.damage(), 30, "at the number it holds")
@@ -287,7 +287,7 @@ func test_a_move_strikes_and_then_does_what_it_does_also_in_order() -> void:
 	assert_eq([Effects.stacks_of(a, "scorched"), Effects.stacks_of(b, "scorched")], [2, 2], "then every machine scorched, the step's own reach")
 	assert_eq(Effects.stacks_of(f, "braced"), 3, "then its own armour")
 	var said := "\n".join(sk.log)
-	assert_true(said.find("scorched ×2") < said.find("Armoured ×3") and said.find("scorched ×2") >= 0, "in the order written")
+	assert_true(said.find("gain 2 Scorched") < said.find("gains 3 Armoured") and said.find("gain 2 Scorched") >= 0, "in the order written")
 	assert_eq(sk.turn_specials.size(), 0, "a blow's steps add no announcement of their own: the blow named the move")
 
 
@@ -331,7 +331,7 @@ func test_a_blows_purge_lands_before_it_and_the_forecast_reads_it() -> void:
 	assert_eq([a.shield, a.hull], [0, 91], "the blow lands as forecast")
 	assert_false(Effects.has(a, "barrier"), "its Barrier purged before the blow, never spent on it")
 	var said := "\n".join(sk.log)
-	assert_true(said.find("purges A") >= 0 and said.find("purges A") < said.find("hits A"), "the purge logged ahead of the blow")
+	assert_true(said.find("Purges A") >= 0 and said.find("Purges A") < said.find("hits A"), "the purge logged ahead of the blow")
 
 
 func test_a_ward_turns_a_blows_purge_away_and_the_barrier_takes_the_blow() -> void:
@@ -364,7 +364,7 @@ func test_a_special_may_do_more_and_is_announced_once() -> void:
 	assert_eq(f.hp, 810, "it mends")
 	assert_true(Effects.is_entry_disabled(sk.mechs[0].unit, 0), "and the entry its pick shows is Jammed")
 	assert_eq(sk.turn_specials.size(), 1, "one announcement for the move")
-	assert_true("\n".join(sk.log).contains("Mend and Mute, A's 9 is jammed"), "the step speaks under the move's name")
+	assert_true("\n".join(sk.log).contains("Mend and Mute: A's 9 gains Jammed"), "the step speaks under the move's name")
 
 
 func test_a_step_aimed_at_a_machine_the_blow_wrecked_lands_on_nobody_and_a_ward_turns_a_step() -> void:
@@ -382,7 +382,7 @@ func test_a_step_aimed_at_a_machine_the_blow_wrecked_lands_on_nobody_and_a_ward_
 	f.hp = 800
 	sk.end_round()
 	assert_false(sk.mechs[0].alive(), "the blow wrecks its pick")
-	assert_true("\n".join(sk.log).contains("no machine stands to take it"), "so the step aimed at it lands on nobody")
+	assert_true("\n".join(sk.log).contains("no Frame to target"), "so the step aimed at it lands on nobody")
 	assert_eq(Effects.stacks_of(b, "ablating_mech"), 0, "and never on another machine")
 	assert_eq(f.hp, 802, "the step on its own side acts all the same, its Regenerating paying as its turn ends")
 	# A Ward turns a step away as it turns the same effect as a move of its own.
@@ -473,7 +473,7 @@ func test_a_swallow_takes_a_machine_out_of_the_fight_for_its_rounds() -> void:
 	flo.target = sk.mechs[0]
 	sk.end_round()
 	assert_true(Skirmish.is_swallowed(sk.mechs[0]), "A is swallowed")
-	assert_true("\n".join(sk.log).contains("A is Swallowed 2"), "the log says for how long")
+	assert_true("\n".join(sk.log).contains("A: Swallowed 2"), "the log says for how long")
 	sk.start_round()
 	assert_true(sk.mechs[0].assigned, "it cannot act")
 	assert_false(sk.can_spend(0), "its die is no spend")
@@ -674,7 +674,7 @@ func test_the_harness_fields_the_boss_it_picks_whichever_of_its_domains() -> voi
 	s.boss = second
 	var sk := s.make_skirmish()
 	var named := false
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		if f.commands and f.content_id == second:
 			named = true
 	assert_true(named, "and so is the skirmish's")
@@ -996,7 +996,7 @@ func test_the_harness_fields_a_bosss_own_escort() -> void:
 	var want := 1 + Array(db.foes[boss_id].get("parts", [])).size()   # the boss and its parts
 	for m in esc["members"]:
 		want += int(m[1])
-	assert_eq(sk.field_foes().size() + sk.reinforcements.size(), want, "the boss, its parts and its own escort")
+	assert_eq(sk.field_foes().size() + sk.dealt.size(), want, "the boss, its parts and its own escort")
 
 
 ## A boss whose kit is armour grows it by its step a tier above one, from a lighter start (Ryan,
@@ -1067,7 +1067,7 @@ func test_a_swallow_lets_go_once_its_swallower_loses_a_quarter_of_its_hp() -> vo
 	assert_false(Skirmish.is_swallowed(sk.mechs[0]), "a quarter lost: A is let go at once")
 	assert_true(sk.can_spend(0), "and acts this round")
 	assert_eq(flo.swallow_mark, -1, "the swallower holds nothing")
-	assert_true("\n".join(sk.log).contains("reels, and lets A go"), "the log says so")
+	assert_true("\n".join(sk.log).contains("reels and lets A go"), "the log says so")
 
 
 ## A second machine swallowed while the first is held joins the first's count (the review of
@@ -1195,11 +1195,11 @@ func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	assert_true(nob.rage >= 1, "it rages as it is made")
 	assert_false(nob.actions.any(func(a: Dictionary) -> bool: return str(a.get("effect", "")) == "enrage"), "and no move of its casts it")
 	var sk := Skirmish.new(1, 3)
-	sk.add_mech(_mech("A", Die.single(Face.shield(10)), 0, 500))
+	sk.add_mech(_mech("A", Die.single(Face.buff("braced", 1, 1)), 0, 500))
 	sk.add_foes([nob])
 	sk.begin()
 	sk.start_round()
-	assert_true(sk.assign(0), "the team's first shield, before the Nob has acted")
+	assert_true(sk.assign(0), "the team's first buff, before the Nob has acted")
 	assert_eq(Effects.stacks_of(nob, "enraged"), nob.rage, "feeds its rage at once")
 	var fd := SaveGame._foe_dict(nob, sk)
 	var bellow := {"id": "bellow", "name": "Bellow", "kind": "buff", "effect": "enrage", "value": 2, "once": true, "opens": true, "weight": 1, "text": ""}
@@ -1212,12 +1212,13 @@ func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	assert_eq(str(old.action.get("id", "")), str(nob.actions[1].get("id", "")), "its announced move still the one it was")
 
 
-## The rage (3 November): every shield, vent or equipment entry the team spends stacks Enraged
-## on a foe that rages, a point of attack a stack for the rest of the fight; a weapon feeds
-## nothing; the player's Purge clears the stacks and the rage goes on.
+## The rage (3 November): every Buff or Debuff the team uses stacks Enraged on a foe that rages, a
+## point of attack a stack for the rest of the fight; a weapon feeds nothing, and so does the
+## engine's shield or vent kind, the Integrated pieces' (Ryan, 1 December: the rage is equipment's);
+## the player's Purge clears the stacks and the rage goes on.
 func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> void:
 	var sk := Skirmish.new(1, 3)
-	var d := Die.of([Face.shield(10), Face.attack(5, I), Face.vent(4)])
+	var d := Die.of([Face.buff("braced", 1, 1), Face.attack(5, I), Face.buff("braced", 1, 1), Face.shield(10)])
 	sk.add_mech(_mech("A", d, 0, 500))
 	var nob := Foe.make("nob", 900, 6)
 	nob.actions = [_move("rush")]
@@ -1228,7 +1229,7 @@ func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> voi
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	ms.face_index = 0
-	assert_true(sk.assign(0), "a shield spent")
+	assert_true(sk.assign(0), "a buff spent")
 	assert_eq(Effects.stacks_of(nob, "enraged"), 1, "feeds the rage a stack")
 	assert_eq(nob.damage_of(nob.actions[0]), 7, "and its blow is a point harder")
 	sk.end_round()
@@ -1240,21 +1241,27 @@ func test_a_rage_grows_with_the_teams_safe_spends_and_a_purge_lowers_it() -> voi
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 2
-	assert_true(sk.assign(0), "a vent spent")
+	assert_true(sk.assign(0), "a second buff spent")
 	assert_eq(Effects.stacks_of(nob, "enraged"), 2, "feeds it again")
 	assert_eq(nob.damage_of(nob.actions[0]), 8, "two points now")
 	var lowered := Effects.purge(nob)
-	assert_true(lowered.has(Effects.STATUS["enraged"]["name"] + " 1"), "a Purge 1 lowers the stacks by one (Purge N, 2 November)")
+	assert_true(lowered.has(Effects.status_name("enraged") + " 1"), "a Purge 1 lowers the stacks by one (Purge N, 2 November)")
 	assert_eq(nob.damage_of(nob.actions[0]), 7, "a point harder still")
 	var gone := Effects.purge(nob, 2)
-	assert_true(gone.has(Effects.STATUS["enraged"]["name"] + " gone"), "a Purge 2 takes what is left")
+	assert_true(gone.has(Templates.say("log.status_gone", {"status": Effects.status_name("enraged")})), "a Purge 2 takes what is left")
 	assert_eq(nob.damage_of(nob.actions[0]), 6, "back to its own number")
 	assert_eq(nob.rage, 1, "and the rage goes on")
 	sk.end_round()
 	sk.start_round()
 	ms.face_index = 0
-	assert_true(sk.assign(0), "another shield")
+	assert_true(sk.assign(0), "another buff")
 	assert_eq(Effects.stacks_of(nob, "enraged"), 1, "gathers again")
+	# The engine's shield kind, an Integrated piece's, is no equipment and feeds nothing (1 December).
+	sk.end_round()
+	sk.start_round()
+	ms.face_index = 3
+	assert_true(sk.assign(0), "a shield spent")
+	assert_eq(Effects.stacks_of(nob, "enraged"), 1, "feeds nothing: a Buff or Debuff feeds the rage, never a shield or a vent")
 	# A save keeps the rage and what it has gathered.
 	var copy: Skirmish = SaveGame.clone_skirmish(sk)
 	var cp: Foe = copy.field_foes()[0]
@@ -1355,7 +1362,7 @@ func test_a_golden_rage_is_a_mode_that_a_quarter_of_its_hp_or_a_stun_breaks() ->
 	assert_true(ape.is_suppressed(), "staggered out of its next action")
 	assert_eq(ape.damage_of(ape.actions[0]), 7, "its blows its own again")
 	assert_eq(ape.armour_total(), 0, "the plate gone with the gold")
-	assert_true("\n".join(sk.log).contains("a quarter of its HP lost since it went gold"), "the log says so")
+	assert_true("\n".join(sk.log).contains("a quarter of its HP lost since it gained Golden"), "the log says so")
 	# Gold again, and a stun breaks it.
 	sk.end_round()
 	sk.start_round()
@@ -1468,9 +1475,9 @@ func test_a_foes_brittle_makes_every_blow_the_machine_takes_land_harder_and_halv
 	sk.start_round()
 	turn.call(1)
 	assert_eq(a.unit.hull, 485, "the pin's 10 and Brittle 2, then the stab's 3 and 2 more")
-	assert_true("\n".join(sk.log).contains("lays Brittle ×2 on A"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A gains 2 Brittle"), "the log says so")
 	assert_eq(Effects.stacks_of(a.unit, "brittled_mech"), 2, "the round's end leaves it")
-	assert_eq(Effects.STATUS["brittled_mech"]["name"], Effects.STATUS["brittled"]["name"], "one word on either body")
+	assert_eq(Effects.status_name("brittled_mech"), Effects.status_name("brittled"), "one word on either body")
 	sk.start_round()
 	assert_eq(Effects.stacks_of(a.unit, "brittled_mech"), 1, "its turn's start halves it")
 	turn.call(0)
@@ -1488,7 +1495,7 @@ func test_a_foes_brittle_makes_every_blow_the_machine_takes_land_harder_and_halv
 	sk.start_round()
 	turn.call(1)
 	assert_eq(Effects.stacks_of(a.unit, "brittled_mech"), 2, "Brittle again, whole until its next turn starts")
-	assert_true(Effects.cleanse(a.unit).has(Effects.STATUS["brittled_mech"]["name"]), "a Cleanse lifts it")
+	assert_true(Effects.cleanse(a.unit).has(Effects.status_name("brittled_mech")), "a Cleanse lifts it")
 	assert_eq(Effects.stacks_of(a.unit, "brittled_mech"), 0, "and it is gone")
 
 

@@ -407,8 +407,8 @@ func test_the_wall_is_struck_anywhere_along_it_and_a_patrol_chips_less() -> void
 ## A peak (the pacing session, 30 October): the rift sends its packs, each to a band of the wall
 ## drawn for it and each its band's rating's next; a tear opens on the tears' row and sends as
 ## many from the next peak on, each to its own band or one beside it; a hunting pack comes out of
-## the rift every other peak from the second; the row steps toward the wall; and a spawn never
-## lands beside a machine.
+## the rift every other peak from the second; the row steps toward the wall after each peak's
+## tears have opened on it; and a spawn never lands beside a machine.
 func test_a_peak_sends_from_the_rift_and_a_tear_sends_from_the_peak_after_it_opens() -> void:
 	var f := _field(9, 20)
 	f.spawn_faction = "marsh"
@@ -446,9 +446,9 @@ func test_a_peak_sends_from_the_rift_and_a_tear_sends_from_the_peak_after_it_ope
 		assert_true(Hex.distance(sent.pos, f.map.rift) <= 3, "near the rift")
 	assert_eq(drawn.size(), sends, "each to a band of its own")
 	assert_eq(f.tears.size(), Ramp.tears_at(0), "the ramp's count of tears opened")
-	assert_eq(f.tear_row, f.tear_row_start() + Ramp.tear_creep_at(0), "the tears' row stepped toward the wall")
 	var first: Vector2i = f.tears[0]["pos"]
-	assert_eq(Hex.axial_to_offset(first).y, f.tear_row, "and the tear opened on it")
+	assert_eq(Hex.axial_to_offset(first).y, f.tear_row_start(), "the first tear opened on the start row (Ryan, 2 December: the crawl stays, the start row opens the first)")
+	assert_eq(f.tear_row, f.tear_row_start() + Ramp.tear_creep_at(0), "and the row stepped toward the wall for the next peak's")
 	var before := f.packs().size()
 	f.peak()
 	var second_wave: Array = f.packs().slice(before)
@@ -660,7 +660,13 @@ func test_a_hunter_picks_its_prey_by_its_caveat_and_keeps_it() -> void:
 	weak.hull = 200
 	assert_eq(f.pick_prey(sq), weak, "still the Kite, now the strongest")
 	f.units.erase(weak)
-	assert_eq(f.pick_prey(sq), mid, "the prey gone, it picks again: the weakest left")
+	assert_eq(f.pick_prey(sq), null, "the prey gone, it picks nothing this round (Ryan, 2 December: wrecked and advanced on in one round is a double punishment)")
+	assert_eq(sq.prey, Unit.PREY_FELL, "and holds its ground until the enemy turn has played")
+	var held := sq.pos
+	f.enemy_turn()
+	assert_eq(sq.pos, held, "it did not move that enemy turn")
+	assert_eq(sq.prey, 0, "the round played, it is free to pick")
+	assert_eq(f.pick_prey(sq), mid, "and picks again as the next turn opens: the weakest left")
 	# A machine whose passive says never_hunted (the Prairie Dog's) is never picked.
 	var f2 := _field(7, 14)
 	var sq2 := f2.add_unit(Unit.pack(1, "brutes", _o(3, 2), "peak", 3))
@@ -717,10 +723,10 @@ func test_one_hunter_a_machine_and_the_rest_push() -> void:
 	assert_true(f.hunted_by_other(m, b), "the machine is another's")
 	var w: Battlefield.Walk = f.plan_walks()[b.id]
 	assert_eq(w.prey, 0, "so it walks as a pusher")
-	assert_true(f.log.any(func(l) -> bool: return str(l) == "brutes turns on A"), "the lock is logged")
+	assert_true(f.log.any(func(l) -> bool: return str(l) == "brutes now targets A"), "the lock is logged")
 	var m2 := f.add_unit(Unit.mech(5, "B", _o(5, 9), 0))
 	assert_eq(f.pick_prey(b), m2, "a second machine: the second hunter turns on it")
-	assert_true(f.log.any(func(l) -> bool: return str(l) == "ghouls turns on B"), "and the log says so")
+	assert_true(f.log.any(func(l) -> bool: return str(l) == "ghouls now targets B"), "and the log says so")
 	f.units.erase(a)
 	assert_eq(f.pick_prey(b), m2, "and keeps it while it stands, whoever else is free")
 
@@ -1116,7 +1122,7 @@ func test_a_rift_pressure_spawn_takes_its_foes_shown_name() -> void:
 	assert_true(f.tick_pressure(f.rift_pressure_max), "the rift spawns")
 	assert_false(f.packs().is_empty(), "its packs on the field")
 	for sq in f.packs():
-		assert_eq(sq.display_name, "bone hound pack", "named by its foe's shown name")
+		assert_eq(sq.display_name, Templates.say("unit.pack", {"name": "Bone Hound"}), "named by its foe's shown name, with its capitals (Ryan, 1 December: \"Capitalize them\")")
 		assert_eq(sq.foe_id, "bone_hound", "and still its foe by id")
 
 

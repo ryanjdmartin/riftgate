@@ -459,23 +459,42 @@ class BusyMask extends Control:
 
 
 ## The keywords list as data: each kind's heading and its terms, [name, codex, id] sorted by
-## name; only what the engine runs (a planned term is never shown), and of the foes' words only the
-## keywords their moves carry, those with an icon of their own (Terms), never the engine's (its aim,
-## its menace). The statuses are filed by what each is to its unit (Ryan, 9 November: buffs and
+## name; only what the engine runs (a planned term is never shown). The statuses are filed by what each is to its unit (Ryan, 9 November: buffs and
 ## debuffs "clearly labeled as such, so that it's clear what gets purged"): the words about them
 ## first, then the buffs, the debuffs and the abilities, each under its own heading.
 const STATUS_GROUPS := [["", "STATUSES"], ["buff", "BUFFS // A PURGE TAKES THEM"], ["debuff", "DEBUFFS"], ["ability", "ABILITIES // NOTHING STRIPS THEM"]]
 
+## The list holds the game's shared words (Ryan, 30 November: "The glossary should be the place
+## for holistic learning, its a help tool for humans, not a comprehensive list of every game
+## mechanic. It also spoils hidden or undiscovered content"): a term whose vocabulary entry sets
+## `glossary` false stays out, its tip still opened by its chip and its name, and a keyword that
+## names the status it lays is merged into that status's entry, one name for both (his "merge the
+## 'one thing listed twice'"; "rename them all. Then the entries can be fully merged"): the
+## keyword's lines on top, then the status's own. Each entry is [name, its lines, id, the keywords
+## merged into it].
 static func glossary(db: ContentDB) -> Array:
 	var out: Array = []
+	var listed_with: Dictionary = {}   # a status's id -> the keywords that lay it
+	for id in db.vocabulary.keys():
+		var g = db.vocabulary[id].get("glossary", null)
+		if g is String and str(db.vocabulary[id].get("status", "")) == "implemented":
+			var held: Array = listed_with.get(g, [])
+			held.append(str(id))
+			listed_with[g] = held
 	for kind in GLOSSARY:
 		var entries: Array = []
 		for id in db.vocabulary.keys():
 			var e: Dictionary = db.vocabulary[id]
 			if str(e.get("category", "")) == str(kind[0]) and str(e.get("status", "")) == "implemented":
-				if str(kind[0]) == "foe" and not Terms.has(str(id)):
-					continue
-				entries.append([str(e.get("name", id)), Templates.with_self(str(e.get("codex", "")), {"self": Templates.say("self.none")}), str(id)])   # the glossary reads {self} as "this Frame": no unit is open
+				if e.has("glossary"):
+					continue   # out of the list, or listed with the status it lays
+				var folded: Array = listed_with.get(str(id), [])
+				folded.sort_custom(func(a: String, b: String) -> bool: return db.term_name(a).naturalnocasecmp_to(db.term_name(b)) < 0)
+				var said: Array[String] = []
+				for kw in folded:
+					said.append(str(db.vocabulary[kw].get("codex", "")))   # the keyword's lines: what a use carrying it does
+				said.append(str(e.get("codex", "")))
+				entries.append([str(e.get("name", id)), Templates.with_self("\n".join(said), {"self": Templates.say("self.none")}), str(id), folded])   # the glossary reads {self} as "this Frame": no unit is open
 		entries.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
 		if entries.is_empty():
 			continue

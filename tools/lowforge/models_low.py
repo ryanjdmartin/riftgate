@@ -3280,6 +3280,238 @@ def white_rhino_drone(b):
 white_rhino_drone.maker = "minerva"
 
 
+# ---------------------------------------------------------------- the Giant Sloth
+
+SIEGE_PW, SIEGE_PH, SIEGE_PANEL = 40.0, 26.0, 6.0   # a track pod's width, its tread's height, the armoured panel over it
+SIEGE_PX = (55.0, 62.0)                             # a pod's centre across: the front pair in to the hull, the rear pair out
+SIEGE_P0, SIEGE_P1 = 14.0, 108.0                    # a front pod's span along y; the rear pods mirror it...
+SIEGE_REAR = 10.0                                   # ...this far forward (look round four)
+SIEGE_DECKS = (35.0, 54.0)                          # the hull's two decks, the rear one a turret's height over the front
+SIEGE_TURRETS = (40.0, -43.0)                       # the turrets' centres along y
+SIEGE_TH = 18.0                                     # a main turret's height
+SIEGE_CRADLE = (-60.0, -42.0)                       # a rear cradle's span along y, before the rear pods' move
+SIEGE_RAISE = 12.0                                  # the barrels raised for the lights' shot, in degrees (the form lights_up)
+SIEGE_HOOD = {"barrel": "barrel_port", "twin_barrel": ("twin_barrel_round", 0.7), "rack": ("rack_port", 0.7), "dish": ("dish_port", 0.7)}   # a class through a hood's small port
+
+
+def _siege_port(b, at, r, depth=1.4):
+    """A fixed mount's port in a face that looks forward: a dark collar round a dark well."""
+    x, y, z = at
+    _tube(b, (x, y - 0.6, z), (x, y + depth, z), r + 1.2, r, 10, "steel.dark", "port_collar", phase=math.pi / 10)
+
+
+def _siege_pod(b, sx, sy, pin, shape, carries):
+    """One of the Giant Sloth's four track pods (look round four): its tread, road wheels and
+    skirts, the armoured panel over it, the arms into the hull, and its hardpoint on the panel's
+    centreline, a hood a gun fires out of on a front pod (under the front guns' sweep) and a canted
+    cradle on a rear one, so what sits there lofts over the tank. A front pod stands in to the hull,
+    a rear one out and SIEGE_REAR forward. A pin with no class (the Shoring Jack's) is a bare pad."""
+    front = sy > 0
+    px = SIEGE_PX[0] if front else SIEGE_PX[1]
+    oy = 0.0 if front else SIEGE_REAR
+    cx = sx * px
+    pw, ph = SIEGE_PW, SIEGE_PH
+    top = ph + SIEGE_PANEL
+    out = sx * (px + pw / 2.0)
+    p0, p1 = SIEGE_P0, SIEGE_P1
+
+    def loft(sections, material, label):
+        return b.loft(sorted(((sy * y + oy, pts) for y, pts in sections), key=lambda q: q[0]), material, label)
+
+    def box(xa, xb, ya, yb, z0, z1, material, label):
+        (x0, x1), (y0, y1) = sorted((xa, xb)), sorted((sy * ya + oy, sy * yb + oy))
+        b.box(x0, x1, y0, y1, z0, z1, material, label)
+
+    loft([(p0, rect(cx, pw, 5.0, ph - 5.0)), (p0 + 8.0, rect(cx, pw, 0.0, ph)),
+          (p1 - 15.0, rect(cx, pw, 0.0, ph)), (p1, rect(cx, pw, 10.0, ph - 4.0))], "bore.tread", "tread")
+    wheels = []
+    for y, z, r in [(19.5, 11.0, 5.0)] + [(30.0 + 13.6 * k, 7.5, 6.0) for k in range(5)] + [(p1 - 9.0, 15.0, 6.2)]:
+        b.prism("x", out + sx * 0.7, sy * y + oy, z, r, 2.6, "steel.dark", 8, "road_wheel", phase=math.pi / 8)
+        b.prism("x", out + sx * 1.2, sy * y + oy, z, r * 0.42, 3.4, "steel.plate", 6, "wheel_hub")
+    loft([(p0 + 2.0, _chamfered(cx, pw + 4.0, ph - 0.5, top, 2.2)), (p1 - 24.0, _chamfered(cx, pw + 4.0, ph - 0.5, top, 2.2)),
+          (p1 - 5.0, _chamfered(cx, pw + 4.0, ph - 4.5, ph + 0.5, 2.2))], "steel.plate", "panel")
+    box(cx + sx * 4.0, cx + sx * 13.0, p0 + 8.0, p0 + 19.0, top, top + 0.9, "steel.panel", "panel_hatch")
+    for ya, yb in ((26.0, 47.0), (50.0, 71.0), (74.0, p1 - 16.0)):
+        box(out + sx * 0.4, out + sx * 3.2, ya, yb, 13.5, top - 1.5, "livery.livery2", "skirt")
+    # The arms into the hull, 2 into each side: a front pod's short, its tread close in.
+    ax, alen = (((32.0 + px - pw / 2.0) / 2.0), px - pw / 2.0 - 32.0 + 4.0) if front else (37.0, 14.0)
+    for y in (p0 + 24.0, p0 + 66.0):
+        b.prism("x", sx * ax, sy * y + oy, 17.0, 5.5, alen, "steel.dark", 8, "arm", phase=math.pi / 8)
+    hx = cx
+    if front:
+        lx = cx - sx * 14.0
+        box(lx - 3.5, lx + 3.5, p1 - 23.5, p1 - 18.0, top - 1.5, top + 4.0, "steel.dark", "lamp_housing")
+        box(lx - 2.6, lx + 2.6, p1 - 18.0, p1 - 17.4, top - 0.4, top + 3.0, "amber.light", "lamp")
+        b.loft([(60.0, _chamfered(hx, 13.0, top - 0.2, top + 5.6, 2.0)), (66.0, _chamfered(hx, 15.0, top - 0.2, top + 7.4, 2.4)),
+                (82.0, _chamfered(hx, 15.0, top - 0.2, top + 7.4, 2.4)), (85.0, _chamfered(hx, 13.0, top - 0.2, top + 6.6, 2.0))], "steel.panel", "hood")
+        b.box(hx - 7.8, hx + 7.8, 68.0, 72.0, top - 0.2, top + 5.2, "steel.stripe", "hood_band")
+        for xa, xb in ((cx - pw / 2.0 + 0.4, hx - 7.8), (hx + 7.8, cx + pw / 2.0 - 0.4)):
+            b.box(xa, xb, 73.0, 81.0, top, top + 0.5, "steel.stripe", "panel_tip")
+        _siege_port(b, (hx, 85.0, top + 3.6), 3.5, depth=1.0)
+        if shape:
+            b.stock(pin, (hx, 85.2, top + 3.6), shape, carries=carries, fits=SIEGE_HOOD)
+        else:
+            b.pad(pin, (hx, 85.2, top + 3.6))
+        return
+    y0, y1 = SIEGE_CRADLE[0] + oy, SIEGE_CRADLE[1] + oy
+    b.loft([(y0, [(hx - 9.0, top - 0.2), (hx + 9.0, top - 0.2), (hx + 9.0, top + 1.2), (hx - 9.0, top + 1.2)]),
+            (y1, [(hx - 9.0, top - 0.2), (hx + 9.0, top - 0.2), (hx + 9.0, top + 7.0), (hx - 9.0, top + 7.0)])], "steel.panel", "cradle")
+    for e in (-1.0, 1.0):
+        b.box(hx + e * 9.0 - 0.8, hx + e * 9.0 + 0.8, y0 + 1.0, y1 + 0.6, top - 0.2, top + 9.5, "steel.stripe", "cradle_cheek")
+    b.box(cx - pw / 2.0 + 0.4, cx + pw / 2.0 - 0.4, -82.0 + oy, -74.0 + oy, top, top + 0.5, "steel.stripe", "panel_tip")
+    cant = math.radians(18.0)
+    fwd = (0.0, math.cos(cant), math.sin(cant))
+    at = (hx, (y0 + y1) / 2.0 - 1.0, top + 4.2 + 7.4)
+    if shape:
+        b.stock(pin, at, shape, forward=fwd, carries=carries)
+    else:
+        b.pad(pin, at, forward=fwd)
+
+
+def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
+    """One of the Giant Sloth's two double-barrelled turrets, its Palladium Hammers (look round two's,
+    the rear one's guns lying over the front one's roof): turret_<name>, yawing on its ring, and
+    elev_<name>, its mantlet, two sleeved barrels and their brakes pitching on the trunnions. `bar`
+    gives it the rangefinder's bar and tall ears; without, its roof stays low and bare where the
+    rear guns lie over it. Returns its lit parts: the sight, the lenses."""
+    zb = deck + 2.0
+    top = zb + SIEGE_TH
+    zc = zb + 9.0
+    b.prism("z", 0.0, ty, deck + 1.0, 31.5, 2.0, "steel.dark", 12, "turret_ring")
+    with b.joint("turret_%s" % name, (0.0, ty, zb), axis="yaw", limits=(-135.0, 135.0)):
+        b.loft([(ty - 31.0, _chamfered(0.0, 38.0, zb, zb + 12.5, 4.0)), (ty - 19.0, _chamfered(0.0, 62.0, zb, top, 6.5)),
+                (ty + 12.0, _chamfered(0.0, 62.0, zb, top, 6.5)), (ty + 30.0, _chamfered(0.0, 46.0, zb + 1.0, zb + 16.0, 4.0))],
+               "steel.panel", "turret_house")
+        for e in (-1.0, 1.0):
+            b.box(min(e * 31.0, e * 33.2), max(e * 31.0, e * 33.2), ty - 15.0, ty + 8.0, zb + 2.0, zb + 11.0, "livery.livery2", "turret_cheek")
+        b.box(-13.0, 13.0, ty - 31.8, ty - 31.0, zb + 3.0, zb + 10.0, "steel.vent", "bustle_vent")
+        with b.joint("elev_%s" % name, (0.0, ty + 30.0, zc), axis="pitch", limits=(0.0, 22.0)):
+            b.box(-21.0, 21.0, ty + 29.0, ty + 36.0, zc - 7.5, zc + 7.0, "steel.plate", "mantlet")
+            for e in (-1.0, 1.0):
+                x = e * 11.5
+                b.prism("y", x, ty + 43.0, zc, 7.2, 14.0, "steel.plate", 8, "gun_sleeve", phase=math.pi / 8)
+                b.prism("y", x, ty + 74.0, zc, 5.6, 48.0, "steel.dark", 8, "gun_barrel", phase=math.pi / 8)
+                b.prism("y", x, ty + 66.0, zc, 7.0, 11.0, "steel.plate", 8, "gun_extractor", phase=math.pi / 8)
+                _tube(b, (x, ty + 97.0, zc), (x, ty + 109.0, zc), 7.6, 4.6, 8, "steel.plate", "gun_brake", phase=math.pi / 8)
+                b.prism("y", x, ty + 104.0, zc, 2.6, 0.8, "amber.engine", 8, "muzzle_%s_%s" % (name, "l" if e < 0 else "r"), phase=math.pi / 8)   # lit deep in the bore, the flare's as it fires
+        b.box(-20.0, -9.0, ty - 12.0, ty - 1.0, top, top + 1.0, "steel.plate", "hatch")
+        b.prism("z", 24.0, ty - 6.0, top + 1.6, 5.2, 3.2, "steel.plate", 8, "cupola", phase=math.pi / 8)
+        b.prism("z", 24.0, ty - 6.0, top + 2.0, 5.6, 1.2, "glass.glass", 8, "cupola_glass", phase=math.pi / 8)
+        b.box(-28.0, -21.0, ty + 3.0, ty + 10.0, top, top + 3.2, "steel.dark", "sight_box")
+        b.box(-27.2, -21.8, ty + 10.0, ty + 10.6, top + 0.6, top + 2.6, "amber.light", "sight_" + name)
+        ear = 5.4 if bar else 3.2
+        if bar:
+            b.prism("x", 0.0, ty - 15.0, top + 2.4, 2.6, 76.0, "steel.dark", 6, "rangefinder")
+        for e in (-1.0, 1.0):
+            b.box(min(e * 35.0, e * 41.0), max(e * 35.0, e * 41.0), ty - 18.5, ty - 11.5, top - 0.6 - (0.0 if bar else 2.6), top + ear, "steel.plate", "rangefinder_ear")
+            b.box(min(e * 36.2, e * 39.8), max(e * 36.2, e * 39.8), ty - 11.5, ty - 10.9, top + ear - 4.6, top + ear - 1.2, "amber.light", "lens_" + name)
+            if not bar:
+                b.box(min(e * 30.0, e * 35.5), max(e * 30.0, e * 35.5), ty - 17.0, ty - 13.0, top - 3.0, top - 0.4, "steel.dark", "ear_arm")
+        if antenna:
+            b.prism("z", -14.0, ty - 27.0, zb + 26.0, 0.55, 26.0, "steel.dark", 4, "antenna")
+    return ["sight_" + name, "lens_" + name]
+
+
+def giant_sloth(b):
+    """Minerva's Giant Sloth (SP-150H Superheavy Siege Platform, both Ryan's of 1 December), the
+    treaded tier-three capstone: Ryan's H-tank as its fourth look round settled it (30 November: "Lets
+    use B as our base. Center the mounts horizontally on the tread covers. Tighten up the front treads
+    to the main body. The rear mounts can come more forward"; then "shift the rear treads forrward a
+    bit, and then I think we're good to build this"), from his pitch of 15 October: "A gargantuan, true
+    H-tank with 4 separate tracks. Two massive double-barreled turrets, one in front, one behind, the
+    chassis between the rear two treads higher so the rear turret rises above the front turret,
+    armoured panels above the treads".
+
+    Four track pods, each under its armoured panel, the front pair in to the hull and the rear pair out
+    and a little forward (_siege_pod); the hull slung between them on its low and high decks; the two
+    turrets, its Integrated Palladium Hammers (_siege_turret), the rear one's guns lying over the front one's
+    roof. Mounts, in the stock's order: hp_1 the Twin Autoguns through the front left hood and hp_2 the
+    Slugthrower through the front right, each class at seven tenths under the front guns' sweep; hp_3 the
+    Shotfire Rack canted in the rear left cradle and hp_4 the bare pad in the rear right one (the
+    Shoring Jack takes none). Two Minervan vents across the tail. Everything over the running gear rides
+    one joint (chassis), so the hull can settle and list between its pods. For the lights (the guns'
+    form at two Charges) the four barrels raise (the form lights_up, which the game keys as they fire:
+    Ryan, 30 November: "just raise the 4 barrels as part of the animation") and every one fires; at any
+    other level the turrets take turns."""
+    for (sx, sy), (pin, shape, carries) in zip(((-1.0, 1.0), (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)),
+                                              (("hp_1", "twin_barrel", "twin_autoguns"), ("hp_2", "barrel", "slugthrower"),
+                                               ("hp_3", "rack", "shotfire_rack"), ("hp_4", None, ""))):
+        _siege_pod(b, sx, sy, pin, shape, carries)
+    f2, r2 = SIEGE_DECKS
+    tf, tr = SIEGE_TURRETS
+    with b.joint("chassis", (0.0, -4.0, 12.0), limits={"pitch": (-2.0, 2.0), "roll": (-5.0, 5.0)}, swing=False):
+        # The low deck a lip over the panels, a blunt nose between the front pods; the high deck a
+        # turret's height above it, its tail falling to the vents.
+        g0, g1 = tf + 32.0, tf + 50.0
+        b.loft([(-1.0, _chamfered(0.0, 64.0, 12.0, f2, 4.0)), (g0, _chamfered(0.0, 64.0, 12.0, f2, 4.0)),
+                (g1, _chamfered(0.0, 58.0, 15.0, 29.0, 3.0))], "steel.panel", "hull_front")
+        tail = tr - 39.0
+        hull_rear = b.loft([(tail - 6.0, _chamfered(0.0, 62.0, 16.0, r2 - 7.0, 6.0)), (tail, _chamfered(0.0, 68.0, 12.0, r2, 6.0)),
+                            (-7.0, _chamfered(0.0, 68.0, 12.0, r2, 6.0)), (1.0, _chamfered(0.0, 66.0, 12.0, f2 + 1.0, 5.0))], "steel.panel", "hull_rear")
+        b.box(-11.0, 11.0, g1 - 0.2, g1 + 0.5, 24.0, 27.4, "glass.glass", "visor")
+        b.box(-10.0, 10.0, g1, g1 + 3.5, 15.5, 18.5, "steel.dark", "tow_bar")
+        fall = (f2 - 29.0) / (g1 - g0)
+        glacis = lambda y: f2 - (y - g0) * fall
+        _slab(b, [(-17.0, g0 + 3.0, glacis(g0 + 3.0)), (17.0, g0 + 3.0, glacis(g0 + 3.0)), (17.0, g0 + 14.0, glacis(g0 + 14.0)), (-17.0, g0 + 14.0, glacis(g0 + 14.0))],
+              (0.0, fall, 1.0), 0.8, "livery.livery2", "glacis_panel")
+        for e in (-1.0, 1.0):
+            b.box(min(e * 16.0, e * 25.0), max(e * 16.0, e * 25.0), g1 - 0.5, g1 + 0.6, 18.5, 26.0, "steel.dark", "lamp_housing")
+            b.box(min(e * 17.0, e * 24.0), max(e * 17.0, e * 24.0), g1 + 0.6, g1 + 1.2, 19.5, 25.0, "amber.light", "lamp")
+            b.box(min(e * 34.0, e * 36.6), max(e * 34.0, e * 36.6), tail + 4.0, tail + 28.0, 36.0, r2 - 8.0, "livery.livery2", "applique")
+            b.box(min(e * 34.0, e * 36.6), max(e * 34.0, e * 36.6), tail + 32.0, -28.0, 36.0, r2 - 8.0, "livery.livery2", "applique")
+            b.box(min(e * 34.0, e * 34.9), max(e * 34.0, e * 34.9), -25.0, -17.0, 32.0, r2 - 6.0, "steel.ladder", "ladder")
+            b.prism("z", e * 29.5, tail + 3.5, r2 + 1.0, 3.6, 14.0, "steel.dark", 6, "stack")
+            b.prism("z", e * 29.5, tail + 3.5, r2 + 8.8, 4.5, 1.6, "steel.plate", 6, "stack_cap")
+        # The tail's two Minervan vents (Ryan, 16 November: "make that vent a Minervan signature").
+        vents = _minerva_vents(b, [hull_rear], (-13.0, 13.0), tail - 6.0, 31.0, width=16.0, height=12.0, slats=4)
+        lit_front = _siege_turret(b, "front", tf, f2, bar=False)
+        lit_rear = _siege_turret(b, "rear", tr, r2, bar=True, antenna=True)
+    muzzles = ["muzzle_front_l", "muzzle_front_r", "muzzle_rear_l", "muzzle_rear_r"]
+    flash = lambda t0: [(round(t0, 3), 1.0), (round(t0 + 0.04, 3), 14.0), (round(t0 + 0.22, 3), 2.0), (round(t0 + 0.45, 3), 1.0)]
+    kick = lambda t0, rest=0.0: [(round(t0 - 0.12, 3), rest), (round(t0, 3), rest + 7.0), (round(t0 + 0.35, 3), rest + 1.0), (round(t0 + 0.75, 3), rest)]
+    jolt = lambda t0: [(round(t0 - 0.12, 3), 0.0, 0.0, 0.0), (round(t0, 3), 0.0, -2.4, 0.0, 0.0, 1.4, 0.0), (round(t0 + 0.4, 3), 0.0, 0.4, 0.0), (round(t0 + 0.8, 3), 0.0, 0.0, 0.0)]
+    # Its firing at no Charge and at one: the turrets take turns, the guns kicking up on their
+    # trunnions, the muzzles flaring, the hull jolted back.
+    b.act("fire_front", 1.0, {"elev_front": kick(0.2)}, body=jolt(0.2), glow=[(muzzles[:2], flash(0.2))], idle=False)
+    b.act("fire_rear", 1.0, {"elev_rear": kick(0.2)}, body=jolt(0.2), glow=[(muzzles[2:], flash(0.2))], idle=False)
+    b.fires = {"palladium_hammers": [("fire_front", 0.05, 0.95, 0.2), ("fire_rear", 0.05, 0.95, 0.2)]}
+    # The lights' shot: the four barrels raised (the form, keyed from code as the lights fire) and
+    # every one fired from there, front then rear a beat after, whichever turret's turn it is.
+    b.form("lights_up", 0.5, {"elev_front": [(0.0, 0.0), (0.5, SIEGE_RAISE)], "elev_rear": [(0.0, 0.0), (0.5, SIEGE_RAISE)]},
+           glow=[(lit_front + lit_rear, 4.0)])
+    for name in ("fire_front", "fire_rear"):
+        b.act(name, 1.0, {"elev_front": kick(0.2), "elev_rear": kick(0.32)}, body=jolt(0.2),
+              glow=[(muzzles[:2], flash(0.2)), (muzzles[2:], flash(0.32))], form="lights_up", idle=False)
+    b.halo = list(b.halo) + muzzles
+    # Idle acts. Venting, the Minervan vent's act.
+    _minerva_vent_act(b, vents)
+    # The turrets traverse: the front out to one side and the rear to the other, held while the sights
+    # range, and home, the barrels lifting a little as they look.
+    b.act("traverse", 9.0, {"turret_front": [(0.6, 0.0), (1.9, 40.0), (3.2, 40.0), (4.5, 0.0)],
+                            "turret_rear": [(4.3, 0.0), (5.6, -40.0), (6.9, -40.0), (8.2, 0.0)],
+                            "elev_front": [(1.0, 0.0), (2.0, 6.0), (3.4, 6.0), (4.4, 0.0)],
+                            "elev_rear": [(4.7, 0.0), (5.7, 6.0), (7.1, 6.0), (8.1, 0.0)]},
+          glow=[(lit_front, [(1.8, 1.0), (2.1, 6.0), (3.2, 6.0), (3.6, 1.0)]), (lit_rear, [(5.5, 1.0), (5.8, 6.0), (6.9, 6.0), (7.3, 1.0)])])
+    # Ranging the lights: both turrets forward, every barrel raised to the lights' angle and held while
+    # the rangefinder burns, then down.
+    b.act("ranging", 5.2, {"elev_front": [(0.6, 0.0), (1.4, SIEGE_RAISE), (3.8, SIEGE_RAISE), (4.6, 0.0)],
+                           "elev_rear": [(0.8, 0.0), (1.6, SIEGE_RAISE), (3.9, SIEGE_RAISE), (4.8, 0.0)]},
+          glow=[(lit_front + lit_rear, [(1.4, 1.0), (1.7, 7.0), (3.6, 7.0), (4.2, 1.0)])])
+    b.halo = list(b.halo) + lit_front + lit_rear
+    # Movement: the treads scroll, a slow heavy rock on pulling away and stopping, the hull's weight
+    # swaying a little fore and aft; it turns on its four tracks to aim, a tank's neutral turn.
+    b.gait(treads={"parts": ["tread"], "scroll": 1.0}, rock=4.0)
+    b.pivots = True
+    b.move(slide=0.1, accel=1.7, heft=0.26)
+    # Its way down: the hull settles onto its right pods and noses down between them (the chassis
+    # joint, the pods staying on the ground), both turrets slewed and their barrels dropped.
+    b.death(1.0, {"chassis": [(1.0, -2.0, 0.0, 5.0)], "turret_front": [(1.0, 30.0)], "turret_rear": [(1.0, -24.0)],
+                  "elev_front": [(1.0, 0.0)], "elev_rear": [(1.0, 0.0)]},
+            glow=[(muzzles + lit_front + lit_rear, [(0.0, 1.0), (0.15, 6.0), (0.4, 1.0), (1.0, 0.0)])])
+
+giant_sloth.maker = "minerva"
+
+
 def _wheel(b, cx, cy, r, w, label="wheel", lit=False):
     """An eight-sided wheel across x: rubber tread with a dark hub, a lit hub ring if asked."""
     b.prism("x", cx, cy, r, r, w, "bore.tread", 8, label, phase=math.pi / 8)

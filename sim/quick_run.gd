@@ -512,7 +512,6 @@ func open_fight() -> Skirmish:
 	if current != null:
 		return current
 	var sk := Skirmish.new(rng.randi())
-	sk.committed = true
 	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
 	for u in live_units():
 		sk.add_mech(u)
@@ -667,7 +666,7 @@ func pool(item_tier: int) -> Array:
 		if db.component_tier(str(cid)) == item_tier and str(db.components[cid].get("status", "")) != "planned" and not db.is_basic(str(cid)):
 			out.append({"kind": "component", "id": str(cid)})
 	for mid in db.modules.keys():
-		if int(db.modules[mid].get("tier", 0)) == item_tier:
+		if int(db.modules[mid].get("tier", 0)) == item_tier and db.module_dealt(str(mid)):
 			out.append({"kind": "module", "id": str(mid)})
 	return out
 

@@ -160,8 +160,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			elif not f.buff_status.is_empty():
 				# A buff that grants no status (the Retrocausal Shroud, the Immelmann Booster) is its kind
 				# alone, as a debuff's line is, its keywords and its rules saying what it does.
-				var st: Dictionary = Effects.STATUS.get(f.buff_status, {})
-				var status_name := str(st.get("name", f.buff_status))
+				var status_name := Effects.status_name(f.buff_status)
 				# What a buff grants against the component's own; one that spends a count for its
 				# stacks (the Quintessence Tap) grants what it would take now, its own rule and no change
 				# a live source made, so its number reads plain.
@@ -236,7 +235,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	# (Glyphs.aim_for: a line of fire for Direct, lobbed for Indirect, the enemy's formation lit for
 	# Every Foe; the three hexes for a piece spent
 	# on machines, under an arch for Every Ally and Every Other Ally), bare as the mark is. An area past the
-	# target is its keyword's line (Spread, Penetrate, Splash), as the die chips it.
+	# target is its keyword's line (Spread, Penetrate), as the die chips it.
 	# The words bare: the reach's term stays a term (tap it), its icon the line's own mark, never
 	# a second one shrunk into the words (the formation reads as a blob at the text's size).
 	var aimed := (Templates.say("target.every_foe") if f.reach == Face.Reach.EVERY_FOE else Templates.say("target.enemy", {"reach": capital(Face.REACH_NAMES[f.reach])})) if f.kind == Face.Kind.ATTACK else whom(f)
@@ -263,7 +262,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		var chip := [mark(Face.KEYWORD_NAMES[k], Glyphs.colour_for(Face.KEYWORD_NAMES[k]))] + ([star] if not gate.is_empty() else [])
 		var line: Dictionary
 		if Face.KEYWORD_STATUS.has(k):
-			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.INVERT].has(k) and n > 0
+			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.INVERT, Face.Keyword.AFTERSHOCK].has(k) and n > 0
 			var count: Dictionary = num(str(n), n, own) if numbered else {}
 			# The line is its chip on the die (Ryan's mark of 28 November, the text standard's rule 19:
 			# "Apply Ablate 2 on hit" became "Ablate 2"); a gate, the line's own condition, says where it lands.
@@ -336,7 +335,7 @@ static func codex_lines(f: Face, db: ContentDB, rules: Array = []) -> Array:
 	# said on its own row in the templates' words, at the rule's numbers.
 	var burrow := db.burrow_of_piece(f.component) if db != null else {}
 	if not burrow.is_empty():
-		marks.append(text_line("rule", capital(Templates.say("rule.drill", {"laid": str(Effects.STATUS["applied_momentum"]["name"])})), "rule"))
+		marks.append(text_line("rule", capital(Templates.say("rule.drill", {"laid": str(Effects.status_name("applied_momentum"))})), "rule"))
 	for r in rules:
 		marks.append(text_line("rule", str(r), "rule"))
 	out.append_array(joined(marks))
@@ -466,7 +465,7 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		out.append(text_line("effect", label, "kw"))
 	# Its line is its rule (Ryan's mark of 28 November, the text standard's rule 27), one effect a
 	# line (rule 24): a line break in the move's text starts the next.
-	var text := str(a.get("text", "")).replace("{damage}", str(dmg)).replace("{value}", str(int(a.get("value", 0))))
+	var text := f.text_of(a, dmg)
 	for line in text.split("\n", false):
 		out.append(text_line("rule", line, "rule"))
 	return out
@@ -609,6 +608,15 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 ## Fill the readout from `list` (lines_for) at `width`, its height the text's. Each line's parts
 ## flow as one paragraph, word by word, wrapping at the width: laid out here, now, so the panel
 ## opens at its size the first time.
+## The hex a title stands for, drawn small at the title's right (Ryan, 2 December: "could we put an
+## image of the selected hex, small, an approximation or generic representation even, in the info
+## panel?"): a line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's
+## picture or null, "dim": true for a wreck, "chest": a cache's tier or 0}, built by the screen
+## (BattleScreen.hex_picture). Drawn as the map draws the hex: its ground, an edge in the HUD's
+## light, the occupant over it.
+const HEX_SWATCH := 44.0
+var _hexes: Array = []   # {"rect": Rect2, "hex": the line's hex}
+
 func set_lines(list: Array, width: float = WIDTH) -> void:
 	lines = list
 	_words.clear()
@@ -616,6 +624,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	_chips.clear()
 	_hits.clear()
 	_blocks.clear()
+	_hexes.clear()
 	# The marks' column (mark()): as wide as the most marks an effect or rule line carries, shared
 	# by every one of them so their words start together; a marked line of another kind (a state,
 	# a move's name) takes its own.
@@ -637,6 +646,9 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				y += BREATH
 			else:
 				y += LEADING
+		var row_top := y
+		if l.has("hex"):
+			_hexes.append({"rect": Rect2(Vector2(width - HEX_SWATCH, y), Vector2(HEX_SWATCH, HEX_SWATCH)), "hex": l["hex"]})
 		match style:
 			"bar":
 				y = _bar(l, y)
@@ -673,6 +685,8 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 					var indent := maxf(mark_indent(n), own) if MARKED.has(style) else own
 					var bottom := _flow(_spans(l), width, y + 1.0 + (tall - CHIP) * 0.5, indent)
 					y = maxf(bottom, y + tall) if not marks.is_empty() else bottom
+		if l.has("hex"):
+			y = maxf(y, row_top + HEX_SWATCH)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
 	queue_redraw()
@@ -880,7 +894,10 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 			var icon := icon_width(px) if first and not glyph.is_empty() else 0.0   # a term's icon before its first word
 			ww += icon
 			var lead := 0.0 if row.is_empty() or (first and bool(sp["glue"])) else space + (float(sp["pad"]) if first else 0.0)
-			if not row.is_empty() and x + lead + ww > width:
+			# Punctuation glued to the word before it hangs a little past the edge rather than start a
+			# row alone (the keywords list's Jammed, 30 November: its full stop on a line of its own).
+			var hangs := first and bool(sp["glue"]) and _is_punctuation(w)
+			if not row.is_empty() and x + lead + ww > width and not hangs:
 				y = _commit(row, y) + LEADING
 				row = []
 				x = indent
@@ -892,6 +909,16 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 	if not row.is_empty():
 		y = _commit(row, y)
 	return y
+
+
+## A word that is punctuation alone: a full stop, a comma, a colon, a closing bracket.
+static func _is_punctuation(w: String) -> bool:
+	if w.is_empty():
+		return false
+	for c in w:
+		if not ".,;:!?)]".contains(c):
+			return false
+	return true
 
 
 ## One laid line: every word on the row's shared baseline, the tallest face's ascent below `y`.
@@ -914,6 +941,8 @@ func _commit(row: Array, y: float) -> float:
 func _draw() -> void:
 	for r in _blocks:
 		draw_rect(r, Color(Palette.HUD, 0.85), true)   # a grant's bar, loud enough for a phone
+	for hx in _hexes:
+		_draw_hex(hx["rect"], hx["hex"])
 	for b in _bars:
 		var r: Rect2 = b["rect"]
 		draw_rect(r, Color(Palette.BG, 0.9), true)
@@ -944,6 +973,25 @@ func _draw() -> void:
 		draw_string(w["font"], at, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, w["px"], w["ink"])
 		if int(w["arrow"]) != 0:
 			draw_arrow(self, Vector2(at.x + float(w["w"]) - icon - arrow_width(float(w["px"])) + ARROW_GAP, at.y), float(w["px"]), int(w["arrow"]), w["ink"])
+
+
+## The hex swatch: its ground as a hex on a dark plate, edged in the HUD's light; its occupant's
+## picture fitted inside (dimmed for a wreck), or a cache's chest.
+func _draw_hex(r: Rect2, hx: Dictionary) -> void:
+	var c := r.get_center()
+	var pts := Hex.corners(c, r.size.x * 0.48)
+	draw_colored_polygon(Hex.corners(c, r.size.x * 0.5), Color(Palette.BG, 0.95))
+	draw_colored_polygon(pts, hx.get("ground", Palette.BG))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 1.5)
+	var pic: Texture2D = hx.get("picture", null)
+	if pic != null:
+		var inner := r.grow(-8.0)
+		draw_texture_rect(pic, inner, false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
+	elif int(hx.get("chest", 0)) > 0:
+		var box := Rect2(c - Vector2(9.0, 5.0), Vector2(18.0, 11.0))
+		draw_rect(box, Color(Palette.BG, 0.9), true)
+		draw_rect(box, Palette.HUD, false, 1.5)
+		draw_line(Vector2(box.position.x, box.position.y + 3.5), Vector2(box.end.x, box.position.y + 3.5), Palette.HUD, 1.5)
 
 
 ## The die's passive box at a line's head: a dashed frame, its mark and its number inside.
@@ -993,9 +1041,12 @@ static func turn_line(next: Face, place: int, db: ContentDB) -> Dictionary:
 	return marked(text_line("effect", Templates.say("hold.turns_to", {"place": Hud.roman(place), "name": named}), "rule"), [passive_mark(str(shown[0]), shown[1], shown[2])])
 
 
-## An entry's name as its machine shows it: the name a branch's step gives its piece (the line
-## frame's Aile Blitzer), else its component's.
+## An entry's name as its machine shows it: the form in use where its piece has named forms (the
+## Giant Sloth's Neutron Flash, Tritium Slug and Gamma Burst), else the name a branch's step gives
+## its piece (the line frame's Aile Blitzer), else its component's.
 static func entry_name(f: Face, db: ContentDB) -> String:
+	if not f.form_name.is_empty():
+		return f.form_name
 	return f.renamed if not f.renamed.is_empty() else db.component_name(f.component)
 
 
@@ -1009,7 +1060,7 @@ static func parry_line(n: int) -> Dictionary:
 ## form its branch lays and the turns its Momentum keeps it in, headed by the Momentum's mark. The
 ## form is named, never explained: its tip says what each turn does (docs/text_standard.md, rule 11).
 static func drill_line(status_id: String, momentum: int, turns: int) -> Dictionary:
-	var said := Templates.say("hold.drill", {"status": str(Effects.STATUS.get(status_id, {}).get("name", status_id)), "n": turns})
+	var said := Templates.say("hold.drill", {"status": str(Effects.status_name(status_id)), "n": turns})
 	return marked(text_line("effect", said, "rule"), [passive_mark(Terms.glyph(status_id), str(momentum), Glyphs.colour_for(status_id))])
 
 

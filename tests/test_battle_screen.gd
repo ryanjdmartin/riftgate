@@ -20,15 +20,14 @@ func _screen(seed_value: int = 3) -> BattleScreen:
 	return s
 
 
-## A pack's hold says its threat rating first, after its name (the long wall brief 3.7): "A fight
-## for one" to "four", the boss's included, and nothing else is added.
+## A pack's hold says its threat rating first, after its name (the long wall brief 3.7), as a
+## readout says it (Ryan, 1 December: "Threat Level: 3"), the boss's included.
 func test_a_packs_hold_names_its_threat_rating_after_its_name() -> void:
 	var s := _screen()
-	var words := ["one", "two", "three", "four"]
 	var seen := 0
 	for sq in s.battle.field.packs():
 		var lines: Array = s.pack_lines(sq)
-		assert_eq(str((lines[1] as Dictionary).get("text", "")), "A fight for %s" % words[sq.squad - 1], "%s's hold" % sq.display_name)
+		assert_eq(EntryReadout.line_text(lines[1]), Templates.say("map.threat", {"n": sq.squad}), "%s's hold" % sq.display_name)
 		seen += 1
 	assert_true(seen >= 2, "every pack read, the boss among them")
 	s.free()
@@ -381,7 +380,6 @@ func test_a_tap_on_a_pack_with_a_machine_in_hand_orders_it_and_engage_opens_the_
 	assert_true(s._board._title().begins_with("FIGHT"), "the board says so")
 	var sk: Skirmish = s._skirmish.sk
 	assert_eq(sk.round, 1, "skirmish started")
-	sk.reinforcements.clear()
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
@@ -411,7 +409,6 @@ func test_a_fracture_earned_by_a_fight_is_announced_on_the_top_bar() -> void:
 	s._on_hex_tapped(sq.pos)
 	s._on_main_button()
 	var sk: Skirmish = s._skirmish.sk
-	sk.reinforcements.clear()
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
@@ -606,6 +603,237 @@ func test_a_packs_target_is_the_thing_it_attacks() -> void:
 ## from where it started; a new move replaces the planned one, one step on the undo where there
 ## was one; a tap on it takes its order back, lets it go and takes its step off the undo; and
 ## another machine's step given since keeps its own, forgetting the plan taken back.
+## The packs lit for an order are the ones the engine lets the machine fight now (the audit of
+## 1 December: the light asked the reach alone): while a hunter's catch waits its hunters alone,
+## and never a sealed boss, however near.
+func test_the_engage_light_falls_on_the_packs_the_engine_lets_it_fight() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
+	_engage(b, hunter, m)
+	_engage(b, other, m)
+	assert_true(b.can_target(other), "both beside it, both fightable with no catch waiting")
+	var lit := BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_true(lit.has(hunter) and lit.has(other), "both lit")
+	hunter.behaviour = "hunt"
+	hunter.prey = m.id
+	b._new_turn()
+	assert_false(b.forced.is_empty(), "the catch waits")
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_eq(lit, [hunter], "the catch's hunter alone is lit while the catch waits")
+	assert_eq(BattleMapView.engage_candidates(b.field, m, {}, Callable()).size(), 2, "with no engine to ask, the reach alone lights")
+	b.forced = []
+	_engage(b, b.boss, m)
+	b.boss.sealed = true
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_false(lit.has(b.boss), "a sealed boss beside it is never lit")
+	b.boss.sealed = false
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_true(lit.has(b.boss), "and lit once the seal breaks")
+	s._select(m)
+	assert_true(s._map.may_fight.is_valid(), "the screen hands the map the engine's rule")
+
+
+## Dismissing the readout clears the pack looked at with its hex, so the map draws its fight marks
+## no longer (the battle screen audit, Bug 4: the pack was kept in a variable of its own, cleared
+## apart from the hex, and the marks stayed after the panel was gone).
+func test_dismissing_the_readout_clears_the_pack_looked_at_and_its_fight() -> void:
+	var s := _screen()
+	var b := s.battle
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, b.mechs()[0])
+	s._on_hex_tapped(sq.pos)
+	assert_eq(s._inspected_pack(), sq, "the pack looked at is the one on the inspected hex")
+	assert_false(s._fight_preview().is_empty(), "its fight is shown")
+	assert_true(s._details.visible, "in the readout")
+	s._dismiss_readout()
+	assert_false(s._details.visible, "dismissed")
+	assert_true(s._inspected_pack() == null, "nothing looked at")
+	assert_true(s._fight_preview().is_empty(), "and no fight shown")
+	s.free()
+
+
+## A refused order flashes what stopped it over the pack tapped, and the readout writes no notice
+## (Ryan, 2 December: "Red text, with a red box around it but no background, so it's fairly subtle,
+## that flashes briefly above the invalid selection"; "It's not the panels job to give error
+## feedback, it shows information"): out of reach, and a pack refused while a catch waits.
+func test_a_refused_order_flashes_over_the_pack_and_writes_no_notice() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var far: Unit = null
+	for sq in b.field.packs():
+		if Hex.distance(sq.pos, m.pos) > m.attack_range + m.movespeed + 3:
+			far = sq
+	assert_true(far != null, "a pack out of its reach")
+	s._select(m)
+	s._order_attack(m, far, [])
+	assert_eq(s._map._flashes.size(), 1, "one flash")
+	assert_eq(str(s._map._flashes[0]["text"]), Templates.say("map.refuse_reach", {"n": m.attack_range}), "its words say out of reach and the range")
+	assert_eq(s._map._flashes[0]["hex"], far.pos, "over the pack tapped")
+	assert_false(s._details.visible, "the readout shows no notice")
+	assert_true(s._map.selected == null, "and the plan in hand is let go (22 November)")
+	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
+	var m2: Unit = b.mechs()[1]
+	_engage(b, hunter, m)
+	_engage(b, other, m2)
+	hunter.behaviour = "hunt"
+	hunter.prey = m.id
+	b._new_turn()
+	assert_false(b.forced.is_empty(), "a catch waits")
+	s._order_attack(m2, other, [])
+	assert_eq(s._map._flashes.size(), 2, "a second flash")
+	assert_eq(str(s._map._flashes[1]["text"]), Templates.say("map.refuse_catch"), "the hunter's fight comes first")
+	assert_false(s._details.visible, "and no notice")
+	var pip := BattleMapView.threat_pip(Vector2(10.0, 10.0), 4.0)
+	assert_eq(pip.size(), 3, "a threat pip is a triangle")
+	assert_true(pip[0].y < pip[1].y and pip[0].y < pip[2].y, "point up: a warning's shape (Ryan, 2 December: something that better represents threat)")
+	s.free()
+
+
+## A wreck is selectable as a cache is (Ryan, 2 December: "like how a cache is, where it still
+## describes the hex"): a tap on its hex lights it and reads the machine it was, that it holds the
+## hex, then the ground.
+func test_a_tap_on_a_wreck_describes_it_and_the_ground() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[2]
+	var h := m.pos
+	b.field.units.erase(m)
+	b.field.wrecks.append(m)
+	s._on_hex_tapped(h)
+	var lines: Array = s._details_entry.lines
+	assert_eq(str(lines[0]["text"]), m.display_name.to_upper(), "the machine it was")
+	assert_eq(str(lines[0]["type"]), Templates.say("map.wreck"), "as a wreck")
+	assert_eq(EntryReadout.line_text(lines[1]), Templates.say("map.wreck_holds"), "it holds the hex")
+	assert_true(lines.size() > 2, "then the ground's lines")
+	assert_eq(s._map.inspected, h, "the hex lit")
+	s.free()
+
+
+## The top bar's gauges ease to their numbers with a highlight while they move (Ryan, 2 December:
+## "The rupture and rift meters also need to have animated increases with highlights when they
+## rise"), and the gate's bar stands through the round until each strike is shown, falling by that
+## hit as it is ("the wall HP bar at the top flashes or something to show the damage being taken").
+func test_the_gauges_ease_and_the_gate_falls_as_each_strike_is_shown() -> void:
+	var s := _screen()
+	var b := s.battle
+	var top: TopBar = s._top
+	top._process(0.0)
+	var before := b.field.gate_hp
+	assert_eq(top.shown("gate"), float(before), "first sight: the bar reads the battle, no animation")
+	top.hold()
+	b.field.gate_hp -= 7   # the engine's turn resolves a strike
+	top._process(0.1)
+	assert_eq(top.shown("gate"), float(before), "held: the bar stands until the strike is shown")
+	top.strike(7)
+	assert_true(top._flash.has("gate"), "the gauge flashes with the strike")
+	top._process(0.1)
+	var mid := top.shown("gate")
+	assert_true(mid < float(before) and mid > float(before - 7), "it eases down (%0.2f)" % mid)
+	assert_true(top.rising("gate"), "lit while it moves")
+	for i in range(40):
+		top._process(0.1)
+	assert_eq(top.shown("gate"), float(before - 7), "and arrives at what the strike took")
+	assert_false(top.rising("gate"), "the highlight gone once it has settled")
+	top.release()
+	b.field.rift_pressure += 1
+	top._process(0.05)
+	var p := top.shown("pressure")
+	assert_true(p > float(b.field.rift_pressure - 1) and p < float(b.field.rift_pressure), "a rise eases up (%0.2f)" % p)
+	assert_true(top.rising("pressure"), "with its highlight")
+	# The strikes the round shows: each pack whose walk strikes, its hit and the wall hex nearest it.
+	var sq: Unit = b.field.packs()[0]
+	var apron := Hex.offset_to_axial(Hex.axial_to_offset(b.field.map.gate).x, b.field.apron_row())
+	var w := Battlefield.Walk.new()
+	w.end = apron
+	w.strikes = true
+	var quiet := Battlefield.Walk.new()
+	quiet.end = b.field.packs()[1].pos
+	var strikes := BattleScreen.strikes_of(b.field, {sq.id: w, b.field.packs()[1].id: quiet})
+	assert_eq(strikes.size(), 1, "the striker alone")
+	assert_eq(int(strikes[0]["id"]), sq.id, "by id")
+	assert_eq(int(strikes[0]["hit"]), Battlefield.strike_of(sq), "its hit as the engine deals it")
+	assert_true((b.field.map.gate_hexes + b.field.map.wall_hexes).has(strikes[0]["at"]), "on a wall hex")
+	assert_true(Hex.distance(strikes[0]["at"], apron) <= 1, "the one nearest where it stands")
+	# A strike shown on the map bursts on its hex and tells the screen, whose gauge falls by it.
+	top.hold()
+	var held := top._held_gate
+	s._map._show_strike(strikes[0])
+	assert_eq(s._map._strike_marks.size(), 1, "the burst on the wall hex")
+	assert_eq(s._map._strike_marks[0]["at"], strikes[0]["at"], "where it hit")
+	assert_eq(top._held_gate, held - int(strikes[0]["hit"]), "the gauge falls by the hit shown")
+	assert_eq(s._strikes_shown, 1, "the screen counted it")
+	s.free()
+
+
+## A team wipe ends the battle on its loss display, the gate's gauge up whole and the horde's one
+## unopposed strike falling off it (Ryan, 2 December: "show a loss display, bring the walls health
+## up on screen, and animate the health reducing by some amount that slightly scales with
+## convergence"): the same toll the campaign takes (Campaign.wipe_toll).
+func test_a_wipe_shows_the_loss_display_with_the_gate_falling_by_the_toll() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	var gate := f.gate_hp
+	for u in b.mechs().duplicate():
+		f.units.erase(u)
+	b._check_outcome()
+	assert_eq(b.outcome, Battle.Outcome.WRECKED, "a wipe")
+	var toll := Campaign.wipe_toll(f.gate_hp_max, b.ramp)
+	s._show_outcome()
+	assert_true(s._overlay.visible and s._overlay_gate.visible, "the loss display with the gate's gauge")
+	assert_true(s._overlay_text.text.contains("-%d" % toll), "the strike's number in its words: %s" % s._overlay_text.text)
+	assert_eq(f.gate_hp, gate, "the battle's own gate is untouched: the campaign takes the toll as it banks the battle")
+	s._overlay_gate._process(0.0)
+	assert_eq(s._overlay_gate._held_gate, gate - toll, "the gauge's goal is the gate less the toll")
+	for i in range(40):
+		s._overlay_gate._process(0.1)
+	assert_eq(s._overlay_gate.shown("gate"), float(gate - toll), "and the bar has fallen to it")
+	s.free()
+
+
+## The readout carries a small picture of the hex it is about on its title (Ryan, 2 December: "could
+## we put an image of the selected hex, small, an approximation or generic representation even, in
+## the info panel?"): the ground in the map's colour, a pack's picture, a wreck's dimmed, a cache's chest.
+func test_the_readout_carries_the_hexs_picture_on_its_title() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	var sq: Unit = f.packs()[0]
+	s._on_hex_tapped(sq.pos)
+	var line: Dictionary = s._details_entry.lines[0]
+	assert_eq(str(line["style"]), "title", "the title carries it")
+	assert_true(line.has("hex"), "a hex on it")
+	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[sq.pos])], "the ground in the map's colour")
+	assert_eq(line["hex"]["picture"], BattleMapView.foe_picture(sq), "the pack's picture on it")
+	assert_eq(s._details_entry._hexes.size(), 1, "laid out once")
+	assert_true((s._details_entry._hexes[0]["rect"] as Rect2).size.x == EntryReadout.HEX_SWATCH, "at the swatch's size")
+	var m: Unit = b.mechs()[2]
+	var h := m.pos
+	f.units.erase(m)
+	f.wrecks.append(m)
+	s._on_hex_tapped(h)
+	assert_true(bool(s._details_entry.lines[0]["hex"]["dim"]), "a wreck's picture dimmed")
+	var cache: Dictionary = f.caches[0] if not f.caches.is_empty() else {}
+	if not cache.is_empty() and f.unit_at(cache["pos"]) == null:
+		s._on_hex_tapped(cache["pos"])
+		assert_eq(int(s._details_entry.lines[0]["hex"]["chest"]), int(cache["tier"]), "a cache's chest")
+	s.free()
+
+
+## The board counts the packs and nothing of what they hold (Ryan, 2 December, of the HOSTILES
+## total and the inspected pack's segments: "Both go"): a pack's formation says it.
+func test_the_board_counts_packs_and_no_hostiles() -> void:
+	var s := _screen()
+	var line: String = s._board._field_lines()[0][0]
+	assert_eq(line, "PACKS %02d" % s.battle.field.packs().size(), "the packs' count alone")
+	assert_false(line.contains("HOSTILES"), "no total of foes")
+
+
 func test_a_hunters_catch_is_fought_first() -> void:
 	var s := _screen()
 	var b := s.battle
@@ -642,7 +870,6 @@ func test_a_hunters_catch_is_fought_first() -> void:
 	assert_eq(b.field.phase, 0, "nor the turn ended")
 	s._on_main_button()
 	assert_true(s._skirmish != null, "ENGAGE opens the catch")
-	s._skirmish.sk.reinforcements.clear()
 	for f in s._skirmish.sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
@@ -667,7 +894,6 @@ func test_the_boss_fight_plays_its_theme() -> void:
 	assert_true(s._skirmish != null, "it opens")
 	assert_true(s._board._title().begins_with("FIGHT"), "the board says so")
 	assert_eq(s._skirmish.sk.mechs.size(), b.mechs().size(), "with every machine in it")
-	assert_false(has_button(s._skirmish, "WITHDRAW"), "no withdrawing: no button for it (the long wall brief 7.5)")
 	var want := Sound.boss_set(b.faction)
 	assert_eq(s._skirmish.music_set, want if not want.is_empty() else "skirmish", "the fight plays the family's theme, or the battle's pair on its battle half without one")
 	s._on_skirmish_back()
@@ -951,7 +1177,7 @@ func test_hold_shows_a_readout() -> void:
 	assert_eq(str(lines[1]["style"]), "bar", "its hull a gauge")
 	assert_eq(str(lines[1]["text"]), "Hull %d/%d" % [m.hull, m.hull_max], "with its numbers")
 	assert_false(s._details_entry.text().contains("Shield"), "no shield on the map: the shield is the fight's (the long wall brief 7.5)")
-	assert_true(s._details_entry.text().contains("action"), "and its actions")
+	assert_true(s._details_entry.text().contains(Templates.say("map.actions", {"left": s.battle.actions_left(m), "n": Battlefield.actions_for(m)})), "and its actions: %s" % s._details_entry.text())
 	assert_true(s._details_entry.text().contains("Move %d" % int(m.base["move"])), "and its move")
 	s._on_hold_released()
 	assert_false(s._details.visible, "hidden on release")
@@ -961,15 +1187,19 @@ func test_hold_shows_a_readout() -> void:
 	assert_true(s._details_entry.text().contains(first_name), "the pack's members by name")
 	assert_false(s._details_entry.text().contains("×"), "and no count (23 November: its formation counts them)")
 	assert_false(s._details_entry.text().contains("Ring"), "no ring line: a hunter catches at the engage range everyone shares (10 November)")
-	assert_true(s._details_entry.text().contains("Marches") or s._details_entry.text().contains("Hunts"), "and what it is doing")
 	if sq.behaviour != "hunt":
-		assert_true(s._details_entry.text().contains("striking it for %d" % Battlefield.strike_of(sq)), "a pusher's panel says what it strikes the gate for (10 November): %s" % s._details_entry.text())
+		assert_true(s._details_entry.text().contains(Templates.say("map.target_gate", {"n": Battlefield.strike_of(sq)})), "a pusher's target is the gate, and what it strikes it for (10 November): %s" % s._details_entry.text())
+	else:
+		var prey := s.battle.field.unit_by_id(sq.prey)
+		var aim := Templates.say("hunt." + sq.hunts)
+		var target := Templates.say("map.target_prey", {"prey": prey.display_name, "aim": aim}) if prey != null else Templates.say("map.target_none", {"aim": aim})
+		assert_true(s._details_entry.text().contains(target), "a hunter's target is its prey, its aim beside it: %s" % s._details_entry.text())
 	s._on_unit_held(s.battle.boss)
-	assert_eq(str(s._details_entry.lines[0]["type"]), "Boss", "the boss says so beside its name")
+	assert_eq(str(s._details_entry.lines[0]["type"]), Templates.say("map.boss"), "the boss says so beside its name")
 	# Its size is its own in content, apart from its being the boss (15 October): a massive boss
 	# says so, a human-sized one does not (the slate's Matador leads the Marsh since 30 October).
 	var massive := int(ContentDB.load_default().foes[BattleMapView.foe_sprite_id(s.battle.boss)].get("size", 1)) >= 2
-	assert_eq(s._details_entry.text().contains("Massive"), massive, "boss readout gives its own size")
+	assert_eq(s._details_entry.text().contains(Templates.say("map.massive")), massive, "boss readout gives its own size")
 	assert_true(s._details.size.y >= s._details_entry.custom_minimum_size.y, "the panel holds its lines")
 	s.free()
 
@@ -981,21 +1211,23 @@ func test_the_ground_and_a_refusal_read_as_lines() -> void:
 	var text := ""
 	for l in water:
 		text += EntryReadout.line_text(l) + "\n"
-	assert_true(text.contains("Wade: Tracked, Walker, Wheeled (two move a hex)"), "the ground ways wade it, the price said: %s" % text)
-	assert_true(text.contains("Cross: Hover, Flyer"), "a line a word, the ways under it: %s" % text)
-	assert_true(text.contains("Packs wade it (two move a hex); a winged pack crosses it"), "and what the horde does, as a ground machine does (Ryan, 29 October): %s" % text)
+	# One line a crossing, the Frames' ways and the packs' on it together (Ryan, 1 December: "Just
+	# unify into one for both packs and frames"); the horde wades as a ground machine does (Ryan,
+	# 29 October), a winged pack crosses as a flyer does.
+	var packs := Templates.say("map.packs")
+	var winged := Templates.say("map.winged_packs")
+	assert_eq(water.size(), 3, "a line a crossing, nothing apart for the packs: %s" % text)
+	assert_true(text.contains(Templates.say("map.ground_wade", {"ways": "Tracked, Walker, Wheeled, " + packs})), "the ground ways and the packs wade it, the price said: %s" % text)
+	assert_true(text.contains(Templates.say("map.ground_cross", {"ways": "Hover, Flyer, " + winged})), "a line a word, the ways under it: %s" % text)
 	var mountain := BattleScreen.ground_lines(BattleMap.Terrain.MOUNTAIN, "towers")
 	assert_eq(str(mountain[0]["text"]), "TOWERS", "a wall is named by what it is (Ryan, 29 October)")
 	assert_eq(str(BattleScreen.ground_lines(BattleMap.Terrain.MOUNTAIN)[0]["text"]), "CRAGS", "rock spikes when the map gives no look")
-	assert_eq(EntryReadout.line_text(mountain[1]), "Cross: Flyer", "a wall is the flyer's")
-	assert_true(EntryReadout.line_text(mountain[2]).begins_with("Wall: Tracked, Walker, Wheeled, Hover"), "and a wall to the rest")
-	assert_eq(EntryReadout.line_text(mountain[3]), "Packs never enter it; a winged pack crosses it", "and the horde's wall")
+	assert_eq(EntryReadout.line_text(mountain[1]), Templates.say("map.ground_cross", {"ways": "Flyer, " + winged}), "a wall is the flyer's and a winged pack's")
+	assert_eq(EntryReadout.line_text(mountain[2]), Templates.say("map.ground_wall", {"ways": "Tracked, Walker, Wheeled, Hover, " + packs}), "and a wall to the rest, the packs among them")
+	assert_eq(mountain.size(), 3, "and nothing more")
 	var rough := BattleScreen.ground_lines(BattleMap.Terrain.ROUGH)
-	assert_eq(EntryReadout.line_text(rough[1]), "Cross: every machine", "rough is ground to every machine")
-	assert_eq(EntryReadout.line_text(rough[2]), "Packs cross it", "and to the horde")
-	s._show_details(BattleScreen.notice_lines("Out of reach", "It cannot get there"))
-	assert_eq(str(s._details_entry.lines[0]["text"]), "OUT OF REACH", "a refusal's title")
-	assert_true(s._details.visible, "shown in the readout")
+	assert_eq(EntryReadout.line_text(rough[1]), Templates.say("map.ground_cross", {"ways": Templates.say("map.every_frame") + ", " + packs}), "rough is ground to every Frame and every pack")
+	assert_eq(rough.size(), 2, "no winged line where a winged pack crosses as the rest do")
 	s.free()
 
 
@@ -1014,8 +1246,9 @@ func test_gate_falling_shows_the_outcome() -> void:
 
 
 ## A double-tap on the map (Ryan, 23 November): a machine's codex; a pack's formation, a foe in it
-## its own codex over it; a cache's codex.
-func test_double_tap_opens_a_machines_codex_a_packs_formation_and_a_caches_codex() -> void:
+## its own codex over it, and the boss's as a pack's (1 December: "can't we just open its formation
+## like any pack?"); a cache's codex.
+func test_double_tap_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_a_caches_codex() -> void:
 	var s := _screen()
 	var m: Unit = s.battle.mechs()[0]
 	s._on_hex_double_tapped(m.pos)
@@ -1045,6 +1278,23 @@ func test_double_tap_opens_a_machines_codex_a_packs_formation_and_a_caches_codex
 	s._codex._go_back()
 	assert_true(s._formation.visible and not s._codex.visible, "BACK returns to the formation")
 	s._formation.close()
+	# The boss: its fight's grid, its commanders and their escort as the fight deals them, and no
+	# line on its readout naming what fights beside it.
+	var boss: Unit = s.battle.boss
+	s._on_hex_double_tapped(boss.pos)
+	assert_true(s._formation.visible and not s._codex.visible, "the boss opens its formation, as a pack does")
+	var sk := s.battle._build_skirmish([boss, m])
+	sk.begin()
+	var dealt: Array = []
+	for r in [0, 1]:
+		for col in range(4):
+			var f: Foe = sk.foe_at(r, col) if col < sk.columns else null
+			dealt.append("" if f == null or (r == 1 and f.is_massive()) else f.content_id)
+	assert_eq(s._formation._grid.cells, dealt, "the grid its fight deals")
+	assert_true(dealt.any(func(c) -> bool: return not str(c).is_empty()), "with the boss in it")
+	s._formation.close()
+	var said := "\n".join(s.pack_lines(boss).map(func(l) -> String: return EntryReadout.line_text(l)))
+	assert_false(said.contains("With"), "its readout names no escort: its formation shows it (%s)" % said)
 	if not s.battle.field.caches.is_empty():
 		var c: Dictionary = s.battle.field.caches[0]
 		if s._map.unit_at_shown(c["pos"]) == null:
@@ -1190,7 +1440,6 @@ func test_the_battle_is_saved_as_it_goes_and_resumes() -> void:
 	assert_true(r2._board._title().begins_with("FIGHT"), "the field reads as in a fight")
 	r2.free()
 	# A decided battle clears the save.
-	sk.reinforcements.clear()
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()

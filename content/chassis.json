@@ -11,37 +11,47 @@
   {
    "id": "minerva",
    "name": "Minerva Heavy Works",
-   "style": "Armour first. Everything is a tank, even the ones with legs.",
-   "voice": "Maintenance manual. Terse, exact, proud of tolerances.",
-   "sponsorship": "guarded"
+   "sponsorship": "guarded",
+   "design": {
+    "style": "Armour first. Everything is a tank, even the ones with legs.",
+    "voice": "Maintenance manual. Terse, exact, proud of tolerances."
+   }
   },
   {
    "id": "kestrel",
    "name": "Kestrel Dynamics",
-   "style": "Fast, fragile, over-tuned. Airframes and interceptors.",
-   "voice": "Flight-test log. Clipped, numbers first.",
-   "sponsorship": "hexes_moved"
+   "sponsorship": "hexes_moved",
+   "design": {
+    "style": "Fast, fragile, over-tuned. Airframes and interceptors.",
+    "voice": "Flight-test log. Clipped, numbers first."
+   }
   },
   {
    "id": "wainwright_sutler",
    "name": "Wainwright & Sutler",
-   "style": "Quads and artillery. Old firm, odd designs, everything works.",
-   "voice": "Field notes. Dry and precise.",
-   "sponsorship": "damaging_spends"
+   "sponsorship": "damaging_spends",
+   "design": {
+    "style": "Quads and artillery. Old firm, odd designs, everything works.",
+    "voice": "Field notes. Dry and precise."
+   }
   },
   {
    "id": "aphelion",
    "name": "Aphelion",
-   "style": "Descended from the deep-space programme. Humanoid frames, hover platforms, variable geometry; high-tech suites over light hulls. White with a pearl sheen, red markings.",
-   "voice": "Haughty, elitist, technical, jargon",
-   "sponsorship": "quiet_spends"
+   "sponsorship": "quiet_spends",
+   "design": {
+    "style": "Descended from the deep-space programme. Humanoid frames, hover platforms, variable geometry; high-tech suites over light hulls. White with a pearl sheen, red markings.",
+    "voice": "Haughty, elitist, technical, jargon"
+   }
   },
   {
    "id": "arsenal",
    "name": "The Arsenal",
-   "style": "The Council's own R&D house, which need not compete for favour. Heavy walkers, plasma that runs hot, big single hits, burn. Dark steel and gunmetal, black chrome.",
-   "voice": "A manual written as liturgy.",
-   "capital": true
+   "capital": true,
+   "design": {
+    "style": "The Council's own R&D house, which need not compete for favour. Heavy walkers, plasma that runs hot, big single hits, burn. Dark steel and gunmetal, black chrome.",
+    "voice": "A manual written as liturgy."
+   }
   }
  ],
  "entries": [
@@ -312,7 +322,7 @@
    "design": {
     "fantasy": "A long-armed, stubby-legged plantigrade walker with a high tech suite of weapons and equipment mounted on its backpack. Not fast or heavily armoured, it specializes in battlefield control through status effects and high-tech equipment with complex effects.",
     "niche": "combat support",
-    "rework": "Ryan, 11 November, its session: no tier assumed (\"I never actually intended for the stingray or baboon to be tier 1 ... Let's just design the best design we can and place it later\"); \"I think the baboon can afford some more tools in its 'control support' toolbox. Probably go to two locked pieces, and down to 4 slotted pieces, by removing the outer hand mounts (they don't make sense with the hand shape anyway)\"; its Paradox a stack a debuff stack at five, no second Paradox payoff (\"it's already a pretty great payoff\"); the backpack's two pods the two locked pieces (\"maybe just need a little something on top, a little asymmetry\"). The stock keeps the four basics on the shoulders and the fists' tops; the Twin Autoguns on the outer fists went with their mounts.",
+    "rework": "Ryan, 11 November, its session: no tier assumed (\"I never actually intended for the stingray or baboon to be tier 1 ... Let's just design the best design we can and place it later\"); \"I think the baboon can afford some more tools in its 'control support' toolbox. Probably go to two locked pieces, and down to 4 slotted pieces, by removing the outer hand mounts (they don't make sense with the hand shape anyway)\"; its Paradox a stack a debuff stack at five (a stack an application since 30 November, his: \"When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox\"), no second Paradox payoff (\"it's already a pretty great payoff\"); the backpack's two pods the two locked pieces (\"maybe just need a little something on top, a little asymmetry\"). The stock keeps the four basics on the shoulders and the fists' tops; the Twin Autoguns on the outer fists went with their mounts.",
     "name_clash": "Was the Mandrill (a BattleTech 'Mech that looks like ours); renamed the Baboon 28 September, Ryan's pick: a funny name for a funky machine Aphelion thought was cool. Gelada was too obscure for pilots to have coined, Silverback implied a fighter. Baboon is itself the Clan designation of BattleTech's Howler (a 20-ton light 'Mech); Ryan keeps it, a designation-tier clash."
    },
    "codex": "Looking like a cross between an orangutan and a troll, what the Baboon lacks in speed or endurance it more than makes up for with high-tech Aphelion technomagic. After the rifts first opened (and upended everything mankind knew about the laws of physics and the nature of the universe), Aphelion set to work assimilating the torrent of new data, developing experimental countermeasures at a frenetic pace. One unlucky researcher managed to knock out his past self using a localized pocket paradoxical time loop. The effect was quickly weaponized and a frame built to lug the heavy device in into battle, nicknamed the \"Baboon\" in the researcher's memory.",
@@ -340,7 +350,7 @@
    "passive": {
     "id": "pocket_paradox",
     "name": "Pocket Paradox",
-    "description": "When any Sprite gains a Debuff other than Paradox: The Sprite gains 1 Paradox per stack gained.",
+    "description": "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox.",
     "effects": [
      {
       "trigger": "on_foe_status",
@@ -625,7 +635,7 @@
      },
      "steps": [
       {
-       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sap 1, Lure, Instant, 2 Heat.",
+       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sapped 1, Lure, Instant, 2 Heat.",
        "effects": [
         {
          "trigger": "static",
@@ -727,6 +737,117 @@
      {
       "trigger": "on_attack",
       "effect": "move_drone"
+     }
+    ]
+   },
+   "flavour": "",
+   "branches": [
+    {
+     "id": "warden",
+     "name": "Warden",
+     "design": {
+      "notes": "Ryan, 1 December, on the session's split of 30 November (Warden and Overwatch): \"Warden 1: When an Inverted Sprite attacks, it loses 2 HP. Warden 2: All Frames can target and damage Inverted Sprites.\" Then, of the two holes: \"Warden 1 -> Damage it after.\" (the toll after the attack has landed and resolved, never before it); \"Warden 2 -> Yes, its changing the Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites.'\" (every Frame's riders and marks land on it too, its own side still shut out). Then, of its line: \"The warden II upgrade line can just say something like 'no longer unaffected by Frames' and the change to the debuff text carries the rest\": the step's line is the session's draft from his words, and the field's tip on its Sprite reads his line (templates.json, term.inverted_polarity_open). Each step rides the field its machine lays (Skirmish._dress_field). The direction's name is the session's of 30 November, his to keep."
+     },
+     "steps": [
+      {
+       "description": "When an Inverted Sprite attacks, it loses 2 HP.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "field_toll",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "description": "Inverted Sprites are no longer unaffected by Frames.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "open_field"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "peacekeeper",
+     "name": "Peacekeeper",
+     "design": {
+      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. The reboot's Suppress is the lock's Resolve Suppress (Skirmish._drone_suppress); the round end's hit is a hit no use makes and its Exposed lands at exactly 1, so it holds through the next player turn."
+     },
+     "steps": [
+      {
+       "description": "Reboot: The Enforcer Suppresses its target.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "reboot_enforcer"
+        }
+       ]
+      },
+      {
+       "description": "Round End: The Enforcer hits its target for 2 and applies 1 Exposed.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "enforcer_round_end",
+         "value": 2,
+         "status": "exposure",
+         "stacks": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "giant_sloth",
+   "name": "Giant Sloth",
+   "designation": "SP-150H Superheavy Siege Platform",
+   "maker": "minerva",
+   "tier": 3,
+   "design": {
+    "fantasy": "Ryan's H-tank, his pitch of 15 October: \"A gargantuan, true H-tank with 4 separate tracks. Two massive double-barreled turrets, one in front, one behind, the chassis between the rear two treads higher so the rear turret rises above the front turret, armoured panels above the treads, gimbaled hardpoint mounts on each of them.\" Its look is the fourth look round on his notes (docs/looks/minerva_siege4.png): his B, the mounts on the tread covers' centrelines, the front treads tight to the hull, the rear mounts and treads forward, and the barrels raised for the lights. Minerva's treaded tier-three capstone. Named the Megatherium on 1 December, his picks (\"Megatherium, the super heavy one, siege hammers\"), and the Giant Sloth on 2 December (\"I think we should switch the name to giant sloth. Mega is a cool sounding name but it breaks the pattern of things pilots would actually say\"): the giant ground sloth, the slowest machine in the game named for a sloth; the designation the session's he took; \"the siege battery\" was its working label.",
+    "niche": "Power from every roll of its die and every buff it gains, two Charges, and one Integrated gun whose form is the level of the Charges it holds, every one spent as it fires (his calls of 29 and 30 November): the Penetrate shot between Charges, Disrupt and Sap at one, the lights at two. So the choice is when to fire, and the squad's buffs on it load it (\"Commits a die can change to \\\"Buffed:\\\"\"). Its stock buff, the Shoring Jack, lets it buff itself for Power. Its Power is cold fusion's, the Cold Fusion Accumulator, his of 2 December (\"Cold fusion?\"; \"Cold Fusion Accumulator for the passive\"). Its Power is his pick of 1 December on the sim's ballpark, a Power a roll, two a buff and five a Charge (\"lets go with 2 a buff and 5 for a charge\"; docs/measurements.md); every other number is a placeholder."
+   },
+   "codex": "",
+   "hull": 52,
+   "shield": 10,
+   "movespeed": 2,
+   "heat_max": 12,
+   "hardpoints": 4,
+   "module_slots": 2,
+   "armour": 2,
+   "traits": [
+    "tracked"
+   ],
+   "size": "assault",
+   "fixed": [
+    "palladium_hammers"
+   ],
+   "loadout": [
+    "twin_autoguns",
+    "slugthrower",
+    "shotfire_rack",
+    "shoring_jack"
+   ],
+   "passive": {
+    "id": "cold_fusion_accumulator",
+    "name": "Cold Fusion Accumulator",
+    "description": "Roll: Gain 1 Power.\nBuffed: Gain 2 Power.",
+    "effects": [
+     {
+      "trigger": "on_rolled",
+      "effect": "stack_status",
+      "value": "power"
+     },
+     {
+      "trigger": "on_buffed",
+      "effect": "stack_status",
+      "value": "power",
+      "stacks": 2
      }
     ]
    },
@@ -1740,7 +1861,7 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Weapons and Debuffs Gain:\n  Fire as the drum's shot: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
+    "description": "Weapons and Debuffs Gain:\n  Fire as the drum: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
     "effects": [
      {
       "trigger": "static",
@@ -1788,7 +1909,7 @@
        ]
       },
       {
-       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3x3 instead.",
+       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3 ×3 instead.",
        "effects": [
         {
          "trigger": "static",
@@ -1816,7 +1937,7 @@
        ]
       },
       {
-       "description": "The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.",
+       "description": "The Adaptive Munitions Drum no longer targets, and hits Every Sprite instead.",
        "effects": [
         {
          "trigger": "static",

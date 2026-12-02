@@ -97,13 +97,13 @@ func test_the_essence_flare_as_a_fight_opens_and_as_a_round_ends_that_it_killed_
 	assert_true(sk.assign(0, target), "its spread fells two")
 	assert_false(a.alive() or b.alive(), "both down")
 	assert_eq(Effects.stacks_of(eater, "essence"), 14, "the death check banks both first, one for each foe that fell: the trigger's own count, which no effect opts into")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Eater: 2 foes fall, Essence ×14")), "said once in the log, at the count with both in")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Eater: Essence 14 (2 Sprites defeated)")), "said once in the log, at the count with both in")
 	assert_eq(Effects.stacks_of(eater, "overcharged"), 2, "and nothing flares yet: the kill's flare is the round's end's")
 	assert_true(sk.mechs[0].killed_round, "the round is marked as one it killed in")
 	assert_true(SaveGame.clone_skirmish(sk).mechs[0].killed_round, "and a copy of the fight keeps the mark")
 	sk.end_round()
 	assert_eq(Effects.stacks_of(eater, "overcharged"), 1 + 2, "the opening flare halves as its turn ends (two to one); then as the round ends the Essence flare once, two foes killed or one, at the count as it stands (fourteen: two stacks)")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Eater: as the round ends, after its kill")), "said in the log")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("(Round End, after a kill)")), "said in the log")
 	assert_false(sk.mechs[0].killed_round, "and the mark is spent")
 	sk.start_round()
 	assert_eq(Effects.stacks_of(eater, "overcharged"), 3, "whole through its next turn: the round's end halves no machine's Empowered")
@@ -257,27 +257,27 @@ func test_no_empowered_decays_in_the_taps_round_on_either_side() -> void:
 	sk.add_foes([rallied, late])
 	sk.begin()
 	sk.start_round()
-	_empower(rallied, 4, "kindled")
+	_empower(rallied, 4, "overcharged")
 	Effects.stack(rallied, Effects.STATUS["brittled"], Effects.SKIRMISH, "test", 4, Effects.status_decay(Effects.STATUS["brittled"]))
 	sk.mechs[0].face_index = 0
 	assert_true(sk.assign(0, null), "the Tap spent")
 	assert_eq(Effects.stacks_of(m, "essence_flare"), 1, "its machine gains Essence Flare, a buff of its own")
 	assert_eq(Effects.status_kind("essence_flare"), "buff", "a buff, so a Purge takes it")
 	assert_false(Effects.has(ally, "essence_flare") or Effects.has(rallied, "essence_flare"), "and no other unit wears anything for it")
-	assert_true(sk.field_holds().has("overcharged") and sk.field_holds().has("kindled"), "while it stands the field holds Empowered, a machine's and a foe's: one word on both sides")
-	assert_true("\n".join(sk.log).contains("gains Essence Flare: no Empowered decays this round"), "the log says so")
-	_empower(late, 2, "kindled")   # what a unit gains later in the round is held too
+	assert_true(sk.field_holds().has("overcharged") and sk.field_holds().has("overcharged"), "while it stands the field holds Empowered, a machine's and a foe's: one word on both sides")
+	assert_true("\n".join(sk.log).contains("gains Essence Flare: Empowered is not reduced this round"), "the log says so")
+	_empower(late, 2, "overcharged")   # what a unit gains later in the round is held too
 	sk.end_round()
 	assert_eq(Effects.stacks_of(m, "overcharged"), 7, "its own, what it held and what it consumed, whole")
 	assert_eq(Effects.stacks_of(ally, "overcharged"), 4, "an ally's")
-	assert_eq(Effects.stacks_of(rallied, "kindled"), 4, "a foe's: none, not ally or enemy")
-	assert_eq(Effects.stacks_of(late, "kindled"), 2, "and what came after the spend")
+	assert_eq(Effects.stacks_of(rallied, "overcharged"), 4, "a foe's: none, not ally or enemy")
+	assert_eq(Effects.stacks_of(late, "overcharged"), 2, "and what came after the spend")
 	assert_eq(Effects.stacks_of(rallied, "brittled"), 2, "nothing else is held: Brittle halves as ever")
 	assert_false(Effects.has(m, "essence_flare"), "the buff is the round's, and over with it")
 	assert_true(sk.field_holds().is_empty(), "and the hold with it")
 	sk.start_round()
 	sk.end_round()
-	assert_eq([Effects.stacks_of(m, "overcharged"), Effects.stacks_of(ally, "overcharged"), Effects.stacks_of(rallied, "kindled")], [3, 2, 2], "the round after, everything halves again")
+	assert_eq([Effects.stacks_of(m, "overcharged"), Effects.stacks_of(ally, "overcharged"), Effects.stacks_of(rallied, "overcharged")], [3, 2, 2], "the round after, everything halves again")
 
 
 ## Essence Flare is a buff on the machine that spent the Tap (Ryan, 15 November: "an Ammit specific
@@ -297,7 +297,7 @@ func test_the_hold_stands_while_its_buff_and_its_carrier_do() -> void:
 		sk.add_foes([foe])
 		sk.begin()
 		sk.start_round()
-		_empower(foe, 4, "kindled")
+		_empower(foe, 4, "overcharged")
 		sk.mechs[0].face_index = 0
 		assert_true(sk.assign(0, null), "%s: the Tap spent" % how)
 		if how == "purged":
@@ -307,7 +307,7 @@ func test_the_hold_stands_while_its_buff_and_its_carrier_do() -> void:
 		sk.end_round()
 		var held: bool = how == "kept"
 		assert_eq(Effects.stacks_of(ally, "overcharged"), 4 if held else 2, "%s: an ally's Empowered" % how)
-		assert_eq(Effects.stacks_of(foe, "kindled"), 4 if held else 2, "%s: a foe's" % how)
+		assert_eq(Effects.stacks_of(foe, "overcharged"), 4 if held else 2, "%s: a foe's" % how)
 
 
 func test_the_hold_rides_a_clone_and_an_undo_takes_the_spend_back_whole() -> void:
@@ -344,7 +344,7 @@ func test_the_entry_says_its_two_rules_and_round_trips() -> void:
 	assert_eq([back.spends, back.spends_up_to, back.holds_all, back.cooldown, back.buff_stacks], ["essence", 5, "overcharged", 3, 5], "it round-trips through a save")
 	var copy := tap.duplicate_face()
 	assert_eq([copy.spends, copy.spends_up_to, copy.holds_all], ["essence", 5, "overcharged"], "and through a copy")
-	assert_eq(Effects.named_like("overcharged"), ["overcharged", "kindled"], "Empowered is one word on both sides")
+	assert_eq(Effects.named_like("overcharged"), ["overcharged"], "Empowered is one status on both sides (1 December)")
 	assert_eq(Effects.effect_text(EATER["effects"][1]), "as the fight begins: gains a stack of Empowered for every 5 Essence it holds", "the flare reads as a sentence")
 	assert_eq(Effects.effect_text(EATER["effects"][0]), "for each foe that falls in its fight: gains a stack of Essence", "and the banking")
 	assert_eq(Effects.effect_text(EATER["effects"][2]), "at the end of a round in which it killed: gains a stack of Empowered for every 5 Essence it holds", "and the kill's flare, once a round")
@@ -466,7 +466,7 @@ func test_the_essence_chip_says_its_count_and_the_flare_is_its_machines_chip_alo
 	# The Tap spent: its machine wears Essence Flare, a buff's chip, and no other unit wears
 	# anything for the hold (Ryan, 15 November: "I would give it to the Ammit only, even though
 	# it affects the whole battlefield").
-	_empower(foe, 2, "kindled")
+	_empower(foe, 2, "overcharged")
 	sk.mechs[0].face_index = 0
 	assert_true(sk.assign(0, null), "the Tap spent")
 	s._refresh()
@@ -506,7 +506,7 @@ func test_the_bot_reads_the_flare_and_the_hold() -> void:
 	var tap: Face = eater.die.faces[1]
 	var with_ten := pol.hold_score(sk, sk.mechs[1], tap)
 	assert_true(with_ten > 0.0, "five Essence for five stacks carried whole is worth pressing")
-	_empower(g, 6, "kindled")
+	_empower(g, 6, "overcharged")
 	assert_true(pol.hold_score(sk, sk.mechs[1], tap) < with_ten, "less while a foe's rally would be held with it")
 	Effects.remove(eater, "essence")
 	assert_eq(pol.hold_score(sk, sk.mechs[1], tap), 0.0, "and nothing with no Essence")

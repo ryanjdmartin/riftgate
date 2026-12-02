@@ -61,16 +61,16 @@ func test_empowered_halves_as_its_carriers_own_turn_ends_on_either_side() -> voi
 	sk.begin()
 	sk.start_round()
 	_lay(u, "overcharged", 4)
-	_lay(g, "kindled", 4)
+	_lay(g, "overcharged", 4)
 	sk.end_round()
 	assert_eq(u.hull, 500 - 9, "the foe's is whole through its own turn: a blow of 5 and 4")
-	assert_eq(Effects.stacks_of(g, "kindled"), 2, "and halves as that turn ends, its action done")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 2, "and halves as that turn ends, its action done")
 	assert_eq(Effects.stacks_of(u, "overcharged"), 2 + 3, "the machine's halved as its own turn ended, four to two, and the three it gained in the enemy's turn stand whole: the round's end halves none of a machine's")
 	sk.start_round()
 	assert_eq(Effects.stacks_of(u, "overcharged"), 5, "carried whole into its next turn")
 	sk.end_round()
 	assert_eq(u.hull, 500 - 9 - 7, "the foe's blow at 5 and 2")
-	assert_eq([Effects.stacks_of(u, "overcharged"), Effects.stacks_of(g, "kindled")], [2 + 3, 1], "five to two as its turn ended, and three more gained; the foe's two to one")
+	assert_eq([Effects.stacks_of(u, "overcharged"), Effects.stacks_of(g, "overcharged")], [2 + 3, 1], "five to two as its turn ended, and three more gained; the foe's two to one")
 
 
 func test_a_buff_that_halves_and_a_debuff_that_halves_keep_their_own_ends() -> void:
@@ -132,7 +132,7 @@ func test_what_a_phased_machine_carries_acts_on_it_as_on_any_machine() -> void:
 		Effects.corrupt_entry(u, 0, "foe:x", 2)
 	p.heat = p.heat_max + 5
 	q.heat = q.heat_max + 5
-	assert_true(Skirmish.is_phased(p) and not Skirmish.is_phased(q), "P is Phased and Q is not")
+	assert_true(Effects.has(p.unit, "phased") and not Effects.has(q.unit, "phased"), "P is Phased and Q is not")
 	# Its own entry's costs: the Volatile's hull and the passive's price, and the corrupted entry's bite.
 	var bite := 2 * Skirmish.corrupt_bite()
 	assert_eq([sk.pending_volatile(p), sk.pending_bite(p)], [10 + 2, bite], "a Phased machine's spend costs what it says: its Volatile's hull, its passive's price and its corrupted entry's bite")
@@ -153,7 +153,7 @@ func test_what_a_phased_machine_carries_acts_on_it_as_on_any_machine() -> void:
 	assert_true(sk.overheats.any(func(o) -> bool: return int(o["mech"]) == 0 and bool(o["first"])), "and its heat burnt it: its overheat, Phased or not")
 	assert_true(p.shield_broken and units[0].hull < int(before[10]), "the overheat broke its shield and took hull")
 	sk.start_round()
-	assert_true(Skirmish.is_phased(p), "Phased still as the next round opens")
+	assert_true(Effects.has(p.unit, "phased"), "Phased still as the next round opens")
 	assert_eq(Effects.stacks_of(units[0], "brittled_mech"), 2, "its Brittle halves as its turn starts")
 	assert_eq(_carried(sk, 0, 0), _carried(sk, 1, 0), "the round opens on the two alike")
 	var hull := units[0].hull
@@ -161,7 +161,7 @@ func test_what_a_phased_machine_carries_acts_on_it_as_on_any_machine() -> void:
 	assert_eq(_carried(sk, 0, 0), _carried(sk, 1, 0), "a second turn of the same")
 	assert_eq(hull - units[0].hull, 2 + (p.heat - p.heat_max) * Skirmish.overheat_scale, "its Ablating's two on the bare hull, and every point past its maximum burning again")
 	sk.start_round()
-	assert_false(Skirmish.is_phased(p), "Phased no longer")
+	assert_false(Effects.has(p.unit, "phased"), "Phased no longer")
 	assert_eq(_carried(sk, 0, 0), _carried(sk, 1, 0), "and nothing was waited out: it stands where the machine beside it stands")
 
 
@@ -345,15 +345,15 @@ func test_a_swallowed_machines_hold_on_the_field_waits_with_it() -> void:
 	Effects.lay_timer(holder, Effects.STATUS["swallowed"], "test", 2)
 	assert_true(sk.field_holds().is_empty(), "and nothing once its machine is out of play")
 	_lay(ally, "overcharged", 8)
-	_lay(g, "kindled", 8)
+	_lay(g, "overcharged", 8)
 	sk.end_round()
-	assert_eq([Effects.stacks_of(ally, "overcharged"), Effects.stacks_of(g, "kindled")], [4, 4], "so both sides' Empowered halves as ever")
+	assert_eq([Effects.stacks_of(ally, "overcharged"), Effects.stacks_of(g, "overcharged")], [4, 4], "so both sides' Empowered halves as ever")
 	assert_true(Effects.has(holder, "essence_flare"), "the buff itself waits on its machine")
 	sk.start_round()
 	sk.end_round()
 	assert_false(Skirmish.is_swallowed(sk.mechs[0]), "let go as its second round out ends")
 	assert_eq(Effects.stacks_of(ally, "overcharged"), 2, "the ally's halved at END TURN, its holder still out")
-	assert_eq(Effects.stacks_of(g, "kindled"), 2, "and the foe's as its own turn ended, the holder still out: it is let go as the round ends, after both")
+	assert_eq(Effects.stacks_of(g, "overcharged"), 2, "and the foe's as its own turn ended, the holder still out: it is let go as the round ends, after both")
 	assert_false(Effects.has(holder, "essence_flare"), "and the buff ends with the round its machine is back for")
 
 
@@ -380,16 +380,16 @@ func test_a_hold_on_the_field_passes_a_phased_unit_by_unless_its_holder_is_phase
 		Effects.grant_for_rounds(ghost, Effects.STATUS["phased"], "test", sk.round)
 		if faded:
 			Effects.grant_for_rounds(holder, Effects.STATUS["phased"], "test", sk.round)
-		assert_eq([sk.field_holds(sk.mechs[1]).has("overcharged"), sk.field_holds(g).has("kindled")], [true, true], "the hold stands for the units its holder reaches")
-		assert_eq([sk.field_holds(sk.mechs[2]).has("overcharged"), sk.field_holds(ghost).has("kindled")], [faded, faded], "and for a Phased unit only where its holder is Phased too")
+		assert_eq([sk.field_holds(sk.mechs[1]).has("overcharged"), sk.field_holds(g).has("overcharged")], [true, true], "the hold stands for the units its holder reaches")
+		assert_eq([sk.field_holds(sk.mechs[2]).has("overcharged"), sk.field_holds(ghost).has("overcharged")], [faded, faded], "and for a Phased unit only where its holder is Phased too")
 		for u in [ally, ghost_ally]:
 			_lay(u, "overcharged", 8)
 		for f in [g, ghost]:
-			_lay(f, "kindled", 8)
+			_lay(f, "overcharged", 8)
 		sk.end_round()
-		assert_eq([Effects.stacks_of(ally, "overcharged"), Effects.stacks_of(g, "kindled")], [8, 8], "held whole on both sides, as ever")
+		assert_eq([Effects.stacks_of(ally, "overcharged"), Effects.stacks_of(g, "overcharged")], [8, 8], "held whole on both sides, as ever")
 		var kept := 8 if faded else 4
-		assert_eq([Effects.stacks_of(ghost_ally, "overcharged"), Effects.stacks_of(ghost, "kindled")], [kept, kept], "the Phased machine's and the Phased foe's are held by a Phased holder alone")
+		assert_eq([Effects.stacks_of(ghost_ally, "overcharged"), Effects.stacks_of(ghost, "overcharged")], [kept, kept], "the Phased machine's and the Phased foe's are held by a Phased holder alone")
 
 
 # ---------------------------------------------------------------- the four places
@@ -413,7 +413,7 @@ func test_a_foes_turn_ends_as_its_own_action_does_and_its_statuses_run_there() -
 	for f in [first, second]:
 		Effects.stack(f, Effects.STATUS["ablating"], Effects.SKIRMISH, "test", 3, Effects.DECAY_TICK)
 		Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "test", 2, Effects.DECAY_TICK)
-		_lay(f, "kindled", 4)
+		_lay(f, "overcharged", 4)
 		_lay(f, "sapped", 1)
 		Effects.stack(f, Effects.STATUS["numbed"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
 	sk.end_round()
@@ -422,7 +422,7 @@ func test_a_foes_turn_ends_as_its_own_action_does_and_its_statuses_run_there() -
 	for f in [first, second]:
 		assert_eq(f.hp, 300 - burn + 2, "its Ablating took its points once it had struck, then its Regenerating paid")
 		assert_eq([Effects.stacks_of(f, "ablating"), Effects.stacks_of(f, "regenerating")], [2, 1], "each a stack down")
-		assert_eq(Effects.stacks_of(f, "kindled"), 2, "its Empowered halved")
+		assert_eq(Effects.stacks_of(f, "overcharged"), 2, "its Empowered halved")
 		assert_false(Effects.has(f, "sapped"), "its Sapped gone with the turn it weakened")
 		assert_eq(Effects.stacks_of(f, "numbed"), 1, "and a stack of Numbed with it")
 
@@ -439,12 +439,12 @@ func test_a_later_foes_statuses_wait_for_its_own_turns_end() -> void:
 	sk.begin()
 	sk.start_round()
 	assert_eq(sk.front, [killer, after], "the killer acts first")
-	_lay(killer, "kindled", 4)
-	_lay(after, "kindled", 4)
+	_lay(killer, "overcharged", 4)
+	_lay(after, "overcharged", 4)
 	Effects.stack(after, Effects.STATUS["ablating"], Effects.SKIRMISH, "test", 3, Effects.DECAY_TICK)
 	assert_eq(sk.end_round(), Skirmish.Outcome.DEFEAT, "the first blow wrecks the last machine")
-	assert_eq(Effects.stacks_of(killer, "kindled"), 4, "the fight ended on its blow: nothing ticks after that, its own turn's end included")
-	assert_eq([Effects.stacks_of(after, "kindled"), Effects.stacks_of(after, "ablating"), after.hp], [4, 3, 400], "and the foe after it never had its turn")
+	assert_eq(Effects.stacks_of(killer, "overcharged"), 4, "the fight ended on its blow: nothing ticks after that, its own turn's end included")
+	assert_eq([Effects.stacks_of(after, "overcharged"), Effects.stacks_of(after, "ablating"), after.hp], [4, 3, 400], "and the foe after it never had its turn")
 
 
 ## A machine's Regenerating pays at END TURN, after its Ablating (Ryan, 16 November, his four

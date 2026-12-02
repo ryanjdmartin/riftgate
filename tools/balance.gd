@@ -139,7 +139,7 @@ func _init() -> void:
 		quit(1)
 		return
 	if not refit_spec.is_empty():
-		# The refit pass's what-ifs (docs/briefs/refit_pass.md): a flat regen, a cooling offset,
+		# The refit pass's what-ifs (git show 0031c913:docs/briefs/refit_pass.md): a flat regen, a cooling offset,
 		# hotter weapons or a price on the Barrier basic laid over this run's content, before any
 		# --set, so an edit may still move one of its numbers.
 		refit_notes = Refit.apply(db, Refit.parse(refit_spec))
@@ -738,7 +738,7 @@ func _promise() -> int:
 ## each machine stands in as many squads of a size as any other (six a size from a pool of six),
 ## each squad at the seeds given (--seeds, a squad). Each cell the win rate, the mean rounds and
 ## the mean hull lost as a share of a four's hull (four times the pool's mean), the hull budget's
-## measure (the refit brief's section 7: a lone flanker a thirtieth or less, a hunter a tenth, a
+## measure (the bible's scale row: a lone flanker a thirtieth or less, a hunter a tenth, a
 ## pusher's formation a twentieth, an elite a quarter), with the budget beside it. --domains
 ## narrows the domains. Printed, and written to --out when one is given. A direction.
 const RATING_POOL := ["badger", "skua", "storm_petrel", "prairie_dog", "cassowary", "cottonmouth"]

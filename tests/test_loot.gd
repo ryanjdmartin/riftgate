@@ -53,7 +53,7 @@ func test_the_caches_lie_on_the_field_from_the_start_short_of_the_wall() -> void
 				continue   # the one behind the rift's shell (test_shell.gd), the rest in the field's rows
 			assert_true(row >= lo and row <= hi, "seed %d: a cache in the rows %d to %d, never that close to the wall (row %d)" % [sd, lo, hi, row])
 			assert_true(f.map.has(h) and not f.map.is_structure(h), "on the field")
-			assert_eq(BattleMap.step_cost(int(f.map.terrain[h]), []), BattleMap.STEP, "on open ground a machine can end a move on")
+			assert_true(BattleMap.passable(int(f.map.terrain[h]), []), "on ground a walker can cross (Ryan, 2 December: any traversable hex)")
 			assert_true(f.unit_at(h) == null, "on no unit")
 			assert_false(db.loot_kind_of_tier(int(c["tier"])).is_empty(), "of one of the content's kinds")
 			assert_false(c.has("flattened"), "the seam does nothing to a cache (8 November)")
@@ -75,6 +75,26 @@ func test_the_caches_lie_on_the_field_from_the_start_short_of_the_wall() -> void
 ## A cache's kind follows its depth (Ryan, 8 November): each kind's weight is read between its
 ## wall's-end and rift's-end values by the row, so a kind weighted nothing at the wall never lies in
 ## the nearest row, and over many battles the better kinds lie deeper.
+## A cache may lie on any ground a walker can cross, a wade as much as the open (Ryan, 2 December:
+## "it should be able to spawn on any traversible hex, not just open"), never on a wall hex.
+func test_a_cache_fits_any_ground_a_walker_crosses_and_no_wall() -> void:
+	var b := _battle(3)
+	var f := b.field
+	var h := Hex.offset_to_axial(f.map.width / 2, f.apron_row() - 4)
+	for c in f.caches.duplicate():
+		if Hex.distance(c["pos"], h) <= 1:
+			f.caches.erase(c)
+	if f.unit_at(h) != null:
+		f.units.erase(f.unit_at(h))
+	f.map.terrain[h] = BattleMap.Terrain.WATER
+	assert_true(f._cache_fits(h), "a wade fits a cache: a walker can cross it")
+	f.map.terrain[h] = BattleMap.Terrain.ROUGH
+	assert_true(f._cache_fits(h), "rough ground fits")
+	f.map.terrain[h] = BattleMap.Terrain.MOUNTAIN
+	assert_false(f._cache_fits(h), "a wall hex fits none: no walker crosses it")
+	f.map.terrain[h] = BattleMap.Terrain.PLAIN
+
+
 func test_a_caches_kind_is_likelier_the_better_the_farther_from_the_wall() -> void:
 	var db := ContentDB.load_default()
 	var kinds := db.loot_kinds()
@@ -257,10 +277,13 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	var said := "\n".join(lines.map(func(l) -> String: return str(l.get("text", ""))))
 	var e: Dictionary = db.loot[db.loot_kind_of_tier(1)]
 	assert_true(said.contains(str(e["name"]).to_upper()), "its kind")
-	assert_true(said.contains("%d to %d" % [int(e["salvage"][0]), int(e["salvage"][1])]), "its kind's salvage, a range, never the number")
+	assert_true(said.contains(Templates.say("map.salvage", {"low": int(e["salvage"][0]), "high": int(e["salvage"][1])})), "its kind's salvage, a range, never the number")
 	assert_false(said.contains("seam"), "nothing of the seam: it does nothing to a cache")
-	assert_true(said.contains("claims it"), "how it is claimed")
-	var top := db.loot_top_tier()
+	var said_lines := 2 + (1 if int(e.get("components", 0)) > 0 else 0) + (1 if float(e.get("blueprint", 0.0)) > 0.0 else 0) + (0 if str(e.get("codex", "")).is_empty() else 1)
+	assert_eq(lines.size(), said_lines, "its name, its numbers and its codex, nothing of how it is claimed (Ryan, 1 December: \"remove\")")
+	var top := 0
+	for id in db.loot.keys():
+		top = maxi(top, int(db.loot[id].get("tier", 0)))
 	var up := BattleScreen.cache_lines(b.field, {"id": 6, "tier": top, "pos": Vector2i.ZERO})
 	var said_up := "\n".join(up.map(func(l) -> String: return str(l.get("text", ""))))
 	assert_true(said_up.contains(str(db.loot[db.loot_kind_of_tier(top)]["name"]).to_upper()), "the top kind by its name")

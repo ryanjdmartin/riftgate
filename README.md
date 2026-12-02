@@ -90,9 +90,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_bench_marks_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
-    `map_survey.gd`
+    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
-    `reboot_probe.gd`, `behaviour_trace.gd`, `death_floor.gd` (where each lost machine lies)
+    `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`
@@ -142,18 +142,18 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `quick_run.md` and `map_survey.md` (the runners').
   - Proposals and briefs, each a design's one home until its decisions are rows and content,
     then retired to git: `briefs/` (its README says what each waits on), among them
-    `briefs/refit_pass.md` (the reboot's rules, its section 22) and `briefs/numbers_pass.md`
-    (tier one sized against the reboot: the yardsticks, the baseline, the defence side's
-    approach, the tier-one bench) and `briefs/graded_tide.md` (the battle's enemy side: Ryan's
-    direction, locked on 25 November, the built numbers that are placeholders, the Meadow's
-    packs as a table for his marks, the leaders and the bosses as fixed entries, what is open
-    and the order); `economy_pass.md`;
+    `briefs/foes_line.md` (the foes' line, the battle's enemy side: Ryan's direction, locked on
+    25 November, the built numbers that are placeholders, the Meadow's packs and the tier-one
+    bench as tables for his marks, tier one sized against the reboot, the leaders and the
+    bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
+    it folded are in git, its head says where); `economy_pass.md`;
     `locked_pieces_proposal.md`;
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
     domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
-    `skirmish_audit.md` (the code audit and its order of work);
+    the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
+    `battle_screen_audit.md`, the battle screen's (1 December): six readers' findings by kind, Ryan's questions and a proposed order of work;
     `terminology_proposal.md` (the terminology pass: its counts, the calls and names still open,
     and his marks; the standard itself is `text_standard.md`).
   - Retired, in git: the vocabulary pass's proposal and its table of marks
@@ -233,11 +233,12 @@ python3 tools/pages/bible_merge.py --self-test   # its cases, after any change t
 python3 tools/synergy_map.py --write
 # the roster analysis as its page (status has the link)
 python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
-# the terminology pass's rules as the page Ryan marks on (status has the link), from docs/text_standard.md's section 2
-# and docs/terminology_proposal.md's section 4; publish with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+# the terminology pass's rules as a page Ryan marks on (deleted 1 December, every rule settled: build it again when a session
+# has rules for his marks), from docs/text_standard.md's section 2 and docs/terminology_proposal.md's section 4; publish
+# with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 # the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
-# from docs/briefs/graded_tide.md's sections 2 and 3, docs/briefs/numbers_pass.md's section 6 and content; publish
+# from docs/briefs/foes_line.md's sections 2, 3, 6 and 8 and content; publish
 # with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
@@ -246,7 +247,7 @@ python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sw
 python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
 python3 tools/hangar_designs.py --check   # every brief's hangar header, alone
 python3 tools/hangar_text.py              # the Text tab's inventory into build/hangar/text.json, and its counts
-python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound
+python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound, and the texts the standard's lints flag
 # after Ryan writes on the Text tab or a sheet's codex and flavour: save the `text` collection with ArtifactData's list (out_dir build/hangar/text_inbox), then
 python3 tools/hangar_text.py --fold build/hangar/text_inbox --dry   # what it would change; without --dry it writes his texts into content, his marks into docs/hangar/text.json and docs/voice.md, and prints his notes
 # a design session's first step: save the `designs` collection (his notes on the briefs, from a tab's Briefs or a machine's sheet, and his ideas) the same way (out_dir build/hangar/inbox), then
@@ -271,7 +272,7 @@ perl -e 'alarm 3400; exec @ARGV' godot --headless --path . -s tools/anchor_read.
 perl -e 'alarm 3400; exec @ARGV' godot --headless --path . -s tools/anchor_read.gd -- pool=badger,skua,storm_petrel,prairie_dog,cassowary,cottonmouth seeds=2 kinds=elite,boss
 #   machines=3 reads every fight with that many machines whatever it is rated: the first battle's trio against a true four
 #   refit=finds=2 reads a squad a few battles into its tier (two basic guns a die swapped for tier-one finds); life=150 and blows=115 a leader's hit points and attack at that share of content's: the block a leader would stand at a Convergence on
-#   refit=face=<id>:power=2:strikes=2:heat=5 rewrites one piece's entry for the run (its numbers, a keyword's, its tier), a part a piece: the tier-one bench's spec is docs/briefs/numbers_pass.md, section 6
+#   refit=face=<id>:power=2:strikes=2:heat=5 rewrites one piece's entry for the run (its numbers, a keyword's, its tier), a part a piece: the tier-one bench's spec is docs/briefs/foes_line.md, section 6
 #   "packs=goblin*2;goblin*3+mandragora@2;treant*2@3" reads hand-made packs, a rating after @ (machines=1: each met by one machine), to size a pack before it is content; "foe=treant:hp=9:armour=0" lays one foe's numbers for the run
 #   only=id,id reads those compositions or bosses alone; tier=, ramp=; refit=<spec> lays a
 #   what-if over content for the run (refit=barrier=none, the Barrier basic off the stock dice);
@@ -390,6 +391,7 @@ python3 tools/basics_model.py                      # the stock guns against rank
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
 python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns
+perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10   # the Giant Sloth's Charge tuning (Ryan, 1 December): the bot's tier-three fights record its rolls, buffs and gun uses, replayed under each Power a buff (--buffs 1,2) and Power a Charge (--steps 2,3,4,5,6): the first Charge, the first lights, the gun's uses by level (--squads plain,support, --out)
 
 # how often each foe special fires: every third starter trio against each domain's formation,
 # each boss and each hero alone, as built or with a condition named in OPENED read as true;
@@ -410,11 +412,18 @@ perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/reboot_probe
 perl -e 'alarm 5400; exec @ARGV' godot --headless --path . -s tools/chain_probe.gd -- --squads trios --seeds 2 --out build/chain_0.json --part 0/4
 python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain_1.json build/chain_2.json build/chain_3.json
 # the behaviour trace, for a change that must change nothing: stock and fitted teams against
-# every composition, boss and spawn at each tier, an md5 a line. Run it on main (a worktree) and
-# on the change, four parts each (about four minutes), then cmp the two; --fight "<id from a
-# .log's ### line>" writes one fight whole
+# every composition, boss and spawn at each tier, an md5 a line. Run it on the tree before (a
+# worktree) and on the change, four parts each (the random fights' two parts in about five
+# minutes, the greedy's two in about eighteen), then compare: every fight's log the same and every
+# fight's event count the same means nothing the engine or the bot plays moved; records that part
+# at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
+# read one fight whole on both trees (--fight) and strip the keys you cut; a log that differs names
+# the fights where the play moved, to be read and named in docs/measurements.md.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
+python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy
+godot --headless --path . -s tools/behaviour_trace.gd -- --out build/fight --fight "<id from a .log's ### line>"   # one fight whole
+python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the cut keys accounted for
 ```
 
 ### Screenshots
@@ -539,7 +548,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 
 ```sh
 # the machines from their code (tools/lowforge/models_low.py), then the import
-tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger kite clydesdale baboon polar_bear wild_boar prairie_dog dingo buzzard nemesis ammit stingray puffin funnel_web skua needletail storm_petrel giant_petrel musk_ox cassowary cottonmouth swallowtail whip_scorpion mole macaque echidna white_rhino white_rhino_drone
+tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger kite clydesdale baboon polar_bear wild_boar prairie_dog dingo buzzard nemesis ammit stingray puffin funnel_web skua needletail storm_petrel giant_petrel musk_ox cassowary cottonmouth swallowtail whip_scorpion mole macaque echidna white_rhino white_rhino_drone giant_sloth
 tools/spriter/.venv/bin/python tools/lowforge/forge.py build gate wall
 tools/spriter/.venv/bin/python tools/lowforge/forge.py build cache_derelict cache_carcass cache_relic
 tools/spriter/.venv/bin/python tools/lowforge/forge.py shapes   # the silhouette classes a swapped component wears, in every maker's metal

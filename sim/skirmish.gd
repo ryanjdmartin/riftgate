@@ -1,37 +1,41 @@
 class_name Skirmish
 extends RefCounted
 
-## The dice skirmish. Mechs have no positions. Enemies stand in a two-rank, four-column
+## The dice skirmish. Machines have no positions. Foes stand in a two-rank, four-column
 ## formation, a pack what its eight slots hold: nothing steps into a kill's slot (no
 ## reinforcement inside a fight, Ryan, 6 November). The rules are docs/rules.md's.
 ##
 ## Round loop:
 ##   start_round()       a reboot's recovery, what cooling and regen are granted, roll every live
-##                       mech's die, telegraph foe intents
-##   reroll([...])       up to REROLLS_PER_ROUND times, any subset of unspent mech dice,
-##                       before or after spending others: a low damage roll is information;
-##                       a reroll always lands on a different face (see Die.reroll)
-##   assign(i, target)   spend a mech's face on a foe (attacks) or a mech (shield, vent);
-##                       a kill clears its slot at once; a decided fight ends at once
-##   end_round()         the player's turn ends: a machine's Ablating takes its points, the
-##                       shield first, and loses a stack, Scorched goes, then heat over the cap
-##                       burns hull; then foes act, each after its own ticks, the dead are cleared, mech statuses tick, a
-##                       part due grows back in its corpse's slot, outcome is checked
-##   can_withdraw()      false: there is no withdrawal (the long wall brief 3.5); a fight ends
-##                       in the foes' fall or the team's
+##                       machine's die, telegraph the foes' intents and their picks among their own
+##   reroll([...])       up to REROLLS_PER_ROUND times, any subset of unspent dice, before or
+##                       after spending others: a low number is information; a reroll always
+##                       lands on a different entry (see Die.reroll)
+##   assign(i, target)   spend a machine's entry on a foe (a weapon or a debuff) or on a machine
+##                       (a buff; an Integrated shield or vent alike); the
+##                       death check runs as the hits land, and a decided fight ends at once
+##   reboot_mech(i)      a machine that has spent nothing gives its turn to a reboot: its shield
+##                       drops at once and its heat with it, and both are whole as the next round
+##                       opens (the rule of the shield and of heat, below)
+##   end_round()         the player's turn ends: a machine's Ablate takes its points, the shield
+##                       first, and loses a stack, Scorched goes, then heat past the maximum burns
+##                       hull; then the foes act, each after its own ticks, the dead are cleared,
+##                       the machines' statuses tick, a part due grows back in its corpse's slot,
+##                       and the outcome is checked
 ##   undo()              takes back the last spend or reroll, in the order made, back to the
 ##                       last roll (the round's, a reroll's draw, a spend's own); the screen's
 ##                       fight keeps the snapshots (keeps_undo); can_undo(), undo_depth()
 ##
-## The player's damage is in fives, everything else in tens. Nothing rolls but the dice.
+## Every number is flat and small (the basics deal 3 for 4 heat; a stack is a point). Nothing
+## rolls but the dice.
 
 enum State { SETUP, ROUND_START, ASSIGN, DONE }
-enum Outcome { NONE, VICTORY, DEFEAT, WITHDRAWN }   # WITHDRAWN is never produced since the long wall brief 3.5 (there is no withdrawal); kept for the saves and the runners' tallies
+enum Outcome { NONE, VICTORY, DEFEAT }   # a fight ends in the foes' fall or the team's: there is no withdrawal (the long wall brief 3.5)
 ## How a spend at a foe pays for its hits (_pay_hits), the caller's to say: the firer's gauge takes
 ## the heat the pipeline makes of them (HEAT); a forging machine's gun paid ammo before it fired,
 ## and only a foe's debuff still heats it (AMMO: the Musk Ox's Desublimation Forge, the salvo's
-## magazine); a passed turn's release fires its heat as its shots and pays none of its own (FREE:
-## the Whip Scorpion's). Passed as an `int`, as every enum here is (CLAUDE.md).
+## magazine); a burst of lights paid its heat and its vent as it fired, so its hits pay neither
+## (FREE: the Giant Sloth's, _burst_lights). Passed as an `int`, as every enum here is (CLAUDE.md).
 enum Pays { HEAT, AMMO, FREE }
 
 const SQUAD_SPOTS := 4   # the squad's spots across the floor, one under each of the foes' columns (the screen draws them)
@@ -39,8 +43,8 @@ const DEFAULT_COLUMNS := 4   # the formation's width (Ryan, 23 September: four p
 const REROLLS_PER_ROUND := 2   # two since 6 November (Ryan: a reroll gained is worth more, and two is the standard; a trial)
 ## The shapes a foe past a strike's target stands in (area by shape, numbered: Ryan, 28 October),
 ## each its own number in place of the roll (area_shapes, area_number).
-const AREA_ROW := 1      # beside the target in its rank: Spread's, Splash's
-const AREA_COLUMN := 2   # the other rank of its column: Penetrate's, Splash's
+const AREA_ROW := 1      # beside the target in its rank: Spread's
+const AREA_COLUMN := 2   # the other rank of its column: Penetrate's
 const AREA_ALL := 3      # any other foe a reach over every foe adds: nothing
 const AREA_SIDE := 5     # the foe to the right of the target in its rank: the Macaque's Beam Rifle's blow, beside any area's (19 November)
 ## A spend's hits in the order they land (_hit): the entry's strikes, the sword's hit again after
@@ -63,7 +67,7 @@ static var pilot: Dictionary = {}   # chassis id -> heat it gains as each round 
 static var overheat_corrupt: int = 0
 static var piece_names: Dictionary = {}   # component id -> its name in content, for the log; ContentDB fills it as it loads
 ## The reboot, the shield's and the heat's rule (Ryan, 13 November; folded in on his go of 15
-## November: "Go ahead on the fold and build"; docs/briefs/refit_pass.md, section 22, has his
+## November: "Go ahead on the fold and build"; git show 0031c913:docs/briefs/refit_pass.md, section 22, has his
 ## words and the spec line by line):
 ##   - A chassis has no shield regen and no cooling of its own; a module, a passive or a status
 ##     may grant either (shield_regen_of, cooling_of).
@@ -91,7 +95,6 @@ class MechState:
 				hot_entry = -1   # back at or under the maximum (a vent, the settle): no spend stands accused (the overheat's what-ifs)
 	var heat_max: int = 60
 	var face_index: int = -1
-	var locked: bool = false
 	var assigned: bool = false
 	var free_rerolls: int = 0   # rerolls of this die alone left this round, from a passive, on top of the team's
 	var ammo: int = 0           # the magazine (the Musk Ox's Desublimation Forge): a resource beside heat, never a status
@@ -128,7 +131,12 @@ class MechState:
 ## and a needle's bolt fires on what stands as its needle lands: the passives' lays (the Ambush's
 ## Vitriol, the needles), each keyword that lays its status (its number in stacks, or one), the stun,
 ## the Web Bomb's web, the Harpoon's pin and Purge. A Ward turns every one of them away (_lay).
-const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "invert", "brittle", "volatile_gas", "pin", "dispel", "shock", "expose"]
+const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "invert", "brittle", "volatile_gas", "aftershock", "pin", "dispel", "shock", "expose"]
+
+
+## The machines whose Enforcer struck as the last round ended (Peacekeeper II, _enforcers_round_end),
+## by index: the screen's zap.
+var enforcer_struck: Array[int] = []
 
 
 ## What one source lays on the Sprites it reaches, every mark through _lay and told and counted once
@@ -139,15 +147,15 @@ class Lays:
 	var by: String = ""                # who lays, for the line that tells it; "" where the source says its own
 	var source := "mech"               # the modifier's source (the drill's mark names its driller)
 	var through_ward := false          # its source ignores Ward (the Inertia Drill's)
-	var counted := true                # what it gains feeds the Paradox (the stun a Paradox trips adds none)
 	var payload := {}                  # what a mark with a payload carries: a Mine's riders
 	var landed: Effects.Modifier = null   # the modifier the last lay stood up, for a mark that carries more
 	var queued: Array[Callable] = []   # a use's riders, in the order its hits earned them
-	var gained := {}                   # Sprite -> {status: what it gained}: the line, and the Paradox's count
+	var gained := {}                   # Sprite -> {status: what it gained}: the line, and the Paradox's count (a status a Sprite, an application)
 	var turned := {}                   # Sprite -> [status]: what its Ward turned away
 	var webbed: Array[Foe] = []        # the Sprites a web caught, for its line
 	var told_shut := {}                # the Sprites a condition turned a keyword from, told once
 	var doubled := 1                   # a use's stacks multiplied (an on_attack multiply_stacks)
+	var exact := false                 # a timer laid at the count given, below its own where it says less (Peacekeeper II's 1 Exposed)
 
 
 ## What a weapon's or a debuff's hits did (_hit), for the spend that fired them to tell them and pay
@@ -159,7 +167,6 @@ class Hits:
 	var vent := 0                   # what the firer's modifiers vent off it
 	var dealt := 0                  # hull the blows took off foes standing, for the tally
 	var total := 0                  # what the hits landed on their own foes, for the log and the screen
-	var base := 0                   # their numbers before the pipeline, for the screen's flash
 	var armoured := 0               # what the target's armour took off, for the log
 	var fired := 0                  # what Vents all fired into every blow, for the log
 	var vented_all := 0             # the heat Vents all emptied, for the log
@@ -194,17 +201,29 @@ var terrain: int = BattleMap.Terrain.PLAIN   # the ground the fight is on (the c
 var ground: String = "plain"                 # its word for the header, a wall by its look (BattleMap.ground_id)
 var front: Array = []
 var back: Array = []
-var reinforcements: Array[Foe] = []   # the foes dealt to the fight before it begins; `begin` stands them in the formation and none waits after (no reinforcement inside a fight: Ryan, 6 November)
+var dealt: Array[Foe] = []   # the foes dealt to the fight before it begins (add_foes); `begin` stands them in the formation and leaves none waiting, so nothing reads it after (no reinforcement inside a fight, Ryan, 6 November)
 ## A fallen part whose core will regrow it holds its slot until it does (Ryan, 7 November: "anything
 ## that regrows should leave it's corpse in place, to make it clear"; "How on earth would that
 ## spot ever get filled?"): Vector2i(rank, column) -> the fallen part. Nothing steps into it.
 var corpses: Dictionary = {}
+## The lights standing over the enemy's slots (the Giant Sloth's gun at two Charges, Ryan, 30
+## November): a record a use, laid order, {mech: its machine's place in the squad, slots: the lit
+## Vector2i(rank, column), face: the form it fired as content writes one, with its slot's fields
+## (component, fixed, tags), fired: every modifier its machine carried as it fired, as SaveGame writes
+## them}, each bursting as the round ends (_burst_lights). A light is its slot's, whatever stands in it
+## then.
+var lights: Array = []
+## The lights' last burst, for the screen as the round ends: a record a use {mech, component: the gun
+## that fired them, slots, blows: its hits as spend_blows records them, acts: the last acts its kills
+## brought, as last_acts does}.
+var light_bursts: Array = []
 var round: int = 0
 var rerolls_left: int = 0
 var state: int = State.SETUP
 var outcome: int = Outcome.NONE
 var destroyed: int = 0   # components destroyed this fight, for the balance runner (the hangar's destroyed-is-gone rule, bible section 10, depends on the rate)
 var log: Array[String] = []
+var _last_gasp: Foe = null   # the Sprite whose fall's act is resolving, its lines named by the term (_move_name)
 
 ## The most recent attack, for the screen to show: {mech, target, rolled, final, tags}; the tags it
 ## was fired with (the Cottonmouth's drum adds its own) say how the screen animates it, a lunge in
@@ -247,7 +266,7 @@ var _round_over := false
 ## November: a shift "should only happen on the players turn"): none is drawn again, and no stun
 ## reads as freed, the cleanse itself lifting it.
 var _foes_turn := false
-## The machine whose spend, or whose passed turn's release, is under way: the one that makes
+## The machine whose spend, or whose lights' burst, is under way: the one that makes
 ## the kills its death check clears, as the kill trigger reads them (_after_kills). Null
 ## outside one: a tick's kill, a Mine blowing in the enemy's turn and a foe's own burst are
 ## nobody's. A fall's curse lands on it (_last_act).
@@ -293,11 +312,6 @@ var team_kills: int = 0
 ## The same by pack and type, pack id -> {content id: kills}: salvage and the menace a kill is
 ## worth (kills_by_type).
 var kills: Dictionary = {}
-## The fights the rule before the long wall brief kept from a withdrawal: a battle's boss fight
-## (Ryan, 25 October: "the player is committed to closing the rift or getting scrapped trying")
-## and every quick campaign fight. Since the brief (3.5) no fight is left, so it marks those
-## fights for the screen and the save and refuses nothing more.
-var committed := false
 ## A dealt composition's layout (the long wall brief, section 6; Battle._build_skirmish passes it
 ## when the fight holds that one pack): eight cells, the front rank's four then the back's, each
 ## a foe id or "" for empty. The first deployment places by it; empty, the heaviest hitters first.
@@ -397,42 +411,63 @@ func add_foes(list: Array, from_pack: Unit = null) -> void:
 	for f in list:
 		if from_pack != null:
 			f.pack_id = from_pack.id
-		reinforcements.append(f)
+		dealt.append(f)
 	if from_pack != null and not packs.has(from_pack):
 		packs.append(from_pack)
 
 
-func begin() -> void:
-	# First deployment: heaviest hitters first, so they stand left and strike first, and the
-	# player sees the big blow coming from the jump. Ties keep arrival order, so a formation
-	# is predictable.
-	var ordered: Array = reinforcements.duplicate()
+## The grid a fight deals these foes, as a formation shows it (FormationBox, in Unit.layout's
+## order: the front rank's four cells, then the back's, each a foe id or "", a massive foe in its
+## front cell): the fight's own deal (_deal) on a fight of its own, so the map's formation of a unit
+## with no grid of its own, the boss's (Ryan, 1 December: "can't we just open its formation like any
+## pack?"), never disagrees with the fight it opens.
+static func dealt_cells(foes: Array, columns_arg: int = DEFAULT_COLUMNS, layout_arg: Array = []) -> Array:
+	var sk := Skirmish.new(0, columns_arg)
+	sk.layout = layout_arg.duplicate()
+	sk.add_foes(foes)
+	sk._deal()
+	var out: Array = []
+	for rank in [0, 1]:
+		for col in range(4):
+			var f: Foe = sk.foe_at(rank, col) if col < sk.columns else null
+			out.append("" if f == null or (rank == 1 and f.is_massive()) else f.content_id)
+	return out
+
+
+## The first deployment: heaviest hitters first, so they stand left and strike first, and the
+## player sees the big blow coming from the jump. Ties keep arrival order, so a formation is
+## predictable; a dealt layout places its own cells.
+func _deal() -> void:
+	var ordered: Array = dealt.duplicate()
 	var ranked: Array = []
 	for i in range(ordered.size()):
 		ranked.append([ordered[i].threat(), -i, ordered[i]])
 	ranked.sort_custom(func(a, b) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
-	reinforcements.clear()
+	dealt.clear()
 	for r in ranked:
-		reinforcements.append(r[2])
+		dealt.append(r[2])
 	if layout.is_empty():
-		_first_deployment(false)
+		_first_deployment()
 	else:
 		_deploy_layout()
-	if not reinforcements.is_empty():
+
+
+func begin() -> void:
+	_deal()
+	if not dealt.is_empty():
 		# A pack is what its eight slots hold (no reinforcement inside a fight). Every fight the
 		# game deals is one pack, validated to fit, and the harness fits its own, so nothing
 		# reaches here; a fight given more stays honest all the same: what does not stand was
 		# never in it and is no kill (the tally counts only what a death check clears).
-		log.append("%d more could not stand: the formation is full" % reinforcements.size())
-		reinforcements.clear()
+		log.append(Templates.say("log.formation_full", {"n": dealt.size()}))
+		dealt.clear()
 	_refresh_guards()
-	_refresh_allies()
 	for f in field_foes():
 		_arm_lock(f)
 	state = State.ROUND_START
 	# Passives that fire once as the fight begins.
 	for ms in live_mechs():
-		_fired(ms, Effects.fire(ms.unit, "on_skirmish_start"), "as the fight begins")
+		_fired(ms, Effects.fire(ms.unit, "on_skirmish_start"), Templates.say("log.skirmish_start"))
 	# The offhand (the Macaque's, Ryan, 19 November): every fight opens on its first form.
 	for ms in live_mechs():
 		_take_up_form(ms, 0)
@@ -446,7 +481,7 @@ func _arm_lock(f: Foe) -> void:
 	for a in f.actions:
 		var n := int(a.get("unlocks_after", 0))
 		if n > 0 and not Effects.has(f, "approach"):
-			Effects.stack(f, Effects.STATUS["approach"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.DECAY_NONE)
+			Effects.stack(f, Effects.STATUS["approach"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 
 
 ## Every foe on the field once. A massive foe sits in both slots of its column.
@@ -544,12 +579,6 @@ static func reaches(by, whom) -> bool:
 	return Effects.reaches(by.unit if by is MechState else by, whom.unit if whom is MechState else whom)
 
 
-## Is the machine Phased (reaches: only a Phased unit reaches it; it acts on everybody, and what
-## it carries, its heat and what its own spends cost it are its own and land)?
-static func is_phased(ms: MechState) -> bool:
-	return ms != null and Effects.has(ms.unit, "phased")
-
-
 ## Is the machine Swallowed (a foe's swallow, 30 October: out of the fight until its rounds run
 ## out or its swallower falls)?
 static func is_swallowed(ms: MechState) -> bool:
@@ -588,9 +617,6 @@ func survivors_for(sq: Unit) -> int:
 	for f in field_foes():
 		if f.pack_id == sq.id and f.alive() and is_own(sq, f):
 			n += 1
-	for f in reinforcements:
-		if f.pack_id == sq.id and is_own(sq, f):
-			n += 1
 	return n
 
 
@@ -608,15 +634,12 @@ static func is_own(sq: Unit, f: Foe) -> bool:
 
 
 ## A pack's members left after this fight, [[content id, count], ...] in the pack's own order
-## (a boss unit's: its escort, never its commanders): its own foes alive on the field or
-## waiting. What the map keeps of a composition (Battlefield.apply_skirmish_result).
+## (a boss unit's: its escort, never its commanders): its own foes alive on the field. What the
+## map keeps of a composition (Battlefield.apply_skirmish_result).
 func members_left(sq: Unit) -> Array:
 	var counts := {}
 	for f in field_foes():
 		if f.pack_id == sq.id and f.alive() and is_own(sq, f) and not f.commands:
-			counts[f.content_id] = int(counts.get(f.content_id, 0)) + 1
-	for f in reinforcements:
-		if f.pack_id == sq.id and is_own(sq, f) and not f.commands:
 			counts[f.content_id] = int(counts.get(f.content_id, 0)) + 1
 	var out: Array = []
 	for m in sq.member_list():
@@ -687,7 +710,7 @@ func _foes_fell(n: int) -> void:
 				if not (granted["statuses"] as Array).has(status_name):
 					(granted["statuses"] as Array).append(status_name)
 		if not parts.is_empty():
-			log.append("%s: %s, %s" % [ms.unit.display_name, "a foe falls" if n == 1 else "%d foes fall" % n, ", ".join(_with_counts(ms, parts, granted))])
+			log.append(Templates.say("log.on_foes_defeated", {"name": ms.unit.display_name, "result": ", ".join(_with_counts(ms, parts, granted)), "n": n}))
 
 
 ## A trigger's log pieces with each status it granted read at its count as it stands ("Souls ×7"):
@@ -700,7 +723,7 @@ func _with_counts(ms: MechState, parts: Array[String], result: Dictionary) -> Ar
 			for m in ms.unit.modifiers:
 				if m.name == p:
 					n += m.stacks
-			out.append("%s ×%d" % [p, n])
+			out.append(Templates.say("log.status_count", {"status": p, "n": n}))
 		else:
 			out.append(p)
 	return out
@@ -708,14 +731,11 @@ func _with_counts(ms: MechState, parts: Array[String], result: Dictionary) -> Ar
 
 ## A boss unit's commanders still standing in this fight (Foe.commands: its boss, a final's
 ## hero, the finale's line), alive on the field, a readied one that got back up among them: their
-## content ids, field first. The unit stands while one does.
+## content ids. The unit stands while one does.
 func commanders_left(sq: Unit) -> Array:
 	var out: Array = []
 	for f in field_foes():
 		if f.pack_id == sq.id and f.commands and f.alive():
-			out.append(f.content_id)
-	for f in reinforcements:
-		if f.pack_id == sq.id and f.commands:
 			out.append(f.content_id)
 	return out
 
@@ -726,36 +746,7 @@ func escort_left(sq: Unit) -> int:
 	for f in field_foes():
 		if f.pack_id == sq.id and f.escorts and f.alive():
 			n += 1
-	for f in reinforcements:
-		if f.pack_id == sq.id and f.escorts:
-			n += 1
 	return n
-
-
-## The foes of a pack this fight killed, for the salvage the battle tallies ("a kill is a
-## kill", the bible): its own that are gone, a pack's strength less its survivors or a boss
-## unit's fallen commanders and escort, and every foe that joined it and fell for good (read
-## before the map takes the result, while its lineup and strength are still the ones it came
-## with).
-func kills_for(sq: Unit) -> int:
-	var n := 0
-	for cid in kills_by_type(sq).keys():
-		n += int(kills_by_type(sq)[cid])
-	return n
-
-
-func any_assigned() -> bool:
-	for m in mechs:
-		if m.assigned:
-			return true
-	return false
-
-
-## There is no withdrawal (the long wall brief 3.5; Ryan, 6 November: "what if there's just NO
-## withdrawal? Tactical options get removed, obviously, but it does simplify things a huge
-## amount"): a fight ends in the foes' fall or the team's, at every state.
-func can_withdraw() -> bool:
-	return false
 
 
 
@@ -808,13 +799,13 @@ static func hopper_fill_of(u, f: Face) -> int:
 
 
 ## What one blow of an attack entry will deal, as the die shows it (decided 10 October, bible
-## section 5: the game does the arithmetic and the player reads it): [low, high], equal for a
-## flat entry. Without a target, every source that needs none: the pipeline's adds and
-## multiplies, the heat a vent-on-fire shot fires, a raised ceiling. Over a foe, what it deals
-## to that foe: its missing hull, conditions on it (a status it carries), what it takes (its
-## Brittle, a point a stack on a weapon's blow; a Guarded core's nothing) and its armour off the
-## blow. A shock is left out, the foe's own chip, and spent by the first blow of many.
-## `f` is the entry as this machine's passives make it (shown_face); [0, 0] for no attack.
+## section 5: the game does the arithmetic and the player reads it): one flat number. Without a
+## target, every source that needs none: the pipeline's adds and multiplies, what Vents all fires
+## and the zap a cannon pays, its heat scale. Over a foe, what it deals to that foe: its missing
+## hull, conditions on it (a status it carries), what it takes (its Brittle, a point a stack on a
+## weapon's blow; a Guarded core's nothing) and its armour off the blow. A shock is left out, the
+## foe's own chip, and spent by the first blow of many.
+## `f` is the entry as this machine's passives make it (shown_face); 0 for no attack.
 ## A split entry's base (the Skua's Split-cycle Breech, Ryan, 7 November: "base weapon damage is
 ## halved"; "the spirit of buffs and riders is they happen after"): the number and what the entry
 ## prints from its firer, divided by the split before the firer's modifiers, rounded down and never
@@ -871,19 +862,64 @@ func shield_amount(_ms: MechState, f: Face, who: MechState) -> int:
 
 ## The shown number as the die prints it: one number, or the range; a debuff prints none (a
 ## gun whose blow is nothing here prints "0").
-## The keywords a gate shuts on this foe (the gated stuns, 22 October): the die held over it
+## Why a keyword of entry `f` would land nothing on `foe`, or "" where it lands: one rule, read by
+## the die (shut_gates: the chip struck over the foe), by the resolver as it lands the keyword
+## (_disrupt, _lure, each saying why) and by the bot, which prices such a keyword at nothing. A gate
+## shut on this foe ("gate": Effects.gate_holds). A Ward turning the mark the keyword lays, the stun
+## and a Purge among them ("ward": Effects.turns_mark, the one path every mark takes in _lay, and
+## _purge_foe's), unless the entry ignores Ward. A Disrupt on a foe that stepped up this round
+## ("fresh": its round is over), on one committed to a follow-up it announced ("committed": Ryan,
+## 2 November, the first move was the window) or on one immune to it ("immune": its own Ability,
+## Foe.immune). A stun on a foe immune to it ("immune"; a Numbed foe takes it as a stripped stack,
+## so it lands). A Lure on a fresh foe, on one whose move holds no pick ("idle": a blow at every
+## machine, a move at nobody) or on one that cannot target the lurer ("blind": is_out). `ms` and
+## `f` may be null where the asker has neither (the resolver's Disrupt): the gate and the Ward's
+## exception then go unasked.
+func keyword_turned(ms: MechState, f: Face, kw: int, foe: Foe) -> String:
+	if foe == null:
+		return ""
+	if ms != null and f != null and not Effects.gate_holds(ms.unit, f, kw, foe):
+		return "gate"
+	var through := f != null and f.ignores_ward
+	match kw:
+		Face.Keyword.DISRUPT:
+			if foe.fresh:
+				return "fresh"
+			if foe.committed:
+				return "committed"
+			if foe.immune_to("disrupt"):
+				return "immune"
+		Face.Keyword.LURE:
+			if foe.fresh:
+				return "fresh"
+			if not foe.aims_at_one():
+				return "idle"
+			if ms != null and is_out(ms, foe):
+				return "blind"
+		Face.Keyword.SUPPRESS:
+			if foe.immune_to("suppress"):
+				return "immune"
+			if Effects.turns_mark(foe, "suppressed", through):
+				return "ward"
+		Face.Keyword.DISPEL:
+			if Effects.has(foe, "ward") and not through:
+				return "ward"
+		_:
+			var sid := str(Face.KEYWORD_STATUS.get(kw, ""))
+			if not sid.is_empty() and Effects.turns_mark(foe, sid, through):
+				return "ward"
+	return ""
+
+
+## The keywords of `f` that would land nothing on this foe (keyword_turned): the die held over it
 ## strikes their chips. None without a foe in hand.
 func shut_gates(ms: MechState, f: Face, foe: Foe) -> Array[int]:
 	var out: Array[int] = []
 	if f == null or foe == null:
 		return out
 	for k in f.keywords:
-		if not Effects.gate_holds(ms.unit, f, k, foe):
+		if not keyword_turned(ms, f, k, foe).is_empty():
 			out.append(k)
-		elif k == Face.Keyword.DISRUPT and (foe.committed or foe.immune_to("disrupt")):
-			out.append(k)   # an announced follow-up holds (2 November), and so does a move its foe is immune through: the chip struck over it
-		elif k == Face.Keyword.SUPPRESS and foe.immune_to("suppress"):
-			out.append(k)   # no stun lands on a foe immune to it: the chip struck over it
 	return out
 
 
@@ -891,13 +927,6 @@ func shown_number_text(ms: MechState, f: Face, target: Foe = null) -> String:
 	if f == null or not f.is_attack() or f.is_debuff():
 		return f.number_text() if f != null else ""
 	return str(shown_number(ms, f, target))
-
-
-## Every live machine learns how many allies stand with it, for passives that read it.
-func _refresh_allies() -> void:
-	var n := live_mechs().size()
-	for ms in mechs:
-		ms.unit.allies = maxi(0, n - 1) if ms.alive() else 0
 
 
 ## The foes that will strike this mech when the round ends, in the order they act: alive,
@@ -1001,8 +1030,7 @@ func rallies_now(r: Foe) -> bool:
 ## self-destruct) and the round's end. A pick made again (a foe whose machine fell first) is the
 ## next machine in line, so the copy strikes the machine the round will. Nothing random is
 ## drawn: a strike at a random foe among several is held back (`notes`), and a stun on a Numbed
-## foe strips a stack as the fight would; the
-## reinforcements are the next round's. Returns {"mechs": the forecast's keys for each machine by
+## foe strips a stack as the fight would. Returns {"mechs": the forecast's keys for each machine by
 ## index, plus "coming" (the statuses the round lands on it: {id: {"stacks", "name",
 ## "description"}}), "foes": {foe on the field: {"hp", "alive", "struck" (the machines its blows
 ## land on, by index), "coming", "returns" ("rises" for a foe the round fells that gets back up,
@@ -1022,8 +1050,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	var back := {}   # the copy's foe -> ours
 	for i in range(mini(ours.size(), theirs.size())):
 		back[theirs[i]] = ours[i]
-	var bite := 0
-	var volatile := 0
 	if hover_mech >= 0 and hover_mech < mechs.size() and hover_target != null:
 		var t = hover_target
 		if t is Foe:
@@ -1033,8 +1059,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			var at := mechs.find(t)
 			t = copy.mechs[at] if at >= 0 else null
 		if t != null:
-			bite = pending_bite(mechs[hover_mech])
-			volatile = pending_volatile(mechs[hover_mech])
 			copy.assign(hover_mech, t)
 	# The rerolls the die in hand would bring the team, or cost it (a piece that grants one, a
 	# kill's, an ally use's price): the REROLL button lights on a gain (Ryan, 15 November: "We
@@ -1045,11 +1069,9 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	var over: Array[int] = []
 	var burnt: Array[int] = []
 	var ablated: Array[int] = []
-	var standing: Array[int] = []
 	over.resize(mechs.size())
 	burnt.resize(mechs.size())
 	ablated.resize(mechs.size())
-	standing.resize(mechs.size())
 	if copy.outcome == Outcome.NONE:
 		copy._end_player_turn()
 		for o in copy.overheats:
@@ -1057,8 +1079,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			burnt[int(o["mech"])] += int(o["burn"])
 		for a in copy.ablations:
 			ablated[int(a["mech"])] += int(a["points"])
-	for i in range(mechs.size()):
-		standing[i] = copy.mechs[i].unit.shield
 	var heat_end: Array[int] = []
 	for i in range(mechs.size()):
 		heat_end.append(copy.mechs[i].heat)   # the gauge does not settle: what stands past the maximum stays
@@ -1066,9 +1086,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	if played:
 		copy._enemy_turn()
 		events.append_array(copy.turn_events)
-	var shield_hit: Array[int] = []
-	for i in range(mechs.size()):
-		shield_hit.append(copy.mechs[i].unit.shield)
 	if played and copy.outcome == Outcome.NONE:   # a fight decided in the enemy's turn has no round's end
 		copy._finish_round()
 	var coming := {}   # the copy's unit or foe -> {status id: {"stacks", "name", "description"}}
@@ -1091,8 +1108,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 		out_mechs.append({
 			"coming": coming.get(cm.unit, {}),
 			"incoming": incoming,
-			"bite": bite if i == hover_mech else 0,
-			"volatile": volatile if i == hover_mech else 0,
 			"shield_after": cm.unit.shield,
 			"hull_after": cm.unit.hull,
 			"heat_end": heat_end[i],       # the gauge as the turn ends, uncapped: what the burn reads
@@ -1100,7 +1115,6 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			"overheat": over[i],
 			"burn": burnt[i],              # the hull the excess burns (overheat_scale a point)
 			"ablated": ablated[i],         # what its Ablating takes as the turn ends, the shield first
-			"breaks_shield": standing[i] > 0 and shield_hit[i] <= 0,
 			"component_risk": injures,
 			"destroyed": mechs[i].alive() and not cm.alive(),
 		})
@@ -1158,6 +1172,24 @@ static func corrupt_bite() -> int:
 ## the Cryo status's own number (the stock pass's engine, 22 October; a constant before).
 static func cryo_cool() -> int:
 	return Effects.status_value("cryoed", "cool_hitter")
+
+
+## Aftershock's hit (the Giant Sloth's lights' rider, Ryan, 30 November: "Hit By Weapon: Take
+## another hit equal to 2 damage per stack of Aftershock"): a weapon's hit on a Sprite carrying it
+## brings another, its status's own number a stack, a hit no use makes (_land_plain: its Brittle, a
+## Barrier and its Armour meet it, no Shock read), so it sets off nothing a weapon's hit does, its own
+## Aftershock, a Shock or a Cryo; its stacks stand until its turn ends. Recorded in `strike`, the hit's.
+func _aftershock(foe: Foe, strike: int) -> void:
+	var n := aftershock_hit(foe)
+	if n > 0:
+		var taken := _land_plain(foe, n, strike, "aftershock")
+		log.append(Templates.say("log.change", {"name": foe.display_name, "result": Templates.say("log.hp_loss", {"n": taken}), "cause": str(Effects.status_name("aftershocked"))}))
+
+
+## What a weapon's hit on this Sprite brings by its Aftershock: its stacks times the status's own
+## number (two), before the Sprite's own reads; nought with none. The hit and the bot read it here.
+static func aftershock_hit(foe: Foe) -> int:
+	return Effects.stacks_of(foe, "aftershocked") * Effects.status_value("aftershocked", "aftershock") if foe != null else 0
 
 
 ## What spending the entry showing costs its owner as a volatile component (the Arsenal's
@@ -1340,7 +1372,7 @@ func blow_on(ms: MechState, amount: int, source: Foe, shield: int, barrier: bool
 	return r
 
 
-## Machines a shield, a vent or a buff may be spent on: itself, its allies, or both, as the
+## Machines a buff may be spent on (an Integrated shield or vent alike): itself, its allies, or both, as the
 ## component says (Ryan, 26 September: not every shield reaches an ally). Live machines only,
 ## and only those the spender reaches (is_out): no ally spends on a Swallowed machine, and none
 ## on a Phased one but a Phased ally, so no buff, mend, cleanse, shield or second grant of
@@ -1477,17 +1509,30 @@ func _shape_switched(ms: MechState, shape: int) -> void:
 		var sid := str(grant[0])
 		if not Effects.STATUS.has(sid):
 			continue
-		var m = Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "self", int(grant[1]), Effects.status_decay(Effects.STATUS[sid]))
+		var m = Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "self", int(grant[1]))
 		if m != null:
-			log.append("%s switches its shape: %s ×%d" % [ms.unit.display_name, str(Effects.STATUS[sid]["name"]), Effects.stacks_of(ms.unit, sid)])
+			log.append(Templates.say("log.shape_switch", {"name": ms.unit.display_name, "status": str(Effects.status_name(sid)), "n": Effects.stacks_of(ms.unit, sid)}))
 
 
-## The entry as it would be spent: its charged form whenever it goes out charged, else itself.
+## The entry as it would be spent: a piece with levels as the form of the Charges its store holds
+## (the Giant Sloth's gun: it fires at every level, so its form is the level's whatever stands
+## where it is aimed), a charged form whenever it goes out charged, else itself.
 func spend_face(ms: MechState) -> Face:
 	var f := ms.face()
+	if f != null and not f.levels.is_empty():
+		return f.level_form(charges_held(ms, f))
 	if charge_lands(ms):
 		return f.charged_form()
 	return f
+
+
+## The Charges that pick a piece's form and that its use spends: every whole Charge its store holds
+## (Ryan, 30 November: "Each charge level fundamentally changes the gun and consumes all charge"),
+## nought for a piece with no levels.
+static func charges_held(ms: MechState, f: Face) -> int:
+	if ms == null or f == null or f.levels.is_empty():
+		return 0
+	return Effects.charges_of(ms.unit, f.level_store)
 
 
 ## Is this foe out of `by`'s reach right now, `by` the unit that lands the thing asked about: a
@@ -1503,7 +1548,7 @@ func spend_face(ms: MechState) -> Face:
 ## What either carries is its own: its Ablating and Vitriol tick and damage it, a web on it
 ## bursts on it and a Mine on it blows on it. Unsaid, as a machine that is not Phased reads
 ## it. Every list of the foes a spend reaches is read through here (targets_for_face,
-## swap_targets, reached_by, area_shapes, conducting_foes, right_of, web_catch), so the bot
+## swap_targets, _footprint, conducting_foes, right_of, web_catch), so the bot
 ## and the screen read the same.
 static func out_of_reach(foe: Foe, by = null) -> bool:
 	return foe != null and (Effects.has(foe, "aloft") or not reaches(by, foe))
@@ -1692,9 +1737,9 @@ func start_round() -> void:
 	rerolls_left = maxi(0, REROLLS_PER_ROUND + from_bank - reroll_debt)   # a roar last round costs rerolls now
 	drained = REROLLS_PER_ROUND + from_bank - rerolls_left   # what the drains took of this round's, never more than it had
 	if from_bank > 0:
-		log.append("the bank carries %d reroll%s" % [from_bank, "" if from_bank == 1 else "s"])
+		log.append(Templates.say("log.bank", {"n": from_bank}))
 	if reroll_debt > 0:
-		log.append("the roar costs the team %d reroll%s" % [reroll_debt, "" if reroll_debt == 1 else "s"])
+		log.append(Templates.say("log.roar_debt", {"n": reroll_debt}))
 	reroll_debt = 0
 	last_roll.clear()
 	# The player's side's turn opens: what lasts until then goes, every stack at once (a
@@ -1726,10 +1771,10 @@ func start_round() -> void:
 		var drop := 0 if Effects.is_sealed(ms.unit) or paused(ms) else mini(ms.heat, cooling_of(ms))
 		if drop > 0:
 			ms.heat -= drop
-			cooled.append("%s -%d" % [ms.unit.display_name, drop])
+			cooled.append(Templates.say("log.cooling_part", {"name": ms.unit.display_name, "n": drop}))
 		if pilot.has(ms.unit.chassis_id):
 			ms.heat += int(pilot[ms.unit.chassis_id])
-			log.append("%s's pilot light: +%d heat (a what-if)" % [ms.unit.display_name, int(pilot[ms.unit.chassis_id])])
+			_log_change(ms.unit.display_name, Templates.say("log.heat_gain", {"n": int(pilot[ms.unit.chassis_id])}), Templates.say("log.pilot_light"))
 		ms.hot_entry = -1
 		ms.ray_from = -1   # the round's roll stands in place of a reboot piece still up (the Whip Scorpion's Death Ray)
 		# What its passives give it as its turn starts (on_turn_start: the Whip Scorpion's
@@ -1738,7 +1783,7 @@ func start_round() -> void:
 		if not paused(ms):
 			var opened := _apply(ms, Effects.fire(ms.unit, "on_turn_start"))
 			if not opened.is_empty():
-				log.append("%s: %s as its turn starts" % [ms.unit.display_name, ", ".join(opened)])
+				_log_change(ms.unit.display_name, ", ".join(opened), Templates.say("log.turn_start"))
 		_rage_cooled(ms)   # a raging machine its granted cooling took to nothing reboots now
 		_rage_opens(ms)    # one that opens its turn at its heat maximum or past it rages, before its die rolls
 		ms.face_index = _roll(ms)
@@ -1748,8 +1793,7 @@ func start_round() -> void:
 		if ms.ammo_max > 0 and round > 1 and not paused(ms):
 			_reload(ms, int(Effects.forge_rule(ms.unit).get("per_round", 0)), "")
 	if not cooled.is_empty():
-		log.append("cooling: " + ", ".join(cooled))
-	_refresh_allies()
+		log.append(Templates.say("log.cooling", {"parts": ", ".join(cooled)}))
 	# The shield regen a machine is granted (a chassis has none of its own since the reboot):
 	# up to its maximum, after the cooling and before the round-start passives, a shield gain
 	# like any other (on_shield_gain fires), one log line for all. A sealed machine's regen runs:
@@ -1758,9 +1802,9 @@ func start_round() -> void:
 	for ms in live_mechs():
 		var gained := 0 if paused(ms) else _gain_shield(ms, shield_regen_of(ms))   # a broken shield takes none
 		if gained > 0:
-			regened.append("%s +%d" % [ms.unit.display_name, gained])
+			regened.append(Templates.say("log.regen_part", {"name": ms.unit.display_name, "n": gained}))
 	if not regened.is_empty():
-		log.append("shield regen: " + ", ".join(regened))
+		log.append(Templates.say("log.regen", {"parts": ", ".join(regened)}))
 	# Every foe announces its move for the round: which action, at whom. Chosen now, before
 	# the player acts, so the intent chips and the forecast are exact. The move first, from
 	# the ones its conditions allow (never the same special twice running), then its pick, each
@@ -1941,9 +1985,6 @@ func refill_short(f: Foe, a: Dictionary) -> int:
 	for o in field_foes():
 		if o.alive() and o.pack_id == f.pack_id and o.content_id == who:
 			standing += 1
-	for o in reinforcements:
-		if o.pack_id == f.pack_id and o.content_id == who:
-			standing += 1
 	return maxi(0, rode - standing)
 
 
@@ -2050,7 +2091,7 @@ func _tick_countdown(f: Foe, announced = null) -> void:
 		if f.charge > 0:
 			f.charge -= 1
 			if f.charge == 0:
-				log.append("%s's Countdown reaches 0: %s this round" % [f.display_name, str(f.pending.get("name", ""))])
+				log.append(Templates.say("log.countdown_done", {"name": f.display_name, "move": str(f.pending.get("name", ""))}))
 		return
 	for a in f.actions:
 		var n := Foe.countdown_of(a)
@@ -2059,7 +2100,7 @@ func _tick_countdown(f: Foe, announced = null) -> void:
 		if _when_holds(f, a, announced):
 			f.pending = a
 			f.charge = n
-			log.append("%s's Countdown begins at %d: %s at 0" % [f.display_name, n, str(a.get("name", ""))])
+			log.append(Templates.say("log.countdown_start", {"name": f.display_name, "n": n, "move": str(a.get("name", ""))}))
 			return
 
 
@@ -2120,7 +2161,7 @@ func _purge_foe(by: String, foe: Foe, n: int, lays: Lays) -> void:
 		return
 	var touched := Effects.purge(foe, n)
 	if not touched.is_empty():
-		log.append("%s purges %s ×%d: %s" % [by, foe.display_name, n, ", ".join(touched)])
+		log.append(Templates.say("log.purge", {"by": by, "target": foe.display_name, "parts": ", ".join(touched)}))
 
 
 ## A foe's Barrier (28 October): the next weapon blow that would deal damage deals nothing, the
@@ -2131,7 +2172,7 @@ func _barrier_eats(foe: Foe, weapon: bool, would: int = 1) -> bool:
 	if not weapon or would <= 0 or not Effects.has(foe, "barrier"):
 		return false
 	Effects.remove(foe, "barrier")
-	log.append("%s's Barrier takes the blow" % foe.display_name)
+	log.append(Templates.say("log.barrier", {"name": foe.display_name, "status": str(Effects.status_name("barrier"))}))
 	return true
 
 
@@ -2151,7 +2192,7 @@ func own_side(f: Foe) -> Array[Foe]:
 
 ## The foe a cleanse picks (28 October), as the round opens (Ryan, 26 November: "Intents pick their
 ## target at round start"): the one on its side it reaches (own_side), itself included, carrying the
-## most of the team's marks and the stun (each status one; Effects.cleanse_marks), the first in
+## most of the team's marks, the stun among them (each status one; Effects.team_marks), the first in
 ## strike order on a tie; never one another cleanse already takes (`covered`, Ryan: a second
 ## cleanser passes over a Sprite the first covers); null when none is left carrying one.
 func cleanse_target(f: Foe, covered: Array = []) -> Foe:
@@ -2160,7 +2201,7 @@ func cleanse_target(f: Foe, covered: Array = []) -> Foe:
 	for o in own_side(f):
 		if covered.has(o):
 			continue
-		var n := Effects.cleanse_marks(o)
+		var n := Effects.team_marks(o)
 		if n > most:
 			best = o
 			most = n
@@ -2326,7 +2367,7 @@ func _split(f: Foe, at_rank: int = -1, at_col: int = -1) -> void:
 		for n in made:
 			n.fresh = true
 		_set_contents(at, [made[0], made[1]])
-		log.append("%s splits: 2 %s step up in its place, a pair in one slot" % [f.display_name, made[0].display_name])
+		log.append(Templates.say("log.split_pair", {"name": f.display_name, "child": made[0].display_name, "n": made.size()}))
 		return
 	var stood := 0
 	for n in made:
@@ -2335,23 +2376,21 @@ func _split(f: Foe, at_rank: int = -1, at_col: int = -1) -> void:
 	var unformed := made.size() - stood
 	var name_of := made[0].display_name
 	if stood > 0 and unformed > 0:
-		log.append("%s splits: %d %s step up in its place, %d with no room" % [f.display_name, stood, name_of, unformed])
+		log.append(Templates.say("log.split_short", {"name": f.display_name, "child": name_of, "n": stood, "left": unformed}))
 	elif stood > 0:
-		log.append("%s splits: %d %s step up in its place" % [f.display_name, stood, name_of])
+		log.append(Templates.say("log.split", {"name": f.display_name, "child": name_of, "n": stood}))
 	else:
-		log.append("%s splits, with no room for its %s" % [f.display_name, name_of])
+		log.append(Templates.say("log.split_no_room", {"name": f.display_name, "child": name_of}))
 
 
 ## A foe that arrives mid-round (a split's half, a summon) steps up into the slot `_split_slot`
 ## finds near `at_col`, its round over (Foe.fresh). False when there is no room, and it is not
 ## placed.
 func _step_up(n: Foe, at_col: int) -> bool:
-	var slot := _split_slot(n, 0, at_col)
+	var slot := _split_slot(n, at_col)
 	if slot.y < 0:
 		return false
 	n.fresh = true
-	if n.is_massive():
-		back[slot.y] = n   # both slots of its column
 	_place(n, slot.x, slot.y)
 	return true
 
@@ -2359,7 +2398,7 @@ func _step_up(n: Foe, at_col: int) -> bool:
 ## Where a split's arrival steps up: the slot of its rank in the column the foe fell from, then
 ## the nearest column with that slot empty, the left on a tie (a massive arrival a whole empty
 ## column). (-1, -1) when there is no room, or nowhere it fell from.
-func _split_slot(n: Foe, _at_rank: int, at_col: int) -> Vector2i:
+func _split_slot(n: Foe, at_col: int) -> Vector2i:
 	if at_col < 0 or at_col >= columns:
 		return Vector2i(-1, -1)
 	var want := 1 if n.prefers_back and not n.is_massive() else 0
@@ -2386,8 +2425,6 @@ func _refresh_kin() -> void:
 				n += 1
 		f.kin = n
 		f.grudge = team_kills   # a blow that grows with the team's kills (`per_kill`) reads them as it is shown
-	for f in reinforcements:
-		f.grudge = team_kills
 
 
 static func _same_kind(a: Foe, b: Foe) -> bool:
@@ -2429,7 +2466,7 @@ func _reroll(mech_indices: Array) -> bool:
 	if live.size() == 1 and live[0].free_rerolls > 0:
 		live[0].free_rerolls -= 1
 		_reroll_die(live[0])
-		log.append("%s rerolls its own die for free" % live[0].unit.display_name)
+		log.append(Templates.say("log.free_reroll", {"name": live[0].unit.display_name}))
 		return true
 	if rerolls_left <= 0:
 		return false
@@ -2442,7 +2479,7 @@ func _reroll(mech_indices: Array) -> bool:
 ## One die rerolled: never the same entry. A stepping die steps (a reroll is a roll); a folded
 ## die (the Clydesdale's) rerolls among its live entries, the battery up and its fixed pieces.
 func _reroll_die(ms: MechState) -> void:
-	_rolled()
+	_rolled(ms)
 	ms.face_index = _step(ms) if Effects.steps_die(ms.unit) else ms.die.reroll_among(rng, Effects.live_entries(ms.unit, ms.die), ms.face_index)
 
 
@@ -2453,7 +2490,7 @@ func _reroll_die(ms: MechState) -> void:
 func _roll(ms: MechState) -> int:
 	if previewing:
 		return ms.face_index   # the copy's die keeps its entry: a roll is never promised
-	_rolled()
+	_rolled(ms)
 	if ms.face_index >= 0 and Effects.steps_die(ms.unit):
 		return _step(ms)
 	return ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
@@ -2538,8 +2575,8 @@ func _mark_roll() -> void:
 		roll_marks.append(log.size())
 
 
-## Whether die `mech_index` may be spent on `target` now (a Foe for an attack, a MechState or
-## null for a shield, a vent or a buff): the checks `assign` makes before it acts, changing nothing. The
+## Whether die `mech_index` may be spent on `target` now (a Foe for a weapon or a debuff, a MechState or
+## null for a buff): the checks `assign` makes before it acts, changing nothing. The
 ## screen asks it while a die is dragged, for the hover over a valid target.
 func can_assign(mech_index: int, target) -> bool:
 	if state != State.ASSIGN or mech_index < 0 or mech_index >= mechs.size():
@@ -2548,12 +2585,35 @@ func can_assign(mech_index: int, target) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null:
 		return false
 	var raw := spend_face(ms)
-	var f := entry_in_use(ms, raw)
+	return _may_land(ms, raw, entry_in_use(ms, raw), target)
+
+
+## Where entry `f` (as used; `raw` as printed) may land now: the slots the lights may aim at, a
+## Sprite's or an empty one (light_aims, the Giant Sloth's); the foes its machine may spend any
+## other weapon or debuff on (targets_for_face); the machines a buff may go to, its own among them
+## where its chip allows (machine_targets_for; an Integrated shield or vent, which the engine still
+## runs for the two pieces that are one, lands as a buff does); nowhere for a blank. The one list
+## of a spend's legality, asked whether it holds the target in hand (_may_land) and whether it
+## holds any (can_spend).
+func landing_targets(ms: MechState, raw: Face, f: Face) -> Array:
+	if f.lights:
+		return light_aims()
 	if f.is_attack():
-		return target is Foe and targets_for_face(ms, raw).has(target)
+		return targets_for_face(ms, raw)
 	if f.on_machines():
-		return machine_targets_for(ms, f).has(target if target is MechState else ms)
-	return false
+		return machine_targets_for(ms, f)
+	return []
+
+
+## Whether entry `f` may land on `target` now (landing_targets): a slot for the lights, a foe for
+## any other weapon or debuff; a machine for a buff, itself when none is named. The one check,
+## asked by can_assign for the screen's drag and by the use's commit before it acts.
+func _may_land(ms: MechState, raw: Face, f: Face, target) -> bool:
+	if f.is_attack() and not (target is Vector2i if f.lights else target is Foe):
+		return false
+	if f.on_machines() and not target is MechState:
+		target = ms
+	return landing_targets(ms, raw, f).has(target)
 
 
 ## The spot machine `i` stands in across the floor (Ryan, 29 October): a squad of one or two in
@@ -2607,13 +2667,13 @@ func _lay_in_front(ms: MechState, who: MechState, f: Face) -> void:
 	lays.through_ward = f.ignores_ward
 	var n := _stacks_from(ms, f.front_status, f.front_stacks)
 	if _lay(foe, f.front_status, n, lays) > 0:
-		log.append("%s lays %s ×%d on %s, in front of %s" % [ms.unit.display_name, str(Effects.STATUS[f.front_status]["name"]), n, foe.display_name, who.unit.display_name])
+		log.append(Templates.say("log.gains_in_front", {"target": foe.display_name, "n": n, "status": str(Effects.status_name(f.front_status)), "who": who.unit.display_name}))
 	_close_lays(lays)
 
 
 ## Whether die `mech_index` has anywhere to be spent now: alive and unspent, an entry that is no
-## blank (a dark one is), and a target it may land on (a foe in reach, a machine its chip
-## allows). The screen's END TURN pulses once no die has (25 October).
+## blank (a dark one is), and a target it may land on (landing_targets: a foe in reach, a machine
+## its chip allows). The screen's END TURN pulses once no die has (25 October).
 func can_spend(mech_index: int) -> bool:
 	if state != State.ASSIGN or mech_index < 0 or mech_index >= mechs.size():
 		return false
@@ -2621,12 +2681,7 @@ func can_spend(mech_index: int) -> bool:
 	if not ms.alive() or ms.assigned or ms.face() == null or ms.face().kind == Face.Kind.BLANK:
 		return false
 	var raw := spend_face(ms)
-	var f := entry_in_use(ms, raw)
-	if f.is_attack():
-		return not targets_for_face(ms, raw).is_empty()
-	if f.on_machines():
-		return not machine_targets_for(ms, f).is_empty()
-	return false
+	return not landing_targets(ms, raw, entry_in_use(ms, raw)).is_empty()
 
 
 ## A locked piece of the Swallowtail's goes out in its charged form whenever a muster pays for it
@@ -2658,7 +2713,7 @@ class Use:
 	var index: int = -1          # the machine's place in the squad
 	var ms: MechState
 	var at: int = -1             # the die entry used: the last used component once it resolves (Spitter I's carry)
-	var printed: Face            # the entry as printed, or its charged form where a muster pays for it
+	var printed: Face            # the entry as printed, the form its Charges pick, or its charged form where a muster pays for it
 	var entry: Face              # the entry as used over its target (Skirmish.entry_in_use)
 	var target = null            # a Sprite, a Frame, or nothing
 	var second = null            # a Swap's second target
@@ -2667,8 +2722,8 @@ class Use:
 	var advance: int = -1        # the Negentropy Spinner's count as it is used: what its own Resolve adds moves it nothing
 	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Needletail's), read before the use
 	var spent_kind: int = 0      # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none
-	var charged := false         # a muster pays for its charged form (the Swallowtail's)
-	var price: int = 0           # the charges that form costs
+	var charged := false         # Charges pay for its form: a muster's for a charged form (the Swallowtail's), its store's for a level (the Giant Sloth's)
+	var price: int = 0           # the Charges that form costs
 	var killed: int = 0          # the Sprites its hits killed, arcs and spills included (a kill trigger)
 	var wrecked := false         # its own price wrecked its machine: it acts no further
 
@@ -2708,27 +2763,32 @@ func _commit(mech_index: int, target, second) -> Use:
 	use.at = ms.face_index
 	use.target = target
 	use.second = second
-	use.price = f.charge_price()
-	use.charged = charge_lands(ms)
-	var raw := spend_face(ms)   # the entry as used, its charged form when a muster pays for it
+	var store := charge_store(ms, f)   # the store its Charges come from: a piece's levels' (Power), a muster's
+	if not f.levels.is_empty():
+		use.price = charges_held(ms, f)   # every Charge it holds, the form theirs (the Giant Sloth's gun)
+		use.charged = use.price > 0
+	else:
+		use.price = f.charge_price()
+		use.charged = charge_lands(ms)
+	var raw := spend_face(ms)   # the entry as used: the form its Charges pick, its charged form when a muster pays for it
 	use.printed = raw
 	f = raw
 	use.turn = turn_entries(ms, f)
 	use.spent_kind = _turn_kind(ms, f) if Effects.one_of_each(ms.unit) and not f.acts_again() else 0
-	f = entry_in_use(ms, raw, target)   # the entry as this machine's passives make it, over the foe it is aimed at, with what its last use carries
+	f = entry_in_use(ms, raw, null if raw.lights else target)   # the entry as this machine's passives make it, over the foe it is aimed at (the lights aim at a slot, no foe), with what its last use carries
 	use.entry = f
 	use.shape = shot_shape(f, target)
 	use.once = Effects.once_taken(ms.unit, f, target if target is Foe else null)
 	use.advance = Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1
 	var charged := use.charged
 	var price := use.price
-	if f.is_attack() and (not (target is Foe) or not targets_for_face(ms, raw).has(target)):
+	# Where it may land (_may_land, can_assign's check too); a blank is spent on nothing, so the
+	# die greys and the turn goes on (can_spend says it has nowhere to go).
+	if f.kind != Face.Kind.BLANK and not _may_land(ms, raw, f, target):
 		return null
 	# A Swap takes its second target with it (Ryan, 21 October: drag to the first, drop, then
 	# tap the second): another foe or an empty slot, never a massive foe.
 	if f.swaps and not swap_targets(target, swap_carries(ms), ms).has(second):
-		return null
-	if f.on_machines() and not machine_targets_for(ms, f).has(target if target is MechState else ms):
 		return null
 	# A shield cost (Ryan, 26 October: "if you don't have the shield, the face cannot be played,
 	# and overshield does cheat it out at the cost of using two actions for one effect"): taken
@@ -2740,14 +2800,14 @@ func _commit(mech_index: int, target, second) -> Use:
 			return null
 		ms.unit.shield -= toll
 		_note_break(ms)   # a cost may take its own machine's last point ("you can break yourself")
-		log.append("%s: %s costs shield %d" % [ms.unit.display_name, f.describe(), toll])
+		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.shield_loss", {"n": toll})}))
 	# A corrupted entry bites its owner as it is spent (shield first, no armour: the rot is
 	# inside the machine), before the component does its work. A machine it finishes acts
 	# no further.
 	var bite := pending_bite(ms)
 	if bite > 0:
 		var b := _bite(ms.unit.shield, ms.unit.hull, bite)
-		log.append("%s: %s bites back, shield -%d, hull -%d" % [ms.unit.display_name, f.describe(), ms.unit.shield - int(b["shield"]), ms.unit.hull - int(b["hull"])])
+		_log_change(ms.unit.display_name, said_losses(ms.unit.shield - int(b["shield"]), ms.unit.hull - int(b["hull"])), str(Effects.status_name("corrupted")))
 		var hull_lost: bool = int(b["hull"]) < ms.unit.hull
 		ms.unit.shield = b["shield"]
 		ms.unit.hull = b["hull"]
@@ -2755,7 +2815,7 @@ func _commit(mech_index: int, target, second) -> Use:
 		if hull_lost:
 			_hull_damaged(ms)
 		if not ms.alive():
-			log.append("%s is wrecked by its own corrupted component" % ms.unit.display_name)
+			log.append(Templates.say("log.wrecked_by", {"name": ms.unit.display_name, "cause": str(Effects.status_name("corrupted"))}))
 			use.wrecked = true
 			return use
 	# A volatile component bites too, hull outright: shield and armour never see it (the
@@ -2764,17 +2824,50 @@ func _commit(mech_index: int, target, second) -> Use:
 	var volatile := pending_volatile(ms)
 	if volatile > 0:
 		ms.unit.hull -= volatile
-		log.append("%s: %s %s hull %d" % [ms.unit.display_name, f.describe(), "costs" if f.volatile > 0 else "pays its tithe,", volatile])
+		if f.volatile > 0:
+			log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.hull_loss", {"n": volatile})}))
+		else:
+			_log_change(ms.unit.display_name, Templates.say("log.hull_loss", {"n": volatile}), Effects.source_name(ms.unit, "static", "hull_per_spend"))   # the Tithe Coupling's, by its name
 		_hull_damaged(ms)
 		if not ms.alive():
-			log.append("%s is wrecked by its own volatile component" % ms.unit.display_name)
+			log.append(Templates.say("log.wrecked_by", {"name": ms.unit.display_name, "cause": ContentDB.load_default().term_name("volatile") if f.volatile > 0 else Effects.source_name(ms.unit, "static", "hull_per_spend")}))
 			use.wrecked = true
 			return use
 	if charged:
-		# The muster spent (the Swallowtail's): the charged form's price, a charge a muster.
-		Effects.spend_stacks(ms.unit, "muster", price * maxi(1, int(Effects.muster_rule(ms.unit).get("value", 30))))
-		log.append("%s spends a muster: %s" % [ms.unit.display_name, f.describe()])
+		# The Charges spent: a muster's for a charged form (the Swallowtail's), every Charge for a form
+		# its levels pick (the Giant Sloth's gun), the points toward the next one kept. The log
+		# counts each store in its own unit: a muster a Muster, Power its points.
+		var points := price * int(store[1])
+		Effects.spend_stacks(ms.unit, str(store[0]), points)
+		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": price if str(store[0]) == "muster" else points, "status": str(Effects.status_name(str(store[0])))})}))
 	return use
+
+
+## The Charges a machine banks toward its pieces' forms as its gauge shows them (the Swallowtail's
+## Muster; the Giant Sloth's Power, Ryan, 29 November: "two separate segments on its resource bar"):
+## [points held, points at its cap, points a Charge], a notch a Charge; empty for a machine that banks
+## none.
+static func charge_gauge(ms: MechState) -> Array:
+	var rule := Effects.muster_rule(ms.unit)
+	if not rule.is_empty():
+		var per := maxi(1, int(rule.get("value", 30)))
+		return [Effects.stacks_of(ms.unit, "muster"), per * maxi(1, int(rule.get("cap", 3))), per]
+	for id in Effects.STATUS.keys():
+		var step := int(Effects.STATUS[id].get("step", 0))
+		if step > 0 and (Effects.STATUS[id].get("tags", []) as Array).has("store"):
+			var cap := Effects.store_cap(ms.unit, str(id))
+			if cap > 0:
+				return [Effects.stacks_of(ms.unit, str(id)), cap, step]
+	return []
+
+
+## The store a piece's Charges come from and the points a Charge is: its levels' store and its step
+## (the Giant Sloth's Power), else the machine's Muster at its rule's points (the
+## Swallowtail's).
+static func charge_store(ms: MechState, f: Face) -> Array:
+	if f != null and not f.levels.is_empty():
+		return [f.level_store, maxi(1, int(Effects.STATUS.get(f.level_store, {}).get("step", 1)))]
+	return ["muster", maxi(1, int(Effects.muster_rule(ms.unit).get("value", 30)))]
 
 
 ## The use's effect: a shield's, a vent's or a buff's on the machines it lands on, or the hits of one
@@ -2787,8 +2880,8 @@ func _take_effect(use: Use) -> void:
 	var target = use.target
 	var second = use.second
 	var mech_index := use.index
-	if f.kind != Face.Kind.BLANK and not f.is_weapon():
-		_feed_rage(ms, f)   # a shield, a vent or equipment feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November)
+	if f.is_equipment():
+		_feed_rage(ms, f)   # a Buff or Debuff feeds every raging foe on the field, before it acts, so a Purge clears its own feed (3 November; equipment alone since 1 December)
 	_holding_returns = true
 	_killer = ms
 	match f.kind:
@@ -2809,16 +2902,16 @@ func _take_effect(use: Use) -> void:
 				if f.cools_all or f.vents > 0:
 					var cooled := w.heat if f.cools_all else mini(w.heat, f.vents)
 					w.heat -= cooled
-					log.append("%s cools %s by %d" % [ms.unit.display_name, w.unit.display_name, cooled])
+					log.append(Templates.say("log.cools", {"by": ms.unit.display_name, "target": w.unit.display_name, "n": cooled}))
 				_gain_shield(w, amount)
-				log.append("%s shields %s for %d" % [ms.unit.display_name, w.unit.display_name, amount])
+				log.append(Templates.say("log.shields", {"by": ms.unit.display_name, "target": w.unit.display_name, "n": amount}))
 				if w != ms:
 					_shield_granted(ms, w, amount)
 				_cleanse_with(ms, w, f)
 		Face.Kind.VENT:
 			var who: MechState = target if target is MechState else ms
 			who.heat = maxi(0, who.heat - f.power)
-			log.append("%s vents %s by %d" % [ms.unit.display_name, who.unit.display_name, f.power])
+			log.append(Templates.say("log.vents", {"by": ms.unit.display_name, "target": who.unit.display_name, "n": f.power}))
 			_cleanse_with(ms, who, f)
 		Face.Kind.BUFF:
 			# Equipment that grants a status for the round (or more): the pipeline reads it
@@ -2833,19 +2926,19 @@ func _take_effect(use: Use) -> void:
 				# "It's a roll, it should follow roll rules, like everything that rolls"), and it acts
 				# again.
 				_act_again(who)
-				log.append("%s rallies %s: its die rolls again, and it acts again" % [ms.unit.display_name, who.unit.display_name])
+				log.append(Templates.say("log.rallies", {"by": ms.unit.display_name, "target": who.unit.display_name}))
 			elif f.turns_die:
 				# The Changeover (the Clydesdale's, Ryan, 11 November): its die turns to its other
 				# battery, which stays up from fight to fight; Rapid's free roll lands on it below.
 				if Effects.folds_die(ms.unit) > 0:
 					var raised := Effects.turn_die(ms.unit)
-					log.append("%s changes over: its %s battery is up" % [ms.unit.display_name, "second" if raised else "first"])
+					log.append(Templates.say("log.battery_second" if raised else "log.battery_first", {"name": ms.unit.display_name}))
 			elif f.team_rerolls > 0 and not (f.action_price > 0 and who != ms):
 				# A reroll for the team (the Reveille Horn, the Immelmann Booster's own use; Ryan, 15
 				# November, in the place of the Rallied buff: "This doesn't need to be a temporary buff
 				# or a keyword"; "allow it" past the round's two): given at once, no status and no chip.
 				rerolls_left += f.team_rerolls
-				log.append("%s: the team gains %s" % [ms.unit.display_name, "a reroll" if f.team_rerolls == 1 else "%d rerolls" % f.team_rerolls])
+				log.append(Templates.say("log.team_rerolls", {"name": ms.unit.display_name, "n": f.team_rerolls}))
 			elif f.action_price > 0 and who != ms:
 				# The Immelmann Booster's ally use (the Giant Petrel's, Ryan's go of 21 October; built
 				# 30 October): on an ally whose die is spent, the team's rerolls pay its price, banked
@@ -2854,7 +2947,7 @@ func _take_effect(use: Use) -> void:
 				# so no turn is traded for the ally's.
 				rerolls_left -= f.action_price
 				_act_again(who)
-				log.append("%s pays %d reroll%s: %s's die rolls again, and it acts again" % [ms.unit.display_name, f.action_price, "" if f.action_price == 1 else "s", who.unit.display_name])
+				log.append(Templates.say("log.pays_rerolls", {"name": ms.unit.display_name, "n": f.action_price, "target": who.unit.display_name}))
 			else:
 				var until := round + f.buff_rounds - 1
 				var src := "buff:" + f.component if not f.component.is_empty() else "buff"
@@ -2870,8 +2963,8 @@ func _take_effect(use: Use) -> void:
 				var grants := f.buff_stacks
 				if not f.spends.is_empty():
 					grants = Effects.spend_stacks(ms.unit, f.spends, f.spends_up_to)
-					var spent_name := str(Effects.STATUS.get(f.spends, {}).get("name", f.spends))
-					log.append("%s consumes %d %s: %d left" % [ms.unit.display_name, grants, spent_name, Effects.stacks_of(ms.unit, f.spends)])
+					var spent_name := str(Effects.status_name(f.spends))
+					log.append(Templates.say("log.consumes", {"name": ms.unit.display_name, "n": grants, "status": spent_name, "left": Effects.stacks_of(ms.unit, f.spends)}))
 				elif f.passes_heat:
 					grants = _pass_heat(ms, who, f)
 				for w in whom:
@@ -2886,7 +2979,7 @@ func _take_effect(use: Use) -> void:
 						# already it carries its Phased through the round after, and only its own
 						# entry or a Phased ally's lays it there: no other reaches it (`whom`).
 						if Effects.grant_buff(w.unit, "phasing", 1, src, round) != null:
-							log.append("%s buffs %s: Phased as the round ends, if it stands" % [ms.unit.display_name, w.unit.display_name])
+							log.append(Templates.say("log.phasing", {"target": w.unit.display_name, "status": str(Effects.status_name("phasing")), "phased": str(Effects.status_name("phased"))}))
 						_lay_in_front(ms, w, f)
 						continue
 					var stacks := _stacks_from(ms, f.buff_status, grants)
@@ -2895,16 +2988,16 @@ func _take_effect(use: Use) -> void:
 					var m := Effects.grant_buff(w.unit, f.buff_status, stacks, src, until)
 					if m == null:
 						continue
-					log.append("%s buffs %s: %s ×%d%s" % [ms.unit.display_name, w.unit.display_name, m.name, stacks, "" if f.buff_rounds == 1 else " for %d rounds" % f.buff_rounds])
+					log.append(Templates.say("log.gains", {"target": w.unit.display_name, "n": stacks, "status": m.name}) if f.buff_rounds == 1 else Templates.say("log.gains_rounds", {"target": w.unit.display_name, "n": stacks, "status": m.name, "rounds": f.buff_rounds}))
 					_lay_in_front(ms, w, f)
 					if f.buff_status == "barrier" and w.alive():
-						_fired(w, Effects.fire(w.unit, "on_barrier"), "as it gains a Barrier")   # the Wild Boar's Juggernaut Drive
+						_fired(w, Effects.fire(w.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))   # the Wild Boar's Juggernaut Drive
 					# The Reheat Uplink's roll (the Giant Petrel's, Ryan's go of 21 October; built 30
 					# October): the die of the machine it lands on rolls again, never onto the entry
 					# showing; a spent die rolls nothing.
 					if f.rolls_target and w.alive() and not w.assigned:
 						_roll_again(w)
-						log.append("%s's die rolls again" % w.unit.display_name)
+						log.append(Templates.say("log.rolls_again", {"name": w.unit.display_name}))
 			_cleanse_with(ms, who, f)
 			# The Puffin's pull: equipment spent on an ally takes some of its heat onto the spender,
 			# once for each ally it lands on; the piece that passes heat pulls none, its heat going the
@@ -2921,9 +3014,9 @@ func _take_effect(use: Use) -> void:
 			if f.disrupts_attackers:
 				var aiming: Array = acting_on(who).filter(func(foe: Foe) -> bool: return reaches(ms, foe))
 				if aiming.is_empty():
-					log.append("%s: no foe aims at %s" % [ms.unit.display_name, who.unit.display_name])
+					log.append(Templates.say("log.disrupt_none", {"by": ms.unit.display_name, "target": who.unit.display_name}))
 				else:
-					log.append("%s disrupts the foes aiming at %s" % [ms.unit.display_name, who.unit.display_name])
+					log.append(Templates.say("log.disrupt_guard", {"by": ms.unit.display_name, "target": who.unit.display_name}))
 					_disrupt(aiming)
 			# What the buff lays on its own spender beside its grant (the Aile Assaulter's Empowered,
 			# Ryan, 19 November: "Gain 1 Empowered"), once it has landed.
@@ -2931,7 +3024,9 @@ func _take_effect(use: Use) -> void:
 				_self_grants(ms, f, 0)
 		Face.Kind.ATTACK:
 			var kills_before := team_kills   # the use's kills are counted at its death check (is_kill)
-			if target != null:
+			if f.lights:
+				_lay_lights(use)   # its hits wait for the round's end (_burst_lights)
+			elif target != null:
 				# A Mine laid, the gather, the detonation and the Swap land in the rider phase,
 				# before the death check, on a target the hit felled too (_spend_at).
 				_spend_at(mech_index, ms, f, target, second)
@@ -2953,51 +3048,8 @@ func _resolve(use: Use) -> void:
 	var once := use.once
 	var shape := use.shape
 	var used_index := use.at
-	if f.kind == Face.Kind.ATTACK:
-		# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
-		# Supercooled, which rode it as its keywords (Effects.effective_face); a salvo is one
-		# fire, and equipment spends nothing.
-		if f.is_weapon():
-			_spend_primers(ms)
-		_after_kills(ms, killed)
-		# The Spindrift Salvo's kill rider (the Giant Petrel's, Ryan's go of 21 October; built 30
-		# October): a spend that kills gives the team its rerolls this round, banked if unspent.
-		if f.kill_rerolls > 0 and killed > 0:
-			rerolls_left += f.kill_rerolls
-			log.append("%s: the kill brings the team %d reroll%s" % [ms.unit.display_name, f.kill_rerolls, "" if f.kill_rerolls == 1 else "s"])
-		# What the spend lays on its own spender (the Storm Petrel's lure and its branches, 17
-		# November: Hardened for each foe it reached, Charged): after the primers, so a weapon
-		# that grants Charged never spends the stack it has just laid.
-		if not f.self_statuses.is_empty() and target is Foe and ms.alive():
-			_self_grants(ms, f, _reached_last)
-		# A weapon's use takes the machine's Spun Up whole, equipment leaving it (Ryan, 26 October:
-		# "Spun up only interacts with damage"), unless a use that kills keeps it where a branch says
-		# so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill: Restore Spun Up
-		# if consumed").
-		if f.is_weapon() and Effects.has(ms.unit, "spun_up"):
-			if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
-				log.append("%s: the kill restores its Spun Up" % ms.unit.display_name)
-			elif Effects.remove(ms.unit, "spun_up"):
-				log.append("%s: its Spun Up is spent" % ms.unit.display_name)
-		if f.is_weapon() and Effects.remove(ms.unit, "juggernaut"):
-			log.append("%s: its Juggernaut Drive is spent" % ms.unit.display_name)
-		# What waits on the next weapon fired goes with it, every strike of its spend having had it
-		# (Ryan, 19 November: "Next weapon fired. Applies to the whole spend"): the Aile Booster's
-		# buffs and the Parry's return.
-		if f.is_weapon():
-			for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
-				if Effects.remove(ms.unit, id):
-					log.append("%s: its %s is spent" % [ms.unit.display_name, str(Effects.STATUS[id]["name"])])
-		# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
-		# spends that carry its rider, his answer that day): every weapon and equipment spent at a
-		# foe takes its next form up, a Rapid second spend riding the form after.
-		if target != null and ms.alive():
-			_turn_offhand(ms)
-		# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
-		# November): once the use is done, to its target still standing; a target the use felled
-		# leaves it where it was.
-		if target is Foe and ms.alive():
-			_move_drone(ms, f, target)
+	if f.kind == Face.Kind.ATTACK and not f.lights:
+		_attack_resolve(ms, f, target, killed)   # the lights' hits and their Resolve wait for the round's end (_burst_lights)
 	_holding_returns = false
 	_killer = null
 	_release_returns()   # the spend is done with the field: what its kills bring back stands now
@@ -3011,21 +3063,21 @@ func _resolve(use: Use) -> void:
 	if not f.holds_all.is_empty() and Effects.ROUND_HOLDERS.has(f.holds_all):
 		var flare: Dictionary = Effects.STATUS[str(Effects.ROUND_HOLDERS[f.holds_all])]
 		Effects.grant_for_rounds(ms.unit, flare, "self", round)
-		log.append("%s gains %s: no %s decays this round" % [ms.unit.display_name, str(flare["name"]), str(Effects.STATUS.get(f.holds_all, {}).get("name", f.holds_all))])
+		log.append(Templates.say("log.holds_all", {"name": ms.unit.display_name, "status": Effects.status_name(str(Effects.ROUND_HOLDERS[f.holds_all])), "held": Effects.status_name(f.holds_all)}))
 	# The brace (Ryan, 12 October; the Breaching Plow's in place of the Glacis): spending the
 	# entry Armours its owner until its side's next turn begins, so the plate stands behind the
 	# charge through the enemy's turn and goes as the next round opens.
 	if f.braces > 0 and ms.alive():
 		var bm := Effects.grant_buff(ms.unit, "braced", f.braces, "brace:" + f.component, round)
 		if bm != null:
-			log.append("%s braces: %s ×%d" % [ms.unit.display_name, bm.name, f.braces])
+			log.append(Templates.say("log.gains", {"target": ms.unit.display_name, "n": f.braces, "status": bm.name}))
 	# The Stoker's fire on its own firer (the stock pass's landing, 22 October): spending it
 	# sets its machine Ablating, the stacks it prints, after the blow. Since Ablate took Burn's
 	# place (15 November) that is a point a stack off its own shield, then its hull, as its turn
 	# ends, where it was heat: a price, and fuel for no machine. A cleanse lifts it.
 	if f.self_ablate > 0 and ms.alive():
-		Effects.stack(ms.unit, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "self:" + f.component, f.self_ablate, Effects.status_decay(Effects.STATUS["ablating_mech"]))
-		log.append("%s: its own fire, %s ×%d" % [ms.unit.display_name, Effects.STATUS["ablating_mech"]["name"], f.self_ablate])
+		Effects.stack(ms.unit, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "self:" + f.component, f.self_ablate)
+		log.append(Templates.say("log.gains", {"target": ms.unit.display_name, "n": f.self_ablate, "status": str(Effects.status_name("ablating_mech"))}))
 	Effects.mark_once(ms.unit, once)
 	_shift_form(ms, f, target)
 	if f.kind != Face.Kind.BLANK:
@@ -3053,9 +3105,70 @@ func _resolve(use: Use) -> void:
 	var fired_off := ms.ray_from >= 0 and raw.component == Effects.reboot_piece(ms.unit)
 	ms.ray_from = -1
 	if fired_off and ms.alive() and not ms.rebooting:
-		_reboot_now(ms, "its %s has fired" % _piece_name(ms, raw.component))
+		_reboot_now(ms, Templates.say("log.reboot_fired", {"piece": _piece_name(ms, raw.component)}))
 	for m in mechs:
 		_rage_cooled(m)
+
+
+## A weapon's or a debuff's Resolve once its hits are done: the primers it spends, its kills and the
+## reroll they bring, what it lays on its own machine, what a weapon's use takes (Spun Up, the
+## Juggernaut Drive, what waits on the next weapon), the offhand's turn and the Enforcer's move. The
+## lights split it: the shot spends as it fires, and the burst's kills bring theirs as the round ends.
+func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
+	# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
+	# Supercooled, which rode it as its keywords (Effects.effective_face); a salvo is one
+	# fire, and equipment spends nothing.
+	if f.is_weapon():
+		_spend_primers(ms)
+	_kills_bring(ms, f, killed)
+	# What the spend lays on its own spender (the Storm Petrel's lure and its branches, 17
+	# November: Hardened for each foe it reached, Charged): after the primers, so a weapon
+	# that grants Charged never spends the stack it has just laid.
+	if not f.self_statuses.is_empty() and target is Foe and ms.alive():
+		_self_grants(ms, f, _reached_last)
+	_spend_with_weapon(ms, f, killed)
+	# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
+	# spends that carry its rider, his answer that day): every weapon and equipment spent at a
+	# foe takes its next form up, a Rapid second spend riding the form after.
+	if target != null and ms.alive():
+		_turn_offhand(ms)
+	# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
+	# November): once the use is done, to its target still standing; a target the use felled
+	# leaves it where it was.
+	if target is Foe and ms.alive():
+		_move_drone(ms, f, target)
+
+
+## What a use's kills bring its machine (_after_kills: the muster, the round's kill, on_kill) and the
+## team (the Spindrift Salvo's kill rider, the Giant Petrel's, Ryan's go of 21 October; built 30
+## October: a spend that kills gives the team its rerolls this round, banked if unspent).
+func _kills_bring(ms: MechState, f: Face, killed: int) -> void:
+	_after_kills(ms, killed)
+	if f.kill_rerolls > 0 and killed > 0:
+		rerolls_left += f.kill_rerolls
+		log.append(Templates.say("log.kill_rerolls", {"name": ms.unit.display_name, "n": f.kill_rerolls}))
+
+
+## What a weapon's use takes from its machine, whatever it hit: its Spun Up whole, equipment leaving
+## it (Ryan, 26 October: "Spun up only interacts with damage"), unless a use that kills keeps it
+## where a branch says so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill:
+## Restore Spun Up if consumed"); the Juggernaut Drive; and what waits on the next weapon fired,
+## every strike of its spend having had it (Ryan, 19 November: "Next weapon fired. Applies to the
+## whole spend"): the Aile Booster's buffs and the Parry's return. The lights' shot takes them as it
+## fires, carrying them to the burst (_lay_lights).
+func _spend_with_weapon(ms: MechState, f: Face, killed: int) -> void:
+	if not f.is_weapon():
+		return
+	if Effects.has(ms.unit, "spun_up"):
+		if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
+			log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
+		elif Effects.remove(ms.unit, "spun_up"):
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
+	if Effects.remove(ms.unit, "juggernaut"):
+		log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("juggernaut"))}))
+	for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
+		if Effects.remove(ms.unit, id):
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
 
 
 ## The die after the use: a cooldown or Rapid's own dark, Rapid's or Instant's roll and the machine
@@ -3085,15 +3198,15 @@ func _after_use(use: Use) -> void:
 	# Fury, its heat). A stepping die never rolls (Ryan, 26 November: the spin "fights against the rest
 	# of the machine"), so its Instant steps, and the Negentropy Spinner moves it by its count in place
 	# of the step. A fight already won, or a machine its own spend wrecked, rolls nothing.
-	if f.acts_again() and ms.alive() and not ms.rebooting and not (field_foes().is_empty() and reinforcements.is_empty()):
+	if f.acts_again() and ms.alive() and not ms.rebooting and not field_foes().is_empty():
 		var instant := f.has(Face.Keyword.INSTANT)
 		_act_again(ms, instant, advance)
-		var how := "rapid, rolls again"
 		if instant and advance >= 0 and Effects.steps_die(ms.unit):
-			how = "the cylinder advances %d" % maxi(1, advance)
-		elif instant:
-			how = "instant, steps on" if Effects.steps_die(ms.unit) else "instant, rolls again"
-		log.append("%s: %s" % [ms.unit.display_name, how])
+			log.append(Templates.say("log.cylinder", {"name": ms.unit.display_name, "n": maxi(1, advance)}))
+		elif instant and Effects.steps_die(ms.unit):
+			log.append(Templates.say("log.steps_on", {"name": ms.unit.display_name}))
+		else:
+			log.append(Templates.say("log.rolls_again", {"name": ms.unit.display_name}))
 	# Two things a round (the Needletail's Quick-turn Avionics Relay, Ryan, 11 November; rewritten
 	# on 18 November: "just to send the 'unlit' kinds onto cooldown. There's no special cases or
 	# states then"): a spend of a weapon sends every weapon on its die onto cooldown for the rest
@@ -3105,17 +3218,16 @@ func _after_use(use: Use) -> void:
 		for at in range(ms.die.faces.size()):
 			if _turn_kind(ms, ms.die.faces[at]) == spent_kind:
 				Effects.disable_entry(ms.unit, at, "cooldown", round)
-		if not turn.is_empty() and not (field_foes().is_empty() and reinforcements.is_empty()):
+		if not turn.is_empty() and not field_foes().is_empty():
 			var lit: Array[int] = []
 			for at in turn:
 				if not Effects.is_entry_disabled(ms.unit, at):
 					lit.append(at)   # still lit once the spend is done
 			if not lit.is_empty():
 				_turn_die(ms, lit)
-				log.append("%s: a quick turn, and it acts again" % ms.unit.display_name)
+				log.append(Templates.say("log.quick_turn", {"name": ms.unit.display_name}))
 	# The fight ends the moment it is decided (Ryan, 22 September): the last foe down, or
 	# the last machine burnt out by its own heat, and nobody waits for End turn.
-	_refresh_allies()
 	_keep_ally_picks()   # a pick among the foes' own whose foe the spend felled draws again, and the stuns' freed read follows
 	_check_outcome()
 
@@ -3132,7 +3244,6 @@ func end_round() -> int:
 	# No reinforcement phase (Ryan, 6 November: "Cut"): a pack is what its grid holds, so a kill's
 	# slot stays empty unless a split, a summon or a part regrowing in its corpse's place fills it.
 	_refresh_guards()
-	_refresh_allies()
 	_check_outcome()
 	if outcome == Outcome.NONE:
 		state = State.ROUND_START
@@ -3158,15 +3269,17 @@ func field_holds(whom = null) -> Array:
 	return out
 
 
-## The round's end, once the enemy's turn is done and the fight undecided: the machines'
-## once-a-round notes go, a machine whose own attack killed fires what its passive grants for
-## it, and the parts due grow back. Nothing halves or ticks here since 16 November: each does
+## The round's end, once the enemy's turn is done and the fight undecided: the webs burst, the
+## Enforcers strike (Peacekeeper II), the machines' once-a-round notes go, a machine whose own
+## attack killed fires what its passive grants for it, and the parts due grow back. Nothing halves or ticks here since 16 November: each does
 ## at its carrier's turn start or end. The fight's own (end_round, which then refreshes its cores' guards
 ## and its machines' allies and reads the outcome) and the round preview's copy (preview_round)
 ## both run it, so the preview's round ends as the round will.
 func _finish_round() -> void:
 	_round_over = true
 	_burst_webs()
+	_burst_lights()   # after the webs, so a web on a Sprite the lights kill still catches its neighbour
+	_enforcers_round_end()   # after the lights, the replay's last beat their burst and the Enforcers' spark after it
 	_tick_mechs()
 	_round_kills()
 	_regrow_parts()
@@ -3192,7 +3305,7 @@ func _transform_gas() -> void:
 		for i in range(n):
 			var pool := gas_pool(foe)
 			if pool.is_empty():
-				log.append("%s's Volatile Gas has nothing it may become" % foe.display_name)
+				log.append(Templates.say("log.gas_nothing", {"name": foe.display_name, "gas": ContentDB.load_default().term_name("volatile_gas")}))
 				break
 			_gas_becomes(foe, pool[rng.randi_range(0, pool.size() - 1)])
 	_clear_dead()   # a needle it became may fire its bolt: the dead cleared before the round's outcome is read
@@ -3218,7 +3331,7 @@ func gas_pool(foe: Foe) -> Array[String]:
 		if immune_keys.has(sid) and foe.immune_to(str(immune_keys[sid])):
 			continue
 		if sid == "suppressed":
-			if _suppressed_through(foe, round + 1):
+			if suppressed_through(foe, round + 1):
 				continue
 		elif Effects.counts_once(sid) and Effects.has(foe, sid):
 			continue   # one it carries that never stacks would gain nothing (_lay)
@@ -3252,18 +3365,17 @@ func _paradoxer(foe: Foe) -> MechState:
 ## Stacks of Paradox landing on a Sprite (_lay's, from its meter's feed, _foe_gained_status, or laid
 ## as themselves, the gas's draw): the meter's, whose machine is in the fight and reaches the Sprite
 ## (_paradoxer), and at Paradox's own count every stack is consumed and it is Suppressed, a stun laid
-## as any (_lay) whose Suppressed adds none (the rules, Paradox: "The Suppressed a Paradox causes
-## adds none"). Returns the stacks laid.
+## as any (_lay), which feeds no Paradox as no Suppressed does (the Pocket Paradox: "other than
+## Paradox or Suppressed"). Returns the stacks laid.
 func _lay_paradox(foe: Foe, n: int, through_ward: bool) -> int:
 	var baboon := _paradoxer(foe)
-	if baboon == null or Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", n, Effects.DECAY_NONE, -1, through_ward) == null:
+	if baboon == null or Effects.stack(foe, Effects.STATUS["paradox"], Effects.SKIRMISH, "mech", n, Effects.DECAY_OWN, -1, through_ward) == null:
 		return 0
 	if Effects.stacks_of(foe, "paradox") >= Effects.paradox(baboon.unit)[1]:
 		Effects.remove(foe, "paradox")
-		log.append("%s got trapped in a paradox! (%s)" % [foe.display_name, baboon.unit.display_name])
+		log.append(Templates.say("log.paradox", {"name": foe.display_name, "by": baboon.unit.display_name, "status": str(Effects.status_name("paradox"))}))
 		var stun := Lays.new()
 		stun.through_ward = through_ward
-		stun.counted = false
 		_lay(foe, "suppressed", 1, stun)
 		_close_lays(stun)
 	return n
@@ -3275,10 +3387,11 @@ func _gas_becomes(foe: Foe, sid: String) -> void:
 	var whose := ""
 	var needler := needler_of(sid)
 	if needler != null:
-		whose = " (%s's)" % needler.unit.display_name
+		whose = needler.unit.display_name
 	elif sid == "paradox" and _paradoxer(foe) != null:
-		whose = " (%s's)" % _paradoxer(foe).unit.display_name
-	log.append("%s's Volatile Gas becomes %s%s" % [foe.display_name, str(Effects.STATUS[sid]["name"]), whose])   # said whether it lands or a Ward or a Numbed takes it (Ryan, 29 November: "it just needs to be called out")
+		whose = _paradoxer(foe).unit.display_name
+	var gas := {"name": foe.display_name, "gas": ContentDB.load_default().term_name("volatile_gas"), "status": str(Effects.status_name(sid)), "by": whose}
+	log.append(Templates.say("log.gas_becomes", gas) if whose.is_empty() else Templates.say("log.gas_becomes_whose", gas))   # said whether it lands or a Ward or a Numbed takes it (Ryan, 29 November: "it just needs to be called out")
 	_lay(foe, sid, 1, lays)
 	_close_lays(lays)
 
@@ -3298,7 +3411,7 @@ func _round_kills() -> void:
 		var got := Effects.fire(ms.unit, "on_round_kill")
 		var parts := _apply(ms, got)
 		if not parts.is_empty():
-			log.append("%s: as the round ends, after its kill, %s" % [ms.unit.display_name, ", ".join(_with_counts(ms, parts, got))])
+			_log_change(ms.unit.display_name, ", ".join(_with_counts(ms, parts, got)), Templates.say("log.round_end_kill"))
 
 
 ## The end of the player's turn (Ryan, 11 October): heat over the maximum burns hull now,
@@ -3306,7 +3419,7 @@ func _round_kills() -> void:
 ## volatile bite. A machine it wrecks is gone before the enemy strikes, and a fight it
 ## decides ends here. A machine's Ablating takes its points just before it (15 November; as
 ## heat, 13 October), the shield first, so a cleanse took it off in the turn the player had.
-## END TURN's (a withdrawal shared it until the long wall brief, 3.5).
+## END TURN's.
 func _end_player_turn() -> void:
 	overheats.clear()
 	ablations.clear()
@@ -3326,7 +3439,6 @@ func _end_player_turn() -> void:
 		if not paused(ms):
 			Effects.halve_buffs(ms.unit, field_holds(ms))
 			Effects.entries_relight(ms.unit, round)   # a dark entry whose rounds are done lights as its machine's turn ends: a cooldown, a jam, Rapid's switch-off
-	_refresh_allies()
 	_keep_ally_picks()   # the turn's end is the player's: a pick its burns felled draws again before the foes' turn holds them
 	_check_outcome()
 
@@ -3387,7 +3499,7 @@ func _enemy_turn() -> void:
 			if f.alive() and Effects.has(f, "approach"):
 				Effects.spend_stacks(f, "approach", 1)
 				if not Effects.has(f, "approach"):
-					log.append("%s's Approach is done: its locked move is open" % f.display_name)
+					log.append(Templates.say("log.approach_done", {"name": f.display_name, "status": str(Effects.status_name("approach"))}))
 			# A move that landed names its follow-up for next round (30 October); one lost to a
 			# Suppress or turned by a Disrupt names nothing, so either answer breaks the pair.
 			if f.alive() and f.action.has("then"):
@@ -3406,9 +3518,9 @@ func _enemy_turn() -> void:
 		var tick := Effects.tick(f)   # a Phased foe's as any other's: what it carries is its own, and may fell it
 		var share := int(tick.get("share", 0))
 		if int(tick["hp"]) - share > 0:
-			log.append("%s is ablating: -%d" % [f.display_name, int(tick["hp"]) - share])
+			_log_change(f.display_name, Templates.say("log.hp_loss", {"n": int(tick["hp"]) - share}), str(Effects.status_name("ablating")))
 		if share > 0:
-			log.append("vitriol eats %s for %d" % [f.display_name, share])
+			_log_change(f.display_name, Templates.say("log.hp_loss", {"n": share}), str(Effects.status_name("vitriol")))
 		if int(tick["hp"]) > 0:
 			f.hp -= int(tick["hp"])
 			if not f.alive():
@@ -3417,7 +3529,7 @@ func _enemy_turn() -> void:
 		if regrow > 0 and f.hp < f.hp_max:
 			var before := f.hp
 			f.hp = mini(f.hp_max, f.hp + regrow)
-			log.append("%s regenerates %d" % [f.display_name, f.hp - before])
+			_log_change(f.display_name, Templates.say("log.hp_gain", {"n": f.hp - before}), str(Effects.status_name("regenerating")))
 		# Its Empowered halves, its own turn over (16 November: a machine's at END TURN, a foe's
 		# here, where it halved as the round ended until then): a rally stands whole on the next
 		# blow of a foe that had acted before it landed. Essence Flare holds it while it stands.
@@ -3433,8 +3545,8 @@ func _enemy_turn() -> void:
 			f.recovering = false
 			var r := f.stun_resist()
 			if r > 0:
-				Effects.stack(f, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", r, Effects.DECAY_NONE)
-				log.append("%s recovers: Numbed ×%d" % [f.display_name, Effects.stacks_of(f, "numbed")])
+				Effects.stack(f, Effects.STATUS["numbed"], Effects.SKIRMISH, "mech", r)
+				log.append(Templates.say("log.recovers", {"name": f.display_name, "status": str(Effects.status_name("numbed")), "n": Effects.stacks_of(f, "numbed")}))
 		if skip:
 			# The Suppress is spent with the turn it cost (his four places: "Its turn End: ...
 			# Suppressed"): the foe has had its turn, so a stun that reaches it later this turn
@@ -3488,10 +3600,10 @@ func _foe_turn(f: Foe) -> void:
 	if f.climbing():
 		# It climbs (Foe.climbs): out of the dice's reach as it leaves the ground, landing nothing
 		# this turn; the next, its move holds (_choose_foe_action) and hits, and it comes down.
-		Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
+		Effects.stack(f, Effects.STATUS["aloft"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 		turn_specials.append({"foe": f, "name": str(f.action.get("name", "")), "kind": "climb", "seq": _seq})
 		_seq += 1
-		log.append("%s climbs out of reach" % f.display_name)
+		log.append(Templates.say("log.climbs", {"name": f.display_name}))
 		return
 	var dives := Foe.climbs(f.action) and Effects.has(f, "aloft")
 	if f.uses_count():
@@ -3518,13 +3630,13 @@ func _foe_turn(f: Foe) -> void:
 			_strike(f, m)
 		swung = true
 	elif t == null:
-		log.append("%s has no machine to strike" % f.display_name)   # nobody to strike: a blow has nowhere to land
+		log.append(Templates.say("log.no_frame", {"name": f.display_name}))   # nobody to strike: a blow has nowhere to land
 	else:
 		_strike(f, t)
 		swung = true
 	if dives and swung:
 		Effects.remove(f, "aloft")   # After Hit: it comes down, in reach again (Aloft's own line)
-		log.append("%s comes down" % f.display_name)
+		log.append(Templates.say("log.comes_down", {"name": f.display_name}))
 	# What the move does also (16 November: a move is a short list of steps), each in order
 	# once the first is done, on the move's own pick where it has a target: a step on its own
 	# side acts whoever stands, and one aimed at a machine that fell to the blow, or is out of
@@ -3539,7 +3651,7 @@ func _foe_turn(f: Foe) -> void:
 		# The blow spends the striker (the Bomb): it dies whole and never gets back up.
 		f.hp = 0
 		f.stays_down = true
-		log.append("%s bursts, and is gone" % f.display_name)
+		log.append(Templates.say("log.bursts", {"name": f.display_name}))
 	return
 
 
@@ -3561,7 +3673,7 @@ func _burst_webs() -> void:
 			continue
 		Effects.remove(f, "webbed")
 		var beside := web_catch(f)
-		log.append("%s's web bursts%s" % [f.display_name, "" if beside == null else ", catching %s" % beside.display_name])
+		log.append(Templates.say("log.web_bursts", {"name": f.display_name, "status": str(Effects.status_name("webbed"))}) if beside == null else Templates.say("log.web_bursts_catch", {"name": f.display_name, "status": str(Effects.status_name("webbed")), "other": beside.display_name}))
 		var lays := Lays.new()
 		_lay(f, "suppressed", 1, lays)
 		if beside != null:
@@ -3644,7 +3756,7 @@ func _strike(f: Foe, t: MechState) -> void:
 			var had := f.hp
 			f.hp = mini(f.hp_max, f.hp + dealt)
 			if f.hp > had:
-				log.append("%s drains %d" % [f.display_name, f.hp - had])
+				_log_change(f.display_name, Templates.say("log.hp_gain", {"n": f.hp - had}), ContentDB.load_default().term_name("drain"))
 		if f.has_keyword(f.action, "destroy") and t.alive() and int(ev["through"]) > 0 and turned_by(t, false).is_empty():
 			# Destroy (Ryan, 15 November: "a boss-level rider, that destroys the visible face if it
 			# damages hull at all"), its hit's own (After Hit): any of the blow on the hull, past
@@ -3657,6 +3769,7 @@ func _strike(f: Foe, t: MechState) -> void:
 		# needle), whose bolt may fell it before its next blow.
 		_struck_by(t, f)
 	_resolve_riders(f, t, landed)
+	_field_toll(f, t)
 
 
 ## A foe's move's Resolve on one machine (29 November): the riders its `landed` hits earned, felled
@@ -3670,37 +3783,37 @@ func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 	var by := turned_by(t)
 	if not by.is_empty():
 		if _rides(f):
-			log.append("%s's %s turns %s's riders away" % [t.unit.display_name, by, f.display_name])
+			log.append(Templates.say("log.riders_turned", {"target": t.unit.display_name, "by": by, "name": f.display_name}))
 		return
 	if f.has_keyword(f.action, "scorch"):
 		var ns := f.rider(f.action, "scorch") * landed
 		_fire_on(t, "scorched", ns, f)
-		log.append("%s scorches %s ×%d" % [f.display_name, t.unit.display_name, ns])
+		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": ns, "status": str(Effects.status_name("scorched"))}))
 	if f.has_keyword(f.action, "ablate"):
 		var nb := f.rider(f.action, "ablate") * landed
 		_fire_on(t, "ablating_mech", nb, f)
-		log.append("%s lays Ablating ×%d on %s" % [f.display_name, nb, t.unit.display_name])
+		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nb, "status": str(Effects.status_name("ablating_mech"))}))
 	# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
 	# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
 	# stack (_enemy_turn).
 	if Effects.stacks_of(f, "primed") > 0:
 		_fire_on(t, "ablating_mech", landed, f)
-		log.append("%s, primed, lays Ablating ×%d on %s" % [f.display_name, landed, t.unit.display_name])
+		log.append(Templates.say("log.gains_cause", {"target": t.unit.display_name, "n": landed, "status": str(Effects.status_name("ablating_mech")), "cause": Templates.say("log.whose", {"name": f.display_name, "piece": str(Effects.status_name("primed"))})}))
 	if f.has_keyword(f.action, "jam") and t.face_index >= 0:
 		# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
 		Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
-		log.append("%s jams %s's %s" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe()])
+		log.append(Templates.say("log.entry_gains", {"target": t.unit.display_name, "component": entry_word(t.unit, t.die.faces[t.face_index]), "status": ContentDB.load_default().term_name("jammed")}))
 	if f.has_keyword(f.action, "corrupt") and t.face_index >= 0:
 		# The entry the die shows is corrupted for the fight: it bites when spent.
 		Effects.corrupt_entry(t.unit, t.face_index, "foe:" + f.content_id, f.rider(f.action, "corrupt") * landed)
-		log.append("%s corrupts %s's %s (×%d)" % [f.display_name, t.unit.display_name, t.die.faces[t.face_index].describe(), Effects.corrupt_stacks(t.unit, t.face_index)])
+		log.append(Templates.say("log.entry_count", {"target": t.unit.display_name, "component": entry_word(t.unit, t.die.faces[t.face_index]), "status": str(Effects.status_name("corrupted")), "n": Effects.corrupt_stacks(t.unit, t.face_index)}))
 	if f.has_keyword(f.action, "brittle"):
 		# Brittle on the machine (15 November; the World Eater's pin, a crush until then): a
 		# point more on every blow it takes a stack, so the pack's blows after this move land
 		# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
 		var nc := f.rider(f.action, "brittle") * landed
 		_fire_on(t, "brittled_mech", nc, f)
-		log.append("%s lays Brittle ×%d on %s: every blow it takes lands harder" % [f.display_name, nc, t.unit.display_name])
+		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nc, "status": str(Effects.status_name("brittled_mech"))}))
 	if f.has_keyword(f.action, "expose") and not _any_exposed():
 		# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
 		# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
@@ -3727,7 +3840,7 @@ func _swap(first: Foe, second) -> void:
 	# A massive foe fills its column and stays: named by a Swap that carries a rider, nothing
 	# moves, and the rider lands all the same.
 	if first.is_massive() or (second is Foe and (second as Foe).is_massive()):
-		log.append("%s holds its ground: nothing trades places" % (first.display_name if first.is_massive() else (second as Foe).display_name))
+		log.append(Templates.say("log.holds_ground", {"name": first.display_name if first.is_massive() else (second as Foe).display_name}))
 		return
 	var from := Vector2i(first.rank, first.column)
 	var ours := _slot_contents(from)   # a twin slot's pair moves together, and a Mine with its foe
@@ -3737,12 +3850,12 @@ func _swap(first: Foe, second) -> void:
 		var theirs := _slot_contents(to)
 		_set_contents(to, ours)
 		_set_contents(from, theirs)
-		log.append("%s and %s trade places" % [first.display_name, other.display_name])
+		log.append(Templates.say("log.trade_places", {"name": first.display_name, "other": other.display_name}))
 	elif second is Vector2i:
 		var slot: Vector2i = second
 		_set_contents(from, [null, null])
 		_set_contents(slot, ours)
-		log.append("%s is moved to the %s rank" % [first.display_name, "front" if slot.x == 0 else "back"])
+		log.append(Templates.say("log.to_front" if slot.x == 0 else "log.to_back", {"name": first.display_name}))
 	_refresh_kin()
 	_refresh_guards()
 
@@ -3793,7 +3906,7 @@ func _set_slot(at: Vector2i, f: Foe) -> void:
 ## matter where it came from"); its abilities, its stores and a stack its passive keeps stay.
 func _purge(t: MechState, f: Foe, n: int = 1) -> void:
 	var touched := Effects.purge(t.unit, n)
-	log.append("%s purges %s ×%d%s" % [f.display_name, t.unit.display_name, n, ": " + ", ".join(touched) if not touched.is_empty() else ", and finds nothing to take"])
+	log.append(Templates.say("log.purge", {"by": f.display_name, "target": t.unit.display_name, "parts": ", ".join(touched)}) if not touched.is_empty() else Templates.say("log.purge_none", {"by": f.display_name, "target": t.unit.display_name}))
 
 
 ## The round ends for the machines, after the enemy has struck: their once-a-round notes go.
@@ -3830,7 +3943,7 @@ func _seal_heat() -> void:
 	for ms in live_mechs():
 		var h := 0 if paused(ms) else seal_heat(ms)
 		if h > 0:
-			log.append("%s runs sealed: +%d heat" % [ms.unit.display_name, h])
+			_log_change(ms.unit.display_name, Templates.say("log.heat_gain", {"n": h}), str(Effects.status_name("sealed")))
 			_add_heat(ms, h)
 
 
@@ -3847,11 +3960,11 @@ func _shift_form(ms: MechState, f: Face, target) -> void:
 	match form_change(ms, f, not (target is MechState) or target == ms):
 		"seal":
 			var seal := Effects.seal_form(ms.unit)
-			Effects.stack(ms.unit, Effects.STATUS["sealed"], Effects.SKIRMISH, "seal", 1, Effects.DECAY_NONE)
-			log.append("%s seals: armour +%d, its cooling stopped, +%d heat a turn" % [ms.unit.display_name, int(seal["armour"]), int(seal["heat"])])
+			Effects.stack(ms.unit, Effects.STATUS["sealed"], Effects.SKIRMISH, "seal", 1)
+			log.append(Templates.say("log.sealed", {"name": ms.unit.display_name, "status": str(Effects.status_name("sealed")), "armour": int(seal["armour"]), "heat": int(seal["heat"])}))
 		"open":
 			Effects.remove(ms.unit, "sealed")
-			log.append("%s opens" % ms.unit.display_name)
+			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("sealed"))}))
 
 
 ## What a spend does to its machine's form (_shift_form), read off the form as it stands: "seal"
@@ -3885,7 +3998,7 @@ func _ablate_mechs() -> void:
 		if regrow > 0 and ms.alive():
 			var mended := _gain_shield(ms, regrow)
 			if mended > 0:
-				log.append("%s regenerates %d shield" % [ms.unit.display_name, mended])
+				_log_change(ms.unit.display_name, Templates.say("log.shield_gain", {"n": mended}), str(Effects.status_name("regenerating")))
 
 
 ## The dooms a foe laid on the machines (the Reaper's Knell, the Augur's Omen; Ryan, 29 November:
@@ -3924,10 +4037,10 @@ func _ablate(ms: MechState, points: int) -> void:
 	ablations.append({"mech": mechs.find(ms), "points": points, "shield_lost": from_shield, "hull_lost": from_hull, "shield": ms.unit.shield, "hull": ms.unit.hull})
 	var bits: Array[String] = []
 	if from_shield > 0:
-		bits.append("shield -%d" % from_shield)
+		bits.append(Templates.say("log.shield_loss", {"n": from_shield}))
 	if from_hull > 0:
-		bits.append("hull -%d" % from_hull)
-	log.append("%s is ablating: %s" % [ms.unit.display_name, ", ".join(bits)])
+		bits.append(Templates.say("log.hull_loss", {"n": from_hull}))
+	_log_change(ms.unit.display_name, ", ".join(bits), str(Effects.status_name("ablating_mech")))
 	_note_break(ms)
 	if from_hull > 0 and ms.alive():
 		_hull_damaged(ms)
@@ -3944,8 +4057,8 @@ func _ablate(ms: MechState, points: int) -> void:
 ## Ward.
 func _expose_mech(f: Foe, t: MechState, said: String = "") -> void:
 	Effects.lay_timer(t.unit, Effects.STATUS["exposure_mech"], "foe:" + f.content_id)   # a stack goes as each of its turns starts
-	var lead := "%s exposes %s" % [f.display_name, t.unit.display_name] if said.is_empty() else "%s: %s, %s is Exposed" % [f.display_name, said, t.unit.display_name]
-	log.append("%s: its armour counts for nothing, and the next round's fire turns on it" % lead)
+	var exposed := str(Effects.status_name("exposure_mech"))
+	log.append(Templates.say("log.gains_one", {"target": t.unit.display_name, "status": exposed}) if said.is_empty() else Templates.say("log.move", {"name": f.display_name, "move": said, "result": Templates.say("log.gains_one", {"target": t.unit.display_name, "status": exposed})}))
 
 
 ## The machine that stands Exposed and `by` can pick (targetable_mechs), or null: one at a time
@@ -3994,17 +4107,12 @@ func expose_rider_lands(f: Foe) -> bool:
 func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
 	if not turned_by(t).is_empty():
 		return false
-	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS[id])) != null
-
-
-## Refused at every state: there is no withdrawal (can_withdraw, the long wall brief 3.5).
-func withdraw() -> bool:
-	return false
+	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n) != null
 
 
 # ---------------------------------------------------------------- resolution
 
-## A weapon's or a debuff's spend at a foe, the plain one (the salvo fires its own: _salvo). A forging machine's gun pays ammo first for the heat its own spend would
+## A weapon's or a debuff's spend at a foe (the salvo's among them, paying the magazine). A forging machine's gun pays ammo first for the heat its own spend would
 ## make (the Musk Ox's Desublimation Forge), a dry magazine firing nothing; then its hits (_hit);
 ## then, in the rider phase before the death check, on a target the hit felled too: the Mine its
 ## machine leaves on the target (_lay_mine, what the hits fired at it) and what the entry does
@@ -4015,10 +4123,10 @@ func _spend_at(mech_index: int, ms: MechState, f: Face, target: Foe, second = nu
 	var price := ammo_price_of(ms, f)
 	if price > 0:
 		if ms.ammo < price:
-			log.append("%s: the magazine is dry" % ms.unit.display_name)
+			log.append(Templates.say("log.no_ammo", {"name": ms.unit.display_name}))
 			return
 		if f.spends_magazine:
-			log.append("%s empties the magazine: %d ammo" % [ms.unit.display_name, price])
+			log.append(Templates.say("log.empties_magazine", {"name": ms.unit.display_name, "n": price}))
 		ms.ammo -= price
 		pays = Pays.AMMO
 	_zap_now = _pay_zap(ms, f)
@@ -4045,9 +4153,9 @@ func _drill(mech_index: int, ms: MechState, f: Face, target: Foe) -> void:
 	if rule.is_empty() or f.component != str(rule.get("piece", "")):
 		return
 	Effects.remove(ms.unit, "burrowed")
-	Effects.stack(ms.unit, Effects.STATUS["drill_out"], Effects.SKIRMISH, "burrow", 1, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["drill_out"], Effects.SKIRMISH, "burrow", 1)
 	if target == null or not target.alive():
-		log.append("%s comes up, its drill in the ground" % ms.unit.display_name)
+		log.append(Templates.say("log.drill_left", {"name": ms.unit.display_name}))
 		return
 	var tick := Effects.momentum_of(ms.unit, f)
 	var sid := str(tick["status"])
@@ -4057,11 +4165,11 @@ func _drill(mech_index: int, ms: MechState, f: Face, target: Foe) -> void:
 	_lay(target, sid, 1, lays)
 	var m: Effects.Modifier = lays.landed
 	if m == null:
-		log.append("%s comes up, its drill in the ground" % ms.unit.display_name)
+		log.append(Templates.say("log.drill_left", {"name": ms.unit.display_name}))
 		_close_lays(lays)   # what turned it away, told
 		return
 	m.effects = [{"blow": int(tick["blow"]), "drain": int(tick["drain"]), "lays": (tick["lays"] as Dictionary).duplicate(), "mech": mech_index}]   # a fresh array: the preview's copy shares the fight's
-	log.append("%s comes up and drills %s: %s" % [ms.unit.display_name, target.display_name, str(Effects.STATUS[sid]["name"])])
+	log.append(Templates.say("log.drills", {"name": ms.unit.display_name, "target": target.display_name, "status": str(Effects.status_name(sid))}))
 	_close_lays(lays)
 
 
@@ -4079,8 +4187,8 @@ func _drilled_hits(reached: Array) -> void:
 		var had := Effects.stacks_of(by.unit, "momentum")
 		if cap > 0 and had >= cap:
 			continue
-		Effects.stack(by.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", 1, Effects.DECAY_NONE)
-		log.append("the drill in %s gives %s a Momentum (%d)" % [foe.display_name, by.unit.display_name, Effects.stacks_of(by.unit, "momentum")])
+		Effects.stack(by.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", 1)
+		log.append(Templates.say("log.gains_cause", {"target": by.unit.display_name, "n": 1, "status": str(Effects.status_name("momentum")), "cause": Templates.say("log.drill_in", {"target": foe.display_name})}))
 
 
 ## The source a machine's Enforcer and its field carry, naming it (the White Rhino's; the drill's
@@ -4141,16 +4249,16 @@ func _move_drone(ms: MechState, f: Face, target: Foe) -> void:
 	if drone_of(ms) == target:
 		return
 	if Effects.turns_mark(target, "rhino_drone"):
-		log.append("%s's Ward keeps %s's Enforcer off" % [target.display_name, ms.unit.display_name])
+		log.append(Templates.say("log.ward_keeps_off", {"target": target.display_name, "status": str(Effects.status_name("ward")), "name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))}))
 		return
 	_recall_drone(ms)
 	var m := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, drone_source(ms))
 	if m == null:
 		return
 	m.stacks = 1
-	m.decay = Effects.DECAY_NONE
+	m.decay = Effects.status_decay(Effects.STATUS["rhino_drone"])
 	Effects.grant(target, m)
-	log.append("%s's Enforcer moves to %s" % [ms.unit.display_name, target.display_name])
+	log.append(Templates.say("log.drone_moves", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone")), "target": target.display_name}))
 
 
 ## Invert's lay (the White Rhino's Polarity Inversion Field): its target gains Inverted Polarity through
@@ -4164,7 +4272,7 @@ func _invert(ms: MechState, foe: Foe, n: int, lays: Lays) -> void:
 	if n <= 0 or not foe.alive():
 		return
 	if Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
-		log.append("%s's field cannot hold %s: one of them is Phased" % [ms.unit.display_name, foe.display_name])
+		log.append(Templates.say("log.field_cannot_hold", {"name": ms.unit.display_name, "target": foe.display_name, "status": str(Effects.status_name("phased"))}))
 		return
 	var was := lays.source
 	lays.source = invert_source(ms)
@@ -4172,9 +4280,74 @@ func _invert(ms: MechState, foe: Foe, n: int, lays: Lays) -> void:
 	lays.source = was
 	if lays.landed == null:
 		return   # turned away, told as the use's lays close
+	_dress_field(ms, lays.landed)
 	if foe.aims_at_one() and not foe.fresh and foe.target != ms and not is_out(ms, foe):
 		foe.target = ms
-		log.append("%s turns on %s" % [foe.display_name, ms.unit.display_name])
+		log.append(Templates.say("log.turns_on", {"name": foe.display_name, "target": ms.unit.display_name}))
+
+
+## A field takes its machine's Warden steps as it is laid or renewed (Ryan, 1 December): Warden I's toll
+## and Warden II's opening ride the field itself (Effects.field_toll_on, field_opens), so they stand
+## while it holds and go with it.
+func _dress_field(ms: MechState, m: Effects.Modifier) -> void:
+	var effs: Array = m.effects.filter(func(e) -> bool: return not (e is Dictionary and str(e.get("effect", "")) in ["field_toll", "open_field"]))
+	var toll := Effects.field_toll(ms.unit)
+	if toll > 0:
+		effs.append({"trigger": "static", "effect": "field_toll", "value": toll})
+	if Effects.opens_field(ms.unit):
+		effs.append({"trigger": "static", "effect": "open_field"})
+	m.effects = effs
+
+
+## Warden I's toll (Ryan, 1 December: "When an Inverted Sprite attacks, it loses 2 HP"; "Damage it
+## after"): a Sprite a field with a toll holds loses it once its attack on the field's machine has
+## landed and its Resolve is done, whatever the attack dealt, off its HP alone (the standard's "Lose N
+## HP", rule 39); a loss that fells it is read by the turn's death check.
+func _field_toll(f: Foe, t: MechState) -> void:
+	if not f.alive() or t == null or Effects.sealed_to(f) != t.unit.id:
+		return
+	var toll := Effects.field_toll_on(f)
+	if toll <= 0:
+		return
+	var before := f.hp
+	f.hp -= toll
+	log.append(Templates.say("log.change", {"name": f.display_name, "result": Templates.say("log.hp_loss", {"n": clampi(toll, 0, maxi(0, before))}), "cause": str(Effects.status_name("inverted_polarity"))}))
+
+
+## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1
+## Exposed"): as the round ends, each machine's Enforcer on a Sprite its machine reaches hits it for
+## the rule's number, a hit no use makes (its number alone, through the Sprite's Brittle, a Barrier and
+## its Armour: the standard's rule 40), then lays the rule's stacks of its status through the one
+## path at exactly that count, a Ward turning the mark and never the hit. A wrecked or Swallowed
+## machine's Enforcer does nothing. The round's preview runs it as the round will.
+func _enforcers_round_end() -> void:
+	var struck := false
+	enforcer_struck.clear()
+	for ms in mechs:
+		if not ms.alive() or is_swallowed(ms):
+			continue
+		var rule := Effects.enforcer_round_end(ms.unit)
+		if rule.is_empty():
+			continue
+		var foe := drone_of(ms)
+		if foe == null or not foe.alive() or not reaches(ms, foe):
+			continue
+		var n := int(rule.get("value", 0))
+		enforcer_struck.append(mechs.find(ms))
+		if n > 0:
+			var taken := _land_plain(foe, n, 0, "")
+			log.append(Templates.say("log.hit", {"by": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))}), "target": foe.display_name, "n": n, "result": Templates.say("log.hp_loss", {"n": taken})}))
+			struck = true
+		var sid := str(rule.get("status", ""))
+		var stacks := int(rule.get("stacks", 0))
+		if Effects.STATUS.has(sid) and stacks > 0:
+			var lays := Lays.new()
+			lays.by = "%s's Enforcer" % ms.unit.display_name
+			lays.exact = true
+			_lay(foe, sid, stacks, lays)
+			_close_lays(lays)
+	if struck:
+		_clear_dead()   # a Sprite its hit felled goes before the round's outcome is read
 
 
 ## The Polarity Inversion Field's Resolve (Ryan, 27 November: "suppress the drone's target"): the
@@ -4187,7 +4360,7 @@ func _drone_suppress(ms: MechState) -> void:
 		return
 	var lays := Lays.new()
 	if _lay(foe, "suppressed", 1, lays) > 0:
-		log.append("%s's Enforcer suppresses %s" % [ms.unit.display_name, foe.display_name])
+		log.append(Templates.say("log.gains_one_cause", {"target": foe.display_name, "status": str(Effects.status_name("suppressed")), "cause": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))})}))
 	_close_lays(lays)
 
 
@@ -4206,20 +4379,20 @@ func _break_fields() -> void:
 				var before := foe.modifiers.size()
 				foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not ((m.id == "inverted_polarity" and m.source == held) or (m.id == "rhino_drone" and m.source == drone)))
 				if foe.modifiers.size() < before:
-					log.append("%s is wrecked: %s is let go" % [ms.unit.display_name, foe.display_name])
+					log.append(Templates.say("log.let_go", {"name": ms.unit.display_name, "target": foe.display_name}))
 			continue
 		for foe in field_foes():
 			if not foe.modifiers.any(func(m) -> bool: return m.id == "inverted_polarity" and m.source == held):
 				continue
 			var why := ""
 			if is_swallowed(ms):
-				why = "%s is Swallowed" % ms.unit.display_name
+				why = "log.field_swallowed"
 			elif Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
-				why = "%s and %s part in Phased" % [ms.unit.display_name, foe.display_name]
+				why = "log.field_phased"
 			if why.is_empty():
 				continue
 			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "inverted_polarity" and m.source == held))
-			log.append("%s: the field on %s breaks" % [why, foe.display_name])
+			log.append(Templates.say(why, {"name": ms.unit.display_name, "target": foe.display_name, "status": ContentDB.load_default().term_name("swallowed") if why == "log.field_swallowed" else str(Effects.status_name("phased"))}))
 
 
 ## The machine whose drill is in this foe, or null (Effects.DRILL_STATUSES by its source).
@@ -4270,18 +4443,18 @@ func _drill_ticks() -> void:
 		if blow > 0:
 			var before := foe.hp
 			var dealt := _land_plain(foe, blow, 0, "")
-			log.append("the drill in %s strikes it for %d" % [foe.display_name, clampi(dealt, 0, maxi(0, before))])
+			log.append(Templates.say("log.hit", {"by": Templates.say("log.drill_of", {"name": by.unit.display_name}) if by != null else Templates.say("log.drill"), "target": foe.display_name, "n": blow, "result": Templates.say("log.hp_loss", {"n": clampi(dealt, 0, maxi(0, before))})}))
 		var left := 0
 		if by != null:
 			var drain := int(tick.get("drain", 0))
 			Effects.spend_stacks(by.unit, "momentum", mini(drain, Effects.stacks_of(by.unit, "momentum")))
 			left = Effects.stacks_of(by.unit, "momentum")
-			log.append("the drill in %s drains %s's Momentum to %d" % [foe.display_name, by.unit.display_name, left])
+			log.append(Templates.say("log.drill_drains", {"target": foe.display_name, "name": by.unit.display_name, "status": str(Effects.status_name("momentum")), "n": left}))
 		if left <= 0:
 			Effects.remove(foe, mark.id)
 			if by != null:
 				Effects.remove(by.unit, "drill_out")
-				log.append("%s's drill comes home from %s" % [by.unit.display_name, foe.display_name])
+				log.append(Templates.say("log.drill_home", {"name": by.unit.display_name, "target": foe.display_name}))
 		_turn_death_check()
 
 
@@ -4317,15 +4490,16 @@ func hit_order(ms: MechState, f: Face, target: Foe) -> Array[int]:
 
 
 ## One weapon's or debuff's hits on its target, shared by every spend at a foe (the plain one, the
-## salvo, a pass's release) and paying for none of it: every strike is its own blow (its own number,
+## salvo) and a burst of lights, and paying for none of it: every strike is its own blow (its own number,
 ## its keywords and passives), landing on every foe the component reaches; then its Resolve: the
 ## riders every hit queued (_queue_riders, each through _lay), the hopper's loads, the moves it turns
 ## (_turn_foes), and what it laid told once (_close_lays). The death check and what the spend pays
-## are its caller's (_finish_hits).
-func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
+## are its caller's (_finish_hits). With `lit`, a burst of lights (_burst_lights) and no target: a
+## strike a lit slot, each on that light's own footprint (light_reach), none of them Targeted.
+func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 	var h := Hits.new()
 	h.reach = reach_of(ms, f)
-	h.aimed_back = target.rank == 1
+	h.aimed_back = target != null and target.rank == 1
 	var touched: Array = []    # every foe the blows reached, felled or not, for Shock, Expose, Lure and Disrupt
 	var rs := Lays.new()       # what the hits lay, landed at the use's Resolve
 	rs.by = ms.unit.display_name
@@ -4345,21 +4519,32 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# nothing before the strikes, broken, as any shield a spend of its own takes to nothing is (Ryan:
 	# "Yes, same answer as 1 now. Breaks the shield").
 	if f.spends_shield and ms.unit.shield > 0:
-		log.append("%s fires its whole shield: -%d, +%d to the blow" % [ms.unit.display_name, ms.unit.shield, fired])
+		log.append(Templates.say("log.fires_shield", {"name": ms.unit.display_name, "n": ms.unit.shield, "fired": fired}))
 		ms.unit.shield = 0
 		_note_break(ms)
 	# Every foe one strike reaches (a Spread's neighbours, a Penetrate's column, every foe for a
 	# reach over them all), the same for each strike, since a kill clears its slot only after the
 	# spend.
-	var hit := ridden_by(f, target, ms)   # the strike's own footprint, as far as its machine reaches: Chain's conductors are struck apart, after it (below)
-	var shapes := area_shapes(f, target, ms)   # the shape each foe past the target stands in, for its number
+	var hit: Array[Foe] = []   # the strike's own footprint, as far as its machine reaches: Chain's conductors are struck apart, after it (below)
+	var shapes := {}           # the shape each foe past the target stands in, for its number
+	var lit_reach: Array = []  # a burst of lights: each light's foes and their shapes, a strike each, every foe of them judged once
+	if lit.is_empty():
+		hit = ridden_by(f, target, ms)
+		shapes = area_shapes(f, target, ms)
+	else:
+		for slot in lit:
+			var lr := light_reach(f, slot, ms)
+			lit_reach.append(lr)
+			for foe in lr["foes"]:
+				if not hit.has(foe):
+					hit.append(foe)
 	# The offhand's riders (the Macaque's, Ryan, 19 November; "I had intended for everything to
 	# apply riders"): the rifle's blow on the foe to the right of the target with every strike, its
 	# own blow beside an area's ("Two spreads on the same weapon would combine, but the rifle buff is
 	# a different form"), and the sword's hit again on the target after every strike, its number the
 	# share it says of the strike's blow, rounded down. A reach over every foe has no one target, so
 	# neither rides it. Neither follows a Ricochet's hit, the entry's strikes alone setting them off.
-	var everyone := f.reach == Face.Reach.EVERY_FOE
+	var everyone := f.reach == Face.Reach.EVERY_FOE or not lit.is_empty()   # no hit Targeted: a reach over every foe targets the field, a burst of lights its slots
 	var side := 0 if everyone else Effects.side_strike(ms.unit, f, target)
 	var right: Foe = right_of(target, ms) if side > 0 else null
 	var again := 0 if everyone else Effects.strike_again(ms.unit, f, target)
@@ -4390,7 +4575,11 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# of the weapon's, an area's and a hit again's among them (the extra hits fire every event but the
 	# target's), in the order they land. A Ricochet's hit is the Frame's, never the weapon's.
 	var charge := Effects.hit_charge(ms.unit) if f.is_weapon() else {}
-	var order := hit_order(ms, f, target)   # the hits in the order they land, each a place of its own on the screen
+	var order: Array[int] = []   # the hits in the order they land, each a place of its own on the screen
+	if lit.is_empty():
+		order = hit_order(ms, f, target)
+	for slot in lit:
+		order.append(HIT_STRIKE)   # a light a strike, laid order, with no hit again and no Ricochet: no target
 	var spread := hit                # the foes a strike reaches and the shapes they stand in, for the strikes between the hits on the target alone
 	var spread_shapes := shapes
 	var strike := -1                 # the entry's own strike a hit belongs to
@@ -4404,6 +4593,9 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			var only: Array[Foe] = [target]
 			hit = only
 			shapes = {}
+		elif not lit_reach.is_empty():
+			hit = lit_reach[strike]["foes"]   # the light's own footprint
+			shapes = lit_reach[strike]["shapes"]
 		else:
 			hit = spread
 			shapes = spread_shapes
@@ -4421,10 +4613,6 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					held = mini(int(charge["cap"]), held + 1)
 			if step == HIT_STRIKE and right != null and held >= int(charge["cap"]):
 				charged_side = true
-		if bounce:
-			h.base += 1
-		elif step == HIT_STRIKE and strike % split == 0:
-			h.base += f.power + own   # the number before the pipeline, once a split's hits, for the screen's flash
 		var heat := f.heat if at == 0 else 0
 		# The blow's order (Ryan, 28 October), the target first:
 		# the entry's number and what it prints from its firer (the heat Vents all fired, the
@@ -4443,7 +4631,6 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 			number = 1
 		elif echo:
 			number = floori(number * again / 100.0)
-			h.base += number
 		var ctx := _zapped(_judged(judged_hp, target))
 		if charged_foes.has(target):
 			ctx["charged"] = float(charge["times"])
@@ -4458,7 +4645,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 		h.vent += modded["vent"]
 		var landed := dmg
 		# Area by shape, numbered (Ryan, 28 October; the half retired): every other foe the strike
-		# reaches takes its shape's number (Spread's, Penetrate's, Splash's, Chain's on a Shocked
+		# reaches takes its shape's number (Spread's, Penetrate's, Chain's on a Shocked
 		# conductor, whose Shock stands, no strike being aimed at it) in place of the roll,
 		# through the same order, the firer's modifiers on it and its own reads. Every blow of the
 		# strike is read before any lands, so no blow of it reads what another did.
@@ -4534,7 +4721,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 				var eaten := int(reads.get(foe, [0, 0])[1]) if first else 0   # each foe struck eats its own, on its first blow
 				if eaten > 0:
 					Effects.remove(foe, f.consumes)
-					log.append("%s consumes %s ×%d on %s, +%d" % [ms.unit.display_name, str(Effects.STATUS.get(f.consumes, {}).get("name", f.consumes)), eaten, foe.display_name, eaten * f.per_consumed])
+					log.append(Templates.say("log.consumes_on", {"name": ms.unit.display_name, "n": eaten, "status": str(Effects.status_name(f.consumes)), "target": foe.display_name, "bonus": eaten * f.per_consumed}))
 				if was_alive:
 					h.dealt += clampi(taken, 0, maxi(0, hp_before))
 				if foe == target:
@@ -4545,7 +4732,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 				# targeted and struck by a weapon"); equipment (a lure, a probe) and a blow that only
 				# reaches the foe leave it standing.
 				if not f.is_debuff() and struck and Effects.remove(foe, "shocked"):
-					log.append(("%s: the shock is spent on the Barrier" % foe.display_name) if barred else ("%s: the shock lands, %d doubled" % [foe.display_name, blow]))
+					log.append(Templates.say("log.shock_barred", {"name": foe.display_name, "status": str(Effects.status_name("shocked")), "barrier": str(Effects.status_name("barrier"))}) if barred else Templates.say("log.shock_lands", {"name": foe.display_name, "status": str(Effects.status_name("shocked")), "n": blow}))
 			# The heat a hit gives its machine (hit_heat), landed with the hit's riders and ahead of its
 			# lays, so a lay that reads Overheated reads the heat the hit brought. Once a spend (the
 			# Whip Scorpion's Incinerator, Ryan, 24 November: "Resolve: Gain 1 heat and apply 1 Ablate.
@@ -4581,9 +4768,15 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 					if Effects.has(foe, "numbed"):
 						Effects.spend_stacks(foe, "numbed", 1)
 					Effects.remove(foe, "frozen")
-					log.append("%s's Frozen keeps its Cryo" % foe.display_name)
+					log.append(Templates.say("log.frozen_keeps", {"name": foe.display_name, "status": str(Effects.status_name("frozen")), "cryo": str(Effects.status_name("cryoed"))}))
 				else:
 					Effects.remove(foe, "cryoed")
+			# Hit By Weapon, on the Sprite: its Aftershock brings another hit (the Giant Sloth's lights,
+			# Ryan, 30 November: "Take another hit equal to 2 damage per stack of Aftershock"; "hit by
+			# weapon works, i want it to synergize with other hit effects"), after the weapon's. A
+			# Ricochet's hit is the Frame's, never the weapon's, so it brings none.
+			if was_alive and rides and not f.is_debuff():
+				_aftershock(foe, at)
 			# What the hit lays, queued for the use's Resolve in the order the riders land (_queue_riders),
 			# as its keywords land on this Sprite (_judge: a keyword under a condition where a line of it
 			# holds, at the sum of the lines that do).
@@ -4608,7 +4801,7 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# after the blow, as they did.
 	_land_queued(rs)
 	if h.hit_heated > 0:
-		log.append("%s: +%d heat from its hits" % [ms.unit.display_name, h.hit_heated])
+		_log_change(ms.unit.display_name, Templates.say("log.heat_gain", {"n": h.hit_heated}), Templates.say("log.its_hits"))
 	# The hopper (11 October; the Ore Hopper, 31 October): a shot that fires it spends the loads
 	# it took; then each foe the spend's blows damaged puts loads in, after the blow, so a claw
 	# never feeds the shot it is part of: a weapon's own number where it prints one (the
@@ -4616,13 +4809,13 @@ func _hit(ms: MechState, f: Face, target: Foe) -> Hits:
 	# hopper's Armoured follows the loads' worth both ways (Effects._plate).
 	if loads > 0:
 		Effects.spend_loads(ms.unit, loads)
-		log.append("%s empties the hopper: %d Ore, %d strike%s" % [ms.unit.display_name, loads, loads, "" if loads == 1 else "s"])
+		log.append(Templates.say("log.hopper_empty", {"name": ms.unit.display_name, "n": loads, "status": str(Effects.status_name("hopper"))}))
 	h.damaged = damaged.size()
 	var per_foe := hopper_fill_of(ms.unit, f)
 	if per_foe > 0 and not damaged.is_empty():
 		var n := Effects.add_loads(ms.unit, per_foe * damaged.size())
 		if n > 0:
-			log.append("%s fills the hopper: +%d (%d)" % [ms.unit.display_name, n, Effects.stacks_of(ms.unit, "hopper")])
+			_log_change(ms.unit.display_name, Templates.say("log.status_gain", {"n": n, "status": str(Effects.status_name("hopper"))}))
 	_turn_foes(ms, f, touched, landed_as)
 	_close_lays(rs)
 	if blocked > 0:
@@ -4711,7 +4904,7 @@ func _finish_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits,
 	# What damaging a foe earns the machine (on_damage; the Skua's stack of Ricochet, once a round
 	# by its own gate): after the spend that did it, so none of that spend's shots bounce off it.
 	if h.damaged > 0 and f.is_weapon() and ms.alive():
-		_fired(ms, Effects.fire(ms.unit, "on_damage"), "for the damage")
+		_fired(ms, Effects.fire(ms.unit, "on_damage"), Templates.say("log.on_damage"))
 
 
 ## The Juggernaut Drive (the Wild Boar's, Ryan, 11 November: "Damaging an enemy in the front rank
@@ -4740,33 +4933,43 @@ func _shove(ms: MechState, f: Face, h: Hits) -> void:
 		var shove := ceili(float(front.hp_max) * float(pct) / 100.0)
 		var dealt := _land_plain(back, shove, maxi(1, f.strikes), "shove")   # after the strikes
 		h.dealt += clampi(dealt, 0, maxi(0, before))
-		log.append("%s drives %s into %s for %d" % [ms.unit.display_name, front.display_name, back.display_name, dealt])
+		log.append(Templates.say("log.shove", {"name": ms.unit.display_name, "front": front.display_name, "back": back.display_name, "n": dealt}))
 
 
 ## The hits told: the screen's last roll and the log's line, then the heat Vents all fired into
 ## them.
 func _tell_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits, pays: int) -> void:
-	last_roll = {"mech": mech_index, "target": target, "base": h.base, "final": h.total, "tags": f.tags.duplicate()}
-	var how := f.describe()
-	var armour := " (armour -%d)" % h.armoured if h.armoured > 0 else ""
-	log.append("%s hits %s for %d (%s)%s" % [ms.unit.display_name, target.display_name, h.total, how, armour])
+	if target == null:
+		log.append(Templates.say("log.lights_deal", {"name": ms.unit.display_name, "n": h.dealt}))   # a burst of lights, its own record for the screen (light_bursts), no last roll
+		return
+	last_roll = {"mech": mech_index, "target": target, "final": h.total, "tags": f.tags.duplicate()}
+	var hit := {"by": ms.unit.display_name, "target": target.display_name, "n": h.total + h.armoured}
+	if f.is_debuff():
+		log.append(Templates.say("log.hit_bare", hit))   # equipment deals none
+	elif h.total + h.armoured <= 0:
+		log.append(Templates.say("log.hit_none", hit))   # a Barrier took it, told as it did
+	else:
+		hit["result"] = Templates.say("log.hp_loss", {"n": h.total})
+		if h.armoured > 0:
+			hit["result"] = Templates.say("log.cause", {"result": hit["result"], "cause": Templates.say("log.armour")}) if h.total > 0 else Templates.say("log.blocked", {"cause": Templates.say("log.armour")})
+		log.append(Templates.say("log.hit", hit))
 	if h.vented_all > 0:
-		log.append("%s fires its heat: -%d, +%d to the blow" % [ms.unit.display_name, h.vented_all, h.fired])
+		log.append(Templates.say("log.fires_heat", {"name": ms.unit.display_name, "n": h.vented_all, "fired": h.fired}))
 
 
 
 
 ## What a spend pays for its hits once its death check is done, in order: the runner's reach tally
-## (a lure or a probe deals nothing and is no spend of damage; a pass's release is no spend of
-## its own, FREE), the heat the firer's modifiers vent, the spend's heat as `pays` says (Pays: the gauge takes
+## (a lure or a probe deals nothing and is no spend of damage; a burst of lights tallies its damage,
+## its heat its use's), the heat the firer's modifiers vent, the spend's heat as `pays` says (Pays: the gauge takes
 ## the hits'; the forge took the gun's own in ammo, the salvo's included, a foe's debuff still
-## heating it, Ryan, 8 November: "scorch affects the actual heat bar, not the ammo cost"; the
-## release pays none), the Shrapnel Recuperator's casings (ammo back for every foe
+## heating it, Ryan, 8 November: "scorch affects the actual heat bar, not the ammo cost"; a burst
+## of lights pays neither, both paid as it fired), the Shrapnel Recuperator's casings (ammo back for every foe
 ## its blows reached), and the Cryo its hits spent, cooling the hitter once its heat has landed.
 func _pay_hits(ms: MechState, f: Face, h: Hits, pays: int) -> void:
-	if f.power > 0 and pays != Pays.FREE:
-		_tally_reach(h.reach, h.dealt, h.aimed_back, h.heat)
-	if h.vent > 0:
+	if f.power > 0:
+		_tally_reach(h.reach, h.dealt, h.aimed_back, 0 if pays == Pays.FREE else h.heat)
+	if h.vent > 0 and pays != Pays.FREE:
 		ms.heat = maxi(0, ms.heat - h.vent)
 	var heat := h.heat
 	if pays == Pays.AMMO:
@@ -4775,18 +4978,18 @@ func _pay_hits(ms: MechState, f: Face, h: Hits, pays: int) -> void:
 		heat = 0
 	_add_heat(ms, heat, ms.face_index)
 	if f.ammo_per_foe_hit > 0 and ms.ammo_max > 0 and not h.reached.is_empty():
-		_reload(ms, f.ammo_per_foe_hit * h.reached.size(), "its casings")
+		_reload(ms, f.ammo_per_foe_hit * h.reached.size(), Templates.say("log.reload_casings"))
 	if h.thawed > 0:
 		var cooled := mini(ms.heat, h.thawed * cryo_cool())
 		ms.heat -= cooled
-		log.append("%s cashes Cryo ×%d: -%d heat" % [ms.unit.display_name, h.thawed, cooled])
+		_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": cooled}), Templates.say("log.status_count", {"status": str(Effects.status_name("cryoed")), "n": h.thawed}))
 	# A weapon that cools its own firer (the Nemesis's Knuckles of Fury, Ryan, 23 November: "It deals
 	# damage and cools the Nemesis by 3"), once the spend's heat has landed.
 	if f.self_vent > 0 and ms.alive():
 		var eased := mini(ms.heat, f.self_vent)
 		if eased > 0:
 			ms.heat -= eased
-			log.append("%s cools %d as it strikes" % [ms.unit.display_name, eased])
+			_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": eased}), entry_word(ms.unit, f))
 
 
 ## What a hit judges on each foe it reaches, read before it lands (the blow's order, Ryan, 28
@@ -4855,7 +5058,7 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 	if shut.has(foe) and foe.alive() and not rs.told_shut.has(foe):
 		rs.told_shut[foe] = true
 		for k in shut[foe]:
-			log.append("%s's %s does not land on %s (%s)" % [ms.unit.display_name, Face.keyword_label(k), foe.display_name, Effects.gate_text(f.gates.get(Face.KEYWORD_NAMES[k], {}))])
+			log.append(Templates.say("log.keyword_gated", {"name": ms.unit.display_name, "keyword": Face.keyword_label(k), "target": foe.display_name, "gate": Effects.gate_text(f.gates.get(Face.KEYWORD_NAMES[k], {}))}))
 	for m in hit_marks(f, rf, passive, first_hit, on_target):
 		var sid := str(m["status"])
 		match str(m["rider"]):
@@ -4884,7 +5087,7 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 				var held_id := str(m["holds"])
 				rs.queued.append(func() -> void:
 					if _lay(foe, sid, 1, rs) > 0:
-						log.append("%s is %s: the next time its %s would decay, it does not" % [foe.display_name, str(Effects.STATUS[sid]["name"]), str(Effects.STATUS[held_id]["name"])]))
+						log.append(Templates.say("log.holds_next", {"name": foe.display_name, "status": str(Effects.status_name(sid)), "held": str(Effects.status_name(held_id))})))
 			"dispel":
 				# Purge (28 October): every buff the Sprite carries but Numbed and Guarded; one the hit
 				# killed loses its Getting Back Up, so it stays down. A Ward turns it away.
@@ -4958,7 +5161,7 @@ func lay_gain(foe: Foe, sid: String, n: int, through_ward := false, spent := fal
 	var held := Effects.has(foe, sid) and not spent
 	if sid == "suppressed":
 		var next := _round_over or _acted.has(foe) or foe.fresh
-		if foe.immune_to("suppress") or _suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
+		if foe.immune_to("suppress") or suppressed_through(foe, round + 1 if next else round) or Effects.stacks_of(foe, "numbed") >= n:
 			return 0
 		return 1
 	if sid == "paradox" and _paradoxer(foe) == null:
@@ -5080,8 +5283,8 @@ func _lay(foe: Foe, sid: String, n: int, lays: Lays) -> int:
 		lays.landed = _add_mine(foe, n, lays.payload, lays.through_ward)
 		got = 1 if lays.landed != null and not held else 0
 	else:
-		var stacks := maxi(n, maxi(1, int(def.get("stacks", 1)))) if Effects.is_timer(sid) else n   # a timer its own count, or the lay's where it says more (Invert N's field)
-		lays.landed = Effects.stack(foe, def, Effects.SKIRMISH, lays.source, stacks, Effects.status_decay(def), -1, lays.through_ward)
+		var stacks := (n if lays.exact else maxi(n, maxi(1, int(def.get("stacks", 1))))) if Effects.is_timer(sid) else n   # a timer its own count, or the lay's where it says more (Invert N's field), or exactly the lay's (Lays.exact)
+		lays.landed = Effects.stack(foe, def, Effects.SKIRMISH, lays.source, stacks, Effects.DECAY_OWN, -1, lays.through_ward)
 		if lays.landed != null:
 			got = (0 if held else 1) if once else n
 	if sid == "webbed" and got > 0 and foe.alive() and not lays.webbed.has(foe):
@@ -5106,17 +5309,16 @@ func _close_lays(lays: Lays) -> void:
 		for foe in lays.gained.keys():
 			var bits: Array[String] = []
 			for sid in lays.gained[foe].keys():
-				var name := str(Effects.STATUS[sid]["name"])
-				bits.append(name if Effects.counts_once(sid) else "%s ×%d" % [name, int(lays.gained[foe][sid])])
-			log.append("%s lays %s on %s" % [lays.by, ", ".join(bits), foe.display_name])
+				var name := str(Effects.status_name(sid))
+				bits.append(name if Effects.counts_once(sid) else Templates.say("log.gain_part", {"n": int(lays.gained[foe][sid]), "status": name}))
+			log.append(Templates.say("log.gains_list", {"target": foe.display_name, "list": ", ".join(bits)}))
 		for foe in lays.webbed:
 			var caught := web_catch(foe)
-			log.append("%s webs %s: it bursts as the round ends%s" % [lays.by, foe.display_name, "" if caught == null else ", on it and %s" % caught.display_name])
+			log.append(Templates.say("log.webbed", {"target": foe.display_name, "status": str(Effects.status_name("webbed"))}) if caught == null else Templates.say("log.webbed_catch", {"target": foe.display_name, "status": str(Effects.status_name("webbed")), "other": caught.display_name}))
 	_tell_turned(lays.turned)
-	if lays.counted:
-		for foe in lays.gained.keys():
-			for sid in lays.gained[foe]:
-				_foe_gained_status(foe, sid, int(lays.gained[foe][sid]))
+	for foe in lays.gained.keys():
+		for sid in lays.gained[foe]:
+			_foe_gained_status(foe, sid, int(lays.gained[foe][sid]))
 	lays.gained.clear()
 	lays.turned.clear()
 	lays.webbed.clear()
@@ -5138,7 +5340,7 @@ func _after_kills(ms: MechState, killed: int) -> void:
 		var got := Effects.fire(ms.unit, "on_kill")
 		var parts := _apply(ms, got)
 		if not parts.is_empty():
-			log.append("%s: after the kill, %s" % [ms.unit.display_name, ", ".join(_with_counts(ms, parts, got))])
+			_log_change(ms.unit.display_name, ", ".join(_with_counts(ms, parts, got)), Templates.say("log.after_kill"))
 
 
 ## The foes a Lure entry spent on `aimed` would turn on this machine, as the arrows show them:
@@ -5177,57 +5379,94 @@ func _lured(ms: MechState, aimed: Foe) -> Array[Foe]:
 	return out
 
 
-## Every foe one strike of an entry reaches from its target, each once: the target, a Spread's
-## neighbours in its rank, a Penetrate's other rank of its column; a foe killed this round
-## still standing in its slot included, as the strikes find it. A foe out of its machine's
-## reach (out_of_reach: Aloft, or Phased where the machine `by` is not) is passed over by all
-## of it; unsaid, as a machine that is not Phased reads it. The resolver and the bot read the
-## same list.
-## The strike's own footprint, the foes a spend's riders land on (Ryan, 18 November: "take riders
-## off chain. Thematically it's a lightning arc, not part of the impact"): its target and every foe
-## an area of it reaches (area_shapes), never a foe Chain's arc alone strikes; a conductor an area
-## reaches is in it, and takes the arc besides (21 November). What a lure's turn, a Shock, a mark
-## and a passive's lay are read over, and the blows the resolver lands before the arcs.
-func ridden_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
-	var shapes := area_shapes(f, target, by)
-	var out: Array[Foe] = []
-	for foe in reached_by(f, target, by):
-		if foe == target or shapes.has(foe):
-			out.append(foe)
+## The slots an area reaches past slot `at`, in the strike order (Ryan, 19 November: "Center ->
+## Left -> Right for Spread, and Center -> Front/Rear for penetrate. Spread always computes before
+## Penetrate"), [slot, shape] each: Spread's left and its right in its rank (AREA_ROW), then
+## Penetrate's other rank of its column (AREA_COLUMN). The one geometry of an area: a strike walks
+## it round its target (_footprint), a light round its own slot (light_reach).
+func _area_slots(f: Face, at: Vector2i) -> Array:
+	var out: Array = []
+	if f.reaches_row():
+		for c in [at.y - 1, at.y + 1]:
+			if c >= 0 and c < columns:
+				out.append([Vector2i(at.x, c), AREA_ROW])
+	if f.reaches_column():
+		out.append([Vector2i(1 - at.x, at.y), AREA_COLUMN])
 	return out
 
 
-func reached_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
-	var hit: Array[Foe] = [target]
-	# A reach over every foe in the fight (the Shift Whistle, a lure-all), front and back.
-	if f.reaches_all:
-		for foe in field_foes():
-			if not hit.has(foe) and not out_of_reach(foe, by):
-				hit.append(foe)
-		return hit
-	# In the strike order (Ryan, 19 November: "Center -> Left -> Right for Spread, and Center ->
-	# Front/Rear for penetrate. Spread always computes before Penetrate"): the target, then Spread's
-	# left and its right, then Penetrate's other rank, each with its twin, an area blow reaching a
-	# twin slot whole; Chain's conductors last.
+## The strike's own footprint past its target: every foe one strike of an entry reaches from it,
+## each once, with the shape it stands in (area by shape, numbered: Ryan, 28 October), as [foe,
+## shape]. One walk, in the strike order (Ryan, 19 November: "Center -> Left -> Right for Spread,
+## and Center -> Front/Rear for penetrate. Spread always computes before Penetrate"): the target's
+## own twin, then Spread's left and its right, then Penetrate's other rank, each with its twin, an
+## area blow reaching a twin slot whole (26 October) where the machine `by` that fires reaches that
+## half (reaches). AREA_ROW is beside the target in its rank (Spread's), AREA_COLUMN the other rank
+## of its column (Penetrate's), a twin slot's other half as the half it pairs with (the target's own
+## twin beside it in the row, or the column's when the entry reaches no row). A reach over every
+## foe (the Shift Whistle's lure-all, the Musk Ox's salvo) is every foe in the fight, front and
+## back, in the field's order, each in its area's shape or AREA_ALL. A foe out of its machine's
+## reach (out_of_reach: Aloft, or Phased where `by` is not) is passed over by all of it, a Phased
+## half of a twin slot among them; unsaid, as a machine that is not Phased reads it. A foe killed
+## this round still standing in its slot is in it, as the strikes find it. Chain's conductors are
+## struck apart (conductors), never a shape of the strike. The resolver and the bot read this one
+## walk, as ridden_by, reached_by and area_shapes give it; its slots are an area's (_area_slots).
+func _footprint(f: Face, target: Foe, by: MechState = null) -> Array:
+	var out: Array = []
+	if f == null or target == null:
+		return out
+	var seen: Array[Foe] = [target]
 	var area := f.has_area()
-	if area:
-		_pair_with(hit, target, by)
-	if f.reaches_row():
-		for c in [target.column - 1, target.column + 1]:
-			if c >= 0 and c < columns:
-				var n := foe_at(target.rank, c)
-				if n != null and not hit.has(n) and not out_of_reach(n, by):
-					hit.append(n)
-					if area:
-						_pair_with(hit, n, by)
-	if f.reaches_column():
-		var other := foe_at(1 - target.rank, target.column)
-		if other != null and not hit.has(other) and not out_of_reach(other, by):
-			hit.append(other)
-			if area:
-				_pair_with(hit, other, by)
-	# Chain's conductors last (conductors), each once in the list a spend counts its foes by; a
-	# conductor a shape reached is struck by both (21 November), the arc apart (_hit).
+	# The slots the strike reaches past its target, in the strike order: [the slot's foe, its
+	# shape, whether its twin alone is reached], the target's own slot for its twin first.
+	var slots: Array = [[target, AREA_ROW if f.reaches_row() else AREA_COLUMN, true]]
+	for s in _area_slots(f, Vector2i(target.rank, target.column)):
+		var at: Vector2i = s[0]
+		slots.append([foe_at(at.x, at.y), s[1], false])
+	for s in slots:
+		var foe: Foe = s[0]
+		var shape: int = s[1]
+		if foe == null:
+			continue
+		if not s[2]:
+			if seen.has(foe) or out_of_reach(foe, by):
+				continue
+			seen.append(foe)
+			out.append([foe, shape])
+		# Its twin right after it, the slot reached whole, where `by` reaches that half.
+		var t := twin_of(foe)
+		if area and t != null and not seen.has(t) and reaches(by, t):
+			seen.append(t)
+			out.append([t, shape])
+	if f.reaches_all:
+		var shaped := {}
+		for e in out:
+			shaped[e[0]] = e[1]
+		out = []
+		for foe in field_foes():
+			if foe != target and not out_of_reach(foe, by):
+				out.append([foe, shaped.get(foe, AREA_ALL)])
+	return out
+
+
+## The strike's own footprint, the foes a spend's riders land on (Ryan, 18 November: "take riders
+## off chain. Thematically it's a lightning arc, not part of the impact"): its target and every foe
+## an area of it reaches (_footprint), in the strike order, never a foe Chain's arc alone strikes; a
+## conductor an area reaches is in it, and takes the arc besides (21 November). What a lure's turn,
+## a Shock, a mark and a passive's lay are read over, and the blows the resolver lands before the arcs.
+func ridden_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
+	var out: Array[Foe] = [target]
+	for e in _footprint(f, target, by):
+		out.append(e[0])
+	return out
+
+
+## Every foe one strike of an entry reaches from its target, each once, in the list a spend counts
+## its foes by: the strike's own footprint (ridden_by), then Chain's conductors (conductors); a
+## conductor a shape reached is struck by both (21 November), the arc apart (_hit). The resolver
+## and the bot read the same list.
+func reached_by(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
+	var hit := ridden_by(f, target, by)
 	for foe in conductors(f, target, by):
 		if not hit.has(foe):
 			hit.append(foe)
@@ -5273,7 +5512,7 @@ func _chain_ping(by: String, n: int, beat: int, source = null) -> void:
 		c.hp -= n
 		if beat > 0:
 			_note_blow(c, beat, n, "chain")
-		log.append("%s's Chain: %s loses %d HP" % [by, c.display_name, clampi(n, 0, maxi(0, before))])
+		log.append(Templates.say("log.chain", {"by": by, "chain": ContentDB.load_default().term_name("chain"), "target": c.display_name, "n": clampi(n, 0, maxi(0, before))}))
 
 
 ## Every foe on the field alive and conducting Chain but `but` (Effects.conducts: Shocked, a Sonic
@@ -5288,47 +5527,20 @@ func conducting_foes(but: Foe, by = null) -> Array[Foe]:
 	return out
 
 
-## The shape each foe one strike reaches past its target stands in (area by shape, numbered:
-## Ryan, 28 October), for the number it takes in place of the roll: AREA_ROW beside the target
-## in its rank (Spread's, Splash's), AREA_COLUMN the other rank of its column (Penetrate's,
-## Splash's), a twin slot's other half as the half it pairs with (the target's own twin beside it
-## in the row, or the column's when the entry reaches no row), AREA_ALL any other foe a reach over
-## every foe adds. Chain's conductors are struck apart (conductors), never a shape of the strike.
-## The target is not in it, nor a foe out of the reach of the machine `by` that fires
-## (out_of_reach), a Phased half of a twin slot among them. The resolver and the bot read the same map.
+## The shape each foe one strike reaches past its target stands in (_footprint), for the number
+## it takes in place of the roll (area_number); the target is not in it. The resolver and the bot
+## read the same map.
 func area_shapes(f: Face, target: Foe, by: MechState = null) -> Dictionary:
 	var out := {}
-	if f == null or target == null:
-		return out
-	if f.reaches_row():
-		for c in [target.column - 1, target.column + 1]:
-			if c >= 0 and c < columns:
-				var n := foe_at(target.rank, c)
-				if n != null and n != target and not out.has(n) and not out_of_reach(n, by):
-					out[n] = AREA_ROW
-	if f.reaches_column():
-		var other := foe_at(1 - target.rank, target.column)
-		if other != null and other != target and not out.has(other) and not out_of_reach(other, by):
-			out[other] = AREA_COLUMN
-	if f.has_area():
-		for foe in out.keys():
-			var t := twin_of(foe)
-			if t != null and t != target and not out.has(t) and reaches(by, t):
-				out[t] = out[foe]
-		var pair := twin_of(target)
-		if pair != null and not out.has(pair) and reaches(by, pair):
-			out[pair] = AREA_ROW if f.reaches_row() else AREA_COLUMN
-	if f.reaches_all:
-		for foe in field_foes():
-			if foe != target and not out.has(foe) and not out_of_reach(foe, by):
-				out[foe] = AREA_ALL
+	for e in _footprint(f, target, by):
+		out[e[0]] = e[1]
 	return out
 
 
-## The number a foe in a shape takes in place of the roll: the row's (Spread's or Splash's),
-## the column's (Penetrate's or Splash's), and the entry's own for a foe
-## a reach over every foe adds (a weapon's strikes each whole, the Whip Scorpion's release's;
-## equipment's blow is nothing, the Shift Whistle's lure-all's).
+## The number a foe in a shape takes in place of the roll: the row's (Spread's), the column's
+## (Penetrate's), and the entry's own for a foe a reach over every foe adds or a light's own slot
+## holds (a weapon's strikes each whole, the Unrestricted Expenditure's; equipment's blow is
+## nothing, the Shift Whistle's lure-all's).
 static func area_number(f: Face, shape: int) -> int:
 	match shape:
 		AREA_ROW:
@@ -5418,17 +5630,9 @@ func _pay_zap(ms: MechState, f: Face) -> int:
 		return 0
 	var cost := int(Effects.zap_of(ms.unit, f)["cost"])
 	ms.unit.shield -= cost
-	log.append("%s pays %d shield into the blow, +%d" % [ms.unit.display_name, cost, dmg])
+	log.append(Templates.say("log.zap", {"name": ms.unit.display_name, "cost": cost, "n": dmg}))
 	_note_break(ms)
 	return dmg
-
-
-## The twin of `foe` joins `hit` right after it, the slot reached whole: an area blow's (26
-## October), where the machine `by` that fires reaches that half (reaches).
-func _pair_with(hit: Array[Foe], foe: Foe, by: MechState = null) -> void:
-	var t := twin_of(foe)
-	if t != null and not hit.has(t) and reaches(by, t):
-		hit.append(t)
 
 
 ## A foe's defend, buff or debuff action, resolved in its turn in place of a blow (the ten
@@ -5448,7 +5652,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 	var effect := str(a.get("effect", ""))
 	var value := int(a.get("value", 0))
 	if effect in ["ablate", "jam", "brittle", "dispel", "swallow", "expose", "appropriate", "doom"] and (t == null or (not first and (not t.alive() or is_out(t, f)))):
-		log.append("%s: %s, and no machine stands to take it" % [f.display_name, str(a.get("name", effect))])
+		log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, effect), "result": Templates.say("log.no_target")}))
 		return
 	if first:
 		turn_specials.append({"foe": f, "name": str(a.get("name", "")), "kind": Foe.kind_of(a), "seq": _seq})
@@ -5463,12 +5667,12 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# (its tick), as a foe's armour from a defend always lasted.
 			var n := Effects.brace_stacks(value)
 			if n > 0:
-				Effects.stack(f, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS["braced"]))
-			log.append("%s: %s, %s ×%d (armour +%d until its next turn)" % [f.display_name, str(a.get("name", "braces")), Effects.STATUS["braced"]["name"], n, n * Effects.braced_armour()])
+				Effects.stack(f, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "braces"), "result": Templates.say("log.gains", {"target": f.display_name, "n": n, "status": str(Effects.status_name("braced"))})}))
 		"recover":
 			var before := f.hp
 			f.hp = mini(f.hp_max, f.hp + value)
-			log.append("%s: %s, recovers %d" % [f.display_name, str(a.get("name", "recovers")), f.hp - before])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "recovers"), "result": Templates.say("log.hp_gain", {"n": f.hp - before})}))
 		"heal":
 			# Foes helping foes (15 October): the most hurt of its own by HP missing, itself
 			# included, picked as the round opened (heal_target; Ryan, 26 November: "Intents pick
@@ -5476,11 +5680,11 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# or gone takes nothing.
 			var hurt := ally_landing(f)
 			if hurt == null:
-				log.append("%s: %s, and none of its own is hurt" % [f.display_name, str(a.get("name", "heals"))])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "heals"), "result": Templates.say("log.none_hurt")}))
 			else:
 				var before := hurt.hp
 				hurt.hp = mini(hurt.hp_max, hurt.hp + value)
-				log.append("%s: %s, heals %s for %d" % [f.display_name, str(a.get("name", "heals")), hurt.display_name, hurt.hp - before])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "heals"), "result": Templates.say("log.heals", {"target": hurt.display_name, "n": hurt.hp - before})}))
 		"brace_all":
 			# Armoured on every foe in the fight, on the one clock every Armoured runs (15
 			# November): it stands through the player's turn and goes as the foes' next turn
@@ -5489,9 +5693,9 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var braced := 0
 			for other in own_side(f):
 				if n > 0:
-					Effects.stack(other, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS["braced"]))
+					Effects.stack(other, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
 					braced += 1
-			log.append("%s: %s, %d of its own %s ×%d (armour +%d until their next turn)" % [f.display_name, str(a.get("name", "protects")), braced, Effects.STATUS["braced"]["name"], n, n * Effects.braced_armour()])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "protects"), "result": Templates.say("log.sprites_gain", {"count": braced, "n": n, "status": str(Effects.status_name("braced"))})}))
 		"brace_beside":
 			# Armoured on itself and on every foe beside it (the goblins' Shield Wall, Ryan, 21
 			# November: "neighbors, not all"), on the one clock every Armoured runs, so walls
@@ -5503,21 +5707,21 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					walled.append(o)   # a Phased neighbour is walled by a Phased goblin alone
 			if n > 0:
 				for o in walled:
-					Effects.stack(o, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n, Effects.status_decay(Effects.STATUS["braced"]))
-			log.append("%s: %s, %s ×%d on itself and %d beside it (armour +%d until their next turn)" % [f.display_name, str(a.get("name", "walls")), Effects.STATUS["braced"]["name"], n, walled.size() - 1, n * Effects.braced_armour()])
+					Effects.stack(o, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:" + f.content_id, n)
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "walls"), "result": Templates.say("log.gains", {"target": f.display_name, "n": n, "status": str(Effects.status_name("braced"))}) if walled.size() <= 1 else Templates.say("log.self_and_beside_gain", {"name": f.display_name, "count": walled.size() - 1, "n": n, "status": str(Effects.status_name("braced"))})}))
 		"revive_once":
-			Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
-			log.append("%s: %s (it will return once)" % [f.display_name, str(a.get("name", "readies"))])
+			Effects.stack(f, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.status_name("risen"))})}))
 		"revive_once_ally":
 			# Reraise on an ally (Ryan, 16 October: the promoted Cleric's, cast on the other
 			# party members, never itself): Undying on one of its own.
 			# On its pick, drawn as the round opened (_unready_ally; Ryan, 26 November).
 			var ally := ally_landing(f)
 			if ally == null or ally.stays_down or Effects.has(ally, "risen"):
-				log.append("%s: %s, and none of its own needs readying" % [f.display_name, str(a.get("name", "readies"))])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.none_to_ready")}))
 			else:
-				Effects.stack(ally, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
-				log.append("%s: %s, %s will return once" % [f.display_name, str(a.get("name", "readies")), ally.display_name])
+				Effects.stack(ally, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "readies"), "result": Templates.say("log.gains_one", {"target": ally.display_name, "status": str(Effects.status_name("risen"))})}))
 		"summon":
 			var count := maxi(1, int(a.get("count", 1)))
 			var who := str(a.get("foe", ""))
@@ -5537,10 +5741,9 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 						n.joined = true
 						if _step_up(n, f.column):
 							stood += 1
-				log.append("%s: %s, %d %s answer%s the call%s" % [f.display_name, str(a.get("name", "calls")), count, named, "s" if count == 1 else "",
-					"" if stood == 0 else (", stepping up" if stood == count else ", %d stepping up" % stood)])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "calls"), "result": Templates.say("log.answers" if stood == 0 else ("log.answers_up" if stood == count else "log.answers_some_up"), {"count": count, "named": named, "up": stood})}))
 			else:
-				log.append("%s: %s, and nothing answers" % [f.display_name, str(a.get("name", "calls"))])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "calls"), "result": Templates.say("log.none_answers")}))
 		"merge":
 			_merge(f, a)
 		"rally":
@@ -5555,16 +5758,16 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# its rallier is Phased too (own_side).
 			var rallied := 0
 			for other in own_side(f):
-				Effects.stack(other, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value), Effects.DECAY_HALF)
+				Effects.stack(other, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(0, value))
 				rallied += 1
-			log.append("%s: %s, %d hit %d harder, halving each turn" % [f.display_name, str(a.get("name", "rallies")), rallied, value])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "rallies"), "result": Templates.say("log.sprites_gain", {"count": rallied, "n": value, "status": str(Effects.status_name("overcharged"))})}))
 		"drain_rerolls":
 			# A move's, in the enemy's turn (a fall's drain left with the roots' scream, 19
 			# November): the screen strikes the REROLL button as each lands.
 			reroll_debt += maxi(0, value)
 			turn_drains.append({"foe": f, "value": maxi(0, value), "seq": _seq})
 			_seq += 1
-			log.append("%s: %s, the team loses %d reroll%s next round" % [f.display_name, str(a.get("name", "roars")), value, "" if value == 1 else "s"])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "roars"), "result": Templates.say("log.team_loses_rerolls", {"n": value})}))
 		"golden":
 			# The Thunder Ape's Golden Rage (4 November): Golden for the rounds the move says, its
 			# numbers Golden's own; a quarter of its HP lost from then Suppresses it (_break_golden),
@@ -5572,13 +5775,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# Golden is a timer (22 November), laid as this turn ends, after its tick (_gold_due).
 			var rounds := clampi(int(a.get("rounds", 3)), 1, 5)
 			_gold_due[f] = rounds
-			log.append("%s: %s, Golden %d as its turn ends" % [f.display_name, str(a.get("name", "goes gold")), rounds])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "goes gold"), "result": Templates.say("log.gains_at_turn_end", {"target": f.display_name, "n": rounds, "status": str(Effects.status_name("golden"))})}))
 		"ablate":
 			# A Ward turns away every rider a foe lays on its machine, a special's as a blow's
 			# (Ryan, 25 October: "Should stop all riders, even from non-damaging attacks").
 			if not _move_turned(f, t, a, "stokes"):
 				_fire_on(t, "ablating_mech", maxi(1, value), f)
-				log.append("%s: %s, Ablating ×%d on %s" % [f.display_name, str(a.get("name", "stokes")), maxi(1, value), t.unit.display_name])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("ablating_mech"))})}))
 		"doom":
 			# A doom on its target (the Reaper's Knell, the Augur's Omen; Ryan, 29 November: "apply a
 			# debuff that ticks down at the end of the target's turn. Two stacks"): the move's value
@@ -5589,13 +5792,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				pass
 			elif Effects.DOOMS.has(doom):
 				_fire_on(t, doom, maxi(1, value), f)
-				log.append("%s: %s, %s ×%d on %s" % [f.display_name, str(a.get("name", doom)), str(Effects.STATUS[doom]["name"]), maxi(1, value), t.unit.display_name])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, doom), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name(doom))})}))
 		"brittle":
 			# Brittle on its target, a curse (the Mandragora's scream on its killer, 19 November):
 			# a point more on every blow a foe lands on it a stack, halving as its turn starts.
 			if not _move_turned(f, t, a, "curses"):
 				_fire_on(t, "brittled_mech", maxi(1, value), f)
-				log.append("%s: %s, Brittle ×%d on %s" % [f.display_name, str(a.get("name", "curses")), maxi(1, value), t.unit.display_name])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))})}))
 		"brittle_all":
 			# Brittle on every machine in the fight (the higher roots' scream, 19 November): every
 			# one the foe reaches, as each special at every machine below, so it passes a Phased
@@ -5606,7 +5809,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				_fire_on(ms, "brittled_mech", maxi(1, value), f)
 				cracked.append(ms.unit.display_name)
-			log.append("%s: %s, %s Brittle ×%d" % [f.display_name, str(a.get("name", "curses")), ", ".join(cracked) if not cracked.is_empty() else "nobody", maxi(1, value)])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("brittled_mech"))})}))
 		"sap_all":
 			# Sapped on every machine in the fight (the Fell Rider's Shriek, 20 November): its
 			# attacks a point lower a stack through its next turn, gone as that turn ends.
@@ -5616,7 +5819,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				_fire_on(ms, "sapped", maxi(1, value), f)
 				sapped.append(ms.unit.display_name)
-			log.append("%s: %s, %s Sapped ×%d" % [f.display_name, str(a.get("name", "saps")), ", ".join(sapped) if not sapped.is_empty() else "nobody", maxi(1, value)])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "saps"), "result": Templates.say("log.these_gain", {"names": ", ".join(sapped), "n": maxi(1, value), "status": ContentDB.load_default().term_name("sapped")}) if not sapped.is_empty() else Templates.say("log.none_gains", {"status": ContentDB.load_default().term_name("sapped")})}))
 		"swallow":
 			_swallow(f, t, maxi(1, value))
 		"expose":
@@ -5630,7 +5833,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				pass
 			elif t.face_index >= 0:
 				Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
-				log.append("%s: %s, %s's %s is jammed" % [f.display_name, str(a.get("name", "hushes")), t.unit.display_name, t.die.faces[t.face_index].describe()])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "hushes"), "result": Templates.say("log.entry_gains", {"target": t.unit.display_name, "component": entry_word(t.unit, t.die.faces[t.face_index]), "status": ContentDB.load_default().term_name("jammed")})}))
 		"appropriate":
 			# Gilgamesh's own rule (30 October, the slate's signature: "takes the weapon a machine
 			# shows and fights with it; now and then the piece it took is a fake"; a step of his
@@ -5645,9 +5848,8 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			elif t.face_index >= 0:
 				var taken: Face = t.die.faces[t.face_index]
 				Effects.remove(f, "appropriated")
-				Effects.stack(f, Effects.STATUS["appropriated"], Effects.SKIRMISH, "foe:" + f.content_id, stolen_number(taken), Effects.DECAY_NONE)
-				log.append("%s: %s, it takes %s's %s%s: %s ×%d" % [f.display_name, str(a.get("name", "takes")), t.unit.display_name, taken.describe(),
-					"" if taken.is_weapon() else ", a fake", Effects.STATUS["appropriated"]["name"], Effects.stacks_of(f, "appropriated")])
+				Effects.stack(f, Effects.STATUS["appropriated"], Effects.SKIRMISH, "foe:" + f.content_id, stolen_number(taken))
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "takes"), "result": Templates.say("log.takes" if taken.is_weapon() else "log.takes_fake", {"target": t.unit.display_name, "component": entry_word(t.unit, taken), "status": str(Effects.status_name("appropriated")), "n": Effects.stacks_of(f, "appropriated")})}))
 		"cleanse":
 			# A foe's cleanse (28 October, the Marsh's lever: "debuffs are hard here"): every mark
 			# the team laid off the most-marked of its own, itself included, its stun too (Ryan,
@@ -5659,22 +5861,22 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# cleanses the same foe"). A pick that carries nothing stays (his "It stays").
 			var marked: Foe = ally_landing(f)
 			if marked == null:
-				log.append("%s: %s, and none of its own carries a mark" % [f.display_name, str(a.get("name", "cleanses"))])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "cleanses"), "result": Templates.say("log.none_marked")}))
 			else:
 				var gone := Effects.clear_marks(marked)
 				if gone.is_empty():
-					log.append("%s: %s, and %s carries no mark to lift" % [f.display_name, str(a.get("name", "cleanses")), marked.display_name])
+					log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "cleanses"), "result": Templates.say("log.carries_none", {"target": marked.display_name})}))
 				else:
-					log.append("%s: %s, %s loses %s" % [f.display_name, str(a.get("name", "cleanses")), marked.display_name, ", ".join(gone).to_lower()])
+					log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "cleanses"), "result": Templates.say("log.loses", {"name": marked.display_name, "status": ", ".join(gone)})}))
 		"phase":
 			# A foe's Phased (foe_phased), its own move or a step of one: the wait for it, as a
 			# machine's is laid, landing as the round ends (_land_phases). A foe Phased already
 			# gains none, so none is out two rounds running.
 			if not fade_lands(f):
-				log.append("%s: %s, and it cannot fade again so soon" % [f.display_name, str(a.get("name", "fades"))])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "fades"), "result": Templates.say("log.fade_too_soon")}))
 			else:
-				Effects.stack(f, Effects.STATUS["phasing"], Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_NONE)
-				log.append("%s: %s, and it fades as the round ends" % [f.display_name, str(a.get("name", "fades"))])
+				Effects.stack(f, Effects.STATUS["phasing"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "fades"), "result": Templates.say("log.fades_at_end")}))
 		"unready_all":
 			# The Lich's fall (Ryan's yes of 17 November to the bench's row: "Killed, every foe it
 			# readied loses its readiness to rise"): every other foe still standing loses the
@@ -5696,24 +5898,24 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					other.modifiers = keep
 					lost.append(other.display_name)
 			if lost.is_empty():
-				log.append("%s: %s, and nothing it readied still stands" % [f.display_name, str(a.get("name", "falls"))])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "falls"), "result": Templates.say("log.none_readied")}))
 			else:
-				log.append("%s: %s, %s will not get back up" % [f.display_name, str(a.get("name", "falls")), ", ".join(lost)])
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "falls"), "result": Templates.say("log.stay_down", {"names": ", ".join(lost)})}))
 		"barrier":
 			# A foe's Barrier (28 October, the Waste's burrow by lean): the next weapon blow it
 			# takes deals nothing, its riders landing; a debuff pops nothing; it goes as its next
 			# turn starts if nothing pops it (the foes' turn opening, the end of the player's).
-			Effects.stack(f, Effects.foe_barrier(), Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_ROUND)
-			log.append("%s: %s, the next weapon blow on it deals nothing" % [f.display_name, str(a.get("name", "shelters"))])
+			Effects.stack(f, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "shelters"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.status_name("barrier"))})}))
 		"ward_all":
 			# A sanctuary (28 October, the Marsh's by lean): a Ward on every foe on the field,
 			# itself included, until its next turn starts; no mark the team lays
 			# lands, Suppressed excepted, and the damage does.
 			var warded := 0
 			for other in own_side(f):
-				Effects.stack(other, Effects.foe_ward(), Effects.SKIRMISH, "foe:" + f.content_id, 1, Effects.DECAY_ROUND)
+				Effects.stack(other, Effects.STATUS["ward"], Effects.SKIRMISH, "foe:" + f.content_id, 1)
 				warded += 1
-			log.append("%s: %s, %d of its own warded against the team's marks" % [f.display_name, str(a.get("name", "hallows")), warded])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "hallows"), "result": Templates.say("log.sprites_gain_one", {"count": warded, "status": str(Effects.status_name("ward"))})}))
 		"prime":
 			# A stoker (28 October, the Peak's by lean): Primed, its value in stacks, on every other
 			# foe on the field at once, as a rally's Empowered lands; each foe's next moves that
@@ -5721,14 +5923,14 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var primed := 0
 			for other in own_side(f):
 				if other != f:
-					Effects.stack(other, Effects.primed_foe(), Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value), Effects.DECAY_NONE)
+					Effects.stack(other, Effects.STATUS["primed"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
 					primed += 1
-			log.append("%s: %s, %d Primed ×%d" % [f.display_name, str(a.get("name", "stokes")), primed, maxi(1, value)])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.sprites_gain", {"count": primed, "n": maxi(1, value), "status": str(Effects.status_name("primed"))})}))
 		"regenerate":
 			# Regenerating on itself (28 October, the Marsh's by lean), its value in stacks: a point
 			# a stack at each of its actions, after its ticks, a stack fading each (15 November).
-			Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value), Effects.DECAY_TICK)
-			log.append("%s: %s, Regenerating ×%d" % [f.display_name, str(a.get("name", "knits")), Effects.stacks_of(f, "regenerating")])
+			Effects.stack(f, Effects.STATUS["regenerating"], Effects.SKIRMISH, "foe:" + f.content_id, maxi(1, value))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "knits"), "result": Templates.say("log.status_count", {"status": str(Effects.status_name("regenerating")), "n": Effects.stacks_of(f, "regenerating")})}))
 		"dispel":
 			# A hero's or a boss's Purge N (17 October; numbered 2 November): no blow, every buff N
 			# stacks down, the stores kept. A Ward turns it away; it lays no debuff, so a Rage does not.
@@ -5741,7 +5943,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				_fire_on(ms, "scorched", maxi(1, value), f)
 				names.append(ms.unit.display_name)
-			log.append("%s: %s, %s scorched ×%d" % [f.display_name, str(a.get("name", "erupts")), ", ".join(names) if not names.is_empty() else "nobody", maxi(1, value)])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "n": maxi(1, value), "status": str(Effects.status_name("scorched"))}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("scorched"))})}))
 		"corrupt_all":
 			var hit_names: Array[String] = []
 			for ms in targetable_mechs(f):
@@ -5750,9 +5952,9 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				if ms.face_index >= 0:
 					Effects.corrupt_entry(ms.unit, ms.face_index, "foe:" + f.content_id, maxi(1, value))
 					hit_names.append(ms.unit.display_name)
-			log.append("%s: %s, the showing component of %s is corrupted" % [f.display_name, str(a.get("name", "unravels")), ", ".join(hit_names) if not hit_names.is_empty() else "nobody"])
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "unravels"), "result": Templates.say("log.showing_gains", {"names": ", ".join(hit_names), "status": str(Effects.status_name("corrupted"))}) if not hit_names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("corrupted"))})}))
 		_:
-			log.append("%s: %s" % [f.display_name, str(a.get("name", "acts"))])
+			log.append(Templates.say("log.uses", {"name": f.display_name, "move": _move_name(f, a, "acts")}))
 
 
 ## What turns a Sprite's act away from a machine, the one question for every act on one (a blow's
@@ -5776,7 +5978,7 @@ func _move_turned(f: Foe, ms: MechState, a: Dictionary, verb: String, debuff := 
 	var by := turned_by(ms, debuff)
 	if by.is_empty():
 		return false
-	log.append("%s: %s, and %s's %s turns it away" % [f.display_name, str(a.get("name", verb)), ms.unit.display_name, by])
+	log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, verb), "result": Templates.say("log.turned_away", {"target": ms.unit.display_name, "by": by})}))
 	return true
 
 
@@ -5813,7 +6015,7 @@ func _act_again(ms: MechState, itself := false, advance := -1) -> void:
 	if previewing:
 		ms.assigned = false   # it acts again; the copy's die keeps its entry, a roll never promised
 		return
-	_rolled()
+	_rolled(ms)
 	var live := Effects.live_entries(ms.unit, ms.die)
 	var only := _only_landing(ms, live, itself)
 	if Effects.steps_die(ms.unit):
@@ -5910,7 +6112,7 @@ func _turn_die(ms: MechState, entries: Array[int]) -> void:
 	if previewing or entries.size() == 1:
 		ms.face_index = entries[0]
 		return
-	_rolled()
+	_rolled(ms)
 	ms.face_index = entries[rng.randi_range(0, entries.size() - 1)]
 
 
@@ -5976,7 +6178,7 @@ func _reload(ms: MechState, n: int, why: String) -> void:
 		return
 	ms.ammo += add
 	if not why.is_empty():
-		log.append("%s reloads %d from %s: %d of %d" % [ms.unit.display_name, add, why, ms.ammo, ms.ammo_max])
+		log.append(Templates.say("log.reload", {"name": ms.unit.display_name, "n": add, "cause": why, "have": ms.ammo, "max": ms.ammo_max}))
 
 
 ## What a piece spent on a machine does beside its kind: a printed heat lands on its spender (the Musk Ox's quick
@@ -5989,7 +6191,7 @@ func _machine_spend_after(ms: MechState, f: Face, target) -> void:
 	if ms.ammo_max <= 0:
 		return
 	if f.reloads_ammo > 0:
-		_reload(ms, f.reloads_ammo, "a quick reload")
+		_reload(ms, f.reloads_ammo, Templates.say("log.reload_quick"))
 		return
 	var on_self: bool = not f.reaches_all and (not (target is MechState) or target == ms)
 	var rule := Effects.forge_rule(ms.unit)
@@ -5999,20 +6201,20 @@ func _machine_spend_after(ms: MechState, f: Face, target) -> void:
 		var by_vent := int(rule.get("vent", 0)) if f.cools_machine() else 0
 		var by_shield := int(rule.get("shield", 0)) if f.shields_machine() else 0
 		if by_vent > 0 or by_shield > 0:
-			_reload(ms, maxi(by_vent, by_shield), "the vent" if by_vent >= by_shield else "the shield")
+			_reload(ms, maxi(by_vent, by_shield), Templates.say("log.reload_vent") if by_vent >= by_shield else Templates.say("log.reload_shield"))
 
 
-## The Nob's rage (3 November; its own from the fight's start since 8 November): every shield,
-## vent or equipment entry the team spends stacks Enraged on each live foe on the field that
-## rages, by its rage, a point of attack a stack for the rest of the fight
-## (Effects.foe_attack_bonus reads it into every blow and every intent); a weapon or a blank feeds
-## nothing. The feed is the round's own grant, stacked, so a Purge clears what has gathered and
+## The Nob's rage (3 November; its own from the fight's start since 8 November): every Buff or
+## Debuff any machine uses, equipment by the kit words and never the engine's shield and vent kinds
+## (Ryan, 1 December), stacks Enraged on each live foe on the field that rages, by its rage, a point of attack a stack for the rest of the fight
+## (Effects.foe_attack_bonus reads it into every blow and every intent); a weapon, a blank or an
+## Integrated shield or vent feeds nothing. The feed is the round's own grant, stacked, so a Purge clears what has gathered and
 ## the rage goes on.
 func _feed_rage(ms: MechState, f: Face) -> void:
 	for foe in field_foes():
 		if foe.alive() and foe.rage > 0:
-			Effects.stack(foe, Effects.STATUS["enraged"], Effects.SKIRMISH, "foe:" + foe.content_id, foe.rage, Effects.DECAY_NONE)
-			log.append("%s: %s feeds %s's rage: its blows hit %d harder" % [ms.unit.display_name, f.describe(), foe.display_name, Effects.foe_attack_bonus(foe)])
+			Effects.stack(foe, Effects.STATUS["enraged"], Effects.SKIRMISH, "foe:" + foe.content_id, foe.rage)
+			log.append(Templates.say("log.feeds_rage", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "target": foe.display_name, "status": str(Effects.status_name("enraged")), "n": Effects.foe_attack_bonus(foe)}))
 
 
 ## Every raging foe's feed on one more non-weapon spend, for the bot: the rage of each live
@@ -6036,7 +6238,7 @@ func rage_on_field() -> int:
 ## (_swallow: never the last machine in its reach).
 func _phase_at_once(w: MechState, src: String) -> void:
 	Effects.grant_for_rounds(w.unit, Effects.STATUS["phased"], src, round)
-	log.append("%s is Phased: out of reach until the round ends" % w.unit.display_name)
+	log.append(Templates.say("log.phased_round", {"name": w.unit.display_name, "status": str(Effects.status_name("phased"))}))
 	_break_fields()
 	for foe in field_foes():
 		if foe.alive() and foe.target == w and foe.aims_at_one() and is_out(w, foe):
@@ -6056,7 +6258,7 @@ func _land_phases() -> void:
 		if paused(ms) or not Effects.remove(ms.unit, "phasing"):
 			continue   # a Swallowed machine's wait pauses with the rest, and lands at the end of the round it is back in
 		Effects.grant_for_rounds(ms.unit, Effects.STATUS["phased"], "buff", round + 1)
-		log.append("%s is Phased: out of reach until the next round's end" % ms.unit.display_name)
+		log.append(Templates.say("log.phased_next", {"name": ms.unit.display_name, "status": str(Effects.status_name("phased"))}))
 	# A foe that waits for it (a step of its move, `phase`) fades the same way, if it still
 	# stands, and never the last foe standing: a fight has a foe to end on.
 	for f in field_foes():
@@ -6067,10 +6269,165 @@ func _land_phases() -> void:
 			if o != f and o.alive():
 				others += 1
 		if others == 0:
-			log.append("%s does not fade: it is the last one standing" % f.display_name)
+			log.append(Templates.say("log.fade_last", {"name": f.display_name}))
 			continue
 		Effects.grant_for_rounds(f, Effects.STATUS["phased"], "foe:" + f.content_id, round + 1)
-		log.append("%s fades: out of reach until the next round's end" % f.display_name)
+		log.append(Templates.say("log.fades", {"name": f.display_name}))
+
+
+# ---------------------------------------------------------------- the Giant Sloth's lights
+
+## The slots the lights may aim at (the Giant Sloth's gun at two Charges, Ryan, 30 November: "I had
+## intended the pattern to be slots"): every slot of the enemy's formation, a Sprite's or an empty one,
+## the front rank first, each left to right.
+func light_aims() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for r in [0, 1]:
+		for c in range(columns):
+			out.append(Vector2i(r, c))
+	return out
+
+
+## The wave that holds a slot (Ryan, 30 November: "a wave of front-back-front-back across columns, or
+## back-front-back-front, depending where its aimed"): one slot a column, its rank turning each column,
+## so every slot whose rank and column add to the aimed slot's parity; the front rank's first, then the
+## back's, each left to right, the order its lights burst in (a Mine's: the rules' strike order).
+func light_wave(aim: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var parity := (aim.x + aim.y) % 2
+	for r in [0, 1]:
+		for c in range(columns):
+			if (r + c) % 2 == parity:
+				out.append(Vector2i(r, c))
+	return out
+
+
+## The Sprites one light's burst meets (Ryan, 30 November: "The blasts should have Spread+Penetrate"),
+## each once, in the strike order: its slot's own, a twin slot's pair both, then its Spread's slots
+## beside it in its rank, left then right, then its Penetrate's other rank of its column (a massive
+## Sprite fills its column, so a light meets it once); every Sprite standing as the burst begins, one
+## out of the battery `by`'s reach passed by (out_of_reach: Aloft, or Phased where the battery is not),
+## its slot's own too. {foes, shapes: each foe's shape, AREA_ALL in the light's slot for the piece's own
+## number, AREA_ROW and AREA_COLUMN round it (_area_slots, a strike's geometry)}: the resolver and the
+## bot read the same map.
+func light_reach(f: Face, slot: Vector2i, by: MechState = null) -> Dictionary:
+	var foes: Array[Foe] = []
+	var shapes := {}
+	var at: Array = [[slot, AREA_ALL]]
+	at.append_array(_area_slots(f, slot))
+	for pair in at:
+		var s: Vector2i = pair[0]
+		for foe in slot_foes(s.x, s.y):
+			if foe.alive() and not foes.has(foe) and not out_of_reach(foe, by):
+				foes.append(foe)
+				shapes[foe] = int(pair[1])
+	return {"foes": foes, "shapes": shapes}
+
+
+## The lights laid (Ryan, 30 November: "It fires all 4 cannons at full power, which create a series
+## of glowing lights in a pattern over the enemy ranks ... At the end of the round, the lights
+## explode"): a light on each slot of the wave holding the slot aimed at (light_wave), its hits waiting
+## for the round's end (_burst_lights). The salvo is launched as it fires (Ryan, 1 December: "the salvo
+## is launched at that point"), so its record carries the form it fired and its machine as it stood,
+## every modifier it carried (his "I'd use the burst bonuses as fired"). The use pays its heat now
+## through its machine's pipeline, and what the pipeline vents off it, as a weapon's spend does; and
+## what a weapon's use takes goes with the shot (the primers, Spun Up, the Juggernaut Drive, what
+## waits on the next weapon), the burst bringing what they gave it.
+func _lay_lights(use: Use) -> void:
+	var ms := use.ms
+	var f := use.entry
+	var raw := use.printed
+	var slots := light_wave(use.target)
+	var fired: Array = []
+	for m in ms.unit.modifiers:
+		fired.append(SaveGame._modifier_dict(m).duplicate(true))
+	lights.append({"mech": use.index, "slots": slots, "face": raw.to_dict(), "component": raw.component, "fixed": raw.fixed, "tags": raw.tags.duplicate(), "fired": fired})
+	var paid := hit_number(ms, f, f.power, null, {}, 0, f.heat)
+	if int(paid["vent"]) > 0:
+		ms.heat = maxi(0, ms.heat - int(paid["vent"]))
+	_add_heat(ms, int(paid["heat"]), use.at)
+	_spend_primers(ms)
+	_spend_with_weapon(ms, f, 0)
+	log.append(Templates.say("log.lights_laid", {"name": ms.unit.display_name, "n": slots.size()}))
+
+
+## The lights burst as the round ends (Ryan, 30 November: "At the end of the round, the lights explode,
+## each dealing area damage"), each use's in the order laid and each one use's hits (_hit over its lit
+## slots): every light its number on its slot with the piece's Spread and Penetrate round it, no hit
+## Targeted, every hit the weapon's, so what they lay lands at the use's one Resolve after all of them
+## (his Aftershock on each Sprite hit), its machine read as it fired (_as_fired); then its death check,
+## what its hits cash (Cryo's cooling; its heat was paid as it fired: Pays.FREE) and what its kills
+## bring. The salvo was launched as it fired, so it bursts whatever has become of its machine since,
+## wrecked or Swallowed (Ryan, 1 December: "wrecked they should still go off - the salvo is launched at
+## that point").
+func _burst_lights() -> void:
+	var laid := lights
+	lights = []
+	light_bursts = []
+	for rec in laid:
+		var i := int(rec.get("mech", -1))
+		if i < 0 or i >= mechs.size():
+			continue
+		var ms := mechs[i]
+		var slots: Array[Vector2i] = []
+		for s in rec.get("slots", []):
+			slots.append(s if s is Vector2i else Vector2i(int(s[0]), int(s[1])))
+		var raw := Face.from_dict(rec.get("face", {}))
+		raw.component = str(rec.get("component", ""))
+		raw.fixed = bool(rec.get("fixed", false))
+		for t in rec.get("tags", []):
+			raw.tags.append(str(t))
+		var kept_blows := spend_blows
+		var kept_acts := last_acts
+		spend_blows = []
+		last_acts = []
+		var kills_before := team_kills
+		_holding_returns = true
+		_killer = ms
+		log.append(Templates.say("log.lights_burst", {"name": ms.unit.display_name}))
+		var held := _as_fired(ms, rec.get("fired", []))
+		var f := entry_in_use(ms, raw, null)   # the form as it fired, its machine's grants with it
+		var h := _hit(ms, f, null, slots)
+		_as_now(ms, held)
+		_finish_hits(i, ms, f, null, h, Pays.FREE)
+		_kills_bring(ms, f, team_kills - kills_before)
+		_holding_returns = false
+		_killer = null
+		_release_returns()
+		light_bursts.append({"mech": i, "component": raw.component, "slots": slots, "blows": spend_blows, "acts": last_acts})
+		spend_blows = kept_blows
+		last_acts = kept_acts
+
+
+## A machine read as it stood when its lights fired (Ryan, 1 December: "I'd use the burst bonuses as
+## fired"): every modifier it carried then (`fired`, as SaveGame writes them) stands in for its own,
+## so its buffs, debuffs, passives and modules are those of the shot; each Sprite still meets them with
+## its own reads as it stands. Returns [what it carries now, each stood-in modifier's stacks as fired],
+## for _as_now to put back.
+func _as_fired(ms: MechState, fired: Array) -> Array:
+	var live := ms.unit.modifiers
+	var then: Array = []
+	var stacks := {}
+	for d in fired:
+		var m := SaveGame._modifier_from(d)
+		stacks[m] = m.stacks
+		then.append(m)
+	ms.unit.modifiers = then
+	return [live, stacks]
+
+
+## The machine as it stands again after a burst read it as it fired (_as_fired), with what the burst
+## laid on it meanwhile (the heat its hits give, a passive's grant on a blow blocked): a status new to
+## the record joins it, and stacks the burst added to one it held join what it holds now.
+func _as_now(ms: MechState, held: Array) -> void:
+	var then := ms.unit.modifiers
+	var stacks: Dictionary = held[1]
+	ms.unit.modifiers = held[0]
+	for m in then:
+		if not stacks.has(m):
+			ms.unit.modifiers.append(m)
+		elif m.stacks > int(stacks[m]) and Effects.STATUS.has(m.id):
+			Effects.stack(ms.unit, Effects.STATUS[m.id], m.scope, m.source, m.stacks - int(stacks[m]))
 
 
 # ---------------------------------------------------------------- a swallow and what a foe takes (30 October)
@@ -6123,7 +6480,7 @@ func _merge(f: Foe, a: Dictionary) -> void:
 		var carried := mine_of(o)
 		if not carried.is_empty():
 			Effects.remove(o, "mine")
-			log.append("%s takes in the Mine on %s" % [f.display_name, o.display_name])
+			log.append(Templates.say("log.takes_mine", {"name": f.display_name, "other": o.display_name}))
 			var lays := Lays.new()   # a mark the team laid, landing on the merger as any Mine does (_lay)
 			lays.payload = carried["riders"]
 			_lay(f, "mine", int(carried["damage"]), lays)
@@ -6136,8 +6493,9 @@ func _merge(f: Foe, a: Dictionary) -> void:
 	if lift > 0:
 		# Its own Empowered, gained in its own turn like a rallier's share of its rally: it
 		# halves as that turn ends, so half reaches its next blow.
-		Effects.stack(f, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:" + f.content_id, lift, Effects.DECAY_HALF)
-	log.append("%s: %s, %d taken in, regrows %d%s" % [f.display_name, str(a.get("name", "merges")), taken, f.hp - before, (", Empowered ×%d" % lift) if lift > 0 else ""])
+		Effects.stack(f, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:" + f.content_id, lift)
+	var merged := {"name": f.display_name, "move": _move_name(f, a, "merges"), "taken": taken, "hp": f.hp - before, "lift": lift, "status": str(Effects.status_name("overcharged"))}
+	log.append(Templates.say("log.move", {"name": f.display_name, "move": merged["move"], "result": Templates.say("log.merges_lift" if lift > 0 else "log.merges", merged)}))
 	_refresh_kin()
 
 
@@ -6176,12 +6534,12 @@ func _swallow(f: Foe, t: MechState, rounds: int) -> void:
 	if _move_turned(f, t, f.action, "swallows"):
 		return   # Swallowing is a debuff (the rules, Swallowed): a Ward or a Rage turns it away
 	if is_out(t, f) or Effects.has(t.unit, "swallowing") or swallow_room() < 2:
-		log.append("%s: %s, and finds nothing it may take" % [f.display_name, what])
+		log.append(Templates.say("log.move", {"name": f.display_name, "move": what, "result": Templates.say("log.nothing_to_take")}))
 		return
 	# Round End: gains Swallowed (Ryan, 22 November: "Round end, swallow it?"): the machine stays
 	# in the fight, hittable, until the round ends (_land_swallows).
-	Effects.stack(t.unit, Effects.STATUS["swallowing"], Effects.SKIRMISH, swallow_source(f), rounds, Effects.DECAY_NONE)
-	log.append("%s: %s, %s is Swallowed %d as the round ends, or until %s falls" % [f.display_name, what, t.unit.display_name, rounds, f.display_name])
+	Effects.stack(t.unit, Effects.STATUS["swallowing"], Effects.SKIRMISH, swallow_source(f), rounds)
+	log.append(Templates.say("log.move", {"name": f.display_name, "move": what, "result": Templates.say("log.swallows", {"target": t.unit.display_name, "n": rounds, "status": ContentDB.load_default().term_name("swallowed"), "name": f.display_name})}))
 
 
 ## The swallows on their way land as the round ends, after its count (Swallowed, a timer): each
@@ -6210,7 +6568,7 @@ func _land_swallows() -> void:
 		for foe in field_foes():
 			if foe.alive() and foe.target == ms:
 				foe.target = _repick(foe)
-		log.append("%s is Swallowed %d" % [ms.unit.display_name, due[0].stacks])
+		log.append(Templates.say("log.status_now", {"name": ms.unit.display_name, "status": ContentDB.load_default().term_name("swallowed"), "n": due[0].stacks}))
 
 
 ## The HP a swallower lets its machine go at: a quarter of its HP below its HP as it swallowed
@@ -6257,7 +6615,7 @@ func _gold_lands(f: Foe) -> void:
 	_gold_due.erase(f)
 	Effects.lay_timer(f, Effects.STATUS["golden"], "golden", rounds)
 	f.golden_mark = f.hp
-	log.append("%s is Golden %d: %d more damage Suppresses it" % [f.display_name, rounds, golden_left(f)])
+	log.append(Templates.say("log.golden", {"name": f.display_name, "status": str(Effects.status_name("golden")), "n": rounds, "left": golden_left(f), "suppressed": str(Effects.status_name("suppressed"))}))
 
 
 ## The rounds a gold foe's rage has left, this one counted: its Golden's count, 0 while it is calm.
@@ -6282,7 +6640,7 @@ func _break_golden() -> void:
 
 func _stagger(f: Foe, why: String) -> void:
 	f.golden_mark = -1   # the quarter is read once a rage
-	log.append("%s %s: a quarter of its HP lost since it went gold" % [f.display_name, why])
+	log.append(Templates.say("log.reels", {"name": f.display_name, "status": str(Effects.status_name("golden"))}))
 	var stun := Lays.new()   # a Suppress like any (the rules, Golden): laid as every mark is (_lay)
 	_lay(f, "suppressed", 1, stun)
 	_close_lays(stun)
@@ -6318,7 +6676,7 @@ func _release_swallowed(f: Foe, why: String = "falls") -> void:
 			ms.unit.modifiers = keep
 			if state == State.ASSIGN:
 				ms.assigned = false   # let go in the player's turn, it acts this round
-			log.append("%s %s, and lets %s go" % [f.display_name, why, ms.unit.display_name])
+			log.append(Templates.say("log.lets_go_reels" if why == "reels" else "log.lets_go_defeated", {"name": f.display_name, "target": ms.unit.display_name}))
 
 
 ## The number an entry a foe takes swings for (the `appropriate` step, Gilgamesh's): a weapon's
@@ -6329,11 +6687,15 @@ static func stolen_number(face: Face) -> int:
 	return maxi(1, face.power)
 
 
-## A die rolled, any machine's (the Swallowtail's Muster, Ryan's go of 21 October): every machine
-## that musters gains a sliver.
-func _rolled() -> void:
-	for ms in live_mechs():
-		_muster(ms, 1)
+## A die rolled, `ms`'s: every machine that musters gains a sliver, whichever die rolled (the
+## Swallowtail's Muster, Ryan's go of 21 October), and the machine whose die it is its passives on its
+## own roll (on_rolled: the Giant Sloth's Power, Ryan, 29 November: "every time its die rolls ... it
+## gains Power").
+func _rolled(ms: MechState) -> void:
+	for other in live_mechs():
+		_muster(other, 1)
+	if ms != null and ms.alive():
+		_fired(ms, Effects.fire(ms.unit, "on_rolled"), "as its die rolls")
 
 
 ## Points on a machine's Muster, up to its cap (a store, which nothing a foe does takes); a charge
@@ -6351,12 +6713,12 @@ func _muster(ms: MechState, points: int) -> void:
 	var add := mini(points, cap - have)
 	if add <= 0:
 		return
-	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "muster", add, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "muster", add)
 	if (have + add) / per > have / per:
-		log.append("%s: a muster ready (%d)" % [ms.unit.display_name, (have + add) / per])
+		log.append(Templates.say("log.muster_ready", {"name": ms.unit.display_name, "status": str(Effects.status_name("muster")), "n": (have + add) / per}))
 
 
-# ---------------------------------------------------------------- mines
+# ---------------------------------------------------------------- the Mine
 
 ## A Mine's riders (Ryan, 9 November: "mines combine into one large hit with all keywords
 ## combined"; "the mine should take the entire result of the spend, then apply it"): {stacks,
@@ -6442,16 +6804,16 @@ static func mine_text(mine: Dictionary) -> String:
 		var n := int(stacks[sid])
 		if n <= 0:
 			continue
-		var word := Face.keyword_label(int(by_status[sid])).capitalize() if by_status.has(sid) else str(Effects.STATUS.get(sid, {}).get("name", sid))
-		bits.append("%s %d" % [word, n])
+		var word := Face.keyword_label(int(by_status[sid])).capitalize() if by_status.has(sid) else str(Effects.status_name(sid))
+		bits.append(Templates.say("log.status_count", {"status": word, "n": n}))
 	for key in MINE_NUMBERED:
 		var n := int(r.get(key, 0))
 		if n > 0:
-			bits.append("%s %d" % [Face.keyword_label(Face.keyword_from_name(key)).capitalize(), n])
+			bits.append(Templates.say("log.status_count", {"status": Face.keyword_label(Face.keyword_from_name(key)).capitalize(), "n": n}))
 	for name in r.get("keywords", []):
 		bits.append(Face.keyword_label(Face.keyword_from_name(str(name))).capitalize())
-	var head := "Mine %d" % int(mine.get("damage", 0))
-	return head if bits.is_empty() else "%s: %s" % [head, ", ".join(bits)]
+	var head := Templates.say("chip.mine", {"n": int(mine.get("damage", 0))})
+	return head if bits.is_empty() else Templates.say("chip.mine_carries", {"mine": head, "list": ", ".join(bits)})
 
 
 ## The Mine a spend leaves on its target (the Reverberant Payload, Ryan, 9 November: "Enemies
@@ -6472,7 +6834,7 @@ func _lay_mine(ms: MechState, target: Foe, riders: Dictionary, through_ward: boo
 	_lay(target, "mine", n, lays)
 	if lays.landed != null:
 		mine_tally["laid"] += 1
-		log.append("%s leaves a Mine on %s: %s" % [ms.unit.display_name, target.display_name, mine_text(mine_of(target))])
+		log.append(Templates.say("log.leaves_mine", {"name": ms.unit.display_name, "target": target.display_name, "mine": mine_text(mine_of(target))}))
 	_close_lays(lays)
 
 
@@ -6480,7 +6842,7 @@ func _lay_mine(ms: MechState, target: Foe, riders: Dictionary, through_ward: boo
 ## which has asked the Ward.
 func _add_mine(foe: Foe, n: int, riders: Dictionary, through_ward := false) -> Effects.Modifier:
 	var had := mine_of(foe)
-	var m := Effects.stack(foe, Effects.STATUS["mine"], Effects.SKIRMISH, "mine", maxi(0, n), Effects.DECAY_NONE, -1, through_ward)
+	var m := Effects.stack(foe, Effects.STATUS["mine"], Effects.SKIRMISH, "mine", maxi(0, n), Effects.DECAY_OWN, -1, through_ward)
 	if m == null:
 		return null
 	m.effects = [mine_riders_merged(had.get("riders", {}), riders)]   # a fresh array: the preview's copy shares the fight's
@@ -6532,7 +6894,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 	var met := mine_reach(rank, col, massive, by)
 	var chain := int(r.get("chain", 0))
 	mine_tally["blasts"] += 1
-	log.append("the Mine on %s blows: %s" % [where, mine_text(mine)])
+	log.append(Templates.say("log.mine_blows", {"where": where, "mine": mine_text(mine)}))
 	var beat := _next_beat()
 	for foe in met:
 		_mine_blow(foe, dmg, beat, "hits")
@@ -6540,7 +6902,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 	# Static, or Sonic Needle lose {N} HP"): the ping on every foe that conducts, a foe it met
 	# among them, before its riders land, so no rider of the Mine rides it (_chain_ping).
 	if chain > 0:
-		_chain_ping("the Mine", chain, beat if not _enemy_acting else 0, by)
+		_chain_ping(Templates.say("log.the_mine"), chain, beat if not _enemy_acting else 0, by)
 	var all: Array[Foe] = met   # the foes its riders land on: the blast's
 	var lays := Lays.new()
 	for foe in all:
@@ -6569,7 +6931,7 @@ func _land_banked(foe: Foe, banked: Dictionary, lays: Lays) -> void:
 					_lay(foe, str(sid), int(stacks[sid]), lays)
 			"dispel":
 				if int(banked.get("dispel", 0)) > 0:
-					_purge_foe("the Mine", foe, int(banked["dispel"]), lays)
+					_purge_foe(Templates.say("log.the_mine"), foe, int(banked["dispel"]), lays)
 			"web", "pin", "invert":
 				pass
 			_:
@@ -6586,7 +6948,7 @@ func _mine_blow(foe: Foe, blow: int, beat: int, verb: String) -> void:
 	var hp_before := foe.hp
 	var taken := _land_plain(foe, blow, beat, "mine")   # its riders land all the same
 	mine_tally["damage"] += clampi(taken, 0, maxi(0, hp_before))
-	log.append("the Mine %s %s for %d" % [verb, foe.display_name, taken])
+	log.append(Templates.say("log.hit", {"by": Templates.say("log.the_mine"), "target": foe.display_name, "n": blow, "result": Templates.say("log.hp_loss", {"n": taken})}))
 
 
 ## The beat after every blow the spend under way has landed, for a blast to land on its own.
@@ -6610,10 +6972,10 @@ func _gather_mines(ms: MechState, target: Foe, through_ward: bool) -> void:
 		if foe != target and foe.alive() and reaches(ms, foe) and not mine_of(foe).is_empty():
 			from.append(foe)
 	if from.is_empty():
-		log.append("%s gathers, and no Mine waits elsewhere" % ms.unit.display_name)
+		log.append(Templates.say("log.gathers_none", {"name": ms.unit.display_name}))
 		return
 	if Effects.turns_mark(target, "mine", through_ward):
-		log.append("%s's Ward turns the gathered Mines away" % target.display_name)
+		log.append(Templates.say("log.ward_turns_mines", {"target": target.display_name, "status": str(Effects.status_name("ward"))}))
 		return   # asked first, so the Mines stay where they were
 	var total := 0
 	var riders := {}
@@ -6628,7 +6990,7 @@ func _gather_mines(ms: MechState, target: Foe, through_ward: bool) -> void:
 	_lay(target, "mine", total, lays)
 	_close_lays(lays)
 	mine_tally["gathered"] += from.size()
-	log.append("%s gathers %d Mine%s onto %s: %s" % [ms.unit.display_name, from.size(), "" if from.size() == 1 else "s", target.display_name, mine_text(mine_of(target))])
+	log.append(Templates.say("log.gathers", {"name": ms.unit.display_name, "n": from.size(), "target": target.display_name, "mine": mine_text(mine_of(target))}))
 
 
 ## The Syrinx Drone (the Lammergeier's, Ryan, 9 November: "Deals a small amount of damage and
@@ -6640,13 +7002,15 @@ func _gather_mines(ms: MechState, target: Foe, through_ward: bool) -> void:
 func _detonate(ms: MechState, target: Foe) -> void:
 	var mine := mine_of(target)
 	if mine.is_empty():
-		log.append("%s's drone finds no Mine on %s" % [ms.unit.display_name, target.display_name])
+		log.append(Templates.say("log.no_mine", {"name": ms.unit.display_name, "target": target.display_name}))
 		return
 	Effects.remove(target, "mine")
 	mine_tally["detonated"] += 1
-	log.append("%s detonates the Mine on %s" % [ms.unit.display_name, target.display_name])
+	log.append(Templates.say("log.detonates", {"name": ms.unit.display_name, "target": target.display_name}))
 	_blow_mine(mine, 0 if target.is_massive() else target.rank, target.column, target.is_massive(), target.display_name, target)
 
+
+# ---------------------------------------------------------------- what a spend sets off: the tallies, the triggers, the primers, a piece's own grants and forms
 
 ## One attack's share of the reach tally (the runner's; the game never reads it).
 func _tally_reach(reach: int, dealt: int, aimed_back: bool, heat: int) -> void:
@@ -6666,12 +7030,12 @@ func _tally_reach(reach: int, dealt: int, aimed_back: bool, heat: int) -> void:
 func _hull_damaged(ms: MechState) -> void:
 	var parts := _apply(ms, Effects.hull_damaged(ms.unit))
 	if not parts.is_empty():
-		log.append("%s: %s from the hit" % [ms.unit.display_name, ", ".join(parts)])
+		_log_change(ms.unit.display_name, ", ".join(parts), Templates.say("log.hull_damaged"))
 	# What halves on hull damage (Ricochet: Ryan, 11 November, "Lose half stacks of Ricochet on any
 	# hull damage"), at each blow, bite or overheat that takes hull.
 	var halved := Effects.halve_on_hull_damage(ms.unit)
 	if not halved.is_empty():
-		log.append("%s: its hull takes the hit, %s" % [ms.unit.display_name, ", ".join(halved)])
+		_log_change(ms.unit.display_name, ", ".join(halved), Templates.say("log.hull_damaged"))
 
 
 ## The blows of a spend that a foe's armour or Barrier took whole (the Nemesis's rage, Ryan, 11
@@ -6683,20 +7047,20 @@ func _blows_blocked(ms: MechState, n: int) -> void:
 			if not parts.has(p):
 				parts.append(p)
 	if not parts.is_empty():
-		log.append("%s: %s, %d blow%s blocked whole" % [ms.unit.display_name, ", ".join(parts), n, "" if n == 1 else "s"])
+		_log_change(ms.unit.display_name, ", ".join(parts), Templates.say("log.blocked_whole", {"n": n}))
 
 
 ## The primers (Ryan, 2 November; keywords since 3 November; Primed the third since 15 November):
 ## Charged, Supercooled and Primed ride the weapons a machine fires as Shock, as Cryo and as
 ## Ablate, one more a strike (Effects.effective_face), and a weapon fired or laid spends a stack
-## of each: a Rapid's second fire is a second fire, a salvo one, a passed turn's release none,
-## and equipment spends nothing.
+## of each: a Rapid's second fire is a second fire, a salvo one, a burst of lights one as it bursts
+## (its use laid them and fired nothing), and equipment spends nothing.
 func _spend_primers(ms: MechState) -> void:
 	for id in ["charged", "supercooled", "primed"]:
 		if Effects.stacks_of(ms.unit, id) <= 0:
 			continue
 		Effects.spend_stacks(ms.unit, id, 1)
-		log.append("%s: %s spent on the fire (%d left)" % [ms.unit.display_name, str(Effects.STATUS[id]["name"]), Effects.stacks_of(ms.unit, id)])
+		log.append(Templates.say("log.spent_on_fire", {"name": ms.unit.display_name, "status": str(Effects.status_name(id)), "left": Effects.stacks_of(ms.unit, id)}))
 
 
 ## What a spend at a foe lays on its own machine (Face.self_statuses as its machine's branches make
@@ -6720,10 +7084,10 @@ func _self_grants(ms: MechState, f: Face, reached: int) -> void:
 		if n <= 0:
 			continue
 		var def: Dictionary = Effects.regenerating_mech() if id == "regenerating" else Effects.STATUS[id]
-		Effects.stack(ms.unit, def, Effects.status_scope(def), "buff:" + f.component, n, Effects.status_decay(def))
-		log.append("%s gains %s ×%d" % [ms.unit.display_name, str(def["name"]), Effects.stacks_of(ms.unit, id)])
+		Effects.stack(ms.unit, def, Effects.status_scope(def), "buff:" + f.component, n)
+		log.append(Templates.say("log.status_now", {"name": ms.unit.display_name, "status": Effects.status_name(id), "n": Effects.stacks_of(ms.unit, id)}))
 		if id == "barrier":
-			_fired(ms, Effects.fire(ms.unit, "on_barrier"), "as it gains a Barrier")   # gaining a Barrier, whatever lays it (the Beam Buckler's)
+			_fired(ms, Effects.fire(ms.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))   # gaining a Barrier, whatever lays it (the Beam Buckler's)
 
 
 ## The offhand takes up its form at `at` in the cycle (the Macaque's, Ryan, 19 November): its chip
@@ -6743,10 +7107,12 @@ func _turn_offhand(ms: MechState) -> void:
 	if ms.offhand < 0:
 		return
 	_take_up_form(ms, ms.offhand + 1)
-	log.append("%s's offhand turns: %s" % [ms.unit.display_name, Effects.held_form(ms.unit)])
+	log.append(Templates.say("log.offhand", {"name": ms.unit.display_name, "form": Effects.held_form(ms.unit)}))
 
 
 
+
+# ---------------------------------------------------------------- the marks and the stun: the needles, a strike's return, the spill, the Paradox, Lure and Disrupt
 
 ## The machine whose Sonic Needles lay this status (Effects.needle_rule: the echidna's, Ryan, 20
 ## November), the first in the team's order still in the fight; null when none does, and the
@@ -6769,10 +7135,10 @@ func needler_of(sid: String) -> MechState:
 func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
 	var rule := Effects.needle_rule(ms.unit)
 	var sid := str(rule["status"])
-	var spec := Effects.needle_spec(rule, ms.unit.display_name)
+	var spec := Effects.needle_spec(rule)
 	var laid := 0
 	for i in range(n):
-		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE, -1, through_ward) == null:
+		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_OWN, -1, through_ward) == null:
 			return laid
 		laid += 1
 		if Effects.stacks_of(foe, sid) >= int(rule["at"]):
@@ -6796,7 +7162,7 @@ func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
 func _needle_bolt(ms: MechState, foe: Foe, rule: Dictionary) -> void:
 	var sid := str(rule["status"])
 	var chain := int(rule.get("chain", 0))
-	log.append("%s's needles fire in %s: Chain %d" % [ms.unit.display_name, foe.display_name, chain])
+	log.append(Templates.say("log.needles", {"name": ms.unit.display_name, "target": foe.display_name, "chain": ContentDB.load_default().term_name("chain"), "n": chain}))
 	_chain_ping("%s's needles" % ms.unit.display_name, chain, _next_beat() if not _enemy_acting else 0, ms)   # the foes' turn records no blow on a foe
 	var keeps := int(rule.get("keeps", 0))
 	if keeps <= 0:
@@ -6819,7 +7185,7 @@ func _struck_by(ms: MechState, f: Foe) -> void:
 		return
 	var parts := _apply(ms, Effects.fire(ms.unit, "on_struck"))
 	if not parts.is_empty():
-		log.append("%s: %s from the hit" % [ms.unit.display_name, ", ".join(parts)])
+		_log_change(ms.unit.display_name, ", ".join(parts), Templates.say("log.when_hit"))
 	if not f.alive() or not reaches(ms, f):
 		return
 	var lays := Effects.struck_lays(ms.unit)
@@ -6847,7 +7213,7 @@ func _spill(ms: MechState, f: Face, foe: Foe, amount: int, hit: Array[Foe], stri
 	if (amount <= 0 and not whole) or behind == null or not behind.alive() or hit.has(behind) or out_of_reach(behind, ms):
 		return
 	var behind_taken := _land_plain(behind, amount, strike, "spill")
-	log.append("%s spills over: %d into %s" % [ms.unit.display_name, behind_taken, behind.display_name])
+	log.append(Templates.say("log.spills", {"name": ms.unit.display_name, "n": behind_taken, "target": behind.display_name}))
 
 
 ## Stacks this machine is applying, deepened by its on_stack passives (the Stingray's
@@ -6859,7 +7225,7 @@ func _stacks_from(ms: MechState, status_id: String, n: int) -> int:
 		return n
 	var extra := Effects.extra_stacks(ms.unit, status_id, ms.heat)
 	if extra > 0:
-		log.append("%s runs hot: +%d %s" % [ms.unit.display_name, extra, str(Effects.STATUS.get(status_id, {}).get("name", status_id))])
+		log.append(Templates.say("log.runs_hot", {"name": ms.unit.display_name, "n": extra, "status": str(Effects.status_name(status_id))}))
 	return n + extra
 
 
@@ -6881,15 +7247,15 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 	# foe loses its next.
 	var next := _round_over or _acted.has(foe) or foe.fresh
 	if foe.immune_to("suppress"):
-		log.append("%s is immune: no stun lands on it" % foe.display_name)
+		log.append(Templates.say("log.immune_suppress", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
 		return false   # its own Ability (Foe.immune): nothing gained, and nothing for the Paradox
-	if _suppressed_through(foe, round + 1 if next else round):
-		log.append("%s is already suppressed" % foe.display_name)
+	if suppressed_through(foe, round + 1 if next else round):
+		log.append(Templates.say("log.already", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
 		return false
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
 		Effects.spend_stacks(foe, "numbed", 1)
-		log.append("%s: the stun strips a stack of Numbed (%d left)" % [foe.display_name, numbed - 1])
+		log.append(Templates.say("log.numbed_strip", {"name": foe.display_name, "status": str(Effects.status_name("numbed")), "left": numbed - 1, "suppressed": str(Effects.status_name("suppressed"))}))
 		return false
 	if Effects.grant_for_rounds(foe, Effects.STATUS["suppressed"], "mech", round + 1 if next else round, through_ward) == null:
 		return false
@@ -6898,7 +7264,7 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 		# or getting staggered"), the Suppress already its lost action.
 		Effects.remove(foe, "golden")
 		foe.golden_mark = -1
-		log.append("%s's golden rage breaks under the stun" % foe.display_name)
+		log.append(Templates.say("log.golden_breaks", {"name": foe.display_name, "status": str(Effects.status_name("golden")), "suppressed": str(Effects.status_name("suppressed"))}))
 	return true
 
 
@@ -6908,8 +7274,9 @@ func _spend_suppress(f: Foe) -> void:
 	f.modifiers = f.modifiers.filter(func(m) -> bool: return not (m.id == "suppressed" and m.scope == Effects.ROUNDS and m.expires_round <= round))
 
 
-## Is the foe's action of round `r` already lost to a Suppressed it carries?
-func _suppressed_through(foe: Foe, r: int) -> bool:
+## Is the foe's action of round `r` already lost to a Suppressed it carries? The fight's own read as a
+## stun lands (lay_gain, the web's burst), and the bot's of what a web bursting as the round ends would stun (Policy.web_stuns).
+func suppressed_through(foe: Foe, r: int) -> bool:
 	for m in Effects.live(foe):
 		if m.id == "suppressed" and (m.expires_round < 0 or m.expires_round >= r):
 			return true
@@ -6940,33 +7307,38 @@ func _tell_turned(turned: Dictionary) -> void:
 	for foe in turned.keys():
 		var names: Array[String] = []
 		for id in turned[foe]:
-			names.append(str(Effects.STATUS.get(id, {}).get("name", id)))
-		log.append("%s's Ward turns away %s" % [foe.display_name, ", ".join(names)])
+			names.append(str(Effects.status_name(id)))
+		log.append(Templates.say("log.ward_turns", {"name": foe.display_name, "status": str(Effects.status_name("ward")), "list": ", ".join(names)}))
 
 
-## A foe has just gained a status (whoever applied it, once a spend): every live machine's
-## on_foe_status passive answers. The Baboon's Pocket Paradox, a meter since 10 October
-## (Ryan): the foe gains Paradox, deepened like any status its machine applies, and at the
-## machine's count it is Suppressed and the Paradox clears. Paradox never counts, and the
-## Suppressed it causes is never told, so it never feeds itself; a Suppress keyword's does
-## count. Numbed is a buff a Purge lowers and nothing else touches (2 November).
-## A status the team put on a foe, `n` its stacks gained (the Baboon's Pocket Paradox, Ryan, 11
-## November: "When an enemy gains one or more debuff stacks other than Paradox, it also gains that
-## many Paradox stacks"; "Shocked and such are a stack, it just caps at 1, so yes they grant 1
-## paradox"): a debuff alone feeds the meter, a stack of Paradox a stack, and at its count it is
-## spent into a Suppress ("At five or more, consume all stacks to grant Suppressed").
+## A Sprite has just gained a status from a source, as the source closes (an application: _close_lays
+## calls this once a status a Sprite, `n` what the source gained it): every live machine's on_foe_status
+## passive answers. The Baboon's Pocket Paradox, a meter since 10 October (Ryan, 30 November: "When any
+## Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1
+## Paradox"; "based on the timing of status application in resolve, even a multi hit weapon should only
+## grant one paradox per status, not per hit"): a debuff a source gained it feeds it one Paradox however
+## many hits or stacks brought it, deepened like any status its machine applies, and at its count the
+## Sprite is Suppressed and the Paradox clears. Neither Paradox nor
+## Suppressed feeds it, from any source, so the trip never feeds itself. Numbed is a buff a Purge
+## lowers and nothing else touches (2 November). A felled Sprite's gains count too.
 func _foe_gained_status(foe: Foe, status_id: String, n: int = 1) -> void:
-	if status_id == "paradox" or status_id == "numbed" or Effects.status_kind(status_id) != "debuff":
+	if not feeds_paradox(status_id) or n <= 0:
 		return   # a felled foe's gains count too: a trigger never goes unfired for a death checked last (3 November)
 	for ms in live_mechs():
 		var meter := Effects.paradox(ms.unit)
 		if meter[1] <= 0 or not reaches(ms, foe):
 			continue   # the meter's machine lays the Paradox: none on a Phased foe it cannot reach
 		var lays := Lays.new()   # laid as any mark (_lay): a Ward turns it away, and at its count it trips (_lay_paradox)
-		var laid := _lay(foe, "paradox", _stacks_from(ms, "paradox", meter[0] * maxi(1, n)), lays)
+		var laid := _lay(foe, "paradox", _stacks_from(ms, "paradox", meter[0]), lays)
 		_close_lays(lays)
 		if laid > 0 and not Effects.has(foe, "paradox"):
 			return   # it tripped: the gain is spent
+
+
+## Whether a status gained feeds the Pocket Paradox (Ryan, 30 November: "a Debuff other than Paradox or
+## Suppressed"): a debuff but those two; never Numbed, a buff.
+static func feeds_paradox(status_id: String) -> bool:
+	return not (status_id in ["paradox", "suppressed"]) and Effects.status_kind(status_id) == "debuff"
 
 
 ## Lure (decided 2 October, in place of taunt and beacon): every foe this entry reached turns
@@ -6980,21 +7352,23 @@ func _lure(ms: MechState, foes: Array) -> void:
 	var idle: Array[String] = []
 	var blind: Array[String] = []
 	for foe in foes:
-		if foe.fresh:
-			continue   # one that stepped up mid-round has had its round: nothing to turn
-		if not foe.aims_at_one():
-			idle.append(foe.display_name)   # a move at every machine or at nobody holds no pick
-		elif is_out(ms, foe):
-			blind.append(foe.display_name)   # it cannot target the spender, so its pick stands
-		elif foe.target != ms:
-			foe.target = ms
-			turned.append(foe.display_name)
+		match keyword_turned(ms, null, Face.Keyword.LURE, foe):
+			"fresh":
+				continue   # one that stepped up mid-round has had its round: nothing to turn
+			"idle":
+				idle.append(foe.display_name)   # a move at every machine or at nobody holds no pick
+			"blind":
+				blind.append(foe.display_name)   # it cannot target the spender, so its pick stands
+			_:
+				if foe.target != ms:
+					foe.target = ms
+					turned.append(foe.display_name)
 	if not turned.is_empty():
-		log.append("%s lures %s" % [ms.unit.display_name, ", ".join(turned)])
+		log.append(Templates.say("log.lures", {"name": ms.unit.display_name, "list": ", ".join(turned)}))
 	if not idle.is_empty():
-		log.append("lured, but %s %s nothing to turn" % [", ".join(idle), "has" if idle.size() == 1 else "have"])
+		log.append(Templates.say("log.lured_idle", {"list": ", ".join(idle), "n": idle.size()}))
 	if not blind.is_empty():
-		log.append("lured, but %s cannot target %s" % [", ".join(blind), ms.unit.display_name])
+		log.append(Templates.say("log.lured_blind", {"list": ", ".join(blind), "name": ms.unit.display_name}))
 
 
 ## Disrupt (decided 2 October): the foe does its other move instead, this round, the new
@@ -7003,21 +7377,22 @@ func _lure(ms: MechState, foes: Array) -> void:
 ## moved. The new move keeps the pick while the machine stands.
 func _disrupt(foes: Array) -> void:
 	for foe in foes:
-		if foe.fresh:
-			continue
-		if foe.committed:
-			# A follow-up announced a round ahead holds (Ryan, 2 November: "cannot be Disrupted"):
-			# the move that named it was the window, and a Suppress still takes it.
-			log.append("%s is committed to %s, and nothing turns it" % [foe.display_name, str(foe.action.get("name", ""))])
-			continue
-		if foe.immune_to("disrupt"):
-			# Its own Ability (Foe.immune): a move no Disrupt turns, the fight's own (the Obsidian
-			# Tyrant's Firestorm, the Ruby Colossus's Ultima); a Suppress still holds it a round.
-			log.append("%s is immune: no Disrupt turns it from %s" % [foe.display_name, str(foe.action.get("name", ""))])
-			continue
+		match keyword_turned(null, null, Face.Keyword.DISRUPT, foe):
+			"fresh":
+				continue
+			"committed":
+				# A follow-up announced a round ahead holds (Ryan, 2 November: "cannot be Disrupted"):
+				# the move that named it was the window, and a Suppress still takes it.
+				log.append(Templates.say("log.committed", {"name": foe.display_name, "move": str(foe.action.get("name", ""))}))
+				continue
+			"immune":
+				# Its own Ability (Foe.immune): a move no Disrupt turns, the fight's own (the Obsidian
+				# Tyrant's Firestorm, the Ruby Colossus's Ultima); a Suppress still holds it a round.
+				log.append(Templates.say("log.immune_disrupt", {"name": foe.display_name, "move": str(foe.action.get("name", ""))}))
+				continue
 		var next := disrupt_next(foe)
 		if next.is_empty():
-			log.append("%s is disrupted, and has nothing else to do" % foe.display_name)
+			log.append(Templates.say("log.disrupted_idle", {"name": foe.display_name}))
 			continue
 		var was := str(foe.action.get("name", ""))
 		var aimed: bool = foe.aims_at_one()   # the move it leaves held a pick, its intent, shown
@@ -7033,7 +7408,7 @@ func _disrupt(foes: Array) -> void:
 			foe.target = null
 		elif t == null or not t.alive() or is_out(t, foe) or not aimed:
 			foe.target = _repick(foe)
-		log.append("%s is disrupted: %s instead of %s" % [foe.display_name, str(next.get("name", "")), was])
+		log.append(Templates.say("log.disrupted", {"name": foe.display_name, "move": str(next.get("name", "")), "was": was}))
 
 
 ## The move a disrupt turns this foe to: the next in its pattern, the first legal move after its
@@ -7055,6 +7430,8 @@ func disrupt_next(foe: Foe) -> Dictionary:
 	return next
 
 
+# ---------------------------------------------------------------- the gauges: a cleanse, shield, heat and the overheat's burn
+
 ## The cleanse keyword on a shield or vent component: whoever it was spent on loses every
 ## cleansable status (a foe's jam, Corrupted, Ablating, Scorched), and the log says which.
 func _cleanse_with(ms: MechState, who: MechState, f: Face) -> void:
@@ -7062,9 +7439,9 @@ func _cleanse_with(ms: MechState, who: MechState, f: Face) -> void:
 		return
 	var gone := Effects.cleanse(who.unit)
 	if gone.is_empty():
-		log.append("%s cleanses %s: nothing to clear" % [ms.unit.display_name, who.unit.display_name])
+		log.append(Templates.say("log.cleanse_none", {"name": ms.unit.display_name, "target": who.unit.display_name}))
 	else:
-		log.append("%s cleanses %s: %s cleared" % [ms.unit.display_name, who.unit.display_name, ", ".join(gone).to_lower()])
+		log.append(Templates.say("log.cleanses", {"name": ms.unit.display_name, "target": who.unit.display_name, "list": ", ".join(gone)}))
 
 
 ## A corrupted entry's bite against a shield and a hull: shield first, whole, then hull,
@@ -7083,7 +7460,7 @@ func _add_heat(ms: MechState, amount: int, entry: int = -1) -> void:
 		if entry >= 0 and ms.heat <= ms.heat_max and ms.heat + amount > ms.heat_max:
 			ms.hot_entry = entry   # a spend took the gauge past its maximum: the overheat's what-ifs land on it
 		ms.heat += amount
-		_fired(ms, Effects.fire(ms.unit, "on_heat_gain", amount), "on the heat")
+		_fired(ms, Effects.fire(ms.unit, "on_heat_gain", amount), Templates.say("log.on_heat"))
 
 
 ## Shield gained from any source, capped at the maximum; gaining any fires the on_shield_gain
@@ -7096,7 +7473,7 @@ func _gain_shield(ms: MechState, amount: int) -> int:
 		return 0   # a broken shield gains none by any method until its machine reboots: no regen, no passive, no entry raises it
 	var gained := ms.unit.recharge_shield(amount)
 	if gained > 0:
-		_fired(ms, Effects.fire(ms.unit, "on_shield_gain", gained), "on the shield")
+		_fired(ms, Effects.fire(ms.unit, "on_shield_gain", gained), Templates.say("log.on_shield"))
 	return gained
 
 
@@ -7109,11 +7486,11 @@ func _shield_granted(ms: MechState, who: MechState, amount: int) -> void:
 	var vented := mini(who.heat, int(r["vent"]))
 	if vented > 0:
 		who.heat -= vented
-		parts.append("-%d heat" % vented)
+		parts.append(Templates.say("log.heat_loss", {"n": vented}))
 	for name in r["statuses"]:
 		parts.append(str(name))
 	if not parts.is_empty():
-		log.append("%s: %s's escort, %s" % [who.unit.display_name, ms.unit.display_name, ", ".join(parts)])
+		_log_change(who.unit.display_name, ", ".join(parts), Templates.say("log.whose", {"name": ms.unit.display_name, "piece": Templates.say("log.escort")}))
 
 
 ## The Puffin's pull (on_buff_granted's pull_heat; Ryan, 11 November: "Using an equipment on an
@@ -7129,7 +7506,7 @@ func _pull_heat(ms: MechState, who: MechState) -> void:
 		return
 	who.heat -= pulled
 	_add_heat(ms, pulled, ms.face_index)
-	log.append("%s takes %d heat off %s" % [ms.unit.display_name, pulled, who.unit.display_name])
+	log.append(Templates.say("log.takes_heat", {"name": ms.unit.display_name, "n": pulled, "target": who.unit.display_name}))
 	_rage_cooled(who)   # a raging ally its pull takes to nothing reboots now (the Nemesis's Rage: "regardless of how it got there")
 
 
@@ -7144,7 +7521,7 @@ func _pass_heat(ms: MechState, who: MechState, f: Face) -> int:
 	if passed <= 0 or who == ms:
 		return 0
 	ms.heat = 0
-	log.append("%s passes %d heat to %s" % [ms.unit.display_name, passed, who.unit.display_name])
+	log.append(Templates.say("log.passes_heat", {"name": ms.unit.display_name, "n": passed, "target": who.unit.display_name}))
 	_add_heat(who, passed)
 	return passed / maxi(1, f.heat_per_stack)
 
@@ -7154,7 +7531,66 @@ func _pass_heat(ms: MechState, who: MechState, f: Face) -> int:
 func _fired(ms: MechState, result: Dictionary, when: String) -> void:
 	var parts := _apply(ms, result)
 	if not parts.is_empty():
-		log.append("%s: %s, %s" % [ms.unit.display_name, when, ", ".join(parts)])
+		_log_change(ms.unit.display_name, ", ".join(parts), when)
+
+
+## The log's account of what a unit lost (Ryan, 1 December: "-1 Shield, -2 Hull"): each pool
+## that moved in its template's words, joined; "" when nothing moved.
+static func said_losses(shield: int, hull: int, hp: int = 0) -> String:
+	var parts: Array[String] = []
+	if shield > 0:
+		parts.append(Templates.say("log.shield_loss", {"n": shield}))
+	if hull > 0:
+		parts.append(Templates.say("log.hull_loss", {"n": hull}))
+	if hp > 0:
+		parts.append(Templates.say("log.hp_loss", {"n": hp}))
+	return ", ".join(parts)
+
+
+## What a hit on a Frame did, as blow_on reads it (Ryan, 1 December: "-1 Shield, -2 Hull
+## (armour)"): its Shield's and its Hull's losses, the Armour's share said, or what blocked it whole.
+static func said_hit(r: Dictionary) -> String:
+	if bool(r["barred"]):
+		return Templates.say("log.blocked", {"cause": str(Effects.status_name("barrier"))})
+	var said := said_losses(int(r["absorbed"]), int(r["through"]))
+	if int(r["through"]) == 0 and not bool(r["blocked"]):
+		var held := Templates.say("log.blocked", {"cause": Templates.say("log.armour")})   # the Armour held what the Shield left
+		return held if said.is_empty() else ", ".join([said, held])
+	if int(r["armoured"]) > 0:
+		return Templates.say("log.cause", {"result": said, "cause": Templates.say("log.armour")})
+	return said
+
+
+## A die entry as the log names it: the form in use where its piece has named forms, else its
+## component's name (a live effect's rename where one gives it), and its compact line where no
+## component makes it (a blank, a harness's own entry).
+static func entry_word(u, face: Face) -> String:
+	if face == null:
+		return ""
+	if not face.form_name.is_empty():
+		return face.form_name   # the form in use (the Giant Sloth's shots by their Charges)
+	var renamed := Effects.entry_name(u, face)
+	if not renamed.is_empty():
+		return renamed
+	if not face.component.is_empty():
+		return ContentDB.load_default().component_name(face.component)
+	return face.describe()
+
+
+## A line of what happened to a unit, and why (Ryan, 1 December: "Honey Badger: -1 Shield
+## (Ablate)", "Honey Badger: +1 Ore").
+func _log_change(name: String, result: String, cause: String = "") -> void:
+	if result.is_empty():
+		return
+	log.append(Templates.say("log.change_bare", {"name": name, "result": result}) if cause.is_empty() else Templates.say("log.change", {"name": name, "result": result, "cause": cause}))
+
+
+## A Sprite move's name as the log says it: its own, or the Last Gasp's term while a fall's act
+## resolves (Ryan, 1 December: "Mandragora's Last Gasp: Honey Badger gains 2 Brittle").
+func _move_name(f: Foe, a: Dictionary, fallback: String) -> String:
+	if f != null and f == _last_gasp:
+		return ContentDB.load_default().term_name("last_act")
+	return str(a.get("name", fallback))
 
 
 ## What a trigger's passives gave a machine, applied where the gauges live; returns the
@@ -7163,15 +7599,15 @@ func _apply(ms: MechState, result: Dictionary) -> Array[String]:
 	var parts: Array[String] = []
 	var gained := _gain_shield(ms, int(result["shield"]))
 	if gained > 0:
-		parts.append("+%d shield" % gained)
+		parts.append(Templates.say("log.shield_gain", {"n": gained}))
 	var vented := mini(ms.heat, int(result["vent"]))
 	if vented > 0:
 		ms.heat -= vented
-		parts.append("-%d heat" % vented)
+		parts.append(Templates.say("log.heat_loss", {"n": vented}))
 	var heated := int(result.get("heat", 0))
 	if heated > 0 and ms.alive():
 		_add_heat(ms, heated)   # the heat a blow lays on it (the Nemesis's Crucible Capacitor), through the heat path
-		parts.append("+%d heat" % heated)
+		parts.append(Templates.say("log.heat_gain", {"n": heated}))
 	for name in result["statuses"]:
 		parts.append(str(name))
 	return parts
@@ -7206,9 +7642,9 @@ func _burn_stacks(ms: MechState, over: int) -> void:
 	ms.overheated = true
 	ms.unit.hull -= burn
 	overheats.append({"mech": mechs.find(ms), "over": over, "burn": burn, "hull": ms.unit.hull, "first": first})
-	log.append("%s is overheated ×%d: hull -%d" % [ms.unit.display_name, over, burn])
+	_log_change(ms.unit.display_name, Templates.say("log.hull_loss", {"n": burn}), Templates.say("log.status_count", {"status": ContentDB.load_default().term_name("overheated"), "n": over}))
 	if first and ms.unit.shield > 0:
-		log.append("%s overheats: its shield breaks" % ms.unit.display_name)
+		log.append(Templates.say("log.overheat_breaks", {"name": ms.unit.display_name, "status": ContentDB.load_default().term_name("broken")}))
 		ms.unit.shield = 0
 	_note_break(ms)
 	if ms.alive():
@@ -7227,13 +7663,15 @@ func _note_break(ms: MechState) -> void:
 		return
 	ms.shield_broken = true
 	if not ms.rebooting:
-		log.append("%s's shield is broken: no shield until it reboots" % ms.unit.display_name)
+		log.append(Templates.say("log.shield_broken", {"name": ms.unit.display_name, "status": ContentDB.load_default().term_name("broken")}))
 	# What lasts until the shield breaks goes with it, every stack, a reboot's drop included
 	# (Hardened Light: Ryan, 18 November, "The reboot breaks it yes. When it breaks, it loses all
 	# of them").
 	for name in Effects.clear_on_break(ms.unit):
-		log.append("%s's %s goes with its shield" % [ms.unit.display_name, name])
+		log.append(Templates.say("log.goes_with_shield", {"name": ms.unit.display_name, "status": name}))
 
+
+# ---------------------------------------------------------------- the reboot
 
 ## Whether machine `mech_index` may give its turn to a reboot now (Ryan, 13
 ## November: "they have had to 'spent nothing' to smash the Reboot button"): on the player's
@@ -7285,12 +7723,10 @@ func reboot_mech(mech_index: int) -> bool:
 		_burrow(ms)
 		if not snap.is_empty():
 			history.append(snap)
-		_refresh_allies()
 		return true
 	_reboot_now(ms)
 	if not snap.is_empty():
 		history.append(snap)
-	_refresh_allies()
 	return true
 
 
@@ -7312,22 +7748,26 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 	# so the seal's clock adds nothing this turn and every seal ends on one soft turn.
 	if Effects.is_sealed(ms.unit):
 		Effects.remove(ms.unit, "sealed")
-		log.append("%s opens as it reboots" % ms.unit.display_name)
+		log.append(Templates.say("log.opens_reboot", {"name": ms.unit.display_name, "status": str(Effects.status_name("sealed"))}))
 	# Every entry a foe jammed lights (Ryan, 19 November: "Lets change Jammed to lasting until
 	# Reboot"): a jam waits for its machine's reboot, and the drop is that reboot.
 	var lit := Effects.clear_waiting_jams(ms.unit)
 	if lit > 0:
-		log.append("%s's reboot clears %d jammed entr%s" % [ms.unit.display_name, lit, "y" if lit == 1 else "ies"])
+		log.append(Templates.say("log.reboot_jams", {"name": ms.unit.display_name, "n": lit, "status": ContentDB.load_default().term_name("jammed")}))
 	# And every corrupted entry heals (Ryan, 23 November: "Corrupted should heal on reboot, just
 	# like jammed").
 	var healed := Effects.clear_corruption(ms.unit)
 	if healed > 0:
-		log.append("%s's reboot heals %d corrupted entr%s" % [ms.unit.display_name, healed, "y" if healed == 1 else "ies"])
+		log.append(Templates.say("log.reboot_corrupted", {"name": ms.unit.display_name, "n": healed, "status": str(Effects.status_name("corrupted"))}))
 	var vented := ms.heat
 	ms.heat = 0
 	ms.overheated = false
-	var how := (" as " + why) if not why.is_empty() else (" after its action" if ms.spends > 0 else "")
-	log.append("%s reboots%s: %sheat -%d, back next round" % [ms.unit.display_name, how, "shield -%d, " % dropped if dropped > 0 else "", vented])
+	var how := "log.reboots_cause" if not why.is_empty() else ("log.reboots_after" if ms.spends > 0 else "log.reboots")
+	log.append(Templates.say(how, {"name": ms.unit.display_name, "cause": why}))
+	# Peacekeeper I (the White Rhino's, Ryan, 1 December: "Reboot: The Enforcer Suppresses its
+	# target"): the Sprite its Enforcer is on is Suppressed as the lock's Resolve Suppresses it.
+	if Effects.reboot_enforcer(ms.unit):
+		_drone_suppress(ms)
 
 
 ## The reboot of a machine whose reboot fires a piece first (the Whip Scorpion's Heliographic Death
@@ -7344,7 +7784,7 @@ func _toggle_reboot_piece(mech_index: int) -> bool:
 			return false
 		ms.face_index = ms.ray_from
 		ms.ray_from = -1
-		log.append("%s stands its %s down" % [ms.unit.display_name, _piece_name(ms, piece)])
+		log.append(Templates.say("log.stands_down", {"name": ms.unit.display_name, "piece": _piece_name(ms, piece)}))
 		return true
 	if not can_reboot(mech_index):
 		return false
@@ -7353,7 +7793,7 @@ func _toggle_reboot_piece(mech_index: int) -> bool:
 		return false
 	ms.ray_from = ms.face_index
 	ms.face_index = at
-	log.append("%s brings its %s up" % [ms.unit.display_name, _piece_name(ms, piece)])
+	log.append(Templates.say("log.brings_up", {"name": ms.unit.display_name, "piece": _piece_name(ms, piece)}))
 	return true
 
 
@@ -7368,15 +7808,17 @@ static func reboot_piece_at(ms: MechState) -> int:
 	return -1
 
 
+# ---------------------------------------------------------------- a piece's own store or form: a charge, a rage, a burrow
+
 ## One weapon hit on the charged store (the Cassowary's Sustained Recoil): full, it is consumed
 ## whole, the hit doubled (_hit reads the same walk); short of full, it gains a stack.
 func _charge_hit(ms: MechState, charge: Dictionary) -> void:
 	var sid := str(charge["status"])
 	if Effects.stacks_of(ms.unit, sid) >= int(charge["cap"]):
 		Effects.remove(ms.unit, sid)
-		log.append("%s: %s discharges, the hit doubled" % [ms.unit.display_name, str(Effects.STATUS[sid]["name"])])
+		log.append(Templates.say("log.discharges", {"name": ms.unit.display_name, "status": str(Effects.status_name(sid))}))
 	else:
-		Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "charge", 1, Effects.DECAY_NONE)
+		Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "charge", 1)
 
 
 ## What the entry at `at` of a machine's die is called, for a line that names where a move lands
@@ -7409,9 +7851,9 @@ func _piece_name(ms: MechState, piece: String) -> String:
 func _rage_opens(ms: MechState) -> void:
 	if ms.rebooting or not ms.alive() or Effects.raging(ms.unit) or Effects.rage_piece(ms.unit).is_empty() or ms.heat < ms.heat_max:
 		return
-	Effects.stack(ms.unit, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1)
 	var gone := Effects.cleanse(ms.unit)
-	log.append("%s rages%s" % [ms.unit.display_name, (": " + ", ".join(gone).to_lower() + " lifted") if not gone.is_empty() else ""])
+	log.append(Templates.say("log.rages_cleanse", {"name": ms.unit.display_name, "status": str(Effects.status_name("rage")), "list": ", ".join(gone)}) if not gone.is_empty() else Templates.say("log.gains_one", {"target": ms.unit.display_name, "status": str(Effects.status_name("rage"))}))
 
 
 ## The Nemesis's Rage spent (Ryan, 23 November: "Rage ends when the Nemesis' heat reaches zero, at
@@ -7423,7 +7865,7 @@ func _rage_cooled(ms: MechState) -> bool:
 		return false
 	Effects.remove(ms.unit, "rage")
 	if not ms.rebooting:
-		_reboot_now(ms, "its rage is spent")
+		_reboot_now(ms, Templates.say("log.reboot_rage", {"status": str(Effects.status_name("rage"))}))
 	return true
 
 
@@ -7446,15 +7888,15 @@ func _burrow(ms: MechState) -> void:
 	var lit := Effects.clear_waiting_jams(ms.unit)
 	Effects.clear_corruption(ms.unit)   # the reboot's drop heals corruption as it lights a jam
 	var back := _recall_drill(ms)
-	Effects.stack(ms.unit, Effects.STATUS["burrowed"], Effects.SKIRMISH, "burrow", 1, Effects.DECAY_NONE)
+	Effects.stack(ms.unit, Effects.STATUS["burrowed"], Effects.SKIRMISH, "burrow", 1)
 	var bits: Array[String] = ["Momentum %d" % Effects.stacks_of(ms.unit, "momentum")]
 	if back:
-		bits.append("its drill home")
+		bits.append(Templates.say("log.burrow_drill_home"))
 	if vented > 0:
-		bits.append("heat -%d past its maximum" % vented)
+		bits.append(Templates.say("log.burrow_vent", {"n": vented}))
 	if lit > 0:
-		bits.append("%d jammed entr%s lit" % [lit, "y" if lit == 1 else "ies"])
-	log.append("%s burrows: %s" % [ms.unit.display_name, ", ".join(bits)])
+		bits.append(Templates.say("log.burrow_jams", {"n": lit, "status": ContentDB.load_default().term_name("jammed")}))
+	log.append(Templates.say("log.burrows", {"name": ms.unit.display_name, "list": ", ".join(bits)}))
 
 
 ## The drill a burrower takes back as it burrows: its Drill Out let go, and its drill's mark taken
@@ -7502,8 +7944,8 @@ func _burrowed_turn(ms: MechState) -> void:
 	var cap := maxi(1, Effects.store_cap(ms.unit, "momentum"))
 	var gain := mini(cap - Effects.stacks_of(ms.unit, "momentum"), Effects.burrowed_number("momentum"))
 	if gain > 0:
-		Effects.stack(ms.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", gain, Effects.DECAY_NONE)
-	log.append("%s is burrowed: shield +%d, heat -%d, Momentum %d" % [ms.unit.display_name, ms.unit.shield - before, cool, Effects.stacks_of(ms.unit, "momentum")])
+		Effects.stack(ms.unit, Effects.STATUS["momentum"], Effects.SKIRMISH, "burrow", gain)
+	log.append(Templates.say("log.burrowed", {"name": ms.unit.display_name, "shield": ms.unit.shield - before, "heat": cool, "status": str(Effects.status_name("momentum")), "n": Effects.stacks_of(ms.unit, "momentum")}))
 
 
 ## A reboot's recovery, as the round after it opens: the shield whole, and the machine free to
@@ -7512,8 +7954,10 @@ func _recover(ms: MechState) -> void:
 	ms.rebooting = false
 	ms.shield_broken = false
 	ms.unit.shield = ms.unit.shield_max
-	log.append("%s is back: shield %d" % [ms.unit.display_name, ms.unit.shield])
+	log.append(Templates.say("log.back", {"name": ms.unit.display_name, "n": ms.unit.shield}))
 
+
+# ---------------------------------------------------------------- a blow on a machine and what it sets off
 
 ## The overheat's what-if (Ryan, 30 October), on the component whose spend took the gauge past
 ## its maximum this turn and left it there (`idx`, MechState.hot_entry): none when a status's
@@ -7524,7 +7968,7 @@ func _overheat_marks(ms: MechState, idx: int) -> void:
 		return
 	if overheat_corrupt > 0 and ms.die.faces[idx].kind != Face.Kind.BLANK:
 		Effects.corrupt_entry(ms.unit, idx, "overheat", overheat_corrupt)
-		log.append("%s: the overheat corrupts its %s (×%d)" % [ms.unit.display_name, ms.die.faces[idx].describe(), Effects.corrupt_stacks(ms.unit, idx)])
+		log.append(Templates.say("log.entry_count_cause", {"target": ms.unit.display_name, "component": entry_word(ms.unit, ms.die.faces[idx]), "status": str(Effects.status_name("corrupted")), "n": Effects.corrupt_stacks(ms.unit, idx), "cause": ContentDB.load_default().term_name("overheated")}))
 
 
 ## One blow. The honest shield (Ryan, 14 October; built 21 October): the shield absorbs its
@@ -7550,7 +7994,6 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 	var had_shield := ms.unit.shield > 0
 	ms.unit.shield = r["shield"]
 	ms.unit.hull -= r["through"]
-	_note_break(ms)   # a shield a blow takes to nothing is broken
 	var rk := "back" if source != null and source.rank == 1 else "front"
 	taken_by_rank[rk] = int(taken_by_rank.get(rk, 0)) + int(r["absorbed"]) + int(r["through"])
 	sponsorship["guarded"] = int(sponsorship["guarded"]) + int(r["absorbed"]) + int(r["armoured"])
@@ -7561,18 +8004,8 @@ func _damage_mech(ms: MechState, amount: int, source: Foe) -> void:
 		"name": str(source.action.get("name", "")) if source != null else "", "boss": source != null and source.boss,
 		"all": source != null and source.hits_all()})
 	_seq += 1
-	var verb := "hits"
-	var armoured: String = " (armour -%d)" % r["armoured"] if r["armoured"] > 0 else ""
-	if barred:
-		log.append("%s hits %s: the Barrier takes the blow" % [source.display_name, ms.unit.display_name])
-	elif r["blocked"]:
-		log.append("%s hits %s: shield -%d, blocked" % [source.display_name, ms.unit.display_name, r["absorbed"]])
-	elif r["through"] == 0:
-		log.append("%s %s %s: %sarmour holds" % [source.display_name, verb, ms.unit.display_name, "shield -%d, " % r["absorbed"] if r["absorbed"] > 0 else ""])
-	elif r["absorbed"] > 0:
-		log.append("%s hits %s: shield -%d, hull -%d%s" % [source.display_name, ms.unit.display_name, r["absorbed"], r["through"], armoured])
-	else:
-		log.append("%s %s %s: hull -%d%s" % [source.display_name, verb, ms.unit.display_name, r["through"], armoured])
+	log.append(Templates.say("log.hit", {"by": source.display_name, "target": ms.unit.display_name, "n": brought, "result": said_hit(r)}))
+	_note_break(ms)   # a shield a blow takes to nothing is broken, told after the hit that broke it
 	if int(r["through"]) > 0:
 		_hull_damaged(ms)
 
@@ -7589,8 +8022,8 @@ func _buckle(ms: MechState, r: Dictionary) -> void:
 	var kept := int(r.get("reduced", 0)) + (int(r["amount"]) if bool(r["barred"]) else 0) + int(r["armoured"])
 	var gained := int(kept / 2.0)
 	if gained > 0:
-		Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained, Effects.DECAY_AFTER_TURN)
-		log.append("%s parries %d: Parry %d" % [ms.unit.display_name, kept, Effects.stacks_of(ms.unit, "parry")])
+		Effects.stack(ms.unit, Effects.STATUS["parry"], Effects.SKIRMISH, "buckler_up", gained)
+		log.append(Templates.say("log.parries", {"name": ms.unit.display_name, "n": kept, "status": str(Effects.status_name("parry")), "left": Effects.stacks_of(ms.unit, "parry")}))
 
 
 ## A doom's strike on its machine (_doom_mechs): a hit of `amount` through its reductions, its
@@ -7604,8 +8037,8 @@ func _doom_hit(ms: MechState, amount: int, id: String) -> void:
 	ms.unit.shield = r["shield"]
 	ms.unit.hull -= r["through"]
 	_note_break(ms)
-	var said := "the Barrier takes it" if bool(r["barred"]) else ("shield -%d, hull -%d" % [r["absorbed"], r["through"]])
-	log.append("%s's %s strikes: %s" % [ms.unit.display_name, str(Effects.STATUS[id]["name"]), said])
+	var said := said_hit(r)
+	log.append(Templates.say("log.hit", {"by": str(Effects.status_name(id)), "target": ms.unit.display_name, "n": int(r["amount"]), "result": said}))
 	if int(r["through"]) > 0:
 		_hull_damaged(ms)
 
@@ -7648,11 +8081,11 @@ func _injure_entry(ms: MechState, idx: int) -> String:
 		return ""
 	var f := ms.die.faces[idx]
 	if f.kind == Face.Kind.BLANK:
-		log.append("%s: the blow lands on %s; nothing left to break" % [ms.unit.display_name, "an empty hardpoint" if f.empty else "a destroyed component"])
+		log.append(Templates.say("log.lands_empty" if f.empty else "log.lands_destroyed", {"name": ms.unit.display_name}))
 		return ""
 	var what := f.describe()
 	if Effects.no_destroy(ms.unit, f):
-		log.append("%s: %s holds, never destroyed" % [ms.unit.display_name, what])
+		log.append(Templates.say("log.holds_whole", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f)}))
 		return ""
 	var originals: Dictionary = ms.unit.damaged_faces
 	if not originals.has(idx):
@@ -7661,9 +8094,11 @@ func _injure_entry(ms: MechState, idx: int) -> String:
 	d.component = f.component
 	ms.die.faces[idx] = d
 	destroyed += 1
-	log.append("%s: a component is destroyed (%s)" % [ms.unit.display_name, what])
+	log.append(Templates.say("log.destroyed", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f)}))
 	return "destroyed"
 
+
+# ---------------------------------------------------------------- whom a foe's move picks
 
 ## Whom a foe strikes (Ryan, 17 November, after Slice and Dice: "random, don't overkill, and a
 ## spattering of 'target highest HP' and 'target lowest HP'"), for a move aimed at one machine:
@@ -7737,7 +8172,7 @@ func _repick(f: Foe) -> MechState:
 	return null if live.is_empty() else live[0]
 
 
-# ---------------------------------------------------------------- formation
+# ---------------------------------------------------------------- the death check
 
 func _clear_dead() -> void:
 	_break_fields()
@@ -7765,15 +8200,11 @@ func parts_of(core: Foe) -> Array[Foe]:
 
 
 ## How many of a core's parts are down (30 October, the Obsidian Tyrant's rider): its parts less
-## those standing and those waiting to step in, a part growing back counted down until it stands.
+## those standing, a part growing back counted down until it stands.
 func parts_down(core: Foe) -> int:
 	if not core.has_parts():
 		return 0
-	var up := parts_of(core).size()
-	for f in reinforcements:
-		if f.alive() and f.pack_id == core.pack_id and core.part_ids.has(f.content_id):
-			up += 1
-	return maxi(0, core.part_ids.size() - up)
+	return maxi(0, core.part_ids.size() - parts_of(core).size())
 
 
 ## Every core's guard as its parts stand now: Guarded while all its parts stand ("all"), or
@@ -7789,10 +8220,10 @@ func _refresh_guards() -> void:
 		var standing := parts_of(core).size()
 		var guarded := standing > 0 and (core.guard == "any" or standing >= core.part_ids.size())
 		if guarded and not Effects.has(core, "guarded"):
-			Effects.stack(core, Effects.STATUS["guarded"], Effects.SKIRMISH, "parts", 1, Effects.DECAY_NONE)
+			Effects.stack(core, Effects.STATUS["guarded"], Effects.SKIRMISH, "parts", 1)
 		elif not guarded and Effects.has(core, "guarded"):
 			Effects.remove(core, "guarded")
-			log.append("%s is open: its guard has fallen" % core.display_name)
+			log.append(Templates.say("log.guard_falls", {"name": core.display_name, "status": str(Effects.status_name("guarded"))}))
 
 
 ## A part down, while the core stands, is on its way back when the core regrows its parts.
@@ -7802,9 +8233,6 @@ func _schedule_regrowth(core: Foe) -> void:
 	var present: Dictionary = {}
 	for f in parts_of(core):
 		present[f.content_id] = int(present.get(f.content_id, 0)) + 1
-	for f in reinforcements:
-		if f.pack_id == core.pack_id and core.part_ids.has(f.content_id):
-			present[f.content_id] = int(present.get(f.content_id, 0)) + 1
 	for d in core.regrow_due:
 		present[str(d[0])] = int(present.get(str(d[0]), 0)) + 1
 	for pid in core.part_ids:
@@ -7838,9 +8266,9 @@ func _regrow_parts() -> void:
 				corpses.erase(at)
 				n.fresh = true
 				_place(n, at.x, at.y)
-				log.append("%s grows back its %s where it fell" % [core.display_name, n.display_name])
+				log.append(Templates.say("log.regrows_there", {"name": core.display_name, "part": n.display_name}))
 			elif _step_up(n, core.column):
-				log.append("%s grows back its %s" % [core.display_name, n.display_name])
+				log.append(Templates.say("log.regrows", {"name": core.display_name, "part": n.display_name}))
 			else:
 				keep.append(d)   # no room yet: it waits for a slot to open
 		core.regrow_due = keep
@@ -7874,7 +8302,7 @@ func _regrows(f: Foe) -> bool:
 ## it should apply to the killer, and the dodge is ablating it") and its single blow alike
 ## (17 November, of the Dread Knight's Death Throes: "yes, hit its killer, if it has one"; the
 ## blow followed the foe's own pick until then, which no arrow shows on a round the foe aims at
-## nobody): the one whose spend or release is under way (_killer), and on nobody when no
+## nobody): the one whose spend or burst of lights is under way (_killer), and on nobody when no
 ## machine made it, a tick's kill, a Mine blowing in the enemy's turn or the foe's own burst,
 ## nor when the killer is wrecked or beyond the fallen foe's reach by then (is_out: a Phased
 ## machine that fells a foe that is not Phased takes neither its curse nor its blow, and one
@@ -7888,7 +8316,9 @@ func _last_act(f: Foe) -> void:
 	f.action = fall
 	f.pending = {}
 	f.charge = 0
-	log.append("%s falls, and its last act lands: %s" % [f.display_name, str(fall.get("name", ""))])
+	var gasp := ContentDB.load_default().term_name("last_act")
+	if Foe.is_attack_action(fall) or Foe.effects_of(fall).is_empty():
+		log.append(Templates.say("log.last_gasp", {"name": f.display_name, "term": gasp, "move": str(fall.get("name", ""))}))
 	var struck: Array[int] = []
 	var gauges: Array = []   # each struck machine's [shield, hull] as the act met it
 	var cursed := _killer if _killer != null and _killer.alive() and not is_out(_killer, f) else null   # the machine that made the kill, in the fight still and within its reach
@@ -7903,16 +8333,18 @@ func _last_act(f: Foe) -> void:
 			gauges.append([cursed.unit.shield, cursed.unit.hull])
 			_strike(f, cursed)
 		else:
-			log.append("%s lands on nobody: no machine made the kill" % str(fall.get("name", "")))
+			log.append(Templates.say("log.last_gasp_nobody", {"name": f.display_name, "term": gasp}))
 	var did: Array = []
+	_last_gasp = f   # its lines name the term in place of the move (_move_name)
 	for st in Foe.effects_of(fall):
 		_foe_acts(f, cursed, st)   # an effect aimed at nobody reads no machine at all
 		did.append(str(st.get("effect", "")))
+	_last_gasp = null
 	last_acts.append({"foe": f, "name": str(fall.get("name", "")), "mechs": struck, "gauges": gauges, "effects": did,
 		"cursed": mechs.find(cursed) if cursed != null else -1})
 
 
-## A core that falls for good takes its parts with it, on the field and waiting alike.
+## A core that falls for good takes its parts with it.
 func _fall_with_cores() -> void:
 	for core in field_foes():
 		if core.alive() or not core.has_parts() or (Effects.has(core, "risen") and not core.stays_down):
@@ -7921,33 +8353,19 @@ func _fall_with_cores() -> void:
 		for f in parts:
 			f.hp = 0
 			f.stays_down = true
-		var waiting: Array[Foe] = []
-		for f in reinforcements:
-			if f.pack_id == core.pack_id and core.part_ids.has(f.content_id):
-				waiting.append(f)
-		for f in waiting:
-			reinforcements.erase(f)
 		core.regrow_due = []
 		for at in corpses.keys():
 			var c: Foe = corpses[at]
 			if c.pack_id == core.pack_id and core.part_ids.has(c.content_id):
 				corpses.erase(at)   # its parts never regrow now: their slots are only empty
-		if not parts.is_empty() or not waiting.is_empty():
-			log.append("%s falls, and its parts with it" % core.display_name)
+		if not parts.is_empty():
+			log.append(Templates.say("log.falls_with_parts", {"name": core.display_name}))
 
 
 ## A blow the spend under way landed on `foe`, for the screen (spend_blows); `weapon` false for
 ## equipment's hit, which deals nothing of its own.
 func _note_blow(foe: Foe, strike: int, taken: int, kind: String, weapon: bool = true) -> void:
 	spend_blows.append({"foe": foe, "strike": strike, "taken": maxi(0, taken), "hp": foe.hp, "kind": kind, "weapon": weapon})
-
-
-## The pack a foe fights for, or null (a test's foes come from none).
-func _pack_of(f: Foe) -> Unit:
-	for sq in packs:
-		if sq.id == f.pack_id:
-			return sq
-	return null
 
 
 ## The death check's slots (_clear_dead): every felled foe cleared (_clear_fallen); then the Mines
@@ -8002,7 +8420,7 @@ func _clear_fallen() -> void:
 					if Effects.has(f, "risen") and not f.stays_down:
 						_risers.append([f, 0 if is_same(rank, front) or f.is_massive() else 1, col])
 					else:
-						log.append("%s destroyed" % f.display_name)
+						log.append(Templates.say("log.defeated", {"name": f.display_name}))
 						_last_act(f)
 						if not f.on_death.is_empty() and f.on_death.has("summon"):
 							_splitters.append([f, 0 if is_same(rank, front) else 1, col])
@@ -8036,7 +8454,7 @@ func _release_returns() -> void:
 		back_up.hp = back_up.hp_max
 		back_up.target = null
 		back_up.modifiers.clear()
-		log.append("%s falls, and gets back up" % back_up.display_name)
+		log.append(Templates.say("log.gets_up", {"name": back_up.display_name}))
 		returned.append({"foe": back_up, "how": "rises"})
 		back_up.fresh = true
 		var held := foe_at(rs[1], rs[2])
@@ -8044,33 +8462,27 @@ func _release_returns() -> void:
 			# Its other half kept the slot: it stands again beside it, the pair whole.
 			_set_contents(Vector2i(rs[1], rs[2]), [held, back_up])
 			continue
-		if back_up.is_massive():
-			back[rs[2]] = back_up
 		_place(back_up, rs[1], rs[2])
 	for sp in splits:
-		var before := field_foes().size() + reinforcements.size()
+		var before := field_foes().size()
 		_split(sp[0], sp[1], sp[2])
-		if field_foes().size() + reinforcements.size() > before:
+		if field_foes().size() > before:
 			returned.append({"foe": sp[0], "how": "splits"})
 	_refresh_kin()
 	_refresh_guards()
 
 
-## The reinforcement phase. Ranks hold: a front foe only ever stands in the front, a back
-## foe only in the back, so the question "how is that ghoul hitting me from the back row"
-## never comes up. Massive foes need a whole empty column and take both slots. Empty slots
-## fill left to right, front rank first, each taking a random foe of the right rank from
-## those waiting; the rest keep waiting.
-func _first_deployment(random: bool = true) -> void:
-	var placed := 0
+## The first deployment with no layout (begin). Ranks hold: a front foe only ever stands in the
+## front, a back foe only in the back, so the question "how is that ghoul hitting me from the back
+## row" never comes up. A massive foe needs a whole empty column and takes both slots. The empty
+## slots fill left to right, front rank first, each taking the first foe dealt of its rank (the
+## heaviest hitters first: begin's order); what finds no slot is never in the fight.
+func _first_deployment() -> void:
 	for col in range(columns):
 		if front[col] == null and back[col] == null:
-			var i := _reinforcement_index_massive()
+			var i := _dealt_index_massive()
 			if i >= 0:
-				var f: Foe = reinforcements.pop_at(i)
-				_place(f, 0, col)
-				back[col] = f
-				placed += 1
+				_place(dealt.pop_at(i), 0, col)
 	var slots: Array = []
 	for col in range(columns):
 		if front[col] == null:
@@ -8079,25 +8491,18 @@ func _first_deployment(random: bool = true) -> void:
 			slots.append([1, col])
 	for slot in slots:
 		var want_back: bool = slot[0] == 1
-		var choices: Array = []
-		for i in range(reinforcements.size()):
-			if not reinforcements[i].is_massive() and reinforcements[i].prefers_back == want_back:
-				choices.append(i)
-		if choices.is_empty():
-			continue
-		var f: Foe = reinforcements.pop_at(choices[rng.randi_range(0, choices.size() - 1)] if random else choices[0])
-		_place(f, slot[0], slot[1])
-		placed += 1
-	if placed > 0 and round > 0:
-		log.append("%d reinforcement%s step%s in" % [placed, "s" if placed != 1 else "", "" if placed != 1 else "s"])
+		for i in range(dealt.size()):
+			if not dealt[i].is_massive() and dealt[i].prefers_back == want_back:
+				_place(dealt.pop_at(i), slot[0], slot[1])
+				break
 	_refresh_kin()
 
 
 ## The first deployment by a layout (the long wall brief, section 6): each cell, front then back,
-## left to right, takes the first foe waiting of the kind it names, a massive one filling its
-## column; a cell that names none, or whose kind has none left waiting, stands empty. The pack
-## holds what its layout places (Battlefield.recount_by_layout), so none is left over; one
-## that is (a foe the layout cannot stand) is never dealt (begin).
+## left to right, takes the first foe dealt of the kind it names, a massive one filling its
+## column; a cell that names none, or whose kind has none left, stands empty. The pack holds what
+## its layout places (Battlefield.recount_by_layout), so none is left over; one that is (a foe the
+## layout cannot stand) is never in the fight (begin).
 func _deploy_layout() -> void:
 	for cell in range(mini(layout.size(), 8)):
 		var fid := str(layout[cell])
@@ -8105,27 +8510,28 @@ func _deploy_layout() -> void:
 		var col := cell % 4
 		if fid.is_empty() or col >= columns or foe_at(rank, col) != null:
 			continue
-		for i in range(reinforcements.size()):
-			var f: Foe = reinforcements[i]
+		for i in range(dealt.size()):
+			var f: Foe = dealt[i]
 			if f.content_id != fid:
 				continue
 			if f.is_massive() and (rank != 0 or back[col] != null):
 				break
-			reinforcements.remove_at(i)
+			dealt.remove_at(i)
 			_place(f, rank, col)
-			if f.is_massive():
-				back[col] = f
 			break
 	_refresh_kin()
 
 
-func _reinforcement_index_massive() -> int:
-	for i in range(reinforcements.size()):
-		if reinforcements[i].is_massive():
+func _dealt_index_massive() -> int:
+	for i in range(dealt.size()):
+		if dealt[i].is_massive():
 			return i
 	return -1
 
 
+## A foe stood in a slot, the one placing for the first deployment, a layout, a split's half, a
+## summon and a foe getting back up (_step_up, _release_returns): its rank and column, the slot's
+## reference, and a massive foe's both slots of its column.
 func _place(f: Foe, rank: int, col: int) -> void:
 	f.rank = rank
 	f.column = col
@@ -8133,13 +8539,17 @@ func _place(f: Foe, rank: int, col: int) -> void:
 		front[col] = f
 	else:
 		back[col] = f
+	if f.is_massive():
+		back[col] = f
 
 
+## The fight is decided the moment it is: every machine wrecked, or every foe fallen (there is no
+## withdrawal: the long wall brief 3.5, Ryan, 6 November, "what if there's just NO withdrawal?").
 func _check_outcome() -> void:
 	if live_mechs().is_empty():
 		outcome = Outcome.DEFEAT
 		_finish()
-	elif field_foes().is_empty() and reinforcements.is_empty():
+	elif field_foes().is_empty():
 		outcome = Outcome.VICTORY
 		_finish()
 

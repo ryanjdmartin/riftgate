@@ -25,18 +25,6 @@
    "mech": "",
    "on": "30 November"
   },
-  "code.status/inverted_polarity/description": {
-   "by": "ok",
-   "text": "Targets only the Frame that applied it. Affects only that Frame and itself. Cannot be targeted, damaged, or affected in any way by units other than that Frame. Deals half damage, rounded down.",
-   "mech": "",
-   "on": "30 November"
-  },
-  "code.status/rhino_drone/description": {
-   "by": "ok",
-   "text": "A Frame's Enforcer is on it.",
-   "mech": "",
-   "on": "30 November"
-  },
   "templates.entries/rule.drone_suppress/text": {
    "by": "ok",
    "text": "Resolve: Apply Suppressed to the Sprite with {self}'s Enforcer",

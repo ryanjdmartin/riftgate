@@ -60,6 +60,14 @@ static var LOSS_DIM := Color("7a1400")
 ## Marsh); the core against its own edge 13.6:1 at worst (docs/measurements.md, 30 November).
 static var FIELD := Color("78f4ff")
 static var FIELD_EDGE := Color("08141a")
+## The Giant Sloth's lights over the enemy's slots, where its burst lands as the round ends (Ryan, 30
+## November: "a series of glowing lights in a pattern over the enemy ranks (like in a Gundam anime)"): a
+## warm white core. Bare on the Waste's sand it fails as any light colour does (2.0:1 at worst, deutan,
+## by the Machado simulations), so it always rides LIGHTS_EDGE, which carries it on the light grounds
+## (5.7:1 and up) as the core carries it on the dark ones (6.2:1 at worst, the Marsh); the core against
+## its own edge 16.4:1 at worst (docs/measurements.md, 30 November).
+static var LIGHTS := Color("fff4c8")
+static var LIGHTS_EDGE := Color("1a1206")
 
 
 ## A fight to engage, on the map: heat's red, the red he approved in the skirmish (Ryan, 24 November:

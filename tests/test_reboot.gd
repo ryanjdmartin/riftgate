@@ -1,7 +1,7 @@
 extends TestCase
 
 ## The reboot, the shield's and the heat's rule (Ryan, 13 November; folded in 15 November;
-## docs/briefs/refit_pass.md, section 22, has his words and the spec these tests follow line by
+## git show 0031c913:docs/briefs/refit_pass.md, section 22, has his words and the spec these tests follow line by
 ## line). Numbers are in tens; every piece here is synthetic.
 
 const L := Face.Reach.DIRECT
@@ -89,7 +89,7 @@ func test_a_reboot_drops_the_shield_and_vents_the_heat_at_once_and_the_shield_is
 	assert_true(ms.rebooting and ms.assigned, "it is rebooting, and its turn is given")
 	assert_false(sk.can_spend(0), "so its die is not to be spent")
 	assert_eq(ms.heat, 0, "and its heat with it: shunted as the shield drops (Ryan, 17 November)")
-	assert_true("\n".join(sk.log).contains("A reboots: shield -15, heat -10, back next round"), "the log says what it gave up")
+	assert_true("\n".join(sk.log).contains("A Reboots"), "the log says so (Ryan, 1 December: \"Honey Badger Reboots\")")
 	sk.end_round()
 	assert_eq(m.hull, 75, "the enemy's turn finds it bare: the whole blow on the hull")
 	sk.start_round()
@@ -154,7 +154,7 @@ func test_heat_past_the_maximum_stays_and_every_stack_burns_every_turn() -> void
 	assert_eq(ms.overheat_stacks(), 50, "another shot piles on")
 	sk.end_round()
 	assert_eq(m.hull, 130, "and the whole fifty burn: it builds until a reboot or a wreck")
-	assert_true("\n".join(sk.log).contains("A is overheated ×50: hull -50"), "the log counts the stacks")
+	assert_true("\n".join(sk.log).contains("A: -50 Hull (Overheated 50)"), "the log counts the stacks")
 
 
 func test_the_overheat_s_dial_prices_a_stack() -> void:
@@ -186,7 +186,7 @@ func test_the_first_overheat_breaks_the_shield_once_between_reboots() -> void:
 	sk.end_round()
 	assert_eq(ms.overheat_stacks(), 35, "past it again")
 	assert_false(bool(sk.overheats[0]["first"]), "it burns, and overheats no second time")
-	assert_eq("\n".join(sk.log).count("its shield breaks"), 1, "one break between reboots")
+	assert_eq("\n".join(sk.log).count("overheats: its Shield gains Broken"), 1, "one break between reboots")
 	sk.start_round()
 	assert_true(sk.reboot_mech(0), "it reboots")
 	sk.end_round()
@@ -194,7 +194,7 @@ func test_the_first_overheat_breaks_the_shield_once_between_reboots() -> void:
 	sk.assign(0, sk.front[0])
 	sk.end_round()
 	assert_true(bool(sk.overheats[0]["first"]), "and after the reboot an overheat is a first again")
-	assert_eq("\n".join(sk.log).count("its shield breaks"), 2, "breaking the shield it got back")
+	assert_eq("\n".join(sk.log).count("overheats: its Shield gains Broken"), 2, "breaking the shield it got back")
 
 
 ## A reboot vents what stands past the maximum as its shield drops (Ryan, 17 November, of the
@@ -243,7 +243,7 @@ func test_a_reboot_opens_a_sealed_machine() -> void:
 	assert_true(sk.reboot_mech(0), "and does")
 	assert_false(Effects.is_sealed(m), "the reboot opens it")
 	assert_eq(m.armour, 0, "the seal's armour gone with it")
-	assert_true("\n".join(sk.log).contains("A opens as it reboots"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A loses Sealed as it Reboots"), "the log says so")
 	sk.end_round()
 	assert_eq(ms.heat, 0, "open, the seal's clock adds nothing to the gauge it vented")
 	assert_eq(m.hull, hull - 25, "and the blow lands whole: bare, and behind no shell")
@@ -299,7 +299,7 @@ func test_a_swallowed_machine_does_not_burn_and_a_phased_one_burns_and_may_reboo
 	assert_eq(m.hull, 180, "back in the fight, the stacks it still carries burn again")
 	sk.start_round()
 	Effects.grant_for_rounds(m, Effects.STATUS["phased"], "test", sk.round)
-	assert_true(Skirmish.is_phased(ms), "Phased this round")
+	assert_true(Effects.has(ms.unit, "phased"), "Phased this round")
 	assert_true(sk.can_reboot(0), "and free to reboot")
 	assert_eq([int(sk.forecast(ms)["overheat"]), int(sk.forecast(ms)["burn"])], [10, 10 * Skirmish.overheat_scale], "the forecast shows its burn this turn, Phased or not")
 	sk.assign(0, sk.front[0])
@@ -333,7 +333,7 @@ func test_a_blow_that_takes_a_shield_to_nothing_breaks_it_and_a_lesser_one_does_
 	sk.end_round()
 	assert_eq([m.shield, m.hull], [0, 200], "spent exactly, nothing on the hull")
 	assert_true(sk.mechs[0].shield_broken, "and broken all the same")
-	assert_true("\n".join(sk.log).contains("A's shield is broken: no shield until it reboots"), "the log says so")
+	assert_true("\n".join(sk.log).contains("A's Shield is Broken: no Shield until it Reboots"), "the log says so")
 	var m2 := _mech(2, "B", _gun(0), 40, 200)
 	var s2 := _fight([m2], [Foe.make("maw", 900, 30)])
 	s2.start_round()
@@ -391,7 +391,7 @@ func test_a_barrier_lands_on_a_broken_shield_and_covers_a_reboot() -> void:
 	assert_true(Effects.has(m, "barrier"), "a Barrier is a buff in front of the gauges: it lands all the same")
 	sk.end_round()
 	assert_eq(m.hull, 200, "and takes the blow the bare machine would have")
-	assert_true("\n".join(sk.log).contains("the Barrier takes the blow"), "the log says so")
+	assert_true("\n".join(sk.log).contains("blocked (Barrier)"), "the log says so")
 
 
 ## A machine whose reboot fires a piece first (the Whip Scorpion's Death Ray, Ryan, 23 November:
@@ -425,7 +425,7 @@ func test_a_reboot_piece_fires_and_then_the_machine_reboots() -> void:
 	assert_eq(foe.hp, hp - 7, "it fires")
 	assert_true(ms.rebooting, "and the machine reboots")
 	assert_eq([ms.heat, m.shield], [0, 0], "cold and bare")
-	assert_true("\n".join(sk.log).contains("A reboots as its ray has fired"), "the log says why")
+	assert_true("\n".join(sk.log).contains("A Reboots: its ray has fired"), "the log says why")
 	sk.end_round()
 	sk.start_round()
 	assert_eq(m.shield, 40, "whole as the next round opens")
@@ -567,7 +567,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	chips.clear()
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Rebooting: vented and bare this turn, its shield whole the next"), "the machine says it is rebooting: %s" % str(chips))
+	assert_true(chips.has(Templates.say("chip.rebooting")), "the machine says it is rebooting: %s" % str(chips))
 	assert_eq(ms.heat, 0, "and its heat went with its shield")
 	s._undo_from = 0
 	s._on_undo()
@@ -577,7 +577,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	chips.clear()
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Debuff, Broken: no shield until it reboots"), "a broken shield is a debuff of its own: %s" % str(chips))
+	assert_true(chips.has(Templates.say("chip.broken")), "a broken shield is a debuff of its own: %s" % str(chips))
 	s._on_mech_held(0)
 	assert_false(s._details_entry.text().contains("Cooling"), "the hold names no cooling on a machine that is granted none: %s" % s._details_entry.text())
 	sk.mechs[0].unit.grant_passive(RADIATOR)
@@ -746,7 +746,7 @@ func test_a_one_of_each_machine_acts_and_then_reboots_as_its_second_spend() -> v
 	assert_true(sk.reboot_mech(0), "rebooted as its second spend")
 	assert_eq([ms.heat, m.shield, foe.hp], [0, 0, 895], "the gun landed, and the vent took its heat with the rest as the shield dropped")
 	assert_true(ms.assigned and ms.rebooting, "its turn is done")
-	assert_true("\n".join(sk.log).contains("reboots after its action"), "the log says so")
+	assert_true("\n".join(sk.log).contains("Reboots after its use"), "the log says so")
 	assert_true(sk.undo(), "the undo takes the reboot back")
 	ms = sk.mechs[0]
 	assert_true(not ms.rebooting and ms.heat == 20 and not ms.assigned, "back at its second action: %s" % str([ms.rebooting, ms.heat, ms.assigned]))
@@ -872,8 +872,8 @@ func test_a_reboot_heals_every_corrupted_entry() -> void:
 ## nothing to clear.
 func test_a_grant_of_no_stacks_stands_no_status() -> void:
 	var foe := Foe.make("dummy", 10, 1)
-	assert_true(Effects.stack(foe, Effects.STATUS["kindled"], Effects.SKIRMISH, "foe:x", 0, Effects.DECAY_HALF) == null, "no grant at none")
-	assert_false(Effects.has(foe, "kindled"), "and no Empowered on it")
+	assert_true(Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:x", 0, Effects.DECAY_HALF) == null, "no grant at none")
+	assert_false(Effects.has(foe, "overcharged"), "and no Empowered on it")
 
 
 ## A cooldown's chip is no debuff (Ryan, 23 November: "Cooldown is not a Debuff"): no Debuff in its

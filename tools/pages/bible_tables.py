@@ -31,26 +31,37 @@ END = "<!-- bible-tables:end -->"
 # lands on. A keyword or effect missing here grants no status.
 COMPONENT_KEYWORDS = {"ablate": [("ablating", "foe")], "shock": [("shocked", "foe")],
                       "suppress": [("suppressed", "foe"), ("numbed", "foe")],
-                      "cryo": [("cryoed", "foe")], "brittle": [("brittled", "foe")], "expose": [("exposure", "foe")]}
-FACE_FIELDS = {"braces": "braced",
+                      "cryo": [("cryoed", "foe")], "brittle": [("brittled", "foe")], "expose": [("exposure", "foe")],
+                      "sap": [("sapped", "foe")], "invert": [("inverted_polarity", "foe")], "volatile_gas": [("gassed", "foe")],
+                      "aftershock": [("aftershocked", "foe")]}   # the Giant Sloth's lights' rider (30 November)
+FACE_FIELDS = {"braces": "braced", "turns_die": "changed_over",   # the Changeover's turn to the other battery
                "holds_all": "essence_flare"}   # the Quintessence Tap's hold on Empowered, a buff on its machine (Essence Flare, 15 November)
 FACE_FIELDS_ON_FOES = {"webs": ["webbed", "suppressed", "numbed"]}   # the Web Bomb's own rule; the Syrinx Drone's status went with the slot mines (9 November), the Contractor's Expose is its keyword
 PASSIVE_EFFECTS = {"seal_form": ("sealed", "machine"),
                    "paradox": ("paradox", "foe"), "muster": ("muster", "machine"),
-                   "fill_hopper": ("hopper", "machine"), "hopper_plate": ("braced", "machine"),
-                   "mine_on_spend": ("mine", "foe")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November)
+                   "fill_hopper": ("hopper", "machine"), "hopper_plate": ("ore_plate", "machine"),
+                   "mine_on_spend": ("mine", "foe"), "move_drone": ("rhino_drone", "foe"), "offhand": ("offhand", "machine"),
+                   "rage_form": ("rage", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Enforcer; the Macaque's held form
+# The Mole's burrow (its passive): Burrowed and Drill Out on the Mole, its Momentum store, and the
+# Applied Momentum its drill leaves on a Sprite.
+BURROW = [("burrowed", "machine"), ("drill_out", "machine"), ("momentum", "machine"), ("applied_momentum", "foe")]
+# What every Frame meets by the reboot rule, whatever it carries (docs/rules.md, The reboot).
+ENGINE_STATUSES = ["broken", "overheated", "rebooting"]
 FOE_KEYWORDS = {"scorch": "scorched", "ablate": "ablating", "jam": "jammed", "corrupt": "corrupted", "brittle": "brittled", "expose": "exposure"}
 FOE_EFFECTS_ON_MACHINES = {"ablate": "ablating", "scorch_all": "scorched", "corrupt_all": "corrupted",
                            "jam": "jammed", "brittle": "brittled", "brittle_all": "brittled", "sap_all": "sapped", "swallow": "swallowed", "expose": "exposure"}
 FOE_EFFECTS_ON_FOES = {"brace": "braced", "brace_all": "braced", "brace_beside": "braced", "harden": "braced", "harden_all": "braced",
-                       "rally": "kindled", "revive_once": "risen", "revive_once_ally": "risen",
+                       "rally": "overcharged", "revive_once": "risen", "revive_once_ally": "risen",
                        "prime": "primed", "barrier": "barrier", "ward_all": "ward", "regenerate": "regenerating", "golden": "golden",
                        "appropriate": "appropriated", "phase": "phased"}   # the ladder's (28 October); golden the Thunder Ape's (4 November)
 # A special that is a rider's own mechanic, played as a whole move, counts under the rider.
-MOVE_AS_KEYWORD = {"ablate": "ablate", "jam": "jam", "scorch_all": "scorch", "corrupt_all": "corrupt", "swallow": "swallow", "merge": "merge", "dispel": "dispel", "golden": "golden_rage"}
-VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe"), ("numbed", "foe")]}
-ENGINE_ALIASES = {"kindled": "overcharged",   # the foes' Empowered, one term with the machines' (26 November)
-                  "ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure",   # the same word on the other body
+MOVE_AS_KEYWORD = {"ablate": "ablate", "jam": "jam", "scorch_all": "scorch", "corrupt_all": "corrupt", "swallow": "swallow", "dispel": "dispel", "golden": "golden_rage"}
+VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe"), ("numbed", "foe")],
+              "buckler_up": [("parry", "machine")],
+              "applied_momentum": [("brittled", "foe"), ("pinned", "foe")],
+              "frozen_momentum": [("brittled", "foe"), ("cryoed", "foe"), ("pinned", "foe"), ("frozen", "foe")],
+              "heated_momentum": [("brittled", "foe"), ("ablating", "foe"), ("pinned", "foe"), ("seared", "foe")]}
+ENGINE_ALIASES = {"ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure",   # the same word on the other body
                   "phasing": "phased",   # the wait for Phased, which is granted as the round ends (15 November)
                   "swallowing": "swallowed"}   # the wait for Swallowed, which lands as the round ends (22 November)
 
@@ -70,6 +81,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            ("brace_property", "Braces (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("braces", 0)) > 0),
            ("swap", "Swap (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("swaps"))),
            ("webbed", "Web Bomb", lambda f: bool(f.get("webs"))),   # the piece's own rule: the mark it leaves says it
+           ("lights", "The lights (its piece's own rule, in line, no term)", lambda f: bool(f.get("lights"))),   # the Giant Sloth's Palladium Hammers at two Charges (30 November)
            ("gather", "Gather (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("gathers_mines"))),
            ("detonate", "Detonate (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("detonates"))),
            # The Petrels' locked pieces (built 30 October).
@@ -80,7 +92,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            # A printed cooldown: the rounds an entry sits out after its spend (12 November); Rapid's own
            # switch-off is never printed.
            ("cooldown", "Cooldown", lambda f: "cooldown" in f)]
-FOE_ONLY = ["scorch", "ablate", "jam", "corrupt", "brittle", "destroy", "drain", "dispel", "swallow", "merge", "golden_rage", "self_destruct", "all", "countdown", "grudge", "last_act", "parts"]
+FOE_ONLY = ["scorch", "ablate", "jam", "corrupt", "brittle", "destroy", "drain", "dispel", "swallow", "golden_rage", "self_destruct", "all", "countdown", "last_act", "parts"]
 FOE_ONLY_TEXT = {"ablate": "Keyword with a number on a foe's attack: each blow that lands leaves that many stacks of Ablating on the machine it hits (Ablating, above).",
                  "brittle": "Keyword with a number on a foe's attack: each blow that lands leaves that many stacks of Brittle on the machine it hits (Brittle, above).",
                  "dispel": "A foe's move of its own, or a step of a move ahead of its blow where the move says so; never a rider on a blow and never a last act's: Purge N, the rule ours runs, N stacks off every buff the machine it lands on carries, for good, whatever granted it; its Abilities and its stores stay; a Ward turns it away."}
@@ -176,6 +188,22 @@ def tally(words):
                     t.grant(status, on, clabel, how, planned, who=who)
             if charged.get("status"):
                 t.grant(charged["status"], "machine", clabel, how, planned, who=who)
+        # A piece's forms by Charge (the Giant Sloth's Palladium Hammers, 30 November): each level carries
+        # its own keywords and rules beside the piece's own, one count a piece whichever form carries it.
+        seen = set(f.get("keywords") or [])
+        printed = {key for key, _, test in PRINTED if test(f)}
+        for n, lv in enumerate(f.get("levels") or [], start=1):
+            llabel = c["name"] + " at %d Charge%s" % (n, "" if n == 1 else "s") + (" (%s's)" % machines if machines else "")
+            for k in lv.get("keywords") or []:
+                if k not in seen:
+                    t.count(k, how, planned)
+                    seen.add(k)
+                for status, on in COMPONENT_KEYWORDS.get(k, []):
+                    t.grant(status, on, llabel, how, planned, who=who)
+            for key, _, test in PRINTED:
+                if test(lv) and key not in printed:
+                    t.count(key, how, planned)
+                    printed.add(key)
 
     def passive(p, label, how, who):
         planned = (p or {}).get("status", "implemented") != "implemented"
@@ -191,9 +219,18 @@ def tally(words):
                 t.grant(str(eff.get("value")), "foe", label, how, planned, who=who)
             elif e == "self_status":   # laid on its own machine by a spend at a foe (an upgrade's branch)
                 t.grant(str(eff.get("status")), "machine", label, how, planned, who=who)
-            elif e in PASSIVE_EFFECTS:
+            elif e in ("buff_status", "shape_switch"):   # what a step makes a piece grant (the Macaque's Aile buffs), or a form's own (the Cottonmouth's Caustic Coating)
+                t.grant(str(eff.get("value")), "machine", label, how, planned, who=who)
+            elif e == "momentum":   # the Momentum a step makes the Mole's drill leave (Frozen, Heated)
+                t.grant(str(eff.get("status")), "foe", label, how, planned, who=who)
+            elif e == "burrow":
+                for status, on in BURROW:
+                    t.grant(status, on, label, how, planned, who=who)
+            if e in PASSIVE_EFFECTS:
                 status, on = PASSIVE_EFFECTS[e]
                 t.grant(status, on, label, how, planned, who=who)
+            if e == "offhand":   # a held form's riders, each granted as a passive's (the Beam Buckler's Buckler Up)
+                passive({"effects": eff.get("riders") or [], "status": p.get("status", "implemented") if p else "implemented"}, label, how, who)
 
     for c in chassis:
         p = c.get("passive") or {}
@@ -240,8 +277,10 @@ def tally(words):
                 t.count("countdown", "foe", planned, name)
             if a.get("aloft"):
                 t.grant("aloft", "foe", move, "foe", planned, foe["id"], whom)   # worn while the move gathers (the Roc's Stoop, 16 November)
-            if int(a.get("per_kill", 0)) > 0:
-                t.count("grudge", "foe", planned, name)
+            if a.get("doom"):
+                t.grant(str(a["doom"]), "machine", move, "foe", planned, foe["id"], whom)   # a countdown laid on a Frame (the Reaper's Knell, the Augur's Omen)
+            if int(a.get("unlocks_after", 0) or 0) > 0:
+                t.grant("approach", "foe", "%s's Approach (to %s)" % (whom, a.get("name", a.get("id"))), "foe", planned, foe["id"], whom)
         if int(foe.get("rage", 0) or 0) > 0:
             t.grant("enraged", "foe", "%s's rage" % whom, "foe", False, foe["id"], whom)   # its own from the start (8 November)
         if foe.get("drains"):
@@ -265,19 +304,27 @@ def tally(words):
                     t.grant(FOE_EFFECTS_ON_FOES[e], "foe", move, "foe", False, foe["id"], whom)
     for status, lays in VIA_STATUS.items():
         for target, on in lays:
-            t.grant(target, on, "via %s" % words.get(status, {}).get("name", status), "via")
+            t.grant(target, on, "via %s" % words.get(status, {}).get("name", status), "via", who=status)
+    for status in ENGINE_STATUSES:
+        t.grant(status, "machine", "every Frame (the reboot rule)", "engine")
     return t
 
 
 def reach(t, status, on):
     live = [s for s in t.sources.get(status, []) if s["on"] == on and not s["planned"] and s["how"] != "via"]
     if not live:
+        # One that comes only by another status reaches as that one does (Parry by Buckler Up, the
+        # Mole's pins by its Momentums), its parent's side whichever it lands on.
+        parents = [s["who"] for s in t.sources.get(status, []) if s["on"] == on and s["how"] == "via"]
+        got = [r for p in dict.fromkeys(parents) for r in (reach(t, p, "machine"), reach(t, p, "foe")) if r and r != "planned"]
+        if got:
+            return " / ".join(dict.fromkeys(got))
         return "planned" if any(s["on"] == on and s["planned"] for s in t.sources.get(status, [])) else None
     ours = [s for s in live if s["how"] != "foe"]
     theirs = [s for s in live if s["how"] == "foe"]
     out = []
     if ours:
-        if any(s["how"] in ("unlocked", "module") for s in ours):
+        if any(s["how"] in ("unlocked", "module", "engine") for s in ours):
             out.append("global")
         else:
             out.append("unique: " + ", ".join(sorted({s["who"] for s in ours})))
@@ -287,7 +334,7 @@ def reach(t, status, on):
 
 
 def granted_by(t, status):
-    tags = {"unlocked": "", "locked": " (locked)", "passive": " (passive)", "module": "", "foe": "", "via": ""}
+    tags = {"unlocked": "", "locked": " (locked)", "passive": " (passive)", "module": "", "foe": "", "via": "", "engine": ""}
     rows = [s["name"] + tags[s["how"]] + (" (planned)" if s["planned"] else "") for s in t.sources.get(status, [])]
     return "; ".join(dict.fromkeys(rows)) or "nothing in content yet"
 
@@ -371,13 +418,13 @@ def main():
 
     # An engine status with no table row is a status the tables miss.
     effects = (ROOT / "sim" / "effects.gd").read_text()
-    engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+", "name"', effects, re.M))
+    engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+",', effects, re.M))   # its name is the vocabulary's (Effects.status_name)
     for s in sorted({ENGINE_ALIASES.get(s, s) for s in engine} - {e["id"] for e in entries}):
         print("warning: the engine status '%s' has no design.table in content/vocabulary.json" % s, file=sys.stderr)
     # The table's stacking word against the engine's policy on the status (its "stacking":
     # add or renew; 17 October), so the table never says what the code does not do.
     policies = {}
-    for sid, line in re.findall(r'^\t"([a-z_]+)": (\{"id": "[a-z_]+", "name".*)$', effects, re.M):
+    for sid, line in re.findall(r'^\t"([a-z_]+)": (\{"id": "[a-z_]+",.*)$', effects, re.M):
         found = re.search(r'"stacking": "([a-z]+)"', line)
         policies[sid] = found.group(1) if found else "add"
     words = {"Yes": ("add",), "No": ("renew",), "Never": ("renew",), "Renews": ("renew",)}

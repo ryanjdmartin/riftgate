@@ -133,7 +133,8 @@ rest is fine", with "When broken -> Shield Broken", and his "Hull Damaged" of 24
 defeated, Reboot, Shield Broken, Hull Damaged,
 Skirmish Start, When it would gain X, When X would be reduced, At N stacks (a count run down
 included: "At 0 stacks:"), X as X is gained
-(Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, and a grant's block,
+(Golden's "Suppressed:", Drill Out's "Burrowed:"), Hit By Weapon, Buffed (a buff its carrier gains,
+his of 30 November: "Commits a die can change to "Buffed:""), and a grant's block,
 "X Gain:" with its thing's own Hit, Commit and Resolve under it (rule 41). A carrier's own event
 is bare, as a grant's are (his mark of 28 November, B: "Reboot:", "Suppressed:", "Burrowed:"). A status
 that names no duration lasts the skirmish (settled 28 November, his word: "Lasts Skirmish should be
@@ -201,6 +202,7 @@ Not Ablate 1. It's shorthand for 'Apply N stacks of Ablate.'"). "×" only means 
 weapon's hits or a multiplier. "+" and "−" only mean a change to a number.
 - "Grants Empowered ×2" → "The target gains 2 Empowered"
 - "Resolve: Apply {N} Brittle per hit to each unit hit." → "Resolve: Each unit hit gains {N} Brittle per hit."
+- "Corrupt 2" → "Corrupted 2" (his word of 30 November: "Corrupt can get changed into Corrupted to follow the convention"), and with it every keyword the keywords list merges into the status it lays (his, the same day: "yes rename them all"): Exposed, Jammed, Sapped 2, Scorched 2, Shocked and Suppressed, as Ablate, Brittle and Cryo were already. Invert and Swallow, out of the list, keep theirs (his: "no, dont rename them").
 
 **17. A chip shows its stack count as a plain number.** (settled 28 November: his mark)
 "2" instead of "×2"; a single stack shows no number, a timer shows its count at one. Built on the
@@ -218,7 +220,7 @@ under its target, whom first ("The target gains 2 Empowered", rule 16).
 - "Grants Empowered ×2" (the line under a buff's name) → "Buff", the grant on a line of its own
 
 **19. A keyword's line matches its chip on the die.** (settled 28 November: his mark)
-Built: a gate, the component's own rule, follows it ("Suppress on a Sprite carrying Brittle").
+Built: a gate, the component's own rule, follows it ("Suppressed on a Sprite carrying Brittle").
 - "Apply Ablate 2 on hit" → "Ablate 2"
 
 **20. Each stat has one label, spelled out.** (settled 28 November: his mark)
@@ -419,7 +421,7 @@ its source follows from where it comes from, so a line names only what differs:
 
 ### Passives, upgrades and modules
 
-**42. A passive, a step and a module rule say when as a tip does.** (Claude's lean, 30 November)
+**42. A passive, a step and a module rule say when as a tip does.** (settled 1 December: his mark, a session's lean of 30 November)
 - Their timed lines take rule 10's labels, and a use's event its block (rule 41, his word): "Weapons
   Gain: / Resolve: Gain 1 Ore per Sprite damaged.", "Equipment Gains:" beside "Weapons Gain:". Where
   no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When any
@@ -438,7 +440,7 @@ its source follows from where it comes from, so a line names only what differs:
 - "Hits from Brittle foes deal -1 damage." → "When Hit: If the attacker carries Brittle, -1 damage received."
 - "Taking hull damage stands up 2 shield." → "Hull Damaged: Gain 2 Shield."
 
-**43. A component's rule is a line of the standard.** (Claude's lean, 30 November; its first part his word)
+**43. A component's rule is a line of the standard.** (settled 1 December: his mark; its first part his word of 30 November)
 - A rule one piece carries is that piece's own, written whole on it, no term standing for it (his,
   30 November: "Those things you listed should ALL be unique effects"; rule 35): "Commit: Reduce
   Heat to 0. +1 damage per 2 Heat vented.", "Commit: If the target is at or below half Max HP, ×2
@@ -449,7 +451,7 @@ its source follows from where it comes from, so a line names only what differs:
   What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
   "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /
   "Resolve: Gain Ward."
-- The compact line (the quick campaign's lists, the battle log) is the head as the die shows it,
+- The compact line (the quick campaign's lists) is the head as the die shows it,
   the reach as the target line names it (Indirect, Every Sprite), the number, its hits, the
   keywords by their terms, its Cooldown, its Heat and its costs; then each rule, set off by a dot:
   "Indirect 2 Brittle 2 (+3 Heat) · Resolve: The target's Brittle is not reduced this round."
@@ -457,3 +459,34 @@ its source follows from where it comes from, so a line names only what differs:
   Suffer 6 damage when used.", "Ricochet: The Skua hits the target 3 more times for 1 damage."
 - "a kill brings 2 rerolls" → "Resolve: If any Sprite hit was defeated, gain 2 rerolls."
 - "Corrupted: bites its owner for 3" → "Corrupted: Suffer 3 damage when used."
+
+**44. A condition on the kind a Frame uses names the kinds.** (settled 1 December: his word)
+"Equipment" alone leaves open whether the engine's two other kinds count, the Integrated shield and
+vent (a dealt component is a weapon or equipment: the rules' No recovery on the die). A line says
+which it means: "a Buff or Debuff" for equipment by the kit words, "Non-Weapon" where those two
+kinds count too (his: "officialize it as equipment, but our new convention would specify that as
+either 'Buffs or Debuffs' or 'Non-Weapon'"). The Nob's Enrage is the first, a Buff or Debuff.
+- "When any Frame uses equipment: Gain {n} Enraged." → "When any Frame uses a Buff or Debuff: Gain {n} Enraged."
+
+**45. The battle log and the map's readout.** (settled 1 December: his word)
+The log is present tense, a line an event as the engine resolves it, and may say more than a tip
+does (his, 1 December: "the main thing I'd change from your proposal is tense, and smoothing it
+out it a little. The log can still be a little more verbose than the other descriptions, that's
+kind of its purpose"). A hit gives its damage as it arrives, then what each pool lost, and what
+took a share in brackets; a status landing is whom, then what it gains (rule 16); a change to a
+unit's own numbers is its name, the change, and its cause in brackets; a Sprite's move speaks
+under its name, the Last Gasp's under the term. A cause is its event label (rule 10), its
+status or the piece behind it; a component is named by its name (the session's lean of 1 December, for his mark), its
+compact line only where no component makes the entry. Capitals follow rules 15 and 38.
+- "Kite hits Gel: 8 damage, -7 HP (Armour)", "Gel hits Honey Badger: 4 damage, -1 Shield, -2 Hull (Armour)"
+- "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Honey Badger: +1 Ore"
+- "Mandragora's Last Gasp: Honey Badger gains 2 Brittle", "Mandragora: Defeated", "Gel Splits into 2 Half-Gels", "Clydesdale rolls again", "Honey Badger Reboots"
+
+The map's info panel is a technical readout, a label and its value (his, the same day: "that's
+often weird prose too, when it should be closer to a technical readout"), the label in bold: a
+pack's threat level, its target and the time to it, the boss's seal, a cache's numbers, and the
+ground's crossings a line each, the Frames' ways and the packs together ("Just unify into one for
+both packs and frames").
+- "Rating 3" → "Threat Level: 3"; "Arrives: 3 turns" → "Estimated time to target: 3 turns"; "Contact: This Turn" → "Contact: Imminent"
+- "Sealed: Until the Rupture" → "Rupture required to break seal"; "Blueprint: 25% (one the run lacks)" → "Blueprint: 25%"
+- "Packs: Wade (2 Move a hex). Winged: Cross" → "Wade: Tracked, Walker, Wheeled, Packs (2 Move a hex)" and "Cross: Hover, Flyer, Winged packs"

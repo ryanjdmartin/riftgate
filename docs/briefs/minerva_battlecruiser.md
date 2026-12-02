@@ -2,12 +2,12 @@
 
 <!-- hangar: {"kind": "chassis", "maker": "minerva", "tier": 3, "status": "direction", "slot": true, "name": "the battlecruiser"} -->
 
-The session designs Minerva's flying brick, its second tier three beside the H-tank
-(`minerva_siege_battery.md`), on its own: Aphelion's Carrier is not related to it (Ryan, 20
+The session designs Minerva's flying brick, its second tier three beside the H-tank (the siege
+battery, built 30 November: the bible's Giant Sloth row), on its own: Aphelion's Carrier is not related to it (Ryan, 20
 October, below). "The battlecruiser" is a working label; the name and the look are Ryan's.
 
 **Status**: direction (Ryan, 15 October). **Maker**: Minerva. **Proposed tier**: three. **Read
-first**: `docs/briefs/README.md`; `minerva_siege_battery.md`;
+first**: `docs/briefs/README.md`; the bible's Giant Sloth row;
 the bible's rows on cooldowns (section 8), the heat row (section 5), the makers table and the
 size classes (section 7).
 
@@ -20,7 +20,7 @@ size classes (section 7).
   brick. The tank and the cruiser could be the two tier 3s, one the capstone treaded unit, one
   the capital ship that it seems like every maker is going to end up getting."
 
-## The broadside (Claude, 15 October, first proposed for the siege battery)
+## The broadside (Claude, 15 October, first proposed for the Giant Sloth)
 
 - **Passive**: spend a weapon and every live weapon on its die fires at that foe, one after
   another until it falls; each gun that fires goes dark for two rounds, and the guns that did

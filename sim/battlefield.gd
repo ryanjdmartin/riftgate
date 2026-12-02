@@ -57,8 +57,9 @@ var hunters: Array = []
 var _graded_at: Dictionary = {}
 var _hunter_index: int = 0
 ## The row the next tears open on (the pacing session, 30 October): tear_row_start() at the start,
-## a row nearer the wall a peak (Ramp.tear_creep_at), as far as tear_row_stop(), so each peak's
-## tears open a little nearer the wall and never beside it. It was the seam's row until 23 November, the painting's edge drawn on it;
+## where the first peak's tears open, then a row nearer the wall after each peak's have opened
+## (Ramp.tear_creep_at), as far as tear_row_stop(), so each peak's tears open a little nearer
+## the wall and never beside it. It was the seam's row until 23 November, the painting's edge drawn on it;
 ## the seam is a picture alone since (Ryan: "The seam is visual only. Tears are still spawned by
 ## the same logic they are now"; Bleed.seam_radius), and this row is the tears' own, drawn nowhere.
 var tear_row: int = 0   # tear_row_start(), set as the field takes its map
@@ -202,7 +203,7 @@ static func sends_a_peak() -> int:
 ## laid by Battle.setup from content: ContentDB.graded_packs), it walks at its composition's pace,
 ## and it comes down onto its own stretch from above (_higher), so none runs along the wall. A
 ## hunting pack comes out of the rift every other peak from the second (`hunters`). Its numbers
-## are placeholders, his to set (docs/briefs/graded_tide.md). The form it retires: a cycle of the
+## are placeholders, his to set (docs/briefs/foes_line.md). The form it retires: a cycle of the
 ## tier's formations and patrols in turn from the rift and of its patrols from the tears, each to
 ## the wall it reached soonest, which gave no reason to leave the middle (his play of it).
 const BAND_RATING := [1, 2, 3, 2, 1]   # the wall's bands from one end to the other, each the rating that makes for it
@@ -463,16 +464,27 @@ func _search(u: Unit, from: Vector2i, budget: int, blocked: Dictionary = {}) -> 
 ## says never_hunted (the Prairie Dog, bible section 7) is never picked. Null when there is
 ## nothing to hunt.
 func pick_prey(sq: Unit) -> Unit:
+	if sq.prey == Unit.PREY_FELL:
+		return null   # its prey fell this round: nothing until the enemy turn has played (enemy_turn)
 	var current := unit_by_id(sq.prey)
 	if current != null and current.is_player() and not current.is_static():
 		return current
+	if sq.prey > 0:
+		# Its prey has fallen. It takes a fresh hunter's cadence (Ryan, 2 December: "getting
+		# wrecked, and getting advanced on in the same round (regardless of when it is), is a
+		# double punishment"; a hunter out of the rift moves no sooner): it holds its ground
+		# through this round's enemy turn, turns on a machine as the next turn opens, declared
+		# then, and walks the turn after. Until 2 December it picked again at the next preview and
+		# walked on the new machine the same round.
+		sq.prey = Unit.PREY_FELL
+		return null
 	var best := would_hunt(sq)
 	# One hunter a machine (Ryan, 8 November): with every machine hunted already it pushes for the
 	# wall instead, and turns on a machine once one is free, which the log says.
 	var was := sq.prey
 	sq.prey = best.id if best != null else 0
 	if best != null and sq.prey != was:
-		log.append("%s turns on %s" % [sq.display_name, best.display_name])
+		log.append(Templates.say("log.turns_on", {"name": sq.display_name, "target": best.display_name}))
 		locks.append([sq.id, best.id])
 	return best
 
@@ -639,8 +651,8 @@ func _distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 ## One pack's walk. The boss holds its hex in front of the rift and never walks (Battle.boss_home;
 ## its patrol of 22 September, a hex a turn within two of the rift, went on 10 November: Ryan, "I
 ## feel like the boss no longer should patrol"). A hunter heads for the nearest hex it
-## can reach that puts its prey within the engage range, or as near as it gets. A pusher heads
-## for its wall segment on the gate's apron row. It walks as far as its move goes, through every
+## can reach that puts its prey within the engage range, or as near as it gets; one whose prey
+## fell this round holds its ground. A pusher heads for its wall segment on the gate's apron row. It walks as far as its move goes, through every
 ## other unit (10 November), never ending on another unit's hex. A pusher with no way to the gate
 ## waits, and the map says so.
 func _walk(sq: Unit, blocked: Dictionary) -> Walk:
@@ -649,6 +661,8 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	if sq.is_boss:
 		return w
 	var prey: Unit = pick_prey(sq) if sq.behaviour == "hunt" else null
+	if sq.behaviour == "hunt" and sq.prey == Unit.PREY_FELL:
+		return w   # its prey fell this round: it holds its ground (pick_prey)
 	var found := _walk_search(sq, blocked)
 	var dist: Dictionary = found[0]
 	var prev: Dictionary = found[1]
@@ -808,13 +822,16 @@ func enemy_turn() -> Dictionary:
 		if w.strikes:
 			var dmg := strike_of(sq)   # by its threat rating, less as a fight has worn it (10 November)
 			gate_hp = maxi(0, gate_hp - dmg)
-			log.append("%s strikes the gate for %d" % [sq.display_name, dmg])
+			log.append(Templates.say("log.hits_gate", {"name": sq.display_name, "n": dmg}))
 		elif w.waits:
-			log.append("%s has no way through and waits" % sq.display_name)
+			log.append(Templates.say("log.no_way", {"name": sq.display_name}))
 		elif w.catches != 0:
 			var prey := unit_by_id(w.catches)
 			if prey != null:
-				log.append("%s catches %s" % [sq.display_name, prey.display_name])
+				log.append(Templates.say("log.catches", {"name": sq.display_name, "target": prey.display_name}))
+	for sq in packs():
+		if sq.prey == Unit.PREY_FELL:
+			sq.prey = 0   # the round its prey fell in has played: it picks again as the next turn opens (pick_prey)
 	return walks
 
 
@@ -901,8 +918,9 @@ func tick_pressure(ticks: int) -> bool:
 ## A peak of Rift Pressure (the pacing session, 30 October): every mouth sends its packs
 ## (sends_a_peak, two the game's), each drawn by the band it makes for (_graded_sends), the rift from all
 ## five bands and a tear open before this peak from its own and the ones beside it; a hunting
-## pack comes out of the rift every other peak from the second; the tears' row steps toward the
-## wall; the ramp's count of new tears open on it, each to send from the next peak; and the
+## pack comes out of the rift every other peak from the second; the ramp's count of new tears
+## open on the tears' row, each to send from the next peak, and the row steps toward the wall
+## for the next peak's (the first tears open on the start row: Ryan, 2 December); and the
 ## interval shortens by the ramp's step. One clock, more mouths as the ramp rises.
 func peak() -> void:
 	peaks += 1
@@ -916,14 +934,14 @@ func peak() -> void:
 		_hunter_index += 1
 		if hunt != null:
 			rift_spawns += 1
-			log.append("Rift pressure peaks: %s emerge at %s" % [hunt.display_name, str(hunt.pos)])
-	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
+			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": str(hunt.pos)}))
 	for i in range(Ramp.tears_at(ramp)):
 		var at := tear_hex()
 		if at == NO_HEX:
 			break
 		tears.append({"pos": at, "opened": phase})
-		log.append("A tear opens at %s" % str(at))
+		log.append(Templates.say("log.tear_opens", {"at": str(at)}))
+	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
 	rift_pressure_max = maxi(TIMER_FLOOR, rift_pressure_max - Ramp.step_at(ramp))
 
 
@@ -960,10 +978,10 @@ func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool) -> vo
 			continue
 		if from_rift:
 			rift_spawns += 1
-			log.append("Rift pressure peaks: %s emerge at %s" % [sq.display_name, str(sq.pos)])
+			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": str(sq.pos)}))
 		else:
 			tear_spawns += 1
-			log.append("A tear sends %s at %s" % [sq.display_name, str(sq.pos)])
+			log.append(Templates.say("log.tear_sends", {"name": sq.display_name, "at": str(sq.pos)}))
 
 
 ## The tide's next pack of a rating, its list taken in turn; of the nearest rating that has any
@@ -1022,10 +1040,11 @@ static func composition(members: Array, faction: String, size: String = "patrol"
 	return {"id": id if not id.is_empty() else (str(list[0][0]) if not list.is_empty() else ""), "size": size, "faction": faction, "members": list}
 
 
-## A pack's shown name: its lead's shown name and "pack", as the setup names its packs (the
-## mechanics audit's 30: a spawn was named by its content id, "zombie_knight pack").
+## A pack's shown name: its lead's shown name and the Pack term, each with its capitals (Ryan,
+## 1 December: "Capitalize them"; the mechanics audit's 30: a spawn was named by its content id,
+## "zombie_knight pack").
 func pack_name(foe_id: String) -> String:
-	return "%s pack" % str(foe_profiles.get(foe_id, {}).get("name", foe_id)).to_lower()
+	return Templates.say("unit.pack", {"name": str(foe_profiles.get(foe_id, {}).get("name", foe_id))})
 
 
 ## A composition emerges at a mouth (the rift, a tear, or where the setup places it): a pack of
@@ -1193,8 +1212,8 @@ func _roll_kind(content: ContentDB, kinds: Array, depth: float, rng: RandomNumbe
 func _cache_fits(h: Vector2i) -> bool:
 	if not map.has(h) or map.is_structure(h) or unit_at(h) != null:
 		return false
-	if BattleMap.step_cost(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)), []) != BattleMap.STEP:
-		return false
+	if not BattleMap.passable(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)), []):
+		return false   # any ground a walker can cross, a wade included (Ryan, 2 December: "any traversible hex, not just open"); never a wall
 	for c in caches:
 		if Hex.distance(c["pos"], h) <= 1:
 			return false
@@ -1493,7 +1512,7 @@ func _tear_fits(h: Vector2i) -> bool:
 func apply_skirmish_result(sk: Skirmish) -> void:
 	for ms in sk.mechs:
 		if ms.unit.hull <= 0:
-			log.append("%s is wrecked" % ms.unit.display_name)
+			log.append(Templates.say("log.wrecked", {"name": ms.unit.display_name}))
 			units.erase(ms.unit)
 			if not wrecks.has(ms.unit):
 				wrecks.append(ms.unit)
@@ -1505,7 +1524,7 @@ func apply_skirmish_result(sk: Skirmish) -> void:
 			# with a foe of the spawn list beside it).
 			var standing := sk.commanders_left(sq)
 			if standing.is_empty():
-				log.append("%s destroyed" % sq.display_name)
+				log.append(Templates.say("log.defeated", {"name": sq.display_name}))
 				units.erase(sq)
 			else:
 				sq.lineup = standing
@@ -1518,14 +1537,14 @@ func apply_skirmish_result(sk: Skirmish) -> void:
 			# A composition keeps its survivors by member (30 October), the lead first.
 			var left_members := sk.members_left(sq)
 			if left_members.is_empty():
-				log.append("%s destroyed" % sq.display_name)
+				log.append(Templates.say("log.defeated", {"name": sq.display_name}))
 				units.erase(sq)
 			else:
 				sq.set_members(left_members)
 			continue
 		var left := sk.survivors_for(sq)
 		if left <= 0:
-			log.append("%s destroyed" % sq.display_name)
+			log.append(Templates.say("log.defeated", {"name": sq.display_name}))
 			units.erase(sq)
 		else:
 			sq.strength = left

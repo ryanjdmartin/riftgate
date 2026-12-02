@@ -90,12 +90,12 @@ func test_a_fight_by_hand_is_one_unit() -> void:
 	sk = s.make_skirmish()
 	assert_eq(sk.packs.size(), 1, "with a boss, still one unit")
 	assert_true(sk.packs[0].is_boss, "the boss's")
-	assert_eq(sk.reinforcements.filter(func(f) -> bool: return f.escorts).size(), 2, "the packs' foes its escort")
+	assert_eq(sk.dealt.filter(func(f) -> bool: return f.escorts).size(), 2, "the packs' foes its escort")
 	s.packs = [[str(foes[0]), HarnessSetup.MAX_STRENGTH]]
 	s.boss = ""
 	sk = s.make_skirmish()
 	sk.begin()
-	assert_true(sk.reinforcements.is_empty(), "what the slots cannot hold was left out before the fight")
+	assert_true(sk.dealt.is_empty(), "what the slots cannot hold was left out before the fight")
 	assert_true(sk.field_foes().size() <= 8, "the fight is one the game could deal")
 	s.packs = []
 	s.boss = str(s.bosses()[0])
@@ -105,7 +105,7 @@ func test_a_fight_by_hand_is_one_unit() -> void:
 	if str(own.get("boss", "")) == s.boss:
 		for m in own["members"]:
 			want += int(m[1])
-	assert_eq(sk.reinforcements.filter(func(f) -> bool: return f.escorts).size(), want, "no packs: its own curated escort at the tier, or none")
+	assert_eq(sk.dealt.filter(func(f) -> bool: return f.escorts).size(), want, "no packs: its own curated escort at the tier, or none")
 	s.boss = ""
 	assert_true(s.make_skirmish() == null, "nothing to fight")
 	s.boss = str(s.bosses()[0])
@@ -366,7 +366,7 @@ func test_a_composition_is_picked_by_tier_and_rating() -> void:
 		want += int(m[1])
 		ids.append(str(m[0]))
 	var got := 0
-	for f in sk.reinforcements:
+	for f in sk.dealt:
 		got += 1 if ids.has((f as Foe).content_id) else 0
 	assert_eq(got, want, "its members as content writes them (any parts beside them)")
 	assert_eq(sk.packs.size(), 1, "and it alone")
@@ -587,7 +587,7 @@ func test_a_machine_back_in_design_has_no_row_and_the_team_as_ticked_is_kept() -
 	live.free()
 
 
-## The refit pass's what-ifs are off until the environment asks (docs/briefs/refit_pass.md; the
+## The refit pass's what-ifs are off until the environment asks (git show 0031c913:docs/briefs/refit_pass.md; the
 ## model itself is content): RIFTGATE_REFIT names a spec and nothing else does. The dials that
 ## named its parts left the trials' page with their questions (Ryan, 23 November: "We can lock in
 ## the rank and file setting as 4, heat as built, top basic as built, and overheat at x1"; "barrier

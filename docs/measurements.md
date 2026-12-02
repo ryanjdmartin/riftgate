@@ -13425,6 +13425,20 @@ the Marsh's (83,93,65), the Peak's (68,48,40), the machines' floor (38,35,29), t
 - Every light colour fails bare on the Waste's sand, so the tether rides its dark edge, which reads
   on the light grounds as the core reads on the dark ones; the cyan kept for the emitter it leaves.
 
+## 30 November: the siege battery's lights, their colour by simulation
+
+The field tether's method and grounds (the entry above), for the lights standing over the enemy's
+slots. Cited by Palette.LIGHTS.
+
+- The warm white core `#fff4c8`: worst bare contrast 2.0:1 (the Waste, deutan) and 2.7 on the
+  Meadow (protan), 6.2 and up on the Marsh, 10.9 on the Peak, 13.9 on the floor; CIELAB distance
+  31 at worst (the Waste, deutan). Against its dark edge `#1a1206` 16.4:1 at worst (tritan).
+- The edge against the grounds: 5.7:1 on the Meadow and 7.6 on the Waste at worst, so it carries
+  the light on the bright grounds as the core carries it on the dark ones.
+- The others tried bare: a gold `#ffe066` 1.7:1 and `#ffd84a` 1.6 on the Waste (tritan), plain white
+  2.2 (deutan), `#fff0b0` 2.0: every light colour fails bare on the Waste, so the lights ride their
+  edge as the tether does; the warm white kept for the anime's lights his pitch named.
+
 ## 30 November: the bot's rider reads on the engine's own
 
 For the skirmish audit's step 4 (the bot's mirrors onto the engine's helpers), on Ryan's "keep going
@@ -13475,3 +13489,260 @@ later trips) is the bot's own question, no rule's.
 `damage_outcomes`, the drill's tick through `hit_taken`, a Sprite's act on a Frame through
 `turned_by`), the behaviour trace against `99dbce53`: all 1638 random fights the same, 3 of the 1638
 greedy ones moved, every one in a squad with the Nemesis (the bot asking its Rage now).
+
+## 30 November: the Pocket Paradox by applications, a direction
+
+On Ryan's wording of 30 November ("When any Sprite gains one or more stacks of a Debuff other than
+Paradox or Suppressed, that Sprite gains 1 Paradox"), the count left at Paradox's 5.
+`tools/balance.gd -- --seeds 30 --policies greedy --team baboon,badger,ammit --rows
+baboon,team:baboon+badger+ammit`, every pack, 6060 fights a tree, before `539b0829` (a stack a
+debuff stack, the Suppresses counted), after `2da788b1`. A direction at 30 seeds, never a band.
+
+| Row, mean win rate over its packs | Before | After |
+|---|---|---|
+| The Baboon alone (101 packs) | 29.5% | 29.5% |
+| The Baboon, the Honey Badger and the Ammit | 85.3% | 84.7% |
+
+Alone, every cell of the win, rounds and cost tables is the same: the Baboon's own lays are a stack
+each (the Redshift Emitter's Sap 1) and it lays no stun, so applications and stacks count alike. In
+the squad 12 of 101 win cells moved, none by 20 points, and the pick share stands within a point.
+Read: the squad stands level; the meter fills slower where an ally's riders stack, and the count is
+the numbers pass's. This run counted a weapon's hits each their own; the same day Ryan ruled one a
+status a use, however many hits ("based on the timing of status application in resolve"), which
+the Baboon alone meets the same way (its Sap is one hit).
+
+## 30 November: the audit's structural pass, by the trace
+
+The skirmish audit's step 5 (`git show e0dc187:docs/skirmish_audit.md`; `claude/affectionate-sagan-usrjhe`): every
+status naming its clock and the lists it joins, the Face in three stages, the dead code cut, the
+comments rewritten, a commit each. Before is main's `0031c913`, after `686013c8`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): every
+fight has the same number of events on both, and every fight's log is the same but sixteen lines
+in eight fights, a Hallow's cleanse naming the marks it lifts in the table's order ("Grave Giant
+loses shocked, brittle" for "brittle, shocked"). The records' hashes part in 3048 of the 3276
+fights, 1576 random and 1472 greedy, at the first use that lays a mark on a Sprite: a status's
+tags are in the saved state (`SaveGame._fight_dict`), and a mark carries its `mark` tag now. One
+greedy fight's record read whole on both trees (`--fight`, 41 events over 380 lines of record)
+differs in eleven lines and in nothing but those tags. The 228 fights that never lay a mark are
+the same byte for byte.
+
+Read: nothing the engine or the bot plays moved; the record did, where it keeps a status's tags.
+The trace's random parts take about five minutes each and its greedy parts about eighteen (1158
+and 1170 s here, under a re-import), where the README said four.
+
+## 30 November: the queue, the landing rule and the recorded fields, by the trace
+
+The three passes after the structural one on `claude/affectionate-sagan-usrjhe`, each with no
+behaviour change: the dealt foes' queue reading nothing after `begin` and the withdrawal's remains
+gone, with the battle save's step to 48 (`5751764`); one rule of what lands on a foe for the die,
+the resolver and the bot, `keyword_turned` (`5bcbb43`); and the fields the fight recorded and
+nobody read cut, a machine's lock, its allies count with the `ally_present` condition, the round
+preview's `bite`, `volatile` and `breaks_shield` and a hit's `base` (`53b10f4`). Before is the
+structural pass's `686013c8`, after `53b10f4`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights). The queue pass against
+the structural pass: every fight's log the same byte for byte and every fight's event count the
+same, 3276 of 3276; the records part only where the saved state lost the queue and the flag. The
+landing rule and the recorded fields together against the queue pass: the whole log the same byte
+for byte (the random parts 49,994 and 50,229 events, the greedy 59,128 and 59,094), every fight's
+event count the same, 3276 of 3276; every record's hash parts at its first event, as the state
+lost the lock and the allies count. One random fight's record read whole on both trees
+(`--fight`, 11 events over 118 lines): the 118 lines agree once the six cut keys are stripped
+from the earlier tree's, and nothing else differs.
+
+Read: nothing the engine or the bot plays moved in the three passes. The bot's Lure, Disrupt and
+Suppress reads through the one landing rule price every greedy fight as its own reads did.
+
+## 30 November: one geometry and one spend legality, by the trace
+
+Two more passes on `claude/affectionate-sagan-usrjhe`, each with no behaviour change: the strike's
+footprint walked once, `_footprint` in the strike order, with `ridden_by`, `reached_by` and
+`area_shapes` reading it and the twin helper gone (the audit's Structure 4, `1a4ebb6`); and a
+spend's legality one list, `landing_targets`, asked by `_may_land` for the target in hand and by
+`can_spend` for any (Structure 8, `1ca3fb7`). Before is the recorded fields' `53b10f4`.
+
+**The behaviour trace** (3276 seeded fights): the geometry pass against the recorded fields'
+tree, and the legality pass against the geometry's, each the whole log and the whole record the
+same byte for byte, every fight and every event (the random parts 49,994 and 50,229 events, the
+greedy 59,128 and 59,094). Nothing in the record changed in either, so no fight needed reading whole.
+
+Read: nothing the engine or the bot plays moved. The one set the two geometry walks did not
+share, a twin that is Aloft under a reach over every foe with an area, stood in the shapes' map
+and in nothing that read it; no content has such an entry, so the trace could not see it either
+way, and the one walk drops it.
+
+## 30 November: the branch's five passes on main's Pocket Paradox, by the trace
+
+Main moved to `35b1292` (the Pocket Paradox by applications) after the structural pass landed, and
+`claude/affectionate-sagan-usrjhe` took it (`2c4fa87`): the Paradox's commits beside the five
+cleanup passes, the status's tests line the one conflict, the engine and the tests merged by git
+alone. The suite is green on the merged tree (1629 tests, 412,303 checks).
+
+**The behaviour trace** (3276 seeded fights), main's tree against the merged one, each traced
+whole: every fight's log the same byte for byte and every fight's event count the same, 3276 of
+3276 (217,767 events; the random parts 50,000 and 50,180, the greedy 58,851 and 58,736, the
+Paradox's counting having moved them from the earlier baselines). One random fight's record read
+whole on both trees (`--fight`, 11 events over 118 lines): the 118 lines agree once the fight's
+eight cut keys are stripped from main's, the dealt queue and the withdrawal's flag of the queue
+pass and the six of the recorded fields', a foe's own `committed` standing in both.
+
+Read: the five passes change nothing the engine or the bot plays on main as it stands; the branch
+is main plus the record's cut keys, and lands as a fast-forward.
+
+## 1 December: Empowered one status and the Nob's rage on equipment, by the trace
+
+Ryan, 1 December: "Fold the Empowered"; of the Nob, "officialize it as equipment, but our new
+convention would specify that as either 'Buffs or Debuffs' or 'Non-Weapon'". The foes' kindled folds
+into overcharged, one entry carrying a machine's on-attack add and a foe's static add_attack, and
+the rage feeds on a Buff or Debuff a Frame uses and no longer on the shield and vent kinds
+(`123bac6`, on `claude/affectionate-sagan-usrjhe`). Before is `89c4775`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, read with
+`tools/trace_compare.py`): 3261 fights' logs the same byte for byte and 15 moved, every one the
+Goblin Nob's pack (tiers one to three, seven random and eight greedy) with a shield- or vent-kind
+piece dealt to a die by the trace's fitted teams (the Sutler's Hoist in seven, the Quick Reload and
+the Entropy Condenser in four each): the piece fed the rage before and feeds nothing now, and
+thirteen of the fifteen changed their count of events (217,767 before, 217,759 after), no other
+fight did. The records part in 1283 fights (657 random, 626 greedy), the fold's wherever a rally
+landed. One greedy fight read whole on both trees, the wolf pack's Howl (`--fight`, 34 events over
+353 lines): its log identical, and every line agrees once the before-record reads kindled as
+overcharged and the after-record is read without the entry's added on-attack effect and its
+grantable tag, so the record differs in those three things and in nothing else.
+
+Read: the fold moves the record's ids and nothing played; the rage change moves the fifteen fights
+it names and no other, as his ruling meant.
+
+## 1 December: the siege battery's Charge tuning, its own events replayed
+
+Ryan's ask of 1 December: "Can you run a sim to try any ballpark the charge tuning? I think either 1
+roll 1 buff or 1 roll 2 buff. So any tuning past that needs to be the amount that makes a charge."
+`tools/siege_charge_sim.gd` at `a97a826`, 10 seeds: the greedy bot fights every tier-three patrol
+and formation of every domain (26 compositions) with the battery in a squad of four at tier three;
+the battery's rolls, the buffs it gains and its gun's uses are recorded in order, then replayed under
+each tuning (Power a roll 1, Power a buff 1 or 2, Power a Charge 2 to 8, two Charges at most, every
+use spending every Charge). A direction: the fights ran at content's tuning (1, 1 and 3), so the
+replay moves no event, and the bot neither holds the gun to bank Power nor aims a reroll at it,
+while in play a weak form is rerolled away a little more often. No boss fight is in it.
+
+The plain squad (the Siege Battery, the Honey Badger, the Clydesdale, the Kite):
+
+260 fights (every tier-three patrol and formation, 10 seeds, the greedy bot, 756 s): 6.7 rounds a fight, 100% won at content's tuning; its die rolls 1.57 times a round, it gains 0.18 buffs a round, and it uses its gun 1.52 times a fight (0.23 a round).
+
+| Power a roll, a buff | Power a Charge | first Charge, round (median) | first lights, round (median) | fights with lights | lights a fight | gun's uses at 0 / 1 / 2 Charges |
+|---|---|---|---|---|---|---|
+| 1, 1 | 2 | 1 | 4 | 55% | 0.89 | 11% / 31% / 58% |
+| 1, 1 | 3 | 2 | 6 | 45% | 0.62 | 22% / 37% / 41% |
+| 1, 1 | 4 | 2 | 7 | 36% | 0.46 | 36% / 34% / 30% |
+| 1, 1 | 5 | 3 | 8 | 25% | 0.31 | 41% / 39% / 20% |
+| 1, 1 | 6 | 3 | 9 | 21% | 0.23 | 50% / 35% / 15% |
+| 1, 1 | 7 | 4 | 10 | 17% | 0.18 | 56% / 32% / 12% |
+| 1, 1 | 8 | 4 | 11 | 12% | 0.13 | 60% / 32% / 9% |
+| 1, 2 | 2 | 1 | 4 | 55% | 0.90 | 11% / 30% / 59% |
+| 1, 2 | 3 | 2 | 5 | 49% | 0.69 | 23% / 32% / 45% |
+| 1, 2 | 4 | 2 | 6 | 40% | 0.52 | 34% / 32% / 34% |
+| 1, 2 | 5 | 3 | 8 | 31% | 0.38 | 41% / 34% / 25% |
+| 1, 2 | 6 | 3 | 9 | 25% | 0.29 | 47% / 34% / 19% |
+| 1, 2 | 7 | 3 | 9 | 19% | 0.21 | 52% / 34% / 14% |
+| 1, 2 | 8 | 4 | 11 | 15% | 0.17 | 56% / 33% / 11% |
+
+The support squad (the Siege Battery, the Giant Petrel, the Puffin, the Polar Bear):
+
+260 fights (every tier-three patrol and formation, 10 seeds, the greedy bot, 831 s): 7.1 rounds a fight, 99% won at content's tuning; its die rolls 1.70 times a round, it gains 0.32 buffs a round, and it uses its gun 1.64 times a fight (0.23 a round).
+
+| Power a roll, a buff | Power a Charge | first Charge, round (median) | first lights, round (median) | fights with lights | lights a fight | gun's uses at 0 / 1 / 2 Charges |
+|---|---|---|---|---|---|---|
+| 1, 1 | 2 | 1 | 4 | 58% | 0.98 | 10% / 30% / 60% |
+| 1, 1 | 3 | 2 | 6 | 52% | 0.73 | 22% / 33% / 44% |
+| 1, 1 | 4 | 2 | 7 | 42% | 0.55 | 33% / 33% / 33% |
+| 1, 1 | 5 | 3 | 8 | 35% | 0.43 | 41% / 33% / 26% |
+| 1, 1 | 6 | 3 | 8 | 30% | 0.36 | 49% / 29% / 22% |
+| 1, 1 | 7 | 4 | 9 | 21% | 0.25 | 52% / 32% / 15% |
+| 1, 1 | 8 | 4 | 10 | 17% | 0.19 | 57% / 32% / 12% |
+| 1, 2 | 2 | 1 | 4 | 59% | 1.02 | 10% / 28% / 62% |
+| 1, 2 | 3 | 2 | 5 | 53% | 0.77 | 20% / 33% / 47% |
+| 1, 2 | 4 | 2 | 6 | 46% | 0.62 | 32% / 30% / 38% |
+| 1, 2 | 5 | 2 | 7 | 40% | 0.51 | 38% / 31% / 31% |
+| 1, 2 | 6 | 3 | 8 | 32% | 0.39 | 45% / 31% / 24% |
+| 1, 2 | 7 | 3 | 8 | 29% | 0.36 | 51% / 27% / 22% |
+| 1, 2 | 8 | 4 | 9 | 23% | 0.29 | 54% / 29% / 18% |
+
+- Its rolls are its Power: the round's roll and the rerolls its die takes part in, about 1.6 a
+  round, against 0.18 to 0.32 buffs gained a round, so a buff worth 2 moves the pace by about one
+  Power a Charge, and mostly in a squad that buffs it.
+- Its die, not its Power, sets how often the gun goes out: one entry in five, about 0.23 uses a
+  round, one or two a fight; Power fills faster than the gun comes round, so the level a use finds
+  is the rounds since the last one times the Power a round.
+- The three forms go out about evenly at 4 Power a Charge with a buff worth 1 (a third each, the
+  first Charge by round 2, the lights in about two fights in five), and at 4 or 5 with a buff worth
+  2 (4 where the squad seldom buffs it, 5 where it does). At the built 3 the lights are the most
+  used form (41% and 44%); at 6 the Penetrate shot is half the uses.
+- Ryan's pick on this read, 1 December: "lets go with 2 a buff and 5 for a charge", in content the
+  same day. On this stream it reads 41% / 34% / 25% of the gun's uses at 0 / 1 / 2 Charges and 0.38
+  lights a fight in the plain squad, 38% / 31% / 31% and 0.51 in the support squad.
+
+## 1 December: the siege battery's branch on main, by the trace
+
+The merged tree (`e074b17`: main at `ee1a93b` with the branch, the lights read through main's one
+landing list and one area geometry) against main, `tools/behaviour_trace.gd` in four parts each and
+`tools/trace_compare.py`, with the battery and its gun taken out of a scratch copy's content alone,
+so the trace's stock teams (every runnable chassis) and kit teams (every component cycled) are
+main's; the branch's engine runs only for the battery, which main cannot field.
+
+```
+logs: 3276 fights in base, 3276 in change; 3276 the same, 0 differ
+events: the same count in 3276 of 3276 fights (217759 and 217759 events in all)
+records: 0 identical, 3276 differing; greedy 1638 of 1638, random 1638 of 1638
+records part first at: {'begin': 3276}
+```
+
+One fight whole on both trees (the Ammit, the Clydesdale and the Kite fitted, against the Meadow's
+lone whisker cat at tier one, greedy, seed 2): 67 and 67 lines, every one equal once the fight's
+`lights` is stripped, the save's new key (the lights standing over the slots, empty in every fight
+without the battery). Read: the branch moves nothing main's content plays. The parts took 632 and
+633 s (random) and 1509 and 1513 s (greedy) here, run beside main's.
+
+## 1 December: the bot's own reads, by the trace
+
+Ryan: "carry on with the bot's reads". Read against the engine's readers, the bot's estimates
+already walk them (a hit through `hit_number` and `hit_taken`, a foe's blow through `blows_on`
+and `blow_on`, the round through the forecast, a Sprite's act through `turned_by`); what it works
+out itself are valuations, the weights and placeholders its own by nature. Two reads were rule
+mirrors and now ask the engine: the web's stun reads the fight's "already suppressed through the
+next round" (`Skirmish.suppressed_through`), and the tick projection fades a status on its own
+clock (`ece7505`). Before is `dd8bc98`.
+
+**The behaviour trace** (3276 seeded fights): the whole log and the whole record the same byte for
+byte, every fight and every event (217,759). Neither case arose in the fights the trace plays: no
+web burst on a foe already suppressed through the next round, and every ticking status runs on
+the tick clock, so the projection read as before.
+
+Read: the bot's picks moved nowhere; the two reads are the engine's now, so a status on another
+clock or a web on a held foe reads right the day one comes.
+
+## 2 December: the bot's fight after a move, by the campaign runner
+
+The battle screen audit's Bug 3: `attack()` cleared the plan without `take_plan()`'s rule, so the
+bot's machine that moved to a cache kept its action and fought the same turn, a fight the player
+cannot make (the screen plays `take_plan` first). `attack()` folds the rule since `13f986b`.
+Before is main at `7387cce`, after that tree with the fold (the rest of `13f986b` is the screens',
+which the runner never draws). `tools/campaign_run.gd -- --runs 40`, the plain player, seed 1.
+
+| Measure | Before | After |
+|---|---|---|
+| Battles | 167 | 168 |
+| Won / held after a wipe / fell | 0% / 5% / 95% | 0% / 4% / 95% |
+| Ended in a team wipe | 92% | 92% |
+| Machines wrecked a battle | 2.00 | 1.99 |
+| Phases a battle | 6.69 (3 to 11) | 6.62 (2 to 11) |
+| Fractures reached a battle | 0.62 | 0.57 |
+| Menace killed a battle, pips | 6.30 | 5.97 |
+| Gate damage a battle | 154 | 153 |
+| Pressure ratio, a run's mean | 2.11 | 2.18 |
+| Turns passed with nobody ready | 37 | 36 |
+
+Read: the fold costs the plain player a little (menace killed down a third of a pip a battle,
+Fractures down 0.05), as a machine that fetched a cache no longer fights that turn; every band
+stands where it stood (no run won, every city fallen, nine battles in ten a wipe). The runner now
+measures what the player may do. Both reports are the session's scratch; `docs/campaign_run.md`
+is regenerated on the tree with the wipe's one strike (`Campaign.wipe_toll`) the same day.

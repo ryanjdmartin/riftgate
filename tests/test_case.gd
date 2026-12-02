@@ -34,13 +34,21 @@ func assert_ne(actual, unexpected, msg: String) -> void:
 		failures.append("%s (got %s)" % [msg, str(actual)])
 
 
-## Whether a screen carries a HudButton reading `text` (the withdraw button is gone: the long
-## wall brief 7.5).
+## Whether a screen carries a HudButton reading `text`.
 func has_button(screen: Node, text: String) -> bool:
 	for b in screen.find_children("*", "HudButton", true, false):
 		if (b as HudButton).text == text:
 			return true
 	return false
+
+
+## The kills a pack counts for in a fight, every type summed (Skirmish.kills_by_type, the menace's
+## and the salvage's read).
+func kills_for(sk: Skirmish, sq: Unit) -> int:
+	var n := 0
+	for cid in sk.kills_by_type(sq).keys():
+		n += int(sk.kills_by_type(sq)[cid])
+	return n
 
 
 # ---------------------------------------------------------------- a battle's quiet start
@@ -144,7 +152,6 @@ func win_fight(sk: Skirmish) -> void:
 			return
 		if sk.state == Skirmish.State.ROUND_START:
 			sk.start_round()
-		sk.reinforcements.clear()
 		for f in sk.field_foes():
 			f.hp = 0
 		sk.end_round()

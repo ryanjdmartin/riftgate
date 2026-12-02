@@ -461,21 +461,31 @@ func test_a_fallen_gate_loses_the_city_and_the_battles_salvage() -> void:
 	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - Campaign.DRAIN * c.fallen_count(), "its horde drains the capital")
 
 
+## A team wipe is one unopposed strike on the gate, a share of its integrity and more a point of
+## Convergence (Ryan, 2 December: "animate the health reducing by some amount that slightly scales
+## with convergence"; Campaign.wipe_toll), and the city holds wounded above zero. Until 2 December
+## the horde walked six more phases against the empty field.
 func test_a_wipe_lets_the_horde_strike_and_the_city_holds_wounded() -> void:
+	assert_eq(Campaign.wipe_toll(100, 0), 100 / Campaign.WIPE_SHARE, "a share of the gate at Convergence 0")
+	assert_eq(Campaign.wipe_toll(100, 4), 100 / Campaign.WIPE_SHARE + 4 * Campaign.WIPE_PER_CONVERGENCE, "and more a point of Convergence")
 	var c := _run()
 	var front := str(c.fronts()[0])
 	var b := _battle(c)
 	quiet_start(b)
-	_thin(b)   # one pack left to walk on the wall, so the wipe's strikes wound the gate and leave it standing
+	_thin(b)
 	for u in b.mechs():
 		_wreck(b, u)
 	b.foes_killed = 4
 	b.menace_killed = 200
 	var gate := b.field.gate_hp
+	var phase := b.field.phase
 	_end(b, Battle.Outcome.WRECKED)
 	var r := c.finish_battle()
 	assert_true(r["wiped"], "a wipe")
-	assert_true(b.field.gate_hp < gate and b.field.gate_hp > 0, "the horde struck the gate and it stands: %d of %d" % [b.field.gate_hp, gate])
+	assert_eq(int(r["wipe_toll"]), Campaign.wipe_toll(b.field.gate_hp_max, b.ramp), "the toll reported, the battle's Convergence its ramp")
+	assert_eq(b.field.gate_hp, gate - int(r["wipe_toll"]), "the horde struck the gate once, unopposed, for the toll")
+	assert_true(b.field.gate_hp > 0, "and it stands: %d of %d" % [b.field.gate_hp, gate])
+	assert_eq(b.field.phase, phase, "no phase played against the empty field")
 	assert_eq(r["result"], "held", "the gate held the strikes")
 	assert_true(not c.cities[front].fallen, "the city stands")
 	assert_true(not c.cities[front].rift.is_empty(), "its rift stays open")
@@ -777,7 +787,7 @@ func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> voi
 	assert_eq(b.lineup.size(), 1, "the battle brings one boss")
 	assert_true(three.has(str(b.lineup[0])), "one of the domain's")
 	var boss := str(b.lineup[0])
-	assert_eq(b.boss.display_name, str(db.foes[boss]["name"]).to_lower(), "named after it")
+	assert_eq(b.boss.display_name, str(db.foes[boss]["name"]), "named after it, with its capitals")
 	_end(b, Battle.Outcome.VICTORY)
 	c.finish_battle()
 	assert_eq(c.bosses_ended.get(fid, []), [boss], "its domain has ended it")
@@ -990,7 +1000,7 @@ func test_the_pressure_ratio_reads_what_reaches_the_wall_this_turn() -> void:
 func test_the_bot_fights_every_fight_out() -> void:
 	var db := ContentDB.load_default()
 	var fac := db.default_faction()
-	var foe := str(db.spawn_foes(fac, 1)[0])
+	var foe := str(db.spawn_table(fac, 1)[0][0])
 	var b := Battle.new(4)
 	b.with_boss = false
 	b.formation = [[foe, 8]]
@@ -1270,7 +1280,7 @@ func test_the_finale_is_the_party_promoted_a_beaten_heros_column_to_a_standing_b
 	c.pass_turn()
 	var b := _battle(c)
 	assert_eq(b.boss.lineup.size(), c.db.factions.size(), "the line at the capital: a column a domain")
-	assert_eq(b.boss.display_name, "the party", "and it goes by the party")
+	assert_eq(b.boss.display_name, Templates.say("unit.party"), "and it goes by the party")
 	assert_false(bool(c.capital().rift.get("final", true)), "the capital's is the finale, never a final")
 
 

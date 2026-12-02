@@ -185,14 +185,12 @@ static func fight_numbers(b: Battle) -> Dictionary:
 	return out
 
 
-## The enemy on the field as a count, and what the enemy's turn will do to the gate.
+## The packs on the field as a count (no count of what they hold: a pack's formation says it,
+## the fights-picked row; the HOSTILES total went on 2 December, Ryan: "Both go"), and what the
+## enemy's turn will do to the gate.
 func _field_lines() -> Array:
 	var packs := battle.field.packs()
-	var foes := 0
-	for p in packs:
-		foes += p.strength
-	# The register is military (Ryan, 29 September): hostiles, not foes.
-	var lines: Array = [["PACKS %02d // %d HOSTILES" % [packs.size(), foes], Color(Palette.HUD, 0.75)]]
+	var lines: Array = [["PACKS %02d" % packs.size(), Color(Palette.HUD, 0.75)]]
 	if battle.state == Battle.State.PLAN:
 		if not battle.forced.is_empty():
 			lines.append(["CAUGHT // %d FIGHT%s FIRST" % [battle.forced.size(), "" if battle.forced.size() == 1 else "S"], Color(Palette.ENEMY, 0.9)])
@@ -212,13 +210,6 @@ func _field_lines() -> Array:
 		else:
 			lines.append(["GATE // CLEAR", Color(Palette.HUD, 0.5)])
 	return lines
-
-
-## A hex as the display names it: the column and the row, the row counted up from the gate
-## as the map's frame counts it.
-func _hex_label(h: Vector2i) -> String:
-	var o := Hex.axial_to_offset(h)
-	return "%02d.%02d" % [o.x + 1, battle.field.map.height - BattleMap.GATE_ROWS - o.y]
 
 
 ## "ghoul squad" -> "GHOUL": the pack's kind, the word that tells it apart.

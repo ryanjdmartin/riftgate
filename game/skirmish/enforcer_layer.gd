@@ -28,7 +28,7 @@ extends Control
 ## It draws the field's tether too (Ryan, 30 November: "The seal should be represented as some kind of
 ## tether or beam between the two, not repurposing the phased look"; "This is a machine effect so it
 ## should have a degree of realism"; "can it be two beams from the prongs that meet?"): while a Sprite
-## carries Inverted Polarity (Effects.sealed_to), a beam of light from its Frame's prongs (PRONGS, the
+## carries Inverted Polarity (Skirmish.inverter_of), a beam of light from its Frame's prongs (PRONGS, the
 ## parts at their tips; the muzzle of the entry with Invert where the model has none): an arm from each
 ## tip, joining in a focus ahead of the Frame, clear above its gauges (his "Let's try meeting ahead of
 ## the rhino, but maybe far enough up that it dodges the gauges"), and one beam on to the Sprite, a
@@ -569,12 +569,10 @@ func _sealed_now() -> Dictionary:
 	for foe in sk.field_foes():
 		if not foe.alive() or _view_of(foe) == null:
 			continue
-		var id := Effects.sealed_to(foe)
-		if id < 0:
+		var ms := sk.inverter_of(foe)
+		if ms == null or not ms.alive():
 			continue
-		for k in range(sk.mechs.size()):
-			if sk.mechs[k].unit.id == id and sk.mechs[k].alive():
-				out[foe] = k
+		out[foe] = sk.mechs.find(ms)
 	return out
 
 

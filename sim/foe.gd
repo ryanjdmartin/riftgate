@@ -68,7 +68,7 @@ var grudge: int = 0              # foes the team has killed this fight, for a bl
 var spent_once: Array = []       # the moves marked `once` it has used this fight (30 October: the Vampire Lord readies its rise once)
 var swallow_mark: int = -1       # its HP as it swallowed a machine, -1 holding none: a quarter of its HP lost since lets it go (31 October)
 var wanders: bool = false        # an elite any domain's Fracture may send, drawn by chance (Gilgamesh, 31 October and 2 November)
-var rage: int = 0                # what every shield, vent or equipment entry the team spends adds to its blows while it stands, its own from the fight's start (content's `rage`: the Goblin Nob, 3 November; innate since 8 November)
+var rage: int = 0                # what every piece of equipment any machine uses (a buff or a debuff) adds to its blows while it stands, its own from the fight's start (content's `rage`: the Goblin Nob, 3 November; innate since 8 November)
 var golden_mark: int = -1        # its HP as it went gold (golden, 4 November: the Thunder Ape), -1 while calm: a quarter of its HP lost since breaks the rage
 var immune: Dictionary = {}      # what of the team's never lands on it (content's `immune`; Ryan, 15 November: "not as a blanket for all bosses, but for ones who need it for their fight to actually do something"): "suppress" or "disrupt" (IMMUNITIES), each true, always, or the id of a move of its own, while that move is its move
 var drains: bool = false         # every blow of its own regrows it by what the blow took from the hull (content's `drains`: the Vampire Lord's, an Ability on the unit since 16 November, Ryan: "This should be moved to an ability on the unit since it's on every attack. Like the Nob"; a rider on its blows until then)
@@ -165,12 +165,6 @@ func armour_for(f: Face) -> int:
 
 func on_field() -> bool:
 	return rank >= 0
-
-
-## Pick this round's action by weight from every action, no conditions read. The skirmish
-## narrows the list first (`choose_from`); this is the plain roll.
-func choose_action(rng: RandomNumberGenerator) -> void:
-	choose_from(actions, rng)
 
 
 ## Pick this round's action by weight from the moves given. One move needs no roll.
@@ -499,7 +493,7 @@ func strikes() -> int:
 ##           brace_beside: Armoured, `value` stacks, on itself and every foe beside it in its rank
 ##           (Skirmish.foes_beside), on the same clock (the goblins' Shield Wall, 20 November:
 ##           "I said neighbors, not all"), so walls side by side add
-##           cleanse: every mark the team laid and its stun (Effects.cleansed_marks) off its pick,
+##           cleanse: every mark the team laid, its stun among them (Effects.TEAM_MARKS), off its pick,
 ##           the most-marked of its own as the round opens, itself included (Hallow, 28 October:
 ##           the Marsh's lever; ally_pick); never Numbed, never a buff
 ##           barrier: a Barrier on itself, the next weapon blow it takes dealing nothing, until
@@ -726,10 +720,11 @@ func reaches_every_machine() -> bool:
 	return is_attack_action(action) and has_keyword(action, "all")
 
 
-## The action's text with {damage} and {value} filled in, so "Jaw Rend for {damage}" and
-## "Regrows {value} HP" read as numbers.
-func text_of(a: Dictionary) -> String:
-	return str(a.get("text", "")).replace("{damage}", str(damage_of(a))).replace("{value}", str(int(a.get("value", 0))))
+## The move's text with {damage} and {value} filled in, so "Jaw Rend for {damage}" and
+## "Regrows {value} HP" read as numbers: the damage as this foe deals the move, or `damage` where
+## the reader shows another (the codex's own number, EntryReadout).
+func text_of(a: Dictionary, damage: int = -1) -> String:
+	return str(a.get("text", "")).replace("{damage}", str(damage_of(a) if damage < 0 else damage)).replace("{value}", str(int(a.get("value", 0))))
 
 
 ## How much this foe can threaten in a turn, for deployment order: the heaviest hitters stand

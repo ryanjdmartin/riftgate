@@ -63,6 +63,7 @@ var flatten_at := Vector2.ZERO       # the handover into a skirmish: one more bl
 var flatten_r := 0.0                 # its radius in hexes; 0 is none (tweened by the screen)
 var destinations: Dictionary = {}    # hexes the selected mech may end on
 var threat: Dictionary = {}          # hexes past its move the selected mech may attack from there (Battle.threat_for), in the enemy's violet
+var may_fight: Callable              # Battle.can_target: whether a pack may be fought now (a sealed boss, a catch waiting); every pack may when unset
 var plans: Array = []                # the moves planned and not yet played (Battle.plan_pieces), drawn as routes
 var shown: Dictionary = {}           # machine id -> [hex, facing]: where a planned machine stands until its plan plays (Battle.shown_positions)
 var scroll_y: float = 0.0            # the map's offset on screen, in pixels
@@ -584,28 +585,24 @@ func _draw() -> void:
 	# the rings; the move's lit cells and these packs are what a selection shows).
 	if not threat.is_empty() and not is_blocking():
 		if selected != null:
-			for sq in field.packs():
-				var hit := false
+			for sq in engage_candidates(field, selected, threat, may_fight):
+				# Lit, not only bracketed (Ryan, 24 November: "when ordering a unit on the map, it
+				# needs to highlight packs it could engage"), in the red ("should be in red, not
+				# white or violet"; Palette.engage, heat's): its hexes washed and edged in it, the edge and the brackets
+				# heavy on a dark edge, since a red bare on the field's bright grounds fails.
+				var cells := {}
 				for x in sq.hexes():
-					hit = hit or threat.has(x) or Hex.distance(x, selected.pos) <= selected.attack_range
-				if hit:
-					# Lit, not only bracketed (Ryan, 24 November: "when ordering a unit on the map, it
-					# needs to highlight packs it could engage"), in the red ("should be in red, not
-					# white or violet"; Palette.engage, heat's): its hexes washed and edged in it, the edge and the brackets
-					# heavy on a dark edge, since a red bare on the field's bright grounds fails.
-					var cells := {}
-					for x in sq.hexes():
-						cells[x] = true
-						draw_colored_polygon(MapOrient.corners(center(x), HEX_SIZE - _px(2.0)), Color(Palette.engage(), 0.35))   # over the ground, the painted world's too
-					_region_outline(cells, Palette.engage(), 5.0, Palette.engage())
-					# The corners say which one it is ordered onto, alone (Ryan, 25 November: "The
-					# available engage targets only needs the corner brackets when selected, not all
-					# the time"): a selection's mark, as the machine in hand wears its own.
-					if orders.get(selected.id, null) == sq:
-						var bc := center(sq.pos)
-						var box := Rect2(bc - Vector2(HEX_SIZE, HEX_SIZE), Vector2(HEX_SIZE, HEX_SIZE) * 2.0)
-						Hud.brackets(self, box, _px(16.0), Color(Palette.BG, 0.85), _px(7.0))
-						Hud.brackets(self, box, _px(16.0), Palette.engage(), _px(4.0))
+					cells[x] = true
+					draw_colored_polygon(MapOrient.corners(center(x), HEX_SIZE - _px(2.0)), Color(Palette.engage(), 0.35))   # over the ground, the painted world's too
+				_region_outline(cells, Palette.engage(), 5.0, Palette.engage())
+				# The corners say which one it is ordered onto, alone (Ryan, 25 November: "The
+				# available engage targets only needs the corner brackets when selected, not all
+				# the time"): a selection's mark, as the machine in hand wears its own.
+				if orders.get(selected.id, null) == sq:
+					var bc := center(sq.pos)
+					var box := Rect2(bc - Vector2(HEX_SIZE, HEX_SIZE), Vector2(HEX_SIZE, HEX_SIZE) * 2.0)
+					Hud.brackets(self, box, _px(16.0), Color(Palette.BG, 0.85), _px(7.0))
+					Hud.brackets(self, box, _px(16.0), Palette.engage(), _px(4.0))
 
 	# The moves planned and not yet played (Ryan, 25 October: "highlight and display the planned
 	# move like we used to"): each machine's route in the display's light from where it stands,
@@ -670,20 +667,17 @@ func _draw() -> void:
 			if w.waits:
 				_plaque(center(w.end) + Vector2(0.0, HEX_SIZE * 1.15), "BLOCKED", Palette.MUTED, 1.5)
 
-	# A selected machine wears its shield and hull over its hex; an inspected pack its
-	# strength as one segment a foe (Ryan, 29 September: a pack keeps only its count between
-	# fights, so every segment is whole; per-foe hull would need the pack to remember it).
+	# A selected machine wears its shield and hull over its hex. An inspected pack wears no
+	# count: its formation says what it holds (the fights-picked row; the segments it wore, one a
+	# foe, went on 2 December with the board's total, Ryan: "Both go").
 	if selected != null and not is_blocking():
 		_unit_gauges(selected)
-	var ipack := field.unit_at(inspected) if map.has(inspected) else null
-	if ipack != null and ipack.is_enemy() and not is_blocking():
-		_pack_segments(ipack)
 
 	# The hex a tap asked about: bracketed in the display's light (Ryan, 29 September); a
 	# pack there has its route breathing between the violets, drawn in the pack loop.
 	if map.has(inspected) and not is_blocking():
 		var ic := center(inspected)
-		Hud.brackets(self, Rect2(ic - Vector2(HEX_SIZE, HEX_SIZE) * 0.95, Vector2(HEX_SIZE, HEX_SIZE) * 1.9), _px(HEX_SIZE * 0.45), Color(hud, 0.95), _px(2.5))
+		Hud.brackets(self, Rect2(ic - Vector2(HEX_SIZE, HEX_SIZE) * 0.95, Vector2(HEX_SIZE, HEX_SIZE) * 1.9).grow(_px(mark_breath())), _px(HEX_SIZE * 0.45), Color(hud, 0.95), _px(2.5))
 
 	# The route being drawn by hand: the same line, heavier, ringed where it ends. It never
 	# leaves the lit reach, so its end needs no gauge (Ryan, 28 October: a move in one go).
@@ -764,13 +758,14 @@ func _draw() -> void:
 			if on != null:
 				_queue_number(center(on.pos) + Vector2(-HEX_SIZE * 0.62, -HEX_SIZE * 0.55), k + 1)
 
+	# The machine in hand wears corner marks that breathe in and out, so they are picked out on
+	# the map (Ryan, 2 December: "the selector marks should continuously move in and out, to make
+	# them easier to pick out"); the hex a tap asked about wears the same (below). A tap waiting
+	# out the double-tap window drew them too, faintly, which read as a twitch as the tap landed
+	# ("it looks weird. Remove it"): nothing is drawn until the tap lands.
 	if selected != null:
 		var c := _unit_center(selected)
-		Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7), _px(12.0), hud, _px(2.0))
-	if _tap_due >= 0.0 or _second:
-		# A tap waiting out the double-tap window: its hex lit from the touch, as a die's is.
-		var tc := center(_tap_hex)
-		Hud.brackets(self, Rect2(tc - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7), _px(12.0), Color(hud, 0.7), _px(2.0))
+		Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7).grow(_px(mark_breath())), _px(12.0), hud, _px(2.0))
 
 	_screen_space()   # from here, screen space
 	# The HUD's own marks (the frame, the bars, their text) are drawn in screen space at
@@ -781,6 +776,8 @@ func _draw() -> void:
 	_draw_seam_front()
 	_draw_tears()
 	_draw_tags()
+	_draw_strike_marks()
+	_draw_flashes()
 	if _map3d != null:
 		_map3d.set_marks(_ground_marks)
 		_ground_marks = []
@@ -1123,6 +1120,7 @@ func _tear_opening(h: Vector2i, c: Vector2, age: float) -> float:
 ## turn; RIFTGATE_ROUND_DEBUG=1 plays the round's view over and over). A hunter's lock: play_locks
 ## glides in on each hunter that turned on a machine, in turn, and the screen declares it there.
 signal peak_beat(what: String)   # "tear" as each opens, "spawn" as the tide's packs burst in: the screen's sounds
+signal wall_struck(n: int)       # a pack's strike on the wall shown, with its hit: the screen's sound and the gate's gauge
 signal cutscene_changed(playing: bool)   # one began or ended: the screen takes no input while one plays
 
 const CUT_GLIDE := 0.45          # the map's glide to a thing and back
@@ -1169,7 +1167,54 @@ func cutscene_playing() -> bool:
 ## burst in, once the walks are done, still in view. The tears' hold stands through it, for
 ## play_peak. With nothing to play on, `done` at once. `to_turn` is the turn the seam grows to, the
 ## field's own unless given (the debug loop's).
-func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable, to_turn: float = -1.0) -> void:
+## The wall's strikes shown with the round (Ryan, 2 December: "it needs to be made very apparent
+## when the wall is being attacked in battle. Focus the screen briefly on each pack that attacks,
+## show the hit number on the wall segment with some kind of attack effect or animation, while the
+## wall HP bar at the top flashes"): after the walks, the map glides in on each pack that struck,
+## between it and the wall hex it hit, the hit bursts on that hex (_show_strike: a ring out of it,
+## the hex washed, the number rising) and wall_struck says so for the gauge and the sound, holds
+## STRIKE_HOLD, then the next. `strikes` (play_round): [{"id": the pack's, "hit": its damage, "at":
+## the wall hex, "from": the pack's hex}]. First cuts for his eye.
+const STRIKE_HOLD := 1.0
+const STRIKE_MARK_S := 1.3
+const STRIKE_ZOOM_K := 1.9       # the glide's zoom over the whole field's
+var _strike_marks: Array = []    # {"at": Vector2i, "n": int, "born": the clock}
+
+func _show_strike(st: Dictionary) -> void:
+	_strike_marks.append({"at": st["at"], "n": int(st["hit"]), "born": _ring_t})
+	wall_struck.emit(int(st["hit"]))
+	queue_redraw()
+
+
+func _draw_strike_marks() -> void:
+	if _strike_marks.is_empty():
+		return
+	var keep: Array = []
+	for mk in _strike_marks:
+		var age: float = _ring_t - float(mk["born"])
+		if age >= STRIKE_MARK_S:
+			continue
+		keep.append(mk)
+		var p := age / STRIKE_MARK_S
+		var c := to_screen(center(mk["at"]))
+		var fade := 1.0 - p
+		# The hex washed in the loss colour, a ring bursting out of it on a dark track, the number rising.
+		draw_colored_polygon(MapOrient.corners(c, (HEX_SIZE - 3.0) * zoom), Color(Palette.LOSS, 0.55 * fade))
+		var r := HEX_SIZE * zoom * (0.4 + 1.3 * p)
+		draw_arc(c, r, 0.0, TAU, 48, Color(Palette.BG, 0.8 * fade), 7.0)
+		draw_arc(c, r, 0.0, TAU, 48, Color(Palette.LOSS, fade), 4.0)
+		var text := "-%d" % int(mk["n"])
+		var font := Hud.display_bold()
+		var px := 30
+		var at := c + Vector2(-font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, -HEX_SIZE * zoom * 0.3 - 44.0 * p)
+		var a := 1.0 if p < 0.6 else (1.0 - p) / 0.4
+		for d in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+			draw_string(font, at + d, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.BG, a))
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.LOSS, a))
+	_strike_marks = keep
+
+
+func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable, to_turn: float = -1.0, strikes: Array = []) -> void:
 	var held_tears := tears_shown
 	if not _can_play():
 		seam_shown = -1.0
@@ -1191,12 +1236,13 @@ func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable
 			walk_s = maxf(walk_s, _curve_for(mv[0], mv[1]).duration / maxf(0.01, pace))
 	var stand := maxf(ROUND_HOLD, walk_s + ROUND_AFTER)
 	var bursts := not sent.is_empty()
+	var strikes_s := float(strikes.size()) * (CUT_GLIDE + STRIKE_HOLD)
 	var mid := _scroll_rect().get_center()
 	tw.tween_method(_glide.bind(_cut_cam, Vector3(mid.x, mid.y, zoom_min())), 0.0, 1.0, ROUND_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_cut_cam = Vector3(mid.x, mid.y, zoom_min())
 	tw.tween_callback(func() -> void:
 		if called.is_valid():
-			called.call(stand + (ROUND_SPAWN if bursts else 0.0))
+			called.call(stand + strikes_s + (ROUND_SPAWN if bursts else 0.0))
 		_seam_front = _ring_t
 		_seam_grow = stand
 		_held_px = {}   # the walks take them from here
@@ -1206,6 +1252,12 @@ func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable
 		tw.tween_property(self, "seam_shown", to_turn if to_turn >= 0.0 else float(field.phase), stand).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	else:
 		tw.tween_interval(stand)
+	# The wall's strikes, each in turn: the glide in between the pack and the hex it struck, the burst.
+	var strike_zoom := clampf(zoom_min() * STRIKE_ZOOM_K, zoom_min(), ZOOM_MAX)
+	for st in strikes:
+		_glide_to(tw, center(st["at"]).lerp(center(st["from"]), 0.5), strike_zoom)
+		tw.tween_callback(_show_strike.bind(st))
+		tw.tween_interval(STRIKE_HOLD)
 	if bursts:
 		tw.tween_callback(func() -> void: _burst_in(sent))
 		tw.tween_interval(ROUND_SPAWN)
@@ -2056,17 +2108,6 @@ func _intent_breath() -> float:
 	return 0.5 + 0.5 * sin(_ring_t * 2.0)   # a touch quicker than the contact's 1.6 (Ryan, 30 September: halfway back from 2.4)
 
 
-
-
-## Under a machine's own destination marker: two faint rings breathing, in the display's
-## light, so the plan's ends read as the same language as the enemy's, quieter.
-func _ally_target(c: Vector2, col: Color) -> void:
-	var breath := 0.5 + 0.5 * sin(_ring_t * 2.5)
-	for k in range(2):
-		var r := HEX_SIZE * (0.3 + 0.22 * k) * (0.9 + 0.1 * breath)
-		draw_arc(c, r, 0.0, TAU, 32, Color(col, 0.4 - 0.12 * k), 1.5)
-
-
 ## In the red (Ryan, 24 November: "The engage confirmed pulse needs to be in red too"; Palette.engage,
 ## the skirmish's approved red): the hex
 ## washed, breathing, its edge and the rings going out from it each on a dark edge, so the red holds
@@ -2449,21 +2490,20 @@ func _unit_gauges(u: Unit) -> void:
 	_map_space()
 
 
-## An inspected pack's strength: one segment a foe, so a pack thinned by a fight reads
-## thinner than a fresh one.
-func _pack_segments(p: Unit) -> void:
-	_screen_space()
-	var n := maxi(1, p.strength)
-	var c := to_screen(center(p.pos) + Vector2(0.0, -HEX_SIZE * 1.05))
-	var w := HEX_SIZE * 1.3   # a hex's width at zoom 1, held at every zoom
-	var gap := 2.0
-	var seg := (w - gap * (n - 1)) / n
-	var x := c.x - w * 0.5
-	draw_rect(Rect2(x - 1.5, c.y - 13.5, w + 3.0, 9.0), Color(Palette.BG, 0.9))
-	for i in range(n):
-		draw_rect(Rect2(x, c.y - 12.0, seg, 6.0), Palette.ENEMY)
-		x += seg + gap
-	_map_space()
+## The packs a selected machine could be ordered onto, lit in the engage red: one its reach or
+## its range from where it stands touches, and one the engine lets it fight now (Battle.can_target
+## as `may_fight`: never a sealed boss, and while a hunter's catch waits that fight's hunters alone;
+## the audit of 1 December found the light ignoring both). Every pack the reach touches when
+## `may_fight` is unset.
+static func engage_candidates(f: Battlefield, m: Unit, reach: Dictionary, may_fight_now: Callable) -> Array:
+	var out: Array = []
+	for sq in f.packs():
+		var hit := false
+		for x in sq.hexes():
+			hit = hit or reach.has(x) or Hex.distance(x, m.pos) <= m.attack_range
+		if hit and (not may_fight_now.is_valid() or bool(may_fight_now.call(sq))):
+			out.append(sq)
+	return out
 
 
 ## The edge of a region of hexes over the map (a machine's reach): each edge whose far side is
@@ -2488,15 +2528,6 @@ func _region_outline(region: Dictionary, col: Color, width: float, toward: Color
 				else:
 					draw_line(a, b, Color(bright, 0.5), _px(width))
 					_dashed_line(a, b, bright, HEX_SIZE * 0.2, crawl, 0.0, width)
-
-
-func _dotted_poly(pts: PackedVector2Array, col: Color, dash: float) -> void:
-	for i in range(pts.size()):
-		var a := pts[i]
-		var b := pts[(i + 1) % pts.size()]
-		var n := int(a.distance_to(b) / dash)
-		for k in range(0, n, 2):
-			draw_line(a.lerp(b, float(k) / n), a.lerp(b, float(k + 1) / n), col, 2.0)
 
 
 ## The contact being looked at in the contact panel: its hexes, so the others dim.
@@ -2617,15 +2648,6 @@ func is_playing() -> bool:
 ## happen asynchronously").
 func is_blocking() -> bool:
 	return _cut_tween != null or (_blocking and (not _anim.is_empty() or not _anim_queue.is_empty()))
-
-
-## Play the phase's moves: the mechs along their routes, then the packs along their
-## intents, then `done`. Each move is [unit id, Array of hexes from start to end].
-## A machine's move may carry riders, [uid, path, [[rider id, the hex it rode from], ...]]: the
-## Swallowtail's ring (Ryan, 21 October), each rider riding the carrier's curve at the offset it
-## stood at, so the block travels as one and lands where the engine set it down.
-func play_moves(mech_moves: Array, pack_moves: Array, done: Callable) -> void:
-	play_phases([mech_moves, pack_moves], done)
 
 
 ## Play phases of moves one after another, then `done`: each phase a list of moves played
@@ -2932,20 +2954,75 @@ static func sprite_size(u: Unit, tex: Texture2D) -> Vector2:
 ## The pack's threat rating (the long wall brief 7.3; Ryan, 6 November: "The one thing we should do
 ## is show the threat rating of a formation on the map. For how many units it's intended for"; 25
 ## November: "The threat indicator bar needs to be simplified into a smaller chip attached to the
-## corner of the sprite"): a small chip, a machine's pip and the number of machines it is intended
-## for in the ink, on a dark plate edged in the violet, heavier for the boss, centred on the screen
-## point `at` and holding its size at every zoom. The one hint on the map: nothing says how to beat a
-## pack (his word, 6 November). Returns the chip's rect.
-const THREAT_CHIP := Vector2(28.0, 18.0)
+## corner of the sprite"; 2 December: "The chip should be pips, it just didn't need the bar with
+## the unfilled one. Rather than a white hex as the pip, something that better represents threat"):
+## a small chip of pips, one a machine the pack is intended for and no number, each a warning
+## triangle in the enemy's violet on an ink edge, on a dark plate edged in the violet, heavier for
+## the boss, centred on the screen point `at` and holding its size at every zoom. The one hint on
+## the map: nothing says how to beat a pack (his word, 6 November). Returns the chip's rect.
+## THREAT_CHIP is the chip at four pips (the cover reads its height). A first cut for his eye.
+const THREAT_PIP := 9.0
+const THREAT_CHIP := Vector2(6.0 + THREAT_PIP * 4.0, 18.0)
 
 func _threat_chip(at: Vector2, n: int, heavy: bool = false) -> Rect2:
-	var rect := Rect2((at - THREAT_CHIP * 0.5).round(), THREAT_CHIP)
+	var k := clampi(n, 1, 4)
+	var sz := Vector2(6.0 + THREAT_PIP * k, THREAT_CHIP.y)
+	var rect := Rect2((at - sz * 0.5).round(), sz)
 	draw_rect(rect.grow(2.0), Color(ENEMY_EDGE, 0.95), true)
 	draw_rect(rect, Color(Palette.BG, 0.96), true)
 	draw_rect(rect, Palette.ENEMY, false, 3.0 if heavy else 2.0)
-	draw_colored_polygon(Hex.corners(Vector2(rect.position.x + 9.0, rect.get_center().y), 5.0), Color.WHITE)
-	draw_string(Hud.display_bold(), Vector2(rect.position.x + 16.0, rect.get_center().y + 5.0), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.INK)
+	for i in range(k):
+		var c := Vector2(rect.position.x + 3.0 + THREAT_PIP * (float(i) + 0.5), rect.get_center().y + 0.5)
+		draw_colored_polygon(threat_pip(c, 5.5), ENEMY_EDGE)
+		draw_colored_polygon(threat_pip(c, 4.0), Palette.ENEMY)
 	return rect
+
+
+## One pip of the threat chip: a triangle point up, a warning's shape, `r` from its centre to a corner.
+static func threat_pip(c: Vector2, r: float) -> PackedVector2Array:
+	return PackedVector2Array([c + Vector2(0.0, -r), c + Vector2(r * 0.87, r * 0.5), c + Vector2(-r * 0.87, r * 0.5)])
+
+
+## How far the selector's corner marks stand out from their rect now, in unscaled pixels: they
+## breathe in and out continuously (Ryan, 2 December), MARK_BREATH_PX at the widest.
+const MARK_BREATH_PX := 4.0
+const MARK_BREATH_HZ := 0.9
+
+func mark_breath() -> float:
+	return MARK_BREATH_PX * (0.5 + 0.5 * sin(_ring_t * TAU * MARK_BREATH_HZ))
+
+
+## A refusal's flash (Ryan, 2 December: "Red text, with a red box around it but no background, so
+## it's fairly subtle, that flashes briefly above the invalid selection"): red words in a red
+## outline, no fill, over the hex `h` for FLASH_SECONDS, drifting up and fading out over its last
+## part. The words are the screen's (templates). Several may show at once; each goes as it fades.
+const FLASH_SECONDS := 1.4
+const FLASH_HOLD := 0.55            # the share of its time it stands whole before fading
+var _flashes: Array = []             # {"hex": Vector2i, "text": String, "born": the clock at the flash}
+
+func flash(h: Vector2i, text: String) -> void:
+	_flashes.append({"hex": h, "text": text, "born": _ring_t})
+	queue_redraw()
+
+
+func _draw_flashes() -> void:
+	if _flashes.is_empty():
+		return
+	var keep: Array = []
+	for f in _flashes:
+		var age: float = _ring_t - float(f["born"])
+		if age >= FLASH_SECONDS:
+			continue
+		keep.append(f)
+		var a := 1.0 if age < FLASH_SECONDS * FLASH_HOLD else 1.0 - (age - FLASH_SECONDS * FLASH_HOLD) / (FLASH_SECONDS * (1.0 - FLASH_HOLD))
+		var text: String = f["text"]
+		var w := Hud.mono().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 12.0
+		var at := to_screen(center(f["hex"]) + Vector2(0.0, -HEX_SIZE * 1.35)) + Vector2(0.0, -10.0 * age)
+		var rect := _plaque_rect(at, Vector2(w, 20.0))
+		var col := Color(Palette.engage(), a)
+		draw_rect(rect, col, false, 2.0)
+		draw_string(Hud.mono(), rect.position + Vector2(6.0, 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+	_flashes = keep
 
 
 # ---------------------------------------------------------------- gestures
@@ -3085,8 +3162,8 @@ func _process(delta: float) -> void:
 		_land_tap()
 	if not _anim.is_empty():
 		_advance_anim(delta)
-	if _map3d != null:
-		queue_redraw()   # the scene is alive under the overlays
+	if _map3d != null or not _flashes.is_empty() or not _strike_marks.is_empty() or selected != null or (field != null and field.map.has(inspected)):
+		queue_redraw()   # the scene is alive under the overlays; a flash fades; the selector marks breathe
 	if _pressed and not _dragged and not _holding and Time.get_ticks_msec() / 1000.0 - _press_at >= HOLD_SECONDS:
 		_holding = true
 		if field != null:

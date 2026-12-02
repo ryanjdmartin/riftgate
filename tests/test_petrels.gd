@@ -168,7 +168,7 @@ func test_the_pulse_lays_hardened_light_up_to_its_cap_and_a_break_takes_every_st
 	assert_eq(bot.self_grant_worth(sk, sk.mechs[0], lure, sk.foe_at(0, 1)), 0.0, "and a lure at its cap is worth nothing of it")
 	assert_true(sk.reboot_mech(0), "the reboot")
 	assert_false(Effects.has(u, "hardened"), "its drop breaks the shield, and every stack goes with it")
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("Hardened Light goes with its shield")), "the log says so")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("loses Hardened Light with its Shield")), "the log says so")
 	# A branch's grant (the Defence direction's second step): a stack for each foe hit, up to 5.
 	var wide := _lure(true)
 	wide.keywords.append(K.CLEAVE)
@@ -454,7 +454,7 @@ func test_the_bot_holds_rerolls_for_an_action_worth_its_price_and_buys_it() -> v
 	var bot := Policy.make(Policy.GREEDY, 1)
 	assert_eq(bot._action_reserve(sk), 3, "the Booster showing, an ally's action worth its price: three kept from the looks")
 	bot.play_round(sk)
-	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("pays 3 rerolls")), "the ally spent, the Booster bought its action: %s" % str(sk.log))
+	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("spends 3 rerolls")), "the ally spent, the Booster bought its action: %s" % str(sk.log))
 
 
 func test_the_bot_prices_rerolls_paid_mid_round_by_what_the_bank_carries() -> void:
@@ -484,7 +484,7 @@ func test_the_bot_buys_no_action_worth_less_than_its_price() -> void:
 	var bot := Policy.make(Policy.GREEDY, 1)
 	assert_eq(bot._action_reserve(sk), 0, "a small die's action is worth less than three looks: nothing kept")
 	bot.play_round(sk)
-	assert_false(sk.log.any(func(l: String) -> bool: return l.contains("pays 3 rerolls")), "and none bought")
+	assert_false(sk.log.any(func(l: String) -> bool: return l.contains("spends 3 rerolls")), "and none bought")
 
 
 # ---------------------------------------------------------------- the validator

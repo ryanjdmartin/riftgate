@@ -277,7 +277,7 @@ func make_skirmish() -> Skirmish:
 		sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
 		sk.add_foes(db.foes_for(sq), sq)
 		sk.layout = sq.layout.duplicate()
-		return sk if not sk.reinforcements.is_empty() else null
+		return sk if not sk.dealt.is_empty() else null
 	# By hand, one unit as the game deals one (one pack is one fight): the packs' foes as one
 	# pack's members, or with a boss picked, the boss at the fight's tier with them as its escort
 	# (its own curated escort at the tier when none are listed: the King Gel's Gels, which its merge
@@ -297,13 +297,13 @@ func make_skirmish() -> Skirmish:
 			unit.set_members(members)
 	elif not members.is_empty():
 		var lead := str(members[0][0])
-		unit = Unit.pack(90, "%s pack" % str(db.foes[lead]["name"]).to_lower(), Vector2i.ZERO, db.faction_of_foe(lead), Unit.PACK_MOVE, 1, lead)
+		unit = Unit.pack(90, Templates.say("unit.pack", {"name": str(db.foes[lead]["name"])}), Vector2i.ZERO, db.faction_of_foe(lead), Unit.PACK_MOVE, 1, lead)
 		unit.set_members(members)
 	if unit == null:
 		return null
 	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
 	sk.add_foes(ContentDB.fit_grid(db.foes_for(unit)), unit)
-	if sk.reinforcements.is_empty():
+	if sk.dealt.is_empty():
 		return null
 	return sk
 
