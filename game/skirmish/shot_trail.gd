@@ -7,12 +7,19 @@ extends Node2D
 ## direct shot, an arc for a launcher's, a beam held for the blow's length, nothing for a weapon
 ## that lunges (MuzzleFlare.lunges; its lunge is the travel), landing when the blow's sound says
 ## it lands. Its colour is the shot's flare's (MuzzleFlare), which carries no meaning in play.
+## A status a machine lays from its model's parts flies as one too (Ryan, 2 December, of the
+## Echidna: "is there a way to actually incorporate the spines into when it applies Sonic
+## Needle"): a needle, a thin hot streak off a bead that rings where it buries itself, and the bolt
+## its needles fire, a jagged arc snapping from the bristle to every conductor, held a beat.
 
-enum { TRACER, ARC, BEAM }
+enum { TRACER, ARC, BEAM, NEEDLE, BOLT }
 const STREAK := 0.28      # a tracer's streak, this share of its run
 const HOLD := 0.18        # a beam held this long past the blow's landing
 const FADE := 0.12        # and anything gone this long after
 const MIN_FLIGHT := 0.12  # the shortest a shot takes, for a blow whose sound lands at once
+const NEEDLE_STREAK := 0.45   # a needle's streak, this share of its run: longer and thinner than a tracer's
+const RING := 0.3         # a needle's ring spreading where it lands, this long
+const JAG := 0.05         # a bolt's arc snaps to a new path this often
 
 var kind := TRACER
 var from := Vector2.ZERO
@@ -21,6 +28,9 @@ var colour := Color.WHITE
 var start := 0.0      # seconds from now that it leaves the muzzle
 var flight := 0.2     # seconds it takes to land
 var _t := 0.0
+var _rng := RandomNumberGenerator.new()   # a bolt's jags
+var _jag_at := -1.0                       # when its arc last snapped to a new path
+var _jags := PackedVector2Array()         # and that path
 
 
 ## The trail a component's shot takes: none for a weapon that lunges (MuzzleFlare.lunges: melee
@@ -55,7 +65,7 @@ static func make(k: int, a: Vector2, b: Vector2, col: Color, leaves: float, land
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
-	if _t > start + flight + HOLD + FADE:
+	if _t > start + flight + maxf(HOLD, RING if kind == NEEDLE else 0.0) + FADE:
 		queue_free()
 
 
@@ -95,6 +105,49 @@ func _draw() -> void:
 			draw_polyline(pts, Color(colour, 0.3 * a2), 14.0, true)
 			draw_polyline(pts, Color(colour, 0.95 * a2), 6.0, true)
 			draw_circle(arc_at(head), 7.0, Color(1.0, 1.0, 0.9, a2))
+		NEEDLE:
+			# A thin streak, hot to its sharp head, then a double ring spreading where it buries itself.
+			var h2 := clampf(u, 0.0, 1.0)
+			var a4 := clampf(1.0 - after / FADE, 0.0, 1.0)
+			if a4 > 0.0:
+				var tail2 := from.lerp(to, clampf(h2 - NEEDLE_STREAK, 0.0, 1.0))
+				var tip2 := from.lerp(to, h2)
+				draw_line(tail2, tip2, Color(colour, 0.45 * a4), 13.0, true)
+				draw_line(tail2, tip2, Color(colour, a4), 5.0, true)
+				draw_line(tail2.lerp(tip2, 0.5), tip2, Color(1.0, 1.0, 0.92, a4), 2.5, true)
+				draw_circle(tip2, 5.0, Color(1.0, 1.0, 0.92, a4))
+			if after > 0.0 and after < RING:
+				var r := after / RING
+				for k in range(2):
+					var rk := clampf(r * 1.3 - 0.3 * k, 0.0, 1.0)
+					if rk > 0.0:
+						var ra := 1.0 - rk
+						draw_arc(to, 8.0 + 34.0 * rk, 0.0, TAU, 32, Color(colour, 0.5 * ra), 9.0 - 2.0 * k, true)
+						draw_arc(to, 8.0 + 34.0 * rk, 0.0, TAU, 32, Color(1.0, 1.0, 0.92, ra), 3.5 - k, true)
+		BOLT:
+			# A jagged arc grown from the bristle to the conductor over its flight, snapping to a new
+			# path every JAG, held a beat past its landing and gone.
+			var a5 := 1.0 if after <= HOLD else clampf(1.0 - (after - HOLD) / FADE, 0.0, 1.0)
+			if a5 <= 0.0:
+				return
+			if _jag_at < 0.0 or _t - _jag_at >= JAG:
+				_jag_at = _t
+				_jags = jags(from, to, _rng)
+			var reach := clampf(u, 0.0, 1.0)
+			var shown := PackedVector2Array()
+			var n := _jags.size() - 1
+			for k in range(_jags.size()):
+				var at := float(k) / float(n)
+				if at > reach:
+					shown.append(_jags[k - 1].lerp(_jags[k], (reach - float(k - 1) / float(n)) * float(n)))
+					break
+				shown.append(_jags[k])
+			if shown.size() < 2:
+				return
+			var flick := 0.75 + 0.25 * sin(_t * 90.0)
+			draw_polyline(shown, Color(colour, 0.35 * a5 * flick), 12.0, true)
+			draw_polyline(shown, Color(colour, 0.95 * a5), 4.0, true)
+			draw_polyline(shown, Color(1.0, 1.0, 0.95, 0.9 * a5), 1.5, true)
 		_:
 			if u > 1.0 + FADE / flight:
 				return
@@ -105,3 +158,19 @@ func _draw() -> void:
 			draw_line(tail, tip, Color(colour, 0.3 * a3), 14.0, true)
 			draw_line(tail, tip, Color(colour, 0.95 * a3), 6.0, true)
 			draw_circle(tip, 5.0, Color(1.0, 1.0, 0.9, a3))
+
+
+## A bolt's path from `a` to `b`: a point every 22 pixels or so, each pushed off the line to one
+## side or the other, the ends where they are.
+static func jags(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> PackedVector2Array:
+	var d := a.distance_to(b)
+	var n := clampi(int(d / 22.0), 4, 18)
+	var side := (b - a).orthogonal().normalized()
+	var reach := minf(16.0, d * 0.08)
+	var out := PackedVector2Array()
+	for k in range(n + 1):
+		var p := a.lerp(b, float(k) / float(n))
+		if k > 0 and k < n:
+			p += side * rng.randf_range(-reach, reach)
+		out.append(p)
+	return out

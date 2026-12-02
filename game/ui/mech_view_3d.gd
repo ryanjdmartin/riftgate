@@ -511,6 +511,36 @@ func part_tip_px(name: String):
 	return _camera.unproject_position((t[0] as MeshInstance3D).global_transform * (t[1] as Vector3)) / density
 
 
+## A status this machine lays leaving it (its sidecar's `emitters`; Ryan, 2 December, of the
+## Echidna: "is there a way to actually incorporate the spines into when it applies Sonic Needle"):
+## the next part it leaves from flares (MechRig.emit), and where that part's tip is on the screen
+## comes back, in the view's own pixels (part_tip_px), for the status's flight; null where the model
+## names no part for it, or the machine is lost.
+func emit(sid: String):
+	if rig == null or not is_inside_tree():
+		return null
+	var part := rig.emit(sid)
+	if part.is_empty():
+		return null
+	set_process(true)
+	return part_tip_px(part)
+
+
+## Every part a status leaves from flaring at once (the Echidna's whole bristle as its needles' bolt
+## fires): where each tip is on the screen, as emit gives one; empty where the model names none.
+func emit_all(sid: String) -> Array:
+	var out: Array = []
+	if rig == null or not is_inside_tree():
+		return out
+	for part in rig.emit_all(sid):
+		var px = part_tip_px(part)
+		if px is Vector2:
+			out.append(px)
+	if not out.is_empty():
+		set_process(true)
+	return out
+
+
 ## Where a joint rests on its parent as the parent stands now, on the screen in the view's own
 ## pixels (muzzle_px's): the White Rhino's Enforcer's seat on its lift, the place the flying drone
 ## leaves the bay from and lands on, whether the seat itself has dropped out of sight or not. The

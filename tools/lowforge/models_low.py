@@ -2543,6 +2543,9 @@ ECHIDNA_BANK = (-11.5, -36.5)           # where each bank's five spines stand al
 ECHIDNA_BEAD = "amber.lit"              # a spine's lit tip
 ECHIDNA_TETHER = (0.0, 46.3, 13.5)      # the Supersonic Spike Tether's breech on the prow's cap
 ECHIDNA_TETHER_UP = 6.0                 # its line, a little up off level
+ECHIDNA_TOP_VENT = (0.0, -25.0, 35.0)   # the top vent's mouth between the banks, where the driver box and its painted grille stood
+ECHIDNA_TOP_LOUVRES = (10.0, 34.0)      # its louvres' back edges lifted this many degrees at rest and opened: open, near edge-on to a camera behind seeing them 30 down (FIELD_THETA), past which they turn to face it and shut the view
+ECHIDNA_TOP_HALO = (0.4, 0.4)           # its heat's halo: its size, small enough to stay inside the box's walls, and how far toward the eye it is drawn, never over its rim (the Mole's lesson)
 
 
 def _echidna_leaned(back, side, s):
@@ -2602,9 +2605,10 @@ def echidna(b):
     The engine cover over the rear two thirds is a low dome in the maker's green; along it run two
     rails, and on each rail stand five short thick spines, the Sonic Needle's emitters, leaning 31
     degrees back toward the tail and 35 out to their flank, each a dark emitter tapering to a lit bead
-    that lights on its own as the needles ring; a driver box with a grille between the banks. Across
-    the hull's back face, under the cover's overhang, two Minervan vents (Ryan, 16 November: "make that
-    vent a Minervan signature"), their louvres a little open over banked heat.
+    that lights on its own as the needles ring. Across the hull's back face, under the cover's overhang,
+    two Minervan vents (Ryan, 16 November: "make that vent a Minervan signature"), their louvres a little
+    open over banked heat, and a third standing out of the cover between the banks (2 December), its
+    louvres lifting their back edges toward the tail.
 
     Mounts, in the stock's order: hp_1 the gun on the low turret ahead of the cover (the Rivet Gun),
     with a whip aerial on the turret's back; hp_2 on the left middle housing (the Ankle Mortar) and hp_3
@@ -2659,7 +2663,7 @@ def echidna(b):
     b.loft([(-44.0, _chamfered(0.0, 28.0, 21.0, 26.0, 4.0)), (-37.0, _chamfered(0.0, 42.0, 25.0, 31.0, 6.0)),
             (-12.0, _chamfered(0.0, 42.0, 25.0, 32.0, 6.0)), (-6.0, _chamfered(0.0, 36.0, 26.0, 30.0, 4.0))], "livery.livery2", "engine_cover")
     # The bristle: a rail each side of the cover and five spines on it, 6.5 long at the front to 8 at
-    # the tail, each bead its own part (needle_l1 ... needle_r5, front to back); the driver between.
+    # the tail, each bead its own part (needle_l1 ... needle_r5, front to back); the top vent between.
     needles = {"l": [], "r": []}
     for s, side in ((-1.0, "l"), (1.0, "r")):
         x = s * 12.5
@@ -2671,10 +2675,16 @@ def echidna(b):
             tip = "needle_%s%d" % (side, k + 1)
             _echidna_spine(b, (x, first + (last - first) * t, 33.0), d, 6.5 + 1.5 * t, tip)
             needles[side].append(tip)
-    b.box(-5.0, 5.0, -33.0, -17.0, 31.0, 34.4, "steel.dark", "emitter_driver")
-    b.box(-3.6, 3.6, -31.5, -18.5, 34.4, 34.9, "steel.vent", "driver_grille")
-    # Two Minervan vents across the hull's back face, hooded by the cover's overhang.
+    # Two Minervan vents across the hull's back face, hooded by the cover's overhang, and a third on the
+    # cover between the banks where a box with a grille painted on it stood (Ryan, 2 December: "Echidna
+    # needs its top vent turned into, well, a real vent"): an armoured box standing out of the cover,
+    # its mouth on top in a stripe rim, four heavy louvres lifting their back edges over heat banked in
+    # its floor, so they open toward the tail and a camera behind sees down between them to the glow,
+    # as the Mole's vent between its stacks does; long along the machine, so its floor shows past the
+    # near wall from the cameras' height.
     vents = _minerva_vents(b, [hull], (-7.5, 7.5), -41.0, 17.5, width=11.0, height=6.0, slats=3)
+    vents.append(("top_vent_heat", _vent(b, None, ECHIDNA_TOP_VENT, 0.0, 11.0, 16.0, 4, "louvre_t", -ECHIDNA_TOP_LOUVRES[0], -ECHIDNA_TOP_LOUVRES[1],
+                                         depth=3.0, housing="steel.plate", back=4.6, heat="top_vent_heat")))
     # The turret ahead of the cover, its gun (hp_1) and a whip aerial on its back.
     b.prism("z", 0.0, 2.0, 29.5, 9.5, 1.2, "steel.dark", 8, "ring")
     with b.joint("turret", (0.0, 2.0, 30.0)):
@@ -2706,8 +2716,10 @@ def echidna(b):
     _beam(b, (0.0, 40.8, 17.0), tuple(at + Vector((0.0, -0.3, 1.0))), _sq(0.5, 0.5), _sq(0.5, 0.5), "steel.dark", "tether_line")
     b.pivots = True   # skid steer: it turns on the spot to aim, the Tether's line with it
 
-    # Idle acts. Venting, the Minervan vent's act.
+    # Idle acts. Venting, the Minervan vent's act: the back two, then the top one, a beat apart; the top
+    # one's halo kept inside its box.
     _minerva_vent_act(b, vents)
+    b.halo = [["top_vent_heat"] + list(ECHIDNA_TOP_HALO) if h == "top_vent_heat" else h for h in b.halo]
     # The needles ringing: a bead at a time down each bank, the two banks together, then the whole
     # bristle at once and down (Ryan, of the phone: every effect has come back hotter, so hot).
     ripple = []
@@ -2743,6 +2755,10 @@ def echidna(b):
     b.fires = {"supersonic_spike_tether": ("tether_fire", 0.0, 1.3, T_FIRE)}
     # The beads that flare wear the hot halo.
     b.halo = list(b.halo) + needles["l"] + needles["r"]
+    # Each Sonic Needle it lays flies from a bead, the next in turn, the banks taking turns from the
+    # front back (Ryan, 2 December: "is there a way to actually incorporate the spines into when it
+    # applies Sonic Needle"), and the bolt its needles fire flares them all (MechRig.emit).
+    b.emitters = {"sonic_needle": [p for pair in zip(needles["l"], needles["r"]) for p in pair]}
     # Movement: every wheel and hub rolls by its radius, a small rock on pulling away and stopping;
     # it is quick for a Minerva (its move is 4), so it gets under way briskly.
     b.gait(wheels={jn: R for jn in spinning}, rock=3.0)
@@ -6556,15 +6572,31 @@ def nemesis(b):
     b.act("square_up", 5.2, tracks, body=body, ease="linear", heft=0.06,
           glow=[(["core_fire", "condenser_slot"], [(0.9, 0.0), (1.15, 9.0), (3.4, 9.0), (4.3, 0.0)]),
                 (["visor"], [(0.9, 0.0), (1.15, 12.0), (3.4, 12.0), (4.3, 0.0)])])   # the visor glaring hotter than the core
-    # Movement (Ryan, 4 October, the third pass: stomp and plod, MechWarrior and not Gundam,
-    # no weight thrown side to side): a long heavy stride, each sabaton planted flat while
-    # the body passes over it, lifted and stamped down; the arms swinging evenly against the
-    # legs, the forearms carried up; the body dropping and nodding onto each foot.
-    tracks, body, stride = _plant([
-        {"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side], "phase": 0.0 if side == "l" else 0.5}
-        for side in ("l", "r")], sweep=30.0, lift=8.0, crouch=0.5, dip=1.8, nod=1.2)
-    tracks["shoulder_l"] = (_swing(5.0, 0.5), 0.0)   # a little swing (Ryan, 5 October: less arm movement; the plod is good)
-    tracks["shoulder_r"] = (_swing(5.0, 0.0), 0.0)
+    # Movement. The third pass (Ryan, 4 October: stomp and plod, MechWarrior and not Gundam): each
+    # sabaton planted flat while the body passes over it, lifted and stamped down, the body
+    # dropping and nodding onto each foot, the forearms carried up. The swagger (Ryan, 2 December:
+    # "It doesn't look mean enough. It needs longer strides, more of a brutish swagger with perhaps
+    # some shoulder movement"), in place of the third pass's "no weight thrown side to side": the
+    # stride half as long again, so it steps slower at the same pace, sunk on its knees to reach;
+    # the hips rolling down onto each planted foot and swaying over it, and turning with the
+    # leg that swings ahead (_swagger); the torso hunched forward on the waist and twisting against
+    # the hips, so the shoulder over the arm swinging ahead comes forward, and rolling with them a
+    # beat behind; the arms held out from its sides and swinging wider (the fifth notes' "less arm
+    # movement" was the plod's), in across it as each comes forward, the forearm curling up with it.
+    walk = [{"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side], "phase": 0.0 if side == "l" else 0.5}
+            for side in ("l", "r")]
+    tracks, body, stride = _plant(walk, sweep=44.0, lift=9.0, crouch=1.5, dip=2.5, nod=1.5, reach=0.98, airborne=0.99, smooth=0.12)   # the ride eased so the bob grows with the stride (about five units, the plod's three and a half), sinking into each step before it thumps down
+    TURN = 4.0   # degrees the hips turn with the leg swinging ahead
+    tracks, body = _swagger(walk, body, sway=1.5, roll=3.5, turn=TURN)
+    TWIST, HUNCH, SHRUG, LAG = 10.0, -4.0, 3.0, 0.03   # the torso's twist against the hips, its lean forward and its roll past theirs (degrees), and how far it trails them (a share of the stride)
+    SWING, ACROSS, SPLAY, CURL = 14.0, 4.0, 5.0, 6.0   # the arms' swing fore and aft, in across the body coming forward, out from the sides, and the forearm curling up (degrees)
+    mid = walk[0]["duty"] * 0.5   # the left foot's stance at its middle, the weight wholly on it
+    cyc = lambda p, at: math.cos(2.0 * math.pi * (p - at))
+    beat = [i / 40.0 for i in range(41)]
+    tracks["waist"] = ([(p, HUNCH, round(TWIST * cyc(p, LAG) + TURN * cyc(p, 0.0), 3), round(-SHRUG * cyc(p, mid + LAG), 3)) for p in beat], 0.0)   # the hips' turn taken off, so the torso twists against them
+    for side, ahead, out in (("l", 0.5, 1.0), ("r", 0.0, -1.0)):   # each arm at its most forward as the other foot lands; `out` the roll that splays it
+        tracks["shoulder_" + side] = ([(p, round(SWING * cyc(p, ahead + LAG), 3), round(-out * ACROSS * cyc(p, ahead + LAG), 3), out * SPLAY) for p in beat], 0.0)
+        tracks["elbow_" + side] = ([(p, round(CURL * cyc(p, ahead + LAG), 3)) for p in beat], 0.0)   # on the hold's nine
     # The chest furnace and the condenser venting it out the back, hot and always lit (Ryan, 31
     # October: the chest "has to look HOT"; the rear vent "always on, and a little less than you
     # have it in the animations. It's an Arsenal signature, I think, a creepy glowing exhaust").
@@ -11265,6 +11297,7 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
     for l in limbs:
         l["foot"] = lambda p, l=l: foot(l, p)   # where its foot is at a phase, and how far it reaches planted and in the air, for _transition
         l["span"] = (reach, airborne)
+        l["duty"] = duty   # the share of the stride it is down, for _swagger's beat
 
     # The body first: as high as its planted legs allow kept short of straight, lower by the
     # crouch, dropping and nodding as each foot lands and taking most of the stride between
@@ -11335,6 +11368,42 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
             tracks[coxa[0]] = (rows["coxa"], 0.0)
     body = [(i / float(n), 0.0, 0.0, round(dz, 3), 0.0, round(pitch, 3), 0.0) for i, (dz, pitch) in enumerate(pose)]
     return tracks, body, stride
+
+
+def _swagger(limbs, body, sway=0.0, roll=0.0, turn=0.0):
+    """A biped's walk from _plant made to swagger (Ryan, 2 December, of the Nemesis: "It doesn't
+    look mean enough. It needs longer strides, more of a brutish swagger with perhaps some
+    shoulder movement"): the body sways `sway` units over each planted foot and rolls `roll`
+    degrees down onto it, both at their most at the middle of that foot's stance, and turns
+    `turn` degrees on its hips with the leg that swings ahead, the hip over a landing foot at
+    its most forward. `limbs` and `body` are what _plant was given and gave back: each foot
+    keeps the path _plant gave it and the body keeps its ride and nod. The legs are solved again
+    under the swaggering body as _footwork solves them: the hip's pitch, yaw and roll keep each
+    planted foot where it stands, flat and pointing ahead, and the knee and the ankle take the
+    rest (_leg_ik6, the engine's own sums), so no foot slides or sinks however the body moves
+    over it. The left limb (its foot on the -x side) sets the beat. Returns (tracks, body) in
+    place of _plant's, for b.gait with ease "linear"."""
+    left = min(limbs, key=lambda l: l["at"][2][0])
+    mid = left["phase"] + left["duty"] * 0.5   # the weight wholly on the left foot
+    fold = {}
+    for l in limbs:
+        e = l["at"][2]
+        fold[l["hip"]] = 1.0 if _limb_angles(l, (e[1], e[2] + 3.0), 0.0)[1] > 0.0 else -1.0
+    rows = {l[j]: [] for l in limbs for j in ("hip", "knee", "ankle")}
+    prev = {l["hip"]: [0.0] * 6 for l in limbs}
+    out = []
+    for p, dx, dy, dz, yaw, pitch, rl in body:
+        w = math.cos(2.0 * math.pi * (p - mid))   # 1 with the weight on the left foot, -1 on the right
+        pose = (dx - sway * w, dy, dz, yaw - turn * math.cos(2.0 * math.pi * (p - left["phase"])), pitch, rl - roll * w)
+        for l in limbs:
+            y, z, _down = l["foot"](p)
+            q = _leg_ik6(l["at"], (l["at"][2][0], y, z), 0.0, pose, prev[l["hip"]], fold[l["hip"]])
+            prev[l["hip"]] = q
+            rows[l["hip"]].append((p, round(q[0], 3), round(q[1], 3), round(q[2], 3)))
+            rows[l["knee"]].append((p, round(q[3], 3)))
+            rows[l["ankle"]].append((p, round(q[4], 3), 0.0, round(q[5], 3)))
+        out.append((p,) + tuple(round(v, 3) for v in pose))
+    return {jn: (keys, 0.0) for jn, keys in rows.items()}, out
 
 
 def _turned(at, pivot, degrees):
