@@ -13788,3 +13788,6 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
 - The Unused list's cuts (`4149c99`): the report byte-identical, 0 lines differ. The suite with the
   templates pass on top (`3a585f9`): 1670 tests, 414,405 checks (two tests fewer: the edge mesh's
   and the cut save reader's went with their subjects).
+- The battle screens' words as templates (`3a585f9`), the whole tree: the report byte-identical,
+  0 lines differ (the runner prints no screen text; the log's hex word is the one line it could
+  have moved, and the report does not quote the log).
