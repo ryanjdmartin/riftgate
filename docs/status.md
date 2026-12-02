@@ -264,18 +264,16 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.705, the page's Version 541, from this
-  file at `4119c85` (1 December): the next merge's BASE. The file is at v0.710 since, unpublished
-  (Aftershock's tip, the makers' science registers, the Megatherium's names, its shots' and its
-  cannons'). If
-  another session moved the live page, publish a three-way merge onto it row by row
+  rows in the summary form its first row gives. Live at v0.710, the page's Version 542, from this
+  file at `2e2c7e8` (2 December): the next merge's BASE. If another session moved the live page,
+  publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 385 (2 December), from main at `ebd2c10`; the
-  Text tab 2068 slots, none flagged. Every branch it has carried is on main, so a publish from
+  from `tools/hangar_data.py`'s printed map. Version 386 (2 December), from main at `2e2c7e8`: the
+  Megatherium named whole; the Text tab 2071 slots. Every branch it has carried is on main, so a publish from
   main takes nothing back. Read `edits`, `designs` and `text` first; a publish sends only the files
   that moved, each checked against the live copy by hash (the files listing's first 32 hex of its
   sha256). It runs contract 0.2.63 with the `db` and `user` capabilities. The `candidates`
