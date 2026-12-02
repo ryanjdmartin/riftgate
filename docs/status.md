@@ -50,8 +50,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1668 tests, 414,212 checks, green on 4.8-beta4 (2 December, the screen work and the
-  wipe's one strike). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1672 tests, 414,273 checks, green on 4.8-beta4 (2 December, the audit's structure
+  passes). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session, at times past the 400-second watchdog; words
   after `--` run only the files whose names hold one.
@@ -181,7 +181,14 @@ play line in the to-do's Ryan list.
   read off the inspected hex). A team wipe is one unopposed strike on the gate, a share of it and
   more a point of Convergence (placeholders), shown on the battle's loss display as the gate's
   gauge falling, in place of the six phases the horde walked against the empty field. The readout
-  carries a small picture of its hex at its title. Left of the audit: its structure passes.
+  carries a small picture of its hex at its title. The audit's structure passes followed the same
+  day, each with no behaviour change (the suite green, the campaign runner's report byte-identical:
+  `docs/measurements.md`): the engine answers what the screens computed (Structure 1), a cache
+  carries its kind (2), one row, one land test, one distance and one sentinel (3, in part), the
+  fight queries only ask (5), the boss's fight the roster's word (7, in part), the quick campaign
+  reading the campaign's rules (8), the campaign's spellings named (9, in part). Left, each its own
+  pass: the 3D map's geometry (4), the four Dijkstras, the tie-break schemes (10, a behaviour
+  change), the unused lists and the battle screens' strings as templates.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
   the game composes from a piece's numbers is a template (`content/templates.json`, read through
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through

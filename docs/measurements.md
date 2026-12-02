@@ -13779,3 +13779,5 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
 
 - Structure 1 and 2 (`6fd7ee9`: the engine's queries for the screens, a cache carrying its kind):
   the report byte-identical, 0 lines differ. The suite 1670 tests, 414,253 checks.
+- Structure 3 in part (`dd0de4f`: one row, one land test, one distance, one sentinel): the
+  report byte-identical, 0 lines differ. The suite 1671 tests, 414,268 checks.
