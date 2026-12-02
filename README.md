@@ -90,7 +90,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_bench_marks_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
-    `map_survey.gd`, `siege_charge_sim.gd` (the Megatherium's Charge tuning)
+    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
     `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
@@ -391,7 +391,7 @@ python3 tools/basics_model.py                      # the stock guns against rank
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
 python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns
-perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10   # the Megatherium's Charge tuning (Ryan, 1 December): the bot's tier-three fights record its rolls, buffs and gun uses, replayed under each Power a buff (--buffs 1,2) and Power a Charge (--steps 2,3,4,5,6): the first Charge, the first lights, the gun's uses by level (--squads plain,support, --out)
+perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10   # the Giant Sloth's Charge tuning (Ryan, 1 December): the bot's tier-three fights record its rolls, buffs and gun uses, replayed under each Power a buff (--buffs 1,2) and Power a Charge (--steps 2,3,4,5,6): the first Charge, the first lights, the gun's uses by level (--squads plain,support, --out)
 
 # how often each foe special fires: every third starter trio against each domain's formation,
 # each boss and each hero alone, as built or with a condition named in OPENED read as true;
@@ -548,7 +548,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 
 ```sh
 # the machines from their code (tools/lowforge/models_low.py), then the import
-tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger kite clydesdale baboon polar_bear wild_boar prairie_dog dingo buzzard nemesis ammit stingray puffin funnel_web skua needletail storm_petrel giant_petrel musk_ox cassowary cottonmouth swallowtail whip_scorpion mole macaque echidna white_rhino white_rhino_drone megatherium
+tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger kite clydesdale baboon polar_bear wild_boar prairie_dog dingo buzzard nemesis ammit stingray puffin funnel_web skua needletail storm_petrel giant_petrel musk_ox cassowary cottonmouth swallowtail whip_scorpion mole macaque echidna white_rhino white_rhino_drone giant_sloth
 tools/spriter/.venv/bin/python tools/lowforge/forge.py build gate wall
 tools/spriter/.venv/bin/python tools/lowforge/forge.py build cache_derelict cache_carcass cache_relic
 tools/spriter/.venv/bin/python tools/lowforge/forge.py shapes   # the silhouette classes a swapped component wears, in every maker's metal

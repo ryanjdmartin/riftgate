@@ -1,5 +1,5 @@
-"""A look test for the Megatherium (the bible's Megatherium row; its model, built from round
-four, is models_low.megatherium), Minerva's treaded
+"""A look test for the Giant Sloth (the bible's Giant Sloth row; its model, built from round
+four, is models_low.giant_sloth), Minerva's treaded
 tier-three capstone, from Ryan's pitch of 15 October: "A gargantuan, true H-tank with 4 separate
 tracks. Two massive double-barreled turrets, one in front, one behind, the chassis between the
 rear two treads higher so the rear turret rises above the front turret, armoured panels above
@@ -599,7 +599,7 @@ LOOKS = ["mnlook_siege", "mnlook_siege_posed", "mnlook_siege_beside",
          "mnlook_siege3", "mnlook_siege3_raised", "mnlook_siege3_beside", "mnlook_siege4"]
 
 SHEET = {
-    "title": "The Megatherium, first round, 15 November (look tests, not content)",
+    "title": "The Giant Sloth, first round, 15 November (look tests, not content)",
     "out": "docs/looks/minerva_siege.png",
     "cell": (400, 400),
     "rows": [
@@ -612,7 +612,7 @@ SHEET = {
 
 _VIEWS2 = ["codex", "above", "side", "front"]
 SHEET2 = {
-    "title": "The Megatherium, second round, 15 November (look tests, not content)",
+    "title": "The Giant Sloth, second round, 15 November (look tests, not content)",
     "out": "docs/looks/minerva_siege2.png",
     "cell": (380, 380),
     "rows": [
@@ -625,7 +625,7 @@ SHEET2 = {
 }
 
 SHEET3 = {
-    "title": "The Megatherium, third round, 30 November (look tests, not content)",
+    "title": "The Giant Sloth, third round, 30 November (look tests, not content)",
     "out": "docs/looks/minerva_siege3.png",
     "cell": (380, 380),
     "rows": [
@@ -637,7 +637,7 @@ SHEET3 = {
 }
 
 SHEET4 = {
-    "title": "The Megatherium, fourth round, 30 November (look tests, not content)",
+    "title": "The Giant Sloth, fourth round, 30 November (look tests, not content)",
     "out": "docs/looks/minerva_siege4.png",
     "cell": (380, 380),
     "rows": [

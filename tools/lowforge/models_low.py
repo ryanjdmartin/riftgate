@@ -3280,7 +3280,7 @@ def white_rhino_drone(b):
 white_rhino_drone.maker = "minerva"
 
 
-# ---------------------------------------------------------------- the Megatherium
+# ---------------------------------------------------------------- the Giant Sloth
 
 SIEGE_PW, SIEGE_PH, SIEGE_PANEL = 40.0, 26.0, 6.0   # a track pod's width, its tread's height, the armoured panel over it
 SIEGE_PX = (55.0, 62.0)                             # a pod's centre across: the front pair in to the hull, the rear pair out
@@ -3301,7 +3301,7 @@ def _siege_port(b, at, r, depth=1.4):
 
 
 def _siege_pod(b, sx, sy, pin, shape, carries):
-    """One of the Megatherium's four track pods (look round four): its tread, road wheels and
+    """One of the Giant Sloth's four track pods (look round four): its tread, road wheels and
     skirts, the armoured panel over it, the arms into the hull, and its hardpoint on the panel's
     centreline, a hood a gun fires out of on a front pod (under the front guns' sweep) and a canted
     cradle on a rear one, so what sits there lofts over the tank. A front pod stands in to the hull,
@@ -3369,7 +3369,7 @@ def _siege_pod(b, sx, sy, pin, shape, carries):
 
 
 def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
-    """One of the Megatherium's two double-barrelled turrets, its Palladium Hammers (look round two's,
+    """One of the Giant Sloth's two double-barrelled turrets, its Palladium Hammers (look round two's,
     the rear one's guns lying over the front one's roof): turret_<name>, yawing on its ring, and
     elev_<name>, its mantlet, two sleeved barrels and their brakes pitching on the trunnions. `bar`
     gives it the rangefinder's bar and tall ears; without, its roof stays low and bare where the
@@ -3412,8 +3412,8 @@ def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
     return ["sight_" + name, "lens_" + name]
 
 
-def megatherium(b):
-    """Minerva's Megatherium (SP-150H Superheavy Siege Platform, both Ryan's of 1 December), the
+def giant_sloth(b):
+    """Minerva's Giant Sloth (SP-150H Superheavy Siege Platform, both Ryan's of 1 December), the
     treaded tier-three capstone: Ryan's H-tank as its fourth look round settled it (30 November: "Lets
     use B as our base. Center the mounts horizontally on the tread covers. Tighten up the front treads
     to the main body. The rear mounts can come more forward"; then "shift the rear treads forrward a
@@ -3509,7 +3509,7 @@ def megatherium(b):
                   "elev_front": [(1.0, 0.0)], "elev_rear": [(1.0, 0.0)]},
             glow=[(muzzles + lit_front + lit_rear, [(0.0, 1.0), (0.15, 6.0), (0.4, 1.0), (1.0, 0.0)])])
 
-megatherium.maker = "minerva"
+giant_sloth.maker = "minerva"
 
 
 def _wheel(b, cx, cy, r, w, label="wheel", lit=False):

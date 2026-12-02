@@ -27,7 +27,7 @@ const TABLE := {
 	"rapid": ["rapid", "plain"], "instant": ["instant", "plain"],
 	"ablate": ["ablate", "heat"], "shock": ["shock", "heat"], "chain": ["chain", "heat"],
 	"brittle": ["brittle", "heat"], "sap": ["sap", "guard"],
-	"aftershock": ["aftershock", "heat"],   # the Megatherium's lights' rider (30 November): a hit bringing another, with Brittle's group, what makes hits land harder
+	"aftershock": ["aftershock", "heat"],   # the Giant Sloth's lights' rider (30 November): a hit bringing another, with Brittle's group, what makes hits land harder
 	"volatile_gas": ["gas", "plain"],   # the Cottonmouth's Canister's (27 November): its own cloud, in ink, since what it becomes is any group's
 	"cryo": ["cryo", "guard"], "lure": ["lure", "guard"], "disrupt": ["disrupt", "guard"],
 	"suppress": ["suppress", "guard"],

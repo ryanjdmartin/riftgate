@@ -1006,7 +1006,7 @@ static func turn_line(next: Face, place: int, db: ContentDB) -> Dictionary:
 
 
 ## An entry's name as its machine shows it: the form in use where its piece has named forms (the
-## Megatherium's Neutron Flash, Tritium Slug and Gamma Burst), else the name a branch's step gives
+## Giant Sloth's Neutron Flash, Tritium Slug and Gamma Burst), else the name a branch's step gives
 ## its piece (the line frame's Aile Blitzer), else its component's.
 static func entry_name(f: Face, db: ContentDB) -> String:
 	if not f.form_name.is_empty():

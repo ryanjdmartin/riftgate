@@ -391,7 +391,7 @@ def content_slots():
         add("components.entries", e["id"], "flavour", "component_flavour", e.get("flavour", ""), e["name"], g, shown=False,
             why="no screen draws a component's flavour yet: the die's readout shows its codex alone", facts=facts, pitch=pitch)
         face = e.get("face") if isinstance(e.get("face"), dict) else {}
-        # a piece's named forms (the Megatherium's shots by their Charges, 2 December): each the
+        # a piece's named forms (the Giant Sloth's shots by their Charges, 2 December): each the
         # die's title while it is the form in use, the piece's own at no Charge
         if "form_name" in face:
             add("components.entries", e["id"], "face.form_name", "title", face.get("form_name", ""), e["name"], g, shown=shown, why=why,

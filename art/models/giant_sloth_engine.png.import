@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmq83a2ggsrof"
-path="res://.godot/imported/megatherium_panel.png-9fb2024bd65d0cebd0c4e3e50fea5673.ctex"
+uid="uid://bw0vpa470luki"
+path="res://.godot/imported/giant_sloth_engine.png-73da38f11a56a645bcf9057915fca754.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "ba68f0596d25fe511d12044f2a32d0bc"
+"md5": "b97f26469d97235571afbeee4b6119cd"
 }
 
 [deps]
 
-source_file="res://art/models/megatherium_panel.png"
-dest_files=["res://.godot/imported/megatherium_panel.png-9fb2024bd65d0cebd0c4e3e50fea5673.ctex"]
+source_file="res://art/models/giant_sloth_engine.png"
+dest_files=["res://.godot/imported/giant_sloth_engine.png-73da38f11a56a645bcf9057915fca754.ctex"]
 
 [params]
 

@@ -1,6 +1,6 @@
 extends SceneTree
 
-## The Megatherium's Charge tuning in real fights (Ryan, 1 December: "Can you run a sim to try any
+## The Giant Sloth's Charge tuning in real fights (Ryan, 1 December: "Can you run a sim to try any
 ## ballpark the charge tuning? I think either 1 roll 1 buff or 1 roll 2 buff. So any tuning past that
 ## needs to be the amount that makes a charge"). The bot (Policy, greedy) plays every tier-three patrol
 ## and formation of every domain, each at --seeds seeds, with the battery in a squad of four; the
@@ -15,7 +15,7 @@ extends SceneTree
 ##
 ##   perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10 [--steps 2,3,4,5,6] [--buffs 1,2] [--squads plain,support] [--out path]
 
-const BATTERY := "megatherium"
+const BATTERY := "giant_sloth"
 ## The squads, the battery first: the runner's default three beside it, two of them with a Shoring
 ## Jack; and a squad that leans on support (the Giant Petrel's Reheat Uplink rolls an ally's die, the
 ## Puffin's coil Empowers one, the Polar Bear's Jack Armours one).

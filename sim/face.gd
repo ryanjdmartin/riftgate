@@ -145,7 +145,7 @@ var cryo: int = 0             # an attack with Cryo: the stacks of Cryo each foe
 var sap: int = 0              # an attack with Sap: the stacks of Sapped each foe hit gains (the Baboon's Redshift Emitter, 11 November; numbered like Brittle)
 var volatile_gas: int = 0     # an attack with Volatile Gas: the stacks of it each Sprite hit gains, each turning into a random debuff as the round ends (the Cottonmouth's Volatile Gas Canister, Ryan, 27 November; numbered like Sap)
 var invert: int = 0           # an attack with Invert: the stacks of Inverted Polarity its target gains, laid by its machine (the White Rhino's Polarity Inversion Field, 27 November)
-var aftershock: int = 0       # an attack with Aftershock: the stacks of it each Sprite hit gains a hit (the Megatherium's lights, Ryan, 30 November: "its a normal rider"; numbered like Sap)
+var aftershock: int = 0       # an attack with Aftershock: the stacks of it each Sprite hit gains a hit (the Giant Sloth's lights, Ryan, 30 November: "its a normal rider"; numbered like Sap)
 var drone_suppress: bool = false   # an attack that Suppresses the Sprite its machine's Enforcer is on as it resolves (the Polarity Inversion Field's, Ryan, 27 November: "suppress the drone's target")
 var disrupts_attackers: bool = false   # a buff: every foe aiming at the machine it lands on is Disrupted (the Baboon's Retrocausal Shroud, 11 November)
 var brittle: int = 0             # an attack with Brittle: the stacks of Brittle each foe hit gains (the Flakshot Repeater, 21 October; numbered like Ablate)
@@ -155,7 +155,7 @@ var chain: int = 0            # an attack with Chain: the number every other Sho
 var dispel: int = 0           # an attack or equipment with Purge: the stacks every buff of each foe it reaches loses (Purge N, 2 November)
 var shield_cost: int = 0      # a cost (Ryan, 26 October): the shield a spend takes from its owner first; short of it the entry cannot be played
 var short: bool = false       # shown only: its machine cannot pay the entry's price now, a shield cost or the count it spends (Skirmish.shown_face), struck through on the die like a dry gun
-var form_name: String = ""    # a form's own name, printed, its entry's title while it is the form in use (the Megatherium's shots by their Charges, Ryan, 2 December: "Gamma burst is salvo, tritium slug for the concussion, neutron flash for the basic"): the piece's own at no Charge, each level's at its Charges
+var form_name: String = ""    # a form's own name, printed, its entry's title while it is the form in use (the Giant Sloth's shots by their Charges, Ryan, 2 December: "Gamma burst is salvo, tritium slug for the concussion, neutron flash for the basic"): the piece's own at no Charge, each level's at its Charges
 var renamed: String = ""      # the effective entry only, never printed: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
 var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip until then): the hull a spend bites its owner, past shield and armour, before the component acts; it may wreck it (a numbered keyword since the stock pass's engine, 22 October; a constant of 10 before)
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
@@ -168,7 +168,7 @@ var ignores_armour: bool = false   # an attack: its blows take nothing off for a
 var ignores_ward: bool = false     # an attack: a foe's Ward turns none of its marks away (the Inertia Drill's, Ryan, 24 November: "Ignores Armour, Ward, and Barrier")
 var ignores_barrier: bool = false  # an attack: a foe's Barrier takes none of its blows (the Inertia Drill's, the same day)
 var swaps: bool = false   # an attack: the spend takes a second target, another foe or an empty slot, and the two trade places; a rule written on the piece, no keyword (the Combat Translocator's; Ryan, 15 November: "Can be unique text, not a keyworded rider")
-var lights: bool = false  # an attack: its use lays its lights over the enemy's slots, one a column in the wave that holds the slot aimed at, and each bursts as the round ends, its number on its slot with the piece's Spread and Penetrate round it, every hit the use's (the Megatherium's gun at two Charges, Ryan, 30 November: "a series of glowing lights in a pattern over the enemy ranks ... At the end of the round, the lights explode"; Skirmish._lay_lights)
+var lights: bool = false  # an attack: its use lays its lights over the enemy's slots, one a column in the wave that holds the slot aimed at, and each bursts as the round ends, its number on its slot with the piece's Spread and Penetrate round it, every hit the use's (the Giant Sloth's gun at two Charges, Ryan, 30 November: "a series of glowing lights in a pattern over the enemy ranks ... At the end of the round, the lights explode"; Skirmish._lay_lights)
 var webs: bool = false    # an attack: each foe hit wears the piece's web, which bursts as the round ends into a Suppress on it and the foe beside it, each for its next turn (the Web Bomb's; Ryan, 15 November: "It's a unique effect, and the debuff can be renamed \"web bomb.\"")
 var pierces: int = 0      # the effective entry only, never printed: the armour each of its weapon's hits takes off a foe's before it counts (Caustic Coating's, a stack a point: the Cottonmouth's Stalker I, Ryan, 28 November; Foe.armour_for)
 var bare_bonus: int = 0   # the effective entry only, never printed: what each of its weapon's hits adds where a pierce leaves the foe no armour (Caustic Coating's 2; Effects.attack)
@@ -241,7 +241,7 @@ var cools_all: bool = false   # a shield: it takes the machine's heat to nothing
 var not_acted: bool = false   # a buff reaching every ally: only those yet to act this round gain it (the Mooring Screens' Phased)
 var act_again: bool = false   # a buff on an ally whose die is spent: it rolls again and the ally acts again (the Reveille Horn's charged form)
 var charged: Dictionary = {}  # a locked piece's charged form, what a muster buys (read by charged_form)
-var levels: Array = []        # a locked piece's forms by the Charges of its store, each a whole entry as content writes one, the first at one Charge, the piece itself at none (the Megatherium's gun, Ryan, 30 November: "Each charge level fundamentally changes the gun and consumes all charge"; level_form)...
+var levels: Array = []        # a locked piece's forms by the Charges of its store, each a whole entry as content writes one, the first at one Charge, the piece itself at none (the Giant Sloth's gun, Ryan, 30 November: "Each charge level fundamentally changes the gun and consumes all charge"; level_form)...
 var level_store: String = ""  # ...and the store whose Charges pick the form (an Effects.STATUS store with a step: the battery's Power)
 # The Musk Ox's (Ryan's go, 21 October; built that day):
 var ammo_per_foe_hit: int = 0 # an attack: ammo back to its forging machine for every foe its blows reach (the Shrapnel Recuperator)
@@ -1076,7 +1076,7 @@ func charged_form() -> Face:
 	return c
 
 
-## The piece's form at `charges` Charges of its store (the Megatherium's gun, Ryan, 30 November: "One
+## The piece's form at `charges` Charges of its store (the Giant Sloth's gun, Ryan, 30 November: "One
 ## integrated gun. Charge has 2 or 3 levels ... Each charge level fundamentally changes the gun"): the
 ## piece itself at none, else its level of that many Charges, the last where it holds more, a whole entry
 ## standing in its slot (its component, Integrated, its tags), with no forms of its own.
@@ -1147,7 +1147,7 @@ func rule_phrases() -> Array[String]:
 		if webs:
 			out.append(Templates.say("rule.webs", {"status": status_name("webbed")}))
 		if lights:
-			out.append(Templates.say("rule.lights"))   # where its lights stand, then what each does as the round ends (the Megatherium's gun at two Charges)
+			out.append(Templates.say("rule.lights"))   # where its lights stand, then what each does as the round ends (the Giant Sloth's gun at two Charges)
 			out.append(Templates.say("rule.lights_burst"))
 		if drone_suppress:
 			out.append(Templates.say("rule.drone_suppress"))
@@ -1196,7 +1196,7 @@ func rule_phrases() -> Array[String]:
 	if not charged.is_empty():
 		out.append(Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()}))
 	for n in range(1, levels.size() + 1):
-		out.append(Templates.say("rule.level", {"n": n, "form": level_form(n).describe()}))   # each form by its Charges, last (the Megatherium's gun)
+		out.append(Templates.say("rule.level", {"n": n, "form": level_form(n).describe()}))   # each form by its Charges, last (the Giant Sloth's gun)
 	return out
 
 
