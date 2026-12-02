@@ -50,8 +50,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1672 tests, 414,273 checks, green on 4.8-beta4 (2 December, the audit's structure
-  passes). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1670 tests, 414,405 checks, green on 4.8-beta4 (2 December, the audit's structure
+  passes, its Unused list cut and the battle screens' words as templates). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session, at times past the 400-second watchdog; words
   after `--` run only the files whose names hold one.
