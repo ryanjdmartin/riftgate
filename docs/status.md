@@ -81,131 +81,22 @@ document's job and every command are in `README.md`.
   main"; its line resumed on 30 November as `ccr-25e31cbb-o14q4e` (the bible republished at
   v0.687, the tide and bench marks page), landed the same day on his "Yes", and again on 1
   December with the briefs fold (five briefs to the foes' line's one and git) on his "Yes, go
-  ahead". The terminology pass's branch
-  (`claude/gameplay-terminology-tooltips-rug879`) landed again the same day on his "land this on
-  main": gameplay text follows `docs/text_standard.md` (CLAUDE.md says so), every glossary tip is
-  written to it, and a reach over every Sprite targets the field. The Mole's new tips followed it
-  the same day, Burrowed's and Momentum's numbers on the statuses since (his "Move the effects on
-  the mole's passive to the status chip"), and damage lands three ways in the text, the standard's
-  rule 39: "hit for N", "suffer N damage", "lose N Hull" (his of 24 November). On 25 November a
-  Ricochet's hit became the machine's alone (his "yes-no-no-yes": buffs, Targeted, nothing of the
-  weapon), and rule 40 says what an extra hit brings, so a line names only what differs. The
-  keywords list opens on a Damage heading (Hit for N, Suffer N damage, Lose N), his yes of 25
-  November; the passives, the upgrades and the module rules are the next kind, once he has marked.
-  His list of 26 November is in: rule 41 (Hit By Weapon and On Weapon Hit where only a weapon's hit
-  reads it, "Weapons Gain:", a rider naming each unit hit), Phased's tip his line and its sources
-  "Round End: Gain Phased", Retaliate gone, the Text tab a card a term with a filter drawing its
-  matches alone. The same day a grant became a block (his Sapped of 26 November): "Attacks Gain:"
-  or "Weapons Gain:" over lines indented two spaces, their events bare ("Hit:", "Resolve:"), drawn
-  in the game beside a bar; "On Hit" and "On Weapon Hit" are gone. Then Empowered became one term
-  on both sides (his "There should be only one"), and one status since 1 December (his "Fold the
-  Empowered": the foes' kindled folded into overcharged), a Sprite's Cleanse lifts Suppressed (his "Change the cleanse to remove suppress, I never
-  approved that": a cleanser acting before a stunned ally frees it, which gains no Numbed), and
-  Cleanse and Purge stay two effects (his "Keep cleanse and purge seperate"). Then a heal, a
-  cleanse and a revive an ally pick their foe as the round opens and move only in the player's
-  turn (his "Intents pick their target at round start"; a second caster passes over what the
-  first covers, an empty pick stays, and a line runs from the caster to its pick), so a stunned
-  pick a cleanser ahead of it will free shows its intent, which the Funnel-Web's Ambush reads.
-  On 27 November a roster holds one of each chassis (his "I want to lock in only ever having one
-  of a chassis"), so every piece names its Frame with `{self}` (his "Use self everywhere, it's
-  more future proof"): "the Nemesis" wherever a Frame is open, "this Frame" where none is, "this
-  Sprite" on a Sprite; the standard's rule 3, settled. The harness drops a repeated chassis, and
-  the balance runner fields one only with `--repeat-chassis`. The same day no status grows itself
-  (his, of Paradox: "I don't think stacks should be able to multiply themselves, so it should be
-  the baboon applying it, as the source"; the standard's rule 37): Paradox's, Essence's,
-  Enraged's and Sonic Needle's growth lines left their tips for what lays them, the Nob's Enrage a
-  template ("When any Frame uses equipment", his words). On his A the payoffs stay on the statuses
-  and their numbers moved onto them: Paradox's count, the needle's count and Chain, Essence's step,
-  each its status's own in `Effects.STATUS`, the validator refusing them on a passive.
-  On 29 November the composed text took the standard's settled builds: a Sprite move's target,
-  condition and once lines in Sprite and Frame (rule 6), a single-target Last Gasp aimed at its
-  killer; a component's readout saying Buff, its grant under its target whom first, and its
-  keywords as their chips (rules 18, 19); the chips' stacks as plain numbers (rule 17, his eye on
-  the phone the to-do's); and every dealt move's line cut to its rule (rule 27), a blow's prose
-  gone whole since its composed lines say it, so the Text tab shows 180 move lines empty by design;
-  and the component rule and hold words lost their retired words ("the Sprite in front of the target
-  gains 2 Sapped", "Armoured 2 on itself", "another Frame whose die is used acts again"). On 30
-  November Every Sprite took a Sprite move's entry beside the reach's (his "Yes to all" to the
-  session's A), and the line landed on main on the same word; then every Sprite's page was cut to
-  rule 28, its lore kept, its advice gone (the stale shield lines with it), how it fights in the
-  standard's words, landed on main on his "Yes to both" the same day. Then, on the line's resumed
-  branch (`claude/ccr-aa68b885-oc44id-continue-77a49a`), the passives, the upgrade steps and the
-  module rules were written to the standard, drafts for his marks: their timed lines in rule 10's
-  labels, a use's event in the block of what gains it on a passive, a step, a module or a status
-  (his word the same day: "Remember 'weapons gain' and not just resolve on a chassis or buff";
-  rule 41, with Corrupted's, Aloft's and the Approach's tips moved to it), a status they grant
-  named and left to its tip, his own unsigned lines changed only where a settled rule forced it
-  (rule 42, the session's lean, says the rest of the forms); a module's rule with a block draws
-  on lines of its own in the codex; a module's stat words
-  are the game's nouns ("Hull +8", "Max Heat -4") and its `{self}` reads "this Frame" in the
-  stores; `tests/test_terms.gd` holds them to the standard's shape. On the hangar since Version 364, landed on main on his "yes please". The
+  ahead". The terminology line (`claude/gameplay-terminology-tooltips-rug879`, then
+  `claude/ccr-aa68b885-oc44id-continue-77a49a`, each landed on Ryan's word; its days are git's)
+  leaves the text so: gameplay text follows `docs/text_standard.md`, its 45 rules all settled (44
+  and 45 on 1 December: a condition names the kinds a Frame uses, and the battle log's and the
+  map panel's forms, his word); every word a screen shows is a template (`content/templates.json`)
+  or the vocabulary's (a status's and a reach's name through `Effects.status_name` and
+  `Face.reach_word`), the log and the map's readout among them; the in-game keywords list holds
+  the shared words alone (47 entries, a keyword that lays a status merged into its entry, the
+  vocabulary's `glossary` saying why one is left out); the Text tab lints every shown gameplay
+  text against the standard and flags nothing; codex and flavour are in his voice, a maker's
+  voice (its `design.voice`) for its own messages alone; and he judges text in play and raises
+  what he finds (1 December: "it doesn't need to be a task"). A double-tap on the boss opens its
+  formation, as a pack's does, and a unit's name keeps its capitals ("Goblin Pack"). The
   Cottonmouth's line (`claude/wns-tier-swap`: its drum, its branches and Volatile Gas, with the
-  pipeline's cleanup, one reading of an entry, one path for every mark, one calculation of a hit
-  and the bot on the engine's reads) landed on main on 30 November on his "yes land it on main and
-  republish the hangar". The Phase Conjugator's rule, which fires on a shield no die is dealt,
-  stands as it was (the to-do). Then the component rules' form, on
-  his "yes carry on" and his word of 30 November ("Those things you listed should ALL be unique
-  effects"): a rule one piece carries is that piece's own, a line of the standard written whole on
-  it with no term ("Commit: Reduce Heat to 0. +1 damage per 2 Heat vented."), fourteen terms out of
-  the glossary, the Combat Translocator's swap mark kept on the die in the
-  glyphs' own colour; a rule more than one piece carries keeps its term; a self-grant a line a
-  grant, number first; the
-  compact line names reaches and keywords by their terms and sets each rule off by a dot; the
-  hold and state words to the standard ("Corrupted 2: Suffer 6 damage when used."); rule 43 the
-  session's lean for the forms; Ablates its firer the Stoker's own rule in line, no term (his word),
-  every use's lay on its own Frame "Gain N X"; the Cottonmouth's drum to the standard by its own line on his word, once it landed. On the hangar since Version 369.
-  Then the keywords list trimmed to the shared words on his word of 30 November ("The glossary
-  should be the place for holistic learning ... It also spoils hidden or undiscovered content";
-  the bible's row): 47 entries from 119, each keyword that lays a status renamed for it and merged into its entry (his "merge the 'one thing listed twice'", "rename them all": Corrupted, Exposed, Jammed, Sapped, Scorched, Shocked, Suppressed; Invert and Swallow keep theirs, his word), the die's keyword names read from the vocabulary;
-  a machine's own term, a boss's, a family's, a spoiler and what nothing does yet out with its tip
-  kept (the vocabulary's `glossary`, its reason under `design`); Supercooled kept on his word. On
-  the hangar since Version 376. The Macaque's chips and text wait for his play (the to-do). Then the retired
-  texts swept on his "find anything else hanging around that's been retired" (30 November): the
-  Immune tip gone, Sealed's Cooling line out, the Ammit's kept codex row reading its tip, the Muzzle
-  Velocity Booster and the Tactical Databank back in design (`status: planned`), the engine's own
-  status descriptions out of the code and the Text tab (a status's one text is its tip), the bible's
-  status table tracing passives, branches and the engine, the old reach names out of rules.md and
-  the bible, and the hangar page's summary in the game's words. The follow-up stays, a pattern to
-  learn (his word, the bible's boss row). The engine's own concepts no tip showed (Merge, Aim, Grudge,
-  Sprite move, Menace, Elite, Seal) left the vocabulary on his 1 December word: a help guide's, not tips.
-  The hold's chip lines the screen wrote in code (a Sprite's abilities, a Frame's counts, the reboot's
-  states, the Buff and Debuff heads, the round's previews) are templates since, a group of their own
-  on the Text tab, drafts to the standard. On the hangar since Version 377. Then the map's info panel
-  and the battle log, on his forms of 1 December (the standard's rule 45, his word): the panel a
-  technical readout ("Threat Level: 3", "Target: Gate · Strike 15", "Estimated time to target: 3
-  turns", "Contact: Imminent", the ground's crossings a line each for Frames and packs together, the
-  claim line gone), the log present tense in his shape ("Kite hits Gel: 8 damage, -7 HP (Armour)",
-  "Kite gains 1 Ablate", "Honey Badger: -1 Shield (Ablate)", "Mandragora's Last Gasp: Honey Badger
-  gains 2 Brittle"), an entry named by its component, a broken Shield told after the hit that broke
-  it. Every line is a template, the Map readout and Battle log groups on the Text tab. The boss's
-  escort line left the panel on his word ("I don't think the boss needs an escort line - can't we
-  just open its formation like any pack?"): a double-tap on the boss opens its formation, the grid
-  its fight deals (`Skirmish.dealt_cells`, the fight's own deal, read for any unit with no grid).
-  A unit's name keeps its capitals on his "Capitalize them, yes" ("Goblin Pack", "Floraison",
-  "The Party", templates `unit.pack` and `unit.party`), where the engine had lowered them. Then the
-  cleanup pass on his "yes go ahead with that cleanup pass": a status's name and a reach's are the
-  vocabulary's (`Effects.status_name`, a Frame's twin by its Sprite twin's entry; `Face.reach_word`),
-  the engine's table rid of its 70 copies, the engine's own Swallowing alone named in code; a
-  Frame's three forecast warnings are templates (`preview.burn`, `preview.wrecked`,
-  `preview.component_risk`). The behaviour trace read it against main at a seed: 108,749 records
-  and every fight's log byte for byte the same. The charged forms' compact lines wait on the
-  Swallowtail's and the gunship's sessions. Then the Text tab's lints on his "yes go ahead with the
-  lints": every shown gameplay text is read against the standard (`tools/hangar_text.py`'s
-  `standard_lints`: the retired words, a bare "until its next turn", ×N after a status, "Apply …
-  on hit", a rate's "a", a semicolon, a capital after an event label, a term in lower case, a long
-  tip), flags on the tab's Flagged filter, no text changed by them. Today's own drafts and five
-  older ones put to the rules they broke, and the Cottonmouth's on his "Fix the cottonmouth
-  entries if they need fixing": its drum fires "as the drum" (rule 21; his passed line), Stalker
-  II "as 3 ×3", Spitter II "hits Every Sprite" (rule 2) and Gassed a "Debuff" (rule 38). Then the
-  last four on his "Fix all those, then land": the Split-cycle Breech's "Base Weapon damage" (his
-  line, rule 38), the Phase Conjugator's "When {self} gives Shield to another Frame: The target
-  gains 1 Armoured." (its mechanic still the to-do's), the charged forms' "Shield to its maximum"
-  and their cost "1 Muster" (rules 15 and 25). No flag stands. One voice since his word of 1
-  December ("Codex entries and flavour are in my voice"): a maker's voice is for its own messages
-  to the player alone (the Sponsorship notice, an acknowledgement, an offer), so the Text tab
-  shows no maker's voice over a group, `docs/voice.md` is by kind, and CLAUDE.md, the bible's
-  makers and shown-text rows and `docs/naming.md` say so; a maker's style and voice are internal,
-  under its `design`.
+  pipeline's cleanup) landed on main on 30 November on his "yes land it on main and republish the
+  hangar".
   `ccr-bd73687d-w8qox1` (the deaths, the wrecks, the rift's shell, the muster) landed on 18
   November on Ryan's "You're good to clean up and merge into main", and `ccr-c1cf6f73-ql6n4q`
   (the look tests, Minerva under 4-4-2 and its vent, the Mole) the same day on his "looks
@@ -776,24 +667,11 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   denser than the rows, about 30 KB a chunk there and 60 KB elsewhere); read whole first, the
   file goes up with no refusal.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 385 (2 December): the four Siege
-  Battery files the Megatherium's rename left (its model, rig and two renders, nothing loading
-  them) set to nothing, on Ryan's "clean up", over 384 (main at `ebd2c10`, one voice, on his "Sure,
-  clean up and republish": the page without a maker's voice over a group, the content's makers
-  with their style and voice under design and the Megatherium's rename, the pins, readouts,
-  renders list, text inventory with 2068 slots none flagged and the briefs data's stamp, and the
-  Megatherium's model, rig and renders, new). Version 383 (1 December): main at `c232de7`,
-  the Text tab's lints, on Ryan's "yes republish the hangar", over 382: six files moved, the
-  chassis, modules and vocabulary content, the readouts, the text inventory (2068 slots, none
-  flagged) and the briefs data's stamp. Version 382 (1 December): main at `aa3a7fe`,
-  the status and reach names the vocabulary's and the Megatherium, on Ryan's "yes land it on
-  main and republish the hangar", over 381: twelve files moved, the chassis, components and
-  vocabulary content, the pins, the readouts, the renders list, the text inventory (2068 slots:
-  Chip lines 33 with the forecast's three warnings, Map readout 41, Battle log 286) and the briefs
-  data's stamp, and the Megatherium's model, rig and two renders, new; the page as 381 left it.
-  Version 381 (1 December): main at `9fd1c1e`, the units' names with their capitals, over 380:
-  the text inventory and the briefs data's stamp. Before both publishes `edits`, `text` and
-  `designs` were empty. Every branch the hangar has
+  files from `tools/hangar_data.py`'s printed map. Version 385 (2 December): main at `ebd2c10`,
+  on Ryan's "Sure, clean up and republish": one voice (no maker's voice over a Text tab group),
+  the makers' style and voice under design, the Megatherium's model, rig and renders and the four
+  Siege Battery files its rename left taken off; the Text tab 2068 slots, none flagged. `edits`,
+  `text` and `designs` were empty. Every branch the hangar has
   carried is on main, so a publish from main takes nothing back. A
   publish sends only the files that moved, each checked against the live copy by hash (the files
   listing gives each one's: the first 32 hex of its sha256), with `edits`, `designs` and `text`
