@@ -13719,3 +13719,30 @@ the tick clock, so the projection read as before.
 
 Read: the bot's picks moved nowhere; the two reads are the engine's now, so a status on another
 clock or a web on a held foe reads right the day one comes.
+
+## 2 December: the bot's fight after a move, by the campaign runner
+
+The battle screen audit's Bug 3: `attack()` cleared the plan without `take_plan()`'s rule, so the
+bot's machine that moved to a cache kept its action and fought the same turn, a fight the player
+cannot make (the screen plays `take_plan` first). `attack()` folds the rule since `13f986b`.
+Before is main at `7387cce`, after that tree with the fold (the rest of `13f986b` is the screens',
+which the runner never draws). `tools/campaign_run.gd -- --runs 40`, the plain player, seed 1.
+
+| Measure | Before | After |
+|---|---|---|
+| Battles | 167 | 168 |
+| Won / held after a wipe / fell | 0% / 5% / 95% | 0% / 4% / 95% |
+| Ended in a team wipe | 92% | 92% |
+| Machines wrecked a battle | 2.00 | 1.99 |
+| Phases a battle | 6.69 (3 to 11) | 6.62 (2 to 11) |
+| Fractures reached a battle | 0.62 | 0.57 |
+| Menace killed a battle, pips | 6.30 | 5.97 |
+| Gate damage a battle | 154 | 153 |
+| Pressure ratio, a run's mean | 2.11 | 2.18 |
+| Turns passed with nobody ready | 37 | 36 |
+
+Read: the fold costs the plain player a little (menace killed down a third of a pip a battle,
+Fractures down 0.05), as a machine that fetched a cache no longer fights that turn; every band
+stands where it stood (no run won, every city fallen, nine battles in ten a wipe). The runner now
+measures what the player may do. Both reports are the session's scratch; `docs/campaign_run.md`
+is regenerated on the tree with the wipe's one strike (`Campaign.wipe_toll`) the same day.
