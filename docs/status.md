@@ -325,20 +325,23 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 393 (2 December) is the last publish: the
-  Echidna's model and rig alone (its beads blue, `5aaed129`) onto 392, another session's, not
-  recorded here; 391 was the Echidna's top vent (`8de49c12`) onto 390, the Nemesis's swagger
-  (`7252dfd0`) onto 389. The Echidna's renders still show the box before its vent and its amber
-  beads, and its beads' rest glow (the rig's `standing`) came after 393. Version 389, from
+  from `tools/hangar_data.py`'s printed map. Version 395 (2 December) is the last publish: the
+  Echidna's rig alone (its beads' rest glow, `7b4c5e71`) onto 394, the content and its data from
+  `claude/death-animations-tweaking-7fd6b3` (the Clydesdale's Carriages and branches, the Text
+  tab's 2163 slots); 393 was the Echidna's beads blue (`5aaed129`) onto 392, that branch's deaths
+  and Giant Sloth (below), and 391 the Echidna's top vent (`8de49c12`) onto 390, the Nemesis's
+  swagger (`7252dfd0`). The Echidna's renders still show the box before its vent and its amber
+  beads. Version 389, from
   `claude/affectionate-sagan-usrjhe` with main merged in, is the last whole one: the Swift and the
   Giant Sloth under their names, and the battle screens' own words as the Text tab's "Battle
   screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the Text
   tab 2153 slots.
-  Every branch it has carried is on main, so a publish from main takes nothing back, but for a
-  later publish (2 December, about 19:56 UTC) whose work is on no pushed branch: a Giant Sloth
-  round (eight vents, its rear pods flush, its old renders kept as `before_` pictures) and a deaths
-  pass (longer deaths on many rigs with an `impact` key, and `hangar/motion.js`'s fall to match).
-  Until that lands, a publish from the repo takes it back. The Macaque's model and
+  Every branch it has carried is on main, so a publish from main takes nothing back, but for 392
+  (2 December, about 19:56 UTC) and 394's Giant Sloth design line, from
+  `claude/death-animations-tweaking-7fd6b3`, on no pushed branch: a Giant Sloth round (eight vents,
+  its rear pods flush, its old renders kept as `before_` pictures) and a deaths pass (longer deaths
+  on many rigs with an `impact` key, and `hangar/motion.js`'s fall to match). Until that branch
+  lands, a publish from the repo takes them back. The Macaque's model and
   `tools/hangar_motion.js` have moved since on main (its stances, each with its own death),
   unpublished. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
