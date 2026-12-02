@@ -112,6 +112,8 @@ static var CACHE_DEBUG := OS.get_environment("RIFTGATE_CACHE_DEBUG") == "1"
 
 func setup(b: Battle) -> void:
 	battle = b
+	if PEAK_DEBUG:
+		b.field.rift_pressure_max = 1   # a peak every enemy turn; the step a peak takes off the interval is zero, so once is for good
 	if CACHE_DEBUG and b.field.phase == 0:
 		_debug_caches(b)
 	if Map3D.WRECK_DEBUG and b.field.phase == 0:
@@ -508,8 +510,6 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	var f := battle.field
-	if PEAK_DEBUG:
-		f.rift_pressure_max = 1
 	var planning := battle.state == Battle.State.PLAN
 	var playing := _map.is_blocking()   # a machine's own move plays under the player's hands (BattleMapView.is_blocking)
 	_top.queue_redraw()   # the gate, the rift's spawn and the Fractures, read off the battle

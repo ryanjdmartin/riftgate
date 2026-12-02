@@ -296,7 +296,13 @@ finding alone leaves the habit to grow the next one.
    state; `pick_prey`'s lock out of `plan_walks` (Question 3); PEAK_DEBUG's write into the sim
    out of `_refresh` (`battle_screen.gd:506-507`) into setup; `attack()` folding `take_plan`'s rule
    (Bug 3); the `_batch`/`_batch_dirty` flags (`battle.gd:88-89, 1296-1300, 1342`) as arguments
-   and returns. *Checked* that the two queries prune.
+   and returns. *Checked* that the two queries prune. *Built 2 December*: `next_fight` and
+   `fights_waiting` only ask; `_prune_orders` runs where the state changes (a machine's walk, an
+   undo's restore, a fight's end, which already pruned); the debug peak's write is the setup's; the
+   batch flags are gone, each step taking `push` and `_order_onto` returning whether anything
+   changed. `pick_prey`'s lock stays in `plan_walks`, since the lock is the preview's by his answer
+   to Question 3 (a hunter turns on its prey as the turn opens, and the first preview is where that
+   happens).
 6. **One variable for one state on the screen.** `_inspect_pack` and `_map.inspected` (Bug 4);
    the fight's group (Structure 1); `LOG_Y - 10.0 - INFO_H` five times for `STRIP_Y`
    (`battle_screen.gd:36-41, 246-249, 256, 273, 1413, 1656`); the band offset twice (`:1362, 1826`);
@@ -311,7 +317,11 @@ finding alone leaves the habit to grow the next one.
 8. **The quick campaign's copies.** `quick_run.gd:472-480` is `campaign.gd:580-590` (`draw_boss`),
    `:487-504` is `:596-614` (`finale_line`), `:238-270` mirrors `:822-858` (the upgrade's four),
    `:757-762` repeats `:231-236`; `campaign.gd:394-395` repeats `battle.gd:1527-1528` outside
-   Battle. `CLAUDE.md`: one code tree for both modes. *Checked* (`draw_boss`).
+   Battle. `CLAUDE.md`: one code tree for both modes. *Checked* (`draw_boss`). *Built 2 December*:
+   the quick campaign reads `Campaign.draw_boss_from`, `finale_line_of` and `buy_up`; the wipe's
+   phases outside Battle went with the wipe's six phases (Question 8). The upgrade's gate and its
+   words stay each mode's own (the hangar's state and no salvage against the campaign's PICK and
+   its price).
 9. **The campaign's spellings.** `history.is_empty()` as the hidden "first battle not fought"
    flag three times (`campaign.gd:387, 718, 804`); the capital's fall by hand beside `_fall`
    (`:755-758, 696`); the dead special cases on `c.capital` (`:346, 441, 447`); `_end_turn`

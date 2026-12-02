@@ -68,8 +68,6 @@ var history: Array = []
 ## plan starts (shown_positions) with its route ahead of it, until take_plan() hands the plan
 ## to the screen to play. Kept JSON's way (arrays, never hexes), for the save and the undo.
 var planned: Array = []
-var _batch := 0              # inside order_onto: its move and its order are one entry
-var _batch_dirty := false    # and something changed under it
 ## The fights hunters forced this turn, first in line (bible section 5), one a hunter, a machine
 ## caught twice in two of them (Battlefield.forced_fights): [{"prey": Unit, "hunters": [the
 ## hunter]}]. While any is left, the first is the only fight that may open and the turn cannot
@@ -667,7 +665,7 @@ static func _arr(h: Vector2i) -> Array:
 
 ## Move a machine to `to` by its cheapest route, at once (a machine moves, then fights; bible
 ## section 4). The route walked, as the hexes after where it stood; empty when refused.
-func move_to(u: Unit, to: Vector2i) -> Array[Vector2i]:
+func move_to(u: Unit, to: Vector2i, push: bool = true) -> Array[Vector2i]:
 	var none: Array[Vector2i] = []
 	if not destinations_for(u).has(to):
 		return none
@@ -676,13 +674,13 @@ func move_to(u: Unit, to: Vector2i) -> Array[Vector2i]:
 	_set_down()
 	if route.is_empty():
 		return none
-	_walk_machine(u, route)
+	_walk_machine(u, route, push)
 	return route
 
 
 ## Move a machine along a route drawn by hand (Ryan, 25 September: the drag says which way
 ## round), at once. False when it cannot be walked with its move.
-func move_along(u: Unit, route: Array) -> bool:
+func move_along(u: Unit, route: Array, push: bool = true) -> bool:
 	if not can_move(u) or route.is_empty():
 		return false
 	var riders := _lift(u)
@@ -695,16 +693,16 @@ func move_along(u: Unit, route: Array) -> bool:
 	var typed: Array[Vector2i] = []
 	for s in route:
 		typed.append(s)
-	_walk_machine(u, typed)
+	_walk_machine(u, typed, push)
 	return true
 
 
-func _walk_machine(u: Unit, route: Array[Vector2i]) -> void:
+func _walk_machine(u: Unit, route: Array[Vector2i], push: bool = true) -> void:
 	var riders := _lift(u)   # who rides, read where it stood
 	var cost := maxi(0, field.route_cost(u, route, move_left(u)))
 	_set_down()
 	var lands: Dictionary = landing(u, riders, route[route.size() - 1])["to"] if not riders.is_empty() else {}
-	_push(u)
+	_push(u, push)
 	var piece := {"unit": u.id, "from": _arr(u.pos), "facing": u.facing, "path": route.map(func(h): return _arr(h)), "riders": []}
 	for r in riders:
 		(piece["riders"] as Array).append([r.id, r.pos.x, r.pos.y, r.facing, (lands[r] as Vector2i).x, (lands[r] as Vector2i).y])
@@ -726,6 +724,7 @@ func _walk_machine(u: Unit, route: Array[Vector2i]) -> void:
 	planned.append(piece)
 	sponsorship["hexes_moved"] = int(sponsorship["hexes_moved"]) + route.size()
 	action_hexes[u.id] = int(action_hexes.get(u.id, 0)) + route.size()
+	_prune_orders()   # a rider carried out of range of its pack loses its order here, where the state changed
 	_prune_orders()
 
 
@@ -798,14 +797,14 @@ func _restore(snap: Dictionary) -> void:
 	sponsorship["hexes_moved"] = int(snap.get("hexes_moved", sponsorship["hexes_moved"]))
 	planned = (snap.get("planned", []) as Array).duplicate(true)
 	last_carry = []
+	_prune_orders()
 
 
-## A step about to be taken goes on the undo, unless it is part of an order's (order_onto).
-func _push(who: Unit) -> void:
-	if _batch > 0:
-		_batch_dirty = true
-		return
-	history.append(_snapshot(who))
+## A step about to be taken goes on the undo, unless its caller keeps it off (order_onto puts
+## its move and its order on as one step of its own).
+func _push(who: Unit, push: bool = true) -> void:
+	if push:
+		history.append(_snapshot(who))
 
 
 ## Whether UNDO has anything to take back: the player's turn, and a move or an order since the
@@ -1418,7 +1417,7 @@ func can_target(target: Unit) -> bool:
 ## Order a machine onto `target` for ENGAGE: on the player's turn, with an action left, the
 ## target in range where it stands now (a machine moves first), and the target one that may
 ## be fought now. False when refused.
-func order(m: Unit, target: Unit) -> bool:
+func order(m: Unit, target: Unit, push: bool = true) -> bool:
 	if state != State.PLAN or m == null or not field.units.has(m) or actions_left(m) <= 0:
 		return false
 	if not can_target(target) or not in_range_from(m, m.pos, target):
@@ -1427,7 +1426,7 @@ func order(m: Unit, target: Unit) -> bool:
 		return true
 	if played.has(m.id):
 		return false   # once its move has played its order stands as given
-	_push(m)
+	_push(m, push)
 	orders[m.id] = target
 	return true
 
@@ -1456,28 +1455,31 @@ func order_onto(m: Unit, target: Unit, draft: Array = []) -> String:
 	if not can_target(target) or actions_left(m) <= 0 or played.has(m.id):
 		return "refused"
 	var snap := _snapshot(m)
-	_batch += 1
-	_batch_dirty = false
-	var out := _order_onto(m, target, draft)
-	_batch -= 1
-	if _batch_dirty:
-		history.append(snap)
-	return out
+	var out: Array = _order_onto(m, target, draft)   # [the result, whether anything changed]
+	if bool(out[1]):
+		history.append(snap)   # its move and its order one step on the undo
+	return str(out[0])
 
 
-func _order_onto(m: Unit, target: Unit, draft: Array) -> String:
+## The order's steps, each kept off the undo (order_onto puts them on as one): [the result word,
+## whether the machine moved or was ordered].
+func _order_onto(m: Unit, target: Unit, draft: Array) -> Array:
+	var moved_now := false
 	if not draft.is_empty():
-		if not move_along(m, draft):
-			return "no_room" if not (draft_landing(m, draft).get("bad", []) as Array).is_empty() else "blocked"
+		if not move_along(m, draft, false):
+			return ["no_room" if not (draft_landing(m, draft).get("bad", []) as Array).is_empty() else "blocked", false]
+		moved_now = true
 	else:
 		var h := attack_hex(m, target)
 		if h == NO_HEX:
-			return "out_of_reach"
-		if h != m.pos and move_to(m, h).is_empty():
-			return "out_of_reach"
-	if order(m, target):
-		return "ordered"
-	return "moved" if _batch_dirty else "out_of_reach"
+			return ["out_of_reach", false]
+		if h != m.pos:
+			if move_to(m, h, false).is_empty():
+				return ["out_of_reach", false]
+			moved_now = true
+	if order(m, target, false):
+		return ["ordered", true]
+	return ["moved" if moved_now else "out_of_reach", moved_now]
 
 
 ## The pack a machine is ordered onto, or null.
@@ -1489,7 +1491,6 @@ func order_of(m: Unit) -> Unit:
 ## its hunters), else the first pack ordered on, with every machine ordered onto it.
 ## {"target": the pack, null for a catch, "machines": Array}; empty when there is none.
 func next_fight() -> Dictionary:
-	_prune_orders()
 	if not forced.is_empty():
 		var hunters: Array = forced[0]["hunters"]
 		var ms: Array = []
@@ -1515,7 +1516,6 @@ func next_fight() -> Dictionary:
 ## first order was given, the machines ordered onto a catch's hunters counted in the catch. Each
 ## {"target": the pack, null for a catch, "prey": the caught machine for a catch}.
 func fights_waiting() -> Array:
-	_prune_orders()
 	var out: Array = []
 	var in_catch := {}
 	for f in forced:
@@ -1545,7 +1545,9 @@ func engage() -> Skirmish:
 
 
 ## Drop an order whose machine is gone, has no action left or stands out of range, or whose
-## pack is gone or cannot be fought now.
+## pack is gone or cannot be fought now. Run where the state changes (a machine's walk, a fight's
+## end, an undo's restore), never in a query: next_fight and fights_waiting only ask (the battle
+## screen audit's Structure 5; until 2 December both pruned, and spent an action, as they answered).
 func _prune_orders() -> void:
 	for uid in orders.keys():
 		var m := field.unit_by_id(int(uid))

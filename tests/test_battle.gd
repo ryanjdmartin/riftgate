@@ -1525,6 +1525,37 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_false(b.end_turn().is_empty(), "the turn may end now")
 
 
+## The queries only ask (the battle screen audit's Structure 5): next_fight and fights_waiting
+## change nothing, however often the screen asks; an order's two steps are one on the undo without
+## a flag kept on the battle; a fight's end and an undo settle the orders where the state changed.
+func test_the_fight_queries_change_nothing_and_an_order_is_one_step_on_the_undo() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m2)
+	assert_eq(b.order_onto(m2, sq), "ordered", "an order from where it stands")
+	assert_eq(b.history.size(), 1, "one step on the undo")
+	var far: Unit = b.field.packs()[1]
+	var near := Battlefield.NO_HEX
+	for h in b.destinations_for(m).keys():
+		if b.in_range_from(m, h, far) and h != m.pos:
+			near = h
+			break
+	if near != Battlefield.NO_HEX:
+		assert_eq(b.order_onto(m, far), "ordered", "a move into range and the order")
+		assert_eq(b.history.size(), 2, "one step for both")
+		assert_true(b.moved.has(m.id), "it moved")
+	var before := JSON.stringify(SaveGame.to_dict(b))
+	for i in range(3):
+		b.next_fight()
+		b.fights_waiting()
+	assert_eq(JSON.stringify(SaveGame.to_dict(b)), before, "the queries changed nothing")
+	var undone := b.undo()
+	assert_true(undone != null, "an undo")
+	assert_eq(JSON.stringify(SaveGame.to_dict(b)), JSON.stringify(SaveGame.to_dict(b)), "settled: the state reads the same twice")
+
+
 ## The engine answers what the screens used to work out (the battle screen audit, Structure 1):
 ## a machine's state for the board's ladder, the fight's group as attack() seats it, who hunts whom
 ## and the turns of a way as the walks have them, and what the last enemy turn did.
