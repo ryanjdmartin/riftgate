@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1670 tests, 414,405 checks, green on 4.8-beta4 (2 December, the audit's structure
-  passes, its Unused list cut and the battle screens' words as templates). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1672 tests, 414,411 checks, green on 4.8-beta4 (2 December, the Macaque's stances, its
+  kneel and the switch that stows an armament before the next comes out). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -216,8 +216,8 @@ play line in the to-do's Ryan list.
   one of four silhouette classes (barrel, twin barrel, rack, dish), and a test holds each model's
   pins to its chassis's hardpoints. Every foe has art (a placeholder stamped "?" where no pick
   exists), and each boss a 48-pixel picture for the map. A lost machine goes down its own way (a
-  death in its sidecar, `b.death`, or the slump; the bible's death row, `tools/death_floor.gd`
-  reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
+  death in its sidecar, `b.death`, a form's own where it holds one, or the slump; the bible's death
+  row, `tools/death_floor.gd` reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
   Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
   page served locally, Playwright aiming its camera; no script kept). Look tests are stills in
@@ -298,8 +298,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.716 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term. If another session moved the live page, publish a three-way merge onto it row by row
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.717 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, and its stances' change and its kneel. If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
@@ -310,7 +310,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   Swift and the Giant Sloth under their names, and the battle screens' own words as the Text tab's
   "Battle screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the
   Text tab 2153 slots.
-  Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
+  Every branch it has carried is on main, so a publish from main takes nothing back. The Macaque's
+  model and `tools/hangar_motion.js` have moved since (2 December: its stances, each with its own
+  death): the live page shows the old Macaque until a republish. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays

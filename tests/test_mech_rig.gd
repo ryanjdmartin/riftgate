@@ -450,7 +450,8 @@ func test_a_form_is_held_while_set_and_let_go_after() -> void:
 func test_an_offhands_armament_holds_its_slots_form_and_its_lunge_plays_over_it() -> void:
 	# A model's forms named for an offhand's slot (offhand_<slot>: the Macaque's armament, 19
 	# November) are held while its machine's offhand holds a form in that slot, whichever form a
-	# branch has put there; the Aile Booster's dash, its firing, keys none of the arm the form holds.
+	# branch has put there; each is a stance of the whole body (2 December) with acts of its own, the
+	# Aile Booster's dash, its firing, among them.
 	var u := Unit.mech(0, "Test", Vector2i.ZERO)
 	var form := {"id": "test_blade", "slot": "sword", "name": "Test Blade", "description": "", "riders": [{"trigger": "static", "effect": "strike_again", "value": 50}]}
 	Effects.hold_form(u, form)
@@ -489,6 +490,67 @@ func test_an_offhands_armament_holds_its_slots_form_and_its_lunge_plays_over_it(
 	boxed.tick(0.7)
 	assert_false(kite.visible, "out once the form lets it go")
 	(r[1] as Node).free()
+
+
+func test_a_changed_armament_is_put_away_before_the_next_comes_out() -> void:
+	# Ryan, 2 December: "when it switches offhands, make sure it fully retracts the current one before
+	# putting out the next". The Macaque's stances turn together as one is held and the last let go, so
+	# each stows its armament first as it turns out and puts it out last as it turns in: the rifle is run
+	# back in before the blade lights, and the blade is out before the kite of light shows.
+	var view := MechView3D.make("macaque", "aphelion", "clean", "", MechView3D.YAW_FRONT, Vector2i(64, 64), false, {}, [])
+	var rig: MechRig = view.rig
+	var lit := func(part: String) -> bool:
+		for m in rig._lit_materials(part):
+			for n in rig._beams.get(m, []):
+				if (n as Node3D).visible:
+					return true
+		return false
+	var rifle_out := func() -> bool:
+		return (rig.joints["rifle_l"] as Node3D).position.distance_to(rig._rest_pos["rifle_l"]) > 0.2
+	rig.set_form("offhand_rifle", true)
+	rig.tick(float(rig.forms["offhand_rifle"]["duration"]) + 0.2)
+	assert_true(rifle_out.call(), "held, the rifle is out")
+	for change in [["offhand_sword", rifle_out, "blade_l", "the rifle", "the blade"], ["offhand_shield", lit.bind("blade_l"), "shield_l", "the blade", "the kite"]]:
+		rig.set_form(str(change[0]), true)
+		var gone_at := -1.0
+		var shown_at := -1.0
+		var t := 0.0
+		while t < float(rig.forms[change[0]]["duration"]) + 0.2:
+			rig.tick(1.0 / 60.0)
+			t += 1.0 / 60.0
+			if gone_at < 0.0 and not (change[1] as Callable).call():
+				gone_at = t
+			if shown_at < 0.0 and lit.call(str(change[2])):
+				shown_at = t
+		assert_true(gone_at > 0.0 and shown_at > gone_at, "%s is away (%.2f s) before %s shows (%.2f s)" % [change[3], gone_at, change[4], shown_at])
+	view.free()
+
+
+func test_a_held_forms_own_death_goes_in_place_of_the_models_and_rests() -> void:
+	# A form may carry a death of its own (the Macaque's stances: it takes a knee from whichever it
+	# stands in, Ryan, 2 December), played in place of the model's when the machine is lost holding it,
+	# its tracks added to the pose the form holds; lost holding none, the model's own. Each lies on the
+	# floor and rests on what touches it, the knee and the main hand's fist among it.
+	var forms: Dictionary = MechRig.load_sidecar("macaque").get("forms", {})
+	for name in ["", "offhand_rifle", "offhand_sword", "offhand_shield"]:
+		var pair := _rig_for("macaque")
+		var rig: MechRig = pair[0]
+		if not name.is_empty():
+			assert_true((forms[name] as Dictionary).has("death"), "%s carries a death of its own" % name)
+			rig.set_form(name, true)
+			rig.tick(float(rig.forms[name]["duration"]) + 0.2)
+		rig.kill()
+		var want: Dictionary = rig.forms[name]["death"] if not name.is_empty() else rig._own_death
+		assert_true(is_same(rig.forms[MechRig.DEATH], want), "lost holding %s, it falls with %s" % [name if not name.is_empty() else "nothing", "that form's own death" if not name.is_empty() else "the model's own"])
+		rig.tick(float(rig.forms[MechRig.DEATH]["duration"]) + 1.0)
+		var r := rig.rest_of()
+		var held: String = name if not name.is_empty() else "rest"
+		assert_true(absf(float(r["low"])) < 0.005, "from %s it lies on the floor (%+.1f%%)" % [held, 100.0 * float(r["low"])])
+		assert_true(float(r["margin"]) > 0.0, "from %s it rests on what touches (%s; %+.1f%%)" % [held, ", ".join(r["touching"]), 100.0 * float(r["margin"])])
+		assert_true((r["touching"] as Array).has("elbow_r"), "from %s its main hand is down (%s)" % [held, ", ".join(r["touching"])])
+		assert_true((r["touching"] as Array).has("knee_l") or (r["touching"] as Array).has("knee_r"), "from %s it is on a knee (%s)" % [held, ", ".join(r["touching"])])
+		rig.revive()
+		pair[1].free()
 
 
 func test_a_held_form_lets_go_the_forms_it_releases() -> void:
