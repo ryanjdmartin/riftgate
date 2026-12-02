@@ -200,7 +200,7 @@ play line in the to-do's Ryan list.
 - **Audio.** Three pairs play (Hold The Line, Night Shift, The Far Bank; `Sound.PAIRS`): a battle
   picks one and loops it, the map half on the field and the battle half in a fight. Low Ground,
   The Crossing and Full Bore play nowhere until their pairs pass, in a music session of Ryan's.
-  Hold The Line's round thirty, on his notes and picks of 2 December, waits on the pair
+  Hold The Line's round thirty-one, on his notes and picks of 2 December, waits on the pair
   page; the game plays round twenty-seven (`hold_sketches.ship`) until he passes it.
   No domain has a boss theme. Every sound plays from a file at its mix rate (44.1 kHz for
   Android, 48 kHz for the desk) written by the forge from its master WAV, whose import is skipped:
@@ -307,7 +307,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   (`tools/soundforge/melody_desk.html`; collections `parts` and `melodies`), at its version 8.
 - The pair page: https://claude.ai/artifact/19BTqzwbJ4q8qoUxCZNtSW (`tools/soundforge/out/pairs/`,
   built by `pair_sketches.py`, `shipped` rebuilding the passed pairs from the live manifest, read
-  first), at its version 95 (2 December: Hold The Line's round thirty, `hold_sketches.py`'s
+  first), at its version 96 (2 December: Hold The Line's round thirty-one, `hold_sketches.py`'s
   files beside the rest). A version holds at most 256 MiB of files and a publish 64 MB, so a
   round's new files go up with the old round's removals, in two publishes past the limit.
 
