@@ -608,6 +608,15 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 ## Fill the readout from `list` (lines_for) at `width`, its height the text's. Each line's parts
 ## flow as one paragraph, word by word, wrapping at the width: laid out here, now, so the panel
 ## opens at its size the first time.
+## The hex a title stands for, drawn small at the title's right (Ryan, 2 December: "could we put an
+## image of the selected hex, small, an approximation or generic representation even, in the info
+## panel?"): a line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's
+## picture or null, "dim": true for a wreck, "chest": a cache's tier or 0}, built by the screen
+## (BattleScreen.hex_picture). Drawn as the map draws the hex: its ground, an edge in the HUD's
+## light, the occupant over it.
+const HEX_SWATCH := 44.0
+var _hexes: Array = []   # {"rect": Rect2, "hex": the line's hex}
+
 func set_lines(list: Array, width: float = WIDTH) -> void:
 	lines = list
 	_words.clear()
@@ -615,6 +624,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	_chips.clear()
 	_hits.clear()
 	_blocks.clear()
+	_hexes.clear()
 	# The marks' column (mark()): as wide as the most marks an effect or rule line carries, shared
 	# by every one of them so their words start together; a marked line of another kind (a state,
 	# a move's name) takes its own.
@@ -636,6 +646,9 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				y += BREATH
 			else:
 				y += LEADING
+		var row_top := y
+		if l.has("hex"):
+			_hexes.append({"rect": Rect2(Vector2(width - HEX_SWATCH, y), Vector2(HEX_SWATCH, HEX_SWATCH)), "hex": l["hex"]})
 		match style:
 			"bar":
 				y = _bar(l, y)
@@ -672,6 +685,8 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 					var indent := maxf(mark_indent(n), own) if MARKED.has(style) else own
 					var bottom := _flow(_spans(l), width, y + 1.0 + (tall - CHIP) * 0.5, indent)
 					y = maxf(bottom, y + tall) if not marks.is_empty() else bottom
+		if l.has("hex"):
+			y = maxf(y, row_top + HEX_SWATCH)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
 	queue_redraw()
@@ -926,6 +941,8 @@ func _commit(row: Array, y: float) -> float:
 func _draw() -> void:
 	for r in _blocks:
 		draw_rect(r, Color(Palette.HUD, 0.85), true)   # a grant's bar, loud enough for a phone
+	for hx in _hexes:
+		_draw_hex(hx["rect"], hx["hex"])
 	for b in _bars:
 		var r: Rect2 = b["rect"]
 		draw_rect(r, Color(Palette.BG, 0.9), true)
@@ -956,6 +973,25 @@ func _draw() -> void:
 		draw_string(w["font"], at, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, w["px"], w["ink"])
 		if int(w["arrow"]) != 0:
 			draw_arrow(self, Vector2(at.x + float(w["w"]) - icon - arrow_width(float(w["px"])) + ARROW_GAP, at.y), float(w["px"]), int(w["arrow"]), w["ink"])
+
+
+## The hex swatch: its ground as a hex on a dark plate, edged in the HUD's light; its occupant's
+## picture fitted inside (dimmed for a wreck), or a cache's chest.
+func _draw_hex(r: Rect2, hx: Dictionary) -> void:
+	var c := r.get_center()
+	var pts := Hex.corners(c, r.size.x * 0.48)
+	draw_colored_polygon(Hex.corners(c, r.size.x * 0.5), Color(Palette.BG, 0.95))
+	draw_colored_polygon(pts, hx.get("ground", Palette.BG))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 1.5)
+	var pic: Texture2D = hx.get("picture", null)
+	if pic != null:
+		var inner := r.grow(-8.0)
+		draw_texture_rect(pic, inner, false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
+	elif int(hx.get("chest", 0)) > 0:
+		var box := Rect2(c - Vector2(9.0, 5.0), Vector2(18.0, 11.0))
+		draw_rect(box, Color(Palette.BG, 0.9), true)
+		draw_rect(box, Palette.HUD, false, 1.5)
+		draw_line(Vector2(box.position.x, box.position.y + 3.5), Vector2(box.end.x, box.position.y + 3.5), Palette.HUD, 1.5)
 
 
 ## The die's passive box at a line's head: a dashed frame, its mark and its number inside.

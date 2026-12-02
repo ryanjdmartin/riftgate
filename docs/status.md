@@ -169,10 +169,18 @@ play line in the to-do's Ryan list.
   centre, a cache lies on any ground a walker crosses, the first tears open on the tears' start
   row and the row steps after, and a hunter whose prey falls holds a turn and turns on a machine
   as the next opens ("getting wrecked, and getting advanced on in the same round ... is a double
-  punishment"). What his answers ask of the screens is the to-do's Map and screens (the chip as
-  pips, the refusal's flash, the wipe as a loss display, the wall strikes made plain, the meters
-  animated, wrecks selectable, the selector marks' pulse, the hex's picture in the panel); then
-  the audit's remaining bugs and its structure passes.
+  punishment"). The screen work his answers asked for is built the same day, first cuts for his
+  eye (the to-do's judge line): the threat chip as pips, a warning triangle a machine; a refused
+  order's flash over the pack tapped (red words, a red outline, no fill; the panel's notices gone);
+  the selector's corner marks breathing with no twitch on a waiting tap; a tap on a wreck reading
+  it; the wall's strikes shown with the round, a glide in on each striker and the hit bursting on
+  the wall hex while the gate's gauge falls by it; the three gauges easing with a highlight on what
+  they gained or lost. The audit's Bugs 3 and 4 are built with them (a fight folds the plan's rule
+  whoever opens it, so the bot fights after a move only where the player may; the pack looked at
+  read off the inspected hex). A team wipe is one unopposed strike on the gate, a share of it and
+  more a point of Convergence (placeholders), shown on the battle's loss display as the gate's
+  gauge falling, in place of the six phases the horde walked against the empty field. The readout
+  carries a small picture of its hex at its title. Left of the audit: its structure passes.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
   a screen shows is a template (`content/templates.json`, read through `sim/templates.gd`) or the
   vocabulary's (a status's and a reach's name through `Effects.status_name` and

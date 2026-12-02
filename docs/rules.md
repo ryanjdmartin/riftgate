@@ -1991,8 +1991,8 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating under the pack, four pips with one filled a machine it is
-  intended for, and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
+  and every pack's threat rating at its picture's corner, a chip of pips, a pip (a warning
+  triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
   hunter's. Every walk's end hex is lit, tinted under the enemy's two-colour border, a deep violet line
   with the light violet's dashes crawling round it, tapped or not; where the pack attacks from that hex this turn (a pusher striking the wall, a
@@ -2046,20 +2046,23 @@ a stat.
   will deal, back rank over front, a double-tap on a foe there opening that foe's codex in its
   place, BACK returning to it; a codex or a formation shuts on a tap outside it, with no CLOSE; a tap
   on one lands only once the double-tap window
-  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, its hex
-  bracketed from the touch until it does, so a double-tap never selects first; a tap on bare
-  ground lands at once. A pack shows no count on the map, in its readout or its plaque: its
+  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, nothing
+  drawn until it does (the marks drawn from the touch read as a twitch), so a double-tap never selects first; a tap on bare
+  ground lands at once. The machine in hand and the hex asked about wear corner marks that
+  breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
 - **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
-  it in the strip under the map, as the fight's holds read: a machine's hull as a gauge (its
+  it in the strip under the map, a small picture of the hex at its title (its ground in the
+  map's colour, what stands on it over it, a wreck's picture dimmed, a cache's chest), as the fight's holds read: a machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
   threat rating first ("A fight for three"), then its members (each foe type and its count),
   move, what it is doing, and when its whole way gets there as the field stands
   (at the wall, or catching what it comes for, this turn or in so many), and SEALED on the boss
   while its seal holds; the ground by
   its name (a wall by what it is): who crosses it, who wades it and who cannot, and whether
-  packs enter it. A refused order
-  says what stopped it there too.
+  packs enter it; a wreck by the machine it was, and that it holds the hex. A refused order
+  says what stopped it as a flash over the pack tapped: red words in a red outline with no
+  fill, briefly, then gone; the readout shows information and never a refusal.
 - **Orders**: ENGAGE opens one fight at a time: the first order's pack and every machine ordered
   onto it.
 - **A fight** is one pack: nothing joins it and it joins nothing; a hunter's
@@ -2214,8 +2217,12 @@ a stat.
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
   player is looking; then the map glides out to the whole field, the round's number stands
   mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge; the packs the tide sent this turn burst in where they landed,
+  ring riding the seam's edge; then the wall's strikes, each in turn: the map glides in on the
+  pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
+  loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
+  stands through the round until then); the packs the tide sent this turn burst in where they landed,
   still in view; and the map glides back to where the player was looking at the zoom they had.
+  The three gauges ease to their numbers, the stretch gained or lost lit until it settles.
   **A peak is shown** after it: the map glides in on each new tear, zoomed, as it bursts open,
   its painting growing round it, and back. Nothing on the screen takes
   a touch while the map plays one of these, and nothing skips it.
@@ -2340,7 +2347,9 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   offer not built). The first battle's offer is the fourth machine instead (The first battle,
   above).
 - **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
-  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the horde strikes the gate for up to six phases;
+  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
+  gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
+  integrity and 5 more a point of Convergence (placeholders), the strike falling off the gauge;
   the city falls at zero or holds wounded, keeping the salvage; no Favour.
 - **After a battle**: hull mends free; a destroyed hardpoint component is gone, a destroyed
   Integrated one rebuilt; a wreck sits out the next turn unless rushed (100 Favour). Fitting and

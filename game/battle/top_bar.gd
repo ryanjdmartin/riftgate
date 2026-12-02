@@ -18,6 +18,7 @@ extends Control
 ## says both. Drawn in screen space; reads the battle as it stands every frame.
 
 var battle: Battle
+var gate_only := false        # the loss display's: the gate's gauge alone, the whole width (BattleScreen._show_outcome)
 
 const GAP := 8.0          # between two gauges
 const PAD := 8.0          # a gauge's margin inside its plate
@@ -29,6 +30,88 @@ const FLASH_S := 1.6      # a gauge's flash, seconds
 var _flash: Dictionary = {}   # "gate" | "rift" | "fractures" -> seconds since it began
 var _t := 0.0
 
+## What the gauges draw, easing toward the battle's numbers (Ryan, 2 December: "The rupture and
+## rift meters also need to have animated increases with highlights when they rise", and the wall's
+## bar "flashes or something to show the damage being taken"): "gate", "pressure" and "meter" as
+## floats, each a stretch behind the number until it arrives, the stretch it is gaining or losing
+## drawn bright (rising) for RISE_S after. While the screen holds the bar (hold), the gate eases
+## only toward what the strikes shown so far have taken (strike), so the bar falls as each hit is
+## shown on the map and not as the engine resolves the turn; release lets it read the battle again.
+const EASE := 7.0          # the easing's rate: most of the way in about a third of a second
+const RISE_S := 0.9        # the highlight on a stretch just gained or lost, seconds
+var _shown: Dictionary = {}   # key -> the value drawn
+var _from: Dictionary = {}    # key -> the value the current move began from
+var _moved: Dictionary = {}   # key -> seconds since the shown value last moved
+var _held := false
+var _held_gate := 0
+
+
+## The numbers the gauges ease toward now.
+func targets() -> Dictionary:
+	if battle == null:
+		return {}
+	var f := battle.field
+	return {"gate": float(_held_gate if _held else f.gate_hp), "pressure": float(f.rift_pressure), "meter": float(battle.meter())}
+
+
+## What a gauge draws now.
+func shown(key: String) -> float:
+	return float(_shown.get(key, targets().get(key, 0.0)))
+
+
+## Whether a gauge is moving or just moved: its highlight shows.
+func rising(key: String) -> bool:
+	return _moved.has(key)
+
+
+## The gate's bar stands as it is while the round plays, however the engine has moved the gate.
+func hold() -> void:
+	if battle == null:
+		return
+	_held_gate = int(shown("gate"))
+	_held = true
+
+
+## A strike shown on the map: the bar falls by its hit, flashing.
+func strike(n: int) -> void:
+	_held_gate = maxi(0, _held_gate - n)
+	flash("gate")
+
+
+## The round shown: the bar reads the battle again.
+func release() -> void:
+	_held = false
+
+
+func _ease(delta: float) -> void:
+	var t := targets()
+	for k in t.keys():
+		var goal := float(t[k])
+		if not _shown.has(k):
+			_shown[k] = goal   # first sight: no animation
+			continue
+		var v := float(_shown[k])
+		if absf(v - goal) > 0.001:
+			if not _moved.has(k) or (_from.has(k) and signf(goal - v) != signf(goal - float(_from[k]))):
+				_from[k] = v   # a new move begins from here
+			var nv := lerpf(v, goal, 1.0 - exp(-EASE * delta))
+			if absf(nv - goal) < 0.02:
+				nv = goal
+			_shown[k] = nv
+			_moved[k] = 0.0
+		elif _moved.has(k):
+			_moved[k] = float(_moved[k]) + delta
+			if float(_moved[k]) > RISE_S:
+				_moved.erase(k)
+				_from.erase(k)
+
+
+## The highlight's strength on a gauge: whole while it moves, fading over RISE_S once it stands.
+func _rise_alpha(key: String) -> float:
+	if not _moved.has(key):
+		return 0.0
+	return 1.0 - clampf(float(_moved[key]) / RISE_S, 0.0, 1.0)
+
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -37,6 +120,7 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_ease(delta)
 	for k in _flash.keys():
 		_flash[k] = float(_flash[k]) + delta
 		if float(_flash[k]) > FLASH_S:
@@ -60,6 +144,9 @@ func gauge_rects() -> Array:
 func _draw() -> void:
 	if battle == null:
 		return
+	if gate_only:
+		_draw_gate(Rect2(Vector2.ZERO, size))
+		return
 	var rects := gauge_rects()
 	_draw_gate(rects[0])
 	_draw_rift(rects[1])
@@ -67,14 +154,25 @@ func _draw() -> void:
 
 
 ## The gate: its integrity as a fill with its scale, the HUD's light, the loss colour under a third.
+## The fill eases to the number it shows (shown; held through the round until each strike is
+## shown), the stretch being lost drawn in the loss colour while it falls and fading after.
 func _draw_gate(r: Rect2) -> void:
 	var f := battle.field
-	var frac := float(f.gate_hp) / maxf(1.0, float(f.gate_hp_max))
+	var top := maxf(1.0, float(f.gate_hp_max))
+	var now := shown("gate")
+	var frac := now / top
 	var col := Palette.HUD if frac > 0.34 else Palette.LOSS
-	var bar := _plate(r, col, "gate", "GATE", "%d/%d" % [f.gate_hp, f.gate_hp_max])
+	var bar := _plate(r, col, "gate", "GATE", "%d/%d" % [roundi(now), f.gate_hp_max])
 	draw_rect(bar, Color(col, 0.18))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(frac, 0.0, 1.0), bar.size.y)), col)
-	Hud.ticks(self, bar, f.gate_hp, f.gate_hp_max, col)
+	var a := _rise_alpha("gate")
+	if a > 0.0 and _from.has("gate"):
+		var from := clampf(float(_from["gate"]) / top, 0.0, 1.0)
+		var lo := minf(from, frac)
+		var hi := maxf(from, frac)
+		var lost := from > frac
+		draw_rect(Rect2(bar.position.x + bar.size.x * lo, bar.position.y, bar.size.x * (hi - lo), bar.size.y), Color(Palette.LOSS if lost else Color.WHITE, 0.9 * a))
+	Hud.ticks(self, bar, roundi(now), f.gate_hp_max, col)
 
 
 ## The rift: a box a turn of the beat, filled as Rift Pressure builds; when the last fills, it sends.
@@ -85,12 +183,16 @@ func _draw_rift(r: Rect2) -> void:
 	var col := Palette.ENEMY
 	var bar := _plate(r, col, "rift", "RIFT", "SPAWN IN %d" % left)
 	var bw := (bar.size.x - BOX_GAP * float(n - 1)) / float(n)
+	var now := shown("pressure")   # a box fills as the pressure eases up, the one filling lit white
+	var a := _rise_alpha("pressure")
 	for k in range(n):
 		var box := Rect2(bar.position.x + float(k) * (bw + BOX_GAP), bar.position.y, bw, bar.size.y)
-		if k < f.rift_pressure:
-			draw_rect(box, col)
-		else:
-			draw_rect(box, Color(col, 0.16))
+		var fill := clampf(now - float(k), 0.0, 1.0)
+		draw_rect(box, Color(col, 0.16))
+		if fill > 0.0:
+			var lit := a > 0.0 and k >= int(floor(minf(now, float(_from.get("pressure", now)))))
+			draw_rect(Rect2(box.position, Vector2(box.size.x * fill, box.size.y)), col.lerp(Color.WHITE, 0.8 * a) if lit else col)
+		if fill < 1.0:
 			draw_rect(box, Color(col, 0.8), false, 1.5)
 
 
@@ -107,9 +209,15 @@ func _draw_fractures(r: Rect2) -> void:
 	var last := maxi(1, int(thresholds[thresholds.size() - 1]))
 	var sealed := battle.is_sealed()
 	var bar := _plate(r, col, "fractures", "FRACTURES" if sealed else "THE RUPTURE", ("%d/%d" % [battle.fractures, thresholds.size()]) if sealed else "SEAL BROKEN")
-	var frac := clampf(float(battle.meter()) / float(last), 0.0, 1.0) if sealed else 1.0
+	var frac := clampf(shown("meter") / float(last), 0.0, 1.0) if sealed else 1.0
 	draw_rect(bar, Color(col, 0.18))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
+	var a := _rise_alpha("meter")
+	if sealed and a > 0.0 and _from.has("meter"):
+		# The stretch just gained, bright, fading as it settles.
+		var from := clampf(float(_from["meter"]) / float(last), 0.0, 1.0)
+		if frac > from:
+			draw_rect(Rect2(bar.position.x + bar.size.x * from, bar.position.y, bar.size.x * (frac - from), bar.size.y), Color(Color.WHITE, 0.9 * a))
 	for k in range(thresholds.size()):
 		var x := bar.position.x + bar.size.x * clampf(float(int(thresholds[k])) / float(last), 0.0, 1.0)
 		var earned := k < battle.fractures or not sealed

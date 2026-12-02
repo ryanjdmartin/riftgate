@@ -1292,6 +1292,14 @@ func roster(target: Unit = null) -> Dictionary:
 ## nothing joining (the long wall brief 3.4). The skirmish, or null when refused (not the player's turn, no fight
 ## there, nobody to commit).
 func attack(target: Unit, machines: Array) -> Skirmish:
+	if state != State.PLAN:
+		return null
+	# The planned moves have played by the time a fight opens (the screen plays them first), and
+	# a move played with no order standing ends its machine's action (take_plan), whoever opens
+	# the fight: the bot never called take_plan, so its machine that moved to a cache kept its
+	# action and fought the same turn, a fight the player cannot make (the battle screen audit,
+	# Bug 3; folded here 2 December).
+	take_plan()
 	var r := roster(target)
 	if r.is_empty():
 		return null
