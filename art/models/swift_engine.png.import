@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4nhpmy6of0u4"
-path="res://.godot/imported/needletail_glass.png-14028f2ba828251f5766a0061ced9c16.ctex"
+uid="uid://kjyi0nv2avjn"
+path="res://.godot/imported/swift_engine.png-cd0766783f8ac7a65bed47eb5f55b390.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4cffc5b768b5bb874aa2bc560ae1314e"
+"md5": "59b75d6982e1f763248d895e733aa5ba"
 }
 
 [deps]
 
-source_file="res://art/models/needletail_glass.png"
-dest_files=["res://.godot/imported/needletail_glass.png-14028f2ba828251f5766a0061ced9c16.ctex"]
+source_file="res://art/models/swift_engine.png"
+dest_files=["res://.godot/imported/swift_engine.png-cd0766783f8ac7a65bed47eb5f55b390.ctex"]
 
 [params]
 

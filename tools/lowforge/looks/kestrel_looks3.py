@@ -1,4 +1,4 @@
-"""Look tests for the Kestrel line's fourth round (Ryan, 27 October, on the third): the Needletail
+"""Look tests for the Kestrel line's fourth round (Ryan, 27 October, on the third): the Swift
 as the dart's diamond body with the lance's everything else; the jaeger less bird; the scissor
 remade as two pairs of swing wings, one sweeping back and one forward, no centre pivot; the Puffin
 on the boat with the side plates kept as variable wings and shield amplifiers; the Storm Petrel on
@@ -19,7 +19,7 @@ from models_low import (_beam, _blade_section, _case, _chine_section, _disc, _fi
 KT = "kestrel"
 
 
-# ---------------------------------------------------------------- the Needletail: the diamond and the lance
+# ---------------------------------------------------------------- the Swift: the diamond and the lance
 
 def _nt_nacelle(b, side, nx, ny, nz, r=4.0):
     with b.joint("nacelle_" + side, (nx, ny, nz), axis="pitch", limits=(-95.0, 22.0)):

@@ -75,6 +75,24 @@ func test_the_caches_lie_on_the_field_from_the_start_short_of_the_wall() -> void
 ## A cache's kind follows its depth (Ryan, 8 November): each kind's weight is read between its
 ## wall's-end and rift's-end values by the row, so a kind weighted nothing at the wall never lies in
 ## the nearest row, and over many battles the better kinds lie deeper.
+## A cache carries its kind from its seeding (the battle screen audit's Structure 2: the engine
+## rolled a kind and kept a tier, and the readers recovered the kind from the tier), and the kind
+## rides with it in a save; a cache from before reads by its tier still.
+func test_a_cache_carries_its_kind_and_a_save_keeps_it() -> void:
+	var b := _battle(3)
+	var db := ContentDB.load_default()
+	assert_true(b.field.caches.size() > 0, "caches to read")
+	for c in b.field.caches:
+		assert_true(db.loot.has(str(c["kind"])), "seeded with its kind: %s" % str(c["kind"]))
+		assert_eq(int(db.loot[str(c["kind"])]["tier"]), int(c["tier"]), "its tier its kind's")
+		assert_eq(Battlefield.cache_kind(c), str(c["kind"]), "read as it was seeded")
+	var b2 := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))   # through JSON, as a save goes
+	for i in range(b.field.caches.size()):
+		assert_eq(str(b2.field.caches[i]["kind"]), str(b.field.caches[i]["kind"]), "the kind rides with the save")
+	var old := {"id": 9, "tier": 2, "pos": Vector2i.ZERO}
+	assert_eq(Battlefield.cache_kind(old), db.loot_kind_of_tier(2), "a cache from before the kind rode with it reads by its tier")
+
+
 ## A cache may lie on any ground a walker can cross, a wade as much as the open (Ryan, 2 December:
 ## "it should be able to spawn on any traversible hex, not just open"), never on a wall hex.
 func test_a_cache_fits_any_ground_a_walker_crosses_and_no_wall() -> void:

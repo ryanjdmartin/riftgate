@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1668 tests, 414,212 checks, green on 4.8-beta4 (2 December, the screen work and the
-  wipe's one strike). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1672 tests, 414,273 checks, green on 4.8-beta4 (2 December, the audit's structure
+  passes). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -183,7 +183,14 @@ play line in the to-do's Ryan list.
   read off the inspected hex). A team wipe is one unopposed strike on the gate, a share of it and
   more a point of Convergence (placeholders), shown on the battle's loss display as the gate's
   gauge falling, in place of the six phases the horde walked against the empty field. The readout
-  carries a small picture of its hex at its title. Left of the audit: its structure passes.
+  carries a small picture of its hex at its title. The audit's structure passes followed the same
+  day, each with no behaviour change (the suite green, the campaign runner's report byte-identical:
+  `docs/measurements.md`): the engine answers what the screens computed (Structure 1), a cache
+  carries its kind (2), one row, one land test, one distance and one sentinel (3, in part), the
+  fight queries only ask (5), the boss's fight the roster's word (7, in part), the quick campaign
+  reading the campaign's rules (8), the campaign's spellings named (9, in part). Left, each its own
+  pass: the 3D map's geometry (4), the four Dijkstras, the tie-break schemes (10, a behaviour
+  change), the unused lists and the battle screens' strings as templates.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
   the game composes from a piece's numbers is a template (`content/templates.json`, read through
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
@@ -250,7 +257,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
    its decisions are rows and content. The locked pieces' footing first (the Skua's branch round
    with Ryan, the Clydesdale's two picks next), then the Swallowtail, the built but unfinished
-   (the Needletail, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
+   (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
    White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is
    grouped to match.
@@ -285,17 +292,19 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.710, the page's Version 542, from this
-  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.712 since, unpublished:
-  the Giant Sloth's name, and the text standard's row with the terminology pass out of section 12.
+  rows in the summary form its first row gives. Live at v0.713, the page's Version 543, from this
+  file at `2fcec43` (2 December): the next merge's BASE. The file is at v0.715 since, unpublished:
+  its date, the siege battery's retired brief's pointer, which a rename had bent, put back, and
+  the nickname row's pilot test (a genus name nobody says fails).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 386 (2 December), from main at `2e2c7e8`: the
-  Megatherium named whole, its rename to the Giant Sloth not yet on it; the Text tab 2071 slots.
+  from `tools/hangar_data.py`'s printed map. Version 388 (2 December), from main at `9b3e528`: the
+  Giant Sloth and the Swift under their names, with their models, rigs and renders; the Text tab
+  2075 slots.
   Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with

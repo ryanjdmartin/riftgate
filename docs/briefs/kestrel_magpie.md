@@ -20,7 +20,7 @@ From the Kestrel line's hub, retired 30 November (`git show 0031c913:docs/briefs
   Buzzard/storm Petrel medium space"); its tier open, and with the Puffin at tier two Kestrel's
   tier one is the Skua and the Storm Petrel alone (one of the two there makes 3-5-2, both 4-4-2).
 - A third Kestrel support parts by its shape from the Puffin, the Giant Petrel, the Storm
-  Petrel and the Needletail.
+  Petrel and the Swift.
 - One of the Magpie and the Owl is the chassis that orbits Exposed, by Claude's placing of his
   word: three locks set the mark and no Kestrel machine reads it.
 - The Syrinx Drone, the mimic's voice box, stays on the Lammergeier.
@@ -36,7 +36,7 @@ From the Kestrel line's hub, retired 30 November (`git show 0031c913:docs/briefs
 
 - Kestrel's supports already: the Puffin (shields grown by an ally's heat), the Giant Petrel
   (tempo: rerolls, an ally's action, Empowered), the Storm Petrel (the lure, its own regen)
-  and the Needletail (a free setup a round, Exposed). A third parts from all four by its shape
+  and the Swift (a free setup a round, Exposed). A third parts from all four by its shape
   (the overlap map's rule).
 - A support engine: support that runs every round off something the fight produces, not a
   burst.

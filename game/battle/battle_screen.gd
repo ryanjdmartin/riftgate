@@ -112,6 +112,8 @@ static var CACHE_DEBUG := OS.get_environment("RIFTGATE_CACHE_DEBUG") == "1"
 
 func setup(b: Battle) -> void:
 	battle = b
+	if PEAK_DEBUG:
+		b.field.rift_pressure_max = 1   # a peak every enemy turn; the step a peak takes off the interval is zero, so once is for good
 	if CACHE_DEBUG and b.field.phase == 0:
 		_debug_caches(b)
 	if Map3D.WRECK_DEBUG and b.field.phase == 0:
@@ -508,8 +510,6 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	var f := battle.field
-	if PEAK_DEBUG:
-		f.rift_pressure_max = 1
 	var planning := battle.state == Battle.State.PLAN
 	var playing := _map.is_blocking()   # a machine's own move plays under the player's hands (BattleMapView.is_blocking)
 	_top.queue_redraw()   # the gate, the rift's spawn and the Fractures, read off the battle
@@ -662,7 +662,7 @@ func _on_hex_tapped(h: Vector2i) -> void:
 	# no longer need to show their bars, nor be selectable"): a tap there lets go of what was held,
 	# as any structure's does, and their numbers are the top bar's.
 	var was_inspected := _map.inspected == h
-	_map.inspected = Vector2i(-9999, -9999)
+	_map.inspected = Battlefield.NO_HEX
 	if sel != null:
 		_tap_in_hand(sel, h, u)
 		return
@@ -897,7 +897,7 @@ func pack_lines(u: Unit) -> Array:
 		return lines
 	var out: Array = [_title(u.display_name, Templates.say("map.boss")), _squad_line(u)]
 	var stats: Array[String] = []
-	if int(db.foes.get(BattleMapView.foe_sprite_id(u), {}).get("size", 1)) >= 2:
+	if db.is_massive(BattleMapView.foe_sprite_id(u)):
 		stats.append(Templates.say("map.massive"))
 	if not stats.is_empty():
 		out.append(_words(stats))
@@ -908,7 +908,7 @@ func pack_lines(u: Unit) -> Array:
 ## A pack's threat rating, the first line after its name (the long wall brief 3.7): the machines
 ## it is intended for, as a readout says it (Ryan, 1 December: "Threat Level: 3").
 static func _squad_line(u: Unit) -> Dictionary:
-	return _readout(Templates.say("map.threat", {"n": clampi(u.squad, 1, 4)}))
+	return _readout(Templates.say("map.threat", {"n": u.squad}))   # clamped once, as content loads it
 
 
 ## What a pack is doing (the two behaviours, bible section 5): its target, the label in bold as
@@ -937,7 +937,7 @@ func _behaviour_line(u: Unit) -> Dictionary:
 func _way_line(u: Unit, w: Battlefield.Walk) -> Dictionary:
 	if w == null or w.route.is_empty():
 		return {}
-	var turns := 1 if w.path.size() >= w.route.size() else battle.field.turn_ends(u, w).size() + 1
+	var turns := battle.field.turns_of(u, w)
 	if w.prey != 0:
 		var prey := battle.field.unit_by_id(w.prey)
 		if not battle.field.catches_at(u, w.route[w.route.size() - 1], prey):
@@ -996,8 +996,8 @@ static func ground_lines(t: int, word: String = "") -> Array:
 			continue
 		for way in pair[1]:
 			names.append(str(db.vocabulary.get(way, {}).get("name", EntryReadout.capital(way))))
-	var packs := _crossing(t, [])
-	var winged := _crossing(t, ["winged"])
+	var packs := BattleMap.crossing_of(t, [])
+	var winged := BattleMap.crossing_of(t, ["winged"])
 	(by_word[packs] as Array).append(Templates.say("map.packs"))
 	if winged != packs:
 		(by_word[winged] as Array).append(Templates.say("map.winged_packs"))
@@ -1008,19 +1008,11 @@ static func ground_lines(t: int, word: String = "") -> Array:
 	return out
 
 
-## How a pack with these traits meets the ground, in the crossing table's words (as
-## BattleMap.ground_ways reads a Frame's way).
-static func _crossing(t: int, traits: Array) -> String:
-	var c := BattleMap.step_cost(t, traits)
-	return "wall" if c == BattleMap.WALL else ("wade" if c == BattleMap.WADE else "cross")
-
-
 ## A cache's readout (the bible's loot row: "A tap shows its kind and likely contents, never the
 ## contents"): its kind and what such a kind holds, by its numbers.
 static func cache_lines(_f: Battlefield, c: Dictionary) -> Array:
 	var db := ContentDB.load_default()
-	var t := int(c.get("tier", 1))
-	var kind := db.loot_kind_of_tier(t)
+	var kind := Battlefield.cache_kind(c)
 	var e: Dictionary = db.loot.get(kind, {})
 	var out: Array = [_title(str(e.get("name", kind)), Templates.say("map.cache"))]
 	var sv: Array = e.get("salvage", [0, 0])
@@ -1042,7 +1034,7 @@ static func cache_lines(_f: Battlefield, c: Dictionary) -> Array:
 func _dismiss_readout() -> void:
 	_details.visible = false
 	_select(null)
-	_map.inspected = Vector2i(-9999, -9999)
+	_map.inspected = Battlefield.NO_HEX
 	_refresh()
 
 
@@ -1165,7 +1157,7 @@ func _on_formation_foe(fid: String) -> void:
 static func cache_codex(c: Dictionary) -> Dictionary:
 	var db := ContentDB.load_default()
 	var t := int(c.get("tier", 1))
-	var kind := db.loot_kind_of_tier(t)
+	var kind := Battlefield.cache_kind(c)
 	var e: Dictionary = db.loot.get(kind, {})
 	var sv: Array = e.get("salvage", [0, 0])
 	var items: Array = [["salvage", "%d-%d" % [int(sv[0]), int(sv[1])]]]
@@ -1258,9 +1250,6 @@ func _on_end_turn() -> void:
 		return   # a second press while the walk plays would end the next turn over it
 	_select(null)
 	_details.visible = false
-	var starts: Dictionary = {}
-	for sq in battle.field.packs():
-		starts[sq.id] = sq.pos
 	Sound.play("resolve")
 	# Jenny on the turn's orders: every machine committed (moved or fought), or some.
 	var committed := 0
@@ -1273,22 +1262,20 @@ func _on_end_turn() -> void:
 			committed += 1
 	if committed > 0:
 		Sound.say("resolve_all" if committed == free else "resolve_move")
-	var gate_before := battle.field.gate_hp
 	var plan := battle.take_plan()   # the machines' planned moves play first, then the packs walk
 	_map.hold_peak()   # the seam and the tears stand as they were until the round and the peak are shown (_play_round, _after_step)
 	_top.hold()   # the gate's gauge stands until each strike is shown (_on_wall_struck), then reads the battle (_after_step)
 	var walks := battle.end_turn()
-	_gate_struck = battle.field.gate_hp < gate_before
+	# What the turn did is the engine's word (Battle.last_turn), not the screen's diff of the field.
+	var starts: Dictionary = battle.last_turn.get("starts", {})
+	var sent: Array = battle.last_turn.get("sent", [])
+	var strikes: Array = battle.last_turn.get("strikes", [])
+	_gate_struck = bool(battle.last_turn.get("struck", false))
 	_strikes_shown = 0
 	_spawned = battle.last_spawned
-	var strikes := strikes_of(battle.field, walks)
 	# The packs' walks, each from where it stood, and the packs the tide sent this turn, unseen
 	# until the round shows them.
 	var pack_moves: Array = []
-	var sent: Array = []
-	for sq in battle.field.packs():
-		if not starts.has(sq.id):
-			sent.append(sq)
 	for sid in walks.keys():
 		var w: Battlefield.Walk = walks[sid]
 		if starts.has(sid) and not w.path.is_empty():
@@ -1299,26 +1286,6 @@ func _on_end_turn() -> void:
 	for sq in sent:
 		_map.hold_spawn(sq)
 	_play_plan(plan, [], func() -> void: _play_round(pack_moves, sent, strikes))
-
-
-## The wall's strikes this enemy turn, for the round's showing (BattleMapView.play_round): each
-## pack whose walk strikes, its hit (Battlefield.strike_of, by its rating as a fight has worn it)
-## and the wall hex nearest where it stands, in field order.
-static func strikes_of(f: Battlefield, walks: Dictionary) -> Array:
-	var out: Array = []
-	var wall: Array = f.map.gate_hexes + f.map.wall_hexes
-	for sq in f.packs():
-		if not walks.has(sq.id):
-			continue
-		var w: Battlefield.Walk = walks[sq.id]
-		if not w.strikes or wall.is_empty():
-			continue
-		var at: Vector2i = wall[0]
-		for h in wall:
-			if Hex.distance(h, w.end) < Hex.distance(at, w.end):
-				at = h
-		out.append({"id": sq.id, "hit": Battlefield.strike_of(sq), "at": at, "from": w.end})
-	return out
 
 
 ## A strike shown on the map: its sound, and the gate's gauge falls by it, flashing.
@@ -1605,7 +1572,7 @@ func _fight_preview() -> Dictionary:
 			var team: Array = _ordered_onto(r["targets"])
 			if not team.has(_draft_unit):
 				team.append(_draft_unit)
-			r["committed"] = (r["eligible"] as Array).duplicate() if bool(r.get("all_in", false)) else team   # the boss's fight takes every machine
+			r["committed"] = battle.committed_in(r, team)   # the boss's fight takes every machine
 			return r
 	var f := battle.next_fight()
 	if not f.is_empty():
@@ -1620,7 +1587,7 @@ func _fight_preview() -> Dictionary:
 	if looked != null:
 		var r := battle.roster(looked)
 		if not r.is_empty():
-			r["committed"] = (r["eligible"] as Array).duplicate() if bool(r.get("all_in", false)) else _ordered_onto(r["targets"])
+			r["committed"] = battle.committed_in(r, _ordered_onto(r["targets"]))
 			r["inspect"] = true   # its own ring shows, lit, in place of where a machine must stand
 			return r
 	return {}
@@ -1698,17 +1665,10 @@ func _engage() -> void:
 	var r := battle.roster(f["target"])
 	if r.is_empty():
 		return
-	var group: Array = []
-	group.append_array(r["targets"])
-	group.append_array(r["joins"])
-	if r["pinned"] != null:
-		group.append(r["pinned"])
-	for m in f["machines"]:
-		if not group.has(m):
-			group.append(m)
+	var group := battle.fight_group(r, f["machines"])   # the fight's units as the engine seats them (attack)
 	_select(null)
 	_details.visible = false
-	_map.inspected = Vector2i(-9999, -9999)
+	_map.inspected = Battlefield.NO_HEX
 	# The planned moves play first, and the fight opens once they have (Ryan, 25 October); the
 	# boss's fight takes every machine wherever it stands and ends the battle, so nothing moves
 	# first and the reveal plays at once ("just go right into the boss animation").

@@ -3,7 +3,7 @@
 names in content now, as the hangar's Names tab checked one until it retired (20 November;
 docs/naming.md is the reference of the kinds of names each maker wants).
 
-    python3 tools/check_name.py Puffin "Drill Sergeant" Dunkleosteus   # a verdict a name
+    python3 tools/check_name.py Puffin "Drill Sergeant" Aurochs        # a verdict a name
     python3 tools/check_name.py --all "Grey Wolf"                       # every shared word, not the first three
     python3 tools/check_name.py --strict "Timber Wolf"                  # exit 1 when a name is taken
 

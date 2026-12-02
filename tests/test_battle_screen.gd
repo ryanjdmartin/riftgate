@@ -753,7 +753,7 @@ func test_the_gauges_ease_and_the_gate_falls_as_each_strike_is_shown() -> void:
 	w.strikes = true
 	var quiet := Battlefield.Walk.new()
 	quiet.end = b.field.packs()[1].pos
-	var strikes := BattleScreen.strikes_of(b.field, {sq.id: w, b.field.packs()[1].id: quiet})
+	var strikes := b.field.strikes_of({sq.id: w, b.field.packs()[1].id: quiet})
 	assert_eq(strikes.size(), 1, "the striker alone")
 	assert_eq(int(strikes[0]["id"]), sq.id, "by id")
 	assert_eq(int(strikes[0]["hit"]), Battlefield.strike_of(sq), "its hit as the engine deals it")

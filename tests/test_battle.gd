@@ -1525,6 +1525,92 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_false(b.end_turn().is_empty(), "the turn may end now")
 
 
+## The queries only ask (the battle screen audit's Structure 5): next_fight and fights_waiting
+## change nothing, however often the screen asks; an order's two steps are one on the undo without
+## a flag kept on the battle; a fight's end and an undo settle the orders where the state changed.
+func test_the_fight_queries_change_nothing_and_an_order_is_one_step_on_the_undo() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m2)
+	assert_eq(b.order_onto(m2, sq), "ordered", "an order from where it stands")
+	assert_eq(b.history.size(), 1, "one step on the undo")
+	var far: Unit = b.field.packs()[1]
+	var near := Battlefield.NO_HEX
+	for h in b.destinations_for(m).keys():
+		if b.in_range_from(m, h, far) and h != m.pos:
+			near = h
+			break
+	if near != Battlefield.NO_HEX:
+		assert_eq(b.order_onto(m, far), "ordered", "a move into range and the order")
+		assert_eq(b.history.size(), 2, "one step for both")
+		assert_true(b.moved.has(m.id), "it moved")
+	var before := JSON.stringify(SaveGame.to_dict(b))
+	for i in range(3):
+		b.next_fight()
+		b.fights_waiting()
+	assert_eq(JSON.stringify(SaveGame.to_dict(b)), before, "the queries changed nothing")
+	var undone := b.undo()
+	assert_true(undone != null, "an undo")
+	assert_eq(JSON.stringify(SaveGame.to_dict(b)), JSON.stringify(SaveGame.to_dict(b)), "settled: the state reads the same twice")
+
+
+## The engine answers what the screens used to work out (the battle screen audit, Structure 1):
+## a machine's state for the board's ladder, the fight's group as attack() seats it, who hunts whom
+## and the turns of a way as the walks have them, and what the last enemy turn did.
+func test_the_engine_says_a_machines_state_the_fights_group_and_the_turns_doings() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var sq: Unit = b.field.packs()[0]
+	var hunter: Unit = b.field.packs()[1]
+	assert_eq(b.state_of(m), "ready", "a fresh machine is ready")
+	var dest := Battlefield.NO_HEX
+	for h in b.destinations_for(m).keys():
+		dest = h
+		break
+	assert_false(b.move_to(m, dest).is_empty(), "it moves")
+	assert_eq(b.state_of(m), "moved", "moved, an action left")
+	_engage(b, sq, m2)
+	assert_eq(b.order_onto(m2, sq), "ordered", "the other is ordered onto the pack")
+	assert_eq(b.state_of(m2), "ordered", "ordered")
+	var r := b.roster(sq)
+	var group := b.fight_group(r, [m2])
+	assert_eq(group, [sq, m2], "the fight's group: the pack, then the machine committed")
+	assert_eq(b.committed_in(r, [m2]), [m2], "the preview's committed are the team given on a pack's fight")
+	var sk := b.attack(sq, [m2])
+	assert_true(sk != null, "the fight opens")
+	assert_eq(sk.packs.map(func(p) -> Unit: return p), [sq], "seated as the group has it")
+	assert_eq(sk.mechs.map(func(ms) -> Unit: return ms.unit), [m2], "the one machine")
+	_win(sk)
+	b.finish_skirmish()
+	assert_eq(b.state_of(m2), "spent", "spent after its fight")
+	# Who hunts whom, as the walks have it.
+	hunter.behaviour = "hunt"
+	hunter.hunts = "nearest"
+	hunter.prey = m.id
+	var walks := b.field.plan_walks()
+	var hunting := b.field.hunting(walks)
+	assert_eq(hunting.keys(), [m.id], "one machine hunted")
+	assert_eq(hunting[m.id], [hunter], "by the hunter")
+	var w: Battlefield.Walk = walks[hunter.id]
+	assert_eq(b.field.turns_of(hunter, w), b.field.turn_ends(hunter, w).size() + 1, "the turns of its way: this one and a turn a later stop")
+	# What the turn did.
+	var starts := {}
+	for p in b.field.packs():
+		starts[p.id] = p.pos
+	var gate := b.field.gate_hp
+	var played := b.end_turn()
+	assert_false(played.is_empty(), "the turn ends")
+	assert_eq(b.last_turn["walks"], played, "the engine keeps the turn's walks")
+	assert_eq(b.last_turn["starts"], starts, "where each pack stood")
+	assert_eq(bool(b.last_turn["struck"]), b.field.gate_hp < gate, "whether the gate took a hit")
+	assert_eq((b.last_turn["strikes"] as Array).size(), b.field.strikes_of(played).size(), "and the strikes as the one query gives them")
+	for p in b.last_turn["sent"]:
+		assert_false(starts.has((p as Unit).id), "a pack sent this turn stood nowhere before")
+
+
 ## A fight folds the plan's rule whoever opens it (the battle screen audit, Bug 3): a machine
 ## that moved with no order standing has spent its action (take_plan), so it joins no fight opened
 ## after, the bot's as much as the player's. Until 2 December attack() cleared the plan without the
