@@ -1,6 +1,6 @@
 extends TestCase
 
-## The siege battery's engines (Ryan's calls of 29 and 30 November), on a synthetic passive and gun:
+## The Megatherium's engines (Ryan's calls of 29 and 30 November), on a synthetic passive and gun:
 ## Power from every roll of its own die and every buff it gains, once a grant whatever its stacks, a
 ## store of two Charges, a Charge its step; a piece whose form is the level of the Charges its store
 ## holds, every one spent as it is used, the Power toward the next kept; the lights, aimed at any slot,
@@ -20,10 +20,10 @@ const FILL := {"id": "test_fill", "name": "Test Fill", "description": "", "effec
 
 ## The gun as content writes one: the Penetrate shot, Disrupt and Sap at one Charge, the lights at two.
 func _gun() -> Face:
-	var f := Face.from_dict({"kind": "attack", "reach": "direct", "power": 5, "keywords": ["penetrate"], "penetrate": 3, "heat": 4,
+	var f := Face.from_dict({"form_name": "Test Flash", "kind": "attack", "reach": "direct", "power": 5, "keywords": ["penetrate"], "penetrate": 3, "heat": 4,
 		"level_store": "power", "levels": [
-			{"kind": "attack", "reach": "direct", "power": 4, "keywords": ["disrupt", "sap"], "sap": 2, "heat": 4},
-			{"kind": "attack", "reach": "indirect", "power": 6, "keywords": ["cleave", "penetrate", "aftershock"], "cleave": 2, "penetrate": 2, "aftershock": 1, "heat": 8, "lights": true}]})
+			{"form_name": "Test Slug", "kind": "attack", "reach": "direct", "power": 4, "keywords": ["disrupt", "sap"], "sap": 2, "heat": 4},
+			{"form_name": "Test Burst", "kind": "attack", "reach": "indirect", "power": 6, "keywords": ["cleave", "penetrate", "aftershock"], "cleave": 2, "penetrate": 2, "aftershock": 1, "heat": 8, "lights": true}]})
 	f.component = "test_gun"
 	f.fixed = true
 	return f
@@ -179,6 +179,24 @@ func test_a_use_spends_every_charge_and_keeps_the_power_toward_the_next() -> voi
 	assert_true(_use(sk, 0, 0, foe), "the gun at no Charge, a Power short of one")
 	assert_eq(_power(sk), _step() - 1, "the Penetrate shot spends nothing")
 	assert_true(foe.hp < hp, "and hits")
+
+
+## Ryan, 2 December: "Gamma burst is salvo, tritium slug for the concussion, neutron flash for the
+## basic". Each form is named, and the die's title and the log say the form in use.
+func test_each_form_wears_its_own_name_on_the_die_and_in_the_log() -> void:
+	var sk := _fight([_battery()], [_foe()])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	var db := ContentDB.load_default()
+	_set_power(sk, 0)
+	assert_eq(EntryReadout.entry_name(sk.spend_face(ms), db), "Test Flash", "no Charge: the piece's own form, by its name")
+	_set_power(sk, _step())
+	assert_eq(EntryReadout.entry_name(sk.spend_face(ms), db), "Test Slug", "one Charge: its form's name")
+	_set_power(sk, 2 * _step())
+	var two := sk.entry_in_use(ms, sk.spend_face(ms), null)
+	assert_eq(EntryReadout.entry_name(two, db), "Test Burst", "two Charges, the entry as its machine makes it: its form's name")
+	assert_eq(Skirmish.entry_word(ms.unit, two), "Test Burst", "and the log says the form it fired")
+	assert_eq(Face.from_dict(two.to_dict()).form_name, "Test Burst", "a form's name rides a save")
 
 
 # ---------------------------------------------------------------- the lights

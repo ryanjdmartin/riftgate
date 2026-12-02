@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo6qpwxdt1n52"
-path="res://.godot/imported/siege_battery_engine.png-9d7c083140348dda3289c6afed1bd412.ctex"
+uid="uid://n5rr20hig2mg"
+path="res://.godot/imported/megatherium_stripe.png-581709afe0df334b8fbf4f85320fa9b2.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b97f26469d97235571afbeee4b6119cd"
+"md5": "af19aba3455e78dd6b11f73fbc621d9d"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_engine.png"
-dest_files=["res://.godot/imported/siege_battery_engine.png-9d7c083140348dda3289c6afed1bd412.ctex"]
+source_file="res://art/models/megatherium_stripe.png"
+dest_files=["res://.godot/imported/megatherium_stripe.png-581709afe0df334b8fbf4f85320fa9b2.ctex"]
 
 [params]
 

@@ -1,7 +1,7 @@
 class_name LightsLayer
 extends Control
 
-## The siege battery's lights over the enemy's slots (Ryan, 30 November: "It fires all 4 cannons at full
+## The Megatherium's lights over the enemy's slots (Ryan, 30 November: "It fires all 4 cannons at full
 ## power, which create a series of glowing lights in a pattern over the enemy ranks (like in a Gundam
 ## anime) ... At the end of the round, the lights explode"):
 ## - standing, from the use until the round ends: each light a star of its own over its slot, a soft

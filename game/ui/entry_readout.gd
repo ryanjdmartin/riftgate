@@ -1005,9 +1005,12 @@ static func turn_line(next: Face, place: int, db: ContentDB) -> Dictionary:
 	return marked(text_line("effect", Templates.say("hold.turns_to", {"place": Hud.roman(place), "name": named}), "rule"), [passive_mark(str(shown[0]), shown[1], shown[2])])
 
 
-## An entry's name as its machine shows it: the name a branch's step gives its piece (the line
-## frame's Aile Blitzer), else its component's.
+## An entry's name as its machine shows it: the form in use where its piece has named forms (the
+## Megatherium's Neutron Flash, Tritium Slug and Gamma Burst), else the name a branch's step gives
+## its piece (the line frame's Aile Blitzer), else its component's.
 static func entry_name(f: Face, db: ContentDB) -> String:
+	if not f.form_name.is_empty():
+		return f.form_name
 	return f.renamed if not f.renamed.is_empty() else db.component_name(f.component)
 
 

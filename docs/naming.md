@@ -21,7 +21,9 @@ the names in content now, and the reserved names it shares a word with.
 
 A maker's builds and names are its identity, a lean and never an exclusion (`CLAUDE.md`; the
 bible's makers table, section 7): a piece is designed from its fantasy, and a word may cross
-makers by its meanings.
+makers by its meanings. A maker's voice is for its own messages to the player alone (the
+Sponsorship notice, an acknowledgement, an offer); a codex and a flavour are in Ryan's voice,
+whoever made the piece (1 December: "Codex entries and flavour are in my voice").
 
 ### Minerva Heavy Works
 
@@ -94,14 +96,29 @@ makers by its meanings.
 - **Names:** The makers' vocabularies are guidelines, not claims (Ryan, 6 October; the bible's
   section 7). General words such as cannon, missile and laser belong to no maker, and a word may
   cross makers by its meanings (an Aphelion ion cannon; a Kestrel part ionizing something by
-  speed). Minerva hits hard and low-tech: hurl, slam, smash, ram, launcher, flinger, hammer.
-  Kestrel is propulsion and aerodynamics: booster, impeller, diffuser, mach, slipstream, wake,
-  thrust. W&S is a plain military term beside something a little stupid or from the wrong period:
-  carbine, gatling, howitzer, phalanx, repeater, flak. Aphelion is the physics and maths nonsense:
-  entropy, subspace, solenoid, inducer, phase, neutrino, array, wormhole. The Arsenal is medieval
-  and slightly occult, twisting the others' words: halberd, cleaver, talon, hellfire, hoarfrost,
-  dimensional, arbalest. The pseudo-tech may contradict itself on purpose: a Polarity Projector, a
-  Backwash Ionizer.
+  speed). Each maker's science is its own register, from the hardest to the loosest (Ryan, 2
+  December: "I've rethought how the tech scales like up, as our designs came together. The Polar
+  Bear launching [Cryo] kind of started it"):
+  - **Aphelion**, the hardest science: improbable things from theoretical physics weaponized, or
+    physics words slammed together so they sound plausible (his: "Paradox is a great example. So is
+    anything quantum, subatomic particles, space-time related, black holes"): entropy, subspace,
+    solenoid, inducer, phase, neutrino, array, wormhole.
+  - **Minerva**, less hard, more improbable, still grounded: known things weaponized in improbable
+    ways, and whatever the science, it hits hard (his: "a Minerva energy weapon would Impact the
+    target, punching through by physical force instead of precision or sophistication. It's the
+    meathead version of hard science"). Brute force, never low-tech (the Inertia Drill, the
+    Polarity Inversion Field, the Supersonic Spike Tether); its words hit hard: hurl, slam, smash,
+    ram, launcher, flinger, hammer.
+  - **Kestrel**, more fantastical, how cool it sounds before how real it is; precision and speed
+    where Minerva is brute force: booster, impeller, diffuser, mach, slipstream, wake, thrust.
+  - **Wainwright & Sutler**, the loosest science: the unconventional, things that make no sense
+    together, a military twist that makes them cohere (his: "Not silly, but tongue planted in
+    cheek"): carbine, gatling, howitzer, phalanx, repeater, flak.
+  - **The Arsenal**, lower tech and the occult, plausible, brutal and medieval, yet able to compete
+    in a future-tech world, so never so low-tech it sounds implausible; it twists the others' words:
+    halberd, cleaver, talon, hellfire, hoarfrost, dimensional, arbalest.
+
+  The pseudo-tech may contradict itself on purpose: a Polarity Projector, a Backwash Ionizer.
 - **Avoid:** The reserved lists are machines, not weapons, so a clash here is a softer signal.
   Mind the over-words: the Overcharge Coil and the Overclocked Railgun are plenty.
 
@@ -173,9 +190,12 @@ Each a lean, as the builds above are.
 
 ### Component names
 
-Each maker's vocabulary is a guideline, never a claim: Minerva blunt, Kestrel air and speed,
-Wainwright & Sutler plain military beside something silly, Aphelion physics nonsense, the Arsenal
-medieval and occult, sanctified on the face and sinister on reflection. General words (cannon,
+Each maker's vocabulary is a guideline, never a claim, and its science a register (Ryan, 2
+December): Aphelion the hardest, theoretical physics weaponized; Minerva known science made to hit
+hard, "the meathead version of hard science"; Kestrel how cool it sounds, precision and speed;
+Wainwright & Sutler the loosest, odd pairings with a military twist, tongue in cheek; the Arsenal
+lower tech and the occult, brutal and medieval but able to compete, sanctified on the face and
+sinister on reflection. General words (cannon,
 laser) belong to no maker, a word may cross makers by its meanings, and the Components section
 above holds the maker-free names and lists each maker's register. A name is equipment, never an
 ability; a passive names a piece of machinery or a part of the chassis that does the thing; the

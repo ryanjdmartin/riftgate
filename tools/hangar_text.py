@@ -16,8 +16,9 @@ wrote it, the corpus a session copies its style from) or accepted ("ok": a sessi
 passed as it stands); a slot the ledger does not name is a draft. A signature keeps the text
 as signed and the mechanics it described, so a slot reads as moved when a session changed his
 words, and as stale when the numbers or the rule under them changed and the words did not.
-docs/voice.md is the ledger's "ryan" texts laid out by kind and by voice, for a session to
-read before it drafts anything shown.
+docs/voice.md is the ledger's "ryan" texts laid out by kind, for a session to read before it
+drafts anything shown: shown text is in Ryan's voice whoever made the piece (1 December: "Codex
+entries and flavour are in my voice"); a maker's voice is for that maker's own messages alone.
 
 His work on the page waits in the artifact's database (collection "text", one document a
 slot: a new text, a mark, a note; the Text tab's, and a Chassis sheet's codex and flavour, which
@@ -52,7 +53,7 @@ KINDS = [
      "what": "A term's entry: the rule as the player reads it.",
      "where": "The tip a tap on the term opens over any text, and a status chip's meaning. The keywords list in the pause menu holds the shared ones: a piece's own term, a boss's, a family's and a spoiler stay out (the vocabulary's glossary, since 30 November), and a keyword that lays a status wears its name and is merged into its entry, its line on top."},
     {"id": "chassis_codex", "label": "Chassis codex", "group": "maker",
-     "what": "A machine's history, in its maker's voice.",
+     "what": "A machine's history, in Ryan's voice.",
      "where": "The codex (a double-tap on a machine), under its name and designation."},
     {"id": "chassis_flavour", "label": "Chassis flavour", "group": "maker",
      "what": "An in-world quote about the machine.",
@@ -129,10 +130,10 @@ def template_kind(tid):
 # What the page says it does not carry, so the gap is seen and not guessed at.
 NOT_LISTED = [
     "An entry's own name (a machine, a component, a foe, a term): a rename moves ids, models and records, so it is asked for in chat (docs/naming.md says what each maker's names are like; tools/check_name.py checks one).",
-    "Words the code still composes in its own: the charged forms' compact lines (the Swallowtail's and the gunship's components, \"a muster: shield to its maximum\"), waiting on those machines' design sessions; a status's and a reach's name are the vocabulary's since 1 December (Effects.status_name, Face.reach_word), the engine's own Swallowing alone named in the code.",
+    "Words the code composes on its own: none a screen shows since 1 December (the compact line, the chips, the map's readout and the log are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone.",
     "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
-    "A maker's style and voice (content/chassis.json's makers): the guide each row shows above its group, never drawn in the game.",
+    "A maker's voice (content/chassis.json's makers, design.voice): the brief for that maker's own messages to the player, the Sponsorship notice, an acknowledgement or an offer, none drawn yet; codex and flavour are in Ryan's voice whoever made the piece (1 December: \"Codex entries and flavour are in my voice\").",
 ]
 
 # Every string an entry may hold at its top level that is no shown text: ids, enums and names.
@@ -141,7 +142,7 @@ NOT_LISTED = [
 OTHER_KEYS = {
     "vocabulary.entries": {"id", "category", "name", "status", "glossary"},   # glossary: false, or the id of the status a keyword is listed with (30 November), never shown
     "chassis.entries": {"id", "name", "maker", "size", "status"},
-    "chassis.makers": {"id", "name", "style", "voice", "sponsorship"},
+    "chassis.makers": {"id", "name", "sponsorship", "capital"},   # its style and voice are internal, under design
     "components.entries": {"id", "name", "maker", "shape", "sound", "status"},
     "modules.entries": {"id", "name", "maker", "status"},   # status: planned, back in design and undealt (30 November)
     "foes.entries": {"id", "name", "faction", "rank", "promotes", "guard", "role"},   # role: a pusher's, a hunter's or a flanker's (10 November), read by the validator and never shown
@@ -279,11 +280,11 @@ def content_slots():
     cat_names = {c: c.replace("_", " ") for c in docs["vocabulary"].get("categories", [])}
     groups = {}
     for m in makers.values():
-        groups["maker:" + m["id"]] = {"label": m["name"], "voice": m.get("voice", ""), "style": m.get("style", "")}
+        groups["maker:" + m["id"]] = {"label": m["name"], "style": m.get("design", {}).get("style", "")}   # its voice (design.voice) is its own messages', not the codex's (Ryan, 1 December)
     for d in domains.values():
-        groups["domain:" + d["id"]] = {"label": d["name"], "voice": "", "style": d.get("design", {}).get("fantasy", "")}
+        groups["domain:" + d["id"]] = {"label": d["name"], "style": d.get("design", {}).get("fantasy", "")}
     for c, label in cat_names.items():
-        groups["category:" + c] = {"label": label[:1].upper() + label[1:], "voice": "", "style": ""}
+        groups["category:" + c] = {"label": label[:1].upper() + label[1:], "style": ""}
 
     def add(key, entry, path, kind, text, name, group, **more):
         if not isinstance(text, str):
@@ -389,6 +390,16 @@ def content_slots():
             facts=facts, pitch=pitch, mech=canon({"face": e.get("face"), "passive": (e.get("passive") or {}).get("effects") if isinstance(e.get("passive"), dict) else None}))
         add("components.entries", e["id"], "flavour", "component_flavour", e.get("flavour", ""), e["name"], g, shown=False,
             why="no screen draws a component's flavour yet: the die's readout shows its codex alone", facts=facts, pitch=pitch)
+        face = e.get("face") if isinstance(e.get("face"), dict) else {}
+        # a piece's named forms (the Megatherium's shots by their Charges, 2 December): each the
+        # die's title while it is the form in use, the piece's own at no Charge
+        if "form_name" in face:
+            add("components.entries", e["id"], "face.form_name", "title", face.get("form_name", ""), e["name"], g, shown=shown, why=why,
+                sub="form at no Charge", facts=face_words(face))
+        for i, lv in enumerate(face.get("levels") or []):
+            if isinstance(lv, dict) and "form_name" in lv:
+                add("components.entries", e["id"], "face.levels.%d.form_name" % i, "title", lv.get("form_name", ""), e["name"], g, shown=shown,
+                    why=why, sub="form at %d Charge%s" % (i + 1, "" if i == 0 else "s"), facts=face_words(lv))
         passive_slots("components.entries", e, g, shown, why, e["name"])
 
     # Modules.
@@ -558,7 +569,36 @@ def template_drawn(problems):
 
 
 # The words CLAUDE.md keeps out of shown text, and what a line may hold in braces.
-def lints(s, planned_terms):
+# The kinds the text standard governs (docs/text_standard.md: gameplay text): the tips, the rules
+# and every word a screen composes, never a codex's prose, a quote or a name.
+GAMEPLAY = {"term", "passive", "upgrade", "module_text", "foe_move", "die_rule", "die_words", "hold_words",
+            "chip_words", "map_words", "log_words", "intent_words"}
+# Words the standard retires (its rules 1, 4, 5, 13, 21, 22, 29 and 39), each with what it says.
+RETIRED = [
+    (r"\b(?:foes?|foe's|machines?|machine's|enem(?:y|ies)|enemy's)\b", "says foe, machine or enemy: Frame and Sprite (rule 1)", re.I, ()),
+    (r"\b(?:ally|allies|ally's)\b", "says ally: Frame (rule 4)", re.I, ()),
+    (r"\bactions?\b", "says action: a Sprite's move, Cannot act (rule 5)", re.I, ("map_words",)),
+    (r"\b(?:the|a|each|every|this|that|next|one|its|whole)\s+fights?\b", "says fight as a noun: skirmish (rule 13)", re.I, ()),
+    (r"\b(?:blows?|shots?)\b", "says blow or shot: hit (rule 21)", re.I, ()),
+    (r"\b(?:strike|strikes|struck)\b", "says strike: attack or hit (rule 21)", 0, ()),
+    (r"\b(?:falls|felled)\b", "says falls: defeated (rule 22)", re.I, ()),
+    (r"\b(?:overshield|retaliate|braces|burning)\b", "a word rule 29 retires", re.I, ()),
+    (r"\btakes?\s+(?:\d+|\{[A-Za-z_]+\})\s+damage\b", "says take N damage: hit for, suffer or lose (rule 39)", re.I, ()),
+    (r"\b(?:entry|entries)\b", "says entry: component, a blank hardpoint (rule 29)", re.I, ()),
+]
+# Term names that are ordinary words wherever they stand lower-case (a component, a fight, the
+# ground's kinds), so the lower-case check passes them by (the standard's rules 15 and 38).
+LOWER_EXEMPT = {"Approach", "Buffed", "Carry", "Caught", "Component", "Composition", "Destroy", "Direct", "Drain", "Fight", "Fixed",
+                "Formation", "Hardpoint", "Module", "Pack", "Parts", "Patrol", "Plain", "Ramp", "Reroll", "Road", "Roll", "Rough", "Ruins", "Seam",
+                "Spawn", "Spent", "Strikes", "Targets", "Tear", "Tier", "Walk", "Water", "Crags", "Cliffs", "Mesas",
+                "Towers", "Chasms"}
+TIP_LONG = 500   # characters: past it a tip is flagged long (rule 24, precise and succinct)
+# The standard's event labels (rules 10, 31 and 33), each then a capital: "Turn Start: Gain 1 Ward."
+EVENT_LABEL = (r"^\s*((?:Turn|Round) (?:Start|End)|Commit|Hit|After Hit|Resolve|When [A-Za-z ]{1,24}|Hit By Weapon|"
+               r"Reboot|Shield Broken|Hull Damaged|Skirmish Start|On Kill|At [0-9A-Za-z ]{1,16}):\s+([a-z])")
+
+
+def lints(s, planned_terms, live_terms=()):
     out = []
     t = s["text"]
     if not t:
@@ -582,6 +622,41 @@ def lints(s, planned_terms):
         for name in planned_terms:
             if re.search(r"(?<![A-Za-z])%s(?![A-Za-z])" % re.escape(name), t):
                 out.append("names %s, a term the engine does not run yet" % name)
+    if s["kind"] in GAMEPLAY and s.get("shown", True):
+        out += standard_lints(s["kind"], t, live_terms)   # a text nothing draws waits for its kind's pass
+    return out
+
+
+def standard_lints(kind, t, live_terms):
+    """What a gameplay text breaks of the text standard (docs/text_standard.md), one flag a rule:
+    flags only, for the Text tab's Flagged filter; the text stays as it is written."""
+    out = []
+    for pattern, said, flags, skip in RETIRED:
+        if kind not in skip and re.search(pattern, t, flags):
+            out.append(said)
+    if re.search(r"\buntil (?:its|their) next turn\b", t, re.I):
+        out.append("says until its next turn: a count with its tick (rule 12)")
+    if re.search(r"\b[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)* ×\s?(?:\d+|\{[A-Za-z_]+\})", t):
+        out.append("writes ×N after a status: N Name in a sentence, Name N on a label (rule 16)")
+    if re.search(r"\bApply\b[^.\n]*\bon hit\b", t, re.I):
+        out.append("says Apply … on hit: whom gains it, under its event (rules 16 and 41)")
+    if re.search(r"(?:\d|\{[A-Za-z_]+\})\s+[A-Za-z]+(?:\s+[A-Za-z]+)?\s+an?\s+(?:stack|turn|round|hit|hex|point|kill|use)\b", t):
+        out.append("a rate says per, not a (rule 25)")
+    if ";" in t:
+        out.append("a semicolon: one effect a line (rule 24)")
+    for line in t.split("\n"):
+        m = re.match(EVENT_LABEL, line)
+        if m:
+            out.append("%s: goes on with a capital after its label (rule 10)" % m.group(1))
+            break
+    for name in live_terms:
+        words = name.split(" ")
+        if name in LOWER_EXEMPT or name.lower() == name or any(w[:1].islower() for w in words[1:]):
+            continue   # an ordinary word, or a name in sentence case (Front rank), lower-case mid-line by design
+        if re.search(r"(?<![A-Za-z{])%s(?![A-Za-z}])" % re.escape(name.lower()), t):
+            out.append("writes %s in lower case (rule 15)" % name)
+    if kind == "term" and len(t) > TIP_LONG:
+        out.append("long for a tip: %d characters (rule 24, precise and succinct)" % len(t))
     return out
 
 
@@ -632,6 +707,7 @@ def inventory():
     vocab = load("vocabulary")["entries"]
     live_names = {e["name"] for e in vocab if e.get("status") == "implemented"}
     planned = sorted({e["name"] for e in vocab if e.get("status") != "implemented" and e.get("name") and e["name"] not in live_names and len(e["name"]) > 3})
+    live_terms = sorted(n for n in live_names if n and len(n) > 2)
     for s in slots:
         sig = ledger["signed"].get(s["id"])
         s["by"] = sig["by"] if sig else ""
@@ -639,7 +715,7 @@ def inventory():
         # His words as he signed them, kept only where a session has since changed them.
         s["signed"] = sig["text"] if sig and sig["text"] != s["text"] else None
         s["mech_was"] = sig.get("mech", "") if sig and sig.get("mech", "") != s["mech"] else None
-        s["lints"] = lints(s, planned)
+        s["lints"] = lints(s, planned, live_terms)
     return slots, groups, problems
 
 
@@ -648,7 +724,7 @@ def build(check_only=False):
     if not check_only and not problems:
         os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
         with open(os.path.join(ROOT, OUT), "w", encoding="utf-8") as f:
-            json.dump({"_about": "Every shown text as the hangar's Text tab reads it, written by tools/hangar_text.py: the kinds, the groups (a maker's voice, a domain, a category) and one slot a text, its signature from docs/hangar/text.json laid on.",
+            json.dump({"_about": "Every shown text as the hangar's Text tab reads it, written by tools/hangar_text.py: the kinds, the groups (a maker, a domain, a category) and one slot a text, its signature from docs/hangar/text.json laid on.",
                        "stamp": stamp(), "kinds": KINDS, "groups": groups, "not_listed": NOT_LISTED, "slots": slots}, f, ensure_ascii=False, separators=(",", ":"))
     return slots, groups, problems
 
@@ -685,16 +761,19 @@ def counts(slots):
 
 # ------------------------------------------------------------------ the corpus
 def write_corpus(slots):
-    """docs/voice.md: Ryan's own texts by kind and by voice, as he signed them."""
+    """docs/voice.md: Ryan's own texts by kind, as he signed them: his voice is the game's, whoever
+    made the piece (1 December: "Codex entries and flavour are in my voice")."""
     kinds = {k["id"]: k for k in KINDS}
     _s, groups, _p = content_slots()
     mine = [s for s in slots if s["by"] == "ryan"]
     out = ["# Ryan's voice", "",
            "Generated by `tools/hangar_text.py` from `docs/hangar/text.json`: every shown text Ryan has signed",
-           "as his own on the hangar's Text tab, as he signed it, by kind and by voice. Read the kind you are",
-           "about to draft, and its maker's or domain's group first, before writing any shown text; a draft is",
-           "written to sit beside these and is never signed for him. A text he only passed (a session's draft",
-           "accepted as it stands) is not here: it is fit to ship, not his hand.", ""]
+           "as his own on the hangar's Text tab, as he signed it, by kind. Read the kind you are about to draft",
+           "before writing any shown text; a draft is written to sit beside these and is never signed for him.",
+           "Codex and flavour are in his voice whoever made the piece (1 December: \"Codex entries and flavour",
+           "are in my voice\"); a maker's voice (content/chassis.json's makers) is for that maker's own messages",
+           "to the player alone. A text he only passed (a session's draft accepted as it stands) is not here: it",
+           "is fit to ship, not his hand.", ""]
     if not mine:
         out += ["Nothing signed yet.", ""]
     for k in KINDS:
@@ -702,21 +781,11 @@ def write_corpus(slots):
         if not rows:
             continue
         out += ["## %s" % k["label"], "", k["what"] + (" " + k["where"] if k["where"] else ""), ""]
-        seen = []
         for s in rows:
-            if s["group"] not in seen:
-                seen.append(s["group"])
-        for g in seen:
-            info = groups.get(g, {})
-            if g:
-                out += ["### %s" % info.get("label", g), ""]
-                if info.get("voice"):
-                    out += ["Voice: %s" % info["voice"], ""]
-            for s in [r for r in rows if r["group"] == g]:
-                text = s["signed"] if s["signed"] is not None else s["text"]
-                head = s["name"] + (", " + s["sub"] if s["sub"] else "")
-                out += ["- **%s**%s: %s" % (head, " (changed by a session since)" if s["signed"] is not None else "", " ".join(text.split()))]
-            out += [""]
+            text = s["signed"] if s["signed"] is not None else s["text"]
+            head = s["name"] + (", " + s["sub"] if s["sub"] else "")
+            out += ["- **%s**%s: %s" % (head, " (changed by a session since)" if s["signed"] is not None else "", " ".join(text.split()))]
+        out += [""]
     with open(os.path.join(ROOT, CORPUS), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip("\n") + "\n")
     return len(mine)
