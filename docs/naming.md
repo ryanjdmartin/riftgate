@@ -96,7 +96,11 @@ whoever made the piece (1 December: "Codex entries and flavour are in my voice")
 - **Names:** The makers' vocabularies are guidelines, not claims (Ryan, 6 October; the bible's
   section 7). General words such as cannon, missile and laser belong to no maker, and a word may
   cross makers by its meanings (an Aphelion ion cannon; a Kestrel part ionizing something by
-  speed). Minerva hits hard and low-tech: hurl, slam, smash, ram, launcher, flinger, hammer.
+  speed). Minerva is brute force but never low-tech (Ryan, 2 December: "Minerva is brute force, but
+  not low-tech, as proven by their other designs"): it weaponizes the unconventional, the
+  far-fetched, or the plausible but improbable (his words that day; the Inertia Drill, the Polarity
+  Inversion Field, the Supersonic Spike Tether), and its words hit hard: hurl, slam, smash, ram,
+  launcher, flinger, hammer.
   Kestrel is propulsion and aerodynamics: booster, impeller, diffuser, mach, slipstream, wake,
   thrust. W&S is a plain military term beside something a little stupid or from the wrong period:
   carbine, gatling, howitzer, phalanx, repeater, flak. Aphelion is the physics and maths nonsense:
