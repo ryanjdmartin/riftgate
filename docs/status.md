@@ -52,8 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1677 tests, 414,700 checks, green on 4.8-beta4 (2 December, main with the audit's
-  structure passes, the battle screens' words as templates and the Clydesdale's Carriages). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1680 tests, 415,360 checks, green on 4.8-beta4 (2 December, main with the audit's
+  structure passes, the battle screens' words as templates, the Clydesdale's Carriages and the
+  deaths on Ryan's notes of 2 December). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -223,7 +224,7 @@ play line in the to-do's Ryan list.
   death in its sidecar, `b.death`, or the slump; the bible's death row, `tools/death_floor.gd`
   reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
   Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). His
-  notes of 2 December are built and wait on his read too: eleven landings four times as hard (a
+  notes of 2 December are built and wait on his read too: twelve landings four times as hard (a
   death's `impact`), a flyer's or a hover's fall timed to land with its pose (`MechView3D.lose`),
   the Lammergeier slower, deaths of their own for the Puffin and the Mole, and the Giant Sloth's
   slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1` loses a team in turn. The
