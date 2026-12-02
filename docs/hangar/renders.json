@@ -63,7 +63,7 @@
    },
    {
     "when": "The port forms, 12 November.",
-    "note": "A class's form for a mount behind a port's wall, starting at the socket with its root inside the hull (the Kite's inset mount, Ryan, 12 November: \"the actual mount block is hidden\", then \"let it poke out more\"). The port gun, the standard gun's barrel and muzzle alone; the round pair, the two barrels out of a round receiver the port rack's diameter, rooted where it is (14 November, of the Needletail's cheeks: \"the twin barrels end in a square block when they should end in a round one, same diameter as the rack\"; of the Kite's port, \"Change the kite too\"), in place of the port pair, the barrels and their brace alone; the port rack, the round launcher longer and thinner, its hazard band where it shows (\"it would look the same, but be a bit longer and thinner\"); the port dish, the dish run out on a telescoping mast so it stands clear of a hood over the port (\"The dish will need an extension of some kind so it's not just covered\"), the port rack's diameter (\"same diameter as the rack\"). Shown in Kestrel's metal; the Kite's pictures show them worn.",
+    "note": "A class's form for a mount behind a port's wall, starting at the socket with its root inside the hull (the Kite's inset mount, Ryan, 12 November: \"the actual mount block is hidden\", then \"let it poke out more\"). The port gun, the standard gun's barrel and muzzle alone; the round pair, the two barrels out of a round receiver the port rack's diameter, rooted where it is (14 November, of the Swift's cheeks: \"the twin barrels end in a square block when they should end in a round one, same diameter as the rack\"; of the Kite's port, \"Change the kite too\"), in place of the port pair, the barrels and their brace alone; the port rack, the round launcher longer and thinner, its hazard band where it shows (\"it would look the same, but be a bit longer and thinner\"); the port dish, the dish run out on a telescoping mast so it stands clear of a hood over the port (\"The dish will need an extension of some kind so it's not just covered\"), the port rack's diameter (\"same diameter as the rack\"). Shown in Kestrel's metal; the Kite's pictures show them worn.",
     "small": true,
     "images": [
      {
@@ -620,85 +620,6 @@
     ]
    }
   },
-  "needletail": {
-   "when": "Ryan's nineteenth note on its two modes, 14 November.",
-   "note": "Ryan, 14 November, on the eighteenth cut: “Needle looks really good. Can the wings slide back a little bit more when extended? And my only other complaint is not actually with the ship model, but the port style gun models: the twin barrels end in a square block when they should end in a round one, same diameter as the rack. And the back of it needs to start at the same point too, the double barrel floats out of the port when everything else is anchored.” The wings slide back 8 as they swing out, where they slid 5. The twin barrels in the cheeks are a new port form: the two barrels run out of a round receiver the port rack's diameter, rooted at the bay's back where the rack and the dish are; the twin picture shows them on the left cheek. The Kite's port wears it too since the same day. Ryan's to judge: Walk for the wings, and the twin fitted on a cheek in the Models tab. Shipped on his word of 14 November. Rendered again on the 15th: the four pods' intakes are dark again, as before the 14th, the matte finish that had lit them pale being the deep bays' alone now.",
-   "images": [
-    {
-     "file": "needletail/needletail_front.png",
-     "alt": "needletail, hover mode, front"
-    },
-    {
-     "file": "needletail/needletail_rear.png",
-     "alt": "needletail, hover mode, rear"
-    },
-    {
-     "file": "needletail/needletail_above.png",
-     "alt": "needletail, hover mode, from above"
-    },
-    {
-     "file": "needletail/needletail_flight.png",
-     "alt": "needletail, flight mode, front"
-    },
-    {
-     "file": "needletail/needletail_flight_above.png",
-     "alt": "needletail, flight mode, from above: the wings out and slid back"
-    },
-    {
-     "file": "needletail/needletail_changing.png",
-     "alt": "needletail, changing: the guns drawn in, the clamshells shutting, the boosters swivelling"
-    },
-    {
-     "file": "needletail/needletail_cheek.png",
-     "alt": "needletail, hover mode, close, side on: a cheek gun lying out of its long bay, the clamshell's halves rolled in"
-    },
-    {
-     "file": "needletail/needletail_cheek_shut.png",
-     "alt": "needletail, flight mode, close, side on: a cheek's long clamshell shut"
-    },
-    {
-     "file": "needletail/needletail_twin.png",
-     "alt": "needletail, hover mode, close, side on: a twin gun fitted in a cheek's bay, its two barrels out of a round receiver at the bay's back"
-    }
-   ],
-   "before": {
-    "summary": "Before: the eighteenth cut, 14 November (the wings sliding back 5, the twin barrels' square receiver set forward in the cheek's bay)",
-    "images": [
-     {
-      "file": "needletail/before_needletail_front.png",
-      "alt": "Earlier: needletail, hover mode, front"
-     },
-     {
-      "file": "needletail/before_needletail_rear.png",
-      "alt": "Earlier: needletail, hover mode, rear"
-     },
-     {
-      "file": "needletail/before_needletail_above.png",
-      "alt": "Earlier: needletail, hover mode, from above"
-     },
-     {
-      "file": "needletail/before_needletail_flight.png",
-      "alt": "Earlier: needletail, flight mode, front"
-     },
-     {
-      "file": "needletail/before_needletail_flight_above.png",
-      "alt": "Earlier: needletail, flight mode, from above"
-     },
-     {
-      "file": "needletail/before_needletail_changing.png",
-      "alt": "Earlier: needletail, changing"
-     },
-     {
-      "file": "needletail/before_needletail_cheek.png",
-      "alt": "Earlier: needletail, hover mode, close"
-     },
-     {
-      "file": "needletail/before_needletail_cheek_shut.png",
-      "alt": "Earlier: needletail, flight mode, close, side on"
-     }
-    ]
-   }
-  },
   "storm_petrel": {
    "when": "Ryan's glow notes, 31 October.",
    "note": "The Riot Field, its emitters, rails, strips, fin tips and the arch, in the shield's blue (Ryan, 31 October), the arch wearing the halo; St. Elmo's fire banked to an electric blue (\"a tinge of something other than white\"). The last picture is the field up.",
@@ -994,6 +915,85 @@
      "alt": "giant_sloth, rear"
     }
    ]
+  },
+  "swift": {
+   "when": "Ryan's nineteenth note on its two modes, 14 November.",
+   "note": "Ryan, 14 November, on the eighteenth cut: “Needle looks really good. Can the wings slide back a little bit more when extended? And my only other complaint is not actually with the ship model, but the port style gun models: the twin barrels end in a square block when they should end in a round one, same diameter as the rack. And the back of it needs to start at the same point too, the double barrel floats out of the port when everything else is anchored.” The wings slide back 8 as they swing out, where they slid 5. The twin barrels in the cheeks are a new port form: the two barrels run out of a round receiver the port rack's diameter, rooted at the bay's back where the rack and the dish are; the twin picture shows them on the left cheek. The Kite's port wears it too since the same day. Ryan's to judge: Walk for the wings, and the twin fitted on a cheek in the Models tab. Shipped on his word of 14 November. Rendered again on the 15th: the four pods' intakes are dark again, as before the 14th, the matte finish that had lit them pale being the deep bays' alone now.",
+   "images": [
+    {
+     "file": "swift/swift_front.png",
+     "alt": "swift, hover mode, front"
+    },
+    {
+     "file": "swift/swift_rear.png",
+     "alt": "swift, hover mode, rear"
+    },
+    {
+     "file": "swift/swift_above.png",
+     "alt": "swift, hover mode, from above"
+    },
+    {
+     "file": "swift/swift_flight.png",
+     "alt": "swift, flight mode, front"
+    },
+    {
+     "file": "swift/swift_flight_above.png",
+     "alt": "swift, flight mode, from above: the wings out and slid back"
+    },
+    {
+     "file": "swift/swift_changing.png",
+     "alt": "swift, changing: the guns drawn in, the clamshells shutting, the boosters swivelling"
+    },
+    {
+     "file": "swift/swift_cheek.png",
+     "alt": "swift, hover mode, close, side on: a cheek gun lying out of its long bay, the clamshell's halves rolled in"
+    },
+    {
+     "file": "swift/swift_cheek_shut.png",
+     "alt": "swift, flight mode, close, side on: a cheek's long clamshell shut"
+    },
+    {
+     "file": "swift/swift_twin.png",
+     "alt": "swift, hover mode, close, side on: a twin gun fitted in a cheek's bay, its two barrels out of a round receiver at the bay's back"
+    }
+   ],
+   "before": {
+    "summary": "Before: the eighteenth cut, 14 November (the wings sliding back 5, the twin barrels' square receiver set forward in the cheek's bay)",
+    "images": [
+     {
+      "file": "swift/before_swift_front.png",
+      "alt": "Earlier: swift, hover mode, front"
+     },
+     {
+      "file": "swift/before_swift_rear.png",
+      "alt": "Earlier: swift, hover mode, rear"
+     },
+     {
+      "file": "swift/before_swift_above.png",
+      "alt": "Earlier: swift, hover mode, from above"
+     },
+     {
+      "file": "swift/before_swift_flight.png",
+      "alt": "Earlier: swift, flight mode, front"
+     },
+     {
+      "file": "swift/before_swift_flight_above.png",
+      "alt": "Earlier: swift, flight mode, from above"
+     },
+     {
+      "file": "swift/before_swift_changing.png",
+      "alt": "Earlier: swift, changing"
+     },
+     {
+      "file": "swift/before_swift_cheek.png",
+      "alt": "Earlier: swift, hover mode, close"
+     },
+     {
+      "file": "swift/before_swift_cheek_shut.png",
+      "alt": "Earlier: swift, flight mode, close, side on"
+     }
+    ]
+   }
   }
  }
 }

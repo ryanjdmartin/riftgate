@@ -1032,7 +1032,7 @@ static func next_chamber_line(next: Face, place: int, db: ContentDB) -> Dictiona
 	return marked(text_line("effect", Templates.say("hold.next_chamber", {"place": Hud.roman(place), "name": named}), "rule"), [passive_mark(str(shown[0]), shown[1], shown[2])])
 
 
-## The entry a one-of-each die turns to once the one showing is spent (the Needletail's Quick-turn
+## The entry a one-of-each die turns to once the one showing is spent (the Swift's Quick-turn
 ## Avionics Relay, 11 November), as a line: its place and its name, headed by the passive box
 ## the die shows it in.
 static func turn_line(next: Face, place: int, db: ContentDB) -> Dictionary:

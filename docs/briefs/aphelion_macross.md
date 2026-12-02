@@ -102,7 +102,7 @@ already names "variable geometry".
    capital ship that it seems like every maker is going to end up getting"). It could also mean a
    second tier three beside the Carrier, which Ryan's counts allow. The ten-a-maker plan keeps both
    (`aphelion_carrier.md`).
-8. **The look.** Kestrel's Needletail has two modes in its look queue (wings that fold up to hover,
+8. **The look.** Kestrel's Swift has two modes in its look queue (wings that fold up to hover,
    or a tail-sitter on its boosters), so the two silhouettes must part, as the two Gundams must.
    The Macaque is Aphelion's other humanoid homage.
 

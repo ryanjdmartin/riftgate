@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://postnoi871om"
-path="res://.godot/imported/needletail_dark.png-97f77dc83d4700d7282737d9b437df4b.ctex"
+uid="uid://d0p2ofpnirjta"
+path="res://.godot/imported/swift_dark.png-cf5e55eb597c2ea2f293f622671d2ca1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://art/models/needletail_dark.png"
-dest_files=["res://.godot/imported/needletail_dark.png-97f77dc83d4700d7282737d9b437df4b.ctex"]
+source_file="res://art/models/swift_dark.png"
+dest_files=["res://.godot/imported/swift_dark.png-cf5e55eb597c2ea2f293f622671d2ca1.ctex"]
 
 [params]
 

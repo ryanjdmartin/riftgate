@@ -174,7 +174,7 @@ moves he has not marked stand as its plan.
 | Maker | Tier one | Tier two | Tier three |
 |---|---|---|---|
 | Minerva (10) | Honey Badger; the Wild Boar (down, 16 November); the Echidna (down, 20 November); the White Rhino (the lure tank, built 30 November) | the Polar Bear (up, 16 November); the Mole (up, 20 November; the squad's marker since 24 November); *the Cryo party defence*; *the immune one*, the Pangolin his stand-in name | the Giant Sloth (built 30 November); *the battlecruiser* |
-| Kestrel (10) | Skua; Storm Petrel | Buzzard; Kite; Needletail; the Puffin (up, 19 November) | Lammergeier; Giant Petrel |
+| Kestrel (10) | Skua; Storm Petrel | Buzzard; Kite; Swift; the Puffin (up, 19 November) | Lammergeier; Giant Petrel |
 | Kestrel's two, tiers open | *the Snowy Owl*, leaning to Cryo | *the Magpie*, its slot open to another design | |
 | Wainwright & Sutler (10) | Prairie Dog; Cassowary; Cottonmouth; Clydesdale | Dingo; funnel-web; Whip Scorpion; *the gunship* | Swallowtail, back in design; Musk Ox |
 | Aphelion (9, one open) | the Macaque; *Static*; *the Barrier and Ward support*, the defensive tier one | the Stingray (up, 20 November); Baboon, dealt at tier one, its tier placed later; *the jellyfish* with the status detonator; *the time-shifter*; one open, the time area's if it wants it | *the Carrier*; *the Macross* with the aura-shifter |
@@ -229,7 +229,7 @@ information"). `docs/synergy_map.md` is the built content's view, piece by piece
 - **Maker leans, crowded on purpose:** Aphelion's statuses (the Stingray, the jellyfish, the
   time-shifter, the Baboon, Static; the jellyfish's EMP wipes what the others build);
   Minerva's armour (the Badger, the Polar Bear, the Wild Boar, the lure tank, the shield
-  bash); heat, the Snowy Owl the first to want none; Kestrel's Exposed (the Needletail, the
+  bash); heat, the Snowy Owl the first to want none; Kestrel's Exposed (the Swift, the
   Lammergeier, the Swallowtail).
 - **Light:** Shock and Chain (Static, the thunder figure, the Dingo, the Storm Petrel's
   Striker branch); an ally acting again (the Giant Petrel, the Swallowtail, the
@@ -352,8 +352,8 @@ Each landed; its decisions are bible rows and content.
 - The Skua's Ricochet: `git show e5638e2:docs/briefs/kestrel_skua.md`
 - The Skua's first form: `git show f87b831:docs/briefs/kestrel_strafer.md`
 - The Kite: `git show eed817e:docs/briefs/kestrel_kite.md`
-- The Needletail: `git show bf6bd1e:docs/briefs/kestrel_needletail.md`
-- The Needletail's first form: `git show 9ced5e5:docs/briefs/kestrel_interceptor.md`
+- The Swift: `git show bf6bd1e:docs/briefs/kestrel_swift.md`
+- The Swift's first form: `git show 9ced5e5:docs/briefs/kestrel_interceptor.md`
 - The Lammergeier: `git show 62192a4:docs/briefs/kestrel_bomber.md`
 - The Giant Petrel: `git show d84ad16:docs/briefs/kestrel_gun_platform.md`
 - The Clydesdale: `git show a2a2b29:docs/briefs/ws_clydesdale.md`

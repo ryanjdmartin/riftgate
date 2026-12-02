@@ -1198,7 +1198,7 @@ func _report(fights: int, secs: float) -> String:
 			economy += " An ally's action bought %.2f a fight." % (float(actions) / maxi(1, fought))
 		if banked > 0:
 			economy += " Rerolls banked %.2f a round." % (float(banked) / maxi(1, rounds))
-		# The gate and the paints (the Needletail's rows, 3 November): its spends a once-a-round
+		# The gate and the paints (the Swift's rows, 3 November): its spends a once-a-round
 		# gate made Rapid, and its paints an ally's Direct weapon spend cashed while they stood.
 		if gate_free > 0:
 			economy += " Spends the gate made free: %d%%." % _pct(gate_free, total)

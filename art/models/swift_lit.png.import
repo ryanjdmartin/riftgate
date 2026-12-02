@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqv3oq7hjph2i"
-path="res://.godot/imported/needletail_plate.png-3403fa3d498d4cae989e02a02cc49f31.ctex"
+uid="uid://12p1jlh7tuwl"
+path="res://.godot/imported/swift_lit.png-6e0b1c00655be68f94cfc7a4617d7362.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "5c3abcd6a340209c8b16362d053eddd8"
+"md5": "7bc399876c07bcbfa5e6587098a110b4"
 }
 
 [deps]
 
-source_file="res://art/models/needletail_plate.png"
-dest_files=["res://.godot/imported/needletail_plate.png-3403fa3d498d4cae989e02a02cc49f31.ctex"]
+source_file="res://art/models/swift_lit.png"
+dest_files=["res://.godot/imported/swift_lit.png-6e0b1c00655be68f94cfc7a4617d7362.ctex"]
 
 [params]
 

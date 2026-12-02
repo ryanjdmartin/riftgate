@@ -10,7 +10,7 @@ extends SceneTree
 ## and Rages (the Nemesis's); its own hull lost (percent of its own), its fights wrecked,
 ## and the squad's hull lost; under the table, a machine that spends its shield into its blows (the
 ## Buzzard's zap and its cannon, 18 November): its zaps a fight, its shots of the whole shield and
-## the shield each fired; one whose reboot may be its second spend (the Needletail's, the same
+## the shield each fired; one whose reboot may be its second spend (the Swift's, the same
 ## day): how many of its reboots came after a spend of its own; and one that ramps Ricochet (the
 ## Skua's, 19 November): its peak stacks a fight and its halvings; one that moves heat (the Puffin's,
 ## 19 November): its pulls a fight and the heat each took, its dumps and the heat each passed; one
@@ -270,7 +270,7 @@ func _fight(cid: String, mates: Array, c: Dictionary, seed_value: int, agg: Dict
 			if me.rebooting:
 				agg["reboot"] += 1
 				if me.spends > 0:
-					agg["spend_reboot"] += 1   # the Needletail's: a spend, then the reboot as its second
+					agg["spend_reboot"] += 1   # the Swift's: a spend, then the reboot as its second
 			elif me.spends > 0:
 				agg["spent"] += 1
 			else:
