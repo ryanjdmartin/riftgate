@@ -165,8 +165,9 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS, CHIPS (the chip's forms until Ryan picks) and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). The battle screen audit (`docs/battle_screen_audit.md`, 1
-  December) carries Ryan's answers of 2 December under its eleven questions, and his calls are
+  tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
+  December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
+  to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
   the inspected pack's segments and the board's HOSTILES total are gone, a wreck sits on its hex's
   centre, a cache lies on any ground a walker crosses, the first tears open on the tears' start
