@@ -981,17 +981,17 @@
     }
    ]
   },
-  "siege_battery": {
+  "giant_sloth": {
    "when": "Its model as it stands, 1 December.",
-   "note": "The siege battery's first pictures on the page: its committed model, the fourth look round built (30 November), bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "note": "The Giant Sloth's first pictures on the page: its committed model, the fourth look round built (30 November), bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
    "images": [
     {
-     "file": "siege_battery/siege_battery_front.png",
-     "alt": "siege_battery, front"
+     "file": "giant_sloth/giant_sloth_front.png",
+     "alt": "giant_sloth, front"
     },
     {
-     "file": "siege_battery/siege_battery_rear.png",
-     "alt": "siege_battery, rear"
+     "file": "giant_sloth/giant_sloth_rear.png",
+     "alt": "giant_sloth, rear"
     }
    ]
   }

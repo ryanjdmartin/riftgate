@@ -501,7 +501,7 @@ static func _skirmish_dict(sk: Skirmish, field: Battlefield) -> Dictionary:
 	var held: Array = []   # the corpses holding their slots till their parts regrow (7 November)
 	for slot in sk.corpses.keys():
 		held.append({"rank": slot.x, "column": slot.y, "foe": _foe_dict(sk.corpses[slot], sk)})
-	var lit: Array = []   # the siege battery's lights over the slots, till they burst as the round ends (30 November)
+	var lit: Array = []   # the Giant Sloth's lights over the slots, till they burst as the round ends (30 November)
 	for rec in sk.lights:
 		var slots: Array = []
 		for s in rec["slots"]:
@@ -1045,7 +1045,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 static func _report_from(rd: Dictionary) -> Dictionary:
 	var r := rd.duplicate(true)
 	for k in ["turn", "gate_left", "phases", "salvage", "favour", "tier", "squad",
-			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears", "loot_salvage"]:
+			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears", "loot_salvage", "wipe_toll"]:
 		if r.has(k):
 			r[k] = int(r[k])
 	if r.has("loot"):   # the caches the battle claimed (7 November)

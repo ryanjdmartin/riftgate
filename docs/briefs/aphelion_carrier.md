@@ -56,7 +56,7 @@ unless marked Ryan's, and the numbers are the proposal's placeholders.
 - Interceptors as extra strikes, the target's armour coming off each, are now the strafer's
   verb: Kestrel's tier one, decided 14 October, every weapon it fires striking twice at half,
   each strike losing the foe's armour. Niches may overlap, but mechanics should not repeat (the
-  briefs README); the siege battery's brief set its own strikes aside for the same overlap.
+  briefs README); the Giant Sloth's brief set its own strikes aside for the same overlap.
 
 ## The Aphelion session, first round (15 to 20 October)
 

@@ -1525,6 +1525,70 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_false(b.end_turn().is_empty(), "the turn may end now")
 
 
+## A fight folds the plan's rule whoever opens it (the battle screen audit, Bug 3): a machine
+## that moved with no order standing has spent its action (take_plan), so it joins no fight opened
+## after, the bot's as much as the player's. Until 2 December attack() cleared the plan without the
+## rule, so the bot's machine that moved to a cache fought the same turn, a fight the player cannot make.
+func test_a_fight_ends_the_action_of_a_machine_that_moved_with_no_order() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m2)
+	var beside: Array = Hex.neighbors(sq.pos).filter(func(h: Vector2i) -> bool: return b.field.can_stand(m, h) and h != m2.pos)
+	assert_true(beside.size() >= 2, "room beside the pack for the machine and a step")
+	m.pos = beside[0]
+	b._new_turn()
+	var dest: Vector2i = beside[1]
+	assert_true(b.destinations_for(m).has(dest), "a step along the pack's side")
+	assert_false(b.move_to(m, dest).is_empty(), "it moves there with no order")
+	assert_eq(b.order_onto(m2, sq), "ordered", "the other is ordered onto the pack")
+	assert_true((b.roster(sq)["eligible"] as Array).has(m), "before the fight opens the mover still reads as eligible: its plan has not played")
+	var sk := b.attack(sq, [m, m2])
+	assert_true(sk != null, "the fight opens")
+	var in_fight: Array = sk.mechs.map(func(ms) -> Unit: return ms.unit)
+	assert_true(in_fight.has(m2) and not in_fight.has(m), "the mover is left out: its move played with no order ended its action")
+	assert_eq(b.actions_left(m), 0, "spent, as the screen's ENGAGE spends it")
+
+
+## A hunter whose prey is wrecked takes a fresh hunter's cadence (Ryan, 2 December: "getting
+## wrecked, and getting advanced on in the same round (regardless of when it is), is a double
+## punishment"; a hunter out of the rift moves no sooner): it holds its ground through the enemy
+## turn its prey fell in, no new prey and no lock declared, turns on a machine as the next turn
+## opens, declared then, and walks the turn after. Until 2 December it picked again at the next
+## preview and walked on the new machine the same round.
+func test_a_hunter_whose_prey_fell_holds_a_turn_and_turns_on_a_machine_as_the_next_opens() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var hunter: Unit = b.field.packs()[0]
+	hunter.behaviour = "hunt"
+	hunter.hunts = "nearest"
+	hunter.movespeed = 2
+	hunter.pos = b.field.landing(hunter, Hex.offset_to_axial(Hex.axial_to_offset(m.pos).x, Hex.axial_to_offset(m.pos).y - 5))
+	hunter.prey = m.id
+	b._new_turn()
+	assert_eq(b.field.pick_prey(hunter), m, "its prey while it stands")
+	b.take_locks()
+	# Its prey is wrecked mid-turn, as a fight leaves it (Battlefield.apply_skirmish_result).
+	b.field.units.erase(m)
+	b.field.wrecks.append(m)
+	var walks := b.field.plan_walks()
+	var w: Battlefield.Walk = walks[hunter.id]
+	assert_eq(w.end, hunter.pos, "the preview shows it holding its ground")
+	assert_eq(w.prey, 0, "with no prey")
+	assert_true(b.take_locks().is_empty(), "and no lock is declared this turn")
+	var held := hunter.pos
+	assert_false(b.end_turn().is_empty(), "the turn ends")
+	assert_eq(hunter.pos, held, "it did not move in the enemy turn its prey fell in")
+	var locks := b.take_locks()
+	assert_eq(locks.size(), 1, "as the next turn opens it turns on a machine, declared then")
+	assert_eq(locks[0], [hunter, m2], "the one machine left")
+	assert_eq(hunter.prey, m2.id, "locked")
+	assert_false(b.end_turn().is_empty(), "the next turn ends")
+	assert_true(hunter.pos != held, "and it walks the turn after")
+
+
 ## One hunter a machine (Ryan, 8 November): two hunters set on one machine never both catch it;
 ## the second takes the next machine, its own catch a fight of its own.
 func test_two_hunters_take_two_machines_and_each_catch_is_its_own_fight() -> void:

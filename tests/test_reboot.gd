@@ -746,7 +746,7 @@ func test_a_one_of_each_machine_acts_and_then_reboots_as_its_second_spend() -> v
 	assert_true(sk.reboot_mech(0), "rebooted as its second spend")
 	assert_eq([ms.heat, m.shield, foe.hp], [0, 0, 895], "the gun landed, and the vent took its heat with the rest as the shield dropped")
 	assert_true(ms.assigned and ms.rebooting, "its turn is done")
-	assert_true("\n".join(sk.log).contains("Reboots after its action"), "the log says so")
+	assert_true("\n".join(sk.log).contains("Reboots after its use"), "the log says so")
 	assert_true(sk.undo(), "the undo takes the reboot back")
 	ms = sk.mechs[0]
 	assert_true(not ms.rebooting and ms.heat == 20 and not ms.assigned, "back at its second action: %s" % str([ms.rebooting, ms.heat, ms.assigned]))

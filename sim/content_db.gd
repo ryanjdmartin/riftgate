@@ -1943,7 +1943,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: Invert needs its number: the stacks of Inverted Polarity its target gains" % where)
 	if fd.has("invert") and not Array(fd.get("keywords", [])).has("invert"):
 		errs.append("%s: invert is the Invert keyword's number: the entry needs the keyword" % where)
-	# Aftershock (the siege battery's lights, Ryan, 30 November: "its a normal rider"): the stacks of it
+	# Aftershock (the Giant Sloth's lights, Ryan, 30 November: "its a normal rider"): the stacks of it
 	# each Sprite hit gains a hit, numbered like Sap.
 	if Array(fd.get("keywords", [])).has("aftershock") and int(fd.get("aftershock", 0)) <= 0:
 		errs.append("%s: Aftershock needs its number: the stacks of it each Sprite hit gains" % where)
@@ -2123,13 +2123,17 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: act_again is a buff's: an ally whose die is spent acts again" % where)
 	if fd.has("charged"):
 		_validate_charged(where, kind, fd["charged"], errs)
-	# The lights (the siege battery's gun at two Charges, Ryan, 30 November): a weapon's own rule, its
+	# The lights (the Giant Sloth's gun at two Charges, Ryan, 30 November): a weapon's own rule, its
 	# use laying lights over the enemy's slots that burst as the round ends, so it deals damage.
 	if fd.has("lights") and (not (fd["lights"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):
 		errs.append("%s: lights is true or false, on a weapon (each light bursts for its number)" % where)
 	if bool(fd.get("lights", false)) and (str(fd.get("reach", "")) == "every_foe" or keys.has("rapid") or keys.has("instant")):
 		errs.append("%s: the lights aim at a slot, so no reach over every foe, and their use gives no turn back (Rapid, Instant)" % where)
-	# A piece's forms by the Charges of its store (the siege battery's gun, Ryan, 30 November: "Each
+	# A form's own name (the Giant Sloth's shots by their Charges, Ryan, 2 December): its entry's title
+	# while it is the form in use, shown text (a slot on the hangar's Text tab).
+	if fd.has("form_name") and (not (fd["form_name"] is String) or str(fd["form_name"]).strip_edges().is_empty()):
+		errs.append("%s: form_name is a form's own name, its entry's title while in use: a name" % where)
+	# A piece's forms by the Charges of its store (the Giant Sloth's gun, Ryan, 30 November: "Each
 	# charge level fundamentally changes the gun and consumes all charge"): a list of whole entries,
 	# the first at one Charge, each its own face, and the store a status with a step (Power).
 	if fd.has("levels") or fd.has("level_store"):
@@ -2892,7 +2896,7 @@ func _validate_chassis(errs: Array[String]) -> void:
 			errs.append("component %s: locked on a chassis, so it carries no tier" % cid)
 		if components.get(cid, {}).has("basic"):
 			errs.append("component %s: locked on a chassis, so it is never a basic (no blueprint)" % cid)
-	# A piece's forms by Charge (the siege battery's gun, 30 November) are a locked piece's: its store
+	# A piece's forms by Charge (the Giant Sloth's gun, 30 November) are a locked piece's: its store
 	# is its chassis's.
 	for cid in components.keys():
 		var cface = components[cid].get("face", {})

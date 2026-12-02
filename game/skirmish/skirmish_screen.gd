@@ -201,7 +201,7 @@ var _prey: PreyLayer = null          # the predator sense: the foes' ground dimm
 var _enforcers: EnforcerLayer = null # the White Rhino's drones in flight, over the foes and the machines (null for a squad with none)
 var _drone_back: Control = null      # and the far side of their rings, under the foes' views
 var _field_layer: Control = null     # the White Rhino's field, its beam and its ring's near side: over the foes, under the dice and the machines
-var _lights: LightsLayer = null      # the siege battery's lights over the slots, on the field layer
+var _lights: LightsLayer = null      # the Giant Sloth's lights over the slots, on the field layer
 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
@@ -594,7 +594,7 @@ func _build() -> void:
 	_field_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_field_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_field_layer)
-	# The siege battery's lights over the slots (LightsLayer), over the foes and under the dice.
+	# The Giant Sloth's lights over the slots (LightsLayer), over the foes and under the dice.
 	_lights = LightsLayer.new()
 	_lights.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_lights.columns = sk.columns
@@ -1291,7 +1291,7 @@ func _refresh(save: bool = true) -> void:
 			var held: Array = _shown_gauges[i]
 			v.bars[0] = [int(held[0]), ms.unit.shield_max, Palette.SHIELD, int(held[0])]
 			v.bars[1] = [int(held[1]), ms.unit.hull_max, Palette.HULL, int(held[1])]
-		# The Charges it banks (the Swallowtail's Muster, 21 October; the siege battery's Power, Ryan, 29
+		# The Charges it banks (the Swallowtail's Muster, 21 October; the Giant Sloth's Power, Ryan, 29
 		# November: "two separate segments on its resource bar"): a filling gauge under the heat, a
 		# notch a Charge, the points it holds against its cap.
 		var gauge := Skirmish.charge_gauge(ms)
@@ -1333,7 +1333,7 @@ func _refresh(save: bool = true) -> void:
 		var d := _dice[i]
 		# A locked piece goes out charged whenever a muster pays and it has somewhere to land
 		# (the Swallowtail's, Ryan, 22 October): the die shows the form that will happen.
-		d.charged = not ms.assigned and (sk.charge_lands(ms) or Skirmish.charges_held(ms, ms.face()) > 0)   # a piece at a level of its Charges too (the siege battery's gun)
+		d.charged = not ms.assigned and (sk.charge_lands(ms) or Skirmish.charges_held(ms, ms.face()) > 0)   # a piece at a level of its Charges too (the Giant Sloth's gun)
 		# The die in hand stays in its tray and shows what it will deal where it is aimed (22
 		# November: the finger covered a die carried under it): over a foe it may strike, its
 		# missing hull, a status on it, its armour and the keywords its rank grants (10 October),
@@ -1752,7 +1752,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		# on what he's currently holding"): the rule he plays by from the fight's start, its
 		# number the piece he holds and nothing while he holds none. No Purge reaches it.
 		var taken := Effects.stacks_of(foe, "appropriated")
-		var word := str(Effects.STATUS["appropriated"]["name"])
+		var word := str(Effects.status_name("appropriated"))
 		rows.append([_foe_glyph("appropriated"), str(taken) if taken > 0 else "", Templates.say("ability.named", {"name": Templates.say("term.count", {"term": word, "n": taken}) if taken > 0 else word}),
 			_foe_chip_colour("appropriated"), "ability"])
 	for what in Foe.IMMUNITIES:
@@ -1821,7 +1821,7 @@ func _foe_rows(foe: Foe) -> Array:
 		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview"])
 	rows.append_array(_foe_abilities(foe))
 	if foe.ablate_stacks() > 0:
-		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.STATUS["ablating"]["name"]), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
+		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
 	if vitriol > 0:
 		# The funnel-web's acid (18 October): its stacks, and the share they eat as its turn ends.
@@ -1858,27 +1858,27 @@ func _foe_rows(foe: Foe) -> Array:
 	if Effects.has(foe, "aloft"):
 		# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may
 		# be dropped on it, and the chip says why the foe is no target; a Purge that reaches it takes it.
-		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.STATUS["aloft"]["name"]), _foe_chip_colour("aloft")))
+		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.status_name("aloft")), _foe_chip_colour("aloft")))
 	if Skirmish.foe_phased(foe):
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
-		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.STATUS["phased"]["name"]), _foe_chip_colour("phased")))
+		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.status_name("phased")), _foe_chip_colour("phased")))
 	var inverted := Effects.stacks_of(foe, "inverted_polarity")
 	if inverted > 0:
 		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
 		# magnet's chip.
-		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.STATUS["inverted_polarity"]["name"]), inverted], _foe_chip_colour("inverted_polarity")))
+		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.status_name("inverted_polarity")), inverted], _foe_chip_colour("inverted_polarity")))
 	if sk.drone_owner(foe) != null:
 		# The Enforcer (the White Rhino's Drone, 27 November): its drone is on this Sprite, the one the
 		# Polarity Inversion Field Suppresses.
-		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.STATUS["rhino_drone"]["name"]), _foe_chip_colour("rhino_drone")))
+		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.status_name("rhino_drone")), _foe_chip_colour("rhino_drone")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
 		# Armoured, the machines' status (16 October; Braced until 18 October): their chip's
 		# glyph, with the armour every grant adds (its own brace, a Protect).
 		var arm := Effects.foe_armour_bonus(foe)
-		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.STATUS["braced"]["name"], arm], _foe_chip_colour("braced")))
+		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.status_name("braced"), arm], _foe_chip_colour("braced")))
 	if Effects.has(foe, "overcharged") and Effects.foe_attack_bonus(foe) > 0:
 		var empowered := Effects.foe_attack_bonus(foe)
 		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "Empowered +%d" % empowered, _foe_chip_colour("overcharged")))
@@ -1902,7 +1902,7 @@ func _foe_rows(foe: Foe) -> Array:
 		var from := ", ".join(who) if not who.is_empty() else "nobody (RIFTGATE_PREVIEW_DEBUG)"
 		rows.append(status_row("overcharged", "overcharge", "+%d" % maxi(1, coming), "Empowered +%d incoming, from %s" % [maxi(1, coming), from], _foe_chip_colour("overcharged"), "preview"))
 	if Effects.has(foe, "risen"):
-		rows.append(status_row("risen", "star", "", str(Effects.STATUS["risen"]["name"]), _foe_chip_colour("risen")))
+		rows.append(status_row("risen", "star", "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
 	# flame, the shield with its wall or its struck ring, the heart regrowing.
 	var primed := Effects.stacks_of(foe, "primed")
@@ -1931,7 +1931,7 @@ func _foe_rows(foe: Foe) -> Array:
 		# fires them.
 		var fires := sk.needler_of("sonic_needle")
 		var at := int(Effects.needle_rule(fires.unit)["at"]) if fires != null else 0
-		rows.append(status_row("sonic_needle", _foe_glyph("sonic_needle"), "%d/%d" % [needles, at] if at > 0 else str(needles), "%s %d%s" % [str(Effects.STATUS["sonic_needle"]["name"]), needles, " of %d" % at if at > 0 else ""], _foe_chip_colour("sonic_needle")))
+		rows.append(status_row("sonic_needle", _foe_glyph("sonic_needle"), "%d/%d" % [needles, at] if at > 0 else str(needles), "%s %d%s" % [str(Effects.status_name("sonic_needle")), needles, " of %d" % at if at > 0 else ""], _foe_chip_colour("sonic_needle")))
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
 		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), stack_named("Numbed", "numbed", numbed), _foe_chip_colour("numbed")))
@@ -1946,23 +1946,23 @@ func _foe_rows(foe: Foe) -> Array:
 		rows.append(status_row("sapped", "sap", "-%d" % sap, stack_named("Sapped", "sapped", sap), _foe_chip_colour("sapped")))
 	var shocks := Effects.stacks_of(foe, "aftershocked")
 	if shocks > 0:
-		# Aftershock (the siege battery's lights' rider, 30 November): the trace with its stacks, each a
+		# Aftershock (the Giant Sloth's lights' rider, 30 November): the trace with its stacks, each a
 		# weapon's hit bringing another of its number.
-		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), stack_named(str(Effects.STATUS["aftershocked"]["name"]), "aftershocked", shocks), _foe_chip_colour("aftershocked")))
+		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), stack_named(str(Effects.status_name("aftershocked")), "aftershocked", shocks), _foe_chip_colour("aftershocked")))
 	var gas := Effects.stacks_of(foe, "gassed")
 	if gas > 0:
 		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
 		# random debuff as the round ends.
-		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.STATUS["gassed"]["name"]), "gassed", gas), _foe_chip_colour("gassed")))
+		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.status_name("gassed")), "gassed", gas), _foe_chip_colour("gassed")))
 	for sid in Effects.DRILL_STATUSES + ["frozen"]:
 		if Effects.has(foe, sid):
 			# The Mole's drill in it, in its branch's form, and the Glacial Mole's Frozen (24 November):
 			# marks that never stack, so the chip is bare; how long the drill stays is its Mole's
 			# Momentum, the bar under that machine's heat.
-			rows.append(status_row(sid, _foe_glyph(sid), "", str(Effects.STATUS[sid]["name"]), _foe_chip_colour(sid)))
+			rows.append(status_row(sid, _foe_glyph(sid), "", str(Effects.status_name(sid)), _foe_chip_colour(sid)))
 	for pin in Effects.HOLDERS.values():   # a pin's chip: the lock on the status it holds
 		if Effects.has(foe, pin):
-			rows.append(status_row(pin, Terms.glyph(pin), "", str(Effects.STATUS[pin]["name"]), _foe_chip_colour(pin)))
+			rows.append(status_row(pin, Terms.glyph(pin), "", str(Effects.status_name(pin)), _foe_chip_colour(pin)))
 	if Effects.has(foe, "exposure"):
 		# Exposed, the debuff (21 October): the formation's reticle with its armour zeroed. The
 		# chip is the debuff's alone: a back-rank foe with nothing in front wears none (Ryan, 26
@@ -2265,11 +2265,11 @@ func _mech_rows(i: int) -> Array:
 		if int(fc["overheat"]) > 0:
 			# The heat burns as the turn ends, so there is still time to vent.
 			var burn := int(fc["burn"])   # the hull the excess burns: one a point, but under the overheat's trial
-			rows.append(["heat", "-%d" % burn, "Turn End: Lose %d Hull" % burn, Palette.HEAT, "preview"])
+			rows.append(["heat", "-%d" % burn, Templates.say("preview.burn", {"n": burn}), Palette.HEAT, "preview"])
 		if bool(fc["destroyed"]):
-			rows.append(["skull", "", "Wrecked this round: %d incoming" % int(fc["incoming"]), Palette.LOSS, "preview"])
+			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview"])
 		elif bool(fc["component_risk"]):
-			rows.append(["crack", "!", "A component at risk", Palette.LOSS, "preview"])
+			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview"])
 		# The shield-break chip went on 26 October (Ryan: "It's clutter, the bar previews are more
 		# than enough"). Every status the round will land on it (Ryan, 26 October: "All incoming
 		# chips should appear as pulsing opacity versions"), beside the skull when the round wrecks
@@ -3134,7 +3134,7 @@ static func _same_target(a, b) -> bool:
 func _drop_target_at(global_pos: Vector2):
 	var hand := _die_in_hand()
 	if hand != null and sk.spend_face(hand) != null and sk.spend_face(hand).lights:
-		return _slot_at(global_pos)   # the lights aim at a slot, whatever stands in it (the siege battery's)
+		return _slot_at(global_pos)   # the lights aim at a slot, whatever stands in it (the Giant Sloth's)
 	for v in _view_foe.keys():
 		if v.visible and v.get_global_rect().has_point(global_pos):
 			return _view_foe[v]
@@ -3164,7 +3164,7 @@ func _slot_at(global_pos: Vector2):
 	return null
 
 
-## The siege battery's barrels lowered once its lights have fired (LIGHTS_FORM keyed off).
+## The Giant Sloth's barrels lowered once its lights have fired (LIGHTS_FORM keyed off).
 func _lower_barrels(i: int) -> void:
 	if i < _mech_3d.size() and _mech_3d[i] != null:
 		_mech_3d[i].key_form(LIGHTS_FORM, false)
@@ -3281,7 +3281,7 @@ func _heat_hook(before: Array) -> String:
 const BLOW_AT := 0.08
 const LIGHTS_FLASH := 0.15   # seconds into the round's end before the first light bursts, the replay's last beat
 const BURST_SPAN := 1.8      # seconds the replay holds for the lights' burst before the round turns over (a placeholder, judged running)
-const LIGHTS_FORM := "lights_up"   # the siege battery's model's form for the lights: its four barrels raised (Ryan, 30 November: "just raise the 4 barrels as part of the animation")
+const LIGHTS_FORM := "lights_up"   # the Giant Sloth's model's form for the lights: its four barrels raised (Ryan, 30 November: "just raise the 4 barrels as part of the animation")
 const LIGHTS_RAISE := 0.5    # seconds its barrels take to raise before they fire
 const AIM_HOLD := 0.35       # a machine that turned to fire holds its aim this long past the blow's landing
 const PRE_LINE_AT := 0.1     # her line, just after the die's own sound
@@ -3417,7 +3417,7 @@ func _use_die(i: int, target, second = null) -> bool:
 			_attack_at(fire_at - BLOW_AT + _beat(beats, k), _mech_views[i], _view_struck(blows, k, was, tv), ranged, BLOW_AT + Sound.lands(blow), cid, wind > 0.0)
 			Sound.play_after(fire_at + _beat(beats, k), blow, 0.0 if k == 0 else -3.0)
 	elif ok and target is Vector2i and spent != null:
-		# The lights (the siege battery's gun at two Charges): its barrels raise and all four fire, the
+		# The lights (the Giant Sloth's gun at two Charges): its barrels raise and all four fire, the
 		# turrets aimed up over the foes, and the lights stand over their slots as the shot lands
 		# (LightsLayer.hold), to burst as the round ends.
 		var cid := spent.component
@@ -4122,7 +4122,7 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	for d in deaths:
 		tw.tween_callback(_land_death.bind(d[0], d[1]))
 		tw.tween_interval(Sound.death_span(d[1]))
-	# The round's end: the siege battery's lights burst after the foes' turn (Skirmish._burst_lights).
+	# The round's end: the Giant Sloth's lights burst after the foes' turn (Skirmish._burst_lights).
 	if not sk.light_bursts.is_empty():
 		tw.tween_callback(_play_bursts.bind(before))
 		tw.tween_interval(BURST_SPAN)
@@ -4145,11 +4145,13 @@ func _play_bursts(before: Dictionary) -> void:
 		blows.append_array(rec["blows"])
 		acts.append_array(rec["acts"])
 		var slots: Array = rec["slots"]
+		var report := Sound.blow(ContentDB.load_default().sound_of(str(rec.get("component", ""))))   # its gun's own blow, the Palladium Hammers' plasma (no burst recipe of its own yet)
 		for k in range(slots.size()):
 			var at := LIGHTS_FLASH + _beat(_beats(rec["blows"]), k) - 0.08
 			if _lights != null:
 				_lights.burst([slots[k]] as Array[Vector2i], at)
-			Sound.play_after(at, "w_barrel", -3.0 - 1.5 * k)   # each light's report as it bursts, the heavy gun's (no burst recipe of its own yet)
+			if not report.is_empty():
+				Sound.play_after(at, report, -3.0 - 1.5 * k)   # each light's report as it bursts
 	var was: Dictionary = before.get("looks", {})
 	var hp_before := {}
 	for b in blows:

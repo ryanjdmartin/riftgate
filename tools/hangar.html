@@ -388,8 +388,6 @@ details{margin-top:8px} summary{cursor:pointer;color:var(--ink-3);font-size:13px
 .ttotal b{font-variant-numeric:tabular-nums}
 .tgroup{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:20px;padding-left:8px;border-left:5px solid var(--mk,var(--rule-strong))}
 .tgroup h3{margin:0;font:700 17px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase}
-.tvoice{font-size:13px;color:var(--ink-2);margin:3px 0 0 13px;max-width:76ch}
-.tvoice b{font:600 11px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:6px}
 .trows{border-top:1px solid var(--rule);margin-top:8px}
 .trow{border-bottom:1px solid var(--rule);border-left:3px solid transparent;padding:8px 6px 8px 9px}
 .trow.st-yours{border-left-color:var(--ink)}
@@ -2364,7 +2362,7 @@ const textOrphans = () => Object.keys(state.tdocs).filter(id => state.text && !s
 try { const k = JSON.parse(localStorage.getItem("hangar.textkept") || "{}"); if (k && typeof k === "object" && !Array.isArray(k)) state.tkept = k; } catch (e) {}
 function keepTyped(sid, t) { if (t) state.tkept[sid] = {text: t.text, note: t.note}; else delete state.tkept[sid]; try { localStorage.setItem("hangar.textkept", JSON.stringify(state.tkept)); } catch (e) {} }
 function setTextFilter(fn) { fn(tfilter()); state.tmore = 0; rememberFilters(); render(); }
-function groupInfo(g) { return (state.text && state.text.groups[g]) || {label: g ? g.split(":").pop() : "", voice: "", style: ""}; }
+function groupInfo(g) { return (state.text && state.text.groups[g]) || {label: g ? g.split(":").pop() : "", style: ""}; }
 function groupVar(g) { const [k, id] = String(g).split(":"); return k === "maker" ? `--mk:var(--${MAKER_TAB[id] || "other"})` : null; }
 function wordCount(t) { const w = String(t).trim().split(/\s+/).filter(Boolean).length; return `${w} word${w === 1 ? "" : "s"} · ${String(t).length} characters`; }
 function openText(sid, focus = true) {
@@ -2430,7 +2428,7 @@ function besideOf(s) {
   for (const id of state.tpins) { const p = state.text.byId.get(id); if (p && !seen.has(id)) { seen.add(id); out.push({s: p, why: "pinned"}); } }
   const mine = textSlots().filter(x => x.kind === s.kind && !seen.has(x.id) && textView(x).by === "ryan" && textView(x).text);
   mine.sort((a, b) => (b.group === s.group) - (a.group === s.group));
-  for (const x of mine.slice(0, 3)) out.push({s: x, why: x.group === s.group ? "yours, same voice" : "yours"});
+  for (const x of mine.slice(0, 3)) out.push({s: x, why: x.group === s.group ? "yours, same group" : "yours"});
   return out;
 }
 function textRow(s, opts = {}) {
@@ -2674,7 +2672,7 @@ function textFilterBar(cards, view, shown, hits) {
   if (info.group && ids.length > 1) {
     const on = f.grp[view] || [], gp = cards.filter(c => cardHits(c, f, view, "grp"));
     const row = el("div", {class: "fchips"});
-    for (const g of ids) row.append(chip("g-" + g, groupInfo(g).label, gp.filter(c => c.group === g).length, on.includes(g), () => setTextFilter(f => { const a = f.grp[view] || (f.grp[view] = []); toggle(a, g); }), groupInfo(g).voice, groupVar(g)));
+    for (const g of ids) row.append(chip("g-" + g, groupInfo(g).label, gp.filter(c => c.group === g).length, on.includes(g), () => setTextFilter(f => { const a = f.grp[view] || (f.grp[view] = []); toggle(a, g); }), groupInfo(g).style, groupVar(g)));
     groups.append(el("div", {class: "fgroup"}, el("span", {class: "glabel"}, info.group), row));
   }
   bar.append(groups);
@@ -2847,7 +2845,6 @@ function renderTextView(main, view) {
       lastGroup = c.group;
       const g = groupInfo(c.group);
       main.append(el("div", {class: "tgroup", style: groupVar(c.group)}, el("h3", {}, g.label), el("span", {class: "rcount"}, cardsWord(shown.filter(x => x.c.group === c.group).length))));
-      if (g.voice) main.append(el("p", {class: "tvoice"}, el("b", {}, "Voice"), g.voice));
     }
     const n = textCounts(c.slots);
     const card = el("section", {class: "tcard", id: "tc-" + safeId(c.id), style: groupVar(c.group)},
@@ -3393,7 +3390,7 @@ function benchTexts(sheet, e) {
     if (v.pending) head.append(el("span", {class: "tag pending", title: "Saved here; a session folds it into the files"}, v.newText ? "your text waits" : v.newMark ? "your mark waits" : "your note waits"));
     if (!s.shown) head.append(el("span", {class: "tag unshown", title: s.why}, "not drawn"));
     head.append(el("button", {class: "linkbtn", title: "This text's row on the Text tab", onclick: () => openTextAt(s)}, "On the Text tab"));
-    const attrs = path === "flavour" ? {class: "quote", placeholder: "Nothing written: an in-world quote about the machine."} : {placeholder: "Nothing written: its history, in its maker's voice."};
+    const attrs = path === "flavour" ? {class: "quote", placeholder: "Nothing written: an in-world quote about the machine."} : {placeholder: "Nothing written: its history, in your voice."};
     const box = el("div", {class: "btext"}, head, bfield("area", fid, v.text, val => benchTextSave(s, val), attrs, canText()));
     if (v.newText) box.append(el("details", {class: "bfiles"}, el("summary", {}, "As the files have it"), el("p", {class: "old"}, s.text || "(empty)")));
     if (v.note) box.append(el("div", {class: "tflagline", style: "color:var(--edited)"}, "Your note: " + v.note));

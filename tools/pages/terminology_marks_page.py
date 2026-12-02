@@ -4,19 +4,21 @@ artifact for me?", of the rules spelled out in chat).
 
 Reads docs/text_standard.md, the one home of the rules, its section 2 (the rules by group, each
 with its examples and its tag: settled, his, listed without marks; untagged, Claude's lean, to
-mark), and docs/terminology_proposal.md's section 4 (the calls that are no rule: the questions
-the drafts raised and the names, each with what may be picked). Prints
+mark), and docs/terminology_proposal.md's section 4 where one stands (the calls that are no rule:
+the questions the drafts raised and the names, each with what may be picked; the pass's proposal
+retired to git on 2 December with every call settled, `git show 0a5b913:docs/terminology_proposal.md`,
+so a session with new calls writes one again). Prints
 the page: every rule and call with its marks (A or B where it offers a choice, else Agree; then
 Change and Ask), every name with its picks, and a note each. The marks live in the page's
 database, collection `marks`, a document an item keyed by its id (`rule-13`, `call-who-rewrites`,
-`name-aloft`), so a session reads them back with ArtifactData and folds them into the proposal's
-section 8.
+`name-aloft`), so a session reads them back with ArtifactData and folds them in (a rule's into the
+standard, a call's into the proposal).
 
     python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 
-The page's link is in docs/status.md, Pages. Publish with capabilities {"db": {}, "user": {}}.
-A rule's id is its number, so a rule renumbered in the proposal loses its mark's key: move the
-document with it.
+The page was deleted on 1 December with every rule settled; a new publish's link goes into
+docs/status.md, Pages. Publish with capabilities {"db": {}, "user": {}}. A rule's id is its number,
+so a rule renumbered in the standard loses its mark's key: move the document with it.
 """
 
 import html
@@ -137,7 +139,7 @@ def render(bs: list) -> tuple:
     return "".join(parts), options
 
 
-HEAD = re.compile(r"^\*\*(?:(\d+)\. )?(.+?)\*\*(?:\s*\((.+)\))?\s*$")
+HEAD = re.compile(r"^\*\*(?:(\d+)\. )?(.+?)\*\*(?:\s*\((.+?)\)?)?\s*$")   # a tag may run on past its line (rule 12's)
 PICK = re.compile(r"^\*\*(.+?)\*\*\s*(.*?)\s*Pick:\s*(.+)$")
 
 
@@ -149,7 +151,8 @@ def to_him(text: str) -> str:
 
 
 def items_of(standard: list, proposal: list) -> list:
-    lines = to_him("\n".join(section(standard, 2, STANDARD)) + "\n## 4. \n" + "\n".join(section(proposal, 4))).split("\n")
+    calls = "\n".join(section(proposal, 4)) if proposal else ""
+    lines = to_him("\n".join(section(standard, 2, STANDARD)) + "\n## 4. \n" + calls).split("\n")
     cut = lines.index("## 4. ")
     rules, calls = lines[:cut], lines[cut + 1:]
     out = []
@@ -157,6 +160,7 @@ def items_of(standard: list, proposal: list) -> list:
     def take(body_lines, group):
         """Every item in a section's lines: a bold head and the lines under it."""
         cur = None
+        open_tag = False
         for line in body_lines:
             if line.startswith("### "):
                 group = line[4:].strip()
@@ -166,6 +170,13 @@ def items_of(standard: list, proposal: list) -> list:
             if m and not line.startswith(" "):
                 cur = {"num": m.group(1) or "", "title": m.group(2).rstrip("."), "tag": (m.group(3) or "").strip(), "group": group, "body": []}
                 out.append(cur)
+                open_tag = m.group(3) is not None and not line.rstrip().endswith(")")
+                continue
+            if cur is not None and open_tag:
+                # The tag's run-on line, up to its closing bracket.
+                rest = line.strip()
+                cur["tag"] += " " + rest.rstrip(")").strip()
+                open_tag = not rest.endswith(")")
                 continue
             if cur is not None:
                 cur["body"].append(line)
@@ -493,13 +504,13 @@ start();
 
 
 def main() -> None:
-    proposal = open(DOC, encoding="utf-8").read().splitlines()
+    proposal = open(DOC, encoding="utf-8").read().splitlines() if os.path.exists(DOC) else []
     standard = open(STANDARD, encoding="utf-8").read().splitlines()
     items = items_of(standard, proposal)
     rules = sum(1 for i in items if i["id"].startswith("rule-"))
     settled = sum(1 for i in items if i["settled"])
-    meta = ("%d to mark, %d settled \u00b7 from docs/text_standard.md and the proposal's calls \u00b7 A is Claude's lean"
-            % (len(items) - settled, settled))
+    meta = ("%d to mark, %d settled \u00b7 from docs/text_standard.md%s \u00b7 A is Claude's lean"
+            % (len(items) - settled, settled, " and the proposal's calls" if proposal else ""))
     page = PAGE.replace("__META__", html.escape(meta)).replace("__ITEMS__", json.dumps(items, ensure_ascii=False).replace("</", "<\\/"))
     sys.stdout.write(page)
 

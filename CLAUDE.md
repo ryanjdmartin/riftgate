@@ -57,8 +57,10 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   definition of what is shown, where and whether any screen draws it); `docs/hangar/text.json`,
   the ledger, says which he signed as his own and which drafts he passed, and a text it does
   not name is a session's draft. Before drafting any shown text, read `docs/voice.md` (his own,
-  by kind and by voice), the kind you are writing and its maker's or domain's group first, and
-  write the draft to sit beside them. Never sign a text for him and never edit the ledger by
+  by kind), the kind you are writing first, and write the draft to sit beside them: codex and
+  flavour are in his voice whoever made the piece (1 December: "Codex entries and flavour are in
+  my voice"), and a maker's voice (`content/chassis.json`'s makers, under `design`) is for that maker's own
+  messages to the player alone (the Sponsorship notice, an acknowledgement, an offer). Never sign a text for him and never edit the ledger by
   hand: the fold writes it from his marks. A signed text changes only when its rule does, as
   little as the rule needs, and is named in the report (the page shows it to him as changed);
   a rename moves the slot's ledger line with the id (`python3 tools/hangar_text.py --check`

@@ -31,7 +31,7 @@ const SLOTS := [
 	["HULL", "MEANINGS", PALETTE, "HULL", "Hull: its gauge, a hull cost"],
 	["GAIN", "MEANINGS", PALETTE, "GAIN", "A number moved in its unit's favour"],
 	["FIELD", "MEANINGS", PALETTE, "FIELD", "The White Rhino's field: the tether from its emitter to the Sprite it holds, on its dark edge"],
-	["LIGHTS", "MEANINGS", PALETTE, "LIGHTS", "The siege battery's lights over the slots its burst lands on, on their dark edge"],
+	["LIGHTS", "MEANINGS", PALETTE, "LIGHTS", "The Giant Sloth's lights over the slots its burst lands on, on their dark edge"],
 ]
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

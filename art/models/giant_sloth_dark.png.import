@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv52r5yrenhsb"
-path="res://.godot/imported/siege_battery_stripe.png-51796e38c401ed19e75b1a5db94a7b0d.ctex"
+uid="uid://dveog6ml82gh8"
+path="res://.godot/imported/giant_sloth_dark.png-d4ad8efebb50105cfd7761adfdc71372.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "af19aba3455e78dd6b11f73fbc621d9d"
+"md5": "2d8391591d56a2c59585cd491d85aa63"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_stripe.png"
-dest_files=["res://.godot/imported/siege_battery_stripe.png-51796e38c401ed19e75b1a5db94a7b0d.ctex"]
+source_file="res://art/models/giant_sloth_dark.png"
+dest_files=["res://.godot/imported/giant_sloth_dark.png-d4ad8efebb50105cfd7761adfdc71372.ctex"]
 
 [params]
 

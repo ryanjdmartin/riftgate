@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpdkgtjvah02s"
-path="res://.godot/imported/siege_battery_vent.png-c8712ddb6293795ca95a42e7a35b7694.ctex"
+uid="uid://c02kmstymngi6"
+path="res://.godot/imported/giant_sloth_vent.png-db3f05b57dab5905b25b95e607ef70ff.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://art/models/siege_battery_vent.png"
-dest_files=["res://.godot/imported/siege_battery_vent.png-c8712ddb6293795ca95a42e7a35b7694.ctex"]
+source_file="res://art/models/giant_sloth_vent.png"
+dest_files=["res://.godot/imported/giant_sloth_vent.png-db3f05b57dab5905b25b95e607ef70ff.ctex"]
 
 [params]
 

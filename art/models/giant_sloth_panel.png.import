@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwu1k0akm2ei8"
-path="res://.godot/imported/siege_battery_light.png-c000f83962ad52b47e77268fbae0e792.ctex"
+uid="uid://kvisga8oxtsj"
+path="res://.godot/imported/giant_sloth_panel.png-9bc1ac3277d5201b3cbda8e2b2d6625c.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a123171b22ae830cc09d3f5fea38b579"
+"md5": "ba68f0596d25fe511d12044f2a32d0bc"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_light.png"
-dest_files=["res://.godot/imported/siege_battery_light.png-c000f83962ad52b47e77268fbae0e792.ctex"]
+source_file="res://art/models/giant_sloth_panel.png"
+dest_files=["res://.godot/imported/giant_sloth_panel.png-9bc1ac3277d5201b3cbda8e2b2d6625c.ctex"]
 
 [params]
 

@@ -33,7 +33,7 @@ COMPONENT_KEYWORDS = {"ablate": [("ablating", "foe")], "shock": [("shocked", "fo
                       "suppress": [("suppressed", "foe"), ("numbed", "foe")],
                       "cryo": [("cryoed", "foe")], "brittle": [("brittled", "foe")], "expose": [("exposure", "foe")],
                       "sap": [("sapped", "foe")], "invert": [("inverted_polarity", "foe")], "volatile_gas": [("gassed", "foe")],
-                      "aftershock": [("aftershocked", "foe")]}   # the siege battery's lights' rider (30 November)
+                      "aftershock": [("aftershocked", "foe")]}   # the Giant Sloth's lights' rider (30 November)
 FACE_FIELDS = {"braces": "braced", "turns_die": "changed_over",   # the Changeover's turn to the other battery
                "holds_all": "essence_flare"}   # the Quintessence Tap's hold on Empowered, a buff on its machine (Essence Flare, 15 November)
 FACE_FIELDS_ON_FOES = {"webs": ["webbed", "suppressed", "numbed"]}   # the Web Bomb's own rule; the Syrinx Drone's status went with the slot mines (9 November), the Contractor's Expose is its keyword
@@ -81,7 +81,7 @@ PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
            ("brace_property", "Braces (its piece's own rule, in line, no term since 30 November)", lambda f: int(f.get("braces", 0)) > 0),
            ("swap", "Swap (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("swaps"))),
            ("webbed", "Web Bomb", lambda f: bool(f.get("webs"))),   # the piece's own rule: the mark it leaves says it
-           ("lights", "The lights (its piece's own rule, in line, no term)", lambda f: bool(f.get("lights"))),   # the siege battery's Siege Guns at two Charges (30 November)
+           ("lights", "The lights (its piece's own rule, in line, no term)", lambda f: bool(f.get("lights"))),   # the Giant Sloth's Palladium Hammers at two Charges (30 November)
            ("gather", "Gather (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("gathers_mines"))),
            ("detonate", "Detonate (its piece's own rule, in line, no term since 30 November)", lambda f: bool(f.get("detonates"))),
            # The Petrels' locked pieces (built 30 October).
@@ -188,7 +188,7 @@ def tally(words):
                     t.grant(status, on, clabel, how, planned, who=who)
             if charged.get("status"):
                 t.grant(charged["status"], "machine", clabel, how, planned, who=who)
-        # A piece's forms by Charge (the siege battery's Siege Guns, 30 November): each level carries
+        # A piece's forms by Charge (the Giant Sloth's Palladium Hammers, 30 November): each level carries
         # its own keywords and rules beside the piece's own, one count a piece whichever form carries it.
         seen = set(f.get("keywords") or [])
         printed = {key for key, _, test in PRINTED if test(f)}
@@ -418,13 +418,13 @@ def main():
 
     # An engine status with no table row is a status the tables miss.
     effects = (ROOT / "sim" / "effects.gd").read_text()
-    engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+", "name"', effects, re.M))
+    engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+",', effects, re.M))   # its name is the vocabulary's (Effects.status_name)
     for s in sorted({ENGINE_ALIASES.get(s, s) for s in engine} - {e["id"] for e in entries}):
         print("warning: the engine status '%s' has no design.table in content/vocabulary.json" % s, file=sys.stderr)
     # The table's stacking word against the engine's policy on the status (its "stacking":
     # add or renew; 17 October), so the table never says what the code does not do.
     policies = {}
-    for sid, line in re.findall(r'^\t"([a-z_]+)": (\{"id": "[a-z_]+", "name".*)$', effects, re.M):
+    for sid, line in re.findall(r'^\t"([a-z_]+)": (\{"id": "[a-z_]+",.*)$', effects, re.M):
         found = re.search(r'"stacking": "([a-z]+)"', line)
         policies[sid] = found.group(1) if found else "add"
     words = {"Yes": ("add",), "No": ("renew",), "Never": ("renew",), "Renews": ("renew",)}

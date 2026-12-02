@@ -249,7 +249,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    ends with its ticks and its Golden losing a stack, its action done or lost.
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
-   Swallowed, a web on a foe bursts (the Web Bomb, below), the siege battery's lights burst (the
+   Swallowed, a web on a foe bursts (the Web Bomb, below), the Giant Sloth's lights burst (the
    lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
    above), and a machine whose own attack killed in the round fires what its passive grants for
    it (the Ammit's flare). Nothing ticks or halves here.
@@ -726,7 +726,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a hold on the die reads it; drag from the die
   again to aim anew or set it back. A tap on the ground sets it back too,
   once no readout is open: the first such tap closes the open readout.
-- **The lights** (the siege battery's Siege Guns at two Charges): the use aims at a slot, a foe's
+- **The lights** (the Giant Sloth's Palladium Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
   use spends goes with the shot (the primers, Spun Up, the Juggernaut Drive, the Aile buffs, a Parry).
@@ -745,7 +745,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   as the enemy's turn's replay ends, and the die in hand held over a slot shows the wave it would light.
 - **Sapped** (with a number; the Baboon's Redshift Emitter, beside a Purge 1): each foe hit gains
   that many stacks of Sapped a strike, laid once the strikes are done.
-- **Aftershock** (with a number; the siege battery's lights, Aftershock 1): each foe hit gains that
+- **Aftershock** (with a number; the Giant Sloth's lights, Aftershock 1): each foe hit gains that
   many stacks of Aftershock a hit, a light's own slot's included, laid once the hits are done.
 - **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
   hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
@@ -871,7 +871,7 @@ has nothing behind it. As the Boar gains a Barrier, from its own Breaching Plow 
 Barrier on itself, a cooldown of 1) or an ally's piece, its Drive waits (a buff under the passive's own name): its next weapon attack ignores armour.
 
 ### Buffs, debuffs and resistance
-A **store** is a capped resource a machine fills and spends (the Muster, the siege battery's Power,
+A **store** is a capped resource a machine fills and spends (the Muster, the Giant Sloth's Power,
 the hopper, the Cassowary's Sustained Recoil; the Musk Ox's magazine works the same way), its own kind
 and never a buff: each shows as a row under the heat in the heat bar's shape, by how it fills:
 one that comes in whole units (the hopper's loads, the magazine's ammo, Sustained Recoil) as separate
@@ -1024,15 +1024,16 @@ On a machine:
   Brittle halves, a kill of its own is read. Let go sooner, it goes on from where it stood.
   Two things are no clock and reach it all the same: an event of its fight (a foe felled banks
   an Ammit's Essence), and a reboot it had begun, which recovers as the next round opens.
-- **Power** (store, the siege battery's): its Siege Accumulator gains a Power each time its own die
+- **Power** (store, the Giant Sloth's): its Cold Fusion Accumulator gains a Power each time its own die
   rolls (the round's roll, a reroll it takes part in, a Rapid or Instant roll, an ally's piece that
   rolls it) and two each time it gains a buff, whatever lays it (an ally's equipment, a grant over the
   squad, its own buff on itself, a module's or a passive's grant), once a grant whatever its stacks;
   every five Power is a Charge, two Charges at most, the rest lost. It starts each fight empty and
-  never decays. It shows as a meter under the heat, a notch a Charge. Its Siege Guns go out as the
-  form of the Charges it holds, unasked: at none the Penetrate shot, at one Disrupt and Sap, at two
-  the lights; every use spends every Charge it holds, the Power toward the next kept, and the die
-  shows the form that will go out, under a double frame while a Charge is held.
+  never decays. It shows as a meter under the heat, a notch a Charge. Its Palladium Hammers go out as the
+  form of the Charges it holds, unasked: at none the Neutron Flash, a Penetrate shot; at one the
+  Tritium Slug, Disrupt and Sap; at two the Gamma Burst, the lights. Every use spends every Charge
+  it holds, the Power toward the next kept, and the die shows the form that will go out, by its
+  name, under a double frame while a Charge is held.
 - **Muster** (store, the Swallowtail's): its charges. Every die that rolls fills
   it a sliver, thirty rolls a charge, a kill by its own guns five rolls' worth, up to three
   charges; it starts each fight empty and never decays. It shows as a smooth bar under the
@@ -1260,7 +1261,7 @@ On a foe:
   multiplies, never below nothing: a foe's blow, its intent showing it, or a machine's weapon.
   Every stack goes after its next turn: a foe's at the end of its next action, a machine's at the
   end of the player's turn. A foe's Ward turns it away; a Cleanse clears it from a machine.
-- **Aftershock** (debuff, the siege battery's lights'): every hit a weapon lands on its foe brings
+- **Aftershock** (debuff, the Giant Sloth's lights'): every hit a weapon lands on its foe brings
   another, 2 a stack, after the weapon's: a hit no use makes, meeting the foe's Brittle, a Barrier and
   its armour and never Targeted, so it sets off no Aftershock, Shock or Cryo of its own. A Barrier
   that eats the weapon's hit leaves the Aftershock to land; a Ricochet's hit is the Frame's and brings
@@ -1799,7 +1800,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   granted (an ally this machine shields), on buffing an ally (equipment this machine spends on an
   ally, once for each ally it lands on, whatever it did there), Buffed (a buff this machine gains,
   whatever lays it, once a grant whatever its stacks; a what-if the bot tries is none: the siege
-  battery's Power), Roll (its own die rolling, any roll of it: the siege battery's Power), on heat gain, on foe status (a foe
+  battery's Power), Roll (its own die rolling, any roll of it: the Giant Sloth's Power), on heat gain, on foe status (a foe
   gains a debuff), on stack (this machine applies stacks), on a kill (once after an attack of
   this machine's that killed, however many fell to it, Chain's ping and spills included:
   the Kite's shield), at the end of a round it killed in (once as the round ends, after the
@@ -1990,8 +1991,8 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating under the pack, four pips with one filled a machine it is
-  intended for, and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
+  and every pack's threat rating at its picture's corner, a chip of pips, a pip (a warning
+  triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
   hunter's. Every walk's end hex is lit, tinted under the enemy's two-colour border, a deep violet line
   with the light violet's dashes crawling round it, tapped or not; where the pack attacks from that hex this turn (a pusher striking the wall, a
@@ -2045,20 +2046,23 @@ a stat.
   will deal, back rank over front, a double-tap on a foe there opening that foe's codex in its
   place, BACK returning to it; a codex or a formation shuts on a tap outside it, with no CLOSE; a tap
   on one lands only once the double-tap window
-  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, its hex
-  bracketed from the touch until it does, so a double-tap never selects first; a tap on bare
-  ground lands at once. A pack shows no count on the map, in its readout or its plaque: its
+  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, nothing
+  drawn until it does (the marks drawn from the touch read as a twitch), so a double-tap never selects first; a tap on bare
+  ground lands at once. The machine in hand and the hex asked about wear corner marks that
+  breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
 - **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
-  it in the strip under the map, as the fight's holds read: a machine's hull as a gauge (its
+  it in the strip under the map, a small picture of the hex at its title (its ground in the
+  map's colour, what stands on it over it, a wreck's picture dimmed, a cache's chest), as the fight's holds read: a machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
   threat rating first ("A fight for three"), then its members (each foe type and its count),
   move, what it is doing, and when its whole way gets there as the field stands
   (at the wall, or catching what it comes for, this turn or in so many), and SEALED on the boss
   while its seal holds; the ground by
   its name (a wall by what it is): who crosses it, who wades it and who cannot, and whether
-  packs enter it. A refused order
-  says what stopped it there too.
+  packs enter it; a wreck by the machine it was, and that it holds the hex. A refused order
+  says what stopped it as a flash over the pack tapped: red words in a red outline with no
+  fill, briefly, then gone; the readout shows information and never a refusal.
 - **Orders**: ENGAGE opens one fight at a time: the first order's pack and every machine ordered
   onto it.
 - **A fight** is one pack: nothing joins it and it joins nothing; a hunter's
@@ -2113,7 +2117,10 @@ a stat.
   and the bar's name; the whole wall is the target, so no line plugs it.
 - **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, flimsiest, sturdiest or slowest; never
   the Prairie Dog, never a machine another hunter already hunts), keep it while it stands, and
-  walk to stand beside it; a hunter that finds every machine hunted pushes for the wall
+  walk to stand beside it. A hunter whose prey falls holds its ground through the enemy turn of
+  the round it fell in, turns on a new machine as the next turn opens (declared then) and walks
+  the turn after, as a hunter fresh from the rift does, so a squad is never wrecked and advanced
+  on in one round. A hunter that finds every machine hunted pushes for the wall
   as a pusher does until one is free, and turns on it then (the log says so). One hunter a
   machine, so a machine is never caught twice at once. The machine a
   hunter comes for wears a tag by it, a plate a hunter with the hunter's picture and a target,
@@ -2162,14 +2169,15 @@ a stat.
   the same tier; a tier with none takes the highest under it.
 - **Rift Pressure** fills at the ramp's beat (3 turns, 2 from Convergence 8; +1 each enemy turn,
   never inside a fight), a turn short of its peak as the battle opens. When it fills it resets and peaks: the rift
-  and every tear open before this peak send their packs (The tide, below); the tears' row steps a row toward the gate (as far as four rows short of
-  the row before the wall, so no tear opens beside it; it starts a row for every five of the
-  field's depth and one more, row 4 at twelve deep, 5 at sixteen, and is drawn nowhere); the
-  ramp's count of tears (one; two from Convergence 8)
-  open on that row, each
-  on a free land hex with no unit on it, no machine beside it and a way to the wall from it,
-  the farthest from the rift
-  and the other tears, so the mouths spread across the width; and the interval shortens by the
+  and every tear open before this peak send their packs (The tide, below); the ramp's count of
+  tears (one; two from Convergence 8) open on the tears' row (on the row before or after it
+  when that row has no hex that fits), each on a free land hex with no
+  unit on it, no machine beside it and a way to the wall from it, the farthest from the rift and
+  the other tears, so the mouths spread across the width; the row then steps a row toward the
+  gate for the next peak's tears (it starts a row for every five of the field's depth and one
+  more, counted from the rift's end, row 4 at twelve deep, 5 at sixteen, so the first tears open
+  there; it stops four rows short of the row before the wall, so no tear opens beside it; it is
+  drawn nowhere); and the interval shortens by the
   ramp's step (zero today, never below 1). At the Rupture the beat halves once, never below
   one; nothing re-seals. A tear opens a peak before it first sends, so where
   the next flood comes from is known an interval ahead; tears stay open and never close. A
@@ -2209,8 +2217,12 @@ a stat.
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
   player is looking; then the map glides out to the whole field, the round's number stands
   mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge; the packs the tide sent this turn burst in where they landed,
+  ring riding the seam's edge; then the wall's strikes, each in turn: the map glides in on the
+  pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
+  loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
+  stands through the round until then); the packs the tide sent this turn burst in where they landed,
   still in view; and the map glides back to where the player was looking at the zoom they had.
+  The three gauges ease to their numbers, the stretch gained or lost lit until it settles.
   **A peak is shown** after it: the map glides in on each new tear, zoomed, as it bursts open,
   its painting growing round it, and back. Nothing on the screen takes
   a touch while the map plays one of these, and nothing skips it.
@@ -2220,7 +2232,8 @@ a stat.
 - **Caches** (the field's loot; `content/loot.json`): the field holds its caches from the first
   turn, so many seeded with the map, one in each of as many bands along the wall, in the rows
   from the third past the rift's to the second short of the apron (never that close to the
-  wall), on open ground with no unit on it and none beside another; each a kind (a Derelict, a
+  wall), on any ground a walker can cross (a wade as much as the open, never a wall hex), with
+  no unit on it and none beside another; each a kind (a Derelict, a
   Carcass, a Relic: working names) by its weight at its depth, the better kinds likelier the
   farther from the wall it lies: lesser loot near and safe, better far and under the tide. The
   seam does nothing to a cache. A machine standing on a cache as the player's turn ends, or as
@@ -2272,7 +2285,9 @@ a stat.
   may come again in a later battle, never twice in one; a run never repeats a boss. Every elite
   stands at the battle's tier as a boss does, its HP and attack the tier's, the other members of
   its composition at their own. The last Fracture is the Rupture:
-  the boss's seal breaks, and nothing else breaks it. A field cleared with the seal standing
+  the boss's seal breaks, and nothing else breaks it. A battle whose opening and tide count no
+  pack sizes no Rupture, and its boss stands unsealed from the first turn (no pack is sent
+  such a battle in the game; the rule is said so the edge is one). A field cleared with the seal standing
   earns nothing by itself: it is the squad's breathing room, to reposition or fetch a cache,
   until the next peak comes on its beat. Rift Pressure keeps
   running after. A Fracture brings no prize (not built). The rift's shell is a wall along the
@@ -2332,7 +2347,9 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   offer not built). The first battle's offer is the fourth machine instead (The first battle,
   above).
 - **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
-  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the horde strikes the gate for up to six phases;
+  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
+  gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
+  integrity and 5 more a point of Convergence (placeholders), the strike falling off the gauge;
   the city falls at zero or holds wounded, keeping the salvage; no Favour.
 - **After a battle**: hull mends free; a destroyed hardpoint component is gone, a destroyed
   Integrated one rebuilt; a wreck sits out the next turn unless rushed (100 Favour). Fitting and

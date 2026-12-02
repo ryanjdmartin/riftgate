@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b0k7gqpmsfv6q"
-path="res://.godot/imported/siege_battery.glb-2d0c7b307ce5f9a907be1012428a3a6e.scn"
+uid="uid://cqetsribw3ogj"
+path="res://.godot/imported/giant_sloth.glb-c08b194efb515465cdc397d561df14db.scn"
 
 [deps]
 
-source_file="res://art/models/siege_battery.glb"
-dest_files=["res://.godot/imported/siege_battery.glb-2d0c7b307ce5f9a907be1012428a3a6e.scn"]
+source_file="res://art/models/giant_sloth.glb"
+dest_files=["res://.godot/imported/giant_sloth.glb-c08b194efb515465cdc397d561df14db.scn"]
 
 [params]
 

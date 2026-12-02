@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b15hoiqphghsb"
-path="res://.godot/imported/siege_battery_plate.png-d58d295f5e9bbbebe40133af6650bfbb.ctex"
+uid="uid://cy0cht71ma4hj"
+path="res://.godot/imported/giant_sloth_tread.png-2cdacf4822881aca3ca1d65f90a2f98d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "5599827b43c7519203a40180424cd15c"
+"md5": "68daf5f7092e2aa02fb8d42e55881b06"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_plate.png"
-dest_files=["res://.godot/imported/siege_battery_plate.png-d58d295f5e9bbbebe40133af6650bfbb.ctex"]
+source_file="res://art/models/giant_sloth_tread.png"
+dest_files=["res://.godot/imported/giant_sloth_tread.png-2cdacf4822881aca3ca1d65f90a2f98d.ctex"]
 
 [params]
 

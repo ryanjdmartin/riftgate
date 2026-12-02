@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xkn4xjxrgonq"
-path="res://.godot/imported/siege_battery_panel.png-53c3f39d997ec0803182b4be51636f05.ctex"
+uid="uid://bulea33s0efcj"
+path="res://.godot/imported/giant_sloth_missile.png-be5d0c54f2d192ff4f29d670db4616b3.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "ba68f0596d25fe511d12044f2a32d0bc"
+"md5": "8b7622cad331c975dc9607f56e5f843f"
 }
 
 [deps]
 
-source_file="res://art/models/siege_battery_panel.png"
-dest_files=["res://.godot/imported/siege_battery_panel.png-53c3f39d997ec0803182b4be51636f05.ctex"]
+source_file="res://art/models/giant_sloth_missile.png"
+dest_files=["res://.godot/imported/giant_sloth_missile.png-be5d0c54f2d192ff4f29d670db4616b3.ctex"]
 
 [params]
 

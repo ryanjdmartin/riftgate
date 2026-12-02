@@ -347,7 +347,7 @@
    "status": "implemented",
    "glossary": "aftershocked",
    "design": {
-    "holes": "The keyword that lays Ryan's Aftershock (30 November: \"What if the rider is a new one: Aftershock (Debuff)\"; \"centres lay a stack too, its a normal rider\"), first on the siege battery's lights. Its number rides on the face beside it (aftershock), as Sap's does. Its text is a session's draft beside Sap's."
+    "holes": "The keyword that lays Ryan's Aftershock (30 November: \"What if the rider is a new one: Aftershock (Debuff)\"; \"centres lay a stack too, its a normal rider\"), first on the Giant Sloth's lights. Its number rides on the face beside it (aftershock), as Sap's does. Its text is a session's draft beside Sap's."
    }
   },
   {
@@ -651,10 +651,10 @@
    "id": "aftershocked",
    "category": "status",
    "name": "Aftershock",
-   "codex": "Hit By Weapon: Take another hit equal to 2 damage per stack of Aftershock.\nTurn End: Remove Aftershock.",
+   "codex": "Hit By Weapon: Take another hit for 2 damage per stack ({N}).\nTurn End: Remove all Aftershock.",
    "status": "implemented",
    "design": {
-    "holes": "Ryan, 30 November: \"Aftershock (Debuff): / When Hit: Take another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock.\"; his event the same day: \"hit by weapon works, i want it to synergize with other hit effects\". Engine id aftershocked, since the keyword holds aftershock. The extra hit is a hit no use makes (the Sprite's Brittle, a Barrier and its Armour meet it), so it sets off no Aftershock, Shock or Cryo of its own; a Ricochet's hit is the Frame's and brings none. The text is his; the standard would write its per-stack sum ({N}) and Remove all Aftershock, his to take or leave.",
+    "holes": "Ryan, 30 November: \"Aftershock (Debuff): / When Hit: Take another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock.\"; his event the same day: \"hit by weapon works, i want it to synergize with other hit effects\". Engine id aftershocked, since the keyword holds aftershock. The extra hit is a hit no use makes (the Sprite's Brittle, a Barrier and its Armour meet it), so it sets off no Aftershock, Shock or Cryo of its own; a Ricochet's hit is the Frame's and brings none. The text is his, put to the standard on his word of 1 December (\"fix my rule writings if need be\"): a hit for its number, its per-stack sum ({N}) and Remove all Aftershock, his \"another hit\" kept.",
     "table": {
      "kind": "debuff",
      "on": "foe",
@@ -667,7 +667,7 @@
    "id": "gassed",
    "category": "status",
    "name": "Volatile Gas",
-   "codex": "Round End: Transform into another random debuff.",
+   "codex": "Round End: Transform into another random Debuff.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -685,7 +685,7 @@
    "id": "exposure",
    "category": "status",
    "name": "Exposed",
-   "codex": "All armour is negated.\nExposed Sprites can be targeted regardless of reach.\nSprites are forced to target an Exposed Frame at round start.\nTurn Start: Reduce stacks by 1.",
+   "codex": "All Armour is negated.\nExposed Sprites can be targeted regardless of reach.\nSprites are forced to target an Exposed Frame at round start.\nTurn Start: Reduce stacks by 1.",
    "status": "implemented",
    "design": {
     "holes": "The id is exposure, since exposed names the formation word (and named an aim of the foes' until 17 November); a machine's is exposure_mech in the engine. The machine's half is Ryan's of 15 November, built 16 November: \"all armour of all kinds\"; \"Exposed does not strip the petrel's resistant shield\"; \"keep the logic where enemies don't try and overkill. That helps keep it fair. So the whole field targets up until predicted death, then the rest pick intent targets as normal\"; \"Exposed sets the intents, everything after proceeds as normal\"; \"Lure wins\". A session's reads where his words give none: a countdown's pick carried from the round before holds, and a machine out of reach (Phased as the round ended) draws nothing. Still his: whether a machine that stands Exposed may be marked again; built as no, so the whole field's fire comes every other round at most. The aim content called exposed went on 17 November with every aim of a foe's own. The machine's text is a session's draft, his to write.",
@@ -895,7 +895,7 @@
    "id": "suppressed",
    "category": "status",
    "name": "Suppressed",
-   "codex": "Cannot act.\nTurn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if massive, 3 if elite, hero or boss.",
+   "codex": "Cannot act.\nTurn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if Massive, 3 if elite, hero or boss.",
    "status": "implemented",
    "design": {
     "holes": "",
@@ -1750,7 +1750,7 @@
    "codex": "Passive trigger. Fires each time this machine's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and an ally's piece that rolls it.",
    "status": "implemented",
    "design": {
-    "holes": "The siege battery's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
+    "holes": "The Giant Sloth's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
    }
   },
   {
@@ -1760,7 +1760,7 @@
    "codex": "Passive trigger. Fires each time this machine gains a buff, whatever lays it: an ally's equipment, a grant over the squad, its own equipment on itself, a module's or a passive's grant. Once a grant, whatever its stacks.",
    "status": "implemented",
    "design": {
-    "holes": "The siege battery's Power (Ryan, 30 November: \"Commits a die can change to \\\"Buffed:\\\"\"; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft."
+    "holes": "The Giant Sloth's Power (Ryan, 30 November: \"Commits a die can change to \\\"Buffed:\\\"\"; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft."
    }
   },
   {
@@ -2518,7 +2518,7 @@
    "id": "power",
    "category": "resource",
    "name": "Power",
-   "codex": "Maximum 10.\nEvery 5 Power is 1 Charge.\nConsumed by Siege Guns, every Charge at once.",
+   "codex": "Maximum 10.\nEvery 5 Power is 1 Charge.\nConsumed by Palladium Hammers, every Charge at once.",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 29 November: \"every time its die rolls ... it gains Power (resource). Enough power grants it a Charge. It can hold two Charges, represented by two separate segments on its resource bar.\" Its second event his of 30 November (\"Buffed:\"). Each skirmish starts empty; every use of the gun spends every Charge, the Power toward the next kept (his readings of 30 November). Its numbers are Power's own (the standard's rule 24), his pick of 1 December on the sim's ballpark (\"lets go with 2 a buff and 5 for a charge\"; docs/measurements.md); the text is a session's draft, and the gun's name with it.",
