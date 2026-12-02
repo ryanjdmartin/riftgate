@@ -529,6 +529,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_DRAIN_DEBUG      a drain announced on the REROLL button and flashed; RIFTGATE_FOES=mandragora:2 is the real thing (skirmish)
 #   RIFTGATE_PREVIEW_DEBUG    a rally's pulsing preview chip on every foe showing a blow; RIFTGATE_FOES=wolf:4 is the real thing (skirmish)
 #   RIFTGATE_HIT_DEBUG        a blow on a machine every second and a half: hull, shield, armour, a loss (skirmish)
+#   RIFTGATE_NEEDLE_DEBUG     the Echidna's Sonic Needles flown from its beads in turn at one Sprite after another, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
 #   RIFTGATE_ABILITY_DEBUG    an ability's chip on every unit that has none (skirmish)
 #   RIFTGATE_MINE_DEBUG       a Mine of 3 on every foe as the fight opens (skirmish)
 #   RIFTGATE_ESSENCE_DEBUG=12 that much Essence on every machine that banks it (skirmish)

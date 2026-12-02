@@ -3208,6 +3208,73 @@ func test_a_spread_strike_shows_its_needles_on_every_foe_it_reached() -> void:
 	s.free()
 
 
+## The spines in the needle's lay on the screen (Ryan, 2 December: "is there a way to actually
+## incorporate the spines into when it applies Sonic Needle"): a spend's needles land on beats of
+## their own after its strikes, the second quick on the first's heels, and none is a strike, so the
+## machine fires its own strikes alone; nor is a Chain's ping, which was counted as one from the day
+## Chain became a ping (24 November) to 2 December, a shot past the weapon's own. The needled
+## Sprite's chip shows what it had until a needle lands, then steps. The passive is the test's.
+func test_a_spends_needles_and_a_chains_ping_land_after_its_strikes_and_fire_no_shot() -> void:
+	var u := Unit.mech(0, "Needler", Vector2i.ZERO)
+	u.shield = 10
+	u.shield_max = 10
+	u.hull = 100
+	u.hull_max = 100
+	var twin := Face.attack(1, Face.Reach.DIRECT)
+	twin.strikes = 2
+	u.die = Die.single(twin)
+	u.grant_passive({"id": "test_needles", "name": "Test Needles", "description": "", "effects": [
+		{"trigger": "on_attack", "effect": "lay_status", "value": "sonic_needle", "stacks": 1},
+		{"trigger": "static", "effect": "needles", "status": "sonic_needle", "at": 3, "chain": 2}]})
+	var sk := Skirmish.new(1, 2)
+	sk.add_mech(u)
+	var foe := Foe.make("revenant", 30, 0)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	assert_true(s._use_die(0, foe), "two strikes, a needle each")
+	var blows: Array = sk.spend_blows
+	var kinds: Array = blows.map(func(x: Dictionary) -> String: return "%s@%d" % [str(x["kind"]), int(x["strike"])])
+	assert_eq(kinds, ["strike@0", "strike@1", "needle@2", "needle@3"], "the strikes, then the needles on beats of their own")
+	assert_eq(SkirmishScreen._strikes_of(blows), 2, "two strikes: the needles fire no shot")
+	var beats := SkirmishScreen._beats(blows)
+	assert_eq(beats.size(), 5, "every beat a blow landed on, and one past the last: %s" % str(beats))
+	if beats.size() == 5:
+		assert_true(is_equal_approx(beats[2], 2.0 * SkirmishScreen.STRIKE_GAP), "the first needle a strike's gap past the last strike: %s" % str(beats))
+		assert_true(is_equal_approx(beats[3] - beats[2], SkirmishScreen.NEEDLE_GAP), "the second quick on its heels: %s" % str(beats))
+	var chip := func() -> String:
+		var rows: Array = s._foe_rows(foe).filter(func(r) -> bool: return str(r[0]) == Terms.glyph("sonic_needle"))
+		return str(rows[0][1]) if not rows.is_empty() else ""
+	s._shown_needles[foe] = 1
+	assert_eq(chip.call(), "1/3", "held, the chip shows what the needles have not yet brought")
+	if blows.size() == 4:
+		s._land_spend_blow(blows[3], 0)
+	assert_eq(chip.call(), "2/3", "a needle landing steps it to the stacks it brought")
+	s._release_blows()
+	assert_true(s._shown_needles.is_empty(), "let go once the blows have landed")
+	assert_eq(chip.call(), "2/3", "the chip reads the fight")
+	s.free()
+	var db := ContentDB.load_default()
+	var sk2 := Skirmish.new(1, 2)
+	var m := db.make_mech("badger")
+	var arc := Face.attack(3, Face.Reach.DIRECT, [Face.Keyword.CHAIN])
+	arc.chain = 2
+	m.die = Die.single(arc)
+	sk2.add_mech(m)
+	var a := Foe.make("revenant", 30, 1)
+	var b := Foe.make("revenant", 30, 1)
+	sk2.add_foes([a, b])
+	Effects.stack(b, Effects.STATUS["shocked"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	var s2 := SkirmishScreen.new()
+	s2.setup(sk2)
+	assert_true(s2._use_die(0, a), "the Chain gun at the first foe")
+	assert_true(sk2.spend_blows.any(func(x: Dictionary) -> bool: return str(x["kind"]) == "chain" and x["foe"] == b), "its ping on the Shocked one: %s" % str(sk2.spend_blows))
+	assert_eq(SkirmishScreen._strikes_of(sk2.spend_blows), 1, "one strike: the ping is no shot of the gun's")
+	s2.free()
+
+
 ## The offhand's form shows on the weapons it rides, never on its machine (Ryan, 22 November: "it's
 ## ability does not need to appear as a chip on the unit. The ability should appear as a chip on
 ## its die faces"; 2 December: "The weapons should still show the offhand effect on them, since the

@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1679 tests, 414,706 checks, green on 4.8-beta4 (2 December, main with the Clydesdale's
-  Carriages and the Macaque's stances, its kneel and the switch that stows an armament first). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1684 tests, 414,538 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+  needles, the Nemesis's swagger and the chips' fixes, and the Macaque's stances and kneel). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -168,7 +168,7 @@ play line in the to-do's Ryan list.
   numbers, and a hold alone locks. On the map a fight to engage wears heat's red
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
-  settings hold TRIALS, CHIPS (the chip's forms until Ryan picks) and COLOURS (`ColourTuner`: he
+  settings hold TRIALS and COLOURS (`ColourTuner`: he
   tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
@@ -222,7 +222,14 @@ play line in the to-do's Ryan list.
   exists), and each boss a 48-pixel picture for the map. A lost machine goes down its own way (a
   death in its sidecar, `b.death`, a form's own where it holds one, or the slump; the bible's death
   row, `tools/death_floor.gd` reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
-  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). The
+  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do).
+  Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
+  walker row, his read of it the same day). A sidecar may name the parts a status its machine
+  lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's needles fly from
+  its spines' beads and its bolt from the whole bristle, in a spend and in the enemy's turn
+  (`RIFTGATE_NEEDLE_DEBUG=1`), and its top vent is a real Minervan vent, both waiting on his read.
+  A spend's Chain ping, needles and bolt land after its strikes and fire no shot (a Chain weapon
+  fired one past its strikes from 24 November to 2 December). The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
   page served locally, Playwright aiming its camera; no script kept). Look tests are stills in
   `docs/looks/`, their choices in their briefs.
@@ -304,9 +311,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.718 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, and
-  Hold The Line's thirty-second round in the tracks table.
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.719 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, Hold
+  The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
+  swagger.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
@@ -314,13 +322,21 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 389 (2 December), from `claude/affectionate-sagan-usrjhe` with main merged in: the
-  Swift and the Giant Sloth under their names, and the battle screens' own words as the Text tab's
-  "Battle screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the
-  Text tab 2153 slots.
-  Every branch it has carried is on main, so a publish from main takes nothing back. The Macaque's
-  model and `tools/hangar_motion.js` have moved since (2 December: its stances, each with its own
-  death): the live page shows the old Macaque until a republish. Read `edits`,
+  from `tools/hangar_data.py`'s printed map. Version 391 (2 December) is the last publish: the
+  Echidna's model and rig alone (its top vent and its needles' beads, `8de49c12`) onto 390, itself
+  the Nemesis's rig alone (its swagger, `7252dfd0`) onto 389; the Echidna's renders still show the
+  box before its vent. Version 389, from
+  `claude/affectionate-sagan-usrjhe` with main merged in, is the last whole one: the Swift and the
+  Giant Sloth under their names, and the battle screens' own words as the Text tab's "Battle
+  screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the Text
+  tab 2153 slots.
+  Every branch it has carried is on main, so a publish from main takes nothing back, but for a
+  later publish (2 December, about 19:56 UTC) whose work is on no pushed branch: a Giant Sloth
+  round (eight vents, its rear pods flush, its old renders kept as `before_` pictures) and a deaths
+  pass (longer deaths on many rigs with an `impact` key, and `hangar/motion.js`'s fall to match).
+  Until that lands, a publish from the repo takes it back. The Macaque's model and
+  `tools/hangar_motion.js` have moved since on `claude/ccr-aa68b885-oc44id-continue-77a49a` (its
+  stances, each with its own death), unpublished. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays

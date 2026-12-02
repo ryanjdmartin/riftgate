@@ -156,6 +156,7 @@ class Lays:
 	var told_shut := {}                # the Sprites a condition turned a keyword from, told once
 	var doubled := 1                   # a use's stacks multiplied (an on_attack multiply_stacks)
 	var exact := false                 # a timer laid at the count given, below its own where it says less (Peacekeeper II's 1 Exposed)
+	var answers := -1                  # the foes' blow (its turn_events seq) a struck Frame answers with what it lays, for the screen's replay (turn_needles); -1 for none
 
 
 ## What a weapon's or a debuff's hits did (_hit), for the spend that fired them to tell them and pay
@@ -277,6 +278,13 @@ var _killer: MechState = null
 ## name, `boss` whether a massive foe struck and `all` whether the blow struck every machine,
 ## for the plaque (decided 9 October; `all` 15 October).
 var turn_events: Array = []
+## Every Sonic Needle a blow on a machine laid on its striker in the last enemy turn, in order, for the
+## screen to fly from the needler's spines as the replay lands that blow (Ryan, 2 December: "is there a
+## way to actually incorporate the spines into when it applies Sonic Needle"): {mech: the needler's
+## index, foe, status, seq: the blow's (turn_events'), after: the foe's stacks with it, left: what its
+## bolt left, -1 when it fired none, bolt: [[foe, HP lost, HP after], ...] every conductor the bolt
+## pinged}. A spend's needles and bolts are its blows (spend_blows' "needle" and "bolt").
+var turn_needles: Array = []
 ## The last acts of foes that fell during the latest spend (15 October), for the screen to name
 ## and land: {foe, name, mechs (indices struck), gauges (each struck machine's [shield, hull] as
 ## the act met it, so the screen lands the act's damage with the act)}.
@@ -291,8 +299,12 @@ var returned: Array = []
 ## need to clearly show the strikes in order, with individual ticks of damage ... damage needs to
 ## be timed to the animation across the board"): {foe, strike (from 0, a shove after the last),
 ## taken (what the blow took off its HP), hp (after it), kind ("strike", "ricochet", "area",
-## "chain", "spill", "shove" or "mine")}, a blow on a foe an earlier hit felled included. Cleared as a
-## spend begins; the rules never read it.
+## "chain", "spill", "shove", "mine", "needle" or "bolt")}, a blow on a foe an earlier hit felled
+## included. A Sonic Needle the spend laid is a "needle" of its own beat that takes nothing (Ryan, 2
+## December: the spines in the needle's lay), with `by` (the needler's index), `status` and `after`
+## (the foe's stacks with it); its bolt's pings are "bolt" blows a beat after it, with `by`,
+## `status`, `from` (the foe it fired in) and `left` (what it left there). Cleared as a spend begins;
+## the rules never read it.
 var spend_blows: Array = []
 ## The foes the latest spend at a foe reached, felled or not (Hits.reached): what a grant on its
 ## own machine counts a stack for (Face.self_statuses' per_foe). The rules never read it otherwise.
@@ -3464,6 +3476,7 @@ func _end_player_turn() -> void:
 func _enemy_turn() -> void:
 	_break_fields()   # a machine its own burn wrecked as the round ended lets its Sprite go before the foes act
 	turn_events.clear()
+	turn_needles.clear()
 	turn_specials.clear()
 	turn_drains.clear()
 	_seq = 0
@@ -5293,7 +5306,7 @@ func _lay(foe: Foe, sid: String, n: int, lays: Lays) -> int:
 	if sid == "suppressed":
 		got = 1 if _suppress(foe, lays.through_ward) else 0
 	elif needler != null:
-		got = _lay_needles(needler, foe, n, lays.through_ward)
+		got = _lay_needles(needler, foe, n, lays)
 	elif sid == "paradox":
 		got = _lay_paradox(foe, n, lays.through_ward)
 	elif sid == "mine":
@@ -5521,15 +5534,20 @@ func conductors(f: Face, target: Foe, by: MechState = null) -> Array[Foe]:
 ## the conductors that unit reaches (conducting_foes), so a Phased foe loses none to a machine or
 ## a foe that is not Phased. `by` names it in the log, and
 ## `beat` is the screen's moment for a spend's; 0 for none (the foes' turn records none on a foe).
-func _chain_ping(by: String, n: int, beat: int, source = null) -> void:
+## `kind` is the blow's for the screen: "chain", or a needle bolt's "bolt". Returns every conductor it
+## pinged, [foe, the HP it lost, its HP after] each.
+func _chain_ping(by: String, n: int, beat: int, source = null, kind := "chain") -> Array:
+	var out: Array = []
 	if n <= 0:
-		return
+		return out
 	for c in conducting_foes(null, source):
 		var before := c.hp
 		c.hp -= n
 		if beat > 0:
-			_note_blow(c, beat, n, "chain")
+			_note_blow(c, beat, n, kind)
+		out.append([c, clampi(n, 0, maxi(0, before)), c.hp])
 		log.append(Templates.say("log.chain", {"by": by, "chain": ContentDB.load_default().term_name("chain"), "target": c.display_name, "n": clampi(n, 0, maxi(0, before))}))
+	return out
 
 
 ## Every foe on the field alive and conducting Chain but `but` (Effects.conducts: Shocked, a Sonic
@@ -7148,19 +7166,39 @@ func needler_of(sid: String) -> MechState:
 ## (_needle_bolt) before the next lands, so two stacks on a foe at two fire it once and leave one
 ## (two under a bolt that leaves a stack). A foe's Ward turns them away as any mark (_lay, which has
 ## asked it). A felled foe takes them as a rider lands on it, and its bolt fires all the same (no
-## trigger goes unfired).
-func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
+## trigger goes unfired). Each needle is noted for the screen as it lands (_show_needle).
+func _lay_needles(ms: MechState, foe: Foe, n: int, lays: Lays) -> int:
 	var rule := Effects.needle_rule(ms.unit)
 	var sid := str(rule["status"])
 	var spec := Effects.needle_spec(rule)
 	var laid := 0
 	for i in range(n):
-		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_OWN, -1, through_ward) == null:
+		if Effects.stack(foe, spec, Effects.SKIRMISH, "mech", 1, Effects.DECAY_OWN, -1, lays.through_ward) == null:
 			return laid
 		laid += 1
+		var shown := _show_needle(ms, foe, sid, lays.answers)
 		if Effects.stacks_of(foe, sid) >= int(rule["at"]):
-			_needle_bolt(ms, foe, rule)
+			var pinged := _needle_bolt(ms, foe, rule)
+			shown["left"] = Effects.stacks_of(foe, sid)
+			shown["bolt"] = pinged
 	return laid
+
+
+## A needle landing, for the screen to fly from its machine's spines (Ryan, 2 December: "is there a
+## way to actually incorporate the spines into when it applies Sonic Needle"): in a spend, or a
+## light's burst, a "needle" blow of its own beat after everything the use has landed, which takes
+## nothing; in the foes' turn, the needle a struck machine answers a blow with (`answers`, the blow's
+## seq), a record in turn_needles. Returns the record, to note the bolt it fires; a scratch one where
+## nothing plays it (a needle the round's end lays).
+func _show_needle(ms: MechState, foe: Foe, sid: String, answers: int) -> Dictionary:
+	var rec := {"foe": foe, "status": sid, "after": Effects.stacks_of(foe, sid), "left": -1}
+	if _killer != null and not _enemy_acting:
+		rec.merge({"strike": _next_beat(), "taken": 0, "hp": foe.hp, "kind": "needle", "weapon": false, "by": mechs.find(ms)})
+		spend_blows.append(rec)
+	elif _enemy_acting and answers >= 0:
+		rec.merge({"mech": mechs.find(ms), "seq": answers, "bolt": []})
+		turn_needles.append(rec)
+	return rec
 
 
 ## The bolt the needles bring (Ryan, 20 November: "On 3 stacks, the Echidna fires Chain 2, then
@@ -7175,17 +7213,24 @@ func _lay_needles(ms: MechState, foe: Foe, n: int, through_ward: bool) -> int:
 ## fells strikes no more: _strike). The bolt is the Echidna's, since it fires it (Ryan, 27
 ## November, of whose it is while a unit is Phased: "worded in the Echidna passive as "the
 ## echidna fires" so that should be the source"): from a Phased Echidna it pings every conductor,
-## and from one that is not it passes the Phased ones by, whatever the foe it fires in.
-func _needle_bolt(ms: MechState, foe: Foe, rule: Dictionary) -> void:
+## and from one that is not it passes the Phased ones by, whatever the foe it fires in. Its pings
+## are "bolt" blows for the screen, a beat after the needle that fired it, each saying whose bristle
+## fired it and what it left in the foe it fired in. Returns the pings (_chain_ping's), for the
+## foes' turn's record of the needle (turn_needles).
+func _needle_bolt(ms: MechState, foe: Foe, rule: Dictionary) -> Array:
 	var sid := str(rule["status"])
 	var chain := int(rule.get("chain", 0))
 	log.append(Templates.say("log.needles", {"name": ms.unit.display_name, "target": foe.display_name, "chain": ContentDB.load_default().term_name("chain"), "n": chain}))
-	_chain_ping("%s's needles" % ms.unit.display_name, chain, _next_beat() if not _enemy_acting else 0, ms)   # the foes' turn records no blow on a foe
+	var noted := spend_blows.size()
+	var pinged := _chain_ping("%s's needles" % ms.unit.display_name, chain, _next_beat() if not _enemy_acting else 0, ms, "bolt")   # the foes' turn records no blow on a foe
 	var keeps := int(rule.get("keeps", 0))
 	if keeps <= 0:
 		Effects.remove(foe, sid)
 	else:
 		Effects.spend_stacks(foe, sid, maxi(0, Effects.stacks_of(foe, sid) - keeps))
+	for k in range(noted, spend_blows.size()):
+		spend_blows[k].merge({"by": mechs.find(ms), "status": sid, "from": foe, "left": Effects.stacks_of(foe, sid)})
+	return pinged
 
 
 ## A foe's hit landing on a machine (on_struck), whatever the hit dealt (his of 15 October: "I
@@ -7210,6 +7255,7 @@ func _struck_by(ms: MechState, f: Foe) -> void:
 		return
 	var marks := Lays.new()
 	marks.by = "%s, struck," % ms.unit.display_name
+	marks.answers = int(turn_events[turn_events.size() - 1].get("seq", -1)) if not turn_events.is_empty() else -1   # the blow just landed (_strike), which the screen's replay lands first
 	for pair in lays:
 		_lay(f, str(pair[0]), int(pair[1]), marks)
 	_close_lays(marks)

@@ -248,6 +248,9 @@ func _process(delta: float) -> void:
 	if DRAIN_DEBUG and _reroll_btn != null and _fight_t - _drain_debug_at > 3.0:
 		_drain_debug_at = _fight_t
 		_reroll_btn.strike()   # the landing's flash, every three seconds beside the standing rings
+	if NEEDLE_DEBUG and not _replay_shade.visible and _fight_t - _needle_debug_at > NEEDLE_DEBUG_EVERY:
+		_needle_debug_at = _fight_t
+		_needle_debug()
 	if _undo_waiting and Time.get_ticks_msec() >= _undo_from:
 		_undo_waiting = false
 		_refresh_undo()   # the spend's blow has played: the undo opens
@@ -1606,9 +1609,28 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	v.intent_value = read[0]
 	v.intent_note = read[1]
 	v.intent_riders = read[2]
-	v.statuses = []
+	v.statuses = _status_chips(foe)
+	v.queue_redraw()
+
+
+## A Sprite's chips as its view draws them, from its rows (_foe_rows).
+func _status_chips(foe: Foe) -> Array:
+	var out: Array = []
 	for r in _foe_rows(foe):
-		v.statuses.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
+		out.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
+	return out
+
+
+## A Sprite's chips drawn again on its view alone, as a spend's blow changes what one shows (a Sonic
+## Needle landing: _shown_needles), the rest of the screen left as it stands; a felled foe's
+## stand-in keeps the look it had.
+func _restatus(foe: Foe) -> void:
+	if _stand_ins.has(foe):
+		return
+	var v := _foe_view_for(foe)
+	if v == null or not is_instance_valid(v):
+		return
+	v.statuses = _status_chips(foe)
 	v.queue_redraw()
 
 
@@ -1797,6 +1819,40 @@ func _foe_abilities(foe: Foe) -> Array:
 	return rows
 
 
+## The chip a Sprite's Sonic Needles show at `needles` stacks (the Echidna's, 20 November), counted
+## toward the stacks its machine's rule fires them at, as Paradox counts toward its gate; the stacks
+## alone when no machine standing fires them. Empty at none.
+func _needle_row(sid: String, needles: int) -> Array:
+	if needles <= 0:
+		return []
+	var fires := sk.needler_of(sid)
+	var at := int(Effects.needle_rule(fires.unit)["at"]) if fires != null else 0
+	return status_row(sid, _foe_glyph(sid), "%d/%d" % [needles, at] if at > 0 else str(needles), "%s %d%s" % [str(Effects.status_name(sid)), needles, " of %d" % at if at > 0 else ""], _foe_chip_colour(sid))
+
+
+## A Sprite's Sonic Needle chip on its view stepping to `stacks` in the foes' turn's replay, as a
+## needle or its bolt lands (_answer_needles), its other chips left as the turn found them, since the
+## replay shows the turn before it; a chip the needle brings joins the row's end until the next refresh.
+func _patch_needle_chip(v: UnitView, sid: String, stacks: int) -> void:
+	if v == null or not is_instance_valid(v):
+		return
+	var glyph := _foe_glyph(sid)
+	var at := -1
+	for k in range(v.statuses.size()):
+		if str(v.statuses[k][0]) == glyph:
+			at = k
+			break
+	var r := _needle_row(sid, stacks)
+	if r.is_empty():
+		if at >= 0:
+			v.statuses.remove_at(at)
+	elif at >= 0:
+		v.statuses[at] = [r[0], r[1], r[3], r[4], r[5]]
+	else:
+		v.statuses.append([r[0], r[1], r[3], r[4], r[5]])
+	v.queue_redraw()
+
+
 ## Statuses on a foe as [glyph, chip text, readout text, colour], and a fifth "preview" for one
 ## on its way. The readout text is the chip's name and count, never what it does (Ryan, 2 November:
 ## "unit popups don't need the chips descriptions spelled out now that we can tap keywords"): its
@@ -1819,7 +1875,6 @@ func _foe_rows(foe: Foe) -> Array:
 		rows.append(["splits", "", Templates.say("preview.splits"), _foe_chip_colour("risen"), "preview"])
 	elif foe.alive() and not fate.is_empty() and not bool(fate.get("alive", true)):
 		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview"])
-	rows.append_array(_foe_abilities(foe))
 	if foe.ablate_stacks() > 0:
 		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
@@ -1924,14 +1979,10 @@ func _foe_rows(foe: Foe) -> Array:
 		rows.append(status_row("paradox", "paradox", "%d/%d" % [paradox, at] if at > 0 else str(paradox), "Paradox %d%s" % [paradox, " of %d" % at if at > 0 else ""], _foe_chip_colour("paradox")))
 	if Effects.has(foe, "shocked"):
 		rows.append(status_row("shocked", "shocked", "×2", "Shocked", _foe_chip_colour("shocked")))
-	var needles := Effects.stacks_of(foe, "sonic_needle")
-	if needles > 0:
-		# The Echidna's needles (20 November), counted toward the stacks its machine's rule fires
-		# them at, as Paradox counts toward its gate; the stacks alone when no machine standing
-		# fires them.
-		var fires := sk.needler_of("sonic_needle")
-		var at := int(Effects.needle_rule(fires.unit)["at"]) if fires != null else 0
-		rows.append(status_row("sonic_needle", _foe_glyph("sonic_needle"), "%d/%d" % [needles, at] if at > 0 else str(needles), "%s %d%s" % [str(Effects.status_name("sonic_needle")), needles, " of %d" % at if at > 0 else ""], _foe_chip_colour("sonic_needle")))
+	# The Echidna's needles, held at what a spend's needles still have to land (_shown_needles).
+	var needle := _needle_row("sonic_needle", int(_shown_needles.get(foe, Effects.stacks_of(foe, "sonic_needle"))))
+	if not needle.is_empty():
+		rows.append(needle)
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
 		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), stack_named("Numbed", "numbed", numbed), _foe_chip_colour("numbed")))
@@ -1976,6 +2027,7 @@ func _foe_rows(foe: Foe) -> Array:
 	# (for the next round's) is a chip like any other.
 	if foe.alive():
 		rows.append_array(_coming_rows(fate.get("coming", {}), ["overcharged"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
+	rows.append_array(_foe_abilities(foe))   # the abilities the right-most chips (Ryan, 2 December)
 	return merge_coming(rows)
 
 
@@ -2210,6 +2262,8 @@ func _mech_rows(i: int) -> Array:
 		var id := str(d[5])
 		if int(d[3]) < Effects.SKIRMISH and not Effects.is_status(id):
 			continue
+		if str(d[2]) == "cooldown":
+			continue   # a spent entry's own cooldown is no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"): its die entry says it
 		if id == "muster" or id == "offhand" or _store_bar(ms, id):
 			continue   # the offhand's form rides its die's weapons, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
 		if not first.has(id):
@@ -2221,7 +2275,6 @@ func _mech_rows(i: int) -> Array:
 	# Ability, so it doesn't get purged"): the machine's own mechanic, the Polar Bear's seal,
 	# on a solid tile and named so in its readout, ahead of the buffs.
 	var abilities: Array = []
-	var at := rows.size()
 	for id in order:
 		var d: Array = first[id]
 		var stacks := int(total[id])
@@ -2243,14 +2296,10 @@ func _mech_rows(i: int) -> Array:
 		elif id == "swallowing":
 			# Swallowed on its way (22 November: it lands as the round ends): a preview chip, its count the rounds it will be out.
 			rows.append(status_row(id, glyph, str(stacks), Templates.say("preview.swallowed", {"n": stacks}), colour, "preview"))
-		elif id.begins_with("disabled") and str(d[0]) == "Cooldown":
-			rows.append([glyph, count, named, colour, "status", ""])   # a spend's own price, never a debuff (Ryan, 23 November: "Cooldown is not a Debuff"): no Debuff in its words, no wedge
 		else:
 			rows.append(status_row(id, glyph, count, named, colour))
 	if ABILITY_DEBUG and abilities.is_empty():
 		abilities.append([status_glyph("sealed"), "", "Ability, Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
-	for k in range(abilities.size()):
-		rows.insert(at + k, abilities[k])
 	# The reboot's three states (Ryan, 13 November: heat past the maximum
 	# "in an uncleanseable debuff on the unit, a stack for every point of heat", a broken shield
 	# "another uncleanseable debuff"), no status of the engine's table: the gauges are what they
@@ -2284,6 +2333,7 @@ func _mech_rows(i: int) -> Array:
 			if _store_bar(ms, id):
 				skip.append(id)
 		rows.append_array(_coming_rows(fc.get("coming", {}), skip, status_glyph, _chip_colour))
+	rows.append_array(abilities)   # the abilities the right-most chips (Ryan, 2 December)
 	return merge_coming(rows)
 
 
@@ -3353,6 +3403,8 @@ func _use_die(i: int, target, second = null) -> bool:
 			var foe: Foe = b["foe"]
 			if hp_before.has(foe) and not dead.has(foe) and foe.alive():
 				_shown_hp[foe] = int(hp_before[foe])
+			if str(b["kind"]) == "needle" and not _shown_needles.has(foe):
+				_shown_needles[foe] = maxi(0, int(b["after"]) - 1)   # what it had before its first needle of the spend
 		for act in sk.last_acts:
 			var g: Array = act.get("gauges", [])
 			for k in range(mini(g.size(), (act["mechs"] as Array).size())):
@@ -3515,7 +3567,12 @@ func _use_die(i: int, target, second = null) -> bool:
 
 const STRIKE_GAP := 0.24   # seconds between a spend's strikes, each its own flash, tick and number (Ryan, 2 November; a placeholder, judged running)
 const RICOCHET_GAP := 0.09   # seconds from a shot to its Ricochet's strike, and from one to the next (the Skua's, 11 November): quicker than a strike follows a strike, so a long burst stays a burst; a placeholder, never judged running
+const NEEDLE_GAP := 0.14   # seconds between Sonic Needles landing one on another's heels (the Echidna's volley off its bristle, 2 December): quicker than a strike follows a strike; a placeholder, not yet judged running
+const NEEDLE_FLIGHT := 0.16   # seconds a needle takes from its bead to its Sprite; a placeholder, not yet judged running
+const BOLT_FLIGHT := 0.12   # seconds the bolt's arcs take from the bristle to the conductors (ShotTrail.MIN_FLIGHT); a placeholder, not yet judged running
+const NEEDLE_COLOUR := Color("ffd27a")   # a needle's streak and the bolt's arcs: the beads' amber at its hottest (an effect, no meaning in play: unchecked, never on the tuner)
 var _shown_hp: Dictionary = {}       # Foe -> the HP its gauge shows while a spend's blows land
+var _shown_needles: Dictionary = {}  # Foe -> the Sonic Needles its chip shows while a spend's needles land
 var _shown_gauges: Dictionary = {}   # machine index -> [shield, hull] its gauges show until a last act lands on it
 var _stand_ins: Dictionary = {}      # Foe -> the view standing in for it, killed by a spend, until its death plays
 var _blows_tw: Tween = null          # the spend's blows as they land
@@ -3530,15 +3587,20 @@ func _form_shift_at(t: float, i: int, sealing: bool) -> void:
 	tw.tween_callback(_mech_views[i].form_shift.bind(sealing))
 
 
-## The strikes a spend's blows came in: one past the last strike any landed on (the zap and a
-## Mine's blast after them aside: the machine fires once a strike, and a blast is no fire of its
-## own), and one at least.
+## The strikes a spend's blows came in: one past the last strike any landed on, and one at least.
+## What lands after them is no strike (AFTER_STRIKES): the machine fires once a strike, and a Mine's
+## blast, a shove, a Chain's ping, a Sonic Needle and its bolt are no fire of its own. A Chain's ping
+## was counted as one from the day it became a ping (24 November) to 2 December, so a Chain weapon
+## fired a shot past its strikes, and the Echidna one more as its bolt fired.
 static func _strikes_of(blows: Array) -> int:
 	var n := 1
 	for b in blows:
-		if str(b["kind"]) != "mine" and str(b["kind"]) != "shove":
+		if not AFTER_STRIKES.has(str(b["kind"])):
 			n = maxi(n, int(b["strike"]) + 1)
 	return n
+
+
+const AFTER_STRIKES := ["mine", "shove", "chain", "needle", "bolt"]   # the blows a spend lands after its strikes, none a fire of its machine's (_strikes_of)
 
 
 ## When a blow lands, from the die let go: its strike's beat after the first strike lands.
@@ -3546,13 +3608,22 @@ static func _blow_time(b: Dictionary, landed: float, beats: Array[float]) -> flo
 	return landed + _beat(beats, int(b["strike"]))
 
 
-## When each strike of a spend lands, in seconds after its first, by its place in the spend: a
+## When each beat of a spend lands, in seconds after its first strike, by its place in the spend: a
 ## strike STRIKE_GAP after the one before it, a Ricochet's RICOCHET_GAP (the Skua's: the shot
-## striking again, quick on its heels). One beat past the last, for what lands after the strikes.
+## striking again, quick on its heels), a Sonic Needle on another's heels NEEDLE_GAP (the Echidna's
+## volley off its bristle). Every beat a blow landed on, and one past the last, for what lands after.
 static func _beats(blows: Array) -> Array[float]:
+	var last := _strikes_of(blows)
+	for b in blows:
+		last = maxi(last, int(b["strike"]) + 1)
 	var out: Array[float] = [0.0]
-	for k in range(1, _strikes_of(blows) + 1):
-		out.append(out[k - 1] + (RICOCHET_GAP if _is_ricochet(blows, k) else STRIKE_GAP))
+	for k in range(1, last + 1):
+		var gap := STRIKE_GAP
+		if _is_ricochet(blows, k):
+			gap = RICOCHET_GAP
+		elif _is_needle(blows, k) and _is_needle(blows, k - 1):
+			gap = NEEDLE_GAP
+		out.append(out[k - 1] + gap)
 	return out
 
 
@@ -3563,6 +3634,14 @@ static func _beat(beats: Array[float], k: int) -> float:
 	if k < beats.size():
 		return beats[maxi(0, k)]
 	return beats[beats.size() - 1] + (k - beats.size() + 1) * STRIKE_GAP
+
+
+## Is beat `k` of the spend a Sonic Needle's landing?
+static func _is_needle(blows: Array, k: int) -> bool:
+	for b in blows:
+		if int(b["strike"]) == k and str(b["kind"]) == "needle":
+			return true
+	return false
 
 
 ## Is strike `k` of the spend a Ricochet's (its blow's kind)?
@@ -3637,9 +3716,25 @@ func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_b
 	for b in blows:
 		var foe: Foe = b["foe"]
 		var n := int(count.get(foe, 0))
-		count[foe] = n + 1
-		events.append([_blow_time(b, landed, beats), _land_spend_blow.bind(b, n)])
-		last = maxf(last, _blow_time(b, landed, beats))
+		var at := _blow_time(b, landed, beats)
+		events.append([at, _land_spend_blow.bind(b, n)])
+		last = maxf(last, at)
+		if str(b["kind"]) != "needle":
+			count[foe] = n + 1   # a needle rises no number, so it moves none aside
+			continue
+		# A Sonic Needle leaves its machine's next bead as it flies to land (Ryan, 2 December: "is
+		# there a way to actually incorporate the spines into when it applies Sonic Needle"), and the
+		# bolt it fires leaves the whole bristle for every conductor as its beat comes, its chip
+		# letting go of what the bolt spent as it lands.
+		events.append([maxf(0.0, at - NEEDLE_FLIGHT), _needle_flight.bind(int(b.get("by", -1)), str(b["status"]), foe, minf(NEEDLE_FLIGHT, at))])
+		if int(b.get("left", -1)) >= 0:
+			var bolt_at := landed + _beat(beats, int(b["strike"]) + 1)
+			var struck: Array = []
+			for ping in b.get("bolt", []):
+				struck.append(ping[0])
+			events.append([maxf(0.0, bolt_at - BOLT_FLIGHT), _bolt_arcs.bind(int(b.get("by", -1)), str(b["status"]), struck, minf(BOLT_FLIGHT, bolt_at))])
+			events.append([bolt_at, _bolt_lands.bind(b)])
+			last = maxf(last, bolt_at)
 	for foe in dead:
 		events.append([float(deaths[foe]) + 0.01, _stand_in_dies.bind(foe)])
 		last = maxf(last, float(deaths[foe]))
@@ -3669,6 +3764,9 @@ func _land_spend_blow(b: Dictionary, n: int) -> void:
 	var hp := maxi(0, int(b["hp"]))
 	if _shown_hp.has(foe):
 		_shown_hp[foe] = hp
+	if str(b["kind"]) == "needle" and _shown_needles.has(foe):
+		_shown_needles[foe] = int(b["after"])   # its chip steps up as the needle lands
+		_restatus(foe)
 	if v == null or not is_instance_valid(v):
 		return
 	if not v.bars.is_empty():
@@ -3680,6 +3778,82 @@ func _land_spend_blow(b: Dictionary, n: int) -> void:
 	_animate_hit(v)
 	if int(b["taken"]) > 0 or bool(b.get("weapon", true)):
 		_pop_damage(v, int(b["taken"]), n)   # equipment that deals nothing rises no 0 (Ryan, 23 November)
+
+
+## The bolt a spend's needle fired has landed: its Sprite's chip lets go of the stacks it spent.
+func _bolt_lands(b: Dictionary) -> void:
+	var foe: Foe = b["foe"]
+	if _shown_needles.has(foe):
+		_shown_needles[foe] = int(b.get("left", 0))
+		_restatus(foe)
+
+
+## Where a status machine `mi` lays leaves it, on the screen (global): the next part its model names
+## it leaving from, flared as it goes (MechView3D.emit: the Echidna's beads), else the middle of its
+## view; null with no such machine.
+func _emit_from(mi: int, sid: String):
+	if mi < 0 or mi >= _mech_views.size():
+		return null
+	var v := _mech_views[mi]
+	if mi < _mech_3d.size() and _mech_3d[mi] != null and v.sprite_at.size.x > 0.0:
+		var px = _mech_3d[mi].emit(sid)
+		if px is Vector2:
+			return v.get_global_transform() * (v.sprite_at.position + px)
+	return v.anchor_global()
+
+
+## Every part a status leaves machine `mi` from, flaring at once (MechView3D.emit_all: the Echidna's
+## whole bristle), on the screen (global); the middle of its view alone where its model names none.
+func _emit_all_from(mi: int, sid: String) -> Array:
+	var out: Array = []
+	if mi < 0 or mi >= _mech_views.size():
+		return out
+	var v := _mech_views[mi]
+	if mi < _mech_3d.size() and _mech_3d[mi] != null and v.sprite_at.size.x > 0.0:
+		for px in _mech_3d[mi].emit_all(sid):
+			out.append(v.get_global_transform() * (v.sprite_at.position + (px as Vector2)))
+	if out.is_empty():
+		out.append(v.anchor_global())
+	return out
+
+
+## The view a Sprite is drawn on now: a felled one's stand-in while its death waits, else its own.
+func _drawn_as(foe: Foe) -> UnitView:
+	var v: UnitView = _stand_ins.get(foe, null)
+	if v != null and is_instance_valid(v):
+		return v
+	return _foe_view_for(foe) if foe != null else null
+
+
+## A Sonic Needle flying from machine `mi`'s next bead (_emit_from) to `target` (a Foe, or the view
+## it is drawn on), landing `flight` seconds from now: a thin hot streak, ringing where it lands.
+func _needle_flight(mi: int, sid: String, target, flight: float) -> void:
+	if not is_inside_tree():
+		return
+	var tv: UnitView = target if target is UnitView else _drawn_as(target)
+	var from = _emit_from(mi, sid)
+	if tv == null or not is_instance_valid(tv) or from == null:
+		return
+	var back := get_global_transform().affine_inverse()
+	add_child(ShotTrail.make(ShotTrail.NEEDLE, back * from, back * tv.anchor_global(), NEEDLE_COLOUR, 0.0, flight))
+
+
+## The bolt a machine's needles fire (the Echidna's Chain 2 on every conductor): its whole bristle
+## flares (_emit_all_from) and an arc leaves it for each of `targets` (Foes, or the views they are
+## drawn on), the bristle's parts shared out among them, landing `flight` seconds from now.
+func _bolt_arcs(mi: int, sid: String, targets: Array, flight: float) -> void:
+	if not is_inside_tree():
+		return
+	var froms := _emit_all_from(mi, sid)
+	if froms.is_empty():
+		return
+	var back := get_global_transform().affine_inverse()
+	for k in range(targets.size()):
+		var tv: UnitView = targets[k] if targets[k] is UnitView else _drawn_as(targets[k])
+		if tv == null or not is_instance_valid(tv):
+			continue
+		var from: Vector2 = froms[((k * froms.size()) / maxi(1, targets.size())) % froms.size()]
+		add_child(ShotTrail.make(ShotTrail.BOLT, back * from, back * tv.anchor_global(), NEEDLE_COLOUR, 0.0, flight))
 
 
 ## A blow's number rising off the unit it struck, in ink on a dark edge (a blow that did nothing in
@@ -3744,6 +3918,7 @@ func _land_last_act(act: Dictionary) -> void:
 func _release_blows() -> void:
 	_blows_tw = null
 	_shown_hp.clear()
+	_shown_needles.clear()
 	_shown_gauges.clear()
 	_refresh(false)
 
@@ -3754,8 +3929,9 @@ func _flush_blows() -> void:
 	if _blows_tw != null and _blows_tw.is_valid():
 		_blows_tw.kill()
 	_blows_tw = null
-	var lagged := not _shown_hp.is_empty() or not _shown_gauges.is_empty()
+	var lagged := not _shown_hp.is_empty() or not _shown_gauges.is_empty() or not _shown_needles.is_empty()
 	_shown_hp.clear()
+	_shown_needles.clear()
 	_shown_gauges.clear()
 	for foe in _stand_ins.keys():
 		var si = _stand_ins[foe]
@@ -4114,7 +4290,12 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 		var switching: bool = k + 1 < steps.size() and before["views"].get(steps[k + 1]["foe"]) != actor
 		if not (st["blow"] as Array).is_empty():
 			tw.tween_callback(_land_blow.bind(st["blow"]))
-			tw.tween_interval(beat - lead if switching else beat)
+			var after_blow := beat - lead if switching else beat
+			var answers := _answer_plan(int(st["seq"]), st["blow"])
+			if not answers.is_empty():
+				tw.tween_callback(_answer_needles.bind(answers, before["views"]))
+				after_blow = maxf(after_blow, _answer_end(answers) + 0.1)   # the needles land before the next foe acts
+			tw.tween_interval(after_blow)
 		if int(st.get("drain", 0)) > 0:
 			tw.tween_callback(_land_drain.bind(int(st["drain"])))
 			tw.tween_interval(beat * 0.5)
@@ -4171,6 +4352,115 @@ func _play_bursts(before: Dictionary) -> void:
 	_land_blows(blows, LIGHTS_FLASH, was, dead, hp_before, acts)
 
 
+## When the needles a struck machine answers a blow with play in the foes' turn's replay
+## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow lands on it), in seconds
+## from the blow's move (`h`, as _land_blow lands it): [[leaves, lands, its record, when its bolt
+## lands or -1], ...], the first leaving as the blow lands, the next landing a NEEDLE_GAP on, a bolt
+## a STRIKE_GAP past its needle and the next needle a STRIKE_GAP past that, all quicker at a quicker
+## ENEMY PACE. Empty for a blow nothing answered.
+func _answer_plan(seq: int, h: Array) -> Array:
+	var out: Array = []
+	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
+	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[9]))
+	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_FLIGHT * pace
+	for r in sk.turn_needles:
+		if int(r["seq"]) != seq:
+			continue
+		var bolt := lands + STRIKE_GAP * pace if int(r.get("left", -1)) >= 0 else -1.0
+		out.append([lands - NEEDLE_FLIGHT * pace, lands, r, bolt])
+		lands = bolt + STRIKE_GAP * pace if bolt >= 0.0 else lands + NEEDLE_GAP * pace
+	return out
+
+
+## When the last of a blow's answering needles lands (_answer_plan), nought for none.
+static func _answer_end(plan: Array) -> float:
+	var end := 0.0
+	for p in plan:
+		end = maxf(end, maxf(float(p[1]), float(p[3])))
+	return end
+
+
+## The needles a struck machine answers a blow with, played (_answer_plan): each leaves its next
+## bead for the Sprite that struck it and steps its chip as it lands, and a bolt leaves the whole
+## bristle for every conductor, their gauges stepping down to what it left and its number rising
+## off each, the Sprite's chip letting go of what it spent. `views`, the foes' views as the turn
+## found them.
+func _answer_needles(plan: Array, views: Dictionary) -> void:
+	if not is_inside_tree():
+		return
+	var events: Array = []
+	for p in plan:
+		var r: Dictionary = p[2]
+		var target = views.get(r["foe"])
+		if not (target is UnitView):
+			target = r["foe"]
+		events.append([float(p[0]), _needle_flight.bind(int(r["mech"]), str(r["status"]), target, float(p[1]) - float(p[0]))])
+		events.append([float(p[1]), _answer_lands.bind(r, target if target is UnitView else null, int(r["after"]))])
+		if float(p[3]) >= 0.0:
+			var struck: Array = []
+			for ping in r.get("bolt", []):
+				struck.append(views.get(ping[0]) if views.get(ping[0]) is UnitView else ping[0])
+			events.append([maxf(0.0, float(p[3]) - BOLT_FLIGHT), _bolt_arcs.bind(int(r["mech"]), str(r["status"]), struck, BOLT_FLIGHT)])
+			events.append([float(p[3]), _answer_bolt_lands.bind(r, views)])
+	events.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var tw := create_tween()
+	var now := 0.0
+	for e in events:
+		if float(e[0]) > now:
+			tw.tween_interval(float(e[0]) - now)
+			now = float(e[0])
+		tw.tween_callback(e[1])
+
+
+## An answering needle lands on its Sprite's view (`v`) in the replay: it flinches and its chip steps
+## to `stacks`.
+func _answer_lands(r: Dictionary, v: UnitView, stacks: int) -> void:
+	if v == null or not is_instance_valid(v):
+		return
+	_animate_hit(v)
+	_patch_needle_chip(v, str(r["status"]), stacks)
+
+
+## An answering needle's bolt lands in the replay: every conductor it pinged flinches, its gauge steps
+## down to what the bolt left and the bolt's number rises off it, one it felled falling there
+## (_replay_foe_falls), and the needled Sprite's chip lets go of what it spent.
+func _answer_bolt_lands(r: Dictionary, views: Dictionary) -> void:
+	var fallen := 0
+	for ping in r.get("bolt", []):
+		var v = views.get(ping[0])
+		if not (v is UnitView) or not is_instance_valid(v):
+			continue
+		if not (v as UnitView).bars.is_empty():
+			var bar: Array = (v as UnitView).bars[0]
+			bar[0] = maxi(0, int(ping[2]))
+			if bar.size() >= 4:
+				bar[3] = bar[0]
+		_pop_damage(v, int(ping[1]), 0)
+		if int(ping[2]) <= 0 and not (ping[0] as Foe).alive():
+			_replay_foe_falls(v, fallen)
+			fallen += 1
+		else:
+			_animate_hit(v)
+	var fv = views.get(r["foe"])
+	if fv is UnitView:
+		_patch_needle_chip(fv, str(r["status"]), int(r.get("left", 0)))
+
+
+## A Sprite a blow in the foes' turn's replay fells, falling as it lands (an answering needle's bolt:
+## no death in that turn had played before the bolt was shown, the slot simply emptying once the
+## replay was done): a ghost of its drawing dies where it stood (_animate_death) as its view fades out
+## under it, and the refresh after the replay settles the slot. One that gets back up is left to the
+## fall and rise the replay's end plays; `k`, its place among the turn's falls, spaces their sounds.
+func _replay_foe_falls(v: UnitView, k: int = 0) -> void:
+	if v.sprite == null:
+		_animate_hit(v)
+		return
+	_animate_death(v, v.sprite, v.sprite_frame(), v.flip_h, 0.0, _home.get(v, v.position))
+	var tw := _track(v, create_tween())
+	tw.tween_property(v, "modulate:a", 0.0, 0.06)
+	Sound.play_after(0.07 * k, "kill", -2.0 * k)
+
+
 ## The enemy's turn as the replay plays it, in the order it happened: every blow (with the
 ## struck mech's gauges after it) and every special, merged by the sim's sequence numbers.
 ## Each step is {seq, announce, blow}: `announce` is the name the plaque shows first (a
@@ -4218,6 +4508,36 @@ var _drain_pending := 0   # and those still to land in it
 ## closing in, and flashes as if one landed every three seconds, to judge the effect running.
 static var DRAIN_DEBUG := OS.get_environment("RIFTGATE_DRAIN_DEBUG") == "1"
 var _drain_debug_at := 0.0
+
+
+## RIFTGATE_NEEDLE_DEBUG=1: every machine whose model names parts a status leaves it from (the
+## Echidna's bristle) flies a needle from its next bead at a Sprite every NEEDLE_DEBUG_EVERY seconds,
+## the Sprites in turn, and every fourth time fires the bolt from the whole bristle at all of them,
+## to judge the effect running. Nothing in the fight changes.
+static var NEEDLE_DEBUG := OS.get_environment("RIFTGATE_NEEDLE_DEBUG") == "1"
+const NEEDLE_DEBUG_EVERY := 0.6
+var _needle_debug_at := 0.0
+var _needle_debug_n := 0
+
+
+func _needle_debug() -> void:
+	var foes := _live_foe_views()
+	if foes.is_empty():
+		return
+	_needle_debug_n += 1
+	for mi in range(mini(_mech_3d.size(), _mech_views.size())):
+		var v3 := _mech_3d[mi]
+		if v3 == null or v3.rig == null or _mech_views[mi].dead:
+			continue
+		for sid in v3.rig.emitters.keys():
+			if _needle_debug_n % 4 == 0:
+				_bolt_arcs(mi, str(sid), foes, BOLT_FLIGHT)
+				for v in foes:
+					_animate_hit(v, BOLT_FLIGHT)
+			else:
+				var target: UnitView = foes[_needle_debug_n % foes.size()]
+				_needle_flight(mi, str(sid), target, NEEDLE_FLIGHT)
+				_animate_hit(target, NEEDLE_FLIGHT)
 
 
 ## What the REROLL button says of a drain (Ryan, 15 November: "There should be an effect on the

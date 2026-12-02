@@ -494,6 +494,7 @@ class Build:
         self.form_deaths = {}    # form name -> its own death, played in place of death_pose when the machine is lost holding it (death()'s `form`)
         self.hidden_fire = None  # (act, from, to[, blow]): the slice every weapon on a hidden mount fires with (the Cottonmouth's drum turning two chambers, 16 November), the sidecar's hidden_fire (MechRig.fire_hidden)
         self.aims = {}         # a fixed component -> the joint that turns to aim it, when it is no waist (MechView3D.aim_joint_for)
+        self.emitters = {}     # a status -> the lit parts it leaves the machine from, taking turns (the Echidna's beads, each Sonic Needle it lays flying from the next: MechRig.emit)
         self.stand = 1.0       # its share of the hex beside its class's (MechView3D), for a shape the fit misjudges: a tall walker fitted by its height stands over the wide machines (the Macaque's, Ryan, 22 November: "needs to be smaller")
         self.pivots = False    # whether the whole machine turns on the spot to aim (a tank's tracks, a castered chassis), as a hover does
         self.fx_sizes = {}     # a fixed weapon -> its muzzle flare's size: an fx_<component> Empty at its business end (fx())
@@ -1434,6 +1435,15 @@ class Build:
                 raise ValueError("%s: %s aims with %r, which is no joint turning about its up axis" % (self.name, cid, name))
         if self.aims:
             out["aims"] = dict(self.aims)
+        # A status the machine lays leaves it from its own parts (Ryan, 2 December, of the Echidna: "is
+        # there a way to actually incorporate the spines into when it applies Sonic Needle"): each the
+        # lit parts it flies from in turn, flared as it leaves, so each must be a part a glow lights.
+        for sid, parts in self.emitters.items():
+            stray = [p for p in parts if p not in glow_parts]
+            if stray or not parts:
+                raise ValueError("%s: %s leaves from %s, which no glow lights" % (self.name, sid, ", ".join(repr(p) for p in stray) or "no part"))
+        if self.emitters:
+            out["emitters"] = {sid: list(parts) for sid, parts in self.emitters.items()}
         if self.pivots:
             out["pivots"] = True
         if self.stand != 1.0:

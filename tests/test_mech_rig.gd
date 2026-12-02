@@ -1019,16 +1019,23 @@ func test_a_walker_steps_and_settles() -> void:
 	pair[1].free()
 
 
-func test_a_walker_plants_its_feet_and_never_rolls() -> void:
+func test_a_walker_plants_its_feet_and_only_the_nemesis_rolls() -> void:
 	# Ryan, 4 October, the third pass: stomp and plod; the weight believable, no weight shift
 	# side to side. A foot down on the ground stays where it was put while the body travels
-	# over it, and the body never rolls.
+	# over it, and the body never rolls; save the Nemesis's (2 December: "a brutish swagger with
+	# perhaps some shoulder movement"), which rolls and sways over each planted foot, so a foot
+	# down stays put sideways too.
 	for id in ["clydesdale", "polar_bear", "nemesis", "baboon", "ammit"]:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
+		var rolled := 0.0
 		for key in rig.gait.get("body", []):
-			assert_true(is_zero_approx(float(key[6])), "%s: the walk's body never rolls" % id)
+			rolled = maxf(rolled, absf(float(key[6])))
+		if id == "nemesis":
+			assert_true(rolled > 2.0, "the Nemesis swaggers, rolling down onto each foot (%.1f degrees)" % rolled)
+		else:
+			assert_true(is_zero_approx(rolled), "%s: the walk's body never rolls" % id)
 		var foot: Node3D = rig.joints["ankle_l" if rig.joints.has("ankle_l") else "ankle_fl"]
 		var rest_h := _in_model(foot, model).origin.y
 		_drive(rig, rig.top_speed, 1.0)   # up to speed and the gait fully in
@@ -1039,7 +1046,7 @@ func test_a_walker_plants_its_feet_and_never_rolls() -> void:
 		while t < stride / rig.top_speed:
 			rig.drive(rig.top_speed, 0.0, 0.0, 1.0 / 240.0)
 			var at := _in_model(foot, model).origin
-			samples.append([at.y, at.z - rig._dist])   # forward is -z: the ground under it runs back as the model travels
+			samples.append([at.y, at.z - rig._dist, at.x])   # forward is -z: the ground under it runs back as the model travels
 			lowest = minf(lowest, at.y)
 			t += 1.0 / 240.0
 		# Each run of samples with the foot down is one stance (a stride's window can catch the
@@ -1047,7 +1054,7 @@ func test_a_walker_plants_its_feet_and_never_rolls() -> void:
 		var runs: Array = [[]]
 		for sm in samples:
 			if float(sm[0]) < lowest + 0.3:
-				(runs[runs.size() - 1] as Array).append(float(sm[1]))
+				(runs[runs.size() - 1] as Array).append(sm)
 			elif not (runs[runs.size() - 1] as Array).is_empty():
 				runs.append([])
 		# Its share down over the gait's whole cycle, however many steps it takes in it (the
@@ -1056,8 +1063,12 @@ func test_a_walker_plants_its_feet_and_never_rolls() -> void:
 		for run in runs:
 			down += (run as Array).size()
 			if (run as Array).size() >= 5:
-				var slide: float = (run as Array).max() - (run as Array).min()
+				var along: Array = (run as Array).map(func(sm): return float(sm[1]))
+				var across: Array = (run as Array).map(func(sm): return float(sm[2]))
+				var slide: float = along.max() - along.min()
+				var drift: float = across.max() - across.min()
 				assert_true(slide < 0.8, "%s: a planted foot stays put while the body passes over it (%f units)" % [id, slide])
+				assert_true(drift < 0.8, "%s: and never slides sideways under it (%f units)" % [id, drift])
 		assert_true(down > samples.size() / 3, "%s: the foot is down for a good share of the stride (%d of %d)" % [id, down, samples.size()])
 		assert_true(absf(lowest - rest_h) < 0.6, "%s: down on the ground where it stands at rest (%f against %f)" % [id, lowest, rest_h])
 		pair[1].free()
