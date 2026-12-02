@@ -1356,6 +1356,8 @@ func _refresh(save: bool = true) -> void:
 			gates.assign(sk.shut_gates(ms, sf, over_foe))
 		d.shut = gates
 		d.ricochet = _ricochets(ms, sf) if not ms.assigned and ms.alive() else 0   # the strikes of 1 its Ricochet adds after each shot
+		var held := _offhand_of(ms, sf) if not ms.assigned and ms.alive() else []
+		d.offhand = str(held[0]) if not held.is_empty() else ""   # its offhand's armament riding it (the Macaque's)
 		d.parry = _parry_of(ms, sf) if not ms.assigned and ms.alive() else 0   # its Parry's return on the next strike
 		d.upgrades = Effects.steps_on(ms.unit, ms.die.faces[ms.face_index]) if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else 0   # a chevron each step taken on the piece showing
 		d.zap_cost = _zap_cost(ms, sf) if not ms.assigned and ms.alive() else 0   # the shield its zap will pay (the Buzzard's)
@@ -1645,6 +1647,13 @@ static func _ricochets(ms: Skirmish.MechState, f: Face) -> int:
 ## Buckler's, 19 November): its stacks for a weapon, none for anything else.
 static func _parry_of(ms: Skirmish.MechState, f: Face) -> int:
 	return Effects.stacks_of(ms.unit, "parry") if ms != null and f != null and f.is_weapon() else 0
+
+
+## The armament its machine's offhand holds, riding the entry when it is a weapon (the Macaque's;
+## Ryan, 2 December: "Any Weapon it uses gains the effect of the current offhand"): [its name, its
+## line], empty for anything else. The die's star and the readout's line read it.
+static func _offhand_of(ms: Skirmish.MechState, f: Face) -> Array:
+	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_weapon() else []
 
 
 ## The shield a machine's zap will pay for the weapon it shows (the Buzzard's, 18 November): its cost
@@ -2200,7 +2209,7 @@ func _mech_rows(i: int) -> Array:
 		if int(d[3]) < Effects.SKIRMISH and not Effects.is_status(id):
 			continue
 		if id == "muster" or id == "offhand" or _store_bar(ms, id):
-			continue   # the offhand's form is on no chip, the machine's or an entry's (Ryan, 22 November and 2 December: its passive's text names each form, the model's stance the one up); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
+			continue   # the offhand's form rides its die's weapons, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
 		if not first.has(id):
 			order.append(id)
 			first[id] = d
@@ -2513,6 +2522,11 @@ func _show_die(i: int) -> bool:
 		var bounced := _ricochets(ms, sf) if not ms.assigned else 0
 		if bounced > 0:
 			extra.append(EntryReadout.ricochet_line(bounced))
+		# The armament its offhand holds, riding a weapon (the Macaque's): its name and its line, by
+		# the star the die shows for it, the name a tap opening its tip.
+		var rides := _offhand_of(ms, sf) if not ms.assigned else []
+		if not rides.is_empty():
+			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1])))
 		var returned := _parry_of(ms, sf) if not ms.assigned else 0
 		if returned > 0:
 			extra.append(EntryReadout.parry_line(returned))

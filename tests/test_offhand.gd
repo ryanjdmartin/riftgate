@@ -1,8 +1,8 @@
 extends TestCase
 
 ## The Macaque's engines (Ryan, 19 November), on synthetic passives and entries: an offhand whose
-## forms cycle, a rider on every weapon and equipment its machine aims at a foe ("It cycles after a
-## spend"), each form's rider (a blow on the foe to the right with every strike, beside an area's; a
+## forms cycle, a rider on every weapon its machine uses ("It cycles after a spend"; weapons alone
+## since 2 December), each form's rider (a blow on the foe to the right with every strike, beside an area's; a
 ## hit again on the target after every strike for its share of the strike's blow, rounded down; a
 ## status laid on its own machine, flat or a set a foe reached), a later form in a slot taking its
 ## place in the cycle, a grant adding to a keyword's own number, a buff waiting on the next weapon
@@ -173,7 +173,9 @@ func test_a_strikes_blows_land_in_the_strike_order() -> void:
 	assert_eq(order, [b, a, c, g, c, d], "the target, Spread's left and right, Penetrate's behind, the rifle's to the right, then the arc")
 
 
-func test_the_rifles_blow_carries_the_entrys_riders_and_a_debuff_rides_it_too() -> void:
+## The form rides the machine's weapons alone (Ryan, 2 December: "I think weapon only. It also
+## gives another option of saving an offhand"): a debuff carries none and turns none.
+func test_the_rifles_blow_carries_the_entrys_riders_and_a_debuff_carries_no_form_and_keeps_it_up() -> void:
 	var gun := _gun(3, 1, [K.BRITTLE])
 	gun.brittle = 1
 	var u := _mech("Line", Die.single(gun))
@@ -184,13 +186,16 @@ func test_the_rifles_blow_carries_the_entrys_riders_and_a_debuff_rides_it_too() 
 	assert_eq(Effects.stacks_of(b, "brittled"), 1, "the foe to the right takes the rider with the rifle's blow")
 	var probe := Face.attack(0, L, [K.BRITTLE])
 	probe.brittle = 1
-	var v := _mech("Line", Die.single(probe))
+	assert_true(probe.is_debuff(), "a debuff, equipment aimed at a Sprite")
+	var v := _mech("Line", Die.single(probe), [RIFLE, SWORD, SHIELD], 0)
 	var c := _dummy(50)
 	var d := _dummy(50)
 	var s2 := _fight([v], [c, d])
 	assert_true(s2.assign(0, c), "a debuff")
-	assert_eq(d.hp, 50, "equipment's blow is nothing")
-	assert_eq(Effects.stacks_of(d, "brittled"), 1, "its rider lands all the same")
+	assert_eq(Effects.stacks_of(c, "brittled"), 1, "lands its own rider")
+	assert_eq(Effects.stacks_of(d, "brittled"), 0, "the rifle rides no debuff: the foe to the right takes nothing")
+	assert_eq(Effects.held_form(v), "Rifle", "and the form stays up, saved for a weapon")
+	assert_eq(Effects.side_strike(v, probe, c), 0, "the die reads no rifle on it either")
 
 
 func test_the_sword_hits_the_target_again_after_each_strike_as_a_strike_of_half_its_number() -> void:

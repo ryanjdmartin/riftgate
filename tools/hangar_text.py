@@ -334,9 +334,9 @@ def content_slots():
 
     def form_slots(key, entry, at, effects, kind, owner, group, shown, why):
         """An offhand's forms (the Macaque's, 19 November): each form's name, which text taps like a
-        term's, and its line, the tip that tap opens (2 December: no chip and no rider line on the
-        die); a step's forms as upgrades, and the name a step gives the piece it upgrades (the Aile
-        Blitzer), on the die's readout."""
+        term's, and its line, on the held die's readout of a weapon it rides and the tip a tap on its
+        name opens (2 December: no Offhand term); a step's forms as upgrades, and the name a step
+        gives the piece it upgrades (the Aile Blitzer), on the die's readout."""
         for i, eff in enumerate(effects or []):
             if isinstance(eff, dict) and eff.get("effect") == "reboot_piece" and "label" in eff:
                 # the word REBOOT wears while the die is held of a machine whose reboot fires a piece

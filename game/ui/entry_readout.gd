@@ -1064,6 +1064,13 @@ static func drill_line(status_id: String, momentum: int, turns: int) -> Dictiona
 	return marked(text_line("effect", said, "rule"), [passive_mark(Terms.glyph(status_id), str(momentum), Glyphs.colour_for(status_id))])
 
 
+## The armament its machine's offhand holds, riding the weapon showing (the Macaque's, Ryan, 19
+## November and 2 December): its name and its line, headed by the star the die shows on the
+## entry; the name is the form's term, a tap on it its tip (Terms).
+static func offhand_line(name: String, line: String) -> Dictionary:
+	return marked(text_line("effect", Templates.say("hold.offhand", {"name": name, "line": line}), "rule"), [passive_mark("star", "", Palette.INK)])
+
+
 ## The strikes a machine's Ricochet adds to the weapon showing (the Skua's, 12 November), as a
 ## line headed by the passive box the die shows them in.
 static func ricochet_line(stacks: int) -> Dictionary:

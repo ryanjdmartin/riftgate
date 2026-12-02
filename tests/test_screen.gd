@@ -3208,11 +3208,13 @@ func test_a_spread_strike_shows_its_needles_on_every_foe_it_reached() -> void:
 	s.free()
 
 
-## The offhand shows on no chip, its entries' or its machine's (Ryan, 22 November: "it's ability
-## does not need to appear as a chip on the unit"; 2 December: "Remove the Offhand ability keyword
-## and chip and tip and whatever. Not needed."): the passive's text names each form, a tap on a
-## form's name opens its line, and the model's stance shows the one up. On a synthetic passive.
-func test_an_offhand_shows_on_no_chip_and_each_forms_name_taps_open_its_line() -> void:
+## The offhand's form shows on the weapons it rides, never on its machine (Ryan, 22 November: "it's
+## ability does not need to appear as a chip on the unit. The ability should appear as a chip on
+## its die faces"; 2 December: "The weapons should still show the offhand effect on them, since the
+## passive is worded as 'weapons gain.' It was just the actual Offhand keyword that was
+## redundant"): a star on a weapon's rail and the held die's line naming the form, on weapons
+## alone; no term names the offhand, and a tap on a form's name opens its line. On a synthetic passive.
+func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_taps_open_its_line() -> void:
 	var forms := [
 		{"trigger": "static", "effect": "offhand", "id": "glimmer_rifle", "slot": "rifle", "name": "Glimmer Rifle", "description": "To the right for 2.",
 			"riders": [{"trigger": "static", "effect": "side_strike", "value": 2}]},
@@ -3221,11 +3223,13 @@ func test_an_offhand_shows_on_no_chip_and_each_forms_name_taps_open_its_line() -
 		{"trigger": "static", "effect": "offhand", "id": "glimmer_kite", "slot": "shield", "name": "Glimmer Kite", "description": "Armoured 2.",
 			"riders": [{"trigger": "static", "effect": "self_status", "status": "braced", "value": 2}]}]
 	var passive := {"id": "test_offhand", "name": "Test Offhand", "effects": forms,
-		"description": "{self} carries 3 offhand components, the Glimmer Rifle, Glimmer Sword, and Glimmer Kite."}
+		"description": "{self} carries 3 offhand armaments, the Glimmer Rifle, Glimmer Sword, and Glimmer Kite."}
+	var debuff := Face.attack(0, Face.Reach.DIRECT, [Face.Keyword.BRITTLE])
+	debuff.brittle = 1
 	var u := Unit.mech(0, "Test", Vector2i.ZERO)
 	u.hull = 100
 	u.hull_max = 100
-	u.die = Die.of([Face.attack(4), Face.attack(3)])
+	u.die = Die.of([Face.attack(4), debuff])
 	u.grant_passive(passive)
 	var sk := Skirmish.new(1)
 	sk.add_mech(u)
@@ -3235,10 +3239,20 @@ func test_an_offhand_shows_on_no_chip_and_each_forms_name_taps_open_its_line() -
 	var s := SkirmishScreen.new()
 	s.setup(sk)
 	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains("Glimmer")), "the machine wears no chip for its offhand")
-	assert_false(s._dice.is_empty(), "the screen draws its die")
-	for d in s._dice:
-		assert_false(d.rail_tags().has("offhand"), "and no entry wears one")
 	s.free()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var gun: Face = u.die.faces[0]
+	assert_eq(SkirmishScreen._offhand_of(ms, gun), ["Glimmer Rifle", "To the right for 2."], "a weapon shows the form riding it, its name and its line")
+	assert_true(SkirmishScreen._offhand_of(ms, debuff).is_empty(), "a debuff carries none: weapons alone")
+	var d := DieFaceView.new()
+	d.offhand = "Glimmer Rifle"
+	d.face = gun
+	assert_true(d.rail_tags().has("offhand"), "the weapon wears the form's star on its rail")
+	assert_eq(DieFaceView.chip_glyph("offhand"), "star", "the star, with no term behind it")
+	d.face = debuff
+	assert_false(d.rail_tags().has("offhand"), "and a debuff wears none")
+	d.free()
+	assert_eq(str(EntryReadout.offhand_line("Glimmer Rifle", "To the right for 2.")["text"]), "Glimmer Rifle: To the right for 2.", "the held die's line names the form and says its line")
 	# A form's name is a term of its own wherever text names it, its tip the form's line: what the
 	# weapon it rides gains. The forms come from content, so the passive rides a test chassis.
 	var db := ContentDB.load_default()

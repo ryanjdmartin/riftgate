@@ -115,6 +115,7 @@
   {"id": "hold.next_chamber", "text": "Roll: Moves to {place}, {name}.", "fills": ["place", "name"]},
   {"id": "hold.turns_to", "text": "Resolve: The die turns to {place}, {name}, and {self} acts again.", "fills": ["place", "name", "self"]},
   {"id": "hold.parry", "text": "Parry: +{n} damage dealt", "fills": ["n"]},
+  {"id": "hold.offhand", "text": "{name}: {line}", "fills": ["name", "line"]},
   {"id": "hold.ricochet", "text": {"one": "Ricochet: {self} hits the target once more for 1 damage.", "other": "Ricochet: {self} hits the target {n} more times for 1 damage."}, "fills": ["n", "self"], "count": "n"},
   {"id": "hold.zap", "text": "Commit: Lose {cost} Shield and gain +{add} damage.", "fills": ["cost", "add"]},
   {"id": "hold.passes", "text": "Passes {n} Heat to the target", "fills": ["n"]},

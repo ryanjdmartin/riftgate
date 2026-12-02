@@ -2416,16 +2416,16 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			if eff.has("plus") and (not bool(eff.get("per_foe", false)) or int(eff["plus"]) < 1):
 				errs.append("%s: self_status's plus is the flat stacks laid beside per_foe's set a foe, 1 or more, with per_foe" % where)
 		# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"): a form of its cycle,
-		# its id a content id, its name and its line its tip's (a tap on its name wherever text names
-		# it: Terms, offhand_forms), its riders the effects the form carries while it is up, read as
-		# any status's are.
+		# its id a content id, its name and its line shown on the weapons it rides and as its tip (a
+		# tap on its name wherever text names it: Terms, offhand_forms), its riders the effects the
+		# form carries while it is up, read as any status's are.
 		if effect == "offhand":
 			if trig != "static":
 				errs.append("%s: offhand is static: a form of the cycle" % where)
 			if str(eff.get("id", "")).strip_edges().is_empty() or not str(eff.get("id", "")).is_valid_identifier():
 				errs.append("%s: an offhand form has an id, a content id (beam_rifle)" % where)
 			if str(eff.get("name", "")).strip_edges().is_empty() or str(eff.get("description", "")).strip_edges().is_empty():
-				errs.append("%s: an offhand form has a name and a description, the tip its name opens" % where)
+				errs.append("%s: an offhand form has a name and a description, the line a weapon's readout says and the tip its name opens" % where)
 			var riders = eff.get("riders", [])
 			if not (riders is Array) or (riders as Array).is_empty():
 				errs.append("%s: an offhand form carries its riders, one or more effects" % where)
