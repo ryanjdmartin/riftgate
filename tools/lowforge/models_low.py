@@ -2527,6 +2527,9 @@ ECHIDNA_BANK = (-11.5, -36.5)           # where each bank's five spines stand al
 ECHIDNA_BEAD = "amber.lit"              # a spine's lit tip
 ECHIDNA_TETHER = (0.0, 46.3, 13.5)      # the Supersonic Spike Tether's breech on the prow's cap
 ECHIDNA_TETHER_UP = 6.0                 # its line, a little up off level
+ECHIDNA_TOP_VENT = (0.0, -25.0, 35.0)   # the top vent's mouth between the banks, where the driver box and its painted grille stood
+ECHIDNA_TOP_LOUVRES = (10.0, 34.0)      # its louvres' back edges lifted this many degrees at rest and opened: open, near edge-on to a camera behind seeing them 30 down (FIELD_THETA), past which they turn to face it and shut the view
+ECHIDNA_TOP_HALO = (0.4, 0.4)           # its heat's halo: its size, small enough to stay inside the box's walls, and how far toward the eye it is drawn, never over its rim (the Mole's lesson)
 
 
 def _echidna_leaned(back, side, s):
@@ -2586,9 +2589,10 @@ def echidna(b):
     The engine cover over the rear two thirds is a low dome in the maker's green; along it run two
     rails, and on each rail stand five short thick spines, the Sonic Needle's emitters, leaning 31
     degrees back toward the tail and 35 out to their flank, each a dark emitter tapering to a lit bead
-    that lights on its own as the needles ring; a driver box with a grille between the banks. Across
-    the hull's back face, under the cover's overhang, two Minervan vents (Ryan, 16 November: "make that
-    vent a Minervan signature"), their louvres a little open over banked heat.
+    that lights on its own as the needles ring. Across the hull's back face, under the cover's overhang,
+    two Minervan vents (Ryan, 16 November: "make that vent a Minervan signature"), their louvres a little
+    open over banked heat, and a third standing out of the cover between the banks (2 December), its
+    louvres lifting their back edges toward the tail.
 
     Mounts, in the stock's order: hp_1 the gun on the low turret ahead of the cover (the Rivet Gun),
     with a whip aerial on the turret's back; hp_2 on the left middle housing (the Ankle Mortar) and hp_3
@@ -2643,7 +2647,7 @@ def echidna(b):
     b.loft([(-44.0, _chamfered(0.0, 28.0, 21.0, 26.0, 4.0)), (-37.0, _chamfered(0.0, 42.0, 25.0, 31.0, 6.0)),
             (-12.0, _chamfered(0.0, 42.0, 25.0, 32.0, 6.0)), (-6.0, _chamfered(0.0, 36.0, 26.0, 30.0, 4.0))], "livery.livery2", "engine_cover")
     # The bristle: a rail each side of the cover and five spines on it, 6.5 long at the front to 8 at
-    # the tail, each bead its own part (needle_l1 ... needle_r5, front to back); the driver between.
+    # the tail, each bead its own part (needle_l1 ... needle_r5, front to back); the top vent between.
     needles = {"l": [], "r": []}
     for s, side in ((-1.0, "l"), (1.0, "r")):
         x = s * 12.5
@@ -2655,10 +2659,16 @@ def echidna(b):
             tip = "needle_%s%d" % (side, k + 1)
             _echidna_spine(b, (x, first + (last - first) * t, 33.0), d, 6.5 + 1.5 * t, tip)
             needles[side].append(tip)
-    b.box(-5.0, 5.0, -33.0, -17.0, 31.0, 34.4, "steel.dark", "emitter_driver")
-    b.box(-3.6, 3.6, -31.5, -18.5, 34.4, 34.9, "steel.vent", "driver_grille")
-    # Two Minervan vents across the hull's back face, hooded by the cover's overhang.
+    # Two Minervan vents across the hull's back face, hooded by the cover's overhang, and a third on the
+    # cover between the banks where a box with a grille painted on it stood (Ryan, 2 December: "Echidna
+    # needs its top vent turned into, well, a real vent"): an armoured box standing out of the cover,
+    # its mouth on top in a stripe rim, four heavy louvres lifting their back edges over heat banked in
+    # its floor, so they open toward the tail and a camera behind sees down between them to the glow,
+    # as the Mole's vent between its stacks does; long along the machine, so its floor shows past the
+    # near wall from the cameras' height.
     vents = _minerva_vents(b, [hull], (-7.5, 7.5), -41.0, 17.5, width=11.0, height=6.0, slats=3)
+    vents.append(("top_vent_heat", _vent(b, None, ECHIDNA_TOP_VENT, 0.0, 11.0, 16.0, 4, "louvre_t", -ECHIDNA_TOP_LOUVRES[0], -ECHIDNA_TOP_LOUVRES[1],
+                                         depth=3.0, housing="steel.plate", back=4.6, heat="top_vent_heat")))
     # The turret ahead of the cover, its gun (hp_1) and a whip aerial on its back.
     b.prism("z", 0.0, 2.0, 29.5, 9.5, 1.2, "steel.dark", 8, "ring")
     with b.joint("turret", (0.0, 2.0, 30.0)):
@@ -2690,8 +2700,10 @@ def echidna(b):
     _beam(b, (0.0, 40.8, 17.0), tuple(at + Vector((0.0, -0.3, 1.0))), _sq(0.5, 0.5), _sq(0.5, 0.5), "steel.dark", "tether_line")
     b.pivots = True   # skid steer: it turns on the spot to aim, the Tether's line with it
 
-    # Idle acts. Venting, the Minervan vent's act.
+    # Idle acts. Venting, the Minervan vent's act: the back two, then the top one, a beat apart; the top
+    # one's halo kept inside its box.
     _minerva_vent_act(b, vents)
+    b.halo = [["top_vent_heat"] + list(ECHIDNA_TOP_HALO) if h == "top_vent_heat" else h for h in b.halo]
     # The needles ringing: a bead at a time down each bank, the two banks together, then the whole
     # bristle at once and down (Ryan, of the phone: every effect has come back hotter, so hot).
     ripple = []
@@ -2727,6 +2739,10 @@ def echidna(b):
     b.fires = {"supersonic_spike_tether": ("tether_fire", 0.0, 1.3, T_FIRE)}
     # The beads that flare wear the hot halo.
     b.halo = list(b.halo) + needles["l"] + needles["r"]
+    # Each Sonic Needle it lays flies from a bead, the next in turn, the banks taking turns from the
+    # front back (Ryan, 2 December: "is there a way to actually incorporate the spines into when it
+    # applies Sonic Needle"), and the bolt its needles fire flares them all (MechRig.emit).
+    b.emitters = {"sonic_needle": [p for pair in zip(needles["l"], needles["r"]) for p in pair]}
     # Movement: every wheel and hub rolls by its radius, a small rock on pulling away and stopping;
     # it is quick for a Minerva (its move is 4), so it gets under way briskly.
     b.gait(wheels={jn: R for jn in spinning}, rock=3.0)

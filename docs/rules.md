@@ -348,8 +348,14 @@ whole. A second one renews to the larger count, never adds.
   apart, every one of them: each foe a hit reaches flashes, its gauge steps down to what the blow
   left and the blow's number rises off it, a hit on a foe an earlier one felled landing on it all
   the same; a foe the spend kills stands until the death check, after the spend's last
-  blow, and a last act lands its damage on the machines as it is named. A new spend or the turn's end lands whatever
-  is still waiting at once.
+  blow, and a last act lands its damage on the machines as it is named. The machine fires once a
+  strike, never for what lands after its strikes (Chain's ping, a Mine's blast, a Sonic Needle and
+  its bolt). Each Sonic Needle the spend lays flies from the Echidna's next spine bead to its Sprite
+  on a beat of its own after the hits, quick on another needle's heels, the Sprite's chip stepping
+  as it lands, and the bolt its third fires leaves the whole bristle for every conductor a beat
+  after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with flies
+  once the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend or
+  the turn's end lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
   the cooling first, then the shield); a buff grants its status, so many stacks, through so many rounds, or with

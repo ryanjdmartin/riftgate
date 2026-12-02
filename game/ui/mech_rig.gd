@@ -133,6 +133,7 @@ const FLASH_PEAK := 12.0      # a weapon's fire flaring as it fires (flash): thi
 const FLASH_UP := 0.05        # reached in this many seconds,
 const FLASH_HOLD := 0.15      # held this long,
 const FLASH_DOWN := 0.6       # and gone in this long, easing out
+const EMIT_PEAK := 9.0        # a part a status leaves from flaring as it leaves (emit): the Echidna's bead as its needle flies, hot (Ryan, of the phone: every effect has come back hotter); a placeholder, not yet judged running
 const HALO_SHADER := preload("res://game/ui/halo.gdshader")
 static var _halo_meshes: Dictionary = {}   # "<mesh id>:<surface>" -> the halo's shell, its normals smoothed, built once a mesh
 const MOVE_REF_SPEED := 150.0 # model units a second the slide and the tilt are authored at (a machine's own full speed on the map is `top_speed`)
@@ -251,7 +252,7 @@ var _beams: Dictionary = {}        # a lit material of a part made of light -> t
 var _beam_lit: Dictionary = {}     # a beam's lit material -> whether it was lit as the machine was lost (its gutter)
 var _standing: Dictionary = {}     # a lit material -> the multiple of its rest light it never falls under (_setup_standing)
 var _halo_grow := 0.0              # how far a halo stands out on this model (_setup_halos), for hot parts hung later (wear_hot)
-var _flashes: Array = []           # [{mats, base, t}] a weapon's fire flaring (flash)
+var _flashes: Array = []           # [{mats, base, t, peak}] a weapon's fire flaring (flash), a bead as its needle leaves (emit)
 var dead := false                  # the machine is lost: no acts, its lit parts dark (kill)
 var halo_skip: Array = []          # lit parts that wear no halo, set before setup: a booster burning as a plume (MechView3D)
 var _gutter := -1.0                # seconds into its lit parts guttering out (kill); negative when not
@@ -274,6 +275,8 @@ const HOLD_EASE := 5.0             # how fast a held aim comes on, follows its b
 var fires: Dictionary = {}         # a fixed component -> {act, from, to[, blow]} or a list of them taking turns: the slices of acts that are its firing (the sidecar's `fires`)
 var hidden_fire: Dictionary = {}   # {act, from, to[, blow]}: the slice every weapon on a hidden mount fires with (the sidecar's `hidden_fire`: the Cottonmouth's drum, fire_hidden)
 var aims: Dictionary = {}          # a fixed component -> the joint that turns to aim it, when no waist does (the sidecar's `aims`)
+var emitters: Dictionary = {}      # a status -> the lit parts it leaves the machine from, taking turns (the sidecar's `emitters`: the Echidna's beads, emit)
+var _emitted: Dictionary = {}      # a status -> how many times it has left, so its parts take turns (emit)
 var pivots := false                # the whole machine turns on the spot to aim (the sidecar's `pivots`: a tank's tracks, a castered chassis)
 var _until := -1.0                 # where a firing slice playing now ends (fire_act); below nought, the act's own end
 var _body_act_rot := Vector3.ZERO  # the act's body track, degrees (pitch, yaw, roll)
@@ -665,6 +668,7 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 	fires = side.get("fires", {}) if side.get("fires", {}) is Dictionary else {}
 	hidden_fire = side.get("hidden_fire", {}) if side.get("hidden_fire", {}) is Dictionary else {}
 	aims = side.get("aims", {}) if side.get("aims", {}) is Dictionary else {}
+	emitters = side.get("emitters", {}) if side.get("emitters", {}) is Dictionary else {}
 	pivots = bool(side.get("pivots", false))
 	_body_rest_pos = body.position
 	_body_rest_rot = body.rotation
@@ -1359,14 +1363,22 @@ func _step(dt: float) -> bool:
 			_aim = {}
 		moved = true
 	if not _flashes.is_empty():
+		# Two flashes on one part (a bead's needle, then the bolt the whole bristle fires) light it
+		# by the higher, so the one that ends first never puts the other out.
 		var live: Array = []
+		var tops := {}   # material -> [its rest, the highest flash over it this frame]
 		for f in _flashes:
 			f["t"] = float(f["t"]) + dt
 			var done := float(f["t"]) >= FLASH_UP + FLASH_HOLD + FLASH_DOWN
+			var k := 0.0 if done else flash_k(float(f["t"]), float(f.get("peak", FLASH_PEAK)))
 			for i in range(f["mats"].size()):
-				_light_to(f["mats"][i], float(f["base"][i]), 1.0 if done else 1.0 + flash_k(float(f["t"])))
+				var top: Array = tops.get(f["mats"][i], [float(f["base"][i]), 0.0])
+				top[1] = maxf(float(top[1]), k)
+				tops[f["mats"][i]] = top
 			if not done:
 				live.append(f)
+		for m in tops.keys():
+			_light_to(m, float(tops[m][0]), 1.0 + float(tops[m][1]))
 		_flashes = live
 		moved = true
 	if _gutter >= 0.0:
@@ -3058,15 +3070,57 @@ func flash_under(node: Node) -> void:
 	_flashes.append({"mats": mats, "base": base, "t": 0.0})
 
 
-## A flash's light over its rest at `t` seconds in.
-static func flash_k(t: float) -> float:
+## A flash's light over its rest at `t` seconds in, `peak` rests over at its top.
+static func flash_k(t: float, peak: float = FLASH_PEAK) -> float:
 	if t < FLASH_UP:
-		return FLASH_PEAK * t / FLASH_UP
+		return peak * t / FLASH_UP
 	t -= FLASH_UP
 	if t < FLASH_HOLD:
-		return FLASH_PEAK
+		return peak
 	var u := clampf(1.0 - (t - FLASH_HOLD) / FLASH_DOWN, 0.0, 1.0)
-	return FLASH_PEAK * u * u
+	return peak * u * u
+
+
+## Flare a lit part (a lowforge label, _lit_materials) as flash_under flares a node's, `peak` rests
+## over its own at the top. False where the part has no light to raise.
+func flash_part(part: String, peak: float = FLASH_PEAK) -> bool:
+	var mats := _lit_materials(part)
+	if mats.is_empty():
+		return false
+	var base: Array = []
+	for m in mats:
+		base.append(_rest_of(m))
+	_flashes.append({"mats": mats, "base": base, "t": 0.0, "peak": peak})
+	return true
+
+
+## A status this machine lays leaving it (Ryan, 2 December, of the Echidna: "is there a way to
+## actually incorporate the spines into when it applies Sonic Needle"): the next of the parts the
+## sidecar names it leaving from (`emitters`), in turn, flares as it leaves, and its name comes back,
+## for the caller to fly the status from it (MechView3D.emit); "" where the model names none, or the
+## machine is lost.
+func emit(sid: String) -> String:
+	var parts = emitters.get(sid, [])
+	if dead or not (parts is Array) or (parts as Array).is_empty():
+		return ""
+	var n := int(_emitted.get(sid, 0))
+	_emitted[sid] = n + 1
+	var part := str(parts[n % (parts as Array).size()])
+	flash_part(part, EMIT_PEAK)
+	return part
+
+
+## Every part a status leaves from flaring at once (the Echidna's whole bristle as its needles' bolt
+## fires): their names, empty where the model names none or the machine is lost.
+func emit_all(sid: String) -> Array:
+	var parts = emitters.get(sid, [])
+	if dead or not (parts is Array):
+		return []
+	var out: Array = []
+	for p in parts:
+		flash_part(str(p), EMIT_PEAK)
+		out.append(str(p))
+	return out
 
 
 ## A lit material's light at rest, kept on the material the first time it is asked, so a standing
