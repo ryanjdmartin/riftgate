@@ -254,7 +254,7 @@ python3 tools/hangar_text.py --fold build/hangar/text_inbox --dry   # what it wo
 python3 tools/hangar_designs.py --fold build/hangar/inbox --dry     # what it would fold; without --dry it writes the briefs and prints the batch that clears them
 # a render round: pictures into docs/hangar/renders/<chassis>/, the entry in docs/hangar/renders.json, republish.
 # After Ryan edits on a sheet or the raw editor (each tab's Waiting lists them): pull `edits`, apply by hand, test, commit, republish, clear the documents.
-python3 tools/check_name.py "Storm Kite" Dunkleosteus   # a name against the reserved machines and the names in content (docs/naming.md)
+python3 tools/check_name.py "Storm Kite" Aurochs        # a name against the reserved machines and the names in content (docs/naming.md)
 ```
 
 ### The runners

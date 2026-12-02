@@ -301,8 +301,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map. Version 388 (2 December), from main at `9b3e528`: the
-  Giant Sloth and the Swift under their names, each one's model, rig and renders in the
-  Megatherium's and the Needletail's places and the old files removed; the Text tab 2075 slots.
+  Giant Sloth and the Swift under their names, with their models, rigs and renders; the Text tab
+  2075 slots.
   Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
