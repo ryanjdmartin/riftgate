@@ -41,7 +41,7 @@ Calls and marks:
 - [ ] The Null Field Emitter at Purge 2, a placeholder: price it once Purge N and the Numbed clock have been played (the Baboon's Redshift Emitter purges 1)
 - [ ] Slottable pieces that grant Charged and Supercooled: none does (Primed has the Aurora Lattice). Ideas in chat first, then your notes, then content
 - [ ] The maps' seeding issues from your play of 10 November: say which (the same map twice, a map that never comes, a shape the seed favours)
-- [ ] Godot 4.8 stable once it ships: the desk's editor and templates, the cloud's fetch (the session-start hook), and the version in README, CLAUDE.md and the phone scripts
+- [ ] Godot 4.8 stable once it ships: the desk's editor, templates and `~/bin/godot` link (the README's watchdog paragraph), the cloud's fetch (the session-start hook), and the version in README, CLAUDE.md and the phone scripts
 
 Judge (a deliberate test, with its switch):
 

@@ -178,11 +178,12 @@ renderer. How each screen plays is in `docs/rules.md`.
 The desk machine is a Windows PC. Every command below runs as written from Git Bash in the
 repo folder (`cd ~/Desktop/Code/riftgate` first); from PowerShell, wrap one as
 `& 'C:\Program Files\Git\bin\bash.exe' -lc '<command>'`, and the phone scripts have
-launchers, `tools\android` and `tools\phone`. Set up there: `godot` and `python3` as shims in
-`~/bin` (Godot 4.8-beta4 self-contained under `%LOCALAPPDATA%\Programs\Godot`, its settings,
-export templates and debug keystore in `editor_data` beside it; Python 3.13); a `bin`
+launchers, `tools\android` and `tools\phone`. Set up there: in `~/bin`, `godot` as a link to
+the engine (Godot 4.8-beta4 self-contained under `%LOCALAPPDATA%\Programs\Godot`, its
+settings, export templates and debug keystore in `editor_data` beside it; the watchdog
+paragraph below says why a link) and `python3` as a shim (Python 3.13); a `bin`
 junction in each venv, so `.venv/bin/python` resolves; `BPY_PYTHON` at `.bpy` (Python 3.11
-with `bpy==5.0.1`); `PYTHONUTF8=1`; `core.autocrlf=input`. The tests take about a minute
+with `bpy==5.0.1`); `PYTHONUTF8=1`; `core.autocrlf=input`. The tests take about ten minutes
 there. foeforge's `generate` and `fix` cannot run there (the to-do's Art line). The Claude
 desktop app is a packaged Windows app: what its sessions write under `AppData`
 (`AppData\Local\Programs` excepted) lands in a private copy Ryan's shells never see, so
@@ -200,15 +201,23 @@ texture a fresh import rewrites is one a model left behind, to commit and never 
 model no longer has its texture).
 
 If a headless tool script errors before it calls `quit()`, Godot keeps running, so every
-headless run sits in a watchdog: `perl -e 'alarm N; exec @ARGV'`.
+headless run sits in a watchdog: `perl -e 'alarm N; exec @ARGV'`. A run it stops ends in
+`Alarm clock` (exit 142): a hang, or a run that outgrew its N, which is then raised. On the
+desk it reaches Godot because `~/bin/godot` is a link, never a script: perl's alarm is lost
+when perl execs an MSYS program such as `sh`, while MSYS starts a linked engine itself, from
+its own folder, so it still finds its `._sc_`. A new build is linked with
+`MSYS=winsymlinks:sys ln -sfn "$(cygpath -u "$LOCALAPPDATA")/Programs/Godot/<its .exe>" ~/bin/godot`:
+the engine, never its `_console` wrapper (the alarm would stop the wrapper and leave the engine
+running); a plain `ln -s` there makes a copy, which finds no `._sc_`.
 
 ```sh
 # first run, and after adding PNGs or a class_name: the import and the script class cache
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
 
-# the test suite (about four minutes); read the checks' count, never the exit code alone
-perl -e 'alarm 400; exec @ARGV' godot --headless --path . -s tests/run_tests.gd
-perl -e 'alarm 400; exec @ARGV' godot --headless --path . -s tests/run_tests.gd -- loot rig   # only the files whose names hold one of those words
+# the test suite (about four minutes in a cloud session, ten on the desk); read the checks'
+# count, never the exit code alone
+perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd
+perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd -- loot rig   # only the files whose names hold one of those words
 
 # the harness: a battle, a lone fight, a saved battle and the quick campaign
 godot --path .
@@ -279,12 +288,13 @@ perl -e 'alarm 3400; exec @ARGV' godot --headless --path . -s tools/anchor_read.
 
 # the balance report into docs/balance.md: every chassis alone, the starting team and each
 # maker's team against every pack, each domain's formation at each tier and the party, random
-# and greedy over 200 seeds a cell (hours on one core; about two in four parts)
-perl -e 'alarm 36000; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200
+# and greedy over 200 seeds a cell (on the desk at 33 rows by 101 packs, about a hundred hours
+# on one core and twenty-seven in four parts)
+perl -e 'alarm 518400; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200
 # on several cores: --part i/n runs every n-th cell into its --json (i counts from 0: 0/4 to 3/4,
 # and one out of range is refused), and --merge writes the report from the parts (the same
 # options on every part and the merge; a part may itself be split, 0/16, 4/16, 8/16 and 12/16 being 0/4)
-for i in 0 1 2 3; do perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200 --part $i/4 --json /tmp/part$i.json & done; wait
+for i in 0 1 2 3; do perl -e 'alarm 129600; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200 --part $i/4 --json /tmp/part$i.json & done; wait
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200 --merge /tmp/part0.json,/tmp/part1.json,/tmp/part2.json,/tmp/part3.json
 # its options (the script's head has each in full):
 #   --seeds N, --policies random,greedy (blind and planner too; the planner costs about four

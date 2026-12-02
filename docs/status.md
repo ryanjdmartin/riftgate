@@ -237,9 +237,11 @@ document's job and every command are in `README.md`.
 - Godot: the project runs 4.8-beta4 (published 18 November) since 21 November, on Ryan's "Go
   ahead with the Godot update": the cloud hook installs it, the suite passes on it as on beta2,
   the import rewrote nothing, and the skirmish draws under gl_compatibility. The desk runs it
-  since 22 November (Godot_v4.8-beta4_win64 under `%LOCALAPPDATA%\Programs\Godot`, the `~/bin`
-  shim on it, the beta4 templates at `editor_data\export_templates\4.8.beta4`): the import
-  rewrote nothing there, the suite is green, and `tools/android.sh` put a beta4 build on the phone.
+  since 22 November (Godot_v4.8-beta4_win64 under `%LOCALAPPDATA%\Programs\Godot`, `~/bin/godot`
+  a link to it since 2 December, when the shim before it turned out to drop perl's alarm, so no
+  watchdog had fired on the desk; the beta4 templates at `editor_data\export_templates\4.8.beta4`):
+  the import rewrote nothing there, the suite is green, and `tools/android.sh` put a beta4 build
+  on the phone.
   Beta4 over beta2: the Android SDK Manager's setup fixed on Windows (the desk's export), an
   invalid dynamic font's import failed where it passed (ours import clean), and the text format
   of saved scenes with metadata or embedded scenes bumped (a scene saved on it may not open on
@@ -249,7 +251,7 @@ document's job and every command are in `README.md`.
 - Tests: 1655 tests, 414,076 checks, green on Godot 4.8-beta4 (1 December, the siege battery landed on main). The runner fails a run
   whose tests never ran, so read the checks' count, never the exit code alone. One SCRIPT
   ERROR in every run's log is the runner's own test, raised on purpose. About four minutes in a
-  cloud session, six and a half on 1 December, when one run outlasted the 400-second watchdog;
+  cloud session and six and a half to ten and a half on the desk, under a 1200-second watchdog;
   words after `--` run only the files whose names hold one (`-- loot rig`).
 - A cloud session gets Godot and the first import from the session-start hook
   (`.claude/hooks/session-start.sh`); without it, fetch `Godot_v4.8-beta4_linux.x86_64.zip`
