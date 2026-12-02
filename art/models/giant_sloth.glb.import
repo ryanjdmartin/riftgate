@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bmmnxobtudxwq"
-path="res://.godot/imported/megatherium.glb-8364630020e401983b7bc23c5097efa4.scn"
+uid="uid://cqetsribw3ogj"
+path="res://.godot/imported/giant_sloth.glb-c08b194efb515465cdc397d561df14db.scn"
 
 [deps]
 
-source_file="res://art/models/megatherium.glb"
-dest_files=["res://.godot/imported/megatherium.glb-8364630020e401983b7bc23c5097efa4.scn"]
+source_file="res://art/models/giant_sloth.glb"
+dest_files=["res://.godot/imported/giant_sloth.glb-c08b194efb515465cdc397d561df14db.scn"]
 
 [params]
 

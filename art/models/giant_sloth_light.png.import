@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbtq0xk8d42ju"
-path="res://.godot/imported/megatherium_heat.png-a1d490b92a7f9e44457d10d082161e4b.ctex"
+uid="uid://b2kh26r6p31rj"
+path="res://.godot/imported/giant_sloth_light.png-25dbbeda7d4b4ba6fd4084e4bf801565.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "7651d60b42751556c908dc098316d6ef"
+"md5": "a123171b22ae830cc09d3f5fea38b579"
 }
 
 [deps]
 
-source_file="res://art/models/megatherium_heat.png"
-dest_files=["res://.godot/imported/megatherium_heat.png-a1d490b92a7f9e44457d10d082161e4b.ctex"]
+source_file="res://art/models/giant_sloth_light.png"
+dest_files=["res://.godot/imported/giant_sloth_light.png-25dbbeda7d4b4ba6fd4084e4bf801565.ctex"]
 
 [params]
 

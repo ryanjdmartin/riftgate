@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bykeeu2ewnxeo"
-path="res://.godot/imported/megatherium_ladder.png-a1a7a1ab73414f116ee47e07a9fb5687.ctex"
+uid="uid://dveog6ml82gh8"
+path="res://.godot/imported/giant_sloth_dark.png-d4ad8efebb50105cfd7761adfdc71372.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2c0361897087a0776581eba95cc57d74"
+"md5": "2d8391591d56a2c59585cd491d85aa63"
 }
 
 [deps]
 
-source_file="res://art/models/megatherium_ladder.png"
-dest_files=["res://.godot/imported/megatherium_ladder.png-a1a7a1ab73414f116ee47e07a9fb5687.ctex"]
+source_file="res://art/models/giant_sloth_dark.png"
+dest_files=["res://.godot/imported/giant_sloth_dark.png-d4ad8efebb50105cfd7761adfdc71372.ctex"]
 
 [params]
 

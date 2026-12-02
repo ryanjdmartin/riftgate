@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2nvw0r1yisq5"
-path="res://.godot/imported/megatherium_light.png-561bf2de8a18434ce67f8867d0cab44e.ctex"
+uid="uid://bulea33s0efcj"
+path="res://.godot/imported/giant_sloth_missile.png-be5d0c54f2d192ff4f29d670db4616b3.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a123171b22ae830cc09d3f5fea38b579"
+"md5": "8b7622cad331c975dc9607f56e5f843f"
 }
 
 [deps]
 
-source_file="res://art/models/megatherium_light.png"
-dest_files=["res://.godot/imported/megatherium_light.png-561bf2de8a18434ce67f8867d0cab44e.ctex"]
+source_file="res://art/models/giant_sloth_missile.png"
+dest_files=["res://.godot/imported/giant_sloth_missile.png-be5d0c54f2d192ff4f29d670db4616b3.ctex"]
 
 [params]
 

@@ -65,8 +65,8 @@ const SUPPORTED_EFFECTS := {
 	"on_shield_gain": ["vent_heat", "stack_status"],
 	"on_shield_granted": ["vent_heat", "stack_status"],
 	"on_buff_granted": ["pull_heat"],   # equipment this machine spends on an ally, once for each ally it lands on (the Puffin's pull, 19 November)
-	"on_buffed": ["stack_status"],   # a buff this machine gains, whatever lays it, once a grant whatever its stacks (the Megatherium's Power, Ryan, 30 November: "Commits a die can change to \"Buffed:\"")
-	"on_rolled": ["stack_status"],   # this machine's own die rolling, any roll of it (the Megatherium's Power, Ryan, 29 November: "every time its die rolls ... it gains Power")
+	"on_buffed": ["stack_status"],   # a buff this machine gains, whatever lays it, once a grant whatever its stacks (the Giant Sloth's Power, Ryan, 30 November: "Commits a die can change to \"Buffed:\"")
+	"on_rolled": ["stack_status"],   # this machine's own die rolling, any roll of it (the Giant Sloth's Power, Ryan, 29 November: "every time its die rolls ... it gains Power")
 	"on_heat_gain": ["add_shield", "shield_per_heat", "stack_status"],
 	"status": ["tick_hp", "tick_hp_share", "skip_action", "disable_entry", "corrupt_entry", "regrow"],
 	"on_foe_status": ["paradox"],
@@ -297,7 +297,7 @@ const STATUS := {
 	# (Skirmish._land_phases).
 	"muster": {"id": "muster", "decay": "none",
 		"tags": ["store"], "effects": []},
-	# Power (the Megatherium's; Ryan, 29 November: "every time its die rolls ... it gains Power
+	# Power (the Giant Sloth's; Ryan, 29 November: "every time its die rolls ... it gains Power
 	# (resource). Enough power grants it a Charge. It can hold two Charges, represented by two
 	# separate segments on its resource bar"): a store its passive fills, its numbers its own (the
 	# standard's rule 24): the Power a Charge (`step`) and the most it holds (`cap`, two Charges),
@@ -508,7 +508,7 @@ const STATUS := {
 	# October). It never fades on its own: the canister sticks.
 	"cryoed": {"id": "cryoed", "decay": "none",
 		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "cool_hitter", "value": 1}]},
-	# Aftershock (the Megatherium's lights; Ryan, 30 November: "Aftershock (Debuff): / When Hit: Take
+	# Aftershock (the Giant Sloth's lights; Ryan, 30 November: "Aftershock (Debuff): / When Hit: Take
 	# another hit equal to 2 damage per stack of Aftershock. / Turn End: Remove Aftershock", its event
 	# his of the same day: "hit by weapon works, i want it to synergize with other hit effects"): every
 	# hit a weapon lands on its carrier brings another, its value a stack, a hit no use makes
@@ -1140,7 +1140,7 @@ static func stack(u, passive: Dictionary, scope: int, source: String, n: int = 1
 const WHAT_IF := "what-if"
 static var _buffing := false
 
-## A buff a machine has gained (the Megatherium's Buffed, Ryan, 30 November: "Commits a die can
+## A buff a machine has gained (the Giant Sloth's Buffed, Ryan, 30 November: "Commits a die can
 ## change to \"Buffed:\""; every buff it gains, whatever lays it: an ally's piece, a grant over the
 ## squad, its own buff spent on itself, a module's or a passive's grant): its on_buffed passives fire
 ## once a grant, whatever its stacks, a renewal's included. A Sprite's is none, and so is a what-if

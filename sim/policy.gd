@@ -729,7 +729,7 @@ func options_for(sk: Skirmish, i: int) -> Array:
 	return out
 
 
-## The lights' two aims (the Megatherium's, 30 November): a slot of each wave, since every slot of a
+## The lights' two aims (the Giant Sloth's, 30 November): a slot of each wave, since every slot of a
 ## wave lights the same slots (Skirmish.light_wave).
 static func light_choices(sk: Skirmish) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
@@ -742,7 +742,7 @@ static func light_choices(sk: Skirmish) -> Array[Vector2i]:
 	return out
 
 
-## What a burst of lights aimed at a slot is worth (the Megatherium's, Ryan, 30 November): each
+## What a burst of lights aimed at a slot is worth (the Giant Sloth's, Ryan, 30 November): each
 ## light's footprint over the Sprites as they stand (Skirmish.light_reach), every hit through the
 ## firer's modifiers, the Sprite's reads and its armour, summed and capped at what each has left, a
 ## kill's bonus and the next round's blows it saves, and on each that stands the Aftershock its hits
@@ -1969,7 +1969,7 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 	var w := 1.0 / rolls.size()
 	var n := float(maxi(1, f.strikes))
 	var damaging := not f.is_debuff()
-	# Aftershock on the Sprite (the Megatherium's lights' rider, 30 November): every weapon hit on it
+	# Aftershock on the Sprite (the Giant Sloth's lights' rider, 30 November): every weapon hit on it
 	# brings another of its number, a hit no use makes (its Brittle and its Armour, the Barrier read gone
 	# by then); a Ricochet's hit, the Frame's, none.
 	var shock := 0.0

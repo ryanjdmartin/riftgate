@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmeyexsruunr7"
-path="res://.godot/imported/megatherium_livery2.png-943ebd22fcf88f90757501f43f4a92f6.ctex"
+uid="uid://b80782agj8mop"
+path="res://.godot/imported/giant_sloth_glass.png-53c2e638b8a38eb86b1f180c00ea7a3a.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a6ea98e2cabafea13bd371e594304d80"
+"md5": "4cffc5b768b5bb874aa2bc560ae1314e"
 }
 
 [deps]
 
-source_file="res://art/models/megatherium_livery2.png"
-dest_files=["res://.godot/imported/megatherium_livery2.png-943ebd22fcf88f90757501f43f4a92f6.ctex"]
+source_file="res://art/models/giant_sloth_glass.png"
+dest_files=["res://.godot/imported/giant_sloth_glass.png-53c2e638b8a38eb86b1f180c00ea7a3a.ctex"]
 
 [params]
 

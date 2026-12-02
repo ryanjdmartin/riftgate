@@ -134,7 +134,9 @@ section 7, which stand where this differs; a maker's shapes and words are leans.
 ### What a nickname is
 
 A real Earth animal, living or extinct, whose silhouette the player can picture without looking it
-up. The name works because the picture rhymes with the machine: a Clydesdale is a big quad, a Kite
+up, by the name a pilot would actually call it (Ryan, 2 December, renaming the Megatherium the
+Giant Sloth: "Mega is a cool sounding name but it breaks the pattern of things pilots would
+actually say"). The name works because the picture rhymes with the machine: a Clydesdale is a big quad, a Kite
 the light raptor that twists on its forked tail. Anomalocaris is real and fails the test; Aurochs
 passes; a name too specific to picture (the Hobby, the Saker) fails too. No vehicle has an open
 cockpit.

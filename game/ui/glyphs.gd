@@ -448,7 +448,7 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				var dir := Vector2(cos(a), sin(a))
 				ci.draw_line(hit + dir * s * 0.16, hit + dir * s * 0.45, color, width)
 		"aftershock":
-			# Aftershock (the Megatherium's lights' rider, Ryan, 30 November: a hit bringing another): a
+			# Aftershock (the Giant Sloth's lights' rider, Ryan, 30 November: a hit bringing another): a
 			# seismograph's trace, flat, a jolt and a smaller one after it, over the ground's line, so it
 			# parts from Brittle's burst, Shock's bolt and the Sonic Needle's spike by its shape.
 			ci.draw_polyline(PackedVector2Array([

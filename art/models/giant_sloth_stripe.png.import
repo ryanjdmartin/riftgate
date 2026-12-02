@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://n5rr20hig2mg"
-path="res://.godot/imported/megatherium_stripe.png-581709afe0df334b8fbf4f85320fa9b2.ctex"
+uid="uid://drexd1vnfgkrj"
+path="res://.godot/imported/giant_sloth_stripe.png-54e066ddef1c9d6b043c6bb038fc9e8f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://art/models/megatherium_stripe.png"
-dest_files=["res://.godot/imported/megatherium_stripe.png-581709afe0df334b8fbf4f85320fa9b2.ctex"]
+source_file="res://art/models/giant_sloth_stripe.png"
+dest_files=["res://.godot/imported/giant_sloth_stripe.png-54e066ddef1c9d6b043c6bb038fc9e8f.ctex"]
 
 [params]
 

@@ -981,17 +981,17 @@
     }
    ]
   },
-  "megatherium": {
+  "giant_sloth": {
    "when": "Its model as it stands, 1 December.",
-   "note": "The Megatherium's first pictures on the page: its committed model, the fourth look round built (30 November), bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "note": "The Giant Sloth's first pictures on the page: its committed model, the fourth look round built (30 November), bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
    "images": [
     {
-     "file": "megatherium/megatherium_front.png",
-     "alt": "megatherium, front"
+     "file": "giant_sloth/giant_sloth_front.png",
+     "alt": "giant_sloth, front"
     },
     {
-     "file": "megatherium/megatherium_rear.png",
-     "alt": "megatherium, rear"
+     "file": "giant_sloth/giant_sloth_rear.png",
+     "alt": "giant_sloth, rear"
     }
    ]
   }

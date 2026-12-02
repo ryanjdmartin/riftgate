@@ -347,7 +347,7 @@
    "status": "implemented",
    "glossary": "aftershocked",
    "design": {
-    "holes": "The keyword that lays Ryan's Aftershock (30 November: \"What if the rider is a new one: Aftershock (Debuff)\"; \"centres lay a stack too, its a normal rider\"), first on the Megatherium's lights. Its number rides on the face beside it (aftershock), as Sap's does. Its text is a session's draft beside Sap's."
+    "holes": "The keyword that lays Ryan's Aftershock (30 November: \"What if the rider is a new one: Aftershock (Debuff)\"; \"centres lay a stack too, its a normal rider\"), first on the Giant Sloth's lights. Its number rides on the face beside it (aftershock), as Sap's does. Its text is a session's draft beside Sap's."
    }
   },
   {
@@ -1750,7 +1750,7 @@
    "codex": "Passive trigger. Fires each time this machine's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and an ally's piece that rolls it.",
    "status": "implemented",
    "design": {
-    "holes": "The Megatherium's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
+    "holes": "The Giant Sloth's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
    }
   },
   {
@@ -1760,7 +1760,7 @@
    "codex": "Passive trigger. Fires each time this machine gains a buff, whatever lays it: an ally's equipment, a grant over the squad, its own equipment on itself, a module's or a passive's grant. Once a grant, whatever its stacks.",
    "status": "implemented",
    "design": {
-    "holes": "The Megatherium's Power (Ryan, 30 November: \"Commits a die can change to \\\"Buffed:\\\"\"; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft."
+    "holes": "The Giant Sloth's Power (Ryan, 30 November: \"Commits a die can change to \\\"Buffed:\\\"\"; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft."
    }
   },
   {

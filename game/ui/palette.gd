@@ -60,7 +60,7 @@ static var LOSS_DIM := Color("7a1400")
 ## Marsh); the core against its own edge 13.6:1 at worst (docs/measurements.md, 30 November).
 static var FIELD := Color("78f4ff")
 static var FIELD_EDGE := Color("08141a")
-## The Megatherium's lights over the enemy's slots, where its burst lands as the round ends (Ryan, 30
+## The Giant Sloth's lights over the enemy's slots, where its burst lands as the round ends (Ryan, 30
 ## November: "a series of glowing lights in a pattern over the enemy ranks (like in a Gundam anime)"): a
 ## warm white core. Bare on the Waste's sand it fails as any light colour does (2.0:1 at worst, deutan,
 ## by the Machado simulations), so it always rides LIGHTS_EDGE, which carries it on the light grounds
