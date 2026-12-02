@@ -307,7 +307,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   (`tools/soundforge/melody_desk.html`; collections `parts` and `melodies`), at its version 8.
 - The pair page: https://claude.ai/artifact/19BTqzwbJ4q8qoUxCZNtSW (`tools/soundforge/out/pairs/`,
   built by `pair_sketches.py`, `shipped` rebuilding the passed pairs from the live manifest, read
-  first), at its version 90 (2 December: Hold The Line's round twenty-eight, `hold_sketches.py`'s
+  first), at its version 91 (2 December: Hold The Line's round twenty-eight, `hold_sketches.py`'s
   files beside the rest). A version holds at most 256 MiB of files and a publish 64 MB, so a
   round's new files go up with the old round's removals, in two publishes past the limit.
 
