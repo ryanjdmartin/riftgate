@@ -629,6 +629,7 @@ func _select(u: Unit) -> void:
 	# remain, re-draw reachable hexes from the waypoint"), and the packs it could be ordered onto.
 	_map.destinations = battle.destinations_for(u) if u != null else {}
 	_map.threat = battle.threat_for(u) if u != null else {}
+	_map.may_fight = battle.can_target   # the packs lit are the ones the engine lets it fight now
 
 
 # ---------------------------------------------------------------- gestures

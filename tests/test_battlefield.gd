@@ -407,8 +407,8 @@ func test_the_wall_is_struck_anywhere_along_it_and_a_patrol_chips_less() -> void
 ## A peak (the pacing session, 30 October): the rift sends its packs, each to a band of the wall
 ## drawn for it and each its band's rating's next; a tear opens on the tears' row and sends as
 ## many from the next peak on, each to its own band or one beside it; a hunting pack comes out of
-## the rift every other peak from the second; the row steps toward the wall; and a spawn never
-## lands beside a machine.
+## the rift every other peak from the second; the row steps toward the wall after each peak's
+## tears have opened on it; and a spawn never lands beside a machine.
 func test_a_peak_sends_from_the_rift_and_a_tear_sends_from_the_peak_after_it_opens() -> void:
 	var f := _field(9, 20)
 	f.spawn_faction = "marsh"
@@ -446,9 +446,9 @@ func test_a_peak_sends_from_the_rift_and_a_tear_sends_from_the_peak_after_it_ope
 		assert_true(Hex.distance(sent.pos, f.map.rift) <= 3, "near the rift")
 	assert_eq(drawn.size(), sends, "each to a band of its own")
 	assert_eq(f.tears.size(), Ramp.tears_at(0), "the ramp's count of tears opened")
-	assert_eq(f.tear_row, f.tear_row_start() + Ramp.tear_creep_at(0), "the tears' row stepped toward the wall")
 	var first: Vector2i = f.tears[0]["pos"]
-	assert_eq(Hex.axial_to_offset(first).y, f.tear_row, "and the tear opened on it")
+	assert_eq(Hex.axial_to_offset(first).y, f.tear_row_start(), "the first tear opened on the start row (Ryan, 2 December: the crawl stays, the start row opens the first)")
+	assert_eq(f.tear_row, f.tear_row_start() + Ramp.tear_creep_at(0), "and the row stepped toward the wall for the next peak's")
 	var before := f.packs().size()
 	f.peak()
 	var second_wave: Array = f.packs().slice(before)

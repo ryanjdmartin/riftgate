@@ -603,6 +603,48 @@ func test_a_packs_target_is_the_thing_it_attacks() -> void:
 ## from where it started; a new move replaces the planned one, one step on the undo where there
 ## was one; a tap on it takes its order back, lets it go and takes its step off the undo; and
 ## another machine's step given since keeps its own, forgetting the plan taken back.
+## The packs lit for an order are the ones the engine lets the machine fight now (the audit of
+## 1 December: the light asked the reach alone): while a hunter's catch waits its hunters alone,
+## and never a sealed boss, however near.
+func test_the_engage_light_falls_on_the_packs_the_engine_lets_it_fight() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
+	_engage(b, hunter, m)
+	_engage(b, other, m)
+	assert_true(b.can_target(other), "both beside it, both fightable with no catch waiting")
+	var lit := BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_true(lit.has(hunter) and lit.has(other), "both lit")
+	hunter.behaviour = "hunt"
+	hunter.prey = m.id
+	b._new_turn()
+	assert_false(b.forced.is_empty(), "the catch waits")
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_eq(lit, [hunter], "the catch's hunter alone is lit while the catch waits")
+	assert_eq(BattleMapView.engage_candidates(b.field, m, {}, Callable()).size(), 2, "with no engine to ask, the reach alone lights")
+	b.forced = []
+	_engage(b, b.boss, m)
+	b.boss.sealed = true
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_false(lit.has(b.boss), "a sealed boss beside it is never lit")
+	b.boss.sealed = false
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_true(lit.has(b.boss), "and lit once the seal breaks")
+	s._select(m)
+	assert_true(s._map.may_fight.is_valid(), "the screen hands the map the engine's rule")
+
+
+## The board counts the packs and nothing of what they hold (Ryan, 2 December, of the HOSTILES
+## total and the inspected pack's segments: "Both go"): a pack's formation says it.
+func test_the_board_counts_packs_and_no_hostiles() -> void:
+	var s := _screen()
+	var line: String = s._board._field_lines()[0][0]
+	assert_eq(line, "PACKS %02d" % s.battle.field.packs().size(), "the packs' count alone")
+	assert_false(line.contains("HOSTILES"), "no total of foes")
+
+
 func test_a_hunters_catch_is_fought_first() -> void:
 	var s := _screen()
 	var b := s.battle

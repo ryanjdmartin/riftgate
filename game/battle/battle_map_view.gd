@@ -63,6 +63,7 @@ var flatten_at := Vector2.ZERO       # the handover into a skirmish: one more bl
 var flatten_r := 0.0                 # its radius in hexes; 0 is none (tweened by the screen)
 var destinations: Dictionary = {}    # hexes the selected mech may end on
 var threat: Dictionary = {}          # hexes past its move the selected mech may attack from there (Battle.threat_for), in the enemy's violet
+var may_fight: Callable              # Battle.can_target: whether a pack may be fought now (a sealed boss, a catch waiting); every pack may when unset
 var plans: Array = []                # the moves planned and not yet played (Battle.plan_pieces), drawn as routes
 var shown: Dictionary = {}           # machine id -> [hex, facing]: where a planned machine stands until its plan plays (Battle.shown_positions)
 var scroll_y: float = 0.0            # the map's offset on screen, in pixels
@@ -584,28 +585,24 @@ func _draw() -> void:
 	# the rings; the move's lit cells and these packs are what a selection shows).
 	if not threat.is_empty() and not is_blocking():
 		if selected != null:
-			for sq in field.packs():
-				var hit := false
+			for sq in engage_candidates(field, selected, threat, may_fight):
+				# Lit, not only bracketed (Ryan, 24 November: "when ordering a unit on the map, it
+				# needs to highlight packs it could engage"), in the red ("should be in red, not
+				# white or violet"; Palette.engage, heat's): its hexes washed and edged in it, the edge and the brackets
+				# heavy on a dark edge, since a red bare on the field's bright grounds fails.
+				var cells := {}
 				for x in sq.hexes():
-					hit = hit or threat.has(x) or Hex.distance(x, selected.pos) <= selected.attack_range
-				if hit:
-					# Lit, not only bracketed (Ryan, 24 November: "when ordering a unit on the map, it
-					# needs to highlight packs it could engage"), in the red ("should be in red, not
-					# white or violet"; Palette.engage, heat's): its hexes washed and edged in it, the edge and the brackets
-					# heavy on a dark edge, since a red bare on the field's bright grounds fails.
-					var cells := {}
-					for x in sq.hexes():
-						cells[x] = true
-						draw_colored_polygon(MapOrient.corners(center(x), HEX_SIZE - _px(2.0)), Color(Palette.engage(), 0.35))   # over the ground, the painted world's too
-					_region_outline(cells, Palette.engage(), 5.0, Palette.engage())
-					# The corners say which one it is ordered onto, alone (Ryan, 25 November: "The
-					# available engage targets only needs the corner brackets when selected, not all
-					# the time"): a selection's mark, as the machine in hand wears its own.
-					if orders.get(selected.id, null) == sq:
-						var bc := center(sq.pos)
-						var box := Rect2(bc - Vector2(HEX_SIZE, HEX_SIZE), Vector2(HEX_SIZE, HEX_SIZE) * 2.0)
-						Hud.brackets(self, box, _px(16.0), Color(Palette.BG, 0.85), _px(7.0))
-						Hud.brackets(self, box, _px(16.0), Palette.engage(), _px(4.0))
+					cells[x] = true
+					draw_colored_polygon(MapOrient.corners(center(x), HEX_SIZE - _px(2.0)), Color(Palette.engage(), 0.35))   # over the ground, the painted world's too
+				_region_outline(cells, Palette.engage(), 5.0, Palette.engage())
+				# The corners say which one it is ordered onto, alone (Ryan, 25 November: "The
+				# available engage targets only needs the corner brackets when selected, not all
+				# the time"): a selection's mark, as the machine in hand wears its own.
+				if orders.get(selected.id, null) == sq:
+					var bc := center(sq.pos)
+					var box := Rect2(bc - Vector2(HEX_SIZE, HEX_SIZE), Vector2(HEX_SIZE, HEX_SIZE) * 2.0)
+					Hud.brackets(self, box, _px(16.0), Color(Palette.BG, 0.85), _px(7.0))
+					Hud.brackets(self, box, _px(16.0), Palette.engage(), _px(4.0))
 
 	# The moves planned and not yet played (Ryan, 25 October: "highlight and display the planned
 	# move like we used to"): each machine's route in the display's light from where it stands,
@@ -670,14 +667,11 @@ func _draw() -> void:
 			if w.waits:
 				_plaque(center(w.end) + Vector2(0.0, HEX_SIZE * 1.15), "BLOCKED", Palette.MUTED, 1.5)
 
-	# A selected machine wears its shield and hull over its hex; an inspected pack its
-	# strength as one segment a foe (Ryan, 29 September: a pack keeps only its count between
-	# fights, so every segment is whole; per-foe hull would need the pack to remember it).
+	# A selected machine wears its shield and hull over its hex. An inspected pack wears no
+	# count: its formation says what it holds (the fights-picked row; the segments it wore, one a
+	# foe, went on 2 December with the board's total, Ryan: "Both go").
 	if selected != null and not is_blocking():
 		_unit_gauges(selected)
-	var ipack := field.unit_at(inspected) if map.has(inspected) else null
-	if ipack != null and ipack.is_enemy() and not is_blocking():
-		_pack_segments(ipack)
 
 	# The hex a tap asked about: bracketed in the display's light (Ryan, 29 September); a
 	# pack there has its route breathing between the violets, drawn in the pack loop.
@@ -2438,21 +2432,20 @@ func _unit_gauges(u: Unit) -> void:
 	_map_space()
 
 
-## An inspected pack's strength: one segment a foe, so a pack thinned by a fight reads
-## thinner than a fresh one.
-func _pack_segments(p: Unit) -> void:
-	_screen_space()
-	var n := maxi(1, p.strength)
-	var c := to_screen(center(p.pos) + Vector2(0.0, -HEX_SIZE * 1.05))
-	var w := HEX_SIZE * 1.3   # a hex's width at zoom 1, held at every zoom
-	var gap := 2.0
-	var seg := (w - gap * (n - 1)) / n
-	var x := c.x - w * 0.5
-	draw_rect(Rect2(x - 1.5, c.y - 13.5, w + 3.0, 9.0), Color(Palette.BG, 0.9))
-	for i in range(n):
-		draw_rect(Rect2(x, c.y - 12.0, seg, 6.0), Palette.ENEMY)
-		x += seg + gap
-	_map_space()
+## The packs a selected machine could be ordered onto, lit in the engage red: one its reach or
+## its range from where it stands touches, and one the engine lets it fight now (Battle.can_target
+## as `may_fight`: never a sealed boss, and while a hunter's catch waits that fight's hunters alone;
+## the audit of 1 December found the light ignoring both). Every pack the reach touches when
+## `may_fight` is unset.
+static func engage_candidates(f: Battlefield, m: Unit, reach: Dictionary, may_fight_now: Callable) -> Array:
+	var out: Array = []
+	for sq in f.packs():
+		var hit := false
+		for x in sq.hexes():
+			hit = hit or reach.has(x) or Hex.distance(x, m.pos) <= m.attack_range
+		if hit and (not may_fight_now.is_valid() or bool(may_fight_now.call(sq))):
+			out.append(sq)
+	return out
 
 
 ## The edge of a region of hexes over the map (a machine's reach): each edge whose far side is

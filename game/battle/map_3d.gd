@@ -2246,7 +2246,7 @@ func _sync_wrecks(occupied: Dictionary) -> void:
 		for h in u.hexes():
 			occupied[h] = true   # its hex's dressing would stand through it: hidden, as under a machine
 		var w: Dictionary = _wrecks[u.id]
-		(w["seat"] as Node3D).position = _hex_world(u.pos, _height_of(u.pos)) + Vector3(0.0, 0.0, float(w["south"]))
+		(w["seat"] as Node3D).position = _hex_world(u.pos, _height_of(u.pos))   # on its hex's centre: the living machine's set south read wrong on a wreck (Ryan, 2 December)
 	_wrecks_seen = true
 	for uid in _wrecks.keys():
 		if not live.has(uid):
@@ -2282,9 +2282,9 @@ func _make_wreck(u: Unit) -> Dictionary:
 	_to_units_layer(seat)
 	for vi in seat.find_children("*", "VisualInstance3D", true, false):
 		(vi as VisualInstance3D).layers &= ~(1 << (MechView3D.SHEEN_LAYER - 1))   # dead metal takes no gloss: a chrome maker's sheen light lit a wreck as bright as a living machine
-	var south := seat.position.z
+	seat.position = Vector3.ZERO   # the living machine's set south (_machine_model) is not a wreck's: it sits on its hex's centre
 	return {"seat": seat, "pivot": pivot, "node": node, "rig": rig, "k": float(m["k"]), "airborne": airborne,
-		"aloft": HOVER if u.traits.has("flyer") else 0.0, "south": south, "age": WRECK_SETTLE}
+		"aloft": HOVER if u.traits.has("flyer") else 0.0, "age": WRECK_SETTLE}
 
 
 ## A wreck's slump and landing at its age: the rig's servos carry the slump (MechRig.kill, the body

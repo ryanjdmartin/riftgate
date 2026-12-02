@@ -57,8 +57,9 @@ var hunters: Array = []
 var _graded_at: Dictionary = {}
 var _hunter_index: int = 0
 ## The row the next tears open on (the pacing session, 30 October): tear_row_start() at the start,
-## a row nearer the wall a peak (Ramp.tear_creep_at), as far as tear_row_stop(), so each peak's
-## tears open a little nearer the wall and never beside it. It was the seam's row until 23 November, the painting's edge drawn on it;
+## where the first peak's tears open, then a row nearer the wall after each peak's have opened
+## (Ramp.tear_creep_at), as far as tear_row_stop(), so each peak's tears open a little nearer
+## the wall and never beside it. It was the seam's row until 23 November, the painting's edge drawn on it;
 ## the seam is a picture alone since (Ryan: "The seam is visual only. Tears are still spawned by
 ## the same logic they are now"; Bleed.seam_radius), and this row is the tears' own, drawn nowhere.
 var tear_row: int = 0   # tear_row_start(), set as the field takes its map
@@ -901,8 +902,9 @@ func tick_pressure(ticks: int) -> bool:
 ## A peak of Rift Pressure (the pacing session, 30 October): every mouth sends its packs
 ## (sends_a_peak, two the game's), each drawn by the band it makes for (_graded_sends), the rift from all
 ## five bands and a tear open before this peak from its own and the ones beside it; a hunting
-## pack comes out of the rift every other peak from the second; the tears' row steps toward the
-## wall; the ramp's count of new tears open on it, each to send from the next peak; and the
+## pack comes out of the rift every other peak from the second; the ramp's count of new tears
+## open on the tears' row, each to send from the next peak, and the row steps toward the wall
+## for the next peak's (the first tears open on the start row: Ryan, 2 December); and the
 ## interval shortens by the ramp's step. One clock, more mouths as the ramp rises.
 func peak() -> void:
 	peaks += 1
@@ -917,13 +919,13 @@ func peak() -> void:
 		if hunt != null:
 			rift_spawns += 1
 			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": str(hunt.pos)}))
-	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
 	for i in range(Ramp.tears_at(ramp)):
 		var at := tear_hex()
 		if at == NO_HEX:
 			break
 		tears.append({"pos": at, "opened": phase})
 		log.append(Templates.say("log.tear_opens", {"at": str(at)}))
+	tear_row = mini(tear_row + Ramp.tear_creep_at(ramp), tear_row_stop())
 	rift_pressure_max = maxi(TIMER_FLOOR, rift_pressure_max - Ramp.step_at(ramp))
 
 
@@ -1194,8 +1196,8 @@ func _roll_kind(content: ContentDB, kinds: Array, depth: float, rng: RandomNumbe
 func _cache_fits(h: Vector2i) -> bool:
 	if not map.has(h) or map.is_structure(h) or unit_at(h) != null:
 		return false
-	if BattleMap.step_cost(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)), []) != BattleMap.STEP:
-		return false
+	if not BattleMap.passable(int(map.terrain.get(h, BattleMap.Terrain.PLAIN)), []):
+		return false   # any ground a walker can cross, a wade included (Ryan, 2 December: "any traversible hex, not just open"); never a wall
 	for c in caches:
 		if Hex.distance(c["pos"], h) <= 1:
 			return false
