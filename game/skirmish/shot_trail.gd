@@ -7,18 +7,21 @@ extends Node2D
 ## direct shot, an arc for a launcher's, a beam held for the blow's length, nothing for a weapon
 ## that lunges (MuzzleFlare.lunges; its lunge is the travel), landing when the blow's sound says
 ## it lands. Its colour is the shot's flare's (MuzzleFlare), which carries no meaning in play.
-## A status a machine lays from its model's parts flies as one too (Ryan, 2 December, of the
+## A status a machine lays from its model's parts draws here too (Ryan, 2 December, of the
 ## Echidna: "is there a way to actually incorporate the spines into when it applies Sonic
-## Needle"): a needle, a thin hot streak off a bead that rings where it buries itself, and the bolt
-## its needles fire, a jagged arc snapping from the bristle to every conductor, held a beat.
+## Needle"): a needle, on its Sprite alone, driving in, ringing and sinking away, and the bolt its
+## needles fire, a jagged arc snapping from the bristle to every conductor, held a beat.
 
 enum { TRACER, ARC, BEAM, NEEDLE, BOLT }
 const STREAK := 0.28      # a tracer's streak, this share of its run
 const HOLD := 0.18        # a beam held this long past the blow's landing
 const FADE := 0.12        # and anything gone this long after
 const MIN_FLIGHT := 0.12  # the shortest a shot takes, for a blow whose sound lands at once
-const NEEDLE_STREAK := 0.45   # a needle's streak, this share of its run: longer and thinner than a tracer's
-const RING := 0.3         # a needle's ring spreading where it lands, this long
+const NEEDLE_LEN := 22.0      # a needle's length on its Sprite, in pixels
+const NEEDLE_REACH := 12.0    # how far out it starts before it drives in
+const NEEDLE_STICK := 0.32    # how long it stands in its Sprite before it sinks away
+const NEEDLE_SINK := 7.0      # how far it sinks in as it goes (FADE); each a placeholder, not yet judged running
+const RING := 0.3         # a needle's ring spreading where it goes in, this long
 const JAG := 0.05         # a bolt's arc snaps to a new path this often
 
 var kind := TRACER
@@ -65,7 +68,8 @@ static func make(k: int, a: Vector2, b: Vector2, col: Color, leaves: float, land
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
-	if _t > start + flight + maxf(HOLD, RING if kind == NEEDLE else 0.0) + FADE:
+	var after := maxf(NEEDLE_STICK + FADE, RING) if kind == NEEDLE else HOLD + FADE
+	if _t > start + flight + after:
 		queue_free()
 
 
@@ -106,23 +110,28 @@ func _draw() -> void:
 			draw_polyline(pts, Color(colour, 0.95 * a2), 6.0, true)
 			draw_circle(arc_at(head), 7.0, Color(1.0, 1.0, 0.9, a2))
 		NEEDLE:
-			# A fine streak, hot to its sharp head, then a thin double ring spreading where it buries
-			# itself. Fine and a little see-through, the one mark drawn quieter than the rest (Ryan,
-			# 2 December, of its first cut, hot and wide in amber: "needle is good, but a bit too much
+			# A needle on its Sprite alone, never crossing the field, so it reads as a needle laid and
+			# not another shot (Ryan, 2 December: "The 'needle' when it gets thrown, looks like another
+			# shot ... Maybe the answer is an effect that only shows on the sprite when needle gets
+			# applied"): it drives in over its flight to `to`, stands there NEEDLE_STICK, a glint and a
+			# thin double ring going out where it went in, then sinks away. `from` gives only the way it
+			# points, back toward its machine. Fine and a little see-through, the one mark drawn
+			# quieter than the rest (his read of its first cut, hot and wide in amber: "a bit too much
 			# ... sharper effects (i.e. less wide), a little translucency"); its core is its colour
 			# paled toward white (core_of).
-			var h2 := clampf(u, 0.0, 1.0)
-			var a4 := clampf(1.0 - after / FADE, 0.0, 1.0)
+			var dir := (to - from).normalized() if not from.is_equal_approx(to) else Vector2.UP
 			var core4 := core_of(colour)
+			var sink := clampf((after - NEEDLE_STICK) / FADE, 0.0, 1.0)
+			var a4 := 1.0 - sink
 			if a4 > 0.0:
-				var tail2 := from.lerp(to, clampf(h2 - NEEDLE_STREAK, 0.0, 1.0))
-				var tip2 := from.lerp(to, h2)
+				var tip2 := to - dir * NEEDLE_REACH * (1.0 - clampf(u, 0.0, 1.0)) + dir * NEEDLE_SINK * sink
+				var tail2 := tip2 - dir * NEEDLE_LEN
 				draw_line(tail2, tip2, Color(colour, 0.25 * a4), 6.0, true)
 				draw_line(tail2, tip2, Color(colour, 0.8 * a4), 2.5, true)
-				draw_line(tail2.lerp(tip2, 0.5), tip2, Color(core4, 0.85 * a4), 1.2, true)
-				draw_circle(tip2, 2.2, Color(core4, 0.9 * a4))
+				draw_line(tail2.lerp(tip2, 0.4), tip2, Color(core4, 0.85 * a4), 1.2, true)
 			if after > 0.0 and after < RING:
 				var r := after / RING
+				draw_circle(to, 3.5 * (1.0 - r), Color(core4, 0.9 * (1.0 - r)))
 				for k in range(2):
 					var rk := clampf(r * 1.3 - 0.3 * k, 0.0, 1.0)
 					if rk > 0.0:

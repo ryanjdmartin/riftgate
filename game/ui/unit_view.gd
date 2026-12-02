@@ -180,6 +180,11 @@ func anchor_global() -> Vector2:
 	return get_global_transform() * _visible().get_center()
 
 
+## The body the view draws, on the screen (global): where on a Sprite a mark goes (a Sonic Needle).
+func body_rect_global() -> Rect2:
+	return get_global_transform() * _visible()
+
+
 func _bars_height() -> float:
 	return (bars.size() * BAR_STEP + _store_step() + GAP) if bars_above and not bars.is_empty() else 0.0
 

@@ -3570,7 +3570,8 @@ func _use_die(i: int, target, second = null) -> bool:
 const STRIKE_GAP := 0.24   # seconds between a spend's strikes, each its own flash, tick and number (Ryan, 2 November; a placeholder, judged running)
 const RICOCHET_GAP := 0.09   # seconds from a shot to its Ricochet's strike, and from one to the next (the Skua's, 11 November): quicker than a strike follows a strike, so a long burst stays a burst; a placeholder, never judged running
 const NEEDLE_GAP := 0.14   # seconds between Sonic Needles landing one on another's heels (the Echidna's volley off its bristle, 2 December): quicker than a strike follows a strike; a placeholder, not yet judged running
-const NEEDLE_FLIGHT := 0.16   # seconds a needle takes from its bead to its Sprite; a placeholder, not yet judged running
+const NEEDLE_IN := 0.06   # seconds a needle takes to drive into its Sprite (ShotTrail's NEEDLE), its bead flaring as it starts; a placeholder, not yet judged running
+const NEEDLE_SPOTS := [Vector2(0.4, 0.36), Vector2(0.62, 0.5), Vector2(0.45, 0.66)]   # where on a Sprite's body (its share across and down) its first, second and third needles go in, so they stand apart
 const BOLT_FLIGHT := 0.12   # seconds the bolt's arcs take from the bristle to the conductors (ShotTrail.MIN_FLIGHT); a placeholder, not yet judged running
 const NEEDLE_COLOUR := Color("4cbcff")   # a needle's streak, its ring and the bolt's arcs: electric blue, the beads' (Ryan, 2 December, of the first cut in amber: "the needle colour, the glows, the zaps, all need to be in an electric blue"); an effect, no meaning in play: unchecked, never on the tuner
 var _shown_hp: Dictionary = {}       # Foe -> the HP its gauge shows while a spend's blows land
@@ -3724,11 +3725,11 @@ func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_b
 		if str(b["kind"]) != "needle":
 			count[foe] = n + 1   # a needle rises no number, so it moves none aside
 			continue
-		# A Sonic Needle leaves its machine's next bead as it flies to land (Ryan, 2 December: "is
-		# there a way to actually incorporate the spines into when it applies Sonic Needle"), and the
-		# bolt it fires leaves the whole bristle for every conductor as its beat comes, its chip
-		# letting go of what the bolt spent as it lands.
-		events.append([maxf(0.0, at - NEEDLE_FLIGHT), _needle_flight.bind(int(b.get("by", -1)), str(b["status"]), foe, minf(NEEDLE_FLIGHT, at))])
+		# A Sonic Needle goes into its Sprite as its machine's next bead flares (Ryan, 2 December: "is
+		# there a way to actually incorporate the spines into when it applies Sonic Needle"), drawn
+		# on the Sprite alone (_needle_pin), and the bolt it fires leaves the whole bristle for every
+		# conductor as its beat comes, its chip letting go of what the bolt spent as it lands.
+		events.append([maxf(0.0, at - NEEDLE_IN), _needle_pin.bind(int(b.get("by", -1)), str(b["status"]), foe, int(b.get("after", 1)) - 1, minf(NEEDLE_IN, at))])
 		if int(b.get("left", -1)) >= 0:
 			var bolt_at := landed + _beat(beats, int(b["strike"]) + 1)
 			var struck: Array = []
@@ -3757,18 +3758,24 @@ func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_b
 
 
 ## One blow landing: its foe's gauge steps down to what it left, the foe flashes and the blow's
-## number rises off it, the `n`-th on that foe this spend set apart from the ones before.
+## number rises off it, the `n`-th on that foe this spend set apart from the ones before; a Sonic
+## Needle steps its foe's chip alone.
 func _land_spend_blow(b: Dictionary, n: int) -> void:
 	var foe: Foe = b["foe"]
 	var v: UnitView = _stand_ins.get(foe, null)
 	if v == null:
 		v = _foe_view_for(foe)
+	if str(b["kind"]) == "needle":
+		# A needle is no hit: its Sprite neither flinches nor rises a number, its chip stepping up as
+		# the needle goes in (_needle_pin draws it), so it never reads as another shot (Ryan, 2
+		# December: "The 'needle' when it gets thrown, looks like another shot").
+		if _shown_needles.has(foe):
+			_shown_needles[foe] = int(b["after"])
+			_restatus(foe)
+		return
 	var hp := maxi(0, int(b["hp"]))
 	if _shown_hp.has(foe):
 		_shown_hp[foe] = hp
-	if str(b["kind"]) == "needle" and _shown_needles.has(foe):
-		_shown_needles[foe] = int(b["after"])   # its chip steps up as the needle lands
-		_restatus(foe)
 	if v == null or not is_instance_valid(v):
 		return
 	if not v.bars.is_empty():
@@ -3827,17 +3834,26 @@ func _drawn_as(foe: Foe) -> UnitView:
 	return _foe_view_for(foe) if foe != null else null
 
 
-## A Sonic Needle flying from machine `mi`'s next bead (_emit_from) to `target` (a Foe, or the view
-## it is drawn on), landing `flight` seconds from now: a thin hot streak, ringing where it lands.
-func _needle_flight(mi: int, sid: String, target, flight: float) -> void:
+## A Sonic Needle machine `mi` lays in `target` (a Foe, or the view it is drawn on): the machine's
+## next bead flares (_emit_from) and, on the Sprite alone, a needle drives in over `drive` seconds,
+## stands and rings, then sinks away (ShotTrail's NEEDLE), pointing back toward the bead; nothing
+## crosses the field (Ryan, 2 December: "Maybe the answer is an effect that only shows on the sprite
+## when needle gets applied"). The `k`-th needle in a Sprite goes in at its own place on the body
+## (NEEDLE_SPOTS), so a second and a third stand apart from the first.
+func _needle_pin(mi: int, sid: String, target, k: int, drive: float) -> void:
 	if not is_inside_tree():
 		return
 	var tv: UnitView = target if target is UnitView else _drawn_as(target)
-	var from = _emit_from(mi, sid)
-	if tv == null or not is_instance_valid(tv) or from == null:
+	if tv == null or not is_instance_valid(tv):
 		return
+	var from = _emit_from(mi, sid)
+	var body := tv.body_rect_global()
+	var spot: Vector2 = NEEDLE_SPOTS[posmod(k, NEEDLE_SPOTS.size())]
+	var at := body.position + body.size * spot
 	var back := get_global_transform().affine_inverse()
-	add_child(ShotTrail.make(ShotTrail.NEEDLE, back * from, back * tv.anchor_global(), NEEDLE_COLOUR, 0.0, flight))
+	var pin := ShotTrail.make(ShotTrail.NEEDLE, back * (from if from is Vector2 else at + Vector2.DOWN), back * at, NEEDLE_COLOUR, 0.0, drive)
+	pin.flight = maxf(0.01, drive)   # quicker than a shot's shortest flight (ShotTrail.MIN_FLIGHT): it only drives in
+	add_child(pin)
 
 
 ## The bolt a machine's needles fire (the Echidna's Chain 2 on every conductor): its whole bristle
@@ -4356,20 +4372,20 @@ func _play_bursts(before: Dictionary) -> void:
 
 ## When the needles a struck machine answers a blow with play in the foes' turn's replay
 ## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow lands on it), in seconds
-## from the blow's move (`h`, as _land_blow lands it): [[leaves, lands, its record, when its bolt
-## lands or -1], ...], the first leaving as the blow lands, the next landing a NEEDLE_GAP on, a bolt
-## a STRIKE_GAP past its needle and the next needle a STRIKE_GAP past that, all quicker at a quicker
-## ENEMY PACE. Empty for a blow nothing answered.
+## from the blow's move (`h`, as _land_blow lands it): [[it starts in, it is in, its record, when its
+## bolt lands or -1], ...], the first starting in as the blow lands, the next in a NEEDLE_GAP on, a
+## bolt a STRIKE_GAP past its needle and the next needle a STRIKE_GAP past that, all quicker at a
+## quicker ENEMY PACE. Empty for a blow nothing answered.
 func _answer_plan(seq: int, h: Array) -> Array:
 	var out: Array = []
 	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
 	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[9]))
-	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_FLIGHT * pace
+	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_IN * pace
 	for r in sk.turn_needles:
 		if int(r["seq"]) != seq:
 			continue
 		var bolt := lands + STRIKE_GAP * pace if int(r.get("left", -1)) >= 0 else -1.0
-		out.append([lands - NEEDLE_FLIGHT * pace, lands, r, bolt])
+		out.append([lands - NEEDLE_IN * pace, lands, r, bolt])
 		lands = bolt + STRIKE_GAP * pace if bolt >= 0.0 else lands + NEEDLE_GAP * pace
 	return out
 
@@ -4382,8 +4398,8 @@ static func _answer_end(plan: Array) -> float:
 	return end
 
 
-## The needles a struck machine answers a blow with, played (_answer_plan): each leaves its next
-## bead for the Sprite that struck it and steps its chip as it lands, and a bolt leaves the whole
+## The needles a struck machine answers a blow with, played (_answer_plan): each goes into the Sprite
+## that struck it as the machine's next bead flares and steps its chip, and a bolt leaves the whole
 ## bristle for every conductor, their gauges stepping down to what it left and its number rising
 ## off each, the Sprite's chip letting go of what it spent. `views`, the foes' views as the turn
 ## found them.
@@ -4396,7 +4412,7 @@ func _answer_needles(plan: Array, views: Dictionary) -> void:
 		var target = views.get(r["foe"])
 		if not (target is UnitView):
 			target = r["foe"]
-		events.append([float(p[0]), _needle_flight.bind(int(r["mech"]), str(r["status"]), target, float(p[1]) - float(p[0]))])
+		events.append([float(p[0]), _needle_pin.bind(int(r["mech"]), str(r["status"]), target, int(r["after"]) - 1, float(p[1]) - float(p[0]))])
 		events.append([float(p[1]), _answer_lands.bind(r, target if target is UnitView else null, int(r["after"]))])
 		if float(p[3]) >= 0.0:
 			var struck: Array = []
@@ -4414,12 +4430,11 @@ func _answer_needles(plan: Array, views: Dictionary) -> void:
 		tw.tween_callback(e[1])
 
 
-## An answering needle lands on its Sprite's view (`v`) in the replay: it flinches and its chip steps
-## to `stacks`.
+## An answering needle is in its Sprite's view (`v`) in the replay: its chip steps to `stacks`, the
+## Sprite never flinching, as for no hit (_land_spend_blow's needle).
 func _answer_lands(r: Dictionary, v: UnitView, stacks: int) -> void:
 	if v == null or not is_instance_valid(v):
 		return
-	_animate_hit(v)
 	_patch_needle_chip(v, str(r["status"]), stacks)
 
 
@@ -4513,9 +4528,10 @@ var _drain_debug_at := 0.0
 
 
 ## RIFTGATE_NEEDLE_DEBUG=1: every machine whose model names parts a status leaves it from (the
-## Echidna's bristle) flies a needle from its next bead at a Sprite every NEEDLE_DEBUG_EVERY seconds,
-## the Sprites in turn, and every fourth time fires the bolt from the whole bristle at all of them,
-## to judge the effect running. Nothing in the fight changes.
+## Echidna's bristle) lays a needle in a Sprite every NEEDLE_DEBUG_EVERY seconds, its next bead
+## flaring, the Sprites in turn and each one's needles at their places in turn, and every fourth
+## time fires the bolt from the whole bristle at all of them, to judge the effect running. Nothing
+## in the fight changes.
 static var NEEDLE_DEBUG := OS.get_environment("RIFTGATE_NEEDLE_DEBUG") == "1"
 const NEEDLE_DEBUG_EVERY := 0.6
 var _needle_debug_at := 0.0
@@ -4538,8 +4554,7 @@ func _needle_debug() -> void:
 					_animate_hit(v, BOLT_FLIGHT)
 			else:
 				var target: UnitView = foes[_needle_debug_n % foes.size()]
-				_needle_flight(mi, str(sid), target, NEEDLE_FLIGHT)
-				_animate_hit(target, NEEDLE_FLIGHT)
+				_needle_pin(mi, str(sid), target, floori(_needle_debug_n / float(foes.size())), NEEDLE_IN)
 
 
 ## What the REROLL button says of a drain (Ryan, 15 November: "There should be an effect on the
