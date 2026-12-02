@@ -50,8 +50,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1672 tests, 414,273 checks, green on 4.8-beta4 (2 December, the audit's structure
-  passes). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1679 tests, 414,568 checks, green on 4.8-beta4 (2 December, the Clydesdale's
+  Carriages and branches). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session, at times past the 400-second watchdog; words
   after `--` run only the files whose names hold one.
@@ -103,14 +103,18 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes; no locked piece's number rises with the tier, Ryan: "they
   scale with either the upgrades, or with the kit") and its branch's pick, a passive scoped to a
   locked piece or a step that may tweak as many pieces as it needs (the rules' Branches; the
-  bible's locked and tiers rows). Twelve carry `branches`; an upgraded piece wears a chevron a step
+  bible's locked and tiers rows). Thirteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
   numbers and waiting on his play is a to-do line. The newest are Minerva's: the White Rhino (tier
   one, its Enforcer drone and Invert's seal; its branches' numbers to come) and the Giant Sloth
   (tier three, Power into Charges its Palladium Hammers spend, cold fusion its power; its passive
   the Cold Fusion Accumulator, its shots the Neutron Flash, the Tritium Slug and the Gamma Burst,
-  every name his). The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a
+  every name his). The Clydesdale took his redesign of 2 December: two Carriages, Alpha and Bravo,
+  its Changeover Instant, Changed Over always on it as an A or a B, two module slots, and his
+  branches, Workhorse (a swap's buffs, then the first plain use a round swapping and acting again)
+  and Versatile (a module slot each, and a team reroll a turn). The Musk Ox and the gunship are
+  unfinished by his own notes. Four tier ones a
   maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
   four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's
   armour 1). The designs still to come are briefs (`docs/briefs/README.md`).
@@ -253,8 +257,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
-   its decisions are rows and content. The locked pieces' footing first (the Skua's branch round
-   with Ryan, the Clydesdale's two picks next), then the Swallowtail, the built but unfinished
+   its decisions are rows and content. The locked pieces' footing first (the Wild Boar's round
+   with Ryan, then the tier twos; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
    (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
    White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is

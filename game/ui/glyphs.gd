@@ -568,6 +568,22 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				c + Vector2(-s * 0.75 * d, -s * 0.8), c + Vector2(s * 0.35 * d, 0), c + Vector2(-s * 0.75 * d, s * 0.8),
 			]), color)
 			ci.draw_line(c + Vector2(s * 0.6 * d, -s * 0.8), c + Vector2(s * 0.6 * d, s * 0.8), color, width)
+		"carriage_a", "carriage_b":
+			# The Clydesdale's Carriage up, its letter (Ryan, 2 December: "something that shows A or B
+			# for the two sets, so you don't need to tap"): a capital drawn in strokes heavier than a
+			# mark's, so it reads at a chip's size on the phone (the lean is hot: thin it if it clogs).
+			var w := width * 1.6
+			if id == "carriage_a":
+				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.62, s * 0.85), c + Vector2(0.0, -s * 0.88), c + Vector2(s * 0.62, s * 0.85)]), color, w)
+				ci.draw_line(c + Vector2(-s * 0.36, s * 0.22), c + Vector2(s * 0.36, s * 0.22), color, w)
+			else:
+				var x0 := -s * 0.5
+				ci.draw_line(c + Vector2(x0, -s * 0.85), c + Vector2(x0, s * 0.85), color, w)
+				ci.draw_line(c + Vector2(x0, -s * 0.85), c + Vector2(s * 0.08, -s * 0.85), color, w)
+				ci.draw_arc(c + Vector2(s * 0.08, -s * 0.43), s * 0.42, -PI * 0.5, PI * 0.5, 12, color, w)
+				ci.draw_line(c + Vector2(x0, 0.0), c + Vector2(s * 0.14, 0.0), color, w)
+				ci.draw_arc(c + Vector2(s * 0.14, s * 0.425), s * 0.425, -PI * 0.5, PI * 0.5, 12, color, w)
+				ci.draw_line(c + Vector2(x0, s * 0.85), c + Vector2(s * 0.14, s * 0.85), color, w)
 		"reroll":
 			# A three-quarter circular arrow, clockwise from the top, with a filled head
 			# pointing along the arc.
