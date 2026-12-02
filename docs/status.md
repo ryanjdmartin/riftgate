@@ -283,10 +283,9 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.710, the page's Version 542, from this
-  file at `2e2c7e8` (2 December): the next merge's BASE. The file is at v0.713 since, unpublished:
-  the Giant Sloth's name, the text standard's row with the terminology pass out of section 12, and
-  the Swift's name.
+  rows in the summary form its first row gives. Live at v0.713, the page's Version 543, from this
+  file at `2fcec43` (2 December): the next merge's BASE. The file is at v0.714 since, unpublished:
+  its date, and the siege battery's retired brief's pointer, which a rename had bent, put back.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
