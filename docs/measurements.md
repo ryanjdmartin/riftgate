@@ -13746,3 +13746,26 @@ Fractures down 0.05), as a machine that fetched a cache no longer fights that tu
 stands where it stood (no run won, every city fallen, nine battles in ten a wipe). The runner now
 measures what the player may do. Both reports are the session's scratch; `docs/campaign_run.md`
 is regenerated on the tree with the wipe's one strike (`Campaign.wipe_toll`) the same day.
+
+## 2 December: the wipe's one strike, by the campaign runner
+
+`docs/campaign_run.md` regenerated on the tree with a team wipe as one unopposed strike
+(`Campaign.wipe_toll`: a quarter of the gate and 5 a point of Convergence, placeholders) in place
+of the six phases the horde walked against the empty field. Against the read just above (the
+same tree before the wipe's change), 40 runs, seed 1, the plain player:
+
+| Measure | Six phases | One strike |
+|---|---|---|
+| Battles | 168 | 297 |
+| Held after a wipe / fell | 4% / 95% | 46% / 53% |
+| Ended in a team wipe | 92% | 86% |
+| Gate damage a battle | 153 | 69 |
+| Phases a battle | 6.62 | 2.22 (the wipe's own phases no longer counted) |
+| Turns a run | 5.10 | 7.72 |
+| Cities fallen a run | 4.00 | 4.00 |
+| Runs won | 0 | 0 |
+
+Read: the placeholder toll is far lighter than six phases of strikes were, so a wiped city now
+holds wounded in nearly half the battles and a run lasts two and a half turns longer before
+every city has fallen; nothing is won either way. The number is Ryan's to set, from the loss
+display on the phone; the six phases were themselves a placeholder of 6 October.
