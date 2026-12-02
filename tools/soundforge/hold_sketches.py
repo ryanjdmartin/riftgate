@@ -1990,7 +1990,10 @@ def a_upper(name="chords", base=None):
 # bar 5, the quietest of the six parts there, about 5 dB under the Omnific's power chords and the keys' chords and 2.5
 # under the keys on the riff in full (1.4 to 3.9 dB on a phone), and his step brings it about level with the loudest.
 KEYS_DOWN = -6.0
-X_GUITAR_UP = 6.0
+X_GUITAR_UP = 6.0   # heard, then nixed: "oh, i see the problem with the backing guitar. its only in the second half of X"
+# The backing guitar on X's riff from the seven's first bar, at its level ("Nix the 6db up backing guitar, and lets hear it
+# from the start of the line, with the single-note omnific, with and without keys"): it took the riff at bar 5 in round
+# twenty-three's trade, when the keys took the descending chords there; the chords stay from bar 5.
 
 
 def keys_down(call, db=KEYS_DOWN):
@@ -2016,13 +2019,13 @@ def round30(keys_db=KEYS_DOWN):
     return edit
 
 
-def x_root(name="chords", keys=True, guitar_db=0.0):
+def x_root(name="chords", keys=True, guitar_db=0.0, guitar_from=5):
     """The pair's battle half (round thirty's) with X's upper bass, the Omnific's power chords there 3 dB down, on a voice
     of its own, M's staying where they are: as they are ("chords"), or on the root alone ("octave"), one string at their
     octave, AN_VOICES' root on the dirtier drive, met halfway with them (X_ROOT). Without `keys` the keys lead is off X's
     riff (Ryan, 2 December: "Can I hear X with the single Omnific line like the variant, but without the keys we added on
     the riff?"), still on M's line, the keys' descending chords from bar 5 as they are. The backing guitar on X's riff
-    from bar 5 `guitar_db` dB from where it stands."""
+    in power chords from bar `guitar_from` (5 as the pair has it), `guitar_db` dB from where it stands."""
     base = round30()
 
     def edit(call):
@@ -2037,9 +2040,12 @@ def x_root(name="chords", keys=True, guitar_db=0.0):
         if not keys:
             del the_one(call, lambda v: v["inst"] == "lead" and v.get("octave") == 2 and {"M", "X"} <= heard(v),
                         "the keys lead on M's line and X's riff")["pat"]["X"]
+        guitar = the_one(call, lambda v: v["inst"] == "guitar_real" and heard(v) == {"X"}, "the backing guitar on X's riff")
         if guitar_db:
-            guitar = the_one(call, lambda v: v["inst"] == "guitar_real" and heard(v) == {"X"}, "the backing guitar on X's riff")
             guitar["gain"] = round(guitar["gain"] * 10.0 ** (guitar_db / 20.0), 4)
+        if guitar_from != 5:
+            rest = 14 * (guitar_from - 1)
+            guitar["pat"]["X"] = "." * rest + (X_RIFF * (X_BARS // 2))[rest:]
     return edit
 
 
@@ -2050,11 +2056,12 @@ map_settled28 = map_edits(map_picks, map_calm_bell, map_lead("C", "tine"), map_l
 FORM_A = "AAAAAAAAAAAAAAAAB"   # the riff's sixteen bars and the turn
 SETS = [
     {"id": "hx", "half": "battle", "title": "X's upper bass and its guitar", "form": FORM_X,
-     "note": "The bar down into the seven and the seven, the keys lead 6 dB up as the pair has it (Ryan, 2 December: \"id like to hear it with the omnific chords changed to just the root\", \"without the keys we added on the riff\", then \"I can't really hear the backing guitar chords in the X samples - are they still there?\"). The backing guitar plays the riff from bar 5, 0:10. M keeps the Omnific's power chords in every row. Switch rows anywhere: each carries on from the same beat.", "rows": [
+     "note": "The bar down into the seven and the seven, the keys lead 6 dB up as the pair has it (Ryan, 2 December: \"id like to hear it with the omnific chords changed to just the root\", \"without the keys we added on the riff\", then \"lets hear it from the start of the line, with the single-note omnific, with and without keys\"). The backing guitar plays the riff in power chords from bar 5, 0:10, or from the seven's first bar. M keeps the Omnific's power chords in every row. Switch rows anywhere: each carries on from the same beat.", "rows": [
         ("hx0", "Power chords", "The Omnific's power chords on X's riff over the low bass, 3 dB down (the full pair's).", x_root("chords")),
         ("hx1", "The root alone", "The upper Omnific on the riff's root alone, one string where the power chords were, as far down.", x_root("octave")),
         ("hx2", "The root alone, no keys on the riff", "As the root alone, with the keys lead off X's riff: it still plays M's line, and the keys' descending chords from bar 5 stay.", x_root("octave", keys=False)),
-        ("hx3", "The guitar 6 dB up", "As the pair, with the backing guitar's power chords on the riff from bar 5 up 6 dB, about level with the loudest parts there.", x_root("chords", guitar_db=X_GUITAR_UP)),
+        ("hx3", "The root alone, the guitar from the start", "As the root alone, the backing guitar on the riff from the seven's first bar, at its level.", x_root("octave", guitar_from=1)),
+        ("hx4", "The root alone, the guitar from the start, no keys on the riff", "As the root alone with no keys on the riff, the backing guitar on the riff from the seven's first bar.", x_root("octave", keys=False, guitar_from=1)),
     ]},
 ]
 PAIR = {"id": "hold_the_line_r30", "title": "Hold The Line, round thirty"}
