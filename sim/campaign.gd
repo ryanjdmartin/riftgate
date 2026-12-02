@@ -252,12 +252,12 @@ func _add_city(id: String, capital: bool) -> void:
 
 
 ## Add a machine of `chassis_id` in its stock loadout, ready. Its uid is the run's.
-func add_machine(chassis_id: String, loadout = null) -> Machine:
+func add_machine(chassis_id: String) -> Machine:
 	var m := Machine.new()
 	m.uid = _next_uid
 	_next_uid += 1
 	m.chassis = chassis_id
-	m.loadout = (db.chassis[chassis_id].get("loadout", []) if loadout == null else loadout).duplicate()
+	m.loadout = (db.chassis[chassis_id].get("loadout", []) as Array).duplicate()
 	roster.append(m)
 	return m
 

@@ -8,7 +8,7 @@ extends TestCase
 ## the values the code gives, in the form its count picks. Synthetic templates where the rule is
 ## the filling's, never an entry's words.
 
-const PREFIXES := ["rule", "entry", "readout", "target", "kind", "gate", "rank", "cost", "hold", "state", "move", "aim", "when", "foe_target", "term", "count", "self", "ability", "hunt", "chip", "preview", "map", "log", "unit"]
+const PREFIXES := ["rule", "entry", "readout", "target", "kind", "gate", "rank", "cost", "hold", "state", "move", "aim", "when", "foe_target", "term", "count", "self", "ability", "hunt", "chip", "preview", "map", "log", "unit", "hud", "shape"]
 
 
 ## Every template id written out in the engine's and the screens' code.
@@ -54,6 +54,8 @@ func _by_engine_word() -> Dictionary:
 			out["kind." + str(k)] = true
 	for r in ["front", "back"]:
 		out["rank." + r] = true
+	for k in BattleMap.KINDS.keys():
+		out["shape." + str(k)] = true   # a shape's shown name, by its kind (BattleMap.shape_name, 2 December)
 	return out
 
 

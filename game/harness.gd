@@ -682,7 +682,7 @@ func _build_setup(page: VBoxContainer) -> void:
 	_kind.add_item("By the seed")   # the campaign's way: the shape the seed draws
 	_kind.set_item_metadata(0, "")
 	for k in BattleMap.KINDS.keys():
-		_kind.add_item(str(BattleMap.KINDS[k]["name"]).capitalize())
+		_kind.add_item(BattleMap.shape_name(str(k)).capitalize())
 		_kind.set_item_metadata(_kind.item_count - 1, k)
 	_kind.select(_index_of(_kind, setup.map_kind))
 	_kind.item_selected.connect(func(i: int) -> void:
@@ -756,7 +756,7 @@ func _refresh_summary() -> void:
 	lines.append("BATTLE  " + battle)
 	lines.append(("FIGHT  " + ", ".join(foes)) if not foes.is_empty() else "FIGHT  none")
 	var shape := setup.map_kind if BattleMap.KINDS.has(setup.map_kind) else BattleMap.kind_for_seed(setup.seed_value)
-	var extra := "SEED %d · %s" % [setup.seed_value, str(BattleMap.KINDS[shape]["name"]).capitalize()]
+	var extra := "SEED %d · %s" % [setup.seed_value, BattleMap.shape_name(str(shape)).capitalize()]
 	if not BattleMap.KINDS.has(setup.map_kind):
 		extra += " (by the seed)"
 	lines.append(extra)

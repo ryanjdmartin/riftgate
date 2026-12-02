@@ -46,15 +46,17 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   Mac is out of reach (the to-do's Art line): of the foeforge renders only the Augur's are kept,
   the rest `git show fb45141`.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
-  (`%LOCALAPPDATA%\Programs\Godot`, its `~/bin` shim and export templates); a scene saved on it
+  (`%LOCALAPPDATA%\Programs\Godot`, its export templates, and `~/bin/godot` a link to it since 2
+  December: the shim before it dropped perl's alarm, so no watchdog had fired on the desk, and
+  `~/bin/godot.cmd`, PowerShell's `godot`, named beta2 until then); a scene saved on it
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1679 tests, 414,568 checks, green on 4.8-beta4 (2 December, the Clydesdale's
-  Carriages and branches). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1670 tests, 414,405 checks, green on 4.8-beta4 (2 December, the audit's structure
+  passes, its Unused list cut and the battle screens' words as templates). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
-  purpose. About four minutes in a cloud session, at times past the 400-second watchdog; words
-  after `--` run only the files whose names hold one.
+  purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
+  the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
@@ -167,8 +169,9 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS, CHIPS (the chip's forms until Ryan picks) and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). The battle screen audit (`docs/battle_screen_audit.md`, 1
-  December) carries Ryan's answers of 2 December under its eleven questions, and his calls are
+  tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
+  December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
+  to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
   the inspected pack's segments and the board's HOSTILES total are gone, a wreck sits on its hex's
   centre, a cache lies on any ground a walker crosses, the first tears open on the tears' start
@@ -185,7 +188,10 @@ play line in the to-do's Ryan list.
   read off the inspected hex). A team wipe is one unopposed strike on the gate, a share of it and
   more a point of Convergence (placeholders), shown on the battle's loss display as the gate's
   gauge falling, in place of the six phases the horde walked against the empty field. The readout
-  carries a small picture of its hex at its title. The audit's structure passes followed the same
+  carries a small picture of its hex at its title. The audit's Unused list is cut (the never-called
+  code, each re-checked by grep; what is kept has its reason in the audit) and the battle screens'
+  own words are templates (hud.*, the Text tab's "Battle screen words", 71 slots, every text as it
+  was written: his drafts), with the shape names and the log's hex word. The audit's structure passes followed the same
   day, each with no behaviour change (the suite green, the campaign runner's report byte-identical:
   `docs/measurements.md`): the engine answers what the screens computed (Structure 1), a cache
   carries its kind (2), one row, one land test, one distance and one sentinel (3, in part), the
@@ -198,7 +204,8 @@ play line in the to-do's Ryan list.
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
   `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
   The HUD's own words (ROUND N, HUNTED, CAUGHT, BLOCKED, the orders board's) keep their own voice
-  outside the standard and are still written in code (the battle screen audit's text list). The
+  outside the standard and are templates too since 2 December (hud.*, the Text tab's "Battle screen
+  words"). The
   in-game keywords list holds the shared words alone (the vocabulary's `glossary` says why one is
   left out). Codex and flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for
   its own messages alone. The ledger signs nothing, so every shown text is a session's draft; he
@@ -294,19 +301,19 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.713, the page's Version 543, from this
-  file at `2fcec43` (2 December): the next merge's BASE. The file is at v0.715 since, unpublished:
-  its date, the siege battery's retired brief's pointer, which a rename had bent, put back, and
-  the nickname row's pilot test (a genus name nobody says fails).
+  rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
+  file at `4f296cb` (2 December): the next merge's BASE.
   If another session moved the live page, publish a three-way merge onto it row by row
-  (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first). After
+  (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
+  wrapper the service adds stripped: its first line and its closing tags). After
   main merges in, check the tables script's run before keeping it: a row it reverts belongs to a
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map. Version 388 (2 December), from main at `9b3e528`: the
-  Giant Sloth and the Swift under their names, each one's model, rig and renders in the
-  Megatherium's and the Needletail's places and the old files removed; the Text tab 2075 slots.
+  from `tools/hangar_data.py`'s printed map. Version 389 (2 December), from `claude/affectionate-sagan-usrjhe` with main merged in: the
+  Swift and the Giant Sloth under their names, and the battle screens' own words as the Text tab's
+  "Battle screen words" (hud.*, 71 slots, drafts) with the shape names and the log's hex word; the
+  Text tab 2153 slots.
   Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
