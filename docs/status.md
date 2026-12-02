@@ -776,7 +776,13 @@ copies and the roster analysis in git; the sandbox's source is `docs/canvas/`).
   denser than the rows, about 30 KB a chunk there and 60 KB elsewhere); read whole first, the
   file goes up with no refusal.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`,
-  files from `tools/hangar_data.py`'s printed map. Version 383 (1 December): main at `c232de7`,
+  files from `tools/hangar_data.py`'s printed map. Version 385 (2 December): the four Siege
+  Battery files the Megatherium's rename left (its model, rig and two renders, nothing loading
+  them) set to nothing, on Ryan's "clean up", over 384 (main at `ebd2c10`, one voice, on his "Sure,
+  clean up and republish": the page without a maker's voice over a group, the content's makers
+  with their style and voice under design and the Megatherium's rename, the pins, readouts,
+  renders list, text inventory with 2068 slots none flagged and the briefs data's stamp, and the
+  Megatherium's model, rig and renders, new). Version 383 (1 December): main at `c232de7`,
   the Text tab's lints, on Ryan's "yes republish the hangar", over 382: six files moved, the
   chassis, modules and vocabulary content, the readouts, the text inventory (2068 slots, none
   flagged) and the briefs data's stamp. Version 382 (1 December): main at `aa3a7fe`,
