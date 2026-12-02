@@ -259,6 +259,7 @@ var _gutter_mats: Array = []       # [material, its light as its gutter starts, 
 var _gutter_end := 0.0             # when the last lit part has guttered out, seconds after the kill
 var _death_lift := 0.0             # what holds a dying machine's lowest point on its floor every frame of its fall (y up, the body's parent's frame)
 var _impact := -1.0                # seconds since its death landed, for the landing's beat; negative before and after
+var _impact_k := 1.0               # how hard that landing is: its death's own impact, laid on the hop and the rock
 var _size := -1.0                  # the model's longest side, measured once (_model_size), for the jolt
 var _collapse := -1.0              # seconds since a lost machine was killed, for its slump (kill); negative while standing
 var _centroids: Dictionary = {}     # mesh -> [its vertex centroid, its vertex count] (_centroid_of)
@@ -831,7 +832,7 @@ func _form_entry(f: Dictionary) -> Dictionary:
 		releases.append(str(r))
 	return {"duration": duration, "curves": curves, "glow": glow, "glow_keys": glow_keys, "acts": own, "hang": hang, "ease": ease,
 		"plant": plant, "shift": {}, "topple": [], "base_duration": duration, "raw_body": (f.get("body", []) as Array).duplicate(true),
-		"releases": releases}
+		"releases": releases, "impact": maxf(0.0, float(f.get("impact", 1.0)))}
 
 
 ## Hold a form or let it go: it turns in over its duration and back out the same way, from
@@ -1153,6 +1154,7 @@ func _forms_step(delta: float) -> bool:
 				var falls := str(forms[name].get("ease", "fall")) == "fall"
 				if (falls and t < first and now >= first) or (now >= want and first < want and float(forms[name].get("topple_angle", 0.0)) >= deg_to_rad(TOPPLE_BEAT)):
 					_impact = 0.0
+					_impact_k = float(forms[name].get("impact", 1.0))
 	if not turning:
 		return false
 	if _forms_apply():
@@ -2290,12 +2292,40 @@ func _hold_death_floor() -> void:
 	_death_lift += fix
 	body.position.y += fix
 	if _impact >= 0.0:
-		body.position.y += impact_hop(_impact) * maxf(1.0, _size)
+		body.position.y += impact_hop(_impact) * _impact_k * maxf(1.0, _size)
+
+
+## Seconds from its kill to its death's landing, where its pose's fall meets the floor (before any tip
+## past it): what its view times a flyer's or a hover's way down to, so the two land together at speed
+## (MechView3D.lose). Below nought for a machine with no death of its own: it slumps, and its view
+## lands it on its own clock.
+func death_lands_at() -> float:
+	if not forms.has(DEATH):
+		return -1.0
+	var f: Dictionary = forms[DEATH]
+	return float(f.get("topple_from", f["duration"]))
+
+
+## How far its lowest point stands off its floor as it is posed now, in its own frame: where a dying
+## machine's view starts it down from, so nothing jumps as its death holds that point on the floor
+## (_hold_death_floor; a flyer's wings reach below its origin, a hover's skirt stands above it).
+func floor_gap() -> float:
+	if model == null or body == null:
+		return 0.0
+	var low := _lowest_under(model, body.transform)
+	return 0.0 if low == INF else low - _body_rest_pos.y
+
+
+## A fall's one stretch, 0 to 1 over `u` 0 to 1: slow at first and arriving at FALL_HIT times its mean
+## speed, as a death's fall eases (curve's "fall").
+static func fall_k(u: float) -> float:
+	u = clampf(u, 0.0, 1.0)
+	return (FALL_HIT - 2.0) * u * u * u + (3.0 - FALL_HIT) * u * u
 
 
 ## A death's landing `t` seconds after it lands: a hop off what it landed on and back, as a share of
 ## its size (a second smaller one after), and a rock about its pitch in degrees, dying away over
-## IMPACT_S; nothing before it lands or after.
+## IMPACT_S; nothing before it lands or after. Its death's impact scales both (_impact_k).
 static func impact_hop(t: float) -> float:
 	if t < 0.0 or t >= IMPACT_S:
 		return 0.0
@@ -2750,7 +2780,7 @@ func _pose() -> void:
 				recoil += (st["slide"] as Vector3) * _strike_envelope(st)
 				rock += (st["vec"] as Vector3) * _strike_envelope(st)   # a jolt's nose rocking up
 		var turn := Vector3(0.0, float(_aim["deg"]) * aim_envelope(), 0.0) if not _aim.is_empty() and _aim["joint"] == BODY else Vector3.ZERO
-		var landing := Vector3(impact_rock(_impact), 0.0, 0.0)   # a death's landing rocks it on what it landed on
+		var landing := Vector3(impact_rock(_impact) * _impact_k, 0.0, 0.0)   # a death's landing rocks it on what it landed on
 		body.position = _body_rest_pos + offset_of(_body_act_slide + _body_move_slide + _form_body_slide) + recoil + _death_shift()
 		body.rotation = _body_rest_rot + euler_of(_body_act_rot + _body_move_rot + _form_body_rot + turn + rock + landing)
 		var tipped := _topple_now()   # a death going on falling past its pose, over the edges it tips across

@@ -15,6 +15,10 @@ from mathutils import Matrix, Vector
 
 from bl_low import TILE_WORLD, boom, diamond, hexagon, pin_frame, rect
 
+# A hard landing: a death's hop and rock as it hits the ground, times the rig's own (b.death's impact;
+# Ryan, 2 December: the Kite, Buzzard, Puffin, Funnel-web, Cassowary, Cottonmouth, Whip Scorpion, Skua,
+# both Petrels, Lammergeier and Swift "don't impact enough when they hit the ground").
+LANDING_HARD = 4.0
 
 def badger(b):
     """Minerva "Honey Badger": heavy machinery, mining roots, boxy and indestructible. Treads;
@@ -587,7 +591,7 @@ def kite(b):
     b.move(slide=0.6, bank=50.0, accel=0.7, heft=0.08, oversteer=0.35)   # strafes most of the aircraft, banks hardest (Ryan, 5 October: more); the lightest in its acts; the nose a little into its corners (the fifth notes: the jets oversteer too, a bit)
     # Its death: down flat on its belly, slewed (a bank never brings a wing to the floor before the
     # belly, so it balanced on its keel: tools/death_floor.gd).
-    b.death(0.9, {}, body=[(0.9, 0.0, 0.0, 0.0, 6.0, -1.0, 0.0)])
+    b.death(0.9, {}, body=[(0.9, 0.0, 0.0, 0.0, 6.0, -1.0, 0.0)], impact=LANDING_HARD)
 
 kite.maker = "kestrel"
 
@@ -2081,7 +2085,7 @@ def _mole_blocks(b):
     zr = MOLE_SEAT + MOLE_RISE
     xm = (x0 + x1) / 2.0
     yb, yf = MOLE_REAR_Y
-    with b.joint("sponson_deploy", (xm, (yb + yf) / 2.0, zr)):
+    with b.joint("sponson_deploy", (xm, (yb + yf) / 2.0, zr), slide=(0.0, 0.0, 1.0)):   # up and down on its rams
         body = b.box(x0, x1, yb, yf, zr, zr + h, "steel.panel", "sponson")
         band = b.box(x0 - 0.4, x1 + 0.3, -17.4, -16.0, zr + h - 0.6, zr + h + 0.3, "steel.stripe", "sponson_band")
         b.cut_box([body, band], x1 - 0.45, x1 + 0.5, -15.7, yf + 0.1, zr - 0.5, zr + h + 1.0)   # its inboard front corner notched for the breech's band, which stands 0.4 proud of its flank
@@ -2133,7 +2137,7 @@ def _mole_top_gun(b, cut):
     pin = (x, y, rim_top + MOLE_TOP_PIN)
     rh = _mole_housing_r(MOLE_TOP_SCALE)
     base = pin[2] - math.hypot(MOLE_HOUSING[0], rh) - 0.15   # the housing's back swings clear of the plate as the gun tips
-    with b.joint("lift_top", pin):
+    with b.joint("lift_top", pin, slide=(0.0, 0.0, 1.0)):
         _mole_yoke(b, "top", pin, rh, base, plate=base - top)
         with b.joint("tilt_top", pin, axis="pitch", limits=(0.0, 90.0)):
             el = math.radians(MOLE_TOP_EL)
@@ -2151,10 +2155,10 @@ def _mole_mount(b, tag, hp, x, y, deck, col_top, col_r, scale, shape, carries, f
     rh = _mole_housing_r(scale)
     base = col_top + 0.5   # the yoke's plate on the collar
     pin_z = base + math.hypot(MOLE_HOUSING[0], rh) + 0.15   # the housing's back swings clear of the plate as the gun tips
-    with b.joint("col_" + tag, (x, y, deck)):
+    with b.joint("col_" + tag, (x, y, deck), slide=(0.0, 0.0, 1.0)):
         b.prism("z", x, y, (deck - 1.0 + col_top) / 2.0, col_r, col_top - deck + 1.0, "steel.dark", 8, tag + "_lift")
         b.prism("z", x, y, col_top - 0.5, col_r + 1.0, 1.0, "steel.plate", 8, tag + "_collar")
-    with b.joint("lift_" + tag, (x, y, pin_z)):
+    with b.joint("lift_" + tag, (x, y, pin_z), slide=(0.0, 0.0, 1.0)):
         _mole_yoke(b, tag, (x, y, pin_z), rh, base, narrow=narrow)
         with b.joint("tilt_" + tag, (x, y, pin_z), axis="pitch", limits=(0.0, 90.0)):
             _mole_housing(b, tag, (x, y, pin_z), (0.0, 1.0, 0.0), rh)
@@ -2185,7 +2189,7 @@ def _mole_cab(b):
     yb, yf = MOLE_CAB_Y
     k, fall = MOLE_CAB_RAKE, MOLE_CAB_FACE
     yr = yf - fall / k   # where the raked face meets the roof
-    with b.joint("cab_deploy", (cx, (yb + yf) / 2.0, z0)):
+    with b.joint("cab_deploy", (cx, (yb + yf) / 2.0, z0), slide=(1.0, 0.0, 0.0)):   # run in and out level on its rams
         body = b.loft([(yb, rect(cx, w, z0, top)), (yr, rect(cx, w, z0, top)), (yf, rect(cx, w, z0, top - fall))], "steel.panel", "cab")
         brow = b.loft([(yr - 3.0, rect(cx + 0.25, w + 0.5, top - 0.8, top + 1.4)), (yr + 1.5, rect(cx + 0.25, w + 0.5, top - 0.2, top + 3.0)),
                        (yf + 0.8, rect(cx + 0.25, w + 0.5, top - 1.2, top + 0.6))], "steel.plate", "brow")
@@ -2201,10 +2205,10 @@ def _mole_cab(b):
         _slab(b, [on(x0, top - 5.1, 0.3), on(x1, top - 5.1, 0.3), on(x1, top - 3.6, 0.3), on(x0, top - 3.6, 0.3)], tuple(face_n), 0.4, "glass.glass", "vision_slit")
         b.box(cx - 3.0, cx - 1.0, yf - 0.05, yf + 0.6, top - 7.8, top - 6.2, "amber.light", "floodlight")
         up = lambda x, z, lift: on(x, z + MOLE_SHUTTER, lift)
-        with b.joint("shutter", (cx, yr, top - 2.0)):
+        with b.joint("shutter", (cx, yr, top - 2.0), slide=(0.0, 1.0 / k, -1.0)):   # down the raked face, never turning
             _slab(b, [up(x0 - 1.0, top - 5.45, 0.6), up(x1 + 1.0, top - 5.45, 0.6), up(x1 + 1.0, top - 3.0, 0.6), up(x0 - 1.0, top - 3.0, 0.6)], tuple(face_n), 0.6, "steel.plate", "shutter")
             _slab(b, [up(x0 - 1.0, top - 3.6, 0.85), up(x1 + 1.0, top - 3.6, 0.85), up(x1 + 1.0, top - 3.0, 0.85), up(x0 - 1.0, top - 3.0, 0.85)], tuple(face_n), 0.3, "steel.stripe", "shutter_edge")
-        with b.joint("periscopes", (cx, yr - 1.5, top + 0.6)):   # two on the brow's back, their glass forward over its peak
+        with b.joint("periscopes", (cx, yr - 1.5, top + 0.6), slide=(0.0, 0.0, 1.0)):   # two on the brow's back, their glass forward over its peak
             for px in (cx - 1.4, cx + 1.8):
                 b.box(px - 1.2, px + 1.2, yr - 2.6, yr - 0.4, top + 0.6, top + 4.2, "steel.dark", "periscope")
                 b.box(px - 0.8, px + 0.8, yr - 0.5, yr - 0.2, top + 2.4, top + 3.7, "glass.glass", "periscope_glass")
@@ -2294,7 +2298,7 @@ def mole(b):
     b.spin("ring", -18.0, -150.0)
     # The rocket tip seated: its body down the bore and the throat (drill_seat, which it leaves
     # by as it fires), its collar at the ring's lip, its head the cone's cap out of it.
-    with b.joint("drill_seat", (0.0, MOLE_LIP, CZ)):
+    with b.joint("drill_seat", (0.0, MOLE_LIP, CZ), slide=(0.0, 1.0, 0.0)):
         b.loft([(6.0, _mole_ngon(0.0, CZ, 8.4)), (MOLE_LIP - 2.6, _mole_ngon(0.0, CZ, 8.4))], "steel.plate", "drill_body")
         with b.joint("drill_rev", (0.0, MOLE_LIP, CZ), axis="roll"):
             with b.joint("drill", (0.0, MOLE_LIP, CZ), axis="roll"):
@@ -2512,6 +2516,18 @@ def mole(b):
     b.gait(treads={"parts": ["tread"], "scroll": 1.0}, rock=6.0)
     b.pivots = True
     b.move(slide=0.2, accel=1.0, heft=0.3)
+    # Its death, in place of the slump (Ryan, 2 December: "Mole does some WIERD STUFF with all its
+    # bits. Hinges I don't even know why it has": the slump hung its rams, runs and lifts as hinges,
+    # slides that never turn, which are declared so now): the drill runs down as it settles on its
+    # treads, slewed a touch, the louvres slamming shut, the cab's shutter dropping over its slit and
+    # its periscopes into the brow as when it burrows, and the guns knocked up on their yokes.
+    DIE = 1.0
+    dying = {"shutter": [slide(DIE, dy=round(MOLE_SHUTTER / MOLE_CAB_RAKE, 3), dz=-MOLE_SHUTTER)], "periscopes": [slide(DIE, dz=-3.2)],
+             "tilt_top": [(DIE, 18.0)], "tilt_gun": [(DIE, 26.0)], "tilt_fore": [(DIE, 14.0)]}
+    for heat, vent in vents:
+        for jn, shut, swing in vent:
+            dying[jn] = [(DIE, shut)]
+    b.death(DIE, dying, body=[(DIE, 0.0, 0.0, 0.0, 3.0, -1.5, 1.5)])
 
 mole.maker = "minerva"
 
@@ -3283,7 +3299,7 @@ white_rhino_drone.maker = "minerva"
 # ---------------------------------------------------------------- the Giant Sloth
 
 SIEGE_PW, SIEGE_PH, SIEGE_PANEL = 40.0, 26.0, 6.0   # a track pod's width, its tread's height, the armoured panel over it
-SIEGE_PX = (55.0, 62.0)                             # a pod's centre across: the front pair in to the hull, the rear pair out
+SIEGE_PX = (55.0, 55.0)                             # a pod's centre across: the front pair in to the hull, the rear pair flush with the high deck's sides (Ryan, 2 December: "The rear treads can be pulled in to flush with the rear chassis")
 SIEGE_P0, SIEGE_P1 = 14.0, 108.0                    # a front pod's span along y; the rear pods mirror it...
 SIEGE_REAR = 10.0                                   # ...this far forward (look round four)
 SIEGE_DECKS = (35.0, 54.0)                          # the hull's two decks, the rear one a turret's height over the front
@@ -3292,6 +3308,9 @@ SIEGE_TH = 18.0                                     # a main turret's height
 SIEGE_CRADLE = (-60.0, -42.0)                       # a rear cradle's span along y, before the rear pods' move
 SIEGE_RAISE = 12.0                                  # the barrels raised for the lights' shot, in degrees (the form lights_up)
 SIEGE_HOOD = {"barrel": "barrel_port", "twin_barrel": ("twin_barrel_round", 0.7), "rack": ("rack_port", 0.7), "dish": ("dish_port", 0.7)}   # a class through a hood's small port
+SIEGE_HULL = (32.0, 34.0)                           # the hull's half-width beside the front pods (the low deck) and the rear ones (the high deck)
+SIEGE_SLEW = 12.0                                   # degrees a second a turret traverses in its acts, on average: slow for its size (Ryan, 2 December: "All turret traversal movements for the sloth should be slower, to give the illusion of size")
+SIEGE_DIP = (10.0, 1.5)                             # the barrels' droop once lost, in degrees: the front pair's over the glacis, the rear pair's till they lie on the front turret's roof
 
 
 def _siege_port(b, at, r, depth=1.4):
@@ -3304,8 +3323,9 @@ def _siege_pod(b, sx, sy, pin, shape, carries):
     """One of the Giant Sloth's four track pods (look round four): its tread, road wheels and
     skirts, the armoured panel over it, the arms into the hull, and its hardpoint on the panel's
     centreline, a hood a gun fires out of on a front pod (under the front guns' sweep) and a canted
-    cradle on a rear one, so what sits there lofts over the tank. A front pod stands in to the hull,
-    a rear one out and SIEGE_REAR forward. A pin with no class (the Shoring Jack's) is a bare pad."""
+    cradle on a rear one, so what sits there lofts over the tank. Each stands in to the hull, a rear
+    one flush with the high deck's sides and SIEGE_REAR forward. A pin with no class (the Shoring
+    Jack's) is a bare pad."""
     front = sy > 0
     px = SIEGE_PX[0] if front else SIEGE_PX[1]
     oy = 0.0 if front else SIEGE_REAR
@@ -3333,8 +3353,9 @@ def _siege_pod(b, sx, sy, pin, shape, carries):
     box(cx + sx * 4.0, cx + sx * 13.0, p0 + 8.0, p0 + 19.0, top, top + 0.9, "steel.panel", "panel_hatch")
     for ya, yb in ((26.0, 47.0), (50.0, 71.0), (74.0, p1 - 16.0)):
         box(out + sx * 0.4, out + sx * 3.2, ya, yb, 13.5, top - 1.5, "livery.livery2", "skirt")
-    # The arms into the hull, 2 into each side: a front pod's short, its tread close in.
-    ax, alen = (((32.0 + px - pw / 2.0) / 2.0), px - pw / 2.0 - 32.0 + 4.0) if front else (37.0, 14.0)
+    # The arms into the hull, 2 into each side, short, the tread close in.
+    hull = SIEGE_HULL[0] if front else SIEGE_HULL[1]
+    ax, alen = (hull + px - pw / 2.0) / 2.0, px - pw / 2.0 - hull + 4.0
     for y in (p0 + 24.0, p0 + 66.0):
         b.prism("x", sx * ax, sy * y + oy, 17.0, 5.5, alen, "steel.dark", 8, "arm", phase=math.pi / 8)
     hx = cx
@@ -3368,24 +3389,27 @@ def _siege_pod(b, sx, sy, pin, shape, carries):
         b.pad(pin, at, forward=fwd)
 
 
-def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
+def _siege_turret(b, name, ty, deck, bar=True, antenna=False, dip=0.0):
     """One of the Giant Sloth's two double-barrelled turrets, its Palladium Hammers (look round two's,
     the rear one's guns lying over the front one's roof): turret_<name>, yawing on its ring, and
-    elev_<name>, its mantlet, two sleeved barrels and their brakes pitching on the trunnions. `bar`
+    elev_<name>, its mantlet, two sleeved barrels and their brakes pitching on the trunnions, down as
+    far as `dip` degrees (its death's droop). Two Minervan vents stand out of the house's back
+    (Ryan, 2 December: "it has vent textures that should be converted into real vents"). `bar`
     gives it the rangefinder's bar and tall ears; without, its roof stays low and bare where the
-    rear guns lie over it. Returns its lit parts: the sight, the lenses."""
+    rear guns lie over it. Returns its lit parts (the sight, the lenses) and its vents, as
+    _minerva_vents gives them."""
     zb = deck + 2.0
     top = zb + SIEGE_TH
     zc = zb + 9.0
     b.prism("z", 0.0, ty, deck + 1.0, 31.5, 2.0, "steel.dark", 12, "turret_ring")
     with b.joint("turret_%s" % name, (0.0, ty, zb), axis="yaw", limits=(-135.0, 135.0)):
-        b.loft([(ty - 31.0, _chamfered(0.0, 38.0, zb, zb + 12.5, 4.0)), (ty - 19.0, _chamfered(0.0, 62.0, zb, top, 6.5)),
-                (ty + 12.0, _chamfered(0.0, 62.0, zb, top, 6.5)), (ty + 30.0, _chamfered(0.0, 46.0, zb + 1.0, zb + 16.0, 4.0))],
-               "steel.panel", "turret_house")
+        house = b.loft([(ty - 31.0, _chamfered(0.0, 38.0, zb, zb + 12.5, 4.0)), (ty - 19.0, _chamfered(0.0, 62.0, zb, top, 6.5)),
+                        (ty + 12.0, _chamfered(0.0, 62.0, zb, top, 6.5)), (ty + 30.0, _chamfered(0.0, 46.0, zb + 1.0, zb + 16.0, 4.0))],
+                       "steel.panel", "turret_house")
         for e in (-1.0, 1.0):
             b.box(min(e * 31.0, e * 33.2), max(e * 31.0, e * 33.2), ty - 15.0, ty + 8.0, zb + 2.0, zb + 11.0, "livery.livery2", "turret_cheek")
-        b.box(-13.0, 13.0, ty - 31.8, ty - 31.0, zb + 3.0, zb + 10.0, "steel.vent", "bustle_vent")
-        with b.joint("elev_%s" % name, (0.0, ty + 30.0, zc), axis="pitch", limits=(0.0, 22.0)):
+        vents = _minerva_vents(b, [house], (-8.5, 8.5), ty - 31.0, zb + 6.5, width=12.0, height=8.0, slats=3, out=2.0, tag="turret_" + name)
+        with b.joint("elev_%s" % name, (0.0, ty + 30.0, zc), axis="pitch", limits=(-dip, 22.0)):
             b.box(-21.0, 21.0, ty + 29.0, ty + 36.0, zc - 7.5, zc + 7.0, "steel.plate", "mantlet")
             for e in (-1.0, 1.0):
                 x = e * 11.5
@@ -3409,7 +3433,7 @@ def _siege_turret(b, name, ty, deck, bar=True, antenna=False):
                 b.box(min(e * 30.0, e * 35.5), max(e * 30.0, e * 35.5), ty - 17.0, ty - 13.0, top - 3.0, top - 0.4, "steel.dark", "ear_arm")
         if antenna:
             b.prism("z", -14.0, ty - 27.0, zb + 26.0, 0.55, 26.0, "steel.dark", 4, "antenna")
-    return ["sight_" + name, "lens_" + name]
+    return ["sight_" + name, "lens_" + name], vents
 
 
 def giant_sloth(b):
@@ -3422,13 +3446,14 @@ def giant_sloth(b):
     chassis between the rear two treads higher so the rear turret rises above the front turret,
     armoured panels above the treads".
 
-    Four track pods, each under its armoured panel, the front pair in to the hull and the rear pair out
-    and a little forward (_siege_pod); the hull slung between them on its low and high decks; the two
-    turrets, its Integrated Palladium Hammers (_siege_turret), the rear one's guns lying over the front one's
-    roof. Mounts, in the stock's order: hp_1 the Twin Autoguns through the front left hood and hp_2 the
-    Slugthrower through the front right, each class at seven tenths under the front guns' sweep; hp_3 the
-    Shotfire Rack canted in the rear left cradle and hp_4 the bare pad in the rear right one (the
-    Shoring Jack takes none). Two Minervan vents across the tail. Everything over the running gear rides
+    Four track pods, each under its armoured panel, the front pair in to the hull and the rear pair in
+    flush with the high deck and a little forward (_siege_pod); the hull slung between them on its low
+    and high decks; the two turrets, its Integrated Palladium Hammers (_siege_turret), the rear one's guns
+    lying over the front one's roof. Mounts, in the stock's order: hp_1 the Twin Autoguns through the front
+    left hood and hp_2 the Slugthrower through the front right, each class at seven tenths under the front
+    guns' sweep; hp_3 the Shotfire Rack canted in the rear left cradle and hp_4 the bare pad in the rear
+    right one (the Shoring Jack takes none). Four Minervan vents across the tail and two on each turret's
+    back (Ryan, 2 December: it "could use more vents overall, since it's so 'big'"). Everything over the running gear rides
     one joint (chassis), so the hull can settle and list between its pods. For the lights (the guns'
     form at two Charges) the four barrels raise (the form lights_up, which the game keys as they fire:
     Ryan, 30 November: "just raise the 4 barrels as part of the animation") and every one fires; at any
@@ -3439,7 +3464,9 @@ def giant_sloth(b):
         _siege_pod(b, sx, sy, pin, shape, carries)
     f2, r2 = SIEGE_DECKS
     tf, tr = SIEGE_TURRETS
-    with b.joint("chassis", (0.0, -4.0, 12.0), limits={"pitch": (-2.0, 2.0), "roll": (-5.0, 5.0)}, swing=False):
+    # The hull lists about the height of the pods' panels, so with the rear pair flush its sides slide
+    # down past them rather than swing out into them.
+    with b.joint("chassis", (0.0, -4.0, 24.0), limits={"pitch": (-2.0, 2.0), "roll": (-5.0, 5.0)}, swing=False):
         # The low deck a lip over the panels, a blunt nose between the front pods; the high deck a
         # turret's height above it, its tail falling to the vents.
         g0, g1 = tf + 32.0, tf + 50.0
@@ -3462,10 +3489,13 @@ def giant_sloth(b):
             b.box(min(e * 34.0, e * 34.9), max(e * 34.0, e * 34.9), -25.0, -17.0, 32.0, r2 - 6.0, "steel.ladder", "ladder")
             b.prism("z", e * 29.5, tail + 3.5, r2 + 1.0, 3.6, 14.0, "steel.dark", 6, "stack")
             b.prism("z", e * 29.5, tail + 3.5, r2 + 8.8, 4.5, 1.6, "steel.plate", 6, "stack_cap")
-        # The tail's two Minervan vents (Ryan, 16 November: "make that vent a Minervan signature").
-        vents = _minerva_vents(b, [hull_rear], (-13.0, 13.0), tail - 6.0, 31.0, width=16.0, height=12.0, slats=4)
-        lit_front = _siege_turret(b, "front", tf, f2, bar=False)
-        lit_rear = _siege_turret(b, "rear", tr, r2, bar=True, antenna=True)
+        # The tail's Minervan vents (Ryan, 16 November: "make that vent a Minervan signature"), two
+        # rows of two, the engine's bank for a machine this big.
+        vents = (_minerva_vents(b, [hull_rear], (-13.0, 13.0), tail - 6.0, 22.5, width=16.0, height=11.0, slats=4)
+                 + _minerva_vents(b, [hull_rear], (-13.0, 13.0), tail - 6.0, 37.5, width=16.0, height=11.0, slats=4, tag="upper"))
+        lit_front, vents_front = _siege_turret(b, "front", tf, f2, bar=False, dip=SIEGE_DIP[0])
+        lit_rear, vents_rear = _siege_turret(b, "rear", tr, r2, bar=True, antenna=True, dip=SIEGE_DIP[1])
+        vents += vents_rear + vents_front
     muzzles = ["muzzle_front_l", "muzzle_front_r", "muzzle_rear_l", "muzzle_rear_r"]
     flash = lambda t0: [(round(t0, 3), 1.0), (round(t0 + 0.04, 3), 14.0), (round(t0 + 0.22, 3), 2.0), (round(t0 + 0.45, 3), 1.0)]
     kick = lambda t0, rest=0.0: [(round(t0 - 0.12, 3), rest), (round(t0, 3), rest + 7.0), (round(t0 + 0.35, 3), rest + 1.0), (round(t0 + 0.75, 3), rest)]
@@ -3483,15 +3513,23 @@ def giant_sloth(b):
         b.act(name, 1.0, {"elev_front": kick(0.2), "elev_rear": kick(0.32)}, body=jolt(0.2),
               glow=[(muzzles[:2], flash(0.2)), (muzzles[2:], flash(0.32))], form="lights_up", idle=False)
     b.halo = list(b.halo) + muzzles
-    # Idle acts. Venting, the Minervan vent's act.
-    _minerva_vent_act(b, vents)
-    # The turrets traverse: the front out to one side and the rear to the other, held while the sights
-    # range, and home, the barrels lifting a little as they look.
-    b.act("traverse", 9.0, {"turret_front": [(0.6, 0.0), (1.9, 40.0), (3.2, 40.0), (4.5, 0.0)],
-                            "turret_rear": [(4.3, 0.0), (5.6, -40.0), (6.9, -40.0), (8.2, 0.0)],
-                            "elev_front": [(1.0, 0.0), (2.0, 6.0), (3.4, 6.0), (4.4, 0.0)],
-                            "elev_rear": [(4.7, 0.0), (5.7, 6.0), (7.1, 6.0), (8.1, 0.0)]},
-          glow=[(lit_front, [(1.8, 1.0), (2.1, 6.0), (3.2, 6.0), (3.6, 1.0)]), (lit_rear, [(5.5, 1.0), (5.8, 6.0), (6.9, 6.0), (7.3, 1.0)])])
+    # Idle acts. Venting, the Minervan vent's act: the tail's bank, then the rear turret's, then the front's.
+    _minerva_vent_act(b, vents, beat=0.25)
+    # The turrets traverse, slow for their size (SIEGE_SLEW): the front out to one side and the rear to
+    # the other as the front comes home, each held while its sights range, the barrels lifting a little as they look.
+    reach, hold = 30.0, 1.2
+    leg = reach / SIEGE_SLEW
+    r = lambda t: round(t, 2)
+
+    def look(t0, side):
+        t1, t2 = t0 + leg, t0 + leg + hold
+        return ([(r(t0), 0.0), (r(t1), side), (r(t2), side), (r(t2 + leg), 0.0)],
+                [(r(t0 + leg / 2.0), 0.0), (r(t1 + 0.2), 6.0), (r(t2), 6.0), (r(t2 + leg / 2.0), 0.0)],
+                [(r(t1 - 0.1), 1.0), (r(t1 + 0.3), 6.0), (r(t2), 6.0), (r(t2 + 0.4), 1.0)], t2 + leg)
+    yaw_f, elev_f, glow_f, home_f = look(0.6, reach)
+    yaw_r, elev_r, glow_r, home_r = look(home_f - leg / 3.0, -reach)
+    b.act("traverse", r(home_r + 0.8), {"turret_front": yaw_f, "turret_rear": yaw_r, "elev_front": elev_f, "elev_rear": elev_r},
+          glow=[(lit_front, glow_f), (lit_rear, glow_r)])
     # Ranging the lights: both turrets forward, every barrel raised to the lights' angle and held while
     # the rangefinder burns, then down.
     b.act("ranging", 5.2, {"elev_front": [(0.6, 0.0), (1.4, SIEGE_RAISE), (3.8, SIEGE_RAISE), (4.6, 0.0)],
@@ -3504,9 +3542,11 @@ def giant_sloth(b):
     b.pivots = True
     b.move(slide=0.1, accel=1.7, heft=0.26)
     # Its way down: the hull settles onto its right pods and noses down between them (the chassis
-    # joint, the pods staying on the ground), both turrets slewed and their barrels dropped.
-    b.death(1.0, {"chassis": [(1.0, -2.0, 0.0, 5.0)], "turret_front": [(1.0, 30.0)], "turret_rear": [(1.0, -24.0)],
-                  "elev_front": [(1.0, 0.0)], "elev_rear": [(1.0, 0.0)]},
+    # joint, the pods staying on the ground), both turrets slewing a little as their drives die and
+    # every barrel dipping, the rear pair onto the front turret's roof (Ryan, 2 December: "maybe less
+    # turret traversal, and dip the cannons - if they can").
+    b.death(1.0, {"chassis": [(1.0, -2.0, 0.0, 5.0)], "turret_front": [(1.0, 12.0)], "turret_rear": [(1.0, -10.0)],
+                  "elev_front": [(1.0, -SIEGE_DIP[0])], "elev_rear": [(1.0, -SIEGE_DIP[1])]},
             glow=[(muzzles + lit_front + lit_rear, [(0.0, 1.0), (0.15, 6.0), (0.4, 1.0), (1.0, 0.0)])])
 
 giant_sloth.maker = "minerva"
@@ -4203,7 +4243,7 @@ def cassowary(b):
     tracks, body = _cassowary_pose(frames, until=D)
     tracks.update({"waist": [(0.8, 4.0, 0.0, 0.0), (SINK, 0.0, 0.0, 0.0), (D, -10.0, 0.0, 0.0)], "elev_chin": [(SINK, 0.0), (D, 25.0)],
                    "elev_pod": [(SINK, 0.0), (D, 25.0)], "elev_mortar": [(D, -5.0)]})
-    b.death(D, tracks, body=body, plant=[("ankle_l", 0.0, 0.48), ("ankle_r", 0.38, D), ("ankle_l", 0.78, D)])
+    b.death(D, tracks, body=body, plant=[("ankle_l", 0.0, 0.48), ("ankle_r", 0.38, D), ("ankle_l", 0.78, D)], impact=LANDING_HARD)
     b.stand = 0.75   # fitted by its height its long legs stood it over the mediums (Ryan, 24 November: "Cassowary is way too big")
 
 cassowary.maker = "wainwright_sutler"
@@ -4798,7 +4838,7 @@ def cottonmouth(b):
     # Its death: the cushion gone, it settles flat onto the ground, slewed with a slight list, the drum
     # down and the rudders knocked askew, the sensor swung round.
     b.death(1.0, {"elev_drum": [(1.0, 0.0)], "rudder_l1": [(1.0, 22.0)], "rudder_l2": [(1.0, 14.0)], "rudder_r1": [(1.0, -12.0)], "rudder_r2": [(1.0, -24.0)],
-                  "sensor": [(1.0, 50.0)]}, body=[(1.0, 0.0, 0.0, 0.0, 4.0, 0.0, 3.0)])
+                  "sensor": [(1.0, 50.0)]}, body=[(1.0, 0.0, 0.0, 0.0, 4.0, 0.0, 3.0)], impact=LANDING_HARD)
 
 cottonmouth.maker = "wainwright_sutler"
 
@@ -5050,14 +5090,18 @@ def funnel_web(b):
     # notes found it "ok but it ends up floating a bit": the hinges hang a little over a tenth of its
     # size below its belly at the struts' feet and turn only fore and aft, so they reach the floor
     # first whatever the legs do; the belly on the floor wants the hinges higher or lifting.
-    tracks = {"head": [(1.2, -10.0, 10.0, 0.0)], "elev_top": [(1.2, -8.0)]}
+    # The legs hold a moment, a fifth of the way, before they give, so the body comes down onto the
+    # hinges at speed (Ryan, 2 December: it "doesn't impact enough when it hits the ground").
+    D, HOLD = 1.2, 0.55
+    give = lambda *v: [(HOLD,) + tuple(0.2 * x for x in v), (D,) + tuple(v)]
+    tracks = {"head": give(-10.0, 10.0, 0.0), "elev_top": give(-8.0)}
     for side in ("l", "r"):
         for leg, (coxa, hip, knee, ankle) in (("f", (-7.5, 22.5, 26.5, -35.5)), ("h", (-7.5, -12.5, -2.5, 27.5))):
-            tracks["coxa_" + leg + side] = [(1.2, coxa)]
-            tracks["hip_" + leg + side] = [(1.2, hip)]
-            tracks["knee_" + leg + side] = [(1.2, knee)]
-            tracks["ankle_" + leg + side] = [(1.2, ankle)]
-    b.death(1.2, tracks, body=[(1.2, 0.0, 0.0, -8.0, 0.0, -4.5, 0.0)])
+            tracks["coxa_" + leg + side] = give(coxa)
+            tracks["hip_" + leg + side] = give(hip)
+            tracks["knee_" + leg + side] = give(knee)
+            tracks["ankle_" + leg + side] = give(ankle)
+    b.death(D, tracks, body=give(0.0, 0.0, -8.0, 0.0, -4.5, 0.0), impact=LANDING_HARD)
 
 funnel_web.maker = "wainwright_sutler"
 
@@ -5138,7 +5182,7 @@ def _whip_scorpion_death(legs, belly, hz=30.0):
         if t <= BUCKLE:
             u = t / BUCKLE
             return SAG * u * u * (3.0 - 2.0 * u)
-        return SAG + (belly - SAG) * ((t - BUCKLE) / (D - BUCKLE)) ** 1.7   # gathering speed onto its belly
+        return SAG + (belly - SAG) * ((t - BUCKLE) / (D - BUCKLE)) ** 2.6   # gathering speed onto its belly, hitting it at 2.6 times its mean (Ryan, 2 December: it "doesn't impact enough")
 
     tracks, body = {}, []
     for i in range(int(round(D * hz)) + 1):
@@ -5571,7 +5615,7 @@ def whip_scorpion(b):
     # only ever goes down, and the splay the fore and hind feet end in is the one he passed.
     D, tracks, body, plant = _whip_scorpion_death(legs, 34.0)   # the belly's underside, 34 up at rest
     tracks.update({"abdomen": [(D, -10.0, 0.0, 0.0)], "ray": [(D, -8.0)]})
-    b.death(D, tracks, body=body, plant=plant)
+    b.death(D, tracks, body=body, plant=plant, impact=LANDING_HARD)
 
 whip_scorpion.maker = "wainwright_sutler"
 
@@ -5785,7 +5829,7 @@ def buzzard(b):
     b.fires = {"shield_burner_cannon": ("fire_cannon", 0.0, 2.4, blow)}
     b.move(slide=0.3, bank=36.0, accel=0.9, heft=0.12, oversteer=0.3)   # larger and slower than the Kite: slides less, banks well (Ryan, 5 October: more); the nose a little into its corners (the fifth notes)
     # Its death: down flat on its belly, slewed, the nacelles knocked to odd angles.
-    b.death(0.9, {"nacelle_l": [(0.9, 36.0)], "nacelle_r": [(0.9, -14.0)]}, body=[(0.9, 0.0, 0.0, 0.0, -5.0, -2.0, 0.0)])
+    b.death(0.9, {"nacelle_l": [(0.9, 36.0)], "nacelle_r": [(0.9, -14.0)]}, body=[(0.9, 0.0, 0.0, 0.0, -5.0, -2.0, 0.0)], impact=LANDING_HARD)
 
 buzzard.maker = "kestrel"
 
@@ -9035,7 +9079,7 @@ def swift(b):
     b.fires = {"fovea_designator": ("designate", 1.4, 2.9)}   # its fixed weapon fires with a slice of its act: the iris snapping down and the fovea's flare (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.move(slide=0.35, bank=32.0, accel=0.7, heft=0.1, oversteer=0.4)
     # Its death: nosed in on its belly and its fore boosters, the wings folding back slack.
-    b.death(0.9, {"wing_l": [(0.9, -20.0)], "wing_r": [(0.9, 14.0)]}, body=[(0.9, 0.0, 0.0, 0.0, 5.0, -8.0, 0.0)])
+    b.death(0.9, {"wing_l": [(0.9, -20.0)], "wing_r": [(0.9, 14.0)]}, body=[(0.9, 0.0, 0.0, 0.0, 5.0, -8.0, 0.0)], impact=LANDING_HARD)
 
 swift.maker = "kestrel"
 
@@ -9647,7 +9691,7 @@ def giant_petrel(b):
     b.move(slide=0.3, bank=0.0, accel=1.6, heft=0.25, oversteer=0.5)
     # Its death: the hulls settle onto the ground listing, the turrets slewed and the uplink swung round.
     b.death(1.0, {"turret_fore": [(1.0, 30.0)], "turret_l": [(1.0, 60.0)], "turret_r": [(1.0, -40.0)], "sensor_uplink": [(1.0, -80.0)]},
-            body=[(1.0, 0.0, 0.0, 0.0, -4.0, -1.0, 3.0)])
+            body=[(1.0, 0.0, 0.0, 0.0, -4.0, -1.0, 3.0)], impact=LANDING_HARD)
 
 giant_petrel.maker = "kestrel"
 
@@ -9846,7 +9890,7 @@ def skua(b):
            body_hold=(0.0, 0.0, 0.0, 0.0, -6.0, 0.0), start=("spread", 0.25, 0.85))
     b.move(slide=0.5, bank=44.0, accel=0.7, heft=0.08, oversteer=0.3)
     # Its death: down on its belly over onto a wing, the wings swept back slack.
-    b.death(0.9, {"wing_l": [(0.9, 28.0)], "wing_r": [(0.9, -20.0)]}, body=[(0.9, 0.0, 0.0, 0.0, -5.0, -5.0, -9.0)])
+    b.death(0.9, {"wing_l": [(0.9, 28.0)], "wing_r": [(0.9, -20.0)]}, body=[(0.9, 0.0, 0.0, 0.0, -5.0, -5.0, -9.0)], impact=LANDING_HARD)
 
 skua.maker = "kestrel"
 
@@ -10022,6 +10066,11 @@ def puffin(b):
     # based on its heat?"): the shield's blue with its gauge empty, the furnace's red-orange full,
     # climbing in light as it fills and pulsing past the maximum (MechRig's heat glow).
     b.heat_glow = {"parts": amps + ["amp_rim"], "cold": "shield", "hot": "furnace"}
+    # Its death (Ryan, 2 December: it "doesn't impact enough when it hits the ground"; it had the
+    # slump's settle alone): the cushion gone, it drops onto its skirt nose low with a list, the plate
+    # on the low side knocked up by the ground, the other hanging slack, the dish swung round.
+    b.death(0.9, {"plate_l": [(0.9, -14.0)], "plate_r": [(0.9, -34.0)], "projector": [(0.9, 70.0)]},
+            body=[(0.9, 0.0, 0.0, 0.0, 5.0, -3.0, 4.0)], impact=LANDING_HARD)
 
 puffin.maker = "kestrel"
 
@@ -10232,7 +10281,7 @@ def storm_petrel(b):
     b.fires = {"hardlight_pulse": ("st_elmo", 1.1, 2.7)}   # its fixed weapon fires with a slice of its act: the sparks' chase, the ring and the corona (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.move(slide=0.3, bank=0.0, accel=0.6, heft=0.14, oversteer=1.1)
     # Its death: the cushion gone, it settles nose low onto the ground with a list.
-    b.death(0.9, {}, body=[(0.9, 0.0, 0.0, 0.0, -4.0, -2.0, 3.0)])
+    b.death(0.9, {}, body=[(0.9, 0.0, 0.0, 0.0, -4.0, -2.0, 3.0)], impact=LANDING_HARD)
 
 storm_petrel.maker = "kestrel"
 
@@ -10371,8 +10420,11 @@ def lammergeier(b):
     b.gait(body_hold=(0.0, 0.0, 0.0, 0.0, -2.0, 0.0), glow={"parts": boosters, "k": KESTREL_HEAVY})
     b.fires = {"lorentz_contractor": ("contract", 1.5, 3.0), "syrinx_drone": ("syrinx_launch", 0.6, 2.0)}   # its fixed weapons fire with slices of its acts: the contractor's flare; the drones' launch (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.move(slide=0.4, bank=22.0, accel=1.2, heft=0.2, oversteer=0.4)
-    # Its death: down on its belly over onto a wing, the contractor's sensor swung round.
-    b.death(0.9, {"sensor_contractor": [(0.9, 70.0)]}, body=[(0.9, 0.0, 0.0, 0.0, -6.0, -3.0, -8.0)])
+    # Its death: down on its belly over onto a wing, the contractor's sensor swung round, falling
+    # slower than the light flyers for its size (Ryan, 2 December: "Lammergeier is supposed to be huge,
+    # so its death descent should be slower"; its way down is timed to its pose, MechView3D.lose).
+    DIE = 1.6
+    b.death(DIE, {"sensor_contractor": [(DIE, 70.0)]}, body=[(DIE, 0.0, 0.0, 0.0, -6.0, -3.0, -8.0)], impact=LANDING_HARD)
 
 lammergeier.maker = "kestrel"
 
@@ -10621,7 +10673,7 @@ def _popvent(b, cutting, centre, side, name, length=14.0, width=8.0, out=6.0, sl
     return name, tuple(nrm), out
 
 
-def _minerva_vents(b, cutting, xs, y_panel, z, width=15.0, height=12.0, slats=4, rest=10.0, opens=60.0, out=2.5):
+def _minerva_vents(b, cutting, xs, y_panel, z, width=15.0, height=12.0, slats=4, rest=10.0, opens=60.0, out=2.5, tag="rear"):
     """The Minervan vent (Ryan, 16 November: "Make vents into real vents, like the Polar bear ...
     make that vent a Minervan signature"): the Polar Bear's squarish rear vent, a dark steel box
     standing out of a rear face, its mouth `out` behind the panel at `y_panel` and its back a
@@ -10629,11 +10681,13 @@ def _minerva_vents(b, cutting, xs, y_panel, z, width=15.0, height=12.0, slats=4,
     heat banked in its floor (amber.heat), the louvres `rest` degrees out at rest, a grille over the
     dark heat, thrown `opens` degrees open by the vent act (_minerva_vent_act). One at each x of
     `xs`, the mouth's middle at height `z`, cut into `cutting`. Returns [(its heat part, its louvres
-    [(joint, shut, swing), ...])], in the order of `xs`, the heat parts named rear_vent_heat_<tag>
-    as the Polar Bear's are."""
+    [(joint, shut, swing), ...])], in the order of `xs`, the heat parts named <tag>_vent_heat_<n>
+    (rear_vent_heat_<n> as the Polar Bear's are) and the louvres louvre_<n><k>, a `tag` other than
+    rear in their names too (louvre_<tag>_<n><k>), so a model with more than one bank keeps them apart."""
     tags = ["l", "r"] if len(xs) == 2 else [str(k + 1) for k in range(len(xs))]
-    return [("rear_vent_heat_" + t, _vent(b, cutting, (x, y_panel - out, z), 90.0, width, height, slats, "louvre_" + t, rest, opens,
-                                          heat="rear_vent_heat_" + t)) for x, t in zip(xs, tags)]
+    louvre = "louvre_" if tag == "rear" else "louvre_%s_" % tag
+    return [("%s_vent_heat_%s" % (tag, t), _vent(b, cutting, (x, y_panel - out, z), 90.0, width, height, slats, louvre + t, rest, opens,
+                                                 heat="%s_vent_heat_%s" % (tag, t))) for x, t in zip(xs, tags)]
 
 
 def _minerva_vent_act(b, vents, name="vent_heat", t_open=0.9, beat=0.4, hold=1.6, settle=-0.6):

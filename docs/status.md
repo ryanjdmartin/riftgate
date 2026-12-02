@@ -222,7 +222,11 @@ play line in the to-do's Ryan list.
   exists), and each boss a 48-pixel picture for the map. A lost machine goes down its own way (a
   death in its sidecar, `b.death`, or the slump; the bible's death row, `tools/death_floor.gd`
   reads each): Ryan has passed the Nemesis's, the Clydesdale's, the Funnel-web's, the
-  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). The
+  Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do). His
+  notes of 2 December are built and wait on his read too: eleven landings four times as hard (a
+  death's `impact`), a flyer's or a hover's fall timed to land with its pose (`MechView3D.lose`),
+  the Lammergeier slower, deaths of their own for the Puffin and the Mole, and the Giant Sloth's
+  slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1` loses a team in turn. The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
   page served locally, Playwright aiming its camera; no script kept). Look tests are stills in
   `docs/looks/`, their choices in their briefs.

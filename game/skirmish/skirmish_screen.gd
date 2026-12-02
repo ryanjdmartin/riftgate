@@ -137,6 +137,13 @@ static var HIT_DEBUG := OS.get_environment("RIFTGATE_HIT_DEBUG") == "1"
 const HIT_DEBUG_KINDS := [["hull", -1.0], ["shield", 0.0], ["block", 0.6], ["hull", 1.0]]
 var _hit_debug_at := 0.0
 var _hit_debug_n := 0
+## RIFTGATE_DEATH_DEBUG=1: the machines are lost one after another, each lying a beat once its death
+## has played and then standing again before the next goes, to judge the deaths running (Ryan, 2
+## December: how hard each "hits the ground"); RIFTGATE_TEAM picks who stands on the field.
+static var DEATH_DEBUG := OS.get_environment("RIFTGATE_DEATH_DEBUG") == "1"
+const DEATH_DEBUG_LIE := 1.5   # seconds a lost machine lies once its death has played
+var _death_debug_at := 1.0
+var _death_debug_n := 0
 
 var sk: Skirmish
 var locked: Array[bool] = []
@@ -245,6 +252,8 @@ func _process(delta: float) -> void:
 	if HIT_DEBUG and _fight_t - _hit_debug_at > 1.5 and not _mech_views.is_empty():
 		_hit_debug_at = _fight_t
 		_hit_debug()
+	if DEATH_DEBUG and _fight_t >= _death_debug_at and not _mech_3d.is_empty():
+		_death_debug()
 	if DRAIN_DEBUG and _reroll_btn != null and _fight_t - _drain_debug_at > 3.0:
 		_drain_debug_at = _fight_t
 		_reroll_btn.strike()   # the landing's flash, every three seconds beside the standing rings
@@ -4010,6 +4019,24 @@ func _hit_debug() -> void:
 		return
 	var k: Array = HIT_DEBUG_KINDS[_hit_debug_n % HIT_DEBUG_KINDS.size()]
 	_animate_hit(_mech_views[i], 0.0, str(k[0]), float(k[1]))
+
+
+func _death_debug() -> void:
+	var i := _death_debug_n % _mech_3d.size()
+	_death_debug_n += 1
+	var view: MechView3D = _mech_3d[i]
+	if view == null or view.rig == null:
+		_death_debug_at = _fight_t + 0.1
+		return
+	view.lose()
+	var dies := float(view.rig.forms[MechRig.DEATH]["duration"]) if view.rig.forms.has(MechRig.DEATH) else MechRig.COLLAPSE_AT + MechView3D.LAND
+	var lies := dies + MechRig.IMPACT_S + DEATH_DEBUG_LIE
+	_death_debug_at = _fight_t + lies + 0.6   # stood again a moment before the next goes
+	var tw := create_tween()
+	tw.tween_interval(lies)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(view):
+			view.revive())
 
 
 ## What the replay needs before the sim runs the enemy's turn: every field foe's view now (a

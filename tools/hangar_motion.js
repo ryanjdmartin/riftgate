@@ -257,6 +257,10 @@ function impactHop(t) {   // MechRig.impact_hop: a share of the machine's size
   const u = t / IMPACT_S;
   return u < 0.6 ? IMPACT_HOP * Math.sin(Math.PI * u / 0.6) : IMPACT_HOP * 0.3 * Math.sin(Math.PI * (u - 0.6) / 0.4);
 }
+function fallK(u) {   // MechRig.fall_k: a fall's one stretch, slow at first and arriving at FALL_HIT times its mean speed
+  u = Math.min(1, Math.max(0, u));
+  return (FALL_HIT - 2) * u * u * u + (3 - FALL_HIT) * u * u;
+}
 function impactRock(t) {   // MechRig.impact_rock: degrees about its pitch
   if (t < 0 || t >= IMPACT_S) return 0;
   const u = t / IMPACT_S;
@@ -636,7 +640,7 @@ class Rig {
     const hang = (f.hang || []).filter(jn => this.joints[jn]);
     const plant = [];   // [joint, from, to]: a foot that stays where it stands over that stretch of a death (MechRig._form_entry)
     for (const p of f.plant || []) { const row = Array.isArray(p) ? p : [p]; if (row.length && this.joints[row[0]]) plant.push([String(row[0]), row.length > 1 ? +row[1] : 0, row.length > 2 ? +row[2] : duration]); }
-    return {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String)};
+    return {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String), impact: Math.max(0, f.impact ?? 1)};
   }
   // Hold a form or let it go (MechRig.set_form): it turns in over its duration and back out the
   // same way, from wherever it is; while a form turns no act starts, and one playing stops. Held,
@@ -734,7 +738,7 @@ class Rig {
         this.formT[name] = t < want ? Math.min(want, t + delta) : Math.max(want, t - delta); turning = true;
         if (name === "@death" && this.dead && want > 0) {   // it lands: the landing's beat as a falling pose meets the floor (one that settles, its ease no fall, lands none), and again as a long tip past it rests (MechRig._forms_step)
           const now = this.formT[name], first = f.toppleFrom ?? want, falls = (f.ease || "fall") === "fall";
-          if ((falls && t < first && now >= first) || (now >= want && first < want && (f.toppleAngle || 0) >= TOPPLE.beat * Math.PI / 180)) this.impact = 0;
+          if ((falls && t < first && now >= first) || (now >= want && first < want && (f.toppleAngle || 0) >= TOPPLE.beat * Math.PI / 180)) { this.impact = 0; this.impactK = f.impact ?? 1; }
         }
       }
     }
@@ -1201,7 +1205,18 @@ class Rig {
     if (low === Infinity) return;
     const fix = this.bodyRestPos.y - low;
     this.deathLift += fix; this.body.position.y += fix;
-    if (this.impact >= 0) this.body.position.y += impactHop(this.impact) * Math.max(1, this.size || 1);
+    if (this.impact >= 0) this.body.position.y += impactHop(this.impact) * (this.impactK ?? 1) * Math.max(1, this.size || 1);
+  }
+  deathLandsAt() {   // MechRig.death_lands_at: seconds from the kill to its pose's landing; below nought for a slump
+    const f = this.forms["@death"];
+    return f ? (f.toppleFrom ?? f.duration) : -1;
+  }
+  floorGap() {   // MechRig.floor_gap: how far its lowest point stands off its floor as it is posed now
+    const T = window.THREE;
+    this.body.updateMatrixWorld(true);
+    const parentInv = new T.Matrix4().copy(this.body.parent ? this.body.parent.matrixWorld : new T.Matrix4()).invert();
+    const low = lowestOf(this.model, o => new T.Matrix4().multiplyMatrices(parentInv, o.matrixWorld));
+    return low === Infinity ? 0 : low - this.bodyRestPos.y;
   }
   revive() {
     if (!this.dead) return;
@@ -1575,7 +1590,7 @@ class Rig {
     const be = eulerOf(add3(add3(add3(this.bodyActRot, this.bodyMoveRot), this.formBodyRot), turn));
     let rock = v3();
     for (const st of this.strikes) if (st.joint === "@body") { const k = Rig.envelope(st); bo = {x: bo.x + st.recoil.x * k, y: bo.y + st.recoil.y * k, z: bo.z + st.recoil.z * k}; rock = add3(rock, mul3(st.vec, k)); }
-    const re = eulerOf(add3(rock, v3(impactRock(this.impact ?? -1), 0, 0)));   // a jolt's nose rocking up, and a death's landing rocking it (MechRig._pose)
+    const re = eulerOf(add3(rock, v3(impactRock(this.impact ?? -1) * (this.impactK ?? 1), 0, 0)));   // a jolt's nose rocking up, and a death's landing rocking it (MechRig._pose)
     const sh = this.deathShift();   // a death's way along the floor over its planted feet (MechRig._pose)
     this.body.position.set(this.bodyRestPos.x + bo.x + sh[0], this.bodyRestPos.y + bo.y, this.bodyRestPos.z + bo.z + sh[1]);
     this.body.rotation.set(this.bodyRestRot.x + be.x + re.x, this.bodyRestRot.y + be.y + re.y, this.bodyRestRot.z + be.z + re.z, "YXZ");
@@ -1797,7 +1812,7 @@ const SIZE_FIT = {light: 0.72, medium: 0.88, heavy: 1.05, assault: 1.2};
 // The skirmish's stand-off (SkirmishScreen.FLYER_LIFT and HOVER_LIFT, in hexes, at MechView3D's scale on
 // its floor: MECH_FILL and SIZE_FILL), so a flyer or a hover stands off the grid as it does in a fight
 // and a lost one comes down onto what hangs lowest (MechView3D.lose).
-const SKIRMISH = {fill: 0.96, sizeFill: {light: 0.7, medium: 0.82, heavy: 0.92, assault: 1.0}, flyer: 0.4, hover: 0.06};
+const SKIRMISH = {fill: 0.96, sizeFill: {light: 0.7, medium: 0.82, heavy: 0.92, assault: 1.0}, flyer: 0.4, hover: 0.06, dropFull: 0.33};   // MechView3D.MECH_FILL, SIZE_FILL, DROP_FULL; SkirmishScreen.FLYER_LIFT, HOVER_LIFT
 const fitFor = (size) => SIZE_FIT[size] || SIZE_FIT.heavy;
 const MECH_PACE = [[1, 2.8], [2, 1.9], [3, 1.25], [4, 0.55], [5, 0.42], [6, 0.36]];
 function mechSecondsPerHex(move) {
@@ -2137,8 +2152,9 @@ class Stage {
     this.widest = Math.max(s.x, s.z);
     const scale = SKIRMISH.fill * (SKIRMISH.sizeFill[this.sizeClass] || 1) / Math.max(0.001, Math.max(this.widest, (box.max.y - Math.min(box.min.y, 0)) * 0.8));
     this.lift = shape ? 0 : (this.flyer ? SKIRMISH.flyer : this.hover ? SKIRMISH.hover : 0) / scale;   // model units off the grid
+    this.fieldScale = scale;   // hexes a model unit
     this.top = box.max.y;
-    this.landT = -1; this.landK = 0; this.swayK = 1;
+    this.landT = -1; this.landK = 0; this.swayK = 1; this.landAt = -1;
     this.modelRoot = root;
     this.pivot.add(root);
     this.rig = new Rig(root, sidecar, 7);
@@ -2270,7 +2286,13 @@ class Stage {
   lose() {
     const rig = this.rig;
     if (!rig) return;
-    if (rig.dead) { rig.revive(); this.landT = -1; this.landK = 0; this.swayK = 1; } else { rig.airborne = !!(this.hover || this.flyer); rig.kill(); this.landT = 0; this.landK = 0; }
+    if (rig.dead) { rig.revive(); this.landT = -1; this.landK = 0; this.swayK = 1; this.landAt = -1; }
+    else {
+      rig.airborne = !!(this.hover || this.flyer); rig.kill(); this.landT = 0; this.landK = 0;
+      this.landAt = rig.deathLandsAt(); this.landGap = this.landAt > 0 ? rig.floorGap() : 0;   // its own death falls from where its lowest point stood (MechView3D.lose)
+      const drop = (this.mode === "route" ? 0 : (this.lift || 0)) + this.landGap;   // model units; a hover's short fall drops late (MechView3D.DROP_FULL)
+      this.landDrop = this.landAt * clamp(Math.sqrt(Math.max(0, drop * (this.fieldScale || 1)) / SKIRMISH.dropFull), 0.2, 1);
+    }
     this.emit();
   }
   // The glTF as JSON with its binary embedded: an artifact does not serve .glb (tools/hangar_data.py).
@@ -2367,20 +2389,22 @@ class Stage {
     if (rig.current) this.emitTick();
   }
   // Where the machine stands, playing or paused: a flyer or a hover off the grid by the skirmish's lift
-  // (none on the route, which the map draws), a hover's balance on top; lost, its lift and its drift
-  // ease out together after its lights have begun to go, until what hangs lowest rests on the grid
-  // (MechView3D.lose: MechRig.collapse_floor).
+  // (none on the route, which the map draws), a hover's balance on top. Lost with a death of its own,
+  // it falls with its pose from where its lowest point stood, meeting the grid at speed as the pose
+  // lands, its drift gone by then; a slump's lift and drift ease out together after its lights have
+  // begun to go, until what hangs lowest rests on the grid (MechView3D.lose: MechRig.collapse_floor).
   stand(dt) {
     if (!this.rig || this.isShape) return;
+    const own = (this.landAt ?? -1) > 0 && this.rig.dead;
     if (this.landT >= 0) {
       this.landT += dt;
-      const g = clamp((this.landT - COLLAPSE.at) / COLLAPSE.land, 0, 1);
-      this.landK = g * g * (3 - 2 * g); this.swayK = 1 - this.landK;
+      const g = own ? clamp(this.landT / this.landAt, 0, 1) : clamp((this.landT - COLLAPSE.at) / COLLAPSE.land, 0, 1);
+      this.landK = own ? fallK((this.landT - this.landAt + this.landDrop) / this.landDrop) : g * g * (3 - 2 * g); this.swayK = 1 - g * g * (3 - 2 * g);
       if (g >= 1) this.landT = -1;
     }
     const k = this.swayK ?? 1, route = this.mode === "route", lift = route ? 0 : (this.lift || 0);
     const land = this.rig.airborne && !route ? -this.rig.collapseFloor : lift;
-    let y = lift + (land - lift) * (this.landK || 0);
+    let y = own ? Math.max(0, lift + (this.landGap || 0)) * (1 - (this.landK || 0)) : lift + (land - lift) * (this.landK || 0);   // never rising as it dies (MechView3D.lose)
     if (this.balance) {
       this.pivot.rotation.order = "YXZ";
       this.pivot.rotation.x = this.balance.pitch * k;

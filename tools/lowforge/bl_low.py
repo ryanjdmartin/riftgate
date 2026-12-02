@@ -984,7 +984,7 @@ class Build:
         self.forms[name] = out
         return out
 
-    def death(self, duration, tracks=None, body=None, glow=None, ease="fall", hang=None, plant=None):
+    def death(self, duration, tracks=None, body=None, glow=None, ease="fall", hang=None, plant=None, impact=1.0):
         """The pose the machine goes to when it is lost (MechRig.kill), in place of the baseline
         slump every model shares (Ryan, 16 November: "The slump was supposed to be a general
         guideline so that everything got an adequate baseline death animation and pose. There's
@@ -1007,7 +1007,10 @@ class Build:
         from, to) for a stretch of it, a foot that steps planted anew where it comes down; the rig moves
         the body along the floor over them, each leg reaching for its own, a planted hand catching
         without steering it. A pose that ends where it cannot stand goes on falling, tipped over the
-        edge it would go across until it rests (MechRig._topple_death)."""
+        edge it would go across until it rests (MechRig._topple_death). `impact` is how hard it hits,
+        its landing's hop and rock times the rig's own (Ryan, 2 December: eleven machines "don't
+        impact enough when they hit the ground"); a flyer's or a hover's way down is timed to land
+        as its pose does (MechView3D.lose)."""
         self.form("@death", duration, tracks or {}, glow=glow, body=body)
         self.death_pose = self.forms.pop("@death")
         self.death_pose["ease"] = str(ease)
@@ -1026,6 +1029,10 @@ class Build:
             rows.append([jn, round(t0, 3), round(t1, 3)])
         if rows:
             self.death_pose["plant"] = rows
+        if float(impact) < 0.0:
+            raise ValueError("the death of %s lands with a negative impact: %s" % (self.name, impact))
+        if abs(float(impact) - 1.0) > 1e-6:
+            self.death_pose["impact"] = round(float(impact), 3)
         return self.death_pose
 
     def ajar(self, unless, joints):
