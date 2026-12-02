@@ -212,7 +212,7 @@ var _heat_k := 0.0                 # the gauge shown, following it
 var _heat_beat_t := 0.0
 var heat_glow_debug: bool = false  # RIFTGATE_HEAT_GLOW_DEBUG: every heat glow runs from nothing to past its maximum and back
 var _heat_debug_t := 0.0
-var forms: Dictionary = {}         # name -> {"duration", "curves": {joint: curve, BODY: the body's}, "glow": [[material, its light at rest, k]], "acts": [act]}: poses held while the machine carries the status of the same name, each with the acts it plays while held (the sidecar's forms: the Polar Bear's seal)
+var forms: Dictionary = {}         # name -> {"duration", "curves": {joint: curve, BODY: the body's}, "glow": [[material, its light at rest, k]], "acts": [act]}: poses held while the machine carries the status of the same name (holds_form), each with the acts it plays while held (the sidecar's forms: the Polar Bear's seal)
 var _form_on: Dictionary = {}      # name -> whether it is held (set_form)
 var _form_after: Dictionary = {}   # name -> on: a form asked while a firing slice plays, held once the slice lands (set_form)
 var _form_t: Dictionary = {}       # name -> seconds into its turn: 0 let go, its duration held
@@ -876,10 +876,10 @@ func form_held(name: String) -> bool:
 const OFFHAND_FORM := "offhand_"
 
 
-## Whether a machine holds the form of this name: the status of the same name, or its offhand's
-## armament in the slot the form names.
+## Whether a machine holds the form of this name: the status of the same name, at the count its
+## form names (Effects.holds_form), or its offhand's armament in the slot the form names.
 static func holds_form(u, name: String) -> bool:
-	if Effects.has(u, name):
+	if Effects.holds_form(u, name):
 		return true
 	return name.begins_with(OFFHAND_FORM) and Effects.held_slot(u) == name.substr(OFFHAND_FORM.length())
 

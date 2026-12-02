@@ -471,6 +471,9 @@ func begin() -> void:
 	# The offhand (the Macaque's, Ryan, 19 November): every fight opens on its first form.
 	for ms in live_mechs():
 		_take_up_form(ms, 0)
+	# A folded die's Changed Over (the Clydesdale's): its chip says the battery up from the first round.
+	for ms in live_mechs():
+		Effects.lay_battery(ms.unit)
 
 
 # ---------------------------------------------------------------- queries

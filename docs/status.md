@@ -50,7 +50,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1668 tests, 414,212 checks, green on 4.8-beta4 (2 December, the screen work and the wipe's one strike). Read the checks' count,
+- Tests: 1669 tests, 414,224 checks, green on 4.8-beta4 (2 December, Changed Over always on the Clydesdale). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR
   in every log is the runner's own test, raised on purpose. About four minutes in a cloud session,
   at times past the 400-second watchdog; words after `--` run only the files whose names hold one.
@@ -58,7 +58,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
   `--import` first. A model build rewrites `tools/lowforge/tiles/` too, and those are restored.
-- Saves: the battle's version is 48, the run's 38 and the quick run's 21 (`sim/save.gd`). A save
+- Saves: the battle's version is 49, the run's 39 and the quick run's 22 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand

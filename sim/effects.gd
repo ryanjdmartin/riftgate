@@ -431,9 +431,11 @@ const STATUS := {
 	# cools it (Ryan, 20 October: allowed).
 	# The Clydesdale's batteries (Ryan, 11 November: "One half at a time ... The active half should
 	# persist between skirmishes"): its die folds in two, a battery up and one stowed, and this
-	# chip says the second is up; with none the first is. Held for the battle (fold_die), never a
-	# buff, so nothing purges it; the model holds the form of the same name (the second battery up).
-	"changed_over": {"id": "changed_over", "decay": "none", "stacking": "renew",
+	# chip counts the battery up, 1 or 2, always on the machine (Ryan, 2 December: "The ability
+	# should always be present, showing which of the sets is active"). Held for the battle
+	# (fold_die), never a buff, so nothing purges it; the model holds the form of the same name, the
+	# second battery raised, at 2 (form_at).
+	"changed_over": {"id": "changed_over", "decay": "none", "stacking": "renew", "counted": true, "form_at": 2,
 		"tags": ["ability", "form"], "effects": []},
 	"sealed": {"id": "sealed", "decay": "none", "stacking": "renew", "seal_heat": 3,
 		"tags": ["ability", "form"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 3}]},
@@ -3253,7 +3255,7 @@ static func momentum_of(u, face: Face) -> Dictionary:
 ## locked piece"); a raging machine's rage piece alone (the Nemesis's Knuckles of Fury,
 ## rage_piece); never the piece its reboot fires (the Whip Scorpion's Death Ray, reboot_piece),
 ## which comes up only as the reboot brings it; a folded die's fixed pieces, up on either battery,
-## and the battery up (the first, or the second while it carries Changed Over). Empty for a die
+## and the battery up (battery_up). Empty for a die
 ## none of these reaches, which rolls among all of them.
 static func live_entries(u, die) -> Array:
 	if die == null:
@@ -3291,7 +3293,7 @@ static func _folded_entries(u, die) -> Array:
 	var h := folds_die(u)
 	if h <= 0 or die == null:
 		return []
-	var second := has(u, "changed_over")
+	var second := battery_up(u) == 2
 	var out: Array = []
 	var k := 0
 	for i in range(die.faces.size()):
@@ -3317,13 +3319,37 @@ static func stowed_entries(u, die) -> Array:
 	return out
 
 
-## Turn a folded die to its other battery (the Changeover's spend): the second battery up carries
-## Changed Over for the battle, the first carries nothing. True when the second is up after.
+## The battery a folded die has up, 1 or 2: Changed Over's count, 1 until the Changeover first
+## turns it in a battle, and for a die that does not fold.
+static func battery_up(u) -> int:
+	return 2 if stacks_of(u, "changed_over") >= 2 else 1
+
+
+## Lay a folded die's Changed Over as a fight opens (Skirmish.begin), on the battery the battle left
+## up, so its chip always says which is up; nothing on a die that does not fold.
+static func lay_battery(u) -> void:
+	if folds_die(u) > 0 and not has(u, "changed_over"):
+		_set_battery(u, 1)
+
+
+## Turn a folded die to its other battery (the Changeover's spend), Changed Over counting the
+## battery up for the battle. True when the second is up after.
 static func turn_die(u) -> bool:
-	if remove(u, "changed_over"):
-		return false
-	stack(u, STATUS["changed_over"], BATTLE, "changeover", 1)
-	return true
+	var up := 3 - battery_up(u)
+	_set_battery(u, up)
+	return up == 2
+
+
+static func _set_battery(u, n: int) -> void:
+	remove(u, "changed_over")
+	stack(u, STATUS["changed_over"], BATTLE, "changeover", n)
+
+
+## Whether a unit holds the form of a status's name on its model (MechRig.holds_form): while it
+## carries the status, at the count its definition names for the form where it names one
+## (form_at: the Clydesdale's Changed Over raises its second battery at 2).
+static func holds_form(u, id: String) -> bool:
+	return stacks_of(u, id) >= maxi(1, int(STATUS.get(id, {}).get("form_at", 1)))
 
 
 ## Does this machine's die step instead of rolling (the Cassowary's Syntropy Cylinder, Ryan, 26

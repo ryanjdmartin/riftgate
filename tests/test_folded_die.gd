@@ -53,12 +53,13 @@ func test_the_batteries_and_the_turner_by_their_places() -> void:
 	assert_eq(Effects.folds_die(u), 4, "batteries of four")
 	assert_eq(Effects.live_entries(u, u.die), [0, 1, 2, 3, 4], "the turner and the first battery up")
 	assert_eq(Effects.stowed_entries(u, u.die), [5, 6, 7, 8], "the second stowed")
+	assert_eq(Effects.battery_up(u), 1, "the first up before any turn")
 	assert_true(Effects.turn_die(u), "turned: the second up")
-	assert_true(Effects.has(u, "changed_over"), "which carries Changed Over")
+	assert_eq(Effects.stacks_of(u, "changed_over"), 2, "which Changed Over counts")
 	assert_eq(Effects.live_entries(u, u.die), [0, 5, 6, 7, 8], "the turner live on both batteries")
 	assert_eq(Effects.stowed_entries(u, u.die), [1, 2, 3, 4], "the first stowed")
 	assert_false(Effects.turn_die(u), "turned back: the first up")
-	assert_false(Effects.has(u, "changed_over"), "with no chip")
+	assert_eq(Effects.stacks_of(u, "changed_over"), 1, "its chip counting the first")
 	var plain := _folded_unit(false)
 	assert_eq(Effects.folds_die(plain), 0, "a die with no fold")
 	assert_eq(Effects.live_entries(plain, plain.die), [], "rolls among every entry")
@@ -86,7 +87,7 @@ func test_the_turner_raises_the_other_battery_and_its_free_roll_lands_there() ->
 		var sk := _fight(u, seed_value)
 		var ms: Skirmish.MechState = sk.mechs[0]
 		assert_true(_turn(sk), "the turner spent on itself")
-		assert_true(Effects.has(u, "changed_over"), "the second battery up")
+		assert_eq(Effects.battery_up(u), 2, "the second battery up")
 		assert_true(ms.face_index >= 5, "Rapid's free roll on the battery it raised, never the turner (%d)" % ms.face_index)
 		assert_false(ms.assigned, "and the machine acts again")
 		assert_true(Effects.is_entry_disabled(u, 0), "the turner dark for the round: one entry, one cooldown")
@@ -105,7 +106,7 @@ func test_the_battery_up_stays_from_fight_to_fight_and_a_battle_opens_on_the_fir
 	var sk := _fight(u, 4)
 	assert_true(_turn(sk), "turned in the first fight")
 	Effects.end_skirmish(u)
-	assert_true(Effects.has(u, "changed_over"), "the fight's end keeps the battery up")
+	assert_eq(Effects.battery_up(u), 2, "the fight's end keeps the battery up")
 	for seed_value in range(30):
 		var next := _fight(u, seed_value)
 		var at: int = next.mechs[0].face_index
@@ -114,6 +115,24 @@ func test_the_battery_up_stays_from_fight_to_fight_and_a_battle_opens_on_the_fir
 	Effects.end_battle(u)
 	assert_false(Effects.has(u, "changed_over"), "the battle's end lets it go, so the next battle opens on the first")
 	assert_eq(Effects.live_entries(u, u.die), [0, 1, 2, 3, 4], "the first battery up again")
+	_fight(u, 5)
+	assert_eq(Effects.stacks_of(u, "changed_over"), 1, "and the next battle's first fight counts it")
+
+
+func test_changed_over_is_always_on_a_folded_die_and_counts_the_battery_up() -> void:
+	# Ryan, 2 December: "The ability should always be present, showing which of the sets is active."
+	var u := _folded_unit()
+	_fight(u, 3)
+	assert_eq(Effects.stacks_of(u, "changed_over"), 1, "a fight opens with its chip on the first battery")
+	assert_true(Effects.is_ability("changed_over"), "an Ability, so nothing purges it")
+	assert_eq(SkirmishScreen.stack_count("changed_over", 1), "1", "its chip says the first at one stack too")
+	assert_false(MechRig.holds_form(u, "changed_over"), "the model keeps its first battery on deck")
+	Effects.turn_die(u)
+	assert_eq(SkirmishScreen.stack_count("changed_over", 2), "2", "and the second at two")
+	assert_true(MechRig.holds_form(u, "changed_over"), "the model raises its second battery at 2")
+	var plain := _folded_unit(false)
+	_fight(plain, 3)
+	assert_false(Effects.has(plain, "changed_over"), "a die that does not fold carries none")
 
 
 func test_a_turner_on_a_die_that_does_not_fold_turns_nothing() -> void:

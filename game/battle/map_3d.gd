@@ -2140,7 +2140,7 @@ func sync() -> void:
 			_units[u.id] = node
 			_phase[u.id] = float(u.id) * 1.7
 		if _rigs.has(u.id):
-			# A form its machine carries between fights (the Clydesdale's battery up, Changed Over)
+			# A form its machine carries between fights (the Clydesdale's second battery up, Changed Over at 2)
 			# held on the map as in the fight (MechView3D.hold_statuses).
 			var rig: MechRig = _rigs[u.id]
 			for name in rig.forms.keys():

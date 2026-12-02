@@ -304,9 +304,10 @@ whole. A second one renews to the larger count, never adds.
   of four, one up at a time, and every roll and reroll lands among the battery up and its Integrated
   pieces, the Changeover live on both. The Changeover (Rapid, spent on itself) turns
   the die to its other battery, and Rapid's free roll lands there, never on the Changeover, which
-  Rapid darkens for the rest of the round, so it turns once a round. The second battery up is its Ability, Changed Over, kept from fight to
-  fight through the battle and gone as the battle ends, so a battle opens on the first; no chip
-  is the first. The codex dims the battery down; on the model the battery down is sunk in the
+  Rapid darkens for the rest of the round, so it turns once a round. Its Ability, Changed Over, is
+  always on it from a fight's first round, its count the battery up (1 or 2, its chip showing the
+  number at one too), kept from fight to fight through the battle and gone as the battle ends, so
+  a battle opens on the first. The codex dims the battery down; on the model the battery down is sunk in the
   hull under shut trapdoors, the battery up on the deck, and each battery's components take its
   own mounts in order, so one that shows nowhere leaves its own battery's mount bare.
 - **A stepping die** (the Cassowary's Syntropy Cylinder): it never rolls. Each fight opens on a
