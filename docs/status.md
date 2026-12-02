@@ -52,8 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1684 tests, 414,538 checks, green on 4.8-beta4 (2 December, main with the Echidna's
-  needle on its Sprite, the Nemesis's swagger, the chips' fixes and the Macaque's stances and kneel). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1687 tests, 415,167 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances and kneel,
+  and the deaths on Ryan's notes of 2 December). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -332,17 +333,14 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 395
-  (2 December) is the last publish, and every file on it is `claude/death-animations-tweaking-7fd6b3`'s
-  but the Echidna's: main's Echidna rig alone (its beads' rest glow, `7b4c5e71`) onto 394, the
-  content and the data built from it (the Clydesdale's Carriages and branches, the Text tab's 2163
-  slots, the readouts), onto 393, main's Echidna model and rig (its needles in electric blue,
-  `5aaed129`), onto 392, that branch's deaths (`tools/hangar_motion.js` and fourteen rigs) and the
-  Giant Sloth's model and renders. The Echidna's renders still show the box before its vent and its
-  amber beads. Until that branch lands, a publish from main takes back its deaths and the Sloth,
-  and one from the branch takes back the Echidna's 393 and 395 unless main is merged in. The Macaque's model and
-  `tools/hangar_motion.js` have moved since on main (its stances, each with its own death),
-  unpublished. Read `edits`,
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 396
+  (2 December) is the last publish, and every file on it is main's as the deaths of 2 December
+  landed (`087a9e7f`): the Macaque's model and rig (its stances, each with its own death), the
+  hangar's `motion.js` with them, and main's content and the data built from it (the Text tab 2162
+  slots), onto 395, the Echidna's rig (its beads' rest glow), 394, the Clydesdale's Carriages, 393,
+  the Echidna's needles in electric blue, and 392, the deaths' fourteen rigs and the Giant Sloth's
+  model and renders. The Echidna's renders still show the box before its vent and its amber beads.
+  Every branch it has carried is on main, so a publish from main takes nothing back. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
