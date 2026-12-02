@@ -247,6 +247,7 @@
   },
   {
    "id": "suppression_battery",
+   "status": "planned",
    "name": "Suppression Battery",
    "maker": "wainwright_sutler",
    "tier": 2,
@@ -2228,6 +2229,7 @@
   },
   {
    "id": "backdraft_charge",
+   "status": "planned",
    "name": "Backdraft Charge",
    "maker": "arsenal",
    "tier": 2,
@@ -2334,6 +2336,7 @@
   },
   {
    "id": "null_field_emitter",
+   "status": "planned",
    "name": "Null Field Emitter",
    "maker": "aphelion",
    "tier": 2,

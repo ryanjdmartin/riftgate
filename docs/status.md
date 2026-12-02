@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1682 tests, 414,532 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+- Tests: 1682 tests, 414,501 checks, green on 4.8-beta4 (2 December, four pieces back in design over main with the Echidna's
   needles and the Nemesis's swagger, and the chips' fixes). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
@@ -95,9 +95,10 @@ play line in the to-do's Ryan list.
   Artist's Counter). The rules' Foes; the bible's rows on the foes' rule set, targeting, Exposed
   and Phased.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two,
-  five at three); the Swallowtail is back in design (`"status": "planned"`). 87 components, 7 of
-  them planned drafts nothing deals (the slottable shields and vents among them); 20 modules, 2
-  planned. A stock die is basics beside its locked pieces at tier one, and a piece that grants a
+  five at three); the Swallowtail is back in design (`"status": "planned"`). 87 components, 10 of
+  them planned drafts nothing deals (the slottable shields and vents among them, and since 2
+  December on Ryan's word the Backdraft Charge, the Suppression Battery and the Null Field
+  Emitter, back in design); 20 modules, 3 planned (the Phase Conjugator with them). A stock die is basics beside its locked pieces at tier one, and a piece that grants a
   Barrier sits out a round after. A basic is a tier-one piece with a flag, its blueprint a run's
   from the start, never a find. A machine moves 3 to 6 hexes and holds a tier, bought up between
   battles once the Convergence opens the next (the campaign for `UPGRADE_PRICE` salvage, the quick
@@ -108,7 +109,7 @@ play line in the to-do's Ryan list.
   bible's locked and tiers rows). Thirteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
-  numbers and waiting on his play is a to-do line. The newest are Minerva's: the White Rhino (tier
+  numbers; his play of every one built passed on 2 December, the numbers still placeholders. The newest are Minerva's: the White Rhino (tier
   one, its Enforcer drone and Invert's seal; its branches' numbers to come) and the Giant Sloth
   (tier three, Power into Charges its Palladium Hammers spend, cold fusion its power; its passive
   the Cold Fusion Accumulator, its shots the Neutron Flash, the Tritium Slug and the Gamma Burst,
@@ -289,7 +290,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's next
    reads (the bible's pricing row); the heat session (the to-do's heat line).
 6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12: the
-   elites' names and numbers, the compositions' partition, the escorts, roles) and the ramp's
+   elites' numbers (their names as they stand, his "fine" of 2 December), the compositions' partition, the escorts, roles) and the ramp's
    numbers; then his play of the clocks on the phone.
 7. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
    runner's rows on the roster, prices and tier ladders, the heat report, and Ryan's play deciding
@@ -312,7 +313,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
   file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.716 since, unpublished:
-  Hold The Line's thirty-second round in the tracks table.
+  Hold The Line's thirty-second round in the tracks table; and on 2 December the stun row's and
+  the Purge row's pieces back in design, and section 12's elites' names settled.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
