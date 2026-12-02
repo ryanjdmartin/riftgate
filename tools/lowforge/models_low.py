@@ -2540,7 +2540,10 @@ ECHIDNA_HUB_Z = 12.0                    # the heavy hubs on the housings' faces,
 ECHIDNA_BACK = 31.0                     # each spine's lean toward the tail, off upright, as the side view shows it
 ECHIDNA_SPLAY = 35.0                    # and out to its flank (Ryan, 22 November: "I like the 35")
 ECHIDNA_BANK = (-11.5, -36.5)           # where each bank's five spines stand along its rail ("Can we squeeze in 5 a bank?")
-ECHIDNA_BEAD = "amber.lit"              # a spine's lit tip
+ECHIDNA_BEAD = "amber.tesla"            # a spine's lit tip, and the Tether's that flares with them: electric blue (Ryan, 2 December, of the needles in amber: "the needle colour, the glows, the zaps, all need to be in an electric blue"), the Dingo's tesla blue
+ECHIDNA_BEAD_HALO = 0.6                 # their halos' share of the hot halo's width and colour: sharper ("sharper effects (i.e. less wide)"); a placeholder, not yet judged running
+ECHIDNA_BEAD_STANDING = 5.0             # the glow they hold always, this many rests over their own, as the Arsenal's rear vent holds (Ryan, 2 December, of the blue at rest: "base glow can be higher"), a needle's flare rising past it to fifteen over (MechRig's EMIT_PEAK); a placeholder, not yet judged running
+ECHIDNA_BEAD_FLARE = 15.0               # a bead's and the Tether's tip's top in an act, this many rests over their own: a needle's (MechRig's EMIT_PEAK), the flare the tesla tile is banked for, so it burns blue, never white; every act's keys run from the standing glow to it (_bead_lit); a placeholder, not yet judged running
 ECHIDNA_TETHER = (0.0, 46.3, 13.5)      # the Supersonic Spike Tether's breech on the prow's cap
 ECHIDNA_TETHER_UP = 6.0                 # its line, a little up off level
 ECHIDNA_TOP_VENT = (0.0, -25.0, 35.0)   # the top vent's mouth between the banks, where the driver box and its painted grille stood
@@ -2584,6 +2587,13 @@ def _echidna_whip(b, base, height, lean=10.0, splay=0.0):
     p = Vector(base)
     b.prism("z", p.x, p.y, p.z + 1.0, 1.3, 2.0, "steel.dark", 6, "aerial_base")
     _beam(b, tuple(p + Vector((0.0, 0.0, 1.6))), tuple(p + d * height), _sq(0.95, 0.95), _sq(0.55, 0.55), "steel.dark", "aerial")
+
+
+def _bead_lit(share):
+    """A bead's light in an act (or the Tether's tip's), `share` of the way from the glow it holds
+    always (ECHIDNA_BEAD_STANDING) to its top (ECHIDNA_BEAD_FLARE): a key under the standing glow
+    would never show, so every act's shape is laid over it."""
+    return round(ECHIDNA_BEAD_STANDING + share * (ECHIDNA_BEAD_FLARE - ECHIDNA_BEAD_STANDING), 2)
 
 
 def echidna(b):
@@ -2725,8 +2735,8 @@ def echidna(b):
     ripple = []
     for k in range(5):
         t = 0.5 + 0.16 * k
-        ripple.append(([needles["l"][k], needles["r"][k]], [(round(t, 3), 0.0), (round(t + 0.12, 3), 8.0), (round(t + 0.5, 3), 2.5),
-                                                          (1.9, 2.5), (2.15, 9.0), (2.7, 9.0), (3.5, 0.0)]))
+        ripple.append(([needles["l"][k], needles["r"][k]], [(round(t, 3), _bead_lit(0.0)), (round(t + 0.12, 3), _bead_lit(8 / 9)), (round(t + 0.5, 3), _bead_lit(2.5 / 9)),
+                                                          (1.9, _bead_lit(2.5 / 9)), (2.15, _bead_lit(1.0)), (2.7, _bead_lit(1.0)), (3.5, _bead_lit(0.0))]))
     b.act("needles_ring", 3.8, {}, glow=ripple)
     # The turret looks out to one side, holds, across to the other, holds, and home, slow, with the
     # pause the turret rule asks before it turns back.
@@ -2750,14 +2760,18 @@ def echidna(b):
     T_FIRE = 0.3
     fire = {"tether": [slide(0.0, 0.0), slide(0.2, -0.6), slide(T_FIRE, -0.6), slide(T_FIRE + 0.06, -3.4), slide(0.9, -1.2), slide(1.3, 0.0)]}
     jolt = [(0.2, 0.0, 0.0, 0.0), (T_FIRE + 0.08, 0.0, -0.8, 0.2, 0.0, 1.2, 0.0), (0.8, 0.0, -0.2, 0.0, 0.0, 0.2, 0.0), (1.3, 0.0, 0.0, 0.0)]
-    ring = [([needles["l"][k], needles["r"][k]], [(T_FIRE, 0.0), (round(T_FIRE + 0.06 + 0.05 * k, 3), 8.0), (1.3, 0.0)]) for k in range(5)]
-    b.act("tether_fire", 1.4, fire, body=jolt, heft=0.05, idle=False, glow=ring + [(["tether_tip"], [(0.0, 0.0), (0.15, 6.0), (T_FIRE, 8.0), (T_FIRE + 0.1, 0.0)])])
+    ring = [([needles["l"][k], needles["r"][k]], [(T_FIRE, _bead_lit(0.0)), (round(T_FIRE + 0.06 + 0.05 * k, 3), _bead_lit(1.0)), (1.3, _bead_lit(0.0))]) for k in range(5)]
+    b.act("tether_fire", 1.4, fire, body=jolt, heft=0.05, idle=False, glow=ring + [(["tether_tip"], [(0.0, _bead_lit(0.0)), (0.15, _bead_lit(0.75)), (T_FIRE, _bead_lit(1.0)), (T_FIRE + 0.1, _bead_lit(0.0))])])
     b.fires = {"supersonic_spike_tether": ("tether_fire", 0.0, 1.3, T_FIRE)}
-    # The beads that flare wear the hot halo.
-    b.halo = list(b.halo) + needles["l"] + needles["r"]
-    # Each Sonic Needle it lays flies from a bead, the next in turn, the banks taking turns from the
-    # front back (Ryan, 2 December: "is there a way to actually incorporate the spines into when it
-    # applies Sonic Needle"), and the bolt its needles fire flares them all (MechRig.emit).
+    # The beads that flare wear the hot halo, thinner than a whole one, and they and the Tether's tip
+    # burn blue at rest, every flare rising past it (the acts above laid over it by _bead_lit, a
+    # needle's flare to MechRig's EMIT_PEAK).
+    b.halo = list(b.halo) + [[p, ECHIDNA_BEAD_HALO] for p in needles["l"] + needles["r"]]
+    b.standing = {p: ECHIDNA_BEAD_STANDING for p in needles["l"] + needles["r"] + ["tether_tip"]}
+    # Each Sonic Needle it lays flares a bead as it goes into its Sprite, the next in turn, the banks
+    # taking turns from the front back (Ryan, 2 December: "is there a way to actually incorporate the
+    # spines into when it applies Sonic Needle"), and the bolt its needles fire flares them all
+    # (MechRig.emit).
     b.emitters = {"sonic_needle": [p for pair in zip(needles["l"], needles["r"]) for p in pair]}
     # Movement: every wheel and hub rolls by its radius, a small rock on pulling away and stopping;
     # it is quick for a Minerva (its move is 4), so it gets under way briskly.

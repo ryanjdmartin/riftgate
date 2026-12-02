@@ -1843,7 +1843,7 @@ def write_muzzles(path):
     out = {"_about": "Where each silhouette class's muzzle flare blooms: [point, size] in the class's own frame under its pin, written by tools/lowforge (models_low.MUZZLES)."}
     for shape, places in models_low.MUZZLES.items():
         out[shape] = [[[round(p[0], 3), round(p[2], 3), round(-p[1], 3)], size] for p, size in places]
-    with open(path, "w") as f:
+    with open(path, "w", newline="\n") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
 
@@ -1876,7 +1876,7 @@ def main():
                 builder = Build("%s_%s" % (shape, maker), tiles)
                 fn(builder, 1.0)
                 _export(os.path.join(a["shapes"], "%s_%s.glb" % (shape, maker)))
-        with open(os.path.join(a["shapes"], "variants.json"), "w") as f:
+        with open(os.path.join(a["shapes"], "variants.json"), "w", newline="\n") as f:
             json.dump(dict({"_about": "Each variant of a silhouette class and the class it is (models_low.VARIANTS), written by tools/lowforge: a hardpoint's `fits` in its model's sidecar may name one for its class."},
                            **{v: c for v, (c, _) in models_low.VARIANTS.items()}), f, indent=1)
             f.write("\n")
@@ -1911,7 +1911,9 @@ def main():
     rig_path = os.path.splitext(out)[0] + ".rig.json"
     if builder.joint_meta or builder.acts or builder.tuning or builder.gait_spec:
         import json
-        with open(rig_path, "w") as f:
+        # LF on every desk: Python on Windows writes CRLF unless told, and the hangar publishes
+        # this file as it lies on disk, checked against the live copy by hash.
+        with open(rig_path, "w", newline="\n") as f:
             json.dump(builder.rig(), f, indent=1)
             f.write("\n")
         print(f"lowforge: {len(builder.joint_meta)} joints, {len(builder.acts)} acts -> {rig_path}")

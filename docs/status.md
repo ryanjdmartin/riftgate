@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1684 tests, 414,507 checks, green on 4.8-beta4 (2 December, four pieces back in design over main with the Echidna's
-  needles, the Nemesis's swagger and the chips' fixes, and the Macaque's stances and kneel). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1684 tests, 414,538 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+  needle on its Sprite, the Nemesis's swagger, the chips' fixes and the Macaque's stances and kneel). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -231,9 +231,12 @@ play line in the to-do's Ryan list.
   loses a team in turn.
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
   walker row, his read of it the same day). A sidecar may name the parts a status its machine
-  lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's needles fly from
-  its spines' beads and its bolt from the whole bristle, in a spend and in the enemy's turn
-  (`RIFTGATE_NEEDLE_DEBUG=1`), and its top vent is a real Minervan vent, both waiting on his read.
+  lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
+  flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the
+  enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue and thin; since his second read the
+  needle is drawn on its Sprite alone, never crossing the field ("looks like another shot"), and
+  the beads glow at rest ("base glow can be higher"). They and its top vent, a real Minervan
+  vent, wait on his read.
   A spend's Chain ping, needles and bolt land after its strikes and fire no shot (a Chain weapon
   fired one past its strikes from 24 November to 2 December). The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
@@ -335,9 +338,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   content and the data built from it (the Clydesdale's Carriages and branches, the Text tab's 2163
   slots, the readouts), onto 393, main's Echidna model and rig (its needles in electric blue,
   `5aaed129`), onto 392, that branch's deaths (`tools/hangar_motion.js` and fourteen rigs) and the
-  Giant Sloth's model and renders. The Echidna's renders still show the box before its vent. Until
-  that branch lands, a publish from main takes back its deaths and the Sloth, and one from the
-  branch takes back the Echidna's 393 and 395 unless main is merged in. The Macaque's model and
+  Giant Sloth's model and renders. The Echidna's renders still show the box before its vent and its
+  amber beads. Until that branch lands, a publish from main takes back its deaths and the Sloth,
+  and one from the branch takes back the Echidna's 393 and 395 unless main is merged in. The Macaque's model and
   `tools/hangar_motion.js` have moved since on main (its stances, each with its own death),
   unpublished. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
