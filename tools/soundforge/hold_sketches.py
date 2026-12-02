@@ -1,6 +1,16 @@
-"""Hold The Line's thirty-first round (Ryan, 2 December, on the thirtieth's set): the pair's X with its upper bass on
-the root alone and the backing guitar on its riff from the first bar, 3 dB up (round31); then every other place the
-Omnific plays power chords on the root alone, in two sets (hm, hc).
+"""Hold The Line's thirty-second round (Ryan, 2 December, on the thirty-first's sets): the pair's M and W with the
+upper Omnific on a single line, X's backing guitar back at its level, U and the climax keeping the bass's power chords
+(round32); no set.
+
+  "M - single line
+  X - bring guitar chords back down 3db
+  U - keep bass chords
+  W - single line
+  Climax - keep bass chords"
+
+Before it, the thirty-first (2 December, on the thirtieth's set): the pair's X with its upper bass on the root alone
+and the backing guitar on its riff from the first bar, 3 dB up (round31); then every other place the Omnific plays
+power chords on the root alone, in two sets (hm, hc).
 
   "root alone, gguitar from start, keys on riff. bring the backing guitar up 3db for that whole section."
   "Yes I'd like to hear all areas of Omnific power chords on the root."
@@ -123,7 +133,7 @@ minimalist"), its lifts' riff on the soft sub and the tine piano.
 The full pair on the switch takes every pick. The set's rows are the same bars from the same seed
 through one master at one gain.
 
-    tools/spriter/.venv/bin/python tools/soundforge/hold_sketches.py          # the round's sets and its pair, then hold31.json beside the pairs (about four minutes on four cores)
+    tools/spriter/.venv/bin/python tools/soundforge/hold_sketches.py          # the round's sets and its pair, then hold32.json beside the pairs (about four minutes on four cores)
     tools/spriter/.venv/bin/python tools/soundforge/hold_sketches.py full     # the pair alone (a set's id renders that set alone)
 
 Notes the rounds above do not quote, kept here since the design bible's track table was cut to a
@@ -2094,6 +2104,35 @@ def round31_root():
     return edit
 
 
+# Round thirty-two (Ryan, 2 December, on round thirty-one's sets; the module's head quotes him whole). The pair's: round
+# thirty-one's with the upper Omnific on a single line, the root alone, in M and on W's held note, at the gain the set
+# played them at (OMNIFIC_ROOT); X's backing guitar back at its level, still from the first bar; U, the climax and the
+# breath keeping the bass's power chords (the breath is the climax's chord held, and his notes leave it as it was).
+SINGLE_LINE = "MW"
+
+
+def single_line(call, sections=SINGLE_LINE):
+    """The Omnific's power chords in `sections` on the root alone, OMNIFIC_ROOT on their gain: a voice heard there alone
+    turned where it stands, one heard elsewhere too split first (moved_off)."""
+    for sec in sections:
+        v = the_one(call, lambda w, sec=sec: is_power(w) and sec in heard(w), "the Omnific's power chords in " + sec)
+        if heard(v) != {sec}:
+            moved_off(call, lambda w, v=v: w is v, "the Omnific's power chords in " + sec, (sec,), 0.0)
+            v = call["voices"][-1]
+        v.update(params={k: w for k, w in v["params"].items() if k != "fifth"}, gain=round(v["gain"] * OMNIFIC_ROOT, 4))
+
+
+def round32():
+    """Round thirty-two's battle half: round thirty-one's with M and W's held note on the Omnific's single line and X's
+    backing guitar at its level from the first bar."""
+    base = x_root("octave", guitar_from=1)
+
+    def edit(call):
+        base(call)
+        single_line(call)
+    return edit
+
+
 # The map half as the pair settled it, with X's riff as written: map_settled22 without its bend.
 map_settled28 = map_edits(map_picks, map_calm_bell, map_lead("C", "tine"), map_lead("L", "tine"), map_climax(), map_k_walk("synth"),
                           map_lm_fingers, map_u_bass(), map_m_tine, map_w_six)
@@ -2101,20 +2140,9 @@ map_settled28 = map_edits(map_picks, map_calm_bell, map_lead("C", "tine"), map_l
 FORM_A = "AAAAAAAAAAAAAAAAB"   # the riff's sixteen bars and the turn
 FORM_MU = "M XXXXXXXXXXXX UUUUUUUU"            # the bar down, the seven and the unison
 FORM_WY = "W SSSSSSSS RRRRRRRR ZZZZZZZZ Y"     # the keys' turn, the climax and the breath
-SETS = [
-    {"id": "hm", "half": "battle", "title": "M to U on the root", "form": FORM_MU,
-     "note": "The bar down into the seven, the seven and the unison (Ryan, 2 December: \"Yes I'd like to hear all areas of Omnific power chords on the root\"). M is the first bar, U comes in at 0:26; X is on the root alone in both rows. Switch rows anywhere: each carries on from the same beat.", "rows": [
-        ("hm0", "Power chords", "The Omnific's power chords in M and U over the low bass, as the pair has them.", round31()),
-        ("hm1", "On the root", "The Omnific on the root alone in M and U too, one string where the power chords were.", round31_root()),
-    ]},
-    {"id": "hc", "half": "battle", "title": "W to Y on the root", "form": FORM_WY,
-     "note": "The keys' turn, the climax's three sets and the breath (Ryan, 2 December: \"Yes I'd like to hear all areas of Omnific power chords on the root\"). The climax comes in at 0:03, the breath at 0:58. Switch rows anywhere: each carries on from the same beat.", "rows": [
-        ("hc0", "Power chords", "The Omnific's power chords on W's held note, through the climax and on the breath, as the pair has them.", round31()),
-        ("hc1", "On the root", "The Omnific on the root alone there, one string where the power chords were.", round31_root()),
-    ]},
-]
-PAIR = {"id": "hold_the_line_r31", "title": "Hold The Line, round thirty-one"}
-ROUND = "hold31"   # the round's files on the page: its manifest, its rows' files and its full halves
+SETS = []   # round thirty-two has none: the pair alone
+PAIR = {"id": "hold_the_line_r32", "title": "Hold The Line, round thirty-two"}
+ROUND = "hold32"   # the round's files on the page: its manifest, its rows' files and its full halves
 # The battle half's sections as round twenty plays them, where they differ from the shipped track's:
 # the Omnific, wherever it plays, on the dirtier drive.
 NAMES_R20 = {
@@ -2168,6 +2196,11 @@ NAMES_R30 = dict(NAMES_R29,
 assert NAMES_R30["N"] != NAMES_R29["N"]
 NAMES_R31 = dict(NAMES_R30,
                  X="the seven: a riff for 7/8 on the bass, as written, with the upper Omnific on its root 3 dB down, the backing guitar on it in power chords 3 dB up and the keys lead on it from M, 6 dB up, the kick on every note of the riff, the snare on the backbeat with two ending each second repetition, the loose half-open hat on the eighths, the knocks, the drums at W's level, the fingers bass on eighths on E, D, C-sharp and C a bar each, the piano on the long beat, a chime, from its fifth bar the keys holding the descending chords as well")
+NAMES_R32 = dict(NAMES_R31,
+                 M="a bar down into the seven: the second lift's keys lead 6 dB up, fingers bass, backing guitar and piano on the line with the upper Omnific on it alone, 3 dB down",
+                 X=NAMES_R31["X"].replace("the backing guitar on it in power chords 3 dB up", "the backing guitar on it in power chords from its first bar"),
+                 W=NAMES_R31["W"].replace("the lead guitar and the basses, fading", "the lead guitar and the basses, the upper Omnific on the root alone, fading"))
+assert NAMES_R32["X"] != NAMES_R31["X"] and NAMES_R32["W"] != NAMES_R31["W"]
 
 
 def render_row(job):
@@ -2208,8 +2241,8 @@ def ship(half):
 
 
 def round_half(half):
-    """A half of the round on the page, round thirty-one's: the page's full pair."""
-    return pair_half(half, FORM_28, round31(), map_settled28)
+    """A half of the round on the page, round thirty-two's: the page's full pair."""
+    return pair_half(half, FORM_28, round32(), map_settled28)
 
 
 def render_full(half):
@@ -2271,7 +2304,7 @@ def main(argv):
         if len(m) != len(b):
             raise ValueError("the halves are %d and %d samples" % (len(m), len(b)))
         P.write(PAIR["id"] + "_pair", [m, b], kbps=384)
-        secs, total, at = sections_of(FORM_28, METER, bpm, NAMES_R31)
+        secs, total, at = sections_of(FORM_28, METER, bpm, NAMES_R32)
         levels = [P.measure("map", m), P.measure("battle", b)]
         manifest["tracks"] = [{"id": PAIR["id"], "title": PAIR["title"], "new": "both", "bpm": bpm, "length": round(total, 3),
                                "loop_from_bar": 9, "bar_at": [round(float(t), 4) for t in at[:-1]], "sections": secs, "levels": levels}]
