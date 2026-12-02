@@ -445,7 +445,7 @@
   {"id": "log.hull_damaged", "text": "Hull Damaged", "fills": []},
   {"id": "log.blocked_whole", "text": {"one": "1 hit blocked whole", "other": "{n} hits blocked whole"}, "fills": ["n"], "count": "n"},
   {"id": "log.spent_on_fire", "text": "{name}: -1 {status} ({left} left)", "fills": ["name", "status", "left"]},
-  {"id": "log.offhand", "text": "{name}'s Offhand turns: {form}", "fills": ["name", "form"]},
+  {"id": "log.offhand", "text": "{name}'s offhand rotates: {form}", "fills": ["name", "form"]},
   {"id": "log.needles", "text": "{name}'s needles fire in {target}: {chain} {n}", "fills": ["name", "target", "chain", "n"]},
   {"id": "log.when_hit", "text": "When Hit", "fills": []},
   {"id": "log.spills", "text": "{name} spills over: {n} into {target}", "fills": ["name", "n", "target"]},

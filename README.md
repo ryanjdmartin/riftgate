@@ -518,7 +518,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # A thing fired constantly, to judge it running (=1 unless a value is shown)
 #   RIFTGATE_FEED_DEBUG       the skirmish feed's analysis events and the ground tears (any run)
 #   RIFTGATE_PULSE_DEBUG      END TURN pulsing, on the map and in a fight (any run)
-#   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's armaments one at a time (any run)
+#   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's stances one at a time (any run; =<seconds> past 1 holds each that long)
 #   RIFTGATE_ACT_DEBUG        one foe after another lit as the acting foe (skirmish)
 #   RIFTGATE_DRONE_DEBUG      every White Rhino's Enforcer kept busy: out of the bay, round one Sprite after another with a zap each lap, home every fourth hop (skirmish)
 #   RIFTGATE_FIELD_DEBUG      the first White Rhino's field held on one Sprite after another, a few seconds each, its beam reaching out and fading, its hull swung halfway through each hold under the held turret (skirmish)

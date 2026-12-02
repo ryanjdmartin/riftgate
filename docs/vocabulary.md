@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 206 implemented, 5 planned, 0 idea.
+Status: 205 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -179,10 +179,6 @@ Lasts the skirmish. | implemented, out of the keywords list |
 | **Essence** | Skirmish Start: Gain 1 Empowered per 5 Essence.
 Round End: If {self} killed a Sprite this round, gain 1 Empowered per 5 Essence.
 Lasts the battle. | implemented, out of the keywords list |
-| **Offhand** | Weapons and Debuffs Gain:
-  The armament shown.
-  Resolve: Switch to the next armament.
-Skirmish Start: Switch to the first armament. | implemented, out of the keywords list |
 | **Aile Boost** | Weapons Gain:
   Indirect.
   Resolve: Remove Aile Boost. | implemented, out of the keywords list |
@@ -479,7 +475,6 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Spun Up** (implemented): Ryan, 26 November: "Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers", and his line "Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})". Spent whole by the next weapon, equipment leaving it (26 October).
 - **Ricochet** (implemented): Ryan, 12 November: "Ricochet (buff): After firing a weapon, it hits the primary target 1 more time per stack, dealing 1 damage each time and applying all effects other than area keywords"; "I'm leaving what applies in the ricochets open, if applying unique effects N more times is broken, then we dial it back and explicitly say 'keywords' instead of 'effects'"; 11 November: "Lose half stacks of Ricochet on any hull damage". His first thought, a Ricochet on every foe a weapon hits, he dropped with Sweep. Claude's readings, built on his go and his to move: 1 in place of the entry's number and of its reads of the foe, the firer's adds on it; half rounded down at each blow, bite or overheat that takes hull, so a lone stack is lost; no cap; a buff a Purge takes.
 - **Essence** (implemented): Ryan's rework of 12 November, Souls then; Essence his name of 15 November ("Rename souls to Essence"). No cap by his call ("as part of the fantasy"), so it is no store, which is capped and wears a bar: an Ability, a chip with its count. The kill's flare is once a round, as it ends, when an attack of the Ammit's killed in it (Ryan, 16 November: "at the end of a round where the Ammit killed at least one enemy"); once an attack that killed from 12 November until then ("Flaring twice for an AoE is probably wrong, let's make it 'one of more killed' by an attack"), and once for each foe in the first build. The text is a session's draft.
-- **Offhand** (implemented): Ryan, 19 November: "Only its offhand swaps"; "It cycles after a spend"; "remove the manual weapon cycle"; the spends that carry its rider turn it, his answer of the same day. The chip takes its armament's name and line (Beam Rifle, Beam Sword, Beam Shield, and the branches' Saber, Buckler, Bazooka and Pavise), each the passive's or a step's. The text is a session's draft.
 - **Aile Boost** (implemented): Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach"; "Next weapon strike -> Next weapon fired. Applies to the whole spend"; "Booster's buff is the booster's name". The text is a session's draft.
 - **Aile Blitz** (implemented): Ryan, 19 November: "Aile Booster -> Aile Blitzer: 'Rapid. Next weapon strike gains Indirect reach and ignores armour.'"; its name his ("'Aile Blitz'"). The text is a session's draft.
 - **Aile Assault** (implemented): Ryan, 19 November: "Aile Booster -> Aile Assaulter: 'Rapid. Next weapon strike gains Indirect reach. Gain 1 Empowered.'"; its name his ("'Aile Assault'"). The text is a session's draft.

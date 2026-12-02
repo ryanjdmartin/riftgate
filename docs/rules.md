@@ -856,12 +856,15 @@ it says so, a foe its Spread reaches among them, beside any flat stacks it names
 most it names, the highest of the piece's own and its branches'. A buff may lay a status on its
 own spender beside its grant where its piece says so (the Aile Assaulter's Empowered); a Barrier
 laid this way is gained as any other is. **The offhand** (the Macaque's passive): its offhand
-holds one form of a cycle at a time, the Beam Rifle, the Beam Sword or the Beam Shield, an
-Ability under the form's name, and every fight opens on the first. The form is a rider on every
-weapon and equipment the machine aims at a foe, and every such spend turns it to the next, the
-first after the last, a Rapid spend's second shot riding the form after; a buff, a reboot or a
-blank turns nothing. The die marks the rider with a star in the entry's passive box, its readout
-reading the form's line. The rifle: each strike also lands a blow of 2 on the foe to the right of
+holds one form of a cycle at a time, the Beam Rifle, the Beam Sword or the Beam Shield, which no
+Purge touches, and every fight opens on the first. The form is a rider on every weapon the
+machine uses, and every weapon used turns it to the next, the first after the last, a Rapid
+spend's second shot riding the form after; equipment (a buff or a debuff), a reboot or a blank
+carries no form and turns nothing, so a debuff keeps the form up. The die shows the form on each
+weapon it rides, a star on the entry's rail, and the held die's readout names the form and says
+its line; no chip on the machine shows it and no term names the offhand: the passive's text names
+each form, a tap on a form's name (wherever text names it) opens its line, and the model holds
+the form up. The rifle: each strike also lands a blow of 2 on the foe to the right of
 the target in its rank (a twin's right half beside its left, nothing at the rank's end or past an
 empty slot), its own blow beside any area's, so a Spread's neighbour there takes both, each through
 its armour; it reaches the foe without being aimed at it (no Shocked read), and carries the entry's
@@ -869,8 +872,7 @@ riders. The sword: after each strike, a hit again on the target, a strike of its
 half the strike's own, rounded down (the Beam Saber's the whole of it), then the firer's pipeline
 and the entry's reads of the foe as any later strike's, so a 4 strikes as a 4 and a 2 and a 2 ×2
 as 2, 1, 2 and 1, and what buffs one strike never reaches the other; the entry's riders land with
-it. A Ricochet's hits come after the spend's strikes and set off neither. On equipment the rifle's
-and the sword's blows deal nothing and their riders land, as an area on equipment does. The shield: once the spend is done, Armoured 2 on its machine. Upgraded
+it. A Ricochet's hits come after the spend's strikes and set off neither. The shield: once the spend is done, Armoured 2 on its machine. Upgraded
 forms: the Beam Buckler grants Barrier, Ward and Buckler Up (below); the Beam Bazooka gives each strike
 Spread 2 and Penetrate 2, added to any the weapon carries; the Beam Pavise grants 1 Armoured and 1
 more for every foe the spend struck, its area's included. **The Aile Booster** (the Macaque's,

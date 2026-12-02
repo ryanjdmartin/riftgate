@@ -21,8 +21,6 @@ const HOLD_SECONDS := 0.45
 const DOUBLE_TAP_SECONDS := DieFaceView.DOUBLE_TAP_SECONDS   # a die's window, the one every double-tap in a fight waits (Ryan, 23 November: "Codex views need the same double-tap delay as other double taps, like the die face")
 const STATUS_H := 38.0
 const CHIP_H := 30.0
-const CHIP_GLYPH := 18.0
-const CHIP_TEXT := 16
 const BAR_H := 11.0
 const BAR_STEP := 14.0
 const FLOAT_BAR_W := 60.0
@@ -32,22 +30,14 @@ const LEADER := 16.0       # the floating gauge's leader, in x and in y; it runs
 const PENDING_RATE := 3.2  # the one clock every pending mark breathes on, radians a second: a gauge's change and a buff on its way (a preview chip) pulse in step
 const CHIP_GAP := 6.0      # between two chips in a row
 const ROW_GAP := 4.0       # between two rows of chips
-const RIDER_GLYPH := 16.0  # a rider's mark inside the intent chip
-const RIDER_TEXT := 14
-const RIDER_PAD := 6.0     # before a rider: its divider's room
 const ACT_RATE := 9.0      # the acting foe's breath, radians a second: quick, it is happening now
-## How a status chip carries its number (Ryan, 22 November: "In StS for instance, the number is
-## overlayed on the bottom of the chip ... alternate chip designs that let us incorporate numbers
-## in a way that isn't just directly to the right at full size"): "corner", a square tile with its
-## number over the bottom-right corner on a dark outline; "tab", a square tile with its number on a
-## small solid plate at that corner; "classic", the number at full size to the glyph's right. A
-## debug build's CHIP STYLE (Settings), or RIFTGATE_CHIP_STYLE on any run; the first the default.
-const CHIP_STYLES := ["corner", "tab", "classic"]
+## A status chip is a square tile, its number over the bottom-right corner on a dark outline (Ryan,
+## 22 November: "In StS for instance, the number is overlayed on the bottom of the chip"; the
+## corner form locked on 2 December, the tab and the classic forms and their setting gone).
 const TILE := 36.0          # a square chip's side
 const TILE_GLYPH := 24.0    # its glyph, larger than the classic chip's
 const TILE_TEXT := 18       # its number over the corner
 const TILE_ROW_GAP := 8.0   # between two rows of square chips: the corner's number and the wedges stand past the edge
-const TAB_TEXT := 14        # the tab's number, on its plate
 ## A foe's intent stands above it, apart from its chips (Ryan, 22 November: "move intents to above
 ## the enemy unit, be a bit larger, and be either shaped or styled differently than the chips, to
 ## stand out"), larger: a dark plate edged in the intent's colour, its glyph and number in it, each
@@ -844,26 +834,16 @@ static func chip_rows(widths: Array, wrap: float) -> Array:
 	return rows
 
 
-## The chip style drawn now (CHIP_STYLES).
-static func chip_style() -> String:
-	return Settings.look("RIFTGATE_CHIP_STYLE", "chip_style", CHIP_STYLES)
-
-
-## A status chip is a square tile with its number at its corner, in either square style.
-static func square() -> bool:
-	return chip_style() != "classic"
-
-
-## A status chip's height and the gap between two rows of them, in the style drawn now.
+## A status chip's height and the gap between two rows of them.
 static func chip_h() -> float:
-	return TILE if square() else CHIP_H
+	return TILE
 
 
 static func row_gap() -> float:
-	return TILE_ROW_GAP if square() else ROW_GAP
+	return TILE_ROW_GAP
 
 
-## A chip's size: an intent's plate (draw_intent), or a status chip in the style drawn now.
+## A chip's size: an intent's plate (draw_intent), or a status chip's square tile.
 static func chip_size(mono: Font, ch: Array) -> Vector2:
 	if _is_intent(ch):
 		return Vector2(chip_width(mono, ch), INTENT_H)
@@ -881,25 +861,12 @@ static func corner_text(t: String) -> String:
 	return t.lstrip("+-×")
 
 
-## A chip's width: an intent's plate (draw_intent); a square tile in the square styles; else its
-## glyph's square and its text. `ch` is [glyph, text, Color, kind, riders].
-const ABILITY_TEXT_GAP := 5.0   # what an ability chip's text stands off its solid tile
-
+## A chip's width: an intent's plate (draw_intent), else a square tile. `ch` is [glyph, text,
+## Color, kind, riders].
 static func chip_width(mono: Font, ch: Array) -> float:
 	if _is_intent(ch):
 		return draw_intent(null, Rect2(), ch, mono)
-	if square():
-		return TILE
-	var txt := str(ch[1])
-	var w := CHIP_H + (mono.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, CHIP_TEXT).x + 8.0 if not txt.is_empty() else 0.0)
-	if not txt.is_empty() and ch.size() > 3 and str(ch[3]) == "ability":
-		w += ABILITY_TEXT_GAP   # its text stands clear of its solid tile (draw_chip)
-	for r in (ch[4] if ch.size() > 4 else []):
-		w += RIDER_PAD + RIDER_GLYPH + 4.0
-		var rt := str(r[1])
-		if not rt.is_empty():
-			w += mono.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, RIDER_TEXT).x + 2.0
-	return w
+	return TILE
 
 
 ## One chip in `rect` on `ci` (the field's views, a readout's mark): its frame by its kind (a
@@ -911,61 +878,7 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 	if _is_intent(ch):
 		draw_intent(ci, rect, ch, mono, txt)
 		return
-	if square():
-		_draw_tile(ci, rect, ch, mono, txt)
-		return
-	var col: Color = ch[2]
-	var kind := str(ch[3]) if ch.size() > 3 else "status"
-	var glyph_col := col
-	if kind == "preview":
-		# A buff on its way (a rally's Empowered, Ryan, 26 October: "a pulsing version of the
-		# incoming buff as a preview chip"): an opacity pulse, as a gauge's change is ("Similar
-		# in concept to the health and shield bars"), on the gauges' one clock, a full swing
-		# between faint and lit on its dark ground, its edge dashed, so "coming" reads by
-		# motion and structure, never by hue.
-		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)
-		Hud.fill_poly(ci, Hud.cut(rect, 4.0), Color(Palette.BG, 0.94))
-		col = Color(col, 0.3 + 0.7 * beat)
-		dashed_rect(ci, rect, col, 2.0)
-	elif kind == "ability":
-		# An ability (Ryan, 8 November: "It's not a Buff, it's not a Debuff, it's labelled as an
-		# Ability, so it doesn't get purged"): the unit's own mechanic, its glyph cut out of a
-		# solid tile in its colour inside the chip's heavier box, so it reads by structure, never
-		# by hue, as the rule the unit plays by (placeholders to judge on the phone).
-		Hud.box(ci, rect, 4.0, Color(Palette.BG, 0.94), col, 2.0)
-		var p := rect.position
-		var tile_end := minf(rect.end.x, p.x + CHIP_H)
-		var tile := PackedVector2Array([Vector2(p.x + 4.0, p.y), Vector2(tile_end, p.y), Vector2(tile_end, rect.end.y), Vector2(p.x, rect.end.y), Vector2(p.x, p.y + 4.0)])
-		if tile_end >= rect.end.x:
-			tile = Hud.cut(rect, 4.0)
-		Hud.fill_poly(ci, tile, col)
-		glyph_col = Palette.BG
-	else:
-		Hud.box(ci, rect, 4.0, Color(Palette.BG, 0.94), col, 1.2)
-	var cy := rect.get_center().y
-	Glyphs.draw(ci, str(ch[0]), Vector2(rect.position.x + CHIP_H * 0.5, cy), CHIP_GLYPH, glyph_col if kind != "preview" else col, 2.0)
-	var text := str(ch[1]) if txt == null else str(txt)
-	var x := rect.position.x + CHIP_H - 2.0
-	if kind == "ability":
-		x += ABILITY_TEXT_GAP   # clear of the solid tile, in whose colour the text is drawn: a bare count's first stroke sat under it (the Ammit's Essence, 12 November)
-	if not text.is_empty():
-		ci.draw_string(mono, Vector2(x, cy + CHIP_TEXT * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, CHIP_TEXT, col)
-		x += mono.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, CHIP_TEXT).x + 8.0
-	else:
-		x = rect.position.x + CHIP_H
-	for r in (ch[4] if ch.size() > 4 else []):
-		# A rider: a divider, then its mark and its number in its own colour (its term's).
-		var rc: Color = r[2]
-		rc.a *= col.a
-		ci.draw_line(Vector2(x + RIDER_PAD * 0.5 - 2.0, rect.position.y + 5.0), Vector2(x + RIDER_PAD * 0.5 - 2.0, rect.end.y - 5.0), Color(col, 0.55 * col.a), 1.0)
-		x += RIDER_PAD
-		Glyphs.draw(ci, str(r[0]), Vector2(x + RIDER_GLYPH * 0.5, cy), RIDER_GLYPH, rc, 1.8)
-		x += RIDER_GLYPH + 4.0
-		var rt := str(r[1])
-		if not rt.is_empty():
-			ci.draw_string(mono, Vector2(x - 2.0, cy + RIDER_TEXT * 0.36), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, RIDER_TEXT, rc)
-			x += mono.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, RIDER_TEXT).x + 2.0
-	_polarity_mark(ci, rect, str(ch[5]) if ch.size() > 5 else "", col)
+	_draw_tile(ci, rect, ch, mono, txt)
 
 
 ## A buff's or a debuff's mark on its chip (Ryan, 9 November: "Buffs and debuffs ... need to be
@@ -981,11 +894,9 @@ static func _polarity_mark(ci: CanvasItem, rect: Rect2, what: String, col: Color
 	if what != "buff" and what != "debuff":
 		return
 	var up := what == "buff"
-	var x0 := rect.position.x + 5.0 if up else rect.end.x - 5.0 - POLARITY_W
-	if square():
-		# A square chip's number holds its bottom-right corner: the buff's wedge stands off the top
-		# at the right and the debuff's off the bottom at the left, still a diagonal apart.
-		x0 = rect.end.x - 5.0 - POLARITY_W if up else rect.position.x + 5.0
+	# A chip's number holds its bottom-right corner: the buff's wedge stands off the top at the
+	# right and the debuff's off the bottom at the left, a diagonal apart.
+	var x0 := rect.end.x - 5.0 - POLARITY_W if up else rect.position.x + 5.0
 	var edge := rect.position.y if up else rect.end.y
 	var dir := -1.0 if up else 1.0   # away from the chip
 	var base_y := edge - dir * POLARITY_H * 0.5
@@ -996,9 +907,9 @@ static func _polarity_mark(ci: CanvasItem, rect: Rect2, what: String, col: Color
 	ci.draw_colored_polygon(wedge, col)
 
 
-## A status chip as a square tile (the square styles): its frame by its kind as the classic chip's,
-## its glyph larger and centred, and its number at the bottom-right corner, over it on a dark
-## outline ("corner") or on a small plate of the chip's colour ("tab").
+## A status chip as a square tile: its frame by its kind (a coming status's dashed pulse, an
+## ability's solid tile, a status's box), its glyph centred, and its number at the bottom-right
+## corner on a dark outline.
 static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
 	var col: Color = ch[2]
 	var kind := str(ch[3]) if ch.size() > 3 else "status"
@@ -1026,14 +937,6 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 ## A square chip's number at its bottom-right corner, standing a little past it.
 static func _draw_count(ci: CanvasItem, rect: Rect2, text: String, col: Color) -> void:
 	var font := Hud.display_bold()
-	if chip_style() == "tab":
-		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT).x
-		var plate := Rect2(rect.end.x + 3.0 - (tw + 7.0), rect.end.y - 11.0, tw + 7.0, 16.0)
-		Hud.fill_poly(ci, Hud.cut(plate.grow(1.5), 3.0), Color(Palette.BG, 0.95 * col.a))
-		Hud.fill_poly(ci, Hud.cut(plate, 2.5), col)
-		var ink := Palette.BG if col.get_luminance() > 0.45 else Palette.INK   # dark on a light plate, light on a dark one (the shield's blue)
-		ci.draw_string(font, Vector2(plate.position.x + 3.5, plate.end.y - 3.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_TEXT, Color(ink, col.a))
-		return
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TILE_TEXT).x
 	var at := Vector2(rect.end.x + 3.0 - w, rect.end.y + 4.0)
 	ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, TILE_TEXT, 6, Color(Palette.BG, 0.95 * col.a))

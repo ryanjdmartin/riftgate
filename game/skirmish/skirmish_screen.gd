@@ -1671,11 +1671,11 @@ static func _parry_of(ms: Skirmish.MechState, f: Face) -> int:
 	return Effects.stacks_of(ms.unit, "parry") if ms != null and f != null and f.is_weapon() else 0
 
 
-## The armament its machine's offhand holds, riding the entry when it is a weapon or equipment aimed
-## at a foe (the Macaque's, 19 November): [its name, its line], empty for anything else. The die's
-## passive box and the readout's line read it.
+## The armament its machine's offhand holds, riding the entry when it is a weapon (the Macaque's;
+## Ryan, 2 December: "Any Weapon it uses gains the effect of the current offhand"): [its name, its
+## line], empty for anything else. The die's star and the readout's line read it.
 static func _offhand_of(ms: Skirmish.MechState, f: Face) -> Array:
-	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_attack() else []
+	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_weapon() else []
 
 
 ## The shield a machine's zap will pay for the weapon it shows (the Buzzard's, 18 November): its cost
@@ -1875,7 +1875,6 @@ func _foe_rows(foe: Foe) -> Array:
 		rows.append(["splits", "", Templates.say("preview.splits"), _foe_chip_colour("risen"), "preview"])
 	elif foe.alive() and not fate.is_empty() and not bool(fate.get("alive", true)):
 		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview"])
-	rows.append_array(_foe_abilities(foe))
 	if foe.ablate_stacks() > 0:
 		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
@@ -2028,6 +2027,7 @@ func _foe_rows(foe: Foe) -> Array:
 	# (for the next round's) is a chip like any other.
 	if foe.alive():
 		rows.append_array(_coming_rows(fate.get("coming", {}), ["overcharged"] if rally_chip else [], _foe_glyph, _foe_chip_colour))
+	rows.append_array(_foe_abilities(foe))   # the abilities the right-most chips (Ryan, 2 December)
 	return merge_coming(rows)
 
 
@@ -2262,8 +2262,10 @@ func _mech_rows(i: int) -> Array:
 		var id := str(d[5])
 		if int(d[3]) < Effects.SKIRMISH and not Effects.is_status(id):
 			continue
+		if str(d[2]) == "cooldown":
+			continue   # a spent entry's own cooldown is no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"): its die entry says it
 		if id == "muster" or id == "offhand" or _store_bar(ms, id):
-			continue   # the offhand's form rides its die's entries, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
+			continue   # the offhand's form rides its die's weapons, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
 		if not first.has(id):
 			order.append(id)
 			first[id] = d
@@ -2273,7 +2275,6 @@ func _mech_rows(i: int) -> Array:
 	# Ability, so it doesn't get purged"): the machine's own mechanic, the Polar Bear's seal,
 	# on a solid tile and named so in its readout, ahead of the buffs.
 	var abilities: Array = []
-	var at := rows.size()
 	for id in order:
 		var d: Array = first[id]
 		var stacks := int(total[id])
@@ -2295,14 +2296,10 @@ func _mech_rows(i: int) -> Array:
 		elif id == "swallowing":
 			# Swallowed on its way (22 November: it lands as the round ends): a preview chip, its count the rounds it will be out.
 			rows.append(status_row(id, glyph, str(stacks), Templates.say("preview.swallowed", {"n": stacks}), colour, "preview"))
-		elif id.begins_with("disabled") and str(d[0]) == "Cooldown":
-			rows.append([glyph, count, named, colour, "status", ""])   # a spend's own price, never a debuff (Ryan, 23 November: "Cooldown is not a Debuff"): no Debuff in its words, no wedge
 		else:
 			rows.append(status_row(id, glyph, count, named, colour))
 	if ABILITY_DEBUG and abilities.is_empty():
 		abilities.append([status_glyph("sealed"), "", "Ability, Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
-	for k in range(abilities.size()):
-		rows.insert(at + k, abilities[k])
 	# The reboot's three states (Ryan, 13 November: heat past the maximum
 	# "in an uncleanseable debuff on the unit, a stack for every point of heat", a broken shield
 	# "another uncleanseable debuff"), no status of the engine's table: the gauges are what they
@@ -2336,6 +2333,7 @@ func _mech_rows(i: int) -> Array:
 			if _store_bar(ms, id):
 				skip.append(id)
 		rows.append_array(_coming_rows(fc.get("coming", {}), skip, status_glyph, _chip_colour))
+	rows.append_array(abilities)   # the abilities the right-most chips (Ryan, 2 December)
 	return merge_coming(rows)
 
 
@@ -2578,8 +2576,8 @@ func _show_die(i: int) -> bool:
 		var bounced := _ricochets(ms, sf) if not ms.assigned else 0
 		if bounced > 0:
 			extra.append(EntryReadout.ricochet_line(bounced))
-		# The armament its offhand holds, riding a weapon or equipment aimed at a foe (the line
-		# frame's), by the star the die shows for it.
+		# The armament its offhand holds, riding a weapon (the Macaque's): its name and its line, by
+		# the star the die shows for it, the name a tap opening its tip.
 		var rides := _offhand_of(ms, sf) if not ms.assigned else []
 		if not rides.is_empty():
 			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1])))

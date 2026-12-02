@@ -876,9 +876,9 @@ func test_a_grant_of_no_stacks_stands_no_status() -> void:
 	assert_false(Effects.has(foe, "overcharged"), "and no Empowered on it")
 
 
-## A cooldown's chip is no debuff (Ryan, 23 November: "Cooldown is not a Debuff"): no Debuff in its
-## words and no wedge; a foe's jam still is one.
-func test_a_cooldown_is_no_debuff_and_a_jam_is() -> void:
+## A cooldown is no chip (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"):
+## its die entry says it; a foe's jam is a debuff's chip.
+func test_a_cooldown_is_no_chip_and_a_jam_is_a_debuff() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(1)
 	var m := db.make_mech(_a_chassis(db))
@@ -890,10 +890,27 @@ func test_a_cooldown_is_no_debuff_and_a_jam_is() -> void:
 	Effects.disable_entry(m, 0, "cooldown", sk.round + 1)
 	Effects.disable_entry(m, 1, "foe:x", Effects.JAM_REBOOT)
 	var rows := s._mech_rows(0)
-	var cool := rows.filter(func(r: Array) -> bool: return str(r[2]).begins_with("Cooldown"))
+	assert_false(rows.any(func(r: Array) -> bool: return str(r[2]).contains("Cooldown")), "no chip for the cooldown")
 	var jam := rows.filter(func(r: Array) -> bool: return str(r[2]).contains("Jammed"))
-	assert_eq(cool.size(), 1, "the cooldown's chip, its words bare")
-	assert_eq(str(cool[0][5]) if cool[0].size() > 5 else "", "", "and no wedge")
 	assert_true(jam.size() == 1 and str(jam[0][2]).begins_with("Debuff"), "the jam a debuff")
 	assert_false(rows.any(func(r: Array) -> bool: return str(r[2]) == "Die locked"), "and no chip for a lock")
+	s.free()
+
+
+## The abilities are the right-most chips (Ryan, 2 December), on a machine and on a foe.
+func test_the_abilities_are_the_right_most_chips() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech(_a_chassis(db))
+	sk.add_mech(m)
+	var foe := Foe.make("dummy", 900, 0)
+	foe.rage = 2
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	Effects.stack(foe, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech:x", 2)
+	var frows := s._foe_rows(foe)
+	var kinds := frows.map(func(r: Array) -> String: return str(r[4]) if r.size() > 4 else "status")
+	assert_true(kinds.has("ability") and kinds.size() > 1, "the foe wears a status and its rage")
+	assert_eq(kinds[kinds.size() - 1], "ability", "its ability last")
 	s.free()

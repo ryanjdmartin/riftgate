@@ -40,8 +40,8 @@ FACE_FIELDS_ON_FOES = {"webs": ["webbed", "suppressed", "numbed"]}   # the Web B
 PASSIVE_EFFECTS = {"seal_form": ("sealed", "machine"),
                    "paradox": ("paradox", "foe"), "muster": ("muster", "machine"),
                    "fill_hopper": ("hopper", "machine"), "hopper_plate": ("ore_plate", "machine"),
-                   "mine_on_spend": ("mine", "foe"), "move_drone": ("rhino_drone", "foe"), "offhand": ("offhand", "machine"),
-                   "rage_form": ("rage", "machine"), "fold_die": ("changed_over", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Enforcer; the Macaque's held form; the Clydesdale's battery up, laid as a fight opens (2 December)
+                   "mine_on_spend": ("mine", "foe"), "move_drone": ("rhino_drone", "foe"),
+                   "rage_form": ("rage", "machine"), "fold_die": ("changed_over", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Enforcer; the Clydesdale's battery up, laid as a fight opens (2 December) (the Macaque's held form is no term since 2 December: its riders count below)
 # The Mole's burrow (its passive): Burrowed and Drill Out on the Mole, its Momentum store, and the
 # Applied Momentum its drill leaves on a Sprite.
 BURROW = [("burrowed", "machine"), ("drill_out", "machine"), ("momentum", "machine"), ("applied_momentum", "foe")]
@@ -64,6 +64,7 @@ VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe")
 ENGINE_ALIASES = {"ablating_mech": "ablating", "brittled_mech": "brittled", "exposure_mech": "exposure",   # the same word on the other body
                   "phasing": "phased",   # the wait for Phased, which is granted as the round ends (15 November)
                   "swallowing": "swallowed"}   # the wait for Swallowed, which lands as the round ends (22 November)
+ENGINE_ONLY = {"offhand"}   # an engine status no term names and no table row lists: the Macaque's held form (2 December)
 
 # Printed rules, read off a component's face.
 PRINTED = [("strikes", "Strikes", lambda f: int(f.get("strikes", 1)) > 1),
@@ -416,10 +417,11 @@ def main():
         sys.exit("the bible has no bible-tables markers; put both where the tables go")
     BIBLE.write_text(text[:i] + block + text[j + len(END):])
 
-    # An engine status with no table row is a status the tables miss.
+    # An engine status with no table row is a status the tables miss, but for one no term names
+    # (the Macaque's held offhand form since 2 December: its forms' names are their own terms).
     effects = (ROOT / "sim" / "effects.gd").read_text()
     engine = set(re.findall(r'^\t"([a-z_]+)": \{"id": "[a-z_]+",', effects, re.M))   # its name is the vocabulary's (Effects.status_name)
-    for s in sorted({ENGINE_ALIASES.get(s, s) for s in engine} - {e["id"] for e in entries}):
+    for s in sorted({ENGINE_ALIASES.get(s, s) for s in engine} - {e["id"] for e in entries} - ENGINE_ONLY):
         print("warning: the engine status '%s' has no design.table in content/vocabulary.json" % s, file=sys.stderr)
     # The table's stacking word against the engine's policy on the status (its "stacking":
     # add or renew; 17 October), so the table never says what the code does not do.

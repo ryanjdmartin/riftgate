@@ -491,6 +491,7 @@ class Build:
         self.beams = []        # the lit parts made of light (the Macaque's blades and shields): unseen until a glow lights them over their rest (MechRig's beams)
         self.fires = {}        # a fixed component -> (act, from, to[, blow]) or a list of them taking turns: the slices of acts that are its firing, played on the spend (MechRig.fire_act)
         self.death_pose = None   # the pose it goes to when lost, in place of the baseline slump (see death())
+        self.form_deaths = {}    # form name -> its own death, played in place of death_pose when the machine is lost holding it (death()'s `form`)
         self.hidden_fire = None  # (act, from, to[, blow]): the slice every weapon on a hidden mount fires with (the Cottonmouth's drum turning two chambers, 16 November), the sidecar's hidden_fire (MechRig.fire_hidden)
         self.aims = {}         # a fixed component -> the joint that turns to aim it, when it is no waist (MechView3D.aim_joint_for)
         self.emitters = {}     # a status -> the lit parts it leaves the machine from, taking turns (the Echidna's beads, each Sonic Needle it lays flying from the next: MechRig.emit)
@@ -919,9 +920,11 @@ class Build:
             self.form_acts.setdefault(form, []).append(out)
         return out
 
-    def _row(self, kind, name, jn, key):
+    def _row(self, kind, name, jn, key, span=False):
         """One key of a joint's track, seven wide (t, pitch, yaw, roll, dx, dy, dz), from (t, v)
-        on the joint's own axis, (t, pitch, yaw, roll) or the whole row, held to its limits."""
+        on the joint's own axis, (t, pitch, yaw, roll) or the whole row, held to its limits; with
+        `span`, a key added to a pose held by a form (a form's own death) may run the joint's whole
+        span either way, the engine holding the sum to the limits."""
         axis_i = ("pitch", "yaw", "roll").index(self.joint_meta[jn]["axis"])
         key = [float(v) for v in key]
         if len(key) == 2:
@@ -935,11 +938,13 @@ class Build:
             raise ValueError("%s %r of %s: a key is (t, v), (t, pitch, yaw, roll) or 7 wide" % (kind, name, self.name))
         for ax, (lo, hi) in self.joint_meta[jn]["limits"].items():
             v = row[1 + ("pitch", "yaw", "roll").index(ax)]
+            if span:
+                lo, hi = lo - hi, hi - lo
             if not lo <= v <= hi:
                 raise ValueError("%s %r of %s asks %s for %s %g, outside its limits %g..%g" % (kind, name, self.name, jn, ax, v, lo, hi))
         return row
 
-    def form(self, name, duration, tracks, glow=None, body=None, releases=None):
+    def form(self, name, duration, tracks, glow=None, body=None, releases=None, span=False):
         """A pose the machine holds while it carries the status of the same name (the
         Polar Bear's seal, 28 October: its guns sink and its ports shut while Sealed). `tracks`
         map a joint to keys as an act's do, from rest at 0 to the held pose at `duration` (a
@@ -951,7 +956,8 @@ class Build:
         sealed Polar Bear hunkers down: Ryan, 29 October). `releases` names the forms this one
         lets go as it is held, the statuses its own ends (the Mole's burrow takes its drill
         back, so Burrowed lets Drill Out go and the drill docks as it digs), so the hangar's
-        toggles turn as the statuses would. Its own acts are act()'s with `form` naming it."""
+        toggles turn as the statuses would. Its own acts are act()'s with `form` naming it. `span` lets a
+        key run a joint's whole span either way (_row), for a form's own death, added to its held pose."""
         out = {"duration": float(duration), "tracks": {}, "glow": []}
         if releases:
             out["releases"] = [str(r) for r in releases]
@@ -970,7 +976,7 @@ class Build:
         for jn, keys in tracks.items():
             if jn not in self.joint_meta:
                 raise ValueError("form %r of %s keys a joint the model has not got: %s" % (name, self.name, jn))
-            rows = [self._row("form", name, jn, key) for key in keys]
+            rows = [self._row("form", name, jn, key, span) for key in keys]
             if rows[-1][0] < float(duration):
                 rows.append([float(duration)] + rows[-1][1:])
             out["tracks"][jn] = rows
@@ -985,7 +991,7 @@ class Build:
         self.forms[name] = out
         return out
 
-    def death(self, duration, tracks=None, body=None, glow=None, ease="fall", hang=None, plant=None):
+    def death(self, duration, tracks=None, body=None, glow=None, ease="fall", hang=None, plant=None, form=None):
         """The pose the machine goes to when it is lost (MechRig.kill), in place of the baseline
         slump every model shares (Ryan, 16 November: "The slump was supposed to be a general
         guideline so that everything got an adequate baseline death animation and pose. There's
@@ -1008,15 +1014,24 @@ class Build:
         from, to) for a stretch of it, a foot that steps planted anew where it comes down; the rig moves
         the body along the floor over them, each leg reaching for its own, a planted hand catching
         without steering it. A pose that ends where it cannot stand goes on falling, tipped over the
-        edge it would go across until it rests (MechRig._topple_death)."""
-        self.form("@death", duration, tracks or {}, glow=glow, body=body)
-        self.death_pose = self.forms.pop("@death")
-        self.death_pose["ease"] = str(ease)
+        edge it would go across until it rests (MechRig._topple_death). `form`, given, makes it that
+        form's own death, played in place of the machine's when it is lost holding the form, its tracks
+        and body added to the pose the form holds as every death's are to the forms held as it falls
+        (the Macaque's stances: it takes a knee from whichever it stands in, Ryan, 2 December)."""
+        if form is not None and form not in self.forms:
+            raise ValueError("the death of %s is given to a form it has not got: %s" % (self.name, form))
+        self.form("@death", duration, tracks or {}, glow=glow, body=body, span=form is not None)
+        pose = self.forms.pop("@death")
+        if form is None:
+            self.death_pose = pose
+        else:
+            self.form_deaths[form] = pose
+        pose["ease"] = str(ease)
         for jn in hang or []:
             if jn not in self.joint_meta:
                 raise ValueError("the death of %s hangs a joint the model has not got: %s" % (self.name, jn))
         if hang:
-            self.death_pose["hang"] = list(hang)
+            pose["hang"] = list(hang)
         rows = []
         for p in plant or []:
             jn, t0, t1 = (p, 0.0, duration) if isinstance(p, str) else (p[0], float(p[1]), float(p[2]))
@@ -1026,8 +1041,8 @@ class Build:
                 raise ValueError("the death of %s plants %s over %s to %s, outside its %s seconds" % (self.name, jn, t0, t1, duration))
             rows.append([jn, round(t0, 3), round(t1, 3)])
         if rows:
-            self.death_pose["plant"] = rows
-        return self.death_pose
+            pose["plant"] = rows
+        return pose
 
     def ajar(self, unless, joints):
         """A pose the machine stands in while the form `unless` is not held (the Polar Bear's vents
@@ -1339,7 +1354,8 @@ class Build:
         if self.counts:
             out["counts"] = self.counts
         if self.forms:
-            out["forms"] = {n: dict(f, acts=self.form_acts.get(n, [])) if self.form_acts.get(n) else f for n, f in self.forms.items()}
+            out["forms"] = {n: dict(f, **({"acts": self.form_acts[n]} if self.form_acts.get(n) else {}), **({"death": self.form_deaths[n]} if n in self.form_deaths else {}))
+                            for n, f in self.forms.items()}
         if self.death_pose:
             out["death"] = self.death_pose   # its death pose (death()), in place of the baseline slump
         if self.ajar_spec:
