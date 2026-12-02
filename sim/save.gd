@@ -71,18 +71,18 @@ static func to_dict(b: Battle) -> Dictionary:
 		"foes_killed": b.foes_killed,
 		"menace_killed": b.menace_killed,
 		"meter_bonus": b.meter_bonus,   # what the pack bonus's trial has added to the meter, 0 with none
-		"pack_paid": _int_keys(b.pack_paid),   # what each standing pack's kills have paid of its rating (11 November)
+		"pack_paid": _string_keys(b.pack_paid),   # what each standing pack's kills have paid of its rating (11 November)
 		"tier": b.tier, "ramp": b.ramp,
 		"thresholds": b.thresholds, "fractures": b.fractures, "rupture_turn": b.rupture_turn,
 		"elites_spawned": b.elites_spawned, "field_menace": b.field_menace,
 		"sponsorship": b.sponsorship,
 		"loot": b.loot, "blueprints_known": b.blueprints_known,   # the caches claimed and the run's blueprints (7 November)
-		"action_hexes": _int_keys(b.action_hexes),
-		"move_used": _int_keys(b.move_used),   # the move points each machine's waypoints have spent this action (22 November)
+		"action_hexes": _string_keys(b.action_hexes),
+		"move_used": _string_keys(b.move_used),   # the move points each machine's waypoints have spent this action (22 November)
 		"wrecks": _units(b.field.wrecks),   # where each fell, its hexes held for the battle (16 November)
 		"state": b.state,
 		"outcome": b.outcome,
-		"spent": _int_keys(b.spent),
+		"spent": _string_keys(b.spent),
 		"moved": moved,
 		"played": played,   # the machines whose move has played with an order standing (16 November)
 		"history": b.history,   # the turn's undo, in order: snapshots kept JSON's way already
@@ -111,13 +111,6 @@ static func _order_ids(orders: Dictionary) -> Dictionary:
 ## A dictionary keyed by unit id, with string keys for JSON.
 ## A dictionary by number as JSON keeps it, its keys strings.
 static func _string_keys(d: Dictionary) -> Dictionary:
-	var out := {}
-	for k in d.keys():
-		out[str(k)] = d[k]
-	return out
-
-
-static func _int_keys(d: Dictionary) -> Dictionary:
 	var out := {}
 	for k in d.keys():
 		out[str(k)] = d[k]

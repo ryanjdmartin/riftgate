@@ -399,7 +399,7 @@ func finish_battle() -> Dictionary:
 		return {}
 	var b := battle
 	var c: City = cities[battle_city]
-	var first := history.is_empty() and not c.capital   # the run's first battle: it brings the fourth machine
+	var first := first_battle_pending() and not c.capital   # the run's first battle: it brings the fourth machine
 	var wiped := b.outcome == Battle.Outcome.WRECKED
 	var toll := 0
 	if wiped:
@@ -732,6 +732,13 @@ func _fall(c: City) -> void:
 	# The rift stays open: the city's horde is loose and marches on the capital.
 
 
+## Whether the run's first battle is still to be fought: the one reading of an empty history (the
+## battle screen audit's Structure 9: it stood as a hidden flag three times). The first battle is
+## forced (no pass before it) and brings the fourth machine; the opening domain leads it.
+func first_battle_pending() -> bool:
+	return history.is_empty()
+
+
 ## Spend the turn without a battle (6 October: waiting a cycle for the shop is a choice), never
 ## once the finale is due (Ryan, 8 November: "you can't pass a turn when the finale is due. That
 ## gate at the capital needs to be fought right now, the Council demands it"), so the Convergence
@@ -740,7 +747,7 @@ func _fall(c: City) -> void:
 ## be a forced city choice with no option to pass"); nor while the first battle's machine is
 ## still to be taken. False when refused.
 func pass_turn() -> bool:
-	if state != PICK or finale_due() or history.is_empty() or not machine_offer.is_empty():
+	if state != PICK or finale_due() or first_battle_pending() or not machine_offer.is_empty():
 		return false
 	_end_turn("")
 	return true
@@ -777,7 +784,7 @@ func _end_turn(fought: String) -> void:
 	if cap != null:
 		cap.gate = maxi(0, cap.gate - DRAIN * fallen_count())
 		if cap.gate <= 0:
-			cap.fallen = true
+			_fall(cap)   # as any city falls; the run is lost with it
 			state = OVER
 			won = false
 			return
@@ -826,7 +833,7 @@ func _roll_rift() -> Dictionary:
 		leads = all
 	var opening := db.opening_faction()
 	var lead := ""
-	if history.is_empty() and leads.has(opening):
+	if first_battle_pending() and leads.has(opening):
 		lead = opening
 	elif not leads.is_empty():
 		lead = str(leads[rng.randi_range(0, leads.size() - 1)])

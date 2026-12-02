@@ -1256,8 +1256,8 @@ func roster(target: Unit = null) -> Dictionary:
 	if not forced.is_empty():
 		targets = (forced[0]["hunters"] as Array).duplicate()
 		pinned = forced[0]["prey"]
-	elif target != null and target.is_enemy() and field.units.has(target) and not target.sealed:
-		targets = [target]   # a sealed boss cannot be fought (30 October)
+	elif can_target(target):
+		targets = [target]   # the one gate (can_target): on the field, the enemy's, no seal on it
 	else:
 		return {}
 	var r := field.attack_roster(targets)
@@ -1308,7 +1308,7 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	var sk := _build_skirmish(group)
 	if sk == null:
 		return null
-	boss_fight = boss != null and group.has(boss)
+	boss_fight = bool(r["all_in"])   # the boss's fight is the roster's word (all_in), the one flag
 	# A fight is a barrier: what came before it is played out on the map and cannot be taken
 	# back (Ryan, 25 October: the undo runs in order, always).
 	history.clear()

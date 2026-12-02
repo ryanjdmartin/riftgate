@@ -39,8 +39,9 @@ as pips), 4 (the refusal's flash) and the wreck, the selector marks and the boar
 answer to 11, the wall's strikes shown with the round with the gauges easing (his asks of the
 day), Question 8 (the wipe as one strike on a loss display) and the hex's picture at the readout's
 title. Left of his answers: nothing. Of the structure passes, 1 and 2 are built (2 December, the
-runner's report byte-identical before and after), and 3 in part the same day; then the rest and the
-unused lists, passes of the kind the skirmish's had, each with no behaviour change and the suite green
+runner's report byte-identical before and after), 3, 7 and 9 in part, and 5 and 8 the same day; left
+are the four Dijkstras and the 3D map's geometry (Structure 4), the tie-break schemes (10), the
+unused lists and the text out of templates, passes of the kind the skirmish's had, each with no behaviour change and the suite green
 after it (the behaviour trace covers the skirmish only, so the battle's proof is its tests,
 `tests/test_battle.gd`, `test_battlefield.gd`, `test_battle_screen.gd`, `test_campaign.gd`, and
 the campaign runner's whole runs).
@@ -313,7 +314,11 @@ finding alone leaves the habit to grow the next one.
    `targets.has(boss)` in four places; `roster` and `can_target` are two gates for one rule
    (`:1094, 1250`); the boss returns an empty Walk before any rule and three callers re-exclude it
    (`battlefield.gd:649-650, 831, 1226, 1322`); the boss's survivors are a path of their own
-   beside the member path and a legacy head count (`battlefield.gd:1501-1532`).
+   beside the member path and a legacy head count (`battlefield.gd:1501-1532`). *Built in part, 2
+   December*: `roster` asks `can_target`, the one gate, and `attack` reads the roster's `all_in` for
+   `boss_fight`, so the boss's fight is the roster's word (`next_fight_is_boss` already read it).
+   Left: the field's `is_boss` guards, each a rule of its own (the boss never walks, hunts or pushes),
+   and the boss's survivors' path beside the members' (a pass over `apply_skirmish_result`).
 8. **The quick campaign's copies.** `quick_run.gd:472-480` is `campaign.gd:580-590` (`draw_boss`),
    `:487-504` is `:596-614` (`finale_line`), `:238-270` mirrors `:822-858` (the upgrade's four),
    `:757-762` repeats `:231-236`; `campaign.gd:394-395` repeats `battle.gd:1527-1528` outside
@@ -327,7 +332,12 @@ finding alone leaves the habit to grow the next one.
    (`:755-758, 696`); the dead special cases on `c.capital` (`:346, 441, 447`); `_end_turn`
    before the fresh wrecks' `shop` with no comment (`:462-479`); `_open_rifts` opening rifts the
    finale makes moot (`:768-785`); `campaign_from_dict` running a whole `_init` and overwriting it
-   (`save.gd:945`); `_string_keys` and `_int_keys` one function (`save.gd:113-124`).
+   (`save.gd:945`); `_string_keys` and `_int_keys` one function (`save.gd:113-124`). *Built in
+   part, 2 December*: `first_battle_pending()` names the empty history; the capital falls by `_fall`;
+   `_int_keys` is gone (`_string_keys` was the same function). Left: the `c.capital` cases (two are
+   live, the finale's; one guards a case the capital's rift cannot make, by its `final` false), the
+   turn's end before the fresh wrecks' shop (a comment), `_open_rifts` under a due finale, and
+   `campaign_from_dict`'s `_init`: each a reading, not a structure.
 10. **Three tie-break schemes** for "a draw from the turn and the pack" (`battlefield.gd:1234,
     1239, 1478, 941`; `rules.md:2065, 2138`).
 
