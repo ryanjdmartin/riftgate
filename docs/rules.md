@@ -2114,7 +2114,10 @@ a stat.
   and the bar's name; the whole wall is the target, so no line plugs it.
 - **Hunters** (the packs whose composition hunts) lock one machine when they appear, by its caveat (nearest, flimsiest, sturdiest or slowest; never
   the Prairie Dog, never a machine another hunter already hunts), keep it while it stands, and
-  walk to stand beside it; a hunter that finds every machine hunted pushes for the wall
+  walk to stand beside it. A hunter whose prey falls holds its ground through the enemy turn of
+  the round it fell in, turns on a new machine as the next turn opens (declared then) and walks
+  the turn after, as a hunter fresh from the rift does, so a squad is never wrecked and advanced
+  on in one round. A hunter that finds every machine hunted pushes for the wall
   as a pusher does until one is free, and turns on it then (the log says so). One hunter a
   machine, so a machine is never caught twice at once. The machine a
   hunter comes for wears a tag by it, a plate a hunter with the hunter's picture and a target,
@@ -2163,14 +2166,15 @@ a stat.
   the same tier; a tier with none takes the highest under it.
 - **Rift Pressure** fills at the ramp's beat (3 turns, 2 from Convergence 8; +1 each enemy turn,
   never inside a fight), a turn short of its peak as the battle opens. When it fills it resets and peaks: the rift
-  and every tear open before this peak send their packs (The tide, below); the tears' row steps a row toward the gate (as far as four rows short of
-  the row before the wall, so no tear opens beside it; it starts a row for every five of the
-  field's depth and one more, row 4 at twelve deep, 5 at sixteen, and is drawn nowhere); the
-  ramp's count of tears (one; two from Convergence 8)
-  open on that row, each
-  on a free land hex with no unit on it, no machine beside it and a way to the wall from it,
-  the farthest from the rift
-  and the other tears, so the mouths spread across the width; and the interval shortens by the
+  and every tear open before this peak send their packs (The tide, below); the ramp's count of
+  tears (one; two from Convergence 8) open on the tears' row (on the row before or after it
+  when that row has no hex that fits), each on a free land hex with no
+  unit on it, no machine beside it and a way to the wall from it, the farthest from the rift and
+  the other tears, so the mouths spread across the width; the row then steps a row toward the
+  gate for the next peak's tears (it starts a row for every five of the field's depth and one
+  more, counted from the rift's end, row 4 at twelve deep, 5 at sixteen, so the first tears open
+  there; it stops four rows short of the row before the wall, so no tear opens beside it; it is
+  drawn nowhere); and the interval shortens by the
   ramp's step (zero today, never below 1). At the Rupture the beat halves once, never below
   one; nothing re-seals. A tear opens a peak before it first sends, so where
   the next flood comes from is known an interval ahead; tears stay open and never close. A
@@ -2221,7 +2225,8 @@ a stat.
 - **Caches** (the field's loot; `content/loot.json`): the field holds its caches from the first
   turn, so many seeded with the map, one in each of as many bands along the wall, in the rows
   from the third past the rift's to the second short of the apron (never that close to the
-  wall), on open ground with no unit on it and none beside another; each a kind (a Derelict, a
+  wall), on any ground a walker can cross (a wade as much as the open, never a wall hex), with
+  no unit on it and none beside another; each a kind (a Derelict, a
   Carcass, a Relic: working names) by its weight at its depth, the better kinds likelier the
   farther from the wall it lies: lesser loot near and safe, better far and under the tide. The
   seam does nothing to a cache. A machine standing on a cache as the player's turn ends, or as
@@ -2273,7 +2278,9 @@ a stat.
   may come again in a later battle, never twice in one; a run never repeats a boss. Every elite
   stands at the battle's tier as a boss does, its HP and attack the tier's, the other members of
   its composition at their own. The last Fracture is the Rupture:
-  the boss's seal breaks, and nothing else breaks it. A field cleared with the seal standing
+  the boss's seal breaks, and nothing else breaks it. A battle whose opening and tide count no
+  pack sizes no Rupture, and its boss stands unsealed from the first turn (no pack is sent
+  such a battle in the game; the rule is said so the edge is one). A field cleared with the seal standing
   earns nothing by itself: it is the squad's breathing room, to reposition or fetch a cache,
   until the next peak comes on its beat. Rift Pressure keeps
   running after. A Fracture brings no prize (not built). The rift's shell is a wall along the

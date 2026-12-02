@@ -185,14 +185,12 @@ static func fight_numbers(b: Battle) -> Dictionary:
 	return out
 
 
-## The enemy on the field as a count, and what the enemy's turn will do to the gate.
+## The packs on the field as a count (no count of what they hold: a pack's formation says it,
+## the fights-picked row; the HOSTILES total went on 2 December, Ryan: "Both go"), and what the
+## enemy's turn will do to the gate.
 func _field_lines() -> Array:
 	var packs := battle.field.packs()
-	var foes := 0
-	for p in packs:
-		foes += p.strength
-	# The register is military (Ryan, 29 September): hostiles, not foes.
-	var lines: Array = [["PACKS %02d // %d HOSTILES" % [packs.size(), foes], Color(Palette.HUD, 0.75)]]
+	var lines: Array = [["PACKS %02d" % packs.size(), Color(Palette.HUD, 0.75)]]
 	if battle.state == Battle.State.PLAN:
 		if not battle.forced.is_empty():
 			lines.append(["CAUGHT // %d FIGHT%s FIRST" % [battle.forced.size(), "" if battle.forced.size() == 1 else "S"], Color(Palette.ENEMY, 0.9)])

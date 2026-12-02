@@ -50,7 +50,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1656 tests, 414,091 checks, green on 4.8-beta4 (2 December, the Giant Sloth). Read the checks' count,
+- Tests: 1661 tests, 414,138 checks, green on 4.8-beta4 (2 December, the audit's fixes beside the Giant Sloth). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR
   in every log is the runner's own test, raised on purpose. About four minutes in a cloud session,
   at times past the 400-second watchdog; words after `--` run only the files whose names hold one.
@@ -163,8 +163,16 @@ play line in the to-do's Ryan list.
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS, CHIPS (the chip's forms until Ryan picks) and COLOURS (`ColourTuner`: he
   tunes there and sends its COPY text). The battle screen audit (`docs/battle_screen_audit.md`, 1
-  December) is written and nothing of it built: its five bugs first, eleven questions for him,
-  then its structure passes.
+  December) carries Ryan's answers of 2 December under its eleven questions, and his calls are
+  built where they were engine or rule: the engage light asks the engine which packs may be fought,
+  the inspected pack's segments and the board's HOSTILES total are gone, a wreck sits on its hex's
+  centre, a cache lies on any ground a walker crosses, the first tears open on the tears' start
+  row and the row steps after, and a hunter whose prey falls holds a turn and turns on a machine
+  as the next opens ("getting wrecked, and getting advanced on in the same round ... is a double
+  punishment"). What his answers ask of the screens is the to-do's Map and screens (the chip as
+  pips, the refusal's flash, the wipe as a loss display, the wall strikes made plain, the meters
+  animated, wrecks selectable, the selector marks' pulse, the hex's picture in the panel); then
+  the audit's remaining bugs and its structure passes.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
   a screen shows is a template (`content/templates.json`, read through `sim/templates.gd`) or the
   vocabulary's (a status's and a reach's name through `Effects.status_name` and

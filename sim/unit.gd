@@ -94,7 +94,12 @@ var composition: String = ""       # the composition it emerged as (content's id
 var composition_size: String = ""  # its size: patrol, formation, elite or escort (ContentDB.COMPOSITION_SIZES); "" for a one-type pack
 var behaviour: String = "push"   # push: walks toward the gate; hunt: walks toward one machine, its prey (bible section 5), when its composition says so (`hunts`; Battlefield.pack_of)
 var hunts: String = "nearest"    # a hunter's caveat: nearest, weakest, strongest or slowest
-var prey: int = 0                # a hunter's locked machine, by unit id; 0 until it has picked one
+var prey: int = 0                # a hunter's locked machine, by unit id; 0 until it has picked one; PREY_FELL for the round its prey fell in
+## A hunter's prey for the rest of the round its prey fell in (Battlefield.pick_prey): it holds its
+## ground through that enemy turn and picks again as the next turn opens, a fresh hunter's cadence
+## (Ryan, 2 December: "getting wrecked, and getting advanced on in the same round ... is a double
+## punishment"). Saved as the id is, so no save form changes.
+const PREY_FELL := -1
 var layout: Array = []           # a dealt composition's grid, eight cells (the front rank's four, then the back's), each a foe id or "" (the long wall brief, section 6; ContentDB.resolve_layout); [] for none
 var squad: int = 3               # the threat rating, the machines the pack is intended for, 1 to 4 (the long wall brief 3.7; ContentDB.squad_of)
 var full_strength: int = 0       # the heads it took the field with (Battlefield.add_unit; a boss unit's commanders counted), what its strike at the wall is scaled against once a fight has worn it (Battlefield.strike_of); 0 until it is fielded
