@@ -1904,6 +1904,14 @@ A_KEYS = {"inst": "lead", "octave": 1, "hold": 0.9}
 A_KEYS_GAIN = 0.509         # each of its three notes, root, fifth and octave; 0.0 dB each way: at 0.5 it sat 0.1 dB under them in full, 0.2 on a phone
 A_LOW_TWO = 1.307           # each of the two basses, on the low Omnific's gain; 0.1 dB each way: at its own the pair sat 2.3 dB under the two basses it replaces in full, 2.4 on a phone
 X_ROOT = 1.148              # the root alone in X, on the power chords' gain there; 0.1 dB each way: at their gain it sat 1.2 dB under them in full, 1.1 on a phone
+# Two more of A's rows (Ryan, 2 December, on round twenty-nine's set: "Can I hear finger bass chords, and a version where
+# there's low root and low 4th?"): the upper part's power chords on the finger bass, the lifts' fingers into the modern
+# drive, root and fifth on two strings into the one amp as the Omnific's are, at the upper bass's octave over the low
+# Omnific's roots; and the low line on two basses as with the fifth, the second bass on the fourth over the root, a
+# perfect fourth throughout as round seventeen's upper fourth was (over F that is B-flat, off the key). Each meets what
+# it replaces halfway between a phone and full.
+A_FINGER_CHORDS = 0.698     # 1.3 dB each way: at 0.4 it sat 3.5 dB under the Omnific's power chords in full, 6.1 on a phone
+A_LOW_FOURTH = 1.333        # each of the two basses, on the low Omnific's gain; 0.1 dB each way: at the fifth's 1.307 the pair sat 0.1 dB under the two basses it replaces in full, 0.3 on a phone
 
 
 def round29(keys_db=M_KEYS_29):
@@ -1916,9 +1924,10 @@ def a_upper(name="chords", base=None):
     """The battle half (round twenty-nine's unless `base` is given) with A's upper bass, the Omnific's power chords over
     the low roots in its back half, and the low Omnific under them, each on a voice of its own: as they are ("chords");
     the upper bass on one string at its octave, the root ("octave") or the fifth ("fifth"), round seventeen's voices
-    (AN_VOICES) on the dirtier drive as the power chords are; a voice's power chords in its place, the rhythm guitar's
-    ("guitar"), the lead guitar's ("lead_guitar") or the keys lead's ("keys"); or the upper bass out and the low
-    Omnific on the power chords, one bass on both strings ("low") or a second bass on the fifth ("low2")."""
+    (AN_VOICES) on the dirtier drive as the power chords are; a voice's power chords in its place, the finger bass's
+    ("fingers"), the rhythm guitar's ("guitar"), the lead guitar's ("lead_guitar") or the keys lead's ("keys"); or the
+    upper bass out and the low Omnific on the power chords, one bass on both strings ("low"), or a second bass on the
+    fifth ("low2") or the fourth ("low4")."""
     base = base or round29()
 
     def edit(call):
@@ -1934,6 +1943,8 @@ def a_upper(name="chords", base=None):
             upper.update({key: dict(w) if isinstance(w, dict) else w for key, w in voice.items()},
                          gain=round(gain * DIRTY_LEVEL, 4), pat={"A": shifted(line, k)})
             upper["params"]["amp"] = "dirty"
+        elif name == "fingers":
+            upper.update(params={"preset": "finger", "amp": "modern", "fifth": True}, gain=A_FINGER_CHORDS)
         elif name == "guitar":
             upper.update({key: dict(w) if isinstance(w, dict) else w for key, w in A_GUITAR.items()}, gain=A_GUITAR_GAIN)
         elif name in ("lead_guitar", "keys"):
@@ -1946,28 +1957,34 @@ def a_upper(name="chords", base=None):
         elif name == "low":
             upper["pat"] = {}
             low.update(params=dict(low["params"], fifth=True), gain=round(low["gain"] * A_LOW_CHORDS, 4))
-        elif name == "low2":
+        elif name in ("low2", "low4"):
+            k, factor = (7, A_LOW_TWO) if name == "low2" else (5, A_LOW_FOURTH)
             upper["pat"] = {}
-            low["gain"] = round(low["gain"] * A_LOW_TWO, 4)
-            call["voices"].append(dict(low, params=dict(low["params"]), pat={"A": shifted(low["pat"]["A"], 7)}))
+            low["gain"] = round(low["gain"] * factor, 4)
+            call["voices"].append(dict(low, params=dict(low["params"]), pat={"A": shifted(low["pat"]["A"], k)}))
     return edit
 
 
-def x_root(name="chords"):
+def x_root(name="chords", keys=True):
     """Round twenty-nine's battle half with X's upper bass, the Omnific's power chords there 3 dB down, on a voice of its
     own, M's staying where they are: as they are ("chords"), or on the root alone ("octave"), one string at their octave,
-    AN_VOICES' root on the dirtier drive, met halfway with them (X_ROOT)."""
+    AN_VOICES' root on the dirtier drive, met halfway with them (X_ROOT). Without `keys` the keys lead is off X's riff
+    (Ryan, 2 December: "Can I hear X with the single Omnific line like the variant, but without the keys we added on the
+    riff?"), still on M's line, the keys' descending chords from bar 5 as they are."""
     base = round29()
 
     def edit(call):
         base(call)
         moved_off(call, lambda v: is_power(v) and "X" in heard(v), "the Omnific's power chords in X", ("X",), 0.0)
+        upper = call["voices"][-1]
         if name == "octave":
-            upper = call["voices"][-1]
             voice, _k, _gain = AN_VOICES["octave"]
             upper.update({key: dict(w) if isinstance(w, dict) else w for key, w in voice.items()},
                          gain=round(upper["gain"] * X_ROOT, 4))
             upper["params"]["amp"] = "dirty"
+        if not keys:
+            del the_one(call, lambda v: v["inst"] == "lead" and v.get("octave") == 2 and {"M", "X"} <= heard(v),
+                        "the keys lead on M's line and X's riff")["pat"]["X"]
     return edit
 
 
@@ -1978,18 +1995,21 @@ map_settled28 = map_edits(map_picks, map_calm_bell, map_lead("C", "tine"), map_l
 FORM_A = "AAAAAAAAAAAAAAAAB"   # the riff's sixteen bars and the turn
 SETS = [
     {"id": "ha", "half": "battle", "title": "A's upper part", "form": FORM_A,
-     "note": "The riff's sixteen bars and the turn, the low bass on the roots under each row's upper part (Ryan, 2 December: \"Do we have another voice to try? For the low line version, can we do two voices on low root and low fifth instead of one voice on chords?\"). The upper part comes in at bar nine, 0:18; B's hit stays the bass's power chord in every row. Switch rows anywhere: each carries on from the same beat.", "rows": [
-        ("ha0", "Bass power chords", "The upper bass on the root and its fifth, as A has it (the full pair's).", a_upper("chords")),
-        ("ha1", "The root alone", "The upper bass on the root, an octave over the low bass.", a_upper("octave")),
-        ("ha2", "The fifth alone", "The upper bass on the fifth over the root.", a_upper("fifth")),
-        ("ha3", "Lead guitar power chords", "The lead guitar's power chords on the upper bass's line, three strings into its own high gain and cabinet, the voice tried on X's riff in round twenty-two.", a_upper("lead_guitar")),
-        ("ha4", "Keys power chords", "The keys lead's power chords on the upper bass's line, as N plays them.", a_upper("keys")),
-        ("ha5", "The low line on two basses", "The upper bass out, the low bass on the root and a second low bass on the fifth, each into its own amp.", a_upper("low2")),
+     "note": "The riff's sixteen bars and the turn, the low bass on the roots under each row's upper part (Ryan, 2 December: \"Do we have another voice to try?\", then \"Can I hear finger bass chords, and a version where there's low root and low 4th?\"). The upper part comes in at bar nine, 0:18; B's hit stays the bass's power chord in every row. Switch rows anywhere: each carries on from the same beat.", "rows": [
+        ("ha0", "Bass power chords", "The upper bass, the Omnific, on the root and its fifth, as A has it (the full pair's).", a_upper("chords")),
+        ("ha1", "Finger bass power chords", "The finger bass in the Omnific's place, the lifts' fingers into the modern drive, on the root and its fifth.", a_upper("fingers")),
+        ("ha2", "The root alone", "The upper bass on the root, an octave over the low bass.", a_upper("octave")),
+        ("ha3", "The fifth alone", "The upper bass on the fifth over the root.", a_upper("fifth")),
+        ("ha4", "Lead guitar power chords", "The lead guitar's power chords on the upper bass's line, three strings into its own high gain and cabinet, the voice tried on X's riff in round twenty-two.", a_upper("lead_guitar")),
+        ("ha5", "Keys power chords", "The keys lead's power chords on the upper bass's line, as N plays them.", a_upper("keys")),
+        ("ha6", "Low root and low fifth", "The upper bass out, the low bass on the root and a second low bass on the fifth, each into its own amp.", a_upper("low2")),
+        ("ha7", "Low root and low fourth", "The upper bass out, the low bass on the root and a second low bass on the fourth above it, each into its own amp.", a_upper("low4")),
     ]},
     {"id": "hx", "half": "battle", "title": "X's upper bass", "form": FORM_X,
-     "note": "The bar down into the seven and the seven, the keys lead 6 dB up as the pair has it (Ryan, 2 December: \"lock keys 6db up for the whole section, and id like to hear it with the omnific chords changed to just the root\"). M keeps the Omnific's power chords in both rows. Switch rows anywhere: each carries on from the same beat.", "rows": [
+     "note": "The bar down into the seven and the seven, the keys lead 6 dB up as the pair has it (Ryan, 2 December: \"lock keys 6db up for the whole section, and id like to hear it with the omnific chords changed to just the root\", then \"Can I hear X with the single Omnific line like the variant, but without the keys we added on the riff?\"). M keeps the Omnific's power chords in every row. Switch rows anywhere: each carries on from the same beat.", "rows": [
         ("hx0", "Power chords", "The Omnific's power chords on X's riff over the low bass, 3 dB down (the full pair's).", x_root("chords")),
         ("hx1", "The root alone", "The upper Omnific on the riff's root alone, one string where the power chords were, as far down.", x_root("octave")),
+        ("hx2", "The root alone, no keys on the riff", "As the root alone, with the keys lead off X's riff: it still plays M's line, and the keys' descending chords from bar 5 stay.", x_root("octave", keys=False)),
     ]},
 ]
 PAIR = {"id": "hold_the_line_r29", "title": "Hold The Line, round twenty-nine"}
