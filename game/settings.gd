@@ -37,6 +37,7 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
+	"chip_roles": "today",   # CHIP_ROLES: a debug build's trial of the chips coloured by role (UnitView.chip_role_look)
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -58,6 +59,12 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
+## A debug build's trial of the chips coloured by what each is for (Ryan, 2 December: a standard colour
+## for Buff, Debuff, Ability, Intent and Danger in place of the wedges): today's chips, the whole chip
+## in its role's colour, a solid tile in it, or its frame alone (UnitView.chip_role_look);
+## RIFTGATE_CHIP_ROLES=<one> forces one for a run.
+const CHIP_ROLES := ["today", "glyph", "fill", "edge"]
+const CHIP_ROLE_LABELS := {"today": "TODAY", "glyph": "WHOLE", "fill": "FILLED", "edge": "FRAME"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}
 ## Five dials left this page on 23 November with their questions, each as built (Ryan: "We can
 ## lock in the rank and file setting as 4, heat as built, top basic as built, and overheat at x1.

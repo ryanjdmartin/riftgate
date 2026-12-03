@@ -52,8 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1688 tests, 415,069 checks, green on 4.8-beta4 (2 December, the Sprites' stack and the
-  rows laid for every glass). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1690 tests, 415,110 checks, green on 4.8-beta4 (2 December, the chip roles' trial). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -174,7 +173,10 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
+  tunes there and sends its COPY text), and COLOURS a trial of the chips coloured by what each is
+  for (2 December: `UnitView.chip_role_look`, Palette's five `ROLE_` colours and three presets; a
+  warning row carries `danger`, a rider what it lays), his to judge (the to-do); every other build
+  draws today's chips. The battle screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -350,6 +352,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
+- The chip role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 2, 2 December):
+  stills of one moment drawn by the game at his phone's size, today's beside the three looks under
+  each preset. Its source was a session's scratch: a version 2 is rendered again from the game
+  (`RIFTGATE_CHIP_ROLES=<look>` and a preset laid). It retires once he picks.
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

@@ -65,10 +65,40 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 	# presets, the enemy's four violets and the meanings, and nothing that draws nothing (the
 	# weapons' flares carry no meaning in play and are never tuned: Ryan, 2 November). The White
 	# Rhino's field joined the meanings on 30 November: its tether says which Sprite is held by which Frame.
+	# The chip roles' five joined on 2 December, a trial of a chip coloured by what it is for (Ryan: "if
+	# we had a standard colour for Buff, Debuff, Ability, Intent, and Danger").
 	var keys: Array = []
 	for s in ColourTuner.SLOTS:
 		keys.append(str(s[0]))
-	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS"], "the page's rows")
+	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS",
+		"ROLE_BUFF", "ROLE_DEBUFF", "ROLE_ABILITY", "ROLE_INTENT", "ROLE_DANGER"], "the page's rows")
+
+
+## The chip roles' trial (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
+## colour"): a preset lays its five at once and reads as laid, and the page shows the look's four and
+## the presets over the five swatches.
+func test_a_chip_role_preset_lays_its_five_and_the_page_shows_them() -> void:
+	ColourTuner.reset_all(false)
+	var b: Dictionary = ColourTuner.ROLE_PRESETS["b"]
+	ColourTuner.lay(b, false)
+	for k in b.keys():
+		assert_eq(ColourTuner.value(str(k)), Color(str(b[k])), "the preset lays %s" % k)
+	assert_true(ColourTuner.laid(b), "and reads as laid")
+	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["a"]), "another does not")
+	ColourTuner.reset_all(false)
+	assert_eq(Palette.ROLE_BUFF, ColourTuner.defaults()["ROLE_BUFF"], "RESET ALL takes them back")
+	var menu := PauseMenu.new()
+	menu._show_page("colours")
+	var labels: Array = []
+	var nodes: Array = [menu._list]
+	while not nodes.is_empty():
+		var n: Node = nodes.pop_back()
+		if n is HudButton:
+			labels.append(str(n.text))
+		nodes.append_array(n.get_children())
+	for want in ["TODAY", "WHOLE", "FILLED", "FRAME", "A", "B", "C"]:
+		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
+	menu.free()
 
 
 func test_a_headless_run_keeps_no_picks() -> void:

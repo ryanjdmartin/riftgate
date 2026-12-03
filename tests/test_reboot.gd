@@ -559,6 +559,8 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
 	assert_true(chips.has("Debuff, Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
+	var burn := s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "heat" and str(r[4]) == "preview")
+	assert_true(burn.size() == 1 and burn[0].size() > 5 and str(burn[0][5]) == "danger", "the burn it will take is a warning, by what it is for (the chip roles' Danger)")
 	assert_true(s._do_reboot(0), "its die dropped on REBOOT, the machine reboots")
 	assert_true(ms.rebooting, "its turn given")
 	assert_eq(m.shield, 0, "its shield down at once")

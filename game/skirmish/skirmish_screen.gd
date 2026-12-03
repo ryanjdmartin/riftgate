@@ -1823,7 +1823,7 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
 		if Foe.exposes(foe.action) and Terms.has("expose"):
-			out.append([Terms.glyph("expose"), "", Terms.colour("expose")])
+			out.append([Terms.glyph("expose"), "", Terms.colour("expose"), rider_what("expose")])
 		out.append_array(_step_marks(foe.action, out, idle))
 		return out
 	# What the blow does before it lands (18 November: the Pilgrim's knife purges first) wears
@@ -1833,9 +1833,17 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 		var id := str(k)
 		if not Terms.has(id) or Terms.glyph(id).is_empty() or inert.has(id):
 			continue   # a rider that will lay nothing this round wears no mark (`inert`: a blow's Expose while a machine stands Exposed)
-		out.append([Terms.glyph(id), str(foe.rider(foe.action, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id)])
+		out.append([Terms.glyph(id), str(foe.rider(foe.action, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id), rider_what(id)])
 	out.append_array(_step_marks(foe.action, out, idle))
 	return out
+
+
+## What a rider's mark stands for, as a debug build's chip-role look colours it (UnitView.role_colour):
+## a buff or an ability where its term's status is one (a Sprite's own fade, a take), else a debuff,
+## what a blow lays on its Frame.
+static func rider_what(term: String) -> String:
+	var k := Effects.status_kind(Terms.engine_status(term))
+	return k if k == "buff" or k == "ability" else "debuff"
 
 
 ## The marks of what a move does also (16 November: a move is a short list of steps), beside
@@ -1854,7 +1862,7 @@ static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list
 			continue
 		seen.append(Terms.glyph(term))
 		var n := int(st.get("value", 0))
-		out.append([Terms.glyph(term), str(n) if n > 0 and ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"].has(str(st.get("effect", ""))) else "", Terms.colour(term)])
+		out.append([Terms.glyph(term), str(n) if n > 0 and ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"].has(str(st.get("effect", ""))) else "", Terms.colour(term), rider_what(term)])
 	return out
 
 
@@ -2003,7 +2011,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 	elif foe.alive() and returns == "splits":
 		rows.append(["splits", "", Templates.say("preview.splits"), _foe_chip_colour("risen"), "preview"])
 	elif foe.alive() and not fate.is_empty() and not bool(fate.get("alive", true)):
-		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview"])
+		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview", "danger"])
 	if foe.ablate_stacks() > 0:
 		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
@@ -2526,11 +2534,11 @@ func _mech_status_rows(i: int) -> Array:
 		if int(fc["overheat"]) > 0:
 			# The heat burns as the turn ends, so there is still time to vent.
 			var burn := int(fc["burn"])   # the hull the excess burns: one a point, but under the overheat's trial
-			rows.append(["heat", "-%d" % burn, Templates.say("preview.burn", {"n": burn}), Palette.HEAT, "preview"])
+			rows.append(["heat", "-%d" % burn, Templates.say("preview.burn", {"n": burn}), Palette.HEAT, "preview", "danger"])
 		if bool(fc["destroyed"]):
-			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview"])
+			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview", "danger"])
 		elif bool(fc["component_risk"]):
-			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview"])
+			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview", "danger"])
 		# The shield-break chip went on 26 October (Ryan: "It's clutter, the bar previews are more
 		# than enough"). Every status the round will land on it (Ryan, 26 October: "All incoming
 		# chips should appear as pulsing opacity versions") is joined in by _mech_rows, beside the

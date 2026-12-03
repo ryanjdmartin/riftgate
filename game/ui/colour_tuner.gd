@@ -6,8 +6,8 @@ extends RefCounted
 ## set from the pause menu's COLOURS page and kept in user://settings.cfg, so a pick survives a
 ## restart and can be judged on the phone. Only what is still in play (Ryan, the same evening:
 ## "Make sure the colours tab is simplified to only what we need"): the enemy's four violets, the
-## meanings and the presets; white, the neutrals and the plaque's look are settled and out of
-## it. Only a debug build with a screen reads the saved picks; every other build, and every
+## meanings, the presets and the chip roles' trial (2 December); white, the neutrals and the
+## plaque's look are settled and out of it. Only a debug build with a screen reads the saved picks; every other build, and every
 ## headless run (tests, tools), draws the scripts' defaults.
 
 const SECTION := "colours"
@@ -32,7 +32,22 @@ const SLOTS := [
 	["GAIN", "MEANINGS", PALETTE, "GAIN", "A number moved in its unit's favour"],
 	["FIELD", "MEANINGS", PALETTE, "FIELD", "The White Rhino's field: the tether from its emitter to the Sprite it holds, on its dark edge"],
 	["LIGHTS", "MEANINGS", PALETTE, "LIGHTS", "The Giant Sloth's lights over the slots its burst lands on, on their dark edge"],
+	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff's chip, under a look other than TODAY"],
+	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff's chip, and what an intent's riders lay on a Frame"],
+	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability's chip"],
+	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate"],
+	["ROLE_DANGER", "CHIP ROLES", PALETTE, "ROLE_DANGER", "A warning: a kill, a wreck, a burn from heat, a component at risk"],
 ]
+
+## The COLOURS page's sets for the chip roles, each laying the five at once (session picks for Ryan
+## to judge, 2 December: "I will be the judge of colour"; none a red or an orange, heat's red staying
+## heat's; "Don't rule out greyscale shades as colour options"): A brights, B greys for what a unit
+## wears, C the brights turned round with a white warning.
+const ROLE_PRESETS := {
+	"a": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "ff40e0", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff", "ROLE_DANGER": "fff200"},
+	"b": {"ROLE_BUFF": "ffffff", "ROLE_DEBUFF": "7a7a7a", "ROLE_ABILITY": "b0b0b0", "ROLE_INTENT": "c8a4ff", "ROLE_DANGER": "ff40e0"},
+	"c": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "fff200", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff", "ROLE_DANGER": "ffffff"},
+}
 
 static var _defaults := {}    # key -> Color, as the scripts declare them
 static var _picks := {}       # key -> Color, the tuner's settings
@@ -101,6 +116,22 @@ static func set_colour(key: String, c: Color, save := true) -> void:
 	apply()
 	if save:
 		_save()
+
+
+## Several picks at once (a chip-role preset), saved once.
+static func lay(picks: Dictionary, save := true) -> void:
+	defaults()
+	for k in picks.keys():
+		if not slot(str(k)).is_empty():
+			_picks[str(k)] = Color(Color(str(picks[k])), 1.0)
+	apply()
+	if save:
+		_save()
+
+
+## Whether every pick of `picks` stands as it lays it (its preset's button filled).
+static func laid(picks: Dictionary) -> bool:
+	return picks.keys().all(func(k) -> bool: return value(str(k)).to_html(false) == Color(str(picks[k])).to_html(false))
 
 
 static func reset(key: String, save := true) -> void:
