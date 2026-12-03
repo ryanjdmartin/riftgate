@@ -229,8 +229,7 @@ play line in the to-do's Ryan list.
   `impact`, a form's own death its own), a flyer's or a hover's fall timed to land with its pose
   (`MechView3D.lose`), the Lammergeier slower, a death of its own for the Puffin, and the Giant
   Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1` loses a team
-  in turn. The Mole's, his one tweak ("It needs a burrowed death animation so it doesnt pop out,
-  and the unburrowed death animation doesnt really do much"), is reworked and waits on his read:
+  in turn. The Mole's two, reworked on his one tweak, passed on 3 December ("they look good"):
   out of the burrow its nose drops into the dirt, the tail thrown up and slammed down at four
   times the landing, and burrowed it dies in the ground (a death's `buried`: no floor holds it,
   so it settles deeper and lands no hop).
