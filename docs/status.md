@@ -177,7 +177,7 @@ play line in the to-do's Ryan list.
   settings hold TRIALS and COLOURS (`ColourTuner`: he
   tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, nor a machine
   lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
-  scan band sweeps less often and the faint scanlines are sparser, and the feed's events and the
+  scan band sweeps less often, and the feed's events and the
   ground tear come a little less often (his minor things of that day; the to-do's judge line).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
