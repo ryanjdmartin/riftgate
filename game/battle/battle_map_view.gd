@@ -184,6 +184,7 @@ func set_field(f: Battlefield) -> void:
 		mat.set_shader_parameter("grad_axis", Bleed.axis())
 		_composite.material = mat
 		_mix.add_child(_composite)
+		_build_portraits()
 		if covered:
 			_render_views(false)
 	queue_redraw()
@@ -2476,7 +2477,7 @@ func _hunter_chip(sq: Unit, prey: Unit) -> void:
 
 ## A machine's small picture for a chip: its own model, fitted as it is, seen from the front and
 ## rendered into a little viewport of its own while something draws it; null headless and for a
-## machine with no model.
+## machine with no model. Made as the battle opens (_build_portraits).
 var _portraits: Dictionary = {}   # machine id -> its MechView3D, or null
 var _portrait_due: Dictionary = {}   # machine id -> the frame its portrait goes back to rendering only while drawn
 
@@ -2500,8 +2501,24 @@ func portrait_of(u: Unit) -> Texture2D:
 	var v: MechView3D = _portraits[u.id]
 	if v != null and not covered:
 		v.set_update(SubViewport.UPDATE_ALWAYS)
+		v.process_mode = Node.PROCESS_MODE_INHERIT   # made ahead, it held still until now (_build_portraits)
 		_portrait_due[u.id] = Engine.get_process_frames() + 2
 	return v.texture if v != null else null
+
+
+## Every machine's portrait and every wreck's, made with the map as the battle opens, so a
+## portrait's first showing (an off-screen tag, the readout's picture, a hunter's chip) never
+## stalls play: one takes 125 to 520 ms to build on the desk (its model instanced, welded, rigged,
+## kitted and framed), and the three made in one frame as the first pan put the squad past the
+## edge held the Pixel's frame for 637 ms (3 December). Each renders its first two frames now, and
+## from then on only while something draws it; it holds still until it is first asked for, its rig
+## ticking from then on, so a battle's frames cost what they did before it was made.
+func _build_portraits() -> void:
+	for u in field.mechs() + field.wrecks:
+		portrait_of(u)
+		var v: MechView3D = _portraits.get(u.id, null)
+		if v != null:
+			v.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## The portraits asked for two frames ago, back to rendering only while drawn (portrait_of).

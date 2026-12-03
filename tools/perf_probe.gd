@@ -1,23 +1,26 @@
 extends SceneTree
 
-## Measures a screen's per-frame cost on this machine: frame time and draw calls, over a run
-## of frames, printed as a table. The battle screen at zoom 1 and at full zoom (the default),
-## or the skirmish screen alone (`-- skirmish`). After those two, the battle at full zoom while
-## a finger drags it a few pixels a frame back and forth, through the map's own input (23
-## November: the map's frame rate fell as it panned). Then the first machine in hand, its reach
-## drawn, at both zooms; let go again, its readout's picture gone; then a fight open over the map,
-## as the game has one. Each row splits the frame by the debug frame log (PerfLog): the process
-## step, the rendering and the rest, then the map's draw pass and its 3D map's tick, and each
-## group of views rendered on the CPU. It also gives the 3D views' own draw calls: the map's world
-## and its machines' layer, or each machine's view (a portrait's being its last render's: the
-## frame's total says whether it drew). The machines are welded at load; RIFTGATE_WELD=off counts
-## them as authored. Needs a window; run without vsync so the frame time is the work, not the
-## refresh, and on the phone's renderer.
+## Measures a screen's per-frame cost on this machine: frame time and draw calls, over a run of
+## frames, printed as a table, after how long the screen took to open. The battle screen at zoom
+## 1 and at full zoom (the default), or the skirmish screen alone (`-- skirmish`). After those
+## two, the battle at full zoom while a finger drags it a few pixels a frame back and forth,
+## through the map's own input (23 November: the map's frame rate fell as it panned). Then the
+## first machine in hand, its reach drawn, at both zooms; let go again, its readout's picture
+## gone; the rift's end in view with the squad past the edge, their off-screen tags up; then a
+## fight open over the map, as the game has one. Each row gives the longest frame while its pose
+## settled (a pose that builds something, a portrait or a fight, stalls there) and splits the
+## frame by the debug frame log (PerfLog): the process step, the rendering and the rest, then
+## the map's draw pass and its 3D map's tick, and each group of views rendered on the CPU. It
+## also gives the 3D views' own draw calls: the map's world and its machines' layer, or each
+## machine's view (a portrait's being its last render's: the frame's total says whether it
+## drew). The machines are welded at load; RIFTGATE_WELD=off counts them as authored. Needs a
+## window; run without vsync so the frame time is the work, not the refresh, and on the phone's
+## renderer.
 ##   godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd [-- skirmish]
 
 const WARMUP := 1.0   # seconds a pose settles before it is measured
 const RUN := 180
-const PHASES := ["zoom 1.0", "zoom 2.6", "panning", "in hand 1.0", "in hand 2.6", "let go", "fight open"]
+const PHASES := ["zoom 1.0", "zoom 2.6", "panning", "in hand 1.0", "in hand 2.6", "let go", "tags up", "fight open"]
 
 var _vp: SubViewport
 var _screen: Node
@@ -26,6 +29,8 @@ var _frames := 0
 var _phase := 0
 var _since := 0.0
 var _t0 := 0
+var _settle_worst := 0.0   # ms: the longest frame while the pose settled
+var _opened := 0           # usec: when the screen went in, until its first frame (the opening, printed with the first row)
 var _log: PerfLog
 var _measuring := false
 var _finger := Vector2.ZERO      # the drag's point on the map, in its own pixels
@@ -42,6 +47,7 @@ func _init() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(_vp)
 	var scene: PackedScene = load("res://game/skirmish/skirmish_screen.tscn" if _skirmish else "res://game/battle/battle_screen.tscn")
+	_opened = Time.get_ticks_usec()
 	_screen = scene.instantiate()
 	_vp.add_child(_screen)
 	process_frame.connect(_tick)
@@ -49,8 +55,13 @@ func _init() -> void:
 
 func _tick() -> void:
 	var now := Time.get_ticks_usec()
+	if _opened > 0:
+		print("opening      %.1f ms, the screen made and set up to its first frame" % ((now - _opened) / 1000.0))
+		_opened = 0
 	if not _measuring:
-		_since += (now - _t0) / 1e6 if _t0 > 0 else 0.0
+		if _t0 > 0:
+			_since += (now - _t0) / 1e6
+			_settle_worst = maxf(_settle_worst, (now - _t0) / 1000.0)
 		_t0 = now
 		if _since >= _settle():
 			_measuring = true
@@ -80,6 +91,7 @@ func _tick() -> void:
 		_pose(PHASES[_phase])
 		_measuring = false
 		_since = 0.0
+		_settle_worst = 0.0
 
 
 ## A fight's handover plays for a little over two seconds before the skirmish is up.
@@ -109,8 +121,11 @@ func _pose(phase: String) -> void:
 			s._map.scroll_to_unit(b.mechs()[0])
 		"let go":
 			s._on_hex_tapped(b.mechs()[0].pos)   # the machine let go: its readout and its portrait gone
+		"tags up":
+			s._map.scroll_to_top()   # the rift's end: the squad past the edge, each machine's tag up with its portrait
 		"fight open":
 			var m: Unit = b.mechs()[0]
+			s._map.scroll_to_unit(m)
 			var sq: Unit = b.field.packs()[0]
 			for n in Hex.neighbors(m.pos):
 				if b.field.can_stand(sq, n):
@@ -144,8 +159,8 @@ func _press(at: Vector2, down: bool) -> void:
 
 func _report(label: String) -> void:
 	var w := _log.window()
-	print("%-12s  mean %.2f ms  p95 %.2f ms  process %.2f  render %.2f  rest %.2f  draw calls %d  primitives %d  objects %d  3D: %s" % [
-		label, w["frame"], w["p95"], w["process"], w["render"], w["rest"],
+	print("%-12s  mean %.2f ms  p95 %.2f ms  settling's worst %.1f ms  process %.2f  render %.2f  rest %.2f  draw calls %d  primitives %d  objects %d  3D: %s" % [
+		label, w["frame"], w["p95"], _settle_worst, w["process"], w["render"], w["rest"],
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),

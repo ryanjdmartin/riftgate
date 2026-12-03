@@ -52,11 +52,12 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1697 tests, 415,014 checks, green on 4.8-beta4 (3 December, main with the Echidna's
+- Tests: 1697 tests, 415,013 checks, green on 4.8-beta4 (3 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
   idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, his minor
   things of that day (neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
-  in one walk, the scan and the feed's events less often), and the frame-rate pass). Read the checks' count, never the exit code alone (the runner fails a run
+  in one walk, the scan and the feed's events less often), the frame-rate pass, the WELD toggle retired and the
+  portraits built as a battle opens). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -278,9 +279,9 @@ play line in the to-do's Ryan list.
   heat in under half an hour. The frame-rate pass (3 December) changed nothing on screen: the map
   drew twice a frame as it panned, ran unseen under a fight, and kept every portrait it had shown
   rendering. On the Pixel, from one saved battle, a fight now holds 60 fps (34 before), a machine
-  in hand 51 (38), the map 57 (50). The map's next cost is the off-screen tags' portraits: 4 to 5
-  ms a frame while they are up, and the hitch of about 630 ms as a battle's first pan builds them
-  (in both builds). The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music pops
+  in hand 51 (38), the map 57 (50). Every machine's portrait is made as a battle opens (about half
+  a second more there on the desk), so the first pan no longer stalls (630 ms on the Pixel); the
+  map's next cost is those portraits drawn every frame while the off-screen tags are up, 4 to 5 ms. The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music pops
   every half minute or so in both builds, not explained. `tools/phone_watch.py` logs a run's
   memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
   (`game/perf_log.gd`), split by what the screen shows.

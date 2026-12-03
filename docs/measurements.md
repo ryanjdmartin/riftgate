@@ -13942,7 +13942,7 @@ the ceiling, and a screen at the ceiling hides any saving under it.
   portraits built in one frame as it looks. Neither is the pass's. Candidates: build them as the
   battle opens (nothing on screen changes), and draw them less often or hold them still (a change
   in the look, Ryan's call). Taking a machine in hand stalled a frame about 115 ms in both builds
-  as well, its readout's portrait built as it looks.
+  as well: the readout's own, as the desk shows (the portraits' entry below).
 - A machine in hand and a pan are still under the ceiling: 19.8 and 21.7 ms after. In hand the
   views' rendering ran about 9.3 ms against the still map's 7.4 (the readout's portrait 1.3 of
   it) and the map's draw 5.3 against 4.4. The before's panning is 167 frames, under three
@@ -13985,3 +13985,37 @@ in hand, or a fight's machine views.
 - On the phone the map's two views cost 6.3 ms a frame welded (the still map in the entry above),
   so by the desk's ratio the parts as authored would cost it about 6 ms a frame more, where the
   still map has none to spare; not measured there.
+
+## 3 December: the portraits built as a battle opens, on the desk, by the frame probe
+
+The first pan's hitch on the Pixel (the entry before last) taken out of play: every machine's
+portrait and every wreck's is made with the map as a battle opens (`BattleMapView._build_portraits`),
+each holding still until it is first shown. `tools/perf_probe.gd` on the desk as above, given two
+more readings: how long the screen takes to open (made and set up, to its first frame), and each
+pose's longest frame while it settles, with a pose that puts the squad past the edge (the rift's
+end in view at zoom 2.6, every machine's tag up). Made as needed (before) against made at the
+opening (after), run before, after, before, after.
+
+| Reading | Before, ms | After, ms |
+|---|---|---|
+| The opening | 1,854 and 1,881 | 2,406 and 2,440 |
+| Its first frames, the longest | 171 and 182 | 232 and 241 |
+| The first machine in hand, the longest frame | 167 and 171 | 98 and 98 |
+| The squad past the edge, the longest frame | 533 and 554 | 36 and 37 |
+
+- The hitch goes into the opening: a battle opens about 0.55 s later on the desk, and its first
+  frames take about 60 ms more (the portraits' first renders). No frame in play waits on a
+  portrait now.
+- A portrait takes 125 to 520 ms to build the first time its model is seen (the Sparrowhawk 125,
+  the Clydesdale 517), on the CPU in GDScript, spread over every step: the model instanced (8 to
+  43 ms), its materials (23 to 36), welded (10 to 177), rigged (8 to 52), kitted (15 to 164),
+  traced (8 to 63) and framed (20 to 59). No one step is the cost, so a cheaper build is a pass of
+  its own (the skirmish's machine views and the codex's build the same way).
+- A made portrait nothing draws costs about 0.03 ms a frame, its rig ticking (six held undrawn,
+  0.16 to 0.19 ms a frame between them); made ahead, each holds still until first shown, so the
+  still map pays nothing for them.
+- Taking a machine in hand still stalls a frame for about 98 ms, and letting it go for 85 to 90:
+  the readout's own build and teardown, not its picture (the phone's 115 ms as a machine went into
+  hand, in both builds, is this).
+- With the squad past the edge their three portraits render every frame (1.2 ms on the desk, 4 to
+  5 on the phone): what the portraits still cost.
