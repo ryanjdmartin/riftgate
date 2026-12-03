@@ -348,17 +348,15 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 400
-  (3 December) is the last publish: the Macaque's model and rig from main at `a452204` (its dash,
-  and its idle off the field with its armaments stowed), onto 399, which another session published
-  from `claude/sweet-meitner-9lux95` (`8882c9f3`) with the hangar's `motion.js` squaring the
-  walkers up as they stop. That `motion.js` is on no merged branch, so a publish from main takes
-  the squaring back until that branch lands; every other file on the page is main's. The
-  Macaque's move has gone up since (3 December), unpublished, and the hangar walks a machine at
-  its move's pace. Before them,
-  398, the Mole's rig with its two deaths (`e41d7487`), 397, the Echidna's portraits, vent and blue
-  beads (`f165cc0e`), and 396, every file of it main's as the deaths of 2 December landed
-  (`087a9e7f`). Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 402
+  (3 December) is the last publish: the Macaque's move a step up, its chassis file from
+  `claude/ccr-aa68b885-oc44id-continue-77a49a` at `4f15832` (main's once that branch lands), onto
+  401, which the walkers session published from `claude/sweet-meitner-9lux95` (`62def52`): the
+  walkers' feet planted as they set off, turn and corner, and new gaits for the Whip Scorpion, the
+  Funnel-web and the Ammit (`motion.js` and three rigs). That branch is not on main, so a publish
+  from main takes those back, and with them 399's squaring of the walkers as they stop, until it
+  lands. Before them, 400, the Macaque's dash and its idle with its armaments stowed, from main at
+  `a452204`. Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
   each checked against the live copy by hash (the files listing's first 32 hex of its sha256). It
   runs contract 0.2.63 with the `db` and `user` capabilities. The `candidates` collection (his
   names, 106 rows) stays unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json`
