@@ -805,8 +805,8 @@
    ]
   },
   "echidna": {
-   "when": "Its model as it stands, 30 November.",
-   "note": "The Echidna's first pictures on the page: its committed model, bare, front and rear (tools/hero_shot.gd), so its card carries a portrait. No round of notes behind them yet.",
+   "when": "Its vent and its blue beads, 2 December.",
+   "note": "Ryan, 2 December: “Echidna needs its top vent turned into, well, a real vent”: the box with a grille painted on it between the spine banks is a Minervan vent standing out of the cover, four louvres over heat in its floor. Its spine beads are electric blue (“the needle colour, the glows, the zaps, all need to be in an electric blue”) and glow at rest (“base glow can be higher”). Bare, front and rear (tools/hero_shot.gd).",
    "images": [
     {
      "file": "echidna/echidna_front.png",
@@ -816,7 +816,20 @@
      "file": "echidna/echidna_rear.png",
      "alt": "echidna, rear"
     }
-   ]
+   ],
+   "before": {
+    "summary": "Before: its model as it stood, 30 November (the box with a painted grille, the amber beads)",
+    "images": [
+     {
+      "file": "echidna/before_echidna_front.png",
+      "alt": "Earlier: echidna, front"
+     },
+     {
+      "file": "echidna/before_echidna_rear.png",
+      "alt": "Earlier: echidna, rear"
+     }
+    ]
+   }
   },
   "white_rhino": {
    "when": "Its model as it stands, 30 November.",
