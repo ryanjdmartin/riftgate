@@ -8000,27 +8000,32 @@ MQ_LEGS = {
 }
 # The stances it holds through a fight, one an armament, each the form of its slot (Ryan, 2 December,
 # after playing it: "The stance of the shield and rifle are hard to see the current equipped offhand in
-# skirrmish view. I think its idle pose should be altered depending on which one is equipped"): the foot
-# it steps and where that foot lands on the ground (x, y), the body's (dx, dy, dz, yaw, pitch, roll) over
-# its feet, the waist's and the head's (pitch, yaw, roll), and each arm's pose (an arm's pose above), solved for
-# the stance's waist and body.
+# skirrmish view. I think its idle pose should be altered depending on which one is equipped"): the feet
+# it steps, one and then the next, and where each lands on the ground (x, y), the body's (dx, dy, dz, yaw,
+# pitch, roll) over its feet, the waist's and the head's (pitch, yaw, roll), and each arm's pose (an arm's
+# pose above), solved for the stance's waist and body.
 MQ_STANCES = {
     # "Rifle: Both arms extended, aimed, right foot back, torso leaned slightly back": the main gun and
     # the rifle laid level on the enemy at the arms' full reach, the elbows as straight as they go, the
     # torso turned a little to the right behind them and the head level over the sights.
-    "offhand_rifle": {"step": ("r", (10.4, -15.5)), "body": (0.0, -2.5, -2.0, 0.0, 0.0, 0.0), "waist": (7.0, -6.0, 0.0), "head": (-6.0, 6.0, 0.0),
+    "offhand_rifle": {"steps": [("r", (10.4, -15.5))], "body": (0.0, -2.5, -2.0, 0.0, 0.0, 0.0), "waist": (7.0, -6.0, 0.0), "head": (-6.0, 6.0, 0.0),
                       "r": (63.3, 4.2, 5.6, -60.0), "l": (71.1, 4.3, -15.1, -15.0)},
     # "Sword: Left foot and arm back, sword pointed rear and down, main hand raised in a slightly defensive
-    # posture in front of it, torso leaned forward": the torso turned to the left so the offhand's
-    # shoulder goes back over its foot, the blade trailing low behind and out from the leg, the main
-    # hand's forearm up before the chest, its fist at the chin, the head on the enemy.
-    "offhand_sword": {"step": ("l", (-10.4, -15.0)), "body": (0.0, -3.0, -3.0, 0.0, -3.0, 0.0), "waist": (-12.0, 18.0, 0.0), "head": (10.0, -18.0, 0.0),
-                      "r": (49.6, 29.1, 26.0, 23.0), "l": (-38.6, -1.9, 15.4, -15.0)},
+    # posture in front of it, torso leaned forward", its feet a sprinter's set to dash (3 December: "The
+    # sword idle needs its feet separated more: right foot more forward and left foot farther back, more
+    # like a sprinter getting ready to dash. The guarding hand doesn't have to be so close or so
+    # vertical"): the right foot stepped well ahead under a bent knee and the left far back on a long
+    # leg, low over them with the weight forward, the torso turned to the left so the offhand's shoulder
+    # goes back over its foot, the blade trailing low behind and out from the leg, the main hand's
+    # forearm held out before the chest and leaning forward, its fist well clear of the chin, the head on
+    # the enemy.
+    "offhand_sword": {"steps": [("r", (8.5, 11.0)), ("l", (-9.0, -25.0))], "body": (0.0, -7.0, -10.0, 0.0, -8.0, 0.0), "waist": (-16.0, 18.0, 0.0),
+                      "head": (15.0, -18.0, 0.0), "r": (64.0, -19.5, 44.4, -8.5), "l": (-29.8, -3.1, 14.0, -15.0)},
     # "Shield: Right foot back, almost crouching in a lunge, shield presented forward, main hand aimed
     # beside it but tucked in tight": low over the front knee, the torso turned to the right behind the
     # kite, which stands out before the offhand's shoulder facing the enemy, the main gun laid forward and
     # across toward its right edge from an elbow at the ribs, the head up over it.
-    "offhand_shield": {"step": ("r", (10.4, -27.0)), "body": (0.0, -6.0, -14.0, 0.0, -5.0, 0.0), "waist": (-4.0, -15.0, 0.0), "head": (9.0, 15.0, 0.0),
+    "offhand_shield": {"steps": [("r", (10.4, -27.0))], "body": (0.0, -6.0, -14.0, 0.0, -5.0, 0.0), "waist": (-4.0, -15.0, 0.0), "head": (9.0, 15.0, 0.0),
                        "r": (55.1, 37.2, 9.5, -42.1), "l": (-45.0, -57.5, 20.7, 110.5)},
 }
 # Its death, a knee taken (Ryan, 2 December: "I think it should take a knee, head and torso bowed, main hand
@@ -8045,6 +8050,7 @@ MQ_STANCE_TURN = 1.6   # seconds a stance takes to turn in, and to turn back out
 # one before putting out the next").
 MQ_STANCE_BODY = (0.5, 0.8)    # the body, the legs, the arms, the waist and the head
 MQ_STANCE_STEP = (0.56, 0.76)  # the stepping foot off the ground
+MQ_STANCE_STEPS = ((0.52, 0.64), (0.66, 0.78))   # two feet stepping, one and then the other (the sword's)
 MQ_STANCE_ARMS = (0.78, 1.0)   # the armament: the rifle run out, the blade or the kite of light lit
 # Its dash, the gait it moves by (Ryan, 2 December, of its movement: "a bit more of an aggressive stance,
 # feet a bit more off the ground (toes can skim it)"): the body's (dx, dy, dz, yaw, pitch, roll), each leg's
@@ -8385,14 +8391,18 @@ def _mq_stance(b, name, limbs, more, glow, releases):
     D = MQ_STANCE_TURN
     at = lambda u: round(u * D, 3)
     zero = (0.0,) * 6
-    foot, (fx, fy) = st["step"]
     end = st["body"]
-    side = 1.0 if foot == "r" else -1.0   # the stepping foot's side: the weight goes over the other
-    over = (-side * 2.0, end[1] * 0.5, end[2] * 0.5, 0.0, end[4] * 0.5, -side * 1.5)
     b0, b1 = MQ_STANCE_BODY
-    s0, s1 = MQ_STANCE_STEP
-    keys = [(0.0, zero), (at(b0), zero), (at(s0), over), (at(b1), end), (D, end)]
-    tracks, body = _footwork(limbs, _mq_smooth(keys), [(foot, at(s0), at(s1), ("world", fx, fy), 4.0)], until=D)
+    windows = [MQ_STANCE_STEP] if len(st["steps"]) == 1 else MQ_STANCE_STEPS[:len(st["steps"])]
+    assert len(windows) == len(st["steps"]), name + ": two steps at most"
+    # Each step lifts with the weight over the other foot, the body that much further into the stance.
+    keys, steps = [(0.0, zero), (at(b0), zero)], []
+    for i, ((foot, (fx, fy)), (s0, s1)) in enumerate(zip(st["steps"], windows)):
+        side, f = (1.0 if foot == "r" else -1.0), (i + 1.0) / (len(windows) + 1.0)
+        keys.append((at(s0), (-side * 2.0, end[1] * f, end[2] * f, 0.0, end[4] * f, -side * 1.5)))
+        steps.append((foot, at(s0), at(s1), ("world", fx, fy), 4.0))
+    keys += [(at(b1), end), (D, end)]
+    tracks, body = _footwork(limbs, _mq_smooth(keys), steps, until=D)
     ramp = lambda pose: [(at(b0),) + (0.0,) * len(pose), (at(b1),) + tuple(pose)]
     for s in ("r", "l"):
         tracks["shoulder_" + s] = ramp(st[s][:3])
@@ -8412,9 +8422,8 @@ def _mq_over(limbs, name, body, until):
     own angles, axis by axis as the engine adds an act's to a form's, so the feet stay where they stand;
     the body keys are the act's own, over the form's. Dense at 30 a second, for ease "linear"."""
     st = MQ_STANCES[name]
-    foot, (fx, fy) = st["step"]
     base = st["body"]
-    there = [(foot, -1.0, -0.5, ("world", fx, fy), 0.0)]   # stepped before the act starts: where the stance set it
+    there = [(foot, -1.0, -0.5, ("world", fx, fy), 0.0) for foot, (fx, fy) in st["steps"]]   # stepped before the act starts: where the stance set them
     held, _ = _footwork(limbs, [(0.0, base)], there, 0.0)
     tracks, full = _footwork(limbs, [(t, tuple(a + c for a, c in zip(base, off))) for t, off in body], there, until)
     out = {jn: [(row[0],) + tuple(round(v - h, 3) for v, h in zip(row[1:], held[jn][0][1:])) for row in rows] for jn, rows in tracks.items()}
@@ -8624,10 +8633,10 @@ def _mq_held(limbs, name):
         legs = {j + s: zero3 for j in ("hip_", "knee_", "ankle_") for s in ("l", "r")}
         return legs, {"body": (0.0,) * 6, "waist": zero3, "head": zero3, "r": (0.0,) * 4, "l": (0.0,) * 4}, "r"
     st = MQ_STANCES[name]
-    foot, (fx, fy) = st["step"]
-    held, _ = _footwork(limbs, [(0.0, st["body"])], [(foot, -1.0, -0.5, ("world", fx, fy), 0.0)], 0.0)
+    held, _ = _footwork(limbs, [(0.0, st["body"])], [(foot, -1.0, -0.5, ("world", fx, fy), 0.0) for foot, (fx, fy) in st["steps"]], 0.0)
     legs = {jn: (rows[0][1:] + (0.0, 0.0))[:3] for jn, rows in held.items()}
-    ys = {s: (fy if s == foot else MQ_LEGS[s][2][1]) for s in ("l", "r")}
+    ys = {s: MQ_LEGS[s][2][1] for s in ("l", "r")}
+    ys.update({foot: fy for foot, (fx, fy) in st["steps"]})
     return legs, st, "l" if ys["l"] < ys["r"] else "r"
 
 

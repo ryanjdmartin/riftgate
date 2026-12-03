@@ -333,9 +333,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.723 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.724 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash, its
-  move a step up for the dash's pace and its armaments stowed off the field, Hold
+  move a step up for the dash's pace, its armaments stowed off the field and the sword's set like a
+  sprinter's, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
   12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); and on
