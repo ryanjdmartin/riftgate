@@ -328,8 +328,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.719 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
-  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, and
-  section 12's elites' names settled.
+  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
+  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
