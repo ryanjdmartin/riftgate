@@ -273,14 +273,16 @@ play line in the to-do's Ryan list.
 - **The phone.** A Pixel on a debug build (the README's phone commands). Ryan's reads arrive as
   screenshots (`CLAUDE.md` says how to work one); what waits on his read is the to-do's Ryan list.
   MSAA 4X holds there (3 December, `docs/measurements.md`): forty minutes with no crash, no climb
-  in memory and no frame rate lost to it. The game ran about 40 fps in a battle and 30 in a
-  skirmish, by the CPU as it looks, and the phone reaches moderate heat in under half an hour.
-  The frame-rate pass (3 December) cut the battle map's CPU cost on the desk, nothing on screen
-  changed: a frame from 17 to 14 ms still, 28 to 15 panning, 23 to 7 with a fight open (the map
+  in memory and no frame rate lost to it; the frame is the CPU's, and the phone reaches moderate
+  heat in under half an hour. The frame-rate pass (3 December) changed nothing on screen: the map
   drew twice a frame as it panned, ran unseen under a fight, and kept every portrait it had shown
-  rendering). Its before and after on the Pixel is still to run. `tools/phone_watch.py` logs a
-  run's memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
-  (`game/perf_log.gd`) beside them.
+  rendering. On the Pixel, from one saved battle, a fight now holds 60 fps (34 before), a machine
+  in hand 51 (38), the map 57 (50). The map's next cost is the off-screen tags' portraits: 4 to 5
+  ms a frame while they are up, and the hitch of about 630 ms as a battle's first pan builds them
+  (in both builds). The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music pops
+  every half minute or so in both builds, not explained. `tools/phone_watch.py` logs a run's
+  memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
+  (`game/perf_log.gd`), split by what the screen shows.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
   prize, the commander layer and the economy's verbs (the bible's sections 8, 10 and 12).

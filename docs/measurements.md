@@ -13902,3 +13902,86 @@ runs given where they sit more than a millisecond apart.
   draw (its draw order rebuilt and sorted every frame, the shell's walls with it, about 1.4 ms; the
   packs' shown walks, 1 to 1.5; the lift loop, 0.6), the 3D map's tick, about 2 ms, and the
   shadowed sun drawn by both of the map's cameras (a change in the look, so Ryan's call).
+
+## 3 December: the battle map's CPU cost on the Pixel, by the phone logger
+
+The frame-rate pass's before and after on the Pixel 9, played by Ryan from one saved battle (put
+back before each build went in, the game's data kept), on debug builds at MSAA 4X with WELD on:
+first the pass (`e49c5bd4`), then main at `46c6c0a0` with the pass's frame log and timing points.
+`tools/phone_watch.py --perf` read the phone every ten seconds as in the MSAA entry and turned on
+the debug build's frame log, which splits the frames by what the battle screen showed
+(`PerfLog.shown`); a cell is its frames' mean. The display ran at 60 Hz through play: 60 fps is
+the ceiling, and a screen at the ceiling hides any saving under it.
+
+| Shown | Frames, after / before | After, fps (ms) | Before, fps (ms) |
+|---|---|---|---|
+| The map | 4,842 / 4,650 | 57.0 (17.5) | 50.4 (19.9) |
+| The map under a finger | 619 / 167 | 46.0 (21.7) | 31.5 (31.8) |
+| A machine in hand | 3,238 / 620 | 50.6 (19.8) | 38.2 (26.2) |
+| A fight | 6,130 / 944 | 59.9 (16.7) | 33.8 (29.6) |
+
+- The two runs spent their frames differently (a fight 40% of the after's, 14% of the before's),
+  so the whole run's figures do not compare: SurfaceFlinger's median 57.3 fps after and 40.7
+  before, the frame log's draw calls 1,408 and 2,662.
+- A fight runs at the ceiling now, 59.9 fps against 33.8, its draw calls 322 against about 2,990:
+  the map no longer processes and renders under it. Not the heat: the MSAA entry's first
+  skirmish, on a build before the pass at 33 to 35 °C, ran a median 29.8.
+- The still map ran at the ceiling in both builds until the first pan (60 fps, 2,294 draw calls
+  each), so the desk's saving there is headroom on this phone, not frames. The first pan in each
+  run put the squad past the screen's edge, and up came their edge tags, each a portrait of its
+  machine (25 November); before the pass a portrait went on rendering every frame once made. The
+  before build's still map stepped at that pan from 60 fps to 42 (23.8 ms, 2,762 draw calls), and
+  its machine views cost 4.4 to 6.3 ms a frame of CPU in every line after, in hand and in the
+  fight too: the step the MSAA entry left unexplained (54 fps to 36, with a step in memory) fits
+  it. The after build's machine views cost 4.1 to 5.0 ms in the stretches with the squad's tags
+  up, 1.2 to 1.4 in hand (the readout's portrait alone) and 1.7 in a fight (its own).
+- The edge tags' portraits are the map's next cost: 4 to 5 ms a frame while the squad is off
+  screen (the still map at 19.7 to 20.4 ms then, against 16.7), three views of 96 pixels, two
+  nested each. And they make the hitch Ryan felt at his first pan: one frame of 637 ms in the after build
+  and 622 in the before, each at the first pan with a 15 MB step in Godot's memory, the tags'
+  portraits built in one frame as it looks. Neither is the pass's. Candidates: build them as the
+  battle opens (nothing on screen changes), and draw them less often or hold them still (a change
+  in the look, Ryan's call). Taking a machine in hand stalled a frame about 115 ms in both builds
+  as well, its readout's portrait built as it looks.
+- A machine in hand and a pan are still under the ceiling: 19.8 and 21.7 ms after. In hand the
+  views' rendering ran about 9.3 ms against the still map's 7.4 (the readout's portrait 1.3 of
+  it) and the map's draw 5.3 against 4.4. The before's panning is 167 frames, under three
+  seconds: a direction.
+- Heat and order: the after ran first and cooler (the skin 31.6 to 35.4 °C) than the before (35.0
+  to 38.3), and the before's frames slowed about a millisecond as it warmed (the still map 23.0
+  to 24.3 ms); the steps land on a pan and a fight, with their draw calls, not on the heat. The
+  third run, the after again warm, was skipped on Ryan's word: he reads the frame rate on the
+  build itself.
+- The music's pops, every 30 to 60 seconds by Ryan's ear, came in both builds, so not the pass,
+  and are not explained. Two candidates: the watcher's memory probe every ten seconds, which the
+  game's log answers with a garbage collection each time, and the stalls the frame log shows,
+  110 to 150 ms every twenty to sixty seconds, four of them at no change of screen. A run without
+  the watcher tells the first apart.
+- No crash: the watcher's crash note at 12:03:11 is a line of init's from 21 November in the
+  phone's crash buffer, read as the install stopped the game.
+
+## 3 December: the weld's frame time on the desk, by the frame probe
+
+The battery plan's weld, timed for the first time (25 October counted its draw calls in a cloud
+container, whose frame times said nothing): `tools/perf_probe.gd` on the desk as in the battle
+map's entry above, on the frame-rate pass (`59c6a0fb`), `RIFTGATE_WELD=off` against the weld,
+run off, on, off, on; a cell is the two runs' mean. "The 3D views" is the rendering on the CPU of
+the map's world and its machines' layer (both draw the machines), with the readout's portrait
+in hand, or a fight's machine views.
+
+| Pose | Frame, off / on, ms | The 3D views, off / on | Draw calls, off / on |
+|---|---|---|---|
+| Still, zoom 1.0 | 16.4 / 13.5 | 4.7 / 2.2 | 2,967 / 1,598 |
+| Still, zoom 2.6 | 17.2 / 14.7 | 4.1 / 1.9 | 2,213 / 1,401 and 1,369 |
+| Panning at 2.6 | 16.9 / 14.5 | 4.1 / 1.8 | about 2,780 / 1,415 |
+| A machine in hand, 1.0 | 18.0 / 14.2 | 5.5 / 2.6 | 3,217 / 1,727 |
+| A machine in hand, 2.6 | 19.2 / 15.5 | 5.1 / 2.3 | 3,074 / 1,581 |
+| Let go, 2.6 | 16.7 / 14.9 (15.4, 14.5) | 4.4 / 2.0 | 2,793 / 1,423 |
+| A fight open | 7.4 / 7.2 | 0.6 / 0.4 | 483 / 395 |
+
+- The weld takes 2.4 to 3.8 ms off the map's frame, a sixth to a fifth of it, nearly all of it in
+  the 3D views, whose rendering on the CPU halves; the process step is the same either way. A
+  fight's views are small, so 0.2 ms there.
+- On the phone the map's two views cost 6.3 ms a frame welded (the still map in the entry above),
+  so by the desk's ratio the parts as authored would cost it about 6 ms a frame more, where the
+  still map has none to spare; not measured there.
