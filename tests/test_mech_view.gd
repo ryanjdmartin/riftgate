@@ -671,6 +671,8 @@ func test_a_lost_flyer_comes_down_onto_its_lowest_point() -> void:
 		"window": Rect2(0.0, 0.0, 200.0, 200.0), "fill": 0.8, "lift": 0.4, "turn": 0.0}
 	for id in ["buzzard", "puffin"]:
 		var view := MechView3D.make_on_floor(id, "kestrel", "clean", field)
+		if id == "puffin":
+			view.rig.forms.erase(MechRig.DEATH)   # a hover with no death of its own: the slump's case, its skirt over its origin
 		view.lose()
 		for _i in range(60):
 			view._process(0.05)
@@ -698,6 +700,51 @@ func test_a_lost_flyer_comes_down_onto_its_lowest_point() -> void:
 		else:
 			assert_true(lands < 0.0, "a hover with none settles past its origin onto its skirt")
 		view.free()
+
+
+func test_a_lost_flyer_falls_with_its_pose_and_lands_at_speed() -> void:
+	# Ryan, 2 December: eleven machines "don't impact enough when they hit the ground"; the flyers had
+	# eased onto the floor after their landing's beat had fired in the air. Lost with a death of its
+	# own, a machine off the floor falls from where its lowest point stood (nothing jumps at the kill),
+	# meets the floor as its pose lands and at speed (MechRig.fall_k); a hover's short drop comes late,
+	# so it lands nearly as hard as a flyer's long one.
+	var field := {"focal": 900.0, "height": 2.0, "principal": Vector2(360.0, 300.0), "at": Vector2(0.0, 6.0),
+		"window": Rect2(0.0, 0.0, 200.0, 200.0), "fill": 0.8, "lift": 0.4, "turn": 0.0}
+	var dt := 1.0 / 120.0
+	var arrive := {}
+	for row in [["buzzard", 0.4], ["puffin", 0.06]]:   # SkirmishScreen.FLYER_LIFT and HOVER_LIFT
+		var lift: float = row[1]
+		field["lift"] = lift
+		var view := MechView3D.make_on_floor(row[0], "kestrel", "clean", field)
+		var lands := view.rig.death_lands_at()
+		assert_true(lands > 0.0, "a death of its own lands at a time (%.2f)" % lands)
+		var stood := view._stage.position.y + view._field_scale * view.rig.floor_gap()
+		view.lose()
+		view._process(dt)
+		var now := view._stage.position.y + view._field_scale * view.rig.floor_gap()
+		assert_true(absf(now - stood) < 0.01 * maxf(lift, 0.1), "lift %.2f: its lowest point stays where it stood as it goes (%.4f, %.4f)" % [lift, stood, now])
+		var t := dt
+		var was := view._stage.position.y
+		var speed := 0.0
+		var held_until := 0.0
+		while t < lands - 0.5 * dt:
+			view._process(dt)
+			t += dt
+			var y := view._stage.position.y
+			assert_true(y <= was + 0.0001 and y >= -0.0001, "lift %.2f: it only comes down, never through the floor (%.4f at %.3f s)" % [lift, y, t])
+			if y > was - 0.00001 and speed == 0.0:
+				held_until = t
+			speed = (was - y) / dt
+			was = y
+		view._process(dt)
+		assert_true(absf(view._stage.position.y) < 0.0001, "lift %.2f: on the floor as its pose lands (%.4f)" % [lift, view._stage.position.y])
+		var mean := float(view.get("_land_from")) / float(view.get("_land_drop"))
+		assert_true(speed > 2.0 * mean, "lift %.2f: arriving at speed, not easing in (%.2f against a mean of %.2f a second)" % [lift, speed, mean])
+		arrive[lift] = speed
+		if lift < 0.1:
+			assert_true(held_until > 0.3 * lands, "a hover's short drop waits for the end of the death (held to %.2f of %.2f s)" % [held_until, lands])
+		view.free()
+	assert_true(arrive[0.06] > 0.25 * arrive[0.4], "a hover lands nearly as hard as a flyer (%.2f against %.2f)" % [arrive[0.06], arrive[0.4]])
 
 
 func test_a_plume_is_gone_at_rest_and_full_at_a_burn() -> void:

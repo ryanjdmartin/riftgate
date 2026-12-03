@@ -2644,7 +2644,8 @@
     -9.0
    ]
   ],
-  "ease": "fall"
+  "ease": "fall",
+  "impact": 4.0
  },
  "halo": [
   [

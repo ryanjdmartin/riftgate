@@ -2258,6 +2258,7 @@ func test_a_death_keeps_to_its_floor_all_the_way_down() -> void:
 		var rig: MechRig = pair[0]
 		rig.kill()
 		var d := float(rig.forms[MechRig.DEATH]["duration"])
+		var hop := MechRig.IMPACT_HOP * float(rig.forms[MechRig.DEATH].get("impact", 1.0))   # its landing's hop, by how hard it hits
 		var t := 0.0
 		var hopped := false
 		while t < d + MechRig.IMPACT_S + 0.2:
@@ -2265,7 +2266,7 @@ func test_a_death_keeps_to_its_floor_all_the_way_down() -> void:
 			t += 1.0 / 30.0
 			var r := rig.rest_of()
 			assert_true(float(r["low"]) > -0.003, "%s never goes through the floor (%+.2f%% at %.2f s)" % [id, 100.0 * float(r["low"]), t])
-			assert_true(float(r["low"]) < MechRig.IMPACT_HOP + 0.003, "%s never floats off it (%+.2f%% at %.2f s)" % [id, 100.0 * float(r["low"]), t])
+			assert_true(float(r["low"]) < hop + 0.003, "%s never floats off it (%+.2f%% at %.2f s)" % [id, 100.0 * float(r["low"]), t])
 			hopped = hopped or float(r["low"]) > 0.002
 		if str(rig.forms[MechRig.DEATH].get("ease", "fall")) == "fall":
 			assert_true(hopped, "%s lands with a hop" % id)
@@ -2273,6 +2274,97 @@ func test_a_death_keeps_to_its_floor_all_the_way_down() -> void:
 			assert_false(hopped, "%s settles: no hop" % id)
 		assert_true(absf(float(rig.rest_of()["low"])) < 0.002, "%s lies on the floor once it has landed" % id)
 		pair[1].free()
+
+
+func test_a_death_in_the_ground_stays_in_it() -> void:
+	# Ryan, 2 December, of the Mole: "It needs a burrowed death animation so it doesnt pop out": a
+	# death in the ground (lowforge's `buried`, the burrowed form's own death) keeps to no floor, so
+	# nothing lifts it out of its hole as it dies; it settles deeper, tips over no edge and lands no
+	# hop. Held to the floor as every other death is, the same death would come up out of the ground.
+	for buried in [true, false]:
+		var pair := _rig_for("mole")
+		var rig: MechRig = pair[0]
+		rig.set_form("burrowed", true)
+		rig.tick(float(rig.forms["burrowed"]["duration"]) + 0.3)
+		var stood := float(rig.rest_of()["low"])
+		assert_true(stood < -0.05, "burrowed, it stands in the ground (%+.1f%% of its size)" % (100.0 * stood))
+		var own: Dictionary = rig.forms["burrowed"]["death"]
+		own["buried"] = buried
+		rig.kill()
+		assert_true(is_same(rig.forms[MechRig.DEATH], own), "lost burrowed, it dies with the burrow's own death")
+		var d := float(rig.forms[MechRig.DEATH]["duration"])
+		var highest := -INF
+		var t := 0.0
+		while t < d + MechRig.IMPACT_S + 0.3:
+			rig.tick(1.0 / 30.0)
+			t += 1.0 / 30.0
+			highest = maxf(highest, float(rig.rest_of()["low"]))
+			if buried:
+				assert_true(rig._impact < 0.0, "meeting no floor, it lands no hop (at %.2f s)" % t)
+		var lies := float(rig.rest_of()["low"])
+		if buried:
+			assert_true(highest < stood + 0.003, "it never comes up out of the ground (at most %+.1f%% against %+.1f%% as it stood)" % [100.0 * highest, 100.0 * stood])
+			assert_true(lies < stood - 0.02, "it settles deeper into its hole (%+.1f%% against %+.1f%%)" % [100.0 * lies, 100.0 * stood])
+			assert_true((rig.forms[MechRig.DEATH]["topple"] as Array).is_empty(), "the earth holds it: it tips over no edge")
+		else:
+			assert_true(absf(lies) < 0.005, "held to the floor, it would lie on top of the ground (%+.1f%%)" % (100.0 * lies))
+		pair[1].free()
+
+
+func test_a_hard_landing_hops_and_rocks_by_its_impact() -> void:
+	# Ryan, 2 December: eleven machines "don't impact enough when they hit the ground": a death's
+	# `impact` (lowforge's b.death) scales its landing's hop and rock, the rig's own at 1. The impact is
+	# set here on one model's death, never read off an entry.
+	var peaks := {}
+	for impact in [1.0, 3.0]:
+		var pair := _rig_for("cassowary")
+		var rig: MechRig = pair[0]
+		rig.forms[MechRig.DEATH]["impact"] = impact
+		rig.kill()
+		var lands := rig.death_lands_at()
+		assert_true(lands > 0.0, "its pose lands at a time (%.2f)" % lands)
+		var peak := 0.0
+		var t := 0.0
+		while t < lands + MechRig.IMPACT_S + 0.2:
+			rig.tick(1.0 / 60.0)
+			t += 1.0 / 60.0
+			peak = maxf(peak, float(rig.rest_of()["low"]))
+		assert_eq(rig._impact_k, impact, "the beat carries its impact")
+		peaks[impact] = peak
+		pair[1].free()
+	assert_true(peaks[1.0] > 0.002, "a landing at the rig's own impact hops (%.2f%%)" % (100.0 * peaks[1.0]))
+	assert_true(peaks[3.0] > 2.5 * peaks[1.0], "three times the impact, three times the hop (%.2f%% against %.2f%%)" % [100.0 * peaks[3.0], 100.0 * peaks[1.0]])
+	assert_eq(MechRig.fall_k(0.0), 0.0, "a fall starts where it stood")
+	assert_true(absf(MechRig.fall_k(1.0) - 1.0) < 0.0001, "and ends on the floor")
+	var end_speed := (MechRig.fall_k(1.0) - MechRig.fall_k(0.99)) / 0.01
+	assert_true(absf(end_speed - MechRig.FALL_HIT) < 0.05, "arriving at FALL_HIT times its mean speed (%.2f)" % end_speed)
+
+
+func test_a_slide_joint_never_turns_as_it_slumps() -> void:
+	# Ryan, 2 December, of the Mole: "does some WIERD STUFF with all its bits. Hinges I don't even know
+	# why it has": a part that runs along a line (lowforge's slide joint, the Mole's shutter and its
+	# risers) has no hinge, so the slump every model shares leaves it unturned. Each model with one
+	# slumps here with its own death taken off.
+	var read := 0
+	for id in MACHINES:
+		var side := MechRig.load_sidecar(id)
+		var slides: Array = []
+		for jn in (side.get("joints", {}) as Dictionary).keys():
+			if not (side["joints"][jn].get("slide", []) as Array).is_empty():
+				slides.append(jn)
+		if slides.is_empty():
+			continue
+		var pair := _rig_for(id)
+		var rig: MechRig = pair[0]
+		rig.forms.erase(MechRig.DEATH)
+		rig.kill()
+		rig.tick(MechRig.COLLAPSE_AT + 3.0)
+		for jn in slides:
+			var turned: Vector3 = (rig.joints[jn] as Node3D).rotation - (rig._rest[jn] as Vector3)
+			assert_true(turned.length() < 0.001, "%s's %s runs along its line and never turns (%.3f rad)" % [id, jn, turned.length()])
+		read += 1
+		pair[1].free()
+	assert_true(read >= 1, "models with slide joints read (%d)" % read)
 
 
 func test_a_limp_joint_hangs_where_its_weight_takes_it() -> void:

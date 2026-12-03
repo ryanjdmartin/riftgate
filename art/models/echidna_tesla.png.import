@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c02kmstymngi6"
-path="res://.godot/imported/giant_sloth_vent.png-db3f05b57dab5905b25b95e607ef70ff.ctex"
+uid="uid://ncd2srys502y"
+path="res://.godot/imported/echidna_tesla.png-fc922fe37d5a79b115ecda6390b64927.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b11f421dc44190f6fed27cbb2cf46ba1"
+"md5": "962c6df486179279850c9b75ec37c6ab"
 }
 
 [deps]
 
-source_file="res://art/models/giant_sloth_vent.png"
-dest_files=["res://.godot/imported/giant_sloth_vent.png-db3f05b57dab5905b25b95e607ef70ff.ctex"]
+source_file="res://art/models/echidna_tesla.png"
+dest_files=["res://.godot/imported/echidna_tesla.png-fc922fe37d5a79b115ecda6390b64927.ctex"]
 
 [params]
 

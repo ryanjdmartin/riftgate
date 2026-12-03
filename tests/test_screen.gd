@@ -3242,7 +3242,7 @@ func test_a_spends_needles_and_a_chains_ping_land_after_its_strikes_and_fire_no_
 	var beats := SkirmishScreen._beats(blows)
 	assert_eq(beats.size(), 5, "every beat a blow landed on, and one past the last: %s" % str(beats))
 	if beats.size() == 5:
-		assert_true(is_equal_approx(beats[2], 2.0 * SkirmishScreen.STRIKE_GAP), "the first needle a strike's gap past the last strike: %s" % str(beats))
+		assert_true(is_equal_approx(beats[2] - beats[1], SkirmishScreen.NEEDLE_AFTER), "the first needle its own beat past the last strike: %s" % str(beats))
 		assert_true(is_equal_approx(beats[3] - beats[2], SkirmishScreen.NEEDLE_GAP), "the second quick on its heels: %s" % str(beats))
 	var chip := func() -> String:
 		var rows: Array = s._foe_rows(foe).filter(func(r) -> bool: return str(r[0]) == Terms.glyph("sonic_needle"))

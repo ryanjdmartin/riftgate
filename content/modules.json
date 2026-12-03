@@ -298,6 +298,7 @@
   },
   {
    "id": "phase_conjugator",
+   "status": "planned",
    "name": "Phase Conjugator",
    "maker": "aphelion",
    "tier": 2,

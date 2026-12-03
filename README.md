@@ -181,10 +181,12 @@ repo folder (`cd ~/Desktop/Code/riftgate` first); from PowerShell, wrap one as
 launchers, `tools\android` and `tools\phone`. Set up there: in `~/bin`, `godot` as a link to
 the engine (Godot 4.8-beta4 self-contained under `%LOCALAPPDATA%\Programs\Godot`, its
 settings, export templates and debug keystore in `editor_data` beside it; the watchdog
-paragraph below says why a link), `godot.cmd` for PowerShell and cmd (the console build by
-its file name, so a new build changes it too) and `python3` as a shim (Python 3.13); a `bin`
-junction in each venv, so `.venv/bin/python` resolves; `BPY_PYTHON` at `.bpy` (Python 3.11
-with `bpy==5.0.1`); `PYTHONUTF8=1`; `core.autocrlf=input`. The tests take about ten minutes
+paragraph below says why a link), `godot.cmd` for PowerShell, cmd and the Python tools (the
+console build by its file name, so a new build changes it too; Windows Python cannot start the
+link, so a tool finds `godot.cmd` through `shutil.which`, and `GODOT` overrides it) and
+`python3` as a shim (Python 3.13); a `bin` junction in each venv, so `.venv/bin/python`
+resolves; `BPY_PYTHON` at `.bpy` (Python 3.11 with `bpy==5.0.1`); `PYTHONUTF8=1`;
+`core.autocrlf=input`. The tests take about ten minutes
 there. foeforge's `generate` and `fix` cannot run there (the to-do's Art line). The Claude
 desktop app is a packaged Windows app: what its sessions write under `AppData`
 (`AppData\Local\Programs` excepted) lands in a private copy Ryan's shells never see, so
@@ -254,7 +256,7 @@ python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
-python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
+python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH or named by GODOT, and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
 python3 tools/hangar_designs.py --check   # every brief's hangar header, alone
 python3 tools/hangar_text.py              # the Text tab's inventory into build/hangar/text.json, and its counts
 python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound, and the texts the standard's lints flag
@@ -529,7 +531,8 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_DRAIN_DEBUG      a drain announced on the REROLL button and flashed; RIFTGATE_FOES=mandragora:2 is the real thing (skirmish)
 #   RIFTGATE_PREVIEW_DEBUG    a rally's pulsing preview chip on every foe showing a blow; RIFTGATE_FOES=wolf:4 is the real thing (skirmish)
 #   RIFTGATE_HIT_DEBUG        a blow on a machine every second and a half: hull, shield, armour, a loss (skirmish)
-#   RIFTGATE_NEEDLE_DEBUG     the Echidna's Sonic Needles flown from its beads in turn at one Sprite after another, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
+#   RIFTGATE_DEATH_DEBUG      the team lost a machine at a time, each lying a beat and a half once down, then stood up again (skirmish)
+#   RIFTGATE_NEEDLE_DEBUG     one Sprite after another struck and the Echidna's Sonic Needle laid in it a beat later (SkirmishScreen.NEEDLE_AFTER), its beads flaring in turn, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
 #   RIFTGATE_ABILITY_DEBUG    an ability's chip on every unit that has none (skirmish)
 #   RIFTGATE_MINE_DEBUG       a Mine of 3 on every foe as the fight opens (skirmish)
 #   RIFTGATE_ESSENCE_DEBUG=12 that much Essence on every machine that banks it (skirmish)
@@ -574,8 +577,9 @@ tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /t
 # (`b.joint`, `b.act`, `b.gait`, `b.count`, `b.spin`, `b.pin`, `b.launch`); all of it lands in
 # art/models/<id>.rig.json. `b.beams` names lit parts made of light (the Macaque's blades and
 # kites of light): unseen at rest, shown while an act or a form lights them over their rest.
-# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=)` at the
-# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it).
+# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=, impact=)` at the
+# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it);
+# `form=` gives a form its own (the Macaque's stances), `buried=True` lays one in the ground (the burrowed Mole's).
 # Where each lost machine lies and whether it rests; --slide how far its standing feet move along the
 # floor, --clip the parts that cross as it lies, --try pose variants over its death without a rebuild
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.gd -- [badger,nemesis] [--joints] [--slide] [--clip] [--try variants.json]

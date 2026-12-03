@@ -535,11 +535,11 @@
   "hp_4": "arc_fault_cannon"
  },
  "death": {
-  "duration": 0.9,
+  "duration": 1.6,
   "tracks": {
    "sensor_contractor": [
     [
-     0.9,
+     1.6,
      0.0,
      70.0,
      0.0,
@@ -552,7 +552,7 @@
   "glow": [],
   "body": [
    [
-    0.9,
+    1.6,
     0.0,
     0.0,
     0.0,
@@ -561,7 +561,8 @@
     -8.0
    ]
   ],
-  "ease": "fall"
+  "ease": "fall",
+  "impact": 4.0
  },
  "halo": [
   [
