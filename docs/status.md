@@ -242,8 +242,8 @@ play line in the to-do's Ryan list.
   so it settles deeper and lands no hop).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
   walker row, his read of it the same day); the Macaque dashes low on its boosters' plumes since
-  that day, on his notes (the bible's Macaque row), waiting on his read, and off the field its
-  armaments stay stowed (3 December). A sidecar may name the parts a status its machine
+  that day, on his notes (the bible's Macaque row), its walk passed on the hangar on 3 December and
+  its move a step up then for its pace, and off the field its armaments stay stowed (3 December). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): the Echidna's next spine bead flares as each
   needle goes in and its bolt leaves the whole bristle, in a spend and in the enemy's turn
   (`RIFTGATE_NEEDLE_DEBUG=1`), in electric blue, the beads glowing at rest; the needle is drawn
@@ -332,9 +332,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.721 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
-  its armaments stowed off the field, Hold
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.722 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash, its
+  move a step up for the dash's pace and its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
   12's elites' names settled, and the death row's death in the ground (the burrowed Mole's).
@@ -350,7 +350,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   and its idle off the field with its armaments stowed), onto 399, which another session published
   from `claude/sweet-meitner-9lux95` (`8882c9f3`) with the hangar's `motion.js` squaring the
   walkers up as they stop. That `motion.js` is on no merged branch, so a publish from main takes
-  the squaring back until that branch lands; every other file on the page is main's. Before them,
+  the squaring back until that branch lands; every other file on the page is main's. The
+  Macaque's move has gone up since (3 December), unpublished, and the hangar walks a machine at
+  its move's pace. Before them,
   398, the Mole's rig with its two deaths (`e41d7487`), 397, the Echidna's portraits, vent and blue
   beads (`f165cc0e`), and 396, every file of it main's as the deaths of 2 December landed
   (`087a9e7f`). Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
