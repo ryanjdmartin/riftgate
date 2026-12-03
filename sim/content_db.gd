@@ -41,6 +41,10 @@ var foes: Dictionary = {}
 var chassis: Dictionary = {}
 var components: Dictionary = {}
 var modules: Dictionary = {}
+## The commander's powers (content/commander.json, the bible's section 8): id -> entry, in the
+## file's order, and how many a squad brings (its `slots`). Commander reads them.
+var powers: Dictionary = {}
+var power_slots: int = 2
 ## The caches a battle's field holds (content/loot.json, built 7 November): kind id -> entry,
 ## and the file's rules (per_battle, rift_gap, wall_gap, behind_shell).
 var loot: Dictionary = {}
@@ -90,6 +94,9 @@ func load_dir(dir: String) -> void:
 	for cid in components.keys():
 		Skirmish.piece_names[str(cid)] = str(components[cid].get("name", str(cid)))
 	modules = _index(_read(dir + "modules.json"))
+	var cf := _read(dir + "commander.json")
+	powers = _index(cf)
+	power_slots = int(cf.get("slots", 2)) if (cf.get("slots", 2) is int or cf.get("slots", 2) is float) else 0
 	var lf := _read(dir + "loot.json")
 	loot = _index(lf)
 	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0))}
@@ -1663,6 +1670,7 @@ func validate() -> Array[String]:
 	_validate_components(errs)
 	_validate_chassis(errs)
 	_validate_modules(errs)
+	_validate_powers(errs)
 	_validate_foes(errs)
 	_validate_factions(errs)
 	_validate_loot(errs)
@@ -2899,6 +2907,53 @@ func _validate_modules(errs: Array[String]) -> void:
 			_validate_passive(where + " text", p, errs)
 		if (stats as Dictionary).is_empty() and not (text is Dictionary):
 			errs.append("%s: a module needs stats, a text or both" % where)
+
+
+## The commander's powers (content/commander.json): each a shown name and description, an effect
+## the engine runs (Commander.EFFECTS) unless it is a planned draft, a cooldown in whole rounds (0 or
+## more), a value where its effect reads one (rerolls: how many, 1 or more) and {value} in its
+## description only then, its internal text under design; and as many the engine runs as the
+## slots a squad fills, so the defaults are whole.
+func _validate_powers(errs: Array[String]) -> void:
+	if power_slots < 1 or power_slots > Commander.MAX_SLOTS:
+		errs.append("content/commander.json: slots is how many powers a squad brings, 1 to %d" % Commander.MAX_SLOTS)
+	var running := 0
+	for id in powers.keys():
+		var e: Dictionary = powers[id]
+		var where := "power %s" % id
+		for key in ["name", "effect", "cooldown", "description"]:
+			if not e.has(key):
+				errs.append("%s: missing %s" % [where, key])
+		_validate_design(where, e, errs)
+		var status := str(e.get("status", "implemented"))
+		if not VALID_STATUS.has(status):
+			errs.append("%s: status is one of %s (planned: kept, never offered)" % [where, ", ".join(VALID_STATUS)])
+		var effect := str(e.get("effect", ""))
+		if status == "implemented":
+			if not Commander.EFFECTS.has(effect):
+				errs.append("%s: effect %s is none the engine runs (%s); a draft carries \"status\": \"planned\"" % [where, effect, ", ".join(Commander.EFFECTS)])
+			else:
+				running += 1
+		var cd = e.get("cooldown", null)
+		if not (cd is int or cd is float) or float(cd) != floorf(float(cd)) or int(cd) < 0:
+			errs.append("%s: cooldown is a whole number of rounds, 0 or more" % where)
+		var reads := effect == "rerolls"
+		var v = e.get("value", null)
+		if reads and (not (v is int or v is float) or float(v) != floorf(float(v)) or int(v) < 1):
+			errs.append("%s: %s reads value, a whole number of 1 or more" % [where, effect])
+		elif not reads and e.has("value"):
+			errs.append("%s: %s reads no value" % [where, effect])
+		var d = e.get("description", "")
+		if not (d is String) or str(d).strip_edges().is_empty():
+			errs.append("%s: description is the power's lines as the player reads them" % where)
+		else:
+			for b in Templates.braces(str(d)):
+				if b != "self" and not (b == "value" and reads):
+					errs.append("%s: {%s} in its description is filled by nothing" % [where, b])
+		if e.has("target"):
+			errs.append("%s: whom a power is aimed at follows from its effect (Commander.TARGETS)" % where)
+	if running < power_slots:
+		errs.append("content/commander.json: %d powers the engine runs for %d slots; the defaults fill every slot" % [running, power_slots])
 
 
 func _validate_chassis(errs: Array[String]) -> void:

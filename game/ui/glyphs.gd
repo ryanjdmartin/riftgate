@@ -608,6 +608,29 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			var t := Vector2(-sin(a1), cos(a1))
 			var n := Vector2(cos(a1), sin(a1))
 			ci.draw_colored_polygon(PackedVector2Array([p + t * s * 0.5, p + n * s * 0.32, p - n * s * 0.32]), color)
+		# ---- the commander's powers (the bible's section 8, 3 December): their slots' marks, and a
+		# held die's plate. Recalibrate wears the reroll's, Shield Boost the shield, Coolant Dump the vent.
+		"hold":
+			# Stand By: a pause's two bars, the die sitting on its piece.
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.62, -s * 0.8), Vector2(s * 0.42, s * 1.6)), color)
+			ci.draw_rect(Rect2(c + Vector2(s * 0.2, -s * 0.8), Vector2(s * 0.42, s * 1.6)), color)
+		"call":
+			# Direct Order: a die's square with the piece named, filled, at its middle, and the order's
+			# arrow coming down into it.
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.72, -s * 0.36), Vector2(s * 1.44, s * 1.3)), color, false, width)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.3, s * 0.0), Vector2(s * 0.6, s * 0.58)), color)
+			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, -s * 0.5), color, width)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.3, -s * 0.62), c + Vector2(s * 0.3, -s * 0.62), c + Vector2(0, -s * 0.3)]), color)
+		"retask":
+			# Retask: the reroll's arrow round a dot, a roll narrowed to one kind.
+			draw(ci, "reroll", c, size, color, width)
+			ci.draw_circle(c, s * 0.24, color)
+		"foresee":
+			# Foresight: next round's die, its square to the right, and the arrow reaching it now.
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.05, -s * 0.62), Vector2(s * 1.0, s * 1.24)), color, false, width)
+			ci.draw_line(c + Vector2(-s, 0), c + Vector2(-s * 0.4, 0), color, width)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.48, -s * 0.32), c + Vector2(-s * 0.48, s * 0.32), c + Vector2(-s * 0.14, 0)]), color)
+			ci.draw_circle(c + Vector2(s * 0.45, 0), s * 0.16, color)
 		# ---- the fantasy set: enemy intents, drawn in the register of the foes, not the HUD
 		"sword":
 			ci.draw_line(c + Vector2(-s * 0.7, s * 0.7), c + Vector2(s * 0.75, -s * 0.75), color, width)

@@ -2547,6 +2547,7 @@ const TEXT_VIEWS = [
   {id: "chassis", label: "Chassis", what: "A machine's every text in one card, in reading order: its designation, codex and flavour, its passive's name and line, every upgrade's direction and step lines, then its locked pieces' texts.", group: "Maker"},
   {id: "components", label: "Components", what: "A component's every text: its codex, its flavour and its passive. A locked piece is its machine's own, so its texts are on its machine's card in Chassis.", group: "Maker"},
   {id: "modules", label: "Modules", what: "A module's every text: its rule, its codex and its flavour.", group: "Maker"},
+  {id: "commander", label: "Commander", what: "A commander power's lines, after its name: what it does, {value} filled with its number. Its target line and its Cooldown are templates (target.*, readout.cooldown).", group: ""},
   {id: "foes", label: "Foes", what: "A foe's every text: its codex and flavour, then each move's name and line, then its fall's.", group: "Domain"},
   {id: "vocabulary", label: "Vocabulary", what: "Every term's entry, the rule as the player reads it, a card a term under its category.", group: "Category"},
   {id: "domains", label: "Domains", what: "A domain's flavour beside its name, and the caches' lines.", group: ""},
@@ -2563,6 +2564,7 @@ function textViewOf(s, locked = lockedOn()) {
   if (s.key === "chassis.entries") return "chassis";
   if (s.key === "components.entries") return locked.has(s.entry) ? "chassis" : "components";
   if (s.key === "modules.entries") return "modules";
+  if (s.key === "commander.entries") return "commander";
   if (s.key === "foes.entries") return "foes";
   if (s.key === "vocabulary.entries") return "vocabulary";
   if (s.key === "factions.entries" || s.key === "loot.entries") return "domains";
@@ -2574,6 +2576,7 @@ const CODE_CARD = {};   // a code table's card, by its key: none since the statu
 function cardOf(s, view, locked) {
   if (view === "chassis") { const id = s.key === "chassis.entries" ? s.entry : locked.get(s.entry), ch = ctx().chassis.get(id) || {}; return {id: "c:" + id, entity: id, label: ch.name || s.name, group: "maker:" + (ch.maker || "")}; }
   if (view === "components" || view === "modules" || view === "foes") return {id: view[0] + ":" + s.entry, entity: s.entry, label: s.name, group: s.group};
+  if (view === "commander") return {id: "p:" + s.entry, entity: s.entry, label: s.name, group: ""};
   if (view === "vocabulary") return {id: "v:" + s.entry, entity: s.entry, label: s.name, group: s.group};
   if (view === "domains") return s.key === "loot.entries" ? {id: "d:caches", entity: "caches", label: "The caches", group: ""} : {id: "d:" + s.entry, entity: s.entry, label: s.name, group: ""};
   if (view === "templates") return {id: "t:" + s.kind, entity: s.kind, label: (textKinds().find(k => k.id === s.kind) || {}).label || s.kind, group: ""};

@@ -91,6 +91,10 @@ var current: Skirmish = null
 var rewards: Array = []           # owed after the boss, in order: {"kind": loot, token or offer, "choices": [...], "maker"}
 var history: Array = []           # one report a battle
 var lost_at: Dictionary = {}      # where a lost run ended: {"battle", "fight", "kind", "domain"}
+## The commander's powers the squad brings to every fight, by id in slot order (the bible's section
+## 8; the harness's picks as the run starts): each fight opens with them all up. Empty for a run no
+## commander leads, the runner's (tools/quick_run.gd), whose numbers stand without them.
+var powers: Array = []
 var _next_uid: int = 1
 
 
@@ -486,6 +490,7 @@ func open_fight() -> Skirmish:
 	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
 	for u in live_units():
 		sk.add_mech(u)
+	sk.set_powers(Commander.build(powers, db))
 	var unit := encounter_unit(encounters[fight])
 	if unit != null:
 		sk.add_foes(db.foes_for(unit))

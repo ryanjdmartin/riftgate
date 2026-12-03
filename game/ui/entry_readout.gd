@@ -1041,6 +1041,22 @@ static func turn_line(next: Face, place: int, db: ContentDB) -> Dictionary:
 	return marked(text_line("effect", Templates.say("hold.turns_to", {"place": Hud.roman(place), "name": named}), "rule"), [passive_mark(str(shown[0]), shown[1], shown[2])])
 
 
+## A commander's power's cooldown as a line (the bible's section 8), the clock at its head as a
+## component's cost line has it, the term bare beside it.
+static func cooldown_line(n: int) -> Dictionary:
+	var clock := Templates.parts("readout.cooldown", {"n": word(str(n))})
+	_bare(clock[0])
+	return marked(parts_line("effect", clock, "attr"), [mark("cooldown", Palette.INK, false)])
+
+
+## The roll a commander's Foresight drew for next round (the bible's section 8, 3 December), as a
+## line: its place and its name, headed by the passive box the die shows it in.
+static func foretold_line(next: Face, place: int, db: ContentDB) -> Dictionary:
+	var named := db.component_name(next.component) if next != null and not next.component.is_empty() else (next.describe() if next != null else "")
+	var shown := DieFaceView.next_mark(next)
+	return marked(text_line("effect", Templates.say("hold.foretold", {"place": Hud.roman(place), "name": named}), "rule"), [passive_mark(str(shown[0]), shown[1], shown[2])])
+
+
 ## An entry's name as its machine shows it: the form in use where its piece has named forms (the
 ## Giant Sloth's Neutron Flash, Tritium Slug and Gamma Burst), else the name a branch's step gives
 ## its piece (the line frame's Aile Blitzer), else its component's.

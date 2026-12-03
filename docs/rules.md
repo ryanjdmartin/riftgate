@@ -222,16 +222,17 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    stack (When a status ends, below). A machine that gave its last turn to a
    reboot recovers: its heat nothing, its shield whole. Every machine sheds what cooling it is
    granted, then regains what shield regen it is granted, up to its maximum (a module's, a
-   passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls;
-   entries are equally likely.
+   passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls,
+   but one a commander's power held or foresaw (The commander's powers, below); entries are
+   equally likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate above it: the move's kind, its blow's number and strikes, and each rider by its
    mark, a numbered one with its stacks. A blow's number counts the rallies on their way to it
    this round (Empowered, below).
-3. The player's turn: spend, lock and reroll in any order. Each spend resolves fully before
-   the next. UNDO takes back the last spend or reroll, in the order made, back to the last
-   roll, its floor: the round's roll, a reroll that draws, or a spend that draws inside itself
-   (Rapid's or Instant's reroll); a stepping die's step draws nothing,
+3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
+   spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order
+   made, back to the last roll, its floor: the round's roll, a reroll that draws, a spend that
+   draws inside itself (Rapid's or Instant's reroll), or a power that draws (below); a stepping die's step draws nothing,
    so it is taken back like a spend, and so does a roll that can land only one way (an Instant
    roll among one entry, a raging Nemesis's fists; a Rapid reroll with one other entry to go to). The trail shows a bar at every roll, every line of it at
    full strength, and UNDO's badge says how many spends it reaches; UNDO opens once a spend's
@@ -407,6 +408,53 @@ whole. A second one renews to the larger count, never adds.
   switch-off) or the reboot's mark, the stripes heavier and in the red-red (a foe's jam). How each
   mark is drawn is `tools/die_sheet.gd`'s sheet and `game/ui/glyphs.gd`; why, the bible's
   section 6.
+
+### The commander's powers
+- **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
+  campaign's alike (`content/commander.json`'s `slots`), chosen on the harness's Team page;
+  content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
+  as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
+  cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
+  the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
+  its one price. Its names, cooldowns and values are content's; what it may do is an effect the
+  engine runs (`sim/commander.gd`).
+- **Aimed at a machine yet to act** (its die unused this round, no reboot piece up):
+  - **Hold** (Stand By): its die is out of play this round, unused and unrerolled, and opens the
+    next round on the same entry with no roll. Its turn is still free for a reboot, so it may
+    come back whole with the entry showing. A blank or dark entry is not held, nor a die
+    already foreseen.
+  - **Retask**: the player chooses Weapon or Non-Weapon, and its die rerolls onto another entry
+    of that kind (a copy of the component showing may come up, as on a reroll).
+  - **Call** (Direct Order): its die is set to the entry the player chooses, a copy of the
+    component showing left out.
+  Retask and Call land among the entries a roll could land on now, never the one showing, a
+  blank or a dark one, and each is a roll of its die, so whatever reads a roll answers (the Giant
+  Sloth's Power, a Muster).
+- **Aimed at any machine in the fight**:
+  - **Foresee** (Foresight): its next round's roll is drawn now and shown on its die, and lands
+    as that round's roll, a roll as any round's roll is. Not on a stepping die (its next entry
+    shows already) nor on one already held or foreseen.
+  - **Shield fill** (Shield Boost): its shield is restored to its maximum, a shield gain like
+    any. Not on a Broken shield (it gains none until the reboot), a full one or a rebooting
+    machine.
+  - **Heat dump** (Coolant Dump): its heat goes to nothing, Overheated's stacks with it. Its
+    shield, a Broken shield and the one overheat between reboots stay for the reboot. A raging
+    machine taken to no heat reboots (Rage, under Statuses).
+- **Aimed at nobody**: **Rerolls** (Recalibrate): the team gains the power's value in rerolls
+  this round.
+- A power that would change nothing is refused, so no cooldown is spent on it. A hold or a
+  foreseen roll whose entry could not come up as the next round opens (a burrow, a rage) is let
+  go, and the die rolls.
+- UNDO takes a power back like a spend, its cooldown with it, unless it drew: a Retask with more
+  than one place to land and a Foresight are rolls, UNDO's floor.
+- On the screen the powers sit in their slots on the row the log stood on, the log behind LOG
+  beside the intent eye and the switch. A tap reads a power. A drag aims it at a die or a
+  machine, and one aimed at nobody at REROLL, the one way to use it; a double-tap reads it. A power
+  that asks (Retask's kind, Call's entry) opens its chooser as it lands, Call's showing the whole
+  die with the entries it cannot choose dimmed. A dark power is striped and dash-edged with its
+  rounds left in a plate; a held die says HELD on its foot, and a foreseen die shows its next
+  entry in its passive box and its readout.
+- No policy spends a power, and the balance and campaign runners bring none.
 
 ### Reach
 - **Direct** reaches the front rank, a back-rank foe whose column's front slot is empty, and

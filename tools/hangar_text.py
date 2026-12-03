@@ -44,7 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join("build", "hangar", "text.json")
 LEDGER = os.path.join("docs", "hangar", "text.json")
 CORPUS = os.path.join("docs", "voice.md")
-FILES = ["vocabulary", "chassis", "components", "modules", "foes", "factions", "loot", "templates"]
+FILES = ["vocabulary", "chassis", "components", "modules", "commander", "foes", "factions", "loot", "templates"]
 
 # The kinds of shown text, in the order the page lists them: what one is, where the game
 # draws it (checked against the code that draws it, 9 November), and what its rows group by.
@@ -77,6 +77,9 @@ KINDS = [
      "what": "One or two lines on a module.", "where": ""},
     {"id": "module_flavour", "label": "Module flavour", "group": "maker",
      "what": "An in-world quote about the module.", "where": ""},
+    {"id": "power", "label": "Commander powers", "group": "",
+     "what": "What a commander power does, after its name: its own lines, {value} filled with its number. Its target line (Target: Any Frame) and its Cooldown are templates of their own.",
+     "where": "The skirmish screen, the readout a tap on a power's slot opens (the slots stand where the log strip stood); the harness's commander pickers name them."},
     {"id": "foe_codex", "label": "Foe codex", "group": "domain",
      "what": "What a foe is and how it fights.",
      "where": "The codex (a double-tap on a foe or a pack), under its name."},
@@ -149,6 +152,7 @@ OTHER_KEYS = {
     "chassis.makers": {"id", "name", "sponsorship", "capital"},   # its style and voice are internal, under design
     "components.entries": {"id", "name", "maker", "shape", "sound", "status"},
     "modules.entries": {"id", "name", "maker", "status"},   # status: planned, back in design and undealt (30 November)
+    "commander.entries": {"id", "name", "effect", "status"},   # effect: what the engine runs (Commander.EFFECTS), never shown
     "foes.entries": {"id", "name", "faction", "rank", "promotes", "guard", "role"},   # role: a pusher's, a hunter's or a flanker's (10 November), read by the validator and never shown
     "factions.entries": {"id", "name", "bleed"},
     "loot.entries": {"id", "name"},
@@ -160,6 +164,7 @@ SLOT_KEYS = {
     "chassis.makers": set(),
     "components.entries": {"codex", "flavour"},
     "modules.entries": {"codex", "flavour"},
+    "commander.entries": {"description"},
     "foes.entries": {"codex", "flavour"},
     "factions.entries": {"flavour"},
     "loot.entries": {"codex"},
@@ -425,6 +430,16 @@ def content_slots():
                 why="no screen draws a module's %s yet: a module shows its name, its stat lines and its rule" % path,
                 facts="; ".join(x for x in [stats, t.get("description", "") if isinstance(t, dict) else ""] if x), pitch=pitch)
 
+    # The commander's powers (3 December): a power's lines after its name.
+    for e in docs["commander"]["entries"]:
+        classify("commander.entries", e)
+        planned = e.get("status", "implemented") != "implemented"
+        facts = "%s, cooldown %s%s" % (e.get("effect", ""), e.get("cooldown", "?"), ", value %s" % e["value"] if "value" in e else "")
+        add("commander.entries", e["id"], "description", "power", e.get("description", ""), e["name"], "",
+            shown=not planned, why="planned: the engine does not run this power, so no hangar offers it" if planned else "",
+            facts=facts, pitch=str(e.get("design", {}).get("fantasy", "")),
+            mech=canon({k: e.get(k) for k in ("effect", "cooldown", "value")}))
+
     # Foes.
     dealt = dealt_foes(docs["foes"]["entries"], docs["factions"]["entries"])
     for e in docs["foes"]["entries"]:
@@ -576,7 +591,7 @@ def template_drawn(problems):
 # The words CLAUDE.md keeps out of shown text, and what a line may hold in braces.
 # The kinds the text standard governs (docs/text_standard.md: gameplay text): the tips, the rules
 # and every word a screen composes, never a codex's prose, a quote or a name.
-GAMEPLAY = {"term", "passive", "upgrade", "module_text", "foe_move", "die_rule", "die_words", "hold_words",
+GAMEPLAY = {"term", "passive", "upgrade", "module_text", "power", "foe_move", "die_rule", "die_words", "hold_words",
             "chip_words", "map_words", "log_words", "intent_words"}
 # Words the standard retires (its rules 1, 4, 5, 13, 21, 22, 29 and 39), each with what it says.
 RETIRED = [
@@ -613,7 +628,7 @@ def lints(s, planned_terms, live_terms=()):
         out.append("says \"face\": the player sees no polyhedron, an entry is a component or an entry")
     if re.search(r"damaging weapon", t, re.I):
         out.append("says \"damaging weapon\": a weapon deals damage by definition")
-    allowed = {"damage", "value"} if s["kind"] in ("foe_move", "passive", "module_text") else set(s.get("fills") or [])
+    allowed = {"damage", "value"} if s["kind"] in ("foe_move", "passive", "module_text") else {"value"} if s["kind"] == "power" else set(s.get("fills") or [])
     if s["kind"] == "term":
         allowed |= {"caster", "move", "sprite"}   # a tip's who-laid-it, and a Countdown's Sprite and move, filled from the unit whose readout is open (KeywordTip.filled; {N} is its sum)
     allowed |= {"self"}   # the unit itself, by name where one is open, "this Frame" where none is (Templates.with_self; 27 November)

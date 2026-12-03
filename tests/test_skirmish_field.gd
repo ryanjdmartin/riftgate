@@ -105,12 +105,12 @@ func test_the_controls_at_the_bottom_stand_the_machines_under_the_foes() -> void
 	s.free()
 	s = _screen("bottom")
 	assert_true(s.MECH_Y >= s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y, "at the bottom the machines stand under the front rank")
-	assert_true(s.LOG_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the log under the machines")
-	assert_true(s.DIE_Y >= s.LOG_Y + SkirmishScreen.LOG_H, "the dice under the log")
+	assert_true(s.POWERS_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the powers' row under the machines")
+	assert_true(s.DIE_Y >= s.POWERS_Y + SkirmishScreen.POWERS_H, "the dice under the powers' row")
 	assert_true(s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y <= s.BOTTOM_Y - 16.0, "Reroll clear of the bottom row")
-	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_LOG_GAP + SkirmishScreen.CHIP_ROOM, s.LOG_Y, "the machines' row rests on the log, room for three rows of chips between (Ryan, 2 November)")
+	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_POWERS_GAP + SkirmishScreen.CHIP_ROOM, s.POWERS_Y, "the machines' row rests on the powers' row, room for three rows of chips between (Ryan, 2 November)")
 	var field: Rect2 = s._bg.grounds[0][0]
-	assert_true(s.LOG_Y - field.end.y <= 12.0, "the field reaches down to the log: no black over it (Ryan, 29 October)")
+	assert_true(s.POWERS_Y - field.end.y <= 12.0, "the field reaches down to the powers' row: no black over it (Ryan, 29 October)")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -276,7 +276,7 @@ func test_three_rows_of_chips_fit_under_the_machines() -> void:
 		sk.add_foes([Foe.make("revenant", 30, 4)])
 		var s := SkirmishScreen.new()
 		s.setup(sk)
-		var below := (s.LOG_Y - 4.0) if mode == "bottom" else (s.BOTTOM_Y - 4.0)
+		var below := (s.POWERS_Y - 4.0) if mode == "bottom" else (s.BOTTOM_Y - 4.0)
 		for v in s._mech_views:
 			# The first row stands under the drawing, at most the view's own chip row; two more under it.
 			var first: float = v.position.y + v.size.y - UnitView.STATUS_H

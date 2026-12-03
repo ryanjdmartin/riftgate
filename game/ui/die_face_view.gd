@@ -101,6 +101,8 @@ var passing: int = 0         # the heat its machine would pass now (the Puffin's
 var slot: int = 0            # the entry's place on its die, from one; 0 draws none
 var upgrades: int = 0        # the branch's steps its machine has taken on this piece (Effects.steps_on): a chevron each under its place
 var locked: bool = false
+var held_over: bool = false    # held by a commander's power (Stand By): out of play this round, its entry kept for the next; a plate on its foot
+var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
 var charged: bool = false      # armed for its charged form, a muster paid at the spend (the Swallowtail's): a double frame and the word above
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
@@ -311,6 +313,26 @@ func _draw() -> void:
 	_veiled = false
 	if veil:
 		_draw_veil()
+	if held_over and not dead:
+		_draw_held()
+	if aimed and not dead:
+		# A power in hand may land here (the commander's): heavy corners breathing round the face,
+		# wider and heavier than a lock's, so the two never read alike.
+		var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
+		Hud.brackets(self, Rect2(Vector2(0, bob), Vector2(FACE, FACE)).grow(9.0), 18.0, Color(Palette.TARGET, 0.65 + 0.35 * sin(_t * 6.0)), 3.5)
+
+
+## A held die's plate (the commander's Stand By): the pause's two bars and HELD, on the foot over
+## the costs it will not pay this round, the entry it keeps in view above it. Hot, for the phone.
+func _draw_held() -> void:
+	var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
+	var mono := Hud.mono()
+	var word := "HELD"
+	var w := 30.0 + mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 10.0
+	var plate := Rect2(Vector2(FACE * 0.5 - w * 0.5, FACE - 41.0 + bob), Vector2(w, 32.0))
+	Hud.box(self, plate, 5.0, Color(Palette.BG, 0.95), Palette.INK, 2.5)
+	Glyphs.draw(self, "hold", plate.position + Vector2(16.0, 16.0), 16, Palette.INK, 2.0)
+	draw_string(mono, Vector2(plate.position.x + 30.0, plate.position.y + 16.0 + mono.get_ascent(16) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Palette.INK)
 
 
 ## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in the red-red and
@@ -348,7 +370,7 @@ func _draw_face() -> void:
 	if _wobble >= 0.0 and _shear != null:
 		_shear.set_slices(_wobble_slices(bob))
 	var hud := Palette.HUD
-	var alpha := 0.35 if spent else (0.6 if _veiled else 1.0)
+	var alpha := 0.6 if held_over else (0.35 if spent else (0.6 if _veiled else 1.0))   # a held die's entry stays readable: it is the one kept
 	var border := Color(hud, alpha)
 	var fill := Palette.PANEL
 	if dead:

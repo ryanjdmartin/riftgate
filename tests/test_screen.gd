@@ -1295,20 +1295,166 @@ func test_screen_lays_out_four_columns() -> void:
 	s.free()
 
 
-func test_log_holds_every_line_and_double_tap_opens_it_full() -> void:
+## The log off the field (Ryan, 3 December: "log can move to a button popup"): LOG opens every line
+## of the fight full screen, the open log follows the fight, and a press puts it away.
+func test_the_log_opens_from_its_button_and_holds_every_line() -> void:
 	var s := _screen(5)
-	assert_true(s._log_scroll != null and s._log_scroll.get_child_count() == 1, "the log strip is a scroller around the text")
+	assert_true(s._log_btn != null and s._log_btn.text == "LOG", "a LOG button")
 	for k in range(12):
 		s.sk.log.append("line %d" % k)
 	s._refresh()
-	for k in range(12):
-		assert_true(s._log.text.contains("line %d" % k), "every line is in the strip: %d" % k)
 	assert_false(s._log_full.visible, "full log closed to start")
-	s._toggle_log_full()
-	assert_true(s._log_full.visible, "double-tap opens the full log")
+	s._log_btn.pressed.emit()
+	assert_true(s._log_full.visible, "LOG opens the full log")
 	assert_true(s._log_full_text.text.contains("line 0") and s._log_full_text.text.contains("line 11"), "the full log has the whole fight")
+	s.sk.log.append("line 12")
+	s._refresh()
+	assert_true(s._log_full_text.text.contains("line 12"), "and follows it while open")
 	s._toggle_log_full()
 	assert_false(s._log_full.visible, "and closes it again")
+	s.free()
+
+
+## Synthetic power records, as a fight holds them (Commander.build): content-agnostic.
+static func _powers(list: Array) -> Array:
+	var out: Array = []
+	for p in list:
+		out.append({"id": "p_" + str(p[0]), "name": "Power " + str(out.size()), "effect": str(p[0]), "value": int(p[2]) if p.size() > 2 else 0, "cooldown": int(p[1]), "ready": 0})
+	return out
+
+
+func _power_screen(list: Array) -> SkirmishScreen:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(3)
+	for id in ["badger", "clydesdale", "kite"]:
+		sk.add_mech(db.make_mech(id))
+	var ghouls := Unit.pack(1, "ghouls", Vector2i.ZERO, "marsh", 2, 4, "revenant")
+	sk.add_foes(db.foes_for(ghouls), ghouls)
+	sk.set_powers(_powers(list))
+	var screen := SkirmishScreen.new()
+	screen.setup(sk)
+	return screen
+
+
+## The commander's powers where the log strip stood (Ryan, 3 December: "Go with two slots, they can
+## go where the log is"): a slot each on the row, inside its glass and short of LOG; a power is
+## aimed by a drag as a die is, what it may land on lit; a power aimed at nothing lands on REROLL or
+## on a double-tap; a used one goes dark for its cooldown; a tap reads it; UNDO takes it back.
+func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag() -> void:
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	assert_eq(s._power_views.size(), 2, "a slot a power")
+	var glass: Rect2 = s._bg.glass[0]
+	for k in range(2):
+		var r: Rect2 = s._power_views[k].get_rect()
+		assert_true(glass.encloses(r), "slot %d inside the row's glass" % k)
+		assert_true(r.end.x <= s._log_btn.position.x, "slot %d short of LOG" % k)
+		assert_true(r.end.y <= s.DIE_Y, "slot %d over the dice" % k)
+	assert_true(s._power_views[0].get_rect().end.x <= s._power_views[1].position.x, "side by side")
+	assert_true(s._power_views[0].usable and s._power_views[1].usable, "both up with a use to make")
+	# A tap reads a power.
+	s._on_power_tapped(1)
+	assert_eq(s._pop, {"power": 1}, "a tap opens its readout")
+	var lines: Array = s._details_entry.lines
+	assert_true(lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("readout.cooldown", {"n": 2})), "its cooldown read as a component's")
+	s._on_power_tapped(1)
+	assert_true(s._pop.is_empty(), "a tap again closes it")
+	# A drag: the dice it may land on lit, a drop on one lands it.
+	s._on_power_drag_started(0)
+	assert_eq(s._power_from, 0, "the power in hand")
+	assert_true(s._power_views[0].armed, "its slot lit")
+	for i in range(3):
+		assert_true(s._dice[i].aimed and s._mech_views[i].highlight, "every unready die a target: %d" % i)
+	assert_eq(s.power_target_at(Vector2(-100, -100)), null, "nothing off the field")
+	s._on_power_drag_ended(s._dice[1].get_global_rect().get_center())
+	assert_eq(s._power_from, -1, "let go")
+	assert_eq(s.sk.mechs[1].held_entry, s.sk.mechs[1].face_index, "dropped on a die: the power lands there")
+	assert_true(s._dice[1].held_over and s._dice[1].spent, "the die wears its hold, out of play")
+	assert_false(s._dice[0].aimed, "the lights go with the power")
+	assert_eq(s._power_views[0].dark, 2, "the slot dark for the rest of the round and its cooldown")
+	assert_false(s._power_views[0].usable or s._power_views[0].can_drag, "and takes no drag")
+	# The team's power: REROLL lights while it is in hand and takes its drop; a double-tap only reads it.
+	var had := s.sk.rerolls_left
+	s._on_power_drag_started(1)
+	assert_true(s._reroll_btn.granting, "REROLL lights for the rerolls it brings")
+	assert_eq(s.power_target_at(s._reroll_btn.get_global_rect().get_center()), SkirmishScreen.POWER_TEAM, "and takes its drop")
+	assert_eq(s.power_target_at(s._dice[0].get_global_rect().get_center()), null, "a die does not")
+	s._on_power_drag_ended(Vector2(-100, -100))
+	assert_eq(s.sk.rerolls_left, had, "let go elsewhere: set back unused")
+	s._power_views[1].double_tapped.emit()
+	assert_eq(s.sk.rerolls_left, had, "a double-tap spends nothing")
+	assert_eq(s._pop.get("power", -1), 1, "it reads the power, as a tap does")
+	s._on_power_tapped(1)
+	s._on_power_drag_started(1)
+	s._on_power_drag_ended(s._reroll_btn.get_global_rect().get_center())
+	assert_eq(s.sk.rerolls_left, had + 2, "dropped on REROLL: used")
+	assert_true(s._power_views[1].dark > 0, "dark")
+	s._on_undo()
+	assert_eq(s.sk.rerolls_left, had, "UNDO takes it back")
+	assert_eq(s._power_views[1].dark, 0, "up again")
+	s._on_undo()
+	assert_eq(s.sk.mechs[1].held_entry, -1, "and the hold before it")
+	assert_false(s._dice[1].held_over, "its plate gone")
+	s.free()
+
+
+## What a power asks before it lands: Retask its kind, a kind with no other component off; Direct
+## Order the component, the die's whole set shown, only those it may set taking a tap; CANCEL or a tap
+## on the shade puts the power back unused.
+func test_a_power_that_asks_opens_its_chooser_and_lands_with_the_answer() -> void:
+	var s := _power_screen([["retask", 2], ["call", 3]])
+	var ms: Skirmish.MechState = s.sk.mechs[0]
+	s._on_power_drag_started(1)
+	s._on_power_drag_ended(s._dice[0].get_global_rect().get_center())
+	assert_true(s._chooser.visible, "Direct Order asks first")
+	assert_eq(s._chooser_for, {"slot": 1, "mech": 0}, "for the die it was dropped on")
+	var grid: GridContainer = s._chooser_box.get_child(0)
+	assert_eq(grid.get_child_count(), ms.die.faces.size(), "the whole die shown")
+	var pool := s.sk.power_choices(1, 0)
+	var at := -1
+	for k in range(grid.get_child_count()):
+		var d: DieFaceView = grid.get_child(k)
+		assert_eq(d.can_tap, pool.has(k), "only a component it may set takes a tap: %d" % k)
+		if d.can_tap and at < 0:
+			at = k
+	assert_false(pool.has(ms.face_index), "never the one showing")
+	s.close_chooser()
+	assert_false(s._chooser.visible, "CANCEL puts it away")
+	assert_eq(s.sk.power_dark_rounds(1), 0, "the power unused")
+	if at >= 0:
+		s._on_power_drag_started(1)
+		s._on_power_drag_ended(s._dice[0].get_global_rect().get_center())
+		s.choose_power(at)
+		assert_false(s._chooser.visible, "an answer closes it")
+		assert_eq(ms.face_index, at, "and the die shows the component chosen")
+		assert_true(s.sk.power_dark_rounds(1) > 0, "the power used")
+	s._on_power_drag_started(0)
+	s._on_power_drag_ended(s._dice[2].get_global_rect().get_center())
+	assert_true(s._chooser.visible, "Retask asks first")
+	var row: HBoxContainer = s._chooser_box.get_child(0)
+	var kinds := s.sk.power_choices(0, 2)
+	for k in range(row.get_child_count()):
+		var b: HudButton = row.get_child(k)
+		assert_eq(b.text, Templates.say("hud.power_" + str(Commander.KINDS[k])), "its kinds by name")
+		assert_eq(not b.disabled, kinds.has(Commander.KINDS[k]), "a kind with no other component off: %s" % Commander.KINDS[k])
+	s.close_chooser()
+	s.free()
+
+
+## A die a commander's power reaches says so: a held one its plate and its state line, one whose
+## next roll Foresight drew its next component in the passive's box with its line.
+func test_a_held_die_and_a_foretold_one_say_so() -> void:
+	var s := _power_screen([["hold", 1], ["foresee", 1]])
+	s.use_power(0, 0)
+	s._on_die_tapped(0)
+	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("state.held")), "a held die's readout says it is held")
+	s._close_pop()
+	s.use_power(1, 1)
+	var ms: Skirmish.MechState = s.sk.mechs[1]
+	assert_true(ms.forecast >= 0, "the next roll drawn")
+	assert_true(s._dice[1].next_face != null and s._dice[1].next_face.component == ms.die.faces[ms.forecast].component, "shown in the passive's box")
+	s._on_die_tapped(1)
+	var said := Templates.say("hold.foretold", {"place": Hud.roman(ms.forecast + 1), "name": ContentDB.load_default().component_name(ms.die.faces[ms.forecast].component)})
+	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == said), "and its line in the readout: %s" % said)
 	s.free()
 
 
@@ -2040,14 +2186,15 @@ func test_the_eye_and_reroll_keep_off_the_grounds() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	Settings.display["skirmish_controls"] = "middle"   # the controls between the sides: a desk machine may have saved them at the bottom
 	var s := _screen()
-	assert_true(s._eye.position.y >= s.LOG_Y - 10.0, "the eye sits in the black under the foes' ground")
+	assert_true(s._eye.position.y >= s.POWERS_Y - 10.0, "the eye sits in the black under the foes' ground")
 	assert_true(s._switch.position.x + s._switch.size.x <= s._eye.position.x and s._switch.position.y == s._eye.position.y, "the controls' switch beside it")
-	assert_true(s._log_scroll.position.x + s._log_scroll.size.x <= s._switch.position.x, "the log strip stops short of them")
+	assert_true(s._log_btn.position.x + s._log_btn.size.x <= s._switch.position.x and s._log_btn.position.y == s._eye.position.y, "LOG beside the switch")
+	assert_true(s.power_slot_rect(0).end.x <= s._log_btn.position.x, "the powers' slots stop short of them")
 	var glass: Rect2 = s._bg.glass[0]
-	assert_true(glass.encloses(s._eye.get_rect()) and glass.encloses(s._switch.get_rect()), "both inside the log's glass (Ryan, 29 October: they did not fit it)")
+	assert_true(glass.encloses(s._eye.get_rect()) and glass.encloses(s._switch.get_rect()) and glass.encloses(s._log_btn.get_rect()), "all three inside the row's glass (Ryan, 29 October: they did not fit it)")
 	var seam := s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y + SkirmishScreen.REROLL_GAP
 	assert_true(seam <= s.MECH_Y, "Reroll clear of the machines' row")
-	assert_true(s.DIE_Y >= s.LOG_Y + SkirmishScreen.LOG_H, "the dice sit under the log")
+	assert_true(s.DIE_Y >= s.POWERS_Y + SkirmishScreen.POWERS_H, "the dice sit under the powers' row")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 

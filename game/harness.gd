@@ -25,6 +25,7 @@ var _tabs: Array = []          # HudButton per tab
 var _pages: Array = []         # ScrollContainer per tab
 var _tab := 0
 var _rows: Dictionary = {}     # chassis id -> {"check", "toggle", "status", "editor"}
+var _power_pickers: Array = []   # OptionButton per commander slot, in slot order
 var _open: String = ""         # the chassis whose hardpoints are open, "" for none
 var _packs_box: VBoxContainer
 var _boss: OptionButton          # the fight's boss, any domain's
@@ -78,6 +79,7 @@ func build(s: HarnessSetup) -> void:
 	for c in get_children():
 		c.queue_free()
 	_rows = {}
+	_power_pickers = []
 	_tabs = []
 	_pages = []
 	_open = ""
@@ -184,6 +186,8 @@ func _select_tab(i: int) -> void:
 # ---------------------------------------------------------------- team
 
 func _build_team(page: VBoxContainer) -> void:
+	_build_commander(page)
+	page.add_child(_section("Squad"))
 	page.add_child(_hint("Tick who deploys; they go out in the order ticked. HARDPOINTS opens a machine's loadout and its module slots, and the battle and the fight both carry them."))
 	var ids: Array = db.chassis.keys()
 	ids.sort_custom(func(a, b) -> bool: return str(db.chassis[a]["name"]) < str(db.chassis[b]["name"]))
@@ -197,6 +201,34 @@ func _build_team(page: VBoxContainer) -> void:
 	if not out.is_empty():
 		page.add_child(HSeparator.new())
 		page.add_child(_hint("Back in design, so not fielded: %s." % ", ".join(out)))
+
+
+## The commander's powers the squad brings (the bible's section 8): one picker a slot, every power
+## the engine runs listed by name with its cooldown. Picking one another slot holds swaps the two.
+func _build_commander(page: VBoxContainer) -> void:
+	page.add_child(_section("Commander"))
+	page.add_child(_hint("The powers the squad brings to every fight, the battle's and the quick campaign's alike. Each is up as a fight opens and goes dark for its cooldown once used."))
+	for slot in range(setup.powers.size()):
+		var ob := _picker()
+		for id in Commander.ids(db):
+			ob.add_item("%s  (cooldown %d)  %s" % [Commander.name_of(id, db), int(db.powers[id].get("cooldown", 0)), Commander.description(id, db).replace("\n", " ")])   # a dropdown item is one line
+			ob.set_item_metadata(ob.item_count - 1, id)
+		ob.item_selected.connect(_on_power_pick.bind(slot))
+		page.add_child(ob)
+		_power_pickers.append(ob)
+	_refresh_powers()
+
+
+func _on_power_pick(index: int, slot: int) -> void:
+	setup.set_power(slot, str((_power_pickers[slot] as OptionButton).get_item_metadata(index)))
+	_refresh_powers()   # a swap moves the other slot too
+	_refresh_summary()
+
+
+func _refresh_powers() -> void:
+	for slot in range(mini(_power_pickers.size(), setup.powers.size())):
+		var ob: OptionButton = _power_pickers[slot]
+		ob.select(_index_of(ob, str(setup.powers[slot])))
 
 
 func _chassis_row(id: String) -> VBoxContainer:
@@ -753,6 +785,8 @@ func _refresh_summary() -> void:
 		foes = ["%s (T%d, for %d)" % [str(picked["id"]), setup.fight_tier, ContentDB.squad_of(picked)]]
 	var lines: Array = []
 	lines.append(("TEAM  " + ", ".join(team)) if not team.is_empty() else "TEAM  none ticked")
+	if not setup.powers.is_empty():
+		lines.append("POWERS  " + ", ".join(setup.powers.map(func(id) -> String: return Commander.name_of(str(id), db))))
 	lines.append("BATTLE  " + battle)
 	lines.append(("FIGHT  " + ", ".join(foes)) if not foes.is_empty() else "FIGHT  none")
 	var shape := setup.map_kind if BattleMap.KINDS.has(setup.map_kind) else BattleMap.kind_for_seed(setup.seed_value)
@@ -900,7 +934,9 @@ func _show_battle(b: Battle) -> void:
 ## A new quick campaign on SETUP's seed (the saved one, if any, is replaced at its first pick).
 func _on_quick() -> void:
 	setup.save()
-	_show_quick(QuickRun.new(setup.seed_value))
+	var r := QuickRun.new(setup.seed_value)
+	r.powers = setup.powers.duplicate()   # the commander's powers picked on TEAM, brought to every fight of the run
+	_show_quick(r)
 
 
 func _on_quick_resume() -> void:

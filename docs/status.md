@@ -52,11 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1695 tests, 415,000 checks, green on 4.8-beta4 (3 December, main with the Echidna's
-  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
-  idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, and his minor
-  things of that day: neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
-  in one walk, the scan and the feed's events less often). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1711 tests, 415,200 checks, green on 4.8-beta4 (3 December, main of that day with the
+  commander's powers built on it: their content, the fight's use, undo and saves, the harness's
+  pickers and the skirmish screen's slots, choosers and LOG). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -64,7 +62,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
   `--import` first. A model build rewrites `tools/lowforge/tiles/` too, and those are restored.
-- Saves: the battle's version is 50, the run's 40 and the quick run's 23 (`sim/save.gd`). A save
+- Saves: the battle's version is 51, the run's 41 and the quick run's 24 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -83,7 +81,11 @@ play line in the to-do's Ryan list.
   mark the team lays goes through `Skirmish._lay` (the Ward asked there alone), every act of a
   Sprite's on a Frame through `Skirmish.turned_by`, and the die, the bot and the hit share one
   calculation (`hit_number`, `hit_taken`; `tests/test_pipeline.gd`, `tests/test_lays.gd`). The
-  rules' The skirmish; the bible's section 5.
+  commander's powers ride every fight since 3 December (Ryan: "I'd rather have this in play. Go
+  with two slots"): two from the harness's Team page, each on a cooldown in rounds, up again as
+  each fight opens, the seven in content drafts on placeholder cooldowns; no policy spends them,
+  so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
+  sections 5 and 8.
 - **The foes.** A move is a short list of steps (`also`) and so is a fall (`on_death`). An attack
   at one machine picks as the round opens, never overkills, may carry an `aim` on the move, and
   never moves by itself; an Exposed machine (the foes' mark, tier two and up) comes first.
@@ -180,6 +182,9 @@ play line in the to-do's Ryan list.
   lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
   scan band sweeps less often, and the feed's events and the
   ground tear come a little less often (his minor things of that day, passed running the same day).
+  The skirmish screen's commander's powers stand in two slots where the log strip stood, aimed by a
+  drag as a die is, the log behind LOG beside the switch and the eye (3 December, first cuts for
+  his eye: the to-do's judge line).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -275,8 +280,7 @@ play line in the to-do's Ryan list.
   screenshots (`CLAUDE.md` says how to work one); what waits on his read is the to-do's Ryan list.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
-  prize and the economy's verbs (the bible's sections 8, 10 and 12); the commander layer, a few
-  powers from the hangar on skirmish cooldowns (section 8, designed 3 December).
+  prize and the economy's verbs (the bible's sections 8, 10 and 12).
 
 ## Next, in order
 
@@ -320,8 +324,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 8. **The screens**: a prototype hangar, the mission map and the draft, a run he can play.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
-    bosses' open calls); the battery plan's rest; audio; art; the commander layer after a balance
-    baseline; onboarding before a phone leaves the desk.
+    bosses' open calls); the battery plan's rest; audio; art; a policy that spends the
+    commander's powers, so the runner reads them; onboarding before a phone leaves the desk.
 
 ## Pages
 
@@ -343,7 +347,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   3 December the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint row
   (a move walks through its waypoints), both passed running, and section 8's commander layer
   designed from a clean slate (powers from the hangar on skirmish cooldowns, the command die and
-  the one-shots retired).
+  the one-shots retired) and built the same day (two slots, where the log stood; Claude's three
+  built calls a Lean).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

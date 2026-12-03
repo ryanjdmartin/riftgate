@@ -1,0 +1,91 @@
+{
+ "_about": "The commander's powers (the bible's section 8, designed 3 December and built the same day on Ryan's \"I'd rather have this in play. Go with two slots\"): what the player brings to every skirmish beside the squad, chosen in the hangar, `slots` of them. Each is on a cooldown counted in rounds as a component's is (a cooldown of N leaves it dark for the rest of the round it is used and the next N), every one up as each skirmish opens; no command die and no one-shots. effect is what it does, one the engine runs (Commander.EFFECTS: hold, retask, foresee, call, rerolls, shield_fill, heat_dump); whom it is aimed at follows from the effect, so its target line is a template; value is the number an effect reads (rerolls: how many), and {value} in a description is filled with it. The cooldowns and values are placeholders, priced by play. Shown: name and description; internal text under design.",
+ "slots": 2,
+ "entries": [
+  {
+   "id": "direct_order",
+   "name": "Direct Order",
+   "effect": "call",
+   "cooldown": 3,
+   "description": "Set the target's die to a chosen component.\nDark components cannot be chosen.\nCounts as a roll.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The commander names the piece, and the Frame brings it up.",
+    "niche": "The combo-finder (Ryan, 3 December: setting a die to a named face is the impact a commander tool should have, priced by its cooldown). Counting as a roll keeps every passive that reads a roll whole: the Giant Sloth's Power, the Swallowtail's Muster."
+   }
+  },
+  {
+   "id": "recalibrate",
+   "name": "Recalibrate",
+   "effect": "rerolls",
+   "value": 2,
+   "cooldown": 2,
+   "description": "Gain {value} rerolls.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Every Frame recalibrates at once: another pass at the round.",
+    "niche": "The broad search, the squad's whole tray at once. Ryan's own pairing of 3 December: two rerolls against one set die, priced apart by their cooldowns."
+   }
+  },
+  {
+   "id": "stand_by",
+   "name": "Stand By",
+   "effect": "hold",
+   "cooldown": 1,
+   "description": "The target's die cannot be used or rerolled this round.\nThe target's die keeps the same component next round instead of rolling.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Hold that thought: the piece came up a round early, so the Frame sits on it.",
+    "niche": "Timing. The right piece on the wrong round (the Shield-burner Cannon before the shield is worth burning) waits for its round. The Frame may still give its turn to a Reboot and come back whole with the piece showing."
+   }
+  },
+  {
+   "id": "retask",
+   "name": "Retask",
+   "effect": "retask",
+   "cooldown": 2,
+   "description": "Choose Weapon or Non-Weapon.\nThe target's die rerolls onto a different component of the chosen kind.\nDark components are skipped.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "New orders for one Frame: guns up, or kit out.",
+    "niche": "A narrowed search. Cheaper than naming the piece, and a die with one piece of the kind finds it."
+   }
+  },
+  {
+   "id": "foresight",
+   "name": "Foresight",
+   "effect": "foresee",
+   "cooldown": 1,
+   "description": "Roll the target's die for next round now.\nNext round, the target's die shows the component rolled.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The squad's planner reads one Frame's next turn before it comes.",
+    "niche": "Planning. Knowing the next roll sets up this round: spend the shield now because the Cannon is coming, hold the Reboot for the round the piece arrives."
+   }
+  },
+  {
+   "id": "shield_boost",
+   "name": "Shield Boost",
+   "effect": "shield_fill",
+   "cooldown": 3,
+   "description": "Restore the target's Shield to max.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Power rerouted to one Frame's projector.",
+    "niche": "Safety, a crutch a careful player may bring (Ryan, 3 December: \"Some players prefer having safety, some prefer having aggression\"). A Broken Shield gains none, as the reboot's rule has it, so it saves a shield still standing and never stands in for the Reboot."
+   }
+  },
+  {
+   "id": "coolant_dump",
+   "name": "Coolant Dump",
+   "effect": "heat_dump",
+   "cooldown": 3,
+   "description": "Reduce the target's Heat to 0.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The squad's reserve coolant, flushed through one Frame.",
+    "niche": "Safety's other half: a hot build runs one round longer before its Reboot. The Shield stays as it is and Broken stays Broken, so the Reboot keeps its job."
+   }
+  }
+ ]
+}
