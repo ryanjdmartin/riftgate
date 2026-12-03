@@ -2198,6 +2198,42 @@ func test_every_death_rests_on_what_touches_the_floor() -> void:
 	assert_true(read >= 20, "the roster's deaths read (%d)" % read)
 
 
+func test_a_deaths_seconds_end_as_it_has_played() -> void:
+	# The fight moves on as a machine's death has played, never waiting on Jenny's line (2 December,
+	# the to-do): what the skirmish waits (death_seconds) is when its fall, any tip past it, the
+	# landing's beat and the gutter are all done, to the frame (a landing's beat starts on the first
+	# frame past its landing, so it may end a frame after), and for a death of its own no later than
+	# the last of them; a slump's when it has come to rest, near enough.
+	var dt := 1.0 / 60.0
+	var read := 0
+	for id in MACHINES:
+		var pair := _rig_for(id)
+		var rig: MechRig = pair[0]
+		assert_eq(rig.death_seconds(), 0.0, "%s: standing, no death to play" % id)
+		rig.kill()
+		var span := rig.death_seconds()
+		assert_true(span >= MechRig.GUTTER, "%s: never under the gutter (%.2f)" % [id, span])
+		var own := rig.forms.has(MechRig.DEATH)
+		var t := 0.0
+		var busy_at := -1.0   # the last tick anything of its death still ran
+		while t < span + dt - 0.0001:
+			var busy := rig._gutter >= 0.0 or rig._impact >= 0.0 or (own and float(rig._form_t[MechRig.DEATH]) < float(rig.forms[MechRig.DEATH]["duration"]))
+			if busy:
+				busy_at = t
+			rig.tick(dt)
+			t += dt
+		assert_true(rig._gutter < 0.0, "%s: its lights have guttered out by a frame past %.2f" % [id, span])
+		assert_true(rig._impact < 0.0, "%s: its landing's beat is done by a frame past %.2f" % [id, span])
+		if own:
+			assert_true(float(rig._form_t[MechRig.DEATH]) >= float(rig.forms[MechRig.DEATH]["duration"]) - 0.0001, "%s: its death's pose has landed by %.2f" % [id, span])
+			assert_true(busy_at >= span - 2.0 * dt, "%s: and the fight waits no longer than that (busy to %.2f of %.2f)" % [id, busy_at, span])
+		else:
+			assert_true(rig._collapse >= MechRig.COLLAPSE_AT, "%s: its slump has gone" % id)
+		read += 1
+		pair[1].free()
+	assert_true(read >= 20, "the roster's deaths read (%d)" % read)
+
+
 func test_a_death_pose_goes_in_place_of_the_slump_and_rests_on_the_floor() -> void:
 	# Ryan, 16 November: "The slump was supposed to be a general guideline so that everything got an
 	# adequate baseline death animation and pose. There's nothing to say that they can't be improved on

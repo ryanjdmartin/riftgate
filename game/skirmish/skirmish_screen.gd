@@ -4337,10 +4337,27 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 			tw.tween_callback(_spotlight.bind(before["views"].get(steps[k + 1]["foe"])))
 			tw.tween_interval(lead)
 	tw.tween_callback(_spotlight.bind(null))
-	for d in deaths:
-		tw.tween_callback(_land_death.bind(d[0], d[1]))
-		tw.tween_interval(Sound.death_span(d[1]))
-	# The round's end: the Giant Sloth's lights burst after the foes' turn (Skirmish._burst_lights).
+	tw.tween_callback(_land_deaths.bind(deaths, _end_enemy_turn.bind(before, then)))
+
+
+## The machines lost this turn, at its end, one after another with nothing over it (Ryan, 9
+## October): each death played out (_land_death) before the next, then `after`. Nothing waits on
+## Jenny's "machine lost" (Ryan, 2 December, the to-do): her line falls in its death's gap and
+## plays over whatever comes next.
+func _land_deaths(deaths: Array, after: Callable) -> void:
+	if deaths.is_empty():
+		after.call()
+		return
+	var span := _land_death(deaths[0][0], deaths[0][1])
+	var tw := create_tween()
+	tw.tween_interval(span)
+	tw.tween_callback(_land_deaths.bind(deaths.slice(1), after))
+
+
+## The enemy's turn played: the Giant Sloth's lights burst as the round ends (Skirmish._burst_lights),
+## the shade lifts, and `then` runs.
+func _end_enemy_turn(before: Dictionary, then: Callable) -> void:
+	var tw := create_tween()
 	if not sk.light_bursts.is_empty():
 		tw.tween_callback(_play_bursts.bind(before))
 		tw.tween_interval(BURST_SPAN)
@@ -4679,11 +4696,12 @@ func _land_blow(h: Array) -> void:
 
 
 ## A machine lost, at the end of the enemy's turn: the wreck shown, its maker's death, and
-## Jenny's "machine lost" in that death's gap (Sound.death_voice_at); the replay waits out
-## Sound.death_span before anything else.
+## Jenny's "machine lost" in that death's gap (Sound.death_voice_at). Returns the seconds its
+## death plays (MechView3D.death_seconds), what the replay waits before anything else; never
+## under the gutter, when the wreck shows.
 var _dying: Dictionary = {}
 
-func _land_death(mv: UnitView, maker: String) -> void:
+func _land_death(mv: UnitView, maker: String) -> float:
 	Sound.play(Sound.struck("kill", maker))
 	Sound.say_after(Sound.death_voice_at(maker), "machine_lost")
 	# The kill's own beat (Ryan's go of 3 November): a machine drawn in 3D has its lit parts gutter
@@ -4698,9 +4716,10 @@ func _land_death(mv: UnitView, maker: String) -> void:
 		tw.tween_callback(func() -> void:
 			mv.dead = true
 			mv.queue_redraw())
-		return
+		return maxf(MechRig.GUTTER, _mech_3d[mi].death_seconds())
 	mv.dead = true
 	mv.queue_redraw()
+	return MechRig.GUTTER
 
 
 ## What the machines' Ablating took as the player's turn ended (15 November) lands together,

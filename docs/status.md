@@ -52,11 +52,11 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1692 tests, 415,259 checks, green on 4.8-beta4 (3 December, main with the Echidna's
+- Tests: 1695 tests, 415,000 checks, green on 4.8-beta4 (3 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
   idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, and his minor
-  things of that day: a spend never waiting on Jenny, a move through its waypoints in one walk, the scan
-  and the feed's events less often). Read the checks' count, never the exit code alone (the runner fails a run
+  things of that day: neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
+  in one walk, the scan and the feed's events less often). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -175,7 +175,8 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, the
+  tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, nor a machine
+  lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
   scan band sweeps less often and the faint scanlines are sparser, and the feed's events and the
   ground tear come a little less often (his minor things of that day; the to-do's judge line).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one

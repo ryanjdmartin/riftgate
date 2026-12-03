@@ -597,8 +597,10 @@ func test_a_struck_machine_wears_heats_flash_and_a_lost_one_dims() -> void:
 	view._process(MechView3D.HIT_UP + MechView3D.HIT_HOLD + MechView3D.HIT_DOWN + 0.01)
 	for mi in meshes:
 		assert_true((mi as MeshInstance3D).material_overlay == null, "and sheds it once the beat is done")
+	assert_eq(view.death_seconds(), 0.0, "a machine standing has no death to play")
 	view.lose()
 	assert_true(view.rig.dead, "a machine lost guts out")
+	assert_true(view.death_seconds() >= maxf(MechRig.GUTTER, view.rig.death_seconds()), "its death plays its rig's and its outline's beat (%.2f)" % view.death_seconds())
 	view._process(MechRig.GUTTER + 0.01)
 	var line: Color = view._outline_mat.get_shader_parameter("line") if view._outline_mat != null else Color(0, 0, 0, MechView3D.OUTLINE_LOST)
 	assert_true(absf(line.a - MechView3D.OUTLINE_LOST) < 0.01, "its outline dimmed")

@@ -84,7 +84,6 @@ const LAND := {
 ## default, past the old death's first blast.
 const DEATH_VOICE_AT := {"wainwright_sutler": 0.45, "aphelion": 0.2, "kestrel": 1.45, "minerva": 1.5, "arsenal": 1.5}
 const DEATH_VOICE_AT_DEFAULT := 0.9
-const DEATH_AFTER_LINE := 1.7   # her line and a breath, before anything else happens
 
 ## A way of moving (BattleMap.WAYS) to its footfall; a hovercraft passes like a flyer.
 const STEPS := {"tracked": "step_tracked", "walker": "step_legged", "wheeled": "step_wheeled", "flyer": "step_flyer", "hover": "step_flyer"}
@@ -215,13 +214,10 @@ static func family(kind: String, faction: String) -> String:
 	return "foe_%s_%s" % [f, kind]
 
 
-## Where her line falls in a maker's death, and how long the death holds the stage.
+## Where her line falls in a maker's death. Nothing waits on it (Ryan, 2 December, the to-do): the
+## fight moves on as the machine's death has played (MechView3D.death_seconds), her line over it.
 static func death_voice_at(maker: String) -> float:
 	return float(DEATH_VOICE_AT.get(maker, DEATH_VOICE_AT_DEFAULT))
-
-
-static func death_span(maker: String) -> float:
-	return maxf(death_voice_at(maker) + DEATH_AFTER_LINE, 2.2)
 
 
 ## Seconds from a blow's start to where it lands (LAND); 0 for one that lands at once.
