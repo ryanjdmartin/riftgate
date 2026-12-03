@@ -1388,6 +1388,18 @@ func lose() -> void:
 	set_process(true)
 
 
+## Seconds from lose() until its death has played: the rig's (MechRig.death_seconds), its outline
+## dimmed over the gutter, and a slumping flyer's or hover's way down onto the floor (LAND after
+## MechRig.COLLAPSE_AT). Nought while it stands.
+func death_seconds() -> float:
+	if rig == null or not rig.dead:
+		return 0.0
+	var end := maxf(rig.death_seconds(), MechRig.GUTTER)
+	if _land_at <= 0.0 and rig.airborne:
+		end = maxf(end, MechRig.COLLAPSE_AT + LAND)
+	return end
+
+
 func revive() -> void:
 	rig.revive()
 	_lose_t = -1.0

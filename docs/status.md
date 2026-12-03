@@ -52,8 +52,11 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1689 tests, 415,249 checks, green on 4.8-beta4 (3 December, with the frame-rate
-  pass). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1696 tests, 415,008 checks, green on 4.8-beta4 (3 December, main with the Echidna's
+  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
+  idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, his minor
+  things of that day (neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
+  in one walk, the scan and the feed's events less often), and the frame-rate pass). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -148,7 +151,9 @@ play line in the to-do's Ryan list.
   peak of Rift Pressure sending from the rift and every open tear; the Rupture meter is two beats,
   filled by menace, its Fractures calling the elites, and the boss holds its hex before the rift,
   sealed until the Rupture. A pip of threat rating strikes the wall for five. The input is
-  waypoints (the rules' Laying a move, The button and UNDO; not yet played on a device). A machine
+  waypoints (the rules' Laying a move, The button and UNDO; not yet played on a device), and a
+  move walks through them as one since 3 December (his "continuous to the final destination"),
+  at rest only where its route turns straight back or a leg waits on another machine's move. A machine
   on a cache claims it; a lost machine's wreck holds its hex for the battle; the rift's shell
   walls the seven hexes beside it, cracking at each Fracture and bursting at the Rupture, a cache
   behind it. Six map shapes by the seed. The rules' The battlefield; the bible's section 4.
@@ -170,8 +175,11 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
-  December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
+  tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, nor a machine
+  lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
+  scan band sweeps less often and the faint scanlines are sparser, and the feed's events and the
+  ground tear come a little less often (his minor things of that day; the to-do's judge line).
+  The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
   the inspected pack's segments and the board's HOSTILES total are gone, a wreck sits on its hex's
@@ -233,14 +241,14 @@ play line in the to-do's Ryan list.
   times the landing, and burrowed it dies in the ground (a death's `buried`: no floor holds it,
   so it settles deeper and lands no hop).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
-  walker row, his read of it the same day). A sidecar may name the parts a status its machine
-  lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
-  flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the
-  enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue; since his second read the needle is
-  drawn on its Sprite alone, never crossing the field ("looks like another shot"), and the beads
-  glow at rest ("base glow can be higher"); since his third (3 December: "the spike is good ... a
-  lot more obvious") it goes in a beat after the hit (`NEEDLE_AFTER`) and is drawn loud. They and
-  its top vent, a real Minervan vent, wait on his read.
+  walker row, his read of it the same day); the Macaque dashes low on its boosters' plumes since
+  that day, on his notes (the bible's Macaque row), waiting on his read, and off the field its
+  armaments stay stowed (3 December). A sidecar may name the parts a status its machine
+  lays leaves from (`emitters`, `MechRig.emit`): the Echidna's next spine bead flares as each
+  needle goes in and its bolt leaves the whole bristle, in a spend and in the enemy's turn
+  (`RIFTGATE_NEEDLE_DEBUG=1`), in electric blue, the beads glowing at rest; the needle is drawn
+  loud on its Sprite alone a beat after the hit (`NEEDLE_AFTER`), never crossing the field. His
+  reads of 2 and 3 December shaped it, and he passed it running on 3 December ("looks good").
   A spend's Chain ping, needles and bolt land after its strikes and fire no shot (a Chain weapon
   fired one past its strikes from 24 November to 2 December). The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
@@ -333,8 +341,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.719 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, Hold
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.721 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
+  its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
   12's elites' names settled, and the death row's death in the ground (the burrowed Mole's).
@@ -354,7 +363,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   content and the data built from it (the Text tab 2162 slots), onto 395, the Echidna's rig (its
   beads' rest glow), 394, the Clydesdale's Carriages, 393, the Echidna's needles in electric
   blue, and 392, the deaths' fourteen rigs and the Giant Sloth's model and renders. Every branch
-  it has carried is on main, so a publish from main takes nothing back. Read `edits`, `designs`
+  it has carried is on main, so a publish from main takes nothing back. The Macaque's model and
+  rig have moved since (its dash, and its idle off the field with its armaments stowed),
+  unpublished. Read `edits`, `designs`
   and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays

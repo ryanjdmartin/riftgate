@@ -21,7 +21,7 @@ const NEEDLE_LEN := 48.0      # a needle's length on its Sprite, in pixels
 const NEEDLE_REACH := 26.0    # how far out it starts before it drives in
 const NEEDLE_STICK := 0.6     # how long it stands in its Sprite before it sinks away
 const NEEDLE_SINK := 12.0     # how far it sinks in as it goes (FADE)
-const NEEDLE_FLASH := 0.18    # the flash and the burst of rays where it goes in, this long; each drawn loud on Ryan's read of 3 December, a placeholder waiting on his next
+const NEEDLE_FLASH := 0.18    # the flash and the burst of rays where it goes in, this long; each drawn loud on Ryan's read of 3 December and judged running that day ("looks good")
 const RING := 0.45        # a needle's rings spreading where it goes in, this long
 const JAG := 0.05         # a bolt's arc snaps to a new path this often
 

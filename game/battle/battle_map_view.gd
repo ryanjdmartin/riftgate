@@ -2658,10 +2658,17 @@ var _blocking := true   # what plays holds the player's hands (is_blocking)
 ## TURN, and the fight opens once they have): every piece in the first phase it may play in,
 ## after its own machine's earlier piece (a rider's included) and after any piece that left a
 ## hex it walks into or sets a rider down on, since it was planned into the room that move
-## made. Each move in play_phases' form, with where it leaves its machine and its riders.
+## made. A machine's legs run on through their waypoints as one move (Ryan, 3 December:
+## "waypoints shouldn't stop the movement. Should be continuous to the final destination"): a
+## leg joins the move of its machine's leg before it when every other machine's piece it waits
+## on plays in an earlier phase, so it is out of the way before the move sets off, and neither
+## leg carries a rider. A leg that waits on a move playing beside its machine's, or follows a
+## carry, still starts from its waypoint once that phase has played. Each move in play_phases'
+## form, with where it leaves its machine and its riders.
 static func plan_phases(pieces: Array) -> Array:
 	var wave_of: Array[int] = []
 	var phases: Array = []
+	var open := {}   # unit id -> [phase, index in it, piece] of the rider-free move its latest leg is in
 	for k in range(pieces.size()):
 		var p: Dictionary = pieces[k]
 		var mine := _piece_units(p)
@@ -2671,15 +2678,32 @@ static func plan_phases(pieces: Array) -> Array:
 		for r in p["riders"]:
 			enters[r[3]] = true
 		var w := 0
+		var w_room := 0     # the phase the other machines' pieces alone would hold it to
+		var latest := -1    # the last piece before it that moved one of its machines
 		for j in range(k):
 			var q: Dictionary = pieces[j]
-			var after := enters.has(q["from"])
-			for uid in _piece_units(q):
-				after = after or mine.has(uid)
+			var room := enters.has(q["from"])
 			for r in q["riders"]:
-				after = after or enters.has(r[1])
-			if after:
+				room = room or enters.has(r[1])
+			var shared := false
+			for uid in _piece_units(q):
+				shared = shared or mine.has(uid)
+			if shared:
+				latest = j
+			if room or shared:
 				w = maxi(w, wave_of[j] + 1)
+			if room and not shared:
+				w_room = maxi(w_room, wave_of[j] + 1)
+		var me := int(p["unit"])
+		var join: Array = open.get(me, [])
+		if (p["riders"] as Array).is_empty() and not (p["path"] as Array).is_empty() and not join.is_empty() \
+				and int(join[2]) == latest and w_room <= int(join[0]):
+			var mv: Array = phases[int(join[0])][int(join[1])]
+			(mv[1] as Array).append_array(p["path"])
+			mv[3] = [(p["path"] as Array)[(p["path"] as Array).size() - 1], p["to_facing"]]
+			wave_of.append(int(join[0]))
+			open[me] = [join[0], join[1], k]
+			continue
 		wave_of.append(w)
 		while phases.size() <= w:
 			phases.append([])
@@ -2691,7 +2715,27 @@ static func plan_phases(pieces: Array) -> Array:
 			riders.append([r[0], r[1]])
 			rider_lands[r[0]] = [r[3], r[2]]
 		phases[w].append([p["unit"], path, riders, [path[path.size() - 1], p["to_facing"]], rider_lands])
+		if riders.is_empty():
+			open[me] = [w, (phases[w] as Array).size() - 1, k]
+		else:
+			open.erase(me)
 	return phases
+
+
+## A move's hexes cut where it turns straight back (a hex followed by the one it came from: a
+## waypoint that sends the machine back the way it came), each cut a run of its own: the machine
+## comes to rest there and turns round before it sets off again (MovePath.hold_start), where it
+## takes every other corner of its route at speed. One run for a move that never turns back.
+static func runs_of(path: Array) -> Array:
+	var out: Array = []
+	var run: Array = []
+	for i in range(path.size()):
+		run.append(path[i])
+		if i > 0 and i + 1 < path.size() and path[i + 1] == path[i - 1]:
+			out.append(run)
+			run = [path[i]]
+	out.append(run)
+	return out
 
 
 static func _piece_units(p: Dictionary) -> Dictionary:
@@ -2807,14 +2851,16 @@ func stop_unit(uid: int) -> void:
 	queue_redraw()
 
 
-## Set `moves` (play_phases' form) off now, each from where its path starts.
+## Set `moves` (play_phases' form) off now, each from where its path starts: its first run
+## (runs_of), the rest following on as each ends.
 func _start_moves(moves: Array) -> void:
 	for mv in moves:
 		if (mv[1] as Array).size() >= 2:
 			var riders: Array = []
 			for rd in (mv[2] if mv.size() >= 3 else []):
 				riders.append([rd[0], MapOrient.to_pixel(rd[1], HEX_SIZE) - MapOrient.to_pixel(mv[1][0], HEX_SIZE)])
-			_anim[mv[0]] = {"path": mv[1], "t": 0.0, "curve": _curve_for(mv[0], mv[1]), "hex": 0, "riders": riders,
+			var runs := runs_of(mv[1])
+			_anim[mv[0]] = {"path": runs[0], "rest": runs.slice(1), "t": 0.0, "curve": _curve_for(mv[0], runs[0]), "hex": 0, "riders": riders,
 				"lands": mv[3] if mv.size() >= 4 else [], "rider_lands": mv[4] if mv.size() >= 5 else {}}
 			# On its way: the animation has it now, from where it stood.
 			shown.erase(mv[0])
@@ -2854,8 +2900,19 @@ func _advance_anim(delta: float) -> void:
 		var curve: MovePath = a["curve"]
 		a["t"] += delta * pace
 		if a["t"] >= curve.duration:
-			finished.append(uid)
-			continue
+			var rest: Array = a.get("rest", [])
+			if rest.is_empty():
+				finished.append(uid)
+				continue
+			# Where its route turns straight back: at rest here, it turns round and sets off on the
+			# next run as any move sets off (its hold_start), its last run's headings forgotten.
+			a["path"] = rest.pop_front()
+			a["t"] = 0.0
+			a["hex"] = 0
+			if _map3d != null:
+				_map3d.clear_anim(uid)   # set again below, this frame
+			curve = _curve_for(uid, a["path"])
+			a["curve"] = curve
 		var here: Array = curve.at(a["t"])
 		var step_px := MapOrient.to_pixel(Vector2i(0, 0), HEX_SIZE).distance_to(MapOrient.to_pixel(Hex.DIRECTIONS[0], HEX_SIZE))
 		var hex := int(floor(float(here[3]) / step_px + 0.5))
