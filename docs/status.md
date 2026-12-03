@@ -339,16 +339,15 @@ it, and every file the publish replaces, again); an agent can read and publish i
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 398
   (2 December) is the last publish: the Mole's rig with its two deaths and the hangar's
-  `motion.js` with a death in the ground, from `claude/death-animations-tweaking-7fd6b3`, not yet
-  on main, onto 397, the Echidna's portraits again, its vent and its blue beads (`f165cc0e`, the
-  30 November pair kept as its before), and 396, every file of it main's as the deaths of 2
-  December landed (`087a9e7f`): the Macaque's model and rig (its stances, each with its own
-  death), the hangar's `motion.js` with them, and main's content and the data built from it (the
-  Text tab 2162 slots), onto 395, the Echidna's rig (its beads' rest glow), 394, the Clydesdale's
-  Carriages, 393, the Echidna's needles in electric blue, and 392, the deaths' fourteen rigs and
-  the Giant Sloth's model and renders. Until that branch lands, main lacks the Mole's two files and
-  the branch lacks 397's portraits, so a publish from either sends only its own. Read `edits`,
-  `designs` and `text` first; a publish sends only the files that moved, each checked against the
+  `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
+  its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
+  every file of it main's as the deaths of 2 December landed (`087a9e7f`): the Macaque's model
+  and rig (its stances, each with its own death), the hangar's `motion.js` with them, and main's
+  content and the data built from it (the Text tab 2162 slots), onto 395, the Echidna's rig (its
+  beads' rest glow), 394, the Clydesdale's Carriages, 393, the Echidna's needles in electric
+  blue, and 392, the deaths' fourteen rigs and the Giant Sloth's model and renders. Every branch
+  it has carried is on main, so a publish from main takes nothing back. Read `edits`, `designs`
+  and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
   unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about
