@@ -551,7 +551,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume
-#   RIFTGATE_WELD=off         every part of a machine drawn as authored (a debug build's settings carry it as WELD)
+#   RIFTGATE_WELD=off         every part of a machine drawn as authored
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back

@@ -40,7 +40,7 @@ import time
 
 PKG = "com.publabs.riftgate"
 SENSORS = {"VIRTUAL-SKIN": "skin_c", "G3D": "gpu_c", "BIG": "big_c", "soc_therm": "soc_c", "battery": "battery_c"}
-FIELDS = ["time", "elapsed_s", "pid", "aa_mode", "weld",
+FIELDS = ["time", "elapsed_s", "pid", "aa_mode",
           "native_alloc_mb", "native_pss_mb", "egl_mb", "gl_mb", "graphics_mb", "total_pss_mb", "total_rss_mb",
           "fps", "worst_frame_ms", "refresh_hz", "cpu_pct",
           "skin_c", "gpu_c", "big_c", "soc_c", "battery_c", "thermal_status", "throttle",
@@ -212,8 +212,7 @@ def saved_settings() -> dict:
 	if "[display]" not in out:
 		return {}
 	aa = re.search(r'^aa_mode="?(\w+)"?', out, re.M)
-	weld = re.search(r"^weld=(\w+)", out, re.M)
-	return {"aa_mode": aa.group(1) if aa else "msaa4", "weld": weld.group(1) if weld else "true"}
+	return {"aa_mode": aa.group(1) if aa else "msaa4"}
 
 
 def crash_tail(path: str) -> None:
@@ -441,10 +440,10 @@ def summary(args) -> None:
 	for r in rows:
 		if r.get("event"):
 			print("%s: %s" % (r["time"], r["event"]))
-	# A stretch: the game under one pid, one AA mode, one weld and one part of the test.
+	# A stretch: the game under one pid, one AA mode and one part of the test.
 	stretches, cur, key = [], [], None
 	for r in rows:
-		k = (r["pid"], r["aa_mode"], r["weld"], label_at(r["t"])) if r["pid"] else None
+		k = (r["pid"], r["aa_mode"], label_at(r["t"])) if r["pid"] else None
 		if k != key and cur:
 			stretches.append(cur)
 			cur = []
@@ -456,8 +455,8 @@ def summary(args) -> None:
 	for s in stretches:
 		minutes = (s[-1]["t"] - s[0]["t"]) / 60.0
 		label = label_at(s[0]["t"])
-		print("\n%s%s to %s, %.1f minutes: pid %s, AA %s, weld %s, %d samples" % (
-			(label + ", ") if label else "", s[0]["time"], s[-1]["time"], minutes, s[0]["pid"], s[0]["aa_mode"], s[0]["weld"], len(s)))
+		print("\n%s%s to %s, %.1f minutes: pid %s, AA %s, %d samples" % (
+			(label + ", ") if label else "", s[0]["time"], s[-1]["time"], minutes, s[0]["pid"], s[0]["aa_mode"], len(s)))
 		for col, label in (("native_alloc_mb", "native heap allocated"), ("egl_mb", "EGL mtrack"), ("gl_mb", "GL mtrack"),
 		                   ("graphics_mb", "Graphics"), ("total_pss_mb", "total PSS")):
 			pts = [(r["t"], num(r[col])) for r in s if num(r[col]) is not None]

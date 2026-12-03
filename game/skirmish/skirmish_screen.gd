@@ -2934,8 +2934,8 @@ func _open_menu() -> void:
 				BattleMapView.pace = float(value)
 			elif key == "scan" and _bg != null:
 				_bg.scan = bool(value)
-			elif key == "weld" or key == "aa_mode" or key == "skirmish_controls":
-				_build()   # the machines remade, welded or as authored (a debug build's comparison) or at another AA mode, or the controls moved
+			elif key == "aa_mode" or key == "skirmish_controls":
+				_build()   # the machines remade at another AA mode, or the controls moved
 				_refresh())
 		_menu.hud_changed.connect(func() -> void:
 			_build()
