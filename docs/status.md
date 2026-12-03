@@ -52,7 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1695 tests, 415,000 checks, green on 4.8-beta4 (3 December, main with the Echidna's
+- Tests: 1700 tests, 417,515 checks, green on 4.8-beta4 (3 December, the Macaque's branch with its
+  step into the dash and out of it, on main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
   idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, and his minor
   things of that day: neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
@@ -245,6 +246,11 @@ play line in the to-do's Ryan list.
   walker row, his read of it the same day); the Macaque dashes low on its boosters' plumes since
   that day, on his notes (the bible's Macaque row), its walk passed on the hangar on 3 December and
   its move a step up then for its pace, and off the field its armaments stay stowed (3 December).
+  It steps into the dash and out of it since 3 December, on his ask, his to judge running (the
+  to-do): a gait may carry a takeoff and a landing, strides of the whole machine keyed to the
+  travel from standing and to the travel left (the map's drivers tell the rig it), and a turn
+  option it steps round in on the spot (lowforge's `gait(takeoff=, landing=, turn=)`,
+  `RIFTGATE_MOVE_DEBUG=stops`); the Macaque's are the first.
   A sidecar may name the parts a status its machine lays leaves from (`emitters`, `MechRig.emit`): the Echidna's next spine bead flares as each
   needle goes in and its bolt leaves the whole bristle, in a spend and in the enemy's turn
   (`RIFTGATE_NEEDLE_DEBUG=1`), in electric blue, the beads glowing at rest; the needle is drawn
@@ -333,10 +339,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.724 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.725 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash, its
-  move a step up for the dash's pace, its armaments stowed off the field and the sword's set like a
-  sprinter's, Hold
+  move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
+  sprinter's and its step into the dash and out of it, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
   12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); and on
@@ -349,15 +355,19 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 402
-  (3 December) is the last publish: the Macaque's move a step up, its chassis file from
-  `claude/ccr-aa68b885-oc44id-continue-77a49a` at `4f15832` (main's once that branch lands), onto
-  401, which the walkers session published from `claude/sweet-meitner-9lux95` (`62def52`): the
-  walkers' feet planted as they set off, turn and corner, and new gaits for the Whip Scorpion, the
-  Funnel-web and the Ammit (`motion.js` and three rigs). That branch is not on main, so a publish
-  from main takes those back, and with them 399's squaring of the walkers as they stop, until it
-  lands. Before them, 400, the Macaque's dash and its idle with its armaments stowed, from main at
-  `a452204`. Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 403
+  (3 December) is the last publish, the walkers session's from `claude/sweet-meitner-9lux95`
+  (`74b24da`): its `motion.js`, the walkers' feet kept flat and their limbs swung, never thrown, and
+  the Ammit at move 3 merged onto 402's `content/chassis.json` (the Macaque's move a step up, from
+  this branch, `claude/ccr-aa68b885-oc44id-continue-77a49a`, at `4f15832`). Before them 401, the
+  walkers' feet planted as they set off, turn and corner, and three new gaits (`62def52`); 400, the
+  Macaque's dash and its stowed idle, from main at `a452204`; 399, the walkers squaring up as they
+  stop. Neither branch is on main, so a publish from main takes both back until they land. This
+  branch's `motion.js` has moved since (the Macaque's step: the takeoff, the landing, the turn
+  option), so its publish merges `motion.js` onto the live copy (`git merge-file`, main's as the
+  base). The two branches collide in the rig's drive (a trial merge on 3 December: five conflicts in
+  `mech_rig.gd`, three in `motion.js`, one in `map_3d.gd`), and their two stop-and-go switches, this
+  one's `=stops` and the walkers' `=stop`, become one in that merge. Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
   each checked against the live copy by hash (the files listing's first 32 hex of its sha256). It
   runs contract 0.2.63 with the `db` and `user` capabilities. The `candidates` collection (his
   names, 106 rows) stays unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json`

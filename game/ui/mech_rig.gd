@@ -43,7 +43,8 @@ extends RefCounted
 ## way (`tilt` in its cornering numbers; the map holds its facing through `strafe`). A
 ## turret turns with the hull on the move (Ryan, 4 October: holding its aim was not worth
 ## the complexity). RIFTGATE_MOVE_DEBUG=1 drives every machine constantly at its own full
-## speed on the map (`top_speed`, map_speed), on both screens, for judging a gait running.
+## speed on the map (`top_speed`, map_speed), on both screens, for judging a gait running;
+## =stops drives it in runs from rest to rest (debug_run), for judging a takeoff and a landing.
 ##
 ## A count display (the sidecar's `counts`, b.count: the Cassowary's capacitor, 2 November) lights
 ## the first n of its parts for a number the screen passes as it refreshes (show_counts, one of
@@ -157,6 +158,21 @@ const PIVOT_CAP := 0.75
 const PIVOT_FADE := 20.0
 const PIVOT_MIN := 0.15
 const BANK_SPEED := 37.5
+# A gait may take off and land (Ryan, 3 December, of the Macaque's dash: "Can we work on its
+# takeoff and landing? Make it step into the dash?"): a stride from standing into the gait over
+# the first of its travel, and one down out of it to stand over the last, each a pose of the
+# whole machine keyed by the travel, so a foot it plants stays planted. The takeoff hands over to
+# the gait from TAKEOFF_FADE of its length to its end; the landing takes over from it over its
+# first LANDING_FADE, and one cut short (a stop with travel still to land) finishes where it
+# stands over LANDING_FINISH seconds. Such a machine steps round on the spot by its turn option,
+# its gait coming up only as it travels, and stepping round gives way over TURN_BLEND_OUT as it
+# rolls (the twentieth notes: a walker turning on the spot steps round).
+const TAKEOFF_FADE := 0.7
+const LANDING_FADE := 0.25
+const LANDING_FINISH := 0.25
+const TURN_BLEND_OUT := 0.12
+const DEBUG_CRUISE := 0.4     # seconds the stop-and-go debug drive (debug_run) holds full speed in each run
+const DEBUG_STAND := 1.0      # and stands between its runs
 const DRIFT_UNITS := 12.0     # model units a machine with a slide of 1 drifts off its path when the travel is square to its facing
 const HEFT_DEFAULT := 0.12    # seconds: the inertia of a machine whose sidecar names none (`move.heft`)
 const DAMPING := 0.7          # the joints' servos: a touch under critical, so a heavy part gives a little past its mark and settles
@@ -196,6 +212,13 @@ var _start_offset := 0.0           # model units added to the travel for the sta
 var _main_offset := 0.0            # and for the gait's own (at the handoff's "to" as it sets off)
 var _handoff_at := 0.0             # the travel (`_dist`) the stride it changes in counts from
 var _handing := false              # whether it is rolling and the handoff counts (false standing)
+var _takeoff: Dictionary = {}      # the stride it takes off in from standing, when its gait has one: {"length", "curves", "glow"}, played once over its length
+var _landing: Dictionary = {}      # and the one it lands in, to stand, over the last of its travel
+var _turn_gait: Dictionary = {}    # the gait option it steps round in turning on the spot, when its gait names one: {"gait", "curves"}
+var _off := -1.0                   # model units travelled since it took off from standing (-1: not taking off)
+var _off_w := 1.0                  # the takeoff's share while it plays: whole under way, going as the gait's blend goes once stopped
+var _landed := 0.0                 # how far through its landing it is, 0 to 1, never back until it sets off (1 standing)
+var _turn_blend := 0.0             # 0 not turning on the spot, 1 stepping round by its turn option
 var spinners: Dictionary = {}      # joint -> [idle, moving] degrees a second: turned without end on its own axis (b.spin: the Stingray's fans)
 var _spun: Dictionary = {}         # joint -> degrees turned so far, wrapped
 var spin_steps: Dictionary = {}    # joint -> degrees a step: a spinner an act may lock (b.spin's step; the sidecar's spin_step)
@@ -239,6 +262,8 @@ var _form_debug_t := 0.0
 var _form_debug_period := FORM_DEBUG_PERIOD
 var debug: String = ""             # RIFTGATE_ACTS_DEBUG, read at setup
 var debug_move: bool = false       # RIFTGATE_MOVE_DEBUG: driven constantly
+var debug_stops: bool = false      # RIFTGATE_MOVE_DEBUG=stops: driven in runs from rest to rest, standing between (each a takeoff and a landing)
+var _debug_run := 0.0              # seconds into the debug drive's run and its stand
 var last_act: String = ""          # the act played last (never played twice running)
 var moving: bool = false           # whether the last drive had any speed
 
@@ -582,6 +607,16 @@ func use_gait(g: Dictionary) -> void:
 			_start_gait["from"] = float(h.get("from", 0.0))
 			_start_gait["to"] = float(h.get("to", 0.0))
 			_start_gait["handoff"] = change
+	# Its takeoff and its landing (TAKEOFF_FADE), and the option it steps round in on the spot.
+	_takeoff = _stride(gait.get("takeoff", {}))
+	_landing = _stride(gait.get("landing", {}))
+	_off = -1.0
+	_landed = 1.0
+	_turn_blend = 0.0
+	_turn_gait = {}
+	var turn_option: Variant = gait_options.get(str(gait.get("turn", "")), null)
+	if turn_option is Dictionary:
+		_turn_gait = {"gait": turn_option, "curves": _cycle_curves(turn_option)}
 
 
 ## The cyclic curves of a gait's tracks and body.
@@ -593,6 +628,19 @@ func _cycle_curves(g: Dictionary) -> Dictionary:
 		out[name] = cycle_curve((cycles[name] as Dictionary).get("keys", []), ease)
 	if not g.get("body", []).is_empty():
 		out[BODY] = cycle_curve(g["body"], ease)
+	return out
+
+
+## A stride played once over its length in model units (a takeoff, a landing): its tracks and its
+## body as curves over 0 to 1, straight between its dense keys, and its light ("glow", keys of an
+## offset over the rest of the gait's glowing parts, as the gait's own `k` is); {} for none.
+func _stride(spec: Variant) -> Dictionary:
+	if not (spec is Dictionary) or float((spec as Dictionary).get("length", 0.0)) <= 0.0:
+		return {}
+	var s: Dictionary = spec
+	var out := {"length": float(s["length"]), "curves": _once_curves(s)}
+	if not (s.get("glow", []) as Array).is_empty():
+		out["glow"] = curve(s["glow"], 1.0, "linear")
 	return out
 
 
@@ -679,7 +727,9 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 	_body_rest_rot = body.rotation
 	_rng.seed = hash(model_id) ^ (randi() if phase < 0 else phase * 7919)
 	debug = OS.get_environment("RIFTGATE_ACTS_DEBUG")
-	debug_move = OS.get_environment("RIFTGATE_MOVE_DEBUG") == "1"
+	debug_move = OS.get_environment("RIFTGATE_MOVE_DEBUG") in ["1", "stops"]
+	debug_stops = OS.get_environment("RIFTGATE_MOVE_DEBUG") == "stops"
+	_debug_run = 0.0
 	_wait = GAP_DEBUG if not debug.is_empty() else _first_wait()
 	_glow_cache.clear()
 	_tread_mats = []
@@ -1324,7 +1374,12 @@ func tick(delta: float) -> void:
 			_spun[name] = fposmod(float(_spun[name]) + lerpf(float(r[0]), float(r[1]), _blend) * delta * _spin_k, 360.0)
 		moved = true
 	if debug_move and not gait.is_empty():
-		drive(top_speed, 0.0, 0.0, delta)
+		if debug_stops:
+			var run := debug_run(_debug_run)
+			_debug_run = fposmod(_debug_run + delta, float(run[2]))
+			drive(float(run[0]), 0.0, 0.0, delta, float(run[1]))
+		else:
+			drive(top_speed, 0.0, 0.0, delta)
 	elif moved:
 		_pose()
 		_hold_death_floor()
@@ -2891,27 +2946,55 @@ static func sample_cycle(keys: Array, phase: float, ease: String = "smooth") -> 
 ## One frame of movement. `speed` is model units a second along the travel; `aim` the bearing
 ## of the travel relative to the body's facing, radians, positive left (a Dingo strafing
 ## left aims its casters +90 degrees); `turn` how fast the facing is turning, radians a
-## second, positive left. Zero speed is standing, and the gait settles back over a moment.
-func drive(speed: float, aim: float, turn: float, delta: float) -> void:
+## second, positive left; `left` the model units still to travel before it stops, when the
+## driver knows them (the map's move: its landing lands on them), INF when it does not. Zero
+## speed is standing, and the gait settles back over a moment.
+func drive(speed: float, aim: float, turn: float, delta: float, left: float = INF) -> void:
 	if model == null or delta <= 0.0:
 		return
 	var prev := _speed
 	_speed = lerpf(_speed, maxf(0.0, speed), 1.0 - exp(-delta / 0.12))
 	_accel = lerpf(_accel, (_speed - prev) / delta, 1.0 - exp(-delta / 0.15))
-	var pivot := minf(absf(turn) * PIVOT_STEP * maxf(1.0, float(gait.get("stride", 40.0))), PIVOT_CAP * top_speed) * (1.0 - clampf(_speed / PIVOT_FADE, 0.0, 1.0)) if absf(turn) > PIVOT_MIN else 0.0
+	# Standing, a machine with a turn option steps round by it, at that option's stride.
+	var by_turn := not _turn_gait.is_empty() and speed <= 0.5
+	var step := float((_turn_gait["gait"] if by_turn else gait).get("stride", 40.0))
+	var pivot := minf(absf(turn) * PIVOT_STEP * maxf(1.0, step), PIVOT_CAP * top_speed) * (1.0 - clampf(_speed / PIVOT_FADE, 0.0, 1.0)) if absf(turn) > PIVOT_MIN else 0.0
 	moving = speed > 0.5 or pivot > 0.0
-	var target := 1.0 if moving else 0.0
-	var rate := MOVE_BLEND_IN if moving else MOVE_BLEND_OUT
-	var stood := _blend < 0.05   # the gait not yet showing as this frame begins
+	var turning := by_turn and pivot > 0.0
+	var target := 1.0 if moving and not turning else 0.0
+	var rate := MOVE_BLEND_IN if target > 0.0 else MOVE_BLEND_OUT
+	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
 	_blend = move_toward(_blend, target, delta / rate)
+	_turn_blend = move_toward(_turn_blend, 1.0 if turning else 0.0, delta / (MOVE_BLEND_IN if turning else TURN_BLEND_OUT))
 	_dist += (_speed + pivot) * delta
 	if speed > 0.5 or _speed > 0.5:
 		if _travel <= 0.0:
+			if not _current.is_empty():
+				_end_act()   # a pilot on the move has no hands free for an act: what it was at goes home as it sets off (and a takeoff's feet stay planted)
 			_set_off(stood)
+			_off = 0.0 if stood and not _takeoff.is_empty() else -1.0
+			_off_w = 1.0
+			_landed = 0.0
 		_travel += _speed * delta
+		if _off >= 0.0:
+			# Over the travel itself, so a foot the takeoff plants stays planted; a stop before it is
+			# through stands it down as the gait's own blend goes, from wherever it stood.
+			_off += maxf(0.0, speed) * delta
+			_off_w = move_toward(_off_w, 1.0 if speed > 0.5 else 0.0, delta / (MOVE_BLEND_IN if speed > 0.5 else MOVE_BLEND_OUT))
+			if _off >= float(_takeoff["length"]) or _off_w <= 0.0:
+				_off = -1.0
 	else:
 		_travel = 0.0
 		_handing = false
+		_off = -1.0
+	# Its landing over the travel left, never back; a stop with some still to land finishes it
+	# where it stands, and one with none begun (no travel left was given: the hangar's Walk let go)
+	# has stood down by the gait's own blend.
+	if not _landing.is_empty():
+		if _travel > 0.0 and left < float(_landing["length"]):
+			_landed = maxf(_landed, 1.0 - maxf(0.0, left) / float(_landing["length"]))
+		elif _travel <= 0.0:
+			_landed = move_toward(_landed, 1.0, delta / LANDING_FINISH) if _landed > 0.0 else 1.0
 	var bank_want := float(move.get("bank", 0.0)) * clampf(-turn / BANK_TURN, -1.0, 1.0) * clampf(_speed / BANK_SPEED, 0.0, 1.0)   # a left turn drops the left wing: roll negative
 	_bank = lerpf(_bank, bank_want, 1.0 - exp(-delta / 0.3))
 	# A helicopter's tilt: it leans into its travel by its speed, nose down going forward,
@@ -2936,6 +3019,31 @@ func drive(speed: float, aim: float, turn: float, delta: float) -> void:
 	_drift = lerpf(_drift, drift_want, 1.0 - exp(-delta / 0.3))
 	_evaluate_gait(aim, turn)
 	_pose()
+
+
+## The stop-and-go debug drive `t` seconds into its cycle (RIFTGATE_MOVE_DEBUG=stops): a run as
+## the map's move makes one (MovePath), from rest at the machine's own acceleration up to its
+## full speed, held DEBUG_CRUISE, braked to rest the same way, then DEBUG_STAND standing.
+## [speed, the travel still to go (INF standing), the cycle's seconds].
+func debug_run(t: float) -> Array:
+	var a := maxf(0.05, float(move.get("accel", MovePath.ACCEL_DEFAULT)))
+	var top := top_speed
+	var cycle := 2.0 * a + DEBUG_CRUISE + DEBUG_STAND
+	var gone := 0.0
+	var speed := 0.0
+	if t < a:
+		speed = top * t / a
+		gone = 0.5 * top * t * t / a
+	elif t < a + DEBUG_CRUISE:
+		speed = top
+		gone = 0.5 * top * a + top * (t - a)
+	elif t < 2.0 * a + DEBUG_CRUISE:
+		var u := t - a - DEBUG_CRUISE
+		speed = top * (1.0 - u / a)
+		gone = 0.5 * top * a + top * DEBUG_CRUISE + top * u - 0.5 * top * u * u / a
+	else:
+		return [0.0, INF, cycle]
+	return [speed, top * (a + DEBUG_CRUISE) - gone, cycle]
 
 
 ## Setting off from a standstill with a start gait that hands over: the start gait set to its
@@ -2974,13 +3082,12 @@ func changing() -> bool:
 	return _handing and _start_gait.has("handoff") and _dist >= _handoff_at and _dist - _handoff_at < float(_start_gait["handoff"]["stride"])
 
 
-## A gait's cycles at `weight` (its tracks and its body's bob, each at its stride's phase,
-## `offset` units on), added to the gait's joints and to `body` ([slide, turn]).
-func _add_cycles(g: Dictionary, curves: Dictionary, weight: float, offset: float, body_out: Array) -> void:
-	if weight <= 0.0:
+## A gait's cycles at `k` (its tracks and its body's bob, each at its stride's phase, `offset`
+## units on), added to the gait's joints and to `body` ([slide, turn]).
+func _add_cycles(g: Dictionary, curves: Dictionary, k: float, offset: float, body_out: Array) -> void:
+	if k <= 0.0:
 		return
 	var phase := fposmod((_dist + offset) / maxf(1.0, float(g.get("stride", 40.0))), 1.0)
-	var k := _blend * weight
 	var tracks: Dictionary = g.get("tracks", {})
 	for name in tracks.keys():
 		if not joints.has(name) or not curves.has(name):
@@ -3020,11 +3127,34 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 	var start_w := start_weight()
 	var cyc_body := [Vector3.ZERO, Vector3.ZERO]   # the body's (slide, turn) from the cycles
 	if changing():
-		_add_cycles(_start_gait["handoff"], _start_gait["handoff"]["curves"], 1.0 - start_w, -_handoff_at, cyc_body)
+		_add_cycles(_start_gait["handoff"], _start_gait["handoff"]["curves"], _blend * (1.0 - start_w), -_handoff_at, cyc_body)
 	else:
-		_add_cycles(gait, _gait_curves, 1.0 - start_w, _main_offset, cyc_body)
+		_add_cycles(gait, _gait_curves, _blend * (1.0 - start_w), _main_offset, cyc_body)
 	if start_w > 0.0:
-		_add_cycles(_start_gait["gait"], _start_gait["curves"], start_w, _start_offset, cyc_body)
+		_add_cycles(_start_gait["gait"], _start_gait["curves"], _blend * start_w, _start_offset, cyc_body)
+	# Offsets held while moving: a claw carried clear of the ground, nacelles tilted.
+	var hold: Dictionary = gait.get("hold", {})
+	for name in hold.keys():
+		if joints.has(name):
+			var h: Array = hold[name]
+			_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(h[0]), float(h[1]), float(h[2])) * _blend
+	# The body: a bob over the cycle, a held attitude, the rock on pulling away and
+	# stopping, and (below) the bank into a turn.
+	var bh: Array = gait.get("body_hold", [])
+	if bh.size() >= 6:
+		cyc_body[0] += Vector3(float(bh[0]), float(bh[1]), float(bh[2])) * _blend
+		cyc_body[1] += Vector3(float(bh[4]), float(bh[3]), float(bh[5])) * _blend
+	var rock := float(gait.get("rock", 0.0))
+	if rock != 0.0:
+		cyc_body[1] += Vector3(rock * clampf(_accel / ROCK_ACCEL, -1.0, 1.0), 0.0, 0.0)   # pulling away rocks the nose up
+	# Taking off and landing, the stride's pose of the whole machine takes the gait's place
+	# (TAKEOFF_FADE), its light too.
+	var glow := float(gait.get("glow", {}).get("k", 1.0)) * _blend
+	if _off >= 0.0:
+		var at := _off / float(_takeoff["length"])
+		glow = _cross_stride(_takeoff, _off_w * (1.0 - smoothstep(TAKEOFF_FADE, 1.0, at)), at, cyc_body, glow)
+	if not _landing.is_empty():
+		glow = _cross_stride(_landing, smoothstep(0.0, LANDING_FADE, _landed), _landed, cyc_body, glow)
 	# Wheels spin by their radius, forward a negative pitch, and never unwind.
 	var wheels: Dictionary = gait.get("wheels", {})
 	for name in wheels.keys():
@@ -3044,23 +3174,16 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 	for name in casters.keys():
 		if joints.has(name):
 			_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(0.0, rad_to_deg(aim) * float(casters[name]) * _blend, 0.0)
-	# Offsets held while moving: a claw carried clear of the ground, nacelles tilted.
-	var hold: Dictionary = gait.get("hold", {})
-	for name in hold.keys():
-		if joints.has(name):
-			var h: Array = hold[name]
-			_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(h[0]), float(h[1]), float(h[2])) * _blend
-	# The body: a bob over the cycle, a held attitude, the rock on pulling away and
-	# stopping, and the bank into a turn.
+	# Stepping round on the spot by its turn option (use_gait), its own held offsets with it.
+	if _turn_blend > 0.0:
+		var tg: Dictionary = _turn_gait["gait"]
+		_add_cycles(tg, _turn_gait["curves"], _turn_blend, 0.0, cyc_body)
+		var th: Dictionary = tg.get("hold", {})
+		for name in th.keys():
+			if joints.has(name):
+				_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(th[name][0]), float(th[name][1]), float(th[name][2])) * _turn_blend
 	var body_rot: Vector3 = cyc_body[1]
 	var body_slide: Vector3 = cyc_body[0]
-	var bh: Array = gait.get("body_hold", [])
-	if bh.size() >= 6:
-		body_slide += Vector3(float(bh[0]), float(bh[1]), float(bh[2])) * _blend
-		body_rot += Vector3(float(bh[4]), float(bh[3]), float(bh[5])) * _blend
-	var rock := float(gait.get("rock", 0.0))
-	if rock != 0.0:
-		body_rot.x += rock * clampf(_accel / ROCK_ACCEL, -1.0, 1.0)   # pulling away rocks the nose up
 	body_rot.z += _bank + _tilt.y
 	body_rot.x += _tilt.x
 	body_slide.x += _drift
@@ -3074,9 +3197,42 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 			var m: StandardMaterial3D = row[0]
 			m.uv1_offset = (row[1] as Vector3) + Vector3(fposmod(scroll, 1.0), 0.0, 0.0)
 	if not _move_glow.is_empty():
-		var k := 1.0 + float(gait.get("glow", {}).get("k", 1.0)) * _blend
 		for row in _move_glow:
-			_light_to(row[0], float(row[1]), k)
+			_light_to(row[0], float(row[1]), 1.0 + glow)
+
+
+## A stride's pose at `at` of its length (a takeoff, a landing) taking `weight` of the gait's
+## place: every joint the gait or the stride moves, the body (`body_out`, [slide, turn]) and the
+## light, the gait's `glow` (an offset over the glowing parts' rest) returned as it now stands.
+func _cross_stride(s: Dictionary, weight: float, at: float, body_out: Array, glow: float) -> float:
+	if weight <= 0.0:
+		return glow
+	var curves: Dictionary = s["curves"]
+	var rot := {}
+	var slide := {}
+	for name in curves.keys():
+		if name == BODY or not joints.has(name):
+			continue
+		var v := curve_at(curves[name], at)
+		rot[name] = Vector3(float(v[0]), float(v[1]), float(v[2])) if v.size() >= 3 else Vector3.ZERO
+		if v.size() >= 6:
+			slide[name] = Vector3(float(v[3]), float(v[4]), float(v[5]))
+	for name in rot.keys():
+		if not _gait_rot.has(name):
+			_gait_rot[name] = Vector3.ZERO
+	for name in _gait_rot.keys():
+		_gait_rot[name] = (_gait_rot[name] as Vector3).lerp(rot.get(name, Vector3.ZERO), weight)
+	for name in slide.keys():
+		if not _gait_slide.has(name):
+			_gait_slide[name] = Vector3.ZERO
+	for name in _gait_slide.keys():
+		_gait_slide[name] = (_gait_slide[name] as Vector3).lerp(slide.get(name, Vector3.ZERO), weight)
+	var bv := curve_at(curves[BODY], at) if curves.has(BODY) else []
+	var want := [Vector3(float(bv[0]), float(bv[1]), float(bv[2])), Vector3(float(bv[4]), float(bv[3]), float(bv[5]))] if bv.size() >= 6 else [Vector3.ZERO, Vector3.ZERO]   # authored (yaw, pitch, roll)
+	body_out[0] = (body_out[0] as Vector3).lerp(want[0], weight)
+	body_out[1] = (body_out[1] as Vector3).lerp(want[1], weight)
+	var light := float(curve_at(s["glow"], at)[0]) if s.has("glow") else 0.0
+	return lerpf(glow, light, weight)
 
 
 ## A lit part's light as the screen shows it, given as a multiple of its light at rest (or

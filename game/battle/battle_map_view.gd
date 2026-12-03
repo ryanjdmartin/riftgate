@@ -2824,19 +2824,20 @@ func _advance_anim(delta: float) -> void:
 				Sound.play(Sound.step_for(field.unit_by_id(uid).traits), 0.0, 0.1)   # a footfall a hex by the way it moves (quiet by its file); the packs are pictures and make none
 		var px: Vector2 = here[0]
 		_anim_px[uid] = px
+		var left_px := curve.length() - float(here[3])   # the travel still to go, which a machine's landing lands on (MechRig.drive)
 		if _map3d != null:
 			var t := float(a["t"])
 			var over := float(_map3d.motion_of(uid).get("oversteer", 0.0))   # a drifter looks further ahead, over a longer stretch (Map3D.oversteer_ease)
 			var w := Map3D.oversteer_window(over) * 0.5
 			var ah := Map3D.oversteer_ahead(over)
 			var tp := Map3D.oversteer_ease(over)   # its stretch tapered, the middle counting most (the fourteenth notes)
-			_map3d.set_anim(uid, px, here[1], curve.chord_tapered(t + ah, w, tp), curve.chord_tapered(t, w, tp))
+			_map3d.set_anim(uid, px, here[1], curve.chord_tapered(t + ah, w, tp), curve.chord_tapered(t, w, tp), left_px)
 		# Its riders ride the same curve at their offsets, facing its way.
 		for rd in a.get("riders", []):
 			var rpx: Vector2 = px + (rd[1] as Vector2)
 			_anim_px[rd[0]] = rpx
 			if _map3d != null:
-				_map3d.set_anim(rd[0], rpx, here[1])
+				_map3d.set_anim(rd[0], rpx, here[1], Vector2.ZERO, Vector2.ZERO, left_px)
 	for uid in finished:
 		# A planned machine stands where this piece left it while the rest of its plan waits.
 		var lands: Array = (_anim[uid] as Dictionary).get("lands", [])
