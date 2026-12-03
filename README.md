@@ -544,6 +544,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_BLEED_DEBUG      the whole field given to the painted world (any run)
 #   RIFTGATE_ACTS_DEBUG       every act of a model back to back (=<act name> loops one)
 #   RIFTGATE_MOVE_DEBUG       every machine driven constantly: walks, wheels, treads, held poses
+#   RIFTGATE_MOVE_DEBUG=stop  every machine through a move of the map's own, stood two seconds and again: a walker pulling away and squaring up as it stops
 #   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s

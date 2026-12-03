@@ -52,9 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1687 tests, 415,167 checks, green on 4.8-beta4 (2 December, main with the Echidna's
-  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances and kneel,
-  and the deaths on Ryan's notes of 2 December). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1689 tests, 416,236 checks, green on 4.8-beta4 (3 December, main with the walkers
+  squaring up as they stop). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -231,7 +230,11 @@ play line in the to-do's Ryan list.
   the Giant Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1`
   loses a team in turn.
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
-  walker row, his read of it the same day). A sidecar may name the parts a status its machine
+  walker row, his read of it the same day). Since 3 December a walker's stride counts its travel,
+  never the smoothed speed that dragged a foot down as it pulled away, and a walker squares up as
+  it stops (`MechRig._square_up`, the hangar's motion port with it): its feet down hold where they
+  stand, and each steps home in its gait's order within about a second. That waits on his read
+  (the to-do); its feet still slide some as it pulls away. A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
   flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the
   enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue and thin; since his second read the
