@@ -2487,11 +2487,15 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 					errs.append("%s: burrow takes no %s since 24 November: a turn under opens with flat shield, cool and momentum, and the drill's blow is its status's" % [where, k])
 		# A machine's immunity to a status (the Glacial Mole's Brittle, the Magma Mole's Ablate; Ryan,
 		# 24 November: "Passive gains: Immune to Brittle"): a status a foe may lay on a machine, by its
-		# id or its machine form's.
+		# id or its machine form's; or "debuffs", every one a foe lays (the Wild Boar's Unstoppable I,
+		# 3 December, as the Nemesis's Rage).
 		if effect == "immune":
 			var v := str(eff.get("value", ""))
-			if trig != "static" or not (Effects.STATUS.has(v) or Effects.STATUS.has(v + "_mech")):
-				errs.append("%s: immune is static: value, the status it takes none of" % where)
+			if trig != "static" or not (v == "debuffs" or Effects.STATUS.has(v) or Effects.STATUS.has(v + "_mech")):
+				errs.append("%s: immune is static: value, the status it takes none of, or debuffs" % where)
+		# Armoured kept to a share as a turn starts (the Wild Boar's Unbreakable I): the divisor, 2 or more.
+		if effect == "armoured_carry" and (trig != "static" or int(eff.get("value", 0)) < 2):
+			errs.append("%s: armoured_carry is static: value, the share it keeps as one in that many, 2 or more" % where)
 		# A branch's tweak of the drill in its foe (the Mole's Glacial and Magma Moles, Ryan, 24
 		# November): the drill's form it lays in Applied Momentum's place, and a blow or foe statuses
 		# over that form's own.
@@ -2594,8 +2598,6 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: hot_hits is what a hit on it is multiplied by past half its heat: a whole number, 2 or more" % where)
 		if effect == "reboot_piece" and str(eff.get("label", "")).strip_edges().is_empty():
 			errs.append("%s: reboot_piece names the word REBOOT wears for its piece (label)" % where)
-		if effect == "shove_behind" and (not (eff.get("value") is int or eff.get("value") is float) or int(eff["value"]) < 1 or int(eff["value"]) > 100 or float(eff["value"]) != floorf(float(eff["value"]))):
-			errs.append("%s: shove_behind is the share of a front foe's maximum HP its damaging blow drives into the foe behind, in percent: a whole number, 1 to 100" % where)
 		# The Petrels' passives: shield for every point of heat gained (the Storm Petrel's since 17
 		# November), and the most rerolls a bank carries (the Giant Petrel's, built 30 October).
 		if effect == "shield_per_heat" and (int(eff.get("value", 0)) < 1 or trig != "on_heat_gain"):

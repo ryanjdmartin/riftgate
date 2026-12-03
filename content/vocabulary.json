@@ -365,17 +365,17 @@
   {
    "id": "juggernaut",
    "category": "status",
-   "name": "Juggernaut Drive",
-   "codex": "Weapons Gain:\n  Ignores Armour.\n  Resolve: Remove Juggernaut Drive.",
+   "name": "Juggernaut",
+   "codex": "Weapons Gain:\n  Ignores Armour.",
    "status": "implemented",
    "glossary": false,
    "design": {
-    "holes": "Ryan, 11 November: \"After gaining Barrier, its next weapon attack gains Breach. The next attack breach will need to be represented by a purgeable buff, I'd just call it 'Juggernaut Breach.'\" 15 November, Breach cut on our side: 'Change to explicit \"ignores armour.\"', so the state shows under the passive's own name and the word Breach is gone from the game.",
+    "holes": "Ryan, 3 December: \"While the Boar has Barrier or Armoured, it has Juggernaut\"; \"Juggernaut (ability): Weapons gain: Ignores Armour\". Never laid: held while its Frame has a Barrier or Armoured beside a passive that names it, read live (Effects.juggernaut), its rule its status's own. Until then Juggernaut Drive, a buff a Barrier granted, lifted by the next weapon (11 to 15 November its Breach).",
     "table": {
-     "kind": "buff",
+     "kind": "ability",
      "on": "machine",
-     "stacks": "No: one, whatever grants it",
-     "lasts": "Until its next weapon attack"
+     "stacks": "No: one, held while it has a Barrier or Armoured",
+     "lasts": "While it has a Barrier or Armoured"
     },
     "glossary": "Out of the keywords list: the Wild Boar's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }
@@ -1666,16 +1666,6 @@
    }
   },
   {
-   "id": "on_barrier",
-   "category": "trigger",
-   "name": "On gaining a Barrier",
-   "codex": "Passive trigger. Fires as this machine gains a Barrier, from its own equipment or an ally's.",
-   "status": "implemented",
-   "design": {
-    "holes": "The Wild Boar's Juggernaut Drive (Ryan, 11 November: \"After gaining Barrier, its next weapon attack gains Breach\"; ignores armour since 15 November)."
-   }
-  },
-  {
    "id": "on_kill",
    "category": "trigger",
    "name": "On a kill",
@@ -1733,6 +1723,16 @@
    "status": "implemented",
    "design": {
     "holes": "The Giant Sloth's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
+   }
+  },
+  {
+   "id": "on_juggernaut",
+   "category": "trigger",
+   "name": "Gaining Juggernaut",
+   "codex": "Passive trigger. Fires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither.",
+   "status": "implemented",
+   "design": {
+    "holes": "The Wild Boar's Unstoppable I (Ryan, 3 December: \"Juggernaut gains: When gained, Cleanse self\"). Read as a use ends: only a use lays a Barrier or Armoured on a Frame. Only cleanse_self runs on it today. The codex is a session's draft."
    }
   },
   {
@@ -2047,11 +2047,11 @@
    "id": "rage",
    "category": "status",
    "name": "Rage",
-   "codex": "Immune to all Debuffs.\nFixed: Knuckles of Fury\nReboot disabled.\nAt 0 Heat: Reboot immediately, then remove Rage.",
+   "codex": "When gained: Cleanse self.\nImmune to all Debuffs.\nFixed: Knuckles of Fury\nReboot disabled.\nAt 0 Heat: Reboot immediately, then remove Rage.",
    "status": "implemented",
    "glossary": false,
    "design": {
-    "holes": "Ryan, 23 November: \"When the Nemesis starts its turn with heat at or over max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs. The only component available is Knuckles of Fury\"; \"Rage ends when the Nemesis' heat reaches zero, at which point it immediately reboots, regardless of how it got there.\" Its debuffs are the statuses a foe lays on a machine, the ones a Cleanse lifts. Its heat comes from the blows it takes and its own blows a foe's armour or Barrier takes whole, by the rules its rage was banked by from 11 November. The text is a session's draft.",
+    "holes": "Ryan, 23 November: \"When the Nemesis starts its turn with heat at or over max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs. The only component available is Knuckles of Fury\"; \"Rage ends when the Nemesis' heat reaches zero, at which point it immediately reboots, regardless of how it got there.\" Its debuffs are the statuses a foe lays on a machine, the ones a Cleanse lifts. Its heat comes from the blows it takes and its own blows a foe's armour or Barrier takes whole, by the rules its rage was banked by from 11 November. The text is a session's draft. Its cleanse is once as it is gained, its immunity the rest (Ryan, 3 December, of the line that read as a cleanse every turn: \"instead of cleansing every round like it does now, which is janky\"), as the Wild Boar's Juggernaut under Unstoppable I.",
     "table": {
      "kind": "ability",
      "on": "machine",

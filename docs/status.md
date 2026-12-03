@@ -52,19 +52,16 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1695 tests, 415,000 checks, green on 4.8-beta4 (3 December, main with the Echidna's
-  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
-  idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, and his minor
-  things of that day: neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
-  in one walk, the scan and the feed's events less often). Read the checks' count, never the exit code alone (the runner fails a run
-  whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
+- Tests: 1699 tests, 415,042 checks, green on 4.8-beta4 (3 December, the Wild Boar's kit and
+  branches on main's tree). Read the checks' count, never the exit code alone (the runner fails a
+  run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
   `--import` first. A model build rewrites `tools/lowforge/tiles/` too, and those are restored.
-- Saves: the battle's version is 50, the run's 40 and the quick run's 23 (`sim/save.gd`). A save
+- Saves: the battle's version is 51, the run's 41 and the quick run's 24 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -109,7 +106,7 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes; no locked piece's number rises with the tier, Ryan: "they
   scale with either the upgrades, or with the kit") and its branch's pick, a passive scoped to a
   locked piece or a step that may tweak as many pieces as it needs (the rules' Branches; the
-  bible's locked and tiers rows). Thirteen carry `branches`; an upgraded piece wears a chevron a step
+  bible's locked and tiers rows). Fourteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
   numbers; his play of every one built passed on 2 December, the numbers still placeholders. The newest are Minerva's: the White Rhino (tier
@@ -119,7 +116,12 @@ play line in the to-do's Ryan list.
   every name his). The Clydesdale took his redesign of 2 December: two Carriages, Alpha and Bravo,
   its Changeover Instant, Changed Over always on it as an A or a B, two module slots, and his
   branches, Workhorse (a swap's buffs, then the first plain use a round swapping and acting again)
-  and Versatile (a module slot each, and a team reroll a turn). The Musk Ox and the gunship are
+  and Versatile (a module slot each, and a team reroll a turn). The Wild Boar took his kit of 3
+  December: Juggernaut while it has a Barrier or Armoured (its weapons ignoring armour), its weapons
+  Direct with Penetrate 2, its Plow a Rapid Armoured 2 on itself, and his branches, Unstoppable (a
+  cleanse as Juggernaut is gained and Debuff immunity, then Penetrate's Suppress) and Unbreakable
+  (Armoured kept to a third, then its Armour on every hit); the Nemesis's Rage cleanses once as it
+  is gained, the same rule. The Musk Ox and the gunship are
   unfinished by his own notes. Four tier ones a
   maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
   four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's
@@ -294,8 +296,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
-   its decisions are rows and content. The locked pieces' footing first (the Wild Boar's round
-   with Ryan, then the tier twos; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
+   its decisions are rows and content. The locked pieces' footing first (the tier twos and the
+   Baboon; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
    (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
    White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is

@@ -230,7 +230,6 @@ var _last_gasp: Foe = null   # the Sprite whose fall's act is resolving, its lin
 ## was fired with (the Cottonmouth's drum adds its own) say how the screen animates it, a lunge in
 ## place of a kick back for melee with nothing that crosses the field.
 var last_roll: Dictionary = {}
-var _shoved: Dictionary = {}   # Foe -> true: the front-rank foes this spend has driven into the rank behind (the Juggernaut Drive), once a spend
 ## The fight's share of the run's Sponsorship measures (the bible's Sponsorship row; tallied 21
 ## October, never shown live): damage the team took on shield and armour, dice spent on
 ## entries that deal damage and on entries that deal none.
@@ -297,9 +296,9 @@ var returned: Array = []
 ## Every blow the latest spend landed on a foe, in the order it landed, for the screen to land a
 ## blow at a time in step with the strikes (Ryan, 2 November: "flechette pod and other multistrikes
 ## need to clearly show the strikes in order, with individual ticks of damage ... damage needs to
-## be timed to the animation across the board"): {foe, strike (from 0, a shove after the last),
+## be timed to the animation across the board"): {foe, strike (from 0, a later blow after the last),
 ## taken (what the blow took off its HP), hp (after it), kind ("strike", "ricochet", "area",
-## "chain", "spill", "shove", "mine", "needle" or "bolt")}, a blow on a foe an earlier hit felled
+## "chain", "spill", "mine", "needle" or "bolt")}, a blow on a foe an earlier hit felled
 ## included. A Sonic Needle the spend laid is a "needle" of its own beat that takes nothing (Ryan, 2
 ## December: the spines in the needle's lay), with `by` (the needler's index), `status` and `after`
 ## (the foe's stacks with it); its bolt's pings are "bolt" blows a beat after it, with `by`,
@@ -1557,8 +1556,8 @@ static func charges_held(ms: MechState, f: Face) -> int:
 ## should still take damage from its riders, unlike phased"; 17 November: "the roc doesn't get
 ## splashed while aloft"), whoever asks: it is no target of a spend, a Swap's second included,
 ## and nothing a spend lands with no aim reaches it either, a neighbour's Spread, a blow or a
-## mark at every foe, a Chain's arc, a Mine's blast beside it, a web's catch, a spill or a
-## shove from the foe in front. And a Phased foe where `by` is not Phased (reaches): the same
+## mark at every foe, a Chain's arc, a Mine's blast beside it, a web's catch or a spill from the
+## foe in front. And a Phased foe where `by` is not Phased (reaches): the same
 ## list, and a Phased machine's die, its areas and its arcs reach it as they reach any foe.
 ## What either carries is its own: its Ablating and Vitriol tick and damage it, a web on it
 ## bursts on it and a Mine on it blows on it. Unsaid, as a machine that is not Phased reads
@@ -2748,7 +2747,7 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 		return false
 	last_acts.clear()
 	spend_blows.clear()
-	_shoved.clear()
+	var held := _juggernauts()   # who holds Juggernaut as the use begins, so its Resolve can tell who gained it
 	var use := _commit(mech_index, target, second)
 	if use == null:
 		return false
@@ -2758,8 +2757,29 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 		return true
 	_take_effect(use)
 	_resolve(use)
+	_juggernauts_gained(held)
 	_after_use(use)
 	return true
+
+
+## Who holds Juggernaut now (the Wild Boar's ability: a Barrier or Armoured standing on it), by squad
+## place.
+func _juggernauts() -> Array:
+	return mechs.map(func(ms) -> bool: return Effects.juggernaut(ms.unit))
+
+
+## Juggernaut gained by a use (Ryan, 3 December: "While the Boar has Barrier or Armoured, it has
+## Juggernaut"), its own Plow's Armoured or an ally's Barrier or Armoured landing on a machine that
+## had neither as the use began: told, and what gaining it sets off (on_juggernaut: Unstoppable I's
+## "When gained, Cleanse self"), at the use's Resolve, before its die rolls again. Only a use lays a
+## Barrier or Armoured on a Frame, so a use is where it is gained; one carried through a turn's start
+## was never lost (Unbreakable I), so nothing is gained there.
+func _juggernauts_gained(held: Array) -> void:
+	for i in range(mechs.size()):
+		var ms := mechs[i]
+		if i < held.size() and not bool(held[i]) and ms.alive() and Effects.juggernaut(ms.unit):
+			log.append(Templates.say("log.gains_one", {"target": ms.unit.display_name, "status": str(Effects.status_name("juggernaut"))}))
+			_fired(ms, Effects.fire(ms.unit, "on_juggernaut"), Templates.say("log.on_juggernaut", {"status": str(Effects.status_name("juggernaut"))}))
 
 
 ## Commit (rule 31: "the target is chosen, before any hit"): the entry read over its target, the
@@ -3004,8 +3024,6 @@ func _take_effect(use: Use) -> void:
 						continue
 					log.append(Templates.say("log.gains", {"target": w.unit.display_name, "n": stacks, "status": m.name}) if f.buff_rounds == 1 else Templates.say("log.gains_rounds", {"target": w.unit.display_name, "n": stacks, "status": m.name, "rounds": f.buff_rounds}))
 					_lay_in_front(ms, w, f)
-					if f.buff_status == "barrier" and w.alive():
-						_fired(w, Effects.fire(w.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))   # the Wild Boar's Juggernaut Drive
 					# The Reheat Uplink's roll (the Giant Petrel's, Ryan's go of 21 October; built 30
 					# October): the die of the machine it lands on rolls again, never onto the entry
 					# showing; a spent die rolls nothing.
@@ -3048,8 +3066,8 @@ func _take_effect(use: Use) -> void:
 
 
 ## Resolve (rule 31: "every hit done"): what a weapon or debuff's use spends and earns once its hits
-## are done (the primers, its kills, what it lays on itself, Spun Up, the Juggernaut Drive, what
-## waits on the next weapon, the offhand's turn), what its kills bring back, then what every use does
+## are done (the primers, its kills, what it lays on itself, Spun Up, what waits on the next
+## weapon, the offhand's turn), what its kills bring back, then what every use does
 ## as it ends: a hold on the field, the brace, its own fire, the once-a-turn marks, a form's shift,
 ## every use's own Resolve (on_use), Stalker I's switch and the last used component, the spends
 ## counted, a reboot its piece or its rage brings.
@@ -3125,8 +3143,8 @@ func _resolve(use: Use) -> void:
 
 
 ## A weapon's or a debuff's Resolve once its hits are done: the primers it spends, its kills and the
-## reroll they bring, what it lays on its own machine, what a weapon's use takes (Spun Up, the
-## Juggernaut Drive, what waits on the next weapon), the offhand's turn and the Enforcer's move. The
+## reroll they bring, what it lays on its own machine, what a weapon's use takes (Spun Up, what
+## waits on the next weapon), the offhand's turn and the Enforcer's move. The
 ## lights split it: the shot spends as it fires, and the burst's kills bring theirs as the round ends.
 func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
 	# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
@@ -3168,7 +3186,7 @@ func _kills_bring(ms: MechState, f: Face, killed: int) -> void:
 ## What a weapon's use takes from its machine, whatever it hit: its Spun Up whole, equipment leaving
 ## it (Ryan, 26 October: "Spun up only interacts with damage"), unless a use that kills keeps it
 ## where a branch says so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill:
-## Restore Spun Up if consumed"); the Juggernaut Drive; and what waits on the next weapon fired,
+## Restore Spun Up if consumed"); and what waits on the next weapon fired,
 ## every strike of its spend having had it (Ryan, 19 November: "Next weapon fired. Applies to the
 ## whole spend"): the Aile Booster's buffs and the Parry's return. The lights' shot takes them as it
 ## fires, carrying them to the burst (_lay_lights).
@@ -3180,8 +3198,6 @@ func _spend_with_weapon(ms: MechState, f: Face, killed: int) -> void:
 			log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
 		elif Effects.remove(ms.unit, "spun_up"):
 			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
-	if Effects.remove(ms.unit, "juggernaut"):
-		log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("juggernaut"))}))
 	for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
 		if Effects.remove(ms.unit, id):
 			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
@@ -4578,6 +4594,7 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 	var side := 0 if everyone else Effects.side_strike(ms.unit, f, target)
 	var right: Foe = right_of(target, ms) if side > 0 else null
 	var again := 0 if everyone else Effects.strike_again(ms.unit, f, target)
+	var pen_stuns := Effects.penetrate_stuns(ms.unit, f, target)   # Penetrate's hit Suppresses the Sprite it lands on (Unstoppable II)
 	# What the hit judges on each foe it reaches, before it lands (_judge): its machine's lays,
 	# the foe's own reads and the gates, once, as the die is spent.
 	var judging: Array[Foe] = hit.duplicate()
@@ -4812,6 +4829,11 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 			# holds, at the sum of the lines that do).
 			if rides:
 				_queue_riders(ms, f, landed_as.get(foe, f), foe, into_mine, shut, lays.get(foe, []), first_hit, rs, h, foe == target)
+				# Penetrate's hit Suppresses the Sprite it lands on (the Wild Boar's Unstoppable II, Ryan, 3
+				# December: "Suppress targets hit with Penetrate"; "only the back rank guy"), a rider of
+				# the hit through the one path, landing at the use's Resolve.
+				if shape == AREA_COLUMN and pen_stuns:
+					rs.queued.append(func() -> void: _lay(foe, "suppressed", 1, rs))
 			if into_mine and f.has(Face.Keyword.CHAIN) and not f.is_debuff():
 				h.mine["chain"] = int(h.mine["chain"]) + maxi(0, f.chain)   # every hit's arc number
 			if not touched.has(foe):
@@ -4871,7 +4893,7 @@ func _land_blow(foe: Foe, blow: int, by: Unit, weapon: bool, aimed: bool, armour
 
 
 ## A hit no use makes on a Sprite (the text standard's rule 40: a Mine's blast, the spill past a kill,
-## the Wild Boar's shove, the drill's tick): its number alone, no Frame's bonus and no Shock read,
+## the drill's tick): its number alone, no Frame's bonus and no Shock read,
 ## meeting the Sprite's own Brittle, a Barrier and its Armour (hit_taken), off its HP; nothing on a
 ## Guarded core, as every hit there. `kind` records it for the screen in `strike`, where a use is under
 ## way; a drill's tick, on the Sprite's own turn, records nothing. Returns what came off its HP.
@@ -4920,11 +4942,10 @@ static func hit_taken(foe: Foe, n: int, by: Unit, weapon: bool, aimed: bool, arm
 
 
 ## The end of a spend's hits, in the spend's order (Ryan, 7 November: the hits and their riders,
-## the death check, the spend's end): told (_tell_hits), the shove, the death check, then what the
+## the death check, the spend's end): told (_tell_hits), the death check, then what the
 ## spend pays (_pay_hits, `pays` one of Pays).
 func _finish_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits, pays: int) -> void:
 	_tell_hits(mech_index, ms, f, target, h, pays)
-	_shove(ms, f, h)
 	# The death check (Ryan, 7 November), once the hits and their riders are done: a kill clears
 	# its slot (Ryan, 22 September: burning a hole through the front opens the
 	# back rank to direct fire), and what it brings back waits for the spend's end. Indirect fire
@@ -4935,35 +4956,6 @@ func _finish_hits(mech_index: int, ms: MechState, f: Face, target: Foe, h: Hits,
 	# by its own gate): after the spend that did it, so none of that spend's shots bounce off it.
 	if h.damaged > 0 and f.is_weapon() and ms.alive():
 		_fired(ms, Effects.fire(ms.unit, "on_damage"), Templates.say("log.on_damage"))
-
-
-## The Juggernaut Drive (the Wild Boar's, Ryan, 11 November: "Damaging an enemy in the front rank
-## deals 25% of its maximum HP, rounded up, to the enemy immediately behind"; "like the old storm
-## petrel zap, but to all targets hit"): once the spend's hits have landed, every front-rank foe a
-## blow of it damaged, felled or not, drives that share into the foe standing behind it, once a
-## spend, a plain blow (_land_plain): no keyword, through what the foe takes, its armour and its
-## Barrier, before the death check. A massive foe fills its column: nothing stands behind it.
-func _shove(ms: MechState, f: Face, h: Hits) -> void:
-	var pct := Effects.shove_share(ms.unit)
-	if pct <= 0:
-		return
-	var fronts: Array[Foe] = []
-	for b in spend_blows:
-		var foe = b.get("foe", null)
-		if foe == null or int(b.get("taken", 0)) <= 0 or str(b.get("kind", "")) in ["mine", "shove"]:
-			continue
-		if foe.rank == 0 and not foe.is_massive() and not fronts.has(foe) and not _shoved.has(foe):
-			fronts.append(foe)
-	for front in fronts:
-		_shoved[front] = true
-		var back := foe_at(1, front.column)
-		if back == null or back == front or not back.alive() or out_of_reach(back, ms):
-			continue
-		var before := back.hp
-		var shove := ceili(float(front.hp_max) * float(pct) / 100.0)
-		var dealt := _land_plain(back, shove, maxi(1, f.strikes), "shove")   # after the strikes
-		h.dealt += clampi(dealt, 0, maxi(0, before))
-		log.append(Templates.say("log.shove", {"name": ms.unit.display_name, "front": front.display_name, "back": back.display_name, "n": dealt}))
 
 
 ## The hits told: the screen's last roll and the log's line, then the heat Vents all fired into
@@ -6366,8 +6358,8 @@ func light_reach(f: Face, slot: Vector2i, by: MechState = null) -> Dictionary:
 ## is launched at that point"), so its record carries the form it fired and its machine as it stood,
 ## every modifier it carried (his "I'd use the burst bonuses as fired"). The use pays its heat now
 ## through its machine's pipeline, and what the pipeline vents off it, as a weapon's spend does; and
-## what a weapon's use takes goes with the shot (the primers, Spun Up, the Juggernaut Drive, what
-## waits on the next weapon), the burst bringing what they gave it.
+## what a weapon's use takes goes with the shot (the primers, Spun Up, what waits on the next
+## weapon), the burst bringing what they gave it.
 func _lay_lights(use: Use) -> void:
 	var ms := use.ms
 	var f := use.entry
@@ -7121,8 +7113,6 @@ func _self_grants(ms: MechState, f: Face, reached: int) -> void:
 		var def: Dictionary = Effects.regenerating_mech() if id == "regenerating" else Effects.STATUS[id]
 		Effects.stack(ms.unit, def, Effects.status_scope(def), "buff:" + f.component, n)
 		log.append(Templates.say("log.status_now", {"name": ms.unit.display_name, "status": Effects.status_name(id), "n": Effects.stacks_of(ms.unit, id)}))
-		if id == "barrier":
-			_fired(ms, Effects.fire(ms.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))   # gaining a Barrier, whatever lays it (the Beam Buckler's)
 
 
 ## The offhand takes up its form at `at` in the cycle (the Macaque's, Ryan, 19 November): its chip
@@ -7690,6 +7680,9 @@ func _apply(ms: MechState, result: Dictionary) -> Array[String]:
 		parts.append(Templates.say("log.reroll_gain", {"n": rolls}))
 	for name in result["statuses"]:
 		parts.append(str(name))
+	var cleansed: Array = result.get("cleansed", [])
+	if not cleansed.is_empty():
+		parts.append(Templates.say("log.cleansed", {"list": ", ".join(cleansed)}))   # what a cleanse on itself took (Unstoppable I's, as Juggernaut is gained)
 	return parts
 
 
@@ -7797,7 +7790,6 @@ func reboot_mech(mech_index: int) -> bool:
 	var snap := SaveGame.snapshot_skirmish(self) if keeps_undo and not previewing else {}
 	last_acts.clear()
 	spend_blows.clear()
-	_shoved.clear()
 	var ms := mechs[mech_index]
 	if Effects.burrows(ms.unit):
 		_burrow(ms)

@@ -114,9 +114,8 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Juggernaut Drive** | Weapons Gain:
-  Ignores Armour.
-  Resolve: Remove Juggernaut Drive. | implemented, out of the keywords list |
+| **Juggernaut** | Weapons Gain:
+  Ignores Armour. | implemented, out of the keywords list |
 | **Numbed** | When Suppressed would be applied: Prevent it and reduce stacks by 1.
 Turn End: Reduce stacks by 1. | implemented |
 | **Paradox** | At 5 or more stacks: Gain Suppressed, then remove all Paradox. | implemented, out of the keywords list |
@@ -201,7 +200,8 @@ Turn Start: Reduce stacks by half, rounded down. | implemented |
 | **Destroyed component** | The destroyed component is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not. | implemented, out of the keywords list |
 | **Mine** | Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
 When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented, out of the keywords list |
-| **Rage** | Immune to all Debuffs.
+| **Rage** | When gained: Cleanse self.
+Immune to all Debuffs.
 Fixed: Knuckles of Fury
 Reboot disabled.
 At 0 Heat: Reboot immediately, then remove Rage. | implemented, out of the keywords list |
@@ -354,13 +354,13 @@ Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phas
 | **On hull damage** | Passive trigger. Fires when this machine loses hull: to a blow, a bite or an overheat. | implemented |
 | **On a blow blocked** | Passive trigger. Fires once for every blow of this machine's weapons that a living foe's armour or Barrier takes whole, each foe's of an area and each strike's. | implemented |
 | **Turn Start** | Passive trigger. Fires as this machine's turn starts, after a reboot's recovery and before its die rolls. | implemented |
-| **On gaining a Barrier** | Passive trigger. Fires as this machine gains a Barrier, from its own equipment or an ally's. | implemented |
 | **On a kill** | Passive trigger. Fires once after an attack of this machine's that killed, however many foes fell to it, chains and spills included: a status, a shield (the Kite's, recharged whole) or a vent. | implemented |
 | **At the end of a round it killed in** | Passive trigger. Fires as the round ends, after the enemy's turn, for a machine whose own attack killed in that round: once, however many foes fell and however many attacks felled them (the Ammit's flare). | implemented |
 | **On a foe killed** | Passive trigger. Fires as a death check counts a kill in this machine's fight, whoever or whatever made it, an ally's blow, an Ablate tick and a Mine's blast among them: a status, once for each foe that fell (the Ammit's Essence), or a shield gain like any (the Buzzard's). | implemented |
 | **On damaging a foe** | Passive trigger. Fires after a spend of this machine's weapons that took HP off a foe, however many foes it hurt: a status, a shield or a vent. An effect may fire once a round only (the Skua's stack of Ricochet). | implemented |
 | **On use** | Passive trigger. Fires once after every use of this machine's components, its hits all done (Resolve), whatever the component: a status of its own (the Cassowary's Deadeye II, a Sustained Recoil). A blank entry is no use and fires nothing. | implemented |
 | **Roll** | Passive trigger. Fires each time this machine's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and an ally's piece that rolls it. | implemented |
+| **Gaining Juggernaut** | Passive trigger. Fires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither. | implemented |
 | **Swapping Carriages** | Passive trigger. Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active. | implemented |
 | **Buffed** | Passive trigger. Fires each time this machine gains a buff, whatever lays it: an ally's equipment, a grant over the squad, its own equipment on itself, a module's or a passive's grant. Once a grant, whatever its stacks. | implemented |
 | **On injury** | Passive trigger. Fires when a blow would destroy a component (a foe's Destroy, any of it on the hull). Effects: no_destroy (the component holds instead of being destroyed). | implemented |
@@ -435,7 +435,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Sapped** (implemented): The keyword that lays Ryan's Sapped (11 November), first on the Baboon's Redshift Emitter.
 - **Aftershock** (implemented): The keyword that lays Ryan's Aftershock (30 November: "What if the rider is a new one: Aftershock (Debuff)"; "centres lay a stack too, its a normal rider"), first on the Giant Sloth's lights. Its number rides on the face beside it (aftershock), as Sap's does. Its text is a session's draft beside Sap's.
 - **Volatile Gas** (implemented): The keyword that lays Ryan's Volatile Gas (27 November), first on the Cottonmouth's Volatile Gas Canister: "On Hit: Apply 1 Volatile Gas", in the standard's form (riders land at Resolve). Its number rides on the face beside it (volatile_gas), as Sap's does. The name shares its first word with Volatile, the hull cost a component prints; the text's matcher takes the longer name first.
-- **Juggernaut Drive** (implemented): Ryan, 11 November: "After gaining Barrier, its next weapon attack gains Breach. The next attack breach will need to be represented by a purgeable buff, I'd just call it 'Juggernaut Breach.'" 15 November, Breach cut on our side: 'Change to explicit "ignores armour."', so the state shows under the passive's own name and the word Breach is gone from the game.
+- **Juggernaut** (implemented): Ryan, 3 December: "While the Boar has Barrier or Armoured, it has Juggernaut"; "Juggernaut (ability): Weapons gain: Ignores Armour". Never laid: held while its Frame has a Barrier or Armoured beside a passive that names it, read live (Effects.juggernaut), its rule its status's own. Until then Juggernaut Drive, a buff a Barrier granted, lifted by the next weapon (11 to 15 November its Breach).
 - **Numbed** (implemented): Ryan's clock (2 November): the chip reads as the rounds until it can be stunned again, so the stacks land after the decay phase; a stun lock costs its resist and one every round, so an all-in stun team can brute-force a boss at a price, and a Purge is the other key. The resist numbers are placeholders (content's resist; the bosses' by hand).
 - **Paradox** (implemented): The count is a placeholder (Ryan, 11 November: "we have no idea how many paradox stacks is balanced, we just decided on 3 or whatever as a placeholder without knowing how much status chips were going to get thrown around in the game as a whole"); a stack a debuff stack from that day, an application a stack since 30 November (his: "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox"), at five.
 - **Volatile** (implemented): Hull outright, where the Corrupted bite takes shield first. The number is a placeholder. A keyword with a chip until 26 October; a cost like heat since, so the die says the price and no chip does.
@@ -509,12 +509,12 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **On hull damage** (implemented): The hook for the pinned berserker idea too; the Nemesis's Berserker, a heat for hull lost (24 November).
 - **On a blow blocked** (implemented): The Nemesis's Breaker, two heat a blow blocked (Ryan, 11 November: per blow, "that lets it scrap against the comp its supposed to"; on its passive from 23 to 24 November, its branch's since).
 - **Turn Start** (implemented): The Whip Scorpion's Obliterator (Ryan, 24 November: "Turn Start: Gain 1 heat"). The codex is a session's draft.
-- **On gaining a Barrier** (implemented): The Wild Boar's Juggernaut Drive (Ryan, 11 November: "After gaining Barrier, its next weapon attack gains Breach"; ignores armour since 15 November).
 - **At the end of a round it killed in** (implemented): Ryan, 16 November, the Ammit's passive in his words: "At the start of the skirmish, or at the end of a round where the Ammit killed at least one enemy, the Essences Flare, granting 1 Empowered per 5 Essences it holds." A kill is an attack's, as the kill trigger counts it; a machine wrecked in the enemy's turn fires nothing.
 - **On a foe killed** (implemented): Built 12 November for the Ammit's Souls. It fires once for each foe that falls, which is what the trigger is: no effect opts into the count. A foe getting back up, a part and a Bomb's burst are no kill and fire nothing.
 - **On damaging a foe** (implemented): Built for the Skua's rewrite (Ryan, 11 November: "Damaging an enemy grants it a stack of Ricochet (once per turn)"). The stack lands after the spend that earned it, so none of that spend's shots bounce off it. The once-a-round gate is the effect's own (once: round), open to any effect an event fires.
 - **On use** (implemented): Built for the Cassowary's Deadeye II (Ryan, 26 November: "All Components gain: Resolve: Gain 1 Sustained Recoil"). It fires after the use's own reads: the Negentropy Spinner's advance reads the count before its Resolve adds one. A stack it lays on a store stops at the store's cap. Only stack_status runs on it today.
 - **Roll** (implemented): The Giant Sloth's Power (Ryan, 29 November: "every time its die rolls ... it gains Power"). The Cassowary's "Roll:" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft.
+- **Gaining Juggernaut** (implemented): The Wild Boar's Unstoppable I (Ryan, 3 December: "Juggernaut gains: When gained, Cleanse self"). Read as a use ends: only a use lays a Barrier or Armoured on a Frame. Only cleanse_self runs on it today. The codex is a session's draft.
 - **Swapping Carriages** (implemented): The Clydesdale's Workhorse I (Ryan, 2 December: "Swapping Carriages from Alpha to Bravo gives 1 Armoured. Swapping from Bravo to Alpha gives 1 Empowered"), its condition the Carriage active after the swap (when carriage). Only stack_status runs on it today. The codex is a session's draft.
 - **Buffed** (implemented): The Giant Sloth's Power (Ryan, 30 November: "Commits a die can change to \"Buffed:\""; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft.
 - **Command die** (planned): Open question: whether the command die exists at all, or one-shots only.
@@ -540,7 +540,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Strikes** (implemented): Heat is paid once per use, not per strike.
 - **Always on** (implemented): Every read asks the pipeline; nothing is written to a stat or a component, so an effect that is gone stops answering. A static reach rule cannot be conditioned on reach.
 - **Order of operations** (implemented): Refit (the hangar) is what changes loadout-scoped effects; not built.
-- **Rage** (implemented): Ryan, 23 November: "When the Nemesis starts its turn with heat at or over max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs. The only component available is Knuckles of Fury"; "Rage ends when the Nemesis' heat reaches zero, at which point it immediately reboots, regardless of how it got there." Its debuffs are the statuses a foe lays on a machine, the ones a Cleanse lifts. Its heat comes from the blows it takes and its own blows a foe's armour or Barrier takes whole, by the rules its rage was banked by from 11 November. The text is a session's draft.
+- **Rage** (implemented): Ryan, 23 November: "When the Nemesis starts its turn with heat at or over max, it gains the unpurgable status Rage: Remove all debuffs on self. Immune to all debuffs. The only component available is Knuckles of Fury"; "Rage ends when the Nemesis' heat reaches zero, at which point it immediately reboots, regardless of how it got there." Its debuffs are the statuses a foe lays on a machine, the ones a Cleanse lifts. Its heat comes from the blows it takes and its own blows a foe's armour or Barrier takes whole, by the rules its rage was banked by from 11 November. The text is a session's draft. Its cleanse is once as it is gained, its immunity the rest (Ryan, 3 December, of the line that read as a cleanse every turn: "instead of cleansing every round like it does now, which is janky"), as the Wild Boar's Juggernaut under Unstoppable I.
 - **Ore** (implemented): Ryan, 20 November: "Damaging a foe grants one stack of Ore (max 3). At 3, base armour increases by 1 (represented by an ability chip)." The engine id stays hopper. What the Ore is worth is the Ore chip (ore_plate), an Ability. The four loads and their Armoured of 31 October and 10 November are git's.
 - **Ore** (implemented): Ryan, 20 November: "It's no longer cleansable, represented as an Ore ability chip." Its stacks are the armour, set from the Ore held (Effects._plate).
 - **Scorched** (implemented): Placeholder numbers.

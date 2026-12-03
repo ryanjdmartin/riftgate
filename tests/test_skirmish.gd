@@ -3809,7 +3809,7 @@ func test_spillover_holds_for_one_strike_and_never_doubles_a_penetrating_blow() 
 
 
 func test_a_passive_may_grant_a_keyword_and_the_entry_wears_it() -> void:
-	var drive := {"id": "drive", "name": "Juggernaut Drive", "description": "", "effects": [
+	var drive := {"id": "drive", "name": "Test Drive", "description": "", "effects": [
 		{"trigger": "static", "effect": "grant_keyword", "value": "shock"}]}
 	var sk := Skirmish.new(1, 1)
 	var gun := Face.attack(50, L)
@@ -3822,7 +3822,7 @@ func test_a_passive_may_grant_a_keyword_and_the_entry_wears_it() -> void:
 	assert_false(gun.has(K.SHOCK), "the die's own entry is untouched")
 	assert_true(Effects.effective_face(m, gun).has(K.SHOCK), "but the machine spends it with the keyword")
 	assert_true(sk.shown_face(sk.mechs[0], gun).has(K.SHOCK), "and sees it on the die")
-	assert_eq(Effects.explain(m, gun), ["gains Shocked (Juggernaut Drive)"], "the die row says where it came from")
+	assert_eq(Effects.explain(m, gun), ["gains Shocked (Test Drive)"], "the die row says where it came from")
 	sk.assign(0, sk.front[0])
 	assert_true(Effects.has(sk.front[0], "shocked"), "the plain gun left its foe Shocked")
 	# A support keyword is never granted to an attack, nor an attack keyword to a shield.
@@ -3841,7 +3841,7 @@ func test_a_passive_may_grant_a_keyword_and_the_entry_wears_it() -> void:
 ## the effective entry spills and carries no keyword for it, the die draws the star, and the hold
 ## reads the passive's own line; a keyword a passive grants keeps its chip and its effect text.
 func test_a_rule_a_passive_writes_is_the_star_and_the_hold_reads_the_passive() -> void:
-	var drive := {"id": "drive", "name": "Juggernaut Drive", "description": "Damage past a kill spills into the rank behind, from any weapon.", "effects": [
+	var drive := {"id": "drive", "name": "Test Drive", "description": "Damage past a kill spills into the rank behind, from any weapon.", "effects": [
 		{"trigger": "static", "effect": "spillover", "value": 1}]}
 	var sk := Skirmish.new(1, 1)
 	var gun := Face.attack(50, L)
@@ -3857,7 +3857,7 @@ func test_a_rule_a_passive_writes_is_the_star_and_the_hold_reads_the_passive() -
 	assert_true(shown.has_unique_rule(), "but the star")
 	assert_false(shown.describe().contains("spillover"), "and its line names no keyword: %s" % shown.describe())
 	assert_false(gun.spills or gun.has_unique_rule(), "which the bare entry does not wear")
-	assert_eq(Effects.explain(m, gun), ["Damage past a kill spills into the rank behind, from any weapon. (Juggernaut Drive)"], "the hold reads the passive's line")
+	assert_eq(Effects.explain(m, gun), ["Damage past a kill spills into the rank behind, from any weapon. (Test Drive)"], "the hold reads the passive's line")
 	assert_eq(Effects.written_rules(m, gun), ["Damage past a kill spills into the rank behind, from any weapon."] as Array[String], "which is the star's text")
 	assert_false(Effects.effective_face(m, Face.shield(10)).spills, "and a shield is no entry it is written on")
 	assert_true(Effects.written_rules(m, Face.shield(10)).is_empty(), "nor does the hold read it there")
@@ -3996,8 +3996,8 @@ func test_hull_damage_fires_on_every_hull_hit_for_the_skirmish() -> void:
 	assert_eq(Effects.stacks_of(n, "hopper"), 1, "the bite fed it")
 
 
-## A cap on a banked stack (Ryan, 22 October, of the Nemesis's rage, a store until 23 November; the
-## Wild Boar's Juggernaut at one today): a passive's stack_status that names a cap banks no stack
+## A cap on a banked stack (Ryan, 22 October, of the Nemesis's rage, a store until 23 November): a
+## passive's stack_status that names a cap banks no stack
 ## past it, the rule text says so, and the cap reads back; a cap below one is refused by the
 ## validator. On a synthetic stack of Empowered.
 func test_a_capped_store_banks_no_more_than_its_cap() -> void:
@@ -5600,7 +5600,7 @@ func test_a_foe_aloft_is_no_target() -> void:
 ## wears at it, as what a Phased foe carries does since 19 November, and nothing new reaches it
 ## from anybody, with an aim or without (17 November: "the roc doesn't get splashed while
 ## aloft"): a neighbour's Spread, a blow at every foe, a Chain's arc, a Mine's blast beside it,
-## a spill and a shove from the foe in front all pass it by, where a Phased foe is in a Phased
+## and a spill from the foe in front all pass it by, where a Phased foe is in a Phased
 ## unit's reach.
 func test_a_foe_aloft_takes_what_it_carries_and_nothing_that_lands_elsewhere() -> void:
 	var sk := Skirmish.new(1, 2)
@@ -5979,8 +5979,8 @@ func _haunted(face: Face, phased: bool, front_hp: int = 500) -> Array:
 
 ## Only a Phased machine's fire reaches a Phased foe, with an aim or without: the same entry in
 ## two hands, a machine that is not Phased and one that is. From the first a Spread beside it,
-## a Penetrate in front of it, a blow at every foe, Chain's ping, the damage past a kill, a
-## shove from the foe in front, the foe to the right and a Swap's second target all pass it by;
+## a Penetrate in front of it, a blow at every foe, Chain's ping, the damage past a kill, the
+## foe to the right and a Swap's second target all pass it by;
 ## from the second each reaches it as it reaches any foe.
 func test_an_area_an_arc_and_a_spill_reach_a_phased_foe_from_a_phased_machine_alone() -> void:
 	for phased in [false, true]:
@@ -6024,12 +6024,6 @@ func test_an_area_an_arc_and_a_spill_reach_a_phased_foe_from_a_phased_machine_al
 		sk = h[0]
 		assert_true(sk.assign(0, h[1]), "the front foe felled")
 		assert_eq(500 - h[4].hp, 30 if phased else 0, "%s: what its blow had past the kill" % who)
-		# A shove from the foe in front (a share of its maximum HP driven into the foe behind).
-		h = _haunted(Face.attack(5, L), phased)
-		sk = h[0]
-		sk.mechs[0].unit.grant_passive({"id": "test_shove", "name": "Shove", "description": "", "effects": [{"trigger": "static", "effect": "shove_behind", "value": 10}]})
-		assert_true(sk.assign(0, h[1]), "the front foe struck")
-		assert_eq(500 - h[4].hp, 50 if phased else 0, "%s: the shove into the foe behind" % who)
 		# A twin slot's Phased half, beside the half the blow is aimed at.
 		h = _haunted(sweep.duplicate_face(), phased)
 		sk = h[0]
@@ -12871,114 +12865,6 @@ func test_the_forecast_shows_the_rider_coming_on_the_foe_in_front() -> void:
 	var pv := sk.preview_round(0, sk.mechs[1])
 	assert_true((pv["foes"][front]["coming"] as Dictionary).has("sapped"), "Sapped coming on the foe in front")
 	assert_false(Effects.has(front, "sapped"), "and nothing landed yet")
-
-
-## The Juggernaut Drive's shove (the Wild Boar's; Ryan, 11 November: "Damaging an enemy in the
-## front rank deals 25% of its maximum HP, rounded up, to the enemy immediately behind"): once the
-## hits land, every front foe a blow damaged drives that share into the foe behind it, through its
-## armour, once a spend; a front foe the blow did not damage, or a massive one, drives nothing.
-## Synthetic passive and pieces.
-func _juggernaut() -> Dictionary:
-	return {"id": "juggernaut_test", "name": "Juggernaut", "description": "", "effects": [
-		{"trigger": "static", "effect": "shove_behind", "value": 25},
-		{"trigger": "on_barrier", "effect": "stack_status", "value": "juggernaut", "stacks": 1, "cap": 1}]}
-
-
-func test_a_damaging_blow_on_the_front_drives_a_quarter_of_its_maximum_hp_behind() -> void:
-	var twice := Face.from_dict({"kind": "attack", "reach": "direct", "power": 3, "strikes": 2})
-	var sk := Skirmish.new(1)
-	var m := _mech("Boar", Die.of([twice, Face.attack(3, L)]), 40, 1000)
-	m.grant_passive(_juggernaut())
-	sk.add_mech(m)
-	var a := _ghoul(12, 0)
-	var b := _archer(500, 0)
-	var c := _ghoul(12, 0)
-	var d := _archer(500, 0)
-	c.armour = 10
-	sk.add_foes([a, b, c, d])
-	sk.begin()
-	_regrid(sk, [[a, 0, 0], [b, 1, 0], [c, 0, 1], [d, 1, 1]])
-	sk.start_round()
-	var ms := sk.mechs[0]
-	ms.face_index = 0
-	assert_true(sk.assign(0, a), "two strikes on the front foe")
-	assert_eq(b.hp, 500 - 3, "a quarter of its 12, once for the spend, not a strike")
-	assert_true("\n".join(sk.log).contains("drives revenant into"), "the log says so")
-	sk.end_round()
-	sk.start_round()
-	ms.face_index = 1
-	assert_true(sk.assign(0, c), "a blow its armour takes whole")
-	assert_eq(d.hp, 500, "no damage on the front: nothing driven")
-	var boss := Skirmish.new(1)
-	var bm := _mech("Boar", Die.single(Face.attack(3, L)), 40, 1000)
-	bm.grant_passive(_juggernaut())
-	boss.add_mech(bm)
-	var big := _ghoul(40, 0)
-	big.size = 2
-	boss.add_foes([big])
-	boss.begin()
-	boss.start_round()
-	assert_true(boss.assign(0, big), "a massive foe")
-	assert_false("\n".join(boss.log).contains("drives"), "nothing stands behind it")
-
-
-## The Juggernaut Drive's waiting state (Ryan, 11 November: "After gaining Barrier, its next
-## weapon attack gains Breach"; "a purgeable buff"; 15 November: 'Change to explicit "ignores
-## armour."'): gained with a Barrier, one whatever grants it, the next weapon spend ignoring armour
-## and lifting it, equipment leaving it, a purge taking it. Synthetic passive and pieces.
-func test_a_barrier_makes_the_next_weapon_attack_ignore_armour() -> void:
-	var wall := Face.from_dict({"kind": "buff", "status": "barrier", "stacks": 1, "rounds": 1, "targets": "self"})
-	var lure := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["lure"]})
-	var sk := Skirmish.new(1)
-	var m := _mech("Boar", Die.of([wall, lure, Face.attack(4, L)]), 40, 1000)
-	m.grant_passive(_juggernaut())
-	sk.add_mech(m)
-	var foe := _ghoul(500, 0)
-	foe.armour = 3
-	sk.add_foes([foe])
-	sk.begin()
-	sk.start_round()
-	var ms := sk.mechs[0]
-	ms.face_index = 0
-	assert_true(sk.assign(0, ms), "a Barrier on itself")
-	assert_eq(Effects.stacks_of(m, "juggernaut"), 1, "the Drive's state with it")
-	assert_eq(str(Effects.status_name("juggernaut")), "Juggernaut Drive", "shown under the passive's own name")
-	sk.end_round()
-	sk.start_round()
-	ms.face_index = 0
-	assert_true(sk.assign(0, ms), "another Barrier")
-	assert_eq(Effects.stacks_of(m, "juggernaut"), 1, "still one")
-	sk.end_round()
-	sk.start_round()
-	ms.face_index = 1
-	assert_true(sk.assign(0, foe), "equipment at a foe")
-	assert_eq(Effects.stacks_of(m, "juggernaut"), 1, "equipment leaves it standing")
-	sk.end_round()
-	sk.start_round()
-	ms.face_index = 2
-	var hp := foe.hp
-	assert_true(Effects.effective_face(ms.unit, ms.face(), foe).ignores_armour and not ms.die.faces[2].ignores_armour, "the gun fires ignoring armour, the piece itself unchanged")
-	var shown := sk.shown_face(ms, ms.face(), foe)
-	assert_true(shown.rule_phrases().has("Ignores Armour"), "the die shows the rule on the gun while the state stands")
-	assert_eq(sk.shown_number(ms, shown, foe), 4, "and its number whole")
-	assert_true(sk.assign(0, foe), "the next weapon")
-	assert_eq(hp - foe.hp, 4, "it ignores armour: the foe's 3 takes nothing")
-	assert_false(Effects.has(m, "juggernaut"), "and lifts it")
-	Effects.stack(m, Effects.STATUS["juggernaut"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
-	Effects.purge(m, 1)
-	assert_false(Effects.has(m, "juggernaut"), "a purge takes it")
-
-
-## The Wild Boar as content (11 November): its Plow a self-defence, Cleanse and a Barrier on itself
-## on a cooldown of 1, and its Juggernaut Drive the shove and the gun that ignores armour after a Barrier.
-func test_the_wild_boar_plows_and_drives() -> void:
-	var db := ContentDB.load_default()
-	var plow := Face.from_dict(db.components["breaching_plow"]["face"])
-	assert_eq(plow.kind, Face.Kind.BUFF, "the Plow is equipment")
-	assert_eq([plow.buff_status, plow.targets, plow.cooldown], ["barrier", Face.Target.SELF, 1], "a Barrier on itself, cooldown 1")
-	assert_true(plow.has(Face.Keyword.CLEANSE), "with a Cleanse")
-	var u := db.make_mech("wild_boar", 1)
-	assert_eq(Effects.shove_share(u), 25, "the drive's quarter")
 
 
 ## The Pocket Paradox since 30 November (Ryan: "When any Sprite gains one or more stacks of a Debuff

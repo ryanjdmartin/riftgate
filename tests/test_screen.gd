@@ -1765,7 +1765,7 @@ func test_a_foe_that_comes_back_wears_its_return_in_place_of_the_skull() -> void
 ## it's labelled as an Ability, so it doesn't get purged"; "Can use this for player units as well,
 ## like the armadillo's form"): each its glyph on a solid tile, ahead of the statuses, its hold
 ## line naming it an Ability; a Purge takes the buffs and leaves them.
-## A buff a passive banks with a cap (the Wild Boar's Juggernaut, one at most) is a buff and wears
+## A buff a passive banks with a cap (one at most here) is a buff and wears
 ## its chip; only a capped store shows as a bar in its place (the Honey Badger's Ore). Synthetic
 ## passive.
 func test_a_capped_buff_wears_its_chip_and_only_a_store_is_a_bar() -> void:
