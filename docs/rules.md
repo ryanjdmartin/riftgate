@@ -364,7 +364,7 @@ whole. A second one renews to the larger count, never adds.
   the Sprite alone, nothing crossing the field, and the Sprite does not flinch, its chip stepping
   as the needle goes in. The bolt its third fires leaves the whole bristle for every conductor a
   beat after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with goes
-  in once the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend
+  in a beat after the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend
   or the turn's end lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:

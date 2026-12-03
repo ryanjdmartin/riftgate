@@ -52,9 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1687 tests, 415,167 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+- Tests: 1688 tests, 415,241 checks, green on 4.8-beta4 (2 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances and kneel,
-  and the deaths on Ryan's notes of 2 December). Read the checks' count, never the exit code alone (the runner fails a run
+  the deaths on Ryan's notes of 2 December, and the Mole's two deaths on his one tweak). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -227,17 +227,21 @@ play line in the to-do's Ryan list.
   Funnel-web's, the Cassowary's, the Whip Scorpion's and the Ammit's, and his notes of 2 December
   are built and passed ("everything else is ok"): twelve landings four times as hard (a death's
   `impact`, a form's own death its own), a flyer's or a hover's fall timed to land with its pose
-  (`MechView3D.lose`), the Lammergeier slower, deaths of their own for the Puffin and the Mole, and
-  the Giant Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1`
-  loses a team in turn.
+  (`MechView3D.lose`), the Lammergeier slower, a death of its own for the Puffin, and the Giant
+  Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1` loses a team
+  in turn. The Mole's two, reworked on his one tweak, passed on 3 December ("they look good"):
+  out of the burrow its nose drops into the dirt, the tail thrown up and slammed down at four
+  times the landing, and burrowed it dies in the ground (a death's `buried`: no floor holds it,
+  so it settles deeper and lands no hop).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
   walker row, his read of it the same day). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
   flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the
-  enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue and thin; since his second read the
-  needle is drawn on its Sprite alone, never crossing the field ("looks like another shot"), and
-  the beads glow at rest ("base glow can be higher"). They and its top vent, a real Minervan
-  vent, wait on his read.
+  enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue; since his second read the needle is
+  drawn on its Sprite alone, never crossing the field ("looks like another shot"), and the beads
+  glow at rest ("base glow can be higher"); since his third (3 December: "the spike is good ... a
+  lot more obvious") it goes in a beat after the hit (`NEEDLE_AFTER`) and is drawn loud. They and
+  its top vent, a real Minervan vent, wait on his read.
   A spend's Chain ping, needles and bolt land after its strikes and fire no shot (a Chain weapon
   fired one past its strikes from 24 November to 2 December). The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the
@@ -328,8 +332,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.719 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
-  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, and
-  section 12's elites' names settled.
+  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
+  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
@@ -337,15 +341,17 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 397
-  (2 December) is the last publish: the Echidna's portraits again, its vent and its blue beads
-  (`f165cc0e`, the 30 November pair kept as its before), onto 396, every file of it main's as the
-  deaths of 2 December landed (`087a9e7f`): the Macaque's model and rig (its stances, each with
-  its own death), the hangar's `motion.js` with them, and main's content and the data built from
-  it (the Text tab 2162 slots), onto 395, the Echidna's rig (its beads' rest glow), 394, the
-  Clydesdale's Carriages, 393, the Echidna's needles in electric blue, and 392, the deaths'
-  fourteen rigs and the Giant Sloth's model and renders. Every branch it has carried is on main,
-  so a publish from main takes nothing back. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each checked against the
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 398
+  (2 December) is the last publish: the Mole's rig with its two deaths and the hangar's
+  `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
+  its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
+  every file of it main's as the deaths of 2 December landed (`087a9e7f`): the Macaque's model
+  and rig (its stances, each with its own death), the hangar's `motion.js` with them, and main's
+  content and the data built from it (the Text tab 2162 slots), onto 395, the Echidna's rig (its
+  beads' rest glow), 394, the Clydesdale's Carriages, 393, the Echidna's needles in electric
+  blue, and 392, the deaths' fourteen rigs and the Giant Sloth's model and renders. Every branch
+  it has carried is on main, so a publish from main takes nothing back. Read `edits`, `designs`
+  and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
   unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about

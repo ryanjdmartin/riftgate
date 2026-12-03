@@ -533,7 +533,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_PREVIEW_DEBUG    a rally's pulsing preview chip on every foe showing a blow; RIFTGATE_FOES=wolf:4 is the real thing (skirmish)
 #   RIFTGATE_HIT_DEBUG        a blow on a machine every second and a half: hull, shield, armour, a loss (skirmish)
 #   RIFTGATE_DEATH_DEBUG      the team lost a machine at a time, each lying a beat and a half once down, then stood up again (skirmish)
-#   RIFTGATE_NEEDLE_DEBUG     the Echidna's Sonic Needles laid in one Sprite after another, its beads flaring in turn, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
+#   RIFTGATE_NEEDLE_DEBUG     one Sprite after another struck and the Echidna's Sonic Needle laid in it a beat later (SkirmishScreen.NEEDLE_AFTER), its beads flaring in turn, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
 #   RIFTGATE_ABILITY_DEBUG    an ability's chip on every unit that has none (skirmish)
 #   RIFTGATE_MINE_DEBUG       a Mine of 3 on every foe as the fight opens (skirmish)
 #   RIFTGATE_ESSENCE_DEBUG=12 that much Essence on every machine that banks it (skirmish)
@@ -578,8 +578,9 @@ tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /t
 # (`b.joint`, `b.act`, `b.gait`, `b.count`, `b.spin`, `b.pin`, `b.launch`); all of it lands in
 # art/models/<id>.rig.json. `b.beams` names lit parts made of light (the Macaque's blades and
 # kites of light): unseen at rest, shown while an act or a form lights them over their rest.
-# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=)` at the
-# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it).
+# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=, impact=)` at the
+# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it);
+# `form=` gives a form its own (the Macaque's stances), `buried=True` lays one in the ground (the burrowed Mole's).
 # Where each lost machine lies and whether it rests; --slide how far its standing feet move along the
 # floor, --clip the parts that cross as it lies, --try pose variants over its death without a rebuild
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.gd -- [badger,nemesis] [--joints] [--slide] [--clip] [--try variants.json]

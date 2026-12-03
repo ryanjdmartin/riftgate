@@ -844,7 +844,7 @@ func _form_entry(f: Dictionary) -> Dictionary:
 		releases.append(str(r))
 	var entry := {"duration": duration, "curves": curves, "glow": glow, "glow_keys": glow_keys, "acts": own, "hang": hang, "ease": ease,
 		"plant": plant, "shift": {}, "topple": [], "base_duration": duration, "raw_body": (f.get("body", []) as Array).duplicate(true),
-		"releases": releases, "impact": maxf(0.0, float(f.get("impact", 1.0)))}
+		"releases": releases, "impact": maxf(0.0, float(f.get("impact", 1.0))), "buried": bool(f.get("buried", false))}
 	# A death of the form's own (the Macaque's stances: it takes a knee from whichever it stands in),
 	# played in place of the model's when the machine is lost holding the form (kill).
 	if f.get("death") is Dictionary and not (f["death"] as Dictionary).is_empty():
@@ -1164,11 +1164,11 @@ func _forms_step(delta: float) -> bool:
 			turning = true
 			if name == DEATH and dead and want > 0.0:
 				# it lands: the landing's beat as a falling pose meets the floor (one that settles, its ease no
-				# fall, lands none: the Ammit's surrender), and again as a long tip past it comes to rest
-				# (_topple_death)
+				# fall, lands none: the Ammit's surrender; nor one in the ground, which meets no floor: the
+				# burrowed Mole's), and again as a long tip past it comes to rest (_topple_death)
 				var now := float(_form_t[name])
 				var first := float(forms[name].get("topple_from", want))
-				var falls := str(forms[name].get("ease", "fall")) == "fall"
+				var falls := str(forms[name].get("ease", "fall")) == "fall" and not bool(forms[name].get("buried", false))
 				if (falls and t < first and now >= first) or (now >= want and first < want and float(forms[name].get("topple_angle", 0.0)) >= deg_to_rad(TOPPLE_BEAT)):
 					_impact = 0.0
 					_impact_k = float(forms[name].get("impact", 1.0))
@@ -1980,7 +1980,8 @@ func _settle_death() -> void:
 		_hang_death(f)
 	if not (f.get("plant", []) as Array).is_empty():
 		_plant_death(f)
-	_topple_death(f)
+	if not bool(f.get("buried", false)):   # the earth holds one in the ground where it lies (the burrowed Mole's)
+		_topple_death(f)
 	_act_rot = kept[0]
 	_act_slide = kept[1]
 	_strikes = kept[2]
@@ -2345,9 +2346,11 @@ func _death_shift() -> Vector3:
 ## A dying machine's lowest point held on its floor every frame of its fall, its own death's (the
 ## slump keeps to its own floor): the body lifted or lowered by what keeps it there, so it neither
 ## sinks through the floor nor floats as its pose turns in (Ryan, 16 November, the fourth notes:
-## "The animation as a whole is a little janky"), and its landing's hop laid on top.
+## "The animation as a whole is a little janky"), and its landing's hop laid on top. A death in the
+## ground keeps to none (its `buried`, the burrowed Mole's: Ryan, 2 December, "It needs a burrowed
+## death animation so it doesnt pop out"): the earth holds it where its pose puts it.
 func _hold_death_floor() -> void:
-	if not dead or not forms.has(DEATH) or body == null or model == null:
+	if not dead or not forms.has(DEATH) or body == null or model == null or bool(forms[DEATH].get("buried", false)):
 		return
 	var low := _lowest_under(model, body.transform)
 	if low == INF:
