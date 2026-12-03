@@ -2354,6 +2354,41 @@ func test_a_death_keeps_to_its_floor_all_the_way_down() -> void:
 		pair[1].free()
 
 
+func test_a_death_in_the_ground_stays_in_it() -> void:
+	# Ryan, 2 December, of the Mole: "It needs a burrowed death animation so it doesnt pop out": a
+	# death in the ground (lowforge's `buried`, the burrowed form's own death) keeps to no floor, so
+	# nothing lifts it out of its hole as it dies; it settles deeper, tips over no edge and lands no
+	# hop. Held to the floor as every other death is, the same death would come up out of the ground.
+	for buried in [true, false]:
+		var pair := _rig_for("mole")
+		var rig: MechRig = pair[0]
+		rig.set_form("burrowed", true)
+		rig.tick(float(rig.forms["burrowed"]["duration"]) + 0.3)
+		var stood := float(rig.rest_of()["low"])
+		assert_true(stood < -0.05, "burrowed, it stands in the ground (%+.1f%% of its size)" % (100.0 * stood))
+		var own: Dictionary = rig.forms["burrowed"]["death"]
+		own["buried"] = buried
+		rig.kill()
+		assert_true(is_same(rig.forms[MechRig.DEATH], own), "lost burrowed, it dies with the burrow's own death")
+		var d := float(rig.forms[MechRig.DEATH]["duration"])
+		var highest := -INF
+		var t := 0.0
+		while t < d + MechRig.IMPACT_S + 0.3:
+			rig.tick(1.0 / 30.0)
+			t += 1.0 / 30.0
+			highest = maxf(highest, float(rig.rest_of()["low"]))
+			if buried:
+				assert_true(rig._impact < 0.0, "meeting no floor, it lands no hop (at %.2f s)" % t)
+		var lies := float(rig.rest_of()["low"])
+		if buried:
+			assert_true(highest < stood + 0.003, "it never comes up out of the ground (at most %+.1f%% against %+.1f%% as it stood)" % [100.0 * highest, 100.0 * stood])
+			assert_true(lies < stood - 0.02, "it settles deeper into its hole (%+.1f%% against %+.1f%%)" % [100.0 * lies, 100.0 * stood])
+			assert_true((rig.forms[MechRig.DEATH]["topple"] as Array).is_empty(), "the earth holds it: it tips over no edge")
+		else:
+			assert_true(absf(lies) < 0.005, "held to the floor, it would lie on top of the ground (%+.1f%%)" % (100.0 * lies))
+		pair[1].free()
+
+
 func test_a_hard_landing_hops_and_rocks_by_its_impact() -> void:
 	# Ryan, 2 December: eleven machines "don't impact enough when they hit the ground": a death's
 	# `impact` (lowforge's b.death) scales its landing's hop and rock, the rig's own at 1. The impact is

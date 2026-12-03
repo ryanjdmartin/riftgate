@@ -578,8 +578,9 @@ tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /t
 # (`b.joint`, `b.act`, `b.gait`, `b.count`, `b.spin`, `b.pin`, `b.launch`); all of it lands in
 # art/models/<id>.rig.json. `b.beams` names lit parts made of light (the Macaque's blades and
 # kites of light): unseen at rest, shown while an act or a form lights them over their rest.
-# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=)` at the
-# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it).
+# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=, impact=)` at the
+# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it);
+# `form=` gives a form its own (the Macaque's stances), `buried=True` lays one in the ground (the burrowed Mole's).
 # Where each lost machine lies and whether it rests; --slide how far its standing feet move along the
 # floor, --clip the parts that cross as it lies, --try pose variants over its death without a rebuild
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.gd -- [badger,nemesis] [--joints] [--slide] [--clip] [--try variants.json]
