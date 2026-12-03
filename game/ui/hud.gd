@@ -367,12 +367,10 @@ static func ticks(ci: CanvasItem, inner: Rect2, now: int, top: int, color: Color
 
 
 ## Faint scanlines over a rect: the screen is a display, not paper.
-## Drawn on the glass's pixels, not the design's: one device pixel every SCANLINE_EVERY. Drawn in
+## Drawn on the glass's pixels, not the design's: one device pixel every three. Drawn in
 ## design pixels they land unevenly on a phone (720 stretched to 1080: every line one and
 ## a half device pixels, every third line two) and the ground read as janky stripes (Ryan,
 ## 28 September). The scale is the item's, canvas and window stretch included.
-const SCANLINE_EVERY := 5.0   # device pixels from one line to the next (3 until Ryan, 3 December: "Decrease the frequency of scan lines everywhere")
-
 static func scanlines(ci: CanvasItem, rect: Rect2, alpha: float = 0.03) -> void:
 	var col := Color(1, 1, 1, alpha)
 	var xf := ci.get_viewport().get_final_transform() * ci.get_global_transform_with_canvas()
@@ -382,7 +380,7 @@ static func scanlines(ci: CanvasItem, rect: Rect2, alpha: float = 0.03) -> void:
 	var h := 1.0 / s
 	while (dy - top_dev) / s < rect.size.y:
 		ci.draw_rect(Rect2(rect.position.x, rect.position.y + (dy - top_dev) / s, rect.size.x, h), col)
-		dy += SCANLINE_EVERY
+		dy += 3.0
 
 
 ## A readout's digits replaced by others, stable for a few frames at a time (`frame` is a
