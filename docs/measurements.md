@@ -13791,3 +13791,20 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
 - The battle screens' words as templates (`3a585f9`), the whole tree: the report byte-identical,
   0 lines differ (the runner prints no screen text; the log's hex word is the one line it could
   have moved, and the report does not quote the log).
+
+## 3 December: the commander's powers, by the trace
+
+The commander's powers built on `claude/practical-galileo-2ar1zp` (`05e9e26`): a held or foreseen
+die read by the round's roll, the reboot's gate and the grants that reach a spent ally, and the
+fight's saved state carrying its powers and each machine's hold and forecast. No runner brings a
+power. Before is `070453d`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275), every fight's event count the same, 3276 of 3276; every record's hash parts at its first
+event, as the state gained the three keys. One random fight's record read whole on both trees
+(`--fight`, 11 events over 118 lines): the 118 lines agree once `held_entry`, `forecast` and
+`powers` are stripped from the change's, and nothing else differs.
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1711 tests, 415,238 checks.
