@@ -153,7 +153,8 @@ play line in the to-do's Ryan list.
   sealed until the Rupture. A pip of threat rating strikes the wall for five. The input is
   waypoints (the rules' Laying a move, The button and UNDO; not yet played on a device), and a
   move walks through them as one since 3 December (his "continuous to the final destination"),
-  at rest only where its route turns straight back or a leg waits on another machine's move. A machine
+  at rest only where its route turns straight back or a leg waits on another machine's move (passed
+  running the same day). A machine
   on a cache claims it; a lost machine's wreck holds its hex for the battle; the rift's shell
   walls the seven hexes beside it, cracking at each Fracture and bursting at the Rupture, a cache
   behind it. Six map shapes by the seed. The rules' The battlefield; the bible's section 4.
@@ -178,7 +179,7 @@ play line in the to-do's Ryan list.
   tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, nor a machine
   lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
   scan band sweeps less often, and the feed's events and the
-  ground tear come a little less often (his minor things of that day; the to-do's judge line).
+  ground tear come a little less often (his minor things of that day, passed running the same day).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -343,12 +344,14 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.721 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.722 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
   its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
-  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's).
+  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); and on
+  3 December the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint row
+  (a move walks through its waypoints), both passed running.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
