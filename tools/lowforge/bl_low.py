@@ -944,7 +944,7 @@ class Build:
                 raise ValueError("%s %r of %s asks %s for %s %g, outside its limits %g..%g" % (kind, name, self.name, jn, ax, v, lo, hi))
         return row
 
-    def form(self, name, duration, tracks, glow=None, body=None, releases=None, span=False, yields=None):
+    def form(self, name, duration, tracks, glow=None, body=None, releases=None, span=False):
         """A pose the machine holds while it carries the status of the same name (the
         Polar Bear's seal, 28 October: its guns sink and its ports shut while Sealed). `tracks`
         map a joint to keys as an act's do, from rest at 0 to the held pose at `duration` (a
@@ -957,18 +957,10 @@ class Build:
         lets go as it is held, the statuses its own ends (the Mole's burrow takes its drill
         back, so Burrowed lets Drill Out go and the drill docks as it digs), so the hangar's
         toggles turn as the statuses would. Its own acts are act()'s with `form` naming it. `span` lets a
-        key run a joint's whole span either way (_row), for a form's own death, added to its held pose.
-        `yields` names the joints (and "body") whose pose the form gives up to the gait while the machine
-        moves, MechRig taking it off as the gait comes in (the Macaque's stances dash with their armament
-        out)."""
+        key run a joint's whole span either way (_row), for a form's own death, added to its held pose."""
         out = {"duration": float(duration), "tracks": {}, "glow": []}
         if releases:
             out["releases"] = [str(r) for r in releases]
-        if yields:
-            for jn in yields:
-                if jn != "body" and jn not in self.joint_meta:
-                    raise ValueError("form %r of %s yields a joint the model has not got: %s" % (name, self.name, jn))
-            out["yields"] = [str(jn) for jn in yields]
         if body:
             rows = []
             for key in body:

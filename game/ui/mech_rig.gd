@@ -221,12 +221,6 @@ var _form_rot: Dictionary = {}     # joint -> degrees the forms add
 var _form_slide: Dictionary = {}   # joint -> world-unit slide the forms add
 var _form_body_rot := Vector3.ZERO   # degrees (pitch, yaw, roll) the forms add to the body (the seal's hunker)
 var _form_body_slide := Vector3.ZERO
-# The share of those the forms yield to the gait (a form's `yields`: the Macaque's stances give the dash
-# their legs, arms and body), taken off them as the gait comes in (_pose).
-var _form_rot_yield: Dictionary = {}
-var _form_slide_yield: Dictionary = {}
-var _form_body_rot_yield := Vector3.ZERO
-var _form_body_slide_yield := Vector3.ZERO
 var form_debug: bool = false       # RIFTGATE_SEAL_DEBUG: every form held and let go in turn, to judge running (forms that release each other one at a time)
 var _own_death: Dictionary = {}    # the model's own death (the sidecar's death), which a held form's own death stands in for as it is lost (kill)
 var _form_death := false           # whether the death in forms[DEATH] is a held form's own, put there by the last kill
@@ -797,10 +791,6 @@ func _setup_forms(fs: Dictionary) -> void:
 	_form_t.clear()
 	_form_rot.clear()
 	_form_slide.clear()
-	_form_rot_yield.clear()
-	_form_slide_yield.clear()
-	_form_body_rot_yield = Vector3.ZERO
-	_form_body_slide_yield = Vector3.ZERO
 	_form_debug_t = 0.0
 	var seal := OS.get_environment("RIFTGATE_SEAL_DEBUG")
 	form_debug = seal == "1" or (seal.is_valid_float() and float(seal) > 1.0)
@@ -814,9 +804,7 @@ func _setup_forms(fs: Dictionary) -> void:
 
 
 ## One form as the rig holds it: its tracks and body as curves over its turn, its lit parts with the
-## light each has at rest, the acts it plays while held, and what it yields to the gait while the
-## machine moves (`yields`: joints, and "body"), so a stance of the whole body gives way to its gait
-## and keeps the rest (the Macaque's stances dash with their armament out).
+## light each has at rest, the acts it plays while held.
 func _form_entry(f: Dictionary) -> Dictionary:
 	var duration := maxf(0.01, float(f.get("duration", 0.6)))
 	var ease := str(f.get("ease", "smooth"))
@@ -853,12 +841,9 @@ func _form_entry(f: Dictionary) -> Dictionary:
 	var releases: Array = []   # the forms it lets go as it is held (set_form)
 	for r in f.get("releases", []):
 		releases.append(str(r))
-	var yields := {}   # the joints, and the body (BODY), whose pose it gives up to the gait as the machine moves (_pose)
-	for jn in f.get("yields", []):
-		yields[BODY if str(jn) == "body" else str(jn)] = true
 	var entry := {"duration": duration, "curves": curves, "glow": glow, "glow_keys": glow_keys, "acts": own, "hang": hang, "ease": ease,
 		"plant": plant, "shift": {}, "topple": [], "base_duration": duration, "raw_body": (f.get("body", []) as Array).duplicate(true),
-		"releases": releases, "yields": yields}
+		"releases": releases}
 	# A death of the form's own (the Macaque's stances: it takes a knee from whichever it stands in),
 	# played in place of the model's when the machine is lost holding the form (kill).
 	if f.get("death") is Dictionary and not (f["death"] as Dictionary).is_empty():
@@ -1199,35 +1184,22 @@ func _forms_apply() -> bool:
 	_form_slide.clear()
 	_form_body_rot = Vector3.ZERO
 	_form_body_slide = Vector3.ZERO
-	_form_rot_yield.clear()
-	_form_slide_yield.clear()
-	_form_body_rot_yield = Vector3.ZERO
-	_form_body_slide_yield = Vector3.ZERO
 	var settled := true
 	for name in forms.keys():
 		var f: Dictionary = forms[name]
 		var t := float(_form_t[name])
 		if t != (float(f["duration"]) if bool(_form_on[name]) else 0.0):
 			settled = false
-		var yields: Dictionary = f.get("yields", {})
 		for jn in (f["curves"] as Dictionary).keys():
 			var v := curve_at(f["curves"][jn], t)
 			if jn == BODY:
 				_form_body_slide += Vector3(float(v[0]), float(v[1]), float(v[2]))
 				if v.size() >= 6:
 					_form_body_rot += Vector3(float(v[4]), float(v[3]), float(v[5]))   # authored (yaw, pitch, roll)
-				if yields.has(BODY):
-					_form_body_slide_yield += Vector3(float(v[0]), float(v[1]), float(v[2]))
-					if v.size() >= 6:
-						_form_body_rot_yield += Vector3(float(v[4]), float(v[3]), float(v[5]))
 				continue
 			_form_rot[jn] = (_form_rot.get(jn, Vector3.ZERO) as Vector3) + Vector3(float(v[0]), float(v[1]), float(v[2]))
 			if v.size() >= 6:
 				_form_slide[jn] = (_form_slide.get(jn, Vector3.ZERO) as Vector3) + Vector3(float(v[3]), float(v[4]), float(v[5]))
-			if yields.has(jn):
-				_form_rot_yield[jn] = (_form_rot_yield.get(jn, Vector3.ZERO) as Vector3) + Vector3(float(v[0]), float(v[1]), float(v[2]))
-				if v.size() >= 6:
-					_form_slide_yield[jn] = (_form_slide_yield.get(jn, Vector3.ZERO) as Vector3) + Vector3(float(v[3]), float(v[4]), float(v[5]))
 		var p := t / float(f["duration"])
 		if not dead:   # a lost machine's lights are its gutter's (a sealed form's lamp held at rest kept burning)
 			for g in f["glow"]:
@@ -2810,9 +2782,7 @@ func _pose() -> void:
 	var open_k := ajar_open()
 	for name in joints.keys():
 		var j: Node3D = joints[name]
-		# A form gives the gait what it yields (its `yields`) as the gait comes in: the Macaque's stances
-		# take the dash on the move, their armament held out.
-		var deg: Vector3 = _act_rot.get(name, Vector3.ZERO) + _gait_rot.get(name, Vector3.ZERO) + _form_rot.get(name, Vector3.ZERO) - (_form_rot_yield.get(name, Vector3.ZERO) as Vector3) * _blend
+		var deg: Vector3 = _act_rot.get(name, Vector3.ZERO) + _gait_rot.get(name, Vector3.ZERO) + _form_rot.get(name, Vector3.ZERO)
 		var ajar_slide := Vector3.ZERO
 		if open_k > 0.0 and ajar.has(name):
 			var span: Array = _ajar_span.get(name, [Vector3.ZERO, Vector3.ZERO])
@@ -2833,7 +2803,7 @@ func _pose() -> void:
 		if _spun.has(name):
 			deg[["pitch", "yaw", "roll"].find(str(m.get("axis", "yaw")))] += float(_spun[name])
 		j.rotation = _rest[name] + euler_of(deg)
-		var slide: Vector3 = _act_slide.get(name, Vector3.ZERO) + _gait_slide.get(name, Vector3.ZERO) + _form_slide.get(name, Vector3.ZERO) - (_form_slide_yield.get(name, Vector3.ZERO) as Vector3) * _blend + kick + ajar_slide
+		var slide: Vector3 = _act_slide.get(name, Vector3.ZERO) + _gait_slide.get(name, Vector3.ZERO) + _form_slide.get(name, Vector3.ZERO) + kick + ajar_slide
 		if slide != Vector3.ZERO or j.position != _rest_pos[name]:
 			j.position = _rest_pos[name] + offset_of(slide)
 	if body != null:
@@ -2845,8 +2815,8 @@ func _pose() -> void:
 				rock += (st["vec"] as Vector3) * _strike_envelope(st)   # a jolt's nose rocking up
 		var turn := Vector3(0.0, float(_aim["deg"]) * aim_envelope(), 0.0) if not _aim.is_empty() and _aim["joint"] == BODY else Vector3.ZERO
 		var landing := Vector3(impact_rock(_impact), 0.0, 0.0)   # a death's landing rocks it on what it landed on
-		body.position = _body_rest_pos + offset_of(_body_act_slide + _body_move_slide + _form_body_slide - _form_body_slide_yield * _blend) + recoil + _death_shift()
-		body.rotation = _body_rest_rot + euler_of(_body_act_rot + _body_move_rot + _form_body_rot - _form_body_rot_yield * _blend + turn + rock + landing)
+		body.position = _body_rest_pos + offset_of(_body_act_slide + _body_move_slide + _form_body_slide) + recoil + _death_shift()
+		body.rotation = _body_rest_rot + euler_of(_body_act_rot + _body_move_rot + _form_body_rot + turn + rock + landing)
 		var tipped := _topple_now()   # a death going on falling past its pose, over the edges it tips across
 		if tipped != Transform3D.IDENTITY:
 			body.transform = tipped * body.transform

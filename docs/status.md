@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1685 tests, 414,588 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+- Tests: 1686 tests, 414,103 checks, green on 4.8-beta4 (3 December, main with the Echidna's
   needles, the Nemesis's swagger and the chips' fixes, and the Macaque's stances, kneel and dash). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
@@ -225,8 +225,8 @@ play line in the to-do's Ryan list.
   Cassowary's, the Whip Scorpion's and the Ammit's, and the rest wait on his read (the to-do).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
   walker row, his read of it the same day); the Macaque dashes low on its boosters' plumes since
-  that day, on his notes (the bible's Macaque row), waiting on his read, and a form may give the
-  gait its joints on the move (`yields`: the Macaque's stances dash with their armament out). A sidecar may name the parts a status its machine
+  that day, on his notes (the bible's Macaque row), waiting on his read, and off the field its
+  armaments stay stowed (3 December). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's needles fly from
   its spines' beads and its bolt from the whole bristle, in a spend and in the enemy's turn
   (`RIFTGATE_NEEDLE_DEBUG=1`), and its top vent is a real Minervan vent, both waiting on his read.
@@ -313,8 +313,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.720 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel and its dash, Hold
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.721 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
+  its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger.
   If another session moved the live page, publish a three-way merge onto it row by row
@@ -337,8 +338,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   round (eight vents, its rear pods flush, its old renders kept as `before_` pictures) and a deaths
   pass (longer deaths on many rigs with an `impact` key, and `hangar/motion.js`'s fall to match).
   Until that lands, a publish from the repo takes it back. The Macaque's model and
-  `tools/hangar_motion.js` have moved since (its stances, each with its own death, and its dash,
-  a form giving the gait what it `yields`), unpublished. Read `edits`,
+  `tools/hangar_motion.js` have moved since (its stances, each with its own death, its dash, and
+  its idle off the field with its armaments stowed), unpublished. Read `edits`,
   `designs` and `text` first; a publish sends only the files that moved, each checked against the
   live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays

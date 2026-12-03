@@ -553,51 +553,55 @@ func test_a_held_forms_own_death_goes_in_place_of_the_models_and_rests() -> void
 		pair[1].free()
 
 
-func test_a_stance_gives_way_to_the_dash_on_the_move_and_keeps_its_armament() -> void:
+func test_the_macaques_dash_skims_the_floor_on_its_toes_under_its_boosters_plumes() -> void:
 	# Ryan, 2 December, of the Macaque's movement: "a bit more of an aggressive stance, feet a bit more off
-	# the ground (toes can skim it) and bigger booster flares from back and ankles". A form may yield joints,
-	# and the body, to the gait while the machine moves (its `yields`): each of the Macaque's stances dashes
-	# as its rest does, keeping its armament (the rifle stays run out), and stood again it is whole. Under
-	# way its feet are clear of the floor but for the toes skimming it, and its boosters burn as plumes.
+	# the ground (toes can skim it) and bigger booster flares from back and ankles". Under way its feet are
+	# clear of the floor but for the toes skimming it, and its pack's boosters and its calves' burn as plumes.
 	var plumed := {}
 	for pl in MechRig.load_sidecar("macaque").get("plumes", []):
 		plumed[str(pl["part"])] = true
 	assert_true(plumed.has("booster_floor") and plumed.has("calf_booster_floor"), "the pack's boosters and the calves' burn as plumes (%s)" % ", ".join(plumed.keys()))
-	var run := func(rig: MechRig, speed: float, seconds: float) -> void:
-		var t := 0.0
-		while t < seconds:
-			rig.drive(speed, 0.0, 0.0, 1.0 / 60.0)
-			t += 1.0 / 60.0
-	var dashed := {}
-	for name in ["", "offhand_rifle", "offhand_sword", "offhand_shield"]:
-		var pair := _rig_for("macaque")
-		var rig: MechRig = pair[0]
-		var held := {}
-		if not name.is_empty():
-			rig.set_form(name, true)
-			rig.tick(float(rig.forms[name]["duration"]) + 0.2)
-			for jn in ["hip_l", "knee_r", "shoulder_l", "elbow_r"]:
-				held[jn] = (rig.joints[jn] as Node3D).rotation
-		run.call(rig, rig.top_speed, 2.0)
-		var under: String = name if not name.is_empty() else "rest"
-		var r := rig.rest_of(0.01)
-		assert_true(float(r["low"]) > -0.004 and float(r["low"]) < 0.01, "from %s, under way its lowest point skims the floor (%+.2f%%)" % [under, 100.0 * float(r["low"])])
-		for jn in r["touching"]:
-			assert_true(str(jn).begins_with("ankle_"), "from %s, only a foot comes near the floor (%s)" % [under, ", ".join(r["touching"])])
-		var pose := {"body": rig.body.rotation}
-		for jn in ["hip_l", "knee_r", "shoulder_l", "elbow_r", "waist"]:
-			pose[jn] = (rig.joints[jn] as Node3D).rotation
-		if name.is_empty():
-			dashed = pose
-		else:
-			for jn in pose.keys():
-				assert_true((pose[jn] as Vector3).distance_to(dashed[jn]) < 0.002, "%s yields its %s to the dash" % [name, jn])
-		if name == "offhand_rifle":
-			assert_true((rig.joints["rifle_l"] as Node3D).position.distance_to(rig._rest_pos["rifle_l"]) > 0.2, "the rifle stays run out on the move")
-		run.call(rig, 0.0, 1.5)
-		for jn in held.keys():
-			assert_true((rig.joints[jn] as Node3D).rotation.distance_to(held[jn]) < 0.002, "stood again, %s holds its %s" % [name, jn])
-		pair[1].free()
+	var pair := _rig_for("macaque")
+	var rig: MechRig = pair[0]
+	var t := 0.0
+	while t < 2.0:
+		rig.drive(rig.top_speed, 0.0, 0.0, 1.0 / 60.0)
+		t += 1.0 / 60.0
+	var r := rig.rest_of(0.01)
+	assert_true(float(r["low"]) > -0.004 and float(r["low"]) < 0.01, "under way its lowest point skims the floor (%+.2f%%)" % (100.0 * float(r["low"])))
+	for jn in r["touching"]:
+		assert_true(str(jn).begins_with("ankle_"), "only a foot comes near the floor (%s)" % ", ".join(r["touching"]))
+	pair[1].free()
+
+
+func test_off_the_field_the_macaques_idle_keeps_its_armaments_stowed() -> void:
+	# Ryan, 3 December, of its stances off the field: "they all stay retracted on the map (meaning we don't
+	# need to account for them in run animation)". With no stance held (the map, the hangar), none of its
+	# own acts moves or lights an armament. Its armament is what its stances light, and the joints only some
+	# of them move (the rifle and the fist that draws back for it).
+	var side := MechRig.load_sidecar("macaque")
+	var forms: Dictionary = side.get("forms", {})
+	var stances := forms.keys().filter(func(n): return str(n).begins_with(MechRig.OFFHAND_FORM))
+	var armament := {}
+	var moved_by := {}
+	for n in stances:
+		for jn in (forms[n]["tracks"] as Dictionary).keys():
+			moved_by[jn] = int(moved_by.get(jn, 0)) + 1
+		for g in forms[n].get("glow", []):
+			for part in g["parts"]:
+				armament[str(part)] = true
+	for jn in moved_by.keys():
+		if int(moved_by[jn]) < stances.size():
+			armament[str(jn)] = true
+	assert_true(stances.size() == 3 and armament.size() >= 4, "its three stances hold its armaments (%s)" % ", ".join(armament.keys()))
+	var acts: Array = side.get("acts", [])
+	assert_true(not acts.is_empty(), "it idles off the field")
+	for act in acts:
+		for jn in (act.get("tracks", {}) as Dictionary).keys():
+			assert_false(armament.has(str(jn)), "its %s moves no armament (%s)" % [act["name"], jn])
+		for g in act.get("glow", []):
+			for part in g["parts"]:
+				assert_false(armament.has(str(part)), "its %s lights no armament (%s)" % [act["name"], part])
 
 
 func test_a_held_form_lets_go_the_forms_it_releases() -> void:
