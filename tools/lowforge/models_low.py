@@ -5123,23 +5123,26 @@ def funnel_web(b):
     b.act("probe", 5.4, tracks, body=body)
     # Movement, a creep (Ryan, 19 October: walk creepy, the upper legs in the walk beside the
     # solver, the Ammit's way): every foot takes one step a stride, out of step, hind then
-    # fore on a side and the pairs offset, three or more feet down at any moment, each planted
+    # fore on a side and the pairs offset, two or three feet down at any moment, each planted
     # while the body passes over it, the body level and never rolling. The coxae row (his
     # choice among the options, the sixth notes): each leg's base swings forward as its foot
     # lands, smoothly back through the stance and forward again through the swing, the solver
     # planting the foot under it (a limb's "coxa" in _plant), so the whole leg sweeps as one
     # and nothing in it is a bump; it had lifted each leg in a hitch through the swing. The
-    # feet flicked forward (the sixth notes): the stride is longer (a sweep of 36, so the
-    # swing lasts longer at the map's pace) and the foot's carry fills nearly the whole swing
-    # (`carry`), the feet still down seven tenths of the time. The fifth notes had cut the
-    # fore feet's two short steps to each hind stride (hot-stepping, far too busy) and the
-    # head's turn toward each foot (weird).
-    DUTY = 0.7
+    # feet flicked forward (the sixth notes), so the foot's carry fills nearly the whole swing
+    # (`carry`). Its legs still moved too quickly (Ryan, 3 December: "could use a longer
+    # stride"): it is the map's fastest walker, and at a sweep of 36, down seven tenths of the
+    # time, it took nearly four strides a second at its top pace, each swing a twelfth of a
+    # second. Now the sweep is 56 and the feet are down 0.55 of the stride, so the stride is
+    # twice as long, about two a second at the top pace, each swing three times as long. The
+    # fifth notes had cut the fore feet's two short steps to each hind stride (hot-stepping,
+    # far too busy) and the head's turn toward each foot (weird).
+    DUTY = 0.55
     walk = [dict(limbs[leg], phase={"hl": 0.0, "hr": 0.5, "fl": 0.2, "fr": 0.7}[leg],
-                 shift=(6.0 if leg[0] == "f" else -6.0), nod=(0.6 if leg[0] == "f" else -0.4),
+                 shift=(8.0 if leg[0] == "f" else -8.0), nod=(0.6 if leg[0] == "f" else -0.4),
                  coxa=("coxa_" + leg, roots[leg], _coxa_row(DUTY, 10.0)))
             for leg in ("fl", "fr", "hl", "hr")]   # each stance a little out from the rest foot, so a lifted foot never folds the leg under its low hip
-    tracks, body, stride = _plant(walk, sweep=36.0, duty=DUTY, lift=5.0, crouch=0.3, dip=0.6, nod=0.4, reach=0.96, airborne=0.97, smooth=0.02, n=80, carry=(0.04, 0.92))
+    tracks, body, stride = _plant(walk, sweep=56.0, duty=DUTY, lift=6.0, crouch=0.3, dip=0.6, nod=0.4, reach=0.96, airborne=0.97, smooth=0.02, n=80, carry=(0.04, 0.92))
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")   # the row at twenty degrees was an option for a day (the seventh notes); Ryan could not tell the two apart, so it is gone (the eighth)
     b.fires = {"web_bomb": ("sight_in", 2.0, 3.8)}   # its fixed weapon fires with a slice of its act: the web tube lit (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.aims = {"web_bomb": "head"}   # the Web Bomb rides the head with the rest of its guns, so the head turns to aim it
@@ -5643,15 +5646,19 @@ def whip_scorpion(b):
     })
     b.act("heliograph_sighting", 8.8, tracks, body=body, ease="linear", heft=0.08,
           glow=[(["mirror_face"], [(4.3, 0.0), (4.45, FLASH), (4.62, round(FLASH * 0.7, 1)), (4.95, 0.0)])])
-    # Movement: a heavy creep on six legs, one foot at a time on each side from the hind to the
-    # fore, the two sides half a stride apart, so four feet or more stand at once, each planted
-    # while the body passes over it, lifted, carried and stamped down; the body level but for its
-    # drop onto each foot, the fores dipping the nose and the hinds lifting it; the boiler swaying
-    # on its waist and nodding with the stride.
+    # Movement: a heavy creep on six legs, one foot at a time on each side from the fore to the
+    # hind, the two sides half a stride apart, so four feet or more stand at once, each planted
+    # while the body passes over it, lifted low, carried and stamped down; the body level but for
+    # its drop onto each foot, the fores dipping the nose and the hinds lifting it; the boiler
+    # swaying on its waist and nodding with the stride. The wave runs fore to hind, the hind feet
+    # set well back and the lift low (Ryan, 3 December: the middle and rear legs overlapped): the
+    # middle and hind feet are 26 apart and sweep 34, so a hind foot landing as its middle one
+    # left (the wave hind to fore) set down on it, and a high lift folded the hind leg, its thigh
+    # rising through the middle's knee. Now the two feet come no nearer than they stand at rest.
     DUTY = 0.7
-    order = {"hl": 0.0, "ml": 1.0 / 3.0, "fl": 2.0 / 3.0, "hr": 0.5, "mr": 5.0 / 6.0, "fr": 1.0 / 6.0}
-    walk = [dict(limb(leg), phase=order[leg], shift={"f": 2.0, "m": 0.0, "h": -2.0}[leg[0]], nod={"f": 0.6, "m": 0.1, "h": -0.4}[leg[0]]) for leg in LEGS]
-    tracks, body, stride = _plant(walk, sweep=34.0, duty=DUTY, lift=8.0, crouch=0.3, dip=1.0, nod=0.5, reach=0.96, airborne=0.97, smooth=0.02, n=120)
+    order = {"fl": 0.0, "ml": 1.0 / 3.0, "hl": 2.0 / 3.0, "fr": 0.5, "mr": 5.0 / 6.0, "hr": 1.0 / 6.0}
+    walk = [dict(limb(leg), phase=order[leg], shift={"f": 2.0, "m": 2.0, "h": -14.0}[leg[0]], nod={"f": 0.6, "m": 0.1, "h": -0.4}[leg[0]]) for leg in LEGS]
+    tracks, body, stride = _plant(walk, sweep=34.0, duty=DUTY, lift=4.5, crouch=0.3, dip=1.0, nod=0.5, reach=0.96, airborne=0.97, smooth=0.02, n=120)
     tracks["abdomen"] = ([(i / 40.0, round(0.8 * math.sin(4.0 * math.pi * i / 40.0), 3), round(2.5 * math.sin(2.0 * math.pi * i / 40.0), 3), 0.0) for i in range(41)], 0.0)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.move(accel=1.4, heft=0.22)
@@ -7613,16 +7620,21 @@ def ammit(b):
     # the arms and the legs at different speeds (the fifth notes, judged as an option; the
     # sixth: that is the walk, "we need that for reasons"): the hands take three short steps
     # to the legs' two over a cycle two strides long, each pair still half a step apart, so
-    # the ripple drifts through the cycle and never repeats inside it; a hand's stance is two
-    # thirds of a leg's. Slicker than the other walkers, but with a little bump (the sixth):
-    # the body drops onto each landing and the snout nods with it.
+    # the ripple drifts through the cycle and never repeats inside it. Slicker than the other
+    # walkers, but with a little bump (the sixth): the body drops onto each landing and the
+    # snout nods with it. Its limbs moved far too fast (Ryan, 3 December: "it's got lots of
+    # joints, should be able to figure something out"): at its top pace a hand flicked forward
+    # in an eighth of a second. The cycle is now half as long again (a stride of 150 where it
+    # was 109), each leg's stance reaching as far as its joints allow and the legs down half of
+    # each step, the hands a smaller share (a limb's "duty"), so a hand's swing lasts longer
+    # without its reach growing: a leg's swing is half as long again, a hand's two thirds again.
     limbs = []
     for side in ("l", "r"):
         limbs.append({"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side],
                       "phase": 0.0 if side == "l" else 0.5, "cycles": 2})
         limbs.append({"hip": "shoulder_low_" + side, "knee": "elbow_low_" + side, "ankle": "hand_low_" + side, "at": arms[side],
-                      "phase": 0.25 if side == "r" else 0.75, "shift": -12.0, "cycles": 3})
-    tracks, body, stride = _plant(limbs, sweep=60.0, lift=8.0, crouch=0.5, dip=1.5, nod=0.9, n=120)
+                      "phase": 0.25 if side == "r" else 0.75, "shift": -12.0, "cycles": 3, "duty": 0.45})
+    tracks, body, stride = _plant(limbs, sweep=75.0, duty=0.5, lift=9.0, crouch=0.5, dip=1.5, nod=0.9, n=120)
     b.halo = ["tail_slot"]   # the vent at its tail (the condenser's twin), hot (Ryan, 31 October); the Blazethrower's fire is its class's
     b.standing = {"tail_slot": 5.0}   # the rear vent always lit, the Arsenal's creepy glowing exhaust, hot under its flares (Ryan, 31 October), brighter at rest on its own sickly amber (3 November, the second notes); the throat under the jaw is never seen
     b.gait(stride=stride, tracks=tracks, hold={"shoulder_l": 12.0, "shoulder_r": 12.0}, body=body, ease="linear")
@@ -11526,8 +11538,11 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
     "cycles" (1 unless given) is how many steps it takes in the cycle, its phase then a share
     of its own step and its stance `sweep` over its cycles (Ryan, 5 October: the Ammit's arms
     and legs at different speeds, three steps of the arms to two of the legs, the cycle as
-    long as both take to come round together). `stomp` (Ryan, 6 October, the seventh notes: an
-    AT-AT's weight, not a plod) lifts each foot briskly and holds it high, then slams it down
+    long as both take to come round together). A limb's "duty" (the stride's unless given) is
+    its own share of its step down, its stance the body's travel through that share, so it
+    still never slides (Ryan, 3 December: the Ammit's limbs moved far too fast; its hands are
+    down a smaller share than its legs, so a hand's swing lasts longer without its reach
+    growing). `stomp` (Ryan, 6 October, the seventh notes: an AT-AT's weight, not a plod) lifts each foot briskly and holds it high, then slams it down
     in the last fifth of its swing, and each landing drops the body hard and lets it shudder,
     a rebound and a settle; a limb's "nod" (1 unless given) signs and scales the body's pitch
     at its landing, so a fore foot can dip the nose and a hind one lift it. `carry` is the
@@ -11552,12 +11567,13 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
         """Where a limb's end goes at phase p, in the model's rest frame: (y, z, down)."""
         e = l["at"][2]
         k = int(l.get("cycles", 1))
-        sw = sweep / k
+        d = float(l.get("duty", duty))
+        sw = sweep / k if d == duty else sweep / k * d / duty   # the body's travel while it is down, so it never slides
         y0 = e[1] + l.get("shift", 0.0)
         q = (p * k - l["phase"]) % 1.0
-        if q < duty:
-            return y0 + sw * 0.5 - sw * (q / duty), e[2], True
-        s = (q - duty) / (1.0 - duty)
+        if q < d:
+            return y0 + sw * 0.5 - sw * (q / d), e[2], True
+        s = (q - d) / (1.0 - d)
         u = min(1.0, max(0.0, (s - carry[0]) / carry[1]))
         y = y0 - sw * 0.5 + sw * u * u * (3.0 - 2.0 * u)
         if stomp:
@@ -11583,7 +11599,7 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
     for l in limbs:
         l["foot"] = lambda p, l=l: foot(l, p)   # where its foot is at a phase, and how far it reaches planted and in the air, for _transition
         l["span"] = (reach, airborne)
-        l["duty"] = duty   # the share of the stride it is down, for _swagger's beat
+        l["duty"] = float(l.get("duty", duty))   # the share of the stride it is down, for _swagger's beat
 
     # The body first: as high as its planted legs allow kept short of straight, lower by the
     # crouch, dropping and nodding as each foot lands and taking most of the stride between
