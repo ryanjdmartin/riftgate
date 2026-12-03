@@ -13955,8 +13955,8 @@ the ceiling, and a screen at the ceiling hides any saving under it.
 - The music's pops, every 30 to 60 seconds by Ryan's ear, came in both builds, so not the pass,
   and are not explained. Two candidates: the watcher's memory probe every ten seconds, which the
   game's log answers with a garbage collection each time, and the stalls the frame log shows,
-  110 to 150 ms every twenty to sixty seconds, four of them at no change of screen. A run without
-  the watcher tells the first apart.
+  110 to 150 ms every twenty to sixty seconds, four of them at no change of screen. The frame log
+  ran in both builds too; a run with neither it nor the watcher tells the probes apart.
 - No crash: the watcher's crash note at 12:03:11 is a line of init's from 21 November in the
   phone's crash buffer, read as the install stopped the game.
 
