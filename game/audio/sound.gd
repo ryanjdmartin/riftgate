@@ -395,8 +395,8 @@ static func say_after(delay: float, hook: String) -> void:
 
 ## Whether Jenny says a line of `hook` `delay` seconds from now, decided at once: the hook's
 ## chance rolled and her being free checked (VoiceLines.claim), and the line booked if so.
-## Returns the line's length in seconds, or 0 when she says nothing; a spend asks it to know
-## where to put the weapon or whether the kill needs its own sound. 0 headless.
+## Returns the line's length in seconds, or 0 when she says nothing (nothing waits on it: Ryan, 3
+## December, "Don't wait for Jenny on attack. It feels like lag"). 0 headless.
 static func claim_line(hook: String, delay: float) -> float:
 	if muted or DisplayServer.get_name() == "headless" or _node == null or not is_instance_valid(_node) or not _node.is_inside_tree():
 		return 0.0

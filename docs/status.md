@@ -52,9 +52,11 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1690 tests, 414,806 checks, green on 4.8-beta4 (3 December, main with the Echidna's
+- Tests: 1692 tests, 415,259 checks, green on 4.8-beta4 (3 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
-  idle, the deaths on Ryan's notes of 2 December, and the Mole's two deaths on his one tweak). Read the checks' count, never the exit code alone (the runner fails a run
+  idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, and his minor
+  things of that day: a spend never waiting on Jenny, a move through its waypoints in one walk, the scan
+  and the feed's events less often). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -149,7 +151,9 @@ play line in the to-do's Ryan list.
   peak of Rift Pressure sending from the rift and every open tear; the Rupture meter is two beats,
   filled by menace, its Fractures calling the elites, and the boss holds its hex before the rift,
   sealed until the Rupture. A pip of threat rating strikes the wall for five. The input is
-  waypoints (the rules' Laying a move, The button and UNDO; not yet played on a device). A machine
+  waypoints (the rules' Laying a move, The button and UNDO; not yet played on a device), and a
+  move walks through them as one since 3 December (his "continuous to the final destination"),
+  at rest only where its route turns straight back or a leg waits on another machine's move. A machine
   on a cache claims it; a lost machine's wreck holds its hex for the battle; the rift's shell
   walls the seven hexes beside it, cracking at each Fracture and bursting at the Rupture, a cache
   behind it. Six map shapes by the seed. The rules' The battlefield; the bible's section 4.
@@ -171,8 +175,10 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). The battle screen audit (1 December; retired to git on 2
-  December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
+  tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, the
+  scan band sweeps less often and the faint scanlines are sparser, and the feed's events and the
+  ground tear come a little less often (his minor things of that day; the to-do's judge line).
+  The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
   the inspected pack's segments and the board's HOSTILES total are gone, a wreck sits on its hex's

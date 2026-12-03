@@ -2039,6 +2039,9 @@ a stat.
   pack) paths there and orders the machine onto it, one step; an order onto another pack replaces
   it. A tap on an earlier waypoint takes back every step after it; a tap on the latest waypoint, or
   on the pack it is ordered onto, executes its move at once, the machine walking there and let go.
+  A move walks through its waypoints without stopping, executed or played with ENGAGE or END TURN,
+  and comes to rest on one only where its route turns straight back, or where its next leg walks
+  into a hex another machine's planned move is leaving at the same time.
   A tap on the machine itself, or on anything out of its reach (a hex or a pack), cancels its plan
   and lets it go, and the steps that plan put on the undo go with it; a tap on another machine
   cancels it the same way and takes that one in hand. A move that has played is taken back by UNDO

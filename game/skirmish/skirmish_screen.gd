@@ -3330,14 +3330,15 @@ func _heat_hook(before: Array) -> String:
 
 ## The chain a spend is heard in (Ryan, 8 and 9 October). The die is let go at once and the
 ## blow fires BLOW_AT after; the hit's flash, a kill and its death come where the blow lands
-## (Sound.LAND). Jenny, when she speaks on it:
-##   a blow that does not kill: before the weapon, confirming the input, the weapon firing
-##     as her line closes, PRE_FIRE of the way through it (Ryan, 9 October: half a second was
-##     not enough, she talks slow);
+## (Sound.LAND). Nothing waits on Jenny (Ryan, 3 December: "Don't wait for Jenny on attack. It
+## feels like lag"; until then the weapon held for her line). When she speaks on it:
+##   a blow that does not kill: as the die is let go, confirming the input, over the machine's
+##     turn and its fire;
 ##   a blow that kills: the foe's short death where the blow lands, her line right after it
 ##     (Ryan, 9 October: at the landing she was early and buried, the death being the
 ##     machine's then; a foe's own is under a second);
-##   a buff (an Integrated shield or vent alike): before it, the same as a blow;
+##   a buff (an Integrated shield or vent alike): as the die is let go, over the buff, the
+##     same as a blow;
 ##   heat pushed past a mark: the warning in place of any of those, where the blow lands
 ##     (the damage applied), or after the death on a kill.
 ## The die that wins the fight has none of her.
@@ -3348,7 +3349,6 @@ const LIGHTS_FORM := "lights_up"   # the Giant Sloth's model's form for the ligh
 const LIGHTS_RAISE := 0.5    # seconds its barrels take to raise before they fire
 const AIM_HOLD := 0.35       # a machine that turned to fire holds its aim this long past the blow's landing
 const PRE_LINE_AT := 0.1     # her line, just after the die's own sound
-const PRE_FIRE := 0.85       # the weapon, this far through her line
 const AFTER_DEATH := 0.45   # her line, this long after a foe's death begins
 ## The enemy's turn: her component lines after the blow lands (a machine lost waits for its
 ## death at the turn's end).
@@ -3453,9 +3453,7 @@ func _use_die(i: int, target, second = null) -> bool:
 			fallen = ContentDB.load_default().faction_of_foe(foe.content_id)
 		if not quiet:
 			if dead.is_empty():
-				var said := Sound.claim_line("die_spent", PRE_LINE_AT)
-				if said > 0.0:
-					fire_at = maxf(PRE_LINE_AT + said * PRE_FIRE, BLOW_AT + float(aim[1]) + wind)
+				Sound.claim_line("die_spent", PRE_LINE_AT)   # over the turn and the fire, which never wait on her
 			else:
 				var hook := "foe_down_" + fallen
 				Sound.claim_line(hook if Sound.FAMILIES.has(fallen) else "foe_down", landed + _beat(beats, strikes - 1) + AFTER_DEATH)
@@ -3503,20 +3501,15 @@ func _use_die(i: int, target, second = null) -> bool:
 		var effect := "vent" if vent else blow
 		if spent.kind == Face.Kind.VENT or spent.kind == Face.Kind.SHIELD or spent.kind == Face.Kind.BUFF:
 			var hook := "heat_vented" if vent else ("shield" if spent.kind == Face.Kind.SHIELD else "buff")
-			var said := 0.0 if quiet else Sound.claim_line(hook, PRE_LINE_AT)
-			fire_at = PRE_LINE_AT + said * PRE_FIRE if said > 0.0 else 0.0
-			Sound.play_after(fire_at, effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)
-			landed = fire_at + Sound.lands(effect)
+			if not quiet:
+				Sound.claim_line(hook, PRE_LINE_AT)   # over the buff, which never waits on her
+			Sound.play(effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)
+			landed = Sound.lands(effect)
 			# A fixed piece of equipment moves as it is used, with its slice of an act where the
 			# model names one (Ryan's go of 3 November: the Puffin's Ionizer, the Giant Petrel's
 			# boosters and uplink), starting with its sound.
 			if i < _mech_3d.size() and _mech_3d[i] != null and is_inside_tree():
-				if fire_at <= 0.0:
-					_mech_3d[i].use(spent.component)
-				else:
-					var uw := create_tween()
-					uw.tween_interval(fire_at)
-					uw.tween_callback(_use_view.bind(_mech_3d[i], spent.component))
+				_mech_3d[i].use(spent.component)
 	if ok and Effects.is_sealed(sk.mechs[i].unit) != sealed_before:
 		# Its form shifts as the spend lands (Ryan, 2 November: "It also needs some highlight or
 		# something when it is transforming").
@@ -4047,11 +4040,6 @@ func _aim_before(i: int, aim: Array, attack_at: float, landed: float, cid: Strin
 	var tw := create_tween()
 	tw.tween_interval(start)
 	tw.tween_callback(_aim_view.bind(view, cid, float(aim[0]), hold))
-
-
-func _use_view(view: MechView3D, cid: String) -> void:
-	if is_instance_valid(view):
-		view.use(cid)
 
 
 ## How long machine `i`'s spend winds up before its blow (MechView3D.fire_wind), nought with no 3D.
