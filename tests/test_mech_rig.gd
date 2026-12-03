@@ -1127,6 +1127,120 @@ func test_a_move_cut_short_squaring_up_takes_the_walk_back_smoothly() -> void:
 	pair[1].free()
 
 
+## Each planted limb's worst slide along the ground while it is down, over `seconds` from standing: the
+## middle of what it stands on (_square_plan's soles), its place on the ground composed by hand as the
+## map moves the machine. "set" sets off along a straight move of the map's own (MovePath), "spot" turns
+## on the spot, and "corner" corners a stride and a half across at pace, a second after reaching it.
+func _sole_slides(rig: MechRig, mode: String, seconds: float) -> Array:
+	var plan: Array = rig._square_plan("main")
+	rig.top_speed = 80.0
+	_drive(rig, 0.0, 1.0)
+	var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+	if mode == "corner":
+		_drive(rig, 80.0, 1.0)
+	var path := MovePath.build([Vector2.ZERO, Vector2(0.0, -80.0), Vector2(0.0, -160.0), Vector2(0.0, -240.0)], 80.0)
+	var bend := 80.0 / (1.5 * float(rig.gait["stride"]))
+	var ground := Transform3D()   # the machine's own frame on the ground: a point it carries is `ground *` it
+	var rows: Array = []   # a frame: each limb's [height over where it stands at rest, place on the ground]
+	var s_was := 0.0
+	var t := 0.0
+	while t < seconds:
+		t += 1.0 / 60.0
+		if mode == "set":
+			var s := float(path.at(t)[3])
+			rig.drive((s - s_was) * 60.0, 0.0, 0.0, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(), Vector3(0.0, 0.0, s_was - s))   # forward is -z
+			s_was = s
+		elif mode == "spot":
+			rig.drive(0.0, 0.0, 1.2, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(Vector3.UP, 1.2 / 60.0), Vector3.ZERO)
+		else:
+			rig.drive(80.0, 0.0, bend, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(Vector3.UP, bend / 60.0), Vector3(0.0, 0.0, -80.0 / 60.0))
+		var row: Array = []
+		for i in range(plan.size()):
+			var mid := ground * rig._sole_mid(plan[i]["sole"])
+			row.append([rig._sole_low(plan[i]["sole"]) - float(rest[i]), Vector2(mid.x, mid.z)])
+		rows.append(row)
+	var out: Array = []
+	for i in range(plan.size()):
+		var rise := 0.0
+		for r in rows:
+			rise = maxf(rise, float(r[i][0]))
+		var touch := maxf(0.5, MechRig.SQUARE_TOUCH * rise)
+		var held: Variant = null   # where it stood as it came down, while it stays down
+		var slid := 0.0
+		for r in rows:
+			if float(r[i][0]) > touch:
+				held = null
+			elif held == null:
+				held = r[i][1]
+			else:
+				slid = maxf(slid, (held as Vector2).distance_to(r[i][1]))
+		out.append(slid)
+	return out
+
+
+func test_a_walker_sets_off_from_where_its_feet_stand() -> void:
+	# Ryan, 3 December: "The feet sliding on takeoff from standstill is still pretty noticeable". A
+	# walker sets off at the moment of its walk where its feet are nearest where they stand, wherever
+	# its stride last stopped; as the walk comes in, a foot it has down stays where it stands and one it
+	# lifts swings up from its place on the floor. The walk coming in had dragged them along the floor
+	# by a twelfth to a quarter of the machine's size.
+	var walkers := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		walkers += 1
+		rig.top_speed = 80.0
+		var stride := float(rig.gait["stride"])
+		if rig._start_gait.is_empty():
+			var starts: Array = []
+			for at in [0.0, 0.37]:
+				_drive(rig, 0.0, 2.0)
+				rig._dist = at * stride
+				rig.drive(40.0, 0.0, 0.0, 1.0 / 60.0)
+				starts.append(fposmod((rig._dist + rig._main_offset) / stride, 1.0))
+			assert_true(absf(float(starts[0]) - float(starts[1])) < 0.001, "%s: it sets off at the same moment of its walk wherever its stride stopped (%s)" % [id, str(starts)])
+			_drive(rig, 0.0, 2.0)
+		var slid := _sole_slides(rig, "set", 1.0)
+		var plan: Array = rig._square_plan("main")
+		for i in range(plan.size()):
+			assert_true(float(slid[i]) < 0.05 * rig._size, "%s %s: a foot down as it sets off stays where it stands (moved %.2f, its size %.0f)" % [id, plan[i]["trio"][2], slid[i], rig._size])
+		model.free()
+	assert_true(walkers >= 8, "every walker sets off (%d)" % walkers)
+
+
+func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
+	# Ryan, 3 December: "Is there any way to improve the cornering animations? Or the initial rotation
+	# to the movement facing?" Turning on the spot and cornering at pace, a foot down stays where it
+	# stands, carried with the ground, and one its limb cannot keep there steps on to where its walk
+	# has it. The walk had dragged every foot round with the body: a third of the machine's size to
+	# more than its whole size turning on the spot, up to a third of it cornering. The inside feet of a
+	# turn on the spot still take quick steps that skid a little as they land.
+	var walkers := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		walkers += 1
+		var plan: Array = rig._square_plan("main")
+		for turn in [["spot", 0.15], ["corner", 0.08]]:
+			var slid := _sole_slides(rig, turn[0], 1.5)
+			for i in range(plan.size()):
+				assert_true(float(slid[i]) < float(turn[1]) * rig._size, "%s %s, %s: a foot down keeps its place or steps (moved %.2f, its size %.0f)" % [id, plan[i]["trio"][2], turn[0], slid[i], rig._size])
+			_drive(rig, 0.0, 2.0)
+		model.free()
+	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
+
+
 func test_a_walker_plants_its_feet_and_only_the_nemesis_rolls() -> void:
 	# Ryan, 4 October, the third pass: stomp and plod; the weight believable, no weight shift
 	# side to side. A foot down on the ground stays where it was put while the body travels
