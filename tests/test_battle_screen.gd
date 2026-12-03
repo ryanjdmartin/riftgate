@@ -393,6 +393,35 @@ func test_a_tap_on_a_pack_with_a_machine_in_hand_orders_it_and_engage_opens_the_
 	s.free()
 
 
+## A fight covers the map (the phone's frame-rate pass, 3 December): the map waits hidden, its
+## process off and its views unrendered, so the fight's frame is the fight's alone; the fight
+## back, the map is shown and running again. A map left covered would be a blank battle.
+func test_a_fight_covers_the_map_until_it_is_back() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	s._refresh()
+	assert_false(s._map.covered, "the turn's map is open")
+	s._on_hex_tapped(m.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_main_button()
+	assert_true(s._skirmish != null, "the fight is open")
+	assert_true(s._map.covered, "the map under it is covered")
+	assert_false(s._map.visible, "hidden")
+	assert_eq(s._map.process_mode, Node.PROCESS_MODE_DISABLED, "and paused")
+	for f in s._skirmish.sk.field_foes():
+		f.hp = 0
+	s._skirmish._end_turn_now()
+	s._on_skirmish_back()
+	assert_false(s._map.covered, "the fight back, the map is uncovered")
+	assert_true(s._map.visible, "shown")
+	assert_eq(s._map.process_mode, Node.PROCESS_MODE_INHERIT, "and running")
+	s.free()
+
+
 ## A Fracture a fight earns is announced as the map comes back (Ryan, 9 November: "Fractures need
 ## to be announced. The fracture meter needs to be a prominent, always visible UI component"): the
 ## top bar's gauge flashes, and the bar reads the count the battle holds.

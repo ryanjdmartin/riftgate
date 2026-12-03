@@ -57,6 +57,7 @@ var forced: Array = []               # the fights hunters forced, first in line 
 var attack: Dictionary = {}          # the fight shown (Battle.roster) with "committed": the machines in it; empty for none
 var orders: Dictionary = {}          # mech id -> the pack it is ordered onto (Battle.orders): drawn as a line to it
 var fight_group: Array = []          # the fight being entered: the map freezes on it through the handover
+var covered := false                 # a fight is open over the map (cover)
 var queue: Array = []                # the fights waiting, in the order ENGAGE opens them (Battle.fights_waiting): numbered on the map
 var fights_through := false          # the fights' marks (orders, catches, the next fight, the queue) stay drawn while what plays is ENGAGE's own moves
 var flatten_at := Vector2.ZERO       # the handover into a skirmish: one more bleed source, growing
@@ -136,6 +137,7 @@ func set_field(f: Battlefield) -> void:
 			if old != null:
 				old.queue_free()
 		_portraits = {}
+		_portrait_due = {}
 		var map_size := _map_size
 		_painted = _paint(map_size, 0)
 		_painted2 = _paint(map_size, 1)
@@ -182,7 +184,32 @@ func set_field(f: Battlefield) -> void:
 		mat.set_shader_parameter("grad_axis", Bleed.axis())
 		_composite.material = mat
 		_mix.add_child(_composite)
+		if covered:
+			_render_views(false)
 	queue_redraw()
+
+
+## A fight open over the map (3 December). The skirmish covers the map edge to edge, yet the
+## map went on drawing, ticking its machines and rendering its views every frame, and the fight
+## paid for it all (tools/perf_probe.gd). Covered, the map is hidden, holds still and renders
+## nothing; uncovered, it carries on from where it stood. Nothing on screen changes.
+func cover(on: bool) -> void:
+	covered = on
+	visible = not on
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	_render_views(not on)
+
+
+## The map's views rendered (its 3D world, its machines' layer and the compositor every frame,
+## the machines' portraits while something draws them), or none of them.
+func _render_views(on: bool) -> void:
+	if _map3d != null:
+		_map3d.render_views(on)
+	if _mix != null:
+		_mix.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	for v in _portraits.values():
+		if v != null:
+			(v as MechView3D).set_update(SubViewport.UPDATE_WHEN_VISIBLE if on else SubViewport.UPDATE_DISABLED)
 
 
 ## Device pixels per design pixel for the scene and the compositor: the window's stretch.
@@ -425,7 +452,16 @@ func zoom_at(local: Vector2, factor: float) -> void:
 	scroll_y = local.y - (local.y - scroll_y) * k
 	zoom = nz
 	_clamp_scroll()
-	queue_redraw()
+	_redraw()
+
+
+## Asks for the map drawn again from a finger's move. While the 3D scene is up, _process draws
+## the map every frame, after the frame's input. A redraw asked for by an input event lands
+## sooner, at the frame's first flush of deferred calls, so a pan or a pinch drew the whole map
+## twice a frame (3 December, tools/perf_probe.gd). It asks only when nothing else will draw it.
+func _redraw() -> void:
+	if _map3d == null:
+		queue_redraw()
 
 
 ## Packs outside the visible strip, with the edge tag each gets: [[Rect2, Unit], ...]. Tags
@@ -502,6 +538,12 @@ static func foe_picture(u: Unit) -> Texture2D:
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
+	var t0 := Time.get_ticks_usec()
+	_draw_map()
+	PerfLog.took("map draw", t0)   # a debug build's frame log (PerfLog), when it is on
+
+
+func _draw_map() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.BG)
 	if field == null:
 		return
@@ -572,9 +614,11 @@ func _draw() -> void:
 	# The border runs round the range's perimeter, the machine's own hex inside it, and not round
 	# each cell (Ryan, 10 November: "its move hexes should have the border around the perimeter
 	# of the range display").
-	for h in destinations.keys():
-		draw_colored_polygon(MapOrient.corners(center(h), HEX_SIZE - _px(2.0)), Color(hud, 0.26))
 	if not destinations.is_empty():
+		var lit := PackedVector2Array()
+		for h in destinations.keys():
+			lit.append_array(MapOrient.corners(center(h), HEX_SIZE - _px(2.0)))
+		_hex_fill(lit, Color(hud, 0.26))
 		var reach := destinations.duplicate()
 		if selected != null:
 			reach[selected.pos] = true   # the reach is drawn from its latest waypoint
@@ -2431,10 +2475,16 @@ func _hunter_chip(sq: Unit, prey: Unit) -> void:
 
 
 ## A machine's small picture for a chip: its own model, fitted as it is, seen from the front and
-## rendered once into a little viewport of its own; null headless and for a machine with no
-## model.
+## rendered into a little viewport of its own while something draws it; null headless and for a
+## machine with no model.
 var _portraits: Dictionary = {}   # machine id -> its MechView3D, or null
+var _portrait_due: Dictionary = {}   # machine id -> the frame its portrait goes back to rendering only while drawn
 
+## Each portrait renders the moment it is asked for (the readout's picture as it opens, a tag
+## drawn this frame) and from two frames on only while something draws it, so it is never shown
+## stale. Every portrait rendered every frame for the rest of the battle once made, about a
+## hundred and fifty draw calls each, so the map grew heavier as more machines were looked at
+## (3 December).
 func portrait_of(u: Unit) -> Texture2D:
 	if u == null or _map3d == null:
 		return null
@@ -2444,9 +2494,25 @@ func portrait_of(u: Unit) -> Texture2D:
 		if MechView3D.has_model(MechView3D.model_for(u.chassis_id)):
 			view = MechView3D.make(u.chassis_id, db.maker_of(u.chassis_id), "clean", "", MechView3D.YAW_FRONT, Vector2i(96, 96), false, u.paint, MechView3D.plan_for(u, db))   # fine enough for the off-screen tag's face
 			add_child(view)
+			if covered:
+				view.set_update(SubViewport.UPDATE_DISABLED)
 		_portraits[u.id] = view
 	var v: MechView3D = _portraits[u.id]
+	if v != null and not covered:
+		v.set_update(SubViewport.UPDATE_ALWAYS)
+		_portrait_due[u.id] = Engine.get_process_frames() + 2
 	return v.texture if v != null else null
+
+
+## The portraits asked for two frames ago, back to rendering only while drawn (portrait_of).
+func _settle_portraits() -> void:
+	var now := Engine.get_process_frames()
+	for uid in _portrait_due.keys():
+		if now >= int(_portrait_due[uid]):
+			var v: MechView3D = _portraits.get(uid, null)
+			if v != null and not covered:
+				v.set_update(SubViewport.UPDATE_WHEN_VISIBLE)
+			_portrait_due.erase(uid)
 
 
 ## A selected machine's shield and hull as two gauges floating over its hex.
@@ -2488,20 +2554,52 @@ static func engage_candidates(f: Battlefield, m: Unit, reach: Dictionary, may_fi
 func _region_outline(region: Dictionary, col: Color, width: float, toward: Color = Color.WHITE) -> void:
 	var bright := col.lerp(toward, 0.25 + 0.25 * sin(_ring_t * 1.6))   # a red passes itself: lightened toward white it would take blue (CLAUDE.md, the colours)
 	var crawl := fmod(_ring_t * 1.5, 2.0)
-	for pass_i in range(2):
-		for h in region.keys():
-			var nb := Hex.neighbors(h)
-			var pts := MapOrient.corners(center(h), HEX_SIZE - _px(2.0))
-			for i in range(6):
-				if region.has(nb[(6 - i) % 6]):
-					continue
-				var a := pts[i]
-				var b := pts[(i + 1) % 6]
-				if pass_i == 0:
-					draw_line(a, b, Color(Palette.BG, 0.7), _px(width + 3.0))
-				else:
-					draw_line(a, b, Color(bright, 0.5), _px(width))
-					_dashed_line(a, b, bright, HEX_SIZE * 0.2, crawl, 0.0, width)
+	# Every edge with none of the region past it, then three draws for them all, each over the
+	# last as before: the dark under-stroke, the light line, the dashes crawling along it. It
+	# was three or more draws an edge, and the move range cost the map more than any other
+	# overlay (3 December, tools/perf_probe.gd). A dash is the light line's own colour at full
+	# strength, so the dashes laid after every line rather than after each look the same.
+	var edges := PackedVector2Array()
+	for h in region.keys():
+		var nb := Hex.neighbors(h)
+		var pts := MapOrient.corners(center(h), HEX_SIZE - _px(2.0))
+		for i in range(6):
+			if not region.has(nb[(6 - i) % 6]):
+				edges.append(pts[i])
+				edges.append(pts[(i + 1) % 6])
+	if edges.is_empty():
+		return
+	var dashes := PackedVector2Array()   # as _dashed_line lays them
+	var dash := _px(HEX_SIZE * 0.2)
+	for e in range(0, edges.size(), 2):
+		var a := edges[e]
+		var b := edges[e + 1]
+		var n := maxi(1, int(a.distance_to(b) / dash))
+		var k := -2.0 + crawl
+		while k < n:
+			var t0 := clampf(k / n, 0.0, 1.0)
+			var t1 := clampf((k + 1.0) / n, 0.0, 1.0)
+			if t1 > t0:
+				dashes.append(a.lerp(b, t0))
+				dashes.append(a.lerp(b, t1))
+			k += 2.0
+	draw_multiline(edges, Color(Palette.BG, 0.7), _px(width + 3.0))
+	draw_multiline(edges, Color(bright, 0.5), _px(width))
+	if not dashes.is_empty():
+		draw_multiline(dashes, bright, _px(width))
+
+
+## Hexes filled in one draw, their corners six at a time (MapOrient.corners), where each was a
+## polygon of its own, triangulated and given its own buffer every frame. They never overlap
+## (each is inset from its neighbours), so the fill is the same.
+func _hex_fill(corners: PackedVector2Array, col: Color) -> void:
+	var idx := PackedInt32Array()
+	for k in range(0, corners.size(), 6):
+		for i in range(1, 5):
+			idx.append(k)
+			idx.append(k + i)
+			idx.append(k + i + 1)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, corners, PackedColorArray([col]))
 
 
 ## The contact being looked at in the contact panel: its hexes, so the others dim.
@@ -3111,13 +3209,13 @@ func _gui_input(event: InputEvent) -> void:
 			if h != _draft_hex and field.map.has(h):
 				_draft_hex = h
 				route_drag_to.emit(h)
-			queue_redraw()
+			_redraw()
 		elif _dragged:
 			scroll_x += event.position.x - _last_pos.x
 			scroll_y += event.position.y - _last_pos.y
 			_clamp_scroll()
 			_last_pos = event.position
-			queue_redraw()
+			_redraw()
 		accept_event()
 
 
@@ -3127,6 +3225,8 @@ func _process(delta: float) -> void:
 		_land_tap()
 	if not _anim.is_empty():
 		_advance_anim(delta)
+	if not _portrait_due.is_empty():
+		_settle_portraits()
 	if _map3d != null or not _flashes.is_empty() or not _strike_marks.is_empty() or selected != null or (field != null and field.map.has(inspected)):
 		queue_redraw()   # the scene is alive under the overlays; a flash fades; the selector marks breathe
 	if _pressed and not _dragged and not _holding and Time.get_ticks_msec() / 1000.0 - _press_at >= HOLD_SECONDS:

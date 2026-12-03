@@ -13840,3 +13840,65 @@ kept.
   native heap, its CPU at 131% against 138 to 141%, 48.7 fps zoomed out against 37.2 at OFF just
   before it); and the battle's 54 fps fell to 36 at 09:27:58 with a step in memory, before the
   first skirmish opened.
+
+## 3 December: the battle map's CPU cost on the desk, by the frame probe
+
+The phone's frame-rate pass, its first half: what the battle map costs a frame on the CPU and
+what the pass took off it, on the Windows desk machine (Godot 4.8-beta4, the Compatibility
+renderer the phone runs, vsync off) by `tools/perf_probe.gd`: the battle screen's own battle in a
+720 × 1280 view, WELD on. Each pose settles a second (a fight four, for its handover), then 180
+frames are read through the debug build's frame log (`game/perf_log.gd`), which splits a frame
+into the process step (every script and every 2D draw pass), the rendering and the rest, and
+times the map's draw pass alone. Before is main at `553b48b9` given the same timing points; after
+is this pass. Run before, after, before, after, back to back; a cell is the two runs' mean, both
+runs given where they sit more than a millisecond apart.
+
+| Pose | Frame before, ms | Map draw before | Frame after | Map draw after | Draw calls, before → after |
+|---|---|---|---|---|---|
+| Still, zoom 1.0 | 17.0 | 9.2 | 14.3 | 6.5 | 1,598 → 1,598 |
+| Still, zoom 2.6 | 18.1 (17.5, 18.7) | 9.9 | 15.3 | 7.1 | 1,242 → 1,253 and 1,335 |
+| Panning at 2.6 | 27.7 (26.8, 28.6) | 19.3 | 15.0 | 7.0 | about 1,410 both |
+| A machine in hand, 1.0 | 18.9 (18.4, 19.5) | 10.1 | 14.9 | 6.9 | 1,743 → 1,728 |
+| A machine in hand, 2.6 | 19.3 | 10.9 | 16.2 | 7.7 | 1,597 → 1,584 |
+| Let go, 2.6 | 18.6 | 10.2 | 14.5 | 7.0 | 1,575 → 1,425 |
+| A fight open over the map | 23.2 (22.6, 23.8) | 8.6 | 7.2 and 10.0 | none | 1,863 → 390 |
+
+- Every saving but the last two rows' is in the process step; the rendering holds at 3.2 to 4.4
+  ms a frame, and falls only where views stopped rendering (let go, 4.0 to 3.3; a fight open, 4.8
+  to 1.6).
+- Panning drew the map twice a frame. A drag's `queue_redraw` drew it in the frame's first
+  message flush, before the scripts' process, and the map's own `_process` asked for the second
+  draw, which the 3D map needs every frame anyway. A drag or a zoom asks for no draw of its own
+  now while the 3D map is up (`BattleMapView._redraw`; the flat map, headless, still does).
+  Panning's map draw fell from 19.3 to 7.0 ms and its frame from 27.7 to 15.0, the still map's.
+- The still map's own saving, 2.7 ms of its 9.2: its draw asked the resource loader whether each
+  cache's model is in the game, twice a frame for every cache (`MechView3D.has_model`); it asks
+  once a model now. On the phone each ask is a lookup in the package.
+- The move range: its fill was a polygon a hex, triangulated on the CPU every frame
+  (`draw_colored_polygon`), and its border three lines an edge and a run of dashes; now one
+  triangle array for the fill and three line lists for the border (`draw_multiline`), the same
+  pixels. A machine in hand adds about half a millisecond to the map's draw (0.4 at zoom 1.0, 0.6
+  at 2.6), against about one before (0.9 and 1.1).
+- What piled up: the portraits. Every machine (or a machine's wreck) whose picture a readout or a
+  chip had shown kept its portrait, two nested views of about 150 draw calls, rendering every frame
+  for the rest of the battle, shown or not: let go, the frame kept the in-hand frame's 1,575 draw
+  calls, against 1,425 now. A squad of three all looked at was about 450 draw calls a frame more,
+  each wreck looked at 150. A portrait renders now while it is asked for and two frames on, then
+  only while something draws it. This fits both things the MSAA entry left unexplained (the
+  battle's 54 fps falling to 36 at 09:27:58 with a step in memory, and the map rebuilt at 09:47
+  running lighter, its portraits freed with it); unproven until the phone's before and after.
+- A fight open: the map went on processing and rendering under it, unseen, 1,863 draw calls a
+  frame against the fight's own 390. A fight now covers the map (`BattleMapView.cover`): hidden,
+  its process off and its views not rendering until the frame the fight closes, which shows it
+  again. The frame fell from 23.2 ms to 7.2 (another run 10.0), a fight's own cost: the skirmish
+  screen alone is 6.9 on its own fight of three machines (577 draw calls).
+- Nothing on screen changed. The open, select, route and zoom poses, shot by `tools/screenshot.gd`
+  at a fixed 60 fps on frame 30 (720 × 1280, the Compatibility renderer), are identical pixel for
+  pixel to main's, but for the music readout's strip, which differs between two runs of the same
+  code. A fight covers the map whole (the skirmish screen is the battle screen's last child, its
+  backdrop opaque over the battle screen's rect), and the moves finish before a fight opens, so the
+  paused map holds nothing half played.
+- Left alone, each a candidate if the phone says the map is still the cost: the rest of the map's
+  draw (its draw order rebuilt and sorted every frame, the shell's walls with it, about 1.4 ms; the
+  packs' shown walks, 1 to 1.5; the lift loop, 0.6), the 3D map's tick, about 2 ms, and the
+  shadowed sun drawn by both of the map's cameras (a change in the look, so Ryan's call).

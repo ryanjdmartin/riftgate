@@ -52,9 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1688 tests, 415,241 checks, green on 4.8-beta4 (2 December, main with the Echidna's
-  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances and kneel,
-  the deaths on Ryan's notes of 2 December, and the Mole's two deaths on his one tweak). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1689 tests, 415,249 checks, green on 4.8-beta4 (3 December, with the frame-rate
+  pass). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -266,9 +265,14 @@ play line in the to-do's Ryan list.
 - **The phone.** A Pixel on a debug build (the README's phone commands). Ryan's reads arrive as
   screenshots (`CLAUDE.md` says how to work one); what waits on his read is the to-do's Ryan list.
   MSAA 4X holds there (3 December, `docs/measurements.md`): forty minutes with no crash, no climb
-  in memory and no frame rate lost to it. The game runs about 40 fps in a battle and 30 in a
+  in memory and no frame rate lost to it. The game ran about 40 fps in a battle and 30 in a
   skirmish, by the CPU as it looks, and the phone reaches moderate heat in under half an hour.
-  `tools/phone_watch.py` logs a run's memory, heat and frame rate over adb.
+  The frame-rate pass (3 December) cut the battle map's CPU cost on the desk, nothing on screen
+  changed: a frame from 17 to 14 ms still, 28 to 15 panning, 23 to 7 with a fight open (the map
+  drew twice a frame as it panned, ran unseen under a fight, and kept every portrait it had shown
+  rendering). Its before and after on the Pixel is still to run. `tools/phone_watch.py` logs a
+  run's memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
+  (`game/perf_log.gd`) beside them.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
   prize, the commander layer and the economy's verbs (the bible's sections 8, 10 and 12).

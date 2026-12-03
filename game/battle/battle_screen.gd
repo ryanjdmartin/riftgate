@@ -1750,6 +1750,7 @@ func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 	if not handover or DisplayServer.get_name() == "headless":
 		add_child(screen)
 		_refresh()
+		_map.cover(true)   # the fight covers the map, which waits unseen and unrendered until it closes
 		return
 	_play_handover(group, screen)
 
@@ -1803,7 +1804,8 @@ func _play_handover(group: Array, screen: SkirmishScreen) -> void:
 		_map.scroll_x = scroll0.x
 		_map.scroll_y = scroll0.y
 		_map._clamp_scroll()
-		_refresh())
+		_refresh()
+		_map.cover(true))   # the fight covers the map, which waits unseen and unrendered until it closes
 	tw.chain().tween_property(scrim, "modulate", Color(1, 1, 1, 0), 0.4)
 	tw.chain().tween_callback(scrim.queue_free)
 
@@ -1820,6 +1822,7 @@ func _notification(what: int) -> void:
 ## The skirmish's Back button: apply the result, then back to the turn (or the next fight a
 ## hunter forced, straight to its panel).
 func _on_skirmish_back() -> void:
+	_map.cover(false)   # shown again in this frame, before the fight leaves the tree
 	if _skirmish != null:
 		_skirmish.queue_free()
 		_skirmish = null

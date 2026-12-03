@@ -3,7 +3,7 @@
 rate, read over adb every few seconds into a CSV (the to-do's MSAA measure on the Pixel). Nothing
 on the phone is changed; the phone stays plugged in with USB debugging on.
 
-  python3 tools/phone_watch.py [--every 10] [--minutes 60] [--out build/phone_watch]
+  python3 tools/phone_watch.py [--every 10] [--minutes 60] [--out build/phone_watch] [--perf]
   python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv [more CSVs] [--marks "09:26=battle,09:38=skirmish"]
 
 Each sample reads:
@@ -19,7 +19,10 @@ Each sample reads:
   the AA mode and the weld the game has saved (run-as, so a debug build; nothing saved is the
     game's default, MSAA 4X).
 A pid that goes or changes is written down with the crash buffer's tail, and the game's own output
-(godot and GodotApp in logcat) goes beside the CSV. The probes cost the game no frames: the frames
+(godot and GodotApp in logcat) goes beside the CSV. --perf turns the debug build's frame log on for
+the watch (PerfLog: the file files/perf_log, read as the game starts, so launch the game after the
+watch begins) and off as it stops; the summary averages its lines in each stretch: where a frame's
+time goes, the map's draw pass, each group of views' render, the draw calls. The probes cost the game no frames: the frames
 during and just after one read the same as those between (3 December, on the Pixel 9).
 
 Stop a watch with ctrl-c. A Claude session on Windows that started one in the background stops it
@@ -246,6 +249,9 @@ def watch(args) -> None:
 	log = open(os.path.join(args.out, stamp + "_godot.log"), "wb")
 	logcat = subprocess.Popen([ADB, "logcat", "-T", "1", "-s", "godot:V", "GodotApp:V"], stdout=log, stderr=subprocess.STDOUT)
 	print("watching %s every %ss for %s minutes into %s" % (PKG, args.every, args.minutes, path), flush=True)
+	if args.perf:
+		sh("run-as %s touch files/perf_log" % PKG)
+		print("the game's frame log is on (files/perf_log); it starts with the game, so launch it now", flush=True)
 	start = time.monotonic()
 	last_pid, layer = None, ""
 	try:
@@ -291,6 +297,8 @@ def watch(args) -> None:
 	finally:
 		logcat.terminate()
 		log.close()
+		if args.perf:
+			sh("run-as %s rm -f files/perf_log" % PKG)
 	print("done: python3 tools/phone_watch.py summary %s" % path, flush=True)
 
 
@@ -326,9 +334,69 @@ def slope(points) -> float:
 	return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den if den else 0.0
 
 
+PERF_NUMBERS = (("fps", r"([\d.]+) fps"), ("frame", r"frame ([\d.]+) ms"), ("process", r"process ([\d.]+),"),
+                ("render", r"render ([\d.]+),"), ("rest", r"rest ([\d.]+)"), ("map draw", r"map draw ([\d.]+)"),
+                ("map tick", r"map tick ([\d.]+)"), ("draw calls", r"draw calls (\d+)"), ("nodes", r"nodes (\d+)"),
+                ("orphans", r"orphans (\d+)"))
+
+
+def perf_lines(csv_path: str) -> list:
+	"""The frame log's lines (PerfLog) in the godot log beside a watch's CSV, as (seconds on the
+	clock, {number: value}, {group of views: milliseconds})."""
+	log = csv_path[:-4] + "_godot.log"
+	out = []
+	if not os.path.isfile(log):
+		return out
+	with open(log, encoding="utf-8", errors="replace") as f:
+		for line in f:
+			if "perf: " not in line:
+				continue
+			when = re.search(r"(\d\d):(\d\d):(\d\d)\.\d+", line)
+			if not when:
+				continue
+			body = line.split("perf: ", 1)[1]
+			nums = {}
+			for name, pat in PERF_NUMBERS:
+				m = re.search(pat, body)
+				if m:
+					nums[name] = float(m.group(1))
+			views = {}
+			m = re.search(r"views: ([^;]*)", body)
+			if m:
+				for part in m.group(1).split(","):
+					vm = re.match(r"\s*(.+?) ([\d.]+)$", part.strip())
+					if vm:
+						views[vm.group(1)] = float(vm.group(2))
+			h, mi, s = (int(x) for x in when.groups())
+			out.append((h * 3600 + mi * 60 + s, nums, views))
+	return out
+
+
+def perf_summary(lines: list) -> None:
+	"""A stretch's frame log lines averaged, each line being five seconds of frames."""
+	if not lines:
+		return
+	mean = lambda k: statistics.fmean([n[k] for _, n, _ in lines if k in n]) if any(k in n for _, n, _ in lines) else None
+	parts = []
+	for k, fmt in (("fps", "%.1f fps"), ("frame", "frame %.1f ms")):
+		v = mean(k)
+		if v is not None:
+			parts.append(fmt % v)
+	print("  frame log (%d lines)    %s" % (len(lines), ", ".join(parts)))
+	split = ["%s %.1f" % (k, mean(k)) for k in ("process", "render", "rest", "map draw", "map tick") if mean(k) is not None]
+	print("  a frame, ms            %s" % ", ".join(split))
+	groups = sorted({g for _, _, v in lines for g in v})
+	if groups:
+		print("  views rendered, ms     %s" % ", ".join("%s %.1f" % (g, statistics.fmean([v.get(g, 0.0) for _, _, v in lines])) for g in groups))
+	counts = ["%s %.0f" % (k, mean(k)) for k in ("draw calls", "nodes", "orphans") if mean(k) is not None]
+	print("  counts                 %s" % ", ".join(counts))
+
+
 def summary(args) -> None:
 	rows = []
+	perf = []
 	for path in args.csv:
+		perf += perf_lines(path)
 		with open(path, newline="") as f:
 			# A row that read nothing at all (no game, no heat, no battery) is a watch whose adb
 			# was gone, as when the watch is stopped mid-sample: dropped with its event.
@@ -392,6 +460,7 @@ def summary(args) -> None:
 			v = [num(r[col]) for r in s if num(r[col]) is not None]
 			if v:
 				print("  %-22s %.1f -> %.1f C (most %.1f)" % (label, v[0], v[-1], max(v)))
+		perf_summary([p for p in perf if s[0]["t"] <= p[0] <= s[-1]["t"] + 10])
 		status = [int(r["thermal_status"]) for r in s if r["thermal_status"].isdigit()]
 		throttles = sorted({x.split("=")[0] for r in s for x in r["throttle"].split()})
 		print("  thermal status most %s; throttles seen: %s; charging: %s" % (
@@ -408,6 +477,7 @@ def main() -> None:
 	ap.add_argument("--every", type=float, default=10.0, help="seconds between samples")
 	ap.add_argument("--minutes", type=float, default=60.0, help="how long to watch")
 	ap.add_argument("--out", default="build/phone_watch", help="the folder for the CSV and the logs")
+	ap.add_argument("--perf", action="store_true", help="the debug build's frame log on for the watch (PerfLog)")
 	args = ap.parse_args()
 	if args.command == "summary":
 		if not args.csv:

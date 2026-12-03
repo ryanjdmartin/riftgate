@@ -156,6 +156,15 @@ func setup(f: Battlefield, view_size: Vector2, origin: Vector2, hex_size: float,
 	sync()
 
 
+## Its two views rendered every frame, or neither while a fight covers the map
+## (BattleMapView.cover).
+func render_views(on: bool) -> void:
+	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	render_target_update_mode = mode
+	if _units_vp != null:
+		_units_vp.render_target_update_mode = mode
+
+
 ## Follow the map view: what it scrolls and zooms, the camera pans and zooms in the world.
 func look(scroll: Vector2, zoom: float) -> void:
 	_scroll = scroll
@@ -2374,6 +2383,12 @@ var _balance: Dictionary = {}   # unit id -> HoverBalance, a hovercraft's idle
 var _dt := 1.0 / 60.0
 
 func _process(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_tick(delta)
+	PerfLog.took("map tick", t0)   # a debug build's frame log (PerfLog), when it is on
+
+
+func _tick(delta: float) -> void:
 	_time += delta
 	_turn_caches(delta)
 	_fell_wrecks(delta)

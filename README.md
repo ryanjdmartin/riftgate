@@ -474,8 +474,8 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 godot --path . --rendering-method gl_compatibility -s tools/die_sheet.gd -- build/die_sheet.png   # the die's iconography on one sheet, at the phone's density (a second argument sets another)
 perl -e 'alarm 120; exec @ARGV' godot --headless --path . -s tools/backdrop_shot.gd -- build/backdrops 540 330 86   # the skirmish's backdrops, every domain on every ground (size and horizon in art pixels)
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/tileset_shot.gd -- tilesets.png [frame]   # every domain's tileset side by side with a joined range of each look of wall, in the view RIFTGATE_MAP_VIEW names
-godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom
-godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
+godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom, panned, a machine in hand, let go and a fight open over it, each split by the frame log (PerfLog)
+godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
 ```
 
 ### Switches
@@ -558,6 +558,8 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe
+# Measured
+#   RIFTGATE_PERF=1           a debug build's frame log (PerfLog): every five seconds a line on where a frame's time went; on the phone, the file files/perf_log (phone_watch.py --perf)
 ```
 
 ### Models and sprites
@@ -686,4 +688,7 @@ tools/android.sh        # export, install, launch; `tools/android.sh log` tails 
 # times each part began
 python3 tools/phone_watch.py --minutes 30
 python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv --marks "09:26=battle,09:38=skirmish"
+# --perf turns the debug build's frame log on for the watch (launch the game after the watch
+# begins), and the summary splits each stretch's frame by it
+python3 tools/phone_watch.py --minutes 30 --perf
 ```
