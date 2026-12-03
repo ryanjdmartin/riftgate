@@ -237,10 +237,11 @@ play line in the to-do's Ryan list.
   walker row, his read of it the same day). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
   flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the
-  enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue and thin; since his second read the
-  needle is drawn on its Sprite alone, never crossing the field ("looks like another shot"), and
-  the beads glow at rest ("base glow can be higher"). They and its top vent, a real Minervan
-  vent, wait on his read.
+  enemy's turn (`RIFTGATE_NEEDLE_DEBUG=1`), electric blue; since his second read the needle is
+  drawn on its Sprite alone, never crossing the field ("looks like another shot"), and the beads
+  glow at rest ("base glow can be higher"); since his third (3 December: "the spike is good ... a
+  lot more obvious") it goes in a beat after the hit (`NEEDLE_AFTER`) and is drawn loud. They and
+  its top vent, a real Minervan vent, wait on his read.
   A spend's Chain ping, needles and bolt land after its strikes and fire no shot (a Chain weapon
   fired one past its strikes from 24 November to 2 December). The
   hangar's live view can be driven headless in a cloud session (three.js 0.128.0 from npm, the

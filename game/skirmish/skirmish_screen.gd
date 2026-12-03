@@ -3577,7 +3577,8 @@ func _use_die(i: int, target, second = null) -> bool:
 const STRIKE_GAP := 0.24   # seconds between a spend's strikes, each its own flash, tick and number (Ryan, 2 November; a placeholder, judged running)
 const RICOCHET_GAP := 0.09   # seconds from a shot to its Ricochet's strike, and from one to the next (the Skua's, 11 November): quicker than a strike follows a strike, so a long burst stays a burst; a placeholder, never judged running
 const NEEDLE_GAP := 0.14   # seconds between Sonic Needles landing one on another's heels (the Echidna's volley off its bristle, 2 December): quicker than a strike follows a strike; a placeholder, not yet judged running
-const NEEDLE_IN := 0.06   # seconds a needle takes to drive into its Sprite (ShotTrail's NEEDLE), its bead flaring as it starts; a placeholder, not yet judged running
+const NEEDLE_AFTER := 0.4   # seconds from the hit before it to a Sonic Needle going in, a spend's last strike or the blow it answers (Ryan, 3 December, of 0.24 and 0.06: "it can be a little more delayed after the hit"); a placeholder, waiting on his read running
+const NEEDLE_IN := 0.06   # seconds a needle takes to drive into its Sprite (ShotTrail's NEEDLE), its bead flaring as it starts (Ryan, 3 December: "the spike is good")
 const NEEDLE_SPOTS := [Vector2(0.4, 0.36), Vector2(0.62, 0.5), Vector2(0.45, 0.66)]   # where on a Sprite's body (its share across and down) its first, second and third needles go in, so they stand apart
 const BOLT_FLIGHT := 0.12   # seconds the bolt's arcs take from the bristle to the conductors (ShotTrail.MIN_FLIGHT); a placeholder, not yet judged running
 const NEEDLE_COLOUR := Color("4cbcff")   # a needle's streak, its ring and the bolt's arcs: electric blue, the beads' (Ryan, 2 December, of the first cut in amber: "the needle colour, the glows, the zaps, all need to be in an electric blue"); an effect, no meaning in play: unchecked, never on the tuner
@@ -3620,8 +3621,9 @@ static func _blow_time(b: Dictionary, landed: float, beats: Array[float]) -> flo
 
 ## When each beat of a spend lands, in seconds after its first strike, by its place in the spend: a
 ## strike STRIKE_GAP after the one before it, a Ricochet's RICOCHET_GAP (the Skua's: the shot
-## striking again, quick on its heels), a Sonic Needle on another's heels NEEDLE_GAP (the Echidna's
-## volley off its bristle). Every beat a blow landed on, and one past the last, for what lands after.
+## striking again, quick on its heels), a Sonic Needle NEEDLE_AFTER past the hit before it and on
+## another's heels NEEDLE_GAP (the Echidna's volley off its bristle). Every beat a blow landed on,
+## and one past the last, for what lands after.
 static func _beats(blows: Array) -> Array[float]:
 	var last := _strikes_of(blows)
 	for b in blows:
@@ -3631,8 +3633,8 @@ static func _beats(blows: Array) -> Array[float]:
 		var gap := STRIKE_GAP
 		if _is_ricochet(blows, k):
 			gap = RICOCHET_GAP
-		elif _is_needle(blows, k) and _is_needle(blows, k - 1):
-			gap = NEEDLE_GAP
+		elif _is_needle(blows, k):
+			gap = NEEDLE_GAP if _is_needle(blows, k - 1) else NEEDLE_AFTER
 		out.append(out[k - 1] + gap)
 	return out
 
@@ -4398,20 +4400,20 @@ func _play_bursts(before: Dictionary) -> void:
 ## When the needles a struck machine answers a blow with play in the foes' turn's replay
 ## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow lands on it), in seconds
 ## from the blow's move (`h`, as _land_blow lands it): [[it starts in, it is in, its record, when its
-## bolt lands or -1], ...], the first starting in as the blow lands, the next in a NEEDLE_GAP on, a
-## bolt a STRIKE_GAP past its needle and the next needle a STRIKE_GAP past that, all quicker at a
-## quicker ENEMY PACE. Empty for a blow nothing answered.
+## bolt lands or -1], ...], the first in a NEEDLE_AFTER past the blow's landing, the next in a
+## NEEDLE_GAP on, a bolt a STRIKE_GAP past its needle and the next needle a NEEDLE_AFTER past that,
+## all quicker at a quicker ENEMY PACE. Empty for a blow nothing answered.
 func _answer_plan(seq: int, h: Array) -> Array:
 	var out: Array = []
 	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
 	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[9]))
-	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_IN * pace
+	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_AFTER * pace
 	for r in sk.turn_needles:
 		if int(r["seq"]) != seq:
 			continue
 		var bolt := lands + STRIKE_GAP * pace if int(r.get("left", -1)) >= 0 else -1.0
 		out.append([lands - NEEDLE_IN * pace, lands, r, bolt])
-		lands = bolt + STRIKE_GAP * pace if bolt >= 0.0 else lands + NEEDLE_GAP * pace
+		lands = bolt + NEEDLE_AFTER * pace if bolt >= 0.0 else lands + NEEDLE_GAP * pace
 	return out
 
 
@@ -4553,12 +4555,12 @@ var _drain_debug_at := 0.0
 
 
 ## RIFTGATE_NEEDLE_DEBUG=1: every machine whose model names parts a status leaves it from (the
-## Echidna's bristle) lays a needle in a Sprite every NEEDLE_DEBUG_EVERY seconds, its next bead
-## flaring, the Sprites in turn and each one's needles at their places in turn, and every fourth
-## time fires the bolt from the whole bristle at all of them, to judge the effect running. Nothing
-## in the fight changes.
+## Echidna's bristle) strikes a Sprite every NEEDLE_DEBUG_EVERY seconds and lays a needle in it a
+## NEEDLE_AFTER later, its next bead flaring, the Sprites in turn and each one's needles at their
+## places in turn, and every fourth time fires the bolt from the whole bristle at all of them, to
+## judge the effect running, its beat after the hit with it. Nothing in the fight changes.
 static var NEEDLE_DEBUG := OS.get_environment("RIFTGATE_NEEDLE_DEBUG") == "1"
-const NEEDLE_DEBUG_EVERY := 0.6
+const NEEDLE_DEBUG_EVERY := 1.2
 var _needle_debug_at := 0.0
 var _needle_debug_n := 0
 
@@ -4579,7 +4581,10 @@ func _needle_debug() -> void:
 					_animate_hit(v, BOLT_FLIGHT)
 			else:
 				var target: UnitView = foes[_needle_debug_n % foes.size()]
-				_needle_pin(mi, str(sid), target, floori(_needle_debug_n / float(foes.size())), NEEDLE_IN)
+				_animate_hit(target)
+				var tw := create_tween()
+				tw.tween_interval(NEEDLE_AFTER - NEEDLE_IN)
+				tw.tween_callback(_needle_pin.bind(mi, str(sid), target, floori(_needle_debug_n / float(foes.size())), NEEDLE_IN))
 
 
 ## What the REROLL button says of a drain (Ryan, 15 November: "There should be an effect on the
