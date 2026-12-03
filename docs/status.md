@@ -344,9 +344,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 399
-  (3 December) is the last publish: the hangar's `motion.js` with the walkers squaring up as they
-  stop, from `claude/sweet-meitner-9lux95` (`8882c9f3`), onto 398, the Mole's rig with its two deaths and the hangar's
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 401
+  (3 December) is the last publish: the hangar's `motion.js` with the walkers' feet planted as
+  they walk, and the Whip Scorpion's, the Funnel-web's and the Ammit's rigs with their new gaits,
+  from `claude/sweet-meitner-9lux95` (`62def52`), onto 400, another session's publish that
+  afternoon (its page and those four files 399's), and 399, the walkers squaring up as they stop
+  (`8882c9f3`), onto 398, the Mole's rig with its two deaths and the hangar's
   `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
   its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
   every file of it main's as the deaths of 2 December landed (`087a9e7f`): the Macaque's model
