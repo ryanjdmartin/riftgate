@@ -13791,3 +13791,52 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
 - The battle screens' words as templates (`3a585f9`), the whole tree: the report byte-identical,
   0 lines differ (the runner prints no screen text; the log's hex word is the one line it could
   have moved, and the report does not quote the log).
+
+## 3 December: MSAA 4X on the Pixel, a battle and a skirmish, by the phone logger
+
+The to-do's MSAA measure, played by Ryan on the Pixel 9 (Android 17) on the debug build of 2
+December 19:52 (main at `f165cc0e`, Godot 4.8-beta4), at MSAA 4X (none saved, the default) with
+WELD on, and his trials as saved (FIELD DEPTH 16 among them, so a battle drew four rows more than
+the game's own). `tools/phone_watch.py` read the phone over adb every ten seconds: the game's
+memory (`dumpsys meminfo`), its frame rate (the frames SurfaceFlinger holds for the game's
+SurfaceView, presented on a 60 Hz display), its CPU, and the thermal HAL's temperatures and
+throttles. Its probes cost the game no frames (the frames during and just after a probe read the
+same as those between). The phone sat on the desk's cable and drew no charge once warm (40% to
+28% over the run). The stretches are the logger's summary split at Ryan's calls; the CSVs are not
+kept.
+
+| Stretch | AA | Minutes | fps, median (tenth percentile) | Native heap MB | GL MB | Skin °C | Throttled |
+|---|---|---|---|---|---|---|---|
+| Battle, in play | 4X | 1.7 | 54.0 (36.2) | 304 → 338 | 335 → 383 | 29 → 32 | nothing |
+| First skirmish | 4X | 1.5 | 29.8 (28.7) | 367 → 376 | 425 → 441 | 33 → 35 | nothing |
+| Battle after it, in play | 4X | 12.2 | 39.1 (35.9) | 364 → 363 | 443 → 423 | 35 → 41 | the big core from 09:32, on and off |
+| Battle zoomed in, the map rebuilt | OFF | 1.2 | 40.5 (34.4) | 367 → 368 | 498 → 446 | 41 | nothing |
+| Battle zoomed out | OFF | 3.2 | 37.2 (34.7) | 368 → 369 | 443 → 439 | 41 → 42 | nothing |
+| Battle zoomed out, rebuilt | 4X | 4.2 | 48.7 (46.8) | 355 → 350 | 554 → 461 | 42 → 43 | the big core |
+| Battle zoomed in | 4X | 3.3 | 44.6 (43.4) | 350 → 354 | 461 → 459 | 43 | the big core; the GPU from 09:53 |
+| Battle zoomed in, rebuilt | OFF | 1.3 | 41.5 (37.5) | 426 → 367 | 596 → 492 | 43 | the big core, the GPU |
+| Battle zoomed in, rebuilt | 4X | 1.8 | 40.2 (38.2) | 368 → 368 | 561 → 507 | 43 → 44 | the big core, the GPU |
+| Second skirmish | 4X | 8.5 | 30.8 (29.6) | 374 → 376 | 507 → 507 | 44 → 45 | the big core, the GPU |
+
+- No crash in 42 minutes (09:25 to 10:07), one process throughout.
+- No climb at MSAA 4X: every steady stretch holds flat, the two longest at −0.1 MB a minute of
+  native heap over 12.2 minutes of battle and +0.1 over 8.5 minutes of skirmish (Godot 4.7's leak
+  grew it about 510 MB a minute, the driver aborting at 1.8 GB in three and a half minutes).
+  Memory steps with what loads: the first skirmish left the battle about 25 MB of native heap and
+  40 MB of GL, and every AA switch rebuilds the map, adding 70 to 140 MB of GL that drains in a
+  minute or two.
+- MSAA costs no frame rate there. The one fair pair, both zoomed in on a map fresh from the switch,
+  back to back under the same heat: OFF 41.5, 4X 40.2, inside each stretch's own spread. Ryan's
+  read of the look at OFF: "a small reduction in fidelity".
+- The frame rate looks like the CPU's, not the GPU's: MSAA, a GPU cost, moves nothing; the game
+  holds 1.3 to 1.5 cores in every stretch; the big core runs at its heat limit. Per-thread use was
+  not read. A battle reads 37 to 49 by zoom and by map, a skirmish about 30. Ryan saw the frame
+  rate dip whenever the move hexes are drawn; the map redraws every overlay each frame from
+  GDScript (`BattleMapView._process`).
+- Heat: the skin from 28 to 44.5 °C over forty minutes, the thermal status light at 09:36 (ten
+  minutes into the battle) and moderate at 09:53 (26 minutes); the GPU capped from 09:53, at its
+  fourth step by 10:06.
+- Not explained: the map rebuilt at 09:47 ran lighter than both rebuilt after it (17 MB less
+  native heap, its CPU at 131% against 138 to 141%, 48.7 fps zoomed out against 37.2 at OFF just
+  before it); and the battle's 54 fps fell to 36 at 09:27:58 with a step in memory, before the
+  first skirmish opened.

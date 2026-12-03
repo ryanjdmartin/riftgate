@@ -261,6 +261,10 @@ play line in the to-do's Ryan list.
   `tools/trace_compare.py` proves a refactor changes no fight.
 - **The phone.** A Pixel on a debug build (the README's phone commands). Ryan's reads arrive as
   screenshots (`CLAUDE.md` says how to work one); what waits on his read is the to-do's Ryan list.
+  MSAA 4X holds there (3 December, `docs/measurements.md`): forty minutes with no crash, no climb
+  in memory and no frame rate lost to it. The game runs about 40 fps in a battle and 30 in a
+  skirmish, by the CPU as it looks, and the phone reaches moderate heat in under half an hour.
+  `tools/phone_watch.py` logs a run's memory, heat and frame rate over adb.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
   prize, the commander layer and the economy's verbs (the bible's sections 8, 10 and 12).

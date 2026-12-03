@@ -102,7 +102,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
     `sheet_export.py`, `foeforge/`, `placeholder_art.py`, `recolour.py`, `loot_tokens.py`
   - Sound: `soundforge/` builds every sound and the six music tracks from written recipes
-  - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows
+  - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows; `phone_watch.py`,
+    a run's memory, heat and frame rate read over adb
   - The hangar page: `hangar.html`, one artifact with six tabs: Chassis, Components, Modules
     and Foes, each a tight codex-ish list whose entry opens its sheet (the raw every-field
     editor behind its toggle), with the kind's briefs and its own waiting edits beside it (a
@@ -677,4 +678,11 @@ tools/android.sh        # export, install, launch; `tools/android.sh log` tails 
 # and EGL/GL mtrack climb when something leaks)
 ~/Android/Sdk/platform-tools/adb logcat -d -b crash | grep -A 12 "Abort message"
 ~/Android/Sdk/platform-tools/adb shell dumpsys meminfo com.publabs.riftgate
+
+# the phone watched while a test is played on it, plugged in with USB debugging on and nothing on
+# it changed: the game's memory, its frame rate, its CPU, the heat and the throttles every ten
+# seconds into build/phone_watch/<stamp>.csv (ctrl-c stops it), then a run's summary split at the
+# times each part began
+python3 tools/phone_watch.py --minutes 30
+python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv --marks "09:26=battle,09:38=skirmish"
 ```
