@@ -194,8 +194,17 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   given, and retire the bible lines it supersedes in the same pass rather than leaving two
   truths in the file. On resume the last exchanges are the truth: never re-run a pipeline or
   restore a look the chat has already retired.
-- Ryan is colourblind (said 29 September; the type not stated). His colour words are
-  suggestions. Compose a red or an orange from red and green alone, never blue, brighter and
+- Ryan has congenital red-green colour vision deficiency (said 29 September; protan or deutan
+  not stated). One of the long- and middle-wavelength cone pigments (L, M) is shifted toward the
+  other (protanomaly, deuteranomaly: the commonest, both usually mild) or missing (protanopia,
+  deuteranopia), so the red-green opponent signal, L against M, is weak, while lightness and the
+  blue-yellow signal, S against L plus M, are largely spared. The confusions run through every
+  colour that differs mainly in its red or green content, not red against green alone: blue and
+  purple (the pair most often confused), pink and grey, blue-green and grey, yellow and green, and
+  reds, oranges, browns and greens among themselves; a protan also sees reds darker, so a red can
+  merge with black or a dark brown. Sources: the NEI's Types of Color Vision Deficiency
+  (nei.nih.gov), Wikipedia's Color blindness, and PMC4240027 and PMC1404875 (pmc.ncbi.nlm.nih.gov)
+  on the cones and the channels. His colour words are suggestions. Compose a red or an orange from red and green alone, never blue, brighter and
   darker included (Ryan, 29 October: moving the blue too is what made the reds hard to
   judge); past pure red the green steps 30, 40, 50 and 60 are each distinct to him, and past
   about #ff8200 an orange reads as yellow or green; even a lighter, less red orange can read as
