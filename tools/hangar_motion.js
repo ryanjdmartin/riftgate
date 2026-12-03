@@ -641,7 +641,7 @@ class Rig {
     const hang = (f.hang || []).filter(jn => this.joints[jn]);
     const plant = [];   // [joint, from, to]: a foot that stays where it stands over that stretch of a death (MechRig._form_entry)
     for (const p of f.plant || []) { const row = Array.isArray(p) ? p : [p]; if (row.length && this.joints[row[0]]) plant.push([String(row[0]), row.length > 1 ? +row[1] : 0, row.length > 2 ? +row[2] : duration]); }
-    const entry = {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String), impact: Math.max(0, f.impact ?? 1)};
+    const entry = {duration, ease, curves, glow, glowKeys, hang, plant, shift: null, topple: null, baseDuration: duration, acts: (f.acts || []).filter(a => a && a.name), rawBody: JSON.parse(JSON.stringify(f.body || [])), releases: (f.releases || []).map(String), impact: Math.max(0, f.impact ?? 1), buried: !!f.buried};
     if (f.death && Object.keys(f.death).length) entry.death = this.formEntry(f.death);   // a death of the form's own (the Macaque's stances), played in place of the model's when lost holding it (MechRig._form_entry)
     return entry;
   }
@@ -739,8 +739,8 @@ class Rig {
       const want = this.formOn[name] ? f.duration : 0, t = this.formT[name];
       if (t !== want) {
         this.formT[name] = t < want ? Math.min(want, t + delta) : Math.max(want, t - delta); turning = true;
-        if (name === "@death" && this.dead && want > 0) {   // it lands: the landing's beat as a falling pose meets the floor (one that settles, its ease no fall, lands none), and again as a long tip past it rests (MechRig._forms_step)
-          const now = this.formT[name], first = f.toppleFrom ?? want, falls = (f.ease || "fall") === "fall";
+        if (name === "@death" && this.dead && want > 0) {   // it lands: the landing's beat as a falling pose meets the floor (one that settles, its ease no fall, lands none, nor one in the ground, the burrowed Mole's), and again as a long tip past it rests (MechRig._forms_step)
+          const now = this.formT[name], first = f.toppleFrom ?? want, falls = (f.ease || "fall") === "fall" && !f.buried;
           if ((falls && t < first && now >= first) || (now >= want && first < want && (f.toppleAngle || 0) >= TOPPLE.beat * Math.PI / 180)) { this.impact = 0; this.impactK = f.impact ?? 1; }
         }
       }
@@ -1002,7 +1002,7 @@ class Rig {
     this.bodyActRot = v3(); this.bodyActSlide = v3(); this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
     if ((f.hang || []).length) this.hangDeath(f);
     if ((f.plant || []).length) this.plantDeath(f);
-    this.toppleDeath(f);
+    if (!f.buried) this.toppleDeath(f);   // the earth holds one in the ground where it lies (the burrowed Mole's)
     [this.actRot, this.actSlide, this.strikes, this.aimAt, this.bodyActRot, this.bodyActSlide, this.bodyMoveRot, this.bodyMoveSlide] = kept;
     for (const [name, t] of Object.entries(turning)) this.formT[name] = t;
     this.formsApply();
@@ -1221,9 +1221,9 @@ class Rig {
     this.body.position.copy(savedPos); this.body.rotation.copy(savedRot); this.body.updateMatrixWorld(true);
   }
   // MechRig._hold_death_floor: a dying machine's lowest point held on its floor every frame of its
-  // fall, and its landing's hop laid on top.
+  // fall, and its landing's hop laid on top; one in the ground keeps to none (its buried, the burrowed Mole's).
   holdDeathFloor() {
-    if (!this.dead || !this.forms["@death"]) return;
+    if (!this.dead || !this.forms["@death"] || this.forms["@death"].buried) return;
     const T = window.THREE;
     this.body.updateMatrixWorld(true);
     const parentInv = new T.Matrix4().copy(this.body.parent ? this.body.parent.matrixWorld : new T.Matrix4()).invert();

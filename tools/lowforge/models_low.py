@@ -2518,16 +2518,47 @@ def mole(b):
     b.move(slide=0.2, accel=1.0, heft=0.3)
     # Its death, in place of the slump (Ryan, 2 December: "Mole does some WIERD STUFF with all its
     # bits. Hinges I don't even know why it has": the slump hung its rams, runs and lifts as hinges,
-    # slides that never turn, which are declared so now): the drill runs down as it settles on its
-    # treads, slewed a touch, the louvres slamming shut, the cab's shutter dropping over its slit and
-    # its periscopes into the brow as when it burrows, and the guns knocked up on their yokes.
-    DIE = 1.0
-    dying = {"shutter": [slide(DIE, dy=round(MOLE_SHUTTER / MOLE_CAB_RAKE, 3), dz=-MOLE_SHUTTER)], "periscopes": [slide(DIE, dz=-3.2)],
-             "tilt_top": [(DIE, 18.0)], "tilt_gun": [(DIE, 26.0)], "tilt_fore": [(DIE, 14.0)]}
-    for heat, vent in vents:
-        for jn, shut, swing in vent:
-            dying[jn] = [(DIE, shut)]
-    b.death(DIE, dying, body=[(DIE, 0.0, 0.0, 0.0, 3.0, -1.5, 1.5)])
+    # slides that never turn, which are declared so now). Out of the burrow (the same day: "the
+    # unburrowed death animation doesnt really do much"): the drill binds, the tip lurching on and
+    # kicking back, and wrenches the hull round against its turn, the cab knocked in on its rams and
+    # the guns up on their yokes; every louvre blows open a vent a beat apart, the heat flaring out
+    # of them as it goes down; its nose drops into the dirt as the drill's weight takes it, the tail
+    # thrown up, listing toward the cab, and hangs a beat; and the tail slams down hard, slewed,
+    # the heat guttering once it is down. The cab's shutter drops over its slit and its periscopes
+    # into the brow as when it burrows. A nose-down pose cannot stand on the treads' front edge, so
+    # it ends level on them.
+    HEAT = 196.0   # the vents' heat at its height, as they vent (_minerva_vent_act)
+    DIE = 1.25
+    dying = {"shutter": [slide(0.2), slide(0.45, dy=round(MOLE_SHUTTER / MOLE_CAB_RAKE, 3), dz=-MOLE_SHUTTER)],
+             "periscopes": [slide(0.15), slide(0.4, dz=-3.2)],
+             "cab_deploy": [slide(0.08), slide(0.2, dx=-1.6)],
+             "tilt_top": [(0.1, 0.0), (0.26, 36.0)], "tilt_gun": [(0.1, 0.0), (0.28, 44.0)], "tilt_fore": [(0.12, 0.0), (0.3, 30.0)],
+             "drill_rev": [(0.1, 75.0), (0.2, 55.0)], "ring_rev": [(0.1, -25.0), (0.2, -18.0)]}
+    for k, (heat, vent) in enumerate(vents):
+        for i, (jn, shut, swing) in enumerate(vent):
+            t0 = 0.1 + 0.04 * k + 0.03 * i
+            dying[jn] = [(round(t0, 3), 0.0), (round(t0 + 0.18, 3), round(swing, 2))]
+    heats = [heat for heat, _ in vents]
+    b.death(DIE, dying, body=[(0.1, 0.0, 0.0, 0.0, -3.0, 2.0, -5.0), (0.24, 0.0, 0.4, 0.0, 1.5, 0.0, 2.5),
+                              (0.56, 0.0, 2.0, 0.0, 4.0, -10.5, 4.0), (0.7, 0.0, 2.3, 0.0, 4.5, -10.5, 4.5), (DIE, 0.0, 2.6, 0.0, 7.0, 0.0, 0.0)],
+            glow=[(heats, [(0.1, 0.0), (0.4, HEAT), (DIE, HEAT * 0.85)])], impact=LANDING_HARD)
+    # Burrowed, its own death in the ground (the same day: "It needs a burrowed death animation so it
+    # doesnt pop out"): no floor lifts it out (buried); the drill seizes in the earth, wrenching the
+    # hull, which shudders hard and dies down as it goes, every louvre blowing open a vent a beat
+    # apart, the heat flaring out of them; and it settles deeper into its hole, the whole hull going
+    # down more than its nose tips, listing toward the cab and slewed a touch, the heat guttering once
+    # it lies still.
+    DIG = 1.5
+    shake = [(0.06, 0.0, -2.5, 0.0, -4.0), (0.14, -0.3, 1.5, -0.4, 3.0), (0.22, -0.5, -1.5, -0.7, -3.0),
+             (0.3, -0.8, 1.0, -1.0, 2.2), (0.38, -1.0, -0.8, -1.2, -1.4), (0.46, -1.3, 0.6, -1.5, 1.0)]   # (t, sink, yaw, pitch, roll)
+    under = {"drill_rev": [(0.08, 95.0), (0.18, 70.0)], "ring_rev": [(0.08, -32.0), (0.18, -24.0)]}
+    for k, (heat, vent) in enumerate(vents):
+        for i, (jn, shut, swing) in enumerate(vent):
+            t0 = 0.1 + 0.05 * k + 0.03 * i
+            under[jn] = [(round(t0, 3), 0.0), (round(t0 + 0.2, 3), round(swing - shut, 2))]   # from shut, as the burrow holds it, to open
+    b.death(DIG, under, body=[(t, 0.0, 0.0, z, yaw, pitch, roll) for t, z, yaw, pitch, roll in shake]
+            + [(1.0, 0.0, 0.6, -5.6, 2.0, -2.4, 6.0), (DIG, 0.0, 0.8, -7.5, 3.0, -3.0, 8.0)],
+            glow=[(heats, [(0.1, 0.0), (0.45, HEAT), (DIG, HEAT * 0.85)])], ease="smooth", form="burrowed", buried=True)
 
 mole.maker = "minerva"
 

@@ -52,9 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1687 tests, 415,167 checks, green on 4.8-beta4 (2 December, main with the Echidna's
+- Tests: 1688 tests, 415,241 checks, green on 4.8-beta4 (2 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances and kneel,
-  and the deaths on Ryan's notes of 2 December). Read the checks' count, never the exit code alone (the runner fails a run
+  the deaths on Ryan's notes of 2 December, and the Mole's two deaths on his one tweak). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -227,9 +227,13 @@ play line in the to-do's Ryan list.
   Funnel-web's, the Cassowary's, the Whip Scorpion's and the Ammit's, and his notes of 2 December
   are built and passed ("everything else is ok"): twelve landings four times as hard (a death's
   `impact`, a form's own death its own), a flyer's or a hover's fall timed to land with its pose
-  (`MechView3D.lose`), the Lammergeier slower, deaths of their own for the Puffin and the Mole, and
-  the Giant Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1`
-  loses a team in turn.
+  (`MechView3D.lose`), the Lammergeier slower, a death of its own for the Puffin, and the Giant
+  Sloth's slower turrets, real vents and flush rear treads; `RIFTGATE_DEATH_DEBUG=1` loses a team
+  in turn. The Mole's, his one tweak ("It needs a burrowed death animation so it doesnt pop out,
+  and the unburrowed death animation doesnt really do much"), is reworked and waits on his read:
+  out of the burrow its nose drops into the dirt, the tail thrown up and slammed down at four
+  times the landing, and burrowed it dies in the ground (a death's `buried`: no floor holds it,
+  so it settles deeper and lands no hop).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
   walker row, his read of it the same day). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
