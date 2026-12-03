@@ -979,13 +979,15 @@ static func _polarity_mark(ci: CanvasItem, rect: Rect2, what: String, col: Color
 ## A status chip as a square tile: its frame by its kind (a coming status's dashed pulse, an
 ## ability's solid tile, a status's box), its glyph centred, and its number at the bottom-right
 ## corner on a dark outline. Under a debug build's chip-role look (chip_role_look) its role's colour
-## takes the whole chip, fills it as a solid tile or takes its frame alone, and no wedge is drawn.
+## takes the whole chip, fills it as a solid tile or takes its frame alone, and no wedge is drawn;
+## under its ability-shape look (ability_shape_look) an ability is that shape, edged, not solid.
 static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
 	var col: Color = ch[2]   # the glyph's and the number's
 	var edge := col          # the frame's
 	var kind := str(ch[3]) if ch.size() > 3 else "status"
-	var solid := kind == "ability"
-	var width := 1.5
+	var shape := ability_shape_look() if kind == "ability" else "today"
+	var solid := kind == "ability" and shape == "today"
+	var width := 1.5 if shape == "today" else ABILITY_EDGE
 	var look := chip_role_look()
 	var role := chip_role(ch) if look != "today" else ""
 	if not role.is_empty():
@@ -1003,6 +1005,10 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 		edge = Color(edge, col.a)
 		glyph_col = col
 		dashed_rect(ci, rect, edge, 3.0 if width > 2.0 else 2.0)
+	elif shape != "today":
+		_draw_shape(ci, ability_outline(rect, shape), edge, width, solid)
+		if solid:
+			glyph_col = Palette.BG   # the FILLED look's shape, its glyph cut out of it
 	elif solid:
 		# The ability's solid tile is the whole chip, its glyph cut out of it.
 		Hud.fill_poly(ci, Hud.cut(rect.grow(1.0), 5.0), Color(Palette.BG, 0.94))
@@ -1030,6 +1036,66 @@ static func chip_role_look() -> String:
 		var forced := OS.get_environment("RIFTGATE_CHIP_ROLES")
 		return forced if Settings.CHIP_ROLES.has(forced) else "today"
 	return Settings.look("RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES)
+
+
+## A debug build's trial of the Ability chip as another shape rather than a solid tile (Ryan, 2
+## December: "I wonder about, instead of making these solid backgrounds, if they should just be a
+## different shape altogether to differentiate them"): "today" (the solid tile, its glyph cut out),
+## "hex" (a pointy-top hexagon), "round" (a disc) or "octagon" (the square cut at every corner), each
+## a dark plate edged in the ability's colour, its glyph in it, and apart from a buff's or a debuff's
+## box by its outline. A run's RIFTGATE_ABILITY_SHAPE, else the COLOURS page's pick in a debug build
+## with a screen, else today's: every other build and every headless run draws the solid tile.
+static func ability_shape_look() -> String:
+	if not ColourTuner.enabled():
+		var forced := OS.get_environment("RIFTGATE_ABILITY_SHAPE")
+		return forced if Settings.ABILITY_SHAPES.has(forced) else "today"
+	return Settings.look("RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES)
+
+
+## A trial shape's edge, heavier than a status box's so its outline reads at a glance on the phone,
+## and its size against the tile: each about the area of the boxes beside it, the hexagon a little
+## taller than the tile and the disc a little wider, the octagon the tile's own square.
+const ABILITY_EDGE := 2.5
+const ABILITY_HEX := 20.0 / 18.0    # the hexagon's corner radius over the tile's half side
+const ABILITY_DISC := 19.0 / 18.0   # the disc's radius over it
+const ABILITY_DISC_SIDES := 36
+
+## An Ability chip's outline in its tile `rect` under a shape look, clockwise from the top.
+static func ability_outline(rect: Rect2, shape: String) -> PackedVector2Array:
+	var c := rect.get_center()
+	var half := minf(rect.size.x, rect.size.y) * 0.5
+	match shape:
+		"hex":
+			return Hex.corners(c, half * ABILITY_HEX)
+		"round":
+			var disc := PackedVector2Array()
+			for i in range(ABILITY_DISC_SIDES):
+				var a := TAU * float(i) / float(ABILITY_DISC_SIDES) - PI * 0.5
+				disc.append(c + Vector2(cos(a), sin(a)) * half * ABILITY_DISC)
+			return disc
+		"octagon":
+			var k := rect.size.x / (2.0 + sqrt(2.0))   # a regular octagon's cut in its square
+			var p := rect.position
+			var e := rect.end
+			return PackedVector2Array([
+				Vector2(p.x + k, p.y), Vector2(e.x - k, p.y), Vector2(e.x, p.y + k), Vector2(e.x, e.y - k),
+				Vector2(e.x - k, e.y), Vector2(p.x + k, e.y), Vector2(p.x, e.y - k), Vector2(p.x, p.y + k),
+			])
+	return Hud.cut(rect, 4.0)
+
+
+## A trial shape on `ci`: a dark rim round it for any ground, then a dark plate edged in `edge`
+## `width` wide, or the whole shape in `edge` when `solid`. Its edges antialiased, as its slants and
+## curves need where a square chip's do not; the outline starts mid-side, so no joint falls on a corner.
+static func _draw_shape(ci: CanvasItem, pts: PackedVector2Array, edge: Color, width: float, solid: bool) -> void:
+	var mid := (pts[pts.size() - 1] + pts[0]) * 0.5
+	var ring := PackedVector2Array([mid])
+	ring.append_array(pts)
+	ring.append(mid)
+	var line := 1.0 if solid else width
+	ci.draw_polyline(ring, Color(Palette.BG, 0.95 * edge.a), line + 3.0, true)
+	ci.draw_colored_polygon(pts, edge if solid else Color(Palette.BG, 0.94 * edge.a))
+	ci.draw_polyline(ring, edge, line, true)
 
 
 ## What a chip is for, under a chip-role look: "intent" (a Sprite's plate), "danger" (a warning: a

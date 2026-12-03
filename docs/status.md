@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1690 tests, 415,110 checks, green on 4.8-beta4 (2 December, the chip roles' trial). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1691 tests, 415,185 checks, green on 4.8-beta4 (3 December, the ability shapes' trial). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -318,9 +318,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.718 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.719 since, unpublished:
   Hold The Line's thirty-second round in the tracks table, and the hue row's line on Ryan's colour
-  vision (3 December, its description CLAUDE.md's, checked against its sources read whole).
+  vision (3 December, its description CLAUDE.md's, checked against its sources read whole), and the
+  Ability row's chips the right-most, as the code has drawn them since 2 December.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
@@ -353,10 +354,15 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The chip role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 2, 2 December):
+- The chip role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 3, 3 December):
   stills of one moment drawn by the game at his phone's size, today's beside the three looks under
   each preset. Its source was a session's scratch: a version 2 is rendered again from the game
   (`RIFTGATE_CHIP_ROLES=<look>` and a preset laid). It retires once he picks.
+- The ability chip shapes: https://claude.ai/artifact/263VioAUGNSHFWhFbWhF5x (Version 1, 3 December):
+  stills of one moment drawn by the game at his phone's size, today's solid tile beside the
+  hexagon, the disc and the octagon, in today's colours and FILLED A, and close-ups. Its source was
+  a session's scratch: a version 2 is rendered again from the game (`RIFTGATE_ABILITY_SHAPE=<shape>`,
+  Essence put on every Frame for a count). It retires once he picks.
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

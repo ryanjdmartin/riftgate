@@ -610,36 +610,55 @@ func _colours_list() -> ScrollContainer:
 
 ## The chip roles' look and sets, over their colours (Ryan, 2 December: a standard colour for Buff,
 ## Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I will be
-## the judge of colour"): the look (Settings.CHIP_ROLES) and the presets that lay the five colours at
-## once (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask as a pick does.
+## the judge of colour"): the look (Settings.CHIP_ROLES), the Ability chip's shape (Settings.
+## ABILITY_SHAPES; his "a different shape altogether", the same day) and the presets that lay the
+## five colours at once (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask as a
+## pick does.
 func _chip_role_rows(col: VBoxContainer, width: float) -> void:
-	var look := Settings.look("RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES)
-	var rows := [["LOOK", Settings.CHIP_ROLES], ["PRESET", ColourTuner.ROLE_PRESETS.keys()]]
-	for r in rows:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 10)
-		line.add_child(_caption(str(r[0])))
-		for id in r[1]:
-			var is_look := str(r[0]) == "LOOK"
-			var picks: Dictionary = {} if is_look else ColourTuner.ROLE_PRESETS[id]
-			var b := HudButton.new(str(Settings.CHIP_ROLE_LABELS.get(id, str(id).to_upper())) if is_look else str(id).to_upper())
-			b.font_size = 14
-			b.filled = look == str(id) if is_look else ColourTuner.laid(picks)
-			b.custom_minimum_size = Vector2(0, 40)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag that starts on it scrolls the page
-			if is_look:
-				b.pressed.connect(func() -> void:
-					if Settings.look("RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES) != str(id):
-						_recolour(func() -> void: Settings.set_display("chip_roles", str(id))))
-			else:
-				b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
+	var looks := [
+		["LOOK", "RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES, Settings.CHIP_ROLE_LABELS],
+		["ABILITY", "RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES, Settings.ABILITY_SHAPE_LABELS],
+	]
+	for l in looks:
+		var line := _chip_line(str(l[0]))
+		var now := Settings.look(str(l[1]), str(l[2]), l[3])
+		for id in l[3]:
+			var b := _chip_button(str((l[4] as Dictionary).get(id, str(id).to_upper())), now == str(id))
+			b.pressed.connect(func() -> void:
+				if Settings.look(str(l[1]), str(l[2]), l[3]) != str(id):
+					_recolour(func() -> void: Settings.set_display(str(l[2]), str(id))))
 			line.add_child(b)
 		col.add_child(line)
-	var note := Hud.label("TODAY: each status's own colour and the wedges. WHOLE: the chip in its role's colour. FILLED: a solid tile in it. FRAME: the frame in it, the glyph its own. A preset lays the five below.", 12, Palette.MUTED, Hud.mono())
+	var presets := _chip_line("PRESET")
+	for id in ColourTuner.ROLE_PRESETS.keys():
+		var picks: Dictionary = ColourTuner.ROLE_PRESETS[id]
+		var b := _chip_button(str(id).to_upper(), ColourTuner.laid(picks))
+		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
+		presets.add_child(b)
+	col.add_child(presets)
+	var note := Hud.label("TODAY: each status's own colour and the wedges. WHOLE: the chip in its role's colour. FILLED: a solid tile in it. FRAME: the frame in it, the glyph white. ABILITY: an Ability chip's shape, edged where today's is solid, filled under FILLED. A preset lays the five below.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)
+
+
+## A row of the chip looks' buttons under its caption.
+func _chip_line(caption: String) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 10)
+	line.add_child(_caption(caption))
+	return line
+
+
+## One of the chip looks' buttons, filled while it is the one drawn.
+func _chip_button(label: String, on: bool) -> HudButton:
+	var b := HudButton.new(label)
+	b.font_size = 14
+	b.filled = on
+	b.custom_minimum_size = Vector2(0, 40)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag that starts on it scrolls the page
+	return b
 
 
 ## The picker's window: opaque on the HUD's panel, and half again as big, for a thumb.

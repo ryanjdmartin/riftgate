@@ -96,7 +96,7 @@ func test_a_chip_role_preset_lays_its_five_and_the_page_shows_them() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["TODAY", "WHOLE", "FILLED", "FRAME", "A", "B", "C"]:
+	for want in ["TODAY", "WHOLE", "FILLED", "FRAME", "HEX", "ROUND", "OCTAGON", "A", "B", "C"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
 	menu.free()
 

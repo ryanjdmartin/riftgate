@@ -3485,6 +3485,41 @@ static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.La
 ## warning is danger whatever its glyph, the overheat keeps heat's red (Ryan, the same day: "use said
 ## red for heat and heat-related things"), and a chip with no role keeps its own colour; a rider is
 ## what it lays; and a headless run draws today's chips.
+func test_an_ability_shape_for_the_shape_trial() -> void:
+	# Ryan, 2 December: "a different shape altogether" for the Ability chip, in place of its solid tile.
+	var tile := Rect2(Vector2(10, 20), Vector2(UnitView.TILE, UnitView.TILE))
+	var c := tile.get_center()
+	var half := UnitView.TILE * 0.5
+	var g := UnitView.TILE_GLYPH * 0.5
+	var glyph_box := [c + Vector2(-g, -g), c + Vector2(g, -g), c + Vector2(g, g), c + Vector2(-g, g)]
+	var hex := UnitView.ability_outline(tile, "hex")
+	assert_eq(hex.size(), 6, "a hexagon has six corners")
+	var xs: Array = []
+	var ys: Array = []
+	for p in hex:
+		xs.append(p.x)
+		ys.append(p.y)
+	assert_true(absf(ys.min() - (c.y - half * UnitView.ABILITY_HEX)) < 0.01 and absf(ys.max() - (c.y + half * UnitView.ABILITY_HEX)) < 0.01, "pointy-top, a little taller than the tile: %s" % str(ys))
+	assert_true(xs.max() - xs.min() <= UnitView.TILE, "and no wider than it: %.1f" % (xs.max() - xs.min()))
+	var disc := UnitView.ability_outline(tile, "round")
+	assert_eq(disc.size(), UnitView.ABILITY_DISC_SIDES, "a disc of its sides")
+	for p in disc:
+		assert_true(absf(p.distance_to(c) - half * UnitView.ABILITY_DISC) < 0.01, "every point on its circle")
+	var oct := UnitView.ability_outline(tile, "octagon")
+	assert_eq(oct.size(), 8, "an octagon has eight corners")
+	for i in range(8):
+		var side := oct[i].distance_to(oct[(i + 1) % 8])
+		assert_true(absf(side - oct[0].distance_to(oct[1])) < 0.01, "a regular one, every side alike")
+		assert_true(tile.grow(0.01).has_point(oct[i]), "inside the tile")
+	for shape in ["hex", "round", "octagon"]:
+		var pts := UnitView.ability_outline(tile, shape)
+		for corner in glyph_box:
+			assert_true(Geometry2D.is_point_in_polygon(corner, pts), "%s holds the glyph's box whole" % shape)
+	assert_eq(UnitView.ability_outline(tile, "today"), Hud.cut(tile, 4.0), "today's ability its tile's own outline")
+	assert_eq(UnitView.ability_shape_look(), "today", "a headless run draws the solid tile")
+	assert_true(Settings.ABILITY_SHAPES.has(str(Settings.DISPLAY_DEFAULTS["ability_shape"])), "the setting's default is one of its looks")
+
+
 func test_a_chip_s_role_for_the_role_colours() -> void:
 	assert_eq(UnitView.chip_role(["sword", "4", Palette.ENEMY, "intent", []]), "intent", "the plate is the intent")
 	assert_eq(UnitView.chip_role(["skull", "", Palette.LOSS, "preview", [], "danger"]), "danger", "a warning is danger")
