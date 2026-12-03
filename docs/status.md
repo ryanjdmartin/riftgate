@@ -118,11 +118,11 @@ play line in the to-do's Ryan list.
   branches, Workhorse (a swap's buffs, then the first plain use a round swapping and acting again)
   and Versatile (a module slot each, and a team reroll a turn). The Wild Boar took his kit of 3
   December: Juggernaut while it has a Barrier or Armoured (its weapons ignoring armour), its weapons
-  Direct with Penetrate 2, its Plow a Rapid Armoured 2 on itself, and his branches, Unstoppable (a
-  cleanse as Juggernaut is gained and Debuff immunity, then Penetrate's Suppress) and Unbreakable
-  (Armoured kept to a third, then its Armour on every hit); the Nemesis's Rage cleanses once as it
-  is gained, the same rule. The Musk Ox and the gunship are
-  unfinished by his own notes. Four tier ones a
+  Direct with Penetrate 2, its Plow a Rapid Armoured 2 on itself, its stock's Ankle Mortar Twin
+  Autoguns, and his branches, Unstoppable (a cleanse as Juggernaut is gained and Debuff immunity,
+  then Penetrate's Suppress) and Unbreakable (Armoured kept to a third, then its Armour on every
+  hit); the Nemesis's Rage cleanses once as it is gained, the same rule. The Musk Ox and the gunship
+  are unfinished by his own notes. Four tier ones a
   maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
   four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's
   armour 1). The designs still to come are briefs (`docs/briefs/README.md`).

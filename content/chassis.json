@@ -504,7 +504,7 @@
    "design": {
     "fantasy": "An unstoppable assault tank, complete with front rams and plows, designed for breaching reinforced emplacements - or plowing over and through fodder monsters.",
     "niche": "Vanguard tank",
-    "notes": "Its kit is Ryan's of 3 December (\"I think we keep it simple for T1\"): Juggernaut while it has a Barrier or Armoured, its weapons Direct with Penetrate 2, Juggernaut's Ignores Armour, the Breaching Plow a Rapid Armoured 2 on itself, and Unstoppable and Unbreakable its directions. It replaced the shove of 11 November, a quarter of a damaged front-rank Sprite's Max HP into the Sprite behind, which he found a double restriction (\"it hit the backline, but wanted beefy frontliners\") and \"just a bonus chip damage\", and the Juggernaut Drive's next weapon ignoring armour after a Barrier. Its stock is unchanged, its Ankle Mortar a Direct gun at an Indirect's heat until the stock is looked at."
+    "notes": "Its kit is Ryan's of 3 December (\"I think we keep it simple for T1\"): Juggernaut while it has a Barrier or Armoured, its weapons Direct with Penetrate 2, Juggernaut's Ignores Armour, the Breaching Plow a Rapid Armoured 2 on itself, and Unstoppable and Unbreakable its directions. It replaced the shove of 11 November, a quarter of a damaged front-rank Sprite's Max HP into the Sprite behind, which he found a double restriction (\"it hit the backline, but wanted beefy frontliners\") and \"just a bonus chip damage\", and the Juggernaut Drive's next weapon ignoring armour after a Barrier. Its stock is basics, every gun Direct: the Ankle Mortar went for Twin Autoguns, the Wainwright & Sutler basic of the reach its weapons fire at, since a mortar there was a Direct gun at an Indirect's heat (Ryan, 3 December: \"Switch the stock kit\")."
    },
    "codex": "",
    "hull": 36,
@@ -524,7 +524,7 @@
    "loadout": [
     "rivet_gun",
     "rivet_gun",
-    "ankle_mortar",
+    "twin_autoguns",
     "shoring_jack",
     "twin_autoguns"
    ],
