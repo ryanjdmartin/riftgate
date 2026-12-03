@@ -1356,7 +1356,7 @@
    "codex": "",
    "hull": 32,
    "shield": 10,
-   "movespeed": 4,
+   "movespeed": 3,
    "heat_max": 14,
    "hardpoints": 4,
    "module_slots": 2,

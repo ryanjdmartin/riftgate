@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1692 tests, 416,416 checks, green on 4.8-beta4 (3 December, `claude/sweet-meitner-9lux95`
-  with the walkers' feet planted as they walk). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1693 tests, 416,519 checks, green on 4.8-beta4 (3 December, `claude/sweet-meitner-9lux95`
+  with the walkers' feet kept flat and the Ammit at move 3). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -241,7 +241,10 @@ play line in the to-do's Ryan list.
   its feet are planted as it walks (`MechRig._planting`, the hangar's motion port with both): it
   sets off from the moment of its walk where its feet are nearest where they stand, and a foot
   down holds where it stands, carried with the ground, through a set-off, a turn on the spot and a
-  corner, one its limb cannot keep there stepping on. That and the Whip Scorpion's, the
+  corner, one its limb cannot keep there stepping on. Where a leg's hip rolls to keep its foot
+  planted, its ankle turns the foot back flat (`MechRig._end_kept`, on his note of the same day),
+  and a limb's root swings to a new turn, never thrown across (`SQUARE_SWAY`); the Ammit walks at
+  move 3 on his offer ("considering it's a carry piece"). That and the Whip Scorpion's, the
   Funnel-web's and the Ammit's new gaits wait on his read (the to-do). A sidecar may name the parts a status its machine
   lays leaves from (`emitters`, `MechRig.emit`): since 2 December the Echidna's next spine bead
   flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the
@@ -336,7 +339,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   the Macaque's offhand on weapons alone, with no term, its stances' change and its kneel, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
-  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's).
+  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); on
+  3 December the motion row's `=stop` and the walker row's foot kept flat.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

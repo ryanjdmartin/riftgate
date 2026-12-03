@@ -1241,6 +1241,66 @@ func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
 
 
+## A rig that keeps how each limb's end was turned before its root turned it this frame (_square_roll).
+class _Stood extends MechRig:
+	var stood := {}
+
+	func _square_roll(trio: Array, target: Vector3, side: int) -> Vector3:
+		stood[trio[2]] = _in_model(joints[trio[2]]).basis
+		return super(trio, target, side)
+
+
+func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
+	# Ryan, 3 December: "the weird ankle tilt is a little off-putting on the ones with bigger feet". An
+	# upright leg's hip rolls to keep its foot in the plane the leg folds in as the machine turns over
+	# it, and its ankle turns the foot back as its gait turns it, so a foot down stays flat on what it
+	# stands on; it had tipped onto its edge by as much as the hip rolled, twelve degrees. And a limb's
+	# root turn changes no faster than SQUARE_SWAY: where its foot passes the axis it turns about, the
+	# turn its reading asks jumps from one end of its range to the other, and had thrown the knee across
+	# in a frame (the Cassowary's, lifting as it corners).
+	var walkers := 0
+	for id in MACHINES:
+		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+		var rig := _Stood.new()
+		rig.setup(model, id, model, 2)
+		var plan: Array = rig._square_plan("main")
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		walkers += 1
+		rig.top_speed = 80.0
+		for turn in [["spot", 0.0, 1.2], ["corner", 80.0, 80.0 / (1.5 * float(rig.gait["stride"]))]]:
+			_drive(rig, 0.0, 1.0)
+			var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+			if turn[0] == "corner":
+				_drive(rig, 80.0, 1.0)
+			var tipped := {}
+			var swung := {}
+			var was := {}
+			for k in range(90):
+				rig.stood = {}
+				rig.drive(float(turn[1]), 0.0, float(turn[2]), 1.0 / 60.0)
+				for i in range(plan.size()):
+					var p: Dictionary = plan[i]
+					var en = p["trio"][2]
+					var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+					if st.has("turn"):
+						if was.has(en):
+							swung[en] = maxf(float(swung.get(en, 0.0)), ((st["turn"] as Vector3) - (was[en] as Vector3)).length())
+						was[en] = st["turn"]
+					var rise := float(p["rise"])
+					if int(p["side"]) == 2 and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
+						var up_was := (rig.stood[en] as Basis).orthonormalized().y
+						var up_now := rig._in_model(rig.joints[en]).basis.orthonormalized().y
+						tipped[en] = maxf(float(tipped.get(en, 0.0)), rad_to_deg(up_was.angle_to(up_now)))
+			for en in tipped.keys():
+				assert_true(float(tipped[en]) < 1.0, "%s %s, %s: a foot down stays as flat as its gait has it (tipped %.1f degrees)" % [id, en, turn[0], tipped[en]])
+			for en in swung.keys():
+				assert_true(float(swung[en]) <= MechRig.SQUARE_SWAY / 60.0 + 0.001, "%s %s, %s: its root turn swings, never thrown (%.1f degrees in a frame)" % [id, en, turn[0], swung[en]])
+		model.free()
+	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
+
+
 func test_a_walker_plants_its_feet_and_only_the_nemesis_rolls() -> void:
 	# Ryan, 4 October, the third pass: stomp and plod; the weight believable, no weight shift
 	# side to side. A foot down on the ground stays where it was put while the body travels
