@@ -348,23 +348,24 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 401
-  (3 December) is the last publish: the hangar's `motion.js` with the walkers' feet planted as
-  they walk, and the Whip Scorpion's, the Funnel-web's and the Ammit's rigs with their new gaits,
-  from `claude/sweet-meitner-9lux95` (`62def52`), onto 400, another session's publish that
-  afternoon (its page and those four files 399's), and 399, the walkers squaring up as they stop
-  (`8882c9f3`), onto 398, the Mole's rig with its two deaths and the hangar's
-  `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
-  its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
-  every file of it main's as the deaths of 2 December landed (`087a9e7f`): the Macaque's model
-  and rig (its stances, each with its own death), the hangar's `motion.js` with them, and main's
-  content and the data built from it (the Text tab 2162 slots), onto 395, the Echidna's rig (its
-  beads' rest glow), 394, the Clydesdale's Carriages, 393, the Echidna's needles in electric
-  blue, and 392, the deaths' fourteen rigs and the Giant Sloth's model and renders. That branch is
-  not on main yet, so a publish from main takes the squaring back until it lands; every other
-  branch it has carried is on main. Read `edits`, `designs`
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 403
+  (3 December) is the last publish: the hangar's `motion.js` with the walkers' feet kept flat and
+  their limbs swung, never thrown, from `claude/sweet-meitner-9lux95` (`74b24da`), and the Ammit at
+  move 3 merged onto the live `content/chassis.json`, which is 402's: the Macaque's move a step up,
+  from `claude/ccr-aa68b885-oc44id-continue-77a49a` (`4f15832`), which this branch lacks. Before
+  them 401, the walkers' feet planted as they walk and the Whip Scorpion's, the Funnel-web's and
+  the Ammit's rigs with their new gaits (`62def52`); 400, the Macaque's dash and its stowed idle,
+  from main at `a452204` (its briefs, text and Macaque rig main's, not this branch's); and 399, the
+  walkers squaring up as they stop (`8882c9f3`); every earlier file is main's. This branch and the
+  Macaque's are not on main yet, so a publish from main takes back the walkers' squaring,
+  planting, flat feet and three gaits, the Ammit's move 3 and the Macaque's move 5 until they
+  land, and a publish from either branch merges `content/chassis.json` onto the live copy (`git
+  merge-file`, its own base as the base) rather than sending its own. A publish names the page as
+  well (`file_path`: the service refuses supporting files alone): where the page has not moved, the
+  live page's saved file from the read, copied byte for byte. Read `edits`, `designs`
   and `text` first; a publish sends only the files that moved, each checked against the
-  live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
+  live copy by hash (the files listing's first 32 hex of its sha256; the page is stored wrapped in
+  the service's skeleton, so its hash never matches `tools/hangar.html`). It runs contract 0.2.63 with
   the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
   unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about
   600 KB: write it indented before reading it.
