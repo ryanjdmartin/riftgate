@@ -151,6 +151,10 @@ func _report(label: String) -> void:
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 		_calls()])
 	var split: PackedStringArray = []
+	var by: Dictionary = w["shown"]   # what the frame log took the screen to show, as the phone's run is split
+	for st in PerfLog.SHOWN:
+		if by.has(st):
+			split.append("shown %s %.2f (%d)" % [st, by[st][1], by[st][0]])
 	var pieces: Dictionary = w["pieces"]
 	var keys := pieces.keys()
 	keys.sort()

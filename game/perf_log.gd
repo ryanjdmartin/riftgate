@@ -6,13 +6,16 @@ extends Node
 ## by tools/phone_watch.py. The line splits a frame's time: the process step (every script's
 ## _process and every 2D draw pass, the map's overlays among them); the rendering, every view
 ## drawn and handed to the driver; and the rest (input, and the wait for the next frame, which
-## is long when the GPU or the display holds the game back). Then the map's draw pass and its
-## 3D map's tick alone, each group of views rendered on the CPU, and the draw calls and objects
-## in the frame. It is off unless RIFTGATE_PERF=1. The phone has no environment to set, so
-## there it runs while the file user://perf_log exists (`phone_watch.py --perf` writes it over
-## adb). A release build never runs it. tools/perf_probe.gd reads its window on the desk.
+## is long when the GPU or the display holds the game back). Then the frames by what the screen
+## showed as each began (shown: the battle map alone, under a finger, a machine in hand, a fight
+## open over it), so a run on the phone needs no marks; the map's draw pass and its 3D map's tick
+## alone; each group of views rendered on the CPU; and the draw calls and objects in the frame.
+## It is off unless RIFTGATE_PERF=1. The phone has no environment to set, so there it runs while
+## the file user://perf_log exists (`phone_watch.py --perf` writes it over adb). A release build
+## never runs it. tools/perf_probe.gd reads its window on the desk.
 
 const EVERY := 5.0   # seconds a line
+const SHOWN := ["map", "map touched", "in hand", "fight", "other"]   # what a screen shows (shown), in the line's order
 
 static var on := false
 static var _usec := {}   # a timed piece -> microseconds spent in it this window
@@ -46,6 +49,9 @@ var _drawing := 0       # its rendering began
 var _groups := {}       # a group of views -> milliseconds rendering on the CPU this window
 var _views: Array = []  # [view, group, its last render's milliseconds] for every view measured
 var _found_at := -1.0
+var _battle: Node = null   # the battle screen, found with the views
+var _shown := "other"      # what the screen showed as this frame began (shown)
+var _by_shown := {}        # what the screen showed -> [frames, microseconds] this window
 
 
 func _ready() -> void:
@@ -64,9 +70,15 @@ func _exit_tree() -> void:
 func _on_frame() -> void:
 	var now := Time.get_ticks_usec()
 	if _began > 0:
-		_frames.append(now - _began)
+		var f := now - _began
+		_frames.append(f)
+		var acc: Array = _by_shown.get(_shown, [0, 0])
+		acc[0] = int(acc[0]) + 1
+		acc[1] = int(acc[1]) + f
+		_by_shown[_shown] = acc
 		add_render(_views, _groups)
 	_began = now
+	_shown = shown(_battle)   # the frame's input is in by now: what this frame shows
 
 
 func _on_pre_draw() -> void:
@@ -84,6 +96,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _found_at < 0.0 or _t - _found_at >= 1.0:
 		_views = views(get_tree().root)
+		_battle = battle_screen(get_tree().root)
 		_found_at = _t
 	if every > 0.0 and _t >= every and not _frames.is_empty():
 		print(_line(window()))
@@ -98,12 +111,13 @@ func restart() -> void:
 	_process_us = 0
 	_render_us = 0
 	_groups.clear()
+	_by_shown.clear()
 	_usec.clear()
 
 
 ## This window's frames: their count, mean, worst and 95th percentile in milliseconds; the process
-## step, the rendering and the rest a frame; each timed piece's and each group of views'
-## milliseconds a frame.
+## step, the rendering and the rest a frame; the frames by what the screen showed, each as [frames,
+## milliseconds a frame]; each timed piece's and each group of views' milliseconds a frame.
 func window() -> Dictionary:
 	var n := float(maxi(1, _frames.size()))
 	var sorted := _frames.duplicate()
@@ -119,10 +133,14 @@ func window() -> Dictionary:
 		"p95": (int(sorted[int(sorted.size() * 0.95)]) if not sorted.is_empty() else 0) / 1000.0,
 		"process": _process_us / n / 1000.0,
 		"render": _render_us / n / 1000.0,
+		"shown": {},
 		"pieces": {},
 		"views": {},
 	}
 	out["rest"] = maxf(0.0, frame_ms - float(out["process"]) - float(out["render"]))
+	for s in _by_shown.keys():
+		var acc: Array = _by_shown[s]
+		out["shown"][s] = [int(acc[0]), float(acc[1]) / maxf(1.0, float(acc[0])) / 1000.0]
 	for k in _usec.keys():
 		out["pieces"][k] = float(_usec[k]) / n / 1000.0
 	for g in _groups.keys():
@@ -135,6 +153,12 @@ func _line(w: Dictionary) -> String:
 	parts.append("%.1f fps" % (1000.0 / maxf(0.001, float(w["frame"]))))
 	parts.append("frame %.1f ms (95th %.1f, worst %.1f)" % [w["frame"], w["p95"], w["worst"]])
 	parts.append("process %.1f, render %.1f, rest %.1f" % [w["process"], w["render"], w["rest"]])
+	var by: Dictionary = w["shown"]
+	var shown_parts: PackedStringArray = []
+	for s in SHOWN:
+		if by.has(s):
+			shown_parts.append("%s %.1f ms (%d)" % [s, by[s][1], by[s][0]])
+	parts.append("shown: " + ", ".join(shown_parts))
 	var pieces: Dictionary = w["pieces"]
 	var keys := pieces.keys()
 	keys.sort()
@@ -160,6 +184,32 @@ func _line(w: Dictionary) -> String:
 		int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),
 		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
 	return "perf: " + "; ".join(parts)
+
+
+## The battle screen under `root`, or null.
+static func battle_screen(root: Node) -> Node:
+	var found := root.find_children("*", "BattleScreen", true, false)
+	return found[0] if not found.is_empty() else null
+
+
+## What a battle screen shows as a frame begins (one of SHOWN): a fight open over it, its map
+## under a finger (a drag or a pinch), a machine in hand, the map alone; with no battle screen,
+## another screen. Read by name, from fields the screen had before the phone's frame-rate pass,
+## so a build from before it logs the same.
+static func shown(battle: Node) -> String:
+	if battle == null or not is_instance_valid(battle):
+		return "other"
+	var fight: Variant = battle.get("_skirmish")
+	if fight != null and is_instance_valid(fight):
+		return "fight"   # its handover too, the same in every build
+	var m: Object = battle.get("_map")
+	if m == null:
+		return "other"
+	if (bool(m.get("_pressed")) and bool(m.get("_dragged"))) or bool(m.get("_pinching")):
+		return "map touched"
+	if m.get("selected") != null:
+		return "in hand"
+	return "map"
 
 
 ## Every view under `root` and `root` itself, measured from now on, as [view, group, its last

@@ -689,6 +689,7 @@ tools/android.sh        # export, install, launch; `tools/android.sh log` tails 
 python3 tools/phone_watch.py --minutes 30
 python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv --marks "09:26=battle,09:38=skirmish"
 # --perf turns the debug build's frame log on for the watch (launch the game after the watch
-# begins), and the summary splits each stretch's frame by it
+# begins), and the summary splits each stretch's frame by it and its frames by what the screen
+# showed (the battle map, a finger on it, a machine in hand, a fight), so a run needs no marks
 python3 tools/phone_watch.py --minutes 30 --perf
 ```

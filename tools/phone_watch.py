@@ -342,7 +342,8 @@ PERF_NUMBERS = (("fps", r"([\d.]+) fps"), ("frame", r"frame ([\d.]+) ms"), ("pro
 
 def perf_lines(csv_path: str) -> list:
 	"""The frame log's lines (PerfLog) in the godot log beside a watch's CSV, as (seconds on the
-	clock, {number: value}, {group of views: milliseconds})."""
+	clock, {number: value}, {group of views: milliseconds}, {what the screen showed: (frames,
+	milliseconds a frame)})."""
 	log = csv_path[:-4] + "_godot.log"
 	out = []
 	if not os.path.isfile(log):
@@ -367,8 +368,15 @@ def perf_lines(csv_path: str) -> list:
 					vm = re.match(r"\s*(.+?) ([\d.]+)$", part.strip())
 					if vm:
 						views[vm.group(1)] = float(vm.group(2))
+			shown = {}
+			m = re.search(r"shown: ([^;]*)", body)
+			if m:
+				for part in m.group(1).split(","):
+					sm = re.match(r"\s*(.+?) ([\d.]+) ms \((\d+)\)$", part.strip())
+					if sm:
+						shown[sm.group(1)] = (int(sm.group(3)), float(sm.group(2)))
 			h, mi, s = (int(x) for x in when.groups())
-			out.append((h * 3600 + mi * 60 + s, nums, views))
+			out.append((h * 3600 + mi * 60 + s, nums, views, shown))
 	return out
 
 
@@ -376,18 +384,29 @@ def perf_summary(lines: list) -> None:
 	"""A stretch's frame log lines averaged, each line being five seconds of frames."""
 	if not lines:
 		return
-	mean = lambda k: statistics.fmean([n[k] for _, n, _ in lines if k in n]) if any(k in n for _, n, _ in lines) else None
+	mean = lambda k: statistics.fmean([n[k] for _, n, _, _ in lines if k in n]) if any(k in n for _, n, _, _ in lines) else None
 	parts = []
 	for k, fmt in (("fps", "%.1f fps"), ("frame", "frame %.1f ms")):
 		v = mean(k)
 		if v is not None:
 			parts.append(fmt % v)
 	print("  frame log (%d lines)    %s" % (len(lines), ", ".join(parts)))
+	# The frames by what the screen showed, over every line: what the A/B reads, needing no marks.
+	shown = {}
+	for _, _, _, by in lines:
+		for state, (frames, ms) in by.items():
+			f, total = shown.get(state, (0, 0.0))
+			shown[state] = (f + frames, total + frames * ms)
+	order = ["map", "map touched", "in hand", "fight", "other"]
+	states = [st for st in order + sorted(set(shown) - set(order)) if st in shown and shown[st][0] > 0]
+	if states:
+		print("  by what was shown      %s" % ", ".join("%s %.1f ms, %.1f fps (%d frames)" % (
+			st, shown[st][1] / shown[st][0], 1000.0 * shown[st][0] / shown[st][1], shown[st][0]) for st in states))
 	split = ["%s %.1f" % (k, mean(k)) for k in ("process", "render", "rest", "map draw", "map tick") if mean(k) is not None]
 	print("  a frame, ms            %s" % ", ".join(split))
-	groups = sorted({g for _, _, v in lines for g in v})
+	groups = sorted({g for _, _, v, _ in lines for g in v})
 	if groups:
-		print("  views rendered, ms     %s" % ", ".join("%s %.1f" % (g, statistics.fmean([v.get(g, 0.0) for _, _, v in lines])) for g in groups))
+		print("  views rendered, ms     %s" % ", ".join("%s %.1f" % (g, statistics.fmean([v.get(g, 0.0) for _, _, v, _ in lines])) for g in groups))
 	counts = ["%s %.0f" % (k, mean(k)) for k in ("draw calls", "nodes", "orphans") if mean(k) is not None]
 	print("  counts                 %s" % ", ".join(counts))
 

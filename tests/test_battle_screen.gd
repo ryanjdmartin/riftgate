@@ -422,6 +422,31 @@ func test_a_fight_covers_the_map_until_it_is_back() -> void:
 	s.free()
 
 
+## The phone's frame log splits its frames by what the battle screen shows (PerfLog.shown), so a
+## run on the phone needs no marks: the map alone, a finger on it, a machine in hand, a fight.
+func test_the_frame_log_reads_what_the_battle_screen_shows() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	s._refresh()
+	assert_eq(PerfLog.shown(null), "other", "no battle screen")
+	assert_eq(PerfLog.shown(s), "map", "the map alone")
+	s._on_hex_tapped(m.pos)
+	assert_eq(PerfLog.shown(s), "in hand", "a machine in hand")
+	s._map._pressed = true
+	s._map._dragged = true
+	assert_eq(PerfLog.shown(s), "map touched", "a finger dragging the map")
+	s._map._pressed = false
+	assert_eq(PerfLog.shown(s), "in hand", "the finger lifted")
+	s._on_hex_tapped(sq.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_main_button()
+	assert_eq(PerfLog.shown(s), "fight", "a fight open")
+	s.free()
+
+
 ## A Fracture a fight earns is announced as the map comes back (Ryan, 9 November: "Fractures need
 ## to be announced. The fracture meter needs to be a prominent, always visible UI component"): the
 ## top bar's gauge flashes, and the bar reads the count the battle holds.
