@@ -553,6 +553,57 @@ func test_a_held_forms_own_death_goes_in_place_of_the_models_and_rests() -> void
 		pair[1].free()
 
 
+func test_the_macaques_dash_skims_the_floor_on_its_toes_under_its_boosters_plumes() -> void:
+	# Ryan, 2 December, of the Macaque's movement: "a bit more of an aggressive stance, feet a bit more off
+	# the ground (toes can skim it) and bigger booster flares from back and ankles". Under way its feet are
+	# clear of the floor but for the toes skimming it, and its pack's boosters and its calves' burn as plumes.
+	var plumed := {}
+	for pl in MechRig.load_sidecar("macaque").get("plumes", []):
+		plumed[str(pl["part"])] = true
+	assert_true(plumed.has("booster_floor") and plumed.has("calf_booster_floor"), "the pack's boosters and the calves' burn as plumes (%s)" % ", ".join(plumed.keys()))
+	var pair := _rig_for("macaque")
+	var rig: MechRig = pair[0]
+	var t := 0.0
+	while t < 2.0:
+		rig.drive(rig.top_speed, 0.0, 0.0, 1.0 / 60.0)
+		t += 1.0 / 60.0
+	var r := rig.rest_of(0.01)
+	assert_true(float(r["low"]) > -0.004 and float(r["low"]) < 0.01, "under way its lowest point skims the floor (%+.2f%%)" % (100.0 * float(r["low"])))
+	for jn in r["touching"]:
+		assert_true(str(jn).begins_with("ankle_"), "only a foot comes near the floor (%s)" % ", ".join(r["touching"]))
+	pair[1].free()
+
+
+func test_off_the_field_the_macaques_idle_keeps_its_armaments_stowed() -> void:
+	# Ryan, 3 December, of its stances off the field: "they all stay retracted on the map (meaning we don't
+	# need to account for them in run animation)". With no stance held (the map, the hangar), none of its
+	# own acts moves or lights an armament. Its armament is what its stances light, and the joints only some
+	# of them move (the rifle and the fist that draws back for it).
+	var side := MechRig.load_sidecar("macaque")
+	var forms: Dictionary = side.get("forms", {})
+	var stances := forms.keys().filter(func(n): return str(n).begins_with(MechRig.OFFHAND_FORM))
+	var armament := {}
+	var moved_by := {}
+	for n in stances:
+		for jn in (forms[n]["tracks"] as Dictionary).keys():
+			moved_by[jn] = int(moved_by.get(jn, 0)) + 1
+		for g in forms[n].get("glow", []):
+			for part in g["parts"]:
+				armament[str(part)] = true
+	for jn in moved_by.keys():
+		if int(moved_by[jn]) < stances.size():
+			armament[str(jn)] = true
+	assert_true(stances.size() == 3 and armament.size() >= 4, "its three stances hold its armaments (%s)" % ", ".join(armament.keys()))
+	var acts: Array = side.get("acts", [])
+	assert_true(not acts.is_empty(), "it idles off the field")
+	for act in acts:
+		for jn in (act.get("tracks", {}) as Dictionary).keys():
+			assert_false(armament.has(str(jn)), "its %s moves no armament (%s)" % [act["name"], jn])
+		for g in act.get("glow", []):
+			for part in g["parts"]:
+				assert_false(armament.has(str(part)), "its %s lights no armament (%s)" % [act["name"], part])
+
+
 func test_a_held_form_lets_go_the_forms_it_releases() -> void:
 	# A form may end others as it is held, as its status ends theirs (the Mole's burrow takes its
 	# drill back: Burrowed lets Drill Out go, so the drill docks as it digs), and letting it go
@@ -2142,6 +2193,42 @@ func test_every_death_rests_on_what_touches_the_floor() -> void:
 		var r := rig.rest_of()
 		assert_true(absf(float(r["low"])) < 0.005, "%s lies on the floor (%+.1f%% of its size)" % [id, 100.0 * float(r["low"])])
 		assert_true(float(r["margin"]) > 0.0, "%s rests on what touches (%s), its middle inside it (%+.1f%%; it would tip %s)" % [id, ", ".join(r["touching"]), 100.0 * float(r["margin"]), r["tips"]])
+		read += 1
+		pair[1].free()
+	assert_true(read >= 20, "the roster's deaths read (%d)" % read)
+
+
+func test_a_deaths_seconds_end_as_it_has_played() -> void:
+	# The fight moves on as a machine's death has played, never waiting on Jenny's line (2 December,
+	# the to-do): what the skirmish waits (death_seconds) is when its fall, any tip past it, the
+	# landing's beat and the gutter are all done, to the frame (a landing's beat starts on the first
+	# frame past its landing, so it may end a frame after), and for a death of its own no later than
+	# the last of them; a slump's when it has come to rest, near enough.
+	var dt := 1.0 / 60.0
+	var read := 0
+	for id in MACHINES:
+		var pair := _rig_for(id)
+		var rig: MechRig = pair[0]
+		assert_eq(rig.death_seconds(), 0.0, "%s: standing, no death to play" % id)
+		rig.kill()
+		var span := rig.death_seconds()
+		assert_true(span >= MechRig.GUTTER, "%s: never under the gutter (%.2f)" % [id, span])
+		var own := rig.forms.has(MechRig.DEATH)
+		var t := 0.0
+		var busy_at := -1.0   # the last tick anything of its death still ran
+		while t < span + dt - 0.0001:
+			var busy := rig._gutter >= 0.0 or rig._impact >= 0.0 or (own and float(rig._form_t[MechRig.DEATH]) < float(rig.forms[MechRig.DEATH]["duration"]))
+			if busy:
+				busy_at = t
+			rig.tick(dt)
+			t += dt
+		assert_true(rig._gutter < 0.0, "%s: its lights have guttered out by a frame past %.2f" % [id, span])
+		assert_true(rig._impact < 0.0, "%s: its landing's beat is done by a frame past %.2f" % [id, span])
+		if own:
+			assert_true(float(rig._form_t[MechRig.DEATH]) >= float(rig.forms[MechRig.DEATH]["duration"]) - 0.0001, "%s: its death's pose has landed by %.2f" % [id, span])
+			assert_true(busy_at >= span - 2.0 * dt, "%s: and the fight waits no longer than that (busy to %.2f of %.2f)" % [id, busy_at, span])
+		else:
+			assert_true(rig._collapse >= MechRig.COLLAPSE_AT, "%s: its slump has gone" % id)
 		read += 1
 		pair[1].free()
 	assert_true(read >= 20, "the roster's deaths read (%d)" % read)

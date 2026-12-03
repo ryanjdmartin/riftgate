@@ -103,6 +103,7 @@ const DEAD_PAINT := 0.1        # what a lit part's paint keeps once its light ha
 # swing their arms behind them when they should just go slack at the elbows" (_collapse_wants).
 const COLLAPSE_AT := 0.3       # seconds into the gutter that a lost machine starts to go
 const COLLAPSE_HEFT := 0.3     # its servos' time constant as it goes: a drop with weight, not a pose
+const SLUMP_SETTLE := 3.0      # time constants of that heft until a slump has come to rest, near enough (death_seconds)
 const COLLAPSE_SINK := 0.28    # a walker sinks this share of its shortest planted limb's height, each foot where it stands
 const COLLAPSE_WAIST := 16.0   # a biped's waist slumps forward this many degrees (a walker with a hand on the floor keeps its back)
 const HANG_SCAN := 36         # steps a hanging joint's range is read in when it starts through the floor (_hang)
@@ -2371,6 +2372,27 @@ func death_lands_at() -> float:
 		return -1.0
 	var f: Dictionary = forms[DEATH]
 	return float(f.get("topple_from", f["duration"]))
+
+
+## Seconds from its kill until its death has played (kill): its fall, a tip past it and the landing's
+## beat, else the slump settled (SLUMP_SETTLE of COLLAPSE_HEFT after COLLAPSE_AT), and every lit part
+## guttered out. What the skirmish waits on before the fight moves on (SkirmishScreen._land_deaths);
+## its spins running down and its maker's death sound ring on past it. Nought while it stands.
+func death_seconds() -> float:
+	if not dead:
+		return 0.0
+	var end := _gutter_end
+	if forms.has(DEATH) and bool(_form_on.get(DEATH, false)):
+		var f: Dictionary = forms[DEATH]
+		var d := float(f["duration"])
+		end = maxf(end, d)
+		if str(f.get("ease", "fall")) == "fall" and not bool(f.get("buried", false)):
+			end = maxf(end, float(f.get("topple_from", d)) + IMPACT_S)   # its landing's beat (_forms_step)
+		if float(f.get("topple_angle", 0.0)) >= deg_to_rad(TOPPLE_BEAT):
+			end = maxf(end, d + IMPACT_S)   # and again as a long tip comes to rest
+	else:
+		end = maxf(end, COLLAPSE_AT + SLUMP_SETTLE * COLLAPSE_HEFT)
+	return end
 
 
 ## How far its lowest point stands off its floor as it is posed now, in its own frame: where a dying

@@ -3330,14 +3330,15 @@ func _heat_hook(before: Array) -> String:
 
 ## The chain a spend is heard in (Ryan, 8 and 9 October). The die is let go at once and the
 ## blow fires BLOW_AT after; the hit's flash, a kill and its death come where the blow lands
-## (Sound.LAND). Jenny, when she speaks on it:
-##   a blow that does not kill: before the weapon, confirming the input, the weapon firing
-##     as her line closes, PRE_FIRE of the way through it (Ryan, 9 October: half a second was
-##     not enough, she talks slow);
+## (Sound.LAND). Nothing waits on Jenny (Ryan, 3 December: "Don't wait for Jenny on attack. It
+## feels like lag"; until then the weapon held for her line). When she speaks on it:
+##   a blow that does not kill: as the die is let go, confirming the input, over the machine's
+##     turn and its fire;
 ##   a blow that kills: the foe's short death where the blow lands, her line right after it
 ##     (Ryan, 9 October: at the landing she was early and buried, the death being the
 ##     machine's then; a foe's own is under a second);
-##   a buff (an Integrated shield or vent alike): before it, the same as a blow;
+##   a buff (an Integrated shield or vent alike): as the die is let go, over the buff, the
+##     same as a blow;
 ##   heat pushed past a mark: the warning in place of any of those, where the blow lands
 ##     (the damage applied), or after the death on a kill.
 ## The die that wins the fight has none of her.
@@ -3348,7 +3349,6 @@ const LIGHTS_FORM := "lights_up"   # the Giant Sloth's model's form for the ligh
 const LIGHTS_RAISE := 0.5    # seconds its barrels take to raise before they fire
 const AIM_HOLD := 0.35       # a machine that turned to fire holds its aim this long past the blow's landing
 const PRE_LINE_AT := 0.1     # her line, just after the die's own sound
-const PRE_FIRE := 0.85       # the weapon, this far through her line
 const AFTER_DEATH := 0.45   # her line, this long after a foe's death begins
 ## The enemy's turn: her component lines after the blow lands (a machine lost waits for its
 ## death at the turn's end).
@@ -3453,9 +3453,7 @@ func _use_die(i: int, target, second = null) -> bool:
 			fallen = ContentDB.load_default().faction_of_foe(foe.content_id)
 		if not quiet:
 			if dead.is_empty():
-				var said := Sound.claim_line("die_spent", PRE_LINE_AT)
-				if said > 0.0:
-					fire_at = maxf(PRE_LINE_AT + said * PRE_FIRE, BLOW_AT + float(aim[1]) + wind)
+				Sound.claim_line("die_spent", PRE_LINE_AT)   # over the turn and the fire, which never wait on her
 			else:
 				var hook := "foe_down_" + fallen
 				Sound.claim_line(hook if Sound.FAMILIES.has(fallen) else "foe_down", landed + _beat(beats, strikes - 1) + AFTER_DEATH)
@@ -3503,20 +3501,15 @@ func _use_die(i: int, target, second = null) -> bool:
 		var effect := "vent" if vent else blow
 		if spent.kind == Face.Kind.VENT or spent.kind == Face.Kind.SHIELD or spent.kind == Face.Kind.BUFF:
 			var hook := "heat_vented" if vent else ("shield" if spent.kind == Face.Kind.SHIELD else "buff")
-			var said := 0.0 if quiet else Sound.claim_line(hook, PRE_LINE_AT)
-			fire_at = PRE_LINE_AT + said * PRE_FIRE if said > 0.0 else 0.0
-			Sound.play_after(fire_at, effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)
-			landed = fire_at + Sound.lands(effect)
+			if not quiet:
+				Sound.claim_line(hook, PRE_LINE_AT)   # over the buff, which never waits on her
+			Sound.play(effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)
+			landed = Sound.lands(effect)
 			# A fixed piece of equipment moves as it is used, with its slice of an act where the
 			# model names one (Ryan's go of 3 November: the Puffin's Ionizer, the Giant Petrel's
 			# boosters and uplink), starting with its sound.
 			if i < _mech_3d.size() and _mech_3d[i] != null and is_inside_tree():
-				if fire_at <= 0.0:
-					_mech_3d[i].use(spent.component)
-				else:
-					var uw := create_tween()
-					uw.tween_interval(fire_at)
-					uw.tween_callback(_use_view.bind(_mech_3d[i], spent.component))
+				_mech_3d[i].use(spent.component)
 	if ok and Effects.is_sealed(sk.mechs[i].unit) != sealed_before:
 		# Its form shifts as the spend lands (Ryan, 2 November: "It also needs some highlight or
 		# something when it is transforming").
@@ -3577,7 +3570,8 @@ func _use_die(i: int, target, second = null) -> bool:
 const STRIKE_GAP := 0.24   # seconds between a spend's strikes, each its own flash, tick and number (Ryan, 2 November; a placeholder, judged running)
 const RICOCHET_GAP := 0.09   # seconds from a shot to its Ricochet's strike, and from one to the next (the Skua's, 11 November): quicker than a strike follows a strike, so a long burst stays a burst; a placeholder, never judged running
 const NEEDLE_GAP := 0.14   # seconds between Sonic Needles landing one on another's heels (the Echidna's volley off its bristle, 2 December): quicker than a strike follows a strike; a placeholder, not yet judged running
-const NEEDLE_IN := 0.06   # seconds a needle takes to drive into its Sprite (ShotTrail's NEEDLE), its bead flaring as it starts; a placeholder, not yet judged running
+const NEEDLE_AFTER := 0.4   # seconds from the hit before it to a Sonic Needle going in, a spend's last strike or the blow it answers (Ryan, 3 December, of 0.24 and 0.06: "it can be a little more delayed after the hit"); judged running that day ("looks good")
+const NEEDLE_IN := 0.06   # seconds a needle takes to drive into its Sprite (ShotTrail's NEEDLE), its bead flaring as it starts (Ryan, 3 December: "the spike is good")
 const NEEDLE_SPOTS := [Vector2(0.4, 0.36), Vector2(0.62, 0.5), Vector2(0.45, 0.66)]   # where on a Sprite's body (its share across and down) its first, second and third needles go in, so they stand apart
 const BOLT_FLIGHT := 0.12   # seconds the bolt's arcs take from the bristle to the conductors (ShotTrail.MIN_FLIGHT); a placeholder, not yet judged running
 const NEEDLE_COLOUR := Color("4cbcff")   # a needle's streak, its ring and the bolt's arcs: electric blue, the beads' (Ryan, 2 December, of the first cut in amber: "the needle colour, the glows, the zaps, all need to be in an electric blue"); an effect, no meaning in play: unchecked, never on the tuner
@@ -3620,8 +3614,9 @@ static func _blow_time(b: Dictionary, landed: float, beats: Array[float]) -> flo
 
 ## When each beat of a spend lands, in seconds after its first strike, by its place in the spend: a
 ## strike STRIKE_GAP after the one before it, a Ricochet's RICOCHET_GAP (the Skua's: the shot
-## striking again, quick on its heels), a Sonic Needle on another's heels NEEDLE_GAP (the Echidna's
-## volley off its bristle). Every beat a blow landed on, and one past the last, for what lands after.
+## striking again, quick on its heels), a Sonic Needle NEEDLE_AFTER past the hit before it and on
+## another's heels NEEDLE_GAP (the Echidna's volley off its bristle). Every beat a blow landed on,
+## and one past the last, for what lands after.
 static func _beats(blows: Array) -> Array[float]:
 	var last := _strikes_of(blows)
 	for b in blows:
@@ -3631,8 +3626,8 @@ static func _beats(blows: Array) -> Array[float]:
 		var gap := STRIKE_GAP
 		if _is_ricochet(blows, k):
 			gap = RICOCHET_GAP
-		elif _is_needle(blows, k) and _is_needle(blows, k - 1):
-			gap = NEEDLE_GAP
+		elif _is_needle(blows, k):
+			gap = NEEDLE_GAP if _is_needle(blows, k - 1) else NEEDLE_AFTER
 		out.append(out[k - 1] + gap)
 	return out
 
@@ -4047,11 +4042,6 @@ func _aim_before(i: int, aim: Array, attack_at: float, landed: float, cid: Strin
 	tw.tween_callback(_aim_view.bind(view, cid, float(aim[0]), hold))
 
 
-func _use_view(view: MechView3D, cid: String) -> void:
-	if is_instance_valid(view):
-		view.use(cid)
-
-
 ## How long machine `i`'s spend winds up before its blow (MechView3D.fire_wind), nought with no 3D.
 func _fire_wind(i: int, spent: Face) -> float:
 	if spent == null or i < 0 or i >= _mech_3d.size() or _mech_3d[i] == null:
@@ -4347,10 +4337,27 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 			tw.tween_callback(_spotlight.bind(before["views"].get(steps[k + 1]["foe"])))
 			tw.tween_interval(lead)
 	tw.tween_callback(_spotlight.bind(null))
-	for d in deaths:
-		tw.tween_callback(_land_death.bind(d[0], d[1]))
-		tw.tween_interval(Sound.death_span(d[1]))
-	# The round's end: the Giant Sloth's lights burst after the foes' turn (Skirmish._burst_lights).
+	tw.tween_callback(_land_deaths.bind(deaths, _end_enemy_turn.bind(before, then)))
+
+
+## The machines lost this turn, at its end, one after another with nothing over it (Ryan, 9
+## October): each death played out (_land_death) before the next, then `after`. Nothing waits on
+## Jenny's "machine lost" (Ryan, 2 December, the to-do): her line falls in its death's gap and
+## plays over whatever comes next.
+func _land_deaths(deaths: Array, after: Callable) -> void:
+	if deaths.is_empty():
+		after.call()
+		return
+	var span := _land_death(deaths[0][0], deaths[0][1])
+	var tw := create_tween()
+	tw.tween_interval(span)
+	tw.tween_callback(_land_deaths.bind(deaths.slice(1), after))
+
+
+## The enemy's turn played: the Giant Sloth's lights burst as the round ends (Skirmish._burst_lights),
+## the shade lifts, and `then` runs.
+func _end_enemy_turn(before: Dictionary, then: Callable) -> void:
+	var tw := create_tween()
 	if not sk.light_bursts.is_empty():
 		tw.tween_callback(_play_bursts.bind(before))
 		tw.tween_interval(BURST_SPAN)
@@ -4398,20 +4405,20 @@ func _play_bursts(before: Dictionary) -> void:
 ## When the needles a struck machine answers a blow with play in the foes' turn's replay
 ## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow lands on it), in seconds
 ## from the blow's move (`h`, as _land_blow lands it): [[it starts in, it is in, its record, when its
-## bolt lands or -1], ...], the first starting in as the blow lands, the next in a NEEDLE_GAP on, a
-## bolt a STRIKE_GAP past its needle and the next needle a STRIKE_GAP past that, all quicker at a
-## quicker ENEMY PACE. Empty for a blow nothing answered.
+## bolt lands or -1], ...], the first in a NEEDLE_AFTER past the blow's landing, the next in a
+## NEEDLE_GAP on, a bolt a STRIKE_GAP past its needle and the next needle a NEEDLE_AFTER past that,
+## all quicker at a quicker ENEMY PACE. Empty for a blow nothing answered.
 func _answer_plan(seq: int, h: Array) -> Array:
 	var out: Array = []
 	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
 	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[9]))
-	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_IN * pace
+	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_AFTER * pace
 	for r in sk.turn_needles:
 		if int(r["seq"]) != seq:
 			continue
 		var bolt := lands + STRIKE_GAP * pace if int(r.get("left", -1)) >= 0 else -1.0
 		out.append([lands - NEEDLE_IN * pace, lands, r, bolt])
-		lands = bolt + STRIKE_GAP * pace if bolt >= 0.0 else lands + NEEDLE_GAP * pace
+		lands = bolt + NEEDLE_AFTER * pace if bolt >= 0.0 else lands + NEEDLE_GAP * pace
 	return out
 
 
@@ -4553,12 +4560,12 @@ var _drain_debug_at := 0.0
 
 
 ## RIFTGATE_NEEDLE_DEBUG=1: every machine whose model names parts a status leaves it from (the
-## Echidna's bristle) lays a needle in a Sprite every NEEDLE_DEBUG_EVERY seconds, its next bead
-## flaring, the Sprites in turn and each one's needles at their places in turn, and every fourth
-## time fires the bolt from the whole bristle at all of them, to judge the effect running. Nothing
-## in the fight changes.
+## Echidna's bristle) strikes a Sprite every NEEDLE_DEBUG_EVERY seconds and lays a needle in it a
+## NEEDLE_AFTER later, its next bead flaring, the Sprites in turn and each one's needles at their
+## places in turn, and every fourth time fires the bolt from the whole bristle at all of them, to
+## judge the effect running, its beat after the hit with it. Nothing in the fight changes.
 static var NEEDLE_DEBUG := OS.get_environment("RIFTGATE_NEEDLE_DEBUG") == "1"
-const NEEDLE_DEBUG_EVERY := 0.6
+const NEEDLE_DEBUG_EVERY := 1.2
 var _needle_debug_at := 0.0
 var _needle_debug_n := 0
 
@@ -4579,7 +4586,10 @@ func _needle_debug() -> void:
 					_animate_hit(v, BOLT_FLIGHT)
 			else:
 				var target: UnitView = foes[_needle_debug_n % foes.size()]
-				_needle_pin(mi, str(sid), target, floori(_needle_debug_n / float(foes.size())), NEEDLE_IN)
+				_animate_hit(target)
+				var tw := create_tween()
+				tw.tween_interval(NEEDLE_AFTER - NEEDLE_IN)
+				tw.tween_callback(_needle_pin.bind(mi, str(sid), target, floori(_needle_debug_n / float(foes.size())), NEEDLE_IN))
 
 
 ## What the REROLL button says of a drain (Ryan, 15 November: "There should be an effect on the
@@ -4686,11 +4696,12 @@ func _land_blow(h: Array) -> void:
 
 
 ## A machine lost, at the end of the enemy's turn: the wreck shown, its maker's death, and
-## Jenny's "machine lost" in that death's gap (Sound.death_voice_at); the replay waits out
-## Sound.death_span before anything else.
+## Jenny's "machine lost" in that death's gap (Sound.death_voice_at). Returns the seconds its
+## death plays (MechView3D.death_seconds), what the replay waits before anything else; never
+## under the gutter, when the wreck shows.
 var _dying: Dictionary = {}
 
-func _land_death(mv: UnitView, maker: String) -> void:
+func _land_death(mv: UnitView, maker: String) -> float:
 	Sound.play(Sound.struck("kill", maker))
 	Sound.say_after(Sound.death_voice_at(maker), "machine_lost")
 	# The kill's own beat (Ryan's go of 3 November): a machine drawn in 3D has its lit parts gutter
@@ -4705,9 +4716,10 @@ func _land_death(mv: UnitView, maker: String) -> void:
 		tw.tween_callback(func() -> void:
 			mv.dead = true
 			mv.queue_redraw())
-		return
+		return maxf(MechRig.GUTTER, _mech_3d[mi].death_seconds())
 	mv.dead = true
 	mv.queue_redraw()
+	return MechRig.GUTTER
 
 
 ## What the machines' Ablating took as the player's turn ended (15 November) lands together,
