@@ -1457,12 +1457,12 @@
    "design": {
     "fantasy": "Ryan's Gundam homage (11 and 12 October: \"a Gundam-homage walker\"; \"Can't be too on point ... as long as it has a shield, a handheld rifle, and a beam sword - it's a Gundam\"; 14 October: \"it combos, it duels other gundams, it usually SLAUGHTERS all the enemy's trash without breaking a sweat, and its theme is Beam weapons\"; 16 November: \"It needs its own identity\", a homage, not a clone). 18 November: \"the macross unit truly changes forms. Whereas the Gundam changes weapons\". Its designation is his (19 November: \"Apoapsis Flight 78 Partisan Frame\"), the 78 the RX-78's nod, and its name (\"Let's give it Macaque for now, only because I anticipate another less-aggressive walker that would take Capuchin more. If I'm wrong, then it takes it back\"); the line frame was its working label.",
     "niche": "The agile duelist (19 November: \"Its an agile duelist, not a bruiser\"): a flanker that is not the fastest across the map but holds its own once there, the carry, the utility skirmisher. Squishy, its riders its power. Its offhand is the one played around beside the Macross's form, the one played towards (18 November).",
-    "holes": "Every number a placeholder for the numbers pass (squishy: the hull and shield under the Baboon's, its move between the Baboon's and the Stingray's). The Aile Booster runs 1 hot (his of 19 November). Its branches name the booster they upgrade, the Aile Blitzer and the Aile Assaulter, on the die's readout and the codex as on the step's line (his: \"I intended the gundam to change its equipment names for the booster and the offhand\"). Its brief retired with the landing (git keeps docs/briefs/aphelion_line_frame.md); the bible's row holds the kit's reasons."
+    "holes": "Every number a placeholder for the numbers pass (squishy: the hull and shield under the Baboon's; its move the Stingray's, a step up on 3 December so the dash runs at a dash's pace, a machine's pace on the map being its move's: \"The walk looks good, but it looks silly at that speed. I think it can afford a higher move stat, it's a skirmisher so mobility is ok\"; still under the lights' and the Storm Petrel's 6, not the fastest across the map). The Aile Booster runs 1 hot (his of 19 November). Its branches name the booster they upgrade, the Aile Blitzer and the Aile Assaulter, on the die's readout and the codex as on the step's line (his: \"I intended the gundam to change its equipment names for the booster and the offhand\"). Its brief retired with the landing (git keeps docs/briefs/aphelion_line_frame.md); the bible's row holds the kit's reasons."
    },
    "codex": "",
    "hull": 24,
    "shield": 8,
-   "movespeed": 4,
+   "movespeed": 5,
    "heat_max": 14,
    "hardpoints": 4,
    "module_slots": 2,

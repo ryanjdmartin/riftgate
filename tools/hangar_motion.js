@@ -31,6 +31,7 @@ const MOVE_REF_SPEED = 150.0, MOVE_BLEND_IN = 0.25, MOVE_BLEND_OUT = 0.35;
 const ROCK_ACCEL = 200.0, BANK_TURN = 1.2, DRIFT_UNITS = 12.0;
 const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow the turn, its servo
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
+const TAKEOFF_FADE = 0.7, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.12;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls (Ryan, 3 December: "Make it step into the dash")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
 const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_RATE = 4.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
@@ -336,6 +337,7 @@ const mul3 = (a, k) => v3(a.x * k, a.y * k, a.z * k);
 const sub3 = (a, b) => v3(a.x - b.x, a.y - b.y, a.z - b.z);
 const limit3 = (a, n) => { const l = Math.hypot(a.x, a.y, a.z); return l > 0 && n < l ? mul3(a, n / l) : a; };   // Godot's Vector3.limit_length
 const originOf = (m) => new window.THREE.Vector3().setFromMatrixPosition(m);   // where a frame's origin stands (Godot's Transform3D.origin)
+const lerp3 = (a, b, t) => v3(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t));
 
 // An act's keys as a curve (MechRig.curve): [t, v1, v2...] rows, resting at 0 and at the act's
 // end unless a key is authored there; "smooth" a monotone cubic through the keys, so a part
@@ -371,6 +373,11 @@ function onceCurves(g) {
   for (const [name, tr] of Object.entries(g.tracks || {})) out[name] = curve(tr.keys || [], 1, "linear");
   if ((g.body || []).length) out["@body"] = curve(g.body, 1, "linear");
   return out;
+}
+// MechRig._stride: a stride played once over its length (a takeoff, a landing), its light an offset over the gait's glowing parts' rest; null for none.
+function strideOf(s) {
+  if (!s || !(s.length > 0)) return null;
+  return {length: s.length, curves: onceCurves(s), glow: (s.glow || []).length ? curve(s.glow, 1, "linear") : null};
 }
 // MechRig._cycle_curves: the cyclic curves of a gait's tracks and its body.
 function cycleCurves(g) {
@@ -803,6 +810,11 @@ class Rig {
       Object.assign(this.startGait, {from: h.from || 0, to: h.to || 0, handoff: change});
     }
     this.startOffset = 0; this.mainOffset = 0; this.handing = false;
+    // MechRig.use_gait: its takeoff and its landing, and the option it steps round in on the spot
+    this.takeoff = strideOf(this.gait.takeoff); this.landing = strideOf(this.gait.landing);
+    this.off = -1; this.offW = 1; this.landed = 1; this.turnBlend = 0;
+    const turn = this.gaitOptions[this.gait.turn || ""];
+    this.turnGait = turn ? {gait: turn, curves: cycleCurves(turn)} : null;
   }
   random() { this.seed = (this.seed * 1103515245 + 12345) % 2147483648; return this.seed / 2147483648; }
   alive() { return this.acts.length > 0 || Object.keys(this.forms).length > 0 || this.strikes.length > 0 || this.flares.length > 0 || !!this.aimAt || !!this.current || Object.keys(this.servo).length > 0 || Object.keys(this.spinners).length > 0
@@ -1641,28 +1653,46 @@ class Rig {
     this.body.position.y += this.deathLift || 0;
   }
   // One frame of movement (MechRig.drive): speed in model units a second, aim the travel's
-  // bearing against the facing (+ left), turn the facing's turning (+ left), radians.
-  drive(speed, aim, turn, delta) {
+  // bearing against the facing (+ left), turn the facing's turning (+ left), radians; left the
+  // model units still to travel before it stops, when the driver knows them (its landing lands on them).
+  drive(speed, aim, turn, delta, left = Infinity) {
     if (delta <= 0) return;
     const prev = this.speed;
     this.speed = lerp(this.speed, Math.max(0, speed), 1 - Math.exp(-delta / 0.12));
     this.accel = lerp(this.accel, (this.speed - prev) / delta, 1 - Math.exp(-delta / 0.15));
-    const pivot = Math.abs(turn) > PIVOT_MIN ? Math.min(Math.abs(turn) * PIVOT_STEP * Math.max(1, this.gait.stride || 40), PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED)) * (1 - clamp(this.speed / PIVOT_FADE, 0, 1)) : 0;
+    const byTurn = !!this.turnGait && speed <= 0.5;   // standing, a machine with a turn option steps round by it, at its stride
+    const step = (byTurn ? this.turnGait.gait : this.gait).stride || 40;
+    const pivot = Math.abs(turn) > PIVOT_MIN ? Math.min(Math.abs(turn) * PIVOT_STEP * Math.max(1, step), PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED)) * (1 - clamp(this.speed / PIVOT_FADE, 0, 1)) : 0;
     this.moving = speed > 0.5 || pivot > 0;
-    const stood = this.blend < 0.05;   // the gait not yet showing as this frame begins
+    const turning = byTurn && pivot > 0, target = this.moving && !turning ? 1 : 0;
+    const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
+    const plants = this.plantsFeet();
     // MechRig.drive: a walker sets off with its cycle where its feet are nearest where they stand (squareStarts), so it steps off from
     // them rather than out from under them
-    if (stood && this.moving && !this.square && !this.startGait && !this.dead && this.squarePlan("main").length) this.mainOffset = (this.squareStarts.main || 0) * Math.max(1, this.gait.stride || 40) - this.dist;
-    this.blend = moveToward(this.blend, this.moving ? 1 : 0, delta / (this.moving ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
+    if (plants && this.blend < 0.05 && target > 0 && !this.square && !this.startGait && !this.dead && this.squarePlan("main").length) this.mainOffset = (this.squareStarts.main || 0) * Math.max(1, this.gait.stride || 40) - this.dist;
+    this.blend = moveToward(this.blend, target, delta / (target > 0 ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
+    this.turnBlend = moveToward(this.turnBlend || 0, turning ? 1 : 0, delta / (turning ? MOVE_BLEND_IN : TURN_BLEND_OUT));
     // MechRig.drive: the stride counts the travel itself, never the smoothed speed: that trailed the body, so a foot down was
     // dragged along as it pulled away and shoved on as it stopped
     this.dist += (Math.max(0, speed) + pivot) * delta;
     if (this.moving && this.square) this.cutSquare();
-    else if (!this.moving && !this.square && this.blend > 0 && !this.dead) this.squareUp();
+    else if (plants && !this.moving && !this.square && this.blend > 0 && !this.dead) this.squareUp();
     if (speed > 0.5 || this.speed > 0.5) {   // MechRig._travel: rolling since it last stood still
-      if (!(this.travel > 0)) this.setOff(stood);
+      if (!(this.travel > 0)) {   // a pilot on the move has no hands free for an act (MechRig): what it was at goes home as it sets off
+        if (this.current) this.endAct(true);
+        this.setOff(stood); this.off = stood && this.takeoff ? 0 : -1; this.offW = 1; this.landed = 0;
+      }
       this.travel = (this.travel || 0) + this.speed * delta;
-    } else { this.travel = 0; this.handing = false; }
+      if (this.off >= 0) {   // over the travel itself, so a foot the takeoff plants stays planted; a stop before it is through stands it down as the gait's blend goes
+        this.off += Math.max(0, speed) * delta;
+        this.offW = moveToward(this.offW, speed > 0.5 ? 1 : 0, delta / (speed > 0.5 ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
+        if (this.off >= this.takeoff.length || this.offW <= 0) this.off = -1;
+      }
+    } else { this.travel = 0; this.handing = false; this.off = -1; }
+    if (this.landing) {   // its landing over the travel left, never back; a stop with some still to land finishes it where it stands, one with none begun has stood down by the gait's blend
+      if (this.travel > 0 && left < this.landing.length) this.landed = Math.max(this.landed, 1 - Math.max(0, left) / this.landing.length);
+      else if (!(this.travel > 0)) this.landed = this.landed > 0 ? moveToward(this.landed, 1, delta / LANDING_FINISH) : 1;
+    }
     const mv = this.move;
     this.bank = lerp(this.bank, (mv.bank || 0) * clamp(-turn / BANK_TURN, -1, 1) * clamp(this.speed / BANK_SPEED, 0, 1), 1 - Math.exp(-delta / 0.3));
     if (Array.isArray(mv.tilt) && mv.tilt.length >= 2) {
@@ -1677,9 +1707,12 @@ class Rig {
     this.evaluateGait(aim, turn);
     if (this.square) this.squaring(delta);
     else if (this.unsquareT >= 0) this.unsquaring(delta);
-    if (this.moving && !this.square && !this.dead) this.planting(Math.max(0, speed), aim, turn, delta);   // MechRig._planting
+    if (this.moving && plants && !(this.turnBlend > 0) && !this.square && !this.dead) this.planting(Math.max(0, speed), aim, turn, delta);   // MechRig._planting
     else { this.plants = {}; this.pose(); }
   }
+  // MechRig._plants_feet: whether the rig keeps its gait's feet where they stand (planting, squareUp, squareStarts): not for a gait
+  // that takes off or lands, whose own strides plant its feet, keyed to its travel and to the travel left
+  plantsFeet() { return !this.takeoff && !this.landing; }
   // MechRig._square_up: squaring up as it stops (the bible's walker row: a planted foot never slides): a foot down stays where it
   // stands while the body settles over it, and each foot steps back under the machine, in its gait's own order from where its cycle
   // stopped and at its walk's cadence, the first at once; a foot caught off the floor steps first, from where it hangs. A limb's own
@@ -2169,11 +2202,11 @@ class Rig {
     const edge = Math.abs(raw > 0 ? lim[1] : lim[0]);
     return edge > 0 ? edge * Math.tanh(raw / edge) : raw;
   }
-  // MechRig._add_cycles: a gait's tracks and body bob at a weight, each at its own stride's phase (`offset` units on), into the gait's
+  // MechRig._add_cycles: a gait's tracks and body bob at `k`, each at its own stride's phase (`offset` units on), into the gait's
   // pose and `body` (its slide and turn)
-  addCycles(gg, curves, w, offset, body) {
-    if (w <= 0) return;
-    const phase = fposmod((this.dist + offset) / Math.max(1, gg.stride || 40), 1), k = this.blend * w;
+  addCycles(gg, curves, k, offset, body) {
+    if (k <= 0) return;
+    const phase = fposmod((this.dist + offset) / Math.max(1, gg.stride || 40), 1);
     for (const [name, tr] of Object.entries(gg.tracks || {})) {
       if (!this.joints[name] || !curves[name]) continue;
       const v = curveAt(curves[name], fposmod(phase + (tr.phase || 0), 1));
@@ -2191,18 +2224,45 @@ class Rig {
     const addRot = (name, v) => { this.gaitRot[name] = add3(this.gaitRot[name] || v3(), v); };
     // MechRig: off the mark, the stride it changes gait in plays in place of its own
     const st = this.startGait, startW = this.startWeight(), body = [v3(), v3()];
-    if (this.changing()) this.addCycles(st.handoff, st.handoff.curves, 1 - startW, -this.handoffAt, body);
-    else this.addCycles(g, this.gaitCurves, 1 - startW, this.mainOffset || 0, body);
-    if (st && startW > 0) this.addCycles(st.gait, st.curves, startW, this.startOffset || 0, body);
+    if (this.changing()) this.addCycles(st.handoff, st.handoff.curves, b * (1 - startW), -this.handoffAt, body);
+    else this.addCycles(g, this.gaitCurves, b * (1 - startW), this.mainOffset || 0, body);
+    if (st && startW > 0) this.addCycles(st.gait, st.curves, b * startW, this.startOffset || 0, body);
     let slide = body[0], rot = body[1];
-    for (const [name, r] of Object.entries(g.wheels || {})) if (this.joints[name]) addRot(name, v3(-fposmod(this.dist / Math.max(0.1, r) / D2R, 360), 0, 0));
-    // MechRig: steering about each joint's own axis (a knuckle yaws, the Buzzard's nacelles pitch: the eighteenth notes)
-    for (const name of Object.keys(g.steer || {})) if (this.joints[name]) { const a = (this.steerVal[name] || 0) * b, ax = Math.max(0, AXES.indexOf((this.meta[name] || {}).axis || "yaw")); addRot(name, v3(ax === 0 ? a : 0, ax === 1 ? a : 0, ax === 2 ? a : 0)); }
-    for (const [name, k] of Object.entries(g.aim || {})) if (this.joints[name]) addRot(name, v3(0, aim / D2R * k * b, 0));
     for (const [name, h] of Object.entries(g.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), b));
     const bh = g.body_hold || [];
     if (bh.length >= 6) { slide = add3(slide, mul3(v3(bh[0], bh[1], bh[2]), b)); rot = add3(rot, mul3(v3(bh[4], bh[3], bh[5]), b)); }
     if (g.rock) rot.x += g.rock * clamp(this.accel / ROCK_ACCEL, -1, 1);
+    // MechRig._cross_stride: taking off and landing, the stride's pose of the whole machine takes the gait's place, its light too
+    let glow = ((g.glow || {}).k ?? 1) * b;
+    const cross = (s, w, at) => {
+      if (w <= 0) return;
+      const want = {}, wantS = {};
+      for (const [name, c] of Object.entries(s.curves)) {
+        if (name === "@body" || !this.joints[name]) continue;
+        const v = curveAt(c, at);
+        want[name] = v.length >= 3 ? v3(v[0], v[1], v[2]) : v3();
+        if (v.length >= 6) wantS[name] = v3(v[3], v[4], v[5]);
+      }
+      for (const name of new Set([...Object.keys(this.gaitRot), ...Object.keys(want)])) this.gaitRot[name] = lerp3(this.gaitRot[name] || v3(), want[name] || v3(), w);
+      for (const name of new Set([...Object.keys(this.gaitSlide), ...Object.keys(wantS)])) this.gaitSlide[name] = lerp3(this.gaitSlide[name] || v3(), wantS[name] || v3(), w);
+      const bv = s.curves["@body"] ? curveAt(s.curves["@body"], at) : [];
+      slide = lerp3(slide, bv.length >= 6 ? v3(bv[0], bv[1], bv[2]) : v3(), w);
+      rot = lerp3(rot, bv.length >= 6 ? v3(bv[4], bv[3], bv[5]) : v3(), w);   // authored (yaw, pitch, roll)
+      glow = lerp(glow, s.glow ? curveAt(s.glow, at)[0] : 0, w);
+    };
+    if (this.off >= 0) { const at = this.off / this.takeoff.length; cross(this.takeoff, this.offW * (1 - smoothstep(TAKEOFF_FADE, 1, at)), at); }
+    if (this.landing) cross(this.landing, smoothstep(0, LANDING_FADE, this.landed), this.landed);
+    for (const [name, r] of Object.entries(g.wheels || {})) if (this.joints[name]) addRot(name, v3(-fposmod(this.dist / Math.max(0.1, r) / D2R, 360), 0, 0));
+    // MechRig: steering about each joint's own axis (a knuckle yaws, the Buzzard's nacelles pitch: the eighteenth notes)
+    for (const name of Object.keys(g.steer || {})) if (this.joints[name]) { const a = (this.steerVal[name] || 0) * b, ax = Math.max(0, AXES.indexOf((this.meta[name] || {}).axis || "yaw")); addRot(name, v3(ax === 0 ? a : 0, ax === 1 ? a : 0, ax === 2 ? a : 0)); }
+    for (const [name, k] of Object.entries(g.aim || {})) if (this.joints[name]) addRot(name, v3(0, aim / D2R * k * b, 0));
+    // MechRig: stepping round on the spot by its turn option, its own held offsets with it
+    if (this.turnBlend > 0) {
+      const tg = this.turnGait.gait, tb = [slide, rot];
+      this.addCycles(tg, this.turnGait.curves, this.turnBlend, 0, tb);
+      slide = tb[0]; rot = tb[1];
+      for (const [name, h] of Object.entries(tg.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), this.turnBlend));
+    }
     rot.z += this.bank + this.tiltR;
     rot.x += this.tiltP;
     slide.x += this.drift;
@@ -2211,10 +2271,7 @@ class Rig {
       const scroll = ((g.treads || {}).scroll ?? 1) * this.dist / 14;
       for (const [m, base] of this.treadMats) m.map.offset.x = base + fposmod(scroll, 1);
     }
-    if (this.moveGlow.length) {
-      const k = 1 + ((g.glow || {}).k ?? 1) * b;
-      for (const [m, base] of this.moveGlow) this.lightTo(m, base, k);
-    }
+    if (this.moveGlow.length) for (const [m, base] of this.moveGlow) this.lightTo(m, base, 1 + glow);
   }
 }
 
@@ -2381,8 +2438,9 @@ class Route {
       [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, this.rest, REST_TURN_RATE, dt);
       return {speed: 0, aim: 0, turn: this.turnVel};
     }
-    const [here, tan, sp] = this.curve.at(this.t);
+    const [here, tan, sp, along] = this.curve.at(this.t);
     this.here = here;
+    const left = this.curve.arc[this.curve.arc.length - 1] - along;   // the travel still to go (MechRig.drive's left: its landing lands on it)
     const heading = yawOf(tan);
     const slide = clamp(move.slide || 0, 0, 1), strafe = clamp(move.strafe || 0, 0, 1), over = Math.max(0, move.oversteer || 0);
     let rate = lerp(SLIDE_RATE_SNAP, SLIDE_RATE_FULL, slide), want = heading;
@@ -2399,7 +2457,7 @@ class Route {
     if (strafe > 0) { want = lerpAngle(heading, yawOf(dirVec(DIRS[mv[mv.length - 1]])), strafe); rate = lerp(rate, STRAFE_TURN_RATE, strafe); }
     want = setoffAim(this.from, this.t, want, this.setoffTurn);
     [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, want, rate, dt);
-    return {speed: sp, aim: wrapPi(heading - this.facing), turn: this.turnVel};
+    return {speed: sp, aim: wrapPi(heading - this.facing), turn: this.turnVel, left};
   }
   where() { return this.curve && this.here ? this.here : this.pos; }
 }
@@ -2890,7 +2948,7 @@ class Stage {
     else {
       rig.tick(dt, false);
       const d = this.route.advance(dt, this.topSpeed(), rig.move);
-      rig.drive(d.speed, d.aim, d.turn, dt);
+      rig.drive(d.speed, d.aim, d.turn, dt, d.left ?? Infinity);
       const p = this.route.where();
       this.pivot.position.set(p.x, 0, p.z);
       this.pivot.rotation.set(0, this.route.facing, 0);

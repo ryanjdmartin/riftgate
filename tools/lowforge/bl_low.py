@@ -1143,7 +1143,7 @@ class Build:
         return rows
 
     def gait(self, stride=40.0, tracks=None, body=None, body_hold=None, wheels=None, steer=None, aim=None,
-             treads=None, hold=None, glow=None, rock=0.0, ease="smooth", start=None):
+             treads=None, hold=None, glow=None, rock=0.0, ease="smooth", start=None, takeoff=None, landing=None, turn=None):
         """How the machine moves while the map moves it (the joints row, 2 October; MechRig.drive).
         `stride` is the model units one cycle covers. `tracks` maps a joint to cyclic keys
         over a phase of 0 to 1 (the same shapes as an act's keys), or to (keys, phase) with
@@ -1166,9 +1166,26 @@ class Build:
         off at a given moment of that gait's stride (`from`) and plays the stride it changes
         in, keys over its `length` in units, into this gait at `to` (the twenty-second notes:
         a crossfade of the whole machine at once clipped a hoof's step; the twenty-first held
-        it a stride and faded over half a stride more)."""
+        it a stride and faded over half a stride more). `takeoff` and `landing` (Ryan, 3
+        December, of the Macaque's dash: "Make it step into the dash?") are strides of the whole
+        machine played once over a travel, each a dict of "length" (its model units), "tracks"
+        and "body" (keys over 0 to 1 of that travel, the shapes the gait's own take, dense for a
+        foot planted along it) and "glow" ((t, offset) keys over the rest of the gait's glowing
+        parts, as its `k` is): the takeoff from standing over the first of the travel, at rest
+        where it begins, and the landing to stand over the last, at rest where it ends; each
+        takes the place of everything the gait does while it plays (MechRig.TAKEOFF_FADE).
+        `turn` names a gait option (built first) the machine steps round in on the spot, so the
+        gait comes up only as it travels (the twentieth notes: a walker turning on the spot steps
+        round)."""
         out = {"stride": float(stride), "ease": ease, "tracks": {}, "body": [], "wheels": {}, "steer": {}, "aim": {},
                "hold": {}, "treads": {}, "glow": {}, "rock": float(rock)}
+        for name, spec, rest in (("takeoff", takeoff, 0.0), ("landing", landing, 1.0)):
+            if spec is not None:
+                out[name] = self._stride(name, spec, rest, glow)
+        if turn is not None:
+            if turn not in self.gait_options:
+                raise ValueError("the gait of %s turns on the spot by %r, an option not yet built" % (self.name, turn))
+            out["turn"] = str(turn)
         if start is not None:
             out["start"] = {"option": str(start[0]), "below": float(start[1]), "full": float(start[2])}
             if len(start) > 3:
@@ -1207,6 +1224,33 @@ class Build:
             parts = glow.get("parts", [])
             out["glow"] = {"parts": [parts] if isinstance(parts, str) else list(parts), "k": float(glow.get("k", 1.0))}
         self.gait_spec = out
+        return out
+
+    def _stride(self, name, spec, rest, glow):
+        """A takeoff or a landing for the sidecar (gait()), checked: a length of travel, its keys
+        inside the joints' limits, every key at `rest` (0 for a takeoff, 1 for a landing) at rest,
+        where it meets standing (a track that stops short of it is met by the rest there), and every
+        track keyed at the other end, where it meets the gait (MechRig.curve would take it to rest)."""
+        where = "the gait's " + name
+        length = float(spec.get("length", 0.0))
+        if length <= 0.0:
+            raise ValueError("%s of %s: give it a length of travel" % (where, self.name))
+        out = {"length": round(length, 3),
+               "tracks": {jn: {"keys": self._keys(where, keys, jn)} for jn, keys in (spec.get("tracks") or {}).items()},
+               "body": self._keys(where + " body", spec.get("body") or [])}
+        rows = [(jn, r) for jn, tr in out["tracks"].items() for r in tr["keys"]] + [("the body", r) for r in out["body"]]
+        if spec.get("glow"):
+            if not glow:
+                raise ValueError("%s of %s: a light, but the gait lights no parts" % (where, self.name))
+            out["glow"] = [[round(float(t), 4), round(float(v), 3)] for t, v in spec["glow"]]
+            rows += [("its light", r) for r in out["glow"]]
+        for what, r in rows:
+            if abs(r[0] - rest) < 1e-6 and any(abs(v) > 1e-3 for v in r[1:]):
+                raise ValueError("%s of %s: %s is not at rest where it meets standing (%s)" % (where, self.name, what, r))
+        meets = 1.0 - rest
+        for what in {w for w, _r in rows}:
+            if not any(abs(r[0] - meets) < 1e-6 for w, r in rows if w == what):
+                raise ValueError("%s of %s: %s has no key at %g, where it meets the gait" % (where, self.name, what, meets))
         return out
 
     def gait_option(self, name, **kw):

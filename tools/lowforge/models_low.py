@@ -8000,17 +8000,9 @@ MQ_ARMS = {
 }
 MQ_FIST_IN = 8.2      # how far the offhand's fist draws back into its forearm for the rifle
 MQ_RIFLE_OUT = 11.6   # how far its rifle runs out past the wrist, from where it lies inside
-# The arm poses as the shoulder's (pitch, yaw, roll) and the elbow's pitch, each arm's own, solved from
+# An arm's pose is the shoulder's (pitch, yaw, roll) and the elbow's pitch, each arm's own, solved from
 # its rest in the engine's order of turns (MechRig: roll, then pitch, then yaw, each in its parent's
-# axes) for its elbow, its forearm's line and its outer face.
-MQ_R_AIM = (23.5, 0.5, 2.0, -14.8)        # the main gun laid level on the enemy
-MQ_R_PAST = (35.7, 14.5, -0.9, -26.2)     # laid past the shield's edge, across the body a little
-MQ_L_AIM = (24.5, -13.4, -4.6, 41.4)      # the offhand's rifle level beside the main gun
-MQ_L_THRUST = (26.9, 9.1, 0.5, 59.6)      # the offhand's blade thrust forward, out and up
-MQ_L_GUARD = (5.1, -84.7, 16.2, 60.0)     # its forearm level across the body, outer face to the enemy: the kite upright, point down
-MQ_L_LOW = (15.3, 13.8, 4.4, 14.3)        # the blade swept low and out
-MQ_L_CUT_HI = (58.0, 18.8, 16.7, 59.4)    # the blade raised high outside, to cut
-MQ_L_CUT_LO = (36.5, -8.2, -44.2, -8.2)   # and through, low across the front
+# axes) for its elbow, its forearm's line and its outer face (the stances', the kneel's and the dash's).
 # The legs at rest, an A (Ryan, 19 November: "an A-stance, or one foot slightly forward"): the feet
 # wider than the hips, the offhand's foot a little ahead and the main hand's behind and turned out,
 # the knees soft. Each is the hip, the knee, the ankle and the foot's turn (degrees, + to the left).
@@ -8020,33 +8012,38 @@ MQ_LEGS = {
 }
 # The stances it holds through a fight, one an armament, each the form of its slot (Ryan, 2 December,
 # after playing it: "The stance of the shield and rifle are hard to see the current equipped offhand in
-# skirrmish view. I think its idle pose should be altered depending on which one is equipped"): the foot
-# it steps and where that foot lands on the ground (x, y), the body's (dx, dy, dz, yaw, pitch, roll) over
-# its feet, the waist's and the head's (pitch, yaw, roll), and each arm's pose as MQ_R_AIM's, solved for
-# the stance's waist and body.
+# skirrmish view. I think its idle pose should be altered depending on which one is equipped"): the feet
+# it steps, one and then the next, and where each lands on the ground (x, y), the body's (dx, dy, dz, yaw,
+# pitch, roll) over its feet, the waist's and the head's (pitch, yaw, roll), and each arm's pose (an arm's
+# pose above), solved for the stance's waist and body.
 MQ_STANCES = {
     # "Rifle: Both arms extended, aimed, right foot back, torso leaned slightly back": the main gun and
     # the rifle laid level on the enemy at the arms' full reach, the elbows as straight as they go, the
     # torso turned a little to the right behind them and the head level over the sights.
-    "offhand_rifle": {"step": ("r", (10.4, -15.5)), "body": (0.0, -2.5, -2.0, 0.0, 0.0, 0.0), "waist": (7.0, -6.0, 0.0), "head": (-6.0, 6.0, 0.0),
+    "offhand_rifle": {"steps": [("r", (10.4, -15.5))], "body": (0.0, -2.5, -2.0, 0.0, 0.0, 0.0), "waist": (7.0, -6.0, 0.0), "head": (-6.0, 6.0, 0.0),
                       "r": (63.3, 4.2, 5.6, -60.0), "l": (71.1, 4.3, -15.1, -15.0)},
     # "Sword: Left foot and arm back, sword pointed rear and down, main hand raised in a slightly defensive
-    # posture in front of it, torso leaned forward": the torso turned to the left so the offhand's
-    # shoulder goes back over its foot, the blade trailing low behind and out from the leg, the main
-    # hand's forearm up before the chest, its fist at the chin, the head on the enemy.
-    "offhand_sword": {"step": ("l", (-10.4, -15.0)), "body": (0.0, -3.0, -3.0, 0.0, -3.0, 0.0), "waist": (-12.0, 18.0, 0.0), "head": (10.0, -18.0, 0.0),
-                      "r": (49.6, 29.1, 26.0, 23.0), "l": (-38.6, -1.9, 15.4, -15.0)},
+    # posture in front of it, torso leaned forward", its feet a sprinter's set to dash (3 December: "The
+    # sword idle needs its feet separated more: right foot more forward and left foot farther back, more
+    # like a sprinter getting ready to dash. The guarding hand doesn't have to be so close or so
+    # vertical"): the right foot stepped well ahead under a bent knee and the left far back on a long
+    # leg, low over them with the weight forward, the torso turned to the left so the offhand's shoulder
+    # goes back over its foot, the blade trailing low behind and out from the leg, the main hand's
+    # forearm held out before the chest and leaning forward, its fist well clear of the chin, the head on
+    # the enemy.
+    "offhand_sword": {"steps": [("r", (8.5, 11.0)), ("l", (-9.0, -25.0))], "body": (0.0, -7.0, -10.0, 0.0, -8.0, 0.0), "waist": (-16.0, 18.0, 0.0),
+                      "head": (15.0, -18.0, 0.0), "r": (64.0, -19.5, 44.4, -8.5), "l": (-29.8, -3.1, 14.0, -15.0)},
     # "Shield: Right foot back, almost crouching in a lunge, shield presented forward, main hand aimed
     # beside it but tucked in tight": low over the front knee, the torso turned to the right behind the
     # kite, which stands out before the offhand's shoulder facing the enemy, the main gun laid forward and
     # across toward its right edge from an elbow at the ribs, the head up over it.
-    "offhand_shield": {"step": ("r", (10.4, -27.0)), "body": (0.0, -6.0, -14.0, 0.0, -5.0, 0.0), "waist": (-4.0, -15.0, 0.0), "head": (9.0, 15.0, 0.0),
+    "offhand_shield": {"steps": [("r", (10.4, -27.0))], "body": (0.0, -6.0, -14.0, 0.0, -5.0, 0.0), "waist": (-4.0, -15.0, 0.0), "head": (9.0, 15.0, 0.0),
                        "r": (55.1, 37.2, 9.5, -42.1), "l": (-45.0, -57.5, 20.7, 110.5)},
 }
 # Its death, a knee taken (Ryan, 2 December: "I think it should take a knee, head and torso bowed, main hand
 # fist pushed down into the ground"), by the knee that goes down: the body's (dx, dy, dz, yaw, pitch, roll),
 # the leg kneeling's and the leg planted ahead's (hip pitch, yaw and roll, knee, ankle pitch and roll), the
-# waist's and the head's (pitch, yaw, roll) and the main hand's pose as MQ_R_AIM's. Its arms are short beside
+# waist's and the head's (pitch, yaw, roll) and the main hand's pose (an arm's pose above). Its arms are short beside
 # its legs, so its fist reaches the floor only with the torso bowed over until it lies level. Each set is
 # fitted (the legs' bends at rest differ, so the two apart) to bring the knee, the toe behind and the foot
 # ahead to the floor together and the fist to within a unit or two of it, which the fall's last tip sets
@@ -8065,7 +8062,24 @@ MQ_STANCE_TURN = 1.6   # seconds a stance takes to turn in, and to turn back out
 # one before putting out the next").
 MQ_STANCE_BODY = (0.5, 0.8)    # the body, the legs, the arms, the waist and the head
 MQ_STANCE_STEP = (0.56, 0.76)  # the stepping foot off the ground
+MQ_STANCE_STEPS = ((0.52, 0.64), (0.66, 0.78))   # two feet stepping, one and then the other (the sword's)
 MQ_STANCE_ARMS = (0.78, 1.0)   # the armament: the rifle run out, the blade or the kite of light lit
+# Its dash, the gait it moves by (Ryan, 2 December, of its movement: "a bit more of an aggressive stance,
+# feet a bit more off the ground (toes can skim it)"): the body's (dx, dy, dz, yaw, pitch, roll), each leg's
+# (hip pitch, yaw and roll, knee, ankle pitch and roll), the waist's and the head's (pitch, yaw, roll) and
+# each arm's pose (an arm's pose above). Low and leaning hard into its travel, the offhand's knee carried high
+# and forward and the other leg trailing out behind, both heels up and the toes pointed, the one behind
+# just clear of the floor; the main gun laid on what is ahead and the offhand up before it at the ready,
+# its forearm forward.
+MQ_DASH = {"body": (0.0, -8.0, -2.68, 0.0, -20.0, 0.0), "l": (70.0, 0.0, 0.0, -70.0, -10.0, 0.0), "r": (-20.0, 0.0, 0.0, -10.0, -20.0, 0.0),
+           "waist": (-8.0, 0.0, 0.0), "head": (14.0, 0.0, 0.0), "arm_r": (50.8, -5.3, 3.2, -9.1), "arm_l": (41.2, -33.5, 37.4, 54.4)}
+# Its takeoff into the dash and its landing out of it (Ryan, 3 December: "Can we work on its takeoff and
+# landing? Make it step into the dash?"), strides of the whole machine over so many model units of its
+# travel (MechRig.TAKEOFF_FADE; _mq_takeoff, _mq_landing). A hex on the map is about sixty of its units
+# (its widest drawn at a medium's fit), so a move of one holds both with a breath of dash between.
+MQ_TAKEOFF = 30.0
+MQ_LANDING = 30.0
+MQ_TOE = 15.1   # the front edge of its toe cap ahead of the ankle, the edge a foot rolls on as its heel lifts (_mq_stride)
 
 
 def _mq_cs(w, h, c):
@@ -8198,6 +8212,12 @@ def _mq_offhand(b):
 MQ_KNEE = (4.6, 12.6, 2.8, 14.0)   # the knee's drum, its radius and length, and the hub at each end of it, its radius and length
 MQ_KNEE_NECK = 0.15                # the share of the thigh, up from the knee, it draws in over to meet the drum
 MQ_KNEE_POINT = (4.6, 2.4, 11.0, 18.0, 2.0)   # the knee's spike: its root forward of and above the knee, its length, its lean forward of upright and its root's half-width
+# Its boosters burn as plumes, Aphelion's way (the bible's booster row; Ryan, 3 November: "I would apply it to
+# all Aphelion boosters as a rule"), each its reach and its breadth at the mouth, well past its nozzle's
+# (Ryan, 2 December, of its movement: "bigger booster flares from back and ankles"): the pack's pair, and
+# the calves' low on its legs. Full as the boosters burn at eight rests over their own, as they do on
+# the move and in the dash.
+MQ_PLUME = {"pack": (44.0, 12.0), "calf": (32.0, 9.0)}
 
 
 def _mq_leg(b, side):
@@ -8205,7 +8225,7 @@ def _mq_leg(b, side):
     turned as the stance has it, a shin with a red blade down its front, a knee guard with a red spike
     standing up off it, a slim thigh to a dark hip, and a booster on the calf, its nozzle down and back
     at about 45 degrees under a cowl (Ryan, 19 November: "tilted downwards at more of a 45, without the
-    block behind and more of a cowl on top"). The knee is a dark drum standing out past the thigh and
+    block behind and more of a cowl on top"), burning as a plume (MQ_PLUME). The knee is a dark drum standing out past the thigh and
     the shin either side, a hub at each end, and the thigh draws in to it over its last few units, so
     the bent knee shows the drum rather than the thigh's corners through it; the spike rides the shin,
     leaning a little forward of upright off the guard, clear of the thigh at rest and further out as
@@ -8242,6 +8262,7 @@ def _mq_leg(b, side):
             p0 = c0 + Vector((0.0, -4.2, 1.4))
             p1 = p0 + d * 4.8
             _tube(b, tuple(p0), tuple(p1), 2.5, 1.9, 8, "steel.dark", "calf_booster", floor_material="amber.exhaust", floor_depth=3.2, phase=math.pi / 8)
+            b.plume("calf_booster_floor", tuple(p1 - d * 0.6), tuple(d), reach=MQ_PLUME["calf"][0], breadth=MQ_PLUME["calf"][1])   # its flare (MQ_PLUME)
             arch = lambda at, r: [tuple(at + x * (r * math.cos(math.radians(a))) + top * (r * math.sin(math.radians(a)))) for a in (-10.0, 25.0, 60.0, 90.0, 120.0, 155.0, 190.0)]
             r0, r1 = p0 + d * -0.6, p0 + d * 3.6
             rings = [arch(r0, 3.5) + list(reversed(arch(r0, 2.8))), arch(r1, 3.2) + list(reversed(arch(r1, 2.7)))]
@@ -8250,7 +8271,7 @@ def _mq_leg(b, side):
                 k = len(b.objects)
                 b.loft([(ay - 7.0, rect(cx, 7.0, 0.0, 4.2)), (ay - 2.0, rect(cx, 8.4, 0.0, 6.6)), (ay + 6.5, rect(cx, 8.4, 0.0, 5.4)), (ay + 14.5, rect(cx, 6.4, 0.0, 2.6))],
                        "steel.plate", "foot")
-                b.box(cx - 3.5, cx + 3.5, ay + 11.1, ay + 15.1, 0.0, 3.0, "steel.dark", "toe_cap")
+                b.box(cx - 3.5, cx + 3.5, ay + MQ_TOE - 4.0, ay + MQ_TOE, 0.0, 3.0, "steel.dark", "toe_cap")
                 b.box(cx - 3.8, cx + 3.8, ay - 7.7, ay - 4.5, 0.0, 3.6, "steel.dark", "heel")
                 pivot = Matrix.Translation((cx, ay, 0.0)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Translation((-cx, -ay, 0.0))
                 for ob in b.objects[k:]:
@@ -8272,8 +8293,9 @@ def macaque(b):
     and seen only while lit. Four placeholder mounts: the main hand (hp_1), a slim gun on each
     shoulder on its own elevation (hp_2, hp_3) and a small pod on the right side of the helm (hp_4).
     The pack dashes along the ground on two boosters aft, two pairs of wings swept back flat over them
-    ("it's a dash, not a hover"), the calves' boosters down and back: it moves so, skimming on its
-    feet, a walk beside it as a gait option to compare."""
+    ("it's a dash, not a hover"), the calves' boosters down and back, each burning as a plume: it moves
+    so, low and leaning into its travel with its feet clear of the ground (MQ_DASH), a walk beside it
+    as a gait option to compare."""
     legs = {side: _mq_leg(b, side) for side in ("l", "r")}
     # The pelvis: the dark frame, a small plate with a red line down it in front, a tasset over
     # each hip, a plate behind, a belt.
@@ -8350,6 +8372,7 @@ def macaque(b):
         _tube(b, (s * 3.4, -10.5, 72.5), (s * 3.4, -18.6, 72.5), 2.8, 2.1, 8, "steel.dark", "booster", floor_material="amber.exhaust", floor_depth=5.0,
               phase=math.pi / 8)
         _tube(b, (s * 3.4, -18.2, 72.5), (s * 3.4, -19.0, 72.5), 3.2, 2.1, 8, "amber.engine", "booster_rim", floor=False, phase=math.pi / 8)
+        b.plume("booster_floor", (s * 3.4, -18.0, 72.5), (0.0, -1.0, 0.0), reach=MQ_PLUME["pack"][0], breadth=MQ_PLUME["pack"][1])   # its flare (MQ_PLUME)
         for jn, z_root, tip, chord_root, chord_tip, label in (("wing_" + side, 76.0, (16.5, -20.5, 78.0), 9.0, 4.6, "pack_wing"),
                                                               ("vane_" + side, 68.5, (14.5, -18.5, 65.0), 7.5, 3.8, "pack_vane")):
             root = (s * 5.2, -7.4 - chord_root / 2.0, z_root)
@@ -8371,6 +8394,182 @@ def _mq_smooth(keys, hz=30.0):
     return [(row[0], tuple(row[1:])) for row in _dense([(t,) + tuple(v) for t, v in keys], hz)]
 
 
+def _mq_curve(keys, u, ends=(None, None)):
+    """Keys (u, values) at `u`: a monotone cubic through them, as MechRig.curve's "smooth" runs (a
+    part keeps its speed through a key on its way and stops only where it turns, never past one),
+    still at its ends unless `ends` gives its rate there (values a unit of u), held beyond them."""
+    if u <= keys[0][0]:
+        return tuple(keys[0][1])
+    if u >= keys[-1][0]:
+        return tuple(keys[-1][1])
+    def rate(j):
+        if j in (0, len(keys) - 1):
+            given = ends[0 if j == 0 else 1]
+            return tuple(given) if given is not None else (0.0,) * len(keys[j][1])
+        (ua, pa), (ub, pb), (uc, pc) = keys[j - 1], keys[j], keys[j + 1]
+        out = []
+        for x, y, z in zip(pa, pb, pc):
+            d0, d1 = (y - x) / (ub - ua), (z - y) / (uc - ub)
+            out.append(0.0 if d0 * d1 <= 0.0 else 2.0 / (1.0 / d0 + 1.0 / d1))
+        return tuple(out)
+    i = max(j for j in range(len(keys) - 1) if keys[j][0] <= u)
+    (u0, a), (u1, c) = keys[i], keys[i + 1]
+    h, t = u1 - u0, (u - u0) / (u1 - u0)
+    h00, h10, h01, h11 = 2 * t ** 3 - 3 * t ** 2 + 1, t ** 3 - 2 * t ** 2 + t, 3 * t ** 2 - 2 * t ** 3, t ** 3 - t ** 2
+    return tuple(h00 * x + h10 * h * m0 + h01 * y + h11 * h * m1 for x, y, m0, m1 in zip(a, c, rate(i), rate(i + 1)))
+
+
+def _mq_stride(limbs, length, body, legs, n=90):
+    """The legs and the body of a takeoff or a landing (b.gait's), over `length` model units of travel
+    sampled n + 1 times at u = 0 to 1. `body` is its keys as (u, (dx, dy, dz, yaw, pitch, roll)), smooth
+    between them (_mq_curve); the travel runs along y under them, and the keys returned are the body's
+    own (the rig carries the machine along). `legs` maps a side to its phases in order, each (u0, u1,
+    kind, ...) and together covering 0 to 1: ("ground", (x, y)) planted on a point of the floor (whose
+    frame is the body's at rest where the stride starts, so the travel runs under it), ("step", (x, y),
+    lift) stepping along the floor from where it stood to that point, the foot `lift` up at the middle,
+    ("toe", (x, y), a, b) rolling on its toe (MQ_TOE) where the foot lies flat on that point, pitched
+    from a degrees toe down to b (a heel lifting off gathers speed into the swing, one coming down
+    slows onto the floor), or ("pose", keys) off the floor, its joints (hip pitch, yaw and roll, the
+    knee's pitch, the ankle's pitch and roll) through `keys` ((w, q) over the phase, smooth between
+    them), q "ik" at an end where it leaves the floor or meets it (a phase on the floor beside it): the
+    foot leaves and lands moving as the floor does under it, so it never skids. A foot on the floor
+    points the way the body faces (_leg_ik6, the engine's own sums, so a planted foot stays planted).
+    Returns ({joint: keys}, body keys), dense, for ease "linear"."""
+    fold = {s: 1.0 if _limb_angles(l, (l["at"][2][1], l["at"][2][2] + 3.0), 0.0)[1] > 0.0 else -1.0 for s, l in limbs.items()}
+    prev = {s: [0.0] * 6 for s in limbs}
+    held = {}   # (side, phase index) -> its pose keys with "ik" resolved, and the rates at its ends
+    tracks = {l[j]: [] for l in limbs.values() for j in ("hip", "knee", "ankle")}
+    out = []
+    def placed(u):
+        p = _mq_curve(body, u)
+        return p, (p[0], p[1] + u * length, p[2], p[3], p[4], p[5])
+    def stood(side, k):
+        """Where the foot stands on the floor as its phase k begins: its rest, or where the phase
+        before left it; off the floor after a pose."""
+        if k == 0:
+            return tuple(limbs[side]["at"][2][:2])
+        before = legs[side][k - 1]
+        if before[2] == "pose":
+            raise ValueError("a leg's phase after a pose starts off the floor: give the pose an \"ik\" end and a phase on the floor")
+        return before[3]
+    def floored(side, k, u, seed):
+        """The leg's angles at `u` in its phase k, on the floor."""
+        ph, l = legs[side][k], limbs[side]
+        u0, u1, kind = ph[:3]
+        w = 0.0 if u1 <= u0 else min(1.0, max(0.0, (u - u0) / (u1 - u0)))
+        bw = placed(u)[1]
+        z = l["at"][2][2]
+        if kind == "ground":
+            return _leg_ik6(l["at"], (ph[3][0], ph[3][1], z), bw[3], bw, seed, fold[side])
+        if kind == "step":
+            (x0, y0), (x1, y1), s = stood(side, k), ph[3], w * w * (3.0 - 2.0 * w)
+            return _leg_ik6(l["at"], (x0 + (x1 - x0) * s, y0 + (y1 - y0) * s, z + ph[4] * math.sin(math.pi * w)), bw[3], bw, seed, fold[side])
+        if kind == "toe":
+            tilt = ph[4] + (ph[5] - ph[4]) * (w * w if ph[5] > ph[4] else 1.0 - (1.0 - w) ** 2)
+            f, c, s = (-math.sin(math.radians(bw[3])), math.cos(math.radians(bw[3]))), math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+            ahead, up = MQ_TOE * (1.0 - c) + z * s, MQ_TOE * s + z * c   # the ankle from where it lies flat, the toe's edge held on the floor
+            return _leg_ik6(l["at"], (ph[3][0] + f[0] * ahead, ph[3][1] + f[1] * ahead, up), bw[3], bw, seed, fold[side], tilt)
+        raise ValueError("a leg's phase on the floor is ground, step or toe, not %r" % kind)
+    def rate(side, k, u, q, du):
+        """The rate of the leg's angles a unit of u in its phase k on the floor, from `q` at u to u + du."""
+        return tuple((b - a) / du for a, b in zip(q, floored(side, k, u + du, q)))
+    for i in range(n + 1):
+        u = i / float(n)
+        p, pw = placed(u)
+        for side, l in limbs.items():
+            phases = legs[side]
+            k = next(j for j, ph in enumerate(phases) if ph[0] <= u <= ph[1] + 1e-9)
+            u0, u1, kind = phases[k][:3]
+            if kind != "pose":
+                q = floored(side, k, u, prev[side])
+            else:
+                if (side, k) not in held:
+                    keys, ends = [], [None, None]
+                    for kw, kq in phases[k][3]:
+                        if kq == "ik" and kw <= 0.0:
+                            if k == 0 or phases[k - 1][2] == "pose":
+                                raise ValueError("a leg's pose leaves the floor only where a phase on the floor comes before it")
+                            kq = floored(side, k - 1, u0, prev[side])
+                            ends[0] = tuple(r * (u1 - u0) for r in rate(side, k - 1, u0, kq, -1e-3))
+                        elif kq == "ik":
+                            if k + 1 >= len(phases) or phases[k + 1][2] == "pose":
+                                raise ValueError("a leg's pose meets the floor only where a phase on the floor follows it")
+                            kq = floored(side, k + 1, u1, list(keys[-1][1]) if keys else prev[side])
+                            ends[1] = tuple(r * (u1 - u0) for r in rate(side, k + 1, u1, kq, 1e-3))
+                        keys.append((kw, tuple(kq)))
+                    held[(side, k)] = (keys, tuple(ends))
+                w = 0.0 if u1 <= u0 else min(1.0, max(0.0, (u - u0) / (u1 - u0)))
+                q = list(_mq_curve(held[(side, k)][0], w, held[(side, k)][1]))
+            prev[side] = list(q)
+            tracks[l["hip"]].append((round(u, 4), round(q[0], 3), round(q[1], 3), round(q[2], 3)))
+            tracks[l["knee"]].append((round(u, 4), round(q[3], 3)))
+            tracks[l["ankle"]].append((round(u, 4), round(q[4], 3), 0.0, round(q[5], 3)))
+        out.append((round(u, 4),) + tuple(round(v, 3) for v in p))
+    return tracks, out
+
+
+def _mq_takeoff(limbs):
+    """The Macaque's step into its dash (b.gait's takeoff, over MQ_TAKEOFF of its travel; Ryan, 3
+    December: "Make it step into the dash?"): the right foot, the one behind, steps out ahead as the
+    weight goes over the left and the lean begins, the torso turning against the step; the left pushes
+    off behind and its knee drives up and forward into the dash's as the body passes over the right
+    foot and drops onto its boosters, the arms and the head coming round to the dash; the right pushes
+    off last and trails out behind, the wings flung open past their spread and settling, the boosters
+    lighting as the left foot leaves and flaring as the right does."""
+    L, D = MQ_TAKEOFF, MQ_DASH
+    s = lambda d: round(d / L, 4)     # a share of its travel
+    (lx, ly), (rx, ry) = limbs["l"]["at"][2][:2], limbs["r"]["at"][2][:2]
+    zero = (0.0,) * 6
+    body = [(0.0, zero), (s(5), (-1.8, 0.0, -1.0, 0.0, -4.0, -1.5)), (s(10), (-0.8, 0.0, -3.5, 0.0, -9.0, -0.5)),
+            (s(16), (1.0, -2.0, -5.5, 0.0, -14.0, 1.0)), (s(22), (0.5, -5.0, -4.5, 0.0, -18.0, 0.5)), (1.0, D["body"])]
+    legs = {"r": [(0.0, s(9), "step", (rx, 14.0), 6.0), (s(9), s(16), "ground", (rx, 14.0)), (s(16), s(21), "toe", (rx, 14.0), 0.0, 35.0),
+                  (s(21), 1.0, "pose", [(0.0, "ik"), (0.4, (8.0, 0.0, 0.0, -72.0, -22.0, 0.0)), (1.0, D["r"])])],
+            "l": [(0.0, s(9), "ground", (lx, ly)), (s(9), s(13), "toe", (lx, ly), 0.0, 35.0),
+                  (s(13), 1.0, "pose", [(0.0, "ik"), (0.5, (50.0, 0.0, 0.0, -95.0, 5.0, 0.0)), (0.85, D["l"]), (1.0, D["l"])])]}
+    tracks, body_keys = _mq_stride(limbs, L, body, legs)
+    for side in ("r", "l"):
+        a = D["arm_" + side]
+        tracks["shoulder_" + side] = _dense([(0.0, 0.0, 0.0, 0.0), (s(4), 0.0, 0.0, 0.0), (s(24),) + tuple(a[:3]), (1.0,) + tuple(a[:3])], 60.0)
+        tracks["elbow_" + side] = _dense([(0.0, 0.0), (s(4), 0.0), (s(24), a[3]), (1.0, a[3])], 60.0)
+    tracks["waist"] = _dense([(0.0, 0.0, 0.0, 0.0), (s(10), -4.0, -8.0, 0.0), (s(24),) + tuple(D["waist"]), (1.0,) + tuple(D["waist"])], 60.0)
+    tracks["head"] = _dense([(0.0, 0.0, 0.0, 0.0), (s(10), 6.0, 0.0, 0.0), (s(16), 10.0, 0.0, 0.0), (s(22), 13.0, 0.0, 0.0), (1.0,) + tuple(D["head"])], 60.0)
+    for side, sgn in (("l", 1.0), ("r", -1.0)):
+        tracks["wing_" + side] = _dense([(0.0, 0.0), (s(13), 0.0), (s(20), sgn * 28.0), (s(26), sgn * 22.0), (1.0, sgn * 22.0)], 60.0)
+        tracks["vane_" + side] = _dense([(0.0, 0.0), (s(14), 0.0), (s(21), sgn * 24.0), (s(27), sgn * 18.0), (1.0, sgn * 18.0)], 60.0)
+    glow = _dense([(0.0, 0.0), (s(12), 0.0), (s(18), 7.0), (s(23), 16.0), (s(26), 14.0), (1.0, 10.0)], 60.0)
+    return {"length": L, "tracks": tracks, "body": body_keys, "glow": glow}
+
+
+def _mq_landing(limbs):
+    """The Macaque's landing out of its dash (b.gait's landing, over the last MQ_LANDING of its travel;
+    Ryan, 3 December): the wings thrown wide as air brakes and the boosters burning hard against its
+    travel, the body coming up out of the lean; the left foot, the one carried ahead, reaches down and
+    plants, and the body rides over it, sinking onto it; the right swings through, tucked, and plants
+    beside it as the body rocks back and settles over both feet, the arms, the head and the wings
+    coming home."""
+    L, D = MQ_LANDING, MQ_DASH
+    (lx, ly), (rx, ry) = limbs["l"]["at"][2][:2], limbs["r"]["at"][2][:2]
+    zero = (0.0,) * 6
+    body = [(0.0, D["body"]), (0.2, (0.0, -7.5, -3.0, 0.0, -18.0, 0.0)), (0.36, (0.0, -6.0, -5.5, 0.0, -12.0, 0.0)),
+            (0.52, (-0.8, -3.0, -6.0, 0.0, -5.0, -0.8)), (0.76, (0.6, -1.0, -3.5, 0.0, 3.0, 0.6)), (0.9, (0.2, -0.2, -0.8, 0.0, 1.0, 0.2)), (1.0, zero)]
+    legs = {"l": [(0.0, 0.3, "pose", [(0.0, D["l"]), (1.0, "ik")]), (0.3, 0.42, "toe", (lx, ly + L), 25.0, 0.0),
+                  (0.42, 1.0, "ground", (lx, ly + L))],
+            "r": [(0.0, 0.68, "pose", [(0.0, D["r"]), (0.45, (15.0, 0.0, 0.0, -85.0, 35.0, 0.0)), (1.0, "ik")]), (0.68, 0.78, "toe", (rx, ry + L), 20.0, 0.0),
+                  (0.78, 1.0, "ground", (rx, ry + L))]}
+    tracks, body_keys = _mq_stride(limbs, L, body, legs)
+    for side in ("r", "l"):
+        a = D["arm_" + side]
+        tracks["shoulder_" + side] = _dense([(0.0,) + tuple(a[:3]), (0.3,) + tuple(a[:3]), (0.88, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)], 60.0)
+        tracks["elbow_" + side] = _dense([(0.0, a[3]), (0.3, a[3]), (0.88, 0.0), (1.0, 0.0)], 60.0)
+    tracks["waist"] = _dense([(0.0,) + tuple(D["waist"]), (0.4, -4.0, 6.0, 0.0), (0.85, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)], 60.0)
+    tracks["head"] = _dense([(0.0,) + tuple(D["head"]), (0.3, 12.0, 0.0, 0.0), (0.8, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)], 60.0)
+    for side, sgn in (("l", 1.0), ("r", -1.0)):
+        tracks["wing_" + side] = _dense([(0.0, sgn * 22.0), (0.2, sgn * 30.0), (0.7, 0.0), (1.0, 0.0)], 60.0)
+        tracks["vane_" + side] = _dense([(0.0, sgn * 18.0), (0.22, sgn * 26.0), (0.7, 0.0), (1.0, 0.0)], 60.0)
+    glow = _dense([(0.0, 10.0), (0.12, 14.0), (0.4, 2.0), (0.6, 0.0), (1.0, 0.0)], 60.0)
+    return {"length": L, "tracks": tracks, "body": body_keys, "glow": glow}
+
+
 def _mq_stance(b, name, limbs, more, glow, releases):
     """One of the Macaque's stances (MQ_STANCES) as its form, turned in over MQ_STANCE_TURN and back out
     the same way. Nothing moves in the turn's first half; then the body comes into the stance (the
@@ -8387,14 +8586,18 @@ def _mq_stance(b, name, limbs, more, glow, releases):
     D = MQ_STANCE_TURN
     at = lambda u: round(u * D, 3)
     zero = (0.0,) * 6
-    foot, (fx, fy) = st["step"]
     end = st["body"]
-    side = 1.0 if foot == "r" else -1.0   # the stepping foot's side: the weight goes over the other
-    over = (-side * 2.0, end[1] * 0.5, end[2] * 0.5, 0.0, end[4] * 0.5, -side * 1.5)
     b0, b1 = MQ_STANCE_BODY
-    s0, s1 = MQ_STANCE_STEP
-    keys = [(0.0, zero), (at(b0), zero), (at(s0), over), (at(b1), end), (D, end)]
-    tracks, body = _footwork(limbs, _mq_smooth(keys), [(foot, at(s0), at(s1), ("world", fx, fy), 4.0)], until=D)
+    windows = [MQ_STANCE_STEP] if len(st["steps"]) == 1 else MQ_STANCE_STEPS[:len(st["steps"])]
+    assert len(windows) == len(st["steps"]), name + ": two steps at most"
+    # Each step lifts with the weight over the other foot, the body that much further into the stance.
+    keys, steps = [(0.0, zero), (at(b0), zero)], []
+    for i, ((foot, (fx, fy)), (s0, s1)) in enumerate(zip(st["steps"], windows)):
+        side, f = (1.0 if foot == "r" else -1.0), (i + 1.0) / (len(windows) + 1.0)
+        keys.append((at(s0), (-side * 2.0, end[1] * f, end[2] * f, 0.0, end[4] * f, -side * 1.5)))
+        steps.append((foot, at(s0), at(s1), ("world", fx, fy), 4.0))
+    keys += [(at(b1), end), (D, end)]
+    tracks, body = _footwork(limbs, _mq_smooth(keys), steps, until=D)
     ramp = lambda pose: [(at(b0),) + (0.0,) * len(pose), (at(b1),) + tuple(pose)]
     for s in ("r", "l"):
         tracks["shoulder_" + s] = ramp(st[s][:3])
@@ -8414,9 +8617,8 @@ def _mq_over(limbs, name, body, until):
     own angles, axis by axis as the engine adds an act's to a form's, so the feet stay where they stand;
     the body keys are the act's own, over the form's. Dense at 30 a second, for ease "linear"."""
     st = MQ_STANCES[name]
-    foot, (fx, fy) = st["step"]
     base = st["body"]
-    there = [(foot, -1.0, -0.5, ("world", fx, fy), 0.0)]   # stepped before the act starts: where the stance set it
+    there = [(foot, -1.0, -0.5, ("world", fx, fy), 0.0) for foot, (fx, fy) in st["steps"]]   # stepped before the act starts: where the stance set them
     held, _ = _footwork(limbs, [(0.0, base)], there, 0.0)
     tracks, full = _footwork(limbs, [(t, tuple(a + c for a, c in zip(base, off))) for t, off in body], there, until)
     out = {jn: [(row[0],) + tuple(round(v - h, 3) for v, h in zip(row[1:], held[jn][0][1:])) for row in rows] for jn, rows in tracks.items()}
@@ -8494,23 +8696,22 @@ def _mq_stance_acts(b, name, limbs):
 
 
 def _macaque_motion(b, legs):
-    """The Macaque's acts, its gait, its weight and its death (macaque above). Its idle is the
-    offhand's cycle Ryan asked for (16 November: "It cycles through weapon combinations as it idles
-    and as it fights"; 19 November, the offhand alone swapping), each from rest and back: the rifle
-    run out beside the main gun, both laid on the enemy; the blade lit and a cut; the kite of light
-    up in a guard with the main gun laid past its edge; with the dash it is built for, a look round
-    and its weight shifting over its feet. Its motion runs smoother and less stiff than the walkers'
+    """The Macaque's acts, its gait, its weight and its death (macaque above). In a fight it holds the
+    stance of its offhand's armament and plays the stance's own acts (_mq_stance_acts). Off the field
+    (the map, the hangar) nothing is up, so its armaments stay stowed (Ryan, 3 December, of the
+    stances: "they all stay retracted on the map (meaning we don't need to account for them in run
+    animation)"), and its idle is the dash it is built for, a look round and its weight shifting over
+    its feet. Its motion runs smoother and less stiff than the walkers'
     (Ryan, 19 November: "a hint of mecha ... smoother, less stiff, more organic"): the head leads,
     the torso follows on the waist and the arms after it, each carrying a little past its mark and
     settling, the weight shifting onto the front foot as it commits. A pose is the shoulder's (pitch,
-    yaw, roll) and the elbow's pitch, each arm's own (MQ_R_*, MQ_L_*)."""
+    yaw, roll) and the elbow's pitch, each arm's own."""
     feet = [{"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side]} for side in ("l", "r")]
     limbs = {side: feet[i] for i, side in enumerate(("l", "r"))}
     rest = (0.0, 0.0, 0.0, 0.0)
     zero = (0.0,) * 6
     line = tuple(_mq_line("l"))
     slide = lambda t, d: (t, 0.0, 0.0, 0.0) + tuple(round(v * d, 3) for v in line)
-    past = lambda p, k=1.0: (p[0] + 3.0 * k, p[1], p[2], p[3] + 3.0 * k)   # a pose carried a little past its mark
 
     def arm(tracks, side, keys, dense=False):
         """A pose's keys (t, pose) on one arm's shoulder and elbow; dense for an act on dense legs."""
@@ -8519,54 +8720,6 @@ def _macaque_motion(b, legs):
         tracks["shoulder_" + side] = _dense(sh) if dense else sh
         tracks["elbow_" + side] = _dense(el) if dense else el
 
-    def rifle(tracks, t_in, t_out):
-        """The offhand's fist drawn back and its rifle run out from `t_in`, then the rifle in and the
-        fist out again by `t_out`."""
-        tracks["fist_l"] = [slide(t_in, 0.0), slide(t_in + 0.3, -MQ_FIST_IN), slide(t_out - 0.35, -MQ_FIST_IN), slide(t_out, 0.0)]
-        tracks["rifle_l"] = [slide(t_in + 0.15, 0.0), slide(t_in + 0.5, MQ_RIFLE_OUT), slide(t_out - 0.6, MQ_RIFLE_OUT), slide(t_out - 0.3, 0.0)]
-
-    def lit(t_on, t_off, steady, flash):
-        """A beam's light: flashing on at `t_on`, burning `steady` rests over its own, and gone at
-        `t_off` (made of light, it is seen only while lit)."""
-        return [(round(t_on - 0.05, 3), 0.0), (t_on, flash), (round(t_on + 0.18, 3), steady), (round(t_off - 0.12, 3), steady), (t_off, 0.0)]
-
-    BLADE, SHIELD = (4.0, 12.0), (14.0, 28.0)   # (steady, flash): the blade a white-hot yellow, the shield the game's shield blue
-    # The rifle: the head turns first, the torso after it; the offhand's fist draws back and its
-    # rifle runs out as both arms come up level, the weight onto the front foot, the torso sweeping
-    # a slow arc as it tracks and the head a beat ahead of it, the lens charging at each end.
-    tracks, body = _planted(feet, [(0.25, 0.0, 0.0, 0.0), (0.9, 0.8, -0.8, -1.2), (2.0, 1.0, -1.0, -1.6), (3.4, 0.6, -0.8, -1.0), (4.6, 0.0, 0.0, 0.0)])
-    arm(tracks, "r", [(0.35, rest), (1.0, past(MQ_R_AIM)), (1.25, MQ_R_AIM), (3.5, MQ_R_AIM), (4.1, past(rest, -0.6)), (4.4, rest)])
-    arm(tracks, "l", [(0.5, rest), (1.1, past(MQ_L_AIM)), (1.35, MQ_L_AIM), (3.4, MQ_L_AIM), (4.15, past(rest, -0.6)), (4.45, rest)])
-    rifle(tracks, 0.3, 4.75)
-    tracks["head"] = [(0.1, 0.0, 0.0, 0.0), (0.45, 0.0, 9.0, 0.0), (1.55, 0.0, 18.0, 0.0), (2.45, 0.0, -12.0, 0.0), (3.3, 0.0, 2.0, 0.0), (3.8, 0.0, 0.0, 0.0)]
-    tracks["waist"] = [(0.25, 0.0, 0.0, 0.0), (0.7, -1.0, 5.0, 0.0), (1.75, -1.0, 14.0, 0.0), (2.65, -1.0, -10.0, 0.0), (3.45, -1.0, 1.0, 0.0), (4.3, 0.0, 0.0, 0.0)]
-    b.act("offhand_rifle", 5.2, tracks, body=body,
-          glow=[(["rifle_lens_l"], [(1.2, 0.0), (1.6, 6.0), (1.9, 2.0), (2.5, 2.0), (2.8, 8.0), (3.1, 2.0), (3.6, 0.0)])])
-    # The blade: it lights as the offhand rises high outside, the torso winding back, then the cut,
-    # the torso unwinding into it a beat ahead of the arm, the weight thrown onto the front foot, the
-    # arm carried on through and settling into a guard with the blade before it, the main gun held at
-    # the ready throughout; then the blade goes out and it stands down.
-    tracks, body = _planted(feet, [(0.2, 0.0, 0.0, 0.0), (0.65, -0.6, -0.8, 1.0), (1.15, 1.8, -2.2, -4.0), (1.6, 1.4, -2.0, -3.0), (3.4, 0.6, -1.4, -1.5),
-                                   (4.6, 0.0, 0.0, 0.0)])
-    arm(tracks, "l", [(0.3, rest), (0.85, MQ_L_CUT_HI)] + _slam(0.85, MQ_L_CUT_HI, 1.15, MQ_L_CUT_LO) +
-        [(1.4, past(MQ_L_CUT_LO)), (1.75, MQ_L_CUT_LO), (2.4, MQ_L_THRUST), (3.4, MQ_L_THRUST), (4.2, past(rest, -0.6)), (4.5, rest)])
-    arm(tracks, "r", [(0.3, rest), (0.9, MQ_R_AIM), (3.5, MQ_R_AIM), (4.1, rest)])
-    tracks["head"] = [(0.05, 0.0, 0.0, 0.0), (0.35, 0.0, 8.0, 0.0), (1.1, -4.0, -6.0, 0.0), (1.6, -2.0, -2.0, 0.0), (3.6, -1.0, 0.0, 0.0), (4.2, 0.0, 0.0, 0.0)]
-    tracks["waist"] = [(0.2, 0.0, 0.0, 0.0), (0.7, 1.0, 14.0, 0.0), (1.12, -3.0, -16.0, 0.0), (1.45, -3.0, -19.0, 0.0), (1.9, -2.0, -12.0, 0.0), (3.5, -1.0, -6.0, 0.0),
-                       (4.4, 0.0, 0.0, 0.0)]
-    b.act("offhand_blade", 5.0, tracks, body=body, heft=0.09, glow=[(["blade_l"], lit(0.55, 3.6, *BLADE))])
-    # The shield: the offhand's forearm comes across the body and the kite of light is thrown up off
-    # it, the torso turned to lead with it and the stance dropping into a brace, the main gun laid
-    # past its edge; a parry's jolt, the guard pushing back out; then the kite goes and it stands down.
-    tracks, body = _planted(feet, [(0.2, 0.0, 0.0, 0.0), (0.9, -0.5, -2.2, 1.5), (2.1, -0.5, -2.2, 1.5), (2.25, -1.6, -2.8, 3.5), (2.65, -0.6, -2.3, 1.6),
-                                   (3.8, -0.5, -2.2, 1.5), (4.6, 0.0, 0.0, 0.0)])
-    arm(tracks, "l", [(0.3, rest), (0.95, past(MQ_L_GUARD)), (1.15, MQ_L_GUARD), (2.1, MQ_L_GUARD), (2.25, (MQ_L_GUARD[0] + 6.0, MQ_L_GUARD[1], MQ_L_GUARD[2], MQ_L_GUARD[3] - 6.0)),
-                      (2.6, MQ_L_GUARD), (3.8, MQ_L_GUARD), (4.4, rest)])
-    arm(tracks, "r", [(0.5, rest), (1.15, MQ_R_PAST), (3.75, MQ_R_PAST), (4.4, rest)])
-    tracks["head"] = [(0.05, 0.0, 0.0, 0.0), (0.3, 0.0, 6.0, 0.0), (0.9, 2.0, 10.0, 0.0), (2.2, 2.0, 10.0, 0.0), (2.3, 6.0, 10.0, 0.0), (2.7, 2.0, 10.0, 0.0), (3.8, 0.0, 6.0, 0.0),
-                      (4.4, 0.0, 0.0, 0.0)]
-    tracks["waist"] = [(0.2, 0.0, 0.0, 0.0), (0.95, -1.0, 12.0, 0.0), (3.8, -1.0, 12.0, 0.0), (4.5, 0.0, 0.0, 0.0)]
-    b.act("offhand_shield", 5.0, tracks, body=body, glow=[(["shield_l"], lit(0.9, 3.9, *SHIELD))])
     # The dash it is built for: it drops into a crouch onto the balls of its feet, leaning in, the
     # arms swept back and the main gun low, the wings spread on their pivots and the boosters lit,
     # holds as if to go, and stands down.
@@ -8603,8 +8756,8 @@ def _macaque_motion(b, legs):
     # The booster's dash, its firing (the Aile Booster, Ryan, 19 November: "Rapid. Next weapon
     # strike gains Indirect reach"; "Go for the lunge"): a short burst along the ground, the crouch
     # dropped onto the boosters and the lean thrown forward, the wings flung open and every booster
-    # flaring, then back up into its stance. The offhand's arm keeps its armament (the forms below),
-    # so the dash plays whatever it holds.
+    # flaring, then back up. A held stance throws its own (_mq_stance_acts), which the firing finds by
+    # this act's name; a fight always holds a stance, so this one plays only in the hangar with none held.
     tracks, body = _planted(feet, [(0.05, 0.0, 0.0, 0.0), (0.3, -1.0, -3.5, -9.0), (0.75, -1.2, -4.5, -11.0), (1.3, 0.0, 0.0, 0.0)])
     arm(tracks, "r", [(0.1, rest), (0.35, (-18.0, 0.0, -6.0, -20.0)), (0.8, (-20.0, 0.0, -6.0, -22.0)), (1.25, rest)])
     tracks["head"] = [(0.05, 0.0, 0.0, 0.0), (0.3, 6.0, 0.0, 0.0), (0.85, 7.0, 0.0, 0.0), (1.25, 0.0, 0.0, 0.0)]
@@ -8619,35 +8772,49 @@ def _macaque_motion(b, legs):
     # December: "its idle pose should be altered depending on which one is equipped"), the forms
     # trading places as the cycle turns: the rifle run out and its lens lit, the blade lit, the kite of
     # light up. Held, the machine plays the stance's own acts (_mq_stance_acts) in place of its own.
-    # Off the field (the map, the hangar) no form is held and its idle runs the cycle (16 November: "It
-    # cycles through weapon combinations as it idles and as it fights").
+    # Off the field (the map, the hangar) no form is held, so its armaments stay stowed (Ryan, 3 December).
     names = list(MQ_STANCES)
     at = lambda u: round(u * MQ_STANCE_TURN, 3)
     a0, a1 = MQ_STANCE_ARMS
     more = {"offhand_rifle": {"fist_l": [slide(at(a0), 0.0), slide(at(a0 + 0.4 * (a1 - a0)), -MQ_FIST_IN)],
                               "rifle_l": [slide(at(a0 + 0.2 * (a1 - a0)), 0.0), slide(at(a0 + 0.85 * (a1 - a0)), MQ_RIFLE_OUT)]}}
-    lights = {"offhand_rifle": [(["rifle_lens_l"], 1.5)], "offhand_sword": [(["blade_l"], BLADE[0])], "offhand_shield": [(["shield_l"], SHIELD[0])]}
+    # The light each armament burns at, rests over its own: the lens, the blade a white-hot yellow, the
+    # kite the game's shield blue.
+    lights = {"offhand_rifle": [(["rifle_lens_l"], 1.5)], "offhand_sword": [(["blade_l"], 4.0)], "offhand_shield": [(["shield_l"], 14.0)]}
     for name in names:
         _mq_stance(b, name, limbs, more.get(name, {}), lights[name], [f for f in names if f != name])   # one armament at a time, the hangar's toggles and the debug switch too
         _mq_stance_acts(b, name, limbs)
-    # The boosters and the beams bloom (MechRig's halos); the beams are made of light.
+    # The beams bloom (MechRig's halos), and the boosters too where their plumes are off (RIFTGATE_PLUME=off);
+    # the beams are made of light.
     b.halo = ["booster_floor", "calf_booster_floor", ("blade_l", 1.5), "shield_l"]
     b.beams = ["blade_l", "shield_l"]
-    # It moves by the dash (Ryan, 16 November: "boost forward, not up - it's a dash, not a hover"):
-    # skimming on its feet in a crouch, leaning into its travel, the main gun up and the offhand swept
-    # back, the wings spread, every booster lit, the torso swaying a little over its feet as it goes;
-    # a walk beside it to compare (b.gait_option).
-    skim, _ = _planted(feet, [(0.0, 0.0, -3.0, -8.0), (1.0, 0.0, -3.0, -8.0)])
-    hold = {jn: keys[-1][1] for jn, keys in skim.items()}
-    hold.update({"shoulder_r": (10.0, 0.0, 0.0), "elbow_r": -8.0, "shoulder_l": (-24.0, 0.0, 6.0), "elbow_l": 28.0,
-                 "wing_l": 18.0, "wing_r": -18.0, "vane_l": 14.0, "vane_r": -14.0})
+    # It moves by the dash (Ryan, 16 November: "boost forward, not up - it's a dash, not a hover"; 2
+    # December: "a bit more of an aggressive stance, feet a bit more off the ground (toes can skim it) and
+    # bigger booster flares from back and ankles"): low and leaning hard into its travel on its boosters
+    # (MQ_DASH), its feet clear of the ground with the toes pointed, the one behind skimming it, the main
+    # gun laid ahead and the offhand at the ready, the wings spread and every booster flaring (MQ_PLUME);
+    # its weight bobbing a little over the boosters, the knee ahead riding with it and the torso swaying as
+    # it goes. It never moves in a stance: off the field its armaments stay stowed, and nothing moves in a
+    # fight. It steps into the dash and out of it (Ryan, 3 December: "Can we work on its takeoff and
+    # landing? Make it step into the dash?"; _mq_takeoff, _mq_landing), and turns on the spot by its walk,
+    # stepping round, so the dash comes up only as it travels. The walk beside it to compare too
+    # (b.gait_option).
+    hold = {"waist": MQ_DASH["waist"], "head": MQ_DASH["head"], "wing_l": 22.0, "wing_r": -22.0, "vane_l": 18.0, "vane_r": -18.0}
+    for side in ("l", "r"):
+        q = MQ_DASH[side]
+        hold.update({"hip_" + side: q[:3], "knee_" + side: q[3], "ankle_" + side: (q[4], 0.0, q[5]),
+                     "shoulder_" + side: MQ_DASH["arm_" + side][:3], "elbow_" + side: MQ_DASH["arm_" + side][3]})
     walk, walk_body, stride = _plant([dict(f, phase=0.0 if f["hip"] == "hip_l" else 0.5) for f in feet], sweep=26.0, lift=7.0, crouch=0.5, dip=1.2, nod=0.8)
     walk["shoulder_l"] = (_swing(8.0, 0.5), 0.0)
     walk["shoulder_r"] = (_swing(5.0, 0.0), 0.0)
     b.gait_option("walk", stride=stride, tracks=walk, hold={"elbow_l": 10.0}, body=walk_body, ease="linear")
-    b.gait(stride=90.0, hold=hold, tracks={"waist": [(0.0, 0.0, 3.0, 1.0), (0.5, 0.0, -3.0, -1.0), (1.0, 0.0, 3.0, 1.0)]},
-           body_hold=(0.0, 0.0, -3.0, 0.0, -8.0, 0.0), body=[(0.0, 0.0, 0.0, 0.0), (0.5, 0.0, 0.0, 0.6), (1.0, 0.0, 0.0, 0.0)],
-           glow={"parts": ["booster_floor", "booster_rim", "calf_booster_floor"], "k": 7.0}, rock=4.0)
+    b.gait(stride=90.0, hold=hold, tracks={"waist": [(0.0, 0.0, 3.0, 1.0), (0.5, 0.0, -3.0, -1.0), (1.0, 0.0, 3.0, 1.0)],
+                                           "hip_l": [(0.0, 0.0, 0.0, 0.0), (0.5, 3.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)],
+                                           "knee_l": [(0.0, 0.0), (0.5, -4.0), (1.0, 0.0)]},
+           body_hold=MQ_DASH["body"], body=[(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (0.25, 0.0, 0.0, -0.3, 0.0, -0.5, 0.8), (0.5, 0.0, 0.0, -0.6, 0.0, -1.0, 0.0),
+                                             (0.75, 0.0, 0.0, -0.3, 0.0, -0.5, -0.8), (1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)],
+           glow={"parts": ["booster_floor", "booster_rim", "calf_booster_floor"], "k": 10.0}, rock=4.0,
+           takeoff=_mq_takeoff(limbs), landing=_mq_landing(limbs), turn="walk")
     b.move(slide=0.25, bank=8.0, accel=0.7, heft=0.14)
     # Its death: it takes a knee (_mq_death), from whichever stance it holds as it is lost (each stance's
     # own death) or from its rest.
@@ -8665,10 +8832,10 @@ def _mq_held(limbs, name):
         legs = {j + s: zero3 for j in ("hip_", "knee_", "ankle_") for s in ("l", "r")}
         return legs, {"body": (0.0,) * 6, "waist": zero3, "head": zero3, "r": (0.0,) * 4, "l": (0.0,) * 4}, "r"
     st = MQ_STANCES[name]
-    foot, (fx, fy) = st["step"]
-    held, _ = _footwork(limbs, [(0.0, st["body"])], [(foot, -1.0, -0.5, ("world", fx, fy), 0.0)], 0.0)
+    held, _ = _footwork(limbs, [(0.0, st["body"])], [(foot, -1.0, -0.5, ("world", fx, fy), 0.0) for foot, (fx, fy) in st["steps"]], 0.0)
     legs = {jn: (rows[0][1:] + (0.0, 0.0))[:3] for jn, rows in held.items()}
-    ys = {s: (fy if s == foot else MQ_LEGS[s][2][1]) for s in ("l", "r")}
+    ys = {s: MQ_LEGS[s][2][1] for s in ("l", "r")}
+    ys.update({foot: fy for foot, (fx, fy) in st["steps"]})
     return legs, st, "l" if ys["l"] < ys["r"] else "r"
 
 
@@ -11838,15 +12005,17 @@ def _leg_fk6(leg, q, body):
     return (w[0], -w[2], w[1]), _mv(r, (0.0, 1.0, 0.0)), _mv(r, (0.0, 0.0, -1.0))
 
 
-def _leg_newton6(leg, target, heading, body, q0):
+def _leg_newton6(leg, target, heading, body, q0, tilt=0.0):
     """The six angles (_leg_fk6's q) that put a leg's ankle on `target` (the model's axes)
     with its foot flat and pointing `heading` (degrees about up, positive to the left), under
-    a body posed `body`; Newton's method from `q0`."""
+    a body posed `body`; Newton's method from `q0`. `tilt` pitches the foot that many degrees
+    toe down (a heel lifting off a toe on the floor)."""
     d = (-math.sin(math.radians(heading)), math.cos(math.radians(heading)))
+    t = math.sin(math.radians(tilt))
     def res(q):
         p, up, fw = _leg_fk6(leg, q, body)
         fm = (fw[0], -fw[2])
-        return [p[0] - target[0], p[1] - target[1], p[2] - target[2], up[0] * 30.0, up[2] * 30.0, (fm[0] * d[1] - fm[1] * d[0]) * 30.0]
+        return [p[0] - target[0], p[1] - target[1], p[2] - target[2], (up[0] - d[0] * t) * 30.0, (up[2] + d[1] * t) * 30.0, (fm[0] * d[1] - fm[1] * d[0]) * 30.0]
     q = list(q0)
     for _ in range(60):
         f = res(q)
@@ -11876,7 +12045,7 @@ def _leg_newton6(leg, target, heading, body, q0):
     return q
 
 
-def _leg_ik6(leg, target, heading, body, q0, fold):
+def _leg_ik6(leg, target, heading, body, q0, fold, tilt=0.0):
     """_leg_newton6 from `q0`, the knee tried bent each way too and kept on the side it was
     (or on `fold`, the leg's own side, from straight)."""
     want = 1.0 if q0[3] > 1.0 else -1.0 if q0[3] < -1.0 else fold
@@ -11884,7 +12053,7 @@ def _leg_ik6(leg, target, heading, body, q0, fold):
     for seed in (q0, [q0[0], q0[1], q0[2], q0[3] + 20.0 * want, q0[4] - 10.0 * want, q0[5]],
                  [q0[0], q0[1], q0[2], q0[3] - 20.0 * want, q0[4] + 10.0 * want, q0[5]]):
         try:
-            q = _leg_newton6(leg, target, heading, body, seed)
+            q = _leg_newton6(leg, target, heading, body, seed, tilt)
         except ValueError:
             continue
         if abs(q[3]) < 1.0 or q[3] * want > 0.0:

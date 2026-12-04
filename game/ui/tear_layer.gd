@@ -13,7 +13,7 @@ extends ColorRect
 ## clock it is given, so a screenshot can catch it. RIFTGATE_FEED_DEBUG=1: every two
 ## seconds, never silent.
 
-const PERIOD := 8.0
+const PERIOD := 9.5   # seconds a slot (8 until Ryan, 3 December: "Decrease the frequency of in-skirmish flair events slightly")
 const SECONDS := 0.45
 const SHADER := preload("res://game/ui/tear.gdshader")
 const MAX_SLICES := 8

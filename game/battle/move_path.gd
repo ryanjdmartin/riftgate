@@ -167,6 +167,11 @@ func chord_tapered(t: float, half: float, taper: float) -> Vector2:
 	return sum.normalized() if sum.length() > 1e-6 else Vector2.ZERO
 
 
+## The curve's whole length, its last sample's distance along it.
+func length() -> float:
+	return arc[arc.size() - 1] if arc.size() > 0 else 0.0
+
+
 func at(t: float) -> Array:
 	t -= lead
 	var n := points.size()
