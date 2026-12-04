@@ -576,7 +576,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, a chip the
   round's forecast moves saying what is coming on the same line ("Debuff, Brittle 2 (+1
   incoming)", one the unit lacks "(incoming)", a rally "from" its ralliers), what it does
-  a tap on its term away, and the round's warnings (an overheat, a wreck, a component at risk); then a foe's intent
+  a tap on its term away, and the round's warnings (a wreck, a component at risk); then a foe's intent
   under its chip as the field draws it, a line a mark: its move's name,
   its blow as it will land read against its own, the machine it is aimed at by name with its
   move's word after it ("Skua, the hottest Frame"), when it
@@ -616,8 +616,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   A status the unit wears already is that chip, showing its new number (a Brittle with one more
   coming shows 2, a needle its count toward the bolt); what a wait lands (Swallowing's Swallowed,
   Phasing's Phased) is that landing's one chip; a renewal changes nothing the chip shows. Every
-  warning (the overheat, a component at risk, the destroyed chip itself) pulses the same way, a
-  prediction like any other. A foe's intent reads the die in hand the same way: aimed where the
+  warning (a component at risk, the destroyed chip itself) pulses the same way, a prediction like
+  any other. The overheat is the Overheated chip itself: its count as the turn ends is the hull it
+  burns, so where the round raises it the chip shows the raised count coming, as any status's,
+  and no chip of its own says the burn. A foe's intent reads the die in hand the same way: aimed where the
   spend changes its blow (a Sap on it), its plate shows the blow as the spend would leave it, the
   plate's marks pulsing on the same clock until the die moves off. A Lure in hand shows its turn before it is spent: the foes it
   would turn draw dashed arrows to its machine, those on it already solid, and the gauges read

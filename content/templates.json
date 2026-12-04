@@ -165,7 +165,6 @@
   {"id": "preview.splits", "text": "Splits this round", "fills": []},
   {"id": "preview.defeated", "text": "Defeated this round", "fills": []},
   {"id": "preview.swallowed", "text": "Swallowed {n} as this round ends", "fills": ["n"]},
-  {"id": "preview.burn", "text": "Turn End: Lose {n} Hull", "fills": ["n"]},
   {"id": "preview.wrecked", "text": "Wrecked this round: {n} incoming", "fills": ["n"]},
   {"id": "preview.component_risk", "text": "A component at risk", "fills": []},
   {"id": "map.hull", "text": "Hull", "fills": []},

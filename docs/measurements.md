@@ -13791,3 +13791,28 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
 - The battle screens' words as templates (`3a585f9`), the whole tree: the report byte-identical,
   0 lines differ (the runner prints no screen text; the log's hex word is the one line it could
   have moved, and the report does not quote the log).
+
+## 4 December: the chip roles' sets and Death, their colours by simulation
+
+The field tether's method (30 November, above: the Machado simulations at severity 1, protan,
+deutan and tritan, in linear RGB; WCAG luminance contrast and CIELAB distance), each colour on the
+chip's plate `#070907` (Palette.BG, the box's fill) and against the other roles a chip can stand
+beside, heat's `#ff4000` among them. The worst simulation is named. Cited by ColourTuner.ROLE_PRESETS
+and Palette.ROLE_DEATH.
+
+- A's debuff against the intent's violet `#c8a4ff`, the rider inside the plate Ryan found too close:
+  the magenta `#ff40e0` 10 at worst (deutan; protan 24, normal sight 55); the rose `#ff40a0` 28
+  at worst (protan; deutan 41, normal 58). The rose on the plate 4.6:1 at worst (protan), the
+  magenta 5.3.
+- A grey beside A's rose: the intent `#b0b0b0` against `#ff40a0` 8 at worst (deutan), one of the
+  confusions, so D's debuff is the violet `#e040ff`: against that grey 55 at worst (tritan; deutan
+  60), on the plate 5.4:1 at worst (protan). C's grey debuff `#7a7a7a` against the intent 26 at
+  worst (tritan), on the plate 4.7:1 (protan).
+- The closest pair in each set, Death aside: A and C the ability's cyan `#5cd8ff` and the intent's
+  violet, 8 at worst (deutan; normal 56); B the ability's `#b0b0b0` and the intent, 12 (tritan),
+  its debuff and ability 21 (deutan, and 21 to normal sight); D the buff and the ability, 16
+  (tritan; normal 100), its ability and grey intent 27 (protan).
+- Death: its own pure red `#ff0000` on the plate 3.1:1 at worst (protan), heat's `#ff4000` 3.9:1;
+  the two apart 4 at worst (deutan; protan 8, normal 11), so under RED the skull and the Overheated
+  chip part by their glyphs more than their reds. Death against A's rose 45 at worst (tritan),
+  heat against it 27 (tritan).

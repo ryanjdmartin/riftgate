@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1693 tests, 415,193 checks, green on 4.8-beta4 (4 December, no preview chip a machine will not wear). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1694 tests, 415,218 checks, green on 4.8-beta4 (4 December, Overheated one chip with its burn, Danger Death alone). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -177,9 +177,11 @@ play line in the to-do's Ryan list.
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
   tunes there and sends its COPY text), and COLOURS a trial of the chips coloured by what each is
-  for (2 December: `UnitView.chip_role_look`, Palette's five `ROLE_` colours and three presets; a
-  warning row carries `danger`, a rider what it lays), his to judge (the to-do); every other build
-  draws today's chips. The battle screen audit (1 December; retired to git on 2
+  for (2 December: `UnitView.chip_role_look`, Palette's five `ROLE_` colours and four presets; the
+  skull's row carries `death`, Danger being Death alone since 4 December, its own red or heat's and
+  edged or solid on its own rows; a rider carries what it lays), his to judge (the to-do); every
+  other build draws today's chips. Overheated is one chip with the burn it forecasts (4 December):
+  its count as the turn ends, coming where the round raises it. The battle screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,

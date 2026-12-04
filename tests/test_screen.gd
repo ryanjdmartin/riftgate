@@ -1683,7 +1683,7 @@ func test_every_status_on_its_way_wears_a_preview_chip() -> void:
 	s._refresh()
 	var rows := s._foe_rows(g)
 	assert_true(rows.any(func(r) -> bool: return str(r[0]) == "skull" and str(r[1]) == ""), "over it, it wears the skull")
-	assert_true(rows.any(func(r) -> bool: return str(r[0]) == "skull" and r.size() > 5 and str(r[5]) == "danger"), "a warning, by what it is for (the chip roles' Danger)")
+	assert_true(rows.any(func(r) -> bool: return str(r[0]) == "skull" and r.size() > 5 and str(r[5]) == "death"), "Death, by what it is for (the chip roles')")
 	assert_true(rows.any(func(r) -> bool: return r.size() >= 5 and str(r[4]) == "preview" and str(r[0]) == "ablate"), "and the Ablate on its way beside it")
 	s._drag_from = -1
 	s._drag_over = null
@@ -3518,11 +3518,6 @@ static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.La
 	return lays
 
 
-## A chip's role for a debug build's chip-role look (Ryan, 2 December: "a standard colour for Buff,
-## Debuff, Ability, Intent, and Danger (death/overheat damage/whatever)"): the plate is the intent, a
-## warning is danger whatever its glyph, the overheat keeps heat's red (Ryan, the same day: "use said
-## red for heat and heat-related things"), and a chip with no role keeps its own colour; a rider is
-## what it lays; and a headless run draws today's chips.
 func test_an_ability_shape_for_the_shape_trial() -> void:
 	# Ryan, 2 December: "a different shape altogether" for the Ability chip, in place of its solid tile.
 	var tile := Rect2(Vector2(10, 20), Vector2(UnitView.TILE, UnitView.TILE))
@@ -3558,17 +3553,32 @@ func test_an_ability_shape_for_the_shape_trial() -> void:
 	assert_true(Settings.ABILITY_SHAPES.has(str(Settings.DISPLAY_DEFAULTS["ability_shape"])), "the setting's default is one of its looks")
 
 
+## A chip's role for a debug build's chip-role look (Ryan, 2 December: "a standard colour for Buff,
+## Debuff, Ability, Intent, and Danger (death/overheat damage/whatever)"): the plate is the intent,
+## the skull is Death (4 December: "So that just leaves Death"), the overheat and the burn it
+## forecasts keep heat's red (2 December: "use said red for heat and heat-related things"), and a
+## chip with no role keeps its own colour; a rider is what it lays; Death is its own red or heat's
+## (4 December: "either make Death its own colour ... or merge it into heat red"); and a headless run
+## draws today's chips, Death in its own red and edged under any other.
 func test_a_chip_s_role_for_the_role_colours() -> void:
 	assert_eq(UnitView.chip_role(["sword", "4", Palette.ENEMY, "intent", []]), "intent", "the plate is the intent")
-	assert_eq(UnitView.chip_role(["skull", "", Palette.LOSS, "preview", [], "danger"]), "danger", "a warning is danger")
-	assert_eq(UnitView.chip_role(["heat", "-3", Palette.HEAT, "preview", [], "danger"]), "danger", "the burn coming is a warning")
+	assert_eq(UnitView.chip_role(["skull", "", Palette.LOSS, "preview", [], "death"]), "death", "the skull is Death")
 	assert_eq(UnitView.chip_role(["heat", "3", Palette.HEAT, "status", [], "debuff"]), "heat", "the overheat itself is heat")
+	assert_eq(UnitView.chip_role(["heat", "5", Palette.HEAT, "preview", [], "debuff"]), "heat", "and so is the burn it forecasts, the same chip coming")
+	assert_eq(UnitView.chip_role(["crack", "!", Palette.LOSS, "preview", [], ""]), "", "a component at risk keeps its own colour")
 	assert_eq(UnitView.chip_role(["lock", "", Palette.SHIELD, "ability", [], ""]), "ability", "an ability")
 	assert_eq(UnitView.chip_role(["ablate", "2", Palette.HEAT, "status", [], "debuff"]), "debuff", "a debuff")
 	assert_eq(UnitView.chip_role(["primed", "2", Palette.HEAT, "preview", [], "buff"]), "buff", "a buff, coming or worn")
 	assert_eq(UnitView.chip_role(["muster", "3", Palette.INK, "status", [], ""]), "", "a store has none")
 	assert_eq(UnitView.role_colour("heat", Palette.INK), Palette.HEAT, "heat draws heat's red")
-	assert_eq(UnitView.role_colour("danger", Palette.INK), Palette.ROLE_DANGER, "a role its colour")
+	assert_eq(UnitView.role_colour("debuff", Palette.INK), Palette.ROLE_DEBUFF, "a role its colour")
+	assert_eq(UnitView.role_colour("death", Palette.INK), Palette.ROLE_DEATH, "Death its own red")
+	OS.set_environment("RIFTGATE_DEATH_COLOUR", "heat")
+	assert_eq(UnitView.role_colour("death", Palette.INK), Palette.HEAT, "or heat's under its HEAT look")
+	OS.unset_environment("RIFTGATE_DEATH_COLOUR")
+	assert_eq(UnitView.death_colour_look(), "red", "a headless run draws Death in its own red")
+	assert_eq(UnitView.death_fill_look(), "edged", "edged, as every coming chip")
+	assert_true(Settings.DEATH_COLOURS.has(str(Settings.DISPLAY_DEFAULTS["death_colour"])) and Settings.DEATH_FILLS.has(str(Settings.DISPLAY_DEFAULTS["death_fill"])), "the settings' defaults are among their looks")
 	assert_eq(UnitView.role_colour("", Palette.INK), Palette.INK, "no role, its own")
 	assert_eq(SkirmishScreen.rider_what("phased"), "buff", "a Sprite's own fade is a buff it takes")
 	assert_eq(SkirmishScreen.rider_what("ablate"), "debuff", "a blow's rider a debuff it lays")

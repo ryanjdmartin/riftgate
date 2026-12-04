@@ -2011,7 +2011,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 	elif foe.alive() and returns == "splits":
 		rows.append(["splits", "", Templates.say("preview.splits"), _foe_chip_colour("risen"), "preview"])
 	elif foe.alive() and not fate.is_empty() and not bool(fate.get("alive", true)):
-		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview", "danger"])
+		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview", "death"])
 	if foe.ablate_stacks() > 0:
 		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
@@ -2530,25 +2530,29 @@ func _mech_status_rows(i: int) -> Array:
 	# "in an uncleanseable debuff on the unit, a stack for every point of heat", a broken shield
 	# "another uncleanseable debuff"), no status of the engine's table: the gauges are what they
 	# say. Their terms are the vocabulary's (overheated, broken, rebooting), drafts for his writing.
+	var fc := _forecast_for(i) if sk.state == Skirmish.State.ASSIGN else {}
+	# Overheated is one chip with the burn it forecasts (Ryan, 4 December: "Overheat burn and
+	# overheat should be merged into the overheat chip - there's no reason to have them duplicated
+	# with the same number saying the same thing"): its count as the turn ends is the hull it burns
+	# (its tip, "Turn End: Lose 1 Hull per stack"), so where the round raises it the chip shows the
+	# raised count as a preview, as any status the round lands joins its chip (join_coming); a fall
+	# is the heat gauge's to show, as a status's fall is no chip's.
 	var stacks := ms.overheat_stacks()
-	if stacks > 0:
-		rows.append(["heat", stack_count("overheated", stacks), Templates.say("chip.debuff", {"name": stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", stacks)}), Palette.HEAT, "status", "debuff"])
+	var ends := maxi(stacks, int(fc.get("overheat", 0)))
+	if ends > 0:
+		var overheated := ["heat", stack_count("overheated", ends), Templates.say("chip.debuff", {"name": stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", ends)}), Palette.HEAT, "status", "debuff"]
+		rows.append(overheated if ends == stacks else _incoming_row(overheated, ends - stacks if stacks > 0 else 0, ""))
 	if ms.rebooting:
 		rows.append(["shield_vent", "", Templates.say("chip.rebooting"), Palette.HUD])
 	elif ms.shield_broken:
 		rows.append(["shieldbreak", "", Templates.say("chip.broken"), Palette.SHIELD, "status", "debuff"])
-	if sk.state == Skirmish.State.ASSIGN:
-		var fc := _forecast_for(i)
+	if not fc.is_empty():
 		# Every warning is a prediction, so each pulses as the incoming chips do (Ryan, 26 October:
 		# the skull "is just another predicted chip, like any other. It just symbolizes death").
-		if int(fc["overheat"]) > 0:
-			# The heat burns as the turn ends, so there is still time to vent.
-			var burn := int(fc["burn"])   # the hull the excess burns: one a point, but under the overheat's trial
-			rows.append(["heat", "-%d" % burn, Templates.say("preview.burn", {"n": burn}), Palette.HEAT, "preview", "danger"])
 		if bool(fc["destroyed"]):
-			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview", "danger"])
+			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview", "death"])
 		elif bool(fc["component_risk"]):
-			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview", "danger"])
+			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview"])   # only a Destroy reaches it, which no Sprite carries
 		# The shield-break chip went on 26 October (Ryan: "It's clutter, the bar previews are more
 		# than enough"). Every status the round will land on it (Ryan, 26 October: "All incoming
 		# chips should appear as pulsing opacity versions") is joined in by _mech_rows, beside the

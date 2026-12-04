@@ -39,6 +39,8 @@ const DISPLAY_DEFAULTS := {
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
 	"chip_roles": "today",   # CHIP_ROLES: a debug build's trial of the chips coloured by role (UnitView.chip_role_look)
 	"ability_shape": "today",   # ABILITY_SHAPES: a debug build's trial of the Ability chip as another shape (UnitView.ability_shape_look)
+	"death_colour": "red",   # DEATH_COLOURS: a debug build's trial of Death's chip in its own red or heat's (UnitView.death_colour_look)
+	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid (UnitView.death_fill_look)
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -61,9 +63,9 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
 ## A debug build's trial of the chips coloured by what each is for (Ryan, 2 December: a standard colour
-## for Buff, Debuff, Ability, Intent and Danger in place of the wedges): today's chips, the whole chip
-## in its role's colour, a solid tile in it, or its frame alone (UnitView.chip_role_look);
-## RIFTGATE_CHIP_ROLES=<one> forces one for a run.
+## for Buff, Debuff, Ability, Intent and Danger in place of the wedges; Danger Death alone since 4
+## December): today's chips, the whole chip in its role's colour, a solid tile in it, or its frame
+## alone (UnitView.chip_role_look); RIFTGATE_CHIP_ROLES=<one> forces one for a run.
 const CHIP_ROLES := ["today", "glyph", "fill", "edge"]
 const CHIP_ROLE_LABELS := {"today": "TODAY", "glyph": "WHOLE", "fill": "FILLED", "edge": "FRAME"}
 ## A debug build's trial of the Ability chip as another shape rather than a solid tile (Ryan, 2
@@ -72,6 +74,15 @@ const CHIP_ROLE_LABELS := {"today": "TODAY", "glyph": "WHOLE", "fill": "FILLED",
 ## octagon (UnitView.ability_shape_look); RIFTGATE_ABILITY_SHAPE=<one> forces one for a run.
 const ABILITY_SHAPES := ["today", "hex", "round", "octagon"]
 const ABILITY_SHAPE_LABELS := {"today": "TODAY", "hex": "HEX", "round": "ROUND", "octagon": "OCTAGON"}
+## A debug build's trial of Death's chip, the skull, under a chip-role look (Ryan, 4 December: "I think
+## we can either make Death its own colour (i.e., pure ff0000 red, maybe the only Filled one, not sure)
+## or merge it into heat red"): its own red (Palette.ROLE_DEATH) or heat's, and edged as every coming
+## chip or a solid tile (UnitView.death_colour_look, death_fill_look); RIFTGATE_DEATH_COLOUR=<one> and
+## RIFTGATE_DEATH_FILL=<one> force one for a run.
+const DEATH_COLOURS := ["red", "heat"]
+const DEATH_COLOUR_LABELS := {"red": "RED", "heat": "HEAT"}
+const DEATH_FILLS := ["edged", "solid"]
+const DEATH_FILL_LABELS := {"edged": "EDGED", "solid": "SOLID"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}
 ## Five dials left this page on 23 November with their questions, each as built (Ryan: "We can
 ## lock in the rank and file setting as 4, heat as built, top basic as built, and overheat at x1.

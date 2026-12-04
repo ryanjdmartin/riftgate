@@ -979,8 +979,9 @@ static func _polarity_mark(ci: CanvasItem, rect: Rect2, what: String, col: Color
 ## A status chip as a square tile: its frame by its kind (a coming status's dashed pulse, an
 ## ability's solid tile, a status's box), its glyph centred, and its number at the bottom-right
 ## corner on a dark outline. Under a debug build's chip-role look (chip_role_look) its role's colour
-## takes the whole chip, fills it as a solid tile or takes its frame alone, and no wedge is drawn;
-## under its ability-shape look (ability_shape_look) an ability is that shape, edged, not solid.
+## takes the whole chip, fills it as a solid tile or takes its frame alone, and no wedge is drawn,
+## Death's chip solid under its own look (death_fill_look); under its ability-shape look
+## (ability_shape_look) an ability is that shape, edged, not solid.
 static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
 	var col: Color = ch[2]   # the glyph's and the number's
 	var edge := col          # the frame's
@@ -1001,10 +1002,18 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 	if kind == "preview":
 		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)
 		Hud.fill_poly(ci, Hud.cut(rect, 4.0), Color(Palette.BG, 0.94))
-		col = Color(col, 0.3 + 0.7 * beat)
-		edge = Color(edge, col.a)
-		glyph_col = col
-		dashed_rect(ci, rect, edge, 3.0 if width > 2.0 else 2.0)
+		if role == "death" and death_fill_look() == "solid":
+			# Death's solid tile (Ryan, 4 December: "maybe the only Filled one"), pulsing as a coming
+			# chip does but never so faint that the glyph cut out of it is lost.
+			col = Color(col, 0.6 + 0.4 * beat)
+			edge = Color(edge, col.a)
+			Hud.fill_poly(ci, Hud.cut(rect, 4.0), edge)
+			glyph_col = Palette.BG
+		else:
+			col = Color(col, 0.3 + 0.7 * beat)
+			edge = Color(edge, col.a)
+			glyph_col = col
+			dashed_rect(ci, rect, edge, 3.0 if width > 2.0 else 2.0)
 	elif shape != "today":
 		_draw_shape(ci, ability_outline(rect, shape), edge, width, solid)
 		if solid:
@@ -1026,16 +1035,24 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 
 ## A debug build's trial of the chips coloured by what each is for (Ryan, 2 December: "if we had a
 ## standard colour for Buff, Debuff, Ability, Intent, and Danger (death/overheat damage/whatever)"
-## in place of the wedges): "today" (each status's own colour, the wedges), "glyph" (the whole chip in
-## its role's colour), "fill" (a solid tile in it, the glyph cut out; a coming chip still dashed) or
-## "edge" (the frame alone in it, thicker, the glyph and the number white). A run's RIFTGATE_CHIP_ROLES,
-## else the COLOURS page's pick in a debug build with a screen, else today's: every other build and
-## every headless run draws today's chips.
+## in place of the wedges; Danger Death alone since 4 December, death_colour_look): "today" (each
+## status's own colour, the wedges), "glyph" (the whole chip in its role's colour), "fill" (a solid
+## tile in it, the glyph cut out; a coming chip still dashed) or "edge" (the frame alone in it,
+## thicker, the glyph and the number white). A run's RIFTGATE_CHIP_ROLES, else the COLOURS page's
+## pick in a debug build with a screen, else today's: every other build and every headless run draws
+## today's chips.
 static func chip_role_look() -> String:
+	return _trial("RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES)
+
+
+## A debug build's trial look: a run's `env` when it names one of `options`, else the COLOURS page's
+## pick (`key`) in a debug build with a screen, else the first option, which every other build and
+## every headless run draws.
+static func _trial(env: String, key: String, options: Array) -> String:
 	if not ColourTuner.enabled():
-		var forced := OS.get_environment("RIFTGATE_CHIP_ROLES")
-		return forced if Settings.CHIP_ROLES.has(forced) else "today"
-	return Settings.look("RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES)
+		var forced := OS.get_environment(env)
+		return forced if options.has(forced) else str(options[0])
+	return Settings.look(env, key, options)
 
 
 ## A debug build's trial of the Ability chip as another shape rather than a solid tile (Ryan, 2
@@ -1046,10 +1063,21 @@ static func chip_role_look() -> String:
 ## box by its outline. A run's RIFTGATE_ABILITY_SHAPE, else the COLOURS page's pick in a debug build
 ## with a screen, else today's: every other build and every headless run draws the solid tile.
 static func ability_shape_look() -> String:
-	if not ColourTuner.enabled():
-		var forced := OS.get_environment("RIFTGATE_ABILITY_SHAPE")
-		return forced if Settings.ABILITY_SHAPES.has(forced) else "today"
-	return Settings.look("RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES)
+	return _trial("RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES)
+
+
+## A debug build's trial of Death's chip, the skull, under a chip-role look (Ryan, 4 December: "I
+## think we can either make Death its own colour (i.e., pure ff0000 red, maybe the only Filled one,
+## not sure) or merge it into heat red"): its colour, "red" (its own, Palette.ROLE_DEATH) or "heat"
+## (heat's red), and its fill, "edged" (dashed and pulsing, as every coming chip) or "solid" (a tile
+## in its colour, pulsing, its glyph cut out). A run's RIFTGATE_DEATH_COLOUR and RIFTGATE_DEATH_FILL,
+## else the COLOURS page's picks in a debug build with a screen, else the first of each.
+static func death_colour_look() -> String:
+	return _trial("RIFTGATE_DEATH_COLOUR", "death_colour", Settings.DEATH_COLOURS)
+
+
+static func death_fill_look() -> String:
+	return _trial("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 
 
 ## A trial shape's edge, heavier than a status box's so its outline reads at a glance on the phone,
@@ -1098,16 +1126,17 @@ static func _draw_shape(ci: CanvasItem, pts: PackedVector2Array, edge: Color, wi
 	ci.draw_polyline(ring, edge, line, true)
 
 
-## What a chip is for, under a chip-role look: "intent" (a Sprite's plate), "danger" (a warning: a
-## kill, a wreck, a burn from heat, a component at risk), "heat" (the overheat itself, which keeps
-## heat's red: Ryan, 2 December, "use said red for heat and heat-related things"), "ability", "buff",
-## "debuff", or "" (a store, a reboot: its own colour in every look).
+## What a chip is for, under a chip-role look: "intent" (a Sprite's plate), "death" (the skull: a
+## Frame the round wrecks, a Sprite it defeats; Ryan, 4 December: "So that just leaves Death"),
+## "heat" (the overheat and the burn it forecasts, which keep heat's red: Ryan, 2 December, "use said
+## red for heat and heat-related things"), "ability", "buff", "debuff", or "" (a store, a reboot, a
+## component at risk: its own colour in every look).
 static func chip_role(ch: Array) -> String:
 	if _is_intent(ch):
 		return "intent"
 	var what := str(ch[5]) if ch.size() > 5 else ""
-	if what == "danger":
-		return "danger"
+	if what == "death":
+		return "death"
 	if str(ch[0]) == "heat":
 		return "heat"
 	if ch.size() > 3 and str(ch[3]) == "ability":
@@ -1115,7 +1144,8 @@ static func chip_role(ch: Array) -> String:
 	return what if what == "buff" or what == "debuff" else ""
 
 
-## A role's colour (Palette's ROLE_ colours; heat's own red for heat), else `own`.
+## A role's colour (Palette's ROLE_ colours; heat's own red for heat, and for Death under its HEAT
+## look), else `own`.
 static func role_colour(role: String, own: Color) -> Color:
 	match role:
 		"buff":
@@ -1126,8 +1156,8 @@ static func role_colour(role: String, own: Color) -> Color:
 			return Palette.ROLE_ABILITY
 		"intent":
 			return Palette.ROLE_INTENT
-		"danger":
-			return Palette.ROLE_DANGER
+		"death":
+			return Palette.HEAT if death_colour_look() == "heat" else Palette.ROLE_DEATH
 		"heat":
 			return Palette.HEAT
 	return own

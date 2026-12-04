@@ -36,17 +36,22 @@ const SLOTS := [
 	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff's chip, and what an intent's riders lay on a Frame"],
 	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability's chip"],
 	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate"],
-	["ROLE_DANGER", "CHIP ROLES", PALETTE, "ROLE_DANGER", "A warning: a kill, a wreck, a burn from heat, a component at risk"],
+	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats (under DEATH HEAT, heat's red in its place)"],
 ]
 
-## The COLOURS page's sets for the chip roles, each laying the five at once (session picks for Ryan
+## The COLOURS page's sets for the chip roles, each laying the four at once (session picks for Ryan
 ## to judge, 2 December: "I will be the judge of colour"; none a red or an orange, heat's red staying
-## heat's; "Don't rule out greyscale shades as colour options"): A brights, B greys for what a unit
-## wears, C the brights turned round with a white warning.
+## heat's; "Don't rule out greyscale shades as colour options"); Death keeps its own swatch and look.
+## A the brights, its debuff a rose (Ryan, 4 December: "For A, could we add a touch more Red into the
+## debuff one? I find the debuff-inside-intent to be too close"); B greys for what a unit wears; C and
+## D A with one of the two in grey ("Else we merge them and put either Intent or debuff into some kind
+## of grey"): C the debuff, D the intent, its debuff a violet, as the rose beside that grey is a
+## confusion (docs/measurements.md, 4 December).
 const ROLE_PRESETS := {
-	"a": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "ff40e0", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff", "ROLE_DANGER": "fff200"},
-	"b": {"ROLE_BUFF": "ffffff", "ROLE_DEBUFF": "7a7a7a", "ROLE_ABILITY": "b0b0b0", "ROLE_INTENT": "c8a4ff", "ROLE_DANGER": "ff40e0"},
-	"c": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "fff200", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff", "ROLE_DANGER": "ffffff"},
+	"a": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "ff40a0", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff"},
+	"b": {"ROLE_BUFF": "ffffff", "ROLE_DEBUFF": "7a7a7a", "ROLE_ABILITY": "b0b0b0", "ROLE_INTENT": "c8a4ff"},
+	"c": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "7a7a7a", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff"},
+	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "b0b0b0"},
 }
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

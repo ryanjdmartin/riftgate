@@ -72,15 +72,19 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## A debug build's trial of a chip coloured by what it is for, in place of its status's own colour and
 ## the buff's and the debuff's wedges (Ryan, 2 December: "if we had a standard colour for Buff, Debuff,
 ## Ability, Intent, and Danger (death/overheat damage/whatever)"), drawn only under the COLOURS page's
-## CHIP ROLES look (UnitView.chip_role_look); every other build draws today's chips. None is a red or
-## an orange: heat's red stays heat's (Ryan, 2 December: "I would like to keep a single red if
-## possible, and use said red for heat and heat-related things"). Session picks, to be judged ("I
-## will be the judge of colour"); the page's presets lay other sets (ColourTuner.ROLE_PRESETS).
+## CHIP ROLES look (UnitView.chip_role_look); every other build draws today's chips. Danger is Death
+## alone, the skull (Ryan, 4 December: "So that just leaves Death"), the burn being the Overheated
+## chip's. None of the four is a red or an orange, heat's red staying heat's (Ryan, 2 December: "I
+## would like to keep a single red if possible, and use said red for heat and heat-related things");
+## Death is the one red, its own (ROLE_DEATH, harm's pure red) or heat's under the page's DEATH look
+## (Ryan, 4 December: "either make Death its own colour (i.e., pure ff0000 red, maybe the only Filled
+## one, not sure) or merge it into heat red"). Session picks, to be judged ("I will be the judge of
+## colour"), A's set; the page's presets lay the others (ColourTuner.ROLE_PRESETS).
 static var ROLE_BUFF := Color("5cff6a")
-static var ROLE_DEBUFF := Color("ff40e0")
+static var ROLE_DEBUFF := Color("ff40a0")
 static var ROLE_ABILITY := Color("5cd8ff")
 static var ROLE_INTENT := Color("c8a4ff")
-static var ROLE_DANGER := Color("fff200")
+static var ROLE_DEATH := Color("ff0000")
 
 
 ## A fight to engage, on the map: heat's red, the red he approved in the skirmish (Ryan, 24 November:
