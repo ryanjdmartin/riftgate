@@ -95,7 +95,7 @@ func test_the_menu_moves_the_controls_mid_fight() -> void:
 	assert_true(s.MECH_Y < middle_y, "the machines step up under the foes")
 	assert_eq(s._mech_views.size(), 3, "the squad drawn again")
 	assert_eq(s._bg.glass, [s._eye.get_rect()], "the console off the floor, the eye on its own pane")
-	assert_eq(s._eye.get_rect().end.y + SkirmishScreen.POWER_GAP, s.ROW_Y, "floating over the row's end")
+	assert_true(s._eye.position.y >= s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y and s._eye.get_rect().end.y <= s.MECH_Y, "floating between the foes and the machines")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -250,10 +250,10 @@ func test_the_breathe_keeps_the_feet_planted() -> void:
 
 ## Room for three rows of chips under the machines, clear of the controls in both layouts (Ryan, 2
 ## November: "there needs to be space for 2-3 rows of chips under the player units specifically
-## without bumping into the UI"), and the rows wrap at a unit's width. Floating over the row's end
-## with the controls at the bottom (Ryan, 4 December: "we want the hover version for sure, not the
-## inline eye"), the intent eye clears every machine's first row and covers the right end of the
-## fourth machine's second and third.
+## without bumping into the UI"), and the rows wrap at a unit's width. The intent eye floats over the
+## machines' row in both, so it covers none of them (Ryan, 4 December: "the only question is if the
+## bottom eye hover is going to get in the way of the chips - I think we can be safe either way by
+## floating it in the same-ish spot regardless of the rest of the controls").
 func test_three_rows_of_chips_fit_under_the_machines() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for mode in ["middle", "bottom"]:
@@ -271,8 +271,7 @@ func test_three_rows_of_chips_fit_under_the_machines() -> void:
 			var first: float = v.position.y + v.size.y - UnitView.STATUS_H
 			var third_end := first + 3.0 * UnitView.CHIP_H + 2.0 * UnitView.ROW_GAP
 			assert_true(third_end <= below, "%s: the third row ends at %.0f, clear of the controls at %.0f" % [mode, third_end, below])
-			if mode == "bottom":
-				assert_true(s._eye.position.y >= first + UnitView.CHIP_H, "the floating eye clear of the first row")
+		assert_true(s._eye.get_rect().end.y <= s.MECH_Y, "%s: the eye over the machines' row, clear of every chip" % mode)
 		s.free()
 	Settings.display["skirmish_controls"] = was
 	var rows := UnitView.chip_rows([56.0, 56.0, 56.0, 56.0, 56.0], 176.0)

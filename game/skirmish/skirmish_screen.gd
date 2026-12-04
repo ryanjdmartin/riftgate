@@ -4,12 +4,12 @@ extends Control
 ## The skirmish screen as a tactical overlay. Portrait, 720x1280 logical, positioned
 ## absolutely so every coordinate is a plain number.
 ##
-##   header      the round and the ground as a tag, phase readout, LOG and MENU at the right
+##   header      the round as a tag and the fight's clock, the music, LOG and MENU at the right
 ##   formation   two ranks of four unit views; a massive foe spans both ranks of its column;
 ##               under each foe its intent (fantasy icon and number) and its statuses
 ##   powers      the commander's powers in their slots either side of Reroll, before or after
 ##               attacking: a tap reads one, or uses one aimed at nothing; a drag aims one at a die,
-##               a Frame or a Sprite; the intent eye floating off the row's right end
+##               a Frame or a Sprite; the intent eye floating at the right between the fields
 ##   dice        a double-tap shows the whole die at its live numbers and a hold alone locks (23
 ##               November); a drag of the crosshair onto a target spends
 ##   mechs       gauges hugging the sprite, warning chips under it: shield break, component
@@ -52,6 +52,7 @@ const EYE := 60.0
 ## (PowerSlotView.name_fit).
 const POWER_W := 219.0
 const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
+const EYE_OVER_MECHS := 10.0   # from the floating intent eye down to the machines' row
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
 ## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
 ## the console's one pane of dark glass running through it ("keep the mask in the gap between").
@@ -171,7 +172,7 @@ var locked: Array[bool] = []
 var show_all_arrows: bool = false
 
 var _header: HudButton
-var _sub_label: Label
+var _clock_label: Label
 var _eye: HudButton
 var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
 var _log_full: Control = null        # the log full screen: a shade with a panel
@@ -247,7 +248,6 @@ var _lights: LightsLayer = null      # the Giant Sloth's lights over the slots, 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
 var _clock_sec := -1
-var _phase := "ASSIGN"               # the header's phase word; the clock rides after it
 
 
 ## Every frame: the scan band lights the mechs' traces as it crosses them (as on the map), and
@@ -299,7 +299,7 @@ func _process(delta: float) -> void:
 	var sec := int(_fight_t)
 	if sec != _clock_sec:
 		_clock_sec = sec
-		_sub_label.text = _phase_text()
+		_clock_label.text = _clock_text()
 	var y := _bg.scan_y()
 	for i in range(_mech_3d.size()):
 		var view := _mech_3d[i]
@@ -336,15 +336,10 @@ func _live_dice() -> Array:
 	return out
 
 
-func _phase_text() -> String:
-	if not is_inside_tree() or _clock_sec < 0:
-		return _phase
-	return "%s // %02d:%02d" % [_phase, _clock_sec / 60, _clock_sec % 60]
-
-
-func _set_phase(p: String) -> void:
-	_phase = p
-	_sub_label.text = _phase_text()
+## The fight's clock in the header, minutes and seconds since the feed opened.
+func _clock_text() -> String:
+	var sec := maxi(_clock_sec, 0)
+	return "%02d:%02d" % [sec / 60, sec % 60]
 
 
 ## The display locks onto every foe's intent: called as a round's intents appear, with the
@@ -532,11 +527,15 @@ func _build() -> void:
 	_bg = bg
 	set_process(true)
 
-	# Header: the round and the ground as a tag, phase readout beside it.
+	# Header: the round as a tag and the fight's clock beside it, and nothing more of the fight
+	# (Ryan, 4 December: "A lot of that stuff is flavour, and useless. Lets just go ROUND 1 . timer
+	# and scrap the terrain and "assign.""). The tag holds a round of two figures.
+	var tag_w := Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 32.0
 	_header = _tag("", 13, true)
-	_place(_header, Vector2(12, 14), Vector2(250, 28))
-	_sub_label = Hud.label("", 12, Color(Palette.HUD, 0.7), Hud.mono())
-	_place(_sub_label, Vector2(276, 20), Vector2(134, 20))
+	_place(_header, Vector2(12, 14), Vector2(tag_w, 28))
+	_clock_label = Hud.label(_clock_text(), 12, Color(Palette.HUD, 0.7), Hud.mono())
+	var clock_x := 12.0 + tag_w + 14.0
+	_place(_clock_label, Vector2(clock_x, 20), Vector2(48, 20))
 	# LOG left of MENU (Ryan, 3 December: "log can move to a button popup"; 4 December: "Log can go in
 	# the top bar, we have space there"): the whole fight so far, full screen, as the battle screen's
 	# LOG opens the battle's.
@@ -550,7 +549,8 @@ func _build() -> void:
 	menu_btn.hit_pad = Vector2(12.0, 10.0)   # answers over the whole bar's height and out to the edge
 	_place(menu_btn, Vector2(W - 96, 10), Vector2(84, 34))
 	# The music ticker fills the rest of the bar up to LOG (Ryan, 25 September).
-	_place(MusicTicker.new(), Vector2(418, 20), Vector2(log_x - 12.0 - 418.0, 20))
+	var ticker_x := clock_x + 48.0 + 14.0
+	_place(MusicTicker.new(), Vector2(ticker_x, 20), Vector2(log_x - 12.0 - ticker_x, 20))
 
 	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
 	_drone_back = Control.new()
@@ -753,18 +753,6 @@ func _build() -> void:
 		v.double_tapped.connect(_on_mech_double_tapped.bind(i))
 		_mech_views.append(v)
 
-	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
-	# thumb's reach of the foes it concerns, floating off the powers' row's right end (eye_rect). Over
-	# the machines' views, since over the row it reaches their chips.
-	_eye = HudButton.new("")
-	_eye.glyph = "eye"
-	_eye.slant_px = 0.0
-	_eye.toggle_mode = true
-	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
-	_eye.tooltip_text = "Show every intent arrow"
-	_eye.toggled.connect(_toggle_all_arrows)
-	_place(_eye, eye_rect().position, eye_rect().size)
-
 	# The White Rhino's Enforcer in flight (its Drone), over the foes and the machines, under the
 	# arrows, the chips and the panels: one for each machine that flies one.
 	_enforcers = EnforcerLayer.new()
@@ -833,6 +821,17 @@ func _build() -> void:
 	_chips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chips.source = func() -> Array: return _view_foe.keys()
 	add_child(_chips)
+	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
+	# thumb's reach of the foes it concerns, floating between the fields (eye_rect): over the intent
+	# lines that cross there and the foes' chips, under the aim and the panels.
+	_eye = HudButton.new("")
+	_eye.glyph = "eye"
+	_eye.slant_px = 0.0
+	_eye.toggle_mode = true
+	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
+	_eye.tooltip_text = "Show every intent arrow"
+	_eye.toggled.connect(_toggle_all_arrows)
+	_place(_eye, eye_rect().position, eye_rect().size)
 	_aim = AimLayer.new()
 	_aim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_aim)
@@ -911,16 +910,15 @@ func power_slot_rect(k: int) -> Rect2:
 	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
 
 
-## Where the intent eye floats: at the powers' row's right, POWER_GAP off the console, under the
-## dice's glass with the controls in the middle and over the row with them at the bottom (Ryan, 4
-## December: "freely floating above the end of the row on bottom-controls, and free floating below on
-## mid-controls", then, of that and the eye on the row's end, "we want the hover version for sure,
-## not the inline eye").
+## Where the intent eye floats: at the right between the fields, just over the machines' row's end
+## wherever the controls sit, so it keeps clear of the chips under the machines, and with the
+## controls at the bottom of two rows of the foes' chips under their front rank (Ryan, 4 December:
+## "we want the hover version for sure, not the inline eye", then "the only question is if the bottom
+## eye hover is going to get in the way of the chips - I think we can be safe either way by floating
+## it in the same-ish spot regardless of the rest of the controls. So in between the fields, I
+## guess").
 func eye_rect() -> Rect2:
-	var x := W - 12.0 - EYE
-	if controls() == "bottom":
-		return Rect2(x, ROW_Y - POWER_GAP - EYE, EYE, EYE)
-	return Rect2(x, _console_glass().end.y + POWER_GAP, EYE, EYE)
+	return Rect2(W - 12.0 - EYE, MECH_Y - EYE_OVER_MECHS - EYE, EYE, EYE)
 
 
 ## The console's one pane of dark glass with the controls in the middle: from just over the powers'
@@ -1246,9 +1244,8 @@ func _refresh(save: bool = true) -> void:
 	var assigning := sk.state == Skirmish.State.ASSIGN
 	_update_preview()
 	_update_round()
-	_header.text = "RND %02d // %s" % [sk.round, ContentDB.load_default().term_name(sk.ground).to_upper()]
+	_header.text = Templates.say("hud.round", {"n": sk.round})
 	_header.queue_redraw()
-	_set_phase("ASSIGN" if assigning else "ENEMY PHASE")
 	_view_foe.clear()
 
 	var targets: Array[Foe] = []
@@ -4759,10 +4756,6 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 		return
 	for st in steps:
 		_drain_pending += int(st.get("drain", 0))   # the note stands, its rings closing, until each has landed
-	# The burn is the end of the player's own turn (11 October), and so is what a machine's
-	# Ablating takes (15 November): both land before the phase turns over to the enemy.
-	var own_end: bool = not sk.overheats.is_empty() or not sk.ablations.is_empty()
-	_set_phase("ASSIGN" if own_end else "ENEMY PHASE")
 	_replay_shade.visible = true
 	_replay_shade.move_to_front()
 	if _menu != null:
@@ -4807,8 +4800,6 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	if not sk.overheats.is_empty():
 		tw.tween_callback(_land_overheats)
 		tw.tween_interval(beat)
-	if own_end:
-		tw.tween_callback(_set_phase.bind("ENEMY PHASE"))
 	for k in range(steps.size()):
 		var st: Dictionary = steps[k]
 		var actor = before["views"].get(st["foe"])

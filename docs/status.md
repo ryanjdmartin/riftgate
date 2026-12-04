@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1731 tests, 415,528 checks, green on 4.8-beta4 (4 December, main of 3 December with the
+- Tests: 1732 tests, 415,543 checks, green on 4.8-beta4 (4 December, main of 3 December with the
   commander's powers built on it: the second bench, then Ryan's rulings of 4 December, Feint and
   Foresight's cut among them, and the powers' row laid round Reroll). Read the checks' count, never the exit code alone (the runner fails a
   run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
@@ -189,13 +189,13 @@ play line in the to-do's Ryan list.
   The skirmish screen's commander's powers stand in two slots where the log strip stood, at the
   row's two ends with Reroll between them, aimed by a drag as a die is (at a die, a Frame, the team
   on any Frame, a Sprite, the field on any Sprite, or a Sprite and then the Frame a Decoy turns it
-  on), Recalibrate used by a tap; LOG in the header beside MENU, the controls moved by the setting
-  alone, and the intent eye floating off the row's right end (his pick of two that day); each slot as
-  tall as the row, the row a gap over the dice on any glass, the console on one pane of dark glass
-  with no line across it; in the middle the console keeps its size on a taller glass, the room it
-  adds going half to the field (for the chip layout's session to use as it decides) and half between
-  the dice and the machines (his words of 3 and 4 December, first cuts for his eye: the to-do's line
-  on playing them).
+  on), Recalibrate used by a tap; the header the round and the fight's clock, LOG beside MENU, the
+  controls moved by the setting alone, and the intent eye floating at the right between the fields
+  (his words of that day); each slot as tall as the row, the row a gap over the dice on any glass,
+  the console on one pane of dark glass with no line across it; in the middle the console keeps its
+  size on a taller glass, the room it adds going half to the field (for the chip layout's session to
+  use as it decides) and half between the dice and the machines (his words of 3 and 4 December,
+  first cuts for his eye: the to-do's line on playing them).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -349,7 +349,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.731 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.732 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
   its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
@@ -363,8 +363,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   then his answers to section 12's four commander questions: Feint's row, Foresight's cut, the hull
   repair tabled and the Phased ruling, and the powers' slots as tall as the row's buttons, a gap
   over the dice on one pane of dark glass, and a taller glass's room split around the console; then
-  Reroll between the powers, Recalibrate by a tap, LOG in the header, the quick switch retired and
-  the eye floating off the row (the controls row and the powers' row).
+  Reroll between the powers, Recalibrate by a tap, LOG in the header, the quick switch retired, the
+  eye floating between the fields and the header the round and its clock (the controls row and the
+  powers' row).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

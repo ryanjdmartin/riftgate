@@ -2279,12 +2279,13 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_host() -> void:
 
 ## The powers' row (Ryan, 4 December: "I think reroll should go between the two powers, first of all,
 ## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL in the middle
-## POWER_GAP from each, all three level and as tall, and the intent eye floating off the row's right
-## end ("freely floating above the end of the row on bottom-controls, and free floating below on
-## mid-controls"; "we want the hover version for sure, not the inline eye") on a pane of glass of its
-## own, drawn over the machines. LOG stands in the header, left of MENU ("Log can go in the top bar"),
-## and the controls' quick switch is gone ("the control layout can be in settings").
-func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_off_it() -> void:
+## POWER_GAP from each, all three level and as tall; the intent eye floating at the right between
+## the fields ("we want the hover version for sure, not the inline eye"; "floating it in the same-ish
+## spot regardless of the rest of the controls. So in between the fields, I guess"), just over the
+## machines' row, on a pane of glass of its own, over the intent lines and under the aim. LOG stands
+## in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch is gone
+## ("the control layout can be in settings").
+func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_between_the_fields() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for controls in Settings.SKIRMISH_CONTROLS:
 		Settings.display["skirmish_controls"] = controls
@@ -2298,21 +2299,20 @@ func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_off_
 		assert_eq([left.position.x, left.size.x, right.size.x, right.end.x], [12.0, SkirmishScreen.POWER_W, SkirmishScreen.POWER_W, s.W - 12.0], "%s: a slot at each end" % controls)
 		assert_eq([reroll.position.x - left.end.x, right.position.x - reroll.end.x], [SkirmishScreen.POWER_GAP, SkirmishScreen.POWER_GAP], "%s: REROLL between them" % controls)
 		assert_eq(reroll.get_center().x, s.W * 0.5, "%s: in the middle" % controls)
-		assert_eq(eye_r.end.x, s.W - 12.0, "%s: the eye at the row's right" % controls)
+		assert_eq(eye_r.end.x, s.W - 12.0, "%s: the eye at the right" % controls)
 		assert_eq(s._bg.glass.back(), eye_r, "%s: the eye on a pane of glass of its own" % controls)
-		assert_true(s._eye.get_index() > s._mech_views.back().get_index(), "%s: drawn over the machines" % controls)
+		assert_true(s._eye.get_index() > s._arrows.get_index() and s._eye.get_index() > s._chips.get_index() and s._eye.get_index() < s._aim.get_index(), "%s: over the intent lines and the foes' chips, under the aim" % controls)
+		assert_eq(eye_r.end.y + SkirmishScreen.EYE_OVER_MECHS, s.MECH_Y, "%s: just over the machines' row" % controls)
+		var over: float = s._bg.glass[0].end.y if controls == "middle" else s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y + UnitView.CHIP_H + UnitView.ROW_GAP
+		assert_true(eye_r.position.y >= over, "%s: under %s" % [controls, "the console" if controls == "middle" else "a second row of the foes' chips"])
 		if controls == "middle":
 			var glass: Rect2 = s._bg.glass[0]
 			assert_eq(s._bg.glass.size(), 2, "%s: the console's pane and the eye's" % controls)
-			assert_eq(eye_r.position.y, glass.end.y + SkirmishScreen.POWER_GAP, "%s: floating under the console" % controls)
-			assert_true(eye_r.end.y <= s.MECH_Y, "%s: clear of the machines' row" % controls)
 			assert_true(glass.encloses(left) and glass.encloses(right) and glass.encloses(reroll), "%s: the row on the console's glass" % controls)
 			assert_true(glass.end.y >= s.DIE_Y + SkirmishScreen.DIE_SIZE, "%s: one pane running on under the dice, no floor in the gap (\"keep the mask in the gap between\"; \"that faint divider line between dice and buttons can go\")" % controls)
 			assert_true(glass.end.y <= s.MECH_Y and s._foes_ground().end.y <= s.ROW_Y, "%s: between the foes' ground and the machines" % controls)
 		else:
 			assert_eq(s._bg.glass.size(), 1, "%s: the eye's pane alone" % controls)
-			assert_eq(eye_r.end.y + SkirmishScreen.POWER_GAP, s.ROW_Y, "%s: floating over the row's end" % controls)
-			assert_true(eye_r.position.y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "%s: under the machines' views, over their chips' room" % controls)
 		var log_r: Rect2 = s._log_btn.get_rect()
 		assert_true(log_r.end.y <= s.BACK_Y and log_r.end.x <= s.W - 96.0, "%s: LOG in the header, left of MENU" % controls)
 		assert_false("_switch" in s, "%s: no quick switch" % controls)
@@ -2331,6 +2331,26 @@ func test_reroll_keeps_its_word_clear_of_its_glyph_and_its_count() -> void:
 		var count_x := b.size.x - 16.0 - Hud.mono().get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, b.badge_size).x
 		assert_true(b.size.x * 0.5 - tw * 0.5 >= glyph_end + 4.0, "the word clear of the glyph")
 		assert_true(b.size.x * 0.5 + tw * 0.5 <= count_x - 4.0, "and of the count %s" % count)
+	s.free()
+
+
+## The header holds the round as a tag and the fight's clock, and nothing more of the fight (Ryan, 4
+## December: "A lot of that stuff is flavour, and useless. Lets just go ROUND 1 . timer and scrap the
+## terrain and "assign.""): no ground's name, no phase's word, the music ticker in the room they left.
+func test_the_header_holds_the_round_and_the_clock_alone() -> void:
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	assert_eq(s._header.text, Templates.say("hud.round", {"n": s.sk.round}), "the round in the tag")
+	assert_eq(s._clock_label.text, "00:00", "the fight's clock beside it, from nothing")
+	s._clock_sec = 75
+	assert_eq(s._clock_text(), "01:15", "in minutes and seconds")
+	var ground := ContentDB.load_default().term_name(s.sk.ground).to_upper()
+	for l in s.find_children("*", "Label", true, false) + s.find_children("*", "HudButton", true, false):
+		var t := str(l.get("text"))
+		if l.get_global_rect().end.y <= s.BACK_Y:
+			assert_false(t.contains(ground) or t.contains("ASSIGN") or t.contains("PHASE"), "no ground and no phase in the header (%s)" % t)
+	var tag: Rect2 = s._header.get_rect()
+	assert_true(Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, s._header.font_size).x <= tag.size.x - 2.0 * s._header.slant_px, "the tag holds a round of two figures")
+	assert_true(s._clock_label.get_rect().position.x >= tag.end.x and s._clock_label.get_rect().end.x <= s._log_btn.position.x, "the clock between the tag and LOG")
 	s.free()
 
 

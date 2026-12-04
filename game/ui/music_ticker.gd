@@ -2,7 +2,7 @@ class_name MusicTicker
 extends Control
 
 ## The readout of what is playing (Ryan, 25 September): a small beat meter and the track's title
-## in mono, right-aligned in its box (the skirmish's header, between the phase readout and LOG),
+## in mono, right-aligned in its box (the skirmish's header, between the fight's clock and LOG),
 ## or with `centred` settled in its box's middle (the battle's bottom row, between its two
 ## buttons, since its top bar holds the gauges: Ryan, 9 November). A new title runs in from the
 ## right edge like a line on a ticker; a title too long for the box keeps rolling. The meter's three bars kick on the beat, the half bar and the bar,
