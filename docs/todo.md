@@ -58,7 +58,6 @@ What Ryan raised judging the game (2 December), each a session's to build; where
 - [ ] The engage marks (2 December): no corners on an engage at all, the hex it is engaged from included, the rest of its animation enough; the badge's number bigger, and the crossed swords rethought ("less amateurish"), a look proposed
 - [ ] The gorges' water (2 December): a stream's ends without the small dot or circle; its flow animated plainly enough to read as water; the waterfalls in the water's own colour, not brighter; a chasm's tap and selector at its top edge, where the hole starts
 - [ ] The Roc's shadow stays on the ground while it climbs (2 December)
-- [ ] The boss a little smaller on the map, and a pack's threat as bare pips at its hex's top right, no box (2 December: the pips' change brought the box back)
 - [ ] A pack's ring keeps up with the camera (2 December): through every pan or zoom the player did not make (a strike at the wall, a tear opening, an engage) the packs' rings lag behind the screen
 - [ ] Ability chips as another shape rather than a solid tile (2 December, your idea): a look proposed, apart from a buff's and a debuff's by its outline
 - [ ] An effects pass, some day (2 December): the hit round and the rest

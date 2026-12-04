@@ -635,6 +635,7 @@ func _draw() -> void:
 	# prey and its landing hex says when it catches.
 	var hunted := {}   # prey -> the packs hunting it, for the tags drawn over the units (Battlefield.hunting)
 	var hunting := {}  # hunter -> its prey, for the hunter's own chip
+	_warn_over.clear()
 	if not is_blocking() and fight_group.is_empty() and forced.is_empty():
 		var by_prey := field.hunting(walks)
 		for pid in by_prey.keys():
@@ -1786,7 +1787,8 @@ func _pack_screen_rect(u: Unit) -> Rect2:
 	var tex := foe_picture(u)
 	var ts := sprite_size(u, tex)
 	var r := Rect2(to_screen(c - Vector2(ts.x * 0.5, ts.y - SPRITE_FEET)), ts * zoom)
-	return r.grow(THREAT_CHIP.y * 0.5)
+	var pips := Hud.threat_pips(null, pips_corner(u, tex), u.squad, PIP_R, ENEMY_EDGE, Settings.pip_shape())
+	return r.merge(pips.grow_side(SIDE_TOP, PIP_WARN_R * 2.0)).grow(2.0)
 
 
 ## One stretch of the wall: its face from the ground to its faux height, a pale cap along its top
@@ -1912,8 +1914,9 @@ func _draw_tags() -> void:
 		if sq.is_boss:
 			draw_string(Hud.mono(), rect.position + Vector2(0, rect.size.y - 6.0), Templates.say("map.boss").to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 12, Palette.INK)
 		else:
-			# Its threat rating, as the pack itself wears it (no count: 10 November).
-			_threat_chip(Vector2(rect.get_center().x, rect.end.y - 9.0), sq.squad)
+			# Its threat rating, as the pack itself wears it (no count: 10 November; bare, 4 December).
+			var tag_pips := Hud.threat_pips(null, Vector2.ZERO, sq.squad, TAG_PIP_R, ENEMY_EDGE, Settings.pip_shape())
+			Hud.threat_pips(self, Vector2(rect.get_center().x + tag_pips.size.x * 0.5, rect.end.y - 4.0), sq.squad, TAG_PIP_R, ENEMY_EDGE, Settings.pip_shape())
 		_tag_chevron(rect, edge, border)
 
 
@@ -2198,23 +2201,36 @@ static func attacks_on_landing(w: Battlefield.Walk) -> bool:
 ## Where it attacks from that hex this turn (attacks_on_landing), the warning stands on it,
 ## always, blinking ("If their landing hex this turn allows them to attack their target, that
 ## hex should have the warning triangle always visible, adjusted with previews and such"); a
-## pack that attacks from where it stands wears the warning at its hex's corner, clear of its
-## picture. A pack that stays and attacks nothing gets no mark.
+## pack that attacks from where it stands wears the warning over its threat pips, in their middle
+## (_warn_over, drawn with its picture; Ryan, 4 December: "The warning icon for an attacking sprite
+## can go right in the middle on top of them"). A pack that stays and attacks nothing gets no mark.
+var _warn_over: Dictionary = {}   # the packs that attack from where they stand this turn, by id: each wears the warning over its pips
+
 func _walk_end(sq: Unit, w: Battlefield.Walk, lit: bool) -> void:
 	var attacks := attacks_on_landing(w)
 	var stays := w.path.is_empty()
 	if stays and not attacks:
 		return
+	if stays:
+		_warn_over[sq.id] = true
+		return
 	var c := center(w.end)
-	if not stays:
-		_fill(w.end, Color(Palette.ENEMY, 0.62 if lit else 0.45))
-		_enemy_border(c, lit)
+	_fill(w.end, Color(Palette.ENEMY, 0.62 if lit else 0.45))
+	_enemy_border(c, lit)
 	if attacks:
-		var at := c + (MapOrient.turn(Vector2(-0.5, -0.55)) * HEX_SIZE if stays else Vector2.ZERO)
-		var blink := 0.55 + 0.45 * sin(_ring_t * 3.0)
-		var r := _px(HEX_SIZE * (0.30 if stays else 0.40 + 0.06 * blink))
-		draw_circle(at + Vector2(0.0, r * 0.12), r * 0.78, Color(ENEMY_EDGE, 0.85))   # its own dark ground, so it reads on any tile
-		Glyphs.draw(self, "warning", at, r, Color(ENEMY_HOT, 0.6 + 0.4 * blink), _px(3.0))
+		_warning(c, _px(HEX_SIZE * (0.40 + 0.06 * _blink())), _px(3.0))
+
+
+## The warning's blink, 0.1 to 1, shared by every warning on the map.
+func _blink() -> float:
+	return 0.55 + 0.45 * sin(_ring_t * 3.0)
+
+
+## The warning glyph at `at`, `r` its size, on its own dark ground so it reads on any tile; `w` is
+## its stroke in the space it is drawn in.
+func _warning(at: Vector2, r: float, w: float) -> void:
+	draw_circle(at + Vector2(0.0, r * 0.12), r * 0.78, Color(ENEMY_EDGE, 0.85))
+	Glyphs.draw(self, "warning", at, r, Color(ENEMY_HOT, 0.6 + 0.4 * _blink()), w)
 
 
 ## The enemy's border round a hex: the two-colour one (Ryan, 10 November: "The animated borders
@@ -2944,19 +2960,15 @@ func _draw_unit(u: Unit) -> void:
 		draw_string(Hud.mono(), c + Vector2(-5.0, 5.0), u.display_name.substr(0, 1).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.BG)
 	# No gauge over a mech: shield and hull read in the docked readout when it is tapped
 	# (Ryan, 21 September), where the contrast is under control.
-	# A pack wears its threat rating at its picture's lower right and no count (Ryan, 10 November:
-	# "Remove the unit count tag, its no longer needed"; 25 November: "simplified into a smaller chip
-	# attached to the corner of the sprite, and drawn at the same layer as it"): drawn with the
-	# picture, so what stands in front of the pack covers both.
+	# A pack wears its threat as bare pips over its picture's top right and no count (Ryan, 10
+	# November: "Remove the unit count tag, its no longer needed"; 4 December: "No box. Put the chips
+	# above the sprite, top-right"), and the warning over them when it attacks from where it stands:
+	# drawn with the picture, so what stands in front of the pack covers them all.
 	if u.is_enemy() and u.strength > 0:
-		var corner := c + Vector2(14.0, SPRITE_FEET)
-		if tex != null:
-			var ts := sprite_size(u, tex)
-			var frame := Rect2(c - Vector2(ts.x * 0.5, ts.y - SPRITE_FEET), ts)
-			var used := Sprites.used_rect(tex)
-			corner = frame.position + used.end * (ts / tex.get_size())   # the drawing's own corner, past its frame's empty margin
 		_screen_space()
-		_threat_chip(to_screen(corner) + Vector2(-THREAT_CHIP.x * 0.25, -THREAT_CHIP.y * 0.4), u.squad, u.is_boss)
+		var row := Hud.threat_pips(self, pips_corner(u, tex), u.squad, PIP_R, ENEMY_EDGE, Settings.pip_shape())
+		if _warn_over.has(u.id):
+			_warning(Vector2(row.get_center().x, row.position.y - PIP_WARN_R * 0.95), PIP_WARN_R, 3.0)
 		_map_space()
 
 
@@ -2967,7 +2979,7 @@ func _draw_unit(u: Unit) -> void:
 ## boss's picture is drawn for that size (foe_picture: a 48-pixel frame, so a texel of it is about
 ## a pack's token's), never its token enlarged.
 const SPRITE_FEET := 22.0      # a picture's feet below its hex's centre
-const BOSS_SPRITE_H := 128.0   # the boss's picture's frame on the map: 2.67 pixels a texel of its 48, a pack's token at 2.6
+const BOSS_SPRITE_H := 104.0   # the boss's picture's frame on the map: 2.17 pixels a texel of its 48, a pack's token at 2.6 (128 until 4 December: Ryan, 2 December, "Boss is a bit too large")
 
 static func sprite_size(u: Unit, tex: Texture2D) -> Vector2:
 	if tex == null:
@@ -2979,35 +2991,28 @@ static func sprite_size(u: Unit, tex: Texture2D) -> Vector2:
 
 
 ## The pack's threat rating (the long wall brief 7.3; Ryan, 6 November: "The one thing we should do
-## is show the threat rating of a formation on the map. For how many units it's intended for"; 25
-## November: "The threat indicator bar needs to be simplified into a smaller chip attached to the
-## corner of the sprite"; 2 December: "The chip should be pips, it just didn't need the bar with
-## the unfilled one. Rather than a white hex as the pip, something that better represents threat"):
-## a small chip of pips, one a machine the pack is intended for and no number, each a warning
-## triangle in the enemy's violet on an ink edge, on a dark plate edged in the violet, heavier for
-## the boss, centred on the screen point `at` and holding its size at every zoom. The one hint on
-## the map: nothing says how to beat a pack (his word, 6 November). Returns the chip's rect.
-## THREAT_CHIP is the chip at four pips (the cover reads its height). A first cut for his eye.
-const THREAT_PIP := 9.0
-const THREAT_CHIP := Vector2(6.0 + THREAT_PIP * 4.0, 18.0)
+## is show the threat rating of a formation on the map. For how many units it's intended for"):
+## bare pips, one a machine the pack is intended for and no number (Hud.threat_pips; 4 December:
+## "No box. Put the chips above the sprite, top-right"), their bottom right PIP_LIFT over the top
+## right of the drawing itself, past its frame's empty margin, holding their size at every zoom; the
+## warning over them, PIP_WARN_R its size, when the pack attacks from where it stands. The one hint
+## on the map: nothing says how to beat a pack (his word, 6 November). A first cut for his eye.
+const PIP_R := 7.0          # a pip's half height on the screen (the chip's pips were 4 with an edge of 1.5)
+const PIP_LIFT := 3.0       # the pips' gap over the drawing
+const PIP_WARN_R := 15.0    # the warning over them
+const TAG_PIP_R := 5.0      # the pips on an off-screen pack's tag
 
-func _threat_chip(at: Vector2, n: int, heavy: bool = false) -> Rect2:
-	var k := clampi(n, 1, 4)
-	var sz := Vector2(6.0 + THREAT_PIP * k, THREAT_CHIP.y)
-	var rect := Rect2((at - sz * 0.5).round(), sz)
-	draw_rect(rect.grow(2.0), Color(ENEMY_EDGE, 0.95), true)
-	draw_rect(rect, Color(Palette.BG, 0.96), true)
-	draw_rect(rect, Palette.ENEMY, false, 3.0 if heavy else 2.0)
-	for i in range(k):
-		var c := Vector2(rect.position.x + 3.0 + THREAT_PIP * (float(i) + 0.5), rect.get_center().y + 0.5)
-		draw_colored_polygon(threat_pip(c, 5.5), ENEMY_EDGE)
-		draw_colored_polygon(threat_pip(c, 4.0), Palette.ENEMY)
-	return rect
-
-
-## One pip of the threat chip: a triangle point up, a warning's shape, `r` from its centre to a corner.
-static func threat_pip(c: Vector2, r: float) -> PackedVector2Array:
-	return PackedVector2Array([c + Vector2(0.0, -r), c + Vector2(r * 0.87, r * 0.5), c + Vector2(-r * 0.87, r * 0.5)])
+## Where a pack's pips hang from, on the screen: the top right of its drawing, PIP_LIFT over it.
+func pips_corner(u: Unit, tex: Texture2D) -> Vector2:
+	var c := _unit_center(u)
+	var top_right := c + Vector2(14.0, -SPRITE_FEET)
+	if tex != null:
+		var ts := sprite_size(u, tex)
+		var frame := Rect2(c - Vector2(ts.x * 0.5, ts.y - SPRITE_FEET), ts)
+		var used := Sprites.used_rect(tex)
+		var k := ts / tex.get_size()
+		top_right = frame.position + Vector2(used.end.x, used.position.y) * k
+	return to_screen(top_right) + Vector2(0.0, -PIP_LIFT)
 
 
 ## How far the selector's corner marks stand out from their rect now, in unscaled pixels: they

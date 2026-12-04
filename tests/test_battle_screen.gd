@@ -691,9 +691,18 @@ func test_a_refused_order_flashes_over_the_pack_and_writes_no_notice() -> void:
 	assert_eq(s._map._flashes.size(), 2, "a second flash")
 	assert_eq(str(s._map._flashes[1]["text"]), Templates.say("map.refuse_catch"), "the hunter's fight comes first")
 	assert_false(s._details.visible, "and no notice")
-	var pip := BattleMapView.threat_pip(Vector2(10.0, 10.0), 4.0)
-	assert_eq(pip.size(), 3, "a threat pip is a triangle")
+	var pip := Hud.pip_points("triangle", Vector2(10.0, 10.0), 4.0)
+	assert_eq(pip.size(), 3, "the game's own threat pip is a triangle")
 	assert_true(pip[0].y < pip[1].y and pip[0].y < pip[2].y, "point up: a warning's shape (Ryan, 2 December: something that better represents threat)")
+	assert_eq(str(Settings.DISPLAY_DEFAULTS["threat_pips"]), "triangle", "the triangle unless a debug build's trial picks another")
+	assert_true(Hud.PIP_SHAPES.has(Settings.pip_shape()), "and a trial picks among the shapes")
+	for shape in Hud.PIP_SHAPES:
+		assert_true(Settings.PIP_LABELS.has(shape), "%s has its label on the trials' page" % shape)
+	var row := Hud.threat_pips(null, Vector2(100.0, 50.0), 3, 7.0, Color.BLACK)
+	assert_eq(row.end, Vector2(100.0, 50.0), "the pips hang from their bottom right")
+	assert_true(row.size.x > row.size.y, "three in a row")
+	var stack := Hud.threat_pips(null, Vector2(100.0, 50.0), 3, 7.0, Color.BLACK, "chevron")
+	assert_true(stack.size.y > stack.size.x, "chevrons stack, as a rank's do")
 	s.free()
 
 

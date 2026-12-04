@@ -2018,12 +2018,13 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating at its picture's corner, a chip of pips, a pip (a warning
-  triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
+  and every pack's threat rating over its picture's top right, bare pips with no box, a pip (a
+  warning triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
   hunter's. Every walk's end hex is lit, tinted under the enemy's two-colour border, a deep violet line
   with the light violet's dashes crawling round it, tapped or not; where the pack attacks from that hex this turn (a pusher striking the wall, a
-  hunter catching its prey), the warning stands on it, as the plan stands, and no tag says so;
+  hunter catching its prey), the warning stands on it, as the plan stands, or above the pack's
+  pips, in their middle, where it attacks from where it stands, and no tag says so;
   a pusher with nowhere beside the wall to land that turn stays where it is under a BLOCKED tag. A tapped pack
   shows its whole way as the field stands, past this turn's walk to its goal, dashed, each later
   turn's stop numbered, and the thing it comes for under a crawling border with the attack mark
