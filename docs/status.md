@@ -58,7 +58,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   things of that day (neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
   in one walk, the scan and the feed's events less often), the frame-rate pass, the WELD toggle retired and the
   portraits built as a battle opens and held as stills, the packs' walks kept on a tap that
-  moves nothing and searched by a bucket queue, and the frame log quiet as a battle is left). Read the checks' count, never the exit code alone (the runner fails a run
+  moves nothing and searched by a bucket queue, the frame log quiet as a battle is left, and the glides' 3D ground in step and drawn once a frame). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -289,7 +289,10 @@ play line in the to-do's Ryan list.
   asked about) keeps every pack's walk as planned; laying a move plans them all again, in about
   7 ms on the desk since the search keeps a bucket queue (about 40 before), and on the Pixel no
   window of planning held a frame of 60 ms or more, where 17 of 75 had held one of 62 to 146 ms.
-  The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the
+  Every cutscene's glide (and the dive into a fight) drew the map twice a frame, and its 3D ground
+  reached the screen a frame behind the rings, the painting and the marks (Ryan's "afterimage", 4
+  December); both are mended, a glide's frame 19.5 ms to 13.3 on the desk, the glides his to judge
+  on the phone (the to-do). The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the
   watcher's, not the game's: Android's memory count (`dumpsys meminfo`) made the game collect its
   garbage at every read, stalling a frame 70 to 110 ms. `tools/phone_watch.py` now reads the
   kernel's count (Android's behind `--meminfo`, for a leak hunt) and copies the game's log a sample

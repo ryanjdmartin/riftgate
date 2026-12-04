@@ -191,6 +191,17 @@ func _aim() -> void:
 		_units_cam.size = _camera.size
 		_units_cam.far = _camera.far
 		_units_cam.transform = _camera.transform
+	# Handed to the renderer at once, not at the scene tree's next transform flush. The map aims the
+	# camera as it draws, and a draw asked for from a tween or a deferred call runs after the frame's
+	# last flush, so its camera reached the renderer a frame late while the zoom (the camera's size,
+	# sent at once), the compositor's rings and painting and every overlay were on time: through a
+	# cutscene's glide the ground trailed them all by a frame and caught up a frame after they
+	# stopped (Ryan, 4 December: the circles "starting and stopping their movements a frame or two
+	# too late", worst in a glide that zooms).
+	if _camera.is_inside_tree():
+		_camera.force_update_transform()
+		if _units_cam != null:
+			_units_cam.force_update_transform()
 
 
 ## The machines are the reconstruction's own and never go under the other world's

@@ -14221,3 +14221,50 @@ windows with none.
   every zoom, as in the morning's second round.
 - The game held 850 to 900 MB in RAM through play, 360 to 377 MB of it anonymous, flat once the
   battle had loaded (+1.8 and +0.5 MB a minute over each process's second half).
+
+## 4 December: the glides' frame of lag and their second draw, on the desk
+
+Ryan on the Pixel (4 December): through the automatic animations the rings trailed the map, "the
+circles starting and stopping their movements a frame or two too late", like screen tearing, worst
+in a glide that zooms and in a pan with many rings on screen, the 3D map keeping up, and a snap as
+the view came back to him. On the Windows desk machine (Godot 4.8-beta4, the Compatibility
+renderer), the battle screen's own battle at the phone's layout and density (a 720 × 1234 map view
+at 1.5), a scratch script stepped the view 48 pixels (72 in the textures) once from a tween, as a
+cutscene's glide moves it, and once before the frame's processing, as a finger's drag does. In the
+frame of the step it read how far the 3D map's own picture had moved (its viewport's texture) and
+how far the compositor's output had moved inside a painted circle pinned at the view's middle (the
+rings' layer), each scored as no move, that frame's move or the last frame's by mean absolute
+difference: a frame's idle motion scores under 0.01, a move missed 0.34 to 0.43.
+
+| The step | The 3D, before | The circle, before | The 3D, after | The circle, after |
+|---|---|---|---|---|
+| From a tween (a glide's) | none that frame, the move a frame later | that frame's | that frame's | that frame's |
+| Before the frame's processing (a finger's) | that frame's | that frame's | that frame's | that frame's |
+
+- The ground was late, not the rings. The map aims the 3D camera as it draws
+  (`BattleMapView._draw_map`, `Map3D.look`), and a camera's transform reaches the renderer at the
+  scene tree's transform flush. A draw asked for from a tween runs in the frame's last flush of
+  deferred calls, after its last transform flush, so the camera of a view a glide had moved reached
+  the renderer a frame late, while its size (the zoom) is sent at once and the compositor's
+  uniforms and every overlay are drawn on time from the same values. Through a glide the ground
+  and the machines trailed the rings, the painting, the packs and the marks by a frame, and moved a
+  frame after they stopped. A finger's move lands before the frame's processing, and the draw
+  `_process` asks for is followed by a transform flush. `Map3D._aim` now hands both cameras to the
+  renderer at once (`force_update_transform`).
+- The second draw: a glide's every step asked for a draw of its own after the one `_process` asks
+  for every frame while the 3D map is up, so every glide drew the whole map twice a frame (the
+  map's `draw` signal counted 2 a frame through a glide, 1 after), as a pan did until 3 December;
+  the dive into a fight did the same through `focus_on`. Both draw once a frame now, the frame
+  after the tween steps (`_redraw`); a cutscene's end still asks for a draw of its own, one frame.
+- By the frame probe (`tools/perf_probe.gd`, given a gliding pose: a cutscene's glide from full
+  zoom out to half of it a few hexes off and home, over and over; 720 × 1280, vsync off, run before,
+  after, before, after; before is this branch with the game's two files as they were):
+
+| Pose | Frame before, ms | Map draw before | Frame after | Map draw after |
+|---|---|---|---|---|
+| Gliding | 20.2, 18.7 | 11.5, 10.6 | 13.9, 12.7 | 6.1, 5.6 |
+| Panning, the control | 17.5, 15.3 | 8.2, 7.2 | 15.7, 15.7 | 7.3, 7.3 |
+
+- The other poses moved within a run's noise. On the Pixel the map's draw pass is about 5 ms of
+  a frame (the frame log, 4 December), so a glide there had paid about that much more a frame than
+  the still map; unread on the phone until Ryan's next battle.

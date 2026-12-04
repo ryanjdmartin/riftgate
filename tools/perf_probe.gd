@@ -4,9 +4,11 @@ extends SceneTree
 ## frames, printed as a table, after how long the screen took to open. The battle screen at zoom
 ## 1 and at full zoom (the default), or the skirmish screen alone (`-- skirmish`). After those
 ## two, the battle at full zoom while a finger drags it a few pixels a frame back and forth,
-## through the map's own input (23 November: the map's frame rate fell as it panned). Then the
-## first machine in hand, its reach drawn, at both zooms; let go again, its readout's picture
-## gone; the rift's end in view with the squad past the edge, their off-screen tags up; then a
+## through the map's own input (23 November: the map's frame rate fell as it panned), and while
+## a cutscene glides it out to half the zoom and home again, over and over, through the map's own
+## cutscene (4 December: every glide drew the map twice a frame). Then the first machine in hand,
+## its reach drawn, at both zooms; let go again, its readout's picture gone; the rift's end in
+## view with the squad past the edge, their off-screen tags up; then a
 ## fight open over the map, as the game has one. Each row gives the longest frame while its pose
 ## settled (a pose that builds something, a portrait or a fight, stalls there) and splits the
 ## frame by the debug frame log (PerfLog): the process step, the rendering and the rest, then
@@ -20,7 +22,7 @@ extends SceneTree
 
 const WARMUP := 1.0   # seconds a pose settles before it is measured
 const RUN := 180
-const PHASES := ["zoom 1.0", "zoom 2.6", "panning", "in hand 1.0", "in hand 2.6", "let go", "tags up", "fight open"]
+const PHASES := ["zoom 1.0", "zoom 2.6", "panning", "gliding", "in hand 1.0", "in hand 2.6", "let go", "tags up", "fight open"]
 
 var _vp: SubViewport
 var _screen: Node
@@ -82,6 +84,8 @@ func _tick() -> void:
 		ev.relative = ev.position - _finger_was
 		_finger_was = ev.position
 		_vp.push_input(ev)
+	if not _skirmish and PHASES[_phase] == "gliding" and not (_screen as BattleScreen)._map.cutscene_playing():
+		_glide((_screen as BattleScreen)._map)
 	if _measuring and _frames == RUN:
 		_report("skirmish" if _skirmish else PHASES[_phase])
 		if _skirmish or _phase == PHASES.size() - 1:
@@ -111,8 +115,11 @@ func _pose(phase: String) -> void:
 			_finger = _open_ground(s._map)
 			_finger_was = s._map.get_global_rect().position + _finger
 			_press(_finger_was, true)
-		"in hand 1.0":
+		"gliding":
 			_press(_finger_was, false)
+			_glide(s._map)
+		"in hand 1.0":
+			s._map._finish_cutscene()
 			s._map.zoom_at(s._map.size * 0.5, 1.0 / 2.6)
 			s._on_hex_tapped(b.mechs()[0].pos)
 			s._map.scroll_to_unit(b.mechs()[0])
@@ -137,6 +144,14 @@ func _pose(phase: String) -> void:
 			s._on_hex_tapped(m.pos)
 			s._on_hex_tapped(sq.pos)
 			s._engage()
+
+
+## A cutscene's glide, as the round's strikes and the tears have them: out to half the zoom at a
+## point a few hexes off, then home.
+func _glide(m: BattleMapView) -> void:
+	var tw := m._begin_cutscene(Callable())
+	m._glide_to(tw, m.to_map(m.size * 0.5) + Vector2(150.0, -220.0), m.zoom * 0.5)
+	m._glide_home(tw)
 
 
 ## A point on the map with no machine under it, so a press there scrolls rather than draws a route.

@@ -1444,7 +1444,10 @@ func _glide(u: float, from: Vector3, to: Vector3) -> void:
 	zoom = cam.z
 	scroll_x = _clamp_axis(size.x * 0.5 - cam.x * zoom, 0.0, _map_size.x, size.x)
 	scroll_y = _clamp_axis(size.y * 0.5 - cam.y * zoom, 0.0, _map_size.y, size.y)
-	queue_redraw()
+	# Drawn by _process's redraw while the 3D scene is up, the frame after the tween stepped: a
+	# redraw asked for here landed after the one _process asks for, and every glide drew the whole
+	# map twice a frame (4 December), as a pan once did (_redraw).
+	_redraw()
 
 
 ## The cutscene over, played out or skipped: the field as it stands, the view where it was.
@@ -2632,7 +2635,7 @@ func focus_on(p: Vector2, z: float) -> void:
 	scroll_x = size.x * 0.5 - p.x * zoom
 	scroll_y = size.y * 0.5 - p.y * zoom
 	_clamp_scroll()
-	queue_redraw()
+	_redraw()   # the dive into a fight calls this from a tween every frame (_glide's note)
 
 
 
