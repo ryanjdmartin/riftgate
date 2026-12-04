@@ -14023,6 +14023,48 @@ opening (after), run before, after, before, after.
 - With the squad past the edge their three portraits render every frame (1.2 ms on the desk, 4 to
   5 on the phone): what the portraits still cost.
 
+## 3 December: the Wild Boar's shove in tier-one fights, a probe
+
+A scratch probe, never committed, built as `tools/anchor_read.gd` builds its fights (the battle's
+own builders, the greedy bot): every tier-one composition and boss at its rating, at Convergence 1,
+squads that always hold the Wild Boar beside the anchor's six (the Honey Badger, the Skua, the
+Storm Petrel, the Prairie Dog, the Cassowary, the Cottonmouth), one seed a squad, 646 fights, at
+`a66989d`. It tallied each shove from the log beside what it meant to deal (a quarter of the front
+Sprite's Max HP, rounded up) and the Boar's own hits. A direction, for Ryan's question of 3 December
+("As a tier 1, it's really only going to be doing 1 or 2 damage anyway").
+
+| Read | Result |
+|---|---|
+| Fights won, the Boar's hull lost a fight | 92%, 21.6% |
+| Shoves a fight, all / formations / elites and bosses | 0.44 / 1.63 / about 0.1 |
+| A shove, meant and landed | 1.29 HP each; 203 of 1 HP, 81 of 2 |
+| The shove's share of the Boar's HP dealt, all / formations / elites and bosses | 3.3% / 15.3% / under 1% |
+| Flat what-ifs through the back Sprite's armour, over the same fights | 1: 284 HP, 2: 568 HP, the quarter 366 |
+
+No back-rank Sprite at tier one had armour to blunt it. Beside it, the alone read of 30 November
+(above): the Wild Boar 33.0 / 42.5. Ryan replaced the shove the same day (the bible's Wild Boar row).
+
+## 3 December: the Wild Boar's Armoured under Unbreakable I, a model apart from content
+
+`armour_model.py`, a scratch model never committed: the Boar's die as its Plow (Rapid, Armoured 2
+on itself), its Shoring Jack (Armoured 2) and four guns, 20,000 ten-round fights a cell. Each round
+its Armoured decays as its turn starts, allies may Jack it, then it rolls, using a showing Plow
+(Rapid, rolling again onto another entry). "Alone" spends a reroll fishing for the Plow and Jacks
+itself when the Jack shows. Armour is its base 1 and Armoured, in the Sprites' turn, rounds 5 to 10.
+
+| Unbreakable I | Alone: Armour | Alone: Juggernaut on its attacks | One ally Jacks it | Three allies Jack it |
+|---|---|---|---|---|
+| As built, removed | 2.1 | 33% | 4.1 | 8.1 |
+| Keep a third, rounded down | 2.2 | 41% | 5.1 | 11.1 |
+| Keep a third, rounded up | 3.1 | 92% | 6.1 | 12.1 |
+| Keep half, rounded down | 2.7 | 69% | 6.6 | 14.5 |
+| Carry at most 2 | 4.0 | 92% | 6.1 | 10.1 |
+| Lose 2 flat | 2.3 | 42% | 11.0 | 41.0 |
+
+Any share kept settles at about a round's gains over the share that goes; only a flat loss runs
+away. The pump exists as built (three allies' Jacks stacking within a round), the decay only
+multiplying it. Ryan took a third, rounded down (the bible's Wild Boar row).
+
 ## 4 December: the portraits held as stills, on the desk, by the frame probe and a settling test
 
 Each machine's portrait, the one picture the off-screen tag, the hunter's chip and the readout's

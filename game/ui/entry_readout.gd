@@ -322,8 +322,8 @@ static func _bare(p: Dictionary) -> Dictionary:
 ## The codex's row for a component (Ryan, 26 October: "each component row has a line for basic
 ## attributes, a line for keywords, and a line for unique component effects"): its name, its
 ## type (face_type) and its tags beside it, then the hold's lines joined by group, at the
-## component's own numbers, and `rules` (its passive's lines) after its own. A line with
-## nothing to say is left out.
+## component's own numbers, and after its own `rules`, [NAME, text] pairs (its passive, then each
+## step on it), each under its name. A line with nothing to say is left out.
 static func codex_lines(f: Face, db: ContentDB, rules: Array = []) -> Array:
 	var title := Templates.say("entry.empty").to_upper() if f.empty else (entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper())
 	var tags: Array[String] = []
@@ -336,9 +336,9 @@ static func codex_lines(f: Face, db: ContentDB, rules: Array = []) -> Array:
 	var burrow := db.burrow_of_piece(f.component) if db != null else {}
 	if not burrow.is_empty():
 		marks.append(text_line("rule", capital(Templates.say("rule.drill", {"laid": str(Effects.status_name("applied_momentum"))})), "rule"))
-	for r in rules:
-		marks.append(text_line("rule", str(r), "rule"))
 	out.append_array(joined(marks))
+	for r in rules:
+		out.append_array(titled_lines(str(r[0]), str(r[1])))
 	return out
 
 
@@ -730,7 +730,7 @@ static func _spans(l: Dictionary) -> Array:
 	# The codex's joined rows a size down from the hold's lines. A moved number is bold in its
 	# trend's ink with its arrow; a part may ask for bold or an ink of its own (a source's); a
 	# paragraph (prose_line) brings its own size and ink. A term in a part's words is marked.
-	var px := int(l.get("px", 17 if str(l.get("style", "")).begins_with("row_") or str(l.get("style", "")) in ["named", "chip"] else 18))
+	var px := int(l.get("px", 17 if str(l.get("style", "")).begins_with("row_") or str(l.get("style", "")) == "chip" else 18))
 	var plain: Color = l.get("ink", Palette.INK)
 	var out: Array = []
 	for p in l.get("parts", [word(text)]):
@@ -846,21 +846,34 @@ static func chip_line(glyph: String, colour: Color, text: String) -> Dictionary:
 
 
 ## A paragraph of shown text (a passive, a module's line, a term's line in the keywords list),
-## its terms highlighted, at `px` in `ink`; with `bold_head`, the name before its first colon in
-## bold, as a chip's.
-static func prose_line(text: String, px: int = 17, ink: Color = Palette.INK, bold_head: bool = false) -> Dictionary:
+## its terms highlighted, at `px` in `ink`.
+static func prose_line(text: String, px: int = 17, ink: Color = Palette.INK) -> Dictionary:
 	var block := text.begins_with(BLOCK_MARK)
 	if block:
 		text = text.strip_edges(true, false)   # a grant's line: its words without the marking spaces
-	var cut := text.find(": ") if bold_head else -1
-	var parts: Array = [word(text)] if cut < 0 else [{"text": text.substr(0, cut + 1), "trend": 0, "gain": false, "bold": true}, word(text.substr(cut + 2))]
-	var l := parts_line("prose", parts)
+	var l := parts_line("prose", [word(text)])
 	l["px"] = px
 	l["ink"] = ink
 	l["text"] = text
 	if block:
 		l["block"] = true
 	return l
+
+
+## A titled text as the codex prints it (a passive, a step, an active effect): its title a line
+## of its own in bold (Ryan, 4 December: "titles always on their own line"), then the text a line
+## an effect under it, a grant's block beside its bar.
+static func titled_lines(title: String, text: String, px: int = 17, ink: Color = Palette.INK) -> Array:
+	var out: Array = []
+	if not title.is_empty():
+		var head := parts_line("prose", [{"text": title, "trend": 0, "gain": false, "bold": true}])
+		head["px"] = px
+		head["ink"] = ink
+		out.append(head)
+	for line in text.split("\n"):
+		if not line.strip_edges().is_empty():
+			out.append(prose_line(line, px, ink))
+	return out
 
 
 ## A term's head (the keywords list's, a tip's): its icon and its name, bold in its colour.

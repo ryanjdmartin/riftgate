@@ -52,3 +52,25 @@ func test_every_component_and_foe_move_reads_as_the_game_prints_it() -> void:
 func test_a_readout_line_reads_as_its_words() -> void:
 	assert_eq(READOUTS.words({"parts": [{"text": "Attack"}, {"text": "4"}, {"text": "·"}, {"text": "Heat"}, {"text": "5"}]}), "Attack 4 · Heat 5", "parts joined")
 	assert_eq(READOUTS.words({"text": "Fires the hopper"}), "Fires the hopper", "a text line")
+
+
+## The codex's look (Ryan, 4 December: "the hangar should be able to show the real look as well"):
+## the page marks terms on the matcher's own lists, so each name it holds is one the game marks
+## with those ids, a name that holds a term's word the game leaves plain, every term's group has
+## its colour, and a Frame's {self} names it.
+func test_the_codex_look_carries_the_lists_the_game_marks_terms_with() -> void:
+	var look: Dictionary = READOUTS.codex_look()
+	var by_name: Dictionary = look["by_name"]
+	assert_false(by_name.is_empty(), "the matcher's names are exported")
+	for name in by_name.keys():
+		var runs := Terms.split(str(name))
+		assert_eq(runs.size(), 1, "%s is one run" % name)
+		assert_eq(runs[0]["terms"], by_name[name], "%s marks its ids" % name)
+	for h in look["holders"]:
+		for run in Terms.split(str(h)):
+			assert_true((run["terms"] as Array).is_empty(), "%s holds a term's word without being one" % h)
+	var colours: Dictionary = look["group_colours"]
+	for id in (look["groups"] as Dictionary).keys():
+		assert_true(colours.has(str(look["groups"][id])), "%s's group has its colour" % id)
+	assert_true(colours.has("plain"), "a term the table colours none reads in ink")
+	assert_true(str(look["self"]["frame"]).contains("{name}"), "a Frame's {self} names it")

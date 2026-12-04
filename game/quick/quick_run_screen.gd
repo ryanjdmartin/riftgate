@@ -626,9 +626,7 @@ func _reward_card(item: Dictionary, index: int) -> Control:
 			var u := _db.make_mech(id)
 			box.add_child(Hud.label(_plate(id), 14, Palette.MUTED, Hud.mono()))
 			if not u.passive.is_empty():
-				var pl := Hud.label("%s: %s" % [str(u.passive.get("name", "")).to_upper(), Templates.with_self(str(u.passive.get("description", "")), {"self": Templates.self_of(u)})], 17, Palette.INK)
-				pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				box.add_child(pl)
+				box.add_child(_passive_block(u))
 			box.add_child(_face_list(u.die.faces, _labels(u.die.faces)))
 			box.add_child(_codex_button(u))
 	return panel
@@ -700,11 +698,23 @@ func _machine_panel(u: Unit, picked: bool) -> HudPanel:
 	box.add_child(Hud.label(u.display_name.to_upper(), 26, Palette.INK, Hud.display_bold()))
 	box.add_child(Hud.label(_plate(u.chassis_id), 14, Palette.MUTED, Hud.mono()))
 	if not u.passive.is_empty():
-		var pl := Hud.label("%s: %s" % [str(u.passive.get("name", "")).to_upper(), Templates.with_self(str(u.passive.get("description", "")), {"self": Templates.self_of(u)})], 17, Palette.INK)
-		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(pl)
+		box.add_child(_passive_block(u))
 	box.add_child(_face_list(u.die.faces, _labels(u.die.faces)))
 	return panel
+
+
+## A machine's passive as the codex prints it: its name a line of its own in bold, its words under
+## it (Ryan, 4 December: "the passive name should be on its own line with the text under it, not beside").
+func _passive_block(u: Unit) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.add_child(Hud.label(str(u.passive.get("name", "")).to_upper(), 17, Palette.INK, Hud.display_bold()))
+	var said := Templates.with_self(str(u.passive.get("description", "")), {"self": Templates.self_of(u)})
+	if not said.strip_edges().is_empty():
+		var l := Hud.label(said, 17, Palette.INK)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	return v
 
 
 ## A chassis's maker, size and numbers on one line.

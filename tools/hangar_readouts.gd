@@ -13,7 +13,10 @@ extends SceneTree
 ##   every foe, each move the codex lists, its last act after (EntryReadout.codex_move_lines);
 ##   every template (content/templates.json) those lines and a component's compact line filled,
 ##   with the pieces that print it and its words there, so the Text tab shows each template beside
-##   the lines it makes.
+##   the lines it makes;
+##   the codex's look (codex_look): the terms as the game finds them in shown text, their colours
+##   and the codex's own, and the words {self} stands for, so the page draws a passive, a step and
+##   a module's rule as the codex does.
 ## tools/hangar_data.py runs it into build/hangar/readouts.json; by hand:
 ##   godot --headless --path . -s tools/hangar_readouts.gd -- [out.json]
 
@@ -81,10 +84,40 @@ static func build(db: ContentDB) -> Dictionary:
 	Templates.tracing = false
 	Templates.traced.clear()
 	return {
-		"_about": "What every piece does as the game's codex prints it, composed by the game's own code from content (EntryReadout.codex_lines for a component at its own numbers: its attributes, its keywords, its own rules; EntryReadout.codex_move_lines for each foe move and its last act), its words the templates' (content/templates.json); templates is each template those lines and a component's compact line (Face.describe) filled: how many components (pieces) and foe moves (moves) print it, count the two together, and the first few, with its words there. Written by tools/hangar_readouts.gd, which tools/hangar_data.py runs; the page shows the lines beside each piece and each template's beside it on the Text tab, where the templates are edited.",
+		"_about": "What every piece does as the game's codex prints it, composed by the game's own code from content (EntryReadout.codex_lines for a component at its own numbers: its attributes, its keywords, its own rules; EntryReadout.codex_move_lines for each foe move and its last act), its words the templates' (content/templates.json); templates is each template those lines and a component's compact line (Face.describe) filled: how many components (pieces) and foe moves (moves) print it, count the two together, and the first few, with its words there; codex_look is what the page draws shown text with as the codex does: the terms as the game finds them (by_name, holders), each term's group, each group's colour, the codex's colours and the words {self} stands for. Written by tools/hangar_readouts.gd, which tools/hangar_data.py runs; the page shows the lines beside each piece and each template's beside it on the Text tab, where the templates are edited.",
 		"components": comps,
 		"foes": foes,
 		"templates": used,
+		"codex_look": codex_look(),
+	}
+
+
+## What the page needs to draw shown text as the codex does (Ryan, 4 December: "the hangar should be
+## able to show the real look as well. Or at least, the newlines"): the terms as Terms.split finds
+## them (by_name, each shown name or form with its ids, the keyword's first; holders, the names
+## that hold a term's word without being one, longest first), each term's group and each group's
+## colour (Terms.group_colour, today's defaults), the codex's own colours, and the words {self}
+## stands for (Templates.self_of: "the {name}" for a Frame, "this Frame" for none).
+static func codex_look() -> Dictionary:
+	var m := Terms.matcher()
+	var groups := {}
+	var colours := {}
+	for name in (m["by_name"] as Dictionary).keys():
+		for id in m["by_name"][name]:
+			groups[str(id)] = Terms.group(str(id))
+	for id in Terms.TABLE.keys():
+		colours[Terms.group(str(id))] = true
+	colours["plain"] = true
+	for g in colours.keys():
+		colours[g] = "#" + Terms.group_colour(str(g)).to_html(false)
+	return {
+		"by_name": m["by_name"],
+		"holders": m["holders"],
+		"groups": groups,
+		"group_colours": colours,
+		"palette": {"panel": "#" + Palette.PANEL.to_html(false), "ink": "#" + Palette.INK.to_html(false),
+			"muted": "#" + Palette.MUTED.to_html(false), "hud": "#" + Palette.HUD.to_html(false)},
+		"self": {"frame": Templates.form("self.frame"), "none": Templates.say("self.none")},
 	}
 
 

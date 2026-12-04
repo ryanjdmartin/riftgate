@@ -2230,8 +2230,7 @@ static func _chip_colour(id: String) -> Color:
 
 
 ## Whether a machine's status shows as a store's bar under its heat in place of a chip: a store with
-## a cap on this machine (the Honey Badger's Ore). A capped buff is a buff and wears its chip (the
-## Wild Boar's Juggernaut, banked one at most).
+## a cap on this machine (the Honey Badger's Ore). A capped buff is a buff and wears its chip.
 static func _store_bar(ms: Skirmish.MechState, id: String) -> bool:
 	return Effects.status_kind(id) == "store" and Effects.store_cap(ms.unit, id) > 0
 
@@ -2307,6 +2306,10 @@ func _mech_rows(i: int) -> Array:
 			rows.append(status_row(id, glyph, str(stacks), Templates.say("preview.swallowed", {"n": stacks}), colour, "preview"))
 		else:
 			rows.append(status_row(id, glyph, count, named, colour))
+	# Juggernaut (the Wild Boar's, Ryan, 3 December: "While the Boar has Barrier or Armoured, it has
+	# Juggernaut"), held while either stands and never laid, so read live (Effects.juggernaut).
+	if Effects.juggernaut(ms.unit):
+		abilities.append([status_glyph("juggernaut"), "", Templates.say("ability.named", {"name": str(Effects.status_name("juggernaut"))}), _chip_colour("juggernaut"), "ability"])
 	if ABILITY_DEBUG and abilities.is_empty():
 		abilities.append([status_glyph("sealed"), "", "Ability, Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
 	# The reboot's three states (Ryan, 13 November: heat past the maximum
@@ -3593,7 +3596,7 @@ func _form_shift_at(t: float, i: int, sealing: bool) -> void:
 
 ## The strikes a spend's blows came in: one past the last strike any landed on, and one at least.
 ## What lands after them is no strike (AFTER_STRIKES): the machine fires once a strike, and a Mine's
-## blast, a shove, a Chain's ping, a Sonic Needle and its bolt are no fire of its own. A Chain's ping
+## blast, a Chain's ping, a Sonic Needle and its bolt are no fire of its own. A Chain's ping
 ## was counted as one from the day it became a ping (24 November) to 2 December, so a Chain weapon
 ## fired a shot past its strikes, and the Echidna one more as its bolt fired.
 static func _strikes_of(blows: Array) -> int:
@@ -3604,7 +3607,7 @@ static func _strikes_of(blows: Array) -> int:
 	return n
 
 
-const AFTER_STRIKES := ["mine", "shove", "chain", "needle", "bolt"]   # the blows a spend lands after its strikes, none a fire of its machine's (_strikes_of)
+const AFTER_STRIKES := ["mine", "chain", "needle", "bolt"]   # the blows a spend lands after its strikes, none a fire of its machine's (_strikes_of)
 
 
 ## When a blow lands, from the die let go: its strike's beat after the first strike lands.

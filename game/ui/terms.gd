@@ -105,6 +105,7 @@ const FORM := "offhand:"
 static var _rx: RegEx = null          # every matched name, longest first, with a number after it
 static var _skip_rx: RegEx = null     # names of things that hold a term's word (the Web Bomb)
 static var _by_name: Dictionary = {}  # a shown name or form -> its term ids, the keyword's first
+static var _holders: Array[String] = []  # the names _skip_rx holds, longest first
 
 
 static func has(id: String) -> bool:
@@ -292,6 +293,7 @@ static func _build() -> void:
 				if not n.is_empty() and not _by_name.has(n) and _rx.search(n) != null and not holders.has(n):
 					holders.append(n)
 	holders.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	_holders = holders
 	if not holders.is_empty():
 		var halt: PackedStringArray = []
 		for n in holders:
@@ -309,11 +311,20 @@ static func verb_forms(name: String) -> Array[String]:
 	return [s, stem + "ing"]
 
 
+## The matcher's lists, for a page that marks terms as split does (tools/hangar_readouts.gd, the
+## hangar's codex look): each shown name or form with its ids, and the names that hold a term's
+## word without being one, longest first.
+static func matcher() -> Dictionary:
+	_build()
+	return {"by_name": _by_name.duplicate(true), "holders": _holders.duplicate()}
+
+
 ## Rebuild the matcher (a test that swaps the content).
 static func reset() -> void:
 	_rx = null
 	_skip_rx = null
 	_by_name.clear()
+	_holders = []
 
 
 static func _escape(s: String) -> String:
