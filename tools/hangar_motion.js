@@ -487,7 +487,8 @@ class Rig {
     for (const name of Object.keys(this.joints)) {
       const m = sm[name] || {};
       this.meta[name] = {axis: m.axis || axisFor(name), limits: m.limits || {}, swing: m.swing ?? name.startsWith("shoulder"), parent: m.parent || "",
-        slide: Array.isArray(m.slide) && m.slide.length === 3 ? m.slide : null};   // a joint that only runs along its line (a gun in a port): that line
+        slide: Array.isArray(m.slide) && m.slide.length === 3 ? m.slide : null,   // a joint that only runs along its line (a gun in a port): that line
+        radial: m.heading !== undefined};   // laid at a heading about up at rest: a radial limb's, its root sweeping it round
     }
     this.acts = (side.acts || []).filter(a => a && a.name);
     this.move = side.move || {};
@@ -1779,7 +1780,7 @@ class Rig {
     for (const p of plan) {
       for (const jn of p.joints) frozen[jn] = [this.gaitRot[jn] || v3(), this.gaitSlide[jn] || v3()];
       limbs.push({trio: p.trio, joints: p.joints, high: p.high, side: p.side, lock: originOf(this.inParent(this.joints[p.trio[2]])),
-        swung: p.joints.some(jn => this.meta[jn].axis === "yaw")});   // its root swings it round (squaring)
+        swung: p.joints.some(jn => this.meta[jn].axis === "yaw" || this.meta[jn].radial)});   // its root swings it round (squaring)
       soles.push([this.soleMid(p.sole)]);
     }
     const stood = this.body.quaternion.clone();
@@ -2192,7 +2193,9 @@ class Rig {
         }
       } else {
         if (!st.off) {
-          st.off = st.corr.clone(); st.from = phase; st.to = phase + fposmod(this.cycleLands(p, phase) - phase, 1);
+          // it lifts from where its limb left it: its correction, and what its reach fell short of that by (a hind leg pinned at its limit
+          // as a tight turn drew its foot out held still, then threw itself after a swing that had started from where it could not reach)
+          st.off = st.miss ? st.corr.clone().add(st.miss) : st.corr.clone(); st.from = phase; st.to = phase + fposmod(this.cycleLands(p, phase) - phase, 1);
           delete st.lock; delete st.drop; delete st.short; delete st.step;
           // the gait still coming in as it sets off from standing: its foot swings from its place on the floor, never from where the coming
           // gait has it, whose sweep in would drag it along the floor (the Clydesdale's hind foot)
@@ -2205,6 +2208,7 @@ class Rig {
         want.y = Math.max(want.y, p.floor + this.cycleHeight(p, phase) * (1 - up) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
       }
       st.corr = want.clone().sub(now).applyMatrix3(invB);
+      st.want = want.clone();
       const tm = originOf(this.inParent(this.joints[trio[2]])).add(want).sub(now).applyMatrix4(inv);   // its end, moved by the gap, in the model's frame
       const deg = {};
       for (const jn of trio) deg[jn] = add3(add3(this.actRot[jn] || v3(), this.gaitRot[jn] || v3()), this.formRot[jn] || v3());
@@ -2225,12 +2229,16 @@ class Rig {
     }
     this.plants.rot = rot;   // what it has each limb at, for a stride that changes gait to take over from
     this.pose(); this.squareFrames();
-    // a planted foot its limb left short of where it stands steps next frame
+    // what each limb fell short of putting its sole where it went by, in its own plane (what its reach could not take up, not what its
+    // root's turn has yet to swing it through) and the body's own axes, and a planted foot its limb left short of where it stands steps
+    // next frame
     for (let i = 0; i < plan.length; i++) {
       const st = this.plants.limbs[i];
-      if (!st.lock) continue;
       const real = this.soleMid(plan[i].sole);
-      if (Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > PLANTING.miss * this.size) st.short = true;
+      const u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inParent(this.joints[plan[i].trio[1]]))).normalize();
+      const gap = real.clone().sub(st.want);
+      st.miss = gap.sub(u.multiplyScalar(gap.dot(u))).applyMatrix3(invB);
+      if (st.lock && Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > PLANTING.miss * this.size) st.short = true;
     }
   }
   // MechRig._gait_of: the gait a plan's key names (squarePlan): its own ("main"), the one it starts and stops in ("start"), or the stride

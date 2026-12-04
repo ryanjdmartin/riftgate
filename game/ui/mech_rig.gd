@@ -731,6 +731,7 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 			"swing": bool(m.get("swing", str(name).begins_with("shoulder"))),
 			"parent": str(m.get("parent", "")),
 			"slide": m.get("slide", []),   # a joint that only runs along its line (a gun in a port): that line, model axes
+			"radial": m.has("heading"),   # laid at a heading about up at rest: a radial limb's (lowforge's _radial), its root sweeping it round
 		}
 	acts = []
 	for a in side.get("acts", []):
@@ -3212,7 +3213,7 @@ func _square_up() -> void:
 		for jn in p["joints"]:
 			frozen[jn] = [_gait_rot.get(jn, Vector3.ZERO), _gait_slide.get(jn, Vector3.ZERO)]
 		limbs.append({"trio": p["trio"], "joints": p["joints"], "high": p["high"], "side": p["side"], "lock": body.transform * _in_model(joints[p["trio"][2]]).origin,
-			"swung": (p["joints"] as Array).any(func(jn) -> bool: return str((meta[jn] as Dictionary)["axis"]) == "yaw")})   # its root swings it round (_squaring)
+			"swung": (p["joints"] as Array).any(func(jn) -> bool: return str((meta[jn] as Dictionary)["axis"]) == "yaw" or bool((meta[jn] as Dictionary)["radial"]))})   # its root swings it round (_squaring)
 		soles.append([_sole_mid(p["sole"])])
 	var stood := body.transform.basis.get_rotation_quaternion()
 	# Where each foot stands at rest: the gait at nought and its body still, whatever else holds it
@@ -3779,7 +3780,10 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				want = Vector3(lock.x, lerpf(lock.y, now.y, _blend) + float(st["drop"]), lock.z)
 		else:
 			if not st.has("off"):
-				st["off"] = st["corr"]
+				# It lifts from where its limb left it: its correction, and what its reach fell short of that by
+				# (a hind leg pinned at its limit as a tight turn drew its foot out held still, then threw itself
+				# after a swing that had started from where it could not reach).
+				st["off"] = (st["corr"] as Vector3) + (st.get("miss", Vector3.ZERO) as Vector3)
 				st["from"] = phase
 				st["to"] = phase + fposmod(_cycle_lands(p, phase) - phase, 1.0)
 				for k in ["lock", "drop", "short", "step"]:
@@ -3802,6 +3806,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				want = now + body.transform.basis * Vector3(off.x * across, off.y * up, off.z * across)
 			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, phase) * (1.0 - up) * _stride_k)   # as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
 		st["corr"] = inv.basis * (want - now)
+		st["want"] = want
 		var tm := inv * (body.transform * _in_model(joints[trio[2]]).origin + want - now)   # its end, moved by the gap, in the model's frame
 		var deg := {}
 		for jn in trio:
@@ -3834,11 +3839,16 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			rot[jn] = _gait_rot[jn]
 	_plants["rot"] = rot   # what it has each limb at, for a stride that changes gait to take over from
 	_pose()
-	# A planted foot its limb left short of where it stands steps next frame.
+	# What each limb fell short of putting its sole where it went by, in its own plane (what its reach could
+	# not take up, not what its root's turn has yet to swing it through) and the body's own axes, and a
+	# planted foot its limb left short of where it stands steps next frame.
 	for i in range(plan.size()):
 		var st: Dictionary = _plants["limbs"][i]
+		var real := _sole_mid(plan[i]["sole"])
+		var u := (body.transform.basis * _in_model(joints[plan[i]["trio"][1]]).basis * axis_vector("pitch")).normalized()
+		var gap := real - (st["want"] as Vector3)
+		st["miss"] = inv.basis * (gap - u * gap.dot(u))
 		if st.has("lock"):
-			var real := _sole_mid(plan[i]["sole"])
 			var lock: Vector3 = st["lock"]
 			if Vector2(real.x - lock.x, real.z - lock.z).length() > PLANT_MISS * _size:
 				st["short"] = true

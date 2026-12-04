@@ -52,10 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1719 tests, 420,230 checks, green on 4.8-beta4 (4 December, main with the text pass and
-  the walkers' spider steps, the Macaque's takeoff and the Cassowary's set-off in, beside the
-  desk's frame-rate pass, the portraits as stills, the packs' walks by a bucket queue and the
-  glides' ground in step). Read the checks' count,
+- Tests: 1719 tests, 420,312 checks, green on 4.8-beta4 (4 December, the spiders' legs laid
+  radially on main, beside the desk's frame-rate pass, the portraits as stills, the packs' walks
+  by a bucket queue and the glides' ground in step). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
   every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
   times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
@@ -270,6 +269,14 @@ play line in the to-do's Ryan list.
   steps halved, the Polar Bear's corner slide 58 to 17), and a run, a gait with a flight and no
   gait to start in (the Cassowary's lope), never steps slower than three quarters of its cadence,
   its stride shortening with its speed as it sets off and as it stops (`MechRig.RUN_CADENCE`).
+  The spiders' legs are laid radially since 4 December, on his question of the same day ("Would
+  giving the innermost leg segments a different joint setup help?"): each leg lies in its own
+  upright plane out from its root through its foot, its knee folding along the leg's own line, and
+  its root (the Funnel-web's bearing, the Whip Scorpion's hip) turns the whole leg about up, so no
+  joint rows to make up a fold off the leg's line (lowforge's `_radial`). The rig turns a radial
+  limb's end back whole as it reaches (`MechRig._end_back`) and lifts a foot from where its limb
+  left it, in the limb's own plane (`_planting`'s `miss`); each foot slides out along its leg's
+  line as it dies, so the Whip Scorpion's splay is wider than the one he passed.
   Those and the Whip Scorpion's, the Funnel-web's and the Ammit's new gaits wait on his read (the
   to-do). The Macaque dashes low on
   its boosters' plumes since 2 December, on his notes (the bible's Macaque row), its walk passed
