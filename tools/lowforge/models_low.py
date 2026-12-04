@@ -8075,8 +8075,8 @@ MQ_DASH = {"body": (0.0, -8.0, -2.68, 0.0, -20.0, 0.0), "l": (70.0, 0.0, 0.0, -7
            "waist": (-8.0, 0.0, 0.0), "head": (14.0, 0.0, 0.0), "arm_r": (50.8, -5.3, 3.2, -9.1), "arm_l": (41.2, -33.5, 37.4, 54.4)}
 # Its takeoff into the dash and its landing out of it (Ryan, 3 December: "Can we work on its takeoff and
 # landing? Make it step into the dash?"), strides of the whole machine over so many model units of its
-# travel (MechRig.TAKEOFF_FADE; _mq_takeoff, _mq_landing). A hex on the map is about sixty of its units
-# (its widest drawn at a medium's fit), so a move of one holds both with a breath of dash between.
+# travel (MechRig.TAKEOFF_FADE; _mq_takeoff, _mq_landing). A hex on the map is about fifty-six of its
+# units (its widest drawn at a medium's fit), so on a move of one the two cross over a little.
 MQ_TAKEOFF = 30.0
 MQ_LANDING = 30.0
 MQ_TOE = 15.1   # the front edge of its toe cap ahead of the ankle, the edge a foot rolls on as its heel lifts (_mq_stride)
@@ -8419,9 +8419,11 @@ def _mq_curve(keys, u, ends=(None, None)):
     return tuple(h00 * x + h10 * h * m0 + h01 * y + h11 * h * m1 for x, y, m0, m1 in zip(a, c, rate(i), rate(i + 1)))
 
 
-def _mq_stride(limbs, length, body, legs, n=90):
+def _mq_stride(limbs, length, body, legs, n=90, pace=None):
     """The legs and the body of a takeoff or a landing (b.gait's), over `length` model units of travel
-    sampled n + 1 times at u = 0 to 1. `body` is its keys as (u, (dx, dy, dz, yaw, pitch, roll)), smooth
+    sampled n + 1 times at u = 0 to 1. `pace`, where given, keys it by its time instead: u is then a
+    share of its time, `pace` taking it to the share of the travel made by then (the rig plays a stride
+    by its travel, so the keys it returns are at that share). `body` is its keys as (u, (dx, dy, dz, yaw, pitch, roll)), smooth
     between them (_mq_curve); the travel runs along y under them, and the keys returned are the body's
     own (the rig carries the machine along). `legs` maps a side to its phases in order, each (u0, u1,
     kind, ...) and together covering 0 to 1: ("ground", (x, y)) planted on a point of the floor (whose
@@ -8435,6 +8437,7 @@ def _mq_stride(limbs, length, body, legs, n=90):
     foot leaves and lands moving as the floor does under it, so it never skids. A foot on the floor
     points the way the body faces (_leg_ik6, the engine's own sums, so a planted foot stays planted).
     Returns ({joint: keys}, body keys), dense, for ease "linear"."""
+    pace = pace or (lambda u: u)
     fold = {s: 1.0 if _limb_angles(l, (l["at"][2][1], l["at"][2][2] + 3.0), 0.0)[1] > 0.0 else -1.0 for s, l in limbs.items()}
     prev = {s: [0.0] * 6 for s in limbs}
     held = {}   # (side, phase index) -> its pose keys with "ik" resolved, and the rates at its ends
@@ -8442,7 +8445,7 @@ def _mq_stride(limbs, length, body, legs, n=90):
     out = []
     def placed(u):
         p = _mq_curve(body, u)
-        return p, (p[0], p[1] + u * length, p[2], p[3], p[4], p[5])
+        return p, (p[0], p[1] + pace(u) * length, p[2], p[3], p[4], p[5])
     def stood(side, k):
         """Where the foot stands on the floor as its phase k begins: its rest, or where the phase
         before left it; off the floor after a pose."""
@@ -8501,42 +8504,50 @@ def _mq_stride(limbs, length, body, legs, n=90):
                 w = 0.0 if u1 <= u0 else min(1.0, max(0.0, (u - u0) / (u1 - u0)))
                 q = list(_mq_curve(held[(side, k)][0], w, held[(side, k)][1]))
             prev[side] = list(q)
-            tracks[l["hip"]].append((round(u, 4), round(q[0], 3), round(q[1], 3), round(q[2], 3)))
-            tracks[l["knee"]].append((round(u, 4), round(q[3], 3)))
-            tracks[l["ankle"]].append((round(u, 4), round(q[4], 3), 0.0, round(q[5], 3)))
-        out.append((round(u, 4),) + tuple(round(v, 3) for v in p))
+            tracks[l["hip"]].append((round(pace(u), 4), round(q[0], 3), round(q[1], 3), round(q[2], 3)))
+            tracks[l["knee"]].append((round(pace(u), 4), round(q[3], 3)))
+            tracks[l["ankle"]].append((round(pace(u), 4), round(q[4], 3), 0.0, round(q[5], 3)))
+        out.append((round(pace(u), 4),) + tuple(round(v, 3) for v in p))
     return tracks, out
 
 
 def _mq_takeoff(limbs):
     """The Macaque's step into its dash (b.gait's takeoff, over MQ_TAKEOFF of its travel; Ryan, 3
-    December: "Make it step into the dash?"): the right foot, the one behind, steps out ahead as the
-    weight goes over the left and the lean begins, the torso turning against the step; the left pushes
-    off behind and its knee drives up and forward into the dash's as the body passes over the right
-    foot and drops onto its boosters, the arms and the head coming round to the dash; the right pushes
-    off last and trails out behind, the wings flung open past their spread and settling, the boosters
-    lighting as the left foot leaves and flaring as the right does."""
+    December: "Make it step into the dash?"; 4 December, of a step out ahead with the right foot first:
+    "it's two little rushed steps that look awkward and the rear foot flicks back. needs to be
+    smoother"): it sinks and leans into its travel, its weight going back over the right foot, the one
+    behind, as the left heel peels up; the left knee drives forward and up into the dash's, the one step,
+    the torso turning against it, as the right heel peels up behind; the right pushes off last and trails
+    straight out behind, its toe just clearing the floor. The right never steps out ahead: it reaches the
+    dash's trail by the body's own travel over it, where a foot set down ahead had to kick back to it. The
+    arms and the head come round to the dash, the wings flung open past their spread and settling, the
+    boosters lighting as the left foot leaves and flaring as the right does. It is keyed by its time
+    (_mq_stride's pace): it sets off from rest at a steady acceleration (MovePath), so its travel goes
+    as the square of its time, and keys spaced along the travel had bunched its end into its last few
+    frames."""
     L, D = MQ_TAKEOFF, MQ_DASH
-    s = lambda d: round(d / L, 4)     # a share of its travel
+    pace = lambda t: t * t   # a share of its time to the share of its travel made by then
+    timed = lambda keys: [(round(pace(k[0]), 4),) + tuple(k[1:]) for k in _dense(keys, 90.0)]
+    span = lambda t, a, b: round((t - a) / (b - a), 4)   # a time in a phase from a to b, as a share of it
     (lx, ly), (rx, ry) = limbs["l"]["at"][2][:2], limbs["r"]["at"][2][:2]
     zero = (0.0,) * 6
-    body = [(0.0, zero), (s(5), (-1.8, 0.0, -1.0, 0.0, -4.0, -1.5)), (s(10), (-0.8, 0.0, -3.5, 0.0, -9.0, -0.5)),
-            (s(16), (1.0, -2.0, -5.5, 0.0, -14.0, 1.0)), (s(22), (0.5, -5.0, -4.5, 0.0, -18.0, 0.5)), (1.0, D["body"])]
-    legs = {"r": [(0.0, s(9), "step", (rx, 14.0), 6.0), (s(9), s(16), "ground", (rx, 14.0)), (s(16), s(21), "toe", (rx, 14.0), 0.0, 35.0),
-                  (s(21), 1.0, "pose", [(0.0, "ik"), (0.4, (8.0, 0.0, 0.0, -72.0, -22.0, 0.0)), (1.0, D["r"])])],
-            "l": [(0.0, s(9), "ground", (lx, ly)), (s(9), s(13), "toe", (lx, ly), 0.0, 35.0),
-                  (s(13), 1.0, "pose", [(0.0, "ik"), (0.5, (50.0, 0.0, 0.0, -95.0, 5.0, 0.0)), (0.85, D["l"]), (1.0, D["l"])])]}
-    tracks, body_keys = _mq_stride(limbs, L, body, legs)
+    body = [(0.0, zero), (0.15, (0.8, 0.0, -1.2, 0.0, -3.0, 0.8)), (0.32, (1.3, 0.0, -2.6, 0.0, -7.5, 1.0)),
+            (0.5, (1.0, -1.5, -3.4, 0.0, -12.0, 0.8)), (0.75, (0.4, -5.0, -3.4, 0.0, -17.5, 0.3)), (1.0, D["body"])]
+    legs = {"r": [(0.0, 0.3, "ground", (rx, ry)), (0.3, 0.74, "toe", (rx, ry), 0.0, 35.0),
+                  (0.74, 1.0, "pose", [(0.0, "ik"), (0.4, (-4.0, 0.0, 0.0, -38.0, -2.0, 0.0)), (1.0, D["r"])])],
+            "l": [(0.0, 0.18, "ground", (lx, ly)), (0.18, 0.4, "toe", (lx, ly), 0.0, 35.0),
+                  (0.4, 1.0, "pose", [(0.0, "ik"), (span(0.66, 0.4, 1.0), (52.0, 0.0, 0.0, -97.0, 0.0, 0.0)), (span(0.92, 0.4, 1.0), D["l"]), (1.0, D["l"])])]}
+    tracks, body_keys = _mq_stride(limbs, L, body, legs, pace=pace)
     for side in ("r", "l"):
         a = D["arm_" + side]
-        tracks["shoulder_" + side] = _dense([(0.0, 0.0, 0.0, 0.0), (s(4), 0.0, 0.0, 0.0), (s(24),) + tuple(a[:3]), (1.0,) + tuple(a[:3])], 60.0)
-        tracks["elbow_" + side] = _dense([(0.0, 0.0), (s(4), 0.0), (s(24), a[3]), (1.0, a[3])], 60.0)
-    tracks["waist"] = _dense([(0.0, 0.0, 0.0, 0.0), (s(10), -4.0, -8.0, 0.0), (s(24),) + tuple(D["waist"]), (1.0,) + tuple(D["waist"])], 60.0)
-    tracks["head"] = _dense([(0.0, 0.0, 0.0, 0.0), (s(10), 6.0, 0.0, 0.0), (s(16), 10.0, 0.0, 0.0), (s(22), 13.0, 0.0, 0.0), (1.0,) + tuple(D["head"])], 60.0)
+        tracks["shoulder_" + side] = timed([(0.0, 0.0, 0.0, 0.0), (0.15, 0.0, 0.0, 0.0), (0.85,) + tuple(a[:3]), (1.0,) + tuple(a[:3])])
+        tracks["elbow_" + side] = timed([(0.0, 0.0), (0.15, 0.0), (0.85, a[3]), (1.0, a[3])])
+    tracks["waist"] = timed([(0.0, 0.0, 0.0, 0.0), (0.45, -4.0, 6.0, 0.0), (0.85,) + tuple(D["waist"]), (1.0,) + tuple(D["waist"])])
+    tracks["head"] = timed([(0.0, 0.0, 0.0, 0.0), (0.35, 6.0, 0.0, 0.0), (0.6, 10.0, 0.0, 0.0), (0.8, 13.0, 0.0, 0.0), (1.0,) + tuple(D["head"])])
     for side, sgn in (("l", 1.0), ("r", -1.0)):
-        tracks["wing_" + side] = _dense([(0.0, 0.0), (s(13), 0.0), (s(20), sgn * 28.0), (s(26), sgn * 22.0), (1.0, sgn * 22.0)], 60.0)
-        tracks["vane_" + side] = _dense([(0.0, 0.0), (s(14), 0.0), (s(21), sgn * 24.0), (s(27), sgn * 18.0), (1.0, sgn * 18.0)], 60.0)
-    glow = _dense([(0.0, 0.0), (s(12), 0.0), (s(18), 7.0), (s(23), 16.0), (s(26), 14.0), (1.0, 10.0)], 60.0)
+        tracks["wing_" + side] = timed([(0.0, 0.0), (0.4, 0.0), (0.7, sgn * 28.0), (0.9, sgn * 22.0), (1.0, sgn * 22.0)])
+        tracks["vane_" + side] = timed([(0.0, 0.0), (0.45, 0.0), (0.75, sgn * 24.0), (0.92, sgn * 18.0), (1.0, sgn * 18.0)])
+    glow = timed([(0.0, 0.0), (0.38, 0.0), (0.55, 7.0), (0.76, 16.0), (0.88, 14.0), (1.0, 10.0)])
     return {"length": L, "tracks": tracks, "body": body_keys, "glow": glow}
 
 
