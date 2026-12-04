@@ -107,7 +107,6 @@ func test_a_ward_turns_every_mark_and_a_cleanse_takes_them() -> void:
 const RULES := {"id": "rules", "name": "Rules", "description": "", "effects": [
 	{"trigger": "static", "effect": "free_reroll", "value": 2},
 	{"trigger": "static", "effect": "bank_rerolls", "value": 3},
-	{"trigger": "static", "effect": "shove_behind", "value": 25},
 	{"trigger": "static", "effect": "carry"},
 	{"trigger": "static", "effect": "forge", "value": 8, "start": 3},
 	{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1},
@@ -124,7 +123,6 @@ func test_a_sum_counts_every_stack_the_largest_takes_one_and_the_first_rule_stan
 	assert_eq(Effects.forge_rule(u), {}, "nor a forge")
 	Effects.stack(u, RULES, Effects.SKIRMISH, "test", 3)   # three stacks of the rules
 	assert_eq(Effects.free_rerolls(u), 6, "a sum counts every stack")
-	assert_eq(Effects.shove_share(u), 25, "the Juggernaut's share counts once, whatever the stacks")
 	assert_eq(Effects.bank_cap(u), 3, "the largest grant's cap")
 	assert_true(Effects.carries(u), "any one grant carries")
 	assert_eq(int(Effects.forge_rule(u).get("start", 0)), 3, "the first rule with its fields")

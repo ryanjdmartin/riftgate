@@ -974,10 +974,23 @@ func test_a_split_weapon_reads_its_blow_down_and_its_strikes_up() -> void:
 	s.free()
 
 
+## An active effect as the codex lists it: its name and where it comes from, a line of their own in
+## bold, then what it does a line an effect (Ryan, 4 December: "titles always on their own line").
+func test_an_active_effect_stands_under_its_title() -> void:
+	var lines := CodexBox.effect_lines([{"name": "TEST MODULE", "text": "Hull +8.\nHull Damaged: Gain 2 Shield.", "kind": "module", "note": "MODULE"}])
+	var texts: Array[String] = []
+	for l in lines:
+		texts.append(str(l["text"]))
+	assert_eq(texts, ["ACTIVE EFFECTS", "TEST MODULE (MODULE)", "Hull +8.", "Hull Damaged: Gain 2 Shield."], "the caption, the title, then its lines: %s" % str(texts))
+	assert_true(bool((lines[1]["parts"] as Array)[0].get("bold", false)), "the title in bold")
+	assert_false((lines[2]["parts"] as Array).any(func(p: Dictionary) -> bool: return bool(p.get("bold", false))), "its lines with no head of their own")
+
+
 ## The codex's row for a component (Ryan, 26 October): its name with its tags beside it, then
 ## the hold's lines joined into three, its attributes, its keywords and its own rules, at the
-## component's own numbers whatever moves them in the fight; a line with nothing to say is left
-## out. The plate lays the die out a row a component, one column.
+## component's own numbers whatever moves them in the fight, then its passive and its steps, each
+## under its name; a line with nothing to say is left out. The plate lays the die out a row a
+## component, one column.
 func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	var db := ContentDB.load_default()
 	var gun := Face.attack(3, Face.Reach.INDIRECT, [Face.Keyword.CLEAVE, Face.Keyword.ABLATE, Face.Keyword.RAPID], 3)
@@ -986,12 +999,13 @@ func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	gun.strikes = 2
 	gun.component = str(db.components.keys()[0])
 	gun.tags.append_array(["beam", "flame"])
-	var lines := EntryReadout.codex_lines(gun, db, ["Test: a passive's line."])
+	var lines := EntryReadout.codex_lines(gun, db, [["TEST", "A passive's line."]])
 	var texts: Array[String] = []
 	for l in lines:
 		texts.append(str(l["text"]))
-	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "Test: a passive's line."],
-		"its name, its attributes, its keywords, its rules: %s" % str(texts))
+	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
+		"its name, its attributes, its keywords, then its passive's name on a line of its own over its line (Ryan, 4 December: \"titles always on their own line\"): %s" % str(texts))
+	assert_true(bool((lines[3]["parts"] as Array)[0].get("bold", false)), "the title in bold")
 	assert_eq([str(lines[0]["type"]), str(lines[0]["tags"])], ["Weapon", "Beam, Flame"], "its type, then its tags, beside its name")
 	var types := {}
 	var debuff := Face.attack(0, Face.Reach.INDIRECT, [Face.Keyword.SUPPRESS])
@@ -1188,6 +1202,10 @@ func test_double_tap_opens_and_closes_the_codex() -> void:
 	assert_true(not passive_name.is_empty() and shown.contains(passive_name), "by its name from content")
 	var first: Dictionary = s._codex._passives.lines[0]
 	assert_eq(first.get("ink", Color.BLACK), Palette.INK, "the chassis's own passive first, in ink (Ryan, 30 October: \"the passive line can go in normal colour\")")
+	assert_eq(str(first.get("text", "")).to_lower(), passive_name, "its name a line of its own (Ryan, 4 December: \"the passive name should be on its own line with the text under it, not beside\")")
+	assert_true(bool((first["parts"] as Array)[0].get("bold", false)), "in bold")
+	var under: Dictionary = s._codex._passives.lines[1]
+	assert_false((under["parts"] as Array).any(func(p: Dictionary) -> bool: return bool(p.get("bold", false))), "the text under it with no head of its own: %s" % str(under.get("text", "")))
 	assert_true(s._codex._faces.visible and s._codex._faces.get_child_count() == s.sk.mechs[2].die.faces.size(), "a row an entry, one column")
 	s._close_codex()
 	s.free()
@@ -2006,7 +2024,7 @@ func test_a_foe_that_comes_back_wears_its_return_in_place_of_the_skull() -> void
 ## it's labelled as an Ability, so it doesn't get purged"; "Can use this for player units as well,
 ## like the armadillo's form"): each its glyph on a solid tile, ahead of the statuses, its hold
 ## line naming it an Ability; a Purge takes the buffs and leaves them.
-## A buff a passive banks with a cap (the Wild Boar's Juggernaut, one at most) is a buff and wears
+## A buff a passive banks with a cap (one at most here) is a buff and wears
 ## its chip; only a capped store shows as a bar in its place (the Honey Badger's Ore). Synthetic
 ## passive.
 func test_a_capped_buff_wears_its_chip_and_only_a_store_is_a_bar() -> void:

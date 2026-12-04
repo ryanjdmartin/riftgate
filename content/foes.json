@@ -1036,7 +1036,7 @@
       "hp": 60, "attack": 16, "armour": 1, "rank": "front", "movespeed": 1,
       "actions": [
         {"id": "blade", "name": "Blade", "kind": "attack", "weight": 2, "text": "", "status": "implemented"},
-        {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "If the component the target shows is a Weapon, gain stacks of Appropriated equal to its damage. Otherwise, gain 1 Appropriated.", "status": "implemented"},
+        {"id": "collect", "name": "Collect", "kind": "attack", "factor": 0.5, "weight": 2, "keywords": ["jam"], "also": [{"effect": "appropriate"}], "then": "borrowed_blade", "text": "If the component the target shows is a Weapon, gain stacks of Appropriated equal to its damage.\nOtherwise, gain 1 Appropriated.", "status": "implemented"},
         {"id": "borrowed_blade", "name": "Borrowed Blade", "kind": "attack", "power": "appropriated", "weight": 1, "text": "", "status": "implemented"}
       ],
       "flavour": "Field manual, appendix K: secure your weapons. Appendix L: he means all of them."
@@ -1044,7 +1044,7 @@
     {
       "id": "fallen_weapon", "name": "The Fallen Weapon", "faction": "waste",
       "design": {"fantasy": "The Exor homage (Super Mario RPG's sword fallen into the keep; a series coinage, so a name of ours, the Fallen Weapon a working name). Ryan, 15 October: in, distinct from its game's look; 18 October, his pick: the double-bitted axe standing haft-down, an eye in each blade. The boss in parts: the eyes shield the core that drives them.", "niche": "Its core is Guarded while both eyes stand: one eye down opens it for three rounds before the eye grows back. One eye's stare leaves a machine Exposed, the other's switches off what a machine shows, the Waste's two halves. Below half it rises and falls on every machine two rounds on.", "notes": "Landed 30 October as a runnable placeholder kit for Ryan's marks (the slate, docs/bosses_proposal.md); every number a placeholder. The eyes are foes of their own with no art yet (the placeholder shape); the core is drawn as the whole axe, its blades and their eyes included, until the eyes are cut apart or rendered.", "sprite": "a colossal double-bitted battle axe alone with no one holding it, an animate weapon with no body, tilted in the cracked earth of the badlands, its rune-carved haft wrapped in rotting leather, a glaring eye set into each of its two crescent blades, dust swirling around it", "variants": ["a colossal war hammer standing haft-down in the badlands like a monument, its iron head aloft with a blunt face on one end and a curved pick on the other, a glaring eye set into each end, cracked earth heaved up around its buried haft", "a colossal war hammer alone with no one holding it, an animate weapon with no body, tilted in the cracked earth of the badlands, its rune-carved haft wrapped in rotting leather, a blunt face and a curved pick on its iron head, a glaring eye set into each end, dust swirling around it", "a colossal double-bitted battle axe standing haft-down in the badlands like a monument, its two crescent blades spread like wings, a glaring eye set into each blade, cracked earth heaved up around its buried haft", "a colossal double-bitted battle axe alone with no one holding it, an animate weapon with no body, tilted in the cracked earth of the badlands, its rune-carved haft wrapped in rotting leather, a glaring eye set into each of its two crescent blades, dust swirling around it"]},
-      "codex": "A weapon the size of a keep tower, fallen out of the rift and standing where it landed. It is Guarded while both its eyes stand, and an eye put out grows back after three rounds. Its Drive gives every Sprite Empowered, and at half its Max HP or less, The Fall hits every Frame.",
+      "codex": "A weapon the size of a keep tower, fallen out of the rift and standing where it landed. It is Guarded while both its eyes stand, and an eye put out grows back. Its Drive gives every Sprite Empowered, and at half its Max HP or less, The Fall hits every Frame.",
       "hp": 40, "attack": 11, "armour": 1, "rank": "front", "size": 2, "movespeed": 1,
       "parts": ["piercing_eye", "prising_eye"], "guard": "all", "regrow_parts": 3,
       "actions": [
@@ -1174,7 +1174,7 @@
     {
       "id": "warding_orb", "name": "Warding Orb", "faction": "waste",
       "design": {"fantasy": "The Star Magician's Guardian Ball by archetype, the one whose Guard Aura cuts the damage to its master to nothing for the turn; here a part of the Astromancer, so while it stands the mage is Guarded, and it grows back three rounds after it falls, the resummon.", "niche": "A part, the first on an elite: the lock on the mage, with a brace on every foe as its own move. Kill it to open the mage, then the mage before it grows back.", "notes": "Landed 4 November; a placeholder kit, every number a placeholder. Its art a rough placeholder (tools/placeholder_art.py).", "sprite": "a pale blue glass orb with a rune ring turning inside it and a soft shell of light round it, drawn retro"},
-      "codex": "The orb that guards the mage. While it floats the Astromancer cannot be hurt, and once broken another forms after three rounds. Its Guard Aura gives every Sprite Armoured.",
+      "codex": "The orb that guards the mage. While it floats the Astromancer cannot be hurt, and once broken another forms. Its Guard Aura gives every Sprite Armoured.",
       "hp": 12, "attack": 8, "rank": "front", "movespeed": 2,
       "actions": [
         {"id": "guard_aura", "name": "Guard Aura", "kind": "defend", "effect": "brace_all", "value": 1, "weight": 1, "text": "Every Sprite gains {value} Armoured.", "status": "implemented"},
@@ -1353,7 +1353,7 @@
       "hp": 20, "attack": 8, "rank": "front",
       "actions": [
         { "id": "flurry", "name": "Flurry", "kind": "attack", "strikes": 2, "weight": 2, "text": "", "status": "implemented" },
-        { "id": "counter", "name": "Counter", "kind": "defend", "effect": "counter", "weight": 1, "text": "Whatever strikes it up close is struck back.", "status": "planned" },
+        { "id": "counter", "name": "Counter", "kind": "defend", "effect": "counter", "weight": 1, "text": "Hit By Weapon: If the Weapon is Direct, hit the attacker back.", "status": "planned" },
         { "id": "chakra", "name": "Chakra", "kind": "defend", "effect": "recover", "value": 4, "weight": 1, "when": "missing_hull", "text": "Heal {value} HP.", "status": "implemented" },
         { "id": "hundred_fists", "name": "Hundred Fists", "kind": "attack", "factor": 0.5, "strikes": 3, "weight": 2, "when": "below_half", "text": "", "status": "implemented" }
       ],

@@ -31,6 +31,7 @@ const MOVE_REF_SPEED = 150.0, MOVE_BLEND_IN = 0.25, MOVE_BLEND_OUT = 0.35;
 const ROCK_ACCEL = 200.0, BANK_TURN = 1.2, DRIFT_UNITS = 12.0;
 const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow the turn, its servo
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
+const TAKEOFF_FADE = 0.7, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.12;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls (Ryan, 3 December: "Make it step into the dash")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
 const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_RATE = 4.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
@@ -187,7 +188,7 @@ function hitK(t) { if (t < 0 || t >= HIT.up + HIT.hold + HIT.down) return 0; if 
 // The lowest point of the shown surfaces under a node, each mesh's matrix from `matrixOf`, read on
 // every vertex it has (MechRig._lowest_under reads its hull's corners, the same lowest point; a
 // box's corners stood a turned part off the floor, 16 November). A geometry's points are kept
-// once, without repeats.
+// once, without repeats (MechRig._verts_of, where a sole is read: every vertex, not only the hull's).
 const POINTS = new WeakMap();
 function pointsOf(geo) {
   let pts = POINTS.get(geo);
@@ -252,6 +253,23 @@ const DEAD_PAINT = 0.1;   // MechRig.DEAD_PAINT: a lit part's paint once its lig
 const FALL_HIT = 2.6, IMPACT_S = 0.3, IMPACT_HOP = 0.012, IMPACT_ROCK = 1.5, HANG_SCAN = 36;   // MechRig: a death's fall lands at speed, then a hop and a rock
 const PLANT = {step: 0.025, sole: 0.02, pivot: 0.005};   // MechRig.PLANT_STEP, PLANT_SOLE, PLANT_PIVOT: a planted foot's samples and points
 const TOPPLE = {steps: 6, touch: 0.005, hold: 0.01, beat: 15};   // MechRig.TOPPLE_*: the edges a death may tip over, a point this near the floor bearing on it, a middle this near the edge let stand (shares of its size), the degrees of a tip that lands again as it rests
+// MechRig.SQUARE_*: a walker squares up as it stops (squareUp), its feet down held where they stand, each stepped back under it in
+// its gait's order: the phases a cycle is read at, a foot this share of its rise over the floor down on it, a step's least and most
+// seconds, its lift as a share of its way, never over or under these shares of its rise, a foot this near its mark (a share of the
+// machine's size) left down, the shares of a step it peels up over, lands by and is up by before it comes down, the seconds a move
+// cutting it short takes over, the most degrees a planted limb's root rolls, and a splayed one's (a spider's) yaws round, the most degrees
+// a second that turn changes by, and the degrees its root is tried turned at either way to read it (squareRoll)
+const SQUARE = {samples: 36, touch: 0.12, stepMin: 0.18, stepMax: 0.4, reach: 0.5, lift: 0.6, liftMin: 0.15, still: 0.005, peel: 0.2, land: 0.85, hold: 0.55, cut: 0.15, roll: 12, yaw: 40, sway: 360, trial: 60};
+// MechRig.PLANT_*: a walker plants its feet as it walks (planting): the share of a let-go foot's swing it takes to come up to the height
+// its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
+// takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
+// stepping, and the share of a limb's full reach the planting ever asks of it
+const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98};
+// MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
+// straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
+// at full speed, played slower its flight hanging as a hop, and below the speed that carries that its stride shortens with the speed, the
+// gait's weight the share of it its travel carries, so a foot down sweeps back as fast as the ground goes by
+const RUN_CADENCE = 0.75;
 function impactHop(t) {   // MechRig.impact_hop: a share of the machine's size
   if (t < 0 || t >= IMPACT_S) return 0;
   const u = t / IMPACT_S;
@@ -322,6 +340,10 @@ const moveToward = (a, b, d) => Math.abs(b - a) <= d ? b : a + Math.sign(b - a) 
 const v3 = (x = 0, y = 0, z = 0) => ({x, y, z});
 const add3 = (a, b) => v3(a.x + b.x, a.y + b.y, a.z + b.z);
 const mul3 = (a, k) => v3(a.x * k, a.y * k, a.z * k);
+const sub3 = (a, b) => v3(a.x - b.x, a.y - b.y, a.z - b.z);
+const limit3 = (a, n) => { const l = Math.hypot(a.x, a.y, a.z); return l > 0 && n < l ? mul3(a, n / l) : a; };   // Godot's Vector3.limit_length
+const originOf = (m) => new window.THREE.Vector3().setFromMatrixPosition(m);   // where a frame's origin stands (Godot's Transform3D.origin)
+const lerp3 = (a, b, t) => v3(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t));
 
 // An act's keys as a curve (MechRig.curve): [t, v1, v2...] rows, resting at 0 and at the act's
 // end unless a key is authored there; "smooth" a monotone cubic through the keys, so a part
@@ -357,6 +379,11 @@ function onceCurves(g) {
   for (const [name, tr] of Object.entries(g.tracks || {})) out[name] = curve(tr.keys || [], 1, "linear");
   if ((g.body || []).length) out["@body"] = curve(g.body, 1, "linear");
   return out;
+}
+// MechRig._stride: a stride played once over its length (a takeoff, a landing), its light an offset over the gait's glowing parts' rest; null for none.
+function strideOf(s) {
+  if (!s || !(s.length > 0)) return null;
+  return {length: s.length, curves: onceCurves(s), glow: (s.glow || []).length ? curve(s.glow, 1, "linear") : null};
 }
 // MechRig._cycle_curves: the cyclic curves of a gait's tracks and its body.
 function cycleCurves(g) {
@@ -490,7 +517,7 @@ class Rig {
     this.bodyActRot = v3(); this.bodyActSlide = v3(); this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
     this.curves = {}; this.wantRot = {}; this.wantSlide = {}; this.bodyWantRot = v3(); this.bodyWantSlide = v3(); this.servo = {};
     this.strikes = []; this.glow = []; this.glowCache = {};
-    this.dist = 0; this.speed = 0; this.blend = 0; this.accel = 0; this.bank = 0; this.tiltP = 0; this.tiltR = 0; this.drift = 0; this.steerVal = {};
+    this.dist = 0; this.speed = 0; this.speedWas = 0; this.strideK = 1; this.blend = 0; this.accel = 0; this.bank = 0; this.tiltP = 0; this.tiltR = 0; this.drift = 0; this.steerVal = {};
     this.treadMats = []; this.moveGlow = [];
     for (const part of ((this.gait.treads || {}).parts || [])) root.traverse(n => {
       if (n.isMesh && labelled(n.name, part)) for (const m of [].concat(n.material)) if (m.map) this.treadMats.push([m, m.map.offset.x]);
@@ -777,6 +804,7 @@ class Rig {
     this.gait = g || {};
     this.spin = new Set(Object.keys(this.gait.wheels || {}));   // an act turns a wheel directly, never through a servo
     this.gaitCurves = cycleCurves(this.gait);
+    this.squarePlans = {}; this.squareStarts = {}; this.squareFlies = {}; this.plants = {}; this.square = null; this.unsquare = null; this.unsquareT = -1;   // MechRig.use_gait: the limbs it squares up on are read anew
     // MechRig.use_gait: a gait may start and stop in one of the options (the nineteenth notes)
     const st = this.gait.start, opt = st && this.gaitOptions[st.option];
     this.startGait = opt ? {gait: opt, curves: cycleCurves(opt), below: st.below ?? 0.3, full: st.full ?? 0.8} : null;
@@ -788,6 +816,11 @@ class Rig {
       Object.assign(this.startGait, {from: h.from || 0, to: h.to || 0, handoff: change});
     }
     this.startOffset = 0; this.mainOffset = 0; this.handing = false;
+    // MechRig.use_gait: its takeoff and its landing, and the option it steps round in on the spot
+    this.takeoff = strideOf(this.gait.takeoff); this.landing = strideOf(this.gait.landing);
+    this.off = -1; this.offW = 1; this.landed = 1; this.turnBlend = 0;
+    const turn = this.gaitOptions[this.gait.turn || ""];
+    this.turnGait = turn ? {gait: turn, curves: cycleCurves(turn)} : null;
   }
   random() { this.seed = (this.seed * 1103515245 + 12345) % 2147483648; return this.seed / 2147483648; }
   alive() { return this.acts.length > 0 || Object.keys(this.forms).length > 0 || this.strikes.length > 0 || this.flares.length > 0 || !!this.aimAt || !!this.current || Object.keys(this.servo).length > 0 || Object.keys(this.spinners).length > 0
@@ -957,6 +990,7 @@ class Rig {
     if (this.dead) return;
     this.dead = true;
     if (this.current) this.endAct(true);
+    this.square = null; this.unsquare = null; this.unsquareT = -1; this.plants = {};
     this.flashes = [];
     const mats = [];
     this.model.traverse(n => { if (n.isMesh && !n.userData.halo) for (const m of [].concat(n.material)) if (m.userData.lit && !mats.includes(m)) mats.push(m); });
@@ -1501,7 +1535,7 @@ class Rig {
     if (this.current) {
       this.t += dt; this.evaluateAct(); moved = true;
       if (this.t >= (this.until >= 0 ? this.until : (this.current.duration || 0))) this.endAct(true);
-    } else if (acting && this.actSet().length && !this.moving) {
+    } else if (acting && this.actSet().length && !this.moving && !this.square) {   // MechRig._step: a pilot on the move, or squaring up, has no hands free for an act
       const spent = Math.min(dt, this.waitBudget || 0); this.waitBudget -= spent; this.wait -= spent;
       if (this.wait <= 0) { const next = this.choose(); if (next) { this.start(next); this.evaluateAct(); moved = true; } }
     }
@@ -1625,21 +1659,62 @@ class Rig {
     this.body.position.y += this.deathLift || 0;
   }
   // One frame of movement (MechRig.drive): speed in model units a second, aim the travel's
-  // bearing against the facing (+ left), turn the facing's turning (+ left), radians.
-  drive(speed, aim, turn, delta) {
+  // bearing against the facing (+ left), turn the facing's turning (+ left), radians; left the
+  // model units still to travel before it stops, when the driver knows them (its landing lands on them).
+  drive(speed, aim, turn, delta, left = Infinity) {
     if (delta <= 0) return;
     const prev = this.speed;
     this.speed = lerp(this.speed, Math.max(0, speed), 1 - Math.exp(-delta / 0.12));
     this.accel = lerp(this.accel, (this.speed - prev) / delta, 1 - Math.exp(-delta / 0.15));
-    const pivot = Math.abs(turn) > PIVOT_MIN ? Math.min(Math.abs(turn) * PIVOT_STEP * Math.max(1, this.gait.stride || 40), PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED)) * (1 - clamp(this.speed / PIVOT_FADE, 0, 1)) : 0;
+    const byTurn = !!this.turnGait && speed <= 0.5;   // standing, a machine with a turn option steps round by it, at its stride
+    const step = (byTurn ? this.turnGait.gait : this.gait).stride || 40;
+    const pivot = Math.abs(turn) > PIVOT_MIN ? Math.min(Math.abs(turn) * PIVOT_STEP * Math.max(1, step), PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED)) * (1 - clamp(this.speed / PIVOT_FADE, 0, 1)) : 0;
     this.moving = speed > 0.5 || pivot > 0;
-    const stood = this.blend < 0.05;   // the gait not yet showing as this frame begins
-    this.blend = moveToward(this.blend, this.moving ? 1 : 0, delta / (this.moving ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
-    this.dist += (this.speed + pivot) * delta;
+    const turning = byTurn && pivot > 0;
+    let target = this.moving && !turning ? 1 : 0;
+    const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
+    const plants = this.plantsFeet();
+    // MechRig.drive: the rate its stride goes at: the travel, and a step round on the spot; a run's never under RUN_CADENCE of its full
+    // speed's, its weight the share of that the stride's own rate carries, which falls only as the speed does (a step round giving way
+    // to the travel as it sets off shortens nothing)
+    let cycle = Math.max(0, speed) + pivot;
+    const was = this.speedWas || 0;
+    this.speedWas = speed;
+    const run = target > 0 && this.runs();
+    if (run) {
+      const least = RUN_CADENCE * Math.max(1, this.topSpeed || MOVE_REF_SPEED);
+      target = speed < was ? Math.min(1, cycle / least) : Math.max(this.blend, Math.min(1, cycle / least));
+      cycle = Math.max(cycle, least);
+    }
+    this.strideK = run ? target : 1;
+    const showing = this.blend > 0;   // some of the gait in as the frame begins (a run's comes down to a stop with its speed, to nothing as it stops)
+    // MechRig.drive: a walker sets off with its cycle where its feet are nearest where they stand (squareStarts), so it steps off from
+    // them rather than out from under them (as it sets off: a run's weight comes up with its speed, and down with it to a stop)
+    if (plants && this.blend < 0.05 && target > 0 && was <= 0.5 && !this.square && !this.startGait && !this.dead && this.squarePlan("main").length) this.mainOffset = (this.squareStarts.main || 0) * Math.max(1, this.gait.stride || 40) - this.dist;
+    this.blend = moveToward(this.blend, target, delta / (target > 0 ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
+    this.turnBlend = moveToward(this.turnBlend || 0, turning ? 1 : 0, delta / (turning ? MOVE_BLEND_IN : TURN_BLEND_OUT));
+    // MechRig.drive: the stride counts the travel itself, never the smoothed speed: that trailed the body, so a foot down was
+    // dragged along as it pulled away and shoved on as it stopped
+    this.dist += (Math.max(0, speed) + pivot) * delta;
+    if (run) this.mainOffset = (this.mainOffset || 0) + (cycle - Math.max(0, speed) - pivot) * delta;   // a run's stride kept at its least cadence, ahead of its travel
+    if (this.moving && this.square) this.cutSquare();
+    else if (plants && !this.moving && !this.square && showing && !this.dead) this.squareUp();
     if (speed > 0.5 || this.speed > 0.5) {   // MechRig._travel: rolling since it last stood still
-      if (!(this.travel > 0)) this.setOff(stood);
+      if (!(this.travel > 0)) {   // a pilot on the move has no hands free for an act (MechRig): what it was at goes home as it sets off
+        if (this.current) this.endAct(true);
+        this.setOff(stood); this.off = stood && this.takeoff ? 0 : -1; this.offW = 1; this.landed = 0;
+      }
       this.travel = (this.travel || 0) + this.speed * delta;
-    } else { this.travel = 0; this.handing = false; }
+      if (this.off >= 0) {   // over the travel itself, so a foot the takeoff plants stays planted; a stop before it is through stands it down as the gait's blend goes
+        this.off += Math.max(0, speed) * delta;
+        this.offW = moveToward(this.offW, speed > 0.5 ? 1 : 0, delta / (speed > 0.5 ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
+        if (this.off >= this.takeoff.length || this.offW <= 0) this.off = -1;
+      }
+    } else { this.travel = 0; this.handing = false; this.off = -1; }
+    if (this.landing) {   // its landing over the travel left, never back; a stop with some still to land finishes it where it stands, one with none begun has stood down by the gait's blend
+      if (this.travel > 0 && left < this.landing.length) this.landed = Math.max(this.landed, 1 - Math.max(0, left) / this.landing.length);
+      else if (!(this.travel > 0)) this.landed = this.landed > 0 ? moveToward(this.landed, 1, delta / LANDING_FINISH) : 1;
+    }
     const mv = this.move;
     this.bank = lerp(this.bank, (mv.bank || 0) * clamp(-turn / BANK_TURN, -1, 1) * clamp(this.speed / BANK_SPEED, 0, 1), 1 - Math.exp(-delta / 0.3));
     if (Array.isArray(mv.tilt) && mv.tilt.length >= 2) {
@@ -1652,7 +1727,507 @@ class Rig {
     // MechRig: steered joints follow the turn on a servo, eased toward their limits (the nineteenth notes)
     for (const [name, k] of Object.entries(this.gait.steer || {})) this.steerVal[name] = lerp(this.steerVal[name] || 0, this.steerSoft(name, turn * k), 1 - Math.exp(-delta / STEER_EASE));
     this.evaluateGait(aim, turn);
-    this.pose();
+    if (this.square) this.squaring(delta);
+    else if (this.unsquareT >= 0) this.unsquaring(delta);
+    if (this.moving && plants && !(this.turnBlend > 0) && !this.square && !this.dead) this.planting(Math.max(0, speed), aim, turn, delta);   // MechRig._planting
+    else { this.plants = {}; this.pose(); }
+  }
+  // MechRig._plants_feet: whether the rig keeps its gait's feet where they stand (planting, squareUp, squareStarts): not for a gait
+  // that takes off or lands, whose own strides plant its feet, keyed to its travel and to the travel left
+  plantsFeet() { return !this.takeoff && !this.landing; }
+  // MechRig._runs: whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (squarePlan) and names no gait to
+  // start in, which would carry it up to its speed
+  runs() { return this.plantsFeet() && !this.startGait && !this.dead && this.squarePlan("main").length > 0 && !!(this.squareFlies || {}).main; }
+  // MechRig._square_up: squaring up as it stops (the bible's walker row: a planted foot never slides): a foot down stays where it
+  // stands while the body settles over it, and each foot steps back under the machine, in its gait's own order from where its cycle
+  // stopped and at its walk's cadence, the first at once; a foot caught off the floor steps first, from where it hangs. A limb's own
+  // joints hold the walk's pose they stopped in until its step and ease to rest across it, its two-link reach (reachLimb, the deaths'
+  // own) keeping its foot where it stands, along its step and home at rest; the rest of the gait settles back as it always did.
+  // Nothing for a gait that steps no limb (squarePlan).
+  squareUp() {
+    const key = this.startWeight() >= 0.5 ? "start" : "main", plan = this.squarePlan(key);
+    if (!plan.length) return;
+    const g = key === "main" ? this.gait : this.startGait.gait, stride = Math.max(1, g.stride || 40);
+    const phase = fposmod((this.dist + (key === "main" ? this.mainOffset || 0 : this.startOffset || 0)) / stride, 1);
+    const cycle = stride / Math.max(1, this.topSpeed || MOVE_REF_SPEED);   // seconds its cycle takes at full speed
+    this.squareFrames();
+    const frozen = {}, limbs = [], soles = [];   // the middle of each foot's sole where it stands, and at rest
+    for (const p of plan) {
+      for (const jn of p.joints) frozen[jn] = [this.gaitRot[jn] || v3(), this.gaitSlide[jn] || v3()];
+      limbs.push({trio: p.trio, joints: p.joints, high: p.high, side: p.side, lock: originOf(this.inParent(this.joints[p.trio[2]]))});
+      soles.push([this.soleMid(p.sole)]);
+    }
+    const stood = this.body.quaternion.clone();
+    // Where each foot stands at rest: the gait at nought and its body still, whatever else holds it (a form, an act) as it is.
+    const saved = [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide];
+    this.gaitRot = {}; this.gaitSlide = {}; this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
+    this.pose(); this.squareFrames();
+    const rest = this.body.quaternion.clone();
+    for (let i = 0; i < limbs.length; i++) {
+      limbs[i].goal = originOf(this.inParent(this.joints[limbs[i].trio[2]]));
+      soles[i].push(this.soleMid(plan[i].sole));
+    }
+    [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide] = saved;
+    this.pose(); this.squareFrames();
+    let first = Infinity;
+    for (let i = 0; i < limbs.length; i++) {
+      const lb = limbs[i], p = plan[i], lock = lb.lock, goal = lb.goal, rise = p.rise;
+      const clear = this.soleLow(p.sole) - p.floor;   // how far its foot is off the floor
+      const aloft = clear > SQUARE.touch * rise, soleWay = soles[i][1].clone().sub(soles[i][0]);
+      // The way its foot goes: its end's, or its sole's where that swings further about it (the Cassowary's toes, turning from
+      // pushing off to standing).
+      const far = Math.max(Math.hypot(goal.x - lock.x, goal.z - lock.z), Math.hypot(soleWay.x, soleWay.z));
+      const lift = far < SQUARE.still * this.size ? 0 : clamp(SQUARE.reach * far, SQUARE.liftMin * rise, SQUARE.lift * rise);
+      lb.aloft = aloft;
+      lb.top = Math.max(lock.y - goal.y, lift);   // one already higher holds its height
+      lb.fold = clamp(lift / Math.max(0.001, SQUARE.lift * rise), 0, 1);
+      lb.dur = clamp(p.swing * cycle, SQUARE.stepMin, SQUARE.stepMax);
+      let wait = 0;   // of a cycle, until its next lift in the walk
+      if (!aloft && p.lifts.length) { wait = 1; for (const at of p.lifts) wait = Math.min(wait, fposmod(at - phase, 1)); }
+      lb.at = wait * cycle;
+      first = Math.min(first, lb.at);
+    }
+    for (const lb of limbs) lb.at -= first;
+    this.square = {t: 0, limbs, frozen, stood, rest};
+    this.unsquare = null; this.unsquareT = -1;
+  }
+  // MechRig._square_plan: the limbs a walker squares up on and plants after the gait `key` names ("main", "start" for the gait it starts
+  // and stops in, or "handoff" for the stride it changes from that into its own in), read once a gait (useGait clears them): each limb it
+  // stands on at rest (plantedLimbs) that the gait's cycles turn, with the joints that go with it (above its root those no other limb
+  // hangs from, a spider's coxa; all below its end, a toe), what its foot stands on (soleOf: a heel and a toe, or the Cassowary's toes
+  // alone, whatever its end carries) and where that stands at rest, where its end stands at rest (`end`, the body's parent's frame),
+  // which way its root turns it aside (`side`, squareRoll), and, its cycle read through at SQUARE.samples phases with the gait wholly in
+  // and standing still, how high its sole rises off the floor and how high it is at each of them (`hs`), where it is down as it walks
+  // (`downs`), its joints' pose where it is highest, where in the cycle it lifts, and the share of a cycle a step of it spends off the
+  // floor; and the phase it sets off at (squareStarts), where its feet are all together nearest where they stand at rest.
+  squarePlan(key) {
+    if (this.squarePlans[key]) return this.squarePlans[key];
+    const g = this.gaitOf(key), curves = key === "main" ? this.gaitCurves : (key === "handoff" ? this.startGait.handoff.curves : this.startGait.curves), tracks = g.tracks || {};
+    const saved = [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide, this.blend, this.dist];
+    this.gaitRot = {}; this.gaitSlide = {}; this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
+    this.pose(); this.squareFrames();
+    if (!(this.size > 0)) this.size = this.modelSize();
+    const names = new Map(Object.entries(this.joints).map(([jn, n]) => [n, jn]));   // a joint's node -> its name
+    const plan = [], roots = {};   // every joint some limb hangs from -> how many limbs do
+    for (const trio of this.plantedLimbs(COLLAPSE.touch * this.size)) {
+      if (!trio.every(jn => tracks[jn])) continue;
+      const above = [];
+      for (let n = this.joints[trio[0]].parent; n && n !== this.model; n = n.parent) if (names.has(n)) { above.push(names.get(n)); roots[names.get(n)] = (roots[names.get(n)] || 0) + 1; }
+      const own = [...trio], end = this.joints[trio[2]];
+      end.traverse(n => { if (n !== end && names.has(n)) own.push(names.get(n)); });
+      const sole = this.soleOf(end, [0, 0], this.parentInv)[0];
+      // which way its root turns it aside (squareRoll): a roll swings an upright leg out, a yaw a splayed one (a spider's) round,
+      // whichever moves its foot across its plane the more
+      const side = this.sideLever(trio, v3(0, 1, 0)) > this.sideLever(trio, v3(0, 0, 1)) ? 1 : 2;
+      plan.push({trio, joints: own, above, sole, floor: this.soleLow(sole), ys: [], high: {}, end: originOf(this.inParent(end)), ends: [], side});
+    }
+    for (const p of plan) { for (const jn of p.above) if (roots[jn] === 1) p.joints.push(jn); delete p.above; }
+    const stride = Math.max(1, g.stride || 40), hold = this.gait.hold || {}, bh = this.gait.body_hold || [];
+    for (let i = 0; i < (plan.length ? SQUARE.samples : 0); i++) {
+      this.gaitRot = {}; this.gaitSlide = {}; this.blend = 1; this.dist = stride * i / SQUARE.samples;
+      const cyc = [v3(), v3()];
+      this.addCycles(g, curves, 1, 0, cyc);
+      for (const [name, h] of Object.entries(hold)) if (this.joints[name]) this.gaitRot[name] = add3(this.gaitRot[name] || v3(), v3(h[0], h[1], h[2]));
+      if (bh.length >= 6) { cyc[0] = add3(cyc[0], v3(bh[0], bh[1], bh[2])); cyc[1] = add3(cyc[1], v3(bh[4], bh[3], bh[5])); }
+      this.bodyMoveSlide = cyc[0]; this.bodyMoveRot = cyc[1];
+      this.pose(); this.squareFrames();
+      for (const p of plan) {
+        const y = this.soleLow(p.sole);
+        if (!p.ys.length || y > Math.max(...p.ys)) for (const jn of p.joints) p.high[jn] = this.gaitRot[jn] || v3();
+        p.ys.push(y);
+        p.ends.push(originOf(this.inParent(this.joints[p.trio[2]])));
+      }
+    }
+    for (const p of plan) {
+      const ys = p.ys, lo = Math.min(...ys), rise = Math.max(...ys) - lo, lifts = [];
+      let off = 0;
+      for (let i = 0; i < ys.length; i++) {
+        const down = ys[i] <= lo + SQUARE.touch * rise;
+        if (!down) off++;
+        if (down && ys[(i + 1) % ys.length] > lo + SQUARE.touch * rise) lifts.push((i + 1) / SQUARE.samples);
+      }
+      p.rise = rise; p.lifts = lifts; p.swing = off / SQUARE.samples / Math.max(1, lifts.length);
+      p.hs = ys.map(y => y - lo);
+      // down as it walks (planting): between two samples both on its floor, so where in between it lifted or landed it counts as up,
+      // and the walk, which carries it forward from the moment it lifts and until it lands, is never held back
+      p.downs = ys.map((y, i) => y - lo <= PLANTING.touch * rise && ys[(i + 1) % ys.length] - lo <= PLANTING.touch * rise);
+      delete p.ys;
+    }
+    // whether it flies between its steps: a phase with no foot down (runs)
+    let flies = false;
+    for (let i = 0; i < (plan.length ? SQUARE.samples : 0); i++) if (plan.every(p => !p.downs[i])) flies = true;
+    this.squareFlies[key] = flies;
+    // the phase it sets off at: where its feet, down or up, are all together nearest where they stand
+    let best = 0, least = Infinity;
+    for (let i = 0; i < (plan.length ? SQUARE.samples : 0); i++) {
+      let gap = 0;
+      for (const p of plan) gap += Math.hypot(p.ends[i].x - p.end.x, p.ends[i].z - p.end.z);
+      if (gap < least - 1e-6) { least = gap; best = i; }
+    }
+    for (const p of plan) delete p.ends;
+    this.squareStarts[key] = best / SQUARE.samples;
+    this.squarePlans[key] = plan;
+    [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide, this.blend, this.dist] = saved;
+    this.pose(); this.squareFrames();
+    return plan;
+  }
+  // MechRig._squaring: a frame squaring up (drive, after the gait): each limb's own joints at the walk's pose they stopped in until its
+  // foot has peeled off the floor, then eased to rest across its step, folding on the way through its walk's own swing pose as far as
+  // the step lifts, and its foot reached to where it stands, along its step (squareArc) or home at rest, or as far toward it as the limb
+  // goes; done, and let go, once every foot is home and the gait has settled back.
+  squaring(delta) {
+    const T = window.THREE, sq = this.square, t = sq.t + delta;
+    sq.t = t;
+    let home = this.blend <= 0;
+    for (const lb of sq.limbs) {
+      const u = clamp((t - lb.at) / lb.dur, 0, 1), go = lb.aloft ? 0 : SQUARE.peel;
+      const w = 1 - smoothstep(go, SQUARE.land, u);
+      const fold = Rig.squareBump((u - go) / (SQUARE.land - go)) * lb.fold;   // through its walk's own swing, as far as the step lifts
+      home = home && u >= 1;
+      for (const jn of lb.joints) {
+        const r = mul3(sq.frozen[jn][0], w), hi = lb.high[jn] || v3();
+        this.gaitRot[jn] = v3(lerp(r.x, hi.x, fold), lerp(r.y, hi.y, fold), lerp(r.z, hi.z, fold));
+        this.gaitSlide[jn] = mul3(sq.frozen[jn][1], w * (1 - fold));
+      }
+    }
+    if (home) { this.square = null; return; }
+    this.pose(); this.squareFrames();
+    const inv = this.body.matrix.clone().invert();
+    for (const lb of sq.limbs) {
+      const trio = lb.trio, u = (t - lb.at) / lb.dur;
+      const where = u <= 0 ? lb.lock : (u >= 1 ? lb.goal : Rig.squareArc(lb.lock, lb.goal, lb.top, u, lb.aloft));
+      const target = where.clone().applyMatrix4(inv), deg = {};
+      for (const jn of trio) deg[jn] = add3(add3(this.actRot[jn] || v3(), this.gaitRot[jn] || v3()), this.formRot[jn] || v3());
+      const stood = this.inModel(this.joints[trio[2]]);   // how its end is turned before its root rolls
+      // Its root rolls it into the plane it folds in, down and across its step alike: let go as it lifted, the roll the body's settling
+      // had asked of it swung its foot aside (the Nemesis's, across the floor where a step went nowhere).
+      let roll = this.squareRoll(trio, target, lb.side, lb.turn ? (lb.side === 1 ? lb.turn.y : lb.turn.z) : 0);
+      if (lb.turn) roll = add3(lb.turn, limit3(sub3(roll, lb.turn), SQUARE.sway * delta));
+      lb.turn = roll;
+      this.turnRoot(trio, roll, deg);
+      const turns = this.reachNear(trio, target, deg);
+      if ((roll.x || roll.y || roll.z) && lb.side === 2) turns[trio[2]] = sub3(this.endKept(trio, stood, deg, turns), deg[trio[2]]);   // its foot as it was turned, flat where it stands
+      // Its foot keeps the way it stood on the floor as the body settles over it, and turns across its step to the way it stands at
+      // rest: the reach keeps its end square to the body, which carried a toe far under its ankle (the Cassowary's) along the floor as
+      // the walk's lean let go.
+      const m = this.meta[trio[2]] || {};
+      if ((m.axis || "pitch") === "pitch") {
+        const s = smoothstep(lb.aloft ? 0 : SQUARE.peel, SQUARE.land, clamp(u, 0, 1));
+        const d = this.body.quaternion.clone().invert().multiply(sq.stood.clone().slerp(sq.rest, s));
+        const v = new T.Vector3(d.x, d.y, d.z).multiplyScalar(Math.sign(d.w));   // the turn the body still owes, the short way round
+        const ue = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inModel(this.joints[trio[2]]))).normalize();
+        const tip = 2 * Math.atan2(v.length(), Math.abs(d.w)) / D2R * v.clone().normalize().dot(ue);
+        const end = add3(deg[trio[2]], turns[trio[2]] || v3());
+        turns[trio[2]] = add3(clampDegrees(add3(end, v3(tip, 0, 0)), m.limits), mul3(deg[trio[2]], -1));
+      }
+      for (const [jn, v] of Object.entries(turns)) this.gaitRot[jn] = add3(this.gaitRot[jn] || v3(), v);
+    }
+  }
+  // MechRig._square_roll: the turn a limb's root takes so that `target` (the model's frame) lies in the plane the limb folds in, which is
+  // all its two-link reach can keep a foot to (reachLimb): a roll for an upright leg, so a body that swayed and turned over a planted
+  // foot (the Nemesis's swagger) settles back square over it without dragging it aside, or a yaw for a splayed one, so a spider turning
+  // on the spot keeps its feet (`side`, 2 or 1, as its plan has it). Degrees on the joint's own axes. The root turns its limb rigidly
+  // about one axis, so how far off the plane the target lies at a turn of th is k + p cos th + q sin th, read from the limb as it stands
+  // and turned SQUARE.trial either way, and solved: of the two turns that bring the target into the plane, the one nearer `near`, the
+  // turn it had, so a limb keeps to one as its target moves (a step along the slope at nought swung from one end of its range to the
+  // other where the slope passed nought, and the spiders' legs jittered as they turned); where neither does, the turn that brings it
+  // nearest. None where the target is in the plane and the limb had no turn, or where no turn moves the plane; never past SQUARE.roll or
+  // SQUARE.yaw. With `sole`, the middle of that sole (soleMid) is brought into the plane rather than the limb's end: a splayed limb's yaw
+  // swings its foot round, and its sole's middle against its end, so a target for its end read before the turn is wrong after it. Where
+  // the target lies near the axis the root turns about, the turn it asks still swings far as the target passes it (the Cassowary's leg
+  // lifting as it corners): its callers swing the limb to it at SQUARE.sway, never throw it.
+  squareRoll(trio, target, side, near = 0, sole = null) {
+    const T = window.THREE, j0 = this.joints[trio[0]], toModel = sole ? new T.Matrix4().copy(this.body.matrix).invert() : null;
+    const off = () => {
+      const hip = originOf(this.inModel(j0));
+      const u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inModel(this.joints[trio[1]]))).normalize();
+      const at = sole ? this.soleMid(sole).applyMatrix4(toModel) : originOf(this.inModel(this.joints[trio[2]]));
+      return target.clone().sub(hip).dot(u) - at.sub(hip).dot(u);
+    };
+    const f0 = off();
+    if (Math.abs(f0) < 0.05 && Math.abs(near) < 0.5) return v3();
+    const one = side === 1 ? v3(0, 1, 0) : v3(0, 0, 1), keep = j0.rotation.clone();
+    const tried = (deg) => { const e = eulerOf(mul3(one, deg)); j0.rotation.set(keep.x + e.x, keep.y + e.y, keep.z + e.z, keep.order); j0.updateMatrixWorld(true); return off(); };
+    const fp = tried(SQUARE.trial), fm = tried(-SQUARE.trial);
+    j0.rotation.copy(keep); j0.updateMatrixWorld(true);
+    const c = Math.cos(SQUARE.trial * D2R), sn = Math.sin(SQUARE.trial * D2R);
+    const q = (fp - fm) / (2 * sn), p = (f0 - (fp + fm) / 2) / (1 - c), k = f0 - p, r = Math.hypot(p, q);
+    if (r < 0.01) return v3();
+    const psi = Math.atan2(q, p) / D2R, x = -k / r;
+    const wrap = (d) => fposmod(d + 180, 360) - 180;
+    let best;
+    if (Math.abs(x) >= 1) best = x > 0 ? psi : psi + 180;   // nowhere in the plane: the turn that brings it nearest
+    else {
+      const a = Math.acos(x) / D2R, r1 = psi + a, r2 = psi - a;
+      best = Math.abs(wrap(r1 - near)) <= Math.abs(wrap(r2 - near)) ? r1 : r2;   // of the two, the one nearer the turn it had
+    }
+    best = near + wrap(best - near);
+    const most = side === 1 ? SQUARE.yaw : SQUARE.roll;
+    return mul3(one, clamp(best, -most, most));
+  }
+  // A turn of a limb's root (squareRoll's) put on it as it stands and on its gait's pose, and into `deg`, its reach's (MechRig: the
+  // squaring's and the planting's own lines)
+  turnRoot(trio, roll, deg) {
+    if (!roll.x && !roll.y && !roll.z) return;
+    const j0 = this.joints[trio[0]], e = eulerOf(roll);
+    j0.rotation.set(j0.rotation.x + e.x, j0.rotation.y + e.y, j0.rotation.z + e.z, j0.rotation.order); j0.updateMatrixWorld(true);
+    deg[trio[0]] = add3(deg[trio[0]], roll);
+    this.gaitRot[trio[0]] = add3(this.gaitRot[trio[0]] || v3(), roll);
+  }
+  // MechRig._end_kept: the degrees a limb's end stands at so that it is turned in the model's frame as `stood` has it (its frame there
+  // before its root rolled, squareRoll), its root and middle at `deg` with `turns` on them as the pose clamps them: an upright leg's hip,
+  // rolled to keep its foot in the plane its limb folds in, tipped the foot onto its edge with it, and its end turns it back. Of the two
+  // ways a turn reads in degrees, the one nearer where its end stands.
+  endKept(trio, stood, deg, turns) {
+    const T = window.THREE, keep = [];
+    for (let k = 0; k < 2; k++) {
+      const jn = trio[k], m = this.meta[jn] || {};
+      keep.push(this.joints[jn].rotation.clone());
+      this.turnTo(jn, clampDegrees(add3(deg[jn], turns[jn] || v3()), m.limits), false);
+    }
+    this.joints[trio[0]].updateMatrixWorld(true);
+    const held = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(this.inModel(this.joints[trio[2]].parent)));
+    for (let k = 0; k < 2; k++) this.joints[trio[k]].rotation.copy(keep[k]);
+    this.joints[trio[0]].updateMatrixWorld(true);
+    const want = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(stood));
+    const e = new T.Euler().setFromQuaternion(held.invert().multiply(want), "YXZ"), rest = this.rest[trio[2]];
+    const now = add3(deg[trio[2]], turns[trio[2]] || v3());
+    let best = now, least = Infinity;
+    for (const alt of [v3(e.x, e.y, e.z), v3(Math.PI - e.x, e.y + Math.PI, e.z + Math.PI)]) {
+      const d = v3((alt.x - rest.x) / D2R, (alt.y - rest.y) / D2R, -(alt.z - rest.z) / D2R);
+      for (const c of ["x", "y", "z"]) d[c] = now[c] + (fposmod(d[c] - now[c] + 180, 360) - 180);
+      const far = (d.x - now.x) ** 2 + (d.y - now.y) ** 2 + (d.z - now.z) ** 2;
+      if (far < least) { least = far; best = d; }
+    }
+    return best;
+  }
+  // MechRig._side_lever: how far a degree's turn of a limb's root (`turn`, degrees on its own axes) carries its end across the plane it
+  // folds in, as it stands: which way to turn it aside (squarePlan)
+  sideLever(trio, turn) {
+    const T = window.THREE, j0 = this.joints[trio[0]], end = originOf(this.inModel(this.joints[trio[2]]));
+    const keep = j0.rotation.clone(), e = eulerOf(turn);
+    j0.rotation.set(keep.x + e.x, keep.y + e.y, keep.z + e.z, keep.order); j0.updateMatrixWorld(true);
+    const u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inModel(this.joints[trio[1]]))).normalize();
+    const lever = Math.abs(end.sub(originOf(this.inModel(this.joints[trio[2]]))).dot(u));
+    j0.rotation.copy(keep); j0.updateMatrixWorld(true);
+    return lever;
+  }
+  // MechRig._reach_in: `target` (the model's frame) brought within `most` of a limb's full reach of its root, or as far as it reaches as
+  // it stands where that is further, in the plane it folds in (reachLimb's), so a foot asked past where its limb goes is held at the end
+  // of it, the limb never quite straight: there its joints turn fastest for the least move, and a reach that fell short there snapped them
+  reachIn(trio, target, most) {
+    const T = window.THREE, up = new T.Vector3(0, 1, 0), h = originOf(this.inModel(this.joints[trio[0]])), xm = this.inModel(this.joints[trio[1]]);
+    const u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(xm)).normalize(), b = new T.Vector3().crossVectors(u, up);
+    if (b.length() < 0.5) return target;
+    b.normalize();
+    const km = originOf(xm).sub(h), e = originOf(this.inModel(this.joints[trio[2]])).sub(h), t = target.clone().sub(h);
+    const k2 = [km.dot(up), km.dot(b)], e2 = [e.dot(up), e.dot(b)], t2 = [t.dot(up), t.dot(b)], len = Math.hypot(t2[0], t2[1]);
+    const lim = Math.max(most * (Math.hypot(k2[0], k2[1]) + Math.hypot(e2[0] - k2[0], e2[1] - k2[1])), Math.hypot(e2[0], e2[1]));   // never shorter than the limb stands now (a horse stands near straight)
+    if (len <= lim) return target;
+    return target.clone().add(up.multiplyScalar(t2[0] / len * lim - t2[0])).add(b.multiplyScalar(t2[1] / len * lim - t2[1]));
+  }
+  // MechRig._reach_near: the degrees a limb's root, middle and end add so that its end comes to `target` (the model's frame), reachLimb's,
+  // or as far toward it as it goes where it cannot (out of its reach, past a limit); none where it is there
+  reachNear(trio, target, deg) {
+    const now = originOf(this.inModel(this.joints[trio[2]]));
+    if (now.distanceToSquared(target) < 0.0001) return {};
+    let turns = this.reachLimb(trio, target, deg);
+    if (!turns) {
+      turns = {};
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 6; i++) {
+        const f = (lo + hi) / 2, part = this.reachLimb(trio, now.clone().lerp(target, f), deg);
+        if (!part) hi = f;
+        else { lo = f; turns = part; }
+      }
+    }
+    return turns;
+  }
+  // The frames squaring up reads, the pose as it stands now: the model's own (inModel) and its body's parent's (inParent: MechRig's
+  // body.transform times _in_model).
+  squareFrames() {
+    const T = window.THREE;
+    this.body.updateMatrixWorld(true);
+    this.modelInv = this.model.matrixWorld.clone().invert();
+    this.parentInv = new T.Matrix4().copy(this.body.parent ? this.body.parent.matrixWorld : new T.Matrix4()).invert();
+  }
+  inParent(node) { return new window.THREE.Matrix4().multiplyMatrices(this.parentInv, node.matrixWorld); }
+  // MechRig._sole_points: a foot's sole points (soleOf) in the body's parent's frame, as it stands now
+  solePoints(sole) {
+    const T = window.THREE, frames = new Map(), out = [];   // a mesh -> its frame, read once
+    for (const [o, x, y, z] of sole) {
+      if (!frames.has(o)) frames.set(o, this.inParent(o));
+      out.push(new T.Vector3(x, y, z).applyMatrix4(frames.get(o)));
+    }
+    return out;
+  }
+  soleLow(sole) { let lo = Infinity; for (const q of this.solePoints(sole)) lo = Math.min(lo, q.y); return lo; }   // MechRig._sole_low: the lowest of them
+  soleMid(sole) {   // MechRig._sole_mid: the middle of them
+    const pts = this.solePoints(sole), sum = new window.THREE.Vector3();
+    for (const q of pts) sum.add(q);
+    return sum.multiplyScalar(1 / Math.max(1, pts.length));
+  }
+  // MechRig.square_arc: where a step squaring up has its foot `u` of the way through it: from `from` to `to` along the floor, eased, the
+  // foot first peeling straight up off it to SQUARE.peel (unless `aloft`, already off), rising briskly from where it is to `top` over its
+  // mark, held, and coming down gathering speed onto it at SQUARE.land, where it stays as its weight comes on.
+  static squareArc(from, to, top, u, aloft) {
+    const p = from.clone().lerp(to, smoothstep(aloft ? 0 : SQUARE.peel, SQUARE.land, u)), q = u / SQUARE.land;
+    p.y = to.y + (q < SQUARE.hold ? lerp(from.y - to.y, top, Rig.squareBump(q)) : top * Rig.squareBump(q));
+    return p;
+  }
+  // MechRig.square_bump: a step's rise over `q` from nought to one: up briskly, held, and down from SQUARE.hold gathering speed
+  static squareBump(q) {
+    q = clamp(q, 0, 1);
+    return q < 0.35 ? 1 - Math.pow(1 - q / 0.35, 2) : (q < SQUARE.hold ? 1 : 1 - Math.pow((q - SQUARE.hold) / (1 - SQUARE.hold), 2));
+  }
+  // MechRig._cut_square: a move before it has squared up: what the squaring had each limb at gives way to the gait over SQUARE.cut
+  // (unsquaring), so nothing jumps.
+  cutSquare() {
+    this.unsquare = {};
+    for (const jn of Object.keys(this.square.frozen)) this.unsquare[jn] = [this.gaitRot[jn] || v3(), this.gaitSlide[jn] || v3()];
+    this.unsquareT = 0;
+    this.square = null;
+  }
+  // MechRig._unsquaring
+  unsquaring(delta) {
+    this.unsquareT += delta;
+    const e = smoothstep(0, SQUARE.cut, this.unsquareT);
+    for (const [jn, [r, sl]] of Object.entries(this.unsquare)) {
+      const gr = this.gaitRot[jn] || v3(), gs = this.gaitSlide[jn] || v3();
+      this.gaitRot[jn] = v3(lerp(r.x, gr.x, e), lerp(r.y, gr.y, e), lerp(r.z, gr.z, e));
+      this.gaitSlide[jn] = v3(lerp(sl.x, gs.x, e), lerp(sl.y, gs.y, e), lerp(sl.z, gs.z, e));
+    }
+    if (this.unsquareT >= SQUARE.cut) { this.unsquare = null; this.unsquareT = -1; }
+  }
+  // MechRig._planting: planting as it walks (the bible's walker row: a planted foot never slides): a foot its gait has down (squarePlan's
+  // downs) stays where it stands, carried with the ground through the machine's own travel and turn, its limb reaching for it (reachNear,
+  // its root turning it into its plane, squareRoll); let go as its gait lifts it, the gap to where the gait has it closes over its swing,
+  // up to the height its gait lifts it over PLANTING.rise of it and across the floor over the whole of it, so it lands where its gait puts
+  // it. Each foot keeps that gap, its correction to the gait, from frame to frame, so the gait's own motion always comes through whole (a
+  // walk under way corrects nothing) and a change of gait under it moves nothing; a foot put down over the floor that way comes down onto
+  // it over PLANTING.drop. Setting off from standing, the gait still coming in, a foot it has off the floor swings from where it stands
+  // on it, never dragged by the gait's own sweep coming in (a move that cuts a squaring short takes the squaring's pose back as ever). One
+  // its limb cannot keep where it stands (out of reach, past a limit, or turned further aside than its root turns: a machine turning on
+  // the spot), or whose root's turn would pass its most by the next frame, steps from where it got to, held in the body's own axes, to
+  // where its gait has it as the step goes, as a step squaring up does (squareArc). What stands is the middle of its sole (soleMid), and
+  // a splayed limb's end is aimed so that its sole's middle, swung round with its root's yaw, comes where it goes; its end goes where the
+  // gait has it, moved by the gap. The plan is the gait the pose is most of: the one it starts in, the stride it changes gait in, or its
+  // own. Nothing for a gait that steps no limb (what it had each limb at gives way over SQUARE.cut). Poses it.
+  planting(speed, aim, turn, delta) {
+    const T = window.THREE, UP = new T.Vector3(0, 1, 0);
+    const key = this.startWeight() >= 0.5 ? "start" : (this.changing() ? "handoff" : "main"), plan = this.squarePlan(key);
+    if (!plan.length) {
+      if (this.plants && this.plants.rot) {
+        this.unsquare = {};
+        for (const jn of Object.keys(this.plants.rot)) this.unsquare[jn] = [this.plants.rot[jn], this.gaitSlide[jn] || v3()];
+        this.unsquareT = 0;
+        this.unsquaring(0);
+      }
+      this.plants = {};
+      this.pose();
+      return;
+    }
+    if (!this.plants || !this.plants.limbs || this.plants.limbs.length !== plan.length) this.plants = {limbs: plan.map(() => ({}))};
+    else if (this.plants.key !== key) for (const st of this.plants.limbs) for (const k of ["off", "from", "to", "fromAt", "lift"]) delete st[k];   // a foot in the air steps on from where it is, in the new gait's swing
+    this.plants.key = key;
+    const g = this.gaitOf(key), stride = Math.max(1, g.stride || 40);
+    const phase = fposmod((this.dist + (key === "main" ? this.mainOffset || 0 : (key === "handoff" ? -this.handoffAt : this.startOffset || 0))) / stride, 1);
+    // The ground's move under the machine this frame, along the way it faces halfway through the frame's turn, and where each sole stood
+    // as it began (the pose is still the last frame's), carried with it: a foot's first frame corrects the whole gap to there.
+    const way = new T.Vector3(0, 0, -speed * this.body.scale.x * delta).applyAxisAngle(UP, aim + turn * delta / 2), spin = -turn * delta;
+    const carry = (q) => q.clone().sub(way).applyAxisAngle(UP, spin);
+    const ramp = this.blend < 1;   // the gait not wholly in: setting off (and a run's stride shortening to a stop)
+    this.squareFrames();
+    const was = plan.map((p, i) => { const st = this.plants.limbs[i]; return !st.corr || st.short || ramp ? carry(this.soleMid(p.sole)) : null; });
+    this.pose(); this.squareFrames();
+    const inv = this.body.matrix.clone().invert(), basis = new T.Matrix3().setFromMatrix4(this.body.matrix), invB = new T.Matrix3().setFromMatrix4(inv), rot = {};
+    for (let i = 0; i < plan.length; i++) {
+      const p = plan[i], st = this.plants.limbs[i], trio = p.trio, now = this.soleMid(p.sole);   // where its gait has its sole
+      if (st.fromAt) st.fromAt = carry(st.fromAt);   // carried with the ground
+      if (!st.corr) st.corr = was[i].clone().sub(now).applyMatrix3(invB);   // in the body's own axes, so it turns with it
+      const downs = p.downs;
+      let want;   // where its sole goes
+      if (downs[Math.min(Math.floor(phase * downs.length), downs.length - 1)]) {
+        if (st.short) {
+          // its limb could not keep it where it stood: it steps from where it got to, held in the body's own axes so that it never trails
+          // behind a hip still turning, to where its gait has it as the step goes, lifting as a step squaring up lifts
+          const from = was[i], far = Math.hypot(now.x - from.x, now.z - from.z), rise = p.rise;
+          st.step = {off: from.clone().sub(now).applyMatrix3(invB), t: 0, dur: clamp(p.swing * stride / Math.max(1, this.topSpeed || MOVE_REF_SPEED), SQUARE.stepMin, SQUARE.stepMax), top: clamp(SQUARE.reach * far, SQUARE.liftMin * rise, SQUARE.lift * rise)};
+          delete st.short; delete st.lock; delete st.drop;
+        }
+        if (st.step) {
+          const sp = st.step;
+          sp.t += delta;
+          if (sp.t >= sp.dur) { st.lock = now.clone(); st.drop = 0; delete st.step; }
+          else want = Rig.squareArc(now.clone().add(sp.off.clone().applyMatrix3(basis)), now, sp.top, sp.t / sp.dur, false);
+        }
+        if (!st.step) {
+          if (st.lock) { st.lock = carry(st.lock); st.drop *= Math.exp(-delta / PLANTING.drop); }
+          else {
+            const put = now.clone().add(st.corr.clone().applyMatrix3(basis));   // where it comes down: where the gait puts it, as corrected
+            st.lock = new T.Vector3(put.x, Math.min(put.y, now.y), put.z);
+            st.drop = put.y - lerp(Math.min(put.y, now.y), now.y, this.blend);   // how far over the floor that leaves it
+            for (const k of ["off", "from", "to", "fromAt", "lift"]) delete st[k];
+          }
+          want = new T.Vector3(st.lock.x, lerp(st.lock.y, now.y, this.blend) + st.drop, st.lock.z);
+        }
+      } else {
+        if (!st.off) {
+          st.off = st.corr.clone(); st.from = phase; st.to = phase + fposmod(this.cycleLands(p, phase) - phase, 1);
+          delete st.lock; delete st.drop; delete st.short; delete st.step;
+          // the gait still coming in as it sets off from standing: its foot swings from its place on the floor, never from where the coming
+          // gait has it, whose sweep in would drag it along the floor (the Clydesdale's hind foot)
+          if (ramp && this.unsquareT < 0) { st.fromAt = was[i].clone(); st.lift = was[i].y - now.y; }
+        }
+        const u = clamp(fposmod(phase - st.from, 1) / Math.max(1e-4, st.to - st.from), 0, 1);
+        const across = 1 - smoothstep(0, 1, u), up = 1 - smoothstep(0, PLANTING.rise, u);
+        if (st.fromAt) want = new T.Vector3(lerp(now.x, st.fromAt.x, across), now.y + st.lift * up, lerp(now.z, st.fromAt.z, across));
+        else want = now.clone().add(new T.Vector3(st.off.x * across, st.off.y * up, st.off.z * across).applyMatrix3(basis));
+        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, phase) * (1 - up) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
+      }
+      st.corr = want.clone().sub(now).applyMatrix3(invB);
+      const tm = originOf(this.inParent(this.joints[trio[2]])).add(want).sub(now).applyMatrix4(inv);   // its end, moved by the gap, in the model's frame
+      const deg = {};
+      for (const jn of trio) deg[jn] = add3(add3(this.actRot[jn] || v3(), this.gaitRot[jn] || v3()), this.formRot[jn] || v3());
+      const stood = this.inModel(this.joints[trio[2]]);   // how its gait turns its end
+      let roll = p.side === 1 ? this.squareRoll(trio, want.clone().applyMatrix4(inv), 1, st.turn ? st.turn.y : 0, p.sole) : this.squareRoll(trio, tm, 2, st.turn ? st.turn.z : 0);
+      // a foot down whose root's turn would pass its most by the next frame, at the rate it turns now, steps from where it stands before
+      // its limb lets it slide
+      if (st.lock && st.turn) { const ax = p.side === 1 ? "y" : "z"; if (Math.abs(2 * roll[ax] - st.turn[ax]) >= (p.side === 1 ? SQUARE.yaw : SQUARE.roll)) st.short = true; }
+      if (st.turn) roll = add3(st.turn, limit3(sub3(roll, st.turn), SQUARE.sway * delta));   // swung to, never thrown
+      st.turn = roll;
+      this.turnRoot(trio, roll, deg);
+      // the turn swung its foot round with its limb, and with it the middle of its sole against its end: its end's mark read again, so
+      // that the middle of its sole comes to where it goes
+      const mark = p.side === 1 && roll.y ? originOf(this.inParent(this.joints[trio[2]])).add(want).sub(this.soleMid(p.sole)).applyMatrix4(inv) : tm;
+      const turns = this.reachNear(trio, this.reachIn(trio, mark, PLANTING.reach), deg);
+      if ((roll.x || roll.y || roll.z) && p.side === 2) turns[trio[2]] = sub3(this.endKept(trio, stood, deg, turns), deg[trio[2]]);   // its foot as its gait turns it, flat where it stands
+      for (const jn of trio) { this.gaitRot[jn] = add3(this.gaitRot[jn] || v3(), turns[jn] || v3()); rot[jn] = this.gaitRot[jn]; }
+    }
+    this.plants.rot = rot;   // what it has each limb at, for a stride that changes gait to take over from
+    this.pose(); this.squareFrames();
+    // a planted foot its limb left short of where it stands steps next frame
+    for (let i = 0; i < plan.length; i++) {
+      const st = this.plants.limbs[i];
+      if (!st.lock) continue;
+      const real = this.soleMid(plan[i].sole);
+      if (Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > PLANTING.miss * this.size) st.short = true;
+    }
+  }
+  // MechRig._gait_of: the gait a plan's key names (squarePlan): its own ("main"), the one it starts and stops in ("start"), or the stride
+  // it changes from that into its own in ("handoff")
+  gaitOf(key) { return key === "main" ? this.gait : (key === "handoff" ? this.startGait.handoff : this.startGait.gait); }
+  // MechRig._cycle_height: how high a planted limb's sole is off the floor at `phase` of its gait's cycle, the plan's samples read straight across
+  cycleHeight(p, phase) {
+    const hs = p.hs, x = fposmod(phase, 1) * hs.length, i = Math.min(Math.floor(x), hs.length - 1);
+    return lerp(hs[i], hs[(i + 1) % hs.length], x - i);
+  }
+  // MechRig._cycle_lands: the phase at which a planted limb's foot next comes down as it walks (its plan's downs) after `phase`; `phase`
+  // itself where it never does
+  cycleLands(p, phase) {
+    const downs = p.downs, n = downs.length, i = Math.min(Math.floor(fposmod(phase, 1) * n), n - 1);
+    for (let step = 1; step <= n; step++) if (downs[(i + step) % n] && !downs[(i + step - 1) % n]) return fposmod((i + step) / n, 1);
+    return fposmod(phase, 1);
   }
   // MechRig._set_off: the start gait set to its handoff's moment when not yet showing (else the change counts from that moment nearest now), the gait's own to meet its end
   setOff(stood) {
@@ -1683,51 +2258,76 @@ class Rig {
     const edge = Math.abs(raw > 0 ? lim[1] : lim[0]);
     return edge > 0 ? edge * Math.tanh(raw / edge) : raw;
   }
+  // MechRig._add_cycles: a gait's tracks and body bob at `k`, each at its own stride's phase (`offset` units on), into the gait's
+  // pose and `body` (its slide and turn)
+  addCycles(gg, curves, k, offset, body) {
+    if (k <= 0) return;
+    const phase = fposmod((this.dist + offset) / Math.max(1, gg.stride || 40), 1);
+    for (const [name, tr] of Object.entries(gg.tracks || {})) {
+      if (!this.joints[name] || !curves[name]) continue;
+      const v = curveAt(curves[name], fposmod(phase + (tr.phase || 0), 1));
+      if (v.length >= 3) this.gaitRot[name] = add3(this.gaitRot[name] || v3(), mul3(v3(v[0], v[1], v[2]), k));
+      if (v.length >= 6) this.gaitSlide[name] = add3(this.gaitSlide[name] || v3(), mul3(v3(v[3], v[4], v[5]), k));
+    }
+    if (curves["@body"]) {
+      const v = curveAt(curves["@body"], phase);
+      if (v.length >= 6) { body[0] = add3(body[0], mul3(v3(v[0], v[1], v[2]), k)); body[1] = add3(body[1], mul3(v3(v[4], v[3], v[5]), k)); }
+    }
+  }
   evaluateGait(aim, turn) {
-    const g = this.gait, gr = {}, gs = {}, b = this.blend;
-    const addRot = (name, v) => { gr[name] = add3(gr[name] || v3(), v); };
-    let rot = v3(), slide = v3();
-    // MechRig._add_cycles: a gait's tracks and body bob at a weight, each at its own stride's phase (`offset` units on)
-    const st = this.startGait;
-    const cycles = (gg, curves, w, offset) => {
-      if (w <= 0) return;
-      const phase = fposmod((this.dist + offset) / Math.max(1, gg.stride || 40), 1), k = b * w;
-      for (const [name, tr] of Object.entries(gg.tracks || {})) {
-        if (!this.joints[name] || !curves[name]) continue;
-        const v = curveAt(curves[name], fposmod(phase + (tr.phase || 0), 1));
-        if (v.length >= 3) gr[name] = add3(gr[name] || v3(), mul3(v3(v[0], v[1], v[2]), k));
-        if (v.length >= 6) gs[name] = add3(gs[name] || v3(), mul3(v3(v[3], v[4], v[5]), k));
-      }
-      if (curves["@body"]) {
-        const v = curveAt(curves["@body"], phase);
-        if (v.length >= 6) { slide = add3(slide, mul3(v3(v[0], v[1], v[2]), k)); rot = add3(rot, mul3(v3(v[4], v[3], v[5]), k)); }
-      }
-    };
+    const g = this.gait, b = this.blend;
+    this.gaitRot = {}; this.gaitSlide = {};
+    const addRot = (name, v) => { this.gaitRot[name] = add3(this.gaitRot[name] || v3(), v); };
     // MechRig: off the mark, the stride it changes gait in plays in place of its own
-    const startW = this.startWeight();
-    if (this.changing()) cycles(st.handoff, st.handoff.curves, 1 - startW, -this.handoffAt);
-    else cycles(g, this.gaitCurves, 1 - startW, this.mainOffset || 0);
-    if (st && startW > 0) cycles(st.gait, st.curves, startW, this.startOffset || 0);
-    for (const [name, r] of Object.entries(g.wheels || {})) if (this.joints[name]) addRot(name, v3(-fposmod(this.dist / Math.max(0.1, r) / D2R, 360), 0, 0));
-    // MechRig: steering about each joint's own axis (a knuckle yaws, the Buzzard's nacelles pitch: the eighteenth notes)
-    for (const name of Object.keys(g.steer || {})) if (this.joints[name]) { const a = (this.steerVal[name] || 0) * b, ax = Math.max(0, AXES.indexOf((this.meta[name] || {}).axis || "yaw")); addRot(name, v3(ax === 0 ? a : 0, ax === 1 ? a : 0, ax === 2 ? a : 0)); }
-    for (const [name, k] of Object.entries(g.aim || {})) if (this.joints[name]) addRot(name, v3(0, aim / D2R * k * b, 0));
+    const st = this.startGait, startW = this.startWeight(), body = [v3(), v3()];
+    if (this.changing()) this.addCycles(st.handoff, st.handoff.curves, b * (1 - startW), -this.handoffAt, body);
+    else this.addCycles(g, this.gaitCurves, b * (1 - startW), this.mainOffset || 0, body);
+    if (st && startW > 0) this.addCycles(st.gait, st.curves, b * startW, this.startOffset || 0, body);
+    let slide = body[0], rot = body[1];
     for (const [name, h] of Object.entries(g.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), b));
     const bh = g.body_hold || [];
     if (bh.length >= 6) { slide = add3(slide, mul3(v3(bh[0], bh[1], bh[2]), b)); rot = add3(rot, mul3(v3(bh[4], bh[3], bh[5]), b)); }
     if (g.rock) rot.x += g.rock * clamp(this.accel / ROCK_ACCEL, -1, 1);
+    // MechRig._cross_stride: taking off and landing, the stride's pose of the whole machine takes the gait's place, its light too
+    let glow = ((g.glow || {}).k ?? 1) * b;
+    const cross = (s, w, at) => {
+      if (w <= 0) return;
+      const want = {}, wantS = {};
+      for (const [name, c] of Object.entries(s.curves)) {
+        if (name === "@body" || !this.joints[name]) continue;
+        const v = curveAt(c, at);
+        want[name] = v.length >= 3 ? v3(v[0], v[1], v[2]) : v3();
+        if (v.length >= 6) wantS[name] = v3(v[3], v[4], v[5]);
+      }
+      for (const name of new Set([...Object.keys(this.gaitRot), ...Object.keys(want)])) this.gaitRot[name] = lerp3(this.gaitRot[name] || v3(), want[name] || v3(), w);
+      for (const name of new Set([...Object.keys(this.gaitSlide), ...Object.keys(wantS)])) this.gaitSlide[name] = lerp3(this.gaitSlide[name] || v3(), wantS[name] || v3(), w);
+      const bv = s.curves["@body"] ? curveAt(s.curves["@body"], at) : [];
+      slide = lerp3(slide, bv.length >= 6 ? v3(bv[0], bv[1], bv[2]) : v3(), w);
+      rot = lerp3(rot, bv.length >= 6 ? v3(bv[4], bv[3], bv[5]) : v3(), w);   // authored (yaw, pitch, roll)
+      glow = lerp(glow, s.glow ? curveAt(s.glow, at)[0] : 0, w);
+    };
+    if (this.off >= 0) { const at = this.off / this.takeoff.length; cross(this.takeoff, this.offW * (1 - smoothstep(TAKEOFF_FADE, 1, at)), at); }
+    if (this.landing) cross(this.landing, smoothstep(0, LANDING_FADE, this.landed), this.landed);
+    for (const [name, r] of Object.entries(g.wheels || {})) if (this.joints[name]) addRot(name, v3(-fposmod(this.dist / Math.max(0.1, r) / D2R, 360), 0, 0));
+    // MechRig: steering about each joint's own axis (a knuckle yaws, the Buzzard's nacelles pitch: the eighteenth notes)
+    for (const name of Object.keys(g.steer || {})) if (this.joints[name]) { const a = (this.steerVal[name] || 0) * b, ax = Math.max(0, AXES.indexOf((this.meta[name] || {}).axis || "yaw")); addRot(name, v3(ax === 0 ? a : 0, ax === 1 ? a : 0, ax === 2 ? a : 0)); }
+    for (const [name, k] of Object.entries(g.aim || {})) if (this.joints[name]) addRot(name, v3(0, aim / D2R * k * b, 0));
+    // MechRig: stepping round on the spot by its turn option, its own held offsets with it
+    if (this.turnBlend > 0) {
+      const tg = this.turnGait.gait, tb = [slide, rot];
+      this.addCycles(tg, this.turnGait.curves, this.turnBlend, 0, tb);
+      slide = tb[0]; rot = tb[1];
+      for (const [name, h] of Object.entries(tg.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), this.turnBlend));
+    }
     rot.z += this.bank + this.tiltR;
     rot.x += this.tiltP;
     slide.x += this.drift;
-    this.gaitRot = gr; this.gaitSlide = gs; this.bodyMoveRot = rot; this.bodyMoveSlide = slide;
+    this.bodyMoveRot = rot; this.bodyMoveSlide = slide;
     if (this.treadMats.length) {
       const scroll = ((g.treads || {}).scroll ?? 1) * this.dist / 14;
       for (const [m, base] of this.treadMats) m.map.offset.x = base + fposmod(scroll, 1);
     }
-    if (this.moveGlow.length) {
-      const k = 1 + ((g.glow || {}).k ?? 1) * b;
-      for (const [m, base] of this.moveGlow) this.lightTo(m, base, k);
-    }
+    if (this.moveGlow.length) for (const [m, base] of this.moveGlow) this.lightTo(m, base, 1 + glow);
   }
 }
 
@@ -1894,8 +2494,9 @@ class Route {
       [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, this.rest, REST_TURN_RATE, dt);
       return {speed: 0, aim: 0, turn: this.turnVel};
     }
-    const [here, tan, sp] = this.curve.at(this.t);
+    const [here, tan, sp, along] = this.curve.at(this.t);
     this.here = here;
+    const left = this.curve.arc[this.curve.arc.length - 1] - along;   // the travel still to go (MechRig.drive's left: its landing lands on it)
     const heading = yawOf(tan);
     const slide = clamp(move.slide || 0, 0, 1), strafe = clamp(move.strafe || 0, 0, 1), over = Math.max(0, move.oversteer || 0);
     let rate = lerp(SLIDE_RATE_SNAP, SLIDE_RATE_FULL, slide), want = heading;
@@ -1912,7 +2513,7 @@ class Route {
     if (strafe > 0) { want = lerpAngle(heading, yawOf(dirVec(DIRS[mv[mv.length - 1]])), strafe); rate = lerp(rate, STRAFE_TURN_RATE, strafe); }
     want = setoffAim(this.from, this.t, want, this.setoffTurn);
     [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, want, rate, dt);
-    return {speed: sp, aim: wrapPi(heading - this.facing), turn: this.turnVel};
+    return {speed: sp, aim: wrapPi(heading - this.facing), turn: this.turnVel, left};
   }
   where() { return this.curve && this.here ? this.here : this.pos; }
 }
@@ -2403,7 +3004,7 @@ class Stage {
     else {
       rig.tick(dt, false);
       const d = this.route.advance(dt, this.topSpeed(), rig.move);
-      rig.drive(d.speed, d.aim, d.turn, dt);
+      rig.drive(d.speed, d.aim, d.turn, dt, d.left ?? Infinity);
       const p = this.route.where();
       this.pivot.position.set(p.x, 0, p.z);
       this.pivot.rotation.set(0, this.route.facing, 0);

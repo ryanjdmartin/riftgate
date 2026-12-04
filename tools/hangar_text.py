@@ -60,10 +60,10 @@ KINDS = [
      "where": "The codex, the quote at the foot of a machine's page."},
     {"id": "passive", "label": "Passives", "group": "maker",
      "what": "What a machine's passive does, after its name.",
-     "where": "The codex and the quick campaign's hangar: NAME: description."},
+     "where": "The codex and the quick campaign's hangar, under the passive's NAME, which stands on a line of its own."},
     {"id": "upgrade", "label": "Upgrades", "group": "maker",
      "what": "What one step of an upgrade's branch does to its machine's locked piece or its passive.",
-     "where": "The codex, on the locked piece's row, for a machine that has taken the step: DIRECTION I: its line. The harness picks them; a run buys none until a machine's tier is built."},
+     "where": "The codex, for a machine that has taken the step, under its DIRECTION I, which stands on a line of its own: under the passive, or on the row of the one locked piece its every effect is on, after that piece's own lines. The harness picks them; a run buys none until a machine's tier is built."},
     {"id": "component_codex", "label": "Component codex", "group": "maker",
      "what": "One or two lines on a piece of kit.",
      "where": "The die's readout (a tap on a die) and the codex's entry list, under the component's name."},
@@ -72,7 +72,7 @@ KINDS = [
      "where": ""},
     {"id": "module_text", "label": "Module rules", "group": "maker",
      "what": "What a module does beyond its stat lines.",
-     "where": "Wherever a module is listed (the codex's active effects, the hangar's module slots), after its stat lines."},
+     "where": "Wherever a module is listed (the codex's active effects, under its NAME (MODULE) on a line of its own; the hangar's module slots), after its stat lines."},
     {"id": "module_codex", "label": "Module codex", "group": "maker",
      "what": "One or two lines on a module.", "where": ""},
     {"id": "module_flavour", "label": "Module flavour", "group": "maker",
@@ -96,7 +96,7 @@ KINDS = [
      "where": "The readout a tap on a cache opens, after its likely contents."},
     {"id": "title", "label": "Titles", "group": "owner",
      "what": "A designation, a passive's name, a move's name: the short names that are not an entry's own.",
-     "where": "Beside the text they head: a machine's designation under its name, a passive's name before its description, a move's name over its line and on the plaque when it lands."},
+     "where": "Over the text they head, each on a line of its own: a machine's designation under its name, a passive's name over its description, a direction's over its step, a move's name over its line and on the plaque when it lands."},
     {"id": "die_rule", "label": "Die rules", "group": "",
      "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. Each is a line of the standard, its event first (Commit: Reduce Heat to 0. +1 damage per 2 Heat vented.), and a rule one piece carries is written whole, with no term standing for it. The compact line runs them on after its head, each set off by a dot.",
      "where": "The die's readout (a tap on a die) and the codex's component rows, a line each; the compact line, run on (the quick campaign's lists, a charged spend's form, the battle log)."},
@@ -593,6 +593,9 @@ def template_drawn(problems):
 # and every word a screen composes, never a codex's prose, a quote or a name.
 GAMEPLAY = {"term", "passive", "upgrade", "module_text", "power", "foe_move", "die_rule", "die_words", "hold_words",
             "chip_words", "map_words", "log_words", "intent_words"}
+# The kinds whose lines split on their periods (rule 24, Ryan, 4 December): a die's rule keeps its
+# sentences on its one line (rule 43), and the screens' words are a phrase or the log's sentence.
+SENTENCE_A_LINE = {"term", "passive", "upgrade", "module_text", "foe_move"}
 # Words the standard retires (its rules 1, 4, 5, 13, 21, 22, 29 and 39), each with what it says.
 RETIRED = [
     (r"\b(?:foes?|foe's|machines?|machine's|enem(?:y|ies)|enemy's)\b", "says foe, machine or enemy: Frame and Sprite (rule 1)", re.I, ()),
@@ -663,7 +666,10 @@ def standard_lints(kind, t, live_terms):
     if re.search(r"(?:\d|\{[A-Za-z_]+\})\s+[A-Za-z]+(?:\s+[A-Za-z]+)?\s+an?\s+(?:stack|turn|round|hit|hex|point|kill|use)\b", t):
         out.append("a rate says per, not a (rule 25)")
     if ";" in t:
-        out.append("a semicolon: one effect a line (rule 24)")
+        out.append("a semicolon: a sentence a line (rule 24)")
+    if kind in SENTENCE_A_LINE and any(re.search(r"\S\.\s+[A-Z{\"“]", re.sub(r"^\s*\d+\.\s+", "", line).replace("vs. ", "vs "))
+                                       for line in t.split("\n")):
+        out.append("two sentences on a line: a sentence a line (rule 24)")
     for line in t.split("\n"):
         m = re.match(EVENT_LABEL, line)
         if m:

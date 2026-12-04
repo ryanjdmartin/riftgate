@@ -52,17 +52,16 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1732 tests, 415,543 checks, green on 4.8-beta4 (4 December, main of 3 December with the
-  commander's powers built on it: the second bench, then Ryan's rulings of 4 December, Feint and
-  Foresight's cut among them, and the powers' row laid round Reroll). Read the checks' count, never the exit code alone (the runner fails a
-  run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
-  purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
-  the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
+- Tests: 1750 tests, 420,735 checks, green on 4.8-beta4 (4 December, main with the commander's powers merged
+  in). Read the checks' count, never the exit code alone (the runner fails a run whose tests never
+  ran); the one SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four
+  minutes in a cloud session (at times past 400 seconds) and ten and a half on the desk, under a
+  1200-second watchdog; words after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
   `--import` first. A model build rewrites `tools/lowforge/tiles/` too, and those are restored.
-- Saves: the battle's version is 51, the run's 41 and the quick run's 24 (`sim/save.gd`). A save
+- Saves: the battle's version is 52, the run's 42 and the quick run's 25 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -115,7 +114,7 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes; no locked piece's number rises with the tier, Ryan: "they
   scale with either the upgrades, or with the kit") and its branch's pick, a passive scoped to a
   locked piece or a step that may tweak as many pieces as it needs (the rules' Branches; the
-  bible's locked and tiers rows). Thirteen carry `branches`; an upgraded piece wears a chevron a step
+  bible's locked and tiers rows). Fourteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
   numbers; his play of every one built passed on 2 December, the numbers still placeholders. The newest are Minerva's: the White Rhino (tier
@@ -125,8 +124,13 @@ play line in the to-do's Ryan list.
   every name his). The Clydesdale took his redesign of 2 December: two Carriages, Alpha and Bravo,
   its Changeover Instant, Changed Over always on it as an A or a B, two module slots, and his
   branches, Workhorse (a swap's buffs, then the first plain use a round swapping and acting again)
-  and Versatile (a module slot each, and a team reroll a turn). The Musk Ox and the gunship are
-  unfinished by his own notes. Four tier ones a
+  and Versatile (a module slot each, and a team reroll a turn). The Wild Boar took his kit of 3
+  December: Juggernaut while it has a Barrier or Armoured (its weapons ignoring armour), its weapons
+  Direct with Penetrate 2, its Plow a Rapid Armoured 2 on itself, its stock's Ankle Mortar Twin
+  Autoguns, and his branches, Unstoppable (a cleanse as Juggernaut is gained and Debuff immunity,
+  then Penetrate's Suppress) and Unbreakable (Armoured kept to a third, then its Armour on every
+  hit); the Nemesis's Rage cleanses once as it is gained, the same rule. The Musk Ox and the gunship
+  are unfinished by his own notes. Four tier ones a
   maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
   four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's
   armour 1). The designs still to come are briefs (`docs/briefs/README.md`).
@@ -225,7 +229,12 @@ play line in the to-do's Ryan list.
   reading the campaign's rules (8), the campaign's spellings named (9, in part). Left, each its own
   pass: the 3D map's geometry (4), the four Dijkstras, the tie-break schemes (10, a behaviour
   change), the unused lists and the battle screens' strings as templates.
-- **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
+- **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
+  written to it, drawn or not (4 December: a pass over all 2168 slots, his passed texts included,
+  none of which needed a change), but the pieces whose rework waits (the Swallowtail's Carry and
+  Muster, the Musk Ox's Ammo, the commander's planned entries); the Text tab's lints, run on every
+  slot, flag only those, the trigger tips' engine ids, two long reference tips and a planned city
+  ability's name. Every word
   the game composes from a piece's numbers is a template (`content/templates.json`, read through
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
   `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
@@ -234,7 +243,8 @@ play line in the to-do's Ryan list.
   words"). The
   in-game keywords list holds the shared words alone (the vocabulary's `glossary` says why one is
   left out). Codex and flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for
-  its own messages alone. The ledger signs nothing, so every shown text is a session's draft; he
+  its own messages alone. The ledger holds eight texts he passed and none he wrote, so every other
+  shown text is a session's draft; he
   judges the text in play and raises what he finds (1 December: "it doesn't need to be a task").
 - **The hangar page.** `tools/hangar.html` over `tools/hangar_data.py`'s files, a tab a kind:
   Chassis (every machine a card, its sheet with its codex, flavour and brief, and the Briefs list
@@ -258,11 +268,39 @@ play line in the to-do's Ryan list.
   times the landing, and burrowed it dies in the ground (a death's `buried`: no floor holds it,
   so it settles deeper and lands no hop).
   Walkers plod, never rolling, save the Nemesis, which swaggers since 2 December (the bible's
-  walker row, his read of it the same day); the Macaque dashes low on its boosters' plumes since
-  that day, on his notes (the bible's Macaque row), waiting on his read, and off the field its
-  armaments stay stowed (3 December). A sidecar may name the parts a status its machine
-  lays leaves from (`emitters`, `MechRig.emit`): the Echidna's next spine bead flares as each
-  needle goes in and its bolt leaves the whole bristle, in a spend and in the enemy's turn
+  walker row, his read of it the same day). Since 3 December a walker's stride counts its travel,
+  never the smoothed speed that dragged a foot down as it pulled away; it squares up as it stops
+  (`MechRig._square_up`: its feet down hold where they stand, and each steps home in its gait's
+  order within about a second), which he read on the hangar's Version 399 ("they look good"); and
+  its feet are planted as it walks (`MechRig._planting`, the hangar's motion port with both): it
+  sets off from the moment of its walk where its feet are nearest where they stand, and a foot
+  down holds where it stands, carried with the ground, through a set-off, a turn on the spot and a
+  corner, one its limb cannot keep there stepping on. Where a leg's hip rolls to keep its foot
+  planted, its ankle turns the foot back flat (`MechRig._end_kept`, on his note of the same day),
+  and a limb's root swings to a new turn, never thrown across (`SQUARE_SWAY`); the Ammit walks at
+  move 3 on his offer ("considering it's a carry piece"). On his notes of 4 December (the spiders'
+  legs jittering as they turn, the Polar Bear's corners sliding, the Cassowary hopping as it sets
+  off straight) the root's turn that holds a planted foot is solved exactly, a foot steps before
+  its limb lets it slide and a short step is held in the body's axes (`bb201bf`: the spiders'
+  steps halved, the Polar Bear's corner slide 58 to 17), and a run, a gait with a flight and no
+  gait to start in (the Cassowary's lope), never steps slower than three quarters of its cadence,
+  its stride shortening with its speed as it sets off and as it stops (`MechRig.RUN_CADENCE`).
+  Those and the Whip Scorpion's, the Funnel-web's and the Ammit's new gaits wait on his read (the
+  to-do). The Macaque dashes low on
+  its boosters' plumes since 2 December, on his notes (the bible's Macaque row), its walk passed
+  on the hangar on 3 December and its move a step up then for its pace, and off the field its
+  armaments stay stowed (3 December).
+  It steps into the dash and out of it since 3 December, on his ask, his to judge running (the
+  to-do): a gait may carry a takeoff and a landing, strides of the whole machine keyed to the
+  travel from standing and to the travel left (the map's drivers tell the rig it), and a turn
+  option it steps round in on the spot (lowforge's `gait(takeoff=, landing=, turn=)`,
+  `RIFTGATE_MOVE_DEBUG=stop`); the Macaque's are the first, and such a gait plants its feet by its
+  own strides, so the walkers' planting and squaring leave it be (`MechRig._plants_feet`). Its
+  takeoff is one step since 4 December, on his "two little rushed steps ... the rear foot flicks
+  back" (the left knee driving into the dash, the right pushing off last and trailing), its keys
+  spaced by its time from rest (`_mq_stride`'s pace); its landing he passed ("landing is good").
+  A sidecar may name the parts a status its machine lays leaves from (`emitters`, `MechRig.emit`):
+  the Echidna's next spine bead flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the enemy's turn
   (`RIFTGATE_NEEDLE_DEBUG=1`), in electric blue, the beads glowing at rest; the needle is drawn
   loud on its Sprite alone a beat after the hit (`NEEDLE_AFTER`), never crossing the field. His
   reads of 2 and 3 December shaped it, and he passed it running on 3 December ("looks good").
@@ -311,8 +349,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
-   its decisions are rows and content. The locked pieces' footing first (the Wild Boar's round
-   with Ryan, then the tier twos; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
+   its decisions are rows and content. The locked pieces' footing first (the tier twos and the
+   Baboon; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
    (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
    White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is
@@ -349,23 +387,25 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.732 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
-  its armaments stowed off the field, Hold
-  The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
-  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
-  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); and on
-  3 December the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint row
-  (a move walks through its waypoints), both passed running, and section 8's commander layer
-  designed from a clean slate (powers from the hangar on skirmish cooldowns, the command die and
-  the one-shots retired) and built the same day (two slots, where the log stood; Claude's three
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.733 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash,
+  its move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
+  sprinter's and its step into the dash and out of it, Hold The Line's thirty-second round in the
+  tracks table, and the Echidna's needles and the Nemesis's swagger; and on 2 December the stun
+  row's and the Purge row's pieces back in design, section 12's elites' names settled, and the death
+  row's death in the ground (the burrowed Mole's); and on 3 December the motion row's `=stop`
+  (main's `=stops` folded into it on 4 December, the version then 0.726) and the walker row's foot
+  kept flat, and the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint
+  row (a move walks through its waypoints), those two passed running, and section 8's commander
+  layer designed from a clean slate (powers from the hangar on skirmish cooldowns, the command die
+  and the one-shots retired) and built the same day (two slots, where the log stood; Claude's three
   built calls a Lean); and on 4 December Lock In, Retask's flip and the second bench (section 8),
   then his answers to section 12's four commander questions: Feint's row, Foresight's cut, the hull
   repair tabled and the Phased ruling, and the powers' slots as tall as the row's buttons, a gap
   over the dice on one pane of dark glass, and a taller glass's room split around the console; then
   Reroll between the powers, Recalibrate by a tap, LOG in the header, the quick switch retired, the
   eye floating between the fields and the header the round and its clock (the controls row and the
-  powers' row).
+  powers' row); the commander's rows merged with main's on 4 December, the version then 0.733.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
@@ -373,23 +413,23 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 398
-  (2 December) is the last publish: the Mole's rig with its two deaths and the hangar's
-  `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
-  its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
-  every file of it main's as the deaths of 2 December landed (`087a9e7f`): the Macaque's model
-  and rig (its stances, each with its own death), the hangar's `motion.js` with them, and main's
-  content and the data built from it (the Text tab 2162 slots), onto 395, the Echidna's rig (its
-  beads' rest glow), 394, the Clydesdale's Carriages, 393, the Echidna's needles in electric
-  blue, and 392, the deaths' fourteen rigs and the Giant Sloth's model and renders. Every branch
-  it has carried is on main, so a publish from main takes nothing back. The Macaque's model and
-  rig have moved since (its dash, and its idle off the field with its armaments stowed),
-  unpublished. Read `edits`, `designs`
-  and `text` first; a publish sends only the files that moved, each checked against the
-  live copy by hash (the files listing's first 32 hex of its sha256). It runs contract 0.2.63 with
-  the `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays
-  unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about
-  600 KB: write it indented before reading it.
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 407
+  (4 December, from main at `fe1f19d`) is the last publish: `motion.js` with the walkers' exact
+  root turn, early release and a run's cadence, the Macaque's rig with its one-step takeoff, and
+  main's content after the text pass and the Wild Boar's kit, with the `readouts.json`,
+  `text.json` and `designs.json` built from it; the page is 406's (`b7c7174`, every title on a
+  line of its own), and every other file was live already. A publish names the page as well
+  (`file_path`: the service refuses supporting files alone): where the page has not moved, the
+  live page's saved file from the read, copied byte for byte. The service wants the page read
+  whole before it goes (a plain read of the url, then every line of its saved copy: about 160,000
+  tokens; a read by `paths` does not count), so a publish goes to an agent. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
+  checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
+  is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
+  file another context published is read by its path before it is replaced: a files listing does
+  not count as seeing it, and the publish is refused until then. It runs contract 0.2.63 with the
+  `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays unread;
+  `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about 600 KB:
+  write it indented before reading it.
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), from `docs/briefs/foes_line.md`'s sections 2, 3, 6 and 8 and content by
   `tools/pages/tide_bench_marks_page.py` (`db` and `user`): the Meadow's packs, its earlier
