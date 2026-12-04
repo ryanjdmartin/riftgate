@@ -208,12 +208,14 @@ func _start_music() -> void:
 ## Standalone default, used when the scene runs on its own (screenshots, quick checks).
 ## RIFTGATE_TEAM=badger,clydesdale,kite,baboon overrides the team; RIFTGATE_FACTION picks
 ## the enemy; RIFTGATE_MAP_KIND=gorge picks the map's shape (BattleMap.KINDS; none draws one by
-## the seed) and RIFTGATE_SEED=<n> the battle's seed (7).
+## the seed) and RIFTGATE_SEED=<n> the battle's seed (7); RIFTGATE_POWERS=recalibrate,retask the
+## commander's powers ("none" for none; content's first by default).
 static func _default_battle() -> Battle:
 	Settings.field_trial()   # RIFTGATE_FIELD_DEPTH and RIFTGATE_OPENING, for a shot or a scene run alone
 	var db := ContentDB.load_default()
 	var seed_env := OS.get_environment("RIFTGATE_SEED")
 	var b := Battle.new(int(seed_env) if seed_env.is_valid_int() else 7)
+	b.powers = Commander.picks_from(OS.get_environment("RIFTGATE_POWERS"), db)
 	var team: Array = []
 	var ids: Array = db.default_team()
 	var env := OS.get_environment("RIFTGATE_TEAM")

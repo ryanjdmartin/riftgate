@@ -96,6 +96,11 @@ var with_boss := true
 ## every commander has fallen. Empty keeps the lead faction's boss alone.
 var lineup: Array = []
 var escort: Array = []
+## The commander's powers the squad brings to every fight of the battle, by id in slot order (the
+## bible's section 8; the harness's picks, the quick campaign's): each fight opens with them all
+## up. Empty for a battle no commander leads: the campaign and the runners, whose numbers stand
+## without them.
+var powers: Array = []
 ## The battle's tier, 0 to 2 (the campaign's, set before setup; 0 in the harness): its boss unit
 ## stands at it, its commanders' numbers and its escort following (ContentDB.BOSS_TIERS), and
 ## its compositions, its Fractures and its elites are the tier's (Ramp).
@@ -1741,6 +1746,7 @@ func _build_skirmish(group: Array) -> Skirmish:
 			sk.add_foes(db.foes_for(u), u)
 	if sk.mechs.is_empty() or sk.dealt.is_empty():
 		return null
+	sk.set_powers(Commander.build(powers, db))
 	return sk
 
 

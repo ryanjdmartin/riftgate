@@ -101,6 +101,8 @@ var passing: int = 0         # the heat its machine would pass now (the Puffin's
 var slot: int = 0            # the entry's place on its die, from one; 0 draws none
 var upgrades: int = 0        # the branch's steps its machine has taken on this piece (Effects.steps_on): a chevron each under its place
 var locked: bool = false
+var held_over: bool = false    # locked in by a commander's power (Lock In): locked this round, used or not, its entry kept for the next; doubled brackets and LOCKED IN
+var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
 var charged: bool = false      # armed for its charged form, a muster paid at the spend (the Swallowtail's): a double frame and the word above
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
@@ -311,6 +313,11 @@ func _draw() -> void:
 	_veiled = false
 	if veil:
 		_draw_veil()
+	if aimed and not dead:
+		# A power in hand may land here (the commander's): heavy corners breathing round the face,
+		# wider and heavier than a lock's, so the two never read alike.
+		var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
+		Hud.brackets(self, Rect2(Vector2(0, bob), Vector2(FACE, FACE)).grow(9.0), 18.0, Color(Palette.TARGET, 0.65 + 0.35 * sin(_t * 6.0)), 3.5)
 
 
 ## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in the red-red and
@@ -363,6 +370,11 @@ func _draw_face() -> void:
 		Hud.stroke_poly(self, Hud.cut(rect, CUT), hud, 3.0)
 	if locked and not spent and not dead:
 		Hud.brackets(self, rect.grow(6.0), 14.0, hud, 1.5)
+		if held_over:
+			Hud.brackets(self, rect.grow(12.0), 18.0, hud, 2.5)   # locked in (the commander's Lock In): a second, heavier set outside, the lock's own told apart by its structure
+	if held_over and not dead:
+		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED IN", HORIZONTAL_ALIGNMENT_CENTER, FACE, 11, Color(hud, alpha))   # used or not: the entry it keeps into next round
+	elif locked and not spent and not dead:
 		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED", HORIZONTAL_ALIGNMENT_CENTER, FACE, 10, hud)
 	if charged and not spent and not dead:
 		# Armed (the Swallowtail's muster): a second frame outside the first and the word, so the
@@ -496,8 +508,8 @@ func _draw_face() -> void:
 		if bool(cst[3]):
 			draw_line(Vector2(cx - 1.0, COST_Y - 6.0 + bob), Vector2(cx + tw + 1.0, COST_Y - 6.0 + bob), cc, 2.0)
 		cx += tw + 8.0
-	if locked and not spent:
-		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, hud, 2.0)
+	if (locked and not spent) or (held_over and not dead):
+		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, Color(hud, 1.0 if not spent else 0.6), 2.0)   # a die locked in keeps its mark used too
 	var tags := rail_tags()
 	var struck: Array[int] = []   # the chips a shut gate strikes, by their place on the rail
 	for i in range(tags.size()):

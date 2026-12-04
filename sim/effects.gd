@@ -630,6 +630,15 @@ const STATUS := {
 	# either side.
 	"regenerating": {"id": "regenerating", "decay": "tick",
 		"tags": ["buff"], "effects": [{"trigger": "status", "effect": "regrow", "value": 1}]},
+	# Coolant (the commander's team cooling: Ryan's list of 3 December, "Team wide passive cooling for a
+	# couple rounds", and his word of 4 December, "The team Regen and cooling are worth testing, I think.
+	# The numbers would need to be tight"): a machine's Regenerating in Heat, a point of Heat lost a stack as its turn ends, after
+	# its Ablating and its Regenerating and before the overheat burns, then a stack fades (Skirmish
+	# _ablate_mechs), so Coolant 2 takes 2 and then 1. A sealed machine's stops, as its cooling does
+	# (the Polar Bear's Lockdown), its stack fading all the same. A buff a Purge lowers. The name is a
+	# working one, his to change.
+	"coolant": {"id": "coolant", "decay": "turn",
+		"tags": ["buff"], "effects": [{"trigger": "status", "effect": "cool_tick", "value": 1}]},
 	"ward": {"id": "ward", "stacking": "renew", "decay": "round",
 		"tags": ["buff", "grantable"], "effects": []},
 	# The Ammit's Essence (Ryan, 12 November, its rework: "Kills grant one Soul"; "Souls granted by
@@ -771,6 +780,21 @@ static func regrowth(u) -> int:
 		if m.id == "regenerating":
 			for eff in m.effects:
 				if str(eff.get("effect", "")) == "regrow":
+					n += int(eff.get("value", 0)) * maxi(0, m.stacks)
+	return n
+
+
+## What a machine's Coolant takes off its Heat as its turn ends: a point for every stack (the
+## status's own number a stack), read before the tick that fades one; nothing while it is sealed,
+## its cooling stopped (the Polar Bear's Lockdown).
+static func coolant(u) -> int:
+	if is_sealed(u):
+		return 0
+	var n := 0
+	for m in live(u):
+		if m.id == "coolant":
+			for eff in m.effects:
+				if str(eff.get("effect", "")) == "cool_tick":
 					n += int(eff.get("value", 0)) * maxi(0, m.stacks)
 	return n
 

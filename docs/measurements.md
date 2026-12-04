@@ -14065,6 +14065,60 @@ Any share kept settles at about a round's gains over the share that goes; only a
 away. The pump exists as built (three allies' Jacks stacking within a round), the decay only
 multiplying it. Ryan took a third, rounded down (the bible's Wild Boar row).
 
+## 3 December: the commander's powers, by the trace
+
+The commander's powers built on `claude/practical-galileo-2ar1zp` (`05e9e26`): a held or foreseen
+die read by the round's roll, the reboot's gate and the grants that reach a spent ally, and the
+fight's saved state carrying its powers and each machine's hold and forecast. No runner brings a
+power. Before is `070453d`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275), every fight's event count the same, 3276 of 3276; every record's hash parts at its first
+event, as the state gained the three keys. One random fight's record read whole on both trees
+(`--fight`, 11 events over 118 lines): the 118 lines agree once `held_entry`, `forecast` and
+`powers` are stripped from the change's, and nothing else differs.
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1711 tests, 415,238 checks.
+
+## 4 December: the commander's second bench, by the trace
+
+The commander's second bench on `claude/practical-galileo-2ar1zp` (`4f23f55`): Lock In in Stand
+By's place (a die locked into next round, used or not, let go at use or as the round opens),
+Retask's flip, nine more powers and Coolant (a point of heat a stack at END TURN, before the
+burn), read by the round's roll, the reboot's gate and END TURN. No runner brings a power. Before
+is `59b2ff2`, the trace of 3 December's change.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275, as before), every fight's event count the same, 3276 of 3276, and every record the same,
+3276 of 3276 (the saved state gained no key: the hold and the forecast were there, and nothing
+lays Coolant).
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1722 tests, 415,418 checks.
+
+## 4 December: Feint and Foresight's cut, by the trace
+
+Ryan's answers of 4 December on `claude/practical-galileo-2ar1zp` (`f89e029`): Feint (the Sprites'
+front and back ranks trade places for the Frames' turn and trade back at END TURN, before the
+Sprites act), Foresight cut, Paint Target at 1 Exposed, a Decoy's Lure held to a Frame that reaches
+its Sprite, and a lock taken after its die's use, which the engine allowed already. No runner
+brings a power. Before is `3e87db2`, the trace of the second bench.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275, as before), every fight's event count the same, 3276 of 3276; every record's hash parts at
+its first event, as the state gained the fight's `flipped` and lost each machine's `forecast`. One
+random fight's record read whole on both trees (`--fight`, 11 events over 118 lines): 112 lines
+agree as written and all 118 once `forecast` and `flipped` are stripped (`trace_compare.py --strip`
+now strips from both records, for a key cut from one and a key added to the other), and nothing
+else differs.
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1729 tests, 415,472 checks.
+
 ## 4 December: the portraits held as stills, on the desk, by the frame probe and a settling test
 
 Each machine's portrait, the one picture the off-screen tag, the hunter's chip and the readout's

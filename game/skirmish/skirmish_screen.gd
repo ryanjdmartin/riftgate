@@ -4,14 +4,14 @@ extends Control
 ## The skirmish screen as a tactical overlay. Portrait, 720x1280 logical, positioned
 ## absolutely so every coordinate is a plain number.
 ##
-##   header      the round and the ground as a tag, phase readout, MENU at the right
+##   header      the round as a tag and the fight's clock, the music, LOG and MENU at the right
 ##   formation   two ranks of four unit views; a massive foe spans both ranks of its column;
 ##               under each foe its intent (fantasy icon and number) and its statuses
-##   log         every event at full strength, scrollable, the new lines typing in; double-tap for it full screen;
-##               the intent eye at its right, in the black between the two grounds
+##   powers      the commander's powers in their slots either side of Reroll, before or after
+##               attacking: a tap reads one, or uses one aimed at nothing; a drag aims one at a die,
+##               a Frame or a Sprite; the intent eye floating at the right between the fields
 ##   dice        a double-tap shows the whole die at its live numbers and a hold alone locks (23
-##               November); a drag of the crosshair onto a target spends; the wide Reroll sits
-##               right under them, before or after attacking
+##               November); a drag of the crosshair onto a target spends
 ##   mechs       gauges hugging the sprite, warning chips under it: shield break, component
 ##               risk, wreck, overheat; the gauges pulse where they are about to change
 ##   bottom      End turn bottom-left, asking first over unspent dice; Undo bottom-right
@@ -39,17 +39,28 @@ var BACK_Y := 72.0    # the foes' ground starts 14 above: 16 px of black under t
 var FRONT_Y := 266.0
 const SLOT_SIZE := Vector2(150, 194)     # floating gauge 18 + a 72x96 foe at two device pixels a pixel on the 1080 phone (96x128 design) + chip row 38
 const MASSIVE_SIZE := Vector2(150, 388)  # 96x144 massive foes across both ranks, the same way
-var EYE_Y := 510.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
+## The powers' row's top (the commander's powers on the row the log strip stood on, Ryan, 3
+## December), 12 px into the black under the foes' ground, the same as the row's margin from the edge.
+var ROW_Y := 532.0
+## The side of the eye's square button, and the height of the powers' row: the powers' slots and
+## Reroll on it as tall (Ryan, 4 December: "They and the log/view/target buttons should be the same
+## height ... I'd like to keep them square if possible").
 const EYE := 60.0
-var LOG_Y := 508.0
-const LOG_H := 112.0
+## Each end of the powers' row, where the slots stand, Reroll taking the row between (Ryan, 4
+## December: "I think reroll should go between the two powers, first of all, so it's fairly centered
+## for both right and left thumbs"): the row in thirds, a power's name taking its own steps
+## (PowerSlotView.name_fit).
+const POWER_W := 219.0
+const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
+const EYE_OVER_MECHS := 10.0   # from the floating intent eye down to the machines' row
+## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
+## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
+## the console's one pane of dark glass running through it ("keep the mask in the gap between").
+const POWERS_DICE_GAP := 38.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
-var REROLL_Y := 768.0
-const REROLL_SIZE := Vector2(250, 54)
 const UNDO_AFTER := 0.8   # the undo opens this long after a spend's blow has landed: its views have settled
 const ROLL_BAR := "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"   # a roll's bar in the trail (Ryan, 2 November): where the undo stops
-const REROLL_GAP := 30.0   # black between Reroll and the mechs' ground (Ryan, 23 September: 14 was too tight)
 var MECH_Y := 852.0
 const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip row 38; neighbours overlap 4 px at PITCH
 ## Room under the machines for two more rows of chips past the first (Ryan, 2 November: "there needs
@@ -57,14 +68,25 @@ const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip r
 ## UI"): the rows wrap at a machine's width, so three hold six or more.
 const CHIP_ROOM := 2.0 * (UnitView.CHIP_H + UnitView.ROW_GAP)
 var BOTTOM_Y := 1210.0
-## The rows' places on the 1280 design, scaled to the screen in `_build`. The machines stand 40 higher
-## and END TURN 14 lower than until 2 November, so three rows of chips fit between them.
-const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "EYE_Y": 510.0, "LOG_Y": 508.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
+## The rows' places on the 1280 design, scaled to the screen in `_lay_rows`, all but the dice: the
+## console keeps its size and ROOM_OVER_CONSOLE places it. The machines stand 40 higher and END TURN
+## 14 lower than until 2 November, so three rows of chips fit between them. The powers' row has no
+## place here: it stands POWERS_DICE_GAP over the dice. The dice and the machines kept their places
+## when Reroll left the dice for the powers' row (4 December), the floor showing between them.
+const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "DIE_Y": 630.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
+## With the controls in the middle, the share of the room a taller glass adds between the front rank
+## and the machines that goes over the console, to the field; the rest goes under it, between the dice
+## and the machines (Ryan, 4 December: "Don't give ALL of the new space to the field on a larger
+## screen, as the point of center-die layout is to reduce the distance to the targets for the thumb.
+## Some can go between the die row and the machines"). The console is the powers' row, Reroll on it,
+## and the dice, and keeps its size on any glass.
+const ROOM_OVER_CONSOLE := 0.5
 ## The rows with the controls at the bottom (Ryan, 29 October: "Skirmish Controls", "bottom"
 ## or "middle", Settings): the foes where they were, the machines right under them in one
-## scene, then the log, dice and Reroll, the log far enough down for three rows of chips under the
-## machines. RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
-const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "LOG_Y": 850.0, "EYE_Y": 852.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
+## scene, then the powers' row and the dice, the machines' row resting on the powers' row with room
+## for three rows of chips between. The dice stand as far over END TURN as Reroll stood before it
+## left them for the powers' row (4 December). RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
+const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "DIE_Y": 1040.0, "BOTTOM_Y": 1210.0}
 ## The field (Ryan, 29 October: "it's 100% field"): one floor from the horizon to the machines'
 ## feet, the other world painted far under the foes and our ground near under the machines,
 ## seen by one level camera that the floor, the backdrop's bands and every machine's view
@@ -86,7 +108,7 @@ static var ALOFT_DEBUG := OS.get_environment("RIFTGATE_ALOFT_DEBUG") == "1"
 const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those left of it to the right and those right of it to the left
 var _cam := {}              # _field_camera
 const BOTTOM_BTN := Vector2(210, 60)
-const MECH_LOG_GAP := 18.0  # with the controls at the bottom, from the machines' row to the log
+const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machines' row to the powers' row
 const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
 const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
@@ -150,15 +172,28 @@ var locked: Array[bool] = []
 var show_all_arrows: bool = false
 
 var _header: HudButton
-var _sub_label: Label
+var _clock_label: Label
 var _eye: HudButton
-var _switch: HudButton               # the controls' quick switch, left of the eye
-var _log: RichTextLabel
-var _log_scroll: ScrollContainer
+var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
 var _log_full: Control = null        # the log full screen: a shade with a panel
 var _log_full_text: RichTextLabel
 var _log_full_scroll: ScrollContainer
-var _log_tap_at := -10.0
+## The commander's powers (the bible's section 8; Ryan, 3 December: "Go with two slots, they can go
+## where the log is"): a slot each, in the fight's order. One is aimed as a die is, by a drag: at a
+## die or its Frame, at any Frame for one over the whole team, or at a Sprite; a tap reads it. One
+## aimed at nothing (Recalibrate) is used by a tap instead (Ryan, 4 December: "Recalibrate should be
+## a tap, not a drag"), UNDO taking it back as any power that draws nothing; a double-tap reads any.
+var _power_views: Array[PowerSlotView] = []
+var _power_from: int = -1            # the power in hand, by slot; -1 for none
+## A Decoy dropped on its Sprite, waiting on the Frame it turns the Sprite on (a Lure power's second
+## pick, as a Swap waits on its second target): {"slot", "foe"}. The aim stays pinned on the Sprite,
+## the Frames it may turn on light, a tap on one lands it, a tap on nothing puts it back.
+var _power_wait: Dictionary = {}
+var _chooser: Control = null         # what a power asks before it lands (Direct Order's component): a shade with a panel
+var _chooser_panel: HudPanel
+var _chooser_title: HudButton
+var _chooser_box: VBoxContainer      # the question's answers, built for each question
+var _chooser_for: Dictionary = {}    # the power asking and its machine: {"slot", "mech"}; empty while none asks
 var _home: Dictionary = {}           # Control -> where it rests; every animation returns there
 var _live_tweens: Dictionary = {}    # Control -> the tweens moving it now, killed before a new one starts
 var _slot_views: Array = []          # [rank][col] -> UnitView
@@ -213,14 +248,12 @@ var _lights: LightsLayer = null      # the Giant Sloth's lights over the slots, 
 
 var _fight_t := 0.0                  # seconds since the feed opened: the header's clock
 var _clock_sec := -1
-var _phase := "ASSIGN"               # the header's phase word; the clock rides after it
-var _log_typing := false             # new lines typing in: the cursor waits
 
 
-## Every frame: the scan band lights the mechs' traces as it crosses them (as on the map),
-## the header's clock ticks, and the log's cursor blinks (Ryan, 23 September: the HUD as a
-## feed being read in real time; the band lighting gauges and buttons too was tried the
-## same day and cut, a horizontal band crossing a horizontal bar only blinks it).
+## Every frame: the scan band lights the mechs' traces as it crosses them (as on the map), and
+## the header's clock ticks (Ryan, 23 September: the HUD as a feed being read in real time; the
+## band lighting gauges and buttons too was tried the same day and cut, a horizontal band
+## crossing a horizontal bar only blinks it).
 func _process(delta: float) -> void:
 	if _bg == null:
 		return
@@ -266,12 +299,7 @@ func _process(delta: float) -> void:
 	var sec := int(_fight_t)
 	if sec != _clock_sec:
 		_clock_sec = sec
-		_sub_label.text = _phase_text()
-	if _log != null and not _log_typing:
-		var total := _log.get_total_character_count()
-		var want := total if fmod(_fight_t, 1.0) < 0.6 else total - 1
-		if _log.visible_characters != want:
-			_log.visible_characters = want
+		_clock_label.text = _clock_text()
 	var y := _bg.scan_y()
 	for i in range(_mech_3d.size()):
 		var view := _mech_3d[i]
@@ -308,15 +336,10 @@ func _live_dice() -> Array:
 	return out
 
 
-func _phase_text() -> String:
-	if not is_inside_tree() or _clock_sec < 0:
-		return _phase
-	return "%s // %02d:%02d" % [_phase, _clock_sec / 60, _clock_sec % 60]
-
-
-func _set_phase(p: String) -> void:
-	_phase = p
-	_sub_label.text = _phase_text()
+## The fight's clock in the header, minutes and seconds since the feed opened.
+func _clock_text() -> String:
+	var sec := maxi(_clock_sec, 0)
+	return "%02d:%02d" % [sec / 60, sec % 60]
 
 
 ## The display locks onto every foe's intent: called as a round's intents appear, with the
@@ -348,7 +371,6 @@ var _overlay_text: Label
 var _replay_shade: Control            # swallows taps while the enemy's turn replays
 var _fx: FeedFX = null                # the display's rare analysis events
 var _drag_from: int = -1
-var _log_seen: int = 0
 ## The unit or die whose readout a tap left open, one at a time (Ryan, 29 October: "a tap toggle,
 ## only one unit popup allowed at a time"; a die's too, 30 October): {"foe": Foe}, {"mech":
 ## index} or a die's {"die": index}; empty, none.
@@ -395,7 +417,6 @@ func _ready() -> void:
 	elif _header == null or H != Hud.screen_height(self):
 		_build()   # built here for the screen's real height (a taller phone than the design)
 		_refresh()
-	_scroll_to_end(_log_scroll)   # set up before entering the tree: the strip starts at its last line
 	_acquire_intents()
 	Sound.music(music_set)   # the flip ENGAGE started (or a boss theme from the field) carries on; a fight resumed from a save flips here
 
@@ -461,6 +482,8 @@ static func _default_skirmish() -> Skirmish:
 	if OS.get_environment("RIFTGATE_BOSS") == "1":
 		var boss := db.make_boss(uid, fac)
 		s.add_foes(db.foes_for(boss), boss)
+	# RIFTGATE_POWERS=recalibrate,retask picks the commander's powers ("none" for none); content's first by default.
+	s.set_powers(Commander.build(Commander.picks_from(OS.get_environment("RIFTGATE_POWERS"), db), db))
 	return s
 
 
@@ -484,19 +507,13 @@ func _build() -> void:
 	_mech_views.clear()
 	_mech_3d.clear()
 	_dice.clear()
+	_power_views.clear()
 	_home.clear()
 	_live_tweens.clear()
 	_log_full = null
+	_chooser = null
 	H = Hud.screen_height(self)
-	for key in ROWS.keys():
-		set(key, float(ROWS[key]) * H / BASE_H)
-	if controls() == "bottom":
-		for key in ROWS_BOTTOM.keys():
-			set(key, float(ROWS_BOTTOM[key]) * H / BASE_H)
-		# The machines' row rests on the log, so a taller glass gives its height to the field and
-		# the machines stand further from the foes, rather than black over the log (Ryan, 29
-		# October: "extra black space above that doesn't need to be there").
-		MECH_Y = LOG_Y - MECH_SIZE.y - MECH_LOG_GAP - CHIP_ROOM
+	_lay_rows()
 	_cam = _field_camera()
 	custom_minimum_size = Vector2(W, H)
 	Hud.inset_screen(self)   # clear of the phone's corners, cutout and gesture zone
@@ -510,36 +527,30 @@ func _build() -> void:
 	_bg = bg
 	set_process(true)
 
-	# Header: the round and the ground as a tag, phase readout beside it.
+	# Header: the round as a tag and the fight's clock beside it, and nothing more of the fight
+	# (Ryan, 4 December: "A lot of that stuff is flavour, and useless. Lets just go ROUND 1 . timer
+	# and scrap the terrain and "assign.""). The tag holds a round of two figures.
+	var tag_w := Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 32.0
 	_header = _tag("", 13, true)
-	_place(_header, Vector2(12, 14), Vector2(300, 28))
-	_sub_label = Hud.label("", 12, Color(Palette.HUD, 0.7), Hud.mono())
-	_place(_sub_label, Vector2(326, 20), Vector2(160, 20))
-	# The music ticker fills the rest of the bar up to MENU (Ryan, 25 September).
-	_place(MusicTicker.new(), Vector2(486, 20), Vector2(W - 108 - 486, 20))
-	# The intent eye sits right under the formation, at the right edge of the log's black
-	# (Ryan, 23 September: off the ground band): toggled often, so it stays within a thumb's
-	# reach of the foes it concerns. The log strip stops short of it.
+	_place(_header, Vector2(12, 14), Vector2(tag_w, 28))
+	_clock_label = Hud.label(_clock_text(), 12, Color(Palette.HUD, 0.7), Hud.mono())
+	var clock_x := 12.0 + tag_w + 14.0
+	_place(_clock_label, Vector2(clock_x, 20), Vector2(48, 20))
+	# LOG left of MENU (Ryan, 3 December: "log can move to a button popup"; 4 December: "Log can go in
+	# the top bar, we have space there"): the whole fight so far, full screen, as the battle screen's
+	# LOG opens the battle's.
+	var log_x := W - 96.0 - 12.0 - 64.0
+	_log_btn = HudButton.new("LOG", _toggle_log_full)
+	_log_btn.hit_pad = Vector2(0.0, 10.0)   # over the whole bar's height, short of MENU's reach
+	_log_btn.tooltip_text = "Every event of the fight so far"
+	_place(_log_btn, Vector2(log_x, 10), Vector2(64, 34))
 	var menu_btn := HudButton.new("MENU", _open_menu)
 	menu_btn.sound = ""   # the menu's own breaker is the sound
 	menu_btn.hit_pad = Vector2(12.0, 10.0)   # answers over the whole bar's height and out to the edge
 	_place(menu_btn, Vector2(W - 96, 10), Vector2(84, 34))
-	_eye = HudButton.new("")
-	_eye.glyph = "eye"
-	_eye.slant_px = 0.0
-	_eye.toggle_mode = true
-	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
-	_eye.tooltip_text = "Show every intent arrow"
-	_eye.toggled.connect(_toggle_all_arrows)
-	_place(_eye, Vector2(W - 12 - EYE, EYE_Y), Vector2(EYE, EYE))
-	# The controls' quick switch (Ryan, 29 October: "a quick-switch that changes the control layout
-	# position"), beside the eye: the controls to the bottom or back to the middle, saved as the
-	# menu's Skirmish Controls is. Its glyph shows where they sit and which way a press moves them.
-	_switch = HudButton.new("", _switch_controls)
-	_switch.glyph = "controls_" + controls()
-	_switch.slant_px = 0.0
-	_switch.tooltip_text = "Move the controls to the bottom" if controls() == "middle" else "Move the controls to the middle"
-	_place(_switch, Vector2(W - 12 - EYE * 2.0 - 8.0, EYE_Y), Vector2(EYE, EYE))
+	# The music ticker fills the rest of the bar up to LOG (Ryan, 25 September).
+	var ticker_x := clock_x + 48.0 + 14.0
+	_place(MusicTicker.new(), Vector2(ticker_x, 20), Vector2(log_x - 12.0 - ticker_x, 20))
 
 	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
 	_drone_back = Control.new()
@@ -600,7 +611,7 @@ func _build() -> void:
 	_prey.size = tear.size
 	add_child(_prey)
 	# The White Rhino's field (EnforcerLayer's tether): over the foes, so its beam meets its Sprite, and
-	# under the log, the dice, the controls and the machines, so it hides none of them (Ryan, 30
+	# under the powers, the dice, the controls and the machines, so it hides none of them (Ryan, 30
 	# November: "It also hides a lot of UI over the dice - is there a way to draw it behind the die layer?").
 	_field_layer = Control.new()
 	_field_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -613,16 +624,19 @@ func _build() -> void:
 	_lights.slot_rect = _slot_global_rect
 	_field_layer.add_child(_lights)
 
-	# Log between the formation and the dice: every line at full strength, scrolled to
-	# the end whenever something happens; drag to read back, double-tap for it full screen
-	# (Ryan, 22 September: the strip alone was too little to follow a round).
-	var log_tag := _tag("LOG", 10, true)
-	_place(log_tag, Vector2(12, LOG_Y), Vector2(52, 18))
-	_log_scroll = _log_scroller()
-	_log_scroll.tooltip_text = "Drag to read back; double-tap to expand"
-	_place(_log_scroll, Vector2(20, LOG_Y + 22), Vector2(W - 60 - EYE * 2.0, LOG_H - 22))
-	_log = _log_label(14)
-	_log_scroll.add_child(_log)
+	# The commander's powers over the dice, where the log strip stood (Ryan, 3 December: "Go with two
+	# slots, they can go where the log is, and log can move to a button popup"): a slot each at the
+	# row's ends, Reroll between them (power_slot_rect). A tap reads one, or uses one aimed at nothing;
+	# a drag aims one as a die is aimed.
+	for k in range(sk.powers.size()):
+		var pv := PowerSlotView.new()
+		_place(pv, power_slot_rect(k).position, power_slot_rect(k).size)
+		pv.tapped.connect(_on_power_tapped.bind(k))
+		pv.double_tapped.connect(_read_power.bind(k))   # no whole to show: it reads
+		pv.drag_started.connect(_on_power_drag_started.bind(k))
+		pv.drag_moved.connect(_on_power_drag_moved)
+		pv.drag_ended.connect(_on_power_drag_ended)
+		_power_views.append(pv)
 
 	# Dice in the middle, each centred on its mech's spot.
 	var n := sk.mechs.size()
@@ -642,11 +656,11 @@ func _build() -> void:
 		d.drag_ended.connect(_on_drag_ended)
 		_dice.append(d)
 
-	# Reroll: one wide button centred right under the dice, the dice's own control. Far from
-	# End turn and from Undo alike, so a thumb going for one cannot land on the other: a reroll
-	# is the undo's floor, so the slip from Undo onto it is the dearest on the screen (Ryan, 14
-	# November, weighed it at the row's left over End turn and at its right over Undo, and
-	# kept it centred with the reboot's control below).
+	# Reroll on the powers' row between the two powers, about the middle for either thumb (Ryan, 4
+	# December: "I think reroll should go between the two powers, first of all, so it's fairly
+	# centered for both right and left thumbs"). Far from End turn and from Undo alike, so a thumb
+	# going for one cannot land on the other: a reroll is the undo's floor, so the slip from Undo onto
+	# it is the dearest on the screen (Ryan, 14 November).
 	_reroll_btn = HudButton.new("REROLL", _on_reroll)
 	_reroll_btn.sound = ""   # the reroll is its own figure
 	_reroll_btn.glyph = "reroll"
@@ -654,7 +668,7 @@ func _build() -> void:
 	_reroll_btn.badge_size = 20
 	_reroll_btn.center_text = true
 	_reroll_btn.tooltip_text = "A reroll never shows the same component twice."
-	_place(_reroll_btn, Vector2(W * 0.5 - REROLL_SIZE.x * 0.5, REROLL_Y), REROLL_SIZE)
+	_place(_reroll_btn, reroll_rect().position, reroll_rect().size)
 	# The reboot's control: the middle of the bottom row, between End
 	# turn and Undo (his option of 14 November: "keep it centered and put reboot on the bottom
 	# middle between end turn and undo"), a drop's target and no button, so it parts the two
@@ -807,12 +821,23 @@ func _build() -> void:
 	_chips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chips.source = func() -> Array: return _view_foe.keys()
 	add_child(_chips)
+	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
+	# thumb's reach of the foes it concerns, floating between the fields (eye_rect): over the intent
+	# lines that cross there and the foes' chips, under the aim and the panels.
+	_eye = HudButton.new("")
+	_eye.glyph = "eye"
+	_eye.slant_px = 0.0
+	_eye.toggle_mode = true
+	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
+	_eye.tooltip_text = "Show every intent arrow"
+	_eye.toggled.connect(_toggle_all_arrows)
+	_place(_eye, eye_rect().position, eye_rect().size)
 	_aim = AimLayer.new()
 	_aim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_aim)
 
 	_details = HudPanel.new(14.0)
-	_details.fill_alpha = 1.0   # the log's lines sit behind it; a readout of text reads over nothing
+	_details.fill_alpha = 1.0   # the powers' slots sit behind it; a readout of text reads over nothing
 	# An open readout takes every tap that lands on it (Ryan, 2 November: "i managed to reroll when
 	# trying to click a keyword on a unit popup since it was underneath. Popups intuitively should
 	# prevent triggering things behind them, even other popup triggers"): a term opens its tip, and
@@ -835,8 +860,72 @@ func _build() -> void:
 	_build_confirm()
 	_build_outcome()
 	_build_log_full()
+	_build_chooser()
 	if _menu != null:
 		_menu.move_to_front()
+
+
+## The rows laid for a glass H design pixels tall: the table's places scaled to it (ROWS, or
+## ROWS_BOTTOM with the controls at the bottom) and the powers' row POWERS_DICE_GAP over the dice.
+## In the middle the console keeps its size and the room the glass adds around it is split by
+## ROOM_OVER_CONSOLE; at the bottom the machines' row rests on the powers' row.
+func _lay_rows() -> void:
+	for key in ROWS.keys():
+		set(key, float(ROWS[key]) * H / BASE_H)
+	if controls() == "bottom":
+		for key in ROWS_BOTTOM.keys():
+			set(key, float(ROWS_BOTTOM[key]) * H / BASE_H)
+	else:
+		# The console moves down as far as the front rank does, and by its share of the room the glass
+		# adds between the front rank and the machines.
+		var front := float(ROWS["FRONT_Y"])
+		var drop := (H / BASE_H - 1.0) * (front + ROOM_OVER_CONSOLE * (float(ROWS["MECH_Y"]) - front))
+		DIE_Y = float(ROWS["DIE_Y"]) + drop
+	ROW_Y = DIE_Y - POWERS_DICE_GAP - EYE
+	if controls() == "bottom":
+		# The machines' row rests on the powers' row, so a taller glass gives its height to the field
+		# and the machines stand further from the foes, rather than black over the powers (Ryan, 29
+		# October: "extra black space above that doesn't need to be there").
+		MECH_Y = ROW_Y - MECH_SIZE.y - MECH_POWERS_GAP - CHIP_ROOM
+
+
+## Reroll on the powers' row: in its middle, between its two ends, POWER_GAP from each.
+func reroll_rect() -> Rect2:
+	var left := 12.0 + POWER_W + POWER_GAP
+	return Rect2(left, ROW_Y, W - left * 2.0, EYE)
+
+
+## Where power slot `k` stands: the fight's powers fill the row's two ends either side of Reroll,
+## the first half of them (rounded up) at its left and the rest at its right, the slots at one end
+## sharing it (two powers since 3 December: one an end), each as tall as the row.
+func power_slot_rect(k: int) -> Rect2:
+	var n := sk.powers.size() if sk != null else 0
+	var on_left := (n + 1) / 2
+	var left := k < on_left
+	var r := reroll_rect()
+	var from := 12.0 if left else r.end.x + POWER_GAP
+	var to := (r.position.x - POWER_GAP) if left else W - 12.0
+	var count := maxi(1, on_left if left else n - on_left)
+	var w := (to - from - POWER_GAP * (count - 1)) / count
+	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
+
+
+## Where the intent eye floats: at the right between the fields, just over the machines' row's end
+## wherever the controls sit, so it keeps clear of the chips under the machines, and with the
+## controls at the bottom of two rows of the foes' chips under their front rank (Ryan, 4 December:
+## "we want the hover version for sure, not the inline eye", then "the only question is if the bottom
+## eye hover is going to get in the way of the chips - I think we can be safe either way by floating
+## it in the same-ish spot regardless of the rest of the controls. So in between the fields, I
+## guess").
+func eye_rect() -> Rect2:
+	return Rect2(W - 12.0 - EYE, MECH_Y - EYE_OVER_MECHS - EYE, EYE, EYE)
+
+
+## The console's one pane of dark glass with the controls in the middle: from just over the powers'
+## row to just under the dice.
+func _console_glass() -> Rect2:
+	var top := ROW_Y - 8.0
+	return Rect2(0.0, top, W, DIE_Y + DIE_SIZE + 12.0 - top)
 
 
 ## Where the controls sit (Settings.SKIRMISH_CONTROLS): the environment's, else the setting.
@@ -848,11 +937,11 @@ static func controls() -> String:
 	return v if Settings.SKIRMISH_CONTROLS.has(v) else "middle"
 
 
-## The foes' ground: from above the back rank to the log, or with the controls at the bottom to
+## The foes' ground: from above the back rank to the powers' row, or with the controls at the bottom to
 ## the machines.
 func _foes_ground() -> Rect2:
 	var top := BACK_Y - 14.0
-	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else (LOG_Y - 10.0)
+	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else (ROW_Y - 12.0)
 	return Rect2(0.0, top, W, bottom - top)
 
 
@@ -915,22 +1004,27 @@ func _stand(v: UnitView, top: float, tall: float) -> void:
 ## The field (the const block above): the other world's backdrop over the whole of it, our floor
 ## laid over that below its seam (under the console's glass in the middle, at the machines'
 ## backs at the bottom), the rules at its edges and the squad's hexes marked, an empty spot's
-## dashed.
+## dashed. A floating eye has a pane of the glass of its own, so it reads over the floor.
 func _lay_ground(bg: HudBackdrop) -> void:
 	var bottom := controls() == "bottom"
 	var foes := _foes_ground()
-	var end := (LOG_Y - 10.0) if bottom else (BOTTOM_Y - 16.0)
+	var end := (ROW_Y - 12.0) if bottom else (BOTTOM_Y - 16.0)
 	var field := Rect2(0.0, foes.position.y, W, end - foes.position.y)
 	var camera := {"horizon": _cam.horizon - field.position.y, "focal": _cam.focal, "height": _cam.height, "shift": _cam.shift}
 	var backdrop := camera.duplicate()
 	backdrop.merge({"biome": _biome(), "dim": 0.9})
 	var floor := camera.duplicate()
-	floor.merge({"seam": (foes.end.y if bottom else (LOG_Y + DIE_Y) * 0.5) - field.position.y, "seam_band": 34.0, "grid": 0.14, "grid_fade": 220.0})
+	floor.merge({"seam": (foes.end.y if bottom else (ROW_Y + DIE_Y) * 0.5) - field.position.y, "seam_band": 34.0, "grid": 0.14, "grid_fade": 220.0})
 	bg.grounds = [[field, sk.terrain, sk.rng.seed, "backdrop", backdrop], [field, sk.terrain, sk.rng.seed + 1, "floor", floor]]
 	bg.rules = [field.position.y, field.end.y]
+	bg.glass = []
 	if not bottom:
-		# The console floats on the floor: dark glass under the log and under the dice.
-		bg.glass = [Rect2(0.0, LOG_Y - 6.0, W, LOG_H + 6.0), Rect2(0.0, DIE_Y - 12.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (DIE_Y - 12.0))]
+		# The console floats on the floor: one pane of dark glass from the powers' row to under the
+		# dice, so neither the floor nor a pane's edge shows in the gap between the row and the dice
+		# (Ryan, 4 December: "keep the mask in the gap between", then "that faint divider line between
+		# dice and buttons can go").
+		bg.glass.append(_console_glass())
+	bg.glass.append(eye_rect())   # the eye floats on a pane of its own
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
@@ -971,8 +1065,8 @@ func _log_label(size_px: int) -> RichTextLabel:
 	return l
 
 
-## The log full screen: the whole fight so far in a bigger face, on a shade. A tap on the
-## shade, a double-tap on the text, or CLOSE puts it away.
+## The log full screen, from LOG: the whole fight so far in a bigger face, on a shade. A tap on
+## the shade or CLOSE puts it away.
 func _build_log_full() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.82)
@@ -1004,18 +1098,6 @@ func _build_log_full() -> void:
 	close.sound = "ui_back"
 	close.custom_minimum_size = Vector2(0, 52)
 	col.add_child(close)
-
-
-## Two taps within the double-tap window on either log switch the full screen one.
-func _on_log_input(e: InputEvent) -> void:
-	if not (e is InputEventMouseButton) or e.button_index != MOUSE_BUTTON_LEFT or e.pressed:
-		return
-	var now := Time.get_ticks_msec() / 1000.0
-	if now - _log_tap_at <= UnitView.DOUBLE_TAP_SECONDS:
-		_log_tap_at = -10.0
-		_toggle_log_full()
-	else:
-		_log_tap_at = now
 
 
 func _toggle_log_full() -> void:
@@ -1162,9 +1244,8 @@ func _refresh(save: bool = true) -> void:
 	var assigning := sk.state == Skirmish.State.ASSIGN
 	_update_preview()
 	_update_round()
-	_header.text = "RND %02d // %s" % [sk.round, ContentDB.load_default().term_name(sk.ground).to_upper()]
+	_header.text = Templates.say("hud.round", {"n": sk.round})
 	_header.queue_redraw()
-	_set_phase("ASSIGN" if assigning else "ENEMY PHASE")
 	_view_foe.clear()
 
 	var targets: Array[Foe] = []
@@ -1177,6 +1258,8 @@ func _refresh(save: bool = true) -> void:
 		for x in seconds:
 			if x is Foe:
 				targets.append(x)
+	elif _power_from >= 0:
+		targets = _power_foes()   # a power aimed at a Sprite lights the Sprites it may land on; one aimed at a Frame the machines and dice (_power_targets)
 	elif _drag_from >= 0:
 		var dm: Skirmish.MechState = sk.mechs[_drag_from]
 		var f := sk.spend_face(dm)   # the charged form when it goes out charged, the form its Charges pick
@@ -1286,6 +1369,7 @@ func _refresh(save: bool = true) -> void:
 	if _pair_marks != null:
 		_pair_marks.set_rects(marks)
 
+	var power_aims := _power_targets()   # the machines a power in hand may land on
 	for i in range(sk.mechs.size()):
 		var ms: Skirmish.MechState = sk.mechs[i]
 		var v := _mech_views[i]
@@ -1337,7 +1421,7 @@ func _refresh(save: bool = true) -> void:
 			var glows := bool(Effects.STATUS[id].get("glows_full", false))
 			v.store = [cap if glows and RECOIL_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
 			break
-		v.highlight = support.has(ms)
+		v.highlight = support.has(ms) or power_aims.has(i)
 		v.statuses = []
 		for r in _mech_rows(i):
 			v.statuses.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
@@ -1390,7 +1474,9 @@ func _refresh(save: bool = true) -> void:
 		d.slot = ms.face_index + 1   # its place on the die: a reroll onto a copy shows by it
 		d.spent = ms.assigned
 		d.dead = not ms.alive()
-		d.locked = locked[i]
+		d.held_over = ms.held_entry >= 0   # a commander's Lock In: locked this round, used or not, its entry kept into the next
+		d.aimed = power_aims.has(i)
+		d.locked = locked[i] or ms.held_entry >= 0
 		d.can_tap = ms.alive()   # a tap reads the die, spent too, and the one waiting on a Swap's second target
 		# A die done still lifts while its machine may reboot (the Swift's, after its one action
 		# with nothing lit to flip to): REBOOT is the one place it lands. The die waiting on a
@@ -1400,7 +1486,10 @@ func _refresh(save: bool = true) -> void:
 		d.queue_redraw()
 	if _drag_from < 0:
 		_pin_aim()   # a waiting Swap's crosshair held on its first target, wherever the field now lays it
+	if _power_from < 0:
+		_pin_power_aim()   # and a waiting Decoy's on its Sprite
 
+	_refresh_powers()
 	_refresh_log()
 	# A die in hand that would bring the team a reroll lights REROLL and shows the count it
 	# would leave (15 November: the grant's own preview, no buff and no chip).
@@ -1480,40 +1569,21 @@ func _update_round() -> void:
 	_round = sk.preview_round(hm, ht)
 
 
+## The full log, while it is open, follows the fight: what just happened is its last line.
 func _refresh_log() -> void:
-	var fresh_lines := sk.log.size() > _log_seen
-	_log.text = _log_text(true)   # every line at full; the new ones type in
-
-	# New lines type in, so the eye is drawn to what just happened, and the strip scrolls
-	# to them; a strip the player scrolled back stays put until something new happens.
-	if fresh_lines and is_inside_tree():
-		var total := _log.get_total_character_count()
-		var fresh := PROMPT.length()   # the cursor line comes last, after the new lines
-		for j in range(_log_seen, sk.log.size()):
-			fresh += sk.log[j].length() + 3
-		_log.visible_characters = maxi(0, total - fresh)
-		_log_typing = true
-		var tw := create_tween()
-		tw.tween_property(_log, "visible_characters", total, minf(0.6, 0.012 * fresh))
-		tw.tween_callback(func() -> void:
-			_log.visible_characters = -1
-			_log_typing = false)
-	if fresh_lines or _log_seen == 0:
-		_scroll_to_end(_log_scroll)
-	if _log_full != null and _log_full.visible and fresh_lines:
-		_log_full_text.text = _log_text()
+	if _log_full == null or not _log_full.visible:
+		return
+	var text := _log_text()
+	if _log_full_text.text != text:
+		_log_full_text.text = text
 		_scroll_to_end(_log_full_scroll)
-	_log_seen = sk.log.size()
 
-
-const PROMPT := "> _"   # the strip's last line: a terminal prompt whose cursor blinks (_process)
 
 ## The whole log as bbcode, one line per event, every line at full strength (Ryan, 9 November:
 ## "don't fade out the log text in the skirmish log"), a roll's bar where a draw was made, dimmer,
 ## under the lines (Ryan, 2 November: "undo to your last roll"; the round's roll, a reroll, a spend
-## that drew), which is where the undo stops. `prompt` adds the cursor line at the end (the strip;
-## never the full-screen log).
-func _log_text(prompt: bool = false) -> String:
+## that drew), which is where the undo stops.
+func _log_text() -> String:
 	var n := sk.log.size()
 	var out := ""
 	if n == 0:
@@ -1523,8 +1593,6 @@ func _log_text(prompt: bool = false) -> String:
 			out += "[color=#%s]%s[/color]\n" % [Color(Palette.HUD, 0.6).to_html(true), ROLL_BAR]   # a bar sits under the lines
 		if j < n:
 			out += "[color=#%s]> %s[/color]\n" % [Color(Palette.HUD, 1.0).to_html(true), sk.log[j]]
-	if prompt:
-		out += "[color=#%s]%s[/color]" % [Color(Palette.HUD, 0.8).to_html(true), PROMPT]
 	return out
 
 
@@ -1546,7 +1614,6 @@ func _log_scroller() -> ScrollContainer:
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	sc.gui_input.connect(_on_log_input)
 	var bar := sc.get_v_scroll_bar()
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(Palette.HUD, 0.12)
@@ -2486,6 +2553,8 @@ func _show_details(text: String, near: Control, entry: Array = [], top: float = 
 func _on_die_tapped(i: int) -> void:
 	if _replay_shade.visible or _codex.is_open():
 		return
+	if _land_wait(i):
+		return
 	if _pop == {"die": i}:
 		_close_pop()
 	else:
@@ -2505,6 +2574,12 @@ func _toggle_lock(i: int) -> void:
 		return
 	var ms: Skirmish.MechState = sk.mechs[i]
 	if not ms.alive() or ms.assigned:
+		return
+	if ms.held_entry >= 0:
+		# Locked in by the commander (Lock In): the lock holds this round, so a hold reads the die as
+		# a hold on a unit does, its readout saying what it keeps.
+		if _pop != {"die": i}:
+			_open_pop({"die": i})
 		return
 	locked[i] = not locked[i]
 	Sound.play("die_lock" if locked[i] else "die_unlock")
@@ -2536,12 +2611,40 @@ func _entry_states(ms: Skirmish.MechState, i: int) -> Array:
 ## the die in hand, the lock.
 func _entry_marks(ms: Skirmish.MechState, i: int, die: int) -> Array:
 	var out: Array = []
-	if die >= 0 and die < locked.size() and locked[die] and not ms.assigned:
+	if ms.held_entry >= 0 and ms.held_entry < ms.die.faces.size():
+		# A commander's Lock In, by the lock the die wears used or not: the entry it keeps, which a
+		# one-of-each die's turn may have left (the Swift's).
+		out.append([Templates.say("state.held", {"piece": _held_piece(ms)}), EntryReadout.mark("lock", Palette.HUD, false)])
+	elif die >= 0 and die < locked.size() and locked[die] and not ms.assigned:
 		out.append([Templates.say("state.locked"), EntryReadout.mark("lock", Palette.HUD, false)])
 	var rot := Effects.corrupt_stacks(ms.unit, i) if i >= 0 else 0
 	if rot > 0:
 		out.append([Templates.say("state.corrupted", {"n": rot, "bite": rot * Skirmish.corrupt_bite()}), EntryReadout.mark("corrupt", Glyphs.colour_for("corrupt"))])   # the bite a spend will take (Ryan, 23 November: "Corrupted needs to show the damage it will deal in the die readout")
 	return out
+
+
+## The component a commander's lock keeps on a machine's die (Lock In), as the die names it.
+func _held_piece(ms: Skirmish.MechState) -> String:
+	return sk.entry_name(ms, ms.held_entry)
+
+
+## Each machine's locked-in entry before the round turns, by index (-1 for none): read again once
+## the next round opens, to lock the dice that opened on it (_opened_held).
+func _held_entries() -> Array:
+	var out: Array = []
+	for ms in sk.mechs:
+		out.append(ms.held_entry)
+	return out
+
+
+## Whether machine `i`'s die opened the round on the entry it was locked into (Lock In, `kept` read
+## before the round turned): kept and lit, so the screen's own lock holds it from the reroll.
+func _opened_held(i: int, kept: Array) -> bool:
+	if i >= kept.size() or i >= sk.mechs.size():
+		return false
+	var ms: Skirmish.MechState = sk.mechs[i]
+	var at := int(kept[i])
+	return at >= 0 and ms.alive() and ms.face_index == at and not Effects.is_entry_disabled(ms.unit, at)
 
 
 ## The die's entries as the player should see them (effective reach), for lists.
@@ -2653,6 +2756,8 @@ func _on_foe_held(v: UnitView) -> void:
 
 
 func _on_mech_tapped(i: int) -> void:
+	if _land_wait(i):
+		return
 	if _pop == {"mech": i}:
 		_close_pop()
 	else:
@@ -2709,12 +2814,21 @@ func _read_die() -> int:
 func _show_pop() -> void:
 	if _pop.is_empty():
 		return
-	_details.fill_alpha = 1.0 if _pop.has("die") else POP_ALPHA   # a die's over the log's lines: a readout of text reads over nothing
+	_details.fill_alpha = 1.0 if (_pop.has("die") or _pop.has("power")) else POP_ALPHA   # a die's or a power's over the row of slots: a readout of text reads over nothing
 	_details.queue_redraw()
 	if _pop.has("die"):
 		if not _show_die(int(_pop["die"])):
 			_pop = {}   # the refresh that drew it lets the marks go
 			_details.visible = false
+	elif _pop.has("power"):
+		var k := int(_pop["power"])
+		if k < 0 or k >= mini(_power_views.size(), sk.powers.size()):
+			_pop = {}
+			_details.visible = false
+			return
+		KeywordTip.fills = {}
+		Templates.self_name = ""
+		_show_details("", _power_views[k], _power_lines(k))
 	elif _pop.has("foe"):
 		var foe: Foe = _pop["foe"]
 		var v := _foe_view_for(foe)
@@ -2741,6 +2855,8 @@ func _gui_input(event: InputEvent) -> void:
 			_close_pop()
 		elif not _pending.is_empty():
 			_send_second_home()
+		elif not _power_wait.is_empty():
+			_send_power_home()
 
 
 ## A machine's hold (Ryan, 26 October: "the hold press on an ally or enemy should follow a
@@ -2954,14 +3070,6 @@ func _toggle_all_arrows(on: bool) -> void:
 	_refresh_arrows()
 
 
-## The quick switch: the controls to the other place, saved as the menu's setting is, and the
-## screen laid again around the fight as it stands.
-func _switch_controls() -> void:
-	Settings.set_display("skirmish_controls", "bottom" if controls() == "middle" else "middle")
-	_build()
-	_refresh()
-
-
 ## The predator sense (Ryan, 17 October; the funnel-web's row, 18 October): while a die is read
 ## or dragged on a machine whose passive reads a foe's intent on it (the funnel-web's Ambush),
 ## the foes' ground dims and the foes the entry showing can reach that show no intent on the
@@ -3021,6 +3129,7 @@ func _on_drag_started(i: int) -> void:
 	_drop_die_pop()
 	if not _pending.is_empty():
 		_cancel_second()   # a die lifted while a Swap waits: the waiting one picked back up, or set back for another
+	_cancel_power_wait()   # and a waiting Decoy goes back to its slot
 	_drag_from = i
 	_drag_over = null
 	Sound.play("die_pick")
@@ -3094,6 +3203,392 @@ func _on_drag_ended(global_pos: Vector2) -> void:
 	if target == null or not _use_die(i, target):
 		Sound.play("die_drop")   # set back
 	_refresh()
+
+
+# ---------------------------------------------------------------- the commander's powers
+
+## What each power's use sounds like, by its effect: a lock's click, a die's turn, a vent, a
+## deflector's or a coil's hum as a component's (Sound.BLOWS); anything else confirms.
+const POWER_SOUNDS := {"hold": "die_lock", "retask": "die_roll", "call": "die_roll", "heat_dump": "vent",
+	"team_cooling": "vent", "shield_fill": "w_dish_shield", "team_regen": "w_dish_shield",
+	"barrier_ward": "w_dish_shield", "primers": "w_dish_coil", "phase": "w_dish_coil", "team_cleanse": "w_dish_coil"}
+
+
+## The machines the power in hand may land on now (Skirmish.power_aims), by index: none with no
+## power in hand or one aimed at a Sprite (the Sprites light, _power_foes); every Frame in the fight
+## for one over the whole team; and while a Decoy waits on its Frame, the Frames it may turn its
+## Sprite on (Skirmish.lure_frames).
+func _power_targets() -> Array:
+	var out: Array = []
+	if sk.state != Skirmish.State.ASSIGN:
+		return out
+	if not _power_wait.is_empty():
+		return sk.lure_frames(int(_power_wait["slot"]), _power_wait["foe"])
+	if _power_from < 0 or _power_from >= sk.powers.size():
+		return out
+	for i in range(sk.mechs.size()):
+		if sk.power_aims(_power_from, i):
+			out.append(i)
+	return out
+
+
+## The Sprites the power in hand may land on now (Skirmish.power_aims_foe): one aimed at a Sprite,
+## a Decoy's first pick, or every Sprite in reach for one over the whole field; none for any other
+## power.
+func _power_foes() -> Array[Foe]:
+	var out: Array[Foe] = []
+	if _power_from < 0 or _power_from >= sk.powers.size() or sk.state != Skirmish.State.ASSIGN:
+		return out
+	for foe in sk.field_foes():
+		if sk.power_aims_foe(_power_from, foe):
+			out.append(foe)
+	return out
+
+
+## Whether power `k` has a use to make now: a machine or a Sprite it may land on, or for one aimed
+## at nothing its use.
+func _power_usable(k: int) -> bool:
+	if sk.state != Skirmish.State.ASSIGN or k < 0 or k >= sk.powers.size():
+		return false
+	match Commander.target_of(sk.powers[k]):
+		"":
+			return sk.can_use_power(k)
+		"foe", "lure", "field":
+			for foe in sk.field_foes():
+				if sk.power_aims_foe(k, foe):
+					return true
+			return false
+	for i in range(sk.mechs.size()):
+		if sk.power_aims(k, i):
+			return true
+	return false
+
+
+## The slots as the fight stands: each up or dark, with a use to make or none, the one in hand lit.
+func _refresh_powers() -> void:
+	var assigning := sk.state == Skirmish.State.ASSIGN
+	for k in range(mini(_power_views.size(), sk.powers.size())):
+		var pv := _power_views[k]
+		var dark := sk.power_dark_rounds(k)
+		pv.armed = _power_from == k or int(_power_wait.get("slot", -1)) == k   # in hand, or a Decoy waiting on its Frame
+		pv.can_drag = assigning and dark <= 0 and not Commander.target_of(sk.powers[k]).is_empty()   # one aimed at nothing is a tap's
+		pv.show_power(sk.powers[k], dark, _power_usable(k))
+
+
+## A tap on a slot: a power aimed at nothing (Recalibrate) is used while it may be, as a drop of it
+## once was (a Swap waiting on its second target and a waiting Decoy go back first); any other, and
+## one that may not be used now, is read (_read_power).
+func _on_power_tapped(k: int) -> void:
+	if _replay_shade.visible or _codex.is_open():
+		return
+	if Commander.target_of(sk.powers[k]).is_empty() and sk.state == Skirmish.State.ASSIGN and sk.can_use_power(k):
+		if not _pending.is_empty():
+			_cancel_second()
+		_cancel_power_wait()
+		use_power(k, -1)
+		return
+	_read_power(k)
+
+
+## A power read, as a tap on a die reads the die: its readout opens, read again it closes, and a read
+## of anything else moves it there.
+func _read_power(k: int) -> void:
+	if _replay_shade.visible or _codex.is_open():
+		return
+	if _pop == {"power": k}:
+		_close_pop()
+	else:
+		_open_pop({"power": k})
+
+
+## A power picked up: the aim rides the finger from its slot, as a die's does, and what it may land
+## on lights (the machines and their dice, or the Sprites).
+func _on_power_drag_started(k: int) -> void:
+	if _replay_shade.visible or sk.state != Skirmish.State.ASSIGN:
+		return
+	if not _pending.is_empty():
+		_cancel_second()   # a Swap waiting on its second target goes back to the tray first
+	_cancel_power_wait()   # a Decoy waiting on its Frame is picked back up, to aim again or set back
+	if _pop.has("die") or _pop.has("power"):
+		_pop = {}
+		_details.visible = false
+	_power_from = k
+	Sound.play("die_pick")
+	_aim_power(_power_views[k].get_global_rect().get_center(), false)
+	_refresh(false)
+
+
+## The aim drawn from power `k`'s slot (the one in hand by default) to a global point, locked over
+## somewhere it may land, or pinned on a waiting Decoy's Sprite (AimLayer).
+func _aim_power(global_pos: Vector2, locked: bool, k: int = -1, pinned: bool = false) -> void:
+	if k < 0:
+		k = _power_from
+	if k < 0 or k >= _power_views.size():
+		_aim.clear()
+		return
+	var pv := _power_views[k]
+	var inv := _aim.get_global_transform().affine_inverse()
+	_aim.aim((inv * pv.get_global_transform()) * Rect2(Vector2.ZERO, pv.size), inv * global_pos, locked, Palette.HUD, pinned)
+
+
+## Where the power in hand would land if let go at `global_pos`: the Sprite under it for one aimed
+## at a Sprite, a Decoy's first pick or one over the whole field; the machine whose die or view is
+## under it for one aimed at a Frame or over the whole team; each only where the power may land;
+## else null.
+func power_target_at(global_pos: Vector2):
+	if _power_from < 0 or _power_from >= sk.powers.size():
+		return null
+	match Commander.target_of(sk.powers[_power_from]):
+		"foe", "lure", "field":
+			var foe := _foe_at(global_pos)
+			return foe if foe != null and sk.power_aims_foe(_power_from, foe) else null
+	for i in range(sk.mechs.size()):
+		if _dice[i].get_global_rect().has_point(global_pos) or _mech_views[i].get_global_rect().has_point(global_pos):
+			return i if sk.power_aims(_power_from, i) else null
+	return null
+
+
+## The Sprite whose view is under a global point, or null.
+func _foe_at(global_pos: Vector2) -> Foe:
+	for v in _view_foe.keys():
+		if v.visible and v.get_global_rect().has_point(global_pos):
+			return _view_foe[v]
+	return null
+
+
+func _on_power_drag_moved(global_pos: Vector2) -> void:
+	if _power_from < 0:
+		return
+	var over = power_target_at(global_pos)
+	Sound.hover(over != null)
+	_aim_power(global_pos, over != null)
+
+
+## A power let go: on somewhere it may land it lands, or first asks what it needs (Direct Order its
+## component, a Decoy its Frame); anywhere else it goes back to its slot unused.
+func _on_power_drag_ended(global_pos: Vector2) -> void:
+	var k := _power_from
+	var over = power_target_at(global_pos) if k >= 0 else null
+	_power_from = -1
+	_aim.clear()
+	Sound.hover(false)
+	if over == null:
+		if k >= 0:
+			Sound.play("die_drop")   # set back
+		_refresh(false)
+		return
+	if over is Foe:
+		if Commander.target_of(sk.powers[k]) == "lure":
+			_begin_power_wait(k, over)
+		else:
+			use_power(k, -1, over)
+		return
+	if Commander.target_of(sk.powers[k]) == "team":
+		use_power(k, -1)
+	elif str(sk.powers[k].get("effect", "")) == "call":
+		_refresh(false)
+		_open_entry_chooser(k, int(over))
+	else:
+		use_power(k, int(over))
+
+
+## A Decoy dropped on its Sprite (a Lure power's first pick): the aim stays pinned on the Sprite,
+## tethered to the power's slot, the Frames it may turn the Sprite on light, and a tap on one's view
+## or die lands it (_land_wait); a tap on nothing puts it back, and dragging the power again picks
+## it back up.
+func _begin_power_wait(k: int, foe: Foe) -> void:
+	_power_wait = {"slot": k, "foe": foe}
+	_pin_power_aim()
+	Sound.play("die_drop")
+	_refresh()
+
+
+## The aim pinned on the waiting Decoy's Sprite, wherever the field now lays it; the Decoy put back
+## if its Sprite has left the field.
+func _pin_power_aim() -> void:
+	if _power_wait.is_empty():
+		return
+	var fv := _foe_view_for(_power_wait["foe"])
+	if fv == null:
+		_cancel_power_wait()
+		return
+	_aim_power(fv.get_global_transform() * fv.drawing_rect().get_center(), true, int(_power_wait["slot"]), true)
+
+
+## The waiting Decoy put back in its slot, unused.
+func _cancel_power_wait() -> void:
+	if _power_wait.is_empty():
+		return
+	_power_wait = {}
+	if _drag_from < 0 and _power_from < 0 and _pending.is_empty():
+		_aim.clear()
+
+
+## A tap on nothing puts the waiting Decoy back, with a drop on nowhere's sound.
+func _send_power_home() -> void:
+	_cancel_power_wait()
+	Sound.play("die_drop")
+	_refresh(false)
+
+
+## A tap on machine `i`'s view or die while a Decoy waits: it lands, turning its Sprite on that
+## Frame, if it is one the Decoy may turn it on. True when the tap was the Decoy's; any other tap
+## reads as ever, the Decoy still waiting.
+func _land_wait(i: int) -> bool:
+	if _power_wait.is_empty() or not sk.lure_frames(int(_power_wait["slot"]), _power_wait["foe"]).has(i):
+		return false
+	var k := int(_power_wait["slot"])
+	var foe: Foe = _power_wait["foe"]
+	_cancel_power_wait()
+	if not use_power(k, i, foe):
+		Sound.play("die_drop")
+	return true
+
+
+## Use power `k` on machine `i` (-1 for one aimed at nothing, at the whole team or at a Sprite) with
+## what it asked (Direct Order's entry, the Sprite it is aimed at): the fight changes and the slot
+## goes dark; a die it turned flips as a reroll's do. UNDO takes it back, back to the last roll (a
+## power that draws is a roll of its own). False when it may not.
+func use_power(k: int, i: int, choice = null) -> bool:
+	if _replay_shade.visible or not sk.can_use_power(k, i, choice):
+		_refresh(false)
+		return false
+	_flush_blows()   # whatever of the last spend is still landing lands first
+	if not _pop.is_empty():
+		_pop = {}
+		_details.visible = false
+	var was: int = sk.mechs[i].face_index if i >= 0 else -1
+	var effect := str(sk.powers[k].get("effect", ""))
+	if not sk.use_power(k, i, choice):
+		_refresh(false)
+		return false
+	Sound.play(str(POWER_SOUNDS.get(effect, "confirm")))
+	_refresh()
+	if i >= 0 and is_inside_tree() and (effect == "retask" or effect == "call") and sk.mechs[i].face_index != was:
+		var d := _dice[i]
+		d.pivot_offset = d.size * 0.5
+		d.scale = Vector2(0.15, 1.0)
+		var tw := create_tween()
+		tw.tween_property(d, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return true
+
+
+## A power's readout, as a die's reads its entry: its name, its cooldown left while it is dark, its
+## cooldown and whom it is aimed at as a component's costs and target read, then its own lines.
+func _power_lines(k: int) -> Array:
+	var p: Dictionary = sk.powers[k]
+	var out: Array = [_hold_title(str(p.get("name", "")))]
+	var dark := sk.power_dark_rounds(k)
+	if dark > 0:
+		out.append(EntryReadout.marked(EntryReadout.text_line("state", Templates.say("state.cooldown_left", {"n": dark})), [EntryReadout.mark("cooldown", Palette.INK, false)]))
+	out.append(EntryReadout.cooldown_line(int(p.get("cooldown", 0))))
+	var aim := Commander.target_of(p)
+	if not aim.is_empty():
+		out.append(EntryReadout.marked(EntryReadout.text_line("effect", Templates.say(str(Commander.TARGET_LINES[aim])), "attr"), [EntryReadout.mark("aim_any", Palette.HUD, false)]))
+	for line in Commander.description(str(p.get("id", ""))).split("\n", false):
+		out.append(EntryReadout.text_line("effect", line, "rule"))
+	return out
+
+
+## What a power asks before it lands, over the screen: a shade that takes every tap (one on the
+## shade puts the power back unused, as CANCEL does) and a panel with the question and its answers.
+func _build_chooser() -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	shade.visible = false
+	shade.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			close_chooser())
+	add_child(shade)
+	_chooser = shade
+	_chooser_panel = HudPanel.new(20.0)
+	_chooser_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	shade.add_child(_chooser_panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 16)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chooser_panel.add_child(col)
+	_chooser_title = _tag("", 12, true)
+	_chooser_title.custom_minimum_size = Vector2(300, 26)
+	_chooser_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(_chooser_title)
+	_chooser_box = VBoxContainer.new()
+	_chooser_box.add_theme_constant_override("separation", 14)
+	col.add_child(_chooser_box)
+	var cancel := HudButton.new("CANCEL", close_chooser)
+	cancel.sound = "ui_back"
+	cancel.custom_minimum_size = Vector2(0, 54)
+	col.add_child(cancel)
+
+
+## The chooser opened over machine `i` for power `k`, its question `title` and its answers `body`.
+func _open_chooser(k: int, i: int, title: String, body: Control) -> void:
+	for c in _chooser_box.get_children():
+		_chooser_box.remove_child(c)   # gone now, not at the frame's end: the next question's answers stand alone
+		c.queue_free()
+	_chooser_for = {"slot": k, "mech": i}
+	_chooser_title.text = "%s // %s" % [str(sk.powers[k].get("name", "")).to_upper(), title]
+	_chooser_title.queue_redraw()
+	_chooser_box.add_child(body)
+	_chooser.visible = true
+	var width := maxf(460.0, body.get_combined_minimum_size().x + 40.0)
+	_chooser_panel.custom_minimum_size = Vector2(width, 0)
+	_chooser_panel.size = Vector2(width, _chooser_panel.get_combined_minimum_size().y)
+	_chooser_panel.position = Vector2((W - width) * 0.5, clampf(DIE_Y + DIE_SIZE * 0.5 - _chooser_panel.size.y * 0.5, 40.0, H - 40.0 - _chooser_panel.size.y))
+	Sound.play("hold")
+
+
+## Direct Order's question: the die's components as the fight has them, in its order, a tap on one
+## choosing it; the one showing, a dark one and a blank are there, dimmed, and take no tap.
+func _open_entry_chooser(k: int, i: int) -> void:
+	var ms: Skirmish.MechState = sk.mechs[i]
+	var pool := sk.power_choices(k, i)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 22)
+	for at in range(ms.die.faces.size()):
+		var f: Face = ms.die.faces[at]
+		var sf := sk.shown_face(ms, f)
+		var d := DieFaceView.new()
+		d.animate = false
+		d.can_drag = false
+		d.slot = at + 1
+		d.upgrades = Effects.steps_on(ms.unit, f)
+		d.set_face(sf, sk.shown_number_text(ms, sf))
+		var ok := pool.has(at) and sk.can_use_power(k, i, at)
+		d.spent = not ok
+		d.can_tap = ok
+		if ok:
+			d.tapped.connect(choose_power.bind(at))
+		grid.add_child(d)
+	_open_chooser(k, i, Templates.say("hud.power_pick"), grid)
+
+
+## The chooser's answer: the power lands with it.
+func choose_power(choice) -> void:
+	if _chooser_for.is_empty():
+		return
+	var k := int(_chooser_for["slot"])
+	var i := int(_chooser_for["mech"])
+	close_chooser(false)
+	use_power(k, i, choice)
+
+
+## The chooser put away; the power it asked for goes back to its slot unused.
+func close_chooser(set_back: bool = true) -> void:
+	if _chooser == null or not _chooser.visible:
+		return
+	_chooser.visible = false
+	_chooser_for = {}
+	for c in _chooser_box.get_children():
+		_chooser_box.remove_child(c)   # gone now, not at the frame's end: the next question's answers stand alone
+		c.queue_free()
+	if set_back:
+		Sound.play("die_drop")
+		_refresh(false)
 
 
 ## A Swap dropped on its first target (Ryan, 21 October): the crosshair stays pinned on that foe,
@@ -4264,10 +4759,6 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 		return
 	for st in steps:
 		_drain_pending += int(st.get("drain", 0))   # the note stands, its rings closing, until each has landed
-	# The burn is the end of the player's own turn (11 October), and so is what a machine's
-	# Ablating takes (15 November): both land before the phase turns over to the enemy.
-	var own_end: bool = not sk.overheats.is_empty() or not sk.ablations.is_empty()
-	_set_phase("ASSIGN" if own_end else "ENEMY PHASE")
 	_replay_shade.visible = true
 	_replay_shade.move_to_front()
 	if _menu != null:
@@ -4312,8 +4803,6 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	if not sk.overheats.is_empty():
 		tw.tween_callback(_land_overheats)
 		tw.tween_interval(beat)
-	if own_end:
-		tw.tween_callback(_set_phase.bind("ENEMY PHASE"))
 	for k in range(steps.size()):
 		var st: Dictionary = steps[k]
 		var actor = before["views"].get(st["foe"])
@@ -4817,13 +5306,13 @@ func _confirm_yes() -> void:
 		action.call()
 
 
-## The dice a REROLL rolls: every unspent, unlocked die of a machine still standing; with none,
-## the button is dark (the audit's tenth bug, 8 November).
+## The dice a REROLL rolls: every unspent, unlocked die of a machine still standing, never one the
+## commander locked in (Lock In); with none, the button is dark (the audit's tenth bug, 8 November).
 func _reroll_indices() -> Array:
 	var idx: Array = []
 	for i in range(sk.mechs.size()):
 		var ms: Skirmish.MechState = sk.mechs[i]
-		if ms.alive() and not ms.assigned and not locked[i]:
+		if ms.alive() and not ms.assigned and not locked[i] and ms.held_entry < 0:
 			idx.append(i)
 	return idx
 
@@ -4831,6 +5320,7 @@ func _reroll_indices() -> Array:
 func _on_reroll() -> void:
 	if not _pending.is_empty():
 		_cancel_second()   # a reroll takes the waiting die back to the tray first
+	_cancel_power_wait()
 	var idx := _reroll_indices()
 	if not sk.reroll(idx):
 		_refresh()
@@ -4970,6 +5460,7 @@ func _on_undo() -> void:
 		return
 	if not _pending.is_empty():
 		_cancel_second()
+	_cancel_power_wait()
 	_close_pop()
 	_flush_blows()   # whatever of the last spend is still landing lands now, before the fight it struck is taken back
 	sk.undo()
@@ -5002,6 +5493,7 @@ func _on_end_turn() -> void:
 		return
 	if not _pending.is_empty():
 		_cancel_second()
+	_cancel_power_wait()
 	var n := _unspent_count()
 	if n > 0:
 		_ask("%d %s still unspent. End the turn anyway?" % [n, "die is" if n == 1 else "dice are"], _end_turn_now)
@@ -5021,6 +5513,8 @@ func _end_turn_now() -> void:
 		var ms: Skirmish.MechState = sk.mechs[i]
 		if ms.alive() and not ms.assigned and ms.face() != null and ms.face().kind == Face.Kind.BLANK:
 			sk.assign(i, null)
+	if sk.trade_ranks_back():
+		_refresh(false)   # a rank flip's ranks trade back as the turn ends (Feint): the Sprites act from where they stood
 	var before := _before_enemy_turn()
 	var field_before: Array[Foe] = sk.field_foes()
 	# The foes ready to get back up, as they look now: one that falls in the enemy's turn (to its
@@ -5036,11 +5530,12 @@ func _end_turn_now() -> void:
 	var rose_in_turn := _risen_since(returns_before)   # read before the next round's start clears the returns
 	if outcome == Skirmish.Outcome.NONE:
 		_rage_debug()
+		var kept := _held_entries()
 		sk.start_round()
 		_heat_rearm()   # the machines have cooled: one back under three quarters can be warned again
 		for i in range(locked.size()):
-			locked[i] = false
-	_refresh_log()   # the blows type into the log as they play
+			locked[i] = _opened_held(i, kept)   # locked again on the entry it was locked into (Lock In); every other die open to the reroll
+	_refresh_log()   # an open log takes the enemy's turn as it is written
 	_play_enemy_turn(before, func() -> void:
 		if outcome != Skirmish.Outcome.NONE:
 			_show_outcome(outcome)

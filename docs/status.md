@@ -41,14 +41,14 @@ and every command `README.md`. A stale line is replaced, never appended to.
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   here; read the godot-website repository's article sources on GitHub). The next check is due 5
   December; date this line again after each.
-- Tests: 1719 tests, 420,230 checks, green on 4.8-beta4 (4 December, main at `3ecc22cd`). Read
-  the checks' count, never the exit code alone (the runner fails a run whose tests never ran); the
-  one SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in
-  a cloud session (at times past 400 seconds), ten and a half on the desk.
+- Tests: 1756 tests, 420,776 checks, green on 4.8-beta4 (4 December, main with the commander's
+  powers in). Read the checks' count, never the exit code alone (the runner fails a run whose tests
+  never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on purpose. About
+  four minutes in a cloud session (at times past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 51, the run's 41 and the quick run's 24 (`sim/save.gd`). A save
+- Saves: the battle's version is 52, the run's 42 and the quick run's 25 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -65,7 +65,12 @@ play line in the to-do's Ryan list.
   `entry_in_use`, every mark the team lays goes through `Skirmish._lay` (the Ward asked there
   alone), every act of a Sprite's on a Frame through `Skirmish.turned_by`, and the die, the bot and
   the hit share one calculation (`hit_number`, `hit_taken`; `tests/test_pipeline.gd`,
-  `tests/test_lays.gd`). The rules' The skirmish; the bible's section 5.
+  `tests/test_lays.gd`). The commander's powers ride every fight since 3 December (Ryan: "I'd
+  rather have this in play. Go with two slots"): two from the harness's Team page, each on a
+  cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
+  cooldowns and values, his rulings of 4 December the bible's section 8's; no policy spends them,
+  so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
+  sections 5 and 8.
 - **The foes.** A move is a short list of steps (`also`) and so is a fall (`on_death`). An attack
   at one machine picks as the round opens, never overkills, may carry an `aim`, and never moves by
   itself; an Exposed machine (the foes' mark, tier two and up) comes first. `Foe.intends()` is the
@@ -120,19 +125,24 @@ play line in the to-do's Ryan list.
   with every fight on the budget it wins a quarter of second battles at best, a machine short.
   What a battle should leave a squad with is his, by his play of a second battle.
 - **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
-  fight, a saved battle and the quick campaign, and picks a machine's upgrade build. The skirmish
-  screen, the battle screen, the pause menu and its settings are built; the hangar, the mission map
-  and the draft are not. In a fight a foe's intent is a dark plate above it, its lines running to
-  its targets (`ChipLayer`); a status chip is a square tile with its number at its corner; a die is
-  spent by dragging a crosshair from it (`AimLayer`), a double-tap shows it whole at its live
-  numbers, and a hold alone locks. On the map a fight a machine may engage wears heat's red
-  (`Palette.engage`) and the crossed-swords badge (`Hud.engage_badge`); a pack's threat is pips on
-  its chip, a warning triangle a machine it is intended for; a double-tap on a pack or the boss
-  opens its formation (`FormationBox`), on a cache its codex. The round shows the wall's strikes, a
-  glide in on each striker as the gate's gauge falls, and a team wipe as one strike on the gate.
-  The battle screen audit's work (`git show 78a42b5:docs/battle_screen_audit.md`; leftovers the
-  to-do's Engine line) is built, first cuts for his eye. A debug build's settings hold TRIALS and
-  COLOURS (`ColourTuner`).
+  fight, a saved battle and the quick campaign, and picks a machine's upgrade build and, on its
+  Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
+  settings are built; the hangar, the mission map and the draft are not. In a fight a foe's intent
+  is a dark plate above it, its lines running to its targets (`ChipLayer`); a status chip is a
+  square tile with its number at its corner; a die is spent by dragging a crosshair from it
+  (`AimLayer`), a double-tap shows it whole at its live numbers, and a hold alone locks. The
+  console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
+  each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
+  round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
+  first cuts for his eye: the bible's controls and powers' rows, the to-do's line on playing
+  them). On the map a fight a machine may engage wears heat's red (`Palette.engage`) and the
+  crossed-swords badge (`Hud.engage_badge`); a pack's threat is pips on its chip, a warning
+  triangle a machine it is intended for; a double-tap on a pack or the boss opens its formation
+  (`FormationBox`), on a cache its codex. The round shows the wall's strikes, a glide in on each
+  striker as the gate's gauge falls, and a team wipe as one strike on the gate. The battle screen
+  audit's work (`git show 78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine
+  line) is built, first cuts for his eye. A debug build's settings hold TRIALS and COLOURS
+  (`ColourTuner`).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -194,7 +204,7 @@ play line in the to-do's Ryan list.
   `docs/measurements.md`, 3 and 4 December.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
-  prize, the commander layer and the economy's verbs (the bible's sections 8, 10 and 12).
+  prize and the economy's verbs (the bible's sections 8, 10 and 12).
 
 ## Next, in order
 
@@ -238,8 +248,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 8. **The screens**: a prototype hangar, the mission map and the draft, a run he can play.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
-    bosses' open calls); the battery plan's rest; audio; art; the commander layer after a balance
-    baseline; onboarding before a phone leaves the desk.
+    bosses' open calls); the battery plan's rest; audio; art; a policy that spends the commander's
+    powers, so the runner reads them; onboarding before a phone leaves the desk.
 
 ## Pages
 
@@ -252,7 +262,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.727 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.734 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables

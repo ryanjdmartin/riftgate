@@ -72,6 +72,7 @@ const TABLE := {
 	"exposure": ["exposed", "harm"], "pinned": ["pin_brittle", "heat"], "sapped": ["sap", "guard"], "juggernaut": ["juggernaut", "heat"], "seared": ["pin_ablate", "heat"], "destroyed_component": ["crack", "harm"],
 	"corrupted": ["corrupt", "enemy"], "jammed": ["blank", "enemy"],
 	"risen": ["star", "enemy"], "regenerating": ["regenerating", "guard"], "swallowed": ["swallowed", "enemy"],
+	"coolant": ["vent", "guard"],   # the commander's Cold Front (4 December): Heat lost a stack a turn, the vent's mark, with Regenerating's group
 	"appropriated": ["taken", "enemy"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
 	"aloft": ["aloft", "guard"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November), with what keeps a blow off
 	"ability": ["", "plain"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
