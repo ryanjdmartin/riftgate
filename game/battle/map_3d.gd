@@ -21,10 +21,13 @@ const HEX_WORLD := 35.0        # a hex's circumradius in model units: a mech is 
 const CAMERA_DISTANCE := 900.0
 ## A machine's widest extent on the map, in hex widths, by its class by mass (chassis
 ## `size`; Ryan, 5 October: the machines' scale, which had fitted every machine to one width
-## and a flyer a little smaller): a scout car takes most of a hex, a heavy the whole of it as
-## before, an assault machine overflows it, drawn south over north. The flyers' own shrink
-## (21 September: a small craft beside a mech) is the light and medium classes' now.
-const SIZE_FIT := {"light": 0.72, "medium": 0.88, "heavy": 1.05, "assault": 1.2}
+## and a flyer a little smaller): a scout car takes most of a hex and each class above it a
+## step more, an assault machine about the whole of it. The light class is the one Ryan passed;
+## the three above it came down a step each on his word (2 December: "large- and assault-sized
+## chassis sizes need to come down"; 4 December: "Bring the mediums down on the map as well"),
+## from 0.88, 1.05 and 1.2. The flyers' own shrink (21 September: a small craft beside a mech)
+## is the light and medium classes' now.
+const SIZE_FIT := {"light": 0.72, "medium": 0.8, "heavy": 0.88, "assault": 0.96}
 ## The ground keeps its true height under the bleed; the other world's painting sits over
 ## it at ground level, half up and half down (Ryan, 22 September: flawless). The enemy's
 ## marks sit at the base. So nothing on the ground moves once built, and all of it is
@@ -1227,7 +1230,7 @@ static func setoff_turn(angle: float, accel: float) -> float:
 
 
 ## A machine's widest extent on the map, in hex widths, for its class by mass; a class the
-## table does not know is drawn as a heavy, the one width every machine had before.
+## table does not know is drawn as a heavy.
 static func fit_for(size: String) -> float:
 	return float(SIZE_FIT.get(size, SIZE_FIT["heavy"]))
 

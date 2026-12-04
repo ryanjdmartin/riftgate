@@ -41,10 +41,11 @@ and every command `README.md`. A stale line is replaced, never appended to.
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   here; read the godot-website repository's article sources on GitHub). The next check is due 5
   December; date this line again after each.
-- Tests: 1756 tests, 420,776 checks, green on 4.8-beta4 (4 December, main with the commander's
-  powers in). Read the checks' count, never the exit code alone (the runner fails a run whose tests
-  never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on purpose. About
-  four minutes in a cloud session (at times past 400 seconds), ten and a half on the desk.
+- Tests: 1757 tests, 420,853 checks, green on 4.8-beta4 (4 December, main with the commander's
+  powers and the map notes of the day in). Read the checks' count, never the exit code alone (the
+  runner fails a run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own
+  test, raised on purpose. About four minutes in a cloud session (at times past 400 seconds), ten
+  and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
@@ -136,13 +137,18 @@ play line in the to-do's Ryan list.
   round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
   first cuts for his eye: the bible's controls and powers' rows, the to-do's line on playing
   them). On the map a fight a machine may engage wears heat's red (`Palette.engage`) and the
-  crossed-swords badge (`Hud.engage_badge`); a pack's threat is pips on its chip, a warning
-  triangle a machine it is intended for; a double-tap on a pack or the boss opens its formation
-  (`FormationBox`), on a cache its codex. The round shows the wall's strikes, a glide in on each
-  striker as the gate's gauge falls, and a team wipe as one strike on the gate. The battle screen
-  audit's work (`git show 78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine
-  line) is built, first cuts for his eye. A debug build's settings hold TRIALS and COLOURS
-  (`ColourTuner`).
+  crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
+  its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
+  notch), and the warning sits on the picture of a pack striking from where it stands;
+  a double-tap on a pack or the boss opens its formation (`FormationBox`), on a cache its codex.
+  The readout under the map carries a picture at its right (a machine's model turning, its hex, a
+  cache's token or a pack's formation), a pack's lines in his layout; the machines stand on the
+  map by class (`Map3D.SIZE_FIT`), the boss's picture smaller (`BattleMapView.BOSS_SPRITE_H`).
+  The round shows the wall's strikes, a glide in on each striker as the gate's gauge falls, and a
+  team wipe as one strike on the gate. The battle screen audit's work (`git show
+  78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine line) is built, and his
+  notes of 4 December on the map; first cuts for his eye, the to-do's judge line. A debug build's
+  settings hold TRIALS and COLOURS (`ColourTuner`).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -262,7 +268,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.734 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.735 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables

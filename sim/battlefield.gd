@@ -673,7 +673,8 @@ static func distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 ## its patrol of 22 September, a hex a turn within two of the rift, went on 10 November: Ryan, "I
 ## feel like the boss no longer should patrol"). A hunter heads for the nearest hex it
 ## can reach that puts its prey within the engage range, or as near as it gets; one whose prey
-## fell this round holds its ground. A pusher heads for its wall segment on the gate's apron row. It walks as far as its move goes, through every
+## fell this round holds its ground. A pusher heads for its wall segment on the gate's apron row, or
+## for a stretch it can strike this turn when its own lies further off. It walks as far as its move goes, through every
 ## other unit (10 November), never ending on another unit's hex. A pusher with no way to the gate
 ## waits, and the map says so.
 func _walk(sq: Unit, blocked: Dictionary, steps: Variant = null) -> Walk:
@@ -702,20 +703,25 @@ func _walk(sq: Unit, blocked: Dictionary, steps: Variant = null) -> Walk:
 	elif not on_apron(sq, sq.pos) and sq.goal_col >= 0:
 		# A pusher walks to its wall segment (the long wall brief 3.3): the apron hex in its goal
 		# column when it is land and reachable, else the reachable land apron hex nearest that
-		# column, ties toward the gate's column, then the nearer walk.
-		var gate_col := Hex.axial_to_offset(map.gate).x
-		var best := Vector3i(1 << 30, 0, 0)
-		for h in dist.keys():
-			var hx: Vector2i = h
-			if not on_apron(sq, hx) or not _landable(sq, hx, blocked) or not _land(hx):
-				continue
-			var col := Hex.axial_to_offset(hx).x
-			var key := Vector3i(absi(col - sq.goal_col), absi(col - gate_col), int(dist[hx]))
-			if key.x < best.x or (key.x == best.x and (key.y < best.y or (key.y == best.y and key.z < best.z))):
-				best = key
-				goal = hx
-		if best.x == 1 << 30:
+		# column, ties toward the gate's column, then the nearer walk. Where that hex lies past
+		# this turn's walk and another it can land on lies inside it, it takes the one of those
+		# nearest its column instead (Ryan, 2 December: "re-route to the one closest to its
+		# original target, re-evaluating at the start of each foe phase"; 4 December, of a pack
+		# "standing in front of a line of mechs ... going the long way round right now, when
+		# there's a different wall it could reach this turn"). Read afresh whenever the walks are
+		# planned; its segment stays its own.
+		goal = _apron_goal(sq, dist, blocked)
+		if goal == NO_HEX:
+			goal = sq.pos
 			w.waits = true
+		else:
+			var now := _walk_search(sq, blocked, sq.movespeed)
+			if not (now[0] as Dictionary).has(goal):
+				var near := _apron_goal(sq, now[0], blocked)
+				if near != NO_HEX:
+					goal = near
+					dist = now[0]
+					prev = now[1]
 	elif not on_apron(sq, sq.pos):
 		# No segment (a pack made by hand, a hunter left without prey): the nearest apron hex.
 		var best := 1 << 30
@@ -749,6 +755,24 @@ func _walk(sq: Unit, blocked: Dictionary, steps: Variant = null) -> Walk:
 	if catches_at(sq, w.end, prey):
 		w.catches = prey.id
 	return w
+
+
+## Of the hexes a search reached (`dist`), the land hex of the apron a pusher may stop on that lies
+## nearest its segment's column, ties toward the gate's column, then the nearer walk; NO_HEX for none.
+func _apron_goal(sq: Unit, dist: Dictionary, blocked: Dictionary) -> Vector2i:
+	var gate_col := Hex.axial_to_offset(map.gate).x
+	var goal := NO_HEX
+	var best := Vector3i(1 << 30, 0, 0)
+	for h in dist.keys():
+		var hx: Vector2i = h
+		if not on_apron(sq, hx) or not _landable(sq, hx, blocked) or not _land(hx):
+			continue
+		var col := Hex.axial_to_offset(hx).x
+		var key := Vector3i(absi(col - sq.goal_col), absi(col - gate_col), int(dist[hx]))
+		if key.x < best.x or (key.x == best.x and (key.y < best.y or (key.y == best.y and key.z < best.z))):
+			best = key
+			goal = hx
+	return goal
 
 
 ## The hex a shortest way reaches `c` from, the one nearest the rift of those that serve: read

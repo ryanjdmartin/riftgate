@@ -2120,12 +2120,14 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating at its picture's corner, a chip of pips, a pip (a warning
-  triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
+  and every pack's threat rating over its picture's top right, bare chevrons with no box, a
+  chevron pointing down a machine it is intended for, stacked as a rank's are, an elite's one
+  larger chevron of its own with a gem in its notch, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
   hunter's. Every walk's end hex is lit, tinted under the enemy's two-colour border, a deep violet line
   with the light violet's dashes crawling round it, tapped or not; where the pack attacks from that hex this turn (a pusher striking the wall, a
-  hunter catching its prey), the warning stands on it, as the plan stands, and no tag says so;
+  hunter catching its prey), the warning stands on it, as the plan stands, or centred on the
+  pack's picture where it attacks from where it stands, and no tag says so;
   a pusher with nowhere beside the wall to land that turn stays where it is under a BLOCKED tag. A tapped pack
   shows its whole way as the field stands, past this turn's walk to its goal, dashed, each later
   turn's stop numbered, and the thing it comes for under a crawling border with the attack mark
@@ -2184,15 +2186,19 @@ a stat.
   breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
 - **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
-  it in the strip under the map, a small picture of the hex at its title (its ground in the
-  map's colour, what stands on it over it, a wreck's picture dimmed, a cache's chest), as the fight's holds read: a machine's hull as a gauge (its
+  it in the strip under the map, as the fight's holds read, with a picture at its right and the
+  lines beside it narrowed to clear it: the hex it is about (its ground in the map's colour, a
+  wreck's machine over it dimmed, a cache's token with its tier's chest over it as the map stands
+  them), a machine's model turning as the codex's does, or a pack's formation in the map's tokens,
+  the back rank over the front. A machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
-  threat rating first ("A fight for three"), then its members (each foe type and its count),
-  move, what it is doing, and when its whole way gets there as the field stands
-  (at the wall, or catching what it comes for, this turn or in so many), and SEALED on the boss
-  while its seal holds; the ground by
-  its name (a wall by what it is): who crosses it, who wades it and who cannot, and whether
-  packs enter it; a wreck by the machine it was, and that it holds the hex. A refused order
+  threat rating as its chevrons beside its name, then its move, what it strikes the wall for and the
+  wall as its target (a hunter: the machine it comes for, unless it has none and walks for the
+  wall), and when its whole way gets there as the field stands (at the wall, or catching what it
+  comes for, this turn or in so many); the boss's name with its chevrons and its seal while it
+  holds, no line saying its size or a pack's (its formation shows it); the ground by its name (a wall by what it is): what a hex of it costs each way of
+  moving and the packs, a line a cost, and who cannot enter it; a wreck by the machine it was,
+  and that it holds the hex. A refused order
   says what stopped it as a flash over the pack tapped: red words in a red outline with no
   fill, briefly, then gone; the readout shows information and never a refusal.
 - **Orders**: ENGAGE opens one fight at a time: the first order's pack and every machine ordered
@@ -2238,9 +2244,12 @@ a stat.
   walk to every land hex of the row before the wall, in turns (its move a turn, water waded,
   the ground alone: who stands where by then is unknown, a wreck's hex aside), and draws among
   the columns it reaches in the fewest, by the same crowding. It walks to the land hex of the
-  row before the wall nearest its column, a tie toward the gate's column, and comes down onto
-  its stretch across the field, never along the wall past stretches it could strike; a pack
-  with no segment (a hunter left without prey) walks to the nearest. A pusher ending its walk
+  row before the wall nearest its column that it may stop on, a tie toward the gate's column, and
+  comes down onto its stretch across the field, never along the wall past stretches it could
+  strike. Where that hex lies past this turn's walk and another it may stop on lies inside it, it
+  walks to the one of those nearest its column instead and strikes from there, read afresh every
+  enemy turn, its segment kept; so a line of machines before its stretch never sends it the long
+  way round. A pack with no segment (a hunter left without prey) walks to the nearest. A pusher ending its walk
   beside any hex of the gate or the wall strikes the gate's bar for its threat rating's worth,
   5 a pip (a pack for one machine 5, a pack for three 15, an elite 20), every enemy turn,
   whatever its head count. A pack a fight has worn strikes

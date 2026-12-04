@@ -765,6 +765,29 @@ func _apply_battle_pose() -> void:
 			var fsq: Unit = b.field.packs()[0]
 			s._map.scroll_to_unit(fsq)
 			s._on_hex_tapped(fsq.pos)
+		"wallpack":
+			# A pack set beside the wall, striking it from where it stands: its pips over its
+			# picture and the warning over them (4 December); the map looks at it.
+			var wsq: Unit = b.field.packs()[0]
+			for hh in b.field.apron_hexes().keys():
+				if b.field.can_stand(wsq, hh) and BattleMap.is_land_terrain(b.field.map.terrain_of(hh)):
+					wsq.pos = hh
+					break
+			s._refresh()
+			s._map.scroll_to_unit(wsq)
+		"bosstap":
+			# The boss tapped with nothing in hand: its readout, and no hex marked as its target
+			# (Ryan, 4 December: "Tapping the boss shows an attack hex").
+			s._on_hex_tapped(b.boss.pos)
+			s._map.scroll_to_unit(b.boss)
+		"cachetap":
+			# The first cache nothing stands on, tapped with nothing in hand: its readout, its chest
+			# in the hex at the readout's right (4 December: "The hex preview in the info panel can
+			# be much bigger").
+			for c in b.field.caches:
+				if b.field.unit_at(c["pos"]) == null:
+					s._on_hex_tapped(c["pos"])
+					break
 		"onprops":
 			# The first machine set down on the nearest hex with props (ruins, city, rough):
 			# the props there hide under it.
