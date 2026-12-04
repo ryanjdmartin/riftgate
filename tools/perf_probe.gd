@@ -14,8 +14,9 @@ extends SceneTree
 ## also gives the 3D views' own draw calls: the map's world and its machines' layer, or each
 ## machine's view that renders (a portrait renders only to take its still). The machines are
 ## welded at load; RIFTGATE_WELD=off counts them as authored. Needs a window; run without vsync
-## so the frame time is the work, not the refresh, and on the phone's renderer.
-##   godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd [-- skirmish]
+## so the frame time is the work, not the refresh, and on the phone's renderer, silent, its output
+## to a file (a pipe from Git Bash stalls the frames it prints in: the README's Running).
+##   godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd [-- skirmish] > probe.log
 
 const WARMUP := 1.0   # seconds a pose settles before it is measured
 const RUN := 180

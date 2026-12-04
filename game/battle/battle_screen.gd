@@ -506,13 +506,21 @@ func _process(delta: float) -> void:
 		_refresh()
 
 
-func _refresh() -> void:
+## The screen read off the battle again. `replan` false for a tap that moved nothing (a machine
+## taken in hand or let go with nothing planned, a hex asked about): the packs' walks stand as they
+## were planned, unless anything they are read from has changed since (_walks_from).
+func _refresh(replan: bool = true) -> void:
 	var f := battle.field
 	var planning := battle.state == Battle.State.PLAN
 	var playing := _map.is_blocking()   # a machine's own move plays under the player's hands (BattleMapView.is_blocking)
 	_top.queue_redraw()   # the gate, the rift's spawn and the Fractures, read off the battle
-	# Every pack's walk on the enemy's turn, from where the machines stand now.
-	_map.walks = f.plan_walks() if planning and not playing else {}
+	# Every pack's walk on the enemy's turn, from where the machines stand now. Planned again for
+	# every tap, they held the frame a machine was taken in hand or let go in for about 40 ms on the
+	# desk (4 December), likely most of the Pixel's 115.
+	var from := _walks_from() if planning and not playing else []
+	if replan or from.is_empty() or from != _walks_planned_from:
+		_map.walks = f.plan_walks() if not from.is_empty() else {}
+		_walks_planned_from = from
 	_map.forced = battle.forced if planning else []
 	_map.orders = battle.orders if planning else {}
 	# The plan as it stands; while it plays the map keeps where it has each machine.
@@ -552,6 +560,19 @@ func _refresh() -> void:
 		_queue_pulse = false
 	_resolve_btn.set_pulse(planning and not playing and held == null and (battle.nothing_left() or _queue_pulse))   # every machine done, or back from a fight with more waiting: the button is next
 	_clear_btn.set_enabled(planning and not playing and battle.can_undo())
+
+
+var _walks_planned_from: Array = []   # what the map's walks were planned from (_walks_from); empty while none are shown
+
+## What the packs' walks are read from, as far as anything between two taps could have moved it:
+## the turn, the undo, the wrecks and caches, and where every unit stands, how hurt, how it walks
+## and what it hunts. A tap that moves nothing changes none of it; the rest replan regardless.
+func _walks_from() -> Array:
+	var f := battle.field
+	var out: Array = [battle.state, f.phase, battle.history.size(), f.wrecks.size(), f.caches.size()]
+	for u in f.units:
+		out.append_array([u.id, u.pos, u.hull, u.behaviour, u.prey, u.goal_col, u.base.get("move", 0)])
+	return out
 
 
 func _refresh_log() -> void:
@@ -666,7 +687,7 @@ func _on_hex_tapped(h: Vector2i) -> void:
 	if was_inspected:
 		_select(null)
 		Sound.play("ui_back", MAP_TAP_DB)
-		_refresh()
+		_refresh(false)
 		return
 	if u != null and u.is_player() and not u.is_static():
 		_select(u)
@@ -691,7 +712,7 @@ func _on_hex_tapped(h: Vector2i) -> void:
 		lines.append_array(ground_lines(battle.field.map.terrain[h], battle.field.map.ground_id(h)))
 		_show_details(_with_hex(lines, h))
 		Sound.play("map_select", MAP_TAP_DB)
-	_refresh()
+	_refresh(false)   # nothing in hand, so nothing moved
 
 
 ## A tap with a machine in hand (_on_hex_tapped).
@@ -723,11 +744,11 @@ func _tap_in_hand(sel: Unit, h: Vector2i, u: Unit) -> void:
 	if u != null and u != sel and u.is_player() and not u.is_static():
 		# Another machine: the plan in hand is cancelled and that one comes into hand (Ryan, 22
 		# November, asked: "Cancel it, select new").
-		battle.cancel(sel)
+		var had := battle.cancel(sel)
 		_select(u)
 		_on_unit_held(u)
 		Sound.play("map_select", MAP_TAP_DB)
-		_refresh()
+		_refresh(had)
 		_autosave()
 		return
 	_let_go(sel)
@@ -740,7 +761,7 @@ func _let_go(sel: Unit) -> void:
 	var had := battle.cancel(sel)
 	_select(null)
 	Sound.play("ui_back", MAP_TAP_DB)
-	_refresh()
+	_refresh(had)   # with nothing planned, nothing moved
 	if had:
 		_autosave()
 

@@ -214,6 +214,11 @@ its own folder, so it still finds its `._sc_`. A new build is linked with
 the engine, never its `_console` wrapper (the alarm would stop the wrapper and leave the engine
 running); a plain `ln -s` there makes a copy, which finds no `._sc_`.
 
+A windowed run on the desk (the frame probe, the screenshots, a timing script) plays the game's
+sound: `--audio-driver Dummy` keeps it silent (Ryan, 4 December), and a headless run is silent
+already. A timing run writes to a file, read once it ends: from Git Bash, a Windows program
+writing into a pipe stalls each frame it prints in, by 20 ms and more on the desk.
+
 ```sh
 # first run, and after adding PNGs or a class_name: the import and the script class cache
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
@@ -474,8 +479,8 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 godot --path . --rendering-method gl_compatibility -s tools/die_sheet.gd -- build/die_sheet.png   # the die's iconography on one sheet, at the phone's density (a second argument sets another)
 perl -e 'alarm 120; exec @ARGV' godot --headless --path . -s tools/backdrop_shot.gd -- build/backdrops 540 330 86   # the skirmish's backdrops, every domain on every ground (size and horizon in art pixels)
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/tileset_shot.gd -- tilesets.png [frame]   # every domain's tileset side by side with a joined range of each look of wall, in the view RIFTGATE_MAP_VIEW names
-godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom, panned, a machine in hand, let go, the squad past the edge with its tags up and a fight open over it, each split by the frame log (PerfLog) with its pose's longest settling frame, after the screen's opening time
-godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
+godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom, panned, a machine in hand, let go, the squad past the edge with its tags up and a fight open over it, each split by the frame log (PerfLog) with its pose's longest settling frame, after the screen's opening time
+godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
 ```
 
 ### Switches

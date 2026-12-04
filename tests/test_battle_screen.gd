@@ -95,6 +95,40 @@ func test_a_tap_selects_and_a_lit_hex_plans_the_move() -> void:
 	s.free()
 
 
+## A tap that moves nothing keeps every pack's walk as it was planned (4 December: planning them
+## all again held the frame of every tap); a waypoint laid plans them again.
+func test_a_tap_that_moves_nothing_keeps_the_packs_walks() -> void:
+	var s := _screen()
+	var m: Unit = s.battle.mechs()[0]
+	var walks: Dictionary = s._map.walks
+	s._on_hex_tapped(m.pos)
+	assert_eq(s._map.selected, m, "taken in hand")
+	assert_true(is_same(s._map.walks, walks), "its walks kept as they were planned")
+	s._on_hex_tapped(m.pos)
+	assert_eq(s._map.selected, null, "let go with nothing planned")
+	assert_true(is_same(s._map.walks, walks), "kept as it is let go")
+	s._on_hex_tapped(m.pos)
+	s._on_hex_tapped(s._map.destinations.keys()[0])
+	assert_false(is_same(s._map.walks, walks), "a waypoint laid: planned again")
+	s.free()
+
+
+## Anything changed between two taps (a pack moved, as a fight or the enemy's turn moves one) plans
+## the walks again at the next tap, though the tap itself moves nothing.
+func test_a_field_changed_between_taps_plans_the_walks_again() -> void:
+	var s := _screen()
+	var m: Unit = s.battle.mechs()[0]
+	var walks: Dictionary = s._map.walks
+	var sq: Unit = s.battle.field.packs()[0]
+	_engage(s.battle, sq, m)
+	s._on_hex_tapped(m.pos)
+	assert_false(is_same(s._map.walks, walks), "a pack moved since: planned again")
+	var fresh := s.battle.field.plan_walks()
+	for id in fresh.keys():
+		assert_eq((s._map.walks[id] as Battlefield.Walk).end, (fresh[id] as Battlefield.Walk).end, "each walk as the field stands")
+	s.free()
+
+
 ## Waypoints (Ryan, 22 November): each tap on a lit hex lays one and draws the reach again from it;
 ## a tap on an earlier one cuts back to it; a tap on the machine cancels the plan, its steps off
 ## the undo; a tap on another machine cancels it and takes that one.

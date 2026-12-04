@@ -13942,7 +13942,8 @@ the ceiling, and a screen at the ceiling hides any saving under it.
   portraits built in one frame as it looks. Neither is the pass's. Candidates: build them as the
   battle opens (nothing on screen changes), and draw them less often or hold them still (a change
   in the look, Ryan's call). Taking a machine in hand stalled a frame about 115 ms in both builds
-  as well: the readout's own, as the desk shows (the portraits' entry below).
+  as well: every pack's walk planned again at the tap (the desk's entry of 4 December; the
+  portraits' entry below first put it on the readout).
 - A machine in hand and a pan are still under the ceiling: 19.8 and 21.7 ms after. In hand the
   views' rendering ran about 9.3 ms against the still map's 7.4 (the readout's portrait 1.3 of
   it) and the map's draw 5.3 against 4.4. The before's panning is 167 frames, under three
@@ -14014,9 +14015,10 @@ opening (after), run before, after, before, after.
 - A made portrait nothing draws costs about 0.03 ms a frame, its rig ticking (six held undrawn,
   0.16 to 0.19 ms a frame between them); made ahead, each holds still until first shown, so the
   still map pays nothing for them.
-- Taking a machine in hand still stalls a frame for about 98 ms, and letting it go for 85 to 90:
-  the readout's own build and teardown, not its picture (the phone's 115 ms as a machine went into
-  hand, in both builds, is this).
+- Taking a machine in hand still stalls a frame for about 98 ms, and letting it go for 85 to 90,
+  not for its picture (the phone's 115 ms as a machine went into hand, in both builds, is this).
+  Read here as the readout's own build and teardown, it was every pack's walk planned again at
+  each tap (4 December's entry on the walks).
 - With the squad past the edge their three portraits render every frame (1.2 ms on the desk, 4 to
   5 on the phone): what the portraits still cost.
 
@@ -14055,11 +14057,47 @@ against the stills, run live, stills, live, stills.
   same three cost 4.1 to 5.0 ms and the readout's portrait in hand 1.2 to 1.4 (the Pixel's entry
   above); the stills are yet to be run there.
 - A machine in hand no longer renders its readout's picture (about 150 draw calls, 0.5 to 0.7 ms
-  of the render here). The stall as it goes into hand is the readout's own and stays: 80 to 83 ms
-  in all four runs.
+  of the render here). The stall as it goes into hand stays: 80 to 83 ms in all four
+  runs (every pack's walk planned again at the tap: the next entry).
 - The look at frame 30 is unchanged: the battle's opening, a machine selected (its readout's
   picture) and the rift's end with the squad's tags up (`tools/screenshot.gd`'s north pose), shot
   live and as stills, differ only in the music strip, which differs between any two runs.
 - The opening is the same either way, the stills rendering as many frames at it as the live
   portraits did. This desk opened a battle in about 2.8 s today against 2.4 s on 3 December, in
   both alike.
+
+## 4 December: a tap that moves nothing keeps the packs' walks, on the desk, by the frame probe and a tap timer
+
+The stall as a machine goes into hand or is let go (98 and 85 to 90 ms on the desk, 115 on the
+Pixel, the entries of 3 December) was every pack's walk planned again at the tap: the screen's
+refresh plans them all (`Battlefield.plan_walks`, nearly all of a refresh's 38 to 44 ms here), and a
+tap that only takes a machine in hand, lets one go with nothing planned or asks about a hex moves
+nothing they are read from. Those taps now keep the walks (`BattleScreen._refresh(false)`); every
+other refresh plans them again, and any tap does after anything they are read from has changed
+(`BattleScreen._walks_from`). Nothing on screen changes.
+
+The screen's own tap (`_on_hex_tapped`) timed in a scratch script, the first machine taken in hand
+and let go three times a run, and `tools/perf_probe.gd` as above, every tap replanning against
+the walks kept, run replanning, kept, replanning, kept, muted, each run's output to a file.
+
+| Reading | Replanning | Kept |
+|---|---|---|
+| Taken in hand, the tap | 42 to 50 ms | 3.2 to 5.1 ms (12.5 and 13.0 the first) |
+| Let go, the tap | 39 to 51 ms | 0.5 to 2.7 ms |
+| The tap's frame, past the tap | 20 to 27 ms | 21 to 30 ms |
+| The first machine in hand, the probe's longest frame | 80 and 77 ms | 40 and 40 ms |
+| Let go, the probe's longest frame | 68 and 67 ms | 30 and 31 ms |
+| The opening | 2,636 and 2,699 ms | 2,627 and 2,621 ms |
+
+- What is left of the first tap in hand is the readout's first build (about 7 ms) and a frame's
+  own draw and render; a later one costs about 3 ms past its frame. The probe's longest frame also
+  holds its report of the pose before, 4 to 8 ms.
+- The second machine in hand moves no hex (the probe zooms on it), and its frame is the same in
+  both: 28 to 30 ms.
+- Two traps for a timing run on the desk, met on the way: a probe run's output piped through
+  `grep` from Git Bash stalled each frame it printed in, putting 50 to 60 ms on the first frame of
+  every pose, a zoom's and a pan's alike, against 18 to 41 ms written to a file (this entry's runs
+  and the stills' above were written to files); and `--audio-driver Dummy` changes none of it (a run with the
+  master bus muted instead stalled the same).
+- The Pixel's share of its 115 ms is not measured; on the desk the tap was about 45 ms of the 98,
+  the walks about 40 of that.
