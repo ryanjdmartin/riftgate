@@ -172,7 +172,7 @@ No hit is Targeted. | implemented |
 | **Volatile Gas** | Resolve: Each Sprite hit gains {N} Volatile Gas per hit. | implemented, out of the keywords list |
 | **Chain** | Resolve: All Sprites with Shocked lose {N} HP. | implemented |
 | **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component.
-Then, the Rapid component goes dark for the rest of the round. | implemented |
+The Rapid component goes dark for the rest of the round. | implemented |
 | **Instant** | Resolve: Reroll the die for free.
 The die may land on the Instant component again. | implemented |
 | **Jammed** | Resolve: The component shown by each Frame hit gains Jammed. | implemented, listed with Jammed |
@@ -344,22 +344,18 @@ Turn Start: Remove Ward. | implemented |
 | **Burrowed** | +1 Armour.
 Fixed: Inertia Drill
 Turn Start: Remove Broken, Overheated, Jammed and Corrupted.
-Then, gain 3 Shield and 5 Momentum.
-Then, lose 6 Heat.
+Then, gain 3 Shield and 5 Momentum, and lose 6 Heat.
 Inertia Drill Gains:
   Resolve: Remove Burrowed. | implemented, out of the keywords list |
 | **Applied Momentum** | Turn Start: Gain 1 Brittle and Pinned.
-Then, take a hit for 1 damage.
-Then, drain 5 Momentum from the Mole.
+Then, take a hit for 1 damage and the Mole loses 5 Momentum.
 Then, if the Mole has 0 Momentum, Applied Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords list |
 | **Frozen Momentum** | Turn Start: Gain 2 Brittle, 1 Cryo, Pinned and Frozen.
-Then, take a hit for 1 damage.
-Then, drain 5 Momentum from the Mole.
+Then, take a hit for 1 damage and the Mole loses 5 Momentum.
 Then, if the Mole has 0 Momentum, Frozen Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords list |
-| **Heated Momentum** | Turn Start: Gain 1 Brittle, 2 Ablate, Pinned and Seared.
-Then, drain 5 Momentum from the Mole.
+| **Heated Momentum** | Turn Start: Gain 1 Brittle, 2 Ablate, Pinned and Seared, and the Mole loses 5 Momentum.
 Then, if the Mole has 0 Momentum, Heated Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords list |
 | **Frozen** | Hit By Weapon: If Cryo would be removed, prevent it and reduce Numbed by 1, then remove Frozen. | implemented, out of the keywords list |
@@ -475,7 +471,8 @@ Each opens as far from the rift and the other tears as the row allows.
 At a peak, every tear open before it sends 2 packs to the wall near it.
 A tear opens a peak before it first sends, so where the next flood comes from is known an interval ahead.
 Tears never close. | implemented |
-| **Seam** | The flattening's edge: a circle about the rift, four hexes out as a battle opens and half a hex wider every round, stopping at the foot of the wall. It is a picture alone: no rule reads the ground inside it, and a tear opens wherever its own row has room. | implemented |
+| **Seam** | The flattening's edge: a circle about the rift, four hexes out as a battle opens and half a hex wider every round, stopping at the foot of the wall.
+It is a picture alone: no rule reads the ground inside it, and a tear opens wherever its own row has room. | implemented |
 
 ## Terrain
 
@@ -526,52 +523,75 @@ Not on the field yet. | planned |
 
 | Term | Codex | Status |
 |---|---|---|
-| **On attack** | Passive trigger. Fires on every attack, after its number is read.
+| **On attack** | Passive trigger.
+Fires on every attack, after its number is read.
 Effects: multiply or add damage or Heat, multiply the printed number alone before any Buff (the Kite's double, on a Sprite at Max HP), or set a minimum damage. | implemented |
-| **On struck** | Passive trigger. Fires as a Sprite's hit lands on this Frame, once per hit, whatever the hit dealt.
+| **On struck** | Passive trigger.
+Fires as a Sprite's hit lands on this Frame, once per hit, whatever the hit dealt.
 Effects: gain Heat, or the attacker gains a status.
 A hit that wrecks this Frame sets off nothing. | implemented |
-| **On shield gain** | Passive trigger. Fires when this Frame gains Shield from any source, with the amount gained.
+| **On shield gain** | Passive trigger.
+Fires when this Frame gains Shield from any source, with the amount gained.
 Effects: take Heat off or grant a status, never add more Shield. | implemented |
-| **On shielding an ally** | Passive trigger. Fires when this Frame uses a component that gives Shield on another Frame, with the Shield given.
+| **On shielding an ally** | Passive trigger.
+Fires when this Frame uses a component that gives Shield on another Frame, with the Shield given.
 Effects: take Heat off that Frame or grant it a status, never add more Shield.
 It never fires for Shield this Frame gives itself. | implemented |
-| **On buffing an ally** | Passive trigger. Fires when this Frame uses Equipment on another Frame, once per Frame it lands on, whatever the Equipment did.
+| **On buffing an ally** | Passive trigger.
+Fires when this Frame uses Equipment on another Frame, once per Frame it lands on, whatever the Equipment did.
 Effects: move some of that Frame's Heat onto this Frame.
 It never fires for Equipment this Frame uses on itself. | implemented |
-| **On heat gain** | Passive trigger. Fires when this Frame gains Heat, with the amount.
+| **On heat gain** | Passive trigger.
+Fires when this Frame gains Heat, with the amount.
 Effects: add Shield or grant a status, never add Heat. | implemented |
-| **On skirmish start** | Passive trigger. Fires once as the skirmish starts, before the first roll.
+| **On skirmish start** | Passive trigger.
+Fires once as the skirmish starts, before the first roll.
 Effects: add Shield, take Heat off, or grant a status. | implemented |
-| **On foe status** | Passive trigger. Fires when any Sprite gains a Debuff other than Paradox or Suppressed, whoever laid it: once per Debuff a use lays on a Sprite, however many hits or stacks.
+| **On foe status** | Passive trigger.
+Fires when any Sprite gains a Debuff other than Paradox or Suppressed, whoever laid it: once per Debuff a use lays on a Sprite, however many hits or stacks.
 Numbed is a Buff, so it never fires it.
 Effects: paradox (the Sprite gains 1 Paradox: at the count it gains Suppressed, then its Paradox is removed). | implemented |
-| **On applying stacks** | Passive trigger. Fires when this Frame lays stacks of a status on any unit: a Sprite's Ablate (from Ablate or Primed), a Buff on another Frame or on itself, its own Empowered from a kill.
+| **On applying stacks** | Passive trigger.
+Fires when this Frame lays stacks of a status on any unit: a Sprite's Ablate (from Ablate or Primed), a Buff on another Frame or on itself, its own Empowered from a kill.
 Effects: add_stacks (more stacks, flat or per so much Heat this Frame carries).
 Never for Numbed, which is exempt from every interaction. | implemented |
-| **On hull damage** | Passive trigger. Fires when this Frame loses Hull: to a hit, to damage it suffers, or to Overheated. | implemented |
-| **On a blow blocked** | Passive trigger. Fires once per hit of this Frame's Weapons that a living Sprite's Armour or Barrier takes whole, counting each Sprite an area reaches and each of the Weapon's hits. | implemented |
-| **Turn Start** | Passive trigger. Fires as this Frame's turn starts, after a Reboot's recovery and before its die rolls. | implemented |
-| **On a kill** | Passive trigger. Fires once after an attack of this Frame's that killed, however many Sprites it defeated, Chain and spillover included.
+| **On hull damage** | Passive trigger.
+Fires when this Frame loses Hull: to a hit, to damage it suffers, or to Overheated. | implemented |
+| **On a blow blocked** | Passive trigger.
+Fires once per hit of this Frame's Weapons that a living Sprite's Armour or Barrier takes whole, counting each Sprite an area reaches and each of the Weapon's hits. | implemented |
+| **Turn Start** | Passive trigger.
+Fires as this Frame's turn starts, after a Reboot's recovery and before its die rolls. | implemented |
+| **On a kill** | Passive trigger.
+Fires once after an attack of this Frame's that killed, however many Sprites it defeated, Chain and spillover included.
 Effects: a status, Shield (the Kite's, restored to max) or cooling. | implemented |
-| **At the end of a round it killed in** | Passive trigger. Fires at Round End, after the Sprites' turn, for a Frame whose own attack killed that round.
+| **At the end of a round it killed in** | Passive trigger.
+Fires at Round End, after the Sprites' turn, for a Frame whose own attack killed that round.
 Once, however many Sprites were defeated and however many attacks defeated them (the Ammit's flare). | implemented |
-| **On a foe killed** | Passive trigger. Fires as a death check counts a kill in this Frame's skirmish, whoever or whatever made it: another Frame's hit, an Ablate tick and a Mine's blast among them.
+| **On a foe killed** | Passive trigger.
+Fires as a death check counts a kill in this Frame's skirmish, whoever or whatever made it: another Frame's hit, an Ablate tick and a Mine's blast among them.
 Effects: a status, once per Sprite defeated (the Ammit's Essence), or Shield like any (the Buzzard's). | implemented |
-| **On damaging a foe** | Passive trigger. Fires after a use of this Frame's Weapons that took HP off a Sprite, however many Sprites it damaged.
+| **On damaging a foe** | Passive trigger.
+Fires after a use of this Frame's Weapons that took HP off a Sprite, however many Sprites it damaged.
 Effects: a status, Shield or cooling.
 An effect may fire once per round only (the Skua's Ricochet). | implemented |
-| **On use** | Passive trigger. Fires once after every use of this Frame's components, every hit done (Resolve), whatever the component.
+| **On use** | Passive trigger.
+Fires once after every use of this Frame's components, every hit done (Resolve), whatever the component.
 Effects: a status on this Frame (the Cassowary's Deadeye II, a Sustained Recoil).
 A die that comes up blank is no use and fires nothing. | implemented |
-| **Roll** | Passive trigger. Fires each time this Frame's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and another Frame's piece that rolls it. | implemented |
-| **Gaining Juggernaut** | Passive trigger. Fires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither. | implemented |
-| **Swapping Carriages** | Passive trigger. Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active. | implemented |
-| **Buffed** | Passive trigger. Fires each time this Frame gains a Buff, whatever lays it: another Frame's Equipment, a grant over the squad, its own Equipment on itself, a module's or a passive's grant.
+| **Roll** | Passive trigger.
+Fires each time this Frame's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and another Frame's piece that rolls it. | implemented |
+| **Gaining Juggernaut** | Passive trigger.
+Fires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither. | implemented |
+| **Swapping Carriages** | Passive trigger.
+Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active. | implemented |
+| **Buffed** | Passive trigger.
+Fires each time this Frame gains a Buff, whatever lays it: another Frame's Equipment, a grant over the squad, its own Equipment on itself, a module's or a passive's grant.
 Once per grant, whatever its stacks. | implemented |
-| **On injury** | Passive trigger. Fires when a hit would destroy a component (a Sprite's Destroy, once any Hull damage is dealt).
+| **On injury** | Passive trigger.
+Fires when a hit would destroy a component (a Sprite's Destroy, once any Hull damage is dealt).
 Effects: no_destroy (the component holds instead of being destroyed). | implemented |
-| **Always on** | Passive trigger. Its effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.
+| **Always on** | Passive trigger.
+Its effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.
 add_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.
 add_damage_taken and multiply_damage_taken: on every incoming hit.
 set_reach: on a component, Direct or Indirect while a condition holds.
@@ -597,7 +617,9 @@ A rift's tier is locked as the rift opens.
 It sets the kind of battle: who comes, the sizes of its compositions, the Fractures to the Rupture, how many elites and which, the boss's numbers and escort.
 The Convergence's tier rises by 1 every 4 Convergence.
 A rift keeps the tier it opened at, so an old rift never hardens by waiting. | implemented |
-| **Ramp** | The soft scaling under the tier, never shown: the Convergence as it stands when a battle starts sets how many compositions stand on the field at the start and which of the tier's variants are dealt, how fast Rift Pressure fills, how many tears open at a peak and how far each peak's open toward the wall. It scales no pack. It rises with the run, the same for every open front, and never resets. | implemented |
+| **Ramp** | The soft scaling under the tier, never shown: the Convergence as it stands when a battle starts sets how many compositions stand on the field at the start and which of the tier's variants are dealt, how fast Rift Pressure fills, how many tears open at a peak and how far each peak's open toward the wall.
+It scales no pack.
+It rises with the run, the same for every open front, and never resets. | implemented |
 
 ## Foe
 
@@ -629,8 +651,10 @@ At 0 stacks: {sprite} uses {move} this round. | implemented, out of the keywords
 |---|---|---|
 | **Order of operations** | Every change to a number goes through one pipeline, in one order.
 Sources: the chassis passive, each fitted component's passive and each fitted module (until refitted), skirmish rewards (until the battle ends), Buffs and Debuffs (until the skirmish ends, or the end of a given round).
-1. Suppression, shortest-lived source first: a live effect that suppresses another by id or tag turns it off. An effect turned off this way turns off nothing.
-2. The gate: an effect takes part only if it is live, its trigger fires now and its condition holds. A destroyed component's stat bonuses still count, its other effects do not.
+1. Suppression, shortest-lived source first: a live effect that suppresses another by id or tag turns it off.
+An effect turned off this way turns off nothing.
+2. The gate: an effect takes part only if it is live, its trigger fires now and its condition holds.
+A destroyed component's stat bonuses still count, its other effects do not.
 3. Adds, every source summed.
 4. Multiplies, every source multiplied.
 5. Floors and caps.

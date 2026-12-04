@@ -461,7 +461,7 @@
    "id": "rapid",
    "category": "keyword",
    "name": "Rapid",
-   "codex": "Resolve: Reroll the die for free, never onto the Rapid component.\nThen, the Rapid component goes dark for the rest of the round.",
+   "codex": "Resolve: Reroll the die for free, never onto the Rapid component.\nThe Rapid component goes dark for the rest of the round.",
    "status": "implemented",
    "design": {
     "holes": "Its limiter is its own switch-off, the entry dark for the rest of the round (Ryan, 12 November: \"rapid gets its innate cooldown zero back without the explicit display\"), which no cleanse lifts; a Rapid vent is never below tier three and a Rapid shield never below tier two (the bible's Rapid row)."
@@ -1379,7 +1379,7 @@
    "id": "seam",
    "category": "battlefield",
    "name": "Seam",
-   "codex": "The flattening's edge: a circle about the rift, four hexes out as a battle opens and half a hex wider every round, stopping at the foot of the wall. It is a picture alone: no rule reads the ground inside it, and a tear opens wherever its own row has room.",
+   "codex": "The flattening's edge: a circle about the rift, four hexes out as a battle opens and half a hex wider every round, stopping at the foot of the wall.\nIt is a picture alone: no rule reads the ground inside it, and a tear opens wherever its own row has room.",
    "status": "implemented",
    "design": {
     "holes": "Its start and its growth a round are placeholders for his eye (Bleed.seam_start_hex, Bleed.seam_grow_hex; the map tuner moves both)."
@@ -1549,7 +1549,7 @@
    "id": "on_attack",
    "category": "trigger",
    "name": "On attack",
-   "codex": "Passive trigger. Fires on every attack, after its number is read.\nEffects: multiply or add damage or Heat, multiply the printed number alone before any Buff (the Kite's double, on a Sprite at Max HP), or set a minimum damage.",
+   "codex": "Passive trigger.\nFires on every attack, after its number is read.\nEffects: multiply or add damage or Heat, multiply the printed number alone before any Buff (the Kite's double, on a Sprite at Max HP), or set a minimum damage.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1559,7 +1559,7 @@
    "id": "on_struck",
    "category": "trigger",
    "name": "On struck",
-   "codex": "Passive trigger. Fires as a Sprite's hit lands on this Frame, once per hit, whatever the hit dealt.\nEffects: gain Heat, or the attacker gains a status.\nA hit that wrecks this Frame sets off nothing.",
+   "codex": "Passive trigger.\nFires as a Sprite's hit lands on this Frame, once per hit, whatever the hit dealt.\nEffects: gain Heat, or the attacker gains a status.\nA hit that wrecks this Frame sets off nothing.",
    "status": "implemented",
    "design": {
     "holes": "Its carriers the Echidna's Sonic Needles (Ryan, 20 November: \"getting struck by one, grants that foe a stack of Sonic Needle\") and the Nemesis's heat (24 November: \"When Hit: gain 1 heat\"). The codex is a session's draft."
@@ -1569,7 +1569,7 @@
    "id": "on_shield_gain",
    "category": "trigger",
    "name": "On shield gain",
-   "codex": "Passive trigger. Fires when this Frame gains Shield from any source, with the amount gained.\nEffects: take Heat off or grant a status, never add more Shield.",
+   "codex": "Passive trigger.\nFires when this Frame gains Shield from any source, with the amount gained.\nEffects: take Heat off or grant a status, never add more Shield.",
    "status": "implemented",
    "design": {
     "holes": "No content uses it yet."
@@ -1579,7 +1579,7 @@
    "id": "on_shield_granted",
    "category": "trigger",
    "name": "On shielding an ally",
-   "codex": "Passive trigger. Fires when this Frame uses a component that gives Shield on another Frame, with the Shield given.\nEffects: take Heat off that Frame or grant it a status, never add more Shield.\nIt never fires for Shield this Frame gives itself.",
+   "codex": "Passive trigger.\nFires when this Frame uses a component that gives Shield on another Frame, with the Shield given.\nEffects: take Heat off that Frame or grant it a status, never add more Shield.\nIt never fires for Shield this Frame gives itself.",
    "status": "implemented",
    "design": {
     "holes": "Fires on the spend, whatever the shield gained, so a shield die on a topped-up ally still does its other work."
@@ -1589,7 +1589,7 @@
    "id": "on_buff_granted",
    "category": "trigger",
    "name": "On buffing an ally",
-   "codex": "Passive trigger. Fires when this Frame uses Equipment on another Frame, once per Frame it lands on, whatever the Equipment did.\nEffects: move some of that Frame's Heat onto this Frame.\nIt never fires for Equipment this Frame uses on itself.",
+   "codex": "Passive trigger.\nFires when this Frame uses Equipment on another Frame, once per Frame it lands on, whatever the Equipment did.\nEffects: move some of that Frame's Heat onto this Frame.\nIt never fires for Equipment this Frame uses on itself.",
    "status": "implemented",
    "design": {
     "holes": "Its carrier the Puffin's pull (Ryan, 11 November: \"Using an equipment on an ally moves some of its heat to the Puffin\"; 19 November: \"I think 4 for the Puffin\"). The piece that passes heat fires none: its heat goes the other way. The codex is a session's draft."
@@ -1599,7 +1599,7 @@
    "id": "on_heat_gain",
    "category": "trigger",
    "name": "On heat gain",
-   "codex": "Passive trigger. Fires when this Frame gains Heat, with the amount.\nEffects: add Shield or grant a status, never add Heat.",
+   "codex": "Passive trigger.\nFires when this Frame gains Heat, with the amount.\nEffects: add Shield or grant a status, never add Heat.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1609,7 +1609,7 @@
    "id": "on_skirmish_start",
    "category": "trigger",
    "name": "On skirmish start",
-   "codex": "Passive trigger. Fires once as the skirmish starts, before the first roll.\nEffects: add Shield, take Heat off, or grant a status.",
+   "codex": "Passive trigger.\nFires once as the skirmish starts, before the first roll.\nEffects: add Shield, take Heat off, or grant a status.",
    "status": "implemented",
    "design": {
     "holes": "The Ammit's passive uses it."
@@ -1619,7 +1619,7 @@
    "id": "on_foe_status",
    "category": "trigger",
    "name": "On foe status",
-   "codex": "Passive trigger. Fires when any Sprite gains a Debuff other than Paradox or Suppressed, whoever laid it: once per Debuff a use lays on a Sprite, however many hits or stacks.\nNumbed is a Buff, so it never fires it.\nEffects: paradox (the Sprite gains 1 Paradox: at the count it gains Suppressed, then its Paradox is removed).",
+   "codex": "Passive trigger.\nFires when any Sprite gains a Debuff other than Paradox or Suppressed, whoever laid it: once per Debuff a use lays on a Sprite, however many hits or stacks.\nNumbed is a Buff, so it never fires it.\nEffects: paradox (the Sprite gains 1 Paradox: at the count it gains Suppressed, then its Paradox is removed).",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1629,7 +1629,7 @@
    "id": "on_stack",
    "category": "trigger",
    "name": "On applying stacks",
-   "codex": "Passive trigger. Fires when this Frame lays stacks of a status on any unit: a Sprite's Ablate (from Ablate or Primed), a Buff on another Frame or on itself, its own Empowered from a kill.\nEffects: add_stacks (more stacks, flat or per so much Heat this Frame carries).\nNever for Numbed, which is exempt from every interaction.",
+   "codex": "Passive trigger.\nFires when this Frame lays stacks of a status on any unit: a Sprite's Ablate (from Ablate or Primed), a Buff on another Frame or on itself, its own Empowered from a kill.\nEffects: add_stacks (more stacks, flat or per so much Heat this Frame carries).\nNever for Numbed, which is exempt from every interaction.",
    "status": "implemented",
    "design": {
     "holes": "Shocked and Suppressed are not stacks, so it never touches them."
@@ -1639,7 +1639,7 @@
    "id": "on_hull_damage",
    "category": "trigger",
    "name": "On hull damage",
-   "codex": "Passive trigger. Fires when this Frame loses Hull: to a hit, to damage it suffers, or to Overheated.",
+   "codex": "Passive trigger.\nFires when this Frame loses Hull: to a hit, to damage it suffers, or to Overheated.",
    "status": "implemented",
    "design": {
     "holes": "The hook for the pinned berserker idea too; the Nemesis's Berserker, a heat for hull lost (24 November)."
@@ -1649,7 +1649,7 @@
    "id": "on_blocked",
    "category": "trigger",
    "name": "On a blow blocked",
-   "codex": "Passive trigger. Fires once per hit of this Frame's Weapons that a living Sprite's Armour or Barrier takes whole, counting each Sprite an area reaches and each of the Weapon's hits.",
+   "codex": "Passive trigger.\nFires once per hit of this Frame's Weapons that a living Sprite's Armour or Barrier takes whole, counting each Sprite an area reaches and each of the Weapon's hits.",
    "status": "implemented",
    "design": {
     "holes": "The Nemesis's Breaker, two heat a blow blocked (Ryan, 11 November: per blow, \"that lets it scrap against the comp its supposed to\"; on its passive from 23 to 24 November, its branch's since)."
@@ -1659,7 +1659,7 @@
    "id": "on_turn_start",
    "category": "trigger",
    "name": "Turn Start",
-   "codex": "Passive trigger. Fires as this Frame's turn starts, after a Reboot's recovery and before its die rolls.",
+   "codex": "Passive trigger.\nFires as this Frame's turn starts, after a Reboot's recovery and before its die rolls.",
    "status": "implemented",
    "design": {
     "holes": "The Whip Scorpion's Obliterator (Ryan, 24 November: \"Turn Start: Gain 1 heat\"). The codex is a session's draft."
@@ -1669,7 +1669,7 @@
    "id": "on_kill",
    "category": "trigger",
    "name": "On a kill",
-   "codex": "Passive trigger. Fires once after an attack of this Frame's that killed, however many Sprites it defeated, Chain and spillover included.\nEffects: a status, Shield (the Kite's, restored to max) or cooling.",
+   "codex": "Passive trigger.\nFires once after an attack of this Frame's that killed, however many Sprites it defeated, Chain and spillover included.\nEffects: a status, Shield (the Kite's, restored to max) or cooling.",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -1679,7 +1679,7 @@
    "id": "on_round_kill",
    "category": "trigger",
    "name": "At the end of a round it killed in",
-   "codex": "Passive trigger. Fires at Round End, after the Sprites' turn, for a Frame whose own attack killed that round.\nOnce, however many Sprites were defeated and however many attacks defeated them (the Ammit's flare).",
+   "codex": "Passive trigger.\nFires at Round End, after the Sprites' turn, for a Frame whose own attack killed that round.\nOnce, however many Sprites were defeated and however many attacks defeated them (the Ammit's flare).",
    "status": "implemented",
    "design": {
     "holes": "Ryan, 16 November, the Ammit's passive in his words: \"At the start of the skirmish, or at the end of a round where the Ammit killed at least one enemy, the Essences Flare, granting 1 Empowered per 5 Essences it holds.\" A kill is an attack's, as the kill trigger counts it; a machine wrecked in the enemy's turn fires nothing."
@@ -1689,7 +1689,7 @@
    "id": "on_foe_killed",
    "category": "trigger",
    "name": "On a foe killed",
-   "codex": "Passive trigger. Fires as a death check counts a kill in this Frame's skirmish, whoever or whatever made it: another Frame's hit, an Ablate tick and a Mine's blast among them.\nEffects: a status, once per Sprite defeated (the Ammit's Essence), or Shield like any (the Buzzard's).",
+   "codex": "Passive trigger.\nFires as a death check counts a kill in this Frame's skirmish, whoever or whatever made it: another Frame's hit, an Ablate tick and a Mine's blast among them.\nEffects: a status, once per Sprite defeated (the Ammit's Essence), or Shield like any (the Buzzard's).",
    "status": "implemented",
    "design": {
     "holes": "Built 12 November for the Ammit's Souls. It fires once for each foe that falls, which is what the trigger is: no effect opts into the count. A foe getting back up, a part and a Bomb's burst are no kill and fire nothing."
@@ -1699,7 +1699,7 @@
    "id": "on_damage",
    "category": "trigger",
    "name": "On damaging a foe",
-   "codex": "Passive trigger. Fires after a use of this Frame's Weapons that took HP off a Sprite, however many Sprites it damaged.\nEffects: a status, Shield or cooling.\nAn effect may fire once per round only (the Skua's Ricochet).",
+   "codex": "Passive trigger.\nFires after a use of this Frame's Weapons that took HP off a Sprite, however many Sprites it damaged.\nEffects: a status, Shield or cooling.\nAn effect may fire once per round only (the Skua's Ricochet).",
    "status": "implemented",
    "design": {
     "holes": "Built for the Skua's rewrite (Ryan, 11 November: \"Damaging an enemy grants it a stack of Ricochet (once per turn)\"). The stack lands after the spend that earned it, so none of that spend's shots bounce off it. The once-a-round gate is the effect's own (once: round), open to any effect an event fires."
@@ -1709,7 +1709,7 @@
    "id": "on_use",
    "category": "trigger",
    "name": "On use",
-   "codex": "Passive trigger. Fires once after every use of this Frame's components, every hit done (Resolve), whatever the component.\nEffects: a status on this Frame (the Cassowary's Deadeye II, a Sustained Recoil).\nA die that comes up blank is no use and fires nothing.",
+   "codex": "Passive trigger.\nFires once after every use of this Frame's components, every hit done (Resolve), whatever the component.\nEffects: a status on this Frame (the Cassowary's Deadeye II, a Sustained Recoil).\nA die that comes up blank is no use and fires nothing.",
    "status": "implemented",
    "design": {
     "holes": "Built for the Cassowary's Deadeye II (Ryan, 26 November: \"All Components gain: Resolve: Gain 1 Sustained Recoil\"). It fires after the use's own reads: the Negentropy Spinner's advance reads the count before its Resolve adds one. A stack it lays on a store stops at the store's cap. Only stack_status runs on it today."
@@ -1719,7 +1719,7 @@
    "id": "on_rolled",
    "category": "trigger",
    "name": "Roll",
-   "codex": "Passive trigger. Fires each time this Frame's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and another Frame's piece that rolls it.",
+   "codex": "Passive trigger.\nFires each time this Frame's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and another Frame's piece that rolls it.",
    "status": "implemented",
    "design": {
     "holes": "The Giant Sloth's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
@@ -1729,7 +1729,7 @@
    "id": "on_juggernaut",
    "category": "trigger",
    "name": "Gaining Juggernaut",
-   "codex": "Passive trigger. Fires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither.",
+   "codex": "Passive trigger.\nFires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither.",
    "status": "implemented",
    "design": {
     "holes": "The Wild Boar's Unstoppable I (Ryan, 3 December: \"Juggernaut gains: When gained, Cleanse self\"). Read as a use ends: only a use lays a Barrier or Armoured on a Frame. Only cleanse_self runs on it today. The codex is a session's draft."
@@ -1739,7 +1739,7 @@
    "id": "on_carriage_swap",
    "category": "trigger",
    "name": "Swapping Carriages",
-   "codex": "Passive trigger. Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active.",
+   "codex": "Passive trigger.\nFires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active.",
    "status": "implemented",
    "design": {
     "holes": "The Clydesdale's Workhorse I (Ryan, 2 December: \"Swapping Carriages from Alpha to Bravo gives 1 Armoured. Swapping from Bravo to Alpha gives 1 Empowered\"), its condition the Carriage active after the swap (when carriage). Only stack_status runs on it today. The codex is a session's draft."
@@ -1749,7 +1749,7 @@
    "id": "on_buffed",
    "category": "trigger",
    "name": "Buffed",
-   "codex": "Passive trigger. Fires each time this Frame gains a Buff, whatever lays it: another Frame's Equipment, a grant over the squad, its own Equipment on itself, a module's or a passive's grant.\nOnce per grant, whatever its stacks.",
+   "codex": "Passive trigger.\nFires each time this Frame gains a Buff, whatever lays it: another Frame's Equipment, a grant over the squad, its own Equipment on itself, a module's or a passive's grant.\nOnce per grant, whatever its stacks.",
    "status": "implemented",
    "design": {
     "holes": "The Giant Sloth's Power (Ryan, 30 November: \"Commits a die can change to \\\"Buffed:\\\"\"; every buff it gains, his reading of that day). The bot's what-ifs fire none, and nothing a passive on it grants fires it again. Only stack_status runs on it today. The codex is a session's draft."
@@ -1809,7 +1809,7 @@
    "id": "ramp",
    "category": "city",
    "name": "Ramp",
-   "codex": "The soft scaling under the tier, never shown: the Convergence as it stands when a battle starts sets how many compositions stand on the field at the start and which of the tier's variants are dealt, how fast Rift Pressure fills, how many tears open at a peak and how far each peak's open toward the wall. It scales no pack. It rises with the run, the same for every open front, and never resets.",
+   "codex": "The soft scaling under the tier, never shown: the Convergence as it stands when a battle starts sets how many compositions stand on the field at the start and which of the tier's variants are dealt, how fast Rift Pressure fills, how many tears open at a peak and how far each peak's open toward the wall.\nIt scales no pack.\nIt rises with the run, the same for every open front, and never resets.",
    "status": "implemented",
    "design": {
     "holes": "One table of placeholders (sim/ramp.gd), read by the campaign runner and moved on Ryan's word; the timer's 12 reads as the old clock's number (docs/measurements.md, 30 October)."
@@ -1889,7 +1889,7 @@
    "id": "on_injury",
    "category": "trigger",
    "name": "On injury",
-   "codex": "Passive trigger. Fires when a hit would destroy a component (a Sprite's Destroy, once any Hull damage is dealt).\nEffects: no_destroy (the component holds instead of being destroyed).",
+   "codex": "Passive trigger.\nFires when a hit would destroy a component (a Sprite's Destroy, once any Hull damage is dealt).\nEffects: no_destroy (the component holds instead of being destroyed).",
    "status": "implemented",
    "design": {
     "holes": ""
@@ -2027,7 +2027,7 @@
    "id": "static",
    "category": "trigger",
    "name": "Always on",
-   "codex": "Passive trigger. Its effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.\nadd_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.\nadd_damage_taken and multiply_damage_taken: on every incoming hit.\nset_reach: on a component, Direct or Indirect while a condition holds.\nsuppress: turns off another effect by id or tag.\nThe rules a passive writes on its Frame's components, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite).",
+   "codex": "Passive trigger.\nIts effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.\nadd_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.\nadd_damage_taken and multiply_damage_taken: on every incoming hit.\nset_reach: on a component, Direct or Indirect while a condition holds.\nsuppress: turns off another effect by id or tag.\nThe rules a passive writes on its Frame's components, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite).",
    "status": "implemented",
    "design": {
     "holes": "Every read asks the pipeline; nothing is written to a stat or a component, so an effect that is gone stops answering. A static reach rule cannot be conditioned on reach."
@@ -2037,7 +2037,7 @@
    "id": "order_of_operations",
    "category": "rules",
    "name": "Order of operations",
-   "codex": "Every change to a number goes through one pipeline, in one order.\nSources: the chassis passive, each fitted component's passive and each fitted module (until refitted), skirmish rewards (until the battle ends), Buffs and Debuffs (until the skirmish ends, or the end of a given round).\n1. Suppression, shortest-lived source first: a live effect that suppresses another by id or tag turns it off. An effect turned off this way turns off nothing.\n2. The gate: an effect takes part only if it is live, its trigger fires now and its condition holds. A destroyed component's stat bonuses still count, its other effects do not.\n3. Adds, every source summed.\n4. Multiplies, every source multiplied.\n5. Floors and caps.\n6. Overrides: the shortest-lived source wins, the latest granted breaks ties.\nIn an attack, the number, with what Heat or the target's missing Hull or HP adds, comes before the adds and multiplies.\nNothing is stored as a total.\nEvery read asks again, so an effect that is gone stops counting.\nA status granted again adds stacks, never a second copy.\nAn add counts once per stack.\nA multiply applies once per stack.\nA status's own tip says when its stacks go.\nAt 0 stacks it is removed.",
+   "codex": "Every change to a number goes through one pipeline, in one order.\nSources: the chassis passive, each fitted component's passive and each fitted module (until refitted), skirmish rewards (until the battle ends), Buffs and Debuffs (until the skirmish ends, or the end of a given round).\n1. Suppression, shortest-lived source first: a live effect that suppresses another by id or tag turns it off.\nAn effect turned off this way turns off nothing.\n2. The gate: an effect takes part only if it is live, its trigger fires now and its condition holds.\nA destroyed component's stat bonuses still count, its other effects do not.\n3. Adds, every source summed.\n4. Multiplies, every source multiplied.\n5. Floors and caps.\n6. Overrides: the shortest-lived source wins, the latest granted breaks ties.\nIn an attack, the number, with what Heat or the target's missing Hull or HP adds, comes before the adds and multiplies.\nNothing is stored as a total.\nEvery read asks again, so an effect that is gone stops counting.\nA status granted again adds stacks, never a second copy.\nAn add counts once per stack.\nA multiply applies once per stack.\nA status's own tip says when its stacks go.\nAt 0 stacks it is removed.",
    "status": "implemented",
    "design": {
     "holes": "Refit (the hangar) is what changes loadout-scoped effects; not built."
@@ -2476,7 +2476,7 @@
    "id": "burrowed",
    "category": "status",
    "name": "Burrowed",
-   "codex": "+1 Armour.\nFixed: Inertia Drill\nTurn Start: Remove Broken, Overheated, Jammed and Corrupted.\nThen, gain 3 Shield and 5 Momentum.\nThen, lose 6 Heat.\nInertia Drill Gains:\n  Resolve: Remove Burrowed.",
+   "codex": "+1 Armour.\nFixed: Inertia Drill\nTurn Start: Remove Broken, Overheated, Jammed and Corrupted.\nThen, gain 3 Shield and 5 Momentum, and lose 6 Heat.\nInertia Drill Gains:\n  Resolve: Remove Burrowed.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -2526,7 +2526,7 @@
    "id": "applied_momentum",
    "category": "status",
    "name": "Applied Momentum",
-   "codex": "Turn Start: Gain 1 Brittle and Pinned.\nThen, take a hit for 1 damage.\nThen, drain 5 Momentum from the Mole.\nThen, if the Mole has 0 Momentum, Applied Momentum returns to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
+   "codex": "Turn Start: Gain 1 Brittle and Pinned.\nThen, take a hit for 1 damage and the Mole loses 5 Momentum.\nThen, if the Mole has 0 Momentum, Applied Momentum returns to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -2544,7 +2544,7 @@
    "id": "frozen_momentum",
    "category": "status",
    "name": "Frozen Momentum",
-   "codex": "Turn Start: Gain 2 Brittle, 1 Cryo, Pinned and Frozen.\nThen, take a hit for 1 damage.\nThen, drain 5 Momentum from the Mole.\nThen, if the Mole has 0 Momentum, Frozen Momentum returns to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
+   "codex": "Turn Start: Gain 2 Brittle, 1 Cryo, Pinned and Frozen.\nThen, take a hit for 1 damage and the Mole loses 5 Momentum.\nThen, if the Mole has 0 Momentum, Frozen Momentum returns to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -2562,7 +2562,7 @@
    "id": "heated_momentum",
    "category": "status",
    "name": "Heated Momentum",
-   "codex": "Turn Start: Gain 1 Brittle, 2 Ablate, Pinned and Seared.\nThen, drain 5 Momentum from the Mole.\nThen, if the Mole has 0 Momentum, Heated Momentum returns to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
+   "codex": "Turn Start: Gain 1 Brittle, 2 Ablate, Pinned and Seared, and the Mole loses 5 Momentum.\nThen, if the Mole has 0 Momentum, Heated Momentum returns to the Mole.\nResolve: If hit, the Mole gains 1 Momentum.",
    "status": "implemented",
    "glossary": false,
    "design": {

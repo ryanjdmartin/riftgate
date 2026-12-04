@@ -68,7 +68,8 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
 - Gameplay text follows `docs/text_standard.md` (Ryan's standard, 17 to 24 November; 24
   November: "New content additions need to know and follow the format"): Frame and Sprite in
   place of machine and foe, the event labels, whom first and the number before the name ("The
-  target gains 2 Empowered") and "Reduce stacks by", a status's numbers its own, `{N}` on a per-stack line, one effect a line and no semicolon. Read it with
+  target gains 2 Empowered") and "Reduce stacks by", a status's numbers its own, `{N}` on a per-stack line, a sentence a line,
+  "Then," only where the order matters, and no semicolon. Read it with
   `docs/voice.md` before drafting or changing a tip, a readout, a move line, a passive or a
   module's text, and write a new piece's text to it from the start; `tests/test_terms.gd` holds
   every tip to its mechanical parts. Every kind is written to it, drawn or not (4 December), but

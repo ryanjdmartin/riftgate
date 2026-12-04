@@ -40,7 +40,8 @@ parts.
   passive's that laid it. `{N}` fills with the unit's current sum and goes only on a per-stack
   line ("+1 damage per stack ({N})"); in a keyword's tip it is the keyword's number.
 - **Shape.** Technical lines, not prose: "Fixed: Knuckles of Fury", "Reboot disabled.",
-  "Cooling disabled." Precise and succinct, one effect a line, no semicolon. It names no other
+  "Cooling disabled." Precise and succinct, a sentence a line, "Then," only where the order
+  matters, no semicolon. It names no other
   rule that may change, no piece that carries it, and never its own heading. Game nouns are
   capitalised as his lines write them: Heat, Max Heat, Shield, Hull, HP, Max HP, Armour, Weapon,
   Equipment, Buff, Debuff, Reboot.
@@ -244,10 +245,20 @@ word for a resource that is gone once paid (rerolls, Ore).
 
 ### How it reads
 
-**24. A tip is precise and succinct.** (settled 22 and 23 November: his words)
+**24. A tip is precise and succinct.** (settled 22 and 23 November: his words; a sentence a line, 4 December: his words)
 - It says what happens in the game's terms and nothing more, and names no other rule that may
   change ("if either gets changed, the tip needs editing as well").
-- No semicolon. One effect a line.
+- No semicolon. A sentence a line: a tip splits on its periods, and no line chains steps (his, 4
+  December: "I think it is probably safe to split on periods"; "as in the case of the mole, we
+  shouldn't have 3 steps in one line"). Claude's reading, his to move: a passive's, a step's, a
+  module's and a move's lines split so too, and a die's rule keeps its sentences on its one line
+  (rule 43: a component's rule is a line).
+- "Then," opens a line only where the order matters (his: "we don't need to 'then' things where the
+  order doesn't matter"). Effects whose order does not matter may share a sentence, joined by "and",
+  another unit's part last and its subject first, so the change of subject is plain (his: "it makes
+  sense to put the mole's bit last to make it clear that we're changing subjects from the target to
+  the Mole. I also flipped the Mole's bit into 'subject -> effect' as per standard"):
+  - "Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole." → "Turn Start: Gain 1 Brittle and Pinned. / Then, take a hit for 1 damage and the Mole loses 5 Momentum." (Brittle comes before the hit; the hit and the drain in either order)
 - A condition goes inside the line, never in its label ("On Hit: If targeted").
 - A per-stack line shows its unit's sum, his {N} ("+1 damage per stack ({N})"); a line that only
   counts stacks shows none.

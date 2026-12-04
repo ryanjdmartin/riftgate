@@ -1881,7 +1881,7 @@
    "passive": {
     "id": "syntropy_cylinder",
     "name": "Syntropy Cylinder",
-    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil. Otherwise, gain 1 Sustained Recoil.",
+    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil.\n  Otherwise, gain 1 Sustained Recoil.",
     "effects": [
      {
       "trigger": "static",

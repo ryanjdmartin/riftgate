@@ -578,6 +578,9 @@ def template_drawn(problems):
 # and every word a screen composes, never a codex's prose, a quote or a name.
 GAMEPLAY = {"term", "passive", "upgrade", "module_text", "foe_move", "die_rule", "die_words", "hold_words",
             "chip_words", "map_words", "log_words", "intent_words"}
+# The kinds whose lines split on their periods (rule 24, Ryan, 4 December): a die's rule keeps its
+# sentences on its one line (rule 43), and the screens' words are a phrase or the log's sentence.
+SENTENCE_A_LINE = {"term", "passive", "upgrade", "module_text", "foe_move"}
 # Words the standard retires (its rules 1, 4, 5, 13, 21, 22, 29 and 39), each with what it says.
 RETIRED = [
     (r"\b(?:foes?|foe's|machines?|machine's|enem(?:y|ies)|enemy's)\b", "says foe, machine or enemy: Frame and Sprite (rule 1)", re.I, ()),
@@ -648,7 +651,10 @@ def standard_lints(kind, t, live_terms):
     if re.search(r"(?:\d|\{[A-Za-z_]+\})\s+[A-Za-z]+(?:\s+[A-Za-z]+)?\s+an?\s+(?:stack|turn|round|hit|hex|point|kill|use)\b", t):
         out.append("a rate says per, not a (rule 25)")
     if ";" in t:
-        out.append("a semicolon: one effect a line (rule 24)")
+        out.append("a semicolon: a sentence a line (rule 24)")
+    if kind in SENTENCE_A_LINE and any(re.search(r"\S\.\s+[A-Z{\"“]", re.sub(r"^\s*\d+\.\s+", "", line).replace("vs. ", "vs "))
+                                       for line in t.split("\n")):
+        out.append("two sentences on a line: a sentence a line (rule 24)")
     for line in t.split("\n"):
         m = re.match(EVENT_LABEL, line)
         if m:
