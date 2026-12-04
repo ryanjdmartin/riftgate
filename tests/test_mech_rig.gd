@@ -1266,6 +1266,70 @@ func test_a_walker_sets_off_from_where_its_feet_stand() -> void:
 	assert_true(walkers >= 8, "every walker sets off (%d)" % walkers)
 
 
+func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
+	# Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going straight". A gait that
+	# flies between its steps never steps slower than RUN_CADENCE of its cadence at full speed, its stride
+	# shortening with the speed below that, so a move from rest to rest plays no flight slowed to a hop.
+	# Played by its travel alone, it crouched over its first step and sprang from it, and stopping it hung
+	# in the air with its feet up and floated down onto them.
+	var runs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty() or not rig._runs():
+			model.free()
+			continue
+		runs += 1
+		rig.top_speed = 80.0
+		var stride := float(rig.gait["stride"])
+		var least := MechRig.RUN_CADENCE * rig.top_speed
+		var plan: Array = rig._square_plan("main")
+		_drive(rig, 0.0, 1.0)
+		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+		var path := MovePath.build([Vector2.ZERO, Vector2(0.0, -240.0)], rig.top_speed, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)))
+		var s_was := 0.0
+		var t := 0.0
+		var was := -1.0   # its stride's count the last frame it moved
+		var slowest := INF
+		var off := 0.0
+		while t < path.duration:
+			t += 1.0 / 60.0
+			var s := float(path.at(t)[3])
+			var v := (s - s_was) * 60.0
+			s_was = s
+			rig.drive(v, 0.0, 0.0, 1.0 / 60.0, path.length() - s)
+			var count := (rig._dist + rig._main_offset) / stride
+			if v > 0.5:
+				if was >= 0.0:
+					slowest = minf(slowest, (count - was) * stride * 60.0)
+				was = count
+				off = maxf(off, absf(rig._blend - minf(1.0, v / least)))
+		assert_true(slowest >= least - 0.01, "%s: it never steps slower than its least cadence (%.1f a second, at least %.1f)" % [id, slowest, least])
+		assert_true(off < 0.02, "%s: its weight is the share of its stride its travel carries (off by %.3f)" % [id, off])
+		var high := 0.0
+		for i in range(plan.size()):
+			high = maxf(high, rig._sole_low(plan[i]["sole"]) - float(rest[i]))
+		assert_true(high < 0.02 * rig._size, "%s: it comes to a stop on its feet (one %.2f up, its size %.0f)" % [id, high, rig._size])
+		# Setting off from a step round on the spot, its weight holds as the step gives way to the travel.
+		_drive(rig, 0.0, 2.0)
+		_drive(rig, 0.0, 0.5, 0.0, 1.2)
+		var held := rig._blend
+		var fell := 0.0
+		s_was = 0.0
+		t = 0.0
+		while t < 0.4:
+			t += 1.0 / 60.0
+			var s := float(path.at(t)[3])
+			rig.drive((s - s_was) * 60.0, 0.0, 0.0, 1.0 / 60.0, path.length() - s)
+			s_was = s
+			fell = maxf(fell, held - rig._blend)
+			held = maxf(held, rig._blend)
+		assert_true(fell < 0.001, "%s: setting off from a step round shortens nothing (fell %.3f)" % [id, fell])
+		model.free()
+	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
+
+
 func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
 	# Ryan, 3 December: "Is there any way to improve the cornering animations? Or the initial rotation
 	# to the movement facing?" Turning on the spot and cornering at pace, a foot down stays where it

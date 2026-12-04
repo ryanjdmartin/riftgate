@@ -201,6 +201,12 @@ const PLANT_TOUCH := 0.01     # a foot its gait has this share of its rise over 
 const PLANT_DROP := 0.04      # seconds a foot put down over the floor (a gait changing under it) takes to come down onto it
 const PLANT_MISS := 0.01      # a share of the machine's size: a planted foot its limb leaves further than this from where it stands steps (_planting)
 const PLANT_REACH := 0.98     # the share of a limb's full reach the planting ever asks of it (_reach_in): never quite straight, where its joints turn fastest
+# A run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when
+# going straight"): a gait that flies between its steps and names no gait to start in (_runs) never steps
+# slower than RUN_CADENCE of its cadence at full speed, played slower its flight hanging as a hop, and
+# below the speed that carries that its stride shortens with the speed, the gait's weight the share of
+# it its travel carries, so a foot down sweeps back as fast as the ground goes by.
+const RUN_CADENCE := 0.75
 const STOP_DEBUG_RUN := 2.5   # seconds of full speed in each move under RIFTGATE_MOVE_DEBUG=stop,
 const STOP_DEBUG_REST := 2.0  # and seconds it stands between them
 const HEFT_DEFAULT := 0.12    # seconds: the inertia of a machine whose sidecar names none (`move.heft`)
@@ -352,6 +358,9 @@ var _blend := 0.0                  # 0 standing, 1 moving: the gait's weight
 var _square: Dictionary = {}       # squaring up as it stops (_square_up): {"t", "limbs": [{trio, joints, high, lock, goal, at, dur, top, fold, aloft}], "frozen": {joint: [degrees, slide]}, "stood", "rest": the body's turn as it stopped and at rest}
 var _square_plans: Dictionary = {} # "main", or "start" for the gait it starts and stops in -> the limbs it squares up on (_square_plan)
 var _square_starts: Dictionary = {} # the same keys -> the phase of its cycle a walker sets off at, its feet nearest where they stand at rest
+var _square_flies: Dictionary = {} # the same keys -> whether some phase of its cycle has no foot down (a run's flight: _runs)
+var _speed_was := 0.0              # the speed the last frame was driven at (drive: a run's stride shortens only as it falls)
+var _stride_k := 1.0               # the share of its stride a run's travel carries (drive), 1 for any other gait: how high its swing lifts
 var _plants: Dictionary = {}       # planting as it walks (_planting): {"key": the plan's, "limbs": [{"corr", "lock", "drop", "short", "step", "off", "from", "to", "from_at", "lift"} a limb], "rot"}
 var _unsquare: Dictionary = {}     # joint -> [degrees, slide] the squaring had it at as a move cut it short, giving way over SQUARE_CUT
 var _unsquare_t := -1.0            # seconds into that, negative when not
@@ -626,6 +635,7 @@ func use_gait(g: Dictionary) -> void:
 	_gait_curves = _cycle_curves(gait)
 	_square_plans = {}
 	_square_starts = {}
+	_square_flies = {}
 	_plants = {}
 	_square = {}
 	_unsquare = {}
@@ -780,6 +790,8 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 	_move_glow = []
 	_dist = 0.0
 	_speed = 0.0
+	_speed_was = 0.0
+	_stride_k = 1.0
 	_blend = 0.0
 	_accel = 0.0
 	_bank = 0.0
@@ -3027,21 +3039,37 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	moving = speed > 0.5 or pivot > 0.0
 	var turning := by_turn and pivot > 0.0
 	var target := 1.0 if moving and not turning else 0.0
-	var rate := MOVE_BLEND_IN if target > 0.0 else MOVE_BLEND_OUT
 	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
 	var plants := _plants_feet()
-	if plants and _blend < 0.05 and target > 0.0 and _square.is_empty() and _start_gait.is_empty() and not dead and not _square_plan("main").is_empty():
+	# The rate its stride goes at: the travel, and a step round on the spot; a run's never under RUN_CADENCE
+	# of its full speed's, its weight the share of that the stride's own rate carries, which falls only as
+	# the speed does (a step round giving way to the travel as it sets off shortens nothing).
+	var cycle := maxf(0.0, speed) + pivot
+	var was := _speed_was
+	_speed_was = speed
+	var run := target > 0.0 and _runs()
+	if run:
+		var least := RUN_CADENCE * maxf(1.0, top_speed)
+		target = minf(1.0, cycle / least) if speed < was else maxf(_blend, minf(1.0, cycle / least))
+		cycle = maxf(cycle, least)
+	_stride_k = target if run else 1.0
+	var rate := MOVE_BLEND_IN if target > 0.0 else MOVE_BLEND_OUT
+	var showing := _blend > 0.0   # some of the gait in as the frame begins (a run's comes down to a stop with its speed, to nothing as it stops)
+	if plants and _blend < 0.05 and target > 0.0 and was <= 0.5 and _square.is_empty() and _start_gait.is_empty() and not dead and not _square_plan("main").is_empty():
 		# A walker sets off with its cycle where its feet are nearest where they stand (_square_starts),
-		# so it steps off from them rather than out from under them.
+		# so it steps off from them rather than out from under them (as it sets off: a run's weight comes
+		# up with its speed, and down with it to a stop).
 		_main_offset = float(_square_starts.get("main", 0.0)) * maxf(1.0, float(gait.get("stride", 40.0))) - _dist
 	_blend = move_toward(_blend, target, delta / rate)
 	_turn_blend = move_toward(_turn_blend, 1.0 if turning else 0.0, delta / (MOVE_BLEND_IN if turning else TURN_BLEND_OUT))
 	# The stride counts the travel itself, never the smoothed speed: that trailed the body, so a
 	# foot down was dragged along as it pulled away and shoved on as it stopped.
 	_dist += (maxf(0.0, speed) + pivot) * delta
+	if run:
+		_main_offset += (cycle - maxf(0.0, speed) - pivot) * delta   # a run's stride kept at its least cadence, ahead of its travel
 	if moving and not _square.is_empty():
 		_cut_square()
-	elif plants and not moving and _square.is_empty() and _blend > 0.0 and not dead:
+	elif plants and not moving and _square.is_empty() and showing and not dead:
 		_square_up()
 	if speed > 0.5 or _speed > 0.5:
 		if _travel <= 0.0:
@@ -3110,6 +3138,12 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 ## to its travel and to the travel left.
 func _plants_feet() -> bool:
 	return _takeoff.is_empty() and _landing.is_empty()
+
+
+## Whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (_square_plan) and
+## names no gait to start in, which would carry it up to its speed.
+func _runs() -> bool:
+	return _plants_feet() and _start_gait.is_empty() and not dead and not _square_plan("main").is_empty() and bool(_square_flies.get("main", false))
 
 
 ## The debug drive this frame (RIFTGATE_MOVE_DEBUG): full speed on the map, or under =stop a move
@@ -3315,6 +3349,12 @@ func _square_plan(key: String) -> Array:
 			downs.append(float(ys[i]) - lo <= PLANT_TOUCH * rise and float(ys[(i + 1) % ys.size()]) - lo <= PLANT_TOUCH * rise)
 		p["downs"] = downs
 		p.erase("ys")
+	# Whether it flies between its steps: a phase with no foot down (_runs).
+	var flies := false
+	for i in range(SQUARE_SAMPLES if not plan.is_empty() else 0):
+		if plan.all(func(p) -> bool: return not p["downs"][i]):
+			flies = true
+	_square_flies[key] = flies
 	# The phase it sets off at: where its feet, down or up, are all together nearest where they stand.
 	var best := 0
 	var least := INF
@@ -3664,7 +3704,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 	var way := Basis(Vector3.UP, aim + turn * delta * 0.5) * Vector3(0.0, 0.0, -speed * body.scale.x * delta)
 	var spin := Basis(Vector3.UP, -turn * delta)
 	var was: Array = []
-	var ramp := _blend < 1.0   # the gait still coming in: setting off
+	var ramp := _blend < 1.0   # the gait not wholly in: setting off (and a run's stride shortening to a stop)
 	for i in range(plan.size()):
 		var st: Dictionary = _plants["limbs"][i]
 		was.append(spin * (_sole_mid(plan[i]["sole"]) - way) if not st.has("corr") or st.has("short") or ramp else null)
@@ -3738,7 +3778,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			else:
 				var off: Vector3 = st["off"]
 				want = now + body.transform.basis * Vector3(off.x * across, off.y * up, off.z * across)
-			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, phase) * (1.0 - up))   # as high as its gait lifts it: a gait not yet wholly in lifts it less
+			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, phase) * (1.0 - up) * _stride_k)   # as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
 		st["corr"] = inv.basis * (want - now)
 		var tm := inv * (body.transform * _in_model(joints[trio[2]]).origin + want - now)   # its end, moved by the gap, in the model's frame
 		var deg := {}

@@ -265,6 +265,11 @@ const SQUARE = {samples: 36, touch: 0.12, stepMin: 0.18, stepMax: 0.4, reach: 0.
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98};
+// MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
+// straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
+// at full speed, played slower its flight hanging as a hop, and below the speed that carries that its stride shortens with the speed, the
+// gait's weight the share of it its travel carries, so a foot down sweeps back as fast as the ground goes by
+const RUN_CADENCE = 0.75;
 function impactHop(t) {   // MechRig.impact_hop: a share of the machine's size
   if (t < 0 || t >= IMPACT_S) return 0;
   const u = t / IMPACT_S;
@@ -512,7 +517,7 @@ class Rig {
     this.bodyActRot = v3(); this.bodyActSlide = v3(); this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
     this.curves = {}; this.wantRot = {}; this.wantSlide = {}; this.bodyWantRot = v3(); this.bodyWantSlide = v3(); this.servo = {};
     this.strikes = []; this.glow = []; this.glowCache = {};
-    this.dist = 0; this.speed = 0; this.blend = 0; this.accel = 0; this.bank = 0; this.tiltP = 0; this.tiltR = 0; this.drift = 0; this.steerVal = {};
+    this.dist = 0; this.speed = 0; this.speedWas = 0; this.strideK = 1; this.blend = 0; this.accel = 0; this.bank = 0; this.tiltP = 0; this.tiltR = 0; this.drift = 0; this.steerVal = {};
     this.treadMats = []; this.moveGlow = [];
     for (const part of ((this.gait.treads || {}).parts || [])) root.traverse(n => {
       if (n.isMesh && labelled(n.name, part)) for (const m of [].concat(n.material)) if (m.map) this.treadMats.push([m, m.map.offset.x]);
@@ -799,7 +804,7 @@ class Rig {
     this.gait = g || {};
     this.spin = new Set(Object.keys(this.gait.wheels || {}));   // an act turns a wheel directly, never through a servo
     this.gaitCurves = cycleCurves(this.gait);
-    this.squarePlans = {}; this.squareStarts = {}; this.plants = {}; this.square = null; this.unsquare = null; this.unsquareT = -1;   // MechRig.use_gait: the limbs it squares up on are read anew
+    this.squarePlans = {}; this.squareStarts = {}; this.squareFlies = {}; this.plants = {}; this.square = null; this.unsquare = null; this.unsquareT = -1;   // MechRig.use_gait: the limbs it squares up on are read anew
     // MechRig.use_gait: a gait may start and stop in one of the options (the nineteenth notes)
     const st = this.gait.start, opt = st && this.gaitOptions[st.option];
     this.startGait = opt ? {gait: opt, curves: cycleCurves(opt), below: st.below ?? 0.3, full: st.full ?? 0.8} : null;
@@ -1665,19 +1670,35 @@ class Rig {
     const step = (byTurn ? this.turnGait.gait : this.gait).stride || 40;
     const pivot = Math.abs(turn) > PIVOT_MIN ? Math.min(Math.abs(turn) * PIVOT_STEP * Math.max(1, step), PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED)) * (1 - clamp(this.speed / PIVOT_FADE, 0, 1)) : 0;
     this.moving = speed > 0.5 || pivot > 0;
-    const turning = byTurn && pivot > 0, target = this.moving && !turning ? 1 : 0;
+    const turning = byTurn && pivot > 0;
+    let target = this.moving && !turning ? 1 : 0;
     const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
     const plants = this.plantsFeet();
+    // MechRig.drive: the rate its stride goes at: the travel, and a step round on the spot; a run's never under RUN_CADENCE of its full
+    // speed's, its weight the share of that the stride's own rate carries, which falls only as the speed does (a step round giving way
+    // to the travel as it sets off shortens nothing)
+    let cycle = Math.max(0, speed) + pivot;
+    const was = this.speedWas || 0;
+    this.speedWas = speed;
+    const run = target > 0 && this.runs();
+    if (run) {
+      const least = RUN_CADENCE * Math.max(1, this.topSpeed || MOVE_REF_SPEED);
+      target = speed < was ? Math.min(1, cycle / least) : Math.max(this.blend, Math.min(1, cycle / least));
+      cycle = Math.max(cycle, least);
+    }
+    this.strideK = run ? target : 1;
+    const showing = this.blend > 0;   // some of the gait in as the frame begins (a run's comes down to a stop with its speed, to nothing as it stops)
     // MechRig.drive: a walker sets off with its cycle where its feet are nearest where they stand (squareStarts), so it steps off from
-    // them rather than out from under them
-    if (plants && this.blend < 0.05 && target > 0 && !this.square && !this.startGait && !this.dead && this.squarePlan("main").length) this.mainOffset = (this.squareStarts.main || 0) * Math.max(1, this.gait.stride || 40) - this.dist;
+    // them rather than out from under them (as it sets off: a run's weight comes up with its speed, and down with it to a stop)
+    if (plants && this.blend < 0.05 && target > 0 && was <= 0.5 && !this.square && !this.startGait && !this.dead && this.squarePlan("main").length) this.mainOffset = (this.squareStarts.main || 0) * Math.max(1, this.gait.stride || 40) - this.dist;
     this.blend = moveToward(this.blend, target, delta / (target > 0 ? MOVE_BLEND_IN : MOVE_BLEND_OUT));
     this.turnBlend = moveToward(this.turnBlend || 0, turning ? 1 : 0, delta / (turning ? MOVE_BLEND_IN : TURN_BLEND_OUT));
     // MechRig.drive: the stride counts the travel itself, never the smoothed speed: that trailed the body, so a foot down was
     // dragged along as it pulled away and shoved on as it stopped
     this.dist += (Math.max(0, speed) + pivot) * delta;
+    if (run) this.mainOffset = (this.mainOffset || 0) + (cycle - Math.max(0, speed) - pivot) * delta;   // a run's stride kept at its least cadence, ahead of its travel
     if (this.moving && this.square) this.cutSquare();
-    else if (plants && !this.moving && !this.square && this.blend > 0 && !this.dead) this.squareUp();
+    else if (plants && !this.moving && !this.square && showing && !this.dead) this.squareUp();
     if (speed > 0.5 || this.speed > 0.5) {   // MechRig._travel: rolling since it last stood still
       if (!(this.travel > 0)) {   // a pilot on the move has no hands free for an act (MechRig): what it was at goes home as it sets off
         if (this.current) this.endAct(true);
@@ -1714,6 +1735,9 @@ class Rig {
   // MechRig._plants_feet: whether the rig keeps its gait's feet where they stand (planting, squareUp, squareStarts): not for a gait
   // that takes off or lands, whose own strides plant its feet, keyed to its travel and to the travel left
   plantsFeet() { return !this.takeoff && !this.landing; }
+  // MechRig._runs: whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (squarePlan) and names no gait to
+  // start in, which would carry it up to its speed
+  runs() { return this.plantsFeet() && !this.startGait && !this.dead && this.squarePlan("main").length > 0 && !!(this.squareFlies || {}).main; }
   // MechRig._square_up: squaring up as it stops (the bible's walker row: a planted foot never slides): a foot down stays where it
   // stands while the body settles over it, and each foot steps back under the machine, in its gait's own order from where its cycle
   // stopped and at its walk's cadence, the first at once; a foot caught off the floor steps first, from where it hangs. A limb's own
@@ -1829,6 +1853,10 @@ class Rig {
       p.downs = ys.map((y, i) => y - lo <= PLANTING.touch * rise && ys[(i + 1) % ys.length] - lo <= PLANTING.touch * rise);
       delete p.ys;
     }
+    // whether it flies between its steps: a phase with no foot down (runs)
+    let flies = false;
+    for (let i = 0; i < (plan.length ? SQUARE.samples : 0); i++) if (plan.every(p => !p.downs[i])) flies = true;
+    this.squareFlies[key] = flies;
     // the phase it sets off at: where its feet, down or up, are all together nearest where they stand
     let best = 0, least = Infinity;
     for (let i = 0; i < (plan.length ? SQUARE.samples : 0); i++) {
@@ -2108,7 +2136,7 @@ class Rig {
     // as it began (the pose is still the last frame's), carried with it: a foot's first frame corrects the whole gap to there.
     const way = new T.Vector3(0, 0, -speed * this.body.scale.x * delta).applyAxisAngle(UP, aim + turn * delta / 2), spin = -turn * delta;
     const carry = (q) => q.clone().sub(way).applyAxisAngle(UP, spin);
-    const ramp = this.blend < 1;   // the gait still coming in: setting off
+    const ramp = this.blend < 1;   // the gait not wholly in: setting off (and a run's stride shortening to a stop)
     this.squareFrames();
     const was = plan.map((p, i) => { const st = this.plants.limbs[i]; return !st.corr || st.short || ramp ? carry(this.soleMid(p.sole)) : null; });
     this.pose(); this.squareFrames();
@@ -2155,7 +2183,7 @@ class Rig {
         const across = 1 - smoothstep(0, 1, u), up = 1 - smoothstep(0, PLANTING.rise, u);
         if (st.fromAt) want = new T.Vector3(lerp(now.x, st.fromAt.x, across), now.y + st.lift * up, lerp(now.z, st.fromAt.z, across));
         else want = now.clone().add(new T.Vector3(st.off.x * across, st.off.y * up, st.off.z * across).applyMatrix3(basis));
-        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, phase) * (1 - up));   // as high as its gait lifts it: a gait not yet wholly in lifts it less
+        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, phase) * (1 - up) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
       }
       st.corr = want.clone().sub(now).applyMatrix3(invB);
       const tm = originOf(this.inParent(this.joints[trio[2]])).add(want).sub(now).applyMatrix4(inv);   // its end, moved by the gap, in the model's frame
