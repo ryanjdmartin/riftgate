@@ -48,7 +48,7 @@ const EYE := 60.0
 var POWERS_Y := 530.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
 ## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
-## the console's dark glass running through it ("keep the mask in the gap between").
+## the console's one pane of dark glass running through it ("keep the mask in the gap between").
 const POWERS_DICE_GAP := 38.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
@@ -1003,12 +1003,11 @@ func _lay_ground(bg: HudBackdrop) -> void:
 	bg.grounds = [[field, sk.terrain, sk.rng.seed, "backdrop", backdrop], [field, sk.terrain, sk.rng.seed + 1, "floor", floor]]
 	bg.rules = [field.position.y, field.end.y]
 	if not bottom:
-		# The console floats on the floor: dark glass under the dice and Reroll, and under the powers'
-		# row down into the dice's, so none of the floor shows through the gap between them (Ryan, 4
-		# December: "keep the mask in the gap between").
-		var dice := Rect2(0.0, DIE_Y - 12.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (DIE_Y - 12.0))
-		var row := Rect2(0.0, POWERS_Y - 6.0, W, dice.position.y + 2.0 - (POWERS_Y - 6.0))
-		bg.glass = [row, dice]
+		# The console floats on the floor: one pane of dark glass from the powers' row to under Reroll,
+		# so neither the floor nor a pane's edge shows in the gap between the row and the dice (Ryan, 4
+		# December: "keep the mask in the gap between", then "that faint divider line between dice and
+		# buttons can go").
+		bg.glass = [Rect2(0.0, POWERS_Y - 6.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (POWERS_Y - 6.0))]
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []

@@ -2288,7 +2288,8 @@ func test_the_eye_and_reroll_keep_off_the_grounds() -> void:
 	assert_true(glass.encloses(s._eye.get_rect()) and glass.encloses(s._switch.get_rect()) and glass.encloses(s._log_btn.get_rect()), "all three inside the row's glass (Ryan, 29 October: they did not fit it)")
 	var seam := s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y + SkirmishScreen.REROLL_GAP
 	assert_true(seam <= s.MECH_Y, "Reroll clear of the machines' row")
-	assert_true(glass.end.y > s._bg.glass[1].position.y, "the row's glass runs into the dice's: no floor between them (Ryan, 4 December: \"keep the mask in the gap between\")")
+	assert_eq(s._bg.glass.size(), 1, "one pane, no edge across it between the row and the dice (Ryan, 4 December: \"that faint divider line between dice and buttons can go\")")
+	assert_true(glass.end.y >= s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y, "running on under the dice and Reroll, no floor in the gap (\"keep the mask in the gap between\")")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
