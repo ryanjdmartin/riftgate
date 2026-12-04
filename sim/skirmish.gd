@@ -114,7 +114,6 @@ class MechState:
 	var last_used: Face = null      # the die entry it used last this skirmish, null before its first use: what Spitter I carries (the Cottonmouth's, Ryan, 28 November: "the last used component"), the entry itself, so a die that folds or turns keeps it
 	var last_shape: int = 0         # the shape of that use: AREA_ROW (a Spread shot, aimed at the front rank), AREA_COLUMN (Penetrate, at the back) or 0 (no shot): what Stalker I compares
 	var held_entry: int = -1        # the entry a commander's lock keeps (Lock In, Skirmish.use_power): the die rerolls nothing this round, used or not, and opens the next on this entry with no roll; -1 for none
-	var forecast: int = -1          # the entry a commander's forecast drew for the next round's roll (Foresight), shown on the die and landed as that round's roll; -1 for none
 
 	## The heat it carries past its maximum, a stack a point (the reboot's Overheated).
 	func overheat_stacks() -> int:
@@ -392,6 +391,10 @@ var roll_marks: Array[int] = []       # the log's length at each roll of the fig
 ## first round it may be used again (0: up as the skirmish opens, every one). Empty for a fight no
 ## commander leads: the runners, the campaign and the tests' own.
 var powers: Array = []
+## The columns a commander's rank flip traded this turn (Feint; Ryan, 4 December: "Flipping the ranks
+## for one turn is actually pretty cool. That could work."), by index, each trading back as the
+## Frames' turn ends, before the Sprites act (trade_ranks_back). Empty with no flip standing.
+var flipped_columns: Array = []
 
 
 func _init(seed_value: int = 0, columns_arg: int = DEFAULT_COLUMNS) -> void:
@@ -2523,28 +2526,21 @@ func _roll(ms: MechState) -> int:
 	return ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
 
 
-## The entry a die opens the round on: a commander's lock kept, no roll made (Lock In); a
-## forecast landed, the roll drawn early and so a roll for whatever reads one (Foresight); else
-## the round's roll. A lock or a forecast whose entry could not come up now is let go and the die
-## rolls (_may_come_up: a burrow, a rage), and so is a lock whose entry is dark as the round opens
-## (a jam laid in the Sprites' turn; one its own cooldown darkened let go as it was used,
-## _lapse_lock), the log saying so. Either is spent as the round opens, whatever came of it.
+## The entry a die opens the round on: a commander's lock kept, no roll made (Lock In); else the
+## round's roll. A lock whose entry could not come up now is let go and the die rolls
+## (_may_come_up: a burrow, a rage), and so is one whose entry is dark as the round opens (a jam
+## laid in the Sprites' turn; one its own cooldown darkened let go as it was used, _lapse_lock),
+## the log saying so. The lock is spent as the round opens, whatever came of it.
 func _round_face(ms: MechState) -> int:
 	if previewing:
 		return _roll(ms)   # the copy keeps its entry
 	var keep := ms.held_entry
-	var told := ms.forecast
 	ms.held_entry = -1
-	ms.forecast = -1
 	if keep >= 0 and _may_come_up(ms, keep) and not Effects.is_entry_disabled(ms.unit, keep):
 		log.append(Templates.say("log.power_keeps", {"name": ms.unit.display_name, "piece": entry_name(ms, keep), "power": _power_name("hold")}))
 		return keep
 	if keep >= 0 and keep < ms.die.faces.size():
 		log.append(Templates.say("log.power_lapses", {"name": ms.unit.display_name, "piece": entry_name(ms, keep), "power": _power_name("hold")}))
-	if told >= 0 and _may_come_up(ms, told):
-		_rolled(ms)
-		log.append(Templates.say("log.power_lands", {"name": ms.unit.display_name, "piece": entry_name(ms, told), "power": _power_name("foresee")}))
-		return told
 	return _roll(ms)
 
 
@@ -2761,20 +2757,20 @@ func _power_foe_ok(foe) -> bool:
 
 ## Whether power `slot` may be used now: the player's turn, the power up, and its aim and choice
 ## sound. `mech_index` is the Frame it is aimed at, the one a Lure turns its Sprite on; -1 for a
-## power aimed at nobody (the rerolls), at the whole team or at a Sprite. `choice` is what it asks
-## for: Direct Order's entry by its place on the die, or the Sprite a power is aimed at (Paint
-## Target's, Pin Down's, a Lure's first pick). A Frame yet to act (retask, call) has its die unused
-## this round, no reboot piece up and no lock on it (both are rolls); any Frame is one alive and in
-## the fight. The commander is no unit on the field, so Phased shuts no power out; a Swallowed Frame
+## power aimed at nobody (the rerolls), at the whole team, at a Sprite or at the whole field.
+## `choice` is what it asks for: Direct Order's entry by its place on the die, or the Sprite a power
+## is aimed at (Paint Target's, Pin Down's, a Lure's first pick). A Frame yet to act (retask, call)
+## has its die unused this round, no reboot piece up and no lock on it (both are rolls); any Frame
+## is one alive and in the fight. The commander is no unit on the field, so Phased shuts no power out; a Swallowed Frame
 ## is out of the fight. A power that would change nothing is refused, so no cooldown is spent on it:
-## a lock on a die locked or foreseen already, on a blank, on an entry no roll could land on or one
-## dark next round (one dark this round alone may be locked into the next); a Retask from a blank or with nothing of the other kind; a forecast on a die that
-## steps (its next is shown) or one locked or told already; a Shield Boost on a Broken, full or
+## a lock on a die locked already, on a blank, on an entry no roll could land on or one dark next
+## round (one dark this round alone may be locked into the next), used or not; a Retask from a blank
+## or with nothing of the other kind; a Shield Boost on a Broken, full or
 ## rebooting Shield (a broken shield gains none until the reboot, whatever raises it); a Coolant
 ## Dump on no Heat; a cleanse with nothing to remove; a Barrier and Ward on a Frame carrying both; a
 ## Phasing on one waiting already; marks a Ward would turn away whole, or that the Sprite holds
 ## already; a Lure its Sprite could not take or answers already; a regen where no Shield could take
-## any.
+## any; a rank flip with no column to trade.
 func can_use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 	if state != State.ASSIGN or slot < 0 or slot >= powers.size() or power_dark_rounds(slot) > 0:
 		return false
@@ -2790,6 +2786,8 @@ func can_use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			return _foe_power_ok(p, choice)
 		"lure":
 			return _lure_power_ok(mech_index, choice)
+		"field":
+			return _field_power_ok(p)
 	if mech_index < 0 or mech_index >= mechs.size():
 		return false
 	var ms := mechs[mech_index]
@@ -2801,13 +2799,11 @@ func can_use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 		"hold":
 			# The entry as printed: a dark one lighting as this turn ends may be locked into the next.
 			var raw: Face = ms.die.faces[ms.face_index] if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else null
-			return ms.held_entry < 0 and ms.forecast < 0 and raw != null and raw.kind != Face.Kind.BLANK and _may_come_up(ms, ms.face_index) and not _dark_next_round(ms, ms.face_index)
+			return ms.held_entry < 0 and raw != null and raw.kind != Face.Kind.BLANK and _may_come_up(ms, ms.face_index) and not _dark_next_round(ms, ms.face_index)
 		"retask":
 			return not _retask_pool(ms).is_empty()
 		"call":
 			return (choice is int or choice is float) and _call_pool(ms).has(int(choice))
-		"foresee":
-			return ms.held_entry < 0 and ms.forecast < 0 and not Effects.steps_die(ms.unit)
 		"shield_fill":
 			return not ms.rebooting and not ms.shield_broken and ms.unit.shield > 0 and ms.unit.shield < ms.unit.shield_max
 		"heat_dump":
@@ -2864,15 +2860,26 @@ func _foe_power_ok(p: Dictionary, foe) -> bool:
 ## live Frame in the fight, and a pick the Sprite would move as a Lure's (keyword_turned: a move at
 ## every Frame or at nobody holds none, one stepped up mid-round has had its round, one that cannot
 ## target the Frame keeps its own), never one on that Frame already. A Suppressed Sprite makes no
-## move this round, so it has no pick to turn.
+## move this round, so it has no pick to turn. The turn is the Frame's, as its own Lure's would be,
+## so the Frame must reach the Sprite (Ryan, 4 December: "A phased sprite shouldn't be allowed to be
+## lured to an unphased frame"): a Phased Sprite turns onto a Phased Frame alone.
 func _lure_power_ok(mech_index: int, foe) -> bool:
 	if not _power_foe_ok(foe) or mech_index < 0 or mech_index >= mechs.size():
 		return false
 	var ms := mechs[mech_index]
 	var f := foe as Foe
-	if not ms.alive() or paused(ms) or f.target == ms or f.is_suppressed():
+	if not ms.alive() or paused(ms) or f.target == ms or f.is_suppressed() or not reaches(ms, f):
 		return false
 	return keyword_turned(ms, null, Face.Keyword.LURE, f).is_empty()
+
+
+## Whether a power over the whole field would change anything: a rank flip with a column to trade
+## (_flippable_columns) and none standing this turn, since a second would only trade the first back.
+func _field_power_ok(p: Dictionary) -> bool:
+	match str(p.get("effect", "")):
+		"rank_flip":
+			return flipped_columns.is_empty() and not _flippable_columns().is_empty()
+	return false
 
 
 ## What a power aimed at machine `mech_index` leaves the player to choose: Direct Order's entries;
@@ -2888,14 +2895,14 @@ func power_choices(slot: int, mech_index: int) -> Array:
 ## Whether power `slot` may be aimed at machine `mech_index` now, whatever it then asks: the
 ## screen's hover while a power is dragged. A power over the whole team lands on any Frame in the
 ## fight, one aimed at nobody with no Frame named (-1); one aimed at a Sprite, a Lure's first pick
-## among them, on no Frame (power_aims_foe).
+## among them, or at the whole field, on no Frame (power_aims_foe).
 func power_aims(slot: int, mech_index: int = -1) -> bool:
 	if slot < 0 or slot >= powers.size():
 		return false
 	match Commander.target_of(powers[slot]):
 		"":
 			return mech_index < 0 and can_use_power(slot)
-		"foe", "lure":
+		"foe", "lure", "field":
 			return false
 		"team":
 			return mech_index >= 0 and mech_index < mechs.size() and mechs[mech_index].alive() and not paused(mechs[mech_index]) and can_use_power(slot)
@@ -2908,7 +2915,8 @@ func power_aims(slot: int, mech_index: int = -1) -> bool:
 
 
 ## Whether power `slot` may be aimed at Sprite `foe` now: one aimed at a Sprite that would lay
-## something on it, or a Lure with a Frame left to turn it on (lure_frames, its second pick).
+## something on it, a Lure with a Frame left to turn it on (lure_frames, its second pick), or one
+## over the whole field with a use to make, dropped on any Sprite in its reach (_power_foe_ok).
 func power_aims_foe(slot: int, foe) -> bool:
 	if slot < 0 or slot >= powers.size():
 		return false
@@ -2917,6 +2925,8 @@ func power_aims_foe(slot: int, foe) -> bool:
 			return can_use_power(slot, -1, foe)
 		"lure":
 			return not lure_frames(slot, foe).is_empty()
+		"field":
+			return _power_foe_ok(foe) and can_use_power(slot)
 	return false
 
 
@@ -2931,11 +2941,10 @@ func lure_frames(slot: int, foe) -> Array:
 
 
 ## Use power `slot` (can_use_power says when it may), then start its cooldown. A power that draws
-## from the stream (a Retask among more than one entry, a forecast) is the undo's floor; any other
-## is taken back like a spend. A Retask or a Direct Order is a roll of its die, so whatever reads
-## one answers (the Giant Sloth's Power, a Muster); a forecast is the next round's roll, read as
-## it lands. What a power grants or lays lands as any grant or mark does, on its own clock, a Ward
-## turning a mark as it turns any. False when it may not.
+## from the stream (a Retask among more than one entry) is the undo's floor; any other is taken
+## back like a spend. A Retask or a Direct Order is a roll of its die, so whatever reads one
+## answers (the Giant Sloth's Power, a Muster). What a power grants or lays lands as any grant or
+## mark does, on its own clock, a Ward turning a mark as it turns any. False when it may not.
 func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 	if not can_use_power(slot, mech_index, choice):
 		return false
@@ -2954,9 +2963,6 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			log.append(Templates.say("log.power_rolls", {"name": ms.unit.display_name, "power": name}))
 			_rolled(ms)
 			ms.face_index = int(pool[0]) if pool.size() == 1 else int(pool[rng.randi_range(0, pool.size() - 1)])   # one place to land draws nothing
-		"foresee":
-			ms.forecast = ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
-			log.append(Templates.say("log.power_foresees", {"name": ms.unit.display_name, "piece": entry_name(ms, ms.forecast), "power": name}))
 		"call":
 			log.append(Templates.say("log.power_sets", {"name": ms.unit.display_name, "piece": entry_name(ms, int(choice)), "power": name}))
 			_rolled(ms)
@@ -3001,11 +3007,62 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			var foe := choice as Foe
 			foe.target = ms   # its move now falls on the Frame, as a Lure's pick does
 			log.append(Templates.say("log.power_lures", {"name": foe.display_name, "target": ms.unit.display_name, "power": name}))
+		"rank_flip":
+			_flip_ranks(name)
 	p["ready"] = round + maxi(0, int(p.get("cooldown", 0))) + 1
 	if rng.state != before:
 		_mark_roll()   # a draw: the undo's floor
 	elif not snap.is_empty():
 		history.append(snap)
+	return true
+
+
+## The columns a rank flip may trade (Feint): every column holding something to move, a Sprite, a
+## twin slot's pair or a corpse, but one a massive Sprite fills (both its slots are its own) and one
+## holding a Sprite Aloft, which no power reaches, the Sprite in its column staying with it.
+func _flippable_columns() -> Array:
+	var out: Array = []
+	for col in range(columns):
+		var standing := slot_foes(0, col) + slot_foes(1, col)
+		if standing.is_empty() and not corpses.has(Vector2i(0, col)) and not corpses.has(Vector2i(1, col)):
+			continue
+		if standing.any(func(f: Foe) -> bool: return f.is_massive() or Effects.has(f, "aloft")):
+			continue
+		out.append(col)
+	return out
+
+
+## The Sprites' front and back ranks trade places for the Frames' turn (Feint): each column with
+## something to move trades its two slots (_trade_column), and the columns are kept to trade back
+## as the turn ends (trade_ranks_back). A Sprite keeps its pick and its move, as a swap's does; a
+## light stays over its slot, whatever stands in it then. A column an Aloft Sprite holds stays,
+## the log saying so.
+func _flip_ranks(name: String) -> void:
+	for f in field_foes():
+		if Effects.has(f, "aloft"):
+			log.append(Templates.say("log.flip_aloft", {"name": f.display_name, "status": str(Effects.status_name("aloft"))}))
+	flipped_columns = _flippable_columns()
+	for col in flipped_columns:
+		_trade_column(int(col))
+	log.append(Templates.say("log.power_flips", {"power": name}))
+	_refresh_kin()
+	_refresh_guards()
+
+
+## The ranks a flip traded trade back as the Frames' turn ends, before the Sprites act (Feint):
+## each column it traded trades again, whatever its slots hold now, so a Sprite killed leaves its
+## slot empty and a corpse laid since goes with its slot. True when a flip stood. END TURN's
+## (_end_player_turn), and the screen's just before it, so the field is drawn as the Sprites will
+## act from it.
+func trade_ranks_back() -> bool:
+	if flipped_columns.is_empty():
+		return false
+	for col in flipped_columns:
+		_trade_column(int(col))
+	flipped_columns = []
+	log.append(Templates.say("log.power_flips_back", {"power": _power_name("rank_flip")}))
+	_refresh_kin()
+	_refresh_guards()
 	return true
 
 
@@ -3917,6 +3974,7 @@ func _round_kills() -> void:
 ## heat, 13 October), the shield first, so a cleanse took it off in the turn the player had.
 ## END TURN's.
 func _end_player_turn() -> void:
+	trade_ranks_back()   # a rank flip's ranks trade back as the Frames' turn ends (Feint), before anything of the turn's end
 	overheats.clear()
 	ablations.clear()
 	history.clear()   # the enemy's turn draws: nothing before it comes back
@@ -4355,6 +4413,28 @@ func _swap(first: Foe, second) -> void:
 		log.append(Templates.say("log.to_front" if slot.x == 0 else "log.to_back", {"name": first.display_name}))
 	_refresh_kin()
 	_refresh_guards()
+
+
+## Column `col`'s two slots trade what they hold (a rank flip, Feint): a Sprite, a twin slot's pair
+## together, a corpse with its slot, or nothing. A massive Sprite fills both and is left as it stands.
+func _trade_column(col: int) -> void:
+	var top := Vector2i(0, col)
+	var bottom := Vector2i(1, col)
+	var lead := foe_at(0, col)
+	if lead != null and lead.is_massive():
+		return
+	var ours := _slot_contents(top)
+	var theirs := _slot_contents(bottom)
+	var fallen_top = corpses.get(top, null)
+	var fallen_bottom = corpses.get(bottom, null)
+	_set_contents(top, theirs)
+	_set_contents(bottom, ours)
+	corpses.erase(top)
+	corpses.erase(bottom)
+	if fallen_bottom != null:
+		corpses[top] = fallen_bottom
+	if fallen_top != null:
+		corpses[bottom] = fallen_top
 
 
 ## A slot's contents, [the left foe or null, its twin or null].

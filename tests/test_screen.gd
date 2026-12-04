@@ -1442,12 +1442,11 @@ func test_a_power_that_asks_opens_its_chooser_and_lands_with_the_answer() -> voi
 	s.free()
 
 
-## A die a commander's power reaches says so: one locked in wears its lock used or not, a second and
-## heavier set of brackets and LOCKED IN, its readout naming the component it keeps; no hold unlocks
-## it and REROLL passes it by; the next round opens on that component with the screen's own lock on
-## it. One whose next roll Foresight drew shows its next component in the passive's box, with its line.
-func test_a_die_locked_in_and_a_foretold_one_say_so() -> void:
-	var s := _power_screen([["hold", 1], ["foresee", 1]])
+## A die a commander locks in says so: it wears its lock used or not, a second and heavier set of
+## brackets and LOCKED IN, its readout naming the component it keeps; no hold unlocks it and REROLL
+## passes it by; the next round opens on that component with the screen's own lock on it.
+func test_a_die_locked_in_says_so() -> void:
+	var s := _power_screen([["hold", 1]])
 	var ms0: Skirmish.MechState = s.sk.mechs[0]
 	var at := ms0.face_index
 	assert_true(s.use_power(0, 0), "locked in")
@@ -1457,14 +1456,6 @@ func test_a_die_locked_in_and_a_foretold_one_say_so() -> void:
 	assert_eq(s._pop, {"die": 0}, "a hold reads it")
 	assert_true(s._dice[0].locked and not s.locked[0], "and leaves the commander's lock as it stands")
 	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("state.held", {"piece": s.sk.entry_name(ms0, at)})), "its readout names what it keeps")
-	s._close_pop()
-	s.use_power(1, 1)
-	var ms: Skirmish.MechState = s.sk.mechs[1]
-	assert_true(ms.forecast >= 0, "the next roll drawn")
-	assert_true(s._dice[1].next_face != null and s._dice[1].next_face.component == ms.die.faces[ms.forecast].component, "shown in the passive's box")
-	s._on_die_tapped(1)
-	var said := Templates.say("hold.foretold", {"place": Hud.roman(ms.forecast + 1), "name": ContentDB.load_default().component_name(ms.die.faces[ms.forecast].component)})
-	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == said), "and its line in the readout: %s" % said)
 	s._close_pop()
 	s._end_turn_now()
 	assert_eq(ms0.face_index, at, "the next round opens on the entry it was locked into")
@@ -1526,6 +1517,35 @@ func test_powers_aimed_at_a_sprite_the_team_and_a_decoys_frame() -> void:
 	assert_true(s._power_wait.is_empty(), "a tap on a lit Frame lands it")
 	assert_eq(foe.target, s.sk.mechs[int(to[0])], "the Sprite turned on it")
 	assert_true(s.sk.power_dark_rounds(2) > 0, "the power used")
+	s.free()
+
+
+## A power over the whole field (Feint) lights every Sprite it may be dropped on and lands on the one
+## it is dropped on: the field is drawn with the ranks traded, each Sprite's view in the slot it now
+## stands in, and END TURN draws them back where they stood before the Sprites' turn plays.
+func test_a_feint_draws_the_ranks_traded_and_back() -> void:
+	var s := _power_screen([["rank_flip", 3]])
+	var foe: Foe = null
+	for f in s.sk.field_foes():
+		if not f.is_massive() and s.sk.twin_of(f) == null:
+			foe = f
+			break
+	assert_true(foe != null, "a Sprite alone in its slot")
+	var rank := foe.rank
+	var col := foe.column
+	var fv := s._foe_view_for(foe)
+	var at := fv.get_global_transform() * fv.drawing_rect().get_center()
+	s._on_power_drag_started(0)
+	for f in s.sk.field_foes():
+		assert_true(s._foe_view_for(f).highlight, "every Sprite lit: %s" % f.display_name)
+	assert_false(s._dice[0].aimed or s._mech_views[0].highlight, "no Frame lit for it")
+	assert_eq(s.power_target_at(at), foe, "over a Sprite: its target")
+	s._on_power_drag_ended(at)
+	assert_eq(foe.rank, 1 - rank, "dropped on a Sprite: the ranks trade")
+	assert_true(s._foe_view_for(foe) == s._slot_views[1 - rank][col], "its view drawn in the slot it now stands in")
+	s._end_turn_now()
+	assert_true(s.sk.flipped_columns.is_empty() and foe.rank == rank, "END TURN: the ranks trade back")
+	assert_true(s._foe_view_for(foe) == s._slot_views[rank][col], "drawn where it stood")
 	s.free()
 
 

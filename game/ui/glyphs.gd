@@ -623,12 +623,14 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			# Retask: the reroll's arrow round a dot, a roll narrowed to one kind.
 			draw(ci, "reroll", c, size, color, width)
 			ci.draw_circle(c, s * 0.24, color)
-		"foresee":
-			# Foresight: next round's die, its square to the right, and the arrow reaching it now.
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.05, -s * 0.62), Vector2(s * 1.0, s * 1.24)), color, false, width)
-			ci.draw_line(c + Vector2(-s, 0), c + Vector2(-s * 0.4, 0), color, width)
-			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.48, -s * 0.32), c + Vector2(-s * 0.48, s * 0.32), c + Vector2(-s * 0.14, 0)]), color)
-			ci.draw_circle(c + Vector2(s * 0.45, 0), s * 0.16, color)
+		"ranks":
+			# Feint: the swap's two arrows stood on end, one up and one down, the front and back ranks
+			# trading places; a bar across their middle for the line between the ranks.
+			ci.draw_line(c + Vector2(-s * 0.38, s * 0.85), c + Vector2(-s * 0.38, -s * 0.85), color, width)
+			ci.draw_line(c + Vector2(-s * 0.38, -s * 0.85), c + Vector2(-s * 0.8, -s * 0.42), color, width)
+			ci.draw_line(c + Vector2(s * 0.38, -s * 0.85), c + Vector2(s * 0.38, s * 0.85), color, width)
+			ci.draw_line(c + Vector2(s * 0.38, s * 0.85), c + Vector2(s * 0.8, s * 0.42), color, width)
+			ci.draw_line(c + Vector2(-s * 0.9, 0.0), c + Vector2(s * 0.9, 0.0), Color(color, color.a * 0.6), width * 0.75)
 		# ---- the fantasy set: enemy intents, drawn in the register of the foes, not the HUD
 		"sword":
 			ci.draw_line(c + Vector2(-s * 0.7, s * 0.7), c + Vector2(s * 0.75, -s * 0.75), color, width)

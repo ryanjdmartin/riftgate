@@ -52,10 +52,10 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1722 tests, 415,418 checks, green on 4.8-beta4 (4 December, main of 3 December with the
-  commander's powers' second bench built on it: Lock In, Retask's flip, nine more powers, Coolant,
-  and the screen's aims at a Sprite, the team and a Decoy's two steps). Read the checks' count, never the exit code alone (the runner fails a run
-  whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
+- Tests: 1729 tests, 415,472 checks, green on 4.8-beta4 (4 December, main of 3 December with the
+  commander's powers built on it: the second bench, then Ryan's rulings of 4 December, Feint and
+  Foresight's cut among them). Read the checks' count, never the exit code alone (the runner fails a
+  run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
@@ -84,8 +84,11 @@ play line in the to-do's Ryan list.
   commander's powers ride every fight since 3 December (Ryan: "I'd rather have this in play. Go
   with two slots"): two from the harness's Team page, each on a cooldown in rounds, up again as
   each fight opens, the sixteen in content drafts on placeholder cooldowns and values (4 December:
-  Lock In and Retask's flip on his word, nine more from his list, a Resource bar's fill planned
-  until the bars are known); no policy spends them, so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
+  Lock In, locking a die used or not, before its use or after, and Retask's flip on his word, nine
+  more from his list, a Resource bar's fill planned until the bars are known; then Feint, his rank
+  flip in Claude's one-turn form, the ranks trading back at END TURN, Foresight cut, the hull repair
+  tabled, Paint Target at Exposed 1, and a Decoy's turn its Frame's, so a Phased Sprite turns onto a
+  Phased Frame alone); no policy spends them, so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
   sections 5 and 8.
 - **The foes.** A move is a short list of steps (`also`) and so is a fall (`on_death`). An attack
   at one machine picks as the round opens, never overkills, may carry an `aim` on the move, and
@@ -184,9 +187,9 @@ play line in the to-do's Ryan list.
   scan band sweeps less often, and the feed's events and the
   ground tear come a little less often (his minor things of that day, passed running the same day).
   The skirmish screen's commander's powers stand in two slots where the log strip stood, aimed by a
-  drag as a die is (at a die, a Frame, the team on any Frame, a Sprite, or a Sprite and then the
-  Frame a Decoy turns it on), the log behind LOG beside the switch and the eye (3 and 4 December,
-  first cuts for his eye: the to-do's judge line).
+  drag as a die is (at a die, a Frame, the team on any Frame, a Sprite, the field on any Sprite, or
+  a Sprite and then the Frame a Decoy turns it on), the log behind LOG beside the switch and the eye
+  (3 and 4 December, first cuts for his eye: the to-do's judge line).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -340,7 +343,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.724 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.725 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
   its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
@@ -351,7 +354,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   designed from a clean slate (powers from the hangar on skirmish cooldowns, the command die and
   the one-shots retired) and built the same day (two slots, where the log stood; Claude's three
   built calls a Lean); and on 4 December Lock In, Retask's flip and the second bench (section 8),
-  with section 12's four commander questions.
+  then his answers to section 12's four commander questions: Feint's row, Foresight's cut, the hull
+  repair tabled and the Phased ruling.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

@@ -434,13 +434,13 @@ python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain
 # minutes, the greedy's two in about eighteen), then compare: every fight's log the same and every
 # fight's event count the same means nothing the engine or the bot plays moved; records that part
 # at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
-# read one fight whole on both trees (--fight) and strip the keys you cut; a log that differs names
+# read one fight whole on both trees (--fight) and strip the keys you cut or added; a log that differs names
 # the fights where the play moved, to be read and named in docs/measurements.md.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
 python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy
 godot --headless --path . -s tools/behaviour_trace.gd -- --out build/fight --fight "<id from a .log's ### line>"   # one fight whole
-python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the cut keys accounted for
+python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the keys cut or added, accounted for
 ```
 
 ### Screenshots
@@ -459,7 +459,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
-# (RIFTGATE_POWERS=lock_in,foresight: a die locked in, a foreseen one and both slots dark), poweraim (a
+# (RIFTGATE_POWERS=lock_in,feint: a die locked in, the ranks traded and both slots dark), poweraim (a
 # power in hand), powerfoe (RIFTGATE_POWERS=paint_target: one aimed at a Sprite in hand), powerwait
 # (RIFTGATE_POWERS=decoy: a Decoy waiting on its Frame), powerpick (RIFTGATE_POWERS=direct_order: its
 # chooser), powerread.

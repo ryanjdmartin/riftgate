@@ -147,10 +147,10 @@ func _apply_pose() -> void:
 			# A die's double-tap (23 November): the whole die at its live numbers, the one showing marked.
 			s._open_die_view(0)
 		"powers":
-			# The commander's powers used (3 December; RIFTGATE_POWERS picks them, lock_in,foresight
-			# for both marks): the first on the first die, the second on the second, each slot dark
-			# with its rounds left, a die locked in and a told die's next component in its box; one
-			# aimed at a Sprite on the first it may land on, a Decoy turning it on its first Frame.
+			# The commander's powers used (3 December; RIFTGATE_POWERS picks them, lock_in,feint for
+			# a die locked in and the ranks traded): the first on the first die, the second on the
+			# second, each slot dark with its rounds left; one aimed at a Sprite on the first it may
+			# land on, a Decoy turning it on its first Frame, one over the whole field on any Sprite.
 			for k in range(s.sk.powers.size()):
 				var i := k if k < s.sk.mechs.size() else 0
 				var foes: Array = []

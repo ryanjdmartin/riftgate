@@ -205,6 +205,38 @@ func test_a_die_locked_in_and_spent_may_act_again() -> void:
 	assert_eq(b.face_index, 0, "the next round opens on the entry it was locked into")
 
 
+## A die may be locked in after it is used as well as before (Ryan, 4 December: "Should be able to
+## lock in a die after it's used, since it doesn't matter"), and after its turn went to a Reboot.
+## A piece whose own cooldown darkens it through the next round is refused after its use, as it is
+## let go when used after its lock: which comes first changes nothing.
+func test_a_die_may_be_locked_in_after_it_is_used() -> void:
+	var gun := Face.attack(30, L)
+	gun.cooldown = 1
+	var u := _mech("A", _mixed())
+	var r := _mech("B", _mixed())
+	var c := _mech("C", Die.of([gun, Face.attack(10, L)]))
+	var sk := _fight([u, r, c], [_power("hold", 0), _power("hold", 0), _power("hold", 0)])
+	var ms := sk.mechs[0]
+	ms.face_index = 1
+	assert_true(sk.assign(0, sk.front[0]), "A used first")
+	assert_true(sk.power_aims(0, 0), "a used die may be locked in")
+	assert_true(sk.use_power(0, 0), "locked in after its use")
+	assert_eq([ms.held_entry, ms.assigned], [1, true], "its entry kept, the die spent as it was")
+	var rb := sk.mechs[1]
+	rb.face_index = 0
+	r.shield = 5
+	assert_true(sk.reboot_mech(1), "B gives its turn to a Reboot")
+	assert_true(sk.use_power(1, 1), "and is locked in after it")
+	var cm := sk.mechs[2]
+	cm.face_index = 0
+	assert_true(sk.assign(2, sk.front[0]), "C fires its gun, whose cooldown darkens it through the next round")
+	assert_false(sk.power_aims(2, 2), "nothing to keep: refused")
+	sk.end_round()
+	sk.start_round()
+	assert_eq([ms.face_index, ms.held_entry], [1, -1], "A's next round opens on the entry it was locked into")
+	assert_eq([rb.face_index, r.shield], [0, 40], "and B's, back whole from its Reboot")
+
+
 ## A lock whose entry could not come up as the round opens is let go and the die rolls, the log
 ## saying so: an entry its die no longer has, one a jam darkened in the Sprites' turn, and one its
 ## own cooldown darkens past this round, let go as it is used. An entry dark this round alone may
@@ -288,35 +320,6 @@ func test_retask_flips_to_the_other_kind_and_is_a_roll() -> void:
 	assert_false(sk3.can_use_power(0, 0), "weapons alone: nowhere to turn")
 	sk3.mechs[0].face_index = 2
 	assert_false(sk3.can_use_power(0, 0), "a blank is no kind: refused")
-
-
-# ---------------------------------------------------------------- foresee
-
-## Foresight draws the next round's roll now (the undo's floor) and the die opens the next round on
-## it, a roll as it lands; a stepping die, whose next is shown already, is refused, and so is a die
-## already told or held.
-func test_foresight_lands_as_the_next_rounds_roll() -> void:
-	var u := _mech("A", Die.of([Face.attack(1, L), Face.attack(2, L), Face.attack(3, L), Face.attack(4, L)]))
-	u.grant_passive(ROLLED)
-	var sk := _fight([u, _mech("B", Die.single(Face.attack(5, L)))], [_power("foresee"), _power("hold")])
-	var ms := sk.mechs[0]
-	var marks := sk.roll_marks.size()
-	assert_true(sk.use_power(0, 0), "foreseen")
-	var told := ms.forecast
-	assert_true(told >= 0 and told < 4, "an entry drawn")
-	assert_eq([sk.undo_depth(), sk.roll_marks.size()], [0, marks + 1], "a draw: the undo's floor")
-	assert_false(sk.can_use_power(1, 0), "a told die is not locked in")
-	assert_true(sk.assign(0, sk.front[0]), "the die is used as usual this round")
-	Effects.remove(u, "power")
-	sk.end_round()
-	sk.start_round()
-	assert_eq(ms.face_index, told, "the next round opens on the forecast")
-	assert_eq(ms.forecast, -1, "the forecast spent")
-	assert_eq(_power_of(sk, 0), 1, "a roll as it lands, once")
-	var w := _mech("C", Die.of([Face.attack(1, L), Face.attack(2, L), Face.attack(3, L)]))
-	w.grant_passive(STEP)
-	var sk2 := _fight([w], [_power("foresee")])
-	assert_false(sk2.can_use_power(0, 0), "a stepping die's next is shown: refused")
 
 
 # ---------------------------------------------------------------- call
@@ -476,6 +479,29 @@ func test_decoy_turns_a_sprites_pick() -> void:
 	assert_true(sk.lure_frames(1, foe).is_empty(), "a Suppressed Sprite makes no move to turn")
 
 
+## A Decoy's turn is its Frame's, as a Frame's own Lure is (Ryan, 4 December: "A phased sprite
+## shouldn't be allowed to be lured to an unphased frame"): a Phased Sprite turns onto a Phased Frame
+## alone, and a Sprite that is not Phased onto no Phased Frame, which it cannot reach. Every other
+## power reaches a Phased unit, the commander being no unit on the field ("Otherwise yes I think the
+## commander can interact with phased units as you stated").
+func test_a_decoy_turns_a_phased_sprite_onto_a_phased_frame_alone() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L))), _mech("B", Die.single(Face.attack(5, L))), _mech("C", Die.single(Face.attack(5, L)))], [_power("lure"), _power("expose", 1, 1)])
+	var foe: Foe = sk.front[0]
+	var on := sk.mechs.find(foe.target)
+	var others: Array = []
+	for i in range(3):
+		if i != on:
+			others.append(i)
+	Effects.grant_for_rounds(foe, Effects.STATUS["phased"], "test", sk.round)
+	assert_true(sk.lure_frames(0, foe).is_empty(), "a Phased Sprite: no Frame that is not Phased to turn it on")
+	assert_false(sk.power_aims_foe(0, foe), "so no Decoy aims at it")
+	Effects.grant_for_rounds(sk.mechs[others[0]].unit, Effects.STATUS["phased"], "test", sk.round)
+	assert_eq(sk.lure_frames(0, foe), [others[0]], "a Phased Frame: the one it may turn onto")
+	assert_true(sk.power_aims_foe(1, foe), "and a mark reaches the Phased Sprite all the same")
+	Effects.remove(foe, "phased")
+	assert_eq(sk.lure_frames(0, foe), [others[1]], "a Sprite that is not Phased: never onto the Phased Frame, which it cannot reach")
+
+
 ## Shield Relay's Regenerating pays each Frame whose Shield stands a point a stack as its turn ends,
 ## then a stack fades; a Broken Shield takes none until the Reboot, and with no Shield that could
 ## take any the power is refused.
@@ -530,17 +556,158 @@ func test_phase_shift_phases_as_the_round_ends() -> void:
 	assert_true(Effects.has(u, "phased"), "Phased as the round ends")
 
 
+# ---------------------------------------------------------------- feint
+
+## A fight of the machines given (one with a Direct gun of 1000 by default) against the Sprites
+## given, each stood where the test says, [foe, rank, column], a massive one in both slots of its
+## column; the powers set and the round open, the undo kept as the screen keeps it.
+func _ranked(cells: Array, powers: Array, units: Array = []) -> Skirmish:
+	var sk := Skirmish.new(7)
+	sk.keeps_undo = true
+	if units.is_empty():
+		units = [_mech("A", Die.single(Face.attack(1000, L)))]
+	for u in units:
+		sk.add_mech(u)
+	var foes: Array = []
+	for cell in cells:
+		foes.append(cell[0])
+	sk.add_foes(foes)
+	sk.set_powers(powers)
+	sk.begin()
+	for col in range(sk.columns):
+		sk.front[col] = null
+		sk.back[col] = null
+	for cell in cells:
+		sk._place(cell[0], cell[1], cell[2])
+	sk.start_round()
+	return sk
+
+
+## Feint (Ryan, 4 December: "Flipping the ranks for one turn is actually pretty cool. That could
+## work."): dropped on any Sprite, every column's two slots trade places, a Sprite alone in its column
+## moving to the other rank, and every Sprite keeps its pick; Direct reaches what stood behind. As the
+## Frames' turn ends the ranks trade back, before the Sprites act, so they act from where they stood,
+## the front rank first.
+func test_feint_trades_the_ranks_for_the_frames_turn() -> void:
+	var a := Foe.make("Fore", 50, 1)
+	var b := Foe.make("Aft", 50, 1, true)
+	var c := Foe.make("Lone", 50, 1)
+	var d := Foe.make("Rear", 50, 1, true)
+	var sk := _ranked([[a, 0, 0], [b, 1, 0], [c, 0, 1], [d, 1, 2]], [_power("rank_flip", 3)])
+	var picks := [a.target, b.target, c.target, d.target]
+	assert_false(sk.power_aims(0, 0), "aimed at the field, never a Frame")
+	assert_true(sk.power_aims_foe(0, b), "dropped on any Sprite, one behind too")
+	assert_false(sk.in_direct_reach(b), "behind a Sprite: out of Direct reach")
+	assert_true(sk.use_power(0, -1, b), "Feint")
+	assert_eq([sk.foe_at(0, 0), sk.foe_at(1, 0), sk.foe_at(0, 1), sk.foe_at(1, 1), sk.foe_at(0, 2), sk.foe_at(1, 2)], [b, a, null, c, d, null], "every column's two slots trade places")
+	assert_eq([a.rank, b.rank, c.rank, d.rank], [1, 0, 1, 0], "each Sprite in the rank it now stands in")
+	assert_true(sk.in_direct_reach(b) and not sk.in_direct_reach(a), "Direct reaches what stood behind, and not what stood in front of it")
+	assert_eq([a.target, b.target, c.target, d.target], picks, "every pick kept")
+	assert_eq(sk.flipped_columns, [0, 1, 2], "the columns traded, an empty one left be")
+	assert_false(sk.can_use_power(0, -1, a), "dark the rest of the round")
+	sk.end_round()
+	assert_eq([sk.foe_at(0, 0), sk.foe_at(1, 0), sk.foe_at(0, 1), sk.foe_at(1, 2)], [a, b, c, d], "the ranks trade back as the turn ends")
+	assert_true(sk.flipped_columns.is_empty(), "and no flip stands")
+	var order: Array = []
+	for ev in sk.turn_events:
+		if ev.get("foe") is Foe and not order.has(ev["foe"]):
+			order.append(ev["foe"])
+	assert_eq(order, [a, c, b, d], "the Sprites act from where they stood: the front rank first, then the back")
+
+
+## A column a massive Sprite fills stays as it stands, and so does one holding a Sprite Aloft, which
+## no power reaches: the Sprite with it in its column stays, the log saying why, and no Aloft Sprite
+## is a place to drop the power. With nothing else to trade it is refused.
+func test_feint_leaves_a_massive_column_and_an_aloft_ones() -> void:
+	var m := Foe.make("Bulk", 80, 1)
+	m.size = 2
+	var a := Foe.make("High", 50, 1)
+	var b := Foe.make("Under", 50, 1, true)
+	var c := Foe.make("Lone", 50, 1)
+	var sk := _ranked([[m, 0, 0], [a, 0, 1], [b, 1, 1], [c, 0, 2]], [_power("rank_flip", 3)])
+	Effects.stack(a, Effects.STATUS["aloft"], Effects.status_scope(Effects.STATUS["aloft"]), "test", 1)
+	assert_false(sk.power_aims_foe(0, a), "an Aloft Sprite is no place to drop it")
+	assert_true(sk.power_aims_foe(0, m), "a massive one is")
+	assert_true(sk.use_power(0, -1, m), "Feint")
+	assert_eq([sk.foe_at(0, 0), sk.foe_at(1, 0), m.rank], [m, m, 0], "the massive Sprite fills its column as it did")
+	assert_eq([sk.foe_at(0, 1), sk.foe_at(1, 1)], [a, b], "the Aloft Sprite's column stays")
+	assert_eq([sk.foe_at(0, 2), sk.foe_at(1, 2)], [null, c], "the rest trade")
+	assert_eq(sk.flipped_columns, [2], "the one column traded")
+	assert_true(sk.log.has(Templates.say("log.flip_aloft", {"name": "High", "status": str(Effects.status_name("aloft"))})), "the log says why its column stays")
+	var m2 := Foe.make("Bulk", 80, 1)
+	m2.size = 2
+	var high := Foe.make("High", 50, 1)
+	var sk2 := _ranked([[m2, 0, 0], [high, 0, 1]], [_power("rank_flip", 3)])
+	Effects.stack(high, Effects.STATUS["aloft"], Effects.status_scope(Effects.STATUS["aloft"]), "test", 1)
+	assert_false(sk2.can_use_power(0), "nothing to trade: refused")
+	assert_false(sk2.power_aims_foe(0, m2), "and dropped nowhere")
+
+
+## A twin slot's pair moves together and a corpse goes with its slot, as a swap moves them, and both
+## trade back as the turn ends.
+func test_feint_moves_a_pair_and_a_corpse_with_their_slots() -> void:
+	var left := Foe.make("Left", 20, 1)
+	var right := Foe.make("Right", 20, 1)
+	var e := Foe.make("Aft", 50, 1, true)
+	var sk := _ranked([[left, 0, 0], [e, 1, 1]], [_power("rank_flip", 3)])
+	sk._set_contents(Vector2i(0, 0), [left, right])
+	var part := Foe.make("Part", 10, 1)
+	part.hp = 0
+	sk.corpses[Vector2i(0, 1)] = part
+	assert_true(sk.use_power(0, -1, e), "Feint")
+	assert_eq([sk.foe_at(1, 0), sk.twins.get(Vector2i(1, 0)), sk.foe_at(0, 0), sk.twins.has(Vector2i(0, 0))], [left, right, null, false], "the pair moves together")
+	assert_eq([right.rank, right.column], [1, 0], "both halves in the rank they now stand in")
+	assert_eq([sk.foe_at(0, 1), sk.corpses.get(Vector2i(1, 1)), sk.corpses.has(Vector2i(0, 1))], [e, part, false], "the corpse goes with its slot")
+	assert_eq(sk.flipped_columns, [0, 1], "both columns traded")
+	assert_true(sk.trade_ranks_back(), "the turn ends")
+	assert_eq([sk.foe_at(0, 0), sk.twins.get(Vector2i(0, 0)), sk.foe_at(1, 1), sk.corpses.get(Vector2i(0, 1))], [left, right, e, part], "and both trade back")
+	assert_false(sk.trade_ranks_back(), "with no flip standing, nothing to trade")
+
+
+## The ranks trade back whatever their slots hold by then: a Sprite killed in the flipped turn leaves
+## its slot empty, and the one it stood in front of goes back to the front.
+func test_feint_trades_back_what_the_slots_hold() -> void:
+	var a := Foe.make("Fore", 50, 1)
+	var b := Foe.make("Aft", 50, 1, true)
+	var sk := _ranked([[a, 0, 0], [b, 1, 0]], [_power("rank_flip", 3)])
+	assert_true(sk.use_power(0, -1, a), "Feint")
+	assert_true(sk.assign(0, b), "the Sprite now in front takes the hit")
+	assert_false(b.alive(), "killed")
+	sk.end_round()
+	assert_eq([sk.foe_at(0, 0), sk.foe_at(1, 0), a.rank], [a, null, 0], "the other goes back to the front, the killed one's slot empty")
+	assert_true(sk.log.has(Templates.say("log.power_flips_back", {"power": "Test rank_flip"})), "the log says the ranks traded back")
+
+
+## A flip is a power like any: UNDO takes it back, the Sprites where they stood and its cooldown with
+## it; a copy and a save carry the columns traded, and the round preview's copy trades them back on
+## its own, leaving the fight's flip standing.
+func test_feint_undoes_and_survives_the_save_and_the_copy() -> void:
+	var a := Foe.make("Fore", 50, 1)
+	var b := Foe.make("Aft", 50, 1, true)
+	var sk := _ranked([[a, 0, 0], [b, 1, 0]], [_power("rank_flip", 3)])
+	assert_true(sk.use_power(0, -1, a), "Feint")
+	var copy := SaveGame.clone_skirmish(sk)
+	assert_eq(copy.flipped_columns, [0], "the copy carries the columns traded")
+	assert_eq([copy.foe_at(0, 0).display_name, copy.foe_at(1, 0).display_name], ["Aft", "Fore"], "and the ranks as they stand")
+	var parsed = JSON.parse_string(JSON.stringify(SaveGame._skirmish_dict(sk, null)))
+	assert_true(parsed is Dictionary and (parsed["flipped"] as Array).size() == 1 and int(parsed["flipped"][0]) == 0, "the record carries them through JSON")
+	sk.preview_round()
+	assert_eq([sk.foe_at(0, 0), sk.foe_at(1, 0), sk.flipped_columns], [b, a, [0]], "the preview's copy trades back on its own, the fight's flip standing")
+	assert_true(sk.undo(), "UNDO")
+	assert_eq([sk.foe_at(0, 0).display_name, sk.foe_at(1, 0).display_name], ["Fore", "Aft"], "the Sprites where they stood")
+	assert_true(sk.flipped_columns.is_empty() and sk.power_dark_rounds(0) == 0, "no flip standing, and its cooldown back")
+
+
 # ---------------------------------------------------------------- the record
 
-## The powers, their cooldowns, a die locked in and a told one come back from a save, a copy and an undo.
-func test_powers_locks_and_forecasts_survive_the_save_and_the_copy() -> void:
-	var sk := _fight([_mech("A", _mixed()), _mech("B", Die.of([Face.attack(1, L), Face.attack(2, L), Face.attack(3, L)]))], [_power("hold", 2), _power("foresee", 1)])
+## The powers, their cooldowns and a die locked in come back from a save, a copy and an undo.
+func test_powers_and_locks_survive_the_save_and_the_copy() -> void:
+	var sk := _fight([_mech("A", _mixed()), _mech("B", Die.of([Face.attack(1, L), Face.attack(2, L), Face.attack(3, L)]))], [_power("hold", 2)])
 	sk.mechs[0].face_index = 1
 	assert_true(sk.use_power(0, 0), "A locked in")
-	assert_true(sk.use_power(1, 1), "B told")
 	var copy := SaveGame.clone_skirmish(sk)
 	assert_eq(copy.powers, sk.powers, "the copy carries the powers and their cooldowns")
-	assert_eq([copy.mechs[0].held_entry, copy.mechs[1].forecast], [1, sk.mechs[1].forecast], "and the lock and the forecast")
+	assert_eq(copy.mechs[0].held_entry, 1, "and the lock")
 	var d := SaveGame._skirmish_dict(sk, null)
 	var parsed = JSON.parse_string(JSON.stringify(d))
 	assert_true(parsed is Dictionary, "the record is JSON")

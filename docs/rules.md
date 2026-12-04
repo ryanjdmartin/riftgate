@@ -223,8 +223,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    reboot recovers: its heat nothing, its shield whole. Every machine sheds what cooling it is
    granted, then regains what shield regen it is granted, up to its maximum (a module's, a
    passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls,
-   but one a commander's power locked in or foresaw (The commander's powers, below); entries are
-   equally likely.
+   but one a commander's power locked in (The commander's powers, below); entries are equally
+   likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate above it: the move's kind, its blow's number and strikes, and each rider by its
    mark, a numbered one with its stacks. A blow's number counts the rallies on their way to it
@@ -431,19 +431,16 @@ whole. A second one renews to the larger count, never adds.
   blank or a dark one, and each is a roll of its die, so whatever reads a roll answers (the Giant
   Sloth's Power, a Muster).
 - **Aimed at any machine in the fight**:
-  - **Lock** (Lock In): its die is locked into next round, used or not. This round nothing turns
-    it but its own rules: REROLL passes it by, no Retask or Call is aimed at it, and no reboot
-    piece comes up on it; it is spent as ever, may be given to a reboot (its machine spending
-    nothing), and a spent one may act again, the rally's roll its own. The next round opens on the
-    entry it was locked into with no roll, so nothing that reads a roll answers, and the screen's
-    own lock holds it there until the player lifts it. A dark entry that lights as this turn ends
-    may be locked into the next; a blank, an entry dark through the next round and a die already
-    foreseen are not. A lock its entry cannot keep lets go, the log saying so, and the die rolls:
-    as it is used, when the entry's own cooldown darkens it past this round; as the round opens,
-    when the entry is dark (a jam laid in the enemy's turn) or could not come up (a burrow, a rage).
-  - **Foresee** (Foresight): its next round's roll is drawn now and shown on its die, and lands
-    as that round's roll, a roll as any round's roll is. Not on a stepping die (its next entry
-    shows already) nor on one already locked in or foreseen.
+  - **Lock** (Lock In): its die is locked into next round, used or not, before its use or after.
+    This round nothing turns it but its own rules: REROLL passes it by, no Retask or Call is aimed
+    at it, and no reboot piece comes up on it; it is spent as ever, may be given to a reboot (its
+    machine spending nothing), and a spent one may act again, the rally's roll its own. The next
+    round opens on the entry it was locked into with no roll, so nothing that reads a roll answers,
+    and the screen's own lock holds it there until the player lifts it. A dark entry that lights as
+    this turn ends may be locked into the next; a blank and an entry dark through the next round are
+    not. A lock its entry cannot keep lets go, the log saying so, and the die rolls: as it is used,
+    when the entry's own cooldown darkens it past this round; as the round opens, when the entry is
+    dark (a jam laid in the enemy's turn) or could not come up (a burrow, a rage).
   - **Shield fill** (Shield Boost): its shield is restored to its maximum, a shield gain like
     any. Not on a Broken shield (it gains none until the reboot), a full one or a rebooting
     machine.
@@ -468,32 +465,41 @@ whole. A second one renews to the larger count, never adds.
   - **Pin and sear** (Pin Down): it gains Pinned and Seared.
   - **Lure** (Decoy): aimed at a foe and then at a machine, the foe's target turns to that
     machine, as a Lure's pick does: not a foe on that machine already, one fresh on the field, one
-    whose move aims at every machine or at none, one that cannot target that machine, nor a
-    Suppressed one, which makes no move this round.
+    whose move aims at every machine or at none, one that cannot target that machine, one the
+    machine cannot reach (the turn is the machine's, as its own Lure's would be: a Phased foe turns
+    onto a Phased machine alone), nor a Suppressed one, which makes no move this round.
   A mark goes on by the one path every mark takes, so a Ward turns it away; a foe that would gain
   nothing of the power (each mark turned away, or held already: a timer at its count, a pin at
   all) is no target.
+- **Aimed at every foe on the field**, dropped on any of them (one Aloft out of reach):
+  - **Rank flip** (Feint): the front and back ranks trade places for the machines' turn. Each
+    column's two slots trade what they hold, a twin slot's pair together and a corpse with its
+    slot, and every foe keeps its pick and its move. A column a massive foe fills stays as it
+    stands, and so does one holding a foe Aloft, the foe in its column staying with it, the log
+    saying so. As the machines' turn ends, before anything else of its end, the columns traded
+    trade back, whatever their slots then hold: a foe killed in the turn leaves its slot empty and
+    a corpse laid since goes with its slot, so the foes act from where they stood. A light stays
+    over its slot, whatever stands in it then. Not with nothing to trade.
 - **Aimed at nobody**: **Rerolls** (Recalibrate): the team gains the power's value in rerolls
   this round.
 - The commander is no unit on the field, so Phased shuts no power out: a power reaches a Phased
-  machine or foe as any (Phased bars what a unit that is not Phased does). A foe Aloft is out of
-  reach, as of every die.
-- A power that would change nothing is refused, so no cooldown is spent on it. A foreseen roll
-  whose entry could not come up as the next round opens (a burrow, a rage) is let go, and the die
-  rolls.
+  machine or foe as any (Phased bars what a unit that is not Phased does), but for a Lure's turn,
+  which is its machine's. A foe Aloft is out of reach, as of every die.
+- A power that would change nothing is refused, so no cooldown is spent on it.
 - UNDO takes a power back like a spend, its cooldown with it, unless it drew: a Retask with more
-  than one place to land and a Foresight are rolls, UNDO's floor.
+  than one place to land is a roll, UNDO's floor.
 - On the screen the powers sit in their slots on the row the log stood on, the log behind LOG
   beside the intent eye and the switch, each slot wearing the mark of what it does. A tap reads a
   power. A drag aims it, the one way to use it: at a die or a machine, any machine for one over
-  the whole team, a foe for one aimed at a foe, and at REROLL for one aimed at nobody, what it may
-  land on lit; a double-tap reads it. Call opens its chooser as it lands, the whole die with the
-  entries it cannot choose dimmed. A Lure dropped on its foe waits as a Swap's second target does:
-  its aim pinned on the foe, the machines it may turn the foe on lit, a tap on one landing it and a
-  tap on nothing putting it back. A dark power is striped and dash-edged with its rounds left in a
-  plate. A die locked in wears a second, heavier set of brackets and LOCKED IN under its face, used
-  or not, its readout naming the component it keeps; a hold on it reads it. A foreseen die shows
-  its next entry in its passive box and its readout.
+  the whole team, a foe for one aimed at a foe, any foe for one over the whole field, and at
+  REROLL for one aimed at nobody, what it may land on lit; a double-tap reads it. Call opens its
+  chooser as it lands, the whole die with the entries it cannot choose dimmed. A Lure dropped on
+  its foe waits as a Swap's second target does: its aim pinned on the foe, the machines it may turn
+  the foe on lit, a tap on one landing it and a tap on nothing putting it back. A dark power is
+  striped and dash-edged with its rounds left in a plate. A die locked in wears a second, heavier
+  set of brackets and LOCKED IN under its face, used or not, its readout naming the component it
+  keeps; a hold on it reads it. A rank flip draws the field with the ranks traded, and END TURN
+  draws them back before the enemy's turn plays.
 - No policy spends a power, and the balance and campaign runners bring none.
 
 ### Reach

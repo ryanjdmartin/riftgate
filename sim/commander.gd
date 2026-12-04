@@ -13,7 +13,6 @@ extends RefCounted
 ##                 used or not, and it opens the next on the same entry, locked again (Lock In)
 ##   retask        the target's die turns to another component of the other kind, Weapon to
 ##                 Non-Weapon or back, as the Swift's die turns; a roll of its die
-##   foresee       the target's next roll is drawn now and shown; it lands as next round's roll
 ##   call          the target's die is set to the component chosen, a dark one never; a roll
 ##   rerolls       the team gains `value` rerolls
 ##   shield_fill   the target's Shield is restored to its maximum, a shield gain like any other
@@ -27,18 +26,23 @@ extends RefCounted
 ##   team_cooling  every Frame gains `value` Coolant
 ##   phase         the target gains Phasing (Phased as the round ends, the Phased trial's switch aside)
 ##   pin_sear      the target Sprite gains Pinned and Seared
-const EFFECTS := ["hold", "retask", "foresee", "call", "rerolls", "shield_fill", "heat_dump",
-	"team_cleanse", "barrier_ward", "primers", "expose", "lure", "team_regen", "team_cooling", "phase", "pin_sear"]
+##   rank_flip     the Sprites' front and back ranks trade places, and trade back as the Frames' turn ends
+const EFFECTS := ["hold", "retask", "call", "rerolls", "shield_fill", "heat_dump",
+	"team_cleanse", "barrier_ward", "primers", "expose", "lure", "team_regen", "team_cooling", "phase", "pin_sear",
+	"rank_flip"]
 ## Whom each effect is aimed at: "unready" a Frame yet to act (its die unused this round), "frame"
 ## any Frame, "team" every Frame at once (dropped on any of them), "foe" a Sprite, "lure" a Sprite
-## and then the Frame it turns on, "" none (the team's rerolls, dropped on REROLL).
-const TARGETS := {"hold": "frame", "retask": "unready", "foresee": "frame", "call": "unready",
+## and then the Frame it turns on, "field" every Sprite at once (dropped on any of them), "" none
+## (the team's rerolls, dropped on REROLL).
+const TARGETS := {"hold": "frame", "retask": "unready", "call": "unready",
 	"rerolls": "", "shield_fill": "frame", "heat_dump": "frame", "team_cleanse": "team",
 	"barrier_ward": "frame", "primers": "frame", "expose": "foe", "lure": "lure",
-	"team_regen": "team", "team_cooling": "team", "phase": "frame", "pin_sear": "foe"}
+	"team_regen": "team", "team_cooling": "team", "phase": "frame", "pin_sear": "foe",
+	"rank_flip": "field"}
 ## The template each target's line reads (content/templates.json).
 const TARGET_LINES := {"unready": "target.ally_unready", "frame": "target.ally_or_self",
-	"team": "target.every_ally", "foe": "target.any_foe", "lure": "target.foe_then_frame"}
+	"team": "target.every_ally", "foe": "target.any_foe", "lure": "target.foe_then_frame",
+	"field": "target.every_foe"}
 ## The effects that read content's `value` (how many rerolls, how many stacks); every other reads none.
 const READS_VALUE := ["rerolls", "primers", "expose", "team_regen", "team_cooling"]
 ## The most slots content may set: the screen lays them across the strip the log stood in.
@@ -115,7 +119,7 @@ static func build(picks: Array, db: ContentDB = null) -> Array:
 	return out
 
 
-## Whom a power is aimed at (TARGETS): "unready", "frame", "team", "foe", "lure" or "".
+## Whom a power is aimed at (TARGETS): "unready", "frame", "team", "foe", "lure", "field" or "".
 static func target_of(power: Dictionary) -> String:
 	return str(TARGETS.get(str(power.get("effect", "")), ""))
 

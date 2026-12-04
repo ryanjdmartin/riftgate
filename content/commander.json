@@ -52,18 +52,6 @@
    }
   },
   {
-   "id": "foresight",
-   "name": "Foresight",
-   "effect": "foresee",
-   "cooldown": 1,
-   "description": "Roll the target's die for next round now.\nNext round, the target's die shows the component rolled.",
-   "design": {
-    "stage": "draft",
-    "fantasy": "The squad's planner reads one Frame's next turn before it comes.",
-    "niche": "Planning. Knowing the next roll sets up this round: spend the shield now because the Cannon is coming, hold the Reboot for the round the piece arrives."
-   }
-  },
-  {
    "id": "shield_boost",
    "name": "Shield Boost",
    "effect": "shield_fill",
@@ -128,13 +116,13 @@
    "id": "paint_target",
    "name": "Paint Target",
    "effect": "expose",
-   "value": 2,
+   "value": 1,
    "cooldown": 2,
    "description": "The target gains {value} Exposed.",
    "design": {
     "stage": "draft",
     "fantasy": "A designator lit on one Sprite: every gun finds it, armour and all.",
-    "niche": "Ryan's list of 3 December (\"Expose an enemy\"): a burst round set up, its armour gone and its column's front no shield. The name is a working one."
+    "niche": "Ryan's list of 3 December (\"Expose an enemy\"), at 1 on his word of 4 December (\"Paint target should just be exposed 1\"): a burst round set up, its armour gone and its column's front no shield. The name is a working one."
    }
   },
   {
@@ -197,6 +185,18 @@
     "stage": "draft",
     "fantasy": "The squad holds what it has laid on one Sprite.",
     "niche": "Ryan's list of 3 December (\"Pin or sear an enemy\") and his word of 4 December (\"Pin and sear together are niche, but on the right comp are really strong\"): a Brittle that skips its next halving and an Ablate that skips its next fade. The name is a working one."
+   }
+  },
+  {
+   "id": "feint",
+   "name": "Feint",
+   "effect": "rank_flip",
+   "cooldown": 3,
+   "description": "The front and back ranks trade places.\nAt the end of the Frames' turn, the ranks trade places again.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A false push, and the Sprites re-form to meet it: the back line steps up, then falls back before it strikes.",
+    "niche": "Ryan's flip of the ranks (4 December: \"What if it flipped the front and back ranks?\"), built on his word of the same day (\"Flipping the ranks for one turn is actually pretty cool. That could work.\") in the session's one-turn form: the ranks trade places for the Frames' turn and trade back at END TURN, before the Sprites act, so their intents and their order stand and the cooldown prices one turn. Direct reaches the back line for a turn, the ranks re-form for Spread and webs, and what reads a target's rank answers. The name and the cooldown are working ones."
    }
   },
   {

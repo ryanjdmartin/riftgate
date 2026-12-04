@@ -1420,8 +1420,6 @@ func _refresh(save: bool = true) -> void:
 		d.next_face = sk.next_face(ms) if ms.alive() else null   # a stepping die's next chamber
 		if d.next_face == null and ms.alive():
 			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Swift's), when one stands
-		if d.next_face == null and ms.alive() and ms.forecast >= 0 and ms.forecast < ms.die.faces.size():
-			d.next_face = sk.shown_face(ms, ms.die.faces[ms.forecast])   # the roll a commander's Foresight drew for next round
 		d.next_number = sk.shown_number_text(ms, d.next_face) if d.next_face != null and d.next_face.is_weapon() else ""   # its blow as it would deal it now
 		d.slot = ms.face_index + 1   # its place on the die: a reroll onto a copy shows by it
 		d.spent = ms.assigned
@@ -2639,9 +2637,6 @@ func _show_die(i: int) -> bool:
 		var turn_at := sk.turn_index(ms)
 		if next_at < 0 and turn_at >= 0:
 			extra.append(EntryReadout.turn_line(sk.turn_face(ms), turn_at + 1, ContentDB.load_default()))
-		# The roll a commander's Foresight drew for next round, by the same box.
-		if next_at < 0 and turn_at < 0 and ms.forecast >= 0 and ms.forecast < ms.die.faces.size():
-			extra.append(EntryReadout.foretold_line(sk.shown_face(ms, ms.die.faces[ms.forecast]), ms.forecast + 1, ContentDB.load_default()))
 		# The strikes its Ricochet adds to a weapon (the Skua's), by the same box.
 		var bounced := _ricochets(ms, sf) if not ms.assigned else 0
 		if bounced > 0:
@@ -3196,7 +3191,8 @@ func _power_targets() -> Array:
 
 
 ## The Sprites the power in hand may land on now (Skirmish.power_aims_foe): one aimed at a Sprite,
-## or a Decoy's first pick; none for any other power.
+## a Decoy's first pick, or every Sprite in reach for one over the whole field; none for any other
+## power.
 func _power_foes() -> Array[Foe]:
 	var out: Array[Foe] = []
 	if _power_from < 0 or _power_from >= sk.powers.size() or sk.state != Skirmish.State.ASSIGN:
@@ -3215,7 +3211,7 @@ func _power_usable(k: int) -> bool:
 	match Commander.target_of(sk.powers[k]):
 		"":
 			return sk.can_use_power(k)
-		"foe", "lure":
+		"foe", "lure", "field":
 			for foe in sk.field_foes():
 				if sk.power_aims_foe(k, foe):
 					return true
@@ -3279,9 +3275,9 @@ func _aim_power(global_pos: Vector2, locked: bool, k: int = -1, pinned: bool = f
 
 
 ## Where the power in hand would land if let go at `global_pos`: REROLL (POWER_TEAM) for one aimed
-## at nothing; the Sprite under it for one aimed at a Sprite or a Decoy's first pick; the machine
-## whose die or view is under it for one aimed at a Frame or over the whole team; each only where
-## the power may land; else null.
+## at nothing; the Sprite under it for one aimed at a Sprite, a Decoy's first pick or one over the
+## whole field; the machine whose die or view is under it for one aimed at a Frame or over the
+## whole team; each only where the power may land; else null.
 func power_target_at(global_pos: Vector2):
 	if _power_from < 0 or _power_from >= sk.powers.size():
 		return null
@@ -3290,7 +3286,7 @@ func power_target_at(global_pos: Vector2):
 			var k := get_global_transform().get_scale()
 			var over := _reroll_btn != null and _reroll_btn.get_global_rect().grow_individual(12.0 * k.x, 24.0 * k.y, 12.0 * k.x, 12.0 * k.y).has_point(global_pos)
 			return POWER_TEAM if over and sk.can_use_power(_power_from) else null
-		"foe", "lure":
+		"foe", "lure", "field":
 			var foe := _foe_at(global_pos)
 			return foe if foe != null and sk.power_aims_foe(_power_from, foe) else null
 	for i in range(sk.mechs.size()):
@@ -5473,6 +5469,8 @@ func _end_turn_now() -> void:
 		var ms: Skirmish.MechState = sk.mechs[i]
 		if ms.alive() and not ms.assigned and ms.face() != null and ms.face().kind == Face.Kind.BLANK:
 			sk.assign(i, null)
+	if sk.trade_ranks_back():
+		_refresh(false)   # a rank flip's ranks trade back as the turn ends (Feint): the Sprites act from where they stood
 	var before := _before_enemy_turn()
 	var field_before: Array[Foe] = sk.field_foes()
 	# The foes ready to get back up, as they look now: one that falls in the enemy's turn (to its
