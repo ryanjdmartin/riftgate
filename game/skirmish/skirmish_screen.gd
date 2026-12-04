@@ -9,7 +9,7 @@ extends Control
 ##               under each foe its intent (fantasy icon and number) and its statuses
 ##   powers      the commander's powers in their slots either side of Reroll, before or after
 ##               attacking: a tap reads one, or uses one aimed at nothing; a drag aims one at a die,
-##               a Frame or a Sprite; the intent eye at the row's end or floating off it (a trial)
+##               a Frame or a Sprite; the intent eye floating off the row's right end
 ##   dice        a double-tap shows the whole die at its live numbers and a hold alone locks (23
 ##               November); a drag of the crosshair onto a target spends
 ##   mechs       gauges hugging the sprite, warning chips under it: shield break, component
@@ -48,11 +48,10 @@ var ROW_Y := 532.0
 const EYE := 60.0
 ## Each end of the powers' row, where the slots stand, Reroll taking the row between (Ryan, 4
 ## December: "I think reroll should go between the two powers, first of all, so it's fairly centered
-## for both right and left thumbs"): as wide as leaves Reroll room for its word beside its glyph and
-## its count with the eye on the row's end, a power's name taking its own steps (PowerSlotView.name_fit).
+## for both right and left thumbs"): the row in thirds, a power's name taking its own steps
+## (PowerSlotView.name_fit).
 const POWER_W := 219.0
 const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
-const EYE_GAP := 8.0      # from the row's last slot to the eye on its end
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
 ## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
 ## the console's one pane of dark glass running through it ("keep the mask in the gap between").
@@ -661,15 +660,13 @@ func _build() -> void:
 	# December: "I think reroll should go between the two powers, first of all, so it's fairly
 	# centered for both right and left thumbs"). Far from End turn and from Undo alike, so a thumb
 	# going for one cannot land on the other: a reroll is the undo's floor, so the slip from Undo onto
-	# it is the dearest on the screen (Ryan, 14 November). On a narrow row its word steps down to fit
-	# beside its glyph and its count, and gives way to the longer count a grant previews.
+	# it is the dearest on the screen (Ryan, 14 November).
 	_reroll_btn = HudButton.new("REROLL", _on_reroll)
 	_reroll_btn.sound = ""   # the reroll is its own figure
 	_reroll_btn.glyph = "reroll"
 	_reroll_btn.font_size = 20
 	_reroll_btn.badge_size = 20
 	_reroll_btn.center_text = true
-	_reroll_btn.fit_text = true
 	_reroll_btn.tooltip_text = "A reroll never shows the same component twice."
 	_place(_reroll_btn, reroll_rect().position, reroll_rect().size)
 	# The reboot's control: the middle of the bottom row, between End
@@ -757,8 +754,8 @@ func _build() -> void:
 		_mech_views.append(v)
 
 	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
-	# thumb's reach of the foes it concerns: on the powers' row's end, or floating off it, a trial
-	# (eye_rect). Over the machines' views, since floating over the row it reaches their chips.
+	# thumb's reach of the foes it concerns, floating off the powers' row's right end (eye_rect). Over
+	# the machines' views, since over the row it reaches their chips.
 	_eye = HudButton.new("")
 	_eye.glyph = "eye"
 	_eye.slant_px = 0.0
@@ -893,17 +890,10 @@ func _lay_rows() -> void:
 		MECH_Y = ROW_Y - MECH_SIZE.y - MECH_POWERS_GAP - CHIP_ROOM
 
 
-## The powers' row from its left margin to its right, short of the eye where it sits on the row's
-## end: [left, right].
-func _row_span() -> Vector2:
-	return Vector2(12.0, W - 12.0 - (EYE + EYE_GAP if eye_place() == "row" else 0.0))
-
-
-## Reroll on the powers' row: between its two ends, POWER_GAP from each.
+## Reroll on the powers' row: in its middle, between its two ends, POWER_GAP from each.
 func reroll_rect() -> Rect2:
-	var span := _row_span()
-	var left := span.x + POWER_W + POWER_GAP
-	return Rect2(left, ROW_Y, span.y - POWER_W - POWER_GAP - left, EYE)
+	var left := 12.0 + POWER_W + POWER_GAP
+	return Rect2(left, ROW_Y, W - left * 2.0, EYE)
 
 
 ## Where power slot `k` stands: the fight's powers fill the row's two ends either side of Reroll,
@@ -913,24 +903,21 @@ func power_slot_rect(k: int) -> Rect2:
 	var n := sk.powers.size() if sk != null else 0
 	var on_left := (n + 1) / 2
 	var left := k < on_left
-	var span := _row_span()
 	var r := reroll_rect()
-	var from := span.x if left else r.end.x + POWER_GAP
-	var to := (r.position.x - POWER_GAP) if left else span.y
+	var from := 12.0 if left else r.end.x + POWER_GAP
+	var to := (r.position.x - POWER_GAP) if left else W - 12.0
 	var count := maxi(1, on_left if left else n - on_left)
 	var w := (to - from - POWER_GAP * (count - 1)) / count
 	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
 
 
-## Where the intent eye stands (eye_place): on the powers' row's right end; or floating at the
-## row's right, POWER_GAP off the console, under the dice's glass with the controls in the middle
-## and over the row with them at the bottom (Ryan, 4 December: "I'd test the eye on the end of the
-## row, or freely floating above the end of the row on bottom-controls, and free floating below on
-## mid-controls").
+## Where the intent eye floats: at the powers' row's right, POWER_GAP off the console, under the
+## dice's glass with the controls in the middle and over the row with them at the bottom (Ryan, 4
+## December: "freely floating above the end of the row on bottom-controls, and free floating below on
+## mid-controls", then, of that and the eye on the row's end, "we want the hover version for sure,
+## not the inline eye").
 func eye_rect() -> Rect2:
 	var x := W - 12.0 - EYE
-	if eye_place() == "row":
-		return Rect2(x, ROW_Y, EYE, EYE)
 	if controls() == "bottom":
 		return Rect2(x, ROW_Y - POWER_GAP - EYE, EYE, EYE)
 	return Rect2(x, _console_glass().end.y + POWER_GAP, EYE, EYE)
@@ -950,16 +937,6 @@ static func controls() -> String:
 		return env
 	var v := str(Settings.display.get("skirmish_controls", "middle"))
 	return v if Settings.SKIRMISH_CONTROLS.has(v) else "middle"
-
-
-## Where the intent eye sits, a debug build's trial (Settings.EYE_PLACES): the environment's
-## (RIFTGATE_EYE), else the setting.
-static func eye_place() -> String:
-	var env := OS.get_environment("RIFTGATE_EYE")
-	if Settings.EYE_PLACES.has(env):
-		return env
-	var v := str(Settings.display.get("eye_place", "row"))
-	return v if Settings.EYE_PLACES.has(v) else "row"
 
 
 ## The foes' ground: from above the back rank to the powers' row, or with the controls at the bottom to
@@ -1049,8 +1026,7 @@ func _lay_ground(bg: HudBackdrop) -> void:
 		# (Ryan, 4 December: "keep the mask in the gap between", then "that faint divider line between
 		# dice and buttons can go").
 		bg.glass.append(_console_glass())
-	if eye_place() == "float":
-		bg.glass.append(eye_rect())
+	bg.glass.append(eye_rect())   # the eye floats on a pane of its own
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
@@ -3077,8 +3053,8 @@ func _open_menu() -> void:
 				BattleMapView.pace = float(value)
 			elif key == "scan" and _bg != null:
 				_bg.scan = bool(value)
-			elif key == "weld" or key == "aa_mode" or key == "skirmish_controls" or key == "eye_place":
-				_build()   # the machines remade, welded or as authored (a debug build's comparison) or at another AA mode, or the controls or the eye moved
+			elif key == "weld" or key == "aa_mode" or key == "skirmish_controls":
+				_build()   # the machines remade, welded or as authored (a debug build's comparison) or at another AA mode, or the controls moved
 				_refresh())
 		_menu.hud_changed.connect(func() -> void:
 			_build()

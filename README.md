@@ -504,7 +504,6 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_TUNE=1                               the battle screen's development knob panel
 # What any run looks like
 #   RIFTGATE_SKIRMISH_CONTROLS=bottom|middle      the skirmish's controls, over the saved setting
-#   RIFTGATE_EYE=row|float                        the skirmish's intent eye on the powers' row's end or floating off it, over the saved trial
 #   RIFTGATE_MAP_VIEW=left|bottom                 the battle map's turn, over the saved MAP VIEW (the wall at the left, or at the bottom)
 #   RIFTGATE_HUD=green|amber|blue                 the HUD colour
 #   RIFTGATE_AA=off|fxaa|msaa2|msaa4              the AA mode (the player's SETTINGS, AA MODE; MSAA 4X by default)
@@ -519,8 +518,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # with no relaunch. The page holds what is tried in person and nothing else:
 #   SENDS (1, 2, 3), STRIKE (10, 5, 3), PACK BONUS (NONE, +½, +1),
 #   FIELD DEPTH (12, 14, 16), PHASED (ROUND END, AT ONCE), with the Phase Inducer, a tier-two
-#   component, to set it for testing; EYE (ON THE ROW, FLOATING), the skirmish's intent eye,
-#   moved at once
+#   component, to set it for testing
 # and over them SET: GAME'S OWN sets every dial of the page back to the game's own
 # The runners' what-ifs, with no dial on the phone
 #   RIFTGATE_REFIT=hotter=-1                      any spec the runners' --refit takes, read as the game starts

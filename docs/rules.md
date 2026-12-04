@@ -1168,7 +1168,7 @@ On a machine:
   Immelmann Booster) gives it to the team at once, past the round's two and with none left
   alike, and unspent it goes as the round's own do. While the die in hand would grant one the
   REROLL button pulses, lit even when it cannot be pressed, and its badge shows the count and
-  the gain ("×1+1"), its word giving the badge room where the powers' row leaves REROLL narrow.
+  the gain ("×1+1").
 - **A drained reroll** is no status and no keyword: the move that takes one says so in its own
   text, and the REROLL button wears it. While a drain is announced the button says what the
   next round stands to lose under its count ("NEXT -1": the drains still coming, summed, never

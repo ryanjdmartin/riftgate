@@ -37,7 +37,6 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
-	"eye_place": "row",   # EYE_PLACES: a debug build's trial of where the skirmish's intent eye sits (SkirmishScreen.eye_place), read at once
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -74,13 +73,6 @@ const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"
 ## round ends, the foes whose pick it was picking again (Skirmish.phase_at_once).
 const PHASED_FORMS := ["round_end", "at_once"]
 const PHASED_FORM_LABELS := {"round_end": "ROUND END", "at_once": "AT ONCE"}
-## Where the skirmish's intent eye sits, a debug build's trial (Ryan, 4 December: "I'd test the eye
-## on the end of the row, or freely floating above the end of the row on bottom-controls, and free
-## floating below on mid-controls"): on the powers' row's end, the game's until he picks; or floating
-## at the row's right, under the dice with the controls in the middle and over the row with them at
-## the bottom (SkirmishScreen.eye_place; RIFTGATE_EYE=row|float forces one for a run).
-const EYE_PLACES := ["row", "float"]
-const EYE_PLACE_LABELS := {"row": "ON THE ROW", "float": "FLOATING"}
 ## The trials' page, cut on 24 November to what is tried in person (Ryan: "clean up the trials
 ## tab. Remove anything no longer relevant. There's too many variables in there, we need to tone
 ## it down to just what is actually needed to try in person versus just chatting it out"). What
@@ -94,7 +86,6 @@ const EYE_PLACE_LABELS := {"row": "ON THE ROW", "float": "FLOATING"}
 ##   flat fracture bonus to a pack on top of the per-foe weight"; Battle.pack_bonus_trial).
 ## - FIELD DEPTH, the field's rows, twelve the game's ("I think 12, 14, and 16 unit field depths
 ##   all have their merit").
-## - EYE, where the skirmish's intent eye sits (EYE_PLACES), read at once: the screen is laid again.
 ## TRIAL_KEYS are what GAME'S OWN sets back. TIDE left the page on 25 November with its
 ## question: the graded tide is the game's (Ryan: "Go ahead with the switch-over"), the tide it
 ## replaced left the engine, and the numbers he had played it at (SENDS 2, STRIKE 5, PACK BONUS
@@ -106,7 +97,7 @@ const STRIKES := ["10", "5", "3"]
 const PACK_BONUSES := ["0", "50", "100"]
 const PACK_BONUS_LABELS := {"0": "NONE", "50": "+½", "100": "+1"}
 const FIELD_DEPTHS := ["12", "14", "16"]
-const TRIAL_KEYS := ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form", "eye_place"]
+const TRIAL_KEYS := ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form"]
 
 
 ## Set the field's trial for the battles that start after this: RIFTGATE_SENDS, RIFTGATE_STRIKE, RIFTGATE_PACK_BONUS, RIFTGATE_FIELD_DEPTH, RIFTGATE_PHASED

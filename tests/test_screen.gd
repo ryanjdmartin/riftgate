@@ -1343,9 +1343,8 @@ func _power_screen(list: Array) -> SkirmishScreen:
 ## may land on lit; a power aimed at nothing is used by a tap and read by a double-tap; a used one
 ## goes dark for its cooldown; a tap reads any other; UNDO takes it back.
 func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag() -> void:
-	var was: Array = [Settings.display.get("skirmish_controls", "middle"), Settings.display.get("eye_place", "row")]
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	Settings.display["skirmish_controls"] = "middle"   # the row on its glass: a desk machine may have saved another layout
-	Settings.display["eye_place"] = "row"
 	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
 	assert_eq(s._power_views.size(), 2, "a slot a power")
 	var glass: Rect2 = s._bg.glass[0]
@@ -1399,8 +1398,7 @@ func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag(
 	assert_eq(s.sk.mechs[1].held_entry, -1, "and the lock before it")
 	assert_false(s._dice[1].held_over or s._dice[1].locked, "its lock gone")
 	s.free()
-	Settings.display["skirmish_controls"] = was[0]
-	Settings.display["eye_place"] = was[1]
+	Settings.display["skirmish_controls"] = was
 
 
 ## What a power asks before it lands: Direct Order the component, the die's whole set shown, only
@@ -2280,79 +2278,60 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_host() -> void:
 
 
 ## The powers' row (Ryan, 4 December: "I think reroll should go between the two powers, first of all,
-## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL between them
-## POWER_GAP from each, all three level and as tall, and the intent eye on trial in two places ("I'd
-## test the eye on the end of the row, or freely floating above the end of the row on
-## bottom-controls, and free floating below on mid-controls"): on the row's end, or floating off the
-## console on a pane of glass of its own, drawn over the machines. LOG stands in the header, left of
-## MENU ("Log can go in the top bar"), and the controls' quick switch is gone ("the control layout can
-## be in settings").
-func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_in_its_place() -> void:
-	var was: Array = [Settings.display.get("skirmish_controls", "middle"), Settings.display.get("eye_place", "row")]
+## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL in the middle
+## POWER_GAP from each, all three level and as tall, and the intent eye floating off the row's right
+## end ("freely floating above the end of the row on bottom-controls, and free floating below on
+## mid-controls"; "we want the hover version for sure, not the inline eye") on a pane of glass of its
+## own, drawn over the machines. LOG stands in the header, left of MENU ("Log can go in the top bar"),
+## and the controls' quick switch is gone ("the control layout can be in settings").
+func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_off_it() -> void:
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for controls in Settings.SKIRMISH_CONTROLS:
-		for eye in Settings.EYE_PLACES:
-			Settings.display["skirmish_controls"] = controls
-			Settings.display["eye_place"] = eye
-			var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
-			var at := "%s, %s" % [controls, eye]
-			var left: Rect2 = s._power_views[0].get_rect()
-			var right: Rect2 = s._power_views[1].get_rect()
-			var reroll: Rect2 = s._reroll_btn.get_rect()
-			var eye_r: Rect2 = s._eye.get_rect()
-			for r in [left, right, reroll]:
-				assert_eq([r.position.y, r.size.y], [s.ROW_Y, SkirmishScreen.EYE], "%s: on the row, as tall as the eye is wide" % at)
-			assert_eq([left.position.x, left.size.x, right.size.x], [12.0, SkirmishScreen.POWER_W, SkirmishScreen.POWER_W], "%s: a slot at each end" % at)
-			assert_eq([reroll.position.x - left.end.x, right.position.x - reroll.end.x], [SkirmishScreen.POWER_GAP, SkirmishScreen.POWER_GAP], "%s: REROLL between them" % at)
-			assert_true(absf(reroll.get_center().x - s.W * 0.5) <= SkirmishScreen.EYE, "%s: about the middle" % at)
-			assert_true(s._reroll_btn.text_px() >= HudButton.TEXT_MIN, "%s: its word beside its glyph and its count" % at)
-			assert_eq(eye_r.position.x + eye_r.size.x, s.W - 12.0, "%s: the eye at the row's right" % at)
-			if eye == "row":
-				assert_eq([eye_r.position.y, eye_r.position.x - right.end.x], [s.ROW_Y, SkirmishScreen.EYE_GAP], "%s: the eye on the row's end" % at)
-				assert_eq(s._bg.glass.size(), 1 if controls == "middle" else 0, "%s: no pane of its own" % at)
-			else:
-				assert_eq(right.end.x, s.W - 12.0, "%s: the row to its margin, the eye off it" % at)
-				assert_eq(reroll.get_center().x, s.W * 0.5, "%s: REROLL in the middle" % at)
-				assert_eq(s._reroll_btn.text_px(), s._reroll_btn.font_size, "%s: its word whole" % at)
-				assert_eq(s._bg.glass.back(), eye_r, "%s: the eye on a pane of glass of its own" % at)
-				assert_true(s._eye.get_index() > s._mech_views.back().get_index(), "%s: drawn over the machines" % at)
-				if controls == "middle":
-					assert_eq(eye_r.position.y, s._console_glass().end.y + SkirmishScreen.POWER_GAP, "%s: floating under the console" % at)
-					assert_true(eye_r.end.y <= s.MECH_Y, "%s: clear of the machines' row" % at)
-				else:
-					assert_eq(eye_r.end.y + SkirmishScreen.POWER_GAP, s.ROW_Y, "%s: floating over the row's end" % at)
-					assert_true(eye_r.position.y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "%s: under the machines' views, over their chips' room" % at)
-			if controls == "middle":
-				var glass: Rect2 = s._bg.glass[0]
-				assert_true(glass.encloses(left) and glass.encloses(right) and glass.encloses(reroll), "%s: the row on the console's glass" % at)
-				assert_true(glass.end.y >= s.DIE_Y + SkirmishScreen.DIE_SIZE, "%s: one pane running on under the dice, no floor in the gap (\"keep the mask in the gap between\"; \"that faint divider line between dice and buttons can go\")" % at)
-				assert_true(glass.end.y <= s.MECH_Y and s._foes_ground().end.y <= s.ROW_Y, "%s: between the foes' ground and the machines" % at)
-			var log_r: Rect2 = s._log_btn.get_rect()
-			assert_true(log_r.end.y <= s.BACK_Y and log_r.end.x <= s.W - 96.0, "%s: LOG in the header, left of MENU" % at)
-			assert_false("_switch" in s, "%s: no quick switch" % at)
-			s.free()
-	Settings.display["skirmish_controls"] = was[0]
-	Settings.display["eye_place"] = was[1]
+		Settings.display["skirmish_controls"] = controls
+		var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+		var left: Rect2 = s._power_views[0].get_rect()
+		var right: Rect2 = s._power_views[1].get_rect()
+		var reroll: Rect2 = s._reroll_btn.get_rect()
+		var eye_r: Rect2 = s._eye.get_rect()
+		for r in [left, right, reroll]:
+			assert_eq([r.position.y, r.size.y], [s.ROW_Y, SkirmishScreen.EYE], "%s: on the row, as tall as the eye is wide" % controls)
+		assert_eq([left.position.x, left.size.x, right.size.x, right.end.x], [12.0, SkirmishScreen.POWER_W, SkirmishScreen.POWER_W, s.W - 12.0], "%s: a slot at each end" % controls)
+		assert_eq([reroll.position.x - left.end.x, right.position.x - reroll.end.x], [SkirmishScreen.POWER_GAP, SkirmishScreen.POWER_GAP], "%s: REROLL between them" % controls)
+		assert_eq(reroll.get_center().x, s.W * 0.5, "%s: in the middle" % controls)
+		assert_eq(eye_r.end.x, s.W - 12.0, "%s: the eye at the row's right" % controls)
+		assert_eq(s._bg.glass.back(), eye_r, "%s: the eye on a pane of glass of its own" % controls)
+		assert_true(s._eye.get_index() > s._mech_views.back().get_index(), "%s: drawn over the machines" % controls)
+		if controls == "middle":
+			var glass: Rect2 = s._bg.glass[0]
+			assert_eq(s._bg.glass.size(), 2, "%s: the console's pane and the eye's" % controls)
+			assert_eq(eye_r.position.y, glass.end.y + SkirmishScreen.POWER_GAP, "%s: floating under the console" % controls)
+			assert_true(eye_r.end.y <= s.MECH_Y, "%s: clear of the machines' row" % controls)
+			assert_true(glass.encloses(left) and glass.encloses(right) and glass.encloses(reroll), "%s: the row on the console's glass" % controls)
+			assert_true(glass.end.y >= s.DIE_Y + SkirmishScreen.DIE_SIZE, "%s: one pane running on under the dice, no floor in the gap (\"keep the mask in the gap between\"; \"that faint divider line between dice and buttons can go\")" % controls)
+			assert_true(glass.end.y <= s.MECH_Y and s._foes_ground().end.y <= s.ROW_Y, "%s: between the foes' ground and the machines" % controls)
+		else:
+			assert_eq(s._bg.glass.size(), 1, "%s: the eye's pane alone" % controls)
+			assert_eq(eye_r.end.y + SkirmishScreen.POWER_GAP, s.ROW_Y, "%s: floating over the row's end" % controls)
+			assert_true(eye_r.position.y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "%s: under the machines' views, over their chips' room" % controls)
+		var log_r: Rect2 = s._log_btn.get_rect()
+		assert_true(log_r.end.y <= s.BACK_Y and log_r.end.x <= s.W - 96.0, "%s: LOG in the header, left of MENU" % controls)
+		assert_false("_switch" in s, "%s: no quick switch" % controls)
+		s.free()
+	Settings.display["skirmish_controls"] = was
 
 
-## REROLL's word on a narrow row (HudButton.fit_text): it steps down to clear its glyph and its count,
-## and gives way to a grant's longer count when even the smallest size does not.
-func test_reroll_fits_its_word_beside_its_glyph_and_its_count() -> void:
-	var b := HudButton.new("REROLL")
-	b.glyph = "reroll"
-	b.font_size = 20
-	b.badge_size = 20
-	b.center_text = true
-	b.size = Vector2(150, 60)
-	b.badge = "×2"
-	assert_eq(b.text_px(), 20, "without fit_text the word stands at its size")
-	b.fit_text = true
-	var px := b.text_px()
-	assert_true(px >= HudButton.TEXT_MIN and px < 20, "on a narrow row it steps down (%d)" % px)
-	b.badge = "×1+1"
-	assert_eq(b.text_px(), 0, "and gives way to a grant's count")
-	b.size = Vector2(218, 60)
-	assert_eq(b.text_px(), 20, "a wide one keeps it whole beside the grant")
-	b.free()
+## REROLL's word stands whole in the middle of the button, clear of its glyph at the left and its
+## count at the right, a grant's longer count ("×1+1") included.
+func test_reroll_keeps_its_word_clear_of_its_glyph_and_its_count() -> void:
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	var b: HudButton = s._reroll_btn
+	var tw := Hud.display_bold().get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.font_size).x
+	var glyph_end := b.size.y * 0.5 + minf(b.size.x, b.size.y) * 0.21   # Glyphs.draw at the left, min(w, h) x 0.42 across
+	for count in ["×2", "×3+2"]:
+		var count_x := b.size.x - 16.0 - Hud.mono().get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, b.badge_size).x
+		assert_true(b.size.x * 0.5 - tw * 0.5 >= glyph_end + 4.0, "the word clear of the glyph")
+		assert_true(b.size.x * 0.5 + tw * 0.5 <= count_x - 4.0, "and of the count %s" % count)
+	s.free()
 
 
 ## Every power in content fits its name to a slot at an end of the row: on one line, or two at a

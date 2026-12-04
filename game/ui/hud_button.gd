@@ -21,12 +21,6 @@ var socket: bool = false         # with state_marked, a drop's target and no but
 var font_size: int = 20
 var badge_size: int = 13
 var center_text: bool = false               # centre the text over the whole button even with a glyph
-## The text steps down from font_size until it clears the glyph and the badge where it is drawn,
-## and is left out when even TEXT_MIN does not (Reroll on a narrow row: its glyph and its count
-## still say it).
-var fit_text: bool = false
-const TEXT_MIN := 13
-const FIT_GAP := 4.0                        # the least room fitted text keeps from the glyph and the badge
 var slant_px: float = 10.0
 var mono: bool = false                      # mono face for readout tags
 var color_override: Color = Color(0, 0, 0, 0)   # zero alpha: use the HUD colour
@@ -206,11 +200,11 @@ func _draw() -> void:
 		if text.is_empty() and not badge.is_empty():
 			draw_string(Hud.mono(), Vector2(0, size.y - 8.0), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10.0, 15, ink)
 			return
-	var px := text_px()
-	if px > 0:
-		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		var ty := size.y * 0.5 + font.get_ascent(px) * 0.5 - font.get_descent(px) * 0.5
-		draw_string(font, Vector2(_text_x(tw), ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+	if not text.is_empty():
+		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var tx := cx - tw * 0.5 + (size.y * 0.35 if (not glyph.is_empty() and not center_text) else 0.0)
+		var ty := size.y * 0.5 + font.get_ascent(font_size) * 0.5 - font.get_descent(font_size) * 0.5
+		draw_string(font, Vector2(tx, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 	if not badge.is_empty():
 		var bfont := Hud.mono()
 		var lift := 0.0 if note.is_empty() else 8.0   # the badge rides up to leave the note its line
@@ -220,33 +214,6 @@ func _draw() -> void:
 		# What is being taken, in the taker's colour at full strength whatever the button's
 		# own state: a team with no reroll left still reads why.
 		draw_string(Hud.mono(), Vector2(0, size.y - 6.0), note, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16.0, note_size, Palette.ENEMY)
-
-
-## The text's size as drawn: font_size, or with fit_text the largest from it down to TEXT_MIN that
-## clears the glyph and the badge by FIT_GAP; 0 for no text, or none that fits, and nothing is drawn.
-func text_px() -> int:
-	if text.is_empty():
-		return 0
-	if not fit_text:
-		return font_size
-	var font := Hud.mono() if mono else Hud.display_bold()
-	var left := slant_px
-	if not glyph.is_empty():
-		left = size.y * 0.5 + minf(size.x, size.y) * 0.21 + FIT_GAP   # the glyph's right edge (its size is min(w, h) x 0.42)
-	var right := size.x - slant_px
-	if not badge.is_empty():
-		right = size.x - 16.0 - Hud.mono().get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, badge_size).x - FIT_GAP
-	for px in range(font_size, TEXT_MIN - 1, -1):
-		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		var tx := _text_x(tw)
-		if tx >= left and tx + tw <= right:
-			return px
-	return 0
-
-
-## Where text `tw` wide starts: centred, moved past the glyph unless center_text.
-func _text_x(tw: float) -> float:
-	return size.x * 0.5 - tw * 0.5 + (size.y * 0.35 if (not glyph.is_empty() and not center_text) else 0.0)
 
 
 ## A closed outline in dashes, each dash on the button's own edge (a state-marked button's off).
