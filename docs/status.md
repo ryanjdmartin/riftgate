@@ -53,10 +53,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
 - Tests: 1705 tests, 419,332 checks, green on 4.8-beta4 (4 December, `claude/sweet-meitner-9lux95`
-  with main merged: the walkers' squaring, planting and flat feet, three new gaits and the Ammit at
-  move 3, beside main's Macaque step into the dash and out of it, its stances, kneel, dash and
-  stowed idle, the Echidna's needle on its Sprite, the Nemesis's swagger, the chips' fixes, the
-  deaths of 2 December, the Mole's two deaths and Ryan's minor things of 3 December). Read the checks' count, never the exit code alone (the runner fails a run
+  with main merged at `a19bf57`: the walkers' feet and gaits beside the Macaque's step into the
+  dash and out of it). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
