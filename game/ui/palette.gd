@@ -86,12 +86,14 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## intent towards white, a lot"), the ability a darker blue-grey ("That lets Ability use a darker grey
 ## or blue-grey (staying away from the Magenta, obviously, and darker than shield.)"), the debuff the
 ## magenta between A's and D's ("Let's try the magenta between A and D"), the buff a more saturated
-## green ("Might want to try a bit more of a saturated green for buff"). His to judge ("I will be the
-## judge of colour"); docs/measurements.md has their numbers.
+## green ("Might want to try a bit more of a saturated green for buff"); then, once he had seen them,
+## the intent a little darker and the ability a little lighter, an edge now and no fill ("go a little
+## darker on Intent. aand a little lighter on Ability. Make Ability edged not solid"). His to judge
+## ("I will be the judge of colour"); docs/measurements.md has their numbers.
 static var ROLE_BUFF := Color("30ff50")
 static var ROLE_DEBUFF := Color("f040d0")
-static var ROLE_ABILITY := Color("586880")
-static var ROLE_INTENT := Color("e8e8e8")
+static var ROLE_ABILITY := Color("6b7b93")
+static var ROLE_INTENT := Color("d8d8d8")
 static var ROLE_DEATH := Color("ff0000")
 static var ROLE_DEATH_SOLID := Color("e00000")
 

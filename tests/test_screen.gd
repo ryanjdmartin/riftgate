@@ -1765,7 +1765,7 @@ func test_a_foe_that_comes_back_wears_its_return_in_place_of_the_skull() -> void
 ## Abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should have an
 ## unpurgable passive chip that points out what's going on ... It's not a Buff, it's not a Debuff,
 ## it's labelled as an Ability, so it doesn't get purged"; "Can use this for player units as well,
-## like the armadillo's form"): each its glyph on a solid tile, ahead of the statuses, its hold
+## like the armadillo's form"): each its glyph in an edged hexagon, ahead of the statuses, its hold
 ## line naming it an Ability; a Purge takes the buffs and leaves them.
 ## A buff a passive banks with a cap (the Wild Boar's Juggernaut, one at most) is a buff and wears
 ## its chip; only a capped store shows as a bar in its place (the Honey Badger's Ore). Synthetic
@@ -3520,39 +3520,47 @@ static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.La
 	return lays
 
 
-func test_an_ability_shape_for_the_shape_trial() -> void:
-	# Ryan, 2 December: "a different shape altogether" for the Ability chip, in place of its solid tile.
+func test_an_ability_chip_is_an_edged_hexagon() -> void:
+	# Ryan, 4 December: "Make Ability edged not solid"; "Go hex for Ability icons. Not sure if it
+	# should be pointy top though. Point top stands out but could cause vertical spacing issues."
 	var tile := Rect2(Vector2(10, 20), Vector2(UnitView.TILE, UnitView.TILE))
 	var c := tile.get_center()
-	var half := UnitView.TILE * 0.5
+	var r := UnitView.TILE * 0.5 * UnitView.ABILITY_HEX
 	var g := UnitView.TILE_GLYPH * 0.5
 	var glyph_box := [c + Vector2(-g, -g), c + Vector2(g, -g), c + Vector2(g, g), c + Vector2(-g, g)]
-	var hex := UnitView.ability_outline(tile, "hex")
-	assert_eq(hex.size(), 6, "a hexagon has six corners")
-	var xs: Array = []
-	var ys: Array = []
-	for p in hex:
-		xs.append(p.x)
-		ys.append(p.y)
-	assert_true(absf(ys.min() - (c.y - half * UnitView.ABILITY_HEX)) < 0.01 and absf(ys.max() - (c.y + half * UnitView.ABILITY_HEX)) < 0.01, "pointy-top, a little taller than the tile: %s" % str(ys))
-	assert_true(xs.max() - xs.min() <= UnitView.TILE, "and no wider than it: %.1f" % (xs.max() - xs.min()))
-	var disc := UnitView.ability_outline(tile, "round")
-	assert_eq(disc.size(), UnitView.ABILITY_DISC_SIDES, "a disc of its sides")
-	for p in disc:
-		assert_true(absf(p.distance_to(c) - half * UnitView.ABILITY_DISC) < 0.01, "every point on its circle")
-	var oct := UnitView.ability_outline(tile, "octagon")
-	assert_eq(oct.size(), 8, "an octagon has eight corners")
-	for i in range(8):
-		var side := oct[i].distance_to(oct[(i + 1) % 8])
-		assert_true(absf(side - oct[0].distance_to(oct[1])) < 0.01, "a regular one, every side alike")
-		assert_true(tile.grow(0.01).has_point(oct[i]), "inside the tile")
-	for shape in ["hex", "round", "octagon"]:
-		var pts := UnitView.ability_outline(tile, shape)
-		for corner in glyph_box:
-			assert_true(Geometry2D.is_point_in_polygon(corner, pts), "%s holds the glyph's box whole" % shape)
-	assert_eq(UnitView.ability_outline(tile, "today"), Hud.cut(tile, 4.0), "today's ability its tile's own outline")
-	assert_eq(UnitView.ability_shape_look(), "today", "a headless run draws the solid tile")
-	assert_true(Settings.ABILITY_SHAPES.has(str(Settings.DISPLAY_DEFAULTS["ability_shape"])), "the setting's default is one of its looks")
+	assert_eq(UnitView.ability_hex_look(), "pointy", "a headless run draws it pointy-top")
+	assert_eq(str(Settings.DISPLAY_DEFAULTS["ability_hex"]), "pointy", "as the setting's default does")
+	var pointy := UnitView.ability_outline(tile)
+	assert_eq(pointy.size(), 6, "a hexagon has six corners")
+	var span := _span(pointy)
+	assert_true(absf(span.size.y - 2.0 * r) < 0.01 and span.size.x <= UnitView.TILE, "pointy-top, a little taller than the tile and no wider: %s" % str(span.size))
+	for corner in glyph_box:
+		assert_true(Geometry2D.is_point_in_polygon(corner, pointy), "it holds the glyph's box whole")
+	# Its tips stand in the gaps (his "vertical spacing issues"): two in rows one over the other keep
+	# their edges apart, and a Sprite's first row keeps clear of its gauge.
+	var tip := (span.size.y - UnitView.TILE) * 0.5
+	assert_true(2.0 * tip + UnitView.ABILITY_EDGE < UnitView.TILE_ROW_GAP, "two rows' tips clear of each other: %.1f of %.1f" % [2.0 * tip + UnitView.ABILITY_EDGE, UnitView.TILE_ROW_GAP])
+	assert_true(tip + UnitView.ABILITY_EDGE * 0.5 < UnitView.STACK_CHIP_GAP, "and of the gauge under a Sprite's first row")
+	assert_eq(UnitView._spend_outline(tile, 4.0, true), pointy, "a spent Ability bursts in its hexagon")
+	assert_eq(UnitView._spend_outline(tile, 4.0, false), Hud.cut(tile, 4.0), "a status in its square")
+	var ability := ["lock", "", Palette.ROLE_ABILITY, "ability"]
+	assert_eq(UnitView.chip_width(Hud.mono(), ability), UnitView.TILE, "a pointy-top's slot a square chip's")
+	OS.set_environment("RIFTGATE_ABILITY_HEX", "flat")
+	var w := UnitView.chip_width(Hud.mono(), ability)
+	var flat := UnitView.ability_outline(Rect2(tile.position, Vector2(w, UnitView.TILE)))
+	var status_w := UnitView.chip_width(Hud.mono(), ["lock", "", Palette.ROLE_ABILITY, "status"])
+	OS.unset_environment("RIFTGATE_ABILITY_HEX")
+	var fspan := _span(flat)
+	assert_true(w > UnitView.TILE and absf(fspan.size.x - w) < 0.01 and fspan.size.y <= UnitView.TILE, "flat-top, a little wider, its slot as wide and no taller than the tile: %s in %.1f" % [str(fspan.size), w])
+	assert_eq(status_w, UnitView.TILE, "a status a square chip whatever the hexagon's turn")
+
+
+## The box round an outline's points.
+static func _span(pts: PackedVector2Array) -> Rect2:
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		box = box.expand(p)
+	return box
 
 
 ## A chip wears its role's colour (Ryan, 2 December: "a standard colour for Buff, Debuff, Ability,

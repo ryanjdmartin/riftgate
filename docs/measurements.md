@@ -13845,3 +13845,19 @@ Palette's ROLE_ colours, ColourTuner.ROLE_PRESETS and the bible's semantic colou
   `#fff21a` 9 (protan; deutan 26); the debuff and the blue HUD `#5cd8ff` 16 (deutan), the debuff
   and the enemy's violet `#c8a4ff` 15 (deutan; protan 23); the intent and SELECT's white 8 in
   every simulation.
+
+## 4 December: the intent a little darker and the Ability a little lighter, by simulation
+
+The same method, on Ryan's "go a little darker on Intent. aand a little lighter on Ability. Make
+Ability edged not solid": each moved about six in CIELAB lightness, its hue and chroma kept. Cited by
+Palette's ROLE_INTENT and ROLE_ABILITY and ColourTuner.ROLE_PRESETS.
+
+- The intent `#e8e8e8` (L* 92) to `#d8d8d8` (L* 86): 14.0:1 on the plate at worst (protan), 12.6
+  raised; against the hull's `#d8d2c4` 8 at worst over protan and deutan (tritan 5), ink 10
+  (deutan), SELECT's white 14 (protan). Darker steps `#d4d4d4` to `#cccccc` stand the same 8 from
+  the hull, which parts from a neutral grey by its warmth alone.
+- The Ability `#586880` (L* 44) to `#6b7b93` (L* 51), an edge and a glyph on the chip's dark plate
+  now: 4.6:1 on the plate at worst (deutan), 4.1 raised, 4.4 on the panel; against the shield's
+  `#2f63d8` 18 at worst (tritan; protan and deutan 49), the debuff 19 (deutan), the enemy's violet
+  30 (tritan), the blue HUD 33 (deutan), the intent 37 (tritan).
+- F's grey Ability at the same lightness, `#797979`: 4.6:1 on the plate at worst (protan), 4.1 raised.

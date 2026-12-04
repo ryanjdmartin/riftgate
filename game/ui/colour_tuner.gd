@@ -35,7 +35,7 @@ const SLOTS := [
 	["LIGHTS", "MEANINGS", PALETTE, "LIGHTS", "The Giant Sloth's lights over the slots its burst lands on, on their dark edge"],
 	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff: its chip, its mark on the die and its term in text"],
 	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff: its chip, what lays it (a keyword, an intent's rider) and its term"],
-	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its chip, its mark and its term"],
+	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its hexagon's edge and glyph, its mark and its term"],
 	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt)"],
 	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats"],
 	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, under DEATH SOLID, inside its black border"],
@@ -47,12 +47,13 @@ const SLOTS := [
 ## ability a darker blue-grey ("That lets Ability use a darker grey or blue-grey (staying away from the
 ## Magenta, obviously, and darker than shield.)"), the debuff the magenta between A's and D's ("Let's
 ## try the magenta between A and D"), the buff a more saturated green ("Might want to try a bit more
-## of a saturated green for buff"); F is E with the ability a plain grey, and D his pick as it was,
-## beside them (docs/measurements.md, 4 December).
+## of a saturated green for buff"), then the intent a little darker and the ability a little lighter
+## ("go a little darker on Intent. aand a little lighter on Ability"); F is E with the ability a plain
+## grey as light, and D his pick as it was, beside them (docs/measurements.md, 4 December).
 const ROLE_PRESETS := {
 	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "b0b0b0"},
-	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "586880", "ROLE_INTENT": "e8e8e8"},
-	"f": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "646464", "ROLE_INTENT": "e8e8e8"},
+	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "6b7b93", "ROLE_INTENT": "d8d8d8"},
+	"f": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "797979", "ROLE_INTENT": "d8d8d8"},
 }
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

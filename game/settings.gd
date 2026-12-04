@@ -37,7 +37,7 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
-	"ability_shape": "today",   # ABILITY_SHAPES: a debug build's trial of the Ability chip as another shape (UnitView.ability_shape_look)
+	"ability_hex": "pointy",   # ABILITY_HEXES: a debug build's trial of the Ability chip's hexagon pointy-top or flat-top (UnitView.ability_hex_look)
 	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid, inside a black border (UnitView.death_fill_look)
 }
 const DISPLAY_RANGES := {
@@ -60,12 +60,12 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
-## A debug build's trial of the Ability chip as another shape rather than a solid tile (Ryan, 2
-## December: "I wonder about, instead of making these solid backgrounds, if they should just be a
-## different shape altogether to differentiate them"): today's solid tile, a hexagon, a disc or an
-## octagon (UnitView.ability_shape_look); RIFTGATE_ABILITY_SHAPE=<one> forces one for a run.
-const ABILITY_SHAPES := ["today", "hex", "round", "octagon"]
-const ABILITY_SHAPE_LABELS := {"today": "TODAY", "hex": "HEX", "round": "ROUND", "octagon": "OCTAGON"}
+## A debug build's trial of the Ability chip's hexagon (Ryan, 4 December: "Go hex for Ability
+## icons. Not sure if it should be pointy top though. Point top stands out but could cause vertical
+## spacing issues"): pointy-top, a little taller than a square chip, or flat-top, a little wider
+## (UnitView.ability_hex_look); RIFTGATE_ABILITY_HEX=<one> forces one for a run.
+const ABILITY_HEXES := ["pointy", "flat"]
+const ABILITY_HEX_LABELS := {"pointy": "POINTY", "flat": "FLAT"}
 ## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
 ## pure red. Still not sure on filled or not, but it filled, it wants a border, I guess in black. If
 ## filled it also probably wants to be a little darker, even"): edged as every coming chip, or a solid

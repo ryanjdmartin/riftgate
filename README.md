@@ -496,7 +496,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_MAP_VIEW=left|bottom                 the battle map's turn, over the saved MAP VIEW (the wall at the left, or at the bottom)
 #   RIFTGATE_HUD=green|amber|blue                 the HUD colour
 #   RIFTGATE_AA=off|fxaa|msaa2|msaa4              the AA mode (the player's SETTINGS, AA MODE; MSAA 4X by default)
-#   RIFTGATE_ABILITY_SHAPE=hex|round|octagon      the Ability chip's shape, the COLOURS page's trial (today's solid tile by default)
+#   RIFTGATE_ABILITY_HEX=pointy|flat              the Ability chip's hexagon, pointy-top (the default) or flat-top, the COLOURS page's trial
 #   RIFTGATE_DEATH_FILL=edged|solid               Death's chip, the skull, edged as every coming chip or a darker red inside a black border, the COLOURS page's trial (edged by default)
 #   RIFTGATE_SAFE=<top>,<bottom>                  keeps a phone's safe bands clear
 # Numbers on trial (a what-if over content, never a decision)

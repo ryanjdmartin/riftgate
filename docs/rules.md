@@ -910,7 +910,7 @@ fills by degrees (the Muster, Power) as a meter
 with a notch a charge, a dragged charged piece's price pending on it; and no Purge touches it, its
 filling or its use. An **Ability** is a
 unit's own mechanic, the rule it plays by, and never a buff or a debuff, so no Purge
-or Cleanse touches it; its chip shows its mark cut out of a solid tile, the unit's right-most
+or Cleanse touches it; its chip is a hexagon edged in the Ability's blue-grey, its mark in it, the unit's right-most
 chip, and its hold line names it an Ability and says what goes on. A foe's: the Goblin
 Nob's Enrage, a core's guard (Guarded), a Gel's split, a last act, a golden rage while it
 lasts. A machine's: the Polar Bear's seal (its form), the Nemesis's Rage and the Ammit's Essence
@@ -922,7 +922,7 @@ stack is a stack, whatever granted it.
 Every status on a unit says what it is, wherever it shows: a **buff**, which a Purge reaches,
 wears the buff's green on its chip, its mark and its edge, and its hold line begins "Buff"; a
 **debuff**, laid by the other side, wears the debuff's magenta, and its line begins "Debuff";
-an Ability its solid tile in the Ability's blue-grey and "Ability". A foe's intent wears the
+an Ability its hexagon, edged in the Ability's blue-grey, and "Ability". A foe's intent wears the
 intent's near-white, and Death, the skull a preview shows on a unit it will fell, the pure red. A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and
 ABILITIES. A chip shows its stacks as a plain number, none for a single stack, a timer's and a

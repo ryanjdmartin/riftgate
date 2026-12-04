@@ -31,7 +31,7 @@ const LEADER := 16.0       # the floating gauge's leader, in x and in y; it runs
 ## need their chips at the top, and intents beneath? Intents can afford to be big, so they can take up
 ## a whole row ... health bar spans the full width like it does for the Frames, chips go on top"):
 ## its chips over a full-width gauge, the gauge over the drawing, its intent's plate under its feet.
-const STACK_CHIP_GAP := 8.0   # a stacked view's first row of chips over its gauge: a chip's wedges and its number stand past its edge, as between two rows
+const STACK_CHIP_GAP := 8.0   # a stacked view's first row of chips over its gauge: a chip's number and an Ability's hexagon stand past its edge, as between two rows
 const STACK_GAP := 8.0        # its gauge over the drawing
 const STACK_PLATE_GAP := 4.0  # its intent's plate under its feet line
 const PENDING_RATE := 3.2  # the one clock every pending mark breathes on, radians a second: a gauge's change and a buff on its way (a preview chip) pulse in step
@@ -44,7 +44,7 @@ const ACT_RATE := 9.0      # the acting foe's breath, radians a second: quick, i
 const TILE := 36.0          # a square chip's side
 const TILE_GLYPH := 24.0    # its glyph, larger than the classic chip's
 const TILE_TEXT := 18       # its number over the corner
-const TILE_ROW_GAP := 8.0   # between two rows of square chips: the corner's number and the wedges stand past the edge
+const TILE_ROW_GAP := 8.0   # between two rows of chips: the corner's number and a pointy Ability's tips stand past the edge
 ## A foe's intent stands above it, apart from its chips (Ryan, 22 November: "move intents to above
 ## the enemy unit, be a bit larger, and be either shaped or styled differently than the chips, to
 ## stand out"), larger: a dark plate edged in the intent's colour, its glyph and number in it, each
@@ -79,7 +79,7 @@ var chip_wrap := 0.0              # the widest a row of chips runs before the ne
 var intent: String = ""           # quiet text under a foe, or a corpse's regrowth"
 var intent_dim: bool = false
 var intent_pending: bool = false  # the number is the round preview's, changed by the die in hand (a Sap over it): the plate pulses as a coming chip does
-var statuses: Array = []          # [[glyph id, chip text, (Color), (kind), (what)], ...] under the sprite; kind "preview" a buff on its way (a rally's Empowered), pulsing, "ability" the unit's own mechanic, its glyph on a solid tile; what "buff" or "debuff" (Effects.status_kind), its chip's mark
+var statuses: Array = []          # [[glyph id, chip text, (Color), (kind), (what)], ...] under the sprite; kind "preview" a buff on its way (a rally's Empowered), pulsing, "ability" the unit's own mechanic, its glyph in an edged hexagon; what "buff" or "debuff" (Effects.status_kind), its chip's mark
 var highlight: bool = false       # valid drop target while dragging a die
 ## The foe acting in the enemy's turn, lit from just before its move until the next acts (Ryan, 2
 ## November: "enemies need to highlight during their attacks, starting right before"): a glow in
@@ -128,7 +128,7 @@ var _spend: float = -1.0          # seconds since a store's stack went from a ch
 var _spend_glyph := ""           # the chip it went from
 const SPEND_SECONDS := 0.55
 var chips_apart := false          # its chips and intent plate drawn by a ChipLayer over the intent lines, not in its own _draw
-var _chip_rects := {}             # glyph -> [rect, colour] as last drawn, so a chip's last stack bursts where the chip was
+var _chip_rects := {}             # glyph -> [rect, colour, an Ability's hexagon] as last drawn, so a chip's last stack bursts where the chip was, in its outline
 
 var _pressed := false
 var _press_at := 0.0
@@ -472,7 +472,7 @@ func spend_chip(glyph: String) -> void:
 	# segment that just emptied, the count having already dropped.
 	if store.size() >= 4 and str(store[3]) == glyph and int(store[1]) > 0:
 		var at := clampi(int(store[0]), 0, int(store[1]) - 1)
-		_chip_rects[glyph] = [_store_cell(at).grow(3.0), store[2]]
+		_chip_rects[glyph] = [_store_cell(at).grow(3.0), store[2], false]
 	set_process(true)
 	queue_redraw()
 
@@ -608,6 +608,12 @@ static func _closed_hex(c: Vector2, r: float) -> PackedVector2Array:
 	return pts
 
 
+## A spent chip's outline at `rect`: an Ability's hexagon, else the square chip's, cut `cut` at its
+## corners.
+static func _spend_outline(rect: Rect2, cut: float, hexed: bool) -> PackedVector2Array:
+	return ability_outline(rect) if hexed else Hud.cut(rect, cut)
+
+
 ## The stack going (spend_chip): hot and loud, since every effect judged on the phone has come
 ## back hotter. Drawn over the chip, or where the chip was when that was its last stack.
 func _draw_spend(mono: Font) -> void:
@@ -616,13 +622,15 @@ func _draw_spend(mono: Font) -> void:
 	var t := clampf(_spend / SPEND_SECONDS, 0.0, 1.0)
 	var rect: Rect2 = _chip_rects[_spend_glyph][0]
 	var col: Color = _chip_rects[_spend_glyph][1]
+	var hexed: bool = _chip_rects[_spend_glyph][2]
 	var c := rect.get_center()
-	# The flash: the chip floods with its colour, white at the core for the first moment.
-	Hud.fill_poly(self, Hud.cut(rect.grow(3.0 * (1.0 - t)), 4.0), Color(col, 0.9 * (1.0 - t)))
+	# The flash: the chip floods with its colour, white at the core for the first moment, in the
+	# chip's own outline (an Ability's hexagon).
+	Hud.fill_poly(self, _spend_outline(rect.grow(3.0 * (1.0 - t)), 4.0, hexed), Color(col, 0.9 * (1.0 - t)))
 	if t < 0.35:
-		Hud.fill_poly(self, Hud.cut(rect.grow(-5.0), 3.0), Color(Color.WHITE, (0.35 - t) * 2.6))
+		Hud.fill_poly(self, _spend_outline(rect.grow(-5.0), 3.0, hexed), Color(Color.WHITE, (0.35 - t) * 2.6))
 	# The ring, bursting off the chip, and the sparks flying ahead of it.
-	Hud.stroke_poly(self, Hud.cut(rect.grow(4.0 + 34.0 * t), 6.0), Color(col, 1.0 - t), 3.5 * (1.0 - t * 0.5))
+	Hud.stroke_poly(self, _spend_outline(rect.grow(4.0 + 34.0 * t), 6.0, hexed), Color(col, 1.0 - t), 3.5 * (1.0 - t * 0.5))
 	for k in range(10):
 		var ang := TAU * float(k) / 10.0 + 0.2
 		var dir := Vector2(cos(ang), sin(ang) * 0.7)
@@ -753,7 +761,7 @@ func draw_chips(ci: CanvasItem) -> void:
 	for laid_chip in chip_layout():
 		var rect: Rect2 = laid_chip[0]
 		var ch: Array = laid_chip[1]
-		_chip_rects[ch[0]] = [rect, role_colour(chip_role(ch), ch[2])]
+		_chip_rects[ch[0]] = [rect, role_colour(chip_role(ch), ch[2]), ch.size() > 3 and str(ch[3]) == "ability"]
 		draw_chip(ci, rect, ch, mono)
 	var ir := intent_rect()
 	if ir.size.x > 0.0:
@@ -930,16 +938,18 @@ static func corner_text(t: String) -> String:
 	return t.lstrip("+-×")
 
 
-## A chip's width: an intent's plate (draw_intent), else a square tile. `ch` is [glyph, text,
-## Color, kind, riders].
+## A chip's width: an intent's plate (draw_intent), a flat-top Ability's hexagon (ability_hex_look),
+## else a square tile. `ch` is [glyph, text, Color, kind, riders].
 static func chip_width(mono: Font, ch: Array) -> float:
 	if _is_intent(ch):
 		return draw_intent(null, Rect2(), ch, mono)
+	if ch.size() > 3 and str(ch[3]) == "ability" and ability_hex_look() == "flat":
+		return TILE * ABILITY_HEX
 	return TILE
 
 
 ## One chip in `rect` on `ci` (the field's views, a readout's mark), in its role's colour
-## (chip_role): its frame by its kind (a coming status's dashed pulse, an ability's solid tile, a
+## (chip_role): its frame by its kind (a coming status's dashed pulse, an Ability's hexagon, a
 ## status's box), its glyph, its text (`txt`, or its own), then each rider after a divider, its
 ## mark and its number in its own colour (`ch` [glyph, text, Color, kind, riders, what]).
 static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
@@ -951,10 +961,10 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 
 ## A status chip as a square tile in its role's colour (chip_role; Ryan, 4 December: "Whole, for
 ## sure"; before it each status wore its own colour and a buff or a debuff a wedge): its frame by
-## its kind (a coming status's dashed pulse, an ability's solid tile, a status's box), its glyph
+## its kind (a coming status's dashed pulse, an Ability's hexagon, a status's box), its glyph
 ## centred, and its number at the bottom-right corner on a dark outline. Death's chip is a darker red
-## inside a black border under its solid trial (death_fill_look); under the ability-shape trial
-## (ability_shape_look) an ability is that shape, edged, not solid.
+## inside a black border under its solid trial (death_fill_look); an Ability is an edged hexagon,
+## pointy-top or flat-top under its trial (ability_hex_look).
 const DEATH_BORDER := 3.0   # the black border round Death's solid tile, inside the tile (Ryan, 4 December: "it wants a border, I guess in black")
 
 static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
@@ -962,7 +972,6 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 	var col := role_colour(role, ch[2])   # the glyph's and the number's
 	var edge := col                       # the frame's
 	var kind := str(ch[3]) if ch.size() > 3 else "status"
-	var shape := ability_shape_look() if kind == "ability" else "today"
 	var glyph_col := col
 	if kind == "preview":
 		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)
@@ -981,13 +990,8 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 			edge = Color(edge, col.a)
 			glyph_col = col
 			dashed_rect(ci, rect, edge, 2.0)
-	elif shape != "today":
-		_draw_shape(ci, ability_outline(rect, shape), edge, ABILITY_EDGE, false)
 	elif kind == "ability":
-		# The ability's solid tile is the whole chip, its glyph cut out of it.
-		Hud.fill_poly(ci, Hud.cut(rect.grow(1.0), 5.0), Color(Palette.BG, 0.94))
-		Hud.fill_poly(ci, Hud.cut(rect, 4.0), edge)
-		glyph_col = Palette.BG
+		_draw_hex(ci, ability_outline(rect), edge)
 	else:
 		Hud.box(ci, rect, 4.0, Color(Palette.BG, 0.94), edge, 1.5)
 	var text := corner_text(str(ch[1]) if txt == null else str(txt))
@@ -1006,15 +1010,16 @@ static func _trial(env: String, key: String, options: Array) -> String:
 	return Settings.look(env, key, options)
 
 
-## A debug build's trial of the Ability chip as another shape rather than a solid tile (Ryan, 2
-## December: "I wonder about, instead of making these solid backgrounds, if they should just be a
-## different shape altogether to differentiate them"): "today" (the solid tile, its glyph cut out),
-## "hex" (a pointy-top hexagon), "round" (a disc) or "octagon" (the square cut at every corner), each
-## a dark plate edged in the ability's colour, its glyph in it, and apart from a buff's or a debuff's
-## box by its outline. A run's RIFTGATE_ABILITY_SHAPE, else the COLOURS page's pick in a debug build
-## with a screen, else today's: every other build and every headless run draws the solid tile.
-static func ability_shape_look() -> String:
-	return _trial("RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES)
+## The Ability chip's hexagon, a dark plate edged in the Ability's colour with its glyph in it, apart
+## from a buff's or a debuff's box by its outline (Ryan, 2 December: "if they should just be a
+## different shape altogether to differentiate them"; 4 December: "Make Ability edged not solid",
+## "Go hex for Ability icons"), and a debug build's trial of its turn ("Not sure if it should be
+## pointy top though. Point top stands out but could cause vertical spacing issues"): "pointy", a
+## little taller than a square chip, its tips in the rows' gap (TILE_ROW_GAP), or "flat", a little
+## wider, its slot as wide (chip_width). A run's RIFTGATE_ABILITY_HEX, else the COLOURS page's pick in
+## a debug build with a screen, else pointy.
+static func ability_hex_look() -> String:
+	return _trial("RIFTGATE_ABILITY_HEX", "ability_hex", Settings.ABILITY_HEXES)
 
 
 ## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
@@ -1025,50 +1030,33 @@ static func death_fill_look() -> String:
 	return _trial("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 
 
-## A trial shape's edge, heavier than a status box's so its outline reads at a glance on the phone,
-## and its size against the tile: each about the area of the boxes beside it, the hexagon a little
-## taller than the tile and the disc a little wider, the octagon the tile's own square.
+## The hexagon's edge, heavier than a status box's so its outline reads at a glance on the phone,
+## and its corner radius over the tile's half side: about the area of the boxes beside it, a little
+## taller than the tile pointy-top and a little wider flat-top, its tips 2 px past the tile's either
+## way, inside the rows' gap or, flat-top, its own slot.
 const ABILITY_EDGE := 2.5
-const ABILITY_HEX := 20.0 / 18.0    # the hexagon's corner radius over the tile's half side
-const ABILITY_DISC := 19.0 / 18.0   # the disc's radius over it
-const ABILITY_DISC_SIDES := 36
+const ABILITY_HEX := 20.0 / 18.0
 
-## An Ability chip's outline in its tile `rect` under a shape look, clockwise from the top.
-static func ability_outline(rect: Rect2, shape: String) -> PackedVector2Array:
-	var c := rect.get_center()
-	var half := minf(rect.size.x, rect.size.y) * 0.5
-	match shape:
-		"hex":
-			return Hex.corners(c, half * ABILITY_HEX)
-		"round":
-			var disc := PackedVector2Array()
-			for i in range(ABILITY_DISC_SIDES):
-				var a := TAU * float(i) / float(ABILITY_DISC_SIDES) - PI * 0.5
-				disc.append(c + Vector2(cos(a), sin(a)) * half * ABILITY_DISC)
-			return disc
-		"octagon":
-			var k := rect.size.x / (2.0 + sqrt(2.0))   # a regular octagon's cut in its square
-			var p := rect.position
-			var e := rect.end
-			return PackedVector2Array([
-				Vector2(p.x + k, p.y), Vector2(e.x - k, p.y), Vector2(e.x, p.y + k), Vector2(e.x, e.y - k),
-				Vector2(e.x - k, e.y), Vector2(p.x + k, e.y), Vector2(p.x, e.y - k), Vector2(p.x, p.y + k),
-			])
-	return Hud.cut(rect, 4.0)
+## An Ability chip's outline in its slot `rect`, pointy-top or flat-top as its trial has it
+## (ability_hex_look), clockwise; a flat-top's slot is as wide as it (chip_width).
+static func ability_outline(rect: Rect2) -> PackedVector2Array:
+	var r := minf(rect.size.x, rect.size.y) * 0.5 * ABILITY_HEX
+	if ability_hex_look() == "flat":
+		return Hex.corners_flat(rect.get_center(), r)
+	return Hex.corners(rect.get_center(), r)
 
 
-## A trial shape on `ci`: a dark rim round it for any ground, then a dark plate edged in `edge`
-## `width` wide, or the whole shape in `edge` when `solid`. Its edges antialiased, as its slants and
-## curves need where a square chip's do not; the outline starts mid-side, so no joint falls on a corner.
-static func _draw_shape(ci: CanvasItem, pts: PackedVector2Array, edge: Color, width: float, solid: bool) -> void:
+## The hexagon on `ci`: a dark rim round it for any ground, then a dark plate edged in `edge`. Its
+## edges antialiased, as its slants need where a square chip's do not; the outline starts mid-side,
+## so no joint falls on a corner.
+static func _draw_hex(ci: CanvasItem, pts: PackedVector2Array, edge: Color) -> void:
 	var mid := (pts[pts.size() - 1] + pts[0]) * 0.5
 	var ring := PackedVector2Array([mid])
 	ring.append_array(pts)
 	ring.append(mid)
-	var line := 1.0 if solid else width
-	ci.draw_polyline(ring, Color(Palette.BG, 0.95 * edge.a), line + 3.0, true)
-	ci.draw_colored_polygon(pts, edge if solid else Color(Palette.BG, 0.94 * edge.a))
-	ci.draw_polyline(ring, edge, line, true)
+	ci.draw_polyline(ring, Color(Palette.BG, 0.95 * edge.a), ABILITY_EDGE + 3.0, true)
+	ci.draw_colored_polygon(pts, Color(Palette.BG, 0.94 * edge.a))
+	ci.draw_polyline(ring, edge, ABILITY_EDGE, true)
 
 
 ## What a chip is for, its colour's role: "intent" (a Sprite's plate), "death" (the skull: a Frame

@@ -105,9 +105,9 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["TODAY", "HEX", "ROUND", "OCTAGON", "EDGED", "SOLID", "D", "E", "F"]:
+	for want in ["POINTY", "FLAT", "EDGED", "SOLID", "D", "E", "F"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
-	for gone in ["WHOLE", "FILLED", "FRAME", "RED", "HEAT"]:
+	for gone in ["WHOLE", "FILLED", "FRAME", "RED", "HEAT", "TODAY", "ROUND", "OCTAGON"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
 	menu.free()
 

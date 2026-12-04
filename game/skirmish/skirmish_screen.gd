@@ -1860,7 +1860,7 @@ static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list
 
 ## A foe's abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should
 ## have an unpurgable passive chip that points out what's going on ... It's not a Buff, it's not
-## a Debuff, it's labelled as an Ability"), each its glyph on a solid tile, its readout naming it
+## a Debuff, it's labelled as an Ability"), each its glyph in an edged hexagon, its readout naming it
 ## an Ability and saying what goes on, since the chip is the rule it plays by: the Nob's rage, a
 ## core's guard while its parts stand, a split, a last act and a golden rage while it lasts. No
 ## Purge reaches any of them.
@@ -2489,7 +2489,7 @@ func _mech_status_rows(i: int) -> Array:
 		total[id] = int(total[id]) + int(d[4])
 	# An ability (Ryan, 8 November: "It's not a Buff, it's not a Debuff, it's labelled as an
 	# Ability, so it doesn't get purged"): the machine's own mechanic, the Polar Bear's seal,
-	# on a solid tile and named so in its readout, ahead of the buffs.
+	# in an edged hexagon and named so in its readout, ahead of the buffs.
 	var abilities: Array = []
 	for id in order:
 		var d: Array = first[id]
