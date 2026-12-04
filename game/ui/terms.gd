@@ -11,7 +11,7 @@ extends RefCounted
 ##   heat   heat's red-orange: fire, heat and what hits harder
 ##   guard  the shield's blue: what protects or holds (a shield, armour, a ward, a stun, a lure)
 ##   enemy  the enemy's violet: what only a foe does
-##   harm   the red-red: harm to a unit (Exposed, a destroyed component)
+##   harm   the red-red: harm to a unit (Exposed)
 ##   hull   the hull's colour: a price paid in hull
 ##   plain  ink: a shape, a reach or a rule
 ## Ids are the vocabulary's (content/vocabulary.json); a test ties the table to it, so a term
@@ -35,7 +35,6 @@ const TABLE := {
 	"dispel": ["dispel", "guard"], "cleanse": ["cleanse", "guard"],
 	"expose": ["expose", "harm"],
 	"jam": ["blank", "enemy"], "corrupt": ["corrupt", "enemy"],
-	"destroy": ["crack", "enemy"],   # the rider that destroys the entry showing (15 November): the destroyed component's own mark
 	# Rules on a component.
 	"targets": ["", "plain"], "strikes": ["", "plain"],
 	"gated": ["", "plain"], "fixed": ["", "plain"],
@@ -70,7 +69,7 @@ const TABLE := {
 	"phased": ["phased", "guard"], "phasing": ["phased", "guard"], "guarded": ["lock", "guard"], "sealed": ["seal", "guard"], "ore_plate": ["hopper", "guard"], "changed_over": ["carriage_a", "plain"],
 	"suppressed": ["suppress", "guard"], "webbed": ["web", "guard"],
 	"numbed": ["numbed", "guard"], "paradox": ["paradox", "guard"], "cryoed": ["cryo", "guard"],
-	"exposure": ["exposed", "harm"], "pinned": ["pin_brittle", "heat"], "sapped": ["sap", "guard"], "juggernaut": ["juggernaut", "heat"], "seared": ["pin_ablate", "heat"], "destroyed_component": ["crack", "harm"],
+	"exposure": ["exposed", "harm"], "pinned": ["pin_brittle", "heat"], "sapped": ["sap", "guard"], "juggernaut": ["juggernaut", "heat"], "seared": ["pin_ablate", "heat"],
 	"corrupted": ["corrupt", "enemy"], "jammed": ["blank", "enemy"],
 	"risen": ["star", "enemy"], "regenerating": ["regenerating", "guard"], "swallowed": ["swallowed", "enemy"],
 	"appropriated": ["taken", "enemy"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)

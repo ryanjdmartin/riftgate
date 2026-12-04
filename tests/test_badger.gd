@@ -5,8 +5,8 @@ extends TestCase
 ## raise adds to; at its threshold the Ore is armour, the Ore chip, an Ability no Purge touches, set
 ## the moment the Ore moves; a weapon that empties the hopper strikes once for every Ore, puts none
 ## back and is a dead entry with none; a step's plate for each Ore past the threshold; a grant held
-## once a round (the Claw's Instant); never destroyed as a module's rule; the bot pricing the plate
-## a spend digs and the plate an emptying spend gives up.
+## once a round (the Claw's Instant); the bot pricing the plate a spend digs and the plate an
+## emptying spend gives up.
 
 const L := Face.Reach.DIRECT
 const K := Face.Keyword
@@ -156,15 +156,6 @@ func test_the_rules_read_as_sentences() -> void:
 	assert_eq(Effects.effect_text(ORE["effects"][1]), "at 3 Ore, armour +1", "the plate")
 	assert_eq(Effects.effect_text(MINER["effects"][0]), "Ore max +1", "the raise")
 	assert_eq(Effects.effect_text(MINER["effects"][1]), "at 3 Ore, armour +1, and +1 for each Ore past 3", "the step's plate")
-
-
-func test_never_destroyed_is_a_modules_rule() -> void:
-	var u := _mech("Badger", Die.of([Face.attack(3, L), Face.attack(4, L)]))
-	u.grant_passive({"id": "module:skeleton", "name": "Skeleton", "description": "", "effects": [{"trigger": "on_injury", "effect": "no_destroy", "value": 1}]}, "module")
-	var sk := _fight([u], [_foe(30)])
-	assert_eq(sk._injure_entry(sk.mechs[0], 0), "", "the injury lands and nothing breaks")
-	assert_eq(u.die.faces[0].kind, Face.Kind.ATTACK, "the component holds")
-	assert_true("\n".join(sk.log).contains("holds: it cannot be destroyed"), "the log says why")
 
 
 func test_the_bot_weighs_the_plate_a_spend_digs_and_the_plate_an_emptying_spend_gives_up() -> void:

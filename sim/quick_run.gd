@@ -26,8 +26,7 @@ extends RefCounted
 ##   a fight       the squad's machines still standing, their damage carried from the last and
 ##                 their heat from zero and their shields full (the long wall brief 3.6);
 ##                 every machine wrecked, the run is over
-##   the boss dead the campaign's after-battle rule without the shop (hull mends; a destroyed
-##                 hardpoint piece is gone, a destroyed fixed one rebuilt); then a loot pick for
+##   the boss dead hull mends, as the campaign's after a battle, with no shop; then a loot pick for
 ##                 each fight before the boss, the token and a maker's offer, each one of
 ##                 CHOICES, one taken; the first battle's offer is the fourth machine, CHOICES
 ##                 of one maker's machines (the campaign's rule, Campaign.machines_of)
@@ -504,7 +503,7 @@ func finish_fight() -> Dictionary:
 	current = null
 	var enc: Dictionary = encounters[fight]
 	var report := {"battle": battle, "tier": tier(), "fight": fight, "kind": str(enc["kind"]), "domain": str(enc["domain"]),
-		"won": sk.outcome == Skirmish.Outcome.VICTORY, "rounds": sk.round, "destroyed": sk.destroyed,
+		"won": sk.outcome == Skirmish.Outcome.VICTORY, "rounds": sk.round,
 		"hull_left": hull_left(), "standing": live_units().size()}
 	if sk.outcome != Skirmish.Outcome.VICTORY:
 		lost_at = {"battle": battle, "fight": fight, "kind": str(enc["kind"]), "domain": str(enc["domain"])}
@@ -545,22 +544,14 @@ func hull_left() -> float:
 	return 100.0 * have / maxi(1, whole)
 
 
-## The boss is down: the after-battle rule, then the rewards (or the run won, at the finale).
+## The boss is down: the rewards (or the run won, at the finale).
 func _battle_won() -> void:
-	var lost: Array = []
 	var wrecked: Array = []
 	for u in units:
 		var m := machine(u.id)
-		if m == null or u.die == null:
-			continue
-		var wreck: bool = u.hull <= 0
-		if wreck:
+		if m != null and u.hull <= 0:
 			wrecked.append(m.uid)
-		var r := Campaign.after_battle_loadout(db, m.chassis, u)
-		m.loadout = r[0]
-		lost.append_array(r[1])
 	var report := _battle_report(true)
-	report["lost"] = lost
 	report["wrecked"] = wrecked
 	history.append(report)
 	units = []
@@ -592,7 +583,7 @@ func _battle_won() -> void:
 
 func _battle_report(battle_won: bool) -> Dictionary:
 	return {"battle": battle, "tier": tier(), "lead": lead, "guest": guest, "won": battle_won,
-		"fights": fight + (0 if battle_won else 1), "finale": is_finale(), "lost": [], "wrecked": []}
+		"fights": fight + (0 if battle_won else 1), "finale": is_finale(), "wrecked": []}
 
 
 ## The rewards are taken: the hangar opens on the next battle, the squad as it was (a wreck is

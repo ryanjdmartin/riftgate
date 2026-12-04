@@ -807,139 +807,6 @@ func test_same_seed_same_rolls() -> void:
 	assert_eq(a.mechs[1].face_index, b.mechs[1].face_index, "mech B rolls match")
 
 
-func _destroyed_count(d: Die) -> int:
-	var n := 0
-	for f in d.faces:
-		if f.kind == Face.Kind.BLANK:
-			n += 1
-	return n
-
-
-## No blow destroys a component by its size (the injury rule's quarter of the hull, 17 September
-## to 15 November; Ryan: "No longer a general rule"). Destroy is a rider on a foe's blow ("a
-## boss-level rider, that destroys the visible face if it damages hull at all"): any of it on the
-## hull and the entry the die shows is destroyed, the forecast and the round's preview naming the
-## risk and the blow's event what it did.
-func test_only_a_blow_that_carries_destroy_destroys_the_entry_showing() -> void:
-	for rider in [false, true]:
-		var sk := Skirmish.new(3)
-		var d := Die.of([Face.attack(10, L, K.CLEAVE), Face.attack(10, L, K.PENETRATE)])
-		var m := _mech("A", d, 0, 100)
-		sk.add_mech(m)
-		sk.add_foes([_storm(50, 1, ["destroy"] if rider else [])])
-		sk.begin()
-		sk.start_round()
-		var showing := sk.mechs[0].face_index
-		var fc: Dictionary = sk.forecast(sk.mechs[0])
-		assert_eq(bool(fc.get("component_risk", false)), rider, "the forecast names a component at risk only under the rider (%s)" % str(rider))
-		assert_eq(bool(sk.preview_round()["mechs"][0]["component_risk"]), rider, "and so does the round's preview (%s)" % str(rider))
-		sk.end_round()
-		assert_eq(m.hull, 50, "the blow lands whole either way (%s)" % str(rider))
-		assert_eq(sk.destroyed, 1 if rider else 0, "half the hull in one blow destroys an entry only under the rider (%s)" % str(rider))
-		assert_eq(_destroyed_count(d), 1 if rider else 0, "and blanks it only then (%s)" % str(rider))
-		assert_eq(str(sk.turn_events[0].get("component", "")), "destroyed" if rider else "", "the blow's event says what it did, for the console (%s)" % str(rider))
-		if rider:
-			assert_eq(d.faces[showing].kind, Face.Kind.BLANK, "the entry the die showed is the one that breaks")
-
-
-## Destroy reads the hull and nothing else: a point on it is enough, and a blow the shield takes
-## whole, the armour turns or a Barrier takes destroys nothing. It is a rider, so a Ward turns it
-## away with the rest though the blow lands; and a passive that holds its components holds them.
-func test_destroy_needs_the_hull_however_small_the_blow() -> void:
-	# [the blow, shield, armour, a Barrier, a Ward, a passive that holds, entries destroyed]
-	var cases := [
-		[1, 0, 0, false, false, false, 1, "a point on bare hull"],
-		[50, 60, 0, false, false, false, 0, "a blow the shield takes whole"],
-		[50, 49, 0, false, false, false, 1, "a point past the shield"],
-		[5, 0, 5, false, false, false, 0, "a blow the armour turns"],
-		[50, 0, 0, true, false, false, 0, "a blow a Barrier takes"],
-		[50, 0, 0, false, true, false, 0, "a rider a Ward turns away"],
-		[50, 0, 0, false, false, true, 0, "a component its passive holds"],
-	]
-	for c in cases:
-		var sk := Skirmish.new(2)
-		var d := Die.of([Face.attack(10, L, K.CLEAVE), Face.attack(10, L, K.PENETRATE)])
-		var m := _mech("A", d, int(c[1]), 100)
-		m.armour = int(c[2])
-		if bool(c[5]):
-			m.grant_passive({"id": "hold", "name": "Hold", "description": "", "effects": [{"trigger": "on_injury", "effect": "no_destroy", "value": 1}]})
-		sk.add_mech(m)
-		sk.add_foes([_storm(int(c[0]), 1, ["destroy"])])
-		sk.begin()
-		sk.start_round()
-		if bool(c[3]):
-			Effects.stack(m, Effects.STATUS["barrier"], Effects.ROUNDS, "test", 1, Effects.DECAY_NONE, sk.round)
-		if bool(c[4]):
-			Effects.stack(m, Effects.STATUS["ward"], Effects.ROUNDS, "test", 1, Effects.DECAY_NONE, sk.round)
-		var said := str(c[7])
-		assert_eq(bool(sk.forecast(sk.mechs[0])["component_risk"]), int(c[6]) > 0, "%s: the forecast" % said)
-		assert_eq(bool(sk.preview_round()["mechs"][0]["component_risk"]), int(c[6]) > 0, "%s: the round's preview" % said)
-		sk.end_round()
-		assert_eq(_destroyed_count(d), int(c[6]), "%s: the entries destroyed" % said)
-	# Two strikes: the first destroys the entry showing and the second finds nothing left.
-	var sk2 := Skirmish.new(2)
-	var d2 := Die.of([Face.attack(10, L, K.CLEAVE), Face.attack(10, L, K.PENETRATE)])
-	sk2.add_mech(_mech("A", d2, 0, 100))
-	sk2.add_foes([_storm(10, 2, ["destroy"])])
-	sk2.begin()
-	sk2.start_round()
-	sk2.end_round()
-	assert_eq(_destroyed_count(d2), 1, "two strikes break the one entry showing, never a second")
-	assert_true("\n".join(sk2.log).contains("nothing to destroy"), "and the log says the second found it broken")
-
-
-## An injury breaks the entry the die shows (2 November, in place of the die's roll): what faces
-## the enemy is the player's choice, a blank showing shrugs it off, and a second blow on the
-## same showing entry finds it broken already.
-func test_an_injury_breaks_the_entry_showing_and_a_broken_one_shrugs_it_off() -> void:
-	var sk := Skirmish.new(5)
-	var d := Die.of([Face.blank(), Face.attack(10, L, K.CLEAVE), Face.attack(10, L, K.PENETRATE)])
-	var m := _mech("A", d, 0, 100)
-	sk.add_mech(m)
-	sk.add_foes([Foe.make("revenant", 90, 10)])
-	sk.begin()
-	sk.start_round()
-	sk.mechs[0].face_index = 2
-	assert_eq(sk.apply_injury(sk.mechs[0]), "destroyed", "the entry showing breaks")
-	assert_eq([d.faces[1].kind, d.faces[2].kind], [Face.Kind.ATTACK, Face.Kind.BLANK], "the other gun stands")
-	assert_eq(sk.apply_injury(sk.mechs[0]), "", "a second blow finds it broken already")
-	assert_true(str(sk.log[sk.log.size() - 1]).contains("nothing to destroy"), "and says so")
-	sk.mechs[0].face_index = 0
-	assert_eq(sk.apply_injury(sk.mechs[0]), "", "a blank showing shrugs it off")
-	assert_eq(m.damaged_component_count(), 1, "one damaged component in all")
-
-
-func test_injury_destroys_and_persists_until_repaired() -> void:
-	# One state (Ryan, 25 October: "Cracked is gone"): an injury destroys what it lands on.
-	var sk := Skirmish.new(3)
-	var d := Die.single(Face.attack(30, L, [K.CLEAVE, K.ABLATE], 10))
-	var m := _mech("A", d, 0, 100)
-	sk.add_mech(m)
-	sk.add_foes([Foe.make("revenant", 90, 10)])
-	sk.begin()
-	sk.start_round()
-	assert_eq(sk.apply_injury(sk.mechs[0]), "destroyed", "the first injury destroys it")
-	assert_eq(d.faces[0].kind, Face.Kind.BLANK, "blank")
-	assert_true(str(sk.log[sk.log.size() - 1]).contains(" is destroyed"), "and the log says so")
-	assert_eq(m.damaged_component_count(), 1, "one damaged component on the unit")
-	assert_eq(sk.apply_injury(sk.mechs[0]), "", "a second finds nothing left to break")
-	assert_eq(m.damaged_component_count(), 1, "still one component")
-	sk.end_round()
-	win_fight(sk)
-	assert_eq(d.faces[0].kind, Face.Kind.BLANK, "the skirmish ending does not repair it")
-	# A second skirmish with the same unit starts with the damage in place.
-	var again := Skirmish.new(4)
-	again.add_mech(m)
-	again.add_foes([Foe.make("revenant", 90, 10)])
-	again.begin()
-	again.start_round()
-	assert_eq(again.mechs[0].face().kind, Face.Kind.BLANK, "the destroyed face is still destroyed next fight")
-	m.repair_faces()
-	assert_eq(d.faces[0].kind, Face.Kind.ATTACK, "hangar repair restores the component")
-	assert_true(d.faces[0].has(K.CLEAVE) and d.faces[0].has(K.ABLATE), "with its keywords")
-	assert_eq(m.damaged_component_count(), 0, "nothing left to repair")
-
-
 func _colossus(hp: int = 140) -> Foe:
 	var f := Foe.make("colossus", hp, 30)
 	f.size = 2
@@ -1020,7 +887,6 @@ func test_forecast_predicts_shield_break_and_hull_loss() -> void:
 	assert_eq(fc["incoming"], 55, "both foes aim at the only mech")
 	assert_eq(fc["shield_after"], 0, "55 incoming takes the 20 shield")
 	assert_eq(fc["hull_after"], 65, "the thirty stands left and strikes first: the shield takes twenty and ten pass; the twenty-five lands on bare hull")
-	assert_false(fc["component_risk"], "and no component is at risk: no blow destroys one by its size")
 	assert_false(fc["destroyed"], "still standing")
 	sk._suppress(sk.front[0])
 	fc = sk.forecast(ms)
@@ -1153,37 +1019,6 @@ func test_four_columns_fill_and_reach() -> void:
 	assert_eq(three.columns, Skirmish.DEFAULT_COLUMNS, "three by default")
 
 
-func test_no_destroy_passive_holds_an_injured_component() -> void:
-	var sk := Skirmish.new(3)
-	var d := Die.single(Face.attack(30, L, [K.CLEAVE]))
-	var m := _mech("A", d, 0, 100)
-	m.grant_passive({"id": "hold", "name": "Hold", "description": "", "effects": [{"trigger": "on_injury", "effect": "no_destroy", "value": 1}]})
-	sk.add_mech(m)
-	sk.add_foes([Foe.make("revenant", 90, 10)])
-	sk.begin()
-	sk.start_round()
-	for i in range(3):
-		assert_eq(sk.apply_injury(sk.mechs[0]), "", "the injury lands and holds (%d)" % i)
-	assert_eq(d.faces[0].kind, Face.Kind.ATTACK, "never destroyed")
-	assert_true(d.faces[0].has(K.CLEAVE), "and untouched, its keywords kept")
-	assert_true(str(sk.log[sk.log.size() - 1]).contains("holds"), "and the log says it held")
-	assert_eq(m.damaged_component_count(), 0, "nothing damaged")
-
-
-func test_injury_on_an_empty_hardpoint_breaks_nothing() -> void:
-	var sk := Skirmish.new(3)
-	var d := Die.single(Face.empty_slot())
-	var m := _mech("A", d, 0, 100)
-	sk.add_mech(m)
-	sk.add_foes([Foe.make("revenant", 90, 10)])
-	sk.begin()
-	sk.start_round()
-	sk.apply_injury(sk.mechs[0])
-	assert_true(str(sk.log[sk.log.size() - 1]).contains("empty hardpoint"), "the log names the empty hardpoint")
-	assert_eq(m.damaged_component_count(), 0, "nothing was there to damage")
-	assert_eq(d.faces[0].describe(), "empty hardpoint", "described as empty, not destroyed")
-
-
 func test_shield_never_comes_back_on_its_own_in_a_fight() -> void:
 	var sk := Skirmish.new(1)
 	var m := _mech("A", Die.single(Face.shield(10)), 0, 100)
@@ -1275,7 +1110,6 @@ func test_a_shield_absorbs_its_number_and_the_excess_passes_to_the_hull() -> voi
 	assert_eq(m.shield, 0, "ten shield is spent")
 	assert_eq(m.hull, 60, "fifty on a ten-point shield: forty pass to the hull")
 	assert_true(not sk.turn_events[0]["blocked"] and sk.turn_events[0]["broke_shield"], "the blow broke the shield and was not blocked")
-	assert_eq(m.damaged_component_count(), 0, "and the forty that reached the hull destroy nothing: no blow does by its size")
 	assert_true(str(sk.log).contains("-10 Shield, -40 Hull"), "the log says what each took")
 	m.shield = 50
 	sk.start_round()
@@ -2045,24 +1879,6 @@ func test_a_timed_damage_taken_debuff_runs_out_after_its_round() -> void:
 	assert_eq(m.hull, 150, "the next blow is a plain 20")
 
 
-func test_a_destroyed_component_keeps_its_bonus_and_loses_its_ability() -> void:
-	var u := Unit.mech(0, "A", Vector2i.ZERO)
-	var gun := Face.attack(30, L)
-	gun.component = "big_gun"
-	u.die = Die.single(gun)
-	u.armour = 0
-	u.grant_passive({"id": "bg", "name": "Big Gun", "description": "", "effects": [
-		{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 10},
-		{"trigger": "on_attack", "effect": "add_damage", "value": 10}]}, "big_gun", "big_gun")
-	assert_eq(u.armour, 10, "fitted: the bonus")
-	assert_eq(Effects.attack(u, gun, 30, 0)["damage"], 40, "fitted: the ability")
-	var wreck := Face.blank()
-	wreck.component = "big_gun"
-	u.die.faces[0] = wreck
-	assert_eq(u.armour, 10, "destroyed: the bonus stays")
-	assert_eq(Effects.attack(u, gun, 30, 0)["damage"], 30, "destroyed: the ability is gone")
-
-
 func test_shorter_lived_sources_override_longer_ones() -> void:
 	var u := Unit.mech(0, "A", Vector2i.ZERO)
 	var f := Face.attack(20, I)
@@ -2381,15 +2197,15 @@ func test_the_round_preview_lands_no_cooldown_and_a_jam_on_the_spent_entry_comes
 func test_the_die_screen_explains_what_applies_to_a_component() -> void:
 	var u := Unit.mech(0, "A", Vector2i.ZERO)
 	var mortar := Face.attack(30, I)
-	u.grant_passive({"id": "rs", "name": "Reinforced Skeleton", "description": "", "effects": [
+	u.grant_passive({"id": "rig", "name": "Rig", "description": "", "effects": [
 		{"trigger": "on_attack", "effect": "multiply_damage", "value": 1.1, "entry": "siege_mortar"},
 		{"trigger": "static", "effect": "set_reach", "value": "direct", "entry": "siege_mortar"}]})
 	assert_true(Effects.explain(u, mortar).is_empty(), "nothing applies to a mortar of another piece")
 	mortar.component = "siege_mortar"
 	var notes := Effects.explain(u, mortar)
 	assert_eq(notes.size(), 2, "the piece named: the reach change and the bonus both apply")
-	assert_true(notes[0].contains("reach becomes direct (Reinforced Skeleton)") or notes[1].contains("reach becomes direct (Reinforced Skeleton)"), "the reach change names its source")
-	assert_eq(Effects.effect_text({"trigger": "on_injury", "effect": "no_destroy", "value": 1}), "on an injury: components are never destroyed", "effects read as sentences")
+	assert_true(notes[0].contains("reach becomes direct (Rig)") or notes[1].contains("reach becomes direct (Rig)"), "the reach change names its source")
+	assert_eq(Effects.effect_text({"trigger": "on_hull_damage", "effect": "vent_heat", "value": 2}), "on losing hull: sheds 2 heat", "effects read as sentences")
 
 
 func test_a_kill_clears_the_slot_at_once_and_opens_the_back_rank() -> void:
@@ -2570,8 +2386,7 @@ func test_the_overheat_scale_burns_its_multiple_and_the_forecast_reads_it() -> v
 
 ## The overheat's other what-if (Ryan, 30 October; the runner's --overheat-corrupt N), on the
 ## component whose spend took the gauge past its maximum: Corrupted by the overheat; off as the
-## engine runs. No overheat burns a component out (the injury threshold it read went on 15
-## November).
+## engine runs.
 func test_an_overheat_corrupts_the_component_that_took_it_over() -> void:
 	var cases := [[40, 1, 30, 1], [35, 2, 35, 2], [35, 0, 35, 0]]
 	for c in cases:
@@ -8453,14 +8268,13 @@ func test_brittle_laid_carries_the_clock_its_status_names() -> void:
 
 
 ## The Barrier (Ryan, 14 October; built 21 October): the next blow a foe lands deals nothing,
-## so a rider that reads the hull (Destroy) finds none, its other riders land, and it is spent; a
-## blow of nothing leaves it standing, a second grant renews it, and its machine's next turn
+## its riders land, and it is spent; a blow of nothing leaves it standing, a second grant renews it, and its machine's next turn
 ## start takes it (16 November; the round's end until then, which no blow parted from it).
 func test_a_barrier_takes_the_next_blow_whole_and_its_riders_land() -> void:
 	var sk := Skirmish.new(1, 1)
 	var m := _mech("A", Die.single(Face.buff("barrier")), 0, 100)
 	sk.add_mech(m)
-	sk.add_foes([_storm(50, 2, ["scorch", "destroy"])])
+	sk.add_foes([_storm(50, 2, ["scorch"])])
 	sk.begin()
 	sk.start_round()
 	assert_true(sk.assign(0, sk.mechs[0]), "the Barrier goes up")
@@ -8469,7 +8283,6 @@ func test_a_barrier_takes_the_next_blow_whole_and_its_riders_land() -> void:
 	assert_eq(int(fc["hull_after"]), 50, "the forecast reads it: the first fifty taken whole, the second on bare hull")
 	sk.end_round()
 	assert_eq(m.hull, 50, "the first blow dealt nothing; the second landed")
-	assert_eq(m.damaged_component_count(), 1, "the second destroyed the entry showing; the first, on no hull, never could")
 	assert_eq(Effects.stacks_of(m, "scorched"), 2, "both blows' riders landed")
 	assert_false(Effects.has(m, "barrier"), "spent by the blow it took")
 	assert_true(sk.turn_events[0]["barred"] and not sk.turn_events[1]["barred"], "the events say which blow it took")

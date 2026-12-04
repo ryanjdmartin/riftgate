@@ -50,7 +50,7 @@ static var GAIN := Color("5cff6a")
 ## GAIN's other way, a kill or a wreck forecast, an entry that cannot pay (DRY, SHORT), a stop
 ## with no room, a foe Exposed, the gate's integrity low. A foe's doing is the violet, never this.
 static var LOSS := Color("ff0000")
-## A dead thing, dimmed: a blank or destroyed entry, a wrecked machine's die, a dying foe's ghost.
+## A dead thing, dimmed: a blank entry, a wrecked machine's die, a dying foe's ghost.
 static var LOSS_DIM := Color("7a1400")
 ## The White Rhino's field: the tether from its emitter to the Sprite it holds (Ryan, 30 November: "The
 ## seal should be represented as some kind of tether or beam between the two"), in the cyan its prongs

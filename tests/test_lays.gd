@@ -292,7 +292,7 @@ func test_a_blows_riders_meet_the_same_question() -> void:
 		sk.add_mech(a)
 		sk.add_mech(_frame("B"))
 		var storm := Foe.make("storm", 900, 5)
-		storm.actions = [{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["scorch", "ablate", "jam", "corrupt", "brittle", "destroy"], "text": ""}]
+		storm.actions = [{"id": "storm", "name": "Storm", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["scorch", "ablate", "jam", "corrupt", "brittle"], "text": ""}]
 		sk.add_foes([storm])
 		sk.begin()
 		sk.start_round()
@@ -310,7 +310,6 @@ func test_a_blows_riders_meet_the_same_question() -> void:
 			assert_false(Effects.has(a, id), "%s turns %s away" % [guard, id])
 		assert_false(Effects.is_entry_disabled(a, 0) or Effects.jams_waiting(a) > 0, "%s turns the jam away" % guard)
 		assert_eq(Effects.corrupt_stacks(a, 0), 0, "%s turns the corruption away" % guard)
-		assert_eq(a.damaged_faces.has(0), guard == "rage", "the Destroy: a Ward turns it away, a Rage does not (it lays no debuff)")
 		assert_true("\n".join(sk.log).contains("A's %s turns away storm's riders" % ("Ward" if guard == "ward" else "Rage")), "%s: told once" % guard)
 
 

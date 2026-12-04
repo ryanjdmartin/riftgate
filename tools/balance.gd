@@ -985,7 +985,7 @@ static func _ids(list: Array) -> String:
 func _run_cell(r: Dictionary, p: Dictionary, k: int) -> Dictionary:
 	var agg := {"fights": 0, "victory": 0, "defeat": 0, "stalled": 0,
 		"rounds": 0, "rounds_won": 0, "hull_lost_pct": 0.0, "mechs_lost": 0, "foes_killed_pct": 0.0,
-		"overheat_hull": 0, "rerolls": 0, "spends": {}, "destroyed": 0, "destroyed_won": 0, "reach": {}, "taken": {},
+		"overheat_hull": 0, "rerolls": 0, "spends": {}, "reach": {}, "taken": {},
 		"overheats": 0, "heat_peak": 0.0, "hot_rounds": 0, "forced": 0, "forgone": 0.0, "end_heat": 0.0,
 		"plans": 0, "plan_changes": 0, "actions": 0, "banked": 0, "gate_free": 0, "paints": 0, "paints_cashed": 0,
 		"hull_lost_sq": 0.0}   # the squares, so a cell's spread of hull lost reads beside its mean (a swing, 3 November)
@@ -1005,9 +1005,6 @@ func _run_cell(r: Dictionary, p: Dictionary, k: int) -> Dictionary:
 		else:
 			agg["defeat"] += 1
 		agg["rounds"] += pol.rounds
-		agg["destroyed"] += sk.destroyed
-		if outcome == Skirmish.Outcome.VICTORY and not pol.stalled:
-			agg["destroyed_won"] += sk.destroyed
 		var hull := 0
 		var lost := 0
 		for ms in sk.mechs:
@@ -1129,7 +1126,7 @@ func _report(fights: int, secs: float) -> String:
 	var top := policies[policies.size() - 1]
 	L.append("## Cost of a win, %s" % Policy.kind_name(top))
 	L.append("")
-	L.append("Mean rounds and mean hull lost (percent of the row's total hull), over every fight in the cell, won or not, then the components destroyed per won fight (gone for good in the hangar, bible section 10; the inflow has to beat this). An s marks a cell with a stalled fight (past %d rounds)." % Policy.MAX_ROUNDS)
+	L.append("Mean rounds and mean hull lost (percent of the row's total hull), over every fight in the cell, won or not. An s marks a cell with a stalled fight (past %d rounds)." % Policy.MAX_ROUNDS)
 	L.append("")
 	L.append(_header())
 	for r in rows:
@@ -1140,7 +1137,7 @@ func _report(fights: int, secs: float) -> String:
 			var flags := ""
 			if a["stalled"] > 0:
 				flags += " s"
-			cell.append("%.1f r, %d%% hull, %.2f lost%s" % [float(a["rounds"]) / n, int(roundf(a["hull_lost_pct"] / n)), float(a["destroyed_won"]) / maxi(1, int(a["victory"])), flags])
+			cell.append("%.1f r, %d%% hull%s" % [float(a["rounds"]) / n, int(roundf(a["hull_lost_pct"] / n)), flags])
 		L.append("| " + " | ".join(cell) + " |")
 	L.append("")
 	L.append_array(_heat_report(top))
@@ -1148,7 +1145,7 @@ func _report(fights: int, secs: float) -> String:
 		L.append_array(_module_report())
 	L.append("## Pick share, %s" % Policy.kind_name(top))
 	L.append("")
-	L.append("How each row's spends divide between its components over every pack: the die's entries as the bot actually uses them. Blank spends (an empty hardpoint, a destroyed or disabled component) are listed last. Rerolls are per round.")
+	L.append("How each row's spends divide between its components over every pack: the die's entries as the bot actually uses them. Blank spends (an empty hardpoint or a disabled component) are listed last. Rerolls are per round.")
 	L.append("")
 	for r in rows:
 		var spends := {}
@@ -1178,11 +1175,11 @@ func _report(fights: int, secs: float) -> String:
 		var blanks: Array = []
 		var forms := _forms(r)
 		for c in spends.keys():
-			if not c in ["empty", "destroyed", "disabled"]:
+			if not c in ["empty", "disabled"]:
 				var charged := str(c).ends_with(" (charged)")   # a muster's spend (the Swallowtail's), apart
 				var cid := str(c).trim_suffix(" (charged)")
 				named.append([str(forms.get(cid, db.component_name(cid))) + (" charged" if charged else ""), spends[c], c])
-		for c in ["empty", "destroyed", "disabled"]:
+		for c in ["empty", "disabled"]:
 			if spends.has(c):
 				blanks.append([c, spends[c]])
 		named.sort_custom(func(a, b) -> bool: return a[1] > b[1] or (a[1] == b[1] and str(a[0]) < str(b[0])))   # a tie by name, so a merged run reads as a whole one

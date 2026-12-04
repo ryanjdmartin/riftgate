@@ -83,7 +83,7 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 	if f == null:
 		return out
 	var comp: Dictionary = db.components.get(f.component, {}) if not f.component.is_empty() else {}
-	var title := Templates.say("entry.empty").to_upper() if f.empty else (entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper())
+	var title := entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper()
 	out.append({"style": "title", "text": title, "place": Hud.roman(place), "type": ", ".join(PackedStringArray(types))})
 	for st in states:
 		# One line a state, so the mark the die shows for it (the lock, the corruption) stands at its head.
@@ -128,12 +128,10 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	var does: Dictionary = {}   # what a buff does, a line of its own under its target (rule 18)
 	if f.kind == Face.Kind.BLANK:
 		# The title names what was there; the line says what the blank does.
-		if f.empty:
-			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
-		elif not f.disabled and not f.component.is_empty():
-			out.append(marked(text_line("effect", Templates.say("readout.blank_destroyed"), "attr"), [main]))
-		else:
+		if f.disabled:
 			out.append(marked(text_line("effect", capital(f.describe()), "attr"), [main]))
+		else:
+			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
 	# The strikes, read against the component's own: a split weapon's extra strike is a gain
 	# beside its smaller blow (Ryan, 26 October).
@@ -328,7 +326,7 @@ static func _bare(p: Dictionary) -> Dictionary:
 ## each under its name with the die's mark for it, its numbers as it would deal them now, each a live
 ## source moved lit against the piece as built.
 static func codex_lines(f: Face, db: ContentDB, rules: Array = [], live: Dictionary = {}) -> Array:
-	var title := Templates.say("entry.empty").to_upper() if f.empty else (entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper())
+	var title := entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper()
 	var tags: Array[String] = []
 	for t in f.tags:
 		tags.append(capital(t))

@@ -856,16 +856,13 @@ func _with_hex(lines: Array, h: Vector2i) -> Array:
 ## text; they read as the fight's holds do): its name, its hull as a gauge with its numbers (no
 ## shield: the shield is the fight's, full as every fight opens, the long wall brief 7.5), a
 ## maximum anything moved coloured with its arrow, its move as the codex has it (the base, the
-## change beside it), its actions left, and a chip for its destroyed components.
+## change beside it) and its actions left.
 func mech_lines(u: Unit) -> Array:
 	var out: Array = [_title(u.display_name)]
 	out.append(EntryReadout.bar_line(Templates.say("map.hull"), u.hull, u.hull_max, int(u.base["hull"]), Palette.HULL))
 	var n := Battlefield.actions_for(u)
 	out.append(EntryReadout.parts_line("effect", [EntryReadout.word(Templates.say("map.move_word"))] + ContentDB.stat_parts(int(u.base["move"]), u.movespeed)
 		+ [EntryReadout.word("·"), EntryReadout.word(Templates.say("map.actions", {"left": battle.actions_left(u), "n": n}))]))
-	var damaged := u.damaged_component_count()
-	if damaged > 0:
-		out.append(EntryReadout.chip_line("crack", Palette.HUD, Templates.say("map.destroyed", {"n": damaged})))
 	return out
 
 

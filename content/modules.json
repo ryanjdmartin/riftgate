@@ -52,6 +52,7 @@
   {
    "id": "reinforced_skeleton",
    "name": "Reinforced Skeleton",
+   "status": "planned",
    "maker": "minerva",
    "tier": 2,
    "codex": "",
@@ -60,6 +61,7 @@
     "hull": 8
    },
    "text": {
+    "status": "planned",
     "description": "{self}'s components cannot be destroyed.",
     "effects": [
      {
@@ -72,7 +74,8 @@
    "design": {
     "stage": "draft",
     "fantasy": "The Honey Badger's old passive, Minerva's legendary frame: whatever breaks, it keeps working.",
-    "niche": "Campaign insurance more than a fight effect (Ryan, 15 October: \"Never destroyed - module, yes. Tier 2 or 3, not sure. Can have positive stats since that's not that impactful an effect\"): tier two on Ryan's go of 31 October, the Ram Frame's hull line beside its rule."
+    "niche": "Campaign insurance more than a fight effect (Ryan, 15 October: \"Never destroyed - module, yes. Tier 2 or 3, not sure. Can have positive stats since that's not that impactful an effect\"): tier two on Ryan's go of 31 October, the Ram Frame's hull line beside its rule.",
+    "holes": "Back in design since 4 December, with Destroy out of the engine (Ryan: \"Same with skeleton, no destroy isnt a good passive anymore\"): nothing destroys a component, so its rule guards against nothing."
    }
   },
   {

@@ -73,7 +73,7 @@ The rest of the proposal (13 October; Claude's, sized on the stand-in):
 - **The holes**: three lines of rule text, its amounts in the codex, the most the budget holds.
   The bible's tags row lets its count pass (a count every piece of the tag feeds, where nothing
   a tag grants feeds that tag, is no lynchpin). The hangar must show what each weapon fitted
-  adds. A weapon counts for the battle once fitted, destroyed or not, as every bonus does. Five
+  adds. A weapon counts for the battle once fitted, as every bonus does. Five
   Beams measured the weakest single tag in a fight, under the old shield rule (below). The
   measures are a stand-in alone, its kits today's pieces until tags exist: teams and whole runs
   can move them.

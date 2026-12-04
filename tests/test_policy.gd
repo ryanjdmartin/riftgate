@@ -299,7 +299,7 @@ func test_random_never_rerolls_and_still_finishes() -> void:
 	assert_eq(outcome, Skirmish.Outcome.VICTORY, "and a ghoul that hits for one cannot stop it")
 	assert_eq(sk.state, Skirmish.State.DONE, "the fight was played to its end")
 	assert_true(pol.rounds >= 2, "two ghouls took at least two rounds")
-	assert_eq(int(pol.spends.get("", 0)) + int(pol.spends.get("destroyed", 0)), pol.rounds, "one spend a round, gun or blank")
+	assert_eq(int(pol.spends.get("", 0)) + int(pol.spends.get("empty", 0)), pol.rounds, "one spend a round, gun or blank")
 
 
 func test_a_fight_nobody_can_finish_stalls() -> void:

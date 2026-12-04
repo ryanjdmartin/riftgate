@@ -2462,9 +2462,6 @@ func _mech_status_rows(i: int) -> Array:
 		return rows
 	if ms.free_rerolls > 0 and not ms.assigned and sk.state == Skirmish.State.ASSIGN:
 		rows.append(["reroll", str(ms.free_rerolls), Templates.say("chip.free_reroll", {"n": ms.free_rerolls}), Palette.HUD])
-	var damaged := ms.unit.damaged_component_count()
-	if damaged > 0:
-		rows.append(["crack", str(damaged), Templates.say("chip.destroyed", {"n": damaged}), Terms.colour("destroyed_component")])
 	# An on_foe_status passive is live all fight, so it reads here as an active effect (Ryan,
 	# 28 September); its count is the chip (the Paradox meter, 10 October).
 	var meter := Effects.paradox(ms.unit)
@@ -2551,8 +2548,6 @@ func _mech_status_rows(i: int) -> Array:
 		# the skull "is just another predicted chip, like any other. It just symbolizes death").
 		if bool(fc["destroyed"]):
 			rows.append(["skull", "", Templates.say("preview.wrecked", {"n": int(fc["incoming"])}), Palette.LOSS, "preview", "death"])
-		elif bool(fc["component_risk"]):
-			rows.append(["crack", "!", Templates.say("preview.component_risk"), Palette.LOSS, "preview"])   # only a Destroy reaches it, which no Sprite carries
 		# The shield-break chip went on 26 October (Ryan: "It's clutter, the bar previews are more
 		# than enough"). Every status the round will land on it (Ryan, 26 October: "All incoming
 		# chips should appear as pulsing opacity versions") is joined in by _mech_rows, beside the
@@ -3586,9 +3581,6 @@ const AIM_HOLD := 0.35       # a machine that turned to fire holds its aim this 
 const PRE_LINE_AT := 0.1     # her line, just after the die's own sound
 const PRE_FIRE := 0.85       # the weapon, this far through her line
 const AFTER_DEATH := 0.45   # her line, this long after a foe's death begins
-## The enemy's turn: her component lines after the blow lands (a machine lost waits for its
-## death at the turn's end).
-const VOICE_AFTER_BLOW := 0.4
 
 
 ## Spend die `i` on `target` (a Foe or a MechState). Returns whether the simulation accepted it.
@@ -4508,7 +4500,7 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	for h in hits:
 		if int(h[5]) <= 0 and not h[1].dead and not _dying.has(h[1]):
 			_dying[h[1]] = true
-			deaths.append([h[1], h[10]])
+			deaths.append([h[1], h[9]])
 	var beat := _enemy_beat()
 	# Each foe lights a beat before its move lands and stays lit through it (Ryan, 2 November:
 	# "enemies need to highlight during their attacks, starting right before"); the next foe's lead
@@ -4606,7 +4598,7 @@ func _play_bursts(before: Dictionary) -> void:
 func _answer_plan(seq: int, h: Array) -> Array:
 	var out: Array = []
 	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
-	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[9]))
+	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[8]))
 	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_FLIGHT * pace
 	for r in sk.turn_needles:
 		if int(r["seq"]) != seq:
@@ -4722,7 +4714,7 @@ func _replay_steps(before: Dictionary) -> Array:
 			"blow": [before["views"].get(ev["foe"]), _mech_views[mi], bool(ev["broke_shield"]),
 				bool(ev.get("blocked", false)), int(ev["shield"]), int(ev["hull"]),
 				int(ev.get("absorbed", 0)) + int(ev.get("through", 0)),
-				int(ev.get("through", 0)), str(ev.get("component", "")),
+				int(ev.get("through", 0)),
 				ContentDB.load_default().faction_of_foe(ev["foe"].content_id) if ev["foe"] != null else "",
 				_maker_of(sk.mechs[mi])]})
 	for sp in sk.turn_specials:
@@ -4845,15 +4837,13 @@ func _announce(name: String) -> void:
 
 
 ## One blow of the replay: [foe view or null, mech view, broke shield, blocked, shield after,
-## hull after, damage, through to hull, what an injury did, the striker's family, the struck
-## machine's maker]. A striker whose slot has since emptied
-## (killed by burn) still lands its blow.
+## hull after, damage, through to hull, the striker's family, the struck machine's maker]. A
+## striker whose slot has since emptied (killed by burn) still lands its blow.
 ##
 ## Heard as the family's blow (its heavy blow from HEAVY_DAMAGE), then what took it: a
 ## standing shield (the shield hit), the shield breaking, the armour turning it on bare hull
 ## (the maker's block), or the hull (the maker's hit), and a machine that falls its maker's
-## kill. Jenny: a component destroyed. A machine the blow fells dies at the end of
-## the turn (`_land_death`), not here.
+## kill. A machine the blow fells dies at the end of the turn (`_land_death`), not here.
 func _land_blow(h: Array) -> void:
 	var fv: UnitView = h[0]
 	var mv: UnitView = h[1]
@@ -4862,9 +4852,8 @@ func _land_blow(h: Array) -> void:
 	var shield_after: int = h[4]
 	var hull_after: int = h[5]
 	var through: int = h[7]
-	var injury: String = h[8]
-	var maker: String = h[10]
-	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", h[9])
+	var maker: String = h[9]
+	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", h[8])
 	var landed := maxf(0.08, Sound.lands(foe_blow))
 	var took := blow_took(held, broke, through)
 	if fv != null and fv.visible:
@@ -4873,10 +4862,6 @@ func _land_blow(h: Array) -> void:
 	Sound.play(foe_blow)
 	var struck := "shield_break" if broke else ("shield_hit" if held else (Sound.struck("hit", maker) if through > 0 else Sound.struck("block", maker)))
 	Sound.play_after(landed, struck, 0.0 if broke else -3.0)
-	if _dying.has(mv):
-		pass   # its death comes at the end of the turn
-	elif injury == "destroyed":
-		Sound.say_after(landed + VOICE_AFTER_BLOW, "component_destroyed")
 	var t2 := create_tween()
 	t2.tween_interval(landed)
 	t2.tween_callback(func() -> void:

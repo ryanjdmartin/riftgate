@@ -275,7 +275,7 @@ func _hangar_card(m: QuickRun.Machine) -> HudPanel:
 		if i < fixed_n:
 			continue
 		var slot := mini(i - fixed_n, m.loadout.size())
-		var empty: bool = faces[i].empty
+		var empty: bool = faces[i].component.is_empty()
 		var b := HudButton.new("FIT" if empty else "SWAP", _open_hardpoint.bind(m.uid, slot, i))
 		b.font_size = 17
 		b.ghost = not empty
@@ -565,11 +565,7 @@ func _rewards() -> void:
 			_sub.text = "%s'S OFFER  ·  ONE TAKEN, FREE" % str(_db.makers.get(str(r.get("maker", "")), {}).get("name", r.get("maker", ""))).to_upper()
 	if not run.history.is_empty() and str(r["kind"]) == "loot" and loot_left == run.encounters.size() - 1:
 		var h: Dictionary = run.history[run.history.size() - 1]
-		var lost: Array = h.get("lost", [])
-		var line := "Hull mended."
-		if not lost.is_empty():
-			line += " Gone for good: %s." % ", ".join(lost.map(func(c) -> String: return _db.component_name(str(c))))
-		_content.add_child(_hint(line))
+		_content.add_child(_hint("Hull mended."))
 	var choices: Array = r["choices"]
 	for i in range(choices.size()):
 		_content.add_child(_reward_card(choices[i], i))
@@ -740,7 +736,7 @@ func _face_of(component_id: String) -> Face:
 func _labels(faces: Array) -> Array:
 	var out: Array = []
 	for f in faces:
-		out.append("" if f.empty else _db.component_name(f.component).to_upper() + ("  ·  INTEGRATED" if f.fixed else ""))
+		out.append("" if f.component.is_empty() else _db.component_name(f.component).to_upper() + ("  ·  INTEGRATED" if f.fixed else ""))
 	return out
 
 

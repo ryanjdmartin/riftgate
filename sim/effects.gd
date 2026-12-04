@@ -6,8 +6,8 @@ extends RefCounted
 ## buffs and debuffs, and effects timed to a round. Decided with Ryan, 18 September.
 ##
 ## Nothing is ever written to a stat or a component. Every read asks this pipeline, so an
-## effect that is gone (its scope ended, its round passed, it was suppressed, its component
-## was destroyed) simply stops answering, and the answer always has a source.
+## effect that is gone (its scope ended, its round passed, it was suppressed) simply stops
+## answering, and the answer always has a source.
 ##
 ## A Modifier is a passive (the content shape: id, name, description, effects) with a
 ## lifetime (scope) and a source. Scopes, shortest-lived first:
@@ -20,9 +20,8 @@ extends RefCounted
 ##   0. suppression: shortest scope to longest, a live modifier's `suppress` effect turns off
 ##      every modifier whose id or tag it names; a suppressed modifier suppresses nothing
 ##   1. gate: a modifier takes part only if it is live, not suppressed, its trigger fires now
-##      (static: always; on_attack: any attack; on_injury: an injury),
-##      its `when` holds, and, for an ability, its component is not destroyed (a destroyed
-##      component keeps its stat bonuses and loses its abilities)
+##      (static: always; on_attack: any attack; on_struck: a foe's blow landing on it), and its
+##      `when` holds
 ##   2. adds, every source summed
 ##   3. multiplies, every source multiplied
 ##   4. floors and caps (min_damage; a stat never below zero)
@@ -54,7 +53,6 @@ const ROUNDS := 3
 ## What the content may ask for, by trigger. The validator refuses anything else.
 const SUPPORTED_EFFECTS := {
 	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "move_drone"],   # move_drone: the White Rhino's Drone (Ryan, 27 November), its Enforcer to each weapon use's target
-	"on_injury": ["no_destroy"],
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
 	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "shove_behind", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "field_toll", "open_field", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
@@ -609,7 +607,7 @@ const STATUS := {
 		"tags": ["store"], "effects": []},
 	# The block as a buff (Ryan, 14 October, the honest shield's upside; built 21 October), one
 	# machine at a time. A Barrier is Shocked's mirror on the machines' side: the next blow a
-	# foe lands on it deals nothing, so a rider that reads the hull (Destroy) finds none, its riders landing, and a blow of
+	# foe lands on it deals nothing, its riders landing, and a blow of
 	# nothing leaves it standing (Skirmish._damage_mech spends it). A Ward turns away every rider
 	# a foe's blows lay on it that round; the
 	# damage lands. Neither stacks, and both go as their carrier's next turn starts (16 November,
@@ -966,8 +964,6 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 const SUPPORTED_WHEN := ["target_status", "self_status", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow", "carriage"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
-## Effects that are bonuses (a destroyed component keeps them) rather than abilities.
-const BONUS_EFFECTS := ["add_stat", "multiply_stat"]
 
 static var _seq := 0
 
@@ -1620,21 +1616,8 @@ static func live(u) -> Array:
 	return out
 
 
-## A component-sourced ability is off while its component is destroyed; its bonuses stay.
-static func _usable(u, m: Modifier, effect: String) -> bool:
-	if m.component.is_empty() or BONUS_EFFECTS.has(effect) or u.get("die") == null:
-		return true
-	var seen := false
-	for f in u.die.faces:
-		if f.component == m.component:
-			seen = true
-			if f.kind != Face.Kind.BLANK:
-				return true
-	return not seen
-
-
-## Whether a trigger fires in the query asking: the caller asks on_injury only on an injury
-## and on_attack only on an attack, so a known trigger always fires here.
+## Whether a trigger fires in the query asking: the caller asks on_attack only on an attack and
+## on_struck only on a blow landing, so a known trigger always fires here.
 static func _fires(trigger: String) -> bool:
 	return SUPPORTED_EFFECTS.has(trigger)
 
@@ -1715,7 +1698,7 @@ static func _taking_part(u, trigger: String, face: Face, target = null, ctx: Dic
 			if str(eff.get("trigger", "")) != trigger or not _fires(trigger):
 				continue
 			var name := str(eff.get("effect", ""))
-			if not _usable(u, m, name) or not _holds(u, eff, face, target, ctx):
+			if not _holds(u, eff, face, target, ctx):
 				continue
 			if trigger == "static" and str(eff.get("once", "")) == "round" and _once_marked(u, m, eff):
 				continue   # held once a round, and taken already this one (mark_once)
@@ -2030,7 +2013,7 @@ static func effective_reach(u, face: Face) -> int:
 		for eff in m.effects:
 			if str(eff.get("trigger", "")) != "static" or str(eff.get("effect", "")) != "set_reach":
 				continue
-			if str(eff.get("when", "")).begins_with("reach_") or not _usable(u, m, "set_reach"):
+			if str(eff.get("when", "")).begins_with("reach_"):
 				continue
 			if _holds(u, eff, face):
 				var r := Face.reach_from_name(str(eff.get("value", "")))
@@ -2115,7 +2098,7 @@ static func offhand_forms(u) -> Array:
 	var at := {}
 	for m in mods:
 		for eff in m.effects:
-			if str(eff.get("trigger", "")) != "static" or str(eff.get("effect", "")) != "offhand" or not _usable(u, m, "offhand") or not _holds(u, eff, null):
+			if str(eff.get("trigger", "")) != "static" or str(eff.get("effect", "")) != "offhand" or not _holds(u, eff, null):
 				continue
 			var slot := str(eff.get("slot", ""))
 			if not slot.is_empty() and at.has(slot):
@@ -2203,7 +2186,7 @@ static func strike_again(u, face: Face, target = null) -> int:
 ## piece. The die and the codex draw a chevron for each beside the entry's place.
 static func steps_on(u, face: Face) -> int:
 	if face == null or face.component.is_empty() or face.kind == Face.Kind.BLANK:
-		return 0   # a destroyed piece takes its tweaks with it, and shows none
+		return 0   # an empty hardpoint or a dark entry's blank shows none
 	var n := 0
 	for m in u.modifiers:
 		if m.source != "branch":
@@ -2672,7 +2655,7 @@ static func _drum(u, face: Face) -> Face:
 		for eff in m.effects:
 			if str(eff.get("trigger", "")) != "static" or str(eff.get("effect", "")) != "rewrite_weapon":
 				continue
-			if str(eff.get("when", "")).begins_with("reach_") or not _usable(u, m, "rewrite_weapon") or not _holds(u, eff, face):
+			if str(eff.get("when", "")).begins_with("reach_") or not _holds(u, eff, face):
 				continue
 			return _rewrite(face, eff)
 	return face
@@ -3243,11 +3226,6 @@ static func granted_vent(u) -> int:
 ## Tithe Coupling), like a volatile bite: shield and armour never see it.
 static func hull_per_spend(u) -> int:
 	return maxi(0, sum_of(u, "static", "hull_per_spend"))
-
-
-## Does the pipeline hold an injured component short of destruction (the Honey Badger's)?
-static func no_destroy(u, face: Face) -> bool:
-	return any_of(u, "on_injury", "no_destroy", face)
 
 
 ## How many hardpoints a battery of this machine's folded die holds (fold_die, static; the
@@ -3951,7 +3929,6 @@ static func effect_text(eff: Dictionary) -> String:
 				if int(eff.get("overheated", 0)) > 0:
 					body += ", %d past its heat maximum" % int(eff["overheated"])
 		"vent_heat": body = "sheds %s heat" % vs
-		"no_destroy": body = "components are never destroyed"
 		"set_reach": body = "reach becomes %s" % vs
 		"add_stat": body = "%s +%s" % [str(eff.get("stat", "")), vs]
 		"multiply_stat": body = "%s ×%s" % [str(eff.get("stat", "")), vs]
@@ -4057,7 +4034,6 @@ static func effect_text(eff: Dictionary) -> String:
 		body += " per stack of %s on the foe" % str(status_name(str(eff["per_target"])))
 	var lead := ""
 	match str(eff.get("trigger", "")):
-		"on_injury": lead = "on an injury: "
 		"on_struck": lead = "on a foe's blow landing on it: "
 		"on_hull_damage": lead = "on losing hull: "
 		"on_turn_start": lead = "as its turn starts: "
@@ -4107,7 +4083,7 @@ static func explain(u, face: Face) -> Array[String]:
 	if face == null:
 		return out
 	for m in live(u):
-		if m.scope == LOADOUT and not m.component.is_empty() and m.component == face.component and not face.empty:
+		if m.scope == LOADOUT and not m.component.is_empty() and m.component == face.component:
 			out.append("passive: %s" % m.name)
 	if not face.is_attack():
 		return out
@@ -4123,7 +4099,7 @@ static func explain(u, face: Face) -> Array[String]:
 			var trig := str(eff.get("trigger", ""))
 			var name := str(eff.get("effect", ""))
 			if trig == "static" and name == "set_reach":
-				if not str(eff.get("when", "")).begins_with("reach_") and _usable(u, m, name) and _holds(u, eff, face) and effective_reach(u, face) == Face.reach_from_name(str(eff.get("value", ""))) and effective_reach(u, face) != face.reach:
+				if not str(eff.get("when", "")).begins_with("reach_") and _holds(u, eff, face) and effective_reach(u, face) == Face.reach_from_name(str(eff.get("value", ""))) and effective_reach(u, face) != face.reach:
 					out.append("%s (%s)" % [effect_text(eff), m.name])
 			elif trig == "static" and name == "grant_keyword":
 				var kw := Face.keyword_from_name(str(eff.get("value", "")))
@@ -4141,7 +4117,7 @@ static func explain(u, face: Face) -> Array[String]:
 				var on_target := w in ["target_status", "target_no_intent", "target_rank", "target_unhurt"]
 				if w == "target_rank" and not str(eff.get("reach", "")).is_empty():
 					on_target = effective_reach(u, face) == Face.reach_from_name(str(eff["reach"]))   # the Ram Frame's read: Direct entries only
-				if _usable(u, m, name) and (on_target or _holds(u, eff, face)):
+				if on_target or _holds(u, eff, face):
 					out.append("%s (%s)" % [effect_text(eff), m.name])
 	return out
 

@@ -1036,10 +1036,11 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	plain.ablate = 2
 	assert_true(EntryReadout.effects_of(plain).any(func(l: Dictionary) -> bool: return str(l["text"]) == "Ablate 2"), "an ungated keyword's line is its chip, \"Ablate 2\" (rule 19)")
 	assert_eq(str(EntryReadout.effects_of(Face.empty_slot())[0]["text"]), "Comes up blank: nothing fills it", "an empty hardpoint says what it does, its name the title")
-	var wreck := Face.blank()
-	wreck.component = str(db.components.keys()[0])
-	assert_eq(str(EntryReadout.effects_of(wreck)[0]["text"]), "Destroyed: comes up blank for the rest of the battle", "and a destroyed one what is left of it")
-	assert_eq(str(EntryReadout.lines_for(wreck, 2, -1, wreck, [], [], db)[0]["text"]), db.component_name(wreck.component).to_upper(), "its name still the title")
+	var armed := Face.attack(3, Face.Reach.DIRECT)
+	armed.component = str(db.components.keys()[0])
+	var dark := Face.disabled_stand_in(armed)
+	assert_eq(str(EntryReadout.effects_of(dark)[0]["text"]), "Disabled", "and a dark one that it is dark")
+	assert_eq(str(EntryReadout.lines_for(dark, 2, -1, dark, [], [], db)[0]["text"]), db.component_name(dark.component).to_upper(), "its name still the title")
 	# A buff's readout says its kind by its name, as a Sprite's buff move does (Ryan's mark of 28
 	# November, the text standard's rule 18), and what it grants whom first under its target (rule 16).
 	var coil := Face.buff("overcharged", 2)
@@ -2062,7 +2063,7 @@ func test_replay_steps_order_specials_among_blows_and_name_only_the_named() -> v
 	var boss := Foe.make("colossus", 140, 30)
 	boss.size = 2
 	boss.action = {"id": "storm", "name": "Bone Storm", "kind": "attack", "strikes": 3}
-	var blow := {"mech": 0, "absorbed": 0, "through": 10, "blocked": false, "broke_shield": false, "injured": false, "shield": 0, "hull": 50}
+	var blow := {"mech": 0, "absorbed": 0, "through": 10, "blocked": false, "broke_shield": false, "shield": 0, "hull": 50}
 	var b1 := blow.duplicate(); b1["foe"] = boss; b1["seq"] = 1; b1["name"] = "Bone Storm"; b1["boss"] = true
 	var b2 := blow.duplicate(); b2["foe"] = boss; b2["seq"] = 2; b2["name"] = "Bone Storm"; b2["boss"] = true
 	var b3 := blow.duplicate(); b3["foe"] = ghoul; b3["seq"] = 4; b3["name"] = "Claw"; b3["boss"] = false
@@ -2079,7 +2080,7 @@ func test_replay_steps_order_specials_among_blows_and_name_only_the_named() -> v
 	assert_eq(str(steps[2]["announce"]), "Protect", "the special is announced")
 	assert_true((steps[2]["blow"] as Array).is_empty(), "and lands no blow")
 	assert_eq(str(steps[3]["announce"]), "", "a plain blow shows no plaque")
-	assert_eq((steps[3]["blow"] as Array).size(), 11, "and lands as before, with the striker's family and the struck machine's maker for the sound")
+	assert_eq((steps[3]["blow"] as Array).size(), 10, "and lands as before, with the striker's family and the struck machine's maker for the sound")
 	s.free()
 
 
@@ -3565,7 +3566,6 @@ func test_a_chip_s_role_for_the_role_colours() -> void:
 	assert_eq(UnitView.chip_role(["skull", "", Palette.LOSS, "preview", [], "death"]), "death", "the skull is Death")
 	assert_eq(UnitView.chip_role(["heat", "3", Palette.HEAT, "status", [], "debuff"]), "heat", "the overheat itself is heat")
 	assert_eq(UnitView.chip_role(["heat", "5", Palette.HEAT, "preview", [], "debuff"]), "heat", "and so is the burn it forecasts, the same chip coming")
-	assert_eq(UnitView.chip_role(["crack", "!", Palette.LOSS, "preview", [], ""]), "", "a component at risk keeps its own colour")
 	assert_eq(UnitView.chip_role(["lock", "", Palette.SHIELD, "ability", [], ""]), "ability", "an ability")
 	assert_eq(UnitView.chip_role(["ablate", "2", Palette.HEAT, "status", [], "debuff"]), "debuff", "a debuff")
 	assert_eq(UnitView.chip_role(["primed", "2", Palette.HEAT, "preview", [], "buff"]), "buff", "a buff, coming or worn")
