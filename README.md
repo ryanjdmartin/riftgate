@@ -106,7 +106,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
     `sheet_export.py`, `foeforge/`, `placeholder_art.py`, `recolour.py`, `loot_tokens.py`
   - Sound: `soundforge/` builds every sound and the six music tracks from written recipes
-  - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows
+  - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows; `phone_watch.py`,
+    a run's memory, heat and frame rate read over adb
   - The hangar page: `hangar.html`, one artifact with six tabs: Chassis, Components, Modules
     and Foes, each a tight codex-ish list whose entry opens its sheet (the raw every-field
     editor behind its toggle), with the kind's briefs and its own waiting edits beside it (a
@@ -216,6 +217,11 @@ its own folder, so it still finds its `._sc_`. A new build is linked with
 `MSYS=winsymlinks:sys ln -sfn "$(cygpath -u "$LOCALAPPDATA")/Programs/Godot/<its .exe>" ~/bin/godot`:
 the engine, never its `_console` wrapper (the alarm would stop the wrapper and leave the engine
 running); a plain `ln -s` there makes a copy, which finds no `._sc_`.
+
+A windowed run on the desk (the frame probe, the screenshots, a timing script) plays the game's
+sound: `--audio-driver Dummy` keeps it silent (Ryan, 4 December), and a headless run is silent
+already. A timing run writes to a file, read once it ends: from Git Bash, a Windows program
+writing into a pipe stalls each frame it prints in, by 20 ms and more on the desk.
 
 ```sh
 # first run, and after adding PNGs or a class_name: the import and the script class cache
@@ -481,8 +487,8 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 godot --path . --rendering-method gl_compatibility -s tools/die_sheet.gd -- build/die_sheet.png   # the die's iconography on one sheet, at the phone's density (a second argument sets another)
 perl -e 'alarm 120; exec @ARGV' godot --headless --path . -s tools/backdrop_shot.gd -- build/backdrops 540 330 86   # the skirmish's backdrops, every domain on every ground (size and horizon in art pixels)
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/tileset_shot.gd -- tilesets.png [frame]   # every domain's tileset side by side with a joined range of each look of wall, in the view RIFTGATE_MAP_VIEW names
-godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom
-godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
+godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom, panned, gliding as a cutscene glides it, a machine in hand, let go, the squad past the edge with its tags up and a fight open over it, each split by the frame log (PerfLog) with its pose's longest settling frame, after the screen's opening time
+godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
 ```
 
 ### Switches
@@ -560,13 +566,15 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume
-#   RIFTGATE_WELD=off         every part of a machine drawn as authored (a debug build's settings carry it as WELD)
+#   RIFTGATE_WELD=off         every part of a machine drawn as authored
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back
 #   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe
+# Measured
+#   RIFTGATE_PERF=1           a debug build's frame log (PerfLog): every five seconds a line on where a frame's time went; on the phone, the file files/perf_log (phone_watch.py --perf)
 ```
 
 ### Models and sprites
@@ -685,7 +693,24 @@ tools/phone.sh          # export then serve; `tools/phone.sh serve` serves the l
 # machine refuses this one's until that build is uninstalled
 tools/android.sh        # export, install, launch; `tools/android.sh log` tails the phone
 # after a crash: the abort and its backtrace, and the app's memory while it runs (Native Heap
-# and EGL/GL mtrack climb when something leaks)
+# and EGL/GL mtrack climb when something leaks; each count makes the game collect its garbage,
+# a long frame and a pop in its music)
 ~/Android/Sdk/platform-tools/adb logcat -d -b crash | grep -A 12 "Abort message"
 ~/Android/Sdk/platform-tools/adb shell dumpsys meminfo com.publabs.riftgate
+
+# the phone watched while a test is played on it, plugged in with USB debugging on and nothing on
+# it changed: the game's memory (the kernel's count, which the game runs no code for), its frame
+# rate, its CPU, the heat and the throttles every ten seconds into build/phone_watch/<stamp>.csv
+# with the game's log beside it (ctrl-c stops it), then a run's summary split at the times each
+# part began
+python3 tools/phone_watch.py --minutes 30
+python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv --marks "09:26=battle,09:38=skirmish"
+# --perf turns the debug build's frame log on for the watch (launch the game after the watch
+# begins), and the summary splits each stretch's frame by it and its frames by what the screen
+# showed (the battle map, a finger on it, a machine in hand, a fight), so a run needs no marks
+python3 tools/phone_watch.py --minutes 30 --perf
+# --meminfo adds Android's own count every sample (the native heap, EGL and GL mtrack, the PSS),
+# for a leak hunt alone: each read makes the game collect its garbage, on the Pixel a frame of 70
+# to 110 ms and a pop in the music
+python3 tools/phone_watch.py --minutes 30 --meminfo
 ```

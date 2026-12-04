@@ -45,6 +45,7 @@ var _quick_resume_btn: Button
 
 
 func _ready() -> void:
+	PerfLog.start(get_tree())   # a debug build's frame log, when switched on (RIFTGATE_PERF=1, or user://perf_log on the phone)
 	Settings.apply()
 	refit_trial()
 	Settings.field_trial(true)

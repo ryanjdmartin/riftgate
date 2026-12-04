@@ -200,6 +200,14 @@ static func sheen_light(energy: float = SHEEN) -> DirectionalLight3D:
 	return l
 
 
+## When both its views render (SubViewport's update modes): the battle map's portraits render
+## their first two frames and hold them as stills (BattleMapView.portrait_of).
+func set_update(mode: int) -> void:
+	render_target_update_mode = mode
+	if _inner != null:
+		_inner.render_target_update_mode = mode
+
+
 ## How hot this view's sheen is; the skirmish asks for more than the codex.
 func set_sheen(energy: float) -> void:
 	var l := _camera.get_node_or_null("Sheen")
@@ -207,8 +215,15 @@ func set_sheen(energy: float) -> void:
 		(l as DirectionalLight3D).light_energy = energy
 
 
+## Whether a model's file is in the game, asked of the resource loader once a model. The map
+## asks it of every cache twice a frame, and on the phone each ask is a lookup in the package
+## (3 December: the caches cost the battle map more than its whole move range).
+static var _has_model := {}
+
 static func has_model(chassis_id: String) -> bool:
-	return ResourceLoader.exists("res://art/models/%s.glb" % chassis_id)
+	if not _has_model.has(chassis_id):
+		_has_model[chassis_id] = ResourceLoader.exists("res://art/models/%s.glb" % chassis_id)
+	return _has_model[chassis_id]
 
 
 ## Four toon tones from one colour, the way the maker ramps are built: two darker, the

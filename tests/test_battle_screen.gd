@@ -95,6 +95,40 @@ func test_a_tap_selects_and_a_lit_hex_plans_the_move() -> void:
 	s.free()
 
 
+## A tap that moves nothing keeps every pack's walk as it was planned (4 December: planning them
+## all again held the frame of every tap); a waypoint laid plans them again.
+func test_a_tap_that_moves_nothing_keeps_the_packs_walks() -> void:
+	var s := _screen()
+	var m: Unit = s.battle.mechs()[0]
+	var walks: Dictionary = s._map.walks
+	s._on_hex_tapped(m.pos)
+	assert_eq(s._map.selected, m, "taken in hand")
+	assert_true(is_same(s._map.walks, walks), "its walks kept as they were planned")
+	s._on_hex_tapped(m.pos)
+	assert_eq(s._map.selected, null, "let go with nothing planned")
+	assert_true(is_same(s._map.walks, walks), "kept as it is let go")
+	s._on_hex_tapped(m.pos)
+	s._on_hex_tapped(s._map.destinations.keys()[0])
+	assert_false(is_same(s._map.walks, walks), "a waypoint laid: planned again")
+	s.free()
+
+
+## Anything changed between two taps (a pack moved, as a fight or the enemy's turn moves one) plans
+## the walks again at the next tap, though the tap itself moves nothing.
+func test_a_field_changed_between_taps_plans_the_walks_again() -> void:
+	var s := _screen()
+	var m: Unit = s.battle.mechs()[0]
+	var walks: Dictionary = s._map.walks
+	var sq: Unit = s.battle.field.packs()[0]
+	_engage(s.battle, sq, m)
+	s._on_hex_tapped(m.pos)
+	assert_false(is_same(s._map.walks, walks), "a pack moved since: planned again")
+	var fresh := s.battle.field.plan_walks()
+	for id in fresh.keys():
+		assert_eq((s._map.walks[id] as Battlefield.Walk).end, (fresh[id] as Battlefield.Walk).end, "each walk as the field stands")
+	s.free()
+
+
 ## Waypoints (Ryan, 22 November): each tap on a lit hex lays one and draws the reach again from it;
 ## a tap on an earlier one cuts back to it; a tap on the machine cancels the plan, its steps off
 ## the undo; a tap on another machine cancels it and takes that one.
@@ -391,6 +425,74 @@ func test_a_tap_on_a_pack_with_a_machine_in_hand_orders_it_and_engage_opens_the_
 	assert_eq(b.actions_left(m), 0, "the machine is spent")
 	assert_eq(s._board._rows().filter(func(r: Dictionary) -> bool: return r["order"] == "READY").size(), 2, "the board counts it out")
 	s.free()
+
+
+## A fight covers the map (the phone's frame-rate pass, 3 December): the map waits hidden, its
+## process off and its views unrendered, so the fight's frame is the fight's alone; the fight
+## back, the map is shown and running again. A map left covered would be a blank battle.
+func test_a_fight_covers_the_map_until_it_is_back() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	s._refresh()
+	assert_false(s._map.covered, "the turn's map is open")
+	s._on_hex_tapped(m.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_main_button()
+	assert_true(s._skirmish != null, "the fight is open")
+	assert_true(s._map.covered, "the map under it is covered")
+	assert_false(s._map.visible, "hidden")
+	assert_eq(s._map.process_mode, Node.PROCESS_MODE_DISABLED, "and paused")
+	for f in s._skirmish.sk.field_foes():
+		f.hp = 0
+	s._skirmish._end_turn_now()
+	s._on_skirmish_back()
+	assert_false(s._map.covered, "the fight back, the map is uncovered")
+	assert_true(s._map.visible, "shown")
+	assert_eq(s._map.process_mode, Node.PROCESS_MODE_INHERIT, "and running")
+	s.free()
+
+
+## The phone's frame log splits its frames by what the battle screen shows (PerfLog.shown), so a
+## run on the phone needs no marks: the map alone, a finger on it, a machine in hand, a fight.
+func test_the_frame_log_reads_what_the_battle_screen_shows() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	s._refresh()
+	assert_eq(PerfLog.shown(null), "other", "no battle screen")
+	assert_eq(PerfLog.shown(s), "map", "the map alone")
+	s._on_hex_tapped(m.pos)
+	assert_eq(PerfLog.shown(s), "in hand", "a machine in hand")
+	s._map._pressed = true
+	s._map._dragged = true
+	assert_eq(PerfLog.shown(s), "map touched", "a finger dragging the map")
+	s._map._pressed = false
+	assert_eq(PerfLog.shown(s), "in hand", "the finger lifted")
+	s._on_hex_tapped(sq.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_main_button()
+	assert_eq(PerfLog.shown(s), "fight", "a fight open")
+	s.free()
+
+
+## A battle screen freed since the frame log found it (it looks once a second) reads as none, so
+## leaving a battle logs no error every frame until it looks again (4 December, on the phone).
+func test_the_frame_log_reads_a_freed_battle_screen_as_none() -> void:
+	var s := _screen()
+	var perf := PerfLog.new()
+	perf._battle = s
+	perf._on_frame()
+	assert_eq(perf._shown, "map", "the screen read")
+	s.free()
+	perf._on_frame()
+	assert_eq(perf._shown, "other", "a freed screen reads as none")
+	perf.free()
 
 
 ## A Fracture a fight earns is announced as the map comes back (Ryan, 9 November: "Fractures need

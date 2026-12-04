@@ -52,11 +52,12 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1750 tests, 420,735 checks, green on 4.8-beta4 (4 December, main with the commander's powers merged
-  in). Read the checks' count, never the exit code alone (the runner fails a run whose tests never
-  ran); the one SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four
-  minutes in a cloud session (at times past 400 seconds) and ten and a half on the desk, under a
-  1200-second watchdog; words after `--` run only the files whose names hold one.
+- Tests: 1756 tests, 420,776 checks, green on 4.8-beta4 (4 December, main with the commander's
+  powers and the desk's frame-rate pass merged in). Read the checks' count, never the exit code
+  alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every log is the
+  runner's own test, raised on purpose. About four minutes in a cloud session (at times past 400
+  seconds) and ten and a half on the desk, under a 1200-second watchdog; words after `--` run only
+  the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
@@ -327,6 +328,31 @@ play line in the to-do's Ryan list.
   `tools/trace_compare.py` proves a refactor changes no fight.
 - **The phone.** A Pixel on a debug build (the README's phone commands). Ryan's reads arrive as
   screenshots (`CLAUDE.md` says how to work one); what waits on his read is the to-do's Ryan list.
+  MSAA 4X holds there (3 December, `docs/measurements.md`): forty minutes with no crash, no climb
+  in memory and no frame rate lost to it; the frame is the CPU's, and the phone reaches moderate
+  heat in under half an hour. The frame-rate pass (3 December) changed nothing on screen: the map
+  drew twice a frame as it panned, ran unseen under a fight, and kept every portrait it had shown
+  rendering. On the Pixel (4 December, Ryan's battle) the map holds 59.6 fps, a machine in hand
+  57.7 and the map under a finger 56.5 (57, 51 and 46 the day before), and a fight 59 to 60 with
+  six frames of about 190 ms in two minutes, not explained; only the whole map in view dips under
+  60, its 3D views about 2 ms slower there, and more as the phone warms. A frame costs the phone's
+  CPU about 17.2 ms against the 16.7 of 60 Hz, the map's draw pass 5 of it at every zoom. Every
+  machine's portrait is made as a battle opens, so the first pan no longer stalls, and each is a
+  still picture (Ryan's word). A tap that moves nothing (a machine taken in hand or let go, a hex
+  asked about) keeps every pack's walk as planned; laying a move plans them all again, in about
+  7 ms on the desk since the search keeps a bucket queue (about 40 before), and on the Pixel no
+  window of planning held a frame of 60 ms or more, where 17 of 75 had held one of 62 to 146 ms.
+  Every cutscene's glide (and the dive into a fight) drew the map twice a frame, and its 3D ground
+  reached the screen a frame behind the rings, the painting and the marks (Ryan's "afterimage", 4
+  December); both are mended, a glide's frame 19.5 ms to 13.3 on the desk, the glides his to judge
+  on the phone (the to-do). The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the
+  watcher's, not the game's: Android's memory count (`dumpsys meminfo`) made the game collect its
+  garbage at every read, stalling a frame 70 to 110 ms. `tools/phone_watch.py` now reads the
+  kernel's count (Android's behind `--meminfo`, for a leak hunt) and copies the game's log a sample
+  at a time, so the copy outlasts adb restarting; on the Pixel it forced no collection and stalled
+  no frame in twenty minutes (`docs/measurements.md`, 4 December). It logs a run's memory, heat
+  and frame rate over adb, and with `--perf` the debug build's frame log (`game/perf_log.gd`),
+  split by what the screen shows.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
   prize and the economy's verbs (the bible's sections 8, 10 and 12).
@@ -387,7 +413,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.733 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.734 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash,
   its move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
   sprinter's and its step into the dash and out of it, Hold The Line's thirty-second round in the
@@ -396,16 +422,18 @@ it, and every file the publish replaces, again); an agent can read and publish i
   row's death in the ground (the burrowed Mole's); and on 3 December the motion row's `=stop`
   (main's `=stops` folded into it on 4 December, the version then 0.726) and the walker row's foot
   kept flat, and the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint
-  row (a move walks through its waypoints), those two passed running, and section 8's commander
-  layer designed from a clean slate (powers from the hangar on skirmish cooldowns, the command die
-  and the one-shots retired) and built the same day (two slots, where the log stood; Claude's three
-  built calls a Lean); and on 4 December Lock In, Retask's flip and the second bench (section 8),
-  then his answers to section 12's four commander questions: Feint's row, Foresight's cut, the hull
-  repair tabled and the Phased ruling, and the powers' slots as tall as the row's buttons, a gap
-  over the dice on one pane of dark glass, and a taller glass's room split around the console; then
-  Reroll between the powers, Recalibrate by a tap, LOG in the header, the quick switch retired, the
-  eye floating between the fields and the header the round and its clock (the controls row and the
-  powers' row); the commander's rows merged with main's on 4 December, the version then 0.733.
+  row (a move walks through its waypoints), those two passed running, the battery plan's row (the
+  weld timed on the desk, the phone's WELD toggle retired), and section 8's commander layer designed
+  from a clean slate (powers from the hangar on skirmish cooldowns, the command die and the
+  one-shots retired) and built the same day (two slots, where the log stood; Claude's three built
+  calls a Lean); and on 4 December the map's marks row (a machine's portrait a still picture), Lock
+  In, Retask's flip and the second bench (section 8), then his answers to section 12's four
+  commander questions: Feint's row, Foresight's cut, the hull repair tabled and the Phased ruling,
+  and the powers' slots as tall as the row's buttons, a gap over the dice on one pane of dark glass,
+  and a taller glass's room split around the console; then Reroll between the powers, Recalibrate by
+  a tap, LOG in the header, the quick switch retired, the eye floating between the fields and the
+  header the round and its clock (the controls row and the powers' row); the commander's rows merged
+  with main's on 4 December, the version then 0.734.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After
