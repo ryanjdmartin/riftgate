@@ -388,19 +388,16 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 406
-  (4 December, from `claude/beautiful-einstein-vb155c` at `b7c7174`, on main since) is the last
-  publish, its page alone: every title on a line of its own over its text, as the game prints it.
-  405 before it drew a passive, a step, a module's rule and a term's entry as the codex does
-  (`dd8cb9a`), with `readouts.json` carrying the codex's look, built on the walkers' branch's tree.
-  Main's content has moved since (the Wild Boar's kit and branches, merged the same day), so the
-  next publish carries `content/chassis.json` and the data built from it. 404 (4 December) is
-  from main as the walkers' branch landed on it (`2a33a2a`):
-  `motion.js`, the walkers' squaring, planting and flat feet beside the Macaque's takeoff, landing
-  and turn option, the Macaque's rig with them, and main's `designs.json` and `text.json`; every
-  other file was live already. A publish names the page as well (`file_path`: the service
-  refuses supporting files alone): where the page has not moved, the live page's saved file from
-  the read, copied byte for byte. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 407
+  (4 December, from main at `fe1f19d`) is the last publish: `motion.js` with the walkers' exact
+  root turn, early release and a run's cadence, the Macaque's rig with its one-step takeoff, and
+  main's content after the text pass and the Wild Boar's kit, with the `readouts.json`,
+  `text.json` and `designs.json` built from it; the page is 406's (`b7c7174`, every title on a
+  line of its own), and every other file was live already. A publish names the page as well
+  (`file_path`: the service refuses supporting files alone): where the page has not moved, the
+  live page's saved file from the read, copied byte for byte. The service wants the page read
+  whole before it goes (a plain read of the url, then every line of its saved copy: about 160,000
+  tokens; a read by `paths` does not count), so a publish goes to an agent. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
   checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
   is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
   file another context published is read by its path before it is replaced: a files listing does
