@@ -52,9 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1700 tests, 417,515 checks, green on 4.8-beta4 (3 December, the Macaque's branch with its
-  step into the dash and out of it, on main with the Echidna's
-  needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
+- Tests: 1700 tests, 417,515 checks, green on 4.8-beta4 (3 December, main with the Macaque's step
+  into the dash and out of it, the Echidna's needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
   idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, and his minor
   things of that day: neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
   in one walk, the scan and the feed's events less often). Read the checks' count, never the exit code alone (the runner fails a run
@@ -358,16 +357,16 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 403
   (3 December) is the last publish, the walkers session's from `claude/sweet-meitner-9lux95`
   (`74b24da`): its `motion.js`, the walkers' feet kept flat and their limbs swung, never thrown, and
-  the Ammit at move 3 merged onto 402's `content/chassis.json` (the Macaque's move a step up, from
-  this branch, `claude/ccr-aa68b885-oc44id-continue-77a49a`, at `4f15832`). Before them 401, the
-  walkers' feet planted as they set off, turn and corner, and three new gaits (`62def52`); 400, the
-  Macaque's dash and its stowed idle, from main at `a452204`; 399, the walkers squaring up as they
-  stop. Neither branch is on main, so a publish from main takes both back until they land. This
-  branch's `motion.js` has moved since (the Macaque's step: the takeoff, the landing, the turn
-  option), so its publish merges `motion.js` onto the live copy (`git merge-file`, main's as the
-  base). The two branches collide in the rig's drive (a trial merge on 3 December: five conflicts in
-  `mech_rig.gd`, three in `motion.js`, one in `map_3d.gd`), and their two stop-and-go switches, this
-  one's `=stops` and the walkers' `=stop`, become one in that merge. Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
+  the Ammit at move 3 merged onto 402's `content/chassis.json` (the Macaque's move a step up, main's
+  since 4 December). Before them 401, the walkers' feet planted as they set off, turn and corner,
+  and three new gaits (`62def52`); 400, the Macaque's dash and its stowed idle, from main at
+  `a452204`; 399, the walkers squaring up as they stop. The walkers' branch is not on main, so a
+  publish from main takes its files back until it lands. Main's `motion.js` has moved since (the
+  Macaque's step: the takeoff, the landing, the turn option), so the next publish merges it onto the
+  live copy (`git merge-file`, main's before the step, `8646b6d`, as the base). The walkers' branch
+  collides with main in the rig's drive (a trial merge on 3 December: five conflicts in
+  `mech_rig.gd`, three in `motion.js`, one in `map_3d.gd`), and its stop-and-go switch, `=stop`,
+  and main's `=stops` become one as it merges main. Read `edits`, `designs` and `text` first; a publish sends only the files that moved,
   each checked against the live copy by hash (the files listing's first 32 hex of its sha256). It
   runs contract 0.2.63 with the `db` and `user` capabilities. The `candidates` collection (his
   names, 106 rows) stays unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json`
