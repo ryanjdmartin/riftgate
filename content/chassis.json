@@ -592,7 +592,7 @@
      "id": "unbreakable",
      "name": "Unbreakable",
      "design": {
-      "notes": "Ryan, 3 December: \"Unbreakable 1: Turn Start: Armoured is reduced by 2/3 (rounded down) instead of removed. 1/2 seemed like too easy to stack infinitely. Stacking infinitely is ok, but not if it's abusable by jamming a lure onto the Boar.\" \"Unbreakable 2: Juggernaut gains: Weapons gain damage equal to total Armour.\" His reading of the first, the same day: rounded down, the result a third of the stacks (\"So there's an effort to actually keep Juggernaut up for the mixed build, and running Unbreakable 2 high with all 3 allies isn't as efficient. An ally or two helping it out is fine, that's kind of the carry role I'm looking to build, but not if the play is to have 3 jacks firing on it every round\"). The session's model of 3 December, apart from content: alone it keeps Juggernaut on about two in five of its attacks; one ally Jacking it holds about Armour 5, three about 11, where Armoured removed gives 8. The damage is the machine's whole Armour, its base 1 among it, on every hit of its weapons, Penetrate's included (rule 33). His lines take the standard's forms: the stacks reduced, the result rounded down (rule 14), the first worded to a third rather than by two thirds, so the sum is how many threes fit and the rounding falls on what is kept (Ryan, 3 December: \"thirds are hard\"; \"Yeah just reword the third\"), and instead of removing it, his word over rule 42's in place of (4 December: \"Use instead rather than in place\"), During Juggernaut for what holds while it carries it, and the rate per Armour (rules 25 and 42)."
+      "notes": "Ryan, 3 December: \"Unbreakable 1: Turn Start: Armoured is reduced by 2/3 (rounded down) instead of removed. 1/2 seemed like too easy to stack infinitely. Stacking infinitely is ok, but not if it's abusable by jamming a lure onto the Boar.\" \"Unbreakable 2: Juggernaut gains: Weapons gain damage equal to total Armour.\" His reading of the first, the same day: rounded down, the result a third of the stacks (\"So there's an effort to actually keep Juggernaut up for the mixed build, and running Unbreakable 2 high with all 3 allies isn't as efficient. An ally or two helping it out is fine, that's kind of the carry role I'm looking to build, but not if the play is to have 3 jacks firing on it every round\"). The session's model of 3 December, apart from content: alone it keeps Juggernaut on about two in five of its attacks; one ally Jacking it holds about Armour 5, three about 11, where Armoured removed gives 8. The damage is the machine's whole Armour, its base 1 among it, on every hit of its weapons, Penetrate's included (rule 33). His lines take the standard's forms: the stacks reduced, the result rounded down (rule 14), the first worded to a third rather than by two thirds, so the sum is how many threes fit and the rounding falls on what is kept (Ryan, 3 December: \"thirds are hard\"; \"Yeah just reword the third\"), and instead of removing it (rule 42, his word of 4 December: \"Use instead rather than in place\"), During Juggernaut for what holds while it carries it, and the rate per Armour (rules 25 and 42)."
      },
      "steps": [
       {
@@ -820,7 +820,7 @@
      },
      "steps": [
       {
-       "description": "Sonic Needle's Chain reduces stacks to 1 in place of removing all Sonic Needle.",
+       "description": "Sonic Needle's Chain reduces stacks to 1 instead of removing all Sonic Needle.",
        "effects": [
         {
          "trigger": "static",
@@ -1252,7 +1252,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Commit: If Shield is 2 or more, lose 2 Shield and gain +3 damage, in place of +2.\nWhen any Sprite is defeated: Gain 2 Regenerating, in place of 2 Shield.",
+       "description": "Weapons Gain:\n  Commit: If Shield is 2 or more, lose 2 Shield and gain +3 damage instead of +2.\nWhen any Sprite is defeated: Gain 2 Regenerating instead of 2 Shield.",
        "effects": [
         {
          "trigger": "static",
@@ -2329,7 +2329,7 @@
    "passive": {
     "id": "desublimation_forge",
     "name": "Desublimation Forge",
-    "description": "Weapons spend 1 Ammo per 2 Heat in place of the Heat, rounded up, at least 1.\nMaximum 10 Ammo.\nSkirmish Start: Gain 3 Ammo.\nTurn Start: Gain 1 Ammo, from the second round.",
+    "description": "Weapons spend 1 Ammo per 2 Heat instead of the Heat, rounded up, at least 1.\nMaximum 10 Ammo.\nSkirmish Start: Gain 3 Ammo.\nTurn Start: Gain 1 Ammo, from the second round.",
     "effects": [
      {
       "trigger": "static",
@@ -2558,7 +2558,7 @@
        ]
       },
       {
-       "description": "Hardlight Pulse gains Chain 3, in place of Chain 2. {self} gains 2 Charged, in place of 1.",
+       "description": "Hardlight Pulse gains Chain 3 instead of Chain 2. {self} gains 2 Charged instead of 1.",
        "effects": [
         {
          "trigger": "static",

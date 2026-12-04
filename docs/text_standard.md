@@ -423,17 +423,18 @@ its source follows from where it comes from, so a line names only what differs:
 
 ### Passives, upgrades and modules
 
-**42. A passive, a step and a module rule say when as a tip does.** (settled 1 December: his mark, a session's lean of 30 November)
+**42. A passive, a step and a module rule say when as a tip does.** (settled 1 December: his mark, a session's lean of 30 November; "instead of" 4 December: his word)
 - Their timed lines take rule 10's labels, and a use's event its block (rule 41, his word): "Weapons
   Gain: / Resolve: Gain 1 Ore per Sprite damaged.", "Equipment Gains:" beside "Weapons Gain:". Where
   no label fits, the condition is the label, as a Sprite move's condition is (rule 6): "When any
   Sprite is defeated:", "When {self} gains Heat:".
 - A status they grant is named and left to its tip (rules 11 and 37): "Barrier: Gain Juggernaut
   Drive.", "When any Sprite is defeated: Gain 1 Essence."
-- A step that changes a number says the new one "in place of" the old ("gain +3 damage, in place
-  of +2"); one that renames a piece says "X becomes the Y.", then the Y's line; what holds while
-  {self} carries a status opens "During X," (his line on the Knuckles of Fury, "During Rage, gain
-  Instant.").
+- What a step changes is said with "instead of" (4 December: "Use instead rather than in place"):
+  a number, the new one first ("gain +3 damage instead of +2"), or what a rule would do ("Reduce
+  Armoured to a third, rounded down, instead of removing it."); one that renames a piece says "X
+  becomes the Y.", then the Y's line; what holds while {self} carries a status opens "During X,"
+  (his line on the Knuckles of Fury, "During Rage, gain Instant.").
 - A step on one piece's codex row stays one line, a sentence a fact, since the row runs its rules
   on. A module's one-line rule follows its stat lines ("Hull +8. Hull Damaged: Gain 2 Shield."),
   and a rule with a block starts its own line ("Hull +20, Shield +12. / All Components Gain: /
