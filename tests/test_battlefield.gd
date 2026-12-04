@@ -625,6 +625,77 @@ func test_the_walks_shown_are_the_walks_played() -> void:
 			assert_eq(sq.pos, (walks[sq.id] as Battlefield.Walk).end, "%s ends where shown (seed %d)" % [sq.display_name, s])
 
 
+## The pack search was made cheap on 4 December (a hex's step read once, into a table the packs of
+## one way of moving and one footprint share as the walks are planned, and a queue a cost) and
+## keeps what a plain scan of every hex waiting for the least gave: the same costs and the same
+## way back, its keys in the same order, since a walk takes the first of equals (Battlefield._walk).
+## On every shape of map, over the enemy's turns, unbounded and inside the pack's move, each pack
+## winged as well (water and crags crossed), with a table of its own and with one shared.
+func test_the_pack_search_keeps_what_a_plain_scan_gave() -> void:
+	for s in [1, 2]:
+		for kind in BattleMap.KINDS.keys():
+			var b := Battle.new(s)
+			b.map_kind = kind
+			b.setup([Unit.mech(1, "A", Vector2i.ZERO, 3), Unit.mech(2, "B", Vector2i.ZERO, 3)], "marsh")
+			var f := b.field
+			var differ: Array = []
+			var compared := 0
+			for turn in range(2):
+				var shared := {}   # a way of moving and a footprint -> its packs' table, as plan_walks keeps them
+				for sq in f.packs():
+					var traits := sq.traits.duplicate()
+					for winged in [false, true]:
+						if winged and not sq.traits.has("winged"):
+							sq.traits.append("winged")
+						var key := "%s %s" % [BattleMap.way_of(sq.traits), sq.footprint]
+						if not shared.has(key):
+							shared[key] = {}
+						for budget in [-1, sq.movespeed]:
+							var want := _plain_scan(f, sq, budget)
+							for table in [null, shared[key]]:
+								var got: Array = f._walk_search(sq, {}, budget, table)
+								compared += 1
+								for k in 2:
+									var w: Dictionary = want[k]
+									var g: Dictionary = got[k]
+									if g.keys() != w.keys() or g.values() != w.values():
+										differ.append("%s at %s, turn %d, budget %d%s%s" % [sq.display_name, sq.pos, turn, budget, ", winged" if winged else "", ", shared" if table != null else ""])
+										break
+					sq.traits = traits
+				f.enemy_turn()
+			assert_true(compared > 0 and differ.is_empty(), "the search as the scan, %s seed %d (%d searches): %s" % [kind, s, compared, ", ".join(differ.slice(0, 3))])
+
+
+## The pack search as it was first written: every hex reached waits in one list, scanned whole
+## for the least cost each step (the first of equals), each step's ground read from the traits.
+func _plain_scan(f: Battlefield, sq: Unit, budget: int) -> Array:
+	var dist := {sq.pos: 0}
+	var prev := {}
+	var frontier: Array = [[0, sq.pos]]
+	while not frontier.is_empty():
+		var best := 0
+		for i in range(1, frontier.size()):
+			if frontier[i][0] < frontier[best][0]:
+				best = i
+		var cur: Array = frontier.pop_at(best)
+		var d: int = cur[0]
+		var h: Vector2i = cur[1]
+		if d > dist[h]:
+			continue
+		for n in Hex.neighbors(h):
+			if not f._walkable(sq, n):
+				continue
+			var c := BattleMap.spend(f.map.terrain[n], sq.traits, (1 << 20) if budget < 0 else budget - d)
+			if c < 0:
+				continue
+			var nd := d + c
+			if not dist.has(n) or nd < dist[n]:
+				dist[n] = nd
+				prev[n] = h
+				frontier.append([nd, n])
+	return [dist, prev]
+
+
 func test_packs_pass_through_each_other_but_never_stop_on_one() -> void:
 	# Ryan, 29 October: "Enemies can pass through other enemies ... enemy units are flat sprites
 	# so it's not like they take up space". Packs plan in order, each walking through the others

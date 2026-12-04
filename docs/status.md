@@ -52,18 +52,18 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1714 tests, 420,266 checks, green on 4.8-beta4 (4 December, Ryan's map notes of that
-  day on main's text pass, the walkers' spider steps, the Macaque's takeoff and the Cassowary's
-  set-off, and his second notes: the chevrons, the readout's model and cache token). Read the checks' count,
-  never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
-  every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
-  times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
-  `--` run only the files whose names hold one.
+- Tests: 1757 tests, 420,853 checks, green on 4.8-beta4 (4 December, main with the commander's
+  powers and the desk's frame-rate pass merged in, and Ryan's map notes of the day: the chevrons,
+  the readout's model and cache token). Read the checks' count, never the exit code
+  alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every log is the
+  runner's own test, raised on purpose. About four minutes in a cloud session (at times past 400
+  seconds) and ten and a half on the desk, under a 1200-second watchdog; words after `--` run only
+  the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
   `--import` first. A model build rewrites `tools/lowforge/tiles/` too, and those are restored.
-- Saves: the battle's version is 51, the run's 41 and the quick run's 24 (`sim/save.gd`). A save
+- Saves: the battle's version is 52, the run's 42 and the quick run's 25 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -82,7 +82,15 @@ play line in the to-do's Ryan list.
   mark the team lays goes through `Skirmish._lay` (the Ward asked there alone), every act of a
   Sprite's on a Frame through `Skirmish.turned_by`, and the die, the bot and the hit share one
   calculation (`hit_number`, `hit_taken`; `tests/test_pipeline.gd`, `tests/test_lays.gd`). The
-  rules' The skirmish; the bible's section 5.
+  commander's powers ride every fight since 3 December (Ryan: "I'd rather have this in play. Go
+  with two slots"): two from the harness's Team page, each on a cooldown in rounds, up again as
+  each fight opens, the sixteen in content drafts on placeholder cooldowns and values (4 December:
+  Lock In, locking a die used or not, before its use or after, and Retask's flip on his word, nine
+  more from his list, a Resource bar's fill planned until the bars are known; then Feint, his rank
+  flip in Claude's one-turn form, the ranks trading back at END TURN, Foresight cut, the hull repair
+  tabled, Paint Target at Exposed 1, and a Decoy's turn its Frame's, so a Phased Sprite turns onto a
+  Phased Frame alone); no policy spends them, so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
+  sections 5 and 8.
 - **The foes.** A move is a short list of steps (`also`) and so is a fall (`on_death`). An attack
   at one machine picks as the round opens, never overkills, may carry an `aim` on the move, and
   never moves by itself; an Exposed machine (the foes' mark, tier two and up) comes first.
@@ -184,6 +192,16 @@ play line in the to-do's Ryan list.
   lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
   scan band sweeps less often, and the feed's events and the
   ground tear come a little less often (his minor things of that day, passed running the same day).
+  The skirmish screen's commander's powers stand in two slots where the log strip stood, at the
+  row's two ends with Reroll between them, aimed by a drag as a die is (at a die, a Frame, the team
+  on any Frame, a Sprite, the field on any Sprite, or a Sprite and then the Frame a Decoy turns it
+  on), Recalibrate used by a tap; the header the round and the fight's clock, LOG beside MENU, the
+  controls moved by the setting alone, and the intent eye floating at the right between the fields
+  (his words of that day); each slot as tall as the row, the row a gap over the dice on any glass,
+  the console on one pane of dark glass with no line across it; in the middle the console keeps its
+  size on a taller glass, the room it adds going half to the field (for the chip layout's session to
+  use as it decides) and half between the dice and the machines (his words of 3 and 4 December,
+  first cuts for his eye: the to-do's line on playing them).
   The battle screen audit (1 December; retired to git on 2 December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -321,9 +339,34 @@ play line in the to-do's Ryan list.
   `tools/trace_compare.py` proves a refactor changes no fight.
 - **The phone.** A Pixel on a debug build (the README's phone commands). Ryan's reads arrive as
   screenshots (`CLAUDE.md` says how to work one); what waits on his read is the to-do's Ryan list.
+  MSAA 4X holds there (3 December, `docs/measurements.md`): forty minutes with no crash, no climb
+  in memory and no frame rate lost to it; the frame is the CPU's, and the phone reaches moderate
+  heat in under half an hour. The frame-rate pass (3 December) changed nothing on screen: the map
+  drew twice a frame as it panned, ran unseen under a fight, and kept every portrait it had shown
+  rendering. On the Pixel (4 December, Ryan's battle) the map holds 59.6 fps, a machine in hand
+  57.7 and the map under a finger 56.5 (57, 51 and 46 the day before), and a fight 59 to 60 with
+  six frames of about 190 ms in two minutes, not explained; only the whole map in view dips under
+  60, its 3D views about 2 ms slower there, and more as the phone warms. A frame costs the phone's
+  CPU about 17.2 ms against the 16.7 of 60 Hz, the map's draw pass 5 of it at every zoom. Every
+  machine's portrait is made as a battle opens, so the first pan no longer stalls, and each is a
+  still picture (Ryan's word). A tap that moves nothing (a machine taken in hand or let go, a hex
+  asked about) keeps every pack's walk as planned; laying a move plans them all again, in about
+  7 ms on the desk since the search keeps a bucket queue (about 40 before), and on the Pixel no
+  window of planning held a frame of 60 ms or more, where 17 of 75 had held one of 62 to 146 ms.
+  Every cutscene's glide (and the dive into a fight) drew the map twice a frame, and its 3D ground
+  reached the screen a frame behind the rings, the painting and the marks (Ryan's "afterimage", 4
+  December); both are mended, a glide's frame 19.5 ms to 13.3 on the desk, the glides his to judge
+  on the phone (the to-do). The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the
+  watcher's, not the game's: Android's memory count (`dumpsys meminfo`) made the game collect its
+  garbage at every read, stalling a frame 70 to 110 ms. `tools/phone_watch.py` now reads the
+  kernel's count (Android's behind `--meminfo`, for a leak hunt) and copies the game's log a sample
+  at a time, so the copy outlasts adb restarting; on the Pixel it forced no collection and stalled
+  no frame in twenty minutes (`docs/measurements.md`, 4 December). It logs a run's memory, heat
+  and frame rate over adb, and with `--perf` the debug build's frame log (`game/perf_log.gd`),
+  split by what the screen shows.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
-  prize, the commander layer and the economy's verbs (the bible's sections 8, 10 and 12).
+  prize and the economy's verbs (the bible's sections 8, 10 and 12).
 
 ## Next, in order
 
@@ -367,8 +410,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 8. **The screens**: a prototype hangar, the mission map and the draft, a run he can play.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
-    bosses' open calls); the battery plan's rest; audio; art; the commander layer after a balance
-    baseline; onboarding before a phone leaves the desk.
+    bosses' open calls); the battery plan's rest; audio; art; a policy that spends the
+    commander's powers, so the runner reads them; onboarding before a phone leaves the desk.
 
 ## Pages
 
@@ -381,19 +424,29 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.729 since, unpublished:
-  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash, its
-  move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
-  sprinter's and its step into the dash and out of it, Hold
-  The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
-  swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
-  12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); and on
-  3 December the motion row's `=stop` (main's `=stops` folded into it on 4 December, the version
-  then 0.726) and the walker row's foot kept flat, and the Jenny row (neither a spend nor a machine
-  lost waits on her) and the waypoint row (a move walks through its waypoints), those two passed
-  running; and on 4 December the wall row's pusher turning to a stretch in reach (0.727) and the
-  map marks row's bare pips (0.728), inverted chevrons, the elite's own and the warning on the
-  picture (0.729).
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.735 since, unpublished:
+  the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash,
+  its move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
+  sprinter's and its step into the dash and out of it, Hold The Line's thirty-second round in the
+  tracks table, and the Echidna's needles and the Nemesis's swagger; and on 2 December the stun
+  row's and the Purge row's pieces back in design, section 12's elites' names settled, and the death
+  row's death in the ground (the burrowed Mole's); and on 3 December the motion row's `=stop`
+  (main's `=stops` folded into it on 4 December, the version then 0.726) and the walker row's foot
+  kept flat, and the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint
+  row (a move walks through its waypoints), those two passed running, the battery plan's row (the
+  weld timed on the desk, the phone's WELD toggle retired), and section 8's commander layer designed
+  from a clean slate (powers from the hangar on skirmish cooldowns, the command die and the
+  one-shots retired) and built the same day (two slots, where the log stood; Claude's three built
+  calls a Lean); and on 4 December the map's marks row (a machine's portrait a still picture), Lock
+  In, Retask's flip and the second bench (section 8), then his answers to section 12's four
+  commander questions: Feint's row, Foresight's cut, the hull repair tabled and the Phased ruling,
+  and the powers' slots as tall as the row's buttons, a gap over the dice on one pane of dark glass,
+  and a taller glass's room split around the console; then Reroll between the powers, Recalibrate by
+  a tap, LOG in the header, the quick switch retired, the eye floating between the fields and the
+  header the round and its clock (the controls row and the powers' row); the commander's rows merged
+  with main's on 4 December, the version then 0.734; and the same day the wall row's pusher turning
+  to a stretch in reach and the map marks row's threat as bare chevrons pointing down, an elite's
+  own and the warning on the picture, merged with main's, the version then 0.735.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

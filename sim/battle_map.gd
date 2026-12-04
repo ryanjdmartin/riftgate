@@ -1658,7 +1658,12 @@ static func way_of(traits: Array) -> String:
 
 ## What one step onto this terrain costs a unit with these traits: STEP, WADE or WALL.
 static func step_cost(t: int, traits: Array) -> int:
-	var row: Array = CROSSINGS[way_of(traits)]
+	return step_on(t, CROSSINGS[way_of(traits)])
+
+
+## The same by a way's crossings (a row of CROSSINGS), for a search that asks it of every hex
+## and reads the way once (Battlefield._walk_search).
+static func step_on(t: int, row: Array) -> int:
 	if t == Terrain.WATER:
 		return int(row[0])
 	if t == Terrain.MOUNTAIN:

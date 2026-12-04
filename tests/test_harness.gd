@@ -335,6 +335,50 @@ func test_modules_reach_the_machine_and_survive_a_save() -> void:
 	assert_false(s.modules.has(id), "a machine with every slot empty forgets the edit")
 
 
+## The commander's powers (the bible's section 8): TEAM picks one a slot, a pick another slot
+## holds swaps the two, the pick is kept and checked as the rest of the setup is, and a lone fight,
+## a battle's fights and a quick campaign's all bring it.
+func test_the_commanders_powers_are_picked_on_team_and_reach_every_fight() -> void:
+	var db := _db()
+	var all := Commander.ids(db)
+	assert_true(all.size() > Commander.slots(db), "more powers than slots, so a pick is a choice")
+	var s := HarnessSetup.defaults(db)
+	assert_eq(s.powers, Commander.defaults(db), "content's first until picked")
+	var h: Control = HARNESS.new()
+	h.build(s)
+	assert_eq(h._power_pickers.size(), Commander.slots(db), "one picker a slot on TEAM")
+	var ob: OptionButton = h._power_pickers[0]
+	assert_eq(ob.item_count, all.size(), "each listing every power the engine runs")
+	var last := str(all[all.size() - 1])
+	var k: int = h._index_of(ob, last)
+	ob.select(k)
+	ob.item_selected.emit(k)
+	assert_eq(s.powers[0], last, "a pick is the setup's")
+	assert_true(h._summary.text.contains("POWERS  " + Commander.name_of(last, db)), "and the summary names it")
+	var second := str(s.powers[1])
+	var ob2: OptionButton = h._power_pickers[1]
+	var k2: int = h._index_of(ob2, last)
+	ob2.select(k2)
+	ob2.item_selected.emit(k2)
+	assert_eq(s.powers, [second, last], "a power another slot holds trades places with the one it leaves")
+	assert_eq(str(ob.get_item_metadata(ob.selected)), second, "and the other picker shows the trade")
+	h.free()
+	var back := HarnessSetup.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), db)
+	assert_eq(back.powers, s.powers, "the picks survive a save")
+	var d := s.to_dict()
+	d["powers"] = ["no_such_power", last, last]
+	assert_eq(HarnessSetup.from_dict(d, db).powers, Commander.legal([last], db), "an unknown or repeated power drops out and the defaults fill the slot")
+	var sk := s.make_skirmish()
+	assert_eq(sk.powers.map(func(p) -> String: return str(p["id"])), s.powers, "a lone fight brings them")
+	var b := s.make_battle()
+	assert_eq(b.powers, s.powers, "and a battle")
+	var group: Array = [b.field.packs()[0]]
+	group.append_array(b.mechs())
+	var fight := b._build_skirmish(group)
+	assert_eq(fight.powers.map(func(p) -> String: return str(p["id"])), s.powers, "to each of its fights")
+	assert_eq(SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b)))).powers, s.powers, "and keeps them through a save")
+
+
 ## A composition by its domain, tier and threat rating (Ryan, 6 November: the harness "should
 ## load a formation from a selected tier and threat level (the machine count, 1-4 that includes
 ## elites)"): the list follows the knobs; picked, FIGHT fights it alone, its members as content

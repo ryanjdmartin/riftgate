@@ -159,6 +159,15 @@ func setup(f: Battlefield, view_size: Vector2, origin: Vector2, hex_size: float,
 	sync()
 
 
+## Its two views rendered every frame, or neither while a fight covers the map
+## (BattleMapView.cover).
+func render_views(on: bool) -> void:
+	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	render_target_update_mode = mode
+	if _units_vp != null:
+		_units_vp.render_target_update_mode = mode
+
+
 ## Follow the map view: what it scrolls and zooms, the camera pans and zooms in the world.
 func look(scroll: Vector2, zoom: float) -> void:
 	_scroll = scroll
@@ -185,6 +194,17 @@ func _aim() -> void:
 		_units_cam.size = _camera.size
 		_units_cam.far = _camera.far
 		_units_cam.transform = _camera.transform
+	# Handed to the renderer at once, not at the scene tree's next transform flush. The map aims the
+	# camera as it draws, and a draw asked for from a tween or a deferred call runs after the frame's
+	# last flush, so its camera reached the renderer a frame late while the zoom (the camera's size,
+	# sent at once), the compositor's rings and painting and every overlay were on time: through a
+	# cutscene's glide the ground trailed them all by a frame and caught up a frame after they
+	# stopped (Ryan, 4 December: the circles "starting and stopping their movements a frame or two
+	# too late", worst in a glide that zooms).
+	if _camera.is_inside_tree():
+		_camera.force_update_transform()
+		if _units_cam != null:
+			_units_cam.force_update_transform()
 
 
 ## The machines are the reconstruction's own and never go under the other world's
@@ -2387,6 +2407,12 @@ var _balance: Dictionary = {}   # unit id -> HoverBalance, a hovercraft's idle
 var _dt := 1.0 / 60.0
 
 func _process(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_tick(delta)
+	PerfLog.took("map tick", t0)   # a debug build's frame log (PerfLog), when it is on
+
+
+func _tick(delta: float) -> void:
 	_time += delta
 	_turn_caches(delta)
 	_fell_wrecks(delta)

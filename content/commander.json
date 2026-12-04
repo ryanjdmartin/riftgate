@@ -1,0 +1,216 @@
+{
+ "_about": "The commander's powers (the bible's section 8, designed 3 December and built the same day on Ryan's \"I'd rather have this in play. Go with two slots\"): what the player brings to every skirmish beside the squad, chosen in the hangar, `slots` of them. Each is on a cooldown counted in rounds as a component's is (a cooldown of N leaves it dark for the rest of the round it is used and the next N), every one up as each skirmish opens; no command die and no one-shots. effect is what it does, one the engine runs (Commander.EFFECTS); whom it is aimed at follows from the effect (Commander.TARGETS: a Frame, a Frame yet to act, every Frame, a Sprite, a Sprite and then a Frame, or nobody), so its target line is a template; value is the number an effect reads (Commander.READS_VALUE: how many rerolls, how many stacks), and {value} in a description is filled with it. A draft the engine cannot run yet carries \"status\": \"planned\". The names are working ones and the cooldowns and values placeholders, priced by play. Shown: name and description; internal text under design.",
+ "slots": 2,
+ "entries": [
+  {
+   "id": "direct_order",
+   "name": "Direct Order",
+   "effect": "call",
+   "cooldown": 3,
+   "description": "Set the target's die to a chosen component.\nDark components cannot be chosen.\nCounts as a roll.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The commander names the piece, and the Frame brings it up.",
+    "niche": "The combo-finder (Ryan, 3 December: setting a die to a named face is the impact a commander tool should have, priced by its cooldown). Counting as a roll keeps every passive that reads a roll whole: the Giant Sloth's Power, the Swallowtail's Muster."
+   }
+  },
+  {
+   "id": "recalibrate",
+   "name": "Recalibrate",
+   "effect": "rerolls",
+   "value": 2,
+   "cooldown": 2,
+   "description": "Gain {value} rerolls.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Every Frame recalibrates at once: another pass at the round.",
+    "niche": "The broad search, the squad's whole tray at once. Ryan's own pairing of 3 December: two rerolls against one set die, priced apart by their cooldowns."
+   }
+  },
+  {
+   "id": "lock_in",
+   "name": "Lock In",
+   "effect": "hold",
+   "cooldown": 2,
+   "description": "Lock the target's die into next round.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The piece is up: lock it in, and the Frame keeps it through the turn.",
+    "niche": "The combo-keeper (Ryan, 4 December: \"rename stand by into something else that represents a between turn lock, and then it explains itself\"; \"As a player I would expect it to hold, used or not\"). Found once, a piece is kept: used this round or saved, it comes up again next round. Stand By until 4 December, which took the die out of the round to keep it. The cooldown of 2 is the session's lean of the same day (a Frame's best piece every other round is strong); the name is a working one."
+   }
+  },
+  {
+   "id": "retask",
+   "name": "Retask",
+   "effect": "retask",
+   "cooldown": 2,
+   "description": "Turn the target's die to a component of the other kind.\nCounts as a roll.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "New orders for one Frame: guns up, or kit out.",
+    "niche": "A narrowed search, the Swift's turn for any Frame (Ryan, 4 December: \"If retask is chosen, then we need a new UI ... mechanics can overlap, it's not like the Swift will be in any run, AND it makes the swift even more flexible\"): Weapon to Non-Weapon or back, cheaper than naming the piece, and a die with one piece of the other kind finds it. A chooser of the kind until 4 December."
+   }
+  },
+  {
+   "id": "shield_boost",
+   "name": "Shield Boost",
+   "effect": "shield_fill",
+   "cooldown": 3,
+   "description": "Restore the target's Shield to max.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Power rerouted to one Frame's projector.",
+    "niche": "Safety, a crutch a careful player may bring (Ryan, 3 December: \"Some players prefer having safety, some prefer having aggression\"). A Broken Shield gains none, as the reboot's rule has it, so it saves a shield still standing and never stands in for the Reboot."
+   }
+  },
+  {
+   "id": "coolant_dump",
+   "name": "Coolant Dump",
+   "effect": "heat_dump",
+   "cooldown": 3,
+   "description": "Reduce the target's Heat to 0.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The squad's reserve coolant, flushed through one Frame.",
+    "niche": "Safety's other half: a hot build runs one round longer before its Reboot. The Shield stays as it is and Broken stays Broken, so the Reboot keeps its job."
+   }
+  },
+  {
+   "id": "decontaminate",
+   "name": "Decontaminate",
+   "effect": "team_cleanse",
+   "cooldown": 3,
+   "description": "Cleanse every Frame.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The whole squad flushes its systems at once.",
+    "niche": "Ryan's list of 3 December (\"Team wide cleanse\"): worth a great deal against a domain that lays Debuffs and nothing against one that does not, so the front scouted picks it. The name is a working one."
+   }
+  },
+  {
+   "id": "safeguard",
+   "name": "Safeguard",
+   "effect": "barrier_ward",
+   "cooldown": 3,
+   "description": "The target gains Barrier.\nThe target gains Ward.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Every screen the squad has, thrown over one Frame.",
+    "niche": "Ryan's list of 3 December (\"Grant one ally barrier and ward\") and his word of 4 December (\"Barrier and ward against an elite or boss is fine. Not worried\"): one blow and its riders turned, the elite's telegraphed hit or a Reboot's bare turn. The name is a working one."
+   }
+  },
+  {
+   "id": "special_munitions",
+   "name": "Special Munitions",
+   "effect": "primers",
+   "value": 1,
+   "cooldown": 3,
+   "description": "The target gains {value} Charged.\nThe target gains {value} Primed.\nThe target gains {value} Supercooled.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The squad's best rounds, loaded into one Frame's next volley.",
+    "niche": "Ryan's list of 3 December (\"Grant one ally Charged, Primed, and Supercooled\"): the combo tool for an elite or a boss, the next weapon fired laying Shocked, Ablate and Cryo at once. The squad's first source of Charged and Supercooled beside the Storm Petrel's Striker. The name is a working one."
+   }
+  },
+  {
+   "id": "paint_target",
+   "name": "Paint Target",
+   "effect": "expose",
+   "value": 1,
+   "cooldown": 2,
+   "description": "The target gains {value} Exposed.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A designator lit on one Sprite: every gun finds it, armour and all.",
+    "niche": "Ryan's list of 3 December (\"Expose an enemy\"), at 1 on his word of 4 December (\"Paint target should just be exposed 1\"): a burst round set up, its armour gone and its column's front no shield. The name is a working one."
+   }
+  },
+  {
+   "id": "decoy",
+   "name": "Decoy",
+   "effect": "lure",
+   "cooldown": 2,
+   "description": "Change the target's intended target to the chosen Frame.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A false signature, and one Sprite turns to chase it.",
+    "niche": "Ryan's list of 3 December (\"A manual lure from a chosen ally to a chosen enemy\"): the intents are shown first, so a telegraphed blow moves onto the Frame built to take it, a sealed Bear or a Barrier. A move at every Frame or at nobody holds no pick, as with any Lure. The name is a working one."
+   }
+  },
+  {
+   "id": "shield_relay",
+   "name": "Shield Relay",
+   "effect": "team_regen",
+   "value": 2,
+   "cooldown": 3,
+   "description": "Every Frame gains {value} Regenerating.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The squad's projectors linked, each feeding the others.",
+    "niche": "Ryan's list of 3 December (\"Team wide shield Regen for a couple rounds\") and his word of 4 December (\"The numbers would need to be tight to ride the line between useless and broken: the amount, the turns, the cooldown\"): Regenerating's clock ties the amount and the turns into one number, 2 giving 2 and then 1 to each Frame whose Shield stands. A Broken Shield takes none until the Reboot. The name is a working one."
+   }
+  },
+  {
+   "id": "cold_front",
+   "name": "Cold Front",
+   "effect": "team_cooling",
+   "value": 2,
+   "cooldown": 3,
+   "description": "Every Frame gains {value} Coolant.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Reserve coolant run through the whole squad's lines.",
+    "niche": "Ryan's list of 3 December (\"Team wide passive cooling for a couple rounds\"; on 4 December, tight numbers, as the regen's): Coolant, Regenerating's twin in Heat, 2 taking 2 and then 1 off each Frame as its turn ends, before the burn. The names are working ones."
+   }
+  },
+  {
+   "id": "phase_shift",
+   "name": "Phase Shift",
+   "effect": "phase",
+   "cooldown": 3,
+   "description": "The target gains Phasing.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "One Frame slips out of step with the field.",
+    "niche": "Ryan's list of 3 December (\"Phase an ally\") and his word of 4 December (\"Phase plus Reboot is as safe as, if not less safe than (situationally), the barrier+ward ... unlike that one, phased now has an offensive purpose to counter other phased\"): Phased as the round ends, as every source of it is. The name is a working one."
+   }
+  },
+  {
+   "id": "pin_down",
+   "name": "Pin Down",
+   "effect": "pin_sear",
+   "cooldown": 2,
+   "description": "The target gains Pinned.\nThe target gains Seared.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "The squad holds what it has laid on one Sprite.",
+    "niche": "Ryan's list of 3 December (\"Pin or sear an enemy\") and his word of 4 December (\"Pin and sear together are niche, but on the right comp are really strong\"): a Brittle that skips its next halving and an Ablate that skips its next fade. The name is a working one."
+   }
+  },
+  {
+   "id": "feint",
+   "name": "Feint",
+   "effect": "rank_flip",
+   "cooldown": 3,
+   "description": "The front and back ranks trade places.\nAt the end of the Frames' turn, the ranks trade places again.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A false push, and the Sprites re-form to meet it: the back line steps up, then falls back before it strikes.",
+    "niche": "Ryan's flip of the ranks (4 December: \"What if it flipped the front and back ranks?\"), built on his word of the same day (\"Flipping the ranks for one turn is actually pretty cool. That could work.\") in the session's one-turn form: the ranks trade places for the Frames' turn and trade back at END TURN, before the Sprites act, so their intents and their order stand and the cooldown prices one turn. Direct reaches the back line for a turn, the ranks re-form for Spread and webs, and what reads a target's rank answers. The name and the cooldown are working ones."
+   }
+  },
+  {
+   "id": "resupply",
+   "name": "Resupply",
+   "effect": "resource_fill",
+   "cooldown": 3,
+   "status": "planned",
+   "description": "Fill the target's Resource bar.",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A supply drop for one Frame's own store.",
+    "niche": "Ryan's list of 3 December (\"Fill a Frame's resource bar\") and his word of 4 December (\"I like the resource bar one ... It's niche. I agree that the actual number needs to wait till we know all the resource bars\"): planned until the bars are known, its number with them. The name is a working one."
+   }
+  }
+ ]
+}
