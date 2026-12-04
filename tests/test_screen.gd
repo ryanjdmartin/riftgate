@@ -2288,15 +2288,17 @@ func test_the_eye_and_reroll_keep_off_the_grounds() -> void:
 	assert_true(glass.encloses(s._eye.get_rect()) and glass.encloses(s._switch.get_rect()) and glass.encloses(s._log_btn.get_rect()), "all three inside the row's glass (Ryan, 29 October: they did not fit it)")
 	var seam := s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y + SkirmishScreen.REROLL_GAP
 	assert_true(seam <= s.MECH_Y, "Reroll clear of the machines' row")
-	assert_true(s.DIE_Y >= s.POWERS_Y + SkirmishScreen.POWERS_H, "the dice sit under the powers' row")
+	assert_true(glass.end.y > s._bg.glass[1].position.y, "the row's glass runs into the dice's: no floor between them (Ryan, 4 December: \"keep the mask in the gap between\")")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
 
-## The powers' row stands a gap over the die faces on any glass, a taller one giving the field above
-## the row its height (Ryan, 4 December: "I would maybe use some of the space to create a bit of a gap
-## between the new buttons and the die faces. Giving the rest of the height to the sprite field
-## above"), with the controls in the middle or at the bottom.
+## The powers' row stands a gap over the die faces on any glass, with the controls in the middle or at
+## the bottom (Ryan, 4 December: "I would maybe use some of the space to create a bit of a gap between
+## the new buttons and the die faces"). In the middle the console keeps its size on a taller glass,
+## and the room the glass adds between the front rank and the machines goes ROOM_OVER_CONSOLE over it
+## and the rest under it ("Don't give ALL of the new space to the field on a larger screen ... Some
+## can go between the die row and the machines").
 func test_the_powers_row_stands_a_gap_over_the_dice_on_any_glass() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for mode in ["middle", "bottom"]:
@@ -2305,13 +2307,20 @@ func test_the_powers_row_stands_a_gap_over_the_dice_on_any_glass() -> void:
 		var row: Rect2 = s._log_btn.get_rect()
 		assert_eq(s.DIE_Y - row.end.y, SkirmishScreen.POWERS_DICE_GAP, "%s: the gap from LOG's row to the die faces" % mode)
 		assert_eq(s.DIE_Y - s.power_slot_rect(0).end.y, SkirmishScreen.POWERS_DICE_GAP, "%s: and from the powers' slots" % mode)
-		var row_at := s.EYE_Y
 		var dice_at := s.DIE_Y
+		var console := s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y - s.EYE_Y
+		var over := s.EYE_Y - (s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y)
+		var under := s.MECH_Y - (s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y)
 		s.H = SkirmishScreen.BASE_H * 1.25   # a taller phone's glass
 		s._lay_rows()
-		assert_true(s.DIE_Y > dice_at, "%s: the dice spread down a taller glass" % mode)
+		assert_true(s.DIE_Y > dice_at, "%s: the dice move down a taller glass" % mode)
 		assert_eq(s.DIE_Y - (s.EYE_Y + SkirmishScreen.EYE), SkirmishScreen.POWERS_DICE_GAP, "%s: the same gap there" % mode)
-		assert_eq(s.EYE_Y - row_at, s.DIE_Y - dice_at, "%s: the row moving with the dice, the field above it taking the height" % mode)
+		if mode == "middle":
+			assert_true(is_equal_approx(s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y - s.EYE_Y, console), "the console keeps its size")
+			var grew_over := s.EYE_Y - (s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y) - over
+			var grew_under := s.MECH_Y - (s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y) - under
+			assert_true(grew_over > 0.0 and grew_under > 0.0, "the room the glass adds goes over the console and under it")
+			assert_true(is_equal_approx(grew_over / (grew_over + grew_under), SkirmishScreen.ROOM_OVER_CONSOLE), "the field over it taking its share, the rest between Reroll and the machines")
 		s.free()
 	Settings.display["skirmish_controls"] = was
 

@@ -106,7 +106,7 @@ func test_the_controls_at_the_bottom_stand_the_machines_under_the_foes() -> void
 	s = _screen("bottom")
 	assert_true(s.MECH_Y >= s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y, "at the bottom the machines stand under the front rank")
 	assert_true(s.POWERS_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the powers' row under the machines")
-	assert_true(s.DIE_Y >= s.POWERS_Y + SkirmishScreen.POWERS_H, "the dice under the powers' row")
+	assert_true(s.DIE_Y >= s.EYE_Y + SkirmishScreen.EYE, "the dice under the powers' row")
 	assert_true(s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y <= s.BOTTOM_Y - 16.0, "Reroll clear of the bottom row")
 	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_POWERS_GAP + SkirmishScreen.CHIP_ROOM, s.POWERS_Y, "the machines' row rests on the powers' row, room for three rows of chips between (Ryan, 2 November)")
 	var field: Rect2 = s._bg.grounds[0][0]

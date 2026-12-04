@@ -46,11 +46,9 @@ var EYE_Y := 532.0   # 12 px into the black under the foes' ground, the same as 
 ## same height ... I'd like to keep them square if possible").
 const EYE := 60.0
 var POWERS_Y := 530.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
-const POWERS_H := EYE + 14.0   # the powers' row's glass under POWERS_Y: its buttons and slots, 2 down, and 12 under them
-## From the powers' row to the die faces under it, on any glass (Ryan, 4 December: "I would maybe use
-## some of the space to create a bit of a gap between the new buttons and the die faces. Giving the
-## rest of the height to the sprite field above helps with the new chip layout"): a taller glass
-## gives the field above the row its height, never this gap (_lay_rows).
+## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
+## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
+## the console's dark glass running through it ("keep the mask in the gap between").
 const POWERS_DICE_GAP := 38.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
@@ -66,10 +64,18 @@ const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip r
 ## UI"): the rows wrap at a machine's width, so three hold six or more.
 const CHIP_ROOM := 2.0 * (UnitView.CHIP_H + UnitView.ROW_GAP)
 var BOTTOM_Y := 1210.0
-## The rows' places on the 1280 design, scaled to the screen in `_lay_rows`. The machines stand 40
-## higher and END TURN 14 lower than until 2 November, so three rows of chips fit between them. The
-## powers' row has no place here: it stands POWERS_DICE_GAP over the dice.
+## The rows' places on the 1280 design, scaled to the screen in `_lay_rows`, all but the dice and
+## Reroll: the console keeps its size and ROOM_OVER_CONSOLE places it. The machines stand 40 higher
+## and END TURN 14 lower than until 2 November, so three rows of chips fit between them. The powers'
+## row has no place here: it stands POWERS_DICE_GAP over the dice.
 const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
+## With the controls in the middle, the share of the room a taller glass adds between the front rank
+## and the machines that goes over the console, to the field; the rest goes under it, between Reroll
+## and the machines (Ryan, 4 December: "Don't give ALL of the new space to the field on a larger
+## screen, as the point of center-die layout is to reduce the distance to the targets for the thumb.
+## Some can go between the die row and the machines"). The console is the powers' row, the dice and
+## Reroll, and keeps its size on any glass.
+const ROOM_OVER_CONSOLE := 0.5
 ## The rows with the controls at the bottom (Ryan, 29 October: "Skirmish Controls", "bottom"
 ## or "middle", Settings): the foes where they were, the machines right under them in one
 ## scene, then the powers, dice and Reroll, the machines' row resting on the powers' row with room
@@ -867,14 +873,22 @@ func _build() -> void:
 
 
 ## The rows laid for a glass H design pixels tall: the table's places scaled to it (ROWS, or
-## ROWS_BOTTOM with the controls at the bottom) and the powers' row POWERS_DICE_GAP over the dice, so
-## a taller glass gives the field above the row its height.
+## ROWS_BOTTOM with the controls at the bottom) and the powers' row POWERS_DICE_GAP over the dice.
+## In the middle the console keeps its size and the room the glass adds around it is split by
+## ROOM_OVER_CONSOLE; at the bottom the machines' row rests on the powers' row.
 func _lay_rows() -> void:
 	for key in ROWS.keys():
 		set(key, float(ROWS[key]) * H / BASE_H)
 	if controls() == "bottom":
 		for key in ROWS_BOTTOM.keys():
 			set(key, float(ROWS_BOTTOM[key]) * H / BASE_H)
+	else:
+		# The console moves down as far as the front rank does, and by its share of the room the glass
+		# adds between the front rank and the machines.
+		var front := float(ROWS["FRONT_Y"])
+		var drop := (H / BASE_H - 1.0) * (front + ROOM_OVER_CONSOLE * (float(ROWS["MECH_Y"]) - front))
+		DIE_Y = float(ROWS["DIE_Y"]) + drop
+		REROLL_Y = float(ROWS["REROLL_Y"]) + drop
 	EYE_Y = DIE_Y - POWERS_DICE_GAP - EYE
 	POWERS_Y = EYE_Y - 2.0
 	if controls() == "bottom":
@@ -989,8 +1003,12 @@ func _lay_ground(bg: HudBackdrop) -> void:
 	bg.grounds = [[field, sk.terrain, sk.rng.seed, "backdrop", backdrop], [field, sk.terrain, sk.rng.seed + 1, "floor", floor]]
 	bg.rules = [field.position.y, field.end.y]
 	if not bottom:
-		# The console floats on the floor: dark glass under the powers and under the dice.
-		bg.glass = [Rect2(0.0, POWERS_Y - 6.0, W, POWERS_H + 6.0), Rect2(0.0, DIE_Y - 12.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (DIE_Y - 12.0))]
+		# The console floats on the floor: dark glass under the dice and Reroll, and under the powers'
+		# row down into the dice's, so none of the floor shows through the gap between them (Ryan, 4
+		# December: "keep the mask in the gap between").
+		var dice := Rect2(0.0, DIE_Y - 12.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (DIE_Y - 12.0))
+		var row := Rect2(0.0, POWERS_Y - 6.0, W, dice.position.y + 2.0 - (POWERS_Y - 6.0))
+		bg.glass = [row, dice]
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
