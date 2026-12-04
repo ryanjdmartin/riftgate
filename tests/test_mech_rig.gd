@@ -2039,7 +2039,7 @@ func test_a_machine_is_drawn_as_big_as_its_class() -> void:
 		assert_true(Map3D.fit_for(size) > last_fit and float(MechView3D.SIZE_FILL[size]) > last_fill, "%s is drawn bigger than the class below it" % size)
 		last_fit = Map3D.fit_for(size)
 		last_fill = float(MechView3D.SIZE_FILL[size])
-	assert_true(is_equal_approx(Map3D.fit_for("no such class"), Map3D.fit_for("heavy")), "an unknown class is drawn as a heavy, the old width")
+	assert_true(is_equal_approx(Map3D.fit_for("no such class"), Map3D.fit_for("heavy")), "an unknown class is drawn as a heavy")
 	for id in db.chassis.keys():
 		assert_true(ContentDB.SIZES.has(str(db.chassis[id].get("size", ""))), "%s has a class by mass" % id)
 	var extent := Vector2(80.0, 96.0)

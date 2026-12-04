@@ -334,6 +334,42 @@ func test_a_segment_on_water_or_a_wall_resolves_to_the_nearest_land_apron_hex() 
 	assert_eq(Hex.axial_to_offset(walled.pos), Vector2i(14, row), "a wall at its column: likewise")
 
 
+## A pusher turns to a stretch of wall it can strike this turn (Ryan, 2 December: "re-route to the
+## one closest to its original target, re-evaluating at the start of each foe phase"; 4 December, of
+## a pack "standing in front of a line of mechs ... going the long way round right now, when there's
+## a different wall it could reach this turn"): its own stretch far off, machines on the row before
+## the wall in front of it, it strikes this turn from the free hex of that row inside its walk that
+## lies nearest its own column, and keeps its segment. With every such hex taken it makes for its
+## own stretch as before.
+func test_a_pusher_turns_to_a_stretch_it_can_strike_this_turn() -> void:
+	var f := _field(20, 12)
+	var row := f.apron_row()
+	var sq := f.add_unit(Unit.pack(1, "ghouls", _o(4, row - 1), "marsh", 2))
+	sq.goal_col = 15
+	var id := 10
+	for col in [3, 4]:
+		f.add_unit(Unit.mech(id, "M%d" % col, _o(col, row), 0))
+		id += 1
+	var w: Battlefield.Walk = f.plan_walks()[1]
+	assert_true(w.strikes, "it strikes this turn")
+	assert_eq(Hex.axial_to_offset(w.end), Vector2i(5, row), "from the free hex inside its walk nearest its own column, of the two either side of the machines")
+	assert_eq(w.route.size(), w.path.size(), "its whole way is this turn's walk")
+	assert_eq(sq.goal_col, 15, "its segment stays its own")
+	f.enemy_turn()
+	assert_eq(sq.pos, w.end, "the walk shown is the walk played")
+	assert_true(f.gate_hp < f.gate_hp_max, "and it struck")
+	# Every hex of that row inside its walk taken: its own stretch, the long way, as before.
+	var g := _field(20, 12)
+	var far := g.add_unit(Unit.pack(1, "ghouls", _o(4, row - 1), "marsh", 2))
+	far.goal_col = 15
+	for col in range(0, 8):
+		g.add_unit(Unit.mech(id, "M%d" % col, _o(col, row), 0))
+		id += 1
+	var fw: Battlefield.Walk = g.plan_walks()[1]
+	assert_false(fw.strikes, "nothing of the wall inside its walk: no strike this turn")
+	assert_eq(Hex.axial_to_offset(fw.route[fw.route.size() - 1]), Vector2i(15, row), "its way ends at its own stretch")
+
+
 ## A pack's strike at the wall follows its threat rating (Ryan, 10 November: "otherwise a single
 ## giant dude that composes a threat 3 on his own could be ignored. It also makes elites make more
 ## sense too"): a pip's worth a pip, whatever its head count, so the pips say how hard it hits.

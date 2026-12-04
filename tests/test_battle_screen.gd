@@ -585,6 +585,9 @@ func test_a_packs_target_is_the_thing_it_attacks() -> void:
 	assert_true(b.field.map.is_structure(wall), "a hex of the wall or the gate, the thing it strikes")
 	var from: Vector2i = pw.route[pw.route.size() - 1] if not pw.route.is_empty() else pw.end
 	assert_eq(Hex.distance(wall, from), 1, "beside where its way ends")
+	assert_true(b.boss != null, "the battle has its boss")
+	var bw: Battlefield.Walk = s._map.walks.get(b.boss.id, Battlefield.Walk.new())
+	assert_eq(s._map.target_hex(b.boss, bw), BattleMapView.NO_TARGET, "the boss holds the rift and attacks nothing on the map: a tap on it marks no hex (Ryan, 4 December)")
 	assert_false(BattleMapView.attacks_on_landing(pw) and not pw.strikes, "a landing warns only when it attacks")
 	var struck := Battlefield.Walk.new()
 	struck.strikes = true

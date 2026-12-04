@@ -2136,9 +2136,12 @@ a stat.
   walk to every land hex of the row before the wall, in turns (its move a turn, water waded,
   the ground alone: who stands where by then is unknown, a wreck's hex aside), and draws among
   the columns it reaches in the fewest, by the same crowding. It walks to the land hex of the
-  row before the wall nearest its column, a tie toward the gate's column, and comes down onto
-  its stretch across the field, never along the wall past stretches it could strike; a pack
-  with no segment (a hunter left without prey) walks to the nearest. A pusher ending its walk
+  row before the wall nearest its column that it may stop on, a tie toward the gate's column, and
+  comes down onto its stretch across the field, never along the wall past stretches it could
+  strike. Where that hex lies past this turn's walk and another it may stop on lies inside it, it
+  walks to the one of those nearest its column instead and strikes from there, read afresh every
+  enemy turn, its segment kept; so a line of machines before its stretch never sends it the long
+  way round. A pack with no segment (a hunter left without prey) walks to the nearest. A pusher ending its walk
   beside any hex of the gate or the wall strikes the gate's bar for its threat rating's worth,
   5 a pip (a pack for one machine 5, a pack for three 15, an elite 20), every enemy turn,
   whatever its head count. A pack a fight has worn strikes

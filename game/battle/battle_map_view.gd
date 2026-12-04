@@ -2234,13 +2234,17 @@ func _enemy_border(c: Vector2, lit: bool) -> void:
 ## hunters should be the thing they're attacking. So an actual wall segment, and the actual
 ## machine"): a hunter's prey where the map shows it standing; a pusher's piece of the wall, the
 ## wall or gate hex beside where its way ends that lies nearest its own segment. NO_TARGET for
-## a pack with nowhere to go.
+## a pack with nowhere to go, and for any pack but a pusher with no prey: the boss holds the rift
+## and attacks nothing on the map (a tap on it marked a hex of the rift beside it, Ryan, 4 December:
+## "Tapping the boss shows an attack hex"), and a hunter whose prey fell comes for nothing.
 const NO_TARGET := Battlefield.NO_HEX   # the one sentinel for a hex that is none
 
 func target_hex(sq: Unit, w: Battlefield.Walk) -> Vector2i:
 	var prey := field.unit_by_id(w.prey) if w.prey != 0 else null
 	if prey != null:
 		return shown_hex(prey)
+	if sq.is_boss or sq.behaviour != "push":
+		return NO_TARGET
 	var from: Vector2i = w.route[w.route.size() - 1] if not w.route.is_empty() else w.end
 	var best := NO_TARGET
 	var best_d := 1 << 20
