@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1701 tests, 415,456 checks, green on 4.8-beta4 (4 December, the passive's name on a line
-  of its own). Read the checks' count, never the exit code alone (the runner fails a
+- Tests: 1702 tests, 415,459 checks, green on 4.8-beta4 (4 December, every title on a line of its
+  own). Read the checks' count, never the exit code alone (the runner fails a
   run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -347,13 +347,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 405
-  (4 December, from `claude/beautiful-einstein-vb155c`) is the last publish: the page draws a
-  passive, a step, a module's rule and a term's entry as the codex does (`dd8cb9a`), and
-  `readouts.json` carries the codex's look, rebuilt on the tree 403 was published from
-  (`claude/sweet-meitner-9lux95`); every other file is as 404 left it. The branch's page has
-  moved on since: every title on a line of its own over its text (a passive's name, a step's
-  direction and numeral, a module's name), as the game now prints it, waits for the next publish. Before those, 398
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 406
+  (4 December, from `claude/beautiful-einstein-vb155c` at `b7c7174`) is the last publish, its page
+  alone: every title on a line of its own over its text, as the game prints it. 405 before it drew a
+  passive, a step, a module's rule and a term's entry as the codex does (`dd8cb9a`), with
+  `readouts.json` carrying the codex's look, rebuilt on the tree 403 was published from
+  (`claude/sweet-meitner-9lux95`); every other file is as 404 left it. Before those, 398
   (2 December): the Mole's rig with its two deaths and the hangar's
   `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
   its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
