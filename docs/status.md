@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1691 tests, 415,185 checks, green on 4.8-beta4 (3 December, the ability shapes' trial). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1693 tests, 415,193 checks, green on 4.8-beta4 (4 December, no preview chip a machine will not wear). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -169,7 +169,10 @@ play line in the to-do's Ryan list.
   is spent by dragging a crosshair from it (`AimLayer`), a double-tap shows it whole as the fight
   has it (its live numbers, a corrupted entry's stacks, a jammed one dark), and a hold alone locks.
   What the round lands joins the chip it lands on by status (`join_coming`, read off the unit's
-  rows rebuilt with the stacks landed, `Effects.landed`), and an aimed Sap moves the intent. On the map a fight to engage wears heat's red
+  rows rebuilt with the stacks landed, `Effects.landed`), what a machine wears no chip for wearing
+  none coming (`SkirmishScreen._chipless`, one rule for both; 4 December: the Macaque's next form
+  had come as a star on every weapon dragged over a foe, a spent entry's cooldown as a Debuff),
+  and an aimed Sap moves the intent. On the map a fight to engage wears heat's red
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he

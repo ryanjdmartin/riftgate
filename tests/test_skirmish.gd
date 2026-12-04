@@ -2357,6 +2357,27 @@ func test_a_foes_jam_switches_off_the_showing_entry_until_the_reboot() -> void:
 	assert_eq(sk.mechs[0].face().describe(), "30", "back, whole, as the round after the reboot opens")
 
 
+## A spent entry's own cooldown is no status the round lands (Ryan, 2 December: "Cooldown is not a
+## debuff, and should not be a chip"), so the round preview leaves it out of what is coming, and a
+## foe's Jam on that same entry comes as itself, never counted into the cooldown and hidden with it.
+func test_the_round_preview_lands_no_cooldown_and_a_jam_on_the_spent_entry_comes_alone() -> void:
+	var gun := Face.attack(3, L)
+	gun.cooldown = 1
+	var m := _mech("A", Die.of([gun, Face.attack(1, L)]), 0, 200)
+	var sk := Skirmish.new(1)
+	sk.add_mech(m)
+	var jammer := Foe.make("cockatrice", 900, 0)
+	jammer.actions[0]["keywords"] = ["jam"]
+	sk.add_foes([jammer])
+	sk.begin()
+	sk.start_round()
+	sk.mechs[0].face_index = 0
+	var coming: Dictionary = sk.preview_round(0, sk.front[0])["mechs"][0]["coming"]
+	assert_true(coming.has("disabled_0"), "the jam on the entry the die shows comes")
+	assert_eq(int(coming["disabled_0"]["stacks"]), 1, "alone: the cooldown no stack of it")
+	assert_true(str(coming["disabled_0"]["modifier"].source).begins_with("foe:"), "and as the foe's")
+
+
 func test_the_die_screen_explains_what_applies_to_a_component() -> void:
 	var u := Unit.mech(0, "A", Vector2i.ZERO)
 	var mortar := Face.attack(30, I)

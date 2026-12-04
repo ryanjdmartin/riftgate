@@ -611,7 +611,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   leave it, a heal hatched as a machine's gain is, and a foe the round kills wears the
   destroyed chip, its intent kept. Every status the round will land, on a machine or a foe,
   wears a preview chip: the status's own glyph and colour, pulsing in opacity on a dashed
-  edge, at the number it will show once landed, beside the destroyed chip when one is its cause.
+  edge, at the number it will show once landed, beside the destroyed chip when one is its cause;
+  one its unit wears no chip for wears none coming either.
   A status the unit wears already is that chip, showing its new number (a Brittle with one more
   coming shows 2, a needle its count toward the bolt); what a wait lands (Swallowing's Swallowed,
   Phasing's Phased) is that landing's one chip; a renewal changes nothing the chip shows. Every
@@ -1187,8 +1188,8 @@ On a machine:
   Cleansable.
 - **Jammed** (debuff, a foe's jam): the entry comes up blank until the machine reboots, the
   reboot's drop lighting it, or a Cleanse lifts it; no clock ends it, and its veil carries the
-  reboot's mark in place of a count. A cooldown is no debuff: the spend's own price, its chip
-  saying no Debuff and wearing no wedge.
+  reboot's mark in place of a count. A cooldown is no debuff and no chip: the spend's own price,
+  its clock on the entry's foot (Costs, above).
 - **Knell** and **Omen** (debuffs, the Reaper's and the Augur's dooms): a foe's move lays 2 on a
   machine; a stack goes as its turn ends, and the last strikes it as that turn ends, before the
   foes' turn, a hit of the doom's own number through its Barrier, shield and armour, shown with the

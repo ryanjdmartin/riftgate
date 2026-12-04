@@ -2428,14 +2428,28 @@ static func _store_bar(ms: Skirmish.MechState, id: String) -> bool:
 	return Effects.status_kind(id) == "store" and Effects.store_cap(ms.unit, id) > 0
 
 
-## A machine's rows with what the round preview lands on it joined in (_joined), the counts and
-## stores that are no chip left out.
+## Whether a machine's modifier wears no chip: one rule for its chips as they stand and as the round
+## preview lands them (_mech_rows), so the preview never shows a chip the machine will not wear. A
+## chassis passive, a module's rule or a battle reward that is no status stays in the codex; a spent
+## entry's own cooldown is no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be
+## a chip"): its die entry says it; the offhand's form rides its die's entries (Ryan, 22 November:
+## "it's ability does not need to appear as a chip on the unit. The ability should appear as a chip
+## on its die faces"); a capped store shows as its bar, and the muster's gate by the Rapid it grants.
+static func _chipless(ms: Skirmish.MechState, id: String, source: String, scope: int) -> bool:
+	if scope < Effects.SKIRMISH and not Effects.is_status(id):
+		return true
+	return source == "cooldown" or id == "muster" or id == "offhand" or _store_bar(ms, id)
+
+
+## A machine's rows with what the round preview lands on it joined in (_joined), leaving out what
+## wears no chip by the rule its rows as it stands keep (_chipless).
 func _mech_rows(i: int) -> Array:
 	var ms: Skirmish.MechState = sk.mechs[i]
 	var coming: Dictionary = _forecast_for(i).get("coming", {})
-	var skip: Array = ["muster"]
+	var skip: Array = []
 	for id in coming.keys():
-		if _store_bar(ms, id):
+		var m = (coming[id] as Dictionary).get("modifier")
+		if _chipless(ms, str(id), str(m.source) if m != null else "", int(m.scope) if m != null else Effects.SKIRMISH):
 			skip.append(id)
 	return _joined(ms.unit, coming, _mech_status_rows.bind(i), status_glyph, _chip_colour, skip)
 
@@ -2474,12 +2488,8 @@ func _mech_status_rows(i: int) -> Array:
 	var total := {}
 	for d in Effects.describe(ms.unit):
 		var id := str(d[5])
-		if int(d[3]) < Effects.SKIRMISH and not Effects.is_status(id):
+		if _chipless(ms, id, str(d[2]), int(d[3])):
 			continue
-		if str(d[2]) == "cooldown":
-			continue   # a spent entry's own cooldown is no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"): its die entry says it
-		if id == "muster" or id == "offhand" or _store_bar(ms, id):
-			continue   # the offhand's form rides its die's entries, never a chip on the machine (Ryan, 22 November); a capped store shows as its bar, and the gate by the Rapid it grants, never a chip
 		if id.begins_with("corrupted"):
 			id = "corrupted"   # every corrupted entry one chip, its stacks together (Ryan, 2 December: "It should be a single stack"); the die marks which entries
 		if not first.has(id):

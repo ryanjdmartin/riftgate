@@ -1046,10 +1046,11 @@ func rallies_now(r: Foe) -> bool:
 ## next machine in line, so the copy strikes the machine the round will. Nothing random is
 ## drawn: a strike at a random foe among several is held back (`notes`), and a stun on a Numbed
 ## foe strips a stack as the fight would. Returns {"mechs": the forecast's keys for each machine by
-## index, plus "coming" (the statuses the round lands on it: {id: {"stacks", "name",
-## "description"}}), "foes": {foe on the field: {"hp", "alive", "struck" (the machines its blows
-## land on, by index), "coming", "returns" ("rises" for a foe the round fells that gets back up,
-## "splits" for one whose halves step up, "" for none)}}}; the fight itself is untouched.
+## index, plus "coming" (the statuses the round lands on it, a spent entry's own cooldown no status:
+## {id: {"stacks", "name", "description", "modifier": the first grant's}}), "foes": {foe on the
+## field: {"hp", "alive", "struck" (the machines its blows land on, by index), "coming", "returns"
+## ("rises" for a foe the round fells that gets back up, "splits" for one whose halves step up, ""
+## for none)}}}; the fight itself is untouched.
 func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	var copy: Skirmish = SaveGame.clone_skirmish(self)
 	copy.previewing = true
@@ -1116,6 +1117,8 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	for r in recorded:
 		var per: Dictionary = coming.get(r[0], {})
 		var m: Effects.Modifier = r[1]
+		if m.source == "cooldown":
+			continue   # a spent entry's own cooldown is its price, no status (Ryan, 2 December: "Cooldown is not a debuff, and should not be a chip"): its entry says it, and a foe's Jam on that entry stands alone
 		var c: Dictionary = per.get(m.id, {"stacks": 0, "name": m.name, "description": m.description, "modifier": m})
 		c["stacks"] = int(c["stacks"]) + int(r[2])
 		per[m.id] = c

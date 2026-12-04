@@ -3473,6 +3473,44 @@ func test_an_offhand_rides_its_entry_as_a_rail_chip_and_wears_none_on_its_machin
 	s.free()
 
 
+## Nor in the round preview: the die dragged over a foe turns the offhand to its next form, and the
+## machine wears no chip for it there either, while what the form lays on it still comes (a shield's
+## Armoured); a spent entry's own cooldown is no chip in the preview, as it is none standing (Ryan, 2
+## December: "Cooldown is not a debuff, and should not be a chip"). One rule for both
+## (SkirmishScreen._chipless): the preview's chips kept a list of their own that named neither, so
+## the next form came as a star (Ryan, 4 December: the Macaque's star on itself as it used the shield).
+func test_the_round_preview_wears_no_chip_the_machine_will_not() -> void:
+	var shield := {"trigger": "static", "effect": "offhand", "id": "shield", "slot": "shield", "name": "Shield", "description": "Armoured 2.",
+		"riders": [{"trigger": "static", "effect": "self_status", "status": "braced", "value": 2}]}
+	var rifle := {"trigger": "static", "effect": "offhand", "id": "rifle", "slot": "rifle", "name": "Rifle", "description": "To the right for 2.",
+		"riders": [{"trigger": "static", "effect": "side_strike", "value": 2}]}
+	var gun := Face.attack(3)
+	gun.cooldown = 1
+	var u := Unit.mech(0, "Line", Vector2i.ZERO)
+	u.shield = 10
+	u.shield_max = 10
+	u.die = Die.of([gun, Face.attack(1)])
+	u.grant_passive({"id": "test_offhand", "name": "Test Offhand", "description": "", "effects": [shield, rifle]})
+	var foe := Foe.make("revenant", 300, 0)
+	var sk := Skirmish.new(1, 4)
+	sk.add_mech(u)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	sk.mechs[0].face_index = 0
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	s._round = sk.preview_round(0, foe)
+	var coming: Dictionary = s._forecast_for(0)["coming"]
+	assert_eq(str(coming.get("offhand", {}).get("name", "")), "Rifle", "the spend turns the offhand to its next form in the preview")
+	assert_false(coming.has("disabled_0"), "and the entry's cooldown is no status coming")
+	var rows: Array = s._mech_rows(0)
+	assert_false(rows.any(func(r) -> bool: return str(r[2]).contains("Rifle") or str(r[0]) == "star"), "no chip for the next form: %s" % str(rows))
+	assert_false(rows.any(func(r) -> bool: return str(r[0]) == "blank"), "nor for the cooldown")
+	assert_true(rows.any(func(r) -> bool: return str(r[0]) == SkirmishScreen.status_glyph("braced") and r.size() > 4 and str(r[4]) == "preview"), "the shield's Armoured still comes: %s" % str(rows))
+	s.free()
+
+
 ## A mark laid as every source lays one (Skirmish._lay), its line and its count closed.
 static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.Lays:
 	var lays := Skirmish.Lays.new()
