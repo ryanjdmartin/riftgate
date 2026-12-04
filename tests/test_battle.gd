@@ -2477,11 +2477,14 @@ func test_the_tide_deals_packs_by_the_band_of_the_wall_they_make_for() -> void:
 	Battlefield.sends_trial = 0
 
 
-## The tide's pushers come down onto their own stretch (Battlefield._higher): a pack the
-## rift sends to an end of the wall crosses the field high and never stands on the apron short of
-## its stretch, where it would stop and strike (Ryan, 23 November, of the walk it would otherwise
-## be: "they're skipping sections they could hit this turn to go hit something two turns away").
-func test_a_pack_bound_for_an_end_never_stops_short_along_the_wall() -> void:
+## The tide's pushers come down onto their own stretch (Battlefield._higher) and never walk along
+## the wall past a stretch they could strike (Ryan, 23 November, of the walk it would otherwise be:
+## "they're skipping sections they could hit this turn to go hit something two turns away"): a pack
+## the rift sends to an end of the wall crosses the field high, and the first hex of the wall's row
+## it touches is where its walk stops and it strikes. That is its own band's or the one beside it:
+## a stretch it reaches a turn before its own is struck (Ryan, 2 December: "If there's closer wall
+## segment(s) than its intended one, it should re-route to the one closest to its original target").
+func test_a_pack_bound_for_an_end_never_walks_along_the_wall() -> void:
 	var b := Battle.new(8)
 	b.setup([], "meadow")   # nobody to catch or block it
 	var f := b.field
@@ -2491,13 +2494,14 @@ func test_a_pack_bound_for_an_end_never_stops_short_along_the_wall() -> void:
 	while not f.on_apron(one, one.pos) and turns < 20:
 		var w: Battlefield.Walk = f.plan_walks()[one.id]
 		assert_false(w.path.is_empty(), "it walks every turn until it stands at the wall")
-		for h in w.path:
-			if f.on_apron(one, h):
-				assert_eq(f.band_of(Hex.axial_to_offset(h).x), 0, "the first apron hex it touches is in its own band (column %d)" % Hex.axial_to_offset(h).x)
+		for i in range(w.path.size()):
+			if f.on_apron(one, w.path[i]):
+				assert_eq(i, w.path.size() - 1, "the first hex of the wall's row it touches is where its walk stops (column %d)" % Hex.axial_to_offset(w.path[i]).x)
+				break
 		one.pos = w.end
 		turns += 1
 	assert_true(f.on_apron(one, one.pos), "it reaches the wall (%d turns)" % turns)
-	assert_eq(f.band_of(Hex.axial_to_offset(one.pos).x), 0, "in its own band")
+	assert_true(f.band_of(Hex.axial_to_offset(one.pos).x) <= 1, "at its own band or the one beside it")
 
 
 ## A pack the rift sends lands outside the shell, on the side it is headed (Ryan, 24 November:

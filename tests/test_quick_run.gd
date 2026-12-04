@@ -37,6 +37,24 @@ func _destroy(u: Unit, idx: int) -> void:
 	u.die.faces[idx] = d
 
 
+## The commander's powers the harness picked (the bible's section 8) come to every fight of the
+## run, each fight opening with every one up, and the run keeps them through a save; a run built
+## bare (the runner's) brings none.
+func test_the_commanders_powers_come_to_every_fight_and_survive_a_save() -> void:
+	var bare := _run()
+	assert_true(bare.start_battle(), "into the battle")
+	assert_true(bare.open_fight().powers.is_empty(), "a run built bare brings none")
+	var r := _run()
+	var picks := Commander.defaults(r.db)
+	r.powers = picks.duplicate()
+	assert_true(r.start_battle(), "into the battle")
+	var sk := r.open_fight()
+	assert_eq(sk.powers.map(func(p) -> String: return str(p["id"])), picks, "the fight brings the run's")
+	assert_true(sk.powers.all(func(p) -> bool: return int(p["ready"]) == 0), "every one up")
+	var back := SaveGame.quick_from_dict(JSON.parse_string(JSON.stringify(SaveGame.quick_to_dict(r))))
+	assert_eq(back.powers, picks, "and the run keeps them through a save")
+
+
 func test_the_draft_is_every_runnable_tier_one_and_takes_three_different() -> void:
 	var db := ContentDB.load_default()
 	var offered := QuickRun.draft_choices(db)

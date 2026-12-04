@@ -73,7 +73,8 @@ func test_one_field_in_both_places_for_the_controls() -> void:
 		var field: Rect2 = s._bg.grounds[0][0]
 		assert_eq(field, s._bg.grounds[1][0], "both layers the same field")
 		assert_true(field.position.y <= s.BACK_Y and field.end.y >= s.MECH_Y + SkirmishScreen.MECH_FOOT, "from over the back rank to under the machines' feet")
-		assert_eq(s._bg.glass.is_empty(), controls == "bottom", "glass under a console that floats on the floor, none under one below it")
+		assert_eq(s._bg.glass.has(s._console_glass()), controls == "middle", "glass under a console that floats on the floor, none under one below it")
+		assert_eq(s._bg.glass.back(), s._eye.get_rect(), "and the floating eye's own pane in both")
 		s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -93,7 +94,8 @@ func test_the_menu_moves_the_controls_mid_fight() -> void:
 	s._menu.display_changed.emit("skirmish_controls", "bottom")
 	assert_true(s.MECH_Y < middle_y, "the machines step up under the foes")
 	assert_eq(s._mech_views.size(), 3, "the squad drawn again")
-	assert_true(s._bg.glass.is_empty(), "the console off the floor")
+	assert_eq(s._bg.glass, [s._eye.get_rect()], "the console off the floor, the eye on its own pane")
+	assert_true(s._eye.position.y >= s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y and s._eye.get_rect().end.y <= s.MECH_Y, "floating between the foes and the machines")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -105,30 +107,14 @@ func test_the_controls_at_the_bottom_stand_the_machines_under_the_foes() -> void
 	s.free()
 	s = _screen("bottom")
 	assert_true(s.MECH_Y >= s.FRONT_Y + SkirmishScreen.SLOT_SIZE.y, "at the bottom the machines stand under the front rank")
-	assert_true(s.LOG_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the log under the machines")
-	assert_true(s.DIE_Y >= s.LOG_Y + SkirmishScreen.LOG_H, "the dice under the log")
-	assert_true(s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y <= s.BOTTOM_Y - 16.0, "Reroll clear of the bottom row")
-	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_LOG_GAP + SkirmishScreen.CHIP_ROOM, s.LOG_Y, "the machines' row rests on the log, room for three rows of chips between (Ryan, 2 November)")
+	assert_true(s.ROW_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the powers' row under the machines")
+	assert_true(s.DIE_Y >= s.ROW_Y + SkirmishScreen.EYE, "the dice under the powers' row")
+	assert_true(s.DIE_Y + SkirmishScreen.DIE_SIZE <= s.BOTTOM_Y - 16.0, "the dice clear of the bottom row")
+	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_POWERS_GAP + SkirmishScreen.CHIP_ROOM, s.ROW_Y, "the machines' row rests on the powers' row, room for three rows of chips between (Ryan, 2 November)")
 	var field: Rect2 = s._bg.grounds[0][0]
-	assert_true(s.LOG_Y - field.end.y <= 12.0, "the field reaches down to the log: no black over it (Ryan, 29 October)")
+	assert_true(s.ROW_Y - field.end.y <= 12.0, "the field reaches down to the powers' row: no black over it (Ryan, 29 October)")
 	s.free()
 	Settings.display["skirmish_controls"] = was
-
-
-func test_the_quick_switch_moves_the_controls() -> void:
-	# Ryan, 29 October: "a quick-switch that changes the control layout position", beside the eye.
-	var was: Variant = Settings.display.get("skirmish_controls", "middle")
-	var s := _screen("middle")
-	assert_eq(s._switch.glyph, "controls_middle", "its glyph says where they sit")
-	var middle_y := s.MECH_Y
-	s._switch_controls()
-	assert_eq(SkirmishScreen.controls(), "bottom", "a press moves them to the bottom, saved as the setting")
-	assert_true(s.MECH_Y < middle_y, "the screen laid again around the fight")
-	assert_eq(s._switch.glyph, "controls_bottom", "the new switch says so")
-	s._switch_controls()
-	assert_eq(SkirmishScreen.controls(), "middle", "and back")
-	s.free()
-	Settings.set_display("skirmish_controls", str(was))
 
 
 func test_the_squad_stands_in_fixed_hexes() -> void:
@@ -264,7 +250,10 @@ func test_the_breathe_keeps_the_feet_planted() -> void:
 
 ## Room for three rows of chips under the machines, clear of the controls in both layouts (Ryan, 2
 ## November: "there needs to be space for 2-3 rows of chips under the player units specifically
-## without bumping into the UI"), and the rows wrap at a unit's width.
+## without bumping into the UI"), and the rows wrap at a unit's width. The intent eye floats over the
+## machines' row in both, so it covers none of them (Ryan, 4 December: "the only question is if the
+## bottom eye hover is going to get in the way of the chips - I think we can be safe either way by
+## floating it in the same-ish spot regardless of the rest of the controls").
 func test_three_rows_of_chips_fit_under_the_machines() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for mode in ["middle", "bottom"]:
@@ -276,12 +265,13 @@ func test_three_rows_of_chips_fit_under_the_machines() -> void:
 		sk.add_foes([Foe.make("revenant", 30, 4)])
 		var s := SkirmishScreen.new()
 		s.setup(sk)
-		var below := (s.LOG_Y - 4.0) if mode == "bottom" else (s.BOTTOM_Y - 4.0)
+		var below := (s.ROW_Y - 4.0) if mode == "bottom" else (s.BOTTOM_Y - 4.0)
 		for v in s._mech_views:
 			# The first row stands under the drawing, at most the view's own chip row; two more under it.
 			var first: float = v.position.y + v.size.y - UnitView.STATUS_H
 			var third_end := first + 3.0 * UnitView.CHIP_H + 2.0 * UnitView.ROW_GAP
 			assert_true(third_end <= below, "%s: the third row ends at %.0f, clear of the controls at %.0f" % [mode, third_end, below])
+		assert_true(s._eye.get_rect().end.y <= s.MECH_Y, "%s: the eye over the machines' row, clear of every chip" % mode)
 		s.free()
 	Settings.display["skirmish_controls"] = was
 	var rows := UnitView.chip_rows([56.0, 56.0, 56.0, 56.0, 56.0], 176.0)

@@ -33,6 +33,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `effects.gd` the one pipeline every number is read through: base plus every live modifier
     with a scope and a source, and the passive triggers and effects the engine runs
   - `content_db.gd` loads and validates `content/*.json`, builds dice, machines and foes
+  - `commander.gd` the commander's powers: the effects the engine runs and whom each is aimed
+    at, the slots, the picks made legal and built into a fight's own records (the skirmish runs
+    them, `Skirmish.use_power`)
   - `refit.gd` the numbers pass's what-ifs, laid over a loaded ContentDB and never the files
     (the runners' `--refit`, the game's `RIFTGATE_REFIT`)
   - `policy.gd` a player for the headless skirmish: a ladder of skill (random, blind, greedy,
@@ -52,15 +55,16 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     the quick campaign to `user://quick_run.json`, the profile to `user://profile.json`
 - `content/`: game data. `vocabulary.json` (every mechanic term; `codex` is the rule as the
   player reads it), `factions.json`, `foes.json`, `chassis.json`, `components.json`,
-  `modules.json`, `loot.json` (the field's caches), `templates.json` (the words the game composes
+  `modules.json`, `loot.json` (the field's caches), `commander.json` (the commander's powers and
+  how many a squad brings), `templates.json` (the words the game composes
   from a piece's numbers: the die's readout and the codex's rows, a component's own rules, the
   compact line, the hold's lines in a fight, a foe move's words; a brace a value the game fills,
   read by `sim/templates.gd`, edited on the hangar's Text tab). Placeholder numbers. `reserved_names.json`
   is every machine name in BattleTech, Heavy Gear, Warhammer 40k and Halo: a chassis nickname
   or id on it fails the validator unless the entry records the clash under `design.name_clash`.
 - `game/`: scenes and presentation.
-  - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (who deploys, each
-    machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
+  - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (the commander's powers,
+    who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
     FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
     shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign.
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
@@ -436,13 +440,13 @@ python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain
 # minutes, the greedy's two in about eighteen), then compare: every fight's log the same and every
 # fight's event count the same means nothing the engine or the bot plays moved; records that part
 # at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
-# read one fight whole on both trees (--fight) and strip the keys you cut; a log that differs names
+# read one fight whole on both trees (--fight) and strip the keys you cut or added; a log that differs names
 # the fights where the play moved, to be read and named in docs/measurements.md.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
 python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy
 godot --headless --path . -s tools/behaviour_trace.gd -- --out build/fight --fight "<id from a .log's ### line>"   # one fight whole
-python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the cut keys accounted for
+python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the keys cut or added, accounted for
 ```
 
 ### Screenshots
@@ -460,11 +464,15 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
-# feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal.
+# feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
+# (RIFTGATE_POWERS=lock_in,feint: a die locked in, the ranks traded and both slots dark), poweraim (a
+# power in hand), powerfoe (RIFTGATE_POWERS=paint_target: one aimed at a Sprite in hand), powerwait
+# (RIFTGATE_POWERS=decoy: a Decoy waiting on its Frame), powerpick (RIFTGATE_POWERS=direct_order: its
+# chooser), powerread.
 # Battle poses: select, route, hold, boss, ground, plan_play, execute, endask, inspect, hunter,
 # hunted, draft, carry, north, queue, attack, predict, caught, flyer, caches, cachesflat, zoom,
-# zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, onprops, logfull,
-# engage, contact, bosscontact, menu, settings, trials, tune.
+# zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, wallpack, bosstap, cachetap,
+# onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
@@ -493,6 +501,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_TEAM=badger,clydesdale,kite,baboon   the team (the standalone skirmish and battle screens); in a skirmish an id may carry its branch picks, macaque@duelist+duelist
 #   RIFTGATE_FOES=warrior,goblin:3,cleric         the skirmish's foes by id and count, heroes included
 #   RIFTGATE_BOSS=1                               adds the faction's boss to the skirmish
+#   RIFTGATE_POWERS=recalibrate,retask            the commander's powers a scene run alone brings (skirmish, battle, quick campaign), none for none; content's first two by default
 #   RIFTGATE_COLUMNS=4                            the width of the skirmish's formation
 #   RIFTGATE_TERRAIN=<ground>                     dresses the skirmish's field for that ground
 #   RIFTGATE_PAINT=badger:ff8800/223344,kite:ffffff   repaints machines in the skirmish (primary/secondary)

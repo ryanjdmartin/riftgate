@@ -154,12 +154,11 @@ func _show_page(page: String) -> void:
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
 		"trials":
 			# A debug build's dials for what is tried in person, the game's own until one is
-			# picked: the graded tide, the packs a mouth sends, the wall strike, the pack bonus
-			# and the field's depth for the tide, and when Phased lands (each read as the next
-			# battle starts), under two sets that lay the tide's at once or the page back as
-			# built. A dial leaves this page with its question; one that can be settled in talk
-			# is a runner's what-if and never a row here (Settings has the page's cut of 24
-			# November).
+			# picked: the packs a mouth sends, the wall strike, the pack bonus and the field's depth
+			# for the tide, and when Phased lands, each read as the next battle starts, under a set
+			# that lays the page back as built. A dial leaves this page with its question; one that
+			# can be settled in talk is a runner's what-if and never a row here (Settings has the
+			# page's cut of 24 November).
 			_title("TRIALS")
 			# The dials stand in a scroller, as the keywords do, so a glass of any height holds
 			# them (14 November: at twelve rows the page had outgrown the 1280 glass, and the

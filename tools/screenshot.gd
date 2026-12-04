@@ -146,6 +146,52 @@ func _apply_pose() -> void:
 		"dieview":
 			# A die's double-tap (23 November): the whole die at its live numbers, the one showing marked.
 			s._open_die_view(0)
+		"powers":
+			# The commander's powers used (3 December; RIFTGATE_POWERS picks them, lock_in,feint for
+			# a die locked in and the ranks traded): the first on the first die, the second on the
+			# second, each slot dark with its rounds left; one aimed at a Sprite on the first it may
+			# land on, a Decoy turning it on its first Frame, one over the whole field on any Sprite.
+			for k in range(s.sk.powers.size()):
+				var i := k if k < s.sk.mechs.size() else 0
+				var foes: Array = []
+				for foe in s.sk.field_foes():
+					if s.sk.power_aims_foe(k, foe):
+						foes.append(foe)
+				if not foes.is_empty():
+					var frames: Array = s.sk.lure_frames(k, foes[0])
+					s.use_power(k, int(frames[0]) if Commander.target_of(s.sk.powers[k]) == "lure" else -1, foes[0])
+				elif s.sk.power_aims(k, i):
+					var asks := s.sk.power_choices(k, i)
+					s.use_power(k, i, asks[0] if not asks.is_empty() else null)
+				elif s.sk.can_use_power(k):
+					s.use_power(k, -1)
+		"poweraim":
+			# A power in hand over the second die (3 December): its slot lit, the dice it may land on
+			# bracketed, the aim locked on the die under the finger.
+			s._on_power_drag_started(0)
+			s._on_power_drag_moved(s._dice[1].get_global_rect().get_center())
+		"powerpick":
+			# A power that asks, let go on the first die (RIFTGATE_POWERS=direct_order): its chooser
+			# of the die's components open over the tray.
+			s._on_power_drag_started(0)
+			s._on_power_drag_ended(s._dice[0].get_global_rect().get_center())
+		"powerfoe", "powerwait":
+			# A power aimed at a Sprite in hand over the first it may land on (RIFTGATE_POWERS=paint_target
+			# or decoy): the Sprites it may land on lit, the aim locked on the one under the finger; or
+			# ("powerwait", RIFTGATE_POWERS=decoy) let go there, the aim pinned on it and the Frames the
+			# Decoy may turn it on lit, waiting on a tap.
+			s._on_power_drag_started(0)
+			var lit := s._power_foes()
+			if not lit.is_empty():
+				var fv := s._foe_view_for(lit[0])
+				var at := fv.get_global_transform() * fv.drawing_rect().get_center()
+				if _pose == "powerwait":
+					s._on_power_drag_ended(at)
+				else:
+					s._on_power_drag_moved(at)
+		"powerread":
+			# A tap on the first power's slot: its readout over the row.
+			s._on_power_tapped(0)
 		"aim", "aimfree":
 			# A die in hand (22 November): the die stays in its tray, the crosshair on the first
 			# foe ("aim", locked, the die reading what it deals there) or in the open sky
@@ -375,7 +421,7 @@ func _apply_pose() -> void:
 				ms.unit.shield = mini(ms.unit.shield, 10)
 			s._end_turn_now()
 		"rounds", "logfull":
-			# A few rounds of events; logfull then opens the log full screen.
+			# A few rounds of events; logfull then opens the whole log, as LOG does.
 			for k in range(3):
 				s._use_die(0, s.sk.front[0])
 				s._end_turn_now()
@@ -719,6 +765,29 @@ func _apply_battle_pose() -> void:
 			var fsq: Unit = b.field.packs()[0]
 			s._map.scroll_to_unit(fsq)
 			s._on_hex_tapped(fsq.pos)
+		"wallpack":
+			# A pack set beside the wall, striking it from where it stands: its pips over its
+			# picture and the warning over them (4 December); the map looks at it.
+			var wsq: Unit = b.field.packs()[0]
+			for hh in b.field.apron_hexes().keys():
+				if b.field.can_stand(wsq, hh) and BattleMap.is_land_terrain(b.field.map.terrain_of(hh)):
+					wsq.pos = hh
+					break
+			s._refresh()
+			s._map.scroll_to_unit(wsq)
+		"bosstap":
+			# The boss tapped with nothing in hand: its readout, and no hex marked as its target
+			# (Ryan, 4 December: "Tapping the boss shows an attack hex").
+			s._on_hex_tapped(b.boss.pos)
+			s._map.scroll_to_unit(b.boss)
+		"cachetap":
+			# The first cache nothing stands on, tapped with nothing in hand: its readout, its chest
+			# in the hex at the readout's right (4 December: "The hex preview in the info panel can
+			# be much bigger").
+			for c in b.field.caches:
+				if b.field.unit_at(c["pos"]) == null:
+					s._on_hex_tapped(c["pos"])
+					break
 		"onprops":
 			# The first machine set down on the nearest hex with props (ruins, city, rough):
 			# the props there hide under it.

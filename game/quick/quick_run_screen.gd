@@ -44,6 +44,7 @@ func _ready() -> void:
 	Hud.oversample(get_window())
 	if run == null:
 		run = QuickRun.new(1 + randi() % 99999)
+		run.powers = Commander.picks_from(OS.get_environment("RIFTGATE_POWERS"))   # a scene run alone: content's first, or RIFTGATE_POWERS
 	_build()
 	if run.state == QuickRun.BATTLE and run.current != null:
 		_enter_fight(run.current)   # a fight resumed from the save

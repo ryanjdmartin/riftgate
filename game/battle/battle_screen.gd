@@ -208,12 +208,14 @@ func _start_music() -> void:
 ## Standalone default, used when the scene runs on its own (screenshots, quick checks).
 ## RIFTGATE_TEAM=badger,clydesdale,kite,baboon overrides the team; RIFTGATE_FACTION picks
 ## the enemy; RIFTGATE_MAP_KIND=gorge picks the map's shape (BattleMap.KINDS; none draws one by
-## the seed) and RIFTGATE_SEED=<n> the battle's seed (7).
+## the seed) and RIFTGATE_SEED=<n> the battle's seed (7); RIFTGATE_POWERS=recalibrate,retask the
+## commander's powers ("none" for none; content's first by default).
 static func _default_battle() -> Battle:
 	Settings.field_trial()   # RIFTGATE_FIELD_DEPTH and RIFTGATE_OPENING, for a shot or a scene run alone
 	var db := ContentDB.load_default()
 	var seed_env := OS.get_environment("RIFTGATE_SEED")
 	var b := Battle.new(int(seed_env) if seed_env.is_valid_int() else 7)
+	b.powers = Commander.picks_from(OS.get_environment("RIFTGATE_POWERS"), db)
 	var team: Array = []
 	var ids: Array = db.default_team()
 	var env := OS.get_environment("RIFTGATE_TEAM")
@@ -841,26 +843,31 @@ func _refuse() -> void:
 
 
 func _on_unit_held(u: Unit) -> void:
-	_show_details(_with_hex(mech_lines(u) if u.is_player() else pack_lines(u), u.pos))
+	_show_details(_with_model(mech_lines(u), u) if u.is_player() else pack_lines(u))   # a pack's picture is its formation
 
 
-## The hex the readout is about, drawn small at its title (Ryan, 2 December: "could we put an
+## The hex the readout is about, drawn at the readout's right (Ryan, 2 December: "could we put an
 ## image of the selected hex, small, an approximation or generic representation even, in the info
-## panel?"): its ground in the map's colour for it, and what stands on it, a machine's or a pack's
-## picture (a wreck's dimmed) or a cache's chest (EntryReadout, `hex`).
+## panel?"; 4 December: "can be much bigger"): its ground in the map's colour for it, and what
+## stands on it: a wreck's machine dimmed, or a cache's token with its tier's chest over it, as the
+## map stands them ("For caches, can we show either the exact model/sprite on the hex as it looks on
+## the map?"; EntryReadout, `hex`). A machine's picture is its model (_with_model) and a pack's its
+## formation (pack_lines); either on a hex stands where the machines draw flat.
 func hex_picture(h: Vector2i) -> Dictionary:
 	var f := battle.field
 	var t := int(f.map.terrain.get(h, BattleMap.Terrain.PLAIN))
 	var out := {"ground": BattleMapView.TERRAIN.get(t, Palette.BG), "picture": null, "dim": false, "chest": 0}
 	var u := f.unit_at(h)
 	var wreck := f.wreck_at(h)
+	var cache := f.cache_at(h)
 	if u != null:
 		out["picture"] = _map.portrait_of(u) if u.is_player() else BattleMapView.foe_picture(u)
 	elif wreck != null:
 		out["picture"] = _map.portrait_of(wreck)
 		out["dim"] = true
-	elif not f.cache_at(h).is_empty():
-		out["chest"] = int(f.cache_at(h).get("tier", 1))
+	elif not cache.is_empty():
+		out["picture"] = Sprites.map_cache(Battlefield.cache_kind(cache))
+		out["chest"] = int(cache.get("tier", 1))
 	return out
 
 
@@ -869,6 +876,21 @@ func _with_hex(lines: Array, h: Vector2i) -> Array:
 	for l in lines:
 		if str(l.get("style", "")) == "title":
 			l["hex"] = hex_picture(h)
+			break
+	return lines
+
+
+## A machine's readout lines with its model on their title, turning as the codex's turns (Ryan,
+## 4 December: "For Frames, instead of the hex with them on it, can we show the rotating model from
+## the codex?"; EntryReadout, `model`); its hex where the machines draw flat (MechView3D.look_setting).
+func _with_model(lines: Array, u: Unit) -> Array:
+	if MechView3D.look_setting().is_empty() or not MechView3D.has_model(u.chassis_id):
+		return _with_hex(lines, u.pos)
+	var db := ContentDB.load_default()
+	for l in lines:
+		if str(l.get("style", "")) == "title":
+			l["model"] = {"key": "%d|%s" % [u.id, u.chassis_id], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
+				"paint": u.paint, "plan": MechView3D.plan_for(u, db)}
 			break
 	return lines
 
@@ -890,62 +912,62 @@ func mech_lines(u: Unit) -> Array:
 	return out
 
 
-## A pack's readout the same way: its name, its foe and strength and its move, then
-## what it is doing. The boss's: its name as the boss, its size (its own in content, apart from
-## its being the boss, 15 October), and its holding the rift; what fights beside it is its
-## formation's, a double-tap (Ryan, 1 December).
+## A pack's readout (Ryan, 4 December: "NAME . threat_pips / move: 2 / Wall damage: 15 / Target:
+## Wall / Estimated time to target: 3 turns. And then to the right, we can show a preview of the
+## formation, using the map sprites"): its name with its threat's pips beside it, its move, what it
+## strikes the wall for while the wall is its target, its target, and when it gets there; its
+## formation at the right in the map's tokens, so no line names its members (23 November: no count
+## either) and none its size ("Omit Massive from the boss, its redundant - as is Massive on a
+## formation"). The boss's: its name as the boss with its pips, its holding the rift, and its
+## formation.
 func pack_lines(u: Unit) -> Array:
-	var db := ContentDB.load_default()
-	if not u.is_boss:
-		# A composition's members in order, the lead first (30 October); a one-type pack is one.
-		var parts: Array = []
-		for m in u.member_list():
-			if not parts.is_empty():
-				parts.append("·")
-			parts.append(str(db.foes.get(str(m[0]), {}).get("name", str(m[0]))))   # no count (Ryan, 23 November: "Packs on the map don't need their count numbers"): its formation, a double-tap, shows them
-		parts.append_array(["·", Templates.say("map.move", {"n": u.movespeed})])
-		if u.traits.has("winged"):
-			parts.append_array(["·", Templates.say("map.winged")])   # it crosses water and crags as a flyer does
-		var lines: Array = [_title(u.display_name), _squad_line(u), _words(parts), _behaviour_line(u)]
-		var w: Battlefield.Walk = _map.walks.get(u.id, null) if _map != null else null
-		var when := _way_line(u, w)
-		if not when.is_empty():
-			lines.append(when)
+	var title := _title(u.display_name, Templates.say("map.boss") if u.is_boss else "")
+	title["pips"] = u.squad   # clamped once, as content loads it
+	title["elite"] = u.is_elite()   # an elite's one chevron of its own (Hud.threat_pips)
+	title["formation"] = FormationBox.cells_of(u, battle.columns)
+	var lines: Array = [title]
+	if u.is_boss:
+		lines.append(_behaviour_line(u))
 		return lines
-	var out: Array = [_title(u.display_name, Templates.say("map.boss")), _squad_line(u)]
-	var stats: Array[String] = []
-	if db.is_massive(BattleMapView.foe_sprite_id(u)):
-		stats.append(Templates.say("map.massive"))
-	if not stats.is_empty():
-		out.append(_words(stats))
-	out.append(_behaviour_line(u))
-	return out
+	# A winged pack crosses water and crags as a flyer does: its move says so.
+	lines.append(_readout(Templates.say("map.move_winged" if u.traits.has("winged") else "map.move", {"n": u.movespeed})))
+	var w: Battlefield.Walk = _map.walks.get(u.id, null) if _map != null else null
+	if bound_for_wall(u, w):
+		# What leaving it alone costs: its strike at the wall, by its threat rating and what a fight
+		# has left of it (Battlefield.strike_of; Ryan, 10 November).
+		lines.append(_readout(Templates.say("map.wall_damage", {"n": Battlefield.strike_of(u)})))
+		lines.append(_readout(Templates.say("map.target_wall")))
+	else:
+		lines.append(_behaviour_line(u))
+	var when := _way_line(u, w)
+	if not when.is_empty():
+		lines.append(when)
+	return lines
 
 
-## A pack's threat rating, the first line after its name (the long wall brief 3.7): the machines
-## it is intended for, as a readout says it (Ryan, 1 December: "Threat Level: 3").
-static func _squad_line(u: Unit) -> Dictionary:
-	return _readout(Templates.say("map.threat", {"n": u.squad}))   # clamped once, as content loads it
+## Whether a pack's target is the wall: a pusher's always, and a hunter's while it has no machine
+## to come for and walks for the wall as a pusher does (docs/rules.md, Hunters); its walk `w`.
+static func bound_for_wall(u: Unit, w: Battlefield.Walk) -> bool:
+	if u.is_boss:
+		return false
+	if u.behaviour != "hunt":
+		return true
+	return u.prey == 0 and w != null and w.prey == 0 and (w.strikes or not w.route.is_empty())
 
 
-## What a pack is doing (the two behaviours, bible section 5): its target, the label in bold as
-## a chip's name is; the boss's seal.
+## What a hunter is doing (the two behaviours, bible section 5): its prey, the label in bold as a
+## chip's name is, its aim beside it; the boss's seal. A pack bound for the wall says so in
+## pack_lines.
 func _behaviour_line(u: Unit) -> Dictionary:
 	if u.is_boss:
 		if u.sealed:
 			return _readout(Templates.say("map.sealed"))
 		return _readout(Templates.say("map.holds"))
-	match u.behaviour:
-		"hunt":
-			var prey := battle.field.unit_by_id(u.prey)
-			# Its aim beside its prey, the skirmish aim's measure (Ryan, 28 November: "Strongest and
-			# weakest don't really convey healthiness"): the sturdiest and the flimsiest by Shield and Hull.
-			var caveat := Templates.say("hunt." + u.hunts) if Templates.has("hunt." + u.hunts) else u.hunts
-			return _readout(Templates.say("map.target_prey", {"prey": prey.display_name, "aim": caveat}) if prey != null else Templates.say("map.target_none", {"aim": caveat}))
-		_:
-			# What leaving it alone costs: its strike at the wall, by its threat rating and what a
-			# fight has left of it (Battlefield.strike_of; Ryan, 10 November).
-			return _readout(Templates.say("map.target_gate", {"n": Battlefield.strike_of(u)}))
+	var prey := battle.field.unit_by_id(u.prey)
+	# Its aim beside its prey, the skirmish aim's measure (Ryan, 28 November: "Strongest and
+	# weakest don't really convey healthiness"): the sturdiest and the flimsiest by Shield and Hull.
+	var caveat := Templates.say("hunt." + u.hunts) if Templates.has("hunt." + u.hunts) else u.hunts
+	return _readout(Templates.say("map.target_prey", {"prey": prey.display_name, "aim": caveat}) if prey != null else Templates.say("map.target_none", {"aim": caveat}))
 
 
 ## When a pack gets where its whole way goes, as the field stands (the map draws the way, its
@@ -993,10 +1015,12 @@ static func _said(head: String, rest: String) -> Dictionary:
 
 ## The ground's readout (Ryan, 21 September: a tap asks what the ground is): its name (a wall
 ## by what it is, Ryan, 29 October: crags, mesas, towers or cliffs; `word`, the map's ground_id),
-## then a line for each word the crossing table gives it, read from the table so it never
-## disagrees with the rule (Ryan, 28 October: a step a hex, water waded at two, walls the
-## flyer's), the ways under each by their shown names and the packs beside them, a winged pack
-## named apart where its crossing differs.
+## then a line for each crossing the table gives it, read from the table so it never disagrees
+## with the rule (Ryan, 28 October: a step a hex, water waded at two, walls the flyer's), said by
+## what a hex costs in plain words (4 December: "The whole cross/wade/wall in the info panel is
+## silly. That can be cleaned up and simplified with more standard words"), the ways under each
+## by their shown names and the packs beside them, a winged pack named apart where its crossing
+## differs.
 static func ground_lines(t: int, word: String = "") -> Array:
 	var db := ContentDB.load_default()
 	var id := word
@@ -1004,7 +1028,7 @@ static func ground_lines(t: int, word: String = "") -> Array:
 		id = str(BattleMap.WALL_LOOKS[0]) if t == BattleMap.Terrain.MOUNTAIN else str(BattleMap.TERRAIN_NAMES.get(t, "plain"))
 	var out: Array = [_title(db.term_name(id), Templates.say("map.ground"))]
 	# One line a crossing, the Frames' ways and the packs' together (Ryan, 1 December: "Just unify
-	# into one for both packs and frames"), in the table's order: wade, cross, wall.
+	# into one for both packs and frames"), the cheapest first: a step, a wade, a wall.
 	var by_word := {"wade": [], "cross": [], "wall": []}
 	for pair in BattleMap.ground_ways(t):
 		var names: Array = by_word[str(pair[0])]
@@ -1018,10 +1042,11 @@ static func ground_lines(t: int, word: String = "") -> Array:
 	(by_word[packs] as Array).append(Templates.say("map.packs"))
 	if winged != packs:
 		(by_word[winged] as Array).append(Templates.say("map.winged_packs"))
-	var said := {"wade": "map.ground_wade", "cross": "map.ground_cross", "wall": "map.ground_wall"}   # each id written out, as the template test reads the code
-	for crossing in ["wade", "cross", "wall"]:
+	var cost := {"cross": BattleMap.STEP, "wade": BattleMap.WADE}   # what a hex of it takes of a move
+	for crossing in ["cross", "wade", "wall"]:
 		if not (by_word[crossing] as Array).is_empty():
-			out.append(_readout(Templates.say(str(said[crossing]), {"ways": ", ".join(PackedStringArray(by_word[crossing]))})))
+			var ways := ", ".join(PackedStringArray(by_word[crossing]))
+			out.append(_readout(Templates.say("map.ground_wall", {"ways": ways}) if crossing == "wall" else Templates.say("map.ground_cost", {"n": cost[crossing], "ways": ways})))
 	return out
 
 
