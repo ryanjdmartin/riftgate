@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1712 tests, 419,886 checks, green on 4.8-beta4 (4 December, main and the text pass over
-  every shown text, rule 24's sentence a line in). Read the checks' count,
+- Tests: 1713 tests, 420,189 checks, green on 4.8-beta4 (4 December, main with the text pass and
+  the walkers' spider steps, the Macaque's takeoff and the Cassowary's set-off in). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
   every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
   times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
@@ -261,8 +261,15 @@ play line in the to-do's Ryan list.
   corner, one its limb cannot keep there stepping on. Where a leg's hip rolls to keep its foot
   planted, its ankle turns the foot back flat (`MechRig._end_kept`, on his note of the same day),
   and a limb's root swings to a new turn, never thrown across (`SQUARE_SWAY`); the Ammit walks at
-  move 3 on his offer ("considering it's a carry piece"). That and the Whip Scorpion's, the
-  Funnel-web's and the Ammit's new gaits wait on his read (the to-do). The Macaque dashes low on
+  move 3 on his offer ("considering it's a carry piece"). On his notes of 4 December (the spiders'
+  legs jittering as they turn, the Polar Bear's corners sliding, the Cassowary hopping as it sets
+  off straight) the root's turn that holds a planted foot is solved exactly, a foot steps before
+  its limb lets it slide and a short step is held in the body's axes (`bb201bf`: the spiders'
+  steps halved, the Polar Bear's corner slide 58 to 17), and a run, a gait with a flight and no
+  gait to start in (the Cassowary's lope), never steps slower than three quarters of its cadence,
+  its stride shortening with its speed as it sets off and as it stops (`MechRig.RUN_CADENCE`).
+  Those and the Whip Scorpion's, the Funnel-web's and the Ammit's new gaits wait on his read (the
+  to-do). The Macaque dashes low on
   its boosters' plumes since 2 December, on his notes (the bible's Macaque row), its walk passed
   on the hangar on 3 December and its move a step up then for its pace, and off the field its
   armaments stay stowed (3 December).
@@ -271,7 +278,10 @@ play line in the to-do's Ryan list.
   travel from standing and to the travel left (the map's drivers tell the rig it), and a turn
   option it steps round in on the spot (lowforge's `gait(takeoff=, landing=, turn=)`,
   `RIFTGATE_MOVE_DEBUG=stop`); the Macaque's are the first, and such a gait plants its feet by its
-  own strides, so the walkers' planting and squaring leave it be (`MechRig._plants_feet`).
+  own strides, so the walkers' planting and squaring leave it be (`MechRig._plants_feet`). Its
+  takeoff is one step since 4 December, on his "two little rushed steps ... the rear foot flicks
+  back" (the left knee driving into the dash, the right pushing off last and trailing), its keys
+  spaced by its time from rest (`_mq_stride`'s pace); its landing he passed ("landing is good").
   A sidecar may name the parts a status its machine lays leaves from (`emitters`, `MechRig.emit`):
   the Echidna's next spine bead flares as each needle goes in and its bolt leaves the whole bristle, in a spend and in the enemy's turn
   (`RIFTGATE_NEEDLE_DEBUG=1`), in electric blue, the beads glowing at rest; the needle is drawn
