@@ -1296,9 +1296,9 @@ func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
 class _Stood extends MechRig:
 	var stood := {}
 
-	func _square_roll(trio: Array, target: Vector3, side: int) -> Vector3:
+	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Array = []) -> Vector3:
 		stood[trio[2]] = _in_model(joints[trio[2]]).basis
-		return super(trio, target, side)
+		return super(trio, target, side, near, sole)
 
 
 func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
