@@ -130,7 +130,7 @@ func test_the_codex_a_save_and_the_harness_keep_the_picks() -> void:
 	var db := _db(1)
 	var u := db.make_mech("test_frame", 1, Vector2i.ZERO, null, [], ["spark", "guard"])
 	var rules: Array = db.codex_for_unit(u)["face_rules"][0]
-	assert_true(rules.has("Spark I: Spark one.") and rules.has("Guard I: Guard one."), "each step on its locked piece's row: %s" % str(rules))
+	assert_true(rules.has(["SPARK I", "Spark one."]) and rules.has(["GUARD I", "Guard one."]), "each step on its locked piece's row, its name apart: %s" % str(rules))
 	assert_true((db.codex_for_unit(u)["face_rules"][1] as Array).is_empty(), "none on the gun's")
 	var back := SaveGame._unit_from(SaveGame._unit_dict(u))
 	assert_eq(Array(back.branches), ["spark", "guard"], "a save keeps its picks")
@@ -223,14 +223,11 @@ func test_a_step_may_tweak_the_passive_and_a_locked_piece_at_once() -> void:
 	assert_eq(int(Effects.zap_of(u, u.die.faces[1])["damage"]), 3, "the passive's slot takes the step's number")
 	assert_true(Effects.self_grants(u, u.die.faces[0]).any(func(g: Dictionary) -> bool: return g["status"] == "ward"), "and the lure lays its Ward")
 	var codex := db.codex_for_unit(u)
-	assert_true((codex["passive_rows"] as Array).any(func(r: Array) -> bool: return str(r[0]) == "GUARD I: Guard one."), "its line under the passive: %s" % str(codex["passive_rows"]))
 	for rules in codex["face_rules"]:
-		assert_false((rules as Array).has("Guard I: Guard one."), "and on no piece's row")
-	# The passive first, its name apart to stand on a line of its own over its lines (Ryan, 4
-	# December: "the passive name should be on its own line with the text under it, not beside");
-	# the step under it, its name before its line.
-	assert_eq((codex["passive_rows"] as Array)[0], ["Plain.", "chassis", "TEST PASSIVE"], "the passive's row carries its name apart")
-	assert_eq(str((codex["passive_rows"] as Array)[1][0]), "GUARD I: Guard one.", "the step under it, its name before its line")
+		assert_false((rules as Array).has(["GUARD I", "Guard one."]), "and on no piece's row")
+	# The passive first, then the step under it, each its name apart to stand on a line of its own
+	# over its lines (Ryan, 4 December: "titles always on their own line").
+	assert_eq(codex["passive_rows"], [["TEST PASSIVE", "Plain."], ["GUARD I", "Guard one."]], "its line under the passive: %s" % str(codex["passive_rows"]))
 
 
 ## The die shows a piece's upgrades (Ryan, 19 November: "I agree on the chevron"): a chevron for

@@ -352,8 +352,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   passive, a step, a module's rule and a term's entry as the codex does (`dd8cb9a`), and
   `readouts.json` carries the codex's look, rebuilt on the tree 403 was published from
   (`claude/sweet-meitner-9lux95`); every other file is as 404 left it. The branch's page has
-  moved on since: a machine's passive under its name, which stands on a line of its own, as the
-  game now prints it, waits for the next publish. Before those, 398
+  moved on since: every title on a line of its own over its text (a passive's name, a step's
+  direction and numeral, a module's name), as the game now prints it, waits for the next publish. Before those, 398
   (2 December): the Mole's rig with its two deaths and the hangar's
   `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
   its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,

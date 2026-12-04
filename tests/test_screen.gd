@@ -974,10 +974,23 @@ func test_a_split_weapon_reads_its_blow_down_and_its_strikes_up() -> void:
 	s.free()
 
 
+## An active effect as the codex lists it: its name and where it comes from, a line of their own in
+## bold, then what it does a line an effect (Ryan, 4 December: "titles always on their own line").
+func test_an_active_effect_stands_under_its_title() -> void:
+	var lines := CodexBox.effect_lines([{"name": "TEST MODULE", "text": "Hull +8.\nHull Damaged: Gain 2 Shield.", "kind": "module", "note": "MODULE"}])
+	var texts: Array[String] = []
+	for l in lines:
+		texts.append(str(l["text"]))
+	assert_eq(texts, ["ACTIVE EFFECTS", "TEST MODULE (MODULE)", "Hull +8.", "Hull Damaged: Gain 2 Shield."], "the caption, the title, then its lines: %s" % str(texts))
+	assert_true(bool((lines[1]["parts"] as Array)[0].get("bold", false)), "the title in bold")
+	assert_false((lines[2]["parts"] as Array).any(func(p: Dictionary) -> bool: return bool(p.get("bold", false))), "its lines with no head of their own")
+
+
 ## The codex's row for a component (Ryan, 26 October): its name with its tags beside it, then
 ## the hold's lines joined into three, its attributes, its keywords and its own rules, at the
-## component's own numbers whatever moves them in the fight; a line with nothing to say is left
-## out. The plate lays the die out a row a component, one column.
+## component's own numbers whatever moves them in the fight, then its passive and its steps, each
+## under its name; a line with nothing to say is left out. The plate lays the die out a row a
+## component, one column.
 func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	var db := ContentDB.load_default()
 	var gun := Face.attack(3, Face.Reach.INDIRECT, [Face.Keyword.CLEAVE, Face.Keyword.ABLATE, Face.Keyword.RAPID], 3)
@@ -986,12 +999,13 @@ func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	gun.strikes = 2
 	gun.component = str(db.components.keys()[0])
 	gun.tags.append_array(["beam", "flame"])
-	var lines := EntryReadout.codex_lines(gun, db, ["Test: a passive's line."])
+	var lines := EntryReadout.codex_lines(gun, db, [["TEST", "A passive's line."]])
 	var texts: Array[String] = []
 	for l in lines:
 		texts.append(str(l["text"]))
-	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "Test: a passive's line."],
-		"its name, its attributes, its keywords, its rules: %s" % str(texts))
+	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
+		"its name, its attributes, its keywords, then its passive's name on a line of its own over its line (Ryan, 4 December: \"titles always on their own line\"): %s" % str(texts))
+	assert_true(bool((lines[3]["parts"] as Array)[0].get("bold", false)), "the title in bold")
 	assert_eq([str(lines[0]["type"]), str(lines[0]["tags"])], ["Weapon", "Beam, Flame"], "its type, then its tags, beside its name")
 	var types := {}
 	var debuff := Face.attack(0, Face.Reach.INDIRECT, [Face.Keyword.SUPPRESS])

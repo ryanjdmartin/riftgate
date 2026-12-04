@@ -761,7 +761,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	items.append(["move", stat_parts(int(u.base["move"]), now["move"])])
 	# The die as built: the codex shows each component at its own numbers (26 October).
 	var faces: Array = []
-	var face_rules: Array = []   # each entry's component passive, its lines on the component's row
+	var face_rules: Array = []   # each entry's [NAME, text] pairs, its passive and its steps, on the component's row
 	if u.die != null:
 		for f in u.die.faces:
 			faces.append(Effects.upgraded_face(u, f))   # at its own numbers, as its steps make it (the Aile Blitzer)
@@ -770,7 +770,8 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	# else the machine carries between fights (a module, a battle's reward, a status the battle
 	# keeps) is an active effect, listed under them (Ryan, 26 October: "non-chip effects granted
 	# not as part of the passive, such as modules, auras, battle effects from fracture rewards").
-	# Each row says where it comes from, and the codex colours it by that.
+	# Each is its name and its text, the name a line of its own (Ryan, 4 December: "titles always
+	# on their own line").
 	var rows: Array = []
 	var stepped: Array = []   # the steps on the passive, listed after it in the order taken
 	var effects: Array = []
@@ -783,21 +784,21 @@ func codex_for_unit(u: Unit) -> Dictionary:
 			continue
 		var head: String = str(d[0]).to_upper()
 		if d[2] == "chassis":
-			rows.append([str(d[1]), "chassis", head])   # its name a line of its own, its lines under it
+			rows.append([head, str(d[1])])
 		elif components.has(d[2]):
 			for i in range(faces.size()):
 				if faces[i].component == d[2]:
-					face_rules[i].append("%s: %s" % [str(d[0]), d[1]])
+					face_rules[i].append([head, str(d[1])])
 		elif d[2] == "branch" and str(d[6]).is_empty():
 			# A step on the passive, or on more than one piece (the Macaque's offhand and its Aile
 			# Booster): under the passive, after it.
-			stepped.push_front(["%s: %s" % [head, d[1]], "chassis"])   # the latest is read first: so I stands before II
+			stepped.push_front([head, str(d[1])])   # the latest is read first: so I stands before II
 		elif d[2] == "branch":
 			# An upgrade's step (the Storm Petrel's branches, 17 November): on the row of the piece
 			# it tweaks, as that piece's own passive rides there, after it, I before II.
 			for i in range(faces.size()):
 				if faces[i].component == str(d[6]):
-					(piece_steps[i] as Array).push_front("%s: %s" % [str(d[0]), d[1]])
+					(piece_steps[i] as Array).push_front([head, str(d[1])])
 		elif d[2] == "module":
 			effects.append({"name": head, "text": str(d[1]), "kind": "module", "note": "MODULE"})
 		elif d[2] == "tier":
@@ -833,7 +834,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 		# plate; the gauges say how it is doing): maxima with their rates beside them.
 		"stat_items": items,
 		"actions": "",
-		"passive_rows": rows,   # the chassis's own: its passive [text, "chassis", NAME], a step on it ["NAME I: line", "chassis"]
+		"passive_rows": rows,   # [NAME, text]: the chassis's passive, then each step on it
 		"effects": effects,     # {name, text, kind ("module" | "reward"), note}: what else it carries between fights
 		"faces": faces,
 		"face_steps": faces.map(func(f: Face) -> int: return Effects.steps_on(u, f)),   # the branch's steps taken on each piece, a chevron each beside its place

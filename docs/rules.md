@@ -100,7 +100,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   it. A step on the passive takes over the effect it names in place: an effect that names a
   slot gives way to a later grant in the same slot, so the step's number or form replaces the
   passive's own rather than adding to it. The codex says each step taken on its piece's row,
-  or the passive's, its direction's name and numeral first (DEFENCE I). The Storm Petrel's are
+  or under the passive, its direction's name and numeral over it (DEFENCE I). The Storm Petrel's are
   the first, on its Hardlight Pulse: Defence, a Ward on itself and its Hardened Light held up to
   4, then Spread with a stack for each foe hit, up to 5; Striker, Chain 2 and Charged 1 on
   itself, then Chain 3 and Charged 2. The Buzzard's, a tier two's single pick: Sustain, on its
@@ -588,14 +588,16 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **The codex** (double-tap a machine or a foe) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
-  ("20 (+18▲)"); its passive;
+  ("20 (+18▲)"); its passive and the steps taken on it;
   its active effects, what else it carries between fights (a module, a battle's reward, a
   status the battle keeps), each named with its source; then its die in one column, each
   component a row (its tile, its name, its type as its icon shows it, Weapon, Shield, Vent, or
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
-  lines: its number, heat and target; its keywords; its own rules and its passive's), at the
-  component's own numbers; a foe's moves the same way, at its own numbers, its last act
-  last; then its lore and its quote.
+  lines: its number, heat and target; its keywords; its own rules; then its passive and the
+  steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
+  numbers, its last act last; then its lore and its quote. Every title stands on a line of its
+  own over the text it heads: a passive's name, a step's direction and numeral, an active
+  effect's name and source.
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.

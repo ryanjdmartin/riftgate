@@ -15,10 +15,9 @@ extends Control
 ## plate scrolls; a tap outside shuts it, and BACK, when it was opened from another plate, returns there.
 ##
 ## Entry keys (see `ContentDB.codex_for_unit` / `codex_for_foe`): title, designation,
-## subtitle, body, stat_items, passive_rows ([text, source], a name third where it heads its
-## lines on a line of its own), effects ({name,
-## text, kind, note}), faces (Array of Face), face_rules (each face's
-## component passive lines), current (index), steps (a die that steps: its chambers as a
+## subtitle, body, stat_items, passive_rows ([NAME, text] pairs: the passive, then each step on
+## it), effects ({name, text, kind, note}), faces (Array of Face), face_rules (each face's
+## [NAME, text] pairs: its passive, then each step on it), current (index), steps (a die that steps: its chambers as a
 ## cylinder above them), moves and foe (a foe's moves), flavour, sprite_id (a chassis or foe
 ## id), paint and unit (the machine, so the model can wear its fitted loadout), back (a Callable:
 ## the plate it was opened from, which BACK reopens).
@@ -225,18 +224,7 @@ func open(entry: Dictionary) -> void:
 	var rows: Array = entry.get("passive_rows", [])
 	var said: Array = []
 	for row in rows:
-		# A line an effect (the text standard), each a line of its own. The passive's name is a
-		# line of its own in bold, its lines under it (Ryan, 4 December: "the passive name should be
-		# on its own line with the text under it, not beside"); a step under it heads its first
-		# line with its name in bold, as a chip's.
-		var named := (row as Array).size() > 2 and not str(row[2]).is_empty()
-		if named:
-			said.append(EntryReadout.head_line(str(row[2]), 17, Palette.INK))
-		var lines := str(row[0]).split("\n")
-		for k in range(lines.size()):
-			if named and lines[k].strip_edges().is_empty():
-				continue   # a passive that says nothing more than its name
-			said.append(EntryReadout.prose_line(lines[k], 17, Palette.INK, k == 0 and not named))
+		said.append_array(EntryReadout.titled_lines(str(row[0]), str(row[1])))
 	_passives.set_lines(said, TEXT)
 	_passives.visible = not rows.is_empty()
 	# The active effects, each its name and where it comes from, then what it does.
@@ -288,19 +276,14 @@ func open(entry: Dictionary) -> void:
 	_fit.call_deferred()
 
 
-## The active effects as readout lines: a caption, then each its name and where it comes from in
-## bold, then what it does.
+## The active effects as readout lines: a caption, then each its name and where it comes from, a
+## line of their own in bold, then what it does.
 static func effect_lines(effects: Array) -> Array:
 	var out: Array = [{"style": "caption", "text": "ACTIVE EFFECTS", "parts": [], "place": ""}]
 	for e in effects:
-		var head := "%s (%s):" % [str(e.get("name", "")), str(e.get("note", ""))] if not str(e.get("note", "")).is_empty() else "%s:" % str(e.get("name", ""))
-		# A line an effect (the text standard): the first beside the name, each later one its own
-		# line, a grant's block drawn in beside its bar (rule 41; a module's "All Components Gain:").
-		var lines := str(e.get("text", "")).split("\n")
-		var parts: Array = [{"text": head, "trend": 0, "gain": false, "bold": true}, {"text": lines[0], "trend": 0, "gain": false}]
-		out.append({"style": "named", "text": head + " " + lines[0], "parts": parts, "place": ""})
-		for k in range(1, lines.size()):
-			out.append(EntryReadout.prose_line(lines[k], 17, Palette.INK))
+		var note := str(e.get("note", ""))
+		var head := str(e.get("name", "")) + (" (%s)" % note if not note.is_empty() else "")
+		out.append_array(EntryReadout.titled_lines(head, str(e.get("text", ""))))
 	return out
 
 
