@@ -52,12 +52,12 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1705 tests, 419,332 checks, green on 4.8-beta4 (4 December, `claude/sweet-meitner-9lux95`
-  with main merged at `a19bf57`: the walkers' feet and gaits beside the Macaque's step into the
-  dash and out of it). Read the checks' count, never the exit code alone (the runner fails a run
-  whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
-  purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
-  the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
+- Tests: 1705 tests, 419,332 checks, green on 4.8-beta4 (4 December, main with the walkers' feet
+  and gaits landed beside the Macaque's step into the dash and out of it). Read the checks' count,
+  never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
+  every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
+  times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
+  `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
@@ -368,14 +368,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 404
-  (4 December) is the last publish, from `claude/sweet-meitner-9lux95` with main merged
-  (`2a33a2a`): `motion.js`, the walkers' squaring, planting and flat feet beside the Macaque's
-  takeoff, landing and turn option, the Macaque's rig with them, and main's `designs.json` and
-  `text.json`; every other file was live already. The walkers' branch is not on main yet, so a
-  publish from main takes back its `motion.js`, its three gaits and the Ammit's move 3 until it
-  lands. A publish names the page as well (`file_path`: the service refuses supporting files
-  alone): where the page has not moved, the live page's saved file from the read, copied byte for
-  byte. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
+  (4 December) is the last publish, from main as the walkers' branch landed on it (`2a33a2a`):
+  `motion.js`, the walkers' squaring, planting and flat feet beside the Macaque's takeoff, landing
+  and turn option, the Macaque's rig with them, and main's `designs.json` and `text.json`; every
+  other file was live already. A publish names the page as well (`file_path`: the service
+  refuses supporting files alone): where the page has not moved, the live page's saved file from
+  the read, copied byte for byte. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
   checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
   is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
   file another context published is read by its path before it is replaced: a files listing does
