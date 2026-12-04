@@ -36,24 +36,21 @@ const SLOTS := [
 	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff: its chip, its mark on the die and its term in text"],
 	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff: its chip, what lays it (a keyword, an intent's rider) and its term"],
 	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its hexagon's edge and glyph, its mark and its term"],
-	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt)"],
+	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt); the Ability's colour takes them and the intent lines under INTENT ABILITY'S"],
 	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats"],
 	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, under DEATH SOLID, inside its black border"],
 ]
 
 ## The COLOURS page's sets for the chip roles, each laying the four at once; Death keeps its own
-## swatches. E is the game's (Palette's ROLE_ colours), off Ryan's pick of D (4 December: "D works the
-## best by far"): the intent toward white ("I would brighten the intent towards white, a lot"), the
-## ability a darker blue-grey ("That lets Ability use a darker grey or blue-grey (staying away from the
-## Magenta, obviously, and darker than shield.)"), the debuff the magenta between A's and D's ("Let's
-## try the magenta between A and D"), the buff a more saturated green ("Might want to try a bit more
-## of a saturated green for buff"), then the intent a little darker and the ability a little lighter
-## ("go a little darker on Intent. aand a little lighter on Ability"); F is E with the ability a plain
-## grey as light, and D his pick as it was, beside them (docs/measurements.md, 4 December).
+## swatches. E is the game's (Palette's ROLE_ colours, whose note has his words for each), off Ryan's
+## pick of D (4 December: "D works the best by far"); D is his pick as it was, beside it; and G is E
+## with D's ability, his next pick ("I actually like the ability color from D for this set"), a preset
+## while that cyan is the HUD's BLUE preset to the digit (Settings.HUD_OPTIONS), which no meaning
+## wears (docs/measurements.md, 4 December).
 const ROLE_PRESETS := {
 	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "b0b0b0"},
 	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "6b7b93", "ROLE_INTENT": "d8d8d8"},
-	"f": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "797979", "ROLE_INTENT": "d8d8d8"},
+	"g": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "d8d8d8"},
 }
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

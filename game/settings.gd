@@ -37,8 +37,8 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
-	"ability_hex": "pointy",   # ABILITY_HEXES: a debug build's trial of the Ability chip's hexagon pointy-top or flat-top (UnitView.ability_hex_look)
 	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid, inside a black border (UnitView.death_fill_look)
+	"intent_colour": "own",   # INTENT_COLOURS: a debug build's trial of the intent in its own colour or the Ability's, on its plates, its words and its lines (UnitView.intent_look)
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -60,12 +60,6 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
-## A debug build's trial of the Ability chip's hexagon (Ryan, 4 December: "Go hex for Ability
-## icons. Not sure if it should be pointy top though. Point top stands out but could cause vertical
-## spacing issues"): pointy-top, a little taller than a square chip, or flat-top, a little wider
-## (UnitView.ability_hex_look); RIFTGATE_ABILITY_HEX=<one> forces one for a run.
-const ABILITY_HEXES := ["pointy", "flat"]
-const ABILITY_HEX_LABELS := {"pointy": "POINTY", "flat": "FLAT"}
 ## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
 ## pure red. Still not sure on filled or not, but it filled, it wants a border, I guess in black. If
 ## filled it also probably wants to be a little darker, even"): edged as every coming chip, or a solid
@@ -73,6 +67,13 @@ const ABILITY_HEX_LABELS := {"pointy": "POINTY", "flat": "FLAT"}
 ## RIFTGATE_DEATH_FILL=<one> forces one for a run.
 const DEATH_FILLS := ["edged", "solid"]
 const DEATH_FILL_LABELS := {"edged": "EDGED", "solid": "SOLID"}
+## A debug build's trial of the intent in the Ability's colour (Ryan, 4 December: "I wonder about
+## just making the intent the same colour. You'll need to render the intent lines as well, though -
+## that's actually the important part"): its own, the near-white on its plates and words and the
+## enemy's violet on its lines as the game draws them, or the Ability's on all three
+## (UnitView.intent_look); RIFTGATE_INTENT_COLOUR=<one> forces one for a run.
+const INTENT_COLOURS := ["own", "ability"]
+const INTENT_COLOUR_LABELS := {"own": "OWN", "ability": "ABILITY'S"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}
 ## Five dials left this page on 23 November with their questions, each as built (Ryan: "We can
 ## lock in the rank and file setting as 4, heat as built, top basic as built, and overheat at x1.

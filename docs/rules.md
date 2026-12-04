@@ -910,7 +910,7 @@ fills by degrees (the Muster, Power) as a meter
 with a notch a charge, a dragged charged piece's price pending on it; and no Purge touches it, its
 filling or its use. An **Ability** is a
 unit's own mechanic, the rule it plays by, and never a buff or a debuff, so no Purge
-or Cleanse touches it; its chip is a hexagon edged in the Ability's blue-grey, its mark in it, the unit's right-most
+or Cleanse touches it; its chip is a pointy-top hexagon edged in the Ability's blue-grey, its mark in it, the unit's right-most
 chip, and its hold line names it an Ability and says what goes on. A foe's: the Goblin
 Nob's Enrage, a core's guard (Guarded), a Gel's split, a last act, a golden rage while it
 lasts. A machine's: the Polar Bear's seal (its form), the Nemesis's Rage and the Ammit's Essence

@@ -145,7 +145,7 @@ static func group_colour(g: String) -> Color:
 		"ability":
 			return Palette.ROLE_ABILITY
 		"intent":
-			return Palette.ROLE_INTENT
+			return UnitView.intent_colour()
 		"heat":
 			return Palette.HEAT
 		"shield":

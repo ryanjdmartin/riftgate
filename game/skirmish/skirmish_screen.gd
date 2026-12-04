@@ -2571,6 +2571,7 @@ func _foe_view_for(foe: Foe) -> UnitView:
 func _refresh_arrows() -> void:
 	var list: Array = []
 	var inv := _arrows.get_global_transform().affine_inverse()
+	var line := UnitView.intent_line_colour()   # the enemy's violet, or the Ability's under the intent's trial
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
@@ -2586,7 +2587,7 @@ func _refresh_arrows() -> void:
 			var cv := _foe_view_for(foe)
 			var pv := _foe_view_for(pick)
 			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick):
-				list.append([inv * cv.intent_anchor_global(), inv * pv.bar_anchor_global(), Palette.ENEMY])
+				list.append([inv * cv.intent_anchor_global(), inv * pv.bar_anchor_global(), line])
 		# A foe on a special that acts on nobody in particular (a regrow, a rally) has no arrow
 		# to a machine: it holds no pick there, and the ambush read says so too (Foe.intent_on,
 		# 18 October).
@@ -2625,7 +2626,7 @@ func _refresh_arrows() -> void:
 				continue
 			var from: Vector2 = inv * fv.intent_anchor_global()
 			var to: Vector2 = inv * _mech_views[target_index].bar_anchor_global()
-			list.append([from, to, Palette.ENEMY, true] if spill.has(target_index) else [from, to, Palette.ENEMY])
+			list.append([from, to, line, true] if spill.has(target_index) else [from, to, line])
 	# The lure preview: every foe the die in hand would turn, dashed to its machine, shown unasked;
 	# one whose blow lands elsewhere as the round stands (the lurer falls before it acts, and it
 	# picks again) dashes to that machine too, so the lure reads as worked and the blow as landing.
@@ -2634,10 +2635,10 @@ func _refresh_arrows() -> void:
 			var fv := _foe_view_for(foe)
 			if fv == null:
 				continue
-			list.append([inv * fv.intent_anchor_global(), inv * _mech_views[lurer].bar_anchor_global(), Palette.ENEMY, true])
+			list.append([inv * fv.intent_anchor_global(), inv * _mech_views[lurer].bar_anchor_global(), line, true])
 			for i in _round.get("foes", {}).get(foe, {}).get("struck", []):
 				if int(i) != lurer and int(i) >= 0 and int(i) < _mech_views.size():
-					list.append([inv * fv.intent_anchor_global(), inv * _mech_views[int(i)].bar_anchor_global(), Palette.ENEMY, true])
+					list.append([inv * fv.intent_anchor_global(), inv * _mech_views[int(i)].bar_anchor_global(), line, true])
 	_arrows.set_arrows(list)
 
 
@@ -3023,7 +3024,7 @@ func _intent_chip(foe: Foe) -> Array:
 		return []
 	var read := _intent_read(foe)
 	var value: int = read[0]
-	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ROLE_INTENT, "intent", read[2]]
+	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", UnitView.intent_colour(), "intent", read[2]]
 
 
 ## What a foe's intent says, read once for the field's chip and the readout's: [its number (the

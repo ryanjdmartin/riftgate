@@ -25,7 +25,8 @@ static var INK := Color("f2f4ee")
 static var MUTED := Color("7b857c")
 ## The enemy's violet, the rift's light one, which the packs' routes have worn since 29 September
 ## (Ryan, 30 October: "keep purple for enemy activities"): what a foe does, on a plate or straight
-## on a ground: its plaques, the skirmish's arrows and its target's marks, the map's rings, bands,
+## on a ground: its plaques, the skirmish's intent lines (the intent's colour under its trial:
+## UnitView.intent_line_colour) and an acting foe's marks, the map's rings, bands,
 ## routes and marks, the rift's bars and tears (its intent, its chips and its terms wear the role
 ## colours since 4 December: ROLE_, below); on
 ## the map a deep edge under its lines and a deep and a bright of its own (BattleMapView's
@@ -89,7 +90,8 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## green ("Might want to try a bit more of a saturated green for buff"); then, once he had seen them,
 ## the intent a little darker and the ability a little lighter, an edge now and no fill ("go a little
 ## darker on Intent. aand a little lighter on Ability. Make Ability edged not solid"). His to judge
-## ("I will be the judge of colour"); docs/measurements.md has their numbers.
+## ("I will be the judge of colour"); docs/measurements.md has their numbers. A debug build's trial
+## draws the intent in the ability's colour (UnitView.intent_look).
 static var ROLE_BUFF := Color("30ff50")
 static var ROLE_DEBUFF := Color("f040d0")
 static var ROLE_ABILITY := Color("6b7b93")

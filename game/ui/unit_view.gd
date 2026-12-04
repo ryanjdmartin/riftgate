@@ -44,7 +44,7 @@ const ACT_RATE := 9.0      # the acting foe's breath, radians a second: quick, i
 const TILE := 36.0          # a square chip's side
 const TILE_GLYPH := 24.0    # its glyph, larger than the classic chip's
 const TILE_TEXT := 18       # its number over the corner
-const TILE_ROW_GAP := 8.0   # between two rows of chips: the corner's number and a pointy Ability's tips stand past the edge
+const TILE_ROW_GAP := 8.0   # between two rows of chips: the corner's number and an Ability's tips stand past the edge
 ## A foe's intent stands above it, apart from its chips (Ryan, 22 November: "move intents to above
 ## the enemy unit, be a bit larger, and be either shaped or styled differently than the chips, to
 ## stand out"), larger: a dark plate edged in the intent's colour, its glyph and number in it, each
@@ -838,7 +838,7 @@ func _screen_span() -> Vector2:
 func intent_chip() -> Array:
 	if intent_kind.is_empty():
 		return []
-	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", Palette.ROLE_INTENT if is_enemy else Palette.HUD, "intent", intent_riders]
+	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", intent_colour() if is_enemy else Palette.HUD, "intent", intent_riders]
 
 
 ## The intent's plate in the view, as drawn: over the drawing, left of the floating gauge, its bottom
@@ -938,13 +938,12 @@ static func corner_text(t: String) -> String:
 	return t.lstrip("+-×")
 
 
-## A chip's width: an intent's plate (draw_intent), a flat-top Ability's hexagon (ability_hex_look),
-## else a square tile. `ch` is [glyph, text, Color, kind, riders].
+## A chip's width: an intent's plate (draw_intent), else a square tile, an Ability's hexagon
+## included (its tips stand past the tile up and down, never across). `ch` is [glyph, text, Color,
+## kind, riders].
 static func chip_width(mono: Font, ch: Array) -> float:
 	if _is_intent(ch):
 		return draw_intent(null, Rect2(), ch, mono)
-	if ch.size() > 3 and str(ch[3]) == "ability" and ability_hex_look() == "flat":
-		return TILE * ABILITY_HEX
 	return TILE
 
 
@@ -964,7 +963,7 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 ## its kind (a coming status's dashed pulse, an Ability's hexagon, a status's box), its glyph
 ## centred, and its number at the bottom-right corner on a dark outline. Death's chip is a darker red
 ## inside a black border under its solid trial (death_fill_look); an Ability is an edged hexagon,
-## pointy-top or flat-top under its trial (ability_hex_look).
+## pointy-top (ability_outline).
 const DEATH_BORDER := 3.0   # the black border round Death's solid tile, inside the tile (Ryan, 4 December: "it wants a border, I guess in black")
 
 static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
@@ -1010,18 +1009,6 @@ static func _trial(env: String, key: String, options: Array) -> String:
 	return Settings.look(env, key, options)
 
 
-## The Ability chip's hexagon, a dark plate edged in the Ability's colour with its glyph in it, apart
-## from a buff's or a debuff's box by its outline (Ryan, 2 December: "if they should just be a
-## different shape altogether to differentiate them"; 4 December: "Make Ability edged not solid",
-## "Go hex for Ability icons"), and a debug build's trial of its turn ("Not sure if it should be
-## pointy top though. Point top stands out but could cause vertical spacing issues"): "pointy", a
-## little taller than a square chip, its tips in the rows' gap (TILE_ROW_GAP), or "flat", a little
-## wider, its slot as wide (chip_width). A run's RIFTGATE_ABILITY_HEX, else the COLOURS page's pick in
-## a debug build with a screen, else pointy.
-static func ability_hex_look() -> String:
-	return _trial("RIFTGATE_ABILITY_HEX", "ability_hex", Settings.ABILITY_HEXES)
-
-
 ## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
 ## pure red. Still not sure on filled or not"): "edged" (dashed and pulsing, as every coming chip) or
 ## "solid" (a darker red inside a black border, pulsing, its glyph cut out). A run's
@@ -1030,20 +1017,40 @@ static func death_fill_look() -> String:
 	return _trial("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 
 
-## The hexagon's edge, heavier than a status box's so its outline reads at a glance on the phone,
-## and its corner radius over the tile's half side: about the area of the boxes beside it, a little
-## taller than the tile pointy-top and a little wider flat-top, its tips 2 px past the tile's either
-## way, inside the rows' gap or, flat-top, its own slot.
+## A debug build's trial of the intent in the Ability's colour (Ryan, 4 December: "I wonder about
+## just making the intent the same colour. You'll need to render the intent lines as well, though -
+## that's actually the important part"): "own", its near-white on its plates and its words and the
+## enemy's violet on its lines, or "ability", the Ability's colour on all three. A run's
+## RIFTGATE_INTENT_COLOUR, else the COLOURS page's pick in a debug build with a screen, else own.
+static func intent_look() -> String:
+	return _trial("RIFTGATE_INTENT_COLOUR", "intent_colour", Settings.INTENT_COLOURS)
+
+
+## The intent's colour, on its plates and its words (Palette.ROLE_INTENT), the Ability's under its
+## trial (intent_look).
+static func intent_colour() -> Color:
+	return Palette.ROLE_ABILITY if intent_look() == "ability" else Palette.ROLE_INTENT
+
+
+## The intent lines' colour (ArrowLayer): the enemy's violet, a foe's doing on the ground
+## (Palette.ENEMY), or the Ability's with the plates under the intent's trial (intent_look).
+static func intent_line_colour() -> Color:
+	return Palette.ROLE_ABILITY if intent_look() == "ability" else Palette.ENEMY
+
+
+## The Ability chip's hexagon, a dark plate edged in the Ability's colour with its glyph in it, apart
+## from a buff's or a debuff's box by its outline (Ryan, 2 December: "if they should just be a
+## different shape altogether to differentiate them"; 4 December: "Make Ability edged not solid",
+## "Go hex for Ability icons"), pointy-top ("Go with Pointy top, it stands out more"). Its edge is
+## heavier than a status box's so its outline reads at a glance on the phone, and its corner radius
+## over the tile's half side: about the area of the boxes beside it, a little taller than the tile,
+## its tips 2 px past it up and down, inside the rows' gap (TILE_ROW_GAP).
 const ABILITY_EDGE := 2.5
 const ABILITY_HEX := 20.0 / 18.0
 
-## An Ability chip's outline in its slot `rect`, pointy-top or flat-top as its trial has it
-## (ability_hex_look), clockwise; a flat-top's slot is as wide as it (chip_width).
+## An Ability chip's outline in its slot `rect`, pointy-top, clockwise.
 static func ability_outline(rect: Rect2) -> PackedVector2Array:
-	var r := minf(rect.size.x, rect.size.y) * 0.5 * ABILITY_HEX
-	if ability_hex_look() == "flat":
-		return Hex.corners_flat(rect.get_center(), r)
-	return Hex.corners(rect.get_center(), r)
+	return Hex.corners(rect.get_center(), minf(rect.size.x, rect.size.y) * 0.5 * ABILITY_HEX)
 
 
 ## The hexagon on `ci`: a dark rim round it for any ground, then a dark plate edged in `edge`. Its
@@ -1084,7 +1091,8 @@ static func row_colour(r: Array) -> Color:
 	return role_colour(chip_role([r[0], r[1], own, r[4] if r.size() > 4 else "status", [], r[5] if r.size() > 5 else ""]), own)
 
 
-## A role's colour (Palette's ROLE_ colours; heat's own red for heat), else `own`.
+## A role's colour (Palette's ROLE_ colours, the intent's through its trial; heat's own red for
+## heat), else `own`.
 static func role_colour(role: String, own: Color) -> Color:
 	match role:
 		"buff":
@@ -1094,7 +1102,7 @@ static func role_colour(role: String, own: Color) -> Color:
 		"ability":
 			return Palette.ROLE_ABILITY
 		"intent":
-			return Palette.ROLE_INTENT
+			return intent_colour()
 		"death":
 			return Palette.ROLE_DEATH
 		"heat":

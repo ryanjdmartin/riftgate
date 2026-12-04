@@ -78,7 +78,8 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 
 ## The chip roles' sets (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
 ## colour"): a preset lays its four at once and reads as laid, Death's own swatches aside, E is the
-## game's own (4 December, off his "D works the best by far"), and the page shows the two trials and
+## game's own (4 December, off his "D works the best by far"), and the page shows the two trials (the
+## intent's, 4 December: "I wonder about just making the intent the same colour"; Death's fill) and
 ## the presets over the swatches.
 func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 	ColourTuner.reset_all(false)
@@ -93,7 +94,7 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 		var keys: Array = (ColourTuner.ROLE_PRESETS[id] as Dictionary).keys()
 		keys.sort()
 		assert_eq(keys, ["ROLE_ABILITY", "ROLE_BUFF", "ROLE_DEBUFF", "ROLE_INTENT"], "preset %s lays the four, Death's aside" % id)
-	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["f"]), "another does not")
+	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["e"]), "another does not")
 	ColourTuner.reset_all(false)
 	assert_eq(Palette.ROLE_BUFF, ColourTuner.defaults()["ROLE_BUFF"], "RESET ALL takes them back")
 	var menu := PauseMenu.new()
@@ -105,9 +106,9 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["POINTY", "FLAT", "EDGED", "SOLID", "D", "E", "F"]:
+	for want in ["OWN", "ABILITY'S", "EDGED", "SOLID", "D", "E", "G"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
-	for gone in ["WHOLE", "FILLED", "FRAME", "RED", "HEAT", "TODAY", "ROUND", "OCTAGON"]:
+	for gone in ["WHOLE", "FILLED", "FRAME", "RED", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
 	menu.free()
 

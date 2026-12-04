@@ -3522,14 +3522,13 @@ static func _lays_of(sk: Skirmish, foe: Foe, sid: String, n: int) -> Skirmish.La
 
 func test_an_ability_chip_is_an_edged_hexagon() -> void:
 	# Ryan, 4 December: "Make Ability edged not solid"; "Go hex for Ability icons. Not sure if it
-	# should be pointy top though. Point top stands out but could cause vertical spacing issues."
+	# should be pointy top though. Point top stands out but could cause vertical spacing issues";
+	# then "Go with Pointy top, it stands out more."
 	var tile := Rect2(Vector2(10, 20), Vector2(UnitView.TILE, UnitView.TILE))
 	var c := tile.get_center()
 	var r := UnitView.TILE * 0.5 * UnitView.ABILITY_HEX
 	var g := UnitView.TILE_GLYPH * 0.5
 	var glyph_box := [c + Vector2(-g, -g), c + Vector2(g, -g), c + Vector2(g, g), c + Vector2(-g, g)]
-	assert_eq(UnitView.ability_hex_look(), "pointy", "a headless run draws it pointy-top")
-	assert_eq(str(Settings.DISPLAY_DEFAULTS["ability_hex"]), "pointy", "as the setting's default does")
 	var pointy := UnitView.ability_outline(tile)
 	assert_eq(pointy.size(), 6, "a hexagon has six corners")
 	var span := _span(pointy)
@@ -3543,16 +3542,7 @@ func test_an_ability_chip_is_an_edged_hexagon() -> void:
 	assert_true(tip + UnitView.ABILITY_EDGE * 0.5 < UnitView.STACK_CHIP_GAP, "and of the gauge under a Sprite's first row")
 	assert_eq(UnitView._spend_outline(tile, 4.0, true), pointy, "a spent Ability bursts in its hexagon")
 	assert_eq(UnitView._spend_outline(tile, 4.0, false), Hud.cut(tile, 4.0), "a status in its square")
-	var ability := ["lock", "", Palette.ROLE_ABILITY, "ability"]
-	assert_eq(UnitView.chip_width(Hud.mono(), ability), UnitView.TILE, "a pointy-top's slot a square chip's")
-	OS.set_environment("RIFTGATE_ABILITY_HEX", "flat")
-	var w := UnitView.chip_width(Hud.mono(), ability)
-	var flat := UnitView.ability_outline(Rect2(tile.position, Vector2(w, UnitView.TILE)))
-	var status_w := UnitView.chip_width(Hud.mono(), ["lock", "", Palette.ROLE_ABILITY, "status"])
-	OS.unset_environment("RIFTGATE_ABILITY_HEX")
-	var fspan := _span(flat)
-	assert_true(w > UnitView.TILE and absf(fspan.size.x - w) < 0.01 and fspan.size.y <= UnitView.TILE, "flat-top, a little wider, its slot as wide and no taller than the tile: %s in %.1f" % [str(fspan.size), w])
-	assert_eq(status_w, UnitView.TILE, "a status a square chip whatever the hexagon's turn")
+	assert_eq(UnitView.chip_width(Hud.mono(), ["lock", "", Palette.ROLE_ABILITY, "ability"]), UnitView.TILE, "its slot a square chip's")
 
 
 ## The box round an outline's points.
@@ -3591,3 +3581,36 @@ func test_a_chip_wears_its_role_s_colour() -> void:
 	assert_true(UnitView.DEATH_BORDER >= 2.0, "inside a black border")
 	assert_eq(UnitView.death_fill_look(), "edged", "a headless run draws Death edged, as every coming chip")
 	assert_true(Settings.DEATH_FILLS.has(str(Settings.DISPLAY_DEFAULTS["death_fill"])), "the setting's default is among its looks")
+
+
+## A debug build's trial of the intent in the Ability's colour (Ryan, 4 December: "I wonder about just
+## making the intent the same colour. You'll need to render the intent lines as well, though - that's
+## actually the important part"): a headless run draws the intent its own, its plates and words the
+## near-white and its lines the enemy's violet; under the trial the Ability's colour takes the plate,
+## the words and every line from a foe.
+func test_the_intent_trial_takes_its_plates_words_and_lines() -> void:
+	assert_eq(UnitView.intent_look(), "own", "a headless run draws the intent its own")
+	assert_eq(str(Settings.DISPLAY_DEFAULTS["intent_colour"]), "own", "as the setting's default does")
+	assert_eq(UnitView.role_colour("intent", Palette.INK), Palette.ROLE_INTENT, "its plate the near-white")
+	assert_eq(Terms.colour("countdown"), Palette.ROLE_INTENT, "and its words")
+	var s := _screen()
+	s.show_all_arrows = true
+	s._refresh_arrows()
+	assert_false(s._arrows.arrows.is_empty(), "the foes' lines show")
+	for a in s._arrows.arrows:
+		assert_eq(a[2], Palette.ENEMY, "a line in the enemy's violet")
+	OS.set_environment("RIFTGATE_INTENT_COLOUR", "ability")
+	var plate := UnitView.role_colour("intent", Palette.INK)
+	var word := Terms.colour("lure")
+	var chip := s._intent_chip(s.sk.front[0])
+	s._refresh_arrows()
+	var lines: Array = s._arrows.arrows.duplicate()
+	OS.unset_environment("RIFTGATE_INTENT_COLOUR")
+	assert_eq(plate, Palette.ROLE_ABILITY, "under the trial the plate is the Ability's colour")
+	assert_eq(word, Palette.ROLE_ABILITY, "and the words")
+	assert_eq(chip[2], Palette.ROLE_ABILITY, "the field's chip carries it")
+	assert_false(lines.is_empty(), "the lines still show")
+	for a in lines:
+		assert_eq(a[2], Palette.ROLE_ABILITY, "and every line from a foe")
+	assert_eq(UnitView.intent_colour(), Palette.ROLE_INTENT, "the trial gone, the intent its own again")
+	s.free()

@@ -610,14 +610,14 @@ func _colours_list() -> ScrollContainer:
 
 ## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
 ## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
-## will be the judge of colour"; the colours the game's since 4 December): the Ability hexagon's turn
-## (Settings.ABILITY_HEXES; 4 December, "Not sure if it should be pointy top though"), Death's fill
-## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not") and the presets that lay the
-## four other colours at once (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask
-## as a pick does.
+## will be the judge of colour"; the colours the game's since 4 December): the intent in its own
+## colour or the Ability's (Settings.INTENT_COLOURS; 4 December, "I wonder about just making the
+## intent the same colour"), Death's fill (Settings.DEATH_FILLS; 4 December, "Still not sure on
+## filled or not") and the presets that lay the four other colours at once
+## (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask as a pick does.
 func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 	var looks := [
-		["ABILITY", "RIFTGATE_ABILITY_HEX", "ability_hex", Settings.ABILITY_HEXES, Settings.ABILITY_HEX_LABELS],
+		["INTENT", "RIFTGATE_INTENT_COLOUR", "intent_colour", Settings.INTENT_COLOURS, Settings.INTENT_COLOUR_LABELS],
 		["DEATH", "RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS, Settings.DEATH_FILL_LABELS],
 	]
 	for l in looks:
@@ -637,7 +637,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("ABILITY: an Ability chip's hexagon, pointy-top or flat-top. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the four colours below, Death's aside: E the game's, D as picked on 4 December, F E with a grey Ability.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("INTENT: its own near-white with the enemy's violet lines, or the Ability's colour on its plates, its words and its lines. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the four colours below, Death's aside: E the game's, D as picked on 4 December, G E with D's Ability.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)

@@ -13861,3 +13861,28 @@ Palette's ROLE_INTENT and ROLE_ABILITY and ColourTuner.ROLE_PRESETS.
   `#2f63d8` 18 at worst (tritan; protan and deutan 49), the debuff 19 (deutan), the enemy's violet
   30 (tritan), the blue HUD 33 (deutan), the intent 37 (tritan).
 - F's grey Ability at the same lightness, `#797979`: 4.6:1 on the plate at worst (protan), 4.1 raised.
+
+## 4 December: D's cyan for the Ability and the intent's lines, by simulation
+
+The Machado simulations (severity 1, protan, deutan and tritan, in linear RGB; WCAG luminance
+contrast and CIELAB distance, the worst case), for Ryan's next pick, D's ability cyan `#5cd8ff` for
+the game's set ("I actually like the ability color from D for this set"), and the trial of the
+intent in it with its lines ("I wonder about just making the intent the same colour"). The lines'
+grounds are the field tether's entry's (30 November). Cited by the bible's colour row and section 12.
+
+- On the chip's black 11.3:1 at worst (deutan), 10.2 on a raised panel, where `#6b7b93` stands 4.6.
+- It is the HUD's BLUE preset to the digit (0 apart). Against the default mint HUD `#60ffb0` 58 and
+  55 apart (protan, deutan) and 14 (tritan); against the amber 59 at worst.
+- Against E's roles: the buff 18 (tritan; 106 and 93 protan and deutan), the debuff 16 (deutan; 43
+  protan), the intent's near-white 24 (protan), Death and heat 84 and 85; the shield 41 (tritan),
+  the hull 31, the ink 29, the White Rhino's cyan `#78f4ff` 9 (tritan; 16 protan and deutan).
+- The intent lines on the field, each dash on its dark edge (the background at 0.8 over the
+  ground): the cyan 8.2:1 at worst (the Waste), today's violet `#c8a4ff` 7.1, the near-white 10.2.
+  Bare, every one fails on the Waste's sand (1.3, 1.1 and 1.6:1, deutan), as every light colour does.
+- The cyan against today's violet lines: 55 apart to normal vision, 21 protan and 8.3 deutan, the
+  light blue the colour row says the violet reads as under red-green vision.
+- A third HUD preset clear of every meaning and the other two, searched over hues at 7:1 or more on
+  the black: no blue stays clear of the cyan; the best is a warm sand, `#d99477` to `#d9a877`, 19 to
+  20 apart from the nearest (the mint HUD, the gain green, the hull). The presets as they stand sit
+  near meanings already: the mint 4.3 from the gain green, the amber 9.0 from the buff, the BLUE 8.3
+  from the violet.
