@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1694 tests, 415,218 checks, green on 4.8-beta4 (4 December, Overheated one chip with its burn, Danger Death alone). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1686 tests, 415,164 checks, green on 4.8-beta4 (4 December, the role colours landed on chips, die marks and terms). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -176,11 +176,11 @@ play line in the to-do's Ryan list.
   (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
   pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text), and COLOURS a trial of the chips coloured by what each is
-  for (2 December: `UnitView.chip_role_look`, Palette's five `ROLE_` colours and four presets; the
-  skull's row carries `death`, Danger being Death alone since 4 December, its own red or heat's and
-  edged or solid on its own rows; a rider carries what it lays), his to judge (the to-do); every
-  other build draws today's chips. Overheated is one chip with the burn it forecasts (4 December):
+  tunes there and sends its COPY text). Since 4 December a chip, a die's mark and a term in text
+  wear one colour a role (`UnitView.chip_role` and `role_colour`, `Terms.group_colour`; Palette's
+  `ROLE_` colours, the E of `ColourTuner.ROLE_PRESETS`): a buff, a debuff, an Ability, a foe's
+  intent, and Death, the skull, Danger's one chip, in the pure red; the wedges are gone. COLOURS
+  keeps two trials, an Ability's shape and Death's fill, his to judge (the to-do). Overheated is one chip with the burn it forecasts (4 December):
   its count as the turn ends, coming where the round raises it. The battle screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
@@ -359,11 +359,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The chip role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 4, 4 December):
-  stills of one moment drawn by the game at his phone's size, today's beside WHOLE under each of the
-  four presets, with Death's two colours and two fills. Its source was a session's scratch: a
-  version 5 is rendered again from the game (`RIFTGATE_CHIP_ROLES=glyph`, `RIFTGATE_DEATH_COLOUR`,
-  `RIFTGATE_DEATH_FILL` and a preset laid). It retires once he picks.
+- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 5, 4 December):
+  stills of one moment drawn by the game at his phone's size under the three presets (D as picked,
+  E the game's, F), Death edged and solid. Its source was a session's scratch: a version 6 is
+  rendered again from the game (`RIFTGATE_DEATH_FILL` and a preset laid by
+  `ColourTuner.lay`). It retires once he has judged them on the phone.
 - The ability chip shapes: https://claude.ai/artifact/263VioAUGNSHFWhFbWhF5x (Version 1, 3 December):
   stills of one moment drawn by the game at his phone's size, today's solid tile beside the
   hexagon, the disc and the octagon, in today's colours and FILLED A, and close-ups. Its source was

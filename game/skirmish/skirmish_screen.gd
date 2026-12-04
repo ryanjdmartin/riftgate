@@ -1823,7 +1823,7 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
 		if Foe.exposes(foe.action) and Terms.has("expose"):
-			out.append([Terms.glyph("expose"), "", Terms.colour("expose"), rider_what("expose")])
+			out.append([Terms.glyph("expose"), "", Terms.colour("expose")])
 		out.append_array(_step_marks(foe.action, out, idle))
 		return out
 	# What the blow does before it lands (18 November: the Pilgrim's knife purges first) wears
@@ -1833,17 +1833,9 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 		var id := str(k)
 		if not Terms.has(id) or Terms.glyph(id).is_empty() or inert.has(id):
 			continue   # a rider that will lay nothing this round wears no mark (`inert`: a blow's Expose while a machine stands Exposed)
-		out.append([Terms.glyph(id), str(foe.rider(foe.action, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id), rider_what(id)])
+		out.append([Terms.glyph(id), str(foe.rider(foe.action, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id)])
 	out.append_array(_step_marks(foe.action, out, idle))
 	return out
-
-
-## What a rider's mark stands for, as a debug build's chip-role look colours it (UnitView.role_colour):
-## a buff or an ability where its term's status is one (a Sprite's own fade, a take), else a debuff,
-## what a blow lays on its Frame.
-static func rider_what(term: String) -> String:
-	var k := Effects.status_kind(Terms.engine_status(term))
-	return k if k == "buff" or k == "ability" else "debuff"
 
 
 ## The marks of what a move does also (16 November: a move is a short list of steps), beside
@@ -1862,7 +1854,7 @@ static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list
 			continue
 		seen.append(Terms.glyph(term))
 		var n := int(st.get("value", 0))
-		out.append([Terms.glyph(term), str(n) if n > 0 and ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"].has(str(st.get("effect", ""))) else "", Terms.colour(term), rider_what(term)])
+		out.append([Terms.glyph(term), str(n) if n > 0 and ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"].has(str(st.get("effect", ""))) else "", Terms.colour(term)])
 	return out
 
 
@@ -2045,8 +2037,9 @@ func _foe_status_rows(foe: Foe) -> Array:
 	if foe.counting():
 		# Its Countdown (Ryan, 29 November: "Round Start: Reduce stacks by 1. At 0: The Obsidian
 		# Tyrant uses Firestorm this round"): the warning glyph and its stacks, 0 through the round
-		# the move is used, so the chip says why that move is its intent.
-		rows.append(["warning", str(foe.charge), Templates.say("chip.countdown", {"term": str(ContentDB.load_default().vocabulary.get("countdown", {}).get("name", "")), "n": foe.charge, "move": str(foe.pending.get("name", ""))}), Palette.ENEMY])
+		# the move is used, so the chip says why that move is its intent, in the intent's colour (its
+		# term's).
+		rows.append(["warning", str(foe.charge), Templates.say("chip.countdown", {"term": str(ContentDB.load_default().vocabulary.get("countdown", {}).get("name", "")), "n": foe.charge, "move": str(foe.pending.get("name", ""))}), Terms.colour("countdown")])
 	if Effects.has(foe, "aloft"):
 		# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may
 		# be dropped on it, and the chip says why the foe is no target; a Purge that reaches it takes it.
@@ -2975,7 +2968,7 @@ func _mech_hold_lines(i: int) -> Array:
 		stats = stats + [EntryReadout.word("·")] + _stat("Cooling", 0, cools)   # granted alone: a chassis has none of its own (the reboot)
 	out.append(EntryReadout.parts_line("effect", stats))
 	for r in _mech_rows(i):
-		out.append(EntryReadout.chip_line(str(r[0]), r[3], str(r[2])))
+		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2])))
 	return out
 
 
@@ -2997,7 +2990,7 @@ func _foe_hold_lines(foe: Foe) -> Array:
 		stats.append_array([EntryReadout.word("·"), EntryReadout.word("Massive: fills the column")])
 	out.append(EntryReadout.parts_line("effect", stats))
 	for r in _foe_rows(foe):
-		out.append(EntryReadout.chip_line(str(r[0]), r[3], str(r[2])))
+		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2])))
 	# A suppressed foe's intent clears here too (Ryan, 14 October): its Suppressed chip says what
 	# it does this round, as the chip does under its sprite; one a cleanse frees first shows it.
 	if foe.stays_stunned() or foe.action.is_empty():
@@ -3030,7 +3023,7 @@ func _intent_chip(foe: Foe) -> Array:
 		return []
 	var read := _intent_read(foe)
 	var value: int = read[0]
-	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ENEMY, "intent", read[2]]
+	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ROLE_INTENT, "intent", read[2]]
 
 
 ## What a foe's intent says, read once for the field's chip and the readout's: [its number (the

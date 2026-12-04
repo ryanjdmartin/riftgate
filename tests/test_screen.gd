@@ -2221,8 +2221,9 @@ func test_a_lure_in_hand_previews_its_turn_with_dashed_arrows_and_the_gauges() -
 	s.free()
 
 
-## The Barrier and the Ward wear chips of their own, one colour parted by what sits inside the
-## shield (21 October), and a dark entry shows its rounds left on the die and in the hold.
+## The Barrier and the Ward wear chips of their own, one colour, a buff's (4 December: the chips in
+## their roles' colours), parted by what sits inside the shield (21 October), and a dark entry shows
+## its rounds left on the die and in the hold.
 func test_the_barrier_and_the_ward_wear_chips_and_a_dark_entry_counts_its_rounds() -> void:
 	var s := _screen()
 	var ms: Skirmish.MechState = s.sk.mechs[0]
@@ -2233,8 +2234,8 @@ func test_the_barrier_and_the_ward_wear_chips_and_a_dark_entry_counts_its_rounds
 	for r in s._mech_rows(0):
 		rows[r[0]] = r
 	assert_true(rows.has("barrier") and rows.has("ward"), "both chips: %s" % str(rows.keys()))
-	assert_eq(rows["barrier"][3], Palette.SHIELD, "the Barrier in the shield's colour")
-	assert_eq(rows["ward"][3], Palette.SHIELD, "and the Ward, parted from it by its glyph")
+	assert_eq(rows["barrier"][3], Palette.ROLE_BUFF, "the Barrier in a buff's colour")
+	assert_eq(rows["ward"][3], Palette.ROLE_BUFF, "and the Ward, parted from it by its glyph")
 	Effects.disable_entry(ms.unit, ms.face_index, "cooldown", s.sk.round + 1)
 	s._refresh()
 	assert_eq(s._dice[0].dark, 2, "the die shows the entry dark with two rounds left")
@@ -3554,14 +3555,15 @@ func test_an_ability_shape_for_the_shape_trial() -> void:
 	assert_true(Settings.ABILITY_SHAPES.has(str(Settings.DISPLAY_DEFAULTS["ability_shape"])), "the setting's default is one of its looks")
 
 
-## A chip's role for a debug build's chip-role look (Ryan, 2 December: "a standard colour for Buff,
-## Debuff, Ability, Intent, and Danger (death/overheat damage/whatever)"): the plate is the intent,
-## the skull is Death (4 December: "So that just leaves Death"), the overheat and the burn it
-## forecasts keep heat's red (2 December: "use said red for heat and heat-related things"), and a
-## chip with no role keeps its own colour; a rider is what it lays; Death is its own red or heat's
-## (4 December: "either make Death its own colour ... or merge it into heat red"); and a headless run
-## draws today's chips, Death in its own red and edged under any other.
-func test_a_chip_s_role_for_the_role_colours() -> void:
+## A chip wears its role's colour (Ryan, 2 December: "a standard colour for Buff, Debuff, Ability,
+## Intent, and Danger (death/overheat damage/whatever)"; 4 December: "Whole, for sure"): the plate is
+## the intent, the skull is Death (4 December: "So that just leaves Death") in the pure red ("Death
+## in the pure red"), the overheat and the burn it forecasts keep heat's red (2 December: "use said
+## red for heat and heat-related things"), and a chip with no role keeps its own colour; a readout's
+## line of a chip wears what the field draws; Death's solid trial is a darker pure red inside a black
+## border ("it wants a border, I guess in black ... a little darker, even"), and a headless run draws
+## it edged.
+func test_a_chip_wears_its_role_s_colour() -> void:
 	assert_eq(UnitView.chip_role(["sword", "4", Palette.ENEMY, "intent", []]), "intent", "the plate is the intent")
 	assert_eq(UnitView.chip_role(["skull", "", Palette.LOSS, "preview", [], "death"]), "death", "the skull is Death")
 	assert_eq(UnitView.chip_role(["heat", "3", Palette.HEAT, "status", [], "debuff"]), "heat", "the overheat itself is heat")
@@ -3573,13 +3575,11 @@ func test_a_chip_s_role_for_the_role_colours() -> void:
 	assert_eq(UnitView.role_colour("heat", Palette.INK), Palette.HEAT, "heat draws heat's red")
 	assert_eq(UnitView.role_colour("debuff", Palette.INK), Palette.ROLE_DEBUFF, "a role its colour")
 	assert_eq(UnitView.role_colour("death", Palette.INK), Palette.ROLE_DEATH, "Death its own red")
-	OS.set_environment("RIFTGATE_DEATH_COLOUR", "heat")
-	assert_eq(UnitView.role_colour("death", Palette.INK), Palette.HEAT, "or heat's under its HEAT look")
-	OS.unset_environment("RIFTGATE_DEATH_COLOUR")
-	assert_eq(UnitView.death_colour_look(), "red", "a headless run draws Death in its own red")
-	assert_eq(UnitView.death_fill_look(), "edged", "edged, as every coming chip")
-	assert_true(Settings.DEATH_COLOURS.has(str(Settings.DISPLAY_DEFAULTS["death_colour"])) and Settings.DEATH_FILLS.has(str(Settings.DISPLAY_DEFAULTS["death_fill"])), "the settings' defaults are among their looks")
 	assert_eq(UnitView.role_colour("", Palette.INK), Palette.INK, "no role, its own")
-	assert_eq(SkirmishScreen.rider_what("phased"), "buff", "a Sprite's own fade is a buff it takes")
-	assert_eq(SkirmishScreen.rider_what("ablate"), "debuff", "a blow's rider a debuff it lays")
-	assert_eq(UnitView.chip_role_look(), "today", "a headless run draws today's chips")
+	assert_eq(UnitView.row_colour(["splits", "", "Ability, Splits", Palette.ENEMY, "ability"]), Palette.ROLE_ABILITY, "a readout's line of a chip in what the field draws: an ability's")
+	assert_eq(UnitView.row_colour(["shield_vent", "", "Rebooting", Palette.HUD]), Palette.HUD, "and one with no role its own")
+	var red := Palette.ROLE_DEATH_SOLID
+	assert_true(red.g == 0.0 and red.b == 0.0 and red.r < Palette.ROLE_DEATH.r, "Death's solid tile a darker pure red: %s" % red.to_html(false))
+	assert_true(UnitView.DEATH_BORDER >= 2.0, "inside a black border")
+	assert_eq(UnitView.death_fill_look(), "edged", "a headless run draws Death edged, as every coming chip")
+	assert_true(Settings.DEATH_FILLS.has(str(Settings.DISPLAY_DEFAULTS["death_fill"])), "the setting's default is among its looks")

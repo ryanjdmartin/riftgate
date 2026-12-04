@@ -753,7 +753,7 @@ func draw_chips(ci: CanvasItem) -> void:
 	for laid_chip in chip_layout():
 		var rect: Rect2 = laid_chip[0]
 		var ch: Array = laid_chip[1]
-		_chip_rects[ch[0]] = [rect, ch[2]]
+		_chip_rects[ch[0]] = [rect, role_colour(chip_role(ch), ch[2])]
 		draw_chip(ci, rect, ch, mono)
 	var ir := intent_rect()
 	if ir.size.x > 0.0:
@@ -830,7 +830,7 @@ func _screen_span() -> Vector2:
 func intent_chip() -> Array:
 	if intent_kind.is_empty():
 		return []
-	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", Palette.ENEMY if is_enemy else Palette.HUD, "intent", intent_riders]
+	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", Palette.ROLE_INTENT if is_enemy else Palette.HUD, "intent", intent_riders]
 
 
 ## The intent's plate in the view, as drawn: over the drawing, left of the floating gauge, its bottom
@@ -938,11 +938,10 @@ static func chip_width(mono: Font, ch: Array) -> float:
 	return TILE
 
 
-## One chip in `rect` on `ci` (the field's views, a readout's mark): its frame by its kind (a
-## coming status's dashed pulse, an ability's solid tile, a status's box), its glyph, its text
-## (`txt`, or its own), then each rider after a divider, its mark and its number in its own
-## colour; a buff's or a debuff's mark at its corner (`ch` [glyph, text, Color, kind, riders,
-## what]: _polarity_mark).
+## One chip in `rect` on `ci` (the field's views, a readout's mark), in its role's colour
+## (chip_role): its frame by its kind (a coming status's dashed pulse, an ability's solid tile, a
+## status's box), its glyph, its text (`txt`, or its own), then each rider after a divider, its
+## mark and its number in its own colour (`ch` [glyph, text, Color, kind, riders, what]).
 static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
 	if _is_intent(ch):
 		draw_intent(ci, rect, ch, mono, txt)
@@ -950,99 +949,51 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 	_draw_tile(ci, rect, ch, mono, txt)
 
 
-## A buff's or a debuff's mark on its chip (Ryan, 9 November: "Buffs and debuffs ... need to be
-## clearly labeled as such, so that it's clear what gets purged"): a solid wedge on the chip's
-## edge, pointing up off its top at the left for a buff and down off its bottom at the right for a
-## debuff, in the chip's colour on a dark edge, so the two part by shape and place, never by hue
-## (Ryan is colourblind), and a debuff over a buff in the next row never meets its wedge; an
-## ability's solid tile, a store and a warning wear none. Hot, for the phone.
-const POLARITY_W := 12.0   # the wedge's base, along the chip's edge
-const POLARITY_H := 8.0    # how far it stands off the edge, half of it past the chip
-
-static func _polarity_mark(ci: CanvasItem, rect: Rect2, what: String, col: Color) -> void:
-	if what != "buff" and what != "debuff":
-		return
-	var up := what == "buff"
-	# A chip's number holds its bottom-right corner: the buff's wedge stands off the top at the
-	# right and the debuff's off the bottom at the left, a diagonal apart.
-	var x0 := rect.end.x - 5.0 - POLARITY_W if up else rect.position.x + 5.0
-	var edge := rect.position.y if up else rect.end.y
-	var dir := -1.0 if up else 1.0   # away from the chip
-	var base_y := edge - dir * POLARITY_H * 0.5
-	var tip := Vector2(x0 + POLARITY_W * 0.5, edge + dir * POLARITY_H * 0.5)
-	var wedge := PackedVector2Array([Vector2(x0, base_y), Vector2(x0 + POLARITY_W, base_y), tip])
-	var rim := PackedVector2Array([Vector2(x0 - 2.0, base_y - dir * 1.0), Vector2(x0 + POLARITY_W + 2.0, base_y - dir * 1.0), tip + Vector2(0.0, dir * 2.0)])
-	ci.draw_colored_polygon(rim, Color(Palette.BG, 0.95 * col.a))
-	ci.draw_colored_polygon(wedge, col)
-
-
-## A status chip as a square tile: its frame by its kind (a coming status's dashed pulse, an
-## ability's solid tile, a status's box), its glyph centred, and its number at the bottom-right
-## corner on a dark outline. Under a debug build's chip-role look (chip_role_look) its role's colour
-## takes the whole chip, fills it as a solid tile or takes its frame alone, and no wedge is drawn,
-## Death's chip solid under its own look (death_fill_look); under its ability-shape look
+## A status chip as a square tile in its role's colour (chip_role; Ryan, 4 December: "Whole, for
+## sure"; before it each status wore its own colour and a buff or a debuff a wedge): its frame by
+## its kind (a coming status's dashed pulse, an ability's solid tile, a status's box), its glyph
+## centred, and its number at the bottom-right corner on a dark outline. Death's chip is a darker red
+## inside a black border under its solid trial (death_fill_look); under the ability-shape trial
 ## (ability_shape_look) an ability is that shape, edged, not solid.
+const DEATH_BORDER := 3.0   # the black border round Death's solid tile, inside the tile (Ryan, 4 December: "it wants a border, I guess in black")
+
 static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
-	var col: Color = ch[2]   # the glyph's and the number's
-	var edge := col          # the frame's
+	var role := chip_role(ch)
+	var col := role_colour(role, ch[2])   # the glyph's and the number's
+	var edge := col                       # the frame's
 	var kind := str(ch[3]) if ch.size() > 3 else "status"
 	var shape := ability_shape_look() if kind == "ability" else "today"
-	var solid := kind == "ability" and shape == "today"
-	var width := 1.5 if shape == "today" else ABILITY_EDGE
-	var look := chip_role_look()
-	var role := chip_role(ch) if look != "today" else ""
-	if not role.is_empty():
-		edge = role_colour(role, col)
-		col = edge if look != "edge" else Palette.INK   # the frame look's colour is its frame's alone
-		if look == "fill" and kind != "preview":
-			solid = true
-		if look == "edge":
-			width = 3.0
 	var glyph_col := col
 	if kind == "preview":
 		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)
-		Hud.fill_poly(ci, Hud.cut(rect, 4.0), Color(Palette.BG, 0.94))
 		if role == "death" and death_fill_look() == "solid":
-			# Death's solid tile (Ryan, 4 December: "maybe the only Filled one"), pulsing as a coming
-			# chip does but never so faint that the glyph cut out of it is lost.
-			col = Color(col, 0.6 + 0.4 * beat)
-			edge = Color(edge, col.a)
-			Hud.fill_poly(ci, Hud.cut(rect, 4.0), edge)
+			# Death's solid tile (4 December: "maybe the only Filled one"; "if filled, it wants a border,
+			# I guess in black. If filled it also probably wants to be a little darker, even"): a darker
+			# red inside a black border, pulsing as a coming chip does but never so faint that the glyph
+			# cut out of it is lost, the border steady.
+			Hud.fill_poly(ci, Hud.cut(rect, 4.0), Palette.BG)
+			col = Color(Palette.ROLE_DEATH_SOLID, 0.6 + 0.4 * beat)
+			Hud.fill_poly(ci, Hud.cut(rect.grow(-DEATH_BORDER), 3.0), col)
 			glyph_col = Palette.BG
 		else:
+			Hud.fill_poly(ci, Hud.cut(rect, 4.0), Color(Palette.BG, 0.94))
 			col = Color(col, 0.3 + 0.7 * beat)
 			edge = Color(edge, col.a)
 			glyph_col = col
-			dashed_rect(ci, rect, edge, 3.0 if width > 2.0 else 2.0)
+			dashed_rect(ci, rect, edge, 2.0)
 	elif shape != "today":
-		_draw_shape(ci, ability_outline(rect, shape), edge, width, solid)
-		if solid:
-			glyph_col = Palette.BG   # the FILLED look's shape, its glyph cut out of it
-	elif solid:
+		_draw_shape(ci, ability_outline(rect, shape), edge, ABILITY_EDGE, false)
+	elif kind == "ability":
 		# The ability's solid tile is the whole chip, its glyph cut out of it.
 		Hud.fill_poly(ci, Hud.cut(rect.grow(1.0), 5.0), Color(Palette.BG, 0.94))
 		Hud.fill_poly(ci, Hud.cut(rect, 4.0), edge)
 		glyph_col = Palette.BG
 	else:
-		Hud.box(ci, rect, 4.0, Color(Palette.BG, 0.94), edge, width)
+		Hud.box(ci, rect, 4.0, Color(Palette.BG, 0.94), edge, 1.5)
 	var text := corner_text(str(ch[1]) if txt == null else str(txt))
 	Glyphs.draw(ci, str(ch[0]), rect.get_center(), TILE_GLYPH, glyph_col, 2.2)   # centred whether or not a count holds its corner (Ryan, 24 November)
 	if not text.is_empty():
 		_draw_count(ci, rect, text, col)
-	if look == "today":
-		_polarity_mark(ci, rect, str(ch[5]) if ch.size() > 5 else "", col)
-
-
-## A debug build's trial of the chips coloured by what each is for (Ryan, 2 December: "if we had a
-## standard colour for Buff, Debuff, Ability, Intent, and Danger (death/overheat damage/whatever)"
-## in place of the wedges; Danger Death alone since 4 December, death_colour_look): "today" (each
-## status's own colour, the wedges), "glyph" (the whole chip in its role's colour), "fill" (a solid
-## tile in it, the glyph cut out; a coming chip still dashed) or "edge" (the frame alone in it,
-## thicker, the glyph and the number white). A run's RIFTGATE_CHIP_ROLES, else the COLOURS page's
-## pick in a debug build with a screen, else today's: every other build and every headless run draws
-## today's chips.
-static func chip_role_look() -> String:
-	return _trial("RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES)
 
 
 ## A debug build's trial look: a run's `env` when it names one of `options`, else the COLOURS page's
@@ -1066,16 +1017,10 @@ static func ability_shape_look() -> String:
 	return _trial("RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES)
 
 
-## A debug build's trial of Death's chip, the skull, under a chip-role look (Ryan, 4 December: "I
-## think we can either make Death its own colour (i.e., pure ff0000 red, maybe the only Filled one,
-## not sure) or merge it into heat red"): its colour, "red" (its own, Palette.ROLE_DEATH) or "heat"
-## (heat's red), and its fill, "edged" (dashed and pulsing, as every coming chip) or "solid" (a tile
-## in its colour, pulsing, its glyph cut out). A run's RIFTGATE_DEATH_COLOUR and RIFTGATE_DEATH_FILL,
-## else the COLOURS page's picks in a debug build with a screen, else the first of each.
-static func death_colour_look() -> String:
-	return _trial("RIFTGATE_DEATH_COLOUR", "death_colour", Settings.DEATH_COLOURS)
-
-
+## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
+## pure red. Still not sure on filled or not"): "edged" (dashed and pulsing, as every coming chip) or
+## "solid" (a darker red inside a black border, pulsing, its glyph cut out). A run's
+## RIFTGATE_DEATH_FILL, else the COLOURS page's pick in a debug build with a screen, else edged.
 static func death_fill_look() -> String:
 	return _trial("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 
@@ -1126,11 +1071,11 @@ static func _draw_shape(ci: CanvasItem, pts: PackedVector2Array, edge: Color, wi
 	ci.draw_polyline(ring, edge, line, true)
 
 
-## What a chip is for, under a chip-role look: "intent" (a Sprite's plate), "death" (the skull: a
-## Frame the round wrecks, a Sprite it defeats; Ryan, 4 December: "So that just leaves Death"),
-## "heat" (the overheat and the burn it forecasts, which keep heat's red: Ryan, 2 December, "use said
-## red for heat and heat-related things"), "ability", "buff", "debuff", or "" (a store, a reboot, a
-## component at risk: its own colour in every look).
+## What a chip is for, its colour's role: "intent" (a Sprite's plate), "death" (the skull: a Frame
+## the round wrecks, a Sprite it defeats; Ryan, 4 December: "So that just leaves Death"), "heat" (the
+## overheat, with the burn it forecasts, which keeps heat's red: Ryan, 2 December, "use said red for
+## heat and heat-related things"), "ability", "buff", "debuff", or "" (a store, the reboot, a Sprite's
+## swallow: its own colour).
 static func chip_role(ch: Array) -> String:
 	if _is_intent(ch):
 		return "intent"
@@ -1144,8 +1089,14 @@ static func chip_role(ch: Array) -> String:
 	return what if what == "buff" or what == "debuff" else ""
 
 
-## A role's colour (Palette's ROLE_ colours; heat's own red for heat, and for Death under its HEAT
-## look), else `own`.
+## A chip row's colour as the field draws it, for a readout's line of it ([glyph, text, readout,
+## Color, kind, what]): its role's, else its own.
+static func row_colour(r: Array) -> Color:
+	var own: Color = r[3]
+	return role_colour(chip_role([r[0], r[1], own, r[4] if r.size() > 4 else "status", [], r[5] if r.size() > 5 else ""]), own)
+
+
+## A role's colour (Palette's ROLE_ colours; heat's own red for heat), else `own`.
 static func role_colour(role: String, own: Color) -> Color:
 	match role:
 		"buff":
@@ -1157,7 +1108,7 @@ static func role_colour(role: String, own: Color) -> Color:
 		"intent":
 			return Palette.ROLE_INTENT
 		"death":
-			return Palette.HEAT if death_colour_look() == "heat" else Palette.ROLE_DEATH
+			return Palette.ROLE_DEATH
 		"heat":
 			return Palette.HEAT
 	return own
@@ -1177,12 +1128,8 @@ static func _draw_count(ci: CanvasItem, rect: Rect2, text: String, col: Color) -
 ## each rider after a divider, its mark and number in its own colour (its term's); `pulse` the
 ## alpha of everything on the plate (a pending number's beat), the plate itself steady.
 static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0) -> float:
-	var col: Color = ch[2]
-	var look := chip_role_look() if ci != null else "today"
+	var col := Color(role_colour("intent", ch[2]), (ch[2] as Color).a)   # the plate in Intent's colour, whatever the chip's own (Ryan, 4 December: "Whole, for sure")
 	var edge := col
-	if look != "today":
-		edge = Color(Palette.ROLE_INTENT, col.a)   # a debug build's chip-role look: the plate in Intent's colour
-		col = edge if look != "edge" else Color(Palette.INK, col.a)   # the frame look's marks white
 	var font := Hud.display_bold()
 	var text := str(ch[1]) if txt == null else str(txt)
 	var riders: Array = ch[4] if ch.size() > 4 else []
@@ -1207,11 +1154,7 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 		var rt := str(r[1])
 		var rw := 5.0 + INTENT_RIDER_GLYPH + (2.0 + font.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT).x if not rt.is_empty() else 0.0) + 5.0
 		if ci != null:
-			var rc: Color = r[2]
-			if look == "glyph" or look == "fill":
-				rc = role_colour(str(r[3]) if r.size() > 3 else "debuff", rc)   # what the rider lays, by its role's colour
-			elif look == "edge":
-				rc = Palette.INK
+			var rc: Color = r[2]   # its term's, by what it lays (Terms)
 			rc.a *= col.a
 			var at := x - 2.0
 			ci.draw_line(Vector2(at - 2.0, rect.position.y + 7.0), Vector2(at - 2.0, rect.end.y - 7.0), Color(col, 0.6 * col.a), 2.0)

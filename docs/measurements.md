@@ -13816,3 +13816,32 @@ and Palette.ROLE_DEATH.
   the two apart 4 at worst (deutan; protan 8, normal 11), so under RED the skull and the Overheated
   chip part by their glyphs more than their reds. Death against A's rose 45 at worst (tritan),
   heat against it 27 (tritan).
+
+## 4 December: the role colours as landed (E), by simulation
+
+The same method as the entry above, each colour on the plate `#070907` (Palette.BG), the panel
+`#0c100c` and the raised panel `#121812`, and against every colour a chip, a die's mark or a term
+can stand beside. Ryan's set of 4 December from D: the intent brightened toward white, the Ability
+a darker grey or blue-grey, the magenta between A's and D's, a more saturated buff. Cited by
+Palette's ROLE_ colours, ColourTuner.ROLE_PRESETS and the bible's semantic colours row.
+
+- E, the game's: the buff `#30ff50` 13.9:1 on the plate at worst (deutan), 12.6 on the raised
+  panel; the debuff `#f040d0` 4.8:1 (protan), 4.4 raised; the Ability `#586880` 3.5:1 (deutan),
+  3.1 raised, the lowest of the set and now on die marks as small as the Macaque's offhand star;
+  the intent `#e8e8e8` 16.3:1 (protan); Death `#ff0000` 3.1:1 (protan), 2.8 raised.
+- E's closest pairs at worst: the buff and GAIN's `#5cff6a` 3 (tritan), one green for good, each
+  number with its arrow; Death and heat's `#ff4000` 4 (deutan), apart by their glyphs; the intent
+  and ink `#f2f4ee` 4 (tritan); the intent and the hull's `#d8d2c4` 9 (tritan); the debuff and the
+  shield's `#2f63d8` 12 (protan); the Ability and the shield 18 (tritan); the buff and heat 24
+  (deutan); the debuff and the Ability 24 (deutan).
+- F, E with the Ability a grey `#646464`: 3.4:1 on the plate (protan), 3.0 raised; the Ability
+  and the shield 30 apart (tritan).
+- A lighter Ability for a failing read: `#6a7a94` about 4.5:1 on the plate at worst.
+- Death's SOLID tile `#e00000` under the plate's black: the glyph and the border on it 2.6:1 at
+  worst (protan; normal sight 4.0); the tile against the edged `#ff0000` 2 (tritan), against heat 13
+  (deutan).
+- Against the HUD's presets and the violet, at worst over protan and deutan, the simulations
+  Ryan's sight falls in: the buff and the green HUD `#60ffb0` 39 (deutan), the buff and the amber
+  `#fff21a` 9 (protan; deutan 26); the debuff and the blue HUD `#5cd8ff` 16 (deutan), the debuff
+  and the enemy's violet `#c8a4ff` 15 (deutan; protan 23); the intent and SELECT's white 8 in
+  every simulation.

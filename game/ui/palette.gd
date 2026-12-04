@@ -4,13 +4,15 @@ extends RefCounted
 ## UI colours. The screen is a tactical overlay: near-black ground, chrome in one HUD colour
 ## the player picks in settings (see Settings), and one fixed set of semantic colours that
 ## never changes with the chrome. A register a meaning, and every state also carries a glyph or
-## a shape, never colour alone: the rift's violet is the enemy's, for everything a foe does
-## (Ryan, 30 October: "keep purple for enemy activities"); heat is a red-orange, for what heats
-## or hits harder; a red-red is harm to a unit, GAIN's green the other way; shield is the only
-## blue; good and selection are white. A red or an orange is red and green alone, never blue
-## (Ryan, 29 October: moving the blue too when he asked for brighter or darker is what made the
-## reds hard to judge), and leans red: a lighter, less red orange can read as green to him, and
-## green is GAIN's (30 October), and past about #ff8200 an orange reads as yellow or green.
+## a shape, never colour alone: the rift's violet is the enemy's, for what a foe does on the field
+## and the map (Ryan, 30 October: "keep purple for enemy activities"), its intent, its chips and
+## the terms of its moves wearing the role colours (ROLE_, below); heat is a red-orange, for what
+## heats; a red-red is harm to a unit, GAIN's green the other way, and a buff's green is good for
+## its unit too; shield is the only blue; good and selection are white. A red or an orange is red
+## and green alone, never blue (Ryan, 29 October: moving the blue too when he asked for brighter or
+## darker is what made the reds hard to judge), and leans red: a lighter, less red orange can read
+## as green to him, and green is what is good for a unit (30 October), and past about #ff8200 an
+## orange reads as yellow or green.
 ##
 ## Each colour is a static var so a debug build's COLOURS page (ColourTuner) can set it to try
 ## another (Ryan, 30 October); the values here are the defaults every other build draws with.
@@ -22,9 +24,10 @@ static var RULE := Color("2c3a2c")
 static var INK := Color("f2f4ee")
 static var MUTED := Color("7b857c")
 ## The enemy's violet, the rift's light one, which the packs' routes have worn since 29 September
-## (Ryan, 30 October: "keep purple for enemy activities"): everything a foe does, on a plate or
-## straight on a ground: its intents, plaques, chips and readouts, the skirmish's arrows, the map's
-## rings, bands, routes and marks, the rift's bars and tears, and what a foe did to a machine; on
+## (Ryan, 30 October: "keep purple for enemy activities"): what a foe does, on a plate or straight
+## on a ground: its plaques, the skirmish's arrows and its target's marks, the map's rings, bands,
+## routes and marks, the rift's bars and tears (its intent, its chips and its terms wear the role
+## colours since 4 December: ROLE_, below); on
 ## the map a deep edge under its lines and a deep and a bright of its own (BattleMapView's
 ## ENEMY_EDGE, ENEMY_DEEP and ENEMY_HOT). By the Machado simulations its worst case on a chip's
 ## black is 9.2:1 (protan), where the red it replaced stood 3.0; docs/measurements.md.
@@ -69,22 +72,28 @@ static var FIELD_EDGE := Color("08141a")
 static var LIGHTS := Color("fff4c8")
 static var LIGHTS_EDGE := Color("1a1206")
 
-## A debug build's trial of a chip coloured by what it is for, in place of its status's own colour and
-## the buff's and the debuff's wedges (Ryan, 2 December: "if we had a standard colour for Buff, Debuff,
-## Ability, Intent, and Danger (death/overheat damage/whatever)"), drawn only under the COLOURS page's
-## CHIP ROLES look (UnitView.chip_role_look); every other build draws today's chips. Danger is Death
-## alone, the skull (Ryan, 4 December: "So that just leaves Death"), the burn being the Overheated
-## chip's. None of the four is a red or an orange, heat's red staying heat's (Ryan, 2 December: "I
-## would like to keep a single red if possible, and use said red for heat and heat-related things");
-## Death is the one red, its own (ROLE_DEATH, harm's pure red) or heat's under the page's DEATH look
-## (Ryan, 4 December: "either make Death its own colour (i.e., pure ff0000 red, maybe the only Filled
-## one, not sure) or merge it into heat red"). Session picks, to be judged ("I will be the judge of
-## colour"), A's set; the page's presets lay the others (ColourTuner.ROLE_PRESETS).
-static var ROLE_BUFF := Color("5cff6a")
-static var ROLE_DEBUFF := Color("ff40a0")
-static var ROLE_ABILITY := Color("5cd8ff")
-static var ROLE_INTENT := Color("c8a4ff")
+## A chip's colour is its role's (Ryan, 2 December: "if we had a standard colour for Buff, Debuff,
+## Ability, Intent, and Danger (death/overheat damage/whatever)", in place of the buff's and the
+## debuff's wedges; 4 December, of the looks: "Whole, for sure"), and the die's marks and the
+## readouts' terms wear the same (4 December: "I think die marks and readouts should follow the same
+## colours, yes"): a buff, a debuff, an ability, a Sprite's intent and Death, the skull (Danger
+## being Death alone: "So that just leaves Death"). None of the four is a red or an orange, heat's
+## red staying heat's (2 December: "I would like to keep a single red if possible, and use said red
+## for heat and heat-related things"); Death is the one red, pure (4 December: "Death in the pure
+## red"), and a darker one fills its solid tile under the COLOURS page's DEATH trial ("If filled it
+## also probably wants to be a little darker, even"). The four are preset E (ColourTuner.ROLE_PRESETS)
+## off his pick of D ("D works the best by far"): the intent toward white ("I would brighten the
+## intent towards white, a lot"), the ability a darker blue-grey ("That lets Ability use a darker grey
+## or blue-grey (staying away from the Magenta, obviously, and darker than shield.)"), the debuff the
+## magenta between A's and D's ("Let's try the magenta between A and D"), the buff a more saturated
+## green ("Might want to try a bit more of a saturated green for buff"). His to judge ("I will be the
+## judge of colour"); docs/measurements.md has their numbers.
+static var ROLE_BUFF := Color("30ff50")
+static var ROLE_DEBUFF := Color("f040d0")
+static var ROLE_ABILITY := Color("586880")
+static var ROLE_INTENT := Color("e8e8e8")
 static var ROLE_DEATH := Color("ff0000")
+static var ROLE_DEATH_SOLID := Color("e00000")
 
 
 ## A fight to engage, on the map: heat's red, the red he approved in the skirmish (Ryan, 24 November:

@@ -37,10 +37,8 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
-	"chip_roles": "today",   # CHIP_ROLES: a debug build's trial of the chips coloured by role (UnitView.chip_role_look)
 	"ability_shape": "today",   # ABILITY_SHAPES: a debug build's trial of the Ability chip as another shape (UnitView.ability_shape_look)
-	"death_colour": "red",   # DEATH_COLOURS: a debug build's trial of Death's chip in its own red or heat's (UnitView.death_colour_look)
-	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid (UnitView.death_fill_look)
+	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid, inside a black border (UnitView.death_fill_look)
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -62,25 +60,17 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
-## A debug build's trial of the chips coloured by what each is for (Ryan, 2 December: a standard colour
-## for Buff, Debuff, Ability, Intent and Danger in place of the wedges; Danger Death alone since 4
-## December): today's chips, the whole chip in its role's colour, a solid tile in it, or its frame
-## alone (UnitView.chip_role_look); RIFTGATE_CHIP_ROLES=<one> forces one for a run.
-const CHIP_ROLES := ["today", "glyph", "fill", "edge"]
-const CHIP_ROLE_LABELS := {"today": "TODAY", "glyph": "WHOLE", "fill": "FILLED", "edge": "FRAME"}
 ## A debug build's trial of the Ability chip as another shape rather than a solid tile (Ryan, 2
 ## December: "I wonder about, instead of making these solid backgrounds, if they should just be a
 ## different shape altogether to differentiate them"): today's solid tile, a hexagon, a disc or an
 ## octagon (UnitView.ability_shape_look); RIFTGATE_ABILITY_SHAPE=<one> forces one for a run.
 const ABILITY_SHAPES := ["today", "hex", "round", "octagon"]
 const ABILITY_SHAPE_LABELS := {"today": "TODAY", "hex": "HEX", "round": "ROUND", "octagon": "OCTAGON"}
-## A debug build's trial of Death's chip, the skull, under a chip-role look (Ryan, 4 December: "I think
-## we can either make Death its own colour (i.e., pure ff0000 red, maybe the only Filled one, not sure)
-## or merge it into heat red"): its own red (Palette.ROLE_DEATH) or heat's, and edged as every coming
-## chip or a solid tile (UnitView.death_colour_look, death_fill_look); RIFTGATE_DEATH_COLOUR=<one> and
-## RIFTGATE_DEATH_FILL=<one> force one for a run.
-const DEATH_COLOURS := ["red", "heat"]
-const DEATH_COLOUR_LABELS := {"red": "RED", "heat": "HEAT"}
+## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
+## pure red. Still not sure on filled or not, but it filled, it wants a border, I guess in black. If
+## filled it also probably wants to be a little darker, even"): edged as every coming chip, or a solid
+## tile of Palette.ROLE_DEATH_SOLID inside a black border (UnitView.death_fill_look);
+## RIFTGATE_DEATH_FILL=<one> forces one for a run.
 const DEATH_FILLS := ["edged", "solid"]
 const DEATH_FILL_LABELS := {"edged": "EDGED", "solid": "SOLID"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}

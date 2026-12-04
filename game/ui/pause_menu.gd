@@ -608,19 +608,17 @@ func _colours_list() -> ScrollContainer:
 	return sc
 
 
-## The chip roles' look and sets, over their colours (Ryan, 2 December: a standard colour for Buff,
-## Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I will be
-## the judge of colour"): the look (Settings.CHIP_ROLES), the Ability chip's shape (Settings.
-## ABILITY_SHAPES; his "a different shape altogether", the same day), Death's colour and fill
-## (Settings.DEATH_COLOURS, DEATH_FILLS; 4 December, Danger being Death alone) and the presets that
-## lay the four other colours at once (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind
-## the mask as a pick does.
+## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
+## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
+## will be the judge of colour"; the colours the game's since 4 December): the Ability chip's shape
+## (Settings.ABILITY_SHAPES; his "a different shape altogether", 2 December), Death's fill
+## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not") and the presets that lay the
+## four other colours at once (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask
+## as a pick does.
 func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 	var looks := [
-		["LOOK", "RIFTGATE_CHIP_ROLES", "chip_roles", Settings.CHIP_ROLES, Settings.CHIP_ROLE_LABELS],
 		["ABILITY", "RIFTGATE_ABILITY_SHAPE", "ability_shape", Settings.ABILITY_SHAPES, Settings.ABILITY_SHAPE_LABELS],
-		["DEATH", "RIFTGATE_DEATH_COLOUR", "death_colour", Settings.DEATH_COLOURS, Settings.DEATH_COLOUR_LABELS],
-		["", "RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS, Settings.DEATH_FILL_LABELS],
+		["DEATH", "RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS, Settings.DEATH_FILL_LABELS],
 	]
 	for l in looks:
 		var line := _chip_line(str(l[0]))
@@ -639,7 +637,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("TODAY: each status's own colour and the wedges. WHOLE: the chip in its role's colour. FILLED: a solid tile in it. FRAME: the frame in it, the glyph white. ABILITY: an Ability chip's shape, edged where today's is solid, filled under FILLED. DEATH: the skull in its own red or heat's, edged as every coming chip or solid. A preset lays the four colours below, Death's aside.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("ABILITY: an Ability chip's shape, edged where today's is solid. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the four colours below, Death's aside: E the game's, D as picked on 4 December, F E with a grey Ability.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)

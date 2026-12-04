@@ -6,9 +6,10 @@ extends RefCounted
 ## set from the pause menu's COLOURS page and kept in user://settings.cfg, so a pick survives a
 ## restart and can be judged on the phone. Only what is still in play (Ryan, the same evening:
 ## "Make sure the colours tab is simplified to only what we need"): the enemy's four violets, the
-## meanings, the presets and the chip roles' trial (2 December); white, the neutrals and the
-## plaque's look are settled and out of it. Only a debug build with a screen reads the saved picks; every other build, and every
-## headless run (tests, tools), draws the scripts' defaults.
+## meanings, the presets and the chip roles (2 December, the game's since 4 December); white, the
+## neutrals and the plaque's look are settled and out of it. Only a debug build with a screen reads
+## the saved picks; every other build, and every headless run (tests, tools), draws the scripts'
+## defaults.
 
 const SECTION := "colours"
 const SETTINGS := "res://game/settings.gd"   # a HUD choice lives in Settings.HUD_OPTIONS
@@ -20,38 +21,38 @@ const SLOTS := [
 	["hud_green", "HUD PRESETS", SETTINGS, "green", "The display colour GREEN: chrome, frames, the grid"],
 	["hud_amber", "HUD PRESETS", SETTINGS, "amber", "The display colour AMBER"],
 	["hud_blue", "HUD PRESETS", SETTINGS, "blue", "The display colour BLUE"],
-	["ENEMY", "THE ENEMY'S VIOLET", PALETTE, "ENEMY", "Everything a foe does: intents, chips, plaques, arrows, rings, bands, routes, the rift's bars and tears"],
+	["ENEMY", "THE ENEMY'S VIOLET", PALETTE, "ENEMY", "What a foe does: plaques, arrows, its target's marks, rings, bands, routes, the rift's bars and tears"],
 	["ENEMY_HOT", "THE ENEMY'S VIOLET", MAP, "ENEMY_HOT", "What the map's violet marks breathe toward; brackets, warnings, the tapped route's pulse"],
 	["ENEMY_DEEP", "THE ENEMY'S VIOLET", MAP, "ENEMY_DEEP", "The intent field's dark stripes and a route's crawling gaps"],
 	["ENEMY_EDGE", "THE ENEMY'S VIOLET", MAP, "ENEMY_EDGE", "The dark line under the map's violet rings, bands and tags"],
-	["HEAT", "MEANINGS", PALETTE, "HEAT", "Heat and what hits harder: its chips, the gauge, a die's heat, a passive's name; on the map a fight to engage"],
+	["HEAT", "MEANINGS", PALETTE, "HEAT", "Heat: the Overheated chip, the gauge, a die's heat, a passive's name; on the map a fight to engage"],
 	["LOSS", "MEANINGS", PALETTE, "LOSS", "Harm to a unit: a number moved against it, a kill or wreck forecast, DRY, SHORT, NO ROOM"],
 	["LOSS_DIM", "MEANINGS", PALETTE, "LOSS_DIM", "A blank entry, a wrecked machine's die, a dying foe's ghost"],
-	["SHIELD", "MEANINGS", PALETTE, "SHIELD", "Shield: its gauge and chips"],
+	["SHIELD", "MEANINGS", PALETTE, "SHIELD", "Shield: its gauge and a shield cost"],
 	["HULL", "MEANINGS", PALETTE, "HULL", "Hull: its gauge, a hull cost"],
 	["GAIN", "MEANINGS", PALETTE, "GAIN", "A number moved in its unit's favour"],
 	["FIELD", "MEANINGS", PALETTE, "FIELD", "The White Rhino's field: the tether from its emitter to the Sprite it holds, on its dark edge"],
 	["LIGHTS", "MEANINGS", PALETTE, "LIGHTS", "The Giant Sloth's lights over the slots its burst lands on, on their dark edge"],
-	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff's chip, under a look other than TODAY"],
-	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff's chip, and what an intent's riders lay on a Frame"],
-	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability's chip"],
-	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate"],
-	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats (under DEATH HEAT, heat's red in its place)"],
+	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff: its chip, its mark on the die and its term in text"],
+	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff: its chip, what lays it (a keyword, an intent's rider) and its term"],
+	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its chip, its mark and its term"],
+	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt)"],
+	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats"],
+	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, under DEATH SOLID, inside its black border"],
 ]
 
-## The COLOURS page's sets for the chip roles, each laying the four at once (session picks for Ryan
-## to judge, 2 December: "I will be the judge of colour"; none a red or an orange, heat's red staying
-## heat's; "Don't rule out greyscale shades as colour options"); Death keeps its own swatch and look.
-## A the brights, its debuff a rose (Ryan, 4 December: "For A, could we add a touch more Red into the
-## debuff one? I find the debuff-inside-intent to be too close"); B greys for what a unit wears; C and
-## D A with one of the two in grey ("Else we merge them and put either Intent or debuff into some kind
-## of grey"): C the debuff, D the intent, its debuff a violet, as the rose beside that grey is a
-## confusion (docs/measurements.md, 4 December).
+## The COLOURS page's sets for the chip roles, each laying the four at once; Death keeps its own
+## swatches. E is the game's (Palette's ROLE_ colours), off Ryan's pick of D (4 December: "D works the
+## best by far"): the intent toward white ("I would brighten the intent towards white, a lot"), the
+## ability a darker blue-grey ("That lets Ability use a darker grey or blue-grey (staying away from the
+## Magenta, obviously, and darker than shield.)"), the debuff the magenta between A's and D's ("Let's
+## try the magenta between A and D"), the buff a more saturated green ("Might want to try a bit more
+## of a saturated green for buff"); F is E with the ability a plain grey, and D his pick as it was,
+## beside them (docs/measurements.md, 4 December).
 const ROLE_PRESETS := {
-	"a": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "ff40a0", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff"},
-	"b": {"ROLE_BUFF": "ffffff", "ROLE_DEBUFF": "7a7a7a", "ROLE_ABILITY": "b0b0b0", "ROLE_INTENT": "c8a4ff"},
-	"c": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "7a7a7a", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "c8a4ff"},
 	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "b0b0b0"},
+	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "586880", "ROLE_INTENT": "e8e8e8"},
+	"f": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "646464", "ROLE_INTENT": "e8e8e8"},
 }
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

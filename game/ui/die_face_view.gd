@@ -313,14 +313,15 @@ func _draw() -> void:
 		_draw_veil()
 
 
-## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in the red-red and
-## heavier, and a plate at the middle with its mark and what ends it, its rounds left or the
-## reboot's mark for a jam that waits on one. Hot, for the phone.
+## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in Jammed's colour
+## (a debuff's, the term's on its chip and in text; the pure red is Death's) and heavier, and a
+## plate at the middle with its mark and what ends it, its rounds left or the reboot's mark for a
+## jam that waits on one. Hot, for the phone.
 const VEIL_STRIPE := 14.0
 func _draw_veil() -> void:
 	var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
 	var rect := Rect2(Vector2(0, bob), Vector2(FACE, FACE)).grow(-3.0)
-	var col := Palette.LOSS if jammed else Palette.INK
+	var col := Terms.colour("jammed") if jammed else Palette.INK
 	# Stripes at 45 degrees, clipped to the face's square by their ends.
 	var k := -FACE
 	while k < FACE:
@@ -576,8 +577,8 @@ static func number_mark(f: Face) -> String:
 ## equipment has none): the status a buff grants (its term's id); a debuff's own rule where the
 ## rule has a mark (the Combat Translocator's swap, the Web Bomb's web as the mark it leaves on a
 ## foe: rules written on their one piece since 15 November, their marks kept), else its first
-## keyword that does something to a foe, in content's order (a reach, an area or Rapid stays on
-## the rail); the star when what it does is a rule of its own (the Lorentz Contractor's mines, the
+## keyword that does something to a foe, in content's order (an area, Rapid or Instant stays on
+## the rail: Terms.SHAPES); the star when what it does is a rule of its own (the Lorentz Contractor's mines, the
 ## Reveille Horn's charged turn); "" for any other entry. The rail never shows it twice.
 static func inside_effect(f: Face) -> String:
 	if f == null or not f.is_equipment():
@@ -593,7 +594,7 @@ static func inside_effect(f: Face) -> String:
 			return "webbed"
 		for k in f.keywords:
 			var name: String = Face.KEYWORD_NAMES[k]
-			if Terms.has(name) and Terms.group(name) != "plain" and not Terms.glyph(name).is_empty():
+			if Terms.has(name) and not Terms.SHAPES.has(name) and not Terms.glyph(name).is_empty():
 				return name
 	return "star" if f.has_unique_rule() else ""
 

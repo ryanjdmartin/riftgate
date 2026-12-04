@@ -155,7 +155,7 @@ func test_a_term_draws_a_real_icon_in_a_meaning_never_a_hud_preset() -> void:
 	for id in Terms.TABLE.keys():
 		var g := Terms.glyph(str(id))
 		assert_true(g.is_empty() or drawn.has(g), "%s's icon (%s) is one Glyphs draws" % [id, g])
-		assert_true(Terms.group(str(id)) in ["heat", "guard", "enemy", "harm", "hull", "plain"], "%s sits in a group" % id)
+		assert_true(Terms.GROUPS.has(Terms.group(str(id))), "%s sits in a group" % id)
 		for preset in Settings.HUD_OPTIONS.keys():
 			assert_ne(Terms.colour(str(id)), Settings.HUD_OPTIONS[preset], "%s never wears the %s preset" % [id, preset])
 
@@ -174,6 +174,42 @@ func test_the_die_and_the_chips_wear_each_terms_one_colour() -> void:
 		assert_eq(SkirmishScreen._foe_chip_colour(str(sid)), Terms.colour(term), "a foe's %s chip in its term's colour" % sid)
 		assert_eq(SkirmishScreen._chip_colour(str(sid)), Terms.colour(term), "a machine's %s chip in its term's colour" % sid)
 	assert_true(checked > 25, "the engine's statuses map to their terms")
+
+
+## A term wears the colour its chip would (Ryan, 4 December: "I think die marks and readouts should
+## follow the same colours, yes"): a status its kind's, buff, debuff or ability, the overheat heat's
+## red, Broken a debuff as its chip says; a keyword or a Sprite's rider the kind of the status it
+## lays, one that lays nothing plain, but what moves an intent (Lure, Disrupt) the intent's; and a
+## group is its role's colour, the chips' own.
+func test_a_terms_colour_is_its_chips_role() -> void:
+	var db := ContentDB.load_default()
+	var statuses := 0
+	for id in Terms.TABLE.keys():
+		var e: Dictionary = db.vocabulary.get(str(id), {})
+		if str(e.get("category", "")) != "status":
+			continue
+		var kind := Effects.status_kind(Terms.engine_status(str(id)))
+		if ["buff", "debuff", "ability"].has(kind):
+			statuses += 1
+			assert_eq(Terms.group(str(id)), kind, "%s, a %s, wears its kind's colour" % [id, kind])
+	assert_true(statuses > 60, "the statuses read: %d" % statuses)
+	assert_eq(Terms.group("overheated"), "heat", "the overheat keeps heat's red")
+	assert_eq(Terms.group("broken"), "debuff", "Broken a debuff, as its chip says")
+	assert_eq(Terms.group("ability"), "ability", "the word Ability its role's own")
+	# A keyword the kind of what it lays; a Sprite's rider the same (the engine's status for each).
+	var lays := {}
+	for k in Face.KEYWORD_STATUS.keys():
+		lays[str(Face.KEYWORD_NAMES[k])] = str(Face.KEYWORD_STATUS[k])
+	lays.merge({"scorch": "scorched", "jam": "disabled", "corrupt": "corrupted", "swallow": "swallowed"})
+	for id in lays.keys():
+		assert_eq(Terms.group(str(id)), Effects.status_kind(str(lays[id])), "%s wears what it lays, %s" % [id, lays[id]])
+	for k in Face.KEYWORD_NAMES.keys():
+		var id := str(Face.KEYWORD_NAMES[k])
+		if not id.is_empty() and not lays.has(id):
+			assert_eq(Terms.group(id), "intent" if ["lure", "disrupt"].has(id) else "plain", "%s lays nothing" % id)
+	for g in ["buff", "debuff", "ability", "intent"]:
+		assert_eq(Terms.group_colour(g), UnitView.role_colour(g, Palette.INK), "the %s group is its role's colour" % g)
+	assert_eq(Terms.group_colour("heat"), UnitView.role_colour("heat", Palette.INK), "and heat heat's")
 
 
 func test_shown_text_cuts_out_its_terms() -> void:

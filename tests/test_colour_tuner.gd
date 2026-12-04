@@ -65,23 +65,26 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 	# presets, the enemy's four violets and the meanings, and nothing that draws nothing (the
 	# weapons' flares carry no meaning in play and are never tuned: Ryan, 2 November). The White
 	# Rhino's field joined the meanings on 30 November: its tether says which Sprite is held by which Frame.
-	# The chip roles' five joined on 2 December, a trial of a chip coloured by what it is for (Ryan: "if
-	# we had a standard colour for Buff, Debuff, Ability, Intent, and Danger"), Danger Death alone
-	# since 4 December ("So that just leaves Death").
+	# The chip roles' five joined on 2 December, a chip coloured by what it is for (Ryan: "if we had a
+	# standard colour for Buff, Debuff, Ability, Intent, and Danger"), Danger Death alone since 4
+	# December ("So that just leaves Death"), with the darker red of its solid trial ("If filled it
+	# also probably wants to be a little darker, even").
 	var keys: Array = []
 	for s in ColourTuner.SLOTS:
 		keys.append(str(s[0]))
 	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS",
-		"ROLE_BUFF", "ROLE_DEBUFF", "ROLE_ABILITY", "ROLE_INTENT", "ROLE_DEATH"], "the page's rows")
+		"ROLE_BUFF", "ROLE_DEBUFF", "ROLE_ABILITY", "ROLE_INTENT", "ROLE_DEATH", "ROLE_DEATH_SOLID"], "the page's rows")
 
 
-## The chip roles' trial (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
-## colour"): a preset lays its four at once and reads as laid, Death's own swatch aside (4 December:
-## its own red or heat's, its own look), and the page shows the looks and the presets over the five
-## swatches.
+## The chip roles' sets (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
+## colour"): a preset lays its four at once and reads as laid, Death's own swatches aside, E is the
+## game's own (4 December, off his "D works the best by far"), and the page shows the two trials and
+## the presets over the swatches.
 func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 	ColourTuner.reset_all(false)
-	var b: Dictionary = ColourTuner.ROLE_PRESETS["b"]
+	for k in (ColourTuner.ROLE_PRESETS["e"] as Dictionary).keys():
+		assert_eq(ColourTuner.defaults()[k], Color(str(ColourTuner.ROLE_PRESETS["e"][k])), "E is the game's %s" % k)
+	var b: Dictionary = ColourTuner.ROLE_PRESETS["d"]
 	ColourTuner.lay(b, false)
 	for k in b.keys():
 		assert_eq(ColourTuner.value(str(k)), Color(str(b[k])), "the preset lays %s" % k)
@@ -90,7 +93,7 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 		var keys: Array = (ColourTuner.ROLE_PRESETS[id] as Dictionary).keys()
 		keys.sort()
 		assert_eq(keys, ["ROLE_ABILITY", "ROLE_BUFF", "ROLE_DEBUFF", "ROLE_INTENT"], "preset %s lays the four, Death's aside" % id)
-	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["a"]), "another does not")
+	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["f"]), "another does not")
 	ColourTuner.reset_all(false)
 	assert_eq(Palette.ROLE_BUFF, ColourTuner.defaults()["ROLE_BUFF"], "RESET ALL takes them back")
 	var menu := PauseMenu.new()
@@ -102,8 +105,10 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["TODAY", "WHOLE", "FILLED", "FRAME", "HEX", "ROUND", "OCTAGON", "RED", "HEAT", "EDGED", "SOLID", "A", "B", "C", "D"]:
+	for want in ["TODAY", "HEX", "ROUND", "OCTAGON", "EDGED", "SOLID", "D", "E", "F"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
+	for gone in ["WHOLE", "FILLED", "FRAME", "RED", "HEAT"]:
+		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
 	menu.free()
 
 

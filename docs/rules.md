@@ -404,7 +404,7 @@ whole. A second one renews to the larger count, never adds.
   the Buzzard's). The readout says each on a line of its own, headed by
   the same box. A dark entry does nothing, and the die shows its own face dimmed under a veil of
   stripes, a plate on its foot with the clock and its turns left (a cooldown, Rapid's own
-  switch-off) or the reboot's mark, the stripes heavier and in the red-red (a foe's jam). How each
+  switch-off) or the reboot's mark, the stripes heavier and in Jammed's magenta (a foe's jam). How each
   mark is drawn is `tools/die_sheet.gd`'s sheet and `game/ui/glyphs.gd`; why, the bible's
   section 6.
 
@@ -554,11 +554,13 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   a foe's move carries (Every Frame, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
-  wears one colour on the die, on its chip and in text, its group's: heat's red-orange for
-  fire, heat and what hits harder, the shield's blue for what protects or holds, the enemy's
-  violet for what only a foe does, the red-red for harm (Exposed), the
-  hull's colour for a price in hull, and ink for a shape, a reach or a rule; never the HUD
-  colour.
+  wears one colour on the die, on its chip and in text, its chip's role (the chips, below): a
+  status its kind's, a buff's green, a debuff's magenta or an Ability's blue-grey; a keyword or
+  a move's rider the colour of the status it lays; the intent's near-white for what turns a
+  foe's move (Lure, Disrupt) and for the move's own words (Every Frame, Every Sprite,
+  Countdown, Self-Destruct); heat's red for Overheated, the shield's blue for a price in
+  shield, the hull's colour for a price in hull, and ink for a shape, a reach, a rule or a
+  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour.
   A piece that changes its machine's form wears that form's chip: on the Polar Bear, a buff it
   may spend on itself the seal's while its shell is open, and a weapon the opening's while it is
   sealed; the sealed machine wears a shell round it, a burst as it seals or opens.
@@ -918,9 +920,10 @@ Enraged, a module's Empowered or Armoured): a
 stack is a stack, whatever granted it.
 
 Every status on a unit says what it is, wherever it shows: a **buff**, which a Purge reaches,
-wears a wedge pointing up off its chip's top, and its hold line begins "Buff"; a
-**debuff**, laid by the other side, wears a wedge pointing down off its chip's bottom at the
-opposite corner, and its line begins "Debuff"; an Ability its solid tile and "Ability". A term's tip heads a
+wears the buff's green on its chip, its mark and its edge, and its hold line begins "Buff"; a
+**debuff**, laid by the other side, wears the debuff's magenta, and its line begins "Debuff";
+an Ability its solid tile in the Ability's blue-grey and "Ability". A foe's intent wears the
+intent's near-white, and Death, the skull a preview shows on a unit it will fell, the pure red. A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and
 ABILITIES. A chip shows its stacks as a plain number, none for a single stack, a timer's and a
 count's at one too, and its line names it with them, "Brittle 2"; "×" only ever means times (a

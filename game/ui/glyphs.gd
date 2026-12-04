@@ -739,11 +739,13 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			ci.draw_rect(Rect2(c - Vector2(s, s), Vector2(size, size)), color, false, width)
 
 
-## The colour a mark for this id takes: a term's, by its group in the one table (Terms), so the
-## die's keyword marks, the chips and the text agree, never the HUD colour (Ryan, 30 October:
-## "Stay away from HUD colour"); a mark that is no term keeps its own: heat's for what heats, the
-## enemy's violet for a foe's doing, the red-red for a death, white for a written-out rule, and
-## the HUD colour for the chrome's own marks (a lock).
+## The colour a mark for this id takes: a term's, the role its chip wears, from the one table
+## (Terms), so the die's keyword marks, the chips and the text agree, never the HUD colour (Ryan,
+## 30 October: "Stay away from HUD colour"; 4 December: "I think die marks and readouts should
+## follow the same colours, yes"); a mark that is no term takes its term's where it stands for one
+## (the Polar Bear's seal, a shield broken), heat's for heat, the red-red for a death, white for a
+## rule written on its piece (the star, the Combat Translocator's swap), and the HUD colour for the
+## chrome's own marks (a lock).
 static func colour_for(id: String) -> Color:
 	if Terms.has(id):
 		return Terms.colour(id)
@@ -752,16 +754,18 @@ static func colour_for(id: String) -> Color:
 			return Terms.colour("sealed")   # the Polar Bear's shell, the Sealed status's colour
 		"exposed":
 			return Terms.colour("exposure")
-		"overcharge", "heat", "scorch", "spin", "mine":
-			return Palette.HEAT
 		"shieldbreak":
-			return Palette.ENEMY
-		"swap":
-			return Palette.SHIELD   # the Combat Translocator's mark in its gear: its rule its own, in line, no term since 30 November
+			return Terms.colour("broken")
+		"overcharge":
+			return Terms.colour("overcharged")
+		"spin":
+			return Terms.colour("spun_up")
+		"heat":
+			return Palette.HEAT
 		"skull":
 			return Palette.LOSS
-		"star":
-			return Palette.SELECT
+		"star", "swap":
+			return Palette.SELECT   # a rule of its own: the swap the Combat Translocator's, written on it, no term since 30 November
 		_:
 			return Palette.HUD
 
