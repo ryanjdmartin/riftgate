@@ -78,7 +78,10 @@ func _on_frame() -> void:
 		_by_shown[_shown] = acc
 		add_render(_views, _groups)
 	_began = now
-	_shown = shown(_battle)   # the frame's input is in by now: what this frame shows
+	# The frame's input is in by now: what this frame shows. A battle screen freed since it was
+	# found (it is looked for once a second) reads as none: handed on as it is, the typed
+	# parameter refuses it before `shown` can test it, an error every frame until the next look.
+	_shown = shown(_battle if is_instance_valid(_battle) else null)
 
 
 func _on_pre_draw() -> void:

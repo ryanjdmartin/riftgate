@@ -14101,3 +14101,61 @@ the walks kept, run replanning, kept, replanning, kept, muted, each run's output
   master bus muted instead stalled the same).
 - The Pixel's share of its 115 ms is not measured; on the desk the tap was about 45 ms of the 98,
   the walks about 40 of that.
+
+## 4 December: the stills and the kept walks on the Pixel, by the frame log; the pops were the watcher's
+
+Main at `77f88569` (the portraits held as stills, the walks kept on a tap that moves nothing) on
+the Pixel 9, a debug build at MSAA 4X, played by Ryan from his saved battle. The debug build's
+frame log ran throughout (`phone_watch.py --perf`); the watcher itself read the phone for the first
+two minutes of play and was then stopped, to test the pops. Its own copy of the game's log
+stayed empty (its `adb logcat` stream ended as the build was installed), so the frame log was read
+from a second capture, which reached back only to 11:21:01: the phone's log buffer had already
+dropped the battle's first minute, and with it the hitch Ryan saw before his first pan. A cell is
+its frames' mean over the six minutes after the watcher stopped; the 3 December column is that
+entry's after build.
+
+| Shown | Frames | fps (ms) | 3 December, fps (ms) |
+|---|---|---|---|
+| The map | 8,707 | 59.6 (16.8) | 57.0 (17.5) |
+| The map under a finger | 3,675 | 56.5 (17.7) | 46.0 (21.7) |
+| A machine in hand | 9,494 | 57.7 (17.3) | 50.6 (19.8) |
+
+- Ryan's read: "it FEELS much smoother panning, right from the start. Still saw a slight hitch
+  before the first pan, though."
+- The pops were the watcher's. With it reading the game's memory every ten seconds
+  (`dumpsys meminfo`), the game's log shows a forced garbage collection at every read, and Ryan
+  heard three pops in under a minute; it stopped at 11:23:28 and he heard none after it ("yeah no
+  more pops"). Its reads stalled frames as well: of the five-second windows with the map untouched,
+  4 of 11 held a frame of 70 to 110 ms while it ran, and none of 10 after.
+- A frame costs the phone's CPU about 17.2 ms against the 16.7 of a 60 Hz frame: the process step
+  8.8 (the map's draw 5.2, its 3D map's tick 1.7) and the rendering 7.8 (the map's world 3.1, its
+  machines' layer 2.1, the screen 1.2). No machine's own view rendered: the stills hold.
+- What is left of the long frames came while Ryan planned: 17 windows of 75 held one, 62 to 146 ms
+  (median 78), each with a machine in hand or the map under a finger. Laying a move plans every
+  pack's walk again (about 40 ms on the desk, the walks' entry above).
+- Godot's memory 161 to 164 MB and its video memory 207 to 208 MB over the six minutes; the
+  watcher's graphics memory at most 455 MB, against 517 on 3 December.
+- The whole map in view is the one place under 60 (Ryan: "I only see frames below 60 on my overlay
+  when im playing at far-out zoom levels. This is the 16-deep map right now so that's as much as
+  we're currently planning on jamming into a frame"). The frame log's windows of 2,000 draw calls
+  and more (36) ran 17.4 ms against 16.8 for those under 1,300 (31): the map's world 3.5 ms
+  against 2.5 and its machines' layer 2.5 against 1.4, the map's draw pass 5.0 and 5.1 alike.
+- Then the game restarted twice, the battle opening from its save in 2.3 and 2.4 s, with the
+  frame log alone (no watcher): the first frames under a finger ran 17.2 to 18.9 ms on average with
+  no long frame, and Ryan saw no hitch ("yeah, no hitches"). The hitch he saw before the first
+  pan of the first launch is not in the capture: the watcher's reads were stalling frames then,
+  and that launch was the first after the install, its changed shaders compiled on first use.
+- A fight, 2 minutes: 16.6 to 17.3 ms a window (58 to 60 fps), about 740 draw calls, its handover
+  one frame of 825 ms. Six frames in it of 188 to 198 ms (11:33:06 to 11:34:41), unexplained.
+- Warm (the skin about 40 °C, Android's thermal status 1, an hour into play and charging), the
+  whole map ran 17.4 to 18.7 ms before the fight and 19.0 to 19.6 after a round's end, a machine
+  in hand there 22.1 to 22.5 ms with laid moves of 83 to 88 ms; the round's end itself two frames,
+  102 and 143 ms. Into the second round (11:38 to 11:41, thermal status 2, the skin 43 °C) every
+  piece had grown by about a quarter: a frame 19.3 to 21.7 ms (46 to 52 fps) at every zoom but the
+  closest on empty ground, the process step 10.3 to 12.2 (the map's draw 6.1 to 7.2, its 3D map's
+  tick 1.5 to 2.4) and the machines' layer 3.1 to 3.4 with the squad on screen; laying an order
+  there stalled a frame 79 to 104 ms. Ryan: "this second round i have steadily about 3-4 frames
+  less everywhere except fully zoomed in on a section of empty map. It actually is the worst when
+  the Frames are on screen".
+- The frame log logged a script error every frame for up to a second after a battle was left: it
+  handed the freed screen to `PerfLog.shown`'s typed parameter (mended the same day, with a test).

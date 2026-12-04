@@ -481,6 +481,20 @@ func test_the_frame_log_reads_what_the_battle_screen_shows() -> void:
 	s.free()
 
 
+## A battle screen freed since the frame log found it (it looks once a second) reads as none, so
+## leaving a battle logs no error every frame until it looks again (4 December, on the phone).
+func test_the_frame_log_reads_a_freed_battle_screen_as_none() -> void:
+	var s := _screen()
+	var perf := PerfLog.new()
+	perf._battle = s
+	perf._on_frame()
+	assert_eq(perf._shown, "map", "the screen read")
+	s.free()
+	perf._on_frame()
+	assert_eq(perf._shown, "other", "a freed screen reads as none")
+	perf.free()
+
+
 ## A Fracture a fight earns is announced as the map comes back (Ryan, 9 November: "Fractures need
 ## to be announced. The fracture meter needs to be a prominent, always visible UI component"): the
 ## top bar's gauge flashes, and the bar reads the count the battle holds.
