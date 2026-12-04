@@ -1337,9 +1337,11 @@ func _power_screen(list: Array) -> SkirmishScreen:
 
 
 ## The commander's powers where the log strip stood (Ryan, 3 December: "Go with two slots, they can
-## go where the log is"): a slot each on the row, inside its glass and short of LOG; a power is
-## aimed by a drag as a die is, what it may land on lit; a power aimed at nothing lands on REROLL or
-## on a double-tap; a used one goes dark for its cooldown; a tap reads it; UNDO takes it back.
+## go where the log is"): a slot each on the row, inside its glass and short of LOG, as tall as it and
+## level with it (Ryan, 4 December: "They and the log/view/target buttons should be the same
+## height"); a power is aimed by a drag as a die is, what it may land on lit; a power aimed at nothing
+## lands on REROLL or on a double-tap; a used one goes dark for its cooldown; a tap reads it; UNDO
+## takes it back.
 func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag() -> void:
 	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
 	assert_eq(s._power_views.size(), 2, "a slot a power")
@@ -1348,6 +1350,7 @@ func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag(
 		var r: Rect2 = s._power_views[k].get_rect()
 		assert_true(glass.encloses(r), "slot %d inside the row's glass" % k)
 		assert_true(r.end.x <= s._log_btn.position.x, "slot %d short of LOG" % k)
+		assert_eq([r.position.y, r.size.y], [s._log_btn.position.y, s._log_btn.size.y], "slot %d as tall as LOG and level with it" % k)
 		assert_true(r.end.y <= s.DIE_Y, "slot %d over the dice" % k)
 	assert_true(s._power_views[0].get_rect().end.x <= s._power_views[1].position.x, "side by side")
 	assert_true(s._power_views[0].usable and s._power_views[1].usable, "both up with a use to make")

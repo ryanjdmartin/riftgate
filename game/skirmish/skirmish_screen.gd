@@ -40,10 +40,13 @@ var BACK_Y := 72.0    # the foes' ground starts 14 above: 16 px of black under t
 var FRONT_Y := 266.0
 const SLOT_SIZE := Vector2(150, 194)     # floating gauge 18 + a 72x96 foe at two device pixels a pixel on the 1080 phone (96x128 design) + chip row 38
 const MASSIVE_SIZE := Vector2(150, 388)  # 96x144 massive foes across both ranks, the same way
-var EYE_Y := 510.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
+var EYE_Y := 548.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
+## The side of the row's square buttons (LOG, the controls' switch, the eye), and the height of the
+## powers' slots beside them (Ryan, 4 December: "They and the log/view/target buttons should be the
+## same height ... I'd like to keep them square if possible").
 const EYE := 60.0
-var POWERS_Y := 508.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
-const POWERS_H := 112.0
+var POWERS_Y := 546.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
+const POWERS_H := EYE + 14.0   # the powers' row's glass under POWERS_Y: its buttons and slots, 2 down, and 12 under them
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
 var REROLL_Y := 768.0
@@ -59,13 +62,14 @@ const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip r
 const CHIP_ROOM := 2.0 * (UnitView.CHIP_H + UnitView.ROW_GAP)
 var BOTTOM_Y := 1210.0
 ## The rows' places on the 1280 design, scaled to the screen in `_build`. The machines stand 40 higher
-## and END TURN 14 lower than until 2 November, so three rows of chips fit between them.
-const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "EYE_Y": 510.0, "POWERS_Y": 508.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
+## and END TURN 14 lower than until 2 November, so three rows of chips fit between them. The powers'
+## row rests on the dice's glass, so the field above it takes the height the row does not use.
+const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "EYE_Y": 548.0, "POWERS_Y": 546.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
 ## The rows with the controls at the bottom (Ryan, 29 October: "Skirmish Controls", "bottom"
 ## or "middle", Settings): the foes where they were, the machines right under them in one
 ## scene, then the powers, dice and Reroll, the powers' row far enough down for three rows of chips
 ## under the machines. RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
-const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "POWERS_Y": 850.0, "EYE_Y": 852.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
+const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "POWERS_Y": 888.0, "EYE_Y": 890.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
 ## The field (Ryan, 29 October: "it's 100% field"): one floor from the horizon to the machines'
 ## feet, the other world painted far under the foes and our ground near under the machines,
 ## seen by one level camera that the floor, the backdrop's bands and every machine's view
@@ -88,10 +92,7 @@ const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those l
 var _cam := {}              # _field_camera
 const BOTTOM_BTN := Vector2(210, 60)
 const MECH_POWERS_GAP := 18.0  # with the controls at the bottom, from the machines' row to the powers' row
-## The powers' slots: their height on the row, the gap between two, and the room they leave the
-## LOG button, the controls' switch and the eye at the row's right.
-const POWER_H := 98.0
-const POWER_GAP := 20.0
+const POWER_GAP := 20.0   # between two of the powers' slots
 const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
 const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
@@ -874,12 +875,13 @@ func _log_btn_x() -> float:
 
 
 ## Where power slot `k` stands on the powers' row: the slots share the row from its left margin to
-## LOG's gap, the fight's count of them across it (two since 3 December).
+## LOG's gap, the fight's count of them across it (two since 3 December), each as tall as LOG and the
+## buttons beside it (EYE).
 func power_slot_rect(k: int) -> Rect2:
 	var n := maxi(1, sk.powers.size() if sk != null else 1)
 	var room := _log_btn_x() - 14.0 - 12.0
 	var w := (room - POWER_GAP * (n - 1)) / n
-	return Rect2(Vector2(12.0 + k * (w + POWER_GAP), EYE_Y), Vector2(w, POWER_H))
+	return Rect2(Vector2(12.0 + k * (w + POWER_GAP), EYE_Y), Vector2(w, EYE))
 
 
 ## Where the controls sit (Settings.SKIRMISH_CONTROLS): the environment's, else the setting.

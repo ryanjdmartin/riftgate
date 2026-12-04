@@ -489,17 +489,18 @@ whole. A second one renews to the larger count, never adds.
 - UNDO takes a power back like a spend, its cooldown with it, unless it drew: a Retask with more
   than one place to land is a roll, UNDO's floor.
 - On the screen the powers sit in their slots on the row the log stood on, the log behind LOG
-  beside the intent eye and the switch, each slot wearing the mark of what it does. A tap reads a
-  power. A drag aims it, the one way to use it: at a die or a machine, any machine for one over
-  the whole team, a foe for one aimed at a foe, any foe for one over the whole field, and at
-  REROLL for one aimed at nobody, what it may land on lit; a double-tap reads it. Call opens its
-  chooser as it lands, the whole die with the entries it cannot choose dimmed. A Lure dropped on
-  its foe waits as a Swap's second target does: its aim pinned on the foe, the machines it may turn
-  the foe on lit, a tap on one landing it and a tap on nothing putting it back. A dark power is
-  striped and dash-edged with its rounds left in a plate. A die locked in wears a second, heavier
-  set of brackets and LOCKED IN under its face, used or not, its readout naming the component it
-  keeps; a hold on it reads it. A rank flip draws the field with the ranks traded, and END TURN
-  draws them back before the enemy's turn plays.
+  beside the intent eye and the switch, each slot as tall as those three square buttons and wearing
+  the mark of what it does, its name beside the mark and its cooldown at its right. A tap reads a
+  power. A drag aims it, the one way to use it: at a die or a machine, any machine for one over the
+  whole team, a foe for one aimed at a foe, any foe for one over the whole field, and at REROLL for
+  one aimed at nobody, what it may land on lit; a double-tap reads it. Call opens its chooser as it
+  lands, the whole die with the entries it cannot choose dimmed. A Lure dropped on its foe waits as
+  a Swap's second target does: its aim pinned on the foe, the machines it may turn the foe on lit,
+  a tap on one landing it and a tap on nothing putting it back. A dark power is striped and
+  dash-edged with its rounds left in a plate in its cooldown's place. A die locked in wears a
+  second, heavier set of brackets and LOCKED IN under its face, used or not, its readout naming the
+  component it keeps; a hold on it reads it. A rank flip draws the field with the ranks traded, and
+  END TURN draws them back before the enemy's turn plays.
 - No policy spends a power, and the balance and campaign runners bring none.
 
 ### Reach

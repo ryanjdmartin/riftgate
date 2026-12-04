@@ -3,12 +3,14 @@ extends Control
 
 ## A commander's power in its slot, on the row the log strip stood on (the bible's section 8; Ryan,
 ## 3 December: "Go with two slots, they can go where the log is, and log can move to a button
-## popup"). A plate in the dice's own frame: the power's mark at its left, holding its number where
-## it reads one (Recalibrate's rerolls), its name beside it, its cooldown along the foot as a die's
-## costs are. Its states are told apart by structure, never by the colour alone: up with a use to
-## make now, a solid edge and bracket corners; up with nothing it can do now, a faint plain edge; dark,
-## a dashed edge, a dark component's stripes and a plate with the rounds it has left; in hand, lit,
-## heavy-edged, while the screen draws the aim from it.
+## popup"), as tall as the buttons beside it (Ryan, 4 December: "They and the log/view/target
+## buttons should be the same height"). A plate in the dice's own frame, laid along its height: the
+## power's mark at its left, holding its number where it reads one (Recalibrate's rerolls), its name
+## beside it, its cooldown at its right. Its states are told apart by structure, never by the colour
+## alone: up with a use to make now, a solid edge and bracket corners; up with nothing it can do now,
+## a faint plain edge; dark, a dashed edge, a dark component's stripes and, in the cooldown's place, a
+## plate with the rounds it has left; in hand, lit, heavy-edged, while the screen draws the aim from
+## it.
 ##
 ## Gestures (the dice's, Ryan, 30 October):
 ##   tap         -> `tapped`         read the power: its readout opens, or closes
@@ -25,19 +27,22 @@ signal drag_moved(global_pos: Vector2)
 signal drag_ended(global_pos: Vector2)
 
 const CUT := 14.0
-const MARK_W := 40.0         # the power's mark, at the plate's left
-const MARK_X := 14.0         # its left edge
-const NAME_MAX := 22         # the name's size, stepped down until it fits, then onto two lines
+const MARK_W := 36.0         # the power's mark, at the plate's left
+const MARK_X := 12.0         # its left edge
+const NAME_GAP := 8.0        # from the mark to the name
+const NAME_MAX := 20         # the name's size, stepped down until it fits, then onto two lines
 const NAME_MIN := 15
-const COST_ICON := 14.0      # the cooldown along the foot: its clock,
+const COST_ICON := 14.0      # the cooldown at the right: its clock,
 const COST_SIZE := 16        # and its number
 const VALUE_SIZE := 18       # the number inside the mark
 const STRIPE := 14.0         # a dark power's stripes, as a dark component's
+const PLATE_H := 32.0        # a dark power's plate of rounds left, in the cooldown's place,
+const PLATE_SIZE := 22       # and its number
 
 var power_name: String = ""
 var effect: String = ""
 var value: int = 0           # the number its effect reads (Recalibrate's rerolls), inside its mark; 0 for none
-var cooldown: int = 0        # the rounds a use darkens it, along the foot
+var cooldown: int = 0        # the rounds a use darkens it, at the right
 var dark: int = 0            # the rounds it has left dark, this one included (Skirmish.power_dark_rounds); 0 up
 var usable: bool = false     # up with a use to make now
 var armed: bool = false      # in hand: the screen draws the aim from it
@@ -155,7 +160,7 @@ func _draw() -> void:
 		_stripes(rect)
 		_dashes(Hud.cut(rect, CUT), Color(hud, 0.7), 1.6)
 	# The mark, its number inside it where the effect reads one.
-	var mc := Vector2(MARK_X + MARK_W * 0.5, size.y * 0.5 - 6.0)
+	var mc := Vector2(MARK_X + MARK_W * 0.5, size.y * 0.5)
 	var glyph := glyph_for(effect)
 	Glyphs.draw(self, glyph, mc, MARK_W * (0.9 if glyph == "reroll" else 0.8), ink, 2.4)
 	if value > 0:
@@ -163,35 +168,41 @@ func _draw() -> void:
 		var vf := Hud.display_bold()
 		var vw := vf.get_string_size(vt, HORIZONTAL_ALIGNMENT_LEFT, -1, VALUE_SIZE).x
 		draw_string(vf, Vector2(mc.x - vw * 0.5, mc.y + vf.get_ascent(VALUE_SIZE) * 0.36), vt, HORIZONTAL_ALIGNMENT_LEFT, -1, VALUE_SIZE, ink)
-	# The name beside it, stepped down to fit, onto two lines past the smallest size.
+	# The name beside it, stepped down to fit, onto two lines past the smallest size, clear of the
+	# widest plate its cooldown can show, so it never changes as the power darkens.
 	var font := Hud.display_bold()
-	var x0 := MARK_X + MARK_W + 10.0
-	var fit := name_fit(power_name.to_upper(), font, size.x - x0 - 10.0)
+	var x0 := MARK_X + MARK_W + NAME_GAP
+	var fit := name_fit(power_name.to_upper(), font, _plate_rect(str(cooldown + 1)).position.x - 8.0 - x0)
 	var lines: Array = fit[0]
 	var px: int = fit[1]
 	var step := float(px) * 1.08
-	var mid := size.y * 0.5 - 8.0
+	var mid := size.y * 0.5
 	var y := mid - step * (lines.size() - 1) * 0.5 + font.get_ascent(px) * 0.36
 	for line in lines:
 		draw_string(font, Vector2(x0, y), str(line), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.INK, a))
 		y += step
-	# The foot: its cooldown as a die's cost, or, dark, the rounds it has left in a plate.
+	# At the right: its cooldown as a die's cost, or, dark, the rounds it has left in a plate.
 	var mono := Hud.mono()
 	if up:
 		var ct := str(cooldown)
 		var cw := mono.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, COST_SIZE).x
-		var foot := size.y - 12.0
+		var cy := size.y * 0.5
 		var right := size.x - 12.0
-		draw_string(mono, Vector2(right - cw, foot + mono.get_ascent(COST_SIZE) * 0.36), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, COST_SIZE, ink)
-		Glyphs.draw(self, "cooldown", Vector2(right - cw - 4.0 - COST_ICON * 0.5, foot), COST_ICON, ink, 1.8)
+		draw_string(mono, Vector2(right - cw, cy + mono.get_ascent(COST_SIZE) * 0.36), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, COST_SIZE, ink)
+		Glyphs.draw(self, "cooldown", Vector2(right - cw - 4.0 - COST_ICON * 0.5, cy), COST_ICON, ink, 1.8)
 	else:
 		var count := str(dark)
-		var big := Hud.display_bold()
-		var w := 34.0 + big.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 4.0
-		var plate := Rect2(Vector2(size.x - 10.0 - w, size.y - 40.0), Vector2(w, 32.0))
+		var plate := _plate_rect(count)
 		Hud.box(self, plate, 5.0, Color(Palette.BG, 0.95), Palette.INK, 2.5)
-		Glyphs.draw(self, "cooldown", plate.position + Vector2(17.0, 16.0), 20, Palette.INK, 2.4)
-		draw_string(big, Vector2(plate.position.x + 32.0, plate.end.y - 8.0), count, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Palette.INK)
+		Glyphs.draw(self, "cooldown", plate.position + Vector2(17.0, PLATE_H * 0.5), 20, Palette.INK, 2.4)
+		draw_string(Hud.display_bold(), Vector2(plate.position.x + 32.0, plate.end.y - 8.0), count, HORIZONTAL_ALIGNMENT_LEFT, -1, PLATE_SIZE, Palette.INK)
+
+
+## The plate a dark power shows `count` rounds left in, at the right edge, centred on the slot's
+## height: the cooldown's place.
+func _plate_rect(count: String) -> Rect2:
+	var w := 34.0 + Hud.display_bold().get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, PLATE_SIZE).x + 4.0
+	return Rect2(Vector2(size.x - 10.0 - w, (size.y - PLATE_H) * 0.5), Vector2(w, PLATE_H))
 
 
 ## A name fitted to `room`: one line at the largest size that fits, else two lines split at a
