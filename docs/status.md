@@ -52,8 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1705 tests, 419,332 checks, green on 4.8-beta4 (4 December, main with the walkers' feet
-  and gaits landed beside the Macaque's step into the dash and out of it). Read the checks' count,
+- Tests: 1712 tests, 419,886 checks, green on 4.8-beta4 (4 December, main and the text pass over
+  every shown text, rule 24's sentence a line in). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
   every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
   times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
@@ -62,7 +62,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   copies a model's import writes). The hook imports only a checkout with no `.godot`: a suite
   failing on an undeclared class name, or on a function a script plainly declares, wants
   `--import` first. A model build rewrites `tools/lowforge/tiles/` too, and those are restored.
-- Saves: the battle's version is 50, the run's 40 and the quick run's 23 (`sim/save.gd`). A save
+- Saves: the battle's version is 51, the run's 41 and the quick run's 24 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -107,7 +107,7 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes; no locked piece's number rises with the tier, Ryan: "they
   scale with either the upgrades, or with the kit") and its branch's pick, a passive scoped to a
   locked piece or a step that may tweak as many pieces as it needs (the rules' Branches; the
-  bible's locked and tiers rows). Thirteen carry `branches`; an upgraded piece wears a chevron a step
+  bible's locked and tiers rows). Fourteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
   numbers; his play of every one built passed on 2 December, the numbers still placeholders. The newest are Minerva's: the White Rhino (tier
@@ -117,8 +117,13 @@ play line in the to-do's Ryan list.
   every name his). The Clydesdale took his redesign of 2 December: two Carriages, Alpha and Bravo,
   its Changeover Instant, Changed Over always on it as an A or a B, two module slots, and his
   branches, Workhorse (a swap's buffs, then the first plain use a round swapping and acting again)
-  and Versatile (a module slot each, and a team reroll a turn). The Musk Ox and the gunship are
-  unfinished by his own notes. Four tier ones a
+  and Versatile (a module slot each, and a team reroll a turn). The Wild Boar took his kit of 3
+  December: Juggernaut while it has a Barrier or Armoured (its weapons ignoring armour), its weapons
+  Direct with Penetrate 2, its Plow a Rapid Armoured 2 on itself, its stock's Ankle Mortar Twin
+  Autoguns, and his branches, Unstoppable (a cleanse as Juggernaut is gained and Debuff immunity,
+  then Penetrate's Suppress) and Unbreakable (Armoured kept to a third, then its Armour on every
+  hit); the Nemesis's Rage cleanses once as it is gained, the same rule. The Musk Ox and the gunship
+  are unfinished by his own notes. Four tier ones a
   maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
   four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's
   armour 1). The designs still to come are briefs (`docs/briefs/README.md`).
@@ -207,7 +212,12 @@ play line in the to-do's Ryan list.
   reading the campaign's rules (8), the campaign's spellings named (9, in part). Left, each its own
   pass: the 3D map's geometry (4), the four Dijkstras, the tie-break schemes (10, a behaviour
   change), the unused lists and the battle screens' strings as templates.
-- **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
+- **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
+  written to it, drawn or not (4 December: a pass over all 2168 slots, his passed texts included,
+  none of which needed a change), but the pieces whose rework waits (the Swallowtail's Carry and
+  Muster, the Musk Ox's Ammo, the commander's planned entries); the Text tab's lints, run on every
+  slot, flag only those, the trigger tips' engine ids, two long reference tips and a planned city
+  ability's name. Every word
   the game composes from a piece's numbers is a template (`content/templates.json`, read through
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
   `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
@@ -216,7 +226,8 @@ play line in the to-do's Ryan list.
   words"). The
   in-game keywords list holds the shared words alone (the vocabulary's `glossary` says why one is
   left out). Codex and flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for
-  its own messages alone. The ledger signs nothing, so every shown text is a session's draft; he
+  its own messages alone. The ledger holds eight texts he passed and none he wrote, so every other
+  shown text is a session's draft; he
   judges the text in play and raises what he finds (1 December: "it doesn't need to be a task").
 - **The hangar page.** `tools/hangar.html` over `tools/hangar_data.py`'s files, a tab a kind:
   Chassis (every machine a card, its sheet with its codex, flavour and brief, and the Briefs list
@@ -311,8 +322,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
-   its decisions are rows and content. The locked pieces' footing first (the Wild Boar's round
-   with Ryan, then the tier twos; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
+   its decisions are rows and content. The locked pieces' footing first (the tier twos and the
+   Baboon; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built but unfinished
    (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier one, the
    White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on
    his directions of 5 and 6 November, the rest as its session comes. The to-do's roster is
@@ -367,8 +378,14 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 404
-  (4 December) is the last publish, from main as the walkers' branch landed on it (`2a33a2a`):
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 406
+  (4 December, from `claude/beautiful-einstein-vb155c` at `b7c7174`, on main since) is the last
+  publish, its page alone: every title on a line of its own over its text, as the game prints it.
+  405 before it drew a passive, a step, a module's rule and a term's entry as the codex does
+  (`dd8cb9a`), with `readouts.json` carrying the codex's look, built on the walkers' branch's tree.
+  Main's content has moved since (the Wild Boar's kit and branches, merged the same day), so the
+  next publish carries `content/chassis.json` and the data built from it. 404 (4 December) is
+  from main as the walkers' branch landed on it (`2a33a2a`):
   `motion.js`, the walkers' squaring, planting and flat feet beside the Macaque's takeoff, landing
   and turn option, the Macaque's rig with them, and main's `designs.json` and `text.json`; every
   other file was live already. A publish names the page as well (`file_path`: the service

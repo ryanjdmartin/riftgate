@@ -45,6 +45,30 @@ func test_the_draft_takes_three_and_opens_the_hangar() -> void:
 	s.free()
 
 
+## A machine's passive as the codex prints it: its name a line of its own in bold, its words under
+## it (Ryan, 4 December: "the passive name should be on its own line with the text under it, not beside").
+func test_a_machines_passive_stands_under_its_name() -> void:
+	var s := _screen()
+	var u: Unit = null
+	for id in s.run.db.chassis.keys():
+		if str(s.run.db.chassis[id].get("status", "")) == "planned":
+			continue
+		var m := s.run.db.make_mech(str(id))
+		if not m.passive.is_empty() and not str(m.passive.get("description", "")).is_empty():
+			u = m
+			break
+	assert_true(u != null, "a machine with a passive to show")
+	var block := s._passive_block(u)
+	assert_eq(block.get_child_count(), 2, "two lines: the name, then its words")
+	var name_l: Label = block.get_child(0)
+	assert_eq(name_l.text, str(u.passive.get("name", "")).to_upper(), "the name alone on its line")
+	assert_eq(name_l.get_theme_font("font"), Hud.display_bold(), "in bold")
+	var said: Label = block.get_child(1)
+	assert_eq(said.text, Templates.with_self(str(u.passive.get("description", "")), {"self": Templates.self_of(u)}), "its words under it, nothing run in")
+	block.free()
+	s.free()
+
+
 func test_the_hangar_fits_from_the_stores_and_sets_the_squad() -> void:
 	var s := _drafted()
 	var r := s.run

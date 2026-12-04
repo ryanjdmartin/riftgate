@@ -786,18 +786,17 @@
    "design": {
     "stage": "draft",
     "fantasy": "The Wild Boar's front end: a ram and a plow blade that go through a wall or a rank of fodder at the same speed.",
-    "niche": "The Boar's locked self-defence since 11 November (Ryan: \"Breaching plow could easily earn its place by simply being a self-defense that does something else\"; \"Cleanse self and gain Barrier, cooldown 1\"): it clears the Boar's debuffs and puts a Barrier up, and the passive turns that Barrier into Breach on the next gun it fires. Until then a Direct 4 Spread 2 cleave that braced 2. Since 15 November that gun ignores armour, a written rule where Breach stood."
+    "niche": "The Wild Boar's locked piece since 3 December, Ryan's: \"Breaching Plow: Target Self, Rapid, Armoured 2\". Its Armoured gives the Boar Juggernaut, and Rapid rolls its die again so it can strike the same turn, its weapons ignoring armour. Until then a Cleanse and a Barrier on itself, a cooldown of 1, whose Barrier waited as the Juggernaut Drive for its next weapon; the Cleanse moved onto Unstoppable I."
    },
    "face": {
     "kind": "buff",
-    "status": "barrier",
-    "stacks": 1,
+    "status": "braced",
+    "stacks": 2,
     "rounds": 1,
     "targets": "self",
     "keywords": [
-     "cleanse"
-    ],
-    "cooldown": 1
+     "rapid"
+    ]
    },
    "passive": null,
    "tags": [

@@ -100,7 +100,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   it. A step on the passive takes over the effect it names in place: an effect that names a
   slot gives way to a later grant in the same slot, so the step's number or form replaces the
   passive's own rather than adding to it. The codex says each step taken on its piece's row,
-  or the passive's, its direction's name and numeral first (DEFENCE I). The Storm Petrel's are
+  or under the passive, its direction's name and numeral over it (DEFENCE I). The Storm Petrel's are
   the first, on its Hardlight Pulse: Defence, a Ward on itself and its Hardened Light held up to
   4, then Spread with a stack for each foe hit, up to 5; Striker, Chain 2 and Charged 1 on
   itself, then Chain 3 and Charged 2. The Buzzard's, a tier two's single pick: Sustain, on its
@@ -166,6 +166,11 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   rule among the Carriage it swapped to (a Rapid or Instant use leaves it for the next use, and the
   turn back is no reboot, which still wants a turn that spent nothing); Versatile, a module slot
   more, then another and a reroll for the team as each of its turns starts.
+  The Wild Boar's, a tier one's: Unstoppable, Juggernaut cleansing it as it is gained and making it
+  immune to every Debuff while it holds, then its weapons' Penetrate Suppressing each Sprite it
+  reaches, the target never; Unbreakable, its Armoured kept to a third, rounded down, as its turn
+  starts in place of going, then its weapons dealing its whole Armour more on every hit while it
+  holds Juggernaut.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Warden, on its field,
   each step riding the field the machine lays so a field laid before the step keeps its own: a
@@ -280,7 +285,7 @@ landed, lost to a stun or skipped.
   stack and a swallow taken this round lands after, a web bursts, the lights burst, a
   Peacekeeper's Enforcer strikes, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
-- **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
+- **It is spent**: the primers by a weapon fired, Spun Up, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
   its machine's reboot.
@@ -471,9 +476,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
   on its target, then every hit's riders, then the death check; then the spend ends, then what
   its kills bring back. Everything a hit does lands before the death check, on a foe it fells
-  too (its riders, a Mine, Shocked, Exposed, a Lure's turn, a swap, a gather, a detonation,
-  a shove after the strikes), so the
-  preview shows the chips beside the skull and no trigger goes unfired; a spend that asks
+  too (its riders, a Mine, Shocked, Exposed, a Lure's turn, a swap, a gather, a detonation),
+  so the preview shows the chips beside the skull and no trigger goes unfired; a spend that asks
   whether it killed (a kill trigger, the Spindrift Salvo's rerolls) reads its own death check. The death check
   clears a kill's slot; a foe getting back up and a split's arrivals stand only once the spend
   is done, in the slot their unit died in, wherever a swap moved it, so nothing the spend does meets them, and the preview shows a foe that will get back
@@ -584,14 +588,16 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **The codex** (double-tap a machine or a foe) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
-  ("20 (+18▲)"); its passive;
+  ("20 (+18▲)"); its passive and the steps taken on it;
   its active effects, what else it carries between fights (a module, a battle's reward, a
   status the battle keeps), each named with its source; then its die in one column, each
   component a row (its tile, its name, its type as its icon shows it, Weapon, Shield, Vent, or
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
-  lines: its number, heat and target; its keywords; its own rules and its passive's), at the
-  component's own numbers; a foe's moves the same way, at its own numbers, its last act
-  last; then its lore and its quote.
+  lines: its number, heat and target; its keywords; its own rules; then its passive and the
+  steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
+  numbers, its last act last; then its lore and its quote. Every title stands on a line of its
+  own over the text it heads: a passive's name, a step's direction and numeral, an active
+  effect's name and source.
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.
@@ -642,8 +648,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **Ignores armour** (a rule written on the piece, no keyword): the weapon's blows take nothing
   off for the foe's armour, its own or Armoured; a Barrier still takes the blow. The Overclocked
   Railgun prints it, and the Ammit's Soulcutter Talons, four strikes of 1 that armour would
-  otherwise take whole; the Wild Boar's next weapon after a Barrier fires with it (the
-  Juggernaut Drive, below). A Mine never carries it.
+  otherwise take whole; the Wild Boar's weapons fire with it while it holds Juggernaut (below).
+  A Mine never carries it.
 - **Ablate** (with a number): each foe hit gains that many stacks of Ablate (Ablate 3: three
   stacks). The same word on a foe's blow, on the machine it hits.
 - **Cryo** (with a number): every foe the entry reaches gains that many stacks of Cryo a
@@ -747,7 +753,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **The lights** (the Giant Sloth's Palladium Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
-  use spends goes with the shot (the primers, Spun Up, the Juggernaut Drive, the Aile buffs, a Parry).
+  use spends goes with the shot (the primers, Spun Up, the Aile buffs, a Parry).
   As the round ends, after the webs burst, the lights burst in strike order (the front rank left to
   right, then the back), all of them one use of its weapon: each lands the weapon's number on every
   foe in its slot and its Spread and Penetrate on the slots round it, a foe met once a light (a
@@ -793,7 +799,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   condition on its play, and the pattern for any to come; the second is a **count it spends**
   (the Quintessence Tap's Essence, by its mark, the number what it would take now), unplayable and
   struck the same way while its machine holds none.
-- **Cleanse** (on a buff or a shield: the Breaching Plow, the Retrocausal Shroud, the Sutler's Hoist
+- **Cleanse** (on a buff or a shield: the Retrocausal Shroud, the Sutler's Hoist
   Charged): the machine it lands on loses Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
   Jammed and Corrupted (never a cooldown).
 - No shield passes its maximum: a shield granted to a full machine is lost.
@@ -883,12 +889,10 @@ carries into the foe behind it as plain damage, the killing strike's excess and 
 strike of the spend whole, aimed at nobody, so Shocked behind neither doubles it nor is
 spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
 star, the die's readout reading the module's line.
-**The Juggernaut Drive** (the Wild Boar's, since 11 November): once a spend's hits land, every
-front-rank foe a blow of it damaged, felled or not, drives a quarter of its maximum HP, rounded
-up, into the foe standing behind it, once a spend, a plain blow (no
-keyword and no Shocked read, through what that foe takes, its armour and its Barrier); a massive foe
-has nothing behind it. As the Boar gains a Barrier, from its own Breaching Plow (Cleanse and a
-Barrier on itself, a cooldown of 1) or an ally's piece, its Drive waits (a buff under the passive's own name): its next weapon attack ignores armour.
+**The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and Penetrate 2, and
+while it has a Barrier or Armoured it holds Juggernaut (Buffs, below), its weapons ignoring
+armour, Penetrate's hits among them. Its Breaching Plow is a Rapid buff on itself, Armoured 2, so
+it can take Juggernaut and strike in one turn; an ally's Barrier or Armoured gives it too.
 
 ### Buffs, debuffs and resistance
 A **store** is a capped resource a machine fills and spends (the Muster, the Giant Sloth's Power,
@@ -1123,10 +1127,9 @@ On a machine:
   stack whoever grants it (a passive that deepens the stacks its machine applies leaves it at
   one, and a Purge of one takes it whole); until its next turn starts. No piece grants it to every
   ally at once, and every piece that grants one carries a cooldown of 1, so it sits out the
-  round after its spend: the Halo Projector and the Blast Door, self or ally, and the Wild
-  Boar's Breaching Plow, on itself.
+  round after its spend: the Halo Projector and the Blast Door, self or ally.
   A foe's, from its own special: the next blow that would deal it damage deals none (a weapon's,
-  a Mine's blast, a shove, a drill's tick), the blow's riders landing and Shocked it carried spent;
+  a Mine's blast, a drill's tick), the blow's riders landing and Shocked it carried spent;
   equipment and a blow of nothing pop nothing; until it pops or its next turn starts.
 - **Ward** (buff): no rider a foe lays lands on this machine this round, from a blow or from a
   move of its own (ablate, scorch, jam, corrupt, destroy, purge); a blow's damage lands. Until its next turn starts. The Decoherence
@@ -1138,10 +1141,11 @@ On a machine:
 - **Rage** (Ability, the Nemesis's): its Crucible Capacitor heats it 1 for each foe's blow that
   lands on it, whatever the blow dealt, one its shield, its armour or its own Barrier takes whole
   included, and one from a striker already down; a tick, a bite and a burn are no blow. Its
-  branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it rages,
-  before its die rolls: every debuff on it lifts (what a Cleanse lifts), and none lands on it
-  while it rages, a foe's riders and its moves that lay one turned away with a line in the log, a
-  swallow among them; a Destroy, a purge and a take lay none, and land as on any machine; its die rolls
+  branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it
+  gains Rage, before its die rolls. Gaining it cleanses it, once (what a Cleanse lifts), and while
+  it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
+  one turned away with a line in the log, a swallow among them; a Destroy, a purge and a take lay
+  none, and land as on any machine; its die rolls
   among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
   again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and
@@ -1303,8 +1307,11 @@ On a foe:
   included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
   foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
   It lasts the skirmish; a Purge takes stacks as from any buff.
-- **Juggernaut Drive** (buff, the Wild Boar's passive waiting): gained as it gains a Barrier, one at a time; its
-  next weapon attack ignores armour and lifts it, equipment leaving it standing. A purge takes it.
+- **Juggernaut** (Ability, the Wild Boar's): held while it has a Barrier or Armoured, never laid;
+  its weapons ignore armour, every hit of them. No Purge touches it, but a Purge that takes the
+  Barrier or the Armoured ends it. It is gained as a use lays a Barrier or Armoured on it while it
+  had neither, the Boar's Plow or an ally's piece, and what gaining it sets off lands at that use's
+  Resolve (Unstoppable I's cleanse); one carried through its turn's start was never lost.
 - **Aile Boost**, **Aile Blitz**, **Aile Assault** (buffs, the Macaque's Aile Booster and its
   branches'): one at a time, carried between turns until the next weapon its machine fires, which
   reaches as Indirect for every strike of its spend and lifts it, equipment reaching as its own and
@@ -1356,8 +1363,8 @@ On a foe:
 - **Aloft** (buff, a climbing foe's: the Rocs' Stoop, the Lancer's Jump; a working name): the foe
   is out of the team's reach. No die may be dropped on it, as a spend's target or a Swap's
   second, and nothing a spend lands with no aim reaches it either: a neighbour's Spread, a blow
-  or a mark at every foe, Chain's ping, a Mine's blast beside it, a web's catch, a spill or a
-  shove from the foe in front. What it carries is its own, which is what parts it from Phased:
+  or a mark at every foe, Chain's ping, a Mine's blast beside it, a web's catch or a spill from
+  the foe in front. What it carries is its own, which is what parts it from Phased:
   its Ablate and Vitriol tick and damage it, a web on it bursts on it and a Mine on it blows on
   it. It begins as the move climbs, in the Sprites' turn of the round it was announced, and ends
   after the move hits the next turn (After Hit). Nothing breaks off the climb once it is up; a

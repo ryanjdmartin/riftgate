@@ -1059,14 +1059,6 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	score -= heat_cost(sk, ms, f) + self_ablate_cost(sk, ms, f) + shield_spend_cost(sk, ms, f)
 	if f.is_debuff():
 		score -= rage_cost(sk)   # a debuff is equipment, and feeds a raging foe (3 November)
-	# The Juggernaut Drive (the Wild Boar's, 11 November): a damaging blow on a front-rank foe drives
-	# a share of its maximum HP into the foe behind it, capped at what that foe has left; the
-	# target's alone, a placeholder read as every weight is.
-	var pct := Effects.shove_share(ms.unit)
-	if pct > 0 and f.is_weapon() and target.rank == 0 and not target.is_massive():
-		var back := sk.foe_at(1, target.column)
-		if back != null and back.alive() and Skirmish.reaches(ms, back) and expected_damage(sk, ms, f, target) > 0.0:
-			score += minf(float(back.hp), float(ceili(float(target.hp_max) * float(pct) / 100.0)))
 	return score - volatile_cost(sk, ms, f) - cooldown_cost(ms, f, score)
 
 

@@ -681,7 +681,6 @@ func codex_for_foe(f: Foe) -> Dictionary:
 		"stat_items": items,
 		"moves": moves,   # its implemented moves, the first attack first, then its last act
 		"foe": f,
-		"passive": "",
 		"faces": [],
 		"current": -1,
 		"flavour": str(d.get("flavour", "")),
@@ -762,7 +761,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	items.append(["move", stat_parts(int(u.base["move"]), now["move"])])
 	# The die as built: the codex shows each component at its own numbers (26 October).
 	var faces: Array = []
-	var face_rules: Array = []   # each entry's component passive, its lines on the component's row
+	var face_rules: Array = []   # each entry's [NAME, text] pairs, its passive and its steps, on the component's row
 	if u.die != null:
 		for f in u.die.faces:
 			faces.append(Effects.upgraded_face(u, f))   # at its own numbers, as its steps make it (the Aile Blitzer)
@@ -771,7 +770,8 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	# else the machine carries between fights (a module, a battle's reward, a status the battle
 	# keeps) is an active effect, listed under them (Ryan, 26 October: "non-chip effects granted
 	# not as part of the passive, such as modules, auras, battle effects from fracture rewards").
-	# Each row says where it comes from, and the codex colours it by that.
+	# Each is its name and its text, the name a line of its own (Ryan, 4 December: "titles always
+	# on their own line").
 	var rows: Array = []
 	var stepped: Array = []   # the steps on the passive, listed after it in the order taken
 	var effects: Array = []
@@ -784,21 +784,21 @@ func codex_for_unit(u: Unit) -> Dictionary:
 			continue
 		var head: String = str(d[0]).to_upper()
 		if d[2] == "chassis":
-			rows.append(["%s: %s" % [head, d[1]], "chassis"])
+			rows.append([head, str(d[1])])
 		elif components.has(d[2]):
 			for i in range(faces.size()):
 				if faces[i].component == d[2]:
-					face_rules[i].append("%s: %s" % [str(d[0]), d[1]])
+					face_rules[i].append([head, str(d[1])])
 		elif d[2] == "branch" and str(d[6]).is_empty():
 			# A step on the passive, or on more than one piece (the Macaque's offhand and its Aile
 			# Booster): under the passive, after it.
-			stepped.push_front(["%s: %s" % [head, d[1]], "chassis"])   # the latest is read first: so I stands before II
+			stepped.push_front([head, str(d[1])])   # the latest is read first: so I stands before II
 		elif d[2] == "branch":
 			# An upgrade's step (the Storm Petrel's branches, 17 November): on the row of the piece
 			# it tweaks, as that piece's own passive rides there, after it, I before II.
 			for i in range(faces.size()):
 				if faces[i].component == str(d[6]):
-					(piece_steps[i] as Array).push_front("%s: %s" % [str(d[0]), d[1]])
+					(piece_steps[i] as Array).push_front([head, str(d[1])])
 		elif d[2] == "module":
 			effects.append({"name": head, "text": str(d[1]), "kind": "module", "note": "MODULE"})
 		elif d[2] == "tier":
@@ -823,9 +823,6 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	rows.append_array(stepped)
 	for i in range(faces.size()):
 		(face_rules[i] as Array).append_array(piece_steps[i])
-	var passive_lines: Array[String] = []
-	for r in rows:
-		passive_lines.append(str(r[0]))
 	return {
 		"title": u.display_name,
 		"subtitle": " // ".join(_plate_parts(c, maker, u)),
@@ -837,8 +834,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 		# plate; the gauges say how it is doing): maxima with their rates beside them.
 		"stat_items": items,
 		"actions": "",
-		"passive": "\n".join(passive_lines),
-		"passive_rows": rows,   # [text, "chassis"]: the chassis's own
+		"passive_rows": rows,   # [NAME, text]: the chassis's passive, then each step on it
 		"effects": effects,     # {name, text, kind ("module" | "reward"), note}: what else it carries between fights
 		"faces": faces,
 		"face_steps": faces.map(func(f: Face) -> int: return Effects.steps_on(u, f)),   # the branch's steps taken on each piece, a chevron each beside its place
@@ -2487,11 +2483,15 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 					errs.append("%s: burrow takes no %s since 24 November: a turn under opens with flat shield, cool and momentum, and the drill's blow is its status's" % [where, k])
 		# A machine's immunity to a status (the Glacial Mole's Brittle, the Magma Mole's Ablate; Ryan,
 		# 24 November: "Passive gains: Immune to Brittle"): a status a foe may lay on a machine, by its
-		# id or its machine form's.
+		# id or its machine form's; or "debuffs", every one a foe lays (the Wild Boar's Unstoppable I,
+		# 3 December, as the Nemesis's Rage).
 		if effect == "immune":
 			var v := str(eff.get("value", ""))
-			if trig != "static" or not (Effects.STATUS.has(v) or Effects.STATUS.has(v + "_mech")):
-				errs.append("%s: immune is static: value, the status it takes none of" % where)
+			if trig != "static" or not (v == "debuffs" or Effects.STATUS.has(v) or Effects.STATUS.has(v + "_mech")):
+				errs.append("%s: immune is static: value, the status it takes none of, or debuffs" % where)
+		# Armoured kept to a share as a turn starts (the Wild Boar's Unbreakable I): the divisor, 2 or more.
+		if effect == "armoured_carry" and (trig != "static" or int(eff.get("value", 0)) < 2):
+			errs.append("%s: armoured_carry is static: value, the share it keeps as one in that many, 2 or more" % where)
 		# A branch's tweak of the drill in its foe (the Mole's Glacial and Magma Moles, Ryan, 24
 		# November): the drill's form it lays in Applied Momentum's place, and a blow or foe statuses
 		# over that form's own.
@@ -2594,8 +2594,6 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: hot_hits is what a hit on it is multiplied by past half its heat: a whole number, 2 or more" % where)
 		if effect == "reboot_piece" and str(eff.get("label", "")).strip_edges().is_empty():
 			errs.append("%s: reboot_piece names the word REBOOT wears for its piece (label)" % where)
-		if effect == "shove_behind" and (not (eff.get("value") is int or eff.get("value") is float) or int(eff["value"]) < 1 or int(eff["value"]) > 100 or float(eff["value"]) != floorf(float(eff["value"]))):
-			errs.append("%s: shove_behind is the share of a front foe's maximum HP its damaging blow drives into the foe behind, in percent: a whole number, 1 to 100" % where)
 		# The Petrels' passives: shield for every point of heat gained (the Storm Petrel's since 17
 		# November), and the most rerolls a bank carries (the Giant Petrel's, built 30 October).
 		if effect == "shield_per_heat" and (int(eff.get("value", 0)) < 1 or trig != "on_heat_gain"):
