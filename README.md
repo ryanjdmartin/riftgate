@@ -509,7 +509,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # with no relaunch. The page holds what is tried in person and nothing else:
 #   SENDS (1, 2, 3), STRIKE (10, 5, 3), PACK BONUS (NONE, +½, +1),
 #   FIELD DEPTH (12, 14, 16), PHASED (ROUND END, AT ONCE), with the Phase Inducer, a tier-two
-#   component, to set it for testing, and THREAT PIPS (TRIANGLE, FANG, CHEVRON, SKULL), at once
+#   component, to set it for testing
 # and over them SET: GAME'S OWN sets every dial of the page back to the game's own
 # The runners' what-ifs, with no dial on the phone
 #   RIFTGATE_REFIT=hotter=-1                      any spec the runners' --refit takes, read as the game starts
@@ -555,7 +555,6 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back
-#   RIFTGATE_PIPS=fang|chevron|skull   the threat pips' shape, the trials' THREAT PIPS (a debug build)
 #   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe

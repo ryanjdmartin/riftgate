@@ -608,23 +608,33 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 ## The picture a title stands for, at the readout's top right, the lines beside it narrowed to
 ## clear it: the hex the readout is about (Ryan, 2 December: "could we put an image of the selected
 ## hex, small, an approximation or generic representation even, in the info panel?"; 4 December:
-## "The hex preview in the info panel can be much bigger") or a pack's formation (4 December: "to
-## the right, we can show a preview of the formation, using the map sprites"). A line's `hex` is
-## {"ground": the hex's ground colour, "picture": its occupant's picture or null, "dim": true for a
-## wreck, "chest": a cache's tier or 0}, built by the screen (BattleScreen.hex_picture), drawn as
-## the map draws the hex: its ground, an edge in the HUD's light, the occupant over it at its own
-## size. A line's `formation` is a pack's eight cells (FormationBox.cells_of), drawn as the
-## formation box draws them, the back rank over the front, each foe its map token on a plate at
-## three times its pixels and an empty cell dashed. A title's `pips` are the pack's threat, bare
-## after its name as the map wears them (Hud.threat_pips).
+## "The hex preview in the info panel can be much bigger"), a Frame's model ("For Frames, instead
+## of the hex with them on it, can we show the rotating model from the codex?") or a pack's
+## formation ("to the right, we can show a preview of the formation, using the map sprites"). A
+## line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's picture or null,
+## "dim": true for a wreck, "chest": a cache's tier or 0}, built by the screen
+## (BattleScreen.hex_picture), drawn as the map draws the hex: its ground, an edge in the HUD's
+## light, the occupant over it at its own size, a cache's token at its feet with its tier's chest
+## over it as the map stands them. A line's `model` is {"key", "chassis", "maker", "paint", "plan"}
+## (BattleScreen._with_model), the codex's turning model (MechView3D) at its look and angle. A
+## line's `formation` is a pack's eight cells (FormationBox.cells_of), drawn as the formation box
+## draws them, the back rank over the front, each foe its map token on a plate at three times its
+## pixels and an empty cell dashed. A title's `pips` are the pack's threat, bare after its name as
+## the map wears them, and its `elite` an elite's one chevron (Hud.threat_pips).
 const HEX_SWATCH := 148.0
+const MODEL_FRAME := Vector2i(186, 186)   # a Frame's model, square at the strip's height so a wide machine draws as large as a tall one
 const PIC_GAP := 16.0        # between the lines and the picture beside them
 const FORM_CELL := 56.0      # a formation cell: a 16-pixel token at three times, on its plate
 const FORM_GAP := 6.0
 const FORM_RANK_GAP := 10.0
-const TITLE_PIP_R := 8.0     # a pip beside a pack's name, its half height
-var _pictures: Array = []   # {"rect": Rect2, "hex": the line's hex or {}, "formation": its cells or []}
+const CACHE_K := 4.0         # a cache's token on the hex, at four times its pixels
+const CACHE_FEET := 44.0     # its feet below the hex's centre
+const CACHE_PLATE := 34.0    # its tier's chest over it, the plate's side
+const TITLE_PIP_R := 8.0     # a chevron beside a pack's name, its half width
+var _pictures: Array = []   # {"rect": Rect2, "hex": the line's hex or {}, "model": its model or {}, "formation": its cells or [], "texture": the model's render or null}
 var _pics: _Pictures = null
+var _model: MechView3D = null   # the Frame's model a `model` line shows, made for it and freed when none does
+var _model_key := ""
 
 
 ## The pictures, drawn on a child pinned to nearest so a map token keeps its pixels where the
@@ -641,7 +651,9 @@ class _Pictures extends Control:
 		for p in list:
 			if not (p["formation"] as Array).is_empty():
 				EntryReadout.draw_formation(self, p["rect"], p["formation"])
-			else:
+			elif p["texture"] != null:
+				draw_texture_rect(p["texture"], p["rect"], false)   # the model's render, at the glass's density: one texel a device pixel
+			elif not (p["hex"] as Dictionary).is_empty():
 				EntryReadout.draw_hex(self, p["rect"], p["hex"])
 
 
@@ -649,6 +661,8 @@ class _Pictures extends Control:
 static func picture_size(l: Dictionary) -> Vector2:
 	if not (l.get("formation", []) as Array).is_empty():
 		return Vector2(4.0 * FORM_CELL + 3.0 * FORM_GAP, 2.0 * FORM_CELL + FORM_RANK_GAP)
+	if not (l.get("model", {}) as Dictionary).is_empty():
+		return Vector2(MODEL_FRAME)
 	if l.has("hex"):
 		return Vector2(HEX_SWATCH, HEX_SWATCH)
 	return Vector2.ZERO
@@ -690,7 +704,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				y += LEADING
 		var pic := picture_size(l)
 		if pic != Vector2.ZERO:
-			_pictures.append({"rect": Rect2(Vector2(width - pic.x, y), pic), "hex": l.get("hex", {}), "formation": l.get("formation", [])})
+			_pictures.append({"rect": Rect2(Vector2(width - pic.x, y), pic), "hex": l.get("hex", {}), "model": l.get("model", {}), "formation": l.get("formation", []), "texture": null})
 			pic_foot = y + pic.y
 			pic_room = pic.x + PIC_GAP
 		var room := width - pic_room if y < pic_foot else width
@@ -733,6 +747,13 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	y = maxf(y, pic_foot)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
+	var turning: Dictionary = {}   # the picture that is a Frame's model, if one is
+	for p in _pictures:
+		if not (p["model"] as Dictionary).is_empty():
+			turning = p
+	_show_model(turning.get("model", {}))
+	if _model != null:
+		turning["texture"] = _model.get_texture()
 	if not _pictures.is_empty() and _pics == null:
 		_pics = _Pictures.new()
 		add_child(_pics)
@@ -741,6 +762,32 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 		_pics.size = size
 		_pics.queue_redraw()
 	queue_redraw()
+
+
+## The Frame's model a `model` line asks for (`m`, its "key" naming it), made for it as the codex
+## makes its own, turning (MechView3D.make), kept while the same machine is shown and freed when
+## none is; {} frees it.
+func _show_model(m: Dictionary) -> void:
+	var key := str(m.get("key", ""))
+	if key == _model_key and (_model != null or key.is_empty()):
+		return
+	_model_key = key
+	if _model != null:
+		_model.queue_free()
+		_model = null
+	if key.is_empty():
+		return
+	_model = MechView3D.make(str(m["chassis"]), str(m.get("maker", "")), "clean", "", MechView3D.YAW_FRONT, MODEL_FRAME, true, m.get("paint", {}), m.get("plan", []))
+	add_child(_model)
+
+
+## A hidden readout renders no model: it goes as the readout leaves the glass and is made again as
+## the next lines come (set_lines).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		_show_model({})
+		for p in _pictures:
+			p["texture"] = null
 
 
 ## A line's spans, each {text, font, px, ink, pad (extra space before it), arrow}: a number a
@@ -758,6 +805,7 @@ static func _spans(l: Dictionary) -> Array:
 				head.append(_span("·", Hud.display(), 17, Palette.MUTED, 8.0))
 				var pips := _span("", Hud.display_bold(), 21, Palette.ENEMY, 0.0)
 				pips["pips"] = int(l["pips"])
+				pips["elite"] = bool(l.get("elite", false))
 				head.append(pips)
 			return head
 		"state":
@@ -954,8 +1002,9 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 		var px: int = sp["px"]
 		var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		if int(sp.get("pips", 0)) > 0:
-			# The pips are one word as wide as their row.
-			var pw := Hud.threat_pips(null, Vector2.ZERO, int(sp["pips"]), TITLE_PIP_R, Color.BLACK, Settings.pip_shape()).size.x
+			# The chevrons are one word as wide as they are, rising off the baseline as tall as they stand.
+			var marks := Hud.threat_pips(null, Vector2.ZERO, int(sp["pips"]), TITLE_PIP_R, Color.BLACK, bool(sp.get("elite", false)))
+			var pw := marks.size.x
 			var gap := 0.0 if row.is_empty() else space + float(sp["pad"])
 			if not row.is_empty() and x + gap + pw > width:
 				y = _commit(row, y) + LEADING
@@ -963,7 +1012,7 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 				x = indent
 				gap = 0.0
 			row.append({"text": "", "font": font, "px": px, "ink": sp["ink"], "x": x + gap, "w": pw, "arrow": 0,
-				"icon": 0.0, "glyph": "", "glyph_ink": sp["ink"], "terms": [], "pips": int(sp["pips"])})
+				"icon": 0.0, "glyph": "", "glyph_ink": sp["ink"], "terms": [], "pips": int(sp["pips"]), "elite": bool(sp.get("elite", false)), "rise": marks.size.y})
 			x += gap + pw
 			continue
 		var words: PackedStringArray = [str(sp["text"])] if int(sp["arrow"]) != 0 else str(sp["text"]).split(" ", false)
@@ -1009,7 +1058,7 @@ func _commit(row: Array, y: float) -> float:
 	var ascent := 0.0
 	var descent := 0.0
 	for w in row:
-		ascent = maxf(ascent, (w["font"] as Font).get_ascent(w["px"]))
+		ascent = maxf(ascent, maxf((w["font"] as Font).get_ascent(w["px"]), float(w.get("rise", 0.0))))   # a pack's chevrons stand as tall as they rise
 		descent = maxf(descent, (w["font"] as Font).get_descent(w["px"]))
 	for w in row:
 		w["at"] = Vector2(w["x"], y + ascent)
@@ -1046,7 +1095,7 @@ func _draw() -> void:
 	for w in _words:
 		var at: Vector2 = w["at"]
 		if int(w.get("pips", 0)) > 0:
-			Hud.threat_pips(self, Vector2(at.x + float(w["w"]), at.y), int(w["pips"]), TITLE_PIP_R, BattleMapView.ENEMY_EDGE, Settings.pip_shape())
+			Hud.threat_pips(self, Vector2(at.x + float(w["w"]), at.y), int(w["pips"]), TITLE_PIP_R, BattleMapView.ENEMY_EDGE, bool(w.get("elite", false)))
 			continue
 		var icon := float(w.get("icon", 0.0))
 		if icon > 0.0:
@@ -1069,14 +1118,19 @@ static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 	ci.draw_colored_polygon(pts, hx.get("ground", Palette.BG))
 	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 2.5)
 	var pic: Texture2D = hx.get("picture", null)
-	if pic != null:
+	var tier := int(hx.get("chest", 0))
+	if tier > 0:
+		# A cache as the map stands it: its token at its feet, its tier's chest over it
+		# (BattleMapView._draw_cache).
+		var foot := c.y + CACHE_FEET
+		if pic != null:
+			var ts := pic.get_size() * CACHE_K
+			ci.draw_texture_rect(pic, Rect2(Vector2(c.x - ts.x * 0.5, foot - ts.y).floor(), ts), false)
+			foot -= ts.y
+		BattleMapView.draw_chest(ci, Vector2(c.x, foot - CACHE_PLATE * 0.5 - 4.0), tier, 1.0, CACHE_PLATE)
+	elif pic != null:
 		var sz := fit(pic.get_size(), r.size.x - 16.0)
 		ci.draw_texture_rect(pic, Rect2((c - sz * 0.5).floor(), sz), false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
-	elif int(hx.get("chest", 0)) > 0:
-		var box := Rect2(c - Vector2(27.0, 15.0), Vector2(54.0, 33.0))
-		ci.draw_rect(box, Color(Palette.BG, 0.9), true)
-		ci.draw_rect(box, Palette.HUD, false, 3.0)
-		ci.draw_line(Vector2(box.position.x, box.position.y + 10.5), Vector2(box.end.x, box.position.y + 10.5), Palette.HUD, 3.0)
 
 
 ## A pack's formation: its eight cells, the back rank's four over the front's (Unit.layout's

@@ -403,8 +403,7 @@ func test_a_composition_is_picked_by_tier_and_rating() -> void:
 ## the trials tab. Remove anything no longer relevant ... just what is actually needed to try in
 ## person versus just chatting it out"): the sends, the strike, the pack bonus, the field's depth
 ## and when Phased lands, each the game's own until a debug build's setting or the environment
-## asks, read only where the game starts a battle, and the threat pips' shape, a look read at once
-## (4 December: "The triangles are also a little lame"); one set lays the page back at the game's own;
+## asks, read only where the game starts a battle; one set lays the page back at the game's own;
 ## and the dials that left have no row, the tide's among them (the graded tide is the game's,
 ## Ryan, 25 November: "Go ahead with the switch-over").
 func test_the_trials_page_holds_what_is_tried_in_person() -> void:
@@ -460,11 +459,11 @@ func test_the_trials_page_holds_what_is_tried_in_person() -> void:
 		Settings.display.erase(key)
 	assert_false(Settings.DISPLAY_DEFAULTS.has("reboot") or Settings.DISPLAY_DEFAULTS.has("shield_regen") or Settings.DISPLAY_DEFAULTS.has("shield_break"), "the reboot is the rule and no dial (folded in 15 November), the regen's dial went with the regen, and the block's with the rule that a blow past the shield reaches the hull")
 	# The page's keys and its set.
-	assert_eq(Settings.TRIAL_KEYS, ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form", "threat_pips"], "six dials")
+	assert_eq(Settings.TRIAL_KEYS, ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form"], "five dials")
 	for key in Settings.TRIAL_KEYS:
 		assert_true(Settings.DISPLAY_DEFAULTS.has(key), "%s is a setting" % key)
 	assert_eq([str(Settings.DISPLAY_DEFAULTS["mouth_sends"]), str(Settings.DISPLAY_DEFAULTS["wall_strike"]), str(Settings.DISPLAY_DEFAULTS["pack_bonus"]), str(Settings.DISPLAY_DEFAULTS["field_depth"])], [str(Battlefield.SENDS_A_PEAK), str(Battlefield.STRIKE_PER_PIP), str(Battle.PACK_BONUS), str(games[3])], "each ships on the game's own")
-	var options := {"mouth_sends": Settings.SENDS, "wall_strike": Settings.STRIKES, "pack_bonus": Settings.PACK_BONUSES, "field_depth": Settings.FIELD_DEPTHS, "phased_form": Settings.PHASED_FORMS, "threat_pips": Hud.PIP_SHAPES}
+	var options := {"mouth_sends": Settings.SENDS, "wall_strike": Settings.STRIKES, "pack_bonus": Settings.PACK_BONUSES, "field_depth": Settings.FIELD_DEPTHS, "phased_form": Settings.PHASED_FORMS}
 	for key in Settings.TRIAL_KEYS:
 		assert_true(options.has(key) and (options[key] as Array).has(str(Settings.DISPLAY_DEFAULTS[key])), "the game's own %s is an option of its dial, so GAME'S OWN lays it on a button" % key)
 	if OS.is_debug_build():
@@ -476,14 +475,14 @@ func test_the_trials_page_holds_what_is_tried_in_person() -> void:
 		Settings.display["mouth_sends"] = asked["mouth_sends"]   # one dial off the game's own
 		menu._show_page("trials")
 		var labels := _menu_labels(menu)
-		for want in ["GAME'S OWN", "+½", "+1", "NONE", "BACK"] + Settings.FIELD_DEPTHS + Settings.SENDS + Settings.STRIKES + Settings.PIP_LABELS.values():
+		for want in ["GAME'S OWN", "+½", "+1", "NONE", "BACK"] + Settings.FIELD_DEPTHS + Settings.SENDS + Settings.STRIKES:
 			assert_true(labels.has(str(want)), "the trials' page offers %s" % str(want))
 		for left in ["GRADED", "BUILT", "AS BUILT"]:
 			assert_false(labels.has(left), "and no %s: the tide's row and its sets left the page" % left)
 		var captions: Array = []
 		for l in menu._rows.find_children("*", "Label", true, false):
 			captions.append(str((l as Label).text))
-		assert_eq(captions.filter(func(c: String) -> bool: return c == c.to_upper() and c.length() <= 12), ["TRIALS", "SET", "SENDS", "STRIKE", "PACK BONUS", "FIELD DEPTH", "PHASED", "THREAT PIPS"], "its title and its rows, and no other")
+		assert_eq(captions.filter(func(c: String) -> bool: return c == c.to_upper() and c.length() <= 12), ["TRIALS", "SET", "SENDS", "STRIKE", "PACK BONUS", "FIELD DEPTH", "PHASED"], "its title and its rows, and no other")
 		assert_eq(_set_buttons(menu, "GAME'S OWN"), [false], "one set, unfilled while a dial stands off the game's own")
 		Settings.display["mouth_sends"] = Settings.DISPLAY_DEFAULTS["mouth_sends"]
 		menu._show_page("trials")

@@ -300,66 +300,48 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 
 ## A pack's threat as pips (the long wall brief 7.3; Ryan, 2 December: "The chip should be pips ...
 ## something that better represents threat"; 4 December: "Threat chips still have a box around them.
-## No box"): `n` marks, one a machine the pack is intended for (1 to 4), each in the enemy's violet on
-## an edge of `edge` so it reads on any ground with nothing under it; `r` a mark's half height and
-## `corner` the bottom right of the marks, the map's picture and the readout's title alike. The shape
-## is a debug build's trial (Settings.pip_shape; his, the same day: "The triangles are also a little
-## lame, though I don't know what else to use"): a triangle, a fang, a chevron (stacked upward, as a
-## rank's are) or a skull. Returns the marks' rect; a null `ci` measures it alone.
-const PIP_SHAPES := ["triangle", "fang", "chevron", "skull"]
+## No box", then "Use the chevrons for threat pips, but inverted (Vs)"): `n` chevrons pointing down,
+## stacked upward as a rank's are, one a machine the pack is intended for (1 to 4); an elite wears
+## one large chevron of its own with a gem in its notch in place of the four (`elite`; "Elites should
+## have their own like large, slightly different chevron, instead of 4 stacked"). Each is the enemy's
+## violet on an edge of `edge`, so it reads on any ground with nothing under it; `r` a chevron's half
+## width and `corner` the bottom right of the marks, the map's picture and the readout's title alike.
+## Returns the marks' rect; a null `ci` measures it alone.
+const PIP_STEP := 1.05      # a chevron's rise over the one under it, in its half widths
+const ELITE_PIP_K := 1.6    # the elite's chevron's half width against a pack's
+const CHEVRON := [Vector2(-1.0, -0.8), Vector2(0.0, 0.2), Vector2(1.0, -0.8), Vector2(1.0, -0.2), Vector2(0.0, 0.8), Vector2(-1.0, -0.2)]
+const ELITE_CHEVRON := [Vector2(-1.0, -0.85), Vector2(0.0, 0.15), Vector2(1.0, -0.85), Vector2(1.0, -0.15), Vector2(0.0, 0.85), Vector2(-1.0, -0.15)]
+const ELITE_GEM := [Vector2(0.0, -0.98), Vector2(0.3, -0.6), Vector2(0.0, -0.22), Vector2(-0.3, -0.6)]
 
-static func threat_pips(ci: CanvasItem, corner: Vector2, n: int, r: float, edge: Color, shape: String = "triangle") -> Rect2:
+static func threat_pips(ci: CanvasItem, corner: Vector2, n: int, r: float, edge: Color, elite: bool = false) -> Rect2:
+	var big := r * ELITE_PIP_K
 	var k := clampi(n, 1, 4)
-	var stack := shape == "chevron"
-	var step := r * (1.05 if stack else 1.9)
-	var size := Vector2(r * 2.0, r * 2.0 + step * float(k - 1)) if stack else Vector2(r * 2.0 + step * float(k - 1), r * 2.0)
+	var size := Vector2(big, big) * 2.0 if elite else Vector2(r * 2.0, r * (2.0 + PIP_STEP * float(k - 1)))
 	var rect := Rect2(corner - size, size)
 	if ci == null:
 		return rect
+	var marks: Array = []   # [outline, fill] for each mark, its edge laid first so no edge covers a fill
+	if elite:
+		var c := rect.end - Vector2(big, big)
+		marks = [[pip_outline(ELITE_CHEVRON, c, big), Palette.ENEMY], [pip_outline(ELITE_GEM, c, big), Palette.INK]]
+	else:
+		for i in range(k):
+			marks.append([pip_outline(CHEVRON, rect.end - Vector2(r, r * (1.0 + PIP_STEP * float(i))), r), Palette.ENEMY])
 	var e := maxf(1.5, r * 0.3)   # the edge's width
-	for i in range(k):
-		var c := Vector2(rect.end.x - r, rect.end.y - r - step * float(i)) if stack else Vector2(rect.position.x + r + step * float(i), rect.end.y - r)
-		if shape == "skull":
-			_skull(ci, c, r, e, edge)
-			continue
-		var pts := pip_points(shape, c, r)
-		var grown := PackedVector2Array()
-		for p in pts:
-			grown.append(c + (p - c) * ((r + e) / r))
-		ci.draw_colored_polygon(grown, edge)
-		ci.draw_colored_polygon(pts, Palette.ENEMY)
+	for m in marks:
+		for ring in Geometry2D.offset_polygon(m[0], e, Geometry2D.JOIN_MITER):
+			ci.draw_colored_polygon(ring, edge)
+	for m in marks:
+		ci.draw_colored_polygon(m[0], m[1])
 	return rect
 
 
-## One pip's outline about `c`, `r` its half height: a triangle point up (a warning's shape), a fang
-## hooked down, or a chevron point up.
-static func pip_points(shape: String, c: Vector2, r: float) -> PackedVector2Array:
-	var unit: Array
-	match shape:
-		"fang":
-			unit = [Vector2(-0.55, -1.0), Vector2(0.55, -1.0), Vector2(0.46, -0.4), Vector2(0.26, 0.3), Vector2(0.06, 1.0), Vector2(-0.14, 0.42), Vector2(-0.36, -0.22)]
-		"chevron":
-			unit = [Vector2(-1.0, 0.2), Vector2(0.0, -0.8), Vector2(1.0, 0.2), Vector2(1.0, 0.8), Vector2(0.0, -0.2), Vector2(-1.0, 0.8)]
-		_:
-			unit = [Vector2(0.0, -1.0), Vector2(1.0, 0.75), Vector2(-1.0, 0.75)]
+## A mark's outline about `c` at `s` of its unit shape (CHEVRON, ELITE_CHEVRON, ELITE_GEM).
+static func pip_outline(unit: Array, c: Vector2, s: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p in unit:
-		out.append(c + (p as Vector2) * r)
+		out.append(c + (p as Vector2) * s)
 	return out
-
-
-## A skull pip: its crown and jaw in the violet over the edge's, its eyes and the gap of its teeth cut
-## in the edge's colour.
-static func _skull(ci: CanvasItem, c: Vector2, r: float, e: float, edge: Color) -> void:
-	var crown := c + Vector2(0.0, -0.18 * r)
-	var jaw := Rect2(c + Vector2(-0.48 * r, 0.3 * r), Vector2(0.96 * r, 0.7 * r))
-	ci.draw_circle(crown, 0.82 * r + e, edge)
-	ci.draw_rect(jaw.grow(e), edge, true)
-	ci.draw_circle(crown, 0.82 * r, Palette.ENEMY)
-	ci.draw_rect(jaw, Palette.ENEMY, true)
-	for side in [-1.0, 1.0]:
-		ci.draw_circle(c + Vector2(side * 0.32 * r, -0.12 * r), 0.24 * r, edge)
-	ci.draw_line(Vector2(c.x, jaw.position.y + 0.15 * r), Vector2(c.x, jaw.end.y), edge, maxf(1.0, e * 0.7))
 
 
 static func brackets(ci: CanvasItem, rect: Rect2, len_px: float, color: Color, width: float = 1.0) -> void:

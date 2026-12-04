@@ -171,7 +171,6 @@
   {"id": "map.move", "text": "Move: {n}", "fills": ["n"]},
   {"id": "map.move_winged", "text": "Move: {n} (Winged)", "fills": ["n"]},
   {"id": "map.boss", "text": "Boss", "fills": []},
-  {"id": "map.massive", "text": "Massive", "fills": []},
   {"id": "map.sealed", "text": "Rupture required to break seal", "fills": []},
   {"id": "map.holds", "text": "Holds the rift", "fills": []},
   {"id": "map.wall_damage", "text": "Wall damage: {n}", "fills": ["n"]},

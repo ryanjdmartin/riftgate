@@ -157,8 +157,8 @@ func _show_page(page: String) -> void:
 			# A debug build's dials for what is tried in person, the game's own until one is
 			# picked: the graded tide, the packs a mouth sends, the wall strike, the pack bonus
 			# and the field's depth for the tide, and when Phased lands (each read as the next
-			# battle starts), and the threat pips' shape (at once), under two sets that lay the
-			# tide's at once or the page back as built. A dial leaves this page with its question; one that can be settled in talk
+			# battle starts), under two sets that lay the tide's at once or the page back as
+			# built. A dial leaves this page with its question; one that can be settled in talk
 			# is a runner's what-if and never a row here (Settings has the page's cut of 24
 			# November).
 			_title("TRIALS")
@@ -170,7 +170,7 @@ func _show_page(page: String) -> void:
 			var page_rows := _rows
 			_rows = _list.get_child(0)
 			_set_row("SET", [["GAME'S OWN", _trials_as_built()]])   # every dial back to the game's own in one press
-			_credit("The game's own: SENDS 2, STRIKE 5, PACK BONUS +½, FIELD DEPTH 12, THREAT PIPS TRIANGLE.")
+			_credit("The game's own: SENDS 2, STRIKE 5, PACK BONUS +½, FIELD DEPTH 12.")
 			_choice_row("SENDS", "mouth_sends", Settings.SENDS)   # the packs every mouth sends at a peak, the rift and each tear (Battlefield.sends_trial; Ryan, 24 November: "a very useful tuning dial for convergences")
 			_credit("Packs the rift and every tear send at a wave. Next battle.")
 			_choice_row("STRIKE", "wall_strike", Settings.STRIKES)   # what a pip of threat rating strikes the wall for, five the game's (Battlefield.strike_trial; Ryan, 23 November: "Reduce foe damage to the wall so that quantity matters")
@@ -181,8 +181,6 @@ func _show_page(page: String) -> void:
 			_credit("Rows from the rift to the wall. Next battle.")
 			_choice_row("PHASED", "phased_form", Settings.PHASED_FORMS, Settings.PHASED_FORM_LABELS)   # when a machine's Phased lands (Skirmish.phase_at_once; Ryan, 20 November: "Set the debug toggle for phased")
 			_credit("A machine's Phased as the round ends, through the next; or at once, until the round ends. Next battle.")
-			_choice_row("THREAT PIPS", "threat_pips", Hud.PIP_SHAPES, Settings.PIP_LABELS)   # the threat pips' shape on the map and its readout (Settings.pip_shape; Ryan, 4 December: "The triangles are also a little lame, though I don't know what else to use")
-			_credit("The shape of a pack's threat pips. At once.")
 			_rows = page_rows
 			_list.set_deferred("scroll_vertical", kept)
 			_button("BACK", func() -> void: _show_page("settings"), false, "ui_back")

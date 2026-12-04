@@ -227,6 +227,11 @@ func is_static() -> bool:
 	return traits.has("defense")
 
 
+## An elite pack: a composition of the elite size, a Fracture's call or a wanderer (composition_size).
+func is_elite() -> bool:
+	return composition_size == "elite"
+
+
 ## A flyer or a winged pack: it and a grounded unit pass each other and never meet but in a
 ## fight (Ryan, 29 October: "flyers and ground never interact except to fight").
 func airborne() -> bool:

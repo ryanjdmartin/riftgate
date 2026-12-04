@@ -820,27 +820,31 @@ func _refuse() -> void:
 
 
 func _on_unit_held(u: Unit) -> void:
-	_show_details(_with_hex(mech_lines(u), u.pos) if u.is_player() else pack_lines(u))   # a pack's picture is its formation
+	_show_details(_with_model(mech_lines(u), u) if u.is_player() else pack_lines(u))   # a pack's picture is its formation
 
 
 ## The hex the readout is about, drawn at the readout's right (Ryan, 2 December: "could we put an
 ## image of the selected hex, small, an approximation or generic representation even, in the info
 ## panel?"; 4 December: "can be much bigger"): its ground in the map's colour for it, and what
-## stands on it, a machine's picture (a wreck's dimmed) or a cache's chest (EntryReadout, `hex`).
-## A pack's picture is its formation (pack_lines).
+## stands on it: a wreck's machine dimmed, or a cache's token with its tier's chest over it, as the
+## map stands them ("For caches, can we show either the exact model/sprite on the hex as it looks on
+## the map?"; EntryReadout, `hex`). A machine's picture is its model (_with_model) and a pack's its
+## formation (pack_lines); either on a hex stands where the machines draw flat.
 func hex_picture(h: Vector2i) -> Dictionary:
 	var f := battle.field
 	var t := int(f.map.terrain.get(h, BattleMap.Terrain.PLAIN))
 	var out := {"ground": BattleMapView.TERRAIN.get(t, Palette.BG), "picture": null, "dim": false, "chest": 0}
 	var u := f.unit_at(h)
 	var wreck := f.wreck_at(h)
+	var cache := f.cache_at(h)
 	if u != null:
 		out["picture"] = _map.portrait_of(u) if u.is_player() else BattleMapView.foe_picture(u)
 	elif wreck != null:
 		out["picture"] = _map.portrait_of(wreck)
 		out["dim"] = true
-	elif not f.cache_at(h).is_empty():
-		out["chest"] = int(f.cache_at(h).get("tier", 1))
+	elif not cache.is_empty():
+		out["picture"] = Sprites.map_cache(Battlefield.cache_kind(cache))
+		out["chest"] = int(cache.get("tier", 1))
 	return out
 
 
@@ -849,6 +853,21 @@ func _with_hex(lines: Array, h: Vector2i) -> Array:
 	for l in lines:
 		if str(l.get("style", "")) == "title":
 			l["hex"] = hex_picture(h)
+			break
+	return lines
+
+
+## A machine's readout lines with its model on their title, turning as the codex's turns (Ryan,
+## 4 December: "For Frames, instead of the hex with them on it, can we show the rotating model from
+## the codex?"; EntryReadout, `model`); its hex where the machines draw flat (MechView3D.look_setting).
+func _with_model(lines: Array, u: Unit) -> Array:
+	if MechView3D.look_setting().is_empty() or not MechView3D.has_model(u.chassis_id):
+		return _with_hex(lines, u.pos)
+	var db := ContentDB.load_default()
+	for l in lines:
+		if str(l.get("style", "")) == "title":
+			l["model"] = {"key": "%d|%s" % [u.id, u.chassis_id], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
+				"paint": u.paint, "plan": MechView3D.plan_for(u, db)}
 			break
 	return lines
 
@@ -875,17 +894,16 @@ func mech_lines(u: Unit) -> Array:
 ## formation, using the map sprites"): its name with its threat's pips beside it, its move, what it
 ## strikes the wall for while the wall is its target, its target, and when it gets there; its
 ## formation at the right in the map's tokens, so no line names its members (23 November: no count
-## either). The boss's: its name as the boss with its pips, its size (its own in content, apart from
-## its being the boss, 15 October), its holding the rift, and its formation.
+## either) and none its size ("Omit Massive from the boss, its redundant - as is Massive on a
+## formation"). The boss's: its name as the boss with its pips, its holding the rift, and its
+## formation.
 func pack_lines(u: Unit) -> Array:
-	var db := ContentDB.load_default()
 	var title := _title(u.display_name, Templates.say("map.boss") if u.is_boss else "")
 	title["pips"] = u.squad   # clamped once, as content loads it
+	title["elite"] = u.is_elite()   # an elite's one chevron of its own (Hud.threat_pips)
 	title["formation"] = FormationBox.cells_of(u, battle.columns)
 	var lines: Array = [title]
 	if u.is_boss:
-		if db.is_massive(BattleMapView.foe_sprite_id(u)):
-			lines.append(_words([Templates.say("map.massive")]))
 		lines.append(_behaviour_line(u))
 		return lines
 	# A winged pack crosses water and crags as a flyer does: its move says so.

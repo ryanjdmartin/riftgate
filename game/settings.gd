@@ -37,7 +37,6 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
-	"threat_pips": "triangle",   # Hud.PIP_SHAPES: a debug build's trial of the threat pips' shape (pip_shape), on the map and its readout at once
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -85,8 +84,6 @@ const PHASED_FORM_LABELS := {"round_end": "ROUND END", "at_once": "AT ONCE"}
 ##   flat fracture bonus to a pack on top of the per-foe weight"; Battle.pack_bonus_trial).
 ## - FIELD DEPTH, the field's rows, twelve the game's ("I think 12, 14, and 16 unit field depths
 ##   all have their merit").
-## - THREAT PIPS, the shape of a pack's threat pips (4 December: "The triangles are also a little
-##   lame, though I don't know what else to use"), a look tried on the phone, at once.
 ## TRIAL_KEYS are what GAME'S OWN sets back. TIDE left the page on 25 November with its
 ## question: the graded tide is the game's (Ryan: "Go ahead with the switch-over"), the tide it
 ## replaced left the engine, and the numbers he had played it at (SENDS 2, STRIKE 5, PACK BONUS
@@ -98,17 +95,7 @@ const STRIKES := ["10", "5", "3"]
 const PACK_BONUSES := ["0", "50", "100"]
 const PACK_BONUS_LABELS := {"0": "NONE", "50": "+½", "100": "+1"}
 const FIELD_DEPTHS := ["12", "14", "16"]
-const TRIAL_KEYS := ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form", "threat_pips"]
-const PIP_LABELS := {"triangle": "TRIANGLE", "fang": "FANG", "chevron": "CHEVRON", "skull": "SKULL"}
-
-
-## The threat pips' shape (Hud.threat_pips): a debug build's trial (Ryan, 4 December: "The triangles
-## are also a little lame, though I don't know what else to use"), RIFTGATE_PIPS or the trials'
-## page, the triangle the game's own and every other build's.
-static func pip_shape() -> String:
-	if not OS.is_debug_build():
-		return str(DISPLAY_DEFAULTS["threat_pips"])
-	return look("RIFTGATE_PIPS", "threat_pips", Hud.PIP_SHAPES)
+const TRIAL_KEYS := ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form"]
 
 
 ## Set the field's trial for the battles that start after this: RIFTGATE_SENDS, RIFTGATE_STRIKE, RIFTGATE_PACK_BONUS, RIFTGATE_FIELD_DEPTH, RIFTGATE_PHASED
