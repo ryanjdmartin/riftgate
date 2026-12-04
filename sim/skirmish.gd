@@ -18,9 +18,9 @@ extends RefCounted
 ##   reboot_mech(i)      a machine that has spent nothing gives its turn to a reboot: its shield
 ##                       drops at once and its heat with it, and both are whole as the next round
 ##                       opens (the rule of the shield and of heat, below)
-##   use_power(s, i, c)  the commander's power in slot s on machine i (a choice c where it asks
-##                       one), each on its own cooldown in rounds, every one up as the skirmish
-##                       opens (set_powers; the bible's section 8)
+##   use_power(s, i, c)  the commander's power in slot s on machine i (c: Direct Order's entry, or
+##                       the Sprite a power is aimed at), each on its own cooldown in rounds, every
+##                       one up as the skirmish opens (set_powers; the bible's section 8)
 ##   end_round()         the player's turn ends: a machine's Ablate takes its points, the shield
 ##                       first, and loses a stack, Scorched goes, then heat past the maximum burns
 ##                       hull; then the foes act, each after its own ticks, the dead are cleared,
@@ -113,7 +113,7 @@ class MechState:
 	var offhand: int = -1           # the form its offhand holds, by its place in the cycle (Effects.offhand_forms: the Macaque's); -1 for none
 	var last_used: Face = null      # the die entry it used last this skirmish, null before its first use: what Spitter I carries (the Cottonmouth's, Ryan, 28 November: "the last used component"), the entry itself, so a die that folds or turns keeps it
 	var last_shape: int = 0         # the shape of that use: AREA_ROW (a Spread shot, aimed at the front rank), AREA_COLUMN (Penetrate, at the back) or 0 (no shot): what Stalker I compares
-	var held_entry: int = -1        # the entry a commander's hold keeps (Stand By, Skirmish.use_power): the die is out of play this round, its turn free for a reboot, and opens the next on this entry with no roll; -1 for none
+	var held_entry: int = -1        # the entry a commander's lock keeps (Lock In, Skirmish.use_power): the die rerolls nothing this round, used or not, and opens the next on this entry with no roll; -1 for none
 	var forecast: int = -1          # the entry a commander's forecast drew for the next round's roll (Foresight), shown on the die and landed as that round's roll; -1 for none
 
 	## The heat it carries past its maximum, a stack a point (the reboot's Overheated).
@@ -1272,6 +1272,7 @@ func forecast(ms: MechState, extra_shield: int = 0) -> Dictionary:
 	var regrow := 0 if paused(ms) else Effects.regrowth(ms.unit)
 	if regrow > 0 and not ms.shield_broken and not (off_shield > 0 and shield <= 0):
 		shield = mini(maxi(ms.unit.shield_max, shield), shield + regrow)
+	var cooled := 0 if paused(ms) else mini(ms.heat + tick_heat, Effects.coolant(ms.unit))   # its Coolant's, after the tick and before the seal's heat and the burn
 	var incoming := 0
 	var component_risk := false
 	var walk := {"shield": shield, "barrier": Effects.has(ms.unit, "barrier")}
@@ -1286,7 +1287,7 @@ func forecast(ms: MechState, extra_shield: int = 0) -> Dictionary:
 				component_risk = true
 			blow_heat += Effects.blow_heat(ms.unit, int(r["through"]) > 0)   # the heat a hit lays on it as it lands, whatever it dealt (the Nemesis's)
 	shield = int(walk["shield"])
-	var heat_end := ms.heat + tick_heat + seal_heat(ms)
+	var heat_end := ms.heat + tick_heat - cooled + seal_heat(ms)
 	var over := maxi(0, heat_end - ms.heat_max)
 	if paused(ms):
 		over = 0   # a Swallowed machine neither burns nor overheats (_burn_stacks); a Phased one burns as any, and so does a rebooting one, which has vented, on what it carries
@@ -1410,9 +1411,9 @@ func machine_targets_for(ms: MechState, f: Face) -> Array[MechState]:
 	for who in live_mechs():
 		if who != ms and is_out(who, ms):
 			continue   # an ally beyond its reach is no target: Swallowed (Ryan, 20 October), or Phased where the spender is not
-		if f.act_again and (who == ms or not who.assigned or who.held_entry >= 0):
-			continue   # an ally acting again: one whose die is spent (the Reveille Horn's charged form), never one a commander holds
-		if f.action_price > 0 and who != ms and (not who.assigned or who.held_entry >= 0 or rerolls_left < f.action_price):
+		if f.act_again and (who == ms or not who.assigned):
+			continue   # an ally acting again: one whose die is spent (the Reveille Horn's charged form)
+		if f.action_price > 0 and who != ms and (not who.assigned or rerolls_left < f.action_price):
 			continue   # an ally's action bought (the Immelmann Booster): one whose die is spent, while the team's rerolls pay its price
 		if (who == ms and f.can_target_self()) or (who != ms and f.can_target_ally()):
 			out.append(who)
@@ -2485,8 +2486,8 @@ func _reroll(mech_indices: Array) -> bool:
 		if int(i) < 0 or int(i) >= mechs.size():
 			continue
 		var ms := mechs[i]
-		if ms.alive() and not ms.assigned and ms.ray_from < 0 and not Effects.raging(ms.unit):
-			live.append(ms)   # a die showing its reboot piece, or a raging machine's, which rolls only its Knuckles, rerolls nothing
+		if ms.alive() and not ms.assigned and ms.ray_from < 0 and not Effects.raging(ms.unit) and ms.held_entry < 0:
+			live.append(ms)   # a die showing its reboot piece, a raging machine's, which rolls only its Knuckles, or one a commander's lock keeps rerolls nothing
 	if live.is_empty():
 		return false
 	if live.size() == 1 and live[0].free_rerolls > 0:
@@ -2522,10 +2523,12 @@ func _roll(ms: MechState) -> int:
 	return ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
 
 
-## The entry a die opens the round on: a commander's hold kept, no roll made (Stand By); a
+## The entry a die opens the round on: a commander's lock kept, no roll made (Lock In); a
 ## forecast landed, the roll drawn early and so a roll for whatever reads one (Foresight); else
-## the round's roll. A hold or a forecast whose entry could not come up now is let go and the die
-## rolls (_may_come_up: a burrow, a rage). Either is spent as the round opens, whatever came of it.
+## the round's roll. A lock or a forecast whose entry could not come up now is let go and the die
+## rolls (_may_come_up: a burrow, a rage), and so is a lock whose entry is dark as the round opens
+## (a jam laid in the Sprites' turn; one its own cooldown darkened let go as it was used,
+## _lapse_lock), the log saying so. Either is spent as the round opens, whatever came of it.
 func _round_face(ms: MechState) -> int:
 	if previewing:
 		return _roll(ms)   # the copy keeps its entry
@@ -2533,12 +2536,14 @@ func _round_face(ms: MechState) -> int:
 	var told := ms.forecast
 	ms.held_entry = -1
 	ms.forecast = -1
-	if keep >= 0 and _may_come_up(ms, keep):
-		log.append(Templates.say("log.power_keeps", {"name": ms.unit.display_name, "piece": _entry_name(ms, keep), "power": _power_name("hold")}))
+	if keep >= 0 and _may_come_up(ms, keep) and not Effects.is_entry_disabled(ms.unit, keep):
+		log.append(Templates.say("log.power_keeps", {"name": ms.unit.display_name, "piece": entry_name(ms, keep), "power": _power_name("hold")}))
 		return keep
+	if keep >= 0 and keep < ms.die.faces.size():
+		log.append(Templates.say("log.power_lapses", {"name": ms.unit.display_name, "piece": entry_name(ms, keep), "power": _power_name("hold")}))
 	if told >= 0 and _may_come_up(ms, told):
 		_rolled(ms)
-		log.append(Templates.say("log.power_lands", {"name": ms.unit.display_name, "piece": _entry_name(ms, told), "power": _power_name("foresee")}))
+		log.append(Templates.say("log.power_lands", {"name": ms.unit.display_name, "piece": entry_name(ms, told), "power": _power_name("foresee")}))
 		return told
 	return _roll(ms)
 
@@ -2587,13 +2592,14 @@ func bank_cap() -> int:
 	return cap
 
 
-## Is any reroll open: an unspent die to roll, and the team's reroll or a machine's own?
+## Is any reroll open: an unspent die to roll (one a commander's lock keeps rolls nothing), and the
+## team's reroll or a machine's own?
 func can_reroll() -> bool:
 	if state != State.ASSIGN:
 		return false
 	var unspent := false
 	for ms in live_mechs():
-		if not ms.assigned:
+		if not ms.assigned and ms.held_entry < 0:
 			unspent = true
 			if ms.free_rerolls > 0:
 				return true
@@ -2660,15 +2666,8 @@ func _power_name(effect: String) -> String:
 	return ""
 
 
-## An entry's component as the log names it.
-func _entry_name(ms: MechState, at: int) -> String:
-	if at < 0 or at >= ms.die.faces.size():
-		return ""
-	return _piece_name(ms, ms.die.faces[at].component)
-
-
-## The entries a commander may turn a die to (Retask's kind, Direct Order's pick): those a roll
-## could land on now (Effects.live_entries), never the one showing, a blank or a dark one.
+## The entries a commander may turn a die to (Retask's other kind, Direct Order's pick): those a
+## roll could land on now (Effects.live_entries), never the one showing, a blank or a dark one.
 func _turnable(ms: MechState) -> Array:
 	var out: Array = []
 	for i in range(ms.die.faces.size()):
@@ -2679,12 +2678,18 @@ func _turnable(ms: MechState) -> Array:
 	return out
 
 
-## Retask's landing places for `kind` (Commander.KINDS): the turnable entries that are Weapons, or
-## that are not. A copy of the entry showing may come up, as a reroll's may.
-func _retask_pool(ms: MechState, kind: String) -> Array:
+## Retask's landing places (Ryan, 4 December, of a chooser in its place: "If retask is chosen, then
+## we need a new UI ... mechanics can overlap"): the turnable entries of the other kind from the one
+## showing, Weapon to Non-Weapon or back (the text standard's rule 44: Non-Weapon takes in the
+## Integrated shield and vent beside a Buff or Debuff), as the Swift's die turns; none from a
+## blank, which is no kind. A copy of the component showing may come up, as on a reroll.
+func _retask_pool(ms: MechState) -> Array:
 	var out: Array = []
+	var showing := ms.face()
+	if showing == null or showing.kind == Face.Kind.BLANK:
+		return out
 	for i in _turnable(ms):
-		if ms.die.faces[i].is_weapon() == (kind == "weapon"):
+		if ms.die.faces[i].is_weapon() != showing.is_weapon():
 			out.append(i)
 	return out
 
@@ -2700,35 +2705,105 @@ func _call_pool(ms: MechState) -> Array:
 	return out
 
 
+## Whether entry `at` of a machine's die will still be dark as the next round opens: dark now and
+## not lighting as this turn ends (Effects.dark_rounds: 1 is this round alone), or dark by what no
+## round's clock ends (a jam until the reboot). A lock on it would keep nothing.
+func _dark_next_round(ms: MechState, at: int) -> bool:
+	return Effects.is_entry_disabled(ms.unit, at) and Effects.dark_rounds(ms.unit, at, round) != 1
+
+
+## A commander's lock let go the moment its entry can no longer come up next round (Lock In): dark
+## past this round, a cooldown its own use began, the log saying so as the round-start lapse does
+## (_round_face). The die is then free as any, and rolls as the next round opens.
+func _lapse_lock(ms: MechState) -> void:
+	if ms.held_entry < 0 or not _dark_next_round(ms, ms.held_entry):
+		return
+	log.append(Templates.say("log.power_lapses", {"name": ms.unit.display_name, "piece": entry_name(ms, ms.held_entry), "power": _power_name("hold")}))
+	ms.held_entry = -1
+
+
+## The Frames a power over the whole team lands on: every live one in the fight, a Swallowed one
+## being out of it. The commander is no unit on the field, so a Phased Frame is one of them (Phased
+## bars what a unit that is not Phased does: the rules, Phased).
+func _power_team() -> Array[MechState]:
+	var out: Array[MechState] = []
+	for ms in live_mechs():
+		if not paused(ms):
+			out.append(ms)
+	return out
+
+
+## Whether a Frame carries anything a cleanse removes (Effects.cleanse).
+static func _cleansable_on(ms: MechState) -> bool:
+	for m in ms.unit.modifiers:
+		if m.tags.has(Effects.CLEANSABLE):
+			return true
+	return false
+
+
+## The marks a power aimed at a Sprite lays, by its effect: each status and its count (Paint
+## Target's Exposed at its value, Pin Down's Pinned and Seared).
+static func _power_marks(p: Dictionary) -> Dictionary:
+	match str(p.get("effect", "")):
+		"expose":
+			return {"exposure": maxi(1, int(p.get("value", 0)))}
+		"pin_sear":
+			return {"pinned": 1, "seared": 1}
+	return {}
+
+
+## Whether a power may be aimed at this Sprite: one standing on the field, never one waiting off it
+## nor one Aloft, which nothing reaches. The commander is no unit on the field, so a Phased Sprite
+## is in reach, and so is one an Inverted Polarity seals (each bars what a unit does).
+func _power_foe_ok(foe) -> bool:
+	return foe is Foe and (foe as Foe).alive() and field_foes().has(foe) and not Effects.has(foe, "aloft")
+
+
 ## Whether power `slot` may be used now: the player's turn, the power up, and its aim and choice
-## sound. `mech_index` is the Frame it is aimed at (-1 for a power aimed at nobody: the rerolls);
-## `choice` what it asks for, Retask's kind (Commander.KINDS) or Direct Order's entry by its place
-## on the die. A Frame yet to act (hold, retask, call) has its die unused this round and no reboot
-## piece up; any Frame (foresee, shield_fill, heat_dump) is one alive and in the fight. A power
-## that would change nothing is refused, so no cooldown is spent on it: a hold on a blank or dark
-## entry, a forecast on a die that steps (its next is shown) or one already held or told, a
-## Shield Boost on a Broken, full or rebooting Shield (a broken shield gains none until the
-## reboot, whatever raises it), a Coolant Dump on no Heat.
+## sound. `mech_index` is the Frame it is aimed at, the one a Lure turns its Sprite on; -1 for a
+## power aimed at nobody (the rerolls), at the whole team or at a Sprite. `choice` is what it asks
+## for: Direct Order's entry by its place on the die, or the Sprite a power is aimed at (Paint
+## Target's, Pin Down's, a Lure's first pick). A Frame yet to act (retask, call) has its die unused
+## this round, no reboot piece up and no lock on it (both are rolls); any Frame is one alive and in
+## the fight. The commander is no unit on the field, so Phased shuts no power out; a Swallowed Frame
+## is out of the fight. A power that would change nothing is refused, so no cooldown is spent on it:
+## a lock on a die locked or foreseen already, on a blank, on an entry no roll could land on or one
+## dark next round (one dark this round alone may be locked into the next); a Retask from a blank or with nothing of the other kind; a forecast on a die that
+## steps (its next is shown) or one locked or told already; a Shield Boost on a Broken, full or
+## rebooting Shield (a broken shield gains none until the reboot, whatever raises it); a Coolant
+## Dump on no Heat; a cleanse with nothing to remove; a Barrier and Ward on a Frame carrying both; a
+## Phasing on one waiting already; marks a Ward would turn away whole, or that the Sprite holds
+## already; a Lure its Sprite could not take or answers already; a regen where no Shield could take
+## any.
 func can_use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 	if state != State.ASSIGN or slot < 0 or slot >= powers.size() or power_dark_rounds(slot) > 0:
 		return false
 	var p: Dictionary = powers[slot]
 	var effect := str(p.get("effect", ""))
 	var aim := Commander.target_of(p)
-	if aim.is_empty():
-		return effect == "rerolls" and int(p.get("value", 0)) > 0
+	match aim:
+		"":
+			return effect == "rerolls" and int(p.get("value", 0)) > 0
+		"team":
+			return _team_power_ok(p)
+		"foe":
+			return _foe_power_ok(p, choice)
+		"lure":
+			return _lure_power_ok(mech_index, choice)
 	if mech_index < 0 or mech_index >= mechs.size():
 		return false
 	var ms := mechs[mech_index]
 	if not ms.alive() or paused(ms):
 		return false
-	if aim == "unready" and (ms.assigned or ms.ray_from >= 0):
+	if aim == "unready" and (ms.assigned or ms.ray_from >= 0 or ms.held_entry >= 0):
 		return false
 	match effect:
 		"hold":
-			return ms.forecast < 0 and ms.face() != null and ms.face().kind != Face.Kind.BLANK
+			# The entry as printed: a dark one lighting as this turn ends may be locked into the next.
+			var raw: Face = ms.die.faces[ms.face_index] if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else null
+			return ms.held_entry < 0 and ms.forecast < 0 and raw != null and raw.kind != Face.Kind.BLANK and _may_come_up(ms, ms.face_index) and not _dark_next_round(ms, ms.face_index)
 		"retask":
-			return Commander.KINDS.has(str(choice)) and not _retask_pool(ms, str(choice)).is_empty()
+			return not _retask_pool(ms).is_empty()
 		"call":
 			return (choice is int or choice is float) and _call_pool(ms).has(int(choice))
 		"foresee":
@@ -2737,34 +2812,94 @@ func can_use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			return not ms.rebooting and not ms.shield_broken and ms.unit.shield > 0 and ms.unit.shield < ms.unit.shield_max
 		"heat_dump":
 			return ms.heat > 0
+		"barrier_ward":
+			return not (Effects.has(ms.unit, "barrier") and Effects.has(ms.unit, "ward"))
+		"primers":
+			return int(p.get("value", 0)) > 0
+		"phase":
+			return not Effects.has(ms.unit, "phasing")
 	return false
 
 
-## What a power aimed at machine `mech_index` leaves the player to choose: Retask's kinds with
-## somewhere to land, Direct Order's entries; [] for a power that asks nothing.
+## Whether a power over the whole team would change anything: a cleanse with something to remove
+## on some Frame, a regen with some Shield that could take it (standing, or coming back whole from
+## a Reboot), a cooling with stacks to give, a Frame in the fight in each case.
+func _team_power_ok(p: Dictionary) -> bool:
+	var team := _power_team()
+	if team.is_empty():
+		return false
+	match str(p.get("effect", "")):
+		"team_cleanse":
+			for ms in team:
+				if _cleansable_on(ms):
+					return true
+		"team_regen":
+			if int(p.get("value", 0)) > 0:
+				for ms in team:
+					if ms.unit.shield_max > 0 and (ms.rebooting or not ms.shield_broken):
+						return true
+		"team_cooling":
+			return int(p.get("value", 0)) > 0
+	return false
+
+
+## Whether a power aimed at a Sprite would lay anything on `foe` (_power_foe_ok): a mark no Ward
+## turns away, and one the Sprite does not hold already at its count (a timer renews to the larger,
+## a pin is one).
+func _foe_power_ok(p: Dictionary, foe) -> bool:
+	if not _power_foe_ok(foe):
+		return false
+	var marks := _power_marks(p)
+	for sid in marks:
+		if Effects.turns_mark(foe, sid):
+			continue
+		var stacks := Effects.stacks_of(foe, sid)
+		if (Effects.is_timer(sid) and stacks >= int(marks[sid])) or (not Effects.is_timer(sid) and Effects.counts_once(sid) and stacks > 0):
+			continue
+		return true
+	return false
+
+
+## Whether a Lure power may turn `foe` on machine `mech_index`: a Sprite in the power's reach, a
+## live Frame in the fight, and a pick the Sprite would move as a Lure's (keyword_turned: a move at
+## every Frame or at nobody holds none, one stepped up mid-round has had its round, one that cannot
+## target the Frame keeps its own), never one on that Frame already. A Suppressed Sprite makes no
+## move this round, so it has no pick to turn.
+func _lure_power_ok(mech_index: int, foe) -> bool:
+	if not _power_foe_ok(foe) or mech_index < 0 or mech_index >= mechs.size():
+		return false
+	var ms := mechs[mech_index]
+	var f := foe as Foe
+	if not ms.alive() or paused(ms) or f.target == ms or f.is_suppressed():
+		return false
+	return keyword_turned(ms, null, Face.Keyword.LURE, f).is_empty()
+
+
+## What a power aimed at machine `mech_index` leaves the player to choose: Direct Order's entries;
+## [] for a power that asks nothing.
 func power_choices(slot: int, mech_index: int) -> Array:
 	if slot < 0 or slot >= powers.size() or mech_index < 0 or mech_index >= mechs.size():
 		return []
-	var ms := mechs[mech_index]
-	match str(powers[slot].get("effect", "")):
-		"retask":
-			var out: Array = []
-			for k in Commander.KINDS:
-				if not _retask_pool(ms, k).is_empty():
-					out.append(k)
-			return out
-		"call":
-			return _call_pool(ms)
+	if str(powers[slot].get("effect", "")) == "call":
+		return _call_pool(mechs[mech_index])
 	return []
 
 
 ## Whether power `slot` may be aimed at machine `mech_index` now, whatever it then asks: the
-## screen's hover while a power is dragged.
+## screen's hover while a power is dragged. A power over the whole team lands on any Frame in the
+## fight, one aimed at nobody with no Frame named (-1); one aimed at a Sprite, a Lure's first pick
+## among them, on no Frame (power_aims_foe).
 func power_aims(slot: int, mech_index: int = -1) -> bool:
 	if slot < 0 or slot >= powers.size():
 		return false
-	var effect := str(powers[slot].get("effect", ""))
-	if effect == "retask" or effect == "call":
+	match Commander.target_of(powers[slot]):
+		"":
+			return mech_index < 0 and can_use_power(slot)
+		"foe", "lure":
+			return false
+		"team":
+			return mech_index >= 0 and mech_index < mechs.size() and mechs[mech_index].alive() and not paused(mechs[mech_index]) and can_use_power(slot)
+	if str(powers[slot].get("effect", "")) == "call":
 		for c in power_choices(slot, mech_index):
 			if can_use_power(slot, mech_index, c):
 				return true
@@ -2772,11 +2907,35 @@ func power_aims(slot: int, mech_index: int = -1) -> bool:
 	return can_use_power(slot, mech_index)
 
 
+## Whether power `slot` may be aimed at Sprite `foe` now: one aimed at a Sprite that would lay
+## something on it, or a Lure with a Frame left to turn it on (lure_frames, its second pick).
+func power_aims_foe(slot: int, foe) -> bool:
+	if slot < 0 or slot >= powers.size():
+		return false
+	match Commander.target_of(powers[slot]):
+		"foe":
+			return can_use_power(slot, -1, foe)
+		"lure":
+			return not lure_frames(slot, foe).is_empty()
+	return false
+
+
+## The Frames a Lure power aimed at `foe` may turn it on, by index: its second pick, which the
+## screen lights.
+func lure_frames(slot: int, foe) -> Array:
+	var out: Array = []
+	for i in range(mechs.size()):
+		if can_use_power(slot, i, foe):
+			out.append(i)
+	return out
+
+
 ## Use power `slot` (can_use_power says when it may), then start its cooldown. A power that draws
 ## from the stream (a Retask among more than one entry, a forecast) is the undo's floor; any other
 ## is taken back like a spend. A Retask or a Direct Order is a roll of its die, so whatever reads
 ## one answers (the Giant Sloth's Power, a Muster); a forecast is the next round's roll, read as
-## it lands. False when it may not.
+## it lands. What a power grants or lays lands as any grant or mark does, on its own clock, a Ward
+## turning a mark as it turns any. False when it may not.
 func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 	if not can_use_power(slot, mech_index, choice):
 		return false
@@ -2785,26 +2944,26 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 	var p: Dictionary = powers[slot]
 	var name := str(p.get("name", p.get("id", "")))
 	var ms: MechState = mechs[mech_index] if mech_index >= 0 and mech_index < mechs.size() else null
+	var n := int(p.get("value", 0))
 	match str(p.get("effect", "")):
 		"hold":
-			ms.held_entry = ms.face_index
-			ms.assigned = true   # out of play: unused and unrerolled this round, its turn still free for a reboot (can_reboot)
-			log.append(Templates.say("log.power_holds", {"name": ms.unit.display_name, "piece": _entry_name(ms, ms.face_index), "power": name}))
+			ms.held_entry = ms.face_index   # used or not (Ryan, 4 December: "As a player I would expect it to hold, used or not")
+			log.append(Templates.say("log.power_holds", {"name": ms.unit.display_name, "piece": entry_name(ms, ms.face_index), "power": name}))
 		"retask":
-			var pool := _retask_pool(ms, str(choice))
+			var pool := _retask_pool(ms)
 			log.append(Templates.say("log.power_rolls", {"name": ms.unit.display_name, "power": name}))
 			_rolled(ms)
 			ms.face_index = int(pool[0]) if pool.size() == 1 else int(pool[rng.randi_range(0, pool.size() - 1)])   # one place to land draws nothing
 		"foresee":
 			ms.forecast = ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
-			log.append(Templates.say("log.power_foresees", {"name": ms.unit.display_name, "piece": _entry_name(ms, ms.forecast), "power": name}))
+			log.append(Templates.say("log.power_foresees", {"name": ms.unit.display_name, "piece": entry_name(ms, ms.forecast), "power": name}))
 		"call":
-			log.append(Templates.say("log.power_sets", {"name": ms.unit.display_name, "piece": _entry_name(ms, int(choice)), "power": name}))
+			log.append(Templates.say("log.power_sets", {"name": ms.unit.display_name, "piece": entry_name(ms, int(choice)), "power": name}))
 			_rolled(ms)
 			ms.face_index = int(choice)
 		"rerolls":
-			rerolls_left += int(p.get("value", 0))
-			log.append(Templates.say("log.team_rerolls", {"name": name, "n": int(p.get("value", 0))}))
+			rerolls_left += n
+			log.append(Templates.say("log.team_rerolls", {"name": name, "n": n}))
 		"shield_fill":
 			var gained := _gain_shield(ms, ms.unit.shield_max - ms.unit.shield)
 			_log_change(ms.unit.display_name, Templates.say("log.shield_gain", {"n": gained}), name)
@@ -2813,12 +2972,89 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			ms.heat = 0
 			_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": dumped}), name)
 			_rage_cooled(ms)   # a raging machine at no heat reboots, however it got there (the Nemesis's Rage)
+		"team_cleanse":
+			for who in _power_team():
+				var gone := Effects.cleanse(who.unit)
+				if not gone.is_empty():
+					log.append(Templates.say("log.cleanses", {"name": name, "target": who.unit.display_name, "list": ", ".join(gone)}))
+		"barrier_ward":
+			_power_grants(ms, {"barrier": 1, "ward": 1}, name)
+		"primers":
+			_power_grants(ms, {"charged": n, "primed": n, "supercooled": n}, name)
+		"team_regen":
+			for who in _power_team():
+				_power_grants(who, {"regenerating": n}, name)
+		"team_cooling":
+			for who in _power_team():
+				_power_grants(who, {"coolant": n}, name)
+		"phase":
+			# Phased lands as the round ends (Ryan, 15 November: "all sources of Phased should say "at
+			# the end of this round, grant Phased""): the wait for it now, or Phased at once under the
+			# Phased trial's switch, as a buff's grant has it.
+			if phase_at_once:
+				_phase_at_once(ms, "power")
+			elif Effects.grant_buff(ms.unit, "phasing", 1, "power", round) != null:
+				log.append(Templates.say("log.phasing", {"target": ms.unit.display_name, "status": str(Effects.status_name("phasing")), "phased": str(Effects.status_name("phased"))}))
+		"expose", "pin_sear":
+			_power_marks_on(choice as Foe, _power_marks(p), name)
+		"lure":
+			var foe := choice as Foe
+			foe.target = ms   # its move now falls on the Frame, as a Lure's pick does
+			log.append(Templates.say("log.power_lures", {"name": foe.display_name, "target": ms.unit.display_name, "power": name}))
 	p["ready"] = round + maxi(0, int(p.get("cooldown", 0))) + 1
 	if rng.state != before:
 		_mark_roll()   # a draw: the undo's floor
 	elif not snap.is_empty():
 		history.append(snap)
 	return true
+
+
+## What a power grants a Frame (Safeguard's Barrier and Ward, Special Munitions' primers, a regen's
+## or a cooling's stacks), each status on its own clock as any grant: a Regenerating (a machine's,
+## in Shield: Effects.regenerating_mech) or a Coolant fading a stack a turn, anything else by its
+## own definition (Effects.grant_buff). Told in one line with the power as its cause; gaining a
+## Barrier then fires what reads one, whatever lays it (the Wild Boar's Juggernaut Drive).
+func _power_grants(who: MechState, grants: Dictionary, name: String) -> void:
+	var bits: Array[String] = []
+	var barrier := false
+	for sid in grants:
+		var n := int(grants[sid])
+		if n <= 0 or not Effects.STATUS.has(sid):
+			continue
+		var m: Effects.Modifier = null
+		if sid == "regenerating" or sid == "coolant":
+			var def: Dictionary = Effects.regenerating_mech() if sid == "regenerating" else Effects.STATUS[sid]
+			m = Effects.stack(who.unit, def, Effects.status_scope(def), "power", n)
+		else:
+			m = Effects.grant_buff(who.unit, sid, n, "power", round)
+		if m == null:
+			continue
+		var status := str(Effects.status_name(sid))
+		bits.append(status if Effects.counts_once(sid) else Templates.say("log.gain_part", {"n": n, "status": status}))
+		barrier = barrier or sid == "barrier"
+	if not bits.is_empty():
+		log.append(Templates.say("log.power_gains", {"target": who.unit.display_name, "list": ", ".join(bits), "power": name}))
+	if barrier and who.alive():
+		_fired(who, Effects.fire(who.unit, "on_barrier"), Templates.say("log.on_barrier", {"status": str(Effects.status_name("barrier"))}))
+
+
+## What a power lays on a Sprite (Paint Target's Exposed, Pin Down's Pinned and Seared): each mark
+## through _lay, the one path every mark takes (a Ward turns away what it turns), at its count,
+## told in one line with the power as its cause and counted as any lay's (_close_lays: the
+## Paradox's count, what a Ward turned).
+func _power_marks_on(foe: Foe, marks: Dictionary, name: String) -> void:
+	var lays := Lays.new()
+	lays.exact = true   # content's count, a timer's too
+	for sid in marks:
+		_lay(foe, str(sid), int(marks[sid]), lays)
+	var got: Dictionary = lays.gained.get(foe, {})
+	var bits: Array[String] = []
+	for sid in got:
+		var status := str(Effects.status_name(sid))
+		bits.append(status if Effects.counts_once(sid) else Templates.say("log.gain_part", {"n": int(got[sid]), "status": status}))
+	if not bits.is_empty():
+		log.append(Templates.say("log.power_gains", {"target": foe.display_name, "list": ", ".join(bits), "power": name}))
+	_close_lays(lays)
 
 
 ## Whether die `mech_index` may be spent on `target` now (a Foe for a weapon or a debuff, a MechState or
@@ -3437,6 +3673,7 @@ func _after_use(use: Use) -> void:
 	var cd := f.cooldown_rounds()
 	if cd > 0 or f.has(Face.Keyword.RAPID):
 		Effects.disable_entry(ms.unit, ms.face_index, "cooldown", round + cd)
+	_lapse_lock(ms)   # a lock its own cooldown leaves nothing to keep lets go now
 	# Rapid: the die rerolls for free (never the same entry; a copy of it may come up, so
 	# stacked copies chain, each copy dark once spent), and the mech may act again; a stepping
 	# die's free reroll steps it. Instant (Ryan, 12 November: "reroll after use, can land on
@@ -4241,14 +4478,16 @@ static func form_change(ms: MechState, f: Face, on_self: bool = true) -> String:
 
 ## The end of the player's turn, before the overheat (Ryan, 15 November: Ablate, one rule on
 ## both sides): each machine's Ablating takes a point a stack and loses a stack, its Regenerating
-## pays a point of shield a stack and loses one, and its Scorched and Sapped go. A Phased
-## machine's as any other's, what it carries being its own, and a tick that wrecks it wrecks
-## it; a Swallowed one's wait and tick again the turn it is back, as its overheat does.
+## pays a point of shield a stack and loses one, its Coolant takes a point of heat a stack and
+## loses one, and its Scorched and Sapped go. A Phased machine's as any other's, what it carries
+## being its own, and a tick that wrecks it wrecks it; a Swallowed one's wait and tick again the
+## turn it is back, as its overheat does.
 func _ablate_mechs() -> void:
 	for ms in live_mechs():
 		if paused(ms):
 			continue   # Swallowed: out of play, so its Ablating, its Scorched and its Sapped wait for the turn it is back
 		var regrow := Effects.regrowth(ms.unit)   # read before the tick fades its stack
+		var cool := Effects.coolant(ms.unit)      # and its Coolant's
 		var points := int(Effects.turn_tick(ms.unit)["hp"])
 		if points > 0:
 			_ablate(ms, points)
@@ -4259,6 +4498,15 @@ func _ablate_mechs() -> void:
 			var mended := _gain_shield(ms, regrow)
 			if mended > 0:
 				_log_change(ms.unit.display_name, Templates.say("log.shield_gain", {"n": mended}), str(Effects.status_name("regenerating")))
+		# Coolant (the commander's team cooling, 4 December): a point of heat a stack, after its
+		# Regenerating and before the seal's heat and the burn read the gauge, so what it takes
+		# burns nothing; the stack has faded either way. A raging machine it takes to nothing
+		# reboots, however it got there (the Nemesis's Rage).
+		var cooled := mini(ms.heat, cool) if ms.alive() else 0
+		if cooled > 0:
+			ms.heat -= cooled
+			_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": cooled}), str(Effects.status_name("coolant")))
+			_rage_cooled(ms)
 
 
 ## The dooms a foe laid on the machines (the Reaper's Knell, the Augur's Omen; Ryan, 29 November:
@@ -8006,7 +8254,7 @@ func can_reboot(mech_index: int) -> bool:
 		return false   # a burrower under stays under until it spends its drill (the Mole's): its die is the Drill alone
 	if Effects.one_of_each(ms.unit):
 		return ms.spends <= 1
-	return (not ms.assigned or ms.held_entry >= 0) and ms.spends == 0   # a die a commander holds is out of play, nothing spent: its turn may go to the reboot
+	return not ms.assigned and ms.spends == 0
 
 
 ## The reboot: the machine gives its whole turn, or the rest of it after one action (the
@@ -8098,7 +8346,7 @@ func _toggle_reboot_piece(mech_index: int) -> bool:
 		log.append(Templates.say("log.stands_down", {"name": ms.unit.display_name, "piece": _piece_name(ms, piece)}))
 		return true
 	if not can_reboot(mech_index) or ms.held_entry >= 0:
-		return false   # a held die is out of play this round: no piece comes up on it
+		return false   # a die a commander's lock keeps shows its entry until the next round: no piece comes up on it
 	var at := reboot_piece_at(ms)
 	if at < 0:
 		return false

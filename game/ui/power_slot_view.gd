@@ -57,11 +57,15 @@ func _init() -> void:
 	set_process(true)
 
 
-## The mark each effect wears (Commander.EFFECTS): the reroll's own for the rerolls, the shield and
-## the vent for the gauges they fill and empty, and the commander's own four.
+## The mark each effect wears (Commander.EFFECTS): the lock a die locked in wears, the reroll's own
+## for the rerolls, the shield and the vent for the gauges they fill and empty, the mark of what it
+## grants or lays (Terms: Barrier, Primed, Exposed, Lure, Regenerating, Coolant's vent, Phased,
+## Pinned) or the cleanse it brings, and the commander's own three.
 static func glyph_for(fx: String) -> String:
-	return str({"hold": "hold", "retask": "retask", "foresee": "foresee", "call": "call", "rerolls": "reroll",
-		"shield_fill": "shield", "heat_dump": "vent"}.get(fx, "star"))
+	return str({"hold": "lock", "retask": "retask", "foresee": "foresee", "call": "call", "rerolls": "reroll",
+		"shield_fill": "shield", "heat_dump": "vent", "team_cleanse": "cleanse", "barrier_ward": "barrier",
+		"primers": "primed", "expose": "exposed", "lure": "lure", "team_regen": "regenerating",
+		"team_cooling": "vent", "phase": "phased", "pin_sear": "pin_brittle"}.get(fx, "star"))
 
 
 ## The slot drawn from a fight's power record (Skirmish.powers) as the fight stands.

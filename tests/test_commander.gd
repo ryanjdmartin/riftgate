@@ -2,7 +2,7 @@ extends TestCase
 
 ## The commander's powers (the bible's section 8, built 3 December on Ryan's "I'd rather have this in
 ## play. Go with two slots"): powers the hangar picks, each on its own cooldown in rounds counted as
-## a component's is, every one up as each skirmish opens, and the seven effects the engine runs. The
+## a component's is, every one up as each skirmish opens, and the effects the engine runs. The
 ## engine's checks run on the tests' own power records and dice, never on a content entry's; the
 ## content's checks hold for whatever content says.
 
@@ -68,6 +68,15 @@ func test_content_powers_build_and_the_picks_are_made_legal() -> void:
 		assert_true(int(rec["cooldown"]) >= 0, "%s has a cooldown of 0 or more" % rec["id"])
 		assert_false(Commander.description(str(rec["id"]), db).contains("{value}"), "%s's lines fill their number" % rec["id"])
 	assert_eq(Commander.build(["no_such_power"], db), [], "an id content lacks builds nothing")
+	for id in db.powers:
+		if str(db.powers[id].get("status", "implemented")) == "planned":
+			assert_false(ids.has(str(id)), "%s, a planned draft, is never offered" % id)
+			assert_eq(Commander.build([id], db), [], "nor built into a fight")
+	for fx in Commander.EFFECTS:
+		var aim := str(Commander.TARGETS.get(fx, "?"))
+		assert_true(aim.is_empty() or Commander.TARGET_LINES.has(aim), "%s's aim has its target line" % fx)
+	for fx in Commander.READS_VALUE:
+		assert_true(Commander.EFFECTS.has(fx), "%s reads a value and is an effect the engine runs" % fx)
 	var last: String = str(ids[ids.size() - 1])
 	assert_eq(Commander.legal([last, last, "no_such_power"], db)[0], last, "a pick kept in its slot")
 	assert_eq(Commander.legal([last, last, "no_such_power"], db).size(), slots, "a duplicate and an unknown dropped, the defaults filling the rest")
@@ -113,7 +122,7 @@ func test_a_power_that_would_change_nothing_is_refused() -> void:
 	assert_false(sk.can_use_power(0, 0), "a full Shield: no Shield Boost")
 	assert_false(sk.can_use_power(1, 0), "no Heat: no Coolant Dump")
 	ms.face_index = 3
-	assert_false(sk.can_use_power(2, 0), "a blank held: refused")
+	assert_false(sk.can_use_power(2, 0), "a blank locked in: refused")
 	assert_false(sk.can_use_power(3, 0, 3), "a blank called: refused")
 	assert_false(sk.can_use_power(3, 0, 0) and sk.can_use_power(3, 0, 3), "a blank is no pick")
 	ms.face_index = 0
@@ -124,82 +133,137 @@ func test_a_power_that_would_change_nothing_is_refused() -> void:
 	assert_false(sk.can_use_power(3, 0, 1), "the Sprites' turn: refused")
 
 
-# ---------------------------------------------------------------- hold
+# ---------------------------------------------------------------- lock in
 
-## A held die is out of play this round, neither used nor rerolled, and opens the next on the same
-## entry with no roll: nothing that reads a roll answers. Its turn may still go to a Reboot, and it
-## comes back whole with the entry showing. The hold is taken back like a spend.
-func test_a_held_die_keeps_its_entry_through_a_reboot_and_rolls_nothing() -> void:
+## Lock In locks a die into next round, used or not (Ryan, 4 December: "As a player I would expect it
+## to hold, used or not"): this round it is used as ever and turned by nothing else, not REROLL, a
+## Retask nor a Direct Order, and the next opens on the same entry with no roll, so nothing that
+## reads a roll answers. The lock is taken back like a spend; a die locked in already is refused.
+func test_a_die_locked_in_holds_used_or_not() -> void:
 	var u := _mech("A", _mixed(), 40)
 	u.grant_passive(ROLLED)
-	var sk := _fight([u, _mech("B", Die.single(Face.attack(5, L)))], [_power("hold")])
+	var sk := _fight([u, _mech("B", Die.single(Face.attack(5, L)))], [_power("hold"), _power("hold"), _power("retask"), _power("call")])
 	var ms := sk.mechs[0]
 	ms.face_index = 1
-	assert_true(sk.power_aims(0, 0), "a die yet to act may be held")
-	assert_true(sk.use_power(0, 0), "held")
-	assert_eq([ms.held_entry, ms.assigned], [1, true], "its entry kept, its die out of play")
-	assert_false(sk.can_assign(0, sk.front[0]), "a held die is not used")
+	assert_true(sk.power_aims(0, 0), "a die may be locked in")
+	assert_true(sk.use_power(0, 0), "locked in")
+	assert_eq([ms.held_entry, ms.assigned], [1, false], "its entry kept, the die still in play")
+	assert_false(sk.can_use_power(1, 0), "a die locked in already: refused")
 	var rolls := sk.rerolls_left
 	sk.reroll([0])
-	assert_eq([ms.face_index, sk.rerolls_left], [1, rolls], "nor rerolled, and no reroll spent on it")
-	assert_eq(sk.undo_depth(), 1, "the hold drew nothing: taken back like a spend")
+	assert_eq([ms.face_index, sk.rerolls_left], [1, rolls], "REROLL passes it by, and spends nothing on it")
+	assert_false(sk.can_use_power(2, 0), "nor may a Retask turn it")
+	assert_false(sk.can_use_power(3, 0, 0), "nor a Direct Order")
+	assert_eq(sk.undo_depth(), 1, "the lock drew nothing: taken back like a spend")
 	assert_true(sk.undo(), "taken back")
 	ms = sk.mechs[0]   # an undo writes the fight back: the machines' states are new, their units the same
-	assert_eq([ms.held_entry, ms.assigned, sk.power_dark_rounds(0)], [-1, false, 0], "the die free, the power up")
-	assert_true(sk.use_power(0, 0), "held again")
-	assert_true(sk.can_reboot(0), "nothing spent: its turn may go to a Reboot")
-	u.shield = 5
-	assert_true(sk.reboot_mech(0), "it reboots, held")
+	assert_eq([ms.held_entry, sk.power_dark_rounds(0)], [-1, 0], "the die free, the power up")
+	assert_true(sk.use_power(0, 0), "locked in again")
+	assert_true(sk.assign(0, sk.front[0]), "and used this round, as ever")
 	Effects.remove(u, "power")
 	sk.end_round()
 	sk.start_round()
-	assert_eq(ms.face_index, 1, "the next round opens on the held entry")
+	assert_eq(ms.face_index, 1, "the next round opens on the entry it was locked into")
 	assert_eq(_power_of(sk, 0), 0, "with no roll: nothing that reads one answers")
-	assert_eq([ms.held_entry, ms.assigned], [-1, false], "the hold spent, the die in play")
+	assert_eq([ms.held_entry, ms.assigned], [-1, false], "the lock spent, the die in play")
+	assert_true("\n".join(sk.log).contains(Templates.say("log.power_keeps", {"name": u.display_name, "piece": sk.entry_name(ms, 1), "power": "Test hold"})), "the log says what it kept")
+
+
+## A die locked in gives its turn to a Reboot as any whose Frame has spent nothing, and comes back
+## whole with the entry it was locked into showing.
+func test_a_die_locked_in_may_reboot_and_keeps_its_entry() -> void:
+	var u := _mech("A", _mixed(), 40)
+	var sk := _fight([u, _mech("B", Die.single(Face.attack(5, L)))], [_power("hold")])
+	var ms := sk.mechs[0]
+	ms.face_index = 1
+	assert_true(sk.use_power(0, 0), "locked in")
+	assert_true(sk.can_reboot(0), "nothing spent: its turn may go to a Reboot")
+	u.shield = 5
+	assert_true(sk.reboot_mech(0), "it reboots, locked in")
+	sk.end_round()
+	sk.start_round()
+	assert_eq(ms.face_index, 1, "the next round opens on the entry it was locked into")
 	assert_eq(u.shield, 40, "and the Reboot brought the Shield back whole")
 
 
-## What lets a Frame whose die is spent act again passes a held one by: a held die is not spent.
-func test_a_held_die_is_no_target_for_acting_again() -> void:
+## A die locked in and spent is a spent die like any: what lets a Frame act again may take it, its
+## roll the rally's own, and the lock still opens the next round on its entry.
+func test_a_die_locked_in_and_spent_may_act_again() -> void:
 	var horn := Face.buff("braced", 1)
 	horn.act_again = true
 	var sk := _fight([_mech("A", Die.single(horn)), _mech("B", _mixed())], [_power("hold")])
-	sk.mechs[1].face_index = 0
-	assert_true(sk.use_power(0, 1), "B held")
-	assert_false(sk.machine_targets_for(sk.mechs[0], horn).has(sk.mechs[1]), "B is no target for acting again")
+	var b := sk.mechs[1]
+	b.face_index = 0
+	assert_true(sk.use_power(0, 1), "B locked in")
+	assert_true(sk.assign(1, sk.front[0]), "and used")
+	assert_true(sk.machine_targets_for(sk.mechs[0], horn).has(b), "a target for acting again")
+	assert_true(sk.assign(0, b), "rallied")
+	assert_false(b.assigned, "its turn back")
+	assert_eq(b.held_entry, 0, "the lock still holds")
+	sk.end_round()
+	sk.start_round()
+	assert_eq(b.face_index, 0, "the next round opens on the entry it was locked into")
 
 
-## A hold that could not come up as the round opens is let go, and the die rolls.
-func test_a_hold_that_cannot_come_up_is_let_go() -> void:
+## A lock whose entry could not come up as the round opens is let go and the die rolls, the log
+## saying so: an entry its die no longer has, one a jam darkened in the Sprites' turn, and one its
+## own cooldown darkens past this round, let go as it is used. An entry dark this round alone may
+## be locked into the next; one dark through it is refused.
+func test_a_lock_that_cannot_come_up_is_let_go() -> void:
 	var u := _mech("A", _mixed())
-	var sk := _fight([u], [_power("hold")])
+	var sk := _fight([u], [_power("hold", 0), _power("hold", 0)])
 	var ms := sk.mechs[0]
 	ms.face_index = 1
-	assert_true(sk.use_power(0, 0), "held")
+	assert_true(sk.use_power(0, 0), "locked in")
 	ms.held_entry = 7   # an entry its die no longer has
 	sk.end_round()
 	sk.start_round()
-	assert_eq(ms.held_entry, -1, "the hold let go")
+	assert_eq(ms.held_entry, -1, "the lock let go")
 	assert_true(ms.face_index >= 0 and ms.face_index < 4, "and the die rolled")
+	var lapsed := Templates.say("log.power_lapses", {"name": u.display_name, "piece": sk.entry_name(ms, 1), "power": "Test hold"})
+	ms.face_index = 1
+	assert_true(sk.use_power(0, 0), "locked in")
+	Effects.disable_entry(u, 1, "foe:test", Effects.JAM_REBOOT)   # a jam laid in the Sprites' turn
+	sk.end_round()
+	sk.start_round()
+	assert_true("\n".join(sk.log).contains(lapsed), "a jammed entry: the lock let go, the log saying so")
+	Effects.cleanse(u)
+	# Dark this round alone (it lights as this turn ends): it may be locked into the next.
+	ms.face_index = 1
+	Effects.disable_entry(u, 1, "cooldown", sk.round)
+	assert_true(sk.can_use_power(0, 0), "dark this round alone: may be locked into the next")
+	Effects.disable_entry(u, 1, "cooldown", sk.round + 1)
+	assert_false(sk.can_use_power(0, 0), "dark through the next round: refused")
+	# A piece whose cooldown darkens it past this round, locked in and then used.
+	var gun := Face.attack(30, L)
+	gun.cooldown = 1
+	var v := _mech("B", Die.of([gun, Face.attack(10, L), Face.attack(20, L)]))
+	var sk2 := _fight([v], [_power("hold")])
+	var m2 := sk2.mechs[0]
+	m2.face_index = 0
+	assert_true(sk2.use_power(0, 0), "the gun locked in")
+	assert_true(sk2.assign(0, sk2.front[0]), "and fired")
+	assert_eq(m2.held_entry, -1, "its cooldown leaves nothing to keep: the lock let go at once")
+	assert_true("\n".join(sk2.log).contains(Templates.say("log.power_lapses", {"name": v.display_name, "piece": sk2.entry_name(m2, 0), "power": "Test hold"})), "the log saying so")
 
 
 # ---------------------------------------------------------------- retask
 
-## Retask rerolls a die onto another entry of the kind chosen, Weapon or Non-Weapon, never the
-## entry showing, a blank or a dark one; it is a roll of its die. With one place to land it draws
-## nothing and is taken back like a spend; with more it draws, the undo's floor.
-func test_retask_lands_on_the_kind_chosen_and_is_a_roll() -> void:
+## Retask turns a die to another entry of the other kind from the one showing, Weapon to Non-Weapon
+## or back (Ryan, 4 December: "mechanics can overlap ... it makes the swift even more flexible"),
+## never the entry showing, a blank or a dark one; it is a roll of its die, and asks nothing. With
+## one place to land it draws nothing and is taken back like a spend; with more it draws, the
+## undo's floor. A blank, which is no kind, and a die with nothing of the other kind are refused.
+func test_retask_flips_to_the_other_kind_and_is_a_roll() -> void:
 	var u := _mech("A", _mixed())
 	u.grant_passive(ROLLED)
 	var sk := _fight([u], [_power("retask"), _power("retask")])
 	var ms := sk.mechs[0]
 	ms.face_index = 0
-	assert_eq(sk.power_choices(0, 0), ["weapon", "non_weapon"], "both kinds have somewhere to land")
-	assert_false(sk.can_use_power(0, 0, "armour"), "a kind that is none refused")
-	assert_false(sk.can_use_power(0, 0), "a Retask asks its kind")
+	assert_eq(sk.power_choices(0, 0), [], "a Retask asks nothing")
 	Effects.remove(u, "power")
-	assert_true(sk.use_power(0, 0, "non_weapon"), "retasked to Non-Weapon")
-	assert_eq(ms.face_index, 2, "the buff, the one Non-Weapon (the blank is none)")
+	assert_true(sk.use_power(0, 0), "retasked from a weapon")
+	assert_eq(ms.face_index, 2, "to the buff, the one Non-Weapon (the blank is none)")
 	assert_eq(_power_of(sk, 0), 1, "a roll of its die")
 	assert_eq(sk.undo_depth(), 1, "one place to land: no draw, taken back like a spend")
 	assert_true(sk.undo(), "taken back")
@@ -207,7 +271,7 @@ func test_retask_lands_on_the_kind_chosen_and_is_a_roll() -> void:
 	assert_eq(ms.face_index, 0, "the die as it stood")
 	ms.face_index = 2
 	var marks := sk.roll_marks.size()
-	assert_true(sk.use_power(1, 0, "weapon"), "retasked to Weapon from the buff")
+	assert_true(sk.use_power(1, 0), "retasked from the buff")
 	assert_true(ms.face_index == 0 or ms.face_index == 1, "onto a weapon")
 	assert_eq([sk.undo_depth(), sk.roll_marks.size()], [0, marks + 1], "two places to land: a draw, the undo's floor")
 	# A dark weapon is passed over.
@@ -216,13 +280,14 @@ func test_retask_lands_on_the_kind_chosen_and_is_a_roll() -> void:
 	var ms2 := sk2.mechs[0]
 	ms2.face_index = 2
 	Effects.disable_entry(v, 1, "cooldown", sk2.round + 1)
-	assert_true(sk2.use_power(0, 0, "weapon"), "retasked to Weapon")
+	assert_true(sk2.use_power(0, 0), "retasked from the buff")
 	assert_eq(ms2.face_index, 0, "the lit weapon, the dark one passed over")
-	# No other entry of the kind: refused.
-	var sk3 := _fight([_mech("C", Die.of([Face.attack(10, L), Face.buff("braced", 1)]))], [_power("retask")])
-	sk3.mechs[0].face_index = 1
-	assert_eq(sk3.power_choices(0, 0), ["weapon"], "the buff showing: only Weapon has somewhere to land")
-	assert_false(sk3.can_use_power(0, 0, "non_weapon"), "Non-Weapon refused")
+	# Nothing of the other kind, or a blank: refused.
+	var sk3 := _fight([_mech("C", Die.of([Face.attack(10, L), Face.attack(20, L), Face.blank()]))], [_power("retask")])
+	sk3.mechs[0].face_index = 0
+	assert_false(sk3.can_use_power(0, 0), "weapons alone: nowhere to turn")
+	sk3.mechs[0].face_index = 2
+	assert_false(sk3.can_use_power(0, 0), "a blank is no kind: refused")
 
 
 # ---------------------------------------------------------------- foresee
@@ -240,7 +305,7 @@ func test_foresight_lands_as_the_next_rounds_roll() -> void:
 	var told := ms.forecast
 	assert_true(told >= 0 and told < 4, "an entry drawn")
 	assert_eq([sk.undo_depth(), sk.roll_marks.size()], [0, marks + 1], "a draw: the undo's floor")
-	assert_false(sk.can_use_power(1, 0), "a told die is not held")
+	assert_false(sk.can_use_power(1, 0), "a told die is not locked in")
 	assert_true(sk.assign(0, sk.front[0]), "the die is used as usual this round")
 	Effects.remove(u, "power")
 	sk.end_round()
@@ -325,17 +390,157 @@ func test_the_rerolls_the_shield_and_the_heat() -> void:
 	assert_false(sk.can_use_power(1, 1), "a rebooting Frame stands bare: no Shield Boost")
 
 
+# ---------------------------------------------------------------- the team's, the grants and the marks
+
+## Decontaminate cleanses every Frame in the fight, as the Cleanse keyword does, and is refused with
+## nothing to remove; it is aimed at the team, never at one Frame.
+func test_decontaminate_cleanses_every_frame() -> void:
+	var a := _mech("A", Die.single(Face.attack(10, L)))
+	var b := _mech("B", Die.single(Face.attack(5, L)))
+	var sk := _fight([a, b], [_power("team_cleanse")])
+	assert_false(sk.can_use_power(0), "nothing to remove: refused")
+	for u in [a, b]:
+		Effects.stack(u, Effects.STATUS["sapped"], Effects.status_scope(Effects.STATUS["sapped"]), "test", 1)
+	assert_true(sk.power_aims(0, 1), "dropped on any Frame")
+	assert_true(sk.use_power(0), "Decontaminate")
+	assert_false(Effects.has(a, "sapped") or Effects.has(b, "sapped"), "every Frame cleansed")
+
+
+## Safeguard grants Barrier and Ward, each on its own clock, and is refused on a Frame carrying both.
+func test_safeguard_grants_barrier_and_ward() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L)))], [_power("barrier_ward"), _power("barrier_ward")])
+	var u := sk.mechs[0].unit
+	assert_true(sk.use_power(0, 0), "Safeguard")
+	assert_true(Effects.has(u, "barrier") and Effects.has(u, "ward"), "Barrier and Ward")
+	assert_false(sk.can_use_power(1, 0), "both carried: refused")
+
+
+## Special Munitions grants its value of Charged, Primed and Supercooled each, spent as weapons fire.
+func test_special_munitions_grants_the_three_primers() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L)))], [_power("primers", 3, 2)])
+	var u := sk.mechs[0].unit
+	assert_true(sk.use_power(0, 0), "Special Munitions")
+	assert_eq([Effects.stacks_of(u, "charged"), Effects.stacks_of(u, "primed"), Effects.stacks_of(u, "supercooled")], [2, 2, 2], "its value of each")
+
+
+## Paint Target lays its value of Exposed on a Sprite through the one path every mark takes: a Ward
+## turns it away, and a Sprite holding as much already is refused. It is aimed at a Sprite, never a
+## Frame; a Sprite Aloft is out of its reach.
+func test_paint_target_lays_exposed_and_a_ward_turns_it() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L)))], [_power("expose", 2, 2), _power("expose", 2, 2)])
+	var foe: Foe = sk.front[0]
+	assert_false(sk.power_aims(0, 0), "aimed at a Sprite, never a Frame")
+	assert_true(sk.power_aims_foe(0, foe), "the Sprite may take it")
+	assert_false(sk.can_use_power(0), "a Sprite named, or nothing")
+	assert_true(sk.use_power(0, -1, foe), "painted")
+	assert_eq(Effects.stacks_of(foe, "exposure"), 2, "its value of Exposed")
+	assert_false(sk.can_use_power(1, -1, foe), "as much held already: refused")
+	var sk2 := _fight([_mech("A", Die.single(Face.attack(10, L)))], [_power("expose", 2, 2), _power("pin_sear")])
+	var warded: Foe = sk2.front[0]
+	Effects.grant_buff(warded, "ward", 1, "test", sk2.round)
+	assert_false(sk2.can_use_power(0, -1, warded), "a Ward turns Exposed away: refused")
+	assert_false(sk2.can_use_power(1, -1, warded), "and the pins")
+	Effects.remove(warded, "ward")
+	Effects.stack(warded, Effects.STATUS["aloft"], Effects.status_scope(Effects.STATUS["aloft"]), "test", 1)
+	assert_false(sk2.power_aims_foe(0, warded), "Aloft: out of reach")
+
+
+## Pin Down lays Pinned and Seared, each a status of its own; a Sprite holding both is refused.
+func test_pin_down_lays_pinned_and_seared() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L)))], [_power("pin_sear"), _power("pin_sear")])
+	var foe: Foe = sk.front[0]
+	assert_true(sk.use_power(0, -1, foe), "Pin Down")
+	assert_true(Effects.has(foe, "pinned") and Effects.has(foe, "seared"), "Pinned and Seared")
+	assert_false(sk.can_use_power(1, -1, foe), "both held: refused")
+
+
+## Decoy turns a Sprite's intended target on the Frame chosen, as a Lure's pick does: refused on the
+## Frame it is on already, on a Suppressed Sprite (it makes no move this round) and on one whose
+## move holds no pick. It is aimed at a Sprite first, then at a Frame.
+func test_decoy_turns_a_sprites_pick() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L))), _mech("B", Die.single(Face.attack(5, L)))], [_power("lure"), _power("lure")])
+	var foe: Foe = sk.front[0]
+	var on := sk.mechs.find(foe.target)
+	assert_true(on >= 0, "the Sprite has picked a Frame")
+	var other := 1 - on
+	assert_false(sk.power_aims(0, other), "no Frame alone")
+	assert_true(sk.power_aims_foe(0, foe), "a Sprite first")
+	assert_eq(sk.lure_frames(0, foe), [other], "then the Frame it is not on")
+	assert_true(sk.use_power(0, other, foe), "Decoy")
+	assert_eq(foe.target, sk.mechs[other], "its move now falls on the Frame chosen")
+	assert_false(sk.can_use_power(1, other, foe), "on that Frame already: refused")
+	var lays := Skirmish.Lays.new()
+	sk._lay(foe, "suppressed", 1, lays)
+	sk._close_lays(lays)
+	assert_true(foe.is_suppressed(), "Suppressed")
+	assert_true(sk.lure_frames(1, foe).is_empty(), "a Suppressed Sprite makes no move to turn")
+
+
+## Shield Relay's Regenerating pays each Frame whose Shield stands a point a stack as its turn ends,
+## then a stack fades; a Broken Shield takes none until the Reboot, and with no Shield that could
+## take any the power is refused.
+func test_shield_relay_regenerates_standing_shields() -> void:
+	var a := _mech("A", Die.single(Face.attack(10, L)), 40)
+	var b := _mech("B", Die.single(Face.attack(5, L)), 40)
+	var sk := _fight([a, b], [_power("team_regen", 3, 2)])
+	a.shield = 20
+	b.shield = 0
+	sk.mechs[1].shield_broken = true
+	sk.front[0].target = sk.mechs[1]   # the Sprite's scratch falls on the broken one
+	assert_true(sk.use_power(0), "Shield Relay")
+	assert_eq([Effects.stacks_of(a, "regenerating"), Effects.stacks_of(b, "regenerating")], [2, 2], "every Frame gains its value")
+	sk.end_round()
+	assert_eq([a.shield, b.shield], [22, 0], "a standing Shield gains 2, a Broken one none")
+	assert_eq(Effects.stacks_of(a, "regenerating"), 1, "a stack faded")
+	var sk2 := _fight([_mech("C", Die.single(Face.attack(10, L)), 40)], [_power("team_regen", 3, 2)])
+	sk2.mechs[0].unit.shield = 0
+	sk2.mechs[0].shield_broken = true
+	assert_false(sk2.can_use_power(0), "no Shield could take any: refused")
+
+
+## Cold Front's Coolant takes a point of Heat a stack off each Frame as its turn ends, before the
+## burn reads the gauge, then a stack fades; the forecast counts it, and a sealed Frame's stops.
+func test_cold_front_cools_before_the_burn() -> void:
+	var a := _mech("A", Die.single(Face.attack(10, L)), 40)
+	var sk := _fight([a], [_power("team_cooling", 3, 2)])
+	var ms := sk.mechs[0]
+	ms.heat = ms.heat_max + 1
+	assert_true(sk.forecast(ms)["heat_end"] > ms.heat_max, "uncooled, it would burn")
+	assert_true(sk.use_power(0), "Cold Front")
+	assert_eq(Effects.stacks_of(a, "coolant"), 2, "its value of Coolant")
+	assert_eq(int(sk.forecast(ms)["heat_end"]), ms.heat_max - 1, "the forecast counts what it takes")
+	var hull := a.hull
+	sk.end_round()
+	assert_eq(ms.heat, ms.heat_max - 1, "2 Heat gone as its turn ended")
+	assert_eq(a.hull, hull, "and nothing burned")
+	assert_eq(Effects.stacks_of(a, "coolant"), 1, "a stack faded")
+	Effects.stack(a, Effects.STATUS["sealed"], Effects.SKIRMISH, "seal", 1)
+	assert_eq(Effects.coolant(a), 0, "a sealed Frame's Coolant stops, as its cooling does")
+
+
+## Phase Shift grants Phasing, and the Frame is Phased as the round ends, as every source of it is;
+## refused on a Frame waiting on it already.
+func test_phase_shift_phases_as_the_round_ends() -> void:
+	var sk := _fight([_mech("A", Die.single(Face.attack(10, L)))], [_power("phase"), _power("phase")])
+	var u := sk.mechs[0].unit
+	assert_true(sk.use_power(0, 0), "Phase Shift")
+	assert_true(Effects.has(u, "phasing") and not Effects.has(u, "phased"), "Phasing now")
+	assert_false(sk.can_use_power(1, 0), "waiting on it already: refused")
+	sk.end_round()
+	assert_true(Effects.has(u, "phased"), "Phased as the round ends")
+
+
 # ---------------------------------------------------------------- the record
 
-## The powers, their cooldowns, a held die and a told one come back from a save, a copy and an undo.
-func test_powers_holds_and_forecasts_survive_the_save_and_the_copy() -> void:
+## The powers, their cooldowns, a die locked in and a told one come back from a save, a copy and an undo.
+func test_powers_locks_and_forecasts_survive_the_save_and_the_copy() -> void:
 	var sk := _fight([_mech("A", _mixed()), _mech("B", Die.of([Face.attack(1, L), Face.attack(2, L), Face.attack(3, L)]))], [_power("hold", 2), _power("foresee", 1)])
 	sk.mechs[0].face_index = 1
-	assert_true(sk.use_power(0, 0), "A held")
+	assert_true(sk.use_power(0, 0), "A locked in")
 	assert_true(sk.use_power(1, 1), "B told")
 	var copy := SaveGame.clone_skirmish(sk)
 	assert_eq(copy.powers, sk.powers, "the copy carries the powers and their cooldowns")
-	assert_eq([copy.mechs[0].held_entry, copy.mechs[1].forecast], [1, sk.mechs[1].forecast], "and the hold and the forecast")
+	assert_eq([copy.mechs[0].held_entry, copy.mechs[1].forecast], [1, sk.mechs[1].forecast], "and the lock and the forecast")
 	var d := SaveGame._skirmish_dict(sk, null)
 	var parsed = JSON.parse_string(JSON.stringify(d))
 	assert_true(parsed is Dictionary, "the record is JSON")

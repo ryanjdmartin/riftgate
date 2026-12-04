@@ -223,7 +223,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    reboot recovers: its heat nothing, its shield whole. Every machine sheds what cooling it is
    granted, then regains what shield regen it is granted, up to its maximum (a module's, a
    passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls,
-   but one a commander's power held or foresaw (The commander's powers, below); entries are
+   but one a commander's power locked in or foresaw (The commander's powers, below); entries are
    equally likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate above it: the move's kind, its blow's number and strikes, and each rider by its
@@ -242,7 +242,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    give the turn to a reboot, its die dragged onto REBOOT between the two (The reboot, below).
 4. END TURN, the machines' turn's end: a machine's Ablate takes a point a stack, its shield
    first and then its hull past armour, and loses a stack; its Regenerating then pays a point
-   of shield a stack and loses one; its Scorched and its Sapped go;
+   of shield a stack and loses one, and its Coolant takes a point of heat a stack and loses one;
+   its Scorched and its Sapped go;
    then heat over a machine's maximum burns hull one for one and stays on the gauge, burning
    again every turn it stands there; the first such turn since the machine's last reboot is
    its overheat, and its shield breaks; then each machine's Empowered halves, and a dark entry
@@ -417,43 +418,82 @@ whole. A second one renews to the larger count, never adds.
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
   the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
   its one price. Its names, cooldowns and values are content's; what it may do is an effect the
-  engine runs (`sim/commander.gd`).
-- **Aimed at a machine yet to act** (its die unused this round, no reboot piece up):
-  - **Hold** (Stand By): its die is out of play this round, unused and unrerolled, and opens the
-    next round on the same entry with no roll. Its turn is still free for a reboot, so it may
-    come back whole with the entry showing. A blank or dark entry is not held, nor a die
-    already foreseen.
-  - **Retask**: the player chooses Weapon or Non-Weapon, and its die rerolls onto another entry
-    of that kind (a copy of the component showing may come up, as on a reroll).
+  engine runs (`sim/commander.gd`). A draft the engine cannot run yet (a Resource bar's fill) is
+  kept in content and never offered.
+- **Aimed at a machine yet to act** (its die unused this round, no reboot piece up, no lock on it):
+  - **Retask**: its die turns to another entry of the other kind from the one showing, Weapon to
+    Non-Weapon or back, as the Swift's die turns; with several, the roll picks one (a copy of the
+    component showing may come up, as on a reroll). Not from a blank, which is no kind, nor on a
+    die with nothing of the other kind to turn to.
   - **Call** (Direct Order): its die is set to the entry the player chooses, a copy of the
     component showing left out.
   Retask and Call land among the entries a roll could land on now, never the one showing, a
   blank or a dark one, and each is a roll of its die, so whatever reads a roll answers (the Giant
   Sloth's Power, a Muster).
 - **Aimed at any machine in the fight**:
+  - **Lock** (Lock In): its die is locked into next round, used or not. This round nothing turns
+    it but its own rules: REROLL passes it by, no Retask or Call is aimed at it, and no reboot
+    piece comes up on it; it is spent as ever, may be given to a reboot (its machine spending
+    nothing), and a spent one may act again, the rally's roll its own. The next round opens on the
+    entry it was locked into with no roll, so nothing that reads a roll answers, and the screen's
+    own lock holds it there until the player lifts it. A dark entry that lights as this turn ends
+    may be locked into the next; a blank, an entry dark through the next round and a die already
+    foreseen are not. A lock its entry cannot keep lets go, the log saying so, and the die rolls:
+    as it is used, when the entry's own cooldown darkens it past this round; as the round opens,
+    when the entry is dark (a jam laid in the enemy's turn) or could not come up (a burrow, a rage).
   - **Foresee** (Foresight): its next round's roll is drawn now and shown on its die, and lands
     as that round's roll, a roll as any round's roll is. Not on a stepping die (its next entry
-    shows already) nor on one already held or foreseen.
+    shows already) nor on one already locked in or foreseen.
   - **Shield fill** (Shield Boost): its shield is restored to its maximum, a shield gain like
     any. Not on a Broken shield (it gains none until the reboot), a full one or a rebooting
     machine.
   - **Heat dump** (Coolant Dump): its heat goes to nothing, Overheated's stacks with it. Its
     shield, a Broken shield and the one overheat between reboots stay for the reboot. A raging
     machine taken to no heat reboots (Rage, under Statuses).
+  - **Barrier and Ward** (Safeguard): it gains Barrier and Ward, each on its own clock. Not on a
+    machine carrying both.
+  - **Primers** (Special Munitions): it gains the power's value of Charged, Primed and Supercooled
+    each, spent as its weapons fire.
+  - **Phase** (Phase Shift): it gains Phasing, and is Phased as the round ends, as from every
+    source of it. Not on a machine waiting on it already.
+- **Aimed at every machine in the fight**, dropped on any of them (a Swallowed one is out of the
+  fight):
+  - **Team cleanse** (Decontaminate): every machine is cleansed, as the Cleanse keyword cleanses.
+    Not with nothing to remove.
+  - **Team regen** (Shield Relay): every machine gains the power's value of Regenerating. Not when
+    no shield could take any (every one Broken and none rebooting).
+  - **Team cooling** (Cold Front): every machine gains the power's value of Coolant (Statuses).
+- **Aimed at a foe on the field**, one Aloft out of reach:
+  - **Expose** (Paint Target): it gains the power's value of Exposed.
+  - **Pin and sear** (Pin Down): it gains Pinned and Seared.
+  - **Lure** (Decoy): aimed at a foe and then at a machine, the foe's target turns to that
+    machine, as a Lure's pick does: not a foe on that machine already, one fresh on the field, one
+    whose move aims at every machine or at none, one that cannot target that machine, nor a
+    Suppressed one, which makes no move this round.
+  A mark goes on by the one path every mark takes, so a Ward turns it away; a foe that would gain
+  nothing of the power (each mark turned away, or held already: a timer at its count, a pin at
+  all) is no target.
 - **Aimed at nobody**: **Rerolls** (Recalibrate): the team gains the power's value in rerolls
   this round.
-- A power that would change nothing is refused, so no cooldown is spent on it. A hold or a
-  foreseen roll whose entry could not come up as the next round opens (a burrow, a rage) is let
-  go, and the die rolls.
+- The commander is no unit on the field, so Phased shuts no power out: a power reaches a Phased
+  machine or foe as any (Phased bars what a unit that is not Phased does). A foe Aloft is out of
+  reach, as of every die.
+- A power that would change nothing is refused, so no cooldown is spent on it. A foreseen roll
+  whose entry could not come up as the next round opens (a burrow, a rage) is let go, and the die
+  rolls.
 - UNDO takes a power back like a spend, its cooldown with it, unless it drew: a Retask with more
   than one place to land and a Foresight are rolls, UNDO's floor.
 - On the screen the powers sit in their slots on the row the log stood on, the log behind LOG
-  beside the intent eye and the switch. A tap reads a power. A drag aims it at a die or a
-  machine, and one aimed at nobody at REROLL, the one way to use it; a double-tap reads it. A power
-  that asks (Retask's kind, Call's entry) opens its chooser as it lands, Call's showing the whole
-  die with the entries it cannot choose dimmed. A dark power is striped and dash-edged with its
-  rounds left in a plate; a held die says HELD on its foot, and a foreseen die shows its next
-  entry in its passive box and its readout.
+  beside the intent eye and the switch, each slot wearing the mark of what it does. A tap reads a
+  power. A drag aims it, the one way to use it: at a die or a machine, any machine for one over
+  the whole team, a foe for one aimed at a foe, and at REROLL for one aimed at nobody, what it may
+  land on lit; a double-tap reads it. Call opens its chooser as it lands, the whole die with the
+  entries it cannot choose dimmed. A Lure dropped on its foe waits as a Swap's second target does:
+  its aim pinned on the foe, the machines it may turn the foe on lit, a tap on one landing it and a
+  tap on nothing putting it back. A dark power is striped and dash-edged with its rounds left in a
+  plate. A die locked in wears a second, heavier set of brackets and LOCKED IN under its face, used
+  or not, its readout naming the component it keeps; a hold on it reads it. A foreseen die shows
+  its next entry in its passive box and its readout.
 - No policy spends a power, and the balance and campaign runners bring none.
 
 ### Reach
@@ -1166,6 +1206,12 @@ On a machine:
   Sustain lays it as foes fall): shield at END TURN, before the foes strike, up to its maximum; a broken
   shield takes none and the stack fades all the same. A buff, so an enemy's purge takes it, a
   stack a point of the purge.
+- **Coolant** (buff, a machine's): Regenerating's twin in heat. A point of heat a stack as its
+  machine's turn ends, after its Ablate and its Regenerating and before the burn reads the gauge,
+  then a stack fades, so Coolant 2 takes 2 and then 1; a second grant adds its stacks. A sealed
+  machine's stops, as its cooling does, the stack fading all the same; a raging machine it takes
+  to no heat reboots (Rage). The heat forecast counts it. A buff, so an enemy's purge takes it.
+  The commander's Cold Front lays it (The commander's powers).
 - **Barrier** (buff): the next blow a foe lands on this machine deals no damage, so a Destroy
   on it finds no hull to read; its riders land, and a blow of nothing leaves it standing. One at a time and one
   stack whoever grants it (a passive that deepens the stacks its machine applies leaves it at

@@ -459,8 +459,10 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
-# (RIFTGATE_POWERS=stand_by,foresight: a held die, a foreseen one and both slots dark), poweraim (a
-# power in hand), powerpick (RIFTGATE_POWERS=direct_order or retask: its chooser), powerread.
+# (RIFTGATE_POWERS=lock_in,foresight: a die locked in, a foreseen one and both slots dark), poweraim (a
+# power in hand), powerfoe (RIFTGATE_POWERS=paint_target: one aimed at a Sprite in hand), powerwait
+# (RIFTGATE_POWERS=decoy: a Decoy waiting on its Frame), powerpick (RIFTGATE_POWERS=direct_order: its
+# chooser), powerread.
 # Battle poses: select, route, hold, boss, ground, plan_play, execute, endask, inspect, hunter,
 # hunted, draft, carry, north, queue, attack, predict, caught, flyer, caches, cachesflat, zoom,
 # zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, onprops, logfull,

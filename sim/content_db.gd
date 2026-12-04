@@ -2937,7 +2937,7 @@ func _validate_powers(errs: Array[String]) -> void:
 		var cd = e.get("cooldown", null)
 		if not (cd is int or cd is float) or float(cd) != floorf(float(cd)) or int(cd) < 0:
 			errs.append("%s: cooldown is a whole number of rounds, 0 or more" % where)
-		var reads := effect == "rerolls"
+		var reads := Commander.READS_VALUE.has(effect)   # rerolls, stacks: the number an effect reads
 		var v = e.get("value", null)
 		if reads and (not (v is int or v is float) or float(v) != floorf(float(v)) or int(v) < 1):
 			errs.append("%s: %s reads value, a whole number of 1 or more" % [where, effect])

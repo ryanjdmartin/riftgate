@@ -1363,12 +1363,12 @@ func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag(
 	assert_eq(s._power_from, 0, "the power in hand")
 	assert_true(s._power_views[0].armed, "its slot lit")
 	for i in range(3):
-		assert_true(s._dice[i].aimed and s._mech_views[i].highlight, "every unready die a target: %d" % i)
+		assert_true(s._dice[i].aimed and s._mech_views[i].highlight, "every die a target: %d" % i)
 	assert_eq(s.power_target_at(Vector2(-100, -100)), null, "nothing off the field")
 	s._on_power_drag_ended(s._dice[1].get_global_rect().get_center())
 	assert_eq(s._power_from, -1, "let go")
 	assert_eq(s.sk.mechs[1].held_entry, s.sk.mechs[1].face_index, "dropped on a die: the power lands there")
-	assert_true(s._dice[1].held_over and s._dice[1].spent, "the die wears its hold, out of play")
+	assert_true(s._dice[1].held_over and s._dice[1].locked and not s._dice[1].spent, "the die wears its lock, still in play")
 	assert_false(s._dice[0].aimed, "the lights go with the power")
 	assert_eq(s._power_views[0].dark, 2, "the slot dark for the rest of the round and its cooldown")
 	assert_false(s._power_views[0].usable or s._power_views[0].can_drag, "and takes no drag")
@@ -1392,14 +1392,14 @@ func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag(
 	assert_eq(s.sk.rerolls_left, had, "UNDO takes it back")
 	assert_eq(s._power_views[1].dark, 0, "up again")
 	s._on_undo()
-	assert_eq(s.sk.mechs[1].held_entry, -1, "and the hold before it")
-	assert_false(s._dice[1].held_over, "its plate gone")
+	assert_eq(s.sk.mechs[1].held_entry, -1, "and the lock before it")
+	assert_false(s._dice[1].held_over or s._dice[1].locked, "its lock gone")
 	s.free()
 
 
-## What a power asks before it lands: Retask its kind, a kind with no other component off; Direct
-## Order the component, the die's whole set shown, only those it may set taking a tap; CANCEL or a tap
-## on the shade puts the power back unused.
+## What a power asks before it lands: Direct Order the component, the die's whole set shown, only
+## those it may set taking a tap; CANCEL or a tap on the shade puts the power back unused. Retask asks
+## nothing (Ryan, 4 December: it flips to the other kind): dropped on a die it lands at once.
 func test_a_power_that_asks_opens_its_chooser_and_lands_with_the_answer() -> void:
 	var s := _power_screen([["retask", 2], ["call", 3]])
 	var ms: Skirmish.MechState = s.sk.mechs[0]
@@ -1427,26 +1427,36 @@ func test_a_power_that_asks_opens_its_chooser_and_lands_with_the_answer() -> voi
 		assert_false(s._chooser.visible, "an answer closes it")
 		assert_eq(ms.face_index, at, "and the die shows the component chosen")
 		assert_true(s.sk.power_dark_rounds(1) > 0, "the power used")
+	var who := -1
+	for i in range(1, 3):
+		if s.sk.power_aims(0, i):
+			who = i
+			break
+	assert_true(who >= 0, "a die with a component of the other kind to turn to")
+	var was := s.sk.mechs[who].face().is_weapon()
 	s._on_power_drag_started(0)
-	s._on_power_drag_ended(s._dice[2].get_global_rect().get_center())
-	assert_true(s._chooser.visible, "Retask asks first")
-	var row: HBoxContainer = s._chooser_box.get_child(0)
-	var kinds := s.sk.power_choices(0, 2)
-	for k in range(row.get_child_count()):
-		var b: HudButton = row.get_child(k)
-		assert_eq(b.text, Templates.say("hud.power_" + str(Commander.KINDS[k])), "its kinds by name")
-		assert_eq(not b.disabled, kinds.has(Commander.KINDS[k]), "a kind with no other component off: %s" % Commander.KINDS[k])
-	s.close_chooser()
+	s._on_power_drag_ended(s._dice[who].get_global_rect().get_center())
+	assert_false(s._chooser.visible, "Retask asks nothing")
+	assert_true(s.sk.power_dark_rounds(0) > 0, "it lands at once")
+	assert_ne(s.sk.mechs[who].face().is_weapon(), was, "the die turned to the other kind")
 	s.free()
 
 
-## A die a commander's power reaches says so: a held one its plate and its state line, one whose
-## next roll Foresight drew its next component in the passive's box with its line.
-func test_a_held_die_and_a_foretold_one_say_so() -> void:
+## A die a commander's power reaches says so: one locked in wears its lock used or not, a second and
+## heavier set of brackets and LOCKED IN, its readout naming the component it keeps; no hold unlocks
+## it and REROLL passes it by; the next round opens on that component with the screen's own lock on
+## it. One whose next roll Foresight drew shows its next component in the passive's box, with its line.
+func test_a_die_locked_in_and_a_foretold_one_say_so() -> void:
 	var s := _power_screen([["hold", 1], ["foresee", 1]])
-	s.use_power(0, 0)
-	s._on_die_tapped(0)
-	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("state.held")), "a held die's readout says it is held")
+	var ms0: Skirmish.MechState = s.sk.mechs[0]
+	var at := ms0.face_index
+	assert_true(s.use_power(0, 0), "locked in")
+	assert_true(s._dice[0].held_over and s._dice[0].locked and not s._dice[0].spent, "the die wears its lock, still in play")
+	assert_false(s._reroll_indices().has(0), "REROLL passes it by")
+	s._toggle_lock(0)
+	assert_eq(s._pop, {"die": 0}, "a hold reads it")
+	assert_true(s._dice[0].locked and not s.locked[0], "and leaves the commander's lock as it stands")
+	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("state.held", {"piece": s.sk.entry_name(ms0, at)})), "its readout names what it keeps")
 	s._close_pop()
 	s.use_power(1, 1)
 	var ms: Skirmish.MechState = s.sk.mechs[1]
@@ -1455,6 +1465,67 @@ func test_a_held_die_and_a_foretold_one_say_so() -> void:
 	s._on_die_tapped(1)
 	var said := Templates.say("hold.foretold", {"place": Hud.roman(ms.forecast + 1), "name": ContentDB.load_default().component_name(ms.die.faces[ms.forecast].component)})
 	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == said), "and its line in the readout: %s" % said)
+	s._close_pop()
+	s._end_turn_now()
+	assert_eq(ms0.face_index, at, "the next round opens on the entry it was locked into")
+	assert_true(s.locked[0] and not s._reroll_indices().has(0), "the screen's own lock on it, kept from the reroll until unlocked")
+	s.free()
+
+
+## A power aimed at a Sprite lights the Sprites it may land on and lands on the one it is dropped on;
+## one over the whole team lands on any Frame it is dropped on; a Decoy dropped on its Sprite waits,
+## its aim pinned there and the Frames it may turn the Sprite on lit, a tap on one landing it and a
+## tap on nothing putting it back.
+func test_powers_aimed_at_a_sprite_the_team_and_a_decoys_frame() -> void:
+	var s := _power_screen([["expose", 2, 2], ["team_cooling", 3, 2], ["lure", 2]])
+	var foe: Foe = null
+	for f in s.sk.field_foes():
+		if s.sk.power_aims_foe(2, f):
+			foe = f
+			break
+	assert_true(foe != null, "a Sprite a Decoy may turn")
+	var fv := s._foe_view_for(foe)
+	var at := fv.get_global_transform() * fv.drawing_rect().get_center()
+	s._on_power_drag_started(0)
+	assert_true(fv.highlight, "the Sprites it may land on lit")
+	assert_false(s._dice[0].aimed or s._mech_views[0].highlight, "no Frame lit for it")
+	assert_eq(s.power_target_at(at), foe, "over the Sprite: its target")
+	assert_eq(s.power_target_at(s._dice[0].get_global_rect().get_center()), null, "a die is not")
+	s._on_power_drag_ended(at)
+	assert_eq(Effects.stacks_of(foe, "exposure"), 2, "dropped on the Sprite: painted")
+	s._on_power_drag_started(1)
+	for i in range(3):
+		assert_true(s._dice[i].aimed and s._mech_views[i].highlight, "every Frame lit for the team's power: %d" % i)
+	assert_eq(s.power_target_at(s._mech_views[2].get_global_rect().get_center()), 2, "any Frame takes its drop")
+	s._on_power_drag_ended(s._mech_views[2].get_global_rect().get_center())
+	for m in s.sk.mechs:
+		assert_eq(Effects.stacks_of(m.unit, "coolant"), 2, "every Frame gains its Coolant: %s" % m.unit.display_name)
+	var to: Array = s.sk.lure_frames(2, foe)
+	s._on_power_drag_started(2)
+	s._on_power_drag_ended(at)
+	assert_eq(s._power_wait, {"slot": 2, "foe": foe}, "dropped on the Sprite: it waits on its Frame")
+	assert_true(s._power_views[2].armed and s.sk.power_dark_rounds(2) == 0, "its slot lit, the power unused yet")
+	for i in range(3):
+		assert_eq(s._mech_views[i].highlight, to.has(i), "the Frames it may turn the Sprite on lit: %d" % i)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	s._gui_input(press)
+	assert_true(s._power_wait.is_empty() and s.sk.power_dark_rounds(2) == 0, "a tap on nothing puts it back unused")
+	s._on_power_drag_started(2)
+	s._on_power_drag_ended(at)
+	var off := -1
+	for i in range(3):
+		if not to.has(i):
+			off = i
+	if off >= 0:
+		s._on_mech_tapped(off)
+		assert_false(s._power_wait.is_empty(), "a tap on a Frame it may not turn the Sprite on reads it, the Decoy still waiting")
+		s._close_pop()
+	s._on_mech_tapped(int(to[0]))
+	assert_true(s._power_wait.is_empty(), "a tap on a lit Frame lands it")
+	assert_eq(foe.target, s.sk.mechs[int(to[0])], "the Sprite turned on it")
+	assert_true(s.sk.power_dark_rounds(2) > 0, "the power used")
 	s.free()
 
 

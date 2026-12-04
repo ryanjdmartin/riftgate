@@ -608,12 +608,10 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			var t := Vector2(-sin(a1), cos(a1))
 			var n := Vector2(cos(a1), sin(a1))
 			ci.draw_colored_polygon(PackedVector2Array([p + t * s * 0.5, p + n * s * 0.32, p - n * s * 0.32]), color)
-		# ---- the commander's powers (the bible's section 8, 3 December): their slots' marks, and a
-		# held die's plate. Recalibrate wears the reroll's, Shield Boost the shield, Coolant Dump the vent.
-		"hold":
-			# Stand By: a pause's two bars, the die sitting on its piece.
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.62, -s * 0.8), Vector2(s * 0.42, s * 1.6)), color)
-			ci.draw_rect(Rect2(c + Vector2(s * 0.2, -s * 0.8), Vector2(s * 0.42, s * 1.6)), color)
+		# ---- the commander's powers (the bible's section 8, 3 December): their slots' marks.
+		# Lock In wears the die's lock, Recalibrate the reroll's, Shield Boost the shield, Coolant
+		# Dump the vent, and a power that grants or lays a status that status's mark
+		# (PowerSlotView.glyph_for).
 		"call":
 			# Direct Order: a die's square with the piece named, filled, at its middle, and the order's
 			# arrow coming down into it.

@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 205 implemented, 5 planned, 0 idea.
+Status: 206 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -257,6 +257,7 @@ Turn Start: Remove Ward. | implemented |
   Cryo 1.
   Resolve: Reduce stacks by 1. | implemented |
 | **Regenerating** | Turn End: Gain 1 Shield per stack ({N}) on a Frame, or 1 HP per stack on a Sprite, then reduce stacks by 1. | implemented, out of the keywords list |
+| **Coolant** | Turn End: Lose 1 Heat per stack ({N}), then reduce stacks by 1. | implemented, out of the keywords list |
 | **Burrowed** | +1 Armour.
 Fixed: Inertia Drill
 Turn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.
@@ -561,6 +562,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Charged** (implemented): The Shock primer (Ryan, 2 November), Primed's cousin, so Chain is the arcs alone and the Shock supply is a kit choice; a keyword on the weapon fired, never a mark per hit (3 November: "a multi-hit weapon with Shock would apply it after both hits"), so a strikes gun never cashes what it just laid. Its first granter is the Storm Petrel's lure in its Striker branch (17 November: "adds a self-grant of Charged stacks to the lure"), two stacks a spend.
 - **Supercooled** (implemented): The Cryo primer (Ryan, 2 November: "laying 1 cryo at a time makes sense, keeps it a little unique, and avoids massive cooling spikes"; the name his pick), so any gun is a Cryo setter for a turn and the Cryo synergies open past the Cryo Flinger; a stack a strike after the hits (3 November: "resulting in 2 applications, not apply-cash-apply-cash, and not hit-hit-apply once"). No piece grants it yet.
 - **Regenerating** (implemented): One clock on both sides since 15 November (Ryan: "These are structured as 'Regen 1 per stack' and I'd give all sources either a fixed duration, say 2 or 3 turns, or have it decay one stack at a time"; "Regenerating - agreed"), Ablating's turned round; a value at each of three turns until then. The machine half, built 30 October for the Storm Petrel's lock, which lays it no longer since its rework of 17 November, is kept with no piece granting it on Ryan's word of that day: "put machine regeneration back, that will literally be added in this session probably". Bought by whatever grants it, so a foe's purge takes it. The numbers are placeholders, the foes' unmoved by the new clock.
+- **Coolant** (implemented): Regenerating's twin in Heat (4 December), for the commander's team cooling on Ryan's list of 3 December ("Team wide passive cooling for a couple rounds") and his word of 4 December ("The team Regen and cooling are worth testing, I think. The numbers would need to be tight"): a point of Heat lost a stack as its Frame's turn ends, after its Regenerating and before the overheat burns, then a stack fades. A sealed Frame's stops, as its cooling does (the Polar Bear's Lockdown), unsaid. Cooling is the engine's stat word, which no piece grants since the reboot, so the status has a name of its own. A working name and a session's draft, his to write.
 - **Ammo** (implemented): Never a buff, so no Purge reaches it. If ammo runs plentiful, the vents' and shields' reloads or the trickle come down.
 - **Burrowed** (implemented): Ryan, 16 November: "Instead of Reboot, it Burrows. While burrowed, it gains a unpurgable buff called 'Burrowed'"; an unpurgeable buff is labelled an Ability by his rule of 8 November. Its turns under his of 24 November: "When burrowed, it gains 50% shield regen, 50% cooling, and 50% Momentum generation", "50% of the final numbers, but represented as flat numbers"; "Burrow does not bank. But it does gain the 1 Armour." The text is a session's draft.
 - **Momentum** (implemented): Ryan, 24 November: "Momentum is a Resource. It goes to 10 (subject to tuning)." Renamed from Conserved Momentum. The text is a session's draft.

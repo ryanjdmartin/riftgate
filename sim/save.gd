@@ -640,7 +640,7 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 		var last := int(md.get("last_entry", -1))   # the entry it used last this skirmish (the Cottonmouth's Spitter I), by its place on the die
 		ms.last_used = ms.die.faces[last] if last >= 0 and last < ms.die.faces.size() else null
 		ms.last_shape = int(md.get("last_shape", 0))    # that use's shape (its Stalker I)
-		ms.held_entry = int(md.get("held_entry", -1))   # the entry a commander's hold keeps for the next round (Stand By, 3 December)
+		ms.held_entry = int(md.get("held_entry", -1))   # the entry a commander's lock keeps into the next round (Lock In, 4 December)
 		ms.forecast = int(md.get("forecast", -1))       # the entry a commander's forecast drew for it (Foresight)
 	sk.packs.clear()
 	for pid in d.get("packs", []):

@@ -164,12 +164,17 @@ var _log_full_text: RichTextLabel
 var _log_full_scroll: ScrollContainer
 ## The commander's powers (the bible's section 8; Ryan, 3 December: "Go with two slots, they can go
 ## where the log is"): a slot each, in the fight's order. One is aimed as a die is, by a drag: at a
-## die or its Frame, or a power aimed at nothing at REROLL. A drag is the one way to use it, as a
-## drag is the one way to spend (the bible's Tap, hold, drag row); a double-tap reads it as a tap does.
+## die or its Frame, at any Frame for one over the whole team, at a Sprite, or a power aimed at
+## nothing at REROLL. A drag is the one way to use it, as a drag is the one way to spend (the bible's
+## Tap, hold, drag row); a double-tap reads it as a tap does.
 var _power_views: Array[PowerSlotView] = []
 var _power_from: int = -1            # the power in hand, by slot; -1 for none
 const POWER_TEAM := "team"           # where a power aimed at nothing lands (Recalibrate): REROLL
-var _chooser: Control = null         # what a power asks before it lands (Retask's kind, Direct Order's component): a shade with a panel
+## A Decoy dropped on its Sprite, waiting on the Frame it turns the Sprite on (a Lure power's second
+## pick, as a Swap waits on its second target): {"slot", "foe"}. The aim stays pinned on the Sprite,
+## the Frames it may turn on light, a tap on one lands it, a tap on nothing puts it back.
+var _power_wait: Dictionary = {}
+var _chooser: Control = null         # what a power asks before it lands (Direct Order's component): a shade with a panel
 var _chooser_panel: HudPanel
 var _chooser_title: HudButton
 var _chooser_box: VBoxContainer      # the question's answers, built for each question
@@ -1204,7 +1209,7 @@ func _refresh(save: bool = true) -> void:
 			if x is Foe:
 				targets.append(x)
 	elif _power_from >= 0:
-		pass   # a power in hand lights the machines and dice it may land on (_power_targets)
+		targets = _power_foes()   # a power aimed at a Sprite lights the Sprites it may land on; one aimed at a Frame the machines and dice (_power_targets)
 	elif _drag_from >= 0:
 		var dm: Skirmish.MechState = sk.mechs[_drag_from]
 		var f := sk.spend_face(dm)   # the charged form when it goes out charged, the form its Charges pick
@@ -1421,9 +1426,9 @@ func _refresh(save: bool = true) -> void:
 		d.slot = ms.face_index + 1   # its place on the die: a reroll onto a copy shows by it
 		d.spent = ms.assigned
 		d.dead = not ms.alive()
-		d.held_over = ms.held_entry >= 0   # a commander's Stand By: out of play this round, its entry kept
+		d.held_over = ms.held_entry >= 0   # a commander's Lock In: locked this round, used or not, its entry kept into the next
 		d.aimed = power_aims.has(i)
-		d.locked = locked[i]
+		d.locked = locked[i] or ms.held_entry >= 0
 		d.can_tap = ms.alive()   # a tap reads the die, spent too, and the one waiting on a Swap's second target
 		# A die done still lifts while its machine may reboot (the Swift's, after its one action
 		# with nothing lit to flip to): REBOOT is the one place it lands. The die waiting on a
@@ -1433,6 +1438,8 @@ func _refresh(save: bool = true) -> void:
 		d.queue_redraw()
 	if _drag_from < 0:
 		_pin_aim()   # a waiting Swap's crosshair held on its first target, wherever the field now lays it
+	if _power_from < 0:
+		_pin_power_aim()   # and a waiting Decoy's on its Sprite
 
 	_refresh_powers()
 	_refresh_log()
@@ -2498,6 +2505,8 @@ func _show_details(text: String, near: Control, entry: Array = [], top: float = 
 func _on_die_tapped(i: int) -> void:
 	if _replay_shade.visible or _codex.is_open():
 		return
+	if _land_wait(i):
+		return
 	if _pop == {"die": i}:
 		_close_pop()
 	else:
@@ -2517,6 +2526,12 @@ func _toggle_lock(i: int) -> void:
 		return
 	var ms: Skirmish.MechState = sk.mechs[i]
 	if not ms.alive() or ms.assigned:
+		return
+	if ms.held_entry >= 0:
+		# Locked in by the commander (Lock In): the lock holds this round, so a hold reads the die as
+		# a hold on a unit does, its readout saying what it keeps.
+		if _pop != {"die": i}:
+			_open_pop({"die": i})
 		return
 	locked[i] = not locked[i]
 	Sound.play("die_lock" if locked[i] else "die_unlock")
@@ -2548,14 +2563,40 @@ func _entry_states(ms: Skirmish.MechState, i: int) -> Array:
 ## the die in hand, the lock.
 func _entry_marks(ms: Skirmish.MechState, i: int, die: int) -> Array:
 	var out: Array = []
-	if die >= 0 and die < locked.size() and locked[die] and not ms.assigned:
+	if ms.held_entry >= 0 and ms.held_entry < ms.die.faces.size():
+		# A commander's Lock In, by the lock the die wears used or not: the entry it keeps, which a
+		# one-of-each die's turn may have left (the Swift's).
+		out.append([Templates.say("state.held", {"piece": _held_piece(ms)}), EntryReadout.mark("lock", Palette.HUD, false)])
+	elif die >= 0 and die < locked.size() and locked[die] and not ms.assigned:
 		out.append([Templates.say("state.locked"), EntryReadout.mark("lock", Palette.HUD, false)])
-	if ms.held_entry >= 0:
-		out.append([Templates.say("state.held"), EntryReadout.mark("hold", Palette.INK, false)])   # a commander's Stand By, by the plate the die wears
 	var rot := Effects.corrupt_stacks(ms.unit, i) if i >= 0 else 0
 	if rot > 0:
 		out.append([Templates.say("state.corrupted", {"n": rot, "bite": rot * Skirmish.corrupt_bite()}), EntryReadout.mark("corrupt", Glyphs.colour_for("corrupt"))])   # the bite a spend will take (Ryan, 23 November: "Corrupted needs to show the damage it will deal in the die readout")
 	return out
+
+
+## The component a commander's lock keeps on a machine's die (Lock In), as the die names it.
+func _held_piece(ms: Skirmish.MechState) -> String:
+	return sk.entry_name(ms, ms.held_entry)
+
+
+## Each machine's locked-in entry before the round turns, by index (-1 for none): read again once
+## the next round opens, to lock the dice that opened on it (_opened_held).
+func _held_entries() -> Array:
+	var out: Array = []
+	for ms in sk.mechs:
+		out.append(ms.held_entry)
+	return out
+
+
+## Whether machine `i`'s die opened the round on the entry it was locked into (Lock In, `kept` read
+## before the round turned): kept and lit, so the screen's own lock holds it from the reroll.
+func _opened_held(i: int, kept: Array) -> bool:
+	if i >= kept.size() or i >= sk.mechs.size():
+		return false
+	var ms: Skirmish.MechState = sk.mechs[i]
+	var at := int(kept[i])
+	return at >= 0 and ms.alive() and ms.face_index == at and not Effects.is_entry_disabled(ms.unit, at)
 
 
 ## The die's entries as the player should see them (effective reach), for lists.
@@ -2670,6 +2711,8 @@ func _on_foe_held(v: UnitView) -> void:
 
 
 func _on_mech_tapped(i: int) -> void:
+	if _land_wait(i):
+		return
 	if _pop == {"mech": i}:
 		_close_pop()
 	else:
@@ -2767,6 +2810,8 @@ func _gui_input(event: InputEvent) -> void:
 			_close_pop()
 		elif not _pending.is_empty():
 			_send_second_home()
+		elif not _power_wait.is_empty():
+			_send_power_home()
 
 
 ## A machine's hold (Ryan, 26 October: "the hold press on an ally or enemy should follow a
@@ -3047,6 +3092,7 @@ func _on_drag_started(i: int) -> void:
 	_drop_die_pop()
 	if not _pending.is_empty():
 		_cancel_second()   # a die lifted while a Swap waits: the waiting one picked back up, or set back for another
+	_cancel_power_wait()   # and a waiting Decoy goes back to its slot
 	_drag_from = i
 	_drag_over = null
 	Sound.play("die_pick")
@@ -3124,13 +3170,24 @@ func _on_drag_ended(global_pos: Vector2) -> void:
 
 # ---------------------------------------------------------------- the commander's powers
 
+## What each power's use sounds like, by its effect: a lock's click, a die's turn, a vent, a
+## deflector's or a coil's hum as a component's (Sound.BLOWS); anything else confirms.
+const POWER_SOUNDS := {"hold": "die_lock", "retask": "die_roll", "call": "die_roll", "heat_dump": "vent",
+	"team_cooling": "vent", "shield_fill": "w_dish_shield", "team_regen": "w_dish_shield",
+	"barrier_ward": "w_dish_shield", "primers": "w_dish_coil", "phase": "w_dish_coil", "team_cleanse": "w_dish_coil"}
+
+
 ## The machines the power in hand may land on now (Skirmish.power_aims), by index: none with no
-## power in hand, or for one aimed at nothing (REROLL lights for that one).
+## power in hand, or for one aimed at nothing (REROLL lights for that one) or at a Sprite (the
+## Sprites light, _power_foes); every Frame in the fight for one over the whole team; and while a
+## Decoy waits on its Frame, the Frames it may turn its Sprite on (Skirmish.lure_frames).
 func _power_targets() -> Array:
 	var out: Array = []
-	if _power_from < 0 or _power_from >= sk.powers.size() or sk.state != Skirmish.State.ASSIGN:
+	if sk.state != Skirmish.State.ASSIGN:
 		return out
-	if Commander.target_of(sk.powers[_power_from]).is_empty():
+	if not _power_wait.is_empty():
+		return sk.lure_frames(int(_power_wait["slot"]), _power_wait["foe"])
+	if _power_from < 0 or _power_from >= sk.powers.size():
 		return out
 	for i in range(sk.mechs.size()):
 		if sk.power_aims(_power_from, i):
@@ -3138,13 +3195,31 @@ func _power_targets() -> Array:
 	return out
 
 
-## Whether power `k` has a use to make now: a machine it may land on, or for one aimed at nothing
-## its use.
+## The Sprites the power in hand may land on now (Skirmish.power_aims_foe): one aimed at a Sprite,
+## or a Decoy's first pick; none for any other power.
+func _power_foes() -> Array[Foe]:
+	var out: Array[Foe] = []
+	if _power_from < 0 or _power_from >= sk.powers.size() or sk.state != Skirmish.State.ASSIGN:
+		return out
+	for foe in sk.field_foes():
+		if sk.power_aims_foe(_power_from, foe):
+			out.append(foe)
+	return out
+
+
+## Whether power `k` has a use to make now: a machine or a Sprite it may land on, or for one aimed
+## at nothing its use.
 func _power_usable(k: int) -> bool:
 	if sk.state != Skirmish.State.ASSIGN or k < 0 or k >= sk.powers.size():
 		return false
-	if Commander.target_of(sk.powers[k]).is_empty():
-		return sk.can_use_power(k)
+	match Commander.target_of(sk.powers[k]):
+		"":
+			return sk.can_use_power(k)
+		"foe", "lure":
+			for foe in sk.field_foes():
+				if sk.power_aims_foe(k, foe):
+					return true
+			return false
 	for i in range(sk.mechs.size()):
 		if sk.power_aims(k, i):
 			return true
@@ -3157,7 +3232,7 @@ func _refresh_powers() -> void:
 	for k in range(mini(_power_views.size(), sk.powers.size())):
 		var pv := _power_views[k]
 		var dark := sk.power_dark_rounds(k)
-		pv.armed = _power_from == k
+		pv.armed = _power_from == k or int(_power_wait.get("slot", -1)) == k   # in hand, or a Decoy waiting on its Frame
 		pv.can_drag = assigning and dark <= 0
 		pv.show_power(sk.powers[k], dark, _power_usable(k))
 
@@ -3174,12 +3249,13 @@ func _on_power_tapped(k: int) -> void:
 
 
 ## A power picked up: the aim rides the finger from its slot, as a die's does, and what it may land
-## on lights (the machines and their dice, or REROLL for one aimed at nothing).
+## on lights (the machines and their dice, the Sprites, or REROLL for one aimed at nothing).
 func _on_power_drag_started(k: int) -> void:
 	if _replay_shade.visible or sk.state != Skirmish.State.ASSIGN:
 		return
 	if not _pending.is_empty():
 		_cancel_second()   # a Swap waiting on its second target goes back to the tray first
+	_cancel_power_wait()   # a Decoy waiting on its Frame is picked back up, to aim again or set back
 	if _pop.has("die") or _pop.has("power"):
 		_pop = {}
 		_details.visible = false
@@ -3189,28 +3265,45 @@ func _on_power_drag_started(k: int) -> void:
 	_refresh(false)
 
 
-## The aim drawn from the power in hand's slot to a global point, locked over somewhere it may land.
-func _aim_power(global_pos: Vector2, locked: bool) -> void:
-	if _power_from < 0 or _power_from >= _power_views.size():
+## The aim drawn from power `k`'s slot (the one in hand by default) to a global point, locked over
+## somewhere it may land, or pinned on a waiting Decoy's Sprite (AimLayer).
+func _aim_power(global_pos: Vector2, locked: bool, k: int = -1, pinned: bool = false) -> void:
+	if k < 0:
+		k = _power_from
+	if k < 0 or k >= _power_views.size():
 		_aim.clear()
 		return
-	var pv := _power_views[_power_from]
+	var pv := _power_views[k]
 	var inv := _aim.get_global_transform().affine_inverse()
-	_aim.aim((inv * pv.get_global_transform()) * Rect2(Vector2.ZERO, pv.size), inv * global_pos, locked, Palette.HUD)
+	_aim.aim((inv * pv.get_global_transform()) * Rect2(Vector2.ZERO, pv.size), inv * global_pos, locked, Palette.HUD, pinned)
 
 
-## Where the power in hand would land if let go at `global_pos`: the machine whose die or view is
-## under it, if the power may land on it; REROLL (POWER_TEAM) for one aimed at nothing; else null.
+## Where the power in hand would land if let go at `global_pos`: REROLL (POWER_TEAM) for one aimed
+## at nothing; the Sprite under it for one aimed at a Sprite or a Decoy's first pick; the machine
+## whose die or view is under it for one aimed at a Frame or over the whole team; each only where
+## the power may land; else null.
 func power_target_at(global_pos: Vector2):
 	if _power_from < 0 or _power_from >= sk.powers.size():
 		return null
-	if Commander.target_of(sk.powers[_power_from]).is_empty():
-		var k := get_global_transform().get_scale()
-		var over := _reroll_btn != null and _reroll_btn.get_global_rect().grow_individual(12.0 * k.x, 24.0 * k.y, 12.0 * k.x, 12.0 * k.y).has_point(global_pos)
-		return POWER_TEAM if over and sk.can_use_power(_power_from) else null
+	match Commander.target_of(sk.powers[_power_from]):
+		"":
+			var k := get_global_transform().get_scale()
+			var over := _reroll_btn != null and _reroll_btn.get_global_rect().grow_individual(12.0 * k.x, 24.0 * k.y, 12.0 * k.x, 12.0 * k.y).has_point(global_pos)
+			return POWER_TEAM if over and sk.can_use_power(_power_from) else null
+		"foe", "lure":
+			var foe := _foe_at(global_pos)
+			return foe if foe != null and sk.power_aims_foe(_power_from, foe) else null
 	for i in range(sk.mechs.size()):
 		if _dice[i].get_global_rect().has_point(global_pos) or _mech_views[i].get_global_rect().has_point(global_pos):
 			return i if sk.power_aims(_power_from, i) else null
+	return null
+
+
+## The Sprite whose view is under a global point, or null.
+func _foe_at(global_pos: Vector2) -> Foe:
+	for v in _view_foe.keys():
+		if v.visible and v.get_global_rect().has_point(global_pos):
+			return _view_foe[v]
 	return null
 
 
@@ -3222,8 +3315,8 @@ func _on_power_drag_moved(global_pos: Vector2) -> void:
 	_aim_power(global_pos, over != null)
 
 
-## A power let go: on somewhere it may land it lands, or first asks what it needs (Retask its kind,
-## Direct Order its component); anywhere else it goes back to its slot unused.
+## A power let go: on somewhere it may land it lands, or first asks what it needs (Direct Order its
+## component, a Decoy its Frame); anywhere else it goes back to its slot unused.
 func _on_power_drag_ended(global_pos: Vector2) -> void:
 	var k := _power_from
 	var over = power_target_at(global_pos) if k >= 0 else null
@@ -3238,20 +3331,78 @@ func _on_power_drag_ended(global_pos: Vector2) -> void:
 	if over is String:
 		use_power(k, -1)
 		return
-	match str(sk.powers[k].get("effect", "")):
-		"retask":
-			_refresh(false)
-			_open_kind_chooser(k, int(over))
-		"call":
-			_refresh(false)
-			_open_entry_chooser(k, int(over))
-		_:
-			use_power(k, int(over))
+	if over is Foe:
+		if Commander.target_of(sk.powers[k]) == "lure":
+			_begin_power_wait(k, over)
+		else:
+			use_power(k, -1, over)
+		return
+	if Commander.target_of(sk.powers[k]) == "team":
+		use_power(k, -1)
+	elif str(sk.powers[k].get("effect", "")) == "call":
+		_refresh(false)
+		_open_entry_chooser(k, int(over))
+	else:
+		use_power(k, int(over))
 
 
-## Use power `k` on machine `i` (-1 for one aimed at nothing) with what it asked (a kind, an entry):
-## the fight changes and the slot goes dark; a die it turned flips as a reroll's do. UNDO takes it
-## back, back to the last roll (a power that draws is a roll of its own). False when it may not.
+## A Decoy dropped on its Sprite (a Lure power's first pick): the aim stays pinned on the Sprite,
+## tethered to the power's slot, the Frames it may turn the Sprite on light, and a tap on one's view
+## or die lands it (_land_wait); a tap on nothing puts it back, and dragging the power again picks
+## it back up.
+func _begin_power_wait(k: int, foe: Foe) -> void:
+	_power_wait = {"slot": k, "foe": foe}
+	_pin_power_aim()
+	Sound.play("die_drop")
+	_refresh()
+
+
+## The aim pinned on the waiting Decoy's Sprite, wherever the field now lays it; the Decoy put back
+## if its Sprite has left the field.
+func _pin_power_aim() -> void:
+	if _power_wait.is_empty():
+		return
+	var fv := _foe_view_for(_power_wait["foe"])
+	if fv == null:
+		_cancel_power_wait()
+		return
+	_aim_power(fv.get_global_transform() * fv.drawing_rect().get_center(), true, int(_power_wait["slot"]), true)
+
+
+## The waiting Decoy put back in its slot, unused.
+func _cancel_power_wait() -> void:
+	if _power_wait.is_empty():
+		return
+	_power_wait = {}
+	if _drag_from < 0 and _power_from < 0 and _pending.is_empty():
+		_aim.clear()
+
+
+## A tap on nothing puts the waiting Decoy back, with a drop on nowhere's sound.
+func _send_power_home() -> void:
+	_cancel_power_wait()
+	Sound.play("die_drop")
+	_refresh(false)
+
+
+## A tap on machine `i`'s view or die while a Decoy waits: it lands, turning its Sprite on that
+## Frame, if it is one the Decoy may turn it on. True when the tap was the Decoy's; any other tap
+## reads as ever, the Decoy still waiting.
+func _land_wait(i: int) -> bool:
+	if _power_wait.is_empty() or not sk.lure_frames(int(_power_wait["slot"]), _power_wait["foe"]).has(i):
+		return false
+	var k := int(_power_wait["slot"])
+	var foe: Foe = _power_wait["foe"]
+	_cancel_power_wait()
+	if not use_power(k, i, foe):
+		Sound.play("die_drop")
+	return true
+
+
+## Use power `k` on machine `i` (-1 for one aimed at nothing, at the whole team or at a Sprite) with
+## what it asked (Direct Order's entry, the Sprite it is aimed at): the fight changes and the slot
+## goes dark; a die it turned flips as a reroll's do. UNDO takes it back, back to the last roll (a
+## power that draws is a roll of its own). False when it may not.
 func use_power(k: int, i: int, choice = null) -> bool:
 	if _replay_shade.visible or not sk.can_use_power(k, i, choice):
 		_refresh(false)
@@ -3265,7 +3416,7 @@ func use_power(k: int, i: int, choice = null) -> bool:
 	if not sk.use_power(k, i, choice):
 		_refresh(false)
 		return false
-	Sound.play({"hold": "die_lock", "retask": "die_roll", "call": "die_roll", "heat_dump": "vent"}.get(effect, "confirm"))
+	Sound.play(str(POWER_SOUNDS.get(effect, "confirm")))
 	_refresh()
 	if i >= 0 and is_inside_tree() and (effect == "retask" or effect == "call") and sk.mechs[i].face_index != was:
 		var d := _dice[i]
@@ -3341,23 +3492,6 @@ func _open_chooser(k: int, i: int, title: String, body: Control) -> void:
 	_chooser_panel.size = Vector2(width, _chooser_panel.get_combined_minimum_size().y)
 	_chooser_panel.position = Vector2((W - width) * 0.5, clampf(DIE_Y + DIE_SIZE * 0.5 - _chooser_panel.size.y * 0.5, 40.0, H - 40.0 - _chooser_panel.size.y))
 	Sound.play("hold")
-
-
-## Retask's question: Weapon or Non-Weapon, a kind the die holds no other component of shown, off.
-func _open_kind_chooser(k: int, i: int) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	var kinds := sk.power_choices(k, i)
-	var words := {"weapon": "hud.power_weapon", "non_weapon": "hud.power_non_weapon"}   # each kind's word, named whole so the templates' check finds it
-	for kind in Commander.KINDS:
-		var b := HudButton.new(Templates.say(str(words.get(kind, ""))), choose_power.bind(kind))
-		b.sound = ""
-		b.state_marked = true
-		b.custom_minimum_size = Vector2(200, 64)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.set_enabled(kinds.has(kind) and sk.can_use_power(k, i, kind))
-		row.add_child(b)
-	_open_chooser(k, i, Templates.say("hud.power_kind"), row)
 
 
 ## Direct Order's question: the die's components as the fight has them, in its order, a tap on one
@@ -5132,13 +5266,13 @@ func _confirm_yes() -> void:
 		action.call()
 
 
-## The dice a REROLL rolls: every unspent, unlocked die of a machine still standing; with none,
-## the button is dark (the audit's tenth bug, 8 November).
+## The dice a REROLL rolls: every unspent, unlocked die of a machine still standing, never one the
+## commander locked in (Lock In); with none, the button is dark (the audit's tenth bug, 8 November).
 func _reroll_indices() -> Array:
 	var idx: Array = []
 	for i in range(sk.mechs.size()):
 		var ms: Skirmish.MechState = sk.mechs[i]
-		if ms.alive() and not ms.assigned and not locked[i]:
+		if ms.alive() and not ms.assigned and not locked[i] and ms.held_entry < 0:
 			idx.append(i)
 	return idx
 
@@ -5146,6 +5280,7 @@ func _reroll_indices() -> Array:
 func _on_reroll() -> void:
 	if not _pending.is_empty():
 		_cancel_second()   # a reroll takes the waiting die back to the tray first
+	_cancel_power_wait()
 	var idx := _reroll_indices()
 	if not sk.reroll(idx):
 		_refresh()
@@ -5285,6 +5420,7 @@ func _on_undo() -> void:
 		return
 	if not _pending.is_empty():
 		_cancel_second()
+	_cancel_power_wait()
 	_close_pop()
 	_flush_blows()   # whatever of the last spend is still landing lands now, before the fight it struck is taken back
 	sk.undo()
@@ -5317,6 +5453,7 @@ func _on_end_turn() -> void:
 		return
 	if not _pending.is_empty():
 		_cancel_second()
+	_cancel_power_wait()
 	var n := _unspent_count()
 	if n > 0:
 		_ask("%d %s still unspent. End the turn anyway?" % [n, "die is" if n == 1 else "dice are"], _end_turn_now)
@@ -5351,10 +5488,11 @@ func _end_turn_now() -> void:
 	var rose_in_turn := _risen_since(returns_before)   # read before the next round's start clears the returns
 	if outcome == Skirmish.Outcome.NONE:
 		_rage_debug()
+		var kept := _held_entries()
 		sk.start_round()
 		_heat_rearm()   # the machines have cooled: one back under three quarters can be warned again
 		for i in range(locked.size()):
-			locked[i] = false
+			locked[i] = _opened_held(i, kept)   # locked again on the entry it was locked into (Lock In); every other die open to the reroll
 	_refresh_log()   # an open log takes the enemy's turn as it is written
 	_play_enemy_turn(before, func() -> void:
 		if outcome != Skirmish.Outcome.NONE:
