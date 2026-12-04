@@ -279,9 +279,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 407 (4
-  December, from main at `fe1f19d`) is the last publish, its page 406's (`b7c7174`). A publish
-  names the page as well (`file_path`: the service refuses supporting files alone): where the page
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 408 (4
+  December, from main at `5278d17`, the page with it) is the last publish; the service warned that
+  people outside the organization cannot open it, for a shape it cannot review and no publish of
+  that day touched (`hangar/models/shapes/burn_twin_barrel_round.model.json`). A publish names the
+  page as well (`file_path`: the service refuses supporting files alone): where the page
   has not moved, the live page's saved file from the read, copied byte for byte. The service wants
   the page read whole before it goes (a plain read of the url, then every line of its saved copy:
   about 160,000 tokens; a read by `paths` does not count), so a publish goes to an agent. Read
