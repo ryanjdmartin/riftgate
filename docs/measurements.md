@@ -14019,3 +14019,47 @@ opening (after), run before, after, before, after.
   hand, in both builds, is this).
 - With the squad past the edge their three portraits render every frame (1.2 ms on the desk, 4 to
   5 on the phone): what the portraits still cost.
+
+## 4 December: the portraits held as stills, on the desk, by the frame probe and a settling test
+
+Each machine's portrait, the one picture the off-screen tag, the hunter's chip and the readout's
+swatch all draw, renders its first two frames and holds them as a still (Ryan, 4 December: "the
+portrait can be a still picture, its so small there's no reason it needs to move"), its rig never
+ticking (`BattleMapView.portrait_of`). Two readings on the desk, on the phone's renderer.
+
+How soon a portrait settles: every runnable machine's portrait (28) at 96 px, rendered every frame
+at `--fixed-fps 60`, its image taken at frames 1 to 40 and at 90 and each set against the frame-90
+one, once held still and once ticking (a scratch script, not kept).
+
+- Held still, every portrait's first render is its frame-90 picture to the pixel: nothing in one
+  settles over frames, the chrome sky's reflections included.
+- Ticking, a portrait at rest is the still one to within a pixel (four machines differ by one),
+  but for the four whose spinners turn without end, which a still holds where they start: the
+  Mole (1,299 pixels of 9,216 differ at frame 90), the Cottonmouth (1,112), the Stingray (109) and
+  the Giant Petrel (6). The idle acts begin two seconds in.
+
+The frame probe (`tools/perf_probe.gd`, as above), the portraits rendering while drawn (live)
+against the stills, run live, stills, live, stills.
+
+| Reading | Live | Stills |
+|---|---|---|
+| The squad past the edge, the frame | 17.5 and 16.9 ms | 15.1 and 15.1 ms |
+| Its render step | 3.65 and 3.60 ms | 1.96 and 2.03 ms |
+| Its draw calls | 861 and 863 | 417 and 419 |
+| The first machine in hand, the frame | 20.8 and 17.9 ms | 18.0 and 17.1 ms |
+| Its draw calls | 1,726 | 1,575 |
+| The opening | 2,805 and 2,950 ms | 2,826 and 2,826 ms |
+
+- With the squad past the edge their three portraits no longer render: the machine views' 1.45
+  and 1.42 ms go, the render step falls by about 1.6 ms and the frame by about 2. On the Pixel the
+  same three cost 4.1 to 5.0 ms and the readout's portrait in hand 1.2 to 1.4 (the Pixel's entry
+  above); the stills are yet to be run there.
+- A machine in hand no longer renders its readout's picture (about 150 draw calls, 0.5 to 0.7 ms
+  of the render here). The stall as it goes into hand is the readout's own and stays: 80 to 83 ms
+  in all four runs.
+- The look at frame 30 is unchanged: the battle's opening, a machine selected (its readout's
+  picture) and the rift's end with the squad's tags up (`tools/screenshot.gd`'s north pose), shot
+  live and as stills, differ only in the music strip, which differs between any two runs.
+- The opening is the same either way, the stills rendering as many frames at it as the live
+  portraits did. This desk opened a battle in about 2.8 s today against 2.4 s on 3 December, in
+  both alike.

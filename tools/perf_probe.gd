@@ -12,10 +12,9 @@ extends SceneTree
 ## frame by the debug frame log (PerfLog): the process step, the rendering and the rest, then
 ## the map's draw pass and its 3D map's tick, and each group of views rendered on the CPU. It
 ## also gives the 3D views' own draw calls: the map's world and its machines' layer, or each
-## machine's view (a portrait's being its last render's: the frame's total says whether it
-## drew). The machines are welded at load; RIFTGATE_WELD=off counts them as authored. Needs a
-## window; run without vsync so the frame time is the work, not the refresh, and on the phone's
-## renderer.
+## machine's view that renders (a portrait renders only to take its still). The machines are
+## welded at load; RIFTGATE_WELD=off counts them as authored. Needs a window; run without vsync
+## so the frame time is the work, not the refresh, and on the phone's renderer.
 ##   godot --path . --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd [-- skirmish]
 
 const WARMUP := 1.0   # seconds a pose settles before it is measured
@@ -198,7 +197,7 @@ func _calls() -> String:
 	var total := 0
 	for v in _screen.find_children("*", "MechView3D", true, false):
 		if (v as MechView3D).render_target_update_mode == SubViewport.UPDATE_DISABLED:
-			continue   # a covered map's portrait: its count is its last render's
+			continue   # a portrait holding its still, or a covered map's: its count is its last render's
 		var n: int = calls.call((v as MechView3D)._inner)
 		machines.append(str(n))
 		total += n

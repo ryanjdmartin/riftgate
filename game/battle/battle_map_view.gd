@@ -202,15 +202,14 @@ func cover(on: bool) -> void:
 
 
 ## The map's views rendered (its 3D world, its machines' layer and the compositor every frame,
-## the machines' portraits while something draws them), or none of them.
+## and any portrait whose still is yet to be taken), or none of them.
 func _render_views(on: bool) -> void:
 	if _map3d != null:
 		_map3d.render_views(on)
 	if _mix != null:
 		_mix.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
-	for v in _portraits.values():
-		if v != null:
-			(v as MechView3D).set_update(SubViewport.UPDATE_WHEN_VISIBLE if on else SubViewport.UPDATE_DISABLED)
+	for uid in _portrait_due.keys():
+		_take_portrait(uid, on)
 
 
 ## Device pixels per design pixel for the scene and the compositor: the window's stretch.
@@ -2476,16 +2475,18 @@ func _hunter_chip(sq: Unit, prey: Unit) -> void:
 
 
 ## A machine's small picture for a chip: its own model, fitted as it is, seen from the front and
-## rendered into a little viewport of its own while something draws it; null headless and for a
+## rendered into a little viewport of its own, which holds it as a still; null headless and for a
 ## machine with no model. Made as the battle opens (_build_portraits).
 var _portraits: Dictionary = {}   # machine id -> its MechView3D, or null
-var _portrait_due: Dictionary = {}   # machine id -> the frame its portrait goes back to rendering only while drawn
+var _portrait_due: Dictionary = {}   # machine id -> the frame its still is taken by, -1 while the map is covered; only the portraits whose stills are yet to be taken
 
-## Each portrait renders the moment it is asked for (the readout's picture as it opens, a tag
-## drawn this frame) and from two frames on only while something draws it, so it is never shown
-## stale. Every portrait rendered every frame for the rest of the battle once made, about a
-## hundred and fifty draw calls each, so the map grew heavier as more machines were looked at
-## (3 December).
+## A portrait is a still picture (Ryan, 4 December: "the portrait can be a still picture, its so
+## small there's no reason it needs to move"): its rig never ticks, and its views render its first
+## two frames and never again, so drawing it costs what any picture does. Its first render is
+## already the picture it holds at rest, to the pixel (docs/measurements.md, 4 December), the
+## machine's idle acts beginning two seconds in and a spinner held where it starts. Rendered every
+## frame while drawn, the three tags up with the squad past the edge cost the Pixel 4 to 5 ms a
+## frame (3 December).
 func portrait_of(u: Unit) -> Texture2D:
 	if u == null or _map3d == null:
 		return null
@@ -2494,41 +2495,46 @@ func portrait_of(u: Unit) -> Texture2D:
 		var db := ContentDB.load_default()
 		if MechView3D.has_model(MechView3D.model_for(u.chassis_id)):
 			view = MechView3D.make(u.chassis_id, db.maker_of(u.chassis_id), "clean", "", MechView3D.YAW_FRONT, Vector2i(96, 96), false, u.paint, MechView3D.plan_for(u, db))   # fine enough for the off-screen tag's face
+			view.process_mode = Node.PROCESS_MODE_DISABLED   # a still: its rig never ticks
 			add_child(view)
-			if covered:
-				view.set_update(SubViewport.UPDATE_DISABLED)
 		_portraits[u.id] = view
+		if view != null:
+			_take_portrait(u.id, not covered)
 	var v: MechView3D = _portraits[u.id]
-	if v != null and not covered:
-		v.set_update(SubViewport.UPDATE_ALWAYS)
-		v.process_mode = Node.PROCESS_MODE_INHERIT   # made ahead, it held still until now (_build_portraits)
-		_portrait_due[u.id] = Engine.get_process_frames() + 2
 	return v.texture if v != null else null
+
+
+## A portrait's still taken: its views render its next two frames (_settle_portraits), or, with the
+## map covered, nothing until it is uncovered (_render_views).
+func _take_portrait(uid: int, now: bool) -> void:
+	var v: MechView3D = _portraits.get(uid, null)
+	if v == null:
+		_portrait_due.erase(uid)
+		return
+	v.set_update(SubViewport.UPDATE_ALWAYS if now else SubViewport.UPDATE_DISABLED)
+	_portrait_due[uid] = Engine.get_process_frames() + 2 if now else -1
 
 
 ## Every machine's portrait and every wreck's, made with the map as the battle opens, so a
 ## portrait's first showing (an off-screen tag, the readout's picture, a hunter's chip) never
 ## stalls play: one takes 125 to 520 ms to build on the desk (its model instanced, welded, rigged,
 ## kitted and framed), and the three made in one frame as the first pan put the squad past the
-## edge held the Pixel's frame for 637 ms (3 December). Each renders its first two frames now, and
-## from then on only while something draws it; it holds still until it is first asked for, its rig
-## ticking from then on, so a battle's frames cost what they did before it was made.
+## edge held the Pixel's frame for 637 ms (3 December). Each takes its still in its first two
+## frames, so a battle's frames cost what they did before it was made.
 func _build_portraits() -> void:
 	for u in field.mechs() + field.wrecks:
 		portrait_of(u)
-		var v: MechView3D = _portraits.get(u.id, null)
-		if v != null:
-			v.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## The portraits asked for two frames ago, back to rendering only while drawn (portrait_of).
+## The portraits whose stills were taken, rendering no more (portrait_of).
 func _settle_portraits() -> void:
 	var now := Engine.get_process_frames()
 	for uid in _portrait_due.keys():
-		if now >= int(_portrait_due[uid]):
+		var due := int(_portrait_due[uid])
+		if due >= 0 and now >= due:
 			var v: MechView3D = _portraits.get(uid, null)
-			if v != null and not covered:
-				v.set_update(SubViewport.UPDATE_WHEN_VISIBLE)
+			if v != null:
+				v.set_update(SubViewport.UPDATE_DISABLED)
 			_portrait_due.erase(uid)
 
 

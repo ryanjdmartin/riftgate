@@ -52,12 +52,12 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1697 tests, 415,013 checks, green on 4.8-beta4 (3 December, main with the Echidna's
+- Tests: 1697 tests, 415,013 checks, green on 4.8-beta4 (4 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
   idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, his minor
   things of that day (neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
   in one walk, the scan and the feed's events less often), the frame-rate pass, the WELD toggle retired and the
-  portraits built as a battle opens). Read the checks' count, never the exit code alone (the runner fails a run
+  portraits built as a battle opens and held as stills). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -280,8 +280,9 @@ play line in the to-do's Ryan list.
   drew twice a frame as it panned, ran unseen under a fight, and kept every portrait it had shown
   rendering. On the Pixel, from one saved battle, a fight now holds 60 fps (34 before), a machine
   in hand 51 (38), the map 57 (50). Every machine's portrait is made as a battle opens (about half
-  a second more there on the desk), so the first pan no longer stalls (630 ms on the Pixel); the
-  map's next cost is those portraits drawn every frame while the off-screen tags are up, 4 to 5 ms. The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music pops
+  a second more there on the desk), so the first pan no longer stalls (630 ms on the Pixel), and
+  since 4 December each is a still picture (Ryan's word), so the off-screen tags no longer render
+  their machines every frame (4 to 5 ms on the Pixel; the stills not yet run there). The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music pops
   every half minute or so in both builds, not explained. `tools/phone_watch.py` logs a run's
   memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
   (`game/perf_log.gd`), split by what the screen shows.
@@ -345,15 +346,16 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.723 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.724 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash and
   its armaments stowed off the field, Hold
   The Line's thirty-second round in the tracks table, and the Echidna's needles and the Nemesis's
   swagger; and on 2 December the stun row's and the Purge row's pieces back in design, section
   12's elites' names settled, and the death row's death in the ground (the burrowed Mole's); and on
   3 December the Jenny row (neither a spend nor a machine lost waits on her) and the waypoint row
-  (a move walks through its waypoints), both passed running; and the battery plan's row (the weld
-  timed on the desk, the phone's WELD toggle retired).
+  (a move walks through its waypoints), both passed running; the battery plan's row (the weld
+  timed on the desk, the phone's WELD toggle retired); and on 4 December the map's marks row (a machine's
+  portrait a still picture).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

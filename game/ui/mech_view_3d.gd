@@ -201,7 +201,7 @@ static func sheen_light(energy: float = SHEEN) -> DirectionalLight3D:
 
 
 ## When both its views render (SubViewport's update modes): the battle map's portraits render
-## only while something draws them (BattleMapView.portrait_of).
+## their first two frames and hold them as stills (BattleMapView.portrait_of).
 func set_update(mode: int) -> void:
 	render_target_update_mode = mode
 	if _inner != null:

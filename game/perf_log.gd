@@ -237,9 +237,9 @@ static func views(root: Viewport) -> Array:
 
 ## Each group's render time this frame added to `into`, group -> milliseconds. A view that did not
 ## render this frame keeps reporting its last render: one that renders once (the painted map) or
-## not at all (the map under a fight) is never counted, and one that renders while something draws
-## it (a portrait) only when its time has changed, which a render to the microsecond like the last
-## one misses now and then.
+## no longer (the map under a fight, a portrait once its still is taken) is never counted, and one
+## that renders while something draws it only when its time has changed, which a render to the
+## microsecond like the last one misses now and then.
 static func add_render(views: Array, into: Dictionary) -> void:
 	for v in views:
 		if not is_instance_valid(v[0]):
