@@ -52,9 +52,10 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1702 tests, 415,459 checks, green on 4.8-beta4 (4 December, every title on a line of its
-  own, before main merged in). Read the checks' count, never the exit code alone (the runner fails a
-  run whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
+- Tests: 1707 tests, 417,974 checks, green on 4.8-beta4 (4 December, main with every title on a
+  line of its own, the Wild Boar's kit and branches, and the Macaque's step into the dash and out of
+  it). Read the checks' count, never the exit code alone (the runner fails a run whose tests never
+  ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
 - A cloud session's setup is the README's Running section (the session-start hook, the texture
