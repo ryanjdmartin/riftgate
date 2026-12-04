@@ -8,8 +8,9 @@ on the phone is changed; the phone stays plugged in with USB debugging on.
 
 Each sample reads:
   the game's memory from the kernel's counters (its /proc status, in MB): what it holds in RAM, the
-    anonymous share of that (its heaps and the driver's buffers, where a leak shows once written)
-    and what is swapped out;
+    anonymous share of that (its heaps, where a native leak shows once written) and what is
+    swapped out (Android swaps out a game left in the background: on the Pixel 9, 33 MB
+    anonymous and 376 MB swapped);
   with --meminfo, Android's own count as well (dumpsys meminfo, in MB): the native heap's allocation
     (on Godot 4.7 the MSAA leak grew it about 170 MB every twenty seconds), EGL and GL mtrack (the
     driver's buffers), Graphics and the total PSS. It costs the game: Android has the game collect
@@ -270,6 +271,7 @@ class GameLog:
 
 	def __init__(self, path: str):
 		self.path = path
+		open(path, "a").close()   # beside the CSV even when the game says nothing
 		self.since = phone_clock()
 		self.edge = set()   # the lines copied at the last stamp, which the next copy hands back again
 
