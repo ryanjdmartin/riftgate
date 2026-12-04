@@ -155,12 +155,11 @@ func _show_page(page: String) -> void:
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
 		"trials":
 			# A debug build's dials for what is tried in person, the game's own until one is
-			# picked: the graded tide, the packs a mouth sends, the wall strike, the pack bonus
-			# and the field's depth for the tide, and when Phased lands (each read as the next
-			# battle starts), under two sets that lay the tide's at once or the page back as
-			# built. A dial leaves this page with its question; one that can be settled in talk
-			# is a runner's what-if and never a row here (Settings has the page's cut of 24
-			# November).
+			# picked: the packs a mouth sends, the wall strike, the pack bonus and the field's depth
+			# for the tide, and when Phased lands (each read as the next battle starts), and where
+			# the skirmish's intent eye sits (at once), under a set that lays the page back as built.
+			# A dial leaves this page with its question; one that can be settled in talk is a
+			# runner's what-if and never a row here (Settings has the page's cut of 24 November).
 			_title("TRIALS")
 			# The dials stand in a scroller, as the keywords do, so a glass of any height holds
 			# them (14 November: at twelve rows the page had outgrown the 1280 glass, and the
@@ -181,6 +180,8 @@ func _show_page(page: String) -> void:
 			_credit("Rows from the rift to the wall. Next battle.")
 			_choice_row("PHASED", "phased_form", Settings.PHASED_FORMS, Settings.PHASED_FORM_LABELS)   # when a machine's Phased lands (Skirmish.phase_at_once; Ryan, 20 November: "Set the debug toggle for phased")
 			_credit("A machine's Phased as the round ends, through the next; or at once, until the round ends. Next battle.")
+			_choice_row("EYE", "eye_place", Settings.EYE_PLACES, Settings.EYE_PLACE_LABELS)   # where the skirmish's intent eye sits (SkirmishScreen.eye_place; Ryan, 4 December: "I'd test the eye on the end of the row, or freely floating above the end of the row on bottom-controls, and free floating below on mid-controls")
+			_credit("The intent eye on the end of the powers' row, or floating at its right: under the dice, or over the row with the controls at the bottom. At once.")
 			_rows = page_rows
 			_list.set_deferred("scroll_vertical", kept)
 			_button("BACK", func() -> void: _show_page("settings"), false, "ui_back")

@@ -503,11 +503,11 @@ func test_the_trials_page_holds_what_is_tried_in_person() -> void:
 		Settings.display.erase(key)
 	assert_false(Settings.DISPLAY_DEFAULTS.has("reboot") or Settings.DISPLAY_DEFAULTS.has("shield_regen") or Settings.DISPLAY_DEFAULTS.has("shield_break"), "the reboot is the rule and no dial (folded in 15 November), the regen's dial went with the regen, and the block's with the rule that a blow past the shield reaches the hull")
 	# The page's keys and its set.
-	assert_eq(Settings.TRIAL_KEYS, ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form"], "five dials")
+	assert_eq(Settings.TRIAL_KEYS, ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form", "eye_place"], "six dials")
 	for key in Settings.TRIAL_KEYS:
 		assert_true(Settings.DISPLAY_DEFAULTS.has(key), "%s is a setting" % key)
 	assert_eq([str(Settings.DISPLAY_DEFAULTS["mouth_sends"]), str(Settings.DISPLAY_DEFAULTS["wall_strike"]), str(Settings.DISPLAY_DEFAULTS["pack_bonus"]), str(Settings.DISPLAY_DEFAULTS["field_depth"])], [str(Battlefield.SENDS_A_PEAK), str(Battlefield.STRIKE_PER_PIP), str(Battle.PACK_BONUS), str(games[3])], "each ships on the game's own")
-	var options := {"mouth_sends": Settings.SENDS, "wall_strike": Settings.STRIKES, "pack_bonus": Settings.PACK_BONUSES, "field_depth": Settings.FIELD_DEPTHS, "phased_form": Settings.PHASED_FORMS}
+	var options := {"mouth_sends": Settings.SENDS, "wall_strike": Settings.STRIKES, "pack_bonus": Settings.PACK_BONUSES, "field_depth": Settings.FIELD_DEPTHS, "phased_form": Settings.PHASED_FORMS, "eye_place": Settings.EYE_PLACES}
 	for key in Settings.TRIAL_KEYS:
 		assert_true(options.has(key) and (options[key] as Array).has(str(Settings.DISPLAY_DEFAULTS[key])), "the game's own %s is an option of its dial, so GAME'S OWN lays it on a button" % key)
 	if OS.is_debug_build():
@@ -526,7 +526,7 @@ func test_the_trials_page_holds_what_is_tried_in_person() -> void:
 		var captions: Array = []
 		for l in menu._rows.find_children("*", "Label", true, false):
 			captions.append(str((l as Label).text))
-		assert_eq(captions.filter(func(c: String) -> bool: return c == c.to_upper() and c.length() <= 12), ["TRIALS", "SET", "SENDS", "STRIKE", "PACK BONUS", "FIELD DEPTH", "PHASED"], "its title and its rows, and no other")
+		assert_eq(captions.filter(func(c: String) -> bool: return c == c.to_upper() and c.length() <= 12), ["TRIALS", "SET", "SENDS", "STRIKE", "PACK BONUS", "FIELD DEPTH", "PHASED", "EYE"], "its title and its rows, and no other")
 		assert_eq(_set_buttons(menu, "GAME'S OWN"), [false], "one set, unfilled while a dial stands off the game's own")
 		Settings.display["mouth_sends"] = Settings.DISPLAY_DEFAULTS["mouth_sends"]
 		menu._show_page("trials")

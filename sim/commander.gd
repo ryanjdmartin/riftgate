@@ -33,7 +33,7 @@ const EFFECTS := ["hold", "retask", "call", "rerolls", "shield_fill", "heat_dump
 ## Whom each effect is aimed at: "unready" a Frame yet to act (its die unused this round), "frame"
 ## any Frame, "team" every Frame at once (dropped on any of them), "foe" a Sprite, "lure" a Sprite
 ## and then the Frame it turns on, "field" every Sprite at once (dropped on any of them), "" none
-## (the team's rerolls, dropped on REROLL).
+## (the team's rerolls, used by a tap on its slot).
 const TARGETS := {"hold": "frame", "retask": "unready", "call": "unready",
 	"rerolls": "", "shield_fill": "frame", "heat_dump": "frame", "team_cleanse": "team",
 	"barrier_ward": "frame", "primers": "frame", "expose": "foe", "lure": "lure",

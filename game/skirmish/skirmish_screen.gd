@@ -4,15 +4,14 @@ extends Control
 ## The skirmish screen as a tactical overlay. Portrait, 720x1280 logical, positioned
 ## absolutely so every coordinate is a plain number.
 ##
-##   header      the round and the ground as a tag, phase readout, MENU at the right
+##   header      the round and the ground as a tag, phase readout, LOG and MENU at the right
 ##   formation   two ranks of four unit views; a massive foe spans both ranks of its column;
 ##               under each foe its intent (fantasy icon and number) and its statuses
-##   powers      the commander's powers in their slots: a tap reads one, a drag aims it at a die, a
-##               Frame or REROLL; LOG at their right opens the whole log, then the controls' switch
-##               and the intent eye, in the black between the two grounds
+##   powers      the commander's powers in their slots either side of Reroll, before or after
+##               attacking: a tap reads one, or uses one aimed at nothing; a drag aims one at a die,
+##               a Frame or a Sprite; the intent eye at the row's end or floating off it (a trial)
 ##   dice        a double-tap shows the whole die at its live numbers and a hold alone locks (23
-##               November); a drag of the crosshair onto a target spends; the wide Reroll sits
-##               right under them, before or after attacking
+##               November); a drag of the crosshair onto a target spends
 ##   mechs       gauges hugging the sprite, warning chips under it: shield break, component
 ##               risk, wreck, overheat; the gauges pulse where they are about to change
 ##   bottom      End turn bottom-left, asking first over unspent dice; Undo bottom-right
@@ -40,23 +39,28 @@ var BACK_Y := 72.0    # the foes' ground starts 14 above: 16 px of black under t
 var FRONT_Y := 266.0
 const SLOT_SIZE := Vector2(150, 194)     # floating gauge 18 + a 72x96 foe at two device pixels a pixel on the 1080 phone (96x128 design) + chip row 38
 const MASSIVE_SIZE := Vector2(150, 388)  # 96x144 massive foes across both ranks, the same way
-var EYE_Y := 532.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
-## The side of the row's square buttons (LOG, the controls' switch, the eye), and the height of the
-## powers' slots beside them (Ryan, 4 December: "They and the log/view/target buttons should be the
-## same height ... I'd like to keep them square if possible").
+## The powers' row's top (the commander's powers on the row the log strip stood on, Ryan, 3
+## December), 12 px into the black under the foes' ground, the same as the row's margin from the edge.
+var ROW_Y := 532.0
+## The side of the eye's square button, and the height of the powers' row: the powers' slots and
+## Reroll on it as tall (Ryan, 4 December: "They and the log/view/target buttons should be the same
+## height ... I'd like to keep them square if possible").
 const EYE := 60.0
-var POWERS_Y := 530.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
+## Each end of the powers' row, where the slots stand, Reroll taking the row between (Ryan, 4
+## December: "I think reroll should go between the two powers, first of all, so it's fairly centered
+## for both right and left thumbs"): as wide as leaves Reroll room for its word beside its glyph and
+## its count with the eye on the row's end, a power's name taking its own steps (PowerSlotView.name_fit).
+const POWER_W := 219.0
+const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
+const EYE_GAP := 8.0      # from the row's last slot to the eye on its end
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
 ## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
 ## the console's one pane of dark glass running through it ("keep the mask in the gap between").
 const POWERS_DICE_GAP := 38.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
-var REROLL_Y := 768.0
-const REROLL_SIZE := Vector2(250, 54)
 const UNDO_AFTER := 0.8   # the undo opens this long after a spend's blow has landed: its views have settled
 const ROLL_BAR := "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"   # a roll's bar in the trail (Ryan, 2 November): where the undo stops
-const REROLL_GAP := 30.0   # black between Reroll and the mechs' ground (Ryan, 23 September: 14 was too tight)
 var MECH_Y := 852.0
 const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip row 38; neighbours overlap 4 px at PITCH
 ## Room under the machines for two more rows of chips past the first (Ryan, 2 November: "there needs
@@ -64,23 +68,25 @@ const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip r
 ## UI"): the rows wrap at a machine's width, so three hold six or more.
 const CHIP_ROOM := 2.0 * (UnitView.CHIP_H + UnitView.ROW_GAP)
 var BOTTOM_Y := 1210.0
-## The rows' places on the 1280 design, scaled to the screen in `_lay_rows`, all but the dice and
-## Reroll: the console keeps its size and ROOM_OVER_CONSOLE places it. The machines stand 40 higher
-## and END TURN 14 lower than until 2 November, so three rows of chips fit between them. The powers'
-## row has no place here: it stands POWERS_DICE_GAP over the dice.
-const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
+## The rows' places on the 1280 design, scaled to the screen in `_lay_rows`, all but the dice: the
+## console keeps its size and ROOM_OVER_CONSOLE places it. The machines stand 40 higher and END TURN
+## 14 lower than until 2 November, so three rows of chips fit between them. The powers' row has no
+## place here: it stands POWERS_DICE_GAP over the dice. The dice and the machines kept their places
+## when Reroll left the dice for the powers' row (4 December), the floor showing between them.
+const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "DIE_Y": 630.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
 ## With the controls in the middle, the share of the room a taller glass adds between the front rank
-## and the machines that goes over the console, to the field; the rest goes under it, between Reroll
+## and the machines that goes over the console, to the field; the rest goes under it, between the dice
 ## and the machines (Ryan, 4 December: "Don't give ALL of the new space to the field on a larger
 ## screen, as the point of center-die layout is to reduce the distance to the targets for the thumb.
-## Some can go between the die row and the machines"). The console is the powers' row, the dice and
-## Reroll, and keeps its size on any glass.
+## Some can go between the die row and the machines"). The console is the powers' row, Reroll on it,
+## and the dice, and keeps its size on any glass.
 const ROOM_OVER_CONSOLE := 0.5
 ## The rows with the controls at the bottom (Ryan, 29 October: "Skirmish Controls", "bottom"
 ## or "middle", Settings): the foes where they were, the machines right under them in one
-## scene, then the powers, dice and Reroll, the machines' row resting on the powers' row with room
-## for three rows of chips between. RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
-const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
+## scene, then the powers' row and the dice, the machines' row resting on the powers' row with room
+## for three rows of chips between. The dice stand as far over END TURN as Reroll stood before it
+## left them for the powers' row (4 December). RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
+const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "DIE_Y": 1040.0, "BOTTOM_Y": 1210.0}
 ## The field (Ryan, 29 October: "it's 100% field"): one floor from the horizon to the machines'
 ## feet, the other world painted far under the foes and our ground near under the machines,
 ## seen by one level camera that the floor, the backdrop's bands and every machine's view
@@ -102,8 +108,7 @@ static var ALOFT_DEBUG := OS.get_environment("RIFTGATE_ALOFT_DEBUG") == "1"
 const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those left of it to the right and those right of it to the left
 var _cam := {}              # _field_camera
 const BOTTOM_BTN := Vector2(210, 60)
-const MECH_POWERS_GAP := 18.0  # with the controls at the bottom, from the machines' row to the powers' row
-const POWER_GAP := 20.0   # between two of the powers' slots
+const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machines' row to the powers' row
 const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
 const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
@@ -169,19 +174,17 @@ var show_all_arrows: bool = false
 var _header: HudButton
 var _sub_label: Label
 var _eye: HudButton
-var _switch: HudButton               # the controls' quick switch, left of the eye
-var _log_btn: HudButton              # LOG, left of the switch: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
+var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
 var _log_full: Control = null        # the log full screen: a shade with a panel
 var _log_full_text: RichTextLabel
 var _log_full_scroll: ScrollContainer
 ## The commander's powers (the bible's section 8; Ryan, 3 December: "Go with two slots, they can go
 ## where the log is"): a slot each, in the fight's order. One is aimed as a die is, by a drag: at a
-## die or its Frame, at any Frame for one over the whole team, at a Sprite, or a power aimed at
-## nothing at REROLL. A drag is the one way to use it, as a drag is the one way to spend (the bible's
-## Tap, hold, drag row); a double-tap reads it as a tap does.
+## die or its Frame, at any Frame for one over the whole team, or at a Sprite; a tap reads it. One
+## aimed at nothing (Recalibrate) is used by a tap instead (Ryan, 4 December: "Recalibrate should be
+## a tap, not a drag"), UNDO taking it back as any power that draws nothing; a double-tap reads any.
 var _power_views: Array[PowerSlotView] = []
 var _power_from: int = -1            # the power in hand, by slot; -1 for none
-const POWER_TEAM := "team"           # where a power aimed at nothing lands (Recalibrate): REROLL
 ## A Decoy dropped on its Sprite, waiting on the Frame it turns the Sprite on (a Lure power's second
 ## pick, as a Swap waits on its second target): {"slot", "foe"}. The aim stays pinned on the Sprite,
 ## the Frames it may turn on light, a tap on one lands it, a tap on nothing puts it back.
@@ -532,43 +535,23 @@ func _build() -> void:
 
 	# Header: the round and the ground as a tag, phase readout beside it.
 	_header = _tag("", 13, true)
-	_place(_header, Vector2(12, 14), Vector2(300, 28))
+	_place(_header, Vector2(12, 14), Vector2(250, 28))
 	_sub_label = Hud.label("", 12, Color(Palette.HUD, 0.7), Hud.mono())
-	_place(_sub_label, Vector2(326, 20), Vector2(160, 20))
-	# The music ticker fills the rest of the bar up to MENU (Ryan, 25 September).
-	_place(MusicTicker.new(), Vector2(486, 20), Vector2(W - 108 - 486, 20))
-	# The intent eye sits right under the formation, at the right edge of the powers' row
-	# (Ryan, 23 September: off the ground band): toggled often, so it stays within a thumb's
-	# reach of the foes it concerns. The powers' slots stop short of it, the switch and LOG.
+	_place(_sub_label, Vector2(276, 20), Vector2(134, 20))
+	# LOG left of MENU (Ryan, 3 December: "log can move to a button popup"; 4 December: "Log can go in
+	# the top bar, we have space there"): the whole fight so far, full screen, as the battle screen's
+	# LOG opens the battle's.
+	var log_x := W - 96.0 - 12.0 - 64.0
+	_log_btn = HudButton.new("LOG", _toggle_log_full)
+	_log_btn.hit_pad = Vector2(0.0, 10.0)   # over the whole bar's height, short of MENU's reach
+	_log_btn.tooltip_text = "Every event of the fight so far"
+	_place(_log_btn, Vector2(log_x, 10), Vector2(64, 34))
 	var menu_btn := HudButton.new("MENU", _open_menu)
 	menu_btn.sound = ""   # the menu's own breaker is the sound
 	menu_btn.hit_pad = Vector2(12.0, 10.0)   # answers over the whole bar's height and out to the edge
 	_place(menu_btn, Vector2(W - 96, 10), Vector2(84, 34))
-	_eye = HudButton.new("")
-	_eye.glyph = "eye"
-	_eye.slant_px = 0.0
-	_eye.toggle_mode = true
-	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
-	_eye.tooltip_text = "Show every intent arrow"
-	_eye.toggled.connect(_toggle_all_arrows)
-	_place(_eye, Vector2(W - 12 - EYE, EYE_Y), Vector2(EYE, EYE))
-	# The controls' quick switch (Ryan, 29 October: "a quick-switch that changes the control layout
-	# position"), beside the eye: the controls to the bottom or back to the middle, saved as the
-	# menu's Skirmish Controls is. Its glyph shows where they sit and which way a press moves them.
-	_switch = HudButton.new("", _switch_controls)
-	_switch.glyph = "controls_" + controls()
-	_switch.slant_px = 0.0
-	_switch.tooltip_text = "Move the controls to the bottom" if controls() == "middle" else "Move the controls to the middle"
-	_place(_switch, Vector2(W - 12 - EYE * 2.0 - 8.0, EYE_Y), Vector2(EYE, EYE))
-	# LOG, left of the switch (Ryan, 3 December: "log can move to a button popup"): the whole fight
-	# so far, full screen, as the battle screen's LOG opens the battle's.
-	_log_btn = HudButton.new("LOG", _toggle_log_full)
-	_log_btn.mono = true
-	_log_btn.font_size = 16
-	_log_btn.slant_px = 0.0
-	_log_btn.center_text = true
-	_log_btn.tooltip_text = "Every event of the fight so far"
-	_place(_log_btn, Vector2(_log_btn_x(), EYE_Y), Vector2(EYE, EYE))
+	# The music ticker fills the rest of the bar up to LOG (Ryan, 25 September).
+	_place(MusicTicker.new(), Vector2(418, 20), Vector2(log_x - 12.0 - 418.0, 20))
 
 	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
 	_drone_back = Control.new()
@@ -642,15 +625,15 @@ func _build() -> void:
 	_lights.slot_rect = _slot_global_rect
 	_field_layer.add_child(_lights)
 
-	# The commander's powers between the formation and the dice, where the log strip stood (Ryan, 3
-	# December: "Go with two slots, they can go where the log is, and log can move to a button
-	# popup"): a slot each across the row, short of LOG, the switch and the eye. A tap reads one; a
-	# drag aims it as a die is aimed.
+	# The commander's powers over the dice, where the log strip stood (Ryan, 3 December: "Go with two
+	# slots, they can go where the log is, and log can move to a button popup"): a slot each at the
+	# row's ends, Reroll between them (power_slot_rect). A tap reads one, or uses one aimed at nothing;
+	# a drag aims one as a die is aimed.
 	for k in range(sk.powers.size()):
 		var pv := PowerSlotView.new()
 		_place(pv, power_slot_rect(k).position, power_slot_rect(k).size)
 		pv.tapped.connect(_on_power_tapped.bind(k))
-		pv.double_tapped.connect(_on_power_tapped.bind(k))   # no whole to show: it reads, as a tap does
+		pv.double_tapped.connect(_read_power.bind(k))   # no whole to show: it reads
 		pv.drag_started.connect(_on_power_drag_started.bind(k))
 		pv.drag_moved.connect(_on_power_drag_moved)
 		pv.drag_ended.connect(_on_power_drag_ended)
@@ -674,19 +657,21 @@ func _build() -> void:
 		d.drag_ended.connect(_on_drag_ended)
 		_dice.append(d)
 
-	# Reroll: one wide button centred right under the dice, the dice's own control. Far from
-	# End turn and from Undo alike, so a thumb going for one cannot land on the other: a reroll
-	# is the undo's floor, so the slip from Undo onto it is the dearest on the screen (Ryan, 14
-	# November, weighed it at the row's left over End turn and at its right over Undo, and
-	# kept it centred with the reboot's control below).
+	# Reroll on the powers' row between the two powers, about the middle for either thumb (Ryan, 4
+	# December: "I think reroll should go between the two powers, first of all, so it's fairly
+	# centered for both right and left thumbs"). Far from End turn and from Undo alike, so a thumb
+	# going for one cannot land on the other: a reroll is the undo's floor, so the slip from Undo onto
+	# it is the dearest on the screen (Ryan, 14 November). On a narrow row its word steps down to fit
+	# beside its glyph and its count, and gives way to the longer count a grant previews.
 	_reroll_btn = HudButton.new("REROLL", _on_reroll)
 	_reroll_btn.sound = ""   # the reroll is its own figure
 	_reroll_btn.glyph = "reroll"
 	_reroll_btn.font_size = 20
 	_reroll_btn.badge_size = 20
 	_reroll_btn.center_text = true
+	_reroll_btn.fit_text = true
 	_reroll_btn.tooltip_text = "A reroll never shows the same component twice."
-	_place(_reroll_btn, Vector2(W * 0.5 - REROLL_SIZE.x * 0.5, REROLL_Y), REROLL_SIZE)
+	_place(_reroll_btn, reroll_rect().position, reroll_rect().size)
 	# The reboot's control: the middle of the bottom row, between End
 	# turn and Undo (his option of 14 November: "keep it centered and put reboot on the bottom
 	# middle between end turn and undo"), a drop's target and no button, so it parts the two
@@ -770,6 +755,18 @@ func _build() -> void:
 		v.tapped.connect(_on_mech_tapped.bind(i))
 		v.double_tapped.connect(_on_mech_double_tapped.bind(i))
 		_mech_views.append(v)
+
+	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
+	# thumb's reach of the foes it concerns: on the powers' row's end, or floating off it, a trial
+	# (eye_rect). Over the machines' views, since floating over the row it reaches their chips.
+	_eye = HudButton.new("")
+	_eye.glyph = "eye"
+	_eye.slant_px = 0.0
+	_eye.toggle_mode = true
+	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
+	_eye.tooltip_text = "Show every intent arrow"
+	_eye.toggled.connect(_toggle_all_arrows)
+	_place(_eye, eye_rect().position, eye_rect().size)
 
 	# The White Rhino's Enforcer in flight (its Drone), over the foes and the machines, under the
 	# arrows, the chips and the panels: one for each machine that flies one.
@@ -888,29 +885,62 @@ func _lay_rows() -> void:
 		var front := float(ROWS["FRONT_Y"])
 		var drop := (H / BASE_H - 1.0) * (front + ROOM_OVER_CONSOLE * (float(ROWS["MECH_Y"]) - front))
 		DIE_Y = float(ROWS["DIE_Y"]) + drop
-		REROLL_Y = float(ROWS["REROLL_Y"]) + drop
-	EYE_Y = DIE_Y - POWERS_DICE_GAP - EYE
-	POWERS_Y = EYE_Y - 2.0
+	ROW_Y = DIE_Y - POWERS_DICE_GAP - EYE
 	if controls() == "bottom":
 		# The machines' row rests on the powers' row, so a taller glass gives its height to the field
 		# and the machines stand further from the foes, rather than black over the powers (Ryan, 29
 		# October: "extra black space above that doesn't need to be there").
-		MECH_Y = POWERS_Y - MECH_SIZE.y - MECH_POWERS_GAP - CHIP_ROOM
+		MECH_Y = ROW_Y - MECH_SIZE.y - MECH_POWERS_GAP - CHIP_ROOM
 
 
-## LOG's left edge: left of the controls' switch, the gap between them the switch's to the eye.
-func _log_btn_x() -> float:
-	return W - 12.0 - EYE * 3.0 - 16.0
+## The powers' row from its left margin to its right, short of the eye where it sits on the row's
+## end: [left, right].
+func _row_span() -> Vector2:
+	return Vector2(12.0, W - 12.0 - (EYE + EYE_GAP if eye_place() == "row" else 0.0))
 
 
-## Where power slot `k` stands on the powers' row: the slots share the row from its left margin to
-## LOG's gap, the fight's count of them across it (two since 3 December), each as tall as LOG and the
-## buttons beside it (EYE).
+## Reroll on the powers' row: between its two ends, POWER_GAP from each.
+func reroll_rect() -> Rect2:
+	var span := _row_span()
+	var left := span.x + POWER_W + POWER_GAP
+	return Rect2(left, ROW_Y, span.y - POWER_W - POWER_GAP - left, EYE)
+
+
+## Where power slot `k` stands: the fight's powers fill the row's two ends either side of Reroll,
+## the first half of them (rounded up) at its left and the rest at its right, the slots at one end
+## sharing it (two powers since 3 December: one an end), each as tall as the row.
 func power_slot_rect(k: int) -> Rect2:
-	var n := maxi(1, sk.powers.size() if sk != null else 1)
-	var room := _log_btn_x() - 14.0 - 12.0
-	var w := (room - POWER_GAP * (n - 1)) / n
-	return Rect2(Vector2(12.0 + k * (w + POWER_GAP), EYE_Y), Vector2(w, EYE))
+	var n := sk.powers.size() if sk != null else 0
+	var on_left := (n + 1) / 2
+	var left := k < on_left
+	var span := _row_span()
+	var r := reroll_rect()
+	var from := span.x if left else r.end.x + POWER_GAP
+	var to := (r.position.x - POWER_GAP) if left else span.y
+	var count := maxi(1, on_left if left else n - on_left)
+	var w := (to - from - POWER_GAP * (count - 1)) / count
+	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
+
+
+## Where the intent eye stands (eye_place): on the powers' row's right end; or floating at the
+## row's right, POWER_GAP off the console, under the dice's glass with the controls in the middle
+## and over the row with them at the bottom (Ryan, 4 December: "I'd test the eye on the end of the
+## row, or freely floating above the end of the row on bottom-controls, and free floating below on
+## mid-controls").
+func eye_rect() -> Rect2:
+	var x := W - 12.0 - EYE
+	if eye_place() == "row":
+		return Rect2(x, ROW_Y, EYE, EYE)
+	if controls() == "bottom":
+		return Rect2(x, ROW_Y - POWER_GAP - EYE, EYE, EYE)
+	return Rect2(x, _console_glass().end.y + POWER_GAP, EYE, EYE)
+
+
+## The console's one pane of dark glass with the controls in the middle: from just over the powers'
+## row to just under the dice.
+func _console_glass() -> Rect2:
+	var top := ROW_Y - 8.0
+	return Rect2(0.0, top, W, DIE_Y + DIE_SIZE + 12.0 - top)
 
 
 ## Where the controls sit (Settings.SKIRMISH_CONTROLS): the environment's, else the setting.
@@ -922,11 +952,21 @@ static func controls() -> String:
 	return v if Settings.SKIRMISH_CONTROLS.has(v) else "middle"
 
 
+## Where the intent eye sits, a debug build's trial (Settings.EYE_PLACES): the environment's
+## (RIFTGATE_EYE), else the setting.
+static func eye_place() -> String:
+	var env := OS.get_environment("RIFTGATE_EYE")
+	if Settings.EYE_PLACES.has(env):
+		return env
+	var v := str(Settings.display.get("eye_place", "row"))
+	return v if Settings.EYE_PLACES.has(v) else "row"
+
+
 ## The foes' ground: from above the back rank to the powers' row, or with the controls at the bottom to
 ## the machines.
 func _foes_ground() -> Rect2:
 	var top := BACK_Y - 14.0
-	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else (POWERS_Y - 10.0)
+	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else (ROW_Y - 12.0)
 	return Rect2(0.0, top, W, bottom - top)
 
 
@@ -989,25 +1029,28 @@ func _stand(v: UnitView, top: float, tall: float) -> void:
 ## The field (the const block above): the other world's backdrop over the whole of it, our floor
 ## laid over that below its seam (under the console's glass in the middle, at the machines'
 ## backs at the bottom), the rules at its edges and the squad's hexes marked, an empty spot's
-## dashed.
+## dashed. A floating eye has a pane of the glass of its own, so it reads over the floor.
 func _lay_ground(bg: HudBackdrop) -> void:
 	var bottom := controls() == "bottom"
 	var foes := _foes_ground()
-	var end := (POWERS_Y - 10.0) if bottom else (BOTTOM_Y - 16.0)
+	var end := (ROW_Y - 12.0) if bottom else (BOTTOM_Y - 16.0)
 	var field := Rect2(0.0, foes.position.y, W, end - foes.position.y)
 	var camera := {"horizon": _cam.horizon - field.position.y, "focal": _cam.focal, "height": _cam.height, "shift": _cam.shift}
 	var backdrop := camera.duplicate()
 	backdrop.merge({"biome": _biome(), "dim": 0.9})
 	var floor := camera.duplicate()
-	floor.merge({"seam": (foes.end.y if bottom else (POWERS_Y + DIE_Y) * 0.5) - field.position.y, "seam_band": 34.0, "grid": 0.14, "grid_fade": 220.0})
+	floor.merge({"seam": (foes.end.y if bottom else (ROW_Y + DIE_Y) * 0.5) - field.position.y, "seam_band": 34.0, "grid": 0.14, "grid_fade": 220.0})
 	bg.grounds = [[field, sk.terrain, sk.rng.seed, "backdrop", backdrop], [field, sk.terrain, sk.rng.seed + 1, "floor", floor]]
 	bg.rules = [field.position.y, field.end.y]
+	bg.glass = []
 	if not bottom:
-		# The console floats on the floor: one pane of dark glass from the powers' row to under Reroll,
-		# so neither the floor nor a pane's edge shows in the gap between the row and the dice (Ryan, 4
-		# December: "keep the mask in the gap between", then "that faint divider line between dice and
-		# buttons can go").
-		bg.glass = [Rect2(0.0, POWERS_Y - 6.0, W, REROLL_Y + REROLL_SIZE.y + 12.0 - (POWERS_Y - 6.0))]
+		# The console floats on the floor: one pane of dark glass from the powers' row to under the
+		# dice, so neither the floor nor a pane's edge shows in the gap between the row and the dice
+		# (Ryan, 4 December: "keep the mask in the gap between", then "that faint divider line between
+		# dice and buttons can go").
+		bg.glass.append(_console_glass())
+	if eye_place() == "float":
+		bg.glass.append(eye_rect())
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
@@ -1476,11 +1519,8 @@ func _refresh(save: bool = true) -> void:
 	_refresh_powers()
 	_refresh_log()
 	# A die in hand that would bring the team a reroll lights REROLL and shows the count it
-	# would leave (15 November: the grant's own preview, no buff and no chip); so does a power in
-	# hand that brings the team rerolls (Recalibrate), whose drop REROLL is.
+	# would leave (15 November: the grant's own preview, no buff and no chip).
 	var gained := int(_round.get("rerolls", 0)) if assigning else 0
-	if _power_from >= 0 and Commander.target_of(sk.powers[_power_from]).is_empty() and sk.can_use_power(_power_from):
-		gained = int(sk.powers[_power_from].get("value", 0))
 	_reroll_btn.badge = "×%d" % sk.rerolls_left if gained <= 0 else "×%d+%d" % [sk.rerolls_left, gained]
 	_reroll_btn.set_granting(gained > 0)
 	_reroll_btn.set_enabled(assigning and sk.can_reroll() and not _reroll_indices().is_empty())
@@ -3037,8 +3077,8 @@ func _open_menu() -> void:
 				BattleMapView.pace = float(value)
 			elif key == "scan" and _bg != null:
 				_bg.scan = bool(value)
-			elif key == "weld" or key == "aa_mode" or key == "skirmish_controls":
-				_build()   # the machines remade, welded or as authored (a debug build's comparison) or at another AA mode, or the controls moved
+			elif key == "weld" or key == "aa_mode" or key == "skirmish_controls" or key == "eye_place":
+				_build()   # the machines remade, welded or as authored (a debug build's comparison) or at another AA mode, or the controls or the eye moved
 				_refresh())
 		_menu.hud_changed.connect(func() -> void:
 			_build()
@@ -3052,14 +3092,6 @@ func _open_menu() -> void:
 func _toggle_all_arrows(on: bool) -> void:
 	show_all_arrows = on
 	_refresh_arrows()
-
-
-## The quick switch: the controls to the other place, saved as the menu's setting is, and the
-## screen laid again around the fight as it stands.
-func _switch_controls() -> void:
-	Settings.set_display("skirmish_controls", "bottom" if controls() == "middle" else "middle")
-	_build()
-	_refresh()
 
 
 ## The predator sense (Ryan, 17 October; the funnel-web's row, 18 October): while a die is read
@@ -3207,9 +3239,9 @@ const POWER_SOUNDS := {"hold": "die_lock", "retask": "die_roll", "call": "die_ro
 
 
 ## The machines the power in hand may land on now (Skirmish.power_aims), by index: none with no
-## power in hand, or for one aimed at nothing (REROLL lights for that one) or at a Sprite (the
-## Sprites light, _power_foes); every Frame in the fight for one over the whole team; and while a
-## Decoy waits on its Frame, the Frames it may turn its Sprite on (Skirmish.lure_frames).
+## power in hand or one aimed at a Sprite (the Sprites light, _power_foes); every Frame in the fight
+## for one over the whole team; and while a Decoy waits on its Frame, the Frames it may turn its
+## Sprite on (Skirmish.lure_frames).
 func _power_targets() -> Array:
 	var out: Array = []
 	if sk.state != Skirmish.State.ASSIGN:
@@ -3263,13 +3295,28 @@ func _refresh_powers() -> void:
 		var pv := _power_views[k]
 		var dark := sk.power_dark_rounds(k)
 		pv.armed = _power_from == k or int(_power_wait.get("slot", -1)) == k   # in hand, or a Decoy waiting on its Frame
-		pv.can_drag = assigning and dark <= 0
+		pv.can_drag = assigning and dark <= 0 and not Commander.target_of(sk.powers[k]).is_empty()   # one aimed at nothing is a tap's
 		pv.show_power(sk.powers[k], dark, _power_usable(k))
 
 
-## A tap on a slot reads its power, as a tap on a die reads the die: its readout opens, a tap on it
-## again closes it, a tap on anything else moves it there.
+## A tap on a slot: a power aimed at nothing (Recalibrate) is used while it may be, as a drop of it
+## once was (a Swap waiting on its second target and a waiting Decoy go back first); any other, and
+## one that may not be used now, is read (_read_power).
 func _on_power_tapped(k: int) -> void:
+	if _replay_shade.visible or _codex.is_open():
+		return
+	if Commander.target_of(sk.powers[k]).is_empty() and sk.state == Skirmish.State.ASSIGN and sk.can_use_power(k):
+		if not _pending.is_empty():
+			_cancel_second()
+		_cancel_power_wait()
+		use_power(k, -1)
+		return
+	_read_power(k)
+
+
+## A power read, as a tap on a die reads the die: its readout opens, read again it closes, and a read
+## of anything else moves it there.
+func _read_power(k: int) -> void:
 	if _replay_shade.visible or _codex.is_open():
 		return
 	if _pop == {"power": k}:
@@ -3279,7 +3326,7 @@ func _on_power_tapped(k: int) -> void:
 
 
 ## A power picked up: the aim rides the finger from its slot, as a die's does, and what it may land
-## on lights (the machines and their dice, the Sprites, or REROLL for one aimed at nothing).
+## on lights (the machines and their dice, or the Sprites).
 func _on_power_drag_started(k: int) -> void:
 	if _replay_shade.visible or sk.state != Skirmish.State.ASSIGN:
 		return
@@ -3308,18 +3355,14 @@ func _aim_power(global_pos: Vector2, locked: bool, k: int = -1, pinned: bool = f
 	_aim.aim((inv * pv.get_global_transform()) * Rect2(Vector2.ZERO, pv.size), inv * global_pos, locked, Palette.HUD, pinned)
 
 
-## Where the power in hand would land if let go at `global_pos`: REROLL (POWER_TEAM) for one aimed
-## at nothing; the Sprite under it for one aimed at a Sprite, a Decoy's first pick or one over the
-## whole field; the machine whose die or view is under it for one aimed at a Frame or over the
-## whole team; each only where the power may land; else null.
+## Where the power in hand would land if let go at `global_pos`: the Sprite under it for one aimed
+## at a Sprite, a Decoy's first pick or one over the whole field; the machine whose die or view is
+## under it for one aimed at a Frame or over the whole team; each only where the power may land;
+## else null.
 func power_target_at(global_pos: Vector2):
 	if _power_from < 0 or _power_from >= sk.powers.size():
 		return null
 	match Commander.target_of(sk.powers[_power_from]):
-		"":
-			var k := get_global_transform().get_scale()
-			var over := _reroll_btn != null and _reroll_btn.get_global_rect().grow_individual(12.0 * k.x, 24.0 * k.y, 12.0 * k.x, 12.0 * k.y).has_point(global_pos)
-			return POWER_TEAM if over and sk.can_use_power(_power_from) else null
 		"foe", "lure", "field":
 			var foe := _foe_at(global_pos)
 			return foe if foe != null and sk.power_aims_foe(_power_from, foe) else null
@@ -3357,9 +3400,6 @@ func _on_power_drag_ended(global_pos: Vector2) -> void:
 		if k >= 0:
 			Sound.play("die_drop")   # set back
 		_refresh(false)
-		return
-	if over is String:
-		use_power(k, -1)
 		return
 	if over is Foe:
 		if Commander.target_of(sk.powers[k]) == "lure":

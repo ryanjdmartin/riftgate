@@ -12,11 +12,12 @@ extends Control
 ## plate with the rounds it has left; in hand, lit, heavy-edged, while the screen draws the aim from
 ## it.
 ##
-## Gestures (the dice's, Ryan, 30 October):
-##   tap         -> `tapped`         read the power: its readout opens, or closes
-##   double-tap  -> `double_tapped`  the screen reads it as a tap: a power has no whole to show
-##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   aim it: at a die or a Frame, or at REROLL;
-##                                   the one way to use it, as a drag is the one way to spend
+## Gestures (the dice's, Ryan, 30 October), as the screen reads them:
+##   tap         -> `tapped`         read the power: its readout opens, or closes; one aimed at nothing
+##                                   (Recalibrate) is used instead while it may be (Ryan, 4 December)
+##   double-tap  -> `double_tapped`  read it, any power: a power has no whole to show
+##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   aim it at a die, a Frame or a
+##                                   Sprite: the one way to use any other, as a drag is the one way to spend
 ## A tap lands once the double-tap window has passed with no second touch, so a double-tap never
 ## shows a tap's work; the plate lights from the touch, so the beat never reads as lag.
 
@@ -31,7 +32,7 @@ const MARK_W := 36.0         # the power's mark, at the plate's left
 const MARK_X := 12.0         # its left edge
 const NAME_GAP := 8.0        # from the mark to the name
 const NAME_MAX := 20         # the name's size, stepped down until it fits, then onto two lines
-const NAME_MIN := 15
+const NAME_MIN := 14         # a name of one word fits at it on a slot at an end of the row (SkirmishScreen.POWER_W)
 const COST_ICON := 14.0      # the cooldown at the right: its clock,
 const COST_SIZE := 16        # and its number
 const VALUE_SIZE := 18       # the number inside the mark
@@ -168,11 +169,10 @@ func _draw() -> void:
 		var vf := Hud.display_bold()
 		var vw := vf.get_string_size(vt, HORIZONTAL_ALIGNMENT_LEFT, -1, VALUE_SIZE).x
 		draw_string(vf, Vector2(mc.x - vw * 0.5, mc.y + vf.get_ascent(VALUE_SIZE) * 0.36), vt, HORIZONTAL_ALIGNMENT_LEFT, -1, VALUE_SIZE, ink)
-	# The name beside it, stepped down to fit, onto two lines past the smallest size, clear of the
-	# widest plate its cooldown can show, so it never changes as the power darkens.
+	# The name beside it, stepped down to fit, onto two lines past the smallest size.
 	var font := Hud.display_bold()
 	var x0 := MARK_X + MARK_W + NAME_GAP
-	var fit := name_fit(power_name.to_upper(), font, _plate_rect(str(cooldown + 1)).position.x - 8.0 - x0)
+	var fit := name_fit(power_name.to_upper(), font, name_room())
 	var lines: Array = fit[0]
 	var px: int = fit[1]
 	var step := float(px) * 1.08
@@ -196,6 +196,12 @@ func _draw() -> void:
 		Hud.box(self, plate, 5.0, Color(Palette.BG, 0.95), Palette.INK, 2.5)
 		Glyphs.draw(self, "cooldown", plate.position + Vector2(17.0, PLATE_H * 0.5), 20, Palette.INK, 2.4)
 		draw_string(Hud.display_bold(), Vector2(plate.position.x + 32.0, plate.end.y - 8.0), count, HORIZONTAL_ALIGNMENT_LEFT, -1, PLATE_SIZE, Palette.INK)
+
+
+## The name's room: from beside the mark to short of the widest plate its cooldown can show, so the
+## name never changes as the power darkens.
+func name_room() -> float:
+	return _plate_rect(str(cooldown + 1)).position.x - 8.0 - (MARK_X + MARK_W + NAME_GAP)
 
 
 ## The plate a dark power shows `count` rounds left in, at the right edge, centred on the slot's
