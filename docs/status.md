@@ -359,10 +359,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The chip role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 3, 3 December):
-  stills of one moment drawn by the game at his phone's size, today's beside the three looks under
-  each preset. Its source was a session's scratch: a version 2 is rendered again from the game
-  (`RIFTGATE_CHIP_ROLES=<look>` and a preset laid). It retires once he picks.
+- The chip role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 4, 4 December):
+  stills of one moment drawn by the game at his phone's size, today's beside WHOLE under each of the
+  four presets, with Death's two colours and two fills. Its source was a session's scratch: a
+  version 5 is rendered again from the game (`RIFTGATE_CHIP_ROLES=glyph`, `RIFTGATE_DEATH_COLOUR`,
+  `RIFTGATE_DEATH_FILL` and a preset laid). It retires once he picks.
 - The ability chip shapes: https://claude.ai/artifact/263VioAUGNSHFWhFbWhF5x (Version 1, 3 December):
   stills of one moment drawn by the game at his phone's size, today's solid tile beside the
   hexagon, the disc and the octagon, in today's colours and FILLED A, and close-ups. Its source was
