@@ -1295,21 +1295,23 @@ function cxWords(n, text) {
   for (const [t, c] of cxRuns(text)) n.append(c ? el("b", {class: "cxt", style: "color:" + c}, t) : t);
   return n;
 }
-// One text on the codex's panel. opts: head, the name before its first line, bold as the codex's
-// passives and active effects print it, or run into the line where `plain` (a piece's row prints its
-// passive and its steps so); term and termColour, a tip's head over its lines; who, whom {self} names.
+// One text on the codex's panel. opts: head, the name that heads its lines: a line of its own in bold
+// over them where `own` (the machine's passive, Ryan's 4 December), bold before the first line as the
+// codex's steps and active effects print it, or run into the line where `plain` (a piece's row prints
+// its passive and its steps so); term and termColour, a tip's head over its lines; who, whom {self} names.
 function codexPlate(text, opts = {}) {
   const pal = (cxLook() || {}).palette || {};
   const box = el("div", {class: "cx", style: pal.panel ? `--cxp:${pal.panel};--cxi:${pal.ink};--cxh:${pal.hud}` : null});
   if (opts.term) box.append(el("p", {class: "cxterm", style: opts.termColour ? "color:" + opts.termColour : null}, opts.term));
+  if (opts.own && opts.head) box.append(cxWords(el("p", {class: "cxh"}), opts.head));
   const said = cxSelf(String(text || ""), opts.who || cxWho(""));
   if (!said.trim()) { box.append(el("p", {class: "none"}, "Nothing written.")); return box; }
   let blk = null;
   said.split("\n").forEach((line, i) => {
     const block = line.startsWith("  "), words = block ? line.replace(/^\s+/, "") : line;
-    const p = el("p", {});
-    if (i === 0 && opts.head && !opts.plain) p.append(cxWords(el("b", {class: "cxh"}), opts.head + ":"), " ");
-    cxWords(p, i === 0 && opts.head && opts.plain ? opts.head + ": " + words : words);
+    const p = el("p", {}), runIn = i === 0 && opts.head && !opts.own;
+    if (runIn && !opts.plain) p.append(cxWords(el("b", {class: "cxh"}), opts.head + ":"), " ");
+    cxWords(p, runIn && opts.plain ? opts.head + ": " + words : words);
     if (block) { if (!blk) box.append(blk = el("div", {class: "cxb"})); blk.append(p); }
     else { blk = null; box.append(p); }
   });
@@ -1350,7 +1352,7 @@ function codexLookOf(s) {
     return (t) => { const steps = (b.steps || []).slice(); steps[Number(step[2])] = {...(steps[Number(step[2])] || {}), description: t}; return el("div", {}, ...stepPlate(ch, {...b, steps}, Number(step[2]))); };
   }
   if (s.kind === "passive" && s.path === "passive.description") {
-    if (s.key === "chassis.entries") { const ch = c.chassis.get(s.entry) || {}; return (t) => codexPlate(t, {head: String(s.sub || "").toUpperCase(), who: cxWho(ch.name)}); }
+    if (s.key === "chassis.entries") { const ch = c.chassis.get(s.entry) || {}; return (t) => codexPlate(t, {head: String(s.sub || "").toUpperCase(), own: true, who: cxWho(ch.name)}); }
     const owner = lockedOn().get(s.entry), ch = owner ? c.chassis.get(owner) : null;
     return (t) => codexPlate(t, {head: s.sub || "", plain: true, who: cxWho(ch ? ch.name : "")});
   }
@@ -3597,7 +3599,7 @@ function renderBenchSheet(main, m) {
   const p = e.passive, pId = `${e.id}.passive`;
   if (p) {
     if (p.status === "planned") sheet.append(el("p", {class: "hint"}, el("span", {class: "tag planned"}, "planned"), " The engine does not run it yet."));
-    sheet.append(codexPlate(p.description, {head: String(p.name || "").toUpperCase(), who: cxWho(e.name)}));
+    sheet.append(codexPlate(p.description, {head: String(p.name || "").toUpperCase(), own: true, who: cxWho(e.name)}));
   } else sheet.append(el("div", {class: "passive none"}, el("h4", {}, "No passive"), el("p", {}, "Unwritten.")));
   sheet.append(el("div", {}, blabel(pId, "note on the passive"), bfield("area", pId, benchGet(e, ["passive"]), v => benchWrite(key, e.id, d => benchSetText(d, ["passive"], v)), {placeholder: "A number to move, a clause to cut. Its wording is the Text tab's."})));
   benchTexts(sheet, e);

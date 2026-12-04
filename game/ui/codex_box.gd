@@ -15,7 +15,8 @@ extends Control
 ## plate scrolls; a tap outside shuts it, and BACK, when it was opened from another plate, returns there.
 ##
 ## Entry keys (see `ContentDB.codex_for_unit` / `codex_for_foe`): title, designation,
-## subtitle, body, stat_items, passive, passive_rows ([text, source] pairs), effects ({name,
+## subtitle, body, stat_items, passive, passive_rows ([text, source], a name third where it
+## heads its lines on a line of its own), effects ({name,
 ## text, kind, note}), faces (Array of Face), face_rules (each face's
 ## component passive lines), current (index), steps (a die that steps: its chambers as a
 ## cylinder above them), moves and foe (a foe's moves), flavour, sprite_id (a chassis or foe
@@ -226,12 +227,18 @@ func open(entry: Dictionary) -> void:
 		rows = [[str(entry.get("passive", "")), "chassis"]]
 	var said: Array = []
 	for row in rows:
-		# A line an effect (the text standard): the first under its name in bold, as a chip's, the
-		# rest each a line of its own.
+		# A line an effect (the text standard), each a line of its own. The passive's name is a
+		# line of its own in bold, its lines under it (Ryan, 4 December: "the passive name should be
+		# on its own line with the text under it, not beside"); a step under it heads its first
+		# line with its name in bold, as a chip's.
+		var named := (row as Array).size() > 2 and not str(row[2]).is_empty()
+		if named:
+			said.append(EntryReadout.head_line(str(row[2]), 17, Palette.INK))
 		var lines := str(row[0]).split("\n")
-		said.append(EntryReadout.prose_line(lines[0], 17, Palette.INK, true))
-		for k in range(1, lines.size()):
-			said.append(EntryReadout.prose_line(lines[k], 17, Palette.INK))
+		for k in range(lines.size()):
+			if named and lines[k].strip_edges().is_empty():
+				continue   # a passive that says nothing more than its name
+			said.append(EntryReadout.prose_line(lines[k], 17, Palette.INK, k == 0 and not named))
 	_passives.set_lines(said, TEXT)
 	_passives.visible = not rows.is_empty()
 	# The active effects, each its name and where it comes from, then what it does.

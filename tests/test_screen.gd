@@ -1188,6 +1188,10 @@ func test_double_tap_opens_and_closes_the_codex() -> void:
 	assert_true(not passive_name.is_empty() and shown.contains(passive_name), "by its name from content")
 	var first: Dictionary = s._codex._passives.lines[0]
 	assert_eq(first.get("ink", Color.BLACK), Palette.INK, "the chassis's own passive first, in ink (Ryan, 30 October: \"the passive line can go in normal colour\")")
+	assert_eq(str(first.get("text", "")).to_lower(), passive_name, "its name a line of its own (Ryan, 4 December: \"the passive name should be on its own line with the text under it, not beside\")")
+	assert_true(bool((first["parts"] as Array)[0].get("bold", false)), "in bold")
+	var under: Dictionary = s._codex._passives.lines[1]
+	assert_false((under["parts"] as Array).any(func(p: Dictionary) -> bool: return bool(p.get("bold", false))), "the text under it with no head of its own: %s" % str(under.get("text", "")))
 	assert_true(s._codex._faces.visible and s._codex._faces.get_child_count() == s.sk.mechs[2].die.faces.size(), "a row an entry, one column")
 	s._close_codex()
 	s.free()

@@ -863,6 +863,14 @@ static func prose_line(text: String, px: int = 17, ink: Color = Palette.INK, bol
 	return l
 
 
+## A name on a line of its own, bold, at `px` in `ink`: the codex's passive, over its lines.
+static func head_line(text: String, px: int = 17, ink: Color = Palette.INK) -> Dictionary:
+	var l := parts_line("prose", [{"text": text, "trend": 0, "gain": false, "bold": true}])
+	l["px"] = px
+	l["ink"] = ink
+	return l
+
+
 ## A term's head (the keywords list's, a tip's): its icon and its name, bold in its colour.
 static func term_line(id: String, px: int = 20) -> Dictionary:
 	var name := str(Terms.entry(id).get("name", id))

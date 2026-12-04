@@ -784,7 +784,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 			continue
 		var head: String = str(d[0]).to_upper()
 		if d[2] == "chassis":
-			rows.append(["%s: %s" % [head, d[1]], "chassis"])
+			rows.append([str(d[1]), "chassis", head])   # its name a line of its own, its lines under it
 		elif components.has(d[2]):
 			for i in range(faces.size()):
 				if faces[i].component == d[2]:
@@ -825,7 +825,8 @@ func codex_for_unit(u: Unit) -> Dictionary:
 		(face_rules[i] as Array).append_array(piece_steps[i])
 	var passive_lines: Array[String] = []
 	for r in rows:
-		passive_lines.append(str(r[0]))
+		var named := (r as Array).size() > 2
+		passive_lines.append(str(r[0]) if not named else (str(r[2]) if str(r[0]).is_empty() else "%s\n%s" % [r[2], r[0]]))
 	return {
 		"title": u.display_name,
 		"subtitle": " // ".join(_plate_parts(c, maker, u)),
@@ -838,7 +839,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 		"stat_items": items,
 		"actions": "",
 		"passive": "\n".join(passive_lines),
-		"passive_rows": rows,   # [text, "chassis"]: the chassis's own
+		"passive_rows": rows,   # the chassis's own: its passive [text, "chassis", NAME], a step on it ["NAME I: line", "chassis"]
 		"effects": effects,     # {name, text, kind ("module" | "reward"), note}: what else it carries between fights
 		"faces": faces,
 		"face_steps": faces.map(func(f: Face) -> int: return Effects.steps_on(u, f)),   # the branch's steps taken on each piece, a chevron each beside its place
