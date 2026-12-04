@@ -3614,3 +3614,45 @@ func test_the_intent_trial_takes_its_plates_words_and_lines() -> void:
 		assert_eq(a[2], Palette.ROLE_ABILITY, "and every line from a foe")
 	assert_eq(UnitView.intent_colour(), Palette.ROLE_INTENT, "the trial gone, the intent its own again")
 	s.free()
+
+
+## A foe's HP in the hull's colour whatever the HUD (Ryan, 4 December: "the HUD should not change
+## the enemy HP bars. Those should be Hull colour"): its gauge, its hold's line and the stand-in
+## that plays out its death.
+func test_a_foes_hp_wears_the_hulls_colour_whatever_the_hud() -> void:
+	var was := Palette.HUD
+	Palette.HUD = Color(Settings.HUD_OPTIONS["blue"])
+	var s := _screen()
+	var foe: Foe = s.sk.front[0]
+	s._refresh()
+	var gauge: Color = s._foe_view_for(foe).bars[0][2]
+	var line: Dictionary = {}
+	for l in s._foe_hold_lines(foe):
+		if l is Dictionary and str(l.get("label", "")) == "HP":
+			line = l
+	Palette.HUD = was
+	assert_eq(gauge, Palette.HULL, "its gauge in the hull's colour under the blue HUD")
+	assert_false(line.is_empty(), "its hold reads its HP")
+	assert_eq(line.get("colour"), Palette.HULL, "in the hull's colour too")
+	s.free()
+
+
+## The intent lines under the dice (Ryan, 4 December: "intent lines should draw under the dice"),
+## in the field's band: over the foes and the field's layer, under the log, the dice, the controls
+## and the machines, with the foes' chips and the aim over them.
+func test_the_intent_lines_draw_under_the_dice() -> void:
+	var s := _screen()
+	var at := s._arrows.get_index()
+	assert_eq(s._arrows.get_parent(), s, "the lines a layer of the screen's own")
+	assert_true(s._field_layer.get_index() < at, "over the field's band")
+	assert_false(s._live_foe_views().is_empty(), "foes on the field")
+	for v in s._live_foe_views():
+		assert_true(v.get_parent() == s and v.get_index() < at, "and over every foe")
+	for d in s._dice:
+		assert_true(d.get_index() > at, "every die over them")
+	for v in s._mech_views:
+		assert_true(v.get_index() > at, "every machine over them")
+	assert_true(s._log_scroll.get_index() > at, "the log over them")
+	assert_true(s._reroll_btn.get_index() > at and s._reboot_btn.get_index() > at, "and the dice's controls")
+	assert_true(s._chips.get_index() > at and s._aim.get_index() > at, "the foes' chips and the aim over them")
+	s.free()

@@ -33,6 +33,8 @@ static var MUTED := Color("7b857c")
 ## ENEMY_EDGE, ENEMY_DEEP and ENEMY_HOT). By the Machado simulations its worst case on a chip's
 ## black is 9.2:1 (protan), where the red it replaced stood 3.0; docs/measurements.md.
 static var ENEMY := Color("c8a4ff")
+## A machine's hull and a foe's HP alike, never the HUD's (Ryan, 4 December: "the HUD should not
+## change the enemy HP bars. Those should be Hull colour").
 static var HULL := Color("d8d2c4")
 static var SHIELD := Color("2f63d8")
 ## Heat's red-orange (Ryan, 30 October: "Lighter, less red oranges sometimes look green to me ...

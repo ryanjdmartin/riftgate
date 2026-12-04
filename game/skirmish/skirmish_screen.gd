@@ -603,6 +603,12 @@ func _build() -> void:
 	_lights.columns = sk.columns
 	_lights.slot_rect = _slot_global_rect
 	_field_layer.add_child(_lights)
+	# The foes' intent lines, in the field's band: over the foes, the field and the lights, and
+	# under the log, the dice, the controls and the machines (Ryan, 4 December: "intent lines should
+	# draw under the dice"), as the field's beam is; the foes' chips and the aim draw over them.
+	_arrows = ArrowLayer.new()
+	_arrows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_arrows)
 
 	# Log between the formation and the dice: every line at full strength, scrolled to
 	# the end whenever something happens; drag to read back, double-tap for it full screen
@@ -730,8 +736,8 @@ func _build() -> void:
 		v.double_tapped.connect(_on_mech_double_tapped.bind(i))
 		_mech_views.append(v)
 
-	# The White Rhino's Enforcer in flight (its Drone), over the foes and the machines, under the
-	# arrows, the chips and the panels: one for each machine that flies one.
+	# The White Rhino's Enforcer in flight (its Drone), over the foes, the machines and the intent
+	# lines, under the chips and the panels: one for each machine that flies one.
 	_enforcers = EnforcerLayer.new()
 	_enforcers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_enforcers.back = _drone_back
@@ -790,10 +796,7 @@ func _build() -> void:
 	_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_fx)
 
-	# Overlays: arrows, the aim, details, codex, confirm, outcome.
-	_arrows = ArrowLayer.new()
-	_arrows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_arrows)
+	# Overlays: the aim, details, codex, confirm, outcome.
 	_aim = AimLayer.new()
 	_aim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_aim)
@@ -1681,12 +1684,14 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	v.breathe_phase = slot * 2.39996 + 0.7
 	# Its HP as the round will leave it (the round preview: its ticks, a heal, the die in hand over
 	# it, its own self-destruct) pulses on its gauge as a machine's coming change does, a loss
-	# dimming and lit, a heal hatched, the whole bar when it falls (Ryan, 26 October).
+	# dimming and lit, a heal hatched, the whole bar when it falls (Ryan, 26 October). It is the
+	# hull's colour, never the HUD's (Ryan, 4 December: "the HUD should not change the enemy HP
+	# bars. Those should be Hull colour").
 	var after := int(_round.get("foes", {}).get(foe, {}).get("hp", foe.hp)) if foe.alive() else foe.hp
-	v.bars = [[foe.hp, foe.hp_max, Palette.HUD, after]]
+	v.bars = [[foe.hp, foe.hp_max, Palette.HULL, after]]
 	if _shown_hp.has(foe):
 		# A spend's blows still landing: the gauge shows what they have left so far, no forecast.
-		v.bars = [[int(_shown_hp[foe]), foe.hp_max, Palette.HUD, int(_shown_hp[foe])]]
+		v.bars = [[int(_shown_hp[foe]), foe.hp_max, Palette.HULL, int(_shown_hp[foe])]]
 	# Its break point (Ryan, 22 November: "Swallowed's threshold can be shown on the HP bar"): the
 	# HP its swallow lets go at, or its golden rage breaks at, a notch across the bar.
 	var breaks := -1
@@ -2985,7 +2990,7 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	if not foe.alive():
 		out.append({"style": "state", "text": "Destroyed: cleared at the end of the round", "parts": [], "place": ""})
 		return out
-	out.append(EntryReadout.bar_line("HP", foe.hp, foe.hp_max, int(own.get("hp", foe.hp_max)), Palette.HUD))
+	out.append(EntryReadout.bar_line("HP", foe.hp, foe.hp_max, int(own.get("hp", foe.hp_max)), Palette.HULL))
 	var stats: Array = _stat("Armour", foe.armour, foe.armour_total()) + [EntryReadout.word("·")] + _stat("Attack", foe.attack, foe.attack + Effects.foe_attack_bonus(foe))
 	if foe.is_massive():
 		stats.append_array([EntryReadout.word("·"), EntryReadout.word("Massive: fills the column")])
@@ -3936,7 +3941,7 @@ func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_b
 		si.dress(was[foe][1])
 		si.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		si.highlight = false
-		si.bars = [[int(hp_before.get(foe, foe.hp_max)), foe.hp_max, Palette.HUD, int(hp_before.get(foe, foe.hp_max))]]
+		si.bars = [[int(hp_before.get(foe, foe.hp_max)), foe.hp_max, Palette.HULL, int(hp_before.get(foe, foe.hp_max))]]
 		si.position = was[foe][2]
 		add_child(si)
 		move_child(si, _pair_marks.get_index())   # among the foes, under the arrows and the readouts

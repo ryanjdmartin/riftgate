@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1687 tests, 415,129 checks, green on 4.8-beta4 (4 December, the intent's colour trial). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1689 tests, 415,150 checks, green on 4.8-beta4 (4 December, the foes' HP in the hull's colour and the intent lines under the dice). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -183,7 +183,10 @@ play line in the to-do's Ryan list.
   is an edged hexagon, pointy-top (`UnitView.ability_outline`). COLOURS keeps two trials, the
   intent in the Ability's colour, its lines with it (`UnitView.intent_look`), and Death's fill, and
   preset G, E with D's cyan Ability, his next pick, held on its BLUE HUD question (the bible's
-  section 12), his to judge (the to-do). Overheated is one chip with the burn it forecasts (4 December):
+  section 12, with his "isn't the buff green already close to the green HUD?" answered by
+  simulation), his to judge (the to-do). A foe's HP is the hull's colour whatever the HUD, and the
+  intent lines draw in the field's band, under the log, the dice, the controls and the machines
+  (4 December). Overheated is one chip with the burn it forecasts (4 December):
   its count as the turn ends, coming where the round raises it. The battle screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
@@ -362,11 +365,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 7, 4 December):
+- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 8, 4 December):
   stills of one moment drawn by the game at his phone's size under preset G with every intent line
   drawn, the intent OWN and ABILITY'S side by side, Death edged and solid, the HUD green and blue,
-  and the lines close; it asks the BLUE HUD question. Its source was a session's scratch: a version
-  8 is rendered again from the game (`RIFTGATE_INTENT_COLOUR`, `RIFTGATE_DEATH_FILL`,
+  the lines close, and the foes' HP bars and the dice before and after; it answers his buff and mint
+  question and asks the BLUE HUD one. Its source was a session's scratch: a version
+  9 is rendered again from the game (`RIFTGATE_INTENT_COLOUR`, `RIFTGATE_DEATH_FILL`,
   `RIFTGATE_HUD`, a preset laid by `ColourTuner.lay` and the eye's `_toggle_all_arrows`). It
   retires once he has judged them on the phone.
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix

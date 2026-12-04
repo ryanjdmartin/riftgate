@@ -13886,3 +13886,20 @@ grounds are the field tether's entry's (30 November). Cited by the bible's colou
   20 apart from the nearest (the mint HUD, the gain green, the hull). The presets as they stand sit
   near meanings already: the mint 4.3 from the gain green, the amber 9.0 from the buff, the BLUE 8.3
   from the violet.
+
+## 4 December: the presets near meanings, and the hull for the foes' HP
+
+The same simulations, for Ryan's question on the BLUE preset ("isn't the buff green already close
+to the green HUD?") and the foes' HP bars in the hull's colour ("the HUD should not change the enemy
+HP bars. Those should be Hull colour"). Cited by the bible's colour row and section 12.
+
+- The buff `#30ff50` against the mint HUD `#60ffb0`: 46 apart to normal vision, 48 protan, 39
+  deutan, 5.2 tritan, at all but the same lightness (1.06:1). The gain green `#5cff6a`: 34, 36, 31
+  and 4.3, at 1.03:1. Each preset's nearest meaning at worst: the mint the gain green (4.3, tritan),
+  the amber the buff (9.0, protan), the BLUE the Ability's candidate cyan (0) and then the violet
+  (8.3, deutan).
+- The hull `#d8d2c4` on the gauge's dark ground: 13.1:1 at worst (protan), where the mint it
+  replaces on a foe's gauge stands 14.7 (deutan). Its nearest meanings: the intent's near-white
+  `#d8d8d8` 5.0 (tritan; 7.9 to normal vision), the Giant Sloth's lights 11.2, the violet 15.
+- Under the intent's trial in the cyan, with the BLUE HUD, the intent lines and the aim's tether
+  are one colour (0 apart).
