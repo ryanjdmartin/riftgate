@@ -1115,7 +1115,8 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 			_turn_vel[uid] = settled.y
 			turn = settled.y
 		_setoff.erase(uid)
-		rig.drive(0.0, 0.0, turn, delta)
+		if not rig.debug_move:   # the debug drive moves it itself (MechRig.debug_drive)
+			rig.drive(0.0, 0.0, turn, delta)
 		return
 	var node: Node3D = _units[uid]
 	var pos := node.position
@@ -1145,7 +1146,8 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 	var turned := turn_toward(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), want, rate, delta)
 	pivot.rotation.y = turned.x
 	_turn_vel[uid] = turned.y
-	rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k))
+	if not rig.debug_move:
+		rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k))
 
 
 const STRAFE_TURN_RATE := 6.0   # per second: a helicopter yaws to where it will face in the first moment of a move, then translates
