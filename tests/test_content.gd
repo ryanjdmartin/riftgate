@@ -1528,7 +1528,7 @@ func test_a_component_passive_from_content_lands_on_the_mech() -> void:
 	assert_eq(u.cooling, 5, "the component's cooling, the chassis having none of its own")
 	var codex := db.codex_for_unit(u)
 	assert_eq(codex["face_rules"][0], ["Fins: Cooling +5."], "the codex prints a component's passive on its row")
-	assert_false(str(codex["passive"]).contains("Fins"), "never as the machine's own")
+	assert_true((codex["passive_rows"] as Array).is_empty(), "never as the machine's own")
 	var cooling_shown := false
 	for item in codex["stat_items"]:
 		if str(item[0]) == "cooling":

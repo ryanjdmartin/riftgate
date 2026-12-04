@@ -15,8 +15,8 @@ extends Control
 ## plate scrolls; a tap outside shuts it, and BACK, when it was opened from another plate, returns there.
 ##
 ## Entry keys (see `ContentDB.codex_for_unit` / `codex_for_foe`): title, designation,
-## subtitle, body, stat_items, passive, passive_rows ([text, source], a name third where it
-## heads its lines on a line of its own), effects ({name,
+## subtitle, body, stat_items, passive_rows ([text, source], a name third where it heads its
+## lines on a line of its own), effects ({name,
 ## text, kind, note}), faces (Array of Face), face_rules (each face's
 ## component passive lines), current (index), steps (a die that steps: its chambers as a
 ## cylinder above them), moves and foe (a foe's moves), flavour, sprite_id (a chassis or foe
@@ -223,8 +223,6 @@ func open(entry: Dictionary) -> void:
 	# normal colour"; it wore heat's colour, the old accent, before). A granted rule says where it
 	# comes from by its place: a component's on its row, a module's or a reward's an active effect.
 	var rows: Array = entry.get("passive_rows", [])
-	if rows.is_empty() and not str(entry.get("passive", "")).is_empty():
-		rows = [[str(entry.get("passive", "")), "chassis"]]
 	var said: Array = []
 	for row in rows:
 		# A line an effect (the text standard), each a line of its own. The passive's name is a

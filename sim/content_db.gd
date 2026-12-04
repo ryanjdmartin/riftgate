@@ -681,7 +681,6 @@ func codex_for_foe(f: Foe) -> Dictionary:
 		"stat_items": items,
 		"moves": moves,   # its implemented moves, the first attack first, then its last act
 		"foe": f,
-		"passive": "",
 		"faces": [],
 		"current": -1,
 		"flavour": str(d.get("flavour", "")),
@@ -823,10 +822,6 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	rows.append_array(stepped)
 	for i in range(faces.size()):
 		(face_rules[i] as Array).append_array(piece_steps[i])
-	var passive_lines: Array[String] = []
-	for r in rows:
-		var named := (r as Array).size() > 2
-		passive_lines.append(str(r[0]) if not named else (str(r[2]) if str(r[0]).is_empty() else "%s\n%s" % [r[2], r[0]]))
 	return {
 		"title": u.display_name,
 		"subtitle": " // ".join(_plate_parts(c, maker, u)),
@@ -838,7 +833,6 @@ func codex_for_unit(u: Unit) -> Dictionary:
 		# plate; the gauges say how it is doing): maxima with their rates beside them.
 		"stat_items": items,
 		"actions": "",
-		"passive": "\n".join(passive_lines),
 		"passive_rows": rows,   # the chassis's own: its passive [text, "chassis", NAME], a step on it ["NAME I: line", "chassis"]
 		"effects": effects,     # {name, text, kind ("module" | "reward"), note}: what else it carries between fights
 		"faces": faces,

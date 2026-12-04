@@ -230,7 +230,7 @@ func test_a_step_may_tweak_the_passive_and_a_locked_piece_at_once() -> void:
 	# December: "the passive name should be on its own line with the text under it, not beside");
 	# the step under it, its name before its line.
 	assert_eq((codex["passive_rows"] as Array)[0], ["Plain.", "chassis", "TEST PASSIVE"], "the passive's row carries its name apart")
-	assert_eq(str(codex["passive"]), "TEST PASSIVE\nPlain.\nGUARD I: Guard one.", "said plain: the name, its line under it, then the step")
+	assert_eq(str((codex["passive_rows"] as Array)[1][0]), "GUARD I: Guard one.", "the step under it, its name before its line")
 
 
 ## The die shows a piece's upgrades (Ryan, 19 November: "I agree on the chevron"): a chevron for
