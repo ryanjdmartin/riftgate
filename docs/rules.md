@@ -609,15 +609,15 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   arrow stays on its pick, and a second, dashed, goes to the machine its blow lands on.
   Nothing a roll decides
   is promised: a strike at a random foe among several is left out (a lone foe takes it). A foe's gauge shows the HP the round will
-  leave it, a heal hatched as a machine's gain is, and a foe the round kills wears the
-  destroyed chip, its intent kept. Every status the round will land, on a machine or a foe,
+  leave it, a heal hatched as a machine's gain is, and a foe the round kills wears
+  Death's chip, the skull, its intent kept. Every status the round will land, on a machine or a foe,
   wears a preview chip: the status's own glyph and colour, pulsing in opacity on a dashed
-  edge, at the number it will show once landed, beside the destroyed chip when one is its cause;
+  edge, at the number it will show once landed, beside the skull when one is its cause;
   one its unit wears no chip for wears none coming either.
   A status the unit wears already is that chip, showing its new number (a Brittle with one more
   coming shows 2, a needle its count toward the bolt); what a wait lands (Swallowing's Swallowed,
   Phasing's Phased) is that landing's one chip; a renewal changes nothing the chip shows. The
-  destroyed chip pulses the same way, a prediction like any other. The overheat is the
+  skull pulses the same way, a prediction like any other. The overheat is the
   Overheated chip itself: its count as the turn ends is the hull it burns, so where the round
   raises it the chip shows the raised count coming, as any status's, and no chip of its own says
   the burn. A foe's intent reads the die in hand the same way: aimed where the
