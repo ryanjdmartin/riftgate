@@ -13808,3 +13808,20 @@ event, as the state gained the three keys. One random fight's record read whole 
 
 Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
 on the change: 1711 tests, 415,238 checks.
+
+## 4 December: the commander's second bench, by the trace
+
+The commander's second bench on `claude/practical-galileo-2ar1zp` (`4f23f55`): Lock In in Stand
+By's place (a die locked into next round, used or not, let go at use or as the round opens),
+Retask's flip, nine more powers and Coolant (a point of heat a stack at END TURN, before the
+burn), read by the round's roll, the reboot's gate and END TURN. No runner brings a power. Before
+is `59b2ff2`, the trace of 3 December's change.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275, as before), every fight's event count the same, 3276 of 3276, and every record the same,
+3276 of 3276 (the saved state gained no key: the hold and the forecast were there, and nothing
+lays Coolant).
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1722 tests, 415,418 checks.
