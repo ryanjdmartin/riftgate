@@ -52,8 +52,9 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1713 tests, 420,189 checks, green on 4.8-beta4 (4 December, main with the text pass and
-  the walkers' spider steps, the Macaque's takeoff and the Cassowary's set-off in). Read the checks' count,
+- Tests: 1714 tests, 420,270 checks, green on 4.8-beta4 (4 December, Ryan's map notes of that
+  day on main's text pass, the walkers' spider steps, the Macaque's takeoff and the Cassowary's
+  set-off). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
   every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
   times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
@@ -191,7 +192,9 @@ play line in the to-do's Ryan list.
   row and the row steps after, and a hunter whose prey falls holds a turn and turns on a machine
   as the next opens ("getting wrecked, and getting advanced on in the same round ... is a double
   punishment"). The screen work his answers asked for is built the same day, first cuts for his
-  eye (the to-do's judge line): the threat chip as pips, a warning triangle a machine; a refused
+  eye (the to-do's judge line): the threat chip as pips, a warning triangle a machine (bare over
+  the picture's top right since 4 December, the warning above them for a pack striking from where
+  it stands, and the shape a trial: TRIALS → THREAT PIPS); a refused
   order's flash over the pack tapped (red words, a red outline, no fill; the panel's notices gone);
   the selector's corner marks breathing with no twitch on a waiting tap; a tap on a wreck reading
   it; the wall's strikes shown with the round, a glide in on each striker and the hit bursting on
@@ -200,8 +203,14 @@ play line in the to-do's Ryan list.
   whoever opens it, so the bot fights after a move only where the player may; the pack looked at
   read off the inspected hex). A team wipe is one unopposed strike on the gate, a share of it and
   more a point of Convergence (placeholders), shown on the battle's loss display as the gate's
-  gauge falling, in place of the six phases the horde walked against the empty field. The readout
-  carries a small picture of its hex at its title. The audit's Unused list is cut (the never-called
+  gauge falling, in place of the six phases the horde walked against the empty field. Since 4
+  December the readout carries a picture at its right, its lines narrowed beside it: its hex, much
+  bigger, a machine's portrait on its ground, or a pack's formation in the map's tokens; a pack's
+  lines are his layout (its name and its pips, Move, Wall damage, Target, the time to it) and the
+  ground's say what a hex costs (Move cost 1, Move cost 2, Impassable). The same day the machines
+  came down on the map by class (light 0.72 of a hex, medium 0.8, heavy 0.88, assault 0.96), the
+  boss's picture to 104, a tap on the boss marks no hex, and a pusher whose stretch lies past this
+  turn's walk turns to the free one in reach nearest it. The audit's Unused list is cut (the never-called
   code, each re-checked by grep; what is kept has its reason in the audit) and the battle screens'
   own words are templates (hud.*, the Text tab's "Battle screen words", 71 slots, every text as it
   was written: his drafts), with the shape names and the log's hex word. The audit's structure passes followed the same
@@ -370,7 +379,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.726 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.728 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash, its
   move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
   sprinter's and its step into the dash and out of it, Hold
@@ -380,7 +389,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   3 December the motion row's `=stop` (main's `=stops` folded into it on 4 December, the version
   then 0.726) and the walker row's foot kept flat, and the Jenny row (neither a spend nor a machine
   lost waits on her) and the waypoint row (a move walks through its waypoints), those two passed
-  running.
+  running; and on 4 December the wall row's pusher turning to a stretch in reach (0.727) and the
+  map marks row's bare pips (0.728).
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

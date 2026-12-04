@@ -2462,7 +2462,7 @@ func portrait_of(u: Unit) -> Texture2D:
 		var view: MechView3D = null
 		var db := ContentDB.load_default()
 		if MechView3D.has_model(MechView3D.model_for(u.chassis_id)):
-			view = MechView3D.make(u.chassis_id, db.maker_of(u.chassis_id), "clean", "", MechView3D.YAW_FRONT, Vector2i(96, 96), false, u.paint, MechView3D.plan_for(u, db))   # fine enough for the off-screen tag's face
+			view = MechView3D.make(u.chassis_id, db.maker_of(u.chassis_id), "clean", "", MechView3D.YAW_FRONT, Vector2i(128, 128), false, u.paint, MechView3D.plan_for(u, db))   # the readout's hex draws it at its own size (EntryReadout.HEX_SWATCH), the off-screen tag's face smaller
 			add_child(view)
 		_portraits[u.id] = view
 	var v: MechView3D = _portraits[u.id]

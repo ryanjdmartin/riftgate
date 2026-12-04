@@ -20,14 +20,17 @@ func _screen(seed_value: int = 3) -> BattleScreen:
 	return s
 
 
-## A pack's hold says its threat rating first, after its name (the long wall brief 3.7), as a
-## readout says it (Ryan, 1 December: "Threat Level: 3"), the boss's included.
-func test_a_packs_hold_names_its_threat_rating_after_its_name() -> void:
+## A pack's hold wears its threat rating beside its name (the long wall brief 3.7), the bare pips
+## the map wears (Ryan, 4 December: "NAME . threat_pips"), the boss's included, and no line says
+## it again.
+func test_a_packs_hold_wears_its_threat_rating_beside_its_name() -> void:
 	var s := _screen()
 	var seen := 0
 	for sq in s.battle.field.packs():
 		var lines: Array = s.pack_lines(sq)
-		assert_eq(EntryReadout.line_text(lines[1]), Templates.say("map.threat", {"n": sq.squad}), "%s's hold" % sq.display_name)
+		assert_eq(int(lines[0].get("pips", 0)), sq.squad, "%s's pips by its name" % sq.display_name)
+		for l in lines:
+			assert_false(EntryReadout.line_text(l).contains(str(sq.squad)) and EntryReadout.line_text(l).contains("Threat"), "and no line of it (%s)" % EntryReadout.line_text(l))
 		seen += 1
 	assert_true(seen >= 2, "every pack read, the boss among them")
 	s.free()
@@ -808,22 +811,43 @@ func test_a_wipe_shows_the_loss_display_with_the_gate_falling_by_the_toll() -> v
 	s.free()
 
 
-## The readout carries a small picture of the hex it is about on its title (Ryan, 2 December: "could
-## we put an image of the selected hex, small, an approximation or generic representation even, in
-## the info panel?"): the ground in the map's colour, a pack's picture, a wreck's dimmed, a cache's chest.
-func test_the_readout_carries_the_hexs_picture_on_its_title() -> void:
+## The readout carries a picture of what it is about at its right, the lines beside it narrowed to
+## clear it (Ryan, 2 December: "could we put an image of the selected hex, small, an approximation
+## or generic representation even, in the info panel?"; 4 December: "The hex preview in the info
+## panel can be much bigger"): the hex, its ground in the map's colour, a machine's picture, a
+## wreck's dimmed, a cache's chest; a pack's formation in the map's tokens in the hex's place ("to
+## the right, we can show a preview of the formation, using the map sprites").
+func test_the_readout_carries_a_picture_at_its_right() -> void:
 	var s := _screen()
 	var b := s.battle
 	var f := b.field
-	var sq: Unit = f.packs()[0]
-	s._on_hex_tapped(sq.pos)
-	var line: Dictionary = s._details_entry.lines[0]
+	var e := s._details_entry
+	var mech: Unit = b.mechs()[0]
+	s._on_unit_held(mech)
+	var line: Dictionary = e.lines[0]
 	assert_eq(str(line["style"]), "title", "the title carries it")
 	assert_true(line.has("hex"), "a hex on it")
-	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[sq.pos])], "the ground in the map's colour")
-	assert_eq(line["hex"]["picture"], BattleMapView.foe_picture(sq), "the pack's picture on it")
-	assert_eq(s._details_entry._hexes.size(), 1, "laid out once")
-	assert_true((s._details_entry._hexes[0]["rect"] as Rect2).size.x == EntryReadout.HEX_SWATCH, "at the swatch's size")
+	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[mech.pos])], "the ground in the map's colour")
+	assert_eq(line["hex"]["picture"], s._map.portrait_of(mech), "the machine's picture on it")
+	assert_eq(e._pictures.size(), 1, "laid out once")
+	var pic: Rect2 = e._pictures[0]["rect"]
+	assert_eq(pic.size, Vector2(EntryReadout.HEX_SWATCH, EntryReadout.HEX_SWATCH), "at the hex's size")
+	assert_true(EntryReadout.HEX_SWATCH >= 3.0 * 44.0, "much bigger than the swatch of 44 it was")
+	assert_eq(pic.end.x, e.size.x, "at the readout's right")
+	assert_true(e.size.y >= pic.end.y, "the readout at least as tall as its picture")
+	for w in e._words:
+		if float(w["top"]) < pic.end.y:
+			assert_true((w["at"] as Vector2).x + float(w["w"]) <= pic.position.x, "a word beside it clears it (%s)" % str(w["text"]))
+	for bar in e._bars:
+		assert_true((bar["rect"] as Rect2).end.x <= pic.position.x, "and the gauge")
+	var sq: Unit = f.packs()[0]
+	s._on_hex_tapped(sq.pos)
+	line = e.lines[0]
+	assert_false(line.has("hex"), "a pack carries its formation in the hex's place")
+	assert_eq(line["formation"], FormationBox.cells_of(sq, b.columns), "the grid its double-tap opens")
+	assert_eq((e._pictures[0]["rect"] as Rect2).size, EntryReadout.picture_size(line), "at the formation's size")
+	assert_eq(EntryReadout.formation_cell(Rect2(), 0).position.y, EntryReadout.FORM_CELL + EntryReadout.FORM_RANK_GAP, "the front rank under the back, as the formation box stands them")
+	assert_eq(EntryReadout.fit(Vector2(16, 16), EntryReadout.FORM_CELL - 6.0), Vector2(48, 48), "a token at three times its pixels")
 	var m: Unit = b.mechs()[2]
 	var h := m.pos
 	f.units.erase(m)
@@ -1195,12 +1219,16 @@ func test_hold_shows_a_readout() -> void:
 	assert_false(s._details.visible, "hidden on release")
 	var sq: Unit = s.battle.field.packs()[0]
 	s._on_unit_held(sq)
-	var first_name := str(ContentDB.load_default().foes.get(str(sq.member_list()[0][0]), {}).get("name", ""))
-	assert_true(s._details_entry.text().contains(first_name), "the pack's members by name")
+	# Ryan, 4 December: "NAME . threat_pips / move: 2 / Wall damage: 15 / Target: Wall / Estimated
+	# time to target: 3 turns", its formation at the right.
+	var held: Array = s._details_entry.lines
+	assert_true((held[0]["formation"] as Array).has(str(sq.member_list()[0][0])), "the pack's members in its formation")
+	assert_eq(EntryReadout.line_text(held[1]), Templates.say("map.move_winged" if sq.traits.has("winged") else "map.move", {"n": sq.movespeed}), "its move under its name")
 	assert_false(s._details_entry.text().contains("×"), "and no count (23 November: its formation counts them)")
 	assert_false(s._details_entry.text().contains("Ring"), "no ring line: a hunter catches at the engage range everyone shares (10 November)")
-	if sq.behaviour != "hunt":
-		assert_true(s._details_entry.text().contains(Templates.say("map.target_gate", {"n": Battlefield.strike_of(sq)})), "a pusher's target is the gate, and what it strikes it for (10 November): %s" % s._details_entry.text())
+	if BattleScreen.bound_for_wall(sq, s._map.walks.get(sq.id, null)):
+		assert_eq(EntryReadout.line_text(held[2]), Templates.say("map.wall_damage", {"n": Battlefield.strike_of(sq)}), "a pack bound for the wall says what it strikes it for (10 November)")
+		assert_eq(EntryReadout.line_text(held[3]), Templates.say("map.target_wall"), "then its target")
 	else:
 		var prey := s.battle.field.unit_by_id(sq.prey)
 		var aim := Templates.say("hunt." + sq.hunts)
@@ -1229,16 +1257,18 @@ func test_the_ground_and_a_refusal_read_as_lines() -> void:
 	var packs := Templates.say("map.packs")
 	var winged := Templates.say("map.winged_packs")
 	assert_eq(water.size(), 3, "a line a crossing, nothing apart for the packs: %s" % text)
-	assert_true(text.contains(Templates.say("map.ground_wade", {"ways": "Tracked, Walker, Wheeled, " + packs})), "the ground ways and the packs wade it, the price said: %s" % text)
-	assert_true(text.contains(Templates.say("map.ground_cross", {"ways": "Hover, Flyer, " + winged})), "a line a word, the ways under it: %s" % text)
+	# Said by what a hex costs (Ryan, 4 December: "The whole cross/wade/wall in the info panel is
+	# silly. That can be cleaned up and simplified with more standard words"), the cheapest first.
+	assert_eq(EntryReadout.line_text(water[1]), Templates.say("map.ground_cost", {"n": BattleMap.STEP, "ways": "Hover, Flyer, " + winged}), "a line a cost, the ways under it: %s" % text)
+	assert_eq(EntryReadout.line_text(water[2]), Templates.say("map.ground_cost", {"n": BattleMap.WADE, "ways": "Tracked, Walker, Wheeled, " + packs}), "the ground ways and the packs wade it at its cost: %s" % text)
 	var mountain := BattleScreen.ground_lines(BattleMap.Terrain.MOUNTAIN, "towers")
 	assert_eq(str(mountain[0]["text"]), "TOWERS", "a wall is named by what it is (Ryan, 29 October)")
 	assert_eq(str(BattleScreen.ground_lines(BattleMap.Terrain.MOUNTAIN)[0]["text"]), "CRAGS", "rock spikes when the map gives no look")
-	assert_eq(EntryReadout.line_text(mountain[1]), Templates.say("map.ground_cross", {"ways": "Flyer, " + winged}), "a wall is the flyer's and a winged pack's")
+	assert_eq(EntryReadout.line_text(mountain[1]), Templates.say("map.ground_cost", {"n": BattleMap.STEP, "ways": "Flyer, " + winged}), "a wall is the flyer's and a winged pack's")
 	assert_eq(EntryReadout.line_text(mountain[2]), Templates.say("map.ground_wall", {"ways": "Tracked, Walker, Wheeled, Hover, " + packs}), "and a wall to the rest, the packs among them")
 	assert_eq(mountain.size(), 3, "and nothing more")
 	var rough := BattleScreen.ground_lines(BattleMap.Terrain.ROUGH)
-	assert_eq(EntryReadout.line_text(rough[1]), Templates.say("map.ground_cross", {"ways": Templates.say("map.every_frame") + ", " + packs}), "rough is ground to every Frame and every pack")
+	assert_eq(EntryReadout.line_text(rough[1]), Templates.say("map.ground_cost", {"n": BattleMap.STEP, "ways": Templates.say("map.every_frame") + ", " + packs}), "rough is ground to every Frame and every pack")
 	assert_eq(rough.size(), 2, "no winged line where a winged pack crosses as the rest do")
 	s.free()
 

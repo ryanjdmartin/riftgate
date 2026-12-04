@@ -499,9 +499,14 @@ compact line only where no component makes the entry. Capitals follow rules 15 a
 
 The map's info panel is a technical readout, a label and its value (his, the same day: "that's
 often weird prose too, when it should be closer to a technical readout"), the label in bold: a
-pack's threat level, its target and the time to it, the boss's seal, a cache's numbers, and the
-ground's crossings a line each, the Frames' ways and the packs together ("Just unify into one for
-both packs and frames").
-- "Rating 3" → "Threat Level: 3"; "Arrives: 3 turns" → "Estimated time to target: 3 turns"; "Contact: This Turn" → "Contact: Imminent"
+pack's move, what it strikes the wall for, its target and the time to it (his of 4 December: "NAME
+. threat_pips / move: 2 / Wall damage: 15 / Target: Wall / Estimated time to target: 3 turns"; its
+threat is the pips beside its name and its members its formation's picture, so no line says
+either), the boss's seal, a cache's numbers, and the ground's crossings a line each by what a hex
+costs, in standard words (4 December: "The whole cross/wade/wall in the info panel is silly. That
+can be cleaned up and simplified with more standard words"), the Frames' ways and the packs
+together ("Just unify into one for both packs and frames").
+- "Threat Level: 3" → the pips beside the name; "Goblin · Mandragora · Move 2" → "Move: 2"; "Target: Gate · Attack 15" → "Wall damage: 15" and "Target: Wall"
+- "Arrives: 3 turns" → "Estimated time to target: 3 turns"; "Contact: This Turn" → "Contact: Imminent"
 - "Sealed: Until the Rupture" → "Rupture required to break seal"; "Blueprint: 25% (one the run lacks)" → "Blueprint: 25%"
-- "Packs: Wade (2 Move a hex). Winged: Cross" → "Wade: Tracked, Walker, Wheeled, Packs (2 Move a hex)" and "Cross: Hover, Flyer, Winged packs"
+- "Cross: Hover, Flyer, Winged packs" → "Move cost 1: Hover, Flyer, Winged packs"; "Wade: Tracked, Walker, Wheeled, Packs (2 Move per hex)" → "Move cost 2: Tracked, Walker, Wheeled, Packs"; "Wall: Tracked, Walker, Wheeled, Hover, Packs" → "Impassable: Tracked, Walker, Wheeled, Hover, Packs"

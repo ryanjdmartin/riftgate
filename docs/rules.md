@@ -2083,15 +2083,18 @@ a stat.
   breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
 - **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
-  it in the strip under the map, a small picture of the hex at its title (its ground in the
-  map's colour, what stands on it over it, a wreck's picture dimmed, a cache's chest), as the fight's holds read: a machine's hull as a gauge (its
+  it in the strip under the map, as the fight's holds read, with a picture at its right and the
+  lines beside it narrowed to clear it: the hex it is about (its ground in the map's colour, what
+  stands on it over it at its own size, a wreck's picture dimmed, a cache's chest), or a pack's
+  formation in the map's tokens, the back rank over the front. A machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
-  threat rating first ("A fight for three"), then its members (each foe type and its count),
-  move, what it is doing, and when its whole way gets there as the field stands
-  (at the wall, or catching what it comes for, this turn or in so many), and SEALED on the boss
-  while its seal holds; the ground by
-  its name (a wall by what it is): who crosses it, who wades it and who cannot, and whether
-  packs enter it; a wreck by the machine it was, and that it holds the hex. A refused order
+  threat rating as its pips beside its name, then its move, what it strikes the wall for and the
+  wall as its target (a hunter: the machine it comes for, unless it has none and walks for the
+  wall), and when its whole way gets there as the field stands (at the wall, or catching what it
+  comes for, this turn or in so many); the boss's name with its pips, its size, and its seal while
+  it holds; the ground by its name (a wall by what it is): what a hex of it costs each way of
+  moving and the packs, a line a cost, and who cannot enter it; a wreck by the machine it was,
+  and that it holds the hex. A refused order
   says what stopped it as a flash over the pack tapped: red words in a red outline with no
   fill, briefly, then gone; the readout shows information and never a refusal.
 - **Orders**: ENGAGE opens one fight at a time: the first order's pack and every machine ordered

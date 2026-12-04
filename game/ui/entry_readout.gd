@@ -605,18 +605,58 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 	return Palette.GAIN if bool(p.get("gain", false)) else Palette.LOSS
 
 
-## Fill the readout from `list` (lines_for) at `width`, its height the text's. Each line's parts
-## flow as one paragraph, word by word, wrapping at the width: laid out here, now, so the panel
-## opens at its size the first time.
-## The hex a title stands for, drawn small at the title's right (Ryan, 2 December: "could we put an
-## image of the selected hex, small, an approximation or generic representation even, in the info
-## panel?"): a line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's
-## picture or null, "dim": true for a wreck, "chest": a cache's tier or 0}, built by the screen
-## (BattleScreen.hex_picture). Drawn as the map draws the hex: its ground, an edge in the HUD's
-## light, the occupant over it.
-const HEX_SWATCH := 44.0
-var _hexes: Array = []   # {"rect": Rect2, "hex": the line's hex}
+## The picture a title stands for, at the readout's top right, the lines beside it narrowed to
+## clear it: the hex the readout is about (Ryan, 2 December: "could we put an image of the selected
+## hex, small, an approximation or generic representation even, in the info panel?"; 4 December:
+## "The hex preview in the info panel can be much bigger") or a pack's formation (4 December: "to
+## the right, we can show a preview of the formation, using the map sprites"). A line's `hex` is
+## {"ground": the hex's ground colour, "picture": its occupant's picture or null, "dim": true for a
+## wreck, "chest": a cache's tier or 0}, built by the screen (BattleScreen.hex_picture), drawn as
+## the map draws the hex: its ground, an edge in the HUD's light, the occupant over it at its own
+## size. A line's `formation` is a pack's eight cells (FormationBox.cells_of), drawn as the
+## formation box draws them, the back rank over the front, each foe its map token on a plate at
+## three times its pixels and an empty cell dashed. A title's `pips` are the pack's threat, bare
+## after its name as the map wears them (Hud.threat_pips).
+const HEX_SWATCH := 148.0
+const PIC_GAP := 16.0        # between the lines and the picture beside them
+const FORM_CELL := 56.0      # a formation cell: a 16-pixel token at three times, on its plate
+const FORM_GAP := 6.0
+const FORM_RANK_GAP := 10.0
+const TITLE_PIP_R := 8.0     # a pip beside a pack's name, its half height
+var _pictures: Array = []   # {"rect": Rect2, "hex": the line's hex or {}, "formation": its cells or []}
+var _pics: _Pictures = null
 
+
+## The pictures, drawn on a child pinned to nearest so a map token keeps its pixels where the
+## words beside it are sampled linear (BattleScreen: the map and every sprite pin nearest on
+## themselves).
+class _Pictures extends Control:
+	var list: Array = []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func _draw() -> void:
+		for p in list:
+			if not (p["formation"] as Array).is_empty():
+				EntryReadout.draw_formation(self, p["rect"], p["formation"])
+			else:
+				EntryReadout.draw_hex(self, p["rect"], p["hex"])
+
+
+## The size of the picture a line carries, or none.
+static func picture_size(l: Dictionary) -> Vector2:
+	if not (l.get("formation", []) as Array).is_empty():
+		return Vector2(4.0 * FORM_CELL + 3.0 * FORM_GAP, 2.0 * FORM_CELL + FORM_RANK_GAP)
+	if l.has("hex"):
+		return Vector2(HEX_SWATCH, HEX_SWATCH)
+	return Vector2.ZERO
+
+
+## Fill the readout from `list` (lines_for) at `width`, its height the text's or its picture's.
+## Each line's parts flow as one paragraph, word by word, wrapping at the width, narrower beside
+## a picture: laid out here, now, so the panel opens at its size the first time.
 func set_lines(list: Array, width: float = WIDTH) -> void:
 	lines = list
 	_words.clear()
@@ -624,7 +664,9 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	_chips.clear()
 	_hits.clear()
 	_blocks.clear()
-	_hexes.clear()
+	_pictures.clear()
+	var pic_foot := 0.0   # the picture's foot: a line starting above it flows beside it
+	var pic_room := 0.0   # what the picture takes of the width, its gap included
 	# The marks' column (mark()): as wide as the most marks an effect or rule line carries, shared
 	# by every one of them so their words start together; a marked line of another kind (a state,
 	# a move's name) takes its own.
@@ -646,16 +688,19 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				y += BREATH
 			else:
 				y += LEADING
-		var row_top := y
-		if l.has("hex"):
-			_hexes.append({"rect": Rect2(Vector2(width - HEX_SWATCH, y), Vector2(HEX_SWATCH, HEX_SWATCH)), "hex": l["hex"]})
+		var pic := picture_size(l)
+		if pic != Vector2.ZERO:
+			_pictures.append({"rect": Rect2(Vector2(width - pic.x, y), pic), "hex": l.get("hex", {}), "formation": l.get("formation", [])})
+			pic_foot = y + pic.y
+			pic_room = pic.x + PIC_GAP
+		var room := width - pic_room if y < pic_foot else width
 		match style:
 			"bar":
 				y = _bar(l, y)
 			"chip":
 				# The chip's box at the line's head, its text wrapping beside it.
 				_chips.append({"rect": Rect2(Vector2(0.0, y), Vector2(CHIP, CHIP)), "glyph": str(l.get("glyph", "")), "colour": l.get("colour", Palette.HUD), "box": true})
-				y = maxf(_flow(_spans(l), width, y + 1.0, CHIP_INDENT), y + CHIP)
+				y = maxf(_flow(_spans(l), room, y + 1.0, CHIP_INDENT), y + CHIP)
 			_:
 				var marks: Array = l.get("marks", [])
 				var n := column if MARKED.has(style) else marks.size()
@@ -663,10 +708,10 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 					# A grant's line: in from the line above, its bar joined to the one before it.
 					var joined := i > 0 and bool(list[i - 1].get("block", false))
 					var top := (y - LEADING) if joined else (y + 2.0)
-					y = _flow(_spans(l), width, y, BLOCK_INDENT)
+					y = _flow(_spans(l), room, y, BLOCK_INDENT)
 					_blocks.append(Rect2(Vector2(BLOCK_BAR_X, top), Vector2(BLOCK_BAR_W, maxf(2.0, y - top))))
 				elif n == 0:
-					y = _flow(_spans(l), width, y)
+					y = _flow(_spans(l), room, y)
 				else:
 					# Each mark in its box at the head; a field's chip (a foe's intent, riders and
 					# all) at its own size, the words beside it centred on it.
@@ -683,12 +728,18 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 						tall = maxf(tall, sz.y)
 					var own := x - MARK_GAP + (CHIP_INDENT - CHIP)   # past a wider mark (a passive box holding a number)
 					var indent := maxf(mark_indent(n), own) if MARKED.has(style) else own
-					var bottom := _flow(_spans(l), width, y + 1.0 + (tall - CHIP) * 0.5, indent)
+					var bottom := _flow(_spans(l), room, y + 1.0 + (tall - CHIP) * 0.5, indent)
 					y = maxf(bottom, y + tall) if not marks.is_empty() else bottom
-		if l.has("hex"):
-			y = maxf(y, row_top + HEX_SWATCH)
+	y = maxf(y, pic_foot)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
+	if not _pictures.is_empty() and _pics == null:
+		_pics = _Pictures.new()
+		add_child(_pics)
+	if _pics != null:
+		_pics.list = _pictures
+		_pics.size = size
+		_pics.queue_redraw()
 	queue_redraw()
 
 
@@ -702,6 +753,12 @@ static func _spans(l: Dictionary) -> Array:
 			var head := [_span(str(l.get("place", "")), Hud.quote(), 19, Palette.MUTED), _span(text, Hud.display_bold(), 21, Palette.INK, 6.0)]
 			if not str(l.get("type", "")).is_empty():
 				head.append(_span(str(l["type"]), Hud.display(), 17, Palette.INK, 10.0))   # what kind of piece it is on this machine
+			if int(l.get("pips", 0)) > 0:
+				# A pack's threat, bare after its name as the map wears it (Ryan, 4 December: "NAME . threat_pips").
+				head.append(_span("·", Hud.display(), 17, Palette.MUTED, 8.0))
+				var pips := _span("", Hud.display_bold(), 21, Palette.ENEMY, 0.0)
+				pips["pips"] = int(l["pips"])
+				head.append(pips)
 			return head
 		"state":
 			return _marked([_span(text, Hud.display_bold(), 18, Palette.INK)])
@@ -896,6 +953,19 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 		var font: Font = sp["font"]
 		var px: int = sp["px"]
 		var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if int(sp.get("pips", 0)) > 0:
+			# The pips are one word as wide as their row.
+			var pw := Hud.threat_pips(null, Vector2.ZERO, int(sp["pips"]), TITLE_PIP_R, Color.BLACK, Settings.pip_shape()).size.x
+			var gap := 0.0 if row.is_empty() else space + float(sp["pad"])
+			if not row.is_empty() and x + gap + pw > width:
+				y = _commit(row, y) + LEADING
+				row = []
+				x = indent
+				gap = 0.0
+			row.append({"text": "", "font": font, "px": px, "ink": sp["ink"], "x": x + gap, "w": pw, "arrow": 0,
+				"icon": 0.0, "glyph": "", "glyph_ink": sp["ink"], "terms": [], "pips": int(sp["pips"])})
+			x += gap + pw
+			continue
 		var words: PackedStringArray = [str(sp["text"])] if int(sp["arrow"]) != 0 else str(sp["text"]).split(" ", false)
 		var glyph := str(sp.get("glyph", ""))
 		var terms: Array = sp.get("terms", [])
@@ -954,8 +1024,6 @@ func _commit(row: Array, y: float) -> float:
 func _draw() -> void:
 	for r in _blocks:
 		draw_rect(r, Color(Palette.HUD, 0.85), true)   # a grant's bar, loud enough for a phone
-	for hx in _hexes:
-		_draw_hex(hx["rect"], hx["hex"])
 	for b in _bars:
 		var r: Rect2 = b["rect"]
 		draw_rect(r, Color(Palette.BG, 0.9), true)
@@ -977,6 +1045,9 @@ func _draw() -> void:
 			Glyphs.draw(self, str(c["glyph"]), r.get_center(), r.size.x if aimed else 17.0, c["colour"], 1.4 if aimed else 2.0)
 	for w in _words:
 		var at: Vector2 = w["at"]
+		if int(w.get("pips", 0)) > 0:
+			Hud.threat_pips(self, Vector2(at.x + float(w["w"]), at.y), int(w["pips"]), TITLE_PIP_R, BattleMapView.ENEMY_EDGE, Settings.pip_shape())
+			continue
 		var icon := float(w.get("icon", 0.0))
 		if icon > 0.0:
 			# A term's icon, centred on the text's middle as the arrow is, in its colour.
@@ -988,23 +1059,59 @@ func _draw() -> void:
 			draw_arrow(self, Vector2(at.x + float(w["w"]) - icon - arrow_width(float(w["px"])) + ARROW_GAP, at.y), float(w["px"]), int(w["arrow"]), w["ink"])
 
 
-## The hex swatch: its ground as a hex on a dark plate, edged in the HUD's light; its occupant's
-## picture fitted inside (dimmed for a wreck), or a cache's chest.
-func _draw_hex(r: Rect2, hx: Dictionary) -> void:
+## The hex: its ground as a hex on a dark plate, edged in the HUD's light; its occupant's picture
+## inside at its own size or a whole multiple of it (dimmed for a wreck), or a cache's chest.
+static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 	var c := r.get_center()
-	var pts := Hex.corners(c, r.size.x * 0.48)
-	draw_colored_polygon(Hex.corners(c, r.size.x * 0.5), Color(Palette.BG, 0.95))
-	draw_colored_polygon(pts, hx.get("ground", Palette.BG))
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 1.5)
+	var rad := r.size.y * 0.5
+	var pts := Hex.corners(c, rad - 4.0)
+	ci.draw_colored_polygon(Hex.corners(c, rad), Color(Palette.BG, 0.95))
+	ci.draw_colored_polygon(pts, hx.get("ground", Palette.BG))
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 2.5)
 	var pic: Texture2D = hx.get("picture", null)
 	if pic != null:
-		var inner := r.grow(-8.0)
-		draw_texture_rect(pic, inner, false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
+		var sz := fit(pic.get_size(), r.size.x - 16.0)
+		ci.draw_texture_rect(pic, Rect2((c - sz * 0.5).floor(), sz), false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
 	elif int(hx.get("chest", 0)) > 0:
-		var box := Rect2(c - Vector2(9.0, 5.0), Vector2(18.0, 11.0))
-		draw_rect(box, Color(Palette.BG, 0.9), true)
-		draw_rect(box, Palette.HUD, false, 1.5)
-		draw_line(Vector2(box.position.x, box.position.y + 3.5), Vector2(box.end.x, box.position.y + 3.5), Palette.HUD, 1.5)
+		var box := Rect2(c - Vector2(27.0, 15.0), Vector2(54.0, 33.0))
+		ci.draw_rect(box, Color(Palette.BG, 0.9), true)
+		ci.draw_rect(box, Palette.HUD, false, 3.0)
+		ci.draw_line(Vector2(box.position.x, box.position.y + 10.5), Vector2(box.end.x, box.position.y + 10.5), Palette.HUD, 3.0)
+
+
+## A pack's formation: its eight cells, the back rank's four over the front's (Unit.layout's
+## order, the front's first), each foe its map token on a plate edged in the enemy's violet, an
+## empty cell a dashed one (FormationBox draws the same grid large).
+static func draw_formation(ci: CanvasItem, r: Rect2, cells: Array) -> void:
+	for i in range(8):
+		var cell := formation_cell(r, i)
+		var fid := str(cells[i]) if i < cells.size() and cells[i] != null else ""
+		if fid.is_empty():
+			UnitView.dashed_rect(ci, cell.grow(-5.0), Color(Palette.HUD, 0.3), 1.5)
+			continue
+		Hud.box(ci, cell, 5.0, Color(Palette.PANEL_RAISED, 0.95), Color(Palette.ENEMY, 0.9), 2.0)
+		var tex := Sprites.map_foe(fid)
+		if tex == null:
+			tex = Sprites.combat_foe(fid)
+		if tex == null:
+			continue
+		var sz := fit(tex.get_size(), cell.size.x - 6.0)
+		ci.draw_texture_rect(tex, Rect2((cell.get_center() - sz * 0.5).floor(), sz), false)
+
+
+## A formation's cell `i` inside the picture `r`: the front rank's four (0 to 3) under the back's.
+static func formation_cell(r: Rect2, i: int) -> Rect2:
+	var col := float(i % 4)
+	var y := r.position.y + (0.0 if i >= 4 else FORM_CELL + FORM_RANK_GAP)
+	return Rect2(Vector2(r.position.x + col * (FORM_CELL + FORM_GAP), y), Vector2(FORM_CELL, FORM_CELL))
+
+
+## A picture of size `ts` fitted to `room`: the largest whole multiple of its pixels that fits, so
+## pixel art keeps its pixels, or scaled down to fit where it is larger than the room.
+static func fit(ts: Vector2, room: float) -> Vector2:
+	var side := maxf(1.0, maxf(ts.x, ts.y))
+	var k := floorf(room / side)
+	return ts * (k if k >= 1.0 else room / side)
 
 
 ## The die's passive box at a line's head: a dashed frame, its mark and its number inside.
