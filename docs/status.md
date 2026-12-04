@@ -52,9 +52,8 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1712 tests, 419,791 checks, green on 4.8-beta4 (4 December, main with every title on a
-  line of its own and the Wild Boar's kit and branches beside the walkers' feet and gaits and the
-  Macaque's step into the dash and out of it). Read the checks' count,
+- Tests: 1712 tests, 419,896 checks, green on 4.8-beta4 (4 December, main and the text pass over
+  every shown text). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in
   every log is the runner's own test, raised on purpose. About four minutes in a cloud session (at
   times past 400 seconds) and ten and a half on the desk, under a 1200-second watchdog; words after
@@ -213,7 +212,12 @@ play line in the to-do's Ryan list.
   reading the campaign's rules (8), the campaign's spellings named (9, in part). Left, each its own
   pass: the 3D map's geometry (4), the four Dijkstras, the tie-break schemes (10, a behaviour
   change), the unused lists and the battle screens' strings as templates.
-- **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled); every word
+- **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
+  written to it, drawn or not (4 December: a pass over all 2168 slots, his passed texts included,
+  none of which needed a change), but the pieces whose rework waits (the Swallowtail's Carry and
+  Muster, the Musk Ox's Ammo, the commander's planned entries); the Text tab's lints, run on every
+  slot, flag only those, the trigger tips' engine ids, two long reference tips and a planned city
+  ability's name. Every word
   the game composes from a piece's numbers is a template (`content/templates.json`, read through
   `sim/templates.gd`) or the vocabulary's (a status's and a reach's name through
   `Effects.status_name` and `Face.reach_word`), the battle log and the map's readout among them.
@@ -222,7 +226,8 @@ play line in the to-do's Ryan list.
   words"). The
   in-game keywords list holds the shared words alone (the vocabulary's `glossary` says why one is
   left out). Codex and flavour are in Ryan's voice; a maker's voice (its `design.voice`) is for
-  its own messages alone. The ledger signs nothing, so every shown text is a session's draft; he
+  its own messages alone. The ledger holds eight texts he passed and none he wrote, so every other
+  shown text is a session's draft; he
   judges the text in play and raises what he finds (1 December: "it doesn't need to be a task").
 - **The hangar page.** `tools/hangar.html` over `tools/hangar_data.py`'s files, a tab a kind:
   Chassis (every machine a card, its sheet with its codex, flavour and brief, and the Briefs list

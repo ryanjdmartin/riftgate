@@ -252,7 +252,7 @@
    "passive": {
     "id": "omni_functional_carriage_racks",
     "name": "Omni-Functional Carriage Racks",
-    "description": "{self} has 2 Carriages (Alpha and Bravo), each containing 4 hardpoints.\nOnly 1 Carriage is active at a time.\nCarriage swaps persist between Skirmishes.",
+    "description": "{self} has 2 Carriages (Alpha and Bravo), each containing 4 hardpoints.\nOnly 1 Carriage is active at a time.\nCarriage swaps persist between skirmishes.",
     "effects": [
      {
       "trigger": "static",
@@ -321,7 +321,7 @@
        ]
       },
       {
-       "description": "{self} gains 1 extra Module Slot.\nTurn Start: Gain 1 Reroll.",
+       "description": "{self} gains 1 extra Module Slot.\nTurn Start: Gain 1 reroll.",
        "effects": [
         {
          "trigger": "static",
@@ -426,7 +426,7 @@
    "passive": {
     "id": "pocket_paradox",
     "name": "Pocket Paradox",
-    "description": "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox.",
+    "description": "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed: That Sprite gains 1 Paradox.",
     "effects": [
      {
       "trigger": "on_foe_status",
@@ -471,7 +471,7 @@
    "passive": {
     "id": "lockdown",
     "name": "Lockdown",
-    "description": "Equipment Gains:\n  Resolve: If the target is {self}, gain Sealed.\nWhile Sealed, Cryo Flinger gains Spread.\n{self}'s Weapons deal +1 damage to a Sprite carrying Cryo.",
+    "description": "Equipment Gains:\n  Resolve: If the target is {self}, gain Sealed.\nDuring Sealed, Cryo Flinger gains Spread.\n{self}'s Weapons deal +1 damage to a Sprite carrying Cryo.",
     "effects": [
      {
       "trigger": "static",
@@ -898,7 +898,7 @@
      },
      "steps": [
       {
-       "description": "When an Inverted Sprite attacks, it loses 2 HP.",
+       "description": "When a Sprite carrying Inverted Polarity attacks: The Sprite loses 2 HP.",
        "effects": [
         {
          "trigger": "static",
@@ -908,7 +908,7 @@
        ]
       },
       {
-       "description": "Inverted Sprites are no longer unaffected by Frames.",
+       "description": "Sprites carrying Inverted Polarity can be targeted, damaged and affected by every Frame, instead of only the Frame that applied it.",
        "effects": [
         {
          "trigger": "static",
@@ -926,7 +926,7 @@
      },
      "steps": [
       {
-       "description": "Reboot: The Enforcer Suppresses its target.",
+       "description": "Reboot: The Enforcer's Sprite gains Suppressed.",
        "effects": [
         {
          "trigger": "static",
@@ -935,7 +935,7 @@
        ]
       },
       {
-       "description": "Round End: The Enforcer hits its target for 2 and applies 1 Exposed.",
+       "description": "Round End: The Enforcer hits its Sprite for 2, then that Sprite gains 1 Exposed.",
        "effects": [
         {
          "trigger": "static",
@@ -1060,7 +1060,7 @@
      },
      "steps": [
       {
-       "description": "The first attack from {self} on a Brittle Sprite each turn is Rapid.",
+       "description": "The first attack from {self} on a Sprite carrying Brittle each turn is Rapid.",
        "effects": [
         {
          "trigger": "static",
@@ -1508,7 +1508,7 @@
    "passive": {
     "id": "exothermic_suite",
     "name": "Exothermic Suite",
-    "description": "Each time {self} applies a status, apply 1 more stack per 5 Heat.",
+    "description": "When {self} applies a status: The unit gains 1 more stack per 5 Heat.",
     "effects": [
      {
       "trigger": "on_stack",
@@ -2046,7 +2046,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape than this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
+       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape from this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
        "effects": [
         {
          "trigger": "static",
@@ -2076,7 +2076,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  If the last used component was a Weapon or Debuff, and had a different name than this component, add its keywords and unique effects to this one.",
+       "description": "Weapons Gain:\n  If the last used component was a Weapon or Debuff, and had a different name from this component, add its keywords and unique effects to this one.",
        "effects": [
         {
          "trigger": "static",
@@ -2166,7 +2166,7 @@
      },
      "steps": [
       {
-       "description": "Weapons and Debuffs Gain:\n  Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate. If Overheated, each Sprite hit gains 3 Ablate instead.",
+       "description": "Weapons and Debuffs Gain:\n  Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate, or 3 Ablate if Overheated.",
        "effects": [
         {
          "trigger": "on_attack",
@@ -2490,7 +2490,7 @@
      },
      "steps": [
       {
-       "description": "{self} also gains Ward. Hardened Light holds up to 4.",
+       "description": "{self} also gains Ward.\nHardened Light holds up to 4 instead of 3.",
        "effects": [
         {
          "trigger": "static",
@@ -2510,7 +2510,7 @@
        ]
       },
       {
-       "description": "Hardlight Pulse gains Spread. {self} gains 1 Hardened Light per Sprite hit, up to 5.",
+       "description": "Hardlight Pulse gains Spread.\n{self} gains 1 Hardened Light per Sprite hit, up to 5.",
        "effects": [
         {
          "trigger": "static",
@@ -2539,7 +2539,7 @@
      },
      "steps": [
       {
-       "description": "Hardlight Pulse gains Chain 2. {self} also gains 1 Charged.",
+       "description": "Hardlight Pulse gains Chain 2.\n{self} also gains 1 Charged.",
        "effects": [
         {
          "trigger": "static",
@@ -2558,7 +2558,7 @@
        ]
       },
       {
-       "description": "Hardlight Pulse gains Chain 3 instead of Chain 2. {self} gains 2 Charged instead of 1.",
+       "description": "Hardlight Pulse gains Chain 3 instead of Chain 2.\n{self} gains 2 Charged instead of 1.",
        "effects": [
         {
          "trigger": "static",

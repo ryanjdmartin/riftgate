@@ -163,7 +163,7 @@
    "stats": {},
    "text": {
     "status": "planned",
-    "description": "Its rolled weapons reach 1 higher.",
+    "description": "{self}'s rolled Weapons reach 1 higher.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -251,7 +251,7 @@
    "stats": {},
    "text": {
     "status": "planned",
-    "description": "Its rolled weapons' lowest roll is 1 higher.",
+    "description": "{self}'s rolled Weapons' lowest roll is 1 higher.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -484,7 +484,7 @@
    "flavour": "",
    "stats": {},
    "text": {
-    "description": "Doubles the number of hits for Weapons and Debuffs. Base Weapon damage is halved (rounded down, minimum 1).",
+    "description": "Doubles the number of hits for Weapons and Debuffs.\nBase Weapon damage is halved (rounded down, minimum 1).",
     "effects": [
      {
       "trigger": "on_attack",

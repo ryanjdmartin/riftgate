@@ -10,7 +10,8 @@ Status: 205 implemented, 5 planned, 0 idea.
 |---|---|---|
 | **Hit for N** | Shield takes it first, then Armour reduces it.
 Barrier, Brittle and hit effects apply. | implemented |
-| **Suffer N damage** | Not a hit. Shield takes it first.
+| **Suffer N damage** | Not a hit.
+Shield takes it first.
 Armour, Barrier, Brittle and hit effects do not apply. | implemented |
 | **Lose N** | Comes straight off the Hull, HP or Shield named.
 Nothing reduces or adds to it. | implemented |
@@ -19,18 +20,70 @@ Nothing reduces or adds to it. | implemented |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Hull** | Damage that gets past shield removes hull. Hull never recovers during a battle. At zero the machine is a wreck to be salvaged after the battle. | implemented |
-| **HP** | A foe's health. What gets past its armour takes HP off, and at zero the foe falls. A machine's health is its hull. | implemented |
-| **Shield** | Enemy damage hits shield before hull. A shield absorbs its number: a blow costs it its damage, and whatever it cannot absorb passes to the hull, armour coming off it there. Nothing mends a shield by itself: a reboot brings it back whole, and a component, a module or a passive may add to one that still stands, up to the chassis maximum. A shield at nothing is Broken, and takes none until its machine reboots. The shield is full as every fight opens, as the heat starts at zero; nothing returns on the map. | implemented |
-| **Heat** | A component that prints heat adds it when spent, and it stays: nothing cools a machine by itself. Heat may pass the chassis maximum, and what stands past it is Overheated: at the end of the Frames' turn, before the Sprites act, it burns hull one for one, every turn it stands there, and the first such turn since the machine's last reboot breaks its shield. A reboot takes the heat to nothing; a vent, a module or a passive that cools takes some off, what stands past the maximum first. A machine the burn wrecks is lost on its own turn. Foes never add heat: a Scorched machine's weapons and equipment aimed at foes run hotter for the turn. | implemented |
-| **Reroll** | Two rerolls per round, each rerolling every unlocked, unspent die. A reroll lands on any other component on the die, never the one showing; a second copy of the same component may come up. Rerolls may be spent before or after attacking, so a low damage roll is information for the rest of the round. Never pooled across rounds, unless a Giant Petrel fights: its Maverick's Playbook banks up to three left unspent as the Frames' turn ends, for the next round. | implemented |
-| **Rift Pressure** | Ticks once per battlefield phase, never inside a fight. It fills at the ramp's beat (3 turns, 2 from Convergence 8), a turn short of its peak as a battle opens, and the beat halves once at the Rupture. When full it resets and peaks: the rift and every tear open before the peak each send 2 packs, a hunting pack comes out of the rift every second peak, and new tears open, each peak's nearer the wall. It never stops: the boss's seal breaking does not quiet it. | implemented |
-| **Rupture meter** | Fills by the menace of the packs you kill, in any fight however it ends, toward the tier's Fractures (three, four or five), each later one costing more. The last, the Rupture, takes the packs the field opens with and the rift's first two peaks send, one lone patrol left over, and 4 more for each elite the tier's Fractures bring. The Rupture breaks the boss's seal, and nothing else does: a cleared field is breathing room until the next peak. | implemented |
-| **Fracture** | A step of the Rupture meter, paid out as a fight ends. At the Fractures the tier names (tier one's first; tier two's first and third; tier three's first, second and fourth) an elite emerges at the rift, the lead domain's elites in turn and never twice in a battle. The last Fracture is the Rupture. | implemented |
-| **Gate Integrity** | Each pusher makes for the stretch of the wall its threat rating sends it to: the ends for 1, the middle for 3, between them for 2. A pusher that ends its walk beside any hex of the gate or the wall strikes the gate's bar every turn: 5 for each Frame it is a fight for, less as it loses Sprites, at least 1. The whole wall is the target, so no line plugs it. Gate integrity persists across battles and is repaired in the meta. | implemented |
-| **Sustained Recoil** | Max 5 stacks. At 5 stacks, the next weapon hit deals double damage. | implemented |
-| **Armour** | A chassis number taken off every blow that reaches the hull, flat, never a percentage: a blow on bare hull and what passes a shield alike. A blow at or under the armour does nothing to the hull. Shield is not armoured: a blow on shield costs the shield its full damage. | implemented |
-| **Ore** | Machine store, the Honey Badger's hopper: every foe its weapons damage puts an Ore in it, up to three, and every raise its upgrades grant adds to that. Its Bullion Fragmenter empties it, a strike for every Ore, and puts none back. Lasts the skirmish; never decays, and no cleanse or Purge touches it. | implemented |
+| **Hull** | Damage past Shield comes off Hull.
+Hull does not recover during a battle.
+At 0 Hull, the Frame is wrecked, to be salvaged after the battle. | implemented |
+| **HP** | A Sprite's health.
+Damage past Armour comes off HP.
+At 0 HP, the Sprite is defeated.
+A Frame's health is its Hull. | implemented |
+| **Shield** | Damage comes off Shield before Hull.
+A hit costs Shield its damage.
+Damage past Shield reaches Hull, and Armour reduces it there.
+Shield does not recover by itself.
+A Reboot restores Shield to max.
+A component, a module or a passive may add Shield while it stands, up to max.
+At 0 Shield, the Frame gains Broken.
+Shield is full as every skirmish starts.
+Nothing restores Shield on the map. | implemented |
+| **Heat** | A component adds its Heat when used.
+Heat does not cool by itself.
+Heat may pass Max Heat.
+What stands past Max Heat is Overheated.
+A Reboot reduces Heat to 0.
+A vent, a module or a passive that cools takes Heat off, what stands past Max Heat first.
+Heat starts every skirmish at 0.
+Sprites add no Heat themselves.
+Scorched adds Heat to the Frame's Weapons and Debuffs. | implemented |
+| **Reroll** | 2 rerolls per round.
+A reroll rolls every unlocked, unused die again.
+A die lands on any other component, never the one showing.
+A second copy of the same component may come up.
+Rerolls may be spent before or after using a component.
+Rerolls left unspent do not carry over to the next round. | implemented |
+| **Rift Pressure** | Rises by 1 each Sprites' turn on the map, never inside a skirmish.
+Fills at the ramp's beat: 3 turns, 2 from Convergence 8.
+A battle opens a turn short of the peak.
+At the Rupture, the beat halves once.
+When full, it resets and peaks.
+At a peak, the rift and every tear open before the peak each send 2 packs.
+Every second peak, a hunting pack comes out of the rift.
+At a peak, new tears open, each peak's nearer the wall.
+It never stops.
+Breaking the boss's seal does not quiet it. | implemented |
+| **Rupture meter** | Fills by the menace of the packs you kill, in any skirmish however it ends, toward the tier's Fractures (3, 4 or 5), each later one costing more.
+The last, the Rupture, takes the packs the field opens with and the rift's first 2 peaks send, 1 lone patrol left over, and 4 more per elite the tier's Fractures bring.
+The Rupture breaks the boss's seal, and nothing else does.
+A cleared field is breathing room until the next peak. | implemented |
+| **Fracture** | A step of the Rupture meter, paid out as a skirmish ends.
+At the Fractures the tier names, an elite emerges at the rift: tier 1's first, tier 2's first and third, tier 3's first, second and fourth.
+The elites are the lead domain's, in turn, never the same one twice in a battle.
+The last Fracture is the Rupture. | implemented |
+| **Gate Integrity** | Each pusher makes for the stretch of the wall its threat level sends it to: the ends for 1, between them for 2, the middle for 3.
+A pusher that ends its walk beside any hex of the gate or the wall hits the gate every turn.
+Each hit is 5 per Frame the pack is a skirmish for, less as it loses Sprites, at least 1.
+The whole wall is the target, so no line of Frames blocks it.
+Gate Integrity persists across battles and is repaired in the campaign. | implemented |
+| **Sustained Recoil** | Maximum 5 stacks.
+At 5 stacks, the next Weapon hit deals double damage. | implemented |
+| **Armour** | Taken off every hit that reaches Hull or HP, flat, never a percentage.
+A hit at or under Armour deals nothing.
+Armour does not reduce a hit on Shield: Shield loses the hit's full damage. | implemented |
+| **Ore** | A store on {self}, up to 3, more as its upgrades raise that.
+Gained per Sprite {self}'s Weapons damage.
+The Bullion Fragmenter uses it all, 1 hit per Ore, and gains none back.
+Lasts the skirmish, never reduced.
+No Cleanse or Purge removes it. | implemented |
 | **Muster** | Machine store, the Swallowtail's: a charge its Integrated components spend for their charged forms. Every die that rolls fills it a sliver, about thirty rolls a charge, and a kill by its own guns five rolls' worth; stored up to its cap. Starts each fight empty and never decays; a store, so no Purge touches it. With a charge up, its Integrated components go out charged unasked, unless the charged form has nowhere to land; then the plain form goes out and the charge waits. | implemented |
 | **Ammo** | The Musk Ox's magazine, a row of cells under its heat bar, a cell an ammo. Its weapons spend ammo instead of heating it: 1 for every 2 heat a gun would make, rounded up, at least 1, the price printed where the gun's heat would be; a foe's Scorched still heats them. The magazine holds 10, opens each fight at 3 and gains 1 at the start of every round after the first; a vent the Musk Ox spends on itself adds 3, a shield 2, a component that is both 3, once. With too little left, a gun cannot be spent (DRY). | implemented |
 | **Momentum** | Maximum 10.
@@ -44,19 +97,32 @@ Consumed by Palladium Hammers, every Charge at once. | implemented |
 
 | Term | Codex | Status |
 |---|---|---|
-| **Component** | A piece of kit on a machine, shown on its die. There is no generic kit: everything on a die is a component or an empty hardpoint. Each round the die is rolled and the component that comes up is what the machine can do. | implemented |
-| **Hardpoint** | A free slot on the chassis. Any component fits any hardpoint. On the model a hardpoint is a socket where the component mounts. | implemented |
-| **Integrated component** | A component built into the chassis. Always on the die and uses no hardpoint. Cannot be removed, sold or built. No other Frame carries it. | implemented |
-| **Empty hardpoint** | A hardpoint with nothing in it comes up blank on the die and does nothing. Nothing fills it for you. | implemented |
-| **Module** | Kit inside the machine, not on its die: a few numbers up or down, and at most one rule of its own. A chassis has its module slots (two), and a module is never spent: it is always working. | implemented |
+| **Component** | A piece of kit on a Frame, shown on its die.
+Everything on a die is a component or an empty hardpoint.
+Each round the die rolls, and the component that comes up is what the Frame can use. | implemented |
+| **Hardpoint** | A free slot on the chassis.
+Any component fits any hardpoint.
+On the model a hardpoint is a socket where the component mounts. | implemented |
+| **Integrated component** | A component built into the chassis.
+Always on the die.
+Uses no hardpoint.
+Cannot be removed, sold or built.
+No other Frame carries it. | implemented |
+| **Empty hardpoint** | A hardpoint with nothing in it comes up blank on the die and does nothing.
+Nothing fills it for you. | implemented |
+| **Module** | Kit inside a Frame, not on its die: a few numbers up or down, and at most one rule of its own.
+A chassis has 2 module slots.
+A module needs no use: it is always working. | implemented |
 
 ## Component Kind
 
 | Term | Codex | Status |
 |---|---|---|
-| **Weapon** | A component that deals damage. Used on a Sprite within reach: deals its damage, then its keywords apply. | implemented |
-| **Equipment** | A component that deals no damage: a buff used on a Frame, or a debuff used on a Sprite within reach. | implemented |
-| **Buff component** | Equipment used on a Frame. Applies the status and stacks shown on the die. | implemented |
+| **Weapon** | A component that deals damage.
+Used on a Sprite within reach: deals its damage, then its keywords apply. | implemented |
+| **Equipment** | A component that deals no damage: a Buff used on a Frame, or a Debuff used on a Sprite within reach. | implemented |
+| **Buff component** | Equipment used on a Frame.
+The target gains the status and stacks shown on the die. | implemented |
 
 ## Component Property
 
@@ -65,13 +131,16 @@ Consumed by Palladium Hammers, every Charge at once. | implemented |
 | **Volatile** | Commit: Lose {N} Hull. | implemented |
 | **Shield cost** | Commit: Lose {N} Shield.
 Cannot be used without enough Shield. | implemented, out of the keywords list |
-| **Targets** | Which Frames a component can be used on, shown as three hexes under its mark: the middle is {self}, the sides are the other Frames. A filled hex can be chosen. | implemented |
+| **Targets** | Which Frames a component can be used on.
+Shown as 3 hexes under its mark: the middle is {self}, the sides the other Frames.
+A filled hex can be chosen. | implemented |
 | **Cooldown** | Resolve: The used component goes dark for the rest of the round and the next {N} rounds. | implemented |
 | **Grants a reroll** | Resolve: Gain {N} rerolls. | implemented |
 | **Fixed** | Only the specified component may be used. | implemented |
 | **Gated** | The keyword applies only to Sprites that meet its condition at Commit. | implemented |
 | **Ignores Armour** | Armour does not reduce the damage. | implemented |
-| **Strikes** | Hits per use. Each hit deals full damage and is reduced by Armour separately. | implemented |
+| **Strikes** | Hits per use.
+Each hit deals full damage and is reduced by Armour separately. | implemented |
 
 ## Reach
 
@@ -79,7 +148,8 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 |---|---|---|
 | **Direct** | Targets front-rank Sprites, back-rank Sprites with nothing in front, and Exposed Sprites. | implemented |
 | **Indirect** | Targets any Sprite. | implemented |
-| **Every Sprite** | Hits every Sprite for full damage. No hit is Targeted. | implemented |
+| **Every Sprite** | Hits every Sprite for full damage.
+No hit is Targeted. | implemented |
 | **Every Frame** | Applies to every Frame, including {self}. | implemented, out of the keywords list |
 | **Every Other Frame** | Applies to every Frame except {self}. | implemented |
 
@@ -101,8 +171,10 @@ Cannot be used without enough Shield. | implemented, out of the keywords list |
 | **Aftershock** | Resolve: Each Sprite hit gains {N} Aftershock per hit. | implemented, listed with Aftershock |
 | **Volatile Gas** | Resolve: Each Sprite hit gains {N} Volatile Gas per hit. | implemented, out of the keywords list |
 | **Chain** | Resolve: All Sprites with Shocked lose {N} HP. | implemented |
-| **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component. The Rapid component goes dark for the rest of the round. | implemented |
-| **Instant** | Resolve: Reroll the die for free. May land on the Instant component again. | implemented |
+| **Rapid** | Resolve: Reroll the die for free, never onto the Rapid component.
+Then, the Rapid component goes dark for the rest of the round. | implemented |
+| **Instant** | Resolve: Reroll the die for free.
+The die may land on the Instant component again. | implemented |
 | **Jammed** | Resolve: The component shown by each Frame hit gains Jammed. | implemented, listed with Jammed |
 | **Destroy** | After Hit: If Hull damage was dealt, destroy the component the target's die shows. | implemented, out of the keywords list |
 | **Corrupted** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
@@ -133,7 +205,7 @@ Turn End: Remove all Aftershock. | implemented |
 | **Volatile Gas** | Round End: Transform into another random Debuff. | implemented, out of the keywords list |
 | **Exposed** | All Armour is negated.
 Exposed Sprites can be targeted regardless of reach.
-Sprites are forced to target an Exposed Frame at round start.
+Round Start: Sprites are forced to target an Exposed Frame.
 Turn Start: Reduce stacks by 1. | implemented |
 | **Empowered** | Attacks Gain:
   Hit: +1 damage dealt per stack ({N}).
@@ -163,12 +235,13 @@ Round End: Remove Phased. | implemented |
 | **Phasing** | Round End: Gain Phased. | implemented, out of the keywords list |
 | **Ablate** | Turn End: Suffer 1 damage per stack ({N}), then reduce stacks by 1. | implemented |
 | **Suppressed** | Cannot act.
-Turn End: Remove Suppressed. Gain Numbed equal to stun resist: 1, 2 if Massive, 3 if elite, hero or boss. | implemented |
+Turn End: Gain 1 Numbed, 2 if Massive, 3 if elite, hero or boss, then remove Suppressed. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented, out of the keywords list |
 | **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented, out of the keywords list |
 | **Caustic Coating** | Weapons Gain:
-  Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage. | implemented, out of the keywords list |
+  Hit: Ignore 1 Armour per stack ({N}).
+  Then, if no Armour remains, +2 damage. | implemented, out of the keywords list |
 | **Spun Up** | Weapons Gain:
   Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented, out of the keywords list |
 | **Ricochet** | Weapons Gain:
@@ -197,7 +270,9 @@ Turn Start: Remove Buckler Up. | implemented, out of the keywords list |
 Round End: Remove Essence Flare. | implemented, out of the keywords list |
 | **Brittle** | When Hit: +1 damage received per stack ({N}).
 Turn Start: Reduce stacks by half, rounded down. | implemented |
-| **Destroyed component** | The destroyed component is blank for the rest of the battle. Passive bonuses still apply. Passive abilities do not. | implemented, out of the keywords list |
+| **Destroyed component** | The destroyed component comes up blank for the rest of the battle.
+Stat bonuses from the component still apply.
+Other effects of the component do not. | implemented, out of the keywords list |
 | **Mine** | Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
 When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented, out of the keywords list |
 | **Rage** | When gained: Cleanse self.
@@ -210,13 +285,16 @@ At 0 Heat: Reboot immediately, then remove Rage. | implemented, out of the keywo
   Commit: +1 Heat per stack ({N}).
 Turn End: Remove all Scorched. | implemented |
 | **Overheated** | Stacks equal Heat above Max Heat.
-Turn End: Lose 1 Hull per stack ({N}). The first time since the last Reboot, reduce Shield to 0.
+Turn End: Lose 1 Hull per stack ({N}).
+Turn End: The first time since the last Reboot, reduce Shield to 0.
 Reboot: Remove all Overheated.
 Cannot be cleansed. | implemented |
-| **Broken** | Applied when Shield reaches 0. Shield cannot be gained.
-Broken is removed when a Reboot restores Shield.
+| **Broken** | Gained when Shield reaches 0.
+Shield cannot be gained.
+When a Reboot restores Shield: Remove Broken.
 Cannot be cleansed. | implemented |
-| **Rebooting** | Applied by dragging the die of a Frame that has used nothing this turn onto REBOOT. Shield and Heat drop to 0 at once.
+| **Rebooting** | Gained by dragging the die of a Frame that has used nothing this turn onto REBOOT.
+When gained: Reduce Shield and Heat to 0.
 Turn Start: Restore Shield to max and remove Broken, then remove Rebooting. | implemented |
 | **Enraged** | Attacks Gain:
   Hit: +1 damage dealt per stack ({N}).
@@ -228,12 +306,15 @@ Gain Suppressed upon losing 25% Max HP since the start of the effect.
 Suppressed: Remove all Golden.
 Turn End: Reduce stacks by 1. | implemented, out of the keywords list |
 | **Undying** | When defeated: Return with full HP, acting from next round, then remove Undying. | implemented, out of the keywords list |
-| **Aloft** | Cannot be targeted or hit. Other statuses still count down.
+| **Aloft** | Cannot be targeted or hit.
+Other statuses still count down.
 Attacks Gain:
   After Hit: Remove Aloft. | implemented, out of the keywords list |
 | **Appropriated** | Borrowed Blade hits for 1 damage per stack ({N}), then remove all Appropriated. | implemented, out of the keywords list |
-| **Swallowed** | Cannot act. All ongoing effects are paused.
-Immune to all damage. Cannot be targeted or hit by anything.
+| **Swallowed** | Cannot act.
+All ongoing effects are paused.
+Immune to all damage.
+Cannot be targeted or hit by anything.
 Round End: Reduce stacks by 1.
 Remove all Swallowed upon {caster} losing 25% Max HP since the start of the effect.
 Cannot be cleansed. | implemented, out of the keywords list |
@@ -243,12 +324,15 @@ At 0 stacks: Take a hit for 18 damage. | implemented, out of the keywords list |
 At 0 stacks: Take a hit for 12 damage. | implemented, out of the keywords list |
 | **Approach** | All Moves Gain:
   Resolve: Reduce stacks by 1.
-At 0 stacks: Chef's Knife unlocks. No other move is used after. | implemented, out of the keywords list |
+At 0 stacks: Chef's Knife unlocks.
+No other move is used once Chef's Knife unlocks. | implemented, out of the keywords list |
 | **Guarded** | Immune to all damage while every part stands. | implemented, out of the keywords list |
-| **Ability** | A unit's own rule. Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented, out of the keywords list |
+| **Ability** | A unit's own rule.
+Not a Buff or Debuff, so no Purge or Cleanse removes it. | implemented, out of the keywords list |
 | **Barrier** | When Hit: If the hit would deal damage, negate the damage, then remove Barrier.
 Turn Start: Remove Barrier. | implemented |
-| **Ward** | Blocks every Debuff and Purge from the other side. Damage still applies.
+| **Ward** | Blocks every Debuff and Purge from the other side.
+Damage still applies.
 Turn Start: Remove Ward. | implemented |
 | **Charged** | Weapons Gain:
   Shocked.
@@ -259,17 +343,27 @@ Turn Start: Remove Ward. | implemented |
 | **Regenerating** | Turn End: Gain 1 Shield per stack ({N}) on a Frame, or 1 HP per stack on a Sprite, then reduce stacks by 1. | implemented, out of the keywords list |
 | **Burrowed** | +1 Armour.
 Fixed: Inertia Drill
-Turn Start: Remove Broken, Overheated, Jammed and Corrupted. Gain 3 Shield and 5 Momentum, and lose 6 Heat.
+Turn Start: Remove Broken, Overheated, Jammed and Corrupted.
+Then, gain 3 Shield and 5 Momentum.
+Then, lose 6 Heat.
 Inertia Drill Gains:
   Resolve: Remove Burrowed. | implemented, out of the keywords list |
-| **Applied Momentum** | Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
+| **Applied Momentum** | Turn Start: Gain 1 Brittle and Pinned.
+Then, take a hit for 1 damage.
+Then, drain 5 Momentum from the Mole.
+Then, if the Mole has 0 Momentum, Applied Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords list |
-| **Frozen Momentum** | Turn Start: Gain 2 Brittle, 1 Cryo, Pinned, and Frozen. Then, take a hit for 1 damage and drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
+| **Frozen Momentum** | Turn Start: Gain 2 Brittle, 1 Cryo, Pinned and Frozen.
+Then, take a hit for 1 damage.
+Then, drain 5 Momentum from the Mole.
+Then, if the Mole has 0 Momentum, Frozen Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords list |
-| **Heated Momentum** | Turn Start: Gain 1 Brittle, 2 Ablate, Pinned, and Seared. Then, drain 5 Momentum from the Mole. If 0 Momentum, removed and returned to the Mole.
+| **Heated Momentum** | Turn Start: Gain 1 Brittle, 2 Ablate, Pinned and Seared.
+Then, drain 5 Momentum from the Mole.
+Then, if the Mole has 0 Momentum, Heated Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords list |
-| **Frozen** | Hit By Weapon: If Cryo would be removed, prevent it, then remove Frozen. Reduce Numbed by 1. | implemented, out of the keywords list |
-| **Drill Out** | Drill Out is removed when Applied Momentum returns to the Mole.
+| **Frozen** | Hit By Weapon: If Cryo would be removed, prevent it and reduce Numbed by 1, then remove Frozen. | implemented, out of the keywords list |
+| **Drill Out** | When Applied Momentum returns to the Mole: Remove Drill Out.
 Burrowed: Remove Drill Out. | implemented, out of the keywords list |
 | **Sonic Needle** | Conducts Chain.
 At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | implemented, out of the keywords list |
@@ -285,86 +379,204 @@ Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phas
 
 | Term | Codex | Status |
 |---|---|---|
-| **Front rank** | Four slots, one a column. Front-rank foes fill these. Always in Direct reach. | implemented |
-| **Back rank** | Four slots behind the front. Back-rank foes hold these. | implemented |
-| **Massive** | A massive foe fills both slots of a column and counts as front rank. Its column is never exposed while it stands. Some of the rank and file are massive, the treants and the sandworms among them, and some elites and bosses. | implemented |
-| **Strike order** | Foes strike in the order they stand: front rank left to right, then the back rank. Each blow is resolved on its own against the shield standing at that moment, so which foe strikes first decides what a small shield takes. A pack stands as its composition's grid has it; a boss's fight and a final stand heaviest hitters first from the left. | implemented |
+| **Front rank** | 4 slots, 1 per column.
+Front-rank Sprites fill them.
+Always in Direct reach. | implemented |
+| **Back rank** | 4 slots behind the front rank.
+Back-rank Sprites fill them. | implemented |
+| **Massive** | Fills both slots of a column and counts as front rank.
+Always in reach, and nothing stands behind it.
+A hit meets it once, however many of its slots the hit reaches. | implemented |
+| **Strike order** | Sprites attack in the order they stand: the front rank left to right, then the back rank.
+Each hit lands on its own against the Shield standing at that moment, so which Sprite attacks first decides what a small Shield takes.
+A pack stands as its composition's grid has it.
+In a boss's skirmish and a final stand, the heaviest hitters stand first from the left. | implemented |
 
 ## Battlefield
 
 | Term | Codex | Status |
 |---|---|---|
-| **Movespeed** | Move in hexes: how far a machine goes in an action, a step a hex. Water costs a ground machine two; a hovercraft and a flyer cross it at one; walls are the flyer's alone. | implemented |
-| **Walk** | The map shows where every pack will walk on the Sprites' turn, worked out from where your machines' plans end: a pusher toward the gate, a hunter toward its prey. Packs walk through your machines and the wrecks, never ending a walk on one, so nothing you do stops one. | implemented |
-| **Fight** | Tap a pack to attack it. One pack is one fight: nothing joins it, and you commit the machines beside it. Orders onto several packs play one fight at a time, each resolved before the next and fought to its end; a machine that fought, won or lost, is spent until the Frames' next turn. | implemented |
-| **Spent** | A machine that has fought this turn is spent: it cannot move or fight again until the Frames' next turn. A machine whose passive grants a second action has two before it is spent. | implemented |
+| **Movespeed** | Hexes a Frame may move on the Frames' turn, 1 Move per hex.
+Water costs Tracked, Walker and Wheeled Frames 2 Move per hex.
+Hover and Flyer Frames cross water at 1 Move per hex.
+Only a Flyer crosses walls. | implemented |
+| **Walk** | The map shows where every pack will walk on the Sprites' turn, from where your Frames' plans end.
+A pusher walks toward the gate.
+A hunter walks toward its prey.
+Packs walk through Frames and wrecks, so nothing blocks a walk.
+A walk never ends on a Frame or a wreck. | implemented |
+| **Fight** | Tap a pack to attack it.
+One pack is one skirmish.
+No other pack joins it.
+You commit the Frames beside the pack.
+Orders onto several packs play one skirmish at a time, each fought to its end before the next.
+A Frame that fought, won or lost, is Spent until the Frames' next turn. | implemented |
+| **Spent** | A Frame that has fought this turn cannot move or fight again until the Frames' next turn.
+A Frame that may move and act twice is Spent after the second time. | implemented |
 | **Carry** | A machine that carries (the Swallowtail's Muster Deck) lifts the machines on the hexes beside it when it moves: they travel as a ring round it and land as a block, each where it rode from it, keeping whatever move and action they had. It cannot stop where a rider would land on a hex it cannot stand on (NO ROOM). A caught machine does not ride. | implemented |
-| **Caught** | A machine a hunter has caught fights it first on the Frames' turn, before any other fight, and cannot move until then. Others in range may join that fight. It is fought to its end: the hunter falls or the machine is wrecked. | implemented |
-| **Engage range** | A hunter catches what stands beside where its walk ends: the engage range, one hex, the same reach every unit has on the map, so a machine joins a fight on a pack beside it and a hunter catches its prey beside it. No ring is drawn: a hunter wears a chip with the machine it comes for. No pack joins a fight; one pack is one fight. | implemented |
-| **Behaviour** | A pack pushes unless its composition hunts. A pusher walks toward the gate and threatens nothing else. A hunter locks one machine, by its caveat (the nearest, flimsiest, sturdiest or slowest), puts its tag on it and walks toward it; when it ends its walk beside its prey it has caught it, and that fight comes first on the Frames' next turn. A caught machine cannot move until the fight, and is caught again while the hunter lives. A prey that keeps its distance is safe, and so is one no hex beside can be stood on that turn: its prey is the only machine a hunter catches, and nothing stands in for it. | implemented |
-| **Pack** | An enemy hex is a pack: a composition on one hex, its members listed on a hold, wearing its lead's picture, hunting when its composition says so, walking at its slowest member's pace. Its hold says first how many machines it is a fight for, its threat rating; a pusher walks to a segment of the wall of its own. A fight is the one pack you attack. A boss is one unit on one hex. | implemented |
-| **Footprint** | Every unit covers one hex, the boss included: it is occupied, counts for range, and is a tap target. The gate and the rift are wider structures. | implemented |
-| **Structure** | Gate and rift hexes are structures wider than one hex. Nobody stands on them. A pack that ends its walk beside a gate hex or a wall hex strikes the gate. A tear is a mouth, not a structure: its hex can be walked and stood on. | implemented |
-| **Spawn** | At a peak of Rift Pressure the rift sends 2 packs, each to a stretch of the wall of its own, and every tear open before the peak sends 2 to the wall near it. The pack for a stretch is the next of its threat rating the domain has, the lead domain's and the guest's in turn. A spawn lands on the nearest free hex to its mouth with no Frame beside it, the rift's outside its shell on the side they are headed, at the end of the Sprites' turn, so you see it and its walk for a whole turn and nothing lands on top of a detachment. | implemented |
-| **Composition** | What the rift sends and what stands on the field when a battle starts: a patrol (a few foes, a fight for one machine or a pair), a formation (the body's fight), an elite leading its own, or a boss's escort. A composition is one pack on one hex: its members, listed on a hold, unpack into the fight together and come back by member. Each domain writes its compositions by tier, each dealt across a band of the ramp; the ramp sets how many stand at the start, never how thick they are. | implemented |
-| **Patrol** | The small composition: a few foes, a fight for one machine or for a pair, the threat rating its hold shows. Its threat rating says where it makes for: 1 the wall's ends, 2 between the ends and the middle. | implemented |
-| **Formation** | The body's composition: a fight for three machines, the threat rating its hold shows. It makes for the middle of the wall. 1 stands before it at the start (2 from Convergence 3, 3 from 8). A domain's tier writes its formations; the lead's and the guest's come in turn. | implemented |
-| **Tear** | A mouth beside the rift's. At a peak of Rift Pressure the ramp's count of tears (one; two from Convergence 8) open on a row a few past the rift (row 4 at twelve deep), each peak's a row nearer the wall and never beside it, as far from the rift and the other tears as the row allows, and every tear open before the peak sends 2 packs to the wall near it. A tear opens a peak before it first sends, so where the next flood comes from is known an interval ahead. Tears stay open and never close. | implemented |
+| **Caught** | A Frame a hunter has caught fights it first on the Frames' turn, before any other skirmish.
+The caught Frame cannot move until then.
+Other Frames in range may join that skirmish.
+That skirmish is fought to its end: the hunter is defeated or the Frame is wrecked. | implemented |
+| **Engage range** | 1 hex, the same for every unit on the map.
+A Frame joins a skirmish on a pack beside it.
+A hunter catches its prey beside where its walk ends.
+No ring is drawn.
+A hunter wears a chip with the Frame it comes for.
+No pack joins a skirmish.
+One pack is one skirmish. | implemented |
+| **Behaviour** | A pack pushes unless its composition hunts.
+A pusher walks toward the gate and threatens nothing else.
+A hunter locks one Frame by its caveat (the nearest, flimsiest, sturdiest or slowest), tags it and walks toward it.
+A hunter that ends its walk beside its prey has caught it.
+A caught Frame is caught again while the hunter lives.
+A hunter catches only its prey: a prey that keeps its distance is safe, as is one with no hex beside it that can be stood on that turn. | implemented |
+| **Pack** | A composition on one hex, its members listed on its hold, wearing its lead's picture.
+It hunts when its composition says so.
+It walks at its slowest member's pace.
+Its hold opens with its threat level: how many Frames it is a skirmish for.
+A pusher walks to a stretch of the wall of its own.
+A skirmish is the one pack you attack.
+A boss is one unit on one hex. | implemented |
+| **Footprint** | Every unit covers 1 hex, the boss included: it is occupied, counts for range, and is a tap target.
+The gate and the rift are wider Structures. | implemented |
+| **Structure** | The gate and the rift, each wider than 1 hex.
+No unit stands on them.
+A pack that ends its walk beside a gate hex or a wall hex hits the gate.
+A tear is a mouth, not a Structure.
+Its hex can be walked and stood on. | implemented |
+| **Spawn** | At a peak of Rift Pressure, the rift sends 2 packs, each to a stretch of the wall of its own.
+Every tear open before the peak sends 2 packs to the wall near it.
+The pack for a stretch is the domain's next of that threat level, the lead domain's and the guest's in turn.
+A spawn lands at the end of the Sprites' turn, on the nearest free hex to its mouth with no Frame beside it.
+The rift's spawns land outside its shell, on the side they are headed.
+A spawn and its walk show for a whole turn. | implemented |
+| **Composition** | What the rift sends, and what stands on the field when a battle starts.
+A Patrol: a few Sprites, a skirmish for 1 or 2 Frames.
+A Formation: the body's skirmish.
+An elite leading its own, or a boss's escort.
+One pack on one hex.
+Its members, listed on its hold, enter the skirmish together and come back by member.
+Each domain writes its compositions by tier, each dealt across a band of the ramp.
+The ramp sets how many stand at the start, never a pack's size. | implemented |
+| **Patrol** | The small composition: a few Sprites, a skirmish for 1 or 2 Frames.
+Its hold shows its threat level.
+Threat level 1 makes for the wall's ends, 2 for between the ends and the middle. | implemented |
+| **Formation** | The body's composition: a skirmish for 3 Frames.
+Its hold shows its threat level.
+It makes for the middle of the wall.
+1 stands on the field at the start, 2 from Convergence 3, 3 from 8.
+A domain's tier writes its formations.
+The lead domain's and the guest's come in turn. | implemented |
+| **Tear** | A mouth beside the rift's.
+At a peak of Rift Pressure, the ramp's count of tears open: 1, 2 from Convergence 8.
+They open on a row a few past the rift (row 4 at 12 deep), each peak's a row nearer the wall and never beside it.
+Each opens as far from the rift and the other tears as the row allows.
+At a peak, every tear open before it sends 2 packs to the wall near it.
+A tear opens a peak before it first sends, so where the next flood comes from is known an interval ahead.
+Tears never close. | implemented |
 | **Seam** | The flattening's edge: a circle about the rift, four hexes out as a battle opens and half a hex wider every round, stopping at the foot of the wall. It is a picture alone: no rule reads the ground inside it, and a tear opens wherever its own row has room. | implemented |
 
 ## Terrain
 
 | Term | Codex | Status |
 |---|---|---|
-| **Plain** | Open ground. Every machine and pack crosses it. | implemented |
-| **Road** | Open ground, the same as plain: the road is art. Every machine and pack crosses it. | implemented |
-| **Rough** | Forest and scrub. Every machine and pack crosses it. | implemented |
-| **Ruins** | Rubble. Every machine and pack crosses it. | implemented |
-| **Water** | Tracks, walkers and wheels wade it, a hex costing two of their move; hovercraft and flyers cross it at full pace. Packs wade it as the ground machines do; a winged pack crosses it. | implemented |
-| **Crags** | Rock spikes. Impassable, except to flyers and winged packs. | implemented |
-| **Mesas** | Flat-topped rock. Impassable, except to flyers and winged packs. | implemented |
-| **Towers** | Dead skyscrapers. Impassable, except to flyers and winged packs. | implemented |
-| **Cliffs** | A wall of rock. Impassable, except to flyers and winged packs. | implemented |
-| **Chasms** | A sheer drop. Impassable, except to flyers and winged packs. | implemented |
+| **Plain** | Open ground.
+Every Frame and pack crosses it. | implemented |
+| **Road** | Open ground, the same as Plain.
+Every Frame and pack crosses it. | implemented |
+| **Rough** | Forest and scrub.
+Every Frame and pack crosses it. | implemented |
+| **Ruins** | Rubble.
+Every Frame and pack crosses it. | implemented |
+| **Water** | Tracked, Walker and Wheeled Frames wade it, at 2 Move per hex.
+Hover and Flyer Frames cross it at 1 Move per hex.
+Packs wade it, at 2 Move per hex.
+A winged pack crosses it at 1 Move per hex. | implemented |
+| **Crags** | Rock spikes.
+Impassable, except to Flyers and winged packs. | implemented |
+| **Mesas** | Flat-topped rock.
+Impassable, except to Flyers and winged packs. | implemented |
+| **Towers** | Dead skyscrapers.
+Impassable, except to Flyers and winged packs. | implemented |
+| **Cliffs** | A wall of rock.
+Impassable, except to Flyers and winged packs. | implemented |
+| **Chasms** | A sheer drop.
+Impassable, except to Flyers and winged packs. | implemented |
 
 ## Trait
 
 | Term | Codex | Status |
 |---|---|---|
-| **Flyer** | Crosses everything, water and walls included. It flies over machines and packs, and they pass under it, but nothing stops on another's hex. | implemented |
-| **Hover** | Skims water at full pace; walls stop it. | implemented |
-| **Walker** | Legs. Wades water at half pace. | implemented |
-| **Tracked** | Tracks. Wades water at half pace. | implemented |
-| **Wheeled** | Wheels. Wades water at half pace. | implemented |
-| **City defense** | A wall segment's upgrade the foes can strike, the gate's flanking guns first and turrets later. Not on the field yet. | planned |
+| **Flyer** | Crosses everything, water and walls included.
+It flies over Frames and packs, and they pass under it.
+No unit stops on another's hex. | implemented |
+| **Hover** | Skims water at full pace.
+Walls stop it. | implemented |
+| **Walker** | Legs.
+Wades water at half pace. | implemented |
+| **Tracked** | Tracks.
+Wades water at half pace. | implemented |
+| **Wheeled** | Wheels.
+Wades water at half pace. | implemented |
+| **City defence** | A wall segment's upgrade that Sprites can attack: the gate's flanking guns first, turrets later.
+Not on the field yet. | planned |
 
 ## Trigger
 
 | Term | Codex | Status |
 |---|---|---|
-| **On attack** | Passive trigger. Fires on every attack, after its number is read. Effects: multiply or add damage or heat, multiply the printed number alone before any buff (the Kite's double, on an unhurt foe), or set a minimum damage. | implemented |
-| **On struck** | Passive trigger. Fires when a foe's blow lands on this machine, a time a blow, whatever the blow dealt: it gains heat, or lays a status on the striker. A blow that wrecks the machine gains and lays nothing. | implemented |
-| **On shield gain** | Passive trigger. Fires when this machine gains shield from any source, with the amount gained; it may shed heat or grant a status, never raise more shield. | implemented |
-| **On shielding an ally** | Passive trigger. Fires when this machine spends a shield component on an ally, with the shield's size; it may shed the ally's heat or grant the ally a status, never raise more shield. It never fires for a shield on itself. | implemented |
-| **On buffing an ally** | Passive trigger. Fires when this machine spends a piece of equipment on an ally, once for each ally it lands on, whatever the equipment did; it may take some of the ally's heat onto this machine. It never fires for equipment on itself. | implemented |
-| **On heat gain** | Passive trigger. Fires when this machine gains heat, with the amount; it may raise shield or grant a status, never add heat. | implemented |
-| **On skirmish start** | Passive trigger. Fires once as the skirmish begins, before the first roll: a shield, a vent, a status. | implemented |
-| **On foe status** | Passive trigger. Fires when any foe gains a status, whoever applied it: once for each status a spend puts on a foe, however many strikes or stacks (an application, not a stack). Never for Paradox, nor for the Suppressed a Paradox causes, and Numbed is no status. Effects: paradox (the foe gains a stack of Paradox; at the count it is Suppressed and the Paradox clears). | implemented |
-| **On applying stacks** | Passive trigger. Fires when this machine applies stacks of a status to anyone: a foe's Ablate (from an Ablate or from Primed), an ally's or its own buff, its own Empowered from a kill. Effects: add_stacks (so many stacks more, flat or for every so much heat the machine carries). Never for Numbed, which is exempt from every interaction. | implemented |
-| **On hull damage** | Passive trigger. Fires when this machine loses hull: to a blow, a bite or an overheat. | implemented |
-| **On a blow blocked** | Passive trigger. Fires once for every blow of this machine's weapons that a living foe's armour or Barrier takes whole, each foe's of an area and each strike's. | implemented |
-| **Turn Start** | Passive trigger. Fires as this machine's turn starts, after a reboot's recovery and before its die rolls. | implemented |
-| **On a kill** | Passive trigger. Fires once after an attack of this machine's that killed, however many foes fell to it, chains and spills included: a status, a shield (the Kite's, recharged whole) or a vent. | implemented |
-| **At the end of a round it killed in** | Passive trigger. Fires as the round ends, after the enemy's turn, for a machine whose own attack killed in that round: once, however many foes fell and however many attacks felled them (the Ammit's flare). | implemented |
-| **On a foe killed** | Passive trigger. Fires as a death check counts a kill in this machine's fight, whoever or whatever made it, an ally's blow, an Ablate tick and a Mine's blast among them: a status, once for each foe that fell (the Ammit's Essence), or a shield gain like any (the Buzzard's). | implemented |
-| **On damaging a foe** | Passive trigger. Fires after a spend of this machine's weapons that took HP off a foe, however many foes it hurt: a status, a shield or a vent. An effect may fire once a round only (the Skua's stack of Ricochet). | implemented |
-| **On use** | Passive trigger. Fires once after every use of this machine's components, its hits all done (Resolve), whatever the component: a status of its own (the Cassowary's Deadeye II, a Sustained Recoil). A blank entry is no use and fires nothing. | implemented |
-| **Roll** | Passive trigger. Fires each time this machine's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and an ally's piece that rolls it. | implemented |
+| **On attack** | Passive trigger. Fires on every attack, after its number is read.
+Effects: multiply or add damage or Heat, multiply the printed number alone before any Buff (the Kite's double, on a Sprite at Max HP), or set a minimum damage. | implemented |
+| **On struck** | Passive trigger. Fires as a Sprite's hit lands on this Frame, once per hit, whatever the hit dealt.
+Effects: gain Heat, or the attacker gains a status.
+A hit that wrecks this Frame sets off nothing. | implemented |
+| **On shield gain** | Passive trigger. Fires when this Frame gains Shield from any source, with the amount gained.
+Effects: take Heat off or grant a status, never add more Shield. | implemented |
+| **On shielding an ally** | Passive trigger. Fires when this Frame uses a component that gives Shield on another Frame, with the Shield given.
+Effects: take Heat off that Frame or grant it a status, never add more Shield.
+It never fires for Shield this Frame gives itself. | implemented |
+| **On buffing an ally** | Passive trigger. Fires when this Frame uses Equipment on another Frame, once per Frame it lands on, whatever the Equipment did.
+Effects: move some of that Frame's Heat onto this Frame.
+It never fires for Equipment this Frame uses on itself. | implemented |
+| **On heat gain** | Passive trigger. Fires when this Frame gains Heat, with the amount.
+Effects: add Shield or grant a status, never add Heat. | implemented |
+| **On skirmish start** | Passive trigger. Fires once as the skirmish starts, before the first roll.
+Effects: add Shield, take Heat off, or grant a status. | implemented |
+| **On foe status** | Passive trigger. Fires when any Sprite gains a Debuff other than Paradox or Suppressed, whoever laid it: once per Debuff a use lays on a Sprite, however many hits or stacks.
+Numbed is a Buff, so it never fires it.
+Effects: paradox (the Sprite gains 1 Paradox: at the count it gains Suppressed, then its Paradox is removed). | implemented |
+| **On applying stacks** | Passive trigger. Fires when this Frame lays stacks of a status on any unit: a Sprite's Ablate (from Ablate or Primed), a Buff on another Frame or on itself, its own Empowered from a kill.
+Effects: add_stacks (more stacks, flat or per so much Heat this Frame carries).
+Never for Numbed, which is exempt from every interaction. | implemented |
+| **On hull damage** | Passive trigger. Fires when this Frame loses Hull: to a hit, to damage it suffers, or to Overheated. | implemented |
+| **On a blow blocked** | Passive trigger. Fires once per hit of this Frame's Weapons that a living Sprite's Armour or Barrier takes whole, counting each Sprite an area reaches and each of the Weapon's hits. | implemented |
+| **Turn Start** | Passive trigger. Fires as this Frame's turn starts, after a Reboot's recovery and before its die rolls. | implemented |
+| **On a kill** | Passive trigger. Fires once after an attack of this Frame's that killed, however many Sprites it defeated, Chain and spillover included.
+Effects: a status, Shield (the Kite's, restored to max) or cooling. | implemented |
+| **At the end of a round it killed in** | Passive trigger. Fires at Round End, after the Sprites' turn, for a Frame whose own attack killed that round.
+Once, however many Sprites were defeated and however many attacks defeated them (the Ammit's flare). | implemented |
+| **On a foe killed** | Passive trigger. Fires as a death check counts a kill in this Frame's skirmish, whoever or whatever made it: another Frame's hit, an Ablate tick and a Mine's blast among them.
+Effects: a status, once per Sprite defeated (the Ammit's Essence), or Shield like any (the Buzzard's). | implemented |
+| **On damaging a foe** | Passive trigger. Fires after a use of this Frame's Weapons that took HP off a Sprite, however many Sprites it damaged.
+Effects: a status, Shield or cooling.
+An effect may fire once per round only (the Skua's Ricochet). | implemented |
+| **On use** | Passive trigger. Fires once after every use of this Frame's components, every hit done (Resolve), whatever the component.
+Effects: a status on this Frame (the Cassowary's Deadeye II, a Sustained Recoil).
+A die that comes up blank is no use and fires nothing. | implemented |
+| **Roll** | Passive trigger. Fires each time this Frame's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and another Frame's piece that rolls it. | implemented |
 | **Gaining Juggernaut** | Passive trigger. Fires as this Frame gains Juggernaut: a Barrier or Armoured landing on it while it had neither. | implemented |
 | **Swapping Carriages** | Passive trigger. Fires each time this Frame swaps its Carriages, whatever swaps them, once the other Carriage is active. | implemented |
-| **Buffed** | Passive trigger. Fires each time this machine gains a buff, whatever lays it: an ally's equipment, a grant over the squad, its own equipment on itself, a module's or a passive's grant. Once a grant, whatever its stacks. | implemented |
-| **On injury** | Passive trigger. Fires when a blow would destroy a component (a foe's Destroy, any of it on the hull). Effects: no_destroy (the component holds instead of being destroyed). | implemented |
-| **Always on** | Passive trigger. Its effects change a machine's numbers or a component's properties while a condition holds, rather than firing on an event: add_stat and multiply_stat on hull, shield, heat maximum, armour, move, cooling or shield regen; add_damage_taken and multiply_damage_taken on every incoming blow; set_reach on a component (direct or indirect while a condition holds); suppress, which turns off another effect by id or tag; and the rules a passive writes on its machine's entries, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the foe behind it in the same column, nothing standing behind a massive foe). | implemented |
+| **Buffed** | Passive trigger. Fires each time this Frame gains a Buff, whatever lays it: another Frame's Equipment, a grant over the squad, its own Equipment on itself, a module's or a passive's grant.
+Once per grant, whatever its stacks. | implemented |
+| **On injury** | Passive trigger. Fires when a hit would destroy a component (a Sprite's Destroy, once any Hull damage is dealt).
+Effects: no_destroy (the component holds instead of being destroyed). | implemented |
+| **Always on** | Passive trigger. Its effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.
+add_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.
+add_damage_taken and multiply_damage_taken: on every incoming hit.
+set_reach: on a component, Direct or Indirect while a condition holds.
+suppress: turns off another effect by id or tag.
+The rules a passive writes on its Frame's components, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite). | implemented |
 
 ## Commander
 
@@ -378,8 +590,13 @@ Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phas
 
 | Term | Codex | Status |
 |---|---|---|
-| **City ability** | Battlefield-level ability owned and upgraded by the city: sprint, airlift, teleport, tractor beam, orbital strike. Cooldowns measured in phases. | planned |
-| **Tier** | The hard scaling: a rift's tier is locked as the rift opens and sets the kind of battle: who comes, the sizes of its compositions, the Fractures to the Rupture, how many elites and which, the boss's numbers and escort. The Convergence's tier rises one every four; a rift keeps the tier it opened at, so an old rift never hardens by waiting. | implemented |
+| **City ability** | Owned and upgraded by the city, used on the battlefield: sprint, airlift, teleport, tractor beam, orbital strike.
+Cooldowns measured in phases. | planned |
+| **Tier** | The hard scaling.
+A rift's tier is locked as the rift opens.
+It sets the kind of battle: who comes, the sizes of its compositions, the Fractures to the Rupture, how many elites and which, the boss's numbers and escort.
+The Convergence's tier rises by 1 every 4 Convergence.
+A rift keeps the tier it opened at, so an old rift never hardens by waiting. | implemented |
 | **Ramp** | The soft scaling under the tier, never shown: the Convergence as it stands when a battle starts sets how many compositions stand on the field at the start and which of the tier's variants are dealt, how fast Rift Pressure fills, how many tears open at a peak and how far each peak's open toward the wall. It scales no pack. It rises with the run, the same for every open front, and never resets. | implemented |
 
 ## Foe
@@ -391,11 +608,17 @@ Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phas
 | **Swallow** | Round End: The target gains {N} Swallowed. | implemented, out of the keywords list |
 | **Golden Rage** | Turn End: Gain {N} Golden.
 Only usable while not Golden. | implemented, out of the keywords list |
-| **Self-Destruct** | Resolve: The Sprite making the move is removed. It cannot return. | implemented, out of the keywords list |
-| **Every Frame** | Hits every Frame. No target, so Lure cannot move it. | implemented |
+| **Self-Destruct** | Resolve: The Sprite making the move is removed.
+The Sprite cannot return. | implemented, out of the keywords list |
+| **Every Frame** | Hits every Frame.
+No target, so Lure cannot move it. | implemented |
 | **Every Sprite** | Applies to every Sprite. | implemented, out of the keywords list |
-| **Last Gasp** | When defeated: Use the Last Gasp move at once. A single-target Last Gasp hits the Frame that killed the Sprite, or nothing if no Frame did. | implemented |
-| **Parts** | A core and its parts. While every part stands, the core is Guarded. A defeated part may grow back. When the core is defeated, its parts are defeated. | implemented, out of the keywords list |
+| **Last Gasp** | When defeated: Use the Last Gasp move at once.
+A single-target Last Gasp hits the Frame that killed the Sprite, or nothing if no Frame did. | implemented |
+| **Parts** | A core and its parts.
+While every part stands, the core is Guarded.
+A defeated part may grow back.
+When the core is defeated, its parts are defeated. | implemented, out of the keywords list |
 | **Countdown** | Round Start: Reduce stacks by 1.
 At 0 stacks: {sprite} uses {move} this round. | implemented, out of the keywords list |
 | **Scorched** | Resolve: Each Frame hit gains {N} Scorched per hit. | implemented, listed with Scorched |
@@ -404,7 +627,22 @@ At 0 stacks: {sprite} uses {move} this round. | implemented, out of the keywords
 
 | Term | Codex | Status |
 |---|---|---|
-| **Order of operations** | Everything that changes a number goes through one pipeline, in one order. Sources: the chassis passive, each fitted component's passive and each fitted module (until refitted), skirmish rewards (until the battle ends), buffs and debuffs (until the skirmish ends, or until the end of a given round). First suppression, shortest-lived source to longest: a live effect that suppresses another by id or tag turns it off, and a suppressed effect suppresses nothing. Then the gate: an effect takes part only if it is live, its trigger fires now, its condition holds, and, for an ability, its component is not destroyed (a destroyed component keeps its stat bonuses and loses its abilities). Then adds, all sources summed; then multiplies, all sources multiplied; then floors and caps; then overrides, where the shortest-lived source wins and the latest granted breaks ties. In an attack, the number (with what fired heat or a target's missing hull adds) comes before the pipeline's adds and multiplies; nothing is ever stored as a total: every read asks again, so an effect that is gone stops answering. Statuses stack: the same status granted again adds stacks instead of a second copy; an add is worth its value per stack and a multiply is applied once per stack; each ends on one of four clocks, its owner's turn starting, its turn ending, the round ending or its spending, a ticking one paying its point a stack and losing a stack as its owner's turn ends, and is gone at zero. | implemented |
+| **Order of operations** | Every change to a number goes through one pipeline, in one order.
+Sources: the chassis passive, each fitted component's passive and each fitted module (until refitted), skirmish rewards (until the battle ends), Buffs and Debuffs (until the skirmish ends, or the end of a given round).
+1. Suppression, shortest-lived source first: a live effect that suppresses another by id or tag turns it off. An effect turned off this way turns off nothing.
+2. The gate: an effect takes part only if it is live, its trigger fires now and its condition holds. A destroyed component's stat bonuses still count, its other effects do not.
+3. Adds, every source summed.
+4. Multiplies, every source multiplied.
+5. Floors and caps.
+6. Overrides: the shortest-lived source wins, the latest granted breaks ties.
+In an attack, the number, with what Heat or the target's missing Hull or HP adds, comes before the adds and multiplies.
+Nothing is stored as a total.
+Every read asks again, so an effect that is gone stops counting.
+A status granted again adds stacks, never a second copy.
+An add counts once per stack.
+A multiply applies once per stack.
+A status's own tip says when its stacks go.
+At 0 stacks it is removed. | implemented |
 
 ## Holes
 
@@ -499,7 +737,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Seam** (implemented): Its start and its growth a round are placeholders for his eye (Bleed.seam_start_hex, Bleed.seam_grow_hex; the map tuner moves both).
 - **Ruins** (implemented): No skirmish condition yet; what terrain does in a fight is section 12's question.
 - **Water** (implemented): No skirmish condition yet (section 12). Each map shape lays its own water (a fat river with its narrows, a delta's channels, ponds, a pond, the gorge's flooded channels, or none: the city has none). Since 29 October the horde wades it as the ground machines do, so water slows a crossing and never walls it; the crossing guarantee binds the walls.
-- **City defense** (planned): No die and no rule yet: how gate defences work is section 12's question.
+- **City defence** (planned): No die and no rule yet: how gate defences work is section 12's question.
 - **On struck** (implemented): Its carriers the Echidna's Sonic Needles (Ryan, 20 November: "getting struck by one, grants that foe a stack of Sonic Needle") and the Nemesis's heat (24 November: "When Hit: gain 1 heat"). The codex is a session's draft.
 - **On shield gain** (implemented): No content uses it yet.
 - **On shielding an ally** (implemented): Fires on the spend, whatever the shield gained, so a shield die on a topped-up ally still does its other work.
