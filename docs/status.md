@@ -52,13 +52,13 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1700 tests, 415,029 checks, green on 4.8-beta4 (4 December, main with the Echidna's
+- Tests: 1701 tests, 415,041 checks, green on 4.8-beta4 (4 December, main with the Echidna's
   needle on its Sprite, the Nemesis's swagger, the chips' fixes, the Macaque's stances, kneel, dash and stowed
   idle, the deaths on Ryan's notes of 2 December, the Mole's two deaths on his one tweak, his minor
   things of that day (neither a spend nor a machine lost waiting on Jenny, a move through its waypoints
   in one walk, the scan and the feed's events less often), the frame-rate pass, the WELD toggle retired and the
   portraits built as a battle opens and held as stills, the packs' walks kept on a tap that
-  moves nothing, and the frame log quiet as a battle is left). Read the checks' count, never the exit code alone (the runner fails a run
+  moves nothing and searched by a bucket queue, and the frame log quiet as a battle is left). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -286,12 +286,16 @@ play line in the to-do's Ryan list.
   CPU about 17.2 ms against the 16.7 of 60 Hz, the map's draw pass 5 of it at every zoom. Every
   machine's portrait is made as a battle opens, so the first pan no longer stalls, and each is a
   still picture (Ryan's word). A tap that moves nothing (a machine taken in hand or let go, a hex
-  asked about) keeps every pack's walk as planned; laying a move plans them all again, the 62 to
-  146 ms frames left on the phone as Ryan plans (about 40 ms on the desk). The weld takes 2.4 to
-  3.8 ms off the map's frame on the desk. The music's pops were the watcher's, not the game's: its
-  memory read every ten seconds forces a collection in the game and stalls frames 70 to 110 ms
-  (`docs/measurements.md`, 4 December). `tools/phone_watch.py` logs a run's
-  memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
+  asked about) keeps every pack's walk as planned; laying a move plans them all again, in about
+  7 ms on the desk since the search keeps a bucket queue (about 40 before, when such a move held
+  a frame 62 to 146 ms on the phone; the phone's figure after waits for a play). The weld takes
+  2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the watcher's, not the
+  game's: Android's memory count (`dumpsys meminfo`) made the game collect its garbage at every
+  read, stalling a frame 70 to 110 ms (`docs/measurements.md`, 4 December).
+  `tools/phone_watch.py` now reads the kernel's count, which the game runs no code for (Android's
+  behind `--meminfo`, for a leak hunt), and copies the game's log a sample at a time, so the copy
+  outlasts adb restarting (checked against a stand-in phone, not yet on the Pixel). It logs a
+  run's memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
   (`game/perf_log.gd`), split by what the screen shows.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's

@@ -13800,8 +13800,9 @@ WELD on, and his trials as saved (FIELD DEPTH 16 among them, so a battle drew fo
 the game's own). `tools/phone_watch.py` read the phone over adb every ten seconds: the game's
 memory (`dumpsys meminfo`), its frame rate (the frames SurfaceFlinger holds for the game's
 SurfaceView, presented on a 60 Hz display), its CPU, and the thermal HAL's temperatures and
-throttles. Its probes cost the game no frames (the frames during and just after a probe read the
-same as those between). The phone sat on the desk's cable and drew no charge once warm (40% to
+throttles. Its probes seemed to cost the game no frames (the frames during and just after a probe
+read the same as those between); its memory read did, a long frame and a pop in the music at every
+read (the entry of 4 December). The phone sat on the desk's cable and drew no charge once warm (40% to
 28% over the run). The stretches are the logger's summary split at Ryan's calls; the CSVs are not
 kept.
 
@@ -14159,3 +14160,34 @@ entry's after build.
   the Frames are on screen".
 - The frame log logged a script error every frame for up to a second after a battle was left: it
   handed the freed screen to `PerfLog.shown`'s typed parameter (mended the same day, with a test).
+
+## 4 December: the packs' walks searched by a bucket queue, on the desk
+
+The packs' walk search (`Battlefield._walk_search`) before and after, headless on the desk, on the
+default battle as the screen opens it (8 packs on a map of 240 hexes) and with every pack but the
+boss hunting; a figure is the mean of 20 calls, two runs a side, from a scratch script. The search
+had kept its frontier as a list scanned for its least at every step, and asked the map, the pack's
+way of moving and the structures afresh for every neighbour; it now keeps a bucket a distance,
+popped in the same order, reads each hex's step once into a table that the packs of one way of
+moving and one footprint share within a plan, and a hunter asks whether it may stop on a hex only
+of one that would beat its best.
+
+| Reading | Before | After |
+|---|---|---|
+| `plan_walks`, the opening | 42.45, 41.20 ms | 6.89, 6.62 ms |
+| `plan_walks`, every pack hunting | 45.88, 45.14 ms | 7.67, 6.97 ms |
+| The screen's refresh (what laying a move runs), the opening | 41.66, 41.86 ms | 7.15, 7.10 ms |
+| The screen's refresh, every pack hunting | 43.36, 45.89 ms | 10.37, 7.60 ms |
+| The enemy's turn on the opening field | 39.64, 40.67 ms | 8.22, 8.10 ms |
+
+- One pack's search over 12 seeds, every map shape and six turns of each (34,560 timed): 6.43 ms
+  as it was, 1.23 with each hex's step read once, 0.94 with the bucket queue as well; on the
+  default battle 1.08 ms, and 0.53 with the step table shared.
+- The walks are the same. Every pack's planned walk over 8 seeds, every map shape, as set and all
+  hunting, four enemy turns each (3,072 walks), written out before and after: the same byte for
+  byte. The search's distances and steps back, keys in their order (a walk's ties fall to the
+  first), matched the old search's in 13,824 searches, unbounded and inside the pack's move.
+  `test_the_pack_search_keeps_what_a_plain_scan_gave` holds it to the old search, kept in the
+  test, on two seeds of every map shape; it fails when the search takes the neighbours in reverse.
+- On the Pixel, laying a move had held a frame 62 to 146 ms (the entry above), the walks about 40
+  ms of such a frame on the desk. The phone's figure after waits for a play.

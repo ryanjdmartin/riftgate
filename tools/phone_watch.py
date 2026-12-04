@@ -3,27 +3,36 @@
 rate, read over adb every few seconds into a CSV (the to-do's MSAA measure on the Pixel). Nothing
 on the phone is changed; the phone stays plugged in with USB debugging on.
 
-  python3 tools/phone_watch.py [--every 10] [--minutes 60] [--out build/phone_watch] [--perf]
+  python3 tools/phone_watch.py [--every 10] [--minutes 60] [--out build/phone_watch] [--perf] [--meminfo]
   python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv [more CSVs] [--marks "09:26=battle,09:38=skirmish"]
 
 Each sample reads:
-  the game's memory (dumpsys meminfo, in MB): the native heap's allocation (on Godot 4.7 the MSAA
-    leak grew it about 170 MB every twenty seconds), EGL and GL mtrack (the driver's buffers),
-    Graphics and the total PSS;
+  the game's memory from the kernel's counters (its /proc status, in MB): what it holds in RAM, the
+    anonymous share of that (its heaps and the driver's buffers, where a leak shows once written)
+    and what is swapped out;
+  with --meminfo, Android's own count as well (dumpsys meminfo, in MB): the native heap's allocation
+    (on Godot 4.7 the MSAA leak grew it about 170 MB every twenty seconds), EGL and GL mtrack (the
+    driver's buffers), Graphics and the total PSS. It costs the game: Android has the game collect
+    its garbage before it counts, then reads every one of the game's memory mappings, and on the
+    Pixel 9 each read was a pop in the music and a frame of 70 to 110 ms (4 December). It is for a
+    leak hunt, never for a frame rate;
   the frame rate over the last frames SurfaceFlinger holds for the game's SurfaceView (a second or
     two), its longest frame and the display's refresh;
   the game's CPU, from its /proc stat (100 is one core);
   the heat from the thermal HAL (skin, GPU, the big cores, the SoC, the battery, in C), the
     thermal status (0 none, 1 light, 2 moderate, 3 severe and up) and every throttle that is on;
   the battery's level and whether it charges;
-  the AA mode and the weld the game has saved (run-as, so a debug build; nothing saved is the
-    game's default, MSAA 4X).
-A pid that goes or changes is written down with the crash buffer's tail, and the game's own output
-(godot and GodotApp in logcat) goes beside the CSV. --perf turns the debug build's frame log on for
-the watch (PerfLog: the file files/perf_log, read as the game starts, so launch the game after the
-watch begins) and off as it stops; the summary averages its lines in each stretch: where a frame's
-time goes, the map's draw pass, each group of views' render, the draw calls. The probes cost the game no frames: the frames
-during and just after one read the same as those between (3 December, on the Pixel 9).
+  the AA mode the game has saved (run-as, so a debug build; nothing saved is the game's default,
+    MSAA 4X).
+Without --meminfo every read is the kernel's or the system's, and the game runs no code for one.
+A pid that goes or changes is written down with the crash buffer's tail. The game's own output
+(godot and GodotApp in logcat) is copied beside the CSV, each sample asking logcat for the lines
+since the last it copied: the copy carries on across adb restarting (as a build is installed) or
+the cable pulled and put back, and is whole when the watch stops. --perf turns the debug build's
+frame log on for the watch (PerfLog: the file files/perf_log, read as the game starts, so launch
+the game after the watch begins) and off as it stops; the summary averages its lines in each
+stretch: where a frame's time goes, the map's draw pass, each group of views' render, the draw
+calls.
 
 Stop a watch with ctrl-c. A Claude session on Windows that started one in the background stops it
 by its python.exe's pid (taskkill /T): stopping the background task leaves python.exe running.
@@ -41,7 +50,8 @@ import time
 PKG = "com.publabs.riftgate"
 SENSORS = {"VIRTUAL-SKIN": "skin_c", "G3D": "gpu_c", "BIG": "big_c", "soc_therm": "soc_c", "battery": "battery_c"}
 FIELDS = ["time", "elapsed_s", "pid", "aa_mode",
-          "native_alloc_mb", "native_pss_mb", "egl_mb", "gl_mb", "graphics_mb", "total_pss_mb", "total_rss_mb",
+          "total_rss_mb", "anon_rss_mb", "swap_mb",
+          "native_alloc_mb", "native_pss_mb", "egl_mb", "gl_mb", "graphics_mb", "total_pss_mb",
           "fps", "worst_frame_ms", "refresh_hz", "cpu_pct",
           "skin_c", "gpu_c", "big_c", "soc_c", "battery_c", "thermal_status", "throttle",
           "battery_pct", "charging", "event"]
@@ -81,7 +91,24 @@ def mb(kb: int) -> float:
 	return round(kb / 1024.0, 1)
 
 
+def proc_memory(pid: str) -> dict:
+	"""The game's memory from the kernel's counters, which the game runs no code for: what it holds
+	in RAM, the anonymous share of that and what is swapped out."""
+	row = {}
+	for line in sh("cat /proc/%s/status" % pid).splitlines():
+		for key, label in (("total_rss_mb", "VmRSS:"), ("anon_rss_mb", "RssAnon:"), ("swap_mb", "VmSwap:")):
+			if line.startswith(label):
+				nums = [int(x) for x in line[len(label):].split() if x.isdigit()]
+				if nums:
+					row[key] = mb(nums[0])
+	return row
+
+
 def meminfo() -> dict:
+	"""Android's own count of the game's memory (--meminfo). It costs the game: Android has the game
+	collect its garbage before it counts (a forced collection in the game's log at every read) and
+	reads every one of the game's memory mappings: a pop in the music and a frame of 70 to 110 ms
+	each read on the Pixel 9 (4 December)."""
 	out = sh("dumpsys meminfo " + PKG)
 	row = {}
 	for line in out.splitlines():
@@ -103,9 +130,6 @@ def meminfo() -> dict:
 		m = re.search(r"TOTAL PSS:\s+(\d+)", s)
 		if m:
 			row["total_pss_mb"] = mb(int(m.group(1)))
-		m = re.search(r"TOTAL RSS:\s+(\d+)", s)
-		if m:
-			row["total_rss_mb"] = mb(int(m.group(1)))
 	return {k: v for k, v in row.items() if not k.endswith("_seen")}
 
 
@@ -225,15 +249,64 @@ def crash_tail(path: str) -> None:
 		pass
 
 
+LOG_TAGS = ["-s", "godot:V", "GodotApp:V"]
+STAMP = re.compile(r"\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}")   # a logcat line's time, as -T takes it
+
+
+def phone_clock() -> str:
+	"""The phone's clock as logcat stamps a line, or the desk's when the phone does not answer."""
+	out = sh("date '+%m-%d %H:%M:%S'").strip()
+	if not re.fullmatch(r"\d\d-\d\d \d\d:\d\d:\d\d", out):
+		out = datetime.datetime.now().strftime("%m-%d %H:%M:%S")
+	return out + ".000"
+
+
+class GameLog:
+	"""The game's own output copied into a file beside the CSV, a sample at a time: each copy asks
+	logcat for the lines since the last it copied (-d -T), so the copy picks up where it left off
+	after adb restarts (as a build is installed) or the phone is out of reach a while. A stream held
+	open for the whole watch ended for good when adb restarted as a build went in, and the 4 December
+	watch's copy stayed empty."""
+
+	def __init__(self, path: str):
+		self.path = path
+		self.since = phone_clock()
+		self.edge = set()   # the lines copied at the last stamp, which the next copy hands back again
+
+	def copy(self) -> bool:
+		try:
+			r = subprocess.run([ADB, "logcat", "-d", "-T", self.since] + LOG_TAGS, capture_output=True, timeout=60)
+		except Exception:
+			return False
+		if r.returncode != 0:
+			return False
+		new = []
+		for line in r.stdout.decode("utf-8", "replace").replace("\r", "").split("\n"):
+			# Lines without a stamp are logcat's own ("--------- beginning of main").
+			if STAMP.match(line) and line not in self.edge:
+				new.append(line)
+		if new:
+			last = new[-1][:18]
+			edge = {line for line in new if line.startswith(last)}
+			self.edge = (self.edge | edge) if last == self.since else edge
+			self.since = last
+			with open(self.path, "a", encoding="utf-8") as f:
+				f.write("\n".join(new) + "\n")
+		return True
+
+
 def line_of(row: dict) -> str:
 	def g(k, fmt="%s"):
 		v = row.get(k, "")
 		return fmt % v if v != "" else "-"
-	return ("%s +%4ss %s %-5s | native %s MB, egl %s, gl %s, gfx %s, pss %s | %s fps (worst %s ms) | cpu %s%% | "
+	mem = "rss %s MB (anon %s)" % (g("total_rss_mb"), g("anon_rss_mb"))
+	if row.get("total_pss_mb", "") != "":
+		mem += ", native %s, egl %s, gl %s, gfx %s, pss %s" % (
+			g("native_alloc_mb"), g("egl_mb"), g("gl_mb"), g("graphics_mb"), g("total_pss_mb"))
+	return ("%s +%4ss %s %-5s | %s | %s fps (worst %s ms) | cpu %s%% | "
 	        "skin %s gpu %s big %s | status %s%s | batt %s%% %s%s") % (
 		row["time"], row["elapsed_s"], ("pid " + row["pid"]) if row.get("pid") else "no game", g("aa_mode"),
-		g("native_alloc_mb"), g("egl_mb"), g("gl_mb"), g("graphics_mb"), g("total_pss_mb"),
-		g("fps"), g("worst_frame_ms"), g("cpu_pct"),
+		mem, g("fps"), g("worst_frame_ms"), g("cpu_pct"),
 		g("skin_c"), g("gpu_c"), g("big_c"), g("thermal_status"),
 		(" throttle " + row["throttle"]) if row.get("throttle") else "",
 		g("battery_pct"), "charging" if row.get("charging") == "yes" else "on battery",
@@ -242,12 +315,17 @@ def line_of(row: dict) -> str:
 
 def watch(args) -> None:
 	os.makedirs(args.out, exist_ok=True)
+	# The folder sits inside the Godot project, whose importer took each CSV for a translation (a
+	# file a column) and put them in the exports: Godot passes over a folder with a .gdignore.
+	open(os.path.join(args.out, ".gdignore"), "a").close()
 	stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 	path = os.path.join(args.out, stamp + ".csv")
 	crashes = os.path.join(args.out, stamp + "_crash.txt")
-	log = open(os.path.join(args.out, stamp + "_godot.log"), "wb")
-	logcat = subprocess.Popen([ADB, "logcat", "-T", "1", "-s", "godot:V", "GodotApp:V"], stdout=log, stderr=subprocess.STDOUT)
+	game_log = GameLog(os.path.join(args.out, stamp + "_godot.log"))
 	print("watching %s every %ss for %s minutes into %s" % (PKG, args.every, args.minutes, path), flush=True)
+	if args.meminfo:
+		print("Android's full memory count is on (--meminfo): every read makes the game collect its garbage,"
+		      " a pop in its music and a long frame", flush=True)
 	if args.perf:
 		sh("run-as %s touch files/perf_log" % PKG)
 		print("the game's frame log is on (files/perf_log); it starts with the game, so launch it now", flush=True)
@@ -277,7 +355,9 @@ def watch(args) -> None:
 						layer = ""
 					last_pid = pid
 					if pid:
-						row.update(meminfo())
+						row.update(proc_memory(pid))
+						if args.meminfo:
+							row.update(meminfo())
 						row["cpu_pct"] = cpu_pct(pid)
 						layer = layer or layer_name()
 						if layer:
@@ -290,12 +370,12 @@ def watch(args) -> None:
 				w.writerow(row)
 				f.flush()
 				print(line_of(row), flush=True)
+				game_log.copy()
 				time.sleep(max(0.0, args.every - (time.monotonic() - t0)))
 	except KeyboardInterrupt:
 		print("stopped", flush=True)
 	finally:
-		logcat.terminate()
-		log.close()
+		game_log.copy()
 		if args.perf:
 			sh("run-as %s rm -f files/perf_log" % PKG)
 	print("done: python3 tools/phone_watch.py summary %s" % path, flush=True)
@@ -347,10 +427,14 @@ def perf_lines(csv_path: str) -> list:
 	out = []
 	if not os.path.isfile(log):
 		return out
+	seen = set()
 	with open(log, encoding="utf-8", errors="replace") as f:
 		for line in f:
 			if "perf: " not in line:
 				continue
+			if line.strip() in seen:
+				continue   # a line a log holds twice, put together from captures that overlap
+			seen.add(line.strip())
 			when = re.search(r"(\d\d):(\d\d):(\d\d)\.\d+", line)
 			if not when:
 				continue
@@ -457,9 +541,11 @@ def summary(args) -> None:
 		label = label_at(s[0]["t"])
 		print("\n%s%s to %s, %.1f minutes: pid %s, AA %s, %d samples" % (
 			(label + ", ") if label else "", s[0]["time"], s[-1]["time"], minutes, s[0]["pid"], s[0]["aa_mode"], len(s)))
-		for col, label in (("native_alloc_mb", "native heap allocated"), ("egl_mb", "EGL mtrack"), ("gl_mb", "GL mtrack"),
+		for col, label in (("total_rss_mb", "in RAM (RSS)"), ("anon_rss_mb", "of it anonymous"), ("swap_mb", "swapped out"),
+		                   ("native_alloc_mb", "native heap allocated"), ("egl_mb", "EGL mtrack"), ("gl_mb", "GL mtrack"),
 		                   ("graphics_mb", "Graphics"), ("total_pss_mb", "total PSS")):
-			pts = [(r["t"], num(r[col])) for r in s if num(r[col]) is not None]
+			# A CSV from before a column was read lacks it (the anonymous share before 4 December).
+			pts = [(r["t"], num(r.get(col))) for r in s if num(r.get(col)) is not None]
 			if pts:
 				vals = [p[1] for p in pts]
 				print("  %-22s %7.1f -> %7.1f MB (most %7.1f), %+6.1f MB a minute (the second half %+6.1f)" % (
@@ -484,7 +570,7 @@ def summary(args) -> None:
 		print("  thermal status most %s; throttles seen: %s; charging: %s" % (
 			max(status) if status else "-", ", ".join(throttles) or "none",
 			"/".join(sorted({r["charging"] for r in s if r["charging"]})) or "-"))
-	print("\n(the 4.7 leak grew the native heap about %.0f MB a minute)" % LEAK_47)
+	print("\n(the 4.7 leak grew the native heap about %.0f MB a minute, read with --meminfo)" % LEAK_47)
 
 
 def main() -> None:
@@ -496,6 +582,9 @@ def main() -> None:
 	ap.add_argument("--minutes", type=float, default=60.0, help="how long to watch")
 	ap.add_argument("--out", default="build/phone_watch", help="the folder for the CSV and the logs")
 	ap.add_argument("--perf", action="store_true", help="the debug build's frame log on for the watch (PerfLog)")
+	ap.add_argument("--meminfo", action="store_true",
+	                help="Android's full memory count every sample (dumpsys meminfo), for a leak hunt: each read "
+	                     "makes the game collect its garbage, a pop in its music and a long frame")
 	args = ap.parse_args()
 	if args.command == "summary":
 		if not args.csv:

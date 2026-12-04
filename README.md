@@ -683,18 +683,24 @@ tools/phone.sh          # export then serve; `tools/phone.sh serve` serves the l
 # machine refuses this one's until that build is uninstalled
 tools/android.sh        # export, install, launch; `tools/android.sh log` tails the phone
 # after a crash: the abort and its backtrace, and the app's memory while it runs (Native Heap
-# and EGL/GL mtrack climb when something leaks)
+# and EGL/GL mtrack climb when something leaks; each count makes the game collect its garbage,
+# a long frame and a pop in its music)
 ~/Android/Sdk/platform-tools/adb logcat -d -b crash | grep -A 12 "Abort message"
 ~/Android/Sdk/platform-tools/adb shell dumpsys meminfo com.publabs.riftgate
 
 # the phone watched while a test is played on it, plugged in with USB debugging on and nothing on
-# it changed: the game's memory, its frame rate, its CPU, the heat and the throttles every ten
-# seconds into build/phone_watch/<stamp>.csv (ctrl-c stops it), then a run's summary split at the
-# times each part began
+# it changed: the game's memory (the kernel's count, which the game runs no code for), its frame
+# rate, its CPU, the heat and the throttles every ten seconds into build/phone_watch/<stamp>.csv
+# with the game's log beside it (ctrl-c stops it), then a run's summary split at the times each
+# part began
 python3 tools/phone_watch.py --minutes 30
 python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv --marks "09:26=battle,09:38=skirmish"
 # --perf turns the debug build's frame log on for the watch (launch the game after the watch
 # begins), and the summary splits each stretch's frame by it and its frames by what the screen
 # showed (the battle map, a finger on it, a machine in hand, a fight), so a run needs no marks
 python3 tools/phone_watch.py --minutes 30 --perf
+# --meminfo adds Android's own count every sample (the native heap, EGL and GL mtrack, the PSS),
+# for a leak hunt alone: each read makes the game collect its garbage, on the Pixel a frame of 70
+# to 110 ms and a pop in the music
+python3 tools/phone_watch.py --minutes 30 --meminfo
 ```
