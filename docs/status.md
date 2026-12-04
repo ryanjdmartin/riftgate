@@ -367,23 +367,22 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 403
-  (3 December) is the last publish, from `claude/sweet-meitner-9lux95` (`74b24da`): its
-  `motion.js`, the walkers' feet kept flat and their limbs swung, never thrown, and the Ammit at
-  move 3 merged onto 402's `content/chassis.json` (the Macaque's move a step up). Before them 401,
-  the walkers' feet planted as they set off, turn and corner, and three new gaits (`62def52`); 400,
-  the Macaque's dash and its stowed idle, from main at `a452204`; 399, the walkers squaring up as
-  they stop. The walkers' branch merges main on 4 December, its `=stop` and main's `=stops` one
-  switch, so its next publish carries both: main's Macaque step (the takeoff, the landing, the turn
-  option) in `motion.js` beside the walkers'. Until it lands, a publish from main takes the walkers'
-  files back. A publish names the page as well (`file_path`: the service refuses supporting files
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 404
+  (4 December) is the last publish, from `claude/sweet-meitner-9lux95` with main merged
+  (`2a33a2a`): `motion.js`, the walkers' squaring, planting and flat feet beside the Macaque's
+  takeoff, landing and turn option, the Macaque's rig with them, and main's `designs.json` and
+  `text.json`; every other file was live already. The walkers' branch is not on main yet, so a
+  publish from main takes back its `motion.js`, its three gaits and the Ammit's move 3 until it
+  lands. A publish names the page as well (`file_path`: the service refuses supporting files
   alone): where the page has not moved, the live page's saved file from the read, copied byte for
   byte. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
   checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
-  is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). It
-  runs contract 0.2.63 with the `db` and `user` capabilities. The `candidates` collection (his
-  names, 106 rows) stays unread; `docs/name_candidates.md` holds them. `build/hangar/designs.json`
-  is one line of about 600 KB: write it indented before reading it.
+  is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
+  file another context published is read by its path before it is replaced: a files listing does
+  not count as seeing it, and the publish is refused until then. It runs contract 0.2.63 with the
+  `db` and `user` capabilities. The `candidates` collection (his names, 106 rows) stays unread;
+  `docs/name_candidates.md` holds them. `build/hangar/designs.json` is one line of about 600 KB:
+  write it indented before reading it.
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), from `docs/briefs/foes_line.md`'s sections 2, 3, 6 and 8 and content by
   `tools/pages/tide_bench_marks_page.py` (`db` and `user`): the Meadow's packs, its earlier
