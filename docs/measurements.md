@@ -13825,3 +13825,23 @@ lays Coolant).
 
 Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
 on the change: 1722 tests, 415,418 checks.
+
+## 4 December: Feint and Foresight's cut, by the trace
+
+Ryan's answers of 4 December on `claude/practical-galileo-2ar1zp` (`f89e029`): Feint (the Sprites'
+front and back ranks trade places for the Frames' turn and trade back at END TURN, before the
+Sprites act), Foresight cut, Paint Target at 1 Exposed, a Decoy's Lure held to a Frame that reaches
+its Sprite, and a lock taken after its die's use, which the engine allowed already. No runner
+brings a power. Before is `3e87db2`, the trace of the second bench.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275, as before), every fight's event count the same, 3276 of 3276; every record's hash parts at
+its first event, as the state gained the fight's `flipped` and lost each machine's `forecast`. One
+random fight's record read whole on both trees (`--fight`, 11 events over 118 lines): 112 lines
+agree as written and all 118 once `forecast` and `flipped` are stripped (`trace_compare.py --strip`
+now strips from both records, for a key cut from one and a key added to the other), and nothing
+else differs.
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1729 tests, 415,472 checks.
