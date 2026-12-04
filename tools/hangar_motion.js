@@ -477,7 +477,9 @@ class Rig {
     root.traverse(n => {
       const tag = parseTag(n.name || "");
       if (tag.length !== 2) return;
-      if (tag[0] === "joint") { this.joints[tag[1]] = n; n.rotation.order = "YXZ"; this.rest[tag[1]] = v3(n.rotation.x, n.rotation.y, n.rotation.z); this.restPos[tag[1]] = n.position.clone(); }
+      // A joint's rest read in the rig's order, the same turn: setting the order alone would read the angles
+      // three.js took in its own, which turns a joint resting past a quarter turn (a spider's hind leg) the other way.
+      if (tag[0] === "joint") { this.joints[tag[1]] = n; n.rotation.reorder("YXZ"); this.rest[tag[1]] = v3(n.rotation.x, n.rotation.y, n.rotation.z); this.restPos[tag[1]] = n.position.clone(); }
       else this.hardpoints[tag[1]] = n;
     });
     const sm = side.joints || {};
@@ -506,7 +508,7 @@ class Rig {
     this.hiddenFire = side.hidden_fire || null;   // the slice a weapon on a hidden mount fires with (MechRig.fire_hidden: the Cottonmouth's drum)
     this.fireTurn = {}; this.collapse = -1; this.spinK = 1; this.airborne = false; this.collapseFloor = 0;   // each weapon's slices taking turns (MechRig.fire_slice); a lost machine's slump and its spins running down
     this.aims = side.aims || {}; this.pivots = !!side.pivots;   // a fixed weapon's aim joint; the whole machine turning on the spot (tracks, casters)
-    root.rotation.order = "YXZ";
+    root.rotation.reorder("YXZ");   // the same turn, read in the rig's order (as a joint's rest is)
     this.bodyRestPos = root.position.clone();
     this.bodyRestRot = v3(root.rotation.x, root.rotation.y, root.rotation.z);
     this.seed = rngSeed;
@@ -1402,12 +1404,13 @@ class Rig {
     return this.reachLimb(trio, new T.Vector3().setFromMatrixPosition(this.inModel(this.joints[trio[2]])).add(new T.Vector3(0, d, 0)), deg);
   }
   // MechRig._reach_limb: the two-link reach toward any point in the limb's plane (the model's frame), the
-  // end keeping how it is turned.
+  // end keeping how it is turned; an end that yaws about its middle (a radial leg's ankle) turned back whole (endBack).
   reachLimb(trio, target, deg) {
     const T = window.THREE, axle = (n) => new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inModel(this.joints[n]))).normalize();
     const pos = (n) => new T.Vector3().setFromMatrixPosition(this.inModel(this.joints[n]));
     const u = axle(trio[1]), ur = axle(trio[0]), ue = axle(trio[2]);
-    if (Math.abs(u.dot(ur)) < 0.95 || Math.abs(u.dot(ue)) < 0.95) return null;
+    const whole = Math.abs(this.rest[trio[2]].y + eulerOf(deg[trio[2]]).y) > 1e-6;
+    if (Math.abs(u.dot(ur)) < 0.95 || (Math.abs(u.dot(ue)) < 0.95 && !whole)) return null;
     const a = new T.Vector3(0, 1, 0), b = new T.Vector3().crossVectors(u, a);
     if (b.length() < 0.5) return null;
     b.normalize();
@@ -1424,7 +1427,8 @@ class Rig {
       const dRoot = wrap(a1 - Math.atan2(k2[1], k2[0]));
       const dMid = wrap((Math.atan2(shin[1], shin[0]) - a1) - (Math.atan2(shin0[1], shin0[0]) - Math.atan2(k2[1], k2[0])));
       const dEnd = -(dRoot + dMid);
-      const out = {[trio[0]]: v3(dRoot / D2R * Math.sign(u.dot(ur)), 0, 0), [trio[1]]: v3(dMid / D2R, 0, 0), [trio[2]]: v3(dEnd / D2R * Math.sign(u.dot(ue)), 0, 0)};
+      const out = {[trio[0]]: v3(dRoot / D2R * Math.sign(u.dot(ur)), 0, 0), [trio[1]]: v3(dMid / D2R, 0, 0),
+        [trio[2]]: whole ? this.endBack(trio[2], dEnd, deg[trio[2]]) : v3(dEnd / D2R * Math.sign(u.dot(ue)), 0, 0)};
       for (const [n, v] of Object.entries(out)) {
         const m = this.meta[n] || {};
         if ((m.axis || "pitch") !== "pitch") return null;
@@ -1434,6 +1438,26 @@ class Rig {
       return out;
     }
     return null;
+  }
+  // MechRig._end_back: the degrees a limb's end adds to `now` so that it keeps how it is turned while its middle turns `by`
+  // (radians) about its own axle: that turn undone in the middle's frame, whole (reachLimb).
+  endBack(jn, by, now) {
+    const T = window.THREE, rest = this.rest[jn], e = eulerOf(now);
+    const q = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), by).multiply(new T.Quaternion().setFromEuler(new T.Euler(rest.x + e.x, rest.y + e.y, rest.z + e.z, "YXZ")));
+    return sub3(this.degreesNear(jn, new T.Euler().setFromQuaternion(q, "YXZ"), now), now);
+  }
+  // MechRig._degrees_near: the degrees a joint stands at so that it is turned as `e` (an Euler, YXZ) has it in its parent's
+  // frame: of the two ways a turn reads in degrees, the one nearer `now`.
+  degreesNear(jn, e, now) {
+    const rest = this.rest[jn];
+    let best = now, least = Infinity;
+    for (const alt of [v3(e.x, e.y, e.z), v3(Math.PI - e.x, e.y + Math.PI, e.z + Math.PI)]) {
+      const d = v3((alt.x - rest.x) / D2R, (alt.y - rest.y) / D2R, -(alt.z - rest.z) / D2R);
+      for (const c of ["x", "y", "z"]) d[c] = now[c] + (fposmod(d[c] - now[c] + 180, 360) - 180);
+      const far = (d.x - now.x) ** 2 + (d.y - now.y) ** 2 + (d.z - now.z) ** 2;
+      if (far < least) { least = far; best = d; }
+    }
+    return best;
   }
   // MechRig._hang: the turn about a slack joint's own axle that brings the middle of what it carries
   // under it, within its limits, eased back so what it carries keeps above `floorY`.
@@ -1754,7 +1778,8 @@ class Rig {
     const frozen = {}, limbs = [], soles = [];   // the middle of each foot's sole where it stands, and at rest
     for (const p of plan) {
       for (const jn of p.joints) frozen[jn] = [this.gaitRot[jn] || v3(), this.gaitSlide[jn] || v3()];
-      limbs.push({trio: p.trio, joints: p.joints, high: p.high, side: p.side, lock: originOf(this.inParent(this.joints[p.trio[2]]))});
+      limbs.push({trio: p.trio, joints: p.joints, high: p.high, side: p.side, lock: originOf(this.inParent(this.joints[p.trio[2]])),
+        swung: p.joints.some(jn => this.meta[jn].axis === "yaw")});   // its root swings it round (squaring)
       soles.push([this.soleMid(p.sole)]);
     }
     const stood = this.body.quaternion.clone();
@@ -1885,8 +1910,11 @@ class Rig {
       const fold = Rig.squareBump((u - go) / (SQUARE.land - go)) * lb.fold;   // through its walk's own swing, as far as the step lifts
       home = home && u >= 1;
       for (const jn of lb.joints) {
+        // In a limb its root swings round (a spider's yaw, which sweeps its stride), only the bend folds through the walk's
+        // swing: the sweep goes home with the step, and with it the turns that keep its foot square against it (its end's yaw
+        // and roll). Through the swing, its reach only turned the sweep back again (squareRoll), and its foot turned aside without it.
         const r = mul3(sq.frozen[jn][0], w), hi = lb.high[jn] || v3();
-        this.gaitRot[jn] = v3(lerp(r.x, hi.x, fold), lerp(r.y, hi.y, fold), lerp(r.z, hi.z, fold));
+        this.gaitRot[jn] = lb.swung ? v3(lerp(r.x, hi.x, fold), r.y, r.z) : v3(lerp(r.x, hi.x, fold), lerp(r.y, hi.y, fold), lerp(r.z, hi.z, fold));
         this.gaitSlide[jn] = mul3(sq.frozen[jn][1], w * (1 - fold));
       }
     }
@@ -1990,16 +2018,7 @@ class Rig {
     for (let k = 0; k < 2; k++) this.joints[trio[k]].rotation.copy(keep[k]);
     this.joints[trio[0]].updateMatrixWorld(true);
     const want = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(stood));
-    const e = new T.Euler().setFromQuaternion(held.invert().multiply(want), "YXZ"), rest = this.rest[trio[2]];
-    const now = add3(deg[trio[2]], turns[trio[2]] || v3());
-    let best = now, least = Infinity;
-    for (const alt of [v3(e.x, e.y, e.z), v3(Math.PI - e.x, e.y + Math.PI, e.z + Math.PI)]) {
-      const d = v3((alt.x - rest.x) / D2R, (alt.y - rest.y) / D2R, -(alt.z - rest.z) / D2R);
-      for (const c of ["x", "y", "z"]) d[c] = now[c] + (fposmod(d[c] - now[c] + 180, 360) - 180);
-      const far = (d.x - now.x) ** 2 + (d.y - now.y) ** 2 + (d.z - now.z) ** 2;
-      if (far < least) { least = far; best = d; }
-    }
-    return best;
+    return this.degreesNear(trio[2], new T.Euler().setFromQuaternion(held.invert().multiply(want), "YXZ"), add3(deg[trio[2]], turns[trio[2]] || v3()));
   }
   // MechRig._side_lever: how far a degree's turn of a limb's root (`turn`, degrees on its own axes) carries its end across the plane it
   // folds in, as it stands: which way to turn it aside (squarePlan)

@@ -1789,7 +1789,9 @@ func _sink_limb(trio: Array, d: float, deg: Dictionary) -> Dictionary:
 
 ## The degrees a limb's root, middle and end add so that its end comes to `target` (the model's frame),
 ## the end keeping how it is turned: the two-link reach of _sink_limb toward any point in the limb's plane
-## (a death's planted foot held where it came down, _plant_death). Empty when it cannot.
+## (a death's planted foot held where it came down, _plant_death). Empty when it cannot. An end that yaws
+## about its middle (a radial leg's ankle keeping its foot square to the body: the spiders', 4 December) is
+## turned back whole (_end_back), where a pitch alone would tip its foot as its middle turns.
 func _reach_limb(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
 	var xr := _in_model(joints[trio[0]])
 	var xm := _in_model(joints[trio[1]])
@@ -1797,7 +1799,8 @@ func _reach_limb(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
 	var u := (xm.basis * axis_vector("pitch")).normalized()   # the limb's plane: its middle joint's axle
 	var ur := (xr.basis * axis_vector("pitch")).normalized()
 	var ue := (xe.basis * axis_vector("pitch")).normalized()
-	if absf(u.dot(ur)) < 0.95 or absf(u.dot(ue)) < 0.95:
+	var whole := absf(((_rest[trio[2]] as Vector3) + euler_of(deg[trio[2]] as Vector3)).y) > 1e-6
+	if absf(u.dot(ur)) < 0.95 or (absf(u.dot(ue)) < 0.95 and not whole):
 		return {}
 	var a := Vector3.UP
 	var b := u.cross(a)
@@ -1829,7 +1832,7 @@ func _reach_limb(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
 		var out := {
 			trio[0]: Vector3(rad_to_deg(d_root) * signf(u.dot(ur)), 0.0, 0.0),
 			trio[1]: Vector3(rad_to_deg(d_mid), 0.0, 0.0),
-			trio[2]: Vector3(rad_to_deg(d_end) * signf(u.dot(ue)), 0.0, 0.0),
+			trio[2]: _end_back(trio[2], d_end, deg[trio[2]]) if whole else Vector3(rad_to_deg(d_end) * signf(u.dot(ue)), 0.0, 0.0),
 		}
 		for name in out.keys():
 			var m: Dictionary = meta.get(name, {})
@@ -1840,6 +1843,30 @@ func _reach_limb(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
 				return {}   # past a limit: it cannot sink this far
 		return out
 	return {}
+
+
+## The degrees a limb's end adds to `now`, where it stands, so that it keeps how it is turned while its middle
+## turns `by` (radians) about its own axle: that turn undone in the middle's frame, whole (_reach_limb). For an
+## end that does not yaw it is the pitch alone, the same turn.
+func _end_back(jn: String, by: float, now: Vector3) -> Vector3:
+	return _degrees_near(jn, Basis(Vector3.RIGHT, by) * Basis.from_euler((_rest[jn] as Vector3) + euler_of(now)), now) - now
+
+
+## The degrees a joint stands at so that it is turned `b` in its parent's frame: of the two ways a turn reads in
+## degrees, the one nearer `now`.
+func _degrees_near(jn: String, b: Basis, now: Vector3) -> Vector3:
+	var e := b.get_euler()
+	var best := now
+	var least := INF
+	for alt in [e, Vector3(PI - e.x, e.y + PI, e.z + PI)]:
+		var r: Vector3 = (alt as Vector3) - (_rest[jn] as Vector3)
+		var d := Vector3(rad_to_deg(r.x), rad_to_deg(r.y), -rad_to_deg(r.z))
+		for i in range(3):
+			d[i] = now[i] + wrapf(d[i] - now[i], -180.0, 180.0)
+		if d.distance_squared_to(now) < least:
+			least = d.distance_squared_to(now)
+			best = d
+	return best
 
 
 ## Hangs what a slack joint carries where its weight takes it (_collapse_wants): the turn about its
@@ -3184,7 +3211,8 @@ func _square_up() -> void:
 	for p in plan:
 		for jn in p["joints"]:
 			frozen[jn] = [_gait_rot.get(jn, Vector3.ZERO), _gait_slide.get(jn, Vector3.ZERO)]
-		limbs.append({"trio": p["trio"], "joints": p["joints"], "high": p["high"], "side": p["side"], "lock": body.transform * _in_model(joints[p["trio"][2]]).origin})
+		limbs.append({"trio": p["trio"], "joints": p["joints"], "high": p["high"], "side": p["side"], "lock": body.transform * _in_model(joints[p["trio"][2]]).origin,
+			"swung": (p["joints"] as Array).any(func(jn) -> bool: return str((meta[jn] as Dictionary)["axis"]) == "yaw")})   # its root swings it round (_squaring)
 		soles.append([_sole_mid(p["sole"])])
 	var stood := body.transform.basis.get_rotation_quaternion()
 	# Where each foot stands at rest: the gait at nought and its body still, whatever else holds it
@@ -3398,7 +3426,13 @@ func _squaring(delta: float) -> void:
 		var fold := square_bump((u - go) / (SQUARE_LAND - go)) * float(lb["fold"])   # through its walk's own swing, as far as the step lifts
 		home = home and u >= 1.0
 		for jn in lb["joints"]:
-			_gait_rot[jn] = ((frozen[jn][0] as Vector3) * w).lerp(lb["high"].get(jn, Vector3.ZERO), fold)
+			# In a limb its root swings round (a spider's yaw, which sweeps its stride), only the bend folds
+			# through the walk's swing: the sweep goes home with the step, and with it the turns that keep its
+			# foot square against it (its end's yaw and roll). Through the swing, its reach only turned the
+			# sweep back again (_square_roll), and its foot turned aside without it.
+			var r := (frozen[jn][0] as Vector3) * w
+			var hi: Vector3 = lb["high"].get(jn, Vector3.ZERO)
+			_gait_rot[jn] = Vector3(lerpf(r.x, hi.x, fold), r.y, r.z) if bool(lb["swung"]) else r.lerp(hi, fold)
 			_gait_slide[jn] = (frozen[jn][1] as Vector3) * w * (1.0 - fold)
 	if home:
 		_square = {}
@@ -3559,19 +3593,7 @@ func _end_kept(trio: Array, stood: Basis, deg: Dictionary, turns: Dictionary) ->
 	var held := _in_model((joints[trio[2]] as Node3D).get_parent()).basis.get_rotation_quaternion()
 	for k in range(2):
 		(joints[trio[k]] as Node3D).rotation = keep[k]
-	var e := Basis(held.inverse() * stood.get_rotation_quaternion()).get_euler()
-	var now: Vector3 = (deg[trio[2]] as Vector3) + (turns.get(trio[2], Vector3.ZERO) as Vector3)
-	var best := now
-	var least := INF
-	for alt in [e, Vector3(PI - e.x, e.y + PI, e.z + PI)]:
-		var r: Vector3 = (alt as Vector3) - (_rest[trio[2]] as Vector3)
-		var d := Vector3(rad_to_deg(r.x), rad_to_deg(r.y), -rad_to_deg(r.z))
-		for i in range(3):
-			d[i] = now[i] + wrapf(d[i] - now[i], -180.0, 180.0)
-		if d.distance_squared_to(now) < least:
-			least = d.distance_squared_to(now)
-			best = d
-	return best
+	return _degrees_near(trio[2], Basis(held.inverse() * stood.get_rotation_quaternion()), (deg[trio[2]] as Vector3) + (turns.get(trio[2], Vector3.ZERO) as Vector3))
 
 
 ## How far a degree's turn of a limb's root (`turn`, degrees on its own axes) carries its end across the

@@ -4949,43 +4949,47 @@ def funnel_web(b):
     is bare (Ryan's go, 28 October)."""
     # The hub: the legs' pelvis under the body, a dark block. Each leg goes down, up and down
     # (the third notes: the thighs had no clearance from the body, and every reference resolves
-    # it so): a strut drops from a coxa joint at the hub's corner, down and out, to a low hip
+    # it so): a strut drops from a bearing at the hub's corner, down and out, to a low hip
     # hinge clear of the body's flank; the thigh rises from it to a knee standing wide and
-    # high; the shin falls to the foot. The walk solver drives the thigh and the shin from the
-    # hip; the coxa is the walk's own (below). Nothing hangs below z = 0, the ground.
+    # high; the shin falls to the foot. Nothing hangs below z = 0, the ground.
+    # Each leg lies in its own upright plane, out from its root through its foot, and its hip,
+    # knee and ankle hinge square to that plane, so the knee folds along the leg's own line as
+    # a spider's does (Ryan, 4 December, of its jitter: "Would giving the innermost leg segments
+    # a different joint setup help?"); the bearing at the root turns the whole leg about up,
+    # swinging the stride and holding a planted foot while the body pivots over it (_pivot).
+    # Its knees had all folded fore and aft, square to the body, with the legs splayed at a
+    # diagonal, so a leg folded off to the side of its own line and the walk asked a coxa joint
+    # to row it fore and aft; the bearing's swing is that row, the leg sweeping as one.
     b.box(-12.0, 12.0, -12.0, 12.0, 30.0, 39.5, "steel.dark", "hub")
-    legs, roots = {}, {}
+    legs, limbs = {}, {}
     for yh, fa in ((10.0, "f"), (-10.0, "h")):
         f = 1.0 if fa == "f" else -1.0
         for s in (-1.0, 1.0):
             leg = fa + ("l" if s < 0 else "r")
             root = (s * 10.0, yh, 32.0)
-            hip = (s * 22.0, yh + f * 4.0, 22.0)   # the strut near plumb, so a turn of the coxa rows the hip fore and aft (the sixth notes)
-            knee = (s * 38.0, yh + f * 26.0, 56.0)
-            ankle = (s * 46.0, yh + f * 34.0, 7.0)
-            legs[leg], roots[leg] = (hip, knee, ankle), root
-            b.prism("x", root[0], root[1], root[2], 5.0, 6.0, "steel.dark", 6, "coxa_pin")
-            # A yaw at each root (the ninth notes: the shuffle slid), so a leg's plane can turn
-            # about up and a planted foot stays planted while the body pivots (_pivot); at
-            # rest through the walk.
-            yawj = b.joint("yaw_%s" % leg, root, axis="yaw", limits=(-30.0, 30.0))
-            yawj.__enter__()
-            with b.joint("coxa_%s" % leg, root, limits=(-25.0, 25.0)):
+            heading = math.degrees(math.atan2(-s * 36.0, f * 34.0))   # the plane out through the foot, which stands where it stood
+            out = (-math.sin(math.radians(heading)), math.cos(math.radians(heading)))
+            on = lambda r, z: (root[0] + out[0] * r, root[1] + out[1] * r, z)
+            hip, knee, ankle = on(12.65, 22.0), on(38.2, 56.0), on(math.hypot(36.0, 34.0), 7.0)   # each as far out from the root as it stood
+            legs[leg] = (hip, knee, ankle)
+            limbs[leg] = {"yaw": "yaw_" + leg, "hip": "hip_" + leg, "knee": "knee_" + leg, "ankle": "ankle_" + leg,
+                          "at": legs[leg], "root": root, "heading": heading}
+            b.prism("z", root[0], root[1], root[2], 5.0, 6.0, "steel.dark", 6, "coxa_pin")
+            # The limits hold what the walk, the acts and the death below ask, with a margin.
+            with b.joint("yaw_%s" % leg, root, axis="yaw", limits=(-35.0, 35.0), heading=heading):
                 _beam(b, root, hip, _sq(9.0, 10.0), _sq(8.0, 9.0), "steel.dark", "strut")
-                b.prism("x", hip[0], hip[1], hip[2], 5.5, 10.5, "steel.dark", 6, "hip_pin")
-                # Hip, knee and ankle on every leg, the ankle keeping the foot flat through a
-                # stride; the limits hold what the gait and the acts below ask, with a margin.
-                with b.joint("hip_%s" % leg, hip, limits=(-50.0, 50.0)):
+                _hinge_pin(b, hip, heading, 5.5, 10.5, "steel.dark", "hip_pin")
+                with b.joint("hip_%s" % leg, hip, limits=(-45.0, 45.0), heading=heading):
                     _beam(b, hip, knee, _sq(10.0, 11.0), _sq(8.5, 9.5), "steel.plate", "thigh")
-                    b.prism("x", knee[0], knee[1], knee[2], 6.4, 11.5, "steel.dark", 6, "knee")   # a hinge block big enough to own the corner
-                    with b.joint("knee_%s" % leg, knee, limits=(-60.0, 60.0)):
+                    _hinge_pin(b, knee, heading, 6.4, 11.5, "steel.dark", "knee")   # a hinge block big enough to own the corner
+                    with b.joint("knee_%s" % leg, knee, limits=(-60.0, 60.0), heading=heading):
                         _beam(b, knee, ankle, _sq(8.0, 9.0), _sq(7.0, 8.0), "steel.panel", "shin")
-                        b.prism("x", ankle[0], ankle[1], ankle[2], 3.8, 9.0, "steel.dark", 6, "ankle_pin")
-                        with b.joint("ankle_%s" % leg, ankle, limits=(-50.0, 50.0)):
+                        _hinge_pin(b, ankle, heading, 3.8, 9.0, "steel.dark", "ankle_pin")
+                        # The ankle keeps the foot flat and square to the body, turning every way.
+                        with b.joint("ankle_%s" % leg, ankle, limits=(-50.0, 50.0), heading=heading):
                             b.box(ankle[0] - 6.0, ankle[0] + 6.0, ankle[1] - 7.0, ankle[1] + 7.0, 2.0, 7.5, "steel.dark", "foot")
                             b.box(ankle[0] - 7.5, ankle[0] + 7.5, ankle[1] - 8.5, ankle[1] + 8.5, 0.0, 2.5, "steel.dark", "sole")
                             b.box(ankle[0] - 6.5, ankle[0] + 6.5, ankle[1] + min(f * 8.5, f * 11.5), ankle[1] + max(f * 8.5, f * 11.5), 0.0, 4.0, "steel.plate", "toe_plate")
-            yawj.__exit__(None, None, None)
     # The body, a turret on the hub that turns and nods (the joint named head yaws): a dark
     # lower hull running out into a wide flat jaw under the brow, an armoured upper hull over
     # it with a wedge brow, its face a dark visor band with two slit eyes (lamps, so they burn:
@@ -5059,8 +5063,8 @@ def funnel_web(b):
     # every gun turning slowly and not far with a pause before it turns back). Degrees and
     # seconds; a key is (t, value) on the joint's own axis or (t, pitch, yaw, roll); a body
     # key is (t, dx, dy, dz) or (t, dx, dy, dz, yaw, pitch, roll); a glow key is (t, k), k
-    # the light added over rest. The feet stay planted while the hub moves (_planted); the
-    # coxae rest through the acts, since the solver plants from the hips. The eighth notes:
+    # the light added over rest. The feet stay planted while the hub moves (_planted), each
+    # leg's bearing swinging it round after its foot as the body moves. The eighth notes:
     # the guns clipped the fore legs' shins when the body twisted past twenty-five degrees,
     # so a twist is the head's twenty and a pivot of the legs for the rest, a little
     # predatory skittering (the ninth notes: it slid, since the feet were not planted; now
@@ -5068,8 +5072,6 @@ def funnel_web(b):
     # yaw joint holding its plane on its foot); and the vertical range is this walker's
     # own, its legs and its torso mount looking up and down, so it rears, sinks and coils
     # through the acts.
-    limb = lambda leg: {"hip": "hip_" + leg, "knee": "knee_" + leg, "ankle": "ankle_" + leg, "at": legs[leg]}
-    limbs = {leg: limb(leg) for leg in ("fl", "fr", "hl", "hr")}
 
     # The ambush: it sinks low and coils, the eyes burning, the whole body tipped down at
     # what it watches, holds, and strikes, up and forward; then it draws back up. The strike
@@ -5087,7 +5089,7 @@ def funnel_web(b):
     REAR, LOW, REST = (0.0, 8.0, 3.0), (0.0, -8.0, -3.0), (0.0, 0.0, 0.0)
     # The first turn in under a second (the tenth notes: it was the slow one, seven degrees
     # a second against the swing's fifteen), the steps quick enough to want thirty keys a second.
-    tracks, body = _pivot(limbs, roots,
+    tracks, body = _pivot(limbs,
                           yaw=[(0.5, 0.0), (1.7, 0.0), (2.6, 12.0), (3.9, 12.0), (5.5, -12.0), (6.7, -12.0), (8.1, 0.0), (8.6, 0.0)],
                           pose=[(0.5, REST), (1.6, REAR), (3.8, REAR), (5.5, LOW), (6.6, LOW), (8.2, REST)],
                           groups=[(1.7, 2.6, A), (3.9, 5.5, B), (6.7, 8.1, A)], until=8.6, hz=30.0)
@@ -5096,7 +5098,7 @@ def funnel_web(b):
           glow=[(["lamp"], [(1.0, 0.0), (1.8, 6.0), (7.8, 6.0), (8.6, 0.0)])])
     # Sighting in: it pivots and twists to bring the launcher to bear as it rises lit,
     # holds, then pivots and twists the other way, rearing as the roof gun elevates.
-    tracks, body = _pivot(limbs, roots,
+    tracks, body = _pivot(limbs,
                           yaw=[(0.5, 0.0), (0.6, 0.0), (2.0, 8.0), (3.6, 8.0), (5.2, -8.0), (6.5, -8.0), (7.9, 0.0), (8.2, 0.0)],
                           pose=[(0.5, REST), (3.4, REST), (5.4, (0.0, 6.0, 2.0)), (6.4, (0.0, 6.5, 2.0)), (8.0, REST)],
                           groups=[(0.6, 2.0, A), (3.6, 5.2, B), (6.5, 7.9, A)], until=8.2)
@@ -5124,11 +5126,11 @@ def funnel_web(b):
     # Movement, a creep (Ryan, 19 October: walk creepy, the upper legs in the walk beside the
     # solver, the Ammit's way): every foot takes one step a stride, out of step, hind then
     # fore on a side and the pairs offset, two or three feet down at any moment, each planted
-    # while the body passes over it, the body level and never rolling. The coxae row (his
-    # choice among the options, the sixth notes): each leg's base swings forward as its foot
-    # lands, smoothly back through the stance and forward again through the swing, the solver
-    # planting the foot under it (a limb's "coxa" in _plant), so the whole leg sweeps as one
-    # and nothing in it is a bump; it had lifted each leg in a hitch through the swing. The
+    # while the body passes over it, the body level and never rolling. Each leg's base swings
+    # forward as its foot lands, smoothly back through the stance and forward again through
+    # the swing, so the whole leg sweeps as one and nothing in it is a bump (his choice among
+    # the options, the sixth notes, a coxa joint rowing it then and the bearing at its root
+    # now: _plant's radial limb); it had lifted each leg in a hitch through the swing. The
     # feet flicked forward (the sixth notes), so the foot's carry fills nearly the whole swing
     # (`carry`). Its legs still moved too quickly (Ryan, 3 December: "could use a longer
     # stride"): it is the map's fastest walker, and at a sweep of 36, down seven tenths of the
@@ -5139,11 +5141,10 @@ def funnel_web(b):
     # far too busy) and the head's turn toward each foot (weird).
     DUTY = 0.55
     walk = [dict(limbs[leg], phase={"hl": 0.0, "hr": 0.5, "fl": 0.2, "fr": 0.7}[leg],
-                 shift=(8.0 if leg[0] == "f" else -8.0), nod=(0.6 if leg[0] == "f" else -0.4),
-                 coxa=("coxa_" + leg, roots[leg], _coxa_row(DUTY, 10.0)))
+                 shift=(8.0 if leg[0] == "f" else -8.0), nod=(0.6 if leg[0] == "f" else -0.4))
             for leg in ("fl", "fr", "hl", "hr")]   # each stance a little out from the rest foot, so a lifted foot never folds the leg under its low hip
     tracks, body, stride = _plant(walk, sweep=56.0, duty=DUTY, lift=6.0, crouch=0.3, dip=0.6, nod=0.4, reach=0.96, airborne=0.97, smooth=0.02, n=80, carry=(0.04, 0.92))
-    b.gait(stride=stride, tracks=tracks, body=body, ease="linear")   # the row at twenty degrees was an option for a day (the seventh notes); Ryan could not tell the two apart, so it is gone (the eighth)
+    b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"web_bomb": ("sight_in", 2.0, 3.8)}   # its fixed weapon fires with a slice of its act: the web tube lit (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.aims = {"web_bomb": "head"}   # the Web Bomb rides the head with the rest of its guns, so the head turns to aim it
     b.move(accel=0.9, heft=0.16)
@@ -5156,16 +5157,21 @@ def funnel_web(b):
     # first whatever the legs do; the belly on the floor wants the hinges higher or lifting.
     # The legs hold a moment, a fifth of the way, before they give, so the body comes down onto the
     # hinges at speed (Ryan, 2 December: it "doesn't impact enough when it hits the ground").
+    # Each foot splays out along its own leg's line (4 December, as its knees fold now), the fore
+    # feet further as the nose goes down, and comes to lie flat on the floor beside the fore hinges.
+    # The head slumps six degrees aside: its hull's corner came down through the thigh at ten, the
+    # thigh lying along its leg's line beside the hull (tools/death_floor.gd --clip).
     D, HOLD = 1.2, 0.55
     give = lambda *v: [(HOLD,) + tuple(0.2 * x for x in v), (D,) + tuple(v)]
-    tracks = {"head": give(-10.0, 10.0, 0.0), "elev_top": give(-8.0)}
-    for side in ("l", "r"):
-        for leg, (coxa, hip, knee, ankle) in (("f", (-7.5, 22.5, 26.5, -35.5)), ("h", (-7.5, -12.5, -2.5, 27.5))):
-            tracks["coxa_" + leg + side] = give(coxa)
-            tracks["hip_" + leg + side] = give(hip)
-            tracks["knee_" + leg + side] = give(knee)
-            tracks["ankle_" + leg + side] = give(ankle)
-    b.death(D, tracks, body=give(0.0, 0.0, -8.0, 0.0, -4.5, 0.0), impact=LANDING_HARD)
+    tracks = {"head": give(-10.0, 6.0, 0.0), "elev_top": give(-8.0)}
+    fell = (0.0, 0.0, -8.0, 0.0, -4.5, 0.0)
+    floor = min(_on_body(l["at"][0], fell)[2] for l in limbs.values()) - 5.5   # where the lowest hinge's pin meets the floor
+    for leg, l in limbs.items():
+        _r, out, _pts = _radial(l)
+        e, splay = l["at"][2], (21.6 if leg[0] == "f" else 4.7)
+        yaw, hip, knee, ankle = _radial_angles(l, (e[0] + out[0] * splay, e[1] + out[1] * splay, floor + e[2]), fell)
+        tracks[l["yaw"]], tracks[l["hip"]], tracks[l["knee"]], tracks[l["ankle"]] = give(yaw), give(hip), give(knee), give(*ankle)
+    b.death(D, tracks, body=give(*fell), impact=LANDING_HARD)
 
 funnel_web.maker = "wainwright_sutler"
 
@@ -11241,6 +11247,14 @@ def _beam(b, p0, p1, ring0, ring1, material, label):
     return _rings(b, rings, material, label, (Vector(p0), d, side, up, None))
 
 
+def _hinge_pin(b, at, heading, radius, length, material, label):
+    """A six-sided pin along a hinge whose axle is laid `heading` degrees about up from the
+    axle line (x): b.prism("x", ...) turned square to a radial limb's plane (_radial)."""
+    pts = [(radius * math.cos(i * math.pi / 3.0), radius * math.sin(i * math.pi / 3.0)) for i in range(6)]
+    m = Matrix.Translation(at) @ Matrix.Rotation(math.radians(heading) + math.pi / 2.0, 4, "Z")
+    return b.loft([(-length / 2.0, pts), (length / 2.0, pts)], material, label, m)
+
+
 def _tube(b, p0, p1, r_out, r_in, n, material, label, floor_material="bore.dark", floor_depth=0.5, floor=True, phase=0.0, rake=None):
     """A hollow cylinder from `p0` to `p1`, open at `p1`: an outer wall, the rim, an inner wall
     down to a dark floor just above `p0`. A recessed gun port: the mount sits on the floor
@@ -11485,8 +11499,61 @@ def _bend(at):
     """Which way a leg's knee folds, from its (hip, knee, end) points at rest: -1 with the knee
     ahead of the line from hip to end (the knee pointing forward), 1 behind it."""
     h3, k3, e3 = at
-    h, k, e = (h3[1], h3[2]), (k3[1], k3[2]), (e3[1], e3[2])
+    return _bend2((h3[1], h3[2]), (k3[1], k3[2]), (e3[1], e3[2]))
+
+
+def _bend2(h, k, e):
+    """_bend from a limb's hip, knee and end at rest as pairs in the plane it folds in."""
     return 1.0 if math.sin(math.atan2(e[1] - k[1], e[0] - k[0]) - math.atan2(k[1] - h[1], k[0] - h[0])) >= 0.0 else -1.0
+
+
+def _radial(l):
+    """A radial limb's yaw pivot, the way its plane runs out from it in plan at rest, and its
+    hip, knee and end in that plane as (out, up) pairs. A radial limb (Ryan, 4 December: the
+    spiders, their knees folding along their own legs' lines) has every point in the upright
+    plane through its "root" laid "heading" degrees about up from straight ahead (positive to
+    the left), each of its joints turning on the axle square to that plane, and a yaw at its
+    root swinging the plane round: its own joint ("yaw") or, with none named, its hip's."""
+    R, th = l["root"], math.radians(l["heading"])
+    d = (-math.sin(th), math.cos(th))
+    pts = []
+    for p in l["at"]:
+        vx, vy = p[0] - R[0], p[1] - R[1]
+        off = vx * math.cos(th) + vy * math.sin(th)
+        if abs(off) > 0.05:
+            raise ValueError("a radial limb's point %s lies %.2f off its plane" % (tuple(p), off))
+        pts.append((vx * d[0] + vy * d[1], p[2]))
+    return R, d, pts
+
+
+def _radial_angles(l, target, body, foot_yaw=0.0):
+    """A radial limb's yaw, hip, knee and ankle (degrees, the ankle's as (pitch, yaw, roll))
+    that put its end on `target` (the model's rest frame) under a body posed `body` (dx, dy,
+    dz, yaw, pitch, roll), its foot flat and turned `foot_yaw` degrees about up from the way
+    the body faces: the yaw swings the limb's plane onto the target, the hip and the knee
+    reach it in that plane (_ik2) and the ankle sets the foot, by the engine's own sums, so a
+    foot planted here stays planted there."""
+    R, d, (h, k, e) = _radial(l)
+    p = _to_body3(target, body)
+    vx, vy = p[0] - R[0], p[1] - R[1]
+    yaw = (math.degrees(math.atan2(vy, vx) - math.atan2(d[1], d[0])) + 180.0) % 360.0 - 180.0
+    a, b = _ik2(h, k, e, (math.hypot(vx, vy), p[2]), l.get("bend", _bend2(h, k, e)))
+    th = l["heading"]
+    chain = _mm(_basis(body[4], 0.0, body[5]), _mm(_basis(0.0, yaw + th, 0.0), _basis(a + b, 0.0, 0.0)))
+    return yaw, a, b, _euler_deg(_mm(_tr(chain), _mm(_basis(0.0, foot_yaw, 0.0), _basis(0.0, th, 0.0))))
+
+
+def _radial_key(tracks, l, t, q):
+    """A radial limb's solve (_radial_angles) keyed at `t` into `tracks` (joint -> keys): its
+    yaw on its own joint, or on its hip beside the hip's pitch where the hip is its root."""
+    yaw, a, b, c = q
+    if l.get("yaw"):
+        tracks.setdefault(l["yaw"], []).append((t, round(yaw, 3)))
+        tracks.setdefault(l["hip"], []).append((t, round(a, 3)))
+    else:
+        tracks.setdefault(l["hip"], []).append((t, round(a, 3), round(yaw, 3), 0.0))
+    tracks.setdefault(l["knee"], []).append((t, round(b, 3)))
+    tracks.setdefault(l["ankle"], []).append((t, round(c[0], 3), round(c[1], 3), round(c[2], 3)))
 
 
 def _lerp_keys(keys, t):
@@ -11518,10 +11585,15 @@ def _planted(limbs, body):
     the weight of the machine believable): `body` the act's keys as (t, dy, dz, pitch), and
     each limb's foot stays where it stands while the body squats, rears or tips over it. A
     limb is a dict as _plant takes ("hip", "knee", "ankle", "at"). Returns joint -> keys,
-    to merge into the act's tracks, and the body keys in the act's own shape."""
+    to merge into the act's tracks, and the body keys in the act's own shape. A radial limb
+    (_radial) stands as _radial_angles has it."""
     tracks = {}
     for l in limbs:
         e = l["at"][2]
+        if l.get("heading") is not None:
+            for t, dy, dz, pitch in body:
+                _radial_key(tracks, l, t, _radial_angles(l, e, (0.0, dy, dz, 0.0, pitch, 0.0)))
+            continue
         rows = {"hip": [], "knee": [], "ankle": []}
         for t, dy, dz, pitch in body:
             a, b, c = _limb_angles(l, _to_body(e[1], e[2], dy, dz, pitch), pitch)
@@ -11567,6 +11639,32 @@ def _mv(a, v):
 
 def _godot(p):
     return (p[0], p[2], -p[1])
+
+
+def _tr(a):
+    return tuple(tuple(a[j][i] for j in range(3)) for i in range(3))
+
+
+def _to_body3(p, body):
+    """A point fixed on the ground, `p` in the model's rest frame, as the body sees it when
+    the body has slid (dx, dy, dz) and turned (yaw, pitch, roll) about its origin (`body`):
+    the engine's own sums, _to_body's in three axes."""
+    v = _mv(_tr(_basis(body[4], body[3], body[5])), _godot((p[0] - body[0], p[1] - body[1], p[2] - body[2])))
+    return (v[0], -v[2], v[1])
+
+
+def _on_body(p, body):
+    """A point on the body, `p` in the model's rest frame, where it stands once the body has
+    slid and turned as `body` has it: _to_body3 undone."""
+    v = _mv(_basis(body[4], body[3], body[5]), _godot(p))
+    return (v[0] + body[0], -v[2] + body[1], v[1] + body[2])
+
+
+def _euler_deg(m):
+    """A turn (a 3x3 matrix in Godot's axes) as a joint's (pitch, yaw, roll) degrees: _basis
+    undone."""
+    x = math.asin(max(-1.0, min(1.0, -m[1][2])))
+    return math.degrees(x), math.degrees(math.atan2(m[0][2], m[2][2])), -math.degrees(math.atan2(m[1][0], m[1][1]))
 
 
 def _leg_fk(leg, q, body):
@@ -11669,7 +11767,9 @@ def _steps(limbs, frames):
     sinks): `limbs` maps a name to a limb as _plant takes it ("hip", "knee", optional
     "ankle", "at"), `frames` is a list of (t, (dy, dz, pitch), {name: (y, z)}) with every
     named end where it is at that moment (its rest point until first named, then the last
-    place named). A foot with an ankle stays flat. Returns joint -> keys and the body keys."""
+    place named). A foot with an ankle stays flat. A radial limb (_radial) keeps its end's x at
+    rest, so its yaw swings it round to where it is named. Returns joint -> keys and the body
+    keys."""
     at = {n: (l["at"][2][1], l["at"][2][2]) for n, l in limbs.items()}
     tracks = {}
     for l in limbs.values():
@@ -11680,6 +11780,9 @@ def _steps(limbs, frames):
     for t, (dy, dz, pitch), feet in frames:
         at.update(feet)
         for n, l in limbs.items():
+            if l.get("heading") is not None:
+                _radial_key(tracks, l, t, _radial_angles(l, (l["at"][2][0], at[n][0], at[n][1]), (0.0, dy, dz, 0.0, pitch, 0.0)))
+                continue
             a, k, c = _limb_angles(l, _to_body(at[n][0], at[n][1], dy, dz, pitch), pitch)
             tracks[l["hip"]].append((t, round(a, 3)))
             tracks[l["knee"]].append((t, round(k, 3)))
@@ -11727,14 +11830,10 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
     share of the swing the foot's forward travel takes, (start, length): the foot lifts
     straight up until `start` of its swing and sets straight down after start + length, and
     crosses the sweep between, so a wider carry is a slower flick (the Funnel-web, 19
-    October: its feet flicked forward). A limb's "coxa" is a joint between the body and its
-    hip, turning on the limb's own axle, (joint name, pivot, angle): the angle a function of
-    the limb's step phase (0 landing, `duty` lifting off) giving degrees, the coxa's own
-    cyclic motion, and the solver plants the foot under it: the limb's rest points are turned
-    about the pivot by the angle before each solve, so the hip and knee are relative to the
-    coxa, and the foot stays flat under all three (the Funnel-web's row, Ryan's choice of 19
-    October: the leg's base swings back through the stance and forward through the swing,
-    so the whole leg sweeps as one and nothing in it is a bump). Returns (tracks, body,
+    October: its feet flicked forward). A radial limb (_radial) keeps its foot's x at rest,
+    its yaw swinging the whole leg round after the foot through the stance and the swing
+    alike, so the leg sweeps as one and nothing in it is a bump (the Funnel-web's, 4
+    December), its ankle keeping the foot flat and square to the body. Returns (tracks, body,
     stride) for b.gait with ease "linear" (dense keys, n a cycle)."""
     stride = sweep / duty
     loop = max(int(l.get("cycles", 1)) for l in limbs)   # the most steps any limb takes in a cycle
@@ -11791,8 +11890,14 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
             if not down and airborne is None:
                 continue
             h3, k3, e3 = l["at"]
-            span = (reach if down else airborne) * (math.hypot(k3[1] - h3[1], k3[2] - h3[2]) + math.hypot(e3[1] - k3[1], e3[2] - k3[2]))
-            dy = y - h3[1]
+            if l.get("heading") is not None:
+                # In the limb's own plane, the hip as far out from the root as it stands.
+                R, _d, (h, k, e) = _radial(l)
+                span = (reach if down else airborne) * (math.hypot(k[0] - h[0], k[1] - h[1]) + math.hypot(e[0] - k[0], e[1] - k[1]))
+                dy = math.hypot(e3[0] - R[0], y - R[1]) - h[0]
+            else:
+                span = (reach if down else airborne) * (math.hypot(k3[1] - h3[1], k3[2] - h3[2]) + math.hypot(e3[1] - k3[1], e3[2] - k3[2]))
+                dy = y - h3[1]
             ride = min(ride, z + math.sqrt(max(0.0, span * span - dy * dy)) - h3[2])
         jolt = 0.0
         pitch_jolt = 0.0
@@ -11823,20 +11928,22 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
     pose = [(rides[i] - crouch - dip * jolts[i], -nod * pitch_jolts[i]) for i in range(n + 1)]
     tracks = {}
     for l in limbs:
-        rows = {"hip": [], "knee": [], "ankle": [], "coxa": []}
-        coxa = l.get("coxa")
-        k = int(l.get("cycles", 1))
+        if l.get("heading") is not None:
+            rows = {}
+            for i in range(n + 1):
+                p = i / float(n)
+                y, z, _down = foot(l, p)
+                dz, pitch = pose[i]
+                _radial_key(rows, l, p, _radial_angles(l, (l["at"][2][0], y, z), (0.0, 0.0, dz, 0.0, pitch, 0.0)))
+            for jn, keys in rows.items():
+                tracks[jn] = (keys, 0.0)
+            continue
+        rows = {"hip": [], "knee": [], "ankle": []}
         for i in range(n + 1):
             p = i / float(n)
             y, z, _down = foot(l, p)
             dz, pitch = pose[i]
-            if coxa:
-                th = float(coxa[2]((p * k - l["phase"]) % 1.0))
-                a, b, c = _limb_angles(dict(l, at=_turned(l["at"], coxa[1], th)), _to_body(y, z, 0.0, dz, pitch), pitch)
-                c -= th
-                rows["coxa"].append((p, round(th, 3)))
-            else:
-                a, b, c = _limb_angles(l, _to_body(y, z, 0.0, dz, pitch), pitch)
+            a, b, c = _limb_angles(l, _to_body(y, z, 0.0, dz, pitch), pitch)
             rows["hip"].append((p, round(a, 3)))
             rows["knee"].append((p, round(b, 3)))
             rows["ankle"].append((p, round(c, 3)))
@@ -11844,8 +11951,6 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
         tracks[l["knee"]] = (rows["knee"], 0.0)
         if l.get("ankle"):
             tracks[l["ankle"]] = (rows["ankle"], 0.0)
-        if coxa:
-            tracks[coxa[0]] = (rows["coxa"], 0.0)
     body = [(i / float(n), 0.0, 0.0, round(dz, 3), 0.0, round(pitch, 3), 0.0) for i, (dz, pitch) in enumerate(pose)]
     return tracks, body, stride
 
@@ -11886,31 +11991,18 @@ def _swagger(limbs, body, sway=0.0, roll=0.0, turn=0.0):
     return {jn: (keys, 0.0) for jn, keys in rows.items()}, out
 
 
-def _turned(at, pivot, degrees):
-    """A limb's (hip, knee, end) rest points turned `degrees` about `pivot` on the limb's
-    axle (x; positive raises the forward end, the joints' own sense), for a solve under a
-    coxa that has turned so far."""
-    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-    out = []
-    for px, py, pz in at:
-        dy, dz = py - pivot[1], pz - pivot[2]
-        out.append((px, pivot[1] + dy * c - dz * s, pivot[2] + dy * s + dz * c))
-    return tuple(out)
-
-
-def _pivot(limbs, roots, yaw, pose, groups, until, lift=7.0, hz=20.0):
+def _pivot(limbs, yaw, pose, groups, until, lift=7.0, hz=20.0):
     """Leg tracks and body keys for an act that turns a walker on the spot in quick steps
     (the Funnel-web's skitter, Ryan, 19 and 20 October: a shuffle whose planted feet slid
-    was no shuffle). Each leg has a yaw joint at its root ("yaw_" + its name, about up) over
-    its planar chain, so its plane can turn: for a planted foot the yaw is solved each frame
-    to keep the foot's world position in the leg's plane while the body yaws under it, and
-    the planar solver takes the rest, so nothing slides. `yaw` is the body's yaw over the
-    act as (t, degrees) keys, `pose` its (t, (dy, dz, pitch)) keys, `groups` the rounds of
-    steps as (t0, t1, order): over t0..t1 each foot of `order` steps once in its own slot,
-    lifted `lift` and set down where it stands at rest under the body as it will be at t1,
-    so a round ends with every leg at rest under the turned body; `until` ends the keys.
-    `limbs` maps a leg's name to its limb as _plant takes it, `roots` to its yaw joint's
-    pivot. Dense keys, for ease "linear"."""
+    was no shuffle). Every limb is radial (_radial): while the body yaws over a planted foot
+    its limb's yaw swings the limb's plane onto the foot each frame, the hip and the knee
+    reach it in that plane and the ankle holds the foot pointing as it landed, so nothing
+    slides or turns on the ground. `yaw` is the body's yaw over the act as (t, degrees) keys,
+    `pose` its (t, (dy, dz, pitch)) keys, `groups` the rounds of steps as (t0, t1, order):
+    over t0..t1 each foot of `order` steps once in its own slot, lifted `lift` and set down
+    where it stands at rest under the body as it will be at t1, pointing the way the body
+    will face, so a round ends with every leg at rest under the turned body; `until` ends the
+    keys. `limbs` maps a leg's name to its limb. Dense keys, for ease "linear"."""
     def at(keys, t):
         return _lerp_keys(keys, t)
     def pose_at(t):
@@ -11925,9 +12017,8 @@ def _pivot(limbs, roots, yaw, pose, groups, until, lift=7.0, hz=20.0):
     def rot(v, deg):
         c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
         return (v[0] * c - v[1] * s_, v[0] * s_ + v[1] * c)
-    # Where each foot stands in the world (horizontal) at a time, and its leg's own
-    # placement plan: before its step in a round it stands where the round began, after it
-    # where the round ends; between rounds every foot stands at rest under the body.
+    # Each foot's placement plan: before its step in a round it stands where the round began,
+    # after it where the round ends; between rounds every foot stands at rest under the body.
     steps = {}   # leg -> [(t_lift, t_land, yaw_before, yaw_after)]
     for t0, t1, order in groups:
         dt = (t1 - t0) / len(order)
@@ -11935,7 +12026,8 @@ def _pivot(limbs, roots, yaw, pose, groups, until, lift=7.0, hz=20.0):
             a = t0 + k * dt
             steps.setdefault(leg, []).append((a + dt * 0.08, a + dt * 0.92, at(yaw, t0), at(yaw, t1)))
     def world_foot(leg, t):
-        """The foot's world (x, y) at t, planted; or (old, new, u) while it is in the air."""
+        """The foot's place on the ground (x, y), the way it points (degrees about up) and
+        its height at t: where it stood until it lifts, then across to where it lands."""
         e = limbs[leg]["at"][2]
         rest = (e[0], e[1])
         stood = 0.0
@@ -11943,58 +12035,22 @@ def _pivot(limbs, roots, yaw, pose, groups, until, lift=7.0, hz=20.0):
             if t < t_lift:
                 break
             if t < t_land:
-                return (rot(rest, stood), rot(rest, y1), (t - t_lift) / (t_land - t_lift))
+                u = (t - t_lift) / (t_land - t_lift)
+                w = u * u * (3.0 - 2.0 * u)
+                a, c = rot(rest, stood), rot(rest, y1)
+                return (a[0] + (c[0] - a[0]) * w, a[1] + (c[1] - a[1]) * w), stood + (y1 - stood) * w, e[2] + lift * math.sin(math.pi * u)
             stood = y1
-        return rot(rest, stood)
-    def solve(leg, fw, theta, prev):
-        """The leg's yaw (degrees) and its planar foot target (y) for a world foot `fw`
-        under a body yawed `theta`: the one solution nearest `prev`."""
-        r = roots[leg]
-        e = limbs[leg]["at"][2]
-        ex = e[0] - r[0]
-        rw = rot((r[0], r[1]), theta)
-        v = (fw[0] - rw[0], fw[1] - rw[1])
-        rho = math.hypot(v[0], v[1])
-        beta = math.atan2(v[1], v[0])
-        g = math.acos(max(-1.0, min(1.0, ex / rho)))
-        best = None
-        for alpha in (beta - g, beta + g):
-            phi = math.degrees(alpha) - theta
-            phi = (phi + 180.0) % 360.0 - 180.0
-            if best is None or abs(phi - prev) < abs(best[0] - prev):
-                y_leg = -v[0] * math.sin(alpha) + v[1] * math.cos(alpha)
-                best = (phi, r[1] + y_leg)
-        return best
+        return rot(rest, stood), stood, e[2]
     tracks = {}
-    for leg, l in limbs.items():
-        for jn in ("yaw_" + leg, l["hip"], l["knee"], l["ankle"]):
-            tracks[jn] = []
     body = []
     n = int(round(until * hz))
-    prev = {leg: 0.0 for leg in limbs}
     for i in range(n + 1):
         t = round(i / hz, 3)
         theta = at(yaw, t)
         dy, dz, pitch = pose_at(t)
         for leg, l in limbs.items():
-            e = l["at"][2]
-            fw = world_foot(leg, t)
-            if isinstance(fw[0], tuple):
-                old, new, u = fw
-                p0, p1 = solve(leg, old, theta, prev[leg]), solve(leg, new, theta, prev[leg])
-                w = u * u * (3.0 - 2.0 * u)
-                phi = p0[0] + (p1[0] - p0[0]) * w
-                y = p0[1] + (p1[1] - p0[1]) * w
-                z = e[2] + lift * math.sin(math.pi * u)
-            else:
-                phi, y = solve(leg, fw, theta, prev[leg])
-                z = e[2]
-            prev[leg] = phi
-            a, k, c = _limb_angles(l, _to_body(y, z, dy, dz, pitch), pitch)
-            tracks["yaw_" + leg].append((t, round(phi, 3)))
-            tracks[l["hip"]].append((t, round(a, 3)))
-            tracks[l["knee"]].append((t, round(k, 3)))
-            tracks[l["ankle"]].append((t, round(c, 3)))
+            (x, y), h, z = world_foot(leg, t)
+            _radial_key(tracks, l, t, _radial_angles(l, (x, y, z), (0.0, dy, dz, theta, pitch, 0.0), h - theta))
         body.append((t, 0.0, round(dy, 3), round(dz, 3), round(theta, 3), round(pitch, 3), 0.0))
     return tracks, body
 
@@ -12176,16 +12232,6 @@ def _dense(keys, hz=30.0):
                 out.append((t,) + tuple(round(x + (y - x) * w, 3) for x, y in zip(a[1:], c[1:])))
                 break
     return out
-
-def _coxa_row(duty, row):
-    """A coxa's row for _plant: `row` degrees forward as the foot lands, swung smoothly back
-    to `row` degrees behind as it lifts off, and forward again through the swing, each half
-    a cosine so the base never snaps (the Funnel-web, 19 October)."""
-    def angle(q):
-        if q < duty:
-            return row * math.cos(math.pi * q / duty)
-        return -row * math.cos(math.pi * (q - duty) / (1.0 - duty))
-    return angle
 
 
 def _gallop(limbs, sweep, duty=0.34, lift=16.0, crouch=1.0, hop=3.0, rock=4.0, dip=2.0, reach=0.97, smooth=0.03, n=160, thud=False, airborne=None):
