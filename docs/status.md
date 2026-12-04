@@ -347,8 +347,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   branch not yet landed. The page is about 200,000 tokens to read (about 30 KB a chunk in the
   tables, 60 KB elsewhere), so a session near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 398
-  (2 December) is the last publish: the Mole's rig with its two deaths and the hangar's
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 405
+  (4 December, from `claude/beautiful-einstein-vb155c`) is the last publish: the page draws a
+  passive, a step, a module's rule and a term's entry as the codex does (`dd8cb9a`), and
+  `readouts.json` carries the codex's look, rebuilt on the tree 403 was published from
+  (`claude/sweet-meitner-9lux95`); every other file is as 404 left it. Before those, 398
+  (2 December): the Mole's rig with its two deaths and the hangar's
   `motion.js` with a death in the ground (`e41d7487`), onto 397, the Echidna's portraits again,
   its vent and its blue beads (`f165cc0e`, the 30 November pair kept as its before), and 396,
   every file of it main's as the deaths of 2 December landed (`087a9e7f`): the Macaque's model
