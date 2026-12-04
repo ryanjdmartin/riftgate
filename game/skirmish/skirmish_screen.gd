@@ -40,13 +40,18 @@ var BACK_Y := 72.0    # the foes' ground starts 14 above: 16 px of black under t
 var FRONT_Y := 266.0
 const SLOT_SIZE := Vector2(150, 194)     # floating gauge 18 + a 72x96 foe at two device pixels a pixel on the 1080 phone (96x128 design) + chip row 38
 const MASSIVE_SIZE := Vector2(150, 388)  # 96x144 massive foes across both ranks, the same way
-var EYE_Y := 548.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
+var EYE_Y := 532.0   # 12 px into the black under the foes' ground, the same as its margin from the right edge
 ## The side of the row's square buttons (LOG, the controls' switch, the eye), and the height of the
 ## powers' slots beside them (Ryan, 4 December: "They and the log/view/target buttons should be the
 ## same height ... I'd like to keep them square if possible").
 const EYE := 60.0
-var POWERS_Y := 546.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
+var POWERS_Y := 530.0   # the commander's powers, on the row the log strip stood on (Ryan, 3 December)
 const POWERS_H := EYE + 14.0   # the powers' row's glass under POWERS_Y: its buttons and slots, 2 down, and 12 under them
+## From the powers' row to the die faces under it, on any glass (Ryan, 4 December: "I would maybe use
+## some of the space to create a bit of a gap between the new buttons and the die faces. Giving the
+## rest of the height to the sprite field above helps with the new chip layout"): a taller glass
+## gives the field above the row its height, never this gap (_lay_rows).
+const POWERS_DICE_GAP := 38.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
 var REROLL_Y := 768.0
@@ -61,15 +66,15 @@ const MECH_SIZE := Vector2(176, 284)   # gauges 46 + 80x96 sprite at 2x + chip r
 ## UI"): the rows wrap at a machine's width, so three hold six or more.
 const CHIP_ROOM := 2.0 * (UnitView.CHIP_H + UnitView.ROW_GAP)
 var BOTTOM_Y := 1210.0
-## The rows' places on the 1280 design, scaled to the screen in `_build`. The machines stand 40 higher
-## and END TURN 14 lower than until 2 November, so three rows of chips fit between them. The powers'
-## row rests on the dice's glass, so the field above it takes the height the row does not use.
-const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "EYE_Y": 548.0, "POWERS_Y": 546.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
+## The rows' places on the 1280 design, scaled to the screen in `_lay_rows`. The machines stand 40
+## higher and END TURN 14 lower than until 2 November, so three rows of chips fit between them. The
+## powers' row has no place here: it stands POWERS_DICE_GAP over the dice.
+const ROWS := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "DIE_Y": 630.0, "REROLL_Y": 768.0, "MECH_Y": 852.0, "BOTTOM_Y": 1210.0}
 ## The rows with the controls at the bottom (Ryan, 29 October: "Skirmish Controls", "bottom"
 ## or "middle", Settings): the foes where they were, the machines right under them in one
-## scene, then the powers, dice and Reroll, the powers' row far enough down for three rows of chips
-## under the machines. RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
-const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "POWERS_Y": 888.0, "EYE_Y": 890.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
+## scene, then the powers, dice and Reroll, the machines' row resting on the powers' row with room
+## for three rows of chips between. RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it.
+const ROWS_BOTTOM := {"BACK_Y": 72.0, "FRONT_Y": 266.0, "MECH_Y": 480.0, "DIE_Y": 972.0, "REROLL_Y": 1106.0, "BOTTOM_Y": 1210.0}
 ## The field (Ryan, 29 October: "it's 100% field"): one floor from the horizon to the machines'
 ## feet, the other world painted far under the foes and our ground near under the machines,
 ## seen by one level camera that the floor, the backdrop's bands and every machine's view
@@ -505,15 +510,7 @@ func _build() -> void:
 	_log_full = null
 	_chooser = null
 	H = Hud.screen_height(self)
-	for key in ROWS.keys():
-		set(key, float(ROWS[key]) * H / BASE_H)
-	if controls() == "bottom":
-		for key in ROWS_BOTTOM.keys():
-			set(key, float(ROWS_BOTTOM[key]) * H / BASE_H)
-		# The machines' row rests on the powers' row, so a taller glass gives its height to the field
-		# and the machines stand further from the foes, rather than black over the powers (Ryan, 29
-		# October: "extra black space above that doesn't need to be there").
-		MECH_Y = POWERS_Y - MECH_SIZE.y - MECH_POWERS_GAP - CHIP_ROOM
+	_lay_rows()
 	_cam = _field_camera()
 	custom_minimum_size = Vector2(W, H)
 	Hud.inset_screen(self)   # clear of the phone's corners, cutout and gesture zone
@@ -867,6 +864,24 @@ func _build() -> void:
 	_build_chooser()
 	if _menu != null:
 		_menu.move_to_front()
+
+
+## The rows laid for a glass H design pixels tall: the table's places scaled to it (ROWS, or
+## ROWS_BOTTOM with the controls at the bottom) and the powers' row POWERS_DICE_GAP over the dice, so
+## a taller glass gives the field above the row its height.
+func _lay_rows() -> void:
+	for key in ROWS.keys():
+		set(key, float(ROWS[key]) * H / BASE_H)
+	if controls() == "bottom":
+		for key in ROWS_BOTTOM.keys():
+			set(key, float(ROWS_BOTTOM[key]) * H / BASE_H)
+	EYE_Y = DIE_Y - POWERS_DICE_GAP - EYE
+	POWERS_Y = EYE_Y - 2.0
+	if controls() == "bottom":
+		# The machines' row rests on the powers' row, so a taller glass gives its height to the field
+		# and the machines stand further from the foes, rather than black over the powers (Ryan, 29
+		# October: "extra black space above that doesn't need to be there").
+		MECH_Y = POWERS_Y - MECH_SIZE.y - MECH_POWERS_GAP - CHIP_ROOM
 
 
 ## LOG's left edge: left of the controls' switch, the gap between them the switch's to the eye.

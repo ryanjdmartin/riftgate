@@ -2293,6 +2293,29 @@ func test_the_eye_and_reroll_keep_off_the_grounds() -> void:
 	Settings.display["skirmish_controls"] = was
 
 
+## The powers' row stands a gap over the die faces on any glass, a taller one giving the field above
+## the row its height (Ryan, 4 December: "I would maybe use some of the space to create a bit of a gap
+## between the new buttons and the die faces. Giving the rest of the height to the sprite field
+## above"), with the controls in the middle or at the bottom.
+func test_the_powers_row_stands_a_gap_over_the_dice_on_any_glass() -> void:
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
+	for mode in ["middle", "bottom"]:
+		Settings.display["skirmish_controls"] = mode
+		var s := _screen()
+		var row: Rect2 = s._log_btn.get_rect()
+		assert_eq(s.DIE_Y - row.end.y, SkirmishScreen.POWERS_DICE_GAP, "%s: the gap from LOG's row to the die faces" % mode)
+		assert_eq(s.DIE_Y - s.power_slot_rect(0).end.y, SkirmishScreen.POWERS_DICE_GAP, "%s: and from the powers' slots" % mode)
+		var row_at := s.EYE_Y
+		var dice_at := s.DIE_Y
+		s.H = SkirmishScreen.BASE_H * 1.25   # a taller phone's glass
+		s._lay_rows()
+		assert_true(s.DIE_Y > dice_at, "%s: the dice spread down a taller glass" % mode)
+		assert_eq(s.DIE_Y - (s.EYE_Y + SkirmishScreen.EYE), SkirmishScreen.POWERS_DICE_GAP, "%s: the same gap there" % mode)
+		assert_eq(s.EYE_Y - row_at, s.DIE_Y - dice_at, "%s: the row moving with the dice, the field above it taking the height" % mode)
+		s.free()
+	Settings.display["skirmish_controls"] = was
+
+
 func test_replay_steps_order_specials_among_blows_and_name_only_the_named() -> void:
 	# The plaque (decided 9 October): a special always announces, a boss's blow announces
 	# once per move, a plain blow never; the steps follow the sim's order, not the lists'.
