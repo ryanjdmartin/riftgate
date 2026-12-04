@@ -60,7 +60,7 @@ What Ryan raised judging the game (2 December), each a session's to build; where
 - [ ] The Roc's shadow stays on the ground while it climbs (2 December)
 - [ ] The boss a little smaller on the map, and a pack's threat as bare pips at its hex's top right, no box (2 December: the pips' change brought the box back)
 - [ ] A pusher re-routes (2 December): where a stretch of wall nearer than the one it makes for comes in reach, it turns to the stretch nearest its original target, read again at the start of each foe phase
-- [ ] A pack's ring keeps up with the camera (2 December): through every pan or zoom the player did not make (a strike at the wall, a tear opening, an engage) the packs' rings lag behind the screen
+- [ ] A pack's ring keeps up with the camera (2 December): through every pan or zoom the player did not make (a strike at the wall, a tear opening, an engage) the packs' rings lag behind the screen; a pure pan keeps up, a glide that zooms does not (your read, 4 December), and the dither's cells are four screen pixels counted from the map's corner (`bleed.gdshader`), so a zoom slides the pattern and the rings' stepped edges over the ground where a pan carries them
 - [ ] Ability chips as another shape rather than a solid tile (2 December, your idea): a look proposed, apart from a buff's and a debuff's by its outline
 - [ ] An effects pass, some day (2 December): the hit round and the rest
 

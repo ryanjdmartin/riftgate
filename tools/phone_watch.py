@@ -25,7 +25,9 @@ Each sample reads:
   the battery's level and whether it charges;
   the AA mode the game has saved (run-as, so a debug build; nothing saved is the game's default,
     MSAA 4X).
-Without --meminfo every read is the kernel's or the system's, and the game runs no code for one.
+Without --meminfo every read is the kernel's or the system's, and the game runs no code for one:
+on the Pixel 9 a twenty-minute watch forced no garbage collection, and the untouched map held no
+frame of 60 ms or more while the phone was cool (4 December).
 A pid that goes or changes is written down with the crash buffer's tail. The game's own output
 (godot and GodotApp in logcat) is copied beside the CSV, each sample asking logcat for the lines
 since the last it copied: the copy carries on across adb restarting (as a build is installed) or

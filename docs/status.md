@@ -287,16 +287,16 @@ play line in the to-do's Ryan list.
   machine's portrait is made as a battle opens, so the first pan no longer stalls, and each is a
   still picture (Ryan's word). A tap that moves nothing (a machine taken in hand or let go, a hex
   asked about) keeps every pack's walk as planned; laying a move plans them all again, in about
-  7 ms on the desk since the search keeps a bucket queue (about 40 before, when such a move held
-  a frame 62 to 146 ms on the phone; the phone's figure after waits for a play). The weld takes
-  2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the watcher's, not the
-  game's: Android's memory count (`dumpsys meminfo`) made the game collect its garbage at every
-  read, stalling a frame 70 to 110 ms (`docs/measurements.md`, 4 December).
-  `tools/phone_watch.py` now reads the kernel's count, which the game runs no code for (Android's
-  behind `--meminfo`, for a leak hunt), and copies the game's log a sample at a time, so the copy
-  outlasts adb restarting (checked against a stand-in phone, not yet on the Pixel). It logs a
-  run's memory, heat and frame rate over adb, and with `--perf` the debug build's frame log
-  (`game/perf_log.gd`), split by what the screen shows.
+  7 ms on the desk since the search keeps a bucket queue (about 40 before), and on the Pixel no
+  window of planning held a frame of 60 ms or more, where 17 of 75 had held one of 62 to 146 ms.
+  The weld takes 2.4 to 3.8 ms off the map's frame on the desk. The music's pops were the
+  watcher's, not the game's: Android's memory count (`dumpsys meminfo`) made the game collect its
+  garbage at every read, stalling a frame 70 to 110 ms. `tools/phone_watch.py` now reads the
+  kernel's count (Android's behind `--meminfo`, for a leak hunt) and copies the game's log a sample
+  at a time, so the copy outlasts adb restarting; on the Pixel it forced no collection and stalled
+  no frame in twenty minutes (`docs/measurements.md`, 4 December). It logs a run's memory, heat
+  and frame rate over adb, and with `--perf` the debug build's frame log (`game/perf_log.gd`),
+  split by what the screen shows.
 - **Designed and not built.** The promoted forms' one move more (`docs/heroes_proposal.md`); the
   bosses' escorts and stat blocks by tier and ramp (`docs/bosses_proposal.md`); the Fracture's
   prize, the commander layer and the economy's verbs (the bible's sections 8, 10 and 12).

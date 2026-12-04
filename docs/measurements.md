@@ -14190,4 +14190,34 @@ of one that would beat its best.
   `test_the_pack_search_keeps_what_a_plain_scan_gave` holds it to the old search, kept in the
   test, on two seeds of every map shape; it fails when the search takes the neighbours in reverse.
 - On the Pixel, laying a move had held a frame 62 to 146 ms (the entry above), the walks about 40
-  ms of such a frame on the desk. The phone's figure after waits for a play.
+  ms of such a frame on the desk; after, none held one of 60 ms or more (the next entry).
+
+## 4 December: the walk search and the light watcher on the Pixel, by the frame log
+
+Main at `5c464334` (the walk search by a bucket queue, the entry above) on the Pixel 9, a debug
+build at MSAA 4X installed at 12:47, played by Ryan from his saved battle. `phone_watch.py --perf`
+read the phone every ten seconds without `dumpsys meminfo` (the game's memory from its `/proc`
+status), and a side capture copied every garbage collection the phone logged. The phone started
+cold (the skin 28 °C); its big cores were first capped at 12:53:14, the thermal status was light
+from 12:56:34 and moderate by 13:08, so cool here is 12:48 to 12:53:14. A window is one of the
+frame log's five-second lines, its worst that window's longest frame; the earlier column is the
+entry of the same morning, its untouched windows with the old watcher reading and its planning
+windows with none.
+
+| Windows | Cool | Warm | The morning |
+|---|---|---|---|
+| The untouched map | 16, the worst 20 to 51 ms (median 24), none of 60 ms or more | 146, median 27 ms; one of 104 ms, one of 63 as the game was closed, and an 11.6 s pause with it behind another app | 4 of 11 held a frame of 70 to 110 ms |
+| A machine in hand or the map under a finger | 44, the worst at most 51 ms (median 29), none of 60 ms or more | 27, at most 48 ms | 17 of 75 held one of 62 to 146 ms (median 78) |
+
+- Laying a move no longer stalls the phone: none of the 71 windows of planning held a frame of
+  60 ms or more, where 17 of 75 had before. What is left of a laid move is a frame of 30 to 50 ms.
+- The watcher costs the game nothing seen. The game's only garbage collection in twenty minutes
+  was a young one as its battle loaded (12:48:32); the old watcher's memory read forced one at
+  every read. Ryan heard no pop ("steady so far, no dips").
+- The watcher's copy of the game's log is whole: 242 frame log lines, across the install and a
+  restart Ryan made at 13:00 (the crash buffer holds nothing of the game's), its only gaps the
+  battle's opening (a frame of 2.0 s, and of 2.3 s from the save after the restart) and the pause.
+- Cool, most windows ran 59 to 60 fps; warm, a frame grew to 18.5 to 20.5 ms (49 to 54 fps) at
+  every zoom, as in the morning's second round.
+- The game held 850 to 900 MB in RAM through play, 360 to 377 MB of it anonymous, flat once the
+  battle had loaded (+1.8 and +0.5 MB a minute over each process's second half).
