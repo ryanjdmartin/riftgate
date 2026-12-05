@@ -12,21 +12,14 @@ extends Control
 ## view owns no game logic.
 
 signal hex_tapped(h: Vector2i)
-signal hex_double_tapped(h: Vector2i)
-signal unit_held(u: Unit)
-signal hold_released
+signal hex_held(h: Vector2i)
 signal route_drag_started(u: Unit)
 signal route_drag_to(h: Vector2i)
 signal route_drag_ended(commit: bool)
 
-## A tap on a unit and a double-tap on it work as a die's do in a fight (Ryan, 10 November:
-## "Double-tap for codex entries needs to work the same way as the dice do in skirmishes";
-## DieFaceView, whose window this is, from a tap's release to the next touch): the tap lands only
-## once the window has passed with no second touch, so a double-tap opens the codex and never
-## shows a tap's work first (it selected the unit and let it go again); the unit's hex is
-## bracketed from the touch until the tap lands. A tap on bare ground has no entry to wait for and
-## lands at once. The map's window is shorter than the die's.
-const DOUBLE_TAP_SECONDS := 0.1   # the die's is 0.15, which read as lag on a tap that selects (Ryan, 10 November: "The double-tap buffer is too long")
+## A tap lands as the finger lets go, and a hold opens what is held's codex (Ryan, 5 December:
+## "remove double tap codex on everything and replace it with hold, since the lag from the tap delay
+## is so noticeable, which would let us remove that delay"): `hex_held` as the hold's time passes.
 
 const HEX_SIZE := 48.0   # up from 44 (Ryan, 23 September: the map must not get smaller)
 const FOCUS_VIEW_H := 898.0   # the map view's height on the 1280 design: the tilt-shift's focus band is laid out for it, whatever the glass adds
@@ -102,9 +95,6 @@ var _holding := false
 var _press_pos := Vector2.ZERO
 var _last_pos := Vector2.ZERO
 var _press_at := 0.0
-var _tap_due := -1.0                # when a tap waiting out the double-tap window lands; negative, none
-var _tap_hex := Battlefield.NO_HEX   # the hex that tap is on
-var _second := false                # this touch came inside the window on the same hex: its release is the double-tap
 var _touches: Dictionary = {}       # finger index -> position, for the pinch
 var _pinch_d := 0.0                 # the fingers' distance when the pinch last zoomed
 var _pinching := false
@@ -770,15 +760,15 @@ func _draw_map() -> void:
 		for pair in order_pairs():
 			_order_line(pair[0], pair[1])
 	# The fight shown (bible section 5): the next one ENGAGE opens, the one a dragged machine
-	# is over, or a pack looked at: its pack lit, the machines in it bracketed. No band says where
+	# is over, or a pack looked at: its pack lit (but a pack only looked at, contact_hexes), the
+	# machines in it bracketed. No band says where
 	# a machine must stand (the long wall brief 7.2): beside the pack, which the lit move shows.
 	# It stays through ENGAGE's own moves (Ryan, 24 November: the engage pulse "shouldn't disappear
 	# during a move animation"), and wears no label (the same day: "Remove all the 'fight // '
 	# popup labels everywhere"): the queue's crossed swords number it.
 	if not attack.is_empty() and (not is_blocking() or fights_through):
-		var targets: Array = attack.get("targets", [])
-		for u in targets:
-			_contact_effect((u as Unit).pos)
+		for h in contact_hexes():
+			_contact_effect(h)
 		for m in attack.get("committed", []):
 			var c := center((m as Unit).pos)
 			Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), hud, _px(3.0))
@@ -806,9 +796,7 @@ func _draw_map() -> void:
 
 	# The machine in hand wears corner marks that breathe in and out, so they are picked out on
 	# the map (Ryan, 2 December: "the selector marks should continuously move in and out, to make
-	# them easier to pick out"); the hex a tap asked about wears the same (below). A tap waiting
-	# out the double-tap window drew them too, faintly, which read as a twitch as the tap landed
-	# ("it looks weird. Remove it"): nothing is drawn until the tap lands.
+	# them easier to pick out"); the hex a tap asked about wears the same (below).
 	if selected != null:
 		var c := _unit_center(selected)
 		Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.85, Vector2(HEX_SIZE, HEX_SIZE) * 1.7).grow(_px(mark_breath())), _px(12.0), hud, _px(2.0))
@@ -990,6 +978,52 @@ func _draw_cache(c: Dictionary) -> void:
 		draw_texture_rect(tex, Rect2((at - Vector2(ts.x * 0.5, ts.y - SPRITE_FEET)).floor(), ts), false, Color(1, 1, 1, flat * a))
 	_chest(at + Vector2(0.0, -HEX_SIZE * 0.86), t, a, CHEST)
 	_map_space()
+
+
+## Hex `h` as the map shows it this moment, a still for the readout (Ryan, 5 December: "The hex
+## previews are just solid colors, which are pretty useless ... if it's easier to just show that tile
+## exactly as it is, that's fine too"): the composite's pixels round its top, painted or the
+## reconstruction's as the hex is, its props, a wreck's model and a cache's (in the 3D world: "Caches
+## on the map are only showing their painted versions, not their model versions"), read back once.
+## "texture" holds them, "corners" the hex's top outline in its pixels; a cache adds its flat
+## token's rect and strength where the painting has its hex ("token", "token_rect", "token_a"),
+## and where its chest stands ("chest_at"). {} headless, or with the hex off the glass.
+func tile_still(h: Vector2i) -> Dictionary:
+	if _mix == null or field == null or not field.map.has(h):
+		return {}
+	var d := _density()
+	var px := PackedVector2Array()
+	for p in MapOrient.corners(center(h), HEX_SIZE):
+		px.append(to_screen(p) * d)
+	var box := Rect2(px[0], Vector2.ZERO)
+	for p in px:
+		box = box.expand(p)
+	var img := _mix.get_texture().get_image()
+	if img == null:
+		return {}
+	var region := Rect2i(Vector2i(box.position.floor()), Vector2i(box.size.ceil()) + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if region.size.x < 8 or region.size.y < 8:
+		return {}
+	var o := Vector2(region.position)
+	var corners := PackedVector2Array()
+	for p in px:
+		corners.append(p - o)
+	var out := {"texture": ImageTexture.create_from_image(img.get_region(region)), "corners": corners}
+	var cache := field.cache_at(h)
+	if not cache.is_empty():
+		var kind := Battlefield.cache_kind(cache)
+		var at := center(h)
+		var flat := 1.0 - _solid_at(h) if Map3D.has_cache_model(kind) else 0.0
+		var tex := Sprites.map_cache(kind)
+		if flat > 0.02 and tex != null:
+			var ts := tex.get_size() * CACHE_TOKEN
+			var r := Rect2(at - Vector2(ts.x * 0.5, ts.y - SPRITE_FEET), ts)
+			out["token"] = tex
+			out["token_rect"] = Rect2(to_screen(r.position) * d - o, r.size * zoom * d)
+			out["token_a"] = flat
+		var chest := at + Vector2(0.0, -HEX_SIZE * 0.86) if Map3D.has_cache_model(kind) else at
+		out["chest_at"] = to_screen(chest) * d - o
+	return out
 
 
 ## The wrecks (Battlefield.wrecks; the model is Map3D's, seen in both worlds as a machine is):
@@ -2143,6 +2177,18 @@ func _intent_breath() -> float:
 	return 0.5 + 0.5 * sin(_ring_t * 2.0)   # a touch quicker than the contact's 1.6 (Ryan, 30 September: halfway back from 2.4)
 
 
+## The hexes the engage pulse breathes on: the shown fight's packs, unless that fight is only a
+## pack looked at with nothing in hand (Ryan, 5 December: "Don't apply the engage effect with a pack
+## in hand"), whose machines' brackets still show.
+func contact_hexes() -> Array:
+	var out: Array = []
+	if attack.is_empty() or bool(attack.get("looked", false)):
+		return out
+	for u in attack.get("targets", []):
+		out.append((u as Unit).pos)
+	return out
+
+
 ## In the red (Ryan, 24 November: "The engage confirmed pulse needs to be in red too"; Palette.engage,
 ## the skirmish's approved red): the hex
 ## washed, breathing, its edge and the rings going out from it each on a dark edge, so the red holds
@@ -3135,10 +3181,14 @@ const PIP_R := 7.0          # a chevron's half width on the screen (the chip's p
 const PIP_LIFT := 3.0       # the chevrons' gap over the drawing
 const TAG_PIP_R := 5.0      # the chevrons on an off-screen pack's tag
 
-## Where a pack's chevrons hang from, on the screen: the top right of its drawing, PIP_LIFT over it.
+## Where a pack's chevrons hang from, on the screen (the lower right of their rect, Hud.threat_pips):
+## centred on the top right of its drawing, PIP_LIFT over it, so they hold that corner at every zoom
+## while the picture under them grows and shrinks (Ryan, 5 December: with their right edge on the
+## corner they crept over the picture as the map zoomed out).
 func pips_corner(u: Unit, tex: Texture2D) -> Vector2:
 	var d := _drawing_rect(u, tex)
-	return to_screen(Vector2(d.end.x, d.position.y)) + Vector2(0.0, -PIP_LIFT)
+	var half := Hud.threat_pips(null, Vector2.ZERO, u.squad, PIP_R, ENEMY_EDGE, u.is_elite()).size.x * 0.5
+	return to_screen(Vector2(d.end.x, d.position.y)) + Vector2(half, -PIP_LIFT)
 
 
 ## The part of a foe's picture that is drawn, in the map's space: its frame (sprite_size), its feet
@@ -3199,31 +3249,6 @@ func _draw_flashes() -> void:
 
 # ---------------------------------------------------------------- gestures
 
-## A touch let go on hex `h` without a drag or a hold: the double-tap when it came inside the
-## window after a tap there; else a tap, which waits out the window when a unit stands there
-## (it may be the first half of a double-tap) and lands at once on bare ground.
-func tap_released(h: Vector2i) -> void:
-	if _second:
-		_second = false
-		hex_double_tapped.emit(h)
-	elif unit_at_shown(h) != null or (field != null and not field.cache_at(h).is_empty()):
-		_land_tap()   # a tap still waiting elsewhere lands first, in order; a cache waits too, its double-tap its codex
-		_tap_hex = h
-		_tap_due = Time.get_ticks_msec() / 1000.0 + DOUBLE_TAP_SECONDS
-		queue_redraw()
-	else:
-		_land_tap()
-		hex_tapped.emit(h)
-
-
-## The waiting tap lands, if one waits.
-func _land_tap() -> void:
-	if _tap_due < 0.0:
-		return
-	_tap_due = -1.0
-	hex_tapped.emit(_tap_hex)
-
-
 func _gui_input(event: InputEvent) -> void:
 	if _cut_tween != null:
 		# Nothing is taken while a cutscene plays, and nothing skips it (Ryan, 10 November: "I
@@ -3238,11 +3263,6 @@ func _gui_input(event: InputEvent) -> void:
 			_press_pos = event.position
 			_last_pos = event.position
 			_press_at = Time.get_ticks_msec() / 1000.0
-			# A second touch inside the window on the hex a tap waits on: the tap never lands, and
-			# this touch's release is the double-tap.
-			_second = _tap_due >= 0.0 and _press_at <= _tap_due and field != null and hex_at(event.position) == _tap_hex
-			if _second:
-				_tap_due = -1.0
 			# A press on one of the player's machines may become a route drawn from it.
 			_press_unit = null
 			if route_drawing and field != null and _tag_at(event.position) == null:
@@ -3253,14 +3273,11 @@ func _gui_input(event: InputEvent) -> void:
 			if _route_drag != null:
 				_route_drag = null
 				route_drag_ended.emit(true)
-			elif _holding:
-				hold_released.emit()
-			elif _pressed and not _dragged and field != null:
+			elif _pressed and not _dragged and not _holding and field != null:
 				if _tag_at(event.position) == null:   # the edge tags only inform; no jump (Ryan, 21 September)
 					var h := hex_at(event.position)
 					if field.map.has(h):
-						tap_released(h)
-			_second = false
+						hex_tapped.emit(h)
 			_pressed = false
 			_holding = false
 			_press_unit = null
@@ -3300,16 +3317,13 @@ func _gui_input(event: InputEvent) -> void:
 		if _touches.size() >= 2 or _pinching:
 			accept_event()
 	elif event is InputEventMouseMotion and _pressed and not _pinching:
-		if _holding and (_press_unit == null or event.position.distance_to(_press_pos) <= DRAG_THRESHOLD):
-			accept_event()   # a hold stays a hold; a hold on a machine that then moves draws
+		if _holding:
+			accept_event()   # a hold stays a hold: what it opened has the finger
 			return
 		if not _dragged and event.position.distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragged = true
 			if _press_unit != null:
 				# Not a scroll: a route drawn from the machine under the finger.
-				if _holding:
-					_holding = false
-					hold_released.emit()
 				_route_drag = _press_unit
 				_draft_hex = _route_drag.pos
 				route_drag_started.emit(_route_drag)
@@ -3330,8 +3344,6 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_ring_t += delta
-	if _tap_due >= 0.0 and Time.get_ticks_msec() / 1000.0 >= _tap_due:
-		_land_tap()
 	if not _anim.is_empty():
 		_advance_anim(delta)
 	if not _portrait_due.is_empty():
@@ -3340,7 +3352,5 @@ func _process(delta: float) -> void:
 		queue_redraw()   # the scene is alive under the overlays; a flash fades; the selector marks breathe
 	if _pressed and not _dragged and not _holding and Time.get_ticks_msec() / 1000.0 - _press_at >= HOLD_SECONDS:
 		_holding = true
-		if field != null:
-			var u := unit_at_shown(hex_at(_press_pos))
-			if u != null:
-				unit_held.emit(u)
+		if field != null and _tag_at(_press_pos) == null and field.map.has(hex_at(_press_pos)):
+			hex_held.emit(hex_at(_press_pos))

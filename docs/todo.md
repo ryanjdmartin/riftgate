@@ -175,6 +175,7 @@ pieces, so each stands on the footing in the first line.
 - [ ] The mission map (the capital centred, four cities, each front a card of words: domain, guest, ground, tier, its boss, how long its gate holds; the capital's gate the one bar; the party card, `Campaign.party`) and the hangar (the shop, the roster, the host maker's offer)
 - [ ] The draft screen: the tender, take three (`Campaign.tender`, `Campaign.new(seed, team)`)
 - [ ] Corruption in a pack's wake, once decided
+- [ ] A model viewer from the codex: a tap on its turning model opens it large, turned and zoomed by the finger (Ryan, 5 December)
 
 ## Art
 

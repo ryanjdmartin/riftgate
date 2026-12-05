@@ -310,8 +310,8 @@ whole. A second one renews to the larger count, never adds.
   follows the same rule (Rapid's free reroll, the Booster, the Uplink, the
   Reveille Horn), but Instant's, kept on purpose and shown on the die by its keyword: it rolls as
   the round's opening roll does, itself included (on the Cassowary's stepping die it steps, as
-  every roll there does). Hold a die to lock it, and again to unlock it; spending
-  unlocks it; locks clear each round. A double-tap shows the whole die, its loadout, every entry at its
+  every roll there does). Double-tap a die to lock it, and again to unlock it; spending
+  unlocks it; locks clear each round. A hold shows the whole die, its loadout, every entry at its
   live numbers, the one showing marked.
 - **A folded die** (the Clydesdale's Omni-Functional Carriage Racks): its hardpoints are two
   Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
@@ -499,12 +499,12 @@ whole. A second one renews to the larger count, never adds.
   A tap uses a power aimed at nobody while it may be used; otherwise a tap reads a power. A drag
   aims the others, the one way to use them: at a die or a machine, any machine for one over the
   whole team, a foe for one aimed at a foe, any foe for one over the whole field, what it may land
-  on lit; a double-tap reads any power. Call opens its chooser as it lands, the whole die with the
+  on lit; a hold reads any power. Call opens its chooser as it lands, the whole die with the
   entries it cannot choose dimmed. A Lure dropped on its foe waits as a Swap's second target does:
   its aim pinned on the foe, the machines it may turn the foe on lit, a tap on one landing it and a
   tap on nothing putting it back. A dark power is striped and dash-edged with its rounds left in a
   plate in its cooldown's place. A die locked in wears a second, heavier set of brackets and LOCKED
-  IN under its face, used or not, its readout naming the component it keeps; a hold on it reads it.
+  IN under its face, used or not, its readout naming the component it keeps; a double-tap on it reads it.
   A rank flip draws the field with the ranks traded, and END TURN draws them back before the
   enemy's turn plays.
 - No policy spends a power, and the balance and campaign runners bring none.
@@ -646,11 +646,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   strike each say so. No source is listed. A tap on it again closes it, and it
   is one readout with the units' (below): a tap on another die or a unit moves it. A die's tap
   lands once the double-tap window (0.15 s, from the tap's release to a second touch) has passed
-  with no second touch, the die lit from the touch until it does, so a double-tap never flashes
-  the readout open; a unit's tap in a fight waits out the same window; a tap
-  that lands as the enemy's turn replays, or under a codex, opens nothing. The whole die as the
-  fight has it is the die's double-tap; as it stands between fights, the codex's (double-tap the
-  machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
+  with no second touch, the die lit from the touch until it does, so a double-tap, which locks,
+  never flashes the readout open; the die is the one place a tap waits: every other tap lands as
+  the finger lets go. A tap that lands as the enemy's turn replays, or under a codex, opens
+  nothing. The whole die as the fight has it is the die's hold; as it stands between fights, the
+  codex's (hold the machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
   a foe's move carries (Every Frame, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
@@ -664,7 +664,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   sealed; the sealed machine wears a shell round it, a burst as it seals or opens.
 - **Tapping a machine or a foe** opens its readout, the way a die's shows an entry, and
   tapping it again closes it; one readout is open at a time, a tap on another unit or a die
-  moves it, a tap on nothing or ending the turn closes it, and a hold opens it too; a tap on an
+  moves it, a tap on nothing or ending the turn closes it, and a hold opens its codex; a tap on an
   open readout, a term's aside, reaches nothing under it. It follows the fight
   while open, translucent over the arrows it draws, a machine's resting on its gauges. It
   shows its name;
@@ -681,7 +681,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   one of its own names its pick, and a Last Gasp at one Frame names its killer. The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
-- **The codex** (double-tap a machine or a foe) is the unit between fights, never a combat
+- **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
   ("20 (+18▲)"); its passive and the steps taken on it;
@@ -843,7 +843,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   up or splits there. A Mine moves with its foe.
   A foe keeps its pick and its move, from the rank it now stands in (a back foe pulled into the
   front stands exposed to Direct fire). On the screen: aim the die at the first target and
-  let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a hold on the die reads it; drag from the die
+  let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a double-tap on the die reads it; drag from the die
   again to aim anew or set it back. A tap on the ground sets it back too,
   once no readout is open: the first such tap closes the open readout.
 - **The lights** (the Giant Sloth's Palladium Hammers at two Charges): the use aims at a slot, a foe's
@@ -2120,7 +2120,7 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating over its picture's top right, bare chevrons with no box, a
+  and every pack's threat rating centred over its picture's top-right corner at every zoom, bare chevrons with no box, a
   chevron pointing down a machine it is intended for, stacked as a rank's are, an elite's one
   larger chevron of its own with a gem in its notch, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
@@ -2175,21 +2175,19 @@ a stat.
   Pressure rises one; the seam grows (The round is shown, below). Nothing returns on the map: the shield is full as every fight opens. Once every
   machine has fought, is ordered, is caught, or can neither move nor reach a pack where it
   stands, the button pulses while no machine is in hand.
-- **A tap and a double-tap** on the map work as a die's do in a fight: a double-tap on a
-  machine, the boss or a cache opens its codex, and on a pack its formation, the grid the fight
-  will deal, back rank over front, a double-tap on a foe there opening that foe's codex in its
-  place, BACK returning to it; a codex or a formation shuts on a tap outside it, with no CLOSE; a tap
-  on one lands only once the double-tap window
-  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, nothing
-  drawn until it does (the marks drawn from the touch read as a twitch), so a double-tap never selects first; a tap on bare
-  ground lands at once. The machine in hand and the hex asked about wear corner marks that
+- **A tap and a hold** on the map: a tap lands as the finger lets go; a hold on a machine, the
+  boss or a cache opens its codex, and on a pack its formation, the grid the fight will deal, back
+  rank over front, a tap on a foe there opening that foe's codex in its place, BACK returning to
+  it; a codex or a formation shuts on a tap outside it, with no CLOSE, and what was in hand stays
+  in hand, its readout open under it. A press on a machine that moves before the hold's time draws
+  its route; one held still that long opens its codex. The machine in hand and the hex asked about wear corner marks that
   breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
-- **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
+- **The readout**: tapping a machine, a pack, the boss or the ground shows
   it in the strip under the map, as the fight's holds read, with a picture at its right and the
-  lines beside it narrowed to clear it: the hex it is about (its ground in the map's colour, a
-  wreck's machine over it dimmed, a cache's token with its tier's chest over it as the map stands
-  them), a machine's model turning as the codex's does, or a pack's formation in the map's tokens,
+  lines beside it narrowed to clear it: the hex it is about as the map shows it as it is tapped,
+  a still of its pixels (painted or the reconstruction's, its props, a wreck, a cache's model or,
+  where the painting has its hex, its token, and its tier's chest over it), a machine's model as the codex has it, held still facing out (only the codex turns a model), or a pack's formation in the map's tokens (a massive foe's over its column's two cells),
   the back rank over the front. A machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
   threat rating as its chevrons beside its name, then its move, what it strikes the wall for and the

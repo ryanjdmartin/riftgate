@@ -1975,9 +1975,11 @@ def main():
     if builder.joint_meta or builder.acts or builder.tuning or builder.gait_spec:
         import json
         # LF on every desk: Python on Windows writes CRLF unless told, and the hangar publishes
-        # this file as it lies on disk, checked against the live copy by hash.
+        # this file as it lies on disk, checked against the live copy by hash. Compact, with no
+        # indent: the game reads it as a model is built, and indented, two thirds of it was
+        # whitespace (the Macaque's 2.3 MB, 743 KB without; Ryan, 5 December, of the load times).
         with open(rig_path, "w", newline="\n") as f:
-            json.dump(builder.rig(), f, indent=1)
+            json.dump(builder.rig(), f, separators=(",", ":"))
             f.write("\n")
         print(f"lowforge: {len(builder.joint_meta)} joints, {len(builder.acts)} acts -> {rig_path}")
     elif os.path.exists(rig_path):

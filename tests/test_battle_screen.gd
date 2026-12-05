@@ -653,12 +653,43 @@ func _open_line(b: Battle, ours: Array) -> Array:
 	return []
 
 
+func test_a_massive_foe_takes_both_its_columns_cells_in_a_formation() -> void:
+	var db := ContentDB.load_default()
+	var big := ""
+	for fid in db.foes.keys():
+		if FormationBox.is_massive(str(fid)):
+			big = str(fid)
+			break
+	assert_false(big.is_empty(), "content has a massive foe")
+	var cells := [big, "", "", "", "", "", "", ""]
+	assert_true(FormationBox.covered(cells, 4), "its column's back cell is its own")
+	assert_false(FormationBox.covered(cells, 5), "the next column's is not")
+	var r := Rect2(0, 0, 300, 200)
+	var span := FormationBox.cell_span(cells, 0, func(k: int) -> Rect2: return EntryReadout.formation_cell(r, k))
+	assert_eq(span, EntryReadout.formation_cell(r, 0).merge(EntryReadout.formation_cell(r, 4)), "its picture over both ranks")
+
+
+func test_a_packs_chevrons_hold_its_pictures_corner_at_every_zoom() -> void:
+	var s := _screen()
+	var sq: Unit = s.battle.field.packs()[0]
+	var tex := BattleMapView.foe_picture(sq)
+	for z in [1.0, 0.5, 2.0]:
+		s._map.zoom = z
+		var d: Rect2 = s._map._drawing_rect(sq, tex)
+		var corner: Vector2 = s._map.to_screen(Vector2(d.end.x, d.position.y))
+		var pips := Hud.threat_pips(null, s._map.pips_corner(sq, tex), sq.squad, BattleMapView.PIP_R, Color.BLACK, sq.is_elite())
+		assert_true(absf(pips.get_center().x - corner.x) < 0.01, "centred on the picture's top right at zoom %s" % z)
+		assert_true(pips.end.y < corner.y, "and over it")
+	s.free()
+
+
 func test_a_pack_tapped_with_nothing_in_hand_shows_its_fight() -> void:
 	var s := _screen()
 	var sq: Unit = s.battle.field.packs()[0]
 	s._on_hex_tapped(sq.pos)
 	assert_true(s.battle.orders.is_empty(), "nothing ordered")
 	assert_false(s._map.attack.is_empty(), "its fight shows: who joins, where a machine must stand")
+	assert_true(s._map.contact_hexes().is_empty(), "but no engage pulse on a pack only looked at")
 	assert_true(s._details.visible, "and its readout")
 	s._on_hex_tapped(s.battle.map.rift)
 	assert_true(s._map.attack.is_empty(), "a tap elsewhere puts it away")
@@ -938,11 +969,12 @@ func test_the_readout_carries_a_picture_at_its_right() -> void:
 	var f := b.field
 	var e := s._details_entry
 	var mech: Unit = b.mechs()[0]
-	s._on_unit_held(mech)
+	s._read_unit(mech)
 	var line: Dictionary = e.lines[0]
 	assert_eq(str(line["style"]), "title", "the title carries it")
 	assert_true(line.has("hex"), "a hex on it")
-	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[mech.pos])], "the ground in the map's colour")
+	assert_true((line["hex"]["tile"] as Dictionary).is_empty(), "headless, no still of the map's pixels (BattleMapView.tile_still) to show")
+	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[mech.pos])], "so the ground in the map's colour")
 	assert_eq(line["hex"]["picture"], s._map.portrait_of(mech), "the machine's picture on it")
 	# A Frame's picture is its model turning as the codex's turns (Ryan, 4 December: "can we show the
 	# rotating model from the codex?"); headless the machines draw flat, so the hex stands in for it.
@@ -1322,10 +1354,10 @@ func test_every_boss_has_its_map_picture() -> void:
 	s.free()
 
 
-func test_hold_shows_a_readout() -> void:
+func test_a_tap_shows_a_readout() -> void:
 	var s := _screen()
 	var m: Unit = s.battle.mechs()[0]
-	s._on_unit_held(m)
+	s._read_unit(m)
 	assert_true(s._details.visible, "readout shown")
 	# Readout lines, as the fight's holds read (Ryan, 26 October: the map's looked like blocks
 	# of text): the name, the gauges with their numbers, then the stats.
@@ -1337,10 +1369,8 @@ func test_hold_shows_a_readout() -> void:
 	assert_false(s._details_entry.text().contains("Shield"), "no shield on the map: the shield is the fight's (the long wall brief 7.5)")
 	assert_true(s._details_entry.text().contains(Templates.say("map.actions", {"left": s.battle.actions_left(m), "n": Battlefield.actions_for(m)})), "and its actions: %s" % s._details_entry.text())
 	assert_true(s._details_entry.text().contains("Move %d" % int(m.base["move"])), "and its move")
-	s._on_hold_released()
-	assert_false(s._details.visible, "hidden on release")
 	var sq: Unit = s.battle.field.packs()[0]
-	s._on_unit_held(sq)
+	s._read_unit(sq)
 	# Ryan, 4 December: "NAME . threat_pips / move: 2 / Wall damage: 15 / Target: Wall / Estimated
 	# time to target: 3 turns", its formation at the right.
 	var held: Array = s._details_entry.lines
@@ -1359,7 +1389,7 @@ func test_hold_shows_a_readout() -> void:
 	assert_eq(bool(held[0]["elite"]), sq.is_elite(), "the title knows an elite from a pack")
 	sq.composition_size = "elite"
 	assert_true(bool(s.pack_lines(sq)[0]["elite"]), "an elite its one chevron (Ryan, 4 December)")
-	s._on_unit_held(s.battle.boss)
+	s._read_unit(s.battle.boss)
 	assert_eq(str(s._details_entry.lines[0]["type"]), Templates.say("map.boss"), "the boss says so beside its name")
 	# No line says its size (Ryan, 4 December: "Omit Massive from the boss, its redundant - as is
 	# Massive on a formation"): its formation beside it shows it.
@@ -1411,19 +1441,28 @@ func test_gate_falling_shows_the_outcome() -> void:
 	s.free()
 
 
-## A double-tap on the map (Ryan, 23 November): a machine's codex; a pack's formation, a foe in it
+## A hold on the map (Ryan, 23 November, a double-tap until 5 December): a machine's codex; a pack's formation, a foe in it
 ## its own codex over it, and the boss's as a pack's (1 December: "can't we just open its formation
 ## like any pack?"); a cache's codex.
-func test_double_tap_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_a_caches_codex() -> void:
+func test_a_hold_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_a_caches_codex() -> void:
 	var s := _screen()
 	var m: Unit = s.battle.mechs()[0]
-	s._on_hex_double_tapped(m.pos)
+	s._on_hex_held(m.pos)
 	assert_true(s._codex.visible, "the codex opens for a machine")
 	assert_true(s._codex._faces.visible, "with its die listed")
 	s._codex.close()
 	assert_false(s._codex.visible, "and closes")
+	# What is in hand keeps its readout under a codex (Ryan, 5 December: "It should keep the unit
+	# selected panel").
+	s._on_hex_tapped(m.pos)
+	s._on_hex_held(s.battle.mechs()[1].pos)
+	assert_true(s._codex.visible, "another machine's codex over it")
+	s._codex.close()
+	assert_eq(s._map.selected, m, "the machine still in hand")
+	assert_true(s._details.visible and s._details_entry.text().begins_with(m.display_name.to_upper()), "and its readout still open")
+	s._on_hex_tapped(m.pos)
 	var sq: Unit = s.battle.field.packs()[0]
-	s._on_hex_double_tapped(sq.pos)
+	s._on_hex_held(sq.pos)
 	assert_false(s._codex.visible, "a pack opens no codex")
 	assert_true(s._formation.visible, "but its formation")
 	assert_eq(s._formation._title.text, sq.display_name, "headed by the pack")
@@ -1447,7 +1486,7 @@ func test_double_tap_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_
 	# The boss: its fight's grid, its commanders and their escort as the fight deals them, and no
 	# line on its readout naming what fights beside it.
 	var boss: Unit = s.battle.boss
-	s._on_hex_double_tapped(boss.pos)
+	s._on_hex_held(boss.pos)
 	assert_true(s._formation.visible and not s._codex.visible, "the boss opens its formation, as a pack does")
 	var sk := s.battle._build_skirmish([boss, m])
 	sk.begin()
@@ -1464,7 +1503,7 @@ func test_double_tap_opens_a_machines_codex_a_packs_and_the_bosss_formation_and_
 	if not s.battle.field.caches.is_empty():
 		var c: Dictionary = s.battle.field.caches[0]
 		if s._map.unit_at_shown(c["pos"]) == null:
-			s._on_hex_double_tapped(c["pos"])
+			s._on_hex_held(c["pos"])
 			assert_true(s._codex.visible, "a cache opens its codex")
 			assert_true(s._codex._sub.text.begins_with("CACHE"), "named a cache")
 			s._codex.close()
@@ -1483,7 +1522,7 @@ func test_the_gate_and_the_rift_are_not_selectable() -> void:
 		s._on_hex_tapped(h)
 		assert_eq(s._map.selected, null, "a tap on the structure lets it go")
 		assert_false(s._details.visible, "and opens no readout")
-		s._on_hex_double_tapped(h)
+		s._on_hex_held(h)
 		assert_false(s._codex.visible, "a double-tap opens no entry")
 	s.free()
 

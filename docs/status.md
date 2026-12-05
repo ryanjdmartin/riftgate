@@ -43,8 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
   naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
   next check is due 19 December; date this line again after each.
-- Tests: 1762 tests, 434,971 checks, green on 4.8-beta4 (5 December, the turning ankles'
-  trial on the Nemesis and the Cassowary). Read the checks' count, never
+- Tests: 1764 tests, 434,985 checks, green on 4.8-beta4 (5 December, the turning ankles' trial on
+  the Nemesis and the Cassowary, merged with main). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -133,7 +133,9 @@ play line in the to-do's Ryan list.
   settings are built; the hangar, the mission map and the draft are not. In a fight a foe's intent
   is a dark plate above it, its lines running to its targets (`ChipLayer`); a status chip is a
   square tile with its number at its corner; a die is spent by dragging a crosshair from it
-  (`AimLayer`), a double-tap shows it whole at its live numbers, and a hold alone locks. The
+  (`AimLayer`), a hold shows it whole at its live numbers, and a double-tap locks, the one tap
+  that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
+  other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
   each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
   round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
@@ -141,10 +143,12 @@ play line in the to-do's Ryan list.
   them). On the map a fight a machine may engage wears heat's red (`Palette.engage`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
-  notch), and the warning sits on the picture of a pack striking from where it stands;
-  a double-tap on a pack or the boss opens its formation (`FormationBox`), on a cache its codex.
-  The readout under the map carries a picture at its right (a machine's model turning, its hex, a
-  cache's token or a pack's formation), a pack's lines in his layout; the machines stand on the
+  notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture
+  of a pack striking from where it stands; a hold on a pack or the boss opens its formation
+  (`FormationBox`, a massive foe taking both slots of its column), on a machine or a cache its codex.
+  The readout under the map carries a picture at its right (a machine's model as a still, no model
+  turning on the map, its hex a still of the map's own pixels with a cache's model or token, or a
+  pack's formation), a pack's lines in his layout; the machines stand on the
   map by class (`Map3D.SIZE_FIT`), the boss's picture smaller (`BattleMapView.BOSS_SPRITE_H`).
   The round shows the wall's strikes, a glide in on each striker as the gate's gauge falls, and a
   team wipe as one strike on the gate. The battle screen audit's work (`git show
@@ -222,7 +226,8 @@ play line in the to-do's Ryan list.
   reaches moderate heat in under half an hour; MSAA costs no frame rate and no memory. The map
   draws once a frame, rests unseen under a fight, makes each machine's portrait as a battle opens,
   keeps the packs' walks on a tap that moves nothing, and hands its 3D camera to the renderer at
-  once. `tools/phone_watch.py` logs a run's memory, heat and frame rate over adb (`--perf` the
+  once; a model reads its rig sidecar once a game, kept read-only, and lowforge writes them
+  compact (5 December: the Macaque's tap and codex). `tools/phone_watch.py` logs a run's memory, heat and frame rate over adb (`--perf` the
   debug build's frame log, split by screen); it reads the kernel's memory count, since `dumpsys
   meminfo` (`--meminfo`, for a leak hunt) makes the game collect its garbage at every read. Six
   frames of about 190 ms in two minutes of a fight are unexplained. The runs:
