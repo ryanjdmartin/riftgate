@@ -2193,6 +2193,9 @@ class Rig {
     if (!this.plants || !this.plants.limbs || this.plants.limbs.length !== plan.length) this.plants = {limbs: plan.map(() => ({}))};
     else if (this.plants.key !== key) for (const st of this.plants.limbs) for (const k of ["off", "from", "to", "fromAt", "lift"]) delete st[k];   // a foot in the air steps on from where it is, in the new gait's swing
     this.plants.key = key;
+    // how fast the turn grows, eased, so a foot landing as a corner begins leads the turn it will stand through
+    this.plants.grow = lerp(this.plants.grow || 0, (turn - (this.plants.turn ?? turn)) / Math.max(delta, 1e-4), 1 - Math.exp(-delta / ANKLE_LEAD_EASE));
+    this.plants.turn = turn;
     const g = this.gaitOf(key), stride = Math.max(1, g.stride || 40);
     const phase = fposmod((this.dist + (key === "main" ? this.mainOffset || 0 : (key === "handoff" ? -this.handoffAt : this.startOffset || 0))) / stride, 1);
     // The ground's move under the machine this frame, along the way it faces halfway through the frame's turn, and where each sole stood
@@ -2295,7 +2298,7 @@ class Rig {
           const u = clamp(fposmod(phase - st.from, 1) / Math.max(1e-4, st.to - st.from), 0, 1);
           yawFrom = st.yaw0 || 0; still = 1 - smoothstep(0, ANKLE_LEAD, u);
         }
-        if (!held) { lead = st.lead = lerp(st.lead || 0, this.headingLead(p, plan.length, stride, turn, trio[2]), 1 - Math.exp(-delta / ANKLE_LEAD_EASE)); yaw = yawFrom * still + lead * (1 - still); delete st.kept; }
+        if (!held) { lead = st.lead = lerp(st.lead || 0, this.headingLead(p, plan.length, stride, turn, this.plants.grow, trio[2]), 1 - Math.exp(-delta / ANKLE_LEAD_EASE)); yaw = yawFrom * still + lead * (1 - still); delete st.kept; }
         st.yaw = yaw;
       }
       // its end, moved by the gap, in the model's frame: a turned foot swings its sole about its ankle
@@ -2369,14 +2372,16 @@ class Rig {
   // in radians: half what the body turns while it stands, through the steps of the other n - 1 each in its turn
   roundLead(p, n, stride, turn) { return turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
   // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: what the body turns
-  // while it stands, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
+  // while it stands, the turn carried on as it is growing (`grow`) and never past its end, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
   // past ANKLE_LEAD_MOST of its ankle's limit; none for a run under way, whose foot stands too short a time to need it
-  headingLead(p, n, stride, turn, jn) {
+  headingLead(p, n, stride, turn, grow, jn) {
     const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST;
     if (this.rounding) return clamp(2 * this.roundLead(p, n, stride, turn), -most, most);
     if (this.runs()) return 0;
     const stands = p.downs.filter(Boolean).length / Math.max(1, p.downs.length) * stride / Math.max(1, this.cycleRate || 0);   // seconds it stands
-    return clamp(turn * stands, -most, most);
+    const end = turn + grow * stands;
+    if (turn * end < 0) return Math.abs(grow) > 1e-4 ? clamp(turn * turn / -grow * 0.5, -most, most) : 0;   // it ends before the foot lifts
+    return clamp((turn + end) * 0.5 * stands, -most, most);
   }
   // MechRig._gait_of: the gait a plan's key names (squarePlan): its own ("main"), the one it starts and stops in ("start"), or the stride
   // it changes from that into its own in ("handoff")

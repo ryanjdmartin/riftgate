@@ -18,7 +18,12 @@ is out (section 2, Runs); its set-off and stop are not yet reworked. After Ryan'
 a walking foot turns early in its swing (by half of it) to land facing the way the body will face as it
 lifts, at most three quarters of its ankle's turn, eased onto a change of turn over a tenth of a second
 (landed turned by half that, turning through straight, Ryan read it as toeing out of the turn; a run's
-lands straight: turned, the Cassowary slid more and was off its feet longer); a
+lands straight: turned, the Cassowary slid more and was off its feet longer). After his read of
+Version 414 (the inner foot "still toeing the opposite way"): the landing counts a turn still growing
+(how fast the turn grows, eased the same tenth of a second, carried on through the stand and never past
+the turn's end), since the hangar's corners come on in a quarter of a second and the inner foot, landing
+as one began, was turned for the turn of the moment and toed out 9.5° before it lifted (1.9° now; toed
+out a fifth of its time down in the corners, a twentieth now); a
 swinging foot's hip roll gives way across its swing rather than reaching for its plane; and a turning
 ankle stops at its limit within the reach rather than failing it, which had snapped the Cassowary's
 swinging hip twenty degrees in a frame as it set off.

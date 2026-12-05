@@ -3803,6 +3803,9 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			for k in ["off", "from", "to", "from_at", "lift"]:
 				(st as Dictionary).erase(k)   # a foot in the air steps on from where it is, in the new gait's swing
 	_plants["key"] = key
+	# How fast the turn grows, eased, so a foot landing as a corner begins leads the turn it will stand through.
+	_plants["grow"] = lerpf(float(_plants.get("grow", 0.0)), (turn - float(_plants.get("turn", turn))) / maxf(delta, 1e-4), 1.0 - exp(-delta / ANKLE_LEAD_EASE))
+	_plants["turn"] = turn
 	var g := _gait_of(key)
 	var stride := maxf(1.0, float(g.get("stride", 40.0)))
 	var phase := fposmod((_dist + (_main_offset if key == "main" else (-_handoff_at if key == "handoff" else _start_offset))) / stride, 1.0)
@@ -3963,7 +3966,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				still = 1.0 - smoothstep(0.0, ANKLE_LEAD, u)
 			if not held:
 				# Eased onto, so a turn begun at once turns no foot in a frame.
-				lead = lerpf(float(st.get("lead", 0.0)), _heading_lead(p, plan.size(), stride, turn, trio[2]), 1.0 - exp(-delta / ANKLE_LEAD_EASE))
+				lead = lerpf(float(st.get("lead", 0.0)), _heading_lead(p, plan.size(), stride, turn, float(_plants["grow"]), trio[2]), 1.0 - exp(-delta / ANKLE_LEAD_EASE))
 				st["lead"] = lead
 				yaw = yaw_from * still + lead * (1.0 - still)
 				st.erase("kept")
@@ -4073,13 +4076,15 @@ func _step_time(p: Dictionary, stride: float) -> float:
 
 
 ## The turn about the floor's up a turning ankle lands its foot with (_planting), in radians: what the body
-## turns while it stands, so the body turns into it and it is never toed out of the turn till the body passes
-## it; stepping round on the spot, twice as far round as the step puts it down (_round_lead: half that turn).
+## turns while it stands, the turn carried on as it is growing (`grow`, radians a second a second) and never
+## past its end, so the body turns into it and it is never toed out of the turn till the body passes it: led
+## by the turn of the moment alone, an inner foot landing as a sharp corner began was toed out of it before it
+## lifted (Ryan, 5 December: "the inner foot ... it's still toeing the opposite way it needs to"); stepping round on the spot, twice as far round as the step puts it down (_round_lead: half that turn).
 ## Never past ANKLE_LEAD_MOST of its ankle's limit, so its leg's own set of the ankle as it lands leaves it
 ## room: at the whole of it, that carried it past the limit and it stepped again at once. None for a run under
 ## way: its foot stands too short a time to need it, and landed turned the Cassowary slid more in its corners
 ## and was off both feet longer.
-func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, jn: String) -> float:
+func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: float, jn: String) -> float:
 	var y: Array = ((meta[jn] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [0.0, 0.0])
 	var most := deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST
 	if _rounding:
@@ -4088,7 +4093,10 @@ func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, jn: String
 		return 0.0
 	var downs: Array = p["downs"]
 	var stands := float(downs.count(true)) / maxf(1.0, float(downs.size())) * stride / maxf(1.0, _cycle_rate)   # seconds it stands
-	return clampf(turn * stands, -most, most)
+	var end := turn + grow * stands
+	if turn * end < 0.0:
+		return clampf(turn * turn / -grow * 0.5, -most, most) if absf(grow) > 1e-4 else 0.0   # it ends before the foot lifts
+	return clampf((turn + end) * 0.5 * stands, -most, most)
 
 
 ## How far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it
