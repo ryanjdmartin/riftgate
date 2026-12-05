@@ -351,6 +351,9 @@ def fold(path, dry=False):
 
 
 def fold_main(path, dry):
+    if not os.path.exists(path):
+        print("nothing to fold: no %s (ArtifactData's list saves no folder for an empty collection)" % path)
+        return
     folded, unfolded, ideas = fold(path, dry)
     what = lambda n: "%s %s (%s%s)" % (n["type"] if not n.get("strike") else "strike", n.get("id"), n.get("doc") or n.get("tab"), ", " + n["section"] if n.get("section") else "")
     print("%s %d:" % ("would fold" if dry else "folded", len(folded)))

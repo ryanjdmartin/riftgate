@@ -1,0 +1,143 @@
+# The walkers' rig, rebuilt round turning ankles (proposal)
+
+Ryan, 5 December, after Version 411: "I'm not sure the last round of fixes did anything
+noticeable, and what I did notice looks a bit worse maybe. The macaque landing is better but the
+cassowary is quite visibly worse. I think the right call is to solve the root cause and give the
+walkers ankle pivots, then unwind a lot of this walk complexity and resolve the walks with a
+cleaned up execution." Of what the pivot is: "I had meant a foot that can turn, but whatever you
+think it needs."
+
+Nothing here is built. Every limit and number below is Claude's lean, his to set.
+
+## 1. The root cause
+
+Every walker's ankle is a single hinge (pitch only: `art/models/*.rig.json`, all nine walkers).
+A foot can bend up and down under its shin and nothing else, so it cannot keep its own heading or
+lie flat while the leg moves over it. The planting (`MechRig._planting`, mirrored in
+`tools/hangar_motion.js`) has been fixing the symptoms one at a time:
+
+| Symptom | Today's patch |
+|---|---|
+| The leg's plane drifts off a planted foot as the body turns | the hip rolls the whole leg (`_square_roll`, solved by trial turns, `SQUARE_TRIAL`) |
+| That roll tips the foot onto its edge | the ankle is given a roll it has no axis for (`_end_kept`) |
+| The roll can grow without end | a cap (`SQUARE_ROLL` 12°, `SQUARE_YAW` 40°) and a forced step when it would pass it, now counting the walk's own roll (`base`) |
+| The roll's solution jumps where the foot passes the hip's axis | a swing-rate limit (`SQUARE_SWAY`) |
+| A planted foot turns on the floor with the body, about 100° a second through a corner | nothing: the ankle cannot turn, so the foot does |
+| A forced step through a run's flight leaves both feet up | the lone quick, low step (`_another_down`), which Ryan read as worse |
+| Corners slide on short straight legs | the Polar Bear's crouch through a turn (`move.sink`) |
+
+Each patch interacts with the others: the roll cap forces steps, which the run's flight turns into
+hops, which the quick step turns into twitching. That's the stack to unwind.
+
+## 2. The clean solve
+
+One solve for every planted leg, each frame, in four steps that never feed back on each other:
+
+1. **The foot is fixed where it lands.** Its position and its heading are held in the ground's
+   frame from the moment it lands (today only its position is). A foot in the air goes where its
+   gait puts it, as now.
+2. **The ankle's point follows from the foot.** The point the shin must reach is the held foot's
+   ankle pivot: the foot's own offset, turned by its held heading.
+3. **The leg reaches that point.** The hip turns the leg's plane onto it, analytically (an
+   upright leg by roll, a splayed one by yaw, as now, but solved in closed form, not by trial
+   turns), and the hip's pitch and the knee bend in that plane, as `_reach_limb` already does. A
+   closed form has no jumps, so no swing-rate limit.
+4. **The ankle sets the foot.** Pitch, turn (yaw) and tilt (roll), whatever brings the foot flat
+   and to its held heading from wherever the shin ends up.
+
+**The ankle needs turn and tilt.** Turn alone ("a foot that can turn") keeps the foot's heading,
+but the hip's roll in step 3 still tips the foot, so the patch for that (`_end_kept`) would stay.
+With tilt too, step 4 is a plain solve and the patch goes.
+
+**Stepping, in one place.** A scheduler alone decides when a planted foot must step. It reads
+the solve's own limits: the ankle's turn or tilt past its limit, the leg's reach past the
+straightest its own walk ever asks (the Nemesis's near-straight knee in corners), or the foot
+unreachable. This replaces the roll trigger, the miss check and the quick step. The turn on the
+spot (stepping round a foot at a time) stays, as the scheduler's policy when the machine turns
+in place.
+
+**Runs.** Ryan, 5 December: "The cassowary's lope looked good before, it just had some weird leg
+movements during takeoff and landing. Wasn't smooth." So the lope itself stays as Version 410 had
+it, and what needs work is the run's set-off and stop: the stretch where its stride comes in from
+standing and gives way to it again. That's where today's run rules act: the cadence floor (a run
+stepping no slower than three quarters of its full-speed pace, then none slower than full), the
+shortened stride and its weight, and the steps squaring up as it stops. The last round's two run
+changes (the cadence floor gone, the quick low step through a corner) aimed at hops in its corners
+and read worse, so both come out. In the rebuild, a run's set-off and stop are planned from
+standing by the scheduler, with each foot landing where its lope will carry on from, rather than
+the stride being squeezed to fit.
+
+## 3. The ankle limits (Claude's leans)
+
+The look decides each one: an ankle twisted far under a shin reads as broken on a humanoid, while
+a ball-jointed mech foot or a paw can take more.
+
+| Walker | Turn (yaw) | Tilt (roll) | Why |
+|---|---|---|---|
+| Nemesis | ±25° | ±15° | a humanoid ankle: must not read as broken |
+| Baboon | ±30° | ±20° | a knuckle-walker's foot and hands, ape-loose |
+| Macaque | ±30° | ±15° | agile, a hint of mecha |
+| Cassowary | ±30° | ±15° | a bird's foot; its toe joint keeps its own pitch |
+| Polar Bear | ±30° | ±20° | broad paws under short legs: the most slack to give |
+| Clydesdale | ±40° | ±10° | a round hoof hides a turn; a horse's leg barely tilts |
+| Ammit | ±25° | ±15° | a statue's stiffness |
+| Funnel-web, Whip Scorpion | ±45° | ±25° | spider tips: their root already yaws round |
+
+The forge writes them as each ankle's `limits` (`{"pitch": ..., "yaw": ..., "roll": ...}`). Each
+model is rebuilt with its geometry unchanged, as in every rebuild this week.
+
+## 4. What retires, what stays
+
+**Retires**, in the rig and the port together, with their constants, tests and comments:
+- `_square_roll`'s trial-turn solve and `SQUARE_TRIAL`; the solve becomes closed form;
+- `_end_kept`, `_degrees_near`'s use for it, and the walk's own roll counted into the cap
+  (`base`);
+- `SQUARE_ROLL`, `SQUARE_YAW` and `SQUARE_SWAY`, replaced by each ankle's limits and the
+  scheduler;
+- the roll's forced step, the miss check's separate path and the lone quick step
+  (`_another_down`);
+- the Polar Bear's crouch through a turn (`move.sink`), since its slides were its legs' roll cap.
+  Ryan read none of it as noticeable; the bear is re-read on the new rig first.
+
+**Stays**: the gaits and their plans (`_square_plan`, `_cycle_down`), the squaring up as it stops
+(`_square_up`, its steps then go through the scheduler), the turn on the spot's pace (Ryan's
+`PIVOT_*`), the set-off's handover, the Macaque's landing (read better), deaths' planted feet.
+
+**Ryan's read decides**: the walk builder's lift-off and landing (`PLANT_GLIDE`, last round). It
+is authored motion, separate from the rig, and can stay or go back on his eye once the rig is
+clean.
+
+## 5. A model before the game
+
+As the shield's rule was (`tools/budget_model.py`), the solve gets a small model apart from the
+game first (`tools/walker_model.py`): one leg, a ground-held foot and a body taking a corner and a
+turn on the spot. It reports the foot's turn on the floor (none, by construction), the ankle's
+turn and tilt against a limit, and when the scheduler steps, so the limits can be argued in
+numbers before any machine moves.
+
+## 6. Order of work
+
+1. This proposal: Ryan's marks on the limits, the run's lean and what retires.
+2. The model (section 5).
+3. The new solve and scheduler in the rig and the port, behind each machine's ankle limits, on
+   two walkers: the Nemesis (the swagger, a humanoid ankle) and the Cassowary (the run). The rest
+   keep today's planting until they move.
+4. Ryan judges the two in the hangar.
+5. The roster moves over, then the retired code goes in one pass with nothing left behind.
+
+## 7. The bench (ideas the direction kills, one line each)
+
+- **The hip turning with a planted foot** (last round's proposal): the ankle does it, so the leg
+  never twists.
+- **Capping each leg's reach** as its own patch: folded into the scheduler's limits.
+- **Bent legs for the Polar Bear**: its slides were the roll cap, which retires.
+- **Stepping round in diagonal pairs**: measured worse; the scheduler keeps one foot at a time.
+- **A foot that rolls heel to toe as it lifts and lands**: authored in a gait where wanted (the
+  Cassowary's toe already does). The rig needs no new axis for it.
+
+## 8. Open, Ryan's
+
+- The ankle limits, per walker (section 3).
+- Whether last round's lift-off and landing stays.
+- Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the
+  quick step and the cadence change, back to the lope he read as good), or with it.

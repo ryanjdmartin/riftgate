@@ -960,6 +960,9 @@ def fold(path, dry=False):
 
 
 def fold_main(path, dry):
+    if not os.path.exists(path):
+        print("nothing to fold: no %s (ArtifactData's list saves no folder for an empty collection)" % path)
+        return
     done, held, notes = fold(path, dry)
     print("%s %d:" % ("would fold" if dry else "folded", len(done)))
     for n in done:
