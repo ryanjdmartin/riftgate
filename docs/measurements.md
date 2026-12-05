@@ -13932,3 +13932,34 @@ colour row.
 - RED `#ff0000`, Death's: 3.1:1 on the black (protan), a line 2.3:1 at worst (the Waste, protan);
   heat's red-orange 3.9 apart (deutan). The skull's and harm's red (`LOSS`) to the digit (0 apart),
   and the weakest of the five for a protan, on both grounds.
+
+## 5 December: the intent's three, the violet and the magenta redder, heat's orange
+
+The same simulations and grounds, for Ryan's three of the five ("Not the cyan or the off-white.
+White and Violet are ok. The violet could be a touch redder to separate it from blue HUD. Can we
+try adding a touch more red to the magenta? ... I think it's worth trying setting intent to the
+current heat red, and bringing heat red into orange"), each against the colours it would share a
+screen with once laid. Cited by the bible's colour row.
+
+- WHITE `#ffffff`, the game's: 20.0:1 on the plate's black (protan), a line 14.5:1 at worst (the
+  Waste, deutan); the ink 4.2 (tritan), the Giant Sloth's lights 8.5 (tritan), the White Rhino's
+  beam 12.5 (protan). The selection's and the target's white to the digit.
+- VIOLET `#d090ff`, laid on the enemy's violet too: 8.4:1 (protan), a line 6.2:1 (the Waste,
+  protan); the BLUE HUD 14.0 (deutan), where today's `#c8a4ff` stands 8.3, the debuff 17.8
+  (protan), the hull 22.9 (tritan). Redder in hue and lower in green: red alone at today's green
+  draws it nearer that HUD under deuteranopia (`#d5a4ff` 5.3, `#dba4ff` 3.9, `#e1a4ff` 2.5), since
+  the redness he would see is the part a red-green deficiency takes away, while a lower green
+  darkens it and parts it by lightness. `#d098ff` (11.0) and `#d494ff` (11.5) were the nearer
+  steps; `#d088ff` (16.9) the next darker one, 7.9:1 on the black.
+- RED `#ff4000`, heat's red today, heat moved to `#ff6000`: 3.9:1 on the black (protan), a line
+  2.9:1 at worst (the Waste, protan), the weakest of the three for a protan though above Death's
+  red on both (3.1, 2.3); Death's red 3.9 (deutan), heat's orange 4.6 (deutan). Heat's orange
+  `#ff6000`: 4.9:1 on the black (protan); the buff's green `#30ff50` 21.9 (deutan), where heat's
+  red stands 24.2, the nearer to green his reason of 30 October for reddening heat speaks to
+  ("Lighter, less red oranges sometimes look green to me").
+- The debuff `#ff40c0` for `#f040d0`: 4.9:1 on the black (protan); the Ability's blue-grey 14.5
+  (deutan), the enemy's violet 20.6 (protan; the redder violet 17.8), the BLUE HUD 21.0 (deutan),
+  the shield 22.2 (protan), where `#f040d0` stood 11.9 from the shield and 14.6 from the violet.
+  The next steps redder (`#ff40b0`, `#ff40a0`) near the orange under tritanopia (18.3, 15.1).
+- The map's engage marks keep `#ff4000` under any of the three, their own colour (`Palette.ENGAGE`)
+  since heat's went on trial; heat is never drawn on the map.

@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1689 tests, 415,156 checks, green on 4.8-beta4 (5 December, the intent in one colour from five swatches, its lines from under its plate). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1689 tests, 415,164 checks, green on 4.8-beta4 (5 December, the intent's three swatches, the magenta redder, the engage marks their own red). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -172,24 +172,28 @@ play line in the to-do's Ryan list.
   rows rebuilt with the stacks landed, `Effects.landed`), what a machine wears no chip for wearing
   none coming (`SkirmishScreen._chipless`, one rule for both; 4 December: the Macaque's next form
   had come as a star on every weapon dragged over a foe, a spent entry's cooldown as a Debuff),
-  and an aimed Sap moves the intent. On the map a fight to engage wears heat's red
-  (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
-  pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
-  settings hold TRIALS and COLOURS (`ColourTuner`: he
-  tunes there and sends its COPY text). Since 4 December a chip, a die's mark and a term in text
-  wear one colour a role (`UnitView.chip_role` and `role_colour`, `Terms.group_colour`; Palette's
-  `ROLE_` colours, the E of `ColourTuner.ROLE_PRESETS`): a buff, a debuff, an Ability, a foe's
-  intent, and Death, the skull, Danger's one chip, in the pure red; the wedges are gone. An Ability
-  is an edged hexagon, pointy-top (`UnitView.ability_outline`). A foe's intent wears one colour on
-  its plate, its words and its lines, the near-white by default (5 December, his: "Intent chips and
-  lines need to be the same colour, regardless of what we do"), each line leaving from under the
-  middle of its plate (`UnitView.intent_anchor_global`). COLOURS keeps two trials, his five intent
-  colours (`ColourTuner.intent_swatches`: white, the near-white, a pale cyan, the violet, Death's
-  red) and Death's fill, his to judge (the to-do); the Ability stays the blue-grey, its colour
-  parked by him, D's cyan set aside as the BLUE HUD's own. A foe's HP is the hull's colour whatever
-  the HUD, and the intent lines draw in the field's band, under the log, the dice, the controls and
-  the machines (4 December). Overheated is one chip with the burn it forecasts (4 December):
-  its count as the turn ends, coming where the round raises it. The battle screen audit (1 December; retired to git on 2
+  and an aimed Sap moves the intent. On the map a fight to engage wears the approved red, its own
+  since heat's colour went on trial (`Palette.ENGAGE`), and the queue's crossed-swords badge
+  (`Hud.engage_badge`); a double-tap on a pack or the boss opens its formation (`FormationBox`), on
+  a cache its codex. A debug build's settings hold TRIALS and COLOURS (`ColourTuner`: he tunes there
+  and sends its COPY text). Since 4 December a chip, a die's mark and a term in text wear one colour
+  a role (`UnitView.chip_role` and `role_colour`, `Terms.group_colour`; Palette's `ROLE_` colours,
+  the E of `ColourTuner.ROLE_PRESETS`): a buff, a debuff, an Ability, a foe's intent, and Death, the
+  skull, Danger's one chip, in the pure red; the wedges are gone; the debuff a touch redder since 5
+  December, `#ff40c0` (his "Can we try adding a touch more red to the magenta?"). An Ability is an
+  edged hexagon, pointy-top (`UnitView.ability_outline`). A foe's intent wears one colour on its
+  plate, its words and its lines, white by default (5 December, his: "Intent chips and lines need to
+  be the same colour, regardless of what we do"; of his five, "Not the cyan or the off-white. White
+  and Violet are ok"), each line leaving from under the middle of its plate
+  (`UnitView.intent_anchor_global`). COLOURS keeps two trials, his three intent colours
+  (`ColourTuner.intent_swatches`, each laying what moves beside it: WHITE; VIOLET, the enemy's
+  violet made redder, `#d090ff`, on everything the violet marks; RED, heat's `#ff4000`, heat moved
+  to his orange `#ff6000` of 29 October) and Death's fill, his to judge (the to-do); the Ability
+  stays the blue-grey, its colour parked by him, D's cyan set aside as the BLUE HUD's own. A foe's
+  HP is the hull's colour whatever the HUD, and the intent lines draw in the field's band, under the
+  log, the dice, the controls and the machines (4 December). Overheated is one chip with the burn it
+  forecasts (4 December): its count as the turn ends, coming where the round raises it. The battle
+  screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
   to-do line under Engine) carried Ryan's answers of 2 December under its eleven questions, and his calls are
   built where they were engine or rule: the engage light asks the engine which packs may be fought,
@@ -367,13 +371,13 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 9, 5 December):
+- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 10, 5 December):
   stills of one moment drawn by the game at his phone's size with every intent line drawn, the
-  intent's five swatches under the HUD green and blue, all five side by side, and the plates close
-  with their lines leaving from under them, with the swatches' numbers. Its source was a session's
-  scratch: a version 10 is rendered again from the game (a swatch laid by `ColourTuner.lay`,
-  `RIFTGATE_DEATH_FILL`, `RIFTGATE_HUD` and the eye's `_toggle_all_arrows`). It retires once he has
-  judged them on the phone.
+  intent's three swatches under the HUD green and blue, all three side by side, the map's violet
+  today and redder under the BLUE HUD, heat red and orange, and the magenta before and after, with
+  the numbers. Its source was a session's scratch: a version 11 is rendered again from the game (a
+  swatch laid by `ColourTuner.lay`, `RIFTGATE_DEATH_FILL`, `RIFTGATE_HUD` and the eye's
+  `_toggle_all_arrows`). It retires once he has judged them on the phone.
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

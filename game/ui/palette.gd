@@ -37,8 +37,10 @@ static var HULL := Color("d8d2c4")
 static var SHIELD := Color("2f63d8")
 ## Heat's red-orange (Ryan, 30 October: "Lighter, less red oranges sometimes look green to me ...
 ## when green can mean 'good,' that can be a problem. That's why I'd rather redden the heat
-## colour"): the redder of his #ff3000 to #ff4000 by its protan contrast on a chip's black, 3.7:1
-## to #ff3000's 3.4 (docs/measurements.md).
+## colour"): the redder of his #ff3000 to #ff4000 by its protan contrast on a chip's black, 3.7:1 to
+## #ff3000's 3.4 (docs/measurements.md). The COLOURS page's RED trial moves it to his orange of 29
+## October, #ff6000 ("I actually like ff6000"), as the intent takes its red
+## (ColourTuner.intent_swatches).
 static var HEAT := Color("ff4000")
 static var SELECT := Color("ffffff")
 static var TARGET := Color("ffffff")
@@ -80,37 +82,42 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## colours, yes"): a buff, a debuff, an ability, a Sprite's intent and Death, the skull (Danger
 ## being Death alone: "So that just leaves Death"). None of the four is a red or an orange, heat's
 ## red staying heat's (2 December: "I would like to keep a single red if possible, and use said red
-## for heat and heat-related things"); Death is the one red, pure (4 December: "Death in the pure
-## red"), and a darker one fills its solid tile under the COLOURS page's DEATH trial ("If filled it
-## also probably wants to be a little darker, even"). The four are his pick of D, tuned ("D works the
-## best by far"; the buff's, the debuff's and the ability's are preset E, ColourTuner.ROLE_PRESETS):
-## the intent toward white ("I would brighten the intent towards white, a lot"), the ability a darker
-## blue-grey ("That lets Ability use a darker grey or blue-grey (staying away from the Magenta,
-## obviously, and darker than shield.)"), the debuff the magenta between A's and D's ("Let's try the
-## magenta between A and D"), the buff a more saturated green ("Might want to try a bit more of a
-## saturated green for buff"); then, once he had seen them, the intent a little darker and the
-## ability a little lighter, an edge now and no fill ("go a little darker on Intent. aand a little
-## lighter on Ability. Make Ability edged not solid"). His to judge ("I will be the judge of
-## colour"); docs/measurements.md has their numbers. The intent's plate, its words and its lines are
-## one colour (5 December: "Intent chips and lines need to be the same colour, regardless of what we
-## do"), which the COLOURS page's INTENT row lays from five swatches (ColourTuner.intent_swatches).
+## for heat and heat-related things"), save under the COLOURS page's RED trial, which gives the
+## intent heat's red and heat his old orange (5 December: "I think it's worth trying setting intent
+## to the current heat red, and bringing heat red into orange"); Death is the one red, pure (4
+## December: "Death in the pure red"), and a darker one fills its solid tile under the COLOURS
+## page's DEATH trial ("If filled it also probably wants to be a little darker, even"). The four are
+## his pick of D, tuned ("D works the best by far"; the buff's, the debuff's and the ability's are
+## preset E, ColourTuner.ROLE_PRESETS): the intent toward white ("I would brighten the intent
+## towards white, a lot"), the ability a darker blue-grey ("That lets Ability use a darker grey or
+## blue-grey (staying away from the Magenta, obviously, and darker than shield.)"), the debuff the
+## magenta between A's and D's ("Let's try the magenta between A and D"), the buff a more saturated
+## green ("Might want to try a bit more of a saturated green for buff"); then, once he had seen
+## them, the intent a little darker and the ability a little lighter, an edge now and no fill ("go a
+## little darker on Intent. aand a little lighter on Ability. Make Ability edged not solid"); then
+## the intent white, the off-white out, and the debuff a touch redder (5 December: "Not the cyan or
+## the off-white. White and Violet are ok"; "Can we try adding a touch more red to the magenta?").
+## His to judge ("I will be the judge of colour"); docs/measurements.md has their numbers. The
+## intent's plate, its words and its lines are one colour (5 December: "Intent chips and lines need
+## to be the same colour, regardless of what we do"), which the COLOURS page's INTENT row lays from
+## its swatches (ColourTuner.intent_swatches).
 static var ROLE_BUFF := Color("30ff50")
-static var ROLE_DEBUFF := Color("f040d0")
+static var ROLE_DEBUFF := Color("ff40c0")
 static var ROLE_ABILITY := Color("6b7b93")
-static var ROLE_INTENT := Color("d8d8d8")
+static var ROLE_INTENT := Color("ffffff")
 static var ROLE_DEATH := Color("ff0000")
 static var ROLE_DEATH_SOLID := Color("e00000")
 
 
-## A fight to engage, on the map: heat's red, the red he approved in the skirmish (Ryan, 24 November:
-## "The engageable packs markers should be in red, not white or violet. The engage confirmed pulse
-## needs to be in red too"; "I mean the approved red we use in the skirmish, not pure ff0000"): the
-## packs a machine in hand could engage, a fight confirmed and its pulse, the queue's crossed swords,
-## and that badge on the orders board, always on a dark edge or a plate, since a red bare on the
-## field's bright grounds fails whatever its hue (docs/measurements.md). Heat itself is never drawn
-## on the map, and a pick for HEAT on the COLOURS page moves it too.
-static func engage() -> Color:
-	return HEAT
+## A fight to engage, on the map: the red he approved in the skirmish (Ryan, 24 November: "The
+## engageable packs markers should be in red, not white or violet. The engage confirmed pulse needs to
+## be in red too"; "I mean the approved red we use in the skirmish, not pure ff0000"), heat's red when
+## he said it and its own since heat's colour went on trial (5 December), so it stays red whatever
+## heat wears: the packs a machine in hand could engage, a fight confirmed and its pulse, the queue's
+## crossed swords, and that badge on the orders board, always on a dark edge or a plate, since a red
+## bare on the field's bright grounds fails whatever its hue (docs/measurements.md). Heat itself is
+## never drawn on the map.
+static var ENGAGE := Color("ff4000")
 
 ## The overlay colour. Settings.apply() sets it from the saved choice; this is the green
 ## preset's, the default.

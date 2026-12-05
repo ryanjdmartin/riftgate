@@ -25,7 +25,8 @@ const SLOTS := [
 	["ENEMY_HOT", "THE ENEMY'S VIOLET", MAP, "ENEMY_HOT", "What the map's violet marks breathe toward; brackets, warnings, the tapped route's pulse"],
 	["ENEMY_DEEP", "THE ENEMY'S VIOLET", MAP, "ENEMY_DEEP", "The intent field's dark stripes and a route's crawling gaps"],
 	["ENEMY_EDGE", "THE ENEMY'S VIOLET", MAP, "ENEMY_EDGE", "The dark line under the map's violet rings, bands and tags"],
-	["HEAT", "MEANINGS", PALETTE, "HEAT", "Heat: the Overheated chip, the gauge, a die's heat, a passive's name; on the map a fight to engage"],
+	["HEAT", "MEANINGS", PALETTE, "HEAT", "Heat: the Overheated chip, the gauge, a die's heat, a passive's name"],
+	["ENGAGE", "MEANINGS", PALETTE, "ENGAGE", "On the map, a fight to engage: the packs a machine could fight, a fight confirmed and its pulse, the queue's crossed swords"],
 	["LOSS", "MEANINGS", PALETTE, "LOSS", "Harm to a unit: a number moved against it, a kill or wreck forecast, DRY, SHORT, NO ROOM"],
 	["LOSS_DIM", "MEANINGS", PALETTE, "LOSS_DIM", "A blank entry, a wrecked machine's die, a dying foe's ghost"],
 	["SHIELD", "MEANINGS", PALETTE, "SHIELD", "Shield: its gauge and a shield cost"],
@@ -47,27 +48,31 @@ const SLOTS := [
 ## (4 December: "D works the best by far"); D is his pick as it was, beside it.
 const ROLE_PRESETS := {
 	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff"},
-	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "6b7b93"},
+	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "ff40c0", "ROLE_ABILITY": "6b7b93"},
 }
 
-## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words
-## and its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
-## regardless of what we do"; "just work on intent colour: Pure white / Slightly off white / A
-## lighter cyan/blue / The old violet / Just for fun, death red"): white; the near-white as Palette
-## declares it, his "a little darker on Intent" of 4 December; a pale cyan, by simulation the
-## lightest clear of the BLUE HUD preset's cyan and the White Rhino's field (docs/measurements.md,
-## 5 December); and the enemy's violet and Death's red as their scripts declare them.
-const INTENT_CYAN := "95dde6"
-const INTENT_SWATCH_LABELS := {"white": "WHITE", "offwhite": "OFF-WHITE", "cyan": "CYAN", "violet": "VIOLET", "red": "RED"}
+## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words and
+## its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
+## regardless of what we do"), with what moves beside it, so one swatch undoes another; his three of
+## the first five ("Not the cyan or the off-white. White and Violet are ok"): white, the game's; the
+## enemy's violet made redder ("The violet could be a touch redder to separate it from blue HUD"),
+## its green lowered too, since by simulation red alone draws it nearer the BLUE HUD preset under
+## red-green vision, and laid on the enemy's own violet so the two never part by a touch; and heat's
+## red, heat moved to his orange of 29 October ("I think it's worth trying setting intent to the
+## current heat red, and bringing heat red into orange"; "I actually like ff6000").
+## docs/measurements.md, 5 December.
+const INTENT_VIOLET := "d090ff"
+const HEAT_ORANGE := "ff6000"
+const INTENT_SWATCH_LABELS := {"white": "WHITE", "violet": "VIOLET", "red": "RED"}
 
 static func intent_swatches() -> Dictionary:
 	var base := defaults()
+	var enemy := (base["ENEMY"] as Color).to_html(false)
+	var heat := (base["HEAT"] as Color).to_html(false)
 	return {
-		"white": "ffffff",
-		"offwhite": (base["ROLE_INTENT"] as Color).to_html(false),
-		"cyan": INTENT_CYAN,
-		"violet": (base["ENEMY"] as Color).to_html(false),
-		"red": (base["ROLE_DEATH"] as Color).to_html(false),
+		"white": {"ROLE_INTENT": "ffffff", "ENEMY": enemy, "HEAT": heat},
+		"violet": {"ROLE_INTENT": INTENT_VIOLET, "ENEMY": INTENT_VIOLET, "HEAT": heat},
+		"red": {"ROLE_INTENT": heat, "ENEMY": enemy, "HEAT": HEAT_ORANGE},
 	}
 
 static var _defaults := {}    # key -> Color, as the scripts declare them
@@ -139,12 +144,19 @@ static func set_colour(key: String, c: Color, save := true) -> void:
 		_save()
 
 
-## Several picks at once (a chip-role preset), saved once.
+## Several picks at once (a chip-role preset, an intent swatch), saved once; a pick at its slot's
+## default lifts that slot's pick, so COPY lists only what moved.
 static func lay(picks: Dictionary, save := true) -> void:
-	defaults()
+	var base := defaults()
 	for k in picks.keys():
-		if not slot(str(k)).is_empty():
-			_picks[str(k)] = Color(Color(str(picks[k])), 1.0)
+		var key := str(k)
+		if slot(key).is_empty():
+			continue
+		var c := Color(Color(str(picks[k])), 1.0)
+		if c.to_html(false) == (base[key] as Color).to_html(false):
+			_picks.erase(key)
+		else:
+			_picks[key] = c
 	apply()
 	if save:
 		_save()

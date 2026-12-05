@@ -611,15 +611,16 @@ func _colours_list() -> ScrollContainer:
 ## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
 ## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
 ## will be the judge of colour"; the colours the game's since 4 December): the intent's swatches,
-## each laying its one colour, plate, words and lines (ColourTuner.intent_swatches; 5 December, "just
-## work on intent colour"), Death's fill (Settings.DEATH_FILLS; 4 December, "Still not sure on filled
-## or not") and the presets that lay the buff's, the debuff's and the Ability's colours at once
-## (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask as a pick does.
+## each laying its one colour, plate, words and lines, with what moves beside it
+## (ColourTuner.intent_swatches; 5 December, "just work on intent colour"), Death's fill
+## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not") and the presets that lay
+## the buff's, the debuff's and the Ability's colours at once (ColourTuner.ROLE_PRESETS), each
+## rebuilding the screen behind the mask as a pick does.
 func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 	var intents := _chip_line("INTENT")
 	var swatches := ColourTuner.intent_swatches()
 	for id in swatches.keys():
-		var swatch := {"ROLE_INTENT": swatches[id]}
+		var swatch: Dictionary = swatches[id]
 		var b := _chip_button(str(ColourTuner.INTENT_SWATCH_LABELS[id]), ColourTuner.laid(swatch))
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(swatch)))
 		intents.add_child(b)
@@ -640,7 +641,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: white, the near-white, a pale cyan, the enemy's violet or Death's red. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: WHITE the game's; VIOLET the enemy's violet made redder, on everything the violet marks; RED heat's red, heat moved to orange. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)

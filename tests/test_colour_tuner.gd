@@ -68,20 +68,21 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 	# The chip roles' five joined on 2 December, a chip coloured by what it is for (Ryan: "if we had a
 	# standard colour for Buff, Debuff, Ability, Intent, and Danger"), Danger Death alone since 4
 	# December ("So that just leaves Death"), with the darker red of its solid trial ("If filled it
-	# also probably wants to be a little darker, even").
+	# also probably wants to be a little darker, even"). The map's engage red joined on 5 December, its
+	# own once heat's colour went on trial.
 	var keys: Array = []
 	for s in ColourTuner.SLOTS:
 		keys.append(str(s[0]))
-	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS",
+	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "ENGAGE", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS",
 		"ROLE_BUFF", "ROLE_DEBUFF", "ROLE_ABILITY", "ROLE_INTENT", "ROLE_DEATH", "ROLE_DEATH_SOLID"], "the page's rows")
 
 
 ## The chip roles' sets (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
 ## colour"): a preset lays the buff's, the debuff's and the Ability's colours at once and reads as
-## laid, E the game's own (4 December, off his "D works the best by far"); the intent's five swatches
-## stand apart from them (5 December: "Let's forget the ability chip colour for the moment, and just
-## work on intent colour"), the near-white the game's, the violet the enemy's and the red Death's; and
-## the page shows the intent's swatches, Death's fill and the presets.
+## laid, E the game's own (4 December, off his "D works the best by far"); the intent's swatches stand
+## apart from them, his three of five (5 December: "Not the cyan or the off-white. White and Violet are
+## ok"), each laying the enemy's violet and heat beside it, so one undoes another and COPY lists only
+## what moved; and the page shows the intent's swatches, Death's fill and the presets.
 func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() -> void:
 	ColourTuner.reset_all(false)
 	for k in (ColourTuner.ROLE_PRESETS["e"] as Dictionary).keys():
@@ -96,19 +97,24 @@ func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() 
 		keys.sort()
 		assert_eq(keys, ["ROLE_ABILITY", "ROLE_BUFF", "ROLE_DEBUFF"], "preset %s lays the three, the intent and Death apart" % id)
 	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["e"]), "another does not")
-	ColourTuner.reset_all(false)
-	assert_eq(Palette.ROLE_BUFF, ColourTuner.defaults()["ROLE_BUFF"], "RESET ALL takes them back")
+	ColourTuner.lay(ColourTuner.ROLE_PRESETS["e"], false)
+	assert_eq(ColourTuner.export_text(), "No colours changed.", "E laid again, nothing is picked")
 	var swatches := ColourTuner.intent_swatches()
-	assert_eq(swatches.keys(), ["white", "offwhite", "cyan", "violet", "red"], "the intent's five")
+	assert_eq(swatches.keys(), ["white", "violet", "red"], "the intent's three")
 	var base := ColourTuner.defaults()
-	assert_eq(Color(str(swatches["offwhite"])), base["ROLE_INTENT"], "the near-white the game's")
-	assert_eq(Color(str(swatches["violet"])), base["ENEMY"], "the violet the enemy's")
-	assert_eq(Color(str(swatches["red"])), base["ROLE_DEATH"], "the red Death's")
-	ColourTuner.lay({"ROLE_INTENT": swatches["cyan"]}, false)
-	assert_eq(Palette.ROLE_INTENT, Color(str(swatches["cyan"])), "a swatch lays the intent")
-	assert_true(ColourTuner.laid(ColourTuner.ROLE_PRESETS["e"]), "and leaves the preset standing")
-	ColourTuner.reset_all(false)
-	assert_eq(Palette.ROLE_INTENT, base["ROLE_INTENT"], "RESET ALL takes it back")
+	assert_eq(Color(str(swatches["white"]["ROLE_INTENT"])), base["ROLE_INTENT"], "white the game's")
+	assert_true(ColourTuner.laid(swatches["white"]), "and laid as the game stands")
+	ColourTuner.lay(swatches["violet"], false)
+	assert_eq(Palette.ROLE_INTENT, Color(ColourTuner.INTENT_VIOLET), "the violet lays the intent")
+	assert_eq(Palette.ENEMY, Color(ColourTuner.INTENT_VIOLET), "and the enemy's violet with it")
+	assert_false(ColourTuner.laid(swatches["white"]) or ColourTuner.laid(swatches["red"]), "one swatch at a time")
+	ColourTuner.lay(swatches["red"], false)
+	assert_eq(Palette.ROLE_INTENT, base["HEAT"], "the red is heat's red")
+	assert_eq(Palette.HEAT, Color(ColourTuner.HEAT_ORANGE), "heat moved to the orange")
+	assert_eq(Palette.ENEMY, base["ENEMY"], "and the enemy's violet back")
+	ColourTuner.lay(swatches["white"], false)
+	assert_eq(Palette.HEAT, base["HEAT"], "white puts heat's red back")
+	assert_eq(ColourTuner.export_text(), "No colours changed.", "and nothing stays picked")
 	var menu := PauseMenu.new()
 	menu._show_page("colours")
 	var labels: Array = []
@@ -118,9 +124,9 @@ func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() 
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["WHITE", "OFF-WHITE", "CYAN", "VIOLET", "RED", "EDGED", "SOLID", "D", "E"]:
+	for want in ["WHITE", "VIOLET", "RED", "EDGED", "SOLID", "D", "E"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
-	for gone in ["WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
+	for gone in ["OFF-WHITE", "CYAN", "WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
 	menu.free()
 
@@ -165,13 +171,17 @@ func _count(node: Node, cls: String) -> int:
 	return n
 
 
-## A fight to engage on the map wears the skirmish's approved red, heat's (Ryan, 24 November: "I mean
-## the approved red we use in the skirmish, not pure ff0000"), and follows a pick for HEAT; it has no
-## row of its own on the page.
-func test_the_engage_marks_wear_heat_s_red() -> void:
-	assert_eq(Palette.engage(), Palette.HEAT, "heat's red")
-	assert_ne(Palette.engage(), Palette.LOSS, "never harm's pure red")
-	ColourTuner.set_colour("HEAT", Color("ff3000"), false)
-	assert_eq(Palette.engage(), Color("ff3000"), "a pick for heat moves it")
-	ColourTuner.reset("HEAT", false)
-	assert_eq(Palette.engage(), Color("ff4000"), "and back")
+## A fight to engage on the map wears the skirmish's approved red (Ryan, 24 November: "I mean the
+## approved red we use in the skirmish, not pure ff0000"), its own since heat's colour went on trial
+## (5 December), so it stays red whatever heat wears; it has a row of its own on the page.
+func test_the_engage_marks_keep_the_approved_red_whatever_heat_wears() -> void:
+	ColourTuner.reset_all(false)
+	assert_eq(Palette.ENGAGE, Color("ff4000"), "the approved red")
+	assert_ne(Palette.ENGAGE, Palette.LOSS, "never harm's pure red")
+	ColourTuner.lay(ColourTuner.intent_swatches()["red"], false)
+	assert_eq(Palette.HEAT, Color(ColourTuner.HEAT_ORANGE), "under the RED swatch heat is orange")
+	assert_eq(Palette.ENGAGE, Color("ff4000"), "and the engage marks keep the red")
+	ColourTuner.set_colour("ENGAGE", Color("ff3000"), false)
+	assert_eq(Palette.ENGAGE, Color("ff3000"), "a pick for ENGAGE moves them")
+	ColourTuner.reset_all(false)
+	assert_eq(Palette.ENGAGE, Color("ff4000"), "and back")

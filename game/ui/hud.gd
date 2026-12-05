@@ -273,7 +273,7 @@ static func box(ci: CanvasItem, rect: Rect2, c: float, fill: Color, border: Colo
 ## looks more engage-ey, like crossed swords or a target or something. The info panel should
 ## indicate that icon with the number"; then "The swords need to be centered in their chip. Put the
 ## number in the center of the chip too"; "the number needs to be in the middle of those swords"): a
-## square tile of the engage red (Palette.engage) on a dark rim, the crossed swords cut out of it in
+## square tile of the engage red (Palette.ENGAGE) on a dark rim, the crossed swords cut out of it in
 ## the dark about its middle, and the fight's place in the queue over their crossing, its ink centred
 ## there (DIGIT_CAP), in the ink on a dark outline, `side` across, centred on `at` (or with its left
 ## edge there, `from_left`). Returns the tile's rect. Hot, for the phone.
@@ -286,7 +286,7 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 	var cut_px := side * 0.2
 	var mid := rect.get_center()
 	ci.draw_colored_polygon(cut(rect.grow(2.5), cut_px + 1.5), Color(Palette.BG, 0.95))
-	ci.draw_colored_polygon(cut(rect, cut_px), Palette.engage())
+	ci.draw_colored_polygon(cut(rect, cut_px), Palette.ENGAGE)
 	Glyphs.draw(ci, "engage", mid, side * 0.76, Palette.BG, maxf(2.0, side * 0.09))
 	var font := display_bold()
 	var t := str(n)

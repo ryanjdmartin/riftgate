@@ -3598,19 +3598,20 @@ func test_an_intents_plate_words_and_lines_wear_one_colour() -> void:
 	assert_eq(s._intent_chip(s.sk.front[0])[2], Palette.ROLE_INTENT, "the field's plate in it")
 	assert_eq(UnitView.role_colour("intent", Palette.INK), Palette.ROLE_INTENT, "a plate's role the same")
 	assert_eq(Terms.colour("countdown"), Palette.ROLE_INTENT, "and its words")
-	var cyan := str(ColourTuner.intent_swatches()["cyan"])
-	ColourTuner.lay({"ROLE_INTENT": cyan}, false)
+	var violet: Dictionary = ColourTuner.intent_swatches()["violet"]
+	var hue := Color(str(violet["ROLE_INTENT"]))
+	ColourTuner.lay(violet, false)
 	s._refresh_arrows()
 	var lines: Array = s._arrows.arrows.duplicate()
 	var chip := s._intent_chip(s.sk.front[0])
 	var word := Terms.colour("lure")
 	ColourTuner.reset_all(false)
-	assert_eq(chip[2], Color(cyan), "a swatch laid, the plate takes it")
-	assert_eq(word, Color(cyan), "the words")
+	assert_eq(chip[2], hue, "a swatch laid, the plate takes it")
+	assert_eq(word, hue, "the words")
 	assert_false(lines.is_empty(), "the lines still show")
 	for a in lines:
-		assert_eq(a[2], Color(cyan), "and every line from a foe")
-	assert_eq(Palette.ROLE_INTENT, ColourTuner.defaults()["ROLE_INTENT"], "reset, the near-white again")
+		assert_eq(a[2], hue, "and every line from a foe")
+	assert_eq(Palette.ROLE_INTENT, ColourTuner.defaults()["ROLE_INTENT"], "reset, the white again")
 	s.free()
 
 
