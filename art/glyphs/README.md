@@ -34,5 +34,5 @@ Claude's draft, his to change.
   arrow, its head large and its tail short ("the arrowhead needs to be relatively larger and the
   tail shorter").
 - The skull is Death's alone (Ryan, 5 December: "Don't use the skull for anything other than
-  death"): Knell is a bell, Last Gasp a gravestone cracking open, and a foe that rises again
-  (Undying, a kill it rises from) a hand out of the grave.
+  death"): Knell is a bell, Last Gasp a banshee screaming in profile, and a foe that rises again
+  (Undying, a kill it rises from) a hand rising in front of its gravestone.

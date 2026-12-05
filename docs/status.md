@@ -195,7 +195,7 @@ play line in the to-do's Ryan list.
   rasterised smooth at its size and tinted (`Glyphs.draw`), on Ryan's "let's go with your
   recommendation, custom svg"; the die's grammar and the HUD buttons stay lines (`Glyphs.draw_lines`). His notes of the same day
   are in: solid kept, the skull Death's alone, the carried statuses marked as Pinned is, twenty-odd marks
-  redrawn over two rounds, and SMOOTH on COLOURS (`Hud.smooth_2d`) to show the window's 2D under MSAA 4x. Overheated is one chip with the burn it
+  redrawn over four rounds, and SMOOTH on COLOURS (`Hud.smooth_2d`) to show the window's 2D under MSAA 4x. Overheated is one chip with the burn it
   forecasts (4 December): its count as the turn ends, coming where the round raises it. The battle
   screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
@@ -378,7 +378,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 - The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 13, 5 December):
   the five intent, debuff and heat looks he chose 20 / 60 from, now the game's. It retires once he
   has tried them in the game.
-- The chip marks: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 4, 5 December): every mark at a chip's size on the
+- The chip marks: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 5, 5 December): every mark at a chip's size on the
   phone, the first round and the lines beside it, the marks his notes changed, and the 2D hard and
   smoothed. It retires once he has
   judged them (the to-do).

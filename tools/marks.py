@@ -226,16 +226,6 @@ def snowflake():
 PAUSE = U([box(8.2, 7.4, 10.6, 16.6), box(13.4, 7.4, 15.8, 16.6)])   # Suppressed's pause, shared with Numbed
 
 
-def grave_hand():
-    """A hand out of the grave: the dead getting back up."""
-    palm = cbox(7.6, 10.4, 15.6, 17.6, 2.0)
-    fingers = U([bar((x, 11.0), (x + lean, top), w=2.1, cap="round") for x, top, lean in ((8.8, 5.6, -0.6), (10.9, 3.4, -0.2), (13.0, 3.8, 0.2), (15.0, 6.2, 0.6))])
-    thumb = bar((8.4, 14.6), (5.0, 10.4), w=2.1, cap="round")
-    wrist = box(8.8, 17.0, 14.4, 19.6)
-    ground = U([box(2.4, 19.6, 7.4, 21.6), box(16.0, 19.6, 21.6, 21.6)])
-    return U([palm, fingers, thumb, wrist, ground, box(8.8, 19.6, 14.4, 21.6)]).intersection(box(2, 2, 22, 22))
-
-
 def ankh(x=12.0, k=1.0):
     """Essence, the Ammit's: an ankh, life given up and taken."""
     loop = U([disc(12, 7.0, 4.4)]).difference(disc(12, 7.4, 2.2).union(poly((10.4, 8.0), (13.6, 8.0), (12, 10.6))))
@@ -284,9 +274,10 @@ def m_aloft():
 
 
 def m_barrier():
-    # Barrier: a force field, a bubble round what it guards until the next blow breaks it.
-    glint = U([arc(12, 12, 6.0, 195, 255, w=2.2), disc(12 + 6.0 * math.cos(math.radians(275)), 12 + 6.0 * math.sin(math.radians(275)), 1.1)])
-    return U([ring(12, 12, 9.8, 2.6), glint])
+    # Barrier: a force field, a cluster of its cells, until the next blow breaks it.
+    r = 3.9
+    cells = [(0.0, 0.0)] + [(r * 1.78 * math.cos(math.radians(a)), r * 1.78 * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
+    return U([ngon(12 + dx, 12 + dy, r - CUT / 1.7, 6, 0) for dx, dy in cells])
 
 
 def m_blank():
@@ -501,21 +492,21 @@ def m_invert():
 
 
 def m_juggernaut():
-    # Juggernaut Drive: a great helm, a bucket of iron with a T cut in its face.
-    helm = U([Polygon(arc_pts(12, 10.0, 8.0, 180, 360)), cbox(4.0, 10.0, 20.0, 21.6, 1.6)])
-    t = U([cbox(5.6, 10.0, 18.4, 12.2, 0.4), box(10.9, 12.2, 13.1, 18.4)])
-    rivets = U([disc(x, 15.4, 0.9) for x in (6.6, 17.4)] + [disc(x, 18.8, 0.9) for x in (7.6, 16.4)])
-    return helm.difference(U([t, rivets]))
+    # Juggernaut Drive: a war helm, round in the crown, its cheeks flared, a V for a brow and the
+    # face open below it down to the chin (after Ryan's two helms, 5 December).
+    crown = U([Polygon(arc_pts(12, 10.6, 8.6, 180, 360)), poly((3.4, 10.6), (20.6, 10.6), (21.6, 21.6), (2.4, 21.6))])
+    opening = poly((5.8, 10.8), (9.0, 9.4), (12, 12.4), (15.0, 9.4), (18.2, 10.8), (17.2, 14.6), (14.4, 15.8), (14.4, 22.0), (9.6, 22.0), (9.6, 15.8), (6.8, 14.6))
+    rivets = U([disc(x, 18.6, 0.9) for x in (5.6, 18.4)])
+    return crown.difference(U([opening, rivets])).intersection(box(2, 2, 22, 22))
 
 
 def m_kite():
-    # A Sprite's defend and Buckler Up: a tall war shield, its top cut square at the corners, its
-    # foot a long point, a cross on its face (the shield's own is wide and flat).
-    body = poly((7.6, 2.2), (16.4, 2.2), (18.6, 4.4), (18.6, 13.0), (12, 22.0), (5.4, 13.0), (5.4, 4.4))
-    rim = body.difference(body.buffer(-1.6, join_style="mitre"))
-    face = body.buffer(-1.6 - CUT_MIN, join_style="mitre")
-    cross = U([box(11.2, 2.0, 12.8, 22.0), box(2.0, 8.2, 22.0, 9.8)])
-    return U([rim, face.difference(cross)])
+    # A Sprite's defend and Buckler Up: a tall war shield, narrow at the top, widest at its
+    # shoulders and long to a square foot, a four-pointed star with a long tail cut in its face
+    # (Ryan's picture, 5 December; the shield's own is wide and flat).
+    body = poly((8.2, 2.0), (15.8, 2.0), (18.8, 7.6), (16.2, 22.0), (7.8, 22.0), (5.2, 7.6))
+    star_ = poly((12, 6.6), (13.4, 11.4), (17.0, 12.6), (13.4, 13.8), (12.7, 19.8), (11.3, 19.8), (10.6, 13.8), (7.0, 12.6), (10.6, 11.4))
+    return body.difference(star_)
 
 
 def m_lock():
@@ -686,11 +677,13 @@ def m_knell():
 
 
 def m_last_gasp():
-    # Last Gasp: one last act as it falls, a gravestone cracking open.
-    stone = U([Polygon(arc_pts(12, 9.0, 6.6, 180, 360)), box(5.4, 9.0, 18.6, 19.4)])
-    crack = bar((12.6, 2.0), (10.6, 7.6), (13.4, 11.0), (10.8, 15.0), (12.4, 19.6), w=CUT)
-    ground = cbox(2.6, 19.4, 21.4, 21.6, 0.8)
-    return U([stone.difference(crack), gap(ground, crack, 0.01)])
+    # Last Gasp: one last act as it falls, a banshee's head in profile, screaming.
+    head = U([disc(9.6, 9.4, 5.6), poly((5.0, 12.0), (13.0, 12.0), (12.0, 17.4), (8.6, 18.4), (5.8, 15.6))])
+    hair = U([poly((4.8, 5.4), (2.0, 10.0), (3.0, 16.6), (2.2, 21.4), (6.4, 17.6), (6.4, 9.0))])
+    mouth = poly((10.4, 12.4), (15.6, 9.6), (15.6, 18.6))
+    eye = poly((10.8, 7.6), (13.4, 8.4), (11.4, 9.8))
+    scream = U([arc(13.0, 13.6, r, -38, 38, w=1.9) for r in (5.6, 8.6)])
+    return U([U([head, hair]).difference(U([mouth, eye])), scream]).intersection(box(2, 2, 22, 22))
 
 
 def m_spin():
@@ -774,17 +767,20 @@ def m_debuff():
 
 
 def m_rises():
-    # A foe that gets back up (Undying, and a kill it rises from): a hand out of the grave.
-    return grave_hand()
+    # A foe that gets back up (Undying, and a kill it rises from): a hand rising in front of its
+    # gravestone, cut out of the stone.
+    stone = U([Polygon(arc_pts(12, 8.6, 6.6, 180, 360)), box(5.4, 8.6, 18.6, 19.6)])
+    hand = U([cbox(9.4, 12.4, 15.6, 18.6, 1.4)] + [bar((x, 13.0), (x + lean, top), w=1.7, cap="round") for x, top, lean in ((10.2, 8.4, -0.4), (11.9, 6.8, 0.0), (13.6, 7.2, 0.2), (15.1, 9.2, 0.5))] + [bar((9.8, 15.6), (7.6, 12.8), w=1.7, cap="round"), box(10.2, 18.6, 14.8, 21.6)])
+    ground = cbox(2.6, 19.8, 21.4, 21.6, 0.8)
+    return U([U([stone, ground]).difference(hand.buffer(1.2, join_style="round")), hand])
 
 
 def m_splits():
-    # A kill that splits a foe in two: one body flowing into two smaller ones, parting at the foot.
-    top = disc(12, 7.0, 5.0)
-    lobes = U([disc(6.8, 17.0, 4.2), disc(17.2, 17.0, 4.2)])
-    necks = U([poly((8.6, 9.6), (12.6, 10.6), (9.6, 16.0), (4.6, 15.4)), poly((15.4, 9.6), (11.4, 10.6), (14.4, 16.0), (19.4, 15.4))])
-    part = poly((12, 12.6), (13.3, 22.0), (10.7, 22.0))
-    return U([top, lobes, necks]).difference(part).intersection(box(2, 2, 22, 22))
+    # A kill that splits a foe in two: one body, and arrows to the two smaller ones it becomes.
+    big = disc(12, 6.4, 4.4)
+    small = U([disc(4.8, 19.2, 2.8), disc(19.2, 19.2, 2.8)])
+    arrows = U([arrow((10.0, 11.6), (5.6, 15.6), head=4.0, w=1.9), arrow((14.0, 11.6), (18.4, 15.6), head=4.0, w=1.9)])
+    return U([big, small, arrows])
 
 
 def m_drain():
