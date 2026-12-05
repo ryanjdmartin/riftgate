@@ -216,10 +216,10 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   green, which is good's colour, so heat leans red (Ryan, 30 October). Never separate two marks
   by hue alone: give them structure too (an edge, dashes, motion, a glyph, a weight). What fails is a
   colour over its ground, never two UI colours apart, since every mark carries an icon
-  (Ryan, 30 October): check a new colour by simulation (the Machado protan, deutan and
-  tritan matrices in a few lines of numpy) against the grounds it is drawn on (the field's,
-  the map's, a chip's plate), pick by the worst case, and report luminance contrast and
-  simulated distance against them, not how it looks. A debug build's Settings → COLOURS sets
+  (Ryan, 30 October). He judges a colour by eye, in the game and on the COLOURS page; a session
+  neither measures nor reports contrast or simulated-distance figures (5 December: "Don't bother
+  measuring the contrast numbers, I think your methodology is wrong"; "Let's cut the contrast
+  figures"). A debug build's Settings → COLOURS sets
   the colours that carry a meaning and the HUD presets (`ColourTuner`); Ryan tunes there and sends its COPY text (`KEY #rrggbb`
   lines) for the picks to land as the defaults. These rules are for what carries gameplay information: an effect
   that carries none (a weapon's muzzle flare, a shot's tracer) takes the colour that makes sense,

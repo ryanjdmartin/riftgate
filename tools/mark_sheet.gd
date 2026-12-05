@@ -36,6 +36,7 @@ func _init() -> void:
 	for g in ["sword", "kite", "heart", "aloft", "buff", "debuff", "rises", "splits", "ammo", "unseal", "syrinx_drone"]:
 		if not by.has(g):
 			by[g] = ["(an intent's mark)"]
+	by["skull"] = ["(Death's chip)"]
 	var order: Array = by.keys()
 	order.sort()
 	for g in order:

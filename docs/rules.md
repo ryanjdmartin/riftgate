@@ -555,7 +555,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
   wears one colour on the die, on its chip and in text, its chip's role (the chips, below): a
-  status its kind's, a buff's green, a debuff's red or an Ability's blue-grey; a keyword or
+  status its kind's, a buff's green, a debuff's red or an Ability's white; a keyword or
   a move's rider the colour of the status it lays; the intent's violet for what turns a
   foe's move (Lure, Disrupt) and for the move's own words (Every Frame, Every Sprite,
   Countdown, Self-Destruct); heat's orange for Overheated, the shield's blue for a price in
@@ -910,7 +910,7 @@ fills by degrees (the Muster, Power) as a meter
 with a notch a charge, a dragged charged piece's price pending on it; and no Purge touches it, its
 filling or its use. An **Ability** is a
 unit's own mechanic, the rule it plays by, and never a buff or a debuff, so no Purge
-or Cleanse touches it; its chip is a pointy-top hexagon edged in the Ability's blue-grey, its mark in it, the unit's right-most
+or Cleanse touches it; its chip is a pointy-top hexagon edged in the Ability's white, its mark in it, the unit's right-most
 chip, and its hold line names it an Ability and says what goes on. A foe's: the Goblin
 Nob's Enrage, a core's guard (Guarded), a Gel's split, a last act, a golden rage while it
 lasts. A machine's: the Polar Bear's seal (its form), the Nemesis's Rage and the Ammit's Essence
@@ -922,7 +922,7 @@ stack is a stack, whatever granted it.
 Every status on a unit says what it is, wherever it shows: a **buff**, which a Purge reaches,
 wears the buff's green on its chip, its mark and its edge, and its hold line begins "Buff"; a
 **debuff**, laid by the other side, wears the debuff's red, and its line begins "Debuff";
-an Ability its hexagon, edged in the Ability's blue-grey, and "Ability". A foe's intent wears the
+an Ability its hexagon, edged in the Ability's white, and "Ability". A foe's intent wears the
 intent's violet, its plate, the words of its moves and its lines alike, each line leaving from
 under the middle of its plate, and Death, the skull a preview shows on a unit it will fell, the pure red. A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and

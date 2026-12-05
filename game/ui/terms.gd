@@ -38,7 +38,7 @@ const TABLE := {
 	"suppress": ["suppress", "debuff"],
 	"invert": ["invert", "debuff"],   # the White Rhino's (27 November): its field, a magnet's mark: where the blows go
 	"dispel": ["dispel", "plain"], "cleanse": ["cleanse", "plain"],
-	"expose": ["expose", "debuff"],
+	"expose": ["exposed", "debuff"],
 	"jam": ["blank", "debuff"], "corrupt": ["corrupt", "debuff"],
 	# Rules on a component.
 	"targets": ["", "plain"], "strikes": ["", "plain"],
@@ -51,12 +51,12 @@ const TABLE := {
 	"ablating": ["ablate", "debuff"], "scorched": ["scorch", "debuff"], "primed": ["primed", "buff"],
 	"overcharged": ["overcharge", "buff"], "enraged": ["overcharge", "buff"], "golden": ["overcharge", "ability"], "shocked": ["shocked", "debuff"],
 	"rage": ["rapid", "ability"],   # the Nemesis's Rage (23 November): its Knuckles Instant, the fists' mark
-	"charged": ["shocked", "buff"], "supercooled": ["cryo", "buff"],
+	"charged": ["charged", "buff"], "supercooled": ["supercooled", "buff"],
 	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "spun_up": ["spin", "buff"], "ricochet": ["ricochet", "buff"],
 	"caustic_coating": ["caustic", "buff"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder; its own mark, a drop
 	"parry": ["spin", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, Spun Up's mark
 	"buckler_up": ["kite", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
-	"knell": ["skull", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
+	"knell": ["knell", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)
 	"offhand": ["star", "ability"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")
 	"aile_boost": ["rapid", "buff"], "aile_blitz": ["rapid", "buff"], "aile_assault": ["rapid", "buff"],   # the Aile Booster's dash, the Rapid piece's own mark
@@ -76,7 +76,7 @@ const TABLE := {
 	"numbed": ["numbed", "buff"], "paradox": ["paradox", "debuff"], "cryoed": ["cryo", "debuff"],
 	"exposure": ["exposed", "debuff"], "pinned": ["pin_brittle", "debuff"], "sapped": ["sap", "debuff"], "juggernaut": ["juggernaut", "buff"], "seared": ["pin_ablate", "debuff"],
 	"corrupted": ["corrupt", "debuff"], "jammed": ["blank", "debuff"],
-	"risen": ["star", "buff"], "regenerating": ["regenerating", "buff"], "swallowed": ["swallowed", "debuff"],
+	"risen": ["rises", "buff"], "regenerating": ["regenerating", "buff"], "swallowed": ["swallowed", "debuff"],
 	"appropriated": ["taken", "ability"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
 	"aloft": ["aloft", "buff"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November)
 	"ability": ["", "ability"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
@@ -85,8 +85,8 @@ const TABLE := {
 	# here (its aim, its menace, the seal) is the engine's and stays out of the list.
 	"scorch": ["scorch", "debuff"], "golden_rage": ["overcharge", "ability"], "swallow": ["swallowed", "debuff"],
 	"self_destruct": ["blast", "intent"], "all": ["all", "intent"], "every_sprite": ["aim_every_foe", "intent"], "countdown": ["warning", "intent"],
-	"last_act": ["skull", "ability"], "parts": ["parts", "ability"],
-	"drain": ["heart", "ability"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
+	"last_act": ["last_gasp", "ability"], "parts": ["parts", "ability"],
+	"drain": ["drain", "ability"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
 	"timid": ["shield", "ability"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
 }
 

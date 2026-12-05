@@ -48,7 +48,7 @@ const SLOTS := [
 ## (4 December: "D works the best by far"); D is his pick as it was, beside it.
 const ROLE_PRESETS := {
 	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff"},
-	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "ff2000", "ROLE_ABILITY": "6b7b93"},
+	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "ff2000", "ROLE_ABILITY": "f2f4ee"},
 }
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

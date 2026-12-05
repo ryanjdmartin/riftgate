@@ -725,3 +725,16 @@ func test_every_chip_mark_is_an_svg_that_ships_and_draws() -> void:
 		assert_eq([img.get_pixel(0, 0).a, img.get_pixel(35, 35).a], [0.0, 0.0], "%s keeps its margin" % g)
 	for g in ["weapon", "equipment", "vent", "aim_direct", "aim_every_foe"]:
 		assert_false(Glyphs.has_mark(g), "the die's %s stays its lines" % g)
+
+
+## The skull is Death's alone (Ryan, 5 December: "Don't use the skull for anything other than
+## death"): no term wears it, and a status a weapon carries (Primed, Charged, Supercooled) wears a
+## mark of its own beside the status it lays ("we could add a little something to it like how pinned
+## does it").
+func test_the_skull_is_deaths_alone_and_a_carried_status_has_its_own_mark() -> void:
+	for id in Terms.TABLE.keys():
+		assert_ne(Terms.glyph(id), "skull", "%s wears no skull" % id)
+	assert_true(Glyphs.has_mark("skull"), "Death's chip keeps it")
+	for pair in [["primed", "ablate"], ["charged", "shocked"], ["supercooled", "cryo"]]:
+		assert_ne(Terms.glyph(pair[0]), Terms.glyph(pair[1]), "%s is not %s's mark" % pair)
+	assert_eq(Terms.glyph("risen"), "rises", "Undying wears the mark of a foe that rises")

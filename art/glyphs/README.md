@@ -28,4 +28,11 @@ Claude's draft, his to change.
   shield, a plate the hull. A mark is a silhouette first, so two marks never part by a small
   detail or by colour alone.
 - A status held in place (Pinned, Seared) is its status smaller, up and to the left, with the pin
-  at its lower right; a blow raised or lowered (Empowered, Sapped) is the blade with an arrow.
+  at its lower right; a status a weapon carries to what it hits (Primed, Charged, Supercooled) is
+  the same with a round in the pin's place (Ryan, 5 December: "we could add a little something to it
+  like how pinned does it"); a blow raised or lowered (Empowered, Sapped) is the blade with an
+  arrow, its head large and its tail short ("the arrowhead needs to be relatively larger and the
+  tail shorter").
+- The skull is Death's alone (Ryan, 5 December: "Don't use the skull for anything other than
+  death"): Knell is a bell, Last Gasp a hand out of the grave, and a foe that rises again (Undying,
+  a kill it rises from) a gravestone with an arrow up out of it.

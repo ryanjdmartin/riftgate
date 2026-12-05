@@ -166,6 +166,24 @@ static func fxaa() -> bool:
 	return aa_mode() == "fxaa"
 
 
+## The 2D's smoothing, a debug build's trial (Settings.SMOOTH_2D): "off", every line, box and
+## polygon the screens draw hard-edged as built, or "msaa4", MSAA 4x on the window's 2D, which
+## smooths their edges (the chip marks, text and textures are smooth either way). Read from
+## RIFTGATE_SMOOTH_2D, else the COLOURS page's pick.
+static func smooth_2d() -> String:
+	return Settings.look("RIFTGATE_SMOOTH_2D", "smooth_2d", Settings.SMOOTH_2D)
+
+
+## Put the 2D's smoothing on `vp` as smooth_2d says, the window when none is named (and nothing
+## while there is no window, a headless runner's start).
+static func apply_smooth_2d(vp: Viewport = null) -> void:
+	if vp == null:
+		var tree := Engine.get_main_loop() as SceneTree
+		vp = tree.root if tree != null else null
+	if vp != null:
+		vp.msaa_2d = Viewport.MSAA_4X if smooth_2d() == "msaa4" else Viewport.MSAA_DISABLED
+
+
 ## Device pixels per design pixel a 3D render uses: the window's stretch, so the map and the
 ## machines render at the glass's density and the stretch lands one to one (the fine map,
 ## always: Ryan, 30 October, "set fine map on as the default and remove the option"). From

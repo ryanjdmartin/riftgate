@@ -111,7 +111,7 @@ func test_a_preset_lays_its_three_and_the_page_shows_the_rows() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["EDGED", "SOLID", "D", "E"]:
+	for want in ["EDGED", "SOLID", "HARD", "MSAA 4X", "D", "E"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
 	for gone in ["VIOLET", "RED 50", "RED 60", "20 / 60", "60 / 20", "WHITE", "RED", "OFF-WHITE", "CYAN", "WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
@@ -173,3 +173,20 @@ func test_the_engage_marks_keep_the_approved_red_whatever_heat_wears() -> void:
 	assert_eq(Palette.ENGAGE, Color("ff3000"), "a pick for ENGAGE moves them")
 	ColourTuner.reset_all(false)
 	assert_eq(Palette.ENGAGE, Color("ff4000"), "and back")
+
+
+## The 2D's smoothing, a look the page compares (Ryan, 5 December: "What would the smoothing look
+## like elsewhere? I think I'd need to see it"): hard by default, MSAA 4x on the window when picked.
+func test_the_smoothing_reaches_the_window() -> void:
+	var was = Settings.display.get("smooth_2d", "off")
+	var vp := SubViewport.new()
+	assert_eq(str(Settings.DISPLAY_DEFAULTS["smooth_2d"]), "off", "hard as built")
+	Settings.display["smooth_2d"] = "msaa4"
+	Hud.apply_smooth_2d(vp)
+	assert_eq(vp.msaa_2d, Viewport.MSAA_4X, "picked, the 2D is smoothed")
+	Settings.display["smooth_2d"] = "off"
+	Hud.apply_smooth_2d(vp)
+	assert_eq(vp.msaa_2d, Viewport.MSAA_DISABLED, "and off again")
+	Hud.apply_smooth_2d()   # no window in a headless runner's start: nothing to set, no error
+	Settings.display["smooth_2d"] = was
+	vp.free()

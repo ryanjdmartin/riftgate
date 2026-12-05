@@ -611,7 +611,8 @@ func _colours_list() -> ScrollContainer:
 ## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
 ## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
 ## will be the judge of colour"; the colours the game's since 4 December): Death's fill
-## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not") and the presets that lay
+## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not"), the 2D's smoothing
+## (Settings.SMOOTH_2D; 5 December, "I think I'd need to see it") and the presets that lay
 ## the buff's, the debuff's and the Ability's colours at once (ColourTuner.ROLE_PRESETS), each
 ## rebuilding the screen behind the mask as a pick does.
 func _chip_role_rows(col: VBoxContainer, width: float) -> void:
@@ -624,6 +625,14 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 				_recolour(func() -> void: Settings.set_display("death_fill", str(id))))
 		death.add_child(b)
 	col.add_child(death)
+	var smooth := _chip_line("SMOOTH")
+	for id in Settings.SMOOTH_2D:
+		var b := _chip_button(str(Settings.SMOOTH_2D_LABELS[id]), Hud.smooth_2d() == str(id))
+		b.pressed.connect(func() -> void:
+			if Hud.smooth_2d() != str(id):
+				_recolour(func() -> void: Settings.set_display("smooth_2d", str(id))))
+		smooth.add_child(b)
+	col.add_child(smooth)
 	var presets := _chip_line("PRESET")
 	for id in ColourTuner.ROLE_PRESETS.keys():
 		var picks: Dictionary = ColourTuner.ROLE_PRESETS[id]
@@ -631,7 +640,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("DEATH: the skull edged as every coming chip, or solid inside a black border. SMOOTH: the screens' lines and edges hard, or smoothed by MSAA 4X. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)

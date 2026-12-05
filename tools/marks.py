@@ -190,10 +190,46 @@ def pinned(base):
 
 
 def tip_arrow(up):
-    """A blow raised or lowered: the arrow beside the blade."""
+    """A blow raised or lowered: the arrow beside the blade, its head large and its tail short."""
     if up:
-        return arrow((18.4, 21.6), (18.4, 4.2), head=5.6)
-    return arrow((18.4, 2.6), (18.4, 20.0), head=5.6)
+        return arrow((17.6, 14.4), (17.6, 2.4), head=7.0, w=2.6)
+    return arrow((17.6, 9.6), (17.6, 21.6), head=7.0, w=2.6)
+
+
+def shell(x, y0, y1, w):
+    """A round: a pointed nose, a body and a rim."""
+    return U([poly((x - w / 2, y0 + w * 0.9), (x, y0), (x + w / 2, y0 + w * 0.9)), box(x - w / 2, y0 + w * 0.9, x + w / 2, y1 - 1.4), box(x - w / 2 - 0.6, y1 - 1.4, x + w / 2 + 0.6, y1)])
+
+
+def loaded(base):
+    """A status a weapon carries to what it hits (Primed, Charged, Supercooled): the status smaller,
+    up and to the left, as a held one is, and a round at its lower right where the pin stands."""
+    small = move(shrink(base, 0.74, (2, 2)), 0.3, 0.3)
+    r = shell(18.0, 11.6, 22.0, 4.4)
+    return U([gap(small, r), r])
+
+
+def snowflake():
+    """Cold: six arms, each with a V of branches."""
+    parts = [ngon(12, 12, 2.8, 6, 0)]
+    for i in range(6):
+        a = math.radians(-90 + i * 60)
+        ux, uy = math.cos(a), math.sin(a)
+        parts.append(bar((12, 12), (12 + 9.6 * ux, 12 + 9.6 * uy), w=2.2))
+        bx, by = 12 + 5.6 * ux, 12 + 5.6 * uy
+        for d in (-50, 50):
+            b = a + math.radians(d)
+            parts.append(bar((bx, by), (bx + 3.6 * math.cos(b), by + 3.6 * math.sin(b)), w=1.9))
+    return U(parts).intersection(box(MARGIN, MARGIN, GRID - MARGIN, GRID - MARGIN))
+
+
+def feather(arrow_up=False):
+    """Essence, the Ammit's weighing: a feather, its quill below and a shaft down its vane."""
+    vane = disc(17.4, 10.6, 9.6).intersection(disc(6.6, 10.6, 9.6))
+    notches = U([poly((6.0, y), (9.0, y + 1.4), (6.0, y + 1.6)) for y in (7.4, 12.2)] + [poly((18.0, y), (15.0, y + 1.4), (18.0, y + 1.6)) for y in (5.4, 10.2)])
+    cut = arrow((12, 15.6), (12, 4.6), head=4.4, w=CUT) if arrow_up else bar((12, 6.0), (12, 16.2), w=CUT)
+    f = U([vane.difference(U([notches, cut])), bar((12, 16.0), (12, 21.6), w=2.0)])
+    return turn(f, 32, (12, 12))
 
 
 # ---- the marks, one function an id
@@ -216,10 +252,10 @@ def m_pin_brittle():
 
 
 def m_aftershock():
-    # A tremor: the line a quake leaves, with the ground beneath it.
-    line = bar((2, 12), (6.5, 12), (8.6, 7.4), (11.8, 17.4), (14.8, 4.4), (17.2, 14.2), (18.6, 12), (22, 12), w=BAR)
-    ground = U([box(3, 19.6, 8, 21.6), box(16, 19.6, 21, 21.6)])
-    return U([line, ground])
+    # Aftershock: the ground cracked by a hit, its tremors rising off it.
+    ground = cbox(2.4, 16.4, 21.6, 21.6, 1.2).difference(bar((11.0, 16.0), (13.4, 18.4), (11.0, 20.0), (12.6, 22.0), w=CUT))
+    waves = U([arc(12, 16.4, 4.6, 200, 340, w=2.2), arc(12, 16.4, 9.2, 205, 335, w=2.2)])
+    return U([ground, waves]).intersection(box(2, 2, 22, 22))
 
 
 def m_all():
@@ -228,20 +264,19 @@ def m_all():
 
 
 def m_aloft():
-    # In the air: wings over the ground it has left.
-    wings = bar((3.2, 10.4), (7.4, 6.8), (12, 11.6), (16.6, 6.8), (20.8, 10.4), w=2.8)
-    ground = U([box(3, 18.6, 7.6, 20.6), box(9.7, 18.6, 14.3, 20.6), box(16.4, 18.6, 21, 20.6)])
-    return U([wings, ground])
+    # In the air: a bird on the wing over the ground it has left.
+    wing = poly((12.0, 10.6), (9.6, 5.8), (6.2, 3.6), (2.2, 3.4), (3.6, 6.4), (4.8, 9.2), (8.0, 11.6), (10.6, 14.4))
+    body = U([wing, flip_x(wing), disc(12, 11.4, 2.4), poly((10.4, 12.6), (13.6, 12.6), (12, 16.8))])
+    ground = U([box(3, 19.0, 7.6, 21.0), box(9.7, 19.0, 14.3, 21.0), box(16.4, 19.0, 21, 21.0)])
+    return U([body, ground])
 
 
 def m_barrier():
-    # A wall of blocks.
-    wall = cbox(2.6, 4, 21.4, 20, 1.2)
-    seams = U([
-        box(2, 8.7, 22, 8.7 + CUT), box(2, 14.0, 22, 14.0 + CUT),
-        box(11.2, 4, 11.2 + CUT, 8.7), box(6.6, 8.7, 6.6 + CUT, 14.0), box(15.8, 8.7, 15.8 + CUT, 14.0), box(11.2, 14.0, 11.2 + CUT, 20),
-    ])
-    return wall.difference(seams)
+    # Barrier: a portcullis let down, a gate that stops the next blow.
+    beam = cbox(2.6, 2.6, 21.4, 5.4, 0.8)
+    rails = U([box(x - 1.1, 5.4, x + 1.1, 18.0) for x in (4.6, 9.5, 14.5, 19.4)] + [poly((x - 1.1, 18.0), (x + 1.1, 18.0), (x, 21.6)) for x in (4.6, 9.5, 14.5, 19.4)])
+    cross = U([box(3.5, 9.4, 20.5, 11.4), box(3.5, 13.8, 20.5, 15.8)])
+    return U([beam, rails, cross])
 
 
 def m_blank():
@@ -343,20 +378,7 @@ def m_corrupt():
 
 
 def m_cryo():
-    # Cold: a snowflake.
-    arms = []
-    for i in range(6):
-        a = -90 + i * 60
-        r = math.radians(a)
-        tip = (12 + 9.8 * math.cos(r), 12 + 9.8 * math.sin(r))
-        arms.append(bar((12, 12), tip, w=2.2, cap="square"))
-        bx, by = 12 + 6.0 * math.cos(r), 12 + 6.0 * math.sin(r)
-        for d in (-42, 42):
-            rr = math.radians(a + 180 + d)
-            arms.append(bar((bx, by), (bx - 3.4 * math.cos(rr) * -1, by - 3.4 * math.sin(rr) * -1), w=2.0, cap="square"))
-    core = ngon(12, 12, 3.4, 6, 0)
-    flake = U(arms + [core]).intersection(box(MARGIN, MARGIN, GRID - MARGIN, GRID - MARGIN))
-    return flake.difference(ngon(12, 12, 1.4, 6, 0))
+    return snowflake()
 
 
 def m_dispel():
@@ -381,28 +403,18 @@ def m_drone():
 
 
 def m_essence():
-    # Essence: what a fallen foe gives up, a small ghost.
-    return ghost().difference(U([cbox(7.8, 8.6, 10.6, 12.2, 0.6), cbox(13.4, 8.6, 16.2, 12.2, 0.6)]))
+    return feather()
 
 
 def m_essence_flare():
-    # Essence Flare: the ghost, burning upward.
-    return ghost().difference(arrow((12, 18.2), (12, 5.4), head=5.4, w=2.2))
-
-
-def _exposed():
-    # Exposed: the armour opened, the hit point between its halves.
-    left = poly((9.0, 3.0), (4.0, 3.0), (1.8, 5.2), (1.8, 18.8), (4.0, 21.0), (9.0, 21.0), (7.2, 16.0), (9.0, 12.0), (7.2, 8.0))
-    right = flip_x(left)
-    return U([left, right, disc(12, 12, 2.6)])
-
-
-def m_expose():
-    return _exposed()
+    # Essence Flare: the feather, its shaft an arrow up.
+    return feather(arrow_up=True)
 
 
 def m_exposed():
-    return _exposed()
+    # Exposed and Expose: a target, its armour gone, as the Sprites read it.
+    ticks = U([bar((12, 2.0), (12, 7.4)), bar((12, 16.6), (12, 22.0)), bar((2.0, 12), (7.4, 12)), bar((16.6, 12), (22.0, 12))])
+    return U([ring(12, 12, 8.0, 2.2), ticks, disc(12, 12, 2.2)])
 
 
 def m_eye():
@@ -479,18 +491,19 @@ def m_invert():
 
 
 def m_juggernaut():
-    # Juggernaut Drive: a ram at speed.
-    ram = poly((9.0, 4.4), (16.4, 4.4), (22.0, 12.0), (16.4, 19.6), (9.0, 19.6))
-    lines = U([box(2.0, 7.0, 7.2, 9.0), box(3.6, 11.0, 7.2, 13.0), box(2.0, 15.0, 7.2, 17.0)])
-    return U([ram.difference(poly((12.0, 9.0), (15.0, 12.0), (12.0, 15.0))), lines])
+    # Juggernaut Drive: a great helm, its slit dark and its face plate riveted.
+    helm = U([Polygon(arc_pts(12, 10.0, 8.0, 180, 360)), cbox(4.0, 10.0, 20.0, 21.4, 2.0)])
+    slit = U([cbox(5.6, 10.0, 10.8, 12.4, 0.6), cbox(13.2, 10.0, 18.4, 12.4, 0.6)])
+    breath = U([box(14.4, y, 17.6, y + 1.5) for y in (15.0, 17.8)])
+    return helm.difference(U([slit, breath]))
 
 
 def m_kite():
-    # A Sprite's defend and Buckler Up: a kite shield, its top round and its point long, a rib down
-    # its middle (the shield's own is flat across the top).
+    # A Sprite's defend and Buckler Up: a kite shield, its top round and its point long, a cross cut
+    # in it (the shield's own is flat across the top).
     body = U([Polygon(arc_pts(12, 9.2, 7.0, 180, 360)), poly((5.0, 9.2), (19.0, 9.2), (12, 22.0))])
-    rib = poly((11.2, 4.4), (12.8, 4.4), (12.8, 15.6), (12, 18.6), (11.2, 15.6))
-    return body.difference(rib)
+    cross = U([poly((11.2, 4.4), (12.8, 4.4), (12.8, 15.6), (12, 18.6), (11.2, 15.6)), box(7.0, 8.4, 17.0, 10.0)])
+    return body.difference(cross)
 
 
 def m_lock():
@@ -502,12 +515,9 @@ def m_lock():
 
 
 def m_lure():
-    # Lure: a hook.
-    shank = bar((14.6, 2.4), (14.6, 14.6))
-    bend = arc(10.0, 14.6, 4.6, 0, 180, w=2.4)
-    barb = poly((5.4, 14.6), (5.4, 9.4), (8.8, 13.2))
-    eye = ring(14.6, 4.2, 2.2, 1.6)
-    return U([shank.difference(disc(14.6, 4.2, 0.7)), bend, barb, eye])
+    # Lure: every eye drawn to one point, four arrows in on it.
+    heads = U([arrow((3.0 if sx < 0 else 21.0, 3.0 if sy < 0 else 21.0), (12 + sx * 3.4, 12 + sy * 3.4), head=5.4, w=2.4) for sx in (-1, 1) for sy in (-1, 1)])
+    return U([heads, disc(12, 12, 2.2)])
 
 
 def m_mine():
@@ -524,19 +534,21 @@ def m_needle():
 
 
 def m_numbed():
-    # Numbed: a ring with a bar through it, nothing more can take hold.
-    return U([ring(12, 12, 9.6, BAR), box(6.2, 10.8, 17.8, 13.2)])
+    # Numbed: no Suppressed, the pause struck through, a ring where Suppressed is a disc.
+    pause = U([box(8.2, 7.4, 10.6, 16.6), box(13.4, 7.4, 15.8, 16.6)])
+    slash = bar((5.2, 18.8), (18.8, 5.2), w=2.4)
+    return U([ring(12, 12, 9.8, 2.4), gap(pause, slash, 1.4), slash])
 
 
 def m_overcharge():
     # Empowered and its kind: the blade, and an arrow up (Ryan, 12 November: "Yes use the up sword
     # for empowered").
-    return U([sword(9.0, 12.0, 0.92), tip_arrow(True)])
+    return U([sword(7.8, 12.0, 0.86), tip_arrow(True)])
 
 
 def m_sap():
     # Sapped: the blade, and an arrow down.
-    return U([sword(9.0, 12.0, 0.92), tip_arrow(False)])
+    return U([sword(7.8, 12.0, 0.86), tip_arrow(False)])
 
 
 def m_paradox():
@@ -568,11 +580,8 @@ def m_phased():
 
 
 def m_primed():
-    # Primed: a round loaded, its tip alight.
-    shell = U([poly((9.2, 9.6), (12, 4.0), (14.8, 9.6)), box(9.2, 9.6, 14.8, 19.4), cbox(8.2, 19.4, 15.8, 21.8, 0.6)])
-    band = box(9.2, 11.2, 14.8, 12.8)
-    spark = U([star(18.2, 6.0, 3.6, 1.2, 4), star(5.4, 7.6, 2.4, 0.8, 4)])
-    return U([shell.difference(band), spark])
+    # Primed: a weapon loaded with Ablate.
+    return loaded(flame())
 
 
 def m_rapid():
@@ -597,9 +606,9 @@ def m_ricochet():
 
 
 def m_scorch():
-    # Scorched: burned, a ring that radiates.
-    rays = U([turn(poly((11.0, 1.8), (13.0, 1.8), (12.6, 6.2), (11.4, 6.2)), a) for a in range(0, 360, 45)])
-    return U([ring(12, 12, 5.6, 2.6), rays])
+    # Scorched and Heated Momentum: heat rising off a hot plate.
+    waves = U([bar(*[(x + 1.2 * math.sin(t / 48.0 * math.pi * 3), 16.4 - t * 13.6 / 48.0) for t in range(49)], w=2.4) for x in (5.8, 12.0, 18.2)])
+    return U([waves, cbox(2.6, 18.8, 21.4, 21.6, 1.0)]).intersection(box(2, 2, 22, 22))
 
 
 def m_seal():
@@ -649,12 +658,30 @@ def m_shocked():
 
 
 def m_skull():
-    # Death: a skull.
+    # Death, and nothing else: a skull.
     head = U([disc(12, 10.4, 8.2), cbox(7.4, 12.0, 16.6, 19.0, 1.6)])
     jaw = U([box(8.4, 19.0, 15.6, 21.6)])
     holes = U([disc(8.8, 11.0, 2.4), disc(15.2, 11.0, 2.4), poly((12, 13.6), (13.4, 16.6), (10.6, 16.6))])
     teeth = U([box(10.4, 19.0, 11.2, 21.6), box(12.8, 19.0, 13.6, 21.6)])
     return U([head, jaw]).difference(U([holes, teeth]))
+
+
+def m_knell():
+    # Knell: a bell tolling for the hit to come.
+    dome = U([Polygon(arc_pts(12, 9.0, 5.8, 180, 360)), poly((6.2, 9.0), (17.8, 9.0), (19.6, 16.0), (4.4, 16.0))])
+    lip = cbox(2.6, 15.6, 21.4, 18.0, 0.8)
+    top = cbox(10.4, 2.0, 13.6, 3.8, 0.4)
+    return U([dome, lip, top, disc(12, 20.0, 1.9)])
+
+
+def m_last_gasp():
+    # Last Gasp: a hand out of the grave, one last act.
+    palm = cbox(8.0, 11.0, 16.0, 18.6, 1.4)
+    fingers = U([cbox(x, y, x + 1.9, 12.0, 0.6) for x, y in ((8.0, 4.8), (10.1, 2.6), (12.2, 3.2), (14.3, 5.4))])
+    thumb = bar((8.6, 14.6), (5.2, 10.8), w=2.0)
+    wrist = box(9.2, 18.6, 14.8, 20.0)
+    ground = U([box(2.4, 19.6, 7.8, 21.6), box(16.2, 19.6, 21.6, 21.6)])
+    return U([palm, fingers, thumb, wrist, ground])
 
 
 def m_spin():
@@ -669,9 +696,8 @@ def m_star():
 
 
 def m_suppress():
-    # Suppressed: a stop sign, paused.
-    o = ngon(12, 12, 10.0, 8, -90 + 22.5)
-    return o.difference(U([box(8.4, 7.2, 10.8, 16.8), box(13.2, 7.2, 15.6, 16.8)]))
+    # Suppressed: cannot act, a pause cut in a disc (Numbed is its ring, struck through).
+    return disc(12, 12, 9.8).difference(U([box(8.2, 7.4, 10.6, 16.6), box(13.4, 7.4, 15.8, 16.6)]))
 
 
 def m_swallowed():
@@ -684,11 +710,13 @@ def m_swallowed():
 
 
 def m_taken():
-    # Appropriated: a hand closing on what it took.
-    prize = cbox(8.6, 10.6, 15.4, 17.4, 1.0)
-    grip = U([bar((4.6, 21.0), (4.6, 9.0), (8.4, 4.6), (15.6, 4.6), (19.4, 9.0), (19.4, 21.0), w=2.6),
-              bar((4.6, 19.6), (8.0, 19.6), w=2.6), bar((19.4, 19.6), (16.0, 19.6), w=2.6)])
-    return U([grip, gap(prize, grip, 1.0)])
+    # Appropriated: what a foe took, a blade poking out of its sack.
+    bag = poly((6.8, 11.4), (11.2, 11.4), (14.0, 19.4), (4.0, 19.4)).buffer(1.6, join_style="round")
+    tie = box(6.2, 8.4, 11.8, 9.8)
+    flap = U([poly((4.2, 4.6), (7.6, 8.4), (9.0, 8.4)), poly((13.4, 4.4), (10.6, 8.4), (9.0, 8.4)), poly((8.2, 8.4), (9.0, 5.2), (9.8, 8.4))])
+    blade = sword(15.6, 9.6, 0.78, 40)
+    body = U([bag.difference(tie.buffer(0.8, join_style="mitre")), tie, flap])
+    return U([gap(body, blade, 1.0), blade]).intersection(box(2, 2, 22, 22))
 
 
 def m_vitriol():
@@ -737,18 +765,36 @@ def m_debuff():
 
 
 def m_rises():
-    # A kill a foe gets back up from: a figure rising off the ground it fell to.
-    a = arrow((12, 17.0), (12, 2.4), head=7.0, w=3.0)
-    ground = U([box(2.6, 19.2, 9.6, 21.6), box(14.4, 19.2, 21.4, 21.6)])
-    return U([a, ground])
+    # A foe that gets back up (Undying, and a kill it rises from): a gravestone, an arrow up out of it.
+    stone = U([Polygon(arc_pts(12, 9.0, 6.4, 180, 360)), box(5.6, 9.0, 18.4, 19.4)])
+    up = arrow((12, 17.0), (12, 5.0), head=5.6, w=CUT * 1.2)
+    ground = cbox(2.6, 19.4, 21.4, 21.6, 0.8)
+    return U([stone.difference(up), ground])
 
 
 def m_splits():
-    # A kill that splits a foe in two: one body forking into two.
-    top = disc(12, 6.0, 3.8)
-    fork = bar((12, 9.0), (12, 12.2), (6.0, 16.4), w=2.4)
-    fork2 = bar((12, 12.2), (18.0, 16.4), w=2.4)
-    return U([top, fork, fork2, disc(5.6, 18.2, 3.4), disc(18.4, 18.2, 3.4)])
+    # A kill that splits a foe in two: one body tearing down its middle into two.
+    body = U([disc(7.6, 12, 5.6), disc(16.4, 12, 5.6), box(7.6, 8.4, 16.4, 15.6)])
+    tear = bar((12.4, 2.0), (10.8, 7.0), (13.2, 10.6), (10.8, 14.2), (13.2, 17.6), (11.6, 22.0), w=2.2)
+    return body.difference(tear)
+
+
+def m_drain():
+    # Drain: fangs, and the drop they take back.
+    gum = cbox(3.4, 2.6, 20.6, 6.4, 1.2)
+    fangs = U([poly((x - 2.6, 6.0), (x + 2.6, 6.0), (x + 0.4, 15.2), (x - 0.4, 15.2)) for x in (7.8, 16.2)])
+    drop = U([disc(16.2, 19.4, 2.2), poly((14.1, 18.8), (18.3, 18.8), (16.2, 16.0))])
+    return U([gum, fangs, drop])
+
+
+def m_charged():
+    # Charged: a weapon loaded with Shocked.
+    return loaded(bolt())
+
+
+def m_supercooled():
+    # Supercooled: a weapon loaded with Cryo.
+    return loaded(snowflake())
 
 
 def m_ammo():

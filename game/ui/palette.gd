@@ -81,9 +81,9 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## colours, yes"): a buff, a debuff, an ability, a Sprite's intent and Death, the skull (Danger
 ## being Death alone: "So that just leaves Death"). The buff and the ability are his pick of D, tuned
 ## ("D works the best by far"; preset E, ColourTuner.ROLE_PRESETS): the buff a more saturated green
-## ("Might want to try a bit more of a saturated green for buff"), the ability a blue-grey, edged
-## ("That lets Ability use a darker grey or blue-grey (staying away from the Magenta, obviously, and
-## darker than shield.)"; "a little lighter on Ability. Make Ability edged not solid"). The intent, the
+## ("Might want to try a bit more of a saturated green for buff"), the ability the ink's white, edged
+## (5 December, of the chip marks' sheet: "I like that white or whatever that lightest colour is in
+## the sample for abilities"; "Make Ability edged not solid"). The intent, the
 ## debuff and heat are the COLOURS page's trial he shipped (5 December: "let's ship the debuff 20 / 60
 ## version so I can try it in game"): the intent the map's deep violet brightened ("I'd like to see
 ## that darker one from the skirmish, actually, as our intent here"; "Try Intents violet a bit
@@ -96,7 +96,7 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## colour").
 static var ROLE_BUFF := Color("30ff50")
 static var ROLE_DEBUFF := Color("ff2000")
-static var ROLE_ABILITY := Color("6b7b93")
+static var ROLE_ABILITY := Color("f2f4ee")
 static var ROLE_INTENT := Color("7f3ae6")
 static var ROLE_DEATH := Color("ff0000")
 static var ROLE_DEATH_SOLID := Color("e00000")
