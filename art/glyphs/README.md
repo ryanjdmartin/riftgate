@@ -35,4 +35,4 @@ Claude's draft, his to change.
   tail shorter").
 - The skull is Death's alone (Ryan, 5 December: "Don't use the skull for anything other than
   death"): Knell is a bell, Last Gasp a dragon's fanged jaws and eye, gaping up and to the right, and a foe that rises again
-  (Undying, a kill it rises from) a hand cut out of its gravestone.
+  (Undying, a kill it rises from) a hand cut out of its gravestone and the ground under it.
