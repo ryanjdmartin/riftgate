@@ -501,12 +501,13 @@ def m_juggernaut():
 
 
 def m_kite():
-    # A Sprite's defend and Buckler Up: a tall war shield, narrow at the top, widest at its
-    # shoulders and long to a square foot, a four-pointed star with a long tail cut in its face
-    # (Ryan's picture, 5 December; the shield's own is wide and flat).
-    body = poly((8.2, 2.0), (15.8, 2.0), (18.8, 7.6), (16.2, 22.0), (7.8, 22.0), (5.2, 7.6))
-    star_ = poly((12, 6.6), (13.4, 11.4), (17.0, 12.6), (13.4, 13.8), (12.7, 19.8), (11.3, 19.8), (10.6, 13.8), (7.0, 12.6), (10.6, 11.4))
-    return body.difference(star_)
+    # A Sprite's defend and Buckler Up: a tall war shield (Ryan's picture, 5 December), narrow at
+    # the top, widest at its shoulders and long to a square foot, a slot cut under its top edge and
+    # a small four-pointed star low on its face, its tail long (the shield's own is wide and flat).
+    body = poly((9.0, 2.0), (15.0, 2.0), (17.4, 7.4), (15.2, 22.0), (8.8, 22.0), (6.6, 7.4))
+    slot = cbox(9.6, 3.8, 14.4, 6.0, 0.7)
+    star_ = poly((12, 10.8), (12.9, 13.7), (15.2, 14.6), (12.9, 15.5), (12.5, 20.4), (11.5, 20.4), (11.1, 15.5), (8.8, 14.6), (11.1, 13.7))
+    return body.difference(U([slot, star_]))
 
 
 def m_lock():
@@ -677,13 +678,16 @@ def m_knell():
 
 
 def m_last_gasp():
-    # Last Gasp: one last act as it falls, a banshee's head in profile, screaming.
+    # Last Gasp: one last act as it falls, a banshee's head rising out of the lower left corner,
+    # screaming up and to the right.
     head = U([disc(9.6, 9.4, 5.6), poly((5.0, 12.0), (13.0, 12.0), (12.0, 17.4), (8.6, 18.4), (5.8, 15.6))])
-    hair = U([poly((4.8, 5.4), (2.0, 10.0), (3.0, 16.6), (2.2, 21.4), (6.4, 17.6), (6.4, 9.0))])
+    hair = poly((4.8, 5.4), (2.0, 10.0), (3.0, 16.6), (2.2, 21.4), (6.4, 17.6), (6.4, 9.0))
     mouth = poly((10.4, 12.4), (15.6, 9.6), (15.6, 18.6))
     eye = poly((10.8, 7.6), (13.4, 8.4), (11.4, 9.8))
-    scream = U([arc(13.0, 13.6, r, -38, 38, w=1.9) for r in (5.6, 8.6)])
-    return U([U([head, hair]).difference(U([mouth, eye])), scream]).intersection(box(2, 2, 22, 22))
+    figure = U([head, hair]).difference(U([mouth, eye]))
+    figure = move(shrink(turn(figure, -40, (9.0, 12.0)), 0.82, (9.0, 12.0)), -1.6, 3.6)
+    scream = U([arc(12.6, 13.0, r, -78, -8, w=1.9) for r in (5.4, 8.4)])
+    return U([figure, scream]).intersection(box(2, 2, 22, 22))
 
 
 def m_spin():
@@ -767,20 +771,26 @@ def m_debuff():
 
 
 def m_rises():
-    # A foe that gets back up (Undying, and a kill it rises from): a hand rising in front of its
-    # gravestone, cut out of the stone.
-    stone = U([Polygon(arc_pts(12, 8.6, 6.6, 180, 360)), box(5.4, 8.6, 18.6, 19.6)])
-    hand = U([cbox(9.4, 12.4, 15.6, 18.6, 1.4)] + [bar((x, 13.0), (x + lean, top), w=1.7, cap="round") for x, top, lean in ((10.2, 8.4, -0.4), (11.9, 6.8, 0.0), (13.6, 7.2, 0.2), (15.1, 9.2, 0.5))] + [bar((9.8, 15.6), (7.6, 12.8), w=1.7, cap="round"), box(10.2, 18.6, 14.8, 21.6)])
+    # A foe that gets back up (Undying, and a kill it rises from): a hand cut out of its gravestone.
+    stone = U([Polygon(arc_pts(12, 8.6, 6.6, 180, 360)), box(5.4, 8.6, 18.6, 19.8)])
+    hand = U([cbox(9.6, 12.4, 15.4, 19.0, 1.4)] + [bar((x, 13.0), (x + lean, top), w=1.7, cap="round") for x, top, lean in ((10.4, 8.6, -0.4), (12.0, 7.0, 0.0), (13.6, 7.4, 0.2), (15.0, 9.4, 0.5))] + [bar((10.0, 15.6), (7.8, 12.8), w=1.7, cap="round"), box(10.4, 18.6, 14.6, 22.0)])
     ground = cbox(2.6, 19.8, 21.4, 21.6, 0.8)
-    return U([U([stone, ground]).difference(hand.buffer(1.2, join_style="round")), hand])
+    return U([stone, ground]).difference(hand)
 
 
 def m_splits():
-    # A kill that splits a foe in two: one body, and arrows to the two smaller ones it becomes.
-    big = disc(12, 6.4, 4.4)
-    small = U([disc(4.8, 19.2, 2.8), disc(19.2, 19.2, 2.8)])
-    arrows = U([arrow((10.0, 11.6), (5.6, 15.6), head=4.0, w=1.9), arrow((14.0, 11.6), (18.4, 15.6), head=4.0, w=1.9)])
-    return U([big, small, arrows])
+    # A kill that splits a foe in two: one body, and arrows aimed at the two smaller ones it becomes.
+    big_c, big_r, small_r = (12.0, 6.6), 4.4, 2.8
+    smalls = [(5.0, 19.0), (19.0, 19.0)]
+    parts = [disc(*big_c, big_r)] + [disc(x, y, small_r) for x, y in smalls]
+    for x, y in smalls:
+        dx, dy = x - big_c[0], y - big_c[1]
+        n = math.hypot(dx, dy)
+        ux, uy = dx / n, dy / n
+        start = (big_c[0] + ux * (big_r + 1.2), big_c[1] + uy * (big_r + 1.2))
+        tip = (x - ux * (small_r + 1.2), y - uy * (small_r + 1.2))
+        parts.append(arrow(start, tip, head=4.0, w=1.9))
+    return U(parts)
 
 
 def m_drain():
