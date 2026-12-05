@@ -1309,7 +1309,7 @@ class Build:
             entry["ahead"] = int(ahead)
         self.counts.append(entry)
 
-    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0):
+    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, sink=0.0):
         """The cornering module's numbers for this machine (the joints row, 2 October):
         `slide`, how far the body drifts from its path on a turn and how slowly its heading
         catches up, 0 for a machine that corners on rails; `bank`, how far a flyer or
@@ -1321,21 +1321,32 @@ class Build:
         reference speed: nose down going forward and up going back, a side down going that
         way, and a third number if given the share of that nose-down it sheds in a turn as it banks
         and pulls into the corner (the nineteenth notes). A helicopter banks 0 and rocks 0; the tilt does both. The map's curve (Ryan, 4
-        October; MovePath) reads `accel`, the seconds from rest to full speed; it holds full
-        speed through corners (the third pass). `heft` is the machine's weight in its acts
+        October; MovePath) reads `accel`, the seconds from rest to full speed, and `decel`, from
+        full speed to rest, the accel's where not given (the Macaque's, so its landing, played by its
+        last stretch of travel, takes its time: Ryan, 5 December, "it wasn't the deceleration for the
+        macaque so much as the speed of the landing"); it holds full speed through corners
+        (the third pass). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
         through its turns where it should drift into them, and the hovercraft the same) turns
         the nose into a corner ahead of the path, the tail stepping out, and swings it back
-        as the corner ends, 1 the most; the slide's lag is for what does not oversteer."""
+        as the corner ends, 1 the most; the slide's lag is for what does not oversteer. `sink`
+        lowers a walker's body through a turn, in model units at the turn that earns the whole
+        bank, so its legs have the slack to keep its feet where they stand round a corner (the
+        Polar Bear's, as its come-about crouches: Ryan, 5 December, of its "pivot and cornering
+        slides", "we can try your fixes (1 and 2) and see")."""
         self.tuning = {"slide": float(slide), "bank": float(bank), "strafe": float(strafe)}
         if oversteer:
             self.tuning["oversteer"] = float(oversteer)
+        if sink:
+            self.tuning["sink"] = float(sink)
         if tilt is not None:
             self.tuning["tilt"] = [float(v) for v in tilt[:3]]
         if accel is not None:
             self.tuning["accel"] = float(accel)
+        if decel is not None:
+            self.tuning["decel"] = float(decel)
         if heft is not None:
             self.tuning["heft"] = float(heft)
 

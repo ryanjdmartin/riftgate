@@ -15,9 +15,11 @@ extends RefCounted
 ## so its curvature rises from nothing on the straight and falls back to nothing, and a
 ## machine's turn rate eases in and out of every corner instead of stepping at the arc's start.
 ##
-## The number per machine lives in its rig sidecar's `move` (written by lowforge's b.move):
-## `accel`, the seconds it takes from rest to full speed. A machine without it takes the
-## default below.
+## The numbers per machine live in its rig sidecar's `move` (written by lowforge's b.move):
+## `accel`, the seconds it takes from rest to full speed, and `decel`, from full speed to rest
+## (the Macaque's, so its landing, played by its last stretch of travel, takes its time: Ryan, 5
+## December, "it wasn't the deceleration for the macaque so much as the speed of the landing"),
+## the accel's where it has none. A machine without them takes the default below.
 
 const CUT := 0.42            # each corner's arc starts this share of the way along its legs (at most half)
 const ARC_STEPS := 24        # samples per corner arc
@@ -77,9 +79,10 @@ static func quintic(c: Array, t: float) -> Vector2:
 
 
 ## The move: `centres` in map pixels, `top` the full speed in pixels a second, `accel_s` the
-## seconds from rest to full speed. `smooth_corners` false keeps the hex-to-hex lines (the
-## packs, which are pictures).
-static func build(centres: Array, top: float, accel_s: float = ACCEL_DEFAULT, smooth_corners: bool = true) -> MovePath:
+## seconds from rest to full speed and `decel_s` from full speed to rest (accel_s's when it
+## is not given). `smooth_corners` false keeps the hex-to-hex lines (the packs, which are
+## pictures).
+static func build(centres: Array, top: float, accel_s: float = ACCEL_DEFAULT, smooth_corners: bool = true, decel_s: float = -1.0) -> MovePath:
 	var mp := MovePath.new()
 	var sm: Array = smooth(centres) if smooth_corners else [centres, centres.map(func(_c): return 0.0)]
 	var pts: Array = []
@@ -109,6 +112,7 @@ static func build(centres: Array, top: float, accel_s: float = ACCEL_DEFAULT, sm
 	for i in range(1, n):
 		mp.arc[i] = mp.arc[i - 1] + (clean[i] as Vector2).distance_to(clean[i - 1])
 	var a := top / maxf(0.05, accel_s)
+	var brake := top / maxf(0.05, decel_s if decel_s > 0.0 else accel_s)
 	# The limit at each sample: full speed, corners and all.
 	var lim: Array = []
 	for i in range(n):
@@ -124,7 +128,7 @@ static func build(centres: Array, top: float, accel_s: float = ACCEL_DEFAULT, sm
 	# Backward: no faster than braking to the next sample allows.
 	for i in range(n - 2, -1, -1):
 		var ds := mp.arc[i + 1] - mp.arc[i]
-		v[i] = minf(float(v[i]), sqrt(float(v[i + 1]) * float(v[i + 1]) + 2.0 * a * ds))
+		v[i] = minf(float(v[i]), sqrt(float(v[i + 1]) * float(v[i + 1]) + 2.0 * brake * ds))
 	mp.time[0] = 0.0
 	for i in range(n):
 		mp.speed[i] = float(v[i])

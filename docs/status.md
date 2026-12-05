@@ -39,10 +39,12 @@ and every command `README.md`. A stale line is replaced, never appended to.
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
-  here; read the godot-website repository's article sources on GitHub). The next check is due 5
-  December; date this line again after each.
-- Tests: 1759 tests, 422,105 checks, green on 4.8-beta4 (5 December, the Whip Scorpion's turn on
-  the spot stepping at its stride's pace). Read the checks' count, never
+  here; read the godot-website repository's article sources on GitHub). Checked 5 December:
+  4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
+  naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
+  next check is due 19 December; date this line again after each.
+- Tests: 1763 tests, 435,000 checks, green on 4.8-beta4 (5 December, the walkers' knees and
+  ankles, the Cassowary's hops and the Polar Bear's crouch). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -173,15 +175,24 @@ play line in the to-do's Ryan list.
   death row; `tools/death_floor.gd` reads each); his read has passed every death built but the
   Macaque's, which waits with its rework, and the spiders', whose feet slide out along their legs'
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
-  plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), a run at three
-  quarters of its cadence (the bible's walker row). The spiders' legs are radial since 4 December,
+  plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
+  meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
+  at full speed (the bible's walker row). The spiders' legs are radial since 4 December,
   on his question of that day: each knee folds along its own leg's line and the root turns the
   whole leg about up (lowforge's `_radial`). His read of 5 December passed the walks and the legs
   ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
   jump into place"): a foot its limb cannot keep now steps at its stride's own pace and stands
   where it lands, and a plan reads a foot's landing and lift to an eighth of a sample
-  (`MechRig.PLANT_REFINE`). His notes on the Macaque, the Polar Bear, the Cassowary, the Baboon
-  and the Nemesis of that day are the to-do's walker line.
+  (`MechRig.PLANT_REFINE`). Of his other notes that day, a run turning on the spot steps round a
+  foot at a time (the Cassowary's lope had flung its inner thigh up and hopped), the Macaque sets
+  off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
+  `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
+  the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
+  floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
+  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), the
+  Polar Bear crouches through a turn (a sidecar's `move.sink`), and the Macaque's landing is
+  spaced by its time; two engine fixes for the feet turning on the floor and the Nemesis's
+  straight knee in its corners wait on his go (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A
@@ -277,7 +288,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.735 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.736 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
@@ -285,8 +296,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 409 (5
-  December, from main at `ef2a53c`: its motion script alone moved) is the last publish. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 411 (5
+  December, from main at `2613e60`: the motion script, the eight walk-builder walkers' rigs and the
+  two commit stamps) is the last publish. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page
@@ -299,7 +311,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   another context published is read by its path before it is replaced: a files listing does not
   count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
-  `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it.
+  `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
+  and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), built by `tools/pages/tide_bench_marks_page.py` (`db` and `user`) from the foes'
   brief's sections 2, 3, 6 and 8 and content: the Meadow's packs, its earlier formations and
