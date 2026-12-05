@@ -53,22 +53,36 @@ const ROLE_PRESETS := {
 
 ## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words and
 ## its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
-## regardless of what we do"), with heat beside it, so one swatch undoes another, and never moving
-## the map's violets, which were picked there ("we should definitely not be setting the map intent
-## colours to anything we're changing here. The colour was chosen there, precisely"). His three of
-## the same day, white and the light violet retired for now: the map's deep violet, read from it
-## ("I'd like to see that darker one from the skirmish, actually, as our intent here"), and his red
-## with heat at either of two oranges ("I'd like to see intent red at the current ff2000, with both
-## heat ff5000 and ff6000 as options"). docs/measurements.md, 5 December.
+## regardless of what we do"), with the debuff and heat beside it, so one swatch undoes another, and
+## never moving the map's violets, which were picked there ("we should definitely not be setting the
+## map intent colours to anything we're changing here. The colour was chosen there, precisely"). The
+## violet is the map's deep violet brightened ("Try Intents violet a bit brighter", off "I'd like to
+## see that darker one from the skirmish, actually, as our intent here"), and his red has heat at
+## either of two oranges ("I'd like to see intent red at the current ff2000, with both heat ff5000
+## and ff6000 as options"). The DEBUFF row keeps the violet intent and gives the debuff and heat the
+## red and the orange, each way round ("Debuffs to ff2000 heat ff6000 / Debuffs ff6000 heat
+## ff2000"). docs/measurements.md, 5 December.
+const BRIGHT_VIOLET := "7f3ae6"
 const RED_INTENT := "ff2000"
 const RED_HEATS := {"red50": "ff5000", "red60": "ff6000"}
 const INTENT_SWATCH_LABELS := {"violet": "VIOLET", "red50": "RED 50", "red60": "RED 60"}
+const DEBUFF_HEATS := {"debuff20": ["ff2000", "ff6000"], "debuff60": ["ff6000", "ff2000"]}
+const DEBUFF_SWATCH_LABELS := {"debuff20": "20 / 60", "debuff60": "60 / 20"}
 
 static func intent_swatches() -> Dictionary:
 	var base := defaults()
-	var out := {"violet": {"ROLE_INTENT": (base["ENEMY_DEEP"] as Color).to_html(false), "HEAT": (base["HEAT"] as Color).to_html(false)}}
+	var debuff := (base["ROLE_DEBUFF"] as Color).to_html(false)
+	var out := {"violet": {"ROLE_INTENT": BRIGHT_VIOLET, "ROLE_DEBUFF": debuff, "HEAT": (base["HEAT"] as Color).to_html(false)}}
 	for id in RED_HEATS:
-		out[id] = {"ROLE_INTENT": RED_INTENT, "HEAT": RED_HEATS[id]}
+		out[id] = {"ROLE_INTENT": RED_INTENT, "ROLE_DEBUFF": debuff, "HEAT": RED_HEATS[id]}
+	return out
+
+
+## The DEBUFF row: the bright violet intent, the debuff and heat a red and an orange.
+static func debuff_swatches() -> Dictionary:
+	var out := {}
+	for id in DEBUFF_HEATS:
+		out[id] = {"ROLE_INTENT": BRIGHT_VIOLET, "ROLE_DEBUFF": DEBUFF_HEATS[id][0], "HEAT": DEBUFF_HEATS[id][1]}
 	return out
 
 

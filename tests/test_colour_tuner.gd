@@ -80,11 +80,13 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 ## The chip roles' sets (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
 ## colour"): a preset lays the buff's, the debuff's and the Ability's colours at once and reads as
 ## laid, E the game's own (4 December, off his "D works the best by far"); the intent's swatches stand
-## apart from them, the map's deep violet and his red with heat at two oranges (5 December: "I'd like to
-## see intent red at the current ff2000, with both heat ff5000 and ff6000 as options"), each laying
-## heat beside it and never a map violet ("we should definitely not be setting the map intent colours
-## to anything we're changing here"), so one undoes another; and the page shows the intent's swatches,
-## Death's fill and the presets.
+## apart from them, the map's deep violet brightened and his red with heat at two oranges (5 December:
+## "I'd like to see intent red at the current ff2000, with both heat ff5000 and ff6000 as options"),
+## and the DEBUFF row the violet with the debuff and heat a red and an orange each way round ("Debuffs
+## to ff2000 heat ff6000 / Debuffs ff6000 heat ff2000"), each laying the debuff and heat beside it
+## and never a map violet ("we should definitely not be setting the map intent colours
+## to anything we're changing here"), so one undoes another; and the page shows the intent's and the
+## debuff's swatches, Death's fill and the presets.
 func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() -> void:
 	ColourTuner.reset_all(false)
 	for k in (ColourTuner.ROLE_PRESETS["e"] as Dictionary).keys():
@@ -105,7 +107,8 @@ func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() 
 	assert_eq(swatches.keys(), ["violet", "red50", "red60"], "the intent's three")
 	var base := ColourTuner.defaults()
 	ColourTuner.lay(swatches["violet"], false)
-	assert_eq(Palette.ROLE_INTENT, base["ENEMY_DEEP"], "the violet lays the map's deep violet on the intent")
+	assert_eq(Palette.ROLE_INTENT, Color(ColourTuner.BRIGHT_VIOLET), "the violet lays the bright violet on the intent")
+	assert_true(Palette.ROLE_INTENT.get_luminance() > (base["ENEMY_DEEP"] as Color).get_luminance(), "brighter than the map's deep violet")
 	for k in ["ENEMY", "ENEMY_DEEP", "ENEMY_EDGE", "ENEMY_HOT"]:
 		assert_eq(ColourTuner.value(k), base[k], "and leaves the map's %s as it is" % k)
 	assert_false(ColourTuner.laid(swatches["red50"]) or ColourTuner.laid(swatches["red60"]), "one swatch at a time")
@@ -116,6 +119,17 @@ func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() 
 	assert_eq(Palette.HEAT, Color("ff6000"), "RED 60's heat")
 	ColourTuner.lay(swatches["violet"], false)
 	assert_eq(Palette.HEAT, base["HEAT"], "the violet puts heat's red back")
+	var pairs := ColourTuner.debuff_swatches()
+	assert_eq(pairs.keys(), ["debuff20", "debuff60"], "the debuff's two")
+	ColourTuner.lay(pairs["debuff20"], false)
+	assert_eq([Palette.ROLE_INTENT, Palette.ROLE_DEBUFF, Palette.HEAT], [Color(ColourTuner.BRIGHT_VIOLET), Color("ff2000"), Color("ff6000")], "20 / 60: the violet intent, the debuff red, heat orange")
+	assert_false(ColourTuner.laid(swatches["violet"]), "and the intent's violet swatch is not laid")
+	ColourTuner.lay(pairs["debuff60"], false)
+	assert_eq([Palette.ROLE_DEBUFF, Palette.HEAT], [Color("ff6000"), Color("ff2000")], "60 / 20 the other way round")
+	ColourTuner.lay(swatches["red50"], false)
+	assert_eq(Palette.ROLE_DEBUFF, base["ROLE_DEBUFF"], "an intent swatch puts the debuff back")
+	for k in ["ENEMY", "ENEMY_DEEP", "ENEMY_EDGE", "ENEMY_HOT"]:
+		assert_eq(ColourTuner.value(k), base[k], "no swatch moves the map's %s" % k)
 	ColourTuner.reset_all(false)
 	assert_eq(Palette.ROLE_INTENT, Color.WHITE, "none laid, the game's white")
 	var menu := PauseMenu.new()
@@ -127,7 +141,7 @@ func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() 
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["VIOLET", "RED 50", "RED 60", "EDGED", "SOLID", "D", "E"]:
+	for want in ["VIOLET", "RED 50", "RED 60", "20 / 60", "60 / 20", "EDGED", "SOLID", "D", "E"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
 	for gone in ["WHITE", "RED", "OFF-WHITE", "CYAN", "WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])

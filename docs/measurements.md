@@ -13996,3 +13996,10 @@ The same simulations and grounds. Cited by the bible's colour row.
   grounds 1.0 (the Marsh) to 2.7. The shield's blue 7.5 (deutan), the Ability's blue-grey 25.5.
 - RED 60, the intent `#ff2000` with heat `#ff6000`: heat 7.4 from the intent (deutan), against 4.8
   at `#ff5000`; 4.9:1 on the black (protan), 21.9 from the buff's green (deutan).
+
+## 5 December: the brighter violet and the debuff pairs: not measured
+
+Ryan: "Don't bother measuring the contrast numbers, I think your methodology is wrong." The bright
+violet `#7f3ae6` (the map's deep `#6a30c0` scaled by 1.2) and the DEBUFF row's pairs (the debuff
+`#ff2000` with heat `#ff6000`, and the other way round) go to his eye on the phone alone, and the
+numbers above stand only as what that method gave, his doubt on it open.

@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1690 tests, 416,358 checks, green on 4.8-beta4 (5 December, the intent's swatches the map's deep violet and two red pairs). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1690 tests, 416,370 checks, green on 4.8-beta4 (5 December, the brighter violet and the debuff and heat pairs). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -188,8 +188,10 @@ play line in the to-do's Ryan list.
   and Violet are ok"), each line leaving from under the middle of its plate
   (`UnitView.intent_anchor_global`). COLOURS keeps two trials, his three intent colours
   (`ColourTuner.intent_swatches`, heat beside each and never a map violet: VIOLET, the map's deep
-  `#6a30c0`; RED 50 and RED 60, his `#ff2000` with heat at `#ff5000` or `#ff6000`; white and the
-  light violet retired for now, white the default until he picks) and Death's fill, his to judge (the to-do); the Ability
+  violet brightened to `#7f3ae6`; RED 50 and RED 60, his `#ff2000` with heat at `#ff5000` or
+  `#ff6000`; a DEBUFF row, the violet intent with the debuff and heat at `#ff2000` and `#ff6000`
+  either way round, `ColourTuner.debuff_swatches`; white and the light violet retired for now,
+  white the default until he picks) and Death's fill, his to judge (the to-do); the Ability
   stays the blue-grey, its colour parked by him, D's cyan set aside as the BLUE HUD's own. A foe's
   HP is the hull's colour whatever the HUD, and the intent lines draw in the field's band, under the
   log, the dice, the controls and the machines (4 December). Overheated is one chip with the burn it
@@ -374,7 +376,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   read them before the fold, and republish from the script when the proposal changes.
 - The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 12, 5 December):
   stills of one moment drawn by the game at his phone's size with every intent line drawn, the
-  intent's three swatches (the map's deep violet, RED 50, RED 60) under the HUD green and blue, all
+  intent's swatches (the bright violet, RED 50, RED 60, the debuff pairs) under the HUD green and blue, all
   three side by side, and heat at either orange, with the numbers. Its source was a session's
   scratch: a version 13 is rendered again from the game (a swatch laid by `ColourTuner.lay`,
   `RIFTGATE_DEATH_FILL`, `RIFTGATE_HUD` and the eye's `_toggle_all_arrows`). It retires once he has judged them on the phone.

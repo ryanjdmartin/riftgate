@@ -612,7 +612,8 @@ func _colours_list() -> ScrollContainer:
 ## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
 ## will be the judge of colour"; the colours the game's since 4 December): the intent's swatches,
 ## each laying its one colour, plate, words and lines, with what moves beside it
-## (ColourTuner.intent_swatches; 5 December, "just work on intent colour"), Death's fill
+## (ColourTuner.intent_swatches; 5 December, "just work on intent colour") and the debuff and heat
+## beside the violet (ColourTuner.debuff_swatches), Death's fill
 ## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not") and the presets that lay
 ## the buff's, the debuff's and the Ability's colours at once (ColourTuner.ROLE_PRESETS), each
 ## rebuilding the screen behind the mask as a pick does.
@@ -625,6 +626,14 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(swatch)))
 		intents.add_child(b)
 	col.add_child(intents)
+	var debuffs := _chip_line("DEBUFF")
+	var pairs := ColourTuner.debuff_swatches()
+	for id in pairs.keys():
+		var pair: Dictionary = pairs[id]
+		var b := _chip_button(str(ColourTuner.DEBUFF_SWATCH_LABELS[id]), ColourTuner.laid(pair))
+		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(pair)))
+		debuffs.add_child(b)
+	col.add_child(debuffs)
 	var death := _chip_line("DEATH")
 	var fill := Settings.look("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 	for id in Settings.DEATH_FILLS:
@@ -641,7 +650,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: VIOLET the map's deep violet; RED 50 and RED 60 a red, heat at ff5000 or ff6000; none laid, the game's white. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: VIOLET the map's deep violet brightened (7f3ae6); RED 50 and RED 60 a red (ff2000), heat at ff5000 or ff6000; none laid, the game's white. DEBUFF: the bright violet intent, with the debuff and heat at ff2000 and ff6000 (20 / 60) or the other way round (60 / 20). DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)
