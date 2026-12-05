@@ -81,8 +81,8 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 ## colour"): a preset lays the buff's, the debuff's and the Ability's colours at once and reads as
 ## laid, E the game's own (4 December, off his "D works the best by far"); the intent's swatches stand
 ## apart from them, his three of five (5 December: "Not the cyan or the off-white. White and Violet are
-## ok"), each laying the enemy's violet and heat beside it, so one undoes another and COPY lists only
-## what moved; and the page shows the intent's swatches, Death's fill and the presets.
+## ok"), each laying heat beside it, so one undoes another and COPY lists only what moved; and the
+## page shows the intent's swatches, Death's fill and the presets.
 func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() -> void:
 	ColourTuner.reset_all(false)
 	for k in (ColourTuner.ROLE_PRESETS["e"] as Dictionary).keys():
@@ -105,13 +105,12 @@ func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() 
 	assert_eq(Color(str(swatches["white"]["ROLE_INTENT"])), base["ROLE_INTENT"], "white the game's")
 	assert_true(ColourTuner.laid(swatches["white"]), "and laid as the game stands")
 	ColourTuner.lay(swatches["violet"], false)
-	assert_eq(Palette.ROLE_INTENT, Color(ColourTuner.INTENT_VIOLET), "the violet lays the intent")
-	assert_eq(Palette.ENEMY, Color(ColourTuner.INTENT_VIOLET), "and the enemy's violet with it")
+	assert_eq(Palette.ROLE_INTENT, base["ENEMY"], "the violet lays the enemy's own on the intent")
+	assert_eq(Palette.ENEMY, base["ENEMY"], "and leaves the enemy's violet as it is")
 	assert_false(ColourTuner.laid(swatches["white"]) or ColourTuner.laid(swatches["red"]), "one swatch at a time")
 	ColourTuner.lay(swatches["red"], false)
-	assert_eq(Palette.ROLE_INTENT, base["HEAT"], "the red is heat's red")
-	assert_eq(Palette.HEAT, Color(ColourTuner.HEAT_ORANGE), "heat moved to the orange")
-	assert_eq(Palette.ENEMY, base["ENEMY"], "and the enemy's violet back")
+	assert_eq(Palette.ROLE_INTENT, Color(ColourTuner.RED_INTENT), "the red lays its red")
+	assert_eq(Palette.HEAT, Color(ColourTuner.RED_HEAT), "and moves heat toward orange")
 	ColourTuner.lay(swatches["white"], false)
 	assert_eq(Palette.HEAT, base["HEAT"], "white puts heat's red back")
 	assert_eq(ColourTuner.export_text(), "No colours changed.", "and nothing stays picked")
@@ -179,7 +178,7 @@ func test_the_engage_marks_keep_the_approved_red_whatever_heat_wears() -> void:
 	assert_eq(Palette.ENGAGE, Color("ff4000"), "the approved red")
 	assert_ne(Palette.ENGAGE, Palette.LOSS, "never harm's pure red")
 	ColourTuner.lay(ColourTuner.intent_swatches()["red"], false)
-	assert_eq(Palette.HEAT, Color(ColourTuner.HEAT_ORANGE), "under the RED swatch heat is orange")
+	assert_eq(Palette.HEAT, Color(ColourTuner.RED_HEAT), "under the RED swatch heat moves")
 	assert_eq(Palette.ENGAGE, Color("ff4000"), "and the engage marks keep the red")
 	ColourTuner.set_colour("ENGAGE", Color("ff3000"), false)
 	assert_eq(Palette.ENGAGE, Color("ff3000"), "a pick for ENGAGE moves them")

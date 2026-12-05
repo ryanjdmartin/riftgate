@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1689 tests, 415,164 checks, green on 4.8-beta4 (5 December, the intent's three swatches, the magenta redder, the engage marks their own red). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1690 tests, 416,352 checks, green on 4.8-beta4 (5 December, the aim's tether under the die, the RED swatch at his pair, VIOLET the enemy's own). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -166,7 +166,8 @@ play line in the to-do's Ryan list.
   its feet, its lines running to its targets (`ChipLayer`, over the crosshair), and the rows fit
   every glass from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top, a short glass
   giving room from the log first; the bible's rows row); a status chip is a square tile with its number at its corner; a die
-  is spent by dragging a crosshair from it (`AimLayer`), a double-tap shows it whole as the fight
+  is spent by dragging a crosshair from it (`AimLayer`), its tether leaving from under the die since 5
+  December (`AimLayer.tether_dashes`), a double-tap shows it whole as the fight
   has it (its live numbers, a corrupted entry's stacks, a jammed one dark), and a hold alone locks.
   What the round lands joins the chip it lands on by status (`join_coming`, read off the unit's
   rows rebuilt with the stacks landed, `Effects.landed`), what a machine wears no chip for wearing
@@ -186,9 +187,9 @@ play line in the to-do's Ryan list.
   be the same colour, regardless of what we do"; of his five, "Not the cyan or the off-white. White
   and Violet are ok"), each line leaving from under the middle of its plate
   (`UnitView.intent_anchor_global`). COLOURS keeps two trials, his three intent colours
-  (`ColourTuner.intent_swatches`, each laying what moves beside it: WHITE; VIOLET, the enemy's
-  violet made redder, `#d090ff`, on everything the violet marks; RED, heat's `#ff4000`, heat moved
-  to his orange `#ff6000` of 29 October) and Death's fill, his to judge (the to-do); the Ability
+  (`ColourTuner.intent_swatches`, heat beside each: WHITE; VIOLET, the enemy's violet, a redder
+  `#d090ff` having read nearer the BLUE HUD to him, not further; RED, his `#ff2000` with heat at his
+  `#ff5000`) and Death's fill, his to judge (the to-do); the Ability
   stays the blue-grey, its colour parked by him, D's cyan set aside as the BLUE HUD's own. A foe's
   HP is the hull's colour whatever the HUD, and the intent lines draw in the field's band, under the
   log, the dice, the controls and the machines (4 December). Overheated is one chip with the burn it
@@ -371,12 +372,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 10, 5 December):
+- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 11, 5 December):
   stills of one moment drawn by the game at his phone's size with every intent line drawn, the
-  intent's three swatches under the HUD green and blue, all three side by side, the map's violet
-  today and redder under the BLUE HUD, heat red and orange, and the magenta before and after, with
-  the numbers. Its source was a session's scratch: a version 11 is rendered again from the game (a
-  swatch laid by `ColourTuner.lay`, `RIFTGATE_DEATH_FILL`, `RIFTGATE_HUD` and the eye's
+  intent's three swatches under the HUD green and blue, all three side by side, the die's line over
+  and under it, the skull beside a red plate, heat under RED, and the magenta before and after,
+  with the numbers. Its source was a session's scratch: a version 12 is rendered again from the
+  game (a swatch laid by `ColourTuner.lay`, `RIFTGATE_DEATH_FILL`, `RIFTGATE_HUD` and the eye's
   `_toggle_all_arrows`). It retires once he has judged them on the phone.
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.

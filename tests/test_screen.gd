@@ -2294,6 +2294,33 @@ func test_a_stepping_die_shows_its_next_chamber_and_its_charge_bar() -> void:
 	s.free()
 
 
+## The aim's tether runs from under the die (Ryan, 5 December: "move the crosshair line to under the
+## die instead of over"): no dash falls on the die's face, the first leaves from its edge, laid as if
+## from its middle, and the last stops short of the crosshair's ring; a crosshair inside its own ring
+## of the die draws none.
+func test_the_aim_tether_runs_from_under_the_die() -> void:
+	var aim := AimLayer.new()
+	var face := Rect2(Vector2(100, 600), Vector2(120, 120))
+	for to in [Vector2(160, 100), Vector2(500, 200), Vector2(-200, 640), Vector2(160, 1100)]:
+		aim.aim(face, to, false, Color.WHITE)
+		var leaves: float = AimLayer._leaves(face, face.get_center(), (to - face.get_center()).normalized())
+		var from_edge := false
+		for t in [0.0, 0.37, 0.71, 1.1]:
+			var dashes := aim.tether_dashes(t)
+			assert_false(dashes.is_empty(), "a tether toward %s" % str(to))
+			for k in range(dashes.size()):
+				var p: Vector2 = dashes[k]
+				assert_false(face.grow(-0.5).has_point(p), "no dash on the die's face: %s" % str(p))
+				assert_true(p.distance_to(to) >= AimLayer.RADIUS + 1.0, "none inside the crosshair's ring")
+			var first := face.get_center().distance_to(dashes[0])
+			assert_true(first >= leaves - 0.01, "the first dash from the face's edge on")
+			from_edge = from_edge or absf(first - leaves) < 0.01
+		assert_true(from_edge, "and one leaving from the edge itself, as from under the die")
+	aim.aim(face, face.get_center() + Vector2(0, -40), false, Color.WHITE)
+	assert_true(aim.tether_dashes(0.0).is_empty(), "a crosshair on the die draws no tether")
+	aim.free()
+
+
 ## A Swap's two targets on the screen (Ryan, 21 October): drop the die on the first target and
 ## it waits there, the second targets lit; a tap on one spends it; a tap on the die reads it;
 ## a tap on nothing sets it back, once no readout is open (30 October); dragging the die again

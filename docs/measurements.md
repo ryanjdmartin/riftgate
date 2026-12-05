@@ -13963,3 +13963,25 @@ screen with once laid. Cited by the bible's colour row.
   The next steps redder (`#ff40b0`, `#ff40a0`) near the orange under tritanopia (18.3, 15.1).
 - The map's engage marks keep `#ff4000` under any of the three, their own colour (`Palette.ENGAGE`)
   since heat's went on trial; heat is never drawn on the map.
+
+## 5 December: Ryan's red pair, and his read of the redder violet
+
+The same simulations and grounds, for the RED swatch at his pair ("Lets try intent FF2000, Heat
+FF5000"). Cited by the bible's colour row.
+
+- The intent `#ff2000`: 3.3:1 on the plate's black (protan), a line 2.5:1 at worst (the Waste,
+  protan), between Death's red (3.1, 2.3) and heat's red (3.9, 2.9). Death's red `#ff0000` 1.1
+  (deutan; 2.4 protan, 3.4 normal), at a lightness ratio of 1.03 to 1.07: the same colour to a
+  red-green eye, so the skull's chip and the intent's plate on one Sprite part by shape alone.
+  Death's solid fill `#e00000` 6.3 (tritan), heat's `#ff5000` 4.8 (deutan; 9.3 protan).
+- Heat `#ff5000`: 4.3:1 on the black (protan); the intent 4.8 (deutan), Death's red 6.0 (deutan),
+  the buff's green `#30ff50` 23.1 (deutan), between heat's red (24.2) and the orange `#ff6000`
+  (21.9) that his reason of 30 October for reddening heat speaks to.
+- His read of the page (5 December: "your change to violet d090ff made it harder to tell it apart
+  from the previous version, not easier, so maybe I was wrong"): the redder violet `#d090ff` read
+  nearer the BLUE HUD than `#c8a4ff`, where the simulation above counted it further (14.0 against
+  8.3, deutan). Under the deutan and protan simulations the three share one hue (CIELAB 279 to 281
+  degrees) and part by lightness and chroma alone, `#d090ff` the further on both (deutan: L 70.6
+  and chroma 44.5, `#c8a4ff` 73.8 and 39.7, the HUD 78.6 and 33.0). His read went the other way,
+  so a distance the simulation finds among these blues and violets is a direction to show him,
+  not a prediction of what he will see.

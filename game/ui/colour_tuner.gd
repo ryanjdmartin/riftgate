@@ -53,26 +53,24 @@ const ROLE_PRESETS := {
 
 ## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words and
 ## its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
-## regardless of what we do"), with what moves beside it, so one swatch undoes another; his three of
-## the first five ("Not the cyan or the off-white. White and Violet are ok"): white, the game's; the
-## enemy's violet made redder ("The violet could be a touch redder to separate it from blue HUD"),
-## its green lowered too, since by simulation red alone draws it nearer the BLUE HUD preset under
-## red-green vision, and laid on the enemy's own violet so the two never part by a touch; and heat's
-## red, heat moved to his orange of 29 October ("I think it's worth trying setting intent to the
-## current heat red, and bringing heat red into orange"; "I actually like ff6000").
-## docs/measurements.md, 5 December.
-const INTENT_VIOLET := "d090ff"
-const HEAT_ORANGE := "ff6000"
+## regardless of what we do"), with heat beside it, so one swatch undoes another; his three of the
+## first five ("Not the cyan or the off-white. White and Violet are ok"): white, the game's; the
+## enemy's violet as it is, since a redder one with its green lowered read nearer the BLUE HUD to
+## him, not further ("your change to violet d090ff made it harder to tell it apart from the previous
+## version, not easier, so maybe I was wrong"); and a red with heat moved toward orange ("I think
+## it's worth trying setting intent to the current heat red, and bringing heat red into orange"),
+## his of the same day ("Lets try intent FF2000, Heat FF5000"). docs/measurements.md, 5 December.
+const RED_INTENT := "ff2000"
+const RED_HEAT := "ff5000"
 const INTENT_SWATCH_LABELS := {"white": "WHITE", "violet": "VIOLET", "red": "RED"}
 
 static func intent_swatches() -> Dictionary:
 	var base := defaults()
-	var enemy := (base["ENEMY"] as Color).to_html(false)
 	var heat := (base["HEAT"] as Color).to_html(false)
 	return {
-		"white": {"ROLE_INTENT": "ffffff", "ENEMY": enemy, "HEAT": heat},
-		"violet": {"ROLE_INTENT": INTENT_VIOLET, "ENEMY": INTENT_VIOLET, "HEAT": heat},
-		"red": {"ROLE_INTENT": heat, "ENEMY": enemy, "HEAT": HEAT_ORANGE},
+		"white": {"ROLE_INTENT": "ffffff", "HEAT": heat},
+		"violet": {"ROLE_INTENT": (base["ENEMY"] as Color).to_html(false), "HEAT": heat},
+		"red": {"ROLE_INTENT": RED_INTENT, "HEAT": RED_HEAT},
 	}
 
 static var _defaults := {}    # key -> Color, as the scripts declare them

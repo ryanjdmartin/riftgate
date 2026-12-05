@@ -38,9 +38,8 @@ static var SHIELD := Color("2f63d8")
 ## Heat's red-orange (Ryan, 30 October: "Lighter, less red oranges sometimes look green to me ...
 ## when green can mean 'good,' that can be a problem. That's why I'd rather redden the heat
 ## colour"): the redder of his #ff3000 to #ff4000 by its protan contrast on a chip's black, 3.7:1 to
-## #ff3000's 3.4 (docs/measurements.md). The COLOURS page's RED trial moves it to his orange of 29
-## October, #ff6000 ("I actually like ff6000"), as the intent takes its red
-## (ColourTuner.intent_swatches).
+## #ff3000's 3.4 (docs/measurements.md). The COLOURS page's RED trial moves it toward orange as the
+## intent takes a red (ColourTuner.intent_swatches).
 static var HEAT := Color("ff4000")
 static var SELECT := Color("ffffff")
 static var TARGET := Color("ffffff")
@@ -83,7 +82,7 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## being Death alone: "So that just leaves Death"). None of the four is a red or an orange, heat's
 ## red staying heat's (2 December: "I would like to keep a single red if possible, and use said red
 ## for heat and heat-related things"), save under the COLOURS page's RED trial, which gives the
-## intent heat's red and heat his old orange (5 December: "I think it's worth trying setting intent
+## intent a red and moves heat toward orange (5 December: "I think it's worth trying setting intent
 ## to the current heat red, and bringing heat red into orange"); Death is the one red, pure (4
 ## December: "Death in the pure red"), and a darker one fills its solid tile under the COLOURS
 ## page's DEATH trial ("If filled it also probably wants to be a little darker, even"). The four are
