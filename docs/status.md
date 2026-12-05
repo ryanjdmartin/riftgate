@@ -287,8 +287,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 409 (5
-  December, from main at `ef2a53c`: its motion script alone moved) is the last publish. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 410 (5
+  December, from main at `f714b24`: the motion script, the Macaque's rig and the two commit stamps)
+  is the last publish. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page
@@ -301,7 +302,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   another context published is read by its path before it is replaced: a files listing does not
   count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
-  `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it.
+  `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
+  and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), built by `tools/pages/tide_bench_marks_page.py` (`db` and `user`) from the foes'
   brief's sections 2, 3, 6 and 8 and content: the Meadow's packs, its earlier formations and
