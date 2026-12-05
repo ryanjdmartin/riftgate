@@ -96,11 +96,12 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
+  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
-    `sheet_export.py`, `foeforge/`, `placeholder_art.py`, `recolour.py`, `loot_tokens.py`
+    `sheet_export.py`, `foeforge/`, `placeholder_art.py`, `recolour.py`, `loot_tokens.py`;
+    `marks.py` the chip marks, every SVG in `art/glyphs/` (its README the standard)
   - Sound: `soundforge/` builds every sound and the six music tracks from written recipes
   - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows
   - The hangar page: `hangar.html`, one artifact with six tabs: Chassis, Components, Modules
@@ -121,7 +122,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Names: `check_name.py` checks a name against every machine in `content/reserved_names.json`
     and the names in content; `docs/naming.md` is the kinds of names each maker wants.
   - `spriter/.venv` is the Python the art and sound tools run with.
-- `art/`: `models/` every glTF the engine draws, with a `<id>.rig.json` sidecar beside each
+- `art/`: `glyphs/` every chip mark as an SVG, built by `tools/marks.py`; `models/` every glTF the engine draws, with a `<id>.rig.json` sidecar beside each
   machine (written by lowforge, read by `mech_rig.gd` and `mech_view_3d.gd`);
   `models/shapes/` the silhouette classes in each maker's metal with `muzzles.json`; `foes/`
   the combat sprites, the 16-pixel map tokens and each boss's 48-pixel picture; `loot/`,
@@ -231,6 +232,7 @@ godot --path .
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/export_vocabulary.gd
 # the bible's two vocabulary tables (buffs and debuffs; keywords and their counts), after any content change
 python3 tools/pages/bible_tables.py
+python3 tools/marks.py                 # the chip marks: every SVG in art/glyphs/ from its shapes (needs shapely; --check fails on a stale file), then --import
 # the bible republished when another session moved the live page, or a branch's bible merged with
 # main's (git's line merge conflicts on every row beside one either side rewrote): a three-way merge
 # row by row. BASE is the last publish both started from (for a branch, the merge base's file),
@@ -469,6 +471,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # RIFTGATE_REVEAL_T=<seconds> pins the boss reveal's frame (bosscontact).
 
 godot --path . --rendering-method gl_compatibility -s tools/die_sheet.gd -- build/die_sheet.png   # the die's iconography on one sheet, at the phone's density (a second argument sets another)
+xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/mark_sheet.gd -- build/mark_sheet.png   # every chip mark on its chip at the phone's density, large beside it, with its terms
 perl -e 'alarm 120; exec @ARGV' godot --headless --path . -s tools/backdrop_shot.gd -- build/backdrops 540 330 86   # the skirmish's backdrops, every domain on every ground (size and horizon in art pixels)
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/tileset_shot.gd -- tilesets.png [frame]   # every domain's tileset side by side with a joined range of each look of wall, in the view RIFTGATE_MAP_VIEW names
 godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom

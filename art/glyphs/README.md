@@ -1,0 +1,31 @@
+# The chip marks
+
+Every mark a term wears on a chip, a die and in text is an SVG here, drawn to one standard
+(Ryan, 5 December 2026, of the iconography review: "let's go with your recommendation, custom
+svg"). The engine rasterises each at the size and density it is drawn at, smoothed, caches it and
+tints it in its term's colour (`Glyphs.draw`). The die's grammar (a weapon's sight, equipment's
+gear, the shield and the vent that hold a number, the reach marks) and the HUD buttons' marks are
+lines, as the chrome is (`Glyphs.draw_lines`).
+
+The files are built, never edited by hand: `tools/marks.py` holds each mark as a few shapes and
+writes the SVG and its `keep` import (so the file ships as it is, not as a texture).
+
+```sh
+python3 tools/marks.py           # rebuild every mark (needs shapely)
+python3 tools/marks.py --check   # fail if a file is stale or a mark breaks the standard
+```
+
+## The standard
+
+Claude's draft, his to change.
+
+- A 24-unit grid with a 2-unit margin: nothing is drawn outside 2 to 22.
+- Solid shapes, white, one path. A cut-out is at least 1.5 units wide (1.6 is the set's) and a
+  bar at least 2 (2.4 is the set's one weight), so at a chip's size on the phone (36 pixels) no
+  line is thinner than three pixels.
+- Corners cut at 45 degrees, as the HUD's boxes are (1.5 units).
+- One idea, one picture: a bolt is electricity, a drop a liquid, a flame fire, the shield the
+  shield, a plate the hull. A mark is a silhouette first, so two marks never part by a small
+  detail or by colour alone.
+- A status held in place (Pinned, Seared) is its status smaller, up and to the left, with the pin
+  at its lower right; a blow raised or lowered (Empowered, Sapped) is the blade with an arrow.

@@ -406,19 +406,19 @@ func _draw_face() -> void:
 	var faded := func(c: Color) -> Color: return Color(c, c.a * alpha * dip)
 	match mark:
 		"vent":
-			Glyphs.draw(self, "vent", mc, VENT_W, ink, 2.4)
+			Glyphs.draw_lines(self, "vent", mc, VENT_W, ink, 2.4)
 		"ammo":
 			pass   # a reload cools nothing: its shells and its number are the whole mark
 		"blank":
-			Glyphs.draw(self, "blank", mc + Vector2(0.0, 8.0), 40, ink, 3.0)
+			Glyphs.draw_lines(self, "blank", mc + Vector2(0.0, 8.0), 40, ink, 3.0)
 		"shield":
-			Glyphs.draw(self, mark, mc + Vector2(0.0, SHIELD_DY), SHIELD_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc + Vector2(0.0, SHIELD_DY), SHIELD_W, ink, 2.4)
 		"shield_vent":
-			Glyphs.draw(self, mark, mc + Vector2(0.0, COMBO_DY), COMBO_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc + Vector2(0.0, COMBO_DY), COMBO_W, ink, 2.4)
 		"equipment":
-			Glyphs.draw(self, mark, mc, GEAR_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc, GEAR_W, ink, 2.4)
 		_:
-			Glyphs.draw(self, mark, mc, MAIN_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc, MAIN_W, ink, 2.4)
 	# What it delivers, inside the mark: a weapon's blow (or what it will deal over the foe in
 	# hand), a shield's shield, a vent's cooling under its steam, both for an entry that does both
 	# (shield | cool, each under its own mark, in its own colour: Ryan, 3 November), a reload's

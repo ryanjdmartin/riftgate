@@ -1,0 +1,840 @@
+"""The chip marks: every SVG in art/glyphs/, built from geometry to the house standard.
+
+The standard (art/glyphs/README.md) is held here as constants and helpers, so a new mark is a few
+shapes on the grid and comes out at the set's weight, corners and margins. Each mark is a function
+returning a shapely geometry on a 24-unit grid, y down; the build unions, checks and writes it as
+one white path (evenodd), with a "keep" import beside it so the file ships as it is.
+
+    python3 tools/marks.py            # rebuild every mark
+    python3 tools/marks.py --check    # rebuild in memory and fail if a file differs or breaks the standard
+
+Needs shapely (`pip install shapely`; tools/spriter/.venv has it on the desk).
+"""
+
+import math
+import sys
+from pathlib import Path
+
+from shapely import affinity
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
+from shapely.ops import unary_union
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "art" / "glyphs"
+
+GRID = 24.0
+MARGIN = 2.0      # nothing inside it: a mark lives in 2..22
+BAR = 2.4         # the set's one weight: a bar, a stroke, a ring
+BAR_MIN = 2.0     # no bar thinner
+CUT = 1.6         # a cut-out's width (no cut-out thinner than 1.5)
+CUT_MIN = 1.5
+CORNER = 1.5      # a box's corners are cut at 45 degrees by this much
+ARC = 24          # segments a quarter circle is drawn with
+
+# ---- the helpers: every shape a mark is made of
+
+
+def poly(*pts):
+    return Polygon(pts)
+
+
+def cbox(x0, y0, x1, y1, k=CORNER):
+    """A box with its corners cut at 45 degrees, as the HUD's boxes are."""
+    k = min(k, (x1 - x0) / 2.0, (y1 - y0) / 2.0)
+    return poly((x0 + k, y0), (x1 - k, y0), (x1, y0 + k), (x1, y1 - k), (x1 - k, y1), (x0 + k, y1), (x0, y1 - k), (x0, y0 + k))
+
+
+def disc(x, y, r):
+    return Point(x, y).buffer(r, quad_segs=ARC)
+
+
+def ring(x, y, r, w=BAR):
+    return disc(x, y, r).difference(disc(x, y, r - w))
+
+
+def bar(*pts, w=BAR, cap="flat"):
+    """A stroke along the points, mitred at its joins."""
+    return LineString(pts).buffer(w / 2.0, cap_style=cap, join_style="mitre", mitre_limit=2.0)
+
+
+def arc_pts(x, y, r, a0, a1, n=None):
+    """Points along a circle from a0 to a1 degrees (0 is right, 90 is down)."""
+    n = n or max(4, int(abs(a1 - a0) / 6))
+    return [(x + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), y + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def arc(x, y, r, a0, a1, w=BAR, cap="flat"):
+    return bar(*arc_pts(x, y, r, a0, a1), w=w, cap=cap)
+
+
+def star_pts(x, y, ro, ri, n, rot=-90.0):
+    pts = []
+    for i in range(n * 2):
+        r = ro if i % 2 == 0 else ri
+        a = math.radians(rot + i * 180.0 / n)
+        pts.append((x + r * math.cos(a), y + r * math.sin(a)))
+    return pts
+
+
+def star(x, y, ro, ri, n, rot=-90.0):
+    return Polygon(star_pts(x, y, ro, ri, n, rot))
+
+
+def ngon(x, y, r, n, rot=-90.0):
+    return Polygon([(x + r * math.cos(math.radians(rot + i * 360.0 / n)), y + r * math.sin(math.radians(rot + i * 360.0 / n))) for i in range(n)])
+
+
+def arrowhead(tip, direction, size=4.6, spread=1.0):
+    """A solid triangle pointing along direction (degrees) with its tip at tip."""
+    a = math.radians(direction)
+    bx, by = tip[0] - size * math.cos(a), tip[1] - size * math.sin(a)
+    px, py = -math.sin(a) * size * 0.62 * spread, math.cos(a) * size * 0.62 * spread
+    return poly(tip, (bx + px, by + py), (bx - px, by - py))
+
+
+def arrow(p0, p1, head=4.6, w=BAR):
+    """A shaft from p0 to p1 with its head at p1."""
+    d = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+    a = math.radians(d)
+    back = (p1[0] - (head - 0.6) * math.cos(a), p1[1] - (head - 0.6) * math.sin(a))
+    return unary_union([bar(p0, back, w=w), arrowhead(p1, d, head)])
+
+
+def gap(shape, around, w=CUT):
+    """Cuts a gap of w around another shape, so the two read apart where they meet."""
+    return shape.difference(around.buffer(w, join_style="mitre"))
+
+
+def shrink(shape, k, at=(12.0, 12.0)):
+    return affinity.scale(shape, k, k, origin=at)
+
+
+def move(shape, dx, dy):
+    return affinity.translate(shape, dx, dy)
+
+
+def turn(shape, deg, at=(12.0, 12.0)):
+    return affinity.rotate(shape, deg, origin=at)
+
+
+def flip_y(shape):
+    return affinity.scale(shape, 1, -1, origin=(12.0, 12.0))
+
+
+def flip_x(shape):
+    return affinity.scale(shape, -1, 1, origin=(12.0, 12.0))
+
+
+U = unary_union
+
+# ---- shared parts: one picture for one idea, reused where the idea is the same
+
+
+def flame(x=12.0, y=12.0, k=1.0):
+    """Fire: a tongue of flame with a smaller one cut inside it."""
+    outer = poly((12, 2), (15.6, 7.4), (16.8, 5.2), (19.6, 10.6), (19.6, 15.0), (16.4, 21.2), (7.6, 21.2), (4.4, 15.0), (4.4, 10.6), (7.2, 6.4), (8.4, 9.6))
+    inner = poly((12, 11.2), (14.8, 15.2), (14.0, 18.6), (10.0, 18.6), (9.2, 15.2))
+    return move(shrink(outer.difference(inner), k), x - 12.0, y - 12.0)
+
+
+def cracked_plate():
+    """Brittle: a plate split by a crack."""
+    plate = cbox(3, 3, 21, 21, 2.5)
+    crack = bar((9.5, 2), (11.5, 8.5), (8.5, 12), (13.5, 15.5), (12, 22), w=CUT)
+    return plate.difference(crack)
+
+
+def bolt():
+    """Electricity."""
+    return poly((11, 2), (17.5, 2), (14.5, 8.3), (19.5, 8.3), (8.6, 22), (11.1, 12.8), (5.5, 12.8))
+
+
+def sword(x=12.0, y=12.0, k=1.0, deg=0.0):
+    """A blade, point up: a blow."""
+    blade = poly((12, 2), (14.2, 4.6), (14.2, 14.6), (9.8, 14.6), (9.8, 4.6))
+    guard = cbox(6.6, 15.0, 17.4, 17.4, 0.8)
+    grip = box(10.9, 17.4, 13.1, 20.4)
+    pommel = cbox(9.8, 20.4, 14.2, 22.0, 0.6)
+    s = U([blade, guard, grip, pommel])
+    return move(turn(shrink(s, k), deg), x - 12.0, y - 12.0)
+
+
+def heart(x=12.0, y=12.0, k=1.0):
+    h = U([disc(8.2, 8.6, 4.8), disc(15.8, 8.6, 4.8), poly((3.6, 10.2), (20.4, 10.2), (12, 20.6))])
+    return move(shrink(h, k), x - 12.0, y - 12.0)
+
+
+def shield_shape(k=1.0):
+    s = poly((4, 3), (20, 3), (20, 12), (12, 21.5), (4, 12))
+    return shrink(s, k)
+
+
+def ghost():
+    head = U([disc(12, 9.6, 7.0), box(5, 9.6, 19, 18.4)])
+    hem = poly((5, 18.4), (5, 21.6), (8.5, 18.8), (12, 21.6), (15.5, 18.8), (19, 21.6), (19, 18.4))
+    return U([head, hem])
+
+
+def pin(x, y):
+    """A pin, holding what it is set in: a head and a point."""
+    head = cbox(x - 3.6, y - 4.8, x + 3.6, y - 1.6, 0.8)
+    stem = poly((x - 1.3, y - 1.6), (x + 1.3, y - 1.6), (x, y + 4.8))
+    return U([head, stem])
+
+
+def pinned(base):
+    """A status held in place: the status smaller, up and to the left, and a pin at its lower right."""
+    small = move(shrink(base, 0.78, (2, 2)), 0.4, 0.4)
+    p = pin(17.6, 16.6)
+    return U([gap(small, p), p])
+
+
+def tip_arrow(up):
+    """A blow raised or lowered: the arrow beside the blade."""
+    if up:
+        return arrow((18.4, 21.6), (18.4, 4.2), head=5.6)
+    return arrow((18.4, 2.6), (18.4, 20.0), head=5.6)
+
+
+# ---- the marks, one function an id
+
+
+def m_ablate():
+    return flame()
+
+
+def m_pin_ablate():
+    return pinned(flame())
+
+
+def m_brittle():
+    return cracked_plate()
+
+
+def m_pin_brittle():
+    return pinned(cracked_plate())
+
+
+def m_aftershock():
+    # A tremor: the line a quake leaves, with the ground beneath it.
+    line = bar((2, 12), (6.5, 12), (8.6, 7.4), (11.8, 17.4), (14.8, 4.4), (17.2, 14.2), (18.6, 12), (22, 12), w=BAR)
+    ground = U([box(3, 19.6, 8, 21.6), box(16, 19.6, 21, 21.6)])
+    return U([line, ground])
+
+
+def m_all():
+    # Every Frame: three frames.
+    return U([cbox(3, 12.6, 11, 20.6), cbox(13, 12.6, 21, 20.6), cbox(8, 3, 16, 11)])
+
+
+def m_aloft():
+    # In the air: wings over the ground it has left.
+    wings = bar((3.2, 10.4), (7.4, 6.8), (12, 11.6), (16.6, 6.8), (20.8, 10.4), w=2.8)
+    ground = U([box(3, 18.6, 7.6, 20.6), box(9.7, 18.6, 14.3, 20.6), box(16.4, 18.6, 21, 20.6)])
+    return U([wings, ground])
+
+
+def m_barrier():
+    # A wall of blocks.
+    wall = cbox(2.6, 4, 21.4, 20, 1.2)
+    seams = U([
+        box(2, 8.7, 22, 8.7 + CUT), box(2, 14.0, 22, 14.0 + CUT),
+        box(11.2, 4, 11.2 + CUT, 8.7), box(6.6, 8.7, 6.6 + CUT, 14.0), box(15.8, 8.7, 15.8 + CUT, 14.0), box(11.2, 14.0, 11.2 + CUT, 20),
+    ])
+    return wall.difference(seams)
+
+
+def m_blank():
+    # Jammed: a plate struck through with the jam's stripes.
+    plate = cbox(3, 3, 21, 21, 2.5)
+    stripes = U([bar((x - 12, 24), (x + 12, 0), w=CUT * 1.25) for x in (6.5, 12, 17.5)])
+    return plate.difference(stripes)
+
+
+def m_blast():
+    # Self-Destruct: an explosion, its spikes uneven.
+    radii = [10.0, 4.4, 7.4, 4.0, 9.8, 4.6, 7.0, 3.8, 9.4, 4.2, 7.8, 4.4]
+    pts = [(12 + r * math.cos(math.radians(-90 + i * 30)), 12.4 + r * math.sin(math.radians(-90 + i * 30))) for i, r in enumerate(radii)]
+    return Polygon(pts).difference(disc(12, 12.4, 1.6))
+
+
+def _carriage(letter_b):
+    # Changed Over: the carriage that is active, A or B, on a plate.
+    plate = cbox(3, 3, 21, 21, 2.5)
+    if not letter_b:
+        letter = U([bar((7.6, 18.2), (12, 6.2), (16.4, 18.2), w=2.4), box(9.4, 13.0, 14.6, 15.0)])
+    else:
+        letter = U([
+            box(8, 6.2, 10.4, 18.0),
+            bar((8, 7.4), (13.4, 7.4), (15.2, 9.2), (15.2, 10.2), (13.4, 12.0), (8, 12.0), w=2.4),
+            bar((8, 12.0), (14.0, 12.0), (16.0, 14.0), (16.0, 15.0), (14.0, 16.8), (8, 16.8), w=2.4),
+        ])
+    return plate.difference(letter)
+
+
+def m_carriage_a():
+    return _carriage(False)
+
+
+def m_carriage_b():
+    return _carriage(True)
+
+
+def m_caustic():
+    # Caustic Coating: a flask, and the drops it sheds.
+    flask = U([poly((6.4, 9.2), (9.4, 3.2), (12.4, 9.2), (12.4, 17.8), (6.4, 17.8)), box(5.4, 19.0, 13.4, 21.4)])
+    band = box(6.4, 11.0, 12.4, 12.6)
+    drops = U([_drop(17.8, 8.0, 2.6), _drop(18.4, 15.2, 1.7)])
+    return U([flask.difference(band), drops])
+
+
+def _drop(x, top, r):
+    """A drop of liquid, its point up, its round foot r wide."""
+    body = disc(x, top + r * 2.3, r)
+    tip = poly((x, top), (x + r * 0.98, top + r * 2.1), (x - r * 0.98, top + r * 2.1))
+    return U([body, tip])
+
+
+def m_chain():
+    # Chain: two links, one through the other.
+    def link(cx, cy):
+        outer = U([disc(cx, cy - 3.0, 3.6), disc(cx, cy + 3.0, 3.6), box(cx - 3.6, cy - 3.0, cx + 3.6, cy + 3.0)])
+        inner = U([disc(cx, cy - 3.0, 1.4), disc(cx, cy + 3.0, 1.4), box(cx - 1.4, cy - 3.0, cx + 1.4, cy + 3.0)])
+        return turn(outer.difference(inner), -45, (cx, cy))
+    a, b = link(8.8, 8.8), link(15.2, 15.2)
+    # the second link passes over the first at one crossing and under it at the other
+    upper = box(12, 0, 24, 12)
+    lower = box(0, 12, 12, 24)
+    a = a.difference(b.buffer(CUT * 0.7).intersection(upper))
+    b = b.difference(a.buffer(CUT * 0.7).intersection(lower))
+    return U([a, b])
+
+
+def m_cleanse():
+    # Cleanse: clean, a glint and a smaller one.
+    return U([star(10.4, 13.2, 8.8, 2.4, 4), star(18.2, 5.6, 3.8, 1.2, 4)])
+
+
+def m_cleave():
+    # Spread: one blow that forks to three.
+    stem = bar((12, 22), (12, 13.2))
+    fork = bar((5.2, 7.8), (5.2, 10.2), (12, 13.6), (18.8, 10.2), (18.8, 7.8), w=BAR)
+    mid = bar((12, 13.6), (12, 7.2))
+    heads = U([arrowhead((5.2, 2.6), -90, 5.0), arrowhead((12, 2.2), -90, 5.0), arrowhead((18.8, 2.6), -90, 5.0)])
+    return U([stem, fork, mid, heads])
+
+
+def m_cooldown():
+    # Cooldown: an hourglass, sand fallen to its foot.
+    caps = U([cbox(4.6, 2.4, 19.4, 4.8, 0.8), cbox(4.6, 19.2, 19.4, 21.6, 0.8)])
+    glass = poly((6.2, 4.8), (17.8, 4.8), (17.8, 6.2), (13.4, 12), (17.8, 17.8), (17.8, 19.2), (6.2, 19.2), (6.2, 17.8), (10.6, 12), (6.2, 6.2))
+    empty = poly((8.6, 6.8), (15.4, 6.8), (12, 10.9))
+    above = poly((12, 13.6), (14.2, 16.6), (9.8, 16.6))
+    return U([caps, glass.difference(U([empty, above]))])
+
+
+def m_corrupt():
+    # Corrupted: a chip with its circuit broken.
+    body = cbox(5.4, 5.4, 18.6, 18.6, 1.6)
+    pins = U([box(x, 2.2, x + 1.8, 5.4) for x in (7.6, 11.1, 14.6)] + [box(x, 18.6, x + 1.8, 21.8) for x in (7.6, 11.1, 14.6)]
+             + [box(2.2, y, 5.4, y + 1.8) for y in (7.6, 11.1, 14.6)] + [box(18.6, y, 21.8, y + 1.8) for y in (7.6, 11.1, 14.6)])
+    crack = bar((10.6, 4.6), (13.4, 9.6), (9.8, 13.0), (13.6, 19.6), w=CUT)
+    return U([body, pins]).difference(crack)
+
+
+def m_cryo():
+    # Cold: a snowflake.
+    arms = []
+    for i in range(6):
+        a = -90 + i * 60
+        r = math.radians(a)
+        tip = (12 + 9.8 * math.cos(r), 12 + 9.8 * math.sin(r))
+        arms.append(bar((12, 12), tip, w=2.2, cap="square"))
+        bx, by = 12 + 6.0 * math.cos(r), 12 + 6.0 * math.sin(r)
+        for d in (-42, 42):
+            rr = math.radians(a + 180 + d)
+            arms.append(bar((bx, by), (bx - 3.4 * math.cos(rr) * -1, by - 3.4 * math.sin(rr) * -1), w=2.0, cap="square"))
+    core = ngon(12, 12, 3.4, 6, 0)
+    flake = U(arms + [core]).intersection(box(MARGIN, MARGIN, GRID - MARGIN, GRID - MARGIN))
+    return flake.difference(ngon(12, 12, 1.4, 6, 0))
+
+
+def m_dispel():
+    # Purge: struck off, a disc with a cross cut through it.
+    return disc(12, 12, 9.6).difference(U([bar((7, 7), (17, 17), w=2.6, cap="square"), bar((17, 7), (7, 17), w=2.6, cap="square")]))
+
+
+def m_disrupt():
+    # Disrupt: a move knocked off its line.
+    a = bar((2.4, 8.4), (10.0, 8.4))
+    b = arrow((14.0, 15.6), (21.8, 15.6), head=6.0)
+    snap = bar((10.0, 8.4), (14.0, 15.6), w=BAR)
+    return U([a, snap, b])
+
+
+def m_drone():
+    # A drone: a body and four rotors.
+    arms = U([bar((6.4, 6.4), (17.6, 17.6), w=2.2), bar((17.6, 6.4), (6.4, 17.6), w=2.2)])
+    rotors = U([ring(x, y, 4.0, 2.0) for x, y in ((6.2, 6.2), (17.8, 6.2), (6.2, 17.8), (17.8, 17.8))])
+    body = cbox(8.8, 8.8, 15.2, 15.2, 1.4)
+    return U([gap(arms, body, 0.01), rotors, body]).difference(disc(12, 12, 1.2))
+
+
+def m_essence():
+    # Essence: what a fallen foe gives up, a small ghost.
+    return ghost().difference(U([cbox(7.8, 8.6, 10.6, 12.2, 0.6), cbox(13.4, 8.6, 16.2, 12.2, 0.6)]))
+
+
+def m_essence_flare():
+    # Essence Flare: the ghost, burning upward.
+    return ghost().difference(arrow((12, 18.2), (12, 5.4), head=5.4, w=2.2))
+
+
+def _exposed():
+    # Exposed: the armour opened, the hit point between its halves.
+    left = poly((9.0, 3.0), (4.0, 3.0), (1.8, 5.2), (1.8, 18.8), (4.0, 21.0), (9.0, 21.0), (7.2, 16.0), (9.0, 12.0), (7.2, 8.0))
+    right = flip_x(left)
+    return U([left, right, disc(12, 12, 2.6)])
+
+
+def m_expose():
+    return _exposed()
+
+
+def m_exposed():
+    return _exposed()
+
+
+def m_eye():
+    # Omen: an eye.
+    almond = Polygon(arc_pts(12, 21.0, 13.4, -132, -48) + arc_pts(12, 3.0, 13.4, 48, 132))
+    return almond.difference(ring(12, 12, 4.6, CUT))
+
+
+def m_gas():
+    # Volatile Gas: a cloud.
+    cloud = U([disc(8.4, 13.4, 4.6), disc(13.4, 10.0, 5.6), disc(17.4, 14.4, 4.0), cbox(4.0, 13.4, 21.4, 18.4, 0.01)])
+    cloud = U([cloud, disc(5.0, 16.0, 2.4), disc(20.0, 16.0, 2.4)])
+    return cloud.difference(arc(13.4, 10.6, 3.0, 190, 280, w=CUT)).intersection(box(2, 2, 22, 22))
+
+
+def m_hardened():
+    # Hardened: a cut gem.
+    gem = poly((7.0, 3.6), (17.0, 3.6), (21.6, 9.0), (12, 21.4), (2.4, 9.0))
+    facets = U([bar((2.4, 9.0), (21.6, 9.0), w=CUT), bar((7.0, 3.6), (9.6, 9.0), (12, 21.4), w=CUT), bar((17.0, 3.6), (14.4, 9.0), (12, 21.4), w=CUT)])
+    return gem.difference(facets)
+
+
+def m_heart():
+    # A heart: a Sprite's heal, and Drain.
+    return heart()
+
+
+def m_regenerating():
+    # Regenerating: the heart, mending.
+    plus = U([box(10.8, 6.6, 13.2, 14.4), box(8.1, 9.3, 15.9, 11.7)])
+    return heart().difference(plus)
+
+
+def m_heat():
+    # Heat: a thermometer.
+    tube = U([cbox(9.2, 2.2, 14.8, 15.2, 2.0), disc(12, 17.4, 4.6)])
+    bore = U([box(11.0, 5.4, 13.0, 15.0)])
+    marks = U([box(15.8, 5.0, 19.6, 6.6), box(15.8, 8.4, 18.4, 10.0), box(15.8, 11.8, 19.6, 13.4)])
+    return U([tube.difference(bore), marks])
+
+
+def m_hopper():
+    # Ore: a nugget of it, faceted.
+    rock = poly((7.8, 4.0), (15.4, 3.0), (20.8, 8.6), (20.0, 16.2), (13.2, 21.0), (5.2, 19.0), (3.0, 10.8))
+    facets = U([bar((3.0, 10.8), (10.6, 9.6), (15.4, 3.0), w=CUT), bar((10.6, 9.6), (13.2, 21.0), w=CUT), bar((10.6, 9.6), (20.8, 8.6), w=CUT)])
+    return rock.difference(facets)
+
+
+def m_hull():
+    # Hull: a riveted plate.
+    plate = cbox(3.6, 3.6, 20.4, 20.4, 2.8)
+    rivets = U([disc(x, y, 1.35) for x, y in ((7.6, 7.6), (16.4, 7.6), (7.6, 16.4), (16.4, 16.4))])
+    seam = box(3.6, 11.2, 20.4, 12.8)
+    return plate.difference(U([rivets, seam]))
+
+
+def m_instant():
+    # Instant: a stopwatch, its hand at nought.
+    face = disc(12, 13.4, 8.2)
+    crown = U([cbox(9.8, 2.0, 14.2, 4.0, 0.6), box(11.0, 4.0, 13.0, 5.6)])
+    button = turn(box(17.4, 3.4, 19.6, 6.4), 40, (18.5, 4.9))
+    hand = U([bar((12, 13.4), (12, 7.6), w=CUT), disc(12, 13.4, 1.6)])
+    return U([face.difference(hand), crown, button])
+
+
+def m_invert():
+    # Invert: a magnet, its poles marked apart.
+    u = U([arc(12, 11.4, 6.4, 0, 180, w=4.4), box(3.4, 3.0, 7.8, 11.4), box(16.2, 3.0, 20.6, 11.4)])
+    u = turn(u, 180)
+    tips = U([box(3.4, 3.0, 7.8, 6.2), box(16.2, 3.0, 20.6, 6.2)])
+    tips = turn(tips, 180)
+    body = u.difference(tips.buffer(0.01))
+    return U([gap(body, tips, 1.0), tips])
+
+
+def m_juggernaut():
+    # Juggernaut Drive: a ram at speed.
+    ram = poly((9.0, 4.4), (16.4, 4.4), (22.0, 12.0), (16.4, 19.6), (9.0, 19.6))
+    lines = U([box(2.0, 7.0, 7.2, 9.0), box(3.6, 11.0, 7.2, 13.0), box(2.0, 15.0, 7.2, 17.0)])
+    return U([ram.difference(poly((12.0, 9.0), (15.0, 12.0), (12.0, 15.0))), lines])
+
+
+def m_kite():
+    # A Sprite's defend and Buckler Up: a kite shield, its top round and its point long, a rib down
+    # its middle (the shield's own is flat across the top).
+    body = U([Polygon(arc_pts(12, 9.2, 7.0, 180, 360)), poly((5.0, 9.2), (19.0, 9.2), (12, 22.0))])
+    rib = poly((11.2, 4.4), (12.8, 4.4), (12.8, 15.6), (12, 18.6), (11.2, 15.6))
+    return body.difference(rib)
+
+
+def m_lock():
+    # A lock.
+    body = cbox(4.8, 10.2, 19.2, 21.4, 1.6)
+    shackle = U([arc(12, 9.4, 4.6, 180, 360, w=2.4), box(5.6, 9.4, 8.0, 10.2), box(16.0, 9.4, 18.4, 10.2)])
+    hole = U([disc(12, 14.6, 1.7), box(11.2, 14.6, 12.8, 18.4)])
+    return U([body, shackle]).difference(hole)
+
+
+def m_lure():
+    # Lure: a hook.
+    shank = bar((14.6, 2.4), (14.6, 14.6))
+    bend = arc(10.0, 14.6, 4.6, 0, 180, w=2.4)
+    barb = poly((5.4, 14.6), (5.4, 9.4), (8.8, 13.2))
+    eye = ring(14.6, 4.2, 2.2, 1.6)
+    return U([shank.difference(disc(14.6, 4.2, 0.7)), bend, barb, eye])
+
+
+def m_mine():
+    # A mine: a ball of contact horns.
+    spikes = U([turn(box(11.0, 1.8, 13.0, 6.0), a) for a in range(0, 360, 45)])
+    return U([disc(12, 12, 6.6), spikes]).difference(disc(9.8, 9.8, 1.5))
+
+
+def m_needle():
+    # Sonic Needle: a needle, and the sound it carries.
+    n = poly((3.0, 21.0), (5.6, 14.2), (13.8, 6.0), (16.0, 8.2), (7.8, 16.4))
+    waves = U([arc(16.0, 8.0, 3.6, -100, 10, w=2.0), arc(16.0, 8.0, 6.8, -95, 5, w=2.0)])
+    return U([n.difference(poly((12.2, 8.4), (13.6, 9.8), (12.8, 10.6), (11.4, 9.2))), waves]).intersection(box(2, 2, 22, 22))
+
+
+def m_numbed():
+    # Numbed: a ring with a bar through it, nothing more can take hold.
+    return U([ring(12, 12, 9.6, BAR), box(6.2, 10.8, 17.8, 13.2)])
+
+
+def m_overcharge():
+    # Empowered and its kind: the blade, and an arrow up (Ryan, 12 November: "Yes use the up sword
+    # for empowered").
+    return U([sword(9.0, 12.0, 0.92), tip_arrow(True)])
+
+
+def m_sap():
+    # Sapped: the blade, and an arrow down.
+    return U([sword(9.0, 12.0, 0.92), tip_arrow(False)])
+
+
+def m_paradox():
+    # Paradox: an impossible triangle.
+    t = ngon(12, 13.6, 10.6, 3)
+    hole = ngon(12, 13.6, 4.4, 3)
+    cuts = U([bar((12, 13.6), p, w=CUT) for p in ([(12, 3.0)][0], (21.2, 18.9), (2.8, 18.9))])
+    cuts = turn(cuts, 12, (12, 13.6))
+    return t.difference(hole).difference(cuts).intersection(box(2, 2, 22, 22))
+
+
+def m_parts():
+    # Parts: a body of pieces, one of them gone.
+    return U([cbox(3.4, 3.4, 11.0, 11.0), cbox(13.0, 3.4, 20.6, 11.0), cbox(3.4, 13.0, 11.0, 20.6), cbox(13.0, 13.0, 20.6, 20.6).difference(cbox(15.0, 15.0, 18.6, 18.6, 0.6))])
+
+
+def m_penetrate():
+    # Penetrate: a blow through a plate.
+    plate = cbox(10.4, 2.4, 13.6, 21.6, 0.8)
+    a = arrow((2.2, 12), (21.8, 12), head=6.0)
+    return U([gap(plate, a), a])
+
+
+def m_phased():
+    # Phased: there and not, a disc in slices.
+    d = disc(12, 12, 9.6)
+    slices = U([box(2, y, 22, y + CUT) for y in (7.0, 11.2, 15.4)])
+    return d.difference(slices)
+
+
+def m_primed():
+    # Primed: a round loaded, its tip alight.
+    shell = U([poly((9.2, 9.6), (12, 4.0), (14.8, 9.6)), box(9.2, 9.6, 14.8, 19.4), cbox(8.2, 19.4, 15.8, 21.8, 0.6)])
+    band = box(9.2, 11.2, 14.8, 12.8)
+    spark = U([star(18.2, 6.0, 3.6, 1.2, 4), star(5.4, 7.6, 2.4, 0.8, 4)])
+    return U([shell.difference(band), spark])
+
+
+def m_rapid():
+    # Rapid and its kind: again and again, two chevrons.
+    return U([bar((4.0, 4.0), (11.6, 12), (4.0, 20.0), w=3.0), bar((12.0, 4.0), (19.6, 12), (12.0, 20.0), w=3.0)])
+
+
+def m_reroll():
+    # A reroll: a die, and the arrow round it.
+    loop = bar(*arc_pts(12, 13.2, 7.6, -10, 236), w=2.3)
+    head = arrowhead(arc_pts(12, 13.2, 7.6, 284, 284)[0], 284 + 90, 5.2, 0.95)
+    die = cbox(8.8, 10.0, 15.2, 16.4, 1.2).difference(disc(12, 13.2, 1.1))
+    return U([loop, head, die])
+
+
+def m_ricochet():
+    # Ricochet: a blow off the ground and back.
+    path = bar((2.6, 4.6), (9.4, 16.2), w=2.4)
+    back = arrow((9.4, 16.2), (19.4, 5.6), head=5.6)
+    ground = box(3, 19.4, 21, 21.6)
+    return U([path, back, ground])
+
+
+def m_scorch():
+    # Scorched: burned, a ring that radiates.
+    rays = U([turn(poly((11.0, 1.8), (13.0, 1.8), (12.6, 6.2), (11.4, 6.2)), a) for a in range(0, 360, 45)])
+    return U([ring(12, 12, 5.6, 2.6), rays])
+
+
+def m_seal():
+    # Sealed, Burrowed, Frozen, and the Polar Bear's face that shuts it: shut in a shell.
+    shell = Polygon(arc_pts(12, 17.4, 9.6, 180, 360))
+    seams = U([arc(12, 17.4, 5.4, 180, 360, w=CUT), box(11.2, 7.6, 12.8, 17.4)])
+    base = box(2.4, 19.0, 21.6, 21.4)
+    return U([shell.difference(seams), base])
+
+
+def m_unseal():
+    # The shell thrown open (the Polar Bear's face that opens it): the shell's halves apart.
+    shell = shrink(m_seal(), 0.84, (12, 21))
+    left = shell.intersection(box(0, 0, 11.2, 24))
+    right = shell.intersection(box(12.8, 0, 24, 24))
+    return U([turn(left, -14, (4, 20)), turn(right, 14, (20, 20))])
+
+
+def m_shield():
+    # The shield: a shield, its face bevelled.
+    s = shield_shape()
+    inner = poly((7.2, 6.2), (16.8, 6.2), (16.8, 11.0), (12, 16.8), (7.2, 11.0))
+    return s.difference(inner.difference(shrink(inner, 0.6, (12, 10.4))))
+
+
+def m_shield_vent():
+    # Rebooting: power, off and on.
+    return U([arc(12, 13.0, 8.0, -55, 235, w=2.6), box(10.7, 2.0, 13.3, 12.6)])
+
+
+def m_shieldbreak():
+    # Broken: the shield, split.
+    s = shield_shape()
+    crack = bar((13.4, 2.0), (10.6, 9.0), (14.0, 13.4), (11.0, 22.0), w=CUT * 1.3)
+    halves = s.difference(crack)
+    parts = list(halves.geoms) if isinstance(halves, MultiPolygon) else [halves]
+    parts.sort(key=lambda g: g.centroid.x)
+    return U([move(parts[0], -0.8, 0.6)] + [move(p, 0.8, -0.2) for p in parts[1:]])
+
+
+def m_shock():
+    return bolt()
+
+
+def m_shocked():
+    return bolt()
+
+
+def m_skull():
+    # Death: a skull.
+    head = U([disc(12, 10.4, 8.2), cbox(7.4, 12.0, 16.6, 19.0, 1.6)])
+    jaw = U([box(8.4, 19.0, 15.6, 21.6)])
+    holes = U([disc(8.8, 11.0, 2.4), disc(15.2, 11.0, 2.4), poly((12, 13.6), (13.4, 16.6), (10.6, 16.6))])
+    teeth = U([box(10.4, 19.0, 11.2, 21.6), box(12.8, 19.0, 13.6, 21.6)])
+    return U([head, jaw]).difference(U([holes, teeth]))
+
+
+def m_spin():
+    # Spun Up and its kind: turning, three blades.
+    blade = Polygon(arc_pts(12, 12, 9.8, -100, -40) + arc_pts(12, 12, 4.0, -10, -100))
+    return U([turn(blade, a) for a in (0, 120, 240)] + [disc(12, 12, 3.6)]).difference(disc(12, 12, 1.4))
+
+
+def m_star():
+    # A rule written on its piece: a star.
+    return star(12, 12.8, 10.2, 4.2, 5)
+
+
+def m_suppress():
+    # Suppressed: a stop sign, paused.
+    o = ngon(12, 12, 10.0, 8, -90 + 22.5)
+    return o.difference(U([box(8.4, 7.2, 10.8, 16.8), box(13.2, 7.2, 15.6, 16.8)]))
+
+
+def m_swallowed():
+    # Swallowed: jaws, open, their teeth bared.
+    upper = Polygon(arc_pts(12, 10.6, 8.6, 180, 360)).difference(disc(15.4, 6.4, 1.4))
+    lower = Polygon(arc_pts(12, 14.6, 7.0, 0, 180))
+    fangs_u = U([poly((x, 10.4), (x + 3.2, 10.4), (x + 1.6, 14.0)) for x in (4.4, 8.4, 12.4, 16.4)])
+    fangs_l = U([poly((x, 14.8), (x + 3.0, 14.8), (x + 1.5, 11.6)) for x in (6.0, 10.5, 15.0)])
+    return U([upper, fangs_u, gap(U([lower, fangs_l]), U([upper, fangs_u]), 1.2)])
+
+
+def m_taken():
+    # Appropriated: a hand closing on what it took.
+    prize = cbox(8.6, 10.6, 15.4, 17.4, 1.0)
+    grip = U([bar((4.6, 21.0), (4.6, 9.0), (8.4, 4.6), (15.6, 4.6), (19.4, 9.0), (19.4, 21.0), w=2.6),
+              bar((4.6, 19.6), (8.0, 19.6), w=2.6), bar((19.4, 19.6), (16.0, 19.6), w=2.6)])
+    return U([grip, gap(prize, grip, 1.0)])
+
+
+def m_vitriol():
+    # Vitriol: acid, a drop and the smaller ones it throws.
+    return U([_drop(10.0, 2.4, 5.8), disc(19.2, 7.2, 2.1), disc(19.6, 13.0, 1.5)]).difference(arc(10.0, 15.8, 3.4, 100, 170, w=CUT))
+
+
+def m_ward():
+    # Ward: a warding ring, a sign held in it.
+    return U([ngon(12, 12, 10.0, 6).difference(ngon(12, 12, 7.6, 6)), star(12, 12, 5.2, 1.8, 4)])
+
+
+def m_warning():
+    # Countdown: a warning, something coming.
+    t = poly((12, 2.4), (22.0, 20.6), (2.0, 20.6))
+    mark = U([poly((10.8, 8.6), (13.2, 8.6), (12.7, 14.6), (11.3, 14.6)), disc(12, 17.2, 1.3)])
+    return t.difference(mark)
+
+
+def m_web():
+    # Web Bomb: a web.
+    spokes = U([bar((12, 12), (12 + 10 * math.cos(math.radians(a)), 12 + 10 * math.sin(math.radians(a))), w=2.0) for a in range(-90, 270, 60)])
+    rings = U([ngon(12, 12, r, 6).boundary.buffer(1.0, join_style="mitre") for r in (4.0, 7.8)])
+    return U([spokes, rings]).intersection(ngon(12, 12, 10.4, 6))
+
+
+def m_sword():
+    # A blow: a Sprite's attack, and a blade wherever one stands.
+    return sword(12.0, 12.0, 1.0, 45)
+
+
+def _shift_mark(up):
+    # A buff or a debuff a Sprite lays: an arrow off a bar, up or down.
+    a = arrow((12, 19.4), (12, 2.4), head=8.0, w=3.2)
+    b = box(4.4, 19.6, 19.6, 21.8)
+    m = U([a, b])
+    return m if up else flip_y(m)
+
+
+def m_buff():
+    return _shift_mark(True)
+
+
+def m_debuff():
+    return _shift_mark(False)
+
+
+def m_rises():
+    # A kill a foe gets back up from: a figure rising off the ground it fell to.
+    a = arrow((12, 17.0), (12, 2.4), head=7.0, w=3.0)
+    ground = U([box(2.6, 19.2, 9.6, 21.6), box(14.4, 19.2, 21.4, 21.6)])
+    return U([a, ground])
+
+
+def m_splits():
+    # A kill that splits a foe in two: one body forking into two.
+    top = disc(12, 6.0, 3.8)
+    fork = bar((12, 9.0), (12, 12.2), (6.0, 16.4), w=2.4)
+    fork2 = bar((12, 12.2), (18.0, 16.4), w=2.4)
+    return U([top, fork, fork2, disc(5.6, 18.2, 3.4), disc(18.4, 18.2, 3.4)])
+
+
+def m_ammo():
+    # Ammo: three rounds standing.
+    def shell(x):
+        return U([poly((x - 2.2, 9.0), (x, 4.2), (x + 2.2, 9.0)), box(x - 2.2, 9.0, x + 2.2, 19.8), box(x - 2.8, 19.8, x + 2.8, 21.6)]).difference(box(x - 2.2, 10.6, x + 2.2, 11.8))
+    return U([shell(5.6), shell(12.0), shell(18.4)])
+
+
+def m_syrinx_drone():
+    # The Syrinx Drone: a small body under the arcs of its call.
+    return U([disc(12, 16.0, 4.0), arc(12, 16.0, 8.2, 215, 325, w=2.2), arc(12, 16.0, 12.6, 225, 315, w=2.2)]).intersection(box(2, 2, 22, 22))
+
+
+MARKS = {name[2:]: fn for name, fn in sorted(globals().items()) if name.startswith("m_") and callable(fn)}
+
+# ---- the build
+
+
+def _ring_d(coords):
+    pts = list(coords)[:-1]
+    return "M" + " L".join("%s %s" % (_n(x), _n(y)) for x, y in pts) + " Z"
+
+
+def _n(v):
+    s = "%.2f" % v
+    s = s.rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def svg(geom) -> str:
+    geom = geom.buffer(0)
+    polys = list(geom.geoms) if isinstance(geom, MultiPolygon) else [geom]
+    parts = []
+    for p in polys:
+        if p.is_empty:
+            continue
+        parts.append(_ring_d(p.exterior.coords))
+        for hole in p.interiors:
+            parts.append(_ring_d(hole.coords))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'
+            '<path fill="#ffffff" fill-rule="evenodd" d="%s"/></svg>\n' % " ".join(parts))
+
+
+KEEP = '[remap]\n\nimporter="keep"\n'
+
+
+def check(name, geom) -> list:
+    """What breaks the standard: ink in the margin, or a mark that is empty."""
+    errs = []
+    if geom.is_empty or geom.area < 20:
+        errs.append("%s: nearly empty (%.1f units)" % (name, geom.area))
+    x0, y0, x1, y1 = geom.bounds
+    slack = 0.45   # a mitre or an arc's chord may lean into the margin by less than half a unit
+    if x0 < MARGIN - slack or y0 < MARGIN - slack or x1 > GRID - MARGIN + slack or y1 > GRID - MARGIN + slack:
+        errs.append("%s: ink in the margin (%.1f %.1f %.1f %.1f)" % (name, x0, y0, x1, y1))
+    return errs
+
+
+def main():
+    only_check = "--check" in sys.argv
+    OUT.mkdir(parents=True, exist_ok=True)
+    errs, stale = [], []
+    for name, fn in MARKS.items():
+        geom = fn().buffer(0)
+        errs += check(name, geom)
+        text = svg(geom)
+        path = OUT / (name + ".svg")
+        if only_check:
+            if not path.exists() or path.read_text() != text:
+                stale.append(name)
+        else:
+            path.write_text(text)
+            (OUT / (name + ".svg.import")).write_text(KEEP)
+    if not only_check:
+        for p in OUT.glob("*.svg"):
+            if p.stem not in MARKS:
+                p.unlink()
+                (OUT / (p.name + ".import")).unlink(missing_ok=True)
+    for e in errs:
+        print(e)
+    if stale:
+        print("out of date: " + ", ".join(stale))
+    print("%d marks%s" % (len(MARKS), "" if not (errs or stale) else ", %d problems" % (len(errs) + len(stale))))
+    sys.exit(1 if errs or stale else 0)
+
+
+if __name__ == "__main__":
+    main()
