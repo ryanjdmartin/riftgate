@@ -1358,9 +1358,10 @@ func test_a_suppressed_foe_shows_its_chip_in_place_of_its_intent() -> void:
 
 
 ## A move on one of its own runs its line to its pick (Ryan, 26 November: "Can't we run a dashed
-## line to the sprite target?"), from the caster's feet to the top of its pick, and its hold names
-## the pick; a stun on that pick, which the cleanse lifts first, leaves its intent, its line and its
-## hold's intent showing (his: "a stunned sprite shows no intent line, but on cleanse it does show").
+## line to the sprite target?"), from under the caster's intent plate to the top of its pick, and its
+## hold names the pick; a stun on that pick, which the cleanse lifts first, leaves its intent, its line
+## and its hold's intent showing (his: "a stunned sprite shows no intent line, but on cleanse it does
+## show").
 func test_a_cleanse_runs_its_line_to_its_pick_and_a_freed_pick_keeps_its_intent() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(1)
@@ -3005,9 +3006,10 @@ func test_undo_opens_once_the_blow_has_played_and_sits_bottom_right() -> void:
 	s.free()
 
 
-## A foe's intent arrow leaves its plate (Ryan, 9 November: "the lines should come from the intent chip,
-## and always from the intent chip's middle"; 24 November, the bottom centre of the drawing, the plate
-## then over it; 2 December, the plate under the drawing, so the bottom centre of the plate) and lands
+## A foe's intent arrow leaves from under the middle of its plate (Ryan, 9 November: "the lines should
+## come from the intent chip, and always from the intent chip's middle"; 24 November, the bottom centre
+## of the drawing, the plate then over it; 2 December, the bottom centre of the plate under the drawing;
+## 5 December: "Let's put the intent lines originating from under the center of the intent chip") and lands
 ## on the top of the machine's gauges, and the ranks stand slightly apart, the front a little left and
 ## the back a little right ("A slight offset or squeezing would fix the rest"), so one column's two
 ## foes at the machine below draw two lines; the outer foes' chip rows, held on the glass, keep their
@@ -3032,7 +3034,7 @@ func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_a
 	var vis := fv.drawing_rect()
 	assert_true(plate.size.x > 0.0 and plate.position.y >= vis.end.y, "the intent stands under the foe, apart from its chips (Ryan, 2 December: \"intents beneath\")")
 	assert_false(fv.chip_layout().any(func(c: Array) -> bool: return str((c[1] as Array)[3]) == "intent"), "no intent among the chips over it")
-	assert_eq(fv.intent_anchor_global(), fv.get_global_transform() * Vector2(plate.get_center().x, plate.end.y), "its line leaves the bottom centre of its plate, under its drawing")
+	assert_eq(fv.intent_anchor_global(), fv.get_global_transform() * plate.get_center(), "its line leaves from under the centre of its plate")
 	s._toggle_all_arrows(true)
 	var inv := s._arrows.get_global_transform().affine_inverse()
 	var from := inv * fv.intent_anchor_global()
@@ -3583,36 +3585,32 @@ func test_a_chip_wears_its_role_s_colour() -> void:
 	assert_true(Settings.DEATH_FILLS.has(str(Settings.DISPLAY_DEFAULTS["death_fill"])), "the setting's default is among its looks")
 
 
-## A debug build's trial of the intent in the Ability's colour (Ryan, 4 December: "I wonder about just
-## making the intent the same colour. You'll need to render the intent lines as well, though - that's
-## actually the important part"): a headless run draws the intent its own, its plates and words the
-## near-white and its lines the enemy's violet; under the trial the Ability's colour takes the plate,
-## the words and every line from a foe.
-func test_the_intent_trial_takes_its_plates_words_and_lines() -> void:
-	assert_eq(UnitView.intent_look(), "own", "a headless run draws the intent its own")
-	assert_eq(str(Settings.DISPLAY_DEFAULTS["intent_colour"]), "own", "as the setting's default does")
-	assert_eq(UnitView.role_colour("intent", Palette.INK), Palette.ROLE_INTENT, "its plate the near-white")
-	assert_eq(Terms.colour("countdown"), Palette.ROLE_INTENT, "and its words")
+## A Sprite's intent wears one colour on its plate, its words and its lines (Ryan, 5 December: "Intent
+## chips and lines need to be the same colour, regardless of what we do"), whichever the COLOURS page's
+## INTENT row lays (ColourTuner.intent_swatches).
+func test_an_intents_plate_words_and_lines_wear_one_colour() -> void:
 	var s := _screen()
 	s.show_all_arrows = true
 	s._refresh_arrows()
 	assert_false(s._arrows.arrows.is_empty(), "the foes' lines show")
 	for a in s._arrows.arrows:
-		assert_eq(a[2], Palette.ENEMY, "a line in the enemy's violet")
-	OS.set_environment("RIFTGATE_INTENT_COLOUR", "ability")
-	var plate := UnitView.role_colour("intent", Palette.INK)
-	var word := Terms.colour("lure")
-	var chip := s._intent_chip(s.sk.front[0])
+		assert_eq(a[2], Palette.ROLE_INTENT, "a line in the intent's colour")
+	assert_eq(s._intent_chip(s.sk.front[0])[2], Palette.ROLE_INTENT, "the field's plate in it")
+	assert_eq(UnitView.role_colour("intent", Palette.INK), Palette.ROLE_INTENT, "a plate's role the same")
+	assert_eq(Terms.colour("countdown"), Palette.ROLE_INTENT, "and its words")
+	var cyan := str(ColourTuner.intent_swatches()["cyan"])
+	ColourTuner.lay({"ROLE_INTENT": cyan}, false)
 	s._refresh_arrows()
 	var lines: Array = s._arrows.arrows.duplicate()
-	OS.unset_environment("RIFTGATE_INTENT_COLOUR")
-	assert_eq(plate, Palette.ROLE_ABILITY, "under the trial the plate is the Ability's colour")
-	assert_eq(word, Palette.ROLE_ABILITY, "and the words")
-	assert_eq(chip[2], Palette.ROLE_ABILITY, "the field's chip carries it")
+	var chip := s._intent_chip(s.sk.front[0])
+	var word := Terms.colour("lure")
+	ColourTuner.reset_all(false)
+	assert_eq(chip[2], Color(cyan), "a swatch laid, the plate takes it")
+	assert_eq(word, Color(cyan), "the words")
 	assert_false(lines.is_empty(), "the lines still show")
 	for a in lines:
-		assert_eq(a[2], Palette.ROLE_ABILITY, "and every line from a foe")
-	assert_eq(UnitView.intent_colour(), Palette.ROLE_INTENT, "the trial gone, the intent its own again")
+		assert_eq(a[2], Color(cyan), "and every line from a foe")
+	assert_eq(Palette.ROLE_INTENT, ColourTuner.defaults()["ROLE_INTENT"], "reset, the near-white again")
 	s.free()
 
 

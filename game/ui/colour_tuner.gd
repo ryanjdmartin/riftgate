@@ -21,7 +21,7 @@ const SLOTS := [
 	["hud_green", "HUD PRESETS", SETTINGS, "green", "The display colour GREEN: chrome, frames, the grid"],
 	["hud_amber", "HUD PRESETS", SETTINGS, "amber", "The display colour AMBER"],
 	["hud_blue", "HUD PRESETS", SETTINGS, "blue", "The display colour BLUE"],
-	["ENEMY", "THE ENEMY'S VIOLET", PALETTE, "ENEMY", "What a foe does: plaques, arrows, its target's marks, rings, bands, routes, the rift's bars and tears"],
+	["ENEMY", "THE ENEMY'S VIOLET", PALETTE, "ENEMY", "What a foe does: plaques, an acting foe's glow, its target's marks, rings, bands, routes, the rift's bars and tears"],
 	["ENEMY_HOT", "THE ENEMY'S VIOLET", MAP, "ENEMY_HOT", "What the map's violet marks breathe toward; brackets, warnings, the tapped route's pulse"],
 	["ENEMY_DEEP", "THE ENEMY'S VIOLET", MAP, "ENEMY_DEEP", "The intent field's dark stripes and a route's crawling gaps"],
 	["ENEMY_EDGE", "THE ENEMY'S VIOLET", MAP, "ENEMY_EDGE", "The dark line under the map's violet rings, bands and tags"],
@@ -36,22 +36,39 @@ const SLOTS := [
 	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff: its chip, its mark on the die and its term in text"],
 	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff: its chip, what lays it (a keyword, an intent's rider) and its term"],
 	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its hexagon's edge and glyph, its mark and its term"],
-	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent plate, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt); the Ability's colour takes them and the intent lines under INTENT ABILITY'S"],
+	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent: its plate, its lines, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt); the INTENT row lays it"],
 	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats"],
 	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, under DEATH SOLID, inside its black border"],
 ]
 
-## The COLOURS page's sets for the chip roles, each laying the four at once; Death keeps its own
-## swatches. E is the game's (Palette's ROLE_ colours, whose note has his words for each), off Ryan's
-## pick of D (4 December: "D works the best by far"); D is his pick as it was, beside it; and G is E
-## with D's ability, his next pick ("I actually like the ability color from D for this set"), a preset
-## while that cyan is the HUD's BLUE preset to the digit (Settings.HUD_OPTIONS), which no meaning
-## wears (docs/measurements.md, 4 December).
+## The COLOURS page's sets for the chip roles, each laying the buff's, the debuff's and the
+## Ability's colours at once; the intent has its row (intent_swatches) and Death its own swatches.
+## E is the game's (Palette's ROLE_ colours, whose note has his words for each), off Ryan's pick of D
+## (4 December: "D works the best by far"); D is his pick as it was, beside it.
 const ROLE_PRESETS := {
-	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "b0b0b0"},
-	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "6b7b93", "ROLE_INTENT": "d8d8d8"},
-	"g": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "5cd8ff", "ROLE_INTENT": "d8d8d8"},
+	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff"},
+	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "f040d0", "ROLE_ABILITY": "6b7b93"},
 }
+
+## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words
+## and its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
+## regardless of what we do"; "just work on intent colour: Pure white / Slightly off white / A
+## lighter cyan/blue / The old violet / Just for fun, death red"): white; the near-white as Palette
+## declares it, his "a little darker on Intent" of 4 December; a pale cyan, by simulation the
+## lightest clear of the BLUE HUD preset's cyan and the White Rhino's field (docs/measurements.md,
+## 5 December); and the enemy's violet and Death's red as their scripts declare them.
+const INTENT_CYAN := "95dde6"
+const INTENT_SWATCH_LABELS := {"white": "WHITE", "offwhite": "OFF-WHITE", "cyan": "CYAN", "violet": "VIOLET", "red": "RED"}
+
+static func intent_swatches() -> Dictionary:
+	var base := defaults()
+	return {
+		"white": "ffffff",
+		"offwhite": (base["ROLE_INTENT"] as Color).to_html(false),
+		"cyan": INTENT_CYAN,
+		"violet": (base["ENEMY"] as Color).to_html(false),
+		"red": (base["ROLE_DEATH"] as Color).to_html(false),
+	}
 
 static var _defaults := {}    # key -> Color, as the scripts declare them
 static var _picks := {}       # key -> Color, the tuner's settings

@@ -2576,7 +2576,7 @@ func _foe_view_for(foe: Foe) -> UnitView:
 func _refresh_arrows() -> void:
 	var list: Array = []
 	var inv := _arrows.get_global_transform().affine_inverse()
-	var line := UnitView.intent_line_colour()   # the enemy's violet, or the Ability's under the intent's trial
+	var line := Palette.ROLE_INTENT   # its plate's colour (Ryan, 5 December: "Intent chips and lines need to be the same colour, regardless of what we do")
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
@@ -2585,8 +2585,8 @@ func _refresh_arrows() -> void:
 			continue   # a stun takes its action, and no cleanse lifts it first
 		# A move on one of its own (a heal, a cleanse, a revive) runs its line to its pick, drawn
 		# as the round opened (Ryan, 26 November: "Can't we run a dashed line to the sprite
-		# target?"): from the caster's feet to the top of the one it lands on, shown with the
-		# rest and whenever either is open; none on itself.
+		# target?"): from under the caster's intent plate to the top of the one it lands on, shown
+		# with the rest and whenever either is open; none on itself.
 		var pick := sk.ally_landing(foe)
 		if pick != null and pick != foe:
 			var cv := _foe_view_for(foe)
@@ -3029,7 +3029,7 @@ func _intent_chip(foe: Foe) -> Array:
 		return []
 	var read := _intent_read(foe)
 	var value: int = read[0]
-	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", UnitView.intent_colour(), "intent", read[2]]
+	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ROLE_INTENT, "intent", read[2]]
 
 
 ## What a foe's intent says, read once for the field's chip and the readout's: [its number (the

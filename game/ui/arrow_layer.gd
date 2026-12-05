@@ -3,12 +3,12 @@ extends Control
 
 ## Draws the foes' intent lines over the field, under the dice and the controls (the screen places
 ## it: SkirmishScreen._build). Ignores input. Points are in this control's local space. A line runs
-## from the foe's feet to the top of its machine's gauges, no head on it, its dashes crawling
-## toward the machine as the aim's tether does (Ryan, 24 November: "can we try adding some
-## animation to enemy intent lines, like what the target drag does? ... doesn't need an
-## arrowhead"). An intent's dashes run over a faint line of their own; a preview's (a lure that
-## would turn the foe, 22 October, or the blow that spills to the next machine) run over nothing,
-## so what would happen parts from what will by its structure.
+## from under the middle of the foe's intent plate (UnitView.intent_anchor_global) to the top of its
+## machine's gauges, no head on it, its dashes crawling toward the machine as the aim's tether does
+## (Ryan, 24 November: "can we try adding some animation to enemy intent lines, like what the target
+## drag does? ... doesn't need an arrowhead"). An intent's dashes run over a faint line of their own;
+## a preview's (a lure that would turn the foe, 22 October, or the blow that spills to the next
+## machine) run over nothing, so what would happen parts from what will by its structure.
 
 const DASH := 14.0       # a dash and the gap after it, in pixels
 const GAP := 9.0

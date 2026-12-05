@@ -838,7 +838,7 @@ func _screen_span() -> Vector2:
 func intent_chip() -> Array:
 	if intent_kind.is_empty():
 		return []
-	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", intent_colour() if is_enemy else Palette.HUD, "intent", intent_riders]
+	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", Palette.ROLE_INTENT if is_enemy else Palette.HUD, "intent", intent_riders]
 
 
 ## The intent's plate in the view, as drawn: over the drawing, left of the floating gauge, its bottom
@@ -871,15 +871,13 @@ func _float_x() -> float:
 	return minf(vis.end.x - 10.0, size.x - FLOAT_BAR_W - 2.0)
 
 
-## Where a foe's intent line leaves it: the bottom centre of its drawing (Ryan, 24 November: "The
-## intent lines should originate from the bottom center of the enemy sprite"), the plate standing
-## above it; a stacked view's plate stands under its drawing (2 December), so its line leaves the
-## plate's bottom centre, running on from under the plate where it ran from under the drawing.
+## Where a foe's intent line leaves it: from under the centre of its intent plate (Ryan, 5 December:
+## "Let's put the intent lines originating from under the center of the intent chip"), the plate drawn
+## over the line by the chip layer (draw_chips); with no plate, the bottom centre of its drawing.
 func intent_anchor_global() -> Vector2:
-	if stacked:
-		var ir := intent_rect()
-		if ir.size.x > 0.0:
-			return get_global_transform() * Vector2(ir.get_center().x, ir.end.y)
+	var ir := intent_rect()
+	if ir.size.x > 0.0:
+		return get_global_transform() * ir.get_center()
 	var vis := _visible()
 	return get_global_transform() * Vector2(vis.get_center().x, vis.end.y)
 
@@ -1017,27 +1015,6 @@ static func death_fill_look() -> String:
 	return _trial("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 
 
-## A debug build's trial of the intent in the Ability's colour (Ryan, 4 December: "I wonder about
-## just making the intent the same colour. You'll need to render the intent lines as well, though -
-## that's actually the important part"): "own", its near-white on its plates and its words and the
-## enemy's violet on its lines, or "ability", the Ability's colour on all three. A run's
-## RIFTGATE_INTENT_COLOUR, else the COLOURS page's pick in a debug build with a screen, else own.
-static func intent_look() -> String:
-	return _trial("RIFTGATE_INTENT_COLOUR", "intent_colour", Settings.INTENT_COLOURS)
-
-
-## The intent's colour, on its plates and its words (Palette.ROLE_INTENT), the Ability's under its
-## trial (intent_look).
-static func intent_colour() -> Color:
-	return Palette.ROLE_ABILITY if intent_look() == "ability" else Palette.ROLE_INTENT
-
-
-## The intent lines' colour (ArrowLayer): the enemy's violet, a foe's doing on the ground
-## (Palette.ENEMY), or the Ability's with the plates under the intent's trial (intent_look).
-static func intent_line_colour() -> Color:
-	return Palette.ROLE_ABILITY if intent_look() == "ability" else Palette.ENEMY
-
-
 ## The Ability chip's hexagon, a dark plate edged in the Ability's colour with its glyph in it, apart
 ## from a buff's or a debuff's box by its outline (Ryan, 2 December: "if they should just be a
 ## different shape altogether to differentiate them"; 4 December: "Make Ability edged not solid",
@@ -1091,8 +1068,7 @@ static func row_colour(r: Array) -> Color:
 	return role_colour(chip_role([r[0], r[1], own, r[4] if r.size() > 4 else "status", [], r[5] if r.size() > 5 else ""]), own)
 
 
-## A role's colour (Palette's ROLE_ colours, the intent's through its trial; heat's own red for
-## heat), else `own`.
+## A role's colour (Palette's ROLE_ colours; heat's own red for heat), else `own`.
 static func role_colour(role: String, own: Color) -> Color:
 	match role:
 		"buff":
@@ -1102,7 +1078,7 @@ static func role_colour(role: String, own: Color) -> Color:
 		"ability":
 			return Palette.ROLE_ABILITY
 		"intent":
-			return intent_colour()
+			return Palette.ROLE_INTENT
 		"death":
 			return Palette.ROLE_DEATH
 		"heat":

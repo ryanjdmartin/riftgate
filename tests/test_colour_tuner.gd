@@ -77,11 +77,12 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 
 
 ## The chip roles' sets (Ryan, 2 December: "Let's mock up a few options. I will be the judge of
-## colour"): a preset lays its four at once and reads as laid, Death's own swatches aside, E is the
-## game's own (4 December, off his "D works the best by far"), and the page shows the two trials (the
-## intent's, 4 December: "I wonder about just making the intent the same colour"; Death's fill) and
-## the presets over the swatches.
-func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
+## colour"): a preset lays the buff's, the debuff's and the Ability's colours at once and reads as
+## laid, E the game's own (4 December, off his "D works the best by far"); the intent's five swatches
+## stand apart from them (5 December: "Let's forget the ability chip colour for the moment, and just
+## work on intent colour"), the near-white the game's, the violet the enemy's and the red Death's; and
+## the page shows the intent's swatches, Death's fill and the presets.
+func test_a_preset_lays_its_three_a_swatch_the_intent_and_the_page_shows_them() -> void:
 	ColourTuner.reset_all(false)
 	for k in (ColourTuner.ROLE_PRESETS["e"] as Dictionary).keys():
 		assert_eq(ColourTuner.defaults()[k], Color(str(ColourTuner.ROLE_PRESETS["e"][k])), "E is the game's %s" % k)
@@ -93,10 +94,21 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 	for id in ColourTuner.ROLE_PRESETS.keys():
 		var keys: Array = (ColourTuner.ROLE_PRESETS[id] as Dictionary).keys()
 		keys.sort()
-		assert_eq(keys, ["ROLE_ABILITY", "ROLE_BUFF", "ROLE_DEBUFF", "ROLE_INTENT"], "preset %s lays the four, Death's aside" % id)
+		assert_eq(keys, ["ROLE_ABILITY", "ROLE_BUFF", "ROLE_DEBUFF"], "preset %s lays the three, the intent and Death apart" % id)
 	assert_false(ColourTuner.laid(ColourTuner.ROLE_PRESETS["e"]), "another does not")
 	ColourTuner.reset_all(false)
 	assert_eq(Palette.ROLE_BUFF, ColourTuner.defaults()["ROLE_BUFF"], "RESET ALL takes them back")
+	var swatches := ColourTuner.intent_swatches()
+	assert_eq(swatches.keys(), ["white", "offwhite", "cyan", "violet", "red"], "the intent's five")
+	var base := ColourTuner.defaults()
+	assert_eq(Color(str(swatches["offwhite"])), base["ROLE_INTENT"], "the near-white the game's")
+	assert_eq(Color(str(swatches["violet"])), base["ENEMY"], "the violet the enemy's")
+	assert_eq(Color(str(swatches["red"])), base["ROLE_DEATH"], "the red Death's")
+	ColourTuner.lay({"ROLE_INTENT": swatches["cyan"]}, false)
+	assert_eq(Palette.ROLE_INTENT, Color(str(swatches["cyan"])), "a swatch lays the intent")
+	assert_true(ColourTuner.laid(ColourTuner.ROLE_PRESETS["e"]), "and leaves the preset standing")
+	ColourTuner.reset_all(false)
+	assert_eq(Palette.ROLE_INTENT, base["ROLE_INTENT"], "RESET ALL takes it back")
 	var menu := PauseMenu.new()
 	menu._show_page("colours")
 	var labels: Array = []
@@ -106,9 +118,9 @@ func test_a_chip_role_preset_lays_its_four_and_the_page_shows_them() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["OWN", "ABILITY'S", "EDGED", "SOLID", "D", "E", "G"]:
+	for want in ["WHITE", "OFF-WHITE", "CYAN", "VIOLET", "RED", "EDGED", "SOLID", "D", "E"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
-	for gone in ["WHOLE", "FILLED", "FRAME", "RED", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F"]:
+	for gone in ["WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
 	menu.free()
 

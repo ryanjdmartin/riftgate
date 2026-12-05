@@ -38,7 +38,6 @@ const DISPLAY_DEFAULTS := {
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
 	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid, inside a black border (UnitView.death_fill_look)
-	"intent_colour": "own",   # INTENT_COLOURS: a debug build's trial of the intent in its own colour or the Ability's, on its plates, its words and its lines (UnitView.intent_look)
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -67,13 +66,6 @@ const MAP_VIEWS := ["wall_left", "wall_bottom"]
 ## RIFTGATE_DEATH_FILL=<one> forces one for a run.
 const DEATH_FILLS := ["edged", "solid"]
 const DEATH_FILL_LABELS := {"edged": "EDGED", "solid": "SOLID"}
-## A debug build's trial of the intent in the Ability's colour (Ryan, 4 December: "I wonder about
-## just making the intent the same colour. You'll need to render the intent lines as well, though -
-## that's actually the important part"): its own, the near-white on its plates and words and the
-## enemy's violet on its lines as the game draws them, or the Ability's on all three
-## (UnitView.intent_look); RIFTGATE_INTENT_COLOUR=<one> forces one for a run.
-const INTENT_COLOURS := ["own", "ability"]
-const INTENT_COLOUR_LABELS := {"own": "OWN", "ability": "ABILITY'S"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}
 ## Five dials left this page on 23 November with their questions, each as built (Ryan: "We can
 ## lock in the rank and file setting as 4, heat as built, top basic as built, and overheat at x1.

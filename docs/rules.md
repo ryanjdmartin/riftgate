@@ -923,7 +923,8 @@ Every status on a unit says what it is, wherever it shows: a **buff**, which a P
 wears the buff's green on its chip, its mark and its edge, and its hold line begins "Buff"; a
 **debuff**, laid by the other side, wears the debuff's magenta, and its line begins "Debuff";
 an Ability its hexagon, edged in the Ability's blue-grey, and "Ability". A foe's intent wears the
-intent's near-white, and Death, the skull a preview shows on a unit it will fell, the pure red. A term's tip heads a
+intent's near-white, its plate, the words of its moves and its lines alike, each line leaving from
+under the middle of its plate, and Death, the skull a preview shows on a unit it will fell, the pure red. A term's tip heads a
 status by what it is, and the keywords list files the statuses under BUFFS, DEBUFFS and
 ABILITIES. A chip shows its stacks as a plain number, none for a single stack, a timer's and a
 count's at one too, and its line names it with them, "Brittle 2"; "×" only ever means times (a
@@ -1635,7 +1636,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   player's turn, drawn again by its word when its foe falls or leaves the field, or for the new
   move a Disrupt turns it to; in the foes' turn it holds, and a pick that falls there takes the
   move with it. A Cleanse whose pick carries nothing lands on it all the same. Its line runs from
-  the caster's feet to the top of its pick, drawn as an intent's.
+  under the caster's intent plate to the top of its pick, drawn as an intent's.
 - **A blow** is the move's number, the foe's base attack times the move's factor, rounded to
   the nearest whole, plus its adds: its Empowered, its swarm for each other live foe of its
   type and its grudge (its number for every foe the team has killed this fight, every fall but a

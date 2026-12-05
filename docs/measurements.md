@@ -13903,3 +13903,32 @@ HP bars. Those should be Hull colour"). Cited by the bible's colour row and sect
   `#d8d8d8` 5.0 (tritan; 7.9 to normal vision), the Giant Sloth's lights 11.2, the violet 15.
 - Under the intent's trial in the cyan, with the BLUE HUD, the intent lines and the aim's tether
   are one colour (0 apart).
+
+## 5 December: the intent's five colours
+
+The same simulations, for Ryan's five colours for a foe's intent, its plate, its words and its lines
+alike ("Intent chips and lines need to be the same colour, regardless of what we do"; "Pure white /
+Slightly off white / A lighter cyan/blue / The old violet / Just for fun, death red"): each on the
+plate's black `#070907`, and as a line, its dashes on their dark edge (the background at 0.8 over
+the Meadow, the Waste, the Marsh, the Peak, the floor and the glass). Bare on the Waste's sand every
+one fails (1.0 to 2.2:1), as every light colour does; the edge carries them. Cited by the bible's
+colour row.
+
+- WHITE `#ffffff`: 20.0:1 on the black (protan), a line 14.5:1 at worst (the Waste, deutan). The
+  selection's and the target's white to the digit (0 apart); the ink 4.2 (tritan), the Giant
+  Sloth's lights 8.5 (tritan), the near-white 13.7.
+- OFF-WHITE `#d8d8d8`, the game's: 14.0:1 (protan), a line 10.2:1 (the Waste, deutan). The hull,
+  a foe's HP since 4 December, 5.0 (tritan); the ink 9.5, the lights 11.2.
+- CYAN `#95dde6`: 12.6:1 (deutan), a line 9.1:1 (the Waste, deutan). The White Rhino's beam 7.4
+  (protan), the near-white 8.2 (protan), the BLUE HUD 13.2 (tritan), the ink 14.8. Picked by a
+  search over HSV hues 185 to 240, lighter than the BLUE HUD's cyan, reading as cyan or blue (a
+  CIELAB hue of 200 to 290) and 7:1 or more on a panel's black, for the best worst case against
+  every meaning and HUD preset: the light blues are boxed in by the BLUE HUD `#5cd8ff`, the beam
+  `#78f4ff` and the violet (a light blue under red-green vision), and a bluer pick (`#99e0ff`,
+  `#8ce2ff`) stands 6.4 at worst, from the beam or the BLUE HUD.
+- VIOLET `#c8a4ff`, the enemy's: 9.6:1 (protan), a line 7.1:1 (the Waste, deutan). The BLUE HUD
+  8.3 (deutan), the debuff 14.6 (deutan), the hull 15.0. An acting foe's glow and its target's
+  marks to the digit (0 apart).
+- RED `#ff0000`, Death's: 3.1:1 on the black (protan), a line 2.3:1 at worst (the Waste, protan);
+  heat's red-orange 3.9 apart (deutan). The skull's and harm's red (`LOSS`) to the digit (0 apart),
+  and the weakest of the five for a protan, on both grounds.

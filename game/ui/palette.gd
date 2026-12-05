@@ -25,13 +25,11 @@ static var INK := Color("f2f4ee")
 static var MUTED := Color("7b857c")
 ## The enemy's violet, the rift's light one, which the packs' routes have worn since 29 September
 ## (Ryan, 30 October: "keep purple for enemy activities"): what a foe does, on a plate or straight
-## on a ground: its plaques, the skirmish's intent lines (the intent's colour under its trial:
-## UnitView.intent_line_colour) and an acting foe's marks, the map's rings, bands,
-## routes and marks, the rift's bars and tears (its intent, its chips and its terms wear the role
-## colours since 4 December: ROLE_, below); on
-## the map a deep edge under its lines and a deep and a bright of its own (BattleMapView's
-## ENEMY_EDGE, ENEMY_DEEP and ENEMY_HOT). By the Machado simulations its worst case on a chip's
-## black is 9.2:1 (protan), where the red it replaced stood 3.0; docs/measurements.md.
+## on a ground: its plaques and an acting foe's marks, the map's rings, bands, routes and marks, the
+## rift's bars and tears (its intent and its lines, its chips and its terms wear the role colours:
+## ROLE_, below); on the map a deep edge under its lines and a deep and a bright of its own
+## (BattleMapView's ENEMY_EDGE, ENEMY_DEEP and ENEMY_HOT). By the Machado simulations its worst case
+## on a chip's black is 9.2:1 (protan), where the red it replaced stood 3.0; docs/measurements.md.
 static var ENEMY := Color("c8a4ff")
 ## A machine's hull and a foe's HP alike, never the HUD's (Ryan, 4 December: "the HUD should not
 ## change the enemy HP bars. Those should be Hull colour").
@@ -84,16 +82,18 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## red staying heat's (2 December: "I would like to keep a single red if possible, and use said red
 ## for heat and heat-related things"); Death is the one red, pure (4 December: "Death in the pure
 ## red"), and a darker one fills its solid tile under the COLOURS page's DEATH trial ("If filled it
-## also probably wants to be a little darker, even"). The four are preset E (ColourTuner.ROLE_PRESETS)
-## off his pick of D ("D works the best by far"): the intent toward white ("I would brighten the
-## intent towards white, a lot"), the ability a darker blue-grey ("That lets Ability use a darker grey
-## or blue-grey (staying away from the Magenta, obviously, and darker than shield.)"), the debuff the
-## magenta between A's and D's ("Let's try the magenta between A and D"), the buff a more saturated
-## green ("Might want to try a bit more of a saturated green for buff"); then, once he had seen them,
-## the intent a little darker and the ability a little lighter, an edge now and no fill ("go a little
-## darker on Intent. aand a little lighter on Ability. Make Ability edged not solid"). His to judge
-## ("I will be the judge of colour"); docs/measurements.md has their numbers. A debug build's trial
-## draws the intent in the ability's colour (UnitView.intent_look).
+## also probably wants to be a little darker, even"). The four are his pick of D, tuned ("D works the
+## best by far"; the buff's, the debuff's and the ability's are preset E, ColourTuner.ROLE_PRESETS):
+## the intent toward white ("I would brighten the intent towards white, a lot"), the ability a darker
+## blue-grey ("That lets Ability use a darker grey or blue-grey (staying away from the Magenta,
+## obviously, and darker than shield.)"), the debuff the magenta between A's and D's ("Let's try the
+## magenta between A and D"), the buff a more saturated green ("Might want to try a bit more of a
+## saturated green for buff"); then, once he had seen them, the intent a little darker and the
+## ability a little lighter, an edge now and no fill ("go a little darker on Intent. aand a little
+## lighter on Ability. Make Ability edged not solid"). His to judge ("I will be the judge of
+## colour"); docs/measurements.md has their numbers. The intent's plate, its words and its lines are
+## one colour (5 December: "Intent chips and lines need to be the same colour, regardless of what we
+## do"), which the COLOURS page's INTENT row lays from five swatches (ColourTuner.intent_swatches).
 static var ROLE_BUFF := Color("30ff50")
 static var ROLE_DEBUFF := Color("f040d0")
 static var ROLE_ABILITY := Color("6b7b93")

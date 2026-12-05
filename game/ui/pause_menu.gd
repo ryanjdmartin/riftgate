@@ -610,26 +610,29 @@ func _colours_list() -> ScrollContainer:
 
 ## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
 ## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
-## will be the judge of colour"; the colours the game's since 4 December): the intent in its own
-## colour or the Ability's (Settings.INTENT_COLOURS; 4 December, "I wonder about just making the
-## intent the same colour"), Death's fill (Settings.DEATH_FILLS; 4 December, "Still not sure on
-## filled or not") and the presets that lay the four other colours at once
+## will be the judge of colour"; the colours the game's since 4 December): the intent's swatches,
+## each laying its one colour, plate, words and lines (ColourTuner.intent_swatches; 5 December, "just
+## work on intent colour"), Death's fill (Settings.DEATH_FILLS; 4 December, "Still not sure on filled
+## or not") and the presets that lay the buff's, the debuff's and the Ability's colours at once
 ## (ColourTuner.ROLE_PRESETS), each rebuilding the screen behind the mask as a pick does.
 func _chip_role_rows(col: VBoxContainer, width: float) -> void:
-	var looks := [
-		["INTENT", "RIFTGATE_INTENT_COLOUR", "intent_colour", Settings.INTENT_COLOURS, Settings.INTENT_COLOUR_LABELS],
-		["DEATH", "RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS, Settings.DEATH_FILL_LABELS],
-	]
-	for l in looks:
-		var line := _chip_line(str(l[0]))
-		var now := Settings.look(str(l[1]), str(l[2]), l[3])
-		for id in l[3]:
-			var b := _chip_button(str((l[4] as Dictionary).get(id, str(id).to_upper())), now == str(id))
-			b.pressed.connect(func() -> void:
-				if Settings.look(str(l[1]), str(l[2]), l[3]) != str(id):
-					_recolour(func() -> void: Settings.set_display(str(l[2]), str(id))))
-			line.add_child(b)
-		col.add_child(line)
+	var intents := _chip_line("INTENT")
+	var swatches := ColourTuner.intent_swatches()
+	for id in swatches.keys():
+		var swatch := {"ROLE_INTENT": swatches[id]}
+		var b := _chip_button(str(ColourTuner.INTENT_SWATCH_LABELS[id]), ColourTuner.laid(swatch))
+		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(swatch)))
+		intents.add_child(b)
+	col.add_child(intents)
+	var death := _chip_line("DEATH")
+	var fill := Settings.look("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
+	for id in Settings.DEATH_FILLS:
+		var b := _chip_button(str(Settings.DEATH_FILL_LABELS.get(id, str(id).to_upper())), fill == str(id))
+		b.pressed.connect(func() -> void:
+			if Settings.look("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS) != str(id):
+				_recolour(func() -> void: Settings.set_display("death_fill", str(id))))
+		death.add_child(b)
+	col.add_child(death)
 	var presets := _chip_line("PRESET")
 	for id in ColourTuner.ROLE_PRESETS.keys():
 		var picks: Dictionary = ColourTuner.ROLE_PRESETS[id]
@@ -637,7 +640,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("INTENT: its own near-white with the enemy's violet lines, or the Ability's colour on its plates, its words and its lines. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the four colours below, Death's aside: E the game's, D as picked on 4 December, G E with D's Ability.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: white, the near-white, a pale cyan, the enemy's violet or Death's red. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)
