@@ -2120,7 +2120,7 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating over its picture's top right, bare chevrons with no box, a
+  and every pack's threat rating centred over its picture's top-right corner at every zoom, bare chevrons with no box, a
   chevron pointing down a machine it is intended for, stacked as a rank's are, an elite's one
   larger chevron of its own with a gem in its notch, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the

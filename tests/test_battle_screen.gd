@@ -653,6 +653,20 @@ func _open_line(b: Battle, ours: Array) -> Array:
 	return []
 
 
+func test_a_packs_chevrons_hold_its_pictures_corner_at_every_zoom() -> void:
+	var s := _screen()
+	var sq: Unit = s.battle.field.packs()[0]
+	var tex := BattleMapView.foe_picture(sq)
+	for z in [1.0, 0.5, 2.0]:
+		s._map.zoom = z
+		var d: Rect2 = s._map._drawing_rect(sq, tex)
+		var corner: Vector2 = s._map.to_screen(Vector2(d.end.x, d.position.y))
+		var pips := Hud.threat_pips(null, s._map.pips_corner(sq, tex), sq.squad, BattleMapView.PIP_R, Color.BLACK, sq.is_elite())
+		assert_true(absf(pips.get_center().x - corner.x) < 0.01, "centred on the picture's top right at zoom %s" % z)
+		assert_true(pips.end.y < corner.y, "and over it")
+	s.free()
+
+
 func test_a_pack_tapped_with_nothing_in_hand_shows_its_fight() -> void:
 	var s := _screen()
 	var sq: Unit = s.battle.field.packs()[0]

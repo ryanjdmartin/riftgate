@@ -3147,10 +3147,14 @@ const PIP_R := 7.0          # a chevron's half width on the screen (the chip's p
 const PIP_LIFT := 3.0       # the chevrons' gap over the drawing
 const TAG_PIP_R := 5.0      # the chevrons on an off-screen pack's tag
 
-## Where a pack's chevrons hang from, on the screen: the top right of its drawing, PIP_LIFT over it.
+## Where a pack's chevrons hang from, on the screen (the lower right of their rect, Hud.threat_pips):
+## centred on the top right of its drawing, PIP_LIFT over it, so they hold that corner at every zoom
+## while the picture under them grows and shrinks (Ryan, 5 December: with their right edge on the
+## corner they crept over the picture as the map zoomed out).
 func pips_corner(u: Unit, tex: Texture2D) -> Vector2:
 	var d := _drawing_rect(u, tex)
-	return to_screen(Vector2(d.end.x, d.position.y)) + Vector2(0.0, -PIP_LIFT)
+	var half := Hud.threat_pips(null, Vector2.ZERO, u.squad, PIP_R, ENEMY_EDGE, u.is_elite()).size.x * 0.5
+	return to_screen(Vector2(d.end.x, d.position.y)) + Vector2(half, -PIP_LIFT)
 
 
 ## The part of a foe's picture that is drawn, in the map's space: its frame (sprite_size), its feet
