@@ -37,54 +37,19 @@ const SLOTS := [
 	["ROLE_BUFF", "CHIP ROLES", PALETTE, "ROLE_BUFF", "A buff: its chip, its mark on the die and its term in text"],
 	["ROLE_DEBUFF", "CHIP ROLES", PALETTE, "ROLE_DEBUFF", "A debuff: its chip, what lays it (a keyword, an intent's rider) and its term"],
 	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its hexagon's edge and glyph, its mark and its term"],
-	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent: its plate, its lines, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt); the INTENT row lays it"],
+	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent: its plate, its lines, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt)"],
 	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats"],
 	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, under DEATH SOLID, inside its black border"],
 ]
 
 ## The COLOURS page's sets for the chip roles, each laying the buff's, the debuff's and the
-## Ability's colours at once; the intent has its row (intent_swatches) and Death its own swatches.
+## Ability's colours at once; Death has its own swatches.
 ## E is the game's (Palette's ROLE_ colours, whose note has his words for each), off Ryan's pick of D
 ## (4 December: "D works the best by far"); D is his pick as it was, beside it.
 const ROLE_PRESETS := {
 	"d": {"ROLE_BUFF": "5cff6a", "ROLE_DEBUFF": "e040ff", "ROLE_ABILITY": "5cd8ff"},
-	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "ff40c0", "ROLE_ABILITY": "6b7b93"},
+	"e": {"ROLE_BUFF": "30ff50", "ROLE_DEBUFF": "ff2000", "ROLE_ABILITY": "6b7b93"},
 }
-
-## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words and
-## its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
-## regardless of what we do"), with the debuff and heat beside it, so one swatch undoes another, and
-## never moving the map's violets, which were picked there ("we should definitely not be setting the
-## map intent colours to anything we're changing here. The colour was chosen there, precisely"). The
-## violet is the map's deep violet brightened ("Try Intents violet a bit brighter", off "I'd like to
-## see that darker one from the skirmish, actually, as our intent here"), and his red has heat at
-## either of two oranges ("I'd like to see intent red at the current ff2000, with both heat ff5000
-## and ff6000 as options"). The DEBUFF row keeps the violet intent and gives the debuff and heat the
-## red and the orange, each way round ("Debuffs to ff2000 heat ff6000 / Debuffs ff6000 heat
-## ff2000"). docs/measurements.md, 5 December.
-const BRIGHT_VIOLET := "7f3ae6"
-const RED_INTENT := "ff2000"
-const RED_HEATS := {"red50": "ff5000", "red60": "ff6000"}
-const INTENT_SWATCH_LABELS := {"violet": "VIOLET", "red50": "RED 50", "red60": "RED 60"}
-const DEBUFF_HEATS := {"debuff20": ["ff2000", "ff6000"], "debuff60": ["ff6000", "ff2000"]}
-const DEBUFF_SWATCH_LABELS := {"debuff20": "20 / 60", "debuff60": "60 / 20"}
-
-static func intent_swatches() -> Dictionary:
-	var base := defaults()
-	var debuff := (base["ROLE_DEBUFF"] as Color).to_html(false)
-	var out := {"violet": {"ROLE_INTENT": BRIGHT_VIOLET, "ROLE_DEBUFF": debuff, "HEAT": (base["HEAT"] as Color).to_html(false)}}
-	for id in RED_HEATS:
-		out[id] = {"ROLE_INTENT": RED_INTENT, "ROLE_DEBUFF": debuff, "HEAT": RED_HEATS[id]}
-	return out
-
-
-## The DEBUFF row: the bright violet intent, the debuff and heat a red and an orange.
-static func debuff_swatches() -> Dictionary:
-	var out := {}
-	for id in DEBUFF_HEATS:
-		out[id] = {"ROLE_INTENT": BRIGHT_VIOLET, "ROLE_DEBUFF": DEBUFF_HEATS[id][0], "HEAT": DEBUFF_HEATS[id][1]}
-	return out
-
 
 static var _defaults := {}    # key -> Color, as the scripts declare them
 static var _picks := {}       # key -> Color, the tuner's settings

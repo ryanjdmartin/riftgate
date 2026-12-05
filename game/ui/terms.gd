@@ -13,8 +13,7 @@ extends RefCounted
 ##   debuff   a debuff, and what lays one (a keyword, a Sprite's rider)
 ##   ability  a unit's own rule: an Ability chip's status, a Sprite's own way of fighting (Drain)
 ##   intent   a Sprite's move: its words (All, Countdown) and what moves it (Lure, Disrupt)
-##   heat     heat's red-orange: the overheat (Ryan, 2 December: "use said red for heat and
-##            heat-related things")
+##   heat     heat's orange: the overheat (Ryan, 5 December: "Debuffs to ff2000 heat ff6000")
 ##   shield   the shield's blue: a price paid in shield
 ##   hull     the hull's colour: a price paid in hull
 ##   plain    ink: a shape, a reach, a rule, a keyword that lays nothing (Chain, Dispel, Cleanse)

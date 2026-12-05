@@ -3613,8 +3613,7 @@ func test_a_chip_wears_its_role_s_colour() -> void:
 
 
 ## A Sprite's intent wears one colour on its plate, its words and its lines (Ryan, 5 December: "Intent
-## chips and lines need to be the same colour, regardless of what we do"), whichever the COLOURS page's
-## INTENT row lays (ColourTuner.intent_swatches).
+## chips and lines need to be the same colour, regardless of what we do"), whatever ROLE_INTENT is picked.
 func test_an_intents_plate_words_and_lines_wear_one_colour() -> void:
 	var s := _screen()
 	s.show_all_arrows = true
@@ -3625,20 +3624,19 @@ func test_an_intents_plate_words_and_lines_wear_one_colour() -> void:
 	assert_eq(s._intent_chip(s.sk.front[0])[2], Palette.ROLE_INTENT, "the field's plate in it")
 	assert_eq(UnitView.role_colour("intent", Palette.INK), Palette.ROLE_INTENT, "a plate's role the same")
 	assert_eq(Terms.colour("countdown"), Palette.ROLE_INTENT, "and its words")
-	var violet: Dictionary = ColourTuner.intent_swatches()["violet"]
-	var hue := Color(str(violet["ROLE_INTENT"]))
-	ColourTuner.lay(violet, false)
+	var hue := Color("ffffff")
+	ColourTuner.set_colour("ROLE_INTENT", hue, false)
 	s._refresh_arrows()
 	var lines: Array = s._arrows.arrows.duplicate()
 	var chip := s._intent_chip(s.sk.front[0])
 	var word := Terms.colour("lure")
 	ColourTuner.reset_all(false)
-	assert_eq(chip[2], hue, "a swatch laid, the plate takes it")
+	assert_eq(chip[2], hue, "a pick laid, the plate takes it")
 	assert_eq(word, hue, "the words")
 	assert_false(lines.is_empty(), "the lines still show")
 	for a in lines:
 		assert_eq(a[2], hue, "and every line from a foe")
-	assert_eq(Palette.ROLE_INTENT, ColourTuner.defaults()["ROLE_INTENT"], "reset, the white again")
+	assert_eq(Palette.ROLE_INTENT, Color("7f3ae6"), "reset, the bright violet again")
 	s.free()
 
 

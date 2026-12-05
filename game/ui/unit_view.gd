@@ -1045,8 +1045,8 @@ static func _draw_hex(ci: CanvasItem, pts: PackedVector2Array, edge: Color) -> v
 
 ## What a chip is for, its colour's role: "intent" (a Sprite's plate), "death" (the skull: a Frame
 ## the round wrecks, a Sprite it defeats; Ryan, 4 December: "So that just leaves Death"), "heat" (the
-## overheat, with the burn it forecasts, which keeps heat's red: Ryan, 2 December, "use said red for
-## heat and heat-related things"), "ability", "buff", "debuff", or "" (a store, the reboot, a Sprite's
+## overheat, with the burn it forecasts, in heat's orange: Ryan, 5 December, "Debuffs to ff2000 heat
+## ff6000"), "ability", "buff", "debuff", or "" (a store, the reboot, a Sprite's
 ## swallow: its own colour).
 static func chip_role(ch: Array) -> String:
 	if _is_intent(ch):

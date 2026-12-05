@@ -1,5 +1,5 @@
 // A blow on a machine's hull (the to-do's hit reaction, on Ryan's go of 3 November: the struck
-// side flashes for a beat in heat's red-orange, never white): laid over every
+// side flashes for a beat in heat's colour, never white): laid over every
 // surface of the model as its overlay for a beat, in heat's colour, mixed over the hull rather
 // than added so it holds its colour on a white hull as on a black one, strongest on the faces
 // toward the side the blow came from (MechView3D.hit).
