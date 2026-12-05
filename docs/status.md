@@ -41,8 +41,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   here; read the godot-website repository's article sources on GitHub). The next check is due 5
   December; date this line again after each.
-- Tests: 1757 tests, 420,935 checks, green on 4.8-beta4 (4 December, main with the commander's
-  powers, the map notes of the day and the spiders' radial legs in). Read the checks' count, never
+- Tests: 1759 tests, 422,105 checks, green on 4.8-beta4 (5 December, the Whip Scorpion's turn on
+  the spot stepping at its stride's pace). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -176,7 +176,12 @@ play line in the to-do's Ryan list.
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), a run at three
   quarters of its cadence (the bible's walker row). The spiders' legs are radial since 4 December,
   on his question of that day: each knee folds along its own leg's line and the root turns the
-  whole leg about up (lowforge's `_radial`). The steps and the legs of 4 December wait on his read.
+  whole leg about up (lowforge's `_radial`). His read of 5 December passed the walks and the legs
+  ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
+  jump into place"): a foot its limb cannot keep now steps at its stride's own pace and stands
+  where it lands, and a plan reads a foot's landing and lift to an eighth of a sample
+  (`MechRig.PLANT_REFINE`). His notes on the Macaque, the Polar Bear, the Cassowary, the Baboon
+  and the Nemesis of that day are the to-do's walker line.
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A
@@ -280,9 +285,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 408 (4
-  December, from main at `5278d17`, the page with it) is the last publish; the service warned that
-  people outside the organization cannot open it, for a shape it cannot review and no publish of
-  that day touched (`hangar/models/shapes/burn_twin_barrel_round.model.json`). A publish names the
+  December, from main at `5278d17`, the page with it) is the last publish. Outside viewers do not
+  matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
+  outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page
   has not moved, the live page's saved file from the read, copied byte for byte. The service wants
   the page read whole before it goes (a plain read of the url, then every line of its saved copy:

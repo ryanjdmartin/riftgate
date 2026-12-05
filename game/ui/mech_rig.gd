@@ -201,6 +201,7 @@ const PLANT_TOUCH := 0.01     # a foot its gait has this share of its rise over 
 const PLANT_DROP := 0.04      # seconds a foot put down over the floor (a gait changing under it) takes to come down onto it
 const PLANT_MISS := 0.01      # a share of the machine's size: a planted foot its limb leaves further than this from where it stands steps (_planting)
 const PLANT_REACH := 0.98     # the share of a limb's full reach the planting ever asks of it (_reach_in): never quite straight, where its joints turn fastest
+const PLANT_REFINE := 8       # the steps a plan reads the sample a foot lands or lifts in at (_square_plan): a turn on the spot's slow stride took several frames over one
 # A run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when
 # going straight"): a gait that flies between its steps and names no gait to start in (_runs) never steps
 # slower than RUN_CADENCE of its cadence at full speed, played slower its flight hanging as a hop, and
@@ -361,6 +362,7 @@ var _square_starts: Dictionary = {} # the same keys -> the phase of its cycle a 
 var _square_flies: Dictionary = {} # the same keys -> whether some phase of its cycle has no foot down (a run's flight: _runs)
 var _speed_was := 0.0              # the speed the last frame was driven at (drive: a run's stride shortens only as it falls)
 var _stride_k := 1.0               # the share of its stride a run's travel carries (drive), 1 for any other gait: how high its swing lifts
+var _cycle_rate := 0.0             # the rate its stride goes at, in model units a second (drive): the travel and a step round on the spot
 var _plants: Dictionary = {}       # planting as it walks (_planting): {"key": the plan's, "limbs": [{"corr", "lock", "drop", "short", "step", "off", "from", "to", "from_at", "lift"} a limb], "rot"}
 var _unsquare: Dictionary = {}     # joint -> [degrees, slide] the squaring had it at as a move cut it short, giving way over SQUARE_CUT
 var _unsquare_t := -1.0            # seconds into that, negative when not
@@ -793,6 +795,7 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 	_speed = 0.0
 	_speed_was = 0.0
 	_stride_k = 1.0
+	_cycle_rate = 0.0
 	_blend = 0.0
 	_accel = 0.0
 	_bank = 0.0
@@ -3081,6 +3084,7 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 		target = minf(1.0, cycle / least) if speed < was else maxf(_blend, minf(1.0, cycle / least))
 		cycle = maxf(cycle, least)
 	_stride_k = target if run else 1.0
+	_cycle_rate = cycle
 	var rate := MOVE_BLEND_IN if target > 0.0 else MOVE_BLEND_OUT
 	var showing := _blend > 0.0   # some of the gait in as the frame begins (a run's comes down to a stop with its speed, to nothing as it stops)
 	if plants and _blend < 0.05 and target > 0.0 and was <= 0.5 and _square.is_empty() and _start_gait.is_empty() and not dead and not _square_plan("main").is_empty():
@@ -3324,25 +3328,8 @@ func _square_plan(key: String) -> Array:
 				(p["joints"] as Array).append(jn)
 		p.erase("above")
 	var stride := maxf(1.0, float(g.get("stride", 40.0)))
-	var hold: Dictionary = gait.get("hold", {})
-	var bh: Array = gait.get("body_hold", [])
 	for i in range(SQUARE_SAMPLES if not plan.is_empty() else 0):
-		_gait_rot = {}
-		_gait_slide = {}
-		_blend = 1.0
-		_dist = stride * float(i) / SQUARE_SAMPLES
-		var cyc := [Vector3.ZERO, Vector3.ZERO]
-		_add_cycles(g, curves, 1.0, 0.0, cyc)
-		for name in hold.keys():
-			if joints.has(name):
-				var h: Array = hold[name]
-				_gait_rot[name] = (_gait_rot.get(name, Vector3.ZERO) as Vector3) + Vector3(float(h[0]), float(h[1]), float(h[2]))
-		if bh.size() >= 6:
-			cyc[0] += Vector3(float(bh[0]), float(bh[1]), float(bh[2]))
-			cyc[1] += Vector3(float(bh[4]), float(bh[3]), float(bh[5]))
-		_body_move_slide = cyc[0]
-		_body_move_rot = cyc[1]
-		_pose()
+		_plan_pose(g, curves, stride, float(i) / SQUARE_SAMPLES)
 		for p in plan:
 			var y := _sole_low(p["sole"])
 			if (p["ys"] as Array).is_empty() or y > (p["ys"] as Array).max():
@@ -3377,7 +3364,44 @@ func _square_plan(key: String) -> Array:
 		for i in range(ys.size()):
 			downs.append(float(ys[i]) - lo <= PLANT_TOUCH * rise and float(ys[(i + 1) % ys.size()]) - lo <= PLANT_TOUCH * rise)
 		p["downs"] = downs
+		p["lo"] = lo
+		p["land"] = {}
+		p["lift"] = {}
 		p.erase("ys")
+	# Where in the sample it lands in, or lifts in, a foot stands (_cycle_down), read over PLANT_REFINE steps of
+	# it: a turn on the spot's slow stride took several frames over the sample it landed in, sweeping it back
+	# along the floor the while.
+	var need := {}   # a sample -> the limbs that land or lift in it
+	for p in plan:
+		var dn: Array = p["downs"]
+		var n := dn.size()
+		for i in range(n):
+			if not dn[i] and (dn[(i + 1) % n] or dn[(i + n - 1) % n]):
+				if not need.has(i):
+					need[i] = []
+				(need[i] as Array).append(p)
+	for i in need.keys():
+		var ps: Array = need[i]
+		var hs: Array = ps.map(func(_p) -> Array: return [0.0])
+		for s in range(1, PLANT_REFINE):
+			_plan_pose(g, curves, stride, (float(i) + float(s) / PLANT_REFINE) / SQUARE_SAMPLES)
+			for k in range(ps.size()):
+				(hs[k] as Array).append(_sole_low(ps[k]["sole"]) - float(ps[k]["lo"]))
+		for k in range(ps.size()):
+			var p: Dictionary = ps[k]
+			var h: Array = hs[k]
+			var touch := PLANT_TOUCH * float(p["rise"])
+			var dn: Array = p["downs"]
+			if dn[(int(i) + 1) % dn.size()]:
+				var f := PLANT_REFINE   # down from here to the sample's end
+				while f > 1 and float(h[f - 1]) <= touch:
+					f -= 1
+				p["land"][i] = float(f) / PLANT_REFINE
+			else:
+				var f := 0   # down from the sample's start to here
+				while f < PLANT_REFINE - 1 and float(h[f + 1]) <= touch:
+					f += 1
+				p["lift"][i] = float(f) / PLANT_REFINE
 	# Whether it flies between its steps: a phase with no foot down (_runs).
 	var flies := false
 	for i in range(SQUARE_SAMPLES if not plan.is_empty() else 0):
@@ -3743,24 +3767,28 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			st["from_at"] = spin * ((st["from_at"] as Vector3) - way)   # carried with the ground
 		if not st.has("corr"):
 			st["corr"] = inv.basis * ((was[i] as Vector3) - now)   # in the body's own axes, so it turns with it
-		var downs: Array = p["downs"]
 		var want: Vector3   # where its sole goes
-		if downs[mini(int(phase * downs.size()), downs.size() - 1)]:
+		if _cycle_down(p, phase):
 			if st.has("short"):
 				# Its limb could not keep it where it stood: it steps from where it got to, held in the
 				# body's own axes so that it never trails behind a hip still turning, to where its gait has
-				# it as the step goes, lifting as a step squaring up lifts (_square_up).
+				# it as the step goes, over its swing at the rate its stride goes now (a turn on the spot's
+				# slow one too: at full speed's, the Whip Scorpion's hind feet flicked round in a sixth of a
+				# second as the rest stepped at a third of its pace), lifted on _square_up's arc as high as
+				# its gait lifts it at the most and as a squaring's step lifts at the least.
 				var from: Vector3 = was[i]
 				var far := Vector2(now.x - from.x, now.z - from.z).length()
 				var rise := float(p["rise"])
-				st["step"] = {"off": inv.basis * (from - now), "t": 0.0, "dur": clampf(float(p["swing"]) * stride / maxf(1.0, top_speed), SQUARE_STEP_MIN, SQUARE_STEP_MAX),
-					"top": clampf(SQUARE_REACH * far, SQUARE_LIFT_MIN * rise, SQUARE_LIFT * rise)}
+				st["step"] = {"off": inv.basis * (from - now), "t": 0.0, "dur": clampf(float(p["swing"]) * stride / maxf(1.0, _cycle_rate), SQUARE_STEP_MIN, SQUARE_STEP_MAX),
+					"top": clampf(SQUARE_REACH * far, SQUARE_LIFT_MIN * rise, rise)}
 				for k in ["short", "lock", "drop"]:
 					st.erase(k)
 			if st.has("step"):
 				var sp: Dictionary = st["step"]
 				sp["t"] = float(sp["t"]) + delta
-				if float(sp["t"]) >= float(sp["dur"]):
+				# Down where its gait has it (the arc's SQUARE_LAND), it stands: the arc's last share holds its
+				# foot where the gait has it, which a turn carries round with the body, so it skidded as it landed.
+				if float(sp["t"]) >= float(sp["dur"]) * SQUARE_LAND:
 					st["lock"] = now
 					st["drop"] = 0.0
 					st.erase("step")
@@ -3854,6 +3882,28 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["short"] = true
 
 
+## The gait alone at `at` (0 to 1) of its cycle, posed (_square_plan's samples): its tracks and body, its holds.
+func _plan_pose(g: Dictionary, curves: Dictionary, stride: float, at: float) -> void:
+	_gait_rot = {}
+	_gait_slide = {}
+	_blend = 1.0
+	_dist = stride * at
+	var cyc := [Vector3.ZERO, Vector3.ZERO]
+	_add_cycles(g, curves, 1.0, 0.0, cyc)
+	var hold: Dictionary = gait.get("hold", {})
+	for name in hold.keys():
+		if joints.has(name):
+			var h: Array = hold[name]
+			_gait_rot[name] = (_gait_rot.get(name, Vector3.ZERO) as Vector3) + Vector3(float(h[0]), float(h[1]), float(h[2]))
+	var bh: Array = gait.get("body_hold", [])
+	if bh.size() >= 6:
+		cyc[0] += Vector3(float(bh[0]), float(bh[1]), float(bh[2]))
+		cyc[1] += Vector3(float(bh[4]), float(bh[3]), float(bh[5]))
+	_body_move_slide = cyc[0]
+	_body_move_rot = cyc[1]
+	_pose()
+
+
 ## The gait a plan's key names (_square_plan): the machine's own ("main"), the one it starts and stops in
 ## ("start"), or the stride it changes from that into its own in ("handoff").
 func _gait_of(key: String) -> Dictionary:
@@ -3871,15 +3921,29 @@ func _cycle_height(p: Dictionary, phase: float) -> float:
 	return lerpf(float(hs[i]), float(hs[(i + 1) % hs.size()]), x - float(i))
 
 
+## Whether its gait has a planted limb's foot down at `phase` (0 to 1) of its cycle: its plan's downs, and
+## where in the sample it lands or lifts in it stands (_square_plan).
+func _cycle_down(p: Dictionary, phase: float) -> bool:
+	var downs: Array = p["downs"]
+	var n := downs.size()
+	var x := fposmod(phase, 1.0) * n
+	var i := mini(int(x), n - 1)
+	if downs[i]:
+		return true
+	if (p["land"] as Dictionary).has(i):
+		return x - float(i) >= float(p["land"][i])
+	return (p["lift"] as Dictionary).has(i) and x - float(i) < float(p["lift"][i])
+
+
 ## The phase of its gait's cycle at which a planted limb's foot next comes down as it walks (its plan's
-## downs) after `phase` (0 to 1); `phase` itself where it never does.
+## downs, where in the sample it lands in) after `phase` (0 to 1); `phase` itself where it never does.
 func _cycle_lands(p: Dictionary, phase: float) -> float:
 	var downs: Array = p["downs"]
 	var n := downs.size()
 	var i := mini(int(fposmod(phase, 1.0) * n), n - 1)
 	for step in range(1, n + 1):
 		if downs[(i + step) % n] and not downs[(i + step - 1) % n]:
-			return fposmod(float(i + step) / n, 1.0)
+			return fposmod((float(i + step - 1) + float((p["land"] as Dictionary).get((i + step - 1) % n, 1.0))) / n, 1.0)
 	return fposmod(phase, 1.0)
 
 
