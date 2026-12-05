@@ -17,7 +17,8 @@ extends RefCounted
 ##
 ## The numbers per machine live in its rig sidecar's `move` (written by lowforge's b.move):
 ## `accel`, the seconds it takes from rest to full speed, and `decel`, from full speed to rest
-## (Ryan, 5 December, of the Macaque: "it would be better if it had a longer deceleration"),
+## (the Macaque's, so its landing, played by its last stretch of travel, takes its time: Ryan, 5
+## December, "it wasn't the deceleration for the macaque so much as the speed of the landing"),
 ## the accel's where it has none. A machine without them takes the default below.
 
 const CUT := 0.42            # each corner's arc starts this share of the way along its legs (at most half)

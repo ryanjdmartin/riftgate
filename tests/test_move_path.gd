@@ -45,9 +45,10 @@ func test_the_speed_starts_and_ends_at_rest_and_never_jumps() -> void:
 
 
 func test_a_machine_may_brake_over_a_time_of_its_own() -> void:
-	# Ryan, 5 December, of the Macaque: "it would be better if it had a longer deceleration". A move's
-	# braking takes the machine's own seconds from full speed to rest (its sidecar's decel), the
-	# acceleration's where it has none.
+	# A move's braking takes the machine's own seconds from full speed to rest (its sidecar's decel),
+	# the acceleration's where it has none: the Macaque's, so its landing, played by its last stretch
+	# of travel, takes its time (Ryan, 5 December: "it wasn't the deceleration for the macaque so much
+	# as the speed of the landing").
 	var centres := _route([90, 90, 90, 90, 90, 90])   # long enough to reach full speed and come down from it
 	var even := MovePath.build(centres, 120.0, 0.6)
 	var long := MovePath.build(centres, 120.0, 0.6, true, 1.2)

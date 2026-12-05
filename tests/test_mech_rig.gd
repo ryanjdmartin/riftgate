@@ -1267,11 +1267,12 @@ func test_a_walker_sets_off_from_where_its_feet_stand() -> void:
 
 
 func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
-	# Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going straight". A gait that
-	# flies between its steps never steps slower than RUN_CADENCE of its cadence at full speed, its stride
-	# shortening with the speed below that, so a move from rest to rest plays no flight slowed to a hop.
-	# Played by its travel alone, it crouched over its first step and sprang from it, and stopping it hung
-	# in the air with its feet up and floated down onto them.
+	# Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going straight"; 5 December:
+	# "Cassowary still hops". A gait that flies between its steps never steps slower than it does at full
+	# speed, its stride shortening with the speed instead, so a move from rest to rest plays no flight
+	# slowed to a hop. Played by its travel alone, it crouched over its first step and sprang from it, and
+	# stopping it hung in the air with its feet up and floated down onto them; held at three quarters of
+	# its cadence, each flight still hung a third longer than it does at full speed.
 	var runs := 0
 	for id in MACHINES:
 		var pair := _rig_for(id, 2)
@@ -1283,7 +1284,7 @@ func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
 		runs += 1
 		rig.top_speed = 80.0
 		var stride := float(rig.gait["stride"])
-		var least := MechRig.RUN_CADENCE * rig.top_speed
+		var least := rig.top_speed
 		var plan: Array = rig._square_plan("main")
 		_drive(rig, 0.0, 1.0)
 		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
@@ -1327,6 +1328,57 @@ func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
 			fell = maxf(fell, held - rig._blend)
 			held = maxf(held, rig._blend)
 		assert_true(fell < 0.001, "%s: setting off from a step round shortens nothing (fell %.3f)" % [id, fell])
+		model.free()
+	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
+
+
+func test_a_run_through_its_corners_is_off_its_feet_no_longer_than_its_flight_and_a_quick_step() -> void:
+	# Ryan, 5 December: "Cassowary still hops". A run's only foot down that its limb cannot keep through a
+	# corner, its other in its flight, steps quick and low (SQUARE_STEP_MIN, SQUARE_LIFT_MIN), so through
+	# its corners at full speed it is off its feet no longer than its own flight and that step together.
+	# At its swing's pace and height it was still up as its gait lifted the other: off its feet half a
+	# second at a time.
+	var runs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty() or not rig._runs():
+			model.free()
+			continue
+		runs += 1
+		rig.top_speed = 135.0
+		var plan: Array = rig._square_plan("main")
+		# Its longest flight at full speed, in frames: the most samples of its stride in a row with every foot up.
+		var n: int = (plan[0]["downs"] as Array).size()
+		var longest := 0
+		for start in range(n):
+			var k := 0
+			while k < n and plan.all(func(p: Dictionary) -> bool: return not p["downs"][(start + k) % n]):
+				k += 1
+			longest = maxi(longest, k)
+		var most := float(longest) / n * float(rig.gait["stride"]) / rig.top_speed * 60.0 + MechRig.SQUARE_STEP_MIN * MechRig.SQUARE_LAND * 60.0
+		_drive(rig, 0.0, 1.0)
+		_drive(rig, rig.top_speed, 1.0)
+		var off := 0   # frames in a row with no foot down
+		var worst := 0
+		var steps := 0
+		for f in range(432):   # six corners, 60 degrees each over 0.4 seconds, each a second and a fifth apart, left and right in turn
+			var u := fposmod(f / 60.0, 1.2) / 0.4
+			var turn := (4.0 if int(f / 72.0) % 2 == 0 else -4.0) * sin(PI * u) if u < 1.0 else 0.0
+			var was: Array = rig._plants["limbs"].map(func(st: Dictionary) -> bool: return st.has("step"))
+			rig.drive(rig.top_speed, 0.0, turn, 1.0 / 60.0)
+			var down := 0
+			for i in range(plan.size()):
+				var st: Dictionary = rig._plants["limbs"][i]
+				if st.has("lock") and not st.has("step"):
+					down += 1
+				if st.has("step") and not was[i]:
+					steps += 1
+			off = 0 if down > 0 else off + 1
+			worst = maxi(worst, off)
+		assert_true(steps >= 2, "%s: its limbs cannot keep every foot through the corners, and it steps them (%d)" % [id, steps])
+		assert_true(worst <= ceili(most) + 1, "%s: off its feet no longer than its flight and a quick step (%d frames in a row, at most %.1f)" % [id, worst, most])
 		model.free()
 	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
 
@@ -1525,9 +1577,9 @@ func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_
 class _Stood extends MechRig:
 	var stood := {}
 
-	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Array = []) -> Vector3:
+	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Array = [], base := 0.0) -> Vector3:
 		stood[trio[2]] = _in_model(joints[trio[2]]).basis
-		return super(trio, target, side, near, sole)
+		return super(trio, target, side, near, sole, base)
 
 
 func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
@@ -1579,6 +1631,48 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 				assert_true(float(swung[en]) <= MechRig.SQUARE_SWAY / 60.0 + 0.001, "%s %s, %s: its root turn swings, never thrown (%.1f degrees in a frame)" % [id, en, turn[0], swung[en]])
 		model.free()
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
+
+
+func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_own_roll() -> void:
+	# Ryan, 5 December: "weird unnatural looking things with their ankles and knees". An upright leg's
+	# hip rolls to keep its foot in the plane its leg folds in as the machine turns over it, and its ankle
+	# rolls the foot back flat by as much, so the roll its walk has of its own (the Nemesis's swagger) and
+	# the turn's together never pass SQUARE_ROLL, beyond where its walk alone has it: the turn's alone held
+	# to it, the Nemesis's hip had rolled 16 degrees in its corners and its ankle bent 19 across.
+	var rolled := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		var plan: Array = rig._square_plan("main")
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		rig.top_speed = 80.0
+		var own := 0.0   # the most its walk rolls a hip of its own
+		for turn in [["spot", 0.0, 1.2], ["corner", 80.0, 80.0 / (1.5 * float(rig.gait["stride"]))], ["tight", 80.0, 1.6], ["slow", 40.0, 2.0]]:
+			_drive(rig, 0.0, 1.0)
+			if turn[0] != "spot":
+				_drive(rig, float(turn[1]), 1.0)
+			for k in range(150):
+				rig.drive(float(turn[1]), 0.0, float(turn[2]), 1.0 / 60.0)
+				for i in range(plan.size()):
+					var p: Dictionary = plan[i]
+					var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+					if int(p["side"]) != 2 or not st.has("turn"):
+						continue
+					var jn = p["trio"][0]
+					var whole := ((rig._act_rot.get(jn, Vector3.ZERO) as Vector3) + (rig._gait_rot.get(jn, Vector3.ZERO) as Vector3) + (rig._form_rot.get(jn, Vector3.ZERO) as Vector3)).z
+					var base := whole - (st["turn"] as Vector3).z
+					own = maxf(own, absf(base))
+					# The turn swings to where it goes (SQUARE_SWAY), so it is past its most by no more than the
+					# walk's own roll moved in a frame.
+					assert_true(absf(whole) <= maxf(MechRig.SQUARE_ROLL, absf(base)) + 1.0,
+						"%s %s, %s: its hip rolls %.1f degrees with its walk's own %.1f, past its most" % [id, jn, turn[0], whole, base])
+		if own > 1.0:
+			rolled += 1
+		model.free()
+	assert_true(rolled >= 1, "a walk that rolls its hips of its own turns: the Nemesis's swagger (%d)" % rolled)
 
 
 func test_a_walker_plants_its_feet_and_only_the_nemesis_rolls() -> void:

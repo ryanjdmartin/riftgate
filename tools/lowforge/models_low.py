@@ -1554,7 +1554,10 @@ def polar_bear(b):
         for leg in ("fl", "fr", "hl", "hr")], sweep=30.0, lift=7.0, crouch=0.5, dip=1.6, nod=0.6)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"cryo_flinger": ("weapons_check", 3.9, 5.6)}   # its fixed weapon fires with a slice of its act: the rack run out and back (Ryan, 31 October: "go for ones that are cheapest to do first")
-    b.move(accel=1.6, heft=0.26)
+    # It crouches through a turn as low as its come-about does (Ryan, 5 December, of its "pivot and cornering
+    # slides": "we can try your fixes (1 and 2) and see"), its legs bent with the slack to keep its feet
+    # where they stand round a corner.
+    b.move(accel=1.6, heft=0.26, sink=4.5)
     # The seal (the form "sealed", held while the machine carries the status): the port guns
     # sink into the shell along their lines, past the ports' floors (and a gun fitted in a
     # forward port with them), then each port's iris plug rises out of its floor and closes it
@@ -7651,10 +7654,12 @@ def ammit(b):
     # was 109), each leg's stance reaching as far as its joints allow and the legs down half of
     # each step, the hands a smaller share (a limb's "duty"), so a hand's swing lasts longer
     # without its reach growing: a leg's swing is half as long again, a hand's two thirds again.
+    # Its legs' stance reaching that far, each foot comes straight down onto its mark (a limb's
+    # "glide" of 0), where its hands peel off and land going back with the ground as _plant's do.
     limbs = []
     for side in ("l", "r"):
         limbs.append({"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side],
-                      "phase": 0.0 if side == "l" else 0.5, "cycles": 2})
+                      "phase": 0.0 if side == "l" else 0.5, "cycles": 2, "glide": 0.0})
         limbs.append({"hip": "shoulder_low_" + side, "knee": "elbow_low_" + side, "ankle": "hand_low_" + side, "at": arms[side],
                       "phase": 0.25 if side == "r" else 0.75, "shift": -12.0, "cycles": 3, "duty": 0.45})
     tracks, body, stride = _plant(limbs, sweep=75.0, duty=0.5, lift=9.0, crouch=0.5, dip=1.5, nod=0.9, n=120)
@@ -8580,8 +8585,14 @@ def _mq_landing(limbs):
     travel, the body coming up out of the lean; the left foot, the one carried ahead, reaches down and
     plants, and the body rides over it, sinking onto it; the right swings through, tucked, and plants
     beside it as the body rocks back and settles over both feet, the arms, the head and the wings
-    coming home."""
+    coming home. It is keyed by its time (_mq_stride's pace; Ryan, 5 December: "I think it wasn't the
+    deceleration for the macaque so much as the speed of the landing, actually"): it comes to rest at a
+    steady deceleration (MovePath), so its travel left goes as the square of its time left, and keys
+    spaced along the travel had bunched its start into its first few frames, the left foot down out of
+    the dash within the first sixth of its time."""
     L, D = MQ_LANDING, MQ_DASH
+    pace = lambda t: 1.0 - (1.0 - t) ** 2   # a share of its time to the share of its travel made by then
+    timed = lambda keys: [(round(pace(k[0]), 4),) + tuple(k[1:]) for k in _dense(keys, 90.0)]
     (lx, ly), (rx, ry) = limbs["l"]["at"][2][:2], limbs["r"]["at"][2][:2]
     zero = (0.0,) * 6
     body = [(0.0, D["body"]), (0.2, (0.0, -7.5, -3.0, 0.0, -18.0, 0.0)), (0.36, (0.0, -6.0, -5.5, 0.0, -12.0, 0.0)),
@@ -8590,17 +8601,17 @@ def _mq_landing(limbs):
                   (0.42, 1.0, "ground", (lx, ly + L))],
             "r": [(0.0, 0.68, "pose", [(0.0, D["r"]), (0.45, (15.0, 0.0, 0.0, -85.0, 35.0, 0.0)), (1.0, "ik")]), (0.68, 0.78, "toe", (rx, ry + L), 20.0, 0.0),
                   (0.78, 1.0, "ground", (rx, ry + L))]}
-    tracks, body_keys = _mq_stride(limbs, L, body, legs)
+    tracks, body_keys = _mq_stride(limbs, L, body, legs, pace=pace)
     for side in ("r", "l"):
         a = D["arm_" + side]
-        tracks["shoulder_" + side] = _dense([(0.0,) + tuple(a[:3]), (0.3,) + tuple(a[:3]), (0.88, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)], 60.0)
-        tracks["elbow_" + side] = _dense([(0.0, a[3]), (0.3, a[3]), (0.88, 0.0), (1.0, 0.0)], 60.0)
-    tracks["waist"] = _dense([(0.0,) + tuple(D["waist"]), (0.4, -4.0, 6.0, 0.0), (0.85, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)], 60.0)
-    tracks["head"] = _dense([(0.0,) + tuple(D["head"]), (0.3, 12.0, 0.0, 0.0), (0.8, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)], 60.0)
+        tracks["shoulder_" + side] = timed([(0.0,) + tuple(a[:3]), (0.3,) + tuple(a[:3]), (0.88, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)])
+        tracks["elbow_" + side] = timed([(0.0, a[3]), (0.3, a[3]), (0.88, 0.0), (1.0, 0.0)])
+    tracks["waist"] = timed([(0.0,) + tuple(D["waist"]), (0.4, -4.0, 6.0, 0.0), (0.85, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)])
+    tracks["head"] = timed([(0.0,) + tuple(D["head"]), (0.3, 12.0, 0.0, 0.0), (0.8, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)])
     for side, sgn in (("l", 1.0), ("r", -1.0)):
-        tracks["wing_" + side] = _dense([(0.0, sgn * 22.0), (0.2, sgn * 30.0), (0.7, 0.0), (1.0, 0.0)], 60.0)
-        tracks["vane_" + side] = _dense([(0.0, sgn * 18.0), (0.22, sgn * 26.0), (0.7, 0.0), (1.0, 0.0)], 60.0)
-    glow = _dense([(0.0, 10.0), (0.12, 14.0), (0.4, 2.0), (0.6, 0.0), (1.0, 0.0)], 60.0)
+        tracks["wing_" + side] = timed([(0.0, sgn * 22.0), (0.2, sgn * 30.0), (0.7, 0.0), (1.0, 0.0)])
+        tracks["vane_" + side] = timed([(0.0, sgn * 18.0), (0.22, sgn * 26.0), (0.7, 0.0), (1.0, 0.0)])
+    glow = timed([(0.0, 10.0), (0.12, 14.0), (0.4, 2.0), (0.6, 0.0), (1.0, 0.0)])
     return {"length": L, "tracks": tracks, "body": body_keys, "glow": glow}
 
 
@@ -8849,8 +8860,11 @@ def _macaque_motion(b, legs):
                                              (0.75, 0.0, 0.0, -0.3, 0.0, -0.5, -0.8), (1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)],
            glow={"parts": ["booster_floor", "booster_rim", "calf_booster_floor"], "k": 10.0}, rock=4.0,
            takeoff=_mq_takeoff(limbs), landing=_mq_landing(limbs), turn="walk")
-    # It comes off the dash over twice the time it takes to get up to it (Ryan, 5 December: "it would be
-    # better if it had a longer deceleration"), braking on its boosters with its wings thrown wide.
+    # It comes off the dash over twice the time it takes to get up to it, braking on its boosters with its
+    # wings thrown wide: its landing is played by its last MQ_LANDING of travel, so the slower it covers
+    # that the slower it lands (Ryan, 5 December: "it would be better if it had a longer deceleration",
+    # then "I think it wasn't the deceleration for the macaque so much as the speed of the landing,
+    # actually"; _mq_landing).
     b.move(slide=0.25, bank=8.0, accel=0.7, decel=1.4, heft=0.14)
     # Its death: it takes a knee (_mq_death), from whichever stance it holds as it is lost (each stance's
     # own death) or from its rest.
@@ -11813,12 +11827,22 @@ def _steps(limbs, frames):
     return tracks, body
 
 
+PLANT_GLIDE = 0.3   # the share of a foot's swing, at each end, over which _plant's foot goes back at its stance's speed
+                    # as it leaves the ground and as it meets it, unless its limb gives its own "glide" (Ryan, 5
+                    # December: "weird unnatural looking things with their ankles and knees")
+
+
 def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reach=0.96, n=40, airborne=None, smooth=0.0, stomp=False, carry=(0.12, 0.76)):
     """A walk worked out foot by foot (Ryan, 4 October, the third pass: legs too fast, the
     weight shift far too pronounced; stomp and plod, mechanical, MechWarrior or Star Wars, not
     Gundam or Evangelion). Each limb's foot stays planted on the ground through its stance,
     the leg sweeping back under the body at an even rate while the body travels over it, then
-    lifts straight up, carries forward and comes down hard. The body vaults over its legs as
+    lifts, carries forward and comes down hard; it peels off the ground still going back with
+    it and is drawn back onto its mark as it comes down, so it leaves and meets the ground at
+    the ground's own speed (Ryan, 5 December: "weird unnatural looking things with their
+    ankles and knees": lifted straight up and set straight down, it left and met the ground
+    standing still against the body, and its knee snapped from the stance's sweep to nothing
+    at each lift and back at each landing). The body vaults over its legs as
     a heavy walker does: it rides as high as its stance legs allow kept `reach` of straight,
     rising as a leg passes under its hip and settling as the feet spread (so the knees never
     fold into a crouch mid-stride), `crouch` units lower than that, and drops `dip` units more
@@ -11844,12 +11868,15 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
     its own share of its step down, its stance the body's travel through that share, so it
     still never slides (Ryan, 3 December: the Ammit's limbs moved far too fast; its hands are
     down a smaller share than its legs, so a hand's swing lasts longer without its reach
-    growing). `stomp` (Ryan, 6 October, the seventh notes: an AT-AT's weight, not a plod) lifts each foot briskly and holds it high, then slams it down
+    growing). A limb's "glide" (PLANT_GLIDE unless given) is the share of its swing, at each end,
+    over which its foot goes back with the ground; at 0 it lifts straight up and comes straight down
+    onto its mark, for a stance that already reaches as far as its joints allow (the Ammit's legs,
+    whose ankles a foot thrown past its mark would take past their limits). `stomp` (Ryan, 6 October, the seventh notes: an AT-AT's weight, not a plod) lifts each foot briskly and holds it high, then slams it down
     in the last fifth of its swing, and each landing drops the body hard and lets it shudder,
     a rebound and a settle; a limb's "nod" (1 unless given) signs and scales the body's pitch
     at its landing, so a fore foot can dip the nose and a hind one lift it. `carry` is the
-    share of the swing the foot's forward travel takes, (start, length): the foot lifts
-    straight up until `start` of its swing and sets straight down after start + length, and
+    share of the swing the foot's forward travel takes, (start, length): the foot peels up
+    until `start` of its swing and is drawn back down onto its mark after start + length, and
     crosses the sweep between, so a wider carry is a slower flick (the Funnel-web, 19
     October: its feet flicked forward). A radial limb (_radial) keeps its foot's x at rest,
     its yaw swinging the whole leg round after the foot through the stance and the swing
@@ -11874,6 +11901,17 @@ def _plant(limbs, sweep, duty=0.55, lift=8.0, crouch=0.0, dip=1.2, nod=0.0, reac
         s = (q - d) / (1.0 - d)
         u = min(1.0, max(0.0, (s - carry[0]) / carry[1]))
         y = y0 - sw * 0.5 + sw * u * u * (3.0 - 2.0 * u)
+        # Over the first and the last `g` of its swing it goes back at the stance's own speed as it
+        # leaves the ground and as it meets it, easing to a stop under the body as it peels off and
+        # thrown a little ahead to be drawn back onto its mark as it comes down.
+        g = float(l.get("glide", PLANT_GLIDE))
+        glide = g * sw * (1.0 - d) / d   # how far the stance's speed carries it over that share of its swing
+        if s < g:
+            v = s / g
+            y -= glide * v * (1.0 - v) ** 2
+        elif s > 1.0 - g:
+            v = (s - 1.0 + g) / g
+            y += glide * (1.0 - v) * math.sin(0.5 * math.pi * v)
         if stomp:
             if s < 0.25:
                 r = s / 0.25

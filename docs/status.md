@@ -39,10 +39,12 @@ and every command `README.md`. A stale line is replaced, never appended to.
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
-  here; read the godot-website repository's article sources on GitHub). The next check is due 5
-  December; date this line again after each.
-- Tests: 1761 tests, 422,693 checks, green on 4.8-beta4 (5 December, the Macaque's braking time
-  and a run's step round on the spot). Read the checks' count, never
+  here; read the godot-website repository's article sources on GitHub). Checked 5 December:
+  4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
+  naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
+  next check is due 19 December; date this line again after each.
+- Tests: 1763 tests, 435,000 checks, green on 4.8-beta4 (5 December, the walkers' knees and
+  ankles, the Cassowary's hops and the Polar Bear's crouch). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -173,8 +175,9 @@ play line in the to-do's Ryan list.
   death row; `tools/death_floor.gd` reads each); his read has passed every death built but the
   Macaque's, which waits with its rework, and the spiders', whose feet slide out along their legs'
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
-  plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), a run at three
-  quarters of its cadence (the bible's walker row). The spiders' legs are radial since 4 December,
+  plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
+  meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
+  at full speed (the bible's walker row). The spiders' legs are radial since 4 December,
   on his question of that day: each knee folds along its own leg's line and the root turns the
   whole leg about up (lowforge's `_radial`). His read of 5 December passed the walks and the legs
   ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
@@ -183,8 +186,13 @@ play line in the to-do's Ryan list.
   (`MechRig.PLANT_REFINE`). Of his other notes that day, a run turning on the spot steps round a
   foot at a time (the Cassowary's lope had flung its inner thigh up and hopped), the Macaque sets
   off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's, twice its acceleration's), the Baboon's and the Nemesis's wait on his read
-  of the version that cut their skims, and the Polar Bear's treatment on his pick (the to-do).
+  `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
+  the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
+  floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
+  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), the
+  Polar Bear crouches through a turn (a sidecar's `move.sink`), and the Macaque's landing is
+  spaced by its time; two engine fixes for the feet turning on the floor and the Nemesis's
+  straight knee in its corners wait on his go (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A
