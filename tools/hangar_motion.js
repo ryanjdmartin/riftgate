@@ -260,6 +260,9 @@ const TOPPLE = {steps: 6, touch: 0.005, hold: 0.01, beat: 15};   // MechRig.TOPP
 // cutting it short takes over, the most degrees a planted limb's root rolls, and a splayed one's (a spider's) yaws round, the most degrees
 // a second that turn changes by, and the degrees its root is tried turned at either way to read it (squareRoll)
 const SQUARE = {samples: 36, touch: 0.12, stepMin: 0.18, stepMax: 0.4, reach: 0.5, lift: 0.6, liftMin: 0.15, still: 0.005, peel: 0.2, land: 0.85, hold: 0.55, cut: 0.15, roll: 12, yaw: 40, sway: 360, trial: 60};
+const ANKLE_LEAD = 0.5;   // MechRig.ANKLE_LEAD: the share of its swing a turning ankle's foot takes to turn to the way it lands
+const ANKLE_LEAD_MOST = 0.75;   // MechRig.ANKLE_LEAD_MOST: and the share of its ankle's turn that is at the most
+const ANKLE_LEAD_EASE = 0.1;   // MechRig.ANKLE_LEAD_EASE: seconds that turn eases toward a change of turn over
 const ANKLE_SLACK = 0.5;   // MechRig.ANKLE_SLACK: degrees a turning ankle is asked past its limit, across or about the floor's up, before its planted foot steps
 const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size alike in how far they are a tie stepping round on the spot, the turn's side first
 // MechRig.PLANT_*: a walker plants its feet as it walks (planting): the share of a let-go foot's swing it takes to come up to the height
@@ -2278,8 +2281,8 @@ class Rig {
       let held = false, yawFrom = 0, still = 1, lead = 0;   // a foot down, holding its heading; off the floor, the turn it lifted with, the share of it left and the turn it lands with
       if (swivel) {
         // MechRig._planting: a turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried with the
-        // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, over its step or across its
-        // swing, to land turned into the turn by half what the body turns while it stands (headingLead)
+        // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, early in its swing or over its
+        // step, to the way the body will face as it lifts again, so the foot leads the turn (headingLead)
         const gh = Rig.headingOf(this.inParent(this.joints[trio[2]]));
         held = !!st.lock && !st.step;
         if (held) {
@@ -2290,9 +2293,9 @@ class Rig {
         } else if (st.step) { yawFrom = st.step.yaw || 0; still = 1 - smoothstep(0, SQUARE.land, st.step.t / st.step.dur); }
         else if (st.off) {
           const u = clamp(fposmod(phase - st.from, 1) / Math.max(1e-4, st.to - st.from), 0, 1);
-          yawFrom = st.yaw0 || 0; still = 1 - smoothstep(0, 1, u);
+          yawFrom = st.yaw0 || 0; still = 1 - smoothstep(0, ANKLE_LEAD, u);
         }
-        if (!held) { lead = this.headingLead(p, plan.length, stride, turn, trio[2]); yaw = yawFrom * still + lead * (1 - still); delete st.kept; }
+        if (!held) { lead = st.lead = lerp(st.lead || 0, this.headingLead(p, plan.length, stride, turn, trio[2]), 1 - Math.exp(-delta / ANKLE_LEAD_EASE)); yaw = yawFrom * still + lead * (1 - still); delete st.kept; }
         st.yaw = yaw;
       }
       // its end, moved by the gap, in the model's frame: a turned foot swings its sole about its ankle
@@ -2328,9 +2331,10 @@ class Rig {
           if (Math.abs(will.y - fit.y) > ANKLE_SLACK || Math.abs(will.z - fit.z) > ANKLE_SLACK) st.short = true;
           st.kept = kept;
         } else {
-          if (!st.kd) st.kd = sub3(this.endKept(trio, turned(yawFrom), deg, turns), kept);
+          if (!st.kd) st.kd = sub3(st.ankle || this.endKept(trio, turned(yawFrom), deg, turns), kept);   // from where its ankle stood the frame before
           kept = add3(kept, mul3(st.kd, still));
         }
+        st.ankle = kept;
         turns[trio[2]] = sub3(kept, deg[trio[2]]);
       } else if ((roll.x || roll.y || roll.z) && p.side === 2) turns[trio[2]] = sub3(this.endKept(trio, stood, deg, turns), deg[trio[2]]);   // its foot as its gait turns it, flat where it stands
       for (const jn of trio) { this.gaitRot[jn] = add3(this.gaitRot[jn] || v3(), turns[jn] || v3()); rot[jn] = this.gaitRot[jn]; }
@@ -2364,15 +2368,15 @@ class Rig {
   // MechRig._round_lead: how far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it (planting),
   // in radians: half what the body turns while it stands, through the steps of the other n - 1 each in its turn
   roundLead(p, n, stride, turn) { return turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
-  // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: half what the body
-  // turns while it stands; stepping round on the spot, as far round as the step puts it down (roundLead). Never past half its ankle's
-  // limit, so it lands with room to turn through; none for a run under way, whose foot stands too short a time to need it
+  // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: what the body turns
+  // while it stands, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
+  // past ANKLE_LEAD_MOST of its ankle's limit; none for a run under way, whose foot stands too short a time to need it
   headingLead(p, n, stride, turn, jn) {
-    const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * 0.5;
-    if (this.rounding) return clamp(this.roundLead(p, n, stride, turn), -most, most);
+    const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST;
+    if (this.rounding) return clamp(2 * this.roundLead(p, n, stride, turn), -most, most);
     if (this.runs()) return 0;
     const stands = p.downs.filter(Boolean).length / Math.max(1, p.downs.length) * stride / Math.max(1, this.cycleRate || 0);   // seconds it stands
-    return clamp(turn * stands * 0.5, -most, most);
+    return clamp(turn * stands, -most, most);
   }
   // MechRig._gait_of: the gait a plan's key names (squarePlan): its own ("main"), the one it starts and stops in ("start"), or the stride
   // it changes from that into its own in ("handoff")
