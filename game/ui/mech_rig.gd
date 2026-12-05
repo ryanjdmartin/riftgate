@@ -395,13 +395,42 @@ var _gait_curves: Dictionary = {}  # the gait's cycles as curves: joint -> curve
 const BODY := "@body"
 
 
-## The sidecar of a model, or an empty dictionary when it has none.
+## The sidecar of a model, or an empty dictionary when it has none. Each is parsed once and kept,
+## read-only all the way down, for the game's life: a model is built from it by many readers (the rig, the fit, the pins, the flares, the map's beams and
+## launches), and the Macaque's, about 2.3 MB with its forms, took 35 ms a parse on the desk, so a
+## build that read it a dozen times took half a second (Ryan, 5 December: tapping the Macaque, and
+## its codex, slow beside every other machine). A reader that would change what it gets copies it.
+static var _sidecars: Dictionary = {}
+
 static func load_sidecar(model_id: String) -> Dictionary:
+	if _sidecars.has(model_id):
+		return _sidecars[model_id]
 	var path := "res://art/models/%s.rig.json" % model_id
-	if not FileAccess.file_exists(path):
-		return {}
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return parsed if parsed is Dictionary else {}
+	var side: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:
+			side = parsed
+	_freeze(side)
+	_sidecars[model_id] = side
+	return side
+
+
+## Read-only down to a track's keys: a key, a row of plain numbers, is left as it is, since locking
+## the Macaque's twenty thousand one by one cost twice its parse (5 December).
+static func _freeze(v: Variant) -> void:
+	if v is Dictionary:
+		for k in v:
+			_freeze(v[k])
+		(v as Dictionary).make_read_only()
+	elif v is Array:
+		var a: Array = v
+		if not a.is_empty() and (a[0] is float or a[0] is int):
+			return
+		if a.is_empty() or not (a[0] is Array and not (a[0] as Array).is_empty() and ((a[0] as Array)[0] is float or (a[0] as Array)[0] is int)):
+			for x in a:
+				_freeze(x)
+		a.make_read_only()
 
 
 ## What a node name in the model means: ["joint", "shoulder_l"], ["hp", 1], or [] for a part.

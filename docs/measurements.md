@@ -14364,3 +14364,24 @@ difference: a frame's idle motion scores under 0.01, a move missed 0.34 to 0.43.
 - The other poses moved within a run's noise. On the Pixel the map's draw pass is about 5 ms of
   a frame (the frame log, 4 December), so a glide there had paid about that much more a frame than
   the still map; unread on the phone until Ryan's next battle.
+
+## 5 December: a machine's model built from its sidecar, on the desk
+
+Ryan, 5 December: tapping the Macaque on the map (its readout's turning model) and opening its
+codex took far longer than the Puffin, the Wild Boar or the Honey Badger. A model's build read its
+rig sidecar about a dozen times, once for each reader (the rig, the fit, the pins, the flares, the
+map's beams and launches), each a fresh parse, and the Macaque's sidecar was 2.3 MB (its three
+offhand forms 620 KB of it), two thirds of it indentation. `MechRig.load_sidecar` now parses each
+once and keeps it read-only, and lowforge writes the sidecars compact, every one rewritten so (the
+30 of them 9.5 MB to 3.4 MB, the data unchanged). A probe beside the game (`MechView3D.make` at
+the readout's frame and one frame drawn, the best of three, gl_compatibility at 360 by 640):
+
+| | Macaque | Puffin | Wild Boar | Honey Badger |
+|---|---|---|---|---|
+| A model built, before | 576 ms | 118 ms | 84 ms | 86 ms |
+| After | 140 ms | 103 ms | 74 ms | 74 ms |
+| The sidecar's parse, before | 35 ms | 1 ms | 1 ms | 0.1 ms |
+| The first read after, compact and kept (later reads none) | 26 ms | | | |
+
+The battle builds each machine's portrait as it opens, so the first read lands there, not on a tap.
+Not yet read on the Pixel.
