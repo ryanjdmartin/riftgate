@@ -1311,7 +1311,8 @@ func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
 		for i in range(plan.size()):
 			high = maxf(high, rig._sole_low(plan[i]["sole"]) - float(rest[i]))
 		assert_true(high < 0.02 * rig._size, "%s: it comes to a stop on its feet (one %.2f up, its size %.0f)" % [id, high, rig._size])
-		# Setting off from a step round on the spot, its weight holds as the step gives way to the travel.
+		# Setting off from a step round on the spot (its gait still down, test_a_run_steps_round_on_the_spot_a_foot_at_a_time),
+		# its weight never falls as it comes up with the travel.
 		_drive(rig, 0.0, 2.0)
 		_drive(rig, 0.0, 0.5, 0.0, 1.2)
 		var held := rig._blend
@@ -1413,6 +1414,67 @@ func test_a_turn_on_the_spot_steps_at_its_strides_pace_and_stands_where_it_lands
 		model.free()
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
 	assert_true(steps >= 8, "and some step on the spot (%d)" % steps)
+
+
+func test_a_run_steps_round_on_the_spot_a_foot_at_a_time() -> void:
+	# Ryan, 5 December, of the Cassowary: "really really weird movements and with the thigh on the inner
+	# leg during pivots, and some strange little hops". A run turning on the spot never runs in place: its
+	# gait stays down, a foot down while the other steps, each step as high as a squaring's at the most, and
+	# down from it, it stands; let go standing, it squares up from where its feet stand. Its lope had played
+	# on the spot at its least cadence, both feet off the floor over half the turn, the body bobbing, and a
+	# foot its limb could not keep stepped as high as the lope lifts it, the thigh flung to its chest.
+	var runs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty() or not rig._runs():
+			model.free()
+			continue
+		runs += 1
+		rig.top_speed = 80.0
+		var plan: Array = rig._square_plan("main")
+		_drive(rig, 0.0, 1.0)
+		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+		var home: Array = plan.map(func(p: Dictionary) -> Vector3: return rig._sole_mid(p["sole"]))
+		var ground := Transform3D()
+		var steps := 0
+		var stood := {}   # a limb down from its step -> where it came down on the ground
+		var stepping := {}
+		for f in range(120):
+			rig.drive(0.0, 0.0, 1.2, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(Vector3.UP, 1.2 / 60.0), Vector3.ZERO)
+			assert_true(rig._blend < 0.01, "%s: turning on the spot, its gait never comes in (%.3f)" % [id, rig._blend])
+			var up := 0
+			var held := 0
+			for i in range(plan.size()):
+				var st: Dictionary = rig._plants["limbs"][i]
+				var mid := ground * rig._sole_mid(plan[i]["sole"])
+				var at := Vector2(mid.x, mid.z)
+				var high := rig._sole_low(plan[i]["sole"]) - float(rest[i])
+				if st.has("step"):
+					up += 1
+					stepping[i] = true
+					stood.erase(i)
+					assert_true(high <= MechRig.SQUARE_LIFT * float(plan[i]["rise"]) + 0.05, "%s %s: a step round lifts no higher than a squaring's (%.2f, its walk's rise %.2f)" % [id, plan[i]["trio"][2], high, plan[i]["rise"]])
+				elif st.has("lock"):
+					held += 1
+					if stepping.has(i):
+						stepping.erase(i)
+						stood[i] = at
+						steps += 1
+					elif stood.has(i):
+						assert_true((stood[i] as Vector2).distance_to(at) < MechRig.PLANT_MISS * rig._size, "%s %s: down from its step, it stands (moved %.2f)" % [id, plan[i]["trio"][2], (stood[i] as Vector2).distance_to(at)])
+			assert_true(up <= 1 and held >= plan.size() - 1, "%s: a foot steps round at a time, the rest down (%d stepping, %d down)" % [id, up, held])
+		assert_true(steps >= 3, "%s: it steps round as it turns (%d steps in two seconds)" % [id, steps])
+		_drive(rig, 0.0, 1.5)
+		assert_true(rig._plants.is_empty() and rig._square.is_empty(), "%s: let go standing, it squares up and is done" % id)
+		for i in range(plan.size()):
+			var mid := rig._sole_mid(plan[i]["sole"])
+			assert_true(Vector2(mid.x - home[i].x, mid.z - home[i].z).length() < 0.02 * rig._size and absf(rig._sole_low(plan[i]["sole"]) - float(rest[i])) < 0.02 * rig._size,
+				"%s %s: and stands where it stood at rest (%.2f off)" % [id, plan[i]["trio"][2], Vector2(mid.x - home[i].x, mid.z - home[i].z).length()])
+		model.free()
+	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
 
 
 func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_it() -> void:

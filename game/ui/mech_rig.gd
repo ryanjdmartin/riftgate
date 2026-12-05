@@ -184,6 +184,8 @@ const SQUARE_REACH := 0.5     # how high a step squaring up lifts its foot: this
 const SQUARE_LIFT := 0.6      # never over this share of its rise in the walk,
 const SQUARE_LIFT_MIN := 0.15 # nor under this
 const SQUARE_STILL := 0.005   # a share of the machine's size: a foot down this near its mark stays down, easing onto it
+const ROUND_TIE := 0.004      # a share of its size: feet this near alike in how far each is from where it would come down are a tie
+                              # stepping round on the spot, and the one on the side it turns to steps first, opening the turn (_planting)
 const SQUARE_PEEL := 0.2      # the share of a step its foot spends peeling straight up off the floor, its limb as it stopped,
 const SQUARE_LAND := 0.85     # and takes to land, its weight coming onto it over the rest
 const SQUARE_HOLD := 0.55     # the share of its way to the floor a step's foot is up by before it comes down (square_bump)
@@ -363,6 +365,7 @@ var _square_flies: Dictionary = {} # the same keys -> whether some phase of its 
 var _speed_was := 0.0              # the speed the last frame was driven at (drive: a run's stride shortens only as it falls)
 var _stride_k := 1.0               # the share of its stride a run's travel carries (drive), 1 for any other gait: how high its swing lifts
 var _cycle_rate := 0.0             # the rate its stride goes at, in model units a second (drive): the travel and a step round on the spot
+var _rounding := false             # a run turning on the spot this frame (drive): it steps round a foot at a time (_planting)
 var _plants: Dictionary = {}       # planting as it walks (_planting): {"key": the plan's, "limbs": [{"corr", "lock", "drop", "short", "step", "off", "from", "to", "from_at", "lift"} a limb], "rot"}
 var _unsquare: Dictionary = {}     # joint -> [degrees, slide] the squaring had it at as a move cut it short, giving way over SQUARE_CUT
 var _unsquare_t := -1.0            # seconds into that, negative when not
@@ -3069,7 +3072,10 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	var pivot := minf(absf(turn) * PIVOT_STEP * maxf(1.0, step), PIVOT_CAP * top_speed) * (1.0 - clampf(_speed / PIVOT_FADE, 0.0, 1.0)) if absf(turn) > PIVOT_MIN else 0.0
 	moving = speed > 0.5 or pivot > 0.0
 	var turning := by_turn and pivot > 0.0
-	var target := 1.0 if moving and not turning else 0.0
+	# A run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange
+	# little hops"): its gait stays down and it steps round a foot at a time (_planting).
+	_rounding = not by_turn and speed <= 0.5 and pivot > 0.0 and _runs()
+	var target := 1.0 if moving and not turning and not _rounding else 0.0
 	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
 	var plants := _plants_feet()
 	# The rate its stride goes at: the travel, and a step round on the spot; a run's never under RUN_CADENCE
@@ -3101,8 +3107,8 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 		_main_offset += (cycle - maxf(0.0, speed) - pivot) * delta   # a run's stride kept at its least cadence, ahead of its travel
 	if moving and not _square.is_empty():
 		_cut_square()
-	elif plants and not moving and _square.is_empty() and showing and not dead:
-		_square_up()
+	elif plants and not moving and _square.is_empty() and (showing or _plants.has("limbs")) and not dead:
+		_square_up()   # its gait showing as it stops, or its feet where a step round on the spot left them
 	if speed > 0.5 or _speed > 0.5:
 		if _travel <= 0.0:
 			if not _current.is_empty():
@@ -3754,10 +3760,31 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 	var ramp := _blend < 1.0   # the gait not wholly in: setting off (and a run's stride shortening to a stop)
 	for i in range(plan.size()):
 		var st: Dictionary = _plants["limbs"][i]
-		was.append(spin * (_sole_mid(plan[i]["sole"]) - way) if not st.has("corr") or st.has("short") or ramp else null)
+		was.append(spin * (_sole_mid(plan[i]["sole"]) - way) if not st.has("corr") or st.has("short") or ramp or _rounding else null)
 	_pose()
 	var inv := body.transform.affine_inverse()
 	var rot := {}
+	# Turning on the spot, a run steps round a foot at a time (drive's _rounding): each foot down while another
+	# steps, and the one furthest from where it would come down steps next, ahead round the turn by half what
+	# the body turns while it stands (_round_lead), so the turn carries it through its place at rest. Feet alike in
+	# how far they are (ROUND_TIE: a biped's two, as it starts) go the turn's side first, never by a rounding error.
+	var stepping := false
+	var next := -1
+	if _rounding:
+		for st in _plants["limbs"]:
+			stepping = stepping or (st as Dictionary).has("step")
+		var best := -INF
+		for i in range(plan.size() if not stepping else 0):
+			var st: Dictionary = _plants["limbs"][i]
+			if st.has("lock"):
+				var lk: Vector3 = spin * ((st["lock"] as Vector3) - way)
+				var mid := _sole_mid(plan[i]["sole"])
+				var to := Basis(Vector3.UP, _round_lead(plan[i], plan.size(), stride, turn)) * mid
+				var far := Vector2(lk.x - to.x, lk.z - to.z).length()
+				var score := far - ROUND_TIE * _size * signf(turn * mid.x)   # a left turn (positive) favours the left foot (x negative)
+				if far > SQUARE_STILL * _size and score > best:
+					best = score
+					next = i
 	for i in range(plan.size()):
 		var p: Dictionary = plan[i]
 		var st: Dictionary = _plants["limbs"][i]
@@ -3767,33 +3794,42 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			st["from_at"] = spin * ((st["from_at"] as Vector3) - way)   # carried with the ground
 		if not st.has("corr"):
 			st["corr"] = inv.basis * ((was[i] as Vector3) - now)   # in the body's own axes, so it turns with it
+		if _rounding and (i == next or st.has("off")):
+			st["short"] = true   # its turn to step round, or in its gait's swing as the step round began
 		var want: Vector3   # where its sole goes
-		if _cycle_down(p, phase):
-			if st.has("short"):
+		if _rounding or _cycle_down(p, phase):
+			if st.has("short") and (not _rounding or not stepping or not st.has("lock")):
 				# Its limb could not keep it where it stood: it steps from where it got to, held in the
 				# body's own axes so that it never trails behind a hip still turning, to where its gait has
 				# it as the step goes, over its swing at the rate its stride goes now (a turn on the spot's
 				# slow one too: at full speed's, the Whip Scorpion's hind feet flicked round in a sixth of a
 				# second as the rest stepped at a third of its pace), lifted on _square_up's arc as high as
-				# its gait lifts it at the most and as a squaring's step lifts at the least.
+				# its gait lifts it at the most (a step round as high as a squaring's step: the Cassowary's
+				# lope had flung its inner thigh up to its chest) and as a squaring's step lifts at the least.
 				var from: Vector3 = was[i]
-				var far := Vector2(now.x - from.x, now.z - from.z).length()
+				var lead := Vector3.ZERO   # where it comes down from where its gait has it, in the body's own axes
+				if _rounding:
+					lead = inv.basis * (Basis(Vector3.UP, _round_lead(p, plan.size(), stride, turn)) * now - now)
+					stepping = true
+				var to := now + body.transform.basis * lead
+				var far := Vector2(to.x - from.x, to.z - from.z).length()
 				var rise := float(p["rise"])
-				st["step"] = {"off": inv.basis * (from - now), "t": 0.0, "dur": clampf(float(p["swing"]) * stride / maxf(1.0, _cycle_rate), SQUARE_STEP_MIN, SQUARE_STEP_MAX),
-					"top": clampf(SQUARE_REACH * far, SQUARE_LIFT_MIN * rise, rise)}
-				for k in ["short", "lock", "drop"]:
+				st["step"] = {"off": inv.basis * (from - now), "t": 0.0, "dur": _step_time(p, stride), "lead": lead,
+					"top": clampf(SQUARE_REACH * far, SQUARE_LIFT_MIN * rise, (SQUARE_LIFT if _rounding else 1.0) * rise)}
+				for k in ["short", "lock", "drop", "off", "from", "to", "from_at", "lift"]:
 					st.erase(k)
 			if st.has("step"):
 				var sp: Dictionary = st["step"]
 				sp["t"] = float(sp["t"]) + delta
 				# Down where its gait has it (the arc's SQUARE_LAND), it stands: the arc's last share holds its
 				# foot where the gait has it, which a turn carries round with the body, so it skidded as it landed.
+				var to := now + body.transform.basis * (sp["lead"] as Vector3)
 				if float(sp["t"]) >= float(sp["dur"]) * SQUARE_LAND:
-					st["lock"] = now
+					st["lock"] = to
 					st["drop"] = 0.0
 					st.erase("step")
 				else:
-					want = square_arc(now + body.transform.basis * (sp["off"] as Vector3), now, float(sp["top"]), float(sp["t"]) / float(sp["dur"]), false)
+					want = square_arc(now + body.transform.basis * (sp["off"] as Vector3), to, float(sp["top"]), float(sp["t"]) / float(sp["dur"]), false)
 			if not st.has("step"):
 				if st.has("lock"):
 					st["lock"] = spin * ((st["lock"] as Vector3) - way)
@@ -3880,6 +3916,19 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			var lock: Vector3 = st["lock"]
 			if Vector2(real.x - lock.x, real.z - lock.z).length() > PLANT_MISS * _size:
 				st["short"] = true
+
+
+## Seconds a planted limb's step takes (_planting): its swing at the rate its stride goes now, held between
+## a squaring's step's least and most.
+func _step_time(p: Dictionary, stride: float) -> float:
+	return clampf(float(p["swing"]) * stride / maxf(1.0, _cycle_rate), SQUARE_STEP_MIN, SQUARE_STEP_MAX)
+
+
+## How far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it
+## (_planting), in radians: half what the body turns while it stands, through the steps of the other `n` - 1
+## each in its turn.
+func _round_lead(p: Dictionary, n: int, stride: float, turn: float) -> float:
+	return turn * float(n - 1) * SQUARE_LAND * _step_time(p, stride) * 0.5
 
 
 ## The gait alone at `at` (0 to 1) of its cycle, posed (_square_plan's samples): its tracks and body, its holds.
