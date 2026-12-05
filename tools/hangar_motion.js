@@ -1436,7 +1436,7 @@ class Rig {
         const m = this.meta[n] || {};
         if ((m.axis || "pitch") !== "pitch") return null;
         const total = add3(deg[n], v), c = clampDegrees(total, m.limits);
-        if (Math.hypot(c.x - total.x, c.y - total.y, c.z - total.z) > 0.5) return null;
+        if ((n !== trio[2] || !this.ankleTurns(n)) && Math.hypot(c.x - total.x, c.y - total.y, c.z - total.z) > 0.5) return null;   // past a limit (a turning ankle only turns its foot, and stops at its own)
       }
       return out;
     }
@@ -2258,8 +2258,8 @@ class Rig {
         if (!st.off) {
           // it lifts from where its limb left it: its correction, and what its reach fell short of that by (a hind leg pinned at its limit
           // as a tight turn drew its foot out held still, then threw itself after a swing that had started from where it could not reach)
-          st.off = st.miss ? st.corr.clone().add(st.miss) : st.corr.clone(); st.yaw0 = st.yaw || 0; st.from = phase; st.to = phase + fposmod(this.cycleLands(p, phase) - phase, 1);
-          delete st.lock; delete st.drop; delete st.short; delete st.step; delete st.head;
+          st.off = st.miss ? st.corr.clone().add(st.miss) : st.corr.clone(); st.yaw0 = st.yaw || 0; st.roll0 = st.turn || v3(); st.from = phase; st.to = phase + fposmod(this.cycleLands(p, phase) - phase, 1);
+          delete st.lock; delete st.drop; delete st.short; delete st.step; delete st.head; delete st.kd;
           // the gait still coming in as it sets off from standing: its foot swings from its place on the floor, never from where the coming
           // gait has it, whose sweep in would drag it along the floor (the Clydesdale's hind foot)
           if (ramp && this.unsquareT < 0) { st.fromAt = was[i].clone(); st.lift = was[i].y - now.y; }
@@ -2275,10 +2275,11 @@ class Rig {
       const stood = this.inModel(this.joints[trio[2]]);   // how its gait turns its end
       const endAt = originOf(this.inParent(this.joints[trio[2]])), swivel = this.ankleTurns(trio[2]);
       let yaw = 0;   // radians its ankle turns its foot about the floor's up from where its gait has it
-      let held = false, yawFrom = 0, still = 1;   // a foot down, holding its heading; off the floor, the turn it lifted with and the share of it left
+      let held = false, yawFrom = 0, still = 1, lead = 0;   // a foot down, holding its heading; off the floor, the turn it lifted with, the share of it left and the turn it lands with
       if (swivel) {
         // MechRig._planting: a turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried with the
-        // ground, whatever the body turns over it; off the floor, it turns back to where its gait has it, over its step or across its swing
+        // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, over its step or across its
+        // swing, to land turned into the turn by half what the body turns while it stands (headingLead)
         const gh = Rig.headingOf(this.inParent(this.joints[trio[2]]));
         held = !!st.lock && !st.step;
         if (held) {
@@ -2291,7 +2292,7 @@ class Rig {
           const u = clamp(fposmod(phase - st.from, 1) / Math.max(1e-4, st.to - st.from), 0, 1);
           yawFrom = st.yaw0 || 0; still = 1 - smoothstep(0, 1, u);
         }
-        if (!held) { yaw = yawFrom * still; delete st.kept; }
+        if (!held) { lead = this.headingLead(p, plan.length, stride, turn, trio[2]); yaw = yawFrom * still + lead * (1 - still); delete st.kept; }
         st.yaw = yaw;
       }
       // its end, moved by the gap, in the model's frame: a turned foot swings its sole about its ankle
@@ -2306,7 +2307,8 @@ class Rig {
         const ax = p.side === 1 ? "y" : "z", will = base + 2 * roll[ax] - st.turn[ax];
         if (Math.abs(will) >= (p.side === 1 ? SQUARE.yaw : SQUARE.roll) && Math.abs(will) > Math.abs(base)) st.short = true;
       }
-      if (st.turn) roll = add3(st.turn, limit3(sub3(roll, st.turn), SQUARE.sway * delta));   // swung to, never thrown
+      if (swivel && st.off) roll = mul3(st.roll0, still);   // off the floor in its swing, its foot holds to no plane: the roll it lifted with gives way (MechRig._planting)
+      else if (st.turn) roll = add3(st.turn, limit3(sub3(roll, st.turn), SQUARE.sway * delta));   // swung to, never thrown
       st.turn = roll;
       this.turnRoot(trio, roll, deg);
       // the turn swung its foot round with its limb, and with it the middle of its sole against its end: its end's mark read again, so
@@ -2316,13 +2318,12 @@ class Rig {
       if (swivel) {
         // its ankle sets its foot flat and to its heading from wherever its shin ends; a foot down its ankle cannot turn or tilt that far
         // steps, before it gets there: where the turn and tilt it asks would be by the next frame, at the rate they change now (a foot rolling
-        // onto its toes reads its held heading as a tilt, fast). Off the floor, the turn it lifted with gives way in the ankle's own degrees
+        // onto its toes reads its held heading as a tilt, fast). Off the floor, the turn it lifted with gives way to the one it lands with, in the ankle's own degrees
         const qb = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(this.body.matrix));
         const qs = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(stood));
         const turned = (a) => new T.Matrix4().makeRotationFromQuaternion(qb.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(UP, a)).multiply(qb).multiply(qs));
-        let kept = this.endKept(trio, stood, deg, turns);
+        let kept = this.endKept(trio, turned(held ? yaw : lead), deg, turns);
         if (held) {
-          kept = this.endKept(trio, turned(yaw), deg, turns);
           const will = sub3(mul3(kept, 2), st.kept || kept), fit = clampDegrees(will, this.meta[trio[2]].limits);
           if (Math.abs(will.y - fit.y) > ANKLE_SLACK || Math.abs(will.z - fit.z) > ANKLE_SLACK) st.short = true;
           st.kept = kept;
@@ -2363,6 +2364,16 @@ class Rig {
   // MechRig._round_lead: how far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it (planting),
   // in radians: half what the body turns while it stands, through the steps of the other n - 1 each in its turn
   roundLead(p, n, stride, turn) { return turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
+  // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: half what the body
+  // turns while it stands; stepping round on the spot, as far round as the step puts it down (roundLead). Never past half its ankle's
+  // limit, so it lands with room to turn through; none for a run under way, whose foot stands too short a time to need it
+  headingLead(p, n, stride, turn, jn) {
+    const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * 0.5;
+    if (this.rounding) return clamp(this.roundLead(p, n, stride, turn), -most, most);
+    if (this.runs()) return 0;
+    const stands = p.downs.filter(Boolean).length / Math.max(1, p.downs.length) * stride / Math.max(1, this.cycleRate || 0);   // seconds it stands
+    return clamp(turn * stands * 0.5, -most, most);
+  }
   // MechRig._gait_of: the gait a plan's key names (squarePlan): its own ("main"), the one it starts and stops in ("start"), or the stride
   // it changes from that into its own in ("handoff")
   gaitOf(key) { return key === "main" ? this.gait : (key === "handoff" ? this.startGait.handoff : this.startGait.gait); }

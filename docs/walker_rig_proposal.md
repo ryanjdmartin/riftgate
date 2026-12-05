@@ -14,7 +14,12 @@ floor (`_end_kept`, now given a turned target); off the floor, the turn gives wa
 degrees across the step or swing; the hip's roll stops at the ankle's own tilt; a foot down steps
 where its ankle's turn or tilt would pass its limit by the next frame. The trial keeps the trial-turn
 solve, `SQUARE_SWAY` and the miss check; they go with the roster's move. The Cassowary's last change
-is out (section 2, Runs); its set-off and stop are not yet reworked.
+is out (section 2, Runs); its set-off and stop are not yet reworked. After Ryan's read of Version 412:
+a walking foot lands turned into the turn by half what the body turns while it stands, at most half its
+ankle's turn (a run's lands straight: turned, the Cassowary slid more and was off its feet longer); a
+swinging foot's hip roll gives way across its swing rather than reaching for its plane; and a turning
+ankle stops at its limit within the reach rather than failing it, which had snapped the Cassowary's
+swinging hip twenty degrees in a frame as it set off.
 
 Measured against the same rig with the ankles' turn and tilt taken off (a turn on the spot, corners,
 a tight turn and a slow one; the Cassowary at move 3): a held foot turned on the floor with the body,

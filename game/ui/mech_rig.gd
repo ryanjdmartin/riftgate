@@ -1833,7 +1833,9 @@ func _sink_limb(trio: Array, d: float, deg: Dictionary) -> Dictionary:
 
 ## The degrees a limb's root, middle and end add so that its end comes to `target` (the model's frame),
 ## the end keeping how it is turned: the two-link reach of _sink_limb toward any point in the limb's plane
-## (a death's planted foot held where it came down, _plant_death). Empty when it cannot. An end that yaws
+## (a death's planted foot held where it came down, _plant_death). Empty when it cannot: out of reach, or
+## past a limit, save a turning ankle's (_ankle_turns), which only turns the foot and stops at its own: held
+## there, the Cassowary's swinging hip had snapped twenty degrees in a frame as it set off. An end that yaws
 ## about its middle (a radial leg's ankle keeping its foot square to the body: the spiders', 4 December) is
 ## turned back whole (_end_back), where a pitch alone would tip its foot as its middle turns.
 func _reach_limb(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
@@ -1883,8 +1885,8 @@ func _reach_limb(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
 			if str(m.get("axis", "pitch")) != "pitch":
 				return {}
 			var total: Vector3 = (deg[name] as Vector3) + (out[name] as Vector3)
-			if clamp_degrees(total, m.get("limits", {})).distance_to(total) > 0.5:
-				return {}   # past a limit: it cannot sink this far
+			if (name != trio[2] or not _ankle_turns(name)) and clamp_degrees(total, m.get("limits", {})).distance_to(total) > 0.5:
+				return {}   # past a limit: it cannot sink this far (a turning ankle only turns its foot, and stops at its own limit)
 		return out
 	return {}
 
@@ -3900,9 +3902,10 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				# after a swing that had started from where it could not reach).
 				st["off"] = (st["corr"] as Vector3) + (st.get("miss", Vector3.ZERO) as Vector3)
 				st["yaw0"] = float(st.get("yaw", 0.0))
+				st["roll0"] = st.get("turn", Vector3.ZERO)
 				st["from"] = phase
 				st["to"] = phase + fposmod(_cycle_lands(p, phase) - phase, 1.0)
-				for k in ["lock", "drop", "short", "step", "head"]:
+				for k in ["lock", "drop", "short", "step", "head", "kd"]:
 					st.erase(k)
 				if ramp and _unsquare_t < 0.0:
 					# The gait still coming in as it sets off from standing: its foot swings from its place on the
@@ -3929,11 +3932,16 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		var yaw := 0.0   # radians its ankle turns its foot about the floor's up from where its gait has it
 		var held := false   # a foot down, holding its heading
 		var yaw_from := 0.0   # off the floor, the turn it lifted with,
-		var still := 1.0      # and the share of it left
+		var still := 1.0      # and the share of it left,
+		var lead := 0.0       # and the turn it lands with
 		if swivel:
 			# A turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried
-			# with the ground, whatever the body turns over it; off the floor, it turns back to where its gait
-			# has it, over its step or across its swing.
+			# with the ground, whatever the body turns over it; off the floor, it turns from the heading it
+			# lifted with, over its step or across its swing, to land turned into the turn by half what the body
+			# turns while it stands, so its ankle turns through straight to as far the other way and never
+			# reaches its limit only one way (Ryan, 5 December, of the Nemesis: "pivoting the foot BEFORE it
+			# hits the ground, giving it a larger degree of rotation and not requiring the inner foot to drag
+			# and snap so much").
 			var gh := heading_of(body.transform.basis * stood)
 			held = st.has("lock") and not st.has("step")
 			if held:
@@ -3951,7 +3959,8 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				yaw_from = float(st.get("yaw0", 0.0))
 				still = 1.0 - smoothstep(0.0, 1.0, u)
 			if not held:
-				yaw = yaw_from * still
+				lead = _heading_lead(p, plan.size(), stride, turn, trio[2])
+				yaw = yaw_from * still + lead * (1.0 - still)
 				st.erase("kept")
 			st["yaw"] = yaw
 		# Its end, moved by the gap, in the model's frame: a turned foot swings its sole about its ankle.
@@ -3970,7 +3979,13 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			var will := base + 2.0 * roll[ax] - had[ax]
 			if absf(will) >= (SQUARE_YAW if splayed else SQUARE_ROLL) and absf(will) > absf(base):
 				st["short"] = true
-		if st.has("turn"):
+		if swivel and st.has("off"):
+			# Off the floor in its swing, its foot holds to no plane: the roll it lifted with gives way across
+			# the swing. Reaching for its plane there, a foot tucked up behind its hip swung the roll from one
+			# end of its range to the other (Ryan, 5 December, of the Cassowary's outer foot setting off: "almost
+			# like it's ragdolling").
+			roll = (st["roll0"] as Vector3) * still
+		elif st.has("turn"):
 			roll = (st["turn"] as Vector3) + (roll - (st["turn"] as Vector3)).limit_length(SQUARE_SWAY * delta)   # swung to, never thrown
 		st["turn"] = roll
 		if roll != Vector3.ZERO:
@@ -3983,12 +3998,13 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		var turns := _reach_near(trio, _reach_in(trio, mark, PLANT_REACH), deg)
 		if swivel:
 			# Its ankle sets its foot flat and to its heading from wherever its shin ends; a foot down its
-			# ankle cannot turn or tilt that far steps. Off the floor, the turn it lifted with gives way in the
-			# ankle's own degrees, which a foot tipped onto its toes would read as a tilt about the floor's up.
+			# ankle cannot turn or tilt that far steps. Off the floor, the turn it lifted with gives way to the
+			# one it lands with in the ankle's own degrees, which a foot tipped onto its toes would read as a
+			# tilt about the floor's up.
 			var q := body.transform.basis.get_rotation_quaternion()
-			var kept := _end_kept(trio, stood, deg, turns)
+			var turned := func(a: float) -> Vector3: return _end_kept(trio, Basis(q.inverse() * Quaternion(Vector3.UP, a) * q) * stood, deg, turns)
+			var kept: Vector3 = turned.call(yaw if held else lead)
 			if held:
-				kept = _end_kept(trio, Basis(q.inverse() * Quaternion(Vector3.UP, yaw) * q) * stood, deg, turns)
 				# Steps before it gets there: where the turn and tilt it asks would be by the next frame, at the
 				# rate they change now (a foot rolling onto its toes reads its held heading as a tilt, fast).
 				var will := 2.0 * kept - (st.get("kept", kept) as Vector3)
@@ -3998,7 +4014,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["kept"] = kept
 			else:
 				if not st.has("kd"):
-					st["kd"] = _end_kept(trio, Basis(q.inverse() * Quaternion(Vector3.UP, yaw_from) * q) * stood, deg, turns) - kept
+					st["kd"] = (turned.call(yaw_from) as Vector3) - kept
 				kept += (st["kd"] as Vector3) * still
 			turns[trio[2]] = kept - (deg[trio[2]] as Vector3)
 		elif roll != Vector3.ZERO and int(p["side"]) == 2:
@@ -4046,6 +4062,25 @@ static func heading_of(b: Basis) -> float:
 ## a squaring's step's least and most.
 func _step_time(p: Dictionary, stride: float) -> float:
 	return clampf(float(p["swing"]) * stride / maxf(1.0, _cycle_rate), SQUARE_STEP_MIN, SQUARE_STEP_MAX)
+
+
+## The turn about the floor's up a turning ankle lands its foot with (_planting), in radians: half what the
+## body turns while it stands, so its heading held goes from as far into the turn to as far out of it;
+## stepping round on the spot, as far round as the step puts it down (_round_lead). Never past half its
+## ankle's limit, so it lands with room to turn through: at the whole of it, its leg's own set of the ankle
+## carried it past the limit as it landed, and it stepped again at once. None for a run under way: its foot
+## stands too short a time to need it, and landed turned the Cassowary slid more in its corners and was off
+## both feet longer.
+func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, jn: String) -> float:
+	var y: Array = ((meta[jn] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [0.0, 0.0])
+	var most := deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * 0.5
+	if _rounding:
+		return clampf(_round_lead(p, n, stride, turn), -most, most)
+	if _runs():
+		return 0.0
+	var downs: Array = p["downs"]
+	var stands := float(downs.count(true)) / maxf(1.0, float(downs.size())) * stride / maxf(1.0, _cycle_rate)   # seconds it stands
+	return clampf(turn * stands * 0.5, -most, most)
 
 
 ## How far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it
