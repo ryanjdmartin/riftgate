@@ -653,6 +653,22 @@ func _open_line(b: Battle, ours: Array) -> Array:
 	return []
 
 
+func test_a_massive_foe_takes_both_its_columns_cells_in_a_formation() -> void:
+	var db := ContentDB.load_default()
+	var big := ""
+	for fid in db.foes.keys():
+		if FormationBox.is_massive(str(fid)):
+			big = str(fid)
+			break
+	assert_false(big.is_empty(), "content has a massive foe")
+	var cells := [big, "", "", "", "", "", "", ""]
+	assert_true(FormationBox.covered(cells, 4), "its column's back cell is its own")
+	assert_false(FormationBox.covered(cells, 5), "the next column's is not")
+	var r := Rect2(0, 0, 300, 200)
+	var span := FormationBox.cell_span(cells, 0, func(k: int) -> Rect2: return EntryReadout.formation_cell(r, k))
+	assert_eq(span, EntryReadout.formation_cell(r, 0).merge(EntryReadout.formation_cell(r, 4)), "its picture over both ranks")
+
+
 func test_a_packs_chevrons_hold_its_pictures_corner_at_every_zoom() -> void:
 	var s := _screen()
 	var sq: Unit = s.battle.field.packs()[0]

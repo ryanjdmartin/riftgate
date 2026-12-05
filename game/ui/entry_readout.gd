@@ -1134,11 +1134,14 @@ static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 
 
 ## A pack's formation: its eight cells, the back rank's four over the front's (Unit.layout's
-## order, the front's first), each foe its map token on a plate edged in the enemy's violet, an
-## empty cell a dashed one (FormationBox draws the same grid large).
+## order, the front's first), each foe its map token on a plate edged in the enemy's violet, a
+## massive foe's over its column's two cells, an empty cell a dashed one (FormationBox draws the
+## same grid large).
 static func draw_formation(ci: CanvasItem, r: Rect2, cells: Array) -> void:
 	for i in range(8):
-		var cell := formation_cell(r, i)
+		if FormationBox.covered(cells, i):
+			continue
+		var cell := FormationBox.cell_span(cells, i, func(k: int) -> Rect2: return formation_cell(r, k))
 		var fid := str(cells[i]) if i < cells.size() and cells[i] != null else ""
 		if fid.is_empty():
 			UnitView.dashed_rect(ci, cell.grow(-5.0), Color(Palette.HUD, 0.3), 1.5)

@@ -2187,7 +2187,7 @@ a stat.
   it in the strip under the map, as the fight's holds read, with a picture at its right and the
   lines beside it narrowed to clear it: the hex it is about (its ground in the map's colour, a
   wreck's machine over it dimmed, a cache's token with its tier's chest over it as the map stands
-  them), a machine's model as the codex has it, held still facing out (only the codex turns a model), or a pack's formation in the map's tokens,
+  them), a machine's model as the codex has it, held still facing out (only the codex turns a model), or a pack's formation in the map's tokens (a massive foe's over its column's two cells),
   the back rank over the front. A machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
   threat rating as its chevrons beside its name, then its move, what it strikes the wall for and the
