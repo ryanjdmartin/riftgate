@@ -223,13 +223,25 @@ def snowflake():
     return U(parts).intersection(box(MARGIN, MARGIN, GRID - MARGIN, GRID - MARGIN))
 
 
-def feather(arrow_up=False):
-    """Essence, the Ammit's weighing: a feather, its quill below and a shaft down its vane."""
-    vane = disc(17.4, 10.6, 9.6).intersection(disc(6.6, 10.6, 9.6))
-    notches = U([poly((6.0, y), (9.0, y + 1.4), (6.0, y + 1.6)) for y in (7.4, 12.2)] + [poly((18.0, y), (15.0, y + 1.4), (18.0, y + 1.6)) for y in (5.4, 10.2)])
-    cut = arrow((12, 15.6), (12, 4.6), head=4.4, w=CUT) if arrow_up else bar((12, 6.0), (12, 16.2), w=CUT)
-    f = U([vane.difference(U([notches, cut])), bar((12, 16.0), (12, 21.6), w=2.0)])
-    return turn(f, 32, (12, 12))
+PAUSE = U([box(8.2, 7.4, 10.6, 16.6), box(13.4, 7.4, 15.8, 16.6)])   # Suppressed's pause, shared with Numbed
+
+
+def grave_hand():
+    """A hand out of the grave: the dead getting back up."""
+    palm = cbox(7.6, 10.4, 15.6, 17.6, 2.0)
+    fingers = U([bar((x, 11.0), (x + lean, top), w=2.1, cap="round") for x, top, lean in ((8.8, 5.6, -0.6), (10.9, 3.4, -0.2), (13.0, 3.8, 0.2), (15.0, 6.2, 0.6))])
+    thumb = bar((8.4, 14.6), (5.0, 10.4), w=2.1, cap="round")
+    wrist = box(8.8, 17.0, 14.4, 19.6)
+    ground = U([box(2.4, 19.6, 7.4, 21.6), box(16.0, 19.6, 21.6, 21.6)])
+    return U([palm, fingers, thumb, wrist, ground, box(8.8, 19.6, 14.4, 21.6)]).intersection(box(2, 2, 22, 22))
+
+
+def ankh(x=12.0, k=1.0):
+    """Essence, the Ammit's: an ankh, life given up and taken."""
+    loop = U([disc(12, 7.0, 4.4)]).difference(disc(12, 7.4, 2.2).union(poly((10.4, 8.0), (13.6, 8.0), (12, 10.6))))
+    arm = cbox(4.4, 10.4, 19.6, 12.8, 0.6)
+    stem = poly((10.8, 12.8), (13.2, 12.8), (14.0, 21.6), (10.0, 21.6))
+    return move(shrink(U([loop, arm, stem]), k, (12.0, 12.0)), x - 12.0, 0)
 
 
 # ---- the marks, one function an id
@@ -272,11 +284,9 @@ def m_aloft():
 
 
 def m_barrier():
-    # Barrier: a portcullis let down, a gate that stops the next blow.
-    beam = cbox(2.6, 2.6, 21.4, 5.4, 0.8)
-    rails = U([box(x - 1.1, 5.4, x + 1.1, 18.0) for x in (4.6, 9.5, 14.5, 19.4)] + [poly((x - 1.1, 18.0), (x + 1.1, 18.0), (x, 21.6)) for x in (4.6, 9.5, 14.5, 19.4)])
-    cross = U([box(3.5, 9.4, 20.5, 11.4), box(3.5, 13.8, 20.5, 15.8)])
-    return U([beam, rails, cross])
+    # Barrier: a force field, a bubble round what it guards until the next blow breaks it.
+    glint = U([arc(12, 12, 6.0, 195, 255, w=2.2), disc(12 + 6.0 * math.cos(math.radians(275)), 12 + 6.0 * math.sin(math.radians(275)), 1.1)])
+    return U([ring(12, 12, 9.8, 2.6), glint])
 
 
 def m_blank():
@@ -403,12 +413,12 @@ def m_drone():
 
 
 def m_essence():
-    return feather()
+    return ankh()
 
 
 def m_essence_flare():
-    # Essence Flare: the feather, its shaft an arrow up.
-    return feather(arrow_up=True)
+    # Essence Flare: the ankh, and the arrow up its Empowered keeps.
+    return U([ankh(8.6, 0.78), arrow((18.4, 14.4), (18.4, 2.4), head=6.0, w=2.6)])
 
 
 def m_exposed():
@@ -491,19 +501,21 @@ def m_invert():
 
 
 def m_juggernaut():
-    # Juggernaut Drive: a great helm, its slit dark and its face plate riveted.
-    helm = U([Polygon(arc_pts(12, 10.0, 8.0, 180, 360)), cbox(4.0, 10.0, 20.0, 21.4, 2.0)])
-    slit = U([cbox(5.6, 10.0, 10.8, 12.4, 0.6), cbox(13.2, 10.0, 18.4, 12.4, 0.6)])
-    breath = U([box(14.4, y, 17.6, y + 1.5) for y in (15.0, 17.8)])
-    return helm.difference(U([slit, breath]))
+    # Juggernaut Drive: a great helm, a bucket of iron with a T cut in its face.
+    helm = U([Polygon(arc_pts(12, 10.0, 8.0, 180, 360)), cbox(4.0, 10.0, 20.0, 21.6, 1.6)])
+    t = U([cbox(5.6, 10.0, 18.4, 12.2, 0.4), box(10.9, 12.2, 13.1, 18.4)])
+    rivets = U([disc(x, 15.4, 0.9) for x in (6.6, 17.4)] + [disc(x, 18.8, 0.9) for x in (7.6, 16.4)])
+    return helm.difference(U([t, rivets]))
 
 
 def m_kite():
-    # A Sprite's defend and Buckler Up: a kite shield, its top round and its point long, a cross cut
-    # in it (the shield's own is flat across the top).
-    body = U([Polygon(arc_pts(12, 9.2, 7.0, 180, 360)), poly((5.0, 9.2), (19.0, 9.2), (12, 22.0))])
-    cross = U([poly((11.2, 4.4), (12.8, 4.4), (12.8, 15.6), (12, 18.6), (11.2, 15.6)), box(7.0, 8.4, 17.0, 10.0)])
-    return body.difference(cross)
+    # A Sprite's defend and Buckler Up: a tall war shield, its top cut square at the corners, its
+    # foot a long point, a cross on its face (the shield's own is wide and flat).
+    body = poly((7.6, 2.2), (16.4, 2.2), (18.6, 4.4), (18.6, 13.0), (12, 22.0), (5.4, 13.0), (5.4, 4.4))
+    rim = body.difference(body.buffer(-1.6, join_style="mitre"))
+    face = body.buffer(-1.6 - CUT_MIN, join_style="mitre")
+    cross = U([box(11.2, 2.0, 12.8, 22.0), box(2.0, 8.2, 22.0, 9.8)])
+    return U([rim, face.difference(cross)])
 
 
 def m_lock():
@@ -534,10 +546,9 @@ def m_needle():
 
 
 def m_numbed():
-    # Numbed: no Suppressed, the pause struck through, a ring where Suppressed is a disc.
-    pause = U([box(8.2, 7.4, 10.6, 16.6), box(13.4, 7.4, 15.8, 16.6)])
+    # Numbed: no Suppressed, its ring and pause struck through.
     slash = bar((5.2, 18.8), (18.8, 5.2), w=2.4)
-    return U([ring(12, 12, 9.8, 2.4), gap(pause, slash, 1.4), slash])
+    return U([ring(12, 12, 9.8, 2.4), gap(PAUSE, slash, 1.4), slash])
 
 
 def m_overcharge():
@@ -675,13 +686,11 @@ def m_knell():
 
 
 def m_last_gasp():
-    # Last Gasp: a hand out of the grave, one last act.
-    palm = cbox(8.0, 11.0, 16.0, 18.6, 1.4)
-    fingers = U([cbox(x, y, x + 1.9, 12.0, 0.6) for x, y in ((8.0, 4.8), (10.1, 2.6), (12.2, 3.2), (14.3, 5.4))])
-    thumb = bar((8.6, 14.6), (5.2, 10.8), w=2.0)
-    wrist = box(9.2, 18.6, 14.8, 20.0)
-    ground = U([box(2.4, 19.6, 7.8, 21.6), box(16.2, 19.6, 21.6, 21.6)])
-    return U([palm, fingers, thumb, wrist, ground])
+    # Last Gasp: one last act as it falls, a gravestone cracking open.
+    stone = U([Polygon(arc_pts(12, 9.0, 6.6, 180, 360)), box(5.4, 9.0, 18.6, 19.4)])
+    crack = bar((12.6, 2.0), (10.6, 7.6), (13.4, 11.0), (10.8, 15.0), (12.4, 19.6), w=CUT)
+    ground = cbox(2.6, 19.4, 21.4, 21.6, 0.8)
+    return U([stone.difference(crack), gap(ground, crack, 0.01)])
 
 
 def m_spin():
@@ -696,8 +705,8 @@ def m_star():
 
 
 def m_suppress():
-    # Suppressed: cannot act, a pause cut in a disc (Numbed is its ring, struck through).
-    return disc(12, 12, 9.8).difference(U([box(8.2, 7.4, 10.6, 16.6), box(13.4, 7.4, 15.8, 16.6)]))
+    # Suppressed: cannot act, a pause in a ring (Numbed is the same, struck through).
+    return U([ring(12, 12, 9.8, 2.4), PAUSE])
 
 
 def m_swallowed():
@@ -765,18 +774,17 @@ def m_debuff():
 
 
 def m_rises():
-    # A foe that gets back up (Undying, and a kill it rises from): a gravestone, an arrow up out of it.
-    stone = U([Polygon(arc_pts(12, 9.0, 6.4, 180, 360)), box(5.6, 9.0, 18.4, 19.4)])
-    up = arrow((12, 17.0), (12, 5.0), head=5.6, w=CUT * 1.2)
-    ground = cbox(2.6, 19.4, 21.4, 21.6, 0.8)
-    return U([stone.difference(up), ground])
+    # A foe that gets back up (Undying, and a kill it rises from): a hand out of the grave.
+    return grave_hand()
 
 
 def m_splits():
-    # A kill that splits a foe in two: one body tearing down its middle into two.
-    body = U([disc(7.6, 12, 5.6), disc(16.4, 12, 5.6), box(7.6, 8.4, 16.4, 15.6)])
-    tear = bar((12.4, 2.0), (10.8, 7.0), (13.2, 10.6), (10.8, 14.2), (13.2, 17.6), (11.6, 22.0), w=2.2)
-    return body.difference(tear)
+    # A kill that splits a foe in two: one body flowing into two smaller ones, parting at the foot.
+    top = disc(12, 7.0, 5.0)
+    lobes = U([disc(6.8, 17.0, 4.2), disc(17.2, 17.0, 4.2)])
+    necks = U([poly((8.6, 9.6), (12.6, 10.6), (9.6, 16.0), (4.6, 15.4)), poly((15.4, 9.6), (11.4, 10.6), (14.4, 16.0), (19.4, 15.4))])
+    part = poly((12, 12.6), (13.3, 22.0), (10.7, 22.0))
+    return U([top, lobes, necks]).difference(part).intersection(box(2, 2, 22, 22))
 
 
 def m_drain():
