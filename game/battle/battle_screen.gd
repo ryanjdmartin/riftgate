@@ -847,15 +847,17 @@ func _read_unit(u: Unit) -> void:
 
 ## The hex the readout is about, drawn at the readout's right (Ryan, 2 December: "could we put an
 ## image of the selected hex, small, an approximation or generic representation even, in the info
-## panel?"; 4 December: "can be much bigger"): its ground in the map's colour for it, and what
-## stands on it: a wreck's machine dimmed, or a cache's token with its tier's chest over it, as the
+## panel?"; 4 December: "can be much bigger"): the hex as the map shows it, a still of its pixels
+## (BattleMapView.tile_still; 5 December: "show that tile exactly as it is"); headless, its ground
+## in the map's colour for it, and what stands on it: a wreck's machine dimmed, or a cache's token with its tier's chest over it, as the
 ## map stands them ("For caches, can we show either the exact model/sprite on the hex as it looks on
 ## the map?"; EntryReadout, `hex`). A machine's picture is its model (_with_model) and a pack's its
 ## formation (pack_lines); either on a hex stands where the machines draw flat.
 func hex_picture(h: Vector2i) -> Dictionary:
 	var f := battle.field
 	var t := int(f.map.terrain.get(h, BattleMap.Terrain.PLAIN))
-	var out := {"ground": BattleMapView.TERRAIN.get(t, Palette.BG), "picture": null, "dim": false, "chest": 0}
+	var out := {"ground": BattleMapView.TERRAIN.get(t, Palette.BG), "picture": null, "dim": false, "chest": 0,
+		"tile": _map.tile_still(h)}
 	var u := f.unit_at(h)
 	var wreck := f.wreck_at(h)
 	var cache := f.cache_at(h)

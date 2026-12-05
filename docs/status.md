@@ -50,11 +50,13 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   December: the shim before it dropped perl's alarm, so no watchdog had fired on the desk, and
   `~/bin/godot.cmd`, PowerShell's `godot`, named beta2 until then); a scene saved on it
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
-  (blocked here; read the godot-website repository's article sources on GitHub). The next check
-  is due 5 December; date this line again after each.
-- Tests: 1757 tests, 420,853 checks, green on 4.8-beta4 (4 December, main with the commander's
-  powers and the desk's frame-rate pass merged in, and Ryan's map notes of the day: the chevrons,
-  the readout's model and cache token). Read the checks' count, never the exit code
+  (the RC2 article read through a fetch on 5 December). Checked 5 December: 4.8-beta5 (24
+  November), rc1 (27 November) and rc2 (4 December) are out, no stable yet; rc2 is regression fixes
+  alone, none named for the Compatibility renderer, Android export or GDScript, and it reverts
+  PackedScene metadata support (scenes using it must drop it first). The next check is due 19
+  December; date this line again after each.
+- Tests: 1759 tests, 420,867 checks, green on 4.8-beta4 (5 December: a hold for the codex
+  everywhere, the die's double-tap lock, the readout's hex a still of the map's own pixels). Read the checks' count, never the exit code
   alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every log is the
   runner's own test, raised on purpose. About four minutes in a cloud session (at times past 400
   seconds) and ten and a half on the desk, under a 1200-second watchdog; words after `--` run only
@@ -183,10 +185,11 @@ play line in the to-do's Ryan list.
   screen, the battle screen, the pause menu and its settings are built; the hangar, the mission
   map and the draft are not. In a fight a foe's intent is a dark plate above it, its lines running
   to its targets (`ChipLayer`); a status chip is a square tile with its number at its corner; a die
-  is spent by dragging a crosshair from it (`AimLayer`), a double-tap shows it whole at its live
-  numbers, and a hold alone locks. On the map a fight to engage wears heat's red
-  (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a double-tap on a
-  pack or the boss opens its formation (`FormationBox`), on a cache its codex. A debug build's
+  is spent by dragging a crosshair from it (`AimLayer`), a hold shows it whole at its live
+  numbers, and a double-tap locks, the one tap that waits (5 December: every other hold opens a
+  codex and every other tap lands at once). On the map a fight to engage wears heat's red
+  (`Palette.engage`) and the queue's crossed-swords badge (`Hud.engage_badge`); a hold on a
+  pack or the boss opens its formation (`FormationBox`), on a machine or a cache its codex. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`: he
   tunes there and sends its COPY text). Since 3 December a spend never waits on Jenny's line, nor a machine
   lost on the enemy's turn (the fight moves on as its death has played, her line over what comes next), the
@@ -212,7 +215,8 @@ play line in the to-do's Ryan list.
   punishment"). The screen work his answers asked for is built the same day, first cuts for his
   eye (the to-do's judge line): the threat chip as pips (since 4 December bare chevrons pointing
   down over the picture's top right, stacked, an elite's one larger chevron with a gem in its
-  notch, and the warning centred on the picture of a pack striking from where it stands); a refused
+  notch, and the warning centred on the picture of a pack striking from where it stands, the
+  chevrons centred on that corner at every zoom since 5 December); a refused
   order's flash over the pack tapped (red words, a red outline, no fill; the panel's notices gone);
   the selector's corner marks breathing with no twitch on a waiting tap; a tap on a wreck reading
   it; the wall's strikes shown with the round, a glide in on each striker and the hit bursting on
@@ -424,7 +428,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.735 since, unpublished:
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.736 since, unpublished:
   the Macaque's offhand on weapons alone, with no term, its stances' change, its kneel, its dash,
   its move a step up for the dash's pace, its armaments stowed off the field, the sword's set like a
   sprinter's and its step into the dash and out of it, Hold The Line's thirty-second round in the
@@ -446,7 +450,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   header the round and its clock (the controls row and the powers' row); the commander's rows merged
   with main's on 4 December, the version then 0.734; and the same day the wall row's pusher turning
   to a stretch in reach and the map marks row's threat as bare chevrons pointing down, an elite's
-  own and the warning on the picture, merged with main's, the version then 0.735.
+  own and the warning on the picture, merged with main's, the version then 0.735; on 5 December
+  the Tap, hold, drag row's hold for the codex everywhere and the die's double-tap lock, with the
+  formation, codex and powers rows, the version then 0.736.
   If another session moved the live page, publish a three-way merge onto it row by row
   (`tools/pages/bible_merge.py`, BASE checked against the live page byte for byte first, with the
   wrapper the service adds stripped: its first line and its closing tags). After

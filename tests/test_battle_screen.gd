@@ -973,7 +973,8 @@ func test_the_readout_carries_a_picture_at_its_right() -> void:
 	var line: Dictionary = e.lines[0]
 	assert_eq(str(line["style"]), "title", "the title carries it")
 	assert_true(line.has("hex"), "a hex on it")
-	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[mech.pos])], "the ground in the map's colour")
+	assert_true((line["hex"]["tile"] as Dictionary).is_empty(), "headless, no still of the map's pixels (BattleMapView.tile_still) to show")
+	assert_eq(line["hex"]["ground"], BattleMapView.TERRAIN[int(f.map.terrain[mech.pos])], "so the ground in the map's colour")
 	assert_eq(line["hex"]["picture"], s._map.portrait_of(mech), "the machine's picture on it")
 	# A Frame's picture is its model turning as the codex's turns (Ryan, 4 December: "can we show the
 	# rotating model from the codex?"); headless the machines draw flat, so the hex stands in for it.

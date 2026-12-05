@@ -612,10 +612,10 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 ## of the hex with them on it, can we show the rotating model from the codex?") or a pack's
 ## formation ("to the right, we can show a preview of the formation, using the map sprites"). A
 ## line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's picture or null,
-## "dim": true for a wreck, "chest": a cache's tier or 0}, built by the screen
-## (BattleScreen.hex_picture), drawn as the map draws the hex: its ground, an edge in the HUD's
-## light, the occupant over it at its own size, a cache's token at its feet with its tier's chest
-## over it as the map stands them. A line's `model` is {"key", "chassis", "maker", "paint", "plan"}
+## "dim": true for a wreck, "chest": a cache's tier or 0, "tile": the map's still of it or {}},
+## built by the screen (BattleScreen.hex_picture): the still where there is one (_draw_tile), else
+## as the map draws the hex headless: its ground, an edge in the HUD's light, the occupant over it at
+## its own size, a cache's token at its feet with its tier's chest over it as the map stands them. A line's `model` is {"key", "chassis", "maker", "paint", "plan"}
 ## (BattleScreen._with_model), the codex's model (MechView3D) at its look and angle, held still. A
 ## line's `formation` is a pack's eight cells (FormationBox.cells_of), drawn as the formation box
 ## draws them, the back rank over the front, each foe its map token on a plate at three times its
@@ -1113,6 +1113,10 @@ func _draw() -> void:
 static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 	var c := r.get_center()
 	var rad := r.size.y * 0.5
+	var tile: Dictionary = hx.get("tile", {})
+	if not tile.is_empty():
+		_draw_tile(ci, c, rad, tile, int(hx.get("chest", 0)))
+		return
 	var pts := Hex.corners(c, rad - 4.0)
 	ci.draw_colored_polygon(Hex.corners(c, rad), Color(Palette.BG, 0.95))
 	ci.draw_colored_polygon(pts, hx.get("ground", Palette.BG))
@@ -1131,6 +1135,37 @@ static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 	elif pic != null:
 		var sz := fit(pic.get_size(), r.size.x - 16.0)
 		ci.draw_texture_rect(pic, Rect2((c - sz * 0.5).floor(), sz), false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
+
+
+## A hex's still from the map (BattleMapView.tile_still) inside the picture's circle of radius `rad`
+## round `c`: its top outline filled with its pixels at the largest scale that fits, edged in the
+## HUD's light; over it a cache's flat token where the painting has its hex and its tier's chest, as
+## the map draws both over its pixels.
+static func _draw_tile(ci: CanvasItem, c: Vector2, rad: float, tile: Dictionary, tier: int) -> void:
+	var tex: Texture2D = tile["texture"]
+	var corners: PackedVector2Array = tile["corners"]
+	var box := Rect2(corners[0], Vector2.ZERO)
+	for p in corners:
+		box = box.expand(p)
+	var k := minf((2.0 * rad - 8.0) / maxf(1.0, box.size.x), (2.0 * rad - 8.0) / maxf(1.0, box.size.y))
+	var mid := box.get_center()
+	var place := func(p: Vector2) -> Vector2: return c + (p - mid) * k
+	var pts := PackedVector2Array()
+	var rim := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for p in corners:
+		var q: Vector2 = place.call(p)
+		pts.append(q)
+		rim.append(c + (q - c) * (1.0 + 4.0 / rad))
+		uvs.append(p / tex.get_size())
+	ci.draw_colored_polygon(rim, Color(Palette.BG, 0.95))
+	ci.draw_colored_polygon(pts, Color.WHITE, uvs, tex)
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 2.5)
+	if tile.has("token"):
+		var tr: Rect2 = tile["token_rect"]
+		ci.draw_texture_rect(tile["token"], Rect2((place.call(tr.position) as Vector2).floor(), tr.size * k), false, Color(1, 1, 1, float(tile["token_a"])))
+	if tier > 0 and tile.has("chest_at"):
+		BattleMapView.draw_chest(ci, place.call(tile["chest_at"]), tier, 1.0, CACHE_PLATE)
 
 
 ## A pack's formation: its eight cells, the back rank's four over the front's (Unit.layout's

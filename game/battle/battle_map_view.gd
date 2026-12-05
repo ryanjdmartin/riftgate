@@ -980,6 +980,52 @@ func _draw_cache(c: Dictionary) -> void:
 	_map_space()
 
 
+## Hex `h` as the map shows it this moment, a still for the readout (Ryan, 5 December: "The hex
+## previews are just solid colors, which are pretty useless ... if it's easier to just show that tile
+## exactly as it is, that's fine too"): the composite's pixels round its top, painted or the
+## reconstruction's as the hex is, its props, a wreck's model and a cache's (in the 3D world: "Caches
+## on the map are only showing their painted versions, not their model versions"), read back once.
+## "texture" holds them, "corners" the hex's top outline in its pixels; a cache adds its flat
+## token's rect and strength where the painting has its hex ("token", "token_rect", "token_a"),
+## and where its chest stands ("chest_at"). {} headless, or with the hex off the glass.
+func tile_still(h: Vector2i) -> Dictionary:
+	if _mix == null or field == null or not field.map.has(h):
+		return {}
+	var d := _density()
+	var px := PackedVector2Array()
+	for p in MapOrient.corners(center(h), HEX_SIZE):
+		px.append(to_screen(p) * d)
+	var box := Rect2(px[0], Vector2.ZERO)
+	for p in px:
+		box = box.expand(p)
+	var img := _mix.get_texture().get_image()
+	if img == null:
+		return {}
+	var region := Rect2i(Vector2i(box.position.floor()), Vector2i(box.size.ceil()) + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if region.size.x < 8 or region.size.y < 8:
+		return {}
+	var o := Vector2(region.position)
+	var corners := PackedVector2Array()
+	for p in px:
+		corners.append(p - o)
+	var out := {"texture": ImageTexture.create_from_image(img.get_region(region)), "corners": corners}
+	var cache := field.cache_at(h)
+	if not cache.is_empty():
+		var kind := Battlefield.cache_kind(cache)
+		var at := center(h)
+		var flat := 1.0 - _solid_at(h) if Map3D.has_cache_model(kind) else 0.0
+		var tex := Sprites.map_cache(kind)
+		if flat > 0.02 and tex != null:
+			var ts := tex.get_size() * CACHE_TOKEN
+			var r := Rect2(at - Vector2(ts.x * 0.5, ts.y - SPRITE_FEET), ts)
+			out["token"] = tex
+			out["token_rect"] = Rect2(to_screen(r.position) * d - o, r.size * zoom * d)
+			out["token_a"] = flat
+		var chest := at + Vector2(0.0, -HEX_SIZE * 0.86) if Map3D.has_cache_model(kind) else at
+		out["chest_at"] = to_screen(chest) * d - o
+	return out
+
+
 ## The wrecks (Battlefield.wrecks; the model is Map3D's, seen in both worlds as a machine is):
 ## smoke rising off each where it lies and a burst of it as it comes down; with no 3D map, its flat
 ## mark, a dark plate with a heavy cross on it, so the hex reads as held by structure, never by a
