@@ -13985,3 +13985,14 @@ FF5000"). Cited by the bible's colour row.
   and chroma 44.5, `#c8a4ff` 73.8 and 39.7, the HUD 78.6 and 33.0). His read went the other way,
   so a distance the simulation finds among these blues and violets is a direction to show him,
   not a prediction of what he will see.
+
+## 5 December: the map's deep violet as the intent, and RED 60
+
+The same simulations and grounds. Cited by the bible's colour row.
+
+- The map's deep violet `#6a30c0` as the intent ("I'd like to see that darker one from the
+  skirmish, actually, as our intent here"): 2.7:1 on the plate's black (normal vision the worst), a
+  line 2.0:1 on its dark edge at worst (the Waste), the weakest of every intent tried; bare on the
+  grounds 1.0 (the Marsh) to 2.7. The shield's blue 7.5 (deutan), the Ability's blue-grey 25.5.
+- RED 60, the intent `#ff2000` with heat `#ff6000`: heat 7.4 from the intent (deutan), against 4.8
+  at `#ff5000`; 4.9:1 on the black (protan), 21.9 from the buff's green (deutan).

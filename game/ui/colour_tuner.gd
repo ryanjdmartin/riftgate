@@ -53,25 +53,24 @@ const ROLE_PRESETS := {
 
 ## The intent's swatches on the COLOURS page, each laying ROLE_INTENT, which its plate, its words and
 ## its lines wear alike (Ryan, 5 December: "Intent chips and lines need to be the same colour,
-## regardless of what we do"), with heat beside it, so one swatch undoes another; his three of the
-## first five ("Not the cyan or the off-white. White and Violet are ok"): white, the game's; the
-## enemy's violet as it is, since a redder one with its green lowered read nearer the BLUE HUD to
-## him, not further ("your change to violet d090ff made it harder to tell it apart from the previous
-## version, not easier, so maybe I was wrong"); and a red with heat moved toward orange ("I think
-## it's worth trying setting intent to the current heat red, and bringing heat red into orange"),
-## his of the same day ("Lets try intent FF2000, Heat FF5000"). docs/measurements.md, 5 December.
+## regardless of what we do"), with heat beside it, so one swatch undoes another, and never moving
+## the map's violets, which were picked there ("we should definitely not be setting the map intent
+## colours to anything we're changing here. The colour was chosen there, precisely"). His three of
+## the same day, white and the light violet retired for now: the map's deep violet, read from it
+## ("I'd like to see that darker one from the skirmish, actually, as our intent here"), and his red
+## with heat at either of two oranges ("I'd like to see intent red at the current ff2000, with both
+## heat ff5000 and ff6000 as options"). docs/measurements.md, 5 December.
 const RED_INTENT := "ff2000"
-const RED_HEAT := "ff5000"
-const INTENT_SWATCH_LABELS := {"white": "WHITE", "violet": "VIOLET", "red": "RED"}
+const RED_HEATS := {"red50": "ff5000", "red60": "ff6000"}
+const INTENT_SWATCH_LABELS := {"violet": "VIOLET", "red50": "RED 50", "red60": "RED 60"}
 
 static func intent_swatches() -> Dictionary:
 	var base := defaults()
-	var heat := (base["HEAT"] as Color).to_html(false)
-	return {
-		"white": {"ROLE_INTENT": "ffffff", "HEAT": heat},
-		"violet": {"ROLE_INTENT": (base["ENEMY"] as Color).to_html(false), "HEAT": heat},
-		"red": {"ROLE_INTENT": RED_INTENT, "HEAT": RED_HEAT},
-	}
+	var out := {"violet": {"ROLE_INTENT": (base["ENEMY_DEEP"] as Color).to_html(false), "HEAT": (base["HEAT"] as Color).to_html(false)}}
+	for id in RED_HEATS:
+		out[id] = {"ROLE_INTENT": RED_INTENT, "HEAT": RED_HEATS[id]}
+	return out
+
 
 static var _defaults := {}    # key -> Color, as the scripts declare them
 static var _picks := {}       # key -> Color, the tuner's settings

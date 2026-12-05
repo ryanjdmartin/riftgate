@@ -641,7 +641,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: WHITE the game's; VIOLET the enemy's violet; RED a red, heat moved toward orange. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
+	var note := Hud.label("INTENT: the colour of a Sprite's intent, its plate, its words and its lines alike: VIOLET the map's deep violet; RED 50 and RED 60 a red, heat at ff5000 or ff6000; none laid, the game's white. DEATH: the skull edged as every coming chip, or solid inside a black border. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)
