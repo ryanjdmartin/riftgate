@@ -659,6 +659,7 @@ func test_a_pack_tapped_with_nothing_in_hand_shows_its_fight() -> void:
 	s._on_hex_tapped(sq.pos)
 	assert_true(s.battle.orders.is_empty(), "nothing ordered")
 	assert_false(s._map.attack.is_empty(), "its fight shows: who joins, where a machine must stand")
+	assert_true(s._map.contact_hexes().is_empty(), "but no engage pulse on a pack only looked at")
 	assert_true(s._details.visible, "and its readout")
 	s._on_hex_tapped(s.battle.map.rift)
 	assert_true(s._map.attack.is_empty(), "a tap elsewhere puts it away")

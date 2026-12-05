@@ -765,7 +765,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 
 
 ## The Frame's model a `model` line asks for (`m`, its "key" naming it), made for it as the codex
-## makes its own, turning (MechView3D.make), kept while the same machine is shown and freed when
+## makes its own (MechView3D.make), turning unless its "spin" is false, kept while the same machine is shown and freed when
 ## none is; {} frees it.
 func _show_model(m: Dictionary) -> void:
 	var key := str(m.get("key", ""))
@@ -777,7 +777,7 @@ func _show_model(m: Dictionary) -> void:
 		_model = null
 	if key.is_empty():
 		return
-	_model = MechView3D.make(str(m["chassis"]), str(m.get("maker", "")), "clean", "", MechView3D.YAW_FRONT, MODEL_FRAME, true, m.get("paint", {}), m.get("plan", []))
+	_model = MechView3D.make(str(m["chassis"]), str(m.get("maker", "")), "clean", "", MechView3D.YAW_FRONT, MODEL_FRAME, bool(m.get("spin", true)), m.get("paint", {}), m.get("plan", []))
 	add_child(_model)
 
 

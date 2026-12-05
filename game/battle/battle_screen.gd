@@ -880,17 +880,20 @@ func _with_hex(lines: Array, h: Vector2i) -> Array:
 	return lines
 
 
-## A machine's readout lines with its model on their title, turning as the codex's turns (Ryan,
-## 4 December: "For Frames, instead of the hex with them on it, can we show the rotating model from
-## the codex?"; EntryReadout, `model`); its hex where the machines draw flat (MechView3D.look_setting).
+## A machine's readout lines with its model on their title, the codex's model (Ryan, 4 December:
+## "For Frames, instead of the hex with them on it, can we show the rotating model from the
+## codex?"; EntryReadout, `model`), turning but for the machine in hand, which holds still facing
+## out (5 December: "Maybe don't rotate the model with a frame in hand"); its hex where the
+## machines draw flat (MechView3D.look_setting).
 func _with_model(lines: Array, u: Unit) -> Array:
 	if MechView3D.look_setting().is_empty() or not MechView3D.has_model(u.chassis_id):
 		return _with_hex(lines, u.pos)
 	var db := ContentDB.load_default()
+	var spin := _map.selected != u
 	for l in lines:
 		if str(l.get("style", "")) == "title":
-			l["model"] = {"key": "%d|%s" % [u.id, u.chassis_id], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
-				"paint": u.paint, "plan": MechView3D.plan_for(u, db)}
+			l["model"] = {"key": "%d|%s|%s" % [u.id, u.chassis_id, spin], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
+				"paint": u.paint, "plan": MechView3D.plan_for(u, db), "spin": spin}
 			break
 	return lines
 
@@ -1628,6 +1631,7 @@ func _fight_preview() -> Dictionary:
 		var r := battle.roster(looked)
 		if not r.is_empty():
 			r["committed"] = battle.committed_in(r, _ordered_onto(r["targets"]))
+			r["looked"] = true   # only looked at: no engage pulse (BattleMapView.contact_hexes)
 			return r
 	return {}
 

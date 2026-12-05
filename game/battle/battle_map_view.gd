@@ -770,15 +770,15 @@ func _draw_map() -> void:
 		for pair in order_pairs():
 			_order_line(pair[0], pair[1])
 	# The fight shown (bible section 5): the next one ENGAGE opens, the one a dragged machine
-	# is over, or a pack looked at: its pack lit, the machines in it bracketed. No band says where
+	# is over, or a pack looked at: its pack lit (but a pack only looked at, contact_hexes), the
+	# machines in it bracketed. No band says where
 	# a machine must stand (the long wall brief 7.2): beside the pack, which the lit move shows.
 	# It stays through ENGAGE's own moves (Ryan, 24 November: the engage pulse "shouldn't disappear
 	# during a move animation"), and wears no label (the same day: "Remove all the 'fight // '
 	# popup labels everywhere"): the queue's crossed swords number it.
 	if not attack.is_empty() and (not is_blocking() or fights_through):
-		var targets: Array = attack.get("targets", [])
-		for u in targets:
-			_contact_effect((u as Unit).pos)
+		for h in contact_hexes():
+			_contact_effect(h)
 		for m in attack.get("committed", []):
 			var c := center((m as Unit).pos)
 			Hud.brackets(self, Rect2(c - Vector2(HEX_SIZE, HEX_SIZE) * 0.9, Vector2(HEX_SIZE, HEX_SIZE) * 1.8), _px(12.0), hud, _px(3.0))
@@ -2141,6 +2141,18 @@ func _field_rings(c: Vector2, r: float, dir: float, _phase: float, width: float 
 
 func _intent_breath() -> float:
 	return 0.5 + 0.5 * sin(_ring_t * 2.0)   # a touch quicker than the contact's 1.6 (Ryan, 30 September: halfway back from 2.4)
+
+
+## The hexes the engage pulse breathes on: the shown fight's packs, unless that fight is only a
+## pack looked at with nothing in hand (Ryan, 5 December: "Don't apply the engage effect with a pack
+## in hand"), whose machines' brackets still show.
+func contact_hexes() -> Array:
+	var out: Array = []
+	if attack.is_empty() or bool(attack.get("looked", false)):
+		return out
+	for u in attack.get("targets", []):
+		out.append((u as Unit).pos)
+	return out
 
 
 ## In the red (Ryan, 24 November: "The engage confirmed pulse needs to be in red too"; Palette.engage,
