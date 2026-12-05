@@ -504,11 +504,10 @@ def m_kite():
     # A Sprite's defend and Buckler Up: a tall war shield (Ryan's pictures, 5 December), its foot as
     # narrow as its top and widest at its shoulders just above halfway, a slot cut under its top
     # edge and a small four-pointed star low on its face, its tail long.
-    body = poly((8.8, 2.0), (15.2, 2.0), (17.6, 11.4), (15.2, 22.0), (8.8, 22.0), (6.4, 11.4))
-    slot = cbox(10.0, 3.6, 14.0, 5.6, 0.6)
-    star_ = poly((12, 11.8), (12.8, 14.4), (15.0, 15.2), (12.8, 16.0), (12.4, 20.6), (11.6, 20.6), (11.2, 16.0), (9.0, 15.2), (11.2, 14.4))
+    body = poly((9.6, 2.0), (14.4, 2.0), (16.6, 11.4), (14.4, 22.0), (9.6, 22.0), (7.4, 11.4))
+    slot = cbox(10.4, 3.6, 13.6, 5.6, 0.6)
+    star_ = poly((12, 11.8), (12.7, 14.5), (14.6, 15.2), (12.7, 15.9), (12.4, 20.6), (11.6, 20.6), (11.3, 15.9), (9.4, 15.2), (11.3, 14.5))
     return body.difference(U([slot, star_]))
-
 
 def m_lock():
     # A lock.
@@ -678,17 +677,16 @@ def m_knell():
 
 
 def m_last_gasp():
-    # Last Gasp: one last act as it falls, a dragon's jaws gaping, fanged, roaring up and to the
-    # right out of the lower left corner.
-    hinge = (1.0, 14.0)
-    upper = U([poly((-2.0, 6.0), (10.0, 7.4), (19.0, 10.2), (18.6, 12.4), (-2.0, 13.0))]
-              + [poly((x - 1.5, 12.2), (x + 1.5, 12.2), (x, 15.8)) for x in (9.0, 14.6)])
-    upper = upper.difference(poly((3.4, 8.4), (7.6, 9.0), (4.4, 10.6)))
-    lower = U([poly((-2.0, 15.0), (16.0, 15.0), (16.8, 16.6), (8.0, 20.6), (-2.0, 23.0))]
-              + [poly((x - 1.5, 15.2), (x + 1.5, 15.2), (x, 11.8)) for x in (6.2, 12.0)])
-    jaws = U([turn(upper, -40, hinge), turn(lower, -6, hinge)])
-    jaws = move(turn(jaws, 6, hinge), 1.6, 1.0)
-    return jaws.intersection(box(2, 2, 22, 22))
+    # Last Gasp: one last act as it falls, a dragon's fanged jaws gaping up and to the right out of
+    # the lower left corner, its roar going on from them.
+    hinge = (5.2, 18.8)
+    upper = U([poly((-5.0, -5.6), (4.0, -5.2), (9.6, -3.0), (12.8, -0.8), (-5.0, -0.8))]
+              + [poly((x - 1.3, -1.0), (x + 1.3, -1.0), (x, 2.4)) for x in (5.0, 8.8)])
+    lower = affinity.scale(upper, 1, -1, origin=(0.0, 0.0))
+    jaws = U([turn(upper, -34, (0.0, 0.0)), turn(lower, 34, (0.0, 0.0))])
+    jaws = move(turn(jaws, -45, (0.0, 0.0)), *hinge)
+    roar = U([arc(*hinge, r, -70, -20, w=1.9) for r in (13.6, 16.6)])
+    return U([jaws.difference(roar.buffer(CUT)), roar]).intersection(box(2, 2, 22, 22))
 
 def m_spin():
     # Spun Up and its kind: turning, three blades.
@@ -771,17 +769,18 @@ def m_debuff():
 
 
 def m_rises():
-    # A foe that gets back up (Undying, and a kill it rises from): a hand cut out of its gravestone,
-    # its wrist running out of the stone's foot.
-    stone = U([Polygon(arc_pts(12, 8.6, 6.6, 180, 360)), box(5.4, 8.6, 18.6, 22.0)])
-    palm = poly((10.9, 23.0), (10.9, 18.6), (10.2, 16.6), (10.2, 12.8), (14.6, 12.8), (14.6, 16.8), (14.0, 18.6), (14.0, 23.0))
-    thumb = bar((10.6, 16.2), (8.4, 13.4), w=1.6, cap="round")
-    base = U([palm, thumb]).buffer(0.9, join_style=1).buffer(-0.9, join_style=1)
-    fingers = [bar((x, 13.4), (x + lean, top), w=1.4, cap="round")
-               for x, top, lean in ((10.9, 9.4, -0.4), (12.1, 8.2, -0.1), (13.3, 8.6, 0.2), (14.2, 10.2, 0.4))]
-    hand = shrink(U([base] + fingers), 0.88, (12.4, 22.0))
+    # A foe that gets back up (Undying, and a kill it rises from): an open hand cut out of its
+    # gravestone, its wrist running out of the stone's foot.
+    stone = U([Polygon(arc_pts(12, 9.4, 7.4, 180, 360)), box(4.6, 9.4, 19.4, 22.0)])
+    palm = poly((9.4, 11.6), (15.4, 12.2), (15.8, 14.6), (15.4, 17.2), (14.4, 19.2), (14.2, 23.0),
+                (10.2, 23.0), (10.0, 19.4), (9.0, 17.6), (8.8, 14.4))
+    thumb = U([bar((9.8, 17.0), (7.6, 13.2), w=1.8, cap="round"), poly((9.2, 18.4), (8.0, 14.6), (9.6, 13.4))])
+    base = U([palm, thumb]).buffer(0.8, join_style=1).buffer(-0.8, join_style=1)
+    fingers = [bar(b, t, w=1.6, cap="round") for b, t in
+               (((10.1, 12.4), (9.5, 6.2)), ((11.8, 12.0), (11.7, 4.8)),
+                ((13.4, 12.2), (13.8, 5.6)), ((14.8, 13.2), (15.8, 8.6)))]
+    hand = U([base] + fingers)
     return stone.difference(hand).intersection(box(2, 2, 22, 22))
-
 
 def m_splits():
     # A kill that splits a foe in two: one body, and arrows aimed at the two smaller ones it becomes.
