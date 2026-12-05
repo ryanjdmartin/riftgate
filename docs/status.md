@@ -227,7 +227,8 @@ play line in the to-do's Ryan list.
   reaches moderate heat in under half an hour; MSAA costs no frame rate and no memory. The map
   draws once a frame, rests unseen under a fight, makes each machine's portrait as a battle opens,
   keeps the packs' walks on a tap that moves nothing, and hands its 3D camera to the renderer at
-  once. `tools/phone_watch.py` logs a run's memory, heat and frame rate over adb (`--perf` the
+  once; a model reads its rig sidecar once a game, kept read-only, and lowforge writes them
+  compact (5 December: the Macaque's tap and codex). `tools/phone_watch.py` logs a run's memory, heat and frame rate over adb (`--perf` the
   debug build's frame log, split by screen); it reads the kernel's memory count, since `dumpsys
   meminfo` (`--meminfo`, for a leak hunt) makes the game collect its garbage at every read. Six
   frames of about 190 ms in two minutes of a fight are unexplained. The runs:
