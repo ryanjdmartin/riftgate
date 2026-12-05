@@ -43,8 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
   naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
   next check is due 19 December; date this line again after each.
-- Tests: 1763 tests, 435,000 checks, green on 4.8-beta4 (5 December, the walkers' knees and
-  ankles, the Cassowary's hops and the Polar Bear's crouch). Read the checks' count, never
+- Tests: 1762 tests, 434,971 checks, green on 4.8-beta4 (5 December, the turning ankles'
+  trial on the Nemesis and the Cassowary). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -287,7 +287,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.736 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.737 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables

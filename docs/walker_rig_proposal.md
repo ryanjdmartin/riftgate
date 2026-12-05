@@ -7,7 +7,22 @@ walkers ankle pivots, then unwind a lot of this walk complexity and resolve the 
 cleaned up execution." Of what the pivot is: "I had meant a foot that can turn, but whatever you
 think it needs."
 
-Nothing here is built. Every limit and number below is Claude's lean, his to set.
+Every limit and number below is Claude's lean, his to set. Built so far (5 December, on "go ahead
+with the build"): order of work step 3 on the Nemesis and the Cassowary, without the model (step 2).
+A foot down holds its heading in the ground's frame; its ankle sets it to that heading and flat on the
+floor (`_end_kept`, now given a turned target); off the floor, the turn gives way in the ankle's own
+degrees across the step or swing; the hip's roll stops at the ankle's own tilt; a foot down steps
+where its ankle's turn or tilt would pass its limit by the next frame. The trial keeps the trial-turn
+solve, `SQUARE_SWAY` and the miss check; they go with the roster's move. The Cassowary's last change
+is out (section 2, Runs); its set-off and stop are not yet reworked.
+
+Measured against the same rig with the ankles' turn and tilt taken off (a turn on the spot, corners,
+a tight turn and a slow one; the Cassowary at move 3): a held foot turned on the floor with the body,
+70 to 140° a second, and turns 0 now (15 a second at the most, the Nemesis on the spot and the
+Cassowary's slow turn); the Nemesis's held feet slide a twentieth of what they did in its corners
+(0.44 to 0.02 of its size a second at the most) but more on the spot and in the slow turn (0.07 to
+0.14, 0.05 to 0.36); the Cassowary's slide a third less in its corners, and it is off both feet 24
+frames at a time at the most, 31 before.
 
 ## 1. The root cause
 

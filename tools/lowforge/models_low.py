@@ -4093,7 +4093,9 @@ def cassowary(b):
                 _beam(b, tuple(p0 + Vector((s * 3.4, 0.0, 0.0))), tuple(p1 + Vector((s * 3.4, 0.0, 0.0))), _sq(0.8, 6.4), _sq(0.8, 5.4), "livery.livery2", "shin_plate")
                 _beam(b, tuple(p0 + back * 3.6), tuple(p1 + back * 3.4), _poly(0.9, 6), _poly(0.9, 6), "steel.dark", "tendon")
                 b.prism("x", x, hock[1], hock[2], 3.6, 8.0, "steel.dark", 8, "hock", phase=math.pi / 8)
-                with b.joint("ankle_" + side, hock, limits=(-60.0, 80.0)):
+                # The hock turns and tilts as well as bending (Ryan, 5 December: "give the walkers ankle pivots"):
+                # a planted foot keeps its heading and lies flat as the leg moves over it; the toe keeps its own pitch.
+                with b.joint("ankle_" + side, hock, limits={"pitch": (-60.0, 80.0), "yaw": (-30.0, 30.0), "roll": (-15.0, 15.0)}):
                     _beam(b, hock, ball, _sq(4.6, 5.0), _sq(4.2, 4.2), "steel.dark", "shank")
                     by = ball[1]
                     b.loft([(by - 10.0, rect(x, 8.0, 0.0, 2.6)), (by - 7.5, rect(x, 10.0, 0.0, 4.8)), (by - 0.6, rect(x, 10.0, 0.0, 4.8))], "steel.plate", "heel")
@@ -6375,7 +6377,10 @@ def nemesis(b):
             _beam(b, knee, hip, _sq(12.0, 13.0), _sq(13.0, 14.0), "steel.panel", "thigh")
             b.loft([(-2.0, rect(cx, 14.0, 34.0, 44.0)), (6.0, rect(cx, 11.0, 36.0, 42.0))], "steel.plate", "cuisse")
             with b.joint("knee_%s" % side, knee, limits=(-100.0, 20.0)):
-                with b.joint("ankle_%s" % side, ankle, limits=(-45.0, 100.0)):
+                # The ankle turns and tilts as well as bending (Ryan, 5 December: "give the walkers ankle pivots"):
+                # a planted foot keeps its heading and lies flat as the leg moves over it, a humanoid's ankle
+                # never so far as to read as broken.
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-45.0, 100.0), "yaw": (-25.0, 25.0), "roll": (-15.0, 15.0)}):
                     b.loft([(-12.0, rect(cx, 15.0, 0.0, 6.0)), (4.0, rect(cx, 16.0, 0.0, 8.0)), (18.0, rect(cx, 13.0, 0.0, 3.0))], "steel.plate", "sabaton")
                 _beam(b, ankle, knee, _sq(10.0, 11.0), _sq(9.0, 10.0), "steel.panel", "shin")
                 b.loft([(2.0, rect(cx, 13.0, 12.0, 26.0)), (9.0, rect(cx, 10.0, 14.0, 24.0))], "steel.plate", "greave")
