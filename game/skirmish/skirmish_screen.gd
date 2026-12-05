@@ -8,10 +8,10 @@ extends Control
 ##   formation   two ranks of four unit views; a massive foe spans both ranks of its column;
 ##               under each foe its intent (fantasy icon and number) and its statuses
 ##   powers      the commander's powers in their slots either side of Reroll, before or after
-##               attacking: a tap reads one, or uses one aimed at nothing; a drag aims one at a die,
+##               attacking: a tap reads one, or uses one aimed at nothing; a hold reads any; a drag aims one at a die,
 ##               a Frame or a Sprite; the intent eye floating at the right between the fields
-##   dice        a double-tap shows the whole die at its live numbers and a hold alone locks (23
-##               November); a drag of the crosshair onto a target spends
+##   dice        a hold shows the whole die at its live numbers and a double-tap locks (5
+##               December); a drag of the crosshair onto a target spends
 ##   mechs       gauges hugging the sprite, warning chips under it: shield break, component
 ##               risk, wreck, overheat; the gauges pulse where they are about to change
 ##   bottom      End turn bottom-left, asking first over unspent dice; Undo bottom-right
@@ -182,7 +182,7 @@ var _log_full_scroll: ScrollContainer
 ## where the log is"): a slot each, in the fight's order. One is aimed as a die is, by a drag: at a
 ## die or its Frame, at any Frame for one over the whole team, or at a Sprite; a tap reads it. One
 ## aimed at nothing (Recalibrate) is used by a tap instead (Ryan, 4 December: "Recalibrate should be
-## a tap, not a drag"), UNDO taking it back as any power that draws nothing; a double-tap reads any.
+## a tap, not a drag"), UNDO taking it back as any power that draws nothing; a hold reads any.
 var _power_views: Array[PowerSlotView] = []
 var _power_from: int = -1            # the power in hand, by slot; -1 for none
 ## A Decoy dropped on its Sprite, waiting on the Frame it turns the Sprite on (a Lure power's second
@@ -569,7 +569,6 @@ func _build() -> void:
 			v.chip_wrap = _chip_wrap(_rank_x(rank, col))   # a foe's chips wrap at its column, wider than its drawing
 			_place(v, Vector2(_rank_x(rank, col) - SLOT_SIZE.x * 0.5, y), SLOT_SIZE)
 			v.held.connect(_on_foe_held.bind(v))
-			v.double_tapped.connect(_on_foe_double_tapped.bind(v))
 			v.tapped.connect(_on_foe_tapped.bind(v, rank, col))
 			_slot_views[rank][col] = v
 			# A twin slot's right-hand half (26 October): the slot's right half while the pair
@@ -580,7 +579,6 @@ func _build() -> void:
 			tv.visible = false
 			_place(tv, Vector2(_rank_x(rank, col), y), Vector2(SLOT_SIZE.x * 0.5, SLOT_SIZE.y))
 			tv.held.connect(_on_foe_held.bind(tv))
-			tv.double_tapped.connect(_on_foe_double_tapped.bind(tv))
 			tv.tapped.connect(_on_foe_tapped.bind(tv, rank, col, true))
 			_twin_views[rank][col] = tv
 		var mv := UnitView.new()
@@ -591,7 +589,6 @@ func _build() -> void:
 		mv.chip_wrap = _col_pitch() - 6.0
 		_place(mv, Vector2(_col_x(col) - MASSIVE_SIZE.x * 0.5, BACK_Y), MASSIVE_SIZE)
 		mv.held.connect(_on_foe_held.bind(mv))
-		mv.double_tapped.connect(_on_foe_double_tapped.bind(mv))
 		mv.tapped.connect(_on_foe_tapped.bind(mv, -1, col))
 		_massive_views[col] = mv
 	_pair_marks = PairMarks.new()
@@ -627,12 +624,12 @@ func _build() -> void:
 	# The commander's powers over the dice, where the log strip stood (Ryan, 3 December: "Go with two
 	# slots, they can go where the log is, and log can move to a button popup"): a slot each at the
 	# row's ends, Reroll between them (power_slot_rect). A tap reads one, or uses one aimed at nothing;
-	# a drag aims one as a die is aimed.
+	# a hold reads any; a drag aims one as a die is aimed.
 	for k in range(sk.powers.size()):
 		var pv := PowerSlotView.new()
 		_place(pv, power_slot_rect(k).position, power_slot_rect(k).size)
 		pv.tapped.connect(_on_power_tapped.bind(k))
-		pv.double_tapped.connect(_read_power.bind(k))   # no whole to show: it reads
+		pv.held.connect(_read_power.bind(k))   # no whole to show: it reads
 		pv.drag_started.connect(_on_power_drag_started.bind(k))
 		pv.drag_moved.connect(_on_power_drag_moved)
 		pv.drag_ended.connect(_on_power_drag_ended)
@@ -646,11 +643,13 @@ func _build() -> void:
 		_place(d, Vector2(cx - DIE_SIZE * 0.5, DIE_Y), DieFaceView.view_size())
 		# A tap reads the die once the double-tap window has passed, so a double-tap, which locks,
 		# never flashes the readout open (Ryan, 30 October: "Yeah, agreed to all"); the face lights
-		# from the touch so the beat never reads as lag. A hold locks too.
+		# from the touch so the beat never reads as lag. The die is the one place a tap waits (Ryan,
+		# 5 December: the lock "will need to change from hold to double-tap, so that will be the
+		# only place the delay will still exist"); a hold opens the whole die, as a hold opens a codex.
 		d.confirm_taps = true
 		d.tapped.connect(_on_die_tapped.bind(i))
-		d.double_tapped.connect(_open_die_view.bind(i))   # the whole die as the fight has it (Ryan, 23 November); a hold alone locks
-		d.held.connect(_toggle_lock.bind(i))
+		d.double_tapped.connect(_toggle_lock.bind(i))
+		d.held.connect(_open_die_view.bind(i))   # the whole die as the fight has it (Ryan, 23 November)
 		d.drag_started.connect(_on_drag_started.bind(i))
 		d.drag_moved.connect(_on_drag_moved)
 		d.drag_ended.connect(_on_drag_ended)
@@ -750,7 +749,6 @@ func _build() -> void:
 		_place(v, Vector2(cx - MECH_SIZE.x * 0.5, MECH_Y), MECH_SIZE)
 		v.held.connect(_on_mech_held.bind(i))
 		v.tapped.connect(_on_mech_tapped.bind(i))
-		v.double_tapped.connect(_on_mech_double_tapped.bind(i))
 		_mech_views.append(v)
 
 	# The White Rhino's Enforcer in flight (its Drone), over the foes and the machines, under the
@@ -1110,7 +1108,7 @@ func _toggle_log_full() -> void:
 
 
 func _build_codex() -> void:
-	# Codex: a double-tap opens it; a tap anywhere outside closes it (`CodexBox`).
+	# Codex: a hold opens it; a tap anywhere outside closes it (`CodexBox`).
 	_codex = CodexBox.new()
 	add_child(_codex)
 
@@ -2547,8 +2545,8 @@ func _show_details(text: String, near: Control, entry: Array = [], top: float = 
 ## A tap on a die reads it, as a tap on a unit does (Ryan, 30 October: "change lock/unlock to
 ## hold and double-tap, and tap to inspect for dice ... That way it's standard across the
 ## board"): its readout opens, a tap on it again closes it, a tap on another die or unit moves it
-## there. The readout stays open, so its terms take a tap too. A hold or a double-tap locks, and
-## leaves the readouts as they stand. A tap lands a beat late, so one that lands as the enemy's
+## there. The readout stays open, so its terms take a tap too. A double-tap locks (a hold until 5
+## December, which opens the whole die now), and leaves the readouts as they stand. A tap lands a beat late, so one that lands as the enemy's
 ## turn replays, or under a codex opened meanwhile, is dropped.
 func _on_die_tapped(i: int) -> void:
 	if _replay_shade.visible or _codex.is_open():
@@ -2565,8 +2563,8 @@ func _on_die_tapped(i: int) -> void:
 ## not yet spent.
 func _toggle_lock(i: int) -> void:
 	if _pending.get("mech", -1) == i:
-		# The die waiting on a Swap's second target is being spent: nothing to lock, so a hold
-		# reads it as a hold on a unit does.
+		# The die waiting on a Swap's second target is being spent: nothing to lock, so a double-tap
+		# reads it as a tap does.
 		if _pop != {"die": i}:
 			_open_pop({"die": i})
 		return
@@ -2576,8 +2574,8 @@ func _toggle_lock(i: int) -> void:
 	if not ms.alive() or ms.assigned:
 		return
 	if ms.held_entry >= 0:
-		# Locked in by the commander (Lock In): the lock holds this round, so a hold reads the die as
-		# a hold on a unit does, its readout saying what it keeps.
+		# Locked in by the commander (Lock In): the lock holds this round, so a double-tap reads the
+		# die as a tap does, its readout saying what it keeps.
 		if _pop != {"die": i}:
 			_open_pop({"die": i})
 		return
@@ -2665,7 +2663,7 @@ func _show_die(i: int) -> bool:
 	# October: "it just turns the iconography into text"): its place and name, what holds on
 	# it now, its codex, a line for each mark on the die, a number the live sources moved
 	# highlighted, its own rules last, its tags (EntryReadout).
-	# The whole die is the double-tap's, a stepping die's chambers round its cylinder with it: a
+	# The whole die is the hold's, a stepping die's chambers round its cylinder with it: a
 	# tap shows the entry alone (Ryan, 24 November: "single tap on the cassowary die doesn't need to
 	# show the whole circle"), its next chamber on its line below.
 	var at := ms.face_index
@@ -2749,23 +2747,12 @@ func _on_foe_tapped(v: UnitView, rank: int, col: int, twin: bool = false) -> voi
 		_open_pop(what)
 
 
-func _on_foe_held(v: UnitView) -> void:
-	var what := _pop_for(v)
-	if not what.is_empty() and what != _pop:
-		_open_pop(what)
-
-
 func _on_mech_tapped(i: int) -> void:
 	if _land_wait(i):
 		return
 	if _pop == {"mech": i}:
 		_close_pop()
 	else:
-		_open_pop({"mech": i})
-
-
-func _on_mech_held(i: int) -> void:
-	if _pop != {"mech": i}:
 		_open_pop({"mech": i})
 
 
@@ -2967,7 +2954,9 @@ static func _hold_title(name: String) -> Dictionary:
 	return {"style": "title", "text": name.to_upper(), "parts": [], "place": ""}
 
 
-func _on_foe_double_tapped(v: UnitView) -> void:
+## A unit held: its codex (Ryan, 5 December: "remove double tap codex on everything and replace it
+## with hold").
+func _on_foe_held(v: UnitView) -> void:
 	var foe: Foe = _view_foe.get(v, null)
 	if foe != null:
 		KeywordTip.fills = term_fills(foe)
@@ -2975,7 +2964,7 @@ func _on_foe_double_tapped(v: UnitView) -> void:
 		_open_codex(ContentDB.load_default().codex_for_foe(foe))
 
 
-func _on_mech_double_tapped(i: int) -> void:
+func _on_mech_held(i: int) -> void:
 	var ms: Skirmish.MechState = sk.mechs[i]
 	# The codex is the machine as it stands outside the fight (Ryan, 23 November: "Codex does not
 	# need to show the current die face. Codex entries should only ever show elements as they are
@@ -2985,7 +2974,7 @@ func _on_mech_double_tapped(i: int) -> void:
 	_open_codex(ContentDB.load_default().codex_for_unit(ms.unit))
 
 
-## The whole die on a double-tap (Ryan, 23 November: "Die face double tap needs to open a display
+## The whole die on a hold (a double-tap until 5 December; Ryan, 23 November: "Die face double tap needs to open a display
 ## of the whole die, with current buffs and debuffs applied to all faces. That leaves only hold to
 ## lock the die"): every entry as the fight now has it, at its live numbers, the one showing
 ## marked, in the codex's panel with nothing else of the machine's.

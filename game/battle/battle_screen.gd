@@ -237,7 +237,7 @@ static func _default_battle() -> Battle:
 # ---------------------------------------------------------------- build
 
 var _codex: CodexBox = null
-var _formation: FormationBox = null   # a pack's grid, a double-tap on the pack (FormationBox)
+var _formation: FormationBox = null   # a pack's grid, a hold on the pack (FormationBox)
 
 
 func _build() -> void:
@@ -276,8 +276,7 @@ func _build() -> void:
 	MapOrient.apply_setting()   # the wall at the left or the bottom, before anything is laid out
 	_map.set_field(battle.field)
 	_map.hex_tapped.connect(_on_hex_tapped)
-	_map.hex_double_tapped.connect(_on_hex_double_tapped)
-	_map.unit_held.connect(_on_unit_held)
+	_map.hex_held.connect(_on_hex_held)
 	_map.route_drag_started.connect(_on_route_drag_started)
 	_map.route_drag_to.connect(_on_route_drag_to)
 	_map.route_drag_ended.connect(_on_route_drag_ended)
@@ -285,7 +284,6 @@ func _build() -> void:
 	_map.wall_struck.connect(_on_wall_struck)
 	_map.cutscene_changed.connect(_on_cutscene)
 	_apply_display()
-	_map.hold_released.connect(_on_hold_released)
 
 	_resolve_btn = HudButton.new("END TURN", _on_main_button)
 	_resolve_btn.sound = ""   # the lever is the sound
@@ -693,13 +691,13 @@ func _on_hex_tapped(h: Vector2i) -> void:
 		return
 	if u != null and u.is_player() and not u.is_static():
 		_select(u)
-		_on_unit_held(u)   # its shield, hull, move and actions, in the readout
+		_read_unit(u)   # its shield, hull, move and actions, in the readout
 		Sound.play("map_select", MAP_TAP_DB)
 	elif u != null and u.is_enemy():
 		# Nothing in hand: the pack's fight is shown, who would join and who is ordered in
 		# (_inspected_pack reads it off the inspected hex).
 		_map.inspected = h
-		_on_unit_held(u)
+		_read_unit(u)
 		Sound.play("map_select", MAP_TAP_DB)
 	elif u == null and battle.field.map.has(h) and not battle.field.map.is_structure(h):
 		# Nothing to move: the tap asks what the ground is (Ryan, 21 September), and what lies on
@@ -748,7 +746,7 @@ func _tap_in_hand(sel: Unit, h: Vector2i, u: Unit) -> void:
 		# November, asked: "Cancel it, select new").
 		var had := battle.cancel(sel)
 		_select(u)
-		_on_unit_held(u)
+		_read_unit(u)
 		Sound.play("map_select", MAP_TAP_DB)
 		_refresh(had)
 		_autosave()
@@ -842,7 +840,8 @@ func _refuse() -> void:
 	Sound.say("refuse")
 
 
-func _on_unit_held(u: Unit) -> void:
+## A unit tapped: its readout (a machine's with its model, a pack's with its formation).
+func _read_unit(u: Unit) -> void:
 	_show_details(_with_model(mech_lines(u), u) if u.is_player() else pack_lines(u))   # a pack's picture is its formation
 
 
@@ -882,18 +881,17 @@ func _with_hex(lines: Array, h: Vector2i) -> Array:
 
 ## A machine's readout lines with its model on their title, the codex's model (Ryan, 4 December:
 ## "For Frames, instead of the hex with them on it, can we show the rotating model from the
-## codex?"; EntryReadout, `model`), turning but for the machine in hand, which holds still facing
-## out (5 December: "Maybe don't rotate the model with a frame in hand"); its hex where the
-## machines draw flat (MechView3D.look_setting).
+## codex?"; EntryReadout, `model`), held still facing out (5 December: "Never turn models on the
+## map, the codex is the only place it needs to"); its hex where the machines draw flat
+## (MechView3D.look_setting).
 func _with_model(lines: Array, u: Unit) -> Array:
 	if MechView3D.look_setting().is_empty() or not MechView3D.has_model(u.chassis_id):
 		return _with_hex(lines, u.pos)
 	var db := ContentDB.load_default()
-	var spin := _map.selected != u
 	for l in lines:
 		if str(l.get("style", "")) == "title":
-			l["model"] = {"key": "%d|%s|%s" % [u.id, u.chassis_id, spin], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
-				"paint": u.paint, "plan": MechView3D.plan_for(u, db), "spin": spin}
+			l["model"] = {"key": "%d|%s" % [u.id, u.chassis_id], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
+				"paint": u.paint, "plan": MechView3D.plan_for(u, db)}
 			break
 	return lines
 
@@ -1090,10 +1088,6 @@ static func wreck_lines(u: Unit) -> Array:
 	return [_title(u.display_name, Templates.say("map.wreck")), _readout(Templates.say("map.wreck_holds"))]
 
 
-func _on_hold_released() -> void:
-	_details.visible = false
-
-
 # ---------------------------------------------------------------- the menu
 
 var _menu: PauseMenu = null
@@ -1151,23 +1145,22 @@ func _toggle_tuner() -> void:
 		_tuner.visible = not _tuner.visible
 
 
-## Double-tap a unit for what it is (Ryan, 22 September: the player needs that on the map as much
-## as in the fight): a machine's codex, its own; a pack's formation or the boss's, the grid its
+## Hold a unit for what it is (Ryan, 22 September: the player needs that on the map as much as in
+## the fight; a hold in place of a double-tap since 5 December): a machine's codex, its own; a pack's formation or the boss's, the grid its
 ## fight deals, a foe in it its own codex (23 November); a cache's codex.
-func _on_hex_double_tapped(h: Vector2i) -> void:
+func _on_hex_held(h: Vector2i) -> void:
 	if battle.state == Battle.State.DONE:
 		return
 	var u := _map.unit_at_shown(h)
 	if u == null:
 		# A cache has its codex (Ryan, 23 November: "Should be able to double-tap a cache on the map
-		# and open a codex entry for it"); the gate and the rift carry none (9 November: not selectable).
+		# and open a codex entry for it", a hold since 5 December); the gate and the rift carry none
+		# (9 November: not selectable).
 		var cache := battle.field.cache_at(h)
 		if not cache.is_empty():
-			_details.visible = false
 			_codex.move_to_front()
 			_codex.open(cache_codex(cache))
 		return
-	_details.visible = false
 	if u.is_enemy():
 		# A pack shows its formation (the same day: "When double tapping a pack, it should show the
 		# formation. Double tapping a unit in the formation opens it's codex entry"), and the boss
@@ -1181,7 +1174,7 @@ func _on_hex_double_tapped(h: Vector2i) -> void:
 	_codex.open(codex_entry_for(u))
 
 
-## A foe in an open formation double-tapped: its codex in the formation's place, one shade on the
+## A foe in an open formation tapped: its codex in the formation's place, one shade on the
 ## screen (Ryan, 23 November: the two plates' shades doubled), BACK returning to the formation.
 func _on_formation_foe(fid: String) -> void:
 	var db := ContentDB.load_default()

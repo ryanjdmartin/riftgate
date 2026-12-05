@@ -15,14 +15,14 @@ extends Control
 ## Gestures (the dice's, Ryan, 30 October), as the screen reads them:
 ##   tap         -> `tapped`         read the power: its readout opens, or closes; one aimed at nothing
 ##                                   (Recalibrate) is used instead while it may be (Ryan, 4 December)
-##   double-tap  -> `double_tapped`  read it, any power: a power has no whole to show
+##   hold        -> `held`           read it, any power (a double-tap until Ryan's 5 December: "remove
+##                                   double tap codex on everything and replace it with hold")
 ##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   aim it at a die, a Frame or a
 ##                                   Sprite: the one way to use any other, as a drag is the one way to spend
-## A tap lands once the double-tap window has passed with no second touch, so a double-tap never
-## shows a tap's work; the plate lights from the touch, so the beat never reads as lag.
+## A tap lands as the finger lets go; the plate lights from the touch.
 
 signal tapped
-signal double_tapped
+signal held
 signal drag_started
 signal drag_moved(global_pos: Vector2)
 signal drag_ended(global_pos: Vector2)
@@ -53,9 +53,8 @@ var can_drag: bool = true
 var _pressed := false
 var _press_pos := Vector2.ZERO
 var _dragging := false
-var _last_tap_at := -10.0
-var _tap_due := -1.0         # when a tap waiting out the double-tap window lands; negative, none
-var _second := false         # this touch came inside the window after a tap: its release is the double-tap
+var _holding := false
+var _press_at := 0.0
 
 
 func _init() -> void:
@@ -91,30 +90,21 @@ func _gui_input(event: InputEvent) -> void:
 			_pressed = true
 			_dragging = false
 			_press_pos = event.global_position
-			var now := Time.get_ticks_msec() / 1000.0
-			_second = now - _last_tap_at <= DieFaceView.DOUBLE_TAP_SECONDS
+			_holding = false
+			_press_at = Time.get_ticks_msec() / 1000.0
 		else:
 			if _dragging:
 				drag_ended.emit(event.global_position)
-			elif _pressed:
-				var now := Time.get_ticks_msec() / 1000.0
-				if _second:
-					_second = false
-					_last_tap_at = -10.0
-					_tap_due = -1.0   # the double-tap stands in for its first tap
-					double_tapped.emit()
-				else:
-					_last_tap_at = now
-					_land_tap()
-					_tap_due = now + DieFaceView.DOUBLE_TAP_SECONDS
+			elif _pressed and not _holding and can_tap:
+				tapped.emit()
 			_pressed = false
 			_dragging = false
+			_holding = false
 			queue_redraw()
 		accept_event()
-	elif event is InputEventMouseMotion and _pressed:
+	elif event is InputEventMouseMotion and _pressed and not _holding:
 		if not _dragging and can_drag and event.global_position.distance_to(_press_pos) > DieFaceView.DRAG_THRESHOLD:
 			_dragging = true
-			_tap_due = -1.0   # a tap and then a drag is the drag
 			drag_started.emit()
 		if _dragging:
 			drag_moved.emit(event.global_position)
@@ -122,24 +112,15 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _tap_due >= 0.0 and not _pressed and Time.get_ticks_msec() / 1000.0 >= _tap_due:
-		_land_tap()
+	if _pressed and not _dragging and not _holding and Time.get_ticks_msec() / 1000.0 - _press_at >= DieFaceView.HOLD_SECONDS:
+		_holding = true
+		held.emit()
 	if armed:
 		queue_redraw()
 
 
-## A tap waiting out the double-tap window lands now, if one is waiting.
-func _land_tap() -> void:
-	if _tap_due < 0.0:
-		return
-	_tap_due = -1.0
-	queue_redraw()
-	if can_tap:
-		tapped.emit()
-
-
 func _lit() -> bool:
-	return armed or (_pressed and not _dragging) or _tap_due >= 0.0
+	return armed or (_pressed and not _dragging)
 
 
 func _draw() -> void:

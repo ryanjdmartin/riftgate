@@ -616,7 +616,7 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 ## (BattleScreen.hex_picture), drawn as the map draws the hex: its ground, an edge in the HUD's
 ## light, the occupant over it at its own size, a cache's token at its feet with its tier's chest
 ## over it as the map stands them. A line's `model` is {"key", "chassis", "maker", "paint", "plan"}
-## (BattleScreen._with_model), the codex's turning model (MechView3D) at its look and angle. A
+## (BattleScreen._with_model), the codex's model (MechView3D) at its look and angle, held still. A
 ## line's `formation` is a pack's eight cells (FormationBox.cells_of), drawn as the formation box
 ## draws them, the back rank over the front, each foe its map token on a plate at three times its
 ## pixels and an empty cell dashed. A title's `pips` are the pack's threat, bare after its name as
@@ -747,13 +747,13 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	y = maxf(y, pic_foot)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
-	var turning: Dictionary = {}   # the picture that is a Frame's model, if one is
+	var shown: Dictionary = {}   # the picture that is a Frame's model, if one is
 	for p in _pictures:
 		if not (p["model"] as Dictionary).is_empty():
-			turning = p
-	_show_model(turning.get("model", {}))
+			shown = p
+	_show_model(shown.get("model", {}))
 	if _model != null:
-		turning["texture"] = _model.get_texture()
+		shown["texture"] = _model.get_texture()
 	if not _pictures.is_empty() and _pics == null:
 		_pics = _Pictures.new()
 		add_child(_pics)
@@ -765,7 +765,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 
 
 ## The Frame's model a `model` line asks for (`m`, its "key" naming it), made for it as the codex
-## makes its own (MechView3D.make), turning unless its "spin" is false, kept while the same machine is shown and freed when
+## makes its own (MechView3D.make) but held still, kept while the same machine is shown and freed when
 ## none is; {} frees it.
 func _show_model(m: Dictionary) -> void:
 	var key := str(m.get("key", ""))
@@ -777,7 +777,7 @@ func _show_model(m: Dictionary) -> void:
 		_model = null
 	if key.is_empty():
 		return
-	_model = MechView3D.make(str(m["chassis"]), str(m.get("maker", "")), "clean", "", MechView3D.YAW_FRONT, MODEL_FRAME, bool(m.get("spin", true)), m.get("paint", {}), m.get("plan", []))
+	_model = MechView3D.make(str(m["chassis"]), str(m.get("maker", "")), "clean", "", MechView3D.YAW_FRONT, MODEL_FRAME, false, m.get("paint", {}), m.get("plan", []))
 	add_child(_model)
 
 

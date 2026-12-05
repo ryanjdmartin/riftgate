@@ -13,8 +13,10 @@ extends Control
 ##
 ## Gestures (the skirmish's, Ryan, 30 October):
 ##   tap         -> `tapped`          read the die: its readout opens, or closes
-##   double-tap  -> `double_tapped`   the whole die (the screen opens it)
-##   hold        -> `held` / `hold_released`   lock or unlock
+##   double-tap  -> `double_tapped`   lock or unlock (Ryan, 5 December: "the die lock will need to
+##                                    change from hold to double-tap, so that will be the only place the
+##                                    delay will still exist")
+##   hold        -> `held` / `hold_released`   the whole die (the screen opens it), as a hold opens a codex
 ##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   spend the face on a target
 ## With `confirm_taps` a tap lands only once the double-tap window has passed with no second tap,
 ## so a double-tap never shows a tap's work; the face lights from the touch until the tap lands.

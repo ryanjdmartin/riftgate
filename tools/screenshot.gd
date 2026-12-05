@@ -80,14 +80,14 @@ func _apply_pose() -> void:
 	var s: SkirmishScreen = _node
 	match _pose:
 		"codex":
-			s._on_foe_double_tapped(s._foe_view_for(s.sk.front[0]))
+			s._on_foe_held(s._foe_view_for(s.sk.front[0]))
 		"mechcodex":
-			s._on_mech_double_tapped(0)
+			s._on_mech_held(0)
 		"termtip":
 			# A term's tip (30 October): the first machine's codex, then the first term its passive
 			# names opened as a tap on it opens it, once the plate has laid out (RIFTGATE_TEAM
 			# chooses the machine).
-			s._on_mech_double_tapped(0)
+			s._on_mech_held(0)
 			_later(2, func() -> void:
 				var r: EntryReadout = s._codex._passives
 				if not r._hits.is_empty():
@@ -144,7 +144,7 @@ func _apply_pose() -> void:
 			s._on_drag_started(0)
 			s._on_drag_moved(s._reboot_btn.get_global_rect().get_center())
 		"dieview":
-			# A die's double-tap (23 November): the whole die at its live numbers, the one showing marked.
+			# A die's hold (23 November, a double-tap until 5 December): the whole die at its live numbers, the one showing marked.
 			s._open_die_view(0)
 		"powers":
 			# The commander's powers used (3 December; RIFTGATE_POWERS picks them, lock_in,feint for
@@ -448,7 +448,7 @@ func _apply_pose() -> void:
 ## (two machines ordered onto two packs: the numbered fights and ENGAGE 1 OF 2), draft (a
 ## route drawn by hand, about halfway through the move), carry (a
 ## carrier's route drawn to a stop where its rider cannot land: NO ROOM), hold (a
-## pack's readout; boss and ground the others'), bossformation (the boss's formation, its double-tap), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
+## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
 ## ended), attack (a fight set up beside a pack), caught (a hunter's forced fight), engage
 ## (the handover into a fight), bosscontact (the boss's reveal).
 func _apply_battle_pose() -> void:
@@ -466,9 +466,9 @@ func _apply_battle_pose() -> void:
 				if not dests.is_empty():
 					s._on_hex_tapped(dests[0])
 		"hold":
-			s._on_unit_held(b.field.packs()[0])
+			s._read_unit(b.field.packs()[0])
 		"boss":
-			s._on_unit_held(b.boss)
+			s._read_unit(b.boss)
 		"ground":
 			# Nothing in hand, a tap on the first open water (else ruins): what the ground is.
 			var pick := Vector2i(-9999, -9999)
@@ -677,17 +677,17 @@ func _apply_battle_pose() -> void:
 			s._map.zoom_at(s._map.size * 0.5, 2.4)
 			s._map.scroll_to_unit(b.mechs()[0] if _pose == "zoom" else b.mechs()[b.mechs().size() - 1])
 		"codex":
-			s._on_hex_double_tapped(b.mechs()[0].pos)
+			s._on_hex_held(b.mechs()[0].pos)
 		"formation":
-			# A pack's formation, its double-tap (23 November).
-			s._on_hex_double_tapped(b.field.packs()[0].pos)
+			# A pack's formation, its hold (23 November).
+			s._on_hex_held(b.field.packs()[0].pos)
 		"bossformation":
-			# The boss's formation, its double-tap as a pack's (1 December): its fight's grid.
-			s._on_hex_double_tapped(b.boss.pos)
+			# The boss's formation, its hold as a pack's (1 December): its fight's grid.
+			s._on_hex_held(b.boss.pos)
 		"foecodex":
-			# A foe's codex over its pack's formation, a double-tap on it there.
+			# A foe's codex over its pack's formation, a tap on it there.
 			var pk: Unit = b.field.packs()[0]
-			s._on_hex_double_tapped(pk.pos)
+			s._on_hex_held(pk.pos)
 			for cell in FormationBox.cells_of(pk):
 				if not str(cell).is_empty():
 					s._on_formation_foe(str(cell))
