@@ -8849,7 +8849,9 @@ def _macaque_motion(b, legs):
                                              (0.75, 0.0, 0.0, -0.3, 0.0, -0.5, -0.8), (1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)],
            glow={"parts": ["booster_floor", "booster_rim", "calf_booster_floor"], "k": 10.0}, rock=4.0,
            takeoff=_mq_takeoff(limbs), landing=_mq_landing(limbs), turn="walk")
-    b.move(slide=0.25, bank=8.0, accel=0.7, heft=0.14)
+    # It comes off the dash over twice the time it takes to get up to it (Ryan, 5 December: "it would be
+    # better if it had a longer deceleration"), braking on its boosters with its wings thrown wide.
+    b.move(slide=0.25, bank=8.0, accel=0.7, decel=1.4, heft=0.14)
     # Its death: it takes a knee (_mq_death), from whichever stance it holds as it is lost (each stance's
     # own death) or from its rest.
     _mq_death(b, limbs)

@@ -1287,7 +1287,7 @@ func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
 		var plan: Array = rig._square_plan("main")
 		_drive(rig, 0.0, 1.0)
 		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
-		var path := MovePath.build([Vector2.ZERO, Vector2(0.0, -240.0)], rig.top_speed, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)))
+		var path := MovePath.build([Vector2.ZERO, Vector2(0.0, -240.0)], rig.top_speed, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)), true, float(rig.move.get("decel", -1.0)))
 		var s_was := 0.0
 		var t := 0.0
 		var was := -1.0   # its stride's count the last frame it moved
@@ -1916,14 +1916,15 @@ func test_a_takeoff_plays_from_standing_over_its_travel_and_gives_way_to_the_gai
 	# Ryan, 3 December, of the Macaque's dash: "Make it step into the dash?" A takeoff is a stride of the
 	# whole machine played once over the first of its travel from standing, keyed to the travel itself (a
 	# foot it plants stays planted however the map gathers speed), in place of all the gait does, and it
-	# gives way to the gait over its last stretch (MechRig.TAKEOFF_FADE).
+	# gives way to the gait over its last stretch (MechRig.TAKEOFF_FADE), toward the gait's hold of 30.
 	var pair := _rig_for("nemesis", 2)
 	var rig: MechRig = pair[0]
 	rig.use_gait(_strided_gait("hip_l", true, false))
+	var handing := func(at: float, own: float) -> float: return lerpf(own, 30.0, smoothstep(MechRig.TAKEOFF_FADE, 1.0, at))
 	_drive(rig, 10.0, 1.0)   # ten units of its twenty
-	assert_true(absf(_gait_x(rig, "hip_l") + 40.0) < 1.5, "halfway through its travel it is the takeoff's own pose, whatever the gait's blend (%f)" % _gait_x(rig, "hip_l"))
+	assert_true(absf(_gait_x(rig, "hip_l") - handing.call(0.5, -40.0)) < 1.5, "halfway through its travel it is the takeoff's own pose as it hands over, whatever the gait's blend (%f)" % _gait_x(rig, "hip_l"))
 	_drive(rig, 2.0, 1.0)   # slower: two more units, and it goes by the travel, not the time
-	assert_true(absf(_gait_x(rig, "hip_l") + 26.0) < 2.0, "at twelve units it is where the stride is at twelve (%f)" % _gait_x(rig, "hip_l"))
+	assert_true(absf(_gait_x(rig, "hip_l") - handing.call(0.6, -26.0)) < 2.0, "at twelve units it is where the stride is at twelve (%f)" % _gait_x(rig, "hip_l"))
 	_drive(rig, 10.0, 1.0)
 	assert_true(rig._off < 0.0 and absf(_gait_x(rig, "hip_l") - 30.0) < 0.5, "through it, the gait holds (%f)" % _gait_x(rig, "hip_l"))
 	# Slowing to a crawl and on again is no new start; standing still and off again is.

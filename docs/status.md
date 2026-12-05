@@ -41,8 +41,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   here; read the godot-website repository's article sources on GitHub). The next check is due 5
   December; date this line again after each.
-- Tests: 1759 tests, 422,105 checks, green on 4.8-beta4 (5 December, the Whip Scorpion's turn on
-  the spot stepping at its stride's pace). Read the checks' count, never
+- Tests: 1761 tests, 422,693 checks, green on 4.8-beta4 (5 December, the Macaque's braking time
+  and a run's step round on the spot). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -180,8 +180,11 @@ play line in the to-do's Ryan list.
   ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
   jump into place"): a foot its limb cannot keep now steps at its stride's own pace and stands
   where it lands, and a plan reads a foot's landing and lift to an eighth of a sample
-  (`MechRig.PLANT_REFINE`). His notes on the Macaque, the Polar Bear, the Cassowary, the Baboon
-  and the Nemesis of that day are the to-do's walker line.
+  (`MechRig.PLANT_REFINE`). Of his other notes that day, a run turning on the spot steps round a
+  foot at a time (the Cassowary's lope had flung its inner thigh up and hopped), the Macaque sets
+  off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
+  `decel`, a sidecar's, twice its acceleration's), the Baboon's and the Nemesis's wait on his read
+  of the version that cut their skims, and the Polar Bear's treatment on his pick (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A

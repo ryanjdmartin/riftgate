@@ -31,7 +31,7 @@ const MOVE_REF_SPEED = 150.0, MOVE_BLEND_IN = 0.25, MOVE_BLEND_OUT = 0.35;
 const ROCK_ACCEL = 200.0, BANK_TURN = 1.2, DRIFT_UNITS = 12.0;
 const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow the turn, its servo
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
-const TAKEOFF_FADE = 0.7, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.12;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls (Ryan, 3 December: "Make it step into the dash")
+const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
 const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_RATE = 4.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
@@ -2405,12 +2405,12 @@ class Rig {
     // MechRig: steering about each joint's own axis (a knuckle yaws, the Buzzard's nacelles pitch: the eighteenth notes)
     for (const name of Object.keys(g.steer || {})) if (this.joints[name]) { const a = (this.steerVal[name] || 0) * b, ax = Math.max(0, AXES.indexOf((this.meta[name] || {}).axis || "yaw")); addRot(name, v3(ax === 0 ? a : 0, ax === 1 ? a : 0, ax === 2 ? a : 0)); }
     for (const [name, k] of Object.entries(g.aim || {})) if (this.joints[name]) addRot(name, v3(0, aim / D2R * k * b, 0));
-    // MechRig: stepping round on the spot by its turn option, its own held offsets with it
+    // MechRig: stepping round on the spot by its turn option, its own held offsets with it, coming in and going eased at both ends
     if (this.turnBlend > 0) {
-      const tg = this.turnGait.gait, tb = [slide, rot];
-      this.addCycles(tg, this.turnGait.curves, this.turnBlend, 0, tb);
+      const tg = this.turnGait.gait, tb = [slide, rot], tw = smoothstep(0, 1, this.turnBlend);
+      this.addCycles(tg, this.turnGait.curves, tw, 0, tb);
       slide = tb[0]; rot = tb[1];
-      for (const [name, h] of Object.entries(tg.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), this.turnBlend));
+      for (const [name, h] of Object.entries(tg.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), tw));
     }
     rot.z += this.bank + this.tiltR;
     rot.x += this.tiltP;
@@ -2444,7 +2444,7 @@ function quintic(c, t) {
   return {x, z};
 }
 class MovePath {
-  static build(centres, top, accelS = MP_ACCEL) {
+  static build(centres, top, accelS = MP_ACCEL, decelS = accelS) {
     const mp = new MovePath();
     // The curve: corners cut by arcs, each sample carrying its corner's turn.
     const coarse = [centres[0]], cturn = [0];
@@ -2466,11 +2466,11 @@ class MovePath {
     const n = pts.length;
     mp.points = pts; mp.arc = [0]; mp.speed = []; mp.time = [0];
     for (let i = 1; i < n; i++) mp.arc.push(mp.arc[i - 1] + pLen(pSub(pts[i], pts[i - 1])));
-    const a = top / Math.max(0.05, accelS);
+    const a = top / Math.max(0.05, accelS), brake = top / Math.max(0.05, decelS > 0 ? decelS : accelS);   // MovePath.build: its own braking time where it has one
     const v = turns.map(() => top);
     v[0] = 0; v[n - 1] = 0;
     for (let i = 1; i < n; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] * v[i - 1] + 2 * a * (mp.arc[i] - mp.arc[i - 1])));
-    for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * a * (mp.arc[i + 1] - mp.arc[i])));
+    for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * brake * (mp.arc[i + 1] - mp.arc[i])));
     mp.speed = v;
     for (let i = 1; i < n; i++) mp.time.push(mp.time[i - 1] + (mp.arc[i] - mp.arc[i - 1]) / Math.max(0.5 * (v[i - 1] + v[i]), top * 0.02));
     mp.duration = n > 1 ? mp.time[n - 1] : 0;
@@ -2568,7 +2568,7 @@ class Route {
       if (this.pause <= 0) {
         const centres = [this.pos]; let p = this.pos;
         for (const d of mv) { p = pAdd(p, dirVec(DIRS[d]), this.STEP); centres.push(p); }
-        this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL);
+        this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL, move.decel ?? move.accel ?? MP_ACCEL);
         this.t = 0; this.base = null; this.ahead = null; this.from = this.facing;
         // Map3D.setoff_seconds: it turns onto its way first, the move holding at its start for most of the turn
         this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), move.accel ?? MP_ACCEL));

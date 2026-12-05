@@ -52060,6 +52060,7 @@
   "bank": 8.0,
   "strafe": 0.0,
   "accel": 0.7,
+  "decel": 1.4,
   "heft": 0.14
  },
  "glow_parts": [

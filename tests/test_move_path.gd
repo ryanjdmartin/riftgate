@@ -44,6 +44,36 @@ func test_the_speed_starts_and_ends_at_rest_and_never_jumps() -> void:
 	assert_true(mp.duration > linear, "accelerating and braking take longer than a flat run (%f against %f)" % [mp.duration, linear])
 
 
+func test_a_machine_may_brake_over_a_time_of_its_own() -> void:
+	# Ryan, 5 December, of the Macaque: "it would be better if it had a longer deceleration". A move's
+	# braking takes the machine's own seconds from full speed to rest (its sidecar's decel), the
+	# acceleration's where it has none.
+	var centres := _route([90, 90, 90, 90, 90, 90])   # long enough to reach full speed and come down from it
+	var even := MovePath.build(centres, 120.0, 0.6)
+	var long := MovePath.build(centres, 120.0, 0.6, true, 1.2)
+	var spans := func(mp: MovePath) -> Array:   # [seconds from rest to full speed, from full speed to rest]
+		var first := -1
+		var last := -1
+		for i in range(mp.speed.size()):
+			if mp.speed[i] >= 120.0 - 0.001:
+				last = i
+				if first < 0:
+					first = i
+		return [mp.time[first], mp.duration - mp.time[last]]
+	var e: Array = spans.call(even)
+	var l: Array = spans.call(long)
+	assert_true(absf(float(e[0]) - 0.6) < 0.05 and absf(float(e[1]) - 0.6) < 0.05, "without one it brakes as it accelerates (%s)" % str(e))
+	assert_true(absf(float(l[0]) - 0.6) < 0.05, "with one it still sets off at its own rate (%f)" % float(l[0]))
+	assert_true(absf(float(l[1]) - 1.2) < 0.05, "and comes to rest over its braking time (%f)" % float(l[1]))
+	var worst := 0.0
+	for i in range(1, long.points.size()):
+		if long.speed[i] < long.speed[i - 1]:
+			var ds := long.arc[i] - long.arc[i - 1]
+			worst = maxf(worst, (long.speed[i - 1] * long.speed[i - 1] - long.speed[i] * long.speed[i]) / (2.0 * ds))
+	assert_true(worst <= 120.0 / 1.2 * 1.001, "never braking harder than that allows (%f of %f)" % [worst, 120.0 / 1.2])
+	assert_eq(long.speed[long.speed.size() - 1], 0.0, "and at rest on its last hex")
+
+
 func test_a_machine_keeps_its_speed_through_a_corner() -> void:
 	# Ryan, 4 October, the third pass: no braking for corners.
 	var centres := _route([90, 90, 90, -30, -30, -30])   # a sharp corner, 120 degrees, in the middle of a long move

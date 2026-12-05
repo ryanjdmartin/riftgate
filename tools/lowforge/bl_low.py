@@ -1309,7 +1309,7 @@ class Build:
             entry["ahead"] = int(ahead)
         self.counts.append(entry)
 
-    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0):
+    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None):
         """The cornering module's numbers for this machine (the joints row, 2 October):
         `slide`, how far the body drifts from its path on a turn and how slowly its heading
         catches up, 0 for a machine that corners on rails; `bank`, how far a flyer or
@@ -1321,8 +1321,10 @@ class Build:
         reference speed: nose down going forward and up going back, a side down going that
         way, and a third number if given the share of that nose-down it sheds in a turn as it banks
         and pulls into the corner (the nineteenth notes). A helicopter banks 0 and rocks 0; the tilt does both. The map's curve (Ryan, 4
-        October; MovePath) reads `accel`, the seconds from rest to full speed; it holds full
-        speed through corners (the third pass). `heft` is the machine's weight in its acts
+        October; MovePath) reads `accel`, the seconds from rest to full speed, and `decel`, from
+        full speed to rest, the accel's where not given (Ryan, 5 December, of the Macaque: "it
+        would be better if it had a longer deceleration"); it holds full speed through corners
+        (the third pass). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
@@ -1336,6 +1338,8 @@ class Build:
             self.tuning["tilt"] = [float(v) for v in tilt[:3]]
         if accel is not None:
             self.tuning["accel"] = float(accel)
+        if decel is not None:
+            self.tuning["decel"] = float(decel)
         if heft is not None:
             self.tuning["heft"] = float(heft)
 

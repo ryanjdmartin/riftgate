@@ -164,15 +164,20 @@ const BANK_SPEED := 37.5
 # takeoff and landing? Make it step into the dash?"): a stride from standing into the gait over
 # the first of its travel, and one down out of it to stand over the last, each a pose of the
 # whole machine keyed by the travel, so a foot it plants stays planted. The takeoff hands over to
-# the gait from TAKEOFF_FADE of its length to its end; the landing takes over from it over its
-# first LANDING_FADE, and one cut short (a stop with travel still to land) finishes where it
-# stands over LANDING_FINISH seconds. Such a machine steps round on the spot by its turn option,
-# its gait coming up only as it travels, and stepping round gives way over TURN_BLEND_OUT as it
-# rolls (the twentieth notes: a walker turning on the spot steps round).
-const TAKEOFF_FADE := 0.7
+# the gait from TAKEOFF_FADE of its length to its end (Ryan, 5 December: "Macaque takeoff could be
+# a bit smoother": the Macaque's, keyed by its time from rest at the map's steady acceleration, had
+# handed over through the last sixth of its time, a twelfth of a second, its trailing leg flicking
+# out and its nose bobbing to the gait's rock; from 0.4 of its travel it is the last 37% of its
+# time); the landing takes over from it over its first LANDING_FADE, and one cut short (a stop with
+# travel still to land) finishes where it stands over LANDING_FINISH seconds. Such a machine steps
+# round on the spot by its turn option, its gait coming up only as it travels, and stepping round
+# gives way over TURN_BLEND_OUT as it rolls (the twentieth notes: a walker turning on the spot
+# steps round), eased in and out (the Macaque's foot in the air as it set off out of a turn had
+# been snapped down in a linear eighth of a second).
+const TAKEOFF_FADE := 0.4
 const LANDING_FADE := 0.25
 const LANDING_FINISH := 0.25
-const TURN_BLEND_OUT := 0.12
+const TURN_BLEND_OUT := 0.25
 const DRIFT_UNITS := 12.0     # model units a machine with a slide of 1 drifts off its path when the travel is square to its facing
 # A walker squares up as it stops (_square_up): its feet down held where they stand, each stepped
 # back under it in its gait's order.
@@ -3192,7 +3197,7 @@ func debug_drive(delta: float) -> Array:
 	if not debug_stop:
 		return [top_speed, INF]
 	if _debug_path == null:
-		_debug_path = MovePath.build([Vector2.ZERO, Vector2(0.0, -top_speed * STOP_DEBUG_RUN)], top_speed, float(move.get("accel", MovePath.ACCEL_DEFAULT)))
+		_debug_path = MovePath.build([Vector2.ZERO, Vector2(0.0, -top_speed * STOP_DEBUG_RUN)], top_speed, float(move.get("accel", MovePath.ACCEL_DEFAULT)), true, float(move.get("decel", -1.0)))
 	_debug_t = fmod(_debug_t + delta, _debug_path.duration + STOP_DEBUG_REST)
 	if _debug_t >= _debug_path.duration:
 		return [0.0, INF]
@@ -4124,14 +4129,16 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 	for name in casters.keys():
 		if joints.has(name):
 			_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(0.0, rad_to_deg(aim) * float(casters[name]) * _blend, 0.0)
-	# Stepping round on the spot by its turn option (use_gait), its own held offsets with it.
+	# Stepping round on the spot by its turn option (use_gait), its own held offsets with it, coming in and
+	# going eased at both ends (TURN_BLEND_OUT).
 	if _turn_blend > 0.0:
 		var tg: Dictionary = _turn_gait["gait"]
-		_add_cycles(tg, _turn_gait["curves"], _turn_blend, 0.0, cyc_body)
+		var tw := smoothstep(0.0, 1.0, _turn_blend)
+		_add_cycles(tg, _turn_gait["curves"], tw, 0.0, cyc_body)
 		var th: Dictionary = tg.get("hold", {})
 		for name in th.keys():
 			if joints.has(name):
-				_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(th[name][0]), float(th[name][1]), float(th[name][2])) * _turn_blend
+				_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(th[name][0]), float(th[name][1]), float(th[name][2])) * tw
 	var body_rot: Vector3 = cyc_body[1]
 	var body_slide: Vector3 = cyc_body[0]
 	body_rot.z += _bank + _tilt.y
