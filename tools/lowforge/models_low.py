@@ -6378,9 +6378,11 @@ def nemesis(b):
             b.loft([(-2.0, rect(cx, 14.0, 34.0, 44.0)), (6.0, rect(cx, 11.0, 36.0, 42.0))], "steel.plate", "cuisse")
             with b.joint("knee_%s" % side, knee, limits=(-100.0, 20.0)):
                 # The ankle turns and tilts as well as bending (Ryan, 5 December: "give the walkers ankle pivots"):
-                # a planted foot keeps its heading and lies flat as the leg moves over it, a humanoid's ankle
-                # never so far as to read as broken.
-                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-45.0, 100.0), "yaw": (-25.0, 25.0), "roll": (-15.0, 15.0)}):
+                # a planted foot keeps its heading and lies flat as the leg moves over it. It turns far enough
+                # for a foot landing as a sharp corner begins to face where the corner ends (6 December, of
+                # ±25 and ±15: "the inner foot lands it in the direction it's currently going"; "Let's try the
+                # increased angle just to see").
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-45.0, 100.0), "yaw": (-55.0, 55.0), "roll": (-30.0, 30.0)}):
                     b.loft([(-12.0, rect(cx, 15.0, 0.0, 6.0)), (4.0, rect(cx, 16.0, 0.0, 8.0)), (18.0, rect(cx, 13.0, 0.0, 3.0))], "steel.plate", "sabaton")
                 _beam(b, ankle, knee, _sq(10.0, 11.0), _sq(9.0, 10.0), "steel.panel", "shin")
                 b.loft([(2.0, rect(cx, 13.0, 12.0, 26.0)), (9.0, rect(cx, 10.0, 14.0, 24.0))], "steel.plate", "greave")

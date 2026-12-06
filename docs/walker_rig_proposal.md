@@ -27,7 +27,14 @@ out a fifth of its time down in the corners, a twentieth now). After his read of
 turn on the spot "Slippy and jerky"): a walker on turning ankles steps round on the spot a foot at a time
 as a run does, each foot landing turned, its gait no longer walking in place (a held foot turns 7.6° a
 second there, 16 before; slides 0.043 of its size a second, 0.119; never off both feet, 20 frames; its
-hip rolls 2.5°, 15); a
+hip rolls 2.5°, 15). After his read of Version 416 (the inner foot in a sharp corner "lands it in the
+direction it's currently going"): the Nemesis's ankle turns ±55° and tilts ±30°, a trial. On the
+hangar's corners the inner foot lands 43° in, 21 before, and stands the corner through with no step;
+the outer foot, down before the corner, lifts toed out 34° (16 before, when it stepped at its tilt) and
+turns back through its swing. Against ±25 and ±15 in the rig's corners: no forced step (9 and 7
+before) and never off both feet (15 and 18 frames), but a held foot slides more at its worst (0.43 and
+0.42 of its size a second, 0.17 and 0.04); a step on toeing out 25° fired only as its own lift came and
+handed its step to its swing mid-way, so it is not in; a
 swinging foot's hip roll gives way across its swing rather than reaching for its plane; and a turning
 ankle stops at its limit within the reach rather than failing it, which had snapped the Cassowary's
 swinging hip twenty degrees in a frame as it set off.
@@ -105,7 +112,7 @@ a ball-jointed mech foot or a paw can take more.
 
 | Walker | Turn (yaw) | Tilt (roll) | Why |
 |---|---|---|---|
-| Nemesis | ±25° | ±15° | a humanoid ankle: must not read as broken |
+| Nemesis | ±55° | ±30° | trial, on Ryan's "Let's try the increased angle just to see" (6 December); ±25° and ±15° landed a foot only about 20° into a sharp corner |
 | Baboon | ±30° | ±20° | a knuckle-walker's foot and hands, ape-loose |
 | Macaque | ±30° | ±15° | agile, a hint of mecha |
 | Cassowary | ±30° | ±15° | a bird's foot; its toe joint keeps its own pitch |
