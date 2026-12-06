@@ -33,7 +33,7 @@ func _init() -> void:
 	for id in Terms.STACK_GLYPHS:
 		for g in Terms.STACK_GLYPHS[id].slice(1):
 			by[g] = ["%s (%s)" % [id, g]]
-	for g in ["sword", "kite", "heart", "aloft", "buff", "debuff", "rises", "splits", "ammo", "unseal", "syrinx_drone"]:
+	for g in ["sword", "buckler", "heart", "aloft", "buff", "debuff", "rises", "splits", "ammo", "unseal", "syrinx_drone"]:
 		if not by.has(g):
 			by[g] = ["(an intent's mark)"]
 	by["skull"] = ["(Death's chip)"]

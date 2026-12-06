@@ -500,15 +500,11 @@ def m_juggernaut():
     return crown.difference(U([opening, rivets])).intersection(box(2, 2, 22, 22))
 
 
-def m_kite():
-    # A Sprite's defend and Buckler Up: a tall war shield (Ryan's pictures, 5 December), its foot as
-    # narrow as its top and widest at its shoulders above halfway, a slot cut under its top
-    # edge and a small four-pointed star at its middle, its tail long (the picture's is lower; the
-    # mark needs it central to read).
-    body = poly((9.0, 2.0), (15.0, 2.0), (16.6, 10.4), (15.0, 22.0), (9.0, 22.0), (7.4, 10.4))
-    slot = cbox(10.4, 3.6, 13.6, 5.6, 0.6)
-    star_ = poly((12, 9.4), (12.7, 12.1), (14.6, 12.8), (12.7, 13.5), (12.4, 18.6), (11.6, 18.6), (11.3, 13.5), (9.4, 12.8), (11.3, 12.1))
-    return body.difference(U([slot, star_]))
+def m_buckler():
+    # A Sprite's defend and Buckler Up: a round shield, a buckler, its boss and four rivets.
+    rivets = U([disc(12 + 6.6 * math.cos(math.radians(a)), 12 + 6.6 * math.sin(math.radians(a)), 0.9) for a in (45, 135, 225, 315)])
+    return U([disc(12, 12, 9.8).difference(U([ring(12, 12, 4.8, CUT), rivets])), disc(12, 12, 3.2)])
+
 
 def m_lock():
     # A lock.
@@ -608,6 +604,14 @@ def m_ricochet():
     return U([path, back, ground])
 
 
+def m_parry():
+    # Parry: a rounded shield in profile turning a blow back the way it came.
+    shield = Polygon(arc_pts(-6.0, 12.0, 14.8, -40, 40) + arc_pts(-6.0, 12.0, 12.0, 40, -40))
+    blow = bar((20.4, 3.4), (11.2, 10.6), w=2.4)
+    back = arrow((11.2, 13.4), (20.6, 20.6), head=5.6)
+    return U([shield, blow, back]).intersection(box(2, 2, 22, 22))
+
+
 def m_scorch():
     # Scorched and Heated Momentum: heat rising off a hot plate.
     waves = U([bar(*[(x + 1.2 * math.sin(t / 48.0 * math.pi * 3), 16.4 - t * 13.6 / 48.0) for t in range(49)], w=2.4) for x in (5.8, 12.0, 18.2)])
@@ -660,13 +664,18 @@ def m_shocked():
     return bolt()
 
 
-def m_skull():
-    # Death, and nothing else: a skull.
+def skull(k=1.0, at=(12.0, 12.0), dy=0.0):
+    # The skull, drawn on the full grid, then scaled about a point and moved down.
     head = U([disc(12, 10.4, 8.2), cbox(7.4, 12.0, 16.6, 19.0, 1.6)])
-    jaw = U([box(8.4, 19.0, 15.6, 21.6)])
+    jaw = box(8.4, 19.0, 15.6, 21.6)
     holes = U([disc(8.8, 11.0, 2.4), disc(15.2, 11.0, 2.4), poly((12, 13.6), (13.4, 16.6), (10.6, 16.6))])
     teeth = U([box(10.4, 19.0, 11.2, 21.6), box(12.8, 19.0, 13.6, 21.6)])
-    return U([head, jaw]).difference(U([holes, teeth]))
+    return move(shrink(U([head, jaw]).difference(U([holes, teeth])), k, at), 0.0, dy)
+
+
+def m_skull():
+    # Death: a skull. A death's rider (Last Gasp, Undying) is the skull with something added.
+    return skull()
 
 
 def m_knell():
@@ -678,19 +687,10 @@ def m_knell():
 
 
 def m_last_gasp():
-    # Last Gasp: one last act as it falls, a dragon's fanged jaws gaping up and to the right out of
-    # the lower left corner, its eye above them and its roar going on from them.
-    hinge = (8.8, 16.6)
-    upper = U([poly((-4.0, -8.4), (1.6, -8.0), (5.0, -5.4), (9.6, -3.0), (12.8, -0.8), (-4.0, -0.8))]
-              + [poly((x - 1.3, -1.0), (x + 1.3, -1.0), (x, 2.4)) for x in (5.0, 8.8)])
-    lower = affinity.scale(upper, 1, -1, origin=(0.0, 0.0))
-    eye = turn(poly((-0.4, -6.8), (3.4, -5.6), (0.2, -4.2)), -34, (0.0, 0.0))
-    jaws = U([turn(upper, -34, (0.0, 0.0)), turn(lower, 34, (0.0, 0.0)), disc(-2.6, 0.0, 2.6)])
-    jaws = move(shrink(turn(jaws, -45, (0.0, 0.0)), 0.74, (0.0, 0.0)), *hinge)
-    jaws = U([jaws, U([jaws.intersection(disc(*hinge, 3.0)), box(2.0, 15.6, 3.0, 22.0)]).convex_hull])
-    jaws = jaws.difference(move(shrink(turn(eye, -45, (0.0, 0.0)), 0.74, (0.0, 0.0)), *hinge))
-    roar = U([arc(*hinge, r, -70, -20, w=1.9) for r in (11.0, 14.0)])
-    return U([jaws.difference(roar.buffer(CUT)), roar]).intersection(box(2, 2, 22, 22))
+    # Last Gasp: one last act as it falls, the skull roaring, its roar going out on the diagonals.
+    roar = U([arc(12, 12, r, a - 10, a + 10, w=1.9) for a in (-135, -45, 45, 135) for r in (8.8, 11.6)])
+    return U([skull(0.6), roar]).intersection(box(2, 2, 22, 22))
+
 
 def m_spin():
     # Spun Up and its kind: turning, three blades.
@@ -773,18 +773,11 @@ def m_debuff():
 
 
 def m_rises():
-    # A foe that gets back up (Undying, and a kill it rises from): an open hand cut out of its
-    # gravestone, its wrist running out through the ground at its foot.
-    stone = U([Polygon(arc_pts(12, 10.0, 8.0, 180, 360)), box(4.0, 10.0, 20.0, 19.8), cbox(2.4, 19.8, 21.6, 22.0, 0.8)])
-    palm = poly((9.4, 11.6), (15.4, 12.2), (15.8, 14.6), (15.4, 17.2), (14.4, 19.2), (14.2, 23.0),
-                (10.2, 23.0), (10.0, 19.4), (9.0, 17.6), (8.8, 14.4))
-    palm = palm.buffer(0.8, join_style=1).buffer(-0.8, join_style=1)
-    thumb = U([bar((9.8, 18.0), (6.9, 12.8), w=1.9, cap="round"), poly((10.4, 19.6), (8.4, 16.2), (9.6, 14.6), (10.4, 15.4))])
-    fingers = [bar(b, t, w=1.6, cap="round") for b, t in
-               (((10.1, 12.4), (9.5, 6.2)), ((11.8, 12.0), (11.7, 4.8)),
-                ((13.4, 12.2), (13.8, 5.6)), ((14.8, 13.2), (15.8, 8.6)))]
-    hand = U([palm, thumb] + fingers)
-    return stone.difference(hand).intersection(box(2, 2, 22, 22))
+    # A foe that gets back up (Undying, and a kill it rises from): the skull on wings.
+    wing = U([bar((8.2, 12.6 + 2.4 * i), (2.8 + 0.8 * i, 6.8 + 3.8 * i), w=2.0, cap="round") for i in range(3)])
+    wing = wing.difference(disc(12, 13.0, 5.6))
+    return U([skull(0.56, (12.0, 12.0), 1.0), wing, flip_x(wing)]).intersection(box(2, 2, 22, 22))
+
 
 def m_splits():
     # A kill that splits a foe in two: one body, and arrows aimed at the two smaller ones it becomes.

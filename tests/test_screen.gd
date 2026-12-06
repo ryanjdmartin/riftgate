@@ -476,7 +476,7 @@ func test_a_fall_shows_on_its_foe_and_leaves_reroll_alone() -> void:
 	var rows: Array = s._foe_rows(root).filter(func(row) -> bool: return row.size() >= 5 and str(row[4]) == "ability")
 	assert_eq(rows.size(), 1, "its fall is its ability")
 	if rows.size() == 1:
-		assert_eq([str(rows[0][0]), str(rows[0][1]), str(rows[0][2])], ["skull", "", "Ability, Last Gasp: Last Scream"], "the skull, no number, and the fall's name")
+		assert_eq([str(rows[0][0]), str(rows[0][1]), str(rows[0][2])], ["last_gasp", "", "Ability, Last Gasp: Last Scream"], "Last Gasp's mark, no number, and the fall's name")
 	root.hp = 0
 	sk._last_act(root)
 	assert_eq(int(sk.last_acts.back()["cursed"]), -1, "no machine made the kill, so the curse lands on nobody")

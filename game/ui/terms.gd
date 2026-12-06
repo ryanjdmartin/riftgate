@@ -54,8 +54,8 @@ const TABLE := {
 	"charged": ["charged", "buff"], "supercooled": ["supercooled", "buff"],
 	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "spun_up": ["spin", "buff"], "ricochet": ["ricochet", "buff"],
 	"caustic_coating": ["caustic", "buff"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder; its own mark, a drop
-	"parry": ["spin", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, Spun Up's mark
-	"buckler_up": ["kite", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
+	"parry": ["parry", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, a shield turning a blow
+	"buckler_up": ["buckler", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
 	"knell": ["knell", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)
 	"offhand": ["star", "ability"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")

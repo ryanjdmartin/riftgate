@@ -1922,7 +1922,7 @@ func _foe_abilities(foe: Foe) -> Array:
 			said = Templates.say("ability.last_gasp_attack_all", {"term": term, "move": str(la.get("name", "")), "n": foe.damage_of(la), "all": str(ContentDB.load_default().vocabulary.get("all", {}).get("name", ""))})
 		elif strikes:
 			said = Templates.say("ability.last_gasp_attack", {"term": term, "move": str(la.get("name", "")), "n": foe.damage_of(la)})
-		rows.append(["skull", str(foe.damage_of(la)) if strikes else "", said, Palette.ENEMY, "ability"])
+		rows.append(["last_gasp", str(foe.damage_of(la)) if strikes else "", said, Palette.ENEMY, "ability"])
 	if Effects.has(foe, "golden"):
 		# A golden rage (4 November): the add it carries, the rounds left and the damage that
 		# breaks it, so burst-or-shield reads off the chip.
@@ -2389,9 +2389,11 @@ static func status_glyph(id: String) -> String:
 		"ward":
 			return "ward"
 		"buckler_up":
-			return "kite"   # the Buckler's guard, a shield's mark (29 November)
-		"spun_up", "parry":
-			return "spin"   # the Parry's return is Spun Up's kind: the next weapon deals more
+			return "buckler"   # the Buckler's guard, a round shield (6 December)
+		"parry":
+			return "parry"
+		"spun_up":
+			return "spin"
 		"aile_boost", "aile_blitz", "aile_assault":
 			return "rapid"   # the Aile Booster's dash
 		"ricochet":

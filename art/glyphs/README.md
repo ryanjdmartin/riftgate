@@ -33,6 +33,8 @@ Claude's draft, his to change.
   like how pinned does it"); a blow raised or lowered (Empowered, Sapped) is the blade with an
   arrow, its head large and its tail short ("the arrowhead needs to be relatively larger and the
   tail shorter").
-- The skull is Death's alone (Ryan, 5 December: "Don't use the skull for anything other than
-  death"): Knell is a bell, Last Gasp a dragon's fanged jaws and eye, gaping up and to the right, and a foe that rises again
-  (Undying, a kill it rises from) a hand cut out of its gravestone and the ground under it.
+- The bare skull is Death's (Ryan, 5 December: "Don't use the skull for anything other than
+  death"), and a death's rider is the skull with something added (6 December: "Last gasp and
+  undying are both death related, so they should modify the skull icon"): Last Gasp the skull
+  roaring on the diagonals, and a foe that rises again (Undying, a kill it rises from) the skull
+  on wings. Knell is a bell.

@@ -727,8 +727,8 @@ func test_every_chip_mark_is_an_svg_that_ships_and_draws() -> void:
 		assert_false(Glyphs.has_mark(g), "the die's %s stays its lines" % g)
 
 
-## The skull is Death's alone (Ryan, 5 December: "Don't use the skull for anything other than
-## death"): no term wears it, and a status a weapon carries (Primed, Charged, Supercooled) wears a
+## The bare skull is Death's (Ryan, 5 December: "Don't use the skull for anything other than
+## death"; a death's rider adds to it, 6 December): no term wears it bare, and a status a weapon carries (Primed, Charged, Supercooled) wears a
 ## mark of its own beside the status it lays ("we could add a little something to it like how pinned
 ## does it").
 func test_the_skull_is_deaths_alone_and_a_carried_status_has_its_own_mark() -> void:

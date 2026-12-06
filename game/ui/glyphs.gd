@@ -317,7 +317,7 @@ static func colour_for(id: String) -> Color:
 static func intent_for(kind: String) -> String:
 	match kind:
 		"defend":
-			return "kite"
+			return "buckler"
 		"climb":
 			return "aloft"   # a move that climbs, on the ground: the climb this turn, the hit the next (Foe.climbing)
 		"heal":
