@@ -316,6 +316,52 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 	return rect
 
 
+## A pack's threat as pips (the long wall brief 7.3; Ryan, 2 December: "The chip should be pips ...
+## something that better represents threat"; 4 December: "Threat chips still have a box around them.
+## No box", then "Use the chevrons for threat pips, but inverted (Vs)"): `n` chevrons pointing down,
+## stacked upward as a rank's are, one a machine the pack is intended for (1 to 4); an elite wears
+## one large chevron of its own with a gem in its notch in place of the four (`elite`; "Elites should
+## have their own like large, slightly different chevron, instead of 4 stacked"). Each is the enemy's
+## violet on an edge of `edge`, so it reads on any ground with nothing under it; `r` a chevron's half
+## width and `corner` the bottom right of the marks, the map's picture and the readout's title alike.
+## Returns the marks' rect; a null `ci` measures it alone.
+const PIP_STEP := 1.05      # a chevron's rise over the one under it, in its half widths
+const ELITE_PIP_K := 1.6    # the elite's chevron's half width against a pack's
+const CHEVRON := [Vector2(-1.0, -0.8), Vector2(0.0, 0.2), Vector2(1.0, -0.8), Vector2(1.0, -0.2), Vector2(0.0, 0.8), Vector2(-1.0, -0.2)]
+const ELITE_CHEVRON := [Vector2(-1.0, -0.85), Vector2(0.0, 0.15), Vector2(1.0, -0.85), Vector2(1.0, -0.15), Vector2(0.0, 0.85), Vector2(-1.0, -0.15)]
+const ELITE_GEM := [Vector2(0.0, -0.98), Vector2(0.3, -0.6), Vector2(0.0, -0.22), Vector2(-0.3, -0.6)]
+
+static func threat_pips(ci: CanvasItem, corner: Vector2, n: int, r: float, edge: Color, elite: bool = false) -> Rect2:
+	var big := r * ELITE_PIP_K
+	var k := clampi(n, 1, 4)
+	var size := Vector2(big, big) * 2.0 if elite else Vector2(r * 2.0, r * (2.0 + PIP_STEP * float(k - 1)))
+	var rect := Rect2(corner - size, size)
+	if ci == null:
+		return rect
+	var marks: Array = []   # [outline, fill] for each mark, its edge laid first so no edge covers a fill
+	if elite:
+		var c := rect.end - Vector2(big, big)
+		marks = [[pip_outline(ELITE_CHEVRON, c, big), Palette.ENEMY], [pip_outline(ELITE_GEM, c, big), Palette.INK]]
+	else:
+		for i in range(k):
+			marks.append([pip_outline(CHEVRON, rect.end - Vector2(r, r * (1.0 + PIP_STEP * float(i))), r), Palette.ENEMY])
+	var e := maxf(1.5, r * 0.3)   # the edge's width
+	for m in marks:
+		for ring in Geometry2D.offset_polygon(m[0], e, Geometry2D.JOIN_MITER):
+			ci.draw_colored_polygon(ring, edge)
+	for m in marks:
+		ci.draw_colored_polygon(m[0], m[1])
+	return rect
+
+
+## A mark's outline about `c` at `s` of its unit shape (CHEVRON, ELITE_CHEVRON, ELITE_GEM).
+static func pip_outline(unit: Array, c: Vector2, s: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in unit:
+		out.append(c + (p as Vector2) * s)
+	return out
+
+
 static func brackets(ci: CanvasItem, rect: Rect2, len_px: float, color: Color, width: float = 1.0) -> void:
 	var p := rect.position
 	var e := rect.end

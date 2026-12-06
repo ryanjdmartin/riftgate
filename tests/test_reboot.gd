@@ -550,7 +550,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	assert_false(s._reboot_btn.disabled, "live while a machine has spent nothing")
 	assert_eq(s._reboot_btn.mouse_filter, Control.MOUSE_FILTER_IGNORE, "and no button: a touch passes through it")
 	assert_true(s._reboot_btn.socket and not s._reboot_btn.pressed.has_connections(), "a drop's target, nothing wired to a press")
-	assert_eq(s._reroll_btn.position.x + s._reroll_btn.size.x * 0.5, s.W * 0.5, "REROLL centred under the dice")
+	assert_true(absf(s._reroll_btn.get_rect().get_center().x - s.W * 0.5) <= SkirmishScreen.EYE, "REROLL about the middle, between the powers (Ryan, 4 December)")
 	assert_true(s._end_btn.position.x + s._end_btn.size.x < s._reboot_btn.position.x and s._reboot_btn.position.x + s._reboot_btn.size.x < s._undo_btn.position.x, "the control between END TURN and UNDO")
 	assert_eq(s._reboot_btn.position.y, s._end_btn.position.y, "on the bottom row")
 	ms.heat = ms.heat_max + 3
@@ -580,7 +580,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
 	assert_true(chips.has(Templates.say("chip.broken")), "a broken shield is a debuff of its own: %s" % str(chips))
-	s._on_mech_held(0)
+	s._open_pop({"mech": 0})
 	assert_false(s._details_entry.text().contains("Cooling"), "the hold names no cooling on a machine that is granted none: %s" % s._details_entry.text())
 	sk.mechs[0].unit.grant_passive(RADIATOR)
 	var granted: Array = []
@@ -716,9 +716,7 @@ func live_test_a_die_dragged_onto_reboot_is_the_one_way_in() -> void:
 	# passes through to the ground, which shuts the readout as a tap on nothing does.
 	_tap(vp, rb)
 	assert_false(_rebooting(sk).has(true), "a touch on REBOOT reboots nothing")
-	_tap(vp, s._mech_views[0].get_global_rect().get_center())
-	OS.delay_msec(int(UnitView.DOUBLE_TAP_SECONDS * 1000.0) + 40)   # a unit's tap waits out the double-tap window, as a die's
-	s._mech_views[0]._process(0.016)
+	_tap(vp, s._mech_views[0].get_global_rect().get_center())   # a unit's tap lands as it lets go
 	assert_eq(s._pop, {"mech": 0}, "a tap on a machine reads it")
 	_tap(vp, rb)
 	assert_false(_rebooting(sk).has(true), "nor with a machine's readout open")

@@ -13,8 +13,10 @@ extends Control
 ##
 ## Gestures (the skirmish's, Ryan, 30 October):
 ##   tap         -> `tapped`          read the die: its readout opens, or closes
-##   double-tap  -> `double_tapped`   the whole die (the screen opens it)
-##   hold        -> `held` / `hold_released`   lock or unlock
+##   double-tap  -> `double_tapped`   lock or unlock (Ryan, 5 December: "the die lock will need to
+##                                    change from hold to double-tap, so that will be the only place the
+##                                    delay will still exist")
+##   hold        -> `held` / `hold_released`   the whole die (the screen opens it), as a hold opens a codex
 ##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   spend the face on a target
 ## With `confirm_taps` a tap lands only once the double-tap window has passed with no second tap,
 ## so a double-tap never shows a tap's work; the face lights from the touch until the tap lands.
@@ -94,13 +96,15 @@ var cooldown: int = -1       # the rounds a spend darkens it, its machine's pass
 var next_face: Face = null   # a stepping die's next chamber (the Cassowary's), in the passive box at the rail's foot; null for a die that rolls
 var next_number: String = "" # the blow that next entry will deal now, as the screen reads it (Skirmish.shown_number_text); "" reads its own
 var ricochet: int = 0        # the strikes of 1 its machine's Ricochet adds after each shot of a weapon (the Skua's), in the passive box
-var offhand: String = ""     # the armament its machine's offhand holds, riding this weapon or equipment aimed at a foe (the Macaque's), its star in the passive box
+var offhand: String = ""     # the armament its machine's offhand holds, riding this weapon (the Macaque's), a star on its rail
 var parry: int = 0           # what its machine's Parry returns on this weapon's next strike (the Beam Buckler's), in the passive box: one blow's add, so never in the main number
 var zap_cost: int = 0        # the shield its machine's zap will pay for this weapon's spend (the Buzzard's), in the passive box; its damage is in the main number
 var passing: int = 0         # the heat its machine would pass now (the Puffin's dump), beside the stacks that heat makes
 var slot: int = 0            # the entry's place on its die, from one; 0 draws none
 var upgrades: int = 0        # the branch's steps its machine has taken on this piece (Effects.steps_on): a chevron each under its place
 var locked: bool = false
+var held_over: bool = false    # locked in by a commander's power (Lock In): locked this round, used or not, its entry kept for the next; doubled brackets and LOCKED IN
+var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
 var charged: bool = false      # armed for its charged form, a muster paid at the spend (the Swallowtail's): a double frame and the word above
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
@@ -311,6 +315,11 @@ func _draw() -> void:
 	_veiled = false
 	if veil:
 		_draw_veil()
+	if aimed and not dead:
+		# A power in hand may land here (the commander's): heavy corners breathing round the face,
+		# wider and heavier than a lock's, so the two never read alike.
+		var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
+		Hud.brackets(self, Rect2(Vector2(0, bob), Vector2(FACE, FACE)).grow(9.0), 18.0, Color(Palette.TARGET, 0.65 + 0.35 * sin(_t * 6.0)), 3.5)
 
 
 ## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in Jammed's colour
@@ -364,6 +373,11 @@ func _draw_face() -> void:
 		Hud.stroke_poly(self, Hud.cut(rect, CUT), hud, 3.0)
 	if locked and not spent and not dead:
 		Hud.brackets(self, rect.grow(6.0), 14.0, hud, 1.5)
+		if held_over:
+			Hud.brackets(self, rect.grow(12.0), 18.0, hud, 2.5)   # locked in (the commander's Lock In): a second, heavier set outside, the lock's own told apart by its structure
+	if held_over and not dead:
+		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED IN", HORIZONTAL_ALIGNMENT_CENTER, FACE, 11, Color(hud, alpha))   # used or not: the entry it keeps into next round
+	elif locked and not spent and not dead:
 		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED", HORIZONTAL_ALIGNMENT_CENTER, FACE, 10, hud)
 	if charged and not spent and not dead:
 		# Armed (the Swallowtail's muster): a second frame outside the first and the word, so the
@@ -497,8 +511,8 @@ func _draw_face() -> void:
 		if bool(cst[3]):
 			draw_line(Vector2(cx - 1.0, COST_Y - 6.0 + bob), Vector2(cx + tw + 1.0, COST_Y - 6.0 + bob), cc, 2.0)
 		cx += tw + 8.0
-	if locked and not spent:
-		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, hud, 2.0)
+	if (locked and not spent) or (held_over and not dead):
+		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, Color(hud, 1.0 if not spent else 0.6), 2.0)   # a die locked in keeps its mark used too
 	var tags := rail_tags()
 	var struck: Array[int] = []   # the chips a shut gate strikes, by their place on the rail
 	for i in range(tags.size()):
@@ -624,8 +638,8 @@ func rail_tags() -> Array[String]:
 			tags.append(Face.KEYWORD_NAMES[k])
 	if face.has_unique_rule() and inside != "star":
 		tags.append("star")      # a rule printed on the entry: the hold reads it out
-	if not offhand.is_empty() and face.is_attack():
-		tags.append("offhand")   # its offhand's rider, a chip on the entry (the Macaque's; Ryan, 19 November: "a unique (star) effect attached to weapons and equipment that target foes"; 22 November: on the face, not the passive box)
+	if not offhand.is_empty() and face.is_weapon():
+		tags.append("offhand")   # its offhand's form riding it, a star on the entry (the Macaque's; Ryan, 19 and 22 November: "a unique (star) effect", on the face, not the passive box; 2 December, weapons alone: "weapons gain")
 	if not form_mark.is_empty():
 		tags.append(form_mark)   # it seals its machine, or opens it (the Polar Bear's, 2 November)
 	if corrupted > 0 and face.kind != Face.Kind.BLANK:
@@ -636,6 +650,8 @@ func rail_tags() -> Array[String]:
 ## The glyph a rail chip draws: a term's icon (a status's, Empowered's), else the id itself (a
 ## keyword's, the star, the seal, a corruption).
 static func chip_glyph(tag: String) -> String:
+	if tag == "offhand":
+		return "star"   # the offhand's form riding a weapon: the star, with no term behind it (2 December)
 	return Terms.glyph(tag) if Terms.has(tag) and not Terms.glyph(tag).is_empty() else tag
 
 

@@ -581,8 +581,8 @@ func test_every_passive_upgrade_and_module_rule_keeps_the_standards_shape() -> v
 		var p: Dictionary = c.get("passive", {}) if c.get("passive") is Dictionary else {}
 		if not p.is_empty():
 			texts.append(["%s's passive" % id, str(p.get("description", "")), true])
-		# An armament's own line (the Macaque's offhand) is a rider its Offhand's block grants, so it
-		# reads bare, as a keyword's own line does.
+		# An armament's own line (the Macaque's offhand) is the tip its name opens, what the weapon
+		# it rides gains, so it reads bare, as a keyword's own line does.
 		for eff in p.get("effects", []):
 			if eff is Dictionary and eff.has("description"):
 				texts.append(["%s's %s" % [id, eff.get("name", "")], str(eff["description"]), false])

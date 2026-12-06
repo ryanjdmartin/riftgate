@@ -9,10 +9,10 @@
         saved state's shape changed (a key cut or added), which the whole record of one fight tells.
     python3 tools/trace_compare.py --records build/fight_a.hash build/fight_b.hash [--strip key,key]
         two whole records of one fight (the trace's --fight), line by line, with the keys named in
-        --strip taken out of the first before comparing: every line agreeing once the cut keys are
-        stripped means the record differs in those keys and nothing else. A key is stripped wherever
-        it stands, so name one that another object carries too (a foe's own "committed" beside the
-        fight's) only where both are meant.
+        --strip taken out of both before comparing (a key cut from the first, a key added to the
+        second): every line agreeing once they are stripped means the record differs in those keys
+        and nothing else. A key is stripped wherever it stands, so name one that another object
+        carries too (a foe's own "committed" beside the fight's) only where both are meant.
 """
 import collections
 import re
@@ -89,8 +89,8 @@ def compare_traces(a_base, b_base, keys):
 def compare_records(a_path, b_path, keys):
     a, b = open(a_path).read().splitlines(), open(b_path).read().splitlines()
     equal = sum(1 for x, y in zip(a, b) if x == y)
-    left = [(i, strip_keys(x, keys), y) for i, (x, y) in enumerate(zip(a, b)) if strip_keys(x, keys) != y]
-    print("records: %d and %d lines; %d equal as written; %d equal once %s are stripped from the first" % (len(a), len(b), equal, len(a) - len(left), ", ".join(keys) if keys else "no keys"))
+    left = [(i, strip_keys(x, keys), strip_keys(y, keys)) for i, (x, y) in enumerate(zip(a, b)) if strip_keys(x, keys) != strip_keys(y, keys)]
+    print("records: %d and %d lines; %d equal as written; %d equal once %s are stripped from both" % (len(a), len(b), equal, len(a) - len(left), ", ".join(keys) if keys else "no keys"))
     for i, x, y in left[:6]:
         j = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
         print("   line %d, at %d: %s | %s" % (i + 1, j, x[max(0, j - 50):j + 70], y[max(0, j - 50):j + 70]))

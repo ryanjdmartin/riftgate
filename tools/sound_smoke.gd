@@ -61,7 +61,7 @@ func _skirmish() -> void:
 				screen._use_die(i, sk.mechs[i])
 			await _wait(0.4)
 		if r == 0:
-			screen._on_mech_double_tapped(0)
+			screen._on_mech_held(0)
 			await _wait(0.3)
 			screen._close_codex()
 			screen._open_menu()

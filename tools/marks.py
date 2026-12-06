@@ -457,6 +457,13 @@ def m_heat():
     return U([tube.difference(bore), marks])
 
 
+def m_coolant():
+    # Coolant (the commander's Cold Front): heat shed a stack a turn, the thermometer and an arrow down.
+    tube = U([cbox(5.4, 2.2, 11.0, 15.2, 2.0), disc(8.2, 17.4, 4.6)])
+    bore = box(7.2, 5.4, 9.2, 15.0)
+    return U([tube.difference(bore), tip_arrow(False)])
+
+
 def m_hopper():
     # Ore: a nugget of it, faceted.
     rock = poly((7.8, 4.0), (15.4, 3.0), (20.8, 8.6), (20.0, 16.2), (13.2, 21.0), (5.2, 19.0), (3.0, 10.8))

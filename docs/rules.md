@@ -99,7 +99,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   printed and the entry as spent carries the tweak. A step on the passive takes over the effect it names in place: an effect that names a
   slot gives way to a later grant in the same slot, so the step's number or form replaces the
   passive's own rather than adding to it. The codex says each step taken on its piece's row,
-  or the passive's, its direction's name and numeral first (DEFENCE I). The Storm Petrel's are
+  or under the passive, its direction's name and numeral over it (DEFENCE I). The Storm Petrel's are
   the first, on its Hardlight Pulse: Defence, a Ward on itself and its Hardened Light held up to
   4, then Spread with a stack for each foe hit, up to 5; Striker, Chain 2 and Charged 1 on
   itself, then Chain 3 and Charged 2. The Buzzard's, a tier two's single pick: Sustain, on its
@@ -165,6 +165,11 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   rule among the Carriage it swapped to (a Rapid or Instant use leaves it for the next use, and the
   turn back is no reboot, which still wants a turn that spent nothing); Versatile, a module slot
   more, then another and a reroll for the team as each of its turns starts.
+  The Wild Boar's, a tier one's: Unstoppable, Juggernaut cleansing it as it is gained and making it
+  immune to every Debuff while it holds, then its weapons' Penetrate Suppressing each Sprite it
+  reaches, the target never; Unbreakable, its Armoured kept to a third, rounded down, as its turn
+  starts in place of going, then its weapons dealing its whole Armour more on every hit while it
+  holds Juggernaut.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Warden, on its field,
   each step riding the field the machine lays so a field laid before the step keeps its own: a
@@ -221,16 +226,17 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    stack (When a status ends, below). A machine that gave its last turn to a
    reboot recovers: its heat nothing, its shield whole. Every machine sheds what cooling it is
    granted, then regains what shield regen it is granted, up to its maximum (a module's, a
-   passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls;
-   entries are equally likely.
+   passive's or a status's: a chassis has neither of its own; a shield gain like any). Every die rolls,
+   but one a commander's power locked in (The commander's powers, below); entries are equally
+   likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate under it: the move's kind, its blow's number and strikes, and each rider by its
    mark, a numbered one with its stacks. A blow's number counts the rallies on their way to it
    this round (Empowered, below).
-3. The player's turn: spend, lock and reroll in any order. Each spend resolves fully before
-   the next. UNDO takes back the last spend or reroll, in the order made, back to the last
-   roll, its floor: the round's roll, a reroll that draws, or a spend that draws inside itself
-   (Rapid's or Instant's reroll); a stepping die's step draws nothing,
+3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
+   spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order
+   made, back to the last roll, its floor: the round's roll, a reroll that draws, a spend that
+   draws inside itself (Rapid's or Instant's reroll), or a power that draws (below); a stepping die's step draws nothing,
    so it is taken back like a spend, and so does a roll that can land only one way (an Instant
    roll among one entry, a raging Nemesis's fists; a Rapid reroll with one other entry to go to). The trail shows a bar at every roll, every line of it at
    full strength, and UNDO's badge says how many spends it reaches; UNDO opens once a spend's
@@ -240,7 +246,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    give the turn to a reboot, its die dragged onto REBOOT between the two (The reboot, below).
 4. END TURN, the machines' turn's end: a machine's Ablate takes a point a stack, its shield
    first and then its hull past armour, and loses a stack; its Regenerating then pays a point
-   of shield a stack and loses one; its Scorched and its Sapped go;
+   of shield a stack and loses one, and its Coolant takes a point of heat a stack and loses one;
+   its Scorched and its Sapped go;
    then heat over a machine's maximum burns hull one for one and stays on the gauge, burning
    again every turn it stands there; the first such turn since the machine's last reboot is
    its overheat, and its shield breaks; then each machine's Empowered halves, and a dark entry
@@ -279,7 +286,7 @@ landed, lost to a stun or skipped.
   stack and a swallow taken this round lands after, a web bursts, the lights burst, a
   Peacekeeper's Enforcer strikes, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
-- **It is spent**: the primers by a weapon fired, Spun Up, the Juggernaut Drive, the Aile buffs
+- **It is spent**: the primers by a weapon fired, Spun Up, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
   its machine's reboot.
@@ -302,8 +309,8 @@ whole. A second one renews to the larger count, never adds.
   follows the same rule (Rapid's free reroll, the Booster, the Uplink, the
   Reveille Horn), but Instant's, kept on purpose and shown on the die by its keyword: it rolls as
   the round's opening roll does, itself included (on the Cassowary's stepping die it steps, as
-  every roll there does). Hold a die to lock it, and again to unlock it; spending
-  unlocks it; locks clear each round. A double-tap shows the whole die, its loadout, every entry as
+  every roll there does). Double-tap a die to lock it, and again to unlock it; spending
+  unlocks it; locks clear each round. A hold shows the whole die, its loadout, every entry as
   the fight has it: its live numbers (Empowered, Sapped and every other source counted) and its
   state, a corrupted entry's stacks at its tile's top corner and a jammed or rebooting one dark with
   its rounds at the bottom, the one showing marked.
@@ -360,12 +367,13 @@ whole. A second one renews to the larger count, never adds.
   the same; a foe the spend kills stands until the death check, after the spend's last
   blow, and a last act lands its damage on the machines as it is named. The machine fires once a
   strike, never for what lands after its strikes (Chain's ping, a Mine's blast, a Sonic Needle and
-  its bolt). Each Sonic Needle the spend lays flies from the Echidna's next spine bead to its Sprite
-  on a beat of its own after the hits, quick on another needle's heels, the Sprite's chip stepping
-  as it lands, and the bolt its third fires leaves the whole bristle for every conductor a beat
-  after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with flies
-  once the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend or
-  the turn's end lands whatever is still waiting at once.
+  its bolt). Each Sonic Needle the spend lays goes into its Sprite on a beat of its own after the
+  hits, quick on another needle's heels, as the Echidna's next spine bead flares: it is drawn on
+  the Sprite alone, nothing crossing the field, and the Sprite does not flinch, its chip stepping
+  as the needle goes in. The bolt its third fires leaves the whole bristle for every conductor a
+  beat after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with goes
+  in a beat after the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend
+  or the turn's end lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
   the cooling first, then the shield); a buff grants its status, so many stacks, through so many rounds, or with
@@ -407,6 +415,100 @@ whole. A second one renews to the larger count, never adds.
   switch-off) or the reboot's mark, the stripes heavier and in Jammed's debuff red (a foe's jam). How each
   mark is drawn is `tools/die_sheet.gd`'s sheet and `game/ui/glyphs.gd`; why, the bible's
   section 6.
+
+### The commander's powers
+- **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
+  campaign's alike (`content/commander.json`'s `slots`), chosen on the harness's Team page;
+  content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
+  as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
+  cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
+  the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
+  its one price. Its names, cooldowns and values are content's; what it may do is an effect the
+  engine runs (`sim/commander.gd`). A draft the engine cannot run yet (a Resource bar's fill) is
+  kept in content and never offered.
+- **Aimed at a machine yet to act** (its die unused this round, no reboot piece up, no lock on it):
+  - **Retask**: its die turns to another entry of the other kind from the one showing, Weapon to
+    Non-Weapon or back, as the Swift's die turns; with several, the roll picks one (a copy of the
+    component showing may come up, as on a reroll). Not from a blank, which is no kind, nor on a
+    die with nothing of the other kind to turn to.
+  - **Call** (Direct Order): its die is set to the entry the player chooses, a copy of the
+    component showing left out.
+  Retask and Call land among the entries a roll could land on now, never the one showing, a
+  blank or a dark one, and each is a roll of its die, so whatever reads a roll answers (the Giant
+  Sloth's Power, a Muster).
+- **Aimed at any machine in the fight**:
+  - **Lock** (Lock In): its die is locked into next round, used or not, before its use or after.
+    This round nothing turns it but its own rules: REROLL passes it by, no Retask or Call is aimed
+    at it, and no reboot piece comes up on it; it is spent as ever, may be given to a reboot (its
+    machine spending nothing), and a spent one may act again, the rally's roll its own. The next
+    round opens on the entry it was locked into with no roll, so nothing that reads a roll answers,
+    and the screen's own lock holds it there until the player lifts it. A dark entry that lights as
+    this turn ends may be locked into the next; a blank and an entry dark through the next round are
+    not. A lock its entry cannot keep lets go, the log saying so, and the die rolls: as it is used,
+    when the entry's own cooldown darkens it past this round; as the round opens, when the entry is
+    dark (a jam laid in the enemy's turn) or could not come up (a burrow, a rage).
+  - **Shield fill** (Shield Boost): its shield is restored to its maximum, a shield gain like
+    any. Not on a Broken shield (it gains none until the reboot), a full one or a rebooting
+    machine.
+  - **Heat dump** (Coolant Dump): its heat goes to nothing, Overheated's stacks with it. Its
+    shield, a Broken shield and the one overheat between reboots stay for the reboot. A raging
+    machine taken to no heat reboots (Rage, under Statuses).
+  - **Barrier and Ward** (Safeguard): it gains Barrier and Ward, each on its own clock. Not on a
+    machine carrying both.
+  - **Primers** (Special Munitions): it gains the power's value of Charged, Primed and Supercooled
+    each, spent as its weapons fire.
+  - **Phase** (Phase Shift): it gains Phasing, and is Phased as the round ends, as from every
+    source of it. Not on a machine waiting on it already.
+- **Aimed at every machine in the fight**, dropped on any of them (a Swallowed one is out of the
+  fight):
+  - **Team cleanse** (Decontaminate): every machine is cleansed, as the Cleanse keyword cleanses.
+    Not with nothing to remove.
+  - **Team regen** (Shield Relay): every machine gains the power's value of Regenerating. Not when
+    no shield could take any (every one Broken and none rebooting).
+  - **Team cooling** (Cold Front): every machine gains the power's value of Coolant (Statuses).
+- **Aimed at a foe on the field**, one Aloft out of reach:
+  - **Expose** (Paint Target): it gains the power's value of Exposed.
+  - **Pin and sear** (Pin Down): it gains Pinned and Seared.
+  - **Lure** (Decoy): aimed at a foe and then at a machine, the foe's target turns to that
+    machine, as a Lure's pick does: not a foe on that machine already, one fresh on the field, one
+    whose move aims at every machine or at none, one that cannot target that machine, one the
+    machine cannot reach (the turn is the machine's, as its own Lure's would be: a Phased foe turns
+    onto a Phased machine alone), nor a Suppressed one, which makes no move this round.
+  A mark goes on by the one path every mark takes, so a Ward turns it away; a foe that would gain
+  nothing of the power (each mark turned away, or held already: a timer at its count, a pin at
+  all) is no target.
+- **Aimed at every foe on the field**, dropped on any of them (one Aloft out of reach):
+  - **Rank flip** (Feint): the front and back ranks trade places for the machines' turn. Each
+    column's two slots trade what they hold, a twin slot's pair together and a corpse with its
+    slot, and every foe keeps its pick and its move. A column a massive foe fills stays as it
+    stands, and so does one holding a foe Aloft, the foe in its column staying with it, the log
+    saying so. As the machines' turn ends, before anything else of its end, the columns traded
+    trade back, whatever their slots then hold: a foe killed in the turn leaves its slot empty and
+    a corpse laid since goes with its slot, so the foes act from where they stood. A light stays
+    over its slot, whatever stands in it then. Not with nothing to trade.
+- **Aimed at nobody**: **Rerolls** (Recalibrate): the team gains the power's value in rerolls
+  this round.
+- The commander is no unit on the field, so Phased shuts no power out: a power reaches a Phased
+  machine or foe as any (Phased bars what a unit that is not Phased does), but for a Lure's turn,
+  which is its machine's. A foe Aloft is out of reach, as of every die.
+- A power that would change nothing is refused, so no cooldown is spent on it.
+- UNDO takes a power back like a spend, its cooldown with it, unless it drew: a Retask with more
+  than one place to land is a roll, UNDO's floor.
+- On the screen the powers sit in their slots on the row the log stood on, at its two ends with
+  REROLL between them, each slot as tall as REROLL and wearing the mark of what it does, its name
+  beside the mark and its cooldown at its right; the log is behind LOG, in the header beside MENU.
+  A tap uses a power aimed at nobody while it may be used; otherwise a tap reads a power. A drag
+  aims the others, the one way to use them: at a die or a machine, any machine for one over the
+  whole team, a foe for one aimed at a foe, any foe for one over the whole field, what it may land
+  on lit; a hold reads any power. Call opens its chooser as it lands, the whole die with the
+  entries it cannot choose dimmed. A Lure dropped on its foe waits as a Swap's second target does:
+  its aim pinned on the foe, the machines it may turn the foe on lit, a tap on one landing it and a
+  tap on nothing putting it back. A dark power is striped and dash-edged with its rounds left in a
+  plate in its cooldown's place. A die locked in wears a second, heavier set of brackets and LOCKED
+  IN under its face, used or not, its readout naming the component it keeps; a double-tap on it reads it.
+  A rank flip draws the field with the ranks traded, and END TURN draws them back before the
+  enemy's turn plays.
+- No policy spends a power, and the balance and campaign runners bring none.
 
 ### Reach
 - **Direct** reaches the front rank, a back-rank foe whose column's front slot is empty, and
@@ -471,9 +573,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **A spend's order**: a weapon (an area's and a reach over every foe included) lands its hits
   on its target, then every hit's riders, then the death check; then the spend ends, then what
   its kills bring back. Everything a hit does lands before the death check, on a foe it fells
-  too (its riders, a Mine, Shocked, Exposed, a Lure's turn, a swap, a gather, a detonation,
-  a shove after the strikes), so the
-  preview shows the chips beside the skull and no trigger goes unfired; a spend that asks
+  too (its riders, a Mine, Shocked, Exposed, a Lure's turn, a swap, a gather, a detonation),
+  so the preview shows the chips beside the skull and no trigger goes unfired; a spend that asks
   whether it killed (a kill trigger, the Spindrift Salvo's rerolls) reads its own death check. The death check
   clears a kill's slot; a foe getting back up and a split's arrivals stand only once the spend
   is done, in the slot their unit died in, wherever a swap moved it, so nothing the spend does meets them, and the preview shows a foe that will get back
@@ -546,11 +647,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   strike each say so. No source is listed. A tap on it again closes it, and it
   is one readout with the units' (below): a tap on another die or a unit moves it. A die's tap
   lands once the double-tap window (0.15 s, from the tap's release to a second touch) has passed
-  with no second touch, the die lit from the touch until it does, so a double-tap never flashes
-  the readout open; a unit's tap in a fight waits out the same window; a tap
-  that lands as the enemy's turn replays, or under a codex, opens nothing. The whole die as the
-  fight has it is the die's double-tap; as it stands between fights, the codex's (double-tap the
-  machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
+  with no second touch, the die lit from the touch until it does, so a double-tap, which locks,
+  never flashes the readout open; the die is the one place a tap waits: every other tap lands as
+  the finger lets go. A tap that lands as the enemy's turn replays, or under a codex, opens
+  nothing. The whole die as the fight has it is the die's hold; as it stands between fights, the
+  codex's (hold the machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
   a foe's move carries (Every Frame, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
@@ -566,7 +667,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   sealed; the sealed machine wears a shell round it, a burst as it seals or opens.
 - **Tapping a machine or a foe** opens its readout, the way a die's shows an entry, and
   tapping it again closes it; one readout is open at a time, a tap on another unit or a die
-  moves it, a tap on nothing or ending the turn closes it, and a hold opens it too; a tap on an
+  moves it, a tap on nothing or ending the turn closes it, and a hold opens its codex; a tap on an
   open readout, a term's aside, reaches nothing under it. It follows the fight
   while open, translucent over the arrows it draws, a machine's resting on its gauges. It
   shows its name;
@@ -585,17 +686,19 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   one of its own names its pick, and a Last Gasp at one Frame names its killer. The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
-- **The codex** (double-tap a machine or a foe) is the unit between fights, never a combat
+- **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
-  ("20 (+18▲)"); its passive;
+  ("20 (+18▲)"); its passive and the steps taken on it;
   its active effects, what else it carries between fights (a module, a battle's reward, a
   status the battle keeps), each named with its source; then its die in one column, each
   component a row (its tile, its name, its type as its icon shows it, Weapon, Shield, Vent, or
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
-  lines: its number, heat and target; its keywords; its own rules and its passive's), at the
-  component's own numbers; a foe's moves the same way, at its own numbers, its last act
-  last; then its lore and its quote.
+  lines: its number, heat and target; its keywords; its own rules; then its passive and the
+  steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
+  numbers, its last act last; then its lore and its quote. Every title stands on a line of its
+  own over the text it heads: a passive's name, a step's direction and numeral, an active
+  effect's name and source.
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.
@@ -654,8 +757,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **Ignores armour** (a rule written on the piece, no keyword): the weapon's blows take nothing
   off for the foe's armour, its own or Armoured; a Barrier still takes the blow. The Overclocked
   Railgun prints it, and the Ammit's Soulcutter Talons, four strikes of 1 that armour would
-  otherwise take whole; the Wild Boar's next weapon after a Barrier fires with it (the
-  Juggernaut Drive, below). A Mine never carries it.
+  otherwise take whole; the Wild Boar's weapons fire with it while it holds Juggernaut (below).
+  A Mine never carries it.
 - **Ablate** (with a number): each foe hit gains that many stacks of Ablate (Ablate 3: three
   stacks). The same word on a foe's blow, on the machine it hits.
 - **Cryo** (with a number): every foe the entry reaches gains that many stacks of Cryo a
@@ -753,13 +856,13 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   up or splits there. A Mine moves with its foe.
   A foe keeps its pick and its move, from the rank it now stands in (a back foe pulled into the
   front stands exposed to Direct fire). On the screen: aim the die at the first target and
-  let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a hold on the die reads it; drag from the die
+  let go; the crosshair stays pinned there and the second targets light; tap one to spend it; a tap or a double-tap on the die reads it; drag from the die
   again to aim anew or set it back. A tap on the ground sets it back too,
   once no readout is open: the first such tap closes the open readout.
 - **The lights** (the Giant Sloth's Palladium Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
-  use spends goes with the shot (the primers, Spun Up, the Juggernaut Drive, the Aile buffs, a Parry).
+  use spends goes with the shot (the primers, Spun Up, the Aile buffs, a Parry).
   As the round ends, after the webs burst, the lights burst in strike order (the front rank left to
   right, then the back), all of them one use of its weapon: each lands the weapon's number on every
   foe in its slot and its Spread and Penetrate on the slots round it, a foe met once a light (a
@@ -805,7 +908,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   condition on its play, and the pattern for any to come; the second is a **count it spends**
   (the Quintessence Tap's Essence, by its mark, the number what it would take now), unplayable and
   struck the same way while its machine holds none.
-- **Cleanse** (on a buff or a shield: the Breaching Plow, the Retrocausal Shroud, the Sutler's Hoist
+- **Cleanse** (on a buff or a shield: the Retrocausal Shroud, the Sutler's Hoist
   Charged): the machine it lands on loses Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
   Jammed and Corrupted (never a cooldown).
 - No shield passes its maximum: a shield granted to a full machine is lost.
@@ -868,12 +971,15 @@ it says so, a foe its Spread reaches among them, beside any flat stacks it names
 most it names, the highest of the piece's own and its branches'. A buff may lay a status on its
 own spender beside its grant where its piece says so (the Aile Assaulter's Empowered); a Barrier
 laid this way is gained as any other is. **The offhand** (the Macaque's passive): its offhand
-holds one form of a cycle at a time, the Beam Rifle, the Beam Sword or the Beam Shield, an
-Ability under the form's name, and every fight opens on the first. The form is a rider on every
-weapon and equipment the machine aims at a foe, and every such spend turns it to the next, the
-first after the last, a Rapid spend's second shot riding the form after; a buff, a reboot or a
-blank turns nothing. The die marks the rider with a star in the entry's passive box, its readout
-reading the form's line. The rifle: each strike also lands a blow of 2 on the foe to the right of
+holds one form of a cycle at a time, the Beam Rifle, the Beam Sword or the Beam Shield, which no
+Purge touches, and every fight opens on the first. The form is a rider on every weapon the
+machine uses, and every weapon used turns it to the next, the first after the last, a Rapid
+spend's second shot riding the form after; equipment (a buff or a debuff), a reboot or a blank
+carries no form and turns nothing, so a debuff keeps the form up. The die shows the form on each
+weapon it rides, a star on the entry's rail, and the held die's readout names the form and says
+its line; no chip on the machine shows it and no term names the offhand: the passive's text names
+each form, a tap on a form's name (wherever text names it) opens its line, and the model holds
+the form up. The rifle: each strike also lands a blow of 2 on the foe to the right of
 the target in its rank (a twin's right half beside its left, nothing at the rank's end or past an
 empty slot), its own blow beside any area's, so a Spread's neighbour there takes both, each through
 its armour; it reaches the foe without being aimed at it (no Shocked read), and carries the entry's
@@ -881,8 +987,7 @@ riders. The sword: after each strike, a hit again on the target, a strike of its
 half the strike's own, rounded down (the Beam Saber's the whole of it), then the firer's pipeline
 and the entry's reads of the foe as any later strike's, so a 4 strikes as a 4 and a 2 and a 2 ×2
 as 2, 1, 2 and 1, and what buffs one strike never reaches the other; the entry's riders land with
-it. A Ricochet's hits come after the spend's strikes and set off neither. On equipment the rifle's
-and the sword's blows deal nothing and their riders land, as an area on equipment does. The shield: once the spend is done, Armoured 2 on its machine. Upgraded
+it. A Ricochet's hits come after the spend's strikes and set off neither. The shield: once the spend is done, Armoured 2 on its machine. Upgraded
 forms: the Beam Buckler grants Barrier, Ward and Buckler Up (below); the Beam Bazooka gives each strike
 Spread 2 and Penetrate 2, added to any the weapon carries; the Beam Pavise grants 1 Armoured and 1
 more for every foe the spend struck, its area's included. **The Aile Booster** (the Macaque's,
@@ -893,12 +998,10 @@ carries into the foe behind it as plain damage, the killing strike's excess and 
 strike of the spend whole, aimed at nobody, so Shocked behind neither doubles it nor is
 spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
 star, the die's readout reading the module's line.
-**The Juggernaut Drive** (the Wild Boar's, since 11 November): once a spend's hits land, every
-front-rank foe a blow of it damaged, felled or not, drives a quarter of its maximum HP, rounded
-up, into the foe standing behind it, once a spend, a plain blow (no
-keyword and no Shocked read, through what that foe takes, its armour and its Barrier); a massive foe
-has nothing behind it. As the Boar gains a Barrier, from its own Breaching Plow (Cleanse and a
-Barrier on itself, a cooldown of 1) or an ally's piece, its Drive waits (a buff under the passive's own name): its next weapon attack ignores armour.
+**The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and Penetrate 2, and
+while it has a Barrier or Armoured it holds Juggernaut (Buffs, below), its weapons ignoring
+armour, Penetrate's hits among them. Its Breaching Plow is a Rapid buff on itself, Armoured 2, so
+it can take Juggernaut and strike in one turn; an ally's Barrier or Armoured gives it too.
 
 ### Buffs, debuffs and resistance
 A **store** is a capped resource a machine fills and spends (the Muster, the Giant Sloth's Power,
@@ -1130,15 +1233,20 @@ On a machine:
   Sustain lays it as foes fall): shield at END TURN, before the foes strike, up to its maximum; a broken
   shield takes none and the stack fades all the same. A buff, so an enemy's purge takes it, a
   stack a point of the purge.
+- **Coolant** (buff, a machine's): Regenerating's twin in heat. A point of heat a stack as its
+  machine's turn ends, after its Ablate and its Regenerating and before the burn reads the gauge,
+  then a stack fades, so Coolant 2 takes 2 and then 1; a second grant adds its stacks. A sealed
+  machine's stops, as its cooling does, the stack fading all the same; a raging machine it takes
+  to no heat reboots (Rage). The heat forecast counts it. A buff, so an enemy's purge takes it.
+  The commander's Cold Front lays it (The commander's powers).
 - **Barrier** (buff): the next blow a foe lands on this machine deals no damage; its riders
   land, and a blow of nothing leaves it standing. One at a time and one
   stack whoever grants it (a passive that deepens the stacks its machine applies leaves it at
   one, and a Purge of one takes it whole); until its next turn starts. No piece grants it to every
   ally at once, and every piece that grants one carries a cooldown of 1, so it sits out the
-  round after its spend: the Halo Projector and the Blast Door, self or ally, and the Wild
-  Boar's Breaching Plow, on itself.
+  round after its spend: the Halo Projector and the Blast Door, self or ally.
   A foe's, from its own special: the next blow that would deal it damage deals none (a weapon's,
-  a Mine's blast, a shove, a drill's tick), the blow's riders landing and Shocked it carried spent;
+  a Mine's blast, a drill's tick), the blow's riders landing and Shocked it carried spent;
   equipment and a blow of nothing pop nothing; until it pops or its next turn starts.
 - **Ward** (buff): no rider a foe lays lands on this machine this round, from a blow or from a
   move of its own (ablate, scorch, jam, corrupt, purge); a blow's damage lands. Until its next turn starts. The Decoherence
@@ -1150,10 +1258,11 @@ On a machine:
 - **Rage** (Ability, the Nemesis's): its Crucible Capacitor heats it 1 for each foe's blow that
   lands on it, whatever the blow dealt, one its shield, its armour or its own Barrier takes whole
   included, and one from a striker already down; a tick, a bite and a burn are no blow. Its
-  branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it rages,
-  before its die rolls: every debuff on it lifts (what a Cleanse lifts), and none lands on it
-  while it rages, a foe's riders and its moves that lay one turned away with a line in the log, a
-  swallow among them; a purge and a take lay none, and land as on any machine; its die rolls
+  branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it
+  gains Rage, before its die rolls. Gaining it cleanses it, once (what a Cleanse lifts), and while
+  it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
+  one turned away with a line in the log, a swallow among them; a purge and a take lay none, and
+  land as on any machine; its die rolls
   among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
   again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and
@@ -1316,8 +1425,11 @@ On a foe:
   included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
   foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
   It lasts the skirmish; a Purge takes stacks as from any buff.
-- **Juggernaut Drive** (buff, the Wild Boar's passive waiting): gained as it gains a Barrier, one at a time; its
-  next weapon attack ignores armour and lifts it, equipment leaving it standing. A purge takes it.
+- **Juggernaut** (Ability, the Wild Boar's): held while it has a Barrier or Armoured, never laid;
+  its weapons ignore armour, every hit of them. No Purge touches it, but a Purge that takes the
+  Barrier or the Armoured ends it. It is gained as a use lays a Barrier or Armoured on it while it
+  had neither, the Boar's Plow or an ally's piece, and what gaining it sets off lands at that use's
+  Resolve (Unstoppable I's cleanse); one carried through its turn's start was never lost.
 - **Aile Boost**, **Aile Blitz**, **Aile Assault** (buffs, the Macaque's Aile Booster and its
   branches'): one at a time, carried between turns until the next weapon its machine fires, which
   reaches as Indirect for every strike of its spend and lifts it, equipment reaching as its own and
@@ -1369,8 +1481,8 @@ On a foe:
 - **Aloft** (buff, a climbing foe's: the Rocs' Stoop, the Lancer's Jump; a working name): the foe
   is out of the team's reach. No die may be dropped on it, as a spend's target or a Swap's
   second, and nothing a spend lands with no aim reaches it either: a neighbour's Spread, a blow
-  or a mark at every foe, Chain's ping, a Mine's blast beside it, a web's catch, a spill or a
-  shove from the foe in front. What it carries is its own, which is what parts it from Phased:
+  or a mark at every foe, Chain's ping, a Mine's blast beside it, a web's catch or a spill from
+  the foe in front. What it carries is its own, which is what parts it from Phased:
   its Ablate and Vitriol tick and damage it, a web on it bursts on it and a Mine on it blows on
   it. It begins as the move climbs, in the Sprites' turn of the round it was announced, and ends
   after the move hits the next turn (After Hit). Nothing breaks off the climb once it is up; a
@@ -2011,12 +2123,14 @@ a stat.
   opens a turn short of its peak. No hunter stands on the field at turn one: the packs that
   hunt come with the tide. So no battle opens on a forced fight.
 - **A turn**: the map shows every pack's coming walk, read from where the machines' plans end,
-  and every pack's threat rating at its picture's corner, a chip of pips, a pip (a warning
-  triangle) a machine it is intended for, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
+  and every pack's threat rating centred over its picture's top-right corner at every zoom, bare chevrons with no box, a
+  chevron pointing down a machine it is intended for, stacked as a rank's are, an elite's one
+  larger chevron of its own with a gem in its notch, no bar and no count; no ring is drawn round a hunter: it wears a chip, the attack mark
   and a small picture of the machine it comes for, as that machine wears a tag with the
   hunter's. Every walk's end hex is lit, tinted under the enemy's two-colour border, a deep violet line
   with the light violet's dashes crawling round it, tapped or not; where the pack attacks from that hex this turn (a pusher striking the wall, a
-  hunter catching its prey), the warning stands on it, as the plan stands, and no tag says so;
+  hunter catching its prey), the warning stands on it, as the plan stands, or centred on the
+  pack's picture where it attacks from where it stands, and no tag says so;
   a pusher with nowhere beside the wall to land that turn stays where it is under a BLOCKED tag. A tapped pack
   shows its whole way as the field stands, past this turn's walk to its goal, dashed, each later
   turn's stop numbered, and the thing it comes for under a crawling border with the attack mark
@@ -2039,6 +2153,9 @@ a stat.
   pack) paths there and orders the machine onto it, one step; an order onto another pack replaces
   it. A tap on an earlier waypoint takes back every step after it; a tap on the latest waypoint, or
   on the pack it is ordered onto, executes its move at once, the machine walking there and let go.
+  A move walks through its waypoints without stopping, executed or played with ENGAGE or END TURN,
+  and comes to rest on one only where its route turns straight back, or where its next leg walks
+  into a hex another machine's planned move is leaving at the same time.
   A tap on the machine itself, or on anything out of its reach (a hex or a pack), cancels its plan
   and lets it go, and the steps that plan put on the undo go with it; a tap on another machine
   cancels it the same way and takes that one in hand. A move that has played is taken back by UNDO
@@ -2061,26 +2178,28 @@ a stat.
   Pressure rises one; the seam grows (The round is shown, below). Nothing returns on the map: the shield is full as every fight opens. Once every
   machine has fought, is ordered, is caught, or can neither move nor reach a pack where it
   stands, the button pulses while no machine is in hand.
-- **A tap and a double-tap** on the map work as a die's do in a fight: a double-tap on a
-  machine, the boss or a cache opens its codex, and on a pack its formation, the grid the fight
-  will deal, back rank over front, a double-tap on a foe there opening that foe's codex in its
-  place, BACK returning to it; a codex or a formation shuts on a tap outside it, with no CLOSE; a tap
-  on one lands only once the double-tap window
-  (0.1 s on the map, from the tap's release to a second touch; a die's is 0.15) has passed with no second touch, nothing
-  drawn until it does (the marks drawn from the touch read as a twitch), so a double-tap never selects first; a tap on bare
-  ground lands at once. The machine in hand and the hex asked about wear corner marks that
+- **A tap and a hold** on the map: a tap lands as the finger lets go; a hold on a machine, the
+  boss or a cache opens its codex, and on a pack its formation, the grid the fight will deal, back
+  rank over front, a tap on a foe there opening that foe's codex in its place, BACK returning to
+  it; a codex or a formation shuts on a tap outside it, with no CLOSE, and what was in hand stays
+  in hand, its readout open under it. A press on a machine that moves before the hold's time draws
+  its route; one held still that long opens its codex. The machine in hand and the hex asked about wear corner marks that
   breathe in and out continuously, so they are picked out on the map. A pack shows no count on the map, in its readout or its plaque: its
   formation does.
-- **The readout**: holding or tapping a machine, a pack, the boss or the ground shows
-  it in the strip under the map, a small picture of the hex at its title (its ground in the
-  map's colour, what stands on it over it, a wreck's picture dimmed, a cache's chest), as the fight's holds read: a machine's hull as a gauge (its
+- **The readout**: tapping a machine, a pack, the boss or the ground shows
+  it in the strip under the map, as the fight's holds read, with a picture at its right and the
+  lines beside it narrowed to clear it: the hex it is about as the map shows it as it is tapped,
+  a still of its pixels (painted or the reconstruction's, its props, a wreck, a cache's model or,
+  where the painting has its hex, its token, and its tier's chest over it), a machine's model as the codex has it, held still facing out (only the codex turns a model), or a pack's formation in the map's tokens (a massive foe's over its column's two cells),
+  the back rank over the front. A machine's hull as a gauge (its
   shield is the fight's), its move and actions left, a chip for its damaged components; a pack's
-  threat rating first ("A fight for three"), then its members (each foe type and its count),
-  move, what it is doing, and when its whole way gets there as the field stands
-  (at the wall, or catching what it comes for, this turn or in so many), and SEALED on the boss
-  while its seal holds; the ground by
-  its name (a wall by what it is): who crosses it, who wades it and who cannot, and whether
-  packs enter it; a wreck by the machine it was, and that it holds the hex. A refused order
+  threat rating as its chevrons beside its name, then its move, what it strikes the wall for and the
+  wall as its target (a hunter: the machine it comes for, unless it has none and walks for the
+  wall), and when its whole way gets there as the field stands (at the wall, or catching what it
+  comes for, this turn or in so many); the boss's name with its chevrons and its seal while it
+  holds, no line saying its size or a pack's (its formation shows it); the ground by its name (a wall by what it is): what a hex of it costs each way of
+  moving and the packs, a line a cost, and who cannot enter it; a wreck by the machine it was,
+  and that it holds the hex. A refused order
   says what stopped it as a flash over the pack tapped: red words in a red outline with no
   fill, briefly, then gone; the readout shows information and never a refusal.
 - **Orders**: ENGAGE opens one fight at a time: the first order's pack and every machine ordered
@@ -2126,9 +2245,12 @@ a stat.
   walk to every land hex of the row before the wall, in turns (its move a turn, water waded,
   the ground alone: who stands where by then is unknown, a wreck's hex aside), and draws among
   the columns it reaches in the fewest, by the same crowding. It walks to the land hex of the
-  row before the wall nearest its column, a tie toward the gate's column, and comes down onto
-  its stretch across the field, never along the wall past stretches it could strike; a pack
-  with no segment (a hunter left without prey) walks to the nearest. A pusher ending its walk
+  row before the wall nearest its column that it may stop on, a tie toward the gate's column, and
+  comes down onto its stretch across the field, never along the wall past stretches it could
+  strike. Where that hex lies past this turn's walk and another it may stop on lies inside it, it
+  walks to the one of those nearest its column instead and strikes from there, read afresh every
+  enemy turn, its segment kept; so a line of machines before its stretch never sends it the long
+  way round. A pack with no segment (a hunter left without prey) walks to the nearest. A pusher ending its walk
   beside any hex of the gate or the wall strikes the gate's bar for its threat rating's worth,
   5 a pip (a pack for one machine 5, a pack for three 15, an elite 20), every enemy turn,
   whatever its head count. A pack a fight has worn strikes

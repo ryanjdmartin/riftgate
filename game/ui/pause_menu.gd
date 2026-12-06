@@ -149,18 +149,16 @@ func _show_page(page: String) -> void:
 			_credit("Voice: Jenny (Dioco)")   # her licence asks for it (CREDITS.md is the record)
 			if OS.is_debug_build():
 				_toggle("EVERY LINE", "voice_test")   # Jenny on every hook, every time: to hear them all on the phone
-				_toggle("WELD", "weld")   # the machines' parts welded (MechWeld); off draws them as authored, to compare the look and the heat on the phone
 				_button("TRIALS", func() -> void: _show_page("trials"))   # the trial dials, each a number still to be picked by play (the page's own note lists them), a page of their own so the settings fit every glass
 				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
 		"trials":
 			# A debug build's dials for what is tried in person, the game's own until one is
-			# picked: the graded tide, the packs a mouth sends, the wall strike, the pack bonus
-			# and the field's depth for the tide, and when Phased lands (each read as the next
-			# battle starts), under two sets that lay the tide's at once or the page back as
-			# built. A dial leaves this page with its question; one that can be settled in talk
-			# is a runner's what-if and never a row here (Settings has the page's cut of 24
-			# November).
+			# picked: the packs a mouth sends, the wall strike, the pack bonus and the field's depth
+			# for the tide, and when Phased lands, each read as the next battle starts, under a set
+			# that lays the page back as built. A dial leaves this page with its question; one that
+			# can be settled in talk is a runner's what-if and never a row here (Settings has the
+			# page's cut of 24 November).
 			_title("TRIALS")
 			# The dials stand in a scroller, as the keywords do, so a glass of any height holds
 			# them (14 November: at twelve rows the page had outgrown the 1280 glass, and the

@@ -58,7 +58,6 @@ const TABLE := {
 	"buckler_up": ["buckler", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
 	"knell": ["knell", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)
-	"offhand": ["star", "ability"],   # the Macaque's armament, the star its rider wears on the die (Ryan, 19 November: "a unique (star) effect")
 	"aile_boost": ["rapid", "buff"], "aile_blitz": ["rapid", "buff"], "aile_assault": ["rapid", "buff"],   # the Aile Booster's dash, the Rapid piece's own mark
 	"burrowed": ["seal", "ability"], "drill_out": ["spin", "ability"],   # the Mole's (16 November): its armoured form under, the shell's mark; its drill out of its bore
 	"inverted_polarity": ["invert", "debuff"],   # the White Rhino's field (27 November): the magnet, since it turns where the blows go
@@ -74,9 +73,10 @@ const TABLE := {
 	"phased": ["phased", "buff"], "phasing": ["phased", "buff"], "guarded": ["lock", "ability"], "sealed": ["seal", "ability"], "ore_plate": ["hopper", "ability"], "changed_over": ["carriage_a", "ability"],
 	"suppressed": ["suppress", "debuff"], "webbed": ["web", "debuff"],
 	"numbed": ["numbed", "buff"], "paradox": ["paradox", "debuff"], "cryoed": ["cryo", "debuff"],
-	"exposure": ["exposed", "debuff"], "pinned": ["pin_brittle", "debuff"], "sapped": ["sap", "debuff"], "juggernaut": ["juggernaut", "buff"], "seared": ["pin_ablate", "debuff"],
+	"exposure": ["exposed", "debuff"], "pinned": ["pin_brittle", "debuff"], "sapped": ["sap", "debuff"], "juggernaut": ["juggernaut", "ability"], "seared": ["pin_ablate", "debuff"],
 	"corrupted": ["corrupt", "debuff"], "jammed": ["blank", "debuff"],
 	"risen": ["rises", "buff"], "regenerating": ["regenerating", "buff"], "swallowed": ["swallowed", "debuff"],
+	"coolant": ["coolant", "buff"],   # the commander's Cold Front (4 December): Heat lost a stack a turn, heat's mark going down
 	"appropriated": ["taken", "ability"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
 	"aloft": ["aloft", "buff"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November)
 	"ability": ["", "ability"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
@@ -105,9 +105,16 @@ const ALIASES := {"ablating_mech": "ablating", "brittled_mech": "brittled", "exp
 ## whose words are a label's ("When Hit") and a line's own verbs.
 const UNMATCHED := ["targets", "strikes", "damage_hit", "damage_suffer", "damage_lose"]
 
+## An offhand form's term id (the Macaque's Beam Rifle is "offhand:beam_rifle"): a name text taps
+## like a term's, with no row in the table above (no icon, ink), its tip the form's own line
+## (Ryan, 2 December: "tapping each offhand name should pop up its tip, that which gets applied to
+## its weapon").
+const FORM := "offhand:"
+
 static var _rx: RegEx = null          # every matched name, longest first, with a number after it
 static var _skip_rx: RegEx = null     # names of things that hold a term's word (the Web Bomb)
 static var _by_name: Dictionary = {}  # a shown name or form -> its term ids, the keyword's first
+static var _holders: Array[String] = []  # the names _skip_rx holds, longest first
 
 
 static func has(id: String) -> bool:
@@ -192,6 +199,9 @@ const STATUS_KINDS := {"buff": "BUFF // A PURGE TAKES IT", "debuff": "DEBUFF", "
 static func entry(id: String, db: ContentDB = null) -> Dictionary:
 	if db == null:
 		db = ContentDB.load_default()
+	if id.begins_with(FORM):
+		var form: Dictionary = db.offhand_forms().get(id.trim_prefix(FORM), {})
+		return {"id": id, "name": str(form.get("name", id)), "codex": str(form.get("description", "")), "heading": ""}
 	var e: Dictionary = db.vocabulary.get(id, {})
 	var heading := str(KINDS.get(str(e.get("category", "")), ""))
 	if str(e.get("category", "")) == "status":
@@ -270,6 +280,15 @@ static func _build() -> void:
 					names.append(f)
 				if not (_by_name[f] as Array).has(str(id)):
 					(_by_name[f] as Array).append(str(id))
+	# An offhand's forms by their names (the Macaque's), each its own term keyed apart from the
+	# vocabulary's ids, its tip the form's line (entry).
+	var forms := db.offhand_forms()
+	for fid in forms.keys():
+		var name := str((forms[fid] as Dictionary).get("name", ""))
+		if name.is_empty() or _by_name.has(name):
+			continue
+		_by_name[name] = [FORM + str(fid)]
+		names.append(name)
 	names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	var alt: PackedStringArray = []
 	for n in names:
@@ -291,6 +310,7 @@ static func _build() -> void:
 				if not n.is_empty() and not _by_name.has(n) and _rx.search(n) != null and not holders.has(n):
 					holders.append(n)
 	holders.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	_holders = holders
 	if not holders.is_empty():
 		var halt: PackedStringArray = []
 		for n in holders:
@@ -308,11 +328,20 @@ static func verb_forms(name: String) -> Array[String]:
 	return [s, stem + "ing"]
 
 
+## The matcher's lists, for a page that marks terms as split does (tools/hangar_readouts.gd, the
+## hangar's codex look): each shown name or form with its ids, and the names that hold a term's
+## word without being one, longest first.
+static func matcher() -> Dictionary:
+	_build()
+	return {"by_name": _by_name.duplicate(true), "holders": _holders.duplicate()}
+
+
 ## Rebuild the matcher (a test that swaps the content).
 static func reset() -> void:
 	_rx = null
 	_skip_rx = null
 	_by_name.clear()
+	_holders = []
 
 
 static func _escape(s: String) -> String:

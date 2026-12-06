@@ -26,7 +26,7 @@ uniform vec4 seam = vec4(0.0, 0.0, 0.0, 1.0);   // the seam's circle about the r
 uniform vec3 sources[32];                    // x, y, radius in map pixels
 uniform int source_count = 0;
 uniform sampler2D units : filter_nearest;    // the machines alone: a mask where the scene wins
-uniform float cell = 4.0;                    // the dither's pixel step, on screen
+uniform float cell = 4.0;                    // the dither's pixel step, in map pixels (screen pixels at zoom 1)
 uniform float levels = 5.0;                  // posterize steps per channel on the flat side
 uniform vec2 far_axis = vec2(0.0, -1.0);     // from the wall toward the rift (MapOrient.toward_rift): up the screen, or rightward with the wall at the left; the tilt-shift lies along it in either view
 uniform float focus_d = 0.0;                 // the screen's middle along far_axis, in map pixels
@@ -233,13 +233,16 @@ vec4 blurred_other2(vec2 uv, vec2 texel, float rad) {
 
 void fragment() {
 	vec2 spx = UV * view_size;                                 // screen pixel
-	// The dither's cells ride the map, not the glass (Ryan, 23 November: the seam's and a pack's
-	// dithering jittered as the map panned, a pattern fixed to the screen swimming over the ground
-	// beneath it): counted from the map's origin on screen, still `cell` screen pixels square.
-	ivec2 c = ivec2(floor((spx - scroll) / cell));
-	vec2 q = ((vec2(c) + 0.5) * cell) / zoom;                  // the dither cell's map pixel
-	float k = smoothstep(0.42, 0.58, bleed_at(q));
 	vec2 px = (spx - scroll) / zoom;                           // this fragment's map pixel
+	// The dither's cells ride the map, not the glass: `cell` map pixels square, counted from the
+	// map's origin, so they grow and shrink with the zoom as the painting under them does. Fixed
+	// to the screen, the pattern swam over the ground as the map panned (Ryan, 23 November);
+	// counted from the map's origin but still screen pixels square, it slid over the ground and
+	// stepped every ring's edge afresh as the view zoomed, the rings seeming to lag the camera in
+	// a glide (Ryan, 4 December: "i don't like how it looks now anyway as I zoom").
+	ivec2 c = ivec2(floor(px / cell));
+	vec2 q = (vec2(c) + 0.5) * cell;                           // the dither cell's map pixel
+	float k = smoothstep(0.42, 0.58, bleed_at(q));
 	// Past the field's sides the world softens and fades into the edge of the table, the
 	// same way the far north does: blur first, then darkness (Ryan, 21 September).
 	float outside = max(play_x.x - px.x, px.x - play_x.y);

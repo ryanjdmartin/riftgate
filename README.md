@@ -33,6 +33,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `effects.gd` the one pipeline every number is read through: base plus every live modifier
     with a scope and a source, and the passive triggers and effects the engine runs
   - `content_db.gd` loads and validates `content/*.json`, builds dice, machines and foes
+  - `commander.gd` the commander's powers: the effects the engine runs and whom each is aimed
+    at, the slots, the picks made legal and built into a fight's own records (the skirmish runs
+    them, `Skirmish.use_power`)
   - `refit.gd` the numbers pass's what-ifs, laid over a loaded ContentDB and never the files
     (the runners' `--refit`, the game's `RIFTGATE_REFIT`)
   - `policy.gd` a player for the headless skirmish: a ladder of skill (random, blind, greedy,
@@ -52,15 +55,16 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     the quick campaign to `user://quick_run.json`, the profile to `user://profile.json`
 - `content/`: game data. `vocabulary.json` (every mechanic term; `codex` is the rule as the
   player reads it), `factions.json`, `foes.json`, `chassis.json`, `components.json`,
-  `modules.json`, `loot.json` (the field's caches), `templates.json` (the words the game composes
+  `modules.json`, `loot.json` (the field's caches), `commander.json` (the commander's powers and
+  how many a squad brings), `templates.json` (the words the game composes
   from a piece's numbers: the die's readout and the codex's rows, a component's own rules, the
   compact line, the hold's lines in a fight, a foe move's words; a brace a value the game fills,
   read by `sim/templates.gd`, edited on the hangar's Text tab). Placeholder numbers. `reserved_names.json`
   is every machine name in BattleTech, Heavy Gear, Warhammer 40k and Halo: a chassis nickname
   or id on it fails the validator unless the entry records the clash under `design.name_clash`.
 - `game/`: scenes and presentation.
-  - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (who deploys, each
-    machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
+  - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (the commander's powers,
+    who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
     FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
     shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign.
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
@@ -103,7 +107,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `sheet_export.py`, `foeforge/`, `placeholder_art.py`, `recolour.py`, `loot_tokens.py`;
     `marks.py` the chip marks, every SVG in `art/glyphs/` (its README the standard)
   - Sound: `soundforge/` builds every sound and the six music tracks from written recipes
-  - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows
+  - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows; `phone_watch.py`,
+    a run's memory, heat and frame rate read over adb
   - The hangar page: `hangar.html`, one artifact with six tabs: Chassis, Components, Modules
     and Foes, each a tight codex-ish list whose entry opens its sheet (the raw every-field
     editor behind its toggle), with the kind's briefs and its own waiting edits beside it (a
@@ -182,10 +187,12 @@ repo folder (`cd ~/Desktop/Code/riftgate` first); from PowerShell, wrap one as
 launchers, `tools\android` and `tools\phone`. Set up there: in `~/bin`, `godot` as a link to
 the engine (Godot 4.8-beta4 self-contained under `%LOCALAPPDATA%\Programs\Godot`, its
 settings, export templates and debug keystore in `editor_data` beside it; the watchdog
-paragraph below says why a link), `godot.cmd` for PowerShell and cmd (the console build by
-its file name, so a new build changes it too) and `python3` as a shim (Python 3.13); a `bin`
-junction in each venv, so `.venv/bin/python` resolves; `BPY_PYTHON` at `.bpy` (Python 3.11
-with `bpy==5.0.1`); `PYTHONUTF8=1`; `core.autocrlf=input`. The tests take about ten minutes
+paragraph below says why a link), `godot.cmd` for PowerShell, cmd and the Python tools (the
+console build by its file name, so a new build changes it too; Windows Python cannot start the
+link, so a tool finds `godot.cmd` through `shutil.which`, and `GODOT` overrides it) and
+`python3` as a shim (Python 3.13); a `bin` junction in each venv, so `.venv/bin/python`
+resolves; `BPY_PYTHON` at `.bpy` (Python 3.11 with `bpy==5.0.1`); `PYTHONUTF8=1`;
+`core.autocrlf=input`. The tests take about ten minutes
 there. foeforge's `generate` and `fix` cannot run there (the to-do's Art line). The Claude
 desktop app is a packaged Windows app: what its sessions write under `AppData`
 (`AppData\Local\Programs` excepted) lands in a private copy Ryan's shells never see, so
@@ -211,6 +218,11 @@ its own folder, so it still finds its `._sc_`. A new build is linked with
 `MSYS=winsymlinks:sys ln -sfn "$(cygpath -u "$LOCALAPPDATA")/Programs/Godot/<its .exe>" ~/bin/godot`:
 the engine, never its `_console` wrapper (the alarm would stop the wrapper and leave the engine
 running); a plain `ln -s` there makes a copy, which finds no `._sc_`.
+
+A windowed run on the desk (the frame probe, the screenshots, a timing script) plays the game's
+sound: `--audio-driver Dummy` keeps it silent (Ryan, 4 December), and a headless run is silent
+already. A timing run writes to a file, read once it ends: from Git Bash, a Windows program
+writing into a pipe stalls each frame it prints in, by 20 ms and more on the desk.
 
 ```sh
 # first run, and after adding PNGs or a class_name: the import and the script class cache
@@ -256,7 +268,7 @@ python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
-python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, and the pieces each template prints on, run through Godot headless, so Godot on the PATH and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
+python3 tools/hangar_data.py              # writes docs/hangar/pins.json, build/hangar/designs.json, build/hangar/text.json and build/hangar/foe_rules.json (failing when ContentDB's scaling moves under the formations), and build/hangar/readouts.json (what every piece does as the game's codex prints it, the pieces each template prints on, and the codex's look: the terms as the game marks them, their colours and the codex's, which the page draws a passive, a step, a module's rule and a term's entry with, run through Godot headless, so Godot on the PATH or named by GODOT, and the project imported), checks the renders manifest, prints the files map tools/hangar.html is published with
 python3 tools/hangar_designs.py --check   # every brief's hangar header, alone
 python3 tools/hangar_text.py              # the Text tab's inventory into build/hangar/text.json, and its counts
 python3 tools/hangar_text.py --check      # every string key in content classified, the ledger sound, and the texts the standard's lints flag
@@ -430,13 +442,13 @@ python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain
 # minutes, the greedy's two in about eighteen), then compare: every fight's log the same and every
 # fight's event count the same means nothing the engine or the bot plays moved; records that part
 # at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
-# read one fight whole on both trees (--fight) and strip the keys you cut; a log that differs names
+# read one fight whole on both trees (--fight) and strip the keys you cut or added; a log that differs names
 # the fights where the play moved, to be read and named in docs/measurements.md.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
 python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy
 godot --headless --path . -s tools/behaviour_trace.gd -- --out build/fight --fight "<id from a .log's ### line>"   # one fight whole
-python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the cut keys accounted for
+python3 tools/trace_compare.py --records build/fight_before.hash build/fight.hash --strip locked,allies   # the keys cut or added, accounted for
 ```
 
 ### Screenshots
@@ -454,11 +466,15 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
-# feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal.
+# feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
+# (RIFTGATE_POWERS=lock_in,feint: a die locked in, the ranks traded and both slots dark), poweraim (a
+# power in hand), powerfoe (RIFTGATE_POWERS=paint_target: one aimed at a Sprite in hand), powerwait
+# (RIFTGATE_POWERS=decoy: a Decoy waiting on its Frame), powerpick (RIFTGATE_POWERS=direct_order: its
+# chooser), powerread.
 # Battle poses: select, route, hold, boss, ground, plan_play, execute, endask, inspect, hunter,
 # hunted, draft, carry, north, queue, attack, predict, caught, flyer, caches, cachesflat, zoom,
-# zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, onprops, logfull,
-# engage, contact, bosscontact, menu, settings, trials, tune.
+# zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, wallpack, bosstap, cachetap,
+# onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
@@ -474,8 +490,8 @@ godot --path . --rendering-method gl_compatibility -s tools/die_sheet.gd -- buil
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/mark_sheet.gd -- build/mark_sheet.png   # every chip mark on its chip at the phone's density, large beside it, with its terms
 perl -e 'alarm 120; exec @ARGV' godot --headless --path . -s tools/backdrop_shot.gd -- build/backdrops 540 330 86   # the skirmish's backdrops, every domain on every ground (size and horizon in art pixels)
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/tileset_shot.gd -- tilesets.png [frame]   # every domain's tileset side by side with a joined range of each look of wall, in the view RIFTGATE_MAP_VIEW names
-godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom
-godot --path . --resolution 360x640 --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
+godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd              # the battle map's ms per frame and draw calls, at zoom 1 and full zoom, panned, gliding as a cutscene glides it, a machine in hand, let go, the squad past the edge with its tags up and a fight open over it, each split by the frame log (PerfLog) with its pose's longest settling frame, after the screen's opening time
+godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_compatibility --disable-vsync -s tools/perf_probe.gd -- skirmish  # the skirmish's, with each machine's view
 ```
 
 ### Switches
@@ -488,6 +504,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_TEAM=badger,clydesdale,kite,baboon   the team (the standalone skirmish and battle screens); in a skirmish an id may carry its branch picks, macaque@duelist+duelist
 #   RIFTGATE_FOES=warrior,goblin:3,cleric         the skirmish's foes by id and count, heroes included
 #   RIFTGATE_BOSS=1                               adds the faction's boss to the skirmish
+#   RIFTGATE_POWERS=recalibrate,retask            the commander's powers a scene run alone brings (skirmish, battle, quick campaign), none for none; content's first two by default
 #   RIFTGATE_COLUMNS=4                            the width of the skirmish's formation
 #   RIFTGATE_TERRAIN=<ground>                     dresses the skirmish's field for that ground
 #   RIFTGATE_PAINT=badger:ff8800/223344,kite:ffffff   repaints machines in the skirmish (primary/secondary)
@@ -522,7 +539,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # A thing fired constantly, to judge it running (=1 unless a value is shown)
 #   RIFTGATE_FEED_DEBUG       the skirmish feed's analysis events and the ground tears (any run)
 #   RIFTGATE_PULSE_DEBUG      END TURN pulsing, on the map and in a fight (any run)
-#   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's armaments one at a time (any run)
+#   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's stances one at a time (any run; =<seconds> past 1 holds each that long)
 #   RIFTGATE_ACT_DEBUG        one foe after another lit as the acting foe (skirmish)
 #   RIFTGATE_DRONE_DEBUG      every White Rhino's Enforcer kept busy: out of the bay, round one Sprite after another with a zap each lap, home every fourth hop (skirmish)
 #   RIFTGATE_FIELD_DEBUG      the first White Rhino's field held on one Sprite after another, a few seconds each, its beam reaching out and fading, its hull swung halfway through each hold under the held turret (skirmish)
@@ -533,7 +550,8 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_DRAIN_DEBUG      a drain announced on the REROLL button and flashed; RIFTGATE_FOES=mandragora:2 is the real thing (skirmish)
 #   RIFTGATE_PREVIEW_DEBUG    a rally's pulsing preview chip on every foe showing a blow; RIFTGATE_FOES=wolf:4 is the real thing (skirmish)
 #   RIFTGATE_HIT_DEBUG        a blow on a machine every second and a half: hull, shield, armour, a loss (skirmish)
-#   RIFTGATE_NEEDLE_DEBUG     the Echidna's Sonic Needles flown from its beads in turn at one Sprite after another, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
+#   RIFTGATE_DEATH_DEBUG      the team lost a machine at a time, each lying a beat and a half once down, then stood up again (skirmish)
+#   RIFTGATE_NEEDLE_DEBUG     one Sprite after another struck and the Echidna's Sonic Needle laid in it a beat later (SkirmishScreen.NEEDLE_AFTER), its beads flaring in turn, every fourth time its whole bristle firing the bolt at all of them; RIFTGATE_TEAM=echidna,badger brings one (skirmish)
 #   RIFTGATE_ABILITY_DEBUG    an ability's chip on every unit that has none (skirmish)
 #   RIFTGATE_MINE_DEBUG       a Mine of 3 on every foe as the fight opens (skirmish)
 #   RIFTGATE_ESSENCE_DEBUG=12 that much Essence on every machine that banks it (skirmish)
@@ -545,19 +563,22 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_BLEED_DEBUG      the whole field given to the painted world (any run)
 #   RIFTGATE_ACTS_DEBUG       every act of a model back to back (=<act name> loops one)
 #   RIFTGATE_MOVE_DEBUG       every machine driven constantly: walks, wheels, treads, held poses
+#   RIFTGATE_MOVE_DEBUG=stop  every machine through a move of the map's own, stood two seconds and again: a walker pulling away and squaring up as it stops, a takeoff and a landing
 #   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume
-#   RIFTGATE_WELD=off         every part of a machine drawn as authored (a debug build's settings carry it as WELD)
+#   RIFTGATE_WELD=off         every part of a machine drawn as authored
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back
 #   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe
+# Measured
+#   RIFTGATE_PERF=1           a debug build's frame log (PerfLog): every five seconds a line on where a frame's time went; on the phone, the file files/perf_log (phone_watch.py --perf)
 ```
 
 ### Models and sprites
@@ -578,8 +599,9 @@ tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /t
 # (`b.joint`, `b.act`, `b.gait`, `b.count`, `b.spin`, `b.pin`, `b.launch`); all of it lands in
 # art/models/<id>.rig.json. `b.beams` names lit parts made of light (the Macaque's blades and
 # kites of light): unseen at rest, shown while an act or a form lights them over their rest.
-# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=)` at the
-# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it).
+# A machine's own way down is `b.death(seconds, tracks, body=, glow=, ease=, hang=, plant=, impact=)` at the
+# end of its recipe, in place of the slump (the bible's death row; act_shot's "lose 3" shows it);
+# `form=` gives a form its own (the Macaque's stances), `buried=True` lays one in the ground (the burrowed Mole's).
 # Where each lost machine lies and whether it rests; --slide how far its standing feet move along the
 # floor, --clip the parts that cross as it lies, --try pose variants over its death without a rebuild
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.gd -- [badger,nemesis] [--joints] [--slide] [--clip] [--try variants.json]
@@ -675,7 +697,24 @@ tools/phone.sh          # export then serve; `tools/phone.sh serve` serves the l
 # machine refuses this one's until that build is uninstalled
 tools/android.sh        # export, install, launch; `tools/android.sh log` tails the phone
 # after a crash: the abort and its backtrace, and the app's memory while it runs (Native Heap
-# and EGL/GL mtrack climb when something leaks)
+# and EGL/GL mtrack climb when something leaks; each count makes the game collect its garbage,
+# a long frame and a pop in its music)
 ~/Android/Sdk/platform-tools/adb logcat -d -b crash | grep -A 12 "Abort message"
 ~/Android/Sdk/platform-tools/adb shell dumpsys meminfo com.publabs.riftgate
+
+# the phone watched while a test is played on it, plugged in with USB debugging on and nothing on
+# it changed: the game's memory (the kernel's count, which the game runs no code for), its frame
+# rate, its CPU, the heat and the throttles every ten seconds into build/phone_watch/<stamp>.csv
+# with the game's log beside it (ctrl-c stops it), then a run's summary split at the times each
+# part began
+python3 tools/phone_watch.py --minutes 30
+python3 tools/phone_watch.py summary build/phone_watch/<stamp>.csv --marks "09:26=battle,09:38=skirmish"
+# --perf turns the debug build's frame log on for the watch (launch the game after the watch
+# begins), and the summary splits each stretch's frame by it and its frames by what the screen
+# showed (the battle map, a finger on it, a machine in hand, a fight), so a run needs no marks
+python3 tools/phone_watch.py --minutes 30 --perf
+# --meminfo adds Android's own count every sample (the native heap, EGL and GL mtrack, the PSS),
+# for a leak hunt alone: each read makes the game collect its garbage, on the Pixel a frame of 70
+# to 110 ms and a pop in the music
+python3 tools/phone_watch.py --minutes 30 --meminfo
 ```

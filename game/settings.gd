@@ -28,9 +28,8 @@ const DISPLAY_DEFAULTS := {
 	"brightness": 1.0, "glitch": true, "pace": 1.0, "enemy_pace": 1.0, "scan": true,
 	"music": 1.0, "effects": 1.0, "voice": 1.0,   # Hold The Line at the full knob matches other games on the phone (Ryan, 8 October); the effects and the voice mastered up to sit over it
 	"voice_test": false,   # a debug build's test mode: every one of Jenny's hooks speaks every time
-	"weld": true,   # a debug build's comparison: off, the machines' parts are drawn as authored rather than welded (MechWeld), to judge the battery plan on the phone
 	"aa_mode": "msaa4",   # AA_MODES: the 3D's anti-aliasing (Hud.aa_mode)
-	"skirmish_controls": "middle",   # SKIRMISH_CONTROLS: where the skirmish's log, dice and Reroll sit
+	"skirmish_controls": "middle",   # SKIRMISH_CONTROLS: where the skirmish's powers' row (Reroll on it) and dice sit
 	"map_view": "wall_left",   # MAP_VIEWS: the battle map's orientation (MapOrient), a view only
 	"field_depth": "12",   # FIELD_DEPTHS: a debug build's trial of the field's depth in rows (Ramp.depth_trial), read as a battle starts
 	"wall_strike": "5",   # STRIKES: a debug build's trial of what a pip of threat rating strikes the wall for (Battlefield.strike_trial), read as a battle starts
@@ -46,8 +45,10 @@ const DISPLAY_RANGES := {
 }
 static var display: Dictionary = DISPLAY_DEFAULTS.duplicate()
 ## Where the skirmish's controls sit (Ryan, 29 October: "Skirmish Controls", "bottom" or
-## "middle"): the log, dice and Reroll between the foes and the machines, or under the machines
-## with the two sides facing each other above them (SkirmishScreen.controls reads it).
+## "middle"): the powers' row, Reroll on it, and the dice between the foes and the machines, or
+## under the machines with the two sides facing each other above them (SkirmishScreen.controls
+## reads it). The menu's setting alone moves them (Ryan, 4 December: "I think the control layout can
+## be in settings, yes. I like the convenience but it's not necessary").
 const SKIRMISH_CONTROLS := ["middle", "bottom"]
 ## The 3D's anti-aliasing (Ryan, 30 October: "Can we add an AA mode setting, not just for
 ## debug?"): none, the battle map's FXAA (its compositor's own, so a skirmish draws as with none),

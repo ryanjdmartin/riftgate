@@ -41,6 +41,10 @@ var foes: Dictionary = {}
 var chassis: Dictionary = {}
 var components: Dictionary = {}
 var modules: Dictionary = {}
+## The commander's powers (content/commander.json, the bible's section 8): id -> entry, in the
+## file's order, and how many a squad brings (its `slots`). Commander reads them.
+var powers: Dictionary = {}
+var power_slots: int = 2
 ## The caches a battle's field holds (content/loot.json, built 7 November): kind id -> entry,
 ## and the file's rules (per_battle, rift_gap, wall_gap, behind_shell).
 var loot: Dictionary = {}
@@ -90,6 +94,9 @@ func load_dir(dir: String) -> void:
 	for cid in components.keys():
 		Skirmish.piece_names[str(cid)] = str(components[cid].get("name", str(cid)))
 	modules = _index(_read(dir + "modules.json"))
+	var cf := _read(dir + "commander.json")
+	powers = _index(cf)
+	power_slots = int(cf.get("slots", 2)) if (cf.get("slots", 2) is int or cf.get("slots", 2) is float) else 0
 	var lf := _read(dir + "loot.json")
 	loot = _index(lf)
 	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0))}
@@ -503,6 +510,29 @@ func component_name(cid: String) -> String:
 	return str(components.get(cid, {}).get("name", cid))
 
 
+## Every offhand form a dealt chassis carries, its passive's and its branch steps' (the Macaque's),
+## by its id: the form's own effect, whose name taps open its line wherever text names it (Ryan,
+## 2 December: "tapping each offhand name should pop up its tip, that which gets applied to its
+## weapon"; Terms). A planned chassis or a planned effect holds none.
+func offhand_forms() -> Dictionary:
+	var out := {}
+	for cid in chassis.keys():
+		var c: Dictionary = chassis[cid]
+		if str(c.get("status", "")) == "planned":
+			continue
+		var lists: Array = []
+		if c.get("passive") is Dictionary:
+			lists.append((c["passive"] as Dictionary).get("effects", []))
+		for b in c.get("branches", []):
+			for st in ((b as Dictionary).get("steps", []) if b is Dictionary else []):
+				lists.append((st as Dictionary).get("effects", []) if st is Dictionary else [])
+		for effs in lists:
+			for eff in (effs if effs is Array else []):
+				if eff is Dictionary and str(eff.get("effect", "")) == "offhand" and str(eff.get("status", "")) != "planned" and not str(eff.get("id", "")).is_empty():
+					out[str(eff["id"])] = eff
+	return out
+
+
 func make_foe(foe_id: String) -> Foe:
 	var d: Dictionary = foes[foe_id]
 	var f := Foe.make(str(d["name"]), int(d["hp"]), int(d["attack"]), str(d.get("rank", "front")) == "back")
@@ -657,7 +687,6 @@ func codex_for_foe(f: Foe) -> Dictionary:
 		"stat_items": items,
 		"moves": moves,   # its implemented moves, the first attack first, then its last act
 		"foe": f,
-		"passive": "",
 		"faces": [],
 		"current": -1,
 		"flavour": str(d.get("flavour", "")),
@@ -738,7 +767,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	items.append(["move", stat_parts(int(u.base["move"]), now["move"])])
 	# The die as built: the codex shows each component at its own numbers (26 October).
 	var faces: Array = []
-	var face_rules: Array = []   # each entry's component passive, its lines on the component's row
+	var face_rules: Array = []   # each entry's [NAME, text] pairs, its passive and its steps, on the component's row
 	if u.die != null:
 		for f in u.die.faces:
 			faces.append(Effects.upgraded_face(u, f))   # at its own numbers, as its steps make it (the Aile Blitzer)
@@ -747,7 +776,8 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	# else the machine carries between fights (a module, a battle's reward, a status the battle
 	# keeps) is an active effect, listed under them (Ryan, 26 October: "non-chip effects granted
 	# not as part of the passive, such as modules, auras, battle effects from fracture rewards").
-	# Each row says where it comes from, and the codex colours it by that.
+	# Each is its name and its text, the name a line of its own (Ryan, 4 December: "titles always
+	# on their own line").
 	var rows: Array = []
 	var stepped: Array = []   # the steps on the passive, listed after it in the order taken
 	var effects: Array = []
@@ -760,21 +790,21 @@ func codex_for_unit(u: Unit) -> Dictionary:
 			continue
 		var head: String = str(d[0]).to_upper()
 		if d[2] == "chassis":
-			rows.append(["%s: %s" % [head, d[1]], "chassis"])
+			rows.append([head, str(d[1])])
 		elif components.has(d[2]):
 			for i in range(faces.size()):
 				if faces[i].component == d[2]:
-					face_rules[i].append("%s: %s" % [str(d[0]), d[1]])
+					face_rules[i].append([head, str(d[1])])
 		elif d[2] == "branch" and str(d[6]).is_empty():
 			# A step on the passive, or on more than one piece (the Macaque's offhand and its Aile
 			# Booster): under the passive, after it.
-			stepped.push_front(["%s: %s" % [head, d[1]], "chassis"])   # the latest is read first: so I stands before II
+			stepped.push_front([head, str(d[1])])   # the latest is read first: so I stands before II
 		elif d[2] == "branch":
 			# An upgrade's step (the Storm Petrel's branches, 17 November): on the row of the piece
 			# it tweaks, as that piece's own passive rides there, after it, I before II.
 			for i in range(faces.size()):
 				if faces[i].component == str(d[6]):
-					(piece_steps[i] as Array).push_front("%s: %s" % [str(d[0]), d[1]])
+					(piece_steps[i] as Array).push_front([head, str(d[1])])
 		elif d[2] == "module":
 			effects.append({"name": head, "text": str(d[1]), "kind": "module", "note": "MODULE"})
 		elif d[2] == "tier":
@@ -799,9 +829,6 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	rows.append_array(stepped)
 	for i in range(faces.size()):
 		(face_rules[i] as Array).append_array(piece_steps[i])
-	var passive_lines: Array[String] = []
-	for r in rows:
-		passive_lines.append(str(r[0]))
 	return {
 		"title": u.display_name,
 		"subtitle": " // ".join(_plate_parts(c, maker, u)),
@@ -813,8 +840,7 @@ func codex_for_unit(u: Unit) -> Dictionary:
 		# plate; the gauges say how it is doing): maxima with their rates beside them.
 		"stat_items": items,
 		"actions": "",
-		"passive": "\n".join(passive_lines),
-		"passive_rows": rows,   # [text, "chassis"]: the chassis's own
+		"passive_rows": rows,   # [NAME, text]: the chassis's passive, then each step on it
 		"effects": effects,     # {name, text, kind ("module" | "reward"), note}: what else it carries between fights
 		"faces": faces,
 		"face_steps": faces.map(func(f: Face) -> int: return Effects.steps_on(u, f)),   # the branch's steps taken on each piece, a chevron each beside its place
@@ -1639,6 +1665,7 @@ func validate() -> Array[String]:
 	_validate_components(errs)
 	_validate_chassis(errs)
 	_validate_modules(errs)
+	_validate_powers(errs)
 	_validate_foes(errs)
 	_validate_factions(errs)
 	_validate_loot(errs)
@@ -2413,15 +2440,16 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			if eff.has("plus") and (not bool(eff.get("per_foe", false)) or int(eff["plus"]) < 1):
 				errs.append("%s: self_status's plus is the flat stacks laid beside per_foe's set a foe, 1 or more, with per_foe" % where)
 		# The Macaque's offhand (Ryan, 19 November: "Only its offhand swaps"): a form of its cycle,
-		# its id a content id, its name and its line shown (its chip, the rider on the die), its riders
-		# the effects the form carries while it is up, read as any status's are.
+		# its id a content id, its name and its line shown on the weapons it rides and as its tip (a
+		# tap on its name wherever text names it: Terms, offhand_forms), its riders the effects the
+		# form carries while it is up, read as any status's are.
 		if effect == "offhand":
 			if trig != "static":
 				errs.append("%s: offhand is static: a form of the cycle" % where)
 			if str(eff.get("id", "")).strip_edges().is_empty() or not str(eff.get("id", "")).is_valid_identifier():
 				errs.append("%s: an offhand form has an id, a content id (beam_rifle)" % where)
 			if str(eff.get("name", "")).strip_edges().is_empty() or str(eff.get("description", "")).strip_edges().is_empty():
-				errs.append("%s: an offhand form has a name and a description, its chip's and its rider's line" % where)
+				errs.append("%s: an offhand form has a name and a description, the line a weapon's readout says and the tip its name opens" % where)
 			var riders = eff.get("riders", [])
 			if not (riders is Array) or (riders as Array).is_empty():
 				errs.append("%s: an offhand form carries its riders, one or more effects" % where)
@@ -2462,11 +2490,15 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 					errs.append("%s: burrow takes no %s since 24 November: a turn under opens with flat shield, cool and momentum, and the drill's blow is its status's" % [where, k])
 		# A machine's immunity to a status (the Glacial Mole's Brittle, the Magma Mole's Ablate; Ryan,
 		# 24 November: "Passive gains: Immune to Brittle"): a status a foe may lay on a machine, by its
-		# id or its machine form's.
+		# id or its machine form's; or "debuffs", every one a foe lays (the Wild Boar's Unstoppable I,
+		# 3 December, as the Nemesis's Rage).
 		if effect == "immune":
 			var v := str(eff.get("value", ""))
-			if trig != "static" or not (Effects.STATUS.has(v) or Effects.STATUS.has(v + "_mech")):
-				errs.append("%s: immune is static: value, the status it takes none of" % where)
+			if trig != "static" or not (v == "debuffs" or Effects.STATUS.has(v) or Effects.STATUS.has(v + "_mech")):
+				errs.append("%s: immune is static: value, the status it takes none of, or debuffs" % where)
+		# Armoured kept to a share as a turn starts (the Wild Boar's Unbreakable I): the divisor, 2 or more.
+		if effect == "armoured_carry" and (trig != "static" or int(eff.get("value", 0)) < 2):
+			errs.append("%s: armoured_carry is static: value, the share it keeps as one in that many, 2 or more" % where)
 		# A branch's tweak of the drill in its foe (the Mole's Glacial and Magma Moles, Ryan, 24
 		# November): the drill's form it lays in Applied Momentum's place, and a blow or foe statuses
 		# over that form's own.
@@ -2569,8 +2601,6 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: hot_hits is what a hit on it is multiplied by past half its heat: a whole number, 2 or more" % where)
 		if effect == "reboot_piece" and str(eff.get("label", "")).strip_edges().is_empty():
 			errs.append("%s: reboot_piece names the word REBOOT wears for its piece (label)" % where)
-		if effect == "shove_behind" and (not (eff.get("value") is int or eff.get("value") is float) or int(eff["value"]) < 1 or int(eff["value"]) > 100 or float(eff["value"]) != floorf(float(eff["value"]))):
-			errs.append("%s: shove_behind is the share of a front foe's maximum HP its damaging blow drives into the foe behind, in percent: a whole number, 1 to 100" % where)
 		# The Petrels' passives: shield for every point of heat gained (the Storm Petrel's since 17
 		# November), and the most rerolls a bank carries (the Giant Petrel's, built 30 October).
 		if effect == "shield_per_heat" and (int(eff.get("value", 0)) < 1 or trig != "on_heat_gain"):
@@ -2874,6 +2904,53 @@ func _validate_modules(errs: Array[String]) -> void:
 			_validate_passive(where + " text", p, errs)
 		if (stats as Dictionary).is_empty() and not (text is Dictionary):
 			errs.append("%s: a module needs stats, a text or both" % where)
+
+
+## The commander's powers (content/commander.json): each a shown name and description, an effect
+## the engine runs (Commander.EFFECTS) unless it is a planned draft, a cooldown in whole rounds (0 or
+## more), a value where its effect reads one (rerolls: how many, 1 or more) and {value} in its
+## description only then, its internal text under design; and as many the engine runs as the
+## slots a squad fills, so the defaults are whole.
+func _validate_powers(errs: Array[String]) -> void:
+	if power_slots < 1 or power_slots > Commander.MAX_SLOTS:
+		errs.append("content/commander.json: slots is how many powers a squad brings, 1 to %d" % Commander.MAX_SLOTS)
+	var running := 0
+	for id in powers.keys():
+		var e: Dictionary = powers[id]
+		var where := "power %s" % id
+		for key in ["name", "effect", "cooldown", "description"]:
+			if not e.has(key):
+				errs.append("%s: missing %s" % [where, key])
+		_validate_design(where, e, errs)
+		var status := str(e.get("status", "implemented"))
+		if not VALID_STATUS.has(status):
+			errs.append("%s: status is one of %s (planned: kept, never offered)" % [where, ", ".join(VALID_STATUS)])
+		var effect := str(e.get("effect", ""))
+		if status == "implemented":
+			if not Commander.EFFECTS.has(effect):
+				errs.append("%s: effect %s is none the engine runs (%s); a draft carries \"status\": \"planned\"" % [where, effect, ", ".join(Commander.EFFECTS)])
+			else:
+				running += 1
+		var cd = e.get("cooldown", null)
+		if not (cd is int or cd is float) or float(cd) != floorf(float(cd)) or int(cd) < 0:
+			errs.append("%s: cooldown is a whole number of rounds, 0 or more" % where)
+		var reads := Commander.READS_VALUE.has(effect)   # rerolls, stacks: the number an effect reads
+		var v = e.get("value", null)
+		if reads and (not (v is int or v is float) or float(v) != floorf(float(v)) or int(v) < 1):
+			errs.append("%s: %s reads value, a whole number of 1 or more" % [where, effect])
+		elif not reads and e.has("value"):
+			errs.append("%s: %s reads no value" % [where, effect])
+		var d = e.get("description", "")
+		if not (d is String) or str(d).strip_edges().is_empty():
+			errs.append("%s: description is the power's lines as the player reads them" % where)
+		else:
+			for b in Templates.braces(str(d)):
+				if b != "self" and not (b == "value" and reads):
+					errs.append("%s: {%s} in its description is filled by nothing" % [where, b])
+		if e.has("target"):
+			errs.append("%s: whom a power is aimed at follows from its effect (Commander.TARGETS)" % where)
+	if running < power_slots:
+		errs.append("content/commander.json: %d powers the engine runs for %d slots; the defaults fill every slot" % [running, power_slots])
 
 
 func _validate_chassis(errs: Array[String]) -> void:

@@ -1,5 +1,5 @@
 <title>Riftgate Hangar</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Rajdhani:wght@600;700&display=swap">
 <style>
 /* One page for the hangar (decided 1 October): a tab a kind of content, then the text and the
    models, all reading the files published beside this page so one republish refreshes every tab.
@@ -102,6 +102,21 @@ nav.anchors a:hover{border-color:var(--acc);color:var(--ink)}
 .passive h4{margin:0 0 2px;font:600 16px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em}
 .passive p{margin:0;color:var(--ink-2);font-size:14px;max-width:70ch}
 .passive.none h4,.passive.none p{color:var(--ink-3)}
+/* The codex's look (codexPlate): shown text as the game's codex draws it, on the codex's panel in
+   its own face whatever the page's theme: a line each, a grant's block in beside its bar, the name
+   bold before the first line, each term bold in its colour. The colours are the game's (the
+   readouts' codex_look); these are the fallback. The width is the codex's line, 34em. */
+.cx{--cxp:#0c100c;--cxi:#f2f4ee;--cxh:#60ffb0;background:var(--cxp);color:var(--cxi);border:1px solid color-mix(in srgb,var(--cxh) 80%,transparent);border-radius:2px;padding:9px 13px;font:600 16px/1.3 "Rajdhani","Barlow Condensed",sans-serif;max-width:calc(34em + 28px);overflow-wrap:anywhere}
+.cx p{margin:0}
+.cx>*+*,.cx .cxb>*+*{margin-top:3px}
+.cx .cxb{margin-left:6px;padding-left:11px;border-left:3px solid color-mix(in srgb,var(--cxh) 85%,transparent)}
+.cx .cxh,.cx .cxt{font-weight:700}
+.cx .cxterm{font-weight:700;font-size:1.18em}
+.cx .none{opacity:.6;font-style:italic}
+.cxwhere{font-size:12.5px;color:var(--ink-3);margin:4px 0 0}
+.bsheet>.cx{margin-bottom:12px}
+.cxlab{display:block;font:600 11px/1.4 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
+.tlook{margin:8px 0 2px}
 .chassis h3{font:600 13px/1 var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);margin:12px 0 6px}
 .die{display:grid;gap:6px}
 .entry{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"slot kind name maker" "slot kind nums nums" "slot kind kws kws" "pas pas pas pas";gap:1px 10px;align-items:baseline;background:var(--sunk);border:1px solid var(--rule);border-radius:3px;padding:7px 10px;cursor:pointer}
@@ -313,6 +328,7 @@ select{padding:8px;border:1px solid var(--rule-strong);border-radius:4px;backgro
 .bdir.built{border-top-style:dashed;background:transparent}
 .bdir .step{font-size:14px;color:var(--ink-2);margin:0}
 .bdir .step b{font:600 12px/1 var(--mono);color:var(--ink-3);margin-right:6px}
+.bdir .cxstep{margin:0}
 .btext{margin-top:12px}
 .btext .thead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px}
 .btext .thead label{margin:0}
@@ -593,7 +609,7 @@ button.entry{width:100%;text-align:left;font:inherit;color:var(--ink)}
 .tuse .more{color:var(--ink-3)}
 .entry.crow .con{grid-area:on;font-size:12px;color:var(--ink-3)}
 .entry.mrow{grid-template-columns:1fr auto;grid-template-areas:"name maker" "nums nums" "rule rule"}
-.entry.mrow .mrule{grid-area:rule;font-size:13px;color:var(--ink);margin-top:2px}
+.entry.mrow .mrule{grid-area:rule;font-size:13px;color:var(--ink);margin-top:2px;white-space:pre-line}
 .item.urow{width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border-inline:0;border-top:0}
 .urow .uname{display:block;font-weight:600}
 .urow .ustats{display:block;font:500 12px/1.45 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -1214,6 +1230,137 @@ function readoutEl(ro, label = "As the game prints it") {
   const box = el("div", {class: "readout"}, el("span", {class: "lab"}, label));
   for (const g of ["attr", "kw", "rule"]) if (ro[g]) box.append(el("p", {class: "rl " + g}, ro[g]));
   return box;
+}
+// The codex's look (4 December, Ryan: "the hangar should be able to show the real look as well. Or
+// at least, the newlines"): shown text as the game's codex draws it (EntryReadout.prose_line in the
+// codex's passives and active effects, a tip's lines): a line each, the name bold before the first,
+// a grant's block (a line opening with two spaces) in beside its bar, {self} as Templates.with_self
+// fills it, and each term the game marks bold in its group's colour, found as Terms.split finds it on
+// the lists tools/hangar_readouts.gd exports (codex_look). The icon the game draws before a term is
+// left out. Before the readouts land the lines and the blocks show, the terms plain.
+const cxLook = () => (state.readouts && state.readouts.codex_look) || null;
+let CXM = null;   // the matcher, built once from the readouts' lists
+function cxMatcher() {
+  const look = cxLook();
+  if (!look) return null;
+  if (CXM && CXM.look === look) return CXM;
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const names = Object.keys(look.by_name || {}).sort((a, b) => b.length - a.length), holders = look.holders || [];
+  CXM = {look,
+    rx: names.length ? new RegExp("\\b(" + names.map(esc).join("|") + ")(?: (?:\\d+|N))?\\b", "g") : null,
+    skip: holders.length ? new RegExp("(" + holders.map(esc).join("|") + ")", "g") : null};
+  return CXM;
+}
+// A term's colour by its id (Terms.colour): its group's, ink where the game marks none.
+function cxColour(id) {
+  const look = cxLook();
+  return look ? (look.group_colours || {})[(look.groups || {})[id] || "plain"] || "" : "";
+}
+// Terms.split: the text in runs, each [its words, the colour of the term they are, or ""]. A name
+// inside the name of a piece, a module, a chassis, its passive or a foe is no term there.
+function cxRuns(text) {
+  const m = cxMatcher();
+  if (!m || !m.rx || !text) return [[text, ""]];
+  const skips = m.skip ? [...text.matchAll(m.skip)].map(x => [x.index, x.index + x[0].length]) : [];
+  const out = [];
+  let at = 0;
+  for (const x of text.matchAll(m.rx)) {
+    if (x.index < at || skips.some(([a, b]) => x.index >= a && x.index < b)) continue;
+    if (x.index > at) out.push([text.slice(at, x.index), ""]);
+    out.push([x[0], cxColour((m.look.by_name[x[1]] || [])[0])]);
+    at = x.index + x[0].length;
+  }
+  if (at < text.length) out.push([text.slice(at), ""]);
+  return out;
+}
+// Whom {self} names (Templates.self_of): a Frame by its name, "this Frame" for none.
+function cxWho(name) {
+  const said = (cxLook() || {}).self || {};
+  return name ? String(said.frame || "the {name}").replace("{name}", name) : String(said.none || "this Frame");
+}
+// Templates.with_word: {self} as `who`, a capital where it opens the text, a line or a block's line,
+// or follows a label's colon or a full stop.
+function cxSelf(text, who) {
+  let out = "", i = 0;
+  for (;;) {
+    const at = text.indexOf("{self}", i);
+    if (at < 0) return out + text.slice(i);
+    const before = text.slice(0, at);
+    const opens = !before || before.endsWith("\n") || before.endsWith("\n  ") || before.endsWith(": ") || before.endsWith(". ");
+    out += text.slice(i, at) + (opens ? who.charAt(0).toUpperCase() + who.slice(1) : who);
+    i = at + "{self}".length;
+  }
+}
+function cxWords(n, text) {
+  for (const [t, c] of cxRuns(text)) n.append(c ? el("b", {class: "cxt", style: "color:" + c}, t) : t);
+  return n;
+}
+// One text on the codex's panel. opts: head, the title over its lines, a line of its own in bold as
+// the codex prints every title (Ryan, 4 December: "titles always on their own line"); term and
+// termColour, a tip's head over its lines; who, whom {self} names.
+function codexPlate(text, opts = {}) {
+  const pal = (cxLook() || {}).palette || {};
+  const box = el("div", {class: "cx", style: pal.panel ? `--cxp:${pal.panel};--cxi:${pal.ink};--cxh:${pal.hud}` : null});
+  if (opts.term) box.append(el("p", {class: "cxterm", style: opts.termColour ? "color:" + opts.termColour : null}, opts.term));
+  if (opts.head) box.append(cxWords(el("p", {class: "cxh"}), opts.head));
+  const said = cxSelf(String(text || ""), opts.who || cxWho(""));
+  if (!said.trim()) { box.append(el("p", {class: "none"}, "Nothing written.")); return box; }
+  let blk = null;
+  said.split("\n").forEach(line => {
+    if (!line.trim()) return;   // a blank line prints nothing (EntryReadout.titled_lines)
+    const block = line.startsWith("  "), words = block ? line.replace(/^\s+/, "") : line;
+    const p = cxWords(el("p", {}), words);
+    if (block) { if (!blk) box.append(blk = el("div", {class: "cxb"})); blk.append(p); }
+    else { blk = null; box.append(p); }
+  });
+  return box;
+}
+// The piece a step rides (ContentDB.fit_branches): the one every effect names by `entry`, its line
+// then on that piece's row of the codex; none, and the step is under the passive.
+function cxStepPiece(st) {
+  const on = new Set(((st && st.effects) || []).filter(x => x && typeof x === "object").map(x => String(x.entry || "")));
+  return on.size === 1 ? [...on][0] : "";
+}
+// A step as the codex prints it, DIRECTION I over its line, under the passive or on its piece's row;
+// and where that is.
+function stepPlate(ch, b, i) {
+  const st = (b.steps || [])[i] || {}, name = `${b.name || b.id} ${roman(i + 1)}`, piece = cxStepPiece(st), who = cxWho(ch.name);
+  const pc = piece ? unwrapped(ctx().comps.get(piece)) : null;
+  return [codexPlate(st.description, {head: name.toUpperCase(), who}),
+    el("p", {class: "cxwhere"}, piece ? `In the codex on the ${(pc && pc.name) || piece}'s row, after its own lines.` : "In the codex under the passive.")];
+}
+// ContentDB.module_description: a module's stat lines, then its rule, one of more than one line on a
+// line of its own.
+function moduleSays(e) {
+  const stats = Object.entries(e.stats || {}).map(([k, v]) => `${STAT_WORDS[k] || k} ${v > 0 ? "+" : ""}${v}`).join(", ");
+  const cap = stats.charAt(0).toUpperCase() + stats.slice(1);
+  const t = e.text && typeof e.text === "object" && (e.text.status || "implemented") === "implemented" ? String(e.text.description || "") : "";
+  if (t) return stats ? `${cap}.${t.includes("\n") ? "\n" : " "}${t}` : t;
+  return stats ? cap + "." : "";
+}
+// The codex's look for what the Text tab's editor holds, drawn as the words are typed: a passive's,
+// a step's and a module's rule as the codex draws them, a term's entry and an offhand form's as their
+// tip does (`tip` on the function); null for a text drawn otherwise.
+function codexLookOf(s) {
+  const c = ctx();
+  const step = s.kind === "upgrade" && String(s.path).match(/^branches\.([^.]+)\.steps\.(\d+)\.description$/);
+  if (step) {
+    const ch = c.chassis.get(s.entry) || {}, b = (ch.branches || []).find(x => x && x.id === step[1]);
+    if (!b) return null;
+    return (t) => { const steps = (b.steps || []).slice(); steps[Number(step[2])] = {...(steps[Number(step[2])] || {}), description: t}; return el("div", {}, ...stepPlate(ch, {...b, steps}, Number(step[2]))); };
+  }
+  if (s.kind === "passive" && s.path === "passive.description") {
+    if (s.key === "chassis.entries") { const ch = c.chassis.get(s.entry) || {}; return (t) => codexPlate(t, {head: String(s.sub || "").toUpperCase(), who: cxWho(ch.name)}); }
+    const owner = lockedOn().get(s.entry), ch = owner ? c.chassis.get(owner) : null;
+    return (t) => codexPlate(t, {head: String(s.sub || "").toUpperCase(), who: cxWho(ch ? ch.name : "")});
+  }
+  if ((s.kind === "passive" || s.kind === "upgrade") && /\.effects\.[^.]+\.description$/.test(s.path)) return Object.assign((t) => codexPlate(t, {term: s.sub || ""}), {tip: true});
+  if (s.kind === "module_text") {
+    const m = unwrapped(liveMap("modules.entries").get(s.entry)) || {};
+    return (t) => codexPlate(moduleSays({...m, text: {description: t}}), {head: String(m.name || s.name || "").toUpperCase() + " (MODULE)"});
+  }
+  if (s.kind === "term") return Object.assign((t) => codexPlate(t, {term: s.name || s.entry, termColour: cxColour(s.entry)}), {tip: true});
+  return null;
 }
 const RULES_FALLBACK = {boss_tiers: [{hp: 1, attack: 0}], squad_by_size: {patrol: 1, formation: 3, elite: 4, escort: 4}, squad_default: 3, boss_squad: 4, columns: 4,
   tier_every: 4, ramp_top: 12, final_escort: 3, final_after: 3, when_text: {}, aim_text: {}, numbered_riders: ["scorch", "ablate", "corrupt", "brittle"],
@@ -2160,9 +2307,11 @@ const SHEETS = {
       sheet.append(numsBox(cells), el("p", {class: "shint", style: "margin-top:6px"}, "Clear a number to put it back as the files have it. Its keywords, reach, shape and tags change on the raw view (Every field)."));
       if (e.passive) {
         sheet.append(el("h3", {}, "Its passive"));
-        const p = e.passive, h4 = el("h4", {}, p.name || "");
-        if (p.status === "planned") h4.append(" ", el("span", {class: "tag planned"}, "planned"));
-        sheet.append(el("div", {class: "passive"}, h4, el("p", {}, p.description || ""), el("p", {class: "help", style: "margin:4px 0 0"}, effectWordsJs(p.effects))));
+        // As its row in the codex prints it, run into its name after the piece's own lines, {self}
+        // its machine where it is a locked piece's.
+        const p = e.passive, owner = lockedOn().get(id), ch = owner ? ctx().chassis.get(owner) : null;
+        if (p.status === "planned") sheet.append(el("p", {class: "shint"}, el("span", {class: "tag planned"}, "planned"), " Kept, not shown, not run."));
+        sheet.append(codexPlate(p.description, {head: String(p.name || "").toUpperCase(), who: cxWho(ch ? ch.name : "")}), el("p", {class: "help", style: "margin:4px 0 0"}, effectWordsJs(p.effects)));
       }
       sheet.append(el("h3", {}, "Codex and flavour"));
       textsHint(sheet);
@@ -2190,6 +2339,8 @@ const SHEETS = {
       if (e.text) {
         if (e.text.status === "planned") sheet.append(el("p", {class: "help"}, "A planned rule: the engine does not run it, so only the stat lines show."));
         sheet.append(textField(key, id, "text.description", "the rule, as the player reads it", {placeholder: "Nothing written."}, e.text.description), el("p", {class: "help"}, effectWordsJs(e.text.effects)));
+        // As the codex lists it fitted, among the active effects: its name, its stat lines, its rule.
+        sheet.append(el("span", {class: "cxlab", style: "margin-top:10px"}, "As the codex lists it, fitted"), codexPlate(moduleSays(e), {head: String(e.name || id).toUpperCase() + " (MODULE)"}));
       } else sheet.append(el("p", {class: "help"}, "Stats only. A rule is written on the raw view."));
       sheet.append(el("h3", {}, "Codex and flavour"));
       textsHint(sheet);
@@ -2491,6 +2642,14 @@ function textRow(s, opts = {}) {
     requestAnimationFrame(() => autosize(ta));
     ed.append(ta, meter);
     if (warn) { check(); ed.append(warn); }
+    // How the codex draws it, redrawn as the words are typed (4 December: "the hangar should be able
+    // to show the real look as well").
+    const look = codexLookOf(s);
+    if (look) {
+      const box = el("div", {class: "tlook"}, el("span", {class: "cxlab"}, look.tip ? "As its tip draws it" : "As the codex draws it"), look(t.text));
+      ta.addEventListener("input", () => box.replaceChild(look(ta.value), box.lastChild));
+      ed.append(box);
+    }
   }
   const note = el("input", {type: "text", id: "tx-note", value: t.note, placeholder: s.edit ? "A note to the session (optional): what to fix, what to match" : "A note to the session: what it should say", "aria-label": "Note to the session", disabled: !canText()});
   note.addEventListener("input", () => { t.note = note.value; keepTyped(s.id, t); sync(); });
@@ -2547,6 +2706,7 @@ const TEXT_VIEWS = [
   {id: "chassis", label: "Chassis", what: "A machine's every text in one card, in reading order: its designation, codex and flavour, its passive's name and line, every upgrade's direction and step lines, then its locked pieces' texts.", group: "Maker"},
   {id: "components", label: "Components", what: "A component's every text: its codex, its flavour and its passive. A locked piece is its machine's own, so its texts are on its machine's card in Chassis.", group: "Maker"},
   {id: "modules", label: "Modules", what: "A module's every text: its rule, its codex and its flavour.", group: "Maker"},
+  {id: "commander", label: "Commander", what: "A commander power's lines, after its name: what it does, {value} filled with its number. Its target line and its Cooldown are templates (target.*, readout.cooldown).", group: ""},
   {id: "foes", label: "Foes", what: "A foe's every text: its codex and flavour, then each move's name and line, then its fall's.", group: "Domain"},
   {id: "vocabulary", label: "Vocabulary", what: "Every term's entry, the rule as the player reads it, a card a term under its category.", group: "Category"},
   {id: "domains", label: "Domains", what: "A domain's flavour beside its name, and the caches' lines.", group: ""},
@@ -2563,6 +2723,7 @@ function textViewOf(s, locked = lockedOn()) {
   if (s.key === "chassis.entries") return "chassis";
   if (s.key === "components.entries") return locked.has(s.entry) ? "chassis" : "components";
   if (s.key === "modules.entries") return "modules";
+  if (s.key === "commander.entries") return "commander";
   if (s.key === "foes.entries") return "foes";
   if (s.key === "vocabulary.entries") return "vocabulary";
   if (s.key === "factions.entries" || s.key === "loot.entries") return "domains";
@@ -2574,6 +2735,7 @@ const CODE_CARD = {};   // a code table's card, by its key: none since the statu
 function cardOf(s, view, locked) {
   if (view === "chassis") { const id = s.key === "chassis.entries" ? s.entry : locked.get(s.entry), ch = ctx().chassis.get(id) || {}; return {id: "c:" + id, entity: id, label: ch.name || s.name, group: "maker:" + (ch.maker || "")}; }
   if (view === "components" || view === "modules" || view === "foes") return {id: view[0] + ":" + s.entry, entity: s.entry, label: s.name, group: s.group};
+  if (view === "commander") return {id: "p:" + s.entry, entity: s.entry, label: s.name, group: ""};
   if (view === "vocabulary") return {id: "v:" + s.entry, entity: s.entry, label: s.name, group: s.group};
   if (view === "domains") return s.key === "loot.entries" ? {id: "d:caches", entity: "caches", label: "The caches", group: ""} : {id: "d:" + s.entry, entity: s.entry, label: s.name, group: ""};
   if (view === "templates") return {id: "t:" + s.kind, entity: s.kind, label: (textKinds().find(k => k.id === s.kind) || {}).label || s.kind, group: ""};
@@ -2908,6 +3070,7 @@ function renderTextChanges(main) {
 }
 function renderText(main) {
   want("text", ensureText);
+  want("readouts", ensureReadouts);   // the codex's look in the editor: the terms and their colours
   if (!state.text) { main.append(el("p", {class: "empty"}, state.loaded.text ? "The text inventory is not published beside this page yet (hangar/text.json: tools/hangar_data.py's map)." : "Loading the texts…")); return; }
   if (state.open && TAB_OF_KEY[state.open.key] === "text") return renderEditor(main);
   const view = textViewId();
@@ -3253,11 +3416,11 @@ function benchUpgrades(sheet, e) {
   // their lines the Text tab's, beside his ideas for the rest.
   const branches = (e.branches || []).filter(b => b && typeof b === "object");
   if (branches.length) {
-    sheet.append(el("p", {class: "hint"}, "As built: the branches it carries, each step's line as the codex prints it. Their words are the Text tab's."));
+    sheet.append(el("p", {class: "hint"}, "As built: the branches it carries, each step as the codex draws it on a machine that has taken it, and where. Their words are the Text tab's."));
     const built = el("div", {class: "bladder"});
     for (const b of branches) {
       const card = el("div", {class: "bdir built"}, el("div", {class: "dname"}, b.name || b.id));
-      (b.steps || []).forEach((st, i) => { if (st && typeof st === "object") card.append(el("p", {class: "step" + (i ? " deep" : "")}, el("b", {}, roman(i + 1)), st.description || "")); });
+      (b.steps || []).forEach((st, i) => { if (st && typeof st === "object") card.append(el("div", {class: "cxstep" + (i ? " deep" : "")}, ...stepPlate(e, b, i))); });
       built.append(card);
     }
     sheet.append(built);
@@ -3432,11 +3595,12 @@ function renderBenchSheet(main, m) {
   sheet.append(nums, el("p", {class: "hint", style: "margin-top:6px"}, "Clear a number to put it back as the files have it. The die is the locked pieces and the hardpoints: d" + ((e.fixed || []).length + Number(e.hardpoints || 0)) + "."));
   // the passive: its words are the Text tab's, so here it is read, with a note beside it
   sheet.append(el("h3", {}, "Passive"));
+  // As the codex draws it: its name in bold before its first line, a line each, a grant's block
+  // beside its bar, {self} the machine, its terms in their colours.
   const p = e.passive, pId = `${e.id}.passive`;
   if (p) {
-    const h4 = el("h4", {}, p.name || "");
-    if (p.status === "planned") h4.append(" ", el("span", {class: "tag planned"}, "planned"));
-    sheet.append(el("div", {class: "passive"}, h4, el("p", {}, p.description || "")));
+    if (p.status === "planned") sheet.append(el("p", {class: "hint"}, el("span", {class: "tag planned"}, "planned"), " The engine does not run it yet."));
+    sheet.append(codexPlate(p.description, {head: String(p.name || "").toUpperCase(), who: cxWho(e.name)}));
   } else sheet.append(el("div", {class: "passive none"}, el("h4", {}, "No passive"), el("p", {}, "Unwritten.")));
   sheet.append(el("div", {}, blabel(pId, "note on the passive"), bfield("area", pId, benchGet(e, ["passive"]), v => benchWrite(key, e.id, d => benchSetText(d, ["passive"], v)), {placeholder: "A number to move, a clause to cut. Its wording is the Text tab's."})));
   benchTexts(sheet, e);

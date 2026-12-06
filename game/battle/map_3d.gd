@@ -21,10 +21,13 @@ const HEX_WORLD := 35.0        # a hex's circumradius in model units: a mech is 
 const CAMERA_DISTANCE := 900.0
 ## A machine's widest extent on the map, in hex widths, by its class by mass (chassis
 ## `size`; Ryan, 5 October: the machines' scale, which had fitted every machine to one width
-## and a flyer a little smaller): a scout car takes most of a hex, a heavy the whole of it as
-## before, an assault machine overflows it, drawn south over north. The flyers' own shrink
-## (21 September: a small craft beside a mech) is the light and medium classes' now.
-const SIZE_FIT := {"light": 0.72, "medium": 0.88, "heavy": 1.05, "assault": 1.2}
+## and a flyer a little smaller): a scout car takes most of a hex and each class above it a
+## step more, an assault machine about the whole of it. The light class is the one Ryan passed;
+## the three above it came down a step each on his word (2 December: "large- and assault-sized
+## chassis sizes need to come down"; 4 December: "Bring the mediums down on the map as well"),
+## from 0.88, 1.05 and 1.2. The flyers' own shrink (21 September: a small craft beside a mech)
+## is the light and medium classes' now.
+const SIZE_FIT := {"light": 0.72, "medium": 0.8, "heavy": 0.88, "assault": 0.96}
 ## The ground keeps its true height under the bleed; the other world's painting sits over
 ## it at ground level, half up and half down (Ryan, 22 September: flawless). The enemy's
 ## marks sit at the base. So nothing on the ground moves once built, and all of it is
@@ -156,6 +159,15 @@ func setup(f: Battlefield, view_size: Vector2, origin: Vector2, hex_size: float,
 	sync()
 
 
+## Its two views rendered every frame, or neither while a fight covers the map
+## (BattleMapView.cover).
+func render_views(on: bool) -> void:
+	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	render_target_update_mode = mode
+	if _units_vp != null:
+		_units_vp.render_target_update_mode = mode
+
+
 ## Follow the map view: what it scrolls and zooms, the camera pans and zooms in the world.
 func look(scroll: Vector2, zoom: float) -> void:
 	_scroll = scroll
@@ -182,6 +194,17 @@ func _aim() -> void:
 		_units_cam.size = _camera.size
 		_units_cam.far = _camera.far
 		_units_cam.transform = _camera.transform
+	# Handed to the renderer at once, not at the scene tree's next transform flush. The map aims the
+	# camera as it draws, and a draw asked for from a tween or a deferred call runs after the frame's
+	# last flush, so its camera reached the renderer a frame late while the zoom (the camera's size,
+	# sent at once), the compositor's rings and painting and every overlay were on time: through a
+	# cutscene's glide the ground trailed them all by a frame and caught up a frame after they
+	# stopped (Ryan, 4 December: the circles "starting and stopping their movements a frame or two
+	# too late", worst in a glide that zooms).
+	if _camera.is_inside_tree():
+		_camera.force_update_transform()
+		if _units_cam != null:
+			_units_cam.force_update_transform()
 
 
 ## The machines are the reconstruction's own and never go under the other world's
@@ -1042,6 +1065,7 @@ func set_sweep(map_y: float) -> void:
 # ---------------------------------------------------------------- the movement phase
 
 var _anim_px: Dictionary = {}   # unit id -> map pixel while a move plays, in place of its hex
+var _anim_left: Dictionary = {}   # unit id -> world units the move still has to go, while it plays (its rig's landing lands on them)
 ## A machine whose move is planned and not yet played stands where its plan starts (Ryan, 25
 ## October): unit id -> [hex, facing], in place of the battle's hex, until the plan plays.
 var seam_shown := -1.0   # the turn the map shows the seam at while its growth waits or plays (BattleMapView.seam_shown); under 0, the field's
@@ -1059,10 +1083,16 @@ func _facing_of(u: Unit) -> int:
 ## While a phase plays, a unit is where its animation says, not on its hex. The heading is
 ## where the move is going; the facing follows it through the cornering module (_corner),
 ## at once for most machines and lagging for one with a slide.
-func set_anim(uid: int, px: Vector2, heading: Vector2, ahead: Vector2 = Vector2.ZERO, smooth: Vector2 = Vector2.ZERO) -> void:
+func set_anim(uid: int, px: Vector2, heading: Vector2, ahead: Vector2 = Vector2.ZERO, smooth: Vector2 = Vector2.ZERO, left_px: float = INF) -> void:
 	_anim_px[uid] = px
+	_anim_left.erase(uid)
 	if heading.length_squared() > 0.001:
 		_heading[uid] = atan2(-heading.x, -heading.y)
+		if left_px < INF:
+			# The pixels still to go as world units along the heading (the ground is drawn
+			# foreshortened, _world): exact over a move's straight last stretch, where a landing falls.
+			var h := heading.normalized()
+			_anim_left[uid] = left_px * Vector2(h.x, h.y / _sin).length() / _ppu
 	if ahead.length_squared() > 0.001:
 		_heading_ahead[uid] = atan2(-ahead.x, -ahead.y)
 	if smooth.length_squared() > 0.001:
@@ -1071,6 +1101,7 @@ func set_anim(uid: int, px: Vector2, heading: Vector2, ahead: Vector2 = Vector2.
 
 func clear_anim(uid: int) -> void:
 	_anim_px.erase(uid)
+	_anim_left.erase(uid)
 	_setoff.erase(uid)
 	_heading.erase(uid)
 	_last_pos.erase(uid)
@@ -1107,7 +1138,8 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 			_turn_vel[uid] = settled.y
 			turn = settled.y
 		_setoff.erase(uid)
-		rig.drive(0.0, 0.0, turn, delta)
+		if not rig.debug_move:   # the debug drive moves it itself (MechRig.debug_drive)
+			rig.drive(0.0, 0.0, turn, delta)
 		return
 	var node: Node3D = _units[uid]
 	var pos := node.position
@@ -1137,7 +1169,8 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 	var turned := turn_toward(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), want, rate, delta)
 	pivot.rotation.y = turned.x
 	_turn_vel[uid] = turned.y
-	rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta)
+	if not rig.debug_move:
+		rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k))
 
 
 const STRAFE_TURN_RATE := 6.0   # per second: a helicopter yaws to where it will face in the first moment of a move, then translates
@@ -1197,7 +1230,7 @@ static func setoff_turn(angle: float, accel: float) -> float:
 
 
 ## A machine's widest extent on the map, in hex widths, for its class by mass; a class the
-## table does not know is drawn as a heavy, the one width every machine had before.
+## table does not know is drawn as a heavy.
 static func fit_for(size: String) -> float:
 	return float(SIZE_FIT.get(size, SIZE_FIT["heavy"]))
 
@@ -2374,6 +2407,12 @@ var _balance: Dictionary = {}   # unit id -> HoverBalance, a hovercraft's idle
 var _dt := 1.0 / 60.0
 
 func _process(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_tick(delta)
+	PerfLog.took("map tick", t0)   # a debug build's frame log (PerfLog), when it is on
+
+
+func _tick(delta: float) -> void:
 	_time += delta
 	_turn_caches(delta)
 	_fell_wrecks(delta)

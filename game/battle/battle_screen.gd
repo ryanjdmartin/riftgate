@@ -208,12 +208,14 @@ func _start_music() -> void:
 ## Standalone default, used when the scene runs on its own (screenshots, quick checks).
 ## RIFTGATE_TEAM=badger,clydesdale,kite,baboon overrides the team; RIFTGATE_FACTION picks
 ## the enemy; RIFTGATE_MAP_KIND=gorge picks the map's shape (BattleMap.KINDS; none draws one by
-## the seed) and RIFTGATE_SEED=<n> the battle's seed (7).
+## the seed) and RIFTGATE_SEED=<n> the battle's seed (7); RIFTGATE_POWERS=recalibrate,retask the
+## commander's powers ("none" for none; content's first by default).
 static func _default_battle() -> Battle:
 	Settings.field_trial()   # RIFTGATE_FIELD_DEPTH and RIFTGATE_OPENING, for a shot or a scene run alone
 	var db := ContentDB.load_default()
 	var seed_env := OS.get_environment("RIFTGATE_SEED")
 	var b := Battle.new(int(seed_env) if seed_env.is_valid_int() else 7)
+	b.powers = Commander.picks_from(OS.get_environment("RIFTGATE_POWERS"), db)
 	var team: Array = []
 	var ids: Array = db.default_team()
 	var env := OS.get_environment("RIFTGATE_TEAM")
@@ -235,7 +237,7 @@ static func _default_battle() -> Battle:
 # ---------------------------------------------------------------- build
 
 var _codex: CodexBox = null
-var _formation: FormationBox = null   # a pack's grid, a double-tap on the pack (FormationBox)
+var _formation: FormationBox = null   # a pack's grid, a hold on the pack (FormationBox)
 
 
 func _build() -> void:
@@ -274,8 +276,7 @@ func _build() -> void:
 	MapOrient.apply_setting()   # the wall at the left or the bottom, before anything is laid out
 	_map.set_field(battle.field)
 	_map.hex_tapped.connect(_on_hex_tapped)
-	_map.hex_double_tapped.connect(_on_hex_double_tapped)
-	_map.unit_held.connect(_on_unit_held)
+	_map.hex_held.connect(_on_hex_held)
 	_map.route_drag_started.connect(_on_route_drag_started)
 	_map.route_drag_to.connect(_on_route_drag_to)
 	_map.route_drag_ended.connect(_on_route_drag_ended)
@@ -283,7 +284,6 @@ func _build() -> void:
 	_map.wall_struck.connect(_on_wall_struck)
 	_map.cutscene_changed.connect(_on_cutscene)
 	_apply_display()
-	_map.hold_released.connect(_on_hold_released)
 
 	_resolve_btn = HudButton.new("END TURN", _on_main_button)
 	_resolve_btn.sound = ""   # the lever is the sound
@@ -506,13 +506,21 @@ func _process(delta: float) -> void:
 		_refresh()
 
 
-func _refresh() -> void:
+## The screen read off the battle again. `replan` false for a tap that moved nothing (a machine
+## taken in hand or let go with nothing planned, a hex asked about): the packs' walks stand as they
+## were planned, unless anything they are read from has changed since (_walks_from).
+func _refresh(replan: bool = true) -> void:
 	var f := battle.field
 	var planning := battle.state == Battle.State.PLAN
 	var playing := _map.is_blocking()   # a machine's own move plays under the player's hands (BattleMapView.is_blocking)
 	_top.queue_redraw()   # the gate, the rift's spawn and the Fractures, read off the battle
-	# Every pack's walk on the enemy's turn, from where the machines stand now.
-	_map.walks = f.plan_walks() if planning and not playing else {}
+	# Every pack's walk on the enemy's turn, from where the machines stand now. Planned again for
+	# every tap, they held the frame a machine was taken in hand or let go in for about 40 ms on the
+	# desk (4 December), likely most of the Pixel's 115.
+	var from := _walks_from() if planning and not playing else []
+	if replan or from.is_empty() or from != _walks_planned_from:
+		_map.walks = f.plan_walks() if not from.is_empty() else {}
+		_walks_planned_from = from
 	_map.forced = battle.forced if planning else []
 	_map.orders = battle.orders if planning else {}
 	# The plan as it stands; while it plays the map keeps where it has each machine.
@@ -552,6 +560,19 @@ func _refresh() -> void:
 		_queue_pulse = false
 	_resolve_btn.set_pulse(planning and not playing and held == null and (battle.nothing_left() or _queue_pulse))   # every machine done, or back from a fight with more waiting: the button is next
 	_clear_btn.set_enabled(planning and not playing and battle.can_undo())
+
+
+var _walks_planned_from: Array = []   # what the map's walks were planned from (_walks_from); empty while none are shown
+
+## What the packs' walks are read from, as far as anything between two taps could have moved it:
+## the turn, the undo, the wrecks and caches, and where every unit stands, how hurt, how it walks
+## and what it hunts. A tap that moves nothing changes none of it; the rest replan regardless.
+func _walks_from() -> Array:
+	var f := battle.field
+	var out: Array = [battle.state, f.phase, battle.history.size(), f.wrecks.size(), f.caches.size()]
+	for u in f.units:
+		out.append_array([u.id, u.pos, u.hull, u.behaviour, u.prey, u.goal_col, u.base.get("move", 0)])
+	return out
 
 
 func _refresh_log() -> void:
@@ -666,17 +687,17 @@ func _on_hex_tapped(h: Vector2i) -> void:
 	if was_inspected:
 		_select(null)
 		Sound.play("ui_back", MAP_TAP_DB)
-		_refresh()
+		_refresh(false)
 		return
 	if u != null and u.is_player() and not u.is_static():
 		_select(u)
-		_on_unit_held(u)   # its shield, hull, move and actions, in the readout
+		_read_unit(u)   # its shield, hull, move and actions, in the readout
 		Sound.play("map_select", MAP_TAP_DB)
 	elif u != null and u.is_enemy():
 		# Nothing in hand: the pack's fight is shown, who would join and who is ordered in
 		# (_inspected_pack reads it off the inspected hex).
 		_map.inspected = h
-		_on_unit_held(u)
+		_read_unit(u)
 		Sound.play("map_select", MAP_TAP_DB)
 	elif u == null and battle.field.map.has(h) and not battle.field.map.is_structure(h):
 		# Nothing to move: the tap asks what the ground is (Ryan, 21 September), and what lies on
@@ -691,7 +712,7 @@ func _on_hex_tapped(h: Vector2i) -> void:
 		lines.append_array(ground_lines(battle.field.map.terrain[h], battle.field.map.ground_id(h)))
 		_show_details(_with_hex(lines, h))
 		Sound.play("map_select", MAP_TAP_DB)
-	_refresh()
+	_refresh(false)   # nothing in hand, so nothing moved
 
 
 ## A tap with a machine in hand (_on_hex_tapped).
@@ -723,11 +744,11 @@ func _tap_in_hand(sel: Unit, h: Vector2i, u: Unit) -> void:
 	if u != null and u != sel and u.is_player() and not u.is_static():
 		# Another machine: the plan in hand is cancelled and that one comes into hand (Ryan, 22
 		# November, asked: "Cancel it, select new").
-		battle.cancel(sel)
+		var had := battle.cancel(sel)
 		_select(u)
-		_on_unit_held(u)
+		_read_unit(u)
 		Sound.play("map_select", MAP_TAP_DB)
-		_refresh()
+		_refresh(had)
 		_autosave()
 		return
 	_let_go(sel)
@@ -740,7 +761,7 @@ func _let_go(sel: Unit) -> void:
 	var had := battle.cancel(sel)
 	_select(null)
 	Sound.play("ui_back", MAP_TAP_DB)
-	_refresh()
+	_refresh(had)   # with nothing planned, nothing moved
 	if had:
 		_autosave()
 
@@ -819,27 +840,35 @@ func _refuse() -> void:
 	Sound.say("refuse")
 
 
-func _on_unit_held(u: Unit) -> void:
-	_show_details(_with_hex(mech_lines(u) if u.is_player() else pack_lines(u), u.pos))
+## A unit tapped: its readout (a machine's with its model, a pack's with its formation).
+func _read_unit(u: Unit) -> void:
+	_show_details(_with_model(mech_lines(u), u) if u.is_player() else pack_lines(u))   # a pack's picture is its formation
 
 
-## The hex the readout is about, drawn small at its title (Ryan, 2 December: "could we put an
+## The hex the readout is about, drawn at the readout's right (Ryan, 2 December: "could we put an
 ## image of the selected hex, small, an approximation or generic representation even, in the info
-## panel?"): its ground in the map's colour for it, and what stands on it, a machine's or a pack's
-## picture (a wreck's dimmed) or a cache's chest (EntryReadout, `hex`).
+## panel?"; 4 December: "can be much bigger"): the hex as the map shows it, a still of its pixels
+## (BattleMapView.tile_still; 5 December: "show that tile exactly as it is"); headless, its ground
+## in the map's colour for it, and what stands on it: a wreck's machine dimmed, or a cache's token with its tier's chest over it, as the
+## map stands them ("For caches, can we show either the exact model/sprite on the hex as it looks on
+## the map?"; EntryReadout, `hex`). A machine's picture is its model (_with_model) and a pack's its
+## formation (pack_lines); either on a hex stands where the machines draw flat.
 func hex_picture(h: Vector2i) -> Dictionary:
 	var f := battle.field
 	var t := int(f.map.terrain.get(h, BattleMap.Terrain.PLAIN))
-	var out := {"ground": BattleMapView.TERRAIN.get(t, Palette.BG), "picture": null, "dim": false, "chest": 0}
+	var out := {"ground": BattleMapView.TERRAIN.get(t, Palette.BG), "picture": null, "dim": false, "chest": 0,
+		"tile": _map.tile_still(h)}
 	var u := f.unit_at(h)
 	var wreck := f.wreck_at(h)
+	var cache := f.cache_at(h)
 	if u != null:
 		out["picture"] = _map.portrait_of(u) if u.is_player() else BattleMapView.foe_picture(u)
 	elif wreck != null:
 		out["picture"] = _map.portrait_of(wreck)
 		out["dim"] = true
-	elif not f.cache_at(h).is_empty():
-		out["chest"] = int(f.cache_at(h).get("tier", 1))
+	elif not cache.is_empty():
+		out["picture"] = Sprites.map_cache(Battlefield.cache_kind(cache))
+		out["chest"] = int(cache.get("tier", 1))
 	return out
 
 
@@ -848,6 +877,23 @@ func _with_hex(lines: Array, h: Vector2i) -> Array:
 	for l in lines:
 		if str(l.get("style", "")) == "title":
 			l["hex"] = hex_picture(h)
+			break
+	return lines
+
+
+## A machine's readout lines with its model on their title, the codex's model (Ryan, 4 December:
+## "For Frames, instead of the hex with them on it, can we show the rotating model from the
+## codex?"; EntryReadout, `model`), held still facing out (5 December: "Never turn models on the
+## map, the codex is the only place it needs to"); its hex where the machines draw flat
+## (MechView3D.look_setting).
+func _with_model(lines: Array, u: Unit) -> Array:
+	if MechView3D.look_setting().is_empty() or not MechView3D.has_model(u.chassis_id):
+		return _with_hex(lines, u.pos)
+	var db := ContentDB.load_default()
+	for l in lines:
+		if str(l.get("style", "")) == "title":
+			l["model"] = {"key": "%d|%s" % [u.id, u.chassis_id], "chassis": u.chassis_id, "maker": db.maker_of(u.chassis_id),
+				"paint": u.paint, "plan": MechView3D.plan_for(u, db)}
 			break
 	return lines
 
@@ -866,62 +912,62 @@ func mech_lines(u: Unit) -> Array:
 	return out
 
 
-## A pack's readout the same way: its name, its foe and strength and its move, then
-## what it is doing. The boss's: its name as the boss, its size (its own in content, apart from
-## its being the boss, 15 October), and its holding the rift; what fights beside it is its
-## formation's, a double-tap (Ryan, 1 December).
+## A pack's readout (Ryan, 4 December: "NAME . threat_pips / move: 2 / Wall damage: 15 / Target:
+## Wall / Estimated time to target: 3 turns. And then to the right, we can show a preview of the
+## formation, using the map sprites"): its name with its threat's pips beside it, its move, what it
+## strikes the wall for while the wall is its target, its target, and when it gets there; its
+## formation at the right in the map's tokens, so no line names its members (23 November: no count
+## either) and none its size ("Omit Massive from the boss, its redundant - as is Massive on a
+## formation"). The boss's: its name as the boss with its pips, its holding the rift, and its
+## formation.
 func pack_lines(u: Unit) -> Array:
-	var db := ContentDB.load_default()
-	if not u.is_boss:
-		# A composition's members in order, the lead first (30 October); a one-type pack is one.
-		var parts: Array = []
-		for m in u.member_list():
-			if not parts.is_empty():
-				parts.append("·")
-			parts.append(str(db.foes.get(str(m[0]), {}).get("name", str(m[0]))))   # no count (Ryan, 23 November: "Packs on the map don't need their count numbers"): its formation, a double-tap, shows them
-		parts.append_array(["·", Templates.say("map.move", {"n": u.movespeed})])
-		if u.traits.has("winged"):
-			parts.append_array(["·", Templates.say("map.winged")])   # it crosses water and crags as a flyer does
-		var lines: Array = [_title(u.display_name), _squad_line(u), _words(parts), _behaviour_line(u)]
-		var w: Battlefield.Walk = _map.walks.get(u.id, null) if _map != null else null
-		var when := _way_line(u, w)
-		if not when.is_empty():
-			lines.append(when)
+	var title := _title(u.display_name, Templates.say("map.boss") if u.is_boss else "")
+	title["pips"] = u.squad   # clamped once, as content loads it
+	title["elite"] = u.is_elite()   # an elite's one chevron of its own (Hud.threat_pips)
+	title["formation"] = FormationBox.cells_of(u, battle.columns)
+	var lines: Array = [title]
+	if u.is_boss:
+		lines.append(_behaviour_line(u))
 		return lines
-	var out: Array = [_title(u.display_name, Templates.say("map.boss")), _squad_line(u)]
-	var stats: Array[String] = []
-	if db.is_massive(BattleMapView.foe_sprite_id(u)):
-		stats.append(Templates.say("map.massive"))
-	if not stats.is_empty():
-		out.append(_words(stats))
-	out.append(_behaviour_line(u))
-	return out
+	# A winged pack crosses water and crags as a flyer does: its move says so.
+	lines.append(_readout(Templates.say("map.move_winged" if u.traits.has("winged") else "map.move", {"n": u.movespeed})))
+	var w: Battlefield.Walk = _map.walks.get(u.id, null) if _map != null else null
+	if bound_for_wall(u, w):
+		# What leaving it alone costs: its strike at the wall, by its threat rating and what a fight
+		# has left of it (Battlefield.strike_of; Ryan, 10 November).
+		lines.append(_readout(Templates.say("map.wall_damage", {"n": Battlefield.strike_of(u)})))
+		lines.append(_readout(Templates.say("map.target_wall")))
+	else:
+		lines.append(_behaviour_line(u))
+	var when := _way_line(u, w)
+	if not when.is_empty():
+		lines.append(when)
+	return lines
 
 
-## A pack's threat rating, the first line after its name (the long wall brief 3.7): the machines
-## it is intended for, as a readout says it (Ryan, 1 December: "Threat Level: 3").
-static func _squad_line(u: Unit) -> Dictionary:
-	return _readout(Templates.say("map.threat", {"n": u.squad}))   # clamped once, as content loads it
+## Whether a pack's target is the wall: a pusher's always, and a hunter's while it has no machine
+## to come for and walks for the wall as a pusher does (docs/rules.md, Hunters); its walk `w`.
+static func bound_for_wall(u: Unit, w: Battlefield.Walk) -> bool:
+	if u.is_boss:
+		return false
+	if u.behaviour != "hunt":
+		return true
+	return u.prey == 0 and w != null and w.prey == 0 and (w.strikes or not w.route.is_empty())
 
 
-## What a pack is doing (the two behaviours, bible section 5): its target, the label in bold as
-## a chip's name is; the boss's seal.
+## What a hunter is doing (the two behaviours, bible section 5): its prey, the label in bold as a
+## chip's name is, its aim beside it; the boss's seal. A pack bound for the wall says so in
+## pack_lines.
 func _behaviour_line(u: Unit) -> Dictionary:
 	if u.is_boss:
 		if u.sealed:
 			return _readout(Templates.say("map.sealed"))
 		return _readout(Templates.say("map.holds"))
-	match u.behaviour:
-		"hunt":
-			var prey := battle.field.unit_by_id(u.prey)
-			# Its aim beside its prey, the skirmish aim's measure (Ryan, 28 November: "Strongest and
-			# weakest don't really convey healthiness"): the sturdiest and the flimsiest by Shield and Hull.
-			var caveat := Templates.say("hunt." + u.hunts) if Templates.has("hunt." + u.hunts) else u.hunts
-			return _readout(Templates.say("map.target_prey", {"prey": prey.display_name, "aim": caveat}) if prey != null else Templates.say("map.target_none", {"aim": caveat}))
-		_:
-			# What leaving it alone costs: its strike at the wall, by its threat rating and what a
-			# fight has left of it (Battlefield.strike_of; Ryan, 10 November).
-			return _readout(Templates.say("map.target_gate", {"n": Battlefield.strike_of(u)}))
+	var prey := battle.field.unit_by_id(u.prey)
+	# Its aim beside its prey, the skirmish aim's measure (Ryan, 28 November: "Strongest and
+	# weakest don't really convey healthiness"): the sturdiest and the flimsiest by Shield and Hull.
+	var caveat := Templates.say("hunt." + u.hunts) if Templates.has("hunt." + u.hunts) else u.hunts
+	return _readout(Templates.say("map.target_prey", {"prey": prey.display_name, "aim": caveat}) if prey != null else Templates.say("map.target_none", {"aim": caveat}))
 
 
 ## When a pack gets where its whole way goes, as the field stands (the map draws the way, its
@@ -969,10 +1015,12 @@ static func _said(head: String, rest: String) -> Dictionary:
 
 ## The ground's readout (Ryan, 21 September: a tap asks what the ground is): its name (a wall
 ## by what it is, Ryan, 29 October: crags, mesas, towers or cliffs; `word`, the map's ground_id),
-## then a line for each word the crossing table gives it, read from the table so it never
-## disagrees with the rule (Ryan, 28 October: a step a hex, water waded at two, walls the
-## flyer's), the ways under each by their shown names and the packs beside them, a winged pack
-## named apart where its crossing differs.
+## then a line for each crossing the table gives it, read from the table so it never disagrees
+## with the rule (Ryan, 28 October: a step a hex, water waded at two, walls the flyer's), said by
+## what a hex costs in plain words (4 December: "The whole cross/wade/wall in the info panel is
+## silly. That can be cleaned up and simplified with more standard words"), the ways under each
+## by their shown names and the packs beside them, a winged pack named apart where its crossing
+## differs.
 static func ground_lines(t: int, word: String = "") -> Array:
 	var db := ContentDB.load_default()
 	var id := word
@@ -980,7 +1028,7 @@ static func ground_lines(t: int, word: String = "") -> Array:
 		id = str(BattleMap.WALL_LOOKS[0]) if t == BattleMap.Terrain.MOUNTAIN else str(BattleMap.TERRAIN_NAMES.get(t, "plain"))
 	var out: Array = [_title(db.term_name(id), Templates.say("map.ground"))]
 	# One line a crossing, the Frames' ways and the packs' together (Ryan, 1 December: "Just unify
-	# into one for both packs and frames"), in the table's order: wade, cross, wall.
+	# into one for both packs and frames"), the cheapest first: a step, a wade, a wall.
 	var by_word := {"wade": [], "cross": [], "wall": []}
 	for pair in BattleMap.ground_ways(t):
 		var names: Array = by_word[str(pair[0])]
@@ -994,10 +1042,11 @@ static func ground_lines(t: int, word: String = "") -> Array:
 	(by_word[packs] as Array).append(Templates.say("map.packs"))
 	if winged != packs:
 		(by_word[winged] as Array).append(Templates.say("map.winged_packs"))
-	var said := {"wade": "map.ground_wade", "cross": "map.ground_cross", "wall": "map.ground_wall"}   # each id written out, as the template test reads the code
-	for crossing in ["wade", "cross", "wall"]:
+	var cost := {"cross": BattleMap.STEP, "wade": BattleMap.WADE}   # what a hex of it takes of a move
+	for crossing in ["cross", "wade", "wall"]:
 		if not (by_word[crossing] as Array).is_empty():
-			out.append(_readout(Templates.say(str(said[crossing]), {"ways": ", ".join(PackedStringArray(by_word[crossing]))})))
+			var ways := ", ".join(PackedStringArray(by_word[crossing]))
+			out.append(_readout(Templates.say("map.ground_wall", {"ways": ways}) if crossing == "wall" else Templates.say("map.ground_cost", {"n": cost[crossing], "ways": ways})))
 	return out
 
 
@@ -1038,10 +1087,6 @@ static func wreck_lines(u: Unit) -> Array:
 	return [_title(u.display_name, Templates.say("map.wreck")), _readout(Templates.say("map.wreck_holds"))]
 
 
-func _on_hold_released() -> void:
-	_details.visible = false
-
-
 # ---------------------------------------------------------------- the menu
 
 var _menu: PauseMenu = null
@@ -1052,9 +1097,9 @@ func _open_menu() -> void:
 	if _menu == null:
 		_menu = PauseMenu.new()
 		_menu.display_changed.connect(func(key: String, _value: Variant) -> void:
-			if key == "weld" or key == "aa_mode" or key == "map_view":
+			if key == "aa_mode" or key == "map_view":
 				MapOrient.apply_setting()
-				_map.set_field(battle.field)   # the machines with the weld on or off, the anti-aliasing, or the map turned
+				_map.set_field(battle.field)   # the anti-aliasing, or the map turned
 				_refresh()
 			_apply_display())
 		_menu.hud_changed.connect(_rebuild)
@@ -1076,10 +1121,9 @@ func _apply_display() -> void:
 	_built_map = _map_switches()
 
 
-## What the map is built with that a settings switch changes: the AA mode, the map's view, and a
-## debug build's weld.
+## What the map is built with that a settings switch changes: the AA mode and the map's view.
 func _map_switches() -> String:
-	return str([MechWeld.enabled(), Hud.aa_mode(), Settings.display.get("map_view", "wall_left")])
+	return str([Hud.aa_mode(), Settings.display.get("map_view", "wall_left")])
 
 
 ## A colour change rebuilds the screen from the battle (the skirmish, if one is open,
@@ -1100,23 +1144,22 @@ func _toggle_tuner() -> void:
 		_tuner.visible = not _tuner.visible
 
 
-## Double-tap a unit for what it is (Ryan, 22 September: the player needs that on the map as much
-## as in the fight): a machine's codex, its own; a pack's formation or the boss's, the grid its
+## Hold a unit for what it is (Ryan, 22 September: the player needs that on the map as much as in
+## the fight; a hold in place of a double-tap since 5 December): a machine's codex, its own; a pack's formation or the boss's, the grid its
 ## fight deals, a foe in it its own codex (23 November); a cache's codex.
-func _on_hex_double_tapped(h: Vector2i) -> void:
+func _on_hex_held(h: Vector2i) -> void:
 	if battle.state == Battle.State.DONE:
 		return
 	var u := _map.unit_at_shown(h)
 	if u == null:
 		# A cache has its codex (Ryan, 23 November: "Should be able to double-tap a cache on the map
-		# and open a codex entry for it"); the gate and the rift carry none (9 November: not selectable).
+		# and open a codex entry for it", a hold since 5 December); the gate and the rift carry none
+		# (9 November: not selectable).
 		var cache := battle.field.cache_at(h)
 		if not cache.is_empty():
-			_details.visible = false
 			_codex.move_to_front()
 			_codex.open(cache_codex(cache))
 		return
-	_details.visible = false
 	if u.is_enemy():
 		# A pack shows its formation (the same day: "When double tapping a pack, it should show the
 		# formation. Double tapping a unit in the formation opens it's codex entry"), and the boss
@@ -1130,7 +1173,7 @@ func _on_hex_double_tapped(h: Vector2i) -> void:
 	_codex.open(codex_entry_for(u))
 
 
-## A foe in an open formation double-tapped: its codex in the formation's place, one shade on the
+## A foe in an open formation tapped: its codex in the formation's place, one shade on the
 ## screen (Ryan, 23 November: the two plates' shades doubled), BACK returning to the formation.
 func _on_formation_foe(fid: String) -> void:
 	var db := ContentDB.load_default()
@@ -1580,6 +1623,7 @@ func _fight_preview() -> Dictionary:
 		var r := battle.roster(looked)
 		if not r.is_empty():
 			r["committed"] = battle.committed_in(r, _ordered_onto(r["targets"]))
+			r["looked"] = true   # only looked at: no engage pulse (BattleMapView.contact_hexes)
 			return r
 	return {}
 
@@ -1747,6 +1791,7 @@ func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 	if not handover or DisplayServer.get_name() == "headless":
 		add_child(screen)
 		_refresh()
+		_map.cover(true)   # the fight covers the map, which waits unseen and unrendered until it closes
 		return
 	_play_handover(group, screen)
 
@@ -1800,7 +1845,8 @@ func _play_handover(group: Array, screen: SkirmishScreen) -> void:
 		_map.scroll_x = scroll0.x
 		_map.scroll_y = scroll0.y
 		_map._clamp_scroll()
-		_refresh())
+		_refresh()
+		_map.cover(true))   # the fight covers the map, which waits unseen and unrendered until it closes
 	tw.chain().tween_property(scrim, "modulate", Color(1, 1, 1, 0), 0.4)
 	tw.chain().tween_callback(scrim.queue_free)
 
@@ -1817,6 +1863,7 @@ func _notification(what: int) -> void:
 ## The skirmish's Back button: apply the result, then back to the turn (or the next fight a
 ## hunter forced, straight to its panel).
 func _on_skirmish_back() -> void:
+	_map.cover(false)   # shown again in this frame, before the fight leaves the tree
 	if _skirmish != null:
 		_skirmish.queue_free()
 		_skirmish = null

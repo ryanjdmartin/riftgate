@@ -44,7 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join("build", "hangar", "text.json")
 LEDGER = os.path.join("docs", "hangar", "text.json")
 CORPUS = os.path.join("docs", "voice.md")
-FILES = ["vocabulary", "chassis", "components", "modules", "foes", "factions", "loot", "templates"]
+FILES = ["vocabulary", "chassis", "components", "modules", "commander", "foes", "factions", "loot", "templates"]
 
 # The kinds of shown text, in the order the page lists them: what one is, where the game
 # draws it (checked against the code that draws it, 9 November), and what its rows group by.
@@ -60,10 +60,10 @@ KINDS = [
      "where": "The codex, the quote at the foot of a machine's page."},
     {"id": "passive", "label": "Passives", "group": "maker",
      "what": "What a machine's passive does, after its name.",
-     "where": "The codex and the quick campaign's hangar: NAME: description."},
+     "where": "The codex and the quick campaign's hangar, under the passive's NAME, which stands on a line of its own."},
     {"id": "upgrade", "label": "Upgrades", "group": "maker",
      "what": "What one step of an upgrade's branch does to its machine's locked piece or its passive.",
-     "where": "The codex, on the locked piece's row, for a machine that has taken the step: DIRECTION I: its line. The harness picks them; a run buys none until a machine's tier is built."},
+     "where": "The codex, for a machine that has taken the step, under its DIRECTION I, which stands on a line of its own: under the passive, or on the row of the one locked piece its every effect is on, after that piece's own lines. The harness picks them; a run buys none until a machine's tier is built."},
     {"id": "component_codex", "label": "Component codex", "group": "maker",
      "what": "One or two lines on a piece of kit.",
      "where": "The die's readout (a tap on a die) and the codex's entry list, under the component's name."},
@@ -72,11 +72,14 @@ KINDS = [
      "where": ""},
     {"id": "module_text", "label": "Module rules", "group": "maker",
      "what": "What a module does beyond its stat lines.",
-     "where": "Wherever a module is listed (the codex's active effects, the hangar's module slots), after its stat lines."},
+     "where": "Wherever a module is listed (the codex's active effects, under its NAME (MODULE) on a line of its own; the hangar's module slots), after its stat lines."},
     {"id": "module_codex", "label": "Module codex", "group": "maker",
      "what": "One or two lines on a module.", "where": ""},
     {"id": "module_flavour", "label": "Module flavour", "group": "maker",
      "what": "An in-world quote about the module.", "where": ""},
+    {"id": "power", "label": "Commander powers", "group": "",
+     "what": "What a commander power does, after its name: its own lines, {value} filled with its number. Its target line (Target: Any Frame) and its Cooldown are templates of their own.",
+     "where": "The skirmish screen, the readout a tap on a power's slot opens (the slots stand where the log strip stood); the harness's commander pickers name them."},
     {"id": "foe_codex", "label": "Foe codex", "group": "domain",
      "what": "What a foe is and how it fights.",
      "where": "The codex (a double-tap on a foe or a pack), under its name."},
@@ -93,7 +96,7 @@ KINDS = [
      "where": "The readout a tap on a cache opens, after its likely contents."},
     {"id": "title", "label": "Titles", "group": "owner",
      "what": "A designation, a passive's name, a move's name: the short names that are not an entry's own.",
-     "where": "Beside the text they head: a machine's designation under its name, a passive's name before its description, a move's name over its line and on the plaque when it lands."},
+     "where": "Over the text they head, each on a line of its own: a machine's designation under its name, a passive's name over its description, a direction's over its step, a move's name over its line and on the plaque when it lands."},
     {"id": "die_rule", "label": "Die rules", "group": "",
      "what": "A component's own rule, a starred line each: a template the game fills with the piece's numbers, a brace a value ({per_load}, {n}), and forms by a count (one, other) where the words change with it. Each is a line of the standard, its event first (Commit: Reduce Heat to 0. +1 damage per 2 Heat vented.), and a rule one piece carries is written whole, with no term standing for it. The compact line runs them on after its head, each set off by a dot.",
      "where": "The die's readout (a tap on a die) and the codex's component rows, a line each; the compact line, run on (the quick campaign's lists, a charged spend's form, the battle log)."},
@@ -149,6 +152,7 @@ OTHER_KEYS = {
     "chassis.makers": {"id", "name", "sponsorship", "capital"},   # its style and voice are internal, under design
     "components.entries": {"id", "name", "maker", "shape", "sound", "status"},
     "modules.entries": {"id", "name", "maker", "status"},   # status: planned, back in design and undealt (30 November)
+    "commander.entries": {"id", "name", "effect", "status"},   # effect: what the engine runs (Commander.EFFECTS), never shown
     "foes.entries": {"id", "name", "faction", "rank", "promotes", "guard", "role"},   # role: a pusher's, a hunter's or a flanker's (10 November), read by the validator and never shown
     "factions.entries": {"id", "name", "bleed"},
     "loot.entries": {"id", "name"},
@@ -160,6 +164,7 @@ SLOT_KEYS = {
     "chassis.makers": set(),
     "components.entries": {"codex", "flavour"},
     "modules.entries": {"codex", "flavour"},
+    "commander.entries": {"description"},
     "foes.entries": {"codex", "flavour"},
     "factions.entries": {"flavour"},
     "loot.entries": {"codex"},
@@ -333,9 +338,10 @@ def content_slots():
         form_slots(key, e["id"], "passive.effects", p.get("effects"), "passive", owner, group, sh, wy)
 
     def form_slots(key, entry, at, effects, kind, owner, group, shown, why):
-        """An offhand's forms (the Macaque's, 19 November): each form's name, on its chip and
-        the die's rider, and its line, the rider as the player reads it; a step's forms as upgrades,
-        and the name a step gives the piece it upgrades (the Aile Blitzer), on the die's readout."""
+        """An offhand's forms (the Macaque's, 19 November): each form's name, which text taps like a
+        term's, and its line, on the held die's readout of a weapon it rides and the tip a tap on its
+        name opens (2 December: no Offhand term); a step's forms as upgrades, and the name a step
+        gives the piece it upgrades (the Aile Blitzer), on the die's readout."""
         for i, eff in enumerate(effects or []):
             if isinstance(eff, dict) and eff.get("effect") == "reboot_piece" and "label" in eff:
                 # the word REBOOT wears while the die is held of a machine whose reboot fires a piece
@@ -423,6 +429,16 @@ def content_slots():
             add("modules.entries", e["id"], path, kind, e.get(path, ""), e["name"], g, shown=False,
                 why="no screen draws a module's %s yet: a module shows its name, its stat lines and its rule" % path,
                 facts="; ".join(x for x in [stats, t.get("description", "") if isinstance(t, dict) else ""] if x), pitch=pitch)
+
+    # The commander's powers (3 December): a power's lines after its name.
+    for e in docs["commander"]["entries"]:
+        classify("commander.entries", e)
+        planned = e.get("status", "implemented") != "implemented"
+        facts = "%s, cooldown %s%s" % (e.get("effect", ""), e.get("cooldown", "?"), ", value %s" % e["value"] if "value" in e else "")
+        add("commander.entries", e["id"], "description", "power", e.get("description", ""), e["name"], "",
+            shown=not planned, why="planned: the engine does not run this power, so no hangar offers it" if planned else "",
+            facts=facts, pitch=str(e.get("design", {}).get("fantasy", "")),
+            mech=canon({k: e.get(k) for k in ("effect", "cooldown", "value")}))
 
     # Foes.
     dealt = dealt_foes(docs["foes"]["entries"], docs["factions"]["entries"])
@@ -575,8 +591,11 @@ def template_drawn(problems):
 # The words CLAUDE.md keeps out of shown text, and what a line may hold in braces.
 # The kinds the text standard governs (docs/text_standard.md: gameplay text): the tips, the rules
 # and every word a screen composes, never a codex's prose, a quote or a name.
-GAMEPLAY = {"term", "passive", "upgrade", "module_text", "foe_move", "die_rule", "die_words", "hold_words",
+GAMEPLAY = {"term", "passive", "upgrade", "module_text", "power", "foe_move", "die_rule", "die_words", "hold_words",
             "chip_words", "map_words", "log_words", "intent_words"}
+# The kinds whose lines split on their periods (rule 24, Ryan, 4 December): a die's rule keeps its
+# sentences on its one line (rule 43), and the screens' words are a phrase or the log's sentence.
+SENTENCE_A_LINE = {"term", "passive", "upgrade", "module_text", "foe_move"}
 # Words the standard retires (its rules 1, 4, 5, 13, 21, 22, 29 and 39), each with what it says.
 RETIRED = [
     (r"\b(?:foes?|foe's|machines?|machine's|enem(?:y|ies)|enemy's)\b", "says foe, machine or enemy: Frame and Sprite (rule 1)", re.I, ()),
@@ -612,7 +631,7 @@ def lints(s, planned_terms, live_terms=()):
         out.append("says \"face\": the player sees no polyhedron, an entry is a component or an entry")
     if re.search(r"damaging weapon", t, re.I):
         out.append("says \"damaging weapon\": a weapon deals damage by definition")
-    allowed = {"damage", "value"} if s["kind"] in ("foe_move", "passive", "module_text") else set(s.get("fills") or [])
+    allowed = {"damage", "value"} if s["kind"] in ("foe_move", "passive", "module_text") else {"value"} if s["kind"] == "power" else set(s.get("fills") or [])
     if s["kind"] == "term":
         allowed |= {"caster", "move", "sprite"}   # a tip's who-laid-it, and a Countdown's Sprite and move, filled from the unit whose readout is open (KeywordTip.filled; {N} is its sum)
     allowed |= {"self"}   # the unit itself, by name where one is open, "this Frame" where none is (Templates.with_self; 27 November)
@@ -647,7 +666,10 @@ def standard_lints(kind, t, live_terms):
     if re.search(r"(?:\d|\{[A-Za-z_]+\})\s+[A-Za-z]+(?:\s+[A-Za-z]+)?\s+an?\s+(?:stack|turn|round|hit|hex|point|kill|use)\b", t):
         out.append("a rate says per, not a (rule 25)")
     if ";" in t:
-        out.append("a semicolon: one effect a line (rule 24)")
+        out.append("a semicolon: a sentence a line (rule 24)")
+    if kind in SENTENCE_A_LINE and any(re.search(r"\S\.\s+[A-Z{\"“]", re.sub(r"^\s*\d+\.\s+", "", line).replace("vs. ", "vs "))
+                                       for line in t.split("\n")):
+        out.append("two sentences on a line: a sentence a line (rule 24)")
     for line in t.split("\n"):
         m = re.match(EVENT_LABEL, line)
         if m:
@@ -680,7 +702,7 @@ LEDGER_ABOUT = ("Who wrote each shown text (tools/hangar_text.py; the hangar's T
 
 def save_ledger(ledger):
     signed = {k: ledger["signed"][k] for k in sorted(ledger["signed"])}
-    with open(os.path.join(ROOT, LEDGER), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, LEDGER), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"_about": LEDGER_ABOUT, "signed": signed}, f, indent=1, ensure_ascii=False)
         f.write("\n")
 
@@ -727,7 +749,7 @@ def build(check_only=False):
     slots, groups, problems = inventory()
     if not check_only and not problems:
         os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
-        with open(os.path.join(ROOT, OUT), "w", encoding="utf-8") as f:
+        with open(os.path.join(ROOT, OUT), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"_about": "Every shown text as the hangar's Text tab reads it, written by tools/hangar_text.py: the kinds, the groups (a maker, a domain, a category) and one slot a text, its signature from docs/hangar/text.json laid on.",
                        "stamp": stamp(), "kinds": KINDS, "groups": groups, "not_listed": NOT_LISTED, "slots": slots}, f, ensure_ascii=False, separators=(",", ":"))
     return slots, groups, problems
@@ -790,7 +812,7 @@ def write_corpus(slots):
             head = s["name"] + (", " + s["sub"] if s["sub"] else "")
             out += ["- **%s**%s: %s" % (head, " (changed by a session since)" if s["signed"] is not None else "", " ".join(text.split()))]
         out += [""]
-    with open(os.path.join(ROOT, CORPUS), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, CORPUS), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out).rstrip("\n") + "\n")
     return len(mine)
 
@@ -928,7 +950,7 @@ def fold(path, dry=False):
     if not dry:
         for fname, raw in raws.items():
             if raw != read("content/%s.json" % fname):
-                open(os.path.join(ROOT, "content", "%s.json" % fname), "w", encoding="utf-8").write(raw)
+                open(os.path.join(ROOT, "content", "%s.json" % fname), "w", encoding="utf-8", newline="\n").write(raw)
         save_ledger(ledger)
         slots, _g, problems = inventory()
         if problems:
@@ -938,6 +960,9 @@ def fold(path, dry=False):
 
 
 def fold_main(path, dry):
+    if not os.path.exists(path):
+        print("nothing to fold: no %s (ArtifactData's list saves no folder for an empty collection)" % path)
+        return
     done, held, notes = fold(path, dry)
     print("%s %d:" % ("would fold" if dry else "folded", len(done)))
     for n in done:

@@ -1207,16 +1207,91 @@ func test_a_move_played_spends_one_action_of_two() -> void:
 	assert_false(b.destinations_for(m).is_empty(), "it moves again")
 
 
-## A piece planned into the room another piece made waits for it to play.
+## A piece planned into the room another piece made waits for it to play; a machine's second leg
+## runs on from its first, the move into the hex it left waiting for both.
 func test_a_move_into_a_hex_another_left_plays_after_it() -> void:
-	var a := {"unit": 1, "from": Vector2i(2, 2), "facing": 0, "path": [Vector2i(3, 2)] as Array[Vector2i], "to_facing": 0, "riders": []}
-	var c := {"unit": 2, "from": Vector2i(1, 2), "facing": 0, "path": [Vector2i(2, 2)] as Array[Vector2i], "to_facing": 0, "riders": []}
-	var d := {"unit": 3, "from": Vector2i(5, 5), "facing": 0, "path": [Vector2i(5, 6)] as Array[Vector2i], "to_facing": 0, "riders": []}
-	var again := {"unit": 1, "from": Vector2i(3, 2), "facing": 0, "path": [Vector2i(4, 2)] as Array[Vector2i], "to_facing": 0, "riders": []}
+	var a := _leg(1, Vector2i(2, 2), [Vector2i(3, 2)])
+	var c := _leg(2, Vector2i(1, 2), [Vector2i(2, 2)])
+	var d := _leg(3, Vector2i(5, 5), [Vector2i(5, 6)])
+	var again := _leg(1, Vector2i(3, 2), [Vector2i(4, 2)])
 	var phases := BattleMapView.plan_phases([a, c, d, again])
 	assert_eq(phases.size(), 2, "two phases")
 	assert_eq(phases[0].map(func(mv): return mv[0]), [1, 3], "the first move and the one beside nobody together")
-	assert_eq(phases[1].map(func(mv): return mv[0]), [2, 1], "the move into the hex it left after it, and its own second piece")
+	assert_eq(phases[0][0][1], [Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)], "its second leg run on from its first")
+	assert_eq(phases[1].map(func(mv): return mv[0]), [2], "the move into the hex it left after it")
+
+
+## A machine's legs run on through their waypoints as one move (Ryan, 3 December: "waypoints
+## shouldn't stop the movement. Should be continuous to the final destination"): one phase, the
+## whole route, and where its last leg leaves it.
+func test_a_machines_legs_run_on_through_their_waypoints() -> void:
+	var legs := [
+		_leg(1, Vector2i(0, 0), [Vector2i(1, 0)]),
+		_leg(1, Vector2i(1, 0), [Vector2i(2, 0), Vector2i(2, 1)]),
+		_leg(1, Vector2i(2, 1), [Vector2i(3, 1)], 4),
+	]
+	var phases := BattleMapView.plan_phases(legs)
+	assert_eq(phases.size(), 1, "one phase")
+	assert_eq(phases[0].size(), 1, "one move")
+	assert_eq(phases[0][0][1], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 1), Vector2i(3, 1)], "the whole route")
+	assert_eq(phases[0][0][3], [Vector2i(3, 1), 4], "standing where its last leg ends, facing its way")
+
+
+## A leg that walks into the room a move beside its machine's first leg made still waits at its
+## waypoint for that move to play; the leg after it runs on from there.
+func test_a_leg_waits_at_its_waypoint_for_a_move_beside_its_own() -> void:
+	var a := _leg(1, Vector2i(2, 2), [Vector2i(3, 2)])
+	var b := _leg(2, Vector2i(4, 2), [Vector2i(4, 3)])
+	var again := _leg(1, Vector2i(3, 2), [Vector2i(4, 2)])
+	var on := _leg(1, Vector2i(4, 2), [Vector2i(5, 2)])
+	var phases := BattleMapView.plan_phases([a, b, again, on])
+	assert_eq(phases.size(), 2, "two phases")
+	assert_eq(phases[0].map(func(mv): return mv[0]), [1, 2], "its first leg beside the other move")
+	assert_eq(phases[1].map(func(mv): return mv[0]), [1], "its next leg after it")
+	assert_eq(phases[1][0][1], [Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)], "from its waypoint, the leg after run on")
+	# Room another machine made a phase before is clear before the legs set off: the third machine
+	# walks into the hex the second left, then on into the one the first left.
+	var waits := BattleMapView.plan_phases([
+		_leg(1, Vector2i(3, 2), [Vector2i(3, 1)]),
+		_leg(2, Vector2i(4, 2), [Vector2i(4, 3)]),
+		_leg(3, Vector2i(5, 2), [Vector2i(4, 2)]),
+		_leg(3, Vector2i(4, 2), [Vector2i(3, 2)]),
+	])
+	assert_eq(waits.size(), 2, "two phases")
+	assert_eq(waits[1].map(func(mv): return mv[0]), [3], "the machine whose first leg waits on another plays after it")
+	assert_eq(waits[1][0][1], [Vector2i(5, 2), Vector2i(4, 2), Vector2i(3, 2)], "its second leg run on, its room made a phase before")
+
+
+## A carry keeps its legs apart: a leg carrying riders never joins a move, nor one after it the
+## move it carried in.
+func test_a_carry_keeps_its_legs_apart() -> void:
+	var carry := _leg(1, Vector2i(0, 0), [Vector2i(1, 0)])
+	carry["riders"] = [[5, Vector2i(0, 1), 0, Vector2i(1, 1)]]
+	var phases := BattleMapView.plan_phases([carry, _leg(1, Vector2i(1, 0), [Vector2i(2, 0)])])
+	assert_eq(phases.size(), 2, "the carry, then the leg after it")
+	var rider := BattleMapView.plan_phases([_leg(5, Vector2i(0, 2), [Vector2i(0, 1)]), carry, _leg(5, Vector2i(1, 1), [Vector2i(1, 2)])])
+	assert_eq(rider.size(), 3, "a carried machine's own legs either side of the carry, each after the one before")
+
+
+## A route that turns straight back at a waypoint plays in runs (BattleMapView.runs_of): the machine
+## comes to rest where it turns and sets off again; any other corner it takes at speed.
+func test_a_route_that_turns_straight_back_plays_in_runs() -> void:
+	var a := Vector2i(0, 0)
+	var b := Vector2i(1, 0)
+	var c := Vector2i(2, 0)
+	var e := Vector2i(1, 1)
+	assert_eq(BattleMapView.runs_of([a, b, c, e]), [[a, b, c, e]], "a route that never turns back: one run")
+	assert_eq(BattleMapView.runs_of([a, b, c, b, e]), [[a, b, c], [c, b, e]], "back the way it came: two runs, from where it turned")
+	assert_eq(BattleMapView.runs_of([a, b, a, b]), [[a, b], [b, a], [a, b]], "back and forth: a run each way")
+	assert_eq(BattleMapView.runs_of([a, b]), [[a, b]], "one step")
+
+
+## A leg of a plan as Battle.plan_pieces gives one.
+func _leg(unit: int, from: Vector2i, path: Array, to_facing: int = 0) -> Dictionary:
+	var typed: Array[Vector2i] = []
+	for h in path:
+		typed.append(h)
+	return {"unit": unit, "from": from, "facing": 0, "path": typed, "to_facing": to_facing, "riders": []}
 
 
 ## Nothing left on the map but the button (Ryan, 25 October: END TURN pulses "when all units are
@@ -2402,11 +2477,14 @@ func test_the_tide_deals_packs_by_the_band_of_the_wall_they_make_for() -> void:
 	Battlefield.sends_trial = 0
 
 
-## The tide's pushers come down onto their own stretch (Battlefield._higher): a pack the
-## rift sends to an end of the wall crosses the field high and never stands on the apron short of
-## its stretch, where it would stop and strike (Ryan, 23 November, of the walk it would otherwise
-## be: "they're skipping sections they could hit this turn to go hit something two turns away").
-func test_a_pack_bound_for_an_end_never_stops_short_along_the_wall() -> void:
+## The tide's pushers come down onto their own stretch (Battlefield._higher) and never walk along
+## the wall past a stretch they could strike (Ryan, 23 November, of the walk it would otherwise be:
+## "they're skipping sections they could hit this turn to go hit something two turns away"): a pack
+## the rift sends to an end of the wall crosses the field high, and the first hex of the wall's row
+## it touches is where its walk stops and it strikes. That is its own band's or the one beside it:
+## a stretch it reaches a turn before its own is struck (Ryan, 2 December: "If there's closer wall
+## segment(s) than its intended one, it should re-route to the one closest to its original target").
+func test_a_pack_bound_for_an_end_never_walks_along_the_wall() -> void:
 	var b := Battle.new(8)
 	b.setup([], "meadow")   # nobody to catch or block it
 	var f := b.field
@@ -2416,13 +2494,14 @@ func test_a_pack_bound_for_an_end_never_stops_short_along_the_wall() -> void:
 	while not f.on_apron(one, one.pos) and turns < 20:
 		var w: Battlefield.Walk = f.plan_walks()[one.id]
 		assert_false(w.path.is_empty(), "it walks every turn until it stands at the wall")
-		for h in w.path:
-			if f.on_apron(one, h):
-				assert_eq(f.band_of(Hex.axial_to_offset(h).x), 0, "the first apron hex it touches is in its own band (column %d)" % Hex.axial_to_offset(h).x)
+		for i in range(w.path.size()):
+			if f.on_apron(one, w.path[i]):
+				assert_eq(i, w.path.size() - 1, "the first hex of the wall's row it touches is where its walk stops (column %d)" % Hex.axial_to_offset(w.path[i]).x)
+				break
 		one.pos = w.end
 		turns += 1
 	assert_true(f.on_apron(one, one.pos), "it reaches the wall (%d turns)" % turns)
-	assert_eq(f.band_of(Hex.axial_to_offset(one.pos).x), 0, "in its own band")
+	assert_true(f.band_of(Hex.axial_to_offset(one.pos).x) <= 1, "at its own band or the one beside it")
 
 
 ## A pack the rift sends lands outside the shell, on the side it is headed (Ryan, 24 November:

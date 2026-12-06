@@ -36,7 +36,7 @@ change, then publish tools/hangar.html with the printed map to the page's URL.
     python3 tools/hangar_data.py --check    # check only, no write
 """
 import subprocess
-import base64, json, os, re, struct, sys
+import base64, json, os, re, shutil, struct, sys
 
 import hangar_designs
 import hangar_text
@@ -105,23 +105,27 @@ def gd_func(src, name):
 
 
 READOUTS = os.path.join("build", "hangar", "readouts.json")
+# The engine the readouts run on, found as tools/stock_loop.py finds it: GODOT when it is set, else
+# `godot` as the PATH has it. On the Windows desk `~/bin/godot` is an MSYS link that a Windows
+# program cannot start, and shutil.which finds `~/bin/godot.cmd` beside it (the console build).
+GODOT = os.environ.get("GODOT") or shutil.which("godot") or "godot"
 
 
 def readouts():
     """Run tools/hangar_readouts.gd headless into build/hangar/readouts.json: the lines the game's
-    code composes for every component and every foe move. Godot must be on the PATH and the
-    project imported once (`godot --headless --path . --import`, the README's first run); a
-    problem is returned, never a stale file kept."""
+    code composes for every component and every foe move. Godot must be on the PATH (or named
+    by GODOT) and the project imported once (`godot --headless --path . --import`, the README's
+    first run); a problem is returned, never a stale file kept."""
     out = os.path.join(ROOT, READOUTS)
     if not os.path.isdir(os.path.join(ROOT, ".godot")):
         return ["readouts: the project has no .godot import yet; run `godot --headless --path . --import` first (README)"]
     if os.path.exists(out):
         os.remove(out)
     try:
-        r = subprocess.run(["godot", "--headless", "--path", ROOT, "-s", "tools/hangar_readouts.gd", "--", out],
+        r = subprocess.run([GODOT, "--headless", "--path", ROOT, "-s", "tools/hangar_readouts.gd", "--", out],
                            cwd=ROOT, capture_output=True, text=True, timeout=300)
     except FileNotFoundError:
-        return ["readouts: no `godot` on the PATH, so the game's own lines for the pieces cannot be written"]
+        return ["readouts: no Godot at %s (GODOT names the binary), so the game's own lines for the pieces cannot be written" % GODOT]
     except subprocess.TimeoutExpired:
         return ["readouts: tools/hangar_readouts.gd ran past five minutes (a script error before quit() hangs Godot)"]
     if r.returncode != 0 or not os.path.exists(out):
@@ -210,7 +214,7 @@ def glb_to_json(src, dst):
         doc["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(binary).decode("ascii")
         doc["buffers"][0]["byteLength"] = len(binary)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(dst, "w") as f:
+    with open(dst, "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, separators=(",", ":"))
 
 
@@ -221,7 +225,7 @@ def main():
     pins_path = os.path.join(ROOT, "docs", "hangar", "pins.json")
     if not check_only:
         json.dump({"_about": "hp_<n> pins per chassis, read from art/models/<id>.glb by tools/hangar_data.py; null means no model built yet",
-                   "pins": pins}, open(pins_path, "w"), indent=1)
+                   "pins": pins}, open(pins_path, "w", encoding="utf-8", newline="\n"), indent=1)
     manifest = json.load(open(os.path.join(ROOT, "docs", "hangar", "renders.json")))
     files = {}
     for n in CONTENT:
@@ -252,7 +256,7 @@ def main():
         sys.exit(1)
     if not check_only:
         os.makedirs(os.path.dirname(os.path.join(ROOT, FOE_RULES)), exist_ok=True)
-        with open(os.path.join(ROOT, FOE_RULES), "w", encoding="utf-8") as f:
+        with open(os.path.join(ROOT, FOE_RULES), "w", encoding="utf-8", newline="\n") as f:
             json.dump(rules, f, indent=1, ensure_ascii=False)
     files["hangar/foe_rules.json"] = FOE_RULES
     # What every piece does as the game's codex prints it (20 November, Ryan: "Bullion fragmenter,
@@ -287,7 +291,7 @@ def main():
     foes_manifest = os.path.join(ROOT, "docs", "hangar", "foes.json")
     if not check_only:
         json.dump({"_about": "Which foes have a combat sprite in art/foes (hangar/foes/<id>.png beside the page) and whether it is a picked render (or a recolour of one), a rough placeholder from tools/placeholder_art.py, or its hero's (a promoted form, until the boss register's is cut); written by tools/hangar_data.py (4 November).",
-                   "art": art}, open(foes_manifest, "w"), indent=1)
+                   "art": art}, open(foes_manifest, "w", encoding="utf-8", newline="\n"), indent=1)
     files["hangar/foes.json"] = "docs/hangar/foes.json"
     for cid, p in pins.items():
         if p is None:
@@ -335,7 +339,7 @@ def main():
     if not check_only:
         os.makedirs(os.path.dirname(os.path.join(ROOT, manifest_path)), exist_ok=True)
         json.dump({"_about": "the silhouette classes published beside the hangar page, written by tools/hangar_data.py", **present},
-                  open(os.path.join(ROOT, manifest_path), "w"), indent=1)
+                  open(os.path.join(ROOT, manifest_path), "w", encoding="utf-8", newline="\n"), indent=1)
     files["hangar/shapes.json"] = manifest_path
     missing = []
     groups = [b["images"] for b in manifest["classes"]["blocks"]]

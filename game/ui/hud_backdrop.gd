@@ -9,7 +9,7 @@ extends Control
 
 const SCAN_SPEED := 140.0     # pixels per second
 const FLOOR_SHADER := preload("res://game/ui/floor_plane.gdshader")
-const SCAN_PAUSE := 6.0       # seconds between sweeps (Ryan, 22 September: too often was busy)
+const SCAN_PAUSE := 15.0      # seconds between sweeps, the battle screen's band too (Ryan, 22 September: too often was busy; 6 until 3 December: "Decrease the frequency of scan lines everywhere", "i meant the sweeping band")
 
 var rules: Array[float] = []   # y positions of faint horizontal rules
 var grounds: Array = []        # [[Rect2, terrain, seed, style, opts], ...]: GroundBand's styles and opts

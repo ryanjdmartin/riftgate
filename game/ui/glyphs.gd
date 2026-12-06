@@ -233,21 +233,6 @@ static func draw_lines(ci: CanvasItem, id: String, c: Vector2, size: float, colo
 				c + Vector2(s, 0), c + Vector2(s * 0.55, s * 0.7), c + Vector2(-s * 0.55, s * 0.7), c + Vector2(-s, 0),
 			]), color, width)
 			ci.draw_arc(c, s * 0.3, 0.0, TAU, 16, color, width)
-		"controls_middle", "controls_bottom":
-			# The skirmish's controls switch (29 October): a phone's frame, the controls a solid band
-			# where they sit, a chevron toward where a press moves them.
-			var w := s * 0.62
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-w, -s), c + Vector2(w, -s), c + Vector2(w, s), c + Vector2(-w, s), c + Vector2(-w, -s),
-			]), color, width)
-			var low := id == "controls_bottom"
-			var band_y := s * 0.52 if low else -s * 0.16
-			ci.draw_rect(Rect2(c + Vector2(-w + width * 1.5, band_y), Vector2((w - width * 1.5) * 2.0, s * 0.34)), color)
-			var tip := -s * 0.62 if low else s * 0.78
-			var d := 1.0 if low else -1.0   # the chevron's arms open away from its tip
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.3, tip + s * 0.26 * d), c + Vector2(0.0, tip), c + Vector2(s * 0.3, tip + s * 0.26 * d),
-			]), color, width)
 		"prev", "next":
 			# Skip back or on: a filled triangle against a bar, the transport's own mark.
 			var d := 1.0 if id == "next" else -1.0
@@ -266,6 +251,29 @@ static func draw_lines(ci: CanvasItem, id: String, c: Vector2, size: float, colo
 			var t := Vector2(-sin(a1), cos(a1))
 			var n := Vector2(cos(a1), sin(a1))
 			ci.draw_colored_polygon(PackedVector2Array([p + t * s * 0.5, p + n * s * 0.32, p - n * s * 0.32]), color)
+		# ---- the commander's powers (the bible's section 8, 3 December): their slots' marks.
+		# Lock In wears the die's lock, Recalibrate the reroll's, Shield Boost the shield, Coolant
+		# Dump the vent, and a power that grants or lays a status that status's mark
+		# (PowerSlotView.glyph_for).
+		"call":
+			# Direct Order: a die's square with the piece named, filled, at its middle, and the order's
+			# arrow coming down into it.
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.72, -s * 0.36), Vector2(s * 1.44, s * 1.3)), color, false, width)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.3, s * 0.0), Vector2(s * 0.6, s * 0.58)), color)
+			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, -s * 0.5), color, width)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.3, -s * 0.62), c + Vector2(s * 0.3, -s * 0.62), c + Vector2(0, -s * 0.3)]), color)
+		"retask":
+			# Retask: the reroll's arrow round a dot, a roll narrowed to one kind.
+			draw(ci, "reroll", c, size, color, width)
+			ci.draw_circle(c, s * 0.24, color)
+		"ranks":
+			# Feint: the swap's two arrows stood on end, one up and one down, the front and back ranks
+			# trading places; a bar across their middle for the line between the ranks.
+			ci.draw_line(c + Vector2(-s * 0.38, s * 0.85), c + Vector2(-s * 0.38, -s * 0.85), color, width)
+			ci.draw_line(c + Vector2(-s * 0.38, -s * 0.85), c + Vector2(-s * 0.8, -s * 0.42), color, width)
+			ci.draw_line(c + Vector2(s * 0.38, -s * 0.85), c + Vector2(s * 0.38, s * 0.85), color, width)
+			ci.draw_line(c + Vector2(s * 0.38, s * 0.85), c + Vector2(s * 0.8, s * 0.42), color, width)
+			ci.draw_line(c + Vector2(-s * 0.9, 0.0), c + Vector2(s * 0.9, 0.0), Color(color, color.a * 0.6), width * 0.75)
 		"engage":
 			# Crossed swords (Ryan, 24 November: "a red icon that looks more engage-ey, like crossed
 			# swords"): a fight to be fought. Each blade from its hilt low at one side to its point

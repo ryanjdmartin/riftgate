@@ -89,8 +89,9 @@ func trigger(hook: String, now: float) -> bool:
 	return true
 
 
-## A chance line the caller places itself, at time `at` (a spend's line: before the weapon on
-## a blow that does not kill, as the kill's sound on one that does; Ryan, 9 October). Rolled
+## A chance line the caller places itself, at time `at` (a spend's line: as the die is let go
+## on a blow that does not kill, the weapon never waiting on it, and after the foe's death on
+## one that does; Ryan, 9 October and 3 December). Rolled
 ## and drawn now, and only when she is free then: no line in progress or waiting, and the
 ## spacing since the last kept. Returns the line, or {}; the caller plays it at `at` and calls
 ## `started(at, seconds)`, which holds every other line off until it ends.

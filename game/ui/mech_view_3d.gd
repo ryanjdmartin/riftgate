@@ -134,9 +134,13 @@ const HIT_UP := 0.04         # in this many seconds,
 const HIT_HOLD := 0.08       # held this long,
 const HIT_DOWN := 0.3        # and gone over this long
 const OUTLINE_LOST := 0.35   # a machine lost keeps this much of its outline (lose)
-const LAND := 1.1            # seconds a lost flyer or hover takes to come down onto the floor (lose)
+const LAND := 1.1            # seconds a lost flyer or hover with no death of its own takes to come down onto the floor (lose)
+const DROP_FULL := 0.33      # field units (hexes): a lost machine falling this far or further falls the whole way to its death's landing, as a flyer does; a shorter fall (a hover's) the share of that time its height asks under the same pull, at its end, so it lands as hard (lose)
 const LAUNCH_LIGHT := 14.0   # a launch's lit parts burn this many rests over its own the whole way out, unless its row names its own (launch)
 var _land_t := -1.0          # seconds into a lost machine coming down; negative when not
+var _land_at := -1.0         # seconds from the kill to its death's landing, the stage meeting the floor as its pose does (lose); negative for a slump, on LAND's clock
+var _land_from := 0.0        # where the stage starts down from then: its lift, its lowest point's gap off its own floor taken in
+var _land_drop := 0.0        # the seconds its fall takes, ending as its pose lands (DROP_FULL)
 var _sway_k := 1.0           # how much of its idle drift a machine keeps: none once a lost one has landed
 var _hit_mat: ShaderMaterial          # the flash laid over the hull as a blow lands (hit)
 var _hit_t := -1.0                    # seconds into it; negative when none
@@ -196,6 +200,14 @@ static func sheen_light(energy: float = SHEEN) -> DirectionalLight3D:
 	return l
 
 
+## When both its views render (SubViewport's update modes): the battle map's portraits render
+## their first two frames and hold them as stills (BattleMapView.portrait_of).
+func set_update(mode: int) -> void:
+	render_target_update_mode = mode
+	if _inner != null:
+		_inner.render_target_update_mode = mode
+
+
 ## How hot this view's sheen is; the skirmish asks for more than the codex.
 func set_sheen(energy: float) -> void:
 	var l := _camera.get_node_or_null("Sheen")
@@ -203,8 +215,15 @@ func set_sheen(energy: float) -> void:
 		(l as DirectionalLight3D).light_energy = energy
 
 
+## Whether a model's file is in the game, asked of the resource loader once a model. The map
+## asks it of every cache twice a frame, and on the phone each ask is a lookup in the package
+## (3 December: the caches cost the battle map more than its whole move range).
+static var _has_model := {}
+
 static func has_model(chassis_id: String) -> bool:
-	return ResourceLoader.exists("res://art/models/%s.glb" % chassis_id)
+	if not _has_model.has(chassis_id):
+		_has_model[chassis_id] = ResourceLoader.exists("res://art/models/%s.glb" % chassis_id)
+	return _has_model[chassis_id]
 
 
 ## Four toon tones from one colour, the way the maker ramps are built: two darker, the
@@ -1265,19 +1284,31 @@ func _process(delta: float) -> void:
 		else:
 			_pivot.rotation.x = sin(_t * 0.7 + sway_phase * 0.5) * sway_pitch * _sway_k
 			_pivot.position.y = (sin(_t * 1.9 + sway_phase) * sway_bob + sin(_t * 0.6 + sway_phase) * sway_bob * 0.5) * _sway_k
-	# A lost machine comes down onto the floor (Ryan, 3 November: "flyers and hovers landing"): its
-	# lift and its hover's drift ease out together after its lights have begun to go, until its lowest
-	# point standing rests on the floor (MechRig.collapse_floor), never through it (the second notes:
-	# "don't fall through the floor"; a flyer's wings reach below its origin, a hover's skirt stands
-	# above it).
+	# A lost machine comes down onto the floor (Ryan, 3 November: "flyers and hovers landing"), never
+	# through it (the second notes: "don't fall through the floor"; a flyer's wings reach below its
+	# origin, a hover's skirt stands above it). With a death of its own it falls, slow at first and
+	# meeting the floor at speed as its pose lands, a flyer the whole way and a hover, low already,
+	# dropping late, its drift gone by then (Ryan, 2 December: the flyers and hovers "don't impact
+	# enough when they hit the ground"; they had eased onto the floor after their landing's beat had
+	# fired in the air). A slump eases its lift and drift out together after its lights have begun
+	# to go, until its lowest point standing rests on the floor (MechRig.collapse_floor).
 	if _land_t >= 0.0:
 		_land_t += delta
-		var g := clampf((_land_t - MechRig.COLLAPSE_AT) / LAND, 0.0, 1.0)
-		var k := g * g * (3.0 - 2.0 * g)
-		_sway_k = 1.0 - k
+		var g := 0.0
+		var k := 0.0
+		if _land_at > 0.0:
+			g = clampf(_land_t / _land_at, 0.0, 1.0)
+			k = MechRig.fall_k((_land_t - _land_at + _land_drop) / _land_drop)
+		else:
+			g = clampf((_land_t - MechRig.COLLAPSE_AT) / LAND, 0.0, 1.0)
+			k = g * g * (3.0 - 2.0 * g)
+		_sway_k = 1.0 - g * g * (3.0 - 2.0 * g)
 		if _stage != null and not field.is_empty():
-			var lift := float(field.get("lift", 0.0))
-			_stage.position.y = lerpf(lift, -rig.collapse_floor * _field_scale if rig.airborne else 0.0, k)
+			if _land_at > 0.0:
+				_stage.position.y = _land_from * (1.0 - k)
+			else:
+				var lift := float(field.get("lift", 0.0))
+				_stage.position.y = lerpf(lift, -rig.collapse_floor * _field_scale if rig.airborne else 0.0, k)
 		if g >= 1.0:
 			_land_t = -1.0
 	# A grounded machine's idle is its acts, what the pilot does with it every few seconds
@@ -1347,15 +1378,33 @@ func lose() -> void:
 		return
 	rig.airborne = float(field.get("lift", 0.0)) > 0.0   # a flyer or a hover comes down onto its lowest point
 	rig.kill()
+	# Its own death holds its lowest point on its floor from now on: the stage starts where that point
+	# stood, so nothing jumps as it goes, and comes down to the floor as the pose lands.
+	_land_at = rig.death_lands_at()
+	_land_from = maxf(0.0, float(field.get("lift", 0.0)) + (rig.floor_gap() * _field_scale if _land_at > 0.0 else 0.0))   # never rising as it dies
+	_land_drop = _land_at * clampf(sqrt(_land_from / DROP_FULL), 0.2, 1.0)
 	_lose_t = 0.0
 	_land_t = 0.0
 	set_process(true)
+
+
+## Seconds from lose() until its death has played: the rig's (MechRig.death_seconds), its outline
+## dimmed over the gutter, and a slumping flyer's or hover's way down onto the floor (LAND after
+## MechRig.COLLAPSE_AT). Nought while it stands.
+func death_seconds() -> float:
+	if rig == null or not rig.dead:
+		return 0.0
+	var end := maxf(rig.death_seconds(), MechRig.GUTTER)
+	if _land_at <= 0.0 and rig.airborne:
+		end = maxf(end, MechRig.COLLAPSE_AT + LAND)
+	return end
 
 
 func revive() -> void:
 	rig.revive()
 	_lose_t = -1.0
 	_land_t = -1.0
+	_land_at = -1.0
 	_sway_k = 1.0
 	if _stage != null and not field.is_empty():
 		_stage.position.y = float(field.get("lift", 0.0))

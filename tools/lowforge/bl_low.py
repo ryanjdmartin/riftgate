@@ -491,6 +491,7 @@ class Build:
         self.beams = []        # the lit parts made of light (the Macaque's blades and shields): unseen until a glow lights them over their rest (MechRig's beams)
         self.fires = {}        # a fixed component -> (act, from, to[, blow]) or a list of them taking turns: the slices of acts that are its firing, played on the spend (MechRig.fire_act)
         self.death_pose = None   # the pose it goes to when lost, in place of the baseline slump (see death())
+        self.form_deaths = {}    # form name -> its own death, played in place of death_pose when the machine is lost holding it (death()'s `form`)
         self.hidden_fire = None  # (act, from, to[, blow]): the slice every weapon on a hidden mount fires with (the Cottonmouth's drum turning two chambers, 16 November), the sidecar's hidden_fire (MechRig.fire_hidden)
         self.aims = {}         # a fixed component -> the joint that turns to aim it, when it is no waist (MechView3D.aim_joint_for)
         self.emitters = {}     # a status -> the lit parts it leaves the machine from, taking turns (the Echidna's beads, each Sonic Needle it lays flying from the next: MechRig.emit)
@@ -919,9 +920,11 @@ class Build:
             self.form_acts.setdefault(form, []).append(out)
         return out
 
-    def _row(self, kind, name, jn, key):
+    def _row(self, kind, name, jn, key, span=False):
         """One key of a joint's track, seven wide (t, pitch, yaw, roll, dx, dy, dz), from (t, v)
-        on the joint's own axis, (t, pitch, yaw, roll) or the whole row, held to its limits."""
+        on the joint's own axis, (t, pitch, yaw, roll) or the whole row, held to its limits; with
+        `span`, a key added to a pose held by a form (a form's own death) may run the joint's whole
+        span either way, the engine holding the sum to the limits."""
         axis_i = ("pitch", "yaw", "roll").index(self.joint_meta[jn]["axis"])
         key = [float(v) for v in key]
         if len(key) == 2:
@@ -935,11 +938,13 @@ class Build:
             raise ValueError("%s %r of %s: a key is (t, v), (t, pitch, yaw, roll) or 7 wide" % (kind, name, self.name))
         for ax, (lo, hi) in self.joint_meta[jn]["limits"].items():
             v = row[1 + ("pitch", "yaw", "roll").index(ax)]
+            if span:
+                lo, hi = lo - hi, hi - lo
             if not lo <= v <= hi:
                 raise ValueError("%s %r of %s asks %s for %s %g, outside its limits %g..%g" % (kind, name, self.name, jn, ax, v, lo, hi))
         return row
 
-    def form(self, name, duration, tracks, glow=None, body=None, releases=None):
+    def form(self, name, duration, tracks, glow=None, body=None, releases=None, span=False):
         """A pose the machine holds while it carries the status of the same name (the
         Polar Bear's seal, 28 October: its guns sink and its ports shut while Sealed). `tracks`
         map a joint to keys as an act's do, from rest at 0 to the held pose at `duration` (a
@@ -951,7 +956,8 @@ class Build:
         sealed Polar Bear hunkers down: Ryan, 29 October). `releases` names the forms this one
         lets go as it is held, the statuses its own ends (the Mole's burrow takes its drill
         back, so Burrowed lets Drill Out go and the drill docks as it digs), so the hangar's
-        toggles turn as the statuses would. Its own acts are act()'s with `form` naming it."""
+        toggles turn as the statuses would. Its own acts are act()'s with `form` naming it. `span` lets a
+        key run a joint's whole span either way (_row), for a form's own death, added to its held pose."""
         out = {"duration": float(duration), "tracks": {}, "glow": []}
         if releases:
             out["releases"] = [str(r) for r in releases]
@@ -970,7 +976,7 @@ class Build:
         for jn, keys in tracks.items():
             if jn not in self.joint_meta:
                 raise ValueError("form %r of %s keys a joint the model has not got: %s" % (name, self.name, jn))
-            rows = [self._row("form", name, jn, key) for key in keys]
+            rows = [self._row("form", name, jn, key, span) for key in keys]
             if rows[-1][0] < float(duration):
                 rows.append([float(duration)] + rows[-1][1:])
             out["tracks"][jn] = rows
@@ -985,7 +991,7 @@ class Build:
         self.forms[name] = out
         return out
 
-    def death(self, duration, tracks=None, body=None, glow=None, ease="fall", hang=None, plant=None):
+    def death(self, duration, tracks=None, body=None, glow=None, ease="fall", hang=None, plant=None, impact=1.0, form=None, buried=False):
         """The pose the machine goes to when it is lost (MechRig.kill), in place of the baseline
         slump every model shares (Ryan, 16 November: "The slump was supposed to be a general
         guideline so that everything got an adequate baseline death animation and pose. There's
@@ -1008,15 +1014,31 @@ class Build:
         from, to) for a stretch of it, a foot that steps planted anew where it comes down; the rig moves
         the body along the floor over them, each leg reaching for its own, a planted hand catching
         without steering it. A pose that ends where it cannot stand goes on falling, tipped over the
-        edge it would go across until it rests (MechRig._topple_death)."""
-        self.form("@death", duration, tracks or {}, glow=glow, body=body)
-        self.death_pose = self.forms.pop("@death")
-        self.death_pose["ease"] = str(ease)
+        edge it would go across until it rests (MechRig._topple_death). `impact` is how hard it hits,
+        its landing's hop and rock times the rig's own (Ryan, 2 December: eleven machines "don't
+        impact enough when they hit the ground"); a flyer's or a hover's way down is timed to land
+        as its pose does (MechView3D.lose). `form`, given, makes it that form's own death, played in
+        place of the machine's when it is lost holding the form, its tracks and body added to the pose
+        the form holds as every death's are to the forms held as it falls (the Macaque's stances: it
+        takes a knee from whichever it stands in, Ryan, 2 December), its `impact` its own. `buried`
+        lays it in the ground, for a form that digs the machine in (the burrowed Mole's; Ryan, 2
+        December: "It needs a burrowed death animation so it doesnt pop out"): no floor holds it and
+        nothing tips it, so its pose and its body's keys alone say where it lies, sinking as they
+        sink, and it meets no floor, so it lands no hop and no rock."""
+        if form is not None and form not in self.forms:
+            raise ValueError("the death of %s is given to a form it has not got: %s" % (self.name, form))
+        self.form("@death", duration, tracks or {}, glow=glow, body=body, span=form is not None)
+        pose = self.forms.pop("@death")
+        if form is None:
+            self.death_pose = pose
+        else:
+            self.form_deaths[form] = pose
+        pose["ease"] = str(ease)
         for jn in hang or []:
             if jn not in self.joint_meta:
                 raise ValueError("the death of %s hangs a joint the model has not got: %s" % (self.name, jn))
         if hang:
-            self.death_pose["hang"] = list(hang)
+            pose["hang"] = list(hang)
         rows = []
         for p in plant or []:
             jn, t0, t1 = (p, 0.0, duration) if isinstance(p, str) else (p[0], float(p[1]), float(p[2]))
@@ -1026,8 +1048,16 @@ class Build:
                 raise ValueError("the death of %s plants %s over %s to %s, outside its %s seconds" % (self.name, jn, t0, t1, duration))
             rows.append([jn, round(t0, 3), round(t1, 3)])
         if rows:
-            self.death_pose["plant"] = rows
-        return self.death_pose
+            pose["plant"] = rows
+        if float(impact) < 0.0:
+            raise ValueError("the death of %s lands with a negative impact: %s" % (self.name, impact))
+        if abs(float(impact) - 1.0) > 1e-6:
+            pose["impact"] = round(float(impact), 3)
+        if buried:
+            if hang or plant:
+                raise ValueError("the death of %s is buried, so nothing of it hangs or plants on a floor" % self.name)
+            pose["buried"] = True
+        return pose
 
     def ajar(self, unless, joints):
         """A pose the machine stands in while the form `unless` is not held (the Polar Bear's vents
@@ -1113,7 +1143,7 @@ class Build:
         return rows
 
     def gait(self, stride=40.0, tracks=None, body=None, body_hold=None, wheels=None, steer=None, aim=None,
-             treads=None, hold=None, glow=None, rock=0.0, ease="smooth", start=None):
+             treads=None, hold=None, glow=None, rock=0.0, ease="smooth", start=None, takeoff=None, landing=None, turn=None):
         """How the machine moves while the map moves it (the joints row, 2 October; MechRig.drive).
         `stride` is the model units one cycle covers. `tracks` maps a joint to cyclic keys
         over a phase of 0 to 1 (the same shapes as an act's keys), or to (keys, phase) with
@@ -1136,9 +1166,26 @@ class Build:
         off at a given moment of that gait's stride (`from`) and plays the stride it changes
         in, keys over its `length` in units, into this gait at `to` (the twenty-second notes:
         a crossfade of the whole machine at once clipped a hoof's step; the twenty-first held
-        it a stride and faded over half a stride more)."""
+        it a stride and faded over half a stride more). `takeoff` and `landing` (Ryan, 3
+        December, of the Macaque's dash: "Make it step into the dash?") are strides of the whole
+        machine played once over a travel, each a dict of "length" (its model units), "tracks"
+        and "body" (keys over 0 to 1 of that travel, the shapes the gait's own take, dense for a
+        foot planted along it) and "glow" ((t, offset) keys over the rest of the gait's glowing
+        parts, as its `k` is): the takeoff from standing over the first of the travel, at rest
+        where it begins, and the landing to stand over the last, at rest where it ends; each
+        takes the place of everything the gait does while it plays (MechRig.TAKEOFF_FADE).
+        `turn` names a gait option (built first) the machine steps round in on the spot, so the
+        gait comes up only as it travels (the twentieth notes: a walker turning on the spot steps
+        round)."""
         out = {"stride": float(stride), "ease": ease, "tracks": {}, "body": [], "wheels": {}, "steer": {}, "aim": {},
                "hold": {}, "treads": {}, "glow": {}, "rock": float(rock)}
+        for name, spec, rest in (("takeoff", takeoff, 0.0), ("landing", landing, 1.0)):
+            if spec is not None:
+                out[name] = self._stride(name, spec, rest, glow)
+        if turn is not None:
+            if turn not in self.gait_options:
+                raise ValueError("the gait of %s turns on the spot by %r, an option not yet built" % (self.name, turn))
+            out["turn"] = str(turn)
         if start is not None:
             out["start"] = {"option": str(start[0]), "below": float(start[1]), "full": float(start[2])}
             if len(start) > 3:
@@ -1177,6 +1224,33 @@ class Build:
             parts = glow.get("parts", [])
             out["glow"] = {"parts": [parts] if isinstance(parts, str) else list(parts), "k": float(glow.get("k", 1.0))}
         self.gait_spec = out
+        return out
+
+    def _stride(self, name, spec, rest, glow):
+        """A takeoff or a landing for the sidecar (gait()), checked: a length of travel, its keys
+        inside the joints' limits, every key at `rest` (0 for a takeoff, 1 for a landing) at rest,
+        where it meets standing (a track that stops short of it is met by the rest there), and every
+        track keyed at the other end, where it meets the gait (MechRig.curve would take it to rest)."""
+        where = "the gait's " + name
+        length = float(spec.get("length", 0.0))
+        if length <= 0.0:
+            raise ValueError("%s of %s: give it a length of travel" % (where, self.name))
+        out = {"length": round(length, 3),
+               "tracks": {jn: {"keys": self._keys(where, keys, jn)} for jn, keys in (spec.get("tracks") or {}).items()},
+               "body": self._keys(where + " body", spec.get("body") or [])}
+        rows = [(jn, r) for jn, tr in out["tracks"].items() for r in tr["keys"]] + [("the body", r) for r in out["body"]]
+        if spec.get("glow"):
+            if not glow:
+                raise ValueError("%s of %s: a light, but the gait lights no parts" % (where, self.name))
+            out["glow"] = [[round(float(t), 4), round(float(v), 3)] for t, v in spec["glow"]]
+            rows += [("its light", r) for r in out["glow"]]
+        for what, r in rows:
+            if abs(r[0] - rest) < 1e-6 and any(abs(v) > 1e-3 for v in r[1:]):
+                raise ValueError("%s of %s: %s is not at rest where it meets standing (%s)" % (where, self.name, what, r))
+        meets = 1.0 - rest
+        for what in {w for w, _r in rows}:
+            if not any(abs(r[0] - meets) < 1e-6 for w, r in rows if w == what):
+                raise ValueError("%s of %s: %s has no key at %g, where it meets the gait" % (where, self.name, what, meets))
         return out
 
     def gait_option(self, name, **kw):
@@ -1235,7 +1309,7 @@ class Build:
             entry["ahead"] = int(ahead)
         self.counts.append(entry)
 
-    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0):
+    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, sink=0.0):
         """The cornering module's numbers for this machine (the joints row, 2 October):
         `slide`, how far the body drifts from its path on a turn and how slowly its heading
         catches up, 0 for a machine that corners on rails; `bank`, how far a flyer or
@@ -1247,21 +1321,32 @@ class Build:
         reference speed: nose down going forward and up going back, a side down going that
         way, and a third number if given the share of that nose-down it sheds in a turn as it banks
         and pulls into the corner (the nineteenth notes). A helicopter banks 0 and rocks 0; the tilt does both. The map's curve (Ryan, 4
-        October; MovePath) reads `accel`, the seconds from rest to full speed; it holds full
-        speed through corners (the third pass). `heft` is the machine's weight in its acts
+        October; MovePath) reads `accel`, the seconds from rest to full speed, and `decel`, from
+        full speed to rest, the accel's where not given (the Macaque's, so its landing, played by its
+        last stretch of travel, takes its time: Ryan, 5 December, "it wasn't the deceleration for the
+        macaque so much as the speed of the landing"); it holds full speed through corners
+        (the third pass). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
         through its turns where it should drift into them, and the hovercraft the same) turns
         the nose into a corner ahead of the path, the tail stepping out, and swings it back
-        as the corner ends, 1 the most; the slide's lag is for what does not oversteer."""
+        as the corner ends, 1 the most; the slide's lag is for what does not oversteer. `sink`
+        lowers a walker's body through a turn, in model units at the turn that earns the whole
+        bank, so its legs have the slack to keep its feet where they stand round a corner (the
+        Polar Bear's, as its come-about crouches: Ryan, 5 December, of its "pivot and cornering
+        slides", "we can try your fixes (1 and 2) and see")."""
         self.tuning = {"slide": float(slide), "bank": float(bank), "strafe": float(strafe)}
         if oversteer:
             self.tuning["oversteer"] = float(oversteer)
+        if sink:
+            self.tuning["sink"] = float(sink)
         if tilt is not None:
             self.tuning["tilt"] = [float(v) for v in tilt[:3]]
         if accel is not None:
             self.tuning["accel"] = float(accel)
+        if decel is not None:
+            self.tuning["decel"] = float(decel)
         if heft is not None:
             self.tuning["heft"] = float(heft)
 
@@ -1339,7 +1424,8 @@ class Build:
         if self.counts:
             out["counts"] = self.counts
         if self.forms:
-            out["forms"] = {n: dict(f, acts=self.form_acts.get(n, [])) if self.form_acts.get(n) else f for n, f in self.forms.items()}
+            out["forms"] = {n: dict(f, **({"acts": self.form_acts[n]} if self.form_acts.get(n) else {}), **({"death": self.form_deaths[n]} if n in self.form_deaths else {}))
+                            for n, f in self.forms.items()}
         if self.death_pose:
             out["death"] = self.death_pose   # its death pose (death()), in place of the baseline slump
         if self.ajar_spec:
@@ -1820,7 +1906,7 @@ def write_muzzles(path):
     out = {"_about": "Where each silhouette class's muzzle flare blooms: [point, size] in the class's own frame under its pin, written by tools/lowforge (models_low.MUZZLES)."}
     for shape, places in models_low.MUZZLES.items():
         out[shape] = [[[round(p[0], 3), round(p[2], 3), round(-p[1], 3)], size] for p, size in places]
-    with open(path, "w") as f:
+    with open(path, "w", newline="\n") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
 
@@ -1853,7 +1939,7 @@ def main():
                 builder = Build("%s_%s" % (shape, maker), tiles)
                 fn(builder, 1.0)
                 _export(os.path.join(a["shapes"], "%s_%s.glb" % (shape, maker)))
-        with open(os.path.join(a["shapes"], "variants.json"), "w") as f:
+        with open(os.path.join(a["shapes"], "variants.json"), "w", newline="\n") as f:
             json.dump(dict({"_about": "Each variant of a silhouette class and the class it is (models_low.VARIANTS), written by tools/lowforge: a hardpoint's `fits` in its model's sidecar may name one for its class."},
                            **{v: c for v, (c, _) in models_low.VARIANTS.items()}), f, indent=1)
             f.write("\n")
@@ -1888,8 +1974,12 @@ def main():
     rig_path = os.path.splitext(out)[0] + ".rig.json"
     if builder.joint_meta or builder.acts or builder.tuning or builder.gait_spec:
         import json
-        with open(rig_path, "w") as f:
-            json.dump(builder.rig(), f, indent=1)
+        # LF on every desk: Python on Windows writes CRLF unless told, and the hangar publishes
+        # this file as it lies on disk, checked against the live copy by hash. Compact, with no
+        # indent: the game reads it as a model is built, and indented, two thirds of it was
+        # whitespace (the Macaque's 2.3 MB, 743 KB without; Ryan, 5 December, of the load times).
+        with open(rig_path, "w", newline="\n") as f:
+            json.dump(builder.rig(), f, separators=(",", ":"))
             f.write("\n")
         print(f"lowforge: {len(builder.joint_meta)} joints, {len(builder.acts)} acts -> {rig_path}")
     elif os.path.exists(rig_path):

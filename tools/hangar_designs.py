@@ -210,7 +210,7 @@ def build(check_only=False):
         os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
         json.dump({"_about": "Every brief in docs/briefs/ as the hangar's sheets and Briefs read it, written by tools/hangar_designs.py: its header, its sections and its blocks, each block's exact source kept for folding a note or a correction back in.",
                    "stamp": stamp(), "docs": docs},
-                  open(os.path.join(ROOT, OUT), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+                  open(os.path.join(ROOT, OUT), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
     return docs, problems
 
 
@@ -346,11 +346,14 @@ def fold(path, dry=False):
             folded.append(n)
         new_text = "\n".join(lines).rstrip("\n") + "\n"
         if not dry and new_text != open(fp, encoding="utf-8").read():
-            open(fp, "w", encoding="utf-8").write(new_text)
+            open(fp, "w", encoding="utf-8", newline="\n").write(new_text)
     return folded, unfolded, ideas
 
 
 def fold_main(path, dry):
+    if not os.path.exists(path):
+        print("nothing to fold: no %s (ArtifactData's list saves no folder for an empty collection)" % path)
+        return
     folded, unfolded, ideas = fold(path, dry)
     what = lambda n: "%s %s (%s%s)" % (n["type"] if not n.get("strike") else "strike", n.get("id"), n.get("doc") or n.get("tab"), ", " + n["section"] if n.get("section") else "")
     print("%s %d:" % ("would fold" if dry else "folded", len(folded)))

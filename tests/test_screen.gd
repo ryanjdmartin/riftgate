@@ -116,24 +116,24 @@ func test_a_tap_reads_a_die_a_double_tap_shows_the_die_and_a_hold_locks_it() -> 
 	assert_false(s.locked[0], "and locks nothing")
 	d.tapped.emit()
 	assert_true(s._pop.is_empty() and not s._details.visible, "a tap on it again closes it")
-	d.double_tapped.emit()
-	assert_false(s.locked[0], "a double-tap locks nothing")
+	d.held.emit()
+	assert_false(s.locked[0], "a hold locks nothing")
 	assert_true(s._codex.visible, "it opens the whole die")
 	assert_eq(s._codex._faces.get_child_count(), s.sk.mechs[0].die.faces.size(), "every entry a row")
 	s._close_codex()
 	s._on_mech_tapped(1)
-	d.held.emit()
-	assert_true(s.locked[0], "a hold locks")
+	d.double_tapped.emit()
+	assert_true(s.locked[0], "a double-tap locks")
 	assert_true(d.locked, "the view shows the lock")
 	assert_eq(s._pop, {"mech": 1}, "and leaves the readout open")
-	d.held.emit()
-	assert_false(s.locked[0], "a hold again unlocks")
+	d.double_tapped.emit()
+	assert_false(s.locked[0], "a double-tap again unlocks")
 	s._close_pop()
 	s._replay_shade.visible = true
 	d.tapped.emit()
 	assert_true(s._pop.is_empty(), "a tap landing late, as the enemy's turn replays, opens nothing")
 	s._replay_shade.visible = false
-	s._on_mech_double_tapped(0)
+	s._on_mech_held(0)
 	d.tapped.emit()
 	assert_true(s._pop.is_empty(), "nor one under a codex opened meanwhile")
 	s._close_codex()
@@ -778,7 +778,9 @@ func test_a_tap_toggles_a_units_readout() -> void:
 	var name := s.sk.mechs[1].unit.display_name.to_upper()
 	assert_true(s._details_entry.text().begins_with(name), "the machine's readout")
 	s._on_mech_held(1)
-	assert_eq(s._pop, {"mech": 1}, "a hold on the same unit leaves it open")
+	assert_true(s._codex.visible, "a hold opens the machine's codex")
+	s._close_codex()
+	s._open_pop({"mech": 1})
 	s._on_die_tapped(0)
 	assert_eq(s._pop, {"die": 0}, "a tap on a die moves it to the die")
 	assert_eq(s._details.fill_alpha, 1.0, "its readout opaque over the log")
@@ -792,9 +794,9 @@ func test_a_tap_toggles_a_units_readout() -> void:
 	press.pressed = true
 	s._gui_input(press)
 	assert_false(s._details.visible, "a tap on nothing closes it")
-	s._on_foe_held(v)
-	assert_true(s._details.visible and s._pop == {"foe": foe}, "a hold opens it too")
-	s._on_mech_double_tapped(0)
+	s._on_foe_tapped(v, 0, 0)
+	assert_true(s._details.visible and s._pop == {"foe": foe}, "a tap opens it again")
+	s._on_mech_held(0)
 	assert_true(s._pop.is_empty() and not s._details.visible, "the codex takes over from it")
 	s._close_codex()
 	s._toggle_all_arrows(true)
@@ -834,7 +836,7 @@ func test_a_units_hold_reads_its_gauges_its_chips_and_a_foes_intent() -> void:
 	s.setup(sk)
 	Effects.grant_buff(m, "overcharged", 2, "buff", sk.round)
 	s._refresh()
-	s._on_mech_held(0)
+	s._open_pop({"mech": 0})
 	assert_true(s._details_entry.visible and not s._details_label.visible, "the readout's lines, no text block")
 	var lines: Array = s._details_entry.lines
 	assert_eq(str(lines[0]["text"]), m.display_name.to_upper(), "its name first")
@@ -857,7 +859,7 @@ func test_a_units_hold_reads_its_gauges_its_chips_and_a_foes_intent() -> void:
 	# A foe: its HP, its attack a rally raised (the foe's gain: up and green), its intent.
 	Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 2, Effects.DECAY_HALF)
 	s._refresh()
-	s._on_foe_held(s._foe_view_for(foe))
+	s._open_pop(s._pop_for(s._foe_view_for(foe)))
 	var said := s._details_entry.text()
 	assert_true(said.begins_with(foe.display_name.to_upper()), "its name first: %s" % said)
 	assert_true(said.contains("HP %d/%d" % [foe.hp, foe.hp_max]), "its HP with its numbers")
@@ -974,10 +976,23 @@ func test_a_split_weapon_reads_its_blow_down_and_its_strikes_up() -> void:
 	s.free()
 
 
+## An active effect as the codex lists it: its name and where it comes from, a line of their own in
+## bold, then what it does a line an effect (Ryan, 4 December: "titles always on their own line").
+func test_an_active_effect_stands_under_its_title() -> void:
+	var lines := CodexBox.effect_lines([{"name": "TEST MODULE", "text": "Hull +8.\nHull Damaged: Gain 2 Shield.", "kind": "module", "note": "MODULE"}])
+	var texts: Array[String] = []
+	for l in lines:
+		texts.append(str(l["text"]))
+	assert_eq(texts, ["ACTIVE EFFECTS", "TEST MODULE (MODULE)", "Hull +8.", "Hull Damaged: Gain 2 Shield."], "the caption, the title, then its lines: %s" % str(texts))
+	assert_true(bool((lines[1]["parts"] as Array)[0].get("bold", false)), "the title in bold")
+	assert_false((lines[2]["parts"] as Array).any(func(p: Dictionary) -> bool: return bool(p.get("bold", false))), "its lines with no head of their own")
+
+
 ## The codex's row for a component (Ryan, 26 October): its name with its tags beside it, then
 ## the hold's lines joined into three, its attributes, its keywords and its own rules, at the
-## component's own numbers whatever moves them in the fight; a line with nothing to say is left
-## out. The plate lays the die out a row a component, one column.
+## component's own numbers whatever moves them in the fight, then its passive and its steps, each
+## under its name; a line with nothing to say is left out. The plate lays the die out a row a
+## component, one column.
 func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	var db := ContentDB.load_default()
 	var gun := Face.attack(3, Face.Reach.INDIRECT, [Face.Keyword.CLEAVE, Face.Keyword.ABLATE, Face.Keyword.RAPID], 3)
@@ -986,12 +1001,13 @@ func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	gun.strikes = 2
 	gun.component = str(db.components.keys()[0])
 	gun.tags.append_array(["beam", "flame"])
-	var lines := EntryReadout.codex_lines(gun, db, ["Test: a passive's line."])
+	var lines := EntryReadout.codex_lines(gun, db, [["TEST", "A passive's line."]])
 	var texts: Array[String] = []
 	for l in lines:
 		texts.append(str(l["text"]))
-	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "Test: a passive's line."],
-		"its name, its attributes, its keywords, its rules: %s" % str(texts))
+	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 ×2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
+		"its name, its attributes, its keywords, then its passive's name on a line of its own over its line (Ryan, 4 December: \"titles always on their own line\"): %s" % str(texts))
+	assert_true(bool((lines[3]["parts"] as Array)[0].get("bold", false)), "the title in bold")
 	assert_eq([str(lines[0]["type"]), str(lines[0]["tags"])], ["Weapon", "Beam, Flame"], "its type, then its tags, beside its name")
 	var types := {}
 	var debuff := Face.attack(0, Face.Reach.INDIRECT, [Face.Keyword.SUPPRESS])
@@ -1164,7 +1180,7 @@ func test_face_descriptions_drop_the_line_word() -> void:
 func test_double_tap_opens_and_closes_the_codex() -> void:
 	var s := _screen()
 	var foe: Foe = s.sk.front[0]
-	s._on_foe_double_tapped(s._foe_view_for(foe))
+	s._on_foe_held(s._foe_view_for(foe))
 	assert_true(s._codex.visible, "codex opens for a foe")
 	assert_eq(s._codex._title.text, foe.display_name, "titled with the foe's name")
 	assert_eq(s._codex._sub.text, "THE MARSH", "the domain's name as the subtitle")
@@ -1177,7 +1193,7 @@ func test_double_tap_opens_and_closes_the_codex() -> void:
 	assert_true(s._codex._panel.custom_minimum_size.x >= 600.0, "codex is wide")
 	s._close_codex()
 	assert_false(s._codex.visible, "codex closes")
-	s._on_mech_double_tapped(2)
+	s._on_mech_held(2)
 	assert_true(s._codex.visible, "codex opens for a mech")
 	var title := str(ContentDB.load_default().chassis.get(s.sk.mechs[2].unit.chassis_id, {}).get("name", ""))
 	assert_true(s._codex._title.text.contains(title), "titled with the chassis name from content")
@@ -1189,6 +1205,10 @@ func test_double_tap_opens_and_closes_the_codex() -> void:
 	assert_true(not passive_name.is_empty() and shown.contains(passive_name), "by its name from content")
 	var first: Dictionary = s._codex._passives.lines[0]
 	assert_eq(first.get("ink", Color.BLACK), Palette.INK, "the chassis's own passive first, in ink (Ryan, 30 October: \"the passive line can go in normal colour\")")
+	assert_eq(str(first.get("text", "")).to_lower(), passive_name, "its name a line of its own (Ryan, 4 December: \"the passive name should be on its own line with the text under it, not beside\")")
+	assert_true(bool((first["parts"] as Array)[0].get("bold", false)), "in bold")
+	var under: Dictionary = s._codex._passives.lines[1]
+	assert_false((under["parts"] as Array).any(func(p: Dictionary) -> bool: return bool(p.get("bold", false))), "the text under it with no head of its own: %s" % str(under.get("text", "")))
 	assert_true(s._codex._faces.visible and s._codex._faces.get_child_count() == s.sk.mechs[2].die.faces.size(), "a row an entry, one column")
 	s._close_codex()
 	s.free()
@@ -1296,20 +1316,261 @@ func test_screen_lays_out_four_columns() -> void:
 	s.free()
 
 
-func test_log_holds_every_line_and_double_tap_opens_it_full() -> void:
+## The log off the field (Ryan, 3 December: "log can move to a button popup"): LOG opens every line
+## of the fight full screen, the open log follows the fight, and a press puts it away.
+func test_the_log_opens_from_its_button_and_holds_every_line() -> void:
 	var s := _screen(5)
-	assert_true(s._log_scroll != null and s._log_scroll.get_child_count() == 1, "the log strip is a scroller around the text")
+	assert_true(s._log_btn != null and s._log_btn.text == "LOG", "a LOG button")
 	for k in range(12):
 		s.sk.log.append("line %d" % k)
 	s._refresh()
-	for k in range(12):
-		assert_true(s._log.text.contains("line %d" % k), "every line is in the strip: %d" % k)
 	assert_false(s._log_full.visible, "full log closed to start")
-	s._toggle_log_full()
-	assert_true(s._log_full.visible, "double-tap opens the full log")
+	s._log_btn.pressed.emit()
+	assert_true(s._log_full.visible, "LOG opens the full log")
 	assert_true(s._log_full_text.text.contains("line 0") and s._log_full_text.text.contains("line 11"), "the full log has the whole fight")
+	s.sk.log.append("line 12")
+	s._refresh()
+	assert_true(s._log_full_text.text.contains("line 12"), "and follows it while open")
 	s._toggle_log_full()
 	assert_false(s._log_full.visible, "and closes it again")
+	s.free()
+
+
+## Synthetic power records, as a fight holds them (Commander.build): content-agnostic.
+static func _powers(list: Array) -> Array:
+	var out: Array = []
+	for p in list:
+		out.append({"id": "p_" + str(p[0]), "name": "Power " + str(out.size()), "effect": str(p[0]), "value": int(p[2]) if p.size() > 2 else 0, "cooldown": int(p[1]), "ready": 0})
+	return out
+
+
+func _power_screen(list: Array) -> SkirmishScreen:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(3)
+	for id in ["badger", "clydesdale", "kite"]:
+		sk.add_mech(db.make_mech(id))
+	var ghouls := Unit.pack(1, "ghouls", Vector2i.ZERO, "marsh", 2, 4, "revenant")
+	sk.add_foes(db.foes_for(ghouls), ghouls)
+	sk.set_powers(_powers(list))
+	var screen := SkirmishScreen.new()
+	screen.setup(sk)
+	return screen
+
+
+## The commander's powers where the log strip stood (Ryan, 3 December: "Go with two slots, they can
+## go where the log is"): a slot each on the row, inside its glass, either side of REROLL and as tall
+## and level (Ryan, 4 December: "They and the log/view/target buttons should be the same height"; "I
+## think reroll should go between the two powers"); a power is aimed by a drag as a die is, what it
+## may land on lit; a power aimed at nothing is used by a tap and read by a double-tap; a used one
+## goes dark for its cooldown; a tap reads any other; UNDO takes it back.
+func test_the_commanders_powers_sit_where_the_log_stood_and_are_aimed_by_a_drag() -> void:
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
+	Settings.display["skirmish_controls"] = "middle"   # the row on its glass: a desk machine may have saved another layout
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	assert_eq(s._power_views.size(), 2, "a slot a power")
+	var glass: Rect2 = s._bg.glass[0]
+	var reroll: Rect2 = s._reroll_btn.get_rect()
+	for k in range(2):
+		var r: Rect2 = s._power_views[k].get_rect()
+		assert_true(glass.encloses(r), "slot %d inside the row's glass" % k)
+		assert_eq([r.position.y, r.size.y], [reroll.position.y, reroll.size.y], "slot %d as tall as REROLL and level with it" % k)
+		assert_true(r.end.y <= s.DIE_Y, "slot %d over the dice" % k)
+	assert_true(s._power_views[0].get_rect().end.x < reroll.position.x and reroll.end.x < s._power_views[1].position.x, "REROLL between them")
+	assert_true(s._power_views[0].usable and s._power_views[1].usable, "both up with a use to make")
+	# A tap reads a power aimed at something.
+	s._on_power_tapped(0)
+	assert_eq(s._pop, {"power": 0}, "a tap opens its readout")
+	var lines: Array = s._details_entry.lines
+	assert_true(lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("readout.cooldown", {"n": 1})), "its cooldown read as a component's")
+	s._on_power_tapped(0)
+	assert_true(s._pop.is_empty(), "a tap again closes it")
+	# A drag: the dice it may land on lit, a drop on one lands it.
+	s._on_power_drag_started(0)
+	assert_eq(s._power_from, 0, "the power in hand")
+	assert_true(s._power_views[0].armed, "its slot lit")
+	for i in range(3):
+		assert_true(s._dice[i].aimed and s._mech_views[i].highlight, "every die a target: %d" % i)
+	assert_eq(s.power_target_at(Vector2(-100, -100)), null, "nothing off the field")
+	s._on_power_drag_ended(s._dice[1].get_global_rect().get_center())
+	assert_eq(s._power_from, -1, "let go")
+	assert_eq(s.sk.mechs[1].held_entry, s.sk.mechs[1].face_index, "dropped on a die: the power lands there")
+	assert_true(s._dice[1].held_over and s._dice[1].locked and not s._dice[1].spent, "the die wears its lock, still in play")
+	assert_false(s._dice[0].aimed, "the lights go with the power")
+	assert_eq(s._power_views[0].dark, 2, "the slot dark for the rest of the round and its cooldown")
+	assert_false(s._power_views[0].usable or s._power_views[0].can_drag, "and takes no drag")
+	# The power aimed at nothing (Ryan, 4 December: "Recalibrate should be a tap, not a drag"): it takes
+	# no drag, a hold reads it, a tap uses it, and a tap on it dark reads it.
+	var had := s.sk.rerolls_left
+	assert_false(s._power_views[1].can_drag, "one aimed at nothing takes no drag")
+	s._power_views[1].held.emit()
+	assert_eq(s.sk.rerolls_left, had, "a hold spends nothing")
+	assert_eq(s._pop.get("power", -1), 1, "it reads the power")
+	s._power_views[1].held.emit()
+	assert_true(s._pop.is_empty(), "and read again closes it")
+	s._on_power_tapped(1)
+	assert_eq(s.sk.rerolls_left, had + 2, "a tap: used")
+	assert_true(s._power_views[1].dark > 0, "dark")
+	s._on_power_tapped(1)
+	assert_eq([s.sk.rerolls_left, s._pop.get("power", -1)], [had + 2, 1], "a tap on it dark reads it, using nothing")
+	s._on_undo()
+	assert_eq(s.sk.rerolls_left, had, "UNDO takes it back")
+	assert_eq(s._power_views[1].dark, 0, "up again")
+	s._on_undo()
+	assert_eq(s.sk.mechs[1].held_entry, -1, "and the lock before it")
+	assert_false(s._dice[1].held_over or s._dice[1].locked, "its lock gone")
+	s.free()
+	Settings.display["skirmish_controls"] = was
+
+
+## What a power asks before it lands: Direct Order the component, the die's whole set shown, only
+## those it may set taking a tap; CANCEL or a tap on the shade puts the power back unused. Retask asks
+## nothing (Ryan, 4 December: it flips to the other kind): dropped on a die it lands at once.
+func test_a_power_that_asks_opens_its_chooser_and_lands_with_the_answer() -> void:
+	var s := _power_screen([["retask", 2], ["call", 3]])
+	var ms: Skirmish.MechState = s.sk.mechs[0]
+	s._on_power_drag_started(1)
+	s._on_power_drag_ended(s._dice[0].get_global_rect().get_center())
+	assert_true(s._chooser.visible, "Direct Order asks first")
+	assert_eq(s._chooser_for, {"slot": 1, "mech": 0}, "for the die it was dropped on")
+	var grid: GridContainer = s._chooser_box.get_child(0)
+	assert_eq(grid.get_child_count(), ms.die.faces.size(), "the whole die shown")
+	var pool := s.sk.power_choices(1, 0)
+	var at := -1
+	for k in range(grid.get_child_count()):
+		var d: DieFaceView = grid.get_child(k)
+		assert_eq(d.can_tap, pool.has(k), "only a component it may set takes a tap: %d" % k)
+		if d.can_tap and at < 0:
+			at = k
+	assert_false(pool.has(ms.face_index), "never the one showing")
+	s.close_chooser()
+	assert_false(s._chooser.visible, "CANCEL puts it away")
+	assert_eq(s.sk.power_dark_rounds(1), 0, "the power unused")
+	if at >= 0:
+		s._on_power_drag_started(1)
+		s._on_power_drag_ended(s._dice[0].get_global_rect().get_center())
+		s.choose_power(at)
+		assert_false(s._chooser.visible, "an answer closes it")
+		assert_eq(ms.face_index, at, "and the die shows the component chosen")
+		assert_true(s.sk.power_dark_rounds(1) > 0, "the power used")
+	var who := -1
+	for i in range(1, 3):
+		if s.sk.power_aims(0, i):
+			who = i
+			break
+	assert_true(who >= 0, "a die with a component of the other kind to turn to")
+	var was := s.sk.mechs[who].face().is_weapon()
+	s._on_power_drag_started(0)
+	s._on_power_drag_ended(s._dice[who].get_global_rect().get_center())
+	assert_false(s._chooser.visible, "Retask asks nothing")
+	assert_true(s.sk.power_dark_rounds(0) > 0, "it lands at once")
+	assert_ne(s.sk.mechs[who].face().is_weapon(), was, "the die turned to the other kind")
+	s.free()
+
+
+## A die a commander locks in says so: it wears its lock used or not, a second and heavier set of
+## brackets and LOCKED IN, its readout naming the component it keeps; no hold unlocks it and REROLL
+## passes it by; the next round opens on that component with the screen's own lock on it.
+func test_a_die_locked_in_says_so() -> void:
+	var s := _power_screen([["hold", 1]])
+	var ms0: Skirmish.MechState = s.sk.mechs[0]
+	var at := ms0.face_index
+	assert_true(s.use_power(0, 0), "locked in")
+	assert_true(s._dice[0].held_over and s._dice[0].locked and not s._dice[0].spent, "the die wears its lock, still in play")
+	assert_false(s._reroll_indices().has(0), "REROLL passes it by")
+	s._toggle_lock(0)
+	assert_eq(s._pop, {"die": 0}, "a hold reads it")
+	assert_true(s._dice[0].locked and not s.locked[0], "and leaves the commander's lock as it stands")
+	assert_true(s._details_entry.lines.any(func(l) -> bool: return str(l.get("text", "")) == Templates.say("state.held", {"piece": s.sk.entry_name(ms0, at)})), "its readout names what it keeps")
+	s._close_pop()
+	s._end_turn_now()
+	assert_eq(ms0.face_index, at, "the next round opens on the entry it was locked into")
+	assert_true(s.locked[0] and not s._reroll_indices().has(0), "the screen's own lock on it, kept from the reroll until unlocked")
+	s.free()
+
+
+## A power aimed at a Sprite lights the Sprites it may land on and lands on the one it is dropped on;
+## one over the whole team lands on any Frame it is dropped on; a Decoy dropped on its Sprite waits,
+## its aim pinned there and the Frames it may turn the Sprite on lit, a tap on one landing it and a
+## tap on nothing putting it back.
+func test_powers_aimed_at_a_sprite_the_team_and_a_decoys_frame() -> void:
+	var s := _power_screen([["expose", 2, 2], ["team_cooling", 3, 2], ["lure", 2]])
+	var foe: Foe = null
+	for f in s.sk.field_foes():
+		if s.sk.power_aims_foe(2, f):
+			foe = f
+			break
+	assert_true(foe != null, "a Sprite a Decoy may turn")
+	var fv := s._foe_view_for(foe)
+	var at := fv.get_global_transform() * fv.drawing_rect().get_center()
+	s._on_power_drag_started(0)
+	assert_true(fv.highlight, "the Sprites it may land on lit")
+	assert_false(s._dice[0].aimed or s._mech_views[0].highlight, "no Frame lit for it")
+	assert_eq(s.power_target_at(at), foe, "over the Sprite: its target")
+	assert_eq(s.power_target_at(s._dice[0].get_global_rect().get_center()), null, "a die is not")
+	s._on_power_drag_ended(at)
+	assert_eq(Effects.stacks_of(foe, "exposure"), 2, "dropped on the Sprite: painted")
+	s._on_power_drag_started(1)
+	for i in range(3):
+		assert_true(s._dice[i].aimed and s._mech_views[i].highlight, "every Frame lit for the team's power: %d" % i)
+	assert_eq(s.power_target_at(s._mech_views[2].get_global_rect().get_center()), 2, "any Frame takes its drop")
+	s._on_power_drag_ended(s._mech_views[2].get_global_rect().get_center())
+	for m in s.sk.mechs:
+		assert_eq(Effects.stacks_of(m.unit, "coolant"), 2, "every Frame gains its Coolant: %s" % m.unit.display_name)
+	var to: Array = s.sk.lure_frames(2, foe)
+	s._on_power_drag_started(2)
+	s._on_power_drag_ended(at)
+	assert_eq(s._power_wait, {"slot": 2, "foe": foe}, "dropped on the Sprite: it waits on its Frame")
+	assert_true(s._power_views[2].armed and s.sk.power_dark_rounds(2) == 0, "its slot lit, the power unused yet")
+	for i in range(3):
+		assert_eq(s._mech_views[i].highlight, to.has(i), "the Frames it may turn the Sprite on lit: %d" % i)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	s._gui_input(press)
+	assert_true(s._power_wait.is_empty() and s.sk.power_dark_rounds(2) == 0, "a tap on nothing puts it back unused")
+	s._on_power_drag_started(2)
+	s._on_power_drag_ended(at)
+	var off := -1
+	for i in range(3):
+		if not to.has(i):
+			off = i
+	if off >= 0:
+		s._on_mech_tapped(off)
+		assert_false(s._power_wait.is_empty(), "a tap on a Frame it may not turn the Sprite on reads it, the Decoy still waiting")
+		s._close_pop()
+	s._on_mech_tapped(int(to[0]))
+	assert_true(s._power_wait.is_empty(), "a tap on a lit Frame lands it")
+	assert_eq(foe.target, s.sk.mechs[int(to[0])], "the Sprite turned on it")
+	assert_true(s.sk.power_dark_rounds(2) > 0, "the power used")
+	s.free()
+
+
+## A power over the whole field (Feint) lights every Sprite it may be dropped on and lands on the one
+## it is dropped on: the field is drawn with the ranks traded, each Sprite's view in the slot it now
+## stands in, and END TURN draws them back where they stood before the Sprites' turn plays.
+func test_a_feint_draws_the_ranks_traded_and_back() -> void:
+	var s := _power_screen([["rank_flip", 3]])
+	var foe: Foe = null
+	for f in s.sk.field_foes():
+		if not f.is_massive() and s.sk.twin_of(f) == null:
+			foe = f
+			break
+	assert_true(foe != null, "a Sprite alone in its slot")
+	var rank := foe.rank
+	var col := foe.column
+	var fv := s._foe_view_for(foe)
+	var at := fv.get_global_transform() * fv.drawing_rect().get_center()
+	s._on_power_drag_started(0)
+	for f in s.sk.field_foes():
+		assert_true(s._foe_view_for(f).highlight, "every Sprite lit: %s" % f.display_name)
+	assert_false(s._dice[0].aimed or s._mech_views[0].highlight, "no Frame lit for it")
+	assert_eq(s.power_target_at(at), foe, "over a Sprite: its target")
+	s._on_power_drag_ended(at)
+	assert_eq(foe.rank, 1 - rank, "dropped on a Sprite: the ranks trade")
+	assert_true(s._foe_view_for(foe) == s._slot_views[1 - rank][col], "its view drawn in the slot it now stands in")
+	s._end_turn_now()
+	assert_true(s.sk.flipped_columns.is_empty() and foe.rank == rank, "END TURN: the ranks trade back")
+	assert_true(s._foe_view_for(foe) == s._slot_views[rank][col], "drawn where it stood")
 	s.free()
 
 
@@ -1350,7 +1611,7 @@ func test_a_suppressed_foe_shows_its_chip_in_place_of_its_intent() -> void:
 	assert_eq(v.intent_kind, "", "its intent clears")
 	assert_eq(str(v.statuses[0][0]), "suppress", "the Suppressed chip leads the row in its place")
 	assert_eq(s._arrows.arrows.size(), 1, "only the other foe's arrow stays")
-	s._on_foe_held(v)
+	s._open_pop(s._pop_for(v))
 	var text := s._details_entry.text()
 	assert_false(text.contains("INTENT") or text.contains("Target:"), "the hold lists no intent and names no target: %s" % text)
 	assert_true(text.contains("Suppressed"), "its Suppressed chip says what it does this round")
@@ -1389,13 +1650,13 @@ func test_a_cleanse_runs_its_line_to_its_pick_and_a_freed_pick_keeps_its_intent(
 	var to_pick := func() -> bool: return s._arrows.arrows.any(func(x: Array) -> bool: return x[0] == line[0] and x[1] == line[1] and x.size() <= 3)
 	assert_true(to_pick.call(), "a line from the cleanser's feet to the top of its pick, drawn as an intent's")
 	assert_eq(s._arrows.arrows.size(), 2, "with the pick's own line to the machine")
-	s._on_foe_held(hv)
+	s._open_pop(s._pop_for(hv))
 	assert_true(s._details_entry.text().contains("Target: Ghoul"), "its hold names its pick: %s" % s._details_entry.text())
 	s._use_die(0, a)
 	assert_true(a.is_suppressed() and a.freed, "stunned, and freed: the cleanse comes first")
 	assert_eq(av.intent_kind, "attack", "so its intent stays")
 	assert_true(to_pick.call() and s._arrows.arrows.size() == 2, "and both lines stay")
-	s._on_foe_held(av)
+	s._open_pop(s._pop_for(av))
 	assert_true(s._details_entry.text().contains("INTENT"), "its hold keeps its intent: %s" % s._details_entry.text())
 	s.free()
 
@@ -1768,7 +2029,7 @@ func test_a_foe_that_comes_back_wears_its_return_in_place_of_the_skull() -> void
 ## it's labelled as an Ability, so it doesn't get purged"; "Can use this for player units as well,
 ## like the armadillo's form"): each its glyph in an edged hexagon, ahead of the statuses, its hold
 ## line naming it an Ability; a Purge takes the buffs and leaves them.
-## A buff a passive banks with a cap (the Wild Boar's Juggernaut, one at most) is a buff and wears
+## A buff a passive banks with a cap (one at most here) is a buff and wears
 ## its chip; only a capped store shows as a bar in its place (the Honey Badger's Ore). Synthetic
 ## passive.
 func test_a_capped_buff_wears_its_chip_and_only_a_store_is_a_bar() -> void:
@@ -2039,19 +2300,131 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_host() -> void:
 	s.free()
 
 
-func test_the_eye_and_reroll_keep_off_the_grounds() -> void:
+## The powers' row (Ryan, 4 December: "I think reroll should go between the two powers, first of all,
+## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL in the middle
+## POWER_GAP from each, all three level and as tall; the intent eye floating at the right between
+## the fields ("we want the hover version for sure, not the inline eye"; "floating it in the same-ish
+## spot regardless of the rest of the controls. So in between the fields, I guess"), just over the
+## machines' row, on a pane of glass of its own, over the intent lines and under the aim. LOG stands
+## in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch is gone
+## ("the control layout can be in settings").
+func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_between_the_fields() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
-	Settings.display["skirmish_controls"] = "middle"   # the controls between the sides: a desk machine may have saved them at the bottom
-	var s := _screen()
-	assert_true(s._eye.position.y >= s.LOG_Y - 10.0, "the eye sits in the black under the foes' ground")
-	assert_true(s._switch.position.x + s._switch.size.x <= s._eye.position.x and s._switch.position.y == s._eye.position.y, "the controls' switch beside it")
-	assert_true(s._log_scroll.position.x + s._log_scroll.size.x <= s._switch.position.x, "the log strip stops short of them")
-	var glass: Rect2 = s._bg.glass[0]
-	assert_true(glass.encloses(s._eye.get_rect()) and glass.encloses(s._switch.get_rect()), "both inside the log's glass (Ryan, 29 October: they did not fit it)")
-	var seam := s.REROLL_Y + SkirmishScreen.REROLL_SIZE.y + SkirmishScreen.REROLL_GAP
-	assert_true(seam <= s.MECH_Y, "Reroll clear of the machines' row")
-	assert_true(s.DIE_Y >= s.LOG_Y + s._log_h, "the dice sit under the log")
+	for controls in Settings.SKIRMISH_CONTROLS:
+		Settings.display["skirmish_controls"] = controls
+		var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+		var left: Rect2 = s._power_views[0].get_rect()
+		var right: Rect2 = s._power_views[1].get_rect()
+		var reroll: Rect2 = s._reroll_btn.get_rect()
+		var eye_r: Rect2 = s._eye.get_rect()
+		for r in [left, right, reroll]:
+			assert_eq([r.position.y, r.size.y], [s.ROW_Y, SkirmishScreen.EYE], "%s: on the row, as tall as the eye is wide" % controls)
+		assert_eq([left.position.x, left.size.x, right.size.x, right.end.x], [12.0, SkirmishScreen.POWER_W, SkirmishScreen.POWER_W, s.W - 12.0], "%s: a slot at each end" % controls)
+		assert_eq([reroll.position.x - left.end.x, right.position.x - reroll.end.x], [SkirmishScreen.POWER_GAP, SkirmishScreen.POWER_GAP], "%s: REROLL between them" % controls)
+		assert_eq(reroll.get_center().x, s.W * 0.5, "%s: in the middle" % controls)
+		assert_eq(eye_r.end.x, s.W - 12.0, "%s: the eye at the right" % controls)
+		assert_eq(s._bg.glass.back(), eye_r, "%s: the eye on a pane of glass of its own" % controls)
+		assert_true(s._eye.get_index() > s._chips.get_index() and s._chips.get_index() > s._aim.get_index() and s._aim.get_index() > s._arrows.get_index(), "%s: over the intent lines and the foes' chips, which draw over the aim" % controls)
+		assert_eq(eye_r.end.y + SkirmishScreen.EYE_OVER_MECHS, s.MECH_Y, "%s: just over the machines' row" % controls)
+		var over: float = s._bg.glass[0].end.y if controls == "middle" else s.FRONT_Y + s.slot_size.y
+		assert_true(eye_r.position.y >= over, "%s: under %s" % [controls, "the console" if controls == "middle" else "a second row of the foes' chips"])
+		if controls == "middle":
+			var glass: Rect2 = s._bg.glass[0]
+			assert_eq(s._bg.glass.size(), 2, "%s: the console's pane and the eye's" % controls)
+			assert_true(glass.encloses(left) and glass.encloses(right) and glass.encloses(reroll), "%s: the row on the console's glass" % controls)
+			assert_true(glass.end.y >= s.DIE_Y + SkirmishScreen.DIE_SIZE, "%s: one pane running on under the dice, no floor in the gap (\"keep the mask in the gap between\"; \"that faint divider line between dice and buttons can go\")" % controls)
+			assert_true(glass.end.y <= s.MECH_Y and s._foes_ground().end.y <= s.ROW_Y, "%s: between the foes' ground and the machines" % controls)
+		else:
+			assert_eq(s._bg.glass.size(), 1, "%s: the eye's pane alone" % controls)
+		var log_r: Rect2 = s._log_btn.get_rect()
+		assert_true(log_r.end.y <= s.BACK_Y and log_r.end.x <= s.W - 96.0, "%s: LOG in the header, left of MENU" % controls)
+		assert_false("_switch" in s, "%s: no quick switch" % controls)
+		s.free()
+	Settings.display["skirmish_controls"] = was
+
+
+## REROLL's word stands whole in the middle of the button, clear of its glyph at the left and its
+## count at the right, a grant's longer count ("×1+1") included.
+func test_reroll_keeps_its_word_clear_of_its_glyph_and_its_count() -> void:
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	var b: HudButton = s._reroll_btn
+	var tw := Hud.display_bold().get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.font_size).x
+	var glyph_end := b.size.y * 0.5 + minf(b.size.x, b.size.y) * 0.21   # Glyphs.draw at the left, min(w, h) x 0.42 across
+	for count in ["×2", "×3+2"]:
+		var count_x := b.size.x - 16.0 - Hud.mono().get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, b.badge_size).x
+		assert_true(b.size.x * 0.5 - tw * 0.5 >= glyph_end + 4.0, "the word clear of the glyph")
+		assert_true(b.size.x * 0.5 + tw * 0.5 <= count_x - 4.0, "and of the count %s" % count)
 	s.free()
+
+
+## The header holds the round as a tag and the fight's clock, and nothing more of the fight (Ryan, 4
+## December: "A lot of that stuff is flavour, and useless. Lets just go ROUND 1 . timer and scrap the
+## terrain and "assign.""): no ground's name, no phase's word, the music ticker in the room they left.
+func test_the_header_holds_the_round_and_the_clock_alone() -> void:
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	assert_eq(s._header.text, Templates.say("hud.round", {"n": s.sk.round}), "the round in the tag")
+	assert_eq(s._clock_label.text, "00:00", "the fight's clock beside it, from nothing")
+	s._clock_sec = 75
+	assert_eq(s._clock_text(), "01:15", "in minutes and seconds")
+	var ground := ContentDB.load_default().term_name(s.sk.ground).to_upper()
+	for l in s.find_children("*", "Label", true, false) + s.find_children("*", "HudButton", true, false):
+		var t := str(l.get("text"))
+		if l.get_global_rect().end.y <= s.BACK_Y:
+			assert_false(t.contains(ground) or t.contains("ASSIGN") or t.contains("PHASE"), "no ground and no phase in the header (%s)" % t)
+	var tag: Rect2 = s._header.get_rect()
+	assert_true(Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, s._header.font_size).x <= tag.size.x - 2.0 * s._header.slant_px, "the tag holds a round of two figures")
+	assert_true(s._clock_label.get_rect().position.x >= tag.end.x and s._clock_label.get_rect().end.x <= s._log_btn.position.x, "the clock between the tag and LOG")
+	s.free()
+
+
+## Every power in content fits its name to a slot at an end of the row: on one line, or two at a
+## space, never past its room (PowerSlotView.name_fit).
+func test_every_powers_name_fits_its_slot() -> void:
+	var s := _power_screen([["hold", 1], ["rerolls", 2, 2]])
+	var db := ContentDB.load_default()
+	var font := Hud.display_bold()
+	for p in Commander.build(Commander.ids(db), db):
+		var pv := PowerSlotView.new()
+		pv.size = s.power_slot_rect(0).size
+		pv.show_power(p, 0, true)
+		var fit := PowerSlotView.name_fit(str(p["name"]).to_upper(), font, pv.name_room())
+		for line in fit[0]:
+			assert_true(font.get_string_size(str(line), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fit[1])).x <= pv.name_room(), "%s fits its slot" % p["name"])
+		pv.free()
+	s.free()
+
+
+## The powers' row stands a gap over the die faces on any glass, with the controls in the middle or at
+## the bottom (Ryan, 4 December: "I would maybe use some of the space to create a bit of a gap between
+## the new buttons and the die faces"). In the middle the console keeps its size on a taller glass,
+## and the room the glass adds between the front rank and the machines goes ROOM_OVER_CONSOLE over it
+## and the rest under it ("Don't give ALL of the new space to the field on a larger screen ... Some
+## can go between the die row and the machines").
+func test_the_powers_row_stands_a_gap_over_the_dice_on_any_glass() -> void:
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
+	for mode in ["middle", "bottom"]:
+		Settings.display["skirmish_controls"] = mode
+		var s := _screen()
+		var row: Rect2 = s._reroll_btn.get_rect()
+		assert_eq(s.DIE_Y - row.end.y, SkirmishScreen.POWERS_DICE_GAP, "%s: the gap from the row's REROLL to the die faces" % mode)
+		assert_eq(s.DIE_Y - s.power_slot_rect(0).end.y, SkirmishScreen.POWERS_DICE_GAP, "%s: and from the powers' slots" % mode)
+		s.H = 1488.0   # the 1080 phone, a glass with room to spare (the 16:9 floor gives some of its gaps)
+		s._lay_rows()
+		var dice_at := s.DIE_Y
+		var console := s.DIE_Y + SkirmishScreen.DIE_SIZE - s.ROW_Y
+		var over := s.ROW_Y - (s.FRONT_Y + s.slot_size.y)
+		var under := s.MECH_Y - (s.DIE_Y + SkirmishScreen.DIE_SIZE)
+		s.H = 1488.0 * 1.25   # a taller phone's glass
+		s._lay_rows()
+		assert_true(s.DIE_Y > dice_at, "%s: the dice move down a taller glass" % mode)
+		assert_eq(s.DIE_Y - (s.ROW_Y + SkirmishScreen.EYE), SkirmishScreen.POWERS_DICE_GAP, "%s: the same gap there" % mode)
+		if mode == "middle":
+			assert_true(is_equal_approx(s.DIE_Y + SkirmishScreen.DIE_SIZE - s.ROW_Y, console), "the console keeps its size")
+			var grew_over := s.ROW_Y - (s.FRONT_Y + s.slot_size.y) - over
+			var grew_under := s.MECH_Y - (s.DIE_Y + SkirmishScreen.DIE_SIZE) - under
+			assert_true(grew_over > 0.0 and grew_under > 0.0, "the room the glass adds goes over the console and under it")
+			assert_true(is_equal_approx(grew_over / (grew_over + grew_under), SkirmishScreen.ROOM_OVER_CONSOLE), "the field over it taking its share, the rest between the dice and the machines")
+		s.free()
 	Settings.display["skirmish_controls"] = was
 
 
@@ -2364,8 +2737,8 @@ func test_a_swap_waits_on_its_first_target_for_a_tap_on_the_second() -> void:
 	assert_false(t._pending.is_empty(), "and the Swap still waits")
 	t._on_die_tapped(0)
 	assert_true(t._pop.is_empty(), "a tap again closes it")
-	t._dice[0].held.emit()
-	assert_eq(t._pop, {"die": 0}, "a hold opens it too: a die being spent has nothing to lock")
+	t._dice[0].double_tapped.emit()
+	assert_eq(t._pop, {"die": 0}, "a double-tap opens it too: a die being spent has nothing to lock")
 	assert_false(t.locked[0], "and locks nothing")
 	var nothing := InputEventMouseButton.new()
 	nothing.button_index = MOUSE_BUTTON_LEFT
@@ -2720,7 +3093,7 @@ func test_a_specials_intent_chip_heads_its_readout() -> void:
 	s.setup(sk)
 	var chip := s._intent_chip(foe)
 	assert_eq([str(chip[0]), str(chip[1])], [Glyphs.intent_for("defend"), "3"], "the defend mark and its value, as under the foe")
-	s._on_foe_held(s._foe_view_for(foe))
+	s._open_pop(s._pop_for(s._foe_view_for(foe)))
 	assert_true(s._details_entry.text().contains("WITHDRAW"), "the move named under it")
 	s.free()
 
@@ -3448,7 +3821,7 @@ func test_a_spends_needles_and_a_chains_ping_land_after_its_strikes_and_fire_no_
 	var beats := SkirmishScreen._beats(blows)
 	assert_eq(beats.size(), 5, "every beat a blow landed on, and one past the last: %s" % str(beats))
 	if beats.size() == 5:
-		assert_true(is_equal_approx(beats[2], 2.0 * SkirmishScreen.STRIKE_GAP), "the first needle a strike's gap past the last strike: %s" % str(beats))
+		assert_true(is_equal_approx(beats[2] - beats[1], SkirmishScreen.NEEDLE_AFTER), "the first needle its own beat past the last strike: %s" % str(beats))
 		assert_true(is_equal_approx(beats[3] - beats[2], SkirmishScreen.NEEDLE_GAP), "the second quick on its heels: %s" % str(beats))
 	var chip := func() -> String:
 		var rows: Array = s._foe_rows(foe).filter(func(r) -> bool: return str(r[0]) == Terms.glyph("sonic_needle"))
@@ -3481,27 +3854,74 @@ func test_a_spends_needles_and_a_chains_ping_land_after_its_strikes_and_fire_no_
 	s2.free()
 
 
-## The offhand's rider is a chip on the entry it rides, on the face's rail, never in the passive
-## box beside it, and the machine wears no chip for it (Ryan, 22 November: "it's ability does not
-## need to appear as a chip on the unit. The ability should appear as a chip on its die faces").
-func test_an_offhand_rides_its_entry_as_a_rail_chip_and_wears_none_on_its_machine() -> void:
-	var d := DieFaceView.new()
-	d.face = Face.attack(4)
-	d.offhand = "offhand_rifle"
-	assert_true(d.rail_tags().has("offhand"), "its rider is a chip on the entry's rail")
-	assert_false(d.passive_marks().any(func(m) -> bool: return str(m[0]) == "star"), "and nothing in the passive box")
-	assert_eq(DieFaceView.chip_glyph("offhand"), "star", "on its term's star")
-	d.free()
-	var db := ContentDB.load_default()
+## The offhand's form shows on the weapons it rides, never on its machine (Ryan, 22 November: "it's
+## ability does not need to appear as a chip on the unit. The ability should appear as a chip on
+## its die faces"; 2 December: "The weapons should still show the offhand effect on them, since the
+## passive is worded as 'weapons gain.' It was just the actual Offhand keyword that was
+## redundant"): a star on a weapon's rail and the held die's line naming the form, on weapons
+## alone; no term names the offhand, and a tap on a form's name opens its line. On a synthetic passive.
+func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_taps_open_its_line() -> void:
+	var forms := [
+		{"trigger": "static", "effect": "offhand", "id": "glimmer_rifle", "slot": "rifle", "name": "Glimmer Rifle", "description": "To the right for 2.",
+			"riders": [{"trigger": "static", "effect": "side_strike", "value": 2}]},
+		{"trigger": "static", "effect": "offhand", "id": "glimmer_sword", "slot": "sword", "name": "Glimmer Sword", "description": "Again for half.",
+			"riders": [{"trigger": "static", "effect": "strike_again", "value": 50}]},
+		{"trigger": "static", "effect": "offhand", "id": "glimmer_kite", "slot": "shield", "name": "Glimmer Kite", "description": "Armoured 2.",
+			"riders": [{"trigger": "static", "effect": "self_status", "status": "braced", "value": 2}]}]
+	var passive := {"id": "test_offhand", "name": "Test Offhand", "effects": forms,
+		"description": "{self} carries 3 offhand armaments, the Glimmer Rifle, Glimmer Sword, and Glimmer Kite."}
+	var debuff := Face.attack(0, Face.Reach.DIRECT, [Face.Keyword.BRITTLE])
+	debuff.brittle = 1
+	var u := Unit.mech(0, "Test", Vector2i.ZERO)
+	u.hull = 100
+	u.hull_max = 100
+	u.die = Die.of([Face.attack(4), debuff])
+	u.grant_passive(passive)
 	var sk := Skirmish.new(1)
-	var u := db.make_mech(db.chassis.keys()[0])
-	Effects.stack(u, Effects.STATUS["offhand"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
 	sk.add_mech(u)
 	sk.add_foes([Foe.make("revenant", 30, 0)])
+	sk.begin()
+	assert_eq(Effects.held_form(u), "Glimmer Rifle", "the fight opens on its first form")
 	var s := SkirmishScreen.new()
 	s.setup(sk)
-	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains(str(Effects.status_name("offhand")))), "the machine wears no chip for its offhand")
+	assert_false(s._mech_rows(0).any(func(r) -> bool: return str(r[2]).contains("Glimmer")), "the machine wears no chip for its offhand")
 	s.free()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var gun: Face = u.die.faces[0]
+	assert_eq(SkirmishScreen._offhand_of(ms, gun), ["Glimmer Rifle", "To the right for 2."], "a weapon shows the form riding it, its name and its line")
+	assert_true(SkirmishScreen._offhand_of(ms, debuff).is_empty(), "a debuff carries none: weapons alone")
+	var d := DieFaceView.new()
+	d.offhand = "Glimmer Rifle"
+	d.face = gun
+	assert_true(d.rail_tags().has("offhand"), "the weapon wears the form's star on its rail")
+	assert_eq(DieFaceView.chip_glyph("offhand"), "star", "the star, with no term behind it")
+	d.face = debuff
+	assert_false(d.rail_tags().has("offhand"), "and a debuff wears none")
+	d.free()
+	assert_eq(str(EntryReadout.offhand_line("Glimmer Rifle", "To the right for 2.")["text"]), "Glimmer Rifle: To the right for 2.", "the held die's line names the form and says its line")
+	# A form's name is a term of its own wherever text names it, its tip the form's line: what the
+	# weapon it rides gains. The forms come from content, so the passive rides a test chassis.
+	var db := ContentDB.load_default()
+	assert_false(db.vocabulary.has("offhand"), "no term stands for the offhand")
+	var c: Dictionary = (db.chassis[db.chassis.keys()[0]] as Dictionary).duplicate(true)
+	c["id"] = "test_offhand_frame"
+	c["passive"] = passive
+	c.erase("branches")
+	db.chassis["test_offhand_frame"] = c
+	Terms.reset()
+	var named := {}
+	for seg in Terms.split(str(passive["description"])):
+		for id in seg["terms"]:
+			if str(id).begins_with(Terms.FORM):
+				named[str(seg["text"])] = str(id)
+	for form in forms:
+		assert_true(named.has(str(form["name"])), "the text names %s as a term" % form["name"])
+		var e := Terms.entry(str(named.get(str(form["name"]), "")), db)
+		assert_eq(str(e["name"]), str(form["name"]), "its tip is headed by its name")
+		assert_eq(str(e["codex"]), str(form["description"]), "and says its line: %s" % form["name"])
+	db.chassis.erase("test_offhand_frame")
+	Terms.reset()
+	assert_true(Terms.split("Glimmer Rifle")[0]["terms"].is_empty(), "a form no dealt chassis carries is no term")
 
 
 ## Nor in the round preview: the die dragged over a foe turns the offhand to its next form, and the
@@ -3676,7 +4096,8 @@ func test_the_intent_lines_draw_under_the_dice() -> void:
 		assert_true(d.get_index() > at, "every die over them")
 	for v in s._mech_views:
 		assert_true(v.get_index() > at, "every machine over them")
-	assert_true(s._log_scroll.get_index() > at, "the log over them")
+	for pv in s._power_views:
+		assert_true(pv.get_index() > at, "the powers' slots over them")
 	assert_true(s._reroll_btn.get_index() > at and s._reboot_btn.get_index() > at, "and the dice's controls")
 	assert_true(s._chips.get_index() > at and s._aim.get_index() > at, "the foes' chips and the aim over them")
 	s.free()
