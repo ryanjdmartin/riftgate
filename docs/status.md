@@ -52,7 +52,7 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
   (blocked here; read the godot-website repository's article sources on GitHub). The next check
   is due 5 December; date this line again after each.
-- Tests: 1693 tests, 416,998 checks, green on 4.8-beta4 (5 December, the chip marks' second round). Read the checks' count, never the exit code alone (the runner fails a run
+- Tests: 1693 tests, 417,003 checks, green on 4.8-beta4 (6 December, the chip marks passed). Read the checks' count, never the exit code alone (the runner fails a run
   whose tests never ran); the one SCRIPT ERROR in every log is the runner's own test, raised on
   purpose. About four minutes in a cloud session (at times past 400 seconds) and ten and a half on
   the desk, under a 1200-second watchdog; words after `--` run only the files whose names hold one.
@@ -195,7 +195,7 @@ play line in the to-do's Ryan list.
   rasterised smooth at its size and tinted (`Glyphs.draw`), on Ryan's "let's go with your
   recommendation, custom svg"; the die's grammar and the HUD buttons stay lines (`Glyphs.draw_lines`). His notes of the same day
   are in: solid kept, the bare skull Death's and its riders' skulls marked, the carried statuses marked as Pinned is, twenty-odd marks
-  redrawn over ten rounds, and SMOOTH on COLOURS (`Hud.smooth_2d`) to show the window's 2D under MSAA 4x. Overheated is one chip with the burn it
+  redrawn over ten rounds and passed (6 December), and SMOOTH on COLOURS (`Hud.smooth_2d`) to show the window's 2D under MSAA 4x. Overheated is one chip with the burn it
   forecasts (4 December): its count as the turn ends, coming where the round raises it. The battle
   screen audit (1 December; retired to git on 2
   December with its work done, `git show 78a42b5:docs/battle_screen_audit.md`, its leftovers one
