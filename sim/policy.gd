@@ -106,7 +106,7 @@ var forced_holds: int = 0        # damaging dice held because spending them woul
 var reboots: int = 0             # turns given to a reboot
 var _owed: Array[int] = []        # machines that owe a reboot as their second spend this turn (_reboot_first)
 var forgone: float = 0.0         # the damage those dice would have dealt, at their mean
-var spends: Dictionary = {}      # component id, or "empty", "destroyed", "disabled" -> times spent
+var spends: Dictionary = {}      # component id, or "empty", "disabled" -> times spent
 var stalled: bool = false
 var stalemate: bool = false      # ten rounds running with no foe's HP, no machine's hull or shield changed (the long wall brief, section 5); counted apart from a stall, the cap staying MAX_ROUNDS
 var _still := 0
@@ -3610,5 +3610,5 @@ func _tally(f: Face, charged: bool = false) -> void:
 		return
 	var key := f.component + (" (charged)" if charged else "")   # a muster's spend apart (the Swallowtail's rows, 3 November)
 	if f.kind == Face.Kind.BLANK:
-		key = "disabled" if f.disabled else ("empty" if f.empty else "destroyed")
+		key = "disabled" if f.disabled else "empty"
 	spends[key] = int(spends.get(key, 0)) + 1

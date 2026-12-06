@@ -166,6 +166,24 @@ static func fxaa() -> bool:
 	return aa_mode() == "fxaa"
 
 
+## The 2D's smoothing, a debug build's trial (Settings.SMOOTH_2D): "off", every line, box and
+## polygon the screens draw hard-edged as built, or "msaa4", MSAA 4x on the window's 2D, which
+## smooths their edges (the chip marks, text and textures are smooth either way). Read from
+## RIFTGATE_SMOOTH_2D, else the COLOURS page's pick.
+static func smooth_2d() -> String:
+	return Settings.look("RIFTGATE_SMOOTH_2D", "smooth_2d", Settings.SMOOTH_2D)
+
+
+## Put the 2D's smoothing on `vp` as smooth_2d says, the window when none is named (and nothing
+## while there is no window, a headless runner's start).
+static func apply_smooth_2d(vp: Viewport = null) -> void:
+	if vp == null:
+		var tree := Engine.get_main_loop() as SceneTree
+		vp = tree.root if tree != null else null
+	if vp != null:
+		vp.msaa_2d = Viewport.MSAA_4X if smooth_2d() == "msaa4" else Viewport.MSAA_DISABLED
+
+
 ## Device pixels per design pixel a 3D render uses: the window's stretch, so the map and the
 ## machines render at the glass's density and the stretch lands one to one (the fine map,
 ## always: Ryan, 30 October, "set fine map on as the default and remove the option"). From
@@ -273,7 +291,7 @@ static func box(ci: CanvasItem, rect: Rect2, c: float, fill: Color, border: Colo
 ## looks more engage-ey, like crossed swords or a target or something. The info panel should
 ## indicate that icon with the number"; then "The swords need to be centered in their chip. Put the
 ## number in the center of the chip too"; "the number needs to be in the middle of those swords"): a
-## square tile of the engage red (Palette.engage) on a dark rim, the crossed swords cut out of it in
+## square tile of the engage red (Palette.ENGAGE) on a dark rim, the crossed swords cut out of it in
 ## the dark about its middle, and the fight's place in the queue over their crossing, its ink centred
 ## there (DIGIT_CAP), in the ink on a dark outline, `side` across, centred on `at` (or with its left
 ## edge there, `from_left`). Returns the tile's rect. Hot, for the phone.
@@ -286,7 +304,7 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 	var cut_px := side * 0.2
 	var mid := rect.get_center()
 	ci.draw_colored_polygon(cut(rect.grow(2.5), cut_px + 1.5), Color(Palette.BG, 0.95))
-	ci.draw_colored_polygon(cut(rect, cut_px), Palette.engage())
+	ci.draw_colored_polygon(cut(rect, cut_px), Palette.ENGAGE)
 	Glyphs.draw(ci, "engage", mid, side * 0.76, Palette.BG, maxf(2.0, side * 0.09))
 	var font := display_bold()
 	var t := str(n)

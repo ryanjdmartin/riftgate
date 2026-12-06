@@ -31,12 +31,6 @@ func _at_battle(r: QuickRun, n: int) -> void:
 	r.state = QuickRun.HANGAR
 
 
-func _destroy(u: Unit, idx: int) -> void:
-	var d := Face.blank()
-	d.component = u.die.faces[idx].component
-	u.die.faces[idx] = d
-
-
 ## The commander's powers the harness picked (the bible's section 8) come to every fight of the
 ## run, each fight opening with every one up, and the run keeps them through a save; a run built
 ## bare (the runner's) brings none.
@@ -279,10 +273,7 @@ func test_the_boss_falling_mends_the_squad_and_owes_the_rewards() -> void:
 	var b: Unit = r.units[1]
 	var ma: QuickRun.Machine = r.machine(a.id)
 	var mb: QuickRun.Machine = r.machine(b.id)
-	var fixed_a: int = r.db.chassis[ma.chassis].get("fixed", []).size()
 	assert_true(ma.loadout.size() >= 1 and mb.loadout.size() >= 1, "both carry a hardpoint piece")
-	var gone := str(ma.loadout[0])
-	_destroy(a, fixed_a)
 	b.hull = 0
 	var fights := r.encounters.size()
 	for i in range(fights):
@@ -291,9 +282,8 @@ func test_the_boss_falling_mends_the_squad_and_owes_the_rewards() -> void:
 	assert_true(r.units.is_empty(), "the battle's machines are let go: the next is made whole")
 	var stock_a: Array = r.db.chassis[ma.chassis].get("loadout", [])
 	var stock_b: Array = r.db.chassis[mb.chassis].get("loadout", [])
-	assert_eq(ma.loadout.size(), stock_a.size() - 1, "a destroyed piece is gone")
-	assert_eq(ma.loadout.count(gone), stock_a.count(gone) - 1, "the destroyed one")
-	assert_eq(mb.loadout, stock_b, "a wreck loses only what was destroyed, here nothing")
+	assert_eq(ma.loadout, stock_a, "a standing machine keeps its kit")
+	assert_eq(mb.loadout, stock_b, "and so does a wreck")
 	assert_eq(r.squad.size(), 3, "the wreck stays in the squad, mended (no shop)")
 	var kinds: Array = r.rewards.map(func(x) -> String: return x["kind"])
 	assert_eq(kinds.count("loot"), fights - 1, "a loot pick for every fight before the boss")

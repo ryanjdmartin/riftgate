@@ -231,7 +231,7 @@ func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, l
 	if p is Dictionary:
 		u.passive = p
 		u.grant_passive(p, "chassis")
-	# Fitted components bring their own passives; a destroyed one keeps its bonuses only.
+	# Fitted components bring their own passives.
 	for cid in c.get("fixed", []) + fitted:
 		var cp = components.get(cid, {}).get("passive", null)
 		if cp is Dictionary:
@@ -424,12 +424,11 @@ func fit_tier(u: Unit) -> void:
 
 ## A machine's picks laid on it: each step's effects one passive sourced "branch", tied to the
 ## piece it tweaks, read through the pipeline like a module's (never written to a stat or a
-## component), so a destroyed piece takes its tweaks with it. Illegal picks lay nothing.
+## component). Illegal picks lay nothing.
 func fit_branches(u: Unit, picks: Array) -> void:
 	for s in branch_steps(u.chassis_id, picks):
-		# The piece the step rides: the one every effect names, so a destroyed piece takes its
-		# tweaks with it; a step on the passive, or on more than one piece, rides the passive, each
-		# effect still scoped to its own piece (a destroyed piece's entry is blank, and takes none).
+		# The piece the step rides: the one every effect names; a step on the passive, or on more
+		# than one piece, rides the passive, each effect still scoped to its own piece.
 		var on := {}
 		for eff in s["effects"]:
 			if eff is Dictionary:
@@ -2549,7 +2548,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: stack_step is the stacks of per_stack's status a step takes: 1 or more, beside per_stack" % where)
 		# An effect that fires once a round (the Skua's stack of Ricochet for damaging a foe, Ryan,
 		# 11 November: "once per turn"): a gate on what an event fires (Effects.fire), which the
-		# pipeline's effects (static, on_attack, on_injury) never pass through.
+		# pipeline's effects (static, on_attack) never pass through.
 		# Or a static grant held once a round (20 November: the Honey Badger's Claw Instant the first
 		# time each turn, the Prairie Dog's first weapon strike on a Brittle foe Rapid), spent as its
 		# spend is made (Effects.mark_once).
@@ -2558,8 +2557,8 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		# Or the Clydesdale's Workhorse II (Ryan, 2 December: "The first non-Rapid, non-Instant
 		# component used each round"), a static swap_and_act taken at that use's end.
 		var once_spend := str(eff.get("once", "")) == "spend" and trig == "on_attack" and ["hit_heat", "lay_status"].has(effect)
-		if eff.has("once") and not once_spend and (str(eff["once"]) != "round" or ["on_attack", "on_injury"].has(trig) or (trig == "static" and not ["grant_keyword", "swap_and_act"].has(effect))):
-			errs.append("%s: once is \"round\", on an effect an event fires or a static grant_keyword or swap_and_act (never on_attack or on_injury), or \"spend\" on an on_attack hit_heat or lay_status" % where)
+		if eff.has("once") and not once_spend and (str(eff["once"]) != "round" or trig == "on_attack" or (trig == "static" and not ["grant_keyword", "swap_and_act"].has(effect))):
+			errs.append("%s: once is \"round\", on an effect an event fires or a static grant_keyword or swap_and_act (never on_attack), or \"spend\" on an on_attack hit_heat or lay_status" % where)
 		# The Cottonmouth's drum (19 October): every weapon and debuff fired as one shot of a flat number,
 		# a reach and a heat; never keyed on reach, which reads the rewrite.
 		if effect == "rewrite_weapon":
@@ -3669,7 +3668,7 @@ func _validate_foes(errs: Array[String]) -> void:
 		if f.has("tier") and (int(f["tier"]) < 1 or int(f["tier"]) > 3):
 			errs.append("%s: tier must be 1 to 3" % where)
 		if f.has("injures"):
-			errs.append("%s: 'injures' is gone; a move that destroys a component carries the destroy keyword" % where)
+			errs.append("%s: 'injures' is gone; no move destroys a component" % where)
 		if f.has("stun_resist"):
 			errs.append("%s: no foe resists a suppress by nature (10 October); drop stun_resist" % where)
 		# The rings are gone and the hunt is a composition's (Ryan, 8 November: "The composition

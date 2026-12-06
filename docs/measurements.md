@@ -13792,6 +13792,217 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
   0 lines differ (the runner prints no screen text; the log's hex word is the one line it could
   have moved, and the report does not quote the log).
 
+## 4 December: the chip roles' sets and Death, their colours by simulation
+
+The field tether's method (30 November, above: the Machado simulations at severity 1, protan,
+deutan and tritan, in linear RGB; WCAG luminance contrast and CIELAB distance), each colour on the
+chip's plate `#070907` (Palette.BG, the box's fill) and against the other roles a chip can stand
+beside, heat's `#ff4000` among them. The worst simulation is named. Cited by ColourTuner.ROLE_PRESETS
+and Palette.ROLE_DEATH.
+
+- A's debuff against the intent's violet `#c8a4ff`, the rider inside the plate Ryan found too close:
+  the magenta `#ff40e0` 10 at worst (deutan; protan 24, normal sight 55); the rose `#ff40a0` 28
+  at worst (protan; deutan 41, normal 58). The rose on the plate 4.6:1 at worst (protan), the
+  magenta 5.3.
+- A grey beside A's rose: the intent `#b0b0b0` against `#ff40a0` 8 at worst (deutan), one of the
+  confusions, so D's debuff is the violet `#e040ff`: against that grey 55 at worst (tritan; deutan
+  60), on the plate 5.4:1 at worst (protan). C's grey debuff `#7a7a7a` against the intent 26 at
+  worst (tritan), on the plate 4.7:1 (protan).
+- The closest pair in each set, Death aside: A and C the ability's cyan `#5cd8ff` and the intent's
+  violet, 8 at worst (deutan; normal 56); B the ability's `#b0b0b0` and the intent, 12 (tritan),
+  its debuff and ability 21 (deutan, and 21 to normal sight); D the buff and the ability, 16
+  (tritan; normal 100), its ability and grey intent 27 (protan).
+- Death: its own pure red `#ff0000` on the plate 3.1:1 at worst (protan), heat's `#ff4000` 3.9:1;
+  the two apart 4 at worst (deutan; protan 8, normal 11), so under RED the skull and the Overheated
+  chip part by their glyphs more than their reds. Death against A's rose 45 at worst (tritan),
+  heat against it 27 (tritan).
+
+## 4 December: the role colours as landed (E), by simulation
+
+The same method as the entry above, each colour on the plate `#070907` (Palette.BG), the panel
+`#0c100c` and the raised panel `#121812`, and against every colour a chip, a die's mark or a term
+can stand beside. Ryan's set of 4 December from D: the intent brightened toward white, the Ability
+a darker grey or blue-grey, the magenta between A's and D's, a more saturated buff. Cited by
+Palette's ROLE_ colours, ColourTuner.ROLE_PRESETS and the bible's semantic colours row.
+
+- E, the game's: the buff `#30ff50` 13.9:1 on the plate at worst (deutan), 12.6 on the raised
+  panel; the debuff `#f040d0` 4.8:1 (protan), 4.4 raised; the Ability `#586880` 3.5:1 (deutan),
+  3.1 raised, the lowest of the set and now on die marks as small as the Macaque's offhand star;
+  the intent `#e8e8e8` 16.3:1 (protan); Death `#ff0000` 3.1:1 (protan), 2.8 raised.
+- E's closest pairs at worst: the buff and GAIN's `#5cff6a` 3 (tritan), one green for good, each
+  number with its arrow; Death and heat's `#ff4000` 4 (deutan), apart by their glyphs; the intent
+  and ink `#f2f4ee` 4 (tritan); the intent and the hull's `#d8d2c4` 9 (tritan); the debuff and the
+  shield's `#2f63d8` 12 (protan); the Ability and the shield 18 (tritan); the buff and heat 24
+  (deutan); the debuff and the Ability 24 (deutan).
+- F, E with the Ability a grey `#646464`: 3.4:1 on the plate (protan), 3.0 raised; the Ability
+  and the shield 30 apart (tritan).
+- A lighter Ability for a failing read: `#6a7a94` about 4.5:1 on the plate at worst.
+- Death's SOLID tile `#e00000` under the plate's black: the glyph and the border on it 2.6:1 at
+  worst (protan; normal sight 4.0); the tile against the edged `#ff0000` 2 (tritan), against heat 13
+  (deutan).
+- Against the HUD's presets and the violet, at worst over protan and deutan, the simulations
+  Ryan's sight falls in: the buff and the green HUD `#60ffb0` 39 (deutan), the buff and the amber
+  `#fff21a` 9 (protan; deutan 26); the debuff and the blue HUD `#5cd8ff` 16 (deutan), the debuff
+  and the enemy's violet `#c8a4ff` 15 (deutan; protan 23); the intent and SELECT's white 8 in
+  every simulation.
+
+## 4 December: the intent a little darker and the Ability a little lighter, by simulation
+
+The same method, on Ryan's "go a little darker on Intent. aand a little lighter on Ability. Make
+Ability edged not solid": each moved about six in CIELAB lightness, its hue and chroma kept. Cited by
+Palette's ROLE_INTENT and ROLE_ABILITY and ColourTuner.ROLE_PRESETS.
+
+- The intent `#e8e8e8` (L* 92) to `#d8d8d8` (L* 86): 14.0:1 on the plate at worst (protan), 12.6
+  raised; against the hull's `#d8d2c4` 8 at worst over protan and deutan (tritan 5), ink 10
+  (deutan), SELECT's white 14 (protan). Darker steps `#d4d4d4` to `#cccccc` stand the same 8 from
+  the hull, which parts from a neutral grey by its warmth alone.
+- The Ability `#586880` (L* 44) to `#6b7b93` (L* 51), an edge and a glyph on the chip's dark plate
+  now: 4.6:1 on the plate at worst (deutan), 4.1 raised, 4.4 on the panel; against the shield's
+  `#2f63d8` 18 at worst (tritan; protan and deutan 49), the debuff 19 (deutan), the enemy's violet
+  30 (tritan), the blue HUD 33 (deutan), the intent 37 (tritan).
+- F's grey Ability at the same lightness, `#797979`: 4.6:1 on the plate at worst (protan), 4.1 raised.
+
+## 4 December: D's cyan for the Ability and the intent's lines, by simulation
+
+The Machado simulations (severity 1, protan, deutan and tritan, in linear RGB; WCAG luminance
+contrast and CIELAB distance, the worst case), for Ryan's next pick, D's ability cyan `#5cd8ff` for
+the game's set ("I actually like the ability color from D for this set"), and the trial of the
+intent in it with its lines ("I wonder about just making the intent the same colour"). The lines'
+grounds are the field tether's entry's (30 November). Cited by the bible's colour row and section 12.
+
+- On the chip's black 11.3:1 at worst (deutan), 10.2 on a raised panel, where `#6b7b93` stands 4.6.
+- It is the HUD's BLUE preset to the digit (0 apart). Against the default mint HUD `#60ffb0` 58 and
+  55 apart (protan, deutan) and 14 (tritan); against the amber 59 at worst.
+- Against E's roles: the buff 18 (tritan; 106 and 93 protan and deutan), the debuff 16 (deutan; 43
+  protan), the intent's near-white 24 (protan), Death and heat 84 and 85; the shield 41 (tritan),
+  the hull 31, the ink 29, the White Rhino's cyan `#78f4ff` 9 (tritan; 16 protan and deutan).
+- The intent lines on the field, each dash on its dark edge (the background at 0.8 over the
+  ground): the cyan 8.2:1 at worst (the Waste), today's violet `#c8a4ff` 7.1, the near-white 10.2.
+  Bare, every one fails on the Waste's sand (1.3, 1.1 and 1.6:1, deutan), as every light colour does.
+- The cyan against today's violet lines: 55 apart to normal vision, 21 protan and 8.3 deutan, the
+  light blue the colour row says the violet reads as under red-green vision.
+- A third HUD preset clear of every meaning and the other two, searched over hues at 7:1 or more on
+  the black: no blue stays clear of the cyan; the best is a warm sand, `#d99477` to `#d9a877`, 19 to
+  20 apart from the nearest (the mint HUD, the gain green, the hull). The presets as they stand sit
+  near meanings already: the mint 4.3 from the gain green, the amber 9.0 from the buff, the BLUE 8.3
+  from the violet.
+
+## 4 December: the presets near meanings, and the hull for the foes' HP
+
+The same simulations, for Ryan's question on the BLUE preset ("isn't the buff green already close
+to the green HUD?") and the foes' HP bars in the hull's colour ("the HUD should not change the enemy
+HP bars. Those should be Hull colour"). Cited by the bible's colour row and section 12.
+
+- The buff `#30ff50` against the mint HUD `#60ffb0`: 46 apart to normal vision, 48 protan, 39
+  deutan, 5.2 tritan, at all but the same lightness (1.06:1). The gain green `#5cff6a`: 34, 36, 31
+  and 4.3, at 1.03:1. Each preset's nearest meaning at worst: the mint the gain green (4.3, tritan),
+  the amber the buff (9.0, protan), the BLUE the Ability's candidate cyan (0) and then the violet
+  (8.3, deutan).
+- The hull `#d8d2c4` on the gauge's dark ground: 13.1:1 at worst (protan), where the mint it
+  replaces on a foe's gauge stands 14.7 (deutan). Its nearest meanings: the intent's near-white
+  `#d8d8d8` 5.0 (tritan; 7.9 to normal vision), the Giant Sloth's lights 11.2, the violet 15.
+- Under the intent's trial in the cyan, with the BLUE HUD, the intent lines and the aim's tether
+  are one colour (0 apart).
+
+## 5 December: the intent's five colours
+
+The same simulations, for Ryan's five colours for a foe's intent, its plate, its words and its lines
+alike ("Intent chips and lines need to be the same colour, regardless of what we do"; "Pure white /
+Slightly off white / A lighter cyan/blue / The old violet / Just for fun, death red"): each on the
+plate's black `#070907`, and as a line, its dashes on their dark edge (the background at 0.8 over
+the Meadow, the Waste, the Marsh, the Peak, the floor and the glass). Bare on the Waste's sand every
+one fails (1.0 to 2.2:1), as every light colour does; the edge carries them. Cited by the bible's
+colour row.
+
+- WHITE `#ffffff`: 20.0:1 on the black (protan), a line 14.5:1 at worst (the Waste, deutan). The
+  selection's and the target's white to the digit (0 apart); the ink 4.2 (tritan), the Giant
+  Sloth's lights 8.5 (tritan), the near-white 13.7.
+- OFF-WHITE `#d8d8d8`, the game's: 14.0:1 (protan), a line 10.2:1 (the Waste, deutan). The hull,
+  a foe's HP since 4 December, 5.0 (tritan); the ink 9.5, the lights 11.2.
+- CYAN `#95dde6`: 12.6:1 (deutan), a line 9.1:1 (the Waste, deutan). The White Rhino's beam 7.4
+  (protan), the near-white 8.2 (protan), the BLUE HUD 13.2 (tritan), the ink 14.8. Picked by a
+  search over HSV hues 185 to 240, lighter than the BLUE HUD's cyan, reading as cyan or blue (a
+  CIELAB hue of 200 to 290) and 7:1 or more on a panel's black, for the best worst case against
+  every meaning and HUD preset: the light blues are boxed in by the BLUE HUD `#5cd8ff`, the beam
+  `#78f4ff` and the violet (a light blue under red-green vision), and a bluer pick (`#99e0ff`,
+  `#8ce2ff`) stands 6.4 at worst, from the beam or the BLUE HUD.
+- VIOLET `#c8a4ff`, the enemy's: 9.6:1 (protan), a line 7.1:1 (the Waste, deutan). The BLUE HUD
+  8.3 (deutan), the debuff 14.6 (deutan), the hull 15.0. An acting foe's glow and its target's
+  marks to the digit (0 apart).
+- RED `#ff0000`, Death's: 3.1:1 on the black (protan), a line 2.3:1 at worst (the Waste, protan);
+  heat's red-orange 3.9 apart (deutan). The skull's and harm's red (`LOSS`) to the digit (0 apart),
+  and the weakest of the five for a protan, on both grounds.
+
+## 5 December: the intent's three, the violet and the magenta redder, heat's orange
+
+The same simulations and grounds, for Ryan's three of the five ("Not the cyan or the off-white.
+White and Violet are ok. The violet could be a touch redder to separate it from blue HUD. Can we
+try adding a touch more red to the magenta? ... I think it's worth trying setting intent to the
+current heat red, and bringing heat red into orange"), each against the colours it would share a
+screen with once laid. Cited by the bible's colour row.
+
+- WHITE `#ffffff`, the game's: 20.0:1 on the plate's black (protan), a line 14.5:1 at worst (the
+  Waste, deutan); the ink 4.2 (tritan), the Giant Sloth's lights 8.5 (tritan), the White Rhino's
+  beam 12.5 (protan). The selection's and the target's white to the digit.
+- VIOLET `#d090ff`, laid on the enemy's violet too: 8.4:1 (protan), a line 6.2:1 (the Waste,
+  protan); the BLUE HUD 14.0 (deutan), where today's `#c8a4ff` stands 8.3, the debuff 17.8
+  (protan), the hull 22.9 (tritan). Redder in hue and lower in green: red alone at today's green
+  draws it nearer that HUD under deuteranopia (`#d5a4ff` 5.3, `#dba4ff` 3.9, `#e1a4ff` 2.5), since
+  the redness he would see is the part a red-green deficiency takes away, while a lower green
+  darkens it and parts it by lightness. `#d098ff` (11.0) and `#d494ff` (11.5) were the nearer
+  steps; `#d088ff` (16.9) the next darker one, 7.9:1 on the black.
+- RED `#ff4000`, heat's red today, heat moved to `#ff6000`: 3.9:1 on the black (protan), a line
+  2.9:1 at worst (the Waste, protan), the weakest of the three for a protan though above Death's
+  red on both (3.1, 2.3); Death's red 3.9 (deutan), heat's orange 4.6 (deutan). Heat's orange
+  `#ff6000`: 4.9:1 on the black (protan); the buff's green `#30ff50` 21.9 (deutan), where heat's
+  red stands 24.2, the nearer to green his reason of 30 October for reddening heat speaks to
+  ("Lighter, less red oranges sometimes look green to me").
+- The debuff `#ff40c0` for `#f040d0`: 4.9:1 on the black (protan); the Ability's blue-grey 14.5
+  (deutan), the enemy's violet 20.6 (protan; the redder violet 17.8), the BLUE HUD 21.0 (deutan),
+  the shield 22.2 (protan), where `#f040d0` stood 11.9 from the shield and 14.6 from the violet.
+  The next steps redder (`#ff40b0`, `#ff40a0`) near the orange under tritanopia (18.3, 15.1).
+- The map's engage marks keep `#ff4000` under any of the three, their own colour (`Palette.ENGAGE`)
+  since heat's went on trial; heat is never drawn on the map.
+
+## 5 December: Ryan's red pair, and his read of the redder violet
+
+The same simulations and grounds, for the RED swatch at his pair ("Lets try intent FF2000, Heat
+FF5000"). Cited by the bible's colour row.
+
+- The intent `#ff2000`: 3.3:1 on the plate's black (protan), a line 2.5:1 at worst (the Waste,
+  protan), between Death's red (3.1, 2.3) and heat's red (3.9, 2.9). Death's red `#ff0000` 1.1
+  (deutan; 2.4 protan, 3.4 normal), at a lightness ratio of 1.03 to 1.07: the same colour to a
+  red-green eye, so the skull's chip and the intent's plate on one Sprite part by shape alone.
+  Death's solid fill `#e00000` 6.3 (tritan), heat's `#ff5000` 4.8 (deutan; 9.3 protan).
+- Heat `#ff5000`: 4.3:1 on the black (protan); the intent 4.8 (deutan), Death's red 6.0 (deutan),
+  the buff's green `#30ff50` 23.1 (deutan), between heat's red (24.2) and the orange `#ff6000`
+  (21.9) that his reason of 30 October for reddening heat speaks to.
+- His read of the page (5 December: "your change to violet d090ff made it harder to tell it apart
+  from the previous version, not easier, so maybe I was wrong"): the redder violet `#d090ff` read
+  nearer the BLUE HUD than `#c8a4ff`, where the simulation above counted it further (14.0 against
+  8.3, deutan). Under the deutan and protan simulations the three share one hue (CIELAB 279 to 281
+  degrees) and part by lightness and chroma alone, `#d090ff` the further on both (deutan: L 70.6
+  and chroma 44.5, `#c8a4ff` 73.8 and 39.7, the HUD 78.6 and 33.0). His read went the other way,
+  so a distance the simulation finds among these blues and violets is a direction to show him,
+  not a prediction of what he will see.
+
+## 5 December: the map's deep violet as the intent, and RED 60
+
+The same simulations and grounds. Cited by the bible's colour row.
+
+- The map's deep violet `#6a30c0` as the intent ("I'd like to see that darker one from the
+  skirmish, actually, as our intent here"): 2.7:1 on the plate's black (normal vision the worst), a
+  line 2.0:1 on its dark edge at worst (the Waste), the weakest of every intent tried; bare on the
+  grounds 1.0 (the Marsh) to 2.7. The shield's blue 7.5 (deutan), the Ability's blue-grey 25.5.
+- RED 60, the intent `#ff2000` with heat `#ff6000`: heat 7.4 from the intent (deutan), against 4.8
+  at `#ff5000`; 4.9:1 on the black (protan), 21.9 from the buff's green (deutan).
+
+## 5 December: the brighter violet and the debuff pairs: not measured
+
+Ryan: "Don't bother measuring the contrast numbers, I think your methodology is wrong." The bright
+violet `#7f3ae6` (the map's deep `#6a30c0` scaled by 1.2) and the DEBUFF row's pairs (the debuff
+`#ff2000` with heat `#ff6000`, and the other way round) go to his eye on the phone alone, and the
+numbers above stand only as what that method gave, his doubt on it open.
 ## 3 December: MSAA 4X on the Pixel, a battle and a skirmish, by the phone logger
 
 The to-do's MSAA measure, played by Ryan on the Pixel 9 (Android 17) on the debug build of 2

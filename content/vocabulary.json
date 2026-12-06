@@ -493,11 +493,9 @@
    "category": "keyword",
    "name": "Destroy",
    "codex": "After Hit: If Hull damage was dealt, destroy the component the target's die shows.",
-   "status": "implemented",
-   "glossary": false,
+   "status": "planned",
    "design": {
-    "holes": "No foe carries it (Ryan, 15 November: \"This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). Its carrier is the foes' pass's, and the fight bot prices no entry's loss until one does.",
-    "glossary": "Out of the keywords list until a Sprite carries it (none does; a boss-level rider, Ryan, 15 November). Its tip stays on its name."
+    "holes": "Out of the engine since 4 December (Ryan: \"cut destroy from the code and send to planned\"), no foe having carried it; a Boss's ability may yet destroy a component (\"There's a potential for a Boss ability to destroy a component, but that's not finalized\"). Earlier, 15 November: \"This can be a boss-level rider, that destroys the visible face if it damages hull at all. Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"."
    }
   },
   {
@@ -1160,11 +1158,9 @@
    "category": "status",
    "name": "Destroyed component",
    "codex": "The destroyed component comes up blank for the rest of the battle.\nStat bonuses from the component still apply.\nOther effects of the component do not.",
-   "status": "implemented",
-   "glossary": false,
+   "status": "planned",
    "design": {
-    "holes": "No foe carries Destroy yet, so nothing is destroyed in play (Ryan, 15 November: \"Only promoted form or superboss-level so we're not tuning the economy around it. No longer a general rule\"). The campaign's hangar screen is not built.",
-    "glossary": "Out of the keywords list until a Sprite carries Destroy, the one thing that destroys a component. Its tip stays on its name."
+    "holes": "Planned with Destroy, the one thing that destroyed a component, out of the engine since 4 December (Ryan: \"cut destroy from the code and send to planned\")."
    }
   },
   {
@@ -1890,9 +1886,9 @@
    "category": "trigger",
    "name": "On injury",
    "codex": "Passive trigger.\nFires when a hit would destroy a component (a Sprite's Destroy, once any Hull damage is dealt).\nEffects: no_destroy (the component holds instead of being destroyed).",
-   "status": "implemented",
+   "status": "planned",
    "design": {
-    "holes": ""
+    "holes": "Planned with Destroy, out of the engine since 4 December (Ryan: \"cut destroy from the code and send to planned\"); the Reinforced Skeleton's trigger, planned with it (\"Same with skeleton, no destroy isnt a good passive anymore\")."
    }
   },
   {

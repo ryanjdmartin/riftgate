@@ -33,7 +33,8 @@ proposed in chat first. The long form of this file is `git show cc446826:docs/br
   Burn as Ablate (a point a stack off the shield and then the hull on a machine, never heat);
   Flak and Crushed as Brittle; Breach as "ignores armour", written on a piece of a higher
   tier or behind a gate; Disable as Jam; Pinned Flak and Pinned Burning as Pinned and Seared;
-  souls as Essence; the injury rule as a boss's Destroy rider. Splash, Silence, Overshield,
+  souls as Essence; the injury rule as nothing (nothing destroys a component: Destroy, the boss's
+  rider that followed it, is planned since 4 December). Splash, Silence, Overshield,
   Retaliate, Rallied and Sweep are cut, and Swap, Web and Spillover are each a rule on its one
   piece. Regenerating is a point a stack, a stack fading each turn; Primed lends Ablate 1;
   Phased is out of reach of both sides for a round and still acting, our granters each behind

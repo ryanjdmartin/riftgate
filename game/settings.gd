@@ -9,7 +9,7 @@ const PATH := "user://settings.cfg"
 
 ## HUD colour choices, in the order a picker shows them.
 # Chrome only: the semantic colours in Palette never change with this, and no choice wears
-# one (the enemy's violet, heat's red-orange, harm's red). A static var so a debug build's
+# one (the enemy's violet, heat's orange, harm's red). A static var so a debug build's
 # colour tuner can set them.
 static var HUD_OPTIONS := {
 	"green": Color("60ffb0"),   # minty since 30 October, so it parts from the amber for red-green vision (15 apart in the worst simulation where #33ff55 stood 2.4; Ryan: "Move to the minty, yes")
@@ -36,6 +36,8 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
+	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid, inside a black border (UnitView.death_fill_look)
+	"smooth_2d": "off",   # SMOOTH_2D: a debug build's trial of the 2D's smoothing (Hud.smooth_2d)
 }
 const DISPLAY_RANGES := {
 	"brightness": Vector2(0.5, 1.5), "pace": Vector2(0.5, 2.0), "enemy_pace": Vector2(0.5, 3.75),
@@ -59,6 +61,19 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
+## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
+## pure red. Still not sure on filled or not, but it filled, it wants a border, I guess in black. If
+## filled it also probably wants to be a little darker, even"): edged as every coming chip, or a solid
+## tile of Palette.ROLE_DEATH_SOLID inside a black border (UnitView.death_fill_look);
+## RIFTGATE_DEATH_FILL=<one> forces one for a run.
+const DEATH_FILLS := ["edged", "solid"]
+const DEATH_FILL_LABELS := {"edged": "EDGED", "solid": "SOLID"}
+## A debug build's trial of the 2D's smoothing (Ryan, 5 December, of the chip marks: "What would the
+## smoothing look like elsewhere? I think I'd need to see it"): the screens' lines and edges drawn
+## hard, as built, or MSAA 4x on the window's 2D (Hud.smooth_2d); RIFTGATE_SMOOTH_2D=<one> forces
+## one for a run.
+const SMOOTH_2D := ["off", "msaa4"]
+const SMOOTH_2D_LABELS := {"off": "HARD", "msaa4": "MSAA 4X"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}
 ## Five dials left this page on 23 November with their questions, each as built (Ryan: "We can
 ## lock in the rank and file setting as 4, heat as built, top basic as built, and overheat at x1.
@@ -169,6 +184,7 @@ static func apply() -> void:
 	if HUD_OPTIONS.has(forced):
 		hud = forced
 	Palette.HUD = HUD_OPTIONS.get(hud, HUD_OPTIONS[DEFAULT_HUD])
+	Hud.apply_smooth_2d()
 
 
 static func set_hud(id: String) -> void:
@@ -192,6 +208,8 @@ static func set_display(key: String, value: Variant) -> void:
 	cf.load(PATH)
 	cf.set_value("display", key, value)
 	cf.save(PATH)
+	if key == "smooth_2d":
+		Hud.apply_smooth_2d()
 
 
 ## Set several of a debug build's dials at once and keep them (the trials' page's sets).

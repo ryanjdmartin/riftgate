@@ -64,7 +64,7 @@ func test_build_die_leaves_empty_hardpoints_empty() -> void:
 	assert_eq(d.size(), 4, "one fixed plus three hardpoints")
 	assert_eq(d.faces[0].component, "chainsaw_claw", "the fixed claw first")
 	assert_eq(d.faces[1].component, "shotfire_rack", "then the loadout")
-	assert_true(d.faces[2].empty and d.faces[3].empty, "two hardpoints left empty stay empty")
+	assert_true(d.faces[2].kind == Face.Kind.BLANK and d.faces[2].component.is_empty() and d.faces[3].kind == Face.Kind.BLANK and d.faces[3].component.is_empty(), "two hardpoints left empty stay empty")
 	assert_true(d.faces[0].fixed and not d.faces[1].fixed and not d.faces[2].fixed, "only the claw is fixed; the rest are hardpoints")
 	assert_eq(d.faces[2].describe(), "empty hardpoint", "and say so")
 
@@ -1538,10 +1538,6 @@ func test_a_component_passive_from_content_lands_on_the_mech() -> void:
 	var sink: Face = u.die.faces[0]
 	assert_eq(sink.component, "fins_pack", "the first entry is the component")
 	assert_eq(Effects.explain(u, sink).size(), 1, "the die row names it")
-	# Destroyed, the component keeps its stat bonus (18 September).
-	u.die.faces[0] = Face.blank()
-	u.die.faces[0].component = "fins_pack"
-	assert_eq(u.cooling, 5, "a destroyed component keeps its stat bonus")
 
 
 func test_a_buff_face_names_a_machine_status() -> void:

@@ -25,7 +25,8 @@ func _out(db: ContentDB, id: String) -> bool:
 	return g is bool and not g
 
 
-## The ids Glyphs.draw has an arm for, read off its source: any other draws a bare square.
+## The ids Glyphs draws: an SVG mark, or an arm of its lines read off its source; any other draws a
+## bare square.
 func _drawn_glyphs() -> Array[String]:
 	var src := FileAccess.get_file_as_string("res://game/ui/glyphs.gd").split("static func colour_for")[0]
 	var arm := RegEx.new()
@@ -36,6 +37,9 @@ func _drawn_glyphs() -> Array[String]:
 	for m in arm.search_all(src):
 		for q in quoted.search_all(m.get_string(1)):
 			out.append(q.get_string(1))
+	for f in DirAccess.get_files_at(Glyphs.MARK_DIR):
+		if f.ends_with(".svg"):
+			out.append(f.get_basename())
 	return out
 
 
@@ -151,11 +155,11 @@ func test_the_list_leaves_a_pieces_own_terms_out_and_lists_a_keyword_with_its_st
 
 func test_a_term_draws_a_real_icon_in_a_meaning_never_a_hud_preset() -> void:
 	var drawn := _drawn_glyphs()
-	assert_true(drawn.size() > 40, "Glyphs' arms read")
+	assert_true(drawn.size() > 40, "Glyphs' marks and arms read")
 	for id in Terms.TABLE.keys():
 		var g := Terms.glyph(str(id))
 		assert_true(g.is_empty() or drawn.has(g), "%s's icon (%s) is one Glyphs draws" % [id, g])
-		assert_true(Terms.group(str(id)) in ["heat", "guard", "enemy", "harm", "hull", "plain"], "%s sits in a group" % id)
+		assert_true(Terms.GROUPS.has(Terms.group(str(id))), "%s sits in a group" % id)
 		for preset in Settings.HUD_OPTIONS.keys():
 			assert_ne(Terms.colour(str(id)), Settings.HUD_OPTIONS[preset], "%s never wears the %s preset" % [id, preset])
 
@@ -174,6 +178,42 @@ func test_the_die_and_the_chips_wear_each_terms_one_colour() -> void:
 		assert_eq(SkirmishScreen._foe_chip_colour(str(sid)), Terms.colour(term), "a foe's %s chip in its term's colour" % sid)
 		assert_eq(SkirmishScreen._chip_colour(str(sid)), Terms.colour(term), "a machine's %s chip in its term's colour" % sid)
 	assert_true(checked > 25, "the engine's statuses map to their terms")
+
+
+## A term wears the colour its chip would (Ryan, 4 December: "I think die marks and readouts should
+## follow the same colours, yes"): a status its kind's, buff, debuff or ability, the overheat heat's
+## red, Broken a debuff as its chip says; a keyword or a Sprite's rider the kind of the status it
+## lays, one that lays nothing plain, but what moves an intent (Lure, Disrupt) the intent's; and a
+## group is its role's colour, the chips' own.
+func test_a_terms_colour_is_its_chips_role() -> void:
+	var db := ContentDB.load_default()
+	var statuses := 0
+	for id in Terms.TABLE.keys():
+		var e: Dictionary = db.vocabulary.get(str(id), {})
+		if str(e.get("category", "")) != "status":
+			continue
+		var kind := Effects.status_kind(Terms.engine_status(str(id)))
+		if ["buff", "debuff", "ability"].has(kind):
+			statuses += 1
+			assert_eq(Terms.group(str(id)), kind, "%s, a %s, wears its kind's colour" % [id, kind])
+	assert_true(statuses > 60, "the statuses read: %d" % statuses)
+	assert_eq(Terms.group("overheated"), "heat", "the overheat keeps heat's red")
+	assert_eq(Terms.group("broken"), "debuff", "Broken a debuff, as its chip says")
+	assert_eq(Terms.group("ability"), "ability", "the word Ability its role's own")
+	# A keyword the kind of what it lays; a Sprite's rider the same (the engine's status for each).
+	var lays := {}
+	for k in Face.KEYWORD_STATUS.keys():
+		lays[str(Face.KEYWORD_NAMES[k])] = str(Face.KEYWORD_STATUS[k])
+	lays.merge({"scorch": "scorched", "jam": "disabled", "corrupt": "corrupted", "swallow": "swallowed"})
+	for id in lays.keys():
+		assert_eq(Terms.group(str(id)), Effects.status_kind(str(lays[id])), "%s wears what it lays, %s" % [id, lays[id]])
+	for k in Face.KEYWORD_NAMES.keys():
+		var id := str(Face.KEYWORD_NAMES[k])
+		if not id.is_empty() and not lays.has(id):
+			assert_eq(Terms.group(id), "intent" if ["lure", "disrupt"].has(id) else "plain", "%s lays nothing" % id)
+	for g in ["buff", "debuff", "ability", "intent"]:
+		assert_eq(Terms.group_colour(g), UnitView.role_colour(g, Palette.INK), "the %s group is its role's colour" % g)
+	assert_eq(Terms.group_colour("heat"), UnitView.role_colour("heat", Palette.INK), "and heat heat's")
 
 
 func test_shown_text_cuts_out_its_terms() -> void:
@@ -645,3 +685,56 @@ func test_every_sprite_and_every_frame_each_open_both_sides_entries() -> void:
 		assert_true(ids.has(pair[0]) and ids.has(pair[1]), "a tap on %s opens both: %s" % [name, str(ids)])
 	var rally := Terms.split(Templates.say("move.target", {"whom": Templates.say("foe_target.every_foe")}))
 	assert_true((rally.back()["terms"] as Array).has("every_sprite"), "a Sprite's rally names its own entry")
+
+
+## A chip's mark is an SVG to the house standard (Ryan, 5 December: "let's go with your
+## recommendation, custom svg"): every term's mark but the die's reach marks has one, each
+## rasterises at a chip's size on the phone, and each ships as it is (a "keep" import beside it,
+## since an imported SVG would ship only as a texture). The die's grammar stays lines.
+func test_every_chip_mark_is_an_svg_that_ships_and_draws() -> void:
+	var marks: Array[String] = []
+	for f in DirAccess.get_files_at(Glyphs.MARK_DIR):
+		if f.ends_with(".svg"):
+			marks.append(f.get_basename())
+	assert_true(marks.size() > 60, "the marks are there: %d" % marks.size())
+	for id in Terms.TABLE.keys():
+		var g := Terms.glyph(str(id))
+		if g.is_empty() or g.begins_with("aim_"):
+			continue
+		assert_true(Glyphs.has_mark(g), "%s's mark (%s) is an SVG" % [id, g])
+	for marks_at in Terms.STACK_GLYPHS.values():
+		for g in marks_at:
+			assert_true(Glyphs.has_mark(str(g)), "the state mark %s is an SVG" % g)
+	for g in marks:
+		var imp := FileAccess.get_file_as_string(Glyphs.MARK_DIR + g + ".svg.import")
+		assert_true(imp.contains("importer=\"keep\""), "%s ships as it is" % g)
+		var t := Glyphs.mark_texture(g, 36)
+		assert_true(t != null and t.get_width() == 36, "%s rasterises at a chip's size on the phone" % g)
+		var img := t.get_image()
+		var inked := 0
+		var soft := 0
+		for y in range(img.get_height()):
+			for x in range(img.get_width()):
+				var a := img.get_pixel(x, y).a
+				if a > 0.5:
+					inked += 1
+				elif a > 0.05:
+					soft += 1
+		assert_true(inked > 60, "%s holds ink at that size" % g)
+		assert_true(soft > 0, "%s's edges are smoothed" % g)
+		assert_eq([img.get_pixel(0, 0).a, img.get_pixel(35, 35).a], [0.0, 0.0], "%s keeps its margin" % g)
+	for g in ["weapon", "equipment", "vent", "aim_direct", "aim_every_foe"]:
+		assert_false(Glyphs.has_mark(g), "the die's %s stays its lines" % g)
+
+
+## The bare skull is Death's (Ryan, 5 December: "Don't use the skull for anything other than
+## death"; a death's rider adds to it, 6 December): no term wears it bare, and a status a weapon carries (Primed, Charged, Supercooled) wears a
+## mark of its own beside the status it lays ("we could add a little something to it like how pinned
+## does it").
+func test_the_skull_is_deaths_alone_and_a_carried_status_has_its_own_mark() -> void:
+	for id in Terms.TABLE.keys():
+		assert_ne(Terms.glyph(id), "skull", "%s wears no skull" % id)
+	assert_true(Glyphs.has_mark("skull"), "Death's chip keeps it")
+	for pair in [["primed", "ablate"], ["charged", "shocked"], ["supercooled", "cryo"]]:
+		assert_ne(Terms.glyph(pair[0]), Terms.glyph(pair[1]), "%s is not %s's mark" % pair)
+	assert_eq(Terms.glyph("risen"), "rises", "Undying wears the mark of a foe that rises")

@@ -43,8 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
   naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
   next check is due 19 December; date this line again after each.
-- Tests: 1764 tests, 435,095 checks, green on 4.8-beta4 (5 December, the turning ankles' trial on
-  the Nemesis and the Cassowary, merged with main). Read the checks' count, never
+- Tests: 1775 tests, 437,478 checks, green on 4.8-beta4 (6 December, the chip marks merged with
+  main). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -130,17 +130,20 @@ play line in the to-do's Ryan list.
 - **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
   fight, a saved battle and the quick campaign, and picks a machine's upgrade build and, on its
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
-  settings are built; the hangar, the mission map and the draft are not. In a fight a foe's intent
-  is a dark plate above it, its lines running to its targets (`ChipLayer`); a status chip is a
+  settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
+  stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
+  plate under its feet, its lines running to its targets (`ChipLayer`), and the rows fit every glass
+  from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top; the bible's rows row); a status chip is a
   square tile with its number at its corner; a die is spent by dragging a crosshair from it
-  (`AimLayer`), a hold shows it whole at its live numbers, and a double-tap locks, the one tap
+  (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
+  stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
   other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
   each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
   round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
   first cuts for his eye: the bible's controls and powers' rows, the to-do's line on playing
-  them). On the map a fight a machine may engage wears heat's red (`Palette.engage`) and the
+  them). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
   notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture
@@ -155,6 +158,18 @@ play line in the to-do's Ryan list.
   78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine line) is built, and his
   notes of 4 December on the map; first cuts for his eye, the to-do's judge line. A debug build's
   settings hold TRIALS and COLOURS (`ColourTuner`).
+  Since 4 December a chip, a die's mark and a term in text wear one colour a role
+  (`UnitView.chip_role`, `Terms.group_colour`, Palette's `ROLE_` colours): a buff, a debuff, an
+  Ability (the ink's white, an edged pointy-top hexagon), a foe's intent (`#7f3ae6`, one colour on
+  its plate, words and lines, each line leaving from under its plate) and Death, the skull, in the
+  pure red; heat `#ff6000`, the debuff `#ff2000`, the engage marks `#ff4000`. A foe's HP is the
+  hull's colour, and the intent lines draw under the console and the machines. Overheated is one
+  chip with the burn it forecasts, and what the round lands joins the chip it lands on
+  (`join_coming`, `SkirmishScreen._chipless`). Since 5 December a chip's mark is our own SVG
+  (`art/glyphs/`, built by `tools/marks.py`, the folder's README), rasterised smooth and tinted
+  (`Glyphs.draw`); the die's grammar and the HUD buttons stay lines. The marks passed on 6
+  December after ten rounds ("Let's ship them"); SMOOTH on COLOURS (`Hud.smooth_2d`) shows the
+  window's 2D under MSAA 4x.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -292,7 +307,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.743 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.746 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
@@ -327,6 +342,13 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
+- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 13, 5 December):
+  the five intent, debuff and heat looks he chose 20 / 60 from, now the game's. It retires once he
+  has tried them in the game.
+- The chip marks: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 18, 6 December): every mark at a chip's size on the
+  phone, the first round and the lines beside it, the marks his notes changed, and the 2D hard and
+  smoothed. It retires once he has
+  judged them (the to-do).
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

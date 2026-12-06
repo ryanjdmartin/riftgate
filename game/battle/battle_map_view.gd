@@ -622,13 +622,13 @@ func _draw_map() -> void:
 			for sq in engage_candidates(field, selected, threat, may_fight):
 				# Lit, not only bracketed (Ryan, 24 November: "when ordering a unit on the map, it
 				# needs to highlight packs it could engage"), in the red ("should be in red, not
-				# white or violet"; Palette.engage, heat's): its hexes washed and edged in it, the edge and the brackets
+				# white or violet"; Palette.ENGAGE, the skirmish's approved red): its hexes washed and edged in it, the edge and the brackets
 				# heavy on a dark edge, since a red bare on the field's bright grounds fails.
 				var cells := {}
 				for x in sq.hexes():
 					cells[x] = true
-					draw_colored_polygon(MapOrient.corners(center(x), HEX_SIZE - _px(2.0)), Color(Palette.engage(), 0.35))   # over the ground, the painted world's too
-				_region_outline(cells, Palette.engage(), 5.0, Palette.engage())
+					draw_colored_polygon(MapOrient.corners(center(x), HEX_SIZE - _px(2.0)), Color(Palette.ENGAGE, 0.35))   # over the ground, the painted world's too
+				_region_outline(cells, Palette.ENGAGE, 5.0, Palette.ENGAGE)
 				# The corners say which one it is ordered onto, alone (Ryan, 25 November: "The
 				# available engage targets only needs the corner brackets when selected, not all
 				# the time"): a selection's mark, as the machine in hand wears its own.
@@ -636,7 +636,7 @@ func _draw_map() -> void:
 					var bc := center(sq.pos)
 					var box := Rect2(bc - Vector2(HEX_SIZE, HEX_SIZE), Vector2(HEX_SIZE, HEX_SIZE) * 2.0)
 					Hud.brackets(self, box, _px(16.0), Color(Palette.BG, 0.85), _px(7.0))
-					Hud.brackets(self, box, _px(16.0), Palette.engage(), _px(4.0))
+					Hud.brackets(self, box, _px(16.0), Palette.ENGAGE, _px(4.0))
 
 	# The moves planned and not yet played (Ryan, 25 October: "highlight and display the planned
 	# move like we used to"): each machine's route in the display's light from where it stands,
@@ -2189,7 +2189,7 @@ func contact_hexes() -> Array:
 	return out
 
 
-## In the red (Ryan, 24 November: "The engage confirmed pulse needs to be in red too"; Palette.engage,
+## In the red (Ryan, 24 November: "The engage confirmed pulse needs to be in red too"; Palette.ENGAGE,
 ## the skirmish's approved red): the hex
 ## washed, breathing, its edge and the rings going out from it each on a dark edge, so the red holds
 ## on the field's bright grounds; the breath in its strength alone, never toward another hue.
@@ -2197,7 +2197,7 @@ func _contact_effect(h: Vector2i) -> void:
 	var c := center(h)
 	var a := 1.0
 	var breath := 0.5 + 0.5 * sin(_ring_t * 4.0)
-	var red := Palette.engage()
+	var red := Palette.ENGAGE
 	_fill(h, Color(red, (0.5 + 0.3 * breath) * a))
 	var rim := MapOrient.corners(c, HEX_SIZE - _px(3.0))
 	Hud.stroke_poly(self, rim, Color(Palette.BG, 0.8 * a), _px(6.0))
@@ -3241,7 +3241,7 @@ func _draw_flashes() -> void:
 		var w := Hud.mono().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 12.0
 		var at := to_screen(center(f["hex"]) + Vector2(0.0, -HEX_SIZE * 1.35)) + Vector2(0.0, -10.0 * age)
 		var rect := _plaque_rect(at, Vector2(w, 20.0))
-		var col := Color(Palette.engage(), a)
+		var col := Color(Palette.ENGAGE, a)
 		draw_rect(rect, col, false, 2.0)
 		draw_string(Hud.mono(), rect.position + Vector2(6.0, 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 	_flashes = keep

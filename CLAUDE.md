@@ -195,18 +195,32 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   given, and retire the bible lines it supersedes in the same pass rather than leaving two
   truths in the file. On resume the last exchanges are the truth: never re-run a pipeline or
   restore a look the chat has already retired.
-- Ryan is colourblind (said 29 September; the type not stated). His colour words are
-  suggestions. Compose a red or an orange from red and green alone, never blue, brighter and
+- Ryan has congenital red-green colour vision deficiency (said 29 September; protan or deutan
+  not stated). One of the long- and middle-wavelength cone pigments (L, M) is shifted toward the
+  other (protanomaly, deuteranomaly: both usually mild, deuteranomaly the commonest at about one
+  man in twenty) or missing (protanopia, deuteranopia), so the red-green opponent signal, L
+  against M, is weak, while lightness and the blue-yellow signal, S against L plus M, are largely
+  spared. The confusions run through every colour that differs mainly in its red or green
+  content, not red against green alone: blue and purple, rose-pink and grey, cyan and grey,
+  yellow and a bright green, and reds, oranges, browns and greens among themselves; a protan also
+  sees reds darker, at worst (protanopia) dark enough to pass for black or a dark grey. Two of
+  these colours merge only at equal lightness as he sees it, and the loss is worst at small
+  differences: against the blue-yellow, a deuteranomal's red-green sensitivity at threshold is 38
+  per cent of normal and a protanomal's 19, while a large difference looks 86 and 67 per cent of
+  its normal size. Sources, read whole: the NEI's Types of Color Vision Deficiency (nei.nih.gov)
+  for the types, Wikipedia's Color blindness for the confusions and the lightness, PMC4240027
+  (pmc.ncbi.nlm.nih.gov) for the cones, the two axes and the small and large differences, and
+  PMC1404875 for lightness held. His colour words are suggestions. Compose a red or an orange from red and green alone, never blue, brighter and
   darker included (Ryan, 29 October: moving the blue too is what made the reds hard to
   judge); past pure red the green steps 30, 40, 50 and 60 are each distinct to him, and past
   about #ff8200 an orange reads as yellow or green; even a lighter, less red orange can read as
   green, which is good's colour, so heat leans red (Ryan, 30 October). Never separate two marks
   by hue alone: give them structure too (an edge, dashes, motion, a glyph, a weight). What fails is a
   colour over its ground, never two UI colours apart, since every mark carries an icon
-  (Ryan, 30 October): check a new colour by simulation (the Machado protan, deutan and
-  tritan matrices in a few lines of numpy) against the grounds it is drawn on (the field's,
-  the map's, a chip's plate), pick by the worst case, and report luminance contrast and
-  simulated distance against them, not how it looks. A debug build's Settings → COLOURS sets
+  (Ryan, 30 October). He judges a colour by eye, in the game and on the COLOURS page; a session
+  neither measures nor reports contrast or simulated-distance figures (5 December: "Don't bother
+  measuring the contrast numbers, I think your methodology is wrong"; "Let's cut the contrast
+  figures"). A debug build's Settings → COLOURS sets
   the colours that carry a meaning and the HUD presets (`ColourTuner`); Ryan tunes there and sends its COPY text (`KEY #rrggbb`
   lines) for the picks to land as the defaults. These rules are for what carries gameplay information: an effect
   that carries none (a weapon's muzzle flare, a shot's tracer) takes the colour that makes sense,

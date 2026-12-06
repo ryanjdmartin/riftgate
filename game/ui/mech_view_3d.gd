@@ -1335,7 +1335,7 @@ func _process(delta: float) -> void:
 ## A blow lands on this machine (the to-do's hit reaction, on Ryan's go of 3 November):
 ## `kind` "hull" (the hull took it) or "block" (its armour turned it on the bare hull, at half): the
 ## whole machine is shoved back from it on its body's servo (MechRig.jolt) and its hull flashes for
-## a beat in heat's red-orange, strongest on the side the blow came from; "shield" (its shield took
+## a beat in heat's colour, strongest on the side the blow came from; "shield" (its shield took
 ## it whole) moves nothing here, the shield's ripple being the unit view's. `side`, -1 to 1, where
 ## across the screen the blow came from, left to right.
 func hit(kind: String, side: float = 0.0) -> void:

@@ -143,7 +143,7 @@ func _kinds() -> Array:
 		["Shield and vent", "a shield that cools:\nshield | cool", _die(cooling)],
 		["Shield and vent, ally", "the Sutler's Hoist: the\nsteam over the cooling", _die(hoist)],
 		["Reload", "cools nothing: its shells\nand its ammo (the Musk Ox)", _die(reload)],
-		["Blank", "an empty hardpoint, or\na destroyed component", _die(Face.empty_slot())],
+		["Blank", "an empty hardpoint", _die(Face.empty_slot())],
 		["Machine down", "its die, wrecked", down],
 	]
 

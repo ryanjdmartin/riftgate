@@ -300,9 +300,6 @@ static func _unit_dict(u: Unit) -> Dictionary:
 		faces = []
 		for face in u.die.faces:
 			faces.append(_face_dict(face))
-	var damaged := {}
-	for idx in u.damaged_faces.keys():
-		damaged[str(idx)] = _face_dict(u.damaged_faces[idx])
 	var paint := {}
 	for k in u.paint.keys():
 		paint[str(k)] = (u.paint[k] as Color).to_html()
@@ -315,7 +312,7 @@ static func _unit_dict(u: Unit) -> Dictionary:
 		"traits": u.traits, "footprint": _hexes(u.footprint), "facing": u.facing,
 		"faction": u.faction, "foe_id": u.foe_id, "strength": u.strength, "members": u.members, "composition": u.composition, "composition_size": u.composition_size, "behaviour": u.behaviour, "hunts": u.hunts, "prey": u.prey, "goal_col": u.goal_col, "squad": u.squad, "full_strength": u.full_strength, "layout": u.layout, "is_boss": u.is_boss, "sealed": u.sealed, "lineup": u.lineup, "boss_tier": u.boss_tier, "boss_step": u.boss_step, "attack_range": u.attack_range,
 		"die": faces, "paint": paint, "passive": u.passive, "chassis_id": u.chassis_id,
-		"hardpoints": u.hardpoints, "damaged_faces": damaged, "modules": u.modules, "branches": u.branches, "tier": u.tier,
+		"hardpoints": u.hardpoints, "modules": u.modules, "branches": u.branches, "tier": u.tier,
 	}
 
 
@@ -384,9 +381,6 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	u.passive = p if p is Dictionary else {}
 	u.chassis_id = str(d.get("chassis_id", ""))
 	u.hardpoints = int(d.get("hardpoints", 0))
-	u.damaged_faces.clear()
-	for idx in d.get("damaged_faces", {}).keys():
-		u.damaged_faces[int(str(idx))] = _face_from(d["damaged_faces"][idx])
 	u.modules.clear()
 	for mid in d.get("modules", []):   # the fitted modules' ids, for the codex (their effects are the modifiers above)
 		u.modules.append(str(mid))
@@ -396,12 +390,11 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	u.tier = int(d.get("tier", 0))   # the machine's tier, the same (its lift is the modifiers above)
 
 
-## A die entry with everything the die keeps beyond the content shape: its component,
-## whether it is fixed or an empty hardpoint (a destroyed one is a blank).
+## A die entry with everything the die keeps beyond the content shape: its component (none for
+## an empty hardpoint) and whether it is fixed.
 static func _face_dict(f: Face) -> Dictionary:
 	var d := f.to_dict()
 	d["component"] = f.component
-	d["empty"] = f.empty
 	d["fixed"] = f.fixed
 	if not f.tags.is_empty():
 		d["tags"] = f.tags
@@ -411,7 +404,6 @@ static func _face_dict(f: Face) -> Dictionary:
 static func _face_from(d: Dictionary) -> Face:
 	var f := Face.from_dict(d)
 	f.component = str(d.get("component", ""))
-	f.empty = bool(d.get("empty", false))
 	f.fixed = bool(d.get("fixed", false))
 	for t in d.get("tags", []):
 		f.tags.append(str(t))
@@ -558,7 +550,7 @@ static func clone_skirmish(sk: Skirmish) -> Skirmish:
 ## are left out, since the runner never undoes.
 static func snapshot_skirmish(sk: Skirmish) -> Dictionary:
 	var d := _fight_dict(sk)
-	d["tallies"] = {"destroyed": sk.destroyed, "seq": sk._seq, "reroll_debt": sk.reroll_debt, "drained": sk.drained,
+	d["tallies"] = {"seq": sk._seq, "reroll_debt": sk.reroll_debt, "drained": sk.drained,
 		"sponsorship": sk.sponsorship}
 	return d.duplicate(true)
 
@@ -577,7 +569,6 @@ static func restore_skirmish(sk: Skirmish, d: Dictionary) -> void:
 	units.append_array(sk.packs)
 	_skirmish_into(sk, d, func(at: int) -> Unit: return units[at] if at >= 0 and at < units.size() else null)
 	var t: Dictionary = d.get("tallies", {})
-	sk.destroyed = int(t.get("destroyed", sk.destroyed))
 	sk._seq = int(t.get("seq", sk._seq))
 	sk.reroll_debt = int(t.get("reroll_debt", sk.reroll_debt))
 	sk.drained = int(t.get("drained", 0))   # this round's loss to a drain, for the REROLL button's note
@@ -1058,7 +1049,6 @@ static func _report_from(rd: Dictionary) -> Dictionary:
 	for uid in r.get("wrecked", []):
 		wrecked.append(int(uid))
 	r["wrecked"] = wrecked
-	r["lost"] = _strings(r.get("lost", []))
 	return r
 
 
@@ -1186,7 +1176,6 @@ static func quick_from_dict(d: Dictionary) -> QuickRun:
 		for k in ["battle", "tier", "fights"]:
 			if h.has(k):
 				h[k] = int(h[k])
-		h["lost"] = _strings(h.get("lost", []))
 		h["wrecked"] = Array(h.get("wrecked", [])).map(func(x) -> int: return int(x))
 		r.history.append(h)
 	var at: Dictionary = d.get("lost_at", {})
