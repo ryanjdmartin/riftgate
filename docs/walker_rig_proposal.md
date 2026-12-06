@@ -42,11 +42,13 @@ handed its step to its swing mid-way, so it is not in. After his read of Version
 "over or undershooting the steps and having to correct their stance"): over its last stride and a half
 of travel a walker's stride goes at the rate that brings it, as its travel runs out, to a phase where
 its feet stand together nearest their rest (the set-off's own measure, each phase near the best), so
-it stops on its feet; a run's stride never slower than its least cadence. Its feet travel after it
+it stops on its feet. Its feet travel after it
 stops, in its size, over eight straight moves (mean, worst): the Nemesis 0.06 and 0.08 (0.28 and 0.43
 before), the Baboon 0.04 and 0.09 (0.33, 0.51), the Ammit 0.35 and 0.38 (0.69, 0.75), the Polar Bear
-0.22 and 0.22 (0.37, 0.50), the spiders a little less, the Clydesdale the same, and the Cassowary
-0.23 and 0.27 (0.25, 0.42), its cadence keeping its stride going as it slows; a
+0.22 and 0.22 (0.37, 0.50), the spiders a little less, the Clydesdale the same. Not a run: planned, the
+Cassowary's stride went twice its cadence over most of a short move (its stride is 133, and its
+stride runs on ahead of its travel as it slows), for 0.23 and 0.27 (0.25, 0.42), and Ryan read it on
+Version 418 as "lost its loping gait and is hot stepping its legs fast"; a
 swinging foot's hip roll gives way across its swing rather than reaching for its plane; and a turning
 ankle stops at its limit within the reach rather than failing it, which had snapped the Cassowary's
 swinging hip twenty degrees in a frame as it set off.

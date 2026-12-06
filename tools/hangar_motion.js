@@ -1736,21 +1736,17 @@ class Rig {
     if (run) this.mainOffset = (this.mainOffset || 0) + (cycle - Math.max(0, speed) - pivot) * delta;   // a run's stride kept at its least cadence, ahead of its travel
     // MechRig.drive: its last strides planned (Ryan, 6 December: "over or undershooting the steps and having to correct their stance"): over
     // its last STOP_PLAN strides of travel its stride goes at the rate that brings it to a phase it stops at (squareStops), the one nearest
-    // where its own would, as its travel runs out, so it stops on its feet rather than stepping them square after; a run's own goes on at
-    // its least cadence over the time it takes to slow to a stop, and never slower
+    // where its own would, as its travel runs out, so it stops on its feet rather than stepping them square after; never a run's (of the
+    // Cassowary's, so planned: "lost its loping gait and is hot stepping its legs fast"): its stride runs on ahead of its travel as it slows
     const stops = this.squareStops.main || [];
-    if (plants && !this.startGait && !this.dead && speed > 0.5 && left > 1e-3 && left < STOP_PLAN * strideMain && stops.length) {
+    if (plants && !run && !this.startGait && !this.dead && speed > 0.5 && left > 1e-3 && left < STOP_PLAN * strideMain && stops.length) {
       const nowAt = () => (this.dist + (this.mainOffset || 0)) / strideMain;
       if (this.stopAt == null) {
-        const natural = nowAt() + Math.max(left, run ? cycle * 2 * left / speed : 0) / strideMain;
+        const natural = nowAt() + left / strideMain;
         this.stopAt = Infinity;
         for (const st of stops) for (const k of [-1, 0, 1]) { const at = Math.floor(natural) + st + k; if (at > wasAt + 1e-4 && Math.abs(at - natural) < Math.abs(this.stopAt - natural)) this.stopAt = at; }
       }
-      let want = wasAt + (this.stopAt - wasAt) * Math.min(1, Math.max(0, speed) * delta / left);
-      if (run) {
-        want = Math.max(want, wasAt + RUN_CADENCE * Math.max(1, this.topSpeed || MOVE_REF_SPEED) * delta / strideMain);
-        if (want >= this.stopAt) this.stopAt = null;   // past it at its least cadence: the next
-      }
+      const want = wasAt + (this.stopAt - wasAt) * Math.min(1, Math.max(0, speed) * delta / left);
       this.mainOffset = (this.mainOffset || 0) + (want - nowAt()) * strideMain;
     } else this.stopAt = null;
     if (this.moving && this.square) this.cutSquare();

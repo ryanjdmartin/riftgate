@@ -3158,12 +3158,13 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# Its last strides planned (Ryan, 6 December, of the Nemesis and the Cassowary: "over or undershooting
 	# the steps and having to correct their stance"): over its last STOP_PLAN strides of travel its stride
 	# goes at the rate that brings it to a phase it stops at (_square_stops), the one nearest where its own
-	# would, as its travel runs out, so it stops on its feet rather than stepping them square after. A run's
-	# own goes on at its least cadence over the time it takes to slow to a stop, and never slower.
+	# would, as its travel runs out, so it stops on its feet rather than stepping them square after. Never a
+	# run's (of the Cassowary's, so planned: "lost its loping gait and is hot stepping its legs fast"): its
+	# stride runs on ahead of its travel as it slows, so the travel left says little of the strides left.
 	var stops: Array = _square_stops.get("main", [])
-	if plants and _start_gait.is_empty() and not dead and speed > 0.5 and left > 1e-3 and left < STOP_PLAN * stride_main and not stops.is_empty():
+	if plants and not run and _start_gait.is_empty() and not dead and speed > 0.5 and left > 1e-3 and left < STOP_PLAN * stride_main and not stops.is_empty():
 		if is_nan(_stop_at):
-			var natural := (_dist + _main_offset + maxf(left, cycle * 2.0 * left / speed if run else 0.0)) / stride_main
+			var natural := (_dist + _main_offset + left) / stride_main
 			_stop_at = INF
 			for st in stops:
 				for k in [-1.0, 0.0, 1.0]:
@@ -3171,10 +3172,6 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 					if at > was_at + 1e-4 and absf(at - natural) < absf(_stop_at - natural):
 						_stop_at = at
 		var want := was_at + (_stop_at - was_at) * minf(1.0, maxf(0.0, speed) * delta / left)
-		if run:
-			want = maxf(want, was_at + RUN_CADENCE * maxf(1.0, top_speed) * delta / stride_main)
-			if want >= _stop_at:
-				_stop_at = NAN   # past it at its least cadence: the next
 		_main_offset += (want - (_dist + _main_offset) / stride_main) * stride_main
 	else:
 		_stop_at = NAN
