@@ -374,7 +374,7 @@ var _square_flies: Dictionary = {} # the same keys -> whether some phase of its 
 var _speed_was := 0.0              # the speed the last frame was driven at (drive: a run's stride shortens only as it falls)
 var _stride_k := 1.0               # the share of its stride a run's travel carries (drive), 1 for any other gait: how high its swing lifts
 var _cycle_rate := 0.0             # the rate its stride goes at, in model units a second (drive): the travel and a step round on the spot
-var _rounding := false             # a run turning on the spot this frame (drive): it steps round a foot at a time (_planting)
+var _rounding := false             # a run, or a walker on turning ankles, turning on the spot this frame (drive): it steps round a foot at a time (_planting)
 var _plants: Dictionary = {}       # planting as it walks (_planting): {"key": the plan's, "limbs": [{"corr", "lock", "drop", "short", "step", "off", "from", "to", "from_at", "lift"} a limb], "rot"}
 var _unsquare: Dictionary = {}     # joint -> [degrees, slide] the squaring had it at as a move cut it short, giving way over SQUARE_CUT
 var _unsquare_t := -1.0            # seconds into that, negative when not
@@ -3115,8 +3115,9 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	moving = speed > 0.5 or pivot > 0.0
 	var turning := by_turn and pivot > 0.0
 	# A run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange
-	# little hops"): its gait stays down and it steps round a foot at a time (_planting).
-	_rounding = not by_turn and speed <= 0.5 and pivot > 0.0 and _runs()
+	# little hops"): its gait stays down and it steps round a foot at a time (_planting). So does a walker
+	# whose ankles turn (of the Nemesis's walk in place: "Slippy and jerky"), each foot landing turned.
+	_rounding = not by_turn and speed <= 0.5 and pivot > 0.0 and (_runs() or _feet_turn())
 	var target := 1.0 if moving and not turning and not _rounding else 0.0
 	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
 	var plants := _plants_feet()
@@ -3227,6 +3228,12 @@ func _plants_feet() -> bool:
 
 ## Whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (_square_plan) and
 ## names no gait to start in, which would carry it up to its speed.
+## Whether its feet stand on turning ankles (_ankle_turns): every planted limb's end turns.
+func _feet_turn() -> bool:
+	var plan := _square_plan("main")
+	return _plants_feet() and not dead and not plan.is_empty() and plan.all(func(p: Dictionary) -> bool: return _ankle_turns(str(p["trio"][2])))
+
+
 func _runs() -> bool:
 	return _plants_feet() and _start_gait.is_empty() and not dead and not _square_plan("main").is_empty() and bool(_square_flies.get("main", false))
 
@@ -3822,10 +3829,11 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 	_pose()
 	var inv := body.transform.affine_inverse()
 	var rot := {}
-	# Turning on the spot, a run steps round a foot at a time (drive's _rounding): each foot down while another
-	# steps, and the one furthest from where it would come down steps next, ahead round the turn by half what
-	# the body turns while it stands (_round_lead), so the turn carries it through its place at rest. Feet alike in
-	# how far they are (ROUND_TIE: a biped's two, as it starts) go the turn's side first, never by a rounding error.
+	# Turning on the spot, a run or a walker on turning ankles steps round a foot at a time (drive's _rounding):
+	# each foot down while another steps, and the one furthest from where it would come down steps next, ahead
+	# round the turn by half what the body turns while it stands (_round_lead), so the turn carries it through its
+	# place at rest. Feet alike in how far they are (ROUND_TIE: a biped's two, as it starts) go the turn's side
+	# first, never by a rounding error.
 	var stepping := false
 	var next := -1
 	if _rounding:

@@ -23,7 +23,11 @@ Version 414 (the inner foot "still toeing the opposite way"): the landing counts
 (how fast the turn grows, eased the same tenth of a second, carried on through the stand and never past
 the turn's end), since the hangar's corners come on in a quarter of a second and the inner foot, landing
 as one began, was turned for the turn of the moment and toed out 9.5° before it lifted (1.9° now; toed
-out a fifth of its time down in the corners, a twentieth now); a
+out a fifth of its time down in the corners, a twentieth now). After his read of Version 415 (the
+turn on the spot "Slippy and jerky"): a walker on turning ankles steps round on the spot a foot at a time
+as a run does, each foot landing turned, its gait no longer walking in place (a held foot turns 7.6° a
+second there, 16 before; slides 0.043 of its size a second, 0.119; never off both feet, 20 frames; its
+hip rolls 2.5°, 15); a
 swinging foot's hip roll gives way across its swing rather than reaching for its plane; and a turning
 ankle stops at its limit within the reach rather than failing it, which had snapped the Cassowary's
 swinging hip twenty degrees in a frame as it set off.

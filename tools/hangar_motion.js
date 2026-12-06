@@ -1702,8 +1702,8 @@ class Rig {
     this.moving = speed > 0.5 || pivot > 0;
     const turning = byTurn && pivot > 0;
     // MechRig.drive: a run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange little hops"):
-    // its gait stays down and it steps round a foot at a time (planting)
-    this.rounding = !byTurn && speed <= 0.5 && pivot > 0 && this.runs();
+    // its gait stays down and it steps round a foot at a time (planting); so does a walker whose ankles turn (feetTurn), each foot landing turned
+    this.rounding = !byTurn && speed <= 0.5 && pivot > 0 && (this.runs() || this.feetTurn());
     let target = this.moving && !turning && !this.rounding ? 1 : 0;
     const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
     const plants = this.plantsFeet();
@@ -1775,6 +1775,8 @@ class Rig {
   plantsFeet() { return !this.takeoff && !this.landing; }
   // MechRig._runs: whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (squarePlan) and names no gait to
   // start in, which would carry it up to its speed
+  // MechRig._feet_turn: whether its feet stand on turning ankles (ankleTurns): every planted limb's end turns
+  feetTurn() { const plan = this.squarePlan("main"); return this.plantsFeet() && !this.dead && plan.length > 0 && plan.every(p => this.ankleTurns(p.trio[2])); }
   runs() { return this.plantsFeet() && !this.startGait && !this.dead && this.squarePlan("main").length > 0 && !!(this.squareFlies || {}).main; }
   // MechRig._square_up: squaring up as it stops (the bible's walker row: a planted foot never slides): a foot down stays where it
   // stands while the body settles over it, and each foot steps back under the machine, in its gait's own order from where its cycle
@@ -2207,7 +2209,7 @@ class Rig {
     const was = plan.map((p, i) => { const st = this.plants.limbs[i]; return !st.corr || st.short || ramp || this.rounding ? carry(this.soleMid(p.sole)) : null; });
     this.pose(); this.squareFrames();
     const inv = this.body.matrix.clone().invert(), basis = new T.Matrix3().setFromMatrix4(this.body.matrix), invB = new T.Matrix3().setFromMatrix4(inv), rot = {};
-    // MechRig._planting: turning on the spot, a run steps round a foot at a time (drive's rounding): each foot down while another steps,
+    // MechRig._planting: turning on the spot, a run or a walker on turning ankles steps round a foot at a time (drive's rounding): each foot down while another steps,
     // and the one furthest from where it would come down steps next, ahead round the turn by half what the body turns while it stands
     // (roundLead), so the turn carries it through its place at rest. Feet alike in how far they are (ROUND_TIE: a biped's two, as it
     // starts) go the turn's side first, never by a rounding error
