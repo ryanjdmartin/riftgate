@@ -28,7 +28,7 @@ Version 414 (the inner foot "still toeing the opposite way"): the landing counts
 the turn's end), since the hangar's corners come on in a quarter of a second and the inner foot, landing
 as one began, was turned for the turn of the moment and toed out 9.5° before it lifted (1.9° now; toed
 out a fifth of its time down in the corners, a twentieth now). After his read of Version 415 (the
-turn on the spot "Slippy and jerky"): a walker on turning ankles steps round on the spot a foot at a time
+turn on the spot "Slippy and jerky"): a biped on turning ankles (four and six legs walk their gait in place since the roster's move, section 4) steps round on the spot a foot at a time
 as a run does, each foot landing turned, its gait no longer walking in place (a held foot turns 7.6° a
 second there, 16 before; slides 0.043 of its size a second, 0.119; never off both feet, 20 frames; its
 hip rolls 2.5°, 15). After his read of Version 416 (the inner foot in a sharp corner "lands it in the
@@ -128,36 +128,43 @@ a ball-jointed mech foot or a paw can take more.
 |---|---|---|---|
 | Nemesis | ±55° | ±30° | trial, on Ryan's "Let's try the increased angle just to see" (6 December); ±25° and ±15° landed a foot only about 20° into a sharp corner |
 | Baboon | ±30° | ±20° | a knuckle-walker's foot and hands, ape-loose |
-| Macaque | ±30° | ±15° | agile, a hint of mecha |
+| Macaque | — | — | not on the planting: it dashes on its boosters |
 | Cassowary | ±30° | ±15° | a bird's foot; its toe joint keeps its own pitch |
 | Polar Bear | ±30° | ±20° | broad paws under short legs: the most slack to give |
 | Clydesdale | ±40° | ±10° | a round hoof hides a turn; a horse's leg barely tilts |
-| Ammit | ±25° | ±15° | a statue's stiffness |
-| Funnel-web, Whip Scorpion | ±45° | ±25° | spider tips: their root already yaws round |
+| Ammit | ±25° | ±35° | a statue's stiffness; its tilt as wide as its circle act asks (30°) |
+| Funnel-web, Whip Scorpion | — | — | kept on pitch alone: holding the heading of a splayed leg's long last segment swung the whole leg (its root's yaw at its 40° most) and slid its foot 1.28 of its size a second, 0.013 before |
 
 The forge writes them as each ankle's `limits` (`{"pitch": ..., "yaw": ..., "roll": ...}`). Each
 model is rebuilt with its geometry unchanged, as in every rebuild this week.
 
-## 4. What retires, what stays
+## 4. What retired, what stayed (7 December)
 
-**Retires**, in the rig and the port together, with their constants, tests and comments:
-- `_square_roll`'s trial-turn solve and `SQUARE_TRIAL`; the solve becomes closed form;
-- `_end_kept`, `_degrees_near`'s use for it, and the walk's own roll counted into the cap
-  (`base`);
-- `SQUARE_ROLL`, `SQUARE_YAW` and `SQUARE_SWAY`, replaced by each ankle's limits and the
-  scheduler;
-- the roll's forced step, the miss check's separate path and the lone quick step
-  (`_another_down`);
-- the Polar Bear's crouch through a turn (`move.sink`), since its slides were its legs' roll cap.
-  Ryan read none of it as noticeable; the bear is re-read on the new rig first.
+**Retired**, in the rig and the port together: `SQUARE_ROLL`; the upright leg's pitch-only paths (the
+hip's roll capped and its foot's end kept apart from its ankle); the Polar Bear's crouch through a turn
+(`move.sink`, from the forge to the rig); and the gap a foot in the air carried in its ankle's own
+degrees, which pitched the Polar Bear's paw into the floor as a step began.
 
-**Stays**: the gaits and their plans (`_square_plan`, `_cycle_down`), the squaring up as it stops
-(`_square_up`, its steps then go through the scheduler), the turn on the spot's pace (Ryan's
-`PIVOT_*`), the set-off's handover, the Macaque's landing (read better), deaths' planted feet.
+**Stayed**, against this section's first list: `_end_kept` (it is the turning ankle's solve, now
+gimbal-safe near square pitch: `_degrees_kept`); `SQUARE_TRIAL`'s three-sample solve (already exact for
+a rigid turn); `SQUARE_SWAY` and `SQUARE_YAW` (the spiders' root and every root's roll swung, never
+thrown); the miss check (the reach's own failure, which no ankle limit covers).
 
-**Ryan's read decides**: the walk builder's lift-off and landing (`PLANT_GLIDE`, last round). It
-is authored motion, separate from the rig, and can stay or go back on his eye once the rig is
-clean.
+**Added** by the roster's move, each from a measured fault: a foot down steps where any joint of its
+limb, not its ankle alone, would pass its limit by the next frame (the Ammit's hip pinned at its pitch);
+a foot in the air lands turned only as far as its ankle can lay it flat, judged by yaw and roll alone,
+and turns toward that no faster than 300° a second (the Baboon's wrist snapped to straight and back);
+off the floor its turn fades as its shin lies back past 40° from upright (the Polar Bear's folded paw
+was asked a turn its ankle could not make and was thrown 25° to 38° a frame).
+On the spot only a biped steps round a foot at a time; four and six legs walk their gait in place, since
+a foot waiting its turn as the others stepped let the body turn past its ankle (on a trial turning ankle, the
+Whip Scorpion's held foot came to 155° off; four-legged walkers' held feet spun over 1000° a second).
+
+Measured on the roster (a turn on the spot, corners, a tight turn and a slow one), a held foot's slide
+in its size a second, the old rig against now: the Baboon 0.12–1.48 against 0.10–0.14, the Clydesdale
+0.15–0.24 against 0.10, the Polar Bear 0.39–0.54 against 0.24–0.46, the Ammit 0.30–1.16 against
+0.08–0.28; a held foot turns on the floor 0 in most and 37° a second at the most. A foot in the air
+turns 3 to 11° a frame at the most, its whole turn in the body.
 
 ## 5. A model before the game
 
@@ -175,7 +182,8 @@ numbers before any machine moves.
    two walkers: the Nemesis (the swagger, a humanoid ankle) and the Cassowary (the run). The rest
    keep today's planting until they move.
 4. Ryan judges the two in the hangar.
-5. The roster moves over, then the retired code goes in one pass with nothing left behind.
+5. The roster moves over, then the retired code goes in one pass with nothing left behind (done 7
+   December, on Ryan's "Yeah that's fine. Go ahead": section 4).
 
 ## 7. The bench (ideas the direction kills, one line each)
 

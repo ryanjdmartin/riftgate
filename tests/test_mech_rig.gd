@@ -1521,11 +1521,30 @@ func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_
 	assert_true(refined >= 4, "and a foot lands or lifts partway through a sample often enough to matter (%d)" % refined)
 
 
+func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
+	# The walkers' rig proposal (Ryan, 5 December: "give the walkers ankle pivots, then unwind a lot of this
+	# walk complexity"; of its rollout, 7 December: "Go ahead"): an upright planted leg's foot keeps its
+	# heading and lies flat by its ankle's turn and tilt, so the planting has no other way to hold one. A
+	# splayed leg's (a spider's) root yaws round to keep its tip, and the last segment past its ankle is no
+	# foot to hold a heading with.
+	var legs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		for p in rig._square_plan("main"):
+			if int(p["side"]) == 2:
+				legs += 1
+				var lim: Dictionary = (rig.meta[p["trio"][2]] as Dictionary).get("limits", {})
+				assert_true(lim.has("yaw") and lim.has("roll"), "%s %s: an upright walking leg's ankle turns and tilts (%s)" % [id, p["trio"][2], lim])
+		(pair[1] as Node3D).free()
+	assert_true(legs >= 14, "and the upright walkers' legs were read (%d)" % legs)
+
+
 ## A rig that keeps how each limb's end was turned before its root turned it this frame (_square_roll).
 class _Stood extends MechRig:
 	var stood := {}
 
-	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Array = [], base := 0.0, most := MechRig.SQUARE_ROLL) -> Vector3:
+	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Array = [], base := 0.0, most := 0.0) -> Vector3:
 		stood[trio[2]] = _in_model(joints[trio[2]]).basis
 		return super(trio, target, side, near, sole, base, most)
 
@@ -1533,8 +1552,8 @@ class _Stood extends MechRig:
 func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 	# Ryan, 3 December: "the weird ankle tilt is a little off-putting on the ones with bigger feet". An
 	# upright leg's hip rolls to keep its foot in the plane the leg folds in as the machine turns over
-	# it, and its ankle turns the foot back as its gait turns it, so a foot down stays flat on what it
-	# stands on; it had tipped onto its edge by as much as the hip rolled, twelve degrees. And a limb's
+	# it, and its turning ankle holds the foot to its heading and flat on what it stands on; it had tipped
+	# onto its edge by as much as the hip rolled, twelve degrees. And a limb's
 	# root turn changes no faster than SQUARE_SWAY: where its foot passes the axis it turns about, the
 	# turn its reading asks jumps from one end of its range to the other, and had thrown the knee across
 	# in a frame (the Cassowary's, lifting as it corners).
@@ -1571,13 +1590,13 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 					var rise := float(p["rise"])
 					if int(p["side"]) == 2 and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
 						var up_was := (rig.stood[en] as Basis).orthonormalized().y
-						if rig._ankle_turns(en):
-							# A turning ankle holds a foot down to its heading, turned about the floor's up: flat as its gait
-							# has it, so turned. Lifting, the turn gives way in the ankle's own degrees, as far as they go.
-							if not st.has("lock") or st.has("step"):
-								continue
-							var q := rig.body.transform.basis.get_rotation_quaternion()
-							up_was = q.inverse() * (Quaternion(Vector3.UP, float(st.get("yaw", 0.0))) * (q * up_was))
+						# Its turning ankle holds a foot down to its heading, turned about the floor's up: flat as its gait
+						# has it, so turned, or it steps: a foot its ankle can hold no further lifts the frame after it
+						# reaches its limit. Lifting, the turn gives way in the ankle's own degrees, as far as they go.
+						if not st.has("lock") or st.has("step") or st.has("short"):
+							continue
+						var q := rig.body.transform.basis.get_rotation_quaternion()
+						up_was = q.inverse() * (Quaternion(Vector3.UP, float(st.get("yaw", 0.0))) * (q * up_was))
 						var up_now := rig._in_model(rig.joints[en]).basis.orthonormalized().y
 						tipped[en] = maxf(float(tipped.get(en, 0.0)), rad_to_deg(up_was.angle_to(up_now)))
 			for en in tipped.keys():
@@ -1592,7 +1611,7 @@ func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_o
 	# Ryan, 5 December: "weird unnatural looking things with their ankles and knees". An upright leg's
 	# hip rolls to keep its foot in the plane its leg folds in as the machine turns over it, and its ankle
 	# rolls the foot back flat by as much, so the roll its walk has of its own (the Nemesis's swagger) and
-	# the turn's together never pass SQUARE_ROLL, or a turning ankle's own tilt (_ankle_tilt), beyond where
+	# the turn's together never pass its turning ankle's own tilt (_ankle_tilt), beyond where
 	# its walk alone has it: the turn's alone held to it, the Nemesis's hip had rolled 16 degrees in its
 	# corners and its ankle bent 19 across.
 	var rolled := 0
@@ -1623,8 +1642,7 @@ func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_o
 					own = maxf(own, absf(base))
 					# The turn swings to where it goes (SQUARE_SWAY), so it is past its most by no more than the
 					# walk's own roll moved in a frame.
-					var most := rig._ankle_tilt(p["trio"][2]) if rig._ankle_turns(p["trio"][2]) else MechRig.SQUARE_ROLL
-					assert_true(absf(whole) <= maxf(most, absf(base)) + 1.0,
+					assert_true(absf(whole) <= maxf(rig._ankle_tilt(p["trio"][2]), absf(base)) + 1.0,
 						"%s %s, %s: its hip rolls %.1f degrees with its walk's own %.1f, past its most" % [id, jn, turn[0], whole, base])
 		if own > 1.0:
 			rolled += 1
