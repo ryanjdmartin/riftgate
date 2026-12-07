@@ -170,7 +170,7 @@ pieces, so each stands on the footing in the first line.
 - [ ] The map mechanics the elites' fantasies ask for beyond what they carry today (an aura or a field effect) and the battle bot answering them, once Ryan marks the kits; the Thunder Ape to carry enemy Shocked when the bible's section 12 settles it
 - [ ] Prices and tier ladders (the bible's pricing rows, section 11), after tier one's sizing: the equipment ramp he wants first, the ladders per tier on the formations and recolours, the area pieces on the formation cells alone, and the crossing's price
 - [ ] The hangar's economy verbs on the run (the host maker's offer, a token unpacked, building from a blueprint, fitting a module) and procurement, after the economy pass; the loot on the map is built, its modules waiting on the campaign's
-- [ ] A policy that spends the commander's powers, so the runner reads the layer (the bible's section 8 Open row): the greedy policy's price for each effect and where it aims it; until then the balance and campaign runners bring none
+- [ ] The powers' first read: the matrix with `--powers` on the desk at whole blocks of seeds (192, sixteen powers a block), each power's lift beside Ryan's play of the cooldowns (the bible's section 12); the campaign and the other runners still bring none
 - [ ] Onboarding: the gesture tutorial and the cheat sheet, the reroll rule and the round first
 
 ## Map and screens

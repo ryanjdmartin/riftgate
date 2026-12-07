@@ -323,6 +323,11 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/balance.gd --
 #     --pack goblin:4+mandragora:2 adds a composed pack; --boss-tiers the bosses by tier; --noparty
 #   --trace "kite|goblin x6|greedy|3"   plays that one fight and prints its log
 #   --module tactical_databank          every row beside its twin with that module fitted
+#   --powers   the greedy and the planner play every cell again with two of the commander's powers,
+#     each seed its pair, dealt in blocks of as many seeds as content runs powers (sixteen now),
+#     every power twice a block, so run whole blocks (192 seeds, not 200): the win rates gain those
+#     rungs with powers, and a section reads each power's lift over the same seeds bare and the
+#     bot's uses of it a fight
 #   --fit badger=ram_frame,tactical_databank   those modules on every machine of that chassis
 #   --set components/arc_fault_cannon/face/keywords=[]   one content value replaced for the run,
 #     under components/, chassis/, modules/ or foes/; never validated

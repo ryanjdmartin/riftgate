@@ -43,8 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
   naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
   next check is due 19 December; date this line again after each.
-- Tests: 1775 tests, 437,478 checks, green on 4.8-beta4 (6 December, the chip marks merged with
-  main). Read the checks' count, never
+- Tests: 1788 tests, 437,544 checks, green on 4.8-beta4 (7 December, the bot's commander powers).
+  Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -71,8 +71,10 @@ play line in the to-do's Ryan list.
   `tests/test_lays.gd`). The commander's powers ride every fight since 3 December (Ryan: "I'd
   rather have this in play. Go with two slots"): two from the harness's Team page, each on a
   cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
-  cooldowns and values, his rulings of 4 December the bible's section 8's; no policy spends them,
-  so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
+  cooldowns and values, his rulings of 4 December the bible's section 8's. The greedy and the
+  planner spend them since 7 December (his "You can start it"); the balance runner reads them in a
+  column beside the bare cells (`--powers`), the foes sized against the squad alone, and every
+  other runner brings none. The rules' The skirmish and The commander's powers; the bible's
   sections 5 and 8.
 - **The foes.** A move is a short list of steps (`also`) and so is a fall (`on_death`). An attack
   at one machine picks as the round opens, never overkills, may carry an `aim`, and never moves by
@@ -232,7 +234,9 @@ play line in the to-do's Ryan list.
   `tools/anchor_read.gd` reads every fight of a tier at its rating on every squad of its pool, the
   measure the sizing stands on. The bot prices every step of a foe's move and fall by one table
   (`Policy.effect_cost`) and reads a purge ahead of a blow; a brace, a summon, a revival, a
-  swallow, a purge and a merge it still counts as nothing. The small models apart from content are
+  swallow, a purge and a merge it still counts as nothing. It prices each commander's power in the
+  same terms (`Policy.power_worth`) and uses one worth half a reroll a round of its cooldown;
+  `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The small models apart from content are
   `tools/budget_model.py`, `basics_model.py` and `tide_model.py`; `tools/behaviour_trace.gd` with
   `tools/trace_compare.py` proves a refactor changes no fight.
 - **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
@@ -293,8 +297,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 8. **The screens**: a prototype hangar, the mission map and the draft, a run he can play.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
-    bosses' open calls); the battery plan's rest; audio; art; a policy that spends the commander's
-    powers, so the runner reads them; onboarding before a phone leaves the desk.
+    bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
+    desk.
 
 ## Pages
 

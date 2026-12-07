@@ -2725,7 +2725,7 @@ func _lapse_lock(ms: MechState) -> void:
 ## The Frames a power over the whole team lands on: every live one in the fight, a Swallowed one
 ## being out of it. The commander is no unit on the field, so a Phased Frame is one of them (Phased
 ## bars what a unit that is not Phased does: the rules, Phased).
-func _power_team() -> Array[MechState]:
+func power_team() -> Array[MechState]:
 	var out: Array[MechState] = []
 	for ms in live_mechs():
 		if not paused(ms):
@@ -2743,12 +2743,29 @@ static func _cleansable_on(ms: MechState) -> bool:
 
 ## The marks a power aimed at a Sprite lays, by its effect: each status and its count (Paint
 ## Target's Exposed at its value, Pin Down's Pinned and Seared).
-static func _power_marks(p: Dictionary) -> Dictionary:
+static func power_marks(p: Dictionary) -> Dictionary:
 	match str(p.get("effect", "")):
 		"expose":
 			return {"exposure": maxi(1, int(p.get("value", 0)))}
 		"pin_sear":
 			return {"pinned": 1, "seared": 1}
+	return {}
+
+
+## What a power grants each Frame it lands on, by its effect: each status and its count (Safeguard's
+## Barrier and Ward, Special Munitions' primers at its value, a regen's or a cooling's stacks at its
+## value); {} for one that grants nothing.
+static func power_grants(p: Dictionary) -> Dictionary:
+	var n := int(p.get("value", 0))
+	match str(p.get("effect", "")):
+		"barrier_ward":
+			return {"barrier": 1, "ward": 1}
+		"primers":
+			return {"charged": n, "primed": n, "supercooled": n}
+		"team_regen":
+			return {"regenerating": n}
+		"team_cooling":
+			return {"coolant": n}
 	return {}
 
 
@@ -2825,7 +2842,7 @@ func can_use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 ## on some Frame, a regen with some Shield that could take it (standing, or coming back whole from
 ## a Reboot), a cooling with stacks to give, a Frame in the fight in each case.
 func _team_power_ok(p: Dictionary) -> bool:
-	var team := _power_team()
+	var team := power_team()
 	if team.is_empty():
 		return false
 	match str(p.get("effect", "")):
@@ -2849,7 +2866,7 @@ func _team_power_ok(p: Dictionary) -> bool:
 func _foe_power_ok(p: Dictionary, foe) -> bool:
 	if not _power_foe_ok(foe):
 		return false
-	var marks := _power_marks(p)
+	var marks := power_marks(p)
 	for sid in marks:
 		if Effects.turns_mark(foe, sid):
 			continue
@@ -2893,6 +2910,20 @@ func power_choices(slot: int, mech_index: int) -> Array:
 		return []
 	if str(powers[slot].get("effect", "")) == "call":
 		return _call_pool(mechs[mech_index])
+	return []
+
+
+## The entries a power aimed at machine `mech_index` may turn its die to, by their places: Direct
+## Order's picks (power_choices) or Retask's landing places, one of them drawn; [] for a power that
+## turns no die. The bot's read of what a turn could bring.
+func power_landings(slot: int, mech_index: int) -> Array:
+	if slot < 0 or slot >= powers.size() or mech_index < 0 or mech_index >= mechs.size():
+		return []
+	match str(powers[slot].get("effect", "")):
+		"call":
+			return _call_pool(mechs[mech_index])
+		"retask":
+			return _retask_pool(mechs[mech_index])
 	return []
 
 
@@ -2983,20 +3014,15 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			_log_change(ms.unit.display_name, Templates.say("log.heat_loss", {"n": dumped}), name)
 			_rage_cooled(ms)   # a raging machine at no heat reboots, however it got there (the Nemesis's Rage)
 		"team_cleanse":
-			for who in _power_team():
+			for who in power_team():
 				var gone := Effects.cleanse(who.unit)
 				if not gone.is_empty():
 					log.append(Templates.say("log.cleanses", {"name": name, "target": who.unit.display_name, "list": ", ".join(gone)}))
-		"barrier_ward":
-			_power_grants(ms, {"barrier": 1, "ward": 1}, name)
-		"primers":
-			_power_grants(ms, {"charged": n, "primed": n, "supercooled": n}, name)
-		"team_regen":
-			for who in _power_team():
-				_power_grants(who, {"regenerating": n}, name)
-		"team_cooling":
-			for who in _power_team():
-				_power_grants(who, {"coolant": n}, name)
+		"barrier_ward", "primers":
+			_power_grants(ms, power_grants(p), name)
+		"team_regen", "team_cooling":
+			for who in power_team():
+				_power_grants(who, power_grants(p), name)
 		"phase":
 			# Phased lands as the round ends (Ryan, 15 November: "all sources of Phased should say "at
 			# the end of this round, grant Phased""): the wait for it now, or Phased at once under the
@@ -3006,7 +3032,7 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			elif Effects.grant_buff(ms.unit, "phasing", 1, "power", round) != null:
 				log.append(Templates.say("log.phasing", {"target": ms.unit.display_name, "status": str(Effects.status_name("phasing")), "phased": str(Effects.status_name("phased"))}))
 		"expose", "pin_sear":
-			_power_marks_on(choice as Foe, _power_marks(p), name)
+			_power_marks_on(choice as Foe, power_marks(p), name)
 		"lure":
 			var foe := choice as Foe
 			foe.target = ms   # its move now falls on the Frame, as a Lure's pick does
