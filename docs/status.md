@@ -134,7 +134,7 @@ play line in the to-do's Ryan list.
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
   plate under its feet, its lines running to its targets (`ChipLayer`), and the rows fit every glass
   from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top, the gaps round the console
-  giving way first, a foe's drawing keeping its size but on a dense 16:9 glass, his question; the
+  giving way first, a foe's drawing keeping its size but on a dense 16:9 glass, a size down there on his word of 7 December; the
   bible's rows row; the console padded and clear of the front rank, the Ammit brought down to the
   Nemesis's height, 6 December); a status chip is a
   square tile with its number at its corner; a die is spent by dragging a crosshair from it
@@ -310,7 +310,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.747 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.748 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
