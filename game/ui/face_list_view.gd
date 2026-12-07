@@ -20,6 +20,12 @@ var first_place: int = 1  # the first face's place on its die
 var tiles_only := false   # the numeral and the tile, no description (the codex's rows)
 var numerals: bool = true # each row's place on its die; off for a list of pieces that are no die (the quick campaign's stores and picks)
 var upgrades: Array = []  # optional, one per face: the branch's steps its machine has taken on it, a chevron each under its place (the die's own)
+## The die's view (the double-tap's), each optional and one per face: the number it prints as the fight
+## has it ("" its own), its corruption's stacks (the die's chip at its corner, its count past one), and
+## the rounds it stays dark (dimmed, the clock at its foot; Effects.DARK_REBOOT a jam's vent mark).
+var numbers: Array = []
+var corrupted: Array = []
+var darks: Array = []
 
 
 func _init() -> void:
@@ -64,8 +70,9 @@ func _draw() -> void:
 		var rect := Rect2(Vector2(x0 + 6.0, y + 5.0), Vector2(MINI, MINI))
 		var cur := i == current
 		var col := Palette.HUD if cur else Color(Palette.HUD, 0.5)
-		if f.kind == Face.Kind.BLANK and not f.empty:
-			col = Palette.LOSS_DIM
+		var dark := int(darks[i]) if i < darks.size() else 0
+		if dark > 0:
+			col = Color(col, col.a * 0.45)   # dark: there, and no spend until its clock runs out
 		# A hardpoint is a socket: a dashed frame around the tile, so a free slot reads as a
 		# slot and an empty one as an empty slot. A fixed component has no frame; it is the
 		# machine itself.
@@ -82,21 +89,24 @@ func _draw() -> void:
 					var p0 := a.lerp(b, float(s * 2) * seg / a.distance_to(b))
 					var p1 := a.lerp(b, minf(1.0, float(s * 2 + 1) * seg / a.distance_to(b)))
 					draw_line(p0, p1, dash, 1.0)
-		if f.empty:
+		var blank := f.kind == Face.Kind.BLANK
+		if blank:
 			draw_rect(rect, Color(Palette.HUD, 0.06), true)
 			draw_string(mono, Vector2(rect.position.x, rect.position.y + MINI * 0.5 + 4.0), "EMPTY", HORIZONTAL_ALIGNMENT_CENTER, MINI, 9, Color(Palette.HUD, 0.5))
 		else:
 			Hud.box(self, rect, 8.0, Palette.PANEL_RAISED if cur else Palette.PANEL, col, 2.0 if cur else 1.0)
 		if cur:
 			Hud.brackets(self, rect.grow(5.0), 9.0, Palette.HUD, 1.0)
-		if f.empty:
-			pass
-		elif f.kind == Face.Kind.BLANK:
-			Glyphs.draw(self, "blank", rect.get_center(), 18.0, Palette.LOSS_DIM, 2.5)
-		else:
+		if not blank:
 			Glyphs.draw(self, Glyphs.primary_for(f), rect.position + Vector2(10.0, 10.0), 10.0, col, 1.4)
-			var num := f.number_text()
+			var num := str(numbers[i]) if i < numbers.size() and not str(numbers[i]).is_empty() else f.number_text()
 			draw_string(mono, Vector2(rect.position.x, rect.position.y + 35.0), num, HORIZONTAL_ALIGNMENT_CENTER, MINI, 17, col)
+		var rot := int(corrupted[i]) if i < corrupted.size() else 0
+		if rot > 0 and not blank:
+			_corner_mark(rect.end.x - 2.0, rect.position.y + 2.0, "corrupt", Glyphs.colour_for("corrupt"), str(rot) if rot > 1 else "")
+		if dark > 0:
+			var reboot := dark >= Effects.DARK_REBOOT
+			_corner_mark(rect.end.x - 2.0, rect.end.y - 2.0, "shield_vent" if reboot else "cooldown", Palette.INK, "" if reboot else str(dark))
 		if tiles_only:
 			continue
 		var ink := Palette.INK if cur else Palette.MUTED
@@ -110,6 +120,17 @@ func _draw() -> void:
 			var base := y + ROW * 0.5 + 6.0 - float(lines.size() - 1) * LINE * 0.5
 			for k in range(lines.size()):
 				draw_string(disp, Vector2(x0 + MINI + 22.0, base + k * LINE), lines[k], HORIZONTAL_ALIGNMENT_LEFT, col_w - GUTTER - MINI - 26.0, 17, ink)
+
+
+## A state's mark on a tile's corner at (x, y), as the die wears it: its glyph on a dark disc, its
+## count beside it where it has one.
+func _corner_mark(x: float, y: float, glyph: String, col: Color, count: String) -> void:
+	var c := Vector2(x, y)
+	draw_circle(c, 9.0, Color(Palette.BG, 0.95))
+	Glyphs.draw(self, glyph, c, 12.0, col, 1.6)
+	if not count.is_empty():
+		draw_string_outline(Hud.display_bold(), c + Vector2(-20.0, 5.0), count, HORIZONTAL_ALIGNMENT_RIGHT, 10.0, 13, 4, Color(Palette.BG, 0.95))
+		draw_string(Hud.display_bold(), c + Vector2(-20.0, 5.0), count, HORIZONTAL_ALIGNMENT_RIGHT, 10.0, 13, col)
 
 
 ## `text` broken at spaces into at most `max_lines` lines no wider than `width`; the last line

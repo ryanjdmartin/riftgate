@@ -252,7 +252,7 @@
    "passive": {
     "id": "omni_functional_carriage_racks",
     "name": "Omni-Functional Carriage Racks",
-    "description": "{self} has 2 Carriages (Alpha and Bravo), each containing 4 hardpoints.\nOnly 1 Carriage is active at a time.\nCarriage swaps persist between Skirmishes.",
+    "description": "{self} has 2 Carriages (Alpha and Bravo), each containing 4 hardpoints.\nOnly 1 Carriage is active at a time.\nCarriage swaps persist between skirmishes.",
     "effects": [
      {
       "trigger": "static",
@@ -321,7 +321,7 @@
        ]
       },
       {
-       "description": "{self} gains 1 extra Module Slot.\nTurn Start: Gain 1 Reroll.",
+       "description": "{self} gains 1 extra Module Slot.\nTurn Start: Gain 1 reroll.",
        "effects": [
         {
          "trigger": "static",
@@ -426,7 +426,7 @@
    "passive": {
     "id": "pocket_paradox",
     "name": "Pocket Paradox",
-    "description": "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed, that Sprite gains 1 Paradox.",
+    "description": "When any Sprite gains one or more stacks of a Debuff other than Paradox or Suppressed: That Sprite gains 1 Paradox.",
     "effects": [
      {
       "trigger": "on_foe_status",
@@ -471,7 +471,7 @@
    "passive": {
     "id": "lockdown",
     "name": "Lockdown",
-    "description": "Equipment Gains:\n  Resolve: If the target is {self}, gain Sealed.\nWhile Sealed, Cryo Flinger gains Spread.\n{self}'s Weapons deal +1 damage to a Sprite carrying Cryo.",
+    "description": "Equipment Gains:\n  Resolve: If the target is {self}, gain Sealed.\nDuring Sealed, Cryo Flinger gains Spread.\n{self}'s Weapons deal +1 damage to a Sprite carrying Cryo.",
     "effects": [
      {
       "trigger": "static",
@@ -898,7 +898,7 @@
      },
      "steps": [
       {
-       "description": "When an Inverted Sprite attacks, it loses 2 HP.",
+       "description": "When a Sprite carrying Inverted Polarity attacks: The Sprite loses 2 HP.",
        "effects": [
         {
          "trigger": "static",
@@ -908,7 +908,7 @@
        ]
       },
       {
-       "description": "Inverted Sprites are no longer unaffected by Frames.",
+       "description": "Sprites carrying Inverted Polarity can be targeted, damaged and affected by every Frame, instead of only the Frame that applied it.",
        "effects": [
         {
          "trigger": "static",
@@ -926,7 +926,7 @@
      },
      "steps": [
       {
-       "description": "Reboot: The Enforcer Suppresses its target.",
+       "description": "Reboot: The Enforcer's Sprite gains Suppressed.",
        "effects": [
         {
          "trigger": "static",
@@ -935,7 +935,7 @@
        ]
       },
       {
-       "description": "Round End: The Enforcer hits its target for 2 and applies 1 Exposed.",
+       "description": "Round End: The Enforcer hits its Sprite for 2, then that Sprite gains 1 Exposed.",
        "effects": [
         {
          "trigger": "static",
@@ -1060,7 +1060,7 @@
      },
      "steps": [
       {
-       "description": "The first attack from {self} on a Brittle Sprite each turn is Rapid.",
+       "description": "The first attack from {self} on a Sprite carrying Brittle each turn is Rapid.",
        "effects": [
         {
          "trigger": "static",
@@ -1508,7 +1508,7 @@
    "passive": {
     "id": "exothermic_suite",
     "name": "Exothermic Suite",
-    "description": "Each time {self} applies a status, apply 1 more stack per 5 Heat.",
+    "description": "When {self} applies a status: The unit gains 1 more stack per 5 Heat.",
     "effects": [
      {
       "trigger": "on_stack",
@@ -1803,7 +1803,7 @@
      "id": "heatsink",
      "name": "Heatsink",
      "design": {
-      "notes": "Ryan, 5 December, his first two ideas: \"1 - Puffin grabs ALL of an ally's heat, and Overheat only damages it by half. 2 - Injector targets all other frames instead (might move a flat amount instead of the %, or fully dump the Puffin to all other allies evenly. Could be paired with the above)\"; 7 December: \"Heat pump version can't have a flat cost or it will be fired cold, or at the minimum heat if we require one. An 18 heat Puffin gives each ally 6 heat and 3 empowered, that's pretty strong right there. Overheat is burn half rounded down, break shield, yes.\" The two built as one step. The session's readings, his to turn: each Frame's share is held to the Injector's 60% of its Max Heat as the dump to one Frame is, and what no share carries, the split's remainder and what a Frame could not take, stays on the Puffin; the split counts every other Frame the Injector reaches; the halved burn is the Puffin's own, its shield breaking as before. The name is the session's working name, his to set. The step's text is a session's draft in the standard's forms: the pull's number new first (rule 42), Overheated a hold line (rule 43)."
+      "notes": "Ryan, 5 December, his first two ideas: \"1 - Puffin grabs ALL of an ally's heat, and Overheat only damages it by half. 2 - Injector targets all other frames instead (might move a flat amount instead of the %, or fully dump the Puffin to all other allies evenly. Could be paired with the above)\"; 7 December: \"Heat pump version can't have a flat cost or it will be fired cold, or at the minimum heat if we require one. An 18 heat Puffin gives each ally 6 heat and 3 empowered, that's pretty strong right there. Overheat is burn half rounded down, break shield, yes.\" The two built as one step. The session's readings, his to turn: each Frame's share is held to the Injector's 60% of its Max Heat as the dump to one Frame is, and what no share carries, the split's remainder and what a Frame could not take, stays on the Puffin; the split counts every other Frame the Injector reaches; the halved burn is the Puffin's own, its shield breaking as before. The name and the grouping of his first two ideas into one step are the session's, kept on his word (7 December: \"the names and groups you picked are good\"). The step's text is a session's draft in the standard's forms: the pull's number new first (rule 42), Overheated a hold line (rule 43)."
      },
      "steps": [
       {
@@ -1841,7 +1841,7 @@
      "id": "afterburner",
      "name": "Afterburner",
      "design": {
-      "notes": "Ryan, 5 December, his third idea: \"3 - Injector changes from Empowered to Primed, or another new buff that gives Ablate on next hit (since Primed isn't actually that impactful, requiring multiple turns if the stack count was large)\"; 7 December: \"Injector buff: Maximum Overdrive. Let's still try per two since that 15 is over 5 turns. That's a long time. Ablate is high value and low tempo, right? Have to keep that in mind when evaluating. It's also a tier 3 upgrade.\" The status's name is his. The session's readings, his to turn: Maximum Overdrive waits for its Frame's next weapon as the primers do, across turns; that weapon's use lays every stack as Ablate on its target alone, once whatever its hits, at its Resolve with its other riders, then the stacks are removed; a Sprite its area reaches takes none, and a kill wastes it. The name is the session's working name, his to set; the step's text a session's draft (rule 42's instead of)."
+      "notes": "Ryan, 5 December, his third idea: \"3 - Injector changes from Empowered to Primed, or another new buff that gives Ablate on next hit (since Primed isn't actually that impactful, requiring multiple turns if the stack count was large)\"; 7 December: \"Injector buff: Maximum Overdrive. Let's still try per two since that 15 is over 5 turns. That's a long time. Ablate is high value and low tempo, right? Have to keep that in mind when evaluating. It's also a tier 3 upgrade.\" The status's name is his. The session's readings, his to turn: Maximum Overdrive waits for its Frame's next weapon as the primers do, across turns; that weapon's use lays every stack as Ablate on its target alone, once whatever its hits, at its Resolve with its other riders, then the stacks are removed; a Sprite its area reaches takes none, and a kill wastes it. The name is the session's, kept on his word (7 December: \"the names and groups you picked are good\"); the step's text a session's draft (rule 42's instead of)."
      },
      "steps": [
       {
@@ -1942,7 +1942,7 @@
    "passive": {
     "id": "syntropy_cylinder",
     "name": "Syntropy Cylinder",
-    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil. Otherwise, gain 1 Sustained Recoil.",
+    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil.\n  Otherwise, gain 1 Sustained Recoil.",
     "effects": [
      {
       "trigger": "static",
@@ -2107,7 +2107,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape than this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
+       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape from this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
        "effects": [
         {
          "trigger": "static",
@@ -2137,7 +2137,7 @@
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  If the last used component was a Weapon or Debuff, and had a different name than this component, add its keywords and unique effects to this one.",
+       "description": "Weapons Gain:\n  If the last used component was a Weapon or Debuff, and had a different name from this component, add its keywords and unique effects to this one.",
        "effects": [
         {
          "trigger": "static",
@@ -2227,7 +2227,7 @@
      },
      "steps": [
       {
-       "description": "Weapons and Debuffs Gain:\n  Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate. If Overheated, each Sprite hit gains 3 Ablate instead.",
+       "description": "Weapons and Debuffs Gain:\n  Resolve: Gain 1 Heat, then each Sprite hit gains 1 Ablate, or 3 Ablate if Overheated.",
        "effects": [
         {
          "trigger": "on_attack",
@@ -2551,7 +2551,7 @@
      },
      "steps": [
       {
-       "description": "{self} also gains Ward. Hardened Light holds up to 4.",
+       "description": "{self} also gains Ward.\nHardened Light holds up to 4 instead of 3.",
        "effects": [
         {
          "trigger": "static",
@@ -2571,7 +2571,7 @@
        ]
       },
       {
-       "description": "Hardlight Pulse gains Spread. {self} gains 1 Hardened Light per Sprite hit, up to 5.",
+       "description": "Hardlight Pulse gains Spread.\n{self} gains 1 Hardened Light per Sprite hit, up to 5.",
        "effects": [
         {
          "trigger": "static",
@@ -2600,7 +2600,7 @@
      },
      "steps": [
       {
-       "description": "Hardlight Pulse gains Chain 2. {self} also gains 1 Charged.",
+       "description": "Hardlight Pulse gains Chain 2.\n{self} also gains 1 Charged.",
        "effects": [
         {
          "trigger": "static",
@@ -2619,7 +2619,7 @@
        ]
       },
       {
-       "description": "Hardlight Pulse gains Chain 3 instead of Chain 2. {self} gains 2 Charged instead of 1.",
+       "description": "Hardlight Pulse gains Chain 3 instead of Chain 2.\n{self} gains 2 Charged instead of 1.",
        "effects": [
         {
          "trigger": "static",

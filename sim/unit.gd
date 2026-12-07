@@ -123,11 +123,6 @@ var passive: Dictionary = {}     # the chassis passive as content, for the codex
 var chassis_id: String = ""
 var hardpoints: int = 0          # free slots; the die is these plus the chassis's fixed components
 
-## Damaged components. A destroyed component is damaged and stays that way across
-## skirmishes and battles until repaired in the hangar. Maps a die entry index to the
-## original, undamaged component.
-var damaged_faces: Dictionary = {}
-
 ## Modules fitted (content ids, in slot order), for the codex and the hangar; the engine runs
 ## them as loadout modifiers sourced "module" (ContentDB.fit_module).
 var modules: Array[String] = []
@@ -227,6 +222,11 @@ func is_static() -> bool:
 	return traits.has("defense")
 
 
+## An elite pack: a composition of the elite size, a Fracture's call or a wanderer (composition_size).
+func is_elite() -> bool:
+	return composition_size == "elite"
+
+
 ## A flyer or a winged pack: it and a grounded unit pass each other and never meet but in a
 ## fight (Ryan, 29 October: "flyers and ground never interact except to fight").
 func airborne() -> bool:
@@ -295,17 +295,3 @@ func _named(p: Dictionary) -> Dictionary:
 			eff["line"] = Templates.with_self(str(eff["line"]), {"self": who})
 	return out
 
-
-func damaged_component_count() -> int:
-	return damaged_faces.size()
-
-
-## Meta-level repair: every damaged component goes back to what it was.
-func repair_faces() -> void:
-	if die == null:
-		damaged_faces.clear()
-		return
-	for idx in damaged_faces.keys():
-		if idx < die.faces.size():
-			die.faces[idx] = damaged_faces[idx]
-	damaged_faces.clear()

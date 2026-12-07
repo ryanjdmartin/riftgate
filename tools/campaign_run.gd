@@ -23,8 +23,7 @@ extends SceneTree
 ## first battle brings the fourth machine (19 November: won, it takes the first of the host
 ## maker's machines put up, drawn by the seed, so no preference; lost, the tender's leftover
 ## comes unasked). Nothing else brings anything in yet (the later offers, research and building
-## are not built), so a run is those four and what it loses: the loss rate with no inflow,
-## which is the number destroyed-is-gone waits on (bible section 10, the numbers row).
+## are not built), so a run is those four and what it loses.
 
 const OUT := "res://docs/campaign_run.md"
 
@@ -177,10 +176,10 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 		if r["city"] == c.db.capital_maker():
 			out["finale"] = true
 		if verbose:
-			print("turn %d, Convergence %d: %s at %s (%s%s), %s, gate %d left, %d machines, lost %s, wrecked %s, salvage +%d; capital %d" % [
+			print("turn %d, Convergence %d: %s at %s (%s%s), %s, gate %d left, %d machines, wrecked %s, salvage +%d; capital %d" % [
 				int(r["turn"]), c.convergence, "won" if r["result"] == "won" else r["result"], r["city"], r["faction"],
 				(" + " + str(r["guest"])) if str(r["guest"]) != "" else "", "wiped" if r["wiped"] else "standing",
-				int(r["gate_left"]), uids.size(), str(r["lost"]), str(r["wrecked"]), int(r["salvage"]), c.capital().gate])
+				int(r["gate_left"]), uids.size(), str(r["wrecked"]), int(r["salvage"]), c.capital().gate])
 		# Everything above one rush goes on the capital's gate.
 		# Salvage goes into the capital's gate (nothing else can be built yet); Favour waits for
 		# rushes.
@@ -368,8 +367,6 @@ func report() -> String:
 		battles.append_array(r["reports"])
 	var by := {"won": 0, "held": 0, "fell": 0}
 	var wiped := 0
-	var lost_won: Array[float] = []
-	var lost_all: Array[float] = []
 	var wrecked_all: Array[float] = []
 	var salvage_won: Array[float] = []
 	var loot_salvage: Array[float] = []
@@ -380,13 +377,11 @@ func report() -> String:
 		by[b["result"]] = int(by[b["result"]]) + 1
 		if b["wiped"]:
 			wiped += 1
-		lost_all.append(float(b["lost"].size()))
 		wrecked_all.append(float(b["wrecked"].size()))
 		phases_all.append(float(b["phases"]))
 		caches_all.append(float((b.get("loot", []) as Array).size()))   # claimed; banked on a won or held battle
 		loot_salvage.append(float(b.get("loot_salvage", 0)))
 		if b["result"] == "won":
-			lost_won.append(float(b["lost"].size()))
 			salvage_won.append(float(b["salvage"]))
 			favour_won.append(float(b.get("favour", 0)))
 	var n := maxi(1, battles.size())
@@ -397,8 +392,6 @@ func report() -> String:
 	L.append("")
 	L.append("| Measure | Mean | Range |")
 	L.append("|---|---|---|")
-	L.append("| Components destroyed per won battle (gone for good; the inflow has to beat this) | %s |" % _band(lost_won))
-	L.append("| Components destroyed per battle, any outcome | %s |" % _band(lost_all))
 	L.append("| Machines wrecked per battle | %s |" % _band(wrecked_all))
 	L.append("| Salvage banked per won battle (the kills' and the loot's) | %s |" % _band(salvage_won))
 	L.append("| Caches banked per battle (a fall loses what was claimed) | %s |" % _band(caches_all))
@@ -494,8 +487,8 @@ func report() -> String:
 	# By tier and by faction.
 	L.append("## By kind, tier of the Convergence, lead faction, squad size and guest")
 	L.append("")
-	L.append("| | Battles | Won | Fell | Wiped | Destroyed per battle |")
-	L.append("|---|---|---|---|---|---|")
+	L.append("| | Battles | Won | Fell | Wiped |")
+	L.append("|---|---|---|---|---|")
 	var tiers := {}
 	var facs := {}
 	for b in battles:
@@ -504,46 +497,43 @@ func report() -> String:
 		for key in [tk, fk]:
 			var bucket: Dictionary = tiers if key == tk else facs
 			if not bucket.has(key):
-				bucket[key] = {"n": 0, "won": 0, "fell": 0, "wiped": 0, "lost": 0}
+				bucket[key] = {"n": 0, "won": 0, "fell": 0, "wiped": 0}
 			var e: Dictionary = bucket[key]
 			e["n"] += 1
 			e["won"] += 1 if b["result"] == "won" else 0
 			e["fell"] += 1 if b["result"] == "fell" else 0
 			e["wiped"] += 1 if b["wiped"] else 0
-			e["lost"] += b["lost"].size()
 	var squads := {}
 	var guests := {}
 	var kinds := {}
 	for b in battles:
 		var kk := "the finale" if bool(b.get("finale", false)) else ("a final" if bool(b.get("final", false)) else "a battle")
 		if not kinds.has(kk):
-			kinds[kk] = {"n": 0, "won": 0, "fell": 0, "wiped": 0, "lost": 0}
+			kinds[kk] = {"n": 0, "won": 0, "fell": 0, "wiped": 0}
 		var ke: Dictionary = kinds[kk]
 		ke["n"] += 1
 		ke["won"] += 1 if b["result"] == "won" else 0
 		ke["fell"] += 1 if b["result"] == "fell" else 0
 		ke["wiped"] += 1 if b["wiped"] else 0
-		ke["lost"] += b["lost"].size()
 	for b in battles:
 		var sk := "%d machines" % int(b["squad"])
 		var gk := "with a guest" if str(b["guest"]) != "" else "lead alone"
 		for pair in [[squads, sk], [guests, "%s, %s" % [sk, gk]]]:
 			var bucket: Dictionary = pair[0]
 			if not bucket.has(pair[1]):
-				bucket[pair[1]] = {"n": 0, "won": 0, "fell": 0, "wiped": 0, "lost": 0}
+				bucket[pair[1]] = {"n": 0, "won": 0, "fell": 0, "wiped": 0}
 			var e: Dictionary = bucket[pair[1]]
 			e["n"] += 1
 			e["won"] += 1 if b["result"] == "won" else 0
 			e["fell"] += 1 if b["result"] == "fell" else 0
 			e["wiped"] += 1 if b["wiped"] else 0
-			e["lost"] += b["lost"].size()
 	for bucket in [kinds, tiers, facs, squads, guests]:
 		var ks: Array = bucket.keys()
 		ks.sort()
 		for k in ks:
 			var e: Dictionary = bucket[k]
 			var m := maxi(1, int(e["n"]))
-			L.append("| %s | %d | %d%% | %d%% | %d%% | %.2f |" % [k, int(e["n"]), 100 * int(e["won"]) / m, 100 * int(e["fell"]) / m, 100 * int(e["wiped"]) / m, float(e["lost"]) / m])
+			L.append("| %s | %d | %d%% | %d%% | %d%% |" % [k, int(e["n"]), 100 * int(e["won"]) / m, 100 * int(e["fell"]) / m, 100 * int(e["wiped"]) / m])
 	L.append("")
 	# The fights by the pack's threat rating and the machines in them (the long wall brief,
 	# section 5): one pack a fight, so a fight holds the machines the map's rule sent at it.

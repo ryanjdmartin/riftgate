@@ -1,12 +1,12 @@
 class_name FormationBox
 extends Control
 
-## A pack's formation, the plate a double-tap on a pack opens on the map (Ryan, 23 November: "When
+## A pack's formation, the plate a hold on a pack opens on the map (Ryan, 23 November: "When
 ## double tapping a pack, it should show the formation. Double tapping a unit in the formation
 ## opens it's codex entry"; 24 November: "Selecting a unit in the formation display on the map should
 ## only need a single tap, not double"): the pack's name and what it is, then its grid as the fight will deal it,
-## the back rank over the front as the skirmish stands them, each foe its picture on a plate and an
-## empty cell a dashed one. A tap on a foe asks for its codex (`foe_tapped`), which
+## the back rank over the front as the skirmish stands them, each foe its picture on a plate (a massive
+## foe's over its column's two cells) and an empty cell a dashed one. A tap on a foe asks for its codex (`foe_tapped`), which
 ## the screen opens in its place, BACK on it returning here. A shade over the whole screen, the
 ## panel over it; a tap outside shuts it (no CLOSE: Ryan, 23 November). Its rank labels are the codex's words for a rank.
 
@@ -50,7 +50,7 @@ class _Grid extends Control:
 		accept_event()
 		var hit := -1
 		for i in range(cells.size()):
-			if cell_rect(i).has_point(event.position) and not str(cells[i]).is_empty():
+			if not str(cells[i]).is_empty() and FormationBox.cell_span(cells, i, cell_rect).has_point(event.position):
 				hit = i
 		if hit >= 0:
 			cell_tapped.emit(hit)
@@ -60,7 +60,9 @@ class _Grid extends Control:
 		draw_string(mono, Vector2(cell_rect(4).position.x, LABEL_H - 4.0), "BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Palette.HUD, 0.8))
 		draw_string(mono, Vector2(cell_rect(0).position.x, cell_rect(0).position.y - 4.0), "FRONT", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Palette.HUD, 0.8))
 		for i in range(8):
-			var r := cell_rect(i)
+			if FormationBox.covered(cells, i):
+				continue
+			var r := FormationBox.cell_span(cells, i, cell_rect)
 			var fid := str(cells[i]) if i < cells.size() else ""
 			if fid.is_empty():
 				UnitView.dashed_rect(self, r.grow(-6.0), Color(Palette.HUD, 0.35), 2.0)
@@ -124,6 +126,28 @@ func open(title: String, subtitle: String, cells: Array) -> void:
 	visible = true
 	_panel.reset_size()
 	_panel.size = Vector2(WIDTH, _panel.get_combined_minimum_size().y)
+
+
+## Whether foe `fid` stands on both ranks of its column (a massive foe, its content's size 2).
+static func is_massive(fid: String) -> bool:
+	var db := ContentDB.load_default()
+	return db.foes.has(fid) and int((db.foes[fid] as Dictionary).get("size", 1)) >= 2
+
+
+## Whether cell `i` (of eight, the front rank's four then the back's) is the back half of a massive
+## foe standing in the front cell of its column, so the front cell's picture covers it (Ryan, 5
+## December: "Massive units in a formation preview should show them taking both slots").
+static func covered(cells: Array, i: int) -> bool:
+	return i >= 4 and i < cells.size() and str(cells[i]).is_empty() and is_massive(str(cells[i - 4]))
+
+
+## The rect cell `i` fills, `rect_of` giving each cell's own: a massive foe's runs over its column's
+## two ranks, the back's and the front's.
+static func cell_span(cells: Array, i: int, rect_of: Callable) -> Rect2:
+	var r: Rect2 = rect_of.call(i)
+	if i < 4 and i < cells.size() and is_massive(str(cells[i])) and covered(cells, i + 4):
+		r = r.merge(rect_of.call(i + 4))
+	return r
 
 
 ## A unit's eight cells: its dealt grid where it has one (a pack's), else the grid its fight deals

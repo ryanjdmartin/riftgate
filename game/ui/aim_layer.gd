@@ -9,10 +9,14 @@ extends Control
 ## (drawn in, heavier, bracket corners breathing round it); a spend
 ## waiting on its second target (a Swap) keeps the crosshair pinned on its first.
 ##
-## The tether runs from the die's middle, over the die, to the crosshair (Ryan, 24 November: "lock
-## in 'over' for the tether and remove the control"). The whole aim is drawn in the HUD's colour,
-## and heavy corners wrap the die's own face, never the chips on its rail (24 November). `die` is
-## the face's rect and `to` the finger, in this layer's space; nothing shows while `active` is false.
+## The tether runs from under the die to the crosshair, so what the die will deal stays whole
+## (Ryan, 5 December: "move the crosshair line to under the die instead of over", where on 24
+## November it had run over the die from its middle: "lock in 'over' for the tether and remove the
+## control"): its dashes leave from the face's edge, laid and crawling as if from its middle, and
+## the layer stays over the controls and the machines, so a tether to REBOOT or to a Frame stays
+## whole. The whole aim is drawn in the HUD's colour, and heavy corners wrap the die's own face,
+## never the chips on its rail (24 November). `die` is the face's rect and `to` the finger, in this
+## layer's space; nothing shows while `active` is false.
 
 ## The crosshair rides under the finger, large, so it shows all round a fingertip (Ryan, 22
 ## November: "Crosshair under finger, but it can be large for visibility"; 24 November: "can be
@@ -63,6 +67,39 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+## The tether's dashes `t` seconds in, each a pair of points: from where the line leaves the die's
+## face to the crosshair's ring, crawling toward it, the dashes laid from the face's middle so they
+## come out from under the die.
+func tether_dashes(t: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var span := to - from
+	var length := span.length()
+	if length <= RADIUS + 4.0:
+		return out
+	var dir := span / length
+	var start := _leaves(die, from, dir)
+	var run := length - RADIUS - 2.0
+	var d := fmod(t * RATE * 6.0, DASH + GAP) - (DASH + GAP)
+	while d < run:
+		var a := maxf(d, start)
+		var b := minf(d + DASH, run)
+		if b > a:
+			out.append(from + dir * a)
+			out.append(from + dir * b)
+		d += DASH + GAP
+	return out
+
+
+## How far from `p`, inside `rect`, a line toward `dir` (a unit vector) runs before it leaves it.
+static func _leaves(rect: Rect2, p: Vector2, dir: Vector2) -> float:
+	var best := INF
+	for axis in range(2):
+		if absf(dir[axis]) > 0.0001:
+			var edge := rect.end[axis] if dir[axis] > 0.0 else rect.position[axis]
+			best = minf(best, (edge - p[axis]) / dir[axis])
+	return maxf(best, 0.0) if best < INF else 0.0
+
+
 func _draw() -> void:
 	if not active:
 		return
@@ -70,21 +107,11 @@ func _draw() -> void:
 	var dark := Color(Palette.BG, 0.85)
 	var col := colour if locked or pinned else Color(colour, 0.85)
 	var r := RADIUS
-	# The tether: dashes from the die's middle to the crosshair's ring, crawling toward it, each on
-	# a dark edge so it holds on the sky, the field, the tray and the die alike.
-	var span := to - from
-	var length := span.length()
-	var dir := span / maxf(length, 0.001)
-	if length > r + 4.0:
-		var run := length - r - 2.0
-		var d := fmod(t * RATE * 6.0, DASH + GAP) - (DASH + GAP)
-		while d < run:
-			var a := maxf(d, 0.0)
-			var b := minf(d + DASH, run)
-			if b > a:
-				draw_line(from + dir * a, from + dir * b, dark, TETHER_W + 3.0)
-				draw_line(from + dir * a, from + dir * b, col, TETHER_W)
-			d += DASH + GAP
+	# The tether, each dash on a dark edge so it holds on the sky, the field and the tray alike.
+	var dashes := tether_dashes(t)
+	for k in range(0, dashes.size(), 2):
+		draw_line(dashes[k], dashes[k + 1], dark, TETHER_W + 3.0)
+		draw_line(dashes[k], dashes[k + 1], col, TETHER_W)
 	# The die in hand: heavy corners round it.
 	Hud.brackets(self, die.grow(CORNER_OUT), CORNER, dark, 7.0)
 	Hud.brackets(self, die.grow(CORNER_OUT), CORNER, col, 4.0)

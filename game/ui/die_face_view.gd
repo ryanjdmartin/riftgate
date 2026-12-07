@@ -13,8 +13,10 @@ extends Control
 ##
 ## Gestures (the skirmish's, Ryan, 30 October):
 ##   tap         -> `tapped`          read the die: its readout opens, or closes
-##   double-tap  -> `double_tapped`   the whole die (the screen opens it)
-##   hold        -> `held` / `hold_released`   lock or unlock
+##   double-tap  -> `double_tapped`   lock or unlock (Ryan, 5 December: "the die lock will need to
+##                                    change from hold to double-tap, so that will be the only place the
+##                                    delay will still exist")
+##   hold        -> `held` / `hold_released`   the whole die (the screen opens it), as a hold opens a codex
 ##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   spend the face on a target
 ## With `confirm_taps` a tap lands only once the double-tap window has passed with no second tap,
 ## so a double-tap never shows a tap's work; the face lights from the touch until the tap lands.
@@ -101,6 +103,8 @@ var passing: int = 0         # the heat its machine would pass now (the Puffin's
 var slot: int = 0            # the entry's place on its die, from one; 0 draws none
 var upgrades: int = 0        # the branch's steps its machine has taken on this piece (Effects.steps_on): a chevron each under its place
 var locked: bool = false
+var held_over: bool = false    # locked in by a commander's power (Lock In): locked this round, used or not, its entry kept for the next; doubled brackets and LOCKED IN
+var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
 var charged: bool = false      # armed for its charged form, a muster paid at the spend (the Swallowtail's): a double frame and the word above
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
@@ -311,16 +315,22 @@ func _draw() -> void:
 	_veiled = false
 	if veil:
 		_draw_veil()
+	if aimed and not dead:
+		# A power in hand may land here (the commander's): heavy corners breathing round the face,
+		# wider and heavier than a lock's, so the two never read alike.
+		var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
+		Hud.brackets(self, Rect2(Vector2(0, bob), Vector2(FACE, FACE)).grow(9.0), 18.0, Color(Palette.TARGET, 0.65 + 0.35 * sin(_t * 6.0)), 3.5)
 
 
-## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in the red-red and
-## heavier, and a plate at the middle with its mark and what ends it, its rounds left or the
-## reboot's mark for a jam that waits on one. Hot, for the phone.
+## The veil over a dark entry's own face: dark stripes across it, a foe's jam's in Jammed's colour
+## (a debuff's, the term's on its chip and in text; the pure red is Death's) and heavier, and a
+## plate at the middle with its mark and what ends it, its rounds left or the reboot's mark for a
+## jam that waits on one. Hot, for the phone.
 const VEIL_STRIPE := 14.0
 func _draw_veil() -> void:
 	var bob := sin(_t * 1.6 + _phase) * BOB_PX if animate else 0.0
 	var rect := Rect2(Vector2(0, bob), Vector2(FACE, FACE)).grow(-3.0)
-	var col := Palette.LOSS if jammed else Palette.INK
+	var col := Terms.colour("jammed") if jammed else Palette.INK
 	# Stripes at 45 degrees, clipped to the face's square by their ends.
 	var k := -FACE
 	while k < FACE:
@@ -363,6 +373,11 @@ func _draw_face() -> void:
 		Hud.stroke_poly(self, Hud.cut(rect, CUT), hud, 3.0)
 	if locked and not spent and not dead:
 		Hud.brackets(self, rect.grow(6.0), 14.0, hud, 1.5)
+		if held_over:
+			Hud.brackets(self, rect.grow(12.0), 18.0, hud, 2.5)   # locked in (the commander's Lock In): a second, heavier set outside, the lock's own told apart by its structure
+	if held_over and not dead:
+		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED IN", HORIZONTAL_ALIGNMENT_CENTER, FACE, 11, Color(hud, alpha))   # used or not: the entry it keeps into next round
+	elif locked and not spent and not dead:
 		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED", HORIZONTAL_ALIGNMENT_CENTER, FACE, 10, hud)
 	if charged and not spent and not dead:
 		# Armed (the Swallowtail's muster): a second frame outside the first and the word, so the
@@ -405,19 +420,19 @@ func _draw_face() -> void:
 	var faded := func(c: Color) -> Color: return Color(c, c.a * alpha * dip)
 	match mark:
 		"vent":
-			Glyphs.draw(self, "vent", mc, VENT_W, ink, 2.4)
+			Glyphs.draw_lines(self, "vent", mc, VENT_W, ink, 2.4)
 		"ammo":
 			pass   # a reload cools nothing: its shells and its number are the whole mark
 		"blank":
-			Glyphs.draw(self, "blank", mc + Vector2(0.0, 8.0), 40, ink, 3.0)
+			Glyphs.draw_lines(self, "blank", mc + Vector2(0.0, 8.0), 40, ink, 3.0)
 		"shield":
-			Glyphs.draw(self, mark, mc + Vector2(0.0, SHIELD_DY), SHIELD_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc + Vector2(0.0, SHIELD_DY), SHIELD_W, ink, 2.4)
 		"shield_vent":
-			Glyphs.draw(self, mark, mc + Vector2(0.0, COMBO_DY), COMBO_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc + Vector2(0.0, COMBO_DY), COMBO_W, ink, 2.4)
 		"equipment":
-			Glyphs.draw(self, mark, mc, GEAR_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc, GEAR_W, ink, 2.4)
 		_:
-			Glyphs.draw(self, mark, mc, MAIN_W, ink, 2.4)
+			Glyphs.draw_lines(self, mark, mc, MAIN_W, ink, 2.4)
 	# What it delivers, inside the mark: a weapon's blow (or what it will deal over the foe in
 	# hand), a shield's shield, a vent's cooling under its steam, both for an entry that does both
 	# (shield | cool, each under its own mark, in its own colour: Ryan, 3 November), a reload's
@@ -496,8 +511,8 @@ func _draw_face() -> void:
 		if bool(cst[3]):
 			draw_line(Vector2(cx - 1.0, COST_Y - 6.0 + bob), Vector2(cx + tw + 1.0, COST_Y - 6.0 + bob), cc, 2.0)
 		cx += tw + 8.0
-	if locked and not spent:
-		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, hud, 2.0)
+	if (locked and not spent) or (held_over and not dead):
+		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, Color(hud, 1.0 if not spent else 0.6), 2.0)   # a die locked in keeps its mark used too
 	var tags := rail_tags()
 	var struck: Array[int] = []   # the chips a shut gate strikes, by their place on the rail
 	for i in range(tags.size()):
@@ -576,8 +591,8 @@ static func number_mark(f: Face) -> String:
 ## equipment has none): the status a buff grants (its term's id); a debuff's own rule where the
 ## rule has a mark (the Combat Translocator's swap, the Web Bomb's web as the mark it leaves on a
 ## foe: rules written on their one piece since 15 November, their marks kept), else its first
-## keyword that does something to a foe, in content's order (a reach, an area or Rapid stays on
-## the rail); the star when what it does is a rule of its own (the Lorentz Contractor's mines, the
+## keyword that does something to a foe, in content's order (an area, Rapid or Instant stays on
+## the rail: Terms.SHAPES); the star when what it does is a rule of its own (the Lorentz Contractor's mines, the
 ## Reveille Horn's charged turn); "" for any other entry. The rail never shows it twice.
 static func inside_effect(f: Face) -> String:
 	if f == null or not f.is_equipment():
@@ -593,7 +608,7 @@ static func inside_effect(f: Face) -> String:
 			return "webbed"
 		for k in f.keywords:
 			var name: String = Face.KEYWORD_NAMES[k]
-			if Terms.has(name) and Terms.group(name) != "plain" and not Terms.glyph(name).is_empty():
+			if Terms.has(name) and not Terms.SHAPES.has(name) and not Terms.glyph(name).is_empty():
 				return name
 	return "star" if f.has_unique_rule() else ""
 

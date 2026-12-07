@@ -196,7 +196,7 @@ func _draw() -> void:
 	if not glyph.is_empty():
 		var gs := minf(size.x, size.y) * 0.42
 		var gc := Vector2(cx, size.y * 0.5) if text.is_empty() else Vector2(size.y * 0.5, size.y * 0.5)
-		Glyphs.draw(self, glyph, gc, gs, ink, 2.2)
+		Glyphs.draw_lines(self, glyph, gc, gs, ink, 2.2)   # the chrome's marks are lines, as the chrome is
 		if text.is_empty() and not badge.is_empty():
 			draw_string(Hud.mono(), Vector2(0, size.y - 8.0), badge, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10.0, 15, ink)
 			return

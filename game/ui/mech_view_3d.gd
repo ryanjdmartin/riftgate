@@ -200,6 +200,14 @@ static func sheen_light(energy: float = SHEEN) -> DirectionalLight3D:
 	return l
 
 
+## When both its views render (SubViewport's update modes): the battle map's portraits render
+## their first two frames and hold them as stills (BattleMapView.portrait_of).
+func set_update(mode: int) -> void:
+	render_target_update_mode = mode
+	if _inner != null:
+		_inner.render_target_update_mode = mode
+
+
 ## How hot this view's sheen is; the skirmish asks for more than the codex.
 func set_sheen(energy: float) -> void:
 	var l := _camera.get_node_or_null("Sheen")
@@ -207,8 +215,15 @@ func set_sheen(energy: float) -> void:
 		(l as DirectionalLight3D).light_energy = energy
 
 
+## Whether a model's file is in the game, asked of the resource loader once a model. The map
+## asks it of every cache twice a frame, and on the phone each ask is a lookup in the package
+## (3 December: the caches cost the battle map more than its whole move range).
+static var _has_model := {}
+
 static func has_model(chassis_id: String) -> bool:
-	return ResourceLoader.exists("res://art/models/%s.glb" % chassis_id)
+	if not _has_model.has(chassis_id):
+		_has_model[chassis_id] = ResourceLoader.exists("res://art/models/%s.glb" % chassis_id)
+	return _has_model[chassis_id]
 
 
 ## Four toon tones from one colour, the way the maker ramps are built: two darker, the
@@ -1124,7 +1139,7 @@ func _setup(chassis_id: String, maker: String) -> void:
 			# On its hex at the floor's scale, a tall machine kept to the same share of the hex
 			# a wide one is; the pivot under the stage still turns and bobs in model units.
 			var tall := hi.y - minf(lo.y, 0.0)
-			var stand := float(MechRig.load_sidecar(chassis_id).get("stand", 1.0))   # a model's own share beside its class's (lowforge's `stand`: the Macaque's)
+			var stand := float(MechRig.load_sidecar(chassis_id).get("stand", 1.0))   # a model's own share beside its class's (lowforge's `stand`: the Macaque's and the Ammit's)
 			_field_scale = float(field.get("fill", 0.86)) * stand / maxf(0.001, maxf(widest, tall * 0.8))
 			var at: Vector2 = field["at"]
 			_stage.position = Vector3(at.x, float(field.get("lift", 0.0)), -at.y)
@@ -1320,7 +1335,7 @@ func _process(delta: float) -> void:
 ## A blow lands on this machine (the to-do's hit reaction, on Ryan's go of 3 November):
 ## `kind` "hull" (the hull took it) or "block" (its armour turned it on the bare hull, at half): the
 ## whole machine is shoved back from it on its body's servo (MechRig.jolt) and its hull flashes for
-## a beat in heat's red-orange, strongest on the side the blow came from; "shield" (its shield took
+## a beat in heat's colour, strongest on the side the blow came from; "shield" (its shield took
 ## it whole) moves nothing here, the shield's ripple being the unit view's. `side`, -1 to 1, where
 ## across the screen the blow came from, left to right.
 func hit(kind: String, side: float = 0.0) -> void:

@@ -676,14 +676,12 @@ func intent_on(u) -> bool:
 ## machine, the storms' three blows included; the content follows in a foe kit refresh).
 ## A steal is no rider since 16 November (Ryan's mark: "Doesn't need to be it's own rider"):
 ## Gilgamesh's Collect is a blow that jams and a step of its own, `appropriate`. A drain is no
-## rider since the same day: it is the Vampire Lord's own Ability, on every blow (`drains`). destroy:
-## any of the blow on the hull and the entry the machine's die shows is destroyed, blank until
-## the hangar mends it (Ryan, 15 November: "a boss-level rider, that destroys the visible face
-## if it damages hull at all. Only promoted form or superboss-level so we're not tuning the
-## economy around it"); a shield that takes the whole blow, a Barrier or a Ward keeps the entry.
-## A purge is a special, never a rider (28 October: a rider on a hitter's blow is a tax with no
-## decision), so it is no attack keyword; the validator refuses it on a blow.
-const ATTACK_KEYWORDS := ["scorch", "ablate", "jam", "corrupt", "brittle", "self_destruct", "all", "destroy", "expose"]
+## rider since the same day: it is the Vampire Lord's own Ability, on every blow (`drains`).
+## Destroy, which broke the entry a machine's die showed, is a planned draft since 4 December (Ryan:
+## "cut destroy from the code and send to planned"). A purge is a special, never a rider (28
+## October: a rider on a hitter's blow is a tax with no decision), so it is no attack keyword; the
+## validator refuses it on a blow.
+const ATTACK_KEYWORDS := ["scorch", "ablate", "jam", "corrupt", "brittle", "self_destruct", "all", "expose"]
 ## The specials that may never ride a blow (28 October).
 const SPECIALS_ONLY := ["dispel"]
 ## The riders that lay stacks, each a number on the move beside its keyword (24 October, as the

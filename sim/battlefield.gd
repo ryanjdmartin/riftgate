@@ -568,8 +568,12 @@ func catch_of(sq: Unit) -> Unit:
 func plan_walks() -> Dictionary:
 	var out: Dictionary = {}
 	var ends: Dictionary = {}   # pack id -> the hexes it will hold, for the packs after it
+	var steps := {}   # a way of moving and a footprint -> the step table its packs share (_walk_search)
 	for sq in packs():
-		var w := _walk(sq, _held_by_others(sq, ends))
+		var key := "%s %s" % [BattleMap.way_of(sq.traits), sq.footprint]
+		if not steps.has(key):
+			steps[key] = {}
+		var w := _walk(sq, _held_by_others(sq, ends), steps[key])
 		out[sq.id] = w
 		var held: Array = []
 		for o in sq.footprint:
@@ -669,10 +673,11 @@ static func distance_from(sq: Unit, at: Vector2i, u: Unit) -> int:
 ## its patrol of 22 September, a hex a turn within two of the rift, went on 10 November: Ryan, "I
 ## feel like the boss no longer should patrol"). A hunter heads for the nearest hex it
 ## can reach that puts its prey within the engage range, or as near as it gets; one whose prey
-## fell this round holds its ground. A pusher heads for its wall segment on the gate's apron row. It walks as far as its move goes, through every
+## fell this round holds its ground. A pusher heads for its wall segment on the gate's apron row, or
+## for a stretch it can strike this turn when its own lies further off. It walks as far as its move goes, through every
 ## other unit (10 November), never ending on another unit's hex. A pusher with no way to the gate
 ## waits, and the map says so.
-func _walk(sq: Unit, blocked: Dictionary) -> Walk:
+func _walk(sq: Unit, blocked: Dictionary, steps: Variant = null) -> Walk:
 	var w := Walk.new()
 	w.end = sq.pos
 	if sq.is_boss:
@@ -680,7 +685,7 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	var prey: Unit = pick_prey(sq) if sq.behaviour == "hunt" else null
 	if sq.behaviour == "hunt" and sq.prey == Unit.PREY_FELL:
 		return w   # its prey fell this round: it holds its ground (pick_prey)
-	var found := _walk_search(sq, blocked)
+	var found := _walk_search(sq, blocked, -1, steps)
 	var dist: Dictionary = found[0]
 	var prev: Dictionary = found[1]
 	var goal := sq.pos
@@ -689,29 +694,34 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 		var best_key := Vector2i(maxi(distance_from(sq, sq.pos, prey) - Unit.ENGAGE_RANGE, 0), 0)
 		for h in dist.keys():
 			var hx: Vector2i = h
-			if not _landable(sq, hx, blocked):
-				continue
 			var key := Vector2i(maxi(distance_from(sq, hx, prey) - Unit.ENGAGE_RANGE, 0), int(dist[hx]))
-			if key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y):
+			# Whether it may stop there is asked of a hex that would do better alone: the same goal,
+			# and no scan of every unit for the rest (_landable).
+			if (key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y)) and _landable(sq, hx, blocked):
 				best_key = key
 				goal = hx
 	elif not on_apron(sq, sq.pos) and sq.goal_col >= 0:
 		# A pusher walks to its wall segment (the long wall brief 3.3): the apron hex in its goal
 		# column when it is land and reachable, else the reachable land apron hex nearest that
-		# column, ties toward the gate's column, then the nearer walk.
-		var gate_col := Hex.axial_to_offset(map.gate).x
-		var best := Vector3i(1 << 30, 0, 0)
-		for h in dist.keys():
-			var hx: Vector2i = h
-			if not on_apron(sq, hx) or not _landable(sq, hx, blocked) or not _land(hx):
-				continue
-			var col := Hex.axial_to_offset(hx).x
-			var key := Vector3i(absi(col - sq.goal_col), absi(col - gate_col), int(dist[hx]))
-			if key.x < best.x or (key.x == best.x and (key.y < best.y or (key.y == best.y and key.z < best.z))):
-				best = key
-				goal = hx
-		if best.x == 1 << 30:
+		# column, ties toward the gate's column, then the nearer walk. Where that hex lies past
+		# this turn's walk and another it can land on lies inside it, it takes the one of those
+		# nearest its column instead (Ryan, 2 December: "re-route to the one closest to its
+		# original target, re-evaluating at the start of each foe phase"; 4 December, of a pack
+		# "standing in front of a line of mechs ... going the long way round right now, when
+		# there's a different wall it could reach this turn"). Read afresh whenever the walks are
+		# planned; its segment stays its own.
+		goal = _apron_goal(sq, dist, blocked)
+		if goal == NO_HEX:
+			goal = sq.pos
 			w.waits = true
+		else:
+			var now := _walk_search(sq, blocked, sq.movespeed)
+			if not (now[0] as Dictionary).has(goal):
+				var near := _apron_goal(sq, now[0], blocked)
+				if near != NO_HEX:
+					goal = near
+					dist = now[0]
+					prev = now[1]
 	elif not on_apron(sq, sq.pos):
 		# No segment (a pack made by hand, a hunter left without prey): the nearest apron hex.
 		var best := 1 << 30
@@ -745,6 +755,24 @@ func _walk(sq: Unit, blocked: Dictionary) -> Walk:
 	if catches_at(sq, w.end, prey):
 		w.catches = prey.id
 	return w
+
+
+## Of the hexes a search reached (`dist`), the land hex of the apron a pusher may stop on that lies
+## nearest its segment's column, ties toward the gate's column, then the nearer walk; NO_HEX for none.
+func _apron_goal(sq: Unit, dist: Dictionary, blocked: Dictionary) -> Vector2i:
+	var gate_col := Hex.axial_to_offset(map.gate).x
+	var goal := NO_HEX
+	var best := Vector3i(1 << 30, 0, 0)
+	for h in dist.keys():
+		var hx: Vector2i = h
+		if not on_apron(sq, hx) or not _landable(sq, hx, blocked) or not _land(hx):
+			continue
+		var col := Hex.axial_to_offset(hx).x
+		var key := Vector3i(absi(col - sq.goal_col), absi(col - gate_col), int(dist[hx]))
+		if key.x < best.x or (key.x == best.x and (key.y < best.y or (key.y == best.y and key.z < best.z))):
+			best = key
+			goal = hx
+	return goal
 
 
 ## The hex a shortest way reaches `c` from, the one nearest the rift of those that serve: read
@@ -802,33 +830,68 @@ func _land(h: Vector2i) -> bool:
 
 ## Dijkstra over the horde's ground from a pack's hex: [cost, prev]. Unbounded, or inside
 ## `budget` of move when one is given, a water hex then entered with whatever is left
-## (BattleMap.spend), as a machine's own search does.
-func _walk_search(sq: Unit, blocked: Dictionary, budget: int = -1) -> Array:
+## (BattleMap.spend), as a machine's own search does. Every walk on the enemy's turn and on the
+## map's preview runs it, a pack each, after every change the player makes (BattleScreen._refresh),
+## so it is kept cheap: a hex's step is read once (_step_onto) into `steps`, a table plan_walks
+## shares between its packs of one way of moving and one footprint (the map holds still while it
+## plans; a fresh one when none is given), and the hexes reached wait in a queue a cost, taken in
+## the order a scan of them all for the least would take them (by cost, then as reached). The
+## order matters: `dist` keeps its keys in that order and a walk takes the first of equals
+## (_walk), so every walk is what the scan gave (4 December: plan_walks from about 41 ms to 7 on
+## the desk, where laying a move had held a frame 62 to 146 ms on the Pixel).
+func _walk_search(sq: Unit, blocked: Dictionary, budget: int = -1, steps: Variant = null) -> Array:
+	var structure := {}
+	for h in map.gate_hexes + map.rift_hexes + map.wall_hexes:
+		structure[h] = true   # BattleMap.is_structure, as a set
+	var row: Array = BattleMap.CROSSINGS[BattleMap.way_of(sq.traits)]
+	var known: Dictionary = steps if steps != null else {}   # a hex -> a step's cost onto it, BattleMap.WALL where the pack may not walk
 	var dist := {sq.pos: 0}
 	var prev := {}
-	var frontier: Array = [[0, sq.pos]]
-	while not frontier.is_empty():
-		var best := 0
-		for i in range(1, frontier.size()):
-			if frontier[i][0] < frontier[best][0]:
-				best = i
-		var cur: Array = frontier.pop_at(best)
-		var d: int = cur[0]
-		var h: Vector2i = cur[1]
-		if d > dist[h]:
-			continue
-		for n in Hex.neighbors(h):
-			if not _walkable(sq, n):
-				continue
-			var c := BattleMap.spend(map.terrain[n], sq.traits, (1 << 20) if budget < 0 else budget - d)
-			if c < 0:
-				continue
-			var nd := d + c
-			if not dist.has(n) or nd < dist[n]:
-				dist[n] = nd
-				prev[n] = h
-				frontier.append([nd, n])
+	var queue: Array = [[sq.pos]]   # queue[d]: the hexes reached at cost d, in the order reached
+	var d := 0
+	while d < queue.size():
+		var at_d: Array = queue[d]
+		var i := 0
+		while i < at_d.size():
+			var h: Vector2i = at_d[i]
+			i += 1
+			if d > dist[h]:
+				continue   # reached for less since
+			for dir in Hex.DIRECTIONS:
+				var n: Vector2i = h + dir
+				var c: int
+				if known.has(n):
+					c = known[n]
+				else:
+					c = _step_onto(sq, n, structure, row)
+					known[n] = c
+				if c == BattleMap.WALL:
+					continue
+				if budget >= 0:
+					if budget - d <= 0:
+						continue
+					c = mini(c, budget - d)   # BattleMap.spend: a wade entered with whatever is left
+				var nd := d + c
+				if not dist.has(n) or nd < dist[n]:
+					dist[n] = nd
+					prev[n] = h
+					while queue.size() <= nd:
+						queue.append([])
+					(queue[nd] as Array).append(n)
+		d += 1
 	return [dist, prev]
+
+
+## What a step onto `n` costs a pack, its anchor there: BattleMap.WALL where any hex of its
+## footprint is off the map, a structure or ground its way of moving cannot cross (_walkable),
+## else the anchor's ground (BattleMap.step_on). `structure` holds the gate's, the rift's and the
+## wall's hexes; `row` is the pack's crossings (BattleMap.CROSSINGS).
+func _step_onto(sq: Unit, n: Vector2i, structure: Dictionary, row: Array) -> int:
+	for o in sq.footprint:
+		var h: Vector2i = n + o
+		if not map.terrain.has(h) or structure.has(h) or BattleMap.step_on(int(map.terrain[h]), row) == BattleMap.WALL:
+			return BattleMap.WALL
+	return BattleMap.step_on(int(map.terrain[n]), row)
 
 
 ## The enemy's turn: every pack walks what plan_walks says, and a pack on the gate's apron

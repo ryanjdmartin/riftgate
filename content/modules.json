@@ -52,6 +52,7 @@
   {
    "id": "reinforced_skeleton",
    "name": "Reinforced Skeleton",
+   "status": "planned",
    "maker": "minerva",
    "tier": 2,
    "codex": "",
@@ -60,6 +61,7 @@
     "hull": 8
    },
    "text": {
+    "status": "planned",
     "description": "{self}'s components cannot be destroyed.",
     "effects": [
      {
@@ -72,7 +74,8 @@
    "design": {
     "stage": "draft",
     "fantasy": "The Honey Badger's old passive, Minerva's legendary frame: whatever breaks, it keeps working.",
-    "niche": "Campaign insurance more than a fight effect (Ryan, 15 October: \"Never destroyed - module, yes. Tier 2 or 3, not sure. Can have positive stats since that's not that impactful an effect\"): tier two on Ryan's go of 31 October, the Ram Frame's hull line beside its rule."
+    "niche": "Campaign insurance more than a fight effect (Ryan, 15 October: \"Never destroyed - module, yes. Tier 2 or 3, not sure. Can have positive stats since that's not that impactful an effect\"): tier two on Ryan's go of 31 October, the Ram Frame's hull line beside its rule.",
+    "holes": "Back in design since 4 December, with Destroy out of the engine (Ryan: \"Same with skeleton, no destroy isnt a good passive anymore\"): nothing destroys a component, so its rule guards against nothing."
    }
   },
   {
@@ -163,7 +166,7 @@
    "stats": {},
    "text": {
     "status": "planned",
-    "description": "Its rolled weapons reach 1 higher.",
+    "description": "{self}'s rolled Weapons reach 1 higher.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -251,7 +254,7 @@
    "stats": {},
    "text": {
     "status": "planned",
-    "description": "Its rolled weapons' lowest roll is 1 higher.",
+    "description": "{self}'s rolled Weapons' lowest roll is 1 higher.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -484,7 +487,7 @@
    "flavour": "",
    "stats": {},
    "text": {
-    "description": "Doubles the number of hits for Weapons and Debuffs. Base Weapon damage is halved (rounded down, minimum 1).",
+    "description": "Doubles the number of hits for Weapons and Debuffs.\nBase Weapon damage is halved (rounded down, minimum 1).",
     "effects": [
      {
       "trigger": "on_attack",

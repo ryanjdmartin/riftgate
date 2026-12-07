@@ -116,6 +116,9 @@ HOOKS = {
     "machine_lost": (1.0, True,
                      ["machine lost", "unit destroyed"],
                      []),
+    # Unsaid since 4 December, Destroy a planned draft (Ryan: "cut destroy from the code and send to
+    # planned"; "There's a potential for a Boss ability to destroy a component, but that's not
+    # finalized"): kept for that ability, and cut if it never lands (docs/todo.md).
     "component_destroyed": (1.0, True,   # the damaged pair folded in when Cracked went (Ryan, 25 October: "Fold Jenny lines in")
                             ["component destroyed", "hardpoint lost", "component damaged", "hardpoint hit"],
                             []),

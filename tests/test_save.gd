@@ -335,16 +335,7 @@ func test_a_compositions_members_survive_the_trip() -> void:
 func test_damage_and_statuses_survive_the_trip() -> void:
 	var b := _battle(4)
 	var m: Unit = b.mechs()[0]
-	# Two destroyed entries, a battle reward and a skirmish status, by hand.
-	var original: Face = m.die.faces[0].duplicate_face()
-	m.damaged_faces[0] = original
-	var first := Face.blank()
-	first.component = original.component
-	m.die.faces[0] = first
-	var gone := Face.blank()
-	gone.component = m.die.faces[1].component
-	m.damaged_faces[1] = m.die.faces[1].duplicate_face()
-	m.die.faces[1] = gone
+	# A battle reward and a skirmish status, by hand.
 	Effects.grant(m, Effects.make({"id": "reward", "name": "Reward", "description": "", "effects": [{"trigger": "static", "effect": "add_stat", "stat": "hull", "value": 20}]}, Effects.BATTLE, "reward"))
 	Effects.stack(m, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "foe:x", 2, Effects.DECAY_TURN)
 	Effects.stack(m, Effects.STATUS["scorched"], Effects.SKIRMISH, "foe:x", 2, Effects.DECAY_TURN_ALL)
@@ -352,12 +343,8 @@ func test_damage_and_statuses_survive_the_trip() -> void:
 	m.shield = 7
 	var back := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
 	var bm: Unit = back.field.unit_by_id(m.id)
-	assert_eq(bm.die.faces[0].kind, Face.Kind.BLANK, "the first destroyed entry is blank")
-	assert_eq(bm.die.faces[0].component, original.component, "and remembers what it was")
-	assert_eq(bm.die.faces[1].kind, Face.Kind.BLANK, "the second too")
-	assert_eq(bm.die.faces[1].component, gone.component, "and remembers what it was")
-	assert_eq(bm.damaged_component_count(), 2, "two to repair")
-	assert_eq(bm.damaged_faces[0].to_dict(), original.to_dict(), "the original kept for the hangar")
+	for i in range(m.die.faces.size()):
+		assert_eq(bm.die.faces[i].component, m.die.faces[i].component, "entry %d keeps its component" % i)
 	assert_eq(bm.hull, 33, "hull as it was")
 	assert_eq(bm.shield, 7, "shield as it was")
 	assert_eq(bm.hull_max, m.hull_max, "the reward still counts")
@@ -365,8 +352,6 @@ func test_damage_and_statuses_survive_the_trip() -> void:
 	Effects.turn_tick(bm)
 	assert_eq(Effects.stacks_of(bm, "ablating_mech"), 1, "Ablating still loses a stack at the turn's end")
 	assert_eq(Effects.stacks_of(bm, "scorched"), 0, "and Scorched every stack: each keeps its decay")
-	bm.repair_faces()
-	assert_eq(bm.die.faces[0].to_dict(), original.to_dict(), "and the hangar can repair it")
 
 
 func test_the_file_is_written_read_and_cleared() -> void:

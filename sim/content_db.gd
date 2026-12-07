@@ -41,6 +41,10 @@ var foes: Dictionary = {}
 var chassis: Dictionary = {}
 var components: Dictionary = {}
 var modules: Dictionary = {}
+## The commander's powers (content/commander.json, the bible's section 8): id -> entry, in the
+## file's order, and how many a squad brings (its `slots`). Commander reads them.
+var powers: Dictionary = {}
+var power_slots: int = 2
 ## The caches a battle's field holds (content/loot.json, built 7 November): kind id -> entry,
 ## and the file's rules (per_battle, rift_gap, wall_gap, behind_shell).
 var loot: Dictionary = {}
@@ -90,6 +94,9 @@ func load_dir(dir: String) -> void:
 	for cid in components.keys():
 		Skirmish.piece_names[str(cid)] = str(components[cid].get("name", str(cid)))
 	modules = _index(_read(dir + "modules.json"))
+	var cf := _read(dir + "commander.json")
+	powers = _index(cf)
+	power_slots = int(cf.get("slots", 2)) if (cf.get("slots", 2) is int or cf.get("slots", 2) is float) else 0
 	var lf := _read(dir + "loot.json")
 	loot = _index(lf)
 	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0))}
@@ -224,7 +231,7 @@ func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, l
 	if p is Dictionary:
 		u.passive = p
 		u.grant_passive(p, "chassis")
-	# Fitted components bring their own passives; a destroyed one keeps its bonuses only.
+	# Fitted components bring their own passives.
 	for cid in c.get("fixed", []) + fitted:
 		var cp = components.get(cid, {}).get("passive", null)
 		if cp is Dictionary:
@@ -417,12 +424,11 @@ func fit_tier(u: Unit) -> void:
 
 ## A machine's picks laid on it: each step's effects one passive sourced "branch", tied to the
 ## piece it tweaks, read through the pipeline like a module's (never written to a stat or a
-## component), so a destroyed piece takes its tweaks with it. Illegal picks lay nothing.
+## component). Illegal picks lay nothing.
 func fit_branches(u: Unit, picks: Array) -> void:
 	for s in branch_steps(u.chassis_id, picks):
-		# The piece the step rides: the one every effect names, so a destroyed piece takes its
-		# tweaks with it; a step on the passive, or on more than one piece, rides the passive, each
-		# effect still scoped to its own piece (a destroyed piece's entry is blank, and takes none).
+		# The piece the step rides: the one every effect names; a step on the passive, or on more
+		# than one piece, rides the passive, each effect still scoped to its own piece.
 		var on := {}
 		for eff in s["effects"]:
 			if eff is Dictionary:
@@ -1679,6 +1685,7 @@ func validate() -> Array[String]:
 	_validate_components(errs)
 	_validate_chassis(errs)
 	_validate_modules(errs)
+	_validate_powers(errs)
 	_validate_foes(errs)
 	_validate_factions(errs)
 	_validate_loot(errs)
@@ -2569,7 +2576,7 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 			errs.append("%s: stack_step is the stacks of per_stack's status a step takes: 1 or more, beside per_stack" % where)
 		# An effect that fires once a round (the Skua's stack of Ricochet for damaging a foe, Ryan,
 		# 11 November: "once per turn"): a gate on what an event fires (Effects.fire), which the
-		# pipeline's effects (static, on_attack, on_injury) never pass through.
+		# pipeline's effects (static, on_attack) never pass through.
 		# Or a static grant held once a round (20 November: the Honey Badger's Claw Instant the first
 		# time each turn, the Prairie Dog's first weapon strike on a Brittle foe Rapid), spent as its
 		# spend is made (Effects.mark_once).
@@ -2578,8 +2585,8 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		# Or the Clydesdale's Workhorse II (Ryan, 2 December: "The first non-Rapid, non-Instant
 		# component used each round"), a static swap_and_act taken at that use's end.
 		var once_spend := str(eff.get("once", "")) == "spend" and trig == "on_attack" and ["hit_heat", "lay_status"].has(effect)
-		if eff.has("once") and not once_spend and (str(eff["once"]) != "round" or ["on_attack", "on_injury"].has(trig) or (trig == "static" and not ["grant_keyword", "swap_and_act"].has(effect))):
-			errs.append("%s: once is \"round\", on an effect an event fires or a static grant_keyword or swap_and_act (never on_attack or on_injury), or \"spend\" on an on_attack hit_heat or lay_status" % where)
+		if eff.has("once") and not once_spend and (str(eff["once"]) != "round" or trig == "on_attack" or (trig == "static" and not ["grant_keyword", "swap_and_act"].has(effect))):
+			errs.append("%s: once is \"round\", on an effect an event fires or a static grant_keyword or swap_and_act (never on_attack), or \"spend\" on an on_attack hit_heat or lay_status" % where)
 		# The Cottonmouth's drum (19 October): every weapon and debuff fired as one shot of a flat number,
 		# a reach and a heat; never keyed on reach, which reads the rewrite.
 		if effect == "rewrite_weapon":
@@ -2925,6 +2932,53 @@ func _validate_modules(errs: Array[String]) -> void:
 			_validate_passive(where + " text", p, errs)
 		if (stats as Dictionary).is_empty() and not (text is Dictionary):
 			errs.append("%s: a module needs stats, a text or both" % where)
+
+
+## The commander's powers (content/commander.json): each a shown name and description, an effect
+## the engine runs (Commander.EFFECTS) unless it is a planned draft, a cooldown in whole rounds (0 or
+## more), a value where its effect reads one (rerolls: how many, 1 or more) and {value} in its
+## description only then, its internal text under design; and as many the engine runs as the
+## slots a squad fills, so the defaults are whole.
+func _validate_powers(errs: Array[String]) -> void:
+	if power_slots < 1 or power_slots > Commander.MAX_SLOTS:
+		errs.append("content/commander.json: slots is how many powers a squad brings, 1 to %d" % Commander.MAX_SLOTS)
+	var running := 0
+	for id in powers.keys():
+		var e: Dictionary = powers[id]
+		var where := "power %s" % id
+		for key in ["name", "effect", "cooldown", "description"]:
+			if not e.has(key):
+				errs.append("%s: missing %s" % [where, key])
+		_validate_design(where, e, errs)
+		var status := str(e.get("status", "implemented"))
+		if not VALID_STATUS.has(status):
+			errs.append("%s: status is one of %s (planned: kept, never offered)" % [where, ", ".join(VALID_STATUS)])
+		var effect := str(e.get("effect", ""))
+		if status == "implemented":
+			if not Commander.EFFECTS.has(effect):
+				errs.append("%s: effect %s is none the engine runs (%s); a draft carries \"status\": \"planned\"" % [where, effect, ", ".join(Commander.EFFECTS)])
+			else:
+				running += 1
+		var cd = e.get("cooldown", null)
+		if not (cd is int or cd is float) or float(cd) != floorf(float(cd)) or int(cd) < 0:
+			errs.append("%s: cooldown is a whole number of rounds, 0 or more" % where)
+		var reads := Commander.READS_VALUE.has(effect)   # rerolls, stacks: the number an effect reads
+		var v = e.get("value", null)
+		if reads and (not (v is int or v is float) or float(v) != floorf(float(v)) or int(v) < 1):
+			errs.append("%s: %s reads value, a whole number of 1 or more" % [where, effect])
+		elif not reads and e.has("value"):
+			errs.append("%s: %s reads no value" % [where, effect])
+		var d = e.get("description", "")
+		if not (d is String) or str(d).strip_edges().is_empty():
+			errs.append("%s: description is the power's lines as the player reads them" % where)
+		else:
+			for b in Templates.braces(str(d)):
+				if b != "self" and not (b == "value" and reads):
+					errs.append("%s: {%s} in its description is filled by nothing" % [where, b])
+		if e.has("target"):
+			errs.append("%s: whom a power is aimed at follows from its effect (Commander.TARGETS)" % where)
+	if running < power_slots:
+		errs.append("content/commander.json: %d powers the engine runs for %d slots; the defaults fill every slot" % [running, power_slots])
 
 
 func _validate_chassis(errs: Array[String]) -> void:
@@ -3642,7 +3696,7 @@ func _validate_foes(errs: Array[String]) -> void:
 		if f.has("tier") and (int(f["tier"]) < 1 or int(f["tier"]) > 3):
 			errs.append("%s: tier must be 1 to 3" % where)
 		if f.has("injures"):
-			errs.append("%s: 'injures' is gone; a move that destroys a component carries the destroy keyword" % where)
+			errs.append("%s: 'injures' is gone; no move destroys a component" % where)
 		if f.has("stun_resist"):
 			errs.append("%s: no foe resists a suppress by nature (10 October); drop stun_resist" % where)
 		# The rings are gone and the hunt is a composition's (Ryan, 8 November: "The composition

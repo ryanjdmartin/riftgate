@@ -105,7 +105,7 @@ func _init() -> void:
 # ---------------------------------------------------------------- one run
 
 ## One run, played to its end: {"seed", "team", "won", "battles_won", "lost_at", "stalled",
-## "battles": [{battle, tier, lead, guest, won, fights: [...], kit, wrecked, lost}], "roster", "ms"}.
+## "battles": [{battle, tier, lead, guest, won, fights: [...], kit, wrecked}], "roster", "ms"}.
 func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var r := QuickRun.new(seed_value)
@@ -152,7 +152,6 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 					var h: Dictionary = r.history[r.history.size() - 1]
 					battle_rec["won"] = bool(h["won"])
 					battle_rec["wrecked"] = h.get("wrecked", [])
-					battle_rec["lost"] = h.get("lost", [])
 					out["battles"].append(battle_rec)
 					if bool(h["won"]):
 						out["battles_won"] = int(out["battles_won"]) + 1
@@ -318,10 +317,10 @@ func report(results: Array, secs: float) -> String:
 	# By battle.
 	L.append("## By battle")
 	L.append("")
-	L.append("Each battle the runs reached: how many won it, the squad's hull standing as its boss fight opened (a wreck counts nothing), machines wrecked, components destroyed for good, and the squad's kit as it opened (hardpoint pieces by tier, then empty hardpoints and modules, a squad's mean).")
+	L.append("Each battle the runs reached: how many won it, the squad's hull standing as its boss fight opened (a wreck counts nothing), machines wrecked, and the squad's kit as it opened (hardpoint pieces by tier, then empty hardpoints and modules, a squad's mean).")
 	L.append("")
-	L.append("| Battle | Tier | Reached | Won | Hull before the boss | Wrecked | Destroyed | Kit: t0 / t1 / t2 / t3 · empty · modules | Machines |")
-	L.append("|---|---|---|---|---|---|---|---|---|")
+	L.append("| Battle | Tier | Reached | Won | Hull before the boss | Wrecked | Kit: t0 / t1 / t2 / t3 · empty · modules | Machines |")
+	L.append("|---|---|---|---|---|---|---|---|")
 	for n in range(1, QuickRun.BATTLES + 2):
 		var at_n: Array = []
 		for r in results:
@@ -333,7 +332,6 @@ func report(results: Array, secs: float) -> String:
 		var won_n := 0
 		var hull_boss: Array[float] = []
 		var wrecked := 0.0
-		var lost := 0.0
 		var kit := {"t0": 0.0, "t1": 0.0, "t2": 0.0, "t3": 0.0, "empty": 0.0, "modules": 0.0, "machines": 0.0}
 		for b in at_n:
 			if bool(b["won"]):
@@ -342,14 +340,13 @@ func report(results: Array, secs: float) -> String:
 			if fights.size() >= 2 and str(fights[fights.size() - 1]["kind"]) != "formation" and str(fights[fights.size() - 1]["kind"]) != "elite":
 				hull_boss.append(float(fights[fights.size() - 2]["hull_left"]))
 			wrecked += float(b.get("wrecked", []).size())
-			lost += float(b.get("lost", []).size())
 			for k in kit.keys():
 				kit[k] = float(kit[k]) + float(b["kit"].get(k, 0))
 		var nb := float(at_n.size())
-		L.append("| %s | %d | %d | %d%% | %s | %.2f | %.2f | %.1f / %.1f / %.1f / %.1f · %.1f · %.1f | %.1f |" % [
+		L.append("| %s | %d | %d | %d%% | %s | %.2f | %.1f / %.1f / %.1f / %.1f · %.1f · %.1f | %.1f |" % [
 			"finale" if n > QuickRun.BATTLES else str(n), mini(QuickRun.TOP_TIER, (n - 1) / QuickRun.TIER_EVERY) + 1, at_n.size(), roundi(100.0 * won_n / nb),
 			("%.0f%%" % _mean(hull_boss)) if not hull_boss.is_empty() else "",
-			wrecked / nb, lost / nb, kit["t0"] / nb, kit["t1"] / nb, kit["t2"] / nb, kit["t3"] / nb, kit["empty"] / nb, kit["modules"] / nb, kit["machines"] / nb])
+			wrecked / nb, kit["t0"] / nb, kit["t1"] / nb, kit["t2"] / nb, kit["t3"] / nb, kit["empty"] / nb, kit["modules"] / nb, kit["machines"] / nb])
 	L.append("")
 	# By fight kind and tier.
 	L.append("## By fight")

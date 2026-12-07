@@ -1,56 +1,72 @@
 class_name Glyphs
 extends RefCounted
 
-## Geometric placeholder glyphs, drawn with lines so they scale and recolour freely.
+## The game's marks. A chip's mark, what a term wears on a chip, a die and in text, is an SVG in
+## art/glyphs/ drawn to the house standard (Ryan, 5 December, of the iconography review: "let's go
+## with your recommendation, custom svg"; the standard is art/glyphs/README.md), rasterised by the
+## engine at the size and density it is drawn at, smoothed, cached and tinted. The die's grammar (a
+## weapon's sight, equipment's gear, the shield and the vent that hold a number, the reach marks)
+## and the HUD buttons' marks are drawn with lines (draw_lines), as the chrome is.
 ## Ids match Face kind, reach, and keyword names, plus "heat" and "star".
 
+const MARK_DIR := "res://art/glyphs/"
+const MARK_GRID := 24.0   # the standard's grid: a mark's viewBox is 24 units square
 
+static var _mark_svgs := {}    # id -> its SVG's text, "" where it has none
+static var _mark_tex := {}     # "id@px" -> ImageTexture
+
+
+## Draws a mark: its SVG where it has one, its lines where not.
 static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Color, width: float = 2.0) -> void:
+	if has_mark(id):
+		_draw_mark(ci, id, c, size, color)
+	else:
+		draw_lines(ci, id, c, size, color, width)
+
+
+## Whether an id has an SVG mark.
+static func has_mark(id: String) -> bool:
+	return not mark_svg(id).is_empty()
+
+
+## An id's SVG text, "" where it has none, read once.
+static func mark_svg(id: String) -> String:
+	if not _mark_svgs.has(id):
+		var path := MARK_DIR + id + ".svg"
+		_mark_svgs[id] = FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	return _mark_svgs[id]
+
+
+## An SVG mark size wide, rasterised at the device pixels it covers so its edges are smoothed and
+## never resampled, set on a whole device pixel, and tinted in its colour (the SVG is white).
+static func _draw_mark(ci: CanvasItem, id: String, c: Vector2, size: float, color: Color) -> void:
+	var xf := ci.get_viewport().get_final_transform() * ci.get_global_transform_with_canvas()
+	var k := xf.get_scale().x
+	var px := maxi(1, roundi(size * k))
+	var tex := mark_texture(id, px)
+	if tex == null:
+		return
+	var at := xf.affine_inverse() * (xf * (c - Vector2(size, size) * 0.5)).round()
+	ci.draw_texture_rect(tex, Rect2(at, Vector2(px, px) / k), false, color)
+
+
+## An SVG mark rasterised px pixels square, cached.
+static func mark_texture(id: String, px: int) -> ImageTexture:
+	var key := "%s@%d" % [id, px]
+	if not _mark_tex.has(key):
+		var img := Image.new()
+		if img.load_svg_from_string(mark_svg(id), px / MARK_GRID) != OK:
+			push_error("the mark %s failed to rasterise" % id)
+			_mark_tex[key] = null
+		else:
+			_mark_tex[key] = ImageTexture.create_from_image(img)
+	return _mark_tex[key]
+
+
+## Draws a mark with lines: the die's grammar, the HUD buttons, and any id with no SVG.
+static func draw_lines(ci: CanvasItem, id: String, c: Vector2, size: float, color: Color, width: float = 2.0) -> void:
 	var s := size / 2.0
 	match id:
-		"sap", "overcharge":
-			# A blow's number, down and up, one blade and an arrow at its lower right. Sapped (Ryan,
-			# 11 November): the blade, smaller up and to the left, and the arrow down: blows a point
-			# lower a stack. Empowered (Ryan, 12 November: "Yes use the up sword for empowered") is
-			# its pair, the arrow turned up: blows a point higher a stack. It wore a bare bolt until
-			# then, Shock's bolt without the ring; the bolt is Shock's alone now.
-			draw(ci, "sword", c + Vector2(-s * 0.22, -s * 0.2), size * 0.78, color, width)
-			var ax := c + Vector2(s * 0.55, s * 0.05)
-			if id == "sap":
-				ci.draw_line(ax + Vector2(0, -s * 0.45), ax + Vector2(0, s * 0.85), color, width)
-				ci.draw_polyline(PackedVector2Array([ax + Vector2(-s * 0.36, s * 0.45), ax + Vector2(0, s * 0.88), ax + Vector2(s * 0.36, s * 0.45)]), color, width)
-			else:
-				ci.draw_line(ax + Vector2(0, s * 0.85), ax + Vector2(0, -s * 0.4), color, width)
-				ci.draw_polyline(PackedVector2Array([ax + Vector2(-s * 0.36, 0.0), ax + Vector2(0, -s * 0.43), ax + Vector2(s * 0.36, 0.0)]), color, width)
-		"pin_brittle", "pin_ablate":
-			# A pin (Ryan, 11 November: "Can we combine the lock and the flak/burn for these
-			# glyphs?"): the status it holds, drawn a little smaller up and to the left, with the
-			# lock at its lower right.
-			draw(ci, {"pin_brittle": "brittle", "pin_ablate": "ablate"}[id], c + Vector2(-s * 0.2, -s * 0.16), size * 0.8, color, width)
-			draw(ci, "lock", c + Vector2(s * 0.5, s * 0.48), size * 0.52, color, width)
-		"essence_flare":
-			# Essence Flare (the Quintessence Tap's hold on Empowered; Pinned Empowered's mark until
-			# 15 November, when the hold became a buff on the Ammit): the pins' lock at the lower
-			# right, and Empowered's two parts set around it rather than shrunk over it, where the
-			# lock sat on the arrow and left a caret: a smaller blade up and to the left, and the
-			# arrow up standing tall on the lock, so the arrow reads at a chip's size on the desk too.
-			draw(ci, "sword", c + Vector2(-s * 0.44, -s * 0.3), size * 0.56, color, width)
-			var px := c + Vector2(s * 0.5, 0.0)
-			ci.draw_line(px + Vector2(0, s * 0.2), px + Vector2(0, -s * 0.9), color, width)
-			ci.draw_polyline(PackedVector2Array([px + Vector2(-s * 0.3, -s * 0.52), px + Vector2(0, -s * 0.93), px + Vector2(s * 0.3, -s * 0.52)]), color, width)
-			draw(ci, "lock", c + Vector2(s * 0.5, s * 0.5), size * 0.52, color, width)
-		"essence":
-			# A small ghost (the Ammit's Essence, 12 November; a first cut for Ryan's eye, a wisp with
-			# a tail having read as a letter at a chip's size): a domed head, straight sides, a hem
-			# in three points and two eyes, what it takes from a foe that falls.
-			var crown := c + Vector2(0.0, -s * 0.22)
-			ci.draw_arc(crown, s * 0.72, PI, TAU, 14, color, width)
-			ci.draw_polyline(PackedVector2Array([
-				crown + Vector2(s * 0.72, 0.0), c + Vector2(s * 0.72, s * 0.95), c + Vector2(s * 0.36, s * 0.58), c + Vector2(0.0, s * 0.95),
-				c + Vector2(-s * 0.36, s * 0.58), c + Vector2(-s * 0.72, s * 0.95), crown + Vector2(-s * 0.72, 0.0),
-			]), color, width)
-			ci.draw_circle(c + Vector2(-s * 0.27, -s * 0.2), maxf(1.0, s * 0.13), color)
-			ci.draw_circle(c + Vector2(s * 0.27, -s * 0.2), maxf(1.0, s * 0.13), color)
 		# ---- the die's targeting marks (Ryan, 2 November): one width, under the main mark
 		"aim_direct", "aim_indirect":
 			# Whom a weapon or a debuff reaches (Ryan, 3 November: "I think we had it right with
@@ -158,10 +174,6 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			_vapour(ci, c + Vector2(0.0, -s * 0.82), s * 0.5, s * 0.25, color, width * 0.9, size >= INNER_FROM)
 			if size >= INNER_FROM:
 				Hud.stroke_poly(ci, _inset(pts, c + Vector2(0.0, s * 0.18), 0.85), Color(color, color.a * INNER_ALPHA), 1.0)
-		"hull":
-			# The hull (2 November, a cost's mark): a machine's body, shoulders over its torso.
-			Hud.stroke_poly(ci, PackedVector2Array([c + Vector2(-s * 0.95, -s * 0.45), c + Vector2(-s * 0.35, -s * 0.85), c + Vector2(s * 0.35, -s * 0.85), c + Vector2(s * 0.95, -s * 0.45), c + Vector2(s * 0.55, s * 0.9), c + Vector2(-s * 0.55, s * 0.9)]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.3, -s * 0.1), c + Vector2(s * 0.3, -s * 0.1), color, width)
 		"aim_self", "aim_ally", "aim_any":
 			# Whom a piece spent on machines reaches (Ryan, 2 November: "just 3 connected hexes:
 			# center filled for self-only, left/right filled for ally only, all filled for self or
@@ -190,44 +202,6 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				# At the die's size, its lining (Ryan, 3 November: "I liked the previous iterations
 				# inner lining ... extra little flairs").
 				Hud.stroke_poly(ci, PackedVector2Array([c + Vector2(-s * 0.8, -s * 0.68), c + Vector2(s * 0.8, -s * 0.68), c + Vector2(s * 0.8, s * 0.04), c + Vector2(0, s * 0.77), c + Vector2(-s * 0.8, s * 0.04)]), Color(color, color.a * INNER_ALPHA), 1.0)
-		"seal", "unseal":
-			# The Polar Bear's shell (Ryan, 2 November: "armadillo needs indication when a die face
-			# will transform it"): a seam, and an arrow either side driving shut onto it (seal) or
-			# thrown open off it (unseal), so the two read apart by structure, never by hue.
-			ci.draw_line(c + Vector2(0.0, -s), c + Vector2(0.0, s), color, width * 1.3)
-			for side in [-1.0, 1.0]:
-				var near := Vector2(side * s * 0.2, 0.0)
-				var far := Vector2(side * s, 0.0)
-				var tip := near if id == "seal" else far
-				var tail := far if id == "seal" else near
-				var back := (tail - tip).normalized() * s * 0.45
-				ci.draw_line(c + tail, c + tip, color, width)
-				ci.draw_colored_polygon(PackedVector2Array([c + tip + back + Vector2(0.0, -s * 0.45), c + tip, c + tip + back + Vector2(0.0, s * 0.45)]), color)   # a solid head, so it holds at a chip's size
-		"barrier", "ward", "hardened":
-			# The block as a buff (21 October): the shield's outline, and inside it a wall for a
-			# Barrier (a solid bar: the next blow stops there), a ring struck through for a
-			# Ward (no rider gets in), or a chevron pointing up for Hardened (17 November, the
-			# Storm Petrel's: every blow meets a harder face). One colour, parted by what sits inside.
-			var pts := PackedVector2Array([
-				c + Vector2(-s, -s * 0.85), c + Vector2(s, -s * 0.85), c + Vector2(s, s * 0.1),
-				c + Vector2(0, s), c + Vector2(-s, s * 0.1), c + Vector2(-s, -s * 0.85),
-			])
-			ci.draw_polyline(pts, color, width)
-			if id == "barrier":
-				ci.draw_rect(Rect2(c + Vector2(-s * 0.62, -s * 0.38), Vector2(s * 1.24, s * 0.42)), color, true)
-			elif id == "hardened":
-				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.5, s * 0.3), c + Vector2(0.0, -s * 0.35), c + Vector2(s * 0.5, s * 0.3)]), color, width * 1.2)
-			else:
-				var o := c + Vector2(0, -s * 0.12)
-				ci.draw_arc(o, s * 0.42, 0.0, TAU, 18, color, width * 0.85)
-				ci.draw_line(o + Vector2(-s * 0.3, s * 0.3), o + Vector2(s * 0.3, -s * 0.3), color, width * 0.85)
-		"spin":
-			# The drum spun up (Spun Up, the Cassowary's, 21 October): three-quarters of a ring
-			# with an arrowhead where it runs on, and the cylinder's hub at its centre.
-			ci.draw_arc(c, s * 0.78, -PI * 0.35, PI * 1.25, 22, color, width)
-			var head := c + Vector2(cos(-PI * 0.35), sin(-PI * 0.35)) * s * 0.78
-			ci.draw_colored_polygon(PackedVector2Array([head + Vector2(-s * 0.42, -s * 0.12), head + Vector2(s * 0.12, -s * 0.38), head + Vector2(s * 0.1, s * 0.22)]), color)
-			ci.draw_circle(c, s * 0.2, color)
 		"vent":
 			# A vent (Ryan, 3 November: "simplified to just wavy lines"; then "Plain vent looks weird
 			# that close to the number, maybe it needs a chamfered box back"): a plate cut as the
@@ -252,304 +226,6 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			ci.draw_line(c + Vector2(s * 0.85, -s * 0.38), c + Vector2(s * 0.42, -s * 0.8), color, width)
 			ci.draw_line(c + Vector2(s * 0.85, s * 0.38), c + Vector2(-s * 0.85, s * 0.38), color, width)
 			ci.draw_line(c + Vector2(-s * 0.85, s * 0.38), c + Vector2(-s * 0.42, s * 0.8), color, width)
-		"taken":
-			# What a foe took off a machine (Appropriated; the steal's, 30 October): the die entry's
-			# box with an arrow pulling out of it, the piece taken to be swung back.
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.9, -s * 0.2), Vector2(s * 1.1, s * 1.1)), color, false, width)
-			ci.draw_line(c + Vector2(-s * 0.35, s * 0.35), c + Vector2(s * 0.85, -s * 0.85), color, width)
-			ci.draw_line(c + Vector2(s * 0.85, -s * 0.85), c + Vector2(s * 0.25, -s * 0.85), color, width)
-			ci.draw_line(c + Vector2(s * 0.85, -s * 0.85), c + Vector2(s * 0.85, -s * 0.25), color, width)
-		"all":
-			# A blow at every machine (30 October): one bar, three blows falling from it.
-			ci.draw_line(c + Vector2(-s * 0.9, -s * 0.75), c + Vector2(s * 0.9, -s * 0.75), color, width)
-			for k in range(3):
-				var x := -s * 0.6 + k * s * 0.6
-				ci.draw_line(c + Vector2(x, -s * 0.45), c + Vector2(x, s * 0.55), color, width)
-				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - s * 0.22, s * 0.45), c + Vector2(x + s * 0.22, s * 0.45), c + Vector2(x, s * 0.9)]), color)
-		"parts":
-			# A foe in parts (30 October): the core's ring and the two parts standing by it.
-			ci.draw_arc(c + Vector2(0, s * 0.15), s * 0.5, 0.0, TAU, 20, color, width)
-			ci.draw_circle(c + Vector2(-s * 0.72, -s * 0.62), s * 0.22, color)
-			ci.draw_circle(c + Vector2(s * 0.72, -s * 0.62), s * 0.22, color)
-		"cooldown":
-			# A cooldown (30 October): a clock face, its hands at twelve and three, the rounds an
-			# entry stays dark.
-			ci.draw_arc(c, s * 0.88, 0.0, TAU, 24, color, width)
-			ci.draw_line(c, c + Vector2(0, -s * 0.58), color, width)
-			ci.draw_line(c, c + Vector2(s * 0.46, 0), color, width)
-		"warning":
-			# A hazard triangle with its bar and dot: the hexes a pack can strike the gate from.
-			var tri := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.95, s * 0.75), c + Vector2(-s * 0.95, s * 0.75), c + Vector2(0, -s)])
-			ci.draw_polyline(tri, color, width)
-			ci.draw_line(c + Vector2(0, -s * 0.35), c + Vector2(0, s * 0.2), color, width)
-			ci.draw_circle(c + Vector2(0, s * 0.45), width * 0.6, color)
-		"cleave":
-			for i in range(3):
-				var x := -s * 0.7 + i * s * 0.7
-				ci.draw_line(c + Vector2(x, -s), c + Vector2(x, s), color, width)
-		"juggernaut":
-			# The Wild Boar's Juggernaut (its weapons ignore armour while it has a Barrier or
-			# Armoured): the blow through the plate. The plate is two bars with the gap an arrow
-			# drives down through, its structure apart from Penetrate's sideways arrow and the
-			# shield's crack. Breach's mark until the keyword was cut (15 November), then the
-			# Juggernaut Drive's waiting state's, and its ability's since 3 December.
-			ci.draw_line(c + Vector2(-s, s * 0.05), c + Vector2(-s * 0.32, s * 0.05), color, width)
-			ci.draw_line(c + Vector2(s * 0.32, s * 0.05), c + Vector2(s, s * 0.05), color, width)
-			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, s), color, width)
-			ci.draw_line(c + Vector2(-s * 0.45, s * 0.5), c + Vector2(0, s), color, width)
-			ci.draw_line(c + Vector2(s * 0.45, s * 0.5), c + Vector2(0, s), color, width)
-		"penetrate":
-			ci.draw_line(c + Vector2(-s, 0), c + Vector2(s, 0), color, width)
-			ci.draw_line(c + Vector2(s * 0.3, -s * 0.6), c + Vector2(s, 0), color, width)
-			ci.draw_line(c + Vector2(s * 0.3, s * 0.6), c + Vector2(s, 0), color, width)
-			ci.draw_line(c + Vector2(-s * 0.2, -s), c + Vector2(-s * 0.2, s), color, width)
-		"ablate":
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(0, -s), c + Vector2(s * 0.7, s * 0.1), c + Vector2(s * 0.3, s),
-				c + Vector2(-s * 0.3, s), c + Vector2(-s * 0.7, s * 0.1), c + Vector2(0, -s),
-			]), color, width)
-		"primed":
-			# Primed (28 October, the same chip on both sides): Ablate's hollow flame with its core
-			# lit, a blow primed to lay it, so on a foe it never reads as the team's Ablating,
-			# which keeps the bare hollow flame.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(0, -s), c + Vector2(s * 0.7, s * 0.1), c + Vector2(s * 0.3, s),
-				c + Vector2(-s * 0.3, s), c + Vector2(-s * 0.7, s * 0.1), c + Vector2(0, -s),
-			]), color, width)
-			ci.draw_colored_polygon(PackedVector2Array([
-				c + Vector2(0, -s * 0.2), c + Vector2(s * 0.32, s * 0.4), c + Vector2(0, s * 0.72), c + Vector2(-s * 0.32, s * 0.4),
-			]), color)
-		"overdrive":
-			# Maximum Overdrive (the Puffin's Overdrive Injector in its Afterburner form, 7 December):
-			# Ablate's hollow flame with two chevrons climbing inside it, every stack driven into the
-			# next weapon's target at once, so it never reads as Primed's lit core or the bare flame.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(0, -s), c + Vector2(s * 0.7, s * 0.1), c + Vector2(s * 0.3, s),
-				c + Vector2(-s * 0.3, s), c + Vector2(-s * 0.7, s * 0.1), c + Vector2(0, -s),
-			]), color, width)
-			for y in [s * 0.08, s * 0.5]:
-				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.3, y + s * 0.22), c + Vector2(0, y - s * 0.08), c + Vector2(s * 0.3, y + s * 0.22)]), color, width)
-		"regenerating":
-			# Regenerating (28 October): the heart's outline with a plus inside it, HP regrown at
-			# each action, so it never reads as Undying's star.
-			draw(ci, "heart", c, size, color, width)
-			ci.draw_line(c + Vector2(-s * 0.3, -s * 0.02), c + Vector2(s * 0.3, -s * 0.02), color, width)
-			ci.draw_line(c + Vector2(0, -s * 0.32), c + Vector2(0, s * 0.28), color, width)
-		"dispel", "purge":
-			# Purge (the player's keyword, 28 October; a placeholder, judged running): the buff's
-			# arrow struck through, every buff the foe carries unmade.
-			draw(ci, "buff", c, size * 0.8, color, width)
-			ci.draw_line(c + Vector2(-s * 0.85, s * 0.85), c + Vector2(s * 0.85, -s * 0.85), color, width * 1.2)
-		"suppress":
-			ci.draw_arc(c, s * 0.9, 0.0, TAU, 28, color, width)
-			ci.draw_line(c + Vector2(-s * 0.65, s * 0.65), c + Vector2(s * 0.65, -s * 0.65), color, width)
-		"hopper":
-			# A funnel and its spout: what the claw digs out, waiting to be fired.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s, -s * 0.8), c + Vector2(s, -s * 0.8), c + Vector2(s * 0.22, s * 0.15),
-				c + Vector2(s * 0.22, s), c + Vector2(-s * 0.22, s), c + Vector2(-s * 0.22, s * 0.15), c + Vector2(-s, -s * 0.8),
-			]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.55, -s * 0.35), c + Vector2(s * 0.55, -s * 0.35), color, width * 0.7)
-		"invert":
-			# Invert and Inverted Polarity (the White Rhino's Polarity Inversion Field, 27 November): a
-			# horseshoe magnet, its two poles up, a shoe across each pole's tip, and a short bar in the
-			# gap between them for the field it throws.
-			var r := s * 0.5
-			var mid := c + Vector2(0.0, s * 0.25)
-			ci.draw_arc(mid, r, 0.0, PI, 14, color, width)
-			for side in [-1.0, 1.0]:
-				var top := c + Vector2(side * r, -s * 0.75)
-				ci.draw_line(mid + Vector2(side * r, 0.0), top, color, width)
-				ci.draw_line(top + Vector2(-s * 0.22, 0.0), top + Vector2(s * 0.22, 0.0), color, width * 1.2)
-			ci.draw_line(c + Vector2(-s * 0.18, -s * 0.45), c + Vector2(s * 0.18, -s * 0.45), color, width * 0.8)
-		"drone":
-			# The Enforcer (the White Rhino's Drone, 27 November): its twin-boom drone from above, two
-			# fans side by side, the pod between them drawn forward to a point, and a boom back from
-			# each fan to its tailplane.
-			for side in [-1.0, 1.0]:
-				ci.draw_arc(c + Vector2(side * s * 0.48, s * 0.05), s * 0.38, 0.0, TAU, 14, color, width)
-				ci.draw_line(c + Vector2(side * s * 0.42, s * 0.45), c + Vector2(side * s * 0.36, s * 0.92), color, width * 0.8)
-			ci.draw_line(c + Vector2(-s * 0.42, s * 0.92), c + Vector2(s * 0.42, s * 0.92), color, width * 0.8)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.1, s * 0.4), c + Vector2(0.0, -s * 0.95), c + Vector2(s * 0.1, s * 0.4)]), color, width)
-		"needle":
-			# A Sonic Needle (the Echidna's, 20 November): a spike driven point down, a narrow head at
-			# its foot, and two rings of sound off either side of its shaft.
-			var foot := c + Vector2(0.0, s * 0.95)
-			var neck := c + Vector2(0.0, s * 0.45)
-			ci.draw_line(c + Vector2(0.0, -s * 0.95), neck, color, width)
-			ci.draw_polyline(PackedVector2Array([neck + Vector2(-s * 0.2, 0.0), foot, neck + Vector2(s * 0.2, 0.0), neck + Vector2(-s * 0.2, 0.0)]), color, width)
-			var ring := c + Vector2(0.0, -s * 0.2)
-			for r in [s * 0.42, s * 0.78]:
-				ci.draw_arc(ring, r, -0.55, 0.55, 8, color, width * 0.8)
-				ci.draw_arc(ring, r, PI - 0.55, PI + 0.55, 8, color, width * 0.8)
-		"chain":
-			ci.draw_arc(c + Vector2(-s * 0.45, 0), s * 0.5, 0.0, TAU, 20, color, width)
-			ci.draw_arc(c + Vector2(s * 0.45, 0), s * 0.5, 0.0, TAU, 20, color, width)
-		"cleanse":
-			# A drop with a ring: what washes a status off.
-			ci.draw_arc(c, s * 0.95, 0.0, TAU, 28, color, width * 0.8)
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(0, -s * 0.6), c + Vector2(s * 0.4, s * 0.1), c + Vector2(0, s * 0.55), c + Vector2(-s * 0.4, s * 0.1), c + Vector2(0, -s * 0.6),
-			]), color, width)
-		"paradox":
-			# A loop closing on itself: two rings touching, the past self and the present.
-			ci.draw_arc(c + Vector2(-s * 0.45, 0.0), s * 0.47, 0.0, TAU, 20, color, width)
-			ci.draw_arc(c + Vector2(s * 0.45, 0.0), s * 0.47, 0.0, TAU, 20, color, width)
-		"numbed":
-			# A suppress ring with a bar across it: the stun it shrugs off.
-			ci.draw_arc(c, s * 0.9, 0.0, TAU, 28, color, width)
-			ci.draw_line(c + Vector2(-s * 0.55, 0.0), c + Vector2(s * 0.55, 0.0), color, width * 1.4)
-		"web":
-			# A web: three threads through the centre and two rings of silk, drawn as hexagons
-			# (the funnel-web's Web Bomb and the Webbed it leaves, 18 October).
-			for i in range(3):
-				var a := PI / 6.0 + i * PI / 3.0
-				ci.draw_line(c + Vector2(cos(a), sin(a)) * s, c - Vector2(cos(a), sin(a)) * s, color, width * 0.8)
-			for r in [s * 0.42, s * 0.86]:
-				var ring := PackedVector2Array()
-				for i in range(7):
-					var a := PI / 6.0 + i * PI / 3.0
-					ring.append(c + Vector2(cos(a), sin(a)) * r)
-				ci.draw_polyline(ring, color, width * 0.9)
-		"vitriol":
-			# Acid: a drop, point up, over two pits it has eaten into the plate beneath (the
-			# funnel-web's Vitriol, 18 October). The hollow flame stays Ablate's.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(0, -s), c + Vector2(s * 0.55, -s * 0.05), c + Vector2(s * 0.45, s * 0.35),
-				c + Vector2(0, s * 0.55), c + Vector2(-s * 0.45, s * 0.35), c + Vector2(-s * 0.55, -s * 0.05), c + Vector2(0, -s),
-			]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.95, s * 0.9), c + Vector2(-s * 0.35, s * 0.9), color, width * 0.9)
-			ci.draw_line(c + Vector2(s * 0.35, s * 0.9), c + Vector2(s * 0.95, s * 0.9), color, width * 0.9)
-		"gas":
-			# A cloud: three bumps over a flat foot (the Cottonmouth's Volatile Gas, 27 November, a
-			# debuff that turns into another as the round ends). No other mark is a cloud.
-			ci.draw_arc(c + Vector2(-s * 0.42, s * 0.12), s * 0.36, PI * 0.5, PI * 1.62, 14, color, width)
-			ci.draw_arc(c + Vector2(s * 0.02, -s * 0.18), s * 0.48, PI * 1.1, PI * 1.9, 14, color, width)
-			ci.draw_arc(c + Vector2(s * 0.45, s * 0.14), s * 0.34, PI * 1.32, PI * 2.5, 14, color, width)
-			ci.draw_line(c + Vector2(-s * 0.42, s * 0.48), c + Vector2(s * 0.45, s * 0.48), color, width)
-		"caustic":
-			# A drop over a pitted plate: the round belly of a falling drop with its point up, and a
-			# broken line under it (the Cottonmouth's Caustic Coating, 28 November: it eats the armour
-			# off its hits). No other mark is a drop.
-			ci.draw_arc(c + Vector2(0.0, s * 0.08), s * 0.36, PI * -0.15, PI * 1.15, 14, color, width)
-			ci.draw_line(c + Vector2(-s * 0.32, -s * 0.06), c + Vector2(0.0, -s * 0.62), color, width)
-			ci.draw_line(c + Vector2(s * 0.32, -s * 0.06), c + Vector2(0.0, -s * 0.62), color, width)
-			ci.draw_line(c + Vector2(-s * 0.62, s * 0.66), c + Vector2(-s * 0.18, s * 0.66), color, width)
-			ci.draw_line(c + Vector2(s * 0.18, s * 0.66), c + Vector2(s * 0.62, s * 0.66), color, width)
-		"cryo":
-			# A snowflake: six arms, each with a fork near its tip (Cryo, the Polar Bear's mark,
-			# 20 October; its glyph from 21 October, the keyword and the foe's chip alike). The web
-			# is rings on three threads; this is forks on six arms.
-			for i in range(6):
-				var a := -PI / 2.0 + i * PI / 3.0
-				var dir := Vector2(cos(a), sin(a))
-				var side := Vector2(-dir.y, dir.x)
-				ci.draw_line(c, c + dir * s, color, width)
-				var fork := c + dir * s * 0.6
-				ci.draw_line(fork, fork + (dir + side) * s * 0.28, color, width * 0.8)
-				ci.draw_line(fork, fork + (dir - side) * s * 0.28, color, width * 0.8)
-		"blast":
-			# A blast (drawn for the Whip Scorpion's vent blast, 22 October; a foe's self-destruct
-			# now): Indirect's arc, lobbed over and landing in a burst where Indirect lands on a
-			# dot, so it reads as a blow landing.
-			ci.draw_arc(c + Vector2(-s * 0.15, s * 0.55), s * 0.8, PI, TAU, 18, color, width)
-			var hit := c + Vector2(s * 0.65, s * 0.55)
-			for i in range(6):
-				var a := -PI * 0.5 + i * TAU / 6.0
-				var dir := Vector2(cos(a), sin(a))
-				ci.draw_line(hit + dir * s * 0.16, hit + dir * s * 0.45, color, width)
-		"aftershock":
-			# Aftershock (the Giant Sloth's lights' rider, Ryan, 30 November: a hit bringing another): a
-			# seismograph's trace, flat, a jolt and a smaller one after it, over the ground's line, so it
-			# parts from Brittle's burst, Shock's bolt and the Sonic Needle's spike by its shape.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.95, s * 0.1), c + Vector2(-s * 0.5, s * 0.1), c + Vector2(-s * 0.3, -s * 0.85),
-				c + Vector2(-s * 0.05, s * 0.75), c + Vector2(s * 0.15, s * 0.1), c + Vector2(s * 0.3, -s * 0.4),
-				c + Vector2(s * 0.48, s * 0.45), c + Vector2(s * 0.62, s * 0.1), c + Vector2(s * 0.95, s * 0.1),
-			]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.95, s * 0.95), c + Vector2(s * 0.95, s * 0.95), color, width * 0.8)
-		"brittle":
-			# An airburst: a small shell ring and the dashes of shrapnel thrown off it (Brittle,
-			# 21 October). Ablating's flame is a closed shape; this one is open, so the two part
-			# by structure as well as colour.
-			ci.draw_arc(c, s * 0.24, 0.0, TAU, 14, color, width)
-			for i in range(8):
-				var a := PI / 8.0 + i * PI / 4.0
-				var dir := Vector2(cos(a), sin(a))
-				ci.draw_line(c + dir * s * 0.5, c + dir * s, color, width)
-		"lure":
-			# A siren: a bell on a base with two rays, what a monster comes for.
-			ci.draw_arc(c + Vector2(0, s * 0.25), s * 0.6, PI, TAU, 16, color, width)
-			ci.draw_line(c + Vector2(-s * 0.85, s * 0.3), c + Vector2(s * 0.85, s * 0.3), color, width)
-			ci.draw_line(c + Vector2(-s * 0.55, -s * 0.5), c + Vector2(-s * 0.85, -s * 0.85), color, width * 0.8)
-			ci.draw_line(c + Vector2(s * 0.55, -s * 0.5), c + Vector2(s * 0.85, -s * 0.85), color, width * 0.8)
-			ci.draw_line(c + Vector2(0, -s * 0.5), c + Vector2(0, -s * 0.95), color, width * 0.8)
-		"disrupt":
-			# An arrow knocked off its line: a shaft that kinks and comes out another way.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.95, s * 0.3), c + Vector2(-s * 0.15, s * 0.3), c + Vector2(0.1 * s, -s * 0.35), c + Vector2(s * 0.85, -s * 0.35),
-			]), color, width)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(s * 0.45, -s * 0.75), c + Vector2(s * 0.9, -s * 0.35), c + Vector2(s * 0.45, s * 0.05)]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.3, -s * 0.2), c + Vector2(0.25 * s, s * 0.6), color, width * 0.7)
-		"ricochet":
-			# A shot glancing off a plate and away: the line in, the bounce, the arrow out (a
-			# placeholder for Ryan's eye, 11 November).
-			ci.draw_line(c + Vector2(-s * 0.9, s * 0.65), c + Vector2(s * 0.9, s * 0.65), color, width * 0.7)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.9, -s * 0.5), c + Vector2(-s * 0.1, s * 0.65), c + Vector2(s * 0.8, -s * 0.7)]), color, width)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(s * 0.25, -s * 0.7), c + Vector2(s * 0.8, -s * 0.7), c + Vector2(s * 0.75, -s * 0.15)]), color, width)
-		"rapid":
-			# Two chevrons: spent, and the die rolls again.
-			for i in range(2):
-				var x := -s * 0.55 + i * s * 0.6
-				ci.draw_polyline(PackedVector2Array([c + Vector2(x, -s * 0.7), c + Vector2(x + s * 0.5, 0), c + Vector2(x, s * 0.7)]), color, width)
-		"instant":
-			# One chevron with a loop curling back over it onto its own tail (Instant, Ryan, 12
-			# November: "reroll after use, can land on itself"): Rapid's chevron, its roll coming
-			# back to it. Apart from Rapid's two chevrons by its structure, from the reroll's arc
-			# by the chevron inside and the loop's way round.
-			var tip := c + Vector2(s * 0.32, s * 0.12)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.2, -s * 0.4), tip, c + Vector2(-s * 0.2, s * 0.64)]), color, width * 1.15)
-			var r := s * 0.82
-			var a0 := -PI * 0.1
-			var a1 := -PI * 1.12
-			var lc := c + Vector2(0, s * 0.04)
-			ci.draw_arc(lc, r, a0, a1, 22, color, width * 1.15)
-			var end := lc + Vector2(cos(a1), sin(a1)) * r
-			var along := Vector2(sin(a1), -cos(a1))   # the way the loop runs on at its end, the angle falling
-			var side := Vector2(-along.y, along.x)
-			ci.draw_colored_polygon(PackedVector2Array([end + along * s * 0.62, end + side * s * 0.38, end - side * s * 0.38]), color)
-		"shocked", "shock":
-			# A bolt in a ring: the charge a foe carries until a blow spends it.
-			ci.draw_arc(c, s * 0.95, 0.0, TAU, 28, color, width * 0.8)
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(s * 0.2, -s * 0.65), c + Vector2(-s * 0.3, s * 0.05), c + Vector2(s * 0.05, s * 0.05), c + Vector2(-s * 0.2, s * 0.65),
-			]), color, width)
-		"corrupt":
-			# A jagged crack through the entry: the rot a foe's corrupt leaves in a component.
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.2, -s), c + Vector2(s * 0.3, -s * 0.3), c + Vector2(-s * 0.3, s * 0.1), c + Vector2(s * 0.2, s),
-			]), color, width)
-		"lock":
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.8, -s * 0.1), Vector2(s * 1.6, s * 1.1)), color, false, width)
-			ci.draw_arc(c + Vector2(0, -s * 0.15), s * 0.5, PI, TAU, 16, color, width)
-		"heat":
-			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, s * 0.3), color, width)
-			ci.draw_circle(c + Vector2(0, s * 0.55), s * 0.45, color)
-		"scorch":
-			# Heat rising off a barrel: Scorched, every weapon and debuff running hotter (13 October).
-			ci.draw_line(c + Vector2(-s, s * 0.75), c + Vector2(s, s * 0.75), color, width)
-			for i in range(3):
-				var x := -s * 0.55 + i * s * 0.55
-				ci.draw_polyline(PackedVector2Array([
-					c + Vector2(x, s * 0.4), c + Vector2(x + s * 0.2, s * 0.05), c + Vector2(x - s * 0.12, -s * 0.3), c + Vector2(x + s * 0.14, -s * 0.65), c + Vector2(x, -s),
-				]), color, width * 0.9)
-		"star":
-			var pts := PackedVector2Array()
-			for i in range(11):
-				var r := s if i % 2 == 0 else s * 0.45
-				var a := -PI / 2.0 + i * PI / 5.0
-				pts.append(c + Vector2(cos(a), sin(a)) * r)
-			ci.draw_polyline(pts, color, width)
 		"eye":
 			# A hexagonal eye with a pupil: "show every target line".
 			ci.draw_polyline(PackedVector2Array([
@@ -557,21 +233,6 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				c + Vector2(s, 0), c + Vector2(s * 0.55, s * 0.7), c + Vector2(-s * 0.55, s * 0.7), c + Vector2(-s, 0),
 			]), color, width)
 			ci.draw_arc(c, s * 0.3, 0.0, TAU, 16, color, width)
-		"controls_middle", "controls_bottom":
-			# The skirmish's controls switch (29 October): a phone's frame, the controls a solid band
-			# where they sit, a chevron toward where a press moves them.
-			var w := s * 0.62
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-w, -s), c + Vector2(w, -s), c + Vector2(w, s), c + Vector2(-w, s), c + Vector2(-w, -s),
-			]), color, width)
-			var low := id == "controls_bottom"
-			var band_y := s * 0.52 if low else -s * 0.16
-			ci.draw_rect(Rect2(c + Vector2(-w + width * 1.5, band_y), Vector2((w - width * 1.5) * 2.0, s * 0.34)), color)
-			var tip := -s * 0.62 if low else s * 0.78
-			var d := 1.0 if low else -1.0   # the chevron's arms open away from its tip
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.3, tip + s * 0.26 * d), c + Vector2(0.0, tip), c + Vector2(s * 0.3, tip + s * 0.26 * d),
-			]), color, width)
 		"prev", "next":
 			# Skip back or on: a filled triangle against a bar, the transport's own mark.
 			var d := 1.0 if id == "next" else -1.0
@@ -579,35 +240,6 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				c + Vector2(-s * 0.75 * d, -s * 0.8), c + Vector2(s * 0.35 * d, 0), c + Vector2(-s * 0.75 * d, s * 0.8),
 			]), color)
 			ci.draw_line(c + Vector2(s * 0.6 * d, -s * 0.8), c + Vector2(s * 0.6 * d, s * 0.8), color, width)
-		"carriage_a", "carriage_b":
-			# The Clydesdale's Carriage active, its letter (Ryan, 2 December: "something that shows A or
-			# B for the two sets, so you don't need to tap"), in the HUD's digital hand (his of the same
-			# day: "more..digital? Like with a flat top on A"): square letters with flat tops and their
-			# corners cut at 45 degrees, as the die's frames are, in strokes heavier than a mark's so they
-			# read at a chip's size on the phone (the lean is hot: thin them if they clog). B keeps a
-			# straight back and square left corners and notches its right side at the waist, so it never
-			# reads as an 8.
-			var w := width * 1.6
-			var l := -s * 0.56
-			var r := s * 0.56
-			var top := -s * 0.86
-			var foot := s * 0.86
-			var cut := s * 0.3
-			var line: PackedVector2Array
-			if id == "carriage_a":
-				line = PackedVector2Array([Vector2(l, foot), Vector2(l, top + cut), Vector2(l + cut, top), Vector2(r - cut, top), Vector2(r, top + cut), Vector2(r, foot)])
-				ci.draw_line(c + Vector2(l, s * 0.08), c + Vector2(r, s * 0.08), color, w)
-			else:
-				var waist := -s * 0.04
-				var notch := s * 0.2
-				line = PackedVector2Array([Vector2(l, top), Vector2(r - cut, top), Vector2(r, top + cut), Vector2(r, waist - notch), Vector2(r - notch, waist),
-					Vector2(r, waist + notch), Vector2(r, foot - cut), Vector2(r - cut, foot), Vector2(l, foot), Vector2(l, top)])
-				ci.draw_line(c + Vector2(l, waist), c + Vector2(r - notch, waist), color, w)
-			for i in range(line.size()):
-				line[i] = c + line[i]
-			ci.draw_polyline(line, color, w)
-			for p in line:
-				ci.draw_rect(Rect2(p - Vector2(w, w) * 0.5, Vector2(w, w)), color)   # fills each corner the strokes meet at, square as the letters are
 		"reroll":
 			# A three-quarter circular arrow, clockwise from the top, with a filled head
 			# pointing along the arc.
@@ -619,12 +251,29 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			var t := Vector2(-sin(a1), cos(a1))
 			var n := Vector2(cos(a1), sin(a1))
 			ci.draw_colored_polygon(PackedVector2Array([p + t * s * 0.5, p + n * s * 0.32, p - n * s * 0.32]), color)
-		# ---- the fantasy set: enemy intents, drawn in the register of the foes, not the HUD
-		"sword":
-			ci.draw_line(c + Vector2(-s * 0.7, s * 0.7), c + Vector2(s * 0.75, -s * 0.75), color, width)
-			ci.draw_line(c + Vector2(s * 0.45, -s * 0.9), c + Vector2(s * 0.9, -s * 0.45), color, width)
-			ci.draw_line(c + Vector2(-s * 0.75, s * 0.1), c + Vector2(-s * 0.1, s * 0.75), color, width)
-			ci.draw_line(c + Vector2(-s * 0.9, s * 0.6), c + Vector2(-s * 0.6, s * 0.9), color, width)
+		# ---- the commander's powers (the bible's section 8, 3 December): their slots' marks.
+		# Lock In wears the die's lock, Recalibrate the reroll's, Shield Boost the shield, Coolant
+		# Dump the vent, and a power that grants or lays a status that status's mark
+		# (PowerSlotView.glyph_for).
+		"call":
+			# Direct Order: a die's square with the piece named, filled, at its middle, and the order's
+			# arrow coming down into it.
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.72, -s * 0.36), Vector2(s * 1.44, s * 1.3)), color, false, width)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.3, s * 0.0), Vector2(s * 0.6, s * 0.58)), color)
+			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, -s * 0.5), color, width)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.3, -s * 0.62), c + Vector2(s * 0.3, -s * 0.62), c + Vector2(0, -s * 0.3)]), color)
+		"retask":
+			# Retask: the reroll's arrow round a dot, a roll narrowed to one kind.
+			draw(ci, "reroll", c, size, color, width)
+			ci.draw_circle(c, s * 0.24, color)
+		"ranks":
+			# Feint: the swap's two arrows stood on end, one up and one down, the front and back ranks
+			# trading places; a bar across their middle for the line between the ranks.
+			ci.draw_line(c + Vector2(-s * 0.38, s * 0.85), c + Vector2(-s * 0.38, -s * 0.85), color, width)
+			ci.draw_line(c + Vector2(-s * 0.38, -s * 0.85), c + Vector2(-s * 0.8, -s * 0.42), color, width)
+			ci.draw_line(c + Vector2(s * 0.38, -s * 0.85), c + Vector2(s * 0.38, s * 0.85), color, width)
+			ci.draw_line(c + Vector2(s * 0.38, s * 0.85), c + Vector2(s * 0.8, s * 0.42), color, width)
+			ci.draw_line(c + Vector2(-s * 0.9, 0.0), c + Vector2(s * 0.9, 0.0), Color(color, color.a * 0.6), width * 0.75)
 		"engage":
 			# Crossed swords (Ryan, 24 November: "a red icon that looks more engage-ey, like crossed
 			# swords"): a fight to be fought. Each blade from its hilt low at one side to its point
@@ -637,129 +286,17 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 				ci.draw_line(hilt, c + Vector2(s * 0.86 * m, -s * 0.86), color, width)
 				ci.draw_line(c + Vector2(-s * 0.86 * m, s * 0.24), c + Vector2(-s * 0.24 * m, s * 0.86), color, width)
 				ci.draw_line(hilt, c + Vector2(-s * 0.86 * m, s * 0.86), color, width * 1.4)
-		"heart":
-			ci.draw_arc(c + Vector2(-s * 0.42, -s * 0.3), s * 0.45, PI * 0.8, PI * 2.0, 14, color, width)
-			ci.draw_arc(c + Vector2(s * 0.42, -s * 0.3), s * 0.45, PI, PI * 2.2, 14, color, width)
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.85, -s * 0.05), c + Vector2(0, s * 0.95), c + Vector2(s * 0.85, -s * 0.05),
-			]), color, width)
-		"kite":
-			var pts := PackedVector2Array([
-				c + Vector2(0, -s), c + Vector2(s * 0.8, -s * 0.55), c + Vector2(s * 0.6, s * 0.3),
-				c + Vector2(0, s), c + Vector2(-s * 0.6, s * 0.3), c + Vector2(-s * 0.8, -s * 0.55), c + Vector2(0, -s),
-			])
-			ci.draw_polyline(pts, color, width)
-			ci.draw_line(c + Vector2(0, -s * 0.6), c + Vector2(0, s * 0.6), color, width * 0.7)
-		"buff":
-			ci.draw_line(c + Vector2(0, s), c + Vector2(0, -s * 0.8), color, width)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.6, -s * 0.2), c + Vector2(0, -s * 0.85), c + Vector2(s * 0.6, -s * 0.2)]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.6, s * 0.5), c + Vector2(s * 0.6, s * 0.5), color, width * 0.7)
-		"debuff":
-			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, s * 0.8), color, width)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.6, s * 0.2), c + Vector2(0, s * 0.85), c + Vector2(s * 0.6, s * 0.2)]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.6, -s * 0.5), c + Vector2(s * 0.6, -s * 0.5), color, width * 0.7)
-		# ---- warnings and statuses
-		"shieldbreak":
-			var pts := PackedVector2Array([
-				c + Vector2(-s, -s * 0.85), c + Vector2(s, -s * 0.85), c + Vector2(s, s * 0.1),
-				c + Vector2(0, s), c + Vector2(-s, s * 0.1), c + Vector2(-s, -s * 0.85),
-			])
-			ci.draw_polyline(pts, color, width)
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(s * 0.1, -s * 0.85), c + Vector2(-s * 0.25, -s * 0.2), c + Vector2(s * 0.2, s * 0.1), c + Vector2(-s * 0.1, s * 0.95),
-			]), color, width)
-		"crack":
-			ci.draw_rect(Rect2(c - Vector2(s * 0.8, s * 0.8), Vector2(s * 1.6, s * 1.6)), color, false, width)
-			ci.draw_polyline(PackedVector2Array([
-				c + Vector2(-s * 0.8, -s * 0.5), c + Vector2(-s * 0.2, -s * 0.1), c + Vector2(-s * 0.4, s * 0.3), c + Vector2(s * 0.3, s * 0.1), c + Vector2(s * 0.8, s * 0.6),
-			]), color, width)
-		"skull":
-			ci.draw_arc(c + Vector2(0, -s * 0.2), s * 0.75, PI * 0.85, PI * 2.15, 20, color, width)
-			ci.draw_line(c + Vector2(-s * 0.7, s * 0.05), c + Vector2(-s * 0.5, s * 0.55), color, width)
-			ci.draw_line(c + Vector2(s * 0.7, s * 0.05), c + Vector2(s * 0.5, s * 0.55), color, width)
-			ci.draw_line(c + Vector2(-s * 0.5, s * 0.55), c + Vector2(s * 0.5, s * 0.55), color, width)
-			ci.draw_circle(c + Vector2(-s * 0.3, -s * 0.2), width * 1.3, color)
-			ci.draw_circle(c + Vector2(s * 0.3, -s * 0.2), width * 1.3, color)
-			for i in range(3):
-				var x := -s * 0.25 + i * s * 0.25
-				ci.draw_line(c + Vector2(x, s * 0.55), c + Vector2(x, s * 0.9), color, width * 0.8)
-		"aloft":
-			# Out of the dice's reach above (the Roc's climb, 16 November): spread wings high over
-			# the ground it left, the ground a broken line, since nothing aimed reaches it from there.
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.9, -s * 0.2), c + Vector2(-s * 0.42, -s * 0.72), c + Vector2(0, -s * 0.28),
-				c + Vector2(s * 0.42, -s * 0.72), c + Vector2(s * 0.9, -s * 0.2)]), color, width)
-			ci.draw_line(c + Vector2(-s * 0.85, s * 0.8), c + Vector2(-s * 0.3, s * 0.8), color, width)
-			ci.draw_line(c + Vector2(s * 0.3, s * 0.8), c + Vector2(s * 0.85, s * 0.8), color, width)
-		"rises":
-			# A kill a foe gets back up from (Ryan, 7 November: the preview's chip in the death
-			# chip's place): an arrow rising off the ground it fell to, its head open.
-			ci.draw_line(c + Vector2(-s * 0.8, s * 0.8), c + Vector2(s * 0.8, s * 0.8), color, width)
-			ci.draw_line(c + Vector2(0, s * 0.8), c + Vector2(0, -s * 0.85), color, width)
-			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.55, -s * 0.3), c + Vector2(0, -s * 0.9), c + Vector2(s * 0.55, -s * 0.3)]), color, width)
-		"splits":
-			# A kill that splits a foe in two (the Gel's, Ryan, 7 November: the preview's chip in the
-			# death chip's place): one body above, forking into two below.
-			ci.draw_arc(c + Vector2(0, -s * 0.55), s * 0.32, 0.0, TAU, 16, color, width)
-			ci.draw_line(c + Vector2(0, -s * 0.23), c + Vector2(0, s * 0.05), color, width)
-			ci.draw_line(c + Vector2(0, s * 0.05), c + Vector2(-s * 0.5, s * 0.4), color, width)
-			ci.draw_line(c + Vector2(0, s * 0.05), c + Vector2(s * 0.5, s * 0.4), color, width)
-			ci.draw_arc(c + Vector2(-s * 0.6, s * 0.65), s * 0.26, 0.0, TAU, 14, color, width)
-			ci.draw_arc(c + Vector2(s * 0.6, s * 0.65), s * 0.26, 0.0, TAU, 14, color, width)
-		"mine":
-			# A sea mine (the Lammergeier's, 21 October): a ring and four horned spikes, a shot
-			# waiting in a slot. Unlike Volatile's burst it has a body.
-			ci.draw_arc(c, s * 0.5, 0.0, TAU, 20, color, width)
-			for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				var tip: Vector2 = c + d * s * 0.95
-				ci.draw_line(c + d * s * 0.5, tip, color, width)
-				var side := Vector2(-d.y, d.x) * s * 0.22
-				ci.draw_line(tip - side, tip + side, color, width)
-			ci.draw_circle(c, s * 0.16, color)
-		"ammo":
-			# Ammo (the Musk Ox's magazine, 21 October): three shells standing, a reload's mark
-			# and the price slot's.
-			for i in range(3):
-				var x := -s * 0.6 + i * s * 0.6
-				ci.draw_rect(Rect2(c + Vector2(x - s * 0.17, -s * 0.25), Vector2(s * 0.34, s * 1.05)), color, false, width)
-				ci.draw_arc(c + Vector2(x, -s * 0.25), s * 0.17, PI, TAU, 8, color, width)
-		"swallowed":
-			# Swallowed (a foe's swallow, 30 October): a maw closing on the machine's mark, its teeth
-			# meeting, out of the fight until its rounds run out or its swallower falls.
-			ci.draw_arc(c, s * 0.82, PI * 0.15, PI * 0.85, 10, color, width)
-			ci.draw_arc(c, s * 0.82, PI * 1.15, PI * 1.85, 10, color, width)
-			for i in range(4):
-				var x := -s * 0.48 + i * s * 0.32
-				ci.draw_line(c + Vector2(x, -s * 0.5), c + Vector2(x + s * 0.16, -s * 0.18), color, width)
-				ci.draw_line(c + Vector2(x, s * 0.5), c + Vector2(x + s * 0.16, s * 0.18), color, width)
-			ci.draw_circle(c, s * 0.14, color)
-		"phased":
-			# Phased (the Swallowtail's Mooring Screens, 21 October): the machine's outline gone to
-			# dashes, out of the fight until the round's end.
-			for i in range(8):
-				var a0 := i * TAU / 8.0
-				ci.draw_arc(c, s * 0.8, a0, a0 + TAU / 16.0, 4, color, width)
-			ci.draw_circle(c, s * 0.18, color)
-		"syrinx_drone", "drone":
-			# The Syrinx Drone (21 October): a small body under two arcs of a call, the voice that
-			# copies the killing shot.
-			ci.draw_circle(c + Vector2(0, s * 0.45), s * 0.28, color)
-			ci.draw_arc(c + Vector2(0, s * 0.45), s * 0.62, PI * 1.2, PI * 1.8, 12, color, width)
-			ci.draw_arc(c + Vector2(0, s * 0.45), s * 1.0, PI * 1.25, PI * 1.75, 14, color, width)
-		"exposed", "expose", "exposure":
-			# A reticle with its top open: nothing in front (Exposed's chip and
-			# the Expose keyword's).
-			ci.draw_arc(c, s * 0.8, PI * 0.15, PI * 1.85 + PI, 24, color, width)
-			ci.draw_line(c + Vector2(-s * 0.35, 0), c + Vector2(s * 0.35, 0), color, width)
-			ci.draw_line(c + Vector2(0, s * 0.35), c + Vector2(0, s * 0.8), color, width)
 		_:
 			ci.draw_rect(Rect2(c - Vector2(s, s), Vector2(size, size)), color, false, width)
 
 
-## The colour a mark for this id takes: a term's, by its group in the one table (Terms), so the
-## die's keyword marks, the chips and the text agree, never the HUD colour (Ryan, 30 October:
-## "Stay away from HUD colour"); a mark that is no term keeps its own: heat's for what heats, the
-## enemy's violet for a foe's doing, the red-red for a death, white for a written-out rule, and
-## the HUD colour for the chrome's own marks (a lock).
+## The colour a mark for this id takes: a term's, the role its chip wears, from the one table
+## (Terms), so the die's keyword marks, the chips and the text agree, never the HUD colour (Ryan,
+## 30 October: "Stay away from HUD colour"; 4 December: "I think die marks and readouts should
+## follow the same colours, yes"); a mark that is no term takes its term's where it stands for one
+## (the Polar Bear's seal, a shield broken), heat's for heat, the red-red for a death, white for a
+## rule written on its piece (the star, the Combat Translocator's swap), and the HUD colour for the
+## chrome's own marks (a lock).
 static func colour_for(id: String) -> Color:
 	if Terms.has(id):
 		return Terms.colour(id)
@@ -768,16 +305,18 @@ static func colour_for(id: String) -> Color:
 			return Terms.colour("sealed")   # the Polar Bear's shell, the Sealed status's colour
 		"exposed":
 			return Terms.colour("exposure")
-		"overcharge", "heat", "scorch", "spin", "mine":
-			return Palette.HEAT
 		"shieldbreak":
-			return Palette.ENEMY
-		"swap":
-			return Palette.SHIELD   # the Combat Translocator's mark in its gear: its rule its own, in line, no term since 30 November
+			return Terms.colour("broken")
+		"overcharge":
+			return Terms.colour("overcharged")
+		"spin":
+			return Terms.colour("spun_up")
+		"heat":
+			return Palette.HEAT
 		"skull":
 			return Palette.LOSS
-		"star":
-			return Palette.SELECT
+		"star", "swap":
+			return Palette.SELECT   # a rule of its own: the swap the Combat Translocator's, written on it, no term since 30 November
 		_:
 			return Palette.HUD
 
@@ -786,7 +325,7 @@ static func colour_for(id: String) -> Color:
 static func intent_for(kind: String) -> String:
 	match kind:
 		"defend":
-			return "kite"
+			return "buckler"
 		"climb":
 			return "aloft"   # a move that climbs, on the ground: the climb this turn, the hit the next (Foe.climbing)
 		"heal":

@@ -550,7 +550,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	assert_false(s._reboot_btn.disabled, "live while a machine has spent nothing")
 	assert_eq(s._reboot_btn.mouse_filter, Control.MOUSE_FILTER_IGNORE, "and no button: a touch passes through it")
 	assert_true(s._reboot_btn.socket and not s._reboot_btn.pressed.has_connections(), "a drop's target, nothing wired to a press")
-	assert_eq(s._reroll_btn.position.x + s._reroll_btn.size.x * 0.5, s.W * 0.5, "REROLL centred under the dice")
+	assert_true(absf(s._reroll_btn.get_rect().get_center().x - s.W * 0.5) <= SkirmishScreen.EYE, "REROLL about the middle, between the powers (Ryan, 4 December)")
 	assert_true(s._end_btn.position.x + s._end_btn.size.x < s._reboot_btn.position.x and s._reboot_btn.position.x + s._reboot_btn.size.x < s._undo_btn.position.x, "the control between END TURN and UNDO")
 	assert_eq(s._reboot_btn.position.y, s._end_btn.position.y, "on the bottom row")
 	ms.heat = ms.heat_max + 3
@@ -559,6 +559,8 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
 	assert_true(chips.has("Debuff, Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
+	var heat := s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "heat")
+	assert_eq(heat.size(), 1, "one chip says it, the burn it will take its count (test_overheated_is_one_chip_with_the_burn_it_forecasts): %s" % str(heat))
 	assert_true(s._do_reboot(0), "its die dropped on REBOOT, the machine reboots")
 	assert_true(ms.rebooting, "its turn given")
 	assert_eq(m.shield, 0, "its shield down at once")
@@ -578,13 +580,65 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
 	assert_true(chips.has(Templates.say("chip.broken")), "a broken shield is a debuff of its own: %s" % str(chips))
-	s._on_mech_held(0)
+	s._open_pop({"mech": 0})
 	assert_false(s._details_entry.text().contains("Cooling"), "the hold names no cooling on a machine that is granted none: %s" % s._details_entry.text())
 	sk.mechs[0].unit.grant_passive(RADIATOR)
 	var granted: Array = []
 	for l in s._mech_hold_lines(0):
 		granted.append(str(l["text"]))
 	assert_true(granted.any(func(t: String) -> bool: return t.contains("Cooling 0 (+15")), "and what a loadout grants, as a gain over nothing: %s" % str(granted))
+	s.free()
+
+
+## Overheated is one chip with the burn it forecasts (Ryan, 4 December: "Overheat burn and overheat
+## should be merged into the overheat chip - there's no reason to have them duplicated with the same
+## number saying the same thing"): its count as the turn ends is the hull it burns, so a die in hand
+## that raises it shows the raised count coming, as any status the round lands joins its chip, a
+## machine with none yet shows the whole of it coming, and one the round leaves alone wears it plain.
+func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech(_a_chassis(db))
+	m.die = Die.single(Face.attack(1, L, [], 2))
+	sk.add_mech(m)
+	var dummy := Foe.make("dummy", 900, 0)
+	sk.add_foes([dummy])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var named := str(db.vocabulary.get("overheated", {}).get("name", ""))
+	var heat_rows := func() -> Array:
+		return s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "heat")
+	ms.heat = ms.heat_max + 1
+	s._refresh()
+	var heat: Array = heat_rows.call()
+	assert_eq(heat.size(), 1, "one chip says the overheat: %s" % str(heat))
+	assert_eq(str(heat[0][4]), "status", "worn plain, the round leaving it as it stands")
+	assert_eq(str(heat[0][2]), Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 1)}), "a debuff, its name")
+	assert_true(heat[0].size() > 5 and str(heat[0][5]) == "debuff" and UnitView.chip_role(["heat", "", Palette.HEAT, "status", [], "debuff"]) == "heat", "heat's chip by what it is for, in every look")
+	s._drag_from = 0
+	s._drag_over = dummy
+	s._refresh()
+	heat = heat_rows.call()
+	assert_eq(heat.size(), 1, "still one chip with a die in hand that heats it past: %s" % str(heat))
+	assert_eq(str(heat[0][4]), "preview", "the raised count coming, pulsing")
+	assert_eq(str(heat[0][1]), "3", "at the count the turn ends on, the hull it burns")
+	var landed := Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 3)})
+	assert_eq(str(heat[0][2]), Templates.say("chip.incoming_more", {"status": landed, "n": 2}), "its readout the landed count with what is coming")
+	ms.heat = ms.heat_max - 1
+	m.die = Die.single(Face.attack(1, L, [], 3))
+	ms.die = m.die
+	ms.face_index = 0
+	s._refresh()
+	heat = heat_rows.call()
+	assert_eq(heat.size(), 1, "a machine not yet past its maximum: %s" % str(heat))
+	assert_eq(str(heat[0][4]), "preview", "shows the whole of it coming")
+	assert_eq(str(heat[0][1]), "2", "the count the turn ends on")
+	assert_eq(str(heat[0][2]), Templates.say("chip.incoming", {"status": Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 2)})}), "as a status it lacks comes")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh()
+	assert_true((heat_rows.call() as Array).is_empty(), "and with the die put down, nothing")
 	s.free()
 
 
@@ -662,9 +716,7 @@ func live_test_a_die_dragged_onto_reboot_is_the_one_way_in() -> void:
 	# passes through to the ground, which shuts the readout as a tap on nothing does.
 	_tap(vp, rb)
 	assert_false(_rebooting(sk).has(true), "a touch on REBOOT reboots nothing")
-	_tap(vp, s._mech_views[0].get_global_rect().get_center())
-	OS.delay_msec(int(UnitView.DOUBLE_TAP_SECONDS * 1000.0) + 40)   # a unit's tap waits out the double-tap window, as a die's
-	s._mech_views[0]._process(0.016)
+	_tap(vp, s._mech_views[0].get_global_rect().get_center())   # a unit's tap lands as it lets go
 	assert_eq(s._pop, {"mech": 0}, "a tap on a machine reads it")
 	_tap(vp, rb)
 	assert_false(_rebooting(sk).has(true), "nor with a machine's readout open")

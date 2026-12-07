@@ -40,7 +40,8 @@ parts.
   passive's that laid it. `{N}` fills with the unit's current sum and goes only on a per-stack
   line ("+1 damage per stack ({N})"); in a keyword's tip it is the keyword's number.
 - **Shape.** Technical lines, not prose: "Fixed: Knuckles of Fury", "Reboot disabled.",
-  "Cooling disabled." Precise and succinct, one effect a line, no semicolon. It names no other
+  "Cooling disabled." Precise and succinct, a sentence a line, "Then," only where the order
+  matters, no semicolon. It names no other
   rule that may change, no piece that carries it, and never its own heading. Game nouns are
   capitalised as his lines write them: Heat, Max Heat, Shield, Hull, HP, Max HP, Armour, Weapon,
   Equipment, Buff, Debuff, Reboot.
@@ -244,10 +245,20 @@ word for a resource that is gone once paid (rerolls, Ore).
 
 ### How it reads
 
-**24. A tip is precise and succinct.** (settled 22 and 23 November: his words)
+**24. A tip is precise and succinct.** (settled 22 and 23 November: his words; a sentence a line, 4 December: his words)
 - It says what happens in the game's terms and nothing more, and names no other rule that may
   change ("if either gets changed, the tip needs editing as well").
-- No semicolon. One effect a line.
+- No semicolon. A sentence a line: a tip splits on its periods, and no line chains steps (his, 4
+  December: "I think it is probably safe to split on periods"; "as in the case of the mole, we
+  shouldn't have 3 steps in one line"). Claude's reading, his to move: a passive's, a step's, a
+  module's and a move's lines split so too, and a die's rule keeps its sentences on its one line
+  (rule 43: a component's rule is a line).
+- "Then," opens a line only where the order matters (his: "we don't need to 'then' things where the
+  order doesn't matter"). Effects whose order does not matter may share a sentence, joined by "and",
+  another unit's part last and its subject first, so the change of subject is plain (his: "it makes
+  sense to put the mole's bit last to make it clear that we're changing subjects from the target to
+  the Mole. I also flipped the Mole's bit into 'subject -> effect' as per standard"):
+  - "Turn Start: Gain 1 Brittle and Pinned. Then, take a hit for 1 damage and drain 5 Momentum from the Mole." → "Turn Start: Gain 1 Brittle and Pinned. / Then, take a hit for 1 damage and the Mole loses 5 Momentum." (Brittle comes before the hit; the hit and the drain in either order)
 - A condition goes inside the line, never in its label ("On Hit: If targeted").
 - A per-stack line shows its unit's sum, his {N} ("+1 damage per stack ({N})"); a line that only
   counts stacks shows none.
@@ -488,9 +499,15 @@ compact line only where no component makes the entry. Capitals follow rules 15 a
 
 The map's info panel is a technical readout, a label and its value (his, the same day: "that's
 often weird prose too, when it should be closer to a technical readout"), the label in bold: a
-pack's threat level, its target and the time to it, the boss's seal, a cache's numbers, and the
-ground's crossings a line each, the Frames' ways and the packs together ("Just unify into one for
-both packs and frames").
-- "Rating 3" → "Threat Level: 3"; "Arrives: 3 turns" → "Estimated time to target: 3 turns"; "Contact: This Turn" → "Contact: Imminent"
+pack's move, what it strikes the wall for, its target and the time to it (his of 4 December: "NAME
+. threat_pips / move: 2 / Wall damage: 15 / Target: Wall / Estimated time to target: 3 turns"; its
+threat is the chevrons beside its name, and its members and its size its formation's picture, so
+no line says any of them: "Omit Massive from the boss, its redundant - as is Massive on a
+formation"), the boss's seal, a cache's numbers, and the ground's crossings a line each by what a hex
+costs, in standard words (4 December: "The whole cross/wade/wall in the info panel is silly. That
+can be cleaned up and simplified with more standard words"), the Frames' ways and the packs
+together ("Just unify into one for both packs and frames").
+- "Threat Level: 3" → the chevrons beside the name; "Massive" → the formation's picture; "Goblin · Mandragora · Move 2" → "Move: 2"; "Target: Gate · Attack 15" → "Wall damage: 15" and "Target: Wall"
+- "Arrives: 3 turns" → "Estimated time to target: 3 turns"; "Contact: This Turn" → "Contact: Imminent"
 - "Sealed: Until the Rupture" → "Rupture required to break seal"; "Blueprint: 25% (one the run lacks)" → "Blueprint: 25%"
-- "Packs: Wade (2 Move a hex). Winged: Cross" → "Wade: Tracked, Walker, Wheeled, Packs (2 Move a hex)" and "Cross: Hover, Flyer, Winged packs"
+- "Cross: Hover, Flyer, Winged packs" → "Move cost 1: Hover, Flyer, Winged packs"; "Wade: Tracked, Walker, Wheeled, Packs (2 Move per hex)" → "Move cost 2: Tracked, Walker, Wheeled, Packs"; "Wall: Tracked, Walker, Wheeled, Hover, Packs" → "Impassable: Tracked, Walker, Wheeled, Hover, Packs"

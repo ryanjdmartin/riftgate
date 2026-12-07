@@ -149,18 +149,16 @@ func _show_page(page: String) -> void:
 			_credit("Voice: Jenny (Dioco)")   # her licence asks for it (CREDITS.md is the record)
 			if OS.is_debug_build():
 				_toggle("EVERY LINE", "voice_test")   # Jenny on every hook, every time: to hear them all on the phone
-				_toggle("WELD", "weld")   # the machines' parts welded (MechWeld); off draws them as authored, to compare the look and the heat on the phone
 				_button("TRIALS", func() -> void: _show_page("trials"))   # the trial dials, each a number still to be picked by play (the page's own note lists them), a page of their own so the settings fit every glass
 				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
 		"trials":
 			# A debug build's dials for what is tried in person, the game's own until one is
-			# picked: the graded tide, the packs a mouth sends, the wall strike, the pack bonus
-			# and the field's depth for the tide, and when Phased lands (each read as the next
-			# battle starts), under two sets that lay the tide's at once or the page back as
-			# built. A dial leaves this page with its question; one that can be settled in talk
-			# is a runner's what-if and never a row here (Settings has the page's cut of 24
-			# November).
+			# picked: the packs a mouth sends, the wall strike, the pack bonus and the field's depth
+			# for the tide, and when Phased lands, each read as the next battle starts, under a set
+			# that lays the page back as built. A dial leaves this page with its question; one that
+			# can be settled in talk is a runner's what-if and never a row here (Settings has the
+			# page's cut of 24 November).
 			_title("TRIALS")
 			# The dials stand in a scroller, as the keywords do, so a glass of any height holds
 			# them (14 November: at twelve rows the page had outgrown the 1280 glass, and the
@@ -566,6 +564,8 @@ func _colours_list() -> ScrollContainer:
 		if s[1] != heading:
 			heading = s[1]
 			col.add_child(Hud.label(heading, 15, Palette.HUD, Hud.mono()))
+			if heading == "CHIP ROLES":
+				_chip_role_rows(col, width)
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", 2)
 		var line := HBoxContainer.new()
@@ -604,6 +604,63 @@ func _colours_list() -> ScrollContainer:
 		row.add_child(note)
 		col.add_child(row)
 	return sc
+
+
+## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
+## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
+## will be the judge of colour"; the colours the game's since 4 December): Death's fill
+## (Settings.DEATH_FILLS; 4 December, "Still not sure on filled or not"), the 2D's smoothing
+## (Settings.SMOOTH_2D; 5 December, "I think I'd need to see it") and the presets that lay
+## the buff's, the debuff's and the Ability's colours at once (ColourTuner.ROLE_PRESETS), each
+## rebuilding the screen behind the mask as a pick does.
+func _chip_role_rows(col: VBoxContainer, width: float) -> void:
+	var death := _chip_line("DEATH")
+	var fill := Settings.look("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
+	for id in Settings.DEATH_FILLS:
+		var b := _chip_button(str(Settings.DEATH_FILL_LABELS.get(id, str(id).to_upper())), fill == str(id))
+		b.pressed.connect(func() -> void:
+			if Settings.look("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS) != str(id):
+				_recolour(func() -> void: Settings.set_display("death_fill", str(id))))
+		death.add_child(b)
+	col.add_child(death)
+	var smooth := _chip_line("SMOOTH")
+	for id in Settings.SMOOTH_2D:
+		var b := _chip_button(str(Settings.SMOOTH_2D_LABELS[id]), Hud.smooth_2d() == str(id))
+		b.pressed.connect(func() -> void:
+			if Hud.smooth_2d() != str(id):
+				_recolour(func() -> void: Settings.set_display("smooth_2d", str(id))))
+		smooth.add_child(b)
+	col.add_child(smooth)
+	var presets := _chip_line("PRESET")
+	for id in ColourTuner.ROLE_PRESETS.keys():
+		var picks: Dictionary = ColourTuner.ROLE_PRESETS[id]
+		var b := _chip_button(str(id).to_upper(), ColourTuner.laid(picks))
+		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
+		presets.add_child(b)
+	col.add_child(presets)
+	var note := Hud.label("DEATH: the skull edged as every coming chip, or solid inside a black border. SMOOTH: the screens' lines and edges hard, or smoothed by MSAA 4X. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(width, 0)
+	col.add_child(note)
+
+
+## A row of the chip looks' buttons under its caption.
+func _chip_line(caption: String) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 10)
+	line.add_child(_caption(caption))
+	return line
+
+
+## One of the chip looks' buttons, filled while it is the one drawn.
+func _chip_button(label: String, on: bool) -> HudButton:
+	var b := HudButton.new(label)
+	b.font_size = 14
+	b.filled = on
+	b.custom_minimum_size = Vector2(0, 40)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag that starts on it scrolls the page
+	return b
 
 
 ## The picker's window: opaque on the HUD's panel, and half again as big, for a thumb.

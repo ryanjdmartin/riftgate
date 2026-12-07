@@ -177,7 +177,6 @@ var spills: bool = false  # the effective entry only, never printed: damage past
 var self_ablate: int = 0        # an attack: spending it sets its own machine Ablating, this many stacks (the Stoker's, the stock pass's landing, 22 October; a price in its own shield since Ablate, 15 November)
 var self_vent: int = 0          # an attack: spending it cools its own machine this much, once the spend's heat has landed (the Nemesis's Knuckles of Fury, Ryan, 23 November: "It deals damage and cools the Nemesis by 3")
 var component: String = ""    # the component this entry is (content id); "" for an empty hardpoint
-var empty: bool = false       # an empty hardpoint: blank, and nothing was ever there to break
 var fixed: bool = false       # built into the chassis (no hardpoint); false means this entry is a hardpoint
 var disabled: bool = false    # a stand-in for an entry a status has switched off: blank for now, the real one is untouched
 var targets: int = Target.SELF_ALLY   # an entry spent on a machine (a buff; an Integrated shield or vent alike): whom it may be spent on; an attack is always FOE
@@ -329,9 +328,7 @@ static func disabled_stand_in(original: Face) -> Face:
 
 ## A hardpoint with nothing in it: an entry on the die that does nothing when it comes up.
 static func empty_slot() -> Face:
-	var f := blank()
-	f.empty = true
-	return f
+	return blank()
 
 
 static func keyword_from_name(name: String) -> int:
@@ -682,9 +679,9 @@ const EFFECTIVE_ONLY := ["printed", "extra_lines", "pierces", "bare_bonus", "spi
 ## whether it is dry, a stepping die's move now)...
 const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto"]
 ## ...and these are the die's slot, the loader's and the engine's, no part of the entry's own
-## dictionary (its component, an empty hardpoint, an Integrated piece, a stand-in for a dark entry,
-## the component's tags). Every other field is printed: to_dict writes it and from_dict reads it.
-const SLOT_FIELDS := ["component", "empty", "fixed", "disabled", "tags"]
+## dictionary (its component, an Integrated piece, a stand-in for a dark entry, the component's
+## tags). Every other field is printed: to_dict writes it and from_dict reads it.
+const SLOT_FIELDS := ["component", "fixed", "disabled", "tags"]
 
 
 ## Whether a field holds nothing: false, nought, an empty name or an empty list.
@@ -948,7 +945,6 @@ func duplicate_face() -> Face:
 	f.heat = heat
 	f.strikes = strikes
 	f.component = component
-	f.empty = empty
 	f.fixed = fixed
 	f.disabled = disabled
 	f.targets = targets
@@ -1093,7 +1089,6 @@ func level_form(charges: int) -> Face:
 	var c := Face.from_dict(levels[mini(charges, levels.size()) - 1])
 	c.component = component
 	c.fixed = fixed
-	c.empty = empty
 	c.tags = tags.duplicate()
 	return c
 
@@ -1309,9 +1304,7 @@ func describe() -> String:
 	var tail := ""   # its cooldown, its heat, its costs and whom it is limited to: after the head, or after the rules where they are the whole of what it does
 	match kind:
 		Kind.BLANK:
-			if disabled:
-				return Templates.say("entry.disabled")
-			return Templates.say("entry.empty") if empty else Templates.say("entry.destroyed")
+			return Templates.say("entry.disabled") if disabled else Templates.say("entry.empty")
 		Kind.SHIELD, Kind.VENT, Kind.BUFF:
 			if kind == Kind.BUFF and act_again:
 				rules.append(Templates.say("rule.act_again"))

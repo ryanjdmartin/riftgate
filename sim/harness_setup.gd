@@ -3,7 +3,8 @@ extends RefCounted
 
 ## What the harness launches (game/harness.gd is its view), a battle and a fight apart (Ryan, 7
 ## November: "battle and fight are two seperate things that need two separate tabs in the
-## harness"): the team in the order it deploys, each machine's hardpoints, modules and upgrades; a BATTLE as
+## harness"): the team in the order it deploys, each machine's hardpoints, modules and upgrades, and
+## the commander's powers the squad brings (the bible's section 8, 3 December); a BATTLE as
 ## a run deals it, its domain, a guest, the tier, the ramp and which of the domain's bosses ("The
 ## Battle from the harness should be a battle, as it will be in the final game"); a FIGHT, a
 ## composition picked by its domain, tier and threat rating, or packs and a boss by hand; the seed
@@ -27,6 +28,9 @@ var modules: Dictionary = {}
 ## taken (ContentDB.branch_error), as a run's upgrades will buy them. A machine with no entry
 ## stands at its chassis's own tier.
 var branches: Dictionary = {}
+## The commander's powers the squad brings to every fight, one a slot, in slot order (Commander:
+## content's first until picked; made legal on load and as they are set).
+var powers: Array = []
 var seed_value: int = 7         # the battle's map and every fight's dice
 var map_kind: String = ""        # a map shape (BattleMap.KINDS), or "" for the one the seed draws
 # ---- the BATTLE tab: a battle as a run deals it
@@ -49,6 +53,18 @@ var boss: String = ""            # a boss by foe id with its escort at the fight
 
 func _init(content: ContentDB = null) -> void:
 	db = content if content != null else ContentDB.load_default()
+	powers = Commander.defaults(db)
+
+
+## Pick power `id` for slot `slot`: a power in another slot trades places with the one it leaves, so
+## a squad never brings one twice.
+func set_power(slot: int, id: String) -> void:
+	if slot < 0 or slot >= powers.size() or not Commander.ids(db).has(id):
+		return
+	var was := powers.find(id)
+	if was >= 0 and was != slot:
+		powers[was] = powers[slot]
+	powers[slot] = id
 
 
 ## The content's defaults: its starting team in stock loadouts; a battle against the first
@@ -264,6 +280,7 @@ func make_skirmish() -> Skirmish:
 	var sk := Skirmish.new(seed_value)   # the formation is always four wide (Ryan, 23 September)
 	for u in mechs:
 		sk.add_mech(u)
+	sk.set_powers(Commander.build(powers, db))
 	var c := picked_composition()
 	if not c.is_empty():
 		# The composition alone, dealt as a battle deals it (Battlefield.pack_of): its grid, its
@@ -325,6 +342,7 @@ func make_battle() -> Battle:
 	var bid := battle_boss_id()
 	if not bid.is_empty():
 		b.lineup = [bid]
+	b.powers = powers.duplicate()
 	b.setup(mechs, fac)
 	return b
 
@@ -332,7 +350,7 @@ func make_battle() -> Battle:
 # ---------------------------------------------------------------- keeping
 
 func to_dict() -> Dictionary:
-	return {"team": team, "loadouts": loadouts, "modules": modules, "branches": branches, "seed": seed_value, "map_kind": map_kind,
+	return {"team": team, "loadouts": loadouts, "modules": modules, "branches": branches, "powers": powers, "seed": seed_value, "map_kind": map_kind,
 		"battle_faction": battle_faction, "battle_boss": battle_boss, "guest": guest, "battle_tier": battle_tier, "ramp": ramp,
 		"composition": composition, "comp_faction": comp_faction, "fight_tier": fight_tier, "rating": rating, "packs": packs, "boss": boss}
 
@@ -371,6 +389,7 @@ static func from_dict(d: Dictionary, content: ContentDB = null) -> HarnessSetup:
 		for id in br.keys():
 			if br[id] is Array:
 				s.set_branches(str(id), br[id])
+	s.powers = Commander.legal(d.get("powers", []) if d.get("powers", []) is Array else [], s.db)
 	var foes := s.pack_foes()
 	for p in d.get("packs", []):
 		if p is Array and p.size() >= 2 and foes.has(str(p[0])):

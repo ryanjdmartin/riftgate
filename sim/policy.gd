@@ -30,7 +30,9 @@ extends RefCounted
 ## Ward, Phased: is_block), and near nothing it is the aggressor, which never rerolls for a block
 ## and spends one only when its die is stuck showing it (the refit pass, 9 November: the hull the
 ## blocks keep and the rounds they cost are read as the gap between it and the rung that takes
-## every block worth making). The weights here trade mech hull against
+## every block worth making). The greedy and the planner use the commander's powers a fight brings,
+## each priced as a spend is (the powers' section below); the random and the blind rung never do.
+## The weights here trade mech hull against
 ## foe hit points and are knobs for the tool, not the game. Nothing here is shown to the player.
 
 const RANDOM := 0
@@ -88,6 +90,7 @@ const RAGE_SHARE := 0.5          # a Rage's flurry next turn (the Nemesis's), as
 const RAGE_SWINGS := 8           # the most swings a Rage is read for: past it the heat is a burn, never more fists
 const SHOT_SHARE := 0.5          # the shot a machine's held heat banks for its reboot piece (the Whip Scorpion's Death Ray), as a share of it: a round or more away, the fight may end first; a placeholder
 const REBOOT_KEEP := 1           # the reboot's first play (a what-if): the shield this round's blows would take off a machine that it gives up without a thought when it reboots
+const POWER_RESERVE := 0.5       # what a commander's power used must be worth, as a share of a reroll's worth for each round its cooldown then holds it dark: a slight gain waits for a better round; a placeholder (7 December)
 
 var kind: int = GREEDY
 var cool_above: int = 0          # persona: keep the gauge under this percent of the maximum (0: cool only against an overheat)
@@ -106,7 +109,7 @@ var forced_holds: int = 0        # damaging dice held because spending them woul
 var reboots: int = 0             # turns given to a reboot
 var _owed: Array[int] = []        # machines that owe a reboot as their second spend this turn (_reboot_first)
 var forgone: float = 0.0         # the damage those dice would have dealt, at their mean
-var spends: Dictionary = {}      # component id, or "empty", "destroyed", "disabled" -> times spent
+var spends: Dictionary = {}      # component id, or "empty", "disabled" -> times spent
 var stalled: bool = false
 var stalemate: bool = false      # ten rounds running with no foe's HP, no machine's hull or shield changed (the long wall brief, section 5); counted apart from a stall, the cap staying MAX_ROUNDS
 var _still := 0
@@ -119,6 +122,7 @@ var gate_free: int = 0           # spends a once-a-round gate made Rapid (the Sw
 var paints: int = 0              # Expose spends on a foe (the Swift's Fovea Designator)
 var paints_cashed: int = 0       # of those, the ones an ally's Direct weapon spend cashed while the foe stood Exposed
 var _painted: Dictionary = {}    # foe -> the machine whose Expose stands on it, uncashed
+var power_uses: Dictionary = {}  # a commander's power by its id -> times used (7 December)
 
 
 static func make(kind_arg: int, seed_value: int = 0) -> Policy:
@@ -191,6 +195,8 @@ func _read_heat(sk: Skirmish) -> void:
 func play_round(sk: Skirmish, rerolls: bool = true) -> void:
 	if rerolls and kind != RANDOM:
 		_greedy_rerolls(sk)
+	if rerolls:
+		_spend_powers(sk, true)   # the powers that change the spends to come, as a turn opens: before a reboot, which a Coolant Dump may spare
 	_reboot_first(sk)
 	if kind == BLIND:
 		_blind_round(sk)
@@ -262,6 +268,7 @@ func play_round(sk: Skirmish, rerolls: bool = true) -> void:
 		else:
 			held.append(best["mech"])
 	_reboot_idle(sk)
+	_spend_powers(sk, false)   # and those that read the round's end as it stands
 
 
 ## The reboot's first play (Ryan, 13 November; git show 0031c913:docs/briefs/refit_pass.md, section 22): the
@@ -687,6 +694,361 @@ func _blind_pick(sk: Skirmish, i: int) -> Dictionary:
 				return {}
 			return {"target": ms if who.has(ms) else who[0]}
 	return {}
+
+
+# ---------------------------------------------------------------- the commander's powers
+
+## The powers a fight brings (Skirmish.powers, the bible's section 8) are the greedy's and the
+## planner's to use (Ryan, 7 December: "You can start it"); the random and the blind rung never use
+## one. A use is priced as a spend is, in foe hit points (power_worth), and made where it clears its
+## bar (power_bar), since a power used stands dark for its cooldown. Powers fall at three points of a
+## turn: Recalibrate where the rerolls run out (_recalibrate); ahead of the dice and of the reboots
+## that open a turn, those that change the spends to come (POWERS_BEFORE); after the dice and the
+## idle reboots, those that read the round's end as it stands (POWERS_AFTER). At each point every slot's best aim is read and the use that
+## clears its bar by most is made, then every slot is read again. A Coolant Dump is read at both.
+const POWERS_BEFORE := ["call", "retask", "heat_dump", "team_cleanse", "primers", "expose", "rank_flip"]
+const POWERS_AFTER := ["shield_fill", "heat_dump", "barrier_ward", "phase", "lure", "team_regen", "team_cooling", "pin_sear", "hold"]
+
+
+## Whether a rung uses the commander's powers: the greedy and the planner.
+static func uses_powers(k: int) -> bool:
+	return k == GREEDY or k == PLANNER
+
+
+## Whether this rung uses the fight's powers, and the fight brings any.
+func _spends_powers(sk: Skirmish) -> bool:
+	return uses_powers(kind) and not sk.powers.is_empty()
+
+
+## What a power's use must be worth: a share of a reroll's worth for each round its cooldown then
+## holds it dark (POWER_RESERVE), a round at least.
+static func power_bar(sk: Skirmish, p: Dictionary) -> float:
+	return POWER_RESERVE * float(maxi(1, int(p.get("cooldown", 0)))) * reroll_value(sk)
+
+
+## Recalibrate (a power that brings rerolls) where the team's have run out, past those kept for an
+## ally's action (_action_reserve), and the dice showing less than their worth would gain more than
+## its bar from one more reroll. True when one was used.
+func _recalibrate(sk: Skirmish) -> bool:
+	if not _spends_powers(sk):
+		return false
+	var reserve := _action_reserve(sk)
+	if sk.rerolls_left > reserve:
+		return false
+	for slot in range(sk.powers.size()):
+		var p: Dictionary = sk.powers[slot]
+		if str(p.get("effect", "")) != "rerolls" or not sk.can_use_power(slot):
+			continue
+		var gain := float(_reroll_pick(sk, sk.rerolls_left + int(p.get("value", 0)) - reserve)["gain"])
+		if gain > power_bar(sk, p) and _use_power(sk, {"slot": slot, "mech": -1, "choice": null}):
+			return true
+	return false
+
+
+## The powers at one point of the turn (`before`: ahead of the dice; else after them and the idle
+## reboots): the use that clears its bar by most is made, then every slot is read again, until none
+## clears it.
+func _spend_powers(sk: Skirmish, before: bool) -> void:
+	if not _spends_powers(sk):
+		return
+	for _n in range(sk.powers.size()):
+		var best: Dictionary = {}
+		var margin := 0.0
+		for slot in range(sk.powers.size()):
+			var use := power_use(sk, slot, before)
+			if use.is_empty():
+				continue
+			var m := float(use["worth"]) - power_bar(sk, sk.powers[slot])
+			if m > margin:
+				best = use
+				margin = m
+		if best.is_empty() or not _use_power(sk, best):
+			return
+
+
+## Power `slot`'s best use at this point of the turn, {slot, mech, choice, worth}, aimed as
+## Skirmish.use_power takes it: a Frame by its place (-1 for none), Direct Order's entry or the
+## Sprite it is aimed at. Empty where it may not be used now or falls at the other point.
+func power_use(sk: Skirmish, slot: int, before: bool) -> Dictionary:
+	if slot < 0 or slot >= sk.powers.size() or sk.power_dark_rounds(slot) > 0:
+		return {}
+	var p: Dictionary = sk.powers[slot]
+	var effect := str(p.get("effect", ""))
+	if not (POWERS_BEFORE if before else POWERS_AFTER).has(effect):
+		return {}
+	var aims: Array = []   # [Frame, choice] as use_power takes them
+	match Commander.target_of(p):
+		"team", "field":
+			aims.append([-1, null])
+		"foe":
+			for foe in sk.field_foes():
+				aims.append([-1, foe])
+		"lure":
+			for foe in sk.field_foes():
+				for i in sk.lure_frames(slot, foe):
+					aims.append([i, foe])
+		_:
+			for i in range(sk.mechs.size()):
+				if effect == "call":
+					for c in sk.power_choices(slot, i):
+						aims.append([i, c])
+				else:
+					aims.append([i, null])
+	var best: Dictionary = {}
+	for a in aims:
+		if not sk.can_use_power(slot, int(a[0]), a[1]):
+			continue
+		var worth := power_worth(sk, slot, int(a[0]), a[1], before)
+		if best.is_empty() or worth > float(best["worth"]):
+			best = {"slot": slot, "mech": int(a[0]), "choice": a[1], "worth": worth}
+	return best
+
+
+## Uses a power as power_use aimed it, counted by its id for the runner (power_uses).
+func _use_power(sk: Skirmish, use: Dictionary) -> bool:
+	var slot := int(use["slot"])
+	if not sk.use_power(slot, int(use["mech"]), use["choice"]):
+		return false
+	var id := str(sk.powers[slot].get("id", ""))
+	power_uses[id] = int(power_uses.get(id, 0)) + 1
+	return true
+
+
+## What power `slot` is worth used now, aimed at Frame `mech_index` (-1 for none) with `choice`
+## (Direct Order's entry, the Sprite it is aimed at), in foe hit points as a spend's are read;
+## `before`: ahead of the dice. What it grants or lays is read from the engine's own lists
+## (Skirmish.power_grants, power_marks), each status at its price.
+func power_worth(sk: Skirmish, slot: int, mech_index: int, choice, before: bool) -> float:
+	var p: Dictionary = sk.powers[slot]
+	var who: Skirmish.MechState = sk.mechs[mech_index] if mech_index >= 0 and mech_index < sk.mechs.size() else null
+	match str(p.get("effect", "")):
+		"call":
+			return turned_worth(sk, who, [int(choice)])
+		"retask":
+			return turned_worth(sk, who, sk.power_landings(slot, mech_index))
+		"hold":
+			return lock_worth(sk, who)
+		"shield_fill":
+			return shield_score(sk, who, who.unit.shield_max - who.unit.shield)
+		"heat_dump":
+			return dump_worth(sk, mech_index, before)
+		"team_cleanse":
+			var cleansed := 0.0
+			for ms in sk.power_team():
+				cleansed += cleanse_score(sk, ms)
+			return cleansed
+		"barrier_ward", "primers", "team_regen", "team_cooling":
+			var grants := Skirmish.power_grants(p)
+			var on: Array = []   # the Frame it is aimed at, or every one in the fight for a team's
+			if who != null:
+				on.append(who)
+			else:
+				on.append_array(sk.power_team())
+			var granted := 0.0
+			for ms in on:
+				for sid in grants:
+					granted += grant_worth(sk, ms, str(sid), int(grants[sid]))
+			return granted
+		"phase":
+			return phased_score(sk, who) * guard_weight
+		"expose", "pin_sear":
+			return marks_worth(sk, choice as Foe, Skirmish.power_marks(p))
+		"lure":
+			return lure_score(sk, who, [choice])
+		"rank_flip":
+			return flip_worth(sk, slot)
+	return 0.0
+
+
+## What turning a die to one of `landings` (its entries by their places, one drawn among them) is
+## worth: their mean worth showing (_showing_worth), less the worth of the entry showing now. Read
+## with the die turned in place and turned back.
+func turned_worth(sk: Skirmish, who: Skirmish.MechState, landings: Array) -> float:
+	if who == null or landings.is_empty():
+		return 0.0
+	var i := sk.mechs.find(who)
+	var now := _showing_worth(sk, i)
+	var shown := who.face_index
+	var total := 0.0
+	for at in landings:
+		who.face_index = int(at)
+		total += _showing_worth(sk, i)
+	who.face_index = shown
+	return total / float(landings.size()) - now
+
+
+## What the entry machine `i` shows is worth as its die would spend it, or nothing where the machine
+## gives the turn to a reboot as it opens (_gives_turn) and spends none.
+func _showing_worth(sk: Skirmish, i: int) -> float:
+	var ms: Skirmish.MechState = sk.mechs[i]
+	return 0.0 if _gives_turn(sk, i) else face_value(sk, ms, sk.spend_face(ms))
+
+
+## Whether machine `i` gives this turn to a reboot as it opens (_reboot_first's reading of it as it
+## stands): a die turned or a primer granted ahead of the dice gives it nothing to spend this round.
+## One that may reboot after a spend (the Swift's) spends first, and is read as spending.
+func _gives_turn(sk: Skirmish, i: int) -> bool:
+	var ms: Skirmish.MechState = sk.mechs[i]
+	return sk.can_reboot(i) and not Effects.one_of_each(ms.unit) and _wants_reboot(sk, ms)
+
+
+## What a lock on a die is worth (Lock In): the entry it holds into the next round, read now as the
+## die would spend it, over what the die would show then without it (reroll_worth: its mean, or the
+## entry a stepping die steps to), at a share for the round away (AHEAD_SHARE).
+func lock_worth(sk: Skirmish, who: Skirmish.MechState) -> float:
+	return (face_value(sk, who, who.die.faces[who.face_index]) - reroll_worth(sk, who)) * AHEAD_SHARE
+
+
+## What a heat dump to nothing is worth on a machine (Coolant Dump): ahead of the dice, the spend its
+## heat holds back (its best spend at no heat over its best as it stands, nothing where it would give
+## the turn to a reboot, which the dump may spare it) and the heat's room at the bank's weight; after
+## them, the vent of all of it (vent_score). Less what the heat banks for a reboot piece's shot (the
+## Whip Scorpion's, shot_worth). Nothing on a machine that rages (the Nemesis's), which keeps the heat
+## it climbs toward its Rage and reboots at none.
+func dump_worth(sk: Skirmish, i: int, before: bool) -> float:
+	var ms: Skirmish.MechState = sk.mechs[i]
+	if not Effects.rage_piece(ms.unit).is_empty():
+		return 0.0
+	var worth := 0.0
+	if before:
+		if not ms.assigned:
+			var hot := 0.0 if _gives_turn(sk, i) else maxf(0.0, _best_score(sk, i))
+			var heat := ms.heat
+			var accused := ms.hot_entry
+			ms.heat = 0
+			var cold := 0.0 if _gives_turn(sk, i) else maxf(0.0, _best_score(sk, i))
+			ms.heat = heat
+			ms.hot_entry = accused   # the gauge's setter lets the accused entry go at or under the maximum
+			worth = cold - hot
+		worth += float(ms.heat) * BANK_WEIGHT
+	else:
+		worth = vent_score(sk, ms, ms.heat)
+	return worth - (shot_worth(sk, ms, ms.heat) - shot_worth(sk, ms, 0))
+
+
+## What `n` stacks of a status a power grants are worth on a machine: a Barrier and a Ward as a buff
+## of each is read, at the block's share (guard_weight); a Regenerating and a Coolant by the points
+## they bring (regen_worth, coolant_worth); a primer as a buff of it is read (primer_worth), whole on
+## a machine about to fire, which spends it this round, else at a share for the round away (one that
+## gives the turn to a reboot fires next round at the soonest).
+func grant_worth(sk: Skirmish, who: Skirmish.MechState, status_id: String, n: int) -> float:
+	match status_id:
+		"barrier":
+			return barrier_score(sk, who) * guard_weight
+		"ward":
+			return ward_score(sk, who) * guard_weight
+		"regenerating":
+			return regen_worth(sk, who, n)
+		"coolant":
+			return coolant_worth(sk, who, n)
+	var shown := who.face()
+	var fires := not who.assigned and shown != null and shown.is_weapon() and not _gives_turn(sk, sk.mechs.find(who))
+	return primer_worth(sk, who, status_id, n) * (1.0 if fires else AHEAD_SHARE)
+
+
+## What `n` stacks of Regenerating are worth on a machine (a regen power's: a point of Shield a stack
+## as its turn ends, then a stack fades, Effects.regen_total): this turn's points as the forecast
+## reads them (the hull kept, the death prevented, the shield left standing), and the points of the
+## turns after at REGEN_WEIGHT of the hull they keep, as many as its shield holds. Nothing on a broken
+## shield, which gains none until the reboot.
+func regen_worth(sk: Skirmish, who: Skirmish.MechState, n: int) -> float:
+	if n <= 0 or who.unit.shield_max <= 0 or (who.shield_broken and not who.rebooting):
+		return 0.0
+	var worth := _outlook_gain(sk.forecast(who), _forecast_stacked(sk, who, Effects.regenerating_mech(), n))
+	var have := Effects.stacks_of(who.unit, "regenerating")
+	var later := Effects.regen_total(have + n) - Effects.regen_total(have) - n
+	return worth + float(mini(later, who.unit.shield_max)) * REGEN_WEIGHT * HULL_WEIGHT
+
+
+## What `n` stacks of Coolant are worth on a machine (a cooling power's: a point of Heat a stack as
+## its turn ends, then a stack fades, the run-down of Regenerating): this turn's points as the
+## forecast reads them (the burn kept, the death prevented, the heat gone at the bank's weight), and
+## the points of the turns after at the bank's weight, as many as its gauge holds. Nothing on a sealed
+## machine, whose cooling stops, nor on one that rages (the Nemesis's), which keeps its heat.
+func coolant_worth(sk: Skirmish, who: Skirmish.MechState, n: int) -> float:
+	if n <= 0 or Effects.is_sealed(who.unit) or not Effects.rage_piece(who.unit).is_empty():
+		return 0.0
+	var now := sk.forecast(who)
+	var after := _forecast_stacked(sk, who, Effects.STATUS["coolant"], n)
+	var worth := _outlook_gain(now, after) + float(int(now["heat_end"]) - int(after["heat_end"])) * BANK_WEIGHT
+	var have := Effects.stacks_of(who.unit, "coolant")
+	var later := Effects.regen_total(have + n) - Effects.regen_total(have) - n
+	return worth + float(mini(later, who.heat_max)) * BANK_WEIGHT
+
+
+## The round's end for `who` with `n` stacks more of a status (its definition `def`), read in a
+## what-if and taken back whole: the grant, merged into one it carries or standing alone, is undone.
+static func _forecast_stacked(sk: Skirmish, who: Skirmish.MechState, def: Dictionary, n: int) -> Dictionary:
+	var carried: Array = who.unit.modifiers
+	var counts := {}
+	for m in carried:
+		counts[m] = m.stacks
+	who.unit.modifiers = carried.duplicate()
+	Effects.stack(who.unit, def, Effects.status_scope(def), Effects.WHAT_IF, n)
+	var fc := sk.forecast(who)
+	who.unit.modifiers = carried
+	for m in carried:
+		m.stacks = int(counts[m])
+	return fc
+
+
+## What a power's marks are worth on a Sprite: Exposed as an Expose spend's is read (expose_score), a
+## pin by the stacks it holds from their next decay (hold_worth). Nothing for a mark a Ward turns away.
+func marks_worth(sk: Skirmish, foe: Foe, marks: Dictionary) -> float:
+	var worth := 0.0
+	for sid in marks:
+		if Effects.turns_mark(foe, str(sid)):
+			continue
+		if str(sid) == "exposure":
+			worth += expose_score(sk, foe)
+		else:
+			worth += hold_worth(sk, foe, _pinned_status(str(sid)))
+	return worth
+
+
+## The status a pin holds from its next decay (its hold_status: Pinned's Brittle, Seared's Ablating);
+## "" for a status that holds none.
+static func _pinned_status(pin_id: String) -> String:
+	for eff in Effects.STATUS.get(pin_id, {}).get("effects", []):
+		if str(eff.get("effect", "")) == "hold_status":
+			return str(eff.get("value", ""))
+	return ""
+
+
+## What holding a Sprite's stacks of a status from their next decay is worth (a pin's): Brittle's
+## stacks its halving would take, a point each on a blow a machine next round, at BRITTLE_WEIGHT;
+## Ablating's stack its tick would shed, which pays its stacks once more before it runs out, at
+## ABLATE_WEIGHT. Each capped at what the Sprite has left past what its Ablating will take; nothing
+## where a pin holds it already or there are no stacks to hold.
+func hold_worth(sk: Skirmish, foe: Foe, held: String) -> float:
+	if held.is_empty() or Effects.holds(foe, held):
+		return 0.0
+	var n := Effects.stacks_of(foe, held)
+	var left := float(foe.hp) - dot_payout("ablating", Effects.stacks_of(foe, "ablating"), foe.hp)
+	if n <= 0 or left <= 0.0:
+		return 0.0
+	match held:
+		"brittled":
+			var kept := n - Effects.stacks_next_round(Effects.STATUS["brittled"], n)
+			return minf(left, float(kept * sk.live_mechs().size())) * BRITTLE_WEIGHT
+		"ablating":
+			return minf(left, float(n * Effects.status_value("ablating", "tick_hp"))) * ABLATE_WEIGHT
+	return 0.0
+
+
+## What a rank flip is worth (Feint): the dice still to spend, each at its best spend in a copy of the
+## fight with the ranks traded, over its best as the field stands. The ranks trade back before the
+## Sprites act, so nothing of their turn is read.
+func flip_worth(sk: Skirmish, slot: int) -> float:
+	var copy := SaveGame.clone_skirmish(sk)
+	if not copy.use_power(slot):
+		return 0.0
+	var gain := 0.0
+	for i in range(sk.mechs.size()):
+		var ms: Skirmish.MechState = sk.mechs[i]
+		if ms.alive() and not ms.assigned:
+			gain += maxf(0.0, _best_score(copy, i)) - maxf(0.0, _best_score(sk, i))
+	return gain
 
 
 ## Every legal spend of one mech's showing entry, scored: {mech, target, score}. A blank is
@@ -2942,22 +3304,7 @@ func buff_score(sk: Skirmish, who: Skirmish.MechState, f: Face, by: Skirmish.Mec
 	var attack_later := 0.0
 	if f.buff_rounds > 1:
 		attack_later = _attack_mean(sk, who) * float(f.buff_rounds - 1)
-	var score := 0.0
-	# The primers (2 November; Primed the third, 15 November): a stack a weapon fired. Charged is
-	# a Shock on the next fire's foe, about this machine's own blow again; Supercooled a Cryo 1 the
-	# next hit cashes, a vent of its cooling; Primed an Ablate 1 on the next fire's foe, its tick
-	# at the bot's weight for a point of Ablating. Placeholders, as every weight.
-	if f.buff_status == "charged":
-		score += float(n) * _raw_attack_mean(who)
-	elif f.buff_status == "supercooled":
-		score += float(n) * vent_score(sk, who, Effects.status_value("cryoed", "cool_hitter"))
-	elif f.buff_status == "primed":
-		score += float(n) * float(Effects.STATUS["ablating"]["effects"][0]["value"]) * ABLATE_WEIGHT
-	elif f.buff_status == "max_overdrive":
-		# Maximum Overdrive (7 December): every stack as Ablate on the next weapon's target at once, on
-		# the stacks it holds already, at the payout the bot reads any Ablate at.
-		var od := Effects.stacks_of(who.unit, "max_overdrive")
-		score += (float((od + n) * (od + n + 1)) - float(od * (od + 1))) / 2.0 * float(Effects.STATUS["ablating"]["effects"][0]["value"]) * ABLATE_WEIGHT
+	var score := primer_worth(sk, who, f.buff_status, n)
 	for eff in status.get("effects", []):
 		var v := float(eff.get("value", 0))
 		match str(eff.get("effect", "")):
@@ -3010,6 +3357,27 @@ func buff_score(sk: Skirmish, who: Skirmish.MechState, f: Face, by: Skirmish.Mec
 		if foe != null and foe.attacks() and not foe.stays_stunned():
 			score += float(mini(sk.foe_blow(foe), f.front_stacks) * foe.strikes()) * HULL_WEIGHT
 	return score
+
+
+## What `n` stacks of a primer are worth granted to a machine (2 November; Primed the third, 15
+## November): a stack a weapon fired. Charged is a Shock on the next fire's foe, about this machine's
+## own blow again; Supercooled a Cryo 1 the next hit cashes, a vent of its cooling; Primed an Ablate 1
+## on the next fire's foe, its tick at the bot's weight for a point of Ablating; Maximum Overdrive
+## (7 December) every stack as Ablate on the next weapon's target at once, on the stacks the machine
+## holds already, at the payout the bot reads any Ablate at. Nothing for a status that is no primer.
+## Placeholders, as every weight.
+func primer_worth(sk: Skirmish, who: Skirmish.MechState, status_id: String, n: int) -> float:
+	match status_id:
+		"charged":
+			return float(n) * _raw_attack_mean(who)
+		"supercooled":
+			return float(n) * vent_score(sk, who, Effects.status_value("cryoed", "cool_hitter"))
+		"primed":
+			return float(n) * float(Effects.STATUS["ablating"]["effects"][0]["value"]) * ABLATE_WEIGHT
+		"max_overdrive":
+			var od := Effects.stacks_of(who.unit, "max_overdrive")
+			return (float((od + n) * (od + n + 1)) - float(od * (od + 1))) / 2.0 * float(Effects.STATUS["ablating"]["effects"][0]["value"]) * ABLATE_WEIGHT
+	return 0.0
 
 
 ## What Phased is worth on a machine (the Swallowtail's charged Screens), granted as the round
@@ -3442,40 +3810,57 @@ func _greedy_rerolls(sk: Skirmish) -> void:
 			if not sk.reroll([i]):
 				break
 			rerolls += 1
-	# The look-or-action valuation (the Giant Petrel's, 30 October): with an ally's action to buy this
-	# round (the Immelmann Booster showing, worth its price), its price in rerolls is kept from the
-	# looks; and with a bank (Maverick's Playbook), a reroll it would carry to the next round goes on
-	# looks only when they are worth more than a reroll kept.
+	_team_rerolls(sk)
+	# A commander's Recalibrate where the team's have run out with dice still worth rolling: its
+	# rerolls go on the looks as the team's do.
+	while _recalibrate(sk):
+		_team_rerolls(sk)
+
+
+## The team's rerolls on the looks. The look-or-action valuation (the Giant Petrel's, 30 October):
+## with an ally's action to buy this round (the Immelmann Booster showing, worth its price), its price
+## in rerolls is kept from the looks; and with a bank (Maverick's Playbook), a reroll it would carry to
+## the next round goes on looks only when they are worth more than a reroll kept.
+func _team_rerolls(sk: Skirmish) -> void:
 	var kept := sk.bank_cap()
 	while sk.rerolls_left > 0:
 		var reserve := _action_reserve(sk)   # read again after every reroll: one may bring the Booster up
 		if sk.rerolls_left <= reserve:
 			return
-		var idx: Array = []
-		var gain := 0.0
-		for i in range(sk.mechs.size()):
-			var ms: Skirmish.MechState = sk.mechs[i]
-			if not ms.alive() or ms.assigned:
-				continue
-			if Effects.steps_die(ms.unit):
-				# A stepping die plans its cycle: the steps the rerolls left can take (3 November).
-				var plan := cycle_plan(sk, ms, sk.rerolls_left - reserve)
-				if int(plan["steps"]) > 0:
-					idx.append(i)
-					gain += float(plan["gain"]) / float(plan["steps"])
-				continue
-			var now := face_value(sk, ms, sk.spend_face(ms))   # a charged form as it will go out
-			var worth := reroll_worth(sk, ms)
-			if now + 0.001 < worth:
-				idx.append(i)
-				gain += worth - now
+		var pick := _reroll_pick(sk, sk.rerolls_left - reserve)
+		var idx: Array = pick["idx"]
 		if idx.is_empty():
 			return
-		if kept > 0 and sk.rerolls_left <= reserve + kept and gain < reroll_value(sk):
+		if kept > 0 and sk.rerolls_left <= reserve + kept and float(pick["gain"]) < reroll_value(sk):
 			return
 		if not sk.reroll(idx):
 			return
 		rerolls += 1
+
+
+## The dice a team reroll would roll and what it would gain, {idx, gain}: a stepping die where its
+## cycle plan over `budget` steps takes one, its gain a step; any other while it shows less than its
+## worth (reroll_worth), by the difference. A die a commander's lock keeps (Lock In) rolls nothing.
+func _reroll_pick(sk: Skirmish, budget: int) -> Dictionary:
+	var idx: Array = []
+	var gain := 0.0
+	for i in range(sk.mechs.size()):
+		var ms: Skirmish.MechState = sk.mechs[i]
+		if not ms.alive() or ms.assigned or ms.held_entry >= 0:
+			continue
+		if Effects.steps_die(ms.unit):
+			# A stepping die plans its cycle: the steps the rerolls left can take (3 November).
+			var plan := cycle_plan(sk, ms, budget)
+			if int(plan["steps"]) > 0:
+				idx.append(i)
+				gain += float(plan["gain"]) / float(plan["steps"])
+			continue
+		var now := face_value(sk, ms, sk.spend_face(ms))   # a charged form as it will go out
+		var worth := reroll_worth(sk, ms)
+		if now + 0.001 < worth:
+			idx.append(i)
+			gain += worth - now
+	return {"idx": idx, "gain": gain}
 
 
 ## Whether a machine's own free reroll is worth taking: a stepping die by its cycle plan over
@@ -3651,5 +4036,5 @@ func _tally(f: Face, charged: bool = false) -> void:
 		return
 	var key := f.component + (" (charged)" if charged else "")   # a muster's spend apart (the Swallowtail's rows, 3 November)
 	if f.kind == Face.Kind.BLANK:
-		key = "disabled" if f.disabled else ("empty" if f.empty else "destroyed")
+		key = "disabled" if f.disabled else "empty"
 	spends[key] = int(spends.get(key, 0)) + 1

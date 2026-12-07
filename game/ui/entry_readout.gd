@@ -83,7 +83,7 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 	if f == null:
 		return out
 	var comp: Dictionary = db.components.get(f.component, {}) if not f.component.is_empty() else {}
-	var title := Templates.say("entry.empty").to_upper() if f.empty else (entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper())
+	var title := entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper()
 	out.append({"style": "title", "text": title, "place": Hud.roman(place), "type": ", ".join(PackedStringArray(types))})
 	for st in states:
 		# One line a state, so the mark the die shows for it (the lock, the corruption) stands at its head.
@@ -128,12 +128,10 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	var does: Dictionary = {}   # what a buff does, a line of its own under its target (rule 18)
 	if f.kind == Face.Kind.BLANK:
 		# The title names what was there; the line says what the blank does.
-		if f.empty:
-			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
-		elif not f.disabled and not f.component.is_empty():
-			out.append(marked(text_line("effect", Templates.say("readout.blank_destroyed"), "attr"), [main]))
-		else:
+		if f.disabled:
 			out.append(marked(text_line("effect", capital(f.describe()), "attr"), [main]))
+		else:
+			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
 	# The strikes, read against the component's own: a split weapon's extra strike is a gain
 	# beside its smaller blow (Ryan, 26 October).
@@ -323,14 +321,23 @@ static func _bare(p: Dictionary) -> Dictionary:
 ## attributes, a line for keywords, and a line for unique component effects"): its name, its
 ## type (face_type) and its tags beside it, then the hold's lines joined by group, at the
 ## component's own numbers, and after its own `rules`, [NAME, text] pairs (its passive, then each
-## step on it), each under its name. A line with nothing to say is left out.
-static func codex_lines(f: Face, db: ContentDB, rules: Array = []) -> Array:
-	var title := Templates.say("entry.empty").to_upper() if f.empty else (entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper())
+## step on it), each under its name. A line with nothing to say is left out. `live` (the die's
+## view: SkirmishScreen._live_faces) reads the entry as the fight has it (Ryan, 2 December:
+## "showing the faces AS THEY ARE NOW"): what holds on it a line each under its name with the
+## die's mark for it, its numbers as it would deal them now, each a live source moved lit against
+## the piece as built.
+static func codex_lines(f: Face, db: ContentDB, rules: Array = [], live: Dictionary = {}) -> Array:
+	var title := entry_name(f, db).to_upper() if not f.component.is_empty() else f.describe().to_upper()
 	var tags: Array[String] = []
 	for t in f.tags:
 		tags.append(capital(t))
 	var out: Array = [{"style": "name", "text": title, "type": face_type(f), "tags": ", ".join(tags), "parts": [word(title)], "place": ""}]
-	var marks := effects_of(f)
+	for st in live.get("states", []):
+		if st is Array and (st as Array).size() >= 2:
+			out.append(marked(text_line("state", str(st[0])), [st[1]]))
+		else:
+			out.append(text_line("state", str(st)))
+	var marks := effects_of(f, int(live.get("shown", -1)), live.get("base", null), int(live.get("cooldown", -1)))
 	# A burrower's drill (the Mole's Inertia Drill): what it does is its machine's burrow rule,
 	# said on its own row in the templates' words, at the rule's numbers.
 	var burrow := db.burrow_of_piece(f.component) if db != null else {}
@@ -605,18 +612,72 @@ static func trend_ink(p: Dictionary, plain: Color = Palette.INK) -> Color:
 	return Palette.GAIN if bool(p.get("gain", false)) else Palette.LOSS
 
 
-## Fill the readout from `list` (lines_for) at `width`, its height the text's. Each line's parts
-## flow as one paragraph, word by word, wrapping at the width: laid out here, now, so the panel
-## opens at its size the first time.
-## The hex a title stands for, drawn small at the title's right (Ryan, 2 December: "could we put an
-## image of the selected hex, small, an approximation or generic representation even, in the info
-## panel?"): a line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's
-## picture or null, "dim": true for a wreck, "chest": a cache's tier or 0}, built by the screen
-## (BattleScreen.hex_picture). Drawn as the map draws the hex: its ground, an edge in the HUD's
-## light, the occupant over it.
-const HEX_SWATCH := 44.0
-var _hexes: Array = []   # {"rect": Rect2, "hex": the line's hex}
+## The picture a title stands for, at the readout's top right, the lines beside it narrowed to
+## clear it: the hex the readout is about (Ryan, 2 December: "could we put an image of the selected
+## hex, small, an approximation or generic representation even, in the info panel?"; 4 December:
+## "The hex preview in the info panel can be much bigger"), a Frame's model ("For Frames, instead
+## of the hex with them on it, can we show the rotating model from the codex?") or a pack's
+## formation ("to the right, we can show a preview of the formation, using the map sprites"). A
+## line's `hex` is {"ground": the hex's ground colour, "picture": its occupant's picture or null,
+## "dim": true for a wreck, "chest": a cache's tier or 0, "tile": the map's still of it or {}},
+## built by the screen (BattleScreen.hex_picture): the still where there is one (_draw_tile), else
+## as the map draws the hex headless: its ground, an edge in the HUD's light, the occupant over it at
+## its own size, a cache's token at its feet with its tier's chest over it as the map stands them. A line's `model` is {"key", "chassis", "maker", "paint", "plan"}
+## (BattleScreen._with_model), the codex's model (MechView3D) at its look and angle, held still. A
+## line's `formation` is a pack's eight cells (FormationBox.cells_of), drawn as the formation box
+## draws them, the back rank over the front, each foe its map token on a plate at three times its
+## pixels and an empty cell dashed. A title's `pips` are the pack's threat, bare after its name as
+## the map wears them, and its `elite` an elite's one chevron (Hud.threat_pips).
+const HEX_SWATCH := 148.0
+const MODEL_FRAME := Vector2i(186, 186)   # a Frame's model, square at the strip's height so a wide machine draws as large as a tall one
+const PIC_GAP := 16.0        # between the lines and the picture beside them
+const FORM_CELL := 56.0      # a formation cell: a 16-pixel token at three times, on its plate
+const FORM_GAP := 6.0
+const FORM_RANK_GAP := 10.0
+const CACHE_K := 4.0         # a cache's token on the hex, at four times its pixels
+const CACHE_FEET := 44.0     # its feet below the hex's centre
+const CACHE_PLATE := 34.0    # its tier's chest over it, the plate's side
+const TITLE_PIP_R := 8.0     # a chevron beside a pack's name, its half width
+var _pictures: Array = []   # {"rect": Rect2, "hex": the line's hex or {}, "model": its model or {}, "formation": its cells or [], "texture": the model's render or null}
+var _pics: _Pictures = null
+var _model: MechView3D = null   # the Frame's model a `model` line shows, made for it and freed when none does
+var _model_key := ""
 
+
+## The pictures, drawn on a child pinned to nearest so a map token keeps its pixels where the
+## words beside it are sampled linear (BattleScreen: the map and every sprite pin nearest on
+## themselves).
+class _Pictures extends Control:
+	var list: Array = []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func _draw() -> void:
+		for p in list:
+			if not (p["formation"] as Array).is_empty():
+				EntryReadout.draw_formation(self, p["rect"], p["formation"])
+			elif p["texture"] != null:
+				draw_texture_rect(p["texture"], p["rect"], false)   # the model's render, at the glass's density: one texel a device pixel
+			elif not (p["hex"] as Dictionary).is_empty():
+				EntryReadout.draw_hex(self, p["rect"], p["hex"])
+
+
+## The size of the picture a line carries, or none.
+static func picture_size(l: Dictionary) -> Vector2:
+	if not (l.get("formation", []) as Array).is_empty():
+		return Vector2(4.0 * FORM_CELL + 3.0 * FORM_GAP, 2.0 * FORM_CELL + FORM_RANK_GAP)
+	if not (l.get("model", {}) as Dictionary).is_empty():
+		return Vector2(MODEL_FRAME)
+	if l.has("hex"):
+		return Vector2(HEX_SWATCH, HEX_SWATCH)
+	return Vector2.ZERO
+
+
+## Fill the readout from `list` (lines_for) at `width`, its height the text's or its picture's.
+## Each line's parts flow as one paragraph, word by word, wrapping at the width, narrower beside
+## a picture: laid out here, now, so the panel opens at its size the first time.
 func set_lines(list: Array, width: float = WIDTH) -> void:
 	lines = list
 	_words.clear()
@@ -624,7 +685,9 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	_chips.clear()
 	_hits.clear()
 	_blocks.clear()
-	_hexes.clear()
+	_pictures.clear()
+	var pic_foot := 0.0   # the picture's foot: a line starting above it flows beside it
+	var pic_room := 0.0   # what the picture takes of the width, its gap included
 	# The marks' column (mark()): as wide as the most marks an effect or rule line carries, shared
 	# by every one of them so their words start together; a marked line of another kind (a state,
 	# a move's name) takes its own.
@@ -646,16 +709,19 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				y += BREATH
 			else:
 				y += LEADING
-		var row_top := y
-		if l.has("hex"):
-			_hexes.append({"rect": Rect2(Vector2(width - HEX_SWATCH, y), Vector2(HEX_SWATCH, HEX_SWATCH)), "hex": l["hex"]})
+		var pic := picture_size(l)
+		if pic != Vector2.ZERO:
+			_pictures.append({"rect": Rect2(Vector2(width - pic.x, y), pic), "hex": l.get("hex", {}), "model": l.get("model", {}), "formation": l.get("formation", []), "texture": null})
+			pic_foot = y + pic.y
+			pic_room = pic.x + PIC_GAP
+		var room := width - pic_room if y < pic_foot else width
 		match style:
 			"bar":
 				y = _bar(l, y)
 			"chip":
 				# The chip's box at the line's head, its text wrapping beside it.
 				_chips.append({"rect": Rect2(Vector2(0.0, y), Vector2(CHIP, CHIP)), "glyph": str(l.get("glyph", "")), "colour": l.get("colour", Palette.HUD), "box": true})
-				y = maxf(_flow(_spans(l), width, y + 1.0, CHIP_INDENT), y + CHIP)
+				y = maxf(_flow(_spans(l), room, y + 1.0, CHIP_INDENT), y + CHIP)
 			_:
 				var marks: Array = l.get("marks", [])
 				var n := column if MARKED.has(style) else marks.size()
@@ -663,10 +729,10 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 					# A grant's line: in from the line above, its bar joined to the one before it.
 					var joined := i > 0 and bool(list[i - 1].get("block", false))
 					var top := (y - LEADING) if joined else (y + 2.0)
-					y = _flow(_spans(l), width, y, BLOCK_INDENT)
+					y = _flow(_spans(l), room, y, BLOCK_INDENT)
 					_blocks.append(Rect2(Vector2(BLOCK_BAR_X, top), Vector2(BLOCK_BAR_W, maxf(2.0, y - top))))
 				elif n == 0:
-					y = _flow(_spans(l), width, y)
+					y = _flow(_spans(l), room, y)
 				else:
 					# Each mark in its box at the head; a field's chip (a foe's intent, riders and
 					# all) at its own size, the words beside it centred on it.
@@ -683,13 +749,52 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 						tall = maxf(tall, sz.y)
 					var own := x - MARK_GAP + (CHIP_INDENT - CHIP)   # past a wider mark (a passive box holding a number)
 					var indent := maxf(mark_indent(n), own) if MARKED.has(style) else own
-					var bottom := _flow(_spans(l), width, y + 1.0 + (tall - CHIP) * 0.5, indent)
+					var bottom := _flow(_spans(l), room, y + 1.0 + (tall - CHIP) * 0.5, indent)
 					y = maxf(bottom, y + tall) if not marks.is_empty() else bottom
-		if l.has("hex"):
-			y = maxf(y, row_top + HEX_SWATCH)
+	y = maxf(y, pic_foot)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
+	var shown: Dictionary = {}   # the picture that is a Frame's model, if one is
+	for p in _pictures:
+		if not (p["model"] as Dictionary).is_empty():
+			shown = p
+	_show_model(shown.get("model", {}))
+	if _model != null:
+		shown["texture"] = _model.get_texture()
+	if not _pictures.is_empty() and _pics == null:
+		_pics = _Pictures.new()
+		add_child(_pics)
+	if _pics != null:
+		_pics.list = _pictures
+		_pics.size = size
+		_pics.queue_redraw()
 	queue_redraw()
+
+
+## The Frame's model a `model` line asks for (`m`, its "key" naming it), made for it as the codex
+## makes its own (MechView3D.make) but held still, kept while the same machine is shown and freed when
+## none is; {} frees it.
+func _show_model(m: Dictionary) -> void:
+	var key := str(m.get("key", ""))
+	if key == _model_key and (_model != null or key.is_empty()):
+		return
+	_model_key = key
+	if _model != null:
+		_model.queue_free()
+		_model = null
+	if key.is_empty():
+		return
+	_model = MechView3D.make(str(m["chassis"]), str(m.get("maker", "")), "clean", "", MechView3D.YAW_FRONT, MODEL_FRAME, false, m.get("paint", {}), m.get("plan", []))
+	add_child(_model)
+
+
+## A hidden readout renders no model: it goes as the readout leaves the glass and is made again as
+## the next lines come (set_lines).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		_show_model({})
+		for p in _pictures:
+			p["texture"] = null
 
 
 ## A line's spans, each {text, font, px, ink, pad (extra space before it), arrow}: a number a
@@ -702,6 +807,13 @@ static func _spans(l: Dictionary) -> Array:
 			var head := [_span(str(l.get("place", "")), Hud.quote(), 19, Palette.MUTED), _span(text, Hud.display_bold(), 21, Palette.INK, 6.0)]
 			if not str(l.get("type", "")).is_empty():
 				head.append(_span(str(l["type"]), Hud.display(), 17, Palette.INK, 10.0))   # what kind of piece it is on this machine
+			if int(l.get("pips", 0)) > 0:
+				# A pack's threat, bare after its name as the map wears it (Ryan, 4 December: "NAME . threat_pips").
+				head.append(_span("·", Hud.display(), 17, Palette.MUTED, 8.0))
+				var pips := _span("", Hud.display_bold(), 21, Palette.ENEMY, 0.0)
+				pips["pips"] = int(l["pips"])
+				pips["elite"] = bool(l.get("elite", false))
+				head.append(pips)
 			return head
 		"state":
 			return _marked([_span(text, Hud.display_bold(), 18, Palette.INK)])
@@ -896,6 +1008,20 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 		var font: Font = sp["font"]
 		var px: int = sp["px"]
 		var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if int(sp.get("pips", 0)) > 0:
+			# The chevrons are one word as wide as they are, rising off the baseline as tall as they stand.
+			var marks := Hud.threat_pips(null, Vector2.ZERO, int(sp["pips"]), TITLE_PIP_R, Color.BLACK, bool(sp.get("elite", false)))
+			var pw := marks.size.x
+			var gap := 0.0 if row.is_empty() else space + float(sp["pad"])
+			if not row.is_empty() and x + gap + pw > width:
+				y = _commit(row, y) + LEADING
+				row = []
+				x = indent
+				gap = 0.0
+			row.append({"text": "", "font": font, "px": px, "ink": sp["ink"], "x": x + gap, "w": pw, "arrow": 0,
+				"icon": 0.0, "glyph": "", "glyph_ink": sp["ink"], "terms": [], "pips": int(sp["pips"]), "elite": bool(sp.get("elite", false)), "rise": marks.size.y})
+			x += gap + pw
+			continue
 		var words: PackedStringArray = [str(sp["text"])] if int(sp["arrow"]) != 0 else str(sp["text"]).split(" ", false)
 		var glyph := str(sp.get("glyph", ""))
 		var terms: Array = sp.get("terms", [])
@@ -939,7 +1065,7 @@ func _commit(row: Array, y: float) -> float:
 	var ascent := 0.0
 	var descent := 0.0
 	for w in row:
-		ascent = maxf(ascent, (w["font"] as Font).get_ascent(w["px"]))
+		ascent = maxf(ascent, maxf((w["font"] as Font).get_ascent(w["px"]), float(w.get("rise", 0.0))))   # a pack's chevrons stand as tall as they rise
 		descent = maxf(descent, (w["font"] as Font).get_descent(w["px"]))
 	for w in row:
 		w["at"] = Vector2(w["x"], y + ascent)
@@ -954,8 +1080,6 @@ func _commit(row: Array, y: float) -> float:
 func _draw() -> void:
 	for r in _blocks:
 		draw_rect(r, Color(Palette.HUD, 0.85), true)   # a grant's bar, loud enough for a phone
-	for hx in _hexes:
-		_draw_hex(hx["rect"], hx["hex"])
 	for b in _bars:
 		var r: Rect2 = b["rect"]
 		draw_rect(r, Color(Palette.BG, 0.9), true)
@@ -977,6 +1101,9 @@ func _draw() -> void:
 			Glyphs.draw(self, str(c["glyph"]), r.get_center(), r.size.x if aimed else 17.0, c["colour"], 1.4 if aimed else 2.0)
 	for w in _words:
 		var at: Vector2 = w["at"]
+		if int(w.get("pips", 0)) > 0:
+			Hud.threat_pips(self, Vector2(at.x + float(w["w"]), at.y), int(w["pips"]), TITLE_PIP_R, BattleMapView.ENEMY_EDGE, bool(w.get("elite", false)))
+			continue
 		var icon := float(w.get("icon", 0.0))
 		if icon > 0.0:
 			# A term's icon, centred on the text's middle as the arrow is, in its colour.
@@ -988,23 +1115,102 @@ func _draw() -> void:
 			draw_arrow(self, Vector2(at.x + float(w["w"]) - icon - arrow_width(float(w["px"])) + ARROW_GAP, at.y), float(w["px"]), int(w["arrow"]), w["ink"])
 
 
-## The hex swatch: its ground as a hex on a dark plate, edged in the HUD's light; its occupant's
-## picture fitted inside (dimmed for a wreck), or a cache's chest.
-func _draw_hex(r: Rect2, hx: Dictionary) -> void:
+## The hex: its ground as a hex on a dark plate, edged in the HUD's light; its occupant's picture
+## inside at its own size or a whole multiple of it (dimmed for a wreck), or a cache's chest.
+static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 	var c := r.get_center()
-	var pts := Hex.corners(c, r.size.x * 0.48)
-	draw_colored_polygon(Hex.corners(c, r.size.x * 0.5), Color(Palette.BG, 0.95))
-	draw_colored_polygon(pts, hx.get("ground", Palette.BG))
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 1.5)
+	var rad := r.size.y * 0.5
+	var tile: Dictionary = hx.get("tile", {})
+	if not tile.is_empty():
+		_draw_tile(ci, c, rad, tile, int(hx.get("chest", 0)))
+		return
+	var pts := Hex.corners(c, rad - 4.0)
+	ci.draw_colored_polygon(Hex.corners(c, rad), Color(Palette.BG, 0.95))
+	ci.draw_colored_polygon(pts, hx.get("ground", Palette.BG))
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 2.5)
 	var pic: Texture2D = hx.get("picture", null)
-	if pic != null:
-		var inner := r.grow(-8.0)
-		draw_texture_rect(pic, inner, false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
-	elif int(hx.get("chest", 0)) > 0:
-		var box := Rect2(c - Vector2(9.0, 5.0), Vector2(18.0, 11.0))
-		draw_rect(box, Color(Palette.BG, 0.9), true)
-		draw_rect(box, Palette.HUD, false, 1.5)
-		draw_line(Vector2(box.position.x, box.position.y + 3.5), Vector2(box.end.x, box.position.y + 3.5), Palette.HUD, 1.5)
+	var tier := int(hx.get("chest", 0))
+	if tier > 0:
+		# A cache as the map stands it: its token at its feet, its tier's chest over it
+		# (BattleMapView._draw_cache).
+		var foot := c.y + CACHE_FEET
+		if pic != null:
+			var ts := pic.get_size() * CACHE_K
+			ci.draw_texture_rect(pic, Rect2(Vector2(c.x - ts.x * 0.5, foot - ts.y).floor(), ts), false)
+			foot -= ts.y
+		BattleMapView.draw_chest(ci, Vector2(c.x, foot - CACHE_PLATE * 0.5 - 4.0), tier, 1.0, CACHE_PLATE)
+	elif pic != null:
+		var sz := fit(pic.get_size(), r.size.x - 16.0)
+		ci.draw_texture_rect(pic, Rect2((c - sz * 0.5).floor(), sz), false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
+
+
+## A hex's still from the map (BattleMapView.tile_still) inside the picture's circle of radius `rad`
+## round `c`: its top outline filled with its pixels at the largest scale that fits, edged in the
+## HUD's light; over it a cache's flat token where the painting has its hex and its tier's chest, as
+## the map draws both over its pixels.
+static func _draw_tile(ci: CanvasItem, c: Vector2, rad: float, tile: Dictionary, tier: int) -> void:
+	var tex: Texture2D = tile["texture"]
+	var corners: PackedVector2Array = tile["corners"]
+	var box := Rect2(corners[0], Vector2.ZERO)
+	for p in corners:
+		box = box.expand(p)
+	var k := minf((2.0 * rad - 8.0) / maxf(1.0, box.size.x), (2.0 * rad - 8.0) / maxf(1.0, box.size.y))
+	var mid := box.get_center()
+	var place := func(p: Vector2) -> Vector2: return c + (p - mid) * k
+	var pts := PackedVector2Array()
+	var rim := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for p in corners:
+		var q: Vector2 = place.call(p)
+		pts.append(q)
+		rim.append(c + (q - c) * (1.0 + 4.0 / rad))
+		uvs.append(p / tex.get_size())
+	ci.draw_colored_polygon(rim, Color(Palette.BG, 0.95))
+	ci.draw_colored_polygon(pts, Color.WHITE, uvs, tex)
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Palette.HUD, 0.9), 2.5)
+	if tile.has("token"):
+		var tr: Rect2 = tile["token_rect"]
+		ci.draw_texture_rect(tile["token"], Rect2((place.call(tr.position) as Vector2).floor(), tr.size * k), false, Color(1, 1, 1, float(tile["token_a"])))
+	if tier > 0 and tile.has("chest_at"):
+		BattleMapView.draw_chest(ci, place.call(tile["chest_at"]), tier, 1.0, CACHE_PLATE)
+
+
+## A pack's formation: its eight cells, the back rank's four over the front's (Unit.layout's
+## order, the front's first), each foe its map token on a plate edged in the enemy's violet, a
+## massive foe's over its column's two cells, an empty cell a dashed one (FormationBox draws the
+## same grid large).
+static func draw_formation(ci: CanvasItem, r: Rect2, cells: Array) -> void:
+	for i in range(8):
+		if FormationBox.covered(cells, i):
+			continue
+		var cell := FormationBox.cell_span(cells, i, func(k: int) -> Rect2: return formation_cell(r, k))
+		var fid := str(cells[i]) if i < cells.size() and cells[i] != null else ""
+		if fid.is_empty():
+			UnitView.dashed_rect(ci, cell.grow(-5.0), Color(Palette.HUD, 0.3), 1.5)
+			continue
+		Hud.box(ci, cell, 5.0, Color(Palette.PANEL_RAISED, 0.95), Color(Palette.ENEMY, 0.9), 2.0)
+		var tex := Sprites.map_foe(fid)
+		if tex == null:
+			tex = Sprites.combat_foe(fid)
+		if tex == null:
+			continue
+		var sz := fit(tex.get_size(), cell.size.x - 6.0)
+		ci.draw_texture_rect(tex, Rect2((cell.get_center() - sz * 0.5).floor(), sz), false)
+
+
+## A formation's cell `i` inside the picture `r`: the front rank's four (0 to 3) under the back's.
+static func formation_cell(r: Rect2, i: int) -> Rect2:
+	var col := float(i % 4)
+	var y := r.position.y + (0.0 if i >= 4 else FORM_CELL + FORM_RANK_GAP)
+	return Rect2(Vector2(r.position.x + col * (FORM_CELL + FORM_GAP), y), Vector2(FORM_CELL, FORM_CELL))
+
+
+## A picture of size `ts` fitted to `room`: the largest whole multiple of its pixels that fits, so
+## pixel art keeps its pixels, or scaled down to fit where it is larger than the room.
+static func fit(ts: Vector2, room: float) -> Vector2:
+	var side := maxf(1.0, maxf(ts.x, ts.y))
+	var k := floorf(room / side)
+	return ts * (k if k >= 1.0 else room / side)
 
 
 ## The die's passive box at a line's head: a dashed frame, its mark and its number inside.
@@ -1052,6 +1258,14 @@ static func turn_line(next: Face, place: int, db: ContentDB) -> Dictionary:
 	var named := db.component_name(next.component) if next != null and not next.component.is_empty() else (next.describe() if next != null else "")
 	var shown := DieFaceView.next_mark(next)
 	return marked(text_line("effect", Templates.say("hold.turns_to", {"place": Hud.roman(place), "name": named}), "rule"), [passive_mark(str(shown[0]), shown[1], shown[2])])
+
+
+## A commander's power's cooldown as a line (the bible's section 8), the clock at its head as a
+## component's cost line has it, the term bare beside it.
+static func cooldown_line(n: int) -> Dictionary:
+	var clock := Templates.parts("readout.cooldown", {"n": word(str(n))})
+	_bare(clock[0])
+	return marked(parts_line("effect", clock, "attr"), [mark("cooldown", Palette.INK, false)])
 
 
 ## An entry's name as its machine shows it: the form in use where its piece has named forms (the

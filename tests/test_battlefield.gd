@@ -334,6 +334,42 @@ func test_a_segment_on_water_or_a_wall_resolves_to_the_nearest_land_apron_hex() 
 	assert_eq(Hex.axial_to_offset(walled.pos), Vector2i(14, row), "a wall at its column: likewise")
 
 
+## A pusher turns to a stretch of wall it can strike this turn (Ryan, 2 December: "re-route to the
+## one closest to its original target, re-evaluating at the start of each foe phase"; 4 December, of
+## a pack "standing in front of a line of mechs ... going the long way round right now, when there's
+## a different wall it could reach this turn"): its own stretch far off, machines on the row before
+## the wall in front of it, it strikes this turn from the free hex of that row inside its walk that
+## lies nearest its own column, and keeps its segment. With every such hex taken it makes for its
+## own stretch as before.
+func test_a_pusher_turns_to_a_stretch_it_can_strike_this_turn() -> void:
+	var f := _field(20, 12)
+	var row := f.apron_row()
+	var sq := f.add_unit(Unit.pack(1, "ghouls", _o(4, row - 1), "marsh", 2))
+	sq.goal_col = 15
+	var id := 10
+	for col in [3, 4]:
+		f.add_unit(Unit.mech(id, "M%d" % col, _o(col, row), 0))
+		id += 1
+	var w: Battlefield.Walk = f.plan_walks()[1]
+	assert_true(w.strikes, "it strikes this turn")
+	assert_eq(Hex.axial_to_offset(w.end), Vector2i(5, row), "from the free hex inside its walk nearest its own column, of the two either side of the machines")
+	assert_eq(w.route.size(), w.path.size(), "its whole way is this turn's walk")
+	assert_eq(sq.goal_col, 15, "its segment stays its own")
+	f.enemy_turn()
+	assert_eq(sq.pos, w.end, "the walk shown is the walk played")
+	assert_true(f.gate_hp < f.gate_hp_max, "and it struck")
+	# Every hex of that row inside its walk taken: its own stretch, the long way, as before.
+	var g := _field(20, 12)
+	var far := g.add_unit(Unit.pack(1, "ghouls", _o(4, row - 1), "marsh", 2))
+	far.goal_col = 15
+	for col in range(0, 8):
+		g.add_unit(Unit.mech(id, "M%d" % col, _o(col, row), 0))
+		id += 1
+	var fw: Battlefield.Walk = g.plan_walks()[1]
+	assert_false(fw.strikes, "nothing of the wall inside its walk: no strike this turn")
+	assert_eq(Hex.axial_to_offset(fw.route[fw.route.size() - 1]), Vector2i(15, row), "its way ends at its own stretch")
+
+
 ## A pack's strike at the wall follows its threat rating (Ryan, 10 November: "otherwise a single
 ## giant dude that composes a threat 3 on his own could be ignored. It also makes elites make more
 ## sense too"): a pip's worth a pip, whatever its head count, so the pips say how hard it hits.
@@ -587,6 +623,77 @@ func test_the_walks_shown_are_the_walks_played() -> void:
 		f.enemy_turn()
 		for sq in f.packs():
 			assert_eq(sq.pos, (walks[sq.id] as Battlefield.Walk).end, "%s ends where shown (seed %d)" % [sq.display_name, s])
+
+
+## The pack search was made cheap on 4 December (a hex's step read once, into a table the packs of
+## one way of moving and one footprint share as the walks are planned, and a queue a cost) and
+## keeps what a plain scan of every hex waiting for the least gave: the same costs and the same
+## way back, its keys in the same order, since a walk takes the first of equals (Battlefield._walk).
+## On every shape of map, over the enemy's turns, unbounded and inside the pack's move, each pack
+## winged as well (water and crags crossed), with a table of its own and with one shared.
+func test_the_pack_search_keeps_what_a_plain_scan_gave() -> void:
+	for s in [1, 2]:
+		for kind in BattleMap.KINDS.keys():
+			var b := Battle.new(s)
+			b.map_kind = kind
+			b.setup([Unit.mech(1, "A", Vector2i.ZERO, 3), Unit.mech(2, "B", Vector2i.ZERO, 3)], "marsh")
+			var f := b.field
+			var differ: Array = []
+			var compared := 0
+			for turn in range(2):
+				var shared := {}   # a way of moving and a footprint -> its packs' table, as plan_walks keeps them
+				for sq in f.packs():
+					var traits := sq.traits.duplicate()
+					for winged in [false, true]:
+						if winged and not sq.traits.has("winged"):
+							sq.traits.append("winged")
+						var key := "%s %s" % [BattleMap.way_of(sq.traits), sq.footprint]
+						if not shared.has(key):
+							shared[key] = {}
+						for budget in [-1, sq.movespeed]:
+							var want := _plain_scan(f, sq, budget)
+							for table in [null, shared[key]]:
+								var got: Array = f._walk_search(sq, {}, budget, table)
+								compared += 1
+								for k in 2:
+									var w: Dictionary = want[k]
+									var g: Dictionary = got[k]
+									if g.keys() != w.keys() or g.values() != w.values():
+										differ.append("%s at %s, turn %d, budget %d%s%s" % [sq.display_name, sq.pos, turn, budget, ", winged" if winged else "", ", shared" if table != null else ""])
+										break
+					sq.traits = traits
+				f.enemy_turn()
+			assert_true(compared > 0 and differ.is_empty(), "the search as the scan, %s seed %d (%d searches): %s" % [kind, s, compared, ", ".join(differ.slice(0, 3))])
+
+
+## The pack search as it was first written: every hex reached waits in one list, scanned whole
+## for the least cost each step (the first of equals), each step's ground read from the traits.
+func _plain_scan(f: Battlefield, sq: Unit, budget: int) -> Array:
+	var dist := {sq.pos: 0}
+	var prev := {}
+	var frontier: Array = [[0, sq.pos]]
+	while not frontier.is_empty():
+		var best := 0
+		for i in range(1, frontier.size()):
+			if frontier[i][0] < frontier[best][0]:
+				best = i
+		var cur: Array = frontier.pop_at(best)
+		var d: int = cur[0]
+		var h: Vector2i = cur[1]
+		if d > dist[h]:
+			continue
+		for n in Hex.neighbors(h):
+			if not f._walkable(sq, n):
+				continue
+			var c := BattleMap.spend(f.map.terrain[n], sq.traits, (1 << 20) if budget < 0 else budget - d)
+			if c < 0:
+				continue
+			var nd := d + c
+			if not dist.has(n) or nd < dist[n]:
+				dist[n] = nd
+				prev[n] = h
+				frontier.append([nd, n])
+	return [dist, prev]
 
 
 func test_packs_pass_through_each_other_but_never_stop_on_one() -> void:

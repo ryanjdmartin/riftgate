@@ -232,7 +232,7 @@ func test_a_step_may_tweak_the_passive_and_a_locked_piece_at_once() -> void:
 
 ## The die shows a piece's upgrades (Ryan, 19 November: "I agree on the chevron"): a chevron for
 ## each step taken on it, counted once a step however many of its effects name the piece; a step on
-## the passive alone is on no piece, and a destroyed piece shows none.
+## the passive alone is on no piece, and a dark entry's blank shows none.
 func test_each_step_taken_on_a_piece_is_a_chevron_beside_its_place() -> void:
 	var db := _db(1)
 	for picks in [[], ["guard"], ["guard", "guard"], ["guard", "spark"]]:
@@ -247,13 +247,7 @@ func test_each_step_taken_on_a_piece_is_a_chevron_beside_its_place() -> void:
 	var on_passive := db.make_mech("test_frame", 2, Vector2i.ZERO, null, [], ["spark"])
 	assert_eq(Effects.steps_on(on_passive, on_passive.die.faces[0]), 0, "a step on the passive alone is on no piece")
 	var worn := db.make_mech("test_frame", 3, Vector2i.ZERO, null, [], ["guard", "guard"])
-	var sk := Skirmish.new(1, 4)
-	sk.add_mech(worn)
-	sk.add_foes([Foe.make("revenant", 30, 0)])
-	sk.begin()
-	sk.start_round()
-	sk._injure_entry(sk.mechs[0], 0)
-	assert_eq(Effects.steps_on(worn, worn.die.faces[0]), 0, "a destroyed piece shows none")
+	assert_eq(Effects.steps_on(worn, Face.disabled_stand_in(worn.die.faces[0])), 0, "a dark entry's blank shows none")
 
 
 ## A step may name the piece it upgrades (Ryan, 19 November: "I intended the gundam to change its

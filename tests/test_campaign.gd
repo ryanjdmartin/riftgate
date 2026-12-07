@@ -66,12 +66,6 @@ func _thin(b: Battle) -> void:
 			b.field.units.erase(sq)
 
 
-func _destroy(u: Unit, idx: int) -> void:
-	var d := Face.blank()
-	d.component = u.die.faces[idx].component
-	u.die.faces[idx] = d
-
-
 func test_a_new_run_has_a_city_per_maker_around_the_capital() -> void:
 	var c := _run()
 	var db := ContentDB.load_default()
@@ -513,43 +507,19 @@ func test_a_wipe_on_a_weak_gate_loses_the_city() -> void:
 	assert_true(c.cities[front].fallen, "the city falls")
 
 
-func test_destroyed_components_go_and_fixed_ones_are_rebuilt() -> void:
-	var db := ContentDB.load_default()
-	var cid := _mixed_chassis(db)
-	assert_true(not cid.is_empty(), "the content has a chassis with both kinds")
-	var c := Campaign.new(5, [cid])
-	var m: Campaign.Machine = c.roster[0]
-	var stock: Array = m.loadout.duplicate()
-	var fixed_n: int = db.chassis[cid]["fixed"].size()
-	var b := _battle(c)
-	var u := b.field.unit_by_id(m.uid)
-	_destroy(u, 0)                # a fixed component
-	_destroy(u, fixed_n)          # the first hardpoint
-	_end(b, Battle.Outcome.VICTORY)
-	var r := c.finish_battle()
-	assert_eq(r["lost"], [stock[0]], "only the destroyed hardpoint component is gone")
-	assert_eq(m.loadout, stock.slice(1), "the intact ones are kept")
-	var b2 := _battle(c)
-	var u2 := b2.field.unit_by_id(m.uid)
-	assert_true(u2.die.faces[0].component == str(db.chassis[cid]["fixed"][0]) and u2.die.faces[0].kind != Face.Kind.BLANK, "the fixed component is rebuilt")
-	assert_true(u2.die.faces[fixed_n].kind != Face.Kind.BLANK, "the kept hardpoint is whole next battle")
-
-
-func test_a_wreck_loses_what_was_destroyed_and_sits_out_a_battle() -> void:
+func test_a_wreck_keeps_its_kit_and_sits_out_a_battle() -> void:
 	var db := ContentDB.load_default()
 	var cid := _mixed_chassis(db)
 	var c := Campaign.new(5, [cid, cid])
 	var m: Campaign.Machine = c.roster[0]
 	var stock: Array = m.loadout.duplicate()
-	var fixed_n: int = db.chassis[cid]["fixed"].size()
 	var b := _battle(c)
 	var u := b.field.unit_by_id(m.uid)
-	_destroy(u, fixed_n)
 	_wreck(b, u)
 	_end(b, Battle.Outcome.VICTORY)
 	var r := c.finish_battle()
 	assert_eq(r["wrecked"], [m.uid], "reported wrecked")
-	assert_eq(m.loadout, stock.slice(1), "its destroyed component is lost as any machine's, the intact ones kept")
+	assert_eq(m.loadout, stock, "its kit kept whole")
 	assert_eq(m.shop, Campaign.SHOP_BATTLES, "in the shop")
 	assert_true(not c.ready_machines().has(m), "not ready")
 	c.take_machine(0)   # the first battle's machine: no turn passes before it is taken

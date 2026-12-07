@@ -13792,6 +13792,448 @@ the plain player, its report compared to the committed `docs/campaign_run.md` (g
   0 lines differ (the runner prints no screen text; the log's hex word is the one line it could
   have moved, and the report does not quote the log).
 
+## 4 December: the chip roles' sets and Death, their colours by simulation
+
+The field tether's method (30 November, above: the Machado simulations at severity 1, protan,
+deutan and tritan, in linear RGB; WCAG luminance contrast and CIELAB distance), each colour on the
+chip's plate `#070907` (Palette.BG, the box's fill) and against the other roles a chip can stand
+beside, heat's `#ff4000` among them. The worst simulation is named. Cited by ColourTuner.ROLE_PRESETS
+and Palette.ROLE_DEATH.
+
+- A's debuff against the intent's violet `#c8a4ff`, the rider inside the plate Ryan found too close:
+  the magenta `#ff40e0` 10 at worst (deutan; protan 24, normal sight 55); the rose `#ff40a0` 28
+  at worst (protan; deutan 41, normal 58). The rose on the plate 4.6:1 at worst (protan), the
+  magenta 5.3.
+- A grey beside A's rose: the intent `#b0b0b0` against `#ff40a0` 8 at worst (deutan), one of the
+  confusions, so D's debuff is the violet `#e040ff`: against that grey 55 at worst (tritan; deutan
+  60), on the plate 5.4:1 at worst (protan). C's grey debuff `#7a7a7a` against the intent 26 at
+  worst (tritan), on the plate 4.7:1 (protan).
+- The closest pair in each set, Death aside: A and C the ability's cyan `#5cd8ff` and the intent's
+  violet, 8 at worst (deutan; normal 56); B the ability's `#b0b0b0` and the intent, 12 (tritan),
+  its debuff and ability 21 (deutan, and 21 to normal sight); D the buff and the ability, 16
+  (tritan; normal 100), its ability and grey intent 27 (protan).
+- Death: its own pure red `#ff0000` on the plate 3.1:1 at worst (protan), heat's `#ff4000` 3.9:1;
+  the two apart 4 at worst (deutan; protan 8, normal 11), so under RED the skull and the Overheated
+  chip part by their glyphs more than their reds. Death against A's rose 45 at worst (tritan),
+  heat against it 27 (tritan).
+
+## 4 December: the role colours as landed (E), by simulation
+
+The same method as the entry above, each colour on the plate `#070907` (Palette.BG), the panel
+`#0c100c` and the raised panel `#121812`, and against every colour a chip, a die's mark or a term
+can stand beside. Ryan's set of 4 December from D: the intent brightened toward white, the Ability
+a darker grey or blue-grey, the magenta between A's and D's, a more saturated buff. Cited by
+Palette's ROLE_ colours, ColourTuner.ROLE_PRESETS and the bible's semantic colours row.
+
+- E, the game's: the buff `#30ff50` 13.9:1 on the plate at worst (deutan), 12.6 on the raised
+  panel; the debuff `#f040d0` 4.8:1 (protan), 4.4 raised; the Ability `#586880` 3.5:1 (deutan),
+  3.1 raised, the lowest of the set and now on die marks as small as the Macaque's offhand star;
+  the intent `#e8e8e8` 16.3:1 (protan); Death `#ff0000` 3.1:1 (protan), 2.8 raised.
+- E's closest pairs at worst: the buff and GAIN's `#5cff6a` 3 (tritan), one green for good, each
+  number with its arrow; Death and heat's `#ff4000` 4 (deutan), apart by their glyphs; the intent
+  and ink `#f2f4ee` 4 (tritan); the intent and the hull's `#d8d2c4` 9 (tritan); the debuff and the
+  shield's `#2f63d8` 12 (protan); the Ability and the shield 18 (tritan); the buff and heat 24
+  (deutan); the debuff and the Ability 24 (deutan).
+- F, E with the Ability a grey `#646464`: 3.4:1 on the plate (protan), 3.0 raised; the Ability
+  and the shield 30 apart (tritan).
+- A lighter Ability for a failing read: `#6a7a94` about 4.5:1 on the plate at worst.
+- Death's SOLID tile `#e00000` under the plate's black: the glyph and the border on it 2.6:1 at
+  worst (protan; normal sight 4.0); the tile against the edged `#ff0000` 2 (tritan), against heat 13
+  (deutan).
+- Against the HUD's presets and the violet, at worst over protan and deutan, the simulations
+  Ryan's sight falls in: the buff and the green HUD `#60ffb0` 39 (deutan), the buff and the amber
+  `#fff21a` 9 (protan; deutan 26); the debuff and the blue HUD `#5cd8ff` 16 (deutan), the debuff
+  and the enemy's violet `#c8a4ff` 15 (deutan; protan 23); the intent and SELECT's white 8 in
+  every simulation.
+
+## 4 December: the intent a little darker and the Ability a little lighter, by simulation
+
+The same method, on Ryan's "go a little darker on Intent. aand a little lighter on Ability. Make
+Ability edged not solid": each moved about six in CIELAB lightness, its hue and chroma kept. Cited by
+Palette's ROLE_INTENT and ROLE_ABILITY and ColourTuner.ROLE_PRESETS.
+
+- The intent `#e8e8e8` (L* 92) to `#d8d8d8` (L* 86): 14.0:1 on the plate at worst (protan), 12.6
+  raised; against the hull's `#d8d2c4` 8 at worst over protan and deutan (tritan 5), ink 10
+  (deutan), SELECT's white 14 (protan). Darker steps `#d4d4d4` to `#cccccc` stand the same 8 from
+  the hull, which parts from a neutral grey by its warmth alone.
+- The Ability `#586880` (L* 44) to `#6b7b93` (L* 51), an edge and a glyph on the chip's dark plate
+  now: 4.6:1 on the plate at worst (deutan), 4.1 raised, 4.4 on the panel; against the shield's
+  `#2f63d8` 18 at worst (tritan; protan and deutan 49), the debuff 19 (deutan), the enemy's violet
+  30 (tritan), the blue HUD 33 (deutan), the intent 37 (tritan).
+- F's grey Ability at the same lightness, `#797979`: 4.6:1 on the plate at worst (protan), 4.1 raised.
+
+## 4 December: D's cyan for the Ability and the intent's lines, by simulation
+
+The Machado simulations (severity 1, protan, deutan and tritan, in linear RGB; WCAG luminance
+contrast and CIELAB distance, the worst case), for Ryan's next pick, D's ability cyan `#5cd8ff` for
+the game's set ("I actually like the ability color from D for this set"), and the trial of the
+intent in it with its lines ("I wonder about just making the intent the same colour"). The lines'
+grounds are the field tether's entry's (30 November). Cited by the bible's colour row and section 12.
+
+- On the chip's black 11.3:1 at worst (deutan), 10.2 on a raised panel, where `#6b7b93` stands 4.6.
+- It is the HUD's BLUE preset to the digit (0 apart). Against the default mint HUD `#60ffb0` 58 and
+  55 apart (protan, deutan) and 14 (tritan); against the amber 59 at worst.
+- Against E's roles: the buff 18 (tritan; 106 and 93 protan and deutan), the debuff 16 (deutan; 43
+  protan), the intent's near-white 24 (protan), Death and heat 84 and 85; the shield 41 (tritan),
+  the hull 31, the ink 29, the White Rhino's cyan `#78f4ff` 9 (tritan; 16 protan and deutan).
+- The intent lines on the field, each dash on its dark edge (the background at 0.8 over the
+  ground): the cyan 8.2:1 at worst (the Waste), today's violet `#c8a4ff` 7.1, the near-white 10.2.
+  Bare, every one fails on the Waste's sand (1.3, 1.1 and 1.6:1, deutan), as every light colour does.
+- The cyan against today's violet lines: 55 apart to normal vision, 21 protan and 8.3 deutan, the
+  light blue the colour row says the violet reads as under red-green vision.
+- A third HUD preset clear of every meaning and the other two, searched over hues at 7:1 or more on
+  the black: no blue stays clear of the cyan; the best is a warm sand, `#d99477` to `#d9a877`, 19 to
+  20 apart from the nearest (the mint HUD, the gain green, the hull). The presets as they stand sit
+  near meanings already: the mint 4.3 from the gain green, the amber 9.0 from the buff, the BLUE 8.3
+  from the violet.
+
+## 4 December: the presets near meanings, and the hull for the foes' HP
+
+The same simulations, for Ryan's question on the BLUE preset ("isn't the buff green already close
+to the green HUD?") and the foes' HP bars in the hull's colour ("the HUD should not change the enemy
+HP bars. Those should be Hull colour"). Cited by the bible's colour row and section 12.
+
+- The buff `#30ff50` against the mint HUD `#60ffb0`: 46 apart to normal vision, 48 protan, 39
+  deutan, 5.2 tritan, at all but the same lightness (1.06:1). The gain green `#5cff6a`: 34, 36, 31
+  and 4.3, at 1.03:1. Each preset's nearest meaning at worst: the mint the gain green (4.3, tritan),
+  the amber the buff (9.0, protan), the BLUE the Ability's candidate cyan (0) and then the violet
+  (8.3, deutan).
+- The hull `#d8d2c4` on the gauge's dark ground: 13.1:1 at worst (protan), where the mint it
+  replaces on a foe's gauge stands 14.7 (deutan). Its nearest meanings: the intent's near-white
+  `#d8d8d8` 5.0 (tritan; 7.9 to normal vision), the Giant Sloth's lights 11.2, the violet 15.
+- Under the intent's trial in the cyan, with the BLUE HUD, the intent lines and the aim's tether
+  are one colour (0 apart).
+
+## 5 December: the intent's five colours
+
+The same simulations, for Ryan's five colours for a foe's intent, its plate, its words and its lines
+alike ("Intent chips and lines need to be the same colour, regardless of what we do"; "Pure white /
+Slightly off white / A lighter cyan/blue / The old violet / Just for fun, death red"): each on the
+plate's black `#070907`, and as a line, its dashes on their dark edge (the background at 0.8 over
+the Meadow, the Waste, the Marsh, the Peak, the floor and the glass). Bare on the Waste's sand every
+one fails (1.0 to 2.2:1), as every light colour does; the edge carries them. Cited by the bible's
+colour row.
+
+- WHITE `#ffffff`: 20.0:1 on the black (protan), a line 14.5:1 at worst (the Waste, deutan). The
+  selection's and the target's white to the digit (0 apart); the ink 4.2 (tritan), the Giant
+  Sloth's lights 8.5 (tritan), the near-white 13.7.
+- OFF-WHITE `#d8d8d8`, the game's: 14.0:1 (protan), a line 10.2:1 (the Waste, deutan). The hull,
+  a foe's HP since 4 December, 5.0 (tritan); the ink 9.5, the lights 11.2.
+- CYAN `#95dde6`: 12.6:1 (deutan), a line 9.1:1 (the Waste, deutan). The White Rhino's beam 7.4
+  (protan), the near-white 8.2 (protan), the BLUE HUD 13.2 (tritan), the ink 14.8. Picked by a
+  search over HSV hues 185 to 240, lighter than the BLUE HUD's cyan, reading as cyan or blue (a
+  CIELAB hue of 200 to 290) and 7:1 or more on a panel's black, for the best worst case against
+  every meaning and HUD preset: the light blues are boxed in by the BLUE HUD `#5cd8ff`, the beam
+  `#78f4ff` and the violet (a light blue under red-green vision), and a bluer pick (`#99e0ff`,
+  `#8ce2ff`) stands 6.4 at worst, from the beam or the BLUE HUD.
+- VIOLET `#c8a4ff`, the enemy's: 9.6:1 (protan), a line 7.1:1 (the Waste, deutan). The BLUE HUD
+  8.3 (deutan), the debuff 14.6 (deutan), the hull 15.0. An acting foe's glow and its target's
+  marks to the digit (0 apart).
+- RED `#ff0000`, Death's: 3.1:1 on the black (protan), a line 2.3:1 at worst (the Waste, protan);
+  heat's red-orange 3.9 apart (deutan). The skull's and harm's red (`LOSS`) to the digit (0 apart),
+  and the weakest of the five for a protan, on both grounds.
+
+## 5 December: the intent's three, the violet and the magenta redder, heat's orange
+
+The same simulations and grounds, for Ryan's three of the five ("Not the cyan or the off-white.
+White and Violet are ok. The violet could be a touch redder to separate it from blue HUD. Can we
+try adding a touch more red to the magenta? ... I think it's worth trying setting intent to the
+current heat red, and bringing heat red into orange"), each against the colours it would share a
+screen with once laid. Cited by the bible's colour row.
+
+- WHITE `#ffffff`, the game's: 20.0:1 on the plate's black (protan), a line 14.5:1 at worst (the
+  Waste, deutan); the ink 4.2 (tritan), the Giant Sloth's lights 8.5 (tritan), the White Rhino's
+  beam 12.5 (protan). The selection's and the target's white to the digit.
+- VIOLET `#d090ff`, laid on the enemy's violet too: 8.4:1 (protan), a line 6.2:1 (the Waste,
+  protan); the BLUE HUD 14.0 (deutan), where today's `#c8a4ff` stands 8.3, the debuff 17.8
+  (protan), the hull 22.9 (tritan). Redder in hue and lower in green: red alone at today's green
+  draws it nearer that HUD under deuteranopia (`#d5a4ff` 5.3, `#dba4ff` 3.9, `#e1a4ff` 2.5), since
+  the redness he would see is the part a red-green deficiency takes away, while a lower green
+  darkens it and parts it by lightness. `#d098ff` (11.0) and `#d494ff` (11.5) were the nearer
+  steps; `#d088ff` (16.9) the next darker one, 7.9:1 on the black.
+- RED `#ff4000`, heat's red today, heat moved to `#ff6000`: 3.9:1 on the black (protan), a line
+  2.9:1 at worst (the Waste, protan), the weakest of the three for a protan though above Death's
+  red on both (3.1, 2.3); Death's red 3.9 (deutan), heat's orange 4.6 (deutan). Heat's orange
+  `#ff6000`: 4.9:1 on the black (protan); the buff's green `#30ff50` 21.9 (deutan), where heat's
+  red stands 24.2, the nearer to green his reason of 30 October for reddening heat speaks to
+  ("Lighter, less red oranges sometimes look green to me").
+- The debuff `#ff40c0` for `#f040d0`: 4.9:1 on the black (protan); the Ability's blue-grey 14.5
+  (deutan), the enemy's violet 20.6 (protan; the redder violet 17.8), the BLUE HUD 21.0 (deutan),
+  the shield 22.2 (protan), where `#f040d0` stood 11.9 from the shield and 14.6 from the violet.
+  The next steps redder (`#ff40b0`, `#ff40a0`) near the orange under tritanopia (18.3, 15.1).
+- The map's engage marks keep `#ff4000` under any of the three, their own colour (`Palette.ENGAGE`)
+  since heat's went on trial; heat is never drawn on the map.
+
+## 5 December: Ryan's red pair, and his read of the redder violet
+
+The same simulations and grounds, for the RED swatch at his pair ("Lets try intent FF2000, Heat
+FF5000"). Cited by the bible's colour row.
+
+- The intent `#ff2000`: 3.3:1 on the plate's black (protan), a line 2.5:1 at worst (the Waste,
+  protan), between Death's red (3.1, 2.3) and heat's red (3.9, 2.9). Death's red `#ff0000` 1.1
+  (deutan; 2.4 protan, 3.4 normal), at a lightness ratio of 1.03 to 1.07: the same colour to a
+  red-green eye, so the skull's chip and the intent's plate on one Sprite part by shape alone.
+  Death's solid fill `#e00000` 6.3 (tritan), heat's `#ff5000` 4.8 (deutan; 9.3 protan).
+- Heat `#ff5000`: 4.3:1 on the black (protan); the intent 4.8 (deutan), Death's red 6.0 (deutan),
+  the buff's green `#30ff50` 23.1 (deutan), between heat's red (24.2) and the orange `#ff6000`
+  (21.9) that his reason of 30 October for reddening heat speaks to.
+- His read of the page (5 December: "your change to violet d090ff made it harder to tell it apart
+  from the previous version, not easier, so maybe I was wrong"): the redder violet `#d090ff` read
+  nearer the BLUE HUD than `#c8a4ff`, where the simulation above counted it further (14.0 against
+  8.3, deutan). Under the deutan and protan simulations the three share one hue (CIELAB 279 to 281
+  degrees) and part by lightness and chroma alone, `#d090ff` the further on both (deutan: L 70.6
+  and chroma 44.5, `#c8a4ff` 73.8 and 39.7, the HUD 78.6 and 33.0). His read went the other way,
+  so a distance the simulation finds among these blues and violets is a direction to show him,
+  not a prediction of what he will see.
+
+## 5 December: the map's deep violet as the intent, and RED 60
+
+The same simulations and grounds. Cited by the bible's colour row.
+
+- The map's deep violet `#6a30c0` as the intent ("I'd like to see that darker one from the
+  skirmish, actually, as our intent here"): 2.7:1 on the plate's black (normal vision the worst), a
+  line 2.0:1 on its dark edge at worst (the Waste), the weakest of every intent tried; bare on the
+  grounds 1.0 (the Marsh) to 2.7. The shield's blue 7.5 (deutan), the Ability's blue-grey 25.5.
+- RED 60, the intent `#ff2000` with heat `#ff6000`: heat 7.4 from the intent (deutan), against 4.8
+  at `#ff5000`; 4.9:1 on the black (protan), 21.9 from the buff's green (deutan).
+
+## 5 December: the brighter violet and the debuff pairs: not measured
+
+Ryan: "Don't bother measuring the contrast numbers, I think your methodology is wrong." The bright
+violet `#7f3ae6` (the map's deep `#6a30c0` scaled by 1.2) and the DEBUFF row's pairs (the debuff
+`#ff2000` with heat `#ff6000`, and the other way round) go to his eye on the phone alone, and the
+numbers above stand only as what that method gave, his doubt on it open.
+## 3 December: MSAA 4X on the Pixel, a battle and a skirmish, by the phone logger
+
+The to-do's MSAA measure, played by Ryan on the Pixel 9 (Android 17) on the debug build of 2
+December 19:52 (main at `f165cc0e`, Godot 4.8-beta4), at MSAA 4X (none saved, the default) with
+WELD on, and his trials as saved (FIELD DEPTH 16 among them, so a battle drew four rows more than
+the game's own). `tools/phone_watch.py` read the phone over adb every ten seconds: the game's
+memory (`dumpsys meminfo`), its frame rate (the frames SurfaceFlinger holds for the game's
+SurfaceView, presented on a 60 Hz display), its CPU, and the thermal HAL's temperatures and
+throttles. Its probes seemed to cost the game no frames (the frames during and just after a probe
+read the same as those between); its memory read did, a long frame and a pop in the music at every
+read (the entry of 4 December). The phone sat on the desk's cable and drew no charge once warm (40% to
+28% over the run). The stretches are the logger's summary split at Ryan's calls; the CSVs are not
+kept.
+
+| Stretch | AA | Minutes | fps, median (tenth percentile) | Native heap MB | GL MB | Skin °C | Throttled |
+|---|---|---|---|---|---|---|---|
+| Battle, in play | 4X | 1.7 | 54.0 (36.2) | 304 → 338 | 335 → 383 | 29 → 32 | nothing |
+| First skirmish | 4X | 1.5 | 29.8 (28.7) | 367 → 376 | 425 → 441 | 33 → 35 | nothing |
+| Battle after it, in play | 4X | 12.2 | 39.1 (35.9) | 364 → 363 | 443 → 423 | 35 → 41 | the big core from 09:32, on and off |
+| Battle zoomed in, the map rebuilt | OFF | 1.2 | 40.5 (34.4) | 367 → 368 | 498 → 446 | 41 | nothing |
+| Battle zoomed out | OFF | 3.2 | 37.2 (34.7) | 368 → 369 | 443 → 439 | 41 → 42 | nothing |
+| Battle zoomed out, rebuilt | 4X | 4.2 | 48.7 (46.8) | 355 → 350 | 554 → 461 | 42 → 43 | the big core |
+| Battle zoomed in | 4X | 3.3 | 44.6 (43.4) | 350 → 354 | 461 → 459 | 43 | the big core; the GPU from 09:53 |
+| Battle zoomed in, rebuilt | OFF | 1.3 | 41.5 (37.5) | 426 → 367 | 596 → 492 | 43 | the big core, the GPU |
+| Battle zoomed in, rebuilt | 4X | 1.8 | 40.2 (38.2) | 368 → 368 | 561 → 507 | 43 → 44 | the big core, the GPU |
+| Second skirmish | 4X | 8.5 | 30.8 (29.6) | 374 → 376 | 507 → 507 | 44 → 45 | the big core, the GPU |
+
+- No crash in 42 minutes (09:25 to 10:07), one process throughout.
+- No climb at MSAA 4X: every steady stretch holds flat, the two longest at −0.1 MB a minute of
+  native heap over 12.2 minutes of battle and +0.1 over 8.5 minutes of skirmish (Godot 4.7's leak
+  grew it about 510 MB a minute, the driver aborting at 1.8 GB in three and a half minutes).
+  Memory steps with what loads: the first skirmish left the battle about 25 MB of native heap and
+  40 MB of GL, and every AA switch rebuilds the map, adding 70 to 140 MB of GL that drains in a
+  minute or two.
+- MSAA costs no frame rate there. The one fair pair, both zoomed in on a map fresh from the switch,
+  back to back under the same heat: OFF 41.5, 4X 40.2, inside each stretch's own spread. Ryan's
+  read of the look at OFF: "a small reduction in fidelity".
+- The frame rate looks like the CPU's, not the GPU's: MSAA, a GPU cost, moves nothing; the game
+  holds 1.3 to 1.5 cores in every stretch; the big core runs at its heat limit. Per-thread use was
+  not read. A battle reads 37 to 49 by zoom and by map, a skirmish about 30. Ryan saw the frame
+  rate dip whenever the move hexes are drawn; the map redraws every overlay each frame from
+  GDScript (`BattleMapView._process`).
+- Heat: the skin from 28 to 44.5 °C over forty minutes, the thermal status light at 09:36 (ten
+  minutes into the battle) and moderate at 09:53 (26 minutes); the GPU capped from 09:53, at its
+  fourth step by 10:06.
+- Not explained: the map rebuilt at 09:47 ran lighter than both rebuilt after it (17 MB less
+  native heap, its CPU at 131% against 138 to 141%, 48.7 fps zoomed out against 37.2 at OFF just
+  before it); and the battle's 54 fps fell to 36 at 09:27:58 with a step in memory, before the
+  first skirmish opened.
+
+## 3 December: the battle map's CPU cost on the desk, by the frame probe
+
+The phone's frame-rate pass, its first half: what the battle map costs a frame on the CPU and
+what the pass took off it, on the Windows desk machine (Godot 4.8-beta4, the Compatibility
+renderer the phone runs, vsync off) by `tools/perf_probe.gd`: the battle screen's own battle in a
+720 × 1280 view, WELD on. Each pose settles a second (a fight four, for its handover), then 180
+frames are read through the debug build's frame log (`game/perf_log.gd`), which splits a frame
+into the process step (every script and every 2D draw pass), the rendering and the rest, and
+times the map's draw pass alone. Before is main at `553b48b9` given the same timing points; after
+is this pass. Run before, after, before, after, back to back; a cell is the two runs' mean, both
+runs given where they sit more than a millisecond apart.
+
+| Pose | Frame before, ms | Map draw before | Frame after | Map draw after | Draw calls, before → after |
+|---|---|---|---|---|---|
+| Still, zoom 1.0 | 17.0 | 9.2 | 14.3 | 6.5 | 1,598 → 1,598 |
+| Still, zoom 2.6 | 18.1 (17.5, 18.7) | 9.9 | 15.3 | 7.1 | 1,242 → 1,253 and 1,335 |
+| Panning at 2.6 | 27.7 (26.8, 28.6) | 19.3 | 15.0 | 7.0 | about 1,410 both |
+| A machine in hand, 1.0 | 18.9 (18.4, 19.5) | 10.1 | 14.9 | 6.9 | 1,743 → 1,728 |
+| A machine in hand, 2.6 | 19.3 | 10.9 | 16.2 | 7.7 | 1,597 → 1,584 |
+| Let go, 2.6 | 18.6 | 10.2 | 14.5 | 7.0 | 1,575 → 1,425 |
+| A fight open over the map | 23.2 (22.6, 23.8) | 8.6 | 7.2 and 10.0 | none | 1,863 → 390 |
+
+- Every saving but the last two rows' is in the process step; the rendering holds at 3.2 to 4.4
+  ms a frame, and falls only where views stopped rendering (let go, 4.0 to 3.3; a fight open, 4.8
+  to 1.6).
+- Panning drew the map twice a frame. A drag's `queue_redraw` drew it in the frame's first
+  message flush, before the scripts' process, and the map's own `_process` asked for the second
+  draw, which the 3D map needs every frame anyway. A drag or a zoom asks for no draw of its own
+  now while the 3D map is up (`BattleMapView._redraw`; the flat map, headless, still does).
+  Panning's map draw fell from 19.3 to 7.0 ms and its frame from 27.7 to 15.0, the still map's.
+- The still map's own saving, 2.7 ms of its 9.2: its draw asked the resource loader whether each
+  cache's model is in the game, twice a frame for every cache (`MechView3D.has_model`); it asks
+  once a model now. On the phone each ask is a lookup in the package.
+- The move range: its fill was a polygon a hex, triangulated on the CPU every frame
+  (`draw_colored_polygon`), and its border three lines an edge and a run of dashes; now one
+  triangle array for the fill and three line lists for the border (`draw_multiline`), the same
+  pixels. A machine in hand adds about half a millisecond to the map's draw (0.4 at zoom 1.0, 0.6
+  at 2.6), against about one before (0.9 and 1.1).
+- What piled up: the portraits. Every machine (or a machine's wreck) whose picture a readout or a
+  chip had shown kept its portrait, two nested views of about 150 draw calls, rendering every frame
+  for the rest of the battle, shown or not: let go, the frame kept the in-hand frame's 1,575 draw
+  calls, against 1,425 now. A squad of three all looked at was about 450 draw calls a frame more,
+  each wreck looked at 150. A portrait renders now while it is asked for and two frames on, then
+  only while something draws it. This fits both things the MSAA entry left unexplained (the
+  battle's 54 fps falling to 36 at 09:27:58 with a step in memory, and the map rebuilt at 09:47
+  running lighter, its portraits freed with it); unproven until the phone's before and after.
+- A fight open: the map went on processing and rendering under it, unseen, 1,863 draw calls a
+  frame against the fight's own 390. A fight now covers the map (`BattleMapView.cover`): hidden,
+  its process off and its views not rendering until the frame the fight closes, which shows it
+  again. The frame fell from 23.2 ms to 7.2 (another run 10.0), a fight's own cost: the skirmish
+  screen alone is 6.9 on its own fight of three machines (577 draw calls).
+- Nothing on screen changed. The open, select, route and zoom poses, shot by `tools/screenshot.gd`
+  at a fixed 60 fps on frame 30 (720 × 1280, the Compatibility renderer), are identical pixel for
+  pixel to main's, but for the music readout's strip, which differs between two runs of the same
+  code. A fight covers the map whole (the skirmish screen is the battle screen's last child, its
+  backdrop opaque over the battle screen's rect), and the moves finish before a fight opens, so the
+  paused map holds nothing half played.
+- Left alone, each a candidate if the phone says the map is still the cost: the rest of the map's
+  draw (its draw order rebuilt and sorted every frame, the shell's walls with it, about 1.4 ms; the
+  packs' shown walks, 1 to 1.5; the lift loop, 0.6), the 3D map's tick, about 2 ms, and the
+  shadowed sun drawn by both of the map's cameras (a change in the look, so Ryan's call).
+
+## 3 December: the battle map's CPU cost on the Pixel, by the phone logger
+
+The frame-rate pass's before and after on the Pixel 9, played by Ryan from one saved battle (put
+back before each build went in, the game's data kept), on debug builds at MSAA 4X with WELD on:
+first the pass (`e49c5bd4`), then main at `46c6c0a0` with the pass's frame log and timing points.
+`tools/phone_watch.py --perf` read the phone every ten seconds as in the MSAA entry and turned on
+the debug build's frame log, which splits the frames by what the battle screen showed
+(`PerfLog.shown`); a cell is its frames' mean. The display ran at 60 Hz through play: 60 fps is
+the ceiling, and a screen at the ceiling hides any saving under it.
+
+| Shown | Frames, after / before | After, fps (ms) | Before, fps (ms) |
+|---|---|---|---|
+| The map | 4,842 / 4,650 | 57.0 (17.5) | 50.4 (19.9) |
+| The map under a finger | 619 / 167 | 46.0 (21.7) | 31.5 (31.8) |
+| A machine in hand | 3,238 / 620 | 50.6 (19.8) | 38.2 (26.2) |
+| A fight | 6,130 / 944 | 59.9 (16.7) | 33.8 (29.6) |
+
+- The two runs spent their frames differently (a fight 40% of the after's, 14% of the before's),
+  so the whole run's figures do not compare: SurfaceFlinger's median 57.3 fps after and 40.7
+  before, the frame log's draw calls 1,408 and 2,662.
+- A fight runs at the ceiling now, 59.9 fps against 33.8, its draw calls 322 against about 2,990:
+  the map no longer processes and renders under it. Not the heat: the MSAA entry's first
+  skirmish, on a build before the pass at 33 to 35 °C, ran a median 29.8.
+- The still map ran at the ceiling in both builds until the first pan (60 fps, 2,294 draw calls
+  each), so the desk's saving there is headroom on this phone, not frames. The first pan in each
+  run put the squad past the screen's edge, and up came their edge tags, each a portrait of its
+  machine (25 November); before the pass a portrait went on rendering every frame once made. The
+  before build's still map stepped at that pan from 60 fps to 42 (23.8 ms, 2,762 draw calls), and
+  its machine views cost 4.4 to 6.3 ms a frame of CPU in every line after, in hand and in the
+  fight too: the step the MSAA entry left unexplained (54 fps to 36, with a step in memory) fits
+  it. The after build's machine views cost 4.1 to 5.0 ms in the stretches with the squad's tags
+  up, 1.2 to 1.4 in hand (the readout's portrait alone) and 1.7 in a fight (its own).
+- The edge tags' portraits are the map's next cost: 4 to 5 ms a frame while the squad is off
+  screen (the still map at 19.7 to 20.4 ms then, against 16.7), three views of 96 pixels, two
+  nested each. And they make the hitch Ryan felt at his first pan: one frame of 637 ms in the after build
+  and 622 in the before, each at the first pan with a 15 MB step in Godot's memory, the tags'
+  portraits built in one frame as it looks. Neither is the pass's. Candidates: build them as the
+  battle opens (nothing on screen changes), and draw them less often or hold them still (a change
+  in the look, Ryan's call). Taking a machine in hand stalled a frame about 115 ms in both builds
+  as well: every pack's walk planned again at the tap (the desk's entry of 4 December; the
+  portraits' entry below first put it on the readout).
+- A machine in hand and a pan are still under the ceiling: 19.8 and 21.7 ms after. In hand the
+  views' rendering ran about 9.3 ms against the still map's 7.4 (the readout's portrait 1.3 of
+  it) and the map's draw 5.3 against 4.4. The before's panning is 167 frames, under three
+  seconds: a direction.
+- Heat and order: the after ran first and cooler (the skin 31.6 to 35.4 °C) than the before (35.0
+  to 38.3), and the before's frames slowed about a millisecond as it warmed (the still map 23.0
+  to 24.3 ms); the steps land on a pan and a fight, with their draw calls, not on the heat. The
+  third run, the after again warm, was skipped on Ryan's word: he reads the frame rate on the
+  build itself.
+- The music's pops, every 30 to 60 seconds by Ryan's ear, came in both builds, so not the pass,
+  and are not explained. Two candidates: the watcher's memory probe every ten seconds, which the
+  game's log answers with a garbage collection each time, and the stalls the frame log shows,
+  110 to 150 ms every twenty to sixty seconds, four of them at no change of screen. The frame log
+  ran in both builds too; a run with neither it nor the watcher tells the probes apart.
+- No crash: the watcher's crash note at 12:03:11 is a line of init's from 21 November in the
+  phone's crash buffer, read as the install stopped the game.
+
+## 3 December: the weld's frame time on the desk, by the frame probe
+
+The battery plan's weld, timed for the first time (25 October counted its draw calls in a cloud
+container, whose frame times said nothing): `tools/perf_probe.gd` on the desk as in the battle
+map's entry above, on the frame-rate pass (`59c6a0fb`), `RIFTGATE_WELD=off` against the weld,
+run off, on, off, on; a cell is the two runs' mean. "The 3D views" is the rendering on the CPU of
+the map's world and its machines' layer (both draw the machines), with the readout's portrait
+in hand, or a fight's machine views.
+
+| Pose | Frame, off / on, ms | The 3D views, off / on | Draw calls, off / on |
+|---|---|---|---|
+| Still, zoom 1.0 | 16.4 / 13.5 | 4.7 / 2.2 | 2,967 / 1,598 |
+| Still, zoom 2.6 | 17.2 / 14.7 | 4.1 / 1.9 | 2,213 / 1,401 and 1,369 |
+| Panning at 2.6 | 16.9 / 14.5 | 4.1 / 1.8 | about 2,780 / 1,415 |
+| A machine in hand, 1.0 | 18.0 / 14.2 | 5.5 / 2.6 | 3,217 / 1,727 |
+| A machine in hand, 2.6 | 19.2 / 15.5 | 5.1 / 2.3 | 3,074 / 1,581 |
+| Let go, 2.6 | 16.7 / 14.9 (15.4, 14.5) | 4.4 / 2.0 | 2,793 / 1,423 |
+| A fight open | 7.4 / 7.2 | 0.6 / 0.4 | 483 / 395 |
+
+- The weld takes 2.4 to 3.8 ms off the map's frame, a sixth to a fifth of it, nearly all of it in
+  the 3D views, whose rendering on the CPU halves; the process step is the same either way. A
+  fight's views are small, so 0.2 ms there.
+- On the phone the map's two views cost 6.3 ms a frame welded (the still map in the entry above),
+  so by the desk's ratio the parts as authored would cost it about 6 ms a frame more, where the
+  still map has none to spare; not measured there.
+
+## 3 December: the portraits built as a battle opens, on the desk, by the frame probe
+
+The first pan's hitch on the Pixel (the entry before last) taken out of play: every machine's
+portrait and every wreck's is made with the map as a battle opens (`BattleMapView._build_portraits`),
+each holding still until it is first shown. `tools/perf_probe.gd` on the desk as above, given two
+more readings: how long the screen takes to open (made and set up, to its first frame), and each
+pose's longest frame while it settles, with a pose that puts the squad past the edge (the rift's
+end in view at zoom 2.6, every machine's tag up). Made as needed (before) against made at the
+opening (after), run before, after, before, after.
+
+| Reading | Before, ms | After, ms |
+|---|---|---|
+| The opening | 1,854 and 1,881 | 2,406 and 2,440 |
+| Its first frames, the longest | 171 and 182 | 232 and 241 |
+| The first machine in hand, the longest frame | 167 and 171 | 98 and 98 |
+| The squad past the edge, the longest frame | 533 and 554 | 36 and 37 |
+
+- The hitch goes into the opening: a battle opens about 0.55 s later on the desk, and its first
+  frames take about 60 ms more (the portraits' first renders). No frame in play waits on a
+  portrait now.
+- A portrait takes 125 to 520 ms to build the first time its model is seen (the Sparrowhawk 125,
+  the Clydesdale 517), on the CPU in GDScript, spread over every step: the model instanced (8 to
+  43 ms), its materials (23 to 36), welded (10 to 177), rigged (8 to 52), kitted (15 to 164),
+  traced (8 to 63) and framed (20 to 59). No one step is the cost, so a cheaper build is a pass of
+  its own (the skirmish's machine views and the codex's build the same way).
+- A made portrait nothing draws costs about 0.03 ms a frame, its rig ticking (six held undrawn,
+  0.16 to 0.19 ms a frame between them); made ahead, each holds still until first shown, so the
+  still map pays nothing for them.
+- Taking a machine in hand still stalls a frame for about 98 ms, and letting it go for 85 to 90,
+  not for its picture (the phone's 115 ms as a machine went into hand, in both builds, is this).
+  Read here as the readout's own build and teardown, it was every pack's walk planned again at
+  each tap (4 December's entry on the walks).
+- With the squad past the edge their three portraits render every frame (1.2 ms on the desk, 4 to
+  5 on the phone): what the portraits still cost.
+
 ## 3 December: the Wild Boar's shove in tier-one fights, a probe
 
 A scratch probe, never committed, built as `tools/anchor_read.gd` builds its fights (the battle's
@@ -13833,3 +14275,324 @@ itself when the Jack shows. Armour is its base 1 and Armoured, in the Sprites' t
 Any share kept settles at about a round's gains over the share that goes; only a flat loss runs
 away. The pump exists as built (three allies' Jacks stacking within a round), the decay only
 multiplying it. Ryan took a third, rounded down (the bible's Wild Boar row).
+
+## 3 December: the commander's powers, by the trace
+
+The commander's powers built on `claude/practical-galileo-2ar1zp` (`05e9e26`): a held or foreseen
+die read by the round's roll, the reboot's gate and the grants that reach a spent ally, and the
+fight's saved state carrying its powers and each machine's hold and forecast. No runner brings a
+power. Before is `070453d`.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275), every fight's event count the same, 3276 of 3276; every record's hash parts at its first
+event, as the state gained the three keys. One random fight's record read whole on both trees
+(`--fight`, 11 events over 118 lines): the 118 lines agree once `held_entry`, `forecast` and
+`powers` are stripped from the change's, and nothing else differs.
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1711 tests, 415,238 checks.
+
+## 4 December: the commander's second bench, by the trace
+
+The commander's second bench on `claude/practical-galileo-2ar1zp` (`4f23f55`): Lock In in Stand
+By's place (a die locked into next round, used or not, let go at use or as the round opens),
+Retask's flip, nine more powers and Coolant (a point of heat a stack at END TURN, before the
+burn), read by the round's roll, the reboot's gate and END TURN. No runner brings a power. Before
+is `59b2ff2`, the trace of 3 December's change.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275, as before), every fight's event count the same, 3276 of 3276, and every record the same,
+3276 of 3276 (the saved state gained no key: the hold and the forecast were there, and nothing
+lays Coolant).
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1722 tests, 415,418 checks.
+
+## 4 December: Feint and Foresight's cut, by the trace
+
+Ryan's answers of 4 December on `claude/practical-galileo-2ar1zp` (`f89e029`): Feint (the Sprites'
+front and back ranks trade places for the Frames' turn and trade back at END TURN, before the
+Sprites act), Foresight cut, Paint Target at 1 Exposed, a Decoy's Lure held to a Frame that reaches
+its Sprite, and a lock taken after its die's use, which the engine allowed already. No runner
+brings a power. Before is `3e87db2`, the trace of the second bench.
+
+**The behaviour trace** (`tools/behaviour_trace.gd`, 3276 seeded fights, on both trees): the whole
+log the same byte for byte (the random parts 47,802 and 49,675 events, the greedy 53,950 and
+53,275, as before), every fight's event count the same, 3276 of 3276; every record's hash parts at
+its first event, as the state gained the fight's `flipped` and lost each machine's `forecast`. One
+random fight's record read whole on both trees (`--fight`, 11 events over 118 lines): 112 lines
+agree as written and all 118 once `forecast` and `flipped` are stripped (`trace_compare.py --strip`
+now strips from both records, for a key cut from one and a key added to the other), and nothing
+else differs.
+
+Read: nothing the engine or the bot plays moved, so every balance read stands as it was. The suite
+on the change: 1729 tests, 415,472 checks.
+
+## 4 December: the portraits held as stills, on the desk, by the frame probe and a settling test
+
+Each machine's portrait, the one picture the off-screen tag, the hunter's chip and the readout's
+swatch all draw, renders its first two frames and holds them as a still (Ryan, 4 December: "the
+portrait can be a still picture, its so small there's no reason it needs to move"), its rig never
+ticking (`BattleMapView.portrait_of`). Two readings on the desk, on the phone's renderer.
+
+How soon a portrait settles: every runnable machine's portrait (28) at 96 px, rendered every frame
+at `--fixed-fps 60`, its image taken at frames 1 to 40 and at 90 and each set against the frame-90
+one, once held still and once ticking (a scratch script, not kept).
+
+- Held still, every portrait's first render is its frame-90 picture to the pixel: nothing in one
+  settles over frames, the chrome sky's reflections included.
+- Ticking, a portrait at rest is the still one to within a pixel (four machines differ by one),
+  but for the four whose spinners turn without end, which a still holds where they start: the
+  Mole (1,299 pixels of 9,216 differ at frame 90), the Cottonmouth (1,112), the Stingray (109) and
+  the Giant Petrel (6). The idle acts begin two seconds in.
+
+The frame probe (`tools/perf_probe.gd`, as above), the portraits rendering while drawn (live)
+against the stills, run live, stills, live, stills.
+
+| Reading | Live | Stills |
+|---|---|---|
+| The squad past the edge, the frame | 17.5 and 16.9 ms | 15.1 and 15.1 ms |
+| Its render step | 3.65 and 3.60 ms | 1.96 and 2.03 ms |
+| Its draw calls | 861 and 863 | 417 and 419 |
+| The first machine in hand, the frame | 20.8 and 17.9 ms | 18.0 and 17.1 ms |
+| Its draw calls | 1,726 | 1,575 |
+| The opening | 2,805 and 2,950 ms | 2,826 and 2,826 ms |
+
+- With the squad past the edge their three portraits no longer render: the machine views' 1.45
+  and 1.42 ms go, the render step falls by about 1.6 ms and the frame by about 2. On the Pixel the
+  same three cost 4.1 to 5.0 ms and the readout's portrait in hand 1.2 to 1.4 (the Pixel's entry
+  above); the stills are yet to be run there.
+- A machine in hand no longer renders its readout's picture (about 150 draw calls, 0.5 to 0.7 ms
+  of the render here). The stall as it goes into hand stays: 80 to 83 ms in all four
+  runs (every pack's walk planned again at the tap: the next entry).
+- The look at frame 30 is unchanged: the battle's opening, a machine selected (its readout's
+  picture) and the rift's end with the squad's tags up (`tools/screenshot.gd`'s north pose), shot
+  live and as stills, differ only in the music strip, which differs between any two runs.
+- The opening is the same either way, the stills rendering as many frames at it as the live
+  portraits did. This desk opened a battle in about 2.8 s today against 2.4 s on 3 December, in
+  both alike.
+
+## 4 December: a tap that moves nothing keeps the packs' walks, on the desk, by the frame probe and a tap timer
+
+The stall as a machine goes into hand or is let go (98 and 85 to 90 ms on the desk, 115 on the
+Pixel, the entries of 3 December) was every pack's walk planned again at the tap: the screen's
+refresh plans them all (`Battlefield.plan_walks`, nearly all of a refresh's 38 to 44 ms here), and a
+tap that only takes a machine in hand, lets one go with nothing planned or asks about a hex moves
+nothing they are read from. Those taps now keep the walks (`BattleScreen._refresh(false)`); every
+other refresh plans them again, and any tap does after anything they are read from has changed
+(`BattleScreen._walks_from`). Nothing on screen changes.
+
+The screen's own tap (`_on_hex_tapped`) timed in a scratch script, the first machine taken in hand
+and let go three times a run, and `tools/perf_probe.gd` as above, every tap replanning against
+the walks kept, run replanning, kept, replanning, kept, muted, each run's output to a file.
+
+| Reading | Replanning | Kept |
+|---|---|---|
+| Taken in hand, the tap | 42 to 50 ms | 3.2 to 5.1 ms (12.5 and 13.0 the first) |
+| Let go, the tap | 39 to 51 ms | 0.5 to 2.7 ms |
+| The tap's frame, past the tap | 20 to 27 ms | 21 to 30 ms |
+| The first machine in hand, the probe's longest frame | 80 and 77 ms | 40 and 40 ms |
+| Let go, the probe's longest frame | 68 and 67 ms | 30 and 31 ms |
+| The opening | 2,636 and 2,699 ms | 2,627 and 2,621 ms |
+
+- What is left of the first tap in hand is the readout's first build (about 7 ms) and a frame's
+  own draw and render; a later one costs about 3 ms past its frame. The probe's longest frame also
+  holds its report of the pose before, 4 to 8 ms.
+- The second machine in hand moves no hex (the probe zooms on it), and its frame is the same in
+  both: 28 to 30 ms.
+- Two traps for a timing run on the desk, met on the way: a probe run's output piped through
+  `grep` from Git Bash stalled each frame it printed in, putting 50 to 60 ms on the first frame of
+  every pose, a zoom's and a pan's alike, against 18 to 41 ms written to a file (this entry's runs
+  and the stills' above were written to files); and `--audio-driver Dummy` changes none of it (a run with the
+  master bus muted instead stalled the same).
+- The Pixel's share of its 115 ms is not measured; on the desk the tap was about 45 ms of the 98,
+  the walks about 40 of that.
+
+## 4 December: the stills and the kept walks on the Pixel, by the frame log; the pops were the watcher's
+
+Main at `77f88569` (the portraits held as stills, the walks kept on a tap that moves nothing) on
+the Pixel 9, a debug build at MSAA 4X, played by Ryan from his saved battle. The debug build's
+frame log ran throughout (`phone_watch.py --perf`); the watcher itself read the phone for the first
+two minutes of play and was then stopped, to test the pops. Its own copy of the game's log
+stayed empty (its `adb logcat` stream ended as the build was installed), so the frame log was read
+from a second capture, which reached back only to 11:21:01: the phone's log buffer had already
+dropped the battle's first minute, and with it the hitch Ryan saw before his first pan. A cell is
+its frames' mean over the six minutes after the watcher stopped; the 3 December column is that
+entry's after build.
+
+| Shown | Frames | fps (ms) | 3 December, fps (ms) |
+|---|---|---|---|
+| The map | 8,707 | 59.6 (16.8) | 57.0 (17.5) |
+| The map under a finger | 3,675 | 56.5 (17.7) | 46.0 (21.7) |
+| A machine in hand | 9,494 | 57.7 (17.3) | 50.6 (19.8) |
+
+- Ryan's read: "it FEELS much smoother panning, right from the start. Still saw a slight hitch
+  before the first pan, though."
+- The pops were the watcher's. With it reading the game's memory every ten seconds
+  (`dumpsys meminfo`), the game's log shows a forced garbage collection at every read, and Ryan
+  heard three pops in under a minute; it stopped at 11:23:28 and he heard none after it ("yeah no
+  more pops"). Its reads stalled frames as well: of the five-second windows with the map untouched,
+  4 of 11 held a frame of 70 to 110 ms while it ran, and none of 10 after.
+- A frame costs the phone's CPU about 17.2 ms against the 16.7 of a 60 Hz frame: the process step
+  8.8 (the map's draw 5.2, its 3D map's tick 1.7) and the rendering 7.8 (the map's world 3.1, its
+  machines' layer 2.1, the screen 1.2). No machine's own view rendered: the stills hold.
+- What is left of the long frames came while Ryan planned: 17 windows of 75 held one, 62 to 146 ms
+  (median 78), each with a machine in hand or the map under a finger. Laying a move plans every
+  pack's walk again (about 40 ms on the desk, the walks' entry above).
+- Godot's memory 161 to 164 MB and its video memory 207 to 208 MB over the six minutes; the
+  watcher's graphics memory at most 455 MB, against 517 on 3 December.
+- The whole map in view is the one place under 60 (Ryan: "I only see frames below 60 on my overlay
+  when im playing at far-out zoom levels. This is the 16-deep map right now so that's as much as
+  we're currently planning on jamming into a frame"). The frame log's windows of 2,000 draw calls
+  and more (36) ran 17.4 ms against 16.8 for those under 1,300 (31): the map's world 3.5 ms
+  against 2.5 and its machines' layer 2.5 against 1.4, the map's draw pass 5.0 and 5.1 alike.
+- Then the game restarted twice, the battle opening from its save in 2.3 and 2.4 s, with the
+  frame log alone (no watcher): the first frames under a finger ran 17.2 to 18.9 ms on average with
+  no long frame, and Ryan saw no hitch ("yeah, no hitches"). The hitch he saw before the first
+  pan of the first launch is not in the capture: the watcher's reads were stalling frames then,
+  and that launch was the first after the install, its changed shaders compiled on first use.
+- A fight, 2 minutes: 16.6 to 17.3 ms a window (58 to 60 fps), about 740 draw calls, its handover
+  one frame of 825 ms. Six frames in it of 188 to 198 ms (11:33:06 to 11:34:41), unexplained.
+- Warm (the skin about 40 °C, Android's thermal status 1, an hour into play and charging), the
+  whole map ran 17.4 to 18.7 ms before the fight and 19.0 to 19.6 after a round's end, a machine
+  in hand there 22.1 to 22.5 ms with laid moves of 83 to 88 ms; the round's end itself two frames,
+  102 and 143 ms. Into the second round (11:38 to 11:41, thermal status 2, the skin 43 °C) every
+  piece had grown by about a quarter: a frame 19.3 to 21.7 ms (46 to 52 fps) at every zoom but the
+  closest on empty ground, the process step 10.3 to 12.2 (the map's draw 6.1 to 7.2, its 3D map's
+  tick 1.5 to 2.4) and the machines' layer 3.1 to 3.4 with the squad on screen; laying an order
+  there stalled a frame 79 to 104 ms. Ryan: "this second round i have steadily about 3-4 frames
+  less everywhere except fully zoomed in on a section of empty map. It actually is the worst when
+  the Frames are on screen".
+- The frame log logged a script error every frame for up to a second after a battle was left: it
+  handed the freed screen to `PerfLog.shown`'s typed parameter (mended the same day, with a test).
+
+## 4 December: the packs' walks searched by a bucket queue, on the desk
+
+The packs' walk search (`Battlefield._walk_search`) before and after, headless on the desk, on the
+default battle as the screen opens it (8 packs on a map of 240 hexes) and with every pack but the
+boss hunting; a figure is the mean of 20 calls, two runs a side, from a scratch script. The search
+had kept its frontier as a list scanned for its least at every step, and asked the map, the pack's
+way of moving and the structures afresh for every neighbour; it now keeps a bucket a distance,
+popped in the same order, reads each hex's step once into a table that the packs of one way of
+moving and one footprint share within a plan, and a hunter asks whether it may stop on a hex only
+of one that would beat its best.
+
+| Reading | Before | After |
+|---|---|---|
+| `plan_walks`, the opening | 42.45, 41.20 ms | 6.89, 6.62 ms |
+| `plan_walks`, every pack hunting | 45.88, 45.14 ms | 7.67, 6.97 ms |
+| The screen's refresh (what laying a move runs), the opening | 41.66, 41.86 ms | 7.15, 7.10 ms |
+| The screen's refresh, every pack hunting | 43.36, 45.89 ms | 10.37, 7.60 ms |
+| The enemy's turn on the opening field | 39.64, 40.67 ms | 8.22, 8.10 ms |
+
+- One pack's search over 12 seeds, every map shape and six turns of each (34,560 timed): 6.43 ms
+  as it was, 1.23 with each hex's step read once, 0.94 with the bucket queue as well; on the
+  default battle 1.08 ms, and 0.53 with the step table shared.
+- The walks are the same. Every pack's planned walk over 8 seeds, every map shape, as set and all
+  hunting, four enemy turns each (3,072 walks), written out before and after: the same byte for
+  byte. The search's distances and steps back, keys in their order (a walk's ties fall to the
+  first), matched the old search's in 13,824 searches, unbounded and inside the pack's move.
+  `test_the_pack_search_keeps_what_a_plain_scan_gave` holds it to the old search, kept in the
+  test, on two seeds of every map shape; it fails when the search takes the neighbours in reverse.
+- On the Pixel, laying a move had held a frame 62 to 146 ms (the entry above), the walks about 40
+  ms of such a frame on the desk; after, none held one of 60 ms or more (the next entry).
+
+## 4 December: the walk search and the light watcher on the Pixel, by the frame log
+
+Main at `5c464334` (the walk search by a bucket queue, the entry above) on the Pixel 9, a debug
+build at MSAA 4X installed at 12:47, played by Ryan from his saved battle. `phone_watch.py --perf`
+read the phone every ten seconds without `dumpsys meminfo` (the game's memory from its `/proc`
+status), and a side capture copied every garbage collection the phone logged. The phone started
+cold (the skin 28 °C); its big cores were first capped at 12:53:14, the thermal status was light
+from 12:56:34 and moderate by 13:08, so cool here is 12:48 to 12:53:14. A window is one of the
+frame log's five-second lines, its worst that window's longest frame; the earlier column is the
+entry of the same morning, its untouched windows with the old watcher reading and its planning
+windows with none.
+
+| Windows | Cool | Warm | The morning |
+|---|---|---|---|
+| The untouched map | 16, the worst 20 to 51 ms (median 24), none of 60 ms or more | 146, median 27 ms; one of 104 ms, one of 63 as the game was closed, and an 11.6 s pause with it behind another app | 4 of 11 held a frame of 70 to 110 ms |
+| A machine in hand or the map under a finger | 44, the worst at most 51 ms (median 29), none of 60 ms or more | 27, at most 48 ms | 17 of 75 held one of 62 to 146 ms (median 78) |
+
+- Laying a move no longer stalls the phone: none of the 71 windows of planning held a frame of
+  60 ms or more, where 17 of 75 had before. What is left of a laid move is a frame of 30 to 50 ms.
+- The watcher costs the game nothing seen. The game's only garbage collection in twenty minutes
+  was a young one as its battle loaded (12:48:32); the old watcher's memory read forced one at
+  every read. Ryan heard no pop ("steady so far, no dips").
+- The watcher's copy of the game's log is whole: 242 frame log lines, across the install and a
+  restart Ryan made at 13:00 (the crash buffer holds nothing of the game's), its only gaps the
+  battle's opening (a frame of 2.0 s, and of 2.3 s from the save after the restart) and the pause.
+- Cool, most windows ran 59 to 60 fps; warm, a frame grew to 18.5 to 20.5 ms (49 to 54 fps) at
+  every zoom, as in the morning's second round.
+- The game held 850 to 900 MB in RAM through play, 360 to 377 MB of it anonymous, flat once the
+  battle had loaded (+1.8 and +0.5 MB a minute over each process's second half).
+
+## 4 December: the glides' frame of lag and their second draw, on the desk
+
+Ryan on the Pixel (4 December): through the automatic animations the rings trailed the map, "the
+circles starting and stopping their movements a frame or two too late", like screen tearing, worst
+in a glide that zooms and in a pan with many rings on screen, the 3D map keeping up, and a snap as
+the view came back to him. On the Windows desk machine (Godot 4.8-beta4, the Compatibility
+renderer), the battle screen's own battle at the phone's layout and density (a 720 × 1234 map view
+at 1.5), a scratch script stepped the view 48 pixels (72 in the textures) once from a tween, as a
+cutscene's glide moves it, and once before the frame's processing, as a finger's drag does. In the
+frame of the step it read how far the 3D map's own picture had moved (its viewport's texture) and
+how far the compositor's output had moved inside a painted circle pinned at the view's middle (the
+rings' layer), each scored as no move, that frame's move or the last frame's by mean absolute
+difference: a frame's idle motion scores under 0.01, a move missed 0.34 to 0.43.
+
+| The step | The 3D, before | The circle, before | The 3D, after | The circle, after |
+|---|---|---|---|---|
+| From a tween (a glide's) | none that frame, the move a frame later | that frame's | that frame's | that frame's |
+| Before the frame's processing (a finger's) | that frame's | that frame's | that frame's | that frame's |
+
+- The ground was late, not the rings. The map aims the 3D camera as it draws
+  (`BattleMapView._draw_map`, `Map3D.look`), and a camera's transform reaches the renderer at the
+  scene tree's transform flush. A draw asked for from a tween runs in the frame's last flush of
+  deferred calls, after its last transform flush, so the camera of a view a glide had moved reached
+  the renderer a frame late, while its size (the zoom) is sent at once and the compositor's
+  uniforms and every overlay are drawn on time from the same values. Through a glide the ground
+  and the machines trailed the rings, the painting, the packs and the marks by a frame, and moved a
+  frame after they stopped. A finger's move lands before the frame's processing, and the draw
+  `_process` asks for is followed by a transform flush. `Map3D._aim` now hands both cameras to the
+  renderer at once (`force_update_transform`).
+- The second draw: a glide's every step asked for a draw of its own after the one `_process` asks
+  for every frame while the 3D map is up, so every glide drew the whole map twice a frame (the
+  map's `draw` signal counted 2 a frame through a glide, 1 after), as a pan did until 3 December;
+  the dive into a fight did the same through `focus_on`. Both draw once a frame now, the frame
+  after the tween steps (`_redraw`); a cutscene's end still asks for a draw of its own, one frame.
+- By the frame probe (`tools/perf_probe.gd`, given a gliding pose: a cutscene's glide from full
+  zoom out to half of it a few hexes off and home, over and over; 720 × 1280, vsync off, run before,
+  after, before, after; before is this branch with the game's two files as they were):
+
+| Pose | Frame before, ms | Map draw before | Frame after | Map draw after |
+|---|---|---|---|---|
+| Gliding | 20.2, 18.7 | 11.5, 10.6 | 13.9, 12.7 | 6.1, 5.6 |
+| Panning, the control | 17.5, 15.3 | 8.2, 7.2 | 15.7, 15.7 | 7.3, 7.3 |
+
+- The other poses moved within a run's noise. On the Pixel the map's draw pass is about 5 ms of
+  a frame (the frame log, 4 December), so a glide there had paid about that much more a frame than
+  the still map; unread on the phone until Ryan's next battle.
+
+## 5 December: a machine's model built from its sidecar, on the desk
+
+Ryan, 5 December: tapping the Macaque on the map (its readout's turning model) and opening its
+codex took far longer than the Puffin, the Wild Boar or the Honey Badger. A model's build read its
+rig sidecar about a dozen times, once for each reader (the rig, the fit, the pins, the flares, the
+map's beams and launches), each a fresh parse, and the Macaque's sidecar was 2.3 MB (its three
+offhand forms 620 KB of it), two thirds of it indentation. `MechRig.load_sidecar` now parses each
+once and keeps it read-only, and lowforge writes the sidecars compact, every one rewritten so (the
+30 of them 9.5 MB to 3.4 MB, the data unchanged). A probe beside the game (`MechView3D.make` at
+the readout's frame and one frame drawn, the best of three, gl_compatibility at 360 by 640):
+
+| | Macaque | Puffin | Wild Boar | Honey Badger |
+|---|---|---|---|---|
+| A model built, before | 576 ms | 118 ms | 84 ms | 86 ms |
+| After | 140 ms | 103 ms | 74 ms | 74 ms |
+| The sidecar's parse, before | 35 ms | 1 ms | 1 ms | 0.1 ms |
+| The first read after, compact and kept (later reads none) | 26 ms | | | |
+
+The battle builds each machine's portrait as it opens, so the first read lands there, not on a tap.
+Not yet read on the Pixel.

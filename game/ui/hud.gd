@@ -166,6 +166,24 @@ static func fxaa() -> bool:
 	return aa_mode() == "fxaa"
 
 
+## The 2D's smoothing, a debug build's trial (Settings.SMOOTH_2D): "off", every line, box and
+## polygon the screens draw hard-edged as built, or "msaa4", MSAA 4x on the window's 2D, which
+## smooths their edges (the chip marks, text and textures are smooth either way). Read from
+## RIFTGATE_SMOOTH_2D, else the COLOURS page's pick.
+static func smooth_2d() -> String:
+	return Settings.look("RIFTGATE_SMOOTH_2D", "smooth_2d", Settings.SMOOTH_2D)
+
+
+## Put the 2D's smoothing on `vp` as smooth_2d says, the window when none is named (and nothing
+## while there is no window, a headless runner's start).
+static func apply_smooth_2d(vp: Viewport = null) -> void:
+	if vp == null:
+		var tree := Engine.get_main_loop() as SceneTree
+		vp = tree.root if tree != null else null
+	if vp != null:
+		vp.msaa_2d = Viewport.MSAA_4X if smooth_2d() == "msaa4" else Viewport.MSAA_DISABLED
+
+
 ## Device pixels per design pixel a 3D render uses: the window's stretch, so the map and the
 ## machines render at the glass's density and the stretch lands one to one (the fine map,
 ## always: Ryan, 30 October, "set fine map on as the default and remove the option"). From
@@ -273,7 +291,7 @@ static func box(ci: CanvasItem, rect: Rect2, c: float, fill: Color, border: Colo
 ## looks more engage-ey, like crossed swords or a target or something. The info panel should
 ## indicate that icon with the number"; then "The swords need to be centered in their chip. Put the
 ## number in the center of the chip too"; "the number needs to be in the middle of those swords"): a
-## square tile of the engage red (Palette.engage) on a dark rim, the crossed swords cut out of it in
+## square tile of the engage red (Palette.ENGAGE) on a dark rim, the crossed swords cut out of it in
 ## the dark about its middle, and the fight's place in the queue over their crossing, its ink centred
 ## there (DIGIT_CAP), in the ink on a dark outline, `side` across, centred on `at` (or with its left
 ## edge there, `from_left`). Returns the tile's rect. Hot, for the phone.
@@ -286,7 +304,7 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 	var cut_px := side * 0.2
 	var mid := rect.get_center()
 	ci.draw_colored_polygon(cut(rect.grow(2.5), cut_px + 1.5), Color(Palette.BG, 0.95))
-	ci.draw_colored_polygon(cut(rect, cut_px), Palette.engage())
+	ci.draw_colored_polygon(cut(rect, cut_px), Palette.ENGAGE)
 	Glyphs.draw(ci, "engage", mid, side * 0.76, Palette.BG, maxf(2.0, side * 0.09))
 	var font := display_bold()
 	var t := str(n)
@@ -296,6 +314,52 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 	ci.draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(4, int(side * 0.18)), Color(Palette.BG, 0.95))
 	ci.draw_string(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK)
 	return rect
+
+
+## A pack's threat as pips (the long wall brief 7.3; Ryan, 2 December: "The chip should be pips ...
+## something that better represents threat"; 4 December: "Threat chips still have a box around them.
+## No box", then "Use the chevrons for threat pips, but inverted (Vs)"): `n` chevrons pointing down,
+## stacked upward as a rank's are, one a machine the pack is intended for (1 to 4); an elite wears
+## one large chevron of its own with a gem in its notch in place of the four (`elite`; "Elites should
+## have their own like large, slightly different chevron, instead of 4 stacked"). Each is the enemy's
+## violet on an edge of `edge`, so it reads on any ground with nothing under it; `r` a chevron's half
+## width and `corner` the bottom right of the marks, the map's picture and the readout's title alike.
+## Returns the marks' rect; a null `ci` measures it alone.
+const PIP_STEP := 1.05      # a chevron's rise over the one under it, in its half widths
+const ELITE_PIP_K := 1.6    # the elite's chevron's half width against a pack's
+const CHEVRON := [Vector2(-1.0, -0.8), Vector2(0.0, 0.2), Vector2(1.0, -0.8), Vector2(1.0, -0.2), Vector2(0.0, 0.8), Vector2(-1.0, -0.2)]
+const ELITE_CHEVRON := [Vector2(-1.0, -0.85), Vector2(0.0, 0.15), Vector2(1.0, -0.85), Vector2(1.0, -0.15), Vector2(0.0, 0.85), Vector2(-1.0, -0.15)]
+const ELITE_GEM := [Vector2(0.0, -0.98), Vector2(0.3, -0.6), Vector2(0.0, -0.22), Vector2(-0.3, -0.6)]
+
+static func threat_pips(ci: CanvasItem, corner: Vector2, n: int, r: float, edge: Color, elite: bool = false) -> Rect2:
+	var big := r * ELITE_PIP_K
+	var k := clampi(n, 1, 4)
+	var size := Vector2(big, big) * 2.0 if elite else Vector2(r * 2.0, r * (2.0 + PIP_STEP * float(k - 1)))
+	var rect := Rect2(corner - size, size)
+	if ci == null:
+		return rect
+	var marks: Array = []   # [outline, fill] for each mark, its edge laid first so no edge covers a fill
+	if elite:
+		var c := rect.end - Vector2(big, big)
+		marks = [[pip_outline(ELITE_CHEVRON, c, big), Palette.ENEMY], [pip_outline(ELITE_GEM, c, big), Palette.INK]]
+	else:
+		for i in range(k):
+			marks.append([pip_outline(CHEVRON, rect.end - Vector2(r, r * (1.0 + PIP_STEP * float(i))), r), Palette.ENEMY])
+	var e := maxf(1.5, r * 0.3)   # the edge's width
+	for m in marks:
+		for ring in Geometry2D.offset_polygon(m[0], e, Geometry2D.JOIN_MITER):
+			ci.draw_colored_polygon(ring, edge)
+	for m in marks:
+		ci.draw_colored_polygon(m[0], m[1])
+	return rect
+
+
+## A mark's outline about `c` at `s` of its unit shape (CHEVRON, ELITE_CHEVRON, ELITE_GEM).
+static func pip_outline(unit: Array, c: Vector2, s: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in unit:
+		out.append(c + (p as Vector2) * s)
+	return out
 
 
 static func brackets(ci: CanvasItem, rect: Rect2, len_px: float, color: Color, width: float = 1.0) -> void:

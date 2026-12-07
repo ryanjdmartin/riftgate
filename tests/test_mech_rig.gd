@@ -1266,13 +1266,77 @@ func test_a_walker_sets_off_from_where_its_feet_stand() -> void:
 	assert_true(walkers >= 8, "every walker sets off (%d)" % walkers)
 
 
+func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
+	# Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going straight". A gait that
+	# flies between its steps never steps slower than RUN_CADENCE of its cadence at full speed, its stride
+	# shortening with the speed below that, so a move from rest to rest plays no flight slowed to a hop.
+	# Played by its travel alone, it crouched over its first step and sprang from it, and stopping it hung
+	# in the air with its feet up and floated down onto them.
+	var runs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty() or not rig._runs():
+			model.free()
+			continue
+		runs += 1
+		rig.top_speed = 80.0
+		var stride := float(rig.gait["stride"])
+		var least := MechRig.RUN_CADENCE * rig.top_speed
+		var plan: Array = rig._square_plan("main")
+		_drive(rig, 0.0, 1.0)
+		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+		var path := MovePath.build([Vector2.ZERO, Vector2(0.0, -240.0)], rig.top_speed, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)), true, float(rig.move.get("decel", -1.0)))
+		var s_was := 0.0
+		var t := 0.0
+		var was := -1.0   # its stride's count the last frame it moved
+		var slowest := INF
+		var off := 0.0
+		while t < path.duration:
+			t += 1.0 / 60.0
+			var s := float(path.at(t)[3])
+			var v := (s - s_was) * 60.0
+			s_was = s
+			rig.drive(v, 0.0, 0.0, 1.0 / 60.0, path.length() - s)
+			var count := (rig._dist + rig._main_offset) / stride
+			if v > 0.5:
+				if was >= 0.0:
+					slowest = minf(slowest, (count - was) * stride * 60.0)
+				was = count
+				off = maxf(off, absf(rig._blend - minf(1.0, v / least)))
+		assert_true(slowest >= least - 0.01, "%s: it never steps slower than its least cadence (%.1f a second, at least %.1f)" % [id, slowest, least])
+		assert_true(off < 0.02, "%s: its weight is the share of its stride its travel carries (off by %.3f)" % [id, off])
+		var high := 0.0
+		for i in range(plan.size()):
+			high = maxf(high, rig._sole_low(plan[i]["sole"]) - float(rest[i]))
+		assert_true(high < 0.02 * rig._size, "%s: it comes to a stop on its feet (one %.2f up, its size %.0f)" % [id, high, rig._size])
+		# Setting off from a step round on the spot (its gait still down, test_a_run_steps_round_on_the_spot_a_foot_at_a_time),
+		# its weight never falls as it comes up with the travel.
+		_drive(rig, 0.0, 2.0)
+		_drive(rig, 0.0, 0.5, 0.0, 1.2)
+		var held := rig._blend
+		var fell := 0.0
+		s_was = 0.0
+		t = 0.0
+		while t < 0.4:
+			t += 1.0 / 60.0
+			var s := float(path.at(t)[3])
+			rig.drive((s - s_was) * 60.0, 0.0, 0.0, 1.0 / 60.0, path.length() - s)
+			s_was = s
+			fell = maxf(fell, held - rig._blend)
+			held = maxf(held, rig._blend)
+		assert_true(fell < 0.001, "%s: setting off from a step round shortens nothing (fell %.3f)" % [id, fell])
+		model.free()
+	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
+
+
 func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
 	# Ryan, 3 December: "Is there any way to improve the cornering animations? Or the initial rotation
 	# to the movement facing?" Turning on the spot and cornering at pace, a foot down stays where it
 	# stands, carried with the ground, and one its limb cannot keep there steps on to where its walk
 	# has it. The walk had dragged every foot round with the body: a third of the machine's size to
-	# more than its whole size turning on the spot, up to a third of it cornering. The inside feet of a
-	# turn on the spot still take quick steps that skid a little as they land.
+	# more than its whole size turning on the spot, up to a third of it cornering.
 	var walkers := 0
 	for id in MACHINES:
 		var pair := _rig_for(id, 2)
@@ -1292,20 +1356,204 @@ func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
 
 
+func test_a_turn_on_the_spot_steps_at_its_strides_pace_and_stands_where_it_lands() -> void:
+	# Ryan, 5 December, of the Whip Scorpion turning on the spot: "the rear inner legs jump into place". A
+	# foot its limb cannot keep where it stands steps over its swing at the rate its stride goes now, as
+	# its walk's own swings do: a turn on the spot's goes slowly, and the step had gone at full speed's,
+	# the hind feet flicking round in a sixth of a second while its other legs stepped at a third of its
+	# pace. And down where its gait has it, it stands: the step's last share had held it where its gait
+	# has it, which the turn carries round, so it skidded as it landed.
+	var walkers := 0
+	var steps := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		walkers += 1
+		rig.top_speed = 80.0
+		var plan: Array = rig._square_plan("main")
+		var stride := maxf(1.0, float(rig.gait["stride"]))
+		_drive(rig, 0.0, 1.0)
+		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+		var ground := Transform3D()
+		var stepping := {}   # a limb -> the frames it has been stepping
+		var stood := {}   # a limb that stepped -> where it came down on the ground, while it stands
+		var was := {}   # a limb -> where it was on the ground last frame
+		for f in range(150):
+			rig.drive(0.0, 0.0, 1.2, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(Vector3.UP, 1.2 / 60.0), Vector3.ZERO)
+			for i in range(plan.size()):
+				var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+				var mid := ground * rig._sole_mid(plan[i]["sole"])
+				var at := Vector2(mid.x, mid.z)
+				var down := rig._sole_low(plan[i]["sole"]) - float(rest[i]) <= 0.05   # on the floor: a step's last share held it there as it skidded
+				if st.has("step"):
+					if stepping.has(i) and down and was.has(i):
+						assert_true((was[i] as Vector2).distance_to(at) < 0.25, "%s %s: a step never drags its foot along the floor (%.2f in a frame)" % [id, plan[i]["trio"][2], (was[i] as Vector2).distance_to(at)])
+					stepping[i] = int(stepping.get(i, 0)) + 1
+					stood.erase(i)
+				elif stepping.has(i):
+					if st.has("lock"):
+						# Its swing at the rate its stride goes now, held between a squaring's step's least and
+						# most, to the moment it comes down (SQUARE_LAND of it).
+						var swing := clampf(float(plan[i]["swing"]) * stride / maxf(1.0, rig._cycle_rate), MechRig.SQUARE_STEP_MIN, MechRig.SQUARE_STEP_MAX)
+						var frames := MechRig.SQUARE_LAND * swing * 60.0
+						assert_true(float(stepping[i]) >= frames - 1.0, "%s %s: a step on the spot goes at its stride's pace (%d frames, its swing's %.1f)" % [id, plan[i]["trio"][2], stepping[i], frames])
+						stood[i] = at
+						steps += 1
+					stepping.erase(i)
+				elif stood.has(i):
+					if st.has("lock") and not st.has("short"):
+						assert_true((stood[i] as Vector2).distance_to(at) < MechRig.PLANT_MISS * rig._size, "%s %s: down from its step, it stands (moved %.2f)" % [id, plan[i]["trio"][2], (stood[i] as Vector2).distance_to(at)])
+					else:
+						stood.erase(i)
+				was[i] = at
+		model.free()
+	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
+	assert_true(steps >= 8, "and some step on the spot (%d)" % steps)
+
+
+func test_a_run_steps_round_on_the_spot_a_foot_at_a_time() -> void:
+	# Ryan, 5 December, of the Cassowary: "really really weird movements and with the thigh on the inner
+	# leg during pivots, and some strange little hops". A run turning on the spot never runs in place: its
+	# gait stays down, a foot down while the other steps, each step as high as a squaring's at the most, and
+	# down from it, it stands; let go standing, it squares up from where its feet stand. Its lope had played
+	# on the spot at its least cadence, both feet off the floor over half the turn, the body bobbing, and a
+	# foot its limb could not keep stepped as high as the lope lifts it, the thigh flung to its chest.
+	var runs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if _square_feet(rig).is_empty() or not rig._runs():
+			model.free()
+			continue
+		runs += 1
+		rig.top_speed = 80.0
+		var plan: Array = rig._square_plan("main")
+		_drive(rig, 0.0, 1.0)
+		var rest: Array = plan.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+		var home: Array = plan.map(func(p: Dictionary) -> Vector3: return rig._sole_mid(p["sole"]))
+		var ground := Transform3D()
+		var steps := 0
+		var stood := {}   # a limb down from its step -> where it came down on the ground
+		var stepping := {}
+		for f in range(120):
+			rig.drive(0.0, 0.0, 1.2, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(Vector3.UP, 1.2 / 60.0), Vector3.ZERO)
+			assert_true(rig._blend < 0.01, "%s: turning on the spot, its gait never comes in (%.3f)" % [id, rig._blend])
+			var up := 0
+			var held := 0
+			for i in range(plan.size()):
+				var st: Dictionary = rig._plants["limbs"][i]
+				var mid := ground * rig._sole_mid(plan[i]["sole"])
+				var at := Vector2(mid.x, mid.z)
+				var high := rig._sole_low(plan[i]["sole"]) - float(rest[i])
+				if st.has("step"):
+					up += 1
+					stepping[i] = true
+					stood.erase(i)
+					assert_true(high <= MechRig.SQUARE_LIFT * float(plan[i]["rise"]) + 0.05, "%s %s: a step round lifts no higher than a squaring's (%.2f, its walk's rise %.2f)" % [id, plan[i]["trio"][2], high, plan[i]["rise"]])
+				elif st.has("lock"):
+					held += 1
+					if stepping.has(i):
+						stepping.erase(i)
+						stood[i] = at
+						steps += 1
+					elif stood.has(i):
+						assert_true((stood[i] as Vector2).distance_to(at) < MechRig.PLANT_MISS * rig._size, "%s %s: down from its step, it stands (moved %.2f)" % [id, plan[i]["trio"][2], (stood[i] as Vector2).distance_to(at)])
+			assert_true(up <= 1 and held >= plan.size() - 1, "%s: a foot steps round at a time, the rest down (%d stepping, %d down)" % [id, up, held])
+		assert_true(steps >= 3, "%s: it steps round as it turns (%d steps in two seconds)" % [id, steps])
+		_drive(rig, 0.0, 1.5)
+		assert_true(rig._plants.is_empty() and rig._square.is_empty(), "%s: let go standing, it squares up and is done" % id)
+		for i in range(plan.size()):
+			var mid := rig._sole_mid(plan[i]["sole"])
+			assert_true(Vector2(mid.x - home[i].x, mid.z - home[i].z).length() < 0.02 * rig._size and absf(rig._sole_low(plan[i]["sole"]) - float(rest[i])) < 0.02 * rig._size,
+				"%s %s: and stands where it stood at rest (%.2f off)" % [id, plan[i]["trio"][2], Vector2(mid.x - home[i].x, mid.z - home[i].z).length()])
+		model.free()
+	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
+
+
+func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_it() -> void:
+	# A turn on the spot's stride goes so slowly that the sample a foot lands in lasts several frames, and
+	# its walk swept it back along the floor the while (the Funnel-web's by two units a frame), so the
+	# plan reads that sample, and the one it lifts in, over PLANT_REFINE steps: down from the first step
+	# its gait has it on its floor from, and up from the first it has it off it.
+	var refined := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		var plan: Array = rig._square_plan("main")
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		var stride := maxf(1.0, float(rig.gait["stride"]))
+		var n := MechRig.SQUARE_SAMPLES
+		var heights := func(p: Dictionary, at: float) -> float:
+			rig._plan_pose(rig.gait, rig._gait_curves, stride, at)
+			return rig._sole_low(p["sole"]) - float(p["lo"])
+		for p in plan:
+			var touch := MechRig.PLANT_TOUCH * float(p["rise"])
+			var downs: Array = p["downs"]
+			for i in range(n):
+				if downs[i]:
+					assert_true(rig._cycle_down(p, (float(i) + 0.5) / n), "%s %s: down wherever its plan's samples have it down" % [id, p["trio"][2]])
+			for i in (p["land"] as Dictionary).keys():
+				var f := float(p["land"][i])
+				assert_true(heights.call(p, (float(i) + f) / n) <= touch, "%s %s: down where it lands in its sample (%.3f)" % [id, p["trio"][2], f])
+				if f > 1.0 / MechRig.PLANT_REFINE:
+					assert_true(heights.call(p, (float(i) + f - 1.0 / MechRig.PLANT_REFINE) / n) > touch, "%s %s: and up the step before" % [id, p["trio"][2]])
+				assert_true(not rig._cycle_down(p, (float(i) + f - 0.5 / MechRig.PLANT_REFINE) / n) and rig._cycle_down(p, (float(i) + f + 0.5 / MechRig.PLANT_REFINE) / n), "%s %s: down from there" % [id, p["trio"][2]])
+				if f < 1.0:
+					refined += 1
+			for i in (p["lift"] as Dictionary).keys():
+				var f := float(p["lift"][i])
+				if f > 0.0:
+					refined += 1
+				assert_true(heights.call(p, (float(i) + f) / n) <= touch, "%s %s: down until it lifts in its sample (%.3f)" % [id, p["trio"][2], f])
+				if f < 1.0 - 1.0 / MechRig.PLANT_REFINE:
+					assert_true(heights.call(p, (float(i) + f + 1.0 / MechRig.PLANT_REFINE) / n) > touch, "%s %s: and up the step after" % [id, p["trio"][2]])
+		model.free()
+	assert_true(refined >= 4, "and a foot lands or lifts partway through a sample often enough to matter (%d)" % refined)
+
+
+func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
+	# The walkers' rig proposal (Ryan, 5 December: "give the walkers ankle pivots, then unwind a lot of this
+	# walk complexity"; of its rollout, 7 December: "Go ahead"): an upright planted leg's foot keeps its
+	# heading and lies flat by its ankle's turn and tilt, so the planting has no other way to hold one. A
+	# splayed leg's (a spider's) root yaws round to keep its tip, and the last segment past its ankle is no
+	# foot to hold a heading with.
+	var legs := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		for p in rig._square_plan("main"):
+			if int(p["side"]) == 2:
+				legs += 1
+				var lim: Dictionary = (rig.meta[p["trio"][2]] as Dictionary).get("limits", {})
+				assert_true(lim.has("yaw") and lim.has("roll"), "%s %s: an upright walking leg's ankle turns and tilts (%s)" % [id, p["trio"][2], lim])
+		(pair[1] as Node3D).free()
+	assert_true(legs >= 14, "and the upright walkers' legs were read (%d)" % legs)
+
+
 ## A rig that keeps how each limb's end was turned before its root turned it this frame (_square_roll).
 class _Stood extends MechRig:
 	var stood := {}
 
-	func _square_roll(trio: Array, target: Vector3, side: int) -> Vector3:
+	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Array = [], base := 0.0, most := 0.0) -> Vector3:
 		stood[trio[2]] = _in_model(joints[trio[2]]).basis
-		return super(trio, target, side)
+		return super(trio, target, side, near, sole, base, most)
 
 
 func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 	# Ryan, 3 December: "the weird ankle tilt is a little off-putting on the ones with bigger feet". An
 	# upright leg's hip rolls to keep its foot in the plane the leg folds in as the machine turns over
-	# it, and its ankle turns the foot back as its gait turns it, so a foot down stays flat on what it
-	# stands on; it had tipped onto its edge by as much as the hip rolled, twelve degrees. And a limb's
+	# it, and its turning ankle holds the foot to its heading and flat on what it stands on; it had tipped
+	# onto its edge by as much as the hip rolled, twelve degrees. And a limb's
 	# root turn changes no faster than SQUARE_SWAY: where its foot passes the axis it turns about, the
 	# turn its reading asks jumps from one end of its range to the other, and had thrown the knee across
 	# in a frame (the Cassowary's, lifting as it corners).
@@ -1342,6 +1590,13 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 					var rise := float(p["rise"])
 					if int(p["side"]) == 2 and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
 						var up_was := (rig.stood[en] as Basis).orthonormalized().y
+						# Its turning ankle holds a foot down to its heading, turned about the floor's up: flat as its gait
+						# has it, so turned, or it steps: a foot its ankle can hold no further lifts the frame after it
+						# reaches its limit. Lifting, the turn gives way in the ankle's own degrees, as far as they go.
+						if not st.has("lock") or st.has("step") or st.has("short"):
+							continue
+						var q := rig.body.transform.basis.get_rotation_quaternion()
+						up_was = q.inverse() * (Quaternion(Vector3.UP, float(st.get("yaw", 0.0))) * (q * up_was))
 						var up_now := rig._in_model(rig.joints[en]).basis.orthonormalized().y
 						tipped[en] = maxf(float(tipped.get(en, 0.0)), rad_to_deg(up_was.angle_to(up_now)))
 			for en in tipped.keys():
@@ -1350,6 +1605,49 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 				assert_true(float(swung[en]) <= MechRig.SQUARE_SWAY / 60.0 + 0.001, "%s %s, %s: its root turn swings, never thrown (%.1f degrees in a frame)" % [id, en, turn[0], swung[en]])
 		model.free()
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
+
+
+func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_own_roll() -> void:
+	# Ryan, 5 December: "weird unnatural looking things with their ankles and knees". An upright leg's
+	# hip rolls to keep its foot in the plane its leg folds in as the machine turns over it, and its ankle
+	# rolls the foot back flat by as much, so the roll its walk has of its own (the Nemesis's swagger) and
+	# the turn's together never pass its turning ankle's own tilt (_ankle_tilt), beyond where
+	# its walk alone has it: the turn's alone held to it, the Nemesis's hip had rolled 16 degrees in its
+	# corners and its ankle bent 19 across.
+	var rolled := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		var plan: Array = rig._square_plan("main")
+		if _square_feet(rig).is_empty():
+			model.free()
+			continue
+		rig.top_speed = 80.0
+		var own := 0.0   # the most its walk rolls a hip of its own
+		for turn in [["spot", 0.0, 1.2], ["corner", 80.0, 80.0 / (1.5 * float(rig.gait["stride"]))], ["tight", 80.0, 1.6], ["slow", 40.0, 2.0]]:
+			_drive(rig, 0.0, 1.0)
+			if turn[0] != "spot":
+				_drive(rig, float(turn[1]), 1.0)
+			for k in range(150):
+				rig.drive(float(turn[1]), 0.0, float(turn[2]), 1.0 / 60.0)
+				for i in range(plan.size()):
+					var p: Dictionary = plan[i]
+					var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+					if int(p["side"]) != 2 or not st.has("turn"):
+						continue
+					var jn = p["trio"][0]
+					var whole := ((rig._act_rot.get(jn, Vector3.ZERO) as Vector3) + (rig._gait_rot.get(jn, Vector3.ZERO) as Vector3) + (rig._form_rot.get(jn, Vector3.ZERO) as Vector3)).z
+					var base := whole - (st["turn"] as Vector3).z
+					own = maxf(own, absf(base))
+					# The turn swings to where it goes (SQUARE_SWAY), so it is past its most by no more than the
+					# walk's own roll moved in a frame.
+					assert_true(absf(whole) <= maxf(rig._ankle_tilt(p["trio"][2]), absf(base)) + 1.0,
+						"%s %s, %s: its hip rolls %.1f degrees with its walk's own %.1f, past its most" % [id, jn, turn[0], whole, base])
+		if own > 1.0:
+			rolled += 1
+		model.free()
+	assert_true(rolled >= 1, "a walk that rolls its hips of its own turns: the Nemesis's swagger (%d)" % rolled)
 
 
 func test_a_walker_plants_its_feet_and_only_the_nemesis_rolls() -> void:
@@ -1687,14 +1985,15 @@ func test_a_takeoff_plays_from_standing_over_its_travel_and_gives_way_to_the_gai
 	# Ryan, 3 December, of the Macaque's dash: "Make it step into the dash?" A takeoff is a stride of the
 	# whole machine played once over the first of its travel from standing, keyed to the travel itself (a
 	# foot it plants stays planted however the map gathers speed), in place of all the gait does, and it
-	# gives way to the gait over its last stretch (MechRig.TAKEOFF_FADE).
+	# gives way to the gait over its last stretch (MechRig.TAKEOFF_FADE), toward the gait's hold of 30.
 	var pair := _rig_for("nemesis", 2)
 	var rig: MechRig = pair[0]
 	rig.use_gait(_strided_gait("hip_l", true, false))
+	var handing := func(at: float, own: float) -> float: return lerpf(own, 30.0, smoothstep(MechRig.TAKEOFF_FADE, 1.0, at))
 	_drive(rig, 10.0, 1.0)   # ten units of its twenty
-	assert_true(absf(_gait_x(rig, "hip_l") + 40.0) < 1.5, "halfway through its travel it is the takeoff's own pose, whatever the gait's blend (%f)" % _gait_x(rig, "hip_l"))
+	assert_true(absf(_gait_x(rig, "hip_l") - handing.call(0.5, -40.0)) < 1.5, "halfway through its travel it is the takeoff's own pose as it hands over, whatever the gait's blend (%f)" % _gait_x(rig, "hip_l"))
 	_drive(rig, 2.0, 1.0)   # slower: two more units, and it goes by the travel, not the time
-	assert_true(absf(_gait_x(rig, "hip_l") + 26.0) < 2.0, "at twelve units it is where the stride is at twelve (%f)" % _gait_x(rig, "hip_l"))
+	assert_true(absf(_gait_x(rig, "hip_l") - handing.call(0.6, -26.0)) < 2.0, "at twelve units it is where the stride is at twelve (%f)" % _gait_x(rig, "hip_l"))
 	_drive(rig, 10.0, 1.0)
 	assert_true(rig._off < 0.0 and absf(_gait_x(rig, "hip_l") - 30.0) < 0.5, "through it, the gait holds (%f)" % _gait_x(rig, "hip_l"))
 	# Slowing to a crawl and on again is no new start; standing still and off again is.
@@ -1975,7 +2274,7 @@ func test_a_machine_is_drawn_as_big_as_its_class() -> void:
 		assert_true(Map3D.fit_for(size) > last_fit and float(MechView3D.SIZE_FILL[size]) > last_fill, "%s is drawn bigger than the class below it" % size)
 		last_fit = Map3D.fit_for(size)
 		last_fill = float(MechView3D.SIZE_FILL[size])
-	assert_true(is_equal_approx(Map3D.fit_for("no such class"), Map3D.fit_for("heavy")), "an unknown class is drawn as a heavy, the old width")
+	assert_true(is_equal_approx(Map3D.fit_for("no such class"), Map3D.fit_for("heavy")), "an unknown class is drawn as a heavy")
 	for id in db.chassis.keys():
 		assert_true(ContentDB.SIZES.has(str(db.chassis[id].get("size", ""))), "%s has a class by mass" % id)
 	var extent := Vector2(80.0, 96.0)

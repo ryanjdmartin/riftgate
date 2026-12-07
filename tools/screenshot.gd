@@ -80,14 +80,14 @@ func _apply_pose() -> void:
 	var s: SkirmishScreen = _node
 	match _pose:
 		"codex":
-			s._on_foe_double_tapped(s._foe_view_for(s.sk.front[0]))
+			s._on_foe_held(s._foe_view_for(s.sk.front[0]))
 		"mechcodex":
-			s._on_mech_double_tapped(0)
+			s._on_mech_held(0)
 		"termtip":
 			# A term's tip (30 October): the first machine's codex, then the first term its passive
 			# names opened as a tap on it opens it, once the plate has laid out (RIFTGATE_TEAM
 			# chooses the machine).
-			s._on_mech_double_tapped(0)
+			s._on_mech_held(0)
 			_later(2, func() -> void:
 				var r: EntryReadout = s._codex._passives
 				if not r._hits.is_empty():
@@ -144,8 +144,54 @@ func _apply_pose() -> void:
 			s._on_drag_started(0)
 			s._on_drag_moved(s._reboot_btn.get_global_rect().get_center())
 		"dieview":
-			# A die's double-tap (23 November): the whole die at its live numbers, the one showing marked.
+			# A die's hold (23 November, a double-tap until 5 December): the whole die at its live numbers, the one showing marked.
 			s._open_die_view(0)
+		"powers":
+			# The commander's powers used (3 December; RIFTGATE_POWERS picks them, lock_in,feint for
+			# a die locked in and the ranks traded): the first on the first die, the second on the
+			# second, each slot dark with its rounds left; one aimed at a Sprite on the first it may
+			# land on, a Decoy turning it on its first Frame, one over the whole field on any Sprite.
+			for k in range(s.sk.powers.size()):
+				var i := k if k < s.sk.mechs.size() else 0
+				var foes: Array = []
+				for foe in s.sk.field_foes():
+					if s.sk.power_aims_foe(k, foe):
+						foes.append(foe)
+				if not foes.is_empty():
+					var frames: Array = s.sk.lure_frames(k, foes[0])
+					s.use_power(k, int(frames[0]) if Commander.target_of(s.sk.powers[k]) == "lure" else -1, foes[0])
+				elif s.sk.power_aims(k, i):
+					var asks := s.sk.power_choices(k, i)
+					s.use_power(k, i, asks[0] if not asks.is_empty() else null)
+				elif s.sk.can_use_power(k):
+					s.use_power(k, -1)
+		"poweraim":
+			# A power in hand over the second die (3 December): its slot lit, the dice it may land on
+			# bracketed, the aim locked on the die under the finger.
+			s._on_power_drag_started(0)
+			s._on_power_drag_moved(s._dice[1].get_global_rect().get_center())
+		"powerpick":
+			# A power that asks, let go on the first die (RIFTGATE_POWERS=direct_order): its chooser
+			# of the die's components open over the tray.
+			s._on_power_drag_started(0)
+			s._on_power_drag_ended(s._dice[0].get_global_rect().get_center())
+		"powerfoe", "powerwait":
+			# A power aimed at a Sprite in hand over the first it may land on (RIFTGATE_POWERS=paint_target
+			# or decoy): the Sprites it may land on lit, the aim locked on the one under the finger; or
+			# ("powerwait", RIFTGATE_POWERS=decoy) let go there, the aim pinned on it and the Frames the
+			# Decoy may turn it on lit, waiting on a tap.
+			s._on_power_drag_started(0)
+			var lit := s._power_foes()
+			if not lit.is_empty():
+				var fv := s._foe_view_for(lit[0])
+				var at := fv.get_global_transform() * fv.drawing_rect().get_center()
+				if _pose == "powerwait":
+					s._on_power_drag_ended(at)
+				else:
+					s._on_power_drag_moved(at)
+		"powerread":
+			# A tap on the first power's slot: its readout over the row.
+			s._on_power_tapped(0)
 		"aim", "aimfree":
 			# A die in hand (22 November): the die stays in its tray, the crosshair on the first
 			# foe ("aim", locked, the die reading what it deals there) or in the open sky
@@ -375,7 +421,7 @@ func _apply_pose() -> void:
 				ms.unit.shield = mini(ms.unit.shield, 10)
 			s._end_turn_now()
 		"rounds", "logfull":
-			# A few rounds of events; logfull then opens the log full screen.
+			# A few rounds of events; logfull then opens the whole log, as LOG does.
 			for k in range(3):
 				s._use_die(0, s.sk.front[0])
 				s._end_turn_now()
@@ -402,7 +448,7 @@ func _apply_pose() -> void:
 ## (two machines ordered onto two packs: the numbered fights and ENGAGE 1 OF 2), draft (a
 ## route drawn by hand, about halfway through the move), carry (a
 ## carrier's route drawn to a stop where its rider cannot land: NO ROOM), hold (a
-## pack's readout; boss and ground the others'), bossformation (the boss's formation, its double-tap), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
+## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
 ## ended), attack (a fight set up beside a pack), caught (a hunter's forced fight), engage
 ## (the handover into a fight), bosscontact (the boss's reveal).
 func _apply_battle_pose() -> void:
@@ -420,9 +466,9 @@ func _apply_battle_pose() -> void:
 				if not dests.is_empty():
 					s._on_hex_tapped(dests[0])
 		"hold":
-			s._on_unit_held(b.field.packs()[0])
+			s._read_unit(b.field.packs()[0])
 		"boss":
-			s._on_unit_held(b.boss)
+			s._read_unit(b.boss)
 		"ground":
 			# Nothing in hand, a tap on the first open water (else ruins): what the ground is.
 			var pick := Vector2i(-9999, -9999)
@@ -631,17 +677,17 @@ func _apply_battle_pose() -> void:
 			s._map.zoom_at(s._map.size * 0.5, 2.4)
 			s._map.scroll_to_unit(b.mechs()[0] if _pose == "zoom" else b.mechs()[b.mechs().size() - 1])
 		"codex":
-			s._on_hex_double_tapped(b.mechs()[0].pos)
+			s._on_hex_held(b.mechs()[0].pos)
 		"formation":
-			# A pack's formation, its double-tap (23 November).
-			s._on_hex_double_tapped(b.field.packs()[0].pos)
+			# A pack's formation, its hold (23 November).
+			s._on_hex_held(b.field.packs()[0].pos)
 		"bossformation":
-			# The boss's formation, its double-tap as a pack's (1 December): its fight's grid.
-			s._on_hex_double_tapped(b.boss.pos)
+			# The boss's formation, its hold as a pack's (1 December): its fight's grid.
+			s._on_hex_held(b.boss.pos)
 		"foecodex":
-			# A foe's codex over its pack's formation, a double-tap on it there.
+			# A foe's codex over its pack's formation, a tap on it there.
 			var pk: Unit = b.field.packs()[0]
-			s._on_hex_double_tapped(pk.pos)
+			s._on_hex_held(pk.pos)
 			for cell in FormationBox.cells_of(pk):
 				if not str(cell).is_empty():
 					s._on_formation_foe(str(cell))
@@ -719,6 +765,29 @@ func _apply_battle_pose() -> void:
 			var fsq: Unit = b.field.packs()[0]
 			s._map.scroll_to_unit(fsq)
 			s._on_hex_tapped(fsq.pos)
+		"wallpack":
+			# A pack set beside the wall, striking it from where it stands: its pips over its
+			# picture and the warning over them (4 December); the map looks at it.
+			var wsq: Unit = b.field.packs()[0]
+			for hh in b.field.apron_hexes().keys():
+				if b.field.can_stand(wsq, hh) and BattleMap.is_land_terrain(b.field.map.terrain_of(hh)):
+					wsq.pos = hh
+					break
+			s._refresh()
+			s._map.scroll_to_unit(wsq)
+		"bosstap":
+			# The boss tapped with nothing in hand: its readout, and no hex marked as its target
+			# (Ryan, 4 December: "Tapping the boss shows an attack hex").
+			s._on_hex_tapped(b.boss.pos)
+			s._map.scroll_to_unit(b.boss)
+		"cachetap":
+			# The first cache nothing stands on, tapped with nothing in hand: its readout, its chest
+			# in the hex at the readout's right (4 December: "The hex preview in the info panel can
+			# be much bigger").
+			for c in b.field.caches:
+				if b.field.unit_at(c["pos"]) == null:
+					s._on_hex_tapped(c["pos"])
+					break
 		"onprops":
 			# The first machine set down on the nearest hex with props (ruins, city, rough):
 			# the props there hide under it.

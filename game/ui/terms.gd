@@ -2,20 +2,25 @@ class_name Terms
 extends RefCounted
 
 ## The terms the keywords list defines (its reach, keywords, rules on a component, statuses and
-## the keywords a foe's move carries: PauseMenu.GLOSSARY), each with its icon and its colour: the one table the die's marks, the
-## chips and shown text read, so a term looks the same wherever it shows (Ryan, 30 October:
-## "standardize the keyword colours ... We don't need a unique colour for each keyword,
-## obviously. Just groups that kind of make sense. Neutral white or grey or whatever is also
-## available ... Stay away from HUD colour obviously"). A group is one of Palette's meanings,
-## never the HUD colour, which is decoration:
-##   heat   heat's red-orange: fire, heat and what hits harder
-##   guard  the shield's blue: what protects or holds (a shield, armour, a ward, a stun, a lure)
-##   enemy  the enemy's violet: what only a foe does
-##   harm   the red-red: harm to a unit (Exposed, a destroyed component)
-##   hull   the hull's colour: a price paid in hull
-##   plain  ink: a shape, a reach or a rule
-## Ids are the vocabulary's (content/vocabulary.json); a test ties the table to it, so a term
-## added or renamed there fails the build until it has its row here. A glyph "" draws none.
+## the keywords a foe's move carries: PauseMenu.GLOSSARY), each with its icon and its colour: the one
+## table the die's marks, the chips and shown text read, so a term looks the same wherever it shows
+## (Ryan, 30 October: "standardize the keyword colours ... We don't need a unique colour for each
+## keyword, obviously. Just groups that kind of make sense. Neutral white or grey or whatever is also
+## available ... Stay away from HUD colour obviously"). A term's group is the role its chip wears
+## (Ryan, 4 December: "I think die marks and readouts should follow the same colours, yes"), never
+## the HUD colour, which is decoration:
+##   buff     a buff, and what lays one
+##   debuff   a debuff, and what lays one (a keyword, a Sprite's rider)
+##   ability  a unit's own rule: an Ability chip's status, a Sprite's own way of fighting (Drain)
+##   intent   a Sprite's move: its words (All, Countdown) and what moves it (Lure, Disrupt)
+##   heat     heat's orange: the overheat (Ryan, 5 December: "Debuffs to ff2000 heat ff6000")
+##   shield   the shield's blue: a price paid in shield
+##   hull     the hull's colour: a price paid in hull
+##   plain    ink: a shape, a reach, a rule, a keyword that lays nothing (Chain, Dispel, Cleanse)
+## A status's group is its kind (Effects.status_kind) and a keyword's the kind of the status it lays
+## (Face.KEYWORD_STATUS), which a test holds. Ids are the vocabulary's (content/vocabulary.json); a
+## test ties the table to it, so a term added or renamed there fails the build until it has its row
+## here. A glyph "" draws none.
 const TABLE := {
 	# Damage: the three ways it lands (the standard's rule 39), listed and never matched in a line.
 	"damage_hit": ["", "plain"], "damage_suffer": ["", "plain"], "damage_lose": ["", "plain"],
@@ -25,66 +30,70 @@ const TABLE := {
 	"cleave": ["cleave", "plain"], "penetrate": ["penetrate", "plain"],
 	"every_foe": ["aim_every_foe", "plain"], "every_ally": ["aim_every_ally", "plain"], "every_other_ally": ["aim_every_other_ally", "plain"],
 	"rapid": ["rapid", "plain"], "instant": ["instant", "plain"],
-	"ablate": ["ablate", "heat"], "shock": ["shock", "heat"], "chain": ["chain", "heat"],
-	"brittle": ["brittle", "heat"], "sap": ["sap", "guard"],
-	"aftershock": ["aftershock", "heat"],   # the Giant Sloth's lights' rider (30 November): a hit bringing another, with Brittle's group, what makes hits land harder
-	"volatile_gas": ["gas", "plain"],   # the Cottonmouth's Canister's (27 November): its own cloud, in ink, since what it becomes is any group's
-	"cryo": ["cryo", "guard"], "lure": ["lure", "guard"], "disrupt": ["disrupt", "guard"],
-	"suppress": ["suppress", "guard"],
-	"invert": ["invert", "guard"],   # the White Rhino's (27 November): its field, a magnet's mark, with Lure's and Suppress's group: where the blows go
-	"dispel": ["dispel", "guard"], "cleanse": ["cleanse", "guard"],
-	"expose": ["expose", "harm"],
-	"jam": ["blank", "enemy"], "corrupt": ["corrupt", "enemy"],
-	"destroy": ["crack", "enemy"],   # the rider that destroys the entry showing (15 November): the destroyed component's own mark
+	"ablate": ["ablate", "debuff"], "shock": ["shock", "debuff"], "chain": ["chain", "plain"],
+	"brittle": ["brittle", "debuff"], "sap": ["sap", "debuff"],
+	"aftershock": ["aftershock", "debuff"],   # the Giant Sloth's lights' rider (30 November): a hit bringing another
+	"volatile_gas": ["gas", "debuff"],   # the Cottonmouth's Canister's (27 November): its own cloud
+	"cryo": ["cryo", "debuff"], "lure": ["lure", "intent"], "disrupt": ["disrupt", "intent"],
+	"suppress": ["suppress", "debuff"],
+	"invert": ["invert", "debuff"],   # the White Rhino's (27 November): its field, a magnet's mark: where the blows go
+	"dispel": ["dispel", "plain"], "cleanse": ["cleanse", "plain"],
+	"expose": ["exposed", "debuff"],
+	"jam": ["blank", "debuff"], "corrupt": ["corrupt", "debuff"],
 	# Rules on a component.
 	"targets": ["", "plain"], "strikes": ["", "plain"],
 	"gated": ["", "plain"], "fixed": ["", "plain"],
 	"cooldown": ["cooldown", "plain"],
-	"volatile": ["hull", "hull"], "shield_cost": ["shield", "guard"],
+	"volatile": ["hull", "hull"], "shield_cost": ["shield", "shield"],
 	"ignores_armour": ["", "plain"],
 	"team_rerolls": ["reroll", "plain"],
 	# Statuses.
-	"ablating": ["ablate", "heat"], "scorched": ["scorch", "heat"], "primed": ["primed", "heat"],
-	"overcharged": ["overcharge", "heat"], "enraged": ["overcharge", "heat"], "golden": ["overcharge", "heat"], "shocked": ["shocked", "heat"],
-	"rage": ["rapid", "heat"],   # the Nemesis's Rage (23 November): its Knuckles Instant, the fists' mark, in heat's group
-	"charged": ["shocked", "heat"], "supercooled": ["cryo", "guard"],
-	"brittled": ["brittle", "heat"], "aftershocked": ["aftershock", "heat"], "vitriol": ["vitriol", "heat"], "gassed": ["gas", "plain"], "spun_up": ["spin", "heat"], "ricochet": ["ricochet", "heat"],
-	"caustic_coating": ["caustic", "heat"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder, with Empowered's group; its own mark, a drop
-	"parry": ["spin", "heat"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, in Spun Up's family
-	"max_overdrive": ["overdrive", "heat"],   # the Puffin's Afterburner (7 December): Ablate's flame driven, its own mark beside Primed's, in heat's group with the Ablate it lays
-	"buckler_up": ["kite", "guard"],
-	"knell": ["skull", "enemy"], "omen": ["eye", "enemy"],   # the dooms a Sprite lays on a Frame (29 November)
-	"approach": ["lock", "enemy"],   # the Pilgrim's walk, its knife locked behind it (29 November)   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry, a shield's mark beside Barrier and Ward
-	"aile_boost": ["rapid", "plain"], "aile_blitz": ["rapid", "plain"], "aile_assault": ["rapid", "plain"],   # the Aile Booster's dash, the Rapid piece's own mark
-	"burrowed": ["seal", "guard"], "drill_out": ["spin", "plain"],   # the Mole's (16 November): its armoured form under, the shell's mark and family; its drill out of its bore
-	"inverted_polarity": ["invert", "guard"],   # the White Rhino's field (27 November): the magnet, with Lure's group, since it turns where the blows go
-	"rhino_drone": ["drone", "guard"],   # the White Rhino's Enforcer (27 November): its drone from above, in control's group with the Suppress it brings
-	"sonic_needle": ["needle", "heat"],   # the Echidna's (20 November): a spike ringing in its foe, with Shocked's group, a conductor of Chain that hits harder later; its own mark, so it never reads as Shocked by hue alone
-	"applied_momentum": ["spin", "heat"],
-	"frozen_momentum": ["hardened", "guard"],   # the Glacial Mole's drill (24 November): its own mark, cold's family, never Applied Momentum's by hue alone
-	"heated_momentum": ["scorch", "heat"],      # the Magma Mole's drill: its own mark, heat's family
-	"frozen": ["seal", "guard"],                # what keeps the Cryo through a cash: the shell's mark, never Cryo's own   # the Mole's momentum laid in a foe: the drill's turn, with what hits harder later (its Conserved Momentum a store, a bar under the heat as every store is)
-	"mine": ["mine", "heat"],
-	"essence": ["essence", "heat"], "essence_flare": ["essence_flare", "heat"],   # the Ammit's count and its Tap's buff (12 and 15 November), with Empowered's group: what hits harder
-	"braced": ["shield", "guard"], "barrier": ["barrier", "guard"], "ward": ["ward", "guard"], "hardened": ["hardened", "guard"],
-	"phased": ["phased", "guard"], "phasing": ["phased", "guard"], "guarded": ["lock", "guard"], "sealed": ["seal", "guard"], "ore_plate": ["hopper", "guard"], "changed_over": ["carriage_a", "plain"],
-	"suppressed": ["suppress", "guard"], "webbed": ["web", "guard"],
-	"numbed": ["numbed", "guard"], "paradox": ["paradox", "guard"], "cryoed": ["cryo", "guard"],
-	"exposure": ["exposed", "harm"], "pinned": ["pin_brittle", "heat"], "sapped": ["sap", "guard"], "juggernaut": ["juggernaut", "heat"], "seared": ["pin_ablate", "heat"], "destroyed_component": ["crack", "harm"],
-	"corrupted": ["corrupt", "enemy"], "jammed": ["blank", "enemy"],
-	"risen": ["star", "enemy"], "regenerating": ["regenerating", "guard"], "swallowed": ["swallowed", "enemy"],
-	"appropriated": ["taken", "enemy"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
-	"aloft": ["aloft", "guard"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November), with what keeps a blow off
-	"ability": ["", "plain"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
-	"overheated": ["heat", "heat"], "broken": ["shieldbreak", "guard"], "rebooting": ["shield_vent", "plain"],   # the reboot's three states (13 November), read off the gauges: no status of the engine's table
+	"ablating": ["ablate", "debuff"], "scorched": ["scorch", "debuff"], "primed": ["primed", "buff"],
+	"overcharged": ["overcharge", "buff"], "enraged": ["overcharge", "buff"], "golden": ["overcharge", "ability"], "shocked": ["shocked", "debuff"],
+	"rage": ["rapid", "ability"],   # the Nemesis's Rage (23 November): its Knuckles Instant, the fists' mark
+	"charged": ["charged", "buff"], "supercooled": ["supercooled", "buff"],
+	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "spun_up": ["spin", "buff"], "ricochet": ["ricochet", "buff"],
+	"caustic_coating": ["caustic", "buff"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder; its own mark, a drop
+	"parry": ["parry", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, a shield turning a blow
+	"max_overdrive": ["overdrive", "buff"],   # the Puffin's Afterburner (7 December): every stack Ablate on the next weapon's target at once, a round driven by Ablate's flame
+	"buckler_up": ["buckler", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
+	"knell": ["knell", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
+	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)
+	"aile_boost": ["rapid", "buff"], "aile_blitz": ["rapid", "buff"], "aile_assault": ["rapid", "buff"],   # the Aile Booster's dash, the Rapid piece's own mark
+	"burrowed": ["seal", "ability"], "drill_out": ["spin", "ability"],   # the Mole's (16 November): its armoured form under, the shell's mark; its drill out of its bore
+	"inverted_polarity": ["invert", "debuff"],   # the White Rhino's field (27 November): the magnet, since it turns where the blows go
+	"rhino_drone": ["drone", "debuff"],   # the White Rhino's Enforcer (27 November): its drone from above, with the Suppress it brings
+	"sonic_needle": ["needle", "debuff"],   # the Echidna's (20 November): a spike ringing in its foe, a conductor of Chain that hits harder later; its own mark, so it never reads as Shocked
+	"applied_momentum": ["spin", "debuff"],   # the Mole's momentum laid in a foe: the drill's turn (its Conserved Momentum a store, a bar under the heat as every store is)
+	"frozen_momentum": ["hardened", "debuff"],   # the Glacial Mole's drill (24 November): its own mark, never Applied Momentum's
+	"heated_momentum": ["scorch", "debuff"],      # the Magma Mole's drill: its own mark
+	"frozen": ["seal", "debuff"],                # what keeps the Cryo through a cash: the shell's mark, never Cryo's own
+	"mine": ["mine", "debuff"],
+	"essence": ["essence", "ability"], "essence_flare": ["essence_flare", "buff"],   # the Ammit's count and its Tap's buff (12 and 15 November)
+	"braced": ["shield", "buff"], "barrier": ["barrier", "buff"], "ward": ["ward", "buff"], "hardened": ["hardened", "buff"],
+	"phased": ["phased", "buff"], "phasing": ["phased", "buff"], "guarded": ["lock", "ability"], "sealed": ["seal", "ability"], "ore_plate": ["hopper", "ability"], "changed_over": ["carriage_a", "ability"],
+	"suppressed": ["suppress", "debuff"], "webbed": ["web", "debuff"],
+	"numbed": ["numbed", "buff"], "paradox": ["paradox", "debuff"], "cryoed": ["cryo", "debuff"],
+	"exposure": ["exposed", "debuff"], "pinned": ["pin_brittle", "debuff"], "sapped": ["sap", "debuff"], "juggernaut": ["juggernaut", "ability"], "seared": ["pin_ablate", "debuff"],
+	"corrupted": ["corrupt", "debuff"], "jammed": ["blank", "debuff"],
+	"risen": ["rises", "buff"], "regenerating": ["regenerating", "buff"], "swallowed": ["swallowed", "debuff"],
+	"coolant": ["coolant", "buff"],   # the commander's Cold Front (4 December): Heat lost a stack a turn, heat's mark going down
+	"appropriated": ["taken", "ability"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
+	"aloft": ["aloft", "buff"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November)
+	"ability": ["", "ability"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
+	"overheated": ["heat", "heat"], "broken": ["shieldbreak", "debuff"], "rebooting": ["shield_vent", "plain"],   # the reboot's three states (13 November), read off the gauges: no status of the engine's table; Broken a debuff, as its chip says
 	# A foe's moves: the keywords they carry, the list's last heading. A foe-side word without a row
 	# here (its aim, its menace, the seal) is the engine's and stays out of the list.
-	"scorch": ["scorch", "heat"], "golden_rage": ["overcharge", "heat"], "swallow": ["swallowed", "enemy"],
-	"self_destruct": ["blast", "enemy"], "all": ["all", "enemy"], "every_sprite": ["aim_every_foe", "enemy"], "countdown": ["warning", "enemy"],
-	"last_act": ["skull", "enemy"], "parts": ["parts", "enemy"],
-	"drain": ["heart", "enemy"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
-	"timid": ["shield", "enemy"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
+	"scorch": ["scorch", "debuff"], "golden_rage": ["overcharge", "ability"], "swallow": ["swallowed", "debuff"],
+	"self_destruct": ["blast", "intent"], "all": ["all", "intent"], "every_sprite": ["aim_every_foe", "intent"], "countdown": ["warning", "intent"],
+	"last_act": ["last_gasp", "ability"], "parts": ["parts", "ability"],
+	"drain": ["drain", "ability"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
+	"timid": ["shield", "ability"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
 }
+
+## The keywords that shape a hit rather than do something to a foe (an area, Rapid, Instant): the
+## die keeps them on its rail, never in a debuff's gear (DieFaceView.inside_effect).
+const SHAPES := ["cleave", "penetrate", "rapid", "instant"]
 
 ## A die entry's own mark, by the engine's prefix on its status id, and the term it reads as.
 const ENTRY_MARKS := {"corrupted": "corrupted", "disabled": "jammed"}
@@ -136,17 +145,25 @@ static func group(id: String) -> String:
 ## A group's colour, read live, so a debug build's COLOURS page moves it (ColourTuner).
 static func group_colour(g: String) -> Color:
 	match g:
+		"buff":
+			return Palette.ROLE_BUFF
+		"debuff":
+			return Palette.ROLE_DEBUFF
+		"ability":
+			return Palette.ROLE_ABILITY
+		"intent":
+			return Palette.ROLE_INTENT
 		"heat":
 			return Palette.HEAT
-		"guard":
+		"shield":
 			return Palette.SHIELD
-		"enemy":
-			return Palette.ENEMY
-		"harm":
-			return Palette.LOSS
 		"hull":
 			return Palette.HULL
 	return Palette.INK
+
+
+## The groups a term may sit in (group_colour's).
+const GROUPS := ["buff", "debuff", "ability", "intent", "heat", "shield", "hull", "plain"]
 
 
 static func colour(id: String) -> Color:
