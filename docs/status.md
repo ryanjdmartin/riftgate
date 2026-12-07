@@ -43,8 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
   naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
   next check is due 19 December; date this line again after each.
-- Tests: 1788 tests, 437,544 checks, green on 4.8-beta4 (7 December, the bot's commander powers).
-  Read the checks' count, never
+- Tests: 1788 tests, 437,594 checks, green on 4.8-beta4 (7 December, the bot's commander powers merged with
+  main). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -135,7 +135,10 @@ play line in the to-do's Ryan list.
   settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
   plate under its feet, its lines running to its targets (`ChipLayer`), and the rows fit every glass
-  from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top; the bible's rows row); a status chip is a
+  from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top, the gaps round the console
+  giving way first, a foe's drawing keeping its size but on a dense 16:9 glass, a size down there on his word of 7 December; the
+  bible's rows row; the console padded and clear of the front rank, the Ammit brought down to the
+  Nemesis's height, 6 December); a status chip is a
   square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
   stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
@@ -236,9 +239,10 @@ play line in the to-do's Ryan list.
   (`Policy.effect_cost`) and reads a purge ahead of a blow; a brace, a summon, a revival, a
   swallow, a purge and a merge it still counts as nothing. It prices each commander's power in the
   same terms (`Policy.power_worth`) and uses one worth half a reroll a round of its cooldown;
-  `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The small models apart from content are
-  `tools/budget_model.py`, `basics_model.py` and `tide_model.py`; `tools/behaviour_trace.gd` with
-  `tools/trace_compare.py` proves a refactor changes no fight.
+  `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The
+  small models apart from content are `tools/budget_model.py`, `basics_model.py` and
+  `tide_model.py`; `tools/behaviour_trace.gd` with `tools/trace_compare.py` proves a refactor
+  changes no fight.
 - **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
   says how to work his screenshots). The frame is the CPU's, about 17.2 ms against 60 Hz's 16.7,
   the map's draw pass 5 of it: the map holds 56 to 60 fps cool and 49 to 54 warm, and the phone
@@ -311,7 +315,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.746 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.748 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
