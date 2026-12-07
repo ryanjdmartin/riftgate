@@ -2061,7 +2061,7 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 	var score := 0.0
 	if f.reaches_all and f.on_machines() and not f.passes_heat:
 		# A spend reaching every ally (the Swallowtail's team shield, its Phased): each one's
-		# worth, wherever the die was dropped. The heat pump's split is read whole (pump_score).
+		# worth, wherever the die was dropped. The Heatsink's split is read whole (pump_score).
 		var plain := f.duplicate_face()
 		plain.reaches_all = false
 		plain.keywords.erase(Face.Keyword.RAPID)   # its action again counted once, below, not once a machine
@@ -2087,7 +2087,7 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 			elif not f.spends.is_empty() or not f.holds_all.is_empty():
 				score = hold_score(sk, ms, f)   # a buff that spends a count and holds the round (the Quintessence Tap)
 			elif f.passes_heat and f.reaches_all:
-				score = pump_score(sk, ms, f)   # the heat pump: the Puffin's heat split over every other Frame, a buff for each
+				score = pump_score(sk, ms, f)   # the Heatsink's split: the Puffin's heat over every other Frame, a buff for each
 			elif f.passes_heat:
 				score = dump_score(sk, ms, who, f)   # the Puffin's dump: its heat onto the ally, a buff for it
 			else:
@@ -2156,7 +2156,7 @@ func dump_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState, f
 	return passed_worth(sk, ms, who, f, passed) + vent_score(sk, ms, passed)
 
 
-## The heat pump's dump (the Overdrive Injector over every other Frame, 7 December): its heat split
+## The Heatsink's split (the Overdrive Injector over every other Frame, 7 December): its heat split
 ## evenly over every other Frame, rounded down, each share up to what takes that Frame to the dump's
 ## share of its maximum (Skirmish.heat_room), the rest staying. Worth what each share does on its
 ## Frame (passed_worth) and a vent of all it moves off its own gauge.

@@ -2995,7 +2995,7 @@ func _take_effect(use: Use) -> void:
 				# 12 November: "Consume up to 5 souls, granting 1 Empowered per soul"): as many as it
 				# holds, up to its most, taken as it is spent, a stack granted a one.
 				var grants := f.buff_stacks
-				var pumped := {}   # the heat pump's: each Frame's stacks, by the heat it took (_pass_heat_all)
+				var pumped := {}   # the Heatsink's split: each Frame's stacks, by the heat it took (_pass_heat_all)
 				if not f.spends.is_empty():
 					grants = Effects.spend_stacks(ms.unit, f.spends, f.spends_up_to)
 					var spent_name := str(Effects.status_name(f.spends))
@@ -7591,7 +7591,7 @@ func _pass_heat(ms: MechState, who: MechState, f: Face) -> int:
 	return passed / maxi(1, f.heat_per_stack)
 
 
-## The heat pump's dump (the Overdrive Injector over every other Frame; Ryan, 5 December: "fully dump
+## The Heatsink's split (the Overdrive Injector over every other Frame; Ryan, 5 December: "fully dump
 ## the Puffin to all other allies evenly", 7 December: "An 18 heat Puffin gives each ally 6 heat and 3
 ## empowered"): its machine's heat split evenly over every other Frame the use reaches, rounded down,
 ## each share up to what takes that Frame to its share of its own maximum (heat_room); what no share
@@ -7807,7 +7807,7 @@ func _burn_stacks(ms: MechState, over: int) -> void:
 
 
 ## The hull `over` points past a machine's maximum burn as its turn ends: overheat_scale a point,
-## at the share a rule leaves of it (Effects.burn_share: the heat pump's half; Ryan, 7 December:
+## at the share a rule leaves of it (Effects.burn_share: the Heatsink's half; Ryan, 7 December:
 ## "Overheat is burn half rounded down, break shield, yes"), rounded down. The burn's, the
 ## forecast's and the bot's one reading.
 static func burn_for(ms: MechState, over: int) -> int:

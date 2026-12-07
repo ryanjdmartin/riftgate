@@ -1112,7 +1112,7 @@ static func pass_line(heat: int, carried: int, every := false) -> Dictionary:
 
 
 ## What its machine's pull takes off an ally this equipment is spent on (the Puffin's, 19 November):
-## up to its number, or all of it (Effects.PULL_ALL: the heat pump's, 7 December).
+## up to its number, or all of it (Effects.PULL_ALL: the Puffin's Heatsink, 5 December).
 static func pull_line(most: int) -> Dictionary:
 	var said := Templates.say("hold.pull_all") if most >= Effects.PULL_ALL else Templates.say("hold.pull", {"n": most})
 	return marked(text_line("effect", said, "rule"), [mark("heat", Palette.HEAT, false)])

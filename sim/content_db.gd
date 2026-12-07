@@ -1963,7 +1963,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# A buff that passes its machine's heat for its stacks (the Puffin's dump, 19 November): a status
 	# the engine knows, the heat a stack stands for, how far it fills the ally (5 December: a share of
 	# the ally's maximum), and allies alone to pass it to (Ryan, 11 November: "just allies"): one, or
-	# every other Frame at once (the heat pump, 7 December), so it says no stacks of its own; it
+	# every other Frame at once (the Puffin's Heatsink, 7 December), so it says no stacks of its own; it
 	# consumes nothing else.
 	if fd.has("passes_heat") or fd.has("heat_per_stack") or fd.has("pass_to_pct"):
 		if kind != "buff" or not bool(fd.get("passes_heat", false)) or not Effects.STATUS.has(str(fd.get("status", ""))):
@@ -2437,10 +2437,10 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		if effect == "add_power" and (trig != "static" or int(eff.get("value", 0)) < 1):
 			errs.append("%s: add_power is static: value, what a weapon's own number gains, 1 or more" % where)
 		# The Puffin's pull (19 November): the most of an ally's heat a piece of equipment spent on it
-		# takes onto this machine, a whole number, 1 or more, or all of it (the heat pump, 7 December).
+		# takes onto this machine, a whole number, 1 or more, or all of it (the Puffin's Heatsink, 5 December).
 		if effect == "pull_heat" and (trig != "on_buff_granted" or (int(eff.get("value", 0)) < 1 and not bool(eff.get("all", false))) or (eff.has("value") and bool(eff.get("all", false)))):
 			errs.append("%s: pull_heat is on_buff_granted's: value, the most of the ally's heat it takes, 1 or more, or all true for the whole of it, never both" % where)
-		# The share of the overheat's burn a machine takes (the heat pump's, 7 December: "Overheat is
+		# The share of the overheat's burn a machine takes (the Puffin's Heatsink, 7 December: "Overheat is
 		# burn half rounded down"), in percent, 1 to 99.
 		if effect == "burn_share" and (trig != "static" or int(eff.get("value", 0)) < 1 or int(eff.get("value", 0)) > 99):
 			errs.append("%s: burn_share is static: value, the share of its burn the machine takes, in percent, 1 to 99" % where)

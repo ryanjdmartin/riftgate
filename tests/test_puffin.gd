@@ -7,7 +7,7 @@ extends TestCase
 ## the target has 75% heat (rounded down)", 60 since the 7th), on synthetic passives and entries:
 ## the pull equipment spent on an ally fires, taking up to its number of the ally's heat onto the
 ## spender, or all of it; the dump that fills an ally to its share of its maximum for a stack of its
-## status for every step passed, the rest staying; the heat pump's even split over every other
+## status for every step passed, the rest staying; the Heatsink's even split over every other
 ## Frame; the burn's share; Maximum Overdrive's Ablate on the next weapon's target; the bot's reads.
 
 const L := Face.Reach.DIRECT
@@ -49,7 +49,7 @@ func _dump() -> Face:
 	return Face.from_dict({"kind": "buff", "status": "overcharged", "targets": "ally", "passes_heat": true, "heat_per_stack": 2, "pass_to_pct": 60})
 
 
-## The heat pump's shape: the spender's heat split evenly over every other Frame, each share held to
+## The Heatsink's split, its shape: the spender's heat split evenly over every other Frame, each share held to
 ## 60% of that Frame's maximum, Empowered 1 for every 2 a Frame takes.
 func _pump() -> Face:
 	return Face.from_dict({"kind": "buff", "status": "overcharged", "targets": "every_other_ally", "passes_heat": true, "heat_per_stack": 2, "pass_to_pct": 60})
@@ -207,7 +207,7 @@ func test_the_validator_holds_the_dump_and_the_pull_to_their_shapes() -> void:
 		return db.validate().filter(func(e: String) -> bool: return e.contains("test_dump"))
 	assert_eq(said.call(), [], "the dump's shape is sound")
 	db.components["test_dump"]["face"]["targets"] = "every_other_ally"
-	assert_eq(said.call(), [], "the heat pump's shape is sound too")
+	assert_eq(said.call(), [], "the Heatsink's split is sound too")
 	db.components["test_dump"]["face"]["targets"] = "self_ally"
 	assert_true((said.call() as Array).any(func(e: String) -> bool: return e.contains("lands on one ally or on every other Frame")), "on allies only")
 	db.components["test_dump"]["face"] = face.duplicate()

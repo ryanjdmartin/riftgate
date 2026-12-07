@@ -78,7 +78,7 @@ const SUPPORTED_EFFECTS := {
 	"on_round_kill": ["stack_status"],   # the end of a round in which an attack of this machine's own killed, once however many fell (the Ammit's flare, Ryan, 16 November)
 	"on_foe_killed": ["stack_status", "add_shield"],   # every kill in this machine's fight, whoever made it, once for each foe (the Ammit's Essence, 12 November; the Buzzard's carrion, 18 November)
 }
-## A pull with no most (pull_heat's `all`: the Puffin's heat pump, Ryan, 7 December: "Puffin grabs
+## A pull with no most (pull_heat's `all`: the Puffin's Heatsink, Ryan, 5 December: "Puffin grabs
 ## ALL of an ally's heat"): more than any gauge holds, so the pull takes the whole of it.
 const PULL_ALL := 1 << 20
 
@@ -3010,7 +3010,7 @@ static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary
 				# The Puffin's pull (Ryan, 11 November: "Using an equipment on an ally moves some of its
 				# heat to the Puffin"; 5 December, "it moves 6 instead"): the most of the ally's heat it
 				# takes onto itself, for the caller to move; the whole of it where the effect says all
-				# (the heat pump, 7 December).
+				# (the Puffin's Heatsink, 5 December).
 				if bool(eff.get("all", false)):
 					out["pull"] = PULL_ALL
 				elif int(out["pull"]) < PULL_ALL:
