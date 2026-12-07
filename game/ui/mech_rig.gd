@@ -3138,7 +3138,6 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 		var least := RUN_CADENCE * maxf(1.0, top_speed)
 		target = minf(1.0, cycle / least) if speed < was else maxf(_blend, minf(1.0, cycle / least))
 		cycle = maxf(cycle, least)
-	cycle = maxf(cycle, _paths_pace(speed, turn) if moving else 0.0)
 	_stride_k = target if run else 1.0
 	_cycle_rate = cycle
 	var rate := MOVE_BLEND_IN if target > 0.0 else MOVE_BLEND_OUT
@@ -3155,8 +3154,8 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# The stride counts the travel itself, never the smoothed speed: that trailed the body, so a
 	# foot down was dragged along as it pulled away and shoved on as it stopped.
 	_dist += (maxf(0.0, speed) + pivot) * delta
-	if run or bool(move.get("paths", false)):
-		_main_offset += (cycle - maxf(0.0, speed) - pivot) * delta   # a run's stride kept at its least cadence, a foot on its own path at its pace, ahead of the travel
+	if run:
+		_main_offset += (cycle - maxf(0.0, speed) - pivot) * delta   # a run's stride kept at its least cadence, ahead of its travel
 	# Its last strides planned (Ryan, 6 December, of the Nemesis and the Cassowary: "over or undershooting
 	# the steps and having to correct their stance"): over its last STOP_PLAN strides of travel its stride
 	# goes at the rate that brings it to a phase it stops at (_square_stops), the one nearest where its own
@@ -3849,21 +3848,6 @@ func _unsquaring(delta: float) -> void:
 		_unsquare_t = -1.0
 
 
-## The pace of the fastest foot over the ground, for a machine whose feet keep their own paths (move.paths):
-## the travel and the turn about the body's middle at the middle of each foot's cycle (the plan's `mid`), so
-## its stride goes at that foot's rate and no foot steps further than a stride (_on_path), the slower feet
-## shorter. A turn on the spot steps at its farthest foot's pace, and a turn as it walks never asks the outer
-## feet past their reach. Nothing for the rest: their stride goes at the travel and PIVOT_STEP's step round.
-func _paths_pace(speed: float, turn: float) -> float:
-	if not bool(move.get("paths", false)):
-		return 0.0
-	var most := 0.0
-	for p in _square_plan("main"):
-		var n: Vector3 = p["mid"]
-		most = maxf(most, Vector2(turn * n.z, -maxf(0.0, speed) - turn * n.x).length())
-	return most
-
-
 ## Where a foot's gait has its sole `at`, along its own path over the ground (a sidecar's `move.paths`: a
 ## trial on the Polar Bear, on Ryan's word of 7 December). A gait sweeps every foot fore and aft by the
 ## same stride, the body's own travel, while the ground under each foot goes the travel and the turn about
@@ -3871,14 +3855,18 @@ func _paths_pace(speed: float, turn: float) -> float:
 ## never travelled and slid back from it (Ryan: "they go full extension and then have to slide back to get
 ## back in place, because they're on tangents to the pivot"). Its gait's share of a stride ahead of the middle
 ## of its cycle (the plan's `mid`), along how far the ground under that middle goes a stride instead: the
-## gait itself going straight, shorter inside a corner and longer out, and on the spot forward on one side
-## and back on the other, round the turn.
+## gait itself going straight, shorter inside a corner, and on the spot forward on one side and back on the
+## other, round the turn; never longer than a stride, at the stride's own pace (paced by its fastest foot, every
+## leg stepped half as fast again in a corner: "both outer and inner legs take quick steps that look super
+## awkward and jittery", Ryan, of Version 421; "there shouldn't be any cadence changes when turning": its
+## legs reach further instead).
 func _on_path(p: Dictionary, at: Vector3, speed: float, turn: float, inv: Transform3D, stride: float) -> Vector3:
 	if not bool(move.get("paths", false)) or _cycle_rate < 1e-3:
 		return at
 	var n: Vector3 = p["mid"]
 	var l := inv * at
 	var go := Vector3(turn * n.z, 0.0, -maxf(0.0, speed) - turn * n.x) * (stride / _cycle_rate)   # how far the ground under its middle goes a stride, against the body
+	go = go.limit_length(stride)   # never past a stride: its whole stride on quicker steps was jittery (Ryan, of Version 421)
 	return body.transform * (l + (n.z - l.z) / stride * (go - Vector3(0.0, 0.0, -stride)))
 
 

@@ -174,18 +174,21 @@ and not on the pivot like the bipeds"; built on his "Go ahead in that order" (th
 quadrupeds and the spiders after his read, then the Macaque's pivot on turning ankles). A gait sweeps
 every foot by the body's own stride; on a walker whose sidecar sets `move.paths` (the forge's
 `move(paths=True)`), each foot is swept instead along how far the ground under the middle of its cycle
-goes (the travel and the turn about the body's middle): shorter inside a corner, longer outside, and on
-the spot forward on one side and back on the other, a tank's turn, with a sideways share for a long body.
-Its stride goes at the pace of its fastest foot, so no foot steps further than a stride. Claude's lean:
-off for bipeds, whose feet sit close to the pivot.
+goes (the travel and the turn about the body's middle), never past a stride: shorter inside a corner,
+and on the spot forward on one side and back on the other, a tank's turn, with a sideways share for a
+long body. The cadence never changes as it turns (Ryan, of Version 421, where it went at the fastest
+foot's pace: "both outer and inner legs take quick steps that look super awkward and jittery"; "change
+the geometry if you have to, there shouldn't be any cadence changes when turning"). So the bear's knees
+fold further forward at rest, its thigh and shin longer to the same hip and foot (a foot reached about
+12 units fore and aft, near straight; about 21 now), its knees straighten to 55°, and its ankles turn
+±45°, tilt ±30° and pitch to −55° (Claude's leans); its death folds its legs less to match. Claude's
+lean: off for bipeds, whose feet sit close to the pivot.
 
-Measured on the bear, a foot's most gap from where it stands while down, in its size (straight, a
-corner, a tight turn, a slow tight turn, on the spot): 0.00, 0.01–0.02, 0.01–0.03, 0.01–0.15 and
-0.02–0.12, against 0, 0.08–0.16, and up to 0.19 on the spot before. A held foot slides less a frame in
-the corners and the turns as it walks (0.0004–0.0013 of its size against 0.0008–0.0016) and a little
-more on the spot (0.0015 against 0.0010); at its quicker cadence the slow tight turn
-steps more (48 forced steps in three seconds against 19), and a front foot held into a corner twists
-up to 2° in its last frame before it steps (its ankle at its yaw limit), so judge both running.
+Measured on the bear against Version 420 (feet lifted a foot a second, and those forced off where the
+leg could not hold them, over four seconds; a corner at pace, a tight one, on the spot): 1.62 (12
+forced), 2.38 (30) and 1.38 (19), against 1.62 (23), 1.75 (24) and 1.38 (20). A held foot slides 0.0007
+to 0.0011 of its size a frame (0.0010 to 0.0016 before) and turns on the floor not at all. A tight turn
+still forces more steps: the inner feet are swept under the body, past where the leg's roll reaches.
 
 ## 5. A model before the game
 

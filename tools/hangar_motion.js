@@ -1733,9 +1733,8 @@ class Rig {
       target = speed < was ? Math.min(1, cycle / least) : Math.max(this.blend, Math.min(1, cycle / least));
       cycle = Math.max(cycle, least);
     }
-    cycle = Math.max(cycle, this.moving ? this.pathsPace(speed, turn) : 0);
     this.strideK = run ? target : 1;
-    this.cycleRate = cycle;   // MechRig._cycle_rate: the rate its stride goes at, the travel and a step round on the spot, or its fastest foot's pace
+    this.cycleRate = cycle;   // MechRig._cycle_rate: the rate its stride goes at, the travel and a step round on the spot
     const showing = this.blend > 0;   // some of the gait in as the frame begins (a run's comes down to a stop with its speed, to nothing as it stops)
     // MechRig.drive: a walker sets off with its cycle where its feet are nearest where they stand (squareStarts), so it steps off from
     // them rather than out from under them (as it sets off: a run's weight comes up with its speed, and down with it to a stop)
@@ -1746,7 +1745,7 @@ class Rig {
     // dragged along as it pulled away and shoved on as it stopped
     const strideMain = Math.max(1, this.gait.stride || 40), wasAt = (this.dist + (this.mainOffset || 0)) / strideMain;   // where its stride is, counted on from its start
     this.dist += (Math.max(0, speed) + pivot) * delta;
-    if (run || this.move.paths) this.mainOffset = (this.mainOffset || 0) + (cycle - Math.max(0, speed) - pivot) * delta;   // a run's stride kept at its least cadence, a foot on its own path at its pace, ahead of the travel
+    if (run) this.mainOffset = (this.mainOffset || 0) + (cycle - Math.max(0, speed) - pivot) * delta;   // a run's stride kept at its least cadence, ahead of its travel
     // MechRig.drive: its last strides planned (Ryan, 6 December: "over or undershooting the steps and having to correct their stance"): over
     // its last STOP_PLAN strides of travel its stride goes at the rate that brings it to a phase it stops at (squareStops), the one nearest
     // where its own would, as its travel runs out, so it stops on its feet rather than stepping them square after; never a run's (of the
@@ -1802,8 +1801,6 @@ class Rig {
   plantsFeet() { return !this.takeoff && !this.landing; }
   // MechRig._feet_turn: whether it stands on two feet on turning ankles (ankleTurns), which step round on the spot a foot at a time; a
   // walker on four or six walks its gait in place (stepping round one at a time, a foot waiting its turn let the turn run past its ankle)
-  // The pace of the fastest foot over the ground, for feet on their own paths (the rig's _paths_pace).
-  pathsPace(speed, turn) { return this.move.paths ? Math.max(0, ...this.squarePlan("main").map(p => Math.hypot(turn * p.mid.z, -Math.max(0, speed) - turn * p.mid.x))) : 0; }
   feetTurn() { const plan = this.squarePlan("main"); return this.plantsFeet() && !this.dead && plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2])); }
   // MechRig._runs: whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (squarePlan) and names no gait to
   // start in, which would carry it up to its speed
@@ -2246,6 +2243,8 @@ class Rig {
     if (!this.move.paths || this.cycleRate < 1e-3) return at.clone();
     const n = p.mid, l = at.clone().applyMatrix4(inv), k = stride / this.cycleRate;
     const go = v3(turn * n.z * k, 0, (-Math.max(0, speed) - turn * n.x) * k), f = (n.z - l.z) / stride;
+    const far = Math.hypot(go.x, go.z);
+    if (far > stride) { go.x *= stride / far; go.z *= stride / far; }   // never past a stride (the rig's limit_length)
     return new window.THREE.Vector3(l.x + f * go.x, l.y, l.z + f * (go.z + stride)).applyMatrix4(this.body.matrix);
   }
   planting(speed, aim, turn, delta) {

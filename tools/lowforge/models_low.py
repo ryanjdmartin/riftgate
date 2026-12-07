@@ -1263,7 +1263,11 @@ def polar_bear(b):
             # eighteenth notes: every knee folding forward, the stubby legs kept), so it folds
             # forward as the fores do; it stood a hair behind and folded back. The legs' shape
             # is unchanged to the eye (the knee 0.8 forward).
-            knee = (s * 44.0, yh + (4.0 if yh > 0 else -3.2), 18.0)
+            # The knees folded further forward, the thigh and shin longer to the same hip and foot
+            # (Ryan, 7 December, of the feet on their own paths: "change the geometry if you have
+            # to, there shouldn't be any cadence changes when turning"): standing near straight, a
+            # foot reached a dozen units fore and aft, and an outer foot in a corner needs twenty.
+            knee = (s * 44.0, yh + (12.0 if yh > 0 else 5.0), 18.0)
             ankle = (s * 42.0, yh + (6.0 if yh > 0 else -6.0), 6.0)
             b.prism("x", hip[0], hip[1], hip[2], 6.5, 8.0, "steel.dark", 6, "hip_pin")
             legs[leg] = (hip, knee, ankle)
@@ -1271,9 +1275,9 @@ def polar_bear(b):
             with b.joint("hip_%s" % leg, hip, limits=(-60.0, 60.0) if fore else (-60.0, 75.0)):   # a hind thigh folding forward swings further (the seventeenth notes)
                 _beam(b, hip, knee, _sq(13.0, 14.0), _sq(11.0, 12.0), "steel.plate", "thigh")
                 b.prism("x", knee[0], knee[1], knee[2], 6.0, 13.0, "steel.dark", 6, "knee")
-                with b.joint("knee_%s" % leg, knee, limits=(-115.0, 30.0)):
+                with b.joint("knee_%s" % leg, knee, limits=(-115.0, 55.0)):   # straightens a long stride out of its bent rest (about 60 degrees)
                     _beam(b, knee, ankle, _sq(10.0, 11.0), _sq(10.0, 10.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-40.0, 115.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-55.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean, widened as its feet took their own paths (a hind foot held through a corner met ±30 and ±20)
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] - 10.0, ankle[1] + 10.0, 0.0, 6.0, "steel.dark", "foot")
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] + (10.0 if yh > 0 else -13.0), ankle[1] + (13.0 if yh > 0 else -10.0), 0.0, 4.0, "steel.stripe", "toe_plate")
     # The rear ports: a hollow cut right through the shell (b.cut: a boolean on the bands),
@@ -1613,10 +1617,10 @@ def polar_bear(b):
     # settles, then have them flicker out").
     DIE = 1.6
     dying = {
-        "hip_fl": [(DIE, 48.0)], "knee_fl": [(DIE, -108.0)], "ankle_fl": [(DIE, 68.0)],
-        "hip_fr": [(DIE, 46.0)], "knee_fr": [(DIE, -96.0)], "ankle_fr": [(DIE, 66.0)],
-        "hip_hl": [(DIE, 34.0)], "knee_hl": [(DIE, -98.0)], "ankle_hl": [(DIE, 72.0)],
-        "hip_hr": [(DIE, 32.0)], "knee_hr": [(DIE, -86.0)], "ankle_hr": [(DIE, 70.0)],
+        "hip_fl": [(DIE, 30.0)], "knee_fl": [(DIE, -60.0)], "ankle_fl": [(DIE, 30.0)],   # its knees bent further at rest (7 December): folded less, so no foot folds into its hip
+        "hip_fr": [(DIE, 28.0)], "knee_fr": [(DIE, -48.0)], "ankle_fr": [(DIE, 28.0)],
+        "hip_hl": [(DIE, 34.0)], "knee_hl": [(DIE, -70.0)], "ankle_hl": [(DIE, 40.0)],
+        "hip_hr": [(DIE, 32.0)], "knee_hr": [(DIE, -58.0)], "ankle_hr": [(DIE, 38.0)],
     }
     heats = []
     for k, (heat, vent) in enumerate(vents):
