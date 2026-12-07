@@ -7696,6 +7696,7 @@ def ammit(b):
     # floor, so the elbow jumped up to clear them and dropped again.
     D, dying, body = _ammit_death(legs, arms)
     b.death(D, dying, body=body, ease="smooth", plant=[("ankle_l", 0.0, D), ("ankle_r", 0.0, D)])
+    b.stand = 0.9   # fitted by its height it stood over every other machine on its hex, the Nemesis included (Ryan, 6 December: "ammit's height is a bit of an anomaly though and could be brought down, leaving nemesis/macaque as the tallest")
 
 ammit.maker = "arsenal"
 

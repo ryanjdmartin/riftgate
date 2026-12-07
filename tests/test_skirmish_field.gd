@@ -125,8 +125,9 @@ func test_the_controls_at_the_bottom_stand_the_machines_under_the_foes() -> void
 ## places for the controls, the back rank's stacks stand under the ground's top, the front rank's under
 ## the back rank's plates, every row under them keeps its gap (a gap that gives way its floor), the
 ## bottom row stays on the glass and a sprite pixel lands on whole device pixels. The 1080 phone (Ryan's,
-## 1488 tall inside its bands) keeps two rows of chips and the large plate; the 16:9 floor one row and
-## the plate at its own size; a dense 16:9 glass draws its foes a size down rather than run off the glass.
+## 1488 tall inside its bands) keeps two rows of chips and the large plate; the 16:9 floor one row (and
+## in the middle the plate at its own size); a dense 16:9 glass draws its foes a size down rather than
+## run off the glass.
 func test_the_rows_fit_every_glass() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for controls in Settings.SKIRMISH_CONTROLS:
@@ -153,11 +154,12 @@ func test_the_rows_fit_every_glass() -> void:
 		assert_eq([s.foe_rows, s.foe_plate], [2, 1.2], "the 1080 phone: two rows and the large plate (%s)" % controls)
 		var drawn := s.slot_size.y - UnitView.stack_above(2, 0.0) - UnitView.stack_below(1.2)
 		assert_true(absf(drawn - 128.0) < 0.01, "its foes at two device pixels a sprite pixel (%s)" % controls)
-		# The 16:9 floor: the gaps that give way give theirs first, then a foe its second row and its
-		# large plate; a dense glass draws its foes a size down.
+		# The 16:9 floor: the gaps that give way give theirs first, then a foe its second row and, with
+		# the console in the middle, its large plate; a dense glass draws its foes a size down.
 		s.H = 1280.0
 		s._lay_rows(1.5)
-		assert_eq([s.foe_rows, s.foe_plate], [1, 1.0], "the 16:9 floor: one row, the plate at its own size (%s)" % controls)
+		var floor_form: Array = [1, 1.0] if controls == "middle" else [1, 1.2]
+		assert_eq([s.foe_rows, s.foe_plate], floor_form, "the 16:9 floor: one row, in the middle the plate at its own size (%s)" % controls)
 		drawn = s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
 		assert_true(absf(drawn - 128.0) < 0.01, "its foes at two device pixels a sprite pixel (%s)" % controls)
 		s._lay_rows(2.0)

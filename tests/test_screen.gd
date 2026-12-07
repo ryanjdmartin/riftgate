@@ -2325,15 +2325,17 @@ func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_betw
 		assert_eq(eye_r.end.x, s.W - 12.0, "%s: the eye at the right" % controls)
 		assert_eq(s._bg.glass.back(), eye_r, "%s: the eye on a pane of glass of its own" % controls)
 		assert_true(s._eye.get_index() > s._chips.get_index() and s._chips.get_index() > s._aim.get_index() and s._aim.get_index() > s._arrows.get_index(), "%s: over the intent lines and the foes' chips, which draw over the aim" % controls)
-		assert_eq(eye_r.end.y + SkirmishScreen.EYE_OVER_MECHS, s.MECH_Y, "%s: just over the machines' row" % controls)
-		var over: float = s._bg.glass[0].end.y if controls == "middle" else s.FRONT_Y + s.slot_size.y
-		assert_true(eye_r.position.y >= over, "%s: under %s" % [controls, "the console" if controls == "middle" else "a second row of the foes' chips"])
+		assert_eq(eye_r.end.y + SkirmishScreen.EYE_OVER_MECHS, s.MECH_Y + SkirmishScreen.MECH_TOP_CLEAR, "%s: just over the tallest machine's gauges" % controls)
+		var over: float = (s._bg.glass[0].end.y + SkirmishScreen.EYE_UNDER_CONSOLE) if controls == "middle" else (s.FRONT_Y + s.slot_size.y + SkirmishScreen.EYE_UNDER_PLATES)
+		assert_true(eye_r.position.y >= over - 0.01, "%s: under %s" % [controls, "the console" if controls == "middle" else "the foes' intent plates, clear of them"])
 		if controls == "middle":
 			var glass: Rect2 = s._bg.glass[0]
 			assert_eq(s._bg.glass.size(), 2, "%s: the console's pane and the eye's" % controls)
 			assert_true(glass.encloses(left) and glass.encloses(right) and glass.encloses(reroll), "%s: the row on the console's glass" % controls)
 			assert_true(glass.end.y >= s.DIE_Y + SkirmishScreen.DIE_SIZE, "%s: one pane running on under the dice, no floor in the gap (\"keep the mask in the gap between\"; \"that faint divider line between dice and buttons can go\")" % controls)
 			assert_true(glass.end.y <= s.MECH_Y and s._foes_ground().end.y <= s.ROW_Y, "%s: between the foes' ground and the machines" % controls)
+			assert_true(glass.position.y >= s.FRONT_Y + s.slot_size.y + float(SkirmishScreen.FIELD_OVER_CONSOLE[1]) - 0.01, "%s: clear of the front rank (\"a minimum distance between the front rank and the commander buttons so they don't touch\")" % controls)
+			assert_true(left.position.y - glass.position.y >= float(SkirmishScreen.CONSOLE_PAD_TOP[1]) - 0.01 and glass.end.y - (s.DIE_Y + SkirmishScreen.DIE_SIZE) >= float(SkirmishScreen.CONSOLE_PAD_FOOT[1]) - 0.01, "%s: the glass padded over the row and under the dice" % controls)
 		else:
 			assert_eq(s._bg.glass.size(), 1, "%s: the eye's pane alone" % controls)
 		var log_r: Rect2 = s._log_btn.get_rect()
