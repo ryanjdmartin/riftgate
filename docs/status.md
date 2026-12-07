@@ -43,8 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
   naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
   next check is due 19 December; date this line again after each.
-- Tests: 1788 tests, 437,594 checks, green on 4.8-beta4 (7 December, the bot's commander powers merged with
-  main). Read the checks' count, never
+- Tests: 1789 tests, 437,618 checks, green on 4.8-beta4 (7 December, the bot's commander
+  powers merged with main). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -213,9 +213,10 @@ play line in the to-do's Ryan list.
   `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
   the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
   floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
-  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), the
-  Polar Bear crouches through a turn (a sidecar's `move.sink`), and the Macaque's landing is
-  spaced by its time; two engine fixes for the feet turning on the floor and the Nemesis's
+  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), and the
+  Macaque's landing is spaced by its time. Since 7 December every upright walker stands on
+  turning ankles (`docs/walker_rig_proposal.md` section 4: the spiders kept on pitch alone, the
+  old patches and the Polar Bear's crouch retired); two engine fixes for the feet turning on the floor and the Nemesis's
   straight knee in its corners wait on his go (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
