@@ -134,12 +134,14 @@ play line in the to-do's Ryan list.
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
   settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
-  plate under its feet, its lines running to its targets (`ChipLayer`), and the rows fit every glass
-  from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top, the gaps round the console
-  giving way first, a foe's drawing keeping its size but on a dense 16:9 glass, a size down there on his word of 7 December; the
-  bible's rows row; the console padded and clear of the front rank, the Ammit brought down to the
-  Nemesis's height, 6 December); a status chip is a
-  square tile with its number at its corner; a die is spent by dragging a crosshair from it
+  plate under its feet, its lines running to its targets (`ChipLayer`). The rows fit every glass
+  from 16:9 up (`_lay_rows`, the bible's rows row): the foes take their stacks' room from the top,
+  and on a short glass the gaps round the console give way first, then a foe's second row of chips
+  and its plate's size; a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
+  2560), a size down there on his word (7 December). The console's glass is padded and stands clear
+  of the front rank, the floor under it keeps the eye's room, and the Ammit was brought down to the
+  Nemesis's height so the eye may float into the band no machine reaches (6 December, his notes on
+  the merge's layout). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
   stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
@@ -316,7 +318,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.748 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.749 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
