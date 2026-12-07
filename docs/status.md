@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1789 tests, 437,618 checks, green on 4.8-beta4 (7 December, the bot's commander
-  powers merged with main). Read the checks' count, never
+- Tests: 1796 tests, 437,804 checks, green on 4.8-beta4 (7 December, main with the Puffin's
+  rework and its two directions). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
