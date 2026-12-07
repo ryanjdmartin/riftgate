@@ -166,6 +166,27 @@ in its size a second, the old rig against now: the Baboon 0.12–1.48 against 0.
 0.08–0.28; a held foot turns on the floor 0 in most and 37° a second at the most. A foot in the air
 turns 3 to 11° a frame at the most, its whole turn in the body.
 
+## 4a. Each foot on its own path (a trial on the Polar Bear, 7 December)
+
+Ryan, of Version 420: "the inner legs need to take shorter steps, since right now they go full
+extension and then have to slide back to get back in place, because they're on tangents to the pivot
+and not on the pivot like the bipeds"; built on his "Go ahead in that order" (the bear first, then the
+quadrupeds and the spiders after his read, then the Macaque's pivot on turning ankles). A gait sweeps
+every foot by the body's own stride; on a walker whose sidecar sets `move.paths` (the forge's
+`move(paths=True)`), each foot is swept instead along how far the ground under the middle of its cycle
+goes (the travel and the turn about the body's middle): shorter inside a corner, longer outside, and on
+the spot forward on one side and back on the other, a tank's turn, with a sideways share for a long body.
+Its stride goes at the pace of its fastest foot, so no foot steps further than a stride. Claude's lean:
+off for bipeds, whose feet sit close to the pivot.
+
+Measured on the bear, a foot's most gap from where it stands while down, in its size (straight, a
+corner, a tight turn, a slow tight turn, on the spot): 0.00, 0.01–0.02, 0.01–0.03, 0.01–0.15 and
+0.02–0.12, against 0, 0.08–0.16, and up to 0.19 on the spot before. A held foot slides less a frame in
+the corners and the turns as it walks (0.0004–0.0013 of its size against 0.0008–0.0016) and a little
+more on the spot (0.0015 against 0.0010); at its quicker cadence the slow tight turn
+steps more (48 forced steps in three seconds against 19), and a front foot held into a corner twists
+up to 2° in its last frame before it steps (its ankle at its yaw limit), so judge both running.
+
 ## 5. A model before the game
 
 As the shield's rule was (`tools/budget_model.py`), the solve gets a small model apart from the
@@ -184,6 +205,9 @@ numbers before any machine moves.
 4. Ryan judges the two in the hangar.
 5. The roster moves over, then the retired code goes in one pass with nothing left behind (done 7
    December, on Ryan's "Yeah that's fine. Go ahead": section 4).
+6. Each foot on its own path (section 4a): the Polar Bear first, to the hangar for Ryan's read; then
+   the quadrupeds and the spiders (the flag dropped for every walker of more than two legs); then the
+   Macaque's pivot on turning ankles.
 
 ## 7. The bench (ideas the direction kills, one line each)
 

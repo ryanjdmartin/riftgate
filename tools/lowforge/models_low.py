@@ -1554,7 +1554,7 @@ def polar_bear(b):
         for leg in ("fl", "fr", "hl", "hr")], sweep=30.0, lift=7.0, crouch=0.5, dip=1.6, nod=0.6)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"cryo_flinger": ("weapons_check", 3.9, 5.6)}   # its fixed weapon fires with a slice of its act: the rack run out and back (Ryan, 31 October: "go for ones that are cheapest to do first")
-    b.move(accel=1.6, heft=0.26)
+    b.move(accel=1.6, heft=0.26, paths=True)   # each foot on its own path (MechRig._on_path), a trial on Ryan's word of 7 December: "the inner legs need to take shorter steps"
     # The seal (the form "sealed", held while the machine carries the status): the port guns
     # sink into the shell along their lines, past the ports' floors (and a gun fitted in a
     # forward port with them), then each port's iris plug rises out of its floor and closes it
