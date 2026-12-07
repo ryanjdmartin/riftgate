@@ -1278,7 +1278,7 @@ func forecast(ms: MechState, extra_shield: int = 0) -> Dictionary:
 	var over := maxi(0, heat_end - ms.heat_max)
 	if paused(ms):
 		over = 0   # a Swallowed machine neither burns nor overheats (_burn_stacks); a Phased one burns as any, and so does a rebooting one, which has vented, on what it carries
-	var burn := over * overheat_scale
+	var burn := burn_for(ms, over)
 	hull -= burn
 	# The gauge does not settle: what stands past the maximum stays, and burns again; the heat the
 	# burn's hull and the foes' hits lay on it lands after (the Nemesis's Crucible Capacitor).
@@ -1698,10 +1698,10 @@ func shown_face(ms: MechState, f: Face, target: Foe = null) -> Face:
 		sf.buff_stacks = spend_take(ms, sf)
 	if sf != null and sf.passes_heat:
 		# An entry that passes its machine's heat for its stacks (the Puffin's dump): what the heat it
-		# carries now would grant.
+		# carries now would grant (pass_preview).
 		if sf == f:
 			sf = f.duplicate_face()
-		sf.buff_stacks = ms.heat / maxi(1, sf.heat_per_stack)
+		sf.buff_stacks = int(pass_preview(ms, sf)["stacks"])
 	if sf != null and not sf.advances_by.is_empty() and Effects.steps_die(ms.unit):
 		# The Negentropy Spinner: how far its count would move the cylinder now and what it lands on
 		# (Ryan, 26 November: "Advance components a number of places equal to current Sustained Recoil
@@ -2995,10 +2995,13 @@ func _take_effect(use: Use) -> void:
 				# 12 November: "Consume up to 5 souls, granting 1 Empowered per soul"): as many as it
 				# holds, up to its most, taken as it is spent, a stack granted a one.
 				var grants := f.buff_stacks
+				var pumped := {}   # the heat pump's: each Frame's stacks, by the heat it took (_pass_heat_all)
 				if not f.spends.is_empty():
 					grants = Effects.spend_stacks(ms.unit, f.spends, f.spends_up_to)
 					var spent_name := str(Effects.status_name(f.spends))
 					log.append(Templates.say("log.consumes", {"name": ms.unit.display_name, "n": grants, "status": spent_name, "left": Effects.stacks_of(ms.unit, f.spends)}))
+				elif f.passes_heat and f.reaches_all:
+					pumped = _pass_heat_all(ms, whom, f)
 				elif f.passes_heat:
 					grants = _pass_heat(ms, who, f)
 				for w in whom:
@@ -3016,7 +3019,7 @@ func _take_effect(use: Use) -> void:
 							log.append(Templates.say("log.phasing", {"target": w.unit.display_name, "status": str(Effects.status_name("phasing")), "phased": str(Effects.status_name("phased"))}))
 						_lay_in_front(ms, w, f)
 						continue
-					var stacks := _stacks_from(ms, f.buff_status, grants)
+					var stacks := _stacks_from(ms, f.buff_status, int(pumped.get(w, 0)) if f.passes_heat and f.reaches_all else grants)
 					if stacks <= 0:
 						continue   # a dump of too little heat for a stack grants nothing
 					var m := Effects.grant_buff(w.unit, f.buff_status, stacks, src, until)
@@ -3198,7 +3201,7 @@ func _spend_with_weapon(ms: MechState, f: Face, killed: int) -> void:
 			log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
 		elif Effects.remove(ms.unit, "spun_up"):
 			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
-	for id in ["aile_boost", "aile_blitz", "aile_assault", "parry"]:
+	for id in ["aile_boost", "aile_blitz", "aile_assault", "parry", "max_overdrive"]:
 		if Effects.remove(ms.unit, id):
 			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
 
@@ -5128,6 +5131,12 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 						h.mine_flag(int(m["keyword"]))   # each foe the blast meets judges its own
 					else:
 						h.mine_stack(sid, n)
+	# Maximum Overdrive (the Overdrive Injector's grant in its Afterburner form; Ryan, 7 December):
+	# every stack its machine carried as the weapon was used, as Ablate on the target, once whatever
+	# its hits, at the use's Resolve with its other riders; a Sprite its area reaches takes none.
+	if f.overdrive > 0 and on_target and first_hit:
+		var od := _stacks_from(ms, "ablating", f.overdrive) * rs.doubled
+		rs.queued.append(func() -> void: _lay(foe, "ablating", od, rs))
 
 
 ## The marks one hit of an entry lays on a Sprite, in the order they land (RIDER_ORDER): the one list
@@ -5238,6 +5247,8 @@ func use_gains(ms: MechState, f: Face, target: Foe) -> Dictionary:
 		laid[drill] = int(laid.get(drill, 0)) + 1   # the drill's mark (_drill)
 	if f.drone_suppress and drone_of(ms) == target and reaches(ms, target):
 		laid["suppressed"] = int(laid.get("suppressed", 0)) + 1   # the lock's Resolve on the Sprite its Enforcer is on (_drone_suppress)
+	if f.overdrive > 0 and not order.is_empty():
+		laid["ablating"] = int(laid.get("ablating", 0)) + (f.overdrive + Effects.extra_stacks(ms.unit, "ablating", heat)) * doubled   # Maximum Overdrive's Ablate, once a use (_queue_riders)
 	var aimed := not f.is_debuff() and f.reach != Face.Reach.EVERY_FOE   # a weapon's hit on its target spends its Shock first
 	var out := {}
 	for sid in laid.keys():
@@ -7564,19 +7575,88 @@ func _pull_heat(ms: MechState, who: MechState) -> void:
 
 
 ## The Puffin's dump (Face.passes_heat; Ryan, 11 November: "A locked piece can transfer the
-## Puffins heat to another unit along with a buff based on heat moved", "just allies", "forcing an
-## overheat for hull damage"): its machine's whole heat, its overheat with it, passes onto the ally
-## it is spent on, through the heat path (the ally's on_heat_gain answers it: the Storm Petrel's
-## shield) and past that ally's maximum too. Returns the stacks it grants: one for every
-## heat_per_stack passed, rounded down.
+## Puffins heat to another unit along with a buff based on heat moved", "just allies"; 5 December:
+## "Move Heat from the Puffin to the target until the target has 75% heat (rounded down)", 7
+## December at 60%): as much of its machine's heat, its overheat first, as takes the ally to its
+## share of its own maximum (heat_passed), through the heat path (the ally's on_heat_gain answers
+## it: the Storm Petrel's shield); the rest stays on the machine. Returns the stacks it grants: one
+## for every heat_per_stack passed, rounded down.
 func _pass_heat(ms: MechState, who: MechState, f: Face) -> int:
-	var passed := ms.heat
-	if passed <= 0 or who == ms:
+	var passed := heat_passed(ms, who, f)
+	if passed <= 0:
 		return 0
-	ms.heat = 0
+	ms.heat -= passed
 	log.append(Templates.say("log.passes_heat", {"name": ms.unit.display_name, "n": passed, "target": who.unit.display_name}))
 	_add_heat(who, passed)
 	return passed / maxi(1, f.heat_per_stack)
+
+
+## The heat pump's dump (the Overdrive Injector over every other Frame; Ryan, 5 December: "fully dump
+## the Puffin to all other allies evenly", 7 December: "An 18 heat Puffin gives each ally 6 heat and 3
+## empowered"): its machine's heat split evenly over every other Frame the use reaches, rounded down,
+## each share up to what takes that Frame to its share of its own maximum (heat_room); what no share
+## carries, the remainder and what a Frame could not take, stays on the machine. Returns each
+## Frame's stacks, by the Frame: one for every heat_per_stack it took, rounded down.
+func _pass_heat_all(ms: MechState, whom: Array[MechState], f: Face) -> Dictionary:
+	var out := {}
+	var takers: Array[MechState] = []
+	for w in whom:
+		if w != ms and w.alive():
+			takers.append(w)
+	if takers.is_empty() or ms.heat <= 0:
+		return out
+	var share := ms.heat / takers.size()
+	for w in takers:
+		var n := mini(share, heat_room(w, f))
+		if n <= 0:
+			continue
+		ms.heat -= n
+		log.append(Templates.say("log.passes_heat", {"name": ms.unit.display_name, "n": n, "target": w.unit.display_name}))
+		_add_heat(w, n)
+		out[w] = n / maxi(1, f.heat_per_stack)
+	return out
+
+
+## The heat the Puffin's dump would move onto one ally now (Face.passes_heat): as much of its
+## machine's heat as takes the ally to the dump's share of its maximum, nothing to an ally already
+## there or to the machine itself. The spend's, the die's and the bot's one reading.
+func heat_passed(ms: MechState, who: MechState, f: Face) -> int:
+	if f == null or not f.passes_heat or who == null or who == ms:
+		return 0
+	return mini(maxi(0, ms.heat), heat_room(who, f))
+
+
+## What a Frame can take of a dump before it stands at the dump's share of its own maximum
+## (Face.pass_to_pct, rounded down): nothing once it is there or past it.
+static func heat_room(who: MechState, f: Face) -> int:
+	return maxi(0, who.heat_max * f.pass_to_pct / 100 - who.heat)
+
+
+## What the dump would pass and grant now, for the die (shown_face) and its readout, before a target
+## is picked: to one ally, the most any Frame it may land on could take and its stacks; over every
+## other Frame, the heat its even split moves in all and the most stacks any one Frame takes.
+func pass_preview(ms: MechState, f: Face) -> Dictionary:
+	var out := {"heat": 0, "stacks": 0}
+	if f == null or not f.passes_heat or ms.heat <= 0:
+		return out
+	var per := maxi(1, f.heat_per_stack)
+	var others: Array[MechState] = []
+	for w in machine_targets_for(ms, f):
+		if w != ms and w.alive():
+			others.append(w)
+	if others.is_empty():
+		return out
+	if f.reaches_all:
+		var share := ms.heat / others.size()
+		for w in others:
+			var n := mini(share, heat_room(w, f))
+			out["heat"] = int(out["heat"]) + n
+			out["stacks"] = maxi(int(out["stacks"]), n / per)
+		return out
+	for w in others:
+		out["heat"] = maxi(int(out["heat"]), heat_passed(ms, w, f))
+	out["stacks"] = int(out["heat"]) / per
+	return out
 
 
 ## Apply what a trigger's passives gave a machine: shield up (which is a shield gain of its
@@ -7709,7 +7789,7 @@ func _burn_overheated() -> void:
 func _burn_stacks(ms: MechState, over: int) -> void:
 	if paused(ms):
 		return
-	var burn := over * overheat_scale
+	var burn := burn_for(ms, over)
 	var culprit := ms.hot_entry
 	var first := not ms.overheated
 	ms.overheated = true
@@ -7724,6 +7804,14 @@ func _burn_stacks(ms: MechState, over: int) -> void:
 		_hull_damaged(ms)   # the burn is hull damage like any other, each turn it burns
 	if first:
 		_overheat_marks(ms, culprit)
+
+
+## The hull `over` points past a machine's maximum burn as its turn ends: overheat_scale a point,
+## at the share a rule leaves of it (Effects.burn_share: the heat pump's half; Ryan, 7 December:
+## "Overheat is burn half rounded down, break shield, yes"), rounded down. The burn's, the
+## forecast's and the bot's one reading.
+static func burn_for(ms: MechState, over: int) -> int:
+	return maxi(0, over) * overheat_scale * Effects.burn_share(ms.unit) / 100
 
 
 ## A shield at nothing is broken (Ryan, 13 November: "the unit

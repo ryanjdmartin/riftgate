@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 205 implemented, 5 planned, 0 idea.
+Status: 206 implemented, 5 planned, 0 idea.
 
 ## Damage
 
@@ -171,6 +171,8 @@ Cannot reduce HP below 1. | implemented, out of the keywords list |
   Hit: Ignore 1 Armour per stack ({N}). Then, if no Armour remains, +2 damage. | implemented, out of the keywords list |
 | **Spun Up** | Weapons Gain:
   Commit: Gain +1 damage per stack ({N}), then remove all Spun Up. | implemented, out of the keywords list |
+| **Maximum Overdrive** | Weapons Gain:
+  Resolve: The target gains 1 Ablate per stack ({N}), then remove all Maximum Overdrive. | implemented, out of the keywords list |
 | **Ricochet** | Weapons Gain:
   Resolve: {self} hits the target once per stack ({N}) for 1 damage.
 Hull Damaged: Reduce stacks by half, rounded down.
@@ -473,6 +475,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Web Bomb** (implemented): The burst catches the next foe to act beside it in its rank, the one to its left when none stands to its right; on a foe already suppressed it is wasted, and each half feeds the Paradox as the Suppress keyword's does. Named for its piece and its rider no keyword since 15 November (Ryan: "I don't think the rider needs to be listed as a keyword. It's a unique effect, and the debuff can be renamed \"web bomb.\""); the id is the engine's.
 - **Caustic Coating** (implemented): Ryan, 28 November, the Cottonmouth's Stalker I: "Caustic Coating: Weapons Gain: Hit: Ignore 1 armour per stack. Then, if no armour remains, +2 damage." It lasts the skirmish (his: "because no duration is defined"). A buff, so a Purge takes stacks. The +2 is flat, once a hit, on any hit that leaves the foe no armour (an unarmoured foe's whole bite with one stack); Armour capitalised and ({N}) on the per-stack line by the text standard.
 - **Spun Up** (implemented): Ryan, 26 November: "Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers", and his line "Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})". Spent whole by the next weapon, equipment leaving it (26 October).
+- **Maximum Overdrive** (implemented): The Puffin's Overdrive Injector grants it in the Afterburner direction in the place of Empowered, a stack per 2 Heat moved (Ryan, 7 December: "Injector buff: Maximum Overdrive. Let's still try per two since that 15 is over 5 turns. That's a long time. Ablate is high value and low tempo, right?"; his idea of 5 December: "another new buff that gives Ablate on next hit (since Primed isn't actually that impactful, requiring multiple turns if the stack count was large)"). The name is his. The session's readings, his to turn: it waits for its Frame's next weapon across turns as the primers do, and that weapon's use lays every stack on its target alone, once, a Sprite its area reaches taking none and a kill wasting it. The tip is a session's draft.
 - **Ricochet** (implemented): Ryan, 12 November: "Ricochet (buff): After firing a weapon, it hits the primary target 1 more time per stack, dealing 1 damage each time and applying all effects other than area keywords"; "I'm leaving what applies in the ricochets open, if applying unique effects N more times is broken, then we dial it back and explicitly say 'keywords' instead of 'effects'"; 11 November: "Lose half stacks of Ricochet on any hull damage". His first thought, a Ricochet on every foe a weapon hits, he dropped with Sweep. Claude's readings, built on his go and his to move: 1 in place of the entry's number and of its reads of the foe, the firer's adds on it; half rounded down at each blow, bite or overheat that takes hull, so a lone stack is lost; no cap; a buff a Purge takes.
 - **Essence** (implemented): Ryan's rework of 12 November, Souls then; Essence his name of 15 November ("Rename souls to Essence"). No cap by his call ("as part of the fantasy"), so it is no store, which is capped and wears a bar: an Ability, a chip with its count. The kill's flare is once a round, as it ends, when an attack of the Ammit's killed in it (Ryan, 16 November: "at the end of a round where the Ammit killed at least one enemy"); once an attack that killed from 12 November until then ("Flaring twice for an AoE is probably wrong, let's make it 'one of more killed' by an attack"), and once for each foe in the first build. The text is a session's draft.
 - **Aile Boost** (implemented): Ryan, 19 November: "Rapid. Next weapon strike gains Indirect reach"; "Next weapon strike -> Next weapon fired. Applies to the whole spend"; "Booster's buff is the booster's name". The text is a session's draft.

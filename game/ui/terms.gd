@@ -51,6 +51,7 @@ const TABLE := {
 	"brittled": ["brittle", "heat"], "aftershocked": ["aftershock", "heat"], "vitriol": ["vitriol", "heat"], "gassed": ["gas", "plain"], "spun_up": ["spin", "heat"], "ricochet": ["ricochet", "heat"],
 	"caustic_coating": ["caustic", "heat"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder, with Empowered's group; its own mark, a drop
 	"parry": ["spin", "heat"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, in Spun Up's family
+	"max_overdrive": ["overdrive", "heat"],   # the Puffin's Afterburner (7 December): Ablate's flame driven, its own mark beside Primed's, in heat's group with the Ablate it lays
 	"buckler_up": ["kite", "guard"],
 	"knell": ["skull", "enemy"], "omen": ["eye", "enemy"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "enemy"],   # the Pilgrim's walk, its knife locked behind it (29 November)   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry, a shield's mark beside Barrier and Ward

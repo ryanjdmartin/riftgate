@@ -156,6 +156,7 @@ var dispel: int = 0           # an attack or equipment with Purge: the stacks ev
 var shield_cost: int = 0      # a cost (Ryan, 26 October): the shield a spend takes from its owner first; short of it the entry cannot be played
 var short: bool = false       # shown only: its machine cannot pay the entry's price now, a shield cost or the count it spends (Skirmish.shown_face), struck through on the die like a dry gun
 var form_name: String = ""    # a form's own name, printed, its entry's title while it is the form in use (the Giant Sloth's shots by their Charges, Ryan, 2 December: "Gamma burst is salvo, tritium slug for the concussion, neutron flash for the basic"): the piece's own at no Charge, each level's at its Charges
+var overdrive: int = 0        # the effective entry only, never printed: a weapon as its machine carries Maximum Overdrive, the Ablate its use lays on its target at Resolve, every stack at once (the Puffin's Overdrive Injector in its Afterburner form; Ryan, 7 December), its machine losing them all with the use (Skirmish._spend_with_weapon)
 var renamed: String = ""      # the effective entry only, never printed: the name a branch's step gives its piece (the Macaque's Aile Booster as its Blitzer or its Assaulter; Effects.entry_name), the readout's and the codex's in place of the component's
 var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip until then): the hull a spend bites its owner, past shield and armour, before the component acts; it may wreck it (a numbered keyword since the stock pass's engine, 22 October; a constant of 10 before)
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
@@ -198,8 +199,9 @@ var finisher: int = 0         # an attack: its number times this against a foe a
 var spends: String = ""       # a buff: the status of its own machine it spends for its stacks, a stack granted a stack spent (its Essence); with none to spend the entry cannot be played
 var spends_up_to: int = 0     # ...the most it spends, and so the most it grants (five); buff_stacks holds it as built, and what it would take now on the die as shown (Skirmish.shown_face)
 # The Puffin's dump (Ryan, 11 November: "A locked piece can transfer the Puffins heat to another unit along with a buff based on heat moved"; "just allies"):
-var passes_heat: bool = false  # a buff on an ally: its machine's whole heat, its overheat with it, passes onto the ally it is spent on, past that ally's maximum too...
-var heat_per_stack: int = 0    # ...and the ally gains a stack of its status for every this many heat passed, rounded down (2); buff_stacks holds what it would grant now on the die as shown (Skirmish.shown_face)
+var passes_heat: bool = false  # a buff on an ally: its machine's heat, its overheat with it, passes onto the ally it is spent on, or split evenly over every other Frame where it targets them all (the Puffin's heat pump)...
+var heat_per_stack: int = 0    # ...and the ally gains a stack of its status for every this many heat passed, rounded down (2); buff_stacks holds what it would grant now on the die as shown (Skirmish.shown_face)...
+var pass_to_pct: int = 0       # ...until the ally carries this share of its own maximum, in percent, rounded down, what it cannot take staying on the machine (60; Ryan, 5 December: "until the target has 75% heat", 7 December: "I'd rather lower the percentage, say 50 or 60%")
 var holds_all: String = ""    # any entry: once it is spent, no unit's stacks of this status run down at this round's end, either side's (Skirmish.round_holds)
 var advances_by: String = ""  # a buff on a stepping die: the store whose stacks it moves the cylinder by, at least 1, in place of its own roll (the Cassowary's Negentropy Spinner, Ryan, 26 November: "Advance components a number of places equal to current Sustained Recoil")
 var advance_now: int = -1     # shown only: the places it would move now, and...
@@ -397,6 +399,7 @@ static func from_dict(d: Dictionary) -> Face:
 		f.passes_heat = bool(d.get("passes_heat", false))
 		if f.passes_heat:
 			f.heat_per_stack = maxi(1, int(d.get("heat_per_stack", 1)))
+			f.pass_to_pct = clampi(int(d.get("pass_to_pct", 100)), 1, 100)
 			f.buff_stacks = maxi(0, int(d.get("stacks", 0)))
 	f.holds_all = str(d.get("holds_all", ""))
 	if f.kind == Kind.ATTACK:
@@ -498,6 +501,7 @@ func to_dict() -> Dictionary:
 		if passes_heat:
 			d["passes_heat"] = true
 			d["heat_per_stack"] = heat_per_stack
+			d["pass_to_pct"] = pass_to_pct
 	if not holds_all.is_empty():
 		d["holds_all"] = holds_all
 	if vents_all:
@@ -666,13 +670,14 @@ const RULE_PARTS := {
 	"consumes": {"count": "per_consumed", "terms": ["consumes"]},
 	"front_status": {"count": "front_stacks", "terms": ["front_status"]},
 	"spends": {"count": "spends_up_to", "terms": ["spends"]},
-	"passes_heat": {"count": "", "terms": ["heat_per_stack"]},
+	"passes_heat": {"count": "", "terms": ["heat_per_stack", "pass_to_pct"]},
 	"spends_magazine": {"count": "", "terms": ["magazine_min"]},
 }
 ## The entry's stages, by their fields (the header above): the entry in use alone carries these,
 ## never printed, never saved (the printed entry it was made from, a merge's further lines, Caustic
-## Coating's pierce and bite, a module's spill, a split's count and a step's name for the piece)...
-const EFFECTIVE_ONLY := ["printed", "extra_lines", "pierces", "bare_bonus", "spills", "split", "renamed"]
+## Coating's pierce and bite, a module's spill, a split's count, a step's name for the piece and the
+## Maximum Overdrive its machine carries)...
+const EFFECTIVE_ONLY := ["printed", "extra_lines", "pierces", "bare_bonus", "spills", "split", "renamed", "overdrive"]
 ## ...the entry as shown alone these (a price its machine cannot pay, a forging gun's ammo and
 ## whether it is dry, a stepping die's move now)...
 const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto"]
@@ -965,6 +970,8 @@ func duplicate_face() -> Face:
 	f.spends_up_to = spends_up_to
 	f.passes_heat = passes_heat
 	f.heat_per_stack = heat_per_stack
+	f.pass_to_pct = pass_to_pct
+	f.overdrive = overdrive
 	f.holds_all = holds_all
 	f.ablate = ablate
 	f.cryo = cryo
@@ -1190,7 +1197,7 @@ func rule_phrases() -> Array[String]:
 		if not spends.is_empty():
 			out.append(_spends_text())
 		if passes_heat:
-			out.append(passes_text())
+			out.append_array(passes_lines())
 	if not holds_all.is_empty():
 		out.append(_holds_all_text())
 	if not charged.is_empty():
@@ -1250,10 +1257,22 @@ func _spends_text() -> String:
 	return Templates.say("rule.spends", {"n": spends_up_to, "spent": status_name(spends), "status": status_name(buff_status)})
 
 
-## The Puffin's dump as the entry's text says it: the heat it passes and the stacks that makes,
-## its term's name first so the readout links it.
-func passes_text() -> String:
-	return Templates.say("rule.passes_heat", {"status": status_name(buff_status), "per": heat_per_stack})
+## The Puffin's dump as the entry's text says it (Ryan's lines of 5 December, in the standard's form):
+## the heat it moves and how far, the stacks that makes, and that it sets off no pull, naming the
+## passive that pulls on the Frame it is built into (ContentDB.pull_passive_name), a line a fact.
+func passes_lines() -> Array[String]:
+	var out: Array[String] = []
+	if targets == Target.EVERY_OTHER_ALLY:
+		out.append(Templates.say("rule.passes_heat_all"))
+		out.append(Templates.say("rule.passes_heat_cap_all", {"pct": pass_to_pct}))
+		out.append(Templates.say("rule.passes_heat_gains_all", {"status": status_name(buff_status), "per": heat_per_stack}))
+	else:
+		out.append(Templates.say("rule.passes_heat", {"pct": pass_to_pct}))
+		out.append(Templates.say("rule.passes_heat_gains", {"status": status_name(buff_status), "per": heat_per_stack}))
+	var pull := ContentDB.load_default().pull_passive_name(component)
+	if not pull.is_empty():
+		out.append(Templates.say("rule.passes_heat_unpulled", {"passive": pull}))
+	return out
 
 
 func _holds_all_text() -> String:
@@ -1303,7 +1322,7 @@ func describe() -> String:
 			elif kind == Kind.BUFF and not spends.is_empty():
 				rules.append(_spends_text())   # the Quintessence Tap's: what it grants is what it consumes, said once
 			elif kind == Kind.BUFF and passes_heat:
-				rules.append(passes_text())   # the Puffin's dump: what the heat it passes makes is all it does, so its rule leads
+				rules.append_array(passes_lines())   # the Puffin's dump: what the heat it passes makes is all it does, so its rules lead
 			elif kind == Kind.BUFF and buff_status.is_empty():
 				s = ""   # a buff that grants nothing (the Retrocausal Shroud): its keywords and its rule say what it does
 			elif kind == Kind.BUFF:

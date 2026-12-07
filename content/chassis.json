@@ -1761,13 +1761,13 @@
    "tier": 2,
    "design": {
     "fantasy": "Kestrel's one machine that touches the ground, and so the one Kestrel that can stop a pack. A short deep body in chrome on two boosters far too big for it, stubby wings, tail fins, and the whole front one shield projector, a great faired beak. Kestrel called it a very cool ground-effect escort; pilots took one look and called it the Puffin.",
-    "niche": "The team's heat carrier (Ryan, 11 November: \"it MOVES heat around\"): equipment it spends on an ally takes some of that ally's heat onto it, so its own gauge is the team's clock and its reboot the team's vent; its locked piece passes its heat to an ally as power. Tier two on his lean of the same day (\"I'd probably move it to tier two\"), built 19 November."
+    "niche": "The team's heat carrier (Ryan, 11 November: \"it MOVES heat around\"): equipment it spends on an ally takes some of that ally's heat onto it, so its own gauge is the team's clock and its reboot the team's vent; its locked piece passes its heat to an ally as power. Tier two on his lean of the same day (\"I'd probably move it to tier two\"), built 19 November. Reworked on his design of 5 December (\"Puffin in general I find awkward to use effectively\"; \"the Injector is a death sentence for the target unless perfectly timed, since it still has to fire to make use of the Empowered\"; \"Max heat 18 and it moves 6 instead. So highest max in game right now, gives it 3 buffs before it has to do something about it, or two buffs and a gun or two\"; \"A pattern of shooting, then siphoning off a ton of heat when its really worth it on turn 2 or 3, would feel much more satisfying\"; \"I don't feel like the Puffin wants to spec full support to make sure I'm siphoning every turn, which is boring\"): its Max Heat 18, its pull 6, and its Injector filling the target to 60% of its Max Heat rather than passing all (his 75% at first, then on 7 December: \"I'd rather lower the percentage, say 50 or 60%\"; the session took 60)."
    },
    "codex": "",
    "hull": 20,
    "shield": 6,
    "movespeed": 5,
-   "heat_max": 12,
+   "heat_max": 18,
    "hardpoints": 4,
    "module_slots": 2,
    "armour": 0,
@@ -1787,16 +1787,77 @@
    "passive": {
     "id": "downwash_exchanger",
     "name": "Downwash Exchanger",
-    "description": "Equipment Gains:\n  Resolve: Move up to 4 Heat from each other Frame affected to {self}.",
+    "description": "Equipment Gains:\n  Resolve: Move up to 6 Heat from each other Frame affected to {self}.",
     "effects": [
      {
       "trigger": "on_buff_granted",
       "effect": "pull_heat",
-      "value": 4
+      "value": 6,
+      "slot": "pull"
      }
     ]
    },
-   "flavour": ""
+   "flavour": "",
+   "branches": [
+    {
+     "id": "heatsink",
+     "name": "Heatsink",
+     "design": {
+      "notes": "Ryan, 5 December, his first two ideas: \"1 - Puffin grabs ALL of an ally's heat, and Overheat only damages it by half. 2 - Injector targets all other frames instead (might move a flat amount instead of the %, or fully dump the Puffin to all other allies evenly. Could be paired with the above)\"; 7 December: \"Heat pump version can't have a flat cost or it will be fired cold, or at the minimum heat if we require one. An 18 heat Puffin gives each ally 6 heat and 3 empowered, that's pretty strong right there. Overheat is burn half rounded down, break shield, yes.\" The two built as one step. The session's readings, his to turn: each Frame's share is held to the Injector's 60% of its Max Heat as the dump to one Frame is, and what no share carries, the split's remainder and what a Frame could not take, stays on the Puffin; the split counts every other Frame the Injector reaches; the halved burn is the Puffin's own, its shield breaking as before. The name is the session's working name, his to set. The step's text is a session's draft in the standard's forms: the pull's number new first (rule 42), Overheated a hold line (rule 43)."
+     },
+     "steps": [
+      {
+       "description": "Equipment Gains:\n  Resolve: Move all Heat from each other Frame affected to {self} instead of up to 6.\nOverheated: Lose 1 Hull per 2 stacks, rounded down, instead of per stack.\nOverdrive Injector targets Every Other Frame instead of Another Frame, splitting {self}'s Heat evenly between them.",
+       "effects": [
+        {
+         "trigger": "on_buff_granted",
+         "effect": "pull_heat",
+         "all": true,
+         "slot": "pull"
+        },
+        {
+         "trigger": "static",
+         "effect": "burn_share",
+         "value": 50
+        },
+        {
+         "trigger": "static",
+         "effect": "piece_form",
+         "entry": "overdrive_injector",
+         "face": {
+          "kind": "buff",
+          "status": "overcharged",
+          "targets": "every_other_ally",
+          "passes_heat": true,
+          "heat_per_stack": 2,
+          "pass_to_pct": 60
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "afterburner",
+     "name": "Afterburner",
+     "design": {
+      "notes": "Ryan, 5 December, his third idea: \"3 - Injector changes from Empowered to Primed, or another new buff that gives Ablate on next hit (since Primed isn't actually that impactful, requiring multiple turns if the stack count was large)\"; 7 December: \"Injector buff: Maximum Overdrive. Let's still try per two since that 15 is over 5 turns. That's a long time. Ablate is high value and low tempo, right? Have to keep that in mind when evaluating. It's also a tier 3 upgrade.\" The status's name is his. The session's readings, his to turn: Maximum Overdrive waits for its Frame's next weapon as the primers do, across turns; that weapon's use lays every stack as Ablate on its target alone, once whatever its hits, at its Resolve with its other riders, then the stacks are removed; a Sprite its area reaches takes none, and a kill wastes it. The name is the session's working name, his to set; the step's text a session's draft (rule 42's instead of)."
+     },
+     "steps": [
+      {
+       "description": "Overdrive Injector grants Maximum Overdrive instead of Empowered.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "buff_status",
+         "value": "max_overdrive",
+         "entry": "overdrive_injector"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "funnel_web",

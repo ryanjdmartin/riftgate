@@ -319,6 +319,16 @@ static func draw(ci: CanvasItem, id: String, c: Vector2, size: float, color: Col
 			ci.draw_colored_polygon(PackedVector2Array([
 				c + Vector2(0, -s * 0.2), c + Vector2(s * 0.32, s * 0.4), c + Vector2(0, s * 0.72), c + Vector2(-s * 0.32, s * 0.4),
 			]), color)
+		"overdrive":
+			# Maximum Overdrive (the Puffin's Overdrive Injector in its Afterburner form, 7 December):
+			# Ablate's hollow flame with two chevrons climbing inside it, every stack driven into the
+			# next weapon's target at once, so it never reads as Primed's lit core or the bare flame.
+			ci.draw_polyline(PackedVector2Array([
+				c + Vector2(0, -s), c + Vector2(s * 0.7, s * 0.1), c + Vector2(s * 0.3, s),
+				c + Vector2(-s * 0.3, s), c + Vector2(-s * 0.7, s * 0.1), c + Vector2(0, -s),
+			]), color, width)
+			for y in [s * 0.08, s * 0.5]:
+				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.3, y + s * 0.22), c + Vector2(0, y - s * 0.08), c + Vector2(s * 0.3, y + s * 0.22)]), color, width)
 		"regenerating":
 			# Regenerating (28 October): the heart's outline with a plus inside it, HP regrown at
 			# each action, so it never reads as Undying's star.

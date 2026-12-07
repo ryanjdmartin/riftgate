@@ -999,6 +999,10 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		var per := float(Effects.STATUS["ablating"]["effects"][0]["value"])
 		var laid_ablate := f.ablate * maxi(1, f.strikes)
 		score += (1.0 - p_kill) * per * float(laid_ablate * (laid_ablate + 1)) / 2.0 * ABLATE_WEIGHT
+	if f.overdrive > 0 and gains.has("ablating"):
+		# Maximum Overdrive (7 December): its stacks as Ablate on the target, once a use, wasted by a kill.
+		var od_per := float(Effects.STATUS["ablating"]["effects"][0]["value"])
+		score += (1.0 - p_kill) * od_per * float(f.overdrive * (f.overdrive + 1)) / 2.0 * ABLATE_WEIGHT
 	# Cryo (20 October): a weapon's hit cashes the stacks of every foe it reaches for cooling (the
 	# hit's own rule, Skirmish._hit), worth what a vent of that much would be on the hitter.
 	if not f.is_debuff():
@@ -1477,7 +1481,7 @@ func heat_cost_of(sk: Skirmish, ms: Skirmish.MechState, added: int) -> float:
 		return 0.0   # a spend before the reboot it owes as its second (the Swift's): the vent takes its heat
 	var fc := sk.forecast(ms)
 	var over := maxi(0, int(fc["heat_end"]) + added - ms.heat_max)
-	var burn := (over - int(fc["overheat"])) * Skirmish.overheat_scale   # the hull the added excess burns
+	var burn := Skirmish.burn_for(ms, over) - Skirmish.burn_for(ms, int(fc["overheat"]))   # the hull the added excess burns
 	var cost := float(burn) * HULL_WEIGHT
 	if not fc["destroyed"] and int(fc["hull_after"]) - burn <= 0:
 		cost += DEATH_WEIGHT
@@ -2055,9 +2059,9 @@ static func _kill_odds(outcomes: Array, hp: int) -> float:
 ## cleanse clears there, and what a volatile bite costs.
 func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState, f: Face) -> float:
 	var score := 0.0
-	if f.reaches_all and f.on_machines():
+	if f.reaches_all and f.on_machines() and not f.passes_heat:
 		# A spend reaching every ally (the Swallowtail's team shield, its Phased): each one's
-		# worth, wherever the die was dropped.
+		# worth, wherever the die was dropped. The heat pump's split is read whole (pump_score).
 		var plain := f.duplicate_face()
 		plain.reaches_all = false
 		plain.keywords.erase(Face.Keyword.RAPID)   # its action again counted once, below, not once a machine
@@ -2082,6 +2086,8 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 				score = action_value(who) - bank_delta(sk, -f.action_price)
 			elif not f.spends.is_empty() or not f.holds_all.is_empty():
 				score = hold_score(sk, ms, f)   # a buff that spends a count and holds the round (the Quintessence Tap)
+			elif f.passes_heat and f.reaches_all:
+				score = pump_score(sk, ms, f)   # the heat pump: the Puffin's heat split over every other Frame, a buff for each
 			elif f.passes_heat:
 				score = dump_score(sk, ms, who, f)   # the Puffin's dump: its heat onto the ally, a buff for it
 			else:
@@ -2139,19 +2145,49 @@ func pull_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState) -
 	return vent_score(sk, who, taken) - heat_cost_of(sk, ms, taken)
 
 
-## The Puffin's dump (Face.passes_heat, 19 November): its whole heat onto the ally, and a stack of its
-## status for every heat_per_stack passed. Worth the buff at the stacks the heat makes, a vent of
-## its own gauge, and the shield the ally's passive stands up for heat gained (the Storm Petrel's
-## Hardlight Generator), less what the heat costs on the ally's gauge, its overheat included.
+## The Puffin's dump (Face.passes_heat, 19 November; capped 5 December): as much of its heat as takes
+## the ally to the dump's share of its maximum (Skirmish.heat_passed), and a stack of its status for
+## every heat_per_stack passed. Worth what that heat does on the ally (passed_worth) and a vent of
+## its own gauge.
 func dump_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState, f: Face) -> float:
-	var passed := ms.heat
-	if passed <= 0 or who == ms:
+	var passed := sk.heat_passed(ms, who, f)
+	if passed <= 0:
 		return 0.0
+	return passed_worth(sk, ms, who, f, passed) + vent_score(sk, ms, passed)
+
+
+## The heat pump's dump (the Overdrive Injector over every other Frame, 7 December): its heat split
+## evenly over every other Frame, rounded down, each share up to what takes that Frame to the dump's
+## share of its maximum (Skirmish.heat_room), the rest staying. Worth what each share does on its
+## Frame (passed_worth) and a vent of all it moves off its own gauge.
+func pump_score(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
+	var takers: Array[Skirmish.MechState] = []
+	for w in sk.reached_machines(ms, f):
+		if w != ms and w.alive():
+			takers.append(w)
+	if takers.is_empty() or ms.heat <= 0:
+		return 0.0
+	var share := ms.heat / takers.size()
+	var moved := 0
+	var score := 0.0
+	for w in takers:
+		var n := mini(share, Skirmish.heat_room(w, f))
+		if n <= 0:
+			continue
+		moved += n
+		score += passed_worth(sk, ms, w, f, n)
+	return score + vent_score(sk, ms, moved) if moved > 0 else 0.0
+
+
+## What `passed` heat from the Puffin's dump does on the Frame it lands on: the buff at the stacks it
+## makes (a stack a heat_per_stack), the shield the Frame's passive stands up for heat gained (the
+## Storm Petrel's Hardlight Generator), less what the heat costs on its gauge, its overheat included.
+func passed_worth(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.MechState, f: Face, passed: int) -> float:
 	var made := f.duplicate_face()
 	made.passes_heat = false
+	made.reaches_all = false
 	made.buff_stacks = passed / maxi(1, f.heat_per_stack)
 	var score := buff_score(sk, who, made, ms) if made.buff_stacks > 0 else 0.0
-	score += vent_score(sk, ms, passed)
 	var shield := 0 if who.shield_broken else mini(Effects.shield_per_heat(who.unit) * passed, maxi(0, who.unit.shield_max - who.unit.shield))
 	if shield > 0:
 		score += shield_score(sk, who, shield)
@@ -2917,6 +2953,11 @@ func buff_score(sk: Skirmish, who: Skirmish.MechState, f: Face, by: Skirmish.Mec
 		score += float(n) * vent_score(sk, who, Effects.status_value("cryoed", "cool_hitter"))
 	elif f.buff_status == "primed":
 		score += float(n) * float(Effects.STATUS["ablating"]["effects"][0]["value"]) * ABLATE_WEIGHT
+	elif f.buff_status == "max_overdrive":
+		# Maximum Overdrive (7 December): every stack as Ablate on the next weapon's target at once, on
+		# the stacks it holds already, at the payout the bot reads any Ablate at.
+		var od := Effects.stacks_of(who.unit, "max_overdrive")
+		score += (float((od + n) * (od + n + 1)) - float(od * (od + 1))) / 2.0 * float(Effects.STATUS["ablating"]["effects"][0]["value"]) * ABLATE_WEIGHT
 	for eff in status.get("effects", []):
 		var v := float(eff.get("value", 0))
 		match str(eff.get("effect", "")):
@@ -3250,7 +3291,7 @@ func seal_score(sk: Skirmish, ms: Skirmish.MechState) -> float:
 ## room it makes.
 func vent_score(sk: Skirmish, who: Skirmish.MechState, power: int) -> float:
 	var fc := sk.forecast(who)
-	var saved := mini(power, int(fc["overheat"])) * Skirmish.overheat_scale   # the hull the vent keeps from the burn
+	var saved := Skirmish.burn_for(who, int(fc["overheat"])) - Skirmish.burn_for(who, int(fc["overheat"]) - mini(power, int(fc["overheat"])))   # the hull the vent keeps from the burn
 	var score := float(saved) * HULL_WEIGHT
 	if fc["destroyed"] and int(fc["overheat"]) > 0 and int(fc["hull_after"]) + saved > 0:
 		score += DEATH_WEIGHT

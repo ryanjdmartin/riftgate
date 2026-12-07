@@ -50,8 +50,10 @@ every document's job and every command `README.md`. A stale line is replaced, ne
   December: the shim before it dropped perl's alarm, so no watchdog had fired on the desk, and
   `~/bin/godot.cmd`, PowerShell's `godot`, named beta2 until then); a scene saved on it
   may not open on beta2, so the desk moves with the repo. Release notes are godotengine.org's
-  (blocked here; read the godot-website repository's article sources on GitHub). The next check
-  is due 5 December; date this line again after each.
+  (its download archive lists every build and its date; blocked from a cloud container's shell,
+  so read through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November), rc1 (27
+  November) and rc2 (4 December) are out, no stable yet, the move Ryan's. The next check is due
+  21 December; date this line again after each.
 - Tests: 1712 tests, 419,791 checks, green on 4.8-beta4 (4 December, main with every title on a
   line of its own and the Wild Boar's kit and branches beside the walkers' feet and gaits and the
   Macaque's step into the dash and out of it). Read the checks' count,
@@ -108,7 +110,7 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes; no locked piece's number rises with the tier, Ryan: "they
   scale with either the upgrades, or with the kit") and its branch's pick, a passive scoped to a
   locked piece or a step that may tweak as many pieces as it needs (the rules' Branches; the
-  bible's locked and tiers rows). Fourteen carry `branches`; an upgraded piece wears a chevron a step
+  bible's locked and tiers rows). Fifteen carry `branches`; an upgraded piece wears a chevron a step
   and takes its step's name; `RIFTGATE_TEAM` fields picks in a standalone fight, the harness's UPG
   line a build. A machine's kit is its bible row's and the rules'; each built at placeholder
   numbers; his play of every one built passed on 2 December, the numbers still placeholders. The newest are Minerva's: the White Rhino (tier
@@ -123,7 +125,13 @@ play line in the to-do's Ryan list.
   Direct with Penetrate 2, its Plow a Rapid Armoured 2 on itself, its stock's Ankle Mortar Twin
   Autoguns, and his branches, Unstoppable (a cleanse as Juggernaut is gained and Debuff immunity,
   then Penetrate's Suppress) and Unbreakable (Armoured kept to a third, then its Armour on every
-  hit); the Nemesis's Rage cleanses once as it is gained, the same rule. The Musk Ox and the gunship
+  hit); the Nemesis's Rage cleanses once as it is gained, the same rule. The Puffin took his rework
+  of 5 and 7 December on its branch (`claude/beautiful-einstein-vb155c`, for his look before main):
+  Max Heat 18, its pull 6, its Overdrive Injector filling the target to 60% of its Max Heat (the
+  rest staying), and his ideas as two directions under the session's working names, Heatsink (the
+  pull taking all, its overheat burning half, the Injector split evenly over every other Frame) and
+  Afterburner (the Injector granting Maximum Overdrive, every stack Ablate on the next weapon's
+  target). The Musk Ox and the gunship
   are unfinished by his own notes. Four tier ones a
   maker (4-4-2) is his lean (the briefs README's Ten a maker); Minerva's and Wainwright & Sutler's
   four are in content, the Wild Boar and the Clydesdale at their tier two's numbers (the Boar's

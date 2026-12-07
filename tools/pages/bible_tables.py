@@ -56,7 +56,7 @@ FOE_EFFECTS_ON_FOES = {"brace": "braced", "brace_all": "braced", "brace_beside":
                        "appropriate": "appropriated", "phase": "phased"}   # the ladder's (28 October); golden the Thunder Ape's (4 November)
 # A special that is a rider's own mechanic, played as a whole move, counts under the rider.
 MOVE_AS_KEYWORD = {"ablate": "ablate", "jam": "jam", "scorch_all": "scorch", "corrupt_all": "corrupt", "swallow": "swallow", "dispel": "dispel", "golden": "golden_rage"}
-VIA_STATUS = {"primed": [("ablating", "foe")], "paradox": [("suppressed", "foe"), ("numbed", "foe")],
+VIA_STATUS = {"primed": [("ablating", "foe")], "max_overdrive": [("ablating", "foe")], "paradox": [("suppressed", "foe"), ("numbed", "foe")],
               "buckler_up": [("parry", "machine")],
               "applied_momentum": [("brittled", "foe"), ("pinned", "foe")],
               "frozen_momentum": [("brittled", "foe"), ("cryoed", "foe"), ("pinned", "foe"), ("frozen", "foe")],
