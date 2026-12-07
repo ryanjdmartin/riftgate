@@ -64,8 +64,14 @@ extends SceneTree
 ## --noparty (the matrix without the party's cells, 21 October: each bench hero's final, the
 ## hero with its domain's first pack in the other columns as the campaign fields it, and the
 ## finale's line of each domain's first bench hero promoted, beside the packs by default),
+## --powers (7 December: the greedy and the planner play every cell again with two of the
+## commander's powers, each seed its pair, dealt in blocks of as many seeds as powers so every power
+## comes twice a block (_power_pair: whole blocks deal them evenly); the win rates gain a figure for
+## each, and a section reads every power's lift against the same seeds bare and how often the bot
+## used it; the foes stay sized against the squad alone),
 ## --trace "<row id>|<pack id>|<policy>|<seed>" (play that one fight and print its log
-## instead of the matrix; ids as the JSON names them, e.g. "kite|brute x4|greedy|3"),
+## instead of the matrix; ids as the JSON names them, e.g. "kite|brute x4|greedy|3"; with
+## --powers, the seed's pair in hand),
 ## --part i/n (21 October: run only every n-th cell from the i-th, counting from 0 and refused
 ## out of range, into the --json path and no report, so n processes share the matrix on n
 ## cores) and --merge a.json,b.json (the report from those parts' cells, with the same options
@@ -89,6 +95,7 @@ var cool_above := 0
 var shield_ahead := false
 var guard_weight := 1.0   # --guard: a block's worth to the bot, as a share (Policy.guard_weight); 0.05 is the aggressor
 var trace := ""
+var with_powers := false    # --powers: every cell of a rung that uses them played again with a pair of the commander's powers (7 December)
 var damage_scale := 1.0   # the player's blows, scaled; a question asked of the matrix, never written to content here
 var only_rows: Array = []   # --rows: the row ids to run, all when empty
 var boss_tiers := false     # --boss-tiers: every boss at tiers two and three, with its escort and alone (2 November)
@@ -210,8 +217,12 @@ func _init() -> void:
 				if part >= 0 and at % parts != part:
 					continue
 				for k in policies:
-					cells[_key(r, p, k)] = _run_cell(r, p, k)
+					var bare: Array = []   # each seed's result, for the powered cell's lifts
+					cells[_key(r, p, k)] = _run_cell(r, p, k, false, bare)
 					fights += seeds
+					if with_powers and Policy.uses_powers(k):
+						cells[_powered_key(r, p, k)] = _run_cell(r, p, k, true, bare)
+						fights += seeds
 		secs = (Time.get_ticks_msec() - t0) / 1000.0
 	if part >= 0:
 		var pj := FileAccess.open(json_path, FileAccess.WRITE)
@@ -267,7 +278,6 @@ func _parse_args() -> void:
 				i += 1
 			"--damage":
 				damage_scale = maxf(0.05, float(v))
-				i += 1
 				i += 1
 			"--cool-above":
 				cool_above = clampi(int(v), 0, 100)
@@ -343,6 +353,8 @@ func _parse_args() -> void:
 			"--trace":
 				trace = v
 				i += 1
+			"--powers":
+				with_powers = true
 			"--part":
 				# A part counts from 0 (0/4 to 3/4). One out of range is refused, never clamped: a
 				# clamped 4/4 runs 3/4's cells twice and leaves 0/4's unrun.
@@ -383,9 +395,10 @@ func _merge_parts() -> Dictionary:
 	for r in rows:
 		for p in packs:
 			for k in policies:
-				if not cells.has(_key(r, p, k)):
-					push_error("--merge: no part ran %s" % _key(r, p, k))
-					return {}
+				for key in [_key(r, p, k), _powered_key(r, p, k)]:
+					if not cells.has(key) and (key == _key(r, p, k) or (with_powers and Policy.uses_powers(k))):
+						push_error("--merge: no part ran %s" % key)
+						return {}
 	return {"fights": fights, "secs": secs}
 
 
@@ -398,7 +411,7 @@ static func _whole(v, key: String = ""):
 			out[k] = _whole(v[k], str(k))
 		return out
 	if v is float:
-		return v if key in ["hull_lost_pct", "hull_lost_sq", "foes_killed_pct", "heat_peak", "forgone", "end_heat"] else int(roundf(v))
+		return v if key in ["hull_lost_pct", "hull_lost_sq", "foes_killed_pct", "heat_peak", "forgone", "end_heat", "bare_lost_pct"] else int(roundf(v))
 	return v
 
 
@@ -611,8 +624,28 @@ static func _key(r: Dictionary, p: Dictionary, k: int) -> String:
 	return "%s|%s|%s" % [r["id"], p["id"], Policy.kind_name(k)]
 
 
-## One fight, played to its end: {sk, pol, hull_max, foes, outcome}.
-func _fight(r: Dictionary, p: Dictionary, k: int, seed_value: int) -> Dictionary:
+## A powered cell's key (--powers): the bare cell's, its rung marked.
+static func _powered_key(r: Dictionary, p: Dictionary, k: int) -> String:
+	return _key(r, p, k) + "+powers"
+
+
+## The commander's powers a seed brings (--powers), by id in slot order: the powers the engine runs
+## (Commander.ids) dealt in blocks of a seed a power, each block pairing every power with the one a
+## step further on, the step growing a block at a time, so every power comes twice a block and meets
+## every other as the blocks run.
+func _power_pair(seed_value: int) -> Array:
+	var ids := Commander.ids(db)
+	var n := ids.size()
+	if n < 2:
+		return ids
+	var a := (seed_value - 1) % n
+	var step := 1 + ((seed_value - 1) / n) % (n - 1)
+	return [ids[a], ids[(a + step) % n]]
+
+
+## One fight, played to its end: {sk, pol, hull_max, foes, outcome}. `pair`: the commander's powers
+## it brings, by id (--powers); none by default.
+func _fight(r: Dictionary, p: Dictionary, k: int, seed_value: int, pair: Array = []) -> Dictionary:
 	var sk := Skirmish.new(seed_value)
 	var hull_max := 0
 	var uid := 0
@@ -665,6 +698,8 @@ func _fight(r: Dictionary, p: Dictionary, k: int, seed_value: int) -> Dictionary
 	sk.add_foes(fielded)
 	if p.has("layout"):
 		sk.layout = Array(p["layout"]).duplicate()   # a composition's grid, as a battle deals it (the long wall brief, section 6)
+	if not pair.is_empty():
+		sk.set_powers(Commander.build(pair, db))
 	sk.begin()
 	var pol := Policy.make(k, seed_value)
 	pol.cool_above = cool_above
@@ -960,15 +995,17 @@ func _trace_one() -> int:
 	if r.is_empty() or p.is_empty() or k < 0:
 		push_error("unknown row, pack or policy in --trace (rows: %s; packs: %s)" % [_ids(rows), _ids(packs)])
 		return 1
-	var f := _fight(r, p, k, int(parts[3]))
+	var pair := _power_pair(int(parts[3])) if with_powers and Policy.uses_powers(k) else []
+	var f := _fight(r, p, k, int(parts[3]), pair)
 	var sk: Skirmish = f["sk"]
-	print("%s vs %s, %s play, seed %s" % [r["name"], p["name"], parts[2], parts[3]])
+	print("%s vs %s, %s play, seed %s%s" % [r["name"], p["name"], parts[2], parts[3], "" if pair.is_empty() else ", powers %s" % ", ".join(PackedStringArray(pair))])
 	for line in sk.log:
 		print("  " + line)
 	var pol: Policy = f["pol"]
-	print("outcome %s after %d rounds%s; rerolls %d; overheat hull %d; spends %s%s" % [
+	print("outcome %s after %d rounds%s; rerolls %d; overheat hull %d; spends %s%s%s" % [
 		Skirmish.Outcome.keys()[f["outcome"]], pol.rounds, " (stalled)" if pol.stalled else "", pol.rerolls, pol.overheat_hull, str(pol.spends),
-		"" if pol.kind != Policy.PLANNER else "; %d decisions weighed, %d spent otherwise than the greedy would" % [pol.plans, pol.plan_changes]])
+		"" if pol.kind != Policy.PLANNER else "; %d decisions weighed, %d spent otherwise than the greedy would" % [pol.plans, pol.plan_changes],
+		"" if pair.is_empty() else "; powers used %s" % str(pol.power_uses)])
 	for ms in sk.mechs:
 		print("  %s: hull %d/%d, shield %d, heat %d" % [ms.unit.display_name, ms.unit.hull, ms.unit.hull_max, ms.unit.shield, ms.heat])
 	return 0
@@ -981,16 +1018,21 @@ static func _ids(list: Array) -> String:
 	return ", ".join(out)
 
 
-## One cell: `seeds` fights of a row against a pack under one policy, summed.
-func _run_cell(r: Dictionary, p: Dictionary, k: int) -> Dictionary:
+## One cell: `seeds` fights of a row against a pack under one policy, summed. A bare cell writes each
+## seed's result into `by_seed`; a powered one (--powers) brings each seed's pair (_power_pair) and
+## reads it back, so every power's fights are summed beside the same seeds bare (`powers`: by id, the
+## fights that brought it, the bot's uses, the wins and the hull lost with it and bare).
+func _run_cell(r: Dictionary, p: Dictionary, k: int, powered := false, by_seed: Array = []) -> Dictionary:
 	var agg := {"fights": 0, "victory": 0, "defeat": 0, "stalled": 0,
 		"rounds": 0, "rounds_won": 0, "hull_lost_pct": 0.0, "mechs_lost": 0, "foes_killed_pct": 0.0,
 		"overheat_hull": 0, "rerolls": 0, "spends": {}, "reach": {}, "taken": {},
 		"overheats": 0, "heat_peak": 0.0, "hot_rounds": 0, "forced": 0, "forgone": 0.0, "end_heat": 0.0,
 		"plans": 0, "plan_changes": 0, "actions": 0, "banked": 0, "gate_free": 0, "paints": 0, "paints_cashed": 0,
-		"hull_lost_sq": 0.0}   # the squares, so a cell's spread of hull lost reads beside its mean (a swing, 3 November)
+		"hull_lost_sq": 0.0,   # the squares, so a cell's spread of hull lost reads beside its mean (a swing, 3 November)
+		"powers": {}}
 	for s in range(seeds):
-		var fight := _fight(r, p, k, s + 1)
+		var in_hand := _power_pair(s + 1) if powered else []
+		var fight := _fight(r, p, k, s + 1, in_hand)
 		var sk: Skirmish = fight["sk"]
 		var pol: Policy = fight["pol"]
 		var hull_max: int = fight["hull_max"]
@@ -1014,6 +1056,19 @@ func _run_cell(r: Dictionary, p: Dictionary, k: int) -> Dictionary:
 		var lost_pct := 100.0 * (hull_max - hull) / maxi(1, hull_max)
 		agg["hull_lost_pct"] += lost_pct
 		agg["hull_lost_sq"] += lost_pct * lost_pct
+		var won := not pol.stalled and outcome == Skirmish.Outcome.VICTORY
+		if not powered:
+			by_seed.append({"won": won, "lost_pct": lost_pct})
+		elif s < by_seed.size():
+			for id in in_hand:
+				var e: Dictionary = agg["powers"].get(id, {"fights": 0, "uses": 0, "victory": 0, "bare_victory": 0, "hull_lost_pct": 0.0, "bare_lost_pct": 0.0})
+				e["fights"] += 1
+				e["uses"] += int(pol.power_uses.get(id, 0))
+				e["victory"] += 1 if won else 0
+				e["bare_victory"] += 1 if by_seed[s]["won"] else 0
+				e["hull_lost_pct"] += lost_pct
+				e["bare_lost_pct"] += float(by_seed[s]["lost_pct"])
+				agg["powers"][id] = e
 		agg["mechs_lost"] += lost
 		var dead := 0
 		for f in foes:
@@ -1096,7 +1151,7 @@ func _report(fights: int, secs: float) -> String:
 	L.append("")
 	L.append("Generated by `tools/balance.gd` on %s: %d fights in %.0f s%s, %d seeds a cell, policies %s%s%s. Do not edit by hand." % [
 		Time.get_date_string_from_system(), fights, secs, "" if merge.size() < 2 else " (%d parts side by side)" % merge.size(), seeds, ", ".join(_policy_names()),
-		("" if cool_above <= 0 else ", keeping heat under %d%% of the maximum" % cool_above) + ("" if Skirmish.pilot.is_empty() else ", a pilot light (%s)" % str(Skirmish.pilot)) + ("" if Skirmish.overheat_scale <= 1 else ", an overheat burning %d hull a point" % Skirmish.overheat_scale) + ("" if Skirmish.overheat_corrupt <= 0 else ", an overheat corrupting its component ×%d" % Skirmish.overheat_corrupt) + ("" if not shield_ahead else ", a standing shield valued by next round's blows") + ("" if guard_weight == 1.0 else ", a block at %d%% of its worth (the aggressor's habit)" % int(round(guard_weight * 100.0))),
+		("" if cool_above <= 0 else ", keeping heat under %d%% of the maximum" % cool_above) + ("" if Skirmish.pilot.is_empty() else ", a pilot light (%s)" % str(Skirmish.pilot)) + ("" if Skirmish.overheat_scale <= 1 else ", an overheat burning %d hull a point" % Skirmish.overheat_scale) + ("" if Skirmish.overheat_corrupt <= 0 else ", an overheat corrupting its component ×%d" % Skirmish.overheat_corrupt) + ("" if not shield_ahead else ", a standing shield valued by next round's blows") + ("" if guard_weight == 1.0 else ", a block at %d%% of its worth (the aggressor's habit)" % int(round(guard_weight * 100.0))) + ("" if _powered_policies().is_empty() else ", %s played again with two of the commander's powers" % ", ".join(_powered_policies().map(func(k) -> String: return Policy.kind_name(k)))),
 		"" if is_equal_approx(damage_scale, 1.0) else ", the player's damage scaled by %.2f" % damage_scale]
 		+ ("" if fit_module.is_empty() else " Each row runs beside its twin with the %s fitted to every machine." % str(db.modules[fit_module].get("name", fit_module)))
 		+ ("" if bumps.is_empty() else " Every machine bumped: %s." % ", ".join(bumps.map(func(b) -> String: return "%s %+d" % [b[0], b[1]])))
@@ -1107,9 +1162,12 @@ func _report(fights: int, secs: float) -> String:
 	L.append("")
 	L.append("Read the bands, not the numbers. A pack random play beats is too easy; a pack greedy play cannot beat is a wall; a cell where both rungs land together holds no decision. Numbers in content are placeholders, so this is the shape of the game, not its balance.")
 	L.append("")
-	L.append("## Win rate, %s" % " / ".join(_policy_names()))
+	var win_names := _policy_names()
+	for k in _powered_policies():
+		win_names.append("%s with powers" % Policy.kind_name(k))
+	L.append("## Win rate, %s" % " / ".join(win_names))
 	L.append("")
-	L.append("Percent of fights won, one figure per policy. Each row fights each pack from full hull, with its default loadout.")
+	L.append("Percent of fights won, one figure per policy. Each row fights each pack from full hull, with its default loadout." + ("" if not with_powers else " A rung with powers brings two of the commander's powers, each seed its pair, on the same seeds as its bare figure."))
 	L.append("")
 	L.append(_header())
 	for r in rows:
@@ -1118,6 +1176,9 @@ func _report(fights: int, secs: float) -> String:
 			var parts: Array[String] = []
 			for k in policies:
 				var a: Dictionary = cells[_key(r, p, k)]
+				parts.append("%d" % _pct(a["victory"], a["fights"]))
+			for k in _powered_policies():
+				var a: Dictionary = cells[_powered_key(r, p, k)]
 				parts.append("%d" % _pct(a["victory"], a["fights"]))
 			cell.append(" / ".join(parts))
 		L.append("| " + " | ".join(cell) + " |")
@@ -1203,6 +1264,8 @@ func _report(fights: int, secs: float) -> String:
 			economy += " Paints %.2f a fight, %d%% cashed by an ally's Direct spend." % [float(paints) / maxi(1, fought), _pct(cashed, paints)]
 		L.append("- **%s**: %s. Rerolls %.2f a round.%s" % [r["name"], ", ".join(parts), float(rerolls) / maxi(1, rounds), economy])
 	L.append("")
+	for k in _powered_policies():
+		L.append_array(_powers_report(k))
 	L.append_array(_reach_report(top))
 	return "\n".join(L)
 
@@ -1444,6 +1507,67 @@ func _header() -> String:
 	for i in range(names.size()):
 		sep.append("---")
 	return "| " + " | ".join(names) + " |\n| " + " | ".join(sep) + " |"
+
+
+## The rungs played again with powers (--powers): those of the run that use them.
+func _powered_policies() -> Array[int]:
+	var out: Array[int] = []
+	if with_powers:
+		for k in policies:
+			if Policy.uses_powers(k):
+				out.append(k)
+	return out
+
+
+## The commander's powers under rung `k` (--powers): over every row and pack, each power's fights,
+## the bot's uses a fight, and the win rate and the hull lost of those fights beside the same seeds
+## bare, the largest lift in wins first.
+func _powers_report(k: int) -> Array[String]:
+	var L: Array[String] = []
+	var per := {}
+	var fights := 0
+	var won := 0
+	var bare_won := 0
+	var lost := 0.0
+	var bare_lost := 0.0
+	for r in rows:
+		for p in packs:
+			var a: Dictionary = cells[_powered_key(r, p, k)]
+			var b: Dictionary = cells[_key(r, p, k)]
+			fights += int(a["fights"])
+			won += int(a["victory"])
+			bare_won += int(b["victory"])
+			lost += float(a["hull_lost_pct"])
+			bare_lost += float(b["hull_lost_pct"])
+			var got: Dictionary = a.get("powers", {})
+			for id in got.keys():
+				var into: Dictionary = per.get(id, {})
+				for key in got[id].keys():
+					into[key] = into.get(key, 0) + got[id][key]
+				per[id] = into
+	L.append("## The commander's powers, %s" % Policy.kind_name(k))
+	L.append("")
+	L.append("Every cell played again with two of the commander's powers, each seed its pair, dealt so that every power comes as often as any and meets every other. Over every row and pack, each power's fights, the bot's uses of it a fight, and those fights' win rate and hull lost (percent of the row's hull) with the pair against the same seeds bare. Its partner is any of the others, so a lift is the power's beside an average one. The foes are sized against the squad alone, so a lift reads what a power adds to it.")
+	L.append("")
+	L.append("With two powers the %s won %d%% of %d fights where it won %d%% bare, and lost %d%% of its hull where it lost %d%%." % [
+		Policy.kind_name(k), _pct(won, fights), fights, _pct(bare_won, fights), int(roundf(lost / maxi(1, fights))), int(roundf(bare_lost / maxi(1, fights)))])
+	L.append("")
+	L.append("| Power | Fights | Uses a fight | Won, bare to with | Hull lost, bare to with |")
+	L.append("| --- | --- | --- | --- | --- |")
+	var ids: Array = per.keys()
+	var lift := func(id) -> float: return float(int(per[id]["victory"]) - int(per[id]["bare_victory"])) / maxi(1, int(per[id]["fights"]))
+	ids.sort_custom(func(x, y) -> bool: return lift.call(x) > lift.call(y) or (lift.call(x) == lift.call(y) and str(x) < str(y)))   # a tie by id, so a merged run reads as a whole one
+	for id in ids:
+		var e: Dictionary = per[id]
+		var n := maxi(1, int(e["fights"]))
+		var w := _pct(int(e["victory"]), n)
+		var bw := _pct(int(e["bare_victory"]), n)
+		var h := int(roundf(float(e["hull_lost_pct"]) / n))
+		var bh := int(roundf(float(e["bare_lost_pct"]) / n))
+		L.append("| %s | %d | %.2f | %d%% to %d%% (%+d) | %d%% to %d%% (%+d) |" % [
+			str(db.powers.get(id, {}).get("name", id)), int(e["fights"]), float(e["uses"]) / n, bw, w, w - bw, bh, h, h - bh])
+	L.append("")
+	return L
 
 
 func _policy_names() -> Array[String]:

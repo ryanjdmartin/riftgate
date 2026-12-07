@@ -55,6 +55,7 @@ const TABLE := {
 	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "spun_up": ["spin", "buff"], "ricochet": ["ricochet", "buff"],
 	"caustic_coating": ["caustic", "buff"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder; its own mark, a drop
 	"parry": ["parry", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, a shield turning a blow
+	"max_overdrive": ["overdrive", "buff"],   # the Puffin's Afterburner (7 December): every stack Ablate on the next weapon's target at once, a round driven by Ablate's flame
 	"buckler_up": ["buckler", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
 	"knell": ["knell", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)

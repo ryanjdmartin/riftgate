@@ -819,6 +819,18 @@ def m_supercooled():
     return loaded(snowflake())
 
 
+def m_overdrive():
+    # Maximum Overdrive (the Puffin's Afterburner, 7 December): every stack of Ablate carried by the
+    # next weapon at once, a round driven by its fire, flying up and to the right with Ablate's flame
+    # behind it. Its own silhouette, never Primed's round beside the flame.
+    r = shell(12.0, 2.6, 9.6, 5.6)
+    fire = shrink(flip_y(flame()), 0.66)
+    fire = move(fire, 0, 11.2 - fire.bounds[1])
+    g = turn(U([gap(fire, r), r]), 45)
+    x0, y0, x1, y1 = g.bounds
+    return move(g, 12.0 - (x0 + x1) / 2.0, 12.0 - (y0 + y1) / 2.0)
+
+
 def m_ammo():
     # Ammo: three rounds standing.
     def shell(x):

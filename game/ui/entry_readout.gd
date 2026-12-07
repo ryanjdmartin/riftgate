@@ -1312,16 +1312,23 @@ static func zap_line(cost: int, add: int) -> Dictionary:
 	return marked(text_line("effect", said, "rule"), [passive_mark("shield", "-%d" % cost, Palette.SHIELD)])
 
 
-## The heat its machine's dump would pass now (the Puffin's, 19 November), by heat's mark as the die
-## shows it beside the stacks.
-static func pass_line(heat: int) -> Dictionary:
-	var said := Templates.say("hold.passes", {"n": heat}) if heat > 0 else Templates.say("hold.passes_none")
+## The heat its machine's dump would pass now (the Puffin's, 19 November; Skirmish.pass_preview), by
+## heat's mark as the die shows it beside the stacks: the most one Frame could take, or what the heat
+## pump's even split moves in all (`every`); none where the machine carries none (`carried`) or no
+## other Frame can take any.
+static func pass_line(heat: int, carried: int, every := false) -> Dictionary:
+	var said := Templates.say("hold.passes_none")
+	if heat > 0:
+		said = Templates.say("hold.passes_all" if every else "hold.passes", {"n": heat})
+	elif carried > 0:
+		said = Templates.say("hold.passes_full")
 	return marked(text_line("effect", said, "rule"), [mark("heat", Palette.HEAT, false)])
 
 
-## What its machine's pull takes off an ally this equipment is spent on (the Puffin's, 19 November).
+## What its machine's pull takes off an ally this equipment is spent on (the Puffin's, 19 November):
+## up to its number, or all of it (Effects.PULL_ALL: the Puffin's Heatsink, 5 December).
 static func pull_line(most: int) -> Dictionary:
-	var said := Templates.say("hold.pull", {"n": most})
+	var said := Templates.say("hold.pull_all") if most >= Effects.PULL_ALL else Templates.say("hold.pull", {"n": most})
 	return marked(text_line("effect", said, "rule"), [mark("heat", Palette.HEAT, false)])
 
 

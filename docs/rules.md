@@ -180,7 +180,11 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   machine alone, and the field's tip on that Sprite says so ("by other Sprites"). Peacekeeper, on its Drone: its reboot Suppresses the Sprite its Enforcer is on, as
   the lock's Resolve does; then, as each round ends, its Enforcer hits that Sprite for 2, a hit no use
   makes, and lays exactly 1 Exposed, which holds through the next player turn (a Ward turning the
-  Exposed and never the hit). A direction may be back in design, a planned draft:
+  Exposed and never the hit). The Puffin's, a tier two's single pick, each on its Overdrive
+  Injector: Heatsink, its pull taking all of an ally's heat in place of up to 6, its overheat's burn
+  halved, rounded down, its shield breaking as ever, and the Injector aimed at every other Frame,
+  splitting its heat evenly over them (Passes heat, below); Afterburner, the Injector granting
+  Maximum Overdrive in place of Empowered, a stack for every 2 heat passed. A direction may be back in design, a planned draft:
   kept in content, its depth and its steps' effects unchecked against the engine, and never
   offered.
 - **No recovery on the die**: a component is a weapon or equipment. No stock die holds a
@@ -248,7 +252,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    first and then its hull past armour, and loses a stack; its Regenerating then pays a point
    of shield a stack and loses one, and its Coolant takes a point of heat a stack and loses one;
    its Scorched and its Sapped go;
-   then heat over a machine's maximum burns hull one for one and stays on the gauge, burning
+   then heat over a machine's maximum burns hull one for one (half, rounded down, where a rule
+   halves it: the Puffin's Heatsink) and stays on the gauge, burning
    again every turn it stands there; the first such turn since the machine's last reboot is
    its overheat, and its shield breaks; then each machine's Empowered halves, and a dark entry
    whose rounds are done lights again (a cooldown). A rebooting machine has vented as
@@ -286,7 +291,7 @@ landed, lost to a stun or skipped.
   stack and a swallow taken this round lands after, a web bursts, the lights burst, a
   Peacekeeper's Enforcer strikes, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
-- **It is spent**: the primers by a weapon fired, Spun Up, the Aile buffs
+- **It is spent**: the primers by a weapon fired, Spun Up, Maximum Overdrive, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
   its machine's reboot.
@@ -380,12 +385,16 @@ whole. A second one renews to the larger count, never adds.
   no rounds when the status runs down on its own (Empowered), waits for the weapon that spends
   it (Spun Up, a primer) or lasts the fight (Ricochet).
 - **Passes heat** (a rule on a piece of equipment: the Puffin's Overdrive Injector): spent on an
-  ally, it passes its machine's whole heat onto that ally, its overheat with it and past the
-  ally's maximum too, through the heat path (what the ally does with heat gained answers it: the
-  Storm Petrel's shield), and grants its status a stack for every step of heat printed on it,
-  rounded down (Empowered 1 for every 2). Its machine's gauge is empty after it; heat it takes an
-  ally past the maximum burns as the turn ends, and the ally's first such turn is its overheat.
-  The die shows the stacks it would grant now and the heat beside them.
+  ally, it moves its machine's heat onto that ally, its overheat first, until the ally holds the
+  share of its own maximum printed on it, rounded down (60%), through the heat path (what the ally
+  does with heat gained answers it: the Storm Petrel's shield), and grants its status a stack for
+  every step of heat printed on it, rounded down (Empowered 1 for every 2). What the ally cannot
+  take stays on its machine, and an ally at its share or past it takes none, so it never takes an
+  ally past its maximum. Aimed at every other Frame (the Puffin's Heatsink), it splits its
+  machine's heat evenly over them, rounded down, each share held to that Frame's share of its
+  maximum, each Frame a stack for every step it takes; what no share carries stays. It pulls
+  none. The die shows the stacks it would grant now (the most one ally could take, or the most any
+  Frame takes of the split) and the heat beside them.
 - **A debuff** is equipment aimed at a foe (a setter, a swap), spent on a foe in reach as a
   weapon is: its keywords are its whole effect, no effect adds damage to it (Empowered, Spun
   Up), no primer rides it, and its heat is paid as a weapon's. A debuff's entry is read as it is
@@ -862,7 +871,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **The lights** (the Giant Sloth's Palladium Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
-  use spends goes with the shot (the primers, Spun Up, the Aile buffs, a Parry).
+  use spends goes with the shot (the primers, Spun Up, Maximum Overdrive, the Aile buffs, a Parry).
   As the round ends, after the webs burst, the lights burst in strike order (the front rank left to
   right, then the back), all of them one use of its weapon: each lands the weapon's number on every
   foe in its slot and its Spread and Penetrate on the slots round it, a foe met once a light (a
@@ -1211,6 +1220,10 @@ On a machine:
   ablate.
 - **Spun Up** (buff): the next weapon the machine spends deals +1 a stack and takes every
   stack; equipment leaves them standing; carried between turns until a weapon takes it.
+- **Maximum Overdrive** (buff, the Puffin's Afterburner): the next weapon the machine uses lays
+  every stack as Ablate on its target, once whatever its hits, at the use's Resolve with its other
+  riders, and takes every stack; a Sprite its area reaches takes none, a kill wastes it, equipment
+  and a debuff leave them standing; carried between turns until a weapon takes it.
 - **Ricochet** (buff, the Skua's): after a weapon fires, it hits its target again for 1, once a
   stack, once all its own strikes are done. Each is the machine's hit, never the weapon's: its
   number 1 in place of the entry's, the firer's modifiers on it (Empowered adds, and the zap),
@@ -1523,7 +1536,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   extra too). A spend is never refused for its heat. Heat may pass the maximum during the
   player's turn harmlessly, and it stays there: at the end of the turn, before the enemy acts,
   every point past the maximum burns a point of hull, and burns again every turn it stands
-  (Overheated, a stack a point). The first such turn since the machine's last reboot is its
+  (Overheated, a stack a point); a rule may halve the burn, rounded down (the Puffin's Heatsink),
+  never the overheat's break. The first such turn since the machine's last reboot is its
   overheat: its shield breaks, and what an overheat sets off fires, once between reboots. With
   volatile and what its Ablate takes, it is the way a machine dies on its own turn. Nothing cools by itself: a reboot
   takes the heat to nothing, and what cooling a machine is granted (a vent, a module, a
@@ -1638,8 +1652,10 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   under the maximum it reads as free, never as fuel. A machine that may reboot after an
   action (the Swift's) spends first where a spend is worth making, its heat free before
   the vent, and reboots after it. It weighs a pull as the ally's cooling less what the heat costs
-  on its own gauge, and a dump as the buff its heat makes and its own gauge emptied, less what
-  the heat costs on the ally's.
+  on its own gauge, and a dump as the buff the heat it passes makes and that much off its own
+  gauge, less what the heat costs on the ally's; a split over every other Frame, each Frame's share
+  so, together. It reads a halved burn at its half, and Maximum Overdrive as the Ablate it will
+  lay, at the weight it reads any Ablate at.
 - **The Hardlight Generator** (the Storm Petrel's passive): every point of heat it gains, from
   any source (a spend of its own, a foe's Scorched, a passive's), stands up a point of shield as
   the gauge climbs, on a shield that stands and up to its maximum; a Broken shield gains none
@@ -1958,9 +1974,10 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   Kite's), as any shield gained is; on a foe killed it may give its machine shield (the
   Buzzard's, 2 a fall), a shield gain like any, so a broken shield takes none.
 - On buffing an ally a passive may **pull** the ally's heat (the Puffin's Downwash Exchanger:
-  up to 4): that much of what the ally carries, its overheat first, comes off it onto this
-  machine through the heat path, so this machine may pass its own maximum and burns for it as
-  the turn ends. A piece that passes heat pulls none: its heat goes the other way.
+  up to 6, or all of it in its Heatsink): that much of what the ally carries, its overheat first,
+  comes off it onto this machine through the heat path, so this machine may pass its own maximum
+  and burns for it as the turn ends. A piece that passes heat pulls none: its heat goes the other
+  way.
 - A passive may charge every weapon its machine spends a **zap**, a cost in shield for a flat
   add (the Buzzard's: 2 shield for +2). It is paid unasked as the spend begins whenever the
   shield holds the cost: short of it the weapon fires plain, and the last point paid breaks
