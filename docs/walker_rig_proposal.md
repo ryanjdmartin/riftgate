@@ -181,8 +181,13 @@ foot's pace: "both outer and inner legs take quick steps that look super awkward
 the geometry if you have to, there shouldn't be any cadence changes when turning"). So the bear's knees
 fold further forward at rest, its thigh and shin longer to the same hip and foot (a foot reached about
 12 units fore and aft, near straight; about 21 now), its knees straighten to 55°, and its ankles turn
-±45°, tilt ±30° and pitch to −55° (Claude's leans); its death folds its legs less to match. Claude's
-lean: off for bipeds, whose feet sit close to the pivot.
+±45°, tilt ±30° and pitch to −55° (Claude's leans); its death folds its legs less to match. A foot lands
+facing the way its own path goes where that is further into the turn than the body turns while it
+stands (Ryan, of Version 422: "the inner feet aren't pointing in ... point the feet in the direction of
+the destinations"): in a corner at pace the inner fore foot lands 33° in, against 19.5°, held there by
+its ankle's lead limit; the hind feet, whose paths swing out as the body turns, keep the body's lead.
+The paths follow the travel's own bearing as the facing catches up with it. Claude's lean: off for
+bipeds, whose feet sit close to the pivot.
 
 Measured on the bear against Version 420 (feet lifted a foot a second, and those forced off where the
 leg could not hold them, over four seconds; a corner at pace, a tight one, on the spot): 1.62 (12
