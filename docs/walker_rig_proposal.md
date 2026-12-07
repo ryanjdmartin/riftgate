@@ -17,8 +17,12 @@ solve, `SQUARE_SWAY` and the miss check; they go with the roster's move. The Cas
 is out (section 2, Runs); its set-off and stop are not yet reworked. After Ryan's read of Version 412:
 a walking foot turns early in its swing (by half of it) to land facing the way the body will face as it
 lifts, at most three quarters of its ankle's turn, eased onto a change of turn over a tenth of a second
-(landed turned by half that, turning through straight, Ryan read it as toeing out of the turn; a run's
-lands straight: turned, the Cassowary slid more and was off its feet longer). After his read of
+(landed turned by half that, turning through straight, Ryan read it as toeing out of the turn). A run's
+foot lands turned too since 6 December, on his "the foot planting the turn direction at the ankle" (on
+the rig of 5 December it slid more turned and was off its feet longer, so it had landed straight): its
+held feet slide 0.02 of its size a second at the most in its corners and tight turns (0.41 and 0.65
+straight) and are off both feet 21 frames in the tight turn (31), but slide more in the slow turn (0.63,
+0.31). After his read of
 Version 414 (the inner foot "still toeing the opposite way"): the landing counts a turn still growing
 (how fast the turn grows, eased the same tenth of a second, carried on through the stand and never past
 the turn's end), since the hangar's corners come on in a quarter of a second and the inner foot, landing
@@ -34,7 +38,17 @@ the outer foot, down before the corner, lifts toed out 34° (16 before, when it 
 turns back through its swing. Against ±25 and ±15 in the rig's corners: no forced step (9 and 7
 before) and never off both feet (15 and 18 frames), but a held foot slides more at its worst (0.43 and
 0.42 of its size a second, 0.17 and 0.04); a step on toeing out 25° fired only as its own lift came and
-handed its step to its swing mid-way, so it is not in; a
+handed its step to its swing mid-way, so it is not in. After his read of Version 417 (the landings
+"over or undershooting the steps and having to correct their stance"): over its last stride and a half
+of travel a walker's stride goes at the rate that brings it, as its travel runs out, to a phase where
+its feet stand together nearest their rest (the set-off's own measure, each phase near the best), so
+it stops on its feet. Its feet travel after it
+stops, in its size, over eight straight moves (mean, worst): the Nemesis 0.06 and 0.08 (0.28 and 0.43
+before), the Baboon 0.04 and 0.09 (0.33, 0.51), the Ammit 0.35 and 0.38 (0.69, 0.75), the Polar Bear
+0.22 and 0.22 (0.37, 0.50), the spiders a little less, the Clydesdale the same. Not a run: planned, the
+Cassowary's stride went twice its cadence over most of a short move (its stride is 133, and its
+stride runs on ahead of its travel as it slows), for 0.23 and 0.27 (0.25, 0.42), and Ryan read it on
+Version 418 as "lost its loping gait and is hot stepping its legs fast"; a
 swinging foot's hip roll gives way across its swing rather than reaching for its plane; and a turning
 ankle stops at its limit within the reach rather than failing it, which had snapped the Cassowary's
 swinging hip twenty degrees in a frame as it set off.

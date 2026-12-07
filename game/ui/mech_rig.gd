@@ -202,6 +202,8 @@ const ANKLE_LEAD := 0.5      # the share of its swing a turning ankle's foot tak
 const ANKLE_LEAD_MOST := 0.75 # and the share of its ankle's turn that is at the most (_heading_lead)
 const ANKLE_LEAD_EASE := 0.1  # seconds that turn eases toward a change of turn over (_planting)
 const ANKLE_SLACK := 0.5     # degrees a turning ankle is asked past its limit, across or about the floor's up, before its planted foot steps (_planting)
+const STOP_PLAN := 1.5        # strides of travel left over which a walker brings its stride to a phase it stops at (drive)
+const STOP_NEAR := 1.25       # how near the nearest of all a phase's feet are to where they stand, at the most, for it to stop at
 const SQUARE_TRIAL := 60.0    # degrees a limb's root is tried turned at, either way, to read the turn it takes (_square_roll)
 # A walker plants its feet as it walks (_planting): a foot its gait has down stays where it stands,
 # carried with the ground through the machine's own travel and turn, and is let go as its gait lifts it,
@@ -371,6 +373,8 @@ var _square: Dictionary = {}       # squaring up as it stops (_square_up): {"t",
 var _square_plans: Dictionary = {} # "main", or "start" for the gait it starts and stops in -> the limbs it squares up on (_square_plan)
 var _square_starts: Dictionary = {} # the same keys -> the phase of its cycle a walker sets off at, its feet nearest where they stand at rest
 var _square_flies: Dictionary = {} # the same keys -> whether some phase of its cycle has no foot down (a run's flight: _runs)
+var _square_stops: Dictionary = {} # the same keys -> the phases of its cycle a walker stops at, its feet together nearest where they stand at rest (drive)
+var _stop_at := NAN                # the phase its planned stop ends on, counted on from its stride's start (drive)
 var _speed_was := 0.0              # the speed the last frame was driven at (drive: a run's stride shortens only as it falls)
 var _stride_k := 1.0               # the share of its stride a run's travel carries (drive), 1 for any other gait: how high its swing lifts
 var _cycle_rate := 0.0             # the rate its stride goes at, in model units a second (drive): the travel and a step round on the spot
@@ -680,6 +684,7 @@ func use_gait(g: Dictionary) -> void:
 	_square_plans = {}
 	_square_starts = {}
 	_square_flies = {}
+	_square_stops = {}
 	_plants = {}
 	_square = {}
 	_unsquare = {}
@@ -3143,11 +3148,33 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 		_main_offset = float(_square_starts.get("main", 0.0)) * maxf(1.0, float(gait.get("stride", 40.0))) - _dist
 	_blend = move_toward(_blend, target, delta / rate)
 	_turn_blend = move_toward(_turn_blend, 1.0 if turning else 0.0, delta / (MOVE_BLEND_IN if turning else TURN_BLEND_OUT))
+	var stride_main := maxf(1.0, float(gait.get("stride", 40.0)))
+	var was_at := (_dist + _main_offset) / stride_main   # where its stride is, counted on from its start
 	# The stride counts the travel itself, never the smoothed speed: that trailed the body, so a
 	# foot down was dragged along as it pulled away and shoved on as it stopped.
 	_dist += (maxf(0.0, speed) + pivot) * delta
 	if run:
 		_main_offset += (cycle - maxf(0.0, speed) - pivot) * delta   # a run's stride kept at its least cadence, ahead of its travel
+	# Its last strides planned (Ryan, 6 December, of the Nemesis and the Cassowary: "over or undershooting
+	# the steps and having to correct their stance"): over its last STOP_PLAN strides of travel its stride
+	# goes at the rate that brings it to a phase it stops at (_square_stops), the one nearest where its own
+	# would, as its travel runs out, so it stops on its feet rather than stepping them square after. Never a
+	# run's (of the Cassowary's, so planned: "lost its loping gait and is hot stepping its legs fast"): its
+	# stride runs on ahead of its travel as it slows, so the travel left says little of the strides left.
+	var stops: Array = _square_stops.get("main", [])
+	if plants and not run and _start_gait.is_empty() and not dead and speed > 0.5 and left > 1e-3 and left < STOP_PLAN * stride_main and not stops.is_empty():
+		if is_nan(_stop_at):
+			var natural := (_dist + _main_offset + left) / stride_main
+			_stop_at = INF
+			for st in stops:
+				for k in [-1.0, 0.0, 1.0]:
+					var at: float = floorf(natural) + float(st) + float(k)
+					if at > was_at + 1e-4 and absf(at - natural) < absf(_stop_at - natural):
+						_stop_at = at
+		var want := was_at + (_stop_at - was_at) * minf(1.0, maxf(0.0, speed) * delta / left)
+		_main_offset += (want - (_dist + _main_offset) / stride_main) * stride_main
+	else:
+		_stop_at = NAN
 	if moving and not _square.is_empty():
 		_cut_square()
 	elif plants and not moving and _square.is_empty() and (showing or _plants.has("limbs")) and not dead:
@@ -3471,15 +3498,25 @@ func _square_plan(key: String) -> Array:
 	# The phase it sets off at: where its feet, down or up, are all together nearest where they stand.
 	var best := 0
 	var least := INF
+	var gaps := []
 	for i in range(SQUARE_SAMPLES if not plan.is_empty() else 0):
 		var gap := 0.0
 		for p in plan:
 			var e: Vector3 = p["ends"][i]
 			var r: Vector3 = p["end"]
 			gap += Vector2(e.x - r.x, e.z - r.z).length()
+		gaps.append(gap)
 		if gap < least - 1e-6:
 			least = gap
 			best = i
+	# The phases it stops at: each nearest of its neighbours, and near the nearest of all (a biped's
+	# either foot forward).
+	var stops := []
+	for i in range(gaps.size()):
+		var gap: float = gaps[i]
+		if gap <= least * STOP_NEAR + 1e-6 and gap <= float(gaps[i - 1]) and gap <= float(gaps[(i + 1) % gaps.size()]):
+			stops.append(float(i) / SQUARE_SAMPLES)
+	_square_stops[key] = stops
 	for p in plan:
 		p.erase("ends")
 	_square_starts[key] = float(best) / SQUARE_SAMPLES
@@ -4089,16 +4126,14 @@ func _step_time(p: Dictionary, stride: float) -> float:
 ## by the turn of the moment alone, an inner foot landing as a sharp corner began was toed out of it before it
 ## lifted (Ryan, 5 December: "the inner foot ... it's still toeing the opposite way it needs to"); stepping round on the spot, twice as far round as the step puts it down (_round_lead: half that turn).
 ## Never past ANKLE_LEAD_MOST of its ankle's limit, so its leg's own set of the ankle as it lands leaves it
-## room: at the whole of it, that carried it past the limit and it stepped again at once. None for a run under
-## way: its foot stands too short a time to need it, and landed turned the Cassowary slid more in its corners
-## and was off both feet longer.
+## room: at the whole of it, that carried it past the limit and it stepped again at once. A run's too (Ryan,
+## 6 December, of the Cassowary: "the foot planting the turn direction at the ankle"): its held feet slid a
+## twentieth of what they did landing straight in its corners, though more in a slow turn.
 func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: float, jn: String) -> float:
 	var y: Array = ((meta[jn] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [0.0, 0.0])
 	var most := deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST
 	if _rounding:
 		return clampf(2.0 * _round_lead(p, n, stride, turn), -most, most)
-	if _runs():
-		return 0.0
 	var downs: Array = p["downs"]
 	var stands := float(downs.count(true)) / maxf(1.0, float(downs.size())) * stride / maxf(1.0, _cycle_rate)   # seconds it stands
 	var end := turn + grow * stands

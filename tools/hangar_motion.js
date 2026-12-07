@@ -263,6 +263,8 @@ const SQUARE = {samples: 36, touch: 0.12, stepMin: 0.18, stepMax: 0.4, reach: 0.
 const ANKLE_LEAD = 0.5;   // MechRig.ANKLE_LEAD: the share of its swing a turning ankle's foot takes to turn to the way it lands
 const ANKLE_LEAD_MOST = 0.75;   // MechRig.ANKLE_LEAD_MOST: and the share of its ankle's turn that is at the most
 const ANKLE_LEAD_EASE = 0.1;   // MechRig.ANKLE_LEAD_EASE: seconds that turn eases toward a change of turn over
+const STOP_PLAN = 1.5;   // MechRig.STOP_PLAN: strides of travel left over which a walker brings its stride to a phase it stops at (drive)
+const STOP_NEAR = 1.25;  // MechRig.STOP_NEAR: how near the nearest of all a phase's feet are to where they stand, at the most, for it to stop at
 const ANKLE_SLACK = 0.5;   // MechRig.ANKLE_SLACK: degrees a turning ankle is asked past its limit, across or about the floor's up, before its planted foot steps
 const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size alike in how far they are a tie stepping round on the spot, the turn's side first
 // MechRig.PLANT_*: a walker plants its feet as it walks (planting): the share of a let-go foot's swing it takes to come up to the height
@@ -812,7 +814,7 @@ class Rig {
     this.gait = g || {};
     this.spin = new Set(Object.keys(this.gait.wheels || {}));   // an act turns a wheel directly, never through a servo
     this.gaitCurves = cycleCurves(this.gait);
-    this.squarePlans = {}; this.squareStarts = {}; this.squareFlies = {}; this.plants = {}; this.square = null; this.unsquare = null; this.unsquareT = -1;   // MechRig.use_gait: the limbs it squares up on are read anew
+    this.squarePlans = {}; this.squareStarts = {}; this.squareFlies = {}; this.squareStops = {}; this.plants = {}; this.square = null; this.unsquare = null; this.unsquareT = -1;   // MechRig.use_gait: the limbs it squares up on are read anew
     // MechRig.use_gait: a gait may start and stop in one of the options (the nineteenth notes)
     const st = this.gait.start, opt = st && this.gaitOptions[st.option];
     this.startGait = opt ? {gait: opt, curves: cycleCurves(opt), below: st.below ?? 0.3, full: st.full ?? 0.8} : null;
@@ -1729,8 +1731,24 @@ class Rig {
     this.turnBlend = moveToward(this.turnBlend || 0, turning ? 1 : 0, delta / (turning ? MOVE_BLEND_IN : TURN_BLEND_OUT));
     // MechRig.drive: the stride counts the travel itself, never the smoothed speed: that trailed the body, so a foot down was
     // dragged along as it pulled away and shoved on as it stopped
+    const strideMain = Math.max(1, this.gait.stride || 40), wasAt = (this.dist + (this.mainOffset || 0)) / strideMain;   // where its stride is, counted on from its start
     this.dist += (Math.max(0, speed) + pivot) * delta;
     if (run) this.mainOffset = (this.mainOffset || 0) + (cycle - Math.max(0, speed) - pivot) * delta;   // a run's stride kept at its least cadence, ahead of its travel
+    // MechRig.drive: its last strides planned (Ryan, 6 December: "over or undershooting the steps and having to correct their stance"): over
+    // its last STOP_PLAN strides of travel its stride goes at the rate that brings it to a phase it stops at (squareStops), the one nearest
+    // where its own would, as its travel runs out, so it stops on its feet rather than stepping them square after; never a run's (of the
+    // Cassowary's, so planned: "lost its loping gait and is hot stepping its legs fast"): its stride runs on ahead of its travel as it slows
+    const stops = this.squareStops.main || [];
+    if (plants && !run && !this.startGait && !this.dead && speed > 0.5 && left > 1e-3 && left < STOP_PLAN * strideMain && stops.length) {
+      const nowAt = () => (this.dist + (this.mainOffset || 0)) / strideMain;
+      if (this.stopAt == null) {
+        const natural = nowAt() + left / strideMain;
+        this.stopAt = Infinity;
+        for (const st of stops) for (const k of [-1, 0, 1]) { const at = Math.floor(natural) + st + k; if (at > wasAt + 1e-4 && Math.abs(at - natural) < Math.abs(this.stopAt - natural)) this.stopAt = at; }
+      }
+      const want = wasAt + (this.stopAt - wasAt) * Math.min(1, Math.max(0, speed) * delta / left);
+      this.mainOffset = (this.mainOffset || 0) + (want - nowAt()) * strideMain;
+    } else this.stopAt = null;
     if (this.moving && this.square) this.cutSquare();
     else if (plants && !this.moving && !this.square && (showing || !!(this.plants && this.plants.limbs)) && !this.dead) this.squareUp();   // its gait showing as it stops, or its feet where a step round on the spot left them
     if (speed > 0.5 || this.speed > 0.5) {   // MechRig._travel: rolling since it last stood still
@@ -1925,11 +1943,15 @@ class Rig {
     this.squareFlies[key] = flies;
     // the phase it sets off at: where its feet, down or up, are all together nearest where they stand
     let best = 0, least = Infinity;
+    const gaps = [];
     for (let i = 0; i < (plan.length ? SQUARE.samples : 0); i++) {
       let gap = 0;
       for (const p of plan) gap += Math.hypot(p.ends[i].x - p.end.x, p.ends[i].z - p.end.z);
+      gaps.push(gap);
       if (gap < least - 1e-6) { least = gap; best = i; }
     }
+    // the phases it stops at: each nearest of its neighbours, and near the nearest of all (a biped's either foot forward)
+    this.squareStops[key] = gaps.flatMap((g, i) => g <= least * STOP_NEAR + 1e-6 && g <= gaps[(i - 1 + gaps.length) % gaps.length] && g <= gaps[(i + 1) % gaps.length] ? [i / SQUARE.samples] : []);
     for (const p of plan) delete p.ends;
     this.squareStarts[key] = best / SQUARE.samples;
     this.squarePlans[key] = plan;
@@ -2375,11 +2397,10 @@ class Rig {
   roundLead(p, n, stride, turn) { return turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
   // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: what the body turns
   // while it stands, the turn carried on as it is growing (`grow`) and never past its end, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
-  // past ANKLE_LEAD_MOST of its ankle's limit; none for a run under way, whose foot stands too short a time to need it
+  // past ANKLE_LEAD_MOST of its ankle's limit; a run's too
   headingLead(p, n, stride, turn, grow, jn) {
     const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST;
     if (this.rounding) return clamp(2 * this.roundLead(p, n, stride, turn), -most, most);
-    if (this.runs()) return 0;
     const stands = p.downs.filter(Boolean).length / Math.max(1, p.downs.length) * stride / Math.max(1, this.cycleRate || 0);   // seconds it stands
     const end = turn + grow * stands;
     if (turn * end < 0) return Math.abs(grow) > 1e-4 ? clamp(turn * turn / -grow * 0.5, -most, most) : 0;   // it ends before the foot lifts
