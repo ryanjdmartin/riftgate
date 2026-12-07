@@ -16,7 +16,7 @@ const MENDER := {"id": "mender", "name": "Mender", "description": "", "effects":
 ## A hull hit that stands a shield up, a gain by another road than the regen.
 const LINER := {"id": "liner", "name": "Liner", "description": "", "effects": [
 	{"trigger": "on_hull_damage", "effect": "add_shield", "value": 10}]}
-## A reboot that fires a piece first, the piece's id "ray".
+## A REBOOT that brings a piece up in its place, the piece's id "ray".
 const RAYED := {"id": "rayed", "name": "Rayed", "description": "", "effects": [
 	{"trigger": "static", "effect": "reboot_piece", "piece": "ray", "label": "Ray"}]}
 
@@ -396,12 +396,13 @@ func test_a_barrier_lands_on_a_broken_shield_and_covers_a_reboot() -> void:
 
 ## A machine whose reboot fires a piece first (the Whip Scorpion's Death Ray, Ryan, 23 November:
 ## "The death ray does it's thing when used, then the Scorpion reboots"): dropped on REBOOT its die
-## brings the piece up and nothing vents yet; spent, the piece fires and the reboot follows, its
-## shield down and its heat gone, bare through the enemy's turn and whole as the next opens; a turn
-## it ends with its die unspent keeps its heat, as any machine's.
+## brings the piece up and nothing vents yet; spent, the piece fires and its own rule reboots the
+## machine, its shield down and its heat gone, bare through the enemy's turn and whole as the next
+## opens; a turn it ends with its die unspent keeps its heat, as any machine's.
 func test_a_reboot_piece_fires_and_then_the_machine_reboots() -> void:
 	var ray := Face.attack(7, L, [], 3)
 	ray.component = "ray"
+	ray.reboots = true
 	var gun := Face.attack(1, L, [], 10)
 	var m := _mech(1, "A", Die.of([gun, ray]), 40, 200)
 	m.grant_passive(RAYED)

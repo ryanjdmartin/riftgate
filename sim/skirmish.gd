@@ -3654,13 +3654,14 @@ func _resolve(use: Use) -> void:
 		ms.last_shape = shape
 	if not (f.acts_again() and Effects.one_of_each(ms.unit)):
 		ms.spends += 1   # on a one-of-each machine (the Swift's) a Rapid or Instant spend is none of its spends (Ryan, 18 November: "rapid does not consume any of the spends")
-	# Its reboot's piece fired (the Whip Scorpion's Death Ray, Ryan, 23 November: "The death ray does
-	# it's thing when used, then the Scorpion reboots"), or a raging machine its spend took to no heat
-	# (the Nemesis's Rage: "Rage ends when the Nemesis' heat reaches zero, at which point it immediately
-	# reboots, regardless of how it got there"): the reboot comes now, and nothing acts again.
-	var fired_off := ms.ray_from >= 0 and raw.component == Effects.reboot_piece(ms.unit)
+	# An entry that reboots its machine as its use ends (the Heliographic Death Ray's own rule, Ryan, 23
+	# November: "The death ray does it's thing when used, then the Scorpion reboots"; read off the entry
+	# as spent, so a form keeps it only where its own face prints it), or a raging machine its spend took
+	# to no heat (the Nemesis's Rage: "Rage ends when the Nemesis' heat reaches zero, at which point it
+	# immediately reboots, regardless of how it got there"): the reboot comes now, and nothing acts
+	# again. A reboot piece brought up is spent either way, so the die shows what it spent.
 	ms.ray_from = -1
-	if fired_off and ms.alive() and not ms.rebooting:
+	if f.reboots and ms.alive() and not ms.rebooting:
 		_reboot_now(ms, Templates.say("log.reboot_fired", {"piece": _piece_name(ms, raw.component)}))
 	for m in mechs:
 		_rage_cooled(m)
@@ -8325,9 +8326,9 @@ func can_reboot(mech_index: int) -> bool:
 ## is free to overheat again. It stands bare through the enemy's turn, and as the next round
 ## opens its shield is whole (_recover). Heat laid on it after the vent stays: one vent, at the
 ## drop. A sealed machine opens. No pass, no entry spent and no shield gain, so nothing that reads
-## one fires. The undo takes it back like a spend. A machine whose reboot fires a piece first (the
-## Whip Scorpion's Death Ray) brings that piece up instead, or stands it down (_toggle_reboot_piece).
-## False when it may not (can_reboot).
+## one fires. The undo takes it back like a spend. A machine whose REBOOT brings a piece up in its
+## place (the Whip Scorpion's Death Ray, whose own rule reboots it once spent) brings that piece up
+## instead, or stands it down (_toggle_reboot_piece). False when it may not (can_reboot).
 func reboot_mech(mech_index: int) -> bool:
 	if mech_index >= 0 and mech_index < mechs.size() and not Effects.reboot_piece(mechs[mech_index].unit).is_empty():
 		return _toggle_reboot_piece(mech_index)
@@ -8349,7 +8350,7 @@ func reboot_mech(mech_index: int) -> bool:
 
 
 ## The reboot itself, by a die dropped on REBOOT (reboot_mech) or by a rule that reboots a machine
-## now (the Whip Scorpion's Death Ray once it has fired, the Nemesis's Rage at no heat): its shield to
+## now (an entry's own once it is spent, the Heliographic Death Ray's; the Nemesis's Rage at no heat): its shield to
 ## nothing and its heat with it, what stood past the maximum too, a sealed shell open and every jam
 ## lit, bare through the enemy's turn and whole as the next round opens (_recover). `why` names a
 ## rule's reboot in the log.
@@ -8388,12 +8389,13 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 		_drone_suppress(ms)
 
 
-## The reboot of a machine whose reboot fires a piece first (the Whip Scorpion's Heliographic Death
-## Ray, Ryan, 23 November: "Selecting reboot equips the Heliographic Death Ray instead of rebooting.
-## Holding the death ray changes reboot to 'Cancel,' and cancelling returns the die to what it was
-## before"): its die dropped on REBOOT brings the piece up in place of the entry it showed, while it
-## may reboot (it has spent nothing this turn); dropped there again, the entry it showed comes back.
-## Spent, the piece fires and the machine reboots (assign). False when neither may happen.
+## The reboot of a machine whose REBOOT brings a piece up in its place (the Whip Scorpion's
+## Heliographic Death Ray, Ryan, 23 November: "Selecting reboot equips the Heliographic Death Ray
+## instead of rebooting. Holding the death ray changes reboot to 'Cancel,' and cancelling returns the
+## die to what it was before"): its die dropped on REBOOT brings the piece up in place of the entry it
+## showed, while it may reboot (it has spent nothing this turn); dropped there again, the entry it
+## showed comes back. Spent, the piece fires and its own rule reboots the machine (_resolve, the
+## entry's `reboots`). False when neither may happen.
 func _toggle_reboot_piece(mech_index: int) -> bool:
 	var ms := mechs[mech_index]
 	var piece := Effects.reboot_piece(ms.unit)

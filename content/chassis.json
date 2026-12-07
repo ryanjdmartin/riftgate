@@ -2135,7 +2135,7 @@
    "passive": {
     "id": "thermal_ejection_manifold",
     "name": "Thermal Ejection Manifold",
-    "description": "Weapon damage scales with Heat: 50% at 0 Heat to 200% at Max Heat.\nWhen Hit: If above half Max Heat, double damage received.\nReboot replaced by Fixed: Heliographic Death Ray.\nHeliographic Death Ray Gains:\n  Resolve: Reboot immediately.",
+    "description": "Weapon damage scales with Heat: 50% at 0 Heat to 200% at Max Heat.\nWhen Hit: If above half Max Heat, double damage received.\nReboot replaced by Fixed: Heliographic Death Ray.",
     "effects": [
      {
       "trigger": "static",
@@ -2221,7 +2221,8 @@
           "power_per_heat": 1,
           "per_heat": 2,
           "volatile": 1,
-          "ignores_armour": true
+          "ignores_armour": true,
+          "reboots": true
          }
         },
         {

@@ -147,6 +147,7 @@ var volatile_gas: int = 0     # an attack with Volatile Gas: the stacks of it ea
 var invert: int = 0           # an attack with Invert: the stacks of Inverted Polarity its target gains, laid by its machine (the White Rhino's Polarity Inversion Field, 27 November)
 var aftershock: int = 0       # an attack with Aftershock: the stacks of it each Sprite hit gains a hit (the Giant Sloth's lights, Ryan, 30 November: "its a normal rider"; numbered like Sap)
 var drone_suppress: bool = false   # an attack that Suppresses the Sprite its machine's Enforcer is on as it resolves (the Polarity Inversion Field's, Ryan, 27 November: "suppress the drone's target")
+var reboots: bool = false     # spent, its machine reboots at once, its use done (the Heliographic Death Ray's, Ryan, 23 November: "The death ray does it's thing when used, then the Scorpion reboots"; the piece's own rule since 7 December, where the passive granted it)
 var disrupts_attackers: bool = false   # a buff: every foe aiming at the machine it lands on is Disrupted (the Baboon's Retrocausal Shroud, 11 November)
 var brittle: int = 0             # an attack with Brittle: the stacks of Brittle each foe hit gains (the Flakshot Repeater, 21 October; numbered like Ablate)
 var cleave: int = 0           # an attack with Spread: the number each foe beside its target in its rank takes as its blow's (Ryan, 28 October: Spread N, the half retired)
@@ -396,6 +397,7 @@ static func from_dict(d: Dictionary) -> Face:
 			f.heat_per_stack = maxi(1, int(d.get("heat_per_stack", 1)))
 			f.buff_stacks = maxi(0, int(d.get("stacks", 0)))
 	f.holds_all = str(d.get("holds_all", ""))
+	f.reboots = d.get("reboots", false) is bool and d.get("reboots", false)
 	if f.kind == Kind.ATTACK:
 		f.vents_all = bool(d.get("vents_all", false))
 		f.power_per_heat = maxi(0, int(d.get("power_per_heat", 0))) if f.vents_all else 0
@@ -497,6 +499,8 @@ func to_dict() -> Dictionary:
 			d["heat_per_stack"] = heat_per_stack
 	if not holds_all.is_empty():
 		d["holds_all"] = holds_all
+	if reboots:
+		d["reboots"] = true
 	if vents_all:
 		d["vents_all"] = true
 		if power_per_heat > 0:
@@ -653,7 +657,7 @@ const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finish
 	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat",
-	"drone_suppress"]
+	"drone_suppress", "reboots"]
 ## A rule read with more than its own field: its count, what a match adds, and its terms, what two
 ## lines of it must share to be one. Any other rule is a flag, a count or a named status alone.
 const RULE_PARTS := {
@@ -962,6 +966,7 @@ func duplicate_face() -> Face:
 	f.passes_heat = passes_heat
 	f.heat_per_stack = heat_per_stack
 	f.holds_all = holds_all
+	f.reboots = reboots
 	f.ablate = ablate
 	f.cryo = cryo
 	f.brittle = brittle
@@ -1188,6 +1193,8 @@ func rule_phrases() -> Array[String]:
 			out.append(passes_text())
 	if not holds_all.is_empty():
 		out.append(_holds_all_text())
+	if reboots:
+		out.append(Templates.say("rule.reboots"))   # the reboot ends the use: its last line
 	if not charged.is_empty():
 		out.append(Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()}))
 	for n in range(1, levels.size() + 1):
@@ -1333,6 +1340,8 @@ func describe() -> String:
 				rules.append(Templates.say("rule.braces", {"n": braces}))
 			if not holds_all.is_empty():
 				rules.append(_holds_all_text())
+			if reboots:
+				rules.append(Templates.say("rule.reboots"))
 			tail = cooldown_text() + cost_text()
 			if targets == Target.SELF:
 				tail += " " + Templates.say("entry.self_only")

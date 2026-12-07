@@ -1560,8 +1560,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   vented yet; while it is up REBOOT reads CANCEL, and a drop there again shows the entry it did.
   Held over REBOOT, the die shows what the drop brings up, the piece at the number its heat makes
   now, and over CANCEL the entry it goes back to.
-  The die with the piece up rerolls nothing. Spent, the piece does its thing and the machine
-  reboots as above, the reboot its whole turn. A die with nothing the piece may land on (a field
+  The die with the piece up rerolls nothing. Spent, the piece does its thing and its own rule
+  (Resolve: Reboot immediately.) reboots the machine as above, the reboot its whole turn; a
+  form of the piece reboots it where its own face prints the rule. A die with nothing the piece may land on (a field
   of Phased foes) cannot reboot that turn: it skips, or spends an entry that needs no foe. UNDO
   takes the shot and its reboot back, the piece up again. The round's roll stands in place of a
   piece left up.
@@ -2008,8 +2009,9 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   shot begins (before a Vents all shot fires it); the die's number and the bot read it the same
   way. Past half its heat maximum every hit a foe lands on it is doubled, before its shield,
   armour and a Barrier see it; its overheat's burn, a tick, a bite and a price in hull land as
-  printed. Its reboot fires its locked Heliographic Death Ray first (The
-  reboot, below): 2, and 1 more for every 2 heat it fires, at its heat scale, then the reboot.
+  printed. Its REBOOT brings up its Integrated Heliographic Death Ray in its place (The
+  reboot, below): 2, and 1 more for every 2 heat it fires, at its heat scale, then the Ray's own
+  rule reboots it.
 
 ### Every number is a question
 Every stat, damage figure and property is read through one pipeline (`sim/effects.gd`), in
