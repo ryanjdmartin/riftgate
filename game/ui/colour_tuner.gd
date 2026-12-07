@@ -39,7 +39,7 @@ const SLOTS := [
 	["ROLE_ABILITY", "CHIP ROLES", PALETTE, "ROLE_ABILITY", "An ability: its hexagon's edge and glyph, its mark and its term"],
 	["ROLE_INTENT", "CHIP ROLES", PALETTE, "ROLE_INTENT", "A Sprite's intent: its plate, its lines, and the words of its moves (All, Countdown, what moves an intent: Lure, Disrupt)"],
 	["ROLE_DEATH", "CHIP ROLES", PALETTE, "ROLE_DEATH", "Death: the skull, a Frame the round wrecks or a Sprite it defeats"],
-	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, under DEATH SOLID, inside its black border"],
+	["ROLE_DEATH_SOLID", "CHIP ROLES", PALETTE, "ROLE_DEATH_SOLID", "Death's solid tile, inside its black border"],
 ]
 
 ## The COLOURS page's sets for the chip roles, each laying the buff's, the debuff's and the

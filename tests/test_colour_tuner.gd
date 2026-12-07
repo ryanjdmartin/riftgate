@@ -111,9 +111,9 @@ func test_a_preset_lays_its_three_and_the_page_shows_the_rows() -> void:
 		if n is HudButton:
 			labels.append(str(n.text))
 		nodes.append_array(n.get_children())
-	for want in ["EDGED", "SOLID", "HARD", "MSAA 4X", "D", "E"]:
+	for want in ["HARD", "MSAA 4X", "D", "E"]:
 		assert_true(labels.has(want), "the page offers %s: %s" % [want, str(labels)])
-	for gone in ["VIOLET", "RED 50", "RED 60", "20 / 60", "60 / 20", "WHITE", "RED", "OFF-WHITE", "CYAN", "WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
+	for gone in ["EDGED", "SOLID", "VIOLET", "RED 50", "RED 60", "20 / 60", "60 / 20", "WHITE", "RED", "OFF-WHITE", "CYAN", "WHOLE", "FILLED", "FRAME", "HEAT", "TODAY", "ROUND", "OCTAGON", "POINTY", "FLAT", "F", "G", "OWN", "ABILITY'S"]:
 		assert_false(labels.has(gone), "the retired look %s is gone: %s" % [gone, str(labels)])
 	menu.free()
 

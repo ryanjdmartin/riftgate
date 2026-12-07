@@ -936,8 +936,8 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 ## A status chip as a square tile in its role's colour (chip_role; Ryan, 4 December: "Whole, for
 ## sure"; before it each status wore its own colour and a buff or a debuff a wedge): its frame by
 ## its kind (a coming status's dashed pulse, an Ability's hexagon, a status's box), its glyph
-## centred, and its number at the bottom-right corner on a dark outline. Death's chip is a darker red
-## inside a black border under its solid trial (death_fill_look); an Ability is an edged hexagon,
+## centred, and its number at the bottom-right corner on a dark outline. Death's chip is a solid darker
+## red inside a black border (Ryan, 7 December: "[Death] solid is good actually. use that"); an Ability is an edged hexagon,
 ## pointy-top (ability_outline).
 const DEATH_BORDER := 3.0   # the black border round Death's solid tile, inside the tile (Ryan, 4 December: "it wants a border, I guess in black")
 
@@ -949,7 +949,7 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 	var glyph_col := col
 	if kind == "preview":
 		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)
-		if role == "death" and death_fill_look() == "solid":
+		if role == "death":
 			# Death's solid tile (4 December: "maybe the only Filled one"; "if filled, it wants a border,
 			# I guess in black. If filled it also probably wants to be a little darker, even"): a darker
 			# red inside a black border, pulsing as a coming chip does but never so faint that the glyph
@@ -972,24 +972,6 @@ static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt =
 	Glyphs.draw(ci, str(ch[0]), rect.get_center(), TILE_GLYPH, glyph_col, 2.2)   # centred whether or not a count holds its corner (Ryan, 24 November)
 	if not text.is_empty():
 		_draw_count(ci, rect, text, col)
-
-
-## A debug build's trial look: a run's `env` when it names one of `options`, else the COLOURS page's
-## pick (`key`) in a debug build with a screen, else the first option, which every other build and
-## every headless run draws.
-static func _trial(env: String, key: String, options: Array) -> String:
-	if not ColourTuner.enabled():
-		var forced := OS.get_environment(env)
-		return forced if options.has(forced) else str(options[0])
-	return Settings.look(env, key, options)
-
-
-## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
-## pure red. Still not sure on filled or not"): "edged" (dashed and pulsing, as every coming chip) or
-## "solid" (a darker red inside a black border, pulsing, its glyph cut out). A run's
-## RIFTGATE_DEATH_FILL, else the COLOURS page's pick in a debug build with a screen, else edged.
-static func death_fill_look() -> String:
-	return _trial("RIFTGATE_DEATH_FILL", "death_fill", Settings.DEATH_FILLS)
 
 
 ## The Ability chip's hexagon, a dark plate edged in the Ability's colour with its glyph in it, apart

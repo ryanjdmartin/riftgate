@@ -36,7 +36,6 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
-	"death_fill": "edged",   # DEATH_FILLS: a debug build's trial of Death's chip edged or solid, inside a black border (UnitView.death_fill_look)
 	"smooth_2d": "off",   # SMOOTH_2D: a debug build's trial of the 2D's smoothing (Hud.smooth_2d)
 }
 const DISPLAY_RANGES := {
@@ -61,13 +60,6 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
-## A debug build's trial of Death's chip, the skull, in its pure red (Ryan, 4 December: "Death in the
-## pure red. Still not sure on filled or not, but it filled, it wants a border, I guess in black. If
-## filled it also probably wants to be a little darker, even"): edged as every coming chip, or a solid
-## tile of Palette.ROLE_DEATH_SOLID inside a black border (UnitView.death_fill_look);
-## RIFTGATE_DEATH_FILL=<one> forces one for a run.
-const DEATH_FILLS := ["edged", "solid"]
-const DEATH_FILL_LABELS := {"edged": "EDGED", "solid": "SOLID"}
 ## A debug build's trial of the 2D's smoothing (Ryan, 5 December, of the chip marks: "What would the
 ## smoothing look like elsewhere? I think I'd need to see it"): the screens' lines and edges drawn
 ## hard, as built, or MSAA 4x on the window's 2D (Hud.smooth_2d); RIFTGATE_SMOOTH_2D=<one> forces
