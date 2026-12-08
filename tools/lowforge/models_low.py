@@ -1264,20 +1264,21 @@ def polar_bear(b):
             # forward as the fores do; it stood a hair behind and folded back. The legs' shape
             # is unchanged to the eye (the knee 0.8 forward).
             # The knees folded further forward, the thigh and shin longer to the same hip and foot
-            # (Ryan, 7 December, of the feet on their own paths: "change the geometry if you have
-            # to, there shouldn't be any cadence changes when turning"): standing near straight, a
-            # foot reached a dozen units fore and aft, and an outer foot in a corner needs twenty.
-            knee = (s * 44.0, yh + (12.0 if yh > 0 else 5.0), 18.0)
+            # (Ryan, 7 December, of its feet in a corner: "change the geometry if you have to, there
+            # shouldn't be any cadence changes when turning"): standing near straight, a foot reached
+            # a dozen units fore and aft, and an outer foot in a corner needs twenty and more; a tenth
+            # longer again on the corner's model (tools/corner_model.py, 8 December).
+            knee = (s * 45.5, yh + (14.6 if yh > 0 else 7.7), 18.9 if yh > 0 else 17.9)
             ankle = (s * 42.0, yh + (6.0 if yh > 0 else -6.0), 6.0)
             b.prism("x", hip[0], hip[1], hip[2], 6.5, 8.0, "steel.dark", 6, "hip_pin")
             legs[leg] = (hip, knee, ankle)
             fore = yh > 0
-            with b.joint("hip_%s" % leg, hip, limits=(-60.0, 60.0) if fore else (-60.0, 75.0)):   # a hind thigh folding forward swings further (the seventeenth notes)
+            with b.joint("hip_%s" % leg, hip, limits=(-90.0, 90.0)):   # as far as a planned footfall swings it through a corner (MechRig._plan_land): at 60 an outer fore leg met its limit as it trailed
                 _beam(b, hip, knee, _sq(13.0, 14.0), _sq(11.0, 12.0), "steel.plate", "thigh")
                 b.prism("x", knee[0], knee[1], knee[2], 6.0, 13.0, "steel.dark", 6, "knee")
-                with b.joint("knee_%s" % leg, knee, limits=(-115.0, 55.0)):   # straightens a long stride out of its bent rest (about 60 degrees)
+                with b.joint("knee_%s" % leg, knee, limits=(-115.0, 70.0)):   # straightens a long stride out of its bent rest (about 60 degrees)
                     _beam(b, knee, ankle, _sq(10.0, 11.0), _sq(10.0, 10.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-55.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean, widened as its feet took their own paths (a hind foot held through a corner met ±30 and ±20)
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-80.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean, widened as its feet took their own landings (a hind foot held through a corner met ±30 and ±20, and one landed well ahead of its hip a pitch of 55)
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] - 10.0, ankle[1] + 10.0, 0.0, 6.0, "steel.dark", "foot")
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] + (10.0 if yh > 0 else -13.0), ankle[1] + (13.0 if yh > 0 else -10.0), 0.0, 4.0, "steel.stripe", "toe_plate")
     # The rear ports: a hollow cut right through the shell (b.cut: a boolean on the bands),
@@ -1558,7 +1559,7 @@ def polar_bear(b):
         for leg in ("fl", "fr", "hl", "hr")], sweep=30.0, lift=7.0, crouch=0.5, dip=1.6, nod=0.6)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"cryo_flinger": ("weapons_check", 3.9, 5.6)}   # its fixed weapon fires with a slice of its act: the rack run out and back (Ryan, 31 October: "go for ones that are cheapest to do first")
-    b.move(accel=1.6, heft=0.26, paths=True)   # each foot on its own path (MechRig._on_path), a trial on Ryan's word of 7 December: "the inner legs need to take shorter steps"
+    b.move(accel=1.6, heft=0.26, plan=True)   # its footfalls planned for the corner to come (MechRig._plan_land), a trial on Ryan's "go ahead with the build" of 8 December
     # The seal (the form "sealed", held while the machine carries the status): the port guns
     # sink into the shell along their lines, past the ports' floors (and a gun fitted in a
     # forward port with them), then each port's iris plug rises out of its floor and closes it

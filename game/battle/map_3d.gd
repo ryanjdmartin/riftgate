@@ -1065,6 +1065,7 @@ func set_sweep(map_y: float) -> void:
 # ---------------------------------------------------------------- the movement phase
 
 var _anim_px: Dictionary = {}   # unit id -> map pixel while a move plays, in place of its hex
+var _anim_way: Dictionary = {}    # unit id -> [its move's curve (MovePath, in map pixels), the seconds along it], while it plays: the way ahead a rig plans its footfalls by (_way_ahead)
 var _anim_left: Dictionary = {}   # unit id -> world units the move still has to go, while it plays (its rig's landing lands on them)
 ## A machine whose move is planned and not yet played stands where its plan starts (Ryan, 25
 ## October): unit id -> [hex, facing], in place of the battle's hex, until the plan plays.
@@ -1083,9 +1084,12 @@ func _facing_of(u: Unit) -> int:
 ## While a phase plays, a unit is where its animation says, not on its hex. The heading is
 ## where the move is going; the facing follows it through the cornering module (_corner),
 ## at once for most machines and lagging for one with a slide.
-func set_anim(uid: int, px: Vector2, heading: Vector2, ahead: Vector2 = Vector2.ZERO, smooth: Vector2 = Vector2.ZERO, left_px: float = INF) -> void:
+func set_anim(uid: int, px: Vector2, heading: Vector2, ahead: Vector2 = Vector2.ZERO, smooth: Vector2 = Vector2.ZERO, left_px: float = INF, way: Array = []) -> void:
 	_anim_px[uid] = px
 	_anim_left.erase(uid)
+	_anim_way.erase(uid)
+	if way.size() == 2:
+		_anim_way[uid] = way
 	if heading.length_squared() > 0.001:
 		_heading[uid] = atan2(-heading.x, -heading.y)
 		if left_px < INF:
@@ -1102,6 +1106,7 @@ func set_anim(uid: int, px: Vector2, heading: Vector2, ahead: Vector2 = Vector2.
 func clear_anim(uid: int) -> void:
 	_anim_px.erase(uid)
 	_anim_left.erase(uid)
+	_anim_way.erase(uid)
 	_setoff.erase(uid)
 	_heading.erase(uid)
 	_last_pos.erase(uid)
@@ -1170,7 +1175,38 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 	pivot.rotation.y = turned.x
 	_turn_vel[uid] = turned.y
 	if not rig.debug_move:
-		rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k))
+		var way: Array = _anim_way.get(uid, [])
+		var planned := bool(rig.move.get("plan", false)) and not way.is_empty()
+		rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k),
+			_way_ahead(way[0], float(way[1]), pivot.rotation.y, k) if planned else [])
+
+
+const AHEAD_STEPS := 24      # the samples of a move's way ahead a rig plans its footfalls by,
+const AHEAD_STEP := 0.05     # and the seconds between them: a walk's whole cycle and more at its pace
+
+## A move's way ahead from `t` seconds along its curve, as MechRig.drive takes it: where the machine
+## will be at each of AHEAD_STEPS moments on, in its own frame as it faces now (`facing`) and its
+## model's units (`k` the world's to one), the turn its path makes by then (its facing follows its
+## path) and the ground it covers.
+func _way_ahead(curve: MovePath, t: float, facing: float, k: float) -> Array:
+	var out: Array = []
+	var here: Array = curve.at(t)
+	var from := _world(here[0])
+	var turn0 := atan2(-(here[1] as Vector2).x, -(here[1] as Vector2).y)
+	var inv := Basis(Vector3.UP, -facing)
+	var was := from
+	var far := 0.0
+	var yaw := 0.0
+	for i in range(1, AHEAD_STEPS + 1):
+		var a: Array = curve.at(t + i * AHEAD_STEP)
+		var at := _world(a[0])
+		far += (at - was).length()
+		was = at
+		if (a[1] as Vector2).length_squared() > 1e-6:
+			yaw = wrapf(atan2(-(a[1] as Vector2).x, -(a[1] as Vector2).y) - turn0, -PI, PI)
+		var l := inv * (at - from) / maxf(0.001, k)
+		out.append(Vector4(l.x, l.z, yaw, far / maxf(0.001, k)))
+	return out
 
 
 const STRAFE_TURN_RATE := 6.0   # per second: a helicopter yaws to where it will face in the first moment of a move, then translates

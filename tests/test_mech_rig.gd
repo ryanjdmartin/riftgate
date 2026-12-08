@@ -3391,3 +3391,46 @@ func test_a_death_that_cannot_stand_tips_until_it_rests() -> void:
 	assert_true((rig2.forms[MechRig.DEATH]["topple"] as Array).is_empty(), "a pose that stands is left standing")
 	assert_true(absf(float(rig2.forms[MechRig.DEATH]["duration"]) - 1.0) < 0.0001, "and keeps its turn")
 	pair2[1].free()
+
+
+func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_way_ahead() -> void:
+	# The walkers' rig proposal, section 5 (Ryan, 8 December: "go ahead with the build"): a machine whose
+	# sidecar plans its footfalls (move.plan) lands each foot for the stance to come. Going straight that is
+	# where its gait lands it; through a turn it knows the turn its body makes while the foot stands, by the
+	# way ahead its driver gave it or, with none, by the turn it has; and the stance it lands for stays
+	# within its leg's reach.
+	var planned := 0
+	for id in MACHINES:
+		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+		var rig := MechRig.new()
+		rig.setup(model, id, model, 2)
+		if not bool(rig.move.get("plan", false)):
+			model.free()
+			continue
+		planned += 1
+		rig.top_speed = 80.0
+		_drive(rig, 0.0, 0.5)
+		_drive(rig, 80.0, 1.5)
+		var stride := float(rig.gait["stride"])
+		for p in rig._square_plan("main"):
+			var downs: Array = p["downs"]
+			var stands := float(downs.count(true)) / float(downs.size()) * stride / 80.0
+			var straight := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.0)
+			assert_true(Vector2(straight.x, straight.z).length() < 0.05 and absf(straight.y) < 1e-4, "%s %s: going straight it lands where its gait lands it (off by %s)" % [id, p["trio"][2], straight])
+			var held := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6)
+			assert_true(absf(held.y - 0.6 * stands) < 1e-3, "%s %s: with no way ahead, the turn it stands through is the turn it has, held" % [id, p["trio"][2]])
+			# A way ahead that turns twice as fast as the machine does now: the landing goes by it.
+			var ahead: Array = []
+			for k in range(1, 25):
+				var t := k * 0.05
+				var yaw := 1.2 * t
+				var v := Basis(Vector3.UP, yaw * 0.5) * Vector3(0.0, 0.0, -80.0 * t * sin(yaw * 0.5) / (yaw * 0.5))
+				ahead.append(Vector4(v.x, v.z, yaw, 80.0 * t))
+			rig.drive(80.0, 0.0, 0.6, 1.0 / 60.0, INF, ahead)
+			var known := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6)
+			assert_true(absf(known.y - 1.2 * stands) < 0.02, "%s %s: with the way ahead, the turn it stands through is the way's" % [id, p["trio"][2]])
+			var foot := Vector3((p["mid"] as Vector3).x, 0.0, (p["mid"] as Vector3).z - stride * stands * 80.0 / stride * 0.5) + Vector3(known.x, 0.0, known.z)
+			assert_true(MechRig._reach_over(p, foot) < 0.0, "%s %s: it lands within its leg's reach (%.1f past it)" % [id, p["trio"][2], MechRig._reach_over(p, foot)])
+			rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
+		model.free()
+	assert_true(planned > 0, "a machine plans its footfalls")

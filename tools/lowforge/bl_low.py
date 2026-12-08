@@ -1309,7 +1309,7 @@ class Build:
             entry["ahead"] = int(ahead)
         self.counts.append(entry)
 
-    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, paths=False):
+    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, plan=False):
         """The cornering module's numbers for this machine (the joints row, 2 October):
         `slide`, how far the body drifts from its path on a turn and how slowly its heading
         catches up, 0 for a machine that corners on rails; `bank`, how far a flyer or
@@ -1331,9 +1331,9 @@ class Build:
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
         through its turns where it should drift into them, and the hovercraft the same) turns
         the nose into a corner ahead of the path, the tail stepping out, and swings it back
-        as the corner ends, 1 the most; the slide's lag is for what does not oversteer. `paths`
-        (a trial on the Polar Bear, Ryan, 7 December) has each planted foot step along its own path
-        over the ground, shorter inside a corner and round the turn on the spot (MechRig._on_path)."""
+        as the corner ends, 1 the most; the slide's lag is for what does not oversteer. `plan`
+        (a trial on the Polar Bear, Ryan, 8 December) lands each foot for the stance to come, the way
+        ahead known: within its leg's reach through a corner (MechRig._plan_land)."""
         self.tuning = {"slide": float(slide), "bank": float(bank), "strafe": float(strafe)}
         if oversteer:
             self.tuning["oversteer"] = float(oversteer)
@@ -1345,8 +1345,8 @@ class Build:
             self.tuning["decel"] = float(decel)
         if heft is not None:
             self.tuning["heft"] = float(heft)
-        if paths:
-            self.tuning["paths"] = True
+        if plan:
+            self.tuning["plan"] = True
 
     def rig(self):
         """The rig sidecar: every joint's axis, limits and parent, the acts and the

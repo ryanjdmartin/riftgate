@@ -3030,7 +3030,7 @@ func _advance_anim(delta: float) -> void:
 			var w := Map3D.oversteer_window(over) * 0.5
 			var ah := Map3D.oversteer_ahead(over)
 			var tp := Map3D.oversteer_ease(over)   # its stretch tapered, the middle counting most (the fourteenth notes)
-			_map3d.set_anim(uid, px, here[1], curve.chord_tapered(t + ah, w, tp), curve.chord_tapered(t, w, tp), left_px)
+			_map3d.set_anim(uid, px, here[1], curve.chord_tapered(t + ah, w, tp), curve.chord_tapered(t, w, tp), left_px, [curve, t])
 		# Its riders ride the same curve at their offsets, facing its way.
 		for rd in a.get("riders", []):
 			var rpx: Vector2 = px + (rd[1] as Vector2)

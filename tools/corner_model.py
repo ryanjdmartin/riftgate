@@ -10,7 +10,9 @@ more: the foot no further from the hip than the straight leg spans, and no furth
 roll takes it.
 
 Two ways of landing a foot:
-  own      where the walk puts it, the middle of its cycle a half stance ahead (what the rig does today);
+  own      where the walk puts it, the middle of its cycle a half stance ahead (a rig that plans nothing);
+  chord    the middle of where that middle stands as the foot lands and as it lifts, the path known ahead
+           (where MechRig._plan_land starts from), or guessed from the turn it has as it lands;
   planned  the best point there is for the stance to come, the body's path known ahead.
 
 "over" is how far past its reach a stance's worst moment is, in model units (the rig forces a step past
@@ -53,7 +55,7 @@ def ride(frames, stride):
         h = th + aim
         pos = (pos[0] - math.sin(h) * speed * DT, pos[1] - math.cos(h) * speed * DT)
         phase += max(0.0, speed) * DT / stride
-        out.append((pos, th, phase, turn))
+        out.append((pos, th, phase, turn, speed, aim))
     return out
 
 
@@ -89,7 +91,7 @@ class Leg:
 def stances(leg, path):
     """The frame spans a leg's foot is down for: (first, last)."""
     spans, start = [], None
-    for i, (_, _, phase, _) in enumerate(path):
+    for i, (_, _, phase, _, _, _) in enumerate(path):
         down = (phase - leg.lands) % 1.0 < leg.duty or phase < 1e-6
         if down and start is None:
             start = i
@@ -132,7 +134,20 @@ def run(data, mode, duty=None, reach=1.0, roll=None):
             own = to_world(pos, th, (leg.mid[0], leg.mid[1] - stride * leg.duty * 0.5))
             if span[0] == 0:
                 own = to_world(pos, th, leg.mid)   # it starts standing
-            foot, w = (own, worst(leg, path, span, own)) if mode == "own" else plan(leg, path, span, own)
+            if mode in ("chord", "guess") and span[0] > 0:
+                # The rule the rig runs: the middle of where the cycle's middle stands as the foot lands and as it
+                # lifts, which is the walk's own landing going straight. "guess" knows no path: the turn it has as
+                # it lands, held for the stance.
+                end_pos, end_th = path[span[1]][0], path[span[1]][1]
+                if mode == "guess":
+                    end_pos, end_th = pos, th
+                    for _ in range(span[1] - span[0]):
+                        end_th += path[span[0]][3] * DT
+                        h = end_th + path[span[0]][5]
+                        end_pos = (end_pos[0] - math.sin(h) * path[span[0]][4] * DT, end_pos[1] - math.cos(h) * path[span[0]][4] * DT)
+                a, b = to_world(pos, th, leg.mid), to_world(end_pos, end_th, leg.mid)
+                own = ((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5)
+            foot, w = plan(leg, path, span, own) if mode == "planned" else (own, worst(leg, path, span, own))
             turn = max(abs(path[i][3]) for i in range(span[0], span[1] + 1))
             swung = math.dist(last, foot) / stride if last is not None else 0.0
             twist = math.degrees(max(path[i][1] for i in range(span[0], span[1] + 1)) - min(path[i][1] for i in range(span[0], span[1] + 1))) * 0.5
@@ -171,8 +186,12 @@ def main():
         print("| landing | forced / corner stances | worst over, corner | worst over, straight | longest swing, strides | ankle turn, degrees |")
         print("|---|---|---|---|---|---|")
         print(line("own", run(data, "own")))
+        print(line("chord, the path known", run(data, "chord")))
+        print(line("chord, guessed from its turn", run(data, "guess")))
         print(line("planned", run(data, "planned")))
-        for k in (1.25, 1.5):
+        for k in (1.1, 1.25):
+            print(line("chord, legs x%.2f" % k, run(data, "chord", reach=k)))
+            print(line("guess, legs x%.2f" % k, run(data, "guess", reach=k)))
             print(line("planned, legs x%.2f" % k, run(data, "planned", reach=k)))
         for r in (30.0, 45.0):
             print(line("planned, hips roll %d" % r, run(data, "planned", roll=r)))
