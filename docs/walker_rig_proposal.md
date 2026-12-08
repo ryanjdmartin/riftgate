@@ -195,13 +195,34 @@ forced), 2.38 (30) and 1.38 (19), against 1.62 (23), 1.75 (24) and 1.38 (20). A 
 to 0.0011 of its size a frame (0.0010 to 0.0016 before) and turns on the floor not at all. A tight turn
 still forces more steps: the inner feet are swept under the body, past where the leg's roll reaches.
 
-## 5. A model before the game
+## 5. The corner's model (8 December)
 
-As the shield's rule was (`tools/budget_model.py`), the solve gets a small model apart from the
-game first (`tools/walker_model.py`): one leg, a ground-held foot and a body taking a corner and a
-turn on the spot. It reports the foot's turn on the floor (none, by construction), the ankle's
-turn and tilt against a limit, and when the scheduler steps, so the limits can be argued in
-numbers before any machine moves.
+On Ryan's read of Version 423 ("Still looks weird. Lots of shuffling and dragging. Maybe rethink how
+we solve this, if it's a geometry issue or what") and his "go ahead with the model", a model apart
+from the rig, as the shield's rule had (`tools/budget_model.py`): `tools/corner_drive.gd` writes out a
+walker's legs and one of the map's cornering moves a frame at a time, and `tools/corner_model.py`
+walks a body along it at the walk's own cadence, each foot planted where it landed, and says how far
+past its leg's reach the body's travel carries each stance. It lands a foot two ways: where the walk
+puts it (today's rig), and at the best point there is for the stance to come, the path known ahead
+(planned footfalls, which no landing rule can beat). Read it as a band: it counts reach alone, so it
+forces fewer steps than the rig does (four or five in ten cornering stances where the rig forces
+seven), and its legs are the standing pose's.
+
+What it says, on the map's hexes (the hangar's tighter ones in brackets):
+
+| Walker | Own landing, worst over its reach | Planned landing | What clears the rest |
+|---|---|---|---|
+| Polar Bear | 18 units (25) | 2 (5) | legs a twentieth longer (a seventh), or down 45 per cent of a cycle against 53 (40) |
+| Clydesdale | 11 (18) | 2 (6) | legs a tenth longer (a seventh) |
+| Ammit | 27 (19) | inside its reach | its ankles turn 32 degrees in a stance against their 25 |
+
+So the shuffling is the landing rule first and the geometry second: a foot landed for the corner to
+come stays within a few units of its reach where today's is thrown a fifth of the machine's length
+past it, and a little more leg clears what is left. A freer hip roll buys nothing on any of the three.
+The cost shows too: an outer foot's swing covers a stride and a half in the time of one, so it moves
+faster through the air in a corner, the cadence unchanged. Until Version 423 the hangar's Route cornered a quarter
+tighter than the game does (its hexes were fitted by other numbers than the map's `SIZE_FIT`), the
+worse of each pair above; the port takes the map's numbers now, which the next publish shows.
 
 ## 6. Order of work
 

@@ -2712,7 +2712,7 @@ class MovePath {
 // (Map3D.SIZE_FIT: its widest extent is so many hex widths by its class by mass) and a step
 // takes the map's time for its move (BattleMapView.MECH_PACE: seconds a hex by its move in
 // hexes, straight between the keys), so the pace here is the pace on the map (MechRig.map_speed).
-const SIZE_FIT = {light: 0.72, medium: 0.88, heavy: 1.05, assault: 1.2};
+const SIZE_FIT = {light: 0.72, medium: 0.8, heavy: 0.88, assault: 0.96};
 // The skirmish's stand-off (SkirmishScreen.FLYER_LIFT and HOVER_LIFT, in hexes, at MechView3D's scale on
 // its floor: MECH_FILL and SIZE_FILL), so a flyer or a hover stands off the grid as it does in a fight
 // and a lost one comes down onto what hangs lowest (MechView3D.lose).
