@@ -1587,7 +1587,7 @@ func _refresh(save: bool = true) -> void:
 		d.parry = _parry_of(ms, sf) if not ms.assigned and ms.alive() else 0   # its Parry's return on the next strike
 		d.upgrades = Effects.steps_on(ms.unit, ms.die.faces[ms.face_index]) if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else 0   # a chevron each step taken on the piece showing
 		d.zap_cost = _zap_cost(ms, sf) if not ms.assigned and ms.alive() else 0   # the shield its zap will pay (the Buzzard's)
-		d.passing = ms.heat if sf != null and sf.passes_heat and not ms.assigned and ms.alive() else 0   # the heat its dump would pass (the Puffin's)
+		d.passing = int(sk.pass_preview(ms, sf)["heat"]) if sf != null and sf.passes_heat and not ms.assigned and ms.alive() else 0   # the heat its dump would pass (the Puffin's)
 		d.form_mark = form_mark(ms, sf) if not ms.assigned and ms.alive() else ""   # it seals its machine or opens it
 		d.corrupted = Effects.corrupt_stacks(ms.unit, ms.face_index) if ms.face_index >= 0 else 0
 		# A dark entry shows the rounds it has left, this one included (the cooldown row).
@@ -2958,7 +2958,7 @@ func _show_die(i: int) -> bool:
 		# The heat its dump would pass now (the Puffin's), by heat's mark beside its stacks; and the
 		# heat its pull takes off an ally for any other equipment.
 		if sf.passes_heat and not ms.assigned:
-			extra.append(EntryReadout.pass_line(ms.heat))
+			extra.append(EntryReadout.pass_line(int(sk.pass_preview(ms, sf)["heat"]), ms.heat, sf.reaches_all))
 		elif sf.kind == Face.Kind.BUFF and sf.targets != Face.Target.SELF and Effects.granted_pull(ms.unit) > 0:
 			extra.append(EntryReadout.pull_line(Effects.granted_pull(ms.unit)))
 		# Its machine's form (the Polar Bear's): the seal or the opening this entry brings, by the

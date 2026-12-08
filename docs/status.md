@@ -39,12 +39,14 @@ and every command `README.md`. A stale line is replaced, never appended to.
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
-  here; read the godot-website repository's article sources on GitHub). Checked 5 December:
-  4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
-  naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
-  next check is due 19 December; date this line again after each.
-- Tests: 1789 tests, 437,616 checks, green on 4.8-beta4 (7 December, the bot's commander
-  powers merged with main). Read the checks' count, never
+  from a cloud container's shell: read the godot-website repository's article sources on GitHub,
+  or the site through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November),
+  4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none naming the Compatibility
+  renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
+  dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
+  this line again after each.
+- Tests: 1796 tests, 437,830 checks, green on 4.8-beta4 (7 December, the Polar Bear's feet on their
+  own paths at its walk's cadence, its knees bent further). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -94,10 +96,11 @@ play line in the to-do's Ryan list.
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
   pick, are the rules' Machines (the bible's locked and tiers rows); `tier_lift`'s numbers are
   placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
-  and no screen buys one yet. Fourteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
+  and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: Minerva's White Rhino (tier one) and Giant
-  Sloth (tier three), the Clydesdale's redesign (2 December) and the Wild Boar's kit (3 December).
+  Sloth (tier three), the Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and
+  the Puffin's rework with its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the Wild Boar and the Clydesdale at their tier two's numbers. The designs still to come
@@ -318,7 +321,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.750 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.752 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
@@ -326,9 +329,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 420 (7
-  December, from main at `dc798c8`: every upright walker on turning ankles, and the two commit
-  stamps) is the last publish. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 423 (7
+  December, from main at `887128e`: the Polar Bear's feet landing facing their own paths into a turn,
+  and the two commit stamps) is the last publish. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page
