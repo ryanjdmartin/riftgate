@@ -215,8 +215,7 @@ where the middle of its cycle will stand as it lands and as it lifts, which is t
 going straight, and where that stance would still carry it to the end of its leg's reach, only as much
 nearer the landing that keeps it furthest within as brings it within. Its hip rolls it over its landing
 as it comes down; it keeps the heading it came down with; within a twelfth of a cycle of its gait's lift
-a foot short of its reach goes short rather than step. Turning on the spot it plans nothing (a walk in
-place turns the body a quarter turn while a foot stands). The cadence is the walk's own.
+a foot short of its reach goes short rather than step. The cadence is the walk's own.
 
 The bear's thigh and shin are a tenth longer to the same hip and foot (its knees further forward), its
 hips swing ±90°, its knees straighten to 70° and its ankles pitch to −80° (Claude's leans).
@@ -228,6 +227,44 @@ model was kinder than the rig: it counts the bones' span alone, and the rig also
 miss of a hundredth of the machine's size. What is left is mostly those: the outer hind foot's landing,
 and the fore feet a unit or two short late in a stance.
 
+Ryan's read of Version 424 (8 December): "It's a big improvement for sure. Definitely falls in the good
+enough category, it looks natural and probably not worth mucking with anymore"; "the only real issue is
+that the outer feet clip into each other, the toes from the outer rear foot clip through the heel of the
+front"; "Pivot still needs fixing, obviously. Doesn't have to be the tank method if you think you can
+solve it otherwise."
+
+## 5b. The pivot (8 December)
+
+Turning on the spot the bear walked in place at a stride that counted a circle 0.35 of its stride in
+radius (`PIVOT_STEP`), a third of where its feet stand: its body turned 164° a cycle, each foot stood
+through 87° of that, and no leg reaches half as far, so every foot was stepped out of turn again and
+again. A planned walker's stride now counts the way its feet go round (`MechRig._plan_round`, the furthest
+foot's distance from its middle: the bear's 53 units), so a foot stands through as much ground as it does
+of a stride going straight, and each foot lands for the turn to come as it does in a corner
+(`_plan_land`): the map and the Route give the rig the turn ahead standing as well as moving
+(`Map3D._turn_ahead`, and `_way_ahead` now follows the facing through the set-off's turn, not the path's
+heading), which ends where the machine comes to rest, so the last feet down land square. Its pace is
+still held to three quarters of its full speed (`PIVOT_CAP`), which for the bear is a turn of 1.1 radians
+a second: the set-off's turn peaks there; the turn to a facing at rest (`REST_TURN_RATE`) peaks at 3 to
+5, and its feet are stepped out of turn through that as before (section 8).
+
+A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
+roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
+mark into, a hundredth of the bear's size aside at 15° of roll, which stepped it. Every upright walker
+has it.
+
+Measured on the Route: through its two set-off turns the bear's feet are forced off the floor in none of
+12 lifts, against 6 of 10 as Version 424 stood, a foot down moving 0.2 units a frame at the most; in its
+corners 4 of 34, against 9 of 35.
+
+The clipping is geometry, not a landing: in the Route's corner at full speed the bear turns about a point
+44 to 56 units from its middle, less than its own length, so its outer feet cover 1.75 to 1.95 strides'
+ground a cycle and stand through about 40 units each, where the fore and hind feet stand 60 apart; the
+hind foot lands as the fore foot ahead of it lifts (its gait, a trot), 18 to 23 units into where that
+foot still is, for about a tenth of a second. A landing held clear of the foot ahead (tried, taken out)
+moved nothing: the hind foot's stance is already 6 units past its reach there, and every unit further
+back is one more it falls short by before it lifts. What would clear it is in section 8.
+
 ## 6. Order of work
 
 1. This proposal: Ryan's marks on the limits, the run's lean and what retires.
@@ -238,7 +275,8 @@ and the fore feet a unit or two short late in a stance.
 4. Ryan judges the two in the hangar.
 5. The roster moves over, then the retired code goes in one pass with nothing left behind (done 7
    December, on Ryan's "Yeah that's fine. Go ahead": section 4).
-6. Planned footfalls (section 5a): the Polar Bear first, to the hangar for Ryan's read; then the other
+6. Planned footfalls (section 5a) and the planned pivot (section 5b): the Polar Bear first, to the
+   hangar for Ryan's read (the corners read 8 December; the pivot is with him); then the other
    quadrupeds and the spiders, each with what its legs need (the model's table); then the Macaque's
    pivot on turning ankles.
 
@@ -254,6 +292,12 @@ and the fore feet a unit or two short late in a stance.
 
 ## 8. Open, Ryan's
 
+- The Polar Bear's outer feet clipping in a tight corner (section 5b): leave it; or land the hind foot
+  short of the fore foot's heel, which steps it once more before its gait lifts it in the tightest
+  corners; or take a heavy walker's corners wider on the map, which changes how it moves there.
+- The turn to a facing at rest against a walker's feet (section 5b): the map turns a standing machine at
+  up to 5 radians a second, and the bear's feet step round at 1.1; whether a walker turns to its facing
+  at the pace its feet go.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the

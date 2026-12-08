@@ -222,6 +222,7 @@ const PLAN_FINE := 0.25        # the units its search for the landing furthest w
 const PLAN_NEAR := 6           # and the halvings that find how much of the way there it needs
 const PLAN_SHARE := 0.85       # the share of what its bones span a planned footfall counts as its leg's reach (_leg_reach): at the whole of it a foot landed where its ankle could not lay it flat
 const PLAN_LATE := 0.08        # the share of a cycle before its gait lifts it in which a planned foot its limb leaves short goes short, never stepping (_planting)
+const AHEAD_STEP := 0.05       # the seconds between the moments of the way ahead a driver gives a planned walker (drive's `ahead`)
 const PLAN_ROLL := 0.5        # the share of its swing from which a planned foot's hip rolls it over where it lands (_planting, _plan_land)
 const PLANT_REACH := 0.98     # the share of a limb's full reach the planting ever asks of it (_reach_in): never quite straight, where its joints turn fastest
 const PLANT_REFINE := 8       # the steps a plan reads the sample a foot lands or lifts in at (_square_plan): a turn on the spot's slow stride took several frames over one
@@ -3114,19 +3115,34 @@ static func sample_cycle(keys: Array, phase: float, ease: String = "smooth") -> 
 ## of the travel relative to the body's facing, radians, positive left (a Dingo strafing
 ## left aims its casters +90 degrees); `turn` how fast the facing is turning, radians a
 ## second, positive left; `left` the model units still to travel before it stops, when the
-## driver knows them (the map's move: its landing lands on them), INF when it does not. Zero
-## speed is standing, and the gait settles back over a moment.
+## driver knows them (the map's move: its landing lands on them), INF when it does not; `ahead`
+## the way ahead, for a walker that plans its footfalls (a sidecar's `move.plan`), when the driver
+## knows it: where the machine will be at each moment on, AHEAD_STEP seconds apart, as a Vector3,
+## x and y its place in its own frame as it stands now (x across, y along z) and z the turn it will
+## have made, ending where it comes to rest. Zero speed is standing, and the gait settles back
+## over a moment.
 func drive(speed: float, aim: float, turn: float, delta: float, left: float = INF, ahead: Array = []) -> void:
 	if model == null or delta <= 0.0:
 		return
-	_ahead = ahead
 	var prev := _speed
 	_speed = lerpf(_speed, maxf(0.0, speed), 1.0 - exp(-delta / 0.12))
 	_accel = lerpf(_accel, (_speed - prev) / delta, 1.0 - exp(-delta / 0.15))
 	# Standing, a machine with a turn option steps round by it, at that option's stride.
 	var by_turn := not _turn_gait.is_empty() and speed <= 0.5
 	var step := float((_turn_gait["gait"] if by_turn else gait).get("stride", 40.0))
-	var pivot := minf(absf(turn) * PIVOT_STEP * maxf(1.0, step), PIVOT_CAP * top_speed) * (1.0 - clampf(_speed / PIVOT_FADE, 0.0, 1.0)) if absf(turn) > PIVOT_MIN else 0.0
+	# A planned walker's stride counts the way its feet go round (_plan_round), so a foot stands through no more of
+	# the turn than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing"): at
+	# PIVOT_STEP of its stride its body turned a quarter turn and more while a foot stood, which no leg reaches.
+	var round := _plan_round() if bool(move.get("plan", false)) and not by_turn else PIVOT_STEP * maxf(1.0, step)
+	var pivot := _pivot_rate(turn, _speed, round)
+	# The way ahead, with the stride each moment of it comes after: its travel and its stepping round, as here.
+	_ahead = []
+	var gone := Vector4.ZERO
+	for a in ahead:
+		var to: Vector3 = a
+		var pace := Vector2(to.x - gone.x, to.y - gone.y).length() / AHEAD_STEP
+		gone = Vector4(to.x, to.y, to.z, gone.w + pace * AHEAD_STEP + _pivot_rate((to.z - gone.z) / AHEAD_STEP, pace, round) * AHEAD_STEP)
+		_ahead.append(gone)
 	moving = speed > 0.5 or pivot > 0.0
 	var turning := by_turn and pivot > 0.0
 	# A run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange
@@ -3249,6 +3265,24 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	else:
 		_plants = {}
 		_pose()
+
+
+## The rate a turn on the spot steps its stride round at, in model units a second (drive): each foot going
+## round a circle `round` units in radius, never faster than PIVOT_CAP of its full speed, fading out as it
+## gathers PIVOT_FADE of its own (`speed`); a turn slower than PIVOT_MIN is a settle, not a step.
+func _pivot_rate(turn: float, speed: float, round: float) -> float:
+	if absf(turn) <= PIVOT_MIN:
+		return 0.0
+	return minf(absf(turn) * round, PIVOT_CAP * top_speed) * (1.0 - clampf(speed / PIVOT_FADE, 0.0, 1.0))
+
+
+## How far from the machine's middle the furthest of a planned walker's feet stands, in model units: the
+## circle its stride steps round on the spot (drive).
+func _plan_round() -> float:
+	var far := 1.0
+	for p in _square_plan("main"):
+		far = maxf(far, Vector2((p["mid"] as Vector3).x, (p["mid"] as Vector3).z).length())
+	return far
 
 
 ## Whether the rig keeps its gait's feet where they stand (_planting, _square_up, _square_starts):
@@ -3867,24 +3901,24 @@ static func _path_way(n: Vector3, speed: float, aim: float, turn: float) -> Vect
 
 ## Where the machine will be once its stride has gone `dphi` of a cycle further, against where it is now:
 ## x and y its place in the body's own frame as it stands (x across, y along z), z the turn it will have
-## made, w the ground it will have covered. By the way ahead its driver gave it (drive's `ahead`) while it
-## travels; else, and on the spot, by its speed, aim and turn held as they are.
+## made, w the stride it will have gone. By the way ahead its driver gave it (drive's `ahead`), which ends
+## where the machine comes to rest; with none, by its speed, aim and turn held as they are.
 func _ahead_at(dphi: float, stride: float, speed: float, aim: float, turn: float) -> Vector4:
-	if _cycle_rate < 1e-3:
-		return Vector4.ZERO
-	var t := dphi * stride / _cycle_rate   # seconds, at the rate its stride goes now
-	var d := maxf(0.0, speed) * t
-	if _ahead.is_empty() or speed <= 0.5:
+	var far := dphi * stride
+	if _ahead.is_empty():
+		if _cycle_rate < 1e-3:
+			return Vector4.ZERO
+		var t := far / _cycle_rate   # seconds, at the rate its stride goes now
 		var yaw := turn * t
-		var v := Basis(Vector3.UP, aim + yaw * 0.5) * Vector3(0.0, 0.0, -d * (sin(yaw * 0.5) / (yaw * 0.5) if absf(yaw) > 1e-4 else 1.0))
-		return Vector4(v.x, v.z, yaw, d)
+		var v := Basis(Vector3.UP, aim + yaw * 0.5) * Vector3(0.0, 0.0, -maxf(0.0, speed) * t * (sin(yaw * 0.5) / (yaw * 0.5) if absf(yaw) > 1e-4 else 1.0))
+		return Vector4(v.x, v.z, yaw, far)
 	var was := Vector4.ZERO
 	for a in _ahead:
 		var now: Vector4 = a
-		if now.w >= d:
-			return was.lerp(now, (d - was.w) / maxf(1e-4, now.w - was.w))
+		if now.w >= far:
+			return was.lerp(now, (far - was.w) / maxf(1e-4, now.w - was.w))
 		was = now
-	return was
+	return Vector4(was.x, was.y, was.z, far)
 
 
 ## How far an upright leg keeps a planted foot, in the body's own frame and units, for a planned footfall
@@ -4154,10 +4188,9 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			else:
 				var off: Vector3 = st["off"]
 				want = here + body.transform.basis * Vector3(off.x * across, off.y * up, off.z * across)
-			if bool(move.get("plan", false)) and speed > 0.5:
-				# Travelling, it comes down where the stance to come wants it (_plan_land), the gap to there opening
-				# across its swing. Never on the spot: a walk in place turns the body a quarter turn and more while
-				# a foot stands, which no landing keeps within reach.
+			if bool(move.get("plan", false)):
+				# It comes down where the stance to come wants it (_plan_land), the gap to there opening across its
+				# swing: travelling, and stepping round on the spot.
 				var land := _plan_land(p, (1.0 - u) * (float(st["to"]) - float(st["from"])), stride, speed, aim, turn)
 				want += body.transform.basis * Vector3(land.x, 0.0, land.z) * (1.0 - across)
 				st["twist"] = land.y
@@ -4218,12 +4251,12 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		var splayed := int(p["side"]) == 1
 		var base := 0.0 if splayed else (deg[trio[0]] as Vector3).z   # the roll its pose has of its own
 		var roll := _square_roll(trio, inv * want, 1, had.y, p["sole"]) if splayed else _square_roll(trio, tm, 2, had.z, [], base, _ankle_tilt(trio[2]))
-		if st.has("lock") and st.has("turn"):
-			# A foot down whose root's turn, with its pose's own, would pass its most by the next frame, at
-			# the rate it turns now, steps from where it stands before its limb lets it slide.
-			var ax := 1 if splayed else 2
-			var will := base + 2.0 * roll[ax] - had[ax]
-			if absf(will) >= (SQUARE_YAW if splayed else _ankle_tilt(trio[2])) and absf(will) > absf(base):
+		var rolled := st.has("turn")
+		if st.has("lock") and rolled and splayed:
+			# A foot down whose root's turn would pass its most by the next frame, at the rate it turns now,
+			# steps from where it stands before its limb lets it slide (an upright leg's once its roll is read
+			# again, below).
+			if absf(2.0 * roll.y - had.y) >= SQUARE_YAW:
 				st["short"] = true
 		if swivel and st.has("off"):
 			# Off the floor in its swing, its foot holds to no plane: the roll it lifted with gives way across
@@ -4238,6 +4271,8 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				# of its place by all the roll had still to swing and stepped again at once.
 				var lands := smoothstep(PLAN_ROLL, 1.0, clampf(fposmod(phase - float(st["from"]), 1.0) / maxf(1e-4, float(st["to"]) - float(st["from"])), 0.0, 1.0))
 				roll = roll.lerp(asked, lands)
+				if rolled:
+					roll = had + (roll - had).limit_length(SQUARE_SWAY * delta)   # swung to, never thrown: stepping round on the spot its landing lies well aside
 		elif st.has("turn"):
 			roll = (st["turn"] as Vector3) + (roll - (st["turn"] as Vector3)).limit_length(SQUARE_SWAY * delta)   # swung to, never thrown
 		st["turn"] = roll
@@ -4249,6 +4284,31 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		# its end's mark read again, so that the middle of its sole comes to where it goes.
 		var mark := inv * (body.transform * _in_model(joints[trio[2]]).origin + want - _sole_mid(p["sole"])) if splayed and roll.y != 0.0 else tm
 		var turns := _reach_near(trio, _reach_in(trio, mark, PLANT_REACH), deg)
+		if not splayed and st.has("lock") and roll.z != 0.0 and not turns.is_empty():
+			# A planted upright leg's roll read again with its limb folded to its mark: the fold turns its hip
+			# about an axle the roll has not tipped, so it swings the foot back out of the plane the roll brought
+			# its mark into. Read once, the Polar Bear's fore foot stepping round on the spot came a hundredth of
+			# its size aside of where it stood at 15° of roll, and stepped again.
+			for jn in [trio[0], trio[1]]:
+				(joints[jn] as Node3D).rotation += euler_of(turns.get(jn, Vector3.ZERO) as Vector3)
+			var more := _square_roll(trio, tm, 2, 0.0, [], base + roll.z, _ankle_tilt(trio[2]))
+			for jn in [trio[0], trio[1]]:
+				(joints[jn] as Node3D).rotation -= euler_of(turns.get(jn, Vector3.ZERO) as Vector3)
+			if rolled:
+				more = had + (roll + more - had).limit_length(SQUARE_SWAY * delta) - roll   # swung to, never thrown
+			if more.z != 0.0:
+				(joints[trio[0]] as Node3D).rotation += euler_of(more)
+				deg[trio[0]] = (deg[trio[0]] as Vector3) + more
+				_gait_rot[trio[0]] = (_gait_rot.get(trio[0], Vector3.ZERO) as Vector3) + more
+				roll += more
+				st["turn"] = roll
+				turns = _reach_near(trio, _reach_in(trio, mark, PLANT_REACH), deg)
+		if not splayed and st.has("lock") and rolled:
+			# A foot down whose root's roll, with its pose's own, would pass its most by the next frame, at the
+			# rate it turns now, steps from where it stands before its limb lets it slide.
+			var will := base + 2.0 * roll.z - had.z
+			if absf(will) >= _ankle_tilt(trio[2]) and absf(will) > absf(base):
+				st["short"] = true
 		if swivel:
 			# Its ankle sets its foot flat and to its heading from wherever its shin ends; a foot down its
 			# ankle cannot turn or tilt that far steps. Off the floor, the turn it lifted with gives way to the

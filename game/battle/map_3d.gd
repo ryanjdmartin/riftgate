@@ -1144,7 +1144,8 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 			turn = settled.y
 		_setoff.erase(uid)
 		if not rig.debug_move:   # the debug drive moves it itself (MechRig.debug_drive)
-			rig.drive(0.0, 0.0, turn, delta)
+			rig.drive(0.0, 0.0, turn, delta, INF,
+				_turn_ahead(pivot.rotation.y, turn, float(_rest_yaw[uid])) if bool(rig.move.get("plan", false)) and absf(turn) > 1e-3 else [])
 		return
 	var node: Node3D = _units[uid]
 	var pos := node.position
@@ -1170,7 +1171,8 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 		if u != null:
 			want = facing_target(heading, facing_yaw(u.facing), strafe)
 			rate = lerpf(rate, STRAFE_TURN_RATE, strafe)
-	want = setoff_aim(_setoff_step(uid, pivot.rotation.y, delta), want)
+	var setoff := _setoff_step(uid, pivot.rotation.y, delta)
+	want = setoff_aim(setoff, want)
 	var turned := turn_toward(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), want, rate, delta)
 	pivot.rotation.y = turned.x
 	_turn_vel[uid] = turned.y
@@ -1178,34 +1180,41 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 		var way: Array = _anim_way.get(uid, [])
 		var planned := bool(rig.move.get("plan", false)) and not way.is_empty()
 		rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k),
-			_way_ahead(way[0], float(way[1]), pivot.rotation.y, k) if planned else [])
+			_way_ahead(way[0], float(way[1]), pivot.rotation.y, turned.y, k, rate, setoff) if planned else [])
 
 
-const AHEAD_STEPS := 24      # the samples of a move's way ahead a rig plans its footfalls by,
-const AHEAD_STEP := 0.05     # and the seconds between them: a walk's whole cycle and more at its pace
+const AHEAD_STEPS := 24      # the moments of its way ahead a rig plans its footfalls by, MechRig.AHEAD_STEP apart: a walk's whole cycle and more at its pace
 
 ## A move's way ahead from `t` seconds along its curve, as MechRig.drive takes it: where the machine
-## will be at each of AHEAD_STEPS moments on, in its own frame as it faces now (`facing`) and its
-## model's units (`k` the world's to one), the turn its path makes by then (its facing follows its
-## path) and the ground it covers.
-func _way_ahead(curve: MovePath, t: float, facing: float, k: float) -> Array:
+## will be at each of AHEAD_STEPS moments on, in its own frame as it faces now (`facing`, turning at
+## `vel`) and its model's units (`k` the world's to one), and the turn it will have made by then, its
+## facing chasing its path's heading at `rate` from its set-off (`setoff`, _setoff_step's) as _corner
+## turns it. A machine that oversteers or strafes turns otherwise, and plans no footfall.
+func _way_ahead(curve: MovePath, t: float, facing: float, vel: float, k: float, rate: float, setoff: Array) -> Array:
 	var out: Array = []
 	var here: Array = curve.at(t)
 	var from := _world(here[0])
-	var turn0 := atan2(-(here[1] as Vector2).x, -(here[1] as Vector2).y)
+	var heading := atan2(-(here[1] as Vector2).x, -(here[1] as Vector2).y)
 	var inv := Basis(Vector3.UP, -facing)
-	var was := from
-	var far := 0.0
-	var yaw := 0.0
+	var turned := Vector2(facing, vel)
 	for i in range(1, AHEAD_STEPS + 1):
-		var a: Array = curve.at(t + i * AHEAD_STEP)
-		var at := _world(a[0])
-		far += (at - was).length()
-		was = at
+		var a: Array = curve.at(t + i * MechRig.AHEAD_STEP)
 		if (a[1] as Vector2).length_squared() > 1e-6:
-			yaw = wrapf(atan2(-(a[1] as Vector2).x, -(a[1] as Vector2).y) - turn0, -PI, PI)
-		var l := inv * (at - from) / maxf(0.001, k)
-		out.append(Vector4(l.x, l.z, yaw, far / maxf(0.001, k)))
+			heading = atan2(-(a[1] as Vector2).x, -(a[1] as Vector2).y)
+		turned = turn_toward(turned.x, turned.y, setoff_aim([setoff[0], float(setoff[1]) + i * MechRig.AHEAD_STEP, setoff[2]], heading), rate, MechRig.AHEAD_STEP)
+		var l := inv * (_world(a[0]) - from) / maxf(0.001, k)
+		out.append(Vector3(l.x, l.z, turned.x - facing))
+	return out
+
+
+## A standing machine's turn ahead, as MechRig.drive takes it: the turn it will have made at each of
+## AHEAD_STEPS moments on, from `facing` turning at `vel` to rest at `want` as _corner settles it.
+static func _turn_ahead(facing: float, vel: float, want: float) -> Array:
+	var out: Array = []
+	var turned := Vector2(facing, vel)
+	for i in range(AHEAD_STEPS):
+		turned = turn_toward(turned.x, turned.y, want, REST_TURN_RATE, MechRig.AHEAD_STEP)
+		out.append(Vector3(0.0, 0.0, turned.x - facing))
 	return out
 
 
