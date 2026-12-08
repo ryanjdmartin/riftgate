@@ -4030,8 +4030,6 @@ func test_a_chip_wears_its_role_s_colour() -> void:
 	var red := Palette.ROLE_DEATH_SOLID
 	assert_true(red.g == 0.0 and red.b == 0.0 and red.r < Palette.ROLE_DEATH.r, "Death's solid tile a darker pure red: %s" % red.to_html(false))
 	assert_true(UnitView.DEATH_BORDER >= 2.0, "inside a black border")
-	assert_eq(UnitView.death_fill_look(), "edged", "a headless run draws Death edged, as every coming chip")
-	assert_true(Settings.DEATH_FILLS.has(str(Settings.DISPLAY_DEFAULTS["death_fill"])), "the setting's default is among its looks")
 
 
 ## A Sprite's intent wears one colour on its plate, its words and its lines (Ryan, 5 December: "Intent

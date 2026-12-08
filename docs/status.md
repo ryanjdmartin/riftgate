@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1796 tests, 437,830 checks, green on 4.8-beta4 (7 December, the Polar Bear's feet on their
+- Tests: 1796 tests, 437,833 checks, green on 4.8-beta4 (8 December, Armoured's breastplate and Death solid merged with main; before them, the Polar Bear's feet on their
   own paths at its walk's cadence, its knees bent further). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -321,7 +321,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.751 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.752 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables

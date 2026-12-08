@@ -70,7 +70,7 @@ const TABLE := {
 	"frozen": ["seal", "debuff"],                # what keeps the Cryo through a cash: the shell's mark, never Cryo's own
 	"mine": ["mine", "debuff"],
 	"essence": ["essence", "ability"], "essence_flare": ["essence_flare", "buff"],   # the Ammit's count and its Tap's buff (12 and 15 November)
-	"braced": ["shield", "buff"], "barrier": ["barrier", "buff"], "ward": ["ward", "buff"], "hardened": ["hardened", "buff"],
+	"braced": ["armoured", "buff"], "barrier": ["barrier", "buff"], "ward": ["ward", "buff"], "hardened": ["hardened", "buff"],
 	"phased": ["phased", "buff"], "phasing": ["phased", "buff"], "guarded": ["lock", "ability"], "sealed": ["seal", "ability"], "ore_plate": ["hopper", "ability"], "changed_over": ["carriage_a", "ability"],
 	"suppressed": ["suppress", "debuff"], "webbed": ["web", "debuff"],
 	"numbed": ["numbed", "buff"], "paradox": ["paradox", "debuff"], "cryoed": ["cryo", "debuff"],

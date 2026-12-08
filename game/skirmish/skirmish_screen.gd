@@ -2432,7 +2432,7 @@ static func _foe_glyph(id: String) -> String:
 		"guarded":
 			return "lock"
 		"braced":
-			return "shield"
+			return "armoured"
 		"overcharged":
 			return "overcharge"
 		"risen":
@@ -2472,7 +2472,7 @@ static func status_glyph(id: String) -> String:
 		"rage":
 			return "rapid"
 		"braced":
-			return "shield"
+			return "armoured"
 		"primed":
 			return "primed"
 		"regenerating":
