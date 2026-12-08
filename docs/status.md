@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1796 tests, 437,830 checks, green on 4.8-beta4 (7 December, the Polar Bear's feet on their
+- Tests: 1796 tests, 437,833 checks, green on 4.8-beta4 (8 December, Armoured's breastplate and Death solid merged with main; before them, the Polar Bear's feet on their
   own paths at its walk's cadence, its knees bent further). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
