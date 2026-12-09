@@ -465,6 +465,39 @@ kill; a blow's damage past a shield reaches the hull, so a shield is a pool, rea
    blow is the leader's weight, the knife and the Maw, and no boss of tier one's Waste is
    that shape today.
 
+10. **His play of the second battle with four** (9 December), the line's next pass, this
+   session's. The packs' count and their threat on the wall are "in the ballpark", the packs "a
+   little too easy", and he reboots for heat, seldom for a broken shield (Claude's read: four
+   shields share the foes' blows and each gauge fills alone, so heat is the clock until the
+   blows rise). His targets, "complete ballpark based on my play":
+   - **Hit points are sized as effective hit points**, the hit points a 3-point blow must
+     deal through the armour (a foe's hit points times 3 over 3 less its armour): fodder 3 to
+     6, a massive foe 18, an elite 40 alone (its escort on top), a boss 80. Armour 1 or 2 at
+     tier one stands, at the hit points the target leaves ("Elites with armour 1 and 60 health
+     is a slog"; "that's what reigns in high potential frames like the skua"). The table of
+     every tier-one elite, boss and massive at these targets goes to him for marks first.
+   - **Fodder's raw blows may rise**, a point on the standard and the heavy standard the
+     first try; a blow with a rider stays ("slimes are hard enough right now"). The elites'
+     and the bosses' damage is "ok", where it falls his to decide; a fight half as long costs
+     about half the hull, so it is read again after the hit points move.
+   - **An elite left standing costs something** and is never a forced fight ("I'd like to
+     explore options that aren't forcing the elite fight"; "elites should NOT be optional
+     fights by default"). The means, each "worthwhile", one or more an elite by its fantasy,
+     a table for his marks: it bombards (strikes the gate or the wall from where it stands),
+     it leads (the tide is worse while it stands), it hunts (it walks at the squad), and it
+     pays (it drops loot, "probably, like a cache"). Backing the boss is set aside: a fight
+     is one pack.
+   - **Heat by tier**, his instinct, for the tiers above one (tier one is the baseline as
+     built): a higher tier's Frame holds more heat and hull, and a component's tier is what it
+     asks of its kit. A low tier's weapon does more a point of heat and stays as the cool
+     piece and the setup; a high tier's does more a die entry, judged "based on potential",
+     paid on the gauge or in a setup (his example: a weapon that consumes the target's
+     Ablate). Pieces that count heat grow with the gauge, which he wants ("we want synergy to
+     be the preferred method of dealing more damage instead of just raw numbers increases").
+     Claude's reading of a tier, no rule: tier one works anywhere, tier two has one ask, tier
+     three is a build-around. His guess at the drops: tier one in a tier-one rift, one and two
+     in a tier-two, two and three in a tier-three.
+
 His play's, each a to-do line: a second battle with four machines, which says what a battle
 should leave a squad with and so whether the budget's shares stand (at their ratings a second
 battle's fights come to three fifths to nine tenths of a squad's hull, and a fight met a
