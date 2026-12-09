@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1816 tests, 438,200 checks, green on 4.8-beta4 (9 December, a stunned foe's lost action,
-  the Changeover's roll and the Engulf's mark). Read the checks' count, never
+- Tests: 1823 tests, 438,446 checks, green on 4.8-beta4 (9 December, Ryan's nine answers: the
+  intent as its result, totals with a strikes mark, the die's chips by source). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -185,8 +185,14 @@ play line in the to-do's Ryan list.
   mark (`EntryReadout.chain_parts`), no attack on a Sprite and no copy of its intent chip, and
   no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
   chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
-  The hangar's attack cell, the intent as its result, the attack chain and the die's chain
-  wait on his answers (the bible's section 12). His other notes of 9 December are built as first
+  His answers of 9 December are built: a Sprite's plate reads what its move will take off shield
+  and hull, its hits past one a strikes mark after the total (the die and the readouts too); the
+  die over a Sprite folds in Shocked and Barrier and reads {total} ({base} + {modifiers}); every
+  change a held die makes to a plate pulses; the target closes the Sprite's readout; the hangar's
+  attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
+  die chip wears the colour of what put it there, each rule a mark of its own, the star gone
+  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`). The strikes mark and the
+  fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
   with its numbers (`Skirmish.rider_numbers`), a new round played on the fight's header
