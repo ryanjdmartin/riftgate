@@ -125,7 +125,7 @@ const DRIFT_MAX := 1.55
 const DRIFT_GAIN := 2.0
 var _heading_ahead: Dictionary = {}  # unit id -> the yaw the path heads oversteer_ahead seconds on
 var _turn_vel: Dictionary = {}       # unit id -> how fast its facing is turning, radians a second (turn_toward)
-var _setoff: Dictionary = {}         # unit id -> [the facing it set off from, seconds since, seconds the turn takes] while a move plays
+var _setoff: Dictionary = {}         # unit id -> [the facing it set off from, seconds since, seconds the turn takes, the turn it set off to make] while a move plays
 var _setoff_turn: Dictionary = {}    # unit id -> seconds its next move's turn onto its way takes (setoff_seconds)
 var _heading_smooth: Dictionary = {} # unit id -> the path's heading averaged over OVERSTEER_WINDOW about now (MovePath.chord)
 var _base: Dictionary = {}      # unit id -> resting position, which the idle sway plays around
@@ -1146,7 +1146,7 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 		_setoff.erase(uid)
 		if not rig.debug_move:   # the debug drive moves it itself (MechRig.debug_drive)
 			rig.drive(0.0, 0.0, turn, delta, INF,
-				_turn_ahead(pivot.rotation.y, turn, float(_rest_yaw[uid])) if bool(rig.move.get("plan", false)) and absf(turn) > 1e-3 else [])
+				_turn_ahead(pivot.rotation.y, turn, float(_rest_yaw[uid])) if rig.reads_ahead() and absf(turn) > 1e-3 else [])
 		return
 	var node: Node3D = _units[uid]
 	var pos := node.position
@@ -1173,13 +1173,15 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 			want = facing_target(heading, facing_yaw(u.facing), strafe)
 			rate = lerpf(rate, STRAFE_TURN_RATE, strafe)
 	var setoff := _setoff_step(uid, pivot.rotation.y, delta)
+	if setoff.size() < 4:
+		setoff.append(wrapf(want - float(setoff[0]), -PI, PI))
 	want = setoff_aim(setoff, want)
 	var turned := turn_toward(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), want, rate, delta)
 	pivot.rotation.y = turned.x
 	_turn_vel[uid] = turned.y
 	if not rig.debug_move:
 		var way: Array = _anim_way.get(uid, [])
-		var planned := bool(rig.move.get("plan", false)) and not way.is_empty()
+		var planned := rig.reads_ahead() and not way.is_empty()
 		rig.drive(speed, wrapf(heading - pivot.rotation.y, -PI, PI), turned.y, delta, float(_anim_left.get(uid, INF)) / maxf(0.001, k),
 			_way_ahead(way[0], float(way[1]), pivot.rotation.y, turned.y, k, rate, setoff) if planned else [])
 
@@ -1202,7 +1204,7 @@ func _way_ahead(curve: MovePath, t: float, facing: float, vel: float, k: float, 
 		var a: Array = curve.at(t + i * MechRig.AHEAD_STEP)
 		if (a[1] as Vector2).length_squared() > 1e-6:
 			heading = atan2(-(a[1] as Vector2).x, -(a[1] as Vector2).y)
-		turned = turn_toward(turned.x, turned.y, setoff_aim([setoff[0], float(setoff[1]) + i * MechRig.AHEAD_STEP, setoff[2]], heading), rate, MechRig.AHEAD_STEP)
+		turned = turn_toward(turned.x, turned.y, setoff_aim([setoff[0], float(setoff[1]) + i * MechRig.AHEAD_STEP, setoff[2], setoff[3]], heading), rate, MechRig.AHEAD_STEP)
 		var l := inv * (_world(a[0]) - from) / maxf(0.001, k)
 		out.append(Vector3(l.x, l.z, turned.x - facing))
 	return out
@@ -1223,26 +1225,36 @@ const STRAFE_TURN_RATE := 6.0   # per second: a helicopter yaws to where it will
 const SETOFF_S := 0.5           # seconds a move's set-off takes to bring the facing's aim from where it stood onto the path, when nothing says longer
 # A machine turns onto its way before it sets off (Ryan, 7 October, the twentieth notes: the
 # turn at a move's start was a little jumpy, half a second whatever the angle, rolling as it
-# swung): a sixth of a turn takes SETOFF_TURN_BASE plus SETOFF_TURN_PER_ACCEL for each second
-# of its `accel` (the heavy turn slower), a bigger turn longer by the root of its size, and the
-# move holds at its start for SETOFF_ROLL of that, rolling off as the turn finishes. The
-# twenty-second notes slowed it two fifths for every machine (0.6 and 0.4 before).
-const SETOFF_TURN_BASE := 0.85
-const SETOFF_TURN_PER_ACCEL := 0.55
+# swung), at the pace a standing machine turns to its facing (REST_TURN_SPEED), so however far
+# it has to turn it turns no faster (Ryan, 9 December, of a half turn that took the root of
+# three sixths' time: "the complete stationary 180 even at slow speed jitters the legs a ton"),
+# and the move holds at its start for SETOFF_ROLL of that, rolling off as the turn finishes.
 const SETOFF_ROLL := 0.75
+const SETOFF_EASE := 0.15       # the share of a set-off's turn it takes to gather its pace, and to lose it
 
 
 ## The set-off (Ryan, 6 October, the eighth notes: a frame jerk at the corners, worse each time
 ## the drift was made harder): a move that sets off in another direction than the machine
 ## faces, as every move of the hangar's route does after its turn, sent the aim there at
 ## once, and the facing's spring took that step at its full turning acceleration in a frame.
-## The aim eases from the facing it set off from onto the path's over SETOFF_S (a
-## smootherstep, so the turn's acceleration builds from nothing); `state` is [that facing,
-## seconds since].
+## The aim goes from the facing it set off from onto the path's over SETOFF_S, or the seconds
+## its turn takes: at one pace, gathered over the first SETOFF_EASE of that and lost over the
+## last, so nothing steps and a long turn runs no faster than a short one; `state` is [that
+## facing, seconds since, the seconds it takes, the turn it set off to make].
 static func setoff_aim(state: Array, want: float) -> float:
 	var u := clampf(float(state[1]) / maxf(0.05, float(state[2]) if state.size() > 2 else SETOFF_S), 0.0, 1.0)
-	var s := u * u * u * (u * (6.0 * u - 15.0) + 10.0)
-	return float(state[0]) + wrapf(want - float(state[0]), -PI, PI) * s
+	var ramp := 2.0 * SETOFF_EASE * (1.0 - SETOFF_EASE)
+	var s := (u - 0.5 * SETOFF_EASE) / (1.0 - SETOFF_EASE)
+	if u < SETOFF_EASE:
+		s = u * u / ramp
+	elif u > 1.0 - SETOFF_EASE:
+		s = 1.0 - (1.0 - u) * (1.0 - u) / ramp
+	# The way round it first went (state's fourth, the turn it set off to make): a half turn's aim, a hair
+	# either side of straight behind as the path bends, never sends it back round the other way.
+	var turn := wrapf(want - float(state[0]), -PI, PI)
+	if state.size() > 3 and absf(turn - float(state[3])) > PI:
+		turn += signf(float(state[3])) * TAU
+	return float(state[0]) + turn * s
 
 
 func _setoff_step(uid: int, facing: float, delta: float) -> Array:
@@ -1265,14 +1277,14 @@ func setoff_seconds(uid: int, first: Vector2) -> float:
 	if float(rig.move.get("strafe", 0.0)) > 0.0:
 		return 0.0
 	var angle := absf(wrapf(atan2(-first.x, -first.y) - (_pivots[uid] as Node3D).rotation.y, -PI, PI))
-	var turn := setoff_turn(angle, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)))
+	var turn := setoff_turn(angle)
 	_setoff_turn[uid] = turn
 	return turn * SETOFF_ROLL
 
 
-## Seconds a turn of `angle` radians onto a move's way takes a machine of `accel`.
-static func setoff_turn(angle: float, accel: float) -> float:
-	return (SETOFF_TURN_BASE + SETOFF_TURN_PER_ACCEL * accel) * sqrt(absf(angle) / (PI / 3.0))
+## Seconds a turn of `angle` radians onto a move's way takes: REST_TURN_SPEED once it has gathered it.
+static func setoff_turn(angle: float) -> float:
+	return absf(angle) / (REST_TURN_SPEED * (1.0 - SETOFF_EASE))
 
 
 ## A machine's widest extent on the map, in hex widths, for its class by mass; a class the

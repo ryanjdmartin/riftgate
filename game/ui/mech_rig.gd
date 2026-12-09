@@ -3294,6 +3294,13 @@ func _plants_feet() -> bool:
 	return _takeoff.is_empty() and _landing.is_empty()
 
 
+## Whether its feet land by the way ahead (drive's `ahead`): a planned walker's footfalls (_plan_land), and
+## the turn two feet stepping round on the spot land turned for (_heading_lead).
+func reads_ahead() -> bool:
+	var plan := _square_plan("main")
+	return bool(move.get("plan", false)) or (plan.size() == 2 and plan.all(func(p: Dictionary) -> bool: return _ankle_turns(str(p["trio"][2]))))
+
+
 ## Whether it stands on two feet on turning ankles (_ankle_turns), which step round on the spot a foot at a
 ## time (drive's _rounding). A walker on four or six walks its gait in place: stepping round one at a time,
 ## a foot that waited its turn as the others stepped let the turn run past its ankle (the Whip Scorpion's
@@ -4459,7 +4466,14 @@ func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: floa
 	var y: Array = ((meta[jn] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [0.0, 0.0])
 	var most := deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST
 	if _rounding:
-		return clampf(2.0 * _round_lead(p, n, stride, turn), -most, most)
+		# Never past the turn still to come where its driver says (drive's `ahead`): a foot put down as the
+		# turn ended stood turned past the way the body came to face (Ryan, 9 December, of the Nemesis: "after
+		# the 180 turn, it points its toe in before even taking off").
+		var round := 2.0 * _round_lead(p, n, stride, turn)
+		if not _ahead.is_empty():
+			var come := (_ahead[_ahead.size() - 1] as Vector4).z
+			round = clampf(round, minf(0.0, come), maxf(0.0, come))
+		return clampf(round, -most, most)
 	var downs: Array = p["downs"]
 	var stands := float(downs.count(true)) / maxf(1.0, float(downs.size())) * stride / maxf(1.0, _cycle_rate)   # seconds it stands
 	var end := turn + grow * stands

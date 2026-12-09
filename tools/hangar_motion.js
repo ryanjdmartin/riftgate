@@ -49,9 +49,15 @@ const oversteerLead = (turnAhead, over) => oversteerMax(over) * Math.tanh(turnAh
 // a corner's start never jolts the nose. Returns [facing, turn rate].
 const TURN_RATE_MAX = 5.0, TURN_ACCEL_MAX = 30.0;   // Map3D: the turn rate and its change, capped
 const SETOFF_S = 0.5;   // Map3D: a move's set-off eases the aim from the facing it stood at onto the path (setoff_aim)
-const SETOFF_TURN_BASE = 0.85, SETOFF_TURN_PER_ACCEL = 0.55, SETOFF_ROLL = 0.75;   // Map3D: it turns onto its way first, rolling off as the turn finishes (the twentieth notes; two fifths slower in the twenty-second)
-const setoffTurn = (angle, accel) => (SETOFF_TURN_BASE + SETOFF_TURN_PER_ACCEL * accel) * Math.sqrt(Math.abs(angle) / (Math.PI / 3));
-const setoffAim = (from, t, want, dur = SETOFF_S) => { const u = clamp(t / Math.max(0.05, dur), 0, 1); return from + wrapPi(want - from) * u * u * u * (u * (6 * u - 15) + 10); };
+const SETOFF_ROLL = 0.75, SETOFF_EASE = 0.15;   // Map3D: it turns onto its way first, at the pace a standing machine turns (9 December), rolling off as the turn finishes (the twentieth notes)
+const setoffTurn = (angle) => Math.abs(angle) / (REST_TURN_SPEED * (1 - SETOFF_EASE));
+const setoffAim = (from, t, want, dur = SETOFF_S, first = null) => {
+  const u = clamp(t / Math.max(0.05, dur), 0, 1), ramp = 2 * SETOFF_EASE * (1 - SETOFF_EASE);
+  const s = u < SETOFF_EASE ? u * u / ramp : u > 1 - SETOFF_EASE ? 1 - (1 - u) * (1 - u) / ramp : (u - 0.5 * SETOFF_EASE) / (1 - SETOFF_EASE);
+  let turn = wrapPi(want - from);
+  if (first !== null && Math.abs(turn - first) > Math.PI) turn += Math.sign(first) * 2 * Math.PI;   // the way round it first went (Map3D.setoff_aim)
+  return from + turn * s;
+};
 function turnToward(facing, vel, want, rate, dt) {
   const w = 2 * rate, n = Math.max(1, Math.ceil(dt * w / 0.25)), h = dt / n;
   for (let i = 0; i < n; i++) {
@@ -1828,6 +1834,8 @@ class Rig {
   planRound() { let far = 1; for (const p of this.squarePlan("main")) far = Math.max(far, Math.hypot(p.mid.x, p.mid.z)); return far; }
   // MechRig._feet_turn: whether it stands on two feet on turning ankles (ankleTurns), which step round on the spot a foot at a time; a
   // walker on four or six walks its gait in place (stepping round one at a time, a foot waiting its turn let the turn run past its ankle)
+  // MechRig.reads_ahead: whether its feet land by the way ahead (drive's ahead)
+  readsAhead() { const plan = this.squarePlan("main"); return !!this.move.plan || (plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2]))); }
   feetTurn() { const plan = this.squarePlan("main"); return this.plantsFeet() && !this.dead && plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2])); }
   // MechRig._runs: whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (squarePlan) and names no gait to
   // start in, which would carry it up to its speed
@@ -2601,7 +2609,11 @@ class Rig {
   // past ANKLE_LEAD_MOST of its ankle's limit; a run's too
   headingLead(p, n, stride, turn, grow, jn, speed = 0, aim = 0, twist = NaN) {
     const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST;
-    if (this.rounding) return clamp(2 * this.roundLead(p, n, stride, turn), -most, most);
+    if (this.rounding) {   // never past the turn still to come, where its driver says (MechRig._heading_lead)
+      let round = 2 * this.roundLead(p, n, stride, turn);
+      if (this.ahead.length) { const come = this.ahead[this.ahead.length - 1][2]; round = clamp(round, Math.min(0, come), Math.max(0, come)); }
+      return clamp(round, -most, most);
+    }
     const stands = p.downs.filter(Boolean).length / Math.max(1, p.downs.length) * stride / Math.max(1, this.cycleRate || 0);   // seconds it stands
     const end = turn + grow * stands;
     let lead = turn * end < 0 ? (Math.abs(grow) > 1e-4 ? turn * turn / -grow * 0.5 : 0) : (turn + end) * 0.5 * stands;   // short of its end where the turn ends before the foot lifts
@@ -2741,9 +2753,10 @@ class Rig {
 // A port of game/battle/move_path.gd (Ryan, 4 October: too fast, no acceleration, hard
 // corners): the hex centres become one smooth curve, each interior corner cut by a quintic
 // whose curvature eases in from the straight and out again (the seventh notes); along it the speed starts at rest, accelerates at the machine's rate, holds full speed
-// through the corners (the third pass: no braking for them) and comes to rest at the end.
+// through a corner of a sixth of a turn or less (the third pass: no braking for them), slows through a sharper one so it turns no faster
+// there than through a sixth (9 December) and comes to rest at the end.
 // Points are {x, z} on the ground plane, in model units.
-const MP_CUT = 0.42, MP_ARC_STEPS = 24, MP_FINE = 24, MP_ACCEL = 0.6;
+const MP_CUT = 0.42, MP_ARC_STEPS = 24, MP_FINE = 24, MP_ACCEL = 0.6, MP_CORNER_FULL = Math.PI / 3;
 const pAdd = (a, b, k = 1) => ({x: a.x + b.x * k, z: a.z + b.z * k});
 const pSub = (a, b) => ({x: a.x - b.x, z: a.z - b.z});
 const pLerp = (a, b, t) => ({x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t});
@@ -2756,31 +2769,47 @@ function quintic(c, t) {
   for (let i = 0; i < 6; i++) { x += c[i].x * w[i]; z += c[i].z * w[i]; }
   return {x, z};
 }
+// MovePath._corner: the six control points of the corner at p on the way from a to b.
+function cornerCtrl(a, p, b) { const p1 = pLerp(p, a, MP_CUT), p2 = pLerp(p, b, MP_CUT); return [p1, pLerp(p1, p, 0.4), pLerp(p1, p, 0.8), pLerp(p2, p, 0.8), pLerp(p2, p, 0.4), p2]; }
+// MovePath._bends: a corner's samples, each [point, how sharply the curve bends there, across its two neighbours].
+function cornerBends(ctrl) {
+  const at = [];
+  for (let k = 0; k <= MP_ARC_STEPS; k++) at.push(quintic(ctrl, k / MP_ARC_STEPS));
+  return at.map((q, k) => {
+    if (k === 0 || k === MP_ARC_STEPS) return [q, 0];
+    const u = pSub(q, at[k - 1]), w = pSub(at[k + 1], q);
+    return [q, Math.abs(Math.atan2(u.x * w.z - u.z * w.x, u.x * w.x + u.z * w.z)) / Math.max(0.001, 0.5 * (pLen(u) + pLen(w)))];
+  });
+}
 class MovePath {
   static build(centres, top, accelS = MP_ACCEL, decelS = accelS) {
     const mp = new MovePath();
-    // The curve: corners cut by arcs, each sample carrying its corner's turn.
-    const coarse = [centres[0]], cturn = [0];
+    // The curve: corners cut by arcs, each sample carrying its corner's turn and the share of full speed held there (MovePath.smooth).
+    const coarse = [centres[0]], cturn = [0], cpace = [1];
     for (let i = 1; i < centres.length - 1; i++) {
       const a = centres[i - 1], p = centres[i], b = centres[i + 1];
       const din = pNorm(pSub(p, a)), dout = pNorm(pSub(b, p));
-      const turn = Math.abs(Math.atan2(din.x * dout.z - din.z * dout.x, din.x * dout.x + din.z * dout.z));
-      if (turn < 0.01) { coarse.push(p); cturn.push(0); continue; }
-      const p1 = pLerp(p, a, MP_CUT), p2 = pLerp(p, b, MP_CUT);
-      const ctrl = [p1, pLerp(p1, p, 0.4), pLerp(p1, p, 0.8), pLerp(p2, p, 0.8), pLerp(p2, p, 0.4), p2];
-      for (let k = 0; k <= MP_ARC_STEPS; k++) { coarse.push(quintic(ctrl, k / MP_ARC_STEPS)); cturn.push(turn); }
+      const signed = Math.atan2(din.x * dout.z - din.z * dout.x, din.x * dout.x + din.z * dout.z), turn = Math.abs(signed);
+      if (turn < 0.01) { coarse.push(p); cturn.push(0); cpace.push(1); continue; }
+      const leg = pLen(pSub(b, p));
+      let full = 0;
+      if (turn > MP_CORNER_FULL + 0.01) {
+        const r = Math.sign(signed) * MP_CORNER_FULL, c = Math.cos(r), n = Math.sin(r);
+        for (const bend of cornerBends(cornerCtrl(a, p, pAdd(p, {x: din.x * c - din.z * n, z: din.x * n + din.z * c}, leg)))) full = Math.max(full, bend[1]);
+      }
+      for (const bend of cornerBends(cornerCtrl(a, p, pAdd(p, dout, leg)))) { coarse.push(bend[0]); cturn.push(turn); cpace.push(full > 0 && bend[1] > full ? Math.min(1, full / bend[1]) : 1); }
     }
-    coarse.push(centres[centres.length - 1]); cturn.push(0);
-    const pts = [], turns = [];
+    coarse.push(centres[centres.length - 1]); cturn.push(0); cpace.push(1);
+    const pts = [], turns = [], held = [];
     for (let i = 0; i < coarse.length; i++) {
-      if (i > 0 && cturn[i] === 0 && cturn[i - 1] === 0) for (let k = 1; k < MP_FINE; k++) { pts.push(pLerp(coarse[i - 1], coarse[i], k / MP_FINE)); turns.push(0); }
-      if (!pts.length || pLen(pSub(coarse[i], pts[pts.length - 1])) > 0.001) { pts.push(coarse[i]); turns.push(cturn[i]); }
+      if (i > 0 && cturn[i] === 0 && cturn[i - 1] === 0) for (let k = 1; k < MP_FINE; k++) { pts.push(pLerp(coarse[i - 1], coarse[i], k / MP_FINE)); turns.push(0); held.push(1); }
+      if (!pts.length || pLen(pSub(coarse[i], pts[pts.length - 1])) > 0.001) { pts.push(coarse[i]); turns.push(cturn[i]); held.push(cpace[i]); }
     }
     const n = pts.length;
     mp.points = pts; mp.arc = [0]; mp.speed = []; mp.time = [0];
     for (let i = 1; i < n; i++) mp.arc.push(mp.arc[i - 1] + pLen(pSub(pts[i], pts[i - 1])));
     const a = top / Math.max(0.05, accelS), brake = top / Math.max(0.05, decelS > 0 ? decelS : accelS);   // MovePath.build: its own braking time where it has one
-    const v = turns.map(() => top);
+    const v = held.map(h => top * h);
     v[0] = 0; v[n - 1] = 0;
     for (let i = 1; i < n; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] * v[i - 1] + 2 * a * (mp.arc[i] - mp.arc[i - 1])));
     for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * brake * (mp.arc[i + 1] - mp.arc[i])));
@@ -2876,9 +2905,9 @@ class Route {
     for (const mv of ROUTE) for (const d of mv) { p = pAdd(p, dirVec(DIRS[d]), this.STEP); pts.push(p); }
     return pts;
   }
-  // Advance by dt; `top` is full speed in model units a second, `move` the machine's motion
+  // Advance by dt; `top` is full speed in model units a second, `reads` whether its rig lands its feet by the way ahead (Rig.readsAhead), `move` the machine's motion
   // numbers. Returns what the rig is told, and sets this.pos and this.facing.
-  advance(dt, top, move) {
+  advance(dt, top, move, reads = !!move.plan) {
     const mv = ROUTE[this.move];
     if (!this.curve) {
       // At rest between moves: ease to the recorded facing, then set off.
@@ -2890,12 +2919,12 @@ class Route {
         const centres = [this.pos]; let p = this.pos;
         for (const d of mv) { p = pAdd(p, dirVec(DIRS[d]), this.STEP); centres.push(p); }
         this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL, move.decel ?? move.accel ?? MP_ACCEL);
-        this.t = 0; this.base = null; this.ahead = null; this.from = this.facing;
+        this.t = 0; this.base = null; this.ahead = null; this.from = this.facing; this.first = null;
         // Map3D.setoff_seconds: it turns onto its way first, the move holding at its start for most of the turn
-        this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), move.accel ?? MP_ACCEL));
-        if (!((move.strafe || 0) > 0)) this.curve.holdStart(SETOFF_ROLL * setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), move.accel ?? MP_ACCEL));
+        this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing)));
+        if (!((move.strafe || 0) > 0)) this.curve.holdStart(SETOFF_ROLL * setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing)));
       }
-      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(move)};
+      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads)};
     }
     this.t += dt;
     if (this.t >= this.curve.duration) {
@@ -2907,7 +2936,7 @@ class Route {
       // The frame the move ends still turns, toward the facing it now rests on, as the map's
       // standing machine does at once (a nose still easing out of a drift froze a frame here).
       [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, dt);
-      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(move)};
+      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads)};
     }
     const [here, tan, sp, along] = this.curve.at(this.t);
     this.here = here;
@@ -2926,26 +2955,27 @@ class Route {
       rate = lerp(rate, oversteerRate(over), Math.min(over, 1));
     }
     if (strafe > 0) { want = lerpAngle(heading, yawOf(dirVec(DIRS[mv[mv.length - 1]])), strafe); rate = lerp(rate, STRAFE_TURN_RATE, strafe); }
-    want = setoffAim(this.from, this.t, want, this.setoffTurn);
+    if (this.first === null) this.first = wrapPi(want - this.from);
+    want = setoffAim(this.from, this.t, want, this.setoffTurn, this.first);
     [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, want, rate, dt);
     // Map3D._way_ahead: the way ahead, for a rig that plans its footfalls (MechRig.drive's ahead): where it will be at each of AHEAD_STEPS
     // moments on, in its own frame as it faces now, and the turn it will have made by then, its facing chasing its path's heading from its
     // set-off as here (a machine that oversteers or strafes turns otherwise, and plans no footfall)
     const ahead = [], c = Math.cos(this.facing), n = Math.sin(this.facing);
     let hd = heading, f = this.facing, v = this.turnVel;
-    if (move.plan) for (let i = 1; i <= AHEAD_STEPS; i++) {
+    if (reads) for (let i = 1; i <= AHEAD_STEPS; i++) {
       const [at, tn] = this.curve.at(this.t + i * AHEAD_STEP), dx = at.x - here.x, dz = at.z - here.z;
       if (tn.x * tn.x + tn.z * tn.z > 1e-6) hd = yawOf(tn);
-      [f, v] = turnToward(f, v, setoffAim(this.from, this.t + i * AHEAD_STEP, hd, this.setoffTurn), rate, AHEAD_STEP);
+      [f, v] = turnToward(f, v, setoffAim(this.from, this.t + i * AHEAD_STEP, hd, this.setoffTurn, this.first), rate, AHEAD_STEP);
       ahead.push([dx * c - dz * n, dx * n + dz * c, f - this.facing]);
     }
     return {speed: sp, aim: wrapPi(heading - this.facing), turn: this.turnVel, left, ahead};
   }
   // Map3D._turn_ahead: a standing machine's turn ahead, for a rig that plans its footfalls: the turn it will have made at each of AHEAD_STEPS
   // moments on, settling to the facing it rests at
-  turnAhead(move) {
+  turnAhead(reads) {
     const ahead = [];
-    if (!move.plan || Math.abs(this.turnVel) <= 1e-3) return ahead;
+    if (!reads || Math.abs(this.turnVel) <= 1e-3) return ahead;
     let f = this.facing, v = this.turnVel;
     for (let i = 0; i < AHEAD_STEPS; i++) { [f, v] = turnSteady(f, v, this.rest, AHEAD_STEP); ahead.push([0, 0, f - this.facing]); }
     return ahead;
@@ -3438,7 +3468,7 @@ class Stage {
     else if (this.mode === "walk") { rig.tick(dt, false); rig.drive(this.topSpeed(), 0, 0, dt); }
     else {
       rig.tick(dt, false);
-      const d = this.route.advance(dt, this.topSpeed(), rig.move);
+      const d = this.route.advance(dt, this.topSpeed(), rig.move, rig.readsAhead());
       rig.drive(d.speed, d.aim, d.turn, dt, d.left ?? Infinity, d.ahead || []);
       const p = this.route.where();
       this.pivot.position.set(p.x, 0, p.z);

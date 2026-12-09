@@ -76,8 +76,8 @@ func test_a_machine_may_brake_over_a_time_of_its_own() -> void:
 
 
 func test_a_machine_keeps_its_speed_through_a_corner() -> void:
-	# Ryan, 4 October, the third pass: no braking for corners.
-	var centres := _route([90, 90, 90, -30, -30, -30])   # a sharp corner, 120 degrees, in the middle of a long move
+	# Ryan, 4 October, the third pass: no braking for corners; since 9 December, for a sixth of a turn or less.
+	var centres := _route([90, 90, 90, 30, 30, 30])   # a sixth of a turn in the middle of a long move
 	var mp := MovePath.build(centres, 120.0, 0.4)
 	var slowest := 1e9
 	for i in range(mp.points.size()):
@@ -176,6 +176,32 @@ func test_an_oversteering_nose_swings_into_each_corner_without_a_jolt() -> void:
 	for i in range(240):
 		settled = Map3D.turn_toward(settled.x, settled.y, 1.0, 4.0, dt)
 	assert_true(absf(settled.x - 1.0) < 0.001 and absf(settled.y) < 0.001, "and it settles where it is sent, without ringing")
+
+
+func test_a_sharp_corner_is_taken_no_faster_than_it_turns_through_a_shallow_one() -> void:
+	# Ryan, 9 December: "the quick turn to make the sharp corner looks super awkward regardless of
+	# machine"; "we might need to think about slowing in corners". A third of a turn slows the move
+	# to the pace that turns it as fast as a sixth does at full speed; a sixth is taken at full speed.
+	var rates: Array = []
+	var slowest: Array = []
+	for route in [[90, 90, 30, 30], [90, 90, -30, -30]]:
+		var mp := MovePath.build(_route(route), 120.0, 0.6)
+		var rate := 0.0
+		var slow := INF
+		var was: Vector2 = mp.at(0.0)[1]
+		var t := 0.0
+		while t < mp.duration:
+			t += 1.0 / 120.0
+			var now: Array = mp.at(t)
+			rate = maxf(rate, absf(was.angle_to(now[1])) * 120.0)
+			was = now[1]
+			if t > 1.0 and t < mp.duration - 1.0:
+				slow = minf(slow, float(now[2]))
+		rates.append(rate)
+		slowest.append(slow)
+	assert_true(is_equal_approx(float(slowest[0]), 120.0), "a sixth of a turn is taken at full speed (%f)" % slowest[0])
+	assert_true(float(slowest[1]) < 60.0, "a third slows the move (%f)" % slowest[1])
+	assert_true(float(rates[1]) < float(rates[0]) * 1.1, "so it turns no faster than through the sixth (%f against %f radians a second)" % [rates[1], rates[0]])
 
 
 func test_a_standing_machine_turns_at_one_pace_however_far_it_has_to_turn() -> void:
@@ -357,16 +383,22 @@ func test_a_drifter_turns_in_late_and_sweeps_both_corners_as_one() -> void:
 func test_a_machine_turns_onto_its_way_before_it_sets_off() -> void:
 	# Ryan, 7 October, the twentieth notes: the turn at a move's start was a little jumpy, half a
 	# second whatever the angle, rolling as it swung. A move now holds at its start while the
-	# machine turns onto its way, longer for a bigger turn and a heavier machine.
+	# machine turns onto its way, as much longer as the turn is bigger.
 	var mp := MovePath.build(_route([90, 90, 30]), 120.0, 0.7)
 	var arrival := mp.duration
 	mp.hold_start(0.8)
 	assert_true(is_equal_approx(mp.duration, arrival + 0.8), "the move takes the hold longer (%f)" % mp.duration)
 	assert_true((mp.at(0.5)[0] as Vector2).is_equal_approx(mp.points[0]) and is_zero_approx(float(mp.at(0.5)[2])), "it stands on its start through the hold")
 	assert_true((mp.at(mp.duration)[0] as Vector2).is_equal_approx(mp.points[mp.points.size() - 1]), "and arrives where it did")
-	var sixth := Map3D.setoff_turn(PI / 3.0, 1.0)
-	assert_true(Map3D.setoff_turn(PI, 1.0) > sixth * 1.5, "a half turn takes longer than a sixth (%f against %f)" % [Map3D.setoff_turn(PI, 1.0), sixth])
-	assert_true(Map3D.setoff_turn(PI / 3.0, 1.4) > Map3D.setoff_turn(PI / 3.0, 0.5), "and a heavy machine longer than a light one")
+	var sixth := Map3D.setoff_turn(PI / 3.0)
+	assert_true(is_equal_approx(Map3D.setoff_turn(PI), sixth * 3.0), "a half turn takes three sixths' time, so it turns no faster (%f against %f)" % [Map3D.setoff_turn(PI), sixth])
 	assert_true(sixth > Map3D.SETOFF_S, "every real turn slower than the old half second (%f)" % sixth)
-	assert_true(is_zero_approx(Map3D.setoff_turn(0.0, 1.0)), "and none at all when it already faces its way")
+	var peak := 0.0
+	for i in range(1, 200):
+		peak = maxf(peak, (Map3D.setoff_aim([0.0, float(i) * 0.01, 2.0], 1.0) - Map3D.setoff_aim([0.0, float(i - 1) * 0.01, 2.0], 1.0)) / 0.01)
+	assert_true(absf(peak - 0.5 / (1.0 - Map3D.SETOFF_EASE)) < 0.01, "at one pace once it has gathered it (%f)" % peak)
+	# Ryan, 9 December, of the hangar's half turn: the aim, a hair the other side of straight behind as the
+	# move rolled off, sent it back round the way it had not come.
+	assert_true(Map3D.setoff_aim([0.0, 1.5, 2.0, PI - 0.01], -PI + 0.01) > 2.0, "and a half turn keeps the way round it set off")
+	assert_true(is_zero_approx(Map3D.setoff_turn(0.0)), "and none at all when it already faces its way")
 
