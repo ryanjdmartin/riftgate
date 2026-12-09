@@ -986,9 +986,9 @@ const FILTER_SPECS = {
       {id: "packs", label: "In packs", of: e => { const p = standsIn(e.id); return [!p.length ? "none" : p.some(x => !x.how) ? "in" : "brought"]; }, name: v => ({in: "In a pack", brought: "Brought by one", none: "In none"})[v] || v, order: ["in", "brought", "none"]},
       EDITS,
     ],
-    sorts: [BY_ORDER, BY_NAME, stat("hp", "HP", e => (foeWhole(e.id) || e).hp), stat("attack", "Attack", e => (foeWhole(e.id) || e).attack), stat("armour", "Armour", e => (foeWhole(e.id) || e).armour ?? 0),
+    sorts: [BY_ORDER, BY_NAME, stat("hp", "HP", e => (foeWhole(e.id) || e).hp), stat("blow", "Heaviest blow", e => { const f = foeWhole(e.id) || e; return threatOf(f, atTier(f, 1, false)); }), stat("armour", "Armour", e => (foeWhole(e.id) || e).armour ?? 0),
       stat("movespeed", "Move", e => (foeWhole(e.id) || e).movespeed), stat("packs", "Packs it stands in", e => standsIn(e.id).length)],
-    line: e => { const f = foeWhole(e.id) || e; return [factionName(f.faction), f.rank, `${f.hp} hp`, `attack ${f.attack}`, f.armour ? `armour ${f.armour}${f.armour_step ? ` (+${f.armour_step} a tier)` : ""}` : "", f.movespeed !== undefined ? `move ${f.movespeed}` : ""]; },
+    line: e => { const f = foeWhole(e.id) || e; return [factionName(f.faction), f.rank, `${f.hp} hp`, blowsWords(f, atTier(f, 1, false)), f.armour ? `armour ${f.armour}${f.armour_step ? ` (+${f.armour_step} a tier)` : ""}` : "", f.movespeed !== undefined ? `move ${f.movespeed}` : ""]; },
   },
 };
 // A module in one line: its stat lines, then its rule (ContentDB.module_description's shape). The
@@ -1428,6 +1428,15 @@ function liveMoves(f) {
 const moveNumber = (a, nums) => (a.kind || "attack") === "attack" && !a.power ? Math.round(nums.attack * Number(a.factor ?? 1)) : null;
 // Its weight in the deployment (Foe.threat): its heaviest blow times its strikes, at its numbers.
 const threatOf = (f, nums) => Math.max(0, ...liveMoves(f).map(a => (moveNumber(a, nums) || 0) * Math.max(1, Number(a.strikes || 1))));
+// What it hits for at these numbers, in place of an attack stat (Ryan, 9 December: "the sprite attack
+// stat is useless and should be removed from displays everywhere, hangar included"): its blows'
+// numbers, the heaviest first, each a strike's number with its strikes; `top` the heaviest alone.
+function blowsWords(f, nums, top) {
+  const xs = liveMoves(f).filter(a => !a.effect && moveNumber(a, nums) !== null)
+    .map(a => [moveNumber(a, nums), Math.max(1, Number(a.strikes || 1))]).sort((p, q) => q[0] * q[1] - p[0] * p[1]);
+  const said = [...new Set(xs.map(([n, k]) => n + (k > 1 ? " ×" + k : "")))];
+  return said.length ? "hits " + (top ? said[0] : said.join(", ")) : "";
+}
 const isMassive = (f) => Number((f || {}).size || 1) >= 2;
 // One step of a move or a fall in words, its number in: what a special does, on whom.
 function stepWords(st, onKiller) {
@@ -1480,7 +1489,7 @@ function moveEl(f, a, nums, opts = {}) {
   if (isBlow) {
     const strikes = Math.max(1, Number(a.strikes || 1));
     if (a.power) bit(el("span", {class: "num"}, vocabName(a.power)), " its number");
-    else bit(el("span", {class: "num", title: `attack ${nums.attack} × ${Number(a.factor ?? 1)}, rounded`}, String(number) + (strikes > 1 ? " ×" + strikes : "")));
+    else bit(el("span", {class: "num", title: strikes > 1 ? `a strike's number, ${number * strikes} over its ${strikes} strikes` : "its number"}, String(number) + (strikes > 1 ? " ×" + strikes : "")));
     const nr = rules().numbered_riders || [];
     for (const k of (a.keywords || [])) bit(kwChip(k, "kw", nr.includes(k) ? Number(a[k] || 1) : 0));
     if (a.swarm) bit(`+${a.swarm} for each other of its kind`);
@@ -1530,11 +1539,11 @@ function unitEl(id, opts = {}) {
   const head = el("div", {class: "uhead"}, el("button", {class: "linkbtn uname", title: "Open its sheet", onclick: () => openFoeSheet(id)}, foeName(id)));
   if (opts.count > 1) head.append(el("span", {class: "ucount"}, "×" + opts.count));
   for (const t of (opts.tags || [])) head.append(el("span", {class: "tag planned"}, t));
-  const stats = [`HP ${nums.hp}`, `ATK ${nums.attack}`, nums.armour ? `ARM ${nums.armour}` : "", f.rank === "back" ? "back" : "front", isMassive(f) ? "massive" : "", `move ${f.movespeed ?? 2}`].filter(Boolean).join(" · ");
+  const stats = [`HP ${nums.hp}`, blowsWords(f, nums), nums.armour ? `ARM ${nums.armour}` : "", f.rank === "back" ? "back" : "front", isMassive(f) ? "massive" : "", `move ${f.movespeed ?? 2}`].filter(Boolean).join(" · ");
   const body = el("div", {}, head, el("div", {class: "ustats"}, stats));
   if (opts.scaled) {
     const row = el("div", {class: "tiers", title: "Its numbers at each tier it is dealt at (ContentDB.BOSS_TIERS); the tier of this fight is marked"});
-    for (const t of (opts.dealt || [1, 2, 3])) { const x = atTier(f, t, true); row.append(el("span", {class: t === nums.tier ? "here" : ""}, `T${t} ${x.hp} HP · ATK ${x.attack}` + (x.armour ? ` · ARM ${x.armour}` : ""))); }
+    for (const t of (opts.dealt || [1, 2, 3])) { const x = atTier(f, t, true); row.append(el("span", {class: t === nums.tier ? "here" : ""}, `T${t} ${x.hp} HP · ${blowsWords(f, x)}` + (x.armour ? ` · ARM ${x.armour}` : ""))); }
     body.append(row);
   } else if (opts.unscaledNote) body.append(el("div", {class: "uabil"}, opts.unscaledNote));
   const ab = abilityWords(f);
@@ -1585,7 +1594,7 @@ function gridEl(front, back, tierNow) {
     const cls = "fcell" + (isMassive(f) ? " massive" : "") + (u.part ? " part" : "") + (n.scaled ? " scaled" : "");
     const tag = [n.scaled ? "T" + tierNow : "", f.elite ? "elite" : "", u.commander ? "boss" : "", u.part ? "part" : "", isMassive(f) ? "massive" : ""].filter(Boolean).join(" · ");
     return el("button", {class: cls, style: pos, title: "Open its sheet" + (n.scaled ? ": its numbers at tier " + tierNow : ""), onclick: () => openFoeSheet(u.id)},
-      spriteEl(u.id), el("span", {class: "cn"}, foeName(u.id)), el("span", {class: "cs"}, `${n.hp}\u00a0HP · ${n.attack}\u00a0ATK` + (n.armour ? ` · ${n.armour}\u00a0ARM` : "")), tag ? el("span", {class: "ct"}, tag) : null);
+      spriteEl(u.id), el("span", {class: "cn"}, foeName(u.id)), el("span", {class: "cs"}, `${n.hp}\u00a0HP` + (blowsWords(f, n, true) ? ` · ${blowsWords(f, n, true).replace(/ /g, "\u00a0")}` : "") + (n.armour ? ` · ${n.armour}\u00a0ARM` : "")), tag ? el("span", {class: "ct"}, tag) : null);
   };
   for (let c = 0; c < cols; c++) {
     const fu = front[c] || null;
@@ -1864,7 +1873,7 @@ function renderFormations(main) {
       tier = card.tier;
       const t = tier === "finale" ? null : tier;
       domBox.append(el("div", {class: "ftier"}, el("h4", {}, TIER_LABEL[tier] || String(tier)), el("span", {class: "n"}, String(byDomTier[dom + "|" + tier])),
-        t ? el("span", {class: "what"}, `fought from Convergence ${firstRampOf(t)} to ${rules().ramp_top}; a commander and an elite at ×${(rules().boss_tiers[t - 1] || {hp: 1}).hp} HP, +${(rules().boss_tiers[t - 1] || {attack: 0}).attack} attack`) : null));
+        t ? el("span", {class: "what"}, `fought from Convergence ${firstRampOf(t)} to ${rules().ramp_top}; a commander and an elite at ×${(rules().boss_tiers[t - 1] || {hp: 1}).hp} HP, +${(rules().boss_tiers[t - 1] || {attack: 0}).attack} a blow before its factor`) : null));
     }
     const isOpen = open.has(card.key);
     const box = el("div", {class: "fcard k-" + card.kind + (isOpen ? " open" : ""), id: "fc-" + safeId(card.key)});
@@ -1950,7 +1959,7 @@ function unitRow(x, note) {
   if (x.st) name.append(" ", el("span", {class: "tag " + x.st}, x.st === "del" ? "delete" : x.st));
   const inLine = packs.length ? "in " + packs.slice(0, 4).map(p => p.card.name + (p.how ? " (" + (p.how.startsWith("split") ? "split" : p.how.startsWith("called") ? "summoned" : "part") + ")" : "")).join(" · ") + (packs.length > 4 ? ` +${packs.length - 4}` : "") : "in no pack: nothing deals it";
   return el("button", {class: "item foe urow", onclick: () => openSheet("foes.entries", id), title: "Its sheet"}, spriteEl(id),
-    el("span", {}, name, el("span", {class: "ustats"}, [factionName(f.faction), `HP ${f.hp}`, `ATK ${f.attack}`, `ARM ${f.armour || 0}`, f.rank === "back" ? "back" : "front"].filter(Boolean).join(" · ")),
+    el("span", {}, name, el("span", {class: "ustats"}, [factionName(f.faction), `HP ${f.hp}`, blowsWords(f, atTier(f, 1, false)), `ARM ${f.armour || 0}`, f.rank === "back" ? "back" : "front"].filter(Boolean).join(" · ")),
       el("span", {class: "umoves"}, moveNames(f).join(" · ") || "no moves"), el("span", {class: "id"}, inLine)),
     el("span", {class: "end"}, note ? el("span", {class: "sortval"}, note) : null));
 }
@@ -2187,6 +2196,24 @@ function numCellAt(c, path, k, label) {
   const fid = `${c.key}.${c.id}.${path.map(p => typeof p === "object" ? p.id : p).join(".")}.${k}`;
   return benchNumCell(fid, label || plain(k), obj ? obj[k] : undefined, sobj ? sobj[k] : undefined, v => benchWrite(c.key, c.id, d => { const o = objAt(d, path, true); if (o) benchSetNum(o, sobj, k, v); }));
 }
+// A blow's number on its card, its tier one's (Ryan, 9 December: "the sprite attack stat is useless and
+// should be removed from displays everywhere, hangar included"): what he tunes in place of the attack
+// stat. Until each move carries its own number (the to-do), it is written as the move's factor on the
+// foe's attack at tier one, to four places, so the engine rounds it back to the number typed; a foe
+// with no attack to scale shows it alone, and a cleared cell goes back to the files' factor.
+function blowNumberCell(c, a, nums) {
+  const path = ["actions", {id: a.id}], sobj = objAt(c.s, path, false), base = Number(nums.attack || 0);
+  const fid = `${c.key}.${c.id}.actions.${a.id}.number`, live = moveNumber(a, nums);
+  if (base <= 0) return el("div", {}, blabel(fid, "number"), el("p", {class: "saved", style: "padding:7px 0"}, String(live)), el("div", {class: "bwas"}, "nothing to scale"));
+  const shipped = sobj ? Math.round(base * Number(sobj.factor ?? 1)) : undefined;
+  return benchNumCell(fid, "number", live, shipped, v => benchWrite(c.key, c.id, d => {
+    const o = objAt(d, path, true), t = String(v).trim(), n = Number(t);
+    if (!o) return;
+    if (t === "" || !Number.isFinite(n)) { if (sobj && sobj.factor !== undefined) o.factor = sobj.factor; else delete o.factor; return; }
+    const k = Math.round(n / base * 10000) / 10000;
+    if (k === 1 && !(sobj && sobj.factor !== undefined)) delete o.factor; else o.factor = k;
+  }));
+}
 function numsBox(cells) { const box = el("div", {class: "bnums tight"}); for (const x of cells) if (x) box.append(x); return box; }
 // A plain string field of the entry's own (a maker's guide): cleared, back to the files' words.
 function strCellAt(c, path, k, label, attrs = {}) {
@@ -2364,18 +2391,20 @@ function foeSheetBody(sheet, c) {
       ["on the map", `move ${f.movespeed ?? 2}` + (f.winged ? ", winged" : "")]])));
   sheet.append(el("h3", {}, "Numbers"));
   const cells = [];
-  for (const [k, label] of [["hp", "HP"], ["attack", "attack"], ["armour", "armour"], ["armour_step", "armour a tier"], ["movespeed", "move"], ["tier", "tier"], ["rage", "rage"]]) {
-    if (!own(k) && !(k in (c.s || {})) && !["hp", "attack", "armour", "movespeed"].includes(k)) continue;
+  // No attack cell (Ryan, 9 December: "the sprite attack stat is useless and should be removed from
+  // displays everywhere, hangar included"): each blow's card holds its number (blowNumberCell).
+  for (const [k, label] of [["hp", "HP"], ["armour", "armour"], ["armour_step", "armour a tier"], ["movespeed", "move"], ["tier", "tier"], ["rage", "rage"]]) {
+    if (!own(k) && !(k in (c.s || {})) && !["hp", "armour", "movespeed"].includes(k)) continue;
     if (e.promotes && !own(k)) { cells.push(el("div", {}, el("span", {class: "lab"}, label), el("p", {class: "saved", style: "padding:7px 0"}, String(f[k] ?? "—")), el("div", {class: "bwas"}, "its hero's"))); continue; }
     cells.push(numCellAt(c, [], k, label));
   }
   sheet.append(numsBox(cells));
   if (scales) {
     const tbl = el("div", {class: "tbl"}), t = el("table"), moves = liveMoves(f).filter(a => (a.kind || "attack") === "attack");
-    t.append(el("tr", {}, el("th", {}, "tier"), el("th", {}, "HP"), el("th", {}, "attack"), el("th", {}, "armour"), ...moves.map(a => el("th", {}, a.name || a.id))));
-    for (const tr of [1, 2, 3]) { const n = atTier(f, tr, true); t.append(el("tr", {}, el("th", {}, "T" + tr), el("td", {}, String(n.hp)), el("td", {}, String(n.attack)), el("td", {}, String(n.armour)), ...moves.map(a => el("td", {}, a.power ? vocabName(a.power) : String(Math.round(n.attack * Number(a.factor ?? 1))) + (Number(a.strikes || 1) > 1 ? " ×" + a.strikes : ""))))); }
+    t.append(el("tr", {}, el("th", {}, "tier"), el("th", {}, "HP"), el("th", {}, "armour"), ...moves.map(a => el("th", {}, a.name || a.id))));
+    for (const tr of [1, 2, 3]) { const n = atTier(f, tr, true); t.append(el("tr", {}, el("th", {}, "T" + tr), el("td", {}, String(n.hp)), el("td", {}, String(n.armour)), ...moves.map(a => el("td", {}, a.power ? vocabName(a.power) : String(Math.round(n.attack * Number(a.factor ?? 1))) + (Number(a.strikes || 1) > 1 ? " ×" + a.strikes : ""))))); }
     tbl.append(t);
-    sheet.append(el("p", {class: "shint", style: "margin-top:10px"}, `It scales with the battle's tier, as ${kind === "elite" ? "an elite" : "a commander"} does (ContentDB.BOSS_TIERS: HP ×${rules().boss_tiers.map(r => r.hp).join(", ×")}, attack +${rules().boss_tiers.map(r => r.attack).join(", +")}, armour +armour_step a tier above one).`), tbl);
+    sheet.append(el("p", {class: "shint", style: "margin-top:10px"}, `It scales with the battle's tier, as ${kind === "elite" ? "an elite" : "a commander"} does (ContentDB.BOSS_TIERS: HP ×${rules().boss_tiers.map(r => r.hp).join(", ×")}, a blow +${rules().boss_tiers.map(r => r.attack).join(", +")} before its factor, armour +armour_step a tier above one).`), tbl);
   } else if (kind === "part" || kind === "rank and file") sheet.append(el("p", {class: "shint", style: "margin-top:6px"}, kind === "part" ? "A part of an elite stands at its own numbers at every tier." : "The rank and file never scale: the same numbers at every tier."));
   const ab = abilityWords(f);
   if (ab.length) sheet.append(el("h3", {}, "Abilities"), el("p", {class: "saved"}, ab.join(" · ")));
@@ -2388,8 +2417,10 @@ function foeSheetBody(sheet, c) {
     if (mr && (mr.attr || mr.kw)) card.append(el("p", {class: "rlmove", title: "As the game's codex prints the move, at its own numbers"}, el("b", {}, "In the game"), [mr.attr, mr.kw].filter(Boolean).join(" · ")));
     if (mine) {
       const sa = ((c.s.actions || []).find(x => x.id === a.id)) || {};
-      const nk = numKeys(a, sa);
-      if (nk.length) card.append(numsBox(nk.map(k => numCellAt(c, ["actions", {id: a.id}], k))));
+      const blow = !a.effect && moveNumber(a, nums) !== null;
+      const nk = numKeys(a, sa).filter(k => !(blow && k === "factor"));
+      const cells = [blow ? blowNumberCell(c, a, nums) : null, ...nk.map(k => numCellAt(c, ["actions", {id: a.id}], k))];
+      if (cells.some(Boolean)) card.append(numsBox(cells));
       card.append(textField(key, id, `actions.${a.id}.text`, "its line, {damage} and {value} filled in play", {placeholder: "Nothing written."}, a.text));
     } else card.append(el("p", {class: "help"}, "Its hero's move: ", linkTo(foeName(e.promotes) + "'s sheet", () => openFoeSheet(e.promotes)), "."));
     sheet.append(card);

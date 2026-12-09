@@ -1927,7 +1927,11 @@ func test_the_foe_actions_run_and_the_validator_knows_their_shape() -> void:
 		if str(a.get("effect", "")) == "recover":
 			mend = a
 	assert_false(mend.is_empty(), "the foe read here carries a defend that recovers")
-	assert_true(said.contains("%s\nBuff · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself: %s" % said)
+	# Whom it lands on closes its row (Ryan, 9 December: "target closes the popup yes").
+	var rows := said.split("\n")
+	var at := rows.find(str(mend.get("name", "")).to_upper())
+	var row := rows[at + 1] if at >= 0 and at + 1 < rows.size() else ""
+	assert_true(row.begins_with("Buff · ") and row.ends_with("Target: Self"), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself, its target last: %s" % said)
 	assert_true(said.contains(str(mend.get("text", "")).replace("{value}", str(int(mend.get("value", 0))))), "with its number filled in")
 
 

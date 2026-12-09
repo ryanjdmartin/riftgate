@@ -76,8 +76,8 @@ static func hint_ink() -> Color:
 
 
 ## The readout's lines for `f`, the entry as its machine shows it now (Skirmish.shown_face), at
-## `place` on its die (from one). `shown` is its blow as the die prints it (Skirmish.shown_number:
-## every modifier in; -1, the entry's own), `base` the component as
+## `place` on its die (from one). `shown` is its blow as the die prints it, across its strikes
+## (Skirmish.strikes_total: every modifier in; -1, the entry's own), `base` the component as
 ## built, whose numbers a highlight is read against, `states` what holds on it now, `grants`
 ## the written-out grants' lines (Effects.printed_grants), `types` what kind of piece it is on
 ## its machine (face_types), beside its name; its tags are the shown entry's, a passive's
@@ -139,19 +139,20 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		else:
 			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
-	# The strikes, read against the component's own: a split weapon's extra strike is a gain
-	# beside its smaller blow (Ryan, 26 October).
+	# Its number the total across its strikes, its hits by the strikes mark after it, each read
+	# against the component's own (Ryan, 9 December: "show the total number, and have hits be an
+	# icon"; a split weapon's extra strike is a gain beside its smaller blow, 26 October), and what the
+	# fight moved off the component's own total in a bracket after them ("{total} ({base} + {total
+	# modifiers})").
 	match f.kind:
 		Face.Kind.ATTACK:
-			var strikes: Array = Templates.parts("count.strikes", {"n": num(str(f.strikes), f.strikes, base.strikes)}) if f.strikes > 1 or base.strikes > 1 else []
+			var hits := strikes_parts(f.strikes, base.strikes)
 			if f.is_debuff():
-				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + strikes, "attr"), [main]))
+				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + hits, "attr"), [main]))
 			else:
-				var n: int = shown if shown >= 0 else f.power
-				# A strike's blow against the component's own: more is the gain.
-				var blow := word(str(n))
-				_trend(blow, n, base.power)
-				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": blow}) + strikes, "attr"), [main]))
+				var own := printed_total(base)
+				var n: int = shown if shown >= 0 else printed_total(f)
+				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + hits + moved_by(n, own), "attr"), [main]))
 		Face.Kind.BUFF:
 			# Its kind by its name, the word a Sprite's buff move says (Ryan's mark of 28 November, the
 			# text standard's rule 18: "Attack N, Buff or Debuff, the same three words on both sides");
@@ -395,13 +396,18 @@ static func joined(marks: Array) -> Array:
 
 
 ## A foe's move, a line a mark in the die's order (Ryan, 26 October: a foe's intent "in the same
-## format as the die hold press for a component"): its name, its blow and strikes (or what kind
-## of move it is), whom it is aimed at, when it lands and on what condition, its riders, then its
-## text. `live` reads the blow as it will land now (its kin, a rally), coloured against its own
-## relative to the foe (Ryan: "Positive and negative are always relative to the unit, not the
-## player": a harder blow is green), with `target` the machine it is aimed at; the codex reads
-## it at its own numbers. Groups as effects_of's.
-static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false, target: String = "") -> Array:
+## format as the die hold press for a component"): its name, its blow and strikes (or what kind of
+## move it is), when it lands and on what condition, its riders, its text, then whom it is aimed at
+## last (Ryan, 9 December: "target closes the popup yes"). Its blow is its number across its strikes,
+## its hits by the strikes mark (Ryan, 9 December: "show the total number, and have hits be an
+## icon"). `live` reads it in a fight: `landed` what its blows take off shield and hull as the round
+## preview plays them ("it should be the total actual result damage on shield and hull"; -1, the blow
+## as it would leave the foe, its kin and a rally in it), with `frames` the Frames a blow at every
+## Frame lands on, and what moved it off the move's own number in a bracket after it ("{total}
+## ({base} + {total modifiers})"), coloured relative to the foe (Ryan: "Positive and negative are
+## always relative to the unit, not the player": a harder blow is green), `target` the machine it is
+## aimed at; the codex reads it at its own numbers. Groups as effects_of's.
+static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false, target: String = "", landed: int = -1, frames: int = 0) -> Array:
 	var out: Array = []
 	var name := str(a.get("name", "")).to_upper()
 	out.append({"style": "title", "text": name, "parts": [word(name)], "place": ""})
@@ -414,28 +420,33 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var at_target := "" if target.is_empty() else (Templates.say("move.target_aimed", {"target": target, "aim": word_for}) if not word_for.is_empty() else target)
 	var everyone := str(db.vocabulary.get("all", {}).get("name", "all"))   # the term, so it reads as one (Terms)
 	var falls := str(a.get("id", "")) == "last_act"   # its Last Gasp, used when it is defeated
+	var whom := ""   # its target's line, the readout's last
 	if Foe.is_attack_action(a):
-		var line := Templates.parts("kind.attack", {"n": num(str(dmg), dmg, own) if live else str(dmg)})
+		var n := maxi(1, int(a.get("strikes", 1)))
+		var spread := maxi(1, frames) if live else 1   # a blow at every Frame, in a fight, on each it lands on
+		var base := own * n * spread
+		var total := landed if live and landed >= 0 else dmg * n * spread
+		var line := Templates.parts("kind.attack", {"n": num(str(total), total, base) if live else str(total)})
 		if not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a))):
 			line = [word(Templates.say("move.attack_borrowed"))]   # a borrowed swing (30 October): its number is the piece it took
-		var n := maxi(1, int(a.get("strikes", 1)))
-		if n > 1:
-			line.append(word(Templates.say("count.strikes", {"n": n})))
+		else:
+			line.append_array(strikes_parts(n, n))
+			if live:
+				line.append_array(moved_by(total, base))
 		if int(a.get("swarm", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.swarm", {"n": int(a["swarm"])})))
 		if int(a.get("per_kill", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.per_kill", {"n": int(a["per_kill"])})))   # a grudge (30 October)
 		out.append(parts_line("effect", line, "attr"))
 		if Array(a.get("keywords", [])).has("all"):
-			out.append(text_line("effect", Templates.say("move.target", {"whom": everyone}), "attr"))
+			whom = everyone
 		elif falls:
-			out.append(text_line("effect", Templates.say("move.target", {"whom": Templates.say("foe_target.killer")}), "attr"))   # a Last Gasp at one Frame lands on its killer
+			whom = Templates.say("foe_target.killer")   # a Last Gasp at one Frame lands on its killer
 		else:
-			out.append(text_line("effect", Templates.say("move.target", {"whom": at_target if live and not target.is_empty() else _anyone(word_for)}), "attr"))
+			whom = at_target if live and not target.is_empty() else _anyone(word_for)
 	else:
 		var kind := Templates.say("kind." + Foe.kind_of(a)) if Templates.has("kind." + Foe.kind_of(a)) else capital(Foe.kind_of(a))
 		var key := str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
-		var whom := ""
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
 		elif key == "any_machine" and falls:
@@ -447,7 +458,6 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		else:
 			whom = Templates.say("foe_target." + key)
 		out.append(text_line("effect", kind, "attr"))
-		out.append(text_line("effect", Templates.say("move.target", {"whom": whom}), "attr"))
 	if str(a.get("id", "")) == "last_act":
 		out.append(text_line("effect", Templates.say("move.last_act"), "attr"))   # its last act (15 October)
 	if bool(a.get("once", false)):
@@ -481,6 +491,7 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var text := f.text_of(a, dmg)
 	for line in text.split("\n", false):
 		out.append(text_line("rule", line, "rule"))
+	out.append(text_line("effect", Templates.say("move.target", {"whom": whom}), "attr"))
 	return out
 
 
@@ -626,6 +637,36 @@ static func chain_parts(label: String, total: int, base: int, sources: Array) ->
 			out.append({"text": "", "label": str(s.get("name", "")), "trend": 0, "gain": false, "glyph": glyph, "glyph_ink": s.get("ink", Palette.INK), "terms": [term] if not term.is_empty() else []})
 	out.append({"text": ")", "trend": 0, "gain": false, "glue": true})
 	return out
+
+
+## The hits a total is over (Ryan, 9 December: "show the total number, and have hits be an icon";
+## "'total_damage {multi-hit} over_x_strikes'"): the Strikes term's mark, its tip on a tap, then how
+## many, read against the piece's own `own`; nothing for a single hit.
+static func strikes_parts(n: int, own: int) -> Array:
+	if n <= 1 and own <= 1:
+		return []
+	return [{"text": "", "label": str(Terms.entry("strikes").get("name", "")), "trend": 0, "gain": false, "glyph": Terms.glyph("strikes"),
+		"glyph_ink": Terms.colour("strikes"), "terms": ["strikes"]}, num(str(n), n, own)]
+
+
+## What moved a total off its base, in a bracket after it (Ryan, 9 December: "Maybe I'm overthinking
+## it and it should just be {total} ({base} + {total modifiers})"): the base, then the sum of every
+## change, its sign first, in the gain's green or the loss's red for the unit whose number it is
+## (more is the gain unless `less_is_gain`); nothing where nothing moved it.
+static func moved_by(total: int, base: int, less_is_gain: bool = false) -> Array:
+	if total == base:
+		return []
+	var b := word(str(base))
+	b["glue"] = true
+	var up := (total > base) != less_is_gain
+	return [word("("), b, {"text": "%+d" % (total - base), "trend": 0, "gain": false, "bold": true, "ink": Palette.GAIN if up else Palette.LOSS, "icon": false},
+		{"text": ")", "trend": 0, "gain": false, "glue": true}]
+
+
+## A weapon's printed number across its strikes: a strike's share of its number (a split's,
+## Skirmish.split_share) times its strikes, what its die prints outside a fight.
+static func printed_total(f: Face) -> int:
+	return Skirmish.split_share(f.power, f.split) * maxi(1, f.strikes)
 
 
 ## A number `now` read against its unit's own `own`: moved, it carries the way it moved and
@@ -1546,7 +1587,7 @@ static func line_text(l: Dictionary) -> String:
 		return str(l.get("text", ""))
 	var out := str(l.get("label", ""))   # a gauge's label before its numbers
 	for p in parts:
-		var t := str(p["text"])
+		var t := str(p.get("label", p["text"]))   # a mark by its name, as parts_line writes it
 		if int(p.get("trend", 0)) != 0:
 			t += "▲" if int(p["trend"]) > 0 else "▼"
 		out += ("" if out.is_empty() or bool(p.get("glue", false)) else " ") + t

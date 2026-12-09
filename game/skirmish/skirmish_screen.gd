@@ -443,6 +443,8 @@ const POP_ALPHA := 0.85   # a unit's readout lets the arrows under it show throu
 const POP_GAP := 4.0      # a machine's readout over its gauges
 var _drag_over = null                 # what the dragged die is over and may be spent on: a Foe, a MechState or an empty slot
 var _round: Dictionary = {}           # the rest of the round as it stands (Skirmish.preview_round): every machine's gauges and warnings, every foe's HP after it
+var _round_base: Dictionary = {}      # the same with no die in hand: what each plate shows, and what a die in hand's changes are read against (_update_round)
+var _round_base_stamp := ""           # the fight as that baseline read it (_fight_stamp)
 var _turns: Array[Foe] = []           # the foes a Lure in hand would turn, their arrows drawn dashed to the die's machine
 
 
@@ -1628,7 +1630,7 @@ func _refresh(save: bool = true) -> void:
 		if _drag_from == i and _drag_over is Skirmish.MechState and sf != null and sf.kind == Face.Kind.SHIELD:
 			d.set_face(sf, str(sk.shield_amount(ms, sf, _drag_over)))
 		else:
-			d.set_face(sf, sk.shown_number_text(ms, sf, over_foe))   # and the number the blow will deal
+			d.set_face(sf, _die_number(ms, sf, over_foe))   # and the number the blow will deal
 		var gates: Array[int] = []
 		if _drag_from == i:
 			gates.assign(sk.shut_gates(ms, sf, over_foe))
@@ -1738,6 +1740,8 @@ func _update_preview() -> void:
 func _update_round() -> void:
 	_round = {}
 	if sk.state != Skirmish.State.ASSIGN:
+		_round_base = {}   # out of the player's turn every plate reads its move as it stands (_intent_read)
+		_round_base_stamp = ""
 		return
 	var hm := -1
 	var ht = null
@@ -1748,6 +1752,26 @@ func _update_round() -> void:
 		hm = _drag_from if _drag_from >= 0 else _read_die()
 		ht = _turns[0]
 	_round = sk.preview_round(hm, ht)
+	# The round with no die in hand, what each plate shows and the die in hand's preview is read
+	# against (_fill_foe_view): kept while the fight stands as it was, read again once it moves.
+	var stamp := _fight_stamp()
+	if hm < 0:
+		_round_base = _round
+		_round_base_stamp = stamp
+	elif stamp != _round_base_stamp:
+		_round_base = sk.preview_round()
+		_round_base_stamp = stamp
+
+
+## The fight as the no-die round preview reads it, in a few numbers: any spend, reroll, reboot,
+## power or blow moves one of them (_update_round's baseline).
+func _fight_stamp() -> String:
+	var bits: Array = [sk.round, sk.rerolls_left, sk.log.size(), sk.field_foes().size()]
+	for ms in sk.mechs:
+		bits.append_array([ms.face_index, ms.assigned, ms.spends, ms.rebooting, ms.heat, ms.unit.shield, ms.unit.hull])
+	for f in sk.field_foes():
+		bits.append_array([f.hp, Skirmish._move_key(f.action), f.target])
+	return str(bits)
 
 
 ## The full log, while it is open, follows the fight: what just happened is its last line.
@@ -1864,18 +1888,33 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# strike; a suppressed foe shows no intent, only the status; a dead one
 	# threatens nothing.
 	v.intent_kind = "" if not foe.shows_intent() else ("climb" if foe.climbing() else Foe.kind_of(foe.action))
-	var read := _intent_read(foe)   # the readout's chip is _intent_chip's, the same read
+	# Its plate as the round stands with no die in hand (_round_base), and what the die in hand would
+	# make of it (Ryan, 2 December: "A sapped drag over a target doesn't change its intent number like
+	# it should"; 9 December: "I would like all changes to show when hovering"): a change to its
+	# number, its hits, its marks, the Frames it lands on or the move it makes pulses on the plate,
+	# showing what the plate would become, as every coming change does; a turn the die's stun takes
+	# strikes the plate through. A foe the round fells keeps the intent it shows, its skull chip
+	# saying it falls (_foe_rows).
+	var base_round := _round_base if not _round_base.is_empty() else _round
+	var was := _intent_read(foe, base_round)
+	var now := _intent_read(foe, _round)
+	var p_was: Dictionary = base_round.get("foes", {}).get(foe, {})
+	var p_now: Dictionary = _round.get("foes", {}).get(foe, {})
+	var falls := not bool(p_now.get("alive", true))
+	var lost := bool(p_now.get("skips", false)) and not bool(p_was.get("skips", false))
+	var moved := str(p_now.get("struck", [])) != str(p_was.get("struck", [])) and not lost
+	var changed := int(now[0]) != int(was[0]) or int(now[1]) != int(was[1]) or str(now[2]) != str(was[2]) \
+		or Skirmish._move_key(now[3]) != Skirmish._move_key(was[3]) or moved or lost
+	v.intent_pending = foe.alive() and not falls and changed
+	var read: Array = now if v.intent_pending and not lost else was   # a lost turn strikes through the blow it would have dealt
+	if v.intent_pending and not lost and not v.intent_kind.is_empty() and Skirmish._move_key(read[3]) != Skirmish._move_key(foe.action):
+		v.intent_kind = Foe.kind_of(read[3])   # the move the die would make it make (a Disrupt's switch)
 	v.intent_value = read[0]
-	# The number as the round preview has it when the foe's turn comes (Ryan, 2 December: "A sapped
-	# drag over a target doesn't change its intent number like it should"): a change the die in hand
-	# makes, pulsing as every coming change does.
-	var previewed := int(read[0]) if number_on_mark(foe.action) else int(_round.get("foes", {}).get(foe, {}).get("intent", read[0]))   # a number on its mark is the move's own, which no preview moves
-	v.intent_pending = foe.alive() and previewed != int(read[0])
-	if v.intent_pending:
-		v.intent_value = previewed
-	v.intent_note = read[1]
+	v.intent_strikes = read[1] if Foe.is_attack_action(read[3]) else 1
 	v.intent_riders = read[2]
+	v.intent_lost = v.intent_pending and lost
 	v.statuses = _status_chips(foe)
+	v.reading = _read_chips(foe)
 	v.queue_redraw()
 
 
@@ -1885,6 +1924,41 @@ func _status_chips(foe: Foe) -> Array:
 	for r in _foe_rows(foe):
 		out.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
 	return out
+
+
+## The chips on a Sprite the die in hand's blow reads as it lands there, by glyph, while the die is
+## held over it (Effects.taken_reads; Ryan, 9 December: "when hovering a Sprite with buffs or debuffs
+## that affect incoming damage, like armour, brittle, shock, etc, those should pulse"): its Brittle,
+## a Shocked its strike doubles on, what gives it armour unless the piece ignores armour, its Barrier
+## unless the piece passes it, and what the piece consumes. None for equipment, or with no die over it.
+func _read_chips(foe: Foe) -> Array:
+	if _drag_from < 0 or not (_drag_over is Foe) or _drag_over != foe:
+		return []
+	var ms: Skirmish.MechState = sk.mechs[_drag_from]
+	var sf := sk.shown_face(ms, sk.spend_face(ms), foe)
+	if sf == null or not sf.is_weapon():
+		return []
+	var ids: Array = Effects.taken_reads(foe, true, sf.reach != Face.Reach.EVERY_FOE, sf.ignores_armour, sf.ignores_barrier)
+	if not sf.consumes.is_empty() and Effects.has(foe, sf.consumes) and not ids.has(sf.consumes):
+		ids.append(sf.consumes)
+	var out: Array = []
+	for r in _foe_rows(foe):
+		if ids.has(row_key(r)) and not out.has(str(r[0])):
+			out.append(str(r[0]))
+	return out
+
+
+## The number a weapon's die prints (Ryan, 9 December: "show the total number, and have hits be an
+## icon"): its blow across its strikes (Skirmish.shown_number_text); held over a Sprite, what the
+## round preview's spend of it takes off that Sprite ("dragging over a sprite should 100% show barrier
+## and shocked ... The die would show 3 damage despite killing a 6hp sprite?"), its Shocked double,
+## a Barrier's whole blow and a kill's overkill in it.
+func _die_number(ms: Skirmish.MechState, sf: Face, over_foe: Foe) -> String:
+	if over_foe != null and sf != null and sf.is_weapon():
+		var hit: Dictionary = _round.get("spend", {}).get(over_foe, {})
+		if not hit.is_empty():
+			return str(int(hit["taken"]))
+	return sk.shown_number_text(ms, sf, over_foe)
 
 
 ## A Sprite's chips drawn again on its view alone, as a spend's blow changes what one shows (a Sonic
@@ -2028,31 +2102,33 @@ static func form_mark(ms: Skirmish.MechState, f: Face) -> String:
 ## move carries by its term's mark in its term's colour (Terms), a numbered one with its stacks
 ## (Scorch 2: two), so a scorch or a blow at every machine is read off the chip itself.
 ## `inert` names the riders, and `idle` the steps by their effect, that lay nothing this round:
-## neither wears a mark, so the chip never promises what will not land.
-static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Array:
+## neither wears a mark, so the chip never promises what will not land. `a` is the move read, its
+## own by default (a round preview's switch where a Disrupt makes another).
+static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = null) -> Array:
 	var out: Array = []
 	if foe == null:
 		return out
-	if not Foe.is_attack_action(foe.action):
+	var move: Dictionary = foe.action if a == null else a
+	if not Foe.is_attack_action(move):
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
-		if Foe.exposes(foe.action) and Terms.has("expose"):
+		if Foe.exposes(move) and Terms.has("expose"):
 			out.append([Terms.glyph("expose"), "", Terms.colour("expose")])
 		# Its own effect wears its term's mark as a step's does, first (Ryan, 9 December: "Half
 		# slimes engulf doesn't show the ablate chip"): a move is a short list of steps, and a
 		# debuff mark alone would not say which debuff lands.
-		out.append_array(_step_marks({"also": [foe.action]}, out, idle))
-		out.append_array(_step_marks(foe.action, out, idle))
+		out.append_array(_step_marks({"also": [move]}, out, idle))
+		out.append_array(_step_marks(move, out, idle))
 		return out
 	# What the blow does before it lands (18 November: the Pilgrim's knife purges first) wears
 	# its mark ahead of the blow's riders, in the order it happens.
-	out.append_array(_step_marks(foe.action, out, idle, "before"))
-	for k in foe.action.get("keywords", []):
+	out.append_array(_step_marks(move, out, idle, "before"))
+	for k in move.get("keywords", []):
 		var id := str(k)
 		if not Terms.has(id) or Terms.glyph(id).is_empty() or inert.has(id):
 			continue   # a rider that will lay nothing this round wears no mark (`inert`: a blow's Expose while a machine stands Exposed)
-		out.append([Terms.glyph(id), str(foe.rider(foe.action, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id)])
-	out.append_array(_step_marks(foe.action, out, idle))
+		out.append([Terms.glyph(id), str(foe.rider(move, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id)])
+	out.append_array(_step_marks(move, out, idle))
 	return out
 
 
@@ -2874,8 +2950,13 @@ func _refresh_arrows() -> void:
 		for i in _round.get("foes", {}).get(foe, {}).get("struck", []):
 			if not targets.has(int(i)) and int(i) >= 0 and int(i) < _mech_views.size():
 				spill.append(int(i))
+		# A foe the die in hand sends to other Frames shows where its blows land now, unasked, as its
+		# plate pulses the change (Ryan, 9 December: "I would like all changes to show when hovering").
+		var p_now: Dictionary = _round.get("foes", {}).get(foe, {})
+		var shifted := bool(p_now.get("alive", true)) and not bool(p_now.get("skips", false)) \
+			and str(p_now.get("struck", [])) != str(_round_base.get("foes", {}).get(foe, {}).get("struck", []))
 		for target_index in targets + spill:
-			var wanted: bool = show_all_arrows or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
+			var wanted: bool = show_all_arrows or shifted or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
 			if not wanted:
 				continue
 			var from: Vector2 = inv * fv.intent_anchor_global()
@@ -3061,7 +3142,7 @@ func _show_die(i: int) -> bool:
 	var entry: Array = []
 	if f != null:
 		var sf := sk.shown_face(ms, f)
-		var shown: int = sk.shown_number(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1
+		var shown: int = sk.strikes_total(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1
 		# What the die prints in its passive's box heads its line here with that box (Ryan, 2
 		# November: every icon on a die face in the popup).
 		var extra: Array = []
@@ -3315,7 +3396,12 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	if target.is_empty() and pick != null:
 		target = Templates.say("foe_target.self") if pick == foe else pick.display_name   # its pick among its own (26 November)
 	out.append({"style": "caption", "text": "INTENT", "parts": [], "place": ""})
-	var move := EntryReadout.move_lines(foe, foe.action, db, true, target)
+	# Its blow as its plate reads it (_intent_read): what it takes off shield and hull as the round
+	# with no die in hand plays it, on every Frame it lands on.
+	var base_round := _round_base if not _round_base.is_empty() else _round
+	var read := _intent_read(foe, base_round)
+	var frames := int(base_round.get("foes", {}).get(foe, {}).get("frames", 0))
+	var move := EntryReadout.move_lines(foe, read[3], db, true, target, int(read[0]) if Foe.is_attack_action(read[3]) else -1, frames)
 	move[0]["style"] = "name"
 	move[0]["tags"] = ""
 	# The move's lines alone, no copy of its intent chip at their head (Ryan, 9 December: "the intent
@@ -3324,31 +3410,44 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	return out
 
 
-## A foe's intent chip as the field draws it ([glyph, text, Color, kind, riders], UnitView.draw_chip),
-## or empty when it shows none: its move's kind, its blow (or a special's value) with its strikes,
-## its riders.
-func _intent_chip(foe: Foe) -> Array:
-	if not foe.shows_intent():
-		return []
-	var read := _intent_read(foe)
-	var value: int = read[0]
-	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ROLE_INTENT, "intent", read[2]]
-
-
-## What a foe's intent says, read once for the field's chip and the readout's: [its number (the
-## engine's, Skirmish.intent_value), the mark for more strikes than one, its riders]. A move that
-## strikes carries the mark and the riders; any other shows its number and the marks of what it
-## lays, its number on its mark where the mark carries it (number_on_mark).
-func _intent_read(foe: Foe) -> Array:
-	var blow := foe.attacks()
+## What a foe's intent says, read off a round preview (`round`, Skirmish.preview_round) for its
+## plate and its hold: [its number, the hits its blow lands (its strikes: past one, the strikes mark
+## and the count after the number), its riders, the move that round makes (a Disrupt's switch in
+## place of the one it shows)]. A blow's number is what its blows take off shield and hull as they
+## land that round (Ryan, 9 December: "it should be the total actual result damage on shield and
+## hull"; "show the total number, and have hits be an icon"), each meeting what the blows before it
+## left, and a blow at every Frame's mark carries the Frames it lands on; a climb's blow, which lands
+## in a round to come, its number across its strikes as it stands; any other move its own number at
+## its turn and the marks of what it lays, its number on its mark where the mark carries it
+## (number_on_mark).
+func _intent_read(foe: Foe, round: Dictionary) -> Array:
+	var p: Dictionary = round.get("foes", {}).get(foe, {})
+	var a: Dictionary = p.get("move", foe.action)
+	var climbs := Foe.climbs(a) and not Effects.has(foe, "aloft")
+	var blow := Foe.is_attack_action(a) and not climbs
 	# A blow's Expose lays nothing while a machine stands Exposed or another's is out ahead of it
 	# (Skirmish.expose_rider_lands): its mark is off the chip for that round.
-	var inert: Array = ["expose"] if Foe.is_attack_action(foe.action) and foe.has_keyword(foe.action, "expose") and not sk.expose_rider_lands(foe) else []
+	var inert: Array = ["expose"] if Foe.is_attack_action(a) and foe.has_keyword(a, "expose") and not sk.expose_rider_lands(foe) else []
 	# And a step that fades a foe lays nothing on one Phased already (Skirmish.fade_lands): a
 	# ghost is out one round in two, and the round it is out its bolt wears no Phased mark.
 	var idle: Array = [] if Skirmish.fade_lands(foe) else ["phase"]
-	var marked := blow or not Foe.is_attack_action(foe.action) or Foe.exposes(foe.action) or foe.action.has("also")   # a climb's blow wears its riders the turn it lands
-	return [0 if number_on_mark(foe.action) else sk.intent_value(foe), ("×%d" % foe.strikes()) if blow and foe.strikes() > 1 else "", intent_riders(foe, inert, idle) if marked else []]
+	var marked := blow or not Foe.is_attack_action(a) or Foe.exposes(a) or a.has("also")   # a climb's blow wears its riders the turn it lands
+	var strikes := maxi(1, int(a.get("strikes", 1))) if Foe.is_attack_action(a) else 1
+	var number := 0
+	if number_on_mark(a):
+		number = 0
+	elif blow and p.has("dealt"):
+		number = int(p["dealt"])
+	elif Foe.is_attack_action(a):
+		number = foe.damage_of(a, sk.incoming_rally(foe)) * strikes   # no round to read (a climb's blow to come, a screen outside the player's turn)
+	else:
+		number = int(p.get("intent", int(a.get("value", 0))))
+	var riders: Array = intent_riders(foe, inert, idle, a) if marked else []
+	if blow and foe.has_keyword(a, "all") and int(p.get("frames", 0)) > 0:
+		for r in riders:
+			if str(r[0]) == Terms.glyph("all"):
+				r[1] = str(int(p["frames"]))   # every Frame, by how many it lands on
+	return [number, strikes, riders, a]
 
 
 ## A stat in a hold, as the codex has it: its label, its base in ink and the change in a
@@ -3443,7 +3542,7 @@ func _live_faces(ms: Skirmish.MechState) -> Array:
 		var sf := sk.shown_face(ms, f)
 		var states := _entry_states(ms, k)
 		states.append_array(_entry_marks(ms, k, -1))
-		out.append({"shown": sk.shown_number(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1, "number": sk.shown_number_text(ms, sf),
+		out.append({"shown": sk.strikes_total(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1, "number": sk.shown_number_text(ms, sf),
 			"base": f, "cooldown": sf.cooldown_rounds(), "states": states, "corrupted": Effects.corrupt_stacks(ms.unit, k),
 			"dark": Effects.dark_rounds(ms.unit, k, sk.round) if Effects.is_entry_disabled(ms.unit, k) else 0})
 	return out

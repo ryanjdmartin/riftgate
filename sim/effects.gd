@@ -2048,6 +2048,28 @@ static func damage_taken(u, amount: int, source = null, weapon: bool = false, ai
 	return maxi(0, int(roundf((amount + add) * mult)))
 
 
+## The statuses on unit `u` that a blow's landing reads (Ryan, 9 December, of the die held over a
+## Sprite: "when hovering a Sprite with buffs or debuffs that affect incoming damage, like armour,
+## brittle, shock, etc, those should pulse"; "dragging over a sprite should 100% show barrier and
+## shocked"): each whose modifier adds to or multiplies the damage it takes (a Shocked double only
+## for a weapon's strike `aimed` at it), each that gives it armour unless the blow `ignores_armour`,
+## and its Barrier unless the blow `ignores_barrier`. By status id, once each.
+static func taken_reads(u, weapon: bool = true, aimed: bool = true, ignores_armour: bool = false, ignores_barrier: bool = false) -> Array[String]:
+	var out: Array[String] = []
+	for pair in _taking_part(u, "static", null):
+		var eff: Dictionary = pair[0]
+		var m: Modifier = pair[1]
+		var takes := str(eff.get("effect", "")) in ["add_damage_taken", "multiply_damage_taken"]
+		if takes and bool(eff.get("aimed_only", false)) and not (aimed and weapon):
+			takes = false
+		var arms := str(eff.get("stat", "")) == "armour" and not ignores_armour
+		if (takes or arms) and is_status(m.id) and not out.has(m.id):
+			out.append(m.id)
+	if not ignores_barrier and weapon and has(u, "barrier") and not out.has("barrier"):
+		out.append("barrier")
+	return out
+
+
 ## What the reductions a unit carries keep off a blow of `amount` (Ryan, 29 November, of Buckler
 ## Up: "all forms of damage prevention, whatever that might be"): the blow with only the increases
 ## it takes (Brittle, Shocked's double) less the blow with all of them (Hardened Light, a passive's

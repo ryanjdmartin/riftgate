@@ -944,6 +944,42 @@ func test_forecast_counts_a_foe_its_burn_will_fell_since_it_strikes_first() -> v
 	assert_false(burner.alive(), "and burned down after, its turn over")
 
 
+## A foe's blows as the round preview lands them (Ryan, 9 December: "it should be the total actual
+## result damage on shield and hull"): each meets what the blows before it left, the shield taking
+## what it holds and armour coming off what passes it, and what they take together is the number its
+## plate shows, with its hits and the Frames they land on; a blow at every Frame on each of them.
+func test_the_round_preview_reads_what_a_foes_blows_take_off_shield_and_hull() -> void:
+	var sk := Skirmish.new(2)
+	var m := Unit.mech(1, "A", Vector2i.ZERO)
+	m.hull = 100
+	m.hull_max = 100
+	m.shield_max = 40
+	m.die = Die.single(Face.attack(1))
+	var b := Unit.mech(2, "B", Vector2i.ZERO)
+	b.hull = 100
+	b.hull_max = 100
+	b.die = Die.single(Face.attack(1))
+	sk.add_mech(m)
+	sk.add_mech(b)
+	var foe := Foe.make("a", 300, 5)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	m.shield = 3
+	m.armour = 2
+	foe.actions = [{"id": "jab", "name": "Jab", "kind": "attack", "weight": 1, "strikes": 2}]
+	foe.action = foe.actions[0]
+	foe.target = sk.mechs[0]
+	var p: Dictionary = sk.preview_round()["foes"][foe]
+	assert_eq([int(p["dealt"]), int(p["hits"]), int(p["frames"])], [6, 2, 1], "the first's 5: the shield takes 3, armour the 2 past it; the second meets armour alone and 3 pass")
+	assert_eq(int(sk.intent_value(foe)), 5, "the engine's blow a strike's own number, as ever")
+	foe.actions = [{"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}]
+	foe.action = foe.actions[0]
+	b.shield = 40
+	p = sk.preview_round()["foes"][foe]
+	assert_eq([int(p["dealt"]), int(p["hits"]), int(p["frames"])], [8, 2, 2], "a blow at every Frame: 3 on the first, as above, and 5 on the second's shield")
+
+
 ## A reroll skips only the entry showing; a copy of it may come up, at the odds its copies
 ## give it (Ryan, 15 October). Skipping copies too was abusable: a die of one key entry and
 ## copies of one filler sent every reroll from a filler onto the key.

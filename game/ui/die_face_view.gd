@@ -479,11 +479,12 @@ func _draw_face() -> void:
 				var at := mc + (Vector2(0.0, SHIELD_DY - 4.0) if mark == "shield" else (Vector2(0.0, VENT_W * 0.5 * Glyphs.VENT_NUMBER) if mark == "vent" else Vector2.ZERO))
 				var col := Palette.SHIELD if mark == "shield" else (Palette.HEAT if mark == "vent" else Palette.HUD)
 				_number(mono, text, at, mono_px.call(text, NUMBER_ROOM, NUMBER_SIZE), faded.call(col))
-	# What else the spend does, small beside the main mark, each by its mark: a weapon's strikes (4
-	# November: as equipment's stacks are, "how would that look for weapons?"), a status's stacks,
-	# the ammo a vent also loads. What a machine's passive adds is its box's (passive_marks).
+	# What else the spend does, small beside the main mark, each by its mark: a weapon's strikes by
+	# the strikes mark, the number inside being their total (Ryan, 9 December: "show the total number,
+	# and have hits be an icon"; "'total_damage {multi-hit} over_x_strikes'"), a status's stacks, the
+	# ammo a vent also loads. What a machine's passive adds is its box's (passive_marks).
 	if face.strikes > 1 and face.is_weapon() and not dark_now:
-		beside.push_front(["", "×%d" % face.strikes, ink])
+		beside.push_front(["strikes", str(face.strikes), ink])
 	if face.reloads_ammo > 0 and face.power > 0 and not dark_now:
 		beside.append(["ammo", str(face.reloads_ammo), faded.call(Palette.SELECT)])
 	for i in range(beside.size()):

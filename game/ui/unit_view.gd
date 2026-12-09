@@ -68,7 +68,10 @@ var store: Array = []             # [count, cap, colour, glyph, glows]: a capped
 var sprite_density := 1.0         # a machine's render is this much larger than the frame it stands for (MechView3D.density); pixel art is 1
 var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", "climb", or ""
 var intent_value: int = 0
-var intent_note: String = ""      # after the number: "×2" for a double strike
+## The hits its blow lands (Ryan, 9 December: "show the total number, and have hits be an icon";
+## "'total_damage {multi-hit} over_x_strikes'"): past one, the strikes mark and the count after the
+## number, which is the total.
+var intent_strikes: int = 1
 ## The blow's riders inside the intent chip, after its number (Ryan, 2 November: "Enemy intents with
 ## a rider need to show that rider as part of the intent chip"): [[glyph, text, Color], ...], a
 ## scorch with its stacks, a blow at every machine.
@@ -76,7 +79,14 @@ var intent_riders: Array = []
 var chip_wrap := 0.0              # the widest a row of chips runs before the next row starts; 0, the view's width
 var intent: String = ""           # quiet text under a foe, or a corpse's regrowth"
 var intent_dim: bool = false
-var intent_pending: bool = false  # the number is the round preview's, changed by the die in hand (a Sap over it): the plate pulses as a coming chip does
+var intent_pending: bool = false  # the plate is the round preview's, changed by the die in hand (a Sap over it, a stun, a Disrupt): its marks pulse as a coming chip does
+var intent_lost: bool = false     # the die in hand's stun takes its turn: the pending plate struck through corner to corner
+## The chips the die in hand's blow reads as it lands here, by glyph (Effects.taken_reads: its
+## Brittle, a Shocked double, its armour, its Barrier): they pulse while the die is held over the
+## unit, their frames solid where a coming chip's are dashed (Ryan, 9 December: "when hovering a
+## Sprite with buffs or debuffs that affect incoming damage, like armour, brittle, shock, etc, those
+## should pulse").
+var reading: Array = []
 var statuses: Array = []          # [[glyph id, chip text, (Color), (kind), (what)], ...] under the sprite; kind "preview" a buff on its way (a rally's Empowered), pulsing, "ability" the unit's own mechanic, its glyph in an edged hexagon; what "buff" or "debuff" (Effects.status_kind), its chip's mark
 var highlight: bool = false       # valid drop target while dragging a die
 ## The foe acting in the enemy's turn, lit from just before its move until the next acts (Ryan, 2
@@ -149,7 +159,7 @@ func _init() -> void:
 ## a copy of its view as it stood, its gauge ticking down a blow at a time, until its killing blow
 ## lands (Ryan, 2 November: "damage needs to be timed to the animation across the board").
 const LOOK := ["display_name", "is_enemy", "massive", "bars", "bars_above", "stacked", "stack_rows", "intent_scale", "store", "sprite_density",
-	"intent_kind", "intent_value", "intent_note", "intent_riders", "intent", "intent_dim", "intent_pending", "statuses", "chip_wrap",
+	"intent_kind", "intent_value", "intent_strikes", "intent_riders", "intent", "intent_dim", "intent_pending", "intent_lost", "statuses", "chip_wrap",
 	"sprite", "pixel_snap", "used_override", "breathe", "flip_h", "breathe_phase", "ground_shadow", "feet_y",
 	"hover", "sprite_at", "ground_at", "shadow_rx", "shadow_ratio", "empty_pad", "size", "texture_filter"]
 
@@ -331,6 +341,8 @@ func _has_pending() -> bool:
 			return true   # a buff on its way pulses
 	if intent_pending and not intent_kind.is_empty():
 		return true   # and an intent the die in hand changes
+	if not reading.is_empty():
+		return true   # and the chips the die in hand reads
 	return _store_glows()
 
 
@@ -787,7 +799,7 @@ func draw_chips(ci: CanvasItem) -> void:
 		var rect: Rect2 = laid_chip[0]
 		var ch: Array = laid_chip[1]
 		_chip_rects[ch[0]] = [rect, role_colour(chip_role(ch), ch[2]), ch.size() > 3 and str(ch[3]) == "ability"]
-		draw_chip(ci, rect, ch, mono)
+		draw_chip(ci, rect, ch, mono, null, _beat() if reading.has(str(ch[0])) else 1.0)
 	var ir := intent_rect()
 	if ir.size.x > 0.0:
 		var ich := intent_chip()
@@ -797,7 +809,7 @@ func draw_chips(ci: CanvasItem) -> void:
 			txt = Hud.scramble(txt, int(Time.get_ticks_msec() / 45), get_instance_id() % 97)
 		# A number the die in hand changes pulses on the coming chips' clock, its plate steady under
 		# it, so it reads as the preview's by its motion, never by a hue.
-		var pulse := 0.3 + 0.7 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE)) if intent_pending else 1.0
+		var pulse := _beat() if intent_pending else 1.0
 		var k := ir.size.y / INTENT_H   # the plate's scale: drawn at its own size through the canvas's
 		if not is_equal_approx(k, 1.0):
 			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
@@ -859,11 +871,13 @@ func _screen_span() -> Vector2:
 	return Vector2(2.0 - position.x, parent.size.x - position.x - 2.0)
 
 
-## The intent as its plate draws it ([glyph, text, Color, "intent", riders]), or empty for none.
+## The intent as its plate draws it ([glyph, text, Color, "intent", riders, strikes, lost]), or empty
+## for none.
 func intent_chip() -> Array:
 	if intent_kind.is_empty():
 		return []
-	return [Glyphs.intent_for(intent_kind), (str(intent_value) + intent_note) if intent_value > 0 else "", Palette.ROLE_INTENT if is_enemy else Palette.HUD, "intent", intent_riders]
+	return [Glyphs.intent_for(intent_kind), str(intent_value) if intent_value > 0 else "", Palette.ROLE_INTENT if is_enemy else Palette.HUD, "intent", intent_riders,
+		intent_strikes if intent_value > 0 else 1, intent_lost]
 
 
 ## The intent's plate in the view, as drawn: over the drawing, left of the floating gauge, its bottom
@@ -973,12 +987,18 @@ static func chip_width(mono: Font, ch: Array) -> float:
 ## One chip in `rect` on `ci` (the field's views, a readout's mark), in its role's colour
 ## (chip_role): its frame by its kind (a coming status's dashed pulse, an Ability's hexagon, a
 ## status's box), its glyph, its text (`txt`, or its own), then each rider after a divider, its
-## mark and its number in its own colour (`ch` [glyph, text, Color, kind, riders, what]).
-static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
+## mark and its number in its own colour (`ch` [glyph, text, Color, kind, riders, what]); `pulse`
+## the alpha of its frame, glyph and count (a chip the die in hand reads), its plate steady.
+static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0) -> void:
 	if _is_intent(ch):
-		draw_intent(ci, rect, ch, mono, txt)
+		draw_intent(ci, rect, ch, mono, txt, pulse)
 		return
-	_draw_tile(ci, rect, ch, mono, txt)
+	_draw_tile(ci, rect, ch, mono, txt, pulse)
+
+
+## The coming chips' beat, every pending mark's alpha on one clock: from 0.3 to whole and back.
+static func _beat() -> float:
+	return 0.3 + 0.7 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE))
 
 
 ## A status chip as a square tile in its role's colour (chip_role; Ryan, 4 December: "Whole, for
@@ -989,9 +1009,10 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 ## pointy-top (ability_outline).
 const DEATH_BORDER := 3.0   # the black border round Death's solid tile, inside the tile (Ryan, 4 December: "it wants a border, I guess in black")
 
-static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null) -> void:
+static func _draw_tile(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0) -> void:
 	var role := chip_role(ch)
 	var col := role_colour(role, ch[2])   # the glyph's and the number's
+	col.a *= pulse
 	var edge := col                       # the frame's
 	var kind := str(ch[3]) if ch.size() > 3 else "status"
 	var glyph_col := col
@@ -1113,14 +1134,18 @@ static func _draw_count(ci: CanvasItem, rect: Rect2, text: String, col: Color) -
 
 ## A foe's intent plate in `rect` on `ci`, or with `ci` null only measured: returns its width. A
 ## dark plate edged in the intent's colour, its glyph and number in that colour (`txt`, or its own),
-## each rider after a divider, its mark and number in its own colour (its term's); `pulse` the
-## alpha of everything on the plate (a pending number's beat), the plate itself steady.
+## past one hit the strikes mark and their count after the number (`ch[5]`), each rider after a
+## divider, its mark and number in its own colour (its term's); `pulse` the alpha of everything on
+## the plate (a pending number's beat), the plate itself steady; a turn the die in hand takes
+## (`ch[6]`) strikes it through corner to corner, pulsing with its marks.
 static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0) -> float:
 	var col := Color(role_colour("intent", ch[2]), (ch[2] as Color).a)   # the plate in Intent's colour, whatever the chip's own (Ryan, 4 December: "Whole, for sure")
 	var edge := col
 	var font := Hud.display_bold()
 	var text := str(ch[1]) if txt == null else str(txt)
 	var riders: Array = ch[4] if ch.size() > 4 else []
+	var strikes := int(ch[5]) if ch.size() > 5 else 1
+	var lost := bool(ch[6]) if ch.size() > 6 else false
 	var cy := rect.get_center().y
 	if ci != null:
 		Hud.fill_poly(ci, Hud.cut(rect.grow(2.0), 8.0), Color(Palette.BG, 0.9 * col.a))   # a dark edge outside the colour's, for any ground
@@ -1137,6 +1162,17 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 		if ci != null:
 			ci.draw_string(font, Vector2(x, cy + INTENT_TEXT * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_TEXT, col)
 		x += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_TEXT).x
+	if strikes > 1 and not text.is_empty():
+		# The total over its hits (Ryan, 9 December: "total_damage {multi-hit} over_x_strikes"): the
+		# strikes mark, then how many.
+		x += 4.0
+		if ci != null:
+			Glyphs.draw(ci, "strikes", Vector2(x + INTENT_RIDER_GLYPH * 0.5, cy), INTENT_RIDER_GLYPH, col, 2.0)
+		x += INTENT_RIDER_GLYPH + 2.0
+		var hits := str(strikes)
+		if ci != null:
+			ci.draw_string(font, Vector2(x, cy + INTENT_RIDER_TEXT * 0.36), hits, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT, col)
+		x += font.get_string_size(hits, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT).x
 	x += INTENT_PAD
 	for r in riders:
 		var rt := str(r[1])
@@ -1150,6 +1186,13 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 			if not rt.is_empty():
 				ci.draw_string(font, Vector2(at + 5.0 + INTENT_RIDER_GLYPH + 2.0, cy + INTENT_RIDER_TEXT * 0.36), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT, rc)
 		x += rw + 4.0
+	if lost and ci != null:
+		# Struck through, the die's shut gates' way (structure as well as the beat: Ryan reads by
+		# structure), on a dark edge so it holds over the plate's marks.
+		var a := rect.position + Vector2(6.0, rect.size.y - 6.0)
+		var b := Vector2(rect.end.x - 6.0, rect.position.y + 6.0)
+		ci.draw_line(a, b, Color(Palette.BG, 0.9 * col.a), 7.0)
+		ci.draw_line(a, b, Color(Palette.INK, col.a), 3.5)
 	return x - rect.position.x
 
 
