@@ -2760,3 +2760,95 @@ func test_the_leaders_trial_steps_a_bosss_and_an_elites_hit_points_by_the_conver
 		assert_eq(hp[[20, 0, who]], hp[[0, 0, who]], "the trial at the tier's first Convergence: as content has it")
 		assert_eq(hp[[20, 2, who]], roundi(float(hp[[0, 0, who]]) * 1.4), "two Convergences in at a fifth a step: two fifths more")
 	assert_eq(hp[[20, 2, "file"]], hp[[0, 2, "file"]], "the rank and file beside an elite as content has them")
+
+
+## What a fight pays is read before it is finished, touching nothing, and the tally then takes the
+## same (the fight's summary, Ryan, 9 December: "Fracture should be shown as a growing meter in the
+## 'return to the field' popup after a skirmish (along with salvage and anathema)"): a pack worn,
+## a fight that fells none, a pack's fall with its bonus, and an elite composition's fall; and what
+## the fight leaves of each pack, read from it, is what the field then holds.
+func test_a_fights_pay_is_read_before_it_is_finished_and_the_tally_takes_the_same() -> void:
+	var w := _battle()
+	var sq: Unit = w.field.packs()[0]
+	var full := sq.full_strength
+	var worth := ContentDB.worth_of(sq.squad)
+	var cases := [["worn", w.mechs()[0]], ["none", w.mechs()[1]], ["falls", w.mechs()[2]]]
+	var worn_paid := 0
+	for c in cases:
+		var m: Unit = c[1]
+		_engage(w, sq, m)
+		var sk := w.attack(sq, [m])
+		sk.begin()
+		sk.start_round()
+		match str(c[0]):
+			"worn":
+				for f in sk.field_foes():
+					if f.pack_id == sq.id:
+						f.hp = 0
+						break
+				sk.end_round()
+			"none":
+				sk.end_round()
+			"falls":
+				for f in sk.field_foes():
+					f.hp = 0
+				sk.end_round()
+		var left := Battlefield.left_of(sk, sq)
+		var before := [w.menace_killed, w.meter(), Battlefield.heads(sq), w.pack_paid.duplicate()]
+		var pay := w.fight_pay()
+		assert_eq([w.menace_killed, w.meter(), Battlefield.heads(sq), w.pack_paid], before, "%s: reading it touches nothing" % c[0])
+		w.finish_skirmish()
+		assert_eq(w.menace_killed - int(before[0]), int(pay["menace"]), "%s: the tally takes what was read (%s)" % [c[0], str(pay)])
+		assert_eq(w.meter() - int(before[1]), int(pay["menace"]) + int(pay["bonus"]), "%s: and the meter that and the bonus" % c[0])
+		assert_eq(bool(left["stands"]), w.field.units.has(sq), "%s: the pack stands as read" % c[0])
+		if bool(left["stands"]):
+			assert_eq(int(left["heads"]), Battlefield.heads(sq), "%s: with the heads read" % c[0])
+		match str(c[0]):
+			"worn":
+				assert_eq(int(pay["menace"]), (worth * (full - int(left["heads"]))) / full, "worn: the share its heads gone are")
+				worn_paid = int(pay["menace"])
+				assert_eq(int(pay["bonus"]), 0, "worn: no bonus while it stands")
+			"none":
+				assert_eq(pay, {"menace": 0, "bonus": 0}, "a fight that fells none pays nothing")
+			"falls":
+				assert_eq(int(pay["menace"]), worth - worn_paid, "falls: the rest of its rating")
+				assert_eq(int(pay["bonus"]), Battle.pack_bonus(), "falls: and the pack bonus")
+	# Packs kept by member, each felled outright: an elite composition is four pips and the bonus,
+	# and a composition on the field worn by a head stands with the heads read.
+	var b := _battle()
+	var c0: Dictionary = b.db.compositions("marsh", 1, "elite")[0]
+	var esq := b.field.emerge(c0, b.map.rift)
+	assert_false(esq.members.is_empty(), "the elite is kept by member")
+	var m0: Unit = b.mechs()[0]
+	_engage(b, esq, m0)
+	_win(b.attack(esq, [m0]))
+	var eleft := Battlefield.left_of(b.current, esq)
+	var epay := b.fight_pay()
+	var at := b.menace_killed
+	b.finish_skirmish()
+	assert_false(bool(eleft["stands"]) or b.field.units.has(esq), "the elite falls, as read")
+	assert_eq(epay, {"menace": 4 * ContentDB.MENACE_PER_PIP, "bonus": Battle.pack_bonus()}, "four pips and the bonus")
+	assert_eq(b.menace_killed - at, int(epay["menace"]), "and the tally takes them")
+	var kept: Unit = null
+	for p in b.field.packs():
+		if not p.members.is_empty() and Battlefield.heads(p) >= 2 and not p.is_boss:
+			kept = p
+			break
+	if kept != null:
+		var m1: Unit = b.mechs()[1]
+		_engage(b, kept, m1)
+		var ksk := b.attack(kept, [m1])
+		ksk.begin()
+		ksk.start_round()
+		for f in ksk.field_foes():
+			if f.pack_id == kept.id and not f.commands:
+				f.hp = 0
+				break
+		ksk.end_round()
+		var kleft := Battlefield.left_of(ksk, kept)
+		var kpay := b.fight_pay()
+		at = b.menace_killed
+		b.finish_skirmish()
+		assert_true(bool(kleft["stands"]) and b.field.units.has(kept), "a composition worn by a head stands, as read")
+		assert_eq(int(kleft["heads"]), Battlefield.heads(kept), "with the heads read")
+		assert_eq(b.menace_killed - at, int(kpay["menace"]), "and the tally takes what was read")

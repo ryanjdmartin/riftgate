@@ -24,6 +24,12 @@ extends Control
 
 var battle: Battle
 var gate_only := false        # the loss display's: the gate's gauge alone, the whole width (BattleScreen._show_outcome)
+var fractures_only := false   # the fight's summary's: the Fractures' gauge alone, the whole width (FightSummary)
+## The meter as the fight in hand will leave it, read in place of the battle's (FightSummary: the
+## fight's pay, before the battle is told). While it is set, the Fractures earned, their count and
+## the seal are read off the fill as it grows, so each notch lights as the fill passes it.
+var preview_meter := -1.0
+var ease_rate := EASE         # the easing's rate; the summary's grows slower, to be watched
 
 const GAP := 8.0          # between two gauges
 const PAD := 8.0          # a gauge's margin inside its plate
@@ -66,7 +72,7 @@ func targets() -> Dictionary:
 	if battle == null:
 		return {}
 	var f := battle.field
-	return {"gate": float(_held_gate if _held else f.gate_hp), "pressure": float(f.rift_pressure), "meter": float(battle.meter())}
+	return {"gate": float(_held_gate if _held else f.gate_hp), "pressure": float(f.rift_pressure), "meter": preview_meter if preview_meter >= 0.0 else float(battle.meter())}
 
 
 ## What a gauge draws now.
@@ -98,6 +104,15 @@ func release() -> void:
 	_held = false
 
 
+## The gauges stand at their numbers at once, as at first sight, with nothing lit (the fight's
+## summary, played again).
+func snap() -> void:
+	_shown.clear()
+	_goal.clear()
+	_moved.clear()
+	_from.clear()
+
+
 func _ease(delta: float) -> void:
 	var t := targets()
 	for k in t.keys():
@@ -112,7 +127,7 @@ func _ease(delta: float) -> void:
 		if absf(v - goal) > 0.001:
 			if not _moved.has(k) or (_from.has(k) and signf(goal - v) != signf(goal - float(_from[k]))):
 				_from[k] = v   # a new move begins from here
-			var nv := lerpf(v, goal, 1.0 - exp(-EASE * delta))
+			var nv := lerpf(v, goal, 1.0 - exp(-ease_rate * delta))
 			if absf(nv - goal) < 0.02:
 				nv = goal
 			_shown[k] = nv
@@ -221,6 +236,9 @@ func _draw() -> void:
 	if gate_only:
 		_draw_gate(Rect2(Vector2.ZERO, size))
 		return
+	if fractures_only:
+		_draw_fractures(Rect2(Vector2.ZERO, size))
+		return
 	var rects := gauge_rects()
 	_draw_gate(rects[0])
 	_draw_rift(rects[1])
@@ -299,8 +317,9 @@ func _draw_fractures(r: Rect2) -> void:
 		draw_rect(empty, Color(col, 0.1))
 		return
 	var last := maxi(1, int(thresholds[thresholds.size() - 1]))
-	var sealed := battle.is_sealed()
-	var bar := _plate(r, col, "fractures", Templates.say("hud.fractures" if sealed else "hud.the_rupture"), Templates.say("hud.of", {"n": battle.fractures, "total": thresholds.size()}) if sealed else Templates.say("hud.seal_broken"))
+	var earned_n := fractures_shown()
+	var sealed := battle.is_sealed() and (preview_meter < 0.0 or earned_n < thresholds.size())
+	var bar := _plate(r, col, "fractures", Templates.say("hud.fractures" if sealed else "hud.the_rupture"), Templates.say("hud.of", {"n": earned_n, "total": thresholds.size()}) if sealed else Templates.say("hud.seal_broken"))
 	var frac := clampf(shown("meter") / float(last), 0.0, 1.0) if sealed else 1.0
 	draw_rect(bar, Color(col, 0.18))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
@@ -312,10 +331,25 @@ func _draw_fractures(r: Rect2) -> void:
 			draw_rect(Rect2(bar.position.x + bar.size.x * from, bar.position.y, bar.size.x * (frac - from), bar.size.y), Color(Color.WHITE, 0.9 * a))
 	for k in range(thresholds.size()):
 		var x := bar.position.x + bar.size.x * clampf(float(int(thresholds[k])) / float(last), 0.0, 1.0)
-		var earned := k < battle.fractures or not sealed
+		var earned := k < earned_n or not sealed
 		var reach := 4.0 if earned else 1.0
 		draw_line(Vector2(x, bar.position.y - reach), Vector2(x, bar.end.y + reach), Palette.BG, 4.0)
 		draw_line(Vector2(x, bar.position.y - reach), Vector2(x, bar.end.y + reach), Palette.INK if earned else Color(col, 0.9), 2.0)
+
+
+## The Fractures the gauge shows earned: the battle's, or with a preview set, those the fill has
+## passed as it grows (a battle's Fracture is earned as the meter reaches its threshold).
+func fractures_shown() -> int:
+	if battle == null:
+		return 0
+	if preview_meter < 0.0:
+		return battle.fractures
+	var n := 0
+	var at := shown("meter")
+	for k in range(battle.thresholds.size()):
+		if at + 0.001 >= float(int(battle.thresholds[k])):
+			n = k + 1
+	return maxi(n, battle.fractures)
 
 
 ## A gauge's plate: a dark box edged in its colour, its name at the left and its number at the

@@ -1599,6 +1599,32 @@ func _tear_fits(h: Vector2i) -> bool:
 ## the units and lies where it fell (`wrecks`). Rift Pressure does not tick here (Ryan, 13
 ## October: a tick per round fought punished care invisibly and taxed the epic fight like a
 ## stall); it ticks on the map's enemy turns only.
+## What a finished fight leaves of a pack, read from the fight without touching the field (the
+## fight's summary, Battle.fight_pay): whether it stands, and its heads then (heads), as
+## apply_skirmish_result below lays them.
+static func left_of(sk: Skirmish, sq: Unit) -> Dictionary:
+	if sq.is_boss:
+		var standing := sk.commanders_left(sq)
+		if standing.is_empty():
+			return {"stands": false, "heads": 0}
+		var escort := _count_of(sk.members_left(sq)) if not sq.members.is_empty() else sk.escort_left(sq)
+		return {"stands": true, "heads": maxi(0, escort) + maxi(1, standing.size())}
+	if not sq.members.is_empty():
+		var n := _count_of(sk.members_left(sq))
+		return {"stands": n > 0, "heads": n}
+	var left := sk.survivors_for(sq)
+	return {"stands": left > 0, "heads": maxi(0, left)}
+
+
+## The heads a member list holds (Unit.set_members counts the same).
+static func _count_of(members: Array) -> int:
+	var total := 0
+	for m in members:
+		if m is Array and (m as Array).size() >= 2 and int(m[1]) > 0:
+			total += int(m[1])
+	return total
+
+
 func apply_skirmish_result(sk: Skirmish) -> void:
 	for ms in sk.mechs:
 		if ms.unit.hull <= 0:

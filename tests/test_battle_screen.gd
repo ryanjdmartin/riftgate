@@ -1895,3 +1895,54 @@ func test_every_move_of_a_gauge_flashes_it_and_the_gate_s_loss_loudest() -> void
 		top._process(0.1)
 	assert_true(top._flash.is_empty() and top._hits.is_empty() and top._shake < 0.0, "and all of it settles")
 	s.free()
+
+
+## The fight's outcome over a battle carries its summary above BACK TO THE FIELD (Ryan, 9 December:
+## "Fracture should be shown as a growing meter in the 'return to the field' popup after a skirmish
+## (along with salvage and anathema) as a post skirmish summary"): the meter stands where it stood,
+## then grows to what the fight pays, its numbers counting up to the salvage and the Anathema; BACK
+## then leaves the battle's meter where the summary's stands.
+func test_the_fights_outcome_shows_its_summary_the_meter_growing_to_what_it_pays() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	s._refresh()
+	s._on_hex_tapped(m.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_main_button()
+	var screen: SkirmishScreen = s._skirmish
+	assert_true(screen._outcome_extra is FightSummary, "the outcome carries the fight's summary")
+	var summary: FightSummary = screen._outcome_extra
+	var bar: TopBar = summary._meter
+	assert_true(bar != null and bar.fractures_only, "with the meter's gauge alone")
+	var before := b.meter()
+	for f in screen.sk.field_foes():
+		f.hp = 0
+	screen._end_turn_now()
+	assert_true(screen._overlay.visible, "the outcome shows")
+	var worth := ContentDB.worth_of(sq.squad)
+	assert_eq(summary.earned(), {"menace": worth, "salvage": Campaign.salvage_for(b.menace_killed + worth) - Campaign.salvage_for(b.menace_killed), "meter": worth + Battle.pack_bonus()}, "it reads what the fight pays")
+	assert_eq(summary._salvage.text, Templates.say("hud.gain", {"n": 0}), "its numbers count up from nothing")
+	bar._process(0.0)
+	summary._process(0.1)
+	bar._process(0.1)
+	assert_eq(bar.shown("meter"), float(before), "the meter stands a moment where it stood")
+	for i in range(8):
+		summary._process(0.1)
+		bar._process(0.1)
+	assert_eq(bar.preview_meter, float(before + worth + Battle.pack_bonus()), "then grows toward what the fight leaves it")
+	assert_true(bar.shown("meter") > float(before), "rising")
+	assert_true(bar._flash.has("fractures"), "flashing as it grows")
+	for i in range(40):
+		summary._process(0.1)
+		bar._process(0.1)
+	assert_eq(summary._salvage.text, Templates.say("hud.gain", {"n": int(summary.earned()["salvage"])}), "the salvage counted up")
+	assert_eq(summary._anathema.text, Templates.say("hud.gain", {"n": FightSummary.pips(worth)}), "and the Anathema, in pips")
+	assert_eq(bar.shown("meter"), float(before + worth + Battle.pack_bonus()), "the meter arrived")
+	s._on_skirmish_back()
+	assert_eq(b.meter(), before + worth + Battle.pack_bonus(), "and BACK leaves the battle's meter where the summary's stood")
+	assert_eq([FightSummary.pips(300), FightSummary.pips(150), FightSummary.pips(25)], ["3", "1.5", "0.25"], "pips whole or to the hundredth")
+	s.free()

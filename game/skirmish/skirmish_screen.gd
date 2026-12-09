@@ -29,6 +29,11 @@ signal back_requested
 signal quit_requested   # the menu's QUIT: the host leaves for the harness
 
 var back_label := "BACK"   # the outcome's button: the battle screen says where back leads
+## What the host lays under the outcome's words, above its button: a maker of the control, called
+## each time the screen is built, so a rebuild keeps it (the battle's fight summary, FightSummary).
+## A control it makes with a play() is played as the outcome shows.
+var outcome_extra := Callable()
+var _outcome_extra: Control = null
 var music_set := "skirmish"   # what this fight plays: the battle's pair on its battle half, or a family's boss theme the battle screen already started at contact
 var autosave: Callable = Callable()   # the battle screen's save, called after every change to the fight, so a phone put down mid-fight resumes here
 
@@ -177,10 +182,10 @@ static var ABILITY_DEBUG := OS.get_environment("RIFTGATE_ABILITY_DEBUG") == "1"
 static var OVERHEAT_DEBUG := OS.get_environment("RIFTGATE_OVERHEAT_DEBUG") == "1"
 const OVERHEAT_DEBUG_EVERY := 2.5
 var _overheat_debug_at := 0.0
-## RIFTGATE_ROUND_DEBUG=1: the top bar plays the round's turn (RoundCue) every ROUND_DEBUG_EVERY
+## RIFTGATE_ROUND_CUE_DEBUG=1: the top bar plays the round's turn (RoundCue) every ROUND_CUE_DEBUG_EVERY
 ## seconds, to judge it running. Nothing in the fight changes.
-static var ROUND_DEBUG := OS.get_environment("RIFTGATE_ROUND_DEBUG") == "1"
-const ROUND_DEBUG_EVERY := 3.0
+static var ROUND_CUE_DEBUG := OS.get_environment("RIFTGATE_ROUND_CUE_DEBUG") == "1"
+const ROUND_CUE_DEBUG_EVERY := 3.0
 var _round_debug_at := 0.0
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
@@ -333,7 +338,7 @@ func _process(delta: float) -> void:
 	if NEEDLE_DEBUG and not _replay_shade.visible and _fight_t - _needle_debug_at > NEEDLE_DEBUG_EVERY:
 		_needle_debug_at = _fight_t
 		_needle_debug()
-	if ROUND_DEBUG and _round_cue != null and _fight_t - _round_debug_at > ROUND_DEBUG_EVERY:
+	if ROUND_CUE_DEBUG and _round_cue != null and _fight_t - _round_debug_at > ROUND_CUE_DEBUG_EVERY:
 		_round_debug_at = _fight_t
 		_round_cue.fire()
 	if OVERHEAT_DEBUG and not _replay_shade.visible and _fight_t - _overheat_debug_at > OVERHEAT_DEBUG_EVERY:
@@ -1328,6 +1333,11 @@ func _build_outcome() -> void:
 	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_overlay_text.custom_minimum_size = Vector2(420, 0)
 	ov.add_child(_overlay_text)
+	_outcome_extra = null
+	if outcome_extra.is_valid():
+		_outcome_extra = outcome_extra.call()
+		if _outcome_extra != null:
+			ov.add_child(_outcome_extra)
 	var back := HudButton.new(back_label, func() -> void: back_requested.emit())
 	back.sound = "ui_back"
 	back.custom_minimum_size = Vector2(0, 54)
@@ -6023,4 +6033,6 @@ func _show_outcome(outcome: int) -> void:
 			_overlay_title.text = "WRECKED"
 			_overlay_text.text = "Every machine is down. Survivors of the pack march on."
 	_overlay.visible = true
+	if _outcome_extra != null and _outcome_extra.has_method("play"):
+		_outcome_extra.call("play")
 	finished.emit(outcome)

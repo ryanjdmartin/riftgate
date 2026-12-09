@@ -2459,7 +2459,12 @@ a stat.
   A Fracture pays out as a fight ends, announced over
   the map (FRACTURE with its count and what it brings, the last THE RUPTURE); an elite it
   brings is unseen until the map has glided in on its hex, zoomed, then bursts out under the
-  band, which names it. At the Fractures
+  band, which names it. A fight's outcome over the battle carries its summary above BACK TO THE
+  FIELD, read from what the fight will pay before the battle is told: the meter's gauge standing
+  a moment where it stood, then growing to where the fight leaves it, flashing as it starts and
+  again at each Fracture it passes, and under it the salvage and the Anathema the fight earned,
+  counting up, Anathema in pips (a worn pack's share to the hundredth). The salvage is what the
+  fight adds to the battle's, banked at its end as ever. At the Fractures
   the tier names (tier one's first; tier two's first and third; tier three's first, second and
   fourth) the lead domain's next own elite composition not yet sent this battle emerges at the
   rift, or a wanderer (`wanders`: Gilgamesh, the Reaper, the Wild Hunt, the World Eater, the

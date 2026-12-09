@@ -110,9 +110,8 @@ var tier: int = 0
 ## of placeholders); it scales no pack.
 var ramp: int = 0
 ## Every foe killed this battle, in any fight however it ended (Ryan, 7 October: a kill is a
-## kill, and withdrawing never takes it away), for the salvage the campaign tallies at the
-## battle's end and never shows while it is fought. The battle only counts; the campaign
-## decides what is kept.
+## kill, and withdrawing never takes it away), for the campaign to read at the battle's end. The
+## battle only counts; the campaign decides what is kept.
 var foes_killed: int = 0
 ## The menace killed this battle, the one weight for the Rupture meter, Anathema and salvage (30
 ## October), tallied as each fight ends like the kills. Menace is a pack's threat rating since 11
@@ -1774,20 +1773,14 @@ func finish_skirmish() -> void:
 	# heads gone of the heads it took the field with). Its fall makes it whole, and nothing
 	# pays past it or twice, so a head raised, split off or grown back adds none.
 	for sq in tallied:
-		var worth := ContentDB.worth_of(sq.squad)
-		var owed := worth
 		var stands := field.units.has(sq)
-		if stands:
-			var full := maxi(1, sq.full_strength)
-			owed = (worth * clampi(full - Battlefield.heads(sq), 0, full)) / full
-		var paid := int(pack_paid.get(sq.id, 0))
-		var pay := maxi(0, owed - paid)
+		var pay := _pay_of(sq, stands, Battlefield.heads(sq))
 		if not stands:
 			pack_paid.erase(sq.id)
 			if pack_bonus() > 0 and not sq.is_boss:
 				meter_bonus += pack_bonus()   # a pack's fall, once
 		elif pay > 0:
-			pack_paid[sq.id] = paid + pay
+			pack_paid[sq.id] = int(pack_paid.get(sq.id, 0)) + pay
 		menace_killed += pay
 	current = null
 	boss_fight = false
@@ -1798,6 +1791,35 @@ func finish_skirmish() -> void:
 	_fractures()
 	_prune_orders()
 	_check_outcome()
+
+
+## What a pack pays the tally as a fight ends (finish_skirmish): standing with `heads`, the share
+## of its rating its strike has lost past what it has paid; fallen, the rest of its rating.
+func _pay_of(sq: Unit, stands: bool, heads: int) -> int:
+	var worth := ContentDB.worth_of(sq.squad)
+	var owed := worth
+	if stands:
+		var full := maxi(1, sq.full_strength)
+		owed = (worth * clampi(full - heads, 0, full)) / full
+	return maxi(0, owed - int(pack_paid.get(sq.id, 0)))
+
+
+## What the fight in hand will pay as it is finished, read before it is and touching nothing (the
+## fight's summary, Ryan, 9 December: "Fracture should be shown as a growing meter in the 'return
+## to the field' popup after a skirmish (along with salvage and anathema) as a post skirmish
+## summary"): "menace", what the tally gains (salvage's and Anathema's), and "bonus", what the
+## meter gains past it (the pack bonus of each pack that falls). finish_skirmish pays the same.
+func fight_pay() -> Dictionary:
+	var out := {"menace": 0, "bonus": 0}
+	if current == null:
+		return out
+	for sq in current.packs:
+		var left := Battlefield.left_of(current, sq)
+		var stands := bool(left["stands"])
+		out["menace"] = int(out["menace"]) + _pay_of(sq, stands, int(left["heads"]))
+		if not stands and pack_bonus() > 0 and not sq.is_boss:
+			out["bonus"] = int(out["bonus"]) + pack_bonus()
+	return out
 
 
 func _check_outcome() -> bool:

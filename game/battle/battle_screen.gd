@@ -1781,6 +1781,10 @@ func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 	var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
 	screen.sk = sk
 	screen.back_label = Templates.say("hud.back_to_field")
+	screen.outcome_extra = func() -> Control:
+		var summary := FightSummary.new()   # the fight's summary over its outcome (Ryan, 9 December)
+		summary.setup(battle)
+		return summary
 	if battle.boss_fight and not Sound.boss_set(battle.faction).is_empty():
 		screen.music_set = Sound.boss_set(battle.faction)   # the theme already playing since contact carries on
 	screen.setup(sk)

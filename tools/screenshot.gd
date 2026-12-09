@@ -461,7 +461,7 @@ func _apply_pose() -> void:
 ## (two machines ordered onto two packs: the numbered fights and ENGAGE 1 OF 2), draft (a
 ## route drawn by hand, about halfway through the move), carry (a
 ## carrier's route drawn to a stop where its rider cannot land: NO ROOM), hold (a
-## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
+## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), summary (a fight won: the outcome's popup with the fight's summary), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
 ## ended), attack (a fight set up beside a pack), caught (a hunter's forced fight), engage
 ## (the handover into a fight), bosscontact (the boss's reveal).
 func _apply_battle_pose() -> void:
@@ -507,6 +507,24 @@ func _apply_battle_pose() -> void:
 		"endask":
 			# END TURN pressed with every machine still able to act: the question.
 			s._on_main_button()
+		"summary":
+			# A fight won over the battle (Ryan, 9 December): the outcome's popup with its summary,
+			# the meter standing, then growing to what the fight pays, the salvage and the
+			# Anathema counting up (RIFTGATE_SHOT_FRAME catches it mid-flight).
+			var m: Unit = b.mechs()[0]
+			var sq: Unit = b.field.packs()[0]
+			for n in Hex.neighbors(m.pos):
+				if b.field.can_stand(sq, n):
+					sq.pos = n
+					break
+			sq.movespeed = 0
+			sq.behaviour = "push"
+			var sk := b.attack(sq, [m])
+			if sk != null:
+				s._enter_skirmish(sk, [m], false)
+				for f in s._skirmish.sk.field_foes():
+					f.hp = 0
+				s._skirmish._end_turn_now()
 		"inspect":
 			# A pack tapped with nothing in hand: its ring lit, every other pack's at rest.
 			var sq: Unit = b.field.packs()[0]
