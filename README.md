@@ -450,7 +450,10 @@ python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain
 # fight's event count the same means nothing the engine or the bot plays moved; records that part
 # at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
 # read one fight whole on both trees (--fight) and strip the keys you cut or added; a log that differs names
-# the fights where the play moved, to be read and named in docs/measurements.md.
+# the fights where the play moved, to be read and named in docs/measurements.md. Trace the two
+# trees one after the other: on 7 December a --fight run on each tree, started together, stalled
+# twice in three tries (one process spinning, its memory climbing; the cause unread), where each
+# alone, or two on one tree, ran in seconds.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
 python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy

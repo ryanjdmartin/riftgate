@@ -2120,6 +2120,9 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	for rule in ["swaps", "webs", "drone_suppress"]:   # drone_suppress: the Polarity Inversion Field's (27 November), the Sprite its machine's Enforcer is on Suppressed as it resolves
 		if fd.has(rule) and (not (fd[rule] is bool) or kind != "attack"):
 			errs.append("%s: %s is true or false, on an attack" % [where, rule])
+	# A reboot as the use ends (the Heliographic Death Ray's own since 7 December), on any kind.
+	if fd.has("reboots") and not (fd["reboots"] is bool):
+		errs.append("%s: reboots is true or false" % where)
 	if fd.has("empties_hopper") and (not (fd["empties_hopper"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):
 		errs.append("%s: empties_hopper is true or false, on a weapon (a strike for every Ore it empties)" % where)
 	# The brace (12 October): spending the entry Armours its owner until its side's next turn begins.

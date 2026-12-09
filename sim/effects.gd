@@ -3414,8 +3414,8 @@ static func momentum_of(u, face: Face) -> Dictionary:
 ## and every other entry above ground (Ryan, 17 November: "the drill isn't accessible while
 ## unburrowed so it doesn't add to the face count"; 16 November, "all its die faces change to its
 ## locked piece"); a raging machine's rage piece alone (the Nemesis's Knuckles of Fury,
-## rage_piece); never the piece its reboot fires (the Whip Scorpion's Death Ray, reboot_piece),
-## which comes up only as the reboot brings it; a folded die's fixed pieces, up on either battery,
+## rage_piece); never the piece its REBOOT brings up (the Whip Scorpion's Death Ray, reboot_piece),
+## which comes up only so; a folded die's fixed pieces, up on either battery,
 ## and the Carriage active (carriage_up). Empty for a die
 ## none of these reaches, which rolls among all of them.
 static func live_entries(u, die) -> Array:
@@ -3741,10 +3741,10 @@ static func hot_hits(u, heat: int, heat_max: int) -> int:
 	return most_of(u, "static", "hot_hits", null, null, 1)
 
 
-## The piece a machine's reboot fires first (reboot_piece, static: the Whip Scorpion's Heliographic
-## Death Ray, Ryan, 23 November: "The death ray is not on the die normally. Reboot is replaced with
-## 'Death Ray' when holding its die"; "The death ray does it's thing when used, then the Scorpion
-## reboots"), a component id, and the word the REBOOT control wears for it; "" for none.
+## The piece a machine's REBOOT brings up in its place (reboot_piece, static: the Whip Scorpion's
+## Heliographic Death Ray, Ryan, 23 November: "The death ray is not on the die normally. Reboot is
+## replaced with 'Death Ray' when holding its die"), a component id, and the word the REBOOT control
+## wears for it; "" for none. The reboot after its fire is the piece's own rule (Face.reboots).
 static func reboot_piece(u) -> String:
 	return str(first_of(u, "static", "reboot_piece").get("piece", ""))
 
@@ -4088,7 +4088,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"rage_form": body = "starting its turn at its heat maximum or past it, it rages: its debuffs lifted and none lands on it, its %s all its die shows, Instant; at no heat it reboots at once" % str(eff.get("piece", "")).replace("_", " ")
 		"heat_scale": body = "its damage ×%s at no heat to ×%s at its heat maximum, by its heat" % [str(float(eff.get("cold", 100)) / 100.0), str(float(eff.get("hot", 100)) / 100.0)]
 		"hot_hits": body = "past half its heat maximum, a hit on it ×%s" % vs
-		"reboot_piece": body = "its reboot fires its %s first" % str(eff.get("piece", "")).replace("_", " ")
+		"reboot_piece": body = "its reboot brings up its %s in its place" % str(eff.get("piece", "")).replace("_", " ")
 		"gain_heat": body = "+%s heat" % vs
 		"hit_heat": body = "+%s heat for each hit" % vs
 		"move_drone": body = "every weapon it uses on a Sprite moves its Enforcer to that use's target"

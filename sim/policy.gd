@@ -314,13 +314,15 @@ func _best_score(sk: Skirmish, i: int) -> float:
 	return best
 
 
-## Whether this machine's next spend comes before a reboot it owes (_owed), or is its reboot
-## piece's (the Whip Scorpion's Death Ray, up): its heat is vented with the rest, so it costs nothing.
+## Whether this machine's next spend comes before a reboot it owes (_owed), or is an entry whose own
+## rule reboots it as its use ends (the Whip Scorpion's Death Ray, up): its heat is vented with the
+## rest, so it costs nothing.
 func _vents_after(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 	if ms.rebooting:
 		return false
-	if ms.ray_from >= 0:
-		return true   # its reboot piece up (the Whip Scorpion's Death Ray): the reboot after the spend vents its heat
+	var shown := ms.face()
+	if shown != null and shown.reboots:
+		return true   # the rule as the piece prints it, and as a form of it prints its own (Effects.piece_form): the reboot after the spend vents its heat
 	if _owed.is_empty():
 		return false
 	var i := sk.mechs.find(ms)
@@ -459,7 +461,7 @@ func piece_worth(sk: Skirmish, i: int) -> float:
 		return -INF
 	var was := ms.face_index
 	ms.face_index = at
-	ms.ray_from = was   # read as up: its heat goes with the reboot after it (_vents_after)
+	ms.ray_from = was   # read as up, as REBOOT leaves it: the piece's own rule takes its heat with the reboot after it (_vents_after)
 	var best := -INF
 	for o in options_for(sk, i):
 		best = maxf(best, float(o["score"]))
