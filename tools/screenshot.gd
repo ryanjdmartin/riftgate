@@ -6,7 +6,8 @@ extends SceneTree
 ## Poses put the skirmish screen into a state before the capture: codex (a foe's entry), pair
 ## and pair_spread (a Gel's halves in its slot, and a Spread held over them; RIFTGATE_FOES=gel:2,goblin:3),
 ## mechcodex, hold (the second die's readout; RIFTGATE_HOLD_ENTRY=<place> picks the entry
-## showing), mechhold and foehold (the first machine's and the first foe's readout, as a tap opens it), confirm (the
+## showing), mechhold and foehold (the first machine's and the first foe's codex, as a hold opens it), mechtap and
+## foetap (their readouts, as a tap opens them; RIFTGATE_RHINO_TAP=mech|foe does the same in the rhino pose), confirm (the
 ## end-turn question), lock, rage (the Nemesis raging, its die all Knuckles of Fury), heat (Ablating and
 ## Scorched on the first machine), foeheat (heat's red-orange beside the enemy's violet on three foes' chips), repick (a foe whose machine falls before it acts, a second
 ## arrow dashed to the machine it will strike), columns (every foe aimed at the machine nearest its column, every arrow on).
@@ -121,6 +122,12 @@ func _apply_pose() -> void:
 			s._on_mech_held(0)
 		"foehold":
 			s._on_foe_held(s._foe_view_for(s.sk.front[0]))
+		"mechtap":
+			# The first machine's readout, a tap (its gauges with the round's change, its chips).
+			s._open_pop({"mech": 0})
+		"foetap":
+			# The first front foe's readout, a tap (its HP with the round's change, its chips, its intent).
+			s._open_pop({"foe": s.sk.front[0]})
 		"confirm":
 			s._on_end_turn()
 		"lock":
@@ -389,6 +396,12 @@ func _apply_pose() -> void:
 			Effects.lay_timer(held, Effects.STATUS["inverted_polarity"], Skirmish.invert_source(rms), 2)
 			held.target = rms
 			s._refresh()
+			# RIFTGATE_RHINO_TAP=mech opens the Rhino's readout, =foe the marked Sprite's.
+			match OS.get_environment("RIFTGATE_RHINO_TAP"):
+				"mech":
+					s._open_pop({"mech": 0})
+				"foe":
+					s._open_pop({"foe": marked})
 		"heat":
 			# A foe's fire on the first machine: Ablating ×2 and Scorched ×1 on its chip row, with
 			# Primed beside them, the one other flame a machine wears.

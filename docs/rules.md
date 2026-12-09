@@ -681,14 +681,21 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   while open, translucent over the arrows it draws, a machine's resting on its gauges. It
   shows its name;
   its gauges with their numbers (a machine's shield, hull and heat, and its magazine if it
-  has one; a foe's HP), a maximum something moved off its own coloured with its arrow; its
-  armour, and its cooling where it is granted any (a foe's armour and attack), as the codex's stats, the base with the change
-  beside it ("Armour 2 (+1▲)"); every chip on it by its name and count, a buff's and a debuff's
-  headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, a chip the
-  round's forecast moves saying what is coming on the same line ("Debuff, Brittle 2 (+1
-  incoming)", one the unit lacks "(incoming)", a rally "from" its ralliers), what it does
-  a tap on its term away, and the round's warning of a wreck; then a foe's intent
-  under its chip as the field draws it, a line a mark: its move's name,
+  has one; a foe's HP), a maximum something moved off its own coloured with its arrow, and what
+  the round's forecast leaves each at, pulsing on its bar as the field's gauge pulses and its
+  change bracketed after the numbers, green for the unit's gain and red for its loss with its
+  arrow ("Shield 6/6 (-4▼)"; heat's rise a loss), held where the field's gauge is held; its armour
+  where it stands above nothing: the total, and where the fight moves it off the codex's number,
+  coloured with its arrow and then that number and each of the fight's sources in a bracket, the
+  source's change in green or red and its mark after it, a tap on the mark its tip ("Armour 3 (1
+  +2 [Armoured])");
+  its cooling where it is granted any; no attack (a foe's moves say what it hits for); every
+  chip on it by its name and count, framed as the field frames it (a status's box, an Ability's
+  hexagon, a coming chip's dashed pulse, Death's solid tile) with no word before the name, the
+  colour and the frame saying what it is to its unit, a chip the round's forecast moves saying
+  what is coming on the same line ("Brittle 2 (+1 incoming)", one the unit lacks "(incoming)", a
+  rally "from" its ralliers), what it does a tap on its term away, and the round's warning of a
+  wreck; then a foe's intent, the plate under the foe its chip, a line a mark: its move's name,
   its blow as it will land read against its own, the machine it is aimed at by name with its
   move's word after it ("Skua, the hottest Frame"), when it
   lands, its riders and its rule, a line an effect (a plain blow has none past these); a move on
@@ -698,7 +705,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
-  ("20 (+18▲)"); its passive and the steps taken on it;
+  ("20 (+18▲)"), its armour only where it stands above nothing and a foe's no attack; its passive
+  and the steps taken on it;
   its active effects, what else it carries between fights (a module, a battle's reward, a
   status the battle keeps), each named with its source; then its die in one column, each
   component a row (its tile, its name, its type as its icon shows it, Weapon, Shield, Vent, or
@@ -1144,7 +1152,10 @@ On a machine:
   its Sprite knocks it off (on a Sprite the field holds, its own Cleanse alone). Its machine
   Swallowed, it stays on its Sprite. Its machine's Peacekeeper steps add its reboot's Suppress and
   its round end's hit and Exposed (Branches, above); on the screen each sparks across as the lock's
-  Suppress does.
+  Suppress does. Its chip says where the drone is, by its passive's name: docked, its machine wears
+  it as an Ability ("Askari Enforcement Drone: Docked."); out, its Sprite wears it, a debuff's chip
+  as the mark a Cleanse knocks off ("Askari Enforcement Drone: Deployed."), and its machine none. The
+  passive itself wears no chip: a chassis's passive is its codex's.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as

@@ -168,8 +168,8 @@ static var PREY_DEBUG := OS.get_environment("RIFTGATE_PREY_DEBUG") == "1"
 ## RIFTGATE_PREVIEW_DEBUG=1: every foe showing a blow wears the pulsing preview chip of a rally on
 ## its way (+1 where none is coming, its number unchanged), to judge the pulse running.
 static var PREVIEW_DEBUG := OS.get_environment("RIFTGATE_PREVIEW_DEBUG") == "1"
-## RIFTGATE_ABILITY_DEBUG=1: every foe and machine wears an ability's chip (its glyph on a solid
-## tile, 8 November), to judge the look on the phone beside the buffs and debuffs.
+## RIFTGATE_ABILITY_DEBUG=1: every foe and machine wears an ability's chip (its glyph in an edged
+## hexagon), to judge the look on the phone beside the buffs and debuffs.
 static var ABILITY_DEBUG := OS.get_environment("RIFTGATE_ABILITY_DEBUG") == "1"
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
@@ -1966,8 +1966,9 @@ static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list
 
 ## A foe's abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should
 ## have an unpurgable passive chip that points out what's going on ... It's not a Buff, it's not
-## a Debuff, it's labelled as an Ability"), each its glyph in an edged hexagon, its readout naming it
-## an Ability and saying what goes on, since the chip is the rule it plays by: the Nob's rage, a
+## a Debuff, it's labelled as an Ability"), each its glyph in an edged hexagon, the readout drawing
+## the same (Ryan, 9 December: no prefix, "the colours say that") and saying what goes on, since
+## the chip is the rule it plays by: the Nob's rage, a
 ## core's guard while its parts stand, a split, a last act and a golden rage while it lasts. No
 ## Purge reaches any of them.
 func _foe_abilities(foe: Foe) -> Array:
@@ -1990,7 +1991,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		# number the piece he holds and nothing while he holds none. No Purge reaches it.
 		var taken := Effects.stacks_of(foe, "appropriated")
 		var word := str(Effects.status_name("appropriated"))
-		rows.append([_foe_glyph("appropriated"), str(taken) if taken > 0 else "", Templates.say("ability.named", {"name": Templates.say("term.count", {"term": word, "n": taken}) if taken > 0 else word}),
+		rows.append([_foe_glyph("appropriated"), str(taken) if taken > 0 else "", Templates.say("term.count", {"term": word, "n": taken}) if taken > 0 else word,
 			_foe_chip_colour("appropriated"), "ability"])
 	for what in Foe.IMMUNITIES:
 		# An immunity (17 November): what of the team's never lands on it, always or while the
@@ -2030,7 +2031,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		var rounds_left := sk.golden_rounds_left(foe)
 		rows.append(["overcharge", str(rounds_left), Templates.say("ability.golden", {"n": rounds_left, "left": Skirmish.golden_left(foe)}), _foe_chip_colour("golden"), "ability"])
 	if ABILITY_DEBUG and rows.is_empty():
-		rows.append(["overcharge", "", "Ability, Enrage (RIFTGATE_ABILITY_DEBUG)", _foe_chip_colour("enraged"), "ability"])
+		rows.append(["overcharge", "", "Enrage (RIFTGATE_ABILITY_DEBUG)", _foe_chip_colour("enraged"), "ability"])
 	return rows
 
 
@@ -2159,10 +2160,14 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
 		# magnet's chip.
 		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.status_name("inverted_polarity")), inverted], _foe_chip_colour("inverted_polarity")))
-	if sk.drone_owner(foe) != null:
-		# The Enforcer (the White Rhino's Drone, 27 November): its drone is on this Sprite, the one the
-		# Polarity Inversion Field Suppresses.
-		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.status_name("rhino_drone")), _foe_chip_colour("rhino_drone")))
+	var enforcer := sk.drone_owner(foe)
+	if enforcer != null:
+		# The drone out on this Sprite (the White Rhino's Enforcer, 27 November), the one the Polarity
+		# Inversion Field Suppresses (Ryan, 9 December: "When on an enemy, it should say the same thing
+		# but 'deployed'"): the mark a Cleanse knocks off, so a debuff's chip, as its status is.
+		var rule := Effects.drone_rule(enforcer.unit)
+		var named := rule.name if rule != null else str(Effects.status_name("rhino_drone"))
+		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", Templates.say("chip.drone_deployed", {"name": named}), _foe_chip_colour("rhino_drone")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
@@ -2262,21 +2267,14 @@ static func stack_named(name: String, id: String, n: int) -> String:
 
 
 ## A status's row, as the chips and the hold read it: [glyph, chip text, readout text, colour, kind,
-## what it is to its unit, the status it stands for]. The readout says what it is ahead of its name
-## (Ryan, 9 November: "Buffs and debuffs ... need to be clearly labeled as such, so that it's clear
-## what gets purged"), "Buff, Empowered +2" or "Debuff, Ablating 2" as an ability's says "Ability,
-## ...", and the chip wears its mark by the same word (UnitView.draw_chip); one that is neither keeps
-## its words and wears none (Effects.status_kind). The status (chip_key) is what the round preview's
-## grants are joined by (join_coming).
+## what it is to its unit, the status it stands for]. The readout says its name alone, the chip its
+## role by its colour and frame, in the readout as on the field (Ryan, 9 December: "We don't need the
+## buff/debuff/ability prefixes on unit taps, the colours say that"): what it is to its unit (a buff,
+## a debuff, Effects.status_kind) is the colour it wears (UnitView.chip_role); one that is neither
+## wears its own. The status (chip_key) is what the round preview's grants are joined by (join_coming).
 static func status_row(status_id: String, glyph: String, chip_text: String, text: String, colour: Color, kind: String = "status") -> Array:
 	var what := Effects.status_kind(status_id)
-	var said := text
-	match what:
-		"buff":
-			said = Templates.say("chip.buff", {"name": text})
-		"debuff":
-			said = Templates.say("chip.debuff", {"name": text})
-	return [glyph, chip_text, said, colour, kind, what if what == "buff" or what == "debuff" else "", chip_key(status_id)]
+	return [glyph, chip_text, text, colour, kind, what if what == "buff" or what == "debuff" else "", chip_key(status_id)]
 
 
 ## The status a chip stands for, as the round preview's grants are joined to it: a corrupted entry's
@@ -2538,6 +2536,12 @@ static func _store_bar(ms: Skirmish.MechState, id: String) -> bool:
 static func _chipless(ms: Skirmish.MechState, id: String, source: String, scope: int) -> bool:
 	if scope < Effects.SKIRMISH and not Effects.is_status(id):
 		return true
+	# A chassis's passive is its codex's whatever its id names: the White Rhino's Askari Enforcement
+	# Drone is the passive "rhino_drone" beside the status its drone lays, and so wore the Enforcer's
+	# debuff chip at home (Ryan, 9 December: "The drone on the rhino shouldn't be a debuff when it's
+	# docked"); its own chip says where the drone is (_mech_status_rows).
+	if source == "chassis" and scope == Effects.LOADOUT:
+		return true
 	return source == "cooldown" or id == "muster" or id == "offhand" or _store_bar(ms, id)
 
 
@@ -2596,7 +2600,7 @@ func _mech_status_rows(i: int) -> Array:
 		total[id] = int(total[id]) + int(d[4])
 	# An ability (Ryan, 8 November: "It's not a Buff, it's not a Debuff, it's labelled as an
 	# Ability, so it doesn't get purged"): the machine's own mechanic, the Polar Bear's seal,
-	# in an edged hexagon and named so in its readout, ahead of the buffs.
+	# in an edged hexagon on the field and in its readout alike, ahead of the buffs.
 	var abilities: Array = []
 	for id in order:
 		var d: Array = first[id]
@@ -2610,7 +2614,7 @@ func _mech_status_rows(i: int) -> Array:
 		var count := stack_count(id, stacks)
 		var named := stack_named(str(d[0]), id, stacks)
 		if Effects.is_ability(id):
-			abilities.append([glyph, count, Templates.say("ability.named", {"name": named}), colour, "ability"])
+			abilities.append([glyph, count, named, colour, "ability"])
 		elif id == "phasing":
 			# Phased on its way (15 November: granted as the round ends): a status to come, so a
 			# preview chip, as a rally's Empowered is on a foe. The wait is its own term, its tip
@@ -2624,9 +2628,15 @@ func _mech_status_rows(i: int) -> Array:
 	# Juggernaut (the Wild Boar's, Ryan, 3 December: "While the Boar has Barrier or Armoured, it has
 	# Juggernaut"), held while either stands and never laid, so read live (Effects.juggernaut).
 	if Effects.juggernaut(ms.unit):
-		abilities.append([status_glyph("juggernaut"), "", Templates.say("ability.named", {"name": str(Effects.status_name("juggernaut"))}), _chip_colour("juggernaut"), "ability"])
+		abilities.append([status_glyph("juggernaut"), "", str(Effects.status_name("juggernaut")), _chip_colour("juggernaut"), "ability"])
+	# The drone at home (the White Rhino's Askari Enforcement Drone; Ryan, 9 December: "It should be
+	# ability coloured, and say 'Askari Enforcement Drone: Docked.'"): the machine's own mechanic while
+	# its drone is on no Sprite; deployed, its chip is on the Sprite it marks (_foe_status_rows).
+	var drone := Effects.drone_rule(ms.unit)
+	if drone != null and sk.drone_of(ms) == null:
+		abilities.append([status_glyph("rhino_drone"), "", Templates.say("chip.drone_docked", {"name": drone.name}), _chip_colour("rhino_drone"), "ability"])
 	if ABILITY_DEBUG and abilities.is_empty():
-		abilities.append([status_glyph("sealed"), "", "Ability, Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
+		abilities.append([status_glyph("sealed"), "", "Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
 	# The reboot's three states (Ryan, 13 November: heat past the maximum
 	# "in an uncleanseable debuff on the unit, a stack for every point of heat", a broken shield
 	# "another uncleanseable debuff"), no status of the engine's table: the gauges are what they
@@ -2641,7 +2651,7 @@ func _mech_status_rows(i: int) -> Array:
 	var stacks := ms.overheat_stacks()
 	var ends := maxi(stacks, int(fc.get("overheat", 0)))
 	if ends > 0:
-		var overheated := ["heat", stack_count("overheated", ends), Templates.say("chip.debuff", {"name": stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", ends)}), Palette.HEAT, "status", "debuff"]
+		var overheated := ["heat", stack_count("overheated", ends), stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", ends), Palette.HEAT, "status", "debuff"]
 		rows.append(overheated if ends == stacks else _incoming_row(overheated, ends - stacks if stacks > 0 else 0, ""))
 	if ms.rebooting:
 		rows.append(["shield_vent", "", Templates.say("chip.rebooting"), Palette.HUD])
@@ -3097,7 +3107,7 @@ func _gui_input(event: InputEvent) -> void:
 ## similar format as the hold press on the die, showing resource bars with numbers and
 ## modification up/downs if they exist, a list of all chips on the unit"): its name; its
 ## gauges with their numbers, a maximum anything moved off the chassis's coloured with its
-## arrow; its armour, and its cooling where it is granted any, as the codex's stats, the base with the change beside it
+## arrow, the round's change after them; its armour, and its cooling where it is granted any, as the codex's stats, the base with the change beside it
 ## ("Armour 2 (+1▲)"); then every chip on it and the round's warnings, each by its name and count,
 ## its term opening what it does on a tap (Ryan, 2 November).
 func _mech_hold_lines(i: int) -> Array:
@@ -3107,26 +3117,38 @@ func _mech_hold_lines(i: int) -> Array:
 	if not ms.alive():
 		out.append({"style": "state", "text": "Wrecked: out for the rest of the battle", "parts": [], "place": ""})
 		return out
-	out.append(EntryReadout.bar_line("Shield", u.shield, u.shield_max, int(u.base["shield"]), Palette.SHIELD))
-	out.append(EntryReadout.bar_line("Hull", u.hull, u.hull_max, int(u.base["hull"]), Palette.HULL))
-	out.append(EntryReadout.bar_line("Heat", ms.heat, ms.heat_max, int(u.base["heat"]), Palette.HEAT))
+	# Each gauge with what the round leaves it at, as the field's gauge pulses it (Ryan, 9 December: "On
+	# unit tap, incoming health/shield/heat changes should appear in the popup"); held where the field
+	# holds it, a last act still to land.
+	var fc: Dictionary = _forecast_for(i) if sk.state == Skirmish.State.ASSIGN else {}
+	var shield := u.shield
+	var hull := u.hull
+	if _shown_gauges.has(i):
+		shield = int(_shown_gauges[i][0])
+		hull = int(_shown_gauges[i][1])
+		fc = {}
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Shield", shield, u.shield_max, int(u.base["shield"]), Palette.SHIELD), int(fc.get("shield_after", shield))))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Hull", hull, u.hull_max, int(u.base["hull"]), Palette.HULL), int(fc.get("hull_after", hull))))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Heat", ms.heat, ms.heat_max, int(u.base["heat"]), Palette.HEAT), int(fc.get("heat_after", ms.heat)), true))
 	if ms.ammo_max > 0:
 		out.append(EntryReadout.bar_line("Ammo", ms.ammo, ms.ammo_max, ms.ammo_max, Palette.SELECT))
-	var stats: Array = _stat("Armour", int(u.base["armour"]), u.armour)
+	var stats: Array = [_armour_parts(Effects.stat(u, "armour", Effects.BATTLE), u.armour, Effects.stat_sources(u, "armour", Effects.BATTLE))]
 	var cools := Skirmish.cooling_of(ms)
 	if cools > 0:
-		stats = stats + [EntryReadout.word("·")] + _stat("Cooling", 0, cools)   # granted alone: a chassis has none of its own (the reboot)
-	out.append(EntryReadout.parts_line("effect", stats))
+		stats.append(_stat("Cooling", 0, cools))   # granted alone: a chassis has none of its own (the reboot)
+	var line := _stats_line(stats)
+	if not line.is_empty():
+		out.append(line)
 	for r in _mech_rows(i):
-		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2])))
+		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2]), UnitView.row_frame(r)))
 	return out
 
 
-## A foe's hold, the same way: its name, its HP, its armour and its attack against its own, the
-## colour the foe's (Ryan, 26 October: "Positive and negative are always relative to the unit,
-## not the player": a foe hitting harder is green and up), every chip on it, then its intent as
-## the die's hold lists an entry (Ryan: "for enemies their current intent in the same format as
-## the die hold press for a component"), the machine it is aimed at named.
+## A foe's hold, the same way: its name, its HP with the round's change to it, its armour against its
+## own, the colour the foe's (Ryan, 26 October: "Positive and negative are always relative to the
+## unit, not the player"), every chip on it, then its intent as the die's hold lists an entry (Ryan:
+## "for enemies their current intent in the same format as the die hold press for a component"), the
+## machine it is aimed at named.
 func _foe_hold_lines(foe: Foe) -> Array:
 	var db := ContentDB.load_default()
 	var own: Dictionary = db.foes.get(foe.content_id, {})
@@ -3134,13 +3156,21 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	if not foe.alive():
 		out.append({"style": "state", "text": "Destroyed: cleared at the end of the round", "parts": [], "place": ""})
 		return out
-	out.append(EntryReadout.bar_line("HP", foe.hp, foe.hp_max, int(own.get("hp", foe.hp_max)), Palette.HULL))
-	var stats: Array = _stat("Armour", foe.armour, foe.armour_total()) + [EntryReadout.word("·")] + _stat("Attack", foe.attack, foe.attack + Effects.foe_attack_bonus(foe))
+	# Its HP with what the round leaves it at, as its gauge pulses it; held where a spend's blows are
+	# still landing (_shown_hp).
+	var hp := int(_shown_hp.get(foe, foe.hp))
+	var hp_after := hp if _shown_hp.has(foe) else int(_round.get("foes", {}).get(foe, {}).get("hp", foe.hp))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("HP", hp, foe.hp_max, int(own.get("hp", foe.hp_max)), Palette.HULL), hp_after))
+	# Its armour; no attack stat (Ryan, 9 December: "the sprite attack stat is useless and should be
+	# removed from displays everywhere"): its moves' numbers say what it hits for.
+	var stats: Array = [_armour_parts(foe.armour, foe.armour_total(), Effects.stat_sources(foe, "armour"))]
 	if foe.is_massive():
-		stats.append_array([EntryReadout.word("·"), EntryReadout.word("Massive: fills the column")])
-	out.append(EntryReadout.parts_line("effect", stats))
+		stats.append([EntryReadout.word("Massive: fills the column")])
+	var line := _stats_line(stats)
+	if not line.is_empty():
+		out.append(line)
 	for r in _foe_rows(foe):
-		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2])))
+		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2]), UnitView.row_frame(r)))
 	# A suppressed foe's intent clears here too (Ryan, 14 October): its Suppressed chip says what
 	# it does this round, as the chip does under its sprite; one a cleanse frees first shows it.
 	if foe.stays_stunned() or foe.action.is_empty():
@@ -3155,12 +3185,8 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	var move := EntryReadout.move_lines(foe, foe.action, db, true, target)
 	move[0]["style"] = "name"
 	move[0]["tags"] = ""
-	# Its intent chip heads the move, as it stands under the foe, riders and all (Ryan, 2 November,
-	# of the Cinder Tortoise's Withdraw: "a chip I don't recognize ... and more importantly it doesn't
-	# show in the popup").
-	var chip := _intent_chip(foe)
-	if not chip.is_empty():
-		EntryReadout.marked(move[0], [EntryReadout.chip_mark(chip)])
+	# The move's lines alone, no copy of its intent chip at their head (Ryan, 9 December: "the intent
+	# preview in the popup can be removed"): the plate under the foe is the chip.
 	out.append_array(move)
 	return out
 
@@ -3194,6 +3220,36 @@ func _intent_read(foe: Foe) -> Array:
 ## bracket beside it, coloured for the unit with its arrow (ContentDB.stat_parts).
 static func _stat(label: String, base: int, now: int) -> Array:
 	return [EntryReadout.word(label)] + ContentDB.stat_parts(base, now)
+
+
+## A unit's armour in its hold (Ryan, 9 December: "Armour on any unit popup or codex only needs to
+## show if it's greater than zero. If the unit has an Armoured buff, then the line should show on the
+## tap (not codex) with the total number, with the same kind of readout"): nothing at none; else the
+## total, and where anything moves it off the unit's own `base`, coloured with its arrow and the
+## base and each source after it in a bracket, a status by its mark in its term's colour, a tap on the
+## mark its tip (EntryReadout.chain_parts): "Armour 3 (1 +2 [Armoured])".
+static func _armour_parts(base: int, total: int, sources: Array) -> Array:
+	if total <= 0:
+		return []
+	var marked: Array = []
+	for src in sources:
+		var id := str(src["id"])
+		var term := Terms.of_status(id)
+		var said := str(Effects.status_name(id)) if Effects.is_status(id) else str(src.get("name", ""))
+		marked.append({"add": int(src["add"]), "mult": float(src["mult"]), "glyph": Terms.glyph(term) if not term.is_empty() else "", "ink": Terms.status_colour(id), "term": term, "name": said})
+	return EntryReadout.chain_parts("Armour", total, base, marked)
+
+
+## A hold's stats on one line, each group of parts apart by a dot; none, no line.
+static func _stats_line(groups: Array) -> Dictionary:
+	var parts: Array = []
+	for g in groups:
+		if (g as Array).is_empty():
+			continue
+		if not parts.is_empty():
+			parts.append(EntryReadout.word("·"))
+		parts.append_array(g)
+	return {} if parts.is_empty() else EntryReadout.parts_line("effect", parts)
 
 
 ## A unit hold's first line: its name, as the die's hold heads an entry.

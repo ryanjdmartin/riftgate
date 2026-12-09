@@ -534,7 +534,7 @@ func _a_chassis(db: ContentDB) -> String:
 ## The screen under the trial (a debug build's): a REBOOT control on the dice's row, a drop's
 ## target and no button, live while any machine may reboot; a die dropped there gives its
 ## machine's turn (the gesture is the live test's, below); the three states as chips, the two
-## debuffs said so; the hold's cooling reading what the rule leaves of it; UNDO taking it back.
+## debuffs in a debuff's colour; the hold's cooling reading what the rule leaves of it; UNDO taking it back.
 func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_states() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(1)
@@ -558,7 +558,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	var chips: Array[String] = []
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Debuff, Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
+	assert_true(chips.has("Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
 	var heat := s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "heat")
 	assert_eq(heat.size(), 1, "one chip says it, the burn it will take its count (test_overheated_is_one_chip_with_the_burn_it_forecasts): %s" % str(heat))
 	assert_true(s._do_reboot(0), "its die dropped on REBOOT, the machine reboots")
@@ -614,7 +614,7 @@ func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
 	var heat: Array = heat_rows.call()
 	assert_eq(heat.size(), 1, "one chip says the overheat: %s" % str(heat))
 	assert_eq(str(heat[0][4]), "status", "worn plain, the round leaving it as it stands")
-	assert_eq(str(heat[0][2]), Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 1)}), "a debuff, its name")
+	assert_eq(str(heat[0][2]), SkirmishScreen.stack_named(named, "overheated", 1), "a debuff, its name")
 	assert_true(heat[0].size() > 5 and str(heat[0][5]) == "debuff" and UnitView.chip_role(["heat", "", Palette.HEAT, "status", [], "debuff"]) == "heat", "heat's chip by what it is for, in every look")
 	s._drag_from = 0
 	s._drag_over = dummy
@@ -623,7 +623,7 @@ func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
 	assert_eq(heat.size(), 1, "still one chip with a die in hand that heats it past: %s" % str(heat))
 	assert_eq(str(heat[0][4]), "preview", "the raised count coming, pulsing")
 	assert_eq(str(heat[0][1]), "3", "at the count the turn ends on, the hull it burns")
-	var landed := Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 3)})
+	var landed := SkirmishScreen.stack_named(named, "overheated", 3)
 	assert_eq(str(heat[0][2]), Templates.say("chip.incoming_more", {"status": landed, "n": 2}), "its readout the landed count with what is coming")
 	ms.heat = ms.heat_max - 1
 	m.die = Die.single(Face.attack(1, L, [], 3))
@@ -634,7 +634,7 @@ func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
 	assert_eq(heat.size(), 1, "a machine not yet past its maximum: %s" % str(heat))
 	assert_eq(str(heat[0][4]), "preview", "shows the whole of it coming")
 	assert_eq(str(heat[0][1]), "2", "the count the turn ends on")
-	assert_eq(str(heat[0][2]), Templates.say("chip.incoming", {"status": Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 2)})}), "as a status it lacks comes")
+	assert_eq(str(heat[0][2]), Templates.say("chip.incoming", {"status": SkirmishScreen.stack_named(named, "overheated", 2)}), "as a status it lacks comes")
 	s._drag_from = -1
 	s._drag_over = null
 	s._refresh()
@@ -944,7 +944,7 @@ func test_a_cooldown_is_no_chip_and_a_jam_is_a_debuff() -> void:
 	var rows := s._mech_rows(0)
 	assert_false(rows.any(func(r: Array) -> bool: return str(r[2]).contains("Cooldown")), "no chip for the cooldown")
 	var jam := rows.filter(func(r: Array) -> bool: return str(r[2]).contains("Jammed"))
-	assert_true(jam.size() == 1 and str(jam[0][2]).begins_with("Debuff"), "the jam a debuff")
+	assert_true(jam.size() == 1 and str(jam[0][5]) == "debuff", "the jam a debuff")
 	assert_false(rows.any(func(r: Array) -> bool: return str(r[2]) == "Die locked"), "and no chip for a lock")
 	s.free()
 

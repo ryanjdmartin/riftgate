@@ -954,6 +954,16 @@ static func moves_drone(u, face: Face, target) -> bool:
 	return any_of(u, "on_attack", "move_drone", face, target)
 
 
+## The rule that carries a machine's drone (move_drone: the White Rhino's Askari Enforcement Drone), or
+## null: its name is what the drone's chips say (docked on its machine, deployed on its Sprite).
+static func drone_rule(u) -> Modifier:
+	for m in live(u):
+		for eff in m.effects:
+			if str(eff.get("effect", "")) == "move_drone":
+				return m
+	return null
+
+
 ## The armour one stack of Armoured adds (its add_stat): one, since 18 October.
 static func braced_armour() -> int:
 	for eff in STATUS["braced"]["effects"]:
@@ -1885,6 +1895,34 @@ static func stat(u, name: String, upto: int = ROUNDS) -> int:
 			"multiply_stat":
 				mult *= pow(float(eff.get("value", 1)), n)
 	return maxi(0, int(roundf((base + add) * mult)))
+
+
+## What moves a stat off its base, source by source, in the order `stat` reads them: each {"id": the
+## source's (a status's id, for its mark), "name", "add": what it adds, "mult": what it multiplies by},
+## a status's grants together (two Armoured grants one source). Every live source past `after`'s
+## scope (the loadout's and the battle's are the codex's number, so a readout's chain reads from
+## stat(u, name, BATTLE) and lists the fight's alone; Ryan, 9 December: "{net total} ({base} +
+## {modifiers with icons...})"; "If the unit has an Armoured buff, then the line should show on the
+## tap (not codex) with the total number"). -1 lists every source.
+static func stat_sources(u, name: String, after: int = -1) -> Array:
+	var out: Array = []
+	var at := {}
+	for pair in _taking_part(u, "static", null):
+		var eff: Dictionary = pair[0]
+		if str(eff.get("stat", "")) != name or pair[1].scope <= after:
+			continue
+		var m: Modifier = pair[1]
+		var n: int = weight(m)
+		if not at.has(m.id):
+			at[m.id] = out.size()
+			out.append({"id": m.id, "name": m.name, "add": 0, "mult": 1.0})
+		var row: Dictionary = out[at[m.id]]
+		match str(eff.get("effect", "")):
+			"add_stat":
+				row["add"] = int(row["add"]) + int(roundf(float(eff.get("value", 0)) * n))
+			"multiply_stat":
+				row["mult"] = float(row["mult"]) * pow(float(eff.get("value", 1)), n)
+	return out.filter(func(r: Dictionary) -> bool: return int(r["add"]) != 0 or float(r["mult"]) != 1.0)
 
 
 ## How many times over an entry spent at a foe hits (split_strikes, on_attack; the Skua's

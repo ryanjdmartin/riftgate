@@ -476,7 +476,7 @@ func test_a_fall_shows_on_its_foe_and_leaves_reroll_alone() -> void:
 	var rows: Array = s._foe_rows(root).filter(func(row) -> bool: return row.size() >= 5 and str(row[4]) == "ability")
 	assert_eq(rows.size(), 1, "its fall is its ability")
 	if rows.size() == 1:
-		assert_eq([str(rows[0][0]), str(rows[0][1]), str(rows[0][2])], ["last_gasp", "", "Ability, Last Gasp: Last Scream"], "Last Gasp's mark, no number, and the fall's name")
+		assert_eq([str(rows[0][0]), str(rows[0][1]), str(rows[0][2])], ["last_gasp", "", "Last Gasp: Last Scream"], "Last Gasp's mark, no number, and the fall's name")
 	root.hp = 0
 	sk._last_act(root)
 	assert_eq(int(sk.last_acts.back()["cursed"]), -1, "no machine made the kill, so the curse lands on nobody")
@@ -855,15 +855,17 @@ func test_a_units_hold_reads_its_gauges_its_chips_and_a_foes_intent() -> void:
 	assert_true(s._details_entry.text().contains("Armour %d" % m.armour), "its armour as a stat, nothing moved: %s" % s._details_entry.text())
 	assert_false(s._details_entry.text().contains("Cooling"), "and no cooling, a chassis having none of its own")
 	assert_false(s._details_entry.text().contains("breaks the shield"), "no shield-break warning: the gauges preview the blows")
-	assert_true(chips.any(func(c: String) -> bool: return c.begins_with("Buff, Empowered")), "every chip listed with what it does, a buff's said so: %s" % str(chips))
-	# A foe: its HP, its attack a rally raised (the foe's gain: up and green), its intent.
+	assert_true(chips.any(func(c: String) -> bool: return c.begins_with("Empowered")), "every chip listed by its name, no word before it (Ryan, 9 December): %s" % str(chips))
+	# A foe: its HP, its armour and no attack stat, its intent, its blow a rally raised (the foe's gain: up and green).
 	Effects.stack(foe, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 2, Effects.DECAY_HALF)
 	s._refresh()
 	s._open_pop(s._pop_for(s._foe_view_for(foe)))
 	var said := s._details_entry.text()
 	assert_true(said.begins_with(foe.display_name.to_upper()), "its name first: %s" % said)
 	assert_true(said.contains("HP %d/%d" % [foe.hp, foe.hp_max]), "its HP with its numbers")
-	assert_true(said.contains("Attack %d (+2▲)" % foe.attack), "its attack as a stat, the change the rally made beside it: %s" % said)
+	for l in s._details_entry.lines:
+		if str(l["text"]).begins_with("Armour"):
+			assert_false(str(l["text"]).contains("Attack"), "no attack stat beside its armour (Ryan, 9 December: \"the sprite attack stat is useless\"): %s" % str(l["text"]))
 	var flines: Array = s._details_entry.lines
 	var at := -1
 	for k in range(flines.size()):
@@ -1809,7 +1811,7 @@ func test_a_status_kept_for_the_battle_is_a_chip_with_its_count() -> void:
 	assert_eq(_chips_for(s, 0, "overcharged"), ["3"] as Array[String], "a buff's for the round joins it in one chip")
 	var held := 0
 	for l in s._mech_hold_lines(0):
-		if str(l["style"]) == "chip" and str(l["text"]).begins_with("Buff, Empowered"):
+		if str(l["style"]) == "chip" and str(l["text"]).begins_with("Empowered"):
 			held += 1
 	assert_eq(held, 1, "the hold lists it once")
 	var named := 0
@@ -1860,7 +1862,7 @@ func test_a_braced_foe_wears_one_braced_chip() -> void:
 	assert_eq(chips.size(), 1, "one chip for its brace and the Protect on top")
 	if chips.size() == 1:
 		assert_eq(str(chips[0][1]), "+15", "the armour both add")
-		assert_eq(str(chips[0][2]), "Buff, Armoured +15", "named Armoured, as a machine's is, with what the chip counts (its meaning a tap on the term), labelled a buff")
+		assert_eq(str(chips[0][2]), "Armoured +15", "named Armoured, as a machine's is, with what the chip counts (its meaning a tap on the term), its role its colour")
 		assert_eq(str(chips[0][5]), "buff", "and its chip wears a buff's mark")
 	s.free()
 
@@ -2079,15 +2081,15 @@ func test_an_ability_wears_its_own_chip_and_no_purge_takes_it() -> void:
 	var mine: Array = ability.call(s._mech_rows(0))
 	assert_eq(mine.size(), 1, "the seal, the machine's form, is an ability")
 	if mine.size() == 1:
-		assert_true(str(mine[0][2]).begins_with("Ability, Sealed"), "its hold line names it an Ability")
+		assert_true(str(mine[0][2]).begins_with("Sealed"), "its hold line names it, the hexagon its role")
 	assert_true(s._mech_views[0].statuses.any(func(st) -> bool: return st.size() >= 4 and str(st[3]) == "ability"), "and the machine's view draws it on its tile")
 	assert_eq(ability.call(s._foe_rows(nob)).size(), 1, "the Nob's rage is its ability")
 	assert_true(str(ability.call(s._foe_rows(nob))[0][2]).contains("Gain 1 Enraged"), "which says what goes on, Enraged's growth on what grants it (27 November)")
-	assert_true(s._foe_rows(nob).any(func(row) -> bool: return str(row[2]) == "Buff, Enraged +2" and (row.size() < 5 or str(row[4]) != "ability")), "and what it has gathered is a buff's chip beside it")
+	assert_true(s._foe_rows(nob).any(func(row) -> bool: return str(row[2]) == "Enraged +2" and (row.size() < 5 or str(row[4]) != "ability")), "and what it has gathered is a buff's chip beside it")
 	assert_true(str(ability.call(s._foe_rows(gel))[0][2]) == Templates.say("ability.splits"), "a Gel's split is its ability")
 	assert_true(str(ability.call(s._foe_rows(beast))[0][2]).contains("Last Gasp: Meteor"), "a last act is the Gargantuan King's")
-	assert_true(str(ability.call(s._foe_rows(lord))[0][2]).begins_with("Ability, Drain"), "a drain is its foe's own, named on its chip")
-	assert_true(str(ability.call(s._foe_rows(wary))[0][2]).begins_with("Ability, Timid"), "a foe that strikes only when buffed says so on its chip")
+	assert_true(str(ability.call(s._foe_rows(lord))[0][2]).begins_with("Drain"), "a drain is its foe's own, named on its chip")
+	assert_true(str(ability.call(s._foe_rows(wary))[0][2]).begins_with("Timid"), "a foe that strikes only when buffed says so on its chip")
 	Effects.purge(m, 9)
 	Effects.purge(nob, 9)
 	assert_true(Effects.is_sealed(m), "a Purge leaves the seal")
@@ -2127,12 +2129,12 @@ func test_a_foes_four_buffs_wear_their_own_chips() -> void:
 	# don't need the chips descriptions spelled out now that we can tap keywords").
 	if by.has("primed"):
 		assert_eq(str(by["primed"][1]), "2", "Primed counts its stacks, a plain number (rule 17)")
-		assert_eq(str(by["primed"][2]), "Buff, Primed 2", "and the readout names it with them, a buff (rule 16: \"Name N\")")
+		assert_eq(str(by["primed"][2]), "Primed 2", "and the readout names it with them (rule 16: \"Name N\")")
 	if by.has("regenerating"):
 		assert_eq(str(by["regenerating"][1]), "4", "Regenerating counts its stacks")
-		assert_eq(str(by["regenerating"][2]), "Buff, Regenerating 4", "and the readout names it with them, its tip what they do")
+		assert_eq(str(by["regenerating"][2]), "Regenerating 4", "and the readout names it with them, its tip what they do")
 	if by.has("barrier"):
-		assert_eq(str(by["barrier"][2]), "Buff, Barrier", "a foe's Barrier by its name alone, a buff, its meaning the term's")
+		assert_eq(str(by["barrier"][2]), "Barrier", "a foe's Barrier by its name alone, its meaning the term's")
 	assert_eq(SkirmishScreen.status_glyph("primed"), "primed", "the same chip on a machine")
 	s.free()
 
@@ -2548,11 +2550,11 @@ func test_the_predator_sense_marks_the_foes_looking_away_while_the_die_is_read_o
 	var held: Array = s._foe_rows(foe).filter(func(r) -> bool: return r[0] == "taken")
 	assert_eq(held.size(), 1, "one chip for the rule it plays by")
 	assert_eq([str(held[0][1]), str(held[0][4])], ["", "ability"], "an Ability, and no number while it holds nothing")
-	assert_eq(str(held[0][2]), "Ability, %s" % str(Effects.status_name("appropriated")), "its readout names it, its tip the rule")
+	assert_eq(str(held[0][2]), "%s" % str(Effects.status_name("appropriated")), "its readout names it, its tip the rule")
 	Effects.stack(foe, Effects.STATUS["appropriated"], Effects.SKIRMISH, "test", 6, Effects.DECAY_NONE)
 	held = s._foe_rows(foe).filter(func(r) -> bool: return r[0] == "taken")
 	assert_eq(str(held[0][1]), "6", "holding a piece, the chip is its number")
-	assert_eq(str(held[0][2]), "Ability, %s 6" % str(Effects.status_name("appropriated")), "and the readout says it")
+	assert_eq(str(held[0][2]), "%s 6" % str(Effects.status_name("appropriated")), "and the readout says it")
 	s.free()
 
 
@@ -2795,7 +2797,7 @@ func test_a_mined_foe_wears_its_mine_chip_with_the_damage_and_the_riders_in_its_
 	for row in s._foe_rows(foe):
 		if str(row[0]) == "mine":
 			said = str(row[2])
-	assert_true(said.contains("Debuff, Mine 2: Ablate 2"), "its readout names the riders: %s" % said)
+	assert_true(said.contains("Mine 2: Ablate 2"), "its readout names the riders: %s" % said)
 	s.free()
 
 
@@ -3067,24 +3069,21 @@ func test_a_foes_intent_chip_carries_its_riders() -> void:
 		assert_eq([str(riders[1][0]), str(riders[1][1])], [Terms.glyph("scorch"), "2"], "the scorch with its stacks")
 	var plain := UnitView.chip_width(Hud.mono(), ["sword", "4", Palette.ENEMY, "intent", []])
 	assert_true(UnitView.chip_width(Hud.mono(), ["sword", "4", Palette.ENEMY, "intent", riders]) > plain + 30.0, "the chip grows to hold them")
-	# Its readout heads the move with that chip (Ryan, of the Cinder Tortoise's Withdraw: "a chip I
-	# don't recognize ... and more importantly it doesn't show in the popup").
+	# Its readout names the move with no copy of the chip at its head (Ryan, 9 December: "the intent
+	# preview in the popup can be removed"): the plate under the foe is the chip.
 	s._on_foe_tapped(v, 0, 0)
 	var head := {}
 	for l in s._details_entry.lines:
 		if str(l.get("style", "")) == "name":
 			head = l
-	var marks: Array = head.get("marks", [])
-	assert_eq(marks.size(), 1, "the move's name wears its chip")
-	if marks.size() == 1:
-		assert_eq(marks[0]["chip"], s._intent_chip(foe), "the field's own chip, riders and all")
-		assert_eq(str(marks[0]["chip"][0]), "sword", "a blow's sword")
+	assert_false(head.is_empty(), "the move's name heads its lines")
+	assert_true((head.get("marks", []) as Array).is_empty(), "and wears no chip")
 	s.free()
 
 
 ## A special's chip is its kind's (the Cinder Tortoise's Withdraw, a brace: the defend kite with its
-## value), and its readout heads the move with it.
-func test_a_specials_intent_chip_heads_its_readout() -> void:
+## value), and its readout names the move.
+func test_a_specials_intent_chip_is_its_kinds() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(1)
 	sk.add_mech(db.make_mech("badger"))
@@ -3119,12 +3118,12 @@ func test_a_units_readout_names_its_chips_without_their_descriptions() -> void:
 	for l in s._foe_hold_lines(foe):
 		if str(l["style"]) == "chip":
 			chips.append(str(l["text"]))
-	assert_true(chips.has("Debuff, Ablate 3"), "a foe's Ablating by its name and stacks, labelled a debuff (Ryan, 9 November): %s" % str(chips))
+	assert_true(chips.has("Ablate 3"), "a foe's Ablating by its name and stacks, no word before it (Ryan, 9 December): %s" % str(chips))
 	var mine: Array[String] = []
 	for l in s._mech_hold_lines(0):
 		if str(l["style"]) == "chip":
 			mine.append(str(l["text"]))
-	assert_true(mine.has("Buff, %s 2" % str(Effects.status_name("overcharged"))), "a machine's Empowered the same, by its shown name, labelled a buff: %s" % str(mine))
+	assert_true(mine.has("%s 2" % str(Effects.status_name("overcharged"))), "a machine's Empowered the same, by its shown name: %s" % str(mine))
 	var readout := EntryReadout.new()
 	readout.set_lines(s._foe_hold_lines(foe))
 	var terms: Array = []
@@ -3505,7 +3504,7 @@ func test_incoming_stacks_join_the_chip_the_unit_wears() -> void:
 		SkirmishScreen.status_row("sonic_needle", "sonic_needle", "2/3", "Sonic Needle 2 of 3", col),
 		SkirmishScreen.status_row("sapped", "sap", "-1", "Sapped", col),
 		SkirmishScreen.status_row("shocked", "shocked", "×2", "Shocked", col),
-		["overcharge", "", "Ability, Enrage", col, "ability"],
+		["overcharge", "", "Enrage", col, "ability"],
 	]
 	var after: Array = [
 		["skull", "", "Defeated this round", col, "preview"],
@@ -3514,7 +3513,7 @@ func test_incoming_stacks_join_the_chip_the_unit_wears() -> void:
 		SkirmishScreen.status_row("sapped", "sap", "-3", "Sapped 3", col),
 		SkirmishScreen.status_row("shocked", "shocked", "×2", "Shocked", col),
 		SkirmishScreen.status_row("cryoed", "cryo", "2", "Cryo 2", col),
-		["overcharge", "", "Ability, Enrage", col, "ability"],
+		["overcharge", "", "Enrage", col, "ability"],
 	]
 	var coming := {"brittled": {"stacks": 1}, "sonic_needle": {"stacks": 1}, "sapped": {"stacks": 2}, "shocked": {"stacks": 1},
 		"cryoed": {"stacks": 2}, "gassed": {"stacks": 2, "name": "Volatile Gas"}}
@@ -3523,19 +3522,19 @@ func test_incoming_stacks_join_the_chip_the_unit_wears() -> void:
 	var out := SkirmishScreen.join_coming(now, after, coming, glyph, colour)
 	assert_eq(out.map(func(r: Array) -> String: return str(r[0])), ["skull", "brittle", "sonic_needle", "sap", "shocked", "cryo", "gassed", "overcharge"],
 		"each status coming joins the chip it changes, the ones the unit lacks ahead of the abilities")
-	assert_eq([str(out[1][1]), str(out[1][4]), str(out[1][2])], ["2", "preview", "Debuff, Brittle 2 (+1 incoming)"], "the Brittle it wears shows 2, pulsing, its readout on one line")
+	assert_eq([str(out[1][1]), str(out[1][4]), str(out[1][2])], ["2", "preview", "Brittle 2 (+1 incoming)"], "the Brittle it wears shows 2, pulsing, its readout on one line")
 	assert_eq([str(out[2][1]), str(out[2][4])], ["3/3", "preview"], "a needle joins its count toward the bolt, never a chip beside it")
 	assert_true(str(out[2][2]).ends_with("(+1 incoming)"), "and says what is coming")
-	assert_eq([str(out[3][1]), str(out[3][2])], ["-3", "Debuff, Sapped 3 (+2 incoming)"], "Sapped keeps its sign")
+	assert_eq([str(out[3][1]), str(out[3][2])], ["-3", "Sapped 3 (+2 incoming)"], "Sapped keeps its sign")
 	assert_eq([str(out[4][1]), str(out[4][4])], ["×2", "status"], "a status coming at no more than it shows stays as it is")
-	assert_eq([str(out[5][1]), str(out[5][4]), str(out[5][2])], ["2", "preview", "Debuff, Cryo 2 (incoming)"], "a status the unit lacks comes whole")
-	assert_eq([str(out[6][1]), str(out[6][2])], ["2", "Debuff, Volatile Gas 2 (incoming)"], "and one no row draws stands as its own chip")
+	assert_eq([str(out[5][1]), str(out[5][4]), str(out[5][2])], ["2", "preview", "Cryo 2 (incoming)"], "a status the unit lacks comes whole")
+	assert_eq([str(out[6][1]), str(out[6][2])], ["2", "Volatile Gas 2 (incoming)"], "and one no row draws stands as its own chip")
 	assert_eq(str(out[0][2]), "Defeated this round", "a row that is no status untouched")
 	var named := SkirmishScreen.join_coming([now[1]], [after[1]], {"brittled": {"stacks": 1}}, glyph, colour, [], {"brittled": "Hobgoblin"})
-	assert_eq(str(named[0][2]), "Debuff, Brittle 2 (+1 incoming from Hobgoblin)", "a note names who sends it")
+	assert_eq(str(named[0][2]), "Brittle 2 (+1 incoming from Hobgoblin)", "a note names who sends it")
 	var bites := SkirmishScreen.join_coming([SkirmishScreen.status_row("corrupted_1", "corrupt", "", "Corrupted", col)], [SkirmishScreen.status_row("corrupted", "corrupt", "3", "Corrupted 3", col)],
 		{"corrupted_1": {"stacks": 1}, "corrupted_3": {"stacks": 1}}, glyph, colour)
-	assert_eq([bites.size(), str(bites[0][1]), str(bites[0][2])], [1, "3", "Debuff, Corrupted 3 (+2 incoming)"], "every corrupted entry one status")
+	assert_eq([bites.size(), str(bites[0][1]), str(bites[0][2])], [1, "3", "Corrupted 3 (+2 incoming)"], "every corrupted entry one status")
 	assert_eq(UnitView.corner_text("+2"), "2", "a square chip's count wears no sign")
 	assert_eq(UnitView.corner_text("-3"), "3", "of either kind")
 
@@ -3580,7 +3579,7 @@ func test_corrupted_entries_are_one_chip() -> void:
 	var bites: Array = s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "corrupt")
 	assert_eq(bites.size(), 1, "one chip for both entries")
 	if bites.size() == 1:
-		assert_eq([str(bites[0][1]), str(bites[0][2])], ["3", "Debuff, Corrupted 3"], "their stacks together")
+		assert_eq([str(bites[0][1]), str(bites[0][2])], ["3", "Corrupted 3"], "their stacks together")
 	s.free()
 
 
@@ -3652,10 +3651,10 @@ func test_the_die_view_shows_each_entry_as_the_fight_has_it() -> void:
 ## carries the word for its mark; an ability keeps its own.
 func test_a_status_row_says_buff_or_debuff_and_its_chip_carries_it() -> void:
 	var buff := SkirmishScreen.status_row("overcharged", "overcharge", "2", "Empowered 2", Palette.HEAT)
-	assert_eq(str(buff[2]), "Buff, Empowered 2", "a buff's line")
+	assert_eq(str(buff[2]), "Empowered 2", "a buff's line")
 	assert_eq(str(buff[5]), "buff", "and its chip's mark")
 	var debuff := SkirmishScreen.status_row("ablating", "ablate", "2", "Ablate 2", Palette.HEAT)
-	assert_eq(str(debuff[2]), "Debuff, Ablate 2", "a debuff's line")
+	assert_eq(str(debuff[2]), "Ablate 2", "a debuff's line")
 	assert_eq(str(debuff[5]), "debuff", "and its chip's mark")
 	var plain := SkirmishScreen.status_row("no_such_status", "rapid", "", "Neither", Palette.INK)
 	assert_eq([str(plain[2]), str(plain[5])], ["Neither", ""], "one that is neither keeps its words and wears no mark")
@@ -3784,7 +3783,7 @@ func test_a_spread_strike_shows_its_needles_on_every_foe_it_reached() -> void:
 		if laid > 0 and chips.size() == 1:
 			shown += 1
 			assert_eq(str(chips[0][1]), "1/3", "its chip counts the stack toward the three that fire it")
-			assert_eq(str(chips[0][2]), "Debuff, Sonic Needle 1 of 3", "and its readout names it with them, a debuff")
+			assert_eq(str(chips[0][2]), "Sonic Needle 1 of 3", "and its readout names it with them, a debuff")
 	assert_eq(shown, 4, "the target, the two beside it and the one behind it each show theirs")
 	s.free()
 
@@ -4025,7 +4024,7 @@ func test_a_chip_wears_its_role_s_colour() -> void:
 	assert_eq(UnitView.role_colour("debuff", Palette.INK), Palette.ROLE_DEBUFF, "a role its colour")
 	assert_eq(UnitView.role_colour("death", Palette.INK), Palette.ROLE_DEATH, "Death its own red")
 	assert_eq(UnitView.role_colour("", Palette.INK), Palette.INK, "no role, its own")
-	assert_eq(UnitView.row_colour(["splits", "", "Ability, Splits", Palette.ENEMY, "ability"]), Palette.ROLE_ABILITY, "a readout's line of a chip in what the field draws: an ability's")
+	assert_eq(UnitView.row_colour(["splits", "", "Splits", Palette.ENEMY, "ability"]), Palette.ROLE_ABILITY, "a readout's line of a chip in what the field draws: an ability's")
 	assert_eq(UnitView.row_colour(["shield_vent", "", "Rebooting", Palette.HUD]), Palette.HUD, "and one with no role its own")
 	var red := Palette.ROLE_DEATH_SOLID
 	assert_true(red.g == 0.0 and red.b == 0.0 and red.r < Palette.ROLE_DEATH.r, "Death's solid tile a darker pure red: %s" % red.to_html(false))
@@ -4100,4 +4099,122 @@ func test_the_intent_lines_draw_under_the_dice() -> void:
 		assert_true(pv.get_index() > at, "the powers' slots over them")
 	assert_true(s._reroll_btn.get_index() > at and s._reboot_btn.get_index() > at, "and the dice's controls")
 	assert_true(s._chips.get_index() > at and s._aim.get_index() > at, "the foes' chips and the aim over them")
+	s.free()
+
+
+## A unit's readout carries the round's change to each gauge (Ryan, 9 December: "On unit tap, incoming
+## health/shield/heat changes should appear in the popup, both as pulsing overlays, and as a
+## parentheses number to the right of the actual bar numbers, coloured appropriately"): the bar its
+## coming value, which pulses, and the change bracketed after its numbers, a loss red and a gain
+## green for its unit, heat's rise a loss.
+func test_a_gauges_line_carries_the_rounds_change() -> void:
+	var hull := EntryReadout.coming(EntryReadout.bar_line("Hull", 30, 40, 40, Palette.HULL), 25)
+	assert_eq(str(hull["text"]), "Hull 30/40 (-5)", "its change after its numbers")
+	assert_eq(int(hull["after"]), 25, "the bar's coming value")
+	var change: Dictionary = (hull["parts"] as Array)[3]
+	assert_eq([str(change["text"]), int(change["trend"]), bool(change["gain"])], ["-5", -1, false], "a loss, down")
+	assert_eq(EntryReadout.trend_ink(change), Palette.LOSS, "in the loss's red")
+	var heat := EntryReadout.coming(EntryReadout.bar_line("Heat", 2, 10, 10, Palette.HEAT), 5, true)
+	var rise: Dictionary = (heat["parts"] as Array)[3]
+	assert_eq([str(rise["text"]), int(rise["trend"]), bool(rise["gain"])], ["+3", 1, false], "heat's rise a loss")
+	var mend := EntryReadout.coming(EntryReadout.bar_line("HP", 10, 30, 30, Palette.HULL), 14)
+	assert_eq(EntryReadout.trend_ink((mend["parts"] as Array)[3]), Palette.GAIN, "a heal the gain's green")
+	var still := EntryReadout.bar_line("Shield", 5, 10, 10, Palette.SHIELD)
+	assert_eq(str(EntryReadout.coming(still.duplicate(true), 5)["text"]), "Shield 5/10", "unchanged, nothing after it")
+	var r := EntryReadout.new()
+	r.set_lines([hull])
+	assert_true(r._pulsing, "a gauge's change breathes")
+	assert_eq(int(r._bars[0]["after"]), 25, "its bar laid out with it")
+	r.set_lines([still])
+	assert_false(r._pulsing, "and none, still")
+	r.free()
+
+
+## A machine's readout reads its gauges' change off the round's forecast, as its gauges on the field
+## pulse it: a blow on its way shows on its shield or its hull.
+func test_a_machines_readout_shows_the_blow_on_its_way() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	sk.add_mech(m)
+	var foe := Foe.make("revenant", 30, 4)
+	foe.actions = [{"id": "claw", "name": "Claw", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""}]
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	s._open_pop({"mech": 0})
+	var changed := false
+	for l in s._details_entry.lines:
+		if str(l.get("style", "")) == "bar" and l.has("after"):
+			changed = true
+			assert_true(str(l["text"]).ends_with(")"), "its change bracketed after its numbers: %s" % str(l["text"]))
+	assert_true(changed, "the claw on its way shows on a gauge: %s" % s._details_entry.text())
+	s.free()
+
+
+## A unit's readout draws each chip in the frame the field draws it in (Ryan, 9 December: no word
+## before a chip's name, "the colours say that"): an Ability's line its hexagon, a coming chip's its
+## dashed pulse, Death's its solid tile, a status's its box.
+func test_a_readouts_chip_line_takes_the_fields_frame() -> void:
+	var col := Color(0.8, 0.2, 0.1)
+	assert_eq(UnitView.row_frame(["overcharge", "", "Enrage", col, "ability"]), "ability", "an Ability's hexagon")
+	assert_eq(UnitView.row_frame(["skull", "", "Wrecked", col, "preview", "death"]), "death", "Death's solid tile")
+	var brittle := SkirmishScreen.status_row("brittled", "brittle", "", "Brittle", col)
+	assert_eq(UnitView.row_frame(SkirmishScreen._incoming_row(brittle, 0, "")), "preview", "a coming chip's dashed pulse")
+	assert_eq(UnitView.row_frame(brittle), "", "a status's box")
+	assert_eq(str(brittle[2]), "Brittle", "its name alone, no word before it")
+	var r := EntryReadout.new()
+	r.set_lines([EntryReadout.chip_line("overcharge", Palette.ROLE_ABILITY, "Enrage: Gain 1 Enraged.", "ability")])
+	assert_eq(str(r._chips[0]["frame"]), "ability", "the readout lays it out in its frame")
+	assert_false(r._pulsing, "an Ability holds still")
+	r.set_lines([EntryReadout.chip_line("brittle", Palette.ROLE_DEBUFF, "Brittle (incoming)", "preview")])
+	assert_true(r._pulsing, "a coming chip breathes")
+	r.free()
+
+
+## A unit's armour in its readout (Ryan, 9 December: "Armour on any unit popup or codex only needs to
+## show if it's greater than zero. If the unit has an Armoured buff, then the line should show on the
+## tap (not codex) with the total number, with the same kind of readout"): none at nothing, a machine's
+## or a foe's; the total with its base and each source after it in a bracket, the source's change in
+## the gain's green and its mark after it, a tap on the mark its tip; never in the codex, which is the
+## machine between fights.
+func test_armour_shows_above_nothing_and_its_sources_on_the_tap() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	m.armour = 0
+	sk.add_mech(m)
+	var foe := Foe.make("revenant", 30, 4)
+	foe.armour = 0
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var armour_line := func(lines: Array) -> Dictionary:
+		for l in lines:
+			if str(l.get("text", "")).begins_with("Armour"):
+				return l
+		return {}
+	var has_armour := func(codex: Dictionary) -> bool:
+		return (codex["stat_items"] as Array).any(func(it) -> bool: return str(it[0]) == "armour")
+	assert_true(armour_line.call(s._mech_hold_lines(0)).is_empty(), "a machine with none shows none")
+	assert_true(armour_line.call(s._foe_hold_lines(foe)).is_empty(), "nor a foe")
+	assert_false(has_armour.call(db.codex_for_unit(m)), "nor the machine's codex")
+	assert_false(has_armour.call(db.codex_for_foe(foe)), "nor the foe's")
+	Effects.grant_buff(m, "braced", 2, "buff", sk.round)
+	var line: Dictionary = armour_line.call(s._mech_hold_lines(0))
+	var named := str(Effects.status_name("braced"))
+	assert_eq(str(line.get("text", "")), "Armour 2 (0 +2 %s)" % named, "its total, then its base and the Armoured it carries")
+	var parts: Array = line.get("parts", [])
+	if parts.size() == 7:
+		assert_eq([int(parts[1]["trend"]), bool(parts[1]["gain"])], [1, true], "the total up off its base, the unit's gain")
+		assert_eq(parts[4]["ink"], Palette.GAIN, "the source's change in the gain's green")
+		assert_eq([str(parts[5]["glyph"]), Array(parts[5]["terms"])], [Terms.glyph("braced"), ["braced"]], "and its mark after it, a tap its tip")
+	else:
+		assert_true(false, "seven parts: %s" % str(parts))
+	assert_false(has_armour.call(db.codex_for_unit(m)), "never in the codex: the fight's buff is no part of the machine between fights")
+	Effects.grant(m, Effects.make({"id": "test_plate", "name": "Test Plate", "description": "", "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]}, Effects.BATTLE, "reward"))
+	assert_eq(str(armour_line.call(s._mech_hold_lines(0)).get("text", "")), "Armour 3 (1 +2 %s)" % named, "what it carries between fights is the codex's number, the base: the fight's sources alone follow it")
+	assert_true(has_armour.call(db.codex_for_unit(m)), "and the codex shows that number")
+	Effects.stack(foe, Effects.STATUS["braced"], Effects.SKIRMISH, "brace", 3)
+	assert_eq(str(armour_line.call(s._foe_hold_lines(foe)).get("text", "")), "Armour 3 (0 +3 %s)" % named, "a foe's the same")
 	s.free()

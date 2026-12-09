@@ -397,6 +397,48 @@ func test_the_screen_flies_the_enforcer_to_its_sprite_and_home() -> void:
 	s.free()
 
 
+## The drone's chips (Ryan, 9 December: "The drone on the rhino shouldn't be a debuff when it's docked.
+## It should be ability coloured, and say 'Askari Enforcement Drone: Docked.' When on an enemy, it
+## should say the same thing but 'deployed.'"): at home, its machine's Ability by its rule's name; out,
+## no chip on its machine and the Sprite's chip by the same name, a debuff's as the mark a Cleanse
+## knocks off; and a passive whose id is the mark's never wears the mark's chip on its machine.
+func test_the_drone_is_its_machines_ability_docked_and_the_sprites_chip_deployed() -> void:
+	var named := DRONE.duplicate(true)
+	named["id"] = "rhino_drone"   # the mark's own id, as a chassis may name its passive
+	var u := Unit.mech(1, "Rhino", Vector2i.ZERO)
+	u.shield = 10
+	u.shield_max = 10
+	u.hull = 100
+	u.hull_max = 100
+	u.die = Die.single(Face.attack(3, L))
+	u.grant_passive(named)
+	var foe := _foe(300)
+	var sk := Skirmish.new(1, 4)
+	sk.add_mech(u)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var docked := Templates.say("chip.drone_docked", {"name": "Test Drone"})
+	var rows: Array = s._mech_rows(0)
+	var home := rows.filter(func(r: Array) -> bool: return str(r[2]) == docked)
+	assert_eq(home.size(), 1, "docked, its machine wears the drone: %s" % str(rows))
+	if home.size() == 1:
+		assert_eq(str(home[0][4]), "ability", "an Ability's chip")
+		assert_eq(UnitView.row_colour(home[0]), Palette.ROLE_ABILITY, "in the Ability's colour")
+	assert_false(rows.any(func(r: Array) -> bool: return r.size() > 5 and str(r[5]) == "debuff"), "and no debuff: its passive is no mark on it")
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	assert_true(s._use_die(0, foe), "its weapon on the Sprite")
+	assert_eq(sk.drone_of(ms), foe, "the drone out on it")
+	assert_false(s._mech_rows(0).any(func(r: Array) -> bool: return str(r[2]) == docked), "deployed, its machine wears none")
+	var deployed := Templates.say("chip.drone_deployed", {"name": "Test Drone"})
+	var out := s._foe_rows(foe).filter(func(r: Array) -> bool: return str(r[2]) == deployed)
+	assert_eq(out.size(), 1, "the Sprite wears it by the same name: %s" % str(s._foe_rows(foe)))
+	if out.size() == 1:
+		assert_eq(str(out[0][5]), "debuff", "a debuff's chip, the mark a Cleanse knocks off")
+	s.free()
+
+
 ## Steps a layer's clock in frames.
 func _run(layer: EnforcerLayer, seconds: float) -> void:
 	var t := 0.0

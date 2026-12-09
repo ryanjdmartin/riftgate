@@ -457,7 +457,7 @@ func test_the_essence_chip_says_its_count_and_the_flare_is_its_machines_chip_alo
 	s._refresh()
 	var counts: Array = s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "essence")
 	assert_eq(counts.size(), 1, "one chip for the Essence")
-	assert_eq([str(counts[0][1]), str(counts[0][2]), str(counts[0][4])], ["1", "Ability, Essence 1", "ability"], "an Ability's, saying its count at one")
+	assert_eq([str(counts[0][1]), str(counts[0][2]), str(counts[0][4])], ["1", "Essence 1", "ability"], "an Ability's, saying its count at one")
 	assert_true(s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "essence_flare").is_empty(), "no flare while nothing holds the round")
 	var kept: Array = db.codex_for_unit(m)["effects"].filter(func(e: Dictionary) -> bool: return str(e["name"]).begins_with("ESSENCE"))
 	assert_eq(kept.size(), 1, "the codex lists the count")
@@ -473,7 +473,7 @@ func test_the_essence_chip_says_its_count_and_the_flare_is_its_machines_chip_alo
 	var flares: Array = s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "essence_flare")
 	assert_eq(flares.size(), 1, "one chip on its machine")
 	if not flares.is_empty():
-		assert_eq(str(flares[0][2]), "Buff, Essence Flare", "a buff's, by its name")
+		assert_eq(str(flares[0][2]), "Essence Flare", "a buff's, by its name")
 	assert_true(s._foe_rows(foe).filter(func(r: Array) -> bool: return str(r[0]) == "essence_flare" or str(r[2]).contains("Pinned")).is_empty(), "and a foe's Empowered wears nothing for it")
 	assert_true(Terms.has("essence_flare") and not Terms.has("pinned_empowered"), "the list holds the buff, and Pinned Empowered is gone from it")
 	s.free()

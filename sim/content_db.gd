@@ -670,12 +670,13 @@ func make_foe(foe_id: String) -> Foe:
 
 ## Codex text for a foe: its codex entry, its numbers at its own (each in a bracket where this
 ## foe's differ from its kind's), its implemented moves and its last act (the screen lays each
-## out as the die's codex rows, EntryReadout.codex_move_lines), and its quote. Nothing from
-## `design` is ever read here.
+## out as the die's codex rows, EntryReadout.codex_move_lines), and its quote. No attack among the
+## numbers (Ryan, 9 December: "the sprite attack stat is useless and should be removed from displays
+## everywhere"): each move's blow says what it hits for. Nothing from `design` is ever read here.
 func codex_for_foe(f: Foe) -> Dictionary:
 	var d: Dictionary = foes.get(f.content_id, {})
 	var fac: Dictionary = factions.get(str(d.get("faction", "")), {})
-	var stats := "HP %d // ATK %d // %s RANK" % [f.hp_max, f.attack, "BACK" if f.prefers_back else "FRONT"]
+	var stats := "HP %d // %s RANK" % [f.hp_max, "BACK" if f.prefers_back else "FRONT"]
 	if f.armour > 0:
 		stats += " // ARM %d" % f.armour
 	if f.is_massive():
@@ -690,8 +691,8 @@ func codex_for_foe(f: Foe) -> Dictionary:
 		faction_name = str(d.get("faction", "")).capitalize()
 	if bool(d.get("wanders", false)):
 		faction_name = "Any domain"   # a wanderer walks out of any rift (31 October)
-	var items: Array = [["hp", stat_parts(int(d.get("hp", f.hp_max)), f.hp_max)], ["attack", stat_parts(int(d.get("attack", f.attack)), f.attack)]]
-	if f.armour > 0 or int(d.get("armour", 0)) > 0:
+	var items: Array = [["hp", stat_parts(int(d.get("hp", f.hp_max)), f.hp_max)]]
+	if f.armour > 0:   # only where it stands above nothing (Ryan, 9 December)
 		var arm := stat_parts(int(d.get("armour", 0)), f.armour)
 		if f.armour_step > 0:
 			arm.append({"text": "+%d A TIER" % f.armour_step, "trend": 0, "gain": false})
@@ -780,8 +781,12 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	var items: Array = [["shield max", stat_parts(int(u.base["shield"]), now["shield"])]]
 	if int(now["shield_regen"]) != 0:
 		items.append(["shield regen", stat_parts(0, now["shield_regen"], "+")])
-	items.append_array([["hull max", stat_parts(int(u.base["hull"]), now["hull"])], ["armour", stat_parts(int(u.base["armour"]), now["armour"])],
-		["heat max", stat_parts(int(u.base["heat"]), now["heat"])]])
+	items.append(["hull max", stat_parts(int(u.base["hull"]), now["hull"])])
+	if int(now["armour"]) > 0:
+		# Armour only where it stands above nothing (Ryan, 9 December: "Armour on any unit popup or codex
+		# only needs to show if it's greater than zero").
+		items.append(["armour", stat_parts(int(u.base["armour"]), now["armour"])])
+	items.append(["heat max", stat_parts(int(u.base["heat"]), now["heat"])])
 	if int(now["cooling"]) != 0:
 		items.append(["cooling", stat_parts(0, now["cooling"])])
 	items.append(["move", stat_parts(int(u.base["move"]), now["move"])])

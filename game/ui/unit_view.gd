@@ -989,17 +989,17 @@ static func ability_outline(rect: Rect2) -> PackedVector2Array:
 	return Hex.corners(rect.get_center(), minf(rect.size.x, rect.size.y) * 0.5 * ABILITY_HEX)
 
 
-## The hexagon on `ci`: a dark rim round it for any ground, then a dark plate edged in `edge`. Its
-## edges antialiased, as its slants need where a square chip's do not; the outline starts mid-side,
-## so no joint falls on a corner.
-static func _draw_hex(ci: CanvasItem, pts: PackedVector2Array, edge: Color) -> void:
+## The hexagon on `ci`: a dark rim round it for any ground, then a dark plate edged in `edge`, its
+## edge `width` wide (a readout's smaller chip a little lighter). Its edges antialiased, as its slants
+## need where a square chip's do not; the outline starts mid-side, so no joint falls on a corner.
+static func _draw_hex(ci: CanvasItem, pts: PackedVector2Array, edge: Color, width: float = ABILITY_EDGE) -> void:
 	var mid := (pts[pts.size() - 1] + pts[0]) * 0.5
 	var ring := PackedVector2Array([mid])
 	ring.append_array(pts)
 	ring.append(mid)
-	ci.draw_polyline(ring, Color(Palette.BG, 0.95 * edge.a), ABILITY_EDGE + 3.0, true)
+	ci.draw_polyline(ring, Color(Palette.BG, 0.95 * edge.a), width + 3.0, true)
 	ci.draw_colored_polygon(pts, Color(Palette.BG, 0.94 * edge.a))
-	ci.draw_polyline(ring, edge, ABILITY_EDGE, true)
+	ci.draw_polyline(ring, edge, width, true)
 
 
 ## What a chip is for, its colour's role: "intent" (a Sprite's plate), "death" (the skull: a Frame
@@ -1025,6 +1025,15 @@ static func chip_role(ch: Array) -> String:
 static func row_colour(r: Array) -> Color:
 	var own: Color = r[3]
 	return role_colour(chip_role([r[0], r[1], own, r[4] if r.size() > 4 else "status", [], r[5] if r.size() > 5 else ""]), own)
+
+
+## A chip row's frame as the field draws it (_draw_tile), for a readout's line of it: "death" (the
+## solid tile), "preview" (a coming chip's dashed pulse), "ability" (the hexagon) or "" (a box).
+static func row_frame(r: Array) -> String:
+	var kind := str(r[4]) if r.size() > 4 else "status"
+	if kind == "preview":
+		return "death" if r.size() > 5 and str(r[5]) == "death" else "preview"
+	return "ability" if kind == "ability" else ""
 
 
 ## A role's colour (Palette's ROLE_ colours; heat's own red for heat), else `own`.

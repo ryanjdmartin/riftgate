@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1798 tests, 437,836 checks, green on 4.8-beta4 (8 December, the Polar Bear's pivot planned as its
-  corners are: the walkers' rig proposal, sections 5a and 5b). Read the checks' count, never
+- Tests: 1803 tests, 437,871 checks, green on 4.8-beta4 (9 December, the unit readout's forecast and
+  armour chain). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -179,7 +179,14 @@ play line in the to-do's Ryan list.
   (`art/glyphs/`, built by `tools/marks.py`, the folder's README), rasterised smooth and tinted
   (`Glyphs.draw`); the die's grammar and the HUD buttons stay lines. The marks passed on 6
   December after ten rounds ("Let's ship them"); SMOOTH on COLOURS (`Hud.smooth_2d`) shows the
-  window's 2D under MSAA 4x.
+  window's 2D under MSAA 4x. A unit's readout on a tap (his notes of 9 December): each gauge
+  with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
+  only above nothing and there its total with the codex's number and the fight's sources by
+  mark (`EntryReadout.chain_parts`), no attack on a Sprite and no copy of its intent chip, and
+  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
+  chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
+  The hangar's attack cell, the intent as its result, the attack chain and the die's chain
+  wait on his answers (the bible's section 12).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -321,7 +328,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.752 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.753 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
