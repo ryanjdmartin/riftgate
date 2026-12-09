@@ -913,7 +913,7 @@ def m_syrinx_drone():
 def _struck(base):
     # A defence a blow goes through (Ignores Armour, Ward, Barrier): the defence, a slash across it.
     slash = bar((3.2, 20.8), (20.8, 3.2), w=2.4)
-    return U([gap(base, slash, 1.1), slash])
+    return U([gap(base, slash, 1.5), slash])
 
 
 def m_ignores_armour():
@@ -1009,7 +1009,7 @@ def m_spill():
     killed = ring(6.4, 12.0, 4.4, 2.2)
     behind = disc(18.2, 12.0, 3.8)
     blow = arrow((2.0, 12.0), (13.6, 12.0), head=4.4, w=2.4)
-    return U([gap(killed, blow, 1.0), blow, gap(behind, blow, 1.2)]).intersection(box(2, 2, 22, 22))
+    return U([gap(killed, blow, 1.5), blow, gap(behind, blow, 1.5)]).intersection(box(2, 2, 22, 22))
 
 
 def m_hold():
