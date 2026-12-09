@@ -1858,7 +1858,7 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# The number as the round preview has it when the foe's turn comes (Ryan, 2 December: "A sapped
 	# drag over a target doesn't change its intent number like it should"): a change the die in hand
 	# makes, pulsing as every coming change does.
-	var previewed := int(_round.get("foes", {}).get(foe, {}).get("intent", read[0]))
+	var previewed := int(read[0]) if number_on_mark(foe.action) else int(_round.get("foes", {}).get(foe, {}).get("intent", read[0]))   # a number on its mark is the move's own, which no preview moves
 	v.intent_pending = foe.alive() and previewed != int(read[0])
 	if v.intent_pending:
 		v.intent_value = previewed
@@ -2027,6 +2027,10 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
 		if Foe.exposes(foe.action) and Terms.has("expose"):
 			out.append([Terms.glyph("expose"), "", Terms.colour("expose")])
+		# Its own effect wears its term's mark as a step's does, first (Ryan, 9 December: "Half
+		# slimes engulf doesn't show the ablate chip"): a move is a short list of steps, and a
+		# debuff mark alone would not say which debuff lands.
+		out.append_array(_step_marks({"also": [foe.action]}, out, idle))
 		out.append_array(_step_marks(foe.action, out, idle))
 		return out
 	# What the blow does before it lands (18 November: the Pilgrim's knife purges first) wears
@@ -2048,6 +2052,8 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 ## `idle` shows none either (it lays nothing this round: a fade on a foe Phased already).
 const STEP_TERMS := {"ablate": "ablate", "jam": "jam", "expose": "expose", "dispel": "dispel", "swallow": "swallow",
 	"brittle": "brittle", "brittle_all": "brittle", "sap_all": "sap", "scorch_all": "scorch", "corrupt_all": "corrupt", "appropriate": "appropriated", "phase": "phased"}
+## The steps whose mark carries their number, the stacks they lay (Dispel's, the stacks it takes off).
+const NUMBERED_STEPS := ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"]
 static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list: String = "also") -> Array:
 	var out: Array = []
 	var seen: Array = shown.map(func(row) -> String: return str(row[0]))
@@ -2057,8 +2063,19 @@ static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list
 			continue
 		seen.append(Terms.glyph(term))
 		var n := int(st.get("value", 0))
-		out.append([Terms.glyph(term), str(n) if n > 0 and ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"].has(str(st.get("effect", ""))) else "", Terms.colour(term)])
+		out.append([Terms.glyph(term), str(n) if n > 0 and NUMBERED_STEPS.has(str(st.get("effect", ""))) else "", Terms.colour(term)])
 	return out
+
+
+## Whether a move's number is its own mark's: a move with no blow whose effect wears its term's mark
+## with its stacks (the Half-Gel's Engulf, Ablate 1), so its chip shows that number once, on the
+## mark, and none beside its kind's.
+static func number_on_mark(a: Dictionary) -> bool:
+	if Foe.is_attack_action(a) or int(a.get("value", 0)) <= 0:
+		return false
+	var effect := str(a.get("effect", ""))
+	var term := str(STEP_TERMS.get(effect, ""))
+	return NUMBERED_STEPS.has(effect) and not term.is_empty() and Terms.has(term) and not Terms.glyph(term).is_empty()
 
 
 ## A foe's abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should
@@ -3309,7 +3326,8 @@ func _intent_chip(foe: Foe) -> Array:
 
 ## What a foe's intent says, read once for the field's chip and the readout's: [its number (the
 ## engine's, Skirmish.intent_value), the mark for more strikes than one, its riders]. A move that
-## strikes carries the mark and the riders; any other shows its number alone.
+## strikes carries the mark and the riders; any other shows its number and the marks of what it
+## lays, its number on its mark where the mark carries it (number_on_mark).
 func _intent_read(foe: Foe) -> Array:
 	var blow := foe.attacks()
 	# A blow's Expose lays nothing while a machine stands Exposed or another's is out ahead of it
@@ -3318,7 +3336,8 @@ func _intent_read(foe: Foe) -> Array:
 	# And a step that fades a foe lays nothing on one Phased already (Skirmish.fade_lands): a
 	# ghost is out one round in two, and the round it is out its bolt wears no Phased mark.
 	var idle: Array = [] if Skirmish.fade_lands(foe) else ["phase"]
-	return [sk.intent_value(foe), ("×%d" % foe.strikes()) if blow and foe.strikes() > 1 else "", intent_riders(foe, inert, idle) if blow or Foe.exposes(foe.action) or foe.action.has("also") else []]
+	var marked := blow or not Foe.is_attack_action(foe.action) or Foe.exposes(foe.action) or foe.action.has("also")   # a climb's blow wears its riders the turn it lands
+	return [0 if number_on_mark(foe.action) else sk.intent_value(foe), ("×%d" % foe.strikes()) if blow and foe.strikes() > 1 else "", intent_riders(foe, inert, idle) if marked else []]
 
 
 ## A stat in a hold, as the codex has it: its label, its base in ink and the change in a

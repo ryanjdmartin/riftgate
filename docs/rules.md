@@ -235,7 +235,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate under it: the move's kind, its blow's number and strikes, and each rider by its
-   mark, a numbered one with its stacks. A blow's number counts the rallies on their way to it
+   mark, a numbered one with its stacks. A move with no blow wears the mark of what it lays as a
+   rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
+   where the mark carries it. A blow's number counts the rallies on their way to it
    this round (Empowered, below).
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
    spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order

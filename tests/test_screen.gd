@@ -3098,6 +3098,33 @@ func test_a_specials_intent_chip_is_its_kinds() -> void:
 	s.free()
 
 
+## A move with no blow wears the mark of what it lays (Ryan, 9 December: "Half slimes engulf doesn't
+## show the ablate chip"): its own effect is its first step, its stacks on the mark and no number
+## beside its kind's, and a move whose number its mark does not carry keeps it.
+func test_a_debuff_moves_chip_wears_what_it_lays() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	sk.add_mech(db.make_mech("badger"))
+	var foe := Foe.make("revenant", 30, 4)
+	foe.actions = [{"id": "engulf", "name": "Engulf", "kind": "debuff", "effect": "ablate", "value": 1, "weight": 1, "text": "The target gains {value} Ablate."}]
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var chip := s._intent_chip(foe)
+	assert_eq([str(chip[0]), str(chip[1])], [Glyphs.intent_for("debuff"), ""], "the debuff mark, its number on what it lays")
+	var riders: Array = chip[4]
+	assert_eq(riders.map(func(r) -> Array: return [str(r[0]), str(r[1])]), [[Terms.glyph("ablate"), "1"]], "the Ablate mark with its stacks")
+	var v := s._foe_view_for(foe)
+	assert_eq(v.intent_value, 0, "the plate under the foe the same")
+	assert_false(v.intent_pending, "and no preview pulse for a number no preview moves")
+	assert_eq(v.intent_riders.size(), 1, "its mark on the plate")
+	foe.action = {"id": "stone", "name": "Stone", "kind": "debuff", "effect": "jam", "weight": 1, "text": ""}
+	assert_eq(s._intent_chip(foe)[4].map(func(r) -> String: return str(r[0])), [Terms.glyph("jam")], "a jam wears Jammed's mark")
+	foe.action = {"id": "withdraw", "name": "Withdraw", "kind": "defend", "effect": "brace", "value": 3, "weight": 1}
+	assert_eq([str(s._intent_chip(foe)[1]), (s._intent_chip(foe)[4] as Array).size()], ["3", 0], "a move with no mark of its own keeps its number")
+	s.free()
+
+
 ## A unit's readout names its chips, never spells them out (Ryan, 2 November: "unit popups don't need
 ## the chips descriptions spelled out now that we can tap keywords"): each chip line its status's
 ## name and count, the name a term a tap opens.
