@@ -254,8 +254,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    its Scorched and its Sapped go;
    then heat over a machine's maximum burns hull one for one (half, rounded down, where a rule
    halves it: the Puffin's Heatsink) and stays on the gauge, burning
-   again every turn it stands there; the first such turn since the machine's last reboot is
-   its overheat, and its shield breaks; then each machine's Empowered halves, and a dark entry
+   again every turn it stands there (its shield broke as the heat first passed the maximum:
+   Heat, below); then each machine's Empowered halves, and a dark entry
    whose rounds are done lights again (a cooldown). A rebooting machine has vented as
    its shield dropped, so it carries nothing to burn, and no rule spares it. A Swallowed
    machine neither burns nor overheats, its heat staying for the turn it is back, and
@@ -740,7 +740,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   skull pulses the same way, a prediction like any other. The overheat is the
   Overheated chip itself: its count as the turn ends is the hull it burns, so where the round
   raises it the chip shows the raised count coming, as any status's, and no chip of its own says
-  the burn. A foe's intent reads the die in hand the same way: aimed where the
+  the burn. Where an overheat the round brings will break a standing shield (the die in hand's
+  heat, a hit's in the enemy's turn), Broken pulses coming beside it; a foe's blow that will break
+  the shield shows on the gauge alone. A foe's intent reads the die in hand the same way: aimed where the
   spend changes its blow (a Sap on it), its plate shows the blow as the spend would leave it, the
   plate's marks pulsing on the same clock until the die moves off. A Lure in hand shows its turn before it is spent: the foes it
   would turn draw dashed arrows to its machine, those on it already solid, and the gauges read
@@ -1305,7 +1307,7 @@ On a machine:
 - **Sealed** (Ability, the Polar Bear's form): equipment it spends on itself (a buff dropped on
   itself) seals it. Sealed's numbers are the status's own, whatever passive lets a machine seal:
   armour +3, any cooling it is granted stopped (a chassis has none of its own), 3 heat more at
-  the end of each turn before the overheat. While it is Sealed, its Lockdown gives its Cryo
+  the end of each turn before the burn. While it is Sealed, its Lockdown gives its Cryo
   Flinger Spread (one foe open, its rank's three sealed);
   a weapon it fires opens it, and so does a reboot: the shell and its armour go as the die
   drops, so the seal's clock adds nothing that turn and it stands bare and open through the
@@ -1316,7 +1318,7 @@ On a machine:
   each strike lands: the strike that meets the stacks takes the 1 and its hit spends them, so a
   later strike of the same spend lands plain.
 - **Ablate** (debuff, from a foe's ablate; a foe's Ablate below is the same rule on the
-  other body): a point a stack as its turn ends, at END TURN, before the overheat, off the
+  other body): a point a stack as its turn ends, at END TURN, before the burn, off the
   shield first and then off the hull past armour, then a stack fades. A tick is no blow: a
   Barrier neither stops it nor is spent on it, and nothing that reads a blow fires; a shield
   it takes to nothing is broken, and what it takes from the hull is hull damage for every
@@ -1544,12 +1546,15 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
 ### Heat
 - A weapon adds its heat when spent, once a spend, through the attacker's modifiers in the
   blow's order: adds, then multiplies (so a machine whose heat is doubled doubles Scorched's
-  extra too). A spend is never refused for its heat. Heat may pass the maximum during the
-  player's turn harmlessly, and it stays there: at the end of the turn, before the enemy acts,
-  every point past the maximum burns a point of hull, and burns again every turn it stands
+  extra too). A spend is never refused for its heat. Heat may pass the maximum, and it stays
+  there. The first time since its last reboot that a machine's heat passes its maximum is its
+  overheat: its shield breaks at once, whatever heated it and whenever (its own spend, a pull or
+  a pass, a hit's heat in the enemy's turn, its turn's start, a seal's heat as the turn ends),
+  before anything answers the gain, and what an overheat sets off fires, once between reboots.
+  Cooling after it saves the burn, never the shield. At the end of the turn, before the enemy
+  acts, every point past the maximum burns a point of hull, and burns again every turn it stands
   (Overheated, a stack a point); a rule may halve the burn, rounded down (the Puffin's Heatsink),
-  never the overheat's break. The first such turn since the machine's last reboot is its
-  overheat: its shield breaks, and what an overheat sets off fires, once between reboots. With
+  never the overheat's break. A Swallowed machine has its overheat the turn it is back. With
   volatile and what its Ablate takes, it is the way a machine dies on its own turn. Nothing cools by itself: a reboot
   takes the heat to nothing, and what cooling a machine is granted (a vent, a module, a
   passive) takes the stacks past the maximum first. Heat starts each fight at zero.
@@ -1646,7 +1651,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   Momentum and is whole and cold, then drills the foe its blows and its mark pay most on, and it
   leans its squad's uses onto a foe a drill is in.
 - The fight bot reboots a machine past its maximum, unless a vent it shows takes it back
-  under; one whose shield is broken when a blow is coming or its heat is half spent; one whose
+  under (which saves the burn, its shield broken all the same); one whose shield is broken when a blow is coming or its heat is half spent; one whose
   entry would pass its maximum, where it has heat to shed and this round's blows would take a
   point of its shield or less; and a die left idle, where there is something to get back. A
   machine whose reboot fires a piece first (the Whip Scorpion's) fires it at its best target
@@ -1671,7 +1676,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   any source (a spend of its own, a foe's Scorched, a passive's), stands up a point of shield as
   the gauge climbs, on a shield that stands and up to its maximum; a Broken shield gains none
   until the reboot, so its heat is its fuel and its clock at once, and the overheat it walks
-  toward breaks the shield it built. A shield cost is paid first as the entry is spent, and the
+  toward breaks the shield it built the moment its heat passes the maximum, the heat that takes it
+  there standing up none. A shield cost is paid first as the entry is spent, and the
   heat stands shield back from what the cost leaves. It has no shield armour of its own: its
   lock, the Hardlight Pulse, a lure of heat 3, lays Hardened Light 1 on it, up to 3, so its
   taunt stands up its shield and hardens it, and heat is the one gate to both.
@@ -1985,8 +1991,8 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   Buzzard's, 2 a fall), a shield gain like any, so a broken shield takes none.
 - On buffing an ally a passive may **pull** the ally's heat (the Puffin's Downwash Exchanger:
   up to 6, or all of it in its Heatsink): that much of what the ally carries, its overheat first,
-  comes off it onto this machine through the heat path, so this machine may pass its own maximum
-  and burns for it as the turn ends. A piece that passes heat pulls none: its heat goes the other
+  comes off it onto this machine through the heat path, so this machine may pass its own maximum,
+  its shield breaking as it does (Heat), and burns for it as the turn ends. A piece that passes heat pulls none: its heat goes the other
   way.
 - A passive may charge every weapon its machine spends a **zap**, a cost in shield for a flat
   add (the Buzzard's: 2 shield for +2). It is paid unasked as the spend begins whenever the

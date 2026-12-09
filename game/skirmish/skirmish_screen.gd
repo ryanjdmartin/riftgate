@@ -171,6 +171,12 @@ static var PREVIEW_DEBUG := OS.get_environment("RIFTGATE_PREVIEW_DEBUG") == "1"
 ## RIFTGATE_ABILITY_DEBUG=1: every foe and machine wears an ability's chip (its glyph in an edged
 ## hexagon), to judge the look on the phone beside the buffs and debuffs.
 static var ABILITY_DEBUG := OS.get_environment("RIFTGATE_ABILITY_DEBUG") == "1"
+## RIFTGATE_OVERHEAT_DEBUG=1: every machine whose shield stands wears the pulsing Broken an overheat
+## on its way would bring, all fight, and each one's shield shatters every OVERHEAT_DEBUG_EVERY
+## seconds as an overheat's does on the spend, to judge both running. Nothing in the fight changes.
+static var OVERHEAT_DEBUG := OS.get_environment("RIFTGATE_OVERHEAT_DEBUG") == "1"
+const OVERHEAT_DEBUG_EVERY := 2.5
+var _overheat_debug_at := 0.0
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
 ## judge them running.
@@ -320,6 +326,11 @@ func _process(delta: float) -> void:
 	if NEEDLE_DEBUG and not _replay_shade.visible and _fight_t - _needle_debug_at > NEEDLE_DEBUG_EVERY:
 		_needle_debug_at = _fight_t
 		_needle_debug()
+	if OVERHEAT_DEBUG and not _replay_shade.visible and _fight_t - _overheat_debug_at > OVERHEAT_DEBUG_EVERY:
+		_overheat_debug_at = _fight_t
+		for k in range(mini(sk.mechs.size(), _mech_views.size())):
+			if sk.mechs[k].alive() and sk.mechs[k].unit.shield > 0:
+				_overheat_shatter_at(0.0, k, false)
 	if _undo_waiting and Time.get_ticks_msec() >= _undo_from:
 		_undo_waiting = false
 		_refresh_undo()   # the spend's blow has played: the undo opens
@@ -2653,10 +2664,18 @@ func _mech_status_rows(i: int) -> Array:
 	if ends > 0:
 		var overheated := ["heat", stack_count("overheated", ends), stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", ends), Palette.HEAT, "status", "debuff"]
 		rows.append(overheated if ends == stacks else _incoming_row(overheated, ends - stacks if stacks > 0 else 0, ""))
+	var broken := ["shieldbreak", "", Templates.say("chip.broken"), Palette.SHIELD, "status", "debuff"]
 	if ms.rebooting:
 		rows.append(["shield_vent", "", Templates.say("chip.rebooting"), Palette.HUD])
 	elif ms.shield_broken:
-		rows.append(["shieldbreak", "", Templates.say("chip.broken"), Palette.SHIELD, "status", "debuff"])
+		rows.append(broken)
+	elif (bool(fc.get("overheat_break", false)) or OVERHEAT_DEBUG) and ms.unit.shield > 0:
+		# An overheat the round brings breaks the shield as the gauge passes its maximum (Ryan, 9
+		# December: "We need to make it clear that overheating is going to kill the shield. Pulse the
+		# shield break icon, and change overheat to blow the shield immediately on gain"): Broken
+		# coming, pulsing as every coming chip does. A foe's blow that will break it shows on the
+		# gauge alone, the shield-break chip's place since 26 October (below).
+		rows.append(_incoming_row(broken, 0, ""))
 	if not fc.is_empty():
 		# Every warning is a prediction, so each pulses as the incoming chips do (Ryan, 26 October:
 		# the skull "is just another predicted chip, like any other. It just symbolizes death").
@@ -4198,6 +4217,8 @@ func _use_die(i: int, target, second = null) -> bool:
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
 	var heat_before := _heats()
 	var booting_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> bool: return m.rebooting)
+	var shields_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> int: return m.unit.shield)
+	var breaks_from := sk.overheat_log.size()
 	var ok := sk.assign(i, target, second)
 	if ok:
 		locked[i] = false
@@ -4227,6 +4248,17 @@ func _use_die(i: int, target, second = null) -> bool:
 			for k in range(mini(g.size(), (act["mechs"] as Array).size())):
 				if not _shown_gauges.has(int(act["mechs"][k])):
 					_shown_gauges[int(act["mechs"][k])] = g[k]
+	# The shields the spend's heat broke (Skirmish._overheat): each gauge holds what it showed until
+	# the spend fires, then shatters (below).
+	var heat_broke: Array[int] = []
+	if ok:
+		for e in sk.overheat_log.slice(breaks_from):
+			if bool(e["broke"]) and not heat_broke.has(int(e["mech"])):
+				heat_broke.append(int(e["mech"]))
+		if is_inside_tree():
+			for k in heat_broke:
+				if k < shields_before.size() and not _shown_gauges.has(k):
+					_shown_gauges[k] = [int(shields_before[k]), sk.mechs[k].unit.hull]
 	_refresh()
 	if ok:
 		Sound.play("die_spend")   # the console letting the die go; the component's own sound lands after
@@ -4251,6 +4283,8 @@ func _use_die(i: int, target, second = null) -> bool:
 	# cannon charging up its spine) plays it from the turn's end, the blow and its sound waiting on it.
 	var wind := _fire_wind(i, spent) if ok and target is Foe else 0.0
 	fire_at += wind
+	for k in heat_broke:
+		_overheat_shatter_at(fire_at, k)   # the heat comes as it fires, and the shield goes with it
 	var landed := fire_at + Sound.lands(blow)   # where the first strike lands, from the die let go
 	var strikes := _strikes_of(blows)
 	var beats := _beats(blows)   # when each strike lands after the first: a Ricochet follows its shot fast
@@ -4388,6 +4422,26 @@ var _shown_needles: Dictionary = {}  # Foe -> the Sonic Needles its chip shows w
 var _shown_gauges: Dictionary = {}   # machine index -> [shield, hull] its gauges show until a last act lands on it
 var _stand_ins: Dictionary = {}      # Foe -> the view standing in for it, killed by a spend, until its death plays
 var _blows_tw: Tween = null          # the spend's blows as they land
+
+
+## Machine `i`'s shield, broken by an overheat, shatters `t` seconds from now (Ryan, 9 December:
+## "change overheat to blow the shield immediately on gain"): its gauge, held until then, drops to
+## what the fight says, and the break is heard and seen as a blow's is. `held` false where no gauge
+## was held (a round's start, its gauges already the fight's; the debug switch, which changes
+## nothing).
+func _overheat_shatter_at(t: float, i: int, held: bool = true) -> void:
+	if not is_inside_tree() or i < 0 or i >= _mech_views.size():
+		_shown_gauges.erase(i)
+		return
+	var tw := create_tween()
+	tw.tween_interval(maxf(0.0, t))
+	tw.tween_callback(func() -> void:
+		if held:
+			_shown_gauges.erase(i)
+		Sound.play("shield_break")
+		_mech_views[i].shatter_shield()
+		if held:
+			_refresh(false))
 
 
 ## Machine `i`'s form shifts `t` seconds from now: its view's burst, sealing or opening.
@@ -5539,6 +5593,7 @@ func _land_ablations() -> void:
 ## down. Heard once, however many burn.
 func _land_overheats() -> void:
 	Sound.play("overheat")
+	var broke := false
 	for ov in sk.overheats:
 		var i: int = ov["mech"]
 		if i < 0 or i >= _mech_views.size():
@@ -5547,7 +5602,14 @@ func _land_overheats() -> void:
 		_animate_hit(mv)
 		if mv.bars.size() >= 2:
 			mv.bars[1][0] = int(ov["hull"])
+			if bool(ov.get("broke", false)):
+				mv.bars[0][0] = 0   # an overheat the turn's end brought (a seal's heat, a tick's) broke it
+		if bool(ov.get("broke", false)):
+			mv.shatter_shield()
+			broke = true
 		mv.queue_redraw()   # one the burn fells dies at the end of the turn (`_land_death`)
+	if broke:
+		Sound.play("shield_break")
 
 
 ## Every animation on a control returns it to where it was placed. Whatever is still
@@ -5831,6 +5893,7 @@ func _end_turn_now() -> void:
 	var returns_before := sk.returned.size()
 	var outcome := sk.end_round()
 	var rose_in_turn := _risen_since(returns_before)   # read before the next round's start clears the returns
+	var opened_from := sk.overheat_log.size()   # an overheat the next round's start brings (a turn start's heat) shatters once the turn has played
 	if outcome == Skirmish.Outcome.NONE:
 		_rage_debug()
 		var kept := _held_entries()
@@ -5844,6 +5907,9 @@ func _end_turn_now() -> void:
 			_show_outcome(outcome)
 			return
 		_refresh()
+		for e in sk.overheat_log.slice(opened_from):
+			if bool(e["broke"]):
+				_overheat_shatter_at(0.05, int(e["mech"]), false)
 		_acquire_intents()
 		# Peacekeeper II: each Enforcer that struck as the round ended sparks across to its Sprite.
 		if _enforcers != null:

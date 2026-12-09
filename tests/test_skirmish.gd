@@ -2407,10 +2407,11 @@ func test_an_overheat_corrupts_the_component_that_took_it_over() -> void:
 		assert_eq(Effects.corrupt_stacks(hot, 0), int(c[3]), "%s: the corruption" % said)
 
 
-## A vent that brings the gauge back under the maximum clears the what-ifs' culprit (2 November):
-## a status's heat taking it over again afterwards marks nothing, where the spend's own excess
-## left standing marks its entry.
-func test_a_vent_under_the_maximum_clears_the_overheats_culprit() -> void:
+## The overheat's what-if lands with the overheat, as the heat first passes the maximum (Ryan, 9
+## December: "change overheat to blow the shield immediately on gain"), on the entry whose spend
+## took it there: a vent after it saves the burn and never the mark, and a status's heat that takes
+## a machine over marks nothing, its culprit cleared whenever the gauge is back under the maximum.
+func test_the_overheat_s_what_if_lands_as_the_heat_passes_the_maximum() -> void:
 	for vented in [true, false]:
 		Skirmish.overheat_corrupt = 1
 		var sk := Skirmish.new(1)
@@ -2424,13 +2425,28 @@ func test_a_vent_under_the_maximum_clears_the_overheats_culprit() -> void:
 		ms.heat = 30
 		sk.assign(0, sk.front[0])
 		assert_eq([ms.heat, ms.hot_entry], [80, 0], "the spend took the gauge to eighty: its entry stands accused")
+		assert_eq(Effects.corrupt_stacks(hot, 0), 1, "vented %s: the overheat marked the entry as the heat passed the maximum" % str(vented))
 		if vented:
 			assert_true(sk.assign(1, ms), "the ally vents it")
 			assert_eq([ms.heat, ms.hot_entry], [50, -1], "back under the maximum, nothing stands accused")
-		ms.heat += 20   # a status's heat (a seal's) through the gauge: 70, or 100 unvented
+		var hull := hot.hull
 		sk.end_round()
 		Skirmish.overheat_corrupt = 0
-		assert_eq(Effects.corrupt_stacks(hot, 0), 0 if vented else 1, "vented %s: the overheat corrupts the entry only while its own excess stands" % str(vented))
+		assert_eq(Effects.corrupt_stacks(hot, 0), 1, "vented %s: one mark, the vent saving none of it" % str(vented))
+		assert_eq(hull - hot.hull, 0 if vented else 20, "vented %s: the vent saved the burn" % str(vented))
+	# A status's heat over the maximum, no spend behind it: the overheat comes and marks nothing.
+	Skirmish.overheat_corrupt = 1
+	var sk2 := Skirmish.new(1)
+	var warm := _mech("Warm", Die.single(Face.attack(10, L, [], 0)), 40, 100)
+	warm.heat_max = 30
+	var ms2 := sk2.add_mech(warm)
+	sk2.add_foes([_ghoul(500, 0)])
+	sk2.begin()
+	sk2.start_round()
+	sk2._add_heat(ms2, 40)
+	Skirmish.overheat_corrupt = 0
+	assert_true(ms2.overheated and sk2.overheat_log.size() == 1, "the status's heat brought the overheat")
+	assert_eq(Effects.corrupt_stacks(warm, 0), 0, "and no entry stands accused for it")
 
 
 func test_an_overheat_that_wrecks_the_last_machine_ends_the_fight_before_the_enemy_acts() -> void:

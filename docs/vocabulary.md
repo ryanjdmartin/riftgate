@@ -287,8 +287,8 @@ At 0 Heat: Reboot immediately, then remove Rage. | implemented, out of the keywo
   Commit: +1 Heat per stack ({N}).
 Turn End: Remove all Scorched. | implemented |
 | **Overheated** | Stacks equal Heat above Max Heat.
+When gained: The first time since the last Reboot, reduce Shield to 0.
 Turn End: Lose 1 Hull per stack ({N}).
-Turn End: The first time since the last Reboot, reduce Shield to 0.
 Reboot: Remove all Overheated.
 Cannot be cleansed. | implemented |
 | **Broken** | Gained when Shield reaches 0.

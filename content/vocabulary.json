@@ -2129,7 +2129,7 @@
    "id": "overheated",
    "category": "status",
    "name": "Overheated",
-   "codex": "Stacks equal Heat above Max Heat.\nTurn End: Lose 1 Hull per stack ({N}).\nTurn End: The first time since the last Reboot, reduce Shield to 0.\nReboot: Remove all Overheated.\nCannot be cleansed.",
+   "codex": "Stacks equal Heat above Max Heat.\nWhen gained: The first time since the last Reboot, reduce Shield to 0.\nTurn End: Lose 1 Hull per stack ({N}).\nReboot: Remove all Overheated.\nCannot be cleansed.",
    "status": "implemented",
    "design": {
     "holes": "The reboot's (Ryan, 13 November: \"an uncleanseable debuff on the unit, a stack for every point of heat\"), read off the gauge and no status of the engine's table. A session's draft, his to write. The hull a stack burns is the trial's OVERHEAT dial, one the game's.",
