@@ -54,7 +54,7 @@ const ROUNDS := 3
 const SUPPORTED_EFFECTS := {
 	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "move_drone"],   # move_drone: the White Rhino's Drone (Ryan, 27 November), its Enforcer to each weapon use's target
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "field_toll", "open_field", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "field_toll", "open_field", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat", "gain_rerolls"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat"; the Clydesdale's Versatile II, 2 December: "Turn Start: Gain 1 Reroll", the team's)
@@ -76,6 +76,10 @@ const SUPPORTED_EFFECTS := {
 	"on_round_kill": ["stack_status"],   # the end of a round in which an attack of this machine's own killed, once however many fell (the Ammit's flare, Ryan, 16 November)
 	"on_foe_killed": ["stack_status", "add_shield"],   # every kill in this machine's fight, whoever made it, once for each foe (the Ammit's Essence, 12 November; the Buzzard's carrion, 18 November)
 }
+## A pull with no most (pull_heat's `all`: the Puffin's Heatsink, Ryan, 5 December: "Puffin grabs
+## ALL of an ally's heat"): more than any gauge holds, so the pull takes the whole of it.
+const PULL_ALL := 1 << 20
+
 const DECAY_NONE := 0    # lives until its scope ends
 const DECAY_TICK := 1    # loses a stack as its carrier's turn ends, gone at zero: a foe's stacks at the end of its own action (Ablating, Vitriol, Regenerating), since 16 November; at its start until then
 const DECAY_ROUND := 2   # gone as its side's next turn begins, every stack at once (Armoured: Ryan, 15 November, "The common \"end\" state between both sides is \"start of their next turn.\""): a machine's as the round opens, a foe's as the enemy's turn opens (turn_opens, both)
@@ -227,6 +231,15 @@ const STATUS := {
 	# the same. Until then every blow left a stack of Ablating a
 	# stack of Primed, for the round on a machine and for one move on a foe.
 	"primed": {"id": "primed", "decay": "none", "spent_by": "weapon",
+		"tags": ["buff", "grantable"], "effects": []},
+	# Maximum Overdrive (Ryan, 7 December: "Injector buff: Maximum Overdrive. Let's still try per two";
+	# his ask of 5 December, "another new buff that gives Ablate on next hit (since Primed isn't
+	# actually that impactful, requiring multiple turns if the stack count was large)"): the Overdrive
+	# Injector's grant in its Afterburner form. It waits for a weapon as the primers do, no clock
+	# running it down, and that weapon's use lays every stack as Ablate on its target at Resolve, once
+	# whatever its hits (Face.overdrive, effective_face), its machine losing them all with the use
+	# (Skirmish._spend_with_weapon); equipment leaves it standing.
+	"max_overdrive": {"id": "max_overdrive", "decay": "none", "spent_by": "weapon",
 		"tags": ["buff", "grantable"], "effects": []},
 	# A core whose parts stand takes nothing (the boss in parts, 15 October): the skirmish grants
 	# and lifts it as its parts fall and grow back, so every number reads it, the die's too.
@@ -2553,6 +2566,7 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	var primed_shock := base.is_weapon() and stacks_of(u, "charged") > 0 and not base.has(Face.Keyword.SHOCK)
 	var primed_cryo := base.is_weapon() and stacks_of(u, "supercooled") > 0
 	var primed_ablate := base.is_weapon() and stacks_of(u, "primed") > 0
+	var overdrive := stacks_of(u, "max_overdrive") if base.is_weapon() else 0   # Maximum Overdrive: every stack as Ablate on the use's target, once (Ryan, 7 December)
 	# A weapon's blows ignoring armour by a state its machine carries (the Wild Boar's Juggernaut
 	# Drive, a written rule since 15 November, no keyword): a weapon alone.
 	var unarmours := base.is_weapon() and not base.ignores_armour and grants_ignore_armour(u, base, target)
@@ -2577,7 +2591,7 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	# A reach over every foe carries no area (the rules' Every Foe): the drum's shape and a piece's
 	# own Spread and Penetrate fall away when a passive turns its shots on every foe (Spitter II).
 	var unshaped := r == Face.Reach.EVERY_FOE and (base.has_area() or granted.has(Face.Keyword.CLEAVE) or granted.has(Face.Keyword.PENETRATE))
-	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0 and pierced == 0 and bare == 0 and not unshaped:
+	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and overdrive <= 0 and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0 and pierced == 0 and bare == 0 and not unshaped:
 		return face
 	var c := base.duplicate_face() if base == face else base
 	c.reach = r
@@ -2605,6 +2619,8 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 		var lit := c.has(Face.Keyword.ABLATE)   # one more a strike on an Ablate gun; Ablate 1 on any other
 		c.add_keyword(Face.Keyword.ABLATE)
 		c.ablate = c.ablate + 1 if lit else maxi(1, c.ablate)
+	if overdrive > 0:
+		c.overdrive = overdrive
 	if split > 1:
 		c.strikes = maxi(1, c.strikes) * split
 		c.split = split
@@ -3049,9 +3065,13 @@ static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary
 				out["heat"] += v
 			"pull_heat":
 				# The Puffin's pull (Ryan, 11 November: "Using an equipment on an ally moves some of its
-				# heat to the Puffin"; 19 November, "I think 4 for the Puffin"): the most of the ally's
-				# heat it takes onto itself, for the caller to move.
-				out["pull"] += v
+				# heat to the Puffin"; 5 December, "it moves 6 instead"): the most of the ally's heat it
+				# takes onto itself, for the caller to move; the whole of it where the effect says all
+				# (the Puffin's Heatsink, 5 December).
+				if bool(eff.get("all", false)):
+					out["pull"] = PULL_ALL
+				elif int(out["pull"]) < PULL_ALL:
+					out["pull"] += v
 			"stack_status":
 				var id := str(eff.get("value", ""))
 				if STATUS.has(id):
@@ -3304,7 +3324,21 @@ static func shield_granted(u, ally, amount: int) -> Dictionary:
 ## read before the spend: the fire is the spend's own (Skirmish._pull_heat). 0 for a machine that
 ## pulls none.
 static func granted_pull(u) -> int:
+	if any_of(u, "on_buff_granted", "pull_heat", null, null, {"all": true}):
+		return PULL_ALL
 	return maxi(0, sum_of(u, "on_buff_granted", "pull_heat"))
+
+
+## The share of its overheat's burn a machine takes, in percent (burn_share, static: the Puffin's heat
+## pump, Ryan, 7 December: "Overheat is burn half rounded down, break shield, yes"): the lowest any
+## live effect says, 100 for none; the burn its points make times this, rounded down. Its shield
+## breaks on its overheat all the same.
+static func burn_share(u) -> int:
+	var n := 100
+	for pair in _taking_part(u, "static", null):
+		if str(pair[0].get("effect", "")) == "burn_share":
+			n = mini(n, maxi(1, int(pair[0].get("value", 100))))
+	return n
 
 
 ## The heat an ally this machine shields would shed (on_shield_granted vent_heat), for the
@@ -4104,7 +4138,8 @@ static func effect_text(eff: Dictionary) -> String:
 		"free_reroll": body = "%s free reroll%s of this die a round" % [vs, "" if int(v) == 1 else "s"]
 		"shield_zap": body = "each weapon it fires pays %d shield, when it holds that much, for +%s on its every blow" % [int(eff.get("cost", 0)), vs]
 		"add_power": body = "its own number +%s" % vs
-		"pull_heat": body = "takes up to %s of its heat onto this machine" % vs
+		"pull_heat": body = "takes all of its heat onto this machine" if bool(eff.get("all", false)) else "takes up to %s of its heat onto this machine" % vs
+		"burn_share": body = "its overheat burns %s%% of its points, rounded down" % vs
 		"add_shield": body = "+%s shield" % vs
 		"shield_per_heat": body = "+%s shield for each point" % vs
 		"refill_shield": body = "its shield recharges whole"

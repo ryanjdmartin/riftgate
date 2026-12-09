@@ -48,8 +48,12 @@ var foe_rows := 2         # the rows of chips each foe's stack keeps room for (U
 var foe_plate := 1.2      # its intent's plate's scale (UnitView.intent_scale)
 var _laid_scale := 1.0    # the device pixels a design pixel the rows were laid for (_device_scale)
 ## The powers' row's top (the commander's powers on the row the log strip stood on, Ryan, 3
-## December), 12 px into the black under the foes' ground, the same as the row's margin from the edge.
+## December).
 var ROW_Y := 532.0
+## With the controls in the middle, the console's pane of dark glass: its top over the powers' row
+## and its foot under the dice (_lay_rows).
+var GLASS_TOP := 524.0
+var GLASS_END := 762.0
 ## The side of the eye's square button, and the height of the powers' row: the powers' slots and
 ## Reroll on it as tall (Ryan, 4 December: "They and the log/view/target buttons should be the same
 ## height ... I'd like to keep them square if possible").
@@ -60,18 +64,35 @@ const EYE := 60.0
 ## (PowerSlotView.name_fit).
 const POWER_W := 219.0
 const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
-const EYE_OVER_MECHS := 10.0   # from the floating intent eye down to the machines' row
+const EYE_OVER_MECHS := 10.0   # from the floating intent eye down to the tallest machine's gauges
+## The band at the top of the machines' row that no machine's gauges reach: the Nemesis's stop 12 px
+## under the row's top and the Ammit's 14 since it was brought down (Ryan, 6 December), so the eye may
+## float this far into the row.
+const MECH_TOP_CLEAR := 10.0
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
-## maybe use some of the space to create a bit of a gap between the new buttons and the die faces"),
-## the console's one pane of dark glass running through it ("keep the mask in the gap between").
-const POWERS_DICE_GAP := 38.0
-## From the dice down to the machines' row on the 1280 design, where the machines stood when Reroll
-## left the dice for the powers' row (4 December), the floor showing between them; a taller glass adds
-## its share under the console here (ROOM_OVER_CONSOLE).
-const MECH_UNDER_DICE := 102.0
-## What that gap keeps on a glass short of room, giving way before a foe does: the console's glass
-## under the dice, then the floating intent eye over the machines.
-const MECH_UNDER_DICE_MIN := 12.0 + EYE + EYE_OVER_MECHS
+## maybe use some of the space to create a bit of a gap between the new buttons and the die faces";
+## 6 December, "We could also remove space between the dice and the commander buttons"), the
+## console's one pane of dark glass running through it ("keep the mask in the gap between").
+const POWERS_DICE_GAP := 24.0
+## With the controls in the middle, the gaps round the console, each [what it is on a glass with room,
+## what it keeps on one short of room] (Ryan, 6 December, the field's gap: "Needs to be a minimum
+## distance between the front rank and the commander buttons so they don't touch"; the floor's: "That
+## space between the bar and the frames is able to shrink if it has to"; the pads: "a tiny bit more
+## padding to the top and bottom of the black bar ... Not at the expense of the below items"):
+## the field from the front rank's foot to the glass, the glass's pad over the powers' row and under
+## the dice, and the floor from the glass to the machines' row, which keeps the floating eye's room
+## (EYE_UNDER_CONSOLE, the eye, EYE_OVER_MECHS, less MECH_TOP_CLEAR). The pads give way first, then the
+## floor, then the field (Claude's lean). A taller glass adds its share to the field and the floor
+## (ROOM_OVER_CONSOLE).
+const FIELD_OVER_CONSOLE := [20.0, 12.0]
+const CONSOLE_PAD_TOP := [16.0, 8.0]
+const CONSOLE_PAD_FOOT := [18.0, 12.0]
+const EYE_UNDER_CONSOLE := 6.0
+const MECH_UNDER_CONSOLE := [84.0, EYE_UNDER_CONSOLE + EYE + EYE_OVER_MECHS - MECH_TOP_CLEAR]
+## With the controls at the bottom, the eye floats in the gap over the machines' row, this far under
+## the foes' intent plates (Ryan, 6 December: "The eye button and the intent chips will clash, eye needs
+## to move down").
+const EYE_UNDER_PLATES := 12.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
 const UNDO_AFTER := 0.8   # the undo opens this long after a spend's blow has landed: its views have settled
@@ -889,9 +910,9 @@ func _build() -> void:
 ## between the dice and the machines. With the controls at the bottom it goes to the field
 ## over the machines, which rest on the powers' row (Ryan, 29 October: "extra black space above that
 ## doesn't need to be there"). A glass short of room takes it first from the gaps that give way (a
-## row's fourth entry, its floor: the gaps over the powers' row and between the dice and the machines,
-## and in Bottom the gaps round the powers' row; Claude's lean, as the log strip once gave way first), then from what a foe
-## keeps: two rows of chips where the glass has room for them, one where it does not, and on the
+## row's fourth entry, its floor, and its fifth, the order it gives in: the console's pads, its floor
+## and its field, FIELD_OVER_CONSOLE and the rest, and in Bottom the gaps round the powers' row;
+## Claude's lean, as the log strip once gave way first), then from what a foe keeps: two rows of chips where the glass has room for them, one where it does not, and on the
 ## shortest glass its plate at its own size, the roomiest of FOE_FORMS that fits. Where
 ## none fits (a dense 16:9 glass, its foes drawn at three device pixels a sprite pixel), the drawing
 ## steps down a device pixel a sprite pixel and the forms are tried again, so the rows always fit the
@@ -908,6 +929,8 @@ func _lay_rows(d: float = 0.0) -> void:
 		fixed += float(b[1]) + float(b[2])
 		if b.size() > 3:
 			give += float(b[2]) - float(b[3])
+	var giving := below.filter(func(b: Array) -> bool: return b.size() > 3)
+	giving.sort_custom(func(a: Array, b: Array) -> bool: return int(a[4]) < int(b[4]))
 	var room := FOE_ROOM
 	var spare := 0.0
 	while true:
@@ -925,6 +948,10 @@ func _lay_rows(d: float = 0.0) -> void:
 			break   # it fits, or the drawing is at one device pixel a sprite pixel, as small as it draws
 		room = draw_h - 1.0   # a device pixel a sprite pixel fewer
 	var short := maxf(0.0, -spare)   # taken from the gaps that give way, in their order
+	var took := {}
+	for b in giving:
+		took[b[0]] = minf(short, float(b[2]) - float(b[3]))
+		short -= float(took[b[0]])
 	spare = maxf(0.0, spare)
 	var bottom := controls() == "bottom"
 	BACK_Y = FOES_TOP + RANK_TOP
@@ -932,35 +959,32 @@ func _lay_rows(d: float = 0.0) -> void:
 	var y := FRONT_Y + slot_size.y
 	for b in below:
 		var row := str(b[0])
-		var gap := float(b[2])
-		if b.size() > 3 and short > 0.0:
-			var took := minf(short, gap - float(b[3]))
-			gap -= took
-			short -= took
-		y += gap
+		y += float(b[2]) - float(took.get(row, 0.0))
 		if bottom and row == "MECH_Y":
 			y += spare   # the field over the machines
-		elif not bottom and row == "ROW_Y":
+		elif not bottom and row == "GLASS_TOP":
 			y += spare * ROOM_OVER_CONSOLE   # the field over the console
 		elif not bottom and row == "MECH_Y":
-			y += spare * (1.0 - ROOM_OVER_CONSOLE)   # the floor between the dice and the machines
+			y += spare * (1.0 - ROOM_OVER_CONSOLE)   # the floor between the console and the machines
 		set(row, y)
 		y += float(b[1])
 
 
 ## The rows under the foes, top to bottom, as [row, the height of what stands there, its gap over
-## it, and for a gap that gives way on a short glass its floor], at the 1280 design's: in the middle the powers' row (the commander's powers and Reroll, where
-## the log strip stood, Ryan, 3 December), the dice POWERS_DICE_GAP under it, the machines with room
-## for three rows of chips under them (CHIP_ROOM) and the bottom row; with the controls at the bottom
+## it, and for a gap that gives way on a short glass its floor and its turn to give]: in the middle the
+## console's glass, the powers' row on it (the commander's powers and Reroll, where the log strip
+## stood, Ryan, 3 December), the dice POWERS_DICE_GAP under it, the glass's foot, the machines with
+## room for three rows of chips under them (CHIP_ROOM) and the bottom row; with the controls at the bottom
 ## (Ryan, 29 October: "Skirmish Controls", "bottom" or "middle", Settings;
 ## RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it) the machines right under the foes in one
-## scene, the floating intent eye in the gap over them, then the powers' row and the dice, the dice's foot
-## 16 over the bottom row at the least.
+## scene, the floating intent eye in the gap over them (EYE_UNDER_PLATES), then the powers' row and the
+## dice, the dice's foot 16 over the bottom row at the least.
 func _below() -> Array:
 	var mechs := MECH_SIZE.y + CHIP_ROOM
 	if controls() == "bottom":
-		return [["MECH_Y", mechs, EYE + EYE_OVER_MECHS], ["ROW_Y", EYE, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0]]
-	return [["ROW_Y", EYE, 12.0, 4.0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["MECH_Y", mechs, MECH_UNDER_DICE, MECH_UNDER_DICE_MIN], ["BOTTOM_Y", BOTTOM_BTN.y, 6.0]]
+		return [["MECH_Y", mechs, EYE_UNDER_PLATES + EYE + EYE_OVER_MECHS - MECH_TOP_CLEAR], ["ROW_Y", EYE, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
+	return [["GLASS_TOP", 0.0, FIELD_OVER_CONSOLE[0], FIELD_OVER_CONSOLE[1], 3], ["ROW_Y", EYE, CONSOLE_PAD_TOP[0], CONSOLE_PAD_TOP[1], 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP],
+		["GLASS_END", 0.0, CONSOLE_PAD_FOOT[0], CONSOLE_PAD_FOOT[1], 1], ["MECH_Y", mechs, MECH_UNDER_CONSOLE[0], MECH_UNDER_CONSOLE[1], 2], ["BOTTOM_Y", BOTTOM_BTN.y, 6.0]]
 
 
 ## Device pixels a design pixel on this glass, the window's stretch; 1 off the tree, where the design
@@ -1001,7 +1025,7 @@ func power_slot_rect(k: int) -> Rect2:
 	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
 
 
-## Where the intent eye floats: at the right between the fields, just over the machines' row's end
+## Where the intent eye floats: at the right between the fields, just over the tallest machine's gauges at the row's end
 ## wherever the controls sit, so it keeps clear of the chips under the machines, and with the
 ## controls at the bottom of two rows of the foes' chips under their front rank (Ryan, 4 December:
 ## "we want the hover version for sure, not the inline eye", then "the only question is if the bottom
@@ -1009,14 +1033,13 @@ func power_slot_rect(k: int) -> Rect2:
 ## it in the same-ish spot regardless of the rest of the controls. So in between the fields, I
 ## guess").
 func eye_rect() -> Rect2:
-	return Rect2(W - 12.0 - EYE, MECH_Y - EYE_OVER_MECHS - EYE, EYE, EYE)
+	return Rect2(W - 12.0 - EYE, MECH_Y + MECH_TOP_CLEAR - EYE_OVER_MECHS - EYE, EYE, EYE)
 
 
-## The console's one pane of dark glass with the controls in the middle: from just over the powers'
-## row to just under the dice.
+## The console's one pane of dark glass with the controls in the middle: from its pad over the powers'
+## row to its pad under the dice.
 func _console_glass() -> Rect2:
-	var top := ROW_Y - 8.0
-	return Rect2(0.0, top, W, DIE_Y + DIE_SIZE + 12.0 - top)
+	return Rect2(0.0, GLASS_TOP, W, GLASS_END - GLASS_TOP)
 
 
 ## Where the controls sit (Settings.SKIRMISH_CONTROLS): the environment's, else the setting.
@@ -1028,11 +1051,11 @@ static func controls() -> String:
 	return v if Settings.SKIRMISH_CONTROLS.has(v) else "middle"
 
 
-## The foes' ground: from above the back rank to the powers' row, or with the controls at the bottom to
-## the machines.
+## The foes' ground: from above the back rank to the console's glass, or with the controls at the bottom
+## to the machines.
 func _foes_ground() -> Rect2:
 	var top := FOES_TOP
-	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else (ROW_Y - 12.0)
+	var bottom := (MECH_Y + 4.0) if controls() == "bottom" else GLASS_TOP
 	return Rect2(0.0, top, W, bottom - top)
 
 
@@ -1564,7 +1587,7 @@ func _refresh(save: bool = true) -> void:
 		d.parry = _parry_of(ms, sf) if not ms.assigned and ms.alive() else 0   # its Parry's return on the next strike
 		d.upgrades = Effects.steps_on(ms.unit, ms.die.faces[ms.face_index]) if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else 0   # a chevron each step taken on the piece showing
 		d.zap_cost = _zap_cost(ms, sf) if not ms.assigned and ms.alive() else 0   # the shield its zap will pay (the Buzzard's)
-		d.passing = ms.heat if sf != null and sf.passes_heat and not ms.assigned and ms.alive() else 0   # the heat its dump would pass (the Puffin's)
+		d.passing = int(sk.pass_preview(ms, sf)["heat"]) if sf != null and sf.passes_heat and not ms.assigned and ms.alive() else 0   # the heat its dump would pass (the Puffin's)
 		d.form_mark = form_mark(ms, sf) if not ms.assigned and ms.alive() else ""   # it seals its machine or opens it
 		d.corrupted = Effects.corrupt_stacks(ms.unit, ms.face_index) if ms.face_index >= 0 else 0
 		# A dark entry shows the rounds it has left, this one included (the cooldown row).
@@ -2409,7 +2432,7 @@ static func _foe_glyph(id: String) -> String:
 		"guarded":
 			return "lock"
 		"braced":
-			return "shield"
+			return "armoured"
 		"overcharged":
 			return "overcharge"
 		"risen":
@@ -2449,7 +2472,7 @@ static func status_glyph(id: String) -> String:
 		"rage":
 			return "rapid"
 		"braced":
-			return "shield"
+			return "armoured"
 		"primed":
 			return "primed"
 		"regenerating":
@@ -2935,7 +2958,7 @@ func _show_die(i: int) -> bool:
 		# The heat its dump would pass now (the Puffin's), by heat's mark beside its stacks; and the
 		# heat its pull takes off an ally for any other equipment.
 		if sf.passes_heat and not ms.assigned:
-			extra.append(EntryReadout.pass_line(ms.heat))
+			extra.append(EntryReadout.pass_line(int(sk.pass_preview(ms, sf)["heat"]), ms.heat, sf.reaches_all))
 		elif sf.kind == Face.Kind.BUFF and sf.targets != Face.Target.SELF and Effects.granted_pull(ms.unit) > 0:
 			extra.append(EntryReadout.pull_line(Effects.granted_pull(ms.unit)))
 		# Its machine's form (the Polar Bear's): the seal or the opening this entry brings, by the

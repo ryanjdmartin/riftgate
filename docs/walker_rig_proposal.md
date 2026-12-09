@@ -28,7 +28,7 @@ Version 414 (the inner foot "still toeing the opposite way"): the landing counts
 the turn's end), since the hangar's corners come on in a quarter of a second and the inner foot, landing
 as one began, was turned for the turn of the moment and toed out 9.5° before it lifted (1.9° now; toed
 out a fifth of its time down in the corners, a twentieth now). After his read of Version 415 (the
-turn on the spot "Slippy and jerky"): a walker on turning ankles steps round on the spot a foot at a time
+turn on the spot "Slippy and jerky"): a biped on turning ankles (four and six legs walk their gait in place since the roster's move, section 4) steps round on the spot a foot at a time
 as a run does, each foot landing turned, its gait no longer walking in place (a held foot turns 7.6° a
 second there, 16 before; slides 0.043 of its size a second, 0.119; never off both feet, 20 frames; its
 hip rolls 2.5°, 15). After his read of Version 416 (the inner foot in a sharp corner "lands it in the
@@ -128,44 +128,142 @@ a ball-jointed mech foot or a paw can take more.
 |---|---|---|---|
 | Nemesis | ±55° | ±30° | trial, on Ryan's "Let's try the increased angle just to see" (6 December); ±25° and ±15° landed a foot only about 20° into a sharp corner |
 | Baboon | ±30° | ±20° | a knuckle-walker's foot and hands, ape-loose |
-| Macaque | ±30° | ±15° | agile, a hint of mecha |
+| Macaque | — | — | not on the planting: it dashes on its boosters |
 | Cassowary | ±30° | ±15° | a bird's foot; its toe joint keeps its own pitch |
 | Polar Bear | ±30° | ±20° | broad paws under short legs: the most slack to give |
 | Clydesdale | ±40° | ±10° | a round hoof hides a turn; a horse's leg barely tilts |
-| Ammit | ±25° | ±15° | a statue's stiffness |
-| Funnel-web, Whip Scorpion | ±45° | ±25° | spider tips: their root already yaws round |
+| Ammit | ±25° | ±35° | a statue's stiffness; its tilt as wide as its circle act asks (30°) |
+| Funnel-web, Whip Scorpion | — | — | kept on pitch alone: holding the heading of a splayed leg's long last segment swung the whole leg (its root's yaw at its 40° most) and slid its foot 1.28 of its size a second, 0.013 before |
 
 The forge writes them as each ankle's `limits` (`{"pitch": ..., "yaw": ..., "roll": ...}`). Each
 model is rebuilt with its geometry unchanged, as in every rebuild this week.
 
-## 4. What retires, what stays
+## 4. What retired, what stayed (7 December)
 
-**Retires**, in the rig and the port together, with their constants, tests and comments:
-- `_square_roll`'s trial-turn solve and `SQUARE_TRIAL`; the solve becomes closed form;
-- `_end_kept`, `_degrees_near`'s use for it, and the walk's own roll counted into the cap
-  (`base`);
-- `SQUARE_ROLL`, `SQUARE_YAW` and `SQUARE_SWAY`, replaced by each ankle's limits and the
-  scheduler;
-- the roll's forced step, the miss check's separate path and the lone quick step
-  (`_another_down`);
-- the Polar Bear's crouch through a turn (`move.sink`), since its slides were its legs' roll cap.
-  Ryan read none of it as noticeable; the bear is re-read on the new rig first.
+**Retired**, in the rig and the port together: `SQUARE_ROLL`; the upright leg's pitch-only paths (the
+hip's roll capped and its foot's end kept apart from its ankle); the Polar Bear's crouch through a turn
+(`move.sink`, from the forge to the rig); and the gap a foot in the air carried in its ankle's own
+degrees, which pitched the Polar Bear's paw into the floor as a step began.
 
-**Stays**: the gaits and their plans (`_square_plan`, `_cycle_down`), the squaring up as it stops
-(`_square_up`, its steps then go through the scheduler), the turn on the spot's pace (Ryan's
-`PIVOT_*`), the set-off's handover, the Macaque's landing (read better), deaths' planted feet.
+**Stayed**, against this section's first list: `_end_kept` (it is the turning ankle's solve, now
+gimbal-safe near square pitch: `_degrees_kept`); `SQUARE_TRIAL`'s three-sample solve (already exact for
+a rigid turn); `SQUARE_SWAY` and `SQUARE_YAW` (the spiders' root and every root's roll swung, never
+thrown); the miss check (the reach's own failure, which no ankle limit covers).
 
-**Ryan's read decides**: the walk builder's lift-off and landing (`PLANT_GLIDE`, last round). It
-is authored motion, separate from the rig, and can stay or go back on his eye once the rig is
-clean.
+**Added** by the roster's move, each from a measured fault: a foot down steps where any joint of its
+limb, not its ankle alone, would pass its limit by the next frame (the Ammit's hip pinned at its pitch);
+a foot in the air lands turned only as far as its ankle can lay it flat, judged by yaw and roll alone,
+and turns toward that no faster than 300° a second (the Baboon's wrist snapped to straight and back);
+off the floor its turn fades as its shin lies back past 40° from upright (the Polar Bear's folded paw
+was asked a turn its ankle could not make and was thrown 25° to 38° a frame).
+On the spot only a biped steps round a foot at a time; four and six legs walk their gait in place, since
+a foot waiting its turn as the others stepped let the body turn past its ankle (on a trial turning ankle, the
+Whip Scorpion's held foot came to 155° off; four-legged walkers' held feet spun over 1000° a second).
 
-## 5. A model before the game
+Measured on the roster (a turn on the spot, corners, a tight turn and a slow one), a held foot's slide
+in its size a second, the old rig against now: the Baboon 0.12–1.48 against 0.10–0.14, the Clydesdale
+0.15–0.24 against 0.10, the Polar Bear 0.39–0.54 against 0.24–0.46, the Ammit 0.30–1.16 against
+0.08–0.28; a held foot turns on the floor 0 in most and 37° a second at the most. A foot in the air
+turns 3 to 11° a frame at the most, its whole turn in the body.
 
-As the shield's rule was (`tools/budget_model.py`), the solve gets a small model apart from the
-game first (`tools/walker_model.py`): one leg, a ground-held foot and a body taking a corner and a
-turn on the spot. It reports the foot's turn on the floor (none, by construction), the ankle's
-turn and tilt against a limit, and when the scheduler steps, so the limits can be argued in
-numbers before any machine moves.
+## 4a. Each foot on its own path (retired 8 December)
+
+A trial on the Polar Bear (7 December, Versions 421 to 423): each foot's sweep remapped along how far the
+ground under it goes. It failed Ryan's read ("Still looks weird. Lots of shuffling and dragging") and the
+Route's count (as many forced steps as without it); planned footfalls (section 5a) took its place, and it
+is in git (`git show 6a9315b:docs/walker_rig_proposal.md`). What it left: the cadence never changes as a
+walker turns (Ryan, of Version 421: "there shouldn't be any cadence changes when turning"), and a foot
+lands facing the way the ground under it goes where that is further into the turn than the body turns
+while it stands (of Version 422: "point the feet in the direction of the destinations").
+
+## 5. The corner's model (8 December)
+
+On Ryan's read of Version 423 ("Still looks weird. Lots of shuffling and dragging. Maybe rethink how
+we solve this, if it's a geometry issue or what") and his "go ahead with the model", a model apart
+from the rig, as the shield's rule had (`tools/budget_model.py`): `tools/corner_drive.gd` writes out a
+walker's legs and one of the map's cornering moves a frame at a time, and `tools/corner_model.py`
+walks a body along it at the walk's own cadence, each foot planted where it landed, and says how far
+past its leg's reach the body's travel carries each stance. It lands a foot two ways: where the walk
+puts it (today's rig), and at the best point there is for the stance to come, the path known ahead
+(planned footfalls, which no landing rule can beat). Read it as a band: it counts reach alone, so it
+forces fewer steps than the rig does (four or five in ten cornering stances where the rig forces
+seven), and its legs are the standing pose's.
+
+What it says, on the map's hexes (the hangar's tighter ones in brackets):
+
+| Walker | Own landing, worst over its reach | Planned landing | What clears the rest |
+|---|---|---|---|
+| Polar Bear | 18 units (25) | 2 (5) | legs a twentieth longer (a seventh), or down 45 per cent of a cycle against 53 (40) |
+| Clydesdale | 11 (18) | 2 (6) | legs a tenth longer (a seventh) |
+| Ammit | 27 (19) | inside its reach | its ankles turn 32 degrees in a stance against their 25 |
+
+So the shuffling is the landing rule first and the geometry second: a foot landed for the corner to
+come stays within a few units of its reach where today's is thrown a fifth of the machine's length
+past it, and a little more leg clears what is left. A freer hip roll buys nothing on any of the three.
+The cost shows too: an outer foot's swing covers a stride and a half in the time of one, so it moves
+faster through the air in a corner, the cadence unchanged. Until Version 423 the hangar's Route cornered a quarter
+tighter than the game does (its hexes were fitted by other numbers than the map's `SIZE_FIT`), the
+worse of each pair above; the port takes the map's numbers now, which the next publish shows.
+
+## 5a. Planned footfalls (the build, 8 December)
+
+On Ryan's "go ahead with the build", on the Polar Bear (a sidecar's `move.plan`, the forge's
+`move(plan=True)`). The map gives the rig its way ahead each frame (`Map3D._way_ahead`: where the machine
+will be at each of 24 moments over the next 1.2 seconds, from its move's curve; the hangar's Route the
+same), and a foot in its swing comes down for the stance to come (`MechRig._plan_land`): in the middle of
+where the middle of its cycle will stand as it lands and as it lifts, which is the gait's own landing
+going straight, and where that stance would still carry it to the end of its leg's reach, only as much
+nearer the landing that keeps it furthest within as brings it within. Its hip rolls it over its landing
+as it comes down; it keeps the heading it came down with; within a twelfth of a cycle of its gait's lift
+a foot short of its reach goes short rather than step. The cadence is the walk's own.
+
+The bear's thigh and shin are a tenth longer to the same hip and foot (its knees further forward), its
+hips swing ±90°, its knees straighten to 70° and its ankles pitch to −80° (Claude's leans).
+
+Measured on the hangar's Route, the map's hexes (feet forced off the floor, of the feet lifted in its
+corners): 9 of 35, against 21 of 32 on the same legs unplanned and 24 of 33 as Version 423 stood. The
+model was kinder than the rig: it counts the bones' span alone, and the rig also meets its joints' limits
+(an outer hind foot landed well ahead of its hip lays its shin back further than its ankle follows) and a
+miss of a hundredth of the machine's size. What is left is mostly those: the outer hind foot's landing,
+and the fore feet a unit or two short late in a stance.
+
+Ryan's read of Version 424 (8 December): "It's a big improvement for sure. Definitely falls in the good
+enough category, it looks natural and probably not worth mucking with anymore"; "the only real issue is
+that the outer feet clip into each other, the toes from the outer rear foot clip through the heel of the
+front"; "Pivot still needs fixing, obviously. Doesn't have to be the tank method if you think you can
+solve it otherwise."
+
+## 5b. The pivot (8 December)
+
+Turning on the spot the bear walked in place at a stride that counted a circle 0.35 of its stride in
+radius (`PIVOT_STEP`), a third of where its feet stand: its body turned 164° a cycle, each foot stood
+through 87° of that, and no leg reaches half as far, so every foot was stepped out of turn again and
+again. A planned walker's stride now counts the way its feet go round (`MechRig._plan_round`, the furthest
+foot's distance from its middle: the bear's 53 units), so a foot stands through as much ground as it does
+of a stride going straight, and each foot lands for the turn to come as it does in a corner
+(`_plan_land`): the map and the Route give the rig the turn ahead standing as well as moving
+(`Map3D._turn_ahead`, and `_way_ahead` now follows the facing through the set-off's turn, not the path's
+heading), which ends where the machine comes to rest, so the last feet down land square. Its pace is
+still held to three quarters of its full speed (`PIVOT_CAP`), which for the bear is a turn of 1.1 radians
+a second: the set-off's turn peaks there; the turn to a facing at rest (`REST_TURN_RATE`) peaks at 3 to
+5, and its feet are stepped out of turn through that as before (section 8).
+
+A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
+roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
+mark into, a hundredth of the bear's size aside at 15° of roll, which stepped it. Every upright walker
+has it.
+
+Measured on the Route: through its two set-off turns the bear's feet are forced off the floor in none of
+12 lifts, against 6 of 10 as Version 424 stood, a foot down moving 0.2 units a frame at the most; in its
+corners 4 of 34, against 9 of 35.
+
+The clipping is geometry, not a landing: in the Route's corner at full speed the bear turns about a point
+44 to 56 units from its middle, less than its own length, so its outer feet cover 1.75 to 1.95 strides'
+ground a cycle and stand through about 40 units each, where the fore and hind feet stand 60 apart; the
+hind foot lands as the fore foot ahead of it lifts (its gait, a trot), 18 to 23 units into where that
+foot still is, for about a tenth of a second. A landing held clear of the foot ahead (tried, taken out)
+moved nothing: the hind foot's stance is already 6 units past its reach there, and every unit further
+back is one more it falls short by before it lifts. What would clear it is in section 8.
 
 ## 6. Order of work
 
@@ -175,7 +273,12 @@ numbers before any machine moves.
    two walkers: the Nemesis (the swagger, a humanoid ankle) and the Cassowary (the run). The rest
    keep today's planting until they move.
 4. Ryan judges the two in the hangar.
-5. The roster moves over, then the retired code goes in one pass with nothing left behind.
+5. The roster moves over, then the retired code goes in one pass with nothing left behind (done 7
+   December, on Ryan's "Yeah that's fine. Go ahead": section 4).
+6. Planned footfalls (section 5a) and the planned pivot (section 5b): the Polar Bear first, to the
+   hangar for Ryan's read (the corners read 8 December; the pivot is with him); then the other
+   quadrupeds and the spiders, each with what its legs need (the model's table); then the Macaque's
+   pivot on turning ankles.
 
 ## 7. The bench (ideas the direction kills, one line each)
 
@@ -189,6 +292,12 @@ numbers before any machine moves.
 
 ## 8. Open, Ryan's
 
+- The Polar Bear's outer feet clipping in a tight corner (section 5b): leave it; or land the hind foot
+  short of the fore foot's heel, which steps it once more before its gait lifts it in the tightest
+  corners; or take a heavy walker's corners wider on the map, which changes how it moves there.
+- The turn to a facing at rest against a walker's feet (section 5b): the map turns a standing machine at
+  up to 5 radians a second, and the bear's feet step round at 1.1; whether a walker turns to its facing
+  at the pace its feet go.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the

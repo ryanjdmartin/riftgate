@@ -664,7 +664,7 @@ def clydesdale(b):
                 b.prism("x", knee[0], knee[1], knee[2], 5.5, 12.0, "steel.dark", 6, "knee")
                 with b.joint("knee_%s" % leg, knee, limits=(-115.0, 20.0)):
                     _beam(b, knee, ankle, _sq(9.0, 10.0), _sq(9.0, 9.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits=(-45.0, 115.0)):   # -30 until the gallop's fores reached out ahead (the eighteenth notes)
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-45.0, 115.0), "yaw": (-40.0, 40.0), "roll": (-10.0, 10.0)}):   # pitch -30 until the gallop's fores reached out ahead (the eighteenth notes); turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
                         _rings(b, [[(ankle[0] + u, ankle[1] + v, 12.0) for u, v in _sq(9.0, 9.0)],
                                    [(ankle[0] + u, ankle[1] + v, 3.0) for u, v in _sq(16.0, 16.0)]], "bone.bone", "feather")
                         b.box(ankle[0] - 7.0, ankle[0] + 7.0, ankle[1] - 8.0, ankle[1] + 8.0, 0.0, 5.0, "steel.dark", "hoof")
@@ -981,7 +981,7 @@ def baboon(b):
                 _beam(b, ankle, knee, OCT(5.4), OCT(4.8), "steel.panel", "shin")
                 b.box(cx - 5.0, cx + 5.0, 12.5, 15.5, 14.5, 23.5, "livery.livery2", "knee_pad")   # on the knee, not hung under it (Ryan, 30 September)
                 b.prism("x", ankle[0], ankle[1], ankle[2], 4.4, 13.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits=(-70.0, 70.0)):
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-70.0, 70.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
                     b.loft([(-13.0, rect(cx, 15.0, 0.0, 7.0)), (2.0, rect(cx, 17.0, 0.0, 8.5)), (17.0, rect(cx, 15.0, 0.0, 4.0))], "steel.plate", "foot")
                     b.box(cx - 8.0, cx + 8.0, 14.0, 18.0, 0.0, 3.0, "steel.dark", "toe_cap")
     # The waist: a drum.
@@ -1034,7 +1034,7 @@ def baboon(b):
         # A wrist at the drum (Ryan, 5 October: it definitely needs them): the fist and its
         # mounts pitch on the forearm, so a planted fist stays flat on its knuckles and a
         # raised one turns over.
-        wr = b.joint("wrist_%s" % side, wrist, limits=(-60.0, 60.0))
+        wr = b.joint("wrist_%s" % side, wrist, limits={"pitch": (-60.0, 60.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)})  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
         wr.__enter__()
         _fist(b, wrist[0], wrist[1] - 7.0, wrist[1] + 7.0, wrist[2] - 16.5, wrist[2] - 3.5, 14.0, -s)   # the inner side faces the body
         # A mount a hand, on the fist's top (Ryan, 11 November: the outer hand mounts go, "they
@@ -1263,17 +1263,22 @@ def polar_bear(b):
             # eighteenth notes: every knee folding forward, the stubby legs kept), so it folds
             # forward as the fores do; it stood a hair behind and folded back. The legs' shape
             # is unchanged to the eye (the knee 0.8 forward).
-            knee = (s * 44.0, yh + (4.0 if yh > 0 else -3.2), 18.0)
+            # The knees folded further forward, the thigh and shin longer to the same hip and foot
+            # (Ryan, 7 December, of its feet in a corner: "change the geometry if you have to, there
+            # shouldn't be any cadence changes when turning"): standing near straight, a foot reached
+            # a dozen units fore and aft, and an outer foot in a corner needs twenty and more; a tenth
+            # longer again on the corner's model (tools/corner_model.py, 8 December).
+            knee = (s * 45.5, yh + (14.6 if yh > 0 else 7.7), 18.9 if yh > 0 else 17.9)
             ankle = (s * 42.0, yh + (6.0 if yh > 0 else -6.0), 6.0)
             b.prism("x", hip[0], hip[1], hip[2], 6.5, 8.0, "steel.dark", 6, "hip_pin")
             legs[leg] = (hip, knee, ankle)
             fore = yh > 0
-            with b.joint("hip_%s" % leg, hip, limits=(-60.0, 60.0) if fore else (-60.0, 75.0)):   # a hind thigh folding forward swings further (the seventeenth notes)
+            with b.joint("hip_%s" % leg, hip, limits=(-90.0, 90.0)):   # as far as a planned footfall swings it through a corner (MechRig._plan_land): at 60 an outer fore leg met its limit as it trailed
                 _beam(b, hip, knee, _sq(13.0, 14.0), _sq(11.0, 12.0), "steel.plate", "thigh")
                 b.prism("x", knee[0], knee[1], knee[2], 6.0, 13.0, "steel.dark", 6, "knee")
-                with b.joint("knee_%s" % leg, knee, limits=(-115.0, 30.0)):
+                with b.joint("knee_%s" % leg, knee, limits=(-115.0, 70.0)):   # straightens a long stride out of its bent rest (about 60 degrees)
                     _beam(b, knee, ankle, _sq(10.0, 11.0), _sq(10.0, 10.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits=(-40.0, 115.0)):
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-80.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean, widened as its feet took their own landings (a hind foot held through a corner met ±30 and ±20, and one landed well ahead of its hip a pitch of 55)
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] - 10.0, ankle[1] + 10.0, 0.0, 6.0, "steel.dark", "foot")
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] + (10.0 if yh > 0 else -13.0), ankle[1] + (13.0 if yh > 0 else -10.0), 0.0, 4.0, "steel.stripe", "toe_plate")
     # The rear ports: a hollow cut right through the shell (b.cut: a boolean on the bands),
@@ -1554,10 +1559,7 @@ def polar_bear(b):
         for leg in ("fl", "fr", "hl", "hr")], sweep=30.0, lift=7.0, crouch=0.5, dip=1.6, nod=0.6)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"cryo_flinger": ("weapons_check", 3.9, 5.6)}   # its fixed weapon fires with a slice of its act: the rack run out and back (Ryan, 31 October: "go for ones that are cheapest to do first")
-    # It crouches through a turn as low as its come-about does (Ryan, 5 December, of its "pivot and cornering
-    # slides": "we can try your fixes (1 and 2) and see"), its legs bent with the slack to keep its feet
-    # where they stand round a corner.
-    b.move(accel=1.6, heft=0.26, sink=4.5)
+    b.move(accel=1.6, heft=0.26, plan=True)   # its footfalls planned for the corner to come (MechRig._plan_land), a trial on Ryan's "go ahead with the build" of 8 December
     # The seal (the form "sealed", held while the machine carries the status): the port guns
     # sink into the shell along their lines, past the ports' floors (and a gun fitted in a
     # forward port with them), then each port's iris plug rises out of its floor and closes it
@@ -1616,10 +1618,10 @@ def polar_bear(b):
     # settles, then have them flicker out").
     DIE = 1.6
     dying = {
-        "hip_fl": [(DIE, 48.0)], "knee_fl": [(DIE, -108.0)], "ankle_fl": [(DIE, 68.0)],
-        "hip_fr": [(DIE, 46.0)], "knee_fr": [(DIE, -96.0)], "ankle_fr": [(DIE, 66.0)],
-        "hip_hl": [(DIE, 34.0)], "knee_hl": [(DIE, -98.0)], "ankle_hl": [(DIE, 72.0)],
-        "hip_hr": [(DIE, 32.0)], "knee_hr": [(DIE, -86.0)], "ankle_hr": [(DIE, 70.0)],
+        "hip_fl": [(DIE, 30.0)], "knee_fl": [(DIE, -60.0)], "ankle_fl": [(DIE, 30.0)],   # its knees bent further at rest (7 December): folded less, so no foot folds into its hip
+        "hip_fr": [(DIE, 28.0)], "knee_fr": [(DIE, -48.0)], "ankle_fr": [(DIE, 28.0)],
+        "hip_hl": [(DIE, 34.0)], "knee_hl": [(DIE, -70.0)], "ankle_hl": [(DIE, 40.0)],
+        "hip_hr": [(DIE, 32.0)], "knee_hr": [(DIE, -58.0)], "ankle_hr": [(DIE, 38.0)],
     }
     heats = []
     for k, (heat, vent) in enumerate(vents):
@@ -7310,7 +7312,7 @@ def ammit(b):
             with b.joint("knee_%s" % side, knee, limits=(-50.0, 65.0)):   # opens far enough to stand it up on two legs (Ryan, 5 October)
                 _beam(b, knee, ankle, _sq(8.0, 8.0), _sq(6.8, 6.8), "steel.panel", "shin")
                 b.prism("x", ankle[0], ankle[1], ankle[2], 3.8, 9.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits=(-60.0, 75.0)):
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-60.0, 75.0), "yaw": (-25.0, 25.0), "roll": (-35.0, 35.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, the tilt as wide as its circle asks (30°), Ryan's go of 7 December ("Go ahead")
                     # A foot that could carry it (Ryan, 5 October: the hind legs could not
                     # support it; heel spurs, a parallel to the three-taloned hands with one
                     # turned back, every claw bigger, the foot flat on the ground): a heavy
@@ -7425,7 +7427,7 @@ def ammit(b):
             with b.joint("elbow_low_%s" % side, elbow, limits=(-110.0, 35.0)):
                 _beam(b, elbow, wrist, _sq(7.6, 7.6), _sq(6.8, 6.8), "steel.panel", "lower_forearm")
                 b.prism("x", wrist[0], wrist[1], wrist[2], 3.4, 8.0, "steel.dark", 6, "lower_wrist")
-                with b.joint("hand_low_%s" % side, wrist, limits=(-40.0, 90.0)):
+                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-25.0, 25.0), "roll": (-15.0, 15.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
                     # Each talon on a joint of its own, as the upper hands' (Ryan, 5 October, the
                     # sixth notes: do the middle fingers waggle too?); flat on the ground at rest.
                     for tx, which in ((-4.0 * s, "in"), (0.0, "mid"), (4.0 * s, "out")):
@@ -7699,6 +7701,7 @@ def ammit(b):
     # floor, so the elbow jumped up to clear them and dropped again.
     D, dying, body = _ammit_death(legs, arms)
     b.death(D, dying, body=body, ease="smooth", plant=[("ankle_l", 0.0, D), ("ankle_r", 0.0, D)])
+    b.stand = 0.9   # fitted by its height it stood over every other machine on its hex, the Nemesis included (Ryan, 6 December: "ammit's height is a bit of an anomaly though and could be brought down, leaving nemesis/macaque as the tallest")
 
 ammit.maker = "arsenal"
 

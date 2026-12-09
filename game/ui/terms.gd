@@ -55,6 +55,7 @@ const TABLE := {
 	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "spun_up": ["spin", "buff"], "ricochet": ["ricochet", "buff"],
 	"caustic_coating": ["caustic", "buff"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder; its own mark, a drop
 	"parry": ["parry", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, a shield turning a blow
+	"max_overdrive": ["overdrive", "buff"],   # the Puffin's Afterburner (7 December): every stack Ablate on the next weapon's target at once, a round driven by Ablate's flame
 	"buckler_up": ["buckler", "buff"],   # the Beam Buckler's guard (29 November: "Buckler Up"), what turns its blocked damage into Parry
 	"knell": ["knell", "debuff"], "omen": ["eye", "debuff"],   # the dooms a Sprite lays on a Frame (29 November)
 	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)
@@ -69,7 +70,7 @@ const TABLE := {
 	"frozen": ["seal", "debuff"],                # what keeps the Cryo through a cash: the shell's mark, never Cryo's own
 	"mine": ["mine", "debuff"],
 	"essence": ["essence", "ability"], "essence_flare": ["essence_flare", "buff"],   # the Ammit's count and its Tap's buff (12 and 15 November)
-	"braced": ["shield", "buff"], "barrier": ["barrier", "buff"], "ward": ["ward", "buff"], "hardened": ["hardened", "buff"],
+	"braced": ["armoured", "buff"], "barrier": ["barrier", "buff"], "ward": ["ward", "buff"], "hardened": ["hardened", "buff"],
 	"phased": ["phased", "buff"], "phasing": ["phased", "buff"], "guarded": ["lock", "ability"], "sealed": ["seal", "ability"], "ore_plate": ["hopper", "ability"], "changed_over": ["carriage_a", "ability"],
 	"suppressed": ["suppress", "debuff"], "webbed": ["web", "debuff"],
 	"numbed": ["numbed", "buff"], "paradox": ["paradox", "debuff"], "cryoed": ["cryo", "debuff"],

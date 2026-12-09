@@ -510,6 +510,26 @@ func component_name(cid: String) -> String:
 	return str(components.get(cid, {}).get("name", cid))
 
 
+## The name of the passive that pulls heat (on_buff_granted's pull_heat) on the dealt chassis a
+## component is Integrated into, "" where none is: the Overdrive Injector's line that it sets off
+## no pull names the Downwash Exchanger (Ryan, 5 December: "Resolve: Do not trigger Downwash
+## Exchanger"), by content, so a rename follows.
+func pull_passive_name(cid: String) -> String:
+	if cid.is_empty():
+		return ""
+	for id in chassis:
+		var c: Dictionary = chassis[id]
+		if str(c.get("status", "")) == "planned" or not (c.get("fixed", []) as Array).has(cid):
+			continue
+		var p = c.get("passive")
+		if not (p is Dictionary):
+			continue
+		for eff in (p as Dictionary).get("effects", []):
+			if eff is Dictionary and str(eff.get("effect", "")) == "pull_heat":
+				return str((p as Dictionary).get("name", ""))
+	return ""
+
+
 ## Every offhand form a dealt chassis carries, its passive's and its branch steps' (the Macaque's),
 ## by its id: the form's own effect, whose name taps open its line wherever text names it (Ryan,
 ## 2 December: "tapping each offhand name should pop up its tip, that which gets applied to its
@@ -1948,17 +1968,21 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		if str(fd.get("targets", "")) != "self":
 			errs.append("%s: a buff that spends its own machine's count lands on itself (targets self)" % where)
 	# A buff that passes its machine's heat for its stacks (the Puffin's dump, 19 November): a status
-	# the engine knows, the heat a stack stands for, and one ally to pass it to (Ryan, 11 November:
-	# "just allies"), so it says no stacks of its own and reaches no team; it consumes nothing else.
-	if fd.has("passes_heat") or fd.has("heat_per_stack"):
+	# the engine knows, the heat a stack stands for, how far it fills the ally (5 December: a share of
+	# the ally's maximum), and allies alone to pass it to (Ryan, 11 November: "just allies"): one, or
+	# every other Frame at once (the Puffin's Heatsink, 7 December), so it says no stacks of its own; it
+	# consumes nothing else.
+	if fd.has("passes_heat") or fd.has("heat_per_stack") or fd.has("pass_to_pct"):
 		if kind != "buff" or not bool(fd.get("passes_heat", false)) or not Effects.STATUS.has(str(fd.get("status", ""))):
 			errs.append("%s: passes_heat is a buff's, granting a status of the engine's for the heat it passes" % where)
 		if int(fd.get("heat_per_stack", 0)) < 1:
 			errs.append("%s: heat_per_stack is the heat a stack of its status stands for: 1 or more, beside passes_heat" % where)
 		if fd.has("stacks"):
 			errs.append("%s: a buff that passes heat grants what the heat makes, so it says heat_per_stack and no stacks" % where)
-		if str(fd.get("targets", "")) != "ally":
-			errs.append("%s: a buff that passes its machine's heat lands on one ally (targets ally)" % where)
+		if not ["ally", "every_other_ally"].has(str(fd.get("targets", ""))):
+			errs.append("%s: a buff that passes its machine's heat lands on one ally or on every other Frame (targets ally or every_other_ally)" % where)
+		if int(fd.get("pass_to_pct", 0)) < 1 or int(fd.get("pass_to_pct", 0)) > 100:
+			errs.append("%s: pass_to_pct is the share of the ally's maximum the heat fills it to, in percent: 1 to 100, beside passes_heat" % where)
 		if fd.has("spends"):
 			errs.append("%s: a buff passes heat or spends a count for its stacks, never both" % where)
 	# A hold on the whole field (the Quintessence Tap's "No Empowered decays this round"): a status that
@@ -2423,9 +2447,13 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		if effect == "add_power" and (trig != "static" or int(eff.get("value", 0)) < 1):
 			errs.append("%s: add_power is static: value, what a weapon's own number gains, 1 or more" % where)
 		# The Puffin's pull (19 November): the most of an ally's heat a piece of equipment spent on it
-		# takes onto this machine, a whole number, 1 or more.
-		if effect == "pull_heat" and (trig != "on_buff_granted" or int(eff.get("value", 0)) < 1):
-			errs.append("%s: pull_heat is on_buff_granted's: value, the most of the ally's heat it takes, 1 or more" % where)
+		# takes onto this machine, a whole number, 1 or more, or all of it (the Puffin's Heatsink, 5 December).
+		if effect == "pull_heat" and (trig != "on_buff_granted" or (int(eff.get("value", 0)) < 1 and not bool(eff.get("all", false))) or (eff.has("value") and bool(eff.get("all", false)))):
+			errs.append("%s: pull_heat is on_buff_granted's: value, the most of the ally's heat it takes, 1 or more, or all true for the whole of it, never both" % where)
+		# The share of the overheat's burn a machine takes (the Puffin's Heatsink, 7 December: "Overheat is
+		# burn half rounded down"), in percent, 1 to 99.
+		if effect == "burn_share" and (trig != "static" or int(eff.get("value", 0)) < 1 or int(eff.get("value", 0)) > 99):
+			errs.append("%s: burn_share is static: value, the share of its burn the machine takes, in percent, 1 to 99" % where)
 		# A slot (18 November): an effect a later grant in the same slot replaces, its name a word.
 		if eff.has("slot") and (not (eff["slot"] is String) or str(eff["slot"]).strip_edges().is_empty()):
 			errs.append("%s: slot names the place a later grant replaces this effect in: a word" % where)

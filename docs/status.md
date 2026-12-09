@@ -39,12 +39,14 @@ and every command `README.md`. A stale line is replaced, never appended to.
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
-  here; read the godot-website repository's article sources on GitHub). Checked 5 December:
-  4.8-beta5 (24 November), 4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none
-  naming the Compatibility renderer, Android export, GDScript or MSAA (the move is Ryan's). The
-  next check is due 19 December; date this line again after each.
-- Tests: 1776 tests, 437,507 checks, green on 4.8-beta4 (7 December, the Death Ray's reboot its
-  own rule). Read the checks' count, never
+  from a cloud container's shell: read the godot-website repository's article sources on GitHub,
+  or the site through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November),
+  4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none naming the Compatibility
+  renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
+  dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
+  this line again after each.
+- Tests: 1799 tests, 437,865 checks, green on 4.8-beta4 (9 December, the Death Ray's own reboot rule
+  merged with main). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -71,8 +73,10 @@ play line in the to-do's Ryan list.
   `tests/test_lays.gd`). The commander's powers ride every fight since 3 December (Ryan: "I'd
   rather have this in play. Go with two slots"): two from the harness's Team page, each on a
   cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
-  cooldowns and values, his rulings of 4 December the bible's section 8's; no policy spends them,
-  so the runners bring none. The rules' The skirmish and The commander's powers; the bible's
+  cooldowns and values, his rulings of 4 December the bible's section 8's. The greedy and the
+  planner spend them since 7 December (his "You can start it"); the balance runner reads them in a
+  column beside the bare cells (`--powers`), the foes sized against the squad alone, and every
+  other runner brings none. The rules' The skirmish and The commander's powers; the bible's
   sections 5 and 8.
 - **The foes.** A move is a short list of steps (`also`) and so is a fall (`on_death`). An attack
   at one machine picks as the round opens, never overkills, may carry an `aim`, and never moves by
@@ -92,10 +96,11 @@ play line in the to-do's Ryan list.
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
   pick, are the rules' Machines (the bible's locked and tiers rows); `tier_lift`'s numbers are
   placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
-  and no screen buys one yet. Fourteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
+  and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: Minerva's White Rhino (tier one) and Giant
-  Sloth (tier three), the Clydesdale's redesign (2 December) and the Wild Boar's kit (3 December).
+  Sloth (tier three), the Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and
+  the Puffin's rework with its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the Wild Boar and the Clydesdale at their tier two's numbers. The designs still to come
@@ -132,9 +137,14 @@ play line in the to-do's Ryan list.
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
   settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
-  plate under its feet, its lines running to its targets (`ChipLayer`), and the rows fit every glass
-  from 16:9 up (`_lay_rows`: the foes take their stacks' room from the top; the bible's rows row); a status chip is a
-  square tile with its number at its corner; a die is spent by dragging a crosshair from it
+  plate under its feet, its lines running to its targets (`ChipLayer`). The rows fit every glass
+  from 16:9 up (`_lay_rows`, the bible's rows row): the foes take their stacks' room from the top,
+  and on a short glass the gaps round the console give way first, then a foe's second row of chips
+  and its plate's size; a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
+  2560), a size down there on his word (7 December). The console's glass is padded and stands clear
+  of the front rank, the floor under it keeps the eye's room, and the Ammit was brought down to the
+  Nemesis's height so the eye may float into the band no machine reaches (6 December, his notes on
+  the merge's layout). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
   stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
@@ -208,9 +218,10 @@ play line in the to-do's Ryan list.
   `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
   the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
   floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
-  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), the
-  Polar Bear crouches through a turn (a sidecar's `move.sink`), and the Macaque's landing is
-  spaced by its time; two engine fixes for the feet turning on the floor and the Nemesis's
+  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), and the
+  Macaque's landing is spaced by its time. Since 7 December every upright walker stands on
+  turning ankles (`docs/walker_rig_proposal.md` section 4: the spiders kept on pitch alone, the
+  old patches and the Polar Bear's crouch retired); two engine fixes for the feet turning on the floor and the Nemesis's
   straight knee in its corners wait on his go (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
@@ -232,9 +243,12 @@ play line in the to-do's Ryan list.
   `tools/anchor_read.gd` reads every fight of a tier at its rating on every squad of its pool, the
   measure the sizing stands on. The bot prices every step of a foe's move and fall by one table
   (`Policy.effect_cost`) and reads a purge ahead of a blow; a brace, a summon, a revival, a
-  swallow, a purge and a merge it still counts as nothing. The small models apart from content are
-  `tools/budget_model.py`, `basics_model.py` and `tide_model.py`; `tools/behaviour_trace.gd` with
-  `tools/trace_compare.py` proves a refactor changes no fight.
+  swallow, a purge and a merge it still counts as nothing. It prices each commander's power in the
+  same terms (`Policy.power_worth`) and uses one worth half a reroll a round of its cooldown;
+  `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The
+  small models apart from content are `tools/budget_model.py`, `basics_model.py` and
+  `tide_model.py`; `tools/behaviour_trace.gd` with `tools/trace_compare.py` proves a refactor
+  changes no fight.
 - **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
   says how to work his screenshots). The frame is the CPU's, about 17.2 ms against 60 Hz's 16.7,
   the map's draw pass 5 of it: the map holds 56 to 60 fps cool and 49 to 54 warm, and the phone
@@ -293,8 +307,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 8. **The screens**: a prototype hangar, the mission map and the draft, a run he can play.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
-    bosses' open calls); the battery plan's rest; audio; art; a policy that spends the commander's
-    powers, so the runner reads them; onboarding before a phone leaves the desk.
+    bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
+    desk.
 
 ## Pages
 
@@ -307,7 +321,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.746 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.752 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables
@@ -315,9 +329,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 419 (6
-  December, from main at `47e3b92`: a run no longer plans its stop, and the two commit stamps) is
-  the last publish. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 425 (8
+  December, from main at `3293f11`: the Polar Bear steps round on the spot within its legs'
+  reach) is the last publish. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page

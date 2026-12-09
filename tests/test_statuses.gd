@@ -16,7 +16,7 @@ const MARKS := ["ablating", "suppressed", "paradox", "vitriol", "webbed", "shock
 ## What a buff component may grant: the eleven of the list it replaced, and the two primers the
 ## engine ran while the validator refused a buff that granted them (a leftover of 7 November).
 const GRANTABLE := ["overcharged", "braced", "primed", "barrier", "ward", "spun_up", "phased", "ricochet", "aile_boost",
-	"aile_blitz", "aile_assault", "charged", "supercooled"]
+	"aile_blitz", "aile_assault", "charged", "supercooled", "max_overdrive"]
 
 
 func _sorted(a: Array) -> Array:

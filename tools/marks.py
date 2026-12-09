@@ -457,6 +457,19 @@ def m_heat():
     return U([tube.difference(bore), marks])
 
 
+def m_armoured():
+    # Armoured: a breastplate with its shoulders, a ridge down its middle and its hem a shallow angle.
+    top, w = 6.0, 5.4
+    r = 12 + w
+    plate = poly((12 - w, top), (9.6, top), (12, top + 2.8), (14.4, top), (r, top), (r + 0.6, top + 4.6), (r - 0.8, top + 8.4),
+                 (r - 0.4, top + 12.0), (12, top + 13.8), (24 - (r - 0.4), top + 12.0), (24 - (r - 0.8), top + 8.4), (24 - (r + 0.6), top + 4.6))
+    cap = disc(6.6, 9.4, 4.6).intersection(box(0, 0, 12, 10.6))
+    caps = U([cap, flip_x(cap)]).difference(plate.buffer(CUT))
+    g = U([plate.difference(bar((12, 10.2), (12, 18.0), w=CUT)), caps])
+    lo, hi = g.bounds[1], g.bounds[3]
+    return affinity.translate(g, 0, 12 - (lo + hi) / 2)
+
+
 def m_coolant():
     # Coolant (the commander's Cold Front): heat shed a stack a turn, the thermometer and an arrow down.
     tube = U([cbox(5.4, 2.2, 11.0, 15.2, 2.0), disc(8.2, 17.4, 4.6)])
@@ -817,6 +830,18 @@ def m_charged():
 def m_supercooled():
     # Supercooled: a weapon loaded with Cryo.
     return loaded(snowflake())
+
+
+def m_overdrive():
+    # Maximum Overdrive (the Puffin's Afterburner, 7 December): every stack of Ablate carried by the
+    # next weapon at once, a round driven by its fire, flying up and to the right with Ablate's flame
+    # behind it. Its own silhouette, never Primed's round beside the flame.
+    r = shell(12.0, 2.6, 9.6, 5.6)
+    fire = shrink(flip_y(flame()), 0.66)
+    fire = move(fire, 0, 11.2 - fire.bounds[1])
+    g = turn(U([gap(fire, r), r]), 45)
+    x0, y0, x1, y1 = g.bounds
+    return move(g, 12.0 - (x0 + x1) / 2.0, 12.0 - (y0 + y1) / 2.0)
 
 
 def m_ammo():

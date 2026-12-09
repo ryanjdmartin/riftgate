@@ -978,6 +978,24 @@
    }
   },
   {
+   "id": "max_overdrive",
+   "category": "status",
+   "name": "Maximum Overdrive",
+   "codex": "Weapons Gain:\n  Resolve: The target gains 1 Ablate per stack ({N}), then remove all Maximum Overdrive.",
+   "status": "implemented",
+   "glossary": false,
+   "design": {
+    "holes": "The Puffin's Overdrive Injector grants it in the Afterburner direction in the place of Empowered, a stack per 2 Heat moved (Ryan, 7 December: \"Injector buff: Maximum Overdrive. Let's still try per two since that 15 is over 5 turns. That's a long time. Ablate is high value and low tempo, right?\"; his idea of 5 December: \"another new buff that gives Ablate on next hit (since Primed isn't actually that impactful, requiring multiple turns if the stack count was large)\"). The name is his. The session's readings, his to turn: it waits for its Frame's next weapon across turns as the primers do, and that weapon's use lays every stack on its target alone, once, a Sprite its area reaches taking none and a kill wasting it. The tip is a session's draft.",
+    "table": {
+     "kind": "buff",
+     "on": "machine",
+     "stacks": "Yes: an Ablate a stack, every stack laid by the next weapon on its target",
+     "lasts": "Until the next weapon it fires, across turns"
+    },
+    "glossary": "Out of the keywords list: the Puffin's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
+   }
+  },
+  {
    "id": "ricochet",
    "category": "status",
    "name": "Ricochet",
