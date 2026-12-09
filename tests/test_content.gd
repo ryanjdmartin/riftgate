@@ -2976,9 +2976,9 @@ func test_a_cooldown_is_whole_rounds_and_every_instant_entry_carries_a_limiter()
 
 
 ## A piece that only swaps its folded die's Carriages prints no limiter (the Clydesdale's Changeover,
-## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its chain onto itself swaps
-## back and rolls again. One that grants beside the swap needs a limiter like any Instant piece, and
-## a turner gives the turn back, Rapid or Instant.
+## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its roll never lands back on it
+## (9 December), so only another roll brings it round. One that grants beside the swap needs a limiter
+## like any Instant piece, and a turner gives the turn back, Rapid or Instant.
 func test_a_turner_alone_needs_no_printed_limiter() -> void:
 	var db := _fresh()
 	var cases := {

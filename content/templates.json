@@ -100,6 +100,7 @@
   {"id": "rule.holds_all_flare", "text": "Resolve: Gain {flare}.", "fills": ["flare"]},
   {"id": "rule.act_again", "text": "Resolve: If the target's die is used, the target acts again.", "fills": []},
   {"id": "rule.turns_die", "text": "Resolve: Swap Carriages.", "fills": []},
+  {"id": "rule.turns_die_roll", "text": "The die may not land on this component again.", "fills": []},
   {"id": "rule.charged", "text": "{cost}: {form}", "fills": ["cost", "form"]},
   {"id": "cost.musters", "text": {"one": "1 Muster", "other": "{n} Musters"}, "fills": ["n"], "count": "n"},
   {"id": "rule.level", "text": {"one": "1 Charge: {form}", "other": "{n} Charges: {form}"}, "fills": ["n", "form"], "count": "n"},

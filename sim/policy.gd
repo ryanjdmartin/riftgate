@@ -2578,7 +2578,7 @@ static func rapid_worth(ms: Skirmish.MechState, f: Face, quick: bool) -> float:
 	if f == null or quick or not f.acts_again() or Effects.steps_die(ms.unit):
 		return 0.0
 	if f.turns_die and Effects.folds_die(ms.unit) > 0:
-		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to
+		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to, never on itself
 	return ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)
 
 

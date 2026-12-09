@@ -3573,7 +3573,7 @@ func _take_effect(use: Use) -> void:
 			elif f.turns_die:
 				# The Changeover (the Clydesdale's; Ryan, 2 December: "Instant. Resolve: Swap
 				# Carriages."): its die swaps to its other Carriage, which stays active from fight to
-				# fight; Instant's roll lands among it below, the Changeover included.
+				# fight; Instant's roll lands among it after the use, never on the Changeover itself.
 				_swap_carriages(ms)
 			elif f.team_rerolls > 0 and not (f.action_price > 0 and who != ms):
 				# A reroll for the team (the Reveille Horn, the Immelmann Booster's own use; Ryan, 15
@@ -3841,10 +3841,14 @@ func _after_use(use: Use) -> void:
 	# again and be spent again; its limit is what it costs and the odds (a raging machine's Knuckles of
 	# Fury, its heat). A stepping die never rolls (Ryan, 26 November: the spin "fights against the rest
 	# of the machine"), so its Instant steps, and the Negentropy Spinner moves it by its count in place
-	# of the step. A fight already won, or a machine its own spend wrecked, rolls nothing.
+	# of the step. A piece that swaps its die's Carriages never rolls itself (the Clydesdale's
+	# Changeover, Ryan, 9 December: "Clydesdale switchover shouldn't be able to roll switchover"): its
+	# Instant roll leaves it out, landing among the Carriage it swapped to, so only another roll (a
+	# team reroll, the next round's, Workhorse II's turn back) brings it round to be used again. A
+	# fight already won, or a machine its own spend wrecked, rolls nothing.
 	if f.acts_again() and ms.alive() and not ms.rebooting and not field_foes().is_empty():
 		var instant := f.has(Face.Keyword.INSTANT)
-		_act_again(ms, instant, advance)
+		_act_again(ms, instant and not f.turns_die, advance)
 		if instant and advance >= 0 and Effects.steps_die(ms.unit):
 			log.append(Templates.say("log.cylinder", {"name": ms.unit.display_name, "n": maxi(1, advance)}))
 		elif instant and Effects.steps_die(ms.unit):
@@ -6681,8 +6685,8 @@ func _roll_again(ms: MechState) -> void:
 
 ## The machine acts again through Rapid's path: the die rolls for free, never onto the entry
 ## just spent (a copy of it may come up), a stepping die stepping; a folded die among its live
-## entries, so a Changeover's roll lands among the Carriage it swapped to. Instant's roll (`itself`) is a
-## true roll over every live entry, itself included. A stepping die steps either way, or moves by
+## entries, so a Changeover's roll, Instant as it is, takes this path and lands among the Carriage it
+## swapped to. Instant's roll (`itself`) is a true roll over every live entry, itself included. A stepping die steps either way, or moves by
 ## `advance` where its piece says so (the Negentropy Spinner's count, at least 1).
 func _act_again(ms: MechState, itself := false, advance := -1) -> void:
 	if previewing:

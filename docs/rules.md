@@ -326,8 +326,9 @@ whole. A second one renews to the larger count, never adds.
   Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
   engine's batteries), and every roll and reroll lands among the Carriage active and its Integrated
   pieces, the Changeover live on both. The Changeover (Instant, used on itself) swaps the
-  Carriages, and Instant's roll lands among the Carriage it swapped to, the Changeover included, so
-  it may swap again. Whatever swaps them (the Changeover, a branch's step), a swap sets off what a
+  Carriages, and Instant's roll lands among the Carriage it swapped to, never on the Changeover, so
+  only another roll (a team reroll, the next round's, Workhorse's turn back) brings it round to be
+  used again. Whatever swaps them (the Changeover, a branch's step), a swap sets off what a
   swap gives its machine. Its Ability, Changed Over, is always on it from a fight's first round, its
   count the Carriage active (1 for Alpha, 2 for Bravo) and its chip wearing A or B with no number,
   kept from fight to fight through the battle and gone as the battle ends, so a battle opens on
@@ -850,8 +851,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   a stepping die (the Cassowary's Negentropy Spinner) needs none: its move never lands back on it,
   so only a team reroll brings it round to be spent again. A piece that only swaps its folded
   die's Carriages (the Clydesdale's Changeover) needs none either: its use deals and grants nothing,
-  so a chain onto itself swaps back and rolls again, and ends on one use of the Carriage it lands
-  on. An entry is Rapid or Instant, never both.
+  and its roll never lands back on it, so only another roll brings it round. An entry is Rapid or
+  Instant, never both.
 - **Cooldown** (a printed property on specific pieces; a passive may grant one to every weapon
   and equipment its machine aims at a foe, none does today, and the longer stands), a cost printed
   along the entry's foot by its clock: once spent, the entry is dark for the rest of the round

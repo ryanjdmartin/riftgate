@@ -173,7 +173,10 @@ func test_every_folded_chassis_has_its_turner_and_a_model_holding_the_raised_bat
 	assert_true(folded > 0, "a folded die in content")
 
 
-func test_an_instant_turner_swaps_and_may_land_on_itself_again() -> void:
+## An Instant turner's roll never lands on itself (Ryan, 9 December: "Clydesdale switchover
+## shouldn't be able to roll switchover"): it lands among the Carriage it swapped to, and nothing
+## goes dark, so a team reroll may bring it round to be used again.
+func test_an_instant_turner_swaps_and_its_roll_never_lands_on_itself() -> void:
 	var again := false
 	for seed_value in range(40):
 		var u := _folded_unit(true, true)
@@ -182,13 +185,24 @@ func test_an_instant_turner_swaps_and_may_land_on_itself_again() -> void:
 		assert_true(_turn(sk), "the turner used on itself")
 		assert_eq(Effects.carriage_up(u), 2, "Bravo active")
 		assert_false(ms.assigned, "and the machine acts again")
-		assert_false(Effects.is_entry_disabled(u, 0), "nothing goes dark: Instant's roll may come back to it")
-		assert_true(ms.face_index == 0 or ms.face_index >= 5, "its roll among Bravo and the turner (%d)" % ms.face_index)
+		assert_false(Effects.is_entry_disabled(u, 0), "nothing goes dark")
+		assert_true(ms.face_index >= 5, "its roll among Bravo alone, never the turner (%d)" % ms.face_index)
+		sk.rerolls_left = 8
+		for k in range(8):
+			sk.reroll([0])
+			if ms.face_index == 0:
+				break
 		if ms.face_index == 0:
 			again = true
-			assert_true(_turn(sk), "used again where its roll found it")
+			assert_true(_turn(sk), "a team reroll brought it round: used again")
 			assert_eq(Effects.carriage_up(u), 1, "Alpha active again")
-	assert_true(again, "over forty fights its roll came back to it")
+			assert_true(ms.face_index >= 1 and ms.face_index <= 4, "its roll among Alpha alone (%d)" % ms.face_index)
+	assert_true(again, "over forty fights a reroll brought it round")
+	var f := Face.from_dict({"kind": "buff", "targets": "self", "keywords": ["instant"], "turns_die": true})
+	assert_true(f.rule_phrases().has(Templates.say("rule.turns_die_roll")), "its line says its roll leaves it out")
+	assert_true(f.describe().contains(Templates.say("rule.turns_die_roll")), "and so does its compact line")
+	var rapid := Face.from_dict({"kind": "buff", "targets": "self", "keywords": ["rapid"], "turns_die": true})
+	assert_eq(rapid.turner_roll_text(), "", "a Rapid turner's own rule says it already")
 
 
 const WORKHORSE_ONE := {"id": "test_swap_buffs", "name": "Swap Buffs", "description": "", "effects": [

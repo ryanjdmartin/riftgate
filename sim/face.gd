@@ -209,7 +209,7 @@ var empties_hopper: bool = false   # an attack: spent, it empties its machine's 
 var braces: int = 0           # any entry: spending it Armours its owner, this many stacks, until its side's next turn begins (the Breaching Plow, 12 October)
 var cooldown: int = -1        # any entry: the rounds it sits out once spent, after the round of the spend (Ryan, 14 October; counted so since 12 November: "change the count so 1 is how I intended"), printed on it; -1 or 0, none (Rapid's own switch-off is the keyword's, never printed)
 var team_rerolls: int = 0     # equipment: spending it gives the team this many rerolls this round, at once and past the round's two (the Reveille Horn, the Immelmann Booster; Ryan, 15 November, in the place of the Rallied buff: "This doesn't need to be a temporary buff or a keyword")
-var turns_die: bool = false   # a buff on itself that swaps a folded die's Carriages and gives the turn back, its roll landing among the Carriage it swapped to (the Clydesdale's Changeover: Ryan, 11 November; Instant since 2 December)
+var turns_die: bool = false   # a buff on itself that swaps a folded die's Carriages and gives the turn back, its roll landing among the Carriage it swapped to and never on itself (the Clydesdale's Changeover: Ryan, 11 November; Instant since 2 December, its roll leaving it out since 9 December)
 ## Reaches every foe in the fight (an attack: the Shift Whistle's lure-all), or the whole team or every machine but its own (a shield or a buff: the
 ## Swallowtail's Mooring Screens the latter): its targeting mode, Every Foe, Every Ally or Every
 ## Other Ally (4 November). Setting it on
@@ -1179,6 +1179,8 @@ func rule_phrases() -> Array[String]:
 	else:
 		if not advances_by.is_empty():
 			out.append(advance_text())
+		if not turner_roll_text().is_empty():
+			out.append(turner_roll_text())
 		if team_rerolls > 0:
 			out.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))
 		if action_price > 0:
@@ -1200,6 +1202,14 @@ func rule_phrases() -> Array[String]:
 	for n in range(1, levels.size() + 1):
 		out.append(Templates.say("rule.level", {"n": n, "form": level_form(n).describe()}))   # each form by its Charges, last (the Giant Sloth's gun)
 	return out
+
+
+## The Changeover's roll (Ryan, 9 December: "Clydesdale switchover shouldn't be able to roll
+## switchover"): an Instant piece that swaps its die's Carriages never lands back on itself, said
+## beside Instant's own tip, which says the die may. Empty for any other entry (a Rapid turner's
+## roll never lands on it by Rapid's own rule).
+func turner_roll_text() -> String:
+	return Templates.say("rule.turns_die_roll") if turns_die and has(Keyword.INSTANT) else ""
 
 
 ## The Negentropy Spinner's rule: by its store's count, at least 1, and in a fight the places it
@@ -1310,6 +1320,8 @@ func describe() -> String:
 				rules.append(Templates.say("rule.act_again"))
 			elif kind == Kind.BUFF and turns_die:
 				rules.append(Templates.say("rule.turns_die"))   # the Changeover's: a buff that grants nothing, its turn its whole effect
+				if not turner_roll_text().is_empty():
+					rules.append(turner_roll_text())
 			elif kind == Kind.BUFF and team_rerolls > 0:
 				rules.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))   # the Horn's and the Booster's: no status, the reroll its whole effect
 			elif kind == Kind.BUFF and not spends.is_empty():

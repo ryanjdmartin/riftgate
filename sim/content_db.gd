@@ -2174,9 +2174,10 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# Spinner to the chamber before it, a reroll, the Spinner again, and fire). The exit: a
 	# stepping-die piece that ever chains onto itself for free gets a limiter of its own. A piece that
 	# only swaps its folded die's Carriages (the Clydesdale's Changeover, Ryan, 2 December: "Instant.
-	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, so a chain onto itself
-	# swaps back and rolls again, and the chain ends on one use of the Carriage it lands on. The exit:
-	# a swap that pays every time it chains (Workhorse I's buff a swap) reading as a free chain in play.
+	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, and its roll never
+	# lands back on it (9 December: "Clydesdale switchover shouldn't be able to roll switchover"), so
+	# only another roll brings it round to be used again, as the Spinner's. The exit: a turner that
+	# grants beside its swap, which takes a limiter like any Instant piece (the check below).
 	var turner := bool(fd.get("turns_die", false)) and int(fd.get("power", 0)) <= 0 and not fd.has("status")
 	if instant and not planned and not stepped and not turner and int(fd.get("cooldown", 0)) <= 0 \
 			and int(fd.get("heat", 0)) <= 0 and int(fd.get("volatile", 0)) <= 0 and int(fd.get("shield_cost", 0)) <= 0:
