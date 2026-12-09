@@ -1985,13 +1985,13 @@ func _foe_abilities(foe: Foe) -> Array:
 		# The goblins' (Ryan, 20 November: "goblins only attack when they have any buff, or are
 		# predicted to get one"): the rule its every round's move is chosen by, said on its chip.
 		rows.append([Terms.glyph("timid"), "", Templates.say("ability.timid"), Terms.colour("timid"), "ability"])
-	if foe.takes() or Effects.has(foe, "appropriated"):
+	var taken := Effects.stacks_of(foe, "appropriated")
+	if taken > 0:
 		# Gilgamesh's (Ryan, 16 November: "make it his ability, a number that fluctuates depending
-		# on what he's currently holding"): the rule he plays by from the fight's start, its
-		# number the piece he holds and nothing while he holds none. No Purge reaches it.
-		var taken := Effects.stacks_of(foe, "appropriated")
-		var word := str(Effects.status_name("appropriated"))
-		rows.append([_foe_glyph("appropriated"), str(taken) if taken > 0 else "", Templates.say("term.count", {"term": word, "n": taken}) if taken > 0 else word,
+		# on what he's currently holding"): his Ability, its number the piece he holds, worn only
+		# while he holds one (9 December: "Appropriated only needs to show when something is
+		# appropriated"). No Purge reaches it.
+		rows.append([_foe_glyph("appropriated"), str(taken), Templates.say("term.count", {"term": str(Effects.status_name("appropriated")), "n": taken}),
 			_foe_chip_colour("appropriated"), "ability"])
 	for what in Foe.IMMUNITIES:
 		# An immunity (17 November): what of the team's never lands on it, always or while the

@@ -318,7 +318,7 @@ whole. A second one renews to the larger count, never adds.
   unlocks it; locks clear each round. A hold shows the whole die, its loadout, every entry as
   the fight has it: its live numbers (Empowered, Sapped and every other source counted) and its
   state, a corrupted entry's stacks at its tile's top corner and a jammed or rebooting one dark with
-  its rounds at the bottom, the one showing marked.
+  its rounds at the bottom, the one showing in brackets and no other dimmed for it.
 - **A folded die** (the Clydesdale's Omni-Functional Carriage Racks): its hardpoints are two
   Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
   engine's batteries), and every roll and reroll lands among the Carriage active and its Integrated
@@ -1840,9 +1840,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   the heal mended, whoever else carries more marks (the Cleric's Cure, one patient).
 - **A take** (Gilgamesh's Collect): a blow that lays Jammed on the entry its machine shows, then a step
   of his own: he gains Appropriated, that entry's number, a weapon's printed blow and 1 for
-  anything else, a fake. Appropriated is his Ability, a chip he wears from the fight's start
-  whose number is the piece he holds: no Purge reaches it, and what he takes next replaces
-  it. His Borrowed Blade is a blow whose number is his Appropriated in place of his attack; it
+  anything else, a fake. Appropriated is his Ability, a chip he wears while he holds a piece,
+  its number that piece's: no Purge reaches it, and what he takes next replaces it. His Borrowed Blade is a blow whose number is his Appropriated in place of his attack; it
   comes only as Collect's follow-up, only while he holds something, and the swing spends it. A
   Ward turns the jam and the take away together.
 - **A special** stands in the blow's place as a move's first step, or follows it as a later one: brace (Armoured, its value in stacks, an armour point each, until the
