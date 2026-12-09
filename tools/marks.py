@@ -370,12 +370,14 @@ def m_cooldown():
 
 
 def m_corrupt():
-    # Corrupted: a chip with its circuit broken.
-    body = cbox(5.4, 5.4, 18.6, 18.6, 1.6)
-    pins = U([box(x, 2.2, x + 1.8, 5.4) for x in (7.6, 11.1, 14.6)] + [box(x, 18.6, x + 1.8, 21.8) for x in (7.6, 11.1, 14.6)]
-             + [box(2.2, y, 5.4, y + 1.8) for y in (7.6, 11.1, 14.6)] + [box(18.6, y, 21.8, y + 1.8) for y in (7.6, 11.1, 14.6)])
-    crack = bar((10.6, 4.6), (13.4, 9.6), (9.8, 13.0), (13.6, 19.6), w=CUT)
-    return U([body, pins]).difference(crack)
+    # Corrupted: a block glitched, its bands knocked off true (Ryan, 9 December, of four drafts: "Use D
+    # for corrupted"; the chip with its circuit broken was lost at a phone's scale).
+    bands = []
+    y = 3.0
+    for dx in (-1.8, 2.2, -0.6, 1.4):
+        bands.append(box(5.0 + dx, y, 19.0 + dx, y + 3.2))
+        y += 3.2 + 1.6
+    return U(bands)
 
 
 def m_cryo():
@@ -752,6 +754,18 @@ def m_star():
     return star(12, 12.8, 10.2, 4.2, 5)
 
 
+def m_strikes():
+    # Strikes: hits per use, three cuts side by side as a tally is kept, the count after the mark (Ryan,
+    # 9 December: "show the total number, and have hits be an icon"). A session's draft.
+    def cut(x0, y0, x1, y1, w=4.4):
+        dx, dy = x1 - x0, y1 - y0
+        k = math.hypot(dx, dy)
+        nx, ny = -dy / k * w / 2.0, dx / k * w / 2.0
+        mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        return poly((x0, y0), (mx + nx, my + ny), (x1, y1), (mx - nx, my - ny))
+    return U([cut(2.4 + i * 6.6, 21.0, 8.0 + i * 6.6, 3.0) for i in range(3)])
+
+
 def m_suppress():
     # Suppressed: cannot act, a pause in a ring (Numbed is the same, struck through).
     return U([ring(12, 12, 9.8, 2.4), PAUSE])
@@ -779,6 +793,17 @@ def m_taken():
 def m_vitriol():
     # Vitriol: acid, a drop and the smaller ones it throws.
     return U([_drop(10.0, 2.4, 5.8), disc(19.2, 7.2, 2.1), disc(19.6, 13.0, 1.5)]).difference(arc(10.0, 15.8, 3.4, 100, 170, w=CUT))
+
+
+def m_timid():
+    # Timid: a hare's ears laid back over its small round head, fear in the ears (Ryan, 9 December, of
+    # four drafts: "D for timid"; it had worn the shield).
+    head = disc(12.0, 15.6, 5.6)
+    ear = affinity.scale(disc(0, 0, 1.0), 1.9, 5.2)
+    left = affinity.rotate(move(ear, 8.6, 9.0), -48, origin=(10.0, 12.6))
+    right = affinity.rotate(move(ear, 15.4, 9.0), 48, origin=(14.0, 12.6))
+    eyes = U([disc(10.0, 15.6, 1.0), disc(14.0, 15.6, 1.0)])
+    return U([gap(U([left, right]), head, 1.0), head.difference(eyes)])
 
 
 def m_ward():
