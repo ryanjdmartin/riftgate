@@ -14596,3 +14596,34 @@ the readout's frame and one frame drawn, the best of three, gl_compatibility at 
 
 The battle builds each machine's portrait as it opens, so the first read lands there, not on a tap.
 Not yet read on the Pixel.
+
+## 9 December: the White Rhino in two squads beside the tier's other tanks, a direction
+
+`tools/balance.gd -- --seeds 30 --policies greedy --team <tank>,cassowary,prairie_dog --team
+<tank>,macaque,cottonmouth --rows team:<tank>+cassowary+prairie_dog,team:<tank>+macaque+cottonmouth`
+at `8198f4b7`, for the White Rhino, the Storm Petrel and the Wild Boar: each tank in the same two
+squads against the 101 packs, its kit as tier one with no branch. The White Rhino's ran in four
+parts and merged (`--part`, `--merge`): its fights run about a fifth slower than the others', past
+two hours on one core.
+
+Row means, a direction at 30 seeds a cell (about 2 points of band on a row's mean), the Cassowary's
+squad first. Win rate: the White Rhino's squads 82.2 and 82.9, the Storm Petrel's 79.1 and 80.7, the
+Wild Boar's 78.9 and 79.2. Hull lost a fight: 22.7 and 23.5 against 25.5 to 27.3. Over the 21
+bosses: 76.7 and 70.5 against 66.4 and 62.4 (the Storm Petrel) and 60.2 and 59.4 (the Wild Boar).
+Over the 34 lone packs (x1): all three at 94 to 95. Packs under half: 18 and 17 against 21 to 23.
+The White Rhino's squads run 20 points or more over both others' on the Fiend of Fire, the Matador
+and Mandrake x4, and in one squad or both on the Vampire Lord, the Marsh Serpent and the Obsidian
+Tyrant. They trail by 20 or more on the Grave Giant x1 (0 of 30 in both squads; the others' 7 to
+37) and in one squad each on Dread Knight x2 (60 against the Storm Petrel's 90) and the Marsh
+formation with Revenants (13 against the Wild Boar's 33). The Polarity Inversion Field is 12 and
+13 per cent of each squad's spends, about a third of the White Rhino's own.
+
+The Grave Giant's thirty are stalls, not wipes (its trace, seed 1, the Cassowary's squad: 60
+rounds, the squad ending at 32/36, 15/24 and 20/20 hull). The field holds the lone Sprite two
+rounds and no other Frame may target it, so both allies give those rounds to a reboot; the bot
+lays it twelve times in the sixty, and the Giant knits and rises faster than the White Rhino alone
+wears it down. `Policy.invert_score` prices what the field keeps off the team and never the damage
+it keeps the team from dealing, so against a lone Sprite the bot spends it where a player would
+weigh the allies' two lost turns: a blind spot in the bot, not the kit's number. Both Giants stall
+for every tank's squads (the Charnel Giant x1 at 0 to 7 for all three), which is the foes' line's
+question, not the tank's.
