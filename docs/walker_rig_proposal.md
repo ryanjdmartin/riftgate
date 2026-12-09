@@ -245,8 +245,14 @@ of a stride going straight, and each foot lands for the turn to come as it does 
 (`Map3D._turn_ahead`, and `_way_ahead` now follows the facing through the set-off's turn, not the path's
 heading), which ends where the machine comes to rest, so the last feet down land square. Its pace is
 still held to three quarters of its full speed (`PIVOT_CAP`), which for the bear is a turn of 1.1 radians
-a second: the set-off's turn peaks there; the turn to a facing at rest (`REST_TURN_RATE`) peaks at 3 to
-5, and its feet are stepped out of turn through that as before (section 8).
+a second: the set-off's turn peaks there, a half turn's at 1.8.
+
+A standing machine turns to its facing at one pace however far it has to turn, walker or not (Ryan, 9
+December: "the rest turn shouldn't change speed, it should be consistent regardless of distance it has
+to travel. the quick turn will look weird regardless of unit"; `Map3D.turn_steady`, `REST_TURN_SPEED`
+1.2 radians a second, a session's first number for his eye: the bear's feet follow it, and 1.5 as well
+as 1.2, where 2 steps them out of turn). It was a chase that turned faster the further it had to go,
+3 to 5 radians a second.
 
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
@@ -274,9 +280,11 @@ a cycle of the landing still counts, `PLAN_CLEAR_LEAD`), and steps again where i
 short. On the Route's corners the soles cross by 3 units at the most against 23, and 6 of 30 lifts are
 forced against 4 of 34.
 
-The Route (9 December, on his "Should we change the route in the hangar to show more types of turns?")
-turns the machine a third of a turn at rest after each move, at the map's pace for a standing machine,
-which makes its set-offs a sixth of a turn and a half.
+The Route (9 December: "Something that shows sharper turns and shallower turns") runs corners of a sixth
+of a turn and of a third, each both ways, and turns the machine a third of a turn at rest after each
+move, which makes its set-offs a sixth of a turn and a half. Through a third of a turn at full speed
+the bear turns at 4 radians a second and its outer soles cross by 24 units again, 14 of 38 cornering
+lifts forced: no footfall its legs reach clears that corner.
 
 ## 6. Order of work
 
@@ -307,9 +315,10 @@ which makes its set-offs a sixth of a turn and a half.
 
 - The Polar Bear's hind foot landing short of the fore foot's heel in a tight corner (section 5b), a
   trial for his read running: whether the extra step it costs reads better than the clip did.
-- The turn to a facing at rest against a walker's feet (section 5b): the map turns a standing machine at
-  up to 5 radians a second, and the bear's feet step round at 1.1 (the Route shows it since 9 December);
-  whether a walker turns to its facing at the pace its feet go.
+- The pace a standing machine turns to its facing at (section 5b): 1.2 radians a second, a first number
+  for his eye, on the Route and the map alike.
+- The set-off's turn, which still runs the faster the further it has to turn (a half turn's peaks at
+  1.8 radians a second, and steps the bear's feet out of turn): whether it takes the one pace too.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the

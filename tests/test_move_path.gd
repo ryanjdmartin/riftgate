@@ -178,6 +178,28 @@ func test_an_oversteering_nose_swings_into_each_corner_without_a_jolt() -> void:
 	assert_true(absf(settled.x - 1.0) < 0.001 and absf(settled.y) < 0.001, "and it settles where it is sent, without ringing")
 
 
+func test_a_standing_machine_turns_at_one_pace_however_far_it_has_to_turn() -> void:
+	# Ryan, 9 December: "the rest turn shouldn't change speed, it should be consistent regardless of
+	# distance it has to travel". A sixth of a turn and a half both run at REST_TURN_SPEED, the
+	# half taking the longer, and each comes to rest on its facing.
+	var dt := 1.0 / 60.0
+	var took: Array = []
+	for want in [PI / 3.0, PI * 0.999]:
+		var at := Vector2(0.0, 0.0)
+		var peak := 0.0
+		var frames := 0
+		while frames < 600 and (absf(at.x - want) > 1e-6 or absf(at.y) > 1e-6):
+			at = Map3D.turn_steady(at.x, at.y, want, dt)
+			peak = maxf(peak, absf(at.y))
+			frames += 1
+		assert_true(absf(peak - Map3D.REST_TURN_SPEED) < 1e-6, "a turn of %.0f degrees runs at the one pace (%f radians a second)" % [rad_to_deg(want), peak])
+		assert_true(frames < 600, "and comes to rest on its facing")
+		took.append(float(frames) * dt)
+	assert_true(absf((took[1] - took[0]) - (PI * 0.999 - PI / 3.0) / Map3D.REST_TURN_SPEED) < 0.05, "so the further turn takes as much longer as it is further (%f and %f seconds)" % [took[0], took[1]])
+	var fast := Map3D.turn_steady(0.0, 4.0, 1.0, dt)
+	assert_true(fast.y < 4.0 and fast.y > Map3D.REST_TURN_SPEED, "a turn rate it arrives with comes down to the pace, not in a frame")
+
+
 func test_a_corner_eases_its_turn_in_and_out() -> void:
 	# Ryan, 6 October, the seventh notes: the drift still jerked as each corner began. A quadratic
 	# arc's curvature starts at once where it leaves the straight, so a quick machine's travel

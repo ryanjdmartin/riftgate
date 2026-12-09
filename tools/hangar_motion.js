@@ -33,7 +33,7 @@ const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow t
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
 const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
-const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_RATE = 4.0;   // Map3D
+const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_SPEED = 1.2, REST_TURN_ACCEL = 8.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
 const DRIFT_AHEAD = 0.35, DRIFT_WINDOW = 1.4, DRIFT_RATE = 4.5, DRIFT_MAX = 1.55, DRIFT_GAIN = 2.0;   // Map3D: the same for a drifter, eased into its kick-out (Map3D.oversteer_ease)
 const oversteerEase = (over) => clamp((over - 0.5) / 1.0, 0, 1);
@@ -57,6 +57,16 @@ function turnToward(facing, vel, want, rate, dt) {
   for (let i = 0; i < n; i++) {
     const acc = clamp(wrapPi(want - facing) * w * w - 2 * w * vel, -TURN_ACCEL_MAX, TURN_ACCEL_MAX);
     vel = clamp(vel + acc * h, -TURN_RATE_MAX, TURN_RATE_MAX); facing += vel * h;
+  }
+  return [facing, vel];
+}
+// Map3D.turn_steady: a standing machine's turn to its facing, at one pace however far it has to go, eased in and out.
+function turnSteady(facing, vel, want, dt) {
+  const n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
+  for (let i = 0; i < n; i++) {
+    const left = wrapPi(want - facing), go = Math.sign(left) * Math.min(REST_TURN_SPEED, Math.sqrt(2 * REST_TURN_ACCEL * Math.abs(left)));
+    vel = vel < go ? Math.min(go, vel + TURN_ACCEL_MAX * h) : Math.max(go, vel - TURN_ACCEL_MAX * h);
+    if (Math.abs(left) < 1e-3 && Math.abs(vel) * h >= Math.abs(left)) { facing += left; vel = 0; } else facing += vel * h;
   }
   return [facing, vel];
 }
@@ -2823,10 +2833,11 @@ class MovePath {
 // ---------------------------------------------------------------- the route (Map3D._corner)
 // Flat-topped hexes, the map's: neighbours at 90, 30, -30, -90, -150 and 150 degrees, a
 // step of sqrt(3) circumradii. Two long moves that close a loop (Ryan, 4 October: a longer
-// run to judge, fewer stops): three steps north and a turn through north-east and south-east;
-// three steps south and a turn back through south-west and north-west. Each move runs along
-// its MovePath curve; between moves the machine eases to the facing the simulation records,
-// its last step's (Map3D, REST_TURN_RATE). The hex is sized to the machine as the map fits it
+// run to judge, fewer stops; 9 December: "Something that shows sharper turns and shallower
+// turns"): north, a sixth of a turn right, one left and a third right; then south, two sixths
+// right, a third left and straight on home. Each move runs along its MovePath curve; between
+// moves the machine turns to the facing the simulation records, its last step's
+// (Map3D.turn_steady). The hex is sized to the machine as the map fits it
 // (Map3D.SIZE_FIT: its widest extent is so many hex widths by its class by mass) and a step
 // takes the map's time for its move (BattleMapView.MECH_PACE: seconds a hex by its move in
 // hexes, straight between the keys), so the pace here is the pace on the map (MechRig.map_speed).
@@ -2847,10 +2858,10 @@ function mechSecondsPerHex(move) {
   return MECH_PACE[MECH_PACE.length - 1][1];
 }
 const DIRS = {N: 90, NE: 30, SE: -30, S: -90, SW: -150, NW: 150};
-const ROUTE = [["N", "N", "N", "NE", "SE"], ["S", "S", "S", "SW", "NW"]];
+const ROUTE = [["N", "N", "NE", "N", "SE"], ["S", "SW", "NW", "S", "S"]];
 const PAUSE = 1.2;
 // At rest after each move it turns to face another way, as a machine on the map turns to the facing the simulation records (a third of a
-// turn at the map's own pace for it, REST_TURN_RATE), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
+// turn at the map's own pace, REST_TURN_SPEED), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
 // loop shows that turn, and set-offs of a sixth of a turn and of a half (Ryan, 9 December: "show more types of turns").
 const FACE = [90, 30], FACE_AT = 0.6, FACE_HOLD = 1.6;
 // A direction in degrees (0 east, 90 north) to the ground plane: x east, -z north.
@@ -2873,7 +2884,7 @@ class Route {
       // At rest between moves: ease to the recorded facing, then set off.
       this.rested += dt;
       if (this.faceTo !== null && this.rested >= FACE_AT) { this.rest = this.faceTo; this.faceTo = null; }
-      [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, this.rest, REST_TURN_RATE, dt);
+      [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, dt);
       this.pause -= dt;
       if (this.pause <= 0) {
         const centres = [this.pos]; let p = this.pos;
@@ -2895,7 +2906,7 @@ class Route {
       if (this.move === 0) this.pos = {x: 0, z: 0};
       // The frame the move ends still turns, toward the facing it now rests on, as the map's
       // standing machine does at once (a nose still easing out of a drift froze a frame here).
-      [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, this.rest, REST_TURN_RATE, dt);
+      [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, dt);
       return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(move)};
     }
     const [here, tan, sp, along] = this.curve.at(this.t);
@@ -2936,7 +2947,7 @@ class Route {
     const ahead = [];
     if (!move.plan || Math.abs(this.turnVel) <= 1e-3) return ahead;
     let f = this.facing, v = this.turnVel;
-    for (let i = 0; i < AHEAD_STEPS; i++) { [f, v] = turnToward(f, v, this.rest, REST_TURN_RATE, AHEAD_STEP); ahead.push([0, 0, f - this.facing]); }
+    for (let i = 0; i < AHEAD_STEPS; i++) { [f, v] = turnSteady(f, v, this.rest, AHEAD_STEP); ahead.push([0, 0, f - this.facing]); }
     return ahead;
   }
   where() { return this.curve && this.here ? this.here : this.pos; }

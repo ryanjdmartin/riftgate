@@ -89,7 +89,8 @@ var _outlined: Dictionary = {}  # unit id -> [the model, its bounds in its own s
 var _heading: Dictionary = {}   # unit id -> the yaw the move is heading, radians, while a move plays
 var _last_pos: Dictionary = {}  # unit id -> the seat's position last frame, for the speed
 var _rest_yaw: Dictionary = {}  # unit id -> the facing it settles to at rest; eased, never snapped (Ryan, 4 October)
-const REST_TURN_RATE := 4.0     # per second: a standing machine turns to its recorded facing this briskly
+const REST_TURN_SPEED := 1.2    # radians a second: a standing machine turns to its recorded facing at this one pace, however far it has to turn (Ryan, 9 December; turn_steady)
+const REST_TURN_ACCEL := 8.0    # radians a second a second it eases into that pace and out of it onto its facing
 const SLIDE_RATE_SNAP := 12.0   # per second: a machine with no slide follows its heading round the curve, smoothly (Ryan, 4 October: was 30, a snap)
 const SLIDE_RATE_FULL := 2.2    # per second: a slide of 1 lets the facing lag the path through a corner
 const OVERSTEER_AHEAD := 0.4    # seconds along the path an oversteering nose looks ahead, so it turns in before the corner
@@ -1138,7 +1139,7 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 		# a lagging facing (the Dingo's drift) never snaps round.
 		var turn := 0.0
 		if _rest_yaw.has(uid):
-			var settled := turn_toward(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), float(_rest_yaw[uid]), REST_TURN_RATE, delta)
+			var settled := turn_steady(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), float(_rest_yaw[uid]), delta)
 			pivot.rotation.y = settled.x
 			_turn_vel[uid] = settled.y
 			turn = settled.y
@@ -1213,7 +1214,7 @@ static func _turn_ahead(facing: float, vel: float, want: float) -> Array:
 	var out: Array = []
 	var turned := Vector2(facing, vel)
 	for i in range(AHEAD_STEPS):
-		turned = turn_toward(turned.x, turned.y, want, REST_TURN_RATE, MechRig.AHEAD_STEP)
+		turned = turn_steady(turned.x, turned.y, want, MechRig.AHEAD_STEP)
 		out.append(Vector3(0.0, 0.0, turned.x - facing))
 	return out
 
@@ -1331,6 +1332,26 @@ static func turn_toward(facing: float, vel: float, want: float, rate: float, del
 		var acc := clampf(wrapf(want - facing, -PI, PI) * w * w - 2.0 * w * vel, -TURN_ACCEL_MAX, TURN_ACCEL_MAX)
 		vel = clampf(vel + acc * h, -TURN_RATE_MAX, TURN_RATE_MAX)
 		facing += vel * h
+	return Vector2(facing, vel)
+
+
+## A standing machine's facing and turn rate after `delta` seconds of turning to `want`: at one
+## pace however far it has to go (REST_TURN_SPEED; Ryan, 9 December: "it should be consistent
+## regardless of distance it has to travel"), eased into and out of (REST_TURN_ACCEL), where
+## turn_toward's chase turns faster the further it is from its aim. A turn rate it arrives with
+## (a move ending on a lagging facing) comes down to the pace as fast as turn_toward's does.
+static func turn_steady(facing: float, vel: float, want: float, delta: float) -> Vector2:
+	var n := maxi(1, int(ceil(delta / 0.01)))
+	var h := delta / float(n)
+	for i in range(n):
+		var left := wrapf(want - facing, -PI, PI)
+		var go := signf(left) * minf(REST_TURN_SPEED, sqrt(2.0 * REST_TURN_ACCEL * absf(left)))
+		vel = move_toward(vel, go, TURN_ACCEL_MAX * h)
+		if absf(left) < 1e-3 and absf(vel) * h >= absf(left):
+			facing += left
+			vel = 0.0
+		else:
+			facing += vel * h
 	return Vector2(facing, vel)
 
 
