@@ -145,6 +145,7 @@ const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
 const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
 const PLAQUE_HOLD := 1.0   # seconds the replay holds on a named move's plaque (decided 9 October; a placeholder, judged running); the pace setting does not shorten a read
+const SKIP_HOLD := 1.0     # seconds the replay holds on a foe whose action a stun took (_land_skip), a read as the plaque's is
 const PLAQUE_Y := -10.0    # the plaque's top, from 14 under the foes' ground's top: over the foes, where the other world is
 ## RIFTGATE_PLAQUE_DEBUG=1: the plaque fires one of the field's move names after another.
 static var PLAQUE_DEBUG := OS.get_environment("RIFTGATE_PLAQUE_DEBUG") == "1"
@@ -187,6 +188,13 @@ var _overheat_debug_at := 0.0
 static var ROUND_CUE_DEBUG := OS.get_environment("RIFTGATE_ROUND_CUE_DEBUG") == "1"
 const ROUND_CUE_DEBUG_EVERY := 3.0
 var _round_debug_at := 0.0
+## RIFTGATE_STALL_DEBUG=1: every STALL_DEBUG_EVERY seconds the next foe plays a lost action (_land_skip),
+## its Suppressed chip worn for the moment where it has none, to judge it running. Nothing in the
+## fight changes.
+static var STALL_DEBUG := OS.get_environment("RIFTGATE_STALL_DEBUG") == "1"
+const STALL_DEBUG_EVERY := 2.0
+var _stall_debug_at := 0.0
+var _stall_debug_n := 0
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
 ## judge them running.
@@ -341,6 +349,9 @@ func _process(delta: float) -> void:
 	if ROUND_CUE_DEBUG and _round_cue != null and _fight_t - _round_debug_at > ROUND_CUE_DEBUG_EVERY:
 		_round_debug_at = _fight_t
 		_round_cue.fire()
+	if STALL_DEBUG and not _replay_shade.visible and _fight_t - _stall_debug_at > STALL_DEBUG_EVERY:
+		_stall_debug_at = _fight_t
+		_stall_debug()
 	if OVERHEAT_DEBUG and not _replay_shade.visible and _fight_t - _overheat_debug_at > OVERHEAT_DEBUG_EVERY:
 		_overheat_debug_at = _fight_t
 		for k in range(mini(sk.mechs.size(), _mech_views.size())):
@@ -5293,6 +5304,10 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 		if int(st.get("drain", 0)) > 0:
 			tw.tween_callback(_land_drain.bind(int(st["drain"])))
 			tw.tween_interval(beat * 0.5)
+		if bool(st.get("skip", false)):
+			# Held for a read, as a plaque is, whatever the pace: the next foe's lead comes out of it.
+			tw.tween_callback(_land_skip.bind(actor))
+			tw.tween_interval(maxf(0.1, SKIP_HOLD - lead) if switching else SKIP_HOLD)
 		if switching:
 			# The next foe lights while this one's move settles, its lead out of the beat.
 			tw.tween_callback(_spotlight.bind(before["views"].get(steps[k + 1]["foe"])))
@@ -5496,12 +5511,15 @@ func _replay_steps(before: Dictionary) -> Array:
 	for dr in sk.turn_drains:
 		# A drain landing, its own beat after its move is named: the REROLL button is struck.
 		steps.append({"seq": int(dr.get("seq", 0)), "foe": dr["foe"], "name": "", "named": false, "announce": "", "blow": [], "drain": int(dr.get("value", 0))})
+	for lost in sk.turn_skips:
+		# A foe whose action a stun took, lit at its place in the order and shown held (_land_skip).
+		steps.append({"seq": int(lost.get("seq", 0)), "foe": lost["foe"], "name": "", "named": false, "announce": "", "blow": [], "skip": true})
 	steps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["seq"]) < int(b["seq"]))
 	var last_foe = null
 	var last_name := ""
 	for st in steps:
-		if st.has("drain"):
-			continue   # a landing, no move of its own: the names either side of it read as one
+		if st.has("drain") or st.has("skip"):
+			continue   # a landing or a lost action, no move of its own: the names either side of it read as one
 		if bool(st["named"]) and not (st["foe"] == last_foe and str(st["name"]) == last_name):
 			st["announce"] = str(st["name"])
 		last_foe = st["foe"]
@@ -5597,6 +5615,49 @@ func _spotlight(v) -> void:
 		_lit.acting = true
 		_lit.set_process(true)
 		_lit.queue_redraw()
+
+
+## A foe whose action a stun took, at its place in the foes' turn (Ryan, 9 December: "There needs to
+## be a suppressed animation or something to indicate it's skipping its action"): lit as any foe
+## acting, it lurches toward the machines and is caught short, shuddering in place, while its
+## Suppressed chip flares as the stun is spent and the stun's name rises off it (UnitView.stall),
+## to the console's refusal.
+func _land_skip(v) -> void:
+	if not (v is UnitView) or not is_instance_valid(v) or v.dead or not v.visible:
+		return
+	_animate_stall(v)
+	(v as UnitView).stall(status_glyph("suppressed"), str(Effects.status_name("suppressed")).to_upper())
+	Sound.play("refuse", -2.0)
+
+
+## The lurch caught short (_land_skip): a jolt toward the machines, a shudder held there, and back to
+## its place, as every animation on a view returns it (_settle).
+func _animate_stall(v: UnitView) -> void:
+	if not is_inside_tree():
+		return
+	_settle(v)
+	var origin: Vector2 = _home.get(v, v.position)
+	var lurch := origin + Vector2(0.0, 12.0)
+	var tw := _track(v, create_tween())
+	tw.tween_property(v, "position", lurch, 0.08).set_ease(Tween.EASE_OUT)
+	for k in range(8):
+		tw.tween_property(v, "position", lurch + Vector2(7.0 if k % 2 == 0 else -7.0, 0.0), 0.04)
+	tw.tween_property(v, "position", origin, 0.22).set_ease(Tween.EASE_IN_OUT)
+
+
+## The stall's debug beat (STALL_DEBUG): the next foe on the field plays a lost action, wearing a
+## Suppressed chip for the moment if it has none, so the flare has a chip to burst from.
+func _stall_debug() -> void:
+	var views := _live_foe_views()
+	if views.is_empty():
+		return
+	_stall_debug_n += 1
+	var v: UnitView = views[_stall_debug_n % views.size()]
+	var glyph := status_glyph("suppressed")
+	if not v.statuses.any(func(c) -> bool: return str(c[0]) == glyph):
+		v.statuses = v.statuses + [[glyph, "", _foe_chip_colour("suppressed"), "status", "debuff"]]
+		v.queue_redraw()
+	_land_skip(v)
 
 
 ## The plaque: the move's name in the other world's window, centred over the foes' rows,

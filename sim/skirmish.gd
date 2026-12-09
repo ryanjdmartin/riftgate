@@ -320,7 +320,11 @@ var _scale_now := 1.0
 ## Every special of the last enemy turn (a defend, buff or debuff in place of a blow), for
 ## the screen to announce on its plaque in order: {foe, name, kind, seq}.
 var turn_specials: Array = []
-var _seq: int = 0   # the order of the turn's blows and specials, shared by both lists
+## Every foe whose action a stun took in the last enemy turn, at its place in the order, for the
+## screen to show it lost (Ryan, 9 December: "There needs to be a suppressed animation or something
+## to indicate it's skipping its action"): {foe, seq}. The rules never read it.
+var turn_skips: Array = []
+var _seq: int = 0   # the order of the turn's blows, specials and skips, shared by the lists
 ## The team's kills this fight (is_kill), counted at the death check: a spend's kills are the
 ## difference across it (the kill triggers), and a grudge reads the whole.
 var team_kills: int = 0
@@ -4114,6 +4118,7 @@ func _enemy_turn() -> void:
 	_blow_event = []
 	turn_needles.clear()
 	turn_specials.clear()
+	turn_skips.clear()
 	turn_drains.clear()
 	_seq = 0
 	# Foes act in the order they stand: front rank left to right, then the back rank. A
@@ -4157,6 +4162,8 @@ func _enemy_turn() -> void:
 		var moves := not f.fresh and f.attacks()
 		if skip:
 			f.recovering = true   # its action lost to a stun: its stun resist lands as Numbed as its turn ends
+			turn_skips.append({"foe": f, "seq": _seq})
+			_seq += 1
 		if not skip and not f.fresh:   # a suppressed foe does nothing, and a web on it still bursts; one that stepped up this round has had its round
 			_foe_turn(f)
 			# Its Approach at the move's Resolve (29 November): a stack a move it makes, so a stun

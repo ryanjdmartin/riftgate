@@ -125,6 +125,11 @@ var _glitch_for := 0.5            # how long this tear lasts
 var _spend: float = -1.0          # seconds since a store's stack went from a chip (the Nemesis's rage); negative when idle
 var _spend_glyph := ""           # the chip it went from
 const SPEND_SECONDS := 0.55
+var _stall: float = -1.0          # seconds since a stun took its action (stall); negative when idle
+var _stall_glyph := ""           # the stun's chip, flaring
+var _stall_word := ""            # the word rising off it
+const STALL_SECONDS := 1.2
+const STALL_FLARES := [0.0, 0.3]   # when the stun's chip flares, seconds into the stall: twice, loud on a phone
 var chips_apart := false          # its chips and intent plate drawn by a ChipLayer over the intent lines, not in its own _draw
 var _chip_rects := {}             # glyph -> [rect, colour, an Ability's hexagon] as last drawn, so a chip's last stack bursts where the chip was, in its outline
 
@@ -387,10 +392,15 @@ func _process(delta: float) -> void:
 		if _shift > SHIFT_SECONDS:
 			_shift = -1.0
 		queue_redraw()
+	if _stall >= 0.0:
+		_stall += delta
+		if _stall > STALL_SECONDS:
+			_stall = -1.0
+		queue_redraw()
 	if (_has_pending() or breathe or acting) and visible and not dead:
 		_t += delta
 		queue_redraw()
-	elif not _pressed and _shatter < 0.0 and _ripple < 0.0 and _acquire < 0.0 and _glitch < 0.0 and _spend < 0.0 and _shift < 0.0:
+	elif not _pressed and _shatter < 0.0 and _ripple < 0.0 and _acquire < 0.0 and _glitch < 0.0 and _spend < 0.0 and _shift < 0.0 and _stall < 0.0:
 		set_process(false)
 
 
@@ -463,6 +473,18 @@ func form_shift(sealing: bool) -> void:
 	queue_redraw()
 
 
+## Its action lost to a stun in the foes' turn (Ryan, 9 December: "There needs to be a suppressed
+## animation or something to indicate it's skipping its action"): the stun's chip, `glyph`, floods
+## and throws its ring twice as the stun is spent, and `word` rises off the drawing on a plate in the
+## chip's colour. The skirmish screen moves the view itself (its lurch caught short).
+func stall(glyph: String, word: String) -> void:
+	_stall = 0.0
+	_stall_glyph = glyph
+	_stall_word = word
+	set_process(true)
+	queue_redraw()
+
+
 ## The shell's hexagon round the drawing, `grow` past its usual size.
 func _shell_points(vis: Rect2, grow: float) -> PackedVector2Array:
 	var r := maxf(vis.size.x, vis.size.y) * 0.5 + 12.0 + grow
@@ -493,10 +515,16 @@ func _draw_shell(vis: Rect2) -> void:
 		var a := (u if _shift_sealing else 1.0 - u) * 0.9
 		draw_polyline(_shell_points(vis, grow), Color(Palette.BG, a * 0.7), 6.0)
 		draw_polyline(_shell_points(vis, grow), Color(col, a), 3.0)
+	_draw_rising_word(vis, "SEALED" if _shift_sealing else "OPEN", col, t, vis.position.y - 8.0)
+
+
+## A word rising from `from_y` on a dark plate edged in `col`, centred on the drawing, `t` from 0 to 1
+## over its life, fading in its last part: the form's SEALED or OPEN off a machine's top, a stun's
+## name off a foe's middle (its chips stand over its top).
+func _draw_rising_word(vis: Rect2, word: String, col: Color, t: float, from_y: float) -> void:
 	var font := Hud.display_bold()
-	var word := "SEALED" if _shift_sealing else "OPEN"
 	var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	var y := vis.position.y - 8.0 - 26.0 * t
+	var y := from_y - 26.0 * t
 	var plate := Rect2(vis.get_center().x - w * 0.5 - 8.0, y - 22.0, w + 16.0, 30.0)
 	var fade := 1.0 - maxf(0.0, t - 0.6) / 0.4
 	Hud.box(self, plate, 4.0, Color(Palette.BG, 0.9 * fade), Color(col, fade), 2.0)
@@ -599,24 +627,43 @@ func _draw_spend(mono: Font) -> void:
 	var t := clampf(_spend / SPEND_SECONDS, 0.0, 1.0)
 	var rect: Rect2 = _chip_rects[_spend_glyph][0]
 	var col: Color = _chip_rects[_spend_glyph][1]
-	var hexed: bool = _chip_rects[_spend_glyph][2]
+	_draw_chip_flare(rect, col, _chip_rects[_spend_glyph][2], t)
+	# The count going: a -1 rising off the chip, on a dark edge so it holds over any ground.
+	var y := rect.position.y - 8.0 - 30.0 * t
+	draw_string_outline(mono, Vector2(rect.position.x, y), "-1", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, 4, Color(Palette.BG, (1.0 - t * t) * 0.9))
+	draw_string(mono, Vector2(rect.position.x, y), "-1", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, Color(col, 1.0 - t * t))
+
+
+## A chip flaring at `rect`, `t` from 0 to 1 over a spend's beat: it floods with its colour, white at
+## the core for the first moment, in its own outline (an Ability's hexagon), and a ring bursts off it
+## with sparks flying ahead (a stack spent, a stun spent with the action it took).
+func _draw_chip_flare(rect: Rect2, col: Color, hexed: bool, t: float) -> void:
 	var c := rect.get_center()
-	# The flash: the chip floods with its colour, white at the core for the first moment, in the
-	# chip's own outline (an Ability's hexagon).
 	Hud.fill_poly(self, _spend_outline(rect.grow(3.0 * (1.0 - t)), 4.0, hexed), Color(col, 0.9 * (1.0 - t)))
 	if t < 0.35:
 		Hud.fill_poly(self, _spend_outline(rect.grow(-5.0), 3.0, hexed), Color(Color.WHITE, (0.35 - t) * 2.6))
-	# The ring, bursting off the chip, and the sparks flying ahead of it.
 	Hud.stroke_poly(self, _spend_outline(rect.grow(4.0 + 34.0 * t), 6.0, hexed), Color(col, 1.0 - t), 3.5 * (1.0 - t * 0.5))
 	for k in range(10):
 		var ang := TAU * float(k) / 10.0 + 0.2
 		var dir := Vector2(cos(ang), sin(ang) * 0.7)
 		var a := c + dir * (rect.size.x * 0.5 + 40.0 * t)
 		draw_line(a, a + dir * (9.0 + 13.0 * (1.0 - t)), Color(col, (1.0 - t) * 0.95), 2.5)
-	# The count going: a -1 rising off the chip, on a dark edge so it holds over any ground.
-	var y := rect.position.y - 8.0 - 30.0 * t
-	draw_string_outline(mono, Vector2(rect.position.x, y), "-1", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, 4, Color(Palette.BG, (1.0 - t * t) * 0.9))
-	draw_string(mono, Vector2(rect.position.x, y), "-1", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, Color(col, 1.0 - t * t))
+
+
+## The action lost (stall): the stun's chip flares at each of STALL_FLARES, and its word rises off
+## the drawing in the chip's colour (the enemy's where the chip is not drawn).
+func _draw_stall(vis: Rect2) -> void:
+	if _stall < 0.0:
+		return
+	var col := Palette.ENEMY
+	if _chip_rects.has(_stall_glyph):
+		var rect: Rect2 = _chip_rects[_stall_glyph][0]
+		col = _chip_rects[_stall_glyph][1]
+		for at in STALL_FLARES:
+			var ft := (_stall - float(at)) / SPEND_SECONDS
+			if ft >= 0.0 and ft < 1.0:
+				_draw_chip_flare(rect, col, _chip_rects[_stall_glyph][2], ft)
+	_draw_rising_word(vis, _stall_word, col, clampf(_stall / STALL_SECONDS, 0.0, 1.0), vis.get_center().y + 20.0)
 
 
 func _draw() -> void:
@@ -722,6 +769,7 @@ func _draw() -> void:
 	if not chips_apart:
 		draw_chips(self)
 	_draw_spend(mono)
+	_draw_stall(vis)
 
 
 ## The chips round the drawing, the statuses, centred in rows that wrap at the view's width

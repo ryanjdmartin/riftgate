@@ -2462,6 +2462,32 @@ func test_replay_steps_order_specials_among_blows_and_name_only_the_named() -> v
 	s.free()
 
 
+## A foe whose action a stun took has its own beat in the replay (Ryan, 9 December: "There needs to
+## be a suppressed animation or something to indicate it's skipping its action"): at its place in the
+## order, naming nothing, and played on its view as a stall, the stun's name rising off it.
+func test_a_lost_action_is_a_beat_of_the_replay_and_stalls_its_foe() -> void:
+	var s := _screen(5)
+	var before := s._before_enemy_turn()
+	var foes := s.sk.field_foes()
+	var held: Foe = foes[0]
+	var striker: Foe = foes[1] if foes.size() > 1 else foes[0]
+	var blow := {"mech": 0, "absorbed": 0, "through": 10, "blocked": false, "broke_shield": false, "shield": 0, "hull": 50, "foe": striker, "seq": 2, "name": "Claw", "boss": false}
+	s.sk.turn_events = [blow]
+	s.sk.turn_skips = [{"foe": held, "seq": 1}]
+	var steps := s._replay_steps(before)
+	assert_eq(steps.size(), 2, "a blow and a lost action")
+	assert_true(bool(steps[0].get("skip", false)), "the lost action first, in the sim's order")
+	assert_eq(steps[0]["foe"], held, "the stunned foe's")
+	assert_eq(str(steps[0]["announce"]), "", "naming nothing")
+	assert_true((steps[0]["blow"] as Array).is_empty(), "and landing nothing")
+	var v := s._foe_view_for(held)
+	s._land_skip(v)
+	assert_true(v._stall >= 0.0, "its view plays the stall")
+	assert_eq(v._stall_word, str(Effects.status_name("suppressed")).to_upper(), "the stun's own name rising off it")
+	assert_eq(v._stall_glyph, SkirmishScreen.status_glyph("suppressed"), "its Suppressed chip flaring")
+	s.free()
+
+
 func test_the_plaque_shows_a_name_in_its_pixel_face() -> void:
 	var p := Plaque.new()
 	p.px = 4.0

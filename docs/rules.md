@@ -1931,7 +1931,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   may fell it, then Vitriol what that leaves, and each loses a stack; its Regenerating pays;
   its Empowered halves; its Sapped goes; its Numbed loses a stack. A
   suppressed foe does nothing and its turn ends the same way, its Suppressed spent and its stun
-  resist landing as Numbed. A foe with no machine to strike (every one fallen or out of the fight) loses its blow
+  resist landing as Numbed; on screen it is lit at its place all the same, lurches toward the
+  machines and is caught short, shuddering, while its Suppressed chip flares and the status's name
+  rises off it, to the console's refusal. A foe with no machine to strike (every one fallen or out of the fight) loses its blow
   alone: a special or a step on its own side acts, and the turn goes on to the foes
   after it.
 - **A split** (the Gel): a dead Gel splits into two Half-Gels (one deep) once the spend that

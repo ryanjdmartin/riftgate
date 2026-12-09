@@ -1999,6 +1999,29 @@ func test_suppress_skips_the_action_and_numbs() -> void:
 	assert_true(boss.is_suppressed(), "and the next stun lands")
 
 
+## A foe whose action a stun took is recorded at its place in the turn's order (Ryan, 9 December:
+## "There needs to be a suppressed animation or something to indicate it's skipping its action"), for
+## the replay to show it held; the record starts over each turn.
+func test_a_stunned_foes_lost_action_is_recorded_in_the_turns_order() -> void:
+	var sk := Skirmish.new(1, 2)
+	sk.add_mech(_mech("A", Die.single(Face.attack(1, L, K.SUPPRESS)), 60, 100))
+	sk.add_foes([_ghoul(100, 10), _ghoul(100, 10)])
+	sk.begin()
+	sk.start_round()
+	var held: Foe = sk.front[0]
+	sk.assign(0, held)
+	assert_true(held.is_suppressed(), "the left foe stunned")
+	sk.end_round()
+	assert_eq(sk.turn_skips.size(), 1, "one action lost")
+	assert_eq(sk.turn_skips[0]["foe"], held, "the stunned foe's")
+	assert_eq(sk.turn_events.size(), 1, "the other strikes")
+	assert_true(int(sk.turn_skips[0]["seq"]) < int(sk.turn_events[0]["seq"]), "the left foe's turn first, in one order with the blows")
+	sk.start_round()
+	sk.end_round()
+	assert_true(sk.turn_skips.is_empty(), "a turn with no stun records none")
+	assert_eq(sk.turn_events.size(), 2, "both strike")
+
+
 func test_a_second_suppress_on_a_suppressed_foe_adds_nothing() -> void:
 	# Ryan, 17 October: "A suppressed foe should not gain numbed from being re-supressed, since
 	# suppressed doesn't stack." The second spend is wasted and numbs it no further, and nothing
