@@ -1865,3 +1865,33 @@ func test_execute_lets_the_machine_go_and_its_action_is_over() -> void:
 	assert_eq(s._map.shown[a.id][0], a0, "UNDO takes the execute back, the machine where it stood")
 	assert_eq(b.actions_left(a), 1, "and gives the action back")
 	s.free()
+
+
+## Every move of a gauge flashes it, the gate's loss loudest (Ryan, 9 December: "The fracture,
+## spawn, and rift meters don't draw enough attention when they change. Might need a colour
+## highlight or flash or something, especially the gate health"): a box of the rift filling, the
+## meter rising, the gate struck (its plate flooding in the loss colour and shaking, the hit falling
+## from it as a number); the first sight is no move.
+func test_every_move_of_a_gauge_flashes_it_and_the_gate_s_loss_loudest() -> void:
+	var s := _screen()
+	var b := s.battle
+	var top: TopBar = s._top
+	top._process(0.0)
+	top._process(0.0)
+	assert_true(top._flash.is_empty(), "first sight: nothing flashes")
+	b.field.rift_pressure += 1
+	top._process(0.05)
+	assert_true(top._flash.has("rift"), "a box of the rift filling flashes its gauge")
+	b.field.gate_hp -= 4
+	top._process(0.05)
+	assert_true(top._flash.has("gate"), "the gate struck flashes")
+	assert_eq(top._flash_col.get("gate", Color.BLACK), Palette.LOSS, "in the loss colour")
+	assert_true(top._shake >= 0.0, "its plate shakes")
+	assert_eq(top._hits.map(func(h: Array) -> int: return int(h[0])), [4], "and the hit falls from it as its number")
+	b.field.gate_hp += 4
+	top._process(0.05)
+	assert_false(top._flash_col.has("gate"), "mended, it flashes in its own colour")
+	for i in range(40):
+		top._process(0.1)
+	assert_true(top._flash.is_empty() and top._hits.is_empty() and top._shake < 0.0, "and all of it settles")
+	s.free()

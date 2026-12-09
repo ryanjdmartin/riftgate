@@ -274,6 +274,7 @@
   {"id": "hud.seal_broken", "text": "SEAL BROKEN", "fills": []},
   {"id": "hud.none", "text": "NONE", "fills": []},
   {"id": "hud.of", "text": "{n}/{total}", "fills": ["n", "total"]},
+  {"id": "hud.loss", "text": "-{n}", "fills": ["n"]},
   {"id": "hud.blocked", "text": "BLOCKED", "fills": []},
   {"id": "hud.no_room", "text": "NO ROOM", "fills": []},
   {"id": "hud.caught_plaque", "text": "CAUGHT", "fills": []},

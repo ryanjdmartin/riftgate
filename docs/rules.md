@@ -2090,7 +2090,9 @@ a stat.
   edge; a tear has none, as the rift has none. Three gauges stand at the top of the screen whatever the scroll: the gate's integrity,
   Rift Pressure toward the next spawn (a box a turn of the beat) and the Rupture meter toward its
   Fractures (a notch a Fracture, those earned lit); the gate and the rift carry no bar on the map
-  and are no selection. A gauge that changes flashes. The boss's picture stands far larger than
+  and are no selection. A gauge that changes flashes: its plate floods in its colour and three rings
+  go out from it; the gate's, struck, floods in the loss colour, shakes, and the hit falls from it
+  as its number. The boss's picture stands far larger than
   a pack's and is drawn for that size: a picture of its own (`art/foes/<id>_boss.png`, cut from
   its combat sprite), its token serving the small faces (an edge tag, a hunter's plate). The
   field reads apart from the scenery past it in both worlds: the reconstruction's grid lies on

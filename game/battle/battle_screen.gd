@@ -273,6 +273,7 @@ func _build() -> void:
 
 	_map = BattleMapView.new()
 	_place(_map, Vector2(0, MAP_Y), Vector2(W, LOG_Y - 10.0 - INFO_H - MAP_Y))
+	_top.move_to_front()   # over the map's edge: a gauge's rings and the gate's falling loss reach past the bar (9 December)
 	MapOrient.apply_setting()   # the wall at the left or the bottom, before anything is laid out
 	_map.set_field(battle.field)
 	_map.hex_tapped.connect(_on_hex_tapped)
