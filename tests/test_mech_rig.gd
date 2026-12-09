@@ -3432,6 +3432,13 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 			assert_true(absf(known.y - 1.2 * stands) < 0.02, "%s %s: with the way ahead, the turn it stands through is the way's" % [id, p["trio"][2]])
 			var foot := Vector3((p["mid"] as Vector3).x, 0.0, (p["mid"] as Vector3).z - stride * stands * 80.0 / stride * 0.5) + Vector3(known.x, 0.0, known.z)
 			assert_true(MechRig._reach_over(p, foot) < 0.0, "%s %s: it lands within its leg's reach (%.1f past it)" % [id, p["trio"][2], MechRig._reach_over(p, foot)])
+			# A foot standing on its side where it would come down (Ryan, 9 December, of landing short of it: "We can
+			# try 2 and see how it looks"): it lands that foot's keep away, along the body, on its own side of it.
+			var gait_lands := Vector3((p["mid"] as Vector3).x, 0.0, (p["mid"] as Vector3).z - stride * stands * 80.0 / stride * 0.5)
+			var ahead_of := rig._ahead_at(0.2, stride, 80.0, 0.0, 0.6)
+			var in_way := Basis(Vector3.UP, ahead_of.z) * (gait_lands + Vector3(known.x, 0.0, known.z)) + Vector3(ahead_of.x, 0.0, ahead_of.y)   # where it would land, in the body's frame now
+			var clear := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6, [Vector3(in_way.x, 10.0, in_way.z - 3.0)])
+			assert_true(absf(clear.z - known.z - 7.0) < 0.05 and absf(clear.x - known.x) < 1e-3, "%s %s: it lands clear of a foot standing ahead of where it would, back along the body (%s against %s)" % [id, p["trio"][2], clear, known])
 			rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
 		model.free()
 	assert_true(planned > 0, "a machine plans its footfalls")

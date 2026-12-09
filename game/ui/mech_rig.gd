@@ -223,6 +223,8 @@ const PLAN_NEAR := 6           # and the halvings that find how much of the way 
 const PLAN_SHARE := 0.85       # the share of what its bones span a planned footfall counts as its leg's reach (_leg_reach): at the whole of it a foot landed where its ankle could not lay it flat
 const PLAN_LATE := 0.08        # the share of a cycle before its gait lifts it in which a planned foot its limb leaves short goes short, never stepping (_planting)
 const AHEAD_STEP := 0.05       # the seconds between the moments of the way ahead a driver gives a planned walker (drive's `ahead`)
+const PLAN_CLEAR := 1.0        # the share of two soles' lengths end to end a planned footfall keeps between it and a foot standing on its side (_plan_land),
+const PLAN_CLEAR_LEAD := 0.1   # a foot counting as standing there if its gait has it down this share of a cycle before the landing: a trot lifts the fore foot as the hind one lands
 const PLAN_ROLL := 0.5        # the share of its swing from which a planned foot's hip rolls it over where it lands (_planting, _plan_land)
 const PLANT_REACH := 0.98     # the share of a limb's full reach the planting ever asks of it (_reach_in): never quite straight, where its joints turn fastest
 const PLANT_REFINE := 8       # the steps a plan reads the sample a foot lands or lifts in at (_square_plan): a turn on the spot's slow stride took several frames over one
@@ -3469,6 +3471,13 @@ func _square_plan(key: String) -> Array:
 			p["mid"] = (p["mid"] as Vector3) + body.transform.affine_inverse() * _sole_mid(p["sole"]) / SQUARE_SAMPLES
 			p["hip"] = (p.get("hip", Vector3.ZERO) as Vector3) + _in_model(joints[p["trio"][0]]).origin / SQUARE_SAMPLES   # in the body's own frame, as its end's lowest is
 			p["low"] = minf(float(p.get("low", INF)), _in_model(joints[p["trio"][2]]).origin.y)
+			# How far its sole reaches ahead of its middle and behind it along the body, at the most its cycle has: its foot flat.
+			var middle := (body.transform.affine_inverse() * _sole_mid(p["sole"])).z
+			var ends: Vector2 = p.get("long", Vector2.ZERO)
+			for pt in _sole_points(p["sole"]):
+				var z := (body.transform.affine_inverse() * (pt as Vector3)).z
+				ends = Vector2(maxf(ends.x, middle - z), maxf(ends.y, z - middle))
+			p["long"] = ends
 	for p in plan:
 		var ys: Array = p["ys"]
 		var lo := INF
@@ -3964,7 +3973,13 @@ static func _reach_over(p: Dictionary, l: Vector3) -> float:
 ## going straight, at the gait's own cadence (Ryan, 7 December: "there shouldn't be any cadence changes when
 ## turning"); and where the stance to come would still carry it nearer the end of its leg's reach than
 ## PLAN_MARGIN (_reach_over, at PLAN_SAMPLES moments through it), as near that landing as keeps it within.
-func _plan_land(p: Dictionary, dphi: float, stride: float, speed: float, aim: float, turn: float) -> Vector3:
+## Then it lands clear of each foot standing on its side where it comes down (`keep`: x and z where that
+## foot's middle stands in the body's frame now, y how near their middles may come), whatever of its reach
+## that costs it: in a tight corner an outer hind foot landed for its reach came down through the heel of
+## the fore foot ahead of it (Ryan, 8 December, of the Polar Bear's: "the toes from the outer rear foot clip
+## through the heel of the front"; 9 December, of landing it short and stepping it again before its gait
+## lifts it: "We can try 2 and see how it looks").
+func _plan_land(p: Dictionary, dphi: float, stride: float, speed: float, aim: float, turn: float, keep: Array = []) -> Vector3:
 	if not p.has("reach"):
 		p["reach"] = _leg_reach(p, stride)
 	var downs: Array = p["downs"]
@@ -4016,6 +4031,12 @@ func _plan_land(p: Dictionary, dphi: float, stride: float, speed: float, aim: fl
 				else:
 					lo = m
 			foot = from.lerp(foot, hi)
+	for k in keep:
+		var stands := back * Vector3((k as Vector3).x - a.x, 0.0, (k as Vector3).z - a.y)   # where that foot will be, in the body's frame as this one lands
+		var across := foot.x - stands.x
+		if Vector2(across, foot.z - stands.z).length() < (k as Vector3).y:
+			# Along the body, on its own side of that foot: pushed straight away from it, a hind foot came down under the belly.
+			foot.z = stands.z + signf(c.z - stands.z) * sqrt(maxf(0.0, (k as Vector3).y * (k as Vector3).y - across * across))
 	return Vector3(foot.x - gait.x, b.z - a.z, foot.z - gait.z)
 
 
@@ -4191,7 +4212,16 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			if bool(move.get("plan", false)):
 				# It comes down where the stance to come wants it (_plan_land), the gap to there opening across its
 				# swing: travelling, and stepping round on the spot.
-				var land := _plan_land(p, (1.0 - u) * (float(st["to"]) - float(st["from"])), stride, speed, aim, turn)
+				var lands := (1.0 - u) * (float(st["to"]) - float(st["from"]))   # the share of a cycle until it lands
+				var keep: Array = []   # the feet standing on its side as it lands, and how near it may land to each
+				for j in range(plan.size()):
+					var by: Dictionary = _plants["limbs"][j]
+					var o: Dictionary = plan[j]
+					if j != i and by.has("lock") and not by.has("step") and (o["mid"] as Vector3).x * (p["mid"] as Vector3).x > 0.0 and _cycle_down(o, phase + lands - PLAN_CLEAR_LEAD):
+						var at := inv * (by["lock"] as Vector3)
+						var behind := (p["mid"] as Vector3).z > (o["mid"] as Vector3).z
+						keep.append(Vector3(at.x, PLAN_CLEAR * ((p["long"] as Vector2).x + (o["long"] as Vector2).y if behind else (p["long"] as Vector2).y + (o["long"] as Vector2).x), at.z))
+				var land := _plan_land(p, lands, stride, speed, aim, turn, keep)
 				want += body.transform.basis * Vector3(land.x, 0.0, land.z) * (1.0 - across)
 				st["twist"] = land.y
 			else:

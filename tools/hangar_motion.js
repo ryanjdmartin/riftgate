@@ -275,7 +275,7 @@ const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size ali
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
-const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, share: 0.85};   // and PLAN_LATE and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
+const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, share: 0.85, clear: 1.0, clearLead: 0.1};   // and PLAN_LATE and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98, refine: 8, planRoll: 0.5};
 // MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
 // straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
@@ -1927,6 +1927,7 @@ class Rig {
         const m = this.soleMid(p.sole).clone().applyMatrix4(this.body.matrix.clone().invert()); p.mid.x += m.x / SQUARE.samples; p.mid.y += m.y / SQUARE.samples; p.mid.z += m.z / SQUARE.samples;   // the middle of its cycle, in the body's own frame
         const bi = this.body.matrix.clone().invert(), hp = originOf(this.inParent(this.joints[p.trio[0]])).applyMatrix4(bi), an = originOf(this.inParent(this.joints[p.trio[2]])).applyMatrix4(bi);
         p.hip = p.hip || v3(); p.hip.x += hp.x / SQUARE.samples; p.hip.y += hp.y / SQUARE.samples; p.hip.z += hp.z / SQUARE.samples; p.low = Math.min(p.low ?? Infinity, an.y);   // MechRig._square_plan's hip and low
+        p.long = p.long || [0, 0]; for (const q of this.solePoints(p.sole)) { const z = q.clone().applyMatrix4(bi).z; p.long = [Math.max(p.long[0], m.z - z), Math.max(p.long[1], z - m.z)]; }   // how far its sole reaches ahead of its middle and behind it along the body, its foot flat
       }
     }
     for (const p of plan) {
@@ -2292,8 +2293,10 @@ class Rig {
   // MechRig._plan_land: a planned footfall (a sidecar's move.plan): how far from where its gait lands it a foot comes down, in the body's own
   // axes as it lands, `dphi` of a cycle from now (x and z), and in y the turn the body makes while it stands: the middle of where the middle
   // of its cycle will stand as it lands and as it lifts, which is the gait's own landing going straight, and where the stance to come would
-  // still carry it nearer the end of its leg's reach than PLAN.margin, as near that landing as keeps it within
-  planLand(p, dphi, stride, speed, aim, turn) {
+  // still carry it nearer the end of its leg's reach than PLAN.margin, as near that landing as keeps it within. Then it lands clear of
+  // each foot standing on its side where it comes down (`keep`: [x, z, how near their middles may come], in the body's frame now), whatever
+  // of its reach that costs it (Ryan, 8 December: "the toes from the outer rear foot clip through the heel of the front"; 9 December: "We can try 2")
+  planLand(p, dphi, stride, speed, aim, turn, keep = []) {
     if (!p.reach) p.reach = this.legReach(p, stride);
     const duty = p.downs.filter(Boolean).length / Math.max(1, p.downs.length);
     const a = this.aheadAt(dphi, stride, speed, aim, turn), b = this.aheadAt(dphi + duty, stride, speed, aim, turn);
@@ -2326,6 +2329,10 @@ class Rig {
         for (let k = 0; k < PLAN.near; k++) { const m = (lo + hi) * 0.5; if (worst([lerp(from[0], foot[0], m), lerp(from[1], foot[1], m)]) <= most) hi = m; else lo = m; }
         foot = [lerp(from[0], foot[0], hi), lerp(from[1], foot[1], hi)];
       }
+    }
+    for (const k of keep) {
+      const st = rot(k[0] - a[0], k[1] - a[1], -a[2]), dx = foot[0] - st[0], dz = foot[1] - st[1], d = Math.hypot(dx, dz);   // where that foot will be as this one lands
+      if (d < k[2]) foot = [foot[0], st[1] + Math.sign(p.mid.z - st[1]) * Math.sqrt(Math.max(0, k[2] * k[2] - dx * dx))];   // along the body, on its own side of that foot
     }
     return v3(foot[0] - gait[0], b[2] - a[2], foot[1] - gait[1]);
   }
@@ -2428,7 +2435,9 @@ class Rig {
         else want = here.clone().add(new T.Vector3(st.off.x * across, st.off.y * up, st.off.z * across).applyMatrix3(basis));
         // it comes down where the stance to come wants it (planLand), the gap to there opening across its swing: travelling, and stepping round on the spot
         if (this.move.plan) {
-          const land = this.planLand(p, (1 - u) * (st.to - st.from), stride, speed, aim, turn);
+          const lands = (1 - u) * (st.to - st.from), keep = [];   // the share of a cycle until it lands; the feet standing on its side as it does, and how near it may land to each
+          plan.forEach((o, j) => { const by = this.plants.limbs[j]; if (j !== i && by.lock && !by.step && o.mid.x * p.mid.x > 0 && this.downAt(o, phase + lands - PLAN.clearLead)) { const at = by.lock.clone().applyMatrix4(inv); keep.push([at.x, at.z, PLAN.clear * (p.mid.z > o.mid.z ? p.long[0] + o.long[1] : p.long[1] + o.long[0])]); } });
+          const land = this.planLand(p, lands, stride, speed, aim, turn, keep);
           want.add(new T.Vector3(land.x * (1 - across), 0, land.z * (1 - across)).applyMatrix3(basis));
           st.twist = land.y;
         } else delete st.twist;
@@ -2840,13 +2849,17 @@ function mechSecondsPerHex(move) {
 const DIRS = {N: 90, NE: 30, SE: -30, S: -90, SW: -150, NW: 150};
 const ROUTE = [["N", "N", "N", "NE", "SE"], ["S", "S", "S", "SW", "NW"]];
 const PAUSE = 1.2;
+// At rest after each move it turns to face another way, as a machine on the map turns to the facing the simulation records (a third of a
+// turn at the map's own pace for it, REST_TURN_RATE), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
+// loop shows that turn, and set-offs of a sixth of a turn and of a half (Ryan, 9 December: "show more types of turns").
+const FACE = [90, 30], FACE_AT = 0.6, FACE_HOLD = 1.6;
 // A direction in degrees (0 east, 90 north) to the ground plane: x east, -z north.
 const dirVec = (deg) => ({x: Math.cos(deg * D2R), z: -Math.sin(deg * D2R)});
 const yawOf = (d) => Math.atan2(-d.x, -d.z);
 
 class Route {
   constructor(hexR = 60) { this.R = hexR; this.STEP = hexR * Math.sqrt(3); this.reset(); }
-  reset() { this.move = 0; this.t = 0; this.curve = null; this.pause = 0.6; this.pos = {x: 0, z: 0}; this.facing = yawOf(dirVec(DIRS.N)); this.rest = this.facing; this.turnVel = 0; }
+  reset() { this.move = 0; this.t = 0; this.curve = null; this.pause = 0.6; this.pos = {x: 0, z: 0}; this.facing = yawOf(dirVec(DIRS.N)); this.rest = this.facing; this.turnVel = 0; this.faceTo = null; this.rested = 0; }
   points() {
     const pts = [{x: 0, z: 0}]; let p = {x: 0, z: 0};
     for (const mv of ROUTE) for (const d of mv) { p = pAdd(p, dirVec(DIRS[d]), this.STEP); pts.push(p); }
@@ -2858,6 +2871,8 @@ class Route {
     const mv = ROUTE[this.move];
     if (!this.curve) {
       // At rest between moves: ease to the recorded facing, then set off.
+      this.rested += dt;
+      if (this.faceTo !== null && this.rested >= FACE_AT) { this.rest = this.faceTo; this.faceTo = null; }
       [this.facing, this.turnVel] = turnToward(this.facing, this.turnVel, this.rest, REST_TURN_RATE, dt);
       this.pause -= dt;
       if (this.pause <= 0) {
@@ -2875,7 +2890,8 @@ class Route {
     if (this.t >= this.curve.duration) {
       this.pos = this.curve.points[this.curve.points.length - 1];
       this.rest = yawOf(dirVec(DIRS[mv[mv.length - 1]]));
-      this.move = (this.move + 1) % ROUTE.length; this.curve = null; this.pause = PAUSE;
+      this.faceTo = yawOf(dirVec(FACE[this.move])); this.rested = 0;
+      this.move = (this.move + 1) % ROUTE.length; this.curve = null; this.pause = PAUSE + FACE_AT + FACE_HOLD;
       if (this.move === 0) this.pos = {x: 0, z: 0};
       // The frame the move ends still turns, toward the facing it now rests on, as the map's
       // standing machine does at once (a nose still easing out of a drift froze a frame here).

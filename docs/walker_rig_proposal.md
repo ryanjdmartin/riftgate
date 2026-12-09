@@ -261,9 +261,22 @@ The clipping is geometry, not a landing: in the Route's corner at full speed the
 44 to 56 units from its middle, less than its own length, so its outer feet cover 1.75 to 1.95 strides'
 ground a cycle and stand through about 40 units each, where the fore and hind feet stand 60 apart; the
 hind foot lands as the fore foot ahead of it lifts (its gait, a trot), 18 to 23 units into where that
-foot still is, for about a tenth of a second. A landing held clear of the foot ahead (tried, taken out)
-moved nothing: the hind foot's stance is already 6 units past its reach there, and every unit further
-back is one more it falls short by before it lifts. What would clear it is in section 8.
+foot still is, for about a tenth of a second. Weighed against its reach, a landing clear of the foot
+ahead moved nothing: the hind foot's stance is already 6 units past its reach there, and every unit
+further back is one more it falls short by before it lifts. Slowing through the corner changes nothing
+(a stride counts ground, whatever the pace); corners wide enough would turn about a point 150 units out,
+a hex and a half; paws half as long would still cross by about 7.
+
+On Ryan's "We can try 2 and see how it looks" (9 December) a planned footfall lands clear of a foot
+standing on its side whatever of its reach that costs (`_plan_land`'s `keep`: the two soles' lengths end
+to end between their middles, `PLAN_CLEAR`, back along the body; a foot its gait lifts within a tenth of
+a cycle of the landing still counts, `PLAN_CLEAR_LEAD`), and steps again where its leg then leaves it
+short. On the Route's corners the soles cross by 3 units at the most against 23, and 6 of 30 lifts are
+forced against 4 of 34.
+
+The Route (9 December, on his "Should we change the route in the hangar to show more types of turns?")
+turns the machine a third of a turn at rest after each move, at the map's pace for a standing machine,
+which makes its set-offs a sixth of a turn and a half.
 
 ## 6. Order of work
 
@@ -292,12 +305,11 @@ back is one more it falls short by before it lifts. What would clear it is in se
 
 ## 8. Open, Ryan's
 
-- The Polar Bear's outer feet clipping in a tight corner (section 5b): leave it; or land the hind foot
-  short of the fore foot's heel, which steps it once more before its gait lifts it in the tightest
-  corners; or take a heavy walker's corners wider on the map, which changes how it moves there.
+- The Polar Bear's hind foot landing short of the fore foot's heel in a tight corner (section 5b), a
+  trial for his read running: whether the extra step it costs reads better than the clip did.
 - The turn to a facing at rest against a walker's feet (section 5b): the map turns a standing machine at
-  up to 5 radians a second, and the bear's feet step round at 1.1; whether a walker turns to its facing
-  at the pace its feet go.
+  up to 5 radians a second, and the bear's feet step round at 1.1 (the Route shows it since 9 December);
+  whether a walker turns to its facing at the pace its feet go.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the
