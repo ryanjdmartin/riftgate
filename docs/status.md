@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1803 tests, 437,871 checks, green on 4.8-beta4 (9 December, the unit readout's forecast and
-  armour chain). Read the checks' count, never
+- Tests: 1813 tests, 438,066 checks, green on 4.8-beta4 (9 December, the rift's gauge on the round's
+  overlay). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -186,7 +186,13 @@ play line in the to-do's Ryan list.
   no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
   chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
   The hangar's attack cell, the intent as its result, the attack chain and the die's chain
-  wait on his answers (the bible's section 12).
+  wait on his answers (the bible's section 12). His other notes of 9 December are built as first
+  cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
+  first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
+  with its numbers (`Skirmish.rider_numbers`), a new round played on the fight's header
+  (`RoundCue`), the battle's gauges flashing at every move, a fight's summary over its outcome
+  (`FightSummary`, read from `Battle.fight_pay`) and the rift's gauge on the round's overlay
+  (`RoundRift`).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);

@@ -292,18 +292,26 @@ func _draw_rift(r: Rect2) -> void:
 	var left := maxi(0, f.rift_pressure_max - f.rift_pressure)
 	var col := Palette.ENEMY
 	var bar := _plate(r, col, "rift", Templates.say("hud.rift"), Templates.say("hud.spawn_in", {"n": left}))
-	var bw := (bar.size.x - BOX_GAP * float(n - 1)) / float(n)
 	var now := shown("pressure")   # a box fills as the pressure eases up, the one filling lit white
-	var a := _rise_alpha("pressure")
+	draw_boxes(self, bar, n, now, float(_from.get("pressure", now)), _rise_alpha("pressure"))
+
+
+## The rift's boxes in `bar`, a box a turn of the beat: `n` of them, filled to `now`, those from
+## `lit_from` up drawn toward white by `a` (the stretch just gained). The round's overlay draws the
+## same, growing with the seam (RoundRift).
+static func draw_boxes(ci: CanvasItem, bar: Rect2, n: int, now: float, lit_from: float, a: float, line := 1.5) -> void:
+	var col := Palette.ENEMY
+	n = maxi(1, n)
+	var bw := (bar.size.x - BOX_GAP * float(n - 1)) / float(n)
 	for k in range(n):
 		var box := Rect2(bar.position.x + float(k) * (bw + BOX_GAP), bar.position.y, bw, bar.size.y)
 		var fill := clampf(now - float(k), 0.0, 1.0)
-		draw_rect(box, Color(col, 0.16))
+		ci.draw_rect(box, Color(col, 0.16))
 		if fill > 0.0:
-			var lit := a > 0.0 and k >= int(floor(minf(now, float(_from.get("pressure", now)))))
-			draw_rect(Rect2(box.position, Vector2(box.size.x * fill, box.size.y)), col.lerp(Color.WHITE, 0.8 * a) if lit else col)
+			var lit := a > 0.0 and k >= int(floor(minf(now, lit_from)))
+			ci.draw_rect(Rect2(box.position, Vector2(box.size.x * fill, box.size.y)), col.lerp(Color.WHITE, 0.8 * a) if lit else col)
 		if fill < 1.0:
-			draw_rect(box, Color(col, 0.8), false, 1.5)
+			ci.draw_rect(box, Color(col, 0.8), false, line)
 
 
 ## The Fractures: the menace killed toward the last threshold as one fill, a notch at each

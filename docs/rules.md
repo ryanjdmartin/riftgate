@@ -2402,7 +2402,9 @@ a stat.
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
   player is looking; then the map glides out to the whole field, the round's number stands
   mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge; then the wall's strikes, each in turn: the map glides in on the
+  ring riding the seam's edge, and the rift's gauge stands centred under the number, the turn's
+  box filling white as the seam grows (a tick that fills the beat floods it white, rings going
+  out, the rift sending); then the wall's strikes, each in turn: the map glides in on the
   pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
   loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
   stands through the round until then); the packs the tide sent this turn burst in where they landed,

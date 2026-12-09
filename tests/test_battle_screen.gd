@@ -1946,3 +1946,53 @@ func test_the_fights_outcome_shows_its_summary_the_meter_growing_to_what_it_pays
 	assert_eq(b.meter(), before + worth + Battle.pack_bonus(), "and BACK leaves the battle's meter where the summary's stood")
 	assert_eq([FightSummary.pips(300), FightSummary.pips(150), FightSummary.pips(25)], ["3", "1.5", "0.25"], "pips whole or to the hundredth")
 	s.free()
+
+
+## The round's overlay carries the rift's gauge, centred under ROUND N (Ryan, 9 December: "Rift
+## should appear as a centered meter on the map round overlay, growing as the ring grows"): the
+## turn's box filling on the seam's clock, from where the turn began to where its tick took the
+## pressure; a tick that fills the beat fills every box, the rift sending. END TURN hands it the
+## turn's tick, the beat's boxes past a peak.
+func test_the_rounds_overlay_carries_the_rifts_gauge_growing_as_the_seam_grows() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	s._round_rift = {"from": 2, "to": 3, "boxes": 6}
+	s._show_round(3.0, 1.2)
+	var plate: Control = s._round_plate
+	var rift: RoundRift = null
+	for c in plate.get_children():
+		if c is RoundRift:
+			rift = c
+	assert_true(rift != null, "the overlay carries the rift's gauge")
+	assert_eq([rift.from, rift.to, rift.boxes, rift.grow], [2.0, 3.0, 6, 1.2], "the turn's tick, on the seam's clock")
+	assert_true(absf(rift.position.x + rift.size.x * 0.5 - plate.size.x * 0.5) < 1.0, "centred on the plate")
+	assert_true(s._round_rift.is_empty(), "the tick is read once")
+	assert_eq(rift.shown(), 2.0, "it stands where the turn began")
+	rift._process(0.6)
+	assert_true(absf(rift.shown() - 2.5) < 0.01, "half way through the seam's growth, the box half full (%.3f)" % rift.shown())
+	rift._process(0.7)
+	assert_eq(rift.shown(), 3.0, "and full as the seam stops")
+	assert_false(rift.peaked(), "short of the beat, no peak")
+	s._round_rift = {"from": 5, "to": 6, "boxes": 6}
+	s._show_round(3.0, 1.2)
+	var peak: RoundRift = null
+	for c in s._round_plate.get_children():
+		if c is RoundRift:
+			peak = c
+	peak._process(2.0)
+	assert_true(peak.peaked() and peak.shown() == 6.0, "a tick that fills the beat fills every box")
+	# END TURN hands the overlay the turn's tick.
+	var before := f.rift_pressure
+	var beat := f.rift_pressure_max
+	s._on_end_turn()
+	assert_eq(s._round_rift, {"from": before, "to": before + 1, "boxes": beat}, "a turn's tick, from where the pressure stood")
+	var s2 := _screen()
+	var f2 := s2.battle.field
+	f2.rift_pressure = f2.rift_pressure_max - 1
+	var beat2 := f2.rift_pressure_max
+	s2._on_end_turn()
+	assert_true(s2.battle.last_spawned, "the tick peaked")
+	assert_eq(s2._round_rift, {"from": beat2 - 1, "to": beat2, "boxes": beat2}, "past a peak, the beat's boxes filled")
+	s.free()
+	s2.free()

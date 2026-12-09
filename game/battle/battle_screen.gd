@@ -1301,7 +1301,12 @@ func _on_end_turn() -> void:
 	var plan := battle.take_plan()   # the machines' planned moves play first, then the packs walk
 	_map.hold_peak()   # the seam and the tears stand as they were until the round and the peak are shown (_play_round, _after_step)
 	_top.hold()   # the gate's gauge stands until each strike is shown (_on_wall_struck), then reads the battle (_after_step)
+	var pressure_from := battle.field.rift_pressure
+	var beat := battle.field.rift_pressure_max
 	var walks := battle.end_turn()
+	# The rift's tick for the round's overlay (RoundRift): where it began and where it went, the
+	# beat's boxes when it peaked (the pressure starting over past them).
+	_round_rift = {"from": pressure_from, "to": battle.field.rift_pressure + (beat if battle.last_spawned else 0), "boxes": beat}
 	# What the turn did is the engine's word (Battle.last_turn), not the screen's diff of the field.
 	var starts: Dictionary = battle.last_turn.get("starts", {})
 	var sent: Array = battle.last_turn.get("sent", [])
@@ -1352,18 +1357,29 @@ func _play_round(pack_moves: Array, sent: Array, strikes: Array = []) -> void:
 
 ## The round's number, mid-map, for `seconds` (Ryan: "show 'Round {N}' on the middle of the
 ## screen while the enemies move"): big in the display's light on a dark plate its own width, a
-## rule above and under it, the map left undimmed so the walks and the seam read under it. It
-## takes no touch. A first cut, judged running (RIFTGATE_ROUND_DEBUG=1 plays it over and over).
+## rule above and under it, the map left undimmed so the walks and the seam read under it. Under
+## the number the rift's gauge, centred, its turn's box filling over `grow` seconds as the seam
+## grows and its ring rides out (RoundRift; Ryan, 9 December: "Rift should appear as a centered
+## meter on the map round overlay, growing as the ring grows"). It takes no touch. A first cut,
+## judged running (RIFTGATE_ROUND_DEBUG=1 plays it over and over, the meter a tick from where the
+## pressure stands).
 const ROUND_SIZE := 72
+const ROUND_RIFT_W := 360.0
+var _round_rift: Dictionary = {}   # the turn's tick, for the round's overlay: "from", "to", "boxes" (_on_end_turn)
+var _round_plate: Control = null   # the overlay last shown
 
-func _show_round(seconds: float) -> void:
+func _show_round(seconds: float, grow: float = -1.0) -> void:
 	var text := Templates.say("hud.round", {"n": battle.field.phase + 1})
 	var font := Hud.display_bold()
 	var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, ROUND_SIZE)
+	var f := battle.field
+	var tick: Dictionary = _round_rift if not _round_rift.is_empty() else {"from": f.rift_pressure, "to": f.rift_pressure + 1, "boxes": f.rift_pressure_max}
+	_round_rift = {}
 	var plate := ColorRect.new()
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.color = Color(0, 0, 0, 0.72)
-	plate.size = Vector2(ts.x + 72.0, ts.y + 18.0)
+	var head := ts.y + 10.0
+	plate.size = Vector2(maxf(ts.x, ROUND_RIFT_W) + 72.0, head + RoundRift.HEIGHT + 22.0)
 	plate.position = Vector2((W - plate.size.x) * 0.5, MAP_Y + (_map.size.y - plate.size.y) * 0.5)
 	for y in [0.0, plate.size.y - 3.0]:
 		var rule := ColorRect.new()
@@ -1376,8 +1392,18 @@ func _show_round(seconds: float) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.size = plate.size
+	label.size = Vector2(plate.size.x, head)
+	label.position = Vector2(0.0, 6.0)
 	plate.add_child(label)
+	var rift := RoundRift.new()
+	rift.from = float(tick["from"])
+	rift.to = float(tick["to"])
+	rift.boxes = int(tick["boxes"])
+	rift.grow = grow if grow > 0.0 else seconds
+	rift.size = Vector2(ROUND_RIFT_W, RoundRift.HEIGHT)
+	rift.position = Vector2((plate.size.x - ROUND_RIFT_W) * 0.5, head + 6.0)
+	plate.add_child(rift)
+	_round_plate = plate
 	plate.modulate = Color(1, 1, 1, 0)
 	add_child(plate)
 	var tw := create_tween()
