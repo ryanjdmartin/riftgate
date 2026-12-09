@@ -3890,15 +3890,26 @@ func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_
 	var gun: Face = u.die.faces[0]
 	assert_eq(SkirmishScreen._offhand_of(ms, gun), ["Glimmer Rifle", "To the right for 2."], "a weapon shows the form riding it, its name and its line")
 	assert_true(SkirmishScreen._offhand_of(ms, debuff).is_empty(), "a debuff carries none: weapons alone")
+	# In the passive box at the rail's foot, as Ricochet's (Ryan, 9 December: "I think macaque offhand
+	# should go in the lower box like Ricochet, so it can show the current offhand icon and the number
+	# or effect there"): its slot's mark and what it gives, in the Ability's colour, no star on the rail.
+	var s2 := SkirmishScreen.new()
+	s2.setup(sk)
+	var box: Array = s2._offhand_box(ms, gun)
+	assert_eq([box[0], DieFaceView.passive_plain(box[1]), box[2]], ["offhand_rifle", "2", Terms.group_colour("ability")], "the rifle's mark and the blow it lands to the right, in the Ability's colour")
+	assert_true(s2._offhand_box(ms, debuff).is_empty(), "a debuff carries none")
 	var d := DieFaceView.new()
-	d.offhand = "Glimmer Rifle"
+	d.offhand = box
 	d.face = gun
-	assert_true(d.rail_tags().has("offhand"), "the weapon wears the form's star on its rail")
-	assert_eq(DieFaceView.chip_glyph("offhand"), "star", "the star, with no term behind it")
+	assert_false(d.rail_tags().has("offhand") or d.rail_tags().has("star"), "no star on the rail")
+	assert_eq(d.passive_marks(), [box], "the box at the rail's foot")
 	d.face = debuff
-	assert_false(d.rail_tags().has("offhand"), "and a debuff wears none")
+	assert_true(d.passive_marks().is_empty(), "and a debuff wears none")
 	d.free()
-	assert_eq(str(EntryReadout.offhand_line("Glimmer Rifle", "To the right for 2.")["text"]), "Glimmer Rifle: To the right for 2.", "the held die's line names the form and says its line")
+	var line := EntryReadout.offhand_line("Glimmer Rifle", "To the right for 2.", box)
+	assert_eq(str(line["text"]), "Glimmer Rifle: To the right for 2.", "the held die's line names the form and says its line")
+	assert_eq(line["marks"][0]["passive"], ["offhand_rifle", box[1]], "headed by the box the die shows")
+	s2.free()
 	# A form's name is a term of its own wherever text names it, its tip the form's line: what the
 	# weapon it rides gains. The forms come from content, so the passive rides a test chassis.
 	var db := ContentDB.load_default()
@@ -3922,6 +3933,74 @@ func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_
 	db.chassis.erase("test_offhand_frame")
 	Terms.reset()
 	assert_true(Terms.split("Glimmer Rifle")[0]["terms"].is_empty(), "a form no dealt chassis carries is no term")
+
+
+## Each form's box says what it gives (Ryan, 9 December): the sword's hit again by its number over
+## the foe in hand, a status laid on the machine by its mark and stacks (a set for every Sprite the
+## spend reaches, counted over the foe in hand), a status that counts no stacks by its mark alone, a
+## keyword added by its mark and number; and every slot the content's forms name has its mark, so a
+## renamed slot fails the build until its mark follows. On synthetic passives.
+func test_each_offhand_form_s_box_says_what_it_gives_and_every_slot_has_its_mark() -> void:
+	var forms := [
+		{"trigger": "static", "effect": "offhand", "id": "t_sword", "slot": "sword", "name": "T Sword", "description": "",
+			"riders": [{"trigger": "static", "effect": "strike_again", "value": 50}]},
+		{"trigger": "static", "effect": "offhand", "id": "t_pavise", "slot": "shield", "name": "T Pavise", "description": "",
+			"riders": [{"trigger": "static", "effect": "self_status", "status": "braced", "value": 1, "per_foe": true, "plus": 1}]},
+		{"trigger": "static", "effect": "offhand", "id": "t_bazooka", "slot": "rifle", "name": "T Bazooka", "description": "",
+			"riders": [{"trigger": "static", "effect": "grant_keyword", "value": "cleave", "number": 2, "adds": true},
+				{"trigger": "static", "effect": "grant_keyword", "value": "penetrate", "number": 2, "adds": true}]},
+		{"trigger": "static", "effect": "offhand", "id": "t_buckler", "slot": "shield", "name": "T Buckler", "description": "",
+			"riders": [{"trigger": "static", "effect": "self_status", "status": "barrier", "value": 1},
+				{"trigger": "static", "effect": "self_status", "status": "ward", "value": 1}]}]
+	var spray := Face.attack(5, Face.Reach.DIRECT, [Face.Keyword.CLEAVE])
+	spray.cleave = 1
+	var u := Unit.mech(0, "Test", Vector2i.ZERO)
+	u.hull = 100
+	u.hull_max = 100
+	u.die = Die.single(spray)
+	u.grant_passive({"id": "test_offhand", "name": "Test Offhand", "description": "", "effects": forms})
+	var sk := Skirmish.new(1, 4)
+	sk.add_mech(u)
+	var foes: Array = []
+	for k in range(3):
+		var f := Foe.make("revenant", 100, 0)
+		f.armour = 1
+		foes.append(f)
+	sk.add_foes(foes)
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var box: Array = s._offhand_box(ms, spray)
+	assert_eq([box[0], DieFaceView.passive_plain(box[1])], ["offhand_sword", "2"], "the sword: half of 5, rounded down")
+	assert_eq(DieFaceView.passive_plain(s._offhand_box(ms, spray, foes[1])[1]), "1", "over a foe, less its armour")
+	Effects.hold_form(u, forms[1])
+	box = s._offhand_box(ms, spray)
+	assert_eq([box[0], box[1][0][2], DieFaceView.passive_plain(box[1])], ["offhand_shield", Terms.glyph(Terms.of_status("braced")), "2"], "the pavise with no foe in hand: one Sprite's set and the one more")
+	assert_eq(DieFaceView.passive_plain(s._offhand_box(ms, spray, foes[1])[1]), "4", "over the middle foe a Spread reaches three: three and one")
+	Effects.hold_form(u, forms[2])
+	box = s._offhand_box(ms, spray)
+	assert_eq([box[0], box[1].map(func(r: Array) -> String: return str(r[2]) if r.size() > 2 else str(r[0]))], ["offhand_rifle", [Terms.glyph("cleave"), "2", " ", Terms.glyph("penetrate"), "2"]], "the bazooka: each keyword's mark and number")
+	Effects.hold_form(u, forms[3])
+	box = s._offhand_box(ms, spray)
+	assert_eq(box[1].map(func(r: Array) -> String: return str(r[2]) if r.size() > 2 else str(r[0])), [Terms.glyph("barrier"), Terms.glyph("ward")], "the buckler's: marks alone, no count for a status that counts none")
+	s.free()
+	# Every slot the content's forms name has its mark.
+	var db := ContentDB.load_default()
+	var slots := {}
+	for id in db.chassis:
+		var c: Dictionary = db.chassis[id]
+		var effs: Array = (c.get("passive", {}) as Dictionary).get("effects", []) if c.get("passive") is Dictionary else []
+		for br in c.get("branches", []):
+			for st in (br as Dictionary).get("steps", []):
+				effs = effs + ((st as Dictionary).get("effects", []) as Array)
+		for e in effs:
+			if e is Dictionary and str(e.get("effect", "")) == "offhand":
+				slots[str(e.get("slot", ""))] = true
+	assert_false(slots.is_empty(), "the content carries an offhand")
+	for slot in slots:
+		assert_true(Glyphs.has_mark(SkirmishScreen.OFFHAND_MARK + str(slot)), "the %s slot has its mark" % slot)
 
 
 ## Nor in the round preview: the die dragged over a foe turns the offhand to its next form, and the
@@ -4216,4 +4295,23 @@ func test_armour_shows_above_nothing_and_its_sources_on_the_tap() -> void:
 	assert_true(has_armour.call(db.codex_for_unit(m)), "and the codex shows that number")
 	Effects.stack(foe, Effects.STATUS["braced"], Effects.SKIRMISH, "brace", 3)
 	assert_eq(str(armour_line.call(s._foe_hold_lines(foe)).get("text", "")), "Armour 3 (0 +3 %s)" % named, "a foe's the same")
+	s.free()
+
+
+## The round's turn shows on the top bar (Ryan, 9 December: "We need a visual indication of round
+## changes in skirmish. Nothing as extreme as an overlay, maybe something in the top bar?"): the cue
+## plays as the header's number turns, and not as the fight opens or the same round refreshes.
+func test_the_round_s_turn_plays_on_the_top_bar() -> void:
+	var s := _screen()
+	var sk := s.sk
+	s._refresh(false)
+	assert_false(s._round_cue.playing(), "the fight's first round shows without the cue")
+	s._refresh(false)
+	assert_false(s._round_cue.playing(), "nor does a refresh of the same round")
+	sk.end_round()
+	sk.start_round()
+	assert_false(s._round_cue.playing(), "the turn waits for the header to show the new number")
+	s._refresh(false)
+	assert_true(s._round_cue.playing(), "the number turns and the bar plays the cue")
+	assert_eq(str(s._header.text), Templates.say("hud.round", {"n": sk.round}), "the header shows the new round")
 	s.free()

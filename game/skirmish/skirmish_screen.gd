@@ -177,6 +177,11 @@ static var ABILITY_DEBUG := OS.get_environment("RIFTGATE_ABILITY_DEBUG") == "1"
 static var OVERHEAT_DEBUG := OS.get_environment("RIFTGATE_OVERHEAT_DEBUG") == "1"
 const OVERHEAT_DEBUG_EVERY := 2.5
 var _overheat_debug_at := 0.0
+## RIFTGATE_ROUND_DEBUG=1: the top bar plays the round's turn (RoundCue) every ROUND_DEBUG_EVERY
+## seconds, to judge it running. Nothing in the fight changes.
+static var ROUND_DEBUG := OS.get_environment("RIFTGATE_ROUND_DEBUG") == "1"
+const ROUND_DEBUG_EVERY := 3.0
+var _round_debug_at := 0.0
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
 ## judge them running.
@@ -205,6 +210,8 @@ var locked: Array[bool] = []
 var show_all_arrows: bool = false
 
 var _header: HudButton
+var _round_cue: RoundCue = null   # the round's turn on the top bar
+var _shown_round := 0             # the round the header shows: a change plays the cue
 var _clock_label: Label
 var _eye: HudButton
 var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
@@ -326,6 +333,9 @@ func _process(delta: float) -> void:
 	if NEEDLE_DEBUG and not _replay_shade.visible and _fight_t - _needle_debug_at > NEEDLE_DEBUG_EVERY:
 		_needle_debug_at = _fight_t
 		_needle_debug()
+	if ROUND_DEBUG and _round_cue != null and _fight_t - _round_debug_at > ROUND_DEBUG_EVERY:
+		_round_debug_at = _fight_t
+		_round_cue.fire()
 	if OVERHEAT_DEBUG and not _replay_shade.visible and _fight_t - _overheat_debug_at > OVERHEAT_DEBUG_EVERY:
 		_overheat_debug_at = _fight_t
 		for k in range(mini(sk.mechs.size(), _mech_views.size())):
@@ -571,6 +581,7 @@ func _build() -> void:
 	var tag_w := Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 32.0
 	_header = _tag("", 13, true)
 	_place(_header, Vector2(12, 14), Vector2(tag_w, 28))
+	_shown_round = 0   # laid out afresh: the round shows without its cue
 	_clock_label = Hud.label(_clock_text(), 12, Color(Palette.HUD, 0.7), Hud.mono())
 	var clock_x := 12.0 + tag_w + 14.0
 	_place(_clock_label, Vector2(clock_x, 20), Vector2(48, 20))
@@ -589,6 +600,11 @@ func _build() -> void:
 	# The music ticker fills the rest of the bar up to LOG (Ryan, 25 September).
 	var ticker_x := clock_x + 48.0 + 14.0
 	_place(MusicTicker.new(), Vector2(ticker_x, 20), Vector2(log_x - 12.0 - ticker_x, 20))
+	# The round's turn plays over the bar (Ryan, 9 December: "maybe something in the top bar?").
+	_round_cue = RoundCue.new()
+	_round_cue.tag = _header
+	_round_cue.foot = 54.0
+	_place(_round_cue, Vector2.ZERO, Vector2(W, 60))
 
 	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
 	_drone_back = Control.new()
@@ -1383,6 +1399,10 @@ func _refresh(save: bool = true) -> void:
 	_update_round()
 	_header.text = Templates.say("hud.round", {"n": sk.round})
 	_header.queue_redraw()
+	if sk.round != _shown_round:
+		if _shown_round > 0 and _round_cue != null:
+			_round_cue.fire()   # the number turns: the bar says so (the fight's first round and a resume show without it)
+		_shown_round = sk.round
 	_view_foe.clear()
 
 	var targets: Array[Foe] = []
@@ -1593,8 +1613,7 @@ func _refresh(save: bool = true) -> void:
 			gates.assign(sk.shut_gates(ms, sf, over_foe))
 		d.shut = gates
 		d.ricochet = _ricochets(ms, sf) if not ms.assigned and ms.alive() else 0   # the strikes of 1 its Ricochet adds after each shot
-		var held := _offhand_of(ms, sf) if not ms.assigned and ms.alive() else []
-		d.offhand = str(held[0]) if not held.is_empty() else ""   # its offhand's armament riding it (the Macaque's)
+		d.offhand = _offhand_box(ms, sf, over_foe) if not ms.assigned and ms.alive() else []   # its offhand's armament riding it, its mark and what it gives (the Macaque's)
 		d.parry = _parry_of(ms, sf) if not ms.assigned and ms.alive() else 0   # its Parry's return on the next strike
 		d.upgrades = Effects.steps_on(ms.unit, ms.die.faces[ms.face_index]) if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else 0   # a chevron each step taken on the piece showing
 		d.zap_cost = _zap_cost(ms, sf) if not ms.assigned and ms.alive() else 0   # the shield its zap will pay (the Buzzard's)
@@ -1902,6 +1921,63 @@ static func _parry_of(ms: Skirmish.MechState, f: Face) -> int:
 ## line], empty for anything else. The die's star and the readout's line read it.
 static func _offhand_of(ms: Skirmish.MechState, f: Face) -> Array:
 	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_weapon() else []
+
+
+## An offhand slot's mark (art/glyphs/offhand_<slot>.svg: the rifle's, the sword's, the shield's), the
+## slot the content names (a test ties each to its mark, so a renamed slot fails the build); the star
+## for a slot with none.
+const OFFHAND_MARK := "offhand_"
+
+
+## The offhand's box on a weapon it rides (the Macaque's; Ryan, 9 December: "Macaques sword needd to
+## display the damage they will deal, somehow. I think macaque offhand should go in the lower box
+## like Ricochet, so it can show the current offhand icon and the number or effect there"): [its
+## slot's mark, what its riders give, the Ability's colour], the die's passive box and the head of
+## the readout's line alike. The sword's hit again and the rifle's blow on the foe to the right by
+## their numbers, over the foe in hand what it takes (Skirmish.rider_numbers); a status the form lays
+## on its machine by its mark and its stacks, a set for every Sprite the spend reaches counted over
+## the foe in hand and for one without (the Pavise's); a keyword it adds by its mark and its number.
+## In the Ability's colour, the form being its passive's (Ryan, 9 December, of the die's chips: "beam
+## sword should be ability coloured, since it's granted by the ability"). Empty where none rides.
+func _offhand_box(ms: Skirmish.MechState, f: Face, target: Foe = null) -> Array:
+	if _offhand_of(ms, f).is_empty():
+		return []
+	var col := Terms.group_colour("ability")
+	var numbers := sk.rider_numbers(ms, f, target)
+	var runs: Array = []
+	for r in Effects.held_riders(ms.unit):
+		if not (r is Dictionary):
+			continue
+		var bit: Array = []
+		match str(r.get("effect", "")):
+			"strike_again":
+				if int(numbers["again"]) >= 0:
+					bit = [[str(numbers["again"]), col]]
+			"side_strike":
+				if int(numbers["side"]) >= 0:
+					bit = [[str(numbers["side"]), col]]
+			"self_status":
+				var id := str(r.get("status", ""))
+				var term := Terms.of_status(id)
+				var n := maxi(1, int(r.get("value", 1)))
+				if bool(r.get("per_foe", false)):
+					n = n * (sk.ridden_by(f, target, ms).size() if target != null else 1) + maxi(0, int(r.get("plus", 0)))
+				var c := stack_count(id, n)
+				bit = [["", col, Terms.glyph(term) if not term.is_empty() and not Terms.glyph(term).is_empty() else "star"]]
+				if not c.is_empty():
+					bit.append([c, col])
+			"grant_keyword":
+				var kw := str(r.get("value", ""))
+				bit = [["", col, Terms.glyph(kw) if Terms.has(kw) and not Terms.glyph(kw).is_empty() else "star"]]
+				if r.has("number"):
+					bit.append([str(r["number"]), col])
+		if bit.is_empty():
+			continue
+		if not runs.is_empty() and (runs.back() as Array).size() < 3:
+			runs.append([" ", col])   # a number ends the rider before: a space before the next
+		runs.append_array(bit)
+	var mark := OFFHAND_MARK + Effects.held_slot(ms.unit)
+	return [mark if Glyphs.has_mark(mark) else "star", runs, col]
 
 
 ## The shield a machine's zap will pay for the weapon it shows (the Buzzard's, 18 November): its cost
@@ -2966,10 +3042,10 @@ func _show_die(i: int) -> bool:
 		if bounced > 0:
 			extra.append(EntryReadout.ricochet_line(bounced))
 		# The armament its offhand holds, riding a weapon (the Macaque's): its name and its line, by
-		# the star the die shows for it, the name a tap opening its tip.
+		# the box the die shows it in, the name a tap opening its tip.
 		var rides := _offhand_of(ms, sf) if not ms.assigned else []
 		if not rides.is_empty():
-			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1])))
+			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1]), _offhand_box(ms, sf)))
 		var returned := _parry_of(ms, sf) if not ms.assigned else 0
 		if returned > 0:
 			extra.append(EntryReadout.parry_line(returned))

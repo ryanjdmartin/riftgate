@@ -887,6 +887,37 @@ func shown_number(ms: MechState, f: Face, target: Foe = null) -> int:
 	return d
 
 
+## What the riders a machine's passive puts beside each strike of entry `f` deal, now or over the
+## foe in hand, as the die's passive box shows them (the Macaque's offhand; Ryan, 9 December:
+## "Macaques sword needd to display the damage they will deal, somehow ... so it can show the current
+## offhand icon and the number or effect there"), each read as the hit reads it (_hit): "again", the
+## sword's hit again after each strike, the share it says of the strike's own number, rounded down,
+## through the firer's pipeline and the foe's own reads as any later strike's; "side", the rifle's
+## blow on the foe to the right of the target, over a foe the blow that foe takes and nothing where
+## none stands to its right. -1 for a rider the entry does not carry. A reach over every foe has no
+## target, so neither rides it, and equipment carries neither.
+func rider_numbers(ms: MechState, f: Face, target: Foe = null) -> Dictionary:
+	var out := {"again": -1, "side": -1}
+	if ms == null or f == null or not f.is_weapon() or f.reach == Face.Reach.EVERY_FOE:
+		return out
+	var add := heat_bonus(ms, f) + shield_bonus(ms, f)   # what the entry prints from its firer, as the strike's own number carries it
+	var again := Effects.strike_again(ms.unit, f, target)
+	if again > 0:
+		var n := floori(split_share(f.power + add, f.split) * again / 100.0)
+		var d := int(hit_number(ms, f, n, target, firer_ctx(ms, f), f.missing_bonus(target))["damage"])
+		if target != null:
+			d = int(hit_taken(target, d, ms.unit, true, false, target.armour_for(f), false)["taken"])
+		out["again"] = d
+	var side := Effects.side_strike(ms.unit, f, target)
+	if side > 0:
+		var right: Foe = right_of(target, ms) if target != null else null
+		var d := _side_blow(ms, f, side, add, f.split, right, firer_ctx(ms, f)) + ((f.missing_bonus(right) + f.consume_bonus(right)) if right != null else 0)   # that foe's own reads, flat after it, as the hit's landing
+		if target != null:
+			d = int(hit_taken(right, d, ms.unit, true, false, right.armour_for(f), false)["taken"]) if right != null else 0
+		out["side"] = d
+	return out
+
+
 ## The shield an entry gives the machine it is spent on: a shield's number, or what takes it to its
 ## maximum (the Sutler's Hoist's full reset). The spend, the die dragged over the machine and the
 ## bot all read it here.

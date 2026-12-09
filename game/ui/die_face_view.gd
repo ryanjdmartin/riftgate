@@ -96,7 +96,7 @@ var cooldown: int = -1       # the rounds a spend darkens it, its machine's pass
 var next_face: Face = null   # a stepping die's next chamber (the Cassowary's), in the passive box at the rail's foot; null for a die that rolls
 var next_number: String = "" # the blow that next entry will deal now, as the screen reads it (Skirmish.shown_number_text); "" reads its own
 var ricochet: int = 0        # the strikes of 1 its machine's Ricochet adds after each shot of a weapon (the Skua's), in the passive box
-var offhand: String = ""     # the armament its machine's offhand holds, riding this weapon (the Macaque's), a star on its rail
+var offhand: Array = []      # the armament its machine's offhand holds, riding this weapon (the Macaque's), in the passive box: [its slot's mark, what it gives, its colour] (SkirmishScreen._offhand_box)
 var parry: int = 0           # what its machine's Parry returns on this weapon's next strike (the Beam Buckler's), in the passive box: one blow's add, so never in the main number
 var zap_cost: int = 0        # the shield its machine's zap will pay for this weapon's spend (the Buzzard's), in the passive box; its damage is in the main number
 var passing: int = 0         # the heat its machine would pass now (the Puffin's dump), beside the stacks that heat makes
@@ -638,8 +638,6 @@ func rail_tags() -> Array[String]:
 			tags.append(Face.KEYWORD_NAMES[k])
 	if face.has_unique_rule() and inside != "star":
 		tags.append("star")      # a rule printed on the entry: the hold reads it out
-	if not offhand.is_empty() and face.is_weapon():
-		tags.append("offhand")   # its offhand's form riding it, a star on the entry (the Macaque's; Ryan, 19 and 22 November: "a unique (star) effect", on the face, not the passive box; 2 December, weapons alone: "weapons gain")
 	if not form_mark.is_empty():
 		tags.append(form_mark)   # it seals its machine, or opens it (the Polar Bear's, 2 November)
 	if corrupted > 0 and face.kind != Face.Kind.BLANK:
@@ -650,8 +648,6 @@ func rail_tags() -> Array[String]:
 ## The glyph a rail chip draws: a term's icon (a status's, Empowered's), else the id itself (a
 ## keyword's, the star, the seal, a corruption).
 static func chip_glyph(tag: String) -> String:
-	if tag == "offhand":
-		return "star"   # the offhand's form riding a weapon: the star, with no term behind it (2 December)
 	return Terms.glyph(tag) if Terms.has(tag) and not Terms.glyph(tag).is_empty() else tag
 
 
@@ -701,7 +697,8 @@ func cost_marks() -> Array:
 ## in the shield's colour, since the shield pays it, no sign (the Storm Petrel's: "that's not a
 ## mechanic term, it doesn't need an icon nor should it be using the shock icon", then "next to, a
 ## shield icon ... or at least colour the number shield colour"; "the tap popup will clarify");
-## over a foe the blow's share with that foe's armour off, as the main number is. The readout
+## over a foe the blow's share with that foe's armour off, as the main number is; the offhand's form
+## riding a weapon, its slot's mark and what it gives (the Macaque's, first: `offhand`). The readout
 ## heads its line for each with the same box (EntryReadout.passive_mark).
 func passive_marks() -> Array:
 	var out: Array = []
@@ -709,6 +706,8 @@ func passive_marks() -> Array:
 		return out
 	var dark_now := face.disabled and dark > 0
 	if not dark_now:
+		if offhand.size() >= 3 and face.is_weapon():
+			out.append(offhand)   # the offhand's form riding it, its slot's mark and what it gives (the Macaque's; Ryan, 9 December: "macaque offhand should go in the lower box like Ricochet")
 		if ricochet > 0 and face.is_weapon():
 			out.append(["ricochet", "+%d" % ricochet, Glyphs.colour_for("ricochet")])   # a strike of 1 more a stack after each shot (the Skua's)
 		if parry > 0 and face.is_weapon():

@@ -1428,10 +1428,12 @@ static func drill_line(status_id: String, momentum: int, turns: int) -> Dictiona
 
 
 ## The armament its machine's offhand holds, riding the weapon showing (the Macaque's, Ryan, 19
-## November and 2 December): its name and its line, headed by the star the die shows on the
-## entry; the name is the form's term, a tap on it its tip (Terms).
-static func offhand_line(name: String, line: String) -> Dictionary:
-	return marked(text_line("effect", Templates.say("hold.offhand", {"name": name, "line": line}), "rule"), [passive_mark("star", "", Palette.INK)])
+## November and 2 December): its name and its line, headed by the box the die shows it in (`box`,
+## SkirmishScreen._offhand_box: its slot's mark and what it gives; 9 December), the star where none
+## is given; the name is the form's term, a tap on it its tip (Terms).
+static func offhand_line(name: String, line: String, box: Array = []) -> Dictionary:
+	var head := passive_mark(str(box[0]), box[1], box[2] as Color) if box.size() >= 3 else passive_mark("star", "", Palette.INK)
+	return marked(text_line("effect", Templates.say("hold.offhand", {"name": name, "line": line}), "rule"), [head])
 
 
 ## The strikes a machine's Ricochet adds to the weapon showing (the Skua's, 12 November), as a

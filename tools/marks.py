@@ -624,6 +624,35 @@ def m_ricochet():
     return U([path, back, ground])
 
 
+def m_offhand_rifle():
+    # The Macaque's offhand in its rifle's slot (the Beam Rifle, the Beam Bazooka): a long gun, level,
+    # its stock, its body and grip, the barrel and a sight on top.
+    stock = poly((2.2, 9.4), (7.6, 10.4), (7.6, 14.6), (2.2, 15.6))
+    body = cbox(7.0, 9.0, 16.4, 13.6, 0.8)
+    barrel = box(16.0, 10.2, 21.8, 12.4)
+    grip = poly((9.0, 13.4), (11.8, 13.4), (11.0, 18.6), (8.2, 18.6))
+    sight = cbox(9.2, 5.4, 14.4, 7.6, 0.6)
+    post = box(11.0, 7.4, 12.6, 9.2)
+    return U([stock, body, barrel, grip, sight, post]).buffer(0)
+
+
+def m_offhand_shield():
+    # The offhand in its shield's slot (the Beam Shield, the Buckler, the Pavise): a kite shield of
+    # light, cut through with bands, apart from the shield's own bevelled one.
+    s = poly((4, 3), (20, 3), (20, 12), (12, 21.5), (4, 12))
+    return s.difference(U([box(2, y, 22, y + CUT) for y in (7.2, 11.4, 15.6)]))
+
+
+def m_offhand_sword():
+    # The offhand in its sword's slot (the Beam Sword, the Saber): a beam on a banded hilt, its hot
+    # core cut along it, apart from a blow's sword by its hollow blade and its collar for a guard.
+    grip = cbox(10.7, 16.0, 13.3, 22.0, 0.6).difference(box(10.0, 18.2, 14.0, 19.4))
+    collar = cbox(8.8, 14.0, 15.2, 16.0, 0.8)
+    blade = U([box(9.6, 3.6, 14.4, 12.8), poly((9.6, 3.6), (12.0, 1.2), (14.4, 3.6))])
+    blade = blade.difference(bar((12.0, 3.4), (12.0, 11.2), w=1.8))
+    return turn(U([grip, collar, gap(blade, collar, 1.0)]), 45).intersection(box(2, 2, 22, 22))
+
+
 def m_parry():
     # Parry: a rounded shield in profile turning a blow back the way it came.
     shield = Polygon(arc_pts(-6.0, 12.0, 14.8, -40, 40) + arc_pts(-6.0, 12.0, 12.0, 40, -40))

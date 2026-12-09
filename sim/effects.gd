@@ -2280,6 +2280,15 @@ static func held_slot(u) -> String:
 	return ""
 
 
+## The riders of the offhand's form up now, its effects in their order (side_strike, strike_again,
+## self_status, grant_keyword): what the die's passive box shows the form giving. Empty for none.
+static func held_riders(u) -> Array:
+	for m in live(u):
+		if m.id == "offhand":
+			return m.effects.duplicate()
+	return []
+
+
 ## What the rifle adds to every strike of an entry aimed at a foe (side_strike, static: the line
 ## frame's Beam Rifle, Ryan, 19 November: "Each strike also strikes the foe to the right for 2"):
 ## the number the foe to the right of its target takes, its own blow beside any area's ("Two spreads

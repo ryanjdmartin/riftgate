@@ -234,6 +234,55 @@ func test_the_sword_hits_the_target_again_after_each_strike_as_a_strike_of_half_
 	assert_eq(f4.hp, 100 - 4 - 1, "5 less 1, then 2 less 1")
 
 
+## What the die's passive box says the riders deal (Skirmish.rider_numbers; Ryan, 9 December:
+## "Macaques sword needd to display the damage they will deal, somehow") is what the hits deal: the
+## sword's hit again through the pipeline and the foe's armour, the rifle's blow on the foe to the
+## right as that foe takes it, nothing where none stands there; none for a rider it does not carry,
+## for equipment, or for a reach over every foe, which has no target to follow.
+func test_the_box_reads_what_the_hit_again_and_the_blow_to_the_right_will_deal() -> void:
+	var cases := [[4, 0, 0, 2], [5, 1, 0, 1], [4, 0, 1, 3], [6, 2, 1, 2]]   # power, the foe's armour, Empowered, the hit again over it
+	for c in cases:
+		var u := _mech("Line", Die.single(_gun(int(c[0]))), [SWORD])
+		var foe := _dummy(100, int(c[1]))
+		var sk := _fight([u], [foe])
+		if int(c[2]) > 0:
+			Effects.stack(u, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", int(c[2]), Effects.DECAY_NONE)
+		var ms: Skirmish.MechState = sk.mechs[0]
+		var f := ms.face()
+		var said := "power %d, armour %d, Empowered %d" % [int(c[0]), int(c[1]), int(c[2])]
+		var main := sk.shown_number(ms, f, foe)
+		var again := int(sk.rider_numbers(ms, f, foe)["again"])
+		assert_eq(again, int(c[3]), "%s: the box's hit again over the foe" % said)
+		assert_eq(int(sk.rider_numbers(ms, f)["side"]), -1, "%s: no rifle, no blow to the right" % said)
+		assert_true(sk.assign(0, foe), "%s: fired" % said)
+		assert_eq(100 - foe.hp, main + again, "%s: the hits dealt the die's number and the box's" % said)
+	# Without a foe in hand: the hit again's own number, before any foe's armour.
+	var w := _mech("Line", Die.single(_gun(5)), [SWORD])
+	var sw := _fight([w], [_dummy(100, 1)])
+	assert_eq(int(sw.rider_numbers(sw.mechs[0], sw.mechs[0].face())["again"]), 2, "half of 5, rounded down, with no foe in hand")
+	# The rifle: the foe to the right's own armour, and nothing past the rank's end.
+	var r := _mech("Line", Die.single(_gun(3)), [RIFLE])
+	var a := _dummy(100)
+	var b := _dummy(100, 1)
+	var sr := _fight([r], [a, b])
+	var rm: Skirmish.MechState = sr.mechs[0]
+	assert_eq(int(sr.rider_numbers(rm, rm.face())["side"]), 2, "the rifle's 2 with no foe in hand")
+	assert_eq(int(sr.rider_numbers(rm, rm.face(), b)["side"]), 0, "over the last foe, none stands to its right")
+	assert_eq(int(sr.rider_numbers(rm, rm.face(), a)["side"]), 1, "over the first, the one to its right takes 2 less its armour")
+	var side := int(sr.rider_numbers(rm, rm.face(), a)["side"])
+	assert_true(sr.assign(0, a), "fired at the first")
+	assert_eq(100 - b.hp, side, "the foe to the right took what the box said")
+	# Equipment carries neither, nor a reach over every foe.
+	var all := _gun(3)
+	all.reach = Face.Reach.EVERY_FOE
+	var e := _mech("Line", Die.of([all]), [SWORD])
+	var se := _fight([e], [_dummy(100)])
+	assert_eq(se.rider_numbers(se.mechs[0], se.mechs[0].face()), {"again": -1, "side": -1}, "a reach over every foe has no target for the hit again")
+	var debuff := Face.attack(0, L, [K.BRITTLE])
+	debuff.brittle = 1
+	assert_eq(se.rider_numbers(se.mechs[0], debuff), {"again": -1, "side": -1}, "equipment carries no form")
+
+
 func test_a_saber_hits_again_whole_and_a_ricochet_sets_off_no_hit_again() -> void:
 	var saber := {"trigger": "static", "effect": "offhand", "id": "saber", "slot": "sword", "name": "Saber", "description": "Again, whole.",
 		"riders": [{"trigger": "static", "effect": "strike_again", "value": 100}]}

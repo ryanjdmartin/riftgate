@@ -270,7 +270,10 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
    above), and a machine whose own attack killed in the round fires what its passive grants for
    it (the Ammit's flare). Nothing ticks or halves here.
-7. A part due to grow back does, in its corpse's slot (below). Next round.
+7. A part due to grow back does, in its corpse's slot (below). Next round. The header's tag
+   says the round, and a new one plays on it as it opens: the tag swells white and settles, two
+   rings go out from it and a sweep runs the bar's foot. The fight's first round and a resumed
+   fight's open on none.
 
 The fight ends the moment it is decided, mid-turn too: victory when no foe stands, defeat when
 every machine is wrecked. There is no round limit.
@@ -418,7 +421,8 @@ whole. A second one renews to the larger count, never adds.
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
   number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
-  the Buzzard's). The readout says each on a line of its own, headed by
+  the Buzzard's), the offhand's form riding a weapon by its slot's mark and what it gives (the
+  Macaque's: The offhand, below). The readout says each on a line of its own, headed by
   the same box. A dark entry does nothing, and the die shows its own face dimmed under a veil of
   stripes, a plate on its foot with the clock and its turns left (a cooldown, Rapid's own
   switch-off) or the reboot's mark, the stripes heavier and in Jammed's debuff red (a foe's jam). How each
@@ -995,8 +999,12 @@ Purge touches, and every fight opens on the first. The form is a rider on every 
 machine uses, and every weapon used turns it to the next, the first after the last, a Rapid
 spend's second shot riding the form after; equipment (a buff or a debuff), a reboot or a blank
 carries no form and turns nothing, so a debuff keeps the form up. The die shows the form on each
-weapon it rides, a star on the entry's rail, and the held die's readout names the form and says
-its line; no chip on the machine shows it and no term names the offhand: the passive's text names
+weapon it rides in its passive box, in the Ability's colour: its slot's mark (a rifle, a sword, a
+shield) and what it gives, the blow the rifle lands to the right and the sword's hit again by
+their numbers (over a foe in hand, what the foe takes; the rifle's nothing over a foe with none to
+its right), a status it lays on the machine by its mark and stacks (a set for every Sprite reached
+counted over the foe in hand, for one without), a keyword it adds by its mark and number. The held
+die's readout names the form and says its line, headed by the same box; no chip on the machine shows it and no term names the offhand: the passive's text names
 each form, a tap on a form's name (wherever text names it) opens its line, and the model holds
 the form up. The rifle: each strike also lands a blow of 2 on the foe to the right of
 the target in its rank (a twin's right half beside its left, nothing at the rank's end or past an
