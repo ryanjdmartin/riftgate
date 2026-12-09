@@ -427,7 +427,7 @@ func test_the_die_prints_the_essence_it_would_take_as_a_cost_and_strikes_it_with
 	d.set_face(sk.shown_face(ms, tap))
 	assert_eq(d.cost_marks().map(func(c: Array) -> String: return "%s %d %s" % [c[0], c[1], c[3]]), ["essence 3 false", "cooldown 3 false"], "along the foot: the Essence it would take by their mark, and its clock")
 	assert_eq(DieFaceView.inside_effect(tap), "overcharged", "its gear holds what it grants")
-	assert_true(d.rail_tags().has("star"), "and its rules wear the star")
+	assert_true(d.rail_tags().has("hold"), "and its rule wears its own mark, the hold (the spend's is the cost along its foot)")
 	Effects.remove(m, "essence")
 	d.set_face(sk.shown_face(ms, tap))
 	assert_eq(d.cost_marks().map(func(c: Array) -> String: return "%s %d %s" % [c[0], c[1], c[3]]), ["essence 5 true", "cooldown 3 false"], "with none, its most, struck")

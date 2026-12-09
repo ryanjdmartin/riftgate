@@ -201,9 +201,17 @@ func _rest() -> Array:
 	var chips := Face.attack(4)
 	chips.add_keyword(Face.Keyword.ABLATE)
 	chips.add_keyword(Face.Keyword.CLEAVE)
-	chips.swaps = true   # a rule of its own: the star
+	chips.ignores_armour = true   # a rule of its own: its own mark
 	var chipped := _die(chips)
 	chipped.corrupted = 2
+	# Each chip in the colour of what put it there (Ryan, 9 December): a buff's green (Primed's Ablate),
+	# its machine's passive's white in the Ability's hexagon (a granted Rapid, a rule it writes on the entry).
+	var given := Face.attack(4)
+	given.add_keyword(Face.Keyword.ABLATE)
+	given.add_keyword(Face.Keyword.RAPID)
+	given.ignores_barrier = true
+	given.keyword_from = {Face.Keyword.ABLATE: "buff", Face.Keyword.RAPID: "ability"}
+	given.rule_from = {"ignores_barrier": "ability"}
 	var stepping := _die(Face.attack(3))
 	stepping.next_face = Face.attack(6)
 	var seal := _die(Face.shield(3))
@@ -220,7 +228,8 @@ func _rest() -> Array:
 		["CHARGED", "armed for its charged\nform (the Swallowtail)", charged],
 		["Dark", "a cooldown or a switch-\noff: veiled, its turns", dark],
 		["Jammed", "a foe's jam: veiled in\nred until it reboots", jam],
-		["Chips", "keywords, the star for a\nrule, a corruption", chipped],
+		["Chips", "keywords, a rule's own\nmark, a corruption", chipped],
+		["Chips by source", "a buff's green, what a\npassive gives in its hexagon", _die(given)],
 		["Rapid", "acts again, the die\nrerolled elsewhere", _die(rapid)],
 		["Instant", "acts again, the roll\nmay land on itself", _die(instant)],
 		["Next chamber", "its passive's box: the\nnext entry (the Cassowary)", stepping],

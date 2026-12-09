@@ -2058,12 +2058,12 @@ func _offhand_box(ms: Skirmish.MechState, f: Face, target: Foe = null) -> Array:
 				if bool(r.get("per_foe", false)):
 					n = n * (sk.ridden_by(f, target, ms).size() if target != null else 1) + maxi(0, int(r.get("plus", 0)))
 				var c := stack_count(id, n)
-				bit = [["", col, Terms.glyph(term) if not term.is_empty() and not Terms.glyph(term).is_empty() else "star"]]
+				bit = [["", col, Terms.glyph(term)]]   # its term's mark ("" draws none: a count no term names)
 				if not c.is_empty():
 					bit.append([c, col])
 			"grant_keyword":
 				var kw := str(r.get("value", ""))
-				bit = [["", col, Terms.glyph(kw) if Terms.has(kw) and not Terms.glyph(kw).is_empty() else "star"]]
+				bit = [["", col, Terms.glyph(kw)]]
 				if r.has("number"):
 					bit.append([str(r["number"]), col])
 		if bit.is_empty():
@@ -2072,7 +2072,7 @@ func _offhand_box(ms: Skirmish.MechState, f: Face, target: Foe = null) -> Array:
 			runs.append([" ", col])   # a number ends the rider before: a space before the next
 		runs.append_array(bit)
 	var mark := OFFHAND_MARK + Effects.held_slot(ms.unit)
-	return [mark if Glyphs.has_mark(mark) else "star", runs, col]
+	return [mark if Glyphs.has_mark(mark) else "", runs, col]
 
 
 ## The shield a machine's zap will pay for the weapon it shows (the Buzzard's, 18 November): its cost
@@ -2385,7 +2385,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# its ability (_foe_abilities).
 		rows.append(status_row("enraged", "overcharge", "+%d" % raged, "Enraged +%d" % raged, _foe_chip_colour("enraged")))
 	if Effects.has(foe, "risen"):
-		rows.append(status_row("risen", "star", "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
+		rows.append(status_row("risen", _foe_glyph("risen"), "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
 	# flame, the shield with its wall or its struck ring, the heart regrowing.
 	var primed := Effects.stacks_of(foe, "primed")
@@ -2634,8 +2634,6 @@ static func _foe_glyph(id: String) -> String:
 			return "armoured"
 		"overcharged":
 			return "overcharge"
-		"risen":
-			return "star"
 		"exposure":
 			return "exposed"
 		"appropriated":
@@ -2706,10 +2704,9 @@ static func status_glyph(id: String) -> String:
 			return "cryo"
 	# Any other status wears its term's mark (Terms, the one table the die, the chips and the text
 	# read), so a status no line above names never wears a mark its tip does not (22 November: the
-	# Echidna's needles on their way, the Mole's Burrowed and Drill Out, each a star); the star is
-	# for one whose term names none.
-	var termed := Terms.glyph(Terms.of_status(id))
-	return termed if not termed.is_empty() else "star"
+	# Echidna's needles on their way, the Mole's Burrowed and Drill Out, each a star once); a status
+	# whose term names none wears none (a test holds every status a chip shows to a mark).
+	return Terms.glyph(Terms.of_status(id))
 
 
 ## Statuses and warnings on a mech as [glyph, chip text, readout text, colour], the readout text

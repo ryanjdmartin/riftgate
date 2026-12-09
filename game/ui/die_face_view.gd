@@ -9,7 +9,7 @@ extends Control
 ## status or keyword equipment lays), whom it is aimed at under it (an arrow or three hexes), its
 ## costs along the foot as marks and numbers (its cooldown's clock among them), the lock
 ## top-right, the entry's place on its die top-left. A locked die gets bracket corners and a
-## LOCKED readout. A unique effect adds a star chip.
+## LOCKED readout. A rule of its own adds its own mark's chip (rule_mark).
 ##
 ## Gestures (the skirmish's, Ryan, 30 October):
 ##   tap         -> `tapped`          read the die: its readout opens, or closes
@@ -41,6 +41,7 @@ const DOUBLE_TAP_SECONDS := 0.15
 const FACE := 120.0        # the square face
 const RAIL := 18.0         # how far the chips hang past the right edge
 const CHIP := Vector2(26, 24)
+const RAIL_HEX_EDGE := 2.0   # an Ability's hexagon on the rail: heavier than the rail box's 1.0, so its outline reads on the phone (the readout's own, EntryReadout.READOUT_HEX_EDGE)
 const TAG_STEP := 28.0
 const BOB_PX := 3.0
 const CUT := 16.0
@@ -451,7 +452,7 @@ func _draw_face() -> void:
 		"equipment":
 			var inside := inside_effect(face)
 			if not inside.is_empty() and not dark_now:
-				var col: Color = Glyphs.colour_for(inside)
+				var col: Color = inside_ink(face, inside)
 				Glyphs.draw(self, chip_glyph(inside), mc, 22, faded.call(col), 2.2)
 				if face.kind == Face.Kind.BUFF and face.buff_stacks > 1:
 					beside.append(["", str(face.buff_stacks), faded.call(col)])   # its stacks a plain number, "×" only times (the text standard's rules 16 and 17)
@@ -514,26 +515,28 @@ func _draw_face() -> void:
 		cx += tw + 8.0
 	if (locked and not spent) or (held_over and not dead):
 		Glyphs.draw(self, "lock", Vector2(FACE - 20.0, 20.0 + bob), 14, Color(hud, 1.0 if not spent else 0.6), 2.0)   # a die locked in keeps its mark used too
-	var tags := rail_tags()
-	var struck: Array[int] = []   # the chips a shut gate strikes, by their place on the rail
-	for i in range(tags.size()):
-		if shut.has(Face.keyword_from_name(tags[i])):
-			struck.append(i)
-	for i in range(tags.size()):
-		var col := Glyphs.colour_for(tags[i])
+	var chips := rail_chips()
+	for i in range(chips.size()):
+		var chip: Dictionary = chips[i]
+		var tag := str(chip["tag"])
+		var col: Color = chip["colour"]
 		col.a = (_flicker(i) if animate else 1.0) * (0.45 if spent else 1.0)
 		var chip_rect := Rect2(Vector2(FACE - CHIP.x + RAIL - 2.0, 8.0 + i * TAG_STEP + bob * 0.5), CHIP)
-		if struck.has(i):
+		var struck := shut.has(Face.keyword_from_name(tag))
+		if struck:
 			col.a *= 0.45   # a shut gate: the keyword will not land on this foe
-		Hud.box(self, chip_rect, 4.0, Color(Palette.BG, 0.94), col, 1.0)
-		Glyphs.draw(self, chip_glyph(tags[i]), chip_rect.get_center(), 13, col, 1.8)
-		if struck.has(i):
+		if str(chip["frame"]) == "ability":
+			UnitView._draw_hex(self, UnitView.ability_outline(chip_rect), col, RAIL_HEX_EDGE)   # what its machine's passive adds, in the Ability's hexagon
+		else:
+			Hud.box(self, chip_rect, 4.0, Color(Palette.BG, 0.94), col, 1.0)
+		Glyphs.draw(self, str(chip["glyph"]), chip_rect.get_center(), 13, col, 1.8)
+		if struck:
 			# Struck through corner to corner, structure as well as the dimming (Ryan reads by
 			# structure: never a mark parted by hue alone).
 			draw_line(chip_rect.position + Vector2(2.0, CHIP.y - 2.0), chip_rect.position + Vector2(CHIP.x - 2.0, 2.0), Color(Palette.INK, 0.9), 2.5)
-		if tags[i] == "corrupt" and corrupted > 1:
+		if tag == "corrupt" and corrupted > 1:
 			draw_string(mono, chip_rect.position + Vector2(CHIP.x + 2.0, CHIP.y - 7.0), str(corrupted), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
-	_draw_passive(bob, tags.size())
+	_draw_passive(bob, chips.size())
 	if _recalc >= 0.0:
 		_draw_static(rect)
 
@@ -593,25 +596,112 @@ static func number_mark(f: Face) -> String:
 ## rule has a mark (the Combat Translocator's swap, the Web Bomb's web as the mark it leaves on a
 ## foe: rules written on their one piece since 15 November, their marks kept), else its first
 ## keyword that does something to a foe, in content's order (an area, Rapid or Instant stays on
-## the rail: Terms.SHAPES); the star when what it does is a rule of its own (the Lorentz Contractor's mines, the
-## Reveille Horn's charged turn); "" for any other entry. The rail never shows it twice.
+## the rail: Terms.SHAPES); its first rule's mark when what it does is a rule of its own (the Reveille
+## Horn's reroll, its charged turn; rule_mark); "" for any other entry. The rail never shows it twice.
 static func inside_effect(f: Face) -> String:
+	return str(_inside(f)[0])
+
+
+## inside_effect's mark, and whether it is a rule's: [id, from a rule].
+static func _inside(f: Face) -> Array:
 	if f == null or not f.is_equipment():
-		return ""
+		return ["", false]
 	if f.kind == Face.Kind.BUFF:
 		var granted := status_chip(f)
 		if not granted.is_empty():
-			return granted
+			return [granted, false]
 	else:
 		if f.swaps:
-			return "swap"
+			return ["swap", true]
 		if f.webs:
-			return "webbed"
+			return ["webbed", false]   # the mark it leaves on a foe, a debuff's
 		for k in f.keywords:
 			var name: String = Face.KEYWORD_NAMES[k]
 			if Terms.has(name) and not Terms.SHAPES.has(name) and not Terms.glyph(name).is_empty():
-				return name
-	return "star" if f.has_unique_rule() else ""
+				return [name, false]
+	var marks := rule_marks(f)
+	return [marks[0], true] if not marks.is_empty() else ["", false]
+
+
+## The colour what equipment holds inside its gear wears (inside_effect): a rule's mark the rules'
+## ink, as it wears on the rail (Terms: a rule is plain), anything else its term's.
+static func inside_ink(f: Face, inside: String) -> Color:
+	var held := _inside(f)
+	return rule_ink() if bool(held[1]) and str(held[0]) == inside else Glyphs.colour_for(inside)
+
+
+## Each kind of rule's mark (Face.rule_kinds; Ryan, 9 December, of the one star every rule wore: "I
+## think it's worth trying to replace all stars"): what the rule works on where a mark says it
+## already (the shells it spends or gains, the reroll it grants, the Mine it works, the heat it
+## sheds, the drone it sends, the Armoured it gains), else a mark of its own (the marks' sheet: the
+## drafts are a session's, his to judge). A rule naming a status has rule_mark's; "" for a kind the
+## die shows elsewhere: a count it spends, at its foot, and a merge's further line, in its keyword's
+## own chip.
+const RULE_MARKS := {
+	"vents_all": "coolant", "self_vent": "coolant", "cools_all": "coolant",
+	"spends_shield": "shieldbreak", "fills_shield": "shield",
+	"power_per_missing": "per_missing", "finisher": "finisher",
+	"ignores_armour": "ignores_armour", "ignores_ward": "ignores_ward", "ignores_barrier": "ignores_barrier",
+	"swaps": "swap", "webs": "web", "lights": "lights", "drone_suppress": "drone", "spills": "spill",
+	"self_ablate": "self_ablate", "empties_hopper": "hopper", "braces": "armoured",
+	"gathers_mines": "mine", "detonates": "blast",
+	"spends_magazine": "ammo", "ammo_per_foe_hit": "ammo",
+	"kill_rerolls": "reroll", "team_rerolls": "reroll", "action_price": "reroll", "rolls_target": "reroll",
+	"disrupts_attackers": "disrupt", "passes_heat": "heat", "act_again": "act_again", "turns_die": "changeover",
+	"advances_by": "advance", "charged": "muster", "levels": "levels", "gates": "gated", "holds_all": "hold",
+	"spends": "", "extra_lines": "",
+}
+## The rules' ink on the die, a printed rule's chip and its mark in a gear (Terms: "plain ink: a
+## shape, a reach, a rule").
+static func rule_ink() -> Color:
+	return Terms.group_colour("plain")
+
+
+## A rule's mark (RULE_MARKS), a rule naming a status by that status's: what it holds (the status's
+## pin where it has one, Pinned's for Brittle; else the hold's own), lays in front of its target,
+## grants its own machine or consumes, each by its term's mark.
+static func rule_mark(f: Face, kind: String) -> String:
+	match kind:
+		"holds":
+			var pin := pin_of(f.holds)
+			return pin if not pin.is_empty() else "hold"
+		"consumes":
+			return status_mark(f.consumes)
+		"front_status":
+			return status_mark(f.front_status)
+		"self_statuses":
+			return status_mark(str((f.self_statuses[0] as Dictionary).get("status", ""))) if not f.self_statuses.is_empty() else ""
+	return str(RULE_MARKS.get(kind, ""))
+
+
+## Every rule's mark on the entry, once each, in its readout's order (rule_mark).
+static func rule_marks(f: Face) -> Array[String]:
+	var out: Array[String] = []
+	if f == null:
+		return out
+	for kind in f.rule_kinds():
+		var m := rule_mark(f, kind)
+		if not m.is_empty() and not out.has(m):
+			out.append(m)
+	return out
+
+
+## A status's mark, its term's ("" where its term names none).
+static func status_mark(id: String) -> String:
+	return Terms.glyph(Terms.of_status(id))
+
+
+## The mark of the pin that holds a status (a pin status holding it: Pinned on Brittle, Seared on
+## Ablate), "" where none does.
+static func pin_of(held: String) -> String:
+	for id in Effects.STATUS.keys():
+		var def: Dictionary = Effects.STATUS[id]
+		if not (def.get("tags", []) as Array).has("pin"):
+			continue
+		for eff in def.get("effects", []):
+			if str(eff.get("effect", "")) == "hold_status" and str(eff.get("value", "")) == held:
+				return status_mark(str(id))
+	return ""
 
 
 ## The status a piece of equipment spent on a machine grants, as its mark inside the gear and
@@ -624,30 +714,68 @@ static func status_chip(f: Face) -> String:
 	return term if not term.is_empty() and not Terms.glyph(term).is_empty() else ""
 
 
-## The annotation chips hugging the right edge, top down: one per keyword, the star for a unique
-## effect, the shell's seal or opening, a corruption last. Each is a term's id or a glyph's
-## (chip_glyph). What equipment grants or lays sits inside its gear (inside_effect), never here
-## too; a rule a passive or a module writes on the entry (the Overrun Gearing's spill) is the star;
-## whom it reaches is no chip (the targeting mark under the main mark, Glyphs.aim_for).
+## The annotation chips hugging the right edge, top down: one per keyword, one per rule of its own
+## by its mark (rule_marks), the shell's seal or opening, a corruption last. Each is
+## {tag, glyph, colour, frame}: its id (a keyword's name, a rule's mark, the seal's, "corrupt"), the
+## mark it draws (chip_glyph), and the colour and frame of whence it came (source_look; Ryan, 9
+## December: "So Primed would add a green ablate to a component, or colour an existing ablate green
+## since its adding to it"). What equipment grants or lays sits inside its gear (inside_effect), never
+## here too; whom it reaches is no chip (the targeting mark under the main mark, Glyphs.aim_for).
+func rail_chips() -> Array:
+	var out: Array = []
+	if face == null:
+		return out
+	var inside := inside_effect(face)
+	var held := [inside, chip_glyph(inside)]
+	for k in face.keywords:
+		var name: String = Face.KEYWORD_NAMES[k]
+		if name != inside:
+			out.append(_rail_chip(name, chip_glyph(name), str(face.keyword_from.get(k, "")), Glyphs.colour_for(name)))
+	for kind in face.rule_kinds():
+		var m := rule_mark(face, kind)
+		if m.is_empty() or held.has(m) or out.any(func(c: Dictionary) -> bool: return str(c["glyph"]) == chip_glyph(m)):
+			continue   # a mark the gear holds or the rail shows already
+		out.append(_rail_chip(m, chip_glyph(m), str(face.rule_from.get(kind, "")), rule_ink()))   # a rule printed on the entry: the hold reads it out
+	if not form_mark.is_empty():
+		out.append(_rail_chip(form_mark, form_mark, "ability", Glyphs.colour_for(form_mark)))   # it seals its machine, or opens it (the Polar Bear's passive, 2 November)
+	if corrupted > 0 and face.kind != Face.Kind.BLANK:
+		out.append(_rail_chip("corrupt", "corrupt", "debuff", Glyphs.colour_for("corrupt")))   # what a foe did to the entry, last on the rail
+	return out
+
+
+static func _rail_chip(tag: String, glyph: String, source: String, own: Color) -> Dictionary:
+	var look := source_look(source, own)
+	return {"tag": tag, "glyph": glyph, "colour": look[0], "frame": look[1]}
+
+
+## A chip's colour and frame by whence it came (Ryan, 9 December, of the die's chips, on the rule as
+## proposed: "a chip on a die face takes the colour of whatever put it there"): a keyword the piece
+## prints its own colour, a rule it prints the rules' ink, each in a box; what its machine's passive,
+## form or module adds the Ability's white in the Ability's hexagon (UnitView.ability_outline), so a
+## granted Rapid stands apart from a printed one by its outline as well as by its white; what a buff
+## adds the buff's green; what a Sprite did the debuff's red. `source` "" (printed), "ability",
+## "buff" or "debuff"; [colour, frame], the frame "ability" or "" (a box).
+static func source_look(source: String, own: Color) -> Array:
+	match source:
+		"ability":
+			return [Palette.ROLE_ABILITY, "ability"]
+		"buff":
+			return [Palette.ROLE_BUFF, ""]
+		"debuff":
+			return [Palette.ROLE_DEBUFF, ""]
+	return [own, ""]
+
+
+## The rail's chips by their ids (rail_chips).
 func rail_tags() -> Array[String]:
 	var tags: Array[String] = []
-	if face == null:
-		return tags
-	var inside := inside_effect(face)
-	for k in face.keywords:
-		if Face.KEYWORD_NAMES[k] != inside:
-			tags.append(Face.KEYWORD_NAMES[k])
-	if face.has_unique_rule() and inside != "star":
-		tags.append("star")      # a rule printed on the entry: the hold reads it out
-	if not form_mark.is_empty():
-		tags.append(form_mark)   # it seals its machine, or opens it (the Polar Bear's, 2 November)
-	if corrupted > 0 and face.kind != Face.Kind.BLANK:
-		tags.append("corrupt")   # what a foe did to the entry, last on the rail, in its colour
+	for c in rail_chips():
+		tags.append(str(c["tag"]))
 	return tags
 
 
 ## The glyph a rail chip draws: a term's icon (a status's, Empowered's), else the id itself (a
-## keyword's, the star, the seal, a corruption).
+## keyword's, a rule's mark, the seal, a corruption).
 static func chip_glyph(tag: String) -> String:
 	return Terms.glyph(tag) if Terms.has(tag) and not Terms.glyph(tag).is_empty() else tag
 
@@ -684,7 +812,7 @@ func cost_marks() -> Array:
 		# A count its machine spends for its stacks (the Quintessence Tap's Essence, 12 November): the
 		# count's own mark and what the spend would take now, struck when it holds none.
 		var spent := Terms.of_status(face.spends)
-		costs.append([Terms.glyph(spent) if not spent.is_empty() else "star", face.buff_stacks, Palette.LOSS if face.short else Terms.status_colour(face.spends), face.short])
+		costs.append([Terms.glyph(spent), face.buff_stacks, Palette.LOSS if face.short else Terms.status_colour(face.spends), face.short])   # a count no term names: its number alone
 	var cd := cooldown if cooldown >= 0 else face.cooldown_rounds()
 	if cd > 0:
 		costs.append(["cooldown", cd, Palette.INK, false])
@@ -742,7 +870,7 @@ static func next_mark(nf: Face, shown: String = "") -> Array:
 			var inside := inside_effect(nf)
 			if inside.is_empty():
 				return ["equipment", "", Palette.HUD]
-			var col: Color = Glyphs.colour_for(inside)
+			var col: Color = inside_ink(nf, inside)
 			return ["equipment", [["", col, chip_glyph(inside)]], Palette.HUD]
 		"shield":
 			return ["shield", die_number(nf), Palette.SHIELD]

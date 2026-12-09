@@ -749,11 +749,6 @@ def m_spin():
     return U([turn(blade, a) for a in (0, 120, 240)] + [disc(12, 12, 3.6)]).difference(disc(12, 12, 1.4))
 
 
-def m_star():
-    # A rule written on its piece: a star.
-    return star(12, 12.8, 10.2, 4.2, 5)
-
-
 def m_strikes():
     # Strikes: hits per use, three cuts side by side as a tally is kept, the count after the mark (Ryan,
     # 9 December: "show the total number, and have hits be an icon"). A session's draft.
@@ -908,6 +903,122 @@ def m_ammo():
 def m_syrinx_drone():
     # The Syrinx Drone: a small body under the arcs of its call.
     return U([disc(12, 16.0, 4.0), arc(12, 16.0, 8.2, 215, 325, w=2.2), arc(12, 16.0, 12.6, 225, 315, w=2.2)]).intersection(box(2, 2, 22, 22))
+
+
+# ---- the rules' marks: a rule written on its piece, by what it does (Ryan, 9 December, of the one star
+# every rule wore: "I think it's worth trying to replace all stars"). Drafts, a session's, his to judge;
+# a rule that works on something with a mark already wears that mark (DieFaceView.RULE_MARKS).
+
+
+def _struck(base):
+    # A defence a blow goes through (Ignores Armour, Ward, Barrier): the defence, a slash across it.
+    slash = bar((3.2, 20.8), (20.8, 3.2), w=2.4)
+    return U([gap(base, slash, 1.1), slash])
+
+
+def m_ignores_armour():
+    return _struck(m_armoured())
+
+
+def m_ignores_ward():
+    return _struck(m_ward())
+
+
+def m_ignores_barrier():
+    return _struck(m_barrier())
+
+
+def m_per_missing():
+    # More damage for every HP the target is missing: the heart, emptied, and the arrow up a raised blow wears.
+    h = heart(8.8, 12.0, 0.74)
+    hollow = h.difference(heart(8.8, 12.6, 0.36))
+    return U([hollow, tip_arrow(True)])
+
+
+def m_finisher():
+    # A blow multiplied on a target at or below half its Max HP: the heart, its lower half full and its
+    # upper half an outline, cut at the half.
+    h = heart()
+    top = h.difference(heart(12.0, 12.6, 0.62)).intersection(box(0, 0, 24, 11.4))
+    low = h.intersection(box(0, 11.4 + CUT, 24, 24))
+    return U([top, low])
+
+
+def m_lights():
+    # Lights laid over the enemy's ranks, each bursting as the round ends: lights over a rank's slots.
+    slots = U([cbox(2.4 + i * 7.0, 17.6, 7.8 + i * 7.0, 21.6, 0.8) for i in range(3)])
+    lights = U([star(5.6 + i * 6.4, 10.8 - (4.8 if i == 1 else 0.0), 3.6, 1.2, 4) for i in range(3)])
+    return U([slots, lights])
+
+
+def m_self_ablate():
+    # Ablate on its own machine: the flame smaller, up and to the left as a held one stands, and an arrow
+    # turning back on it at its lower right.
+    small = move(shrink(flame(), 0.74, (2, 2)), 0.3, 0.3)
+    hook = U([bar(*arc_pts(16.2, 15.6, 4.6, 0, 150), w=2.4), arrowhead(arc_pts(16.2, 15.6, 4.6, 168, 168)[0], 168 + 90 + 12, 4.8)])
+    return U([gap(small, hook), hook]).intersection(box(2, 2, 22, 22))
+
+
+def m_act_again():
+    # The target acts again: a Frame's turn played (a play mark) and the arrow round it to play once more.
+    play = poly((8.2, 8.0), (16.6, 13.2), (8.2, 18.4))
+    loop = bar(*arc_pts(12, 13.2, 8.8, 200, 330), w=2.3)
+    head = arrowhead(arc_pts(12, 13.2, 8.8, 344, 344)[0], 344 + 90, 5.0, 0.95)
+    return U([play, loop, head]).intersection(box(2, 2, 22, 22))
+
+
+def m_changeover():
+    # Swap Carriages: the two carriages' plates, and the arrows trading them.
+    a = cbox(2.4, 2.4, 10.0, 10.0, 1.2)
+    b = cbox(14.0, 14.0, 21.6, 21.6, 1.2)
+    to_b = U([bar((12.4, 6.2), (17.8, 6.2), w=2.2), arrowhead((17.8, 12.0), 90, 4.4)]).union(bar((17.8, 5.1), (17.8, 9.0), w=2.2))
+    to_a = U([bar((11.6, 17.8), (6.2, 17.8), w=2.2), arrowhead((6.2, 12.0), -90, 4.4)]).union(bar((6.2, 18.9), (6.2, 15.0), w=2.2))
+    return U([a, b, to_b, to_a])
+
+
+def m_advance():
+    # Components advanced along the die: three entries in a row, and the arrow over them.
+    entries = U([cbox(2.4 + i * 7.0, 14.0, 7.8 + i * 7.0, 19.4, 1.0) for i in range(3)])
+    return U([entries, arrow((3.0, 7.6), (21.4, 7.6), head=5.4, w=2.4)])
+
+
+def m_muster():
+    # A charged form, bought with the Muster store: a cell, charged.
+    cell = cbox(6.2, 5.0, 17.8, 22.0, 1.6).difference(cbox(8.4, 7.2, 15.6, 19.8, 0.8))
+    nub = box(9.8, 2.4, 14.2, 5.0)
+    charge = U([box(9.9, 15.0, 14.1, 18.4), box(9.9, 10.4, 14.1, 13.6)])
+    return U([cell, nub, charge])
+
+
+def m_levels():
+    # A form by each Charge it holds: three bars, rising.
+    return U([cbox(3.4, 15.0, 7.8, 21.6, 0.8), cbox(9.8, 9.4, 14.2, 21.6, 0.8), cbox(16.2, 3.0, 20.6, 21.6, 0.8)])
+
+
+def m_gated():
+    # A keyword gated to a condition: a portcullis.
+    top = cbox(2.4, 2.4, 21.6, 5.4, 0.8)
+    bars = U([poly((x - 1.3, 5.4), (x + 1.3, 5.4), (x + 1.3, 19.4), (x, 21.6), (x - 1.3, 19.4)) for x in (5.6, 10.0, 14.4, 18.8)])
+    rail = box(3.2, 12.0, 20.8, 14.2)
+    return U([top, bars, rail])
+
+
+def m_spill():
+    # Damage past a kill carried into the Sprite behind: the blow through the foe killed, hollow, and on
+    # into the next.
+    killed = ring(6.4, 12.0, 4.4, 2.2)
+    behind = disc(18.2, 12.0, 3.8)
+    blow = arrow((2.0, 12.0), (13.6, 12.0), head=4.4, w=2.4)
+    return U([gap(killed, blow, 1.0), blow, gap(behind, blow, 1.2)]).intersection(box(2, 2, 22, 22))
+
+
+def m_hold():
+    # A status held through the round, none of it reduced: a pin.
+    cap = cbox(7.0, 2.4, 17.0, 5.6, 0.8)
+    body = poly((9.2, 5.6), (14.8, 5.6), (15.6, 12.2), (8.4, 12.2))
+    base = cbox(5.6, 12.2, 18.4, 14.8, 0.8)
+    point = poly((10.9, 14.8), (13.1, 14.8), (12.0, 21.8))
+    return U([cap, body, base, point])
 
 
 MARKS = {name[2:]: fn for name, fn in sorted(globals().items()) if name.startswith("m_") and callable(fn)}

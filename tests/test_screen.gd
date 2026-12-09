@@ -212,9 +212,9 @@ func test_whom_a_piece_reaches_is_three_hexes_under_its_main_glyph() -> void:
 ## The main mark holds what the entry delivers (Ryan, 3 November: "moving the number inside of
 ## the icon"): equipment, which prints no number, holds what it grants or lays inside its gear (a
 ## buff's status; a debuff's first keyword that does something to a foe, in content's order; the
-## star for a rule of its own), and the rail never shows it twice; a shield and a vent in one entry
+## mark of a rule of its own), and the rail never shows it twice; a shield and a vent in one entry
 ## is one mark, the shield and the steam (the Wake Diffuser, the Sutler's Hoist), its cooling a
-## number the die prints, never the star; a reload cools nothing, its shells its whole mark.
+## number the die prints, never a rule; a reload cools nothing, its shells its whole mark.
 func test_the_main_mark_holds_what_an_entry_delivers() -> void:
 	var buff := Face.buff("overcharged", 2)
 	assert_eq(DieFaceView.inside_effect(buff), "overcharged", "a buff: its status inside the gear")
@@ -227,20 +227,97 @@ func test_the_main_mark_holds_what_an_entry_delivers() -> void:
 	assert_eq(d.rail_tags(), ["cryo"] as Array[String], "the second effect on the rail, the first inside, Every Foe its targeting mark")
 	var mines := Face.attack(0)
 	mines.gathers_mines = true
-	assert_eq(DieFaceView.inside_effect(mines), "star", "a debuff whose effect is a rule of its own holds the star")
+	assert_eq(DieFaceView.inside_effect(mines), "mine", "a debuff whose effect is a rule of its own holds that rule's mark")
 	d.set_face(mines)
-	assert_false(d.rail_tags().has("star"), "and the rail does not star it again")
+	assert_false(d.rail_tags().has("mine"), "and the rail does not show it again")
 	assert_eq(DieFaceView.inside_effect(Face.attack(4, Face.Reach.DIRECT, [Face.Keyword.ABLATE])), "", "a weapon holds its number, never a keyword")
 	d.free()
 	var hoist := Face.shield(3)
 	hoist.vents = 2
 	assert_eq(Glyphs.primary_for(hoist), "shield_vent", "a shield that cools: one mark, the shield and the steam")
 	assert_eq(Glyphs.primary_for(Face.vent(3)), "vent", "a vent: the steam alone")
-	assert_false(hoist.has_unique_rule(), "the Hoist's cooling is a number the die prints, never the star")
+	assert_false(hoist.has_unique_rule(), "the Hoist's cooling is a number the die prints, never a rule")
 	assert_false(hoist.rule_phrases().has("cools 2"), "nor a rule the hold lists")
 	var reload := Face.vent(0)
 	reload.reloads_ammo = 2
 	assert_eq(Glyphs.primary_for(reload), "ammo", "a reload cools nothing: its shells and its number, no steam")
+
+
+## A chip on a die entry wears the colour of what put it there (Ryan, 9 December, on the rule as
+## proposed, "a chip on a die face takes the colour of whatever put it there": "So Primed would add a
+## green ablate to a component, or colour an existing ablate green since its adding to it"): what the
+## piece prints its own colour in a box, what a buff adds or raises the buff's green, what its
+## machine's passive gives the Ability's white in the Ability's hexagon, what a Sprite did the
+## debuff's red.
+func test_a_die_chip_wears_the_colour_of_what_put_it_there() -> void:
+	var own := Color(0.2, 0.4, 0.6)
+	assert_eq(DieFaceView.source_look("", own), [own, ""], "printed: its own colour, boxed")
+	assert_eq(DieFaceView.source_look("ability", own), [Palette.ROLE_ABILITY, "ability"], "a passive's, a form's or a module's: the Ability's white in its hexagon")
+	assert_eq(DieFaceView.source_look("buff", own), [Palette.ROLE_BUFF, ""], "a buff's: green, boxed")
+	assert_eq(DieFaceView.source_look("debuff", own), [Palette.ROLE_DEBUFF, ""], "a Sprite's doing: red, boxed")
+	var gun := Face.attack(4, Face.Reach.DIRECT, [Face.Keyword.ABLATE])
+	var plain := Face.attack(4, Face.Reach.DIRECT)
+	var u := Unit.mech(0, "A", Vector2i.ZERO)
+	u.die = Die.of([gun, plain])
+	var d := DieFaceView.new()
+	d.set_face(Effects.effective_face(u, gun))
+	var ablate := _rail_chip_of(d, "ablate")
+	assert_eq([ablate.get("colour"), ablate.get("frame")], [Glyphs.colour_for("ablate"), ""], "a printed Ablate: its own colour, boxed")
+	Effects.stack(u, Effects.STATUS["primed"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	d.set_face(Effects.effective_face(u, gun))
+	assert_eq(_rail_chip_of(d, "ablate").get("colour"), Palette.ROLE_BUFF, "Primed adding to it: the printed Ablate turned green")
+	assert_false(gun.keyword_from.has(Face.Keyword.ABLATE), "on the entry in use alone, never the piece")
+	d.set_face(Effects.effective_face(u, plain))
+	assert_eq(_rail_chip_of(d, "ablate").get("colour"), Palette.ROLE_BUFF, "and the Ablate it adds to a gun that has none, green")
+	var v := Unit.mech(0, "B", Vector2i.ZERO)
+	var claw := Face.attack(2, Face.Reach.DIRECT)
+	claw.component = "test_claw"
+	v.die = Die.of([claw])
+	v.grant_passive({"id": "test_quick", "name": "Quick", "description": "", "effects": [
+		{"trigger": "static", "effect": "grant_keyword", "value": "rapid", "entry": "test_claw"}]}, "branch")
+	d.set_face(Effects.effective_face(v, claw))
+	var rapid := _rail_chip_of(d, "rapid")
+	assert_eq([rapid.get("colour"), rapid.get("frame")], [Palette.ROLE_ABILITY, "ability"], "a Rapid its passive grants: the Ability's white in its hexagon")
+	d.corrupted = 1
+	assert_eq(_rail_chip_of(d, "corrupt").get("colour"), Palette.ROLE_DEBUFF, "a Corrupted entry: the Sprite's doing, red")
+	d.free()
+
+
+func _rail_chip_of(d: DieFaceView, tag: String) -> Dictionary:
+	for c in d.rail_chips():
+		if str(c["tag"]) == tag:
+			return c
+	return {}
+
+
+## Every rule of its own an entry prints, or its machine writes on it, wears a mark of its own (Ryan,
+## 9 December, of the one star they all wore: "I think it's worth trying to replace all stars"), an
+## SVG mark the die draws: the spend alone wears none, its Essence the cost along the foot, and a
+## further line of a keyword a merge carries colours that keyword's chip instead.
+func test_every_rule_wears_a_mark_of_its_own() -> void:
+	var unmarked := ["spends", "extra_lines"]
+	var lined := ["swap"]   # a mark Glyphs draws in lines, no SVG (the Combat Translocator's, 30 October)
+	for kind in DieFaceView.RULE_MARKS.keys():
+		var m := str(DieFaceView.RULE_MARKS[kind])
+		assert_eq(m.is_empty(), unmarked.has(kind), "%s: a mark, none for the spend and a carried line alone" % kind)
+		if not m.is_empty():
+			assert_true(Glyphs.has_mark(m) or lined.has(m), "%s: its mark, %s, is drawn" % [kind, m])
+	for kind in Face.RULE_FIELDS:
+		assert_true(DieFaceView.RULE_MARKS.has(kind) or kind in ["holds", "consumes", "front_status", "self_statuses"], "%s: in the table, or a status's own mark" % kind)
+	var db := ContentDB.load_default()
+	var seen := {}
+	for cid in db.components.keys():
+		var comp: Dictionary = db.components[cid]
+		if str(comp.get("status", "")) == "planned" or not (comp.get("face", null) is Dictionary):
+			continue
+		var f := db.build_face(comp["face"])
+		for kind in f.rule_kinds():
+			seen[kind] = true
+			if unmarked.has(kind):
+				continue
+			var m := DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind))
+			assert_true(Glyphs.has_mark(m) or lined.has(m), "%s: its %s rule wears a drawn mark (%s)" % [cid, kind, m])
+	assert_true(seen.size() > 10, "content prints many (%d)" % seen.size())
 
 
 ## What a machine's passive adds to an entry stands in its passive box at the rail's foot (Ryan, 4
@@ -2118,7 +2195,7 @@ func test_an_ability_wears_its_own_chip_and_no_purge_takes_it() -> void:
 
 ## The four buffs a foe's specials grant (the ladder's brief, B; 28 October) wear the machines'
 ## chips on a foe, each its own mark: Primed's lit flame never the team's Ablating's hollow one,
-## Regenerating's heart never Undying's star, the Barrier's wall and the Ward's struck ring.
+## Regenerating's heart never Undying's rising, the Barrier's wall and the Ward's struck ring.
 func test_a_foes_four_buffs_wear_their_own_chips() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(1)
@@ -2140,7 +2217,7 @@ func test_a_foes_four_buffs_wear_their_own_chips() -> void:
 		by[str(r[0])] = r
 	for g in ["primed", "barrier", "ward", "regenerating"]:
 		assert_true(by.has(g), "a %s chip" % g)
-	assert_true(by.has("ablate") and by.has("star"), "beside the Ablating and the Undying, each its own")
+	assert_true(by.has("ablate") and by.has("rises"), "beside the Ablating and the Undying, each its own")
 	# The readout names each chip with its count, never what it does (Ryan, 2 November: "unit popups
 	# don't need the chips descriptions spelled out now that we can tap keywords").
 	if by.has("primed"):
@@ -3013,9 +3090,9 @@ func test_a_bar_ticks_its_ones_and_its_fives_alone_where_the_ones_crowd() -> voi
 
 ## Every icon on a die face is in its readout (Ryan, 2 November: "any icon on a die face NEEDS to
 ## be represented in the popup, star icon before the unique effect for instance"): for every
-## component in content, the die's big glyph, each keyword chip, the star for a rule of its own,
-## equipment's status chip, the marks of its costs and the three hexes of whom it reaches each
-## stand at the head of a line of its readout.
+## component in content, the die's big glyph, each keyword chip, each rule's own mark (9 December:
+## the star they all wore replaced), equipment's status chip, the marks of its costs and the three
+## hexes of whom it reaches each stand at the head of a line of its readout.
 func test_every_mark_on_a_die_face_heads_a_line_of_its_readout() -> void:
 	var db := ContentDB.load_default()
 	for cid in db.components.keys():
@@ -3032,9 +3109,9 @@ func test_every_mark_on_a_die_face_heads_a_line_of_its_readout() -> void:
 				heads.append(str(m.get("glyph", "")))
 		var wanted: Array[String] = [Glyphs.primary_for(f)]
 		for k in f.keywords:
-			wanted.append(str(Face.KEYWORD_NAMES[k]))
-		if f.has_unique_rule():
-			wanted.append("star")
+			wanted.append(DieFaceView.chip_glyph(str(Face.KEYWORD_NAMES[k])))   # the term's mark, as the rail draws it (Volatile Gas's cloud, Expose's eye)
+		for g in DieFaceView.rule_marks(f):
+			wanted.append(DieFaceView.chip_glyph(g))   # each rule its own mark (9 December)
 		var granted := DieFaceView.status_chip(f)
 		if not granted.is_empty():
 			wanted.append(Terms.glyph(granted))   # equipment's status, inside its gear
@@ -4106,7 +4183,7 @@ func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_
 	assert_true(SkirmishScreen._offhand_of(ms, debuff).is_empty(), "a debuff carries none: weapons alone")
 	# In the passive box at the rail's foot, as Ricochet's (Ryan, 9 December: "I think macaque offhand
 	# should go in the lower box like Ricochet, so it can show the current offhand icon and the number
-	# or effect there"): its slot's mark and what it gives, in the Ability's colour, no star on the rail.
+	# or effect there"): its slot's mark and what it gives, in the Ability's colour, nothing for it on the rail.
 	var s2 := SkirmishScreen.new()
 	s2.setup(sk)
 	var box: Array = s2._offhand_box(ms, gun)
@@ -4115,7 +4192,7 @@ func test_an_offhand_shows_on_its_weapons_never_its_machine_and_each_forms_name_
 	var d := DieFaceView.new()
 	d.offhand = box
 	d.face = gun
-	assert_false(d.rail_tags().has("offhand") or d.rail_tags().has("star"), "no star on the rail")
+	assert_false(d.rail_tags().any(func(t: String) -> bool: return t.begins_with("offhand")), "nothing for it on the rail: %s" % str(d.rail_tags()))
 	assert_eq(d.passive_marks(), [box], "the box at the rail's foot")
 	d.face = debuff
 	assert_true(d.passive_marks().is_empty(), "and a debuff wears none")
@@ -4249,7 +4326,7 @@ func test_the_round_preview_wears_no_chip_the_machine_will_not() -> void:
 	assert_eq(str(coming.get("offhand", {}).get("name", "")), "Rifle", "the spend turns the offhand to its next form in the preview")
 	assert_false(coming.has("disabled_0"), "and the entry's cooldown is no status coming")
 	var rows: Array = s._mech_rows(0)
-	assert_false(rows.any(func(r) -> bool: return str(r[2]).contains("Rifle") or str(r[0]) == "star"), "no chip for the next form: %s" % str(rows))
+	assert_false(rows.any(func(r) -> bool: return str(r[2]).contains("Rifle") or str(r[0]).begins_with("offhand")), "no chip for the next form: %s" % str(rows))
 	assert_false(rows.any(func(r) -> bool: return str(r[0]) == "blank"), "nor for the cooldown")
 	assert_true(rows.any(func(r) -> bool: return str(r[0]) == SkirmishScreen.status_glyph("braced") and r.size() > 4 and str(r[4]) == "preview"), "the shield's Armoured still comes: %s" % str(rows))
 	s.free()

@@ -6,8 +6,8 @@ extends Control
 ## what holds on it now (a cooldown with its turns left, a foe's switch-off, corruption), its
 ## codex, then a line for each mark the die carries: its number as the die prints it, its heat
 ## and its costs, its target, then its keywords (how it lands, what it leaves on each foe hit,
-## Rapid's or Instant's turn after), then its own rules and a written-out grant's (the star; "unique effects
-## last"), then its tags. A number the live sources have moved off the component's own is
+## Rapid's or Instant's turn after), then its own rules and a written-out grant's (each by its own
+## mark; "unique effects last"), then its tags. A number the live sources have moved off the component's own is
 ## coloured rather than its sources listed (Ryan, 26 October: listing them "reads to me like
 ## we're expecting the player to do math"; "just change the font colour and add the arrow"):
 ## green where the change is good for its unit, the red-red (LOSS) where it is bad (more heat, a
@@ -103,7 +103,9 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 	out.append_array(effects_of(f, shown, base, cooldown))
 	out.append_array(extra)
 	for g in grants:
-		out.append(marked(text_line("rule", str(g), "rule"), [mark("star", Glyphs.colour_for("star"))]))
+		# A rule its machine writes on the entry (the Gearing's spill, Effects.written_rules), by its
+		# mark in the Ability's hexagon, as the die's rail draws it.
+		out.append(marked(text_line("rule", str(g), "rule"), [source_mark(DieFaceView.rule_mark(f, "spills"), "ability", DieFaceView.rule_ink())]))
 	if not f.tags.is_empty():
 		var names: Array[String] = []
 		for t in f.tags:
@@ -127,10 +129,10 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		base = f
 	# Each line carries the die's mark it says in words (Ryan, 2 November: every icon on a die face
 	# represented in the popup): the big glyph on what the piece is, a keyword's chip on its line,
-	# the star on every unique rule, the marks beside the heat on theirs, the three hexes on whom
-	# it is spent on.
+	# each rule's own mark on its lines (DieFaceView.rule_mark), the marks beside the heat on theirs,
+	# the three hexes on whom it is spent on; a chip in the colour and the frame of whence it came,
+	# as the rail draws it (DieFaceView.source_look).
 	var main := mark(Glyphs.primary_for(f), Palette.HUD, false)
-	var star := mark("star", Glyphs.colour_for("star"))
 	var does: Dictionary = {}   # what a buff does, a line of its own under its target (rule 18)
 	if f.kind == Face.Kind.BLANK:
 		# The title names what was there; the line says what the blank does.
@@ -159,9 +161,9 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			# what it does is a line of its own under its target (does).
 			out.append(marked(parts_line("effect", Templates.parts("kind.buff"), "attr"), [main]))
 			if f.act_again:
-				does = marked(text_line("effect", capital(Templates.say("rule.act_again")), "kw"), [star])
+				does = marked(text_line("effect", capital(Templates.say("rule.act_again")), "kw"), [_rule_mark(f, "act_again")])
 			elif f.turns_die:
-				does = marked(text_line("effect", capital(Templates.say("rule.turns_die")), "kw"), [star])
+				does = marked(text_line("effect", capital(Templates.say("rule.turns_die")), "kw"), [_rule_mark(f, "turns_die")])
 			elif not f.buff_status.is_empty():
 				# A buff that grants no status (the Retrocausal Shroud, the Immelmann Booster) is its kind
 				# alone, as a debuff's line is, its keywords and its rules saying what it does.
@@ -192,7 +194,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 				does = marked(parts_line("effect", line, "kw"), [mark(Terms.glyph(granted), Terms.colour(granted))] if not granted.is_empty() else [])
 		Face.Kind.SHIELD:
 			if f.fills_shield:
-				out.append(marked(text_line("effect", capital(Templates.say("entry.fills_shield")), "attr"), [main, star]))
+				out.append(marked(text_line("effect", capital(Templates.say("entry.fills_shield")), "attr"), [main, _rule_mark(f, "fills_shield")]))
 			else:
 				out.append(marked(parts_line("effect", _capital_first(Templates.parts("entry.shield", {"n": num(str(f.power), f.power, base.power)})), "attr"), [main]))
 			if f.vents > 0:
@@ -228,7 +230,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		# now, by the count's own mark, as the die prints it along its foot.
 		var spent_term := Terms.of_status(f.spends)
 		var spent := Templates.parts("readout.consumes_short" if f.short else "readout.consumes", {"n": f.buff_stacks, "status": Face.status_name(f.spends)})
-		out.append(marked(parts_line("effect", spent, "attr"), [mark(Terms.glyph(spent_term) if not spent_term.is_empty() else "star", Palette.LOSS if f.short else Terms.status_colour(f.spends), false)]))
+		out.append(marked(parts_line("effect", spent, "attr"), [mark(Terms.glyph(spent_term), Palette.LOSS if f.short else Terms.status_colour(f.spends), false)]))
 	# The rounds it goes dark once spent, a cost by its clock along the die's foot (Ryan, 2
 	# November: "Cooldown should be a cost in the bottom section as well").
 	var cd := cooldown if cooldown >= 0 else f.cooldown_rounds()
@@ -262,9 +264,12 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		# Its name as the list writes it (Every Foe), so the word is the term's and taps open it.
 		var label := Face.keyword_label(k).capitalize()
 		var gate := Effects.gate_text(kl["gate"]) if not (kl["gate"] as Dictionary).is_empty() else ""
-		# The keyword's chip, as the die boxes it, the star beside it when a gate is the entry's own
-		# rule; the chip is the term's icon, so the word itself wears none.
-		var chip := [mark(Face.KEYWORD_NAMES[k], Glyphs.colour_for(Face.KEYWORD_NAMES[k]))] + ([star] if not gate.is_empty() else [])
+		# The keyword's chip, as the die boxes it, the gate's mark beside it when a gate is the entry's
+		# own rule; the chip is the term's icon, so the word itself wears none.
+		var kw_name: String = Face.KEYWORD_NAMES[k]
+		var chip := [source_mark(DieFaceView.chip_glyph(kw_name), str(f.keyword_from.get(k, "")), Glyphs.colour_for(kw_name))]
+		if not gate.is_empty():
+			chip.append(_rule_mark(f, "gates"))
 		var line: Dictionary
 		if Face.KEYWORD_STATUS.has(k):
 			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.INVERT, Face.Keyword.AFTERSHOCK].has(k) and n > 0
@@ -296,13 +301,28 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	out.append_array(land)
 	out.append_array(lays)
 	out.append_array(after)
-	for r in f.rule_phrases():
-		out.append(marked(text_line("rule", capital(r), "rule"), [star]))
-	# A rule the die stars with no line of its own (a reload that is its vent's number, the Musk
-	# Ox's): the star on what the piece does, so the die's star always heads a line.
-	if f.has_unique_rule() and not out.any(func(l: Dictionary) -> bool: return (l.get("marks", []) as Array).any(func(m: Dictionary) -> bool: return str(m.get("glyph", "")) == "star")):
-		marked(out[0], [star])
+	var said := {}   # the rules' kinds with a line of their own
+	for l in f.rule_lines():
+		var kind := str(l[0])
+		said[kind] = true
+		out.append(marked(text_line("rule", capital(str(l[1])), "rule"), [_rule_mark(f, kind)]))
+	# A rule the die marks with no line of its own (a charged form's act again or full shield): its
+	# mark on what the piece does, so every mark the die shows heads a line.
+	for kind in f.rule_kinds():
+		if said.has(kind) or DieFaceView.rule_mark(f, kind).is_empty():
+			continue
+		var m := _rule_mark(f, kind)
+		var on_a_line := out.any(func(l: Dictionary) -> bool: return (l.get("marks", []) as Array).any(func(x: Dictionary) -> bool: return str(x.get("glyph", "")) == str(m["glyph"])))
+		if not on_a_line:
+			marked(out[0], [m])
 	return out
+
+
+## A rule's mark at its line's head, as the die's rail draws it: its own mark (DieFaceView.rule_mark)
+## in the rules' ink in a box, or in the colour and the frame of whence it came where its machine
+## wrote it on the entry (Face.rule_from).
+static func _rule_mark(f: Face, kind: String) -> Dictionary:
+	return source_mark(DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind)), str(f.rule_from.get(kind, "")), DieFaceView.rule_ink())
 
 
 ## A reload's line: the ammo it adds, by the shells' mark.
@@ -553,8 +573,15 @@ static func capital(s: String) -> String:
 ## the popup, star icon before the unique effect for instance"): the mark on the die, or on a
 ## unit's chip, that the line says in words, boxed as the die boxes its chips or bare as it draws
 ## its main glyph and the marks beside its heat.
-static func mark(glyph: String, ink: Color, boxed: bool = true) -> Dictionary:
-	return {"glyph": glyph, "ink": ink, "box": boxed}
+static func mark(glyph: String, ink: Color, boxed: bool = true, frame: String = "") -> Dictionary:
+	return {"glyph": glyph, "ink": ink, "box": boxed, "frame": frame}
+
+
+## A die chip's mark as the rail draws it (DieFaceView.source_look): its glyph in the colour and the
+## frame of whence it came, an Ability's hexagon or a box.
+static func source_mark(glyph: String, source: String, own: Color) -> Dictionary:
+	var look := DieFaceView.source_look(source, own)
+	return mark(glyph, look[0], true, str(look[1]))
 
 
 ## The die's passive box as a mark (DieFaceView.passive_marks: [glyph, text, Color]): what the
@@ -828,7 +855,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 						if m.has("passive"):
 							sz = Vector2(passive_width(m), CHIP)
 						_chips.append({"rect": Rect2(Vector2(x, y), sz), "glyph": str(m.get("glyph", "")),
-							"colour": m.get("ink", Palette.INK), "box": bool(m.get("box", true)), "chip": chip, "passive": m.get("passive", [])})
+							"colour": m.get("ink", Palette.INK), "box": bool(m.get("box", true)), "frame": str(m.get("frame", "")), "chip": chip, "passive": m.get("passive", [])})
 						x += sz.x + MARK_GAP
 						tall = maxf(tall, sz.y)
 					var own := x - MARK_GAP + (CHIP_INDENT - CHIP)   # past a wider mark (a passive box holding a number)
@@ -1470,10 +1497,10 @@ static func drill_line(status_id: String, momentum: int, turns: int) -> Dictiona
 
 ## The armament its machine's offhand holds, riding the weapon showing (the Macaque's, Ryan, 19
 ## November and 2 December): its name and its line, headed by the box the die shows it in (`box`,
-## SkirmishScreen._offhand_box: its slot's mark and what it gives; 9 December), the star where none
-## is given; the name is the form's term, a tap on it its tip (Terms).
+## SkirmishScreen._offhand_box: its slot's mark and what it gives; 9 December), an empty box where
+## none is given; the name is the form's term, a tap on it its tip (Terms).
 static func offhand_line(name: String, line: String, box: Array = []) -> Dictionary:
-	var head := passive_mark(str(box[0]), box[1], box[2] as Color) if box.size() >= 3 else passive_mark("star", "", Palette.INK)
+	var head := passive_mark(str(box[0]), box[1], box[2] as Color) if box.size() >= 3 else passive_mark("", "", Palette.ROLE_ABILITY)
 	return marked(text_line("effect", Templates.say("hold.offhand", {"name": name, "line": line}), "rule"), [head])
 
 

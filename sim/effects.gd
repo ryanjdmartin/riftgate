@@ -2614,6 +2614,7 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 		return null
 	if face.printed != null:
 		face = face.printed   # an entry already made effective starts again from its printed self (Face.printed)
+	var own := piece_form(u, face)   # the piece as it prints itself, or as its step remakes it: what its chips wear as their own
 	var base := rewritten(u, face, carried)
 	var r := effective_reach(u, face)
 	var granted := granted_keywords(u, base, target)
@@ -2663,6 +2664,7 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	if base == face and r == face.reach and granted.is_empty() and raised.is_empty() and split <= 1 and not primed_shock and not primed_cryo and not primed_ablate and overdrive <= 0 and not unarmours and not unbarriers and not spills and not regranted and more == 0 and added.is_empty() and buff_to.is_empty() and named.is_empty() and ore < 0 and pierced == 0 and bare == 0 and not unshaped:
 		return face
 	var c := base.duplicate_face() if base == face else base
+	_mark_sources(u, c, own, base, granted, raised, added, target)
 	c.reach = r
 	for kw in granted:
 		c.add_keyword(kw)
@@ -2680,14 +2682,17 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 		c.renamed = named
 	if primed_shock:
 		c.add_keyword(Face.Keyword.SHOCK)
+		c.keyword_from[Face.Keyword.SHOCK] = "buff"   # a primer is a buff: its keyword's chip green, a printed one it adds to turned green too
 	if primed_cryo:
 		var frosted := c.has(Face.Keyword.CRYO)   # one more a strike on a Cryo gun; Cryo 1 on any other
 		c.add_keyword(Face.Keyword.CRYO)
 		c.cryo = c.cryo + 1 if frosted else maxi(1, c.cryo)
+		c.keyword_from[Face.Keyword.CRYO] = "buff"
 	if primed_ablate:
 		var lit := c.has(Face.Keyword.ABLATE)   # one more a strike on an Ablate gun; Ablate 1 on any other
 		c.add_keyword(Face.Keyword.ABLATE)
 		c.ablate = c.ablate + 1 if lit else maxi(1, c.ablate)
+		c.keyword_from[Face.Keyword.ABLATE] = "buff"
 	if overdrive > 0:
 		c.overdrive = overdrive
 	if split > 1:
@@ -2695,12 +2700,16 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 		c.split = split
 	if unarmours:
 		c.ignores_armour = true
+		c.rule_from["ignores_armour"] = effect_source(u, "ignore_armour", base, target)
 	if unbarriers:
 		c.ignores_barrier = true
+		c.rule_from["ignores_barrier"] = effect_source(u, "ignore_barrier", base, target)
 	if spills:
 		c.spills = true
+		c.rule_from["spills"] = effect_source(u, "spillover", base, target)
 	if regranted:
 		c.self_statuses = grants
+		c.rule_from["self_statuses"] = effect_source(u, "self_status", base, target)   # a branch taking the piece's own grant further, or adding one
 	if more != 0:
 		c.power = maxi(0, c.power + more)
 	if ore >= 0:
@@ -2714,6 +2723,54 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 		c.remove_keyword(Face.Keyword.PENETRATE)
 	c.printed = face
 	return c
+
+
+## Whence a modifier's change to an entry comes, as the die's chips wear it (Ryan, 9 December: "So
+## Primed would add a green ablate to a component, or colour an existing ablate green since its
+## adding to it"): a buff's "buff", a debuff's "debuff", anything else "ability" (a passive, a
+## module, an upgrade's step, an offhand's form, a state its machine is in).
+static func source_of(m) -> String:
+	var k := status_kind(str(m.id))
+	return k if k == "buff" or k == "debuff" else "ability"
+
+
+## The source of the live effect named `effect` that holds for this entry (source_of), the first in
+## the order live() resolves them; "ability" where none is found (Juggernaut's own rule, a state its
+## machine is in).
+static func effect_source(u, effect: String, face: Face, target = null) -> String:
+	for pair in _taking_part(u, "static", face, target):
+		if str(pair[0].get("effect", "")) == effect:
+			return source_of(pair[1])
+	return "ability"
+
+
+## What the entry in use `c` carries that its piece `own` does not print, by its source (Face.keyword_from,
+## Face.rule_from): a keyword a grant adds or numbers, by its grant's source; one a merge carries in
+## or a state adds (a carried piece's, Spitter I's; Rage's Instant), the machine's own; a rule the
+## same. The primers are the caller's, laid after (green, over any other).
+static func _mark_sources(u, c: Face, own: Face, base: Face, granted: Array, raised: Dictionary, added: Dictionary, target) -> void:
+	var by := {}
+	for pair in _taking_part(u, "static", base, target):
+		if str(pair[0].get("effect", "")) != "grant_keyword":
+			continue
+		var kw := Face.keyword_from_name(str(pair[0].get("value", "")))
+		if kw > 0 and not by.has(kw):
+			by[kw] = source_of(pair[1])
+	for kw in base.keywords:
+		if own == null or not own.has(kw):
+			c.keyword_from[kw] = by.get(kw, "ability")   # a carried piece's keyword: the passive that carries it in
+	for line in base.extra_lines:
+		c.keyword_from[int(line.get("keyword", 0))] = "ability"   # a merge's further line of a keyword it carries: the keyword added to
+	for kw in granted:
+		c.keyword_from[kw] = by.get(kw, "ability")   # Rage's Instant, a state's: the machine's own
+	for kw in raised.keys():
+		c.keyword_from[kw] = by.get(kw, "ability")
+	for kw in added.keys():
+		c.keyword_from[kw] = by.get(kw, "ability")
+	var printed: Array[String] = own.rule_kinds() if own != null else []
+	for k in base.rule_kinds():
+		if not printed.has(k):
+			c.rule_from[k] = "ability"   # a rule a merge carries in (Spitter I's)
 
 
 ## Does a live effect carry the machine's last used component into its use (carry_last, static: the
