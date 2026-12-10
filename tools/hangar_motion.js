@@ -287,7 +287,7 @@ const ANKLE_UPRIGHT = 40;      // MechRig.ANKLE_UPRIGHT: degrees a shin leans fr
 const ANKLE_TURN_RATE = 300;   // MechRig.ANKLE_TURN_RATE: degrees a second a foot off the floor turns at the most
 const ANKLE_FIT_STEPS = 6;   // MechRig.ANKLE_FIT_STEPS: halvings that find the share of its landing turn a foot in the air can be laid flat at
 const LIMIT_SLACK = 0.5;   // MechRig.LIMIT_SLACK: degrees a planted limb's joint would be past its limit by the next frame, at the rate it turns now, before its foot steps
-const ROUND_WAIT = 0.9;   // MechRig.ROUND_WAIT
+const ROUND_WAIT = 0.35, ROUND_DONE = 0.15;   // MechRig.ROUND_WAIT, ROUND_DONE
 const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size alike in how far they are a tie stepping round on the spot, the turn's side first
 // MechRig.PLANT_*: a walker plants its feet as it walks (planting): the share of a let-go foot's swing it takes to come up to the height
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
@@ -2408,7 +2408,8 @@ class Rig {
         const lk = carry(st.lock), mid = this.soleMid(plan[i].sole), to = mid.clone().applyAxisAngle(UP, this.roundLead(plan[i], plan.length, stride, turn));
         const far = Math.hypot(lk.x - to.x, lk.z - to.z);
         const score = far - ROUND_TIE * this.size * Math.sign(turn * mid.x);   // a left turn (positive) favours the left foot (x negative)
-        if (far > SQUARE.still * this.size && score > best && (st.yaw || 0) * Math.sign(turn) <= -this.roundSpan(plan[i]) * ROUND_WAIT) { best = score; next = i; }   // a turning ankle stands until the turn has all but used it (ROUND_WAIT)
+        const turned = (j) => { const sp = this.roundSpan(plan[j]); return sp > 0 ? (this.plants.limbs[j].yaw || 0) * Math.sign(turn) / sp : 0; };   // MechRig._round_turned
+        if (far > SQUARE.still * this.size && score > best && turned(i) <= ROUND_DONE && plan.every((_, j) => j === i || turned(j) <= ROUND_WAIT)) { best = score; next = i; }   // its feet step in turn, evenly, each landing ahead of the body
       }
     }
     for (let i = 0; i < plan.length; i++) {

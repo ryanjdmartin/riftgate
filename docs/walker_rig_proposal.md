@@ -281,11 +281,16 @@ cap, its outer hind foot stood until its leg came up short: "the most minor jitt
 rear-outer leg"). Across the Route's corners 4 of its lifts are forced (14), none of them in a sharp
 corner, and its fore and hind soles cross by 4 units (26).
 
-Two feet on turning ankles stepping round stand through their ankles' turn (`_round_span`: three
-quarters of the limit either side of straight, a foot waiting until the turn has all but used it,
-`ROUND_WAIT`; 10 December, of the Nemesis: "so it can take less baby steps"). Its ankles' range was
-not what held it: a foot stepped as soon as the other was down, through 22° of its 55°. A half turn
-is now four or five steps, where it was a dozen. The Cassowary's pivot follows the same rule.
+Two feet on turning ankles stepping round step in turn, evenly, each landing turned into the turn and
+standing as the body turns onto it (`_round_span`: three quarters of the ankle's limit; a foot steps once
+it has stood through its own landing turn, `ROUND_DONE`, and the other through most of its, `ROUND_WAIT`).
+Two forms failed his eye first, both 10 December. Stepping as soon as the other foot was down used 22° of
+the Nemesis's 55° and took a dozen steps to a half turn ("A few too many steps in the pivot"). Both feet
+standing until the body had turned as far past them halved the steps and read wrong: "it's leading with
+its torso, so the legs cross before it steps quick to correct it. It's not technically incorrect, it just
+reads too graceful, not a machine". A third of a turn is five even steps now. A wider ankle buys little:
+at ±70° the Route's standing turns take one step fewer in ten, since a step's own time is a third of
+the turn between steps. The Cassowary's pivot follows the same rule.
 
 The Baboon plans its footfalls as the bear does (`plan=True` in its `b.move`; 10 December: "It pivots by
 holding one foot up and hopping the other"). Without a plan a walker on four walks its gait in place,
