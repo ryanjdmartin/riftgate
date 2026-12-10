@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1824 tests, 438,461 checks, green on 4.8-beta4 (10 December, the intent's split: the
-  plate and the die a strike's blow, each line its result, the die over a Sprite its total). Read the checks' count, never
+- Tests: 1825 tests, 438,493 checks, green on 4.8-beta4 (10 December, every result on its Frame
+  all turn, two rows of four at most). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -186,9 +186,11 @@ play line in the to-do's Ryan list.
   no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
   chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
   His answers of 9 and 10 December are built: a Sprite's plate reads one strike's blow as it leaves
-  it, its hits past one a strikes mark after it, and each intent line carries at its end what its
-  blows take off that Frame's shield and hull, the lines on one Frame apart along its gauges in
-  the order they strike; the die reads its strike's blow with the mark, and held over a Sprite what
+  it, its hits past one a strikes mark after it, and what its blows take off a Frame's shield and
+  hull stands on a plate over that Frame's gauges all the player's turn, at its line's end, line
+  drawn or not, left to right as the Sprites stand, a row of up to four and past four a row a rank
+  (his "two rows of 4"; where the eye goes, now that a fourth Frame's numbers run under it, is his
+  question in the bible's section 12); the die reads its strike's blow with the mark, and held over a Sprite what
   the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
   {blow} ({base} + {modifiers}); every change a held die makes to a plate pulses, and a line whose
   number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's

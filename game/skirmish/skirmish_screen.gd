@@ -2904,9 +2904,8 @@ func _refresh_arrows() -> void:
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
-	# Every line the round holds onto a machine, drawn or not: {"from", "mech", "dashed", "label",
-	# "pulse", "wanted"}, in the order their blows land, so each stands in one place on its machine
-	# whichever are shown (below).
+	# Every line the round holds onto a machine, drawn or not: {"from", "mech", "rank", "dashed",
+	# "label", "pulse", "wanted"}, laid out on its machine below.
 	var landing: Array = []
 	for foe in sk.field_foes():
 		if not foe.shows_intent():
@@ -2961,11 +2960,12 @@ func _refresh_arrows() -> void:
 			and str(p_now.get("struck", [])) != str(p_was.get("struck", []))
 		for target_index in targets + spill:
 			# What its blows take there (Ryan, 10 December: "on the intent LINE show the resulting total
-			# on the target"), and a number the die in hand changes, shown unasked and pulsing.
+			# on the target"), and a line whose number the die in hand changes, shown unasked, its number
+			# pulsing.
 			var label := _line_result(foe, p_now, target_index)
 			var changes := label != _line_result(foe, p_was, target_index)
 			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
-			landing.append({"from": inv * fv.intent_anchor_global(), "mech": target_index, "dashed": spill.has(target_index), "label": label, "pulse": changes, "wanted": wanted})
+			landing.append({"from": inv * fv.intent_anchor_global(), "mech": target_index, "rank": foe.rank, "dashed": spill.has(target_index), "label": label, "pulse": changes, "wanted": wanted})
 	# The lure preview: every foe the die in hand would turn, dashed to its machine, shown unasked;
 	# one whose blow lands elsewhere as the round stands (the lurer falls before it acts, and it
 	# picks again) dashes to that machine too, so the lure reads as worked and the blow as landing.
@@ -2981,21 +2981,70 @@ func _refresh_arrows() -> void:
 					at.append(int(i))
 			for i in at:
 				var label := _line_result(foe, p_now, i)
-				landing.append({"from": inv * fv.intent_anchor_global(), "mech": i, "dashed": true, "label": label, "pulse": not label.is_empty(), "wanted": true})
-	# The lines on one machine stand apart along the top of its gauges, in the order their blows land
-	# (UnitView.bar_anchor_at), so the numbers they carry never stack; a lone line lands at the middle.
-	var on: Dictionary = {}   # machine index -> its lines, in order
+				landing.append({"from": inv * fv.intent_anchor_global(), "mech": i, "rank": foe.rank, "dashed": true, "label": label, "pulse": not label.is_empty(), "wanted": true})
+	# Every number shows through the player's turn, its line only when asked for or changed (Ryan, 10
+	# December: "Is there a case to be made for always displaying them even if no lines?"), what shows
+	# on one machine laid out together (_lay_plates). A line with no number takes a place only while it
+	# is drawn, so no row holds a gap (Claude's call): a number keeps its place as lines come and go,
+	# but for a numberless line drawn onto its machine.
+	var on: Dictionary = {}   # machine index -> what shows on it
 	for l in landing:
+		if str(l["label"]).is_empty() and not l["wanted"]:
+			continue
 		if not on.has(l["mech"]):
 			on[l["mech"]] = []
 		(on[l["mech"]] as Array).append(l)
+	var numbers: Array = []
 	for m in on.keys():
 		var lines: Array = on[m]
-		for k in range(lines.size()):
-			var l: Dictionary = lines[k]
+		_lay_plates(lines, _mech_views[int(m)], inv)
+		for l in lines:
 			if l["wanted"]:
-				list.append([l["from"], inv * _mech_views[int(m)].bar_anchor_at((k + 0.5) / lines.size()), line, l["dashed"], l["label"], l["pulse"]])
-	_arrows.set_arrows(list)
+				list.append([l["from"], l["to"], line, l["dashed"]])
+			if not str(l["label"]).is_empty():
+				numbers.append([l["at"], l["label"], line, l["dashed"], l["pulse"], l["from"]])
+	_arrows.set_arrows(list, numbers)
+
+
+## Where each of the lines onto machine view `mv` ends and its number stands (ArrowLayer's plates), in
+## `inv`'s space: over the top of its gauges, a row of up to four, each left to right as its Sprite
+## stands, so a number's place says whose it is with no line drawn; a row spreads across the gauges,
+## and numbers too wide to spread stand side by side, centred on them. Past four, a row a rank, the back
+## rank's over the front's as the ranks stand, a rank past four (a twin slot's pair counts two) running
+## on in a row over it (Ryan, 10 December: "the worst case scenario is 8 numbers of 2 digits. I think
+## it's reasonable to do two rows of 4, if we have the height"). A line in the bottom row ends on the
+## gauges' top under its number, a line higher up in its own. Sets each line's "at" and "to".
+func _lay_plates(lines: Array, mv: UnitView, inv: Transform2D) -> void:
+	var left: Vector2 = inv * mv.bar_anchor_at(0.0)
+	var right: Vector2 = inv * mv.bar_anchor_at(1.0)
+	var ranked := lines.size() > ArrowLayer.PLATE_ROW
+	var order := lines.duplicate()
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if ranked and int(a["rank"]) != int(b["rank"]):
+			return int(a["rank"]) < int(b["rank"])
+		return (a["from"] as Vector2).x < (b["from"] as Vector2).x)
+	var rows: Array = []
+	for l in order:
+		var row: Array = rows.back() if not rows.is_empty() else []
+		if rows.is_empty() or row.size() == ArrowLayer.PLATE_ROW or (ranked and int(row[0]["rank"]) != int(l["rank"])):
+			rows.append([l])
+		else:
+			row.append(l)
+	var widest := 0.0
+	var most := 1
+	for row in rows:
+		most = maxi(most, row.size())
+		for l in row:
+			widest = maxf(widest, ArrowLayer.plate_width(str(l["label"])))
+	var pitch := maxf((right.x - left.x) / most, widest + ArrowLayer.PLATE_GAP)
+	var middle := (left.x + right.x) * 0.5
+	for r in range(rows.size()):
+		var row: Array = rows[r]
+		for k in range(row.size()):
+			var l: Dictionary = row[k]
+			var x := middle + (k - (row.size() - 1) * 0.5) * pitch
+			l["at"] = Vector2(x, ArrowLayer.plate_y(left.y, r))
+			l["to"] = Vector2(x, left.y) if r == 0 else l["at"]
 
 
 ## What a foe's blows take off machine `mech`'s shield and hull as a round preview's entry `p` for

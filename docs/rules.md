@@ -240,9 +240,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    its hits past one stand after it, the strikes mark and their count, and a blow at every Frame
    reads the one blow. What its blows will take off a Frame's shield and hull as they land this
    round, each meeting what the blows before it left (a shield the first took, armour on what
-   passes the shield, a Barrier taking one whole), stands where its line ends on that Frame, a
-   line a Frame it lands on (The intent lines, below); a climb's blow, which lands in a round to
-   come, carries none. A move with no blow wears the mark of what it lays as a
+   passes the shield, a Barrier taking one whole), stands over that Frame's gauges through the
+   player's turn, where its line ends, a number a Frame it lands on (The intent lines, below); a
+   climb's blow, which lands in a round to come, carries none. A move with no blow wears the mark of what it lays as a
    rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
    where the mark carries it.
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
@@ -751,12 +751,17 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   each Frame its blows land on, one a Frame (every Frame a blow at every Frame reaches, the Frame
   it strikes once its own falls first, the Frame a lure in hand would turn it to), and each
   carries at its end what the foe's blows take off that Frame's shield and hull as the round
-  forecast plays them (below), each blow meeting what the blows before it left. The lines on one
-  Frame stand apart along the top of its gauges in the order their blows land, a lone line at
-  the middle, so their numbers never stack. They show when asked for: the eye button shows them
-  all, an open readout its unit's, and the die in hand every line it changes, unasked, the
-  changed number pulsing. A line whose blows land nothing there carries no number (the pick a
-  falling Frame leaves, a climb's, whose blow lands in a round to come).
+  forecast plays them (below), each blow meeting what the blows before it left. That number
+  stands on a plate of its own over the Frame's gauges and shows through the player's turn,
+  its line drawn or not. A Frame's numbers stand in a row of up to four, each left to right as
+  its foe stands, so its place says whose it is with no line drawn, a lone one at the middle;
+  past four, a row a rank, the back rank's over the front's, a rank past four (a twin slot's
+  pair counts two) running on in a row over it. A line in the bottom row ends on the gauges'
+  top under its number, a line higher up in its own. The lines show when asked for: the eye
+  button shows them all, an open readout its unit's, and the die in hand every line it changes,
+  unasked, the changed number pulsing. A line whose blows land nothing there carries no number
+  (the pick a falling Frame leaves, a climb's, whose blow lands in a round to come) and takes a
+  place in the row only while it is drawn.
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,
   played on a copy of the fight with every rule as it runs: the end of the player's turn (what
   Ablate takes, the burns and the overheats), the enemy's turn with each foe's move as announced (a heal, a brace, a

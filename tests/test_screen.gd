@@ -27,17 +27,19 @@ func _plate(s: SkirmishScreen, foe: Foe) -> Array:
 	return s._foe_view_for(foe).intent_chip()
 
 
-## The results the intent lines leaving `foe` carry, in the order they are drawn ("" for none).
+## The results `foe`'s blows take where they land, each on its Frame whether its line is drawn or not
+## (ArrowLayer.plates), in the order they are drawn.
 func _labels_from(s: SkirmishScreen, foe: Foe) -> Array:
+	return _plates_from(s, foe).map(func(p: Array) -> String: return str(p[1]))
+
+
+## The plates of `foe`'s results: [centre, text, colour, dashed, pulsing, where its line starts].
+func _plates_from(s: SkirmishScreen, foe: Foe) -> Array:
 	var fv := s._foe_view_for(foe)
 	if fv == null:
 		return []
 	var from: Vector2 = s._arrows.get_global_transform().affine_inverse() * fv.intent_anchor_global()
-	var out: Array = []
-	for x in s._arrows.arrows:
-		if (x[0] as Vector2).is_equal_approx(from):
-			out.append(str(x[4]) if x.size() > 4 else "")
-	return out
+	return s._arrows.plates.filter(func(p: Array) -> bool: return (p[5] as Vector2).is_equal_approx(from))
 
 
 ## The arrows the screen draws from one foe's intent, counted by where they start.
@@ -3879,14 +3881,89 @@ func test_the_lines_on_one_frame_stand_apart_each_with_what_lands() -> void:
 	s._drag_from = 0
 	s._drag_over = a
 	s._refresh(false)
-	assert_eq([_labels_from(s, a), _labels_from(s, b)], [["3"], []], "the Sap over the first: its line shown unasked, the shield taking all its 3; the second's unchanged, not shown")
-	var shown: Array = s._arrows.arrows[0]
-	assert_true(bool(shown[5]), "its number pulsing as the preview's")
-	assert_eq(shown[1], inv * s._mech_views[0].bar_anchor_at(0.25), "in its own place, whichever lines show")
+	assert_eq([_labels_from(s, a), _labels_from(s, b)], [["3"], ["4"]], "the Sap over the first: the shield taking all its 3; the second's 4 unchanged, shown as every number is")
+	assert_eq(s._arrows.arrows.size(), 1, "the first's line alone shown unasked, the one the die changes")
+	assert_true(bool(_plates_from(s, a)[0][4]) and not bool(_plates_from(s, b)[0][4]), "its number pulsing as the preview's, the other still")
+	assert_true(s._arrows.is_processing(), "drawn every frame while it pulses")
+	assert_eq(s._arrows.arrows[0][1], inv * s._mech_views[0].bar_anchor_at(0.25), "in its own place, whichever lines show")
 	s._drag_from = -1
 	s._drag_over = null
 	s._refresh(false)
 	assert_true(s._arrows.arrows.is_empty(), "the die gone, nothing open and the eye off: no line")
+	assert_eq([_labels_from(s, a), _labels_from(s, b)], [["5"], ["4"]], "and every number still showing (Ryan, 10 December: \"Is there a case to be made for always displaying them even if no lines?\")")
+	assert_false(s._arrows.is_processing(), "drawn once, nothing crawling or pulsing")
+	s.free()
+
+
+## Past four results on one Frame, a row a rank, the back rank's over the front's, each row left to right
+## as its Sprites stand, so a number's place says whose it is with no line drawn (Ryan, 10 December: "the
+## worst case scenario is 8 numbers of 2 digits. I think it's reasonable to do two rows of 4, if we have
+## the height"); four or fewer stand in one row whatever their ranks, and a row of four two-digit
+## numbers keeps within the Frame's own pitch.
+func test_past_four_results_on_a_frame_stand_in_a_row_a_rank() -> void:
+	var sk := Skirmish.new(1)
+	for k in range(2):
+		var u := Unit.mech(k, "Test", Vector2i.ZERO)
+		u.hull = 900
+		u.hull_max = 900
+		u.die = Die.single(Face.attack(1))
+		sk.add_mech(u)
+	for k in range(8):
+		var f := Foe.make("revenant", 300, 1)
+		f.prefers_back = k >= 4
+		sk.add_foes([f])
+	sk.begin()
+	sk.start_round()
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var foes: Array = s.sk.field_foes()
+	assert_eq(foes.size(), 8, "eight Sprites on the field")
+	var k := 0
+	for f in foes:
+		f.attack = 11 + k
+		f.actions = [{"id": "jab", "name": "Jab", "kind": "attack", "weight": 1}]
+		f.action = f.actions[0]
+		f.target = s.sk.mechs[0]
+		k += 1
+	s.show_all_arrows = false
+	s._refresh()
+	assert_true(s._arrows.arrows.is_empty(), "no line asked for")
+	var plates: Array = s._arrows.plates
+	assert_eq(plates.size(), 8, "and every Sprite's result on the Frame all the same")
+	assert_true(plates.all(func(p: Array) -> bool: return str(p[1]).length() == 2), "each of two digits")
+	var inv := s._arrows.get_global_transform().affine_inverse()
+	var top: float = (inv * s._mech_views[0].bar_anchor_at(0.0)).y
+	var rank_of := func(p: Array) -> int:
+		for f in foes:
+			if (p[5] as Vector2).is_equal_approx(inv * s._foe_view_for(f).intent_anchor_global()):
+				return (f as Foe).rank
+		return -1
+	for r in [0, 1]:
+		var row := plates.filter(func(p: Array) -> bool: return is_equal_approx((p[0] as Vector2).y, ArrowLayer.plate_y(top, r)))
+		assert_eq(row.size(), 4, "row %d holds four" % r)
+		assert_true(row.all(func(p: Array) -> bool: return rank_of.call(p) == r), "the %s rank's" % ["front", "back"][r])
+		row.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).x < (b[0] as Vector2).x)
+		for i in range(1, row.size()):
+			assert_true((row[i][5] as Vector2).x >= (row[i - 1][5] as Vector2).x, "left to right as their Sprites stand")
+			var apart: float = (row[i][0] as Vector2).x - (row[i - 1][0] as Vector2).x
+			assert_true(apart >= (ArrowLayer.plate_width(str(row[i][1])) + ArrowLayer.plate_width(str(row[i - 1][1]))) * 0.5 + ArrowLayer.PLATE_GAP - 0.01, "never touching")
+		var span: float = (row[3][0] as Vector2).x - (row[0][0] as Vector2).x + ArrowLayer.plate_width(str(row[0][1])) * 0.5 + ArrowLayer.plate_width(str(row[3][1])) * 0.5
+		assert_true(span <= SkirmishScreen.PITCH, "four of two digits within a Frame's pitch: %.1f" % span)
+	for f in [s.sk.front[2], s.sk.front[3], s.sk.back[2], s.sk.back[3]]:
+		(f as Foe).target = s.sk.mechs[1]
+	s._refresh()
+	var between: float = ((inv * s._mech_views[0].bar_anchor_global()).x + (inv * s._mech_views[1].bar_anchor_global()).x) * 0.5
+	var on_first := s._arrows.plates.filter(func(p: Array) -> bool: return (p[0] as Vector2).x < between)
+	assert_eq(on_first.size(), 4, "four on the first Frame")
+	assert_true(on_first.all(func(p: Array) -> bool: return is_equal_approx((p[0] as Vector2).y, ArrowLayer.plate_y(top, 0))), "in one row, the ranks mixed")
+	var twins: Array = []   # a twin slot's pair counts two: six in the front rank, two behind
+	for n in range(8):
+		twins.append({"from": Vector2(n * 10.0, 0.0), "rank": 0 if n < 6 else 1, "label": "12"})
+	s._lay_plates(twins, s._mech_views[0], inv)
+	var row_of := func(l: Dictionary) -> int: return roundi((ArrowLayer.plate_y(top, 0) - (l["at"] as Vector2).y) / (ArrowLayer.LABEL_H + ArrowLayer.PLATE_GAP))
+	assert_eq(twins.map(row_of), [0, 0, 0, 0, 1, 1, 2, 2], "a rank past four runs on in a row over it, the back rank's over both")
+	assert_true(twins.slice(0, 4).all(func(l: Dictionary) -> bool: return (l["to"] as Vector2).is_equal_approx(Vector2((l["at"] as Vector2).x, top))), "the bottom row's lines ending on the gauges' top under their numbers")
+	assert_true(twins.slice(4).all(func(l: Dictionary) -> bool: return l["to"] == l["at"]), "a line higher up in its own")
 	s.free()
 
 
@@ -3973,6 +4050,7 @@ func test_a_foe_the_die_in_hand_sends_elsewhere_shows_its_new_arrow() -> void:
 	s.show_all_arrows = false
 	s._refresh()
 	assert_eq(_arrows_from(s, foe), 0, "no die in hand and nothing open: no arrow")
+	assert_eq(_labels_from(s, foe), [str(s._round["foes"][foe]["dealt"][0])], "its result on its pick all the same")
 	s._drag_from = 0
 	s._drag_over = foe
 	s._refresh(false)
@@ -3982,7 +4060,7 @@ func test_a_foe_the_die_in_hand_sends_elsewhere_shows_its_new_arrow() -> void:
 	assert_true(s._arrows.arrows.any(func(a) -> bool: return a.size() > 3 and bool(a[3])), "that one dashed")
 	var lands := int(s._round["foes"][foe]["dealt"][1])
 	assert_true(lands > 0, "its blow takes something off the other")
-	assert_eq(_labels_from(s, foe), ["", str(lands)], "its own pick, which falls first, carries nothing; the Frame it lands on what its blow takes there")
+	assert_eq(_labels_from(s, foe), [str(lands)], "its own pick, which falls first, carries no number; the Frame it lands on what its blow takes there")
 	s.free()
 
 
