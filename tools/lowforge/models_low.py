@@ -1155,7 +1155,12 @@ def baboon(b):
         limbs.append({"hip": "shoulder_" + side, "knee": "elbow_" + side, "ankle": "wrist_" + side, "at": arms[side],
                       "phase": 0.0 if side == "r" else 0.5})
     tracks, body, stride = _plant(limbs, sweep=26.0, lift=6.0, crouch=0.5, dip=1.2, nod=1.0)
-    b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
+    # Turning on the spot it rears back on its waist with its fists held out off the floor, and steps round
+    # on its two feet (Ryan, 10 December: "It can pick its hands up when it pivots and go full biped for that").
+    pivot = {"waist": (-10.0, 0.0, 0.0)}
+    for side in ("l", "r"):
+        pivot.update({"shoulder_" + side: (-40.0, 0.0, 0.0), "elbow_" + side: (-35.0, 0.0, 0.0), "wrist_" + side: (40.0, 0.0, 0.0)})
+    b.gait(stride=stride, tracks=tracks, body=body, ease="linear", pivot=pivot)
     # Its locked pieces play a slice of its act as they are used: the projectors' charge and blaze
     # (Ryan, 31 October: "go for ones that are cheapest to do first"; the Solar Flare Array's until
     # 11 November).

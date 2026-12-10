@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1801 tests, 437,873 checks, green on 4.8-beta4 (10 December, a planned walker striding through a sharp corner at
+- Tests: 1802 tests, 437,748 checks, green on 4.8-beta4 (10 December, a planned walker striding through a sharp corner at
   its turn's rate, two feet standing through their ankles' turn, the Baboon planned). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -225,7 +225,7 @@ play line in the to-do's Ryan list.
   straight knee in its corners wait on his go (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
-  (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A
+  (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
   sidecar may name the parts a status its machine lays leaves from (`emitters`, `MechRig.emit`): the
   Echidna's spine beads flare as each needle goes in, the needle drawn on its Sprite a beat after
   the hit. A spend's Chain ping, needles and bolt land after its strikes and fire no shot. The

@@ -297,6 +297,14 @@ holding one foot up and hopping the other"). Without a plan a walker on four wal
 its stride going round slowly, so the limbs its gait had up hung there a second while the two down
 took catch-up steps. Planned, 9 of its 50 lifts on the spot are forced (23 of 35).
 
+The Baboon turns on the spot on its two feet (10 December: "It can pick its hands up when it pivots and
+go full biped for that"). A gait may carry a pivot stance (lowforge's `gait(pivot=)`, a joint to the turn
+it holds): turning on the spot the machine eases into it over `PIVOT_RISE`, the limbs it holds stand on
+nothing, and it steps round on the rest as any two feet on turning ankles do (`MechRig._square_plan`
+answers with the limbs left down). The Baboon rears ten degrees back on its waist with its fists held out
+at its knees' height; every standing turn takes the stance, the sixth of a turn it sets off through
+included. Walking, and through a corner, it is on all fours, its footfalls planned.
+
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
 mark into, a hundredth of the bear's size aside at 15° of roll, which stepped it. Every upright walker
@@ -373,6 +381,8 @@ the flyers and hovers a bit"): it held its whole lead through a corner taken at 
   what turns it no faster than a shallow corner does; for his eye.
 - The Route's weave (the hangar): each leg two hexes, a session's reading of "there isn't enough travel
   in the slolom section"; the other reading is that the craft swing too little across it.
+- The Baboon's pivot stance (section 5b): the pose, a session's, for his eye; and whether a small turn
+  should stay on all fours.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the

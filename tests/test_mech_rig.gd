@@ -1182,6 +1182,20 @@ func test_a_move_cut_short_squaring_up_takes_the_walk_back_smoothly() -> void:
 ## middle of what it stands on (_square_plan's soles), its place on the ground composed by hand as the
 ## map moves the machine. "set" sets off along a straight move of the map's own (MovePath), "spot" turns
 ## on the spot, and "corner" corners a stride and a half across at pace, a second after reaching it.
+## Whether the rig stands on a limb of its gait's now: not on one its pivot stance holds off the floor.
+func _stands_on(rig: MechRig, p: Dictionary) -> bool:
+	return rig._square_plan("main").any(func(q: Dictionary) -> bool: return q["trio"] == p["trio"])
+
+
+## What the rig's planting has a limb of its gait's at, nothing for one it does not stand on.
+func _limb_state(rig: MechRig, p: Dictionary) -> Dictionary:
+	var now: Array = rig._square_plan("main")
+	for i in range(now.size()):
+		if now[i]["trio"] == p["trio"] and rig._plants.has("limbs") and i < (rig._plants["limbs"] as Array).size():
+			return rig._plants["limbs"][i]
+	return {}
+
+
 func _sole_slides(rig: MechRig, mode: String, seconds: float) -> Array:
 	var plan: Array = rig._square_plan("main")
 	rig.top_speed = 80.0
@@ -1211,13 +1225,13 @@ func _sole_slides(rig: MechRig, mode: String, seconds: float) -> Array:
 		var row: Array = []
 		for i in range(plan.size()):
 			var mid := ground * rig._sole_mid(plan[i]["sole"])
-			row.append([rig._sole_low(plan[i]["sole"]) - float(rest[i]), Vector2(mid.x, mid.z)])
+			row.append([rig._sole_low(plan[i]["sole"]) - float(rest[i]) if _stands_on(rig, plan[i]) else INF, Vector2(mid.x, mid.z)])   # a limb its pivot stance holds stands on nothing
 		rows.append(row)
 	var out: Array = []
 	for i in range(plan.size()):
 		var rise := 0.0
 		for r in rows:
-			rise = maxf(rise, float(r[i][0]))
+			rise = maxf(rise, float(r[i][0]) if is_finite(float(r[i][0])) else 0.0)
 		var touch := maxf(0.5, MechRig.SQUARE_TOUCH * rise)
 		var held: Variant = null   # where it stood as it came down, while it stays down
 		var slid := 0.0
@@ -1386,7 +1400,7 @@ func test_a_turn_on_the_spot_steps_at_its_strides_pace_and_stands_where_it_lands
 			rig.drive(0.0, 0.0, 1.2, 1.0 / 60.0)
 			ground = ground * Transform3D(Basis(Vector3.UP, 1.2 / 60.0), Vector3.ZERO)
 			for i in range(plan.size()):
-				var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+				var st: Dictionary = _limb_state(rig, plan[i])
 				var mid := ground * rig._sole_mid(plan[i]["sole"])
 				var at := Vector2(mid.x, mid.z)
 				var down := rig._sole_low(plan[i]["sole"]) - float(rest[i]) <= 0.05   # on the floor: a step's last share held it there as it skidded
@@ -1414,6 +1428,40 @@ func test_a_turn_on_the_spot_steps_at_its_strides_pace_and_stands_where_it_lands
 		model.free()
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
 	assert_true(steps >= 8, "and some step on the spot (%d)" % steps)
+
+
+func test_a_pivot_stance_stands_on_the_limbs_it_leaves_down() -> void:
+	# Ryan, 10 December, of the Baboon: "It can pick its hands up when it pivots and go full biped for that".
+	# A walker whose gait has a pivot stance takes it to turn on the spot: the limbs the stance holds come off
+	# the floor and stand on nothing, it steps round on the rest a foot at a time, and standing again it comes
+	# back down onto every limb.
+	var stances := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if rig._pivot_hold.is_empty():
+			model.free()
+			continue
+		stances += 1
+		rig.top_speed = 80.0
+		_drive(rig, 0.0, 0.5)
+		var whole: Array = rig._square_plan("main")
+		var held: Array = whole.filter(func(p: Dictionary) -> bool: return rig._pivot_hold.has(str(p["trio"][2])))
+		assert_true(not held.is_empty() and held.size() < whole.size(), "%s: its pivot stance holds some of its limbs and leaves some down" % id)
+		var rest: Array = held.map(func(p: Dictionary) -> float: return rig._sole_low(p["sole"]))
+		for f in range(90):
+			rig.drive(0.0, 0.0, 0.8, 1.0 / 60.0)
+		assert_true(absf(rig._pivot_up - 1.0) < 1e-6 and rig._rounding, "%s: turning on the spot it is in its stance, stepping round" % id)
+		assert_eq(rig._square_plan("main").size(), whole.size() - held.size(), "%s: it stands on the limbs the stance leaves down" % id)
+		for i in range(held.size()):
+			assert_true(rig._sole_low(held[i]["sole"]) > float(rest[i]) + 0.02 * rig._size, "%s %s: a limb it holds is off the floor" % [id, held[i]["trio"][2]])
+		_drive(rig, 0.0, 2.0)
+		assert_true(rig._pivot_up <= 0.0 and rig._square_plan("main").size() == whole.size(), "%s: standing again it stands on every limb" % id)
+		for i in range(held.size()):
+			assert_true(absf(rig._sole_low(held[i]["sole"]) - float(rest[i])) < 0.01 * rig._size, "%s %s: and the limb is back on the floor" % [id, held[i]["trio"][2]])
+		model.free()
+	assert_true(stances > 0, "a machine has a pivot stance")
 
 
 func test_a_run_steps_round_on_the_spot_a_foot_at_a_time() -> void:
@@ -1583,7 +1631,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 				for i in range(plan.size()):
 					var p: Dictionary = plan[i]
 					var en = p["trio"][2]
-					var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+					var st: Dictionary = _limb_state(rig, plan[i])
 					if st.has("turn"):
 						if was.has(en):
 							swung[en] = maxf(float(swung.get(en, 0.0)), ((st["turn"] as Vector3) - (was[en] as Vector3)).length())
@@ -1634,7 +1682,7 @@ func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_o
 				rig.drive(float(turn[1]), 0.0, float(turn[2]), 1.0 / 60.0)
 				for i in range(plan.size()):
 					var p: Dictionary = plan[i]
-					var st: Dictionary = rig._plants["limbs"][i] if rig._plants.has("limbs") else {}
+					var st: Dictionary = _limb_state(rig, plan[i])
 					if int(p["side"]) != 2 or not st.has("turn"):
 						continue
 					var jn = p["trio"][0]

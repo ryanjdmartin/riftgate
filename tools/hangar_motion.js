@@ -31,7 +31,7 @@ const MOVE_REF_SPEED = 150.0, MOVE_BLEND_IN = 0.25, MOVE_BLEND_OUT = 0.35;
 const ROCK_ACCEL = 200.0, BANK_TURN = 1.2, DRIFT_UNITS = 12.0;
 const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow the turn, its servo
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
-const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
+const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25, PIVOT_RISE = 0.35;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
 const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_BASE = 0.5, REST_TURN_PER_HEX = 0.38, REST_TURN_ACCEL = 8.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
@@ -859,7 +859,7 @@ class Rig {
     this.startOffset = 0; this.mainOffset = 0; this.handing = false;
     // MechRig.use_gait: its takeoff and its landing, and the option it steps round in on the spot
     this.takeoff = strideOf(this.gait.takeoff); this.landing = strideOf(this.gait.landing);
-    this.off = -1; this.offW = 1; this.landed = 1; this.turnBlend = 0;
+    this.off = -1; this.offW = 1; this.landed = 1; this.turnBlend = 0; this.pivotHold = this.gait.pivot || {}; this.pivotUp = 0;
     const turn = this.gaitOptions[this.gait.turn || ""];
     this.turnGait = turn ? {gait: turn, curves: cycleCurves(turn)} : null;
   }
@@ -1747,6 +1747,7 @@ class Rig {
     const turning = byTurn && pivot > 0;
     // MechRig.drive: a run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange little hops"):
     // its gait stays down and it steps round a foot at a time (planting); so does a walker whose ankles turn (feetTurn), each foot landing turned
+    this.pivotUp = moveToward(this.pivotUp || 0, Object.keys(this.pivotHold || {}).length && speed <= 0.5 && pivot > 0 ? 1 : 0, delta / PIVOT_RISE);   // MechRig: its pivot stance, standing by the limbs it leaves down
     this.rounding = !byTurn && speed <= 0.5 && pivot > 0 && (this.runs() || this.feetTurn());
     let target = this.moving && !turning && !this.rounding ? 1 : 0;
     const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
@@ -1913,6 +1914,13 @@ class Rig {
   // (`downs`), its joints' pose where it is highest, where in the cycle it lifts, and the share of a cycle a step of it spends off the
   // floor; and the phase it sets off at (squareStarts), where its feet are all together nearest where they stand at rest.
   squarePlan(key) {
+    if (key === "main" && this.pivotUp > 0) {   // in its pivot stance it stands on the limbs the stance leaves down
+      if (!this.squarePlans.pivot) this.squarePlans.pivot = this.wholePlan("main").filter(p => !p.trio.some(jn => jn in this.pivotHold));
+      return this.squarePlans.pivot;
+    }
+    return this.wholePlan(key);
+  }
+  wholePlan(key) {
     if (this.squarePlans[key]) return this.squarePlans[key];
     const g = this.gaitOf(key), curves = key === "main" ? this.gaitCurves : (key === "handoff" ? this.startGait.handoff.curves : this.startGait.curves), tracks = g.tracks || {};
     const saved = [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide, this.blend, this.dist];
@@ -2749,6 +2757,7 @@ class Rig {
       slide = tb[0]; rot = tb[1];
       for (const [name, h] of Object.entries(tg.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), tw));
     }
+    if (this.pivotUp > 0) for (const [name, h] of Object.entries(this.pivotHold)) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), smoothstep(0, 1, this.pivotUp)));   // its pivot stance, eased in and out
     rot.z += this.bank + this.tiltR;
     rot.x += this.tiltP;
     slide.x += this.drift;

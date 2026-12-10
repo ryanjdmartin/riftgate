@@ -179,6 +179,7 @@ const TAKEOFF_FADE := 0.4
 const LANDING_FADE := 0.25
 const LANDING_FINISH := 0.25
 const TURN_BLEND_OUT := 0.25
+const PIVOT_RISE := 0.35      # seconds a walker with a pivot stance takes into it and out of it (drive)
 const DRIFT_UNITS := 12.0     # model units a machine with a slide of 1 drifts off its path when the travel is square to its facing
 # A walker squares up as it stops (_square_up): its feet down held where they stand, each stepped
 # back under it in its gait's order.
@@ -283,6 +284,8 @@ var _turn_gait: Dictionary = {}    # the gait option it steps round in turning o
 var _off := -1.0                   # model units travelled since it took off from standing (-1: not taking off)
 var _off_w := 1.0                  # the takeoff's share while it plays: whole under way, going as the gait's blend goes once stopped
 var _landed := 0.0                 # how far through its landing it is, 0 to 1, never back until it sets off (1 standing)
+var _pivot_hold: Dictionary = {}    # joint -> (pitch, yaw, roll) it holds turning on the spot, when its gait has a pivot stance: the limbs it holds stand on nothing meanwhile (_square_plan)
+var _pivot_up := 0.0               # 0 standing as it walks, 1 in its pivot stance
 var _turn_blend := 0.0             # 0 not turning on the spot, 1 stepping round by its turn option
 var spinners: Dictionary = {}      # joint -> [idle, moving] degrees a second: turned without end on its own axis (b.spin: the Stingray's fans)
 var _spun: Dictionary = {}         # joint -> degrees turned so far, wrapped
@@ -731,6 +734,8 @@ func use_gait(g: Dictionary) -> void:
 	_off = -1.0
 	_landed = 1.0
 	_turn_blend = 0.0
+	_pivot_hold = gait.get("pivot", {})
+	_pivot_up = 0.0
 	_turn_gait = {}
 	var turn_option: Variant = gait_options.get(str(gait.get("turn", "")), null)
 	if turn_option is Dictionary:
@@ -3153,6 +3158,9 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# A run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange
 	# little hops"): its gait stays down and it steps round a foot at a time (_planting). So does a biped
 	# whose ankles turn (of the Nemesis's walk in place: "Slippy and jerky"), each foot landing turned.
+	# A walker with a pivot stance takes it to turn on the spot, and stands by the limbs it leaves down (Ryan,
+	# 10 December, of the Baboon: "It can pick its hands up when it pivots and go full biped for that").
+	_pivot_up = move_toward(_pivot_up, 1.0 if not _pivot_hold.is_empty() and speed <= 0.5 and pivot > 0.0 else 0.0, delta / PIVOT_RISE)
 	_rounding = not by_turn and speed <= 0.5 and pivot > 0.0 and (_runs() or _feet_turn())
 	var target := 1.0 if moving and not turning and not _rounding else 0.0
 	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
@@ -3429,6 +3437,16 @@ func _square_up() -> void:
 ## cycle it lifts, and the share of a cycle a step of it spends off the floor; and the phase it sets off at
 ## (_square_starts), where its feet are all together nearest where they stand at rest.
 func _square_plan(key: String) -> Array:
+	if key == "main" and _pivot_up > 0.0:
+		# In its pivot stance it stands on the limbs the stance leaves down.
+		if not _square_plans.has("pivot"):
+			_square_plans["pivot"] = _whole_plan("main").filter(func(p: Dictionary) -> bool: return not (p["trio"] as Array).any(func(jn: String) -> bool: return _pivot_hold.has(jn)))
+		return _square_plans["pivot"]
+	return _whole_plan(key)
+
+
+## _square_plan's limbs, every one its gait steps.
+func _whole_plan(key: String) -> Array:
 	if _square_plans.has(key):
 		return _square_plans[key]
 	var g := _gait_of(key)
@@ -4738,6 +4756,11 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 		for name in th.keys():
 			if joints.has(name):
 				_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(th[name][0]), float(th[name][1]), float(th[name][2])) * tw
+	# Its pivot stance, eased in and out.
+	if _pivot_up > 0.0:
+		for name in _pivot_hold.keys():
+			if joints.has(name):
+				_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(_pivot_hold[name][0]), float(_pivot_hold[name][1]), float(_pivot_hold[name][2])) * smoothstep(0.0, 1.0, _pivot_up)
 	var body_rot: Vector3 = cyc_body[1]
 	var body_slide: Vector3 = cyc_body[0]
 	body_rot.z += _bank + _tilt.y
