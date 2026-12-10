@@ -235,13 +235,14 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate under it: the move's kind, its blow's number and strikes, and each rider by its
-   mark, a numbered one with its stacks. A blow's number is what its blows will take off shield
-   and hull as they land this round, each meeting what the blows before it left (a shield the
-   first took, armour on what passes the shield, a Barrier taking one whole), the rallies on
-   their way to it this round counted (Empowered, below); its hits past one stand after it, the
-   strikes mark and their count. A blow at every Frame reads the total across the Frames it lands
-   on, its rider the number of them; a climb's blow, which lands in a round to come, its blow
-   across its strikes as it stands. A move with no blow wears the mark of what it lays as a
+   mark, a numbered one with its stacks. A blow's number is one strike's blow as it leaves the
+   foe, the rallies on their way to it this round counted (Empowered, below), whatever it meets;
+   its hits past one stand after it, the strikes mark and their count, and a blow at every Frame
+   reads the one blow. What its blows will take off a Frame's shield and hull as they land this
+   round, each meeting what the blows before it left (a shield the first took, armour on what
+   passes the shield, a Barrier taking one whole), stands where its line ends on that Frame, a
+   line a Frame it lands on (The intent lines, below); a climb's blow, which lands in a round to
+   come, carries none. A move with no blow wears the mark of what it lays as a
    rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
    where the mark carries it.
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
@@ -413,8 +414,9 @@ whole. A second one renews to the larger count, never adds.
   3, so a debuff through the drum is a weapon.
 - **The die's face**: the kinds are Direct, Indirect, Equipment, Shield, Vent and the blank, and
   every entry reads one way. One main mark at the top says what it is and holds what it
-  delivers: a weapon's sight holds its blow across its strikes, the total, its strikes past one
-  beside it by the strikes mark and their count; equipment's gear
+  delivers: a weapon's sight holds a strike's blow, its strikes past one beside it by the
+  strikes mark and their count, and held over a foe what the spend will take off it, the mark
+  dropped (The die shows the number, below); equipment's gear
   holds what it grants or lays and no number (a buff's status with its stacks beside it, a
   debuff's first keyword that does something to a foe in content's order, or the mark of a rule
   of its own; a reach, an area, Rapid and Instant stay on the edge, which never shows a thing twice); a
@@ -654,12 +656,13 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   before the attacker's modifiers, rounded down and never below one (a number of nothing stays
   nothing); every modifier and the foe's own reads then count on each hit. A machine carrying
   Ricochet strikes again after each shot (Ricochet, below).
-- **The die shows the number** its blows will deal across its strikes after every modifier, the
-  total; a debuff shows none, and a gun whose blow is nothing here shows 0. Held over a foe it may
-  strike, it shows what the spend will take off that foe as it lands: its missing hull, conditions
-  on it, its Brittle, its armour off, a Shocked double, a Barrier taking a blow whole, a
-  consumer's stacks on the first hit, a charged hit, and past a kill the whole of it; the foe's
-  chips the blow reads pulse while it is held there. Its heat is the heat the spend will add,
+- **The die shows the number** its next strike will deal after every modifier, its strikes past
+  one by the strikes mark; a debuff shows none, and a gun whose blow is nothing here shows 0. Held
+  over a foe it may strike, it shows what the spend will take off that foe as it lands, the
+  strikes mark dropped, on the die and never on the tether, which the thumb covers: its missing
+  hull, conditions on it, its Brittle, its armour off, a Shocked double, a Barrier taking a blow
+  whole, a consumer's stacks on the first hit, a charged hit, and past a kill the whole of it; the
+  foe's chips the blow reads pulse while it is held there. Its heat is the heat the spend will add,
   every modifier in (a Scorched machine's weapons run hotter).
 - **Tapping a die** opens its readout, the entry showing alone, its marks as text, each line headed
   by the mark on the die it says, in the colour and the frame the die gives it (the main icon, its
@@ -668,7 +671,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   what holds on it (on cooldown with its turns left, a foe's switch-off, corruption), its
   codex, then a line a mark: its kind by its name with its number as the die prints it, its
   strikes past one after it, and where the fight moves the number off the piece's own, that
-  number and the change in a bracket ("Attack 4 Strikes 2 (5 -1)"; Buff or Debuff, the words a
+  number and the change in a bracket ("Attack 4 Strikes 2 (3 +1)"; Buff or Debuff, the words a
   Sprite's move says), its heat, its target, what a buff grants,
   whom first ("The target gains 2 Empowered"), then its keywords as their chips read (how it
   lands, Volatile, what it applies, "Ablate 2", a gate after it, Rapid or Instant), its own rules
@@ -720,8 +723,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   what is coming on the same line ("Brittle 2 (+1 incoming)", one the unit lacks "(incoming)", a
   rally "from" its ralliers), what it does a tap on its term away, and the round's warning of a
   wreck; then a foe's intent, the plate under the foe its chip, a line a mark: its move's name,
-  its blow as its plate reads it, the total over its strikes, with the move's own number and what
-  moved it in a bracket ("Attack 6 Strikes 2 (10 -4)"), when it lands, its riders and its rule, a
+  its blow as its plate reads it, a strike's over its strikes, with the move's own number and what
+  moved it in a bracket ("Attack 6 Strikes 2 (5 +1)"), when it lands, its riders and its rule, a
   line an effect (a plain blow has none past these), and last the machine it is aimed at by name
   with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
   pick, and a Last Gasp at one Frame names its killer. The colours are the
@@ -744,6 +747,16 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.
+- **The intent lines** run from under the middle of a foe's plate to the top of the gauges of
+  each Frame its blows land on, one a Frame (every Frame a blow at every Frame reaches, the Frame
+  it strikes once its own falls first, the Frame a lure in hand would turn it to), and each
+  carries at its end what the foe's blows take off that Frame's shield and hull as the round
+  forecast plays them (below), each blow meeting what the blows before it left. The lines on one
+  Frame stand apart along the top of its gauges in the order their blows land, a lone line at
+  the middle, so their numbers never stack. They show when asked for: the eye button shows them
+  all, an open readout its unit's, and the die in hand every line it changes, unasked, the
+  changed number pulsing. A line whose blows land nothing there carries no number (the pick a
+  falling Frame leaves, a climb's, whose blow lands in a round to come).
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,
   played on a copy of the fight with every rule as it runs: the end of the player's turn (what
   Ablate takes, the burns and the overheats), the enemy's turn with each foe's move as announced (a heal, a brace, a
@@ -769,10 +782,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   heat, a hit's in the enemy's turn), Broken pulses coming beside it; a foe's blow that will break
   the shield shows on the gauge alone. A foe's intent reads the die in hand the same way: every change
   the spend would make to its plate shows on it, pulsing on the same clock until the die moves off:
-  its number (a Sap on it, Armoured on the Frame it strikes), its hits, its marks, the Frames it
-  lands on, their lines drawn unasked where they change, and the move it makes in place of the one
-  it shows (a Disrupt's switch); a turn the spend's stun takes strikes the plate through corner to
-  corner. A Lure in hand shows its turn before it is spent: the foes it
+  its number (a Sap on it), its hits, its marks and the move it makes in place of the one it shows
+  (a Disrupt's switch); a turn the spend's stun takes strikes the plate through corner to corner.
+  Every line the spend changes, where its blows land or what they take there (Armoured on the
+  Frame it strikes, a Sap on the foe), is drawn unasked, its number pulsing. A Lure in hand shows its turn before it is spent: the foes it
   would turn draw dashed arrows to its machine, those on it already solid, and the gauges read
   the round as the lure would leave it (a machine's heat a blow taken included).
 - Every number inside a fight is single digits or low tens: a blow 1 to 6, big guns to 10, one
@@ -2038,7 +2051,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   each hits twice as often, and each hit's base weapon damage
   (its number and what the entry prints) is halved, rounded down and never below one, every
   buff and passive and the foe's conditions counting on each hit after it, its armour too; the
-  die shows its total, the hits beside it by the strikes mark and their count. A debuff deals nothing to halve and hits twice
+  die shows a hit's blow, the hits beside it by the strikes mark and their count. A debuff deals nothing to halve and hits twice
   all the same, its riders landing on each hit (a web, a Lure, a Disrupt, Shocked, Exposed
   and a swap still land once a spend).
 - Conditions: the reach is direct or

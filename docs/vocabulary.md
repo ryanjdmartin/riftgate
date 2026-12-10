@@ -599,7 +599,7 @@ add_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or 
 add_damage_taken and multiply_damage_taken: on every incoming hit.
 set_reach: on a component, Direct or Indirect while a condition holds.
 suppress: turns off another effect by id or tag.
-The rules a passive writes on its Frame's components, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite). | implemented |
+The rules a passive writes on its Frame's components, each its own mark on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite). | implemented |
 
 ## Commander
 

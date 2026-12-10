@@ -2041,7 +2041,7 @@
    "id": "static",
    "category": "trigger",
    "name": "Always on",
-   "codex": "Passive trigger.\nIts effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.\nadd_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.\nadd_damage_taken and multiply_damage_taken: on every incoming hit.\nset_reach: on a component, Direct or Indirect while a condition holds.\nsuppress: turns off another effect by id or tag.\nThe rules a passive writes on its Frame's components, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite).",
+   "codex": "Passive trigger.\nIts effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.\nadd_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.\nadd_damage_taken and multiply_damage_taken: on every incoming hit.\nset_reach: on a component, Direct or Indirect while a condition holds.\nsuppress: turns off another effect by id or tag.\nThe rules a passive writes on its Frame's components, each its own mark on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite).",
    "status": "implemented",
    "design": {
     "holes": "Every read asks the pipeline; nothing is written to a stat or a component, so an effect that is gone stops answering. A static reach rule cannot be conditioned on reach."
