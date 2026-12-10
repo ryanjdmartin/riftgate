@@ -84,7 +84,11 @@ const COST_ICON := 14.0    # a cost's mark
 const COST_SIZE := 16      # and its number
 
 var face: Face = null
-var shown_number: String = ""   # what the blow will deal now, or against the foe it is held over (10 October)
+var shown_number: String = ""   # what the blow will deal now, one strike's, or what the spend takes off the Sprite it is held over
+## The number is the spend's total on the Sprite the die is held over (Ryan, 10 December: "When
+## hovered over a target, the die should drop the hits marker and show the total damage on the die.
+## We can't put it on the tether because the thumb will cover it"): no strikes mark beside it.
+var total_shown: bool = false
 var corrupted: int = 0       # Corrupted stacks on the entry showing: a chip in the enemy's colour, with the count
 var dark: int = 0            # a dark entry (a cooldown, a foe's jam): the rounds it has left, this one included, its clock along the foot
 ## A dark entry's own face (Ryan, 23 November: "Cooldown, rapid, and jam shouldn't replace the face
@@ -139,9 +143,10 @@ static func view_size() -> Vector2:
 	return Vector2(FACE + RAIL, FACE)
 
 
-func set_face(f: Face, shown: String = "") -> void:
+func set_face(f: Face, shown: String = "", total: bool = false) -> void:
 	face = f
 	shown_number = shown
+	total_shown = total
 	queue_redraw()
 
 
@@ -481,10 +486,11 @@ func _draw_face() -> void:
 				var col := Palette.SHIELD if mark == "shield" else (Palette.HEAT if mark == "vent" else Palette.HUD)
 				_number(mono, text, at, mono_px.call(text, NUMBER_ROOM, NUMBER_SIZE), faded.call(col))
 	# What else the spend does, small beside the main mark, each by its mark: a weapon's strikes by
-	# the strikes mark, the number inside being their total (Ryan, 9 December: "show the total number,
-	# and have hits be an icon"; "'total_damage {multi-hit} over_x_strikes'"), a status's stacks, the
-	# ammo a vent also loads. What a machine's passive adds is its box's (passive_marks).
-	if face.strikes > 1 and face.is_weapon() and not dark_now:
+	# the strikes mark, the number inside one strike's blow (Ryan, 9 December: "have hits be an icon";
+	# 10 December: "go back to {modified base} x hits"), none beside a total the spend takes off the
+	# Sprite in hand (total_shown); a status's stacks; the ammo a vent also loads. What a machine's
+	# passive adds is its box's (passive_marks).
+	if face.strikes > 1 and face.is_weapon() and not dark_now and not total_shown:
 		beside.push_front(["strikes", str(face.strikes), ink])
 	if face.reloads_ammo > 0 and face.power > 0 and not dark_now:
 		beside.append(["ammo", str(face.reloads_ammo), faded.call(Palette.SELECT)])

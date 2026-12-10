@@ -948,7 +948,7 @@ func test_forecast_counts_a_foe_its_burn_will_fell_since_it_strikes_first() -> v
 ## result damage on shield and hull"): each meets what the blows before it left, the shield taking
 ## what it holds and armour coming off what passes it, and what they take together is the number its
 ## plate shows, with its hits and the Frames they land on; a blow at every Frame on each of them.
-func test_the_round_preview_reads_what_a_foes_blows_take_off_shield_and_hull() -> void:
+func test_the_round_preview_reads_what_a_foes_blows_take_off_each_frame() -> void:
 	var sk := Skirmish.new(2)
 	var m := Unit.mech(1, "A", Vector2i.ZERO)
 	m.hull = 100
@@ -971,13 +971,18 @@ func test_the_round_preview_reads_what_a_foes_blows_take_off_shield_and_hull() -
 	foe.action = foe.actions[0]
 	foe.target = sk.mechs[0]
 	var p: Dictionary = sk.preview_round()["foes"][foe]
-	assert_eq([int(p["dealt"]), int(p["hits"]), int(p["frames"])], [6, 2, 1], "the first's 5: the shield takes 3, armour the 2 past it; the second meets armour alone and 3 pass")
-	assert_eq(int(sk.intent_value(foe)), 5, "the engine's blow a strike's own number, as ever")
+	assert_eq(p["dealt"], {0: 6}, "the first's 5: the shield takes 3, armour the 2 past it; the second meets armour alone and 3 pass")
+	assert_eq(int(sk.intent_value(foe)), 5, "its plate one strike's blow as it leaves the foe, whatever it meets")
 	foe.actions = [{"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}]
 	foe.action = foe.actions[0]
 	b.shield = 40
 	p = sk.preview_round()["foes"][foe]
-	assert_eq([int(p["dealt"]), int(p["hits"]), int(p["frames"])], [8, 2, 2], "a blow at every Frame: 3 on the first, as above, and 5 on the second's shield")
+	assert_eq(p["dealt"], {0: 3, 1: 5}, "a blow at every Frame, each Frame's own: 3 on the first, as above, and 5 on the second's shield")
+	foe.actions = [{"id": "stoop", "name": "Stoop", "kind": "attack", "weight": 1, "aloft": true}]
+	foe.action = foe.actions[0]
+	assert_eq(int(sk.intent_value(foe)), 5, "a climb's plate its blow to come, as any blow's")
+	p = sk.preview_round()["foes"][foe]
+	assert_eq(p["dealt"], {}, "and nothing lands this round")
 
 
 ## A reroll skips only the entry showing; a copy of it may come up, at the odds its copies

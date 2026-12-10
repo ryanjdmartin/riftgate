@@ -891,45 +891,6 @@ func shown_number(ms: MechState, f: Face, target: Foe = null) -> int:
 	return d
 
 
-## What entry `f` deals across its strikes, the number the die prints (Ryan, 9 December: "show the
-## total number, and have hits be an icon"; "an iconographic form of 'total_damage {multi-hit}
-## over_x_strikes'"): each strike's blow as shown_number reads it, the foe in hand read on each, a
-## consumer's stacks on the first alone, and the store its hits charge walked through the strikes
-## and the hits again between them (the Cassowary's), doubling the hit that finds it full and
-## emptying. A hit again's own number is its box's (rider_numbers). Over a Sprite the screen reads
-## the spend itself (preview_round's "spend"), which meets the Sprite's Shocked and Barrier too.
-func strikes_total(ms: MechState, f: Face, target: Foe = null) -> int:
-	if f == null or not f.is_attack() or f.is_debuff():
-		return 0
-	var add := heat_bonus(ms, f) + shield_bonus(ms, f)
-	var number := split_share(f.power + add, f.split)
-	var ctx := firer_ctx(ms, f)
-	ctx.erase("charged")
-	var charge := Effects.hit_charge(ms.unit) if f.is_weapon() else {}
-	var held := Effects.stacks_of(ms.unit, str(charge["status"])) if not charge.is_empty() else 0
-	var total := 0
-	var first := true
-	for step in hit_order(ms, f, target):
-		if step == HIT_BOUNCE:
-			continue   # a Ricochet's hit is the Frame's, never the weapon's store's
-		var doubled := false
-		if not charge.is_empty():
-			doubled = held >= int(charge["cap"])
-			held = 0 if doubled else mini(int(charge["cap"]), held + 1)
-		if step != HIT_STRIKE:
-			continue
-		var c := ctx.duplicate()
-		if doubled:
-			c["charged"] = float(charge["times"])
-		var reads := f.missing_bonus(target) + (f.consume_bonus(target) if first else 0)
-		var d := int(hit_number(ms, f, number, target, c, reads)["damage"])
-		if target != null:
-			d = int(hit_taken(target, d, ms.unit, true, false, target.armour_for(f), false)["taken"])
-		total += d
-		first = false
-	return total
-
-
 ## What the riders a machine's passive puts beside each strike of entry `f` deal, now or over the
 ## foe in hand, as the die's passive box shows them (the Macaque's offhand; Ryan, 9 December:
 ## "Macaques sword needd to display the damage they will deal, somehow ... so it can show the current
@@ -1033,12 +994,15 @@ func shut_gates(ms: MechState, f: Face, foe: Foe) -> Array[int]:
 	return out
 
 
-## The number the die prints for entry `f`: a weapon's blow across its strikes (strikes_total), a
-## gun whose blow is nothing here "0"; a debuff and any other entry its own (Face.number_text).
+## The number the die prints for entry `f`: a weapon's blow, one strike's (shown_number), its
+## strikes the strikes mark's beside it (Ryan, 10 December: "It shows the attacker output when not
+## held"), a gun whose blow is nothing here "0"; a debuff and any other entry its own
+## (Face.number_text). Held over a Sprite the screen prints the spend's total there instead
+## (preview_round's "spend").
 func shown_number_text(ms: MechState, f: Face, target: Foe = null) -> String:
 	if f == null or not f.is_attack() or f.is_debuff():
 		return f.number_text() if f != null else ""
-	return str(strikes_total(ms, f, target))
+	return str(shown_number(ms, f, target))
 
 
 ## The foes that will strike this mech when the round ends, in the order they act: alive,
@@ -1091,11 +1055,14 @@ func foe_blow(f: Foe) -> int:
 	return f.damage_of(f.action, incoming_rally(f))
 
 
-## The number a foe's intent shows: the blow as it would land (foe_blow) for a move that strikes,
-## its move's own value for any other (a rally's, a mend's). The one read for the field's chip and
-## the readout's.
+## The number a foe's intent shows: the blow one strike lands as it leaves the foe (foe_blow) for a
+## move that strikes, a climb's to come included, its strikes the plate's strikes mark (Ryan, 10
+## December: "show the output from the attacker on the intent chip, going back to {modified base} x
+## hits"); its move's own value for any other (a rally's, a mend's). The one read for the field's
+## plate and the readout's; what the blows take off a Frame is the intent line's (preview_round's
+## "dealt").
 func intent_value(f: Foe) -> int:
-	return foe_blow(f) if f.attacks() else int(f.action.get("value", 0))
+	return foe_blow(f) if Foe.is_attack_action(f.action) else int(f.action.get("value", 0))
 
 
 ## What the rallies on their way to a foe add to its move (rallies_on), each at its move's value.
@@ -1148,11 +1115,11 @@ func rallies_now(r: Foe) -> bool:
 ## overheat the round brings takes its standing shield to nothing), "foes": {foe on the
 ## field: {"hp", "alive", "struck" (the machines its blows land on, by index), "coming", "returns"
 ## ("rises" for a foe the round fells that gets back up, "splits" for one whose halves step up, ""
-## for none), "dealt" (what its move's blows take off shield and hull, as they land), "hits" (its
-## blows that landed), "frames" (the machines they landed on), "skips" (a stun takes its turn),
-## "intent" (its move's number at its turn, the move it shows) or "move" (the move it makes in place
-## of the one it shows)}}, "spend": {foe: {"taken", "hits"}: what the die in hand's strikes take off
-## it}}; the fight itself is untouched.
+## for none), "dealt" ({machine index: what its move's blows take off that machine's shield and
+## hull, as they land}), "skips" (a stun takes its turn), "intent" (its move's number at its turn,
+## intent_value) and "move" (the move it makes in place of the one it shows, a Disrupt's switch)}},
+## "spend": {foe: {"taken", "hits"}: what the die in hand's strikes take off it}}; the fight itself is
+## untouched.
 func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	var copy: Skirmish = SaveGame.clone_skirmish(self)
 	copy.previewing = true
@@ -1220,14 +1187,14 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 	# Each foe's intent as its turn comes (Ryan, 2 December: "A sapped drag over a target doesn't
 	# change its intent number like it should"): the number its plate shows (intent_value), read
 	# on the copy once the player's turn is played, so a Sap dragged over it lowers it and a
-	# rallier the die in hand kills takes its rally out of it; kept only while its move is the
-	# one the foe shows (a Disrupt's switch is no number of the move shown).
+	# rallier the die in hand kills takes its rally out of it; with the move it makes, where a
+	# Disrupt's switch makes another than the one it shows.
 	var intents := {}
-	# What each foe's move takes off shield and hull (Ryan, 9 December: "it should be the total actual
-	# result damage on shield and hull"): its blows in the enemy's turn as they land, each meeting what
-	# the blows before it left (a shield the first took, armour on what passes it, a Barrier taking
-	# one whole), with the hits and the Frames they land on; and the foes whose turn a stun takes.
-	var dealt := {}   # the copy's foe -> {"dealt", "hits", "frames": [machine index, ...]}
+	# What each foe's move takes off each Frame's shield and hull, its intent line's number (Ryan, 10
+	# December: "on the intent LINE show the resulting total on the target"): its blows in the enemy's
+	# turn as they land, each meeting what the blows before it left (a shield the first took, armour on
+	# what passes it, a Barrier taking one whole); and the foes whose turn a stun takes.
+	var dealt := {}   # the copy's foe -> {machine index: shield and hull its blows take there}
 	var skipped := {}
 	if played:
 		for cf in theirs:
@@ -1239,11 +1206,9 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			var by = ev.get("foe", null)
 			if by == null:
 				continue
-			var d: Dictionary = dealt.get(by, {"dealt": 0, "hits": 0, "frames": []})
-			d["dealt"] = int(d["dealt"]) + int(ev.get("absorbed", 0)) + int(ev.get("through", 0))
-			d["hits"] = int(d["hits"]) + 1
-			if not (d["frames"] as Array).has(int(ev.get("mech", -1))):
-				(d["frames"] as Array).append(int(ev.get("mech", -1)))
+			var d: Dictionary = dealt.get(by, {})
+			var at := int(ev.get("mech", -1))
+			d[at] = int(d.get(at, 0)) + int(ev.get("absorbed", 0)) + int(ev.get("through", 0))
 			dealt[by] = d
 		for s in copy.turn_skips:
 			skipped[s["foe"]] = true
@@ -1304,13 +1269,12 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 		for ev in events:
 			if ev.get("foe", null) == cf and not struck.has(int(ev.get("mech", -1))):
 				struck.append(int(ev.get("mech", -1)))
-		var fd: Dictionary = dealt.get(cf, {"dealt": 0, "hits": 0, "frames": []})
 		out_foes[back[cf]] = {"hp": maxi(0, cf.hp), "alive": cf.alive(), "struck": struck, "coming": coming.get(cf, {}), "returns": str(came_back.get(cf, "")),
-			"dealt": int(fd["dealt"]), "hits": int(fd["hits"]), "frames": (fd["frames"] as Array).size(), "skips": skipped.has(cf)}
-		if intents.has(cf) and str(intents[cf][1]) == _move_key(back[cf].action):
+			"dealt": dealt.get(cf, {}), "skips": skipped.has(cf)}
+		if intents.has(cf):
 			out_foes[back[cf]]["intent"] = int(intents[cf][0])
-		elif intents.has(cf):
-			out_foes[back[cf]]["move"] = intents[cf][2]   # the move it makes in its place (a Disrupt's switch)
+			if str(intents[cf][1]) != _move_key(back[cf].action):
+				out_foes[back[cf]]["move"] = intents[cf][2]   # the move it makes in its place (a Disrupt's switch)
 	return {"mechs": out_mechs, "foes": out_foes, "rerolls": rerolls_gained, "spend": spend}
 
 

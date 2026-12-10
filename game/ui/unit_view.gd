@@ -799,7 +799,7 @@ func draw_chips(ci: CanvasItem) -> void:
 		var rect: Rect2 = laid_chip[0]
 		var ch: Array = laid_chip[1]
 		_chip_rects[ch[0]] = [rect, role_colour(chip_role(ch), ch[2]), ch.size() > 3 and str(ch[3]) == "ability"]
-		draw_chip(ci, rect, ch, mono, null, _beat() if reading.has(str(ch[0])) else 1.0)
+		draw_chip(ci, rect, ch, mono, null, beat() if reading.has(str(ch[0])) else 1.0)
 	var ir := intent_rect()
 	if ir.size.x > 0.0:
 		var ich := intent_chip()
@@ -809,7 +809,7 @@ func draw_chips(ci: CanvasItem) -> void:
 			txt = Hud.scramble(txt, int(Time.get_ticks_msec() / 45), get_instance_id() % 97)
 		# A number the die in hand changes pulses on the coming chips' clock, its plate steady under
 		# it, so it reads as the preview's by its motion, never by a hue.
-		var pulse := _beat() if intent_pending else 1.0
+		var pulse := beat() if intent_pending else 1.0
 		var k := ir.size.y / INTENT_H   # the plate's scale: drawn at its own size through the canvas's
 		if not is_equal_approx(k, 1.0):
 			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
@@ -923,12 +923,21 @@ func intent_anchor_global() -> Vector2:
 
 ## Where a foe's intent line lands on a machine: the top centre of its gauges, the hull's bar
 ## (Ryan, 24 November: "The intents should point to the top center of the machine's health bar"),
-## or the top of its drawing with no gauges above it.
+## or the top of its drawing with no gauges above it; several lines on one machine stand apart along
+## that edge, each carrying what its blows take there (bar_anchor_at).
 func bar_anchor_global() -> Vector2:
+	return bar_anchor_at(0.5)
+
+
+## A point on the top edge of the unit's gauges, `t` of the way across them (0 their left end, 1
+## their right, 0.5 the middle bar_anchor_global gives), or across the drawing's top for a unit with
+## none: where the intent lines landing on it end, spread in the order their blows land
+## (SkirmishScreen._refresh_arrows), so the results they carry stand apart.
+func bar_anchor_at(t: float) -> Vector2:
 	if bars_above and not bars.is_empty() and not dead:
-		return get_global_transform() * Vector2(size.x * 0.5, _bars_top())
+		return get_global_transform() * Vector2(size.x * (0.1 + 0.8 * t), _bars_top())
 	var vis := _visible()
-	return get_global_transform() * Vector2(vis.get_center().x, vis.position.y)
+	return get_global_transform() * Vector2(lerpf(vis.position.x, vis.end.x, t), vis.position.y)
 
 
 ## The chips' rows: each as many chips, in order, as fit `wrap` with their gaps, a chip wider than
@@ -997,7 +1006,7 @@ static func draw_chip(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = 
 
 
 ## The coming chips' beat, every pending mark's alpha on one clock: from 0.3 to whole and back.
-static func _beat() -> float:
+static func beat() -> float:
 	return 0.3 + 0.7 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PENDING_RATE))
 
 
@@ -1163,8 +1172,9 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 			ci.draw_string(font, Vector2(x, cy + INTENT_TEXT * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_TEXT, col)
 		x += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_TEXT).x
 	if strikes > 1 and not text.is_empty():
-		# The total over its hits (Ryan, 9 December: "total_damage {multi-hit} over_x_strikes"): the
-		# strikes mark, then how many.
+		# A strike's blow, then its hits (Ryan, 10 December: "{modified base} x hits instead of total,
+		# but still using your new hits icon since the X was ambiguous before"): the strikes mark, then
+		# how many.
 		x += 4.0
 		if ci != null:
 			Glyphs.draw(ci, "strikes", Vector2(x + INTENT_RIDER_GLYPH * 0.5, cy), INTENT_RIDER_GLYPH, col, 2.0)

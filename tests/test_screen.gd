@@ -27,6 +27,19 @@ func _plate(s: SkirmishScreen, foe: Foe) -> Array:
 	return s._foe_view_for(foe).intent_chip()
 
 
+## The results the intent lines leaving `foe` carry, in the order they are drawn ("" for none).
+func _labels_from(s: SkirmishScreen, foe: Foe) -> Array:
+	var fv := s._foe_view_for(foe)
+	if fv == null:
+		return []
+	var from: Vector2 = s._arrows.get_global_transform().affine_inverse() * fv.intent_anchor_global()
+	var out: Array = []
+	for x in s._arrows.arrows:
+		if (x[0] as Vector2).is_equal_approx(from):
+			out.append(str(x[4]) if x.size() > 4 else "")
+	return out
+
+
 ## The arrows the screen draws from one foe's intent, counted by where they start.
 func _arrows_from(s: SkirmishScreen, foe: Foe) -> int:
 	var fv := s._foe_view_for(foe)
@@ -968,10 +981,11 @@ func test_a_units_hold_reads_its_gauges_its_chips_and_a_foes_intent() -> void:
 ## The die's readout, a tap (Ryan, 25 October: "only show the visible component"; 26 October: "it just
 ## turns the iconography into text"): the entry showing, alone, as a list in the order a spend
 ## runs it: its place and name from content, its number as the die prints it, its heat, its
-## target, its keywords, its own rules, then its tags. Its blow is the total across its strikes, the
-## strikes mark and their count after it (Ryan, 9 December: "show the total number, and have hits be
-## an icon"). A number the live sources moved off the component's own is coloured, the base and the
-## sum of what moved it in a bracket after it ("{total} ({base} + {total modifiers})"), never its
+## target, its keywords, its own rules, then its tags. Its blow is one strike's, the strikes mark and
+## their count after it (Ryan, 10 December: "going back to {modified base} x hits instead of total,
+## but still using your new hits icon"). A number the live sources moved off the component's own is
+## coloured, the base and the sum of what moved it in a bracket after it (9 December: "{total} ({base}
+## + {total modifiers})"), never its
 ## sources listed: green where it is good for the unit, the red-red where it is bad, an arrow on the
 ## number for which way. The whole die is the codex's.
 func test_a_dies_readout_shows_the_entry_showing_with_its_effects_listed() -> void:
@@ -998,17 +1012,17 @@ func test_a_dies_readout_shows_the_entry_showing_with_its_effects_listed() -> vo
 	assert_eq(texts[0], db.component_name(gun.component).to_upper(), "its name, from content")
 	assert_eq(str(lines[0]["place"]), "I", "beside its place on the die")
 	var sf := s.sk.shown_face(ms, gun)
-	var n := s.sk.strikes_total(ms, sf)
-	var own := EntryReadout.printed_total(gun)
-	assert_eq(n, own + 4, "the passive's two on each of its two strikes")
-	assert_eq(texts, [texts[0], "Attack %d Strikes 2 (%d +4)" % [n, own], "Heat %d" % sf.heat, "Target: Sprite, Indirect", "Spread 2", "Ablate 2", "Tags: Beam, Flame"],
+	var n := s.sk.shown_number(ms, sf)
+	var own := EntryReadout.printed_blow(gun)
+	assert_eq(n, own + 2, "the passive's two on a strike")
+	assert_eq(texts, [texts[0], "Attack %d Strikes 2 (%d +2)" % [n, own], "Heat %d" % sf.heat, "Target: Sprite, Indirect", "Spread 2", "Ablate 2", "Tags: Beam, Flame"],
 		"a line a mark on the die, in the order a spend runs it, its numbers as the die prints them, and no source listed: %s" % str(texts))
 	var attack: Array = lines[1]["parts"]
 	assert_eq([int(attack[1]["trend"]), bool(attack[1]["gain"])], [1, true], "the blow moved up by the passive, the machine's gain: coloured, never explained")
 	assert_eq([str(attack[2].get("glyph", "")), int(attack[3]["trend"])], [Terms.glyph("strikes"), 0], "its strikes by their mark, their count its own: plain")
 	assert_eq(int(lines[2]["parts"][1]["trend"]), 0, "the heat its own: plain")
 	assert_eq(EntryReadout.trend_ink(attack[1]), Palette.GAIN, "a gain in the gain's green")
-	assert_true(s._details_entry.text().contains("%d▲ Strikes 2 (%d +4)" % [n, own]), "the arrow on the number that moved and no other: %s" % s._details_entry.text())
+	assert_true(s._details_entry.text().contains("%d▲ Strikes 2 (%d +2)" % [n, own]), "the arrow on the number that moved and no other: %s" % s._details_entry.text())
 	assert_true(s._details_entry.custom_minimum_size.y > 100.0, "sized to its lines: %s" % str(s._details_entry.custom_minimum_size))
 	assert_true(s._details.size.y >= s._details_entry.custom_minimum_size.y, "and the panel to it")
 	s._on_die_tapped(1)
@@ -1046,9 +1060,9 @@ func test_the_readout_names_the_entrys_type() -> void:
 
 
 ## A split weapon (the Skua's breech) prints its number shared over more strikes: each number its
-## own arrow (Ryan, 26 October: "Skua should have down on the damage and up on the count"), its total
-## down by what a share rounds away and its strikes up (9 December: "show the total number, and have
-## hits be an icon").
+## own arrow (Ryan, 26 October: "Skua should have down on the damage and up on the count"), a strike's
+## share down, rounded down, and its strikes up, read per hit (10 December: "going back to {modified
+## base} x hits instead of total").
 func test_a_split_weapon_reads_its_blow_down_and_its_strikes_up() -> void:
 	var s := _screen()
 	var ms: Skirmish.MechState = s.sk.mechs[1]
@@ -1060,10 +1074,10 @@ func test_a_split_weapon_reads_its_blow_down_and_its_strikes_up() -> void:
 	s._refresh()
 	s._on_die_tapped(1)
 	var parts: Array = s._details_entry.lines[1]["parts"]
-	assert_eq(str(s._details_entry.lines[1]["text"]), "Attack 4 Strikes 2 (5 -1)", "a strike's share of the number, struck twice, the share rounded down: %s" % str(s._details_entry.lines[1]["text"]))
-	assert_eq([int(parts[1]["trend"]), bool(parts[1]["gain"])], [-1, false], "the total down, a loss")
+	assert_eq(str(s._details_entry.lines[1]["text"]), "Attack 2 Strikes 2 (5 -3)", "a strike's share of the number, struck twice, the share rounded down: %s" % str(s._details_entry.lines[1]["text"]))
+	assert_eq([int(parts[1]["trend"]), bool(parts[1]["gain"])], [-1, false], "the share down, a loss")
 	assert_eq([int(parts[3]["trend"]), bool(parts[3]["gain"])], [1, true], "the strikes up, a gain")
-	assert_true(s._details_entry.text().contains("4▼ Strikes 2▲ (5 -1)"), "each arrow on its own number: %s" % s._details_entry.text())
+	assert_true(s._details_entry.text().contains("2▼ Strikes 2▲ (5 -3)"), "each arrow on its own number: %s" % s._details_entry.text())
 	s._on_die_tapped(1)
 	s.free()
 
@@ -1097,7 +1111,7 @@ func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	var texts: Array[String] = []
 	for l in lines:
 		texts.append(str(l["text"]))
-	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 6 Strikes 2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
+	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 Strikes 2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
 		"its name, its attributes, its keywords, then its passive's name on a line of its own over its line (Ryan, 4 December: \"titles always on their own line\"): %s" % str(texts))
 	assert_true(bool((lines[3]["parts"] as Array)[0].get("bold", false)), "the title in bold")
 	assert_eq([str(lines[0]["type"]), str(lines[0]["tags"])], ["Weapon", "Beam, Flame"], "its type, then its tags, beside its name")
@@ -1979,7 +1993,7 @@ func test_an_incoming_rally_lifts_the_intent_and_wears_a_preview_chip_until_the_
 	var v := s._foe_view_for(g)
 	assert_eq(sk.intent_value(g), 15, "its blow lifted by the Howl on its way")
 	var lifted := v.intent_value
-	assert_eq(lifted, int(s._round["foes"][g]["dealt"]), "the intent what that blow takes off shield and hull")
+	assert_eq(lifted, 15, "the plate that blow as it leaves the foe")
 	var previews: Array = []
 	for st in v.statuses:
 		if st.size() >= 4 and str(st[3]) == "preview":
@@ -2256,7 +2270,7 @@ func test_a_foe_whose_machine_falls_first_draws_its_arrow_dashed_to_the_machine_
 	small.target = sk.mechs[0]
 	s._refresh()
 	var dashed := s._arrows.arrows.filter(func(x: Array) -> bool: return x.size() > 3 and bool(x[3]))
-	var solid := s._arrows.arrows.filter(func(x: Array) -> bool: return x.size() <= 3)
+	var solid := s._arrows.arrows.filter(func(x: Array) -> bool: return not (x.size() > 3 and bool(x[3])))
 	assert_eq(solid.size(), 2, "both intents, solid")
 	assert_eq(dashed.size(), 1, "and the second's dashed to the machine it will strike")
 	assert_eq(int(s._mech_views[1].bars[1][3]), b.hull - 7 + mini(b.shield, 7) if b.shield < 7 else b.hull, "whose gauge reads the blow")
@@ -3183,7 +3197,7 @@ func test_a_foes_intent_chip_carries_its_riders() -> void:
 	var riders: Array = v.intent_riders
 	assert_eq(riders.size(), 2, "both riders inside the chip")
 	if riders.size() == 2:
-		assert_eq([str(riders[0][0]), str(riders[0][1])], [Terms.glyph("all"), "1"], "the blow at every machine by its mark, with the Frames it lands on")
+		assert_eq([str(riders[0][0]), str(riders[0][1])], [Terms.glyph("all"), ""], "the blow at every machine by its mark, the Frames it lands on its lines'")
 		assert_eq([str(riders[1][0]), str(riders[1][1])], [Terms.glyph("scorch"), "2"], "the scorch with its stacks")
 	var plain := UnitView.chip_width(Hud.mono(), ["sword", "4", Palette.ENEMY, "intent", []])
 	assert_true(UnitView.chip_width(Hud.mono(), ["sword", "4", Palette.ENEMY, "intent", riders]) > plain + 30.0, "the chip grows to hold them")
@@ -3591,7 +3605,12 @@ func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_a
 	var mv: UnitView = s._mech_views[s.sk.mechs.find(s.sk.front[0].target)] if s.sk.mechs.find(s.sk.front[0].target) >= 0 else s._mech_views[0]
 	var top := mv.bar_anchor_global()
 	assert_true(top.y < mv.anchor_global().y, "a machine's lines land on the top of its gauges, above its middle")
-	assert_true(s._arrows.arrows.any(func(x: Array) -> bool: return (x[1] as Vector2).is_equal_approx(inv * top)) or s.sk.front[0].target == null, "and a line drawn ends there")
+	var left: Vector2 = inv * mv.bar_anchor_at(0.0)
+	var right: Vector2 = inv * mv.bar_anchor_at(1.0)
+	var lands := func(x: Array) -> bool:
+		var to: Vector2 = x[1]
+		return (x[0] as Vector2).is_equal_approx(from) and is_equal_approx(to.y, left.y) and to.x >= left.x - 0.01 and to.x <= right.x + 0.01
+	assert_true(s._arrows.arrows.any(lands) or s.sk.front[0].target == null, "and its line ends there, along the top of the gauges, apart from the others there")
 	s._chips._process(0.0)
 	assert_true(fv.chips_apart, "the foe's chips drawn over the lines, by the chip layer")
 	s.free()
@@ -3789,61 +3808,120 @@ func _intent_fight(faces: Array, move: Dictionary, power: int = 5, frames: int =
 	return s
 
 
-## A Sprite's plate says what its move will take off shield and hull (Ryan, 9 December: "it should be
-## the total actual result damage on shield and hull"; "show the total number, and have hits be an
-## icon"): its blows on the Frame as it stands, the strikes after the number; its hold's attack line
-## the same total with its strikes, its own number and what moved it in a bracket, and whom it is
-## aimed at the hold's last line ("target closes the popup yes").
-func test_a_sprites_plate_says_what_its_move_takes_off_shield_and_hull() -> void:
+## A Sprite's plate says the blow one strike deals as it leaves it, its hits by the strikes mark after
+## it (Ryan, 10 December: "show the output from the attacker on the intent chip, going back to
+## {modified base} x hits instead of total, but still using your new hits icon since the X was
+## ambiguous before"), whatever the Frame it meets; its line says what its blows take off that
+## Frame's shield and hull ("on the intent LINE show the resulting total on the target"), and a blow
+## at every Frame one line a Frame, each its own ("That solves the 'all frames' scenario"); its hold
+## reads as the plate, whom it is aimed at its last line (9 December: "target closes the popup yes").
+func test_a_sprites_plate_says_its_blow_and_its_line_what_lands() -> void:
 	var s := _intent_fight([Face.attack(1)], {"id": "jab", "name": "Jab", "kind": "attack", "weight": 1, "strikes": 2})
 	var u: Unit = s.sk.mechs[0].unit
 	var foe: Foe = s.sk.front[0]
 	u.shield = 3
 	u.armour = 2
+	s.show_all_arrows = true
 	s._refresh()
 	var v := s._foe_view_for(foe)
-	assert_eq([v.intent_value, v.intent_strikes], [6, 2], "the first blow's 5: the shield takes 3 and armour the 2 past it; the second meets armour alone and 3 pass, over its two hits")
+	assert_eq([v.intent_value, v.intent_strikes], [5, 2], "one strike's 5 as it leaves the Sprite, over its two hits, whatever shield and armour it meets")
 	assert_eq(v.intent_chip()[5], 2, "the plate carries the strikes for their mark")
+	assert_eq(_labels_from(s, foe), ["6"], "its line what lands: the first blow's 5, the shield taking 3 and armour the 2 past it; the second meets armour alone and 3 pass")
+	assert_eq(s._arrows.arrows.map(func(x: Array) -> Vector2: return x[1]), [s._arrows.get_global_transform().affine_inverse() * s._mech_views[0].bar_anchor_global()],
+		"a lone line on the top centre of the Frame's gauges (24 November: \"The intents should point to the top center of the machine's health bar\")")
 	s._open_pop(s._pop_for(v))
 	var lines: Array = s._details_entry.lines
 	var attack := ""
 	for l in lines:
 		if str(l["text"]).begins_with("Attack"):
 			attack = str(l["text"])
-	assert_eq(attack, "Attack 6 Strikes 2 (10 -4)", "its hold the same total over its strikes, the move's own ten and what came off it")
+	assert_eq(attack, "Attack 5 Strikes 2", "its hold the plate's blow over its strikes, nothing moving it")
 	assert_eq(str(lines[lines.size() - 1]["text"]), "Target: Test", "whom it is aimed at, last")
+	s.free()
+	var all := _intent_fight([Face.attack(1)], {"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}, 5, 1)
+	var first: Unit = all.sk.mechs[0].unit
+	first.shield = 3
+	first.armour = 2
+	all.show_all_arrows = true
+	all._refresh()
+	var raker: Foe = all.sk.front[0]
+	assert_eq(all._foe_view_for(raker).intent_value, 5, "a blow at every Frame: its plate the one blow")
+	var dealt: Dictionary = all._round["foes"][raker]["dealt"]
+	assert_eq(dealt, {0: 3, 1: 5}, "the first's shield takes 3 and armour the 2 past it; the second has neither")
+	assert_eq(_labels_from(all, raker), ["3", "5"], "a line a Frame, each carrying its own")
+	all.free()
+
+
+## The lines onto one Frame stand apart along the top of its gauges in the order their blows land, so
+## the results they carry never stack, each blow meeting what the blows before it left; and a result
+## the die in hand changes shows unasked, pulsing, on the line's own place (Ryan, 9 December: "I would
+## like all changes to show when hovering"; 10 December: "on the intent LINE show the resulting total
+## on the target").
+func test_the_lines_on_one_frame_stand_apart_each_with_what_lands() -> void:
+	var sap := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["sap"], "sap": 2})
+	var s := _intent_fight([sap], {"id": "jab", "name": "Jab", "kind": "attack", "weight": 1}, 5, 0, 1)
+	var u: Unit = s.sk.mechs[0].unit
+	u.shield_max = 3
+	u.shield = 3
+	var a: Foe = s.sk.front[0]
+	var b: Foe = s.sk.front[1]
+	b.attack = 4
+	b.actions = [{"id": "jab", "name": "Jab", "kind": "attack", "weight": 1}]
+	b.action = b.actions[0]
+	b.target = s.sk.mechs[0]
+	s.show_all_arrows = true
+	s._refresh()
+	assert_eq([_labels_from(s, a), _labels_from(s, b)], [["5"], ["4"]], "the first takes the shield's 3 and 2 of hull; the second meets no shield")
+	var inv := s._arrows.get_global_transform().affine_inverse()
+	var ends := s._arrows.arrows.map(func(x: Array) -> Vector2: return x[1])
+	assert_eq(ends, [inv * s._mech_views[0].bar_anchor_at(0.25), inv * s._mech_views[0].bar_anchor_at(0.75)], "apart along its gauges, the first to strike on the left")
+	s.show_all_arrows = false
+	s._drag_from = 0
+	s._drag_over = a
+	s._refresh(false)
+	assert_eq([_labels_from(s, a), _labels_from(s, b)], [["3"], []], "the Sap over the first: its line shown unasked, the shield taking all its 3; the second's unchanged, not shown")
+	var shown: Array = s._arrows.arrows[0]
+	assert_true(bool(shown[5]), "its number pulsing as the preview's")
+	assert_eq(shown[1], inv * s._mech_views[0].bar_anchor_at(0.25), "in its own place, whichever lines show")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh(false)
+	assert_true(s._arrows.arrows.is_empty(), "the die gone, nothing open and the eye off: no line")
 	s.free()
 
 
-## The die held over a Sprite prints what its spend takes off it (Ryan, 9 December: "dragging over a
-## sprite should 100% show barrier and shocked ... The die would show 3 damage despite killing a 6hp
-## sprite?"): a Shocked double on its first strike, a Barrier taking a blow whole; and the Sprite's
-## chips its blow reads pulse while it is held there ("when hovering a Sprite with buffs or debuffs
-## that affect incoming damage, like armour, brittle, shock, etc, those should pulse").
-func test_the_die_over_a_sprite_prints_what_its_spend_takes_and_pulses_what_it_reads() -> void:
+## The die prints one strike's blow from its machine, its hits by the strikes mark (Ryan, 10 December:
+## "It shows the attacker output when not held"); held over a Sprite, what its spend takes off it, the
+## strikes mark dropped ("When hovered over a target, the die should drop the hits marker and show the
+## total damage on the die. We can't put it on the tether because the thumb will cover it"): a
+## Shocked double on its first strike, a Barrier taking a blow whole (9 December: "dragging over a
+## sprite should 100% show barrier and shocked"); and the Sprite's chips its blow reads pulse while it
+## is held there ("when hovering a Sprite with buffs or debuffs that affect incoming damage, like
+## armour, brittle, shock, etc, those should pulse").
+func test_the_die_prints_its_blow_and_over_a_sprite_what_its_spend_takes() -> void:
 	var gun := Face.attack(3)
 	gun.strikes = 2
 	var s := _intent_fight([gun], {"id": "jab", "name": "Jab", "kind": "attack", "weight": 1}, 0, 0, 1)
 	var foe: Foe = s.sk.front[0]
 	var other: Foe = s.sk.front[1]
 	s._refresh()
-	assert_eq(s._dice[0].shown_number, "6", "in hand, its total over its two strikes")
+	assert_eq([s._dice[0].shown_number, s._dice[0].total_shown], ["3", false], "in hand, one strike's 3, its two hits by the strikes mark")
 	Effects.stack(foe, Effects.STATUS["shocked"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
 	s._drag_from = 0
 	s._drag_over = foe
 	s._refresh(false)
-	assert_eq(s._dice[0].shown_number, "9", "over a Shocked Sprite, its first strike doubled: 6, then 3")
+	assert_eq([s._dice[0].shown_number, s._dice[0].total_shown], ["9", true], "over a Shocked Sprite, the total: its first strike doubled, 6, then 3, the strikes mark dropped")
 	assert_true(s._foe_view_for(foe).reading.has(SkirmishScreen.status_glyph("shocked")), "its Shocked chip pulsing")
 	assert_true(s._foe_view_for(other).reading.is_empty(), "nothing on a Sprite it is not over")
 	Effects.remove(foe, "shocked")
 	Effects.stack(foe, Effects.STATUS["barrier"], Effects.SKIRMISH, "foe", 1, Effects.DECAY_ROUND)
 	s._refresh(false)
-	assert_eq(s._dice[0].shown_number, "3", "over a Barrier, its first strike taken whole")
+	assert_eq([s._dice[0].shown_number, s._dice[0].total_shown], ["3", true], "over a Barrier, its first strike taken whole")
 	assert_true(s._foe_view_for(foe).reading.has(SkirmishScreen.status_glyph("barrier")), "its Barrier pulsing")
 	s._drag_from = -1
 	s._drag_over = null
 	s._refresh(false)
-	assert_eq(s._dice[0].shown_number, "6", "out of the hand, its total again")
+	assert_eq([s._dice[0].shown_number, s._dice[0].total_shown], ["3", false], "out of the hand, one strike's blow again")
 	assert_true(s._foe_view_for(foe).reading.is_empty(), "and nothing pulses")
 	s.free()
 
@@ -3902,6 +3980,9 @@ func test_a_foe_the_die_in_hand_sends_elsewhere_shows_its_new_arrow() -> void:
 	assert_eq(s._round["foes"][foe]["struck"], [1], "and the foe's blow lands on the other")
 	assert_eq(_arrows_from(s, foe), 2, "its arrows shown unasked: its own pick, and the Frame it lands on")
 	assert_true(s._arrows.arrows.any(func(a) -> bool: return a.size() > 3 and bool(a[3])), "that one dashed")
+	var lands := int(s._round["foes"][foe]["dealt"][1])
+	assert_true(lands > 0, "its blow takes something off the other")
+	assert_eq(_labels_from(s, foe), ["", str(lands)], "its own pick, which falls first, carries nothing; the Frame it lands on what its blow takes there")
 	s.free()
 
 
@@ -3923,7 +4004,7 @@ func test_the_die_view_shows_each_entry_as_the_fight_has_it() -> void:
 	Effects.corrupt_entry(m, 1, "foe:x", 2)
 	var live := s._live_faces(ms)
 	var shown := s._shown_faces(ms)
-	assert_eq(int(live[0]["shown"]), sk.strikes_total(ms, shown[0]), "each weapon at the blow it would deal now")
+	assert_eq(int(live[0]["shown"]), sk.shown_number(ms, shown[0]), "each weapon at the blow it would deal now")
 	assert_true(int(live[0]["shown"]) > 5 and int(live[1]["shown"]) > 3, "lifted by its Empowered")
 	assert_eq(str(live[0]["number"]), str(live[0]["shown"]), "its tile prints it")
 	assert_eq([int(live[0]["corrupted"]), int(live[1]["corrupted"])], [0, 2], "the corrupted entry's stacks for its tile")

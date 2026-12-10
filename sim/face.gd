@@ -25,7 +25,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## Execute and Steady are retired (10 October): a threshold doubling is a hard sum hidden in
 ## a keyword, and a rolled weapon dealing its average is simply a flat one.
 ## Three rules that were keywords are rules written on their one piece since 15 November
-## (Ryan's marks: "unique text, not a keyworded rider"), each a field below and the die's star:
+## (Ryan's marks: "unique text, not a keyworded rider"), each a field below and its own mark on the die:
 ## the Web Bomb's web (`webs`, 18 October: the foe hit wears the Web Bomb's mark, and as the
 ## round ends the web bursts into a Suppress on it and the foe beside it, each for its next
 ## turn, Skirmish._burst_webs); the Combat Translocator's swap (`swaps`, Ryan's go of 19 October: the

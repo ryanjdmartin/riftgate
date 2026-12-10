@@ -76,8 +76,8 @@ static func hint_ink() -> Color:
 
 
 ## The readout's lines for `f`, the entry as its machine shows it now (Skirmish.shown_face), at
-## `place` on its die (from one). `shown` is its blow as the die prints it, across its strikes
-## (Skirmish.strikes_total: every modifier in; -1, the entry's own), `base` the component as
+## `place` on its die (from one). `shown` is its blow as the die prints it, one strike's
+## (Skirmish.shown_number: every modifier in; -1, the entry's own), `base` the component as
 ## built, whose numbers a highlight is read against, `states` what holds on it now, `grants`
 ## the written-out grants' lines (Effects.printed_grants), `types` what kind of piece it is on
 ## its machine (face_types), beside its name; its tags are the shown entry's, a passive's
@@ -141,19 +141,19 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		else:
 			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
-	# Its number the total across its strikes, its hits by the strikes mark after it, each read
-	# against the component's own (Ryan, 9 December: "show the total number, and have hits be an
-	# icon"; a split weapon's extra strike is a gain beside its smaller blow, 26 October), and what the
-	# fight moved off the component's own total in a bracket after them ("{total} ({base} + {total
-	# modifiers})").
+	# Its number one strike's blow, its hits by the strikes mark after it, each read against the
+	# component's own (Ryan, 10 December: "going back to {modified base} x hits instead of total, but
+	# still using your new hits icon"; a split weapon's extra strike is a gain beside its smaller blow,
+	# 26 October), and what the fight moved off the component's own blow in a bracket after them (9
+	# December: "{total} ({base} + {total modifiers})").
 	match f.kind:
 		Face.Kind.ATTACK:
 			var hits := strikes_parts(f.strikes, base.strikes)
 			if f.is_debuff():
 				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + hits, "attr"), [main]))
 			else:
-				var own := printed_total(base)
-				var n: int = shown if shown >= 0 else printed_total(f)
+				var own := printed_blow(base)
+				var n: int = shown if shown >= 0 else printed_blow(f)
 				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + hits + moved_by(n, own), "attr"), [main]))
 		Face.Kind.BUFF:
 			# Its kind by its name, the word a Sprite's buff move says (Ryan's mark of 28 November, the
@@ -418,16 +418,16 @@ static func joined(marks: Array) -> Array:
 ## A foe's move, a line a mark in the die's order (Ryan, 26 October: a foe's intent "in the same
 ## format as the die hold press for a component"): its name, its blow and strikes (or what kind of
 ## move it is), when it lands and on what condition, its riders, its text, then whom it is aimed at
-## last (Ryan, 9 December: "target closes the popup yes"). Its blow is its number across its strikes,
-## its hits by the strikes mark (Ryan, 9 December: "show the total number, and have hits be an
-## icon"). `live` reads it in a fight: `landed` what its blows take off shield and hull as the round
-## preview plays them ("it should be the total actual result damage on shield and hull"; -1, the blow
-## as it would leave the foe, its kin and a rally in it), with `frames` the Frames a blow at every
-## Frame lands on, and what moved it off the move's own number in a bracket after it ("{total}
-## ({base} + {total modifiers})"), coloured relative to the foe (Ryan: "Positive and negative are
-## always relative to the unit, not the player": a harder blow is green), `target` the machine it is
-## aimed at; the codex reads it at its own numbers. Groups as effects_of's.
-static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false, target: String = "", landed: int = -1, frames: int = 0) -> Array:
+## last (Ryan, 9 December: "target closes the popup yes"). Its blow is one strike's, its hits by the
+## strikes mark (Ryan, 10 December: "going back to {modified base} x hits instead of total, but still
+## using your new hits icon"). `live` reads it in a fight: `blow` one strike's as its plate reads it
+## (SkirmishScreen._intent_read: its kin and the rallies on their way in it; -1, the blow as it would
+## leave the foe now), and what moved it off the move's own number in a bracket after it (9 December:
+## "{total} ({base} + {total modifiers})"), coloured relative to the foe (Ryan: "Positive and negative
+## are always relative to the unit, not the player": a harder blow is green), `target` the machine it
+## is aimed at; the codex reads it at its own numbers. What its strikes take off a Frame is its intent
+## line's on the field. Groups as effects_of's.
+static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false, target: String = "", blow: int = -1) -> Array:
 	var out: Array = []
 	var name := str(a.get("name", "")).to_upper()
 	out.append({"style": "title", "text": name, "parts": [word(name)], "place": ""})
@@ -443,16 +443,14 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var whom := ""   # its target's line, the readout's last
 	if Foe.is_attack_action(a):
 		var n := maxi(1, int(a.get("strikes", 1)))
-		var spread := maxi(1, frames) if live else 1   # a blow at every Frame, in a fight, on each it lands on
-		var base := own * n * spread
-		var total := landed if live and landed >= 0 else dmg * n * spread
-		var line := Templates.parts("kind.attack", {"n": num(str(total), total, base) if live else str(total)})
+		var hit := blow if live and blow >= 0 else dmg
+		var line := Templates.parts("kind.attack", {"n": num(str(hit), hit, own) if live else str(hit)})
 		if not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a))):
 			line = [word(Templates.say("move.attack_borrowed"))]   # a borrowed swing (30 October): its number is the piece it took
 		else:
 			line.append_array(strikes_parts(n, n))
 			if live:
-				line.append_array(moved_by(total, base))
+				line.append_array(moved_by(hit, own))
 		if int(a.get("swarm", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.swarm", {"n": int(a["swarm"])})))
 		if int(a.get("per_kill", 0)) > 0 and not live:
@@ -666,9 +664,9 @@ static func chain_parts(label: String, total: int, base: int, sources: Array) ->
 	return out
 
 
-## The hits a total is over (Ryan, 9 December: "show the total number, and have hits be an icon";
-## "'total_damage {multi-hit} over_x_strikes'"): the Strikes term's mark, its tip on a tap, then how
-## many, read against the piece's own `own`; nothing for a single hit.
+## The hits a blow lands (Ryan, 9 December: "have hits be an icon"; 10 December: "still using your
+## new hits icon since the X was ambiguous before"): the Strikes term's mark, its tip on a tap, then
+## how many, read against the piece's own `own`; nothing for a single hit.
 static func strikes_parts(n: int, own: int) -> Array:
 	if n <= 1 and own <= 1:
 		return []
@@ -676,7 +674,7 @@ static func strikes_parts(n: int, own: int) -> Array:
 		"glyph_ink": Terms.colour("strikes"), "terms": ["strikes"]}, num(str(n), n, own)]
 
 
-## What moved a total off its base, in a bracket after it (Ryan, 9 December: "Maybe I'm overthinking
+## What moved a number off its base, in a bracket after it (Ryan, 9 December: "Maybe I'm overthinking
 ## it and it should just be {total} ({base} + {total modifiers})"): the base, then the sum of every
 ## change, its sign first, in the gain's green or the loss's red for the unit whose number it is
 ## (more is the gain unless `less_is_gain`); nothing where nothing moved it.
@@ -690,10 +688,10 @@ static func moved_by(total: int, base: int, less_is_gain: bool = false) -> Array
 		{"text": ")", "trend": 0, "gain": false, "glue": true}]
 
 
-## A weapon's printed number across its strikes: a strike's share of its number (a split's,
-## Skirmish.split_share) times its strikes, what its die prints outside a fight.
-static func printed_total(f: Face) -> int:
-	return Skirmish.split_share(f.power, f.split) * maxi(1, f.strikes)
+## A weapon's printed blow, one strike's: its share of its number (a split's, Skirmish.split_share),
+## what its die prints outside a fight.
+static func printed_blow(f: Face) -> int:
+	return Skirmish.split_share(f.power, f.split)
 
 
 ## A number `now` read against its unit's own `own`: moved, it carries the way it moved and
