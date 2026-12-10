@@ -1160,7 +1160,7 @@ def baboon(b):
     # (Ryan, 31 October: "go for ones that are cheapest to do first"; the Solar Flare Array's until
     # 11 November).
     b.fires = {"retrocausal_shroud": ("charge_projectors", 1.8, 3.4), "redshift_emitter": ("charge_projectors", 1.8, 3.4)}
-    b.move(accel=1.1, heft=0.2)
+    b.move(accel=1.1, heft=0.2, plan=True)   # its footfalls planned, as the Polar Bear's (Ryan, 10 December: "It pivots by holding one foot up and hopping the other")
     # Its death: it sits down hard on its rump, its pelvis rolled back, its knees up and its feet flat
     # on the floor out before it, slumped forward over its knees, its long arms fallen forward and limp
     # from the elbow to the floor (Ryan, 16 November, the fourth notes: "sitting down with torso slumped

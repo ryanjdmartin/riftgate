@@ -287,6 +287,7 @@ const ANKLE_UPRIGHT = 40;      // MechRig.ANKLE_UPRIGHT: degrees a shin leans fr
 const ANKLE_TURN_RATE = 300;   // MechRig.ANKLE_TURN_RATE: degrees a second a foot off the floor turns at the most
 const ANKLE_FIT_STEPS = 6;   // MechRig.ANKLE_FIT_STEPS: halvings that find the share of its landing turn a foot in the air can be laid flat at
 const LIMIT_SLACK = 0.5;   // MechRig.LIMIT_SLACK: degrees a planted limb's joint would be past its limit by the next frame, at the rate it turns now, before its foot steps
+const ROUND_WAIT = 0.9;   // MechRig.ROUND_WAIT
 const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size alike in how far they are a tie stepping round on the spot, the turn's side first
 // MechRig.PLANT_*: a walker plants its feet as it walks (planting): the share of a let-go foot's swing it takes to come up to the height
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
@@ -1830,7 +1831,12 @@ class Rig {
   plantsFeet() { return !this.takeoff && !this.landing; }
   // MechRig._pivot_rate: the rate a turn on the spot steps its stride round at: each foot going round a circle `round` units in radius,
   // never faster than PIVOT_CAP of its full speed, fading out as it gathers PIVOT_FADE of its own; a turn under PIVOT_MIN is a settle
-  pivotRate(turn, speed, round) { return Math.abs(turn) > PIVOT_MIN ? Math.min(Math.abs(turn) * round, PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED)) * (1 - clamp(speed / PIVOT_FADE, 0, 1)) : 0; }
+  // and not a step; a planned walker's is what the turn asks over its travel, so its stride never goes slower than its turn steps it round
+  pivotRate(turn, speed, round) {
+    if (Math.abs(turn) <= PIVOT_MIN) return 0;
+    const full = Math.min(Math.abs(turn) * round, PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED));
+    return this.move.plan ? Math.max(0, full - speed) : full * (1 - clamp(speed / PIVOT_FADE, 0, 1));
+  }
   // MechRig._plan_round: how far from the machine's middle the furthest of a planned walker's feet stands: the circle its stride steps round
   planRound() { let far = 1; for (const p of this.squarePlan("main")) far = Math.max(far, Math.hypot(p.mid.x, p.mid.z)); return far; }
   // MechRig._feet_turn: whether it stands on two feet on turning ankles (ankleTurns), which step round on the spot a foot at a time; a
@@ -2400,7 +2406,7 @@ class Rig {
         const lk = carry(st.lock), mid = this.soleMid(plan[i].sole), to = mid.clone().applyAxisAngle(UP, this.roundLead(plan[i], plan.length, stride, turn));
         const far = Math.hypot(lk.x - to.x, lk.z - to.z);
         const score = far - ROUND_TIE * this.size * Math.sign(turn * mid.x);   // a left turn (positive) favours the left foot (x negative)
-        if (far > SQUARE.still * this.size && score > best) { best = score; next = i; }
+        if (far > SQUARE.still * this.size && score > best && (st.yaw || 0) * Math.sign(turn) <= -this.roundSpan(plan[i]) * ROUND_WAIT) { best = score; next = i; }   // a turning ankle stands until the turn has all but used it (ROUND_WAIT)
       }
     }
     for (let i = 0; i < plan.length; i++) {
@@ -2604,7 +2610,9 @@ class Rig {
   stepTime(p, stride) { return clamp(p.swing * stride / Math.max(1, this.cycleRate || 0), SQUARE.stepMin, SQUARE.stepMax); }
   // MechRig._round_lead: how far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it (planting),
   // in radians: half what the body turns while it stands, through the steps of the other n - 1 each in its turn
-  roundLead(p, n, stride, turn) { return turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
+  // MechRig._round_span: the turn a foot on a turning ankle stands through stepping round on the spot, either side of straight; 0 without one
+  roundSpan(p) { const y = ((this.meta[p.trio[2]] || {}).limits || {}).yaw; return y ? Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST : 0; }
+  roundLead(p, n, stride, turn) { const span = this.roundSpan(p); return span > 0 ? Math.sign(turn) * span * 0.5 : turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
   // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: what the body turns
   // while it stands, the turn carried on as it is growing (`grow`) and never past its end, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
   // past ANKLE_LEAD_MOST of its ankle's limit; a run's too
@@ -2888,7 +2896,8 @@ function mechSecondsPerHex(move) {
   return MECH_PACE[MECH_PACE.length - 1][1];
 }
 const DIRS = {N: 90, NE: 30, SE: -30, S: -90, SW: -150, NW: 150};
-const ROUTE = [["N", "N", "NE", "N", "SE"], ["S", "SW", "NW", "S", "S"]];
+// Each leg of its slalom is two hexes, so a fast craft is seen to travel between its corners (Ryan, 10 December: "there isn't enough travel in the slolom section").
+const ROUTE = [["N", "N", "NE", "NE", "N", "N", "SE", "SE"], ["S", "SW", "SW", "NW", "NW", "S", "S", "S"]];
 const PAUSE = 1.2;
 // At rest after each move it turns to face another way, as a machine on the map turns to the facing the simulation records (a third of a
 // turn at the map's own pace for its move, turnPace), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
@@ -3170,7 +3179,7 @@ class Stage {
     const T = window.THREE;
     while (this.ground.children.length) { const c = this.ground.children.pop(); c.geometry && c.geometry.dispose(); }
     const pts = [], R = this.route.R, STEP = this.route.STEP;
-    for (let q = -5; q <= 7; q++) for (let r = -5; r <= 8; r++) {
+    for (let q = -5; q <= 9; q++) for (let r = -5; r <= 10; r++) {
       const cx = q * R * 1.5, cz = -(r * STEP + (q & 1 ? STEP / 2 : 0)) + STEP * 2;
       for (let i = 0; i < 6; i++) {
         const a = i * 60 * D2R, b = (i + 1) * 60 * D2R;
@@ -3202,12 +3211,12 @@ class Stage {
     if (!this.camera || !this.size) return;
     const STEP = this.route.STEP;
     const up = this.mode === "route" ? 0 : (this.lift || 0), span = up > 0 ? up + (this.top || 0) : 0;   // a flyer standing off the grid: the grid and the machine both in view, the machine as large as ever
-    const half = this.mode === "route" ? STEP * 2.3 + this.size * 0.3 : Math.max(this.size * 0.75, span * 0.6);
+    const half = this.mode === "route" ? STEP * 3.1 + this.size * 0.3 : Math.max(this.size * 0.75, span * 0.6);
     const a = this.aspect || 1;
     this.camera.left = -half * a; this.camera.right = half * a; this.camera.top = half; this.camera.bottom = -half;
     this.camera.updateProjectionMatrix();
     if (!keepDir) {
-      const target = this.mode === "route" ? new window.THREE.Vector3(STEP * 0.866, 0, -STEP * 1.5) : new window.THREE.Vector3(0, up > 0 ? span * 0.5 : this.size * 0.3, 0);
+      const target = this.mode === "route" ? new window.THREE.Vector3(STEP * 1.732, 0, -STEP * 2.5) : new window.THREE.Vector3(0, up > 0 ? span * 0.5 : this.size * 0.3, 0);
       const pitch = 42 * D2R, yaw = (this.mode === "route" ? 20 : 35) * D2R;
       this.camera.position.set(target.x - Math.sin(yaw) * Math.cos(pitch) * 1200, target.y + Math.sin(pitch) * 1200, target.z + Math.cos(yaw) * Math.cos(pitch) * 1200);
       this.camera.zoom = 1; this.camera.updateProjectionMatrix();

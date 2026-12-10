@@ -272,6 +272,23 @@ none came; slower alone left each foot standing through as much of the turn. At 
 steps, none of its 48 lifts on the spot is forced (5 of 39), no foot slips more than 0.2 units a frame
 (1.1), and its ankles pass 25° of turn for a fiftieth of the time they stand (a sixth).
 
+Slowed through a sharp corner a planned walker's stride goes at the rate its turn steps it round, never
+slower (`_pivot_rate`: what the turn asks over its travel; 10 December, of the bear: "Its ankles still
+break in the sharp corner"). At a fifth of its speed its gait had crawled while its body turned at 1.9
+radians a second, and for a tenth of a second all four feet stepped to catch up at once; now it trots
+through, 7 of its lifts in corners forced (14), and its fore and hind soles cross by 5 units (26).
+
+Two feet on turning ankles stepping round stand through their ankles' turn (`_round_span`: three
+quarters of the limit either side of straight, a foot waiting until the turn has all but used it,
+`ROUND_WAIT`; 10 December, of the Nemesis: "so it can take less baby steps"). Its ankles' range was
+not what held it: a foot stepped as soon as the other was down, through 22° of its 55°. A half turn
+is now four or five steps, where it was a dozen. The Cassowary's pivot follows the same rule.
+
+The Baboon plans its footfalls as the bear does (`plan=True` in its `b.move`; 10 December: "It pivots by
+holding one foot up and hopping the other"). Without a plan a walker on four walks its gait in place,
+its stride going round slowly, so the limbs its gait had up hung there a second while the two down
+took catch-up steps. Planned, 9 of its 50 lifts on the spot are forced (23 of 35).
+
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
 mark into, a hundredth of the bear's size aside at 15° of roll, which stepped it. Every upright walker
@@ -346,6 +363,8 @@ the flyers and hovers a bit"): it held its whole lead through a corner taken at 
 - Whether the nose-in wants reeling in at full speed too (section 5b): only a slowed machine's is.
 - How far a sharp corner slows a move (section 5b): to a fifth of its speed through a third of a turn,
   what turns it no faster than a shallow corner does; for his eye.
+- The Route's weave (the hangar): each leg two hexes, a session's reading of "there isn't enough travel
+  in the slolom section"; the other reading is that the craft swing too little across it.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the

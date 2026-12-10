@@ -190,6 +190,7 @@ const SQUARE_REACH := 0.5     # how high a step squaring up lifts its foot: this
 const SQUARE_LIFT := 0.6      # never over this share of its rise in the walk,
 const SQUARE_LIFT_MIN := 0.15 # nor under this
 const SQUARE_STILL := 0.005   # a share of the machine's size: a foot down this near its mark stays down, easing onto it
+const ROUND_WAIT := 0.9       # the share of the turn its ankle stands through (_round_span) a foot stepping round waits for before it steps again
 const ROUND_TIE := 0.004      # a share of its size: feet this near alike in how far each is from where it would come down are a tie
                               # stepping round on the spot, and the one on the side it turns to steps first, opening the turn (_planting)
 const SQUARE_PEEL := 0.2      # the share of a step its foot spends peeling straight up off the floor, its limb as it stopped,
@@ -3272,11 +3273,16 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 
 ## The rate a turn on the spot steps its stride round at, in model units a second (drive): each foot going
 ## round a circle `round` units in radius, never faster than PIVOT_CAP of its full speed, fading out as it
-## gathers PIVOT_FADE of its own (`speed`); a turn slower than PIVOT_MIN is a settle, not a step.
+## gathers PIVOT_FADE of its own (`speed`); a turn slower than PIVOT_MIN is a settle, not a step. A planned
+## walker's is what the turn asks over its travel instead, so its stride never goes slower than its turn
+## steps it round: slowed through a sharp corner its gait crawled while its body turned, and all four feet
+## stepped to catch up at once (Ryan, 10 December, of the Polar Bear: "Its ankles still break in the sharp
+## corner").
 func _pivot_rate(turn: float, speed: float, round: float) -> float:
 	if absf(turn) <= PIVOT_MIN:
 		return 0.0
-	return minf(absf(turn) * round, PIVOT_CAP * top_speed) * (1.0 - clampf(speed / PIVOT_FADE, 0.0, 1.0))
+	var full := minf(absf(turn) * round, PIVOT_CAP * top_speed)
+	return maxf(0.0, full - speed) if bool(move.get("plan", false)) else full * (1.0 - clampf(speed / PIVOT_FADE, 0.0, 1.0))
 
 
 ## How far from the machine's middle the furthest of a planned walker's feet stands, in model units: the
@@ -4129,7 +4135,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				var to := Basis(Vector3.UP, _round_lead(plan[i], plan.size(), stride, turn)) * mid
 				var far := Vector2(lk.x - to.x, lk.z - to.z).length()
 				var score := far - ROUND_TIE * _size * signf(turn * mid.x)   # a left turn (positive) favours the left foot (x negative)
-				if far > SQUARE_STILL * _size and score > best:
+				if far > SQUARE_STILL * _size and score > best and float(st.get("yaw", 0.0)) * signf(turn) <= -_round_span(plan[i]) * ROUND_WAIT:
 					best = score
 					next = i
 	for i in range(plan.size()):
@@ -4498,10 +4504,21 @@ func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: floa
 
 
 ## How far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it
-## (_planting), in radians: half what the body turns while it stands, through the steps of the other `n` - 1
-## each in its turn.
+## (_planting), in radians: half the turn it stands through (_round_span) on a turning ankle, and without one
+## half what the body turns while it stands, through the steps of the other `n` - 1 each in its turn.
 func _round_lead(p: Dictionary, n: int, stride: float, turn: float) -> float:
-	return turn * float(n - 1) * SQUARE_LAND * _step_time(p, stride) * 0.5
+	var span := _round_span(p)
+	return signf(turn) * span * 0.5 if span > 0.0 else turn * float(n - 1) * SQUARE_LAND * _step_time(p, stride) * 0.5
+
+
+## The turn a foot on a turning ankle stands through stepping round on the spot, either side of straight, in
+## radians: ANKLE_LEAD_MOST of its ankle's turn, so it lands turned that far into the turn and stands until the
+## body has turned as far past it (ROUND_WAIT), a few long steps round (Ryan, 10 December, of the Nemesis, which
+## stepped as soon as its other foot was down, a fifth of a turn's worth of its ankles' 55° each time: "A few too
+## many steps in the pivot"; "so it can take less baby steps"). None for a foot without one.
+func _round_span(p: Dictionary) -> float:
+	var y: Array = ((meta[str(p["trio"][2])] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
+	return deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST if y.size() == 2 else 0.0
 
 
 ## The gait alone at `at` (0 to 1) of its cycle, posed (_square_plan's samples): its tracks and body, its holds.
