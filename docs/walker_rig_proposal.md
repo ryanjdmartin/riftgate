@@ -251,17 +251,26 @@ A standing machine turns at one pace however far it has to turn, walker or not, 
 and onto its way as it sets off (Ryan, 9 December: "the rest turn shouldn't change speed, it should be
 consistent regardless of distance it has to travel. the quick turn will look weird regardless of unit";
 of the set-off: "the complete stationary 180 even at slow speed jitters the legs a ton";
-`Map3D.turn_steady` and `setoff_turn`, `REST_TURN_SPEED` 1.2 radians a second, a session's first number
-for his eye: the bear's feet follow it, and 1.5 as well as 1.2, where 2 steps them out of turn). The
+`Map3D.turn_steady` and `setoff_turn`), a pace set by how quick it moves (10 December: "Could we
+consider scaling the pivot speed based on either archetype or movespeed?"; `Map3D.turn_pace`: half a
+radian a second and 0.38 more for each hex a second of its full speed, a session's numbers for his eye,
+which is 0.8 at move 3, 1.2 at move 4 and 1.6 at move 6). The
 turn at rest was a chase that turned faster the further it had to go, 3 to 5 radians a second; the
 set-off's took the root of its size longer and longer for a heavy machine (the twentieth notes'
-`accel` term, which went with it: a sixth of a turn took the bear 1.7 seconds and now takes every
-machine 1.0), and a half turn's aim, a hair either side of straight behind as the move rolled off,
+`accel` term, which went with it), and a half turn's aim, a hair either side of straight behind as the move rolled off,
 sent the machine back round the other way at 5 radians a second (`setoff_aim` keeps the way round it
 set off). Two feet stepping round land turned no further than the turn still to come
 (`_heading_lead`, by the way ahead every walker on turning ankles is now given: `MechRig.reads_ahead`):
 the Nemesis put a foot down turned for a turn that was ending ("after the 180 turn, it points its toe
 in before even taking off").
+
+A planned walker stepping round counts its furthest foot's way half again (`PLAN_ROUND`), three steps
+where two would reach (10 December, of the bear's ankles in its pivot: "would slowing it more help? Or
+letting it take more steps?"). Measured on the Route, neither does alone and the two together do: at
+1.2 radians a second its stride already steps as fast as it may (`PIVOT_CAP`), so more steps asked for
+none came; slower alone left each foot standing through as much of the turn. At its move's 0.8 with the
+steps, none of its 48 lifts on the spot is forced (5 of 39), no foot slips more than 0.2 units a frame
+(1.1), and its ankles pass 25° of turn for a fiftieth of the time they stand (a sixth).
 
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
@@ -298,8 +307,10 @@ turn to make the sharp corner looks super awkward regardless of machine - walker
 and hovercraft do super weird slides, and the cars straight up slide sideways. I think we might need to
 think about slowing in corners"; `MovePath.smooth`, `CORNER_FULL`): to the pace that turns it no faster
 than a sixth does at full speed, which through a third of a turn is a fifth of its speed at the corner's
-tightest, 1.9 radians a second where it was 4.3. The bear's outer soles still cross there, by 20 units:
-a stride counts ground, whatever the pace.
+tightest, 1.9 radians a second where it was 4.3. The bear's outer soles still cross there, by 12 units:
+a stride counts ground, whatever the pace. A nose that leads its path (`oversteer`) leads it less the
+slower it goes, by the root of its share of full speed (10 December: "we need to reel in the nose-in for
+the flyers and hovers a bit"): it held its whole lead through a corner taken at a fifth of its speed.
 
 ## 6. Order of work
 
@@ -330,9 +341,9 @@ a stride counts ground, whatever the pace.
 
 - The Polar Bear's hind foot landing short of the fore foot's heel in a tight corner (section 5b), a
   trial for his read running: whether the extra step it costs reads better than the clip did.
-- The pace a standing machine turns at (section 5b): 1.2 radians a second, a first number for his eye,
-  to its facing and onto its way alike, on the Route and the map; and whether a heavy machine turns
-  slower than a light one again.
+- The pace a standing machine turns at, by its move (section 5b): 0.8 radians a second at move 3 to 1.6
+  at move 6, a session's numbers for his eye.
+- Whether the nose-in wants reeling in at full speed too (section 5b): only a slowed machine's is.
 - How far a sharp corner slows a move (section 5b): to a fifth of its speed through a third of a turn,
   what turns it no faster than a shallow corner does; for his eye.
 - The ankle limits, per walker (section 3).

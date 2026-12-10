@@ -33,7 +33,7 @@ const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow t
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
 const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
-const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_SPEED = 1.2, REST_TURN_ACCEL = 8.0;   // Map3D
+const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_BASE = 0.5, REST_TURN_PER_HEX = 0.38, REST_TURN_ACCEL = 8.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
 const DRIFT_AHEAD = 0.35, DRIFT_WINDOW = 1.4, DRIFT_RATE = 4.5, DRIFT_MAX = 1.55, DRIFT_GAIN = 2.0;   // Map3D: the same for a drifter, eased into its kick-out (Map3D.oversteer_ease)
 const oversteerEase = (over) => clamp((over - 0.5) / 1.0, 0, 1);
@@ -50,7 +50,8 @@ const oversteerLead = (turnAhead, over) => oversteerMax(over) * Math.tanh(turnAh
 const TURN_RATE_MAX = 5.0, TURN_ACCEL_MAX = 30.0;   // Map3D: the turn rate and its change, capped
 const SETOFF_S = 0.5;   // Map3D: a move's set-off eases the aim from the facing it stood at onto the path (setoff_aim)
 const SETOFF_ROLL = 0.75, SETOFF_EASE = 0.15;   // Map3D: it turns onto its way first, at the pace a standing machine turns (9 December), rolling off as the turn finishes (the twentieth notes)
-const setoffTurn = (angle) => Math.abs(angle) / (REST_TURN_SPEED * (1 - SETOFF_EASE));
+const setoffTurn = (angle, pace) => Math.abs(angle) / (pace * (1 - SETOFF_EASE));
+const turnPace = (hexes) => REST_TURN_BASE + REST_TURN_PER_HEX * hexes;   // Map3D.turn_pace: the pace a standing machine turns at, by the hexes a second it moves at full speed
 const setoffAim = (from, t, want, dur = SETOFF_S, first = null) => {
   const u = clamp(t / Math.max(0.05, dur), 0, 1), ramp = 2 * SETOFF_EASE * (1 - SETOFF_EASE);
   const s = u < SETOFF_EASE ? u * u / ramp : u > 1 - SETOFF_EASE ? 1 - (1 - u) * (1 - u) / ramp : (u - 0.5 * SETOFF_EASE) / (1 - SETOFF_EASE);
@@ -67,10 +68,10 @@ function turnToward(facing, vel, want, rate, dt) {
   return [facing, vel];
 }
 // Map3D.turn_steady: a standing machine's turn to its facing, at one pace however far it has to go, eased in and out.
-function turnSteady(facing, vel, want, dt) {
+function turnSteady(facing, vel, want, pace, dt) {
   const n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
   for (let i = 0; i < n; i++) {
-    const left = wrapPi(want - facing), go = Math.sign(left) * Math.min(REST_TURN_SPEED, Math.sqrt(2 * REST_TURN_ACCEL * Math.abs(left)));
+    const left = wrapPi(want - facing), go = Math.sign(left) * Math.min(pace, Math.sqrt(2 * REST_TURN_ACCEL * Math.abs(left)));
     vel = vel < go ? Math.min(go, vel + TURN_ACCEL_MAX * h) : Math.max(go, vel - TURN_ACCEL_MAX * h);
     if (Math.abs(left) < 1e-3 && Math.abs(vel) * h >= Math.abs(left)) { facing += left; vel = 0; } else facing += vel * h;
   }
@@ -291,7 +292,7 @@ const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size ali
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
-const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, share: 0.85, clear: 1.0, clearLead: 0.1};   // and PLAN_LATE and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
+const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5};   // and PLAN_LATE and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98, refine: 8, planRoll: 0.5};
 // MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
 // straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
@@ -1732,7 +1733,7 @@ class Rig {
     const step = (byTurn ? this.turnGait.gait : this.gait).stride || 40;
     // MechRig.drive: a planned walker's stride counts the way its feet go round (planRound), so a foot stands through no more of the turn
     // than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing")
-    const round = this.move.plan && !byTurn ? this.planRound() : PIVOT_STEP * Math.max(1, step);
+    const round = this.move.plan && !byTurn ? PLAN.round * this.planRound() : PIVOT_STEP * Math.max(1, step);
     const pivot = this.pivotRate(turn, this.speed, round);
     // the way ahead, with the stride each moment of it comes after: its travel and its stepping round, as here (MechRig._ahead)
     this.ahead = []; let gone = [0, 0, 0, 0];
@@ -2890,7 +2891,7 @@ const DIRS = {N: 90, NE: 30, SE: -30, S: -90, SW: -150, NW: 150};
 const ROUTE = [["N", "N", "NE", "N", "SE"], ["S", "SW", "NW", "S", "S"]];
 const PAUSE = 1.2;
 // At rest after each move it turns to face another way, as a machine on the map turns to the facing the simulation records (a third of a
-// turn at the map's own pace, REST_TURN_SPEED), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
+// turn at the map's own pace for its move, turnPace), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
 // loop shows that turn, and set-offs of a sixth of a turn and of a half (Ryan, 9 December: "show more types of turns").
 const FACE = [90, 30], FACE_AT = 0.6, FACE_HOLD = 1.6;
 // A direction in degrees (0 east, 90 north) to the ground plane: x east, -z north.
@@ -2908,12 +2909,12 @@ class Route {
   // Advance by dt; `top` is full speed in model units a second, `reads` whether its rig lands its feet by the way ahead (Rig.readsAhead), `move` the machine's motion
   // numbers. Returns what the rig is told, and sets this.pos and this.facing.
   advance(dt, top, move, reads = !!move.plan) {
-    const mv = ROUTE[this.move];
+    const mv = ROUTE[this.move], pace = turnPace(top / this.STEP);
     if (!this.curve) {
       // At rest between moves: ease to the recorded facing, then set off.
       this.rested += dt;
       if (this.faceTo !== null && this.rested >= FACE_AT) { this.rest = this.faceTo; this.faceTo = null; }
-      [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, dt);
+      [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, pace, dt);
       this.pause -= dt;
       if (this.pause <= 0) {
         const centres = [this.pos]; let p = this.pos;
@@ -2921,10 +2922,10 @@ class Route {
         this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL, move.decel ?? move.accel ?? MP_ACCEL);
         this.t = 0; this.base = null; this.ahead = null; this.from = this.facing; this.first = null;
         // Map3D.setoff_seconds: it turns onto its way first, the move holding at its start for most of the turn
-        this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing)));
-        if (!((move.strafe || 0) > 0)) this.curve.holdStart(SETOFF_ROLL * setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing)));
+        this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), pace));
+        if (!((move.strafe || 0) > 0)) this.curve.holdStart(SETOFF_ROLL * setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), pace));
       }
-      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads)};
+      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads, pace)};
     }
     this.t += dt;
     if (this.t >= this.curve.duration) {
@@ -2935,8 +2936,8 @@ class Route {
       if (this.move === 0) this.pos = {x: 0, z: 0};
       // The frame the move ends still turns, toward the facing it now rests on, as the map's
       // standing machine does at once (a nose still easing out of a drift froze a frame here).
-      [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, dt);
-      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads)};
+      [this.facing, this.turnVel] = turnSteady(this.facing, this.turnVel, this.rest, pace, dt);
+      return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads, pace)};
     }
     const [here, tan, sp, along] = this.curve.at(this.t);
     this.here = here;
@@ -2951,7 +2952,7 @@ class Route {
       if (cb) this.base = yawOf(cb);
       if (ca) this.ahead = yawOf(ca);
       const base = this.base ?? heading, ahead = this.ahead ?? base;
-      want = base + oversteerLead(wrapPi(ahead - base), over);
+      want = base + oversteerLead(wrapPi(ahead - base), over) * Math.sqrt(clamp(sp / Math.max(1, top), 0, 1));   // less of it the slower it goes (Map3D._corner)
       rate = lerp(rate, oversteerRate(over), Math.min(over, 1));
     }
     if (strafe > 0) { want = lerpAngle(heading, yawOf(dirVec(DIRS[mv[mv.length - 1]])), strafe); rate = lerp(rate, STRAFE_TURN_RATE, strafe); }
@@ -2973,11 +2974,11 @@ class Route {
   }
   // Map3D._turn_ahead: a standing machine's turn ahead, for a rig that plans its footfalls: the turn it will have made at each of AHEAD_STEPS
   // moments on, settling to the facing it rests at
-  turnAhead(reads) {
+  turnAhead(reads, pace) {
     const ahead = [];
     if (!reads || Math.abs(this.turnVel) <= 1e-3) return ahead;
     let f = this.facing, v = this.turnVel;
-    for (let i = 0; i < AHEAD_STEPS; i++) { [f, v] = turnSteady(f, v, this.rest, AHEAD_STEP); ahead.push([0, 0, f - this.facing]); }
+    for (let i = 0; i < AHEAD_STEPS; i++) { [f, v] = turnSteady(f, v, this.rest, pace, AHEAD_STEP); ahead.push([0, 0, f - this.facing]); }
     return ahead;
   }
   where() { return this.curve && this.here ? this.here : this.pos; }

@@ -89,7 +89,8 @@ var _outlined: Dictionary = {}  # unit id -> [the model, its bounds in its own s
 var _heading: Dictionary = {}   # unit id -> the yaw the move is heading, radians, while a move plays
 var _last_pos: Dictionary = {}  # unit id -> the seat's position last frame, for the speed
 var _rest_yaw: Dictionary = {}  # unit id -> the facing it settles to at rest; eased, never snapped (Ryan, 4 October)
-const REST_TURN_SPEED := 1.2    # radians a second: a standing machine turns to its recorded facing at this one pace, however far it has to turn (Ryan, 9 December; turn_steady)
+const REST_TURN_BASE := 0.5     # radians a second a standing machine turns at, to its recorded facing and onto its way, however far it has to turn (Ryan, 9 December; turn_steady),
+const REST_TURN_PER_HEX := 0.38 # and more for each hex a second it moves at its full speed (10 December: "scaling the pivot speed based on either archetype or movespeed"; turn_pace)
 const REST_TURN_ACCEL := 8.0    # radians a second a second it eases into that pace and out of it onto its facing
 const SLIDE_RATE_SNAP := 12.0   # per second: a machine with no slide follows its heading round the curve, smoothly (Ryan, 4 October: was 30, a snap)
 const SLIDE_RATE_FULL := 2.2    # per second: a slide of 1 lets the facing lag the path through a corner
@@ -1139,14 +1140,14 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 		# a lagging facing (the Dingo's drift) never snaps round.
 		var turn := 0.0
 		if _rest_yaw.has(uid):
-			var settled := turn_steady(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), float(_rest_yaw[uid]), delta)
+			var settled := turn_steady(pivot.rotation.y, float(_turn_vel.get(uid, 0.0)), float(_rest_yaw[uid]), _turn_pace_of(uid), delta)
 			pivot.rotation.y = settled.x
 			_turn_vel[uid] = settled.y
 			turn = settled.y
 		_setoff.erase(uid)
 		if not rig.debug_move:   # the debug drive moves it itself (MechRig.debug_drive)
 			rig.drive(0.0, 0.0, turn, delta, INF,
-				_turn_ahead(pivot.rotation.y, turn, float(_rest_yaw[uid])) if rig.reads_ahead() and absf(turn) > 1e-3 else [])
+				_turn_ahead(pivot.rotation.y, turn, float(_rest_yaw[uid]), _turn_pace_of(uid)) if rig.reads_ahead() and absf(turn) > 1e-3 else [])
 		return
 	var node: Node3D = _units[uid]
 	var pos := node.position
@@ -1165,7 +1166,10 @@ func _corner(uid: int, rig: MechRig, delta: float) -> void:
 		# a corner as one smooth motion (the tangent swings at once where a corner's arc begins).
 		var base := float(_heading_smooth.get(uid, heading))
 		var ahead := float(_heading_ahead.get(uid, base))
-		want = base + oversteer_lead(wrapf(ahead - base, -PI, PI), over)
+		# Less of it the slower it goes (Ryan, 10 December, of a move slowed for a sharp corner: "we need to
+		# reel in the nose-in for the flyers and hovers a bit"): a nose leads its path as it drifts, and
+		# held its whole lead through a corner taken at a fifth of its speed.
+		want = base + oversteer_lead(wrapf(ahead - base, -PI, PI), over) * sqrt(clampf(speed / maxf(1.0, rig.top_speed), 0.0, 1.0))
 		rate = lerpf(rate, oversteer_rate(over), minf(over, 1.0))
 	if strafe > 0.0:
 		var u := field.unit_by_id(uid)
@@ -1212,11 +1216,11 @@ func _way_ahead(curve: MovePath, t: float, facing: float, vel: float, k: float, 
 
 ## A standing machine's turn ahead, as MechRig.drive takes it: the turn it will have made at each of
 ## AHEAD_STEPS moments on, from `facing` turning at `vel` to rest at `want` as _corner settles it.
-static func _turn_ahead(facing: float, vel: float, want: float) -> Array:
+static func _turn_ahead(facing: float, vel: float, want: float, pace: float) -> Array:
 	var out: Array = []
 	var turned := Vector2(facing, vel)
 	for i in range(AHEAD_STEPS):
-		turned = turn_steady(turned.x, turned.y, want, MechRig.AHEAD_STEP)
+		turned = turn_steady(turned.x, turned.y, want, pace, MechRig.AHEAD_STEP)
 		out.append(Vector3(0.0, 0.0, turned.x - facing))
 	return out
 
@@ -1225,7 +1229,7 @@ const STRAFE_TURN_RATE := 6.0   # per second: a helicopter yaws to where it will
 const SETOFF_S := 0.5           # seconds a move's set-off takes to bring the facing's aim from where it stood onto the path, when nothing says longer
 # A machine turns onto its way before it sets off (Ryan, 7 October, the twentieth notes: the
 # turn at a move's start was a little jumpy, half a second whatever the angle, rolling as it
-# swung), at the pace a standing machine turns to its facing (REST_TURN_SPEED), so however far
+# swung), at the pace a standing machine turns to its facing (turn_pace), so however far
 # it has to turn it turns no faster (Ryan, 9 December, of a half turn that took the root of
 # three sixths' time: "the complete stationary 180 even at slow speed jitters the legs a ton"),
 # and the move holds at its start for SETOFF_ROLL of that, rolling off as the turn finishes.
@@ -1277,14 +1281,15 @@ func setoff_seconds(uid: int, first: Vector2) -> float:
 	if float(rig.move.get("strafe", 0.0)) > 0.0:
 		return 0.0
 	var angle := absf(wrapf(atan2(-first.x, -first.y) - (_pivots[uid] as Node3D).rotation.y, -PI, PI))
-	var turn := setoff_turn(angle)
+	var turn := setoff_turn(angle, _turn_pace_of(uid))
 	_setoff_turn[uid] = turn
 	return turn * SETOFF_ROLL
 
 
-## Seconds a turn of `angle` radians onto a move's way takes: REST_TURN_SPEED once it has gathered it.
-static func setoff_turn(angle: float) -> float:
-	return absf(angle) / (REST_TURN_SPEED * (1.0 - SETOFF_EASE))
+## Seconds a turn of `angle` radians onto a move's way takes a machine that turns at `pace` (turn_pace)
+## once it has gathered it.
+static func setoff_turn(angle: float, pace: float) -> float:
+	return absf(angle) / (pace * (1.0 - SETOFF_EASE))
 
 
 ## A machine's widest extent on the map, in hex widths, for its class by mass; a class the
@@ -1347,17 +1352,28 @@ static func turn_toward(facing: float, vel: float, want: float, rate: float, del
 	return Vector2(facing, vel)
 
 
+## The pace a standing machine of move `move` turns at, radians a second: the quicker it moves, the
+## quicker it turns (Ryan, 10 December).
+static func turn_pace(move: float) -> float:
+	return REST_TURN_BASE + REST_TURN_PER_HEX / BattleMapView.mech_seconds_per_hex(move)
+
+
+func _turn_pace_of(uid: int) -> float:
+	var u := field.unit_by_id(uid) if field != null else null
+	return turn_pace(float(u.movespeed) if u != null else 4.0)
+
+
 ## A standing machine's facing and turn rate after `delta` seconds of turning to `want`: at one
-## pace however far it has to go (REST_TURN_SPEED; Ryan, 9 December: "it should be consistent
+## pace however far it has to go (`pace`, turn_pace; Ryan, 9 December: "it should be consistent
 ## regardless of distance it has to travel"), eased into and out of (REST_TURN_ACCEL), where
 ## turn_toward's chase turns faster the further it is from its aim. A turn rate it arrives with
 ## (a move ending on a lagging facing) comes down to the pace as fast as turn_toward's does.
-static func turn_steady(facing: float, vel: float, want: float, delta: float) -> Vector2:
+static func turn_steady(facing: float, vel: float, want: float, pace: float, delta: float) -> Vector2:
 	var n := maxi(1, int(ceil(delta / 0.01)))
 	var h := delta / float(n)
 	for i in range(n):
 		var left := wrapf(want - facing, -PI, PI)
-		var go := signf(left) * minf(REST_TURN_SPEED, sqrt(2.0 * REST_TURN_ACCEL * absf(left)))
+		var go := signf(left) * minf(pace, sqrt(2.0 * REST_TURN_ACCEL * absf(left)))
 		vel = move_toward(vel, go, TURN_ACCEL_MAX * h)
 		if absf(left) < 1e-3 and absf(vel) * h >= absf(left):
 			facing += left

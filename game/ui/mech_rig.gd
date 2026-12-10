@@ -159,6 +159,7 @@ const PIVOT_STEP := 0.35
 const PIVOT_CAP := 0.75
 const PIVOT_FADE := 20.0
 const PIVOT_MIN := 0.15
+const PLAN_ROUND := 1.5   # a planned walker stepping round counts its furthest foot's way half again, so it takes three steps where two would reach (Ryan, 10 December, of the Polar Bear's ankles in its pivot: "letting it take more steps")
 const BANK_SPEED := 37.5
 # A gait may take off and land (Ryan, 3 December, of the Macaque's dash: "Can we work on its
 # takeoff and landing? Make it step into the dash?"): a stride from standing into the gait over
@@ -3135,7 +3136,7 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# A planned walker's stride counts the way its feet go round (_plan_round), so a foot stands through no more of
 	# the turn than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing"): at
 	# PIVOT_STEP of its stride its body turned a quarter turn and more while a foot stood, which no leg reaches.
-	var round := _plan_round() if bool(move.get("plan", false)) and not by_turn else PIVOT_STEP * maxf(1.0, step)
+	var round := PLAN_ROUND * _plan_round() if bool(move.get("plan", false)) and not by_turn else PIVOT_STEP * maxf(1.0, step)
 	var pivot := _pivot_rate(turn, _speed, round)
 	# The way ahead, with the stride each moment of it comes after: its travel and its stepping round, as here.
 	_ahead = []

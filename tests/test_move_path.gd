@@ -206,24 +206,27 @@ func test_a_sharp_corner_is_taken_no_faster_than_it_turns_through_a_shallow_one(
 
 func test_a_standing_machine_turns_at_one_pace_however_far_it_has_to_turn() -> void:
 	# Ryan, 9 December: "the rest turn shouldn't change speed, it should be consistent regardless of
-	# distance it has to travel". A sixth of a turn and a half both run at REST_TURN_SPEED, the
-	# half taking the longer, and each comes to rest on its facing.
+	# distance it has to travel". A sixth of a turn and a half both run at its pace, the half
+	# taking the longer, and each comes to rest on its facing; a machine that moves quicker turns
+	# quicker (10 December: "scaling the pivot speed based on either archetype or movespeed").
 	var dt := 1.0 / 60.0
+	var pace := Map3D.turn_pace(4.0)
+	assert_true(Map3D.turn_pace(3.0) < pace and pace < Map3D.turn_pace(6.0), "a slow machine turns slower than a quick one (%f, %f, %f)" % [Map3D.turn_pace(3.0), pace, Map3D.turn_pace(6.0)])
 	var took: Array = []
 	for want in [PI / 3.0, PI * 0.999]:
 		var at := Vector2(0.0, 0.0)
 		var peak := 0.0
 		var frames := 0
 		while frames < 600 and (absf(at.x - want) > 1e-6 or absf(at.y) > 1e-6):
-			at = Map3D.turn_steady(at.x, at.y, want, dt)
+			at = Map3D.turn_steady(at.x, at.y, want, pace, dt)
 			peak = maxf(peak, absf(at.y))
 			frames += 1
-		assert_true(absf(peak - Map3D.REST_TURN_SPEED) < 1e-6, "a turn of %.0f degrees runs at the one pace (%f radians a second)" % [rad_to_deg(want), peak])
+		assert_true(absf(peak - pace) < 1e-6, "a turn of %.0f degrees runs at the one pace (%f radians a second)" % [rad_to_deg(want), peak])
 		assert_true(frames < 600, "and comes to rest on its facing")
 		took.append(float(frames) * dt)
-	assert_true(absf((took[1] - took[0]) - (PI * 0.999 - PI / 3.0) / Map3D.REST_TURN_SPEED) < 0.05, "so the further turn takes as much longer as it is further (%f and %f seconds)" % [took[0], took[1]])
-	var fast := Map3D.turn_steady(0.0, 4.0, 1.0, dt)
-	assert_true(fast.y < 4.0 and fast.y > Map3D.REST_TURN_SPEED, "a turn rate it arrives with comes down to the pace, not in a frame")
+	assert_true(absf((took[1] - took[0]) - (PI * 0.999 - PI / 3.0) / pace) < 0.05, "so the further turn takes as much longer as it is further (%f and %f seconds)" % [took[0], took[1]])
+	var fast := Map3D.turn_steady(0.0, 4.0, 1.0, pace, dt)
+	assert_true(fast.y < 4.0 and fast.y > pace, "a turn rate it arrives with comes down to the pace, not in a frame")
 
 
 func test_a_corner_eases_its_turn_in_and_out() -> void:
@@ -390,8 +393,8 @@ func test_a_machine_turns_onto_its_way_before_it_sets_off() -> void:
 	assert_true(is_equal_approx(mp.duration, arrival + 0.8), "the move takes the hold longer (%f)" % mp.duration)
 	assert_true((mp.at(0.5)[0] as Vector2).is_equal_approx(mp.points[0]) and is_zero_approx(float(mp.at(0.5)[2])), "it stands on its start through the hold")
 	assert_true((mp.at(mp.duration)[0] as Vector2).is_equal_approx(mp.points[mp.points.size() - 1]), "and arrives where it did")
-	var sixth := Map3D.setoff_turn(PI / 3.0)
-	assert_true(is_equal_approx(Map3D.setoff_turn(PI), sixth * 3.0), "a half turn takes three sixths' time, so it turns no faster (%f against %f)" % [Map3D.setoff_turn(PI), sixth])
+	var sixth := Map3D.setoff_turn(PI / 3.0, 1.2)
+	assert_true(is_equal_approx(Map3D.setoff_turn(PI, 1.2), sixth * 3.0), "a half turn takes three sixths' time, so it turns no faster (%f against %f)" % [Map3D.setoff_turn(PI, 1.2), sixth])
 	assert_true(sixth > Map3D.SETOFF_S, "every real turn slower than the old half second (%f)" % sixth)
 	var peak := 0.0
 	for i in range(1, 200):
@@ -400,5 +403,5 @@ func test_a_machine_turns_onto_its_way_before_it_sets_off() -> void:
 	# Ryan, 9 December, of the hangar's half turn: the aim, a hair the other side of straight behind as the
 	# move rolled off, sent it back round the way it had not come.
 	assert_true(Map3D.setoff_aim([0.0, 1.5, 2.0, PI - 0.01], -PI + 0.01) > 2.0, "and a half turn keeps the way round it set off")
-	assert_true(is_zero_approx(Map3D.setoff_turn(0.0)), "and none at all when it already faces its way")
+	assert_true(is_zero_approx(Map3D.setoff_turn(0.0, 1.2)), "and none at all when it already faces its way")
 
